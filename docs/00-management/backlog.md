@@ -787,7 +787,7 @@
 | WU-PUR-007e3 | PUR | 介面 4.5／4.6 收貨建立／修訂表單（選項 API＋表單；批號／序號擷取） | P1 | DONE（e3a／e3b 完成，父項不計） | 007e2 | 2026-11-29T01:41:13+08:00 ADR-229 拆為 e3a 選項 API、e3b 表單。 |
 | WU-PUR-007e3a | PUR | 收貨表單選項 API：order-options（可收貨已核准採購單＋供應商名稱）、order-options/{id}/lines（物料／追蹤方式／可收量／保存成本）、warehouse-options；只需 RECEIPT.CREATE 或 EDIT | P1 | DONE | 007e2 | 2026-11-29T01:41:13+08:00 真實 SQL＋受權 HTTP PurchaseReceiptOptionsHttpTests 1/1（變異 2 紅）；成本公式抽為 PurchaseReceiptCost 與草稿共用。 |
 | WU-PUR-007e3b | PUR | 介面 4.5／4.6 收貨建立／修訂前端表單：選採購單 → 逐行可收量、倉庫、六位數量、批號（生產／有效日期）／序號擷取、未儲存保護、儲存後導回詳情；4.4 列表「新增收貨」、詳情 Draft／Rejected「修改」 | P1 | DONE | 007e3a | 2026-11-29T02:13:02+08:00 前端單元 PUR-RECV-UI-017～024 12/12（變異 2 紅）、前端全量 1409/1409、建置通過、模擬 E2E E09～E11 3/3（相鄰 4.4／4.2 11/11）、4.5／4.6 三語亮暗截圖 UX 審查 P2 2（批號欄無可見標籤、修訂倉庫只顯示 #ID）已修正。 |
-| WU-PUR-007e4 | PUR | 介面 4.16 退貨列表／詳情／CSV／列印＋SUBMIT／DELETE（returnAmount 與 amountEstimated 暫估標記） | P1 | TODO | 007e1 | 沿 007e1／e2 模式。 |
+| WU-PUR-007e4 | PUR | 介面 4.16 退貨列表／詳情／CSV／列印＋SUBMIT／DELETE（returnAmount 與 amountEstimated 暫估標記） | P1 | DONE | 007e1 | 沿 007e1／e2 模式；2026-11-29 完成（ADR-230）。 |
 | WU-PUR-007e5 | PUR | 介面 4.17／4.18 退貨建立／修訂表單（既有來源選項 API） | P1 | TODO | 007e4 | |
 | WU-PUR-007e6 | PUR | 4.4～4.6、4.16～4.18 逐態 Playwright 與真實 API（收貨 → 核准 → 過帳）UX QA | P1 | TODO | 007e1～e5 | |
 | WU-PUR-PO-ROW-SYNC | PUR | 介面 4.1 採購單 409／狀態 422 重新讀取後同步列表列狀態與版本（同 007e2 收貨頁修正） | P3 | TODO | 006f1 | 2026-11-29T01:28:37+08:00 007e2 UX 審查發現同一模式；畫面僅列表列暫時過時，詳情正確。 |

@@ -1,5 +1,13 @@
 # PUR 檢查與優化記錄
 
+## 2026-11-29T02:31:32+08:00 — WU-PUR-007e4 介面 4.16 採購退貨列表／詳情／動作
+
+- UX 審查（myerp-ux-review，36 張截圖逐張檢視）：P2 1——被拒絕行的標示以 inset 陰影套在每個儲存格，形成逐格紅色豎線，像版面錯位；改為只標示第一格（紅色行號加左側線）。P3 1——英文版列表業務日期在窄欄斷成兩行，加 nowrap。修正後重跑 E2E 並重截圖。
+- web-design-guidelines（沿用 007e1／e2 已套用的規則集，本輪未重新下載）：label 包覆、name／autocomplete、aria-live、aria-describedby 說明停用原因、focus-visible、tabular-nums、載入文字用「…」、h1→h2→h3 皆符合。P3：列表「—」（金額已過時）只以 title 說明；畫面已有可見註解，重新搜尋即恢復，未修改。
+- 設計：詳情金額不在瀏覽器計算（ADR-230），取同版本列表摘要；動作或重讀改變版本時把列表舊金額換成「—」，避免把暫估金額當成過帳後金額顯示。
+- 重用：沿 4.4 收貨頁的列表／匯出／列印／動作流程與共用 `checkCsvExport`、`ApiErrorDisplay`、`StatusTag`、`ErpDialogService`；送審錯誤另用精確小數解析 shortage 數量。
+- 測試：變異「匯出漏送 purchaseOrderId」令 PUR-RET-UI-003 紅；「送審錯誤改用 jsonTextErrors」令 PUR-RET-UI-013 紅；還原後綠。
+
 ## 2026-11-29T02:04:00+08:00 — WU-PUR-007e3b 介面 4.5／4.6 收貨建立／修訂表單
 
 - 設計決定：修訂時新行號從「曾保存最大行號 + 1」起編。原因：後端以行號對回既有列，若被移除的舊行號被新行（不同採購單行）重用會回 422 SOURCE_LOCKED。單元 PUR-RECV-UI-017／021 鎖定；變異「新行號從 1 起編」令 2 案紅，還原後綠。

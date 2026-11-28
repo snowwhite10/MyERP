@@ -15,6 +15,8 @@ export const PUR_ROUTES: Routes = [
     loadComponent: () => import('./purchase-receipt-form').then(m => m.PurchaseReceiptForm) },
   { path: 'purchase-receipts/:id/edit', canActivate: [permissionGuard('PUR.RECEIPT.EDIT')], canDeactivate: [unsavedChangesGuard],
     loadComponent: () => import('./purchase-receipt-form').then(m => m.PurchaseReceiptForm) },
+  { path: 'purchase-returns', canActivate: [permissionGuard('PUR.RETURN.VIEW')],
+    loadComponent: () => import('./purchase-return-page').then(m => m.PurchaseReturnPage) },
   { path: 'purchase-receipts', canActivate: [permissionGuard('PUR.RECEIPT.VIEW')],
     loadComponent: () => import('./purchase-receipt-page').then(m => m.PurchaseReceiptPage) },
   { path: 'rfqs/:id/comparison', canActivate: [permissionGuard('PUR.RFQ.COMPARE')],

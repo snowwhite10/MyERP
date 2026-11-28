@@ -24,6 +24,7 @@
     "rfqs": "询价单",
     "purchaseOrders": "采购单",
     "purchaseReceipts": "采购收货",
+    "purchaseReturns": "采购退货",
     "purchaseInvoices": "采购发票",
     "inventory": "库存管理",
     "stockQuery": "库存查询",

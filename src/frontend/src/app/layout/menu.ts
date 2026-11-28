@@ -40,6 +40,8 @@ export const MAIN_MENU: readonly MenuItem[] = [
       permission: 'PUR.ORDER.VIEW', testId: 'layout-menu-pur-orders' },
     { labelKey: 'layout.menu.purchaseReceipts', route: '/pur/purchase-receipts',
       permission: 'PUR.RECEIPT.VIEW', testId: 'layout-menu-pur-receipts' },
+    { labelKey: 'layout.menu.purchaseReturns', route: '/pur/purchase-returns',
+      permission: 'PUR.RETURN.VIEW', testId: 'layout-menu-pur-returns' },
     { labelKey: 'layout.menu.purchaseInvoices', route: '/pur/purchase-invoices',
       permission: 'PUR.INVOICE.VIEW', testId: 'layout-menu-pur-invoices' },
   ] },

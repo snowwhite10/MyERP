@@ -1,5 +1,28 @@
 # PUR 測試計劃
 
+## WU-PUR-007e4 介面 4.16 採購退貨列表／詳情／CSV／列印＋SUBMIT／DELETE（2026-11-29T02:31:32+08:00）
+
+依 `myerp-test-scenarios`：`U` 為 Angular 單元（`purchase-return.spec.ts`、`purchase-return-actions.spec.ts`，以原始 JSON 文字回應驗證精確小數），`E` 為模擬後端 Playwright（`tests/e2e/specs/purchasing-return.spec.ts`、`purchasing-return-actions.spec.ts`，畫面與攔截到的請求／下載檔／模擬保存狀態雙斷言）。後端 LIST／CSV／READ／SUBMIT／DELETE 已由 PUR-RET-LST、PUR-RET-DRF、PUR-RET-SUB 系列驗收。
+
+| ID | 類別 | 情境與預期 | 層級 | 需求 | 結果 |
+|---|---|---|---|---|---|
+| PUR-RET-UI-001 | 正常／邊界 | 列表顯示退貨單號、採購單號（缺號顯示「採購單 ID n」）、總量 12,345.123456、金額 1,234,567,890,123.1234；詳情逐行顯示來源收貨單／行、13＋6 位數量、0.000001 尚可退量、Posted 原入庫成本、批號、序號、無追蹤「—」。 | U、E | REQ_F4114.7.1 | PASS |
+| PUR-RET-UI-002 | 邊界／錯誤 | 尚未有資料、篩選無結果、列表 500（traceId）三種空狀態不同；無效日期、閏年邊界、起迄倒置、採購單 ID 負數／小數送出前提示且不發請求；無明細保存單顯示「此退貨單沒有明細」。 | U、E | REQ_F4114.7.1 | PASS |
+| PUR-RET-UI-003 | 檔案 | CSV 只帶已套用篩選與排序、不帶分頁；檔名 purchase-returns.csv；成功提示行數＝檔案行數（引號內逗號與換行）；0 行警告不下載；行數不符拒絕；三語表頭／狀態／成本來源與後端 CSV 一致。 | U、E | REQ_F4114.7.1 | PASS（變異：漏送 purchaseOrderId → 紅） |
+| PUR-RET-UI-004 | 正常／錯誤 | 列印先重新 GET 詳情並以新內容列印；500 顯示 traceId 不列印；404 顯示「找不到此採購退貨單」、關閉詳情並重新載入列表。 | U、E | REQ_F4114.7.1 | PASS |
+| PUR-RET-UI-005 | 權限 | 無 EXPORT 不顯示匯出；只有 VIEW 不顯示送審／刪除；選單與路由需 PUR.RETURN.VIEW。 | U | REQ_F4114.7.1 | PASS |
+| PUR-RET-UI-006 | 狀態 | 四狀態標籤與庫存說明；未過帳金額標「暫估」（title 與畫面註解說明）且行成本標「收貨單位成本（暫估）」；保存版本已變時列表列同步狀態並以「—」取代舊金額，詳情金額亦為「—」。 | U、E | REQ_F4114.7.1 | PASS |
+| PUR-RET-UI-007 | 錯誤／逾時 | 匯出 422 上限、403、500 traceId、400 逐欄、逾時、斷線、429 各有提示；匯出中停用並說明；新搜尋取消匯出；0 筆停用並說明。 | U、E | REQ_F4114.7.1 | PASS |
+| PUR-RET-UI-008 | i18n | pur.return、errors.PUR.RETURN、選單三語一致；zh-Hans 駁回＝「已拒绝」與 CSV 一致；E2E 守衛檢查未翻譯 key。 | U、E | REQ_F4114.7.1 | PASS |
+| PUR-RET-UI-009 | 權限（跨公司） | 切換公司重新讀取列表並清除舊詳情與舊列。 | U | REQ_F4114.7.1 | PASS |
+| PUR-RET-UI-010 | 錯誤 | 拒絕對應：409／NOT_SUBMITTABLE／NOT_DELETABLE／APPROVAL_STATE_CHANGED 重讀詳情；404 重載列表；lineNo／lineNos 去重排序、非法值丟棄；receiptLines 精確小數；INV 庫存／批序號／原入庫碼翻譯；400 逐欄；403；500 traceId；斷線。 | U | REQ_F4114.7.3 | PASS |
+| PUR-RET-UI-011 | 狀態／權限 | Draft 顯示送審與刪除；無明細 Draft 停用送審並說明；Rejected 只顯示停用送審並說明；待審／過帳不顯示並說明；只有 DELETE 或只有 VIEW 時按鈕相應隱藏。 | U、E | REQ_F4114.7.3 | PASS |
+| PUR-RET-UI-012 | 正常 | 送審確認框說明預留與核准後才出庫；取消不送出；送出保存版本；處理中停用；成功提示依回應狀態（待審／零步驟已出庫）並重讀詳情、同步列表列。 | U、E | REQ_F4114.7.3 | PASS |
+| PUR-RET-UI-013 | 422 整單拒絕 | QUANTITY_EXCEEDED／INVOICED_QUANTITY_EXCEEDED 列出受影響退貨行（表格標示）及各收貨行申請／尚可退（／已開票）精確數字；INV.STOCK.INSUFFICIENT；500 traceId；保存狀態不變。 | U、E | REQ_F4114.7.3 | PASS（變異：送審錯誤改用一般 JSON 解析 → 紅） |
+| PUR-RET-UI-014 | 409／404 | 版本衝突重讀並同步列表；已刪除單關閉詳情並重載列表。 | U、E | REQ_F4114.7.3 | PASS |
+| PUR-RET-UI-015 | 正常／危險操作 | 刪除為危險確認、送出版本、成功後關閉詳情並重載列表；NOT_DELETABLE 重讀。 | U、E | REQ_F4114.7.3 | PASS |
+| PUR-RET-UI-NA | 部分結果／檔案上傳 | 單筆動作無部分成功；無檔案上傳；表單（建立／修訂）屬 007e5。 | — | — | N/A |
+
 ## WU-PUR-007e3b 介面 4.5／4.6 收貨建立／修訂表單（2026-11-29T02:04:00+08:00）
 
 依 `myerp-test-scenarios`：`U` 為 Angular 單元（`purchase-receipt-form.spec.ts`、`purchase-receipt-actions.spec.ts` 入口按鈕，HttpTestingController 以原始 JSON 文字回應以驗證精確小數），`E` 為模擬後端 Playwright（`tests/e2e/specs/purchasing-receipt-form.spec.ts` E09～E11，畫面與攔截到的 body／保存筆數雙斷言）。後端保存規則已由 PUR-RECV-DFT、PurchaseReceiptTrackingTests、PUR-RECV-OPT 真實 SQL 驗收，本單元未改後端。

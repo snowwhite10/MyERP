@@ -74,6 +74,16 @@ WU-PUR-007e2（2026-11-29T01:28:37+08:00）：4.4 詳情加入送審／刪除（
 
 WU-PUR-007e3b（2026-11-29T02:04:00+08:00）：4.5 `/pur/purchase-receipts/new`（CREATE）與 4.6 `/pur/purchase-receipts/:id/edit`（EDIT）已實作（REQ_IO_A4.5.1～3、4.6.1）。4.4 列表加「新增收貨」（CREATE），詳情 Draft／Rejected 加「修改」（EDIT）。表單只需 RECEIPT.CREATE／EDIT（007e3a 選項 API），不需採購單或主檔查看權；倉庫標籤在修訂時沿用已保存 ID（`#n`），選擇後顯示代碼與名稱。保存錯誤使用表單專用用語（pur.receipt.form.error，「未儲存」），與送審用語（errors.PUR.RECEIPT）分開。截圖：`tests/qa/PUR/screenshots/4.5-*.png`、`4.6-*.png`。
 
+| Requirement ID | Item | Description | Purpose | Format | Valid Range | Related I/O | Author | Related REQ_F |
+|---|---|---|---|---|---|---|---|---|
+| REQ_IO_A4.16.1 | Return Filters (Input) | Filter saved returns by return or purchase order number, business date range, status, purchase order ID and sort. | Find authorized returns. | Text / date / enum / ID | Current company; end date ≥ start date; positive order ID | None | Developer | REQ_F4114.7.1 |
+| REQ_IO_A4.16.2 | Return List (Table) | Show number, date, purchase order, supplier, status, currency, line count, total quantity and base-currency return amount, marked "Estimate" until posted, with server paging. | Open a saved return and see its value. | Paged table | VIEW scope | REQ_IO_A4.16.1 | Developer | REQ_F4114.7.1 |
+| REQ_IO_A4.16.3 | Saved Return Detail (Panel) | Show status with its stock effect, lines with source receipt / line, item, warehouse, six-place return quantity, still-returnable quantity, unit cost (original inventory cost once posted, otherwise receipt cost marked estimate) and lot / serial. | Explain what is returned and whether stock changed. | Panel | VIEW scope | REQ_IO_A4.16.2 | Developer | REQ_F4114.7.1 |
+| REQ_IO_A4.16.4 | Export / Print (Button) | CSV of applied filters and sort, one row per saved line in VIEW ∩ EXPORT scope, 10000-line cap; 0 rows or 422 downloads nothing. Print refetches the saved detail first and aborts on read error. | Share current saved returns. | UTF-8 CSV / print | VIEW + EXPORT for CSV; VIEW for print | REQ_IO_A4.16.1 | Developer | REQ_F4114.7.1 |
+| REQ_IO_A4.16.5 | Submit / Delete (Button) | Draft: submit (reserves receipt-line quantity; stock leaves only on final approval or at once for zero-step flows) and delete (soft, number not reused), each confirmed; refusals name return lines and per receipt line requested vs returnable (and invoiced); 409 / changed status re-read the saved return; 404 reloads the list. | Move a return into approval or discard a draft. | Buttons + confirm | SUBMIT / DELETE permission; Draft only | REQ_IO_A4.16.3 | Developer | REQ_F4114.7.3 |
+
+WU-PUR-007e4（2026-11-29T02:31:32+08:00，ADR-230）：4.16 已實作 `/pur/purchase-returns`（選單「採購退貨」，需 PUR.RETURN.VIEW）。篩選與排序寫入 URL；列表顯示退貨金額（本位幣），未過帳標「暫估」並以畫面註解說明；詳情金額取同版本列表摘要（ADR-230），版本已變時顯示「—」直到重新搜尋。逐行顯示來源收貨單／行、尚可退量、單位成本及成本來源（入庫原成本或收貨單位成本暫估）與批號／序號。送審／刪除沿 4.4 模式：Draft 才可用，Rejected 停用送審並說明須先修訂，待審／過帳不顯示按鈕並說明；拒絕時列出受影響退貨行（表格標示）與各收貨行申請量／尚可退量（開票限制另列已開票或匹配量）；零步驟送審的 INV 庫存／批序號拒絕亦有三語原因。截圖：`tests/qa/PUR/screenshots/4.16-*.png`（36 張）。修改入口屬 007e5。
+
 列表顯示狀態、已保存行數、來源量／已收或已退／待審預留／可用量，空列表、搜尋無結果與無權分開說明。表單以授權選擇器選來源行，逐行顯示物料、倉儲、批序號、六位量及原成本來源；不可編輯來源與成本。按鈕停用須說明狀態／權限／無餘量；送審確認框說明只有最終核准才改庫存。成功提示只用已保存回應與重讀後的庫存／餘量；零變更、409、422、500／traceId、逾時和斷線皆有具體三語提示。換公司、篩選或錯誤時清除舊詳情與來源選項。每頁正常、空、驗證、伺服器錯誤、成功、整單拒絕的亮暗截圖與畫面／資料雙斷言由前端子單元完成。無檔案上傳；CSV 沿完整讀取、BOM、10000 行和公式防護規則。
 
 ## WU-PUR-006d 採購單介面設計（尚無畫面）
