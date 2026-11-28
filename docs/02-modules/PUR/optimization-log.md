@@ -1318,3 +1318,9 @@ SQL 守衛 DEFER；沒有執行真實 SQL Up／Down、交易、HTTP 或競態驗
 - 問題：SQL `decimal(19,6)` 讀回帶六位小數，CSV 會輸出 `2.000000`。修改：`PurchaseReceiptCsv` 數字先去尾零。效果：與輸入一致（2、0.5、4）。
 - 問題：刪除與 SUBMIT／EDIT 併發。修改：刪除在同一 READ COMMITTED 交易先取收貨 UPDLOCK（與 EDIT／SUBMIT 相同），再以版本判定。效果：先到者成功，後到者 409／404，無需鎖採購單（Draft 不佔量）。
 - 複核：列表行數與總量為每頁 ≤ 200 筆的相關子查詢，可接受；匯出 ≤ 10000 行一次讀入。新代碼無 `DateTime.Now`（用 IClock）、無浮點、無跨模組表存取。變異：允許刪除 Rejected → PUR-RECV-DEL-003 紅。
+
+## 2026-11-29T01:28:37+08:00 WU-PUR-007e2 介面 4.4 送審／刪除
+
+- 問題（UX 審查 4.4-actions-conflict）：送審 409 後詳情重新讀取為「待審批 v5」，列表列仍顯示「草稿」，列表與詳情矛盾（清單 A5／A6，P2）。原因：只有成功回應會更新列，重新讀取不會。修改：`read()` 取得保存詳情後同步該列狀態與版本。效果：單元 PUR-RECV-UI-014 與 E2E E07 先紅後綠；列印重新讀取同樣受惠。採購單頁（4.1）有相同模式，列入 backlog P3 WU-PUR-PO-ROW-SYNC。
+- 設計：後端只允許刪除 Draft（Rejected 回 NOT_DELETABLE），故 Rejected 不顯示刪除鈕而以提示說明須先修訂，避免必然失敗的操作；QUANTITY_EXCEEDED 後端只回訊息無結構化行資料，前端顯示整體原因；TRACKING_* 與 SERIAL_DUPLICATE 讀取 `lineNo` 擴充欄位顯示「收貨行 n」，非正整數捨棄。
+- 複核（web-design-guidelines）：語義按鈕、停用原因以 aria-describedby 連結、拒絕區 aria-live、刪除危險確認、載入文字用「…」、數字 tabular-nums；列印樣式隱藏動作提示與錯誤。P3：409 共用訊息「請重新載入後再試」在已自動重新讀取時略冗餘（共用 errors.COMMON.CONCURRENCY，暫不改）。

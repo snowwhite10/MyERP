@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, DestroyRef, computed, effect, injec
 import { HttpErrorResponse } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
-import { Subscription } from 'rxjs';
+import { Observable, Subscription } from 'rxjs';
 import { TranslatePipe } from '@ngx-translate/core';
 import { NzAlertModule } from 'ng-zorro-antd/alert';
 import { NzButtonModule } from 'ng-zorro-antd/button';
@@ -12,10 +12,12 @@ import { CompanyContextService } from '../../core/company/company-context.servic
 import { apiErrorTraceId } from '../../core/http/api-error';
 import { ApiErrorDisplay } from '../../shared/api-error-display';
 import { formatDecimalText } from '../../shared/decimal-text';
+import { ErpDialogService } from '../../shared/dialogs/dialog.service';
 import { checkCsvExport, saveBlob } from '../../shared/export/csv-export';
 import { DocumentStatus, StatusTag } from '../../shared/status-tag/status-tag';
 import {
-  PURCHASE_RECEIPT_EXPORT_FILE, PURCHASE_RECEIPT_SORTS, PURCHASE_RECEIPT_STATUSES, PurchaseReceiptDetail,
+  PURCHASE_RECEIPT_EXPORT_FILE, PURCHASE_RECEIPT_SORTS, PURCHASE_RECEIPT_STATUSES, PurchaseReceiptActionFailure, PurchaseReceiptActionResult,
+  PurchaseReceiptDetail, purchaseReceiptActionFailure,
   PurchaseReceiptExportFailure, PurchaseReceiptFilter, PurchaseReceiptFilterIssue, PurchaseReceiptService, PurchaseReceiptStatus,
   PurchaseReceiptSummary, PurchaseReceiptTracking, purchaseReceiptExportFailure, purchaseReceiptFilterIssue,
 } from './purchase-receipt.service';
@@ -29,7 +31,9 @@ const EMPTY_FILTER: PurchaseReceiptFilter = { keyword: '', from: '', to: '', sta
 /**
  * 介面 4.4 Purchase Inbound View Interface (WU-PUR-007e1): read-only list with server paging, saved detail with lines, warehouse,
  * saved base unit cost and lot / serial capture, server CSV of the applied filters and sort, and print that re-reads the saved
- * detail first. Each status explains whether stock has changed. SUBMIT / DELETE buttons and the create / edit forms follow in 007e2+.
+ * detail first. Each status explains whether stock has changed. WU-PUR-007e2 adds SUBMIT and DELETE for Draft receipts — each shown
+ * only with its permission, confirmed first, explained when disabled or absent, and followed by a re-read of the saved receipt.
+ * The create / edit forms follow in 007e3.
  */
 @Component({
   selector: 'erp-purchase-receipt-page',
@@ -86,8 +90,21 @@ const EMPTY_FILTER: PurchaseReceiptFilter = { keyword: '', from: '', to: '', sta
         <div class="detail-head"><h2 id="pur-receipt-detail-title">{{ d.documentNo }}</h2>
           <erp-status-tag [status]="tag(d.status)" [labelKey]="statusLabel(d.status)" testId="pur-receipt-detail-status" />
           <span class="spacer"></span>
+          @if (d.status === 'Draft' || d.status === 'Rejected') {
+            <button *erpHasPermission="'PUR.RECEIPT.SUBMIT'" nz-button nzType="primary" type="button" [disabled]="submitBlocked(d)"
+              [attr.aria-describedby]="actionHint(d) ? 'pur-receipt-action-hint' : null" [attr.aria-busy]="busy()" (click)="submit(d)"
+              data-testid="pur-receipt-submit">{{ 'pur.receipt.submit' | translate }}</button> }
+          @if (d.status === 'Draft') {
+            <button *erpHasPermission="'PUR.RECEIPT.DELETE'" nz-button nzDanger type="button" [disabled]="busy()"
+              [attr.aria-describedby]="actionHint(d) ? 'pur-receipt-action-hint' : null" (click)="remove(d)"
+              data-testid="pur-receipt-delete">{{ 'pur.receipt.delete' | translate }}</button> }
           <button nz-button type="button" [disabled]="printing()" [nzLoading]="printing()" (click)="print(d)" data-testid="pur-receipt-print">{{ (printing() ? 'pur.receipt.printing' : 'pur.receipt.print') | translate }}</button>
           <button nz-button type="button" (click)="closeDetail()" data-testid="pur-receipt-close">{{ 'pur.receipt.close' | translate }}</button></div>
+        @if (actionHint(d); as hint) { <p id="pur-receipt-action-hint" class="hint" data-testid="pur-receipt-action-hint">{{ hint | translate }}</p> }
+        @if (actionFailure(); as failure) { <div class="action-error" aria-live="polite">
+          <erp-api-error-display data-testid="pur-receipt-action-error" [messageKey]="failure.key" [traceId]="failure.traceId" [details]="failure.fields" />
+          @if (failure.lineNo) { <p class="action-line" data-testid="pur-receipt-action-line">{{ 'pur.receipt.actionLine' | translate: { line: failure.lineNo } }}</p> }
+        </div> }
         <p class="hint" data-testid="pur-receipt-stock-hint">{{ 'pur.receipt.stockHint.' + stateKey(d.status) | translate }}</p>
         <dl class="facts">
           <div><dt>{{ 'pur.receipt.businessDate' | translate }}</dt><dd>{{ d.businessDate }}</dd></div>
@@ -123,8 +140,9 @@ const EMPTY_FILTER: PurchaseReceiptFilter = { keyword: '', from: '', to: '', sta
     .facts dd{margin:0;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}h3{margin:0;font-size:15px}
     .scroll{overflow-x:auto}.detail table{width:100%;border-collapse:collapse}.detail th,.detail td{padding:6px;text-align:left;border-bottom:1px solid var(--erp-color-border);vertical-align:top}
     .detail th.num,.detail td.num{text-align:right}.tracking{margin:0;padding-left:16px;overflow-wrap:anywhere}
+    .action-line{margin:6px 0 0;color:var(--erp-color-error-text);font-variant-numeric:tabular-nums}
     button:focus-visible{outline:2px solid var(--erp-color-primary);outline-offset:2px}
-    @media print{.receipts>header,.filters,.field-error,.export,.export-result,nz-table,erp-api-error-display,.detail-head button{display:none!important}
+    @media print{.receipts>header,.filters,.field-error,.export,.export-result,nz-table,erp-api-error-display,.detail-head button,.action-error,#pur-receipt-action-hint{display:none!important}
       .receipts{display:block;color:#000;background:#fff}.detail{border:0;padding:0}.detail *{color:#000!important;background:#fff!important;border-color:#bbb!important}.scroll{overflow:visible}}`,
 })
 export class PurchaseReceiptPage {
@@ -132,6 +150,7 @@ export class PurchaseReceiptPage {
   private readonly company = inject(CompanyContextService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
+  private readonly dialogs = inject(ErpDialogService);
   readonly statuses = PURCHASE_RECEIPT_STATUSES;
   readonly sorts = PURCHASE_RECEIPT_SORTS;
   readonly rows = signal<PurchaseReceiptSummary[]>([]);
@@ -141,6 +160,9 @@ export class PurchaseReceiptPage {
   readonly error = signal<string | null>(null); readonly traceId = signal<string | null>(null);
   readonly filterIssue = signal<PurchaseReceiptFilterIssue | null>(null);
   readonly printing = signal(false);
+  /** One SUBMIT / DELETE at a time; its refusal is shown on the detail (with the receipt line for lot / serial reasons). */
+  readonly busy = signal(false);
+  readonly actionFailure = signal<PurchaseReceiptActionFailure | null>(null);
   readonly exporting = signal(false);
   readonly exportNotice = signal<{ type: 'success' | 'warning'; key: string; count: number } | null>(null);
   readonly exportFailure = signal<PurchaseReceiptExportFailure | null>(null);
@@ -188,6 +210,35 @@ export class PurchaseReceiptPage {
       made: t.manufactureDate ?? '—', expiry: t.expiryDate ?? '—' };
   }
 
+  /** Why SUBMIT / DELETE are disabled or absent for this receipt; null when the shown actions are available. */
+  actionHint(d: PurchaseReceiptDetail): string | null {
+    if (this.busy()) return 'pur.receipt.actionBusy';
+    if (d.status === 'PendingApproval') return 'pur.receipt.actionHint.pending';
+    if (d.status === 'Posted') return 'pur.receipt.actionHint.posted';
+    if (d.status === 'Rejected') return 'pur.receipt.actionHint.rejected';
+    if (d.lines.length === 0) return 'pur.receipt.actionHint.empty';
+    return null;
+  }
+  submitBlocked(d: PurchaseReceiptDetail): boolean { return this.busy() || d.status !== 'Draft' || d.lines.length === 0; }
+  /** SUBMIT after confirmation; the toast follows the saved status (a zero-step flow posts the stock at once). */
+  submit(d: PurchaseReceiptDetail): void {
+    if (this.submitBlocked(d)) return;
+    this.confirmed({ titleKey: 'pur.receipt.confirmSubmit', contentKey: 'pur.receipt.submitExplanation', okKey: 'pur.receipt.submit' }, d,
+      () => this.act(d, this.api.submit(d.id, d.version), saved => {
+        this.dialogs.success(saved?.status === 'Posted' ? 'pur.receipt.submittedPosted' : 'pur.receipt.submittedPending', { number: d.documentNo });
+        this.read(d.id, false, true);
+      }));
+  }
+  /** DELETE (danger confirm) of a Draft: the receipt leaves the list; its number is never reused and stock is untouched. */
+  remove(d: PurchaseReceiptDetail): void {
+    if (this.busy() || d.status !== 'Draft') return;
+    this.confirmed({ titleKey: 'pur.receipt.confirmDelete', contentKey: 'pur.receipt.deleteExplanation', okKey: 'pur.receipt.delete', danger: true },
+      d, () => this.act(d, this.api.remove(d.id, d.version), () => {
+        this.dialogs.success('pur.receipt.deleted', { number: d.documentNo });
+        this.closeDetail(); this.load();
+      }));
+  }
+
   /** Applies the typed filters; invalid input is explained and nothing is requested. */
   search(resetPage = true): void {
     const issue = purchaseReceiptFilterIssue(this.filter);
@@ -215,7 +266,7 @@ export class PurchaseReceiptPage {
   }
   load(keepError = false): void {
     const current = ++this.generation; ++this.detailGeneration;
-    this.detail.set(null); this.printing.set(false); this.loading.set(true); this.listFailed.set(false);
+    this.detail.set(null); this.printing.set(false); this.resetActions(); this.loading.set(true); this.listFailed.set(false);
     if (!keepError) this.clearError();
     this.api.list({ ...this.applied, page: this.page(), pageSize: this.pageSize() }).subscribe({
       next: result => { if (current !== this.generation) return;
@@ -226,8 +277,8 @@ export class PurchaseReceiptPage {
         this.openId = null; this.rows.set([]); this.total.set(0); this.listFailed.set(true); this.showError(failure); this.loading.set(false); },
     });
   }
-  view(row: PurchaseReceiptSummary): void { this.read(row.id, false); }
-  closeDetail(): void { ++this.detailGeneration; this.detail.set(null); this.printing.set(false); }
+  view(row: PurchaseReceiptSummary): void { this.resetActions(); this.read(row.id, false); }
+  closeDetail(): void { ++this.detailGeneration; this.detail.set(null); this.printing.set(false); this.resetActions(); }
   /** Print always re-reads the saved receipt first; a failed read shows the reason and never opens the print dialog. */
   print(d: PurchaseReceiptDetail): void { if (!this.printing()) this.read(d.id, true); }
 
@@ -249,13 +300,51 @@ export class PurchaseReceiptPage {
     });
   }
 
-  private read(id: number, thenPrint: boolean): void {
+  /** Opens the confirm dialog; the action runs only if confirmed while the same receipt is still shown and idle. */
+  private confirmed(options: { titleKey: string; contentKey: string; okKey: string; danger?: boolean }, d: PurchaseReceiptDetail,
+    run: () => void): void {
+    this.dialogs.confirm({ ...options, params: { number: d.documentNo } }).subscribe(ok => {
+      if (ok && !this.busy() && this.detail()?.id === d.id) run();
+    });
+  }
+  /**
+   * Runs one SUBMIT / DELETE. Success: update the row's status and version, then `done`. Refusal: show the reason on the detail;
+   * when the saved receipt changed (409, status) re-read it, when it is gone (404) close it and reload the list.
+   */
+  private act(d: PurchaseReceiptDetail, request: Observable<PurchaseReceiptActionResult | void>,
+    done: (saved: PurchaseReceiptActionResult | undefined) => void): void {
+    const current = this.detailGeneration;
+    const live = () => current === this.detailGeneration && this.detail()?.id === d.id;
+    this.busy.set(true); this.actionFailure.set(null); this.clearError();
+    request.subscribe({
+      next: saved => {
+        if (!live()) return;
+        this.busy.set(false);
+        if (saved) this.rows.update(rows => rows.map(r => r.id === saved.id ? { ...r, status: saved.status, version: saved.version } : r));
+        done(saved ?? undefined);
+      },
+      error: (e: unknown) => {
+        if (!live()) return;
+        this.busy.set(false);
+        const failure = purchaseReceiptActionFailure(e);
+        if (failure.reload === 'list') { this.closeDetail(); this.showError(e); this.load(true); return; }
+        this.actionFailure.set(failure);
+        if (failure.reload === 'detail') this.read(d.id, false, true);
+      },
+    });
+  }
+  private resetActions(): void { this.busy.set(false); this.actionFailure.set(null); }
+
+  private read(id: number, thenPrint: boolean, keep = false): void {
     const current = ++this.detailGeneration;
     this.clearError(); this.printing.set(thenPrint);
-    if (!thenPrint) this.detail.set(null);
+    if (!thenPrint && !keep) this.detail.set(null);
     this.api.get(id).subscribe({
       next: saved => { if (current !== this.detailGeneration) return;
         this.detail.set(saved);
+        // Keep the list row in step with the saved receipt (e.g. after a 409 re-read), so list and detail never disagree.
+        this.rows.update(rows => rows.map(r => r.id === saved.id && (r.status !== saved.status || r.version !== saved.version)
+          ? { ...r, status: saved.status, version: saved.version } : r));
         if (!thenPrint) return;
         setTimeout(() => { if (current !== this.detailGeneration) return; this.printing.set(false); window.print(); });
       },

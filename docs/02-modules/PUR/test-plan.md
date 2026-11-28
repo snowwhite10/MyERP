@@ -1,5 +1,20 @@
 # PUR 測試計劃
 
+## WU-PUR-007e2 介面 4.4 收貨詳情 SUBMIT／DELETE（2026-11-29T01:28:37+08:00）
+
+依 `myerp-test-scenarios`：`U` 為 Angular 單元（`purchase-receipt-actions.spec.ts`，HttpTestingController 以原始 JSON 文字回應），`E` 為模擬後端 Playwright（`tests/e2e/specs/purchasing-receipt-actions.spec.ts` E06～E08，畫面與攔截到的請求雙斷言）。後端 SUBMIT／DELETE 規則已由 PUR-RECV-SUB、PUR-RECV-DEL、PurchaseReceiptTrackingTests 真實 SQL 驗收。
+
+| ID | 類別 | 情境與預期 | 層級 | 需求 | 結果 |
+|---|---|---|---|---|---|
+| PUR-RECV-UI-010 | 錯誤（規則） | 動作失敗解析：409 CONCURRENCY、422 NOT_SUBMITTABLE／NOT_DELETABLE／APPROVAL_STATE_CHANGED → 重新讀取詳情；404 → 重新載入列表；QUANTITY_EXCEEDED／INVALID_SOURCE／COST_UNAVAILABLE／409 POSTING_CONFLICT 只顯示原因不重讀；TRACKING_REQUIRED／TRACKING_MODE_MISMATCH／SERIAL_DUPLICATE 保留 `lineNo`；`lineNo` 為 0、字串時捨棄；400 逐欄；403；500 traceId；斷線。 | U | REQ_F4114.2.4, REQ_F4114.2.6 | PASS |
+| PUR-RECV-UI-011 | 狀態／權限 | Draft 顯示送審＋刪除；Draft 無明細停用送審並說明；Rejected 不顯示刪除（後端只刪 Draft）、停用送審並說明須先修訂；PendingApproval／Posted 無按鈕並以文字說明；缺 SUBMIT／DELETE 權限不顯示對應按鈕；處理中停用並顯示「儲存中」。 | U、E | REQ_F4114.2.4, REQ_F4114.2.6 | PASS（E08 Rejected） |
+| PUR-RECV-UI-012 | 正常 | 送審先確認（說明只有最終核准才入庫、零步驟立即入庫）；取消確認不發請求；送出 `{version}`；回應 PendingApproval → 「已送審，等待審批」；回應 Posted（零步驟）→ 「已送審並入庫」；列狀態與版本更新、重新讀取詳情顯示新庫存說明。 | U、E | REQ_F4114.2.4 | PASS（變異：Posted 判斷 → 紅；E06／E07） |
+| PUR-RECV-UI-013 | 錯誤 | 送審 422 QUANTITY_EXCEEDED 顯示可收量不足原因、不提示成功、狀態仍 Draft、按鈕恢復；TRACKING_REQUIRED 顯示原因並列出「收貨行 2」；500 顯示 traceId。 | U、E | REQ_F4114.2.4 | PASS（變異：隱藏收貨行 → 紅；E06） |
+| PUR-RECV-UI-014 | 衝突 | 409 版本衝突顯示「已被他人修改」並重新讀取保存詳情（新版本、新狀態、按鈕隨狀態改變）；刪除 404 關閉詳情、顯示找不到並重新載入列表。 | U、E | REQ_F4114.2.4, REQ_F4114.2.6 | PASS（UX 審查發現列表列未同步，先紅後綠；E07） |
+| PUR-RECV-UI-015 | 正常／錯誤 | 刪除為危險確認（說明單號保留不重用、庫存與採購單不變），送出 `?version=`，成功關閉詳情並重新載入列表；422 NOT_DELETABLE 顯示原因並重新讀取。 | U、E | REQ_F4114.2.6 | PASS（E08） |
+| PUR-RECV-UI-016 | i18n | 新增 pur.receipt 動作 key 與 errors.PUR.RECEIPT 動作錯誤三語一致；E2E 守衛檢查未翻譯 key。 | U、E | REQ_F4114.2.4 | PASS |
+| PUR-RECV-UI-NA2 | 邊界／部分結果／檔案 | 單張單據動作：無批次、無部分成功、無檔案、無輸入欄位；跨公司由切換公司清除詳情（PUR-RECV-UI-009）及後端 404 涵蓋。 | — | — | N/A |
+
 ## WU-PUR-007e1 介面 4.4 採購收貨列表／詳情／CSV／列印（2026-11-28T21:57:23+08:00）
 
 依 `myerp-test-scenarios`：`U` 為 Angular 單元（`purchase-receipt.spec.ts`，HttpTestingController 以原始 JSON 文字回應以驗證精確小數），`E` 為模擬後端 Playwright（`tests/e2e/specs/purchasing-receipt.spec.ts`，畫面與攔截到的請求／下載檔雙斷言）。後端 LIST／CSV／READ 已由 PUR-RECV-LST-001～006、PUR-RECV-DRF 系列驗收。

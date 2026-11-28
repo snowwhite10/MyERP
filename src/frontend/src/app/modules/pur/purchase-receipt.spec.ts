@@ -17,7 +17,7 @@ import { PermissionService } from '../../core/auth/permission.service';
 import { CompanyContextService } from '../../core/company/company-context.service';
 import { APP_ICONS } from '../../core/icons';
 import { PurchaseReceiptPage } from './purchase-receipt-page';
-import { purchaseReceiptExportFailure, purchaseReceiptFilterIssue } from './purchase-receipt.service';
+import { PURCHASE_RECEIPT_ERROR_CODES, purchaseReceiptExportFailure, purchaseReceiptFilterIssue } from './purchase-receipt.service';
 
 const API = '/api/v1/pur/purchase-receipts';
 const row = (id: number, status = 'Posted', order: string | null = `PO-${id}`) => `{"id":${id},"documentNo":"GR-${id}","businessDate":"2026-11-20",
@@ -68,7 +68,9 @@ describe('PUR-RECV-UI rules', () => {
     expect(en.length).toBeGreaterThan(50);
     expect(keys(hantPur.receipt).sort()).toEqual(en);
     expect(keys(hansPur.receipt).sort()).toEqual(en);
-    for (const errors of [enErrors, hantErrors, hansErrors]) expect(Object.keys(errors.PUR.RECEIPT).sort()).toEqual(['EXPORT_LIMIT', 'NOT_FOUND']);
+    const codes = PURCHASE_RECEIPT_ERROR_CODES.filter(c => c.startsWith('PUR.RECEIPT.')).map(c => c.slice('PUR.RECEIPT.'.length)).sort();
+    expect(codes).toContain('TRACKING_REQUIRED');
+    for (const errors of [enErrors, hantErrors, hansErrors]) expect(Object.keys(errors.PUR.RECEIPT).sort()).toEqual(codes);
   });
 });
 

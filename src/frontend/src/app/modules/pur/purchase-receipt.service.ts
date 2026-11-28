@@ -16,7 +16,13 @@ export const PURCHASE_RECEIPT_EXPORT_TIMEOUT_MS = 120_000;
 export const PURCHASE_RECEIPT_STATUSES = ['Draft', 'PendingApproval', 'Rejected', 'Posted'] as const;
 export type PurchaseReceiptStatus = (typeof PURCHASE_RECEIPT_STATUSES)[number];
 export const PURCHASE_RECEIPT_SORTS = ['-businessDate', 'businessDate', 'documentNo', '-documentNo'] as const;
-export const PURCHASE_RECEIPT_ERROR_CODES = ['PUR.RECEIPT.NOT_FOUND', 'PUR.RECEIPT.EXPORT_LIMIT', 'COMMON.PERMISSION.DENIED'];
+export const PURCHASE_RECEIPT_ERROR_CODES = ['PUR.RECEIPT.NOT_FOUND', 'PUR.RECEIPT.EXPORT_LIMIT', 'COMMON.PERMISSION.DENIED',
+  'COMMON.CONCURRENCY.CONFLICT', 'PUR.RECEIPT.NOT_SUBMITTABLE', 'PUR.RECEIPT.NOT_DELETABLE', 'PUR.RECEIPT.QUANTITY_EXCEEDED',
+  'PUR.RECEIPT.INVALID_SOURCE', 'PUR.RECEIPT.INVALID_LINES', 'PUR.RECEIPT.TRACKING_REQUIRED', 'PUR.RECEIPT.TRACKING_MODE_MISMATCH',
+  'PUR.RECEIPT.SERIAL_DUPLICATE', 'PUR.RECEIPT.COST_UNAVAILABLE', 'PUR.RECEIPT.POSTING_CONFLICT', 'PUR.RECEIPT.APPROVAL_STATE_CHANGED'];
+/** Errors meaning the saved receipt changed underneath the screen: show the reason, then re-read the saved detail. */
+const RELOAD_DETAIL_CODES = ['COMMON.CONCURRENCY.CONFLICT', 'PUR.RECEIPT.NOT_SUBMITTABLE', 'PUR.RECEIPT.NOT_DELETABLE',
+  'PUR.RECEIPT.APPROVAL_STATE_CHANGED'];
 
 export interface PurchaseReceiptSummary { id: number; documentNo: string; businessDate: string; purchaseOrderId: number;
   purchaseOrderDocumentNo: string | null; supplierId: number; status: PurchaseReceiptStatus; currency: string; lineCount: number;
@@ -31,6 +37,15 @@ export interface PurchaseReceiptFilter { keyword: string; from: string; to: stri
 export interface PurchaseReceiptQuery extends PurchaseReceiptFilter { page: number; pageSize: number; sort: string }
 export type PurchaseReceiptFilterIssue = 'range' | 'date' | 'order';
 export interface PurchaseReceiptExportFailure { key: string; traceId: string | null; details: string[] }
+/** SUBMIT reply: the saved status (PendingApproval, or Posted when the flow has no approval steps) and version. */
+export interface PurchaseReceiptActionResult { id: number; documentNo: string; status: PurchaseReceiptStatus; version: number;
+  approval?: { status: string } | null }
+/**
+ * A refused SUBMIT / DELETE: message key, 5xx trace ID, the receipt line a lot / serial refusal points to, field reasons, and
+ * what the screen must re-read — the saved detail when the receipt changed, the list when it is gone.
+ */
+export interface PurchaseReceiptActionFailure { key: string; traceId: string | null; lineNo: number | null; fields: string[];
+  reload: 'none' | 'detail' | 'list' }
 
 /** The first reason the typed filters cannot be sent; null when valid (mirrors the server's 400 rules). */
 export function purchaseReceiptFilterIssue(filter: PurchaseReceiptFilter): PurchaseReceiptFilterIssue | null {
@@ -55,6 +70,16 @@ export function purchaseReceiptExportFailure(error: unknown): PurchaseReceiptExp
   return result('pur.receipt.exportFailed');
 }
 
+/** 介面 4.4 SUBMIT / DELETE refusal (REQ_IO_A4.4): reason, the line it names (lot / serial errors carry `lineNo`) and the re-read. */
+export function purchaseReceiptActionFailure(error: unknown): PurchaseReceiptActionFailure {
+  const body = (error instanceof HttpErrorResponse ? error.error : null) as { errorCode?: unknown; lineNo?: unknown } | null;
+  const lineNo = body?.lineNo;
+  const reload = error instanceof HttpErrorResponse && error.status === 404 ? 'list'
+    : RELOAD_DETAIL_CODES.includes(body?.errorCode as string) ? 'detail' : 'none';
+  return { key: apiErrorKey(error, PURCHASE_RECEIPT_ERROR_CODES), traceId: apiErrorTraceId(error),
+    lineNo: Number.isSafeInteger(lineNo) && (lineNo as number) > 0 ? lineNo as number : null, fields: apiValidationDetails(error), reload };
+}
+
 function filterParams(params: HttpParams, filter: PurchaseReceiptFilter & { sort: string }): HttpParams {
   for (const key of ['keyword', 'from', 'to', 'status', 'sort'] as const) {
     const value = filter[key].trim();
@@ -64,7 +89,7 @@ function filterParams(params: HttpParams, filter: PurchaseReceiptFilter & { sort
   return params;
 }
 
-/** Client for 介面 4.4 (WU-PUR-007e1): list, saved detail (also re-read for print) and server CSV export. */
+/** Client for 介面 4.4 (WU-PUR-007e1／e2): list, saved detail (also re-read for print), server CSV export, SUBMIT and DELETE. */
 @Injectable({ providedIn: 'root' })
 export class PurchaseReceiptService {
   private readonly http = inject(HttpClient);
@@ -80,6 +105,16 @@ export class PurchaseReceiptService {
   export(filter: PurchaseReceiptFilter & { sort: string }): Observable<HttpResponse<Blob>> {
     return this.http.get(`${API}/export`, { params: filterParams(new HttpParams(), filter), observe: 'response', responseType: 'blob' })
       .pipe(blobJsonErrors(), timeout(PURCHASE_RECEIPT_EXPORT_TIMEOUT_MS));
+  }
+  /** POST /{id}/submit with the saved version: reserves order quantity and starts approval (zero-step flows post stock at once). */
+  submit(id: number, version: number): Observable<PurchaseReceiptActionResult> {
+    return this.http.post(`${API}/${id}/submit`, { version }, { responseType: 'text' })
+      .pipe(jsonTextErrors(), map(text => JSON.parse(text) as PurchaseReceiptActionResult));
+  }
+  /** DELETE /{id}?version= soft-deletes a Draft receipt (204); its number is never reused. */
+  remove(id: number, version: number): Observable<void> {
+    return this.http.delete(`${API}/${id}`, { params: new HttpParams().set('version', version), responseType: 'text' })
+      .pipe(jsonTextErrors(), map(() => undefined));
   }
   private read<T>(request: Observable<string>): Observable<T> {
     return request.pipe(jsonTextErrors(), map(text => parseJsonWithDecimalText<T>(text, DECIMAL_KEYS)));
