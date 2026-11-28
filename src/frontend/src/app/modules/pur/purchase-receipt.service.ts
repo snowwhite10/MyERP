@@ -5,11 +5,13 @@ import { apiErrorKey, apiErrorTraceId, apiValidationDetails, blobJsonErrors, jso
   RATE_LIMITED_ERROR_KEY } from '../../core/http/api-error';
 import { parseJsonWithDecimalText } from '../../shared/decimal-text';
 import { validIsoDate } from '../../shared/date';
+import { SelectDialogQuery } from '../../shared/dialogs/select-dialog';
 import { PagedResult } from '../../shared/list-page/table-query';
 
 const API = '/api/v1/pur/purchase-receipts';
 /** Quantities and costs stay as the exact server digits (never a JavaScript double). */
-const DECIMAL_KEYS = ['totalQuantity', 'quantity', 'unitCost'] as const;
+const DECIMAL_KEYS = ['totalQuantity', 'quantity', 'unitCost', 'orderedQuantity', 'postedReceived', 'pendingReserved',
+  'availableQuantity'] as const;
 export const PURCHASE_RECEIPT_EXPORT_FILE = 'purchase-receipts.csv';
 export const PURCHASE_RECEIPT_EXPORT_TIMEOUT_MS = 120_000;
 /** Saved receipt states (BR-PUR-028): stock is posted only when a receipt becomes Posted. */
@@ -47,6 +49,57 @@ export interface PurchaseReceiptActionResult { id: number; documentNo: string; s
 export interface PurchaseReceiptActionFailure { key: string; traceId: string | null; lineNo: number | null; fields: string[];
   reload: 'none' | 'detail' | 'list' }
 
+/** 介面 4.5／4.6 options (007e3a): only PUR.RECEIPT.CREATE or EDIT is needed, never PUR.ORDER.VIEW or MD.VIEW. */
+export type PurchaseReceiptTrackingMode = 'None' | 'Lot' | 'Serial';
+export interface PurchaseReceiptOrderOption { id: number; documentNo: string; businessDate: string | null; supplierId: number;
+  supplierCode: string | null; supplierName: string | null; currency: string; receivableLineCount: number }
+/** One order line: available = ordered − posted − pending (reference only; save and submit recheck under lock). */
+export interface PurchaseReceiptOrderLineOption { id: number; lineNo: number; materialId: number; materialCode: string | null;
+  materialName: string | null; trackingMode: PurchaseReceiptTrackingMode; orderedQuantity: string; postedReceived: string;
+  pendingReserved: string; availableQuantity: string; unitCost: string | null }
+export interface PurchaseReceiptOrderLines { order: PurchaseReceiptOrderOption; lines: PurchaseReceiptOrderLineOption[] }
+export interface PurchaseReceiptWarehouseOption { id: number; code: string; name: string }
+/** A lot typed on the form: exact quantity text and optional ISO dates (blank = not sent). */
+export interface PurchaseReceiptLotDraft { lotNo: string; quantity: string; manufactureDate: string; expiryDate: string }
+/**
+ * One receipt row of the form. `lineNumber` is the saved receipt line number (null for a row never saved); a row with a blank
+ * quantity is not received and not sent. Serial numbers are typed one per line; lots one entry each.
+ */
+export interface PurchaseReceiptLineDraft { lineNumber: number | null; purchaseOrderLineId: number;
+  trackingMode: PurchaseReceiptTrackingMode; quantity: string; warehouseId: number | null; lots: PurchaseReceiptLotDraft[];
+  serials: string }
+export interface PurchaseReceiptDraft { purchaseOrderId: number | null; businessDate: string; lines: PurchaseReceiptLineDraft[] }
+
+/** Trimmed, non-blank serial numbers of a row in typed order. */
+export function receiptSerials(line: PurchaseReceiptLineDraft): string[] {
+  return line.serials.split(/\r?\n/).map(s => s.trim()).filter(s => s.length > 0);
+}
+/** Rows the user receives (non-blank quantity), in screen order. */
+export function receivedLines(draft: PurchaseReceiptDraft): PurchaseReceiptLineDraft[] {
+  return draft.lines.filter(line => line.quantity.trim() !== '');
+}
+
+/** Line numbers the body sends for the received rows, in the same order (saved numbers kept, new ones from `firstNew`). */
+export function receiptLineNumbers(draft: PurchaseReceiptDraft, firstNew = 1): number[] {
+  let next = Math.max(1, firstNew);
+  return receivedLines(draft).map(line => line.lineNumber ?? next++);
+}
+
+/**
+ * POST / PUT body: only received rows; a saved row keeps its line number (the server locks its order line), a new row takes the
+ * next number above every number ever saved on this receipt (`firstNew`), so a removed saved number is never reused for another
+ * order line. Quantities stay exact text; lots carry dates only when typed; serials are quantity 1 each.
+ */
+export function purchaseReceiptBody(draft: PurchaseReceiptDraft, firstNew = 1): object {
+  const numbers = receiptLineNumbers(draft, firstNew);
+  return { purchaseOrderId: draft.purchaseOrderId, businessDate: draft.businessDate,
+    lines: receivedLines(draft).map((line, index) => ({ lineNumber: numbers[index], purchaseOrderLineId: line.purchaseOrderLineId,
+      quantity: line.quantity.trim(), warehouseId: line.warehouseId,
+      tracking: line.trackingMode === 'Lot' ? line.lots.map(lot => ({ lotNo: lot.lotNo.trim(), quantity: lot.quantity.trim(),
+        manufactureDate: lot.manufactureDate || null, expiryDate: lot.expiryDate || null }))
+        : line.trackingMode === 'Serial' ? receiptSerials(line).map(serialNo => ({ serialNo, quantity: '1' })) : [] })) };
+}
+
 /** The first reason the typed filters cannot be sent; null when valid (mirrors the server's 400 rules). */
 export function purchaseReceiptFilterIssue(filter: PurchaseReceiptFilter): PurchaseReceiptFilterIssue | null {
   if ((filter.from && !validIsoDate(filter.from)) || (filter.to && !validIsoDate(filter.to))) return 'date';
@@ -78,6 +131,12 @@ export function purchaseReceiptActionFailure(error: unknown): PurchaseReceiptAct
     : RELOAD_DETAIL_CODES.includes(body?.errorCode as string) ? 'detail' : 'none';
   return { key: apiErrorKey(error, PURCHASE_RECEIPT_ERROR_CODES), traceId: apiErrorTraceId(error),
     lineNo: Number.isSafeInteger(lineNo) && (lineNo as number) > 0 ? lineNo as number : null, fields: apiValidationDetails(error), reload };
+}
+
+function optionParams(query: SelectDialogQuery): HttpParams {
+  let params = new HttpParams().set('page', query.page).set('pageSize', query.pageSize);
+  if (query.keyword.trim()) params = params.set('keyword', query.keyword.trim());
+  return params;
 }
 
 function filterParams(params: HttpParams, filter: PurchaseReceiptFilter & { sort: string }): HttpParams {
@@ -115,6 +174,31 @@ export class PurchaseReceiptService {
   remove(id: number, version: number): Observable<void> {
     return this.http.delete(`${API}/${id}`, { params: new HttpParams().set('version', version), responseType: 'text' })
       .pipe(jsonTextErrors(), map(() => undefined));
+  }
+  /** GET /order-options: approved orders that still have an open line (keyword = order number; fixed newest-first order). */
+  orderOptions(query: SelectDialogQuery): Observable<PagedResult<PurchaseReceiptOrderOption>> {
+    return this.read(this.http.get(`${API}/order-options`, { params: optionParams(query), responseType: 'text' }));
+  }
+  /** GET /order-options/{id}/lines: the order and every line (also fully received ones, so a revision shows its saved rows). */
+  orderLines(purchaseOrderId: number): Observable<PurchaseReceiptOrderLines> {
+    return this.read(this.http.get(`${API}/order-options/${purchaseOrderId}/lines`, { responseType: 'text' }));
+  }
+  /** GET /warehouse-options?sort=code: active warehouses of the current company. */
+  warehouseOptions(query: SelectDialogQuery): Observable<PagedResult<PurchaseReceiptWarehouseOption>> {
+    return this.read(this.http.get(`${API}/warehouse-options`, { params: optionParams(query).set('sort', 'code'), responseType: 'text' }));
+  }
+  /** POST / saves a Draft (201) without reserving or posting stock. */
+  create(draft: PurchaseReceiptDraft): Observable<PurchaseReceiptDetail> {
+    return this.read(this.http.post(API, purchaseReceiptBody(draft), { responseType: 'text' }));
+  }
+  /** GET /{id}/edit: the saved receipt within the EDIT scope (VIEW is not required). */
+  getForEdit(id: number): Observable<PurchaseReceiptDetail> {
+    return this.read<PurchaseReceiptDetail>(this.http.get(`${API}/${id}/edit`, { responseType: 'text' }));
+  }
+  /** PUT /{id}?version= replaces every line of a Draft / Rejected receipt (Rejected returns to Draft). */
+  update(id: number, version: number, draft: PurchaseReceiptDraft, firstNew: number): Observable<PurchaseReceiptDetail> {
+    return this.read(this.http.put(`${API}/${id}`, purchaseReceiptBody(draft, firstNew),
+      { params: new HttpParams().set('version', version), responseType: 'text' }));
   }
   private read<T>(request: Observable<string>): Observable<T> {
     return request.pipe(jsonTextErrors(), map(text => parseJsonWithDecimalText<T>(text, DECIMAL_KEYS)));

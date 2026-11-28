@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, computed, effect, inject, signal, untracked } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { Observable, Subscription } from 'rxjs';
 import { TranslatePipe } from '@ngx-translate/core';
 import { NzAlertModule } from 'ng-zorro-antd/alert';
@@ -33,14 +33,15 @@ const EMPTY_FILTER: PurchaseReceiptFilter = { keyword: '', from: '', to: '', sta
  * saved base unit cost and lot / serial capture, server CSV of the applied filters and sort, and print that re-reads the saved
  * detail first. Each status explains whether stock has changed. WU-PUR-007e2 adds SUBMIT and DELETE for Draft receipts — each shown
  * only with its permission, confirmed first, explained when disabled or absent, and followed by a re-read of the saved receipt.
- * The create / edit forms follow in 007e3.
+ * WU-PUR-007e3b links the create form (CREATE) and, for Draft / Rejected receipts, the revision form (EDIT).
  */
 @Component({
   selector: 'erp-purchase-receipt-page',
-  imports: [FormsModule, TranslatePipe, ApiErrorDisplay, HasPermissionDirective, StatusTag, NzAlertModule, NzButtonModule, NzTableModule],
+  imports: [FormsModule, RouterLink, TranslatePipe, ApiErrorDisplay, HasPermissionDirective, StatusTag, NzAlertModule, NzButtonModule, NzTableModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <section class="receipts"><header><h1>{{ 'pur.receipt.title' | translate }}</h1></header>
+    <section class="receipts"><header><h1>{{ 'pur.receipt.title' | translate }}</h1>
+      <a nz-button nzType="primary" routerLink="/pur/purchase-receipts/new" *erpHasPermission="'PUR.RECEIPT.CREATE'" data-testid="pur-receipt-new">{{ 'pur.receipt.new' | translate }}</a></header>
       <form class="filters" (ngSubmit)="search()" data-testid="pur-receipt-filters">
         <label>{{ 'pur.receipt.keyword' | translate }} <input type="search" name="grKeyword" autocomplete="off" [(ngModel)]="filter.keyword"
           data-testid="pur-receipt-keyword" /></label>
@@ -91,6 +92,8 @@ const EMPTY_FILTER: PurchaseReceiptFilter = { keyword: '', from: '', to: '', sta
           <erp-status-tag [status]="tag(d.status)" [labelKey]="statusLabel(d.status)" testId="pur-receipt-detail-status" />
           <span class="spacer"></span>
           @if (d.status === 'Draft' || d.status === 'Rejected') {
+            <a *erpHasPermission="'PUR.RECEIPT.EDIT'" nz-button [routerLink]="['/pur/purchase-receipts', d.id, 'edit']"
+              data-testid="pur-receipt-edit">{{ 'pur.receipt.edit' | translate }}</a>
             <button *erpHasPermission="'PUR.RECEIPT.SUBMIT'" nz-button nzType="primary" type="button" [disabled]="submitBlocked(d)"
               [attr.aria-describedby]="actionHint(d) ? 'pur-receipt-action-hint' : null" [attr.aria-busy]="busy()" (click)="submit(d)"
               data-testid="pur-receipt-submit">{{ 'pur.receipt.submit' | translate }}</button> }

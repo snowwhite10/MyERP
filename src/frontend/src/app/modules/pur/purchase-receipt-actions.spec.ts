@@ -248,3 +248,50 @@ describe('PUR-RECV-UI 介面 4.4 SUBMIT / DELETE (WU-PUR-007e2)', () => {
     expect(success).toHaveBeenCalledTimes(1);
   });
 });
+
+describe('PUR-RECV-UI 介面 4.4 entry to 4.5／4.6 (WU-PUR-007e3b)', () => {
+  let granted: string[];
+  beforeEach(() => {
+    granted = ['PUR.RECEIPT.VIEW', 'PUR.RECEIPT.CREATE', 'PUR.RECEIPT.EDIT'];
+    TestBed.configureTestingModule({ providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([]),
+      ...provideTestTranslations('en'), provideNzIcons(APP_ICONS), { provide: ANIMATION_MODULE_TYPE, useValue: 'NoopAnimations' },
+      { provide: ErpDialogService, useValue: { confirm: vi.fn(() => of(true)), success: vi.fn() } },
+      { provide: CompanyContextService, useValue: { current: signal({ id: 1 }) } },
+      { provide: PermissionService, useValue: { has: (c: string) => granted.includes(c), hasAny: (c: string[]) => c.some(x => granted.includes(x)) } }] });
+  });
+  afterEach(() => TestBed.inject(HttpTestingController).verify());
+
+  async function open(status: string) {
+    const fixture = TestBed.createComponent(PurchaseReceiptPage);
+    TestBed.tick();
+    const http = TestBed.inject(HttpTestingController);
+    const body = list(row(1, status));
+    http.expectOne(r => r.url === API && r.method === 'GET').flush(body);
+    fixture.detectChanges(); await settle();
+    for (const reload of http.match(r => r.url === API && r.method === 'GET')) reload.flush(body);
+    fixture.componentInstance.view(row(1, status) as never);
+    http.expectOne(`${API}/1`).flush(detail(status));
+    fixture.detectChanges(); await settle(); fixture.detectChanges();
+    const by = (id: string) => (fixture.nativeElement as HTMLElement).querySelector<HTMLAnchorElement>(`[data-testid="${id}"]`);
+    return { fixture, by };
+  }
+
+  it('PUR-RECV-UI-023 "New receipt" needs CREATE; "Revise" shows only for Draft / Rejected receipts with EDIT', async () => {
+    for (const status of ['Draft', 'Rejected']) {
+      const ctx = await open(status);
+      expect(ctx.by('pur-receipt-new')?.getAttribute('href')).toBe('/pur/purchase-receipts/new');
+      expect(ctx.by('pur-receipt-edit')?.getAttribute('href')).toBe('/pur/purchase-receipts/1/edit');
+      expect(ctx.by('pur-receipt-edit')?.textContent?.trim()).toBe('Revise');
+      ctx.fixture.destroy();
+    }
+    for (const status of ['PendingApproval', 'Posted']) {
+      const ctx = await open(status);
+      expect(ctx.by('pur-receipt-edit')).toBeNull();
+      ctx.fixture.destroy();
+    }
+    granted = ['PUR.RECEIPT.VIEW'];
+    const ctx = await open('Draft');
+    expect(ctx.by('pur-receipt-new')).toBeNull();
+    expect(ctx.by('pur-receipt-edit')).toBeNull();
+  });
+});

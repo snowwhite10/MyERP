@@ -1,5 +1,21 @@
 # PUR 測試計劃
 
+## WU-PUR-007e3b 介面 4.5／4.6 收貨建立／修訂表單（2026-11-29T02:04:00+08:00）
+
+依 `myerp-test-scenarios`：`U` 為 Angular 單元（`purchase-receipt-form.spec.ts`、`purchase-receipt-actions.spec.ts` 入口按鈕，HttpTestingController 以原始 JSON 文字回應以驗證精確小數），`E` 為模擬後端 Playwright（`tests/e2e/specs/purchasing-receipt-form.spec.ts` E09～E11，畫面與攔截到的 body／保存筆數雙斷言）。後端保存規則已由 PUR-RECV-DFT、PurchaseReceiptTrackingTests、PUR-RECV-OPT 真實 SQL 驗收，本單元未改後端。
+
+| ID | 類別 | 情境與預期 | 層級 | 需求 | 結果 |
+|---|---|---|---|---|---|
+| PUR-RECV-UI-017 | 正常 | 選擇採購單（選擇框欄位：單號、業務日、供應商、幣別、可收行數；keyword 去空白、分頁參數）→ 載入行：只列可收量 > 0 的行，顯示物料代碼／名稱、追蹤方式、訂購／已收／待審／可收精確量與本位幣單位成本（缺成本提示）；「填入可收數量」只填空白行；「為未選倉庫的行設定倉庫」不覆蓋已選；儲存只送有數量的行（lineNumber 1..n、精確文字、tracking 依模式）；成功提示單號與行數、導回 `/pur/purchase-receipts?id=`、未儲存標記清除。 | U、E | REQ_F4114.2.2 | PASS（變異：新行號從 1 起編 → 017／021 紅；E09） |
+| PUR-RECV-UI-018 | 邊界／驗證 | 未選採購單、無效日期（2/30、非閏年 2/29）、沒有任何收貨行、數量 0／7 位小數／14 位整數、缺倉庫、序號物料非整數量、批號空白／51 字、序號 101 字、有效日期早於生產日期、同行批號或序號重複（不分大小寫）、擷取合計 > 行量 → 逐欄提示、不發請求、聚焦第一個；13+6 位上限、50／100 字、閏日、擷取不足皆可儲存。超過可收量與擷取不足只警告（送審才拒絕）。 | U、E | REQ_F4114.2.2 | PASS（E10） |
+| PUR-RECV-UI-019 | 正常（批序號） | 批號可新增／移除並帶生產／有效日期（空白不送）；序號每行一個（去空白、略過空行，各量 1）；擷取不足顯示「合計 a／b」；body 依追蹤方式只送批號或序號。 | U、E | REQ_F4114.2.2 | PASS（E09） |
+| PUR-RECV-UI-020 | 錯誤 | 422 SERIAL_DUPLICATE／TRACKING_MODE_MISMATCH 帶 `lineNo` → 依送出行號對回畫面行並標示、訊息列出採購單行；400 `lines[i].tracking[j].lotNo`／`lines[i].quantity` 依送出順序對回畫面行；QUANTITY_EXCEEDED 重新讀取可收量但保留輸入；MD.WAREHOUSE.INACTIVE 說明改選倉庫；500 顯示 traceId；皆附「未儲存」且不提示成功；無 VIEW 權限儲存後留在表單、清空並以文字顯示結果。 | U、E | REQ_F4114.2.2 | PASS（E10；UX 審查：被指名行紅框） |
+| PUR-RECV-UI-021 | 修訂／狀態／衝突 | GET `/{id}/edit` ＋ 行選項：已保存行在前（含可收量 0 的行、批號日期、精確量去尾零），其後列未在單上的可收行；採購單唯讀；PUT `?version=` 保留已保存行號，新行從「曾保存最大行號 + 1」起編（被移除的舊行號不重用，避免 SOURCE_LOCKED）；Rejected 提示並以「已回到草稿」成功；409 保留輸入並提供確認後重新讀取；STATUS_NOT_EDITABLE 重新讀取並隱藏表單；Posted／PendingApproval 不顯示表單；來源採購單已非核准 422 說明；404 找不到。 | U、E | REQ_F4114.2.3 | PASS（E11；UX 審查：修訂畫面倉庫改顯示代碼名稱） |
+| PUR-RECV-UI-022 | 未儲存保護／跨公司 | 已輸入後更換採購單先確認，取消則不讀取且保留輸入；行選項 422 說明並清除選擇；切換公司清空表單與選項（不保存他公司資料）；路由 canDeactivate 未儲存保護（共用 guard）。 | U | REQ_F4114.2.2 | PASS |
+| PUR-RECV-UI-023 | 權限 | 列表「新增收貨」需 PUR.RECEIPT.CREATE；詳情「修改」只在 Draft／Rejected 且有 PUR.RECEIPT.EDIT 時顯示；路由 `/new`、`/:id/edit` 分別 permissionGuard CREATE／EDIT。 | U、E | REQ_F4114.2.2, REQ_F4114.2.3 | PASS（E09／E11 由列表／詳情進入） |
+| PUR-RECV-UI-024 | i18n | pur.receipt.form 全部 key 三語一致（含 form.error 儲存用語，與送審用語的 errors.PUR.RECEIPT 分開）；E2E 守衛檢查未翻譯 key；三語亮暗截圖。 | U、E | REQ_F4114.2.2 | PASS（i18n 鍵名規則先紅：trackingMode 子鍵改 camelCase） |
+| PUR-RECV-UI-NA3 | 部分結果／檔案 | 單張單據整筆原子保存：無批次、無部分成功；無匯入匯出。重複代碼：單號由後端發號（409 建立衝突有專用提示）。 | — | — | N/A |
+
 ## WU-PUR-007e3a 收貨表單選項 API（2026-11-29T01:41:13+08:00）
 
 依 `myerp-test-scenarios`：`I` 為真實 SQL＋受權 HTTP（`PurchaseReceiptOptionsHttpTests`，真實 MD 物料／供應商／倉庫與採購單來源列）。

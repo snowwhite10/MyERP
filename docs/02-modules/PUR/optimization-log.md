@@ -1,5 +1,13 @@
 # PUR 檢查與優化記錄
 
+## 2026-11-29T02:04:00+08:00 — WU-PUR-007e3b 介面 4.5／4.6 收貨建立／修訂表單
+
+- 設計決定：修訂時新行號從「曾保存最大行號 + 1」起編。原因：後端以行號對回既有列，若被移除的舊行號被新行（不同採購單行）重用會回 422 SOURCE_LOCKED。單元 PUR-RECV-UI-017／021 鎖定；變異「新行號從 1 起編」令 2 案紅，還原後綠。
+- 錯誤用語：`errors.PUR.RECEIPT.*` 為送審用語（「未送審」），表單另設 `pur.receipt.form.error.*`（「未儲存」）避免誤導；MD.WAREHOUSE.NOT_FOUND 為 404，不可被誤譯為「找不到收貨單」，故優先比對錯誤碼再以狀態碼後備。
+- UX 審查（逐張檢視 4.5／4.6 截圖）：P2 批號／批號數量輸入只有 placeholder，填值後無法辨識欄位 → 改為可見標籤；P2 修訂畫面倉庫只顯示 `#8` → 載入後讀取一次啟用倉庫選項（≤ 200）命名，停用倉庫保留 #ID；P3 序號物料非整數量時同時出現「須整數」錯誤與「擷取 0／1.5」警告 → 數量非整數時不顯示擷取警告；P3 被 `lineNo` 指名的行改為紅色粗框。各加 E2E 斷言（E09～E11）與單元斷言。
+- web-design-guidelines：標籤、行內錯誤＋聚焦第一個錯誤、未儲存保護、tabular-nums、長文字換行皆符合；Title Case 依 ui-conventions 不採用；最多 1000 行未虛擬化列為可接受（一般收貨行數少），不另開 backlog。
+- 重用：沿 006f2b／006f3 purchase-order-form 模式（共用 `compareDecimalText`、`ErpDialogService.select`、`unsavedChangesGuard`、`ApiErrorDisplay`）；新增 `sumDecimalText`（BigInt 精確加總）。
+
 ## 2026-11-28T22:06:38+08:00 — WU-PUR-007e1 介面 4.4 收貨列表／詳情
 
 - 檢查：web-design-guidelines 審查 `purchase-receipt-page.ts`——篩選欄皆包在 label 內、name／autocomplete、原生 select 明確背景與文字色、數字欄 tabular-nums、h1→h2→h3、批序號清單 overflow-wrap、匯出結果 aria-live、載入文字以省略號結尾；無需修改。
