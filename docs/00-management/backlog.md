@@ -791,7 +791,11 @@
 | WU-PUR-007e5 | PUR | 介面 4.17／4.18 退貨建立／修訂表單（選項 API＋表單；批序號從收貨擷取選取） | P1 | DONE（拆 e5a／e5b，父項不計，皆完成） | 007e4 | 2026-11-29T06:34:54+08:00 ADR-231 拆為 e5a 選項 API、e5b 表單。 |
 | WU-PUR-007e5a | PUR | 退貨表單選項 API：order-options（尚可退採購單＋供應商名稱）、order-options/{id}/lines（全部已過帳收貨行＋物料／倉庫名稱、可退／未開票可退量、收貨成本、批序號）、warehouse-options；只需 RETURN.CREATE 或 EDIT | P1 | DONE | 007e4 | 2026-11-29T06:34:54+08:00 真實 SQL＋受權 HTTP PurchaseReturnOptionsHttpTests 1/1（變異 2 紅）。 |
 | WU-PUR-007e5b | PUR | 介面 4.17／4.18 退貨建立／修訂前端表單：選採購單 → 逐收貨行可退／未開票可退提示、出庫倉、六位數量、批號／序號從收貨擷取選取、未儲存保護、409 重讀、422 lineNos／receiptLines 標示、儲存後導回詳情；4.16 列表「新增退貨」、詳情 Draft／Rejected「修改」 | P1 | DONE | 007e5a | 2026-11-29T07:03:42+08:00 前端單元 11 新增（變異 3 紅）、前端全量 1440/1440、模擬 E2E E09～E11 3/3、UX P2 1／P3 2 已修正。 |
-| WU-PUR-007e6 | PUR | 4.4～4.6、4.16～4.18 逐態 Playwright 與真實 API（收貨 → 核准 → 過帳）UX QA | P1 | TODO | 007e1～e5 | |
+| WU-PUR-007e6 | PUR | 4.4～4.6、4.16～4.18 逐態 Playwright 與真實 API（收貨 → 核准 → 過帳）UX QA | P1 | 拆 e6a／e6b（父項不計） | 007e1～e5 | 2026-11-29T07:26:59+08:00 ADR-232 依 90 分鐘邊界拆分。 |
+| WU-PUR-007e6a | PUR | 真實 API spec real-api-purchase-receipt-return：收貨建立 → 送審 → SYS 主管核准入庫 → 退貨建立 → 送審 → 核准出庫，畫面＋SQL 雙斷言；補 PUR 種子單號規則 | P1 | DONE | 007e5b | 2026-11-29T07:26:59+08:00 真實 API 7/7；PurchasingNumberRuleSeeds（NumberRuleSeedTests 6/6，先紅後綠）；UX P2 1 → 007e7。 |
+| WU-PUR-007e6b | PUR | 4.4～4.6、4.16～4.18 模擬後端逐態截圖：空列表／搜尋無結果、403、逾時／500 traceId、停用按鈕原因、zh-Hans／en、深色；跑 myerp-ux-review | P1 | TODO | 007e6a | 已有模擬 E2E E01～E11 可重用；只補缺的狀態。 |
+| WU-PUR-007e7 | PUR | 4.4／4.16 列表與詳情顯示供應商、物料、倉庫、採購單行為代碼·名稱（目前只顯示 ID）：列表／詳情 API 經 MD／INV Contracts 帶已保存引用名稱、前端改顯示、採購單篩選改選擇視窗；三語亮暗截圖 | P1 | TODO | 007e6a | 2026-11-29T07:26:59+08:00 007e6a 真實截圖 UX P2（ADR-232）；PUR 打 tag 前必須完成。 |
+| WU-INV-NRSEED | INV | INV 單據（調撥、盤點、組裝／拆卸、其他入出庫）種子單號規則：經 ISeedNumberRuleProvider 宣告，Development 種子後可保存 | P2 | TODO | - | 2026-11-29T07:26:59+08:00 007e6a 發現 PUR 同類缺口時審查；只有 SD／FI 有提供者（ADR-232）。 |
 | WU-PUR-PO-ROW-SYNC | PUR | 介面 4.1 採購單 409／狀態 422 重新讀取後同步列表列狀態與版本（同 007e2 收貨頁修正） | P3 | TODO | 006f1 | 2026-11-29T01:28:37+08:00 007e2 UX 審查發現同一模式；畫面僅列表列暫時過時，詳情正確。 |
 | WU-ARCH-SOFTDEL-AUDIT | 架構 | 審查各模組查詢中連接或子查詢使用 `IgnoreQueryFilters`（含具名 SoftDelete）之處，主實體軟刪篩選是否一併被解除；有洩漏者真實 SQL 先紅後綠並明確 `!IsDeleted` | P2 | TODO | 007a11 | ADR-227：PUR 已審；SD（SalesInvoiceIssuing、SalesInvoiceQueryService、SalesDeliveryQueryService 等）、FI、MD 未審。 |
 | WU-PUR-008 | PUR | 發票與訂單／收貨三單比對、差異處理 | P1 | 已拆分 | 007 | 008d 設計、008a PUR 發票與比對、008b FI 應付同交易、008c 前端；父項待全部驗收。 |

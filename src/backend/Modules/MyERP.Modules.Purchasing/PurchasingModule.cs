@@ -18,6 +18,9 @@ public sealed class PurchasingModule : IErpModule
     public void AddServices(IServiceCollection services, IConfiguration configuration)
     {
         services.AddSingleton<IPermissionDefinitionProvider, PurchasingPermissions>();
+        // Demo number rules for PUR.REQUISITION / RFQ / ORDER / RECEIPT / RETURN, written by the SYS seeder (ADR-135, ADR-232).
+        services.AddSingleton<MyERP.Shared.Infrastructure.Seeding.ISeedNumberRuleProvider,
+            Infrastructure.Seeding.PurchasingNumberRuleSeeds>();
         services.AddScoped<RequisitionCompanyAccess>();
         services.AddScoped<RequisitionQueryService>();
         services.AddScoped<RfqQueryService>();

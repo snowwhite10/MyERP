@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging.Abstractions;
 using MyERP.Modules.Finance.Infrastructure.Seeding;
+using MyERP.Modules.Purchasing.Infrastructure.Seeding;
 using MyERP.Modules.Sales.Infrastructure.Seeding;
 using MyERP.Modules.System.Application.Seeding;
 using MyERP.Modules.System.Domain;
@@ -22,7 +23,8 @@ public sealed class NumberRuleSeedTests(TestDatabase database) : IAsyncLifetime
 {
     private static readonly string[] FinanceTypes = ["AP.OTHER_PAYMENT", "AR.COLLECTION", "AR.SETTLEMENT"];
     private static readonly string[] SalesTypes = ["SAL.DELIVERY", "SAL.INVOICE", "SAL.ORDER", "SAL.QUOTATION", "SAL.RETURN"];
-    private static readonly string[] SeededTypes = [.. FinanceTypes, .. SalesTypes];
+    private static readonly string[] PurchasingTypes = ["PUR.ORDER", "PUR.RECEIPT", "PUR.REQUISITION", "PUR.RETURN", "PUR.RFQ"];
+    private static readonly string[] SeededTypes = [.. FinanceTypes, .. SalesTypes, .. PurchasingTypes];
     private WebApplicationFactory<Program> factory = null!;
 
     private static CancellationToken Ct => TestContext.Current.CancellationToken;
@@ -131,6 +133,50 @@ public sealed class NumberRuleSeedTests(TestDatabase database) : IAsyncLifetime
             Assert.Matches("^SQ202611[0-9]{4}$", await generator.NextAsync("SAL.QUOTATION", new DateOnly(2026, 11, 22), Ct));
             Assert.Matches("^SO202611[0-9]{4}$", await generator.NextAsync("SAL.ORDER", new DateOnly(2026, 11, 22), Ct));
             Assert.Matches("^DN202611[0-9]{4}$", await generator.NextAsync("SAL.DELIVERY", new DateOnly(2026, 11, 22), Ct));
+            await transaction.RollbackAsync(Ct);
+        }
+    }
+
+    [Fact]
+    public async Task SeedCreatesPurchasingRulesPerCompanyAndTheyIssueNumbers()
+    {
+        // PUR-NRSEED-001（WU-PUR-007e6a、ADR-232）：真實 API E2E 發現 Development 種子沒有任何 PUR 單號規則，
+        // 請購／詢價／採購單／收貨／退貨保存一律 422 SYS.NUMBER_RULE.NOT_CONFIGURED。PUR 經同一契約宣告五條
+        // （年月＋4 位、每月重設），每間種子公司一條，並可經單號產生服務取號。
+        await using (var scope = factory.Services.CreateAsyncScope())
+            Assert.Contains(scope.ServiceProvider.GetServices<ISeedNumberRuleProvider>(), p => p is PurchasingNumberRuleSeeds);
+        await SeedAsync();
+        var companies = await CompaniesAsync();
+        await using (var scope = factory.Services.CreateAsyncScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<MyErpDbContext>();
+            foreach (var companyId in companies.Values)
+            {
+                var rules = await db.Set<NumberRule>().IgnoreQueryFilters().AsNoTracking()
+                    .Where(r => r.CompanyId == companyId && PurchasingTypes.Contains(r.DocumentType))
+                    .OrderBy(r => r.DocumentType)
+                    .ToListAsync(Ct);
+                Assert.Equal(
+                    [
+                        ("PUR.ORDER", "採購訂單", "PO", NumberDateFormat.YearMonth, 4, NumberResetPeriod.Monthly, true),
+                        ("PUR.RECEIPT", "採購收貨", "GR", NumberDateFormat.YearMonth, 4, NumberResetPeriod.Monthly, true),
+                        ("PUR.REQUISITION", "請購單", "PR", NumberDateFormat.YearMonth, 4, NumberResetPeriod.Monthly, true),
+                        ("PUR.RETURN", "採購退貨", "PRT", NumberDateFormat.YearMonth, 4, NumberResetPeriod.Monthly, true),
+                        ("PUR.RFQ", "詢價單", "RFQ", NumberDateFormat.YearMonth, 4, NumberResetPeriod.Monthly, true),
+                    ],
+                    rules.Select(r => (r.DocumentType, r.Name, r.Prefix, r.DateFormat, r.SequenceLength, r.ResetPeriod, r.IsActive))
+                        .ToArray());
+            }
+        }
+        await using (var scope = factory.Services.CreateAsyncScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<MyErpDbContext>();
+            var generator = scope.ServiceProvider.GetRequiredService<INumberGenerator>();
+            using var context = SeedCompanyContext.Enter(companies["HK01"]);
+            await using var transaction = await db.Database.BeginTransactionAsync(Ct);
+            Assert.Matches("^PO202611[0-9]{4}$", await generator.NextAsync("PUR.ORDER", new DateOnly(2026, 11, 29), Ct));
+            Assert.Matches("^GR202611[0-9]{4}$", await generator.NextAsync("PUR.RECEIPT", new DateOnly(2026, 11, 29), Ct));
+            Assert.Matches("^PRT202611[0-9]{4}$", await generator.NextAsync("PUR.RETURN", new DateOnly(2026, 11, 29), Ct));
             await transaction.RollbackAsync(Ct);
         }
     }

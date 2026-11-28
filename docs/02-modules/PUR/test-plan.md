@@ -2116,3 +2116,21 @@ WU-PUR-005f2a2 阻擋核對（2026-10-23T11:17:26+08:00）：按 `myerp-test-sce
 | PUR-PO-UI-E15 | 軟刪／跨公司／範圍／404 | 修訂 GET 404 顯示找不到（可能已刪、其他公司或範圍外），不提供儲存按鈕且不發 PUT；亮暗截圖。 | E | REQ_F4114.1.3、REQ_IO_A4.3.1 | PASS |
 | PUR-PO-UI-E16 | 權限／成功 | 只有 EDIT、無 VIEW 時仍可修訂；PUT 保存回 Draft、版本加一，留在修訂頁顯示單號及行數並重讀保存值；亮暗截圖。 | E | REQ_F4114.1.3、REQ_IO_A4.3.2 | PASS |
 | PUR-PO-UI-QA-NA | 邊界／狀態／部分結果／檔案／逾時 | 空值、上限、閏日由 UI-014；非可編輯狀態由 E12；整單保存不適用部分結果；沒有檔案；逾時由共用攔截器與既有單元測試驗收，本輪未重做。 | U＋E | REQ_IO_A4.2.1～3、REQ_IO_A4.3.1～2 | 沿既有測試 |
+
+### WU-PUR-007e6a 介面 4.4～4.6／4.16～4.18 真實 API QA（ADR-232，2026-11-29T07:26:59+08:00）
+
+執行：`& ./tools/scripts/Invoke-RealApiE2E.ps1 -Specs specs/real-api-purchase-receipt-return`（serial；自建批號物料、倉庫、5 % 進項稅、已核准採購單 10 × 12.5；PUR.RECEIPT／PUR.RETURN 一步主管流程，結束時還原）。
+
+| ID | 類別 | 情境與預期 | 層級 | 追溯 | 結果 |
+|---|---|---|---|---|---|
+| PUR-NRSEED-001 | 正常／冪等 | 種子程序註冊 PurchasingNumberRuleSeeds，每間種子公司各建 PUR.ORDER PO、RECEIPT GR、REQUISITION PR、RETURN PRT、RFQ RFQ（年月＋4 位、每月重設、啟用），可經單號產生服務取號；缺數計入首次新增筆數、重跑 0。 | I | ADR-232、ADR-135 | PASS（空規則時 2 紅，補齊後 NumberRuleSeedTests 6/6） |
+| PUR-RCV-REAL-001 | 正常／狀態 | purchase 在 4.5 以單號搜尋選採購單、輸入 6、選倉、批號 6＋生產日 → 草稿成功提示含單號與行數；SQL 行數量 6.000000、成本 12.500000、批號保存，採購單行未預留。4.4 送審 → 待審批提示、列表列同步；SQL PendingApproval 版本 +1、採購單行預留 6、SYS 實例 Pending、INV 無異動。 | E（真實） | REQ_F4114.2.2、REQ_F4114.2.4 | PASS |
+| PUR-RCV-REAL-002 | 審批／過帳 | manager 在 SYS 待審清單核准 → 提示含單號、任務消失；SQL Posted、實例 Approved、預留轉已收 6、PURCHASE_INBOUND In 6 × 12.5 至本倉與批號。 | E（真實） | REQ_F4114.2.5、BR-PUR 收貨核准 | PASS |
+| PUR-RCV-REAL-003 | 狀態／語言 | 4.4 已過帳詳情顯示批號與成本、說明不可再改刪、無送審／修改；英文顯示 Posted。 | E（真實） | REQ_IO_A4.4 | PASS |
+| PUR-RCV-REAL-004 | 正常／狀態 | 4.17 選同一採購單 → 收貨行顯示已收 6／可退 6／未開票可退 6、預設收貨倉、批號收貨 6；退 2（批號 2）草稿成功；SQL 來源收貨行、數量、倉庫、批號。4.16 送審 → 待審批；SQL 收貨行待退 2、實例 Pending、INV 仍只有收貨一筆。 | E（真實） | REQ_F4114.7.2、REQ_F4114.7.3 | PASS |
+| PUR-RCV-REAL-005 | 審批／出庫 | manager 核准退貨 → SQL Posted、待退轉已退 2、PURCHASE_RETURN Out 2 同批號（出庫異動不存成本）、退貨行 original_unit_cost 12.500000。 | E（真實） | REQ_F4114.7.4 | PASS |
+| PUR-RCV-REAL-006 | 狀態／關聯 | 4.16 已過帳詳情含收貨單號與批號、無暫估標記、列表金額 25、無送審；4.5 再選同單只剩可收 4（已收 6）。 | E（真實） | REQ_IO_A4.16、REQ_F4114.2.2 | PASS |
+| PUR-RCV-REAL-007 | 權限 | viewer 讀收貨與退貨已過帳詳情，無新增／送審／刪除。 | E（真實） | REQ_IO_A4.4、REQ_IO_A4.16 | PASS |
+| PUR-RCV-REAL-NA | 錯誤／檔案／部分結果 | 400／409／422／500／逾時／空列表與三語亮暗逐態截圖由 007e6b（模擬後端）負責；整單保存無部分結果；無檔案匯入。 | — | ADR-232 | 移至 007e6b |
+
+UX 審查（12 張真實截圖）：P2 1——4.4／4.16 列表與詳情以供應商／物料／倉庫／採購單行 ID 顯示，用戶看不出內容（表單已顯示代碼·名稱）；需改列表／詳情 API 契約，列 WU-PUR-007e7（P1，打 tag 前完成）。P3 1——列表「採購單 ID」篩選需輸入內部 ID，併入 007e7。深色、英文、提示文字與資料一致，無其他問題。

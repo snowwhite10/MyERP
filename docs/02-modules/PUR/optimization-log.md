@@ -1360,3 +1360,9 @@ SQL 守衛 DEFER；沒有執行真實 SQL Up／Down、交易、HTTP 或競態驗
 - 問題：007c3 的 `source-lines` 只回 ID、略過可退 0 的行，且沒有可退採購單清單；表單若改用採購單／收貨／主檔 API 會要求額外 VIEW 權限。修改：新增 `PurchaseReturnOptionService`（order-options、order-options/{id}/lines、warehouse-options），來源條件抽成單一 `PostedLines` 查詢供清單與行選項共用，與草稿保存的條件一致。效果：真實 SQL＋受權 HTTP 1/1，兩個變異（移除可退條件、未開票可退漏扣已開票）皆紅。
 - 設計：`PostedLine` 用 member-init 類別而非位置型 record，EF 才能在子查詢 `Any`／`Count` 上組合；行選項同時回草稿上限（可退）與送審上限（未開票可退），讓 007e5b 在送審前提示「已開票數量只能以貸項通知處理」，避免必然 INVOICED_QUANTITY_EXCEEDED。
 - 審查：清單以單一 SQL（子查詢）計算可退行數，名稱只查當頁 ID；行選項一次查批序號、一次查 MD 物料＋倉庫、一次查供應商，無 N+1。模組邊界：MD 只經 Contracts 已保存引用介面。保留舊 `source-lines`（無前端使用者，但為公開 API，不移除）。
+
+## 2026-11-29T07:26:59+08:00 WU-PUR-007e6a 收貨／退貨真實 API QA
+
+- 問題：首次真實 API 執行在建立採購單即 422 `SYS.NUMBER_RULE.NOT_CONFIGURED`——PUR 沒有種子單號規則，種子後的 Development 資料庫無法保存任何 PUR 單據；模擬 E2E 與整合測試（各自在新公司建規則）都看不到。原因：只有 SD／FI 實作 `ISeedNumberRuleProvider`。修改：新增 `PurchasingNumberRuleSeeds`（PR／RFQ／PO／GR／PRT，年月＋4 位、每月重設）並註冊。效果：NumberRuleSeedTests 先紅（新案例＋缺數計算 2 紅）後綠 6/6，真實 API 7/7。
+- 審查：INV 單據同樣沒有種子規則，列 WU-INV-NRSEED（P2）。測試本身：出庫異動不存成本是設計（全部 Out 列為 NULL），斷言改為退貨行 `original_unit_cost`，不削弱——仍驗數量、批號、方向與來源。審批流程於 afterAll 還原，SQL 已確認兩條流程恢復停用。
+- UX：真實截圖顯示列表／詳情以 ID 呈現供應商、物料、倉庫，列 WU-PUR-007e7（ADR-232）。
