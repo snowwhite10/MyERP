@@ -182,15 +182,10 @@ public sealed class PurchaseReceiptDraftService(MyErpDbContext db, RequisitionCo
         var costs = new Dictionary<long, decimal>();
         foreach (var line in sourceLines)
         {
-            if (line.BaseNet is null || line.Quantity <= 0 || line.BaseNet < 0)
-                throw new BusinessRuleException("PUR.RECEIPT.COST_UNAVAILABLE",
-                    $"Purchase order line {line.Id} has no saved base-currency cost.");
-            decimal unitCost;
-            try { unitCost = decimal.Round(line.BaseNet.Value / line.Quantity, 6,
-                MidpointRounding.AwayFromZero); }
-            catch (OverflowException) { throw new BusinessRuleException("PUR.RECEIPT.COST_UNAVAILABLE", "Cost exceeds decimal precision."); }
-            if (unitCost >= 10_000_000_000_000m)
-                throw new BusinessRuleException("PUR.RECEIPT.COST_UNAVAILABLE", "Cost exceeds SQL precision.");
+            // Same helper as the form options (WU-PUR-007e3a) so the previewed cost is the saved cost.
+            var unitCost = PurchaseReceiptCost.UnitCost(line.BaseNet, line.Quantity)
+                ?? throw new BusinessRuleException("PUR.RECEIPT.COST_UNAVAILABLE",
+                    $"Purchase order line {line.Id} has no saved base-currency cost within precision.");
             costs.Add(line.Id, unitCost);
         }
         return (order, sourceLines.ToDictionary(x => x.Id), costs);

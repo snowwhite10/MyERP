@@ -4,9 +4,9 @@
     "status":  "IN_PROGRESS",
     "phase":  "P1",
     "currentModule":  "PUR",
-    "currentWorkUnit":  "WU-PUR-007e2",
-    "lastCompletedWorkUnit":  "WU-PUR-007e2",
-    "nextAction":  "做 WU-PUR-007e3：介面 4.5／4.6 收貨建立／修訂表單。先讀後端 PurchaseReceiptsController（POST /、GET /{id}/edit、PUT /{id}?version=）與 PurchaseReceiptDraftInput／PurchaseReceiptTracking 的驗證與錯誤碼（INVALID_HEADER／INVALID_LINES／INVALID_SOURCE／QUANTITY_EXCEEDED／SOURCE_LOCKED／STATUS_NOT_EDITABLE／TRACKING_*／SERIAL_DUPLICATE、400 逐欄）；確認是否已有 CREATE／EDIT 範圍的 Approved 採購單與可收行選項 API（含可收量、物料追蹤方式、倉庫選項）——沒有就先拆 007e3a 後端選項 API（真實 SQL＋受權 HTTP），007e3b 前端表單（沿 006f2b／006f3 purchase-order-form 模式：選採購單→逐行可收量、倉庫、數量六位、批號（生產／有效日期）／序號擷取、未儲存保護、儲存後導回 /pur/purchase-receipts?id=）。4.4 詳情 Draft／Rejected 加「修改」按鈕（PUR.RECEIPT.EDIT）與列表「新增收貨」（PUR.RECEIPT.CREATE）。前端 skills myerp-test-scenarios、myerp-ux-review、web-design-guidelines 必用。後續 e4～e6 見 backlog 與 ADR-228。",
+    "currentWorkUnit":  "WU-PUR-007e3a",
+    "lastCompletedWorkUnit":  "WU-PUR-007e3a",
+    "nextAction":  "做 WU-PUR-007e3b：介面 4.5／4.6 收貨建立／修訂前端表單（ADR-229）。後端選項已就緒：GET /api/v1/pur/purchase-receipts/order-options（可收貨已核准採購單，含 supplierCode／supplierName、receivableLineCount；keyword、分頁、不收 sort）、GET /order-options/{id}/lines（order＋全部行：materialCode／materialName／trackingMode、ordered／postedReceived／pendingReserved／availableQuantity、unitCost 可為 null；非核准 422 INVALID_SOURCE）、GET /warehouse-options（sort=code）；皆只需 RECEIPT.CREATE 或 EDIT。保存 POST /、讀 GET /{id}/edit、PUT /{id}?version=（錯誤碼見 api.md 007a8／007b2）。沿 006f2b／006f3 purchase-order-form 模式：選採購單→逐行可收量提示、倉庫選擇、六位數量、批號（生產／有效日期）／序號擷取（依 trackingMode）、未儲存保護、儲存後導回 /pur/purchase-receipts?id=；修訂表單顯示可收量 0 的已保存行、來源採購單唯讀。4.4 列表「新增收貨」（PUR.RECEIPT.CREATE）、詳情 Draft／Rejected「修改」（PUR.RECEIPT.EDIT）。前端 skills myerp-test-scenarios、myerp-ux-review、web-design-guidelines 必用。後續 e4～e6 見 backlog。",
     "modules":  {
                     "SYS":  "DONE",
                     "MD":  "DONE",
@@ -26,7 +26,7 @@
                 },
     "idCounters":  {
                        "REQ_DS43":  225,
-                       "ADR":  228,
+                       "ADR":  229,
                        "nextSrsModuleNo":  17
                    },
     "workUnitAttempts":  {
@@ -61,7 +61,8 @@
                              "WU-PUR-007c5":  0,
                              "WU-PUR-007a11":  0,
                              "WU-PUR-007e1":  0,
-                             "WU-PUR-007e2":  0
+                             "WU-PUR-007e2":  0,
+                             "WU-PUR-007e3a":  0
                          },
     "blockedWorkUnits":  [
                              "WU-P0-015",
@@ -133,5 +134,5 @@
                      "consecutiveRoundsWithoutIdea":  0
                  },
     "lastSuccessfulPush":  "2026-11-29T01:29:59+08:00",
-    "updatedAt":  "2026-11-29T01:29:59+08:00"
+    "updatedAt":  "2026-11-29T01:48:53+08:00"
 }

@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using MyERP.Modules.MasterData.Contracts;
 using MyERP.Modules.Purchasing.Application;
 using MyERP.Shared.Infrastructure.Security;
 using MyERP.Shared.Infrastructure.Web;
@@ -12,7 +13,7 @@ namespace MyERP.Modules.Purchasing.Api;
 [Route("api/v1/pur/purchase-receipts")]
 public sealed class PurchaseReceiptsController(PurchaseReceiptDraftService drafts,
     PurchaseReceiptSubmissionService submissions, PurchaseReceiptQueryService queries,
-    PurchaseReceiptLifecycleService lifecycle) : ControllerBase
+    PurchaseReceiptLifecycleService lifecycle, PurchaseReceiptOptionService options) : ControllerBase
 {
     /// <summary>
     /// Lists saved receipts in the VIEW data scope. Filters: <c>keyword</c> (receipt or purchase order number),
@@ -51,6 +52,47 @@ public sealed class PurchaseReceiptsController(PurchaseReceiptDraftService draft
             return Task.CompletedTask;
         }, token: token);
     }
+
+    /// <summary>
+    /// Approved purchase orders of the current company with at least one receivable line (ordered − received − pending
+    /// &gt; 0), newest business date first. Keyword matches the order number. Needs PUR.RECEIPT.CREATE or EDIT only.
+    /// </summary>
+    /// <remarks>Supplier code/name come from saved MD references (inactive suppliers still shown); <c>sort</c> is not accepted.</remarks>
+    [HttpGet("order-options")]
+    [RequireAnyPermission(PurchasingPermissions.ReceiptCreate, PurchasingPermissions.ReceiptEdit)]
+    [ProducesResponseType<PagedResult<PurchaseReceiptOrderOption>>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden)]
+    public Task<PagedResult<PurchaseReceiptOrderOption>> OrderOptions([FromQuery] PagedRequest request,
+        CancellationToken token) => options.OrdersAsync(request, token);
+
+    /// <summary>
+    /// Every line of one approved order with item code/name/tracking mode, ordered／received／pending／available
+    /// quantity and the base unit cost a draft would save. Needs CREATE or EDIT; values are advisory and rechecked on save.
+    /// </summary>
+    /// <remarks>Lines with zero available quantity are included so a revision form can show saved lines. Unknown,
+    /// other-company, deleted or non-Approved orders are 422 <c>PUR.RECEIPT.INVALID_SOURCE</c>.</remarks>
+    [HttpGet("order-options/{purchaseOrderId:long}/lines")]
+    [RequireAnyPermission(PurchasingPermissions.ReceiptCreate, PurchasingPermissions.ReceiptEdit)]
+    [ProducesResponseType<PurchaseReceiptOrderLines>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status422UnprocessableEntity)]
+    public Task<PurchaseReceiptOrderLines> OrderLines(long purchaseOrderId, CancellationToken token) =>
+        options.LinesAsync(purchaseOrderId, token);
+
+    /// <summary>Active warehouses as receipt destinations, code order. Needs CREATE or EDIT (not MD.WAREHOUSE.VIEW).</summary>
+    /// <remarks>Keyword matches code or name; <c>sort</c> is <c>code</c> only. Saving revalidates the warehouse.</remarks>
+    [HttpGet("warehouse-options")]
+    [RequireAnyPermission(PurchasingPermissions.ReceiptCreate, PurchasingPermissions.ReceiptEdit)]
+    [ProducesResponseType<PagedResult<InventorySelectionOption>>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden)]
+    public Task<PagedResult<InventorySelectionOption>> WarehouseOptions([FromQuery] PagedRequest request,
+        CancellationToken token) => options.WarehousesAsync(request, token);
 
     /// <summary>
     /// Soft-deletes a Draft receipt with <paramref name="version"/>; number, lines and lot/serial capture are kept.

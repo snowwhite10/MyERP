@@ -1324,3 +1324,9 @@ SQL 守衛 DEFER；沒有執行真實 SQL Up／Down、交易、HTTP 或競態驗
 - 問題（UX 審查 4.4-actions-conflict）：送審 409 後詳情重新讀取為「待審批 v5」，列表列仍顯示「草稿」，列表與詳情矛盾（清單 A5／A6，P2）。原因：只有成功回應會更新列，重新讀取不會。修改：`read()` 取得保存詳情後同步該列狀態與版本。效果：單元 PUR-RECV-UI-014 與 E2E E07 先紅後綠；列印重新讀取同樣受惠。採購單頁（4.1）有相同模式，列入 backlog P3 WU-PUR-PO-ROW-SYNC。
 - 設計：後端只允許刪除 Draft（Rejected 回 NOT_DELETABLE），故 Rejected 不顯示刪除鈕而以提示說明須先修訂，避免必然失敗的操作；QUANTITY_EXCEEDED 後端只回訊息無結構化行資料，前端顯示整體原因；TRACKING_* 與 SERIAL_DUPLICATE 讀取 `lineNo` 擴充欄位顯示「收貨行 n」，非正整數捨棄。
 - 複核（web-design-guidelines）：語義按鈕、停用原因以 aria-describedby 連結、拒絕區 aria-live、刪除危險確認、載入文字用「…」、數字 tabular-nums；列印樣式隱藏動作提示與錯誤。P3：409 共用訊息「請重新載入後再試」在已自動重新讀取時略冗餘（共用 errors.COMMON.CONCURRENCY，暫不改）。
+
+## 2026-11-29T01:41:13+08:00 WU-PUR-007e3a 收貨表單選項 API
+
+- 問題：表單需預覽「保存時會採用的本位幣單位成本」，若選項服務另寫一份 BaseNet÷數量公式，捨入或溢位處理將來可能與草稿保存分歧，用戶看到的成本與保存值不一致。修改：抽出 `PurchaseReceiptCost.UnitCost`（6 位 AwayFromZero、SQL 精度上限、溢位回 null），草稿保存與選項共用；草稿缺成本仍回 422 COST_UNAVAILABLE（訊息合併為一句）。效果：既有收貨草稿／送審／過帳真實 SQL 於後端全量不變。
+- 設計：行選項包含可收量 0 的行，修訂表單才能顯示已保存行（例如其他收貨已入庫後）；採購單選項只列尚有可收行者，避免建立必然 QUANTITY_EXCEEDED 的草稿。非核准來源與保存同用 INVALID_SOURCE，前端只需一個訊息。
+- 審查：採購單選項以子查詢 `receivable.Any/Count` 單一 SQL 完成，名稱查詢只針對當頁 ID（每頁一次 MD 呼叫）；無 N+1。模組邊界：MD 只經 Contracts 已保存引用介面。

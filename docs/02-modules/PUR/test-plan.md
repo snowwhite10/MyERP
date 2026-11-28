@@ -1,5 +1,23 @@
 # PUR 測試計劃
 
+## WU-PUR-007e3a 收貨表單選項 API（2026-11-29T01:41:13+08:00）
+
+依 `myerp-test-scenarios`：`I` 為真實 SQL＋受權 HTTP（`PurchaseReceiptOptionsHttpTests`，真實 MD 物料／供應商／倉庫與採購單來源列）。
+
+| ID | 類別 | 情境與預期 | 層級 | 需求 | 結果 |
+|---|---|---|---|---|---|
+| PUR-RECV-OPT-001 | 權限 | 三個選項路由：未登入 401；只有 RECEIPT.VIEW＋ORDER.VIEW／CREATE＋RETURN.CREATE 403 COMMON.PERMISSION.DENIED；CREATE 用戶切到他公司 403；只有 CREATE 或只有 EDIT（Self 範圍）皆 200。 | I | REQ_F4114.2.2, REQ_F4114.2.3 | PASS |
+| PUR-RECV-OPT-002 | 正常／狀態限制 | 採購單選項只列 Approved 且尚有可收行者（部分收貨＋待審仍有餘量的單、較舊單）；全數已收或待審佔滿、Draft、Cancelled、已刪、他公司單皆不列；業務日降冪排序、totalCount 2。 | I | REQ_F4114.2.2 | PASS（變異：移除可收行條件 → 紅） |
+| PUR-RECV-OPT-003 | 正常 | 選項回採購單號、業務日、供應商 ID／代碼／名稱（停用供應商仍顯示）、幣別、可收行數 2；keyword 比對單號、第 2 頁 pageSize 1 取得較舊單。 | I | REQ_F4114.2.2 | PASS |
+| PUR-RECV-OPT-004 | 正常／計算 | 行選項按行號回全部行（含可收量 0 的行），物料代碼／名稱／追蹤方式（None／Lot），核准 10／已收 3／待審 2.5／可收 4.5，全收行可收 0；單位成本 31÷10＝3.1、12÷4＝3 與草稿保存一致。 | I | REQ_F4114.2.2, REQ_F4114.2.3 | PASS（變異：可收量漏減待審 → 紅） |
+| PUR-RECV-OPT-005 | 邊界 | 缺本位幣成本的行 `unitCost` 為 null（保存時仍 422 COST_UNAVAILABLE）；全數已收的 Approved 單仍可讀行（修訂用）且可收行數 0。 | I | REQ_F4114.2.3 | PASS |
+| PUR-RECV-OPT-006 | 錯誤 | Draft、Cancelled、已刪、他公司、不存在採購單的行選項 422 PUR.RECEIPT.INVALID_SOURCE（含 traceId）。 | I | REQ_F4114.2.2 | PASS |
+| PUR-RECV-OPT-007 | 正常 | 倉庫選項只列啟用倉庫（停用倉庫不列），代碼排序。 | I | REQ_F4114.2.2 | PASS |
+| PUR-RECV-OPT-008 | 驗證 | pageSize 0、採購單選項帶 sort、行選項 ID 0、倉庫 sort=name 皆 400。 | I | REQ_F4114.2.2 | PASS |
+| PUR-RECV-OPT-009 | 回歸 | 草稿保存改用共用 `PurchaseReceiptCost` 後既有收貨草稿／送審／過帳／追蹤真實 SQL 不變（後端全量）。 | I | REQ_F4114.2.2 | PASS（後端 Debug 全量 4339 通過＋本類因變異殘留舊 DLL 失敗 1，重建後 PurchaseReceipt* 48/48） |
+
+不適用類別：重複與衝突——唯讀選項，無寫入、無版本，競態由保存／送審鎖內重驗（PUR-RECV-DFT／SUB 既有案例）處理；部分結果——無批次操作；檔案——無匯入匯出。資料範圍：OPT-001 的 Self 範圍用戶仍看到他人（OwnerId 7）建立的採購單，證明不套採購單資料範圍（ADR-229）。關聯：停用供應商仍顯示（OPT-003）、停用倉庫不列（OPT-007）。
+
 ## WU-PUR-007e2 介面 4.4 收貨詳情 SUBMIT／DELETE（2026-11-29T01:28:37+08:00）
 
 依 `myerp-test-scenarios`：`U` 為 Angular 單元（`purchase-receipt-actions.spec.ts`，HttpTestingController 以原始 JSON 文字回應），`E` 為模擬後端 Playwright（`tests/e2e/specs/purchasing-receipt-actions.spec.ts` E06～E08，畫面與攔截到的請求雙斷言）。後端 SUBMIT／DELETE 規則已由 PUR-RECV-SUB、PUR-RECV-DEL、PurchaseReceiptTrackingTests 真實 SQL 驗收。
