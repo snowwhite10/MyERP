@@ -5,11 +5,13 @@ import { apiErrorKey, apiErrorTraceId, apiValidationDetails, blobJsonErrors, jso
   RATE_LIMITED_ERROR_KEY } from '../../core/http/api-error';
 import { parseJsonWithDecimalText } from '../../shared/decimal-text';
 import { validIsoDate } from '../../shared/date';
+import { SelectDialogQuery } from '../../shared/dialogs/select-dialog';
 import { PagedResult } from '../../shared/list-page/table-query';
 
 const API = '/api/v1/pur/purchase-returns';
 /** Quantities, costs and amounts stay as the exact server digits (never a JavaScript double). */
-const DECIMAL_KEYS = ['totalQuantity', 'returnAmount', 'quantity', 'receiptUnitCost', 'originalUnitCost', 'returnableQuantity'] as const;
+const DECIMAL_KEYS = ['totalQuantity', 'returnAmount', 'quantity', 'receiptUnitCost', 'originalUnitCost', 'returnableQuantity',
+  'receivedQuantity', 'postedReturned', 'pendingReturnReserved', 'invoicedOrMatched', 'uninvoicedReturnable', 'unitCost'] as const;
 export const PURCHASE_RETURN_EXPORT_FILE = 'purchase-returns.csv';
 export const PURCHASE_RETURN_EXPORT_TIMEOUT_MS = 120_000;
 /** Saved return states (BR-PUR-032): stock leaves the warehouse only when a return becomes Posted. */
@@ -62,7 +64,61 @@ export interface PurchaseReturnShortage { receiptLineId: number; requested: stri
 export interface PurchaseReturnActionFailure { key: string; traceId: string | null; lineNos: number[]; shortages: PurchaseReturnShortage[];
   fields: string[]; reload: 'none' | 'detail' | 'list' }
 
-const positiveInts = (value: unknown): number[] => (Array.isArray(value) ? value : [value])
+/** 介面 4.17／4.18 options (007e5a): only PUR.RETURN.CREATE or EDIT is needed, never ORDER / RECEIPT.VIEW or MD.VIEW. */
+export type PurchaseReturnTrackingMode = 'None' | 'Lot' | 'Serial';
+export interface PurchaseReturnOrderOption { id: number; documentNo: string; businessDate: string | null; supplierId: number;
+  supplierCode: string | null; supplierName: string | null; currency: string; returnableLineCount: number }
+/**
+ * One Posted receipt line of the order (also fully returned ones, so a revision shows its saved rows). `returnableQuantity` is the
+ * draft-save limit; `uninvoicedReturnable` additionally excludes invoiced / matched quantity (the SUBMIT limit). Reference only.
+ */
+export interface PurchaseReturnOrderLineOption { receiptId: number; receiptDocumentNo: string; receiptDate: string | null;
+  receiptLineId: number; receiptLineNumber: number; materialId: number; materialCode: string | null; materialName: string | null;
+  trackingMode: PurchaseReturnTrackingMode; warehouseId: number; warehouseCode: string | null; warehouseName: string | null;
+  receivedQuantity: string; postedReturned: string; pendingReturnReserved: string; invoicedOrMatched: string;
+  returnableQuantity: string; uninvoicedReturnable: string; unitCost: string; tracking: PurchaseReturnTracking[] }
+export interface PurchaseReturnOrderLines { order: PurchaseReturnOrderOption; lines: PurchaseReturnOrderLineOption[] }
+export interface PurchaseReturnWarehouseOption { id: number; code: string; name: string }
+/** A lot captured on the receipt line; `quantity` is what this return takes from it (blank = none). */
+export interface PurchaseReturnLotDraft { lotNo: string; captured: string; quantity: string }
+/**
+ * One return row of the form, for one Posted receipt line. `lineNumber` is the saved return line number (null for a row never
+ * saved); a blank quantity means not returned and the row is not sent. `warehouseId` null issues from the receipt warehouse.
+ */
+export interface PurchaseReturnLineDraft { lineNumber: number | null; receiptLineId: number; trackingMode: PurchaseReturnTrackingMode;
+  quantity: string; warehouseId: number | null; lots: PurchaseReturnLotDraft[]; serials: string[] }
+export interface PurchaseReturnDraft { purchaseOrderId: number | null; businessDate: string; lines: PurchaseReturnLineDraft[] }
+
+/** Rows the user returns (non-blank quantity), in screen order. */
+export function returnedLines(draft: PurchaseReturnDraft): PurchaseReturnLineDraft[] {
+  return draft.lines.filter(line => line.quantity.trim() !== '');
+}
+/** Line numbers the body sends for the returned rows, in the same order (saved numbers kept, new ones from `firstNew`). */
+export function returnLineNumbers(draft: PurchaseReturnDraft, firstNew = 1): number[] {
+  let next = Math.max(1, firstNew);
+  return returnedLines(draft).map(line => line.lineNumber ?? next++);
+}
+/**
+ * POST / PUT body: only returned rows; a saved row keeps its number, a new row takes the next number above every number ever
+ * saved (`firstNew`). Quantities stay exact text; `warehouseId` null lets the server use the receipt warehouse; lots carry only
+ * the ones given a quantity, serials are quantity 1 each.
+ */
+export function purchaseReturnBody(draft: PurchaseReturnDraft, firstNew = 1): object {
+  const numbers = returnLineNumbers(draft, firstNew);
+  return { purchaseOrderId: draft.purchaseOrderId, businessDate: draft.businessDate,
+    lines: returnedLines(draft).map((line, index) => ({ lineNumber: numbers[index], receiptLineId: line.receiptLineId,
+      quantity: line.quantity.trim(), warehouseId: line.warehouseId,
+      tracking: line.trackingMode === 'Lot' ? line.lots.filter(lot => lot.quantity.trim()).map(lot => ({ lotNo: lot.lotNo, quantity: lot.quantity.trim() }))
+        : line.trackingMode === 'Serial' ? line.serials.map(serialNo => ({ serialNo, quantity: '1' })) : [] })) };
+}
+
+function optionParams(query: SelectDialogQuery): HttpParams {
+  let params = new HttpParams().set('page', query.page).set('pageSize', query.pageSize);
+  if (query.keyword.trim()) params = params.set('keyword', query.keyword.trim());
+  return params;
+}
+
+const positiveInts =(value: unknown): number[] => (Array.isArray(value) ? value : [value])
   .filter((n): n is number => Number.isSafeInteger(n) && (n as number) > 0);
 const decimalText = (value: unknown): string | null => typeof value === 'string' ? value : typeof value === 'number' ? String(value) : null;
 
@@ -155,6 +211,32 @@ export class PurchaseReturnService {
   remove(id: number, version: number): Observable<void> {
     return this.http.delete(`${API}/${id}`, { params: new HttpParams().set('version', version), responseType: 'text' })
       .pipe(jsonTextErrors(), map(() => undefined));
+  }
+  /** GET /order-options: purchase orders with a Posted receipt line still returnable (keyword = order number; newest first). */
+  orderOptions(query: SelectDialogQuery): Observable<PagedResult<PurchaseReturnOrderOption>> {
+    return this.read(this.http.get(`${API}/order-options`, { params: optionParams(query), responseType: 'text' }));
+  }
+  /** GET /order-options/{id}/lines: the order and every Posted receipt line with returnable quantities, cost and captured lots / serials. */
+  orderLines(purchaseOrderId: number): Observable<PurchaseReturnOrderLines> {
+    return this.read(this.http.get(`${API}/order-options/${purchaseOrderId}/lines`, { responseType: 'text' }));
+  }
+  /** GET /warehouse-options?sort=code: active warehouses of the current company. */
+  warehouseOptions(query: SelectDialogQuery): Observable<PagedResult<PurchaseReturnWarehouseOption>> {
+    return this.read(this.http.get(`${API}/warehouse-options`, { params: optionParams(query).set('sort', 'code'), responseType: 'text' }));
+  }
+  /** POST / saves a Draft (201) without reserving or issuing stock; refusals keep exact shortage digits. */
+  create(draft: PurchaseReturnDraft): Observable<PurchaseReturnDetail> {
+    return this.http.post(API, purchaseReturnBody(draft), { responseType: 'text' })
+      .pipe(decimalTextErrors(), map(text => parseJsonWithDecimalText<PurchaseReturnDetail>(text, DECIMAL_KEYS)));
+  }
+  /** GET /{id}/edit: the saved return within the EDIT scope (VIEW is not required). */
+  getForEdit(id: number): Observable<PurchaseReturnDetail> {
+    return this.read<PurchaseReturnDetail>(this.http.get(`${API}/${id}/edit`, { responseType: 'text' }));
+  }
+  /** PUT /{id}?version= replaces every line of a Draft / Rejected return (Rejected returns to Draft). */
+  update(id: number, version: number, draft: PurchaseReturnDraft, firstNew: number): Observable<PurchaseReturnDetail> {
+    return this.http.put(`${API}/${id}`, purchaseReturnBody(draft, firstNew), { params: new HttpParams().set('version', version), responseType: 'text' })
+      .pipe(decimalTextErrors(), map(text => parseJsonWithDecimalText<PurchaseReturnDetail>(text, DECIMAL_KEYS)));
   }
   private read<T>(request: Observable<string>): Observable<T> {
     return request.pipe(jsonTextErrors(), map(text => parseJsonWithDecimalText<T>(text, DECIMAL_KEYS)));

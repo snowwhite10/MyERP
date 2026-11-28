@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, computed, effect, inject, signal, untracked } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { Observable, Subscription } from 'rxjs';
 import { TranslatePipe } from '@ngx-translate/core';
 import { NzAlertModule } from 'ng-zorro-antd/alert';
@@ -38,10 +38,11 @@ const EMPTY_FILTER: PurchaseReturnFilter = { keyword: '', from: '', to: '', stat
  */
 @Component({
   selector: 'erp-purchase-return-page',
-  imports: [FormsModule, TranslatePipe, ApiErrorDisplay, HasPermissionDirective, StatusTag, NzAlertModule, NzButtonModule, NzTableModule],
+  imports: [FormsModule, RouterLink, TranslatePipe, ApiErrorDisplay, HasPermissionDirective, StatusTag, NzAlertModule, NzButtonModule, NzTableModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <section class="returns"><header><h1>{{ 'pur.return.title' | translate }}</h1></header>
+    <section class="returns"><header><h1>{{ 'pur.return.title' | translate }}</h1>
+      <a nz-button nzType="primary" routerLink="/pur/purchase-returns/new" *erpHasPermission="'PUR.RETURN.CREATE'" data-testid="pur-return-new">{{ 'pur.return.new' | translate }}</a></header>
       <form class="filters" (ngSubmit)="search()" data-testid="pur-return-filters">
         <label>{{ 'pur.return.keyword' | translate }} <input type="search" name="rtKeyword" autocomplete="off" [(ngModel)]="filter.keyword"
           data-testid="pur-return-keyword" /></label>
@@ -97,6 +98,8 @@ const EMPTY_FILTER: PurchaseReturnFilter = { keyword: '', from: '', to: '', stat
           <erp-status-tag [status]="tag(d.status)" [labelKey]="statusLabel(d.status)" testId="pur-return-detail-status" />
           <span class="spacer"></span>
           @if (d.status === 'Draft' || d.status === 'Rejected') {
+            <a *erpHasPermission="'PUR.RETURN.EDIT'" nz-button [routerLink]="['/pur/purchase-returns', d.id, 'edit']"
+              data-testid="pur-return-edit">{{ 'pur.return.edit' | translate }}</a>
             <button *erpHasPermission="'PUR.RETURN.SUBMIT'" nz-button nzType="primary" type="button" [disabled]="submitBlocked(d)"
               [attr.aria-describedby]="actionHint(d) ? 'pur-return-action-hint' : null" [attr.aria-busy]="busy()" (click)="submit(d)"
               data-testid="pur-return-submit">{{ 'pur.return.submit' | translate }}</button> }

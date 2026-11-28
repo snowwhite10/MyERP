@@ -1,5 +1,20 @@
 # PUR 測試計劃
 
+## WU-PUR-007e5b 介面 4.17／4.18 退貨建立／修訂表單（2026-11-29）
+
+依 `myerp-test-scenarios`：`U` 為 Angular 單元（`purchase-return-form.spec.ts`、`purchase-return-actions.spec.ts`，以原始 JSON 文字驗證 13＋6 位精確小數），`E` 為模擬後端 Playwright（`tests/e2e/specs/purchasing-return-form.spec.ts`，畫面訊息與後端實際收到的 body／保存筆數雙斷言）。後端保存與選項由 007c3／007e5a 的真實 SQL 案例覆蓋。
+
+| ID | 類別 | 情境與預期 | 層級 | 需求 | 結果 |
+|---|---|---|---|---|---|
+| PUR-RET-UI-016 | 正常 | 列表「新增退貨」→ 選採購單（選項欄位、keyword／分頁參數）→ 每個尚可退的已過帳收貨行一列（全退行不列）、顯示收貨單號／日期／行號、已收／已退／待退／可退、已開票／未開票可退、收貨單位成本；改選出庫倉（選回收貨倉視為預設 null）；批號逐批輸入數量、序號勾選；body 只送有數量的行、行號連續、空白批號不送；成功提示並導回詳情、未儲存標記清除。 | U、E | REQ_F4114.7.2 | PASS（變異：送出空白批號 → 紅） |
+| PUR-RET-UI-017 | 邊界／驗證 | 無採購單、無效日期（2027-02-29）、0 行；數量 0／7 位小數／14 位整數、序號非整數、批號數量非法、批號超過收貨批量、批序號合計超過數量逐欄提示且不送出；13＋6 位上限、整批退、2028-02-29、批序號不足可存。超過可退量警告「儲存會被拒絕」；超過未開票可退警告「送審會被拒絕」；批序號不足警告。 | U、E | REQ_F4114.7.2 | PASS |
+| PUR-RET-UI-018 | 422／400／404／500 | QUANTITY_EXCEEDED：lineNos 標示收貨行、receiptLines 精確顯示「申請 6，只剩 5.999999」、重讀可退量但保留輸入；TRACKING_NOT_FROM_RECEIPT 以 lineNo 標示並重讀；400 `lines[i].tracking[j].serialNo`／`quantity` 對應畫面列；MD.WAREHOUSE.NOT_FOUND（404）不誤判為退貨不存在；500 traceId；全部「未儲存」且零保存；無 VIEW 時成功留在清空表單並說明。 | U、E | REQ_F4114.7.2 | PASS |
+| PUR-RET-UI-019 | 狀態／409 | 修訂：已存行優先（含已全退的行）、採購單唯讀、已存批號不分大小寫對回收貨批號、與收貨倉相同的倉庫還原為預設、停用倉庫保留 #ID；PUT 帶版本、保留已存行號、新行編在最大已存行號之後；Rejected 成功提示回草稿；409 保留輸入並經確認重讀；STATUS_NOT_EDITABLE 重讀並隱藏表單；Posted 不顯示表單；採購單不可讀與 404 各有說明。 | U、E | REQ_F4114.7.2 | PASS（變異：倉庫不還原預設 → 紅） |
+| PUR-RET-UI-020 | 關聯／權限（跨公司） | 已輸入後換採購單先確認、取消保留；行選項 422 說明並清空採購單；全部已退顯示「沒有可退數量」；切換公司清空表單且不算未儲存。 | U | REQ_F4114.7.2 | PASS |
+| PUR-RET-UI-023 | 權限／狀態 | 「新增退貨」需 RETURN.CREATE；「修改」只在 Draft／Rejected 且有 RETURN.EDIT；路由 `/new` 需 CREATE、`/:id/edit` 需 EDIT 並有未儲存守衛。 | U | REQ_F4114.7.2 | PASS |
+
+不適用類別：部分結果——整單保存，無部分成功；檔案——無匯入匯出；重複代碼——退貨單號由伺服器產生（建立 409 改顯示編號衝突提示，沿用收貨表單）。逾時／斷線沿用共用 API 錯誤鍵（`errors.http.network`）。
+
 ## WU-PUR-007e5a 退貨表單選項 API（2026-11-29T06:34:54+08:00）
 
 依 `myerp-test-scenarios`：`I` 為真實 SQL＋受權 HTTP（`PurchaseReturnOptionsHttpTests`，真實 MD 物料／供應商／倉庫與採購單／收貨來源列）。

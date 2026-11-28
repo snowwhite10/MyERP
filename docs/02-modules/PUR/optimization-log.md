@@ -1,5 +1,13 @@
 # PUR 檢查與優化記錄
 
+## 2026-11-29 — WU-PUR-007e5b 介面 4.17／4.18 採購退貨建立／修訂表單
+
+- UX 審查（myerp-ux-review，新增 16 張 4.17／4.18 三語亮暗截圖逐張檢視；4.16 截圖因頁首新增按鈕重拍）：P2 1——批號退貨數量輸入框只有 placeholder，填入後失去可見標示；改為批號清單加「批號／收貨數量／退貨數量」欄頭（另保留 sr-only label），E2E E09＋單元 016 斷言。P3 2——英文「Receipt warehouse: …」在窄欄被截斷：加 title 完整提示（已斷言）；輸入框文字貼邊：加內距。P1 0。
+- web-design-guidelines（本輪重新下載規則）：label 包覆／sr-only、name＋autocomplete、inline 錯誤＋聚焦第一個錯誤、role=alert、tabular-nums、focus-visible、未儲存守衛均符合；placeholder 結尾「…」規則與收貨表單一致未採用（ui-conventions 未要求）。
+- 設計：每個已過帳收貨行一列（伺服器允許同收貨行多列，但表單不需要）；出庫倉 null＝收貨倉，選回收貨倉或修訂時與收貨倉相同皆還原為 null，避免無意義地鎖定倉庫；批號只列收貨擷取的批號並以收貨批量為上限，序號只可勾選收貨擷取的序號，前端即擋 TRACKING_NOT_FROM_RECEIPT 的常見原因。
+- 重用：沿 007e3b 收貨表單的版本／行號／409 重讀／錯誤解釋流程，`sumDecimalText`、`compareDecimalText` 直接引用；保存錯誤沿用 `purchaseReturnActionFailure` 取得 lineNos 與精確 shortage，`create`／`update` 用精確小數錯誤解析。MD.WAREHOUSE.NOT_FOUND 為 404，formKey 先比對錯誤碼再判斷 404，避免誤報退貨不存在並重讀。
+- 測試：變異「body 送出空白批號」令 016 規則與畫面測試紅；「修訂時倉庫不還原預設」令 019 紅（共 3 紅）；還原後綠。
+
 ## 2026-11-29T02:31:32+08:00 — WU-PUR-007e4 介面 4.16 採購退貨列表／詳情／動作
 
 - UX 審查（myerp-ux-review，36 張截圖逐張檢視）：P2 1——被拒絕行的標示以 inset 陰影套在每個儲存格，形成逐格紅色豎線，像版面錯位；改為只標示第一格（紅色行號加左側線）。P3 1——英文版列表業務日期在窄欄斷成兩行，加 nowrap。修正後重跑 E2E 並重截圖。
