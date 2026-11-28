@@ -1,5 +1,22 @@
 # PUR 測試計劃
 
+## WU-PUR-007e5a 退貨表單選項 API（2026-11-29T06:34:54+08:00）
+
+依 `myerp-test-scenarios`：`I` 為真實 SQL＋受權 HTTP（`PurchaseReturnOptionsHttpTests`，真實 MD 物料／供應商／倉庫與採購單／收貨來源列）。
+
+| ID | 類別 | 情境與預期 | 層級 | 需求 | 結果 |
+|---|---|---|---|---|---|
+| PUR-RET-OPT-001 | 權限 | 三個選項路由：未登入 401；只有 RETURN.VIEW＋SUBMIT＋RECEIPT.CREATE＋ORDER.VIEW 403 COMMON.PERMISSION.DENIED；CREATE 用戶切到他公司 403；只有 CREATE 或只有 EDIT（Self 範圍）皆 200。 | I | REQ_F4114.7.2 | PASS |
+| PUR-RET-OPT-002 | 正常／狀態限制 | 採購單選項只列至少一個已過帳收貨行尚可退者（含部分已退／待退／已開票仍有餘量的單、較舊單）；已退＋待退佔滿、只有 Draft／PendingApproval 收貨、已刪、他公司單皆不列；業務日降冪、totalCount 2。 | I | REQ_F4114.7.2 | PASS（變異：移除可退條件 → 紅） |
+| PUR-RET-OPT-003 | 正常 | 選項回採購單號、業務日、供應商 ID／代碼／名稱（停用供應商仍顯示）、幣別、可退行數 2；keyword 比對單號、第 2 頁 pageSize 1 取得較舊單。 | I | REQ_F4114.7.2 | PASS |
+| PUR-RET-OPT-004 | 正常／計算 | 行選項只含已過帳收貨行（Draft／PendingApproval 收貨不列），按收貨日→收貨→行號；回收貨單號／日期／行號、物料代碼／名稱／追蹤方式、倉庫代碼／名稱（停用倉庫仍顯示）；已收 10／已退 2／待退 1.5／已開票＋比對 3.5 → 可退 6.5、未開票可退 3；全退行可退 0 仍列出；收貨成本 2.5／3.25；批號 LOT-A 3、LOT-B 1 按序。 | I | REQ_F4114.7.2 | PASS（變異：未開票可退漏扣已開票 → 紅） |
+| PUR-RET-OPT-005 | 邊界 | 全數已退／待退的採購單仍可讀行（修訂用）且可退行數 0；只有未過帳收貨的採購單回空陣列。 | I | REQ_F4114.7.2 | PASS |
+| PUR-RET-OPT-006 | 錯誤 | 已刪、他公司、不存在採購單的行選項 422 PUR.RETURN.INVALID_SOURCE（含 traceId）。 | I | REQ_F4114.7.2 | PASS |
+| PUR-RET-OPT-007 | 正常 | 倉庫選項只列啟用倉庫（停用倉庫不列），代碼排序。 | I | REQ_F4114.7.2 | PASS |
+| PUR-RET-OPT-008 | 驗證 | pageSize 0、採購單選項帶 sort、行選項 ID 0、倉庫 sort=name 皆 400。 | I | REQ_F4114.7.2 | PASS |
+
+不適用類別：重複與衝突——唯讀選項，無寫入、無版本，競態由保存／送審鎖內重驗（PUR-RET-DRF／SUB 既有案例）處理；部分結果——無批次操作；檔案——無匯入匯出。資料範圍：OPT-001 的 Self 範圍用戶仍看到他人（OwnerId 7）的採購單與收貨，證明不套來源資料範圍（ADR-231）。關聯：停用供應商與停用倉庫在已保存引用中仍顯示名稱，但停用倉庫不是可選出庫倉。
+
 ## WU-PUR-007e4 介面 4.16 採購退貨列表／詳情／CSV／列印＋SUBMIT／DELETE（2026-11-29T02:31:32+08:00）
 
 依 `myerp-test-scenarios`：`U` 為 Angular 單元（`purchase-return.spec.ts`、`purchase-return-actions.spec.ts`，以原始 JSON 文字回應驗證精確小數），`E` 為模擬後端 Playwright（`tests/e2e/specs/purchasing-return.spec.ts`、`purchasing-return-actions.spec.ts`，畫面與攔截到的請求／下載檔／模擬保存狀態雙斷言）。後端 LIST／CSV／READ／SUBMIT／DELETE 已由 PUR-RET-LST、PUR-RET-DRF、PUR-RET-SUB 系列驗收。

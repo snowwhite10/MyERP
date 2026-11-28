@@ -4,9 +4,9 @@
     "status":  "IN_PROGRESS",
     "phase":  "P1",
     "currentModule":  "PUR",
-    "currentWorkUnit":  "WU-PUR-007e4",
-    "lastCompletedWorkUnit":  "WU-PUR-007e4",
-    "nextAction":  "做 WU-PUR-007e5：介面 4.17／4.18 採購退貨建立／修訂表單。後端已有 POST、GET /{id}/edit、PUT /{id}?version=、GET /source-lines?purchaseOrderId=（api.md 007c3），但沒有「可退貨採購單」選項與物料／倉庫名稱；建議先拆 e5a 選項 API（沿 007e3a PurchaseReceiptOptions：可退採購單選項、來源行附物料代碼／名稱與倉庫名稱，CREATE 或 EDIT 權限）、e5b 前端表單（沿 007e3b purchase-receipt-form.ts：行號保留、409 重讀、422 lineNo／receiptLines 標示、unsavedChangesGuard、批序號從收貨追蹤選取），入口為 4.16 purchase-return-page.ts 列表「新增退貨」與詳情 Draft／Rejected「修改」。拆分須寫 ADR-231。前端 skills myerp-test-scenarios、myerp-ux-review、web-design-guidelines 必用。之後 e6（逐態 Playwright＋真實 API QA）。",
+    "currentWorkUnit":  "WU-PUR-007e5a",
+    "lastCompletedWorkUnit":  "WU-PUR-007e5a",
+    "nextAction":  "做 WU-PUR-007e5b：介面 4.17／4.18 採購退貨建立／修訂前端表單（ADR-231）。選項 API 已完成：GET /api/v1/pur/purchase-returns/order-options（可退採購單＋供應商名稱）、/order-options/{id}/lines（全部已過帳收貨行：收貨單號／日期／行號、物料代碼／名稱／追蹤方式、倉庫代碼／名稱、returnableQuantity 草稿上限、uninvoicedReturnable 送審上限、unitCost、tracking 批序號）、/warehouse-options（見 api.md 007e5a）。保存用 POST、GET /{id}/edit、PUT /{id}?version=（007c3）。沿 007e3b purchase-receipt-form.ts：行號保留、409 重讀、422 lineNos／receiptLines 標示、unsavedChangesGuard、批序號從收貨 tracking 選取、數量超過 uninvoicedReturnable 時提示（送審會 INVOICED_QUANTITY_EXCEEDED）；入口 4.16 purchase-return-page.ts 列表「新增退貨」與詳情 Draft／Rejected「修改」。前端 skills myerp-test-scenarios、myerp-ux-review、web-design-guidelines 必用。之後 e6（逐態 Playwright＋真實 API QA）。",
     "modules":  {
                     "SYS":  "DONE",
                     "MD":  "DONE",
@@ -26,7 +26,7 @@
                 },
     "idCounters":  {
                        "REQ_DS43":  225,
-                       "ADR":  230,
+                       "ADR":  231,
                        "nextSrsModuleNo":  17
                    },
     "workUnitAttempts":  {
@@ -64,7 +64,8 @@
                              "WU-PUR-007e2":  0,
                              "WU-PUR-007e3a":  0,
                              "WU-PUR-007e3b":  0,
-                             "WU-PUR-007e4":  0
+                             "WU-PUR-007e4":  0,
+                             "WU-PUR-007e5a":  0
                          },
     "blockedWorkUnits":  [
                              "WU-P0-015",
@@ -136,5 +137,5 @@
                      "consecutiveRoundsWithoutIdea":  0
                  },
     "lastSuccessfulPush":  "2026-11-29T06:20:35+08:00",
-    "updatedAt":  "2026-11-29T06:19:32+08:00"
+    "updatedAt":  "2026-11-29T06:44:12+08:00"
 }

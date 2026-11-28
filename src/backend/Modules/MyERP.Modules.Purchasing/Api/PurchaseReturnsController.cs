@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using MyERP.Modules.MasterData.Contracts;
 using MyERP.Modules.Purchasing.Application;
 using MyERP.Shared.Infrastructure.Security;
 using MyERP.Shared.Infrastructure.Web;
@@ -14,8 +15,52 @@ namespace MyERP.Modules.Purchasing.Api;
 [ApiController]
 [Route("api/v1/pur/purchase-returns")]
 public sealed class PurchaseReturnsController(PurchaseReturnDraftService drafts,
-    PurchaseReturnSubmissionService submissions, PurchaseReturnQueryService queries) : ControllerBase
+    PurchaseReturnSubmissionService submissions, PurchaseReturnQueryService queries,
+    PurchaseReturnOptionService options) : ControllerBase
 {
+    /// <summary>
+    /// Non-deleted purchase orders of the current company with at least one Posted receipt line that still has returnable
+    /// quantity (received − returned − pending returns &gt; 0), newest business date first. Keyword matches the order
+    /// number. Needs PUR.RETURN.CREATE or EDIT only.
+    /// </summary>
+    /// <remarks>Supplier code/name come from saved MD references (inactive suppliers still shown); <c>sort</c> is not accepted.</remarks>
+    [HttpGet("order-options")]
+    [RequireAnyPermission(PurchasingPermissions.ReturnCreate, PurchasingPermissions.ReturnEdit)]
+    [ProducesResponseType<PagedResult<PurchaseReturnOrderOption>>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden)]
+    public Task<PagedResult<PurchaseReturnOrderOption>> OrderOptions([FromQuery] PagedRequest request,
+        CancellationToken token) => options.OrdersAsync(request, token);
+
+    /// <summary>
+    /// Every Posted receipt line of one order with receipt number/date, item code/name/tracking mode, warehouse code/name,
+    /// received／returned／pending／invoiced quantity, returnable and uninvoiced returnable quantity, receipt unit cost and
+    /// captured lots/serials (max 1000). Needs CREATE or EDIT; values are advisory and rechecked on save and SUBMIT.
+    /// </summary>
+    /// <remarks>Lines with nothing left to return are included so a revision form can show saved lines. Unknown,
+    /// other-company or deleted orders are 422 <c>PUR.RETURN.INVALID_SOURCE</c>.</remarks>
+    [HttpGet("order-options/{purchaseOrderId:long}/lines")]
+    [RequireAnyPermission(PurchasingPermissions.ReturnCreate, PurchasingPermissions.ReturnEdit)]
+    [ProducesResponseType<PurchaseReturnOrderLines>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status422UnprocessableEntity)]
+    public Task<PurchaseReturnOrderLines> OrderLines(long purchaseOrderId, CancellationToken token) =>
+        options.LinesAsync(purchaseOrderId, token);
+
+    /// <summary>Active warehouses a return may issue from, code order. Needs CREATE or EDIT (not MD.WAREHOUSE.VIEW).</summary>
+    /// <remarks>Keyword matches code or name; <c>sort</c> is <c>code</c> only. Saving revalidates the warehouse.</remarks>
+    [HttpGet("warehouse-options")]
+    [RequireAnyPermission(PurchasingPermissions.ReturnCreate, PurchasingPermissions.ReturnEdit)]
+    [ProducesResponseType<PagedResult<InventorySelectionOption>>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden)]
+    public Task<PagedResult<InventorySelectionOption>> WarehouseOptions([FromQuery] PagedRequest request,
+        CancellationToken token) => options.WarehousesAsync(request, token);
+
     /// <summary>
     /// Lists saved returns in the VIEW data scope. Filters: <c>keyword</c> (return or purchase order number),
     /// <c>from</c>／<c>to</c> business date, <c>purchaseOrderId</c>, <c>status</c> (Draft／PendingApproval／Rejected／Posted);

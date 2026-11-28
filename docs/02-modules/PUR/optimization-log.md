@@ -1346,3 +1346,9 @@ SQL 守衛 DEFER；沒有執行真實 SQL Up／Down、交易、HTTP 或競態驗
 - 問題：表單需預覽「保存時會採用的本位幣單位成本」，若選項服務另寫一份 BaseNet÷數量公式，捨入或溢位處理將來可能與草稿保存分歧，用戶看到的成本與保存值不一致。修改：抽出 `PurchaseReceiptCost.UnitCost`（6 位 AwayFromZero、SQL 精度上限、溢位回 null），草稿保存與選項共用；草稿缺成本仍回 422 COST_UNAVAILABLE（訊息合併為一句）。效果：既有收貨草稿／送審／過帳真實 SQL 於後端全量不變。
 - 設計：行選項包含可收量 0 的行，修訂表單才能顯示已保存行（例如其他收貨已入庫後）；採購單選項只列尚有可收行者，避免建立必然 QUANTITY_EXCEEDED 的草稿。非核准來源與保存同用 INVALID_SOURCE，前端只需一個訊息。
 - 審查：採購單選項以子查詢 `receivable.Any/Count` 單一 SQL 完成，名稱查詢只針對當頁 ID（每頁一次 MD 呼叫）；無 N+1。模組邊界：MD 只經 Contracts 已保存引用介面。
+
+## 2026-11-29T06:34:54+08:00 WU-PUR-007e5a 退貨表單選項 API
+
+- 問題：007c3 的 `source-lines` 只回 ID、略過可退 0 的行，且沒有可退採購單清單；表單若改用採購單／收貨／主檔 API 會要求額外 VIEW 權限。修改：新增 `PurchaseReturnOptionService`（order-options、order-options/{id}/lines、warehouse-options），來源條件抽成單一 `PostedLines` 查詢供清單與行選項共用，與草稿保存的條件一致。效果：真實 SQL＋受權 HTTP 1/1，兩個變異（移除可退條件、未開票可退漏扣已開票）皆紅。
+- 設計：`PostedLine` 用 member-init 類別而非位置型 record，EF 才能在子查詢 `Any`／`Count` 上組合；行選項同時回草稿上限（可退）與送審上限（未開票可退），讓 007e5b 在送審前提示「已開票數量只能以貸項通知處理」，避免必然 INVOICED_QUANTITY_EXCEEDED。
+- 審查：清單以單一 SQL（子查詢）計算可退行數，名稱只查當頁 ID；行選項一次查批序號、一次查 MD 物料＋倉庫、一次查供應商，無 N+1。模組邊界：MD 只經 Contracts 已保存引用介面。保留舊 `source-lines`（無前端使用者，但為公開 API，不移除）。
