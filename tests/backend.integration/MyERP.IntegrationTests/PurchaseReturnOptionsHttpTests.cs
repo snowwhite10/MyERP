@@ -179,6 +179,85 @@ public sealed class PurchaseReturnOptionsHttpTests(TestDatabase database) : IAsy
                 (await SendAsync(http, $"{Route}/{invalid}", creatorToken, company)).StatusCode);
     }
 
+    /// <summary>
+    /// WU-PUR-007e7a（PUR-RET-NAME-001～002）：退貨列表與詳情只需 PUR.RETURN.VIEW（不需 MD.VIEW），經 MD 已保存引用帶
+    /// 供應商代碼／名稱（取自採購單）、行物料代碼／名稱、行倉庫代碼／名稱（停用仍顯示）；已軟刪物料回 null。
+    /// </summary>
+    [Fact]
+    public async Task ReturnListAndDetailCarrySavedReferenceCodesAndNamesWithViewOnly()
+    {
+        var company = await NewCompanyAsync("return names");
+        using var http = factory.CreateClient();
+        var (viewerId, viewerToken) = await CreateUserAsync(http);
+        await GrantAsync(viewerId, company, DataScope.Company, PurchasingPermissions.ReturnView);
+
+        long supplierId, plainId, goneId, warehouseId, closedId;
+        string supplierCode, plainCode, warehouseCode, closedCode;
+        await using (var db = Context(company))
+        {
+            var uom = new UnitOfMeasure { CompanyId = company, Code = "EA", Name = "Each", DecimalPlaces = 6 };
+            db.Add(uom);
+            await db.SaveChangesAsync(Ct);
+            var plain = new Item { CompanyId = company, Code = "MP" + Guid.NewGuid().ToString("N")[..8],
+                Name = "Returned plain part", BaseUomId = uom.Id, IsActive = false };
+            var gone = new Item { CompanyId = company, Code = "MG" + Guid.NewGuid().ToString("N")[..8],
+                Name = "Deleted part", BaseUomId = uom.Id };
+            var supplier = new Supplier { CompanyId = company, Code = "MS" + Guid.NewGuid().ToString("N")[..8],
+                Name = "Returned supplier", ReviewStatus = PartnerReviewStatus.Approved, IsActive = false };
+            var warehouse = new Warehouse { CompanyId = company, Code = "MW" + Guid.NewGuid().ToString("N")[..8],
+                Name = "Return named warehouse" };
+            var closed = new Warehouse { CompanyId = company, Code = "MX" + Guid.NewGuid().ToString("N")[..8],
+                Name = "Closed return warehouse", IsActive = false };
+            db.AddRange(plain, gone, supplier, warehouse, closed);
+            await db.SaveChangesAsync(Ct);
+            gone.IsDeleted = true;
+            await db.SaveChangesAsync(Ct);
+            (supplierId, plainId, goneId, warehouseId, closedId) = (supplier.Id, plain.Id, gone.Id, warehouse.Id, closed.Id);
+            (supplierCode, plainCode, warehouseCode, closedCode) = (supplier.Code, plain.Code, warehouse.Code, closed.Code);
+        }
+
+        var order = await OrderAsync(company, supplierId, Day, plainId, goneId);
+        var receipt = await ReceiptAsync(company, order, "Posted", Day,
+            new ReceiptLineSeed(0, 5m, warehouseId, 2m), new ReceiptLineSeed(1, 4m, warehouseId, 3m));
+        long returnId;
+        await using (var db = Context(company))
+        {
+            var header = new PurchaseReturn
+            {
+                CompanyId = company, DocumentNo = $"PRT-{Guid.NewGuid():N}"[..20], PurchaseOrderId = order.Id,
+                BusinessDate = Day.AddDays(1), Status = "Draft", OwnerId = 7, BranchId = 10, DepartmentId = 20
+            };
+            db.Add(header);
+            await db.SaveChangesAsync(Ct);
+            db.AddRange(
+                new PurchaseReturnLine { CompanyId = company, PurchaseReturnId = header.Id, LineNo = 1,
+                    ReceiptLineId = receipt.LineIds[0], OriginalMovementId = 1, MaterialId = plainId,
+                    WarehouseId = closedId, Quantity = 1m },
+                new PurchaseReturnLine { CompanyId = company, PurchaseReturnId = header.Id, LineNo = 2,
+                    ReceiptLineId = receipt.LineIds[1], OriginalMovementId = 2, MaterialId = goneId,
+                    WarehouseId = warehouseId, Quantity = 1m });
+            await db.SaveChangesAsync(Ct);
+            returnId = header.Id;
+        }
+
+        var list = await ReadAsync(http, $"{Route}?pageSize=20", viewerToken, company);
+        var row = Assert.Single(list.GetProperty("items").EnumerateArray());
+        Assert.Equal(returnId, row.GetProperty("id").GetInt64());
+        Assert.Equal((supplierCode, "Returned supplier"), Named(row, "supplier"));
+
+        var detail = await ReadAsync(http, $"{Route}/{returnId}", viewerToken, company);
+        Assert.Equal((supplierCode, "Returned supplier"), Named(detail, "supplier"));
+        var lines = detail.GetProperty("lines").EnumerateArray().ToArray();
+        Assert.Equal((plainCode, "Returned plain part"), Named(lines[0], "material"));
+        Assert.Equal((closedCode, "Closed return warehouse"), Named(lines[0], "warehouse"));
+        Assert.Equal(((string?)null, (string?)null), Named(lines[1], "material"));
+        Assert.Equal(goneId, lines[1].GetProperty("materialId").GetInt64());
+        Assert.Equal((warehouseCode, "Return named warehouse"), Named(lines[1], "warehouse"));
+    }
+
+    private static (string?, string?) Named(JsonElement element, string prefix) =>
+        (element.GetProperty(prefix + "Code").GetString(), element.GetProperty(prefix + "Name").GetString());
+
     private static (long, string?, string?, int) Receipt(JsonElement line) => (line.GetProperty("receiptId").GetInt64(),
         line.GetProperty("receiptDocumentNo").GetString(), line.GetProperty("receiptDate").GetString(),
         line.GetProperty("receiptLineNumber").GetInt32());
@@ -315,7 +394,7 @@ public sealed class PurchaseReturnOptionsHttpTests(TestDatabase database) : IAsy
             .UseMyErpSqlServer(database.ConnectionString)
             .AddInterceptors(new AuditSaveChangesInterceptor(stamper)).Options,
             [new ItemDbModel(), new UomDbModel(), new SupplierDbModel(), new PaymentSetupDbModel(), new WarehouseDbModel(),
-                new PurchaseInvoiceSourceDbModel()], company);
+                new PurchaseInvoiceSourceDbModel(), new PurchaseReturnDbModel()], company);
     }
 
     private static Task<HttpResponseMessage> SendAsync(HttpClient client, string path, string token, long companyId)

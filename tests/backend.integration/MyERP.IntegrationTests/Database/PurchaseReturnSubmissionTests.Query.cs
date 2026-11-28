@@ -194,6 +194,6 @@ public sealed partial class PurchaseReturnSubmissionTests
         authorization.Setup(a => a.GetAsync(It.IsAny<CancellationToken>()))
             .ReturnsAsync(new UserCompanyAuthorization(userId ?? s.UserId, company, 10, 20, false, map));
         return new PurchaseReturnQueryService(db, new RequisitionCompanyAccess(new FixedCompany(company)),
-            authorization.Object);
+            authorization.Object, PurchaseNoReferenceNames.Instance);
     }
 }

@@ -18,16 +18,17 @@ public sealed record PurchaseReceiptQuery : PagedRequest
     public string? Status { get; init; }
 }
 
+/// <summary>Saved receipt header; supplier code／name come from the saved MD reference (null when deleted, ADR-233).</summary>
 public sealed record PurchaseReceiptSummary(long Id, string DocumentNo, DateOnly BusinessDate, long PurchaseOrderId,
     string? PurchaseOrderDocumentNo, long SupplierId, string Status, string Currency, int LineCount,
-    decimal TotalQuantity, int Version);
+    decimal TotalQuantity, int Version, string? SupplierCode = null, string? SupplierName = null);
 
 /// <summary>
 /// REQ_F4114.2.1：收貨單列表與 CSV 只讀已保存單據，先套公司與 VIEW 資料範圍；匯出另交集 EXPORT 範圍。
 /// 舊發票專用來源列（無單號或業務日）與軟刪單據不出現（軟刪以明確條件排除，不依賴全域篩選，ADR-227）。
 /// </summary>
 public sealed class PurchaseReceiptQueryService(MyErpDbContext db, RequisitionCompanyAccess access,
-    ICurrentAuthorization authorization)
+    ICurrentAuthorization authorization, PurchaseReferenceNames names)
 {
     private static readonly string[] Statuses = ["Draft", "PendingApproval", "Rejected", "Posted"];
     private static readonly string[] SortFields = ["documentNo", "businessDate"];
@@ -47,8 +48,13 @@ public sealed class PurchaseReceiptQueryService(MyErpDbContext db, RequisitionCo
                 db.Set<PurchaseReceiptSourceLine>().Count(l => l.CompanyId == companyId && l.PurchaseReceiptId == x.Id),
                 db.Set<PurchaseReceiptSourceLine>().Where(l => l.CompanyId == companyId && l.PurchaseReceiptId == x.Id)
                     .Sum(l => l.Quantity) ?? 0m,
-                x.Version)).ToListAsync(token);
-        return PagedResult.Create(page, request, count);
+                x.Version, null, null)).ToListAsync(token);
+        var saved = await names.LoadAsync(page.Select(x => x.SupplierId), [], [], token);
+        return PagedResult.Create(page.Select(x =>
+        {
+            var (code, name) = saved.Supplier(x.SupplierId);
+            return x with { SupplierCode = code, SupplierName = name };
+        }).ToList(), request, count);
     }
 
     /// <summary>Exports every saved line under VIEW ∩ EXPORT scope from one snapshot; over the limit nothing is written.</summary>

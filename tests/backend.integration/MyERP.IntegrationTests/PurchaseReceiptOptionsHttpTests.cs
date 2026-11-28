@@ -151,6 +151,104 @@ public sealed class PurchaseReceiptOptionsHttpTests(TestDatabase database) : IAs
                 (await SendAsync(http, $"{Route}/{invalid}", creatorToken, company)).StatusCode);
     }
 
+    /// <summary>
+    /// WU-PUR-007e7a（PUR-RECV-NAME-001～003）：收貨列表與詳情只需 PUR.RECEIPT.VIEW（不需 MD.VIEW、ORDER.VIEW），
+    /// 經 MD 已保存引用帶供應商代碼／名稱、物料代碼／名稱、倉庫代碼／名稱（停用仍顯示），詳情另帶採購單號與採購單行號；
+    /// 已軟刪物料或他公司 ID 回 null（前端退回 #ID），不影響其他欄位。
+    /// </summary>
+    [Fact]
+    public async Task ReceiptListAndDetailCarrySavedReferenceCodesAndNamesWithViewOnly()
+    {
+        var company = await NewCompanyAsync("receipt names");
+        using var http = factory.CreateClient();
+        var (viewerId, viewerToken) = await CreateUserAsync(http);
+        await GrantAsync(viewerId, company, DataScope.Company, PurchasingPermissions.ReceiptView);
+
+        long supplierId, plainId, goneId, warehouseId, closedId;
+        string supplierCode, plainCode, warehouseCode, closedCode;
+        await using (var db = Context(company))
+        {
+            var uom = new UnitOfMeasure { CompanyId = company, Code = "EA", Name = "Each", DecimalPlaces = 6 };
+            db.Add(uom);
+            await db.SaveChangesAsync(Ct);
+            var plain = new Item { CompanyId = company, Code = "NP" + Guid.NewGuid().ToString("N")[..8],
+                Name = "Named plain part", BaseUomId = uom.Id, IsActive = false };
+            var gone = new Item { CompanyId = company, Code = "NG" + Guid.NewGuid().ToString("N")[..8],
+                Name = "Deleted part", BaseUomId = uom.Id };
+            var supplier = new Supplier { CompanyId = company, Code = "NS" + Guid.NewGuid().ToString("N")[..8],
+                Name = "Named supplier", ReviewStatus = PartnerReviewStatus.Approved, IsActive = false };
+            var warehouse = new Warehouse { CompanyId = company, Code = "NW" + Guid.NewGuid().ToString("N")[..8],
+                Name = "Named warehouse" };
+            var closed = new Warehouse { CompanyId = company, Code = "NX" + Guid.NewGuid().ToString("N")[..8],
+                Name = "Closed named warehouse", IsActive = false };
+            db.AddRange(plain, gone, supplier, warehouse, closed);
+            await db.SaveChangesAsync(Ct);
+            gone.IsDeleted = true;
+            await db.SaveChangesAsync(Ct);
+            (supplierId, plainId, goneId, warehouseId, closedId) = (supplier.Id, plain.Id, gone.Id, warehouse.Id, closed.Id);
+            (supplierCode, plainCode, warehouseCode, closedCode) = (supplier.Code, plain.Code, warehouse.Code, closed.Code);
+        }
+
+        var order = await OrderAsync(company, supplierId, "Approved", Day, (goneId, 5m, 0m, 0m, 5m), (plainId, 8m, 0m, 0m, 16m));
+        // Receipt line 1 receives order line 2 (plain, closed warehouse); line 2 receives order line 1 (deleted item).
+        var receipt = await ReceiptAsync(company, order, supplierId,
+            (order.LineIds[1], plainId, 3m, closedId), (order.LineIds[0], goneId, 2m, warehouseId));
+        var orphan = await ReceiptAsync(company, order, long.MaxValue, (order.LineIds[1], plainId, 1m, warehouseId));
+
+        var list = await ReadAsync(http, $"{Route}?pageSize=20&sort=documentNo", viewerToken, company);
+        var rows = list.GetProperty("items").EnumerateArray().ToDictionary(x => x.GetProperty("id").GetInt64());
+        Assert.Equal((supplierCode, "Named supplier"), Supplier(rows[receipt.Id]));
+        Assert.Equal(order.DocumentNo, rows[receipt.Id].GetProperty("purchaseOrderDocumentNo").GetString());
+        Assert.Equal(((string?)null, (string?)null), Supplier(rows[orphan.Id]));
+        Assert.Equal(long.MaxValue, rows[orphan.Id].GetProperty("supplierId").GetInt64());
+
+        var detail = await ReadAsync(http, $"{Route}/{receipt.Id}", viewerToken, company);
+        Assert.Equal(order.DocumentNo, detail.GetProperty("purchaseOrderNo").GetString());
+        Assert.Equal((supplierCode, "Named supplier"), Supplier(detail));
+        var lines = detail.GetProperty("lines").EnumerateArray().ToArray();
+        Assert.Equal([2, 1], lines.Select(x => x.GetProperty("purchaseOrderLineNumber").GetInt32()));
+        Assert.Equal((plainCode, "Named plain part"), Named(lines[0], "material"));
+        Assert.Equal((closedCode, "Closed named warehouse"), Named(lines[0], "warehouse"));
+        Assert.Equal(((string?)null, (string?)null), Named(lines[1], "material"));
+        Assert.Equal(goneId, lines[1].GetProperty("materialId").GetInt64());
+        Assert.Equal((warehouseCode, "Named warehouse"), Named(lines[1], "warehouse"));
+
+        var orphanDetail = await ReadAsync(http, $"{Route}/{orphan.Id}", viewerToken, company);
+        Assert.Equal(((string?)null, (string?)null), Supplier(orphanDetail));
+        Assert.Equal(2, Assert.Single(orphanDetail.GetProperty("lines").EnumerateArray())
+            .GetProperty("purchaseOrderLineNumber").GetInt32());
+    }
+
+    private static (string?, string?) Supplier(JsonElement row) =>
+        (row.GetProperty("supplierCode").GetString(), row.GetProperty("supplierName").GetString());
+
+    private static (string?, string?) Named(JsonElement line, string prefix) =>
+        (line.GetProperty(prefix + "Code").GetString(), line.GetProperty(prefix + "Name").GetString());
+
+    private sealed record SeededReceipt(long Id, string DocumentNo);
+
+    /// <summary>Draft receipt; lines: (order line, item, quantity, warehouse).</summary>
+    private async Task<SeededReceipt> ReceiptAsync(long company, SeededOrder order, long supplierId,
+        params (long OrderLine, long Item, decimal Quantity, long Warehouse)[] lines)
+    {
+        await using var db = Context(company);
+        var receipt = new PurchaseReceiptSource
+        {
+            CompanyId = company, PurchaseOrderId = order.Id, SupplierId = supplierId, Currency = "TWD",
+            DocumentNo = $"GR-{Guid.NewGuid():N}"[..20], BusinessDate = Day, Status = "Draft",
+            OwnerId = 7, BranchId = 10, DepartmentId = 20
+        };
+        db.Add(receipt);
+        await db.SaveChangesAsync(Ct);
+        db.AddRange(lines.Select((line, i) => new PurchaseReceiptSourceLine
+        {
+            CompanyId = company, PurchaseReceiptId = receipt.Id, LineNo = i + 1, PurchaseOrderLineId = line.OrderLine,
+            MaterialId = line.Item, Quantity = line.Quantity, WarehouseId = line.Warehouse, UnitCost = 2m
+        }));
+        await db.SaveChangesAsync(Ct);
+        return new(receipt.Id, receipt.DocumentNo);
+    }
+
     private static (long, string?, string?, string?) Material(JsonElement line) => (line.GetProperty("materialId").GetInt64(),
         line.GetProperty("materialCode").GetString(), line.GetProperty("materialName").GetString(),
         line.GetProperty("trackingMode").GetString());

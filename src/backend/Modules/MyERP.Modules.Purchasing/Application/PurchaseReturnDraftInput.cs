@@ -21,11 +21,14 @@ public sealed record PurchaseReturnTrackingRead(int SeqNo, string? LotNo, string
 public sealed record PurchaseReturnReadLine(long Id, int LineNumber, long ReceiptId, string ReceiptDocumentNo,
     long ReceiptLineId, int ReceiptLineNumber, long OriginalMovementId, long MaterialId, long WarehouseId,
     long? LocationId, decimal Quantity, decimal ReceiptUnitCost, decimal? OriginalUnitCost, decimal ReturnableQuantity,
-    IReadOnlyList<PurchaseReturnTrackingRead> Tracking);
+    IReadOnlyList<PurchaseReturnTrackingRead> Tracking, string? MaterialCode = null, string? MaterialName = null,
+    string? WarehouseCode = null, string? WarehouseName = null);
 
+/// <summary>Saved return. Supplier and line item／warehouse code·name are filled on GET only from saved MD references
+/// (null when deleted, ADR-233); save responses leave them null.</summary>
 public sealed record PurchaseReturnReadDetail(long Id, string DocumentNo, string Status, int Version,
     long PurchaseOrderId, string? PurchaseOrderNo, long SupplierId, string Currency, DateOnly BusinessDate,
-    IReadOnlyList<PurchaseReturnReadLine> Lines);
+    IReadOnlyList<PurchaseReturnReadLine> Lines, string? SupplierCode = null, string? SupplierName = null);
 
 /// <summary>
 /// A Posted receipt line of one purchase order that still has returnable quantity

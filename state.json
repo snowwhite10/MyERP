@@ -4,9 +4,9 @@
     "status": "IN_PROGRESS",
     "phase": "P1",
     "currentModule": "PUR",
-    "currentWorkUnit": "WU-PUR-007e6a",
-    "lastCompletedWorkUnit": "WU-PUR-007e6a",
-    "nextAction": "做 WU-PUR-007e7（P1，ADR-232）：4.4 收貨／4.16 退貨列表與詳情目前只顯示供應商 ID、物料 ID、倉庫 ID、採購單行 ID。先估時（超過 90 分鐘拆 e7a 後端／e7b 前端）：後端列表摘要與詳情 API 經 MD／INV Contracts 已保存引用帶供應商代碼·名稱、物料代碼·名稱、倉庫代碼·名稱、採購單行號（沿 PurchaseReceiptOptionService／PurchaseReturnOptionService 的 SavedAsync 作法，無 N+1），真實 SQL＋受權 HTTP 測試先紅後綠；前端 purchase-receipt-page.ts／purchase-return-page.ts 改顯示代碼·名稱（缺名稱退回 #ID）、列表「採購單 ID」篩選改選擇視窗；更新模擬 E2E 斷言與三語亮暗截圖並跑 myerp-ux-review、web-design-guidelines；可順跑 real-api-purchase-receipt-return 驗真實名稱。之後 WU-PUR-007e6b（模擬後端逐態截圖）。",
+    "currentWorkUnit": "WU-PUR-007e7a",
+    "lastCompletedWorkUnit": "WU-PUR-007e7a",
+    "nextAction": "做 WU-PUR-007e7b（P1，ADR-233）：後端 007e7a 已交付——收貨 LIST 每列 supplierCode／supplierName；收貨 GET /{id}（及 /edit）帶 purchaseOrderNo、supplierCode／supplierName，行帶 purchaseOrderLineNumber、materialCode／materialName、warehouseCode／warehouseName；退貨 LIST 每列 supplierCode／supplierName；退貨 GET 帶 supplierCode／supplierName，行帶 materialCode／materialName、warehouseCode／warehouseName（皆可為 null，null 時退回 #ID）。前端 purchase-receipt-page.ts／purchase-return-page.ts 與其 service 型別改顯示「代碼 · 名稱」，列表「採購單 ID」篩選改選擇視窗（可重用收貨／退貨 order-options 或採購單列表選擇器，注意無 ORDER.VIEW 的 VIEW 用戶），單元測試先紅後綠；更新模擬 E2E 斷言（mock 回應加名稱欄位）與三語亮暗截圖，跑 myerp-ux-review、web-design-guidelines；可順跑 real-api-purchase-receipt-return 驗真實名稱。之後 WU-PUR-007e6b（模擬後端逐態截圖）。",
     "modules": {
         "SYS": "DONE",
         "MD": "DONE",
@@ -26,7 +26,7 @@
     },
     "idCounters": {
         "REQ_DS43": 225,
-        "ADR": 231,
+        "ADR": 233,
         "nextSrsModuleNo": 17
     },
     "workUnitAttempts": {
@@ -67,7 +67,8 @@
         "WU-PUR-007e4": 0,
         "WU-PUR-007e5a": 0,
         "WU-PUR-007e5b": 0,
-        "WU-PUR-007e6a": 0
+        "WU-PUR-007e6a": 0,
+        "WU-PUR-007e7a": 0
     },
     "blockedWorkUnits": [
         "WU-P0-015",
@@ -139,5 +140,5 @@
         "consecutiveRoundsWithoutIdea": 0
     },
     "lastSuccessfulPush": "2026-11-29T07:36:15+08:00",
-    "updatedAt": "2026-11-29T07:36:15+08:00"
+    "updatedAt": "2026-11-29T07:53:29+08:00"
 }

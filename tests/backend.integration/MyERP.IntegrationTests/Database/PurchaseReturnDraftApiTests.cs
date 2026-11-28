@@ -286,7 +286,7 @@ public sealed class PurchaseReturnDraftApiTests(TestDatabase database)
             .ReturnsAsync(() => $"RT-{Guid.NewGuid():N}"[..20]);
         return new PurchaseReturnDraftService(db, new RequisitionCompanyAccess(new FixedCompany(s.CompanyId)),
             authorization.Object, numbers.Object, new InventoryReferenceGuard(db), new PurchaseInboundEvidenceQuery(db),
-            new FixedClock(Today));
+            new FixedClock(Today), PurchaseNoReferenceNames.Instance);
     }
 
     private async Task<Seeded> SeedAsync()

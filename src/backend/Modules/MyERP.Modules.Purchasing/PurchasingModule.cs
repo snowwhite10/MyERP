@@ -35,6 +35,7 @@ public sealed class PurchasingModule : IErpModule
         services.AddScoped<PurchaseOrderLifecycleService>();
         services.AddScoped<PurchaseReceiptDraftService>();
         services.AddScoped<PurchaseReceiptOptionService>();
+        services.AddScoped<PurchaseReferenceNames>();
         services.AddScoped<PurchaseReturnOptionService>();
         services.AddScoped<PurchaseReceiptSubmissionService>();
         services.AddScoped<PurchaseReceiptQueryService>();

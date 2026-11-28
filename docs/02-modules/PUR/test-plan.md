@@ -2134,3 +2134,16 @@ WU-PUR-005f2a2 阻擋核對（2026-10-23T11:17:26+08:00）：按 `myerp-test-sce
 | PUR-RCV-REAL-NA | 錯誤／檔案／部分結果 | 400／409／422／500／逾時／空列表與三語亮暗逐態截圖由 007e6b（模擬後端）負責；整單保存無部分結果；無檔案匯入。 | — | ADR-232 | 移至 007e6b |
 
 UX 審查（12 張真實截圖）：P2 1——4.4／4.16 列表與詳情以供應商／物料／倉庫／採購單行 ID 顯示，用戶看不出內容（表單已顯示代碼·名稱）；需改列表／詳情 API 契約，列 WU-PUR-007e7（P1，打 tag 前完成）。P3 1——列表「採購單 ID」篩選需輸入內部 ID，併入 007e7。深色、英文、提示文字與資料一致，無其他問題。
+
+### WU-PUR-007e7a 收貨／退貨列表與詳情顯示引用代碼·名稱（ADR-233，2026-11-29T07:48:21+08:00）
+
+執行：`dotnet test --project tests/backend.integration/MyERP.IntegrationTests/MyERP.IntegrationTests.csproj --filter-method "*CarrySavedReferenceCodesAndNamesWithViewOnly*"`（真實 SQL＋受權 HTTP）
+
+| ID | 類別 | 情境與預期 | 層級 | 追溯 | 結果 |
+|---|---|---|---|---|---|
+| PUR-RECV-NAME-001 | 正常／權限 | 只有 PUR.RECEIPT.VIEW（無 MD.VIEW、ORDER.VIEW）讀收貨列表：列帶停用供應商的代碼與名稱、採購單號。 | I | REQ_F4114.2.1、ADR-233 | PASS（實作前 KeyNotFound 紅） |
+| PUR-RECV-NAME-002 | 正常／關聯 | 收貨詳情帶採購單號、供應商代碼·名稱；收貨行 1 收採購單行 2 → `purchaseOrderLineNumber` 2、停用物料與停用倉庫仍回代碼·名稱。 | I | REQ_F4114.2.1 | PASS |
+| PUR-RECV-NAME-003 | 已刪除記錄／不存在 | 已軟刪物料回 null 代碼·名稱（物料 ID 保留）；收貨的供應商 ID 不存在時列表與詳情供應商代碼·名稱為 null，其餘欄位照常。 | I | REQ_F4114.2.1 | PASS |
+| PUR-RET-NAME-001 | 正常／權限 | 只有 PUR.RETURN.VIEW 讀退貨列表：列帶採購單供應商（停用）代碼·名稱。 | I | REQ_F4114.7.1、ADR-233 | PASS（實作前紅） |
+| PUR-RET-NAME-002 | 正常／已刪除記錄 | 退貨詳情帶供應商代碼·名稱；行 1 停用物料＋停用倉庫回代碼·名稱，行 2 已軟刪物料回 null、倉庫照常。 | I | REQ_F4114.7.1 | PASS |
+| PUR-NAME-NA | 跨公司／範圍／狀態／檔案 | 他公司、範圍外沿用既有 LIST／GET 測試（404／過濾）；名稱只依已授權單據上的 ID 查詢；CSV 欄位不變；POST／PUT 回應名稱為 null（ADR-233 第 4 點）；無匯入、無部分結果。 | — | ADR-233 | 不適用 |

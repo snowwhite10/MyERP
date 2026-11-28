@@ -316,7 +316,8 @@ public sealed class PurchaseReceiptQueryTests(TestDatabase database)
             {
                 [PurchasingPermissions.ReceiptCreate] = DataScope.Self,
                 [PurchasingPermissions.ReceiptView] = DataScope.Self
-            }), numbers.Object, references.Object, new PurchaseReceiptTracking(db, references.Object));
+            }), numbers.Object, references.Object, new PurchaseReceiptTracking(db, references.Object),
+            PurchaseNoReferenceNames.Instance);
     }
 
     private static PurchaseReceiptLifecycleService Lifecycle(MyErpDbContext db, long company, long userId = 7,
@@ -329,7 +330,8 @@ public sealed class PurchaseReceiptQueryTests(TestDatabase database)
     {
         var map = (grants ?? [PurchasingPermissions.ReceiptView, PurchasingPermissions.ReceiptExport])
             .ToDictionary(x => x, x => x == PurchasingPermissions.ReceiptExport ? exportScope ?? view : view);
-        return new(db, new RequisitionCompanyAccess(new FixedCompany(company)), Authorization(company, 7, map));
+        return new(db, new RequisitionCompanyAccess(new FixedCompany(company)), Authorization(company, 7, map),
+            PurchaseNoReferenceNames.Instance);
     }
 
     private sealed class DeletedRow

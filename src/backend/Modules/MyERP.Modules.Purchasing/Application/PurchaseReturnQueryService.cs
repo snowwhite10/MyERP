@@ -21,18 +21,20 @@ public sealed record PurchaseReturnQuery : PagedRequest
 /// <summary>
 /// Saved return header with its order's supplier／currency, line count, total quantity and base-currency return amount
 /// (Σ line round(quantity × unit cost, 4)). Posted lines use the original INV receipt cost; until then the receipt line's
-/// unit cost is used and <paramref name="AmountEstimated"/> is true.
+/// unit cost is used and <paramref name="AmountEstimated"/> is true. Supplier code／name come from the saved MD reference
+/// (null when deleted, ADR-233).
 /// </summary>
 public sealed record PurchaseReturnSummary(long Id, string DocumentNo, DateOnly BusinessDate, long PurchaseOrderId,
     string? PurchaseOrderDocumentNo, long SupplierId, string Currency, string Status, int LineCount,
-    decimal TotalQuantity, decimal ReturnAmount, bool AmountEstimated, int Version);
+    decimal TotalQuantity, decimal ReturnAmount, bool AmountEstimated, int Version, string? SupplierCode = null,
+    string? SupplierName = null);
 
 /// <summary>
 /// REQ_F4114.7.1（ADR-226）：退貨列表與 CSV 只讀已保存單據，先套公司與 VIEW 資料範圍；匯出另交集 EXPORT 範圍。
 /// 軟刪單據不出現。
 /// </summary>
 public sealed class PurchaseReturnQueryService(MyErpDbContext db, RequisitionCompanyAccess access,
-    ICurrentAuthorization authorization)
+    ICurrentAuthorization authorization, PurchaseReferenceNames names)
 {
     private static readonly string[] Statuses = ["Draft", "PendingApproval", "Rejected", "Posted"];
     private static readonly string[] SortFields = ["documentNo", "businessDate"];
@@ -58,14 +60,16 @@ public sealed class PurchaseReturnQueryService(MyErpDbContext db, RequisitionCom
                     select new { l.PurchaseReturnId, l.Quantity, l.OriginalUnitCost, s.UnitCost })
                 .ToListAsync(token))
             .ToLookup(x => x.PurchaseReturnId);
+        var saved = await names.LoadAsync(orders.Values.Select(x => x.SupplierId), [], [], token);
         var items = page.Select(x =>
         {
             var order = orders[x.PurchaseOrderId];
             var own = lines[x.Id].ToArray();
+            var (supplierCode, supplierName) = saved.Supplier(order.SupplierId);
             return new PurchaseReturnSummary(x.Id, x.DocumentNo, x.BusinessDate, x.PurchaseOrderId, order.DocumentNo,
                 order.SupplierId, order.Currency, x.Status, own.Length, own.Sum(l => l.Quantity),
                 own.Sum(l => PurchaseReturnCsv.Amount(l.Quantity, l.OriginalUnitCost ?? l.UnitCost ?? 0m)),
-                own.Any(l => l.OriginalUnitCost is null), x.Version);
+                own.Any(l => l.OriginalUnitCost is null), x.Version, supplierCode, supplierName);
         }).ToList();
         return PagedResult.Create(items, request, count);
     }

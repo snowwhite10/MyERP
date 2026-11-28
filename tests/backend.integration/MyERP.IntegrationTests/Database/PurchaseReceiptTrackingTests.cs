@@ -327,7 +327,8 @@ public sealed class PurchaseReceiptTrackingTests(TestDatabase database)
         numbers.Setup(x => x.NextAsync("PUR.RECEIPT", It.IsAny<DateOnly>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(() => $"GR-{Guid.NewGuid():N}"[..20]);
         return new PurchaseReceiptDraftService(db, new RequisitionCompanyAccess(new FixedCompany(s.CompanyId)),
-            authorization.Object, numbers.Object, new InventoryReferenceGuard(db), Tracking(db));
+            authorization.Object, numbers.Object, new InventoryReferenceGuard(db), Tracking(db),
+            PurchaseNoReferenceNames.Instance);
     }
 
     private static PurchaseReceiptSubmissionService Submission(MyErpDbContext db, Seeded s)

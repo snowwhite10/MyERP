@@ -1366,3 +1366,9 @@ SQL 守衛 DEFER；沒有執行真實 SQL Up／Down、交易、HTTP 或競態驗
 - 問題：首次真實 API 執行在建立採購單即 422 `SYS.NUMBER_RULE.NOT_CONFIGURED`——PUR 沒有種子單號規則，種子後的 Development 資料庫無法保存任何 PUR 單據；模擬 E2E 與整合測試（各自在新公司建規則）都看不到。原因：只有 SD／FI 實作 `ISeedNumberRuleProvider`。修改：新增 `PurchasingNumberRuleSeeds`（PR／RFQ／PO／GR／PRT，年月＋4 位、每月重設）並註冊。效果：NumberRuleSeedTests 先紅（新案例＋缺數計算 2 紅）後綠 6/6，真實 API 7/7。
 - 審查：INV 單據同樣沒有種子規則，列 WU-INV-NRSEED（P2）。測試本身：出庫異動不存成本是設計（全部 Out 列為 NULL），斷言改為退貨行 `original_unit_cost`，不削弱——仍驗數量、批號、方向與來源。審批流程於 afterAll 還原，SQL 已確認兩條流程恢復停用。
 - UX：真實截圖顯示列表／詳情以 ID 呈現供應商、物料、倉庫，列 WU-PUR-007e7（ADR-232）。
+
+## 2026-11-29T07:48:21+08:00 WU-PUR-007e7a 收貨／退貨列表與詳情引用名稱
+
+- 問題：4.4／4.16 只顯示供應商、物料、倉庫、採購單行 ID（ADR-232）。原因：LIST／GET 契約只回 ID。修改：新增 `PurchaseReferenceNames`，只經 MD Contracts 的 SavedAsync 批次取得代碼·名稱，以可為 null 的附加欄位回傳；收貨詳情另由 PUR 自身資料帶採購單號／行號。效果：只需 VIEW 即可讀到名稱，既有欄位與 CSV 不變。
+- 設計：EF 投影不能省略預設參數（表達式樹），列表投影明確傳 null 再以 `with` 補名稱；名稱只在 GET 補，POST／PUT 不額外查 MD（表單已有選項名稱）。直接建構服務的既有測試改用 `PurchaseNoReferenceNames`（全部視為缺引用），避免在沒有 MD 模型的 DbContext 上查 MD。
+- 審查：每頁一次供應商查詢、每份詳情一次供應商＋一次物料／倉庫查詢（收貨另一次採購單、一次採購單行），無 N+1；模組邊界不變（不讀 MD 資料表）。

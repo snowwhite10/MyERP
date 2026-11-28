@@ -16,15 +16,21 @@ public sealed record PurchaseReceiptSaveInput(long PurchaseOrderId, DateOnly Bus
     IReadOnlyList<PurchaseReceiptSaveLine>? Lines);
 public sealed record PurchaseReceiptReadLine(long Id, int LineNumber, long PurchaseOrderLineId,
     long MaterialId, decimal Quantity, long WarehouseId, decimal UnitCost,
-    IReadOnlyList<PurchaseReceiptTrackingRead> Tracking);
+    IReadOnlyList<PurchaseReceiptTrackingRead> Tracking, int? PurchaseOrderLineNumber = null,
+    string? MaterialCode = null, string? MaterialName = null, string? WarehouseCode = null, string? WarehouseName = null);
+/// <summary>
+/// Saved receipt. Display references (<c>PurchaseOrderNo</c>, supplier／line item／warehouse code·name, order line number)
+/// are filled on GET only and are null when the MD record was deleted (ADR-233); save responses leave them null.
+/// </summary>
 public sealed record PurchaseReceiptReadDetail(long Id, string DocumentNo, string Status, int Version,
     long PurchaseOrderId, long SupplierId, string Currency, DateOnly BusinessDate,
-    IReadOnlyList<PurchaseReceiptReadLine> Lines);
+    IReadOnlyList<PurchaseReceiptReadLine> Lines, string? PurchaseOrderNo = null, string? SupplierCode = null,
+    string? SupplierName = null);
 
 /// <summary>REQ_F4114.2.1–3: one locked transaction saves a receipt draft without reserving or posting stock.</summary>
 public sealed class PurchaseReceiptDraftService(MyErpDbContext db, RequisitionCompanyAccess access,
     ICurrentAuthorization authorization, INumberGenerator numbers, IInventoryReferenceGuard references,
-    PurchaseReceiptTracking tracking)
+    PurchaseReceiptTracking tracking, PurchaseReferenceNames names)
 {
     public const string DocumentType = "PUR.RECEIPT";
 
@@ -133,7 +139,42 @@ public sealed class PurchaseReceiptDraftService(MyErpDbContext db, RequisitionCo
         var rows = await db.Set<PurchaseReceiptSourceLine>().AsNoTracking()
             .Where(x => x.CompanyId == companyId && x.PurchaseReceiptId == id)
             .OrderBy(x => x.LineNo).ToArrayAsync(token);
-        return Detail(receipt, rows, await tracking.LoadAsync(companyId, id, token));
+        var detail = Detail(receipt, rows, await tracking.LoadAsync(companyId, id, token));
+        return await DescribeAsync(companyId, detail, token);
+    }
+
+    /// <summary>
+    /// GET-only display references (ADR-233): purchase order number／line numbers from this module (a later soft-deleted
+    /// order still shows its number), supplier／item／warehouse code·name from saved MD references (null when deleted).
+    /// </summary>
+    private async Task<PurchaseReceiptReadDetail> DescribeAsync(long companyId, PurchaseReceiptReadDetail detail,
+        CancellationToken token)
+    {
+        var orderNo = await db.Set<PurchaseOrderSource>().IgnoreQueryFilters().AsNoTracking()
+            .Where(x => x.CompanyId == companyId && x.Id == detail.PurchaseOrderId)
+            .Select(x => x.DocumentNo).FirstOrDefaultAsync(token);
+        var orderLineIds = detail.Lines.Select(x => x.PurchaseOrderLineId).Distinct().ToArray();
+        var lineNumbers = await db.Set<PurchaseOrderSourceLine>().IgnoreQueryFilters().AsNoTracking()
+            .Where(x => x.CompanyId == companyId && orderLineIds.Contains(x.Id))
+            .ToDictionaryAsync(x => x.Id, x => x.LineNo, token);
+        var saved = await names.LoadAsync([detail.SupplierId], detail.Lines.Select(x => x.MaterialId),
+            detail.Lines.Select(x => x.WarehouseId), token);
+        var (supplierCode, supplierName) = saved.Supplier(detail.SupplierId);
+        return detail with
+        {
+            PurchaseOrderNo = orderNo, SupplierCode = supplierCode, SupplierName = supplierName,
+            Lines = detail.Lines.Select(x =>
+            {
+                var (materialCode, materialName) = saved.Item(x.MaterialId);
+                var (warehouseCode, warehouseName) = saved.Warehouse(x.WarehouseId);
+                return x with
+                {
+                    PurchaseOrderLineNumber = lineNumbers.TryGetValue(x.PurchaseOrderLineId, out var no) ? no : null,
+                    MaterialCode = materialCode, MaterialName = materialName,
+                    WarehouseCode = warehouseCode, WarehouseName = warehouseName
+                };
+            }).ToArray()
+        };
     }
 
     /// <summary>MD tracking mode for lines that carry captures; a Draft line without captures needs no check.</summary>

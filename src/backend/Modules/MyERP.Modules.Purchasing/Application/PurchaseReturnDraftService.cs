@@ -22,7 +22,7 @@ namespace MyERP.Modules.Purchasing.Application;
 /// </summary>
 public sealed class PurchaseReturnDraftService(MyErpDbContext db, RequisitionCompanyAccess access,
     ICurrentAuthorization authorization, INumberGenerator numbers, IInventoryReferenceGuard references,
-    IPurchaseInboundEvidenceQuery evidence, IClock clock)
+    IPurchaseInboundEvidenceQuery evidence, IClock clock, PurchaseReferenceNames names)
 {
     public const string DocumentType = "PUR.RETURN";
     public const string InvalidSource = "PUR.RETURN.INVALID_SOURCE";
@@ -293,7 +293,29 @@ public sealed class PurchaseReturnDraftService(MyErpDbContext db, RequisitionCom
         if (!await ApplyScope(db.Set<PurchaseReturn>().AsNoTracking().Where(x => x.CompanyId == companyId), user, permission)
                 .AnyAsync(x => x.Id == id, token))
             throw NotFound(id);
-        return await LoadAsync(companyId, id, token);
+        return await DescribeAsync(await LoadAsync(companyId, id, token), token);
+    }
+
+    /// <summary>GET-only supplier and line item／warehouse code·name from saved MD references (ADR-233).</summary>
+    private async Task<PurchaseReturnReadDetail> DescribeAsync(PurchaseReturnReadDetail detail, CancellationToken token)
+    {
+        var saved = await names.LoadAsync([detail.SupplierId], detail.Lines.Select(x => x.MaterialId),
+            detail.Lines.Select(x => x.WarehouseId), token);
+        var (supplierCode, supplierName) = saved.Supplier(detail.SupplierId);
+        return detail with
+        {
+            SupplierCode = supplierCode, SupplierName = supplierName,
+            Lines = detail.Lines.Select(x =>
+            {
+                var (materialCode, materialName) = saved.Item(x.MaterialId);
+                var (warehouseCode, warehouseName) = saved.Warehouse(x.WarehouseId);
+                return x with
+                {
+                    MaterialCode = materialCode, MaterialName = materialName,
+                    WarehouseCode = warehouseCode, WarehouseName = warehouseName
+                };
+            }).ToArray()
+        };
     }
 
     private async Task<PurchaseReturnReadDetail> LoadAsync(long companyId, long id, CancellationToken token)
