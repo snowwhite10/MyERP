@@ -227,6 +227,31 @@ describe('PUR-PO-UI 介面 4.2 create form (WU-PUR-006f2b)', () => {
     expect(ctx.form.draft.lines[0].quantity).toBe('2.5');
     expect(ctx.form.hasUnsavedChanges()).toBe(true);
   });
+
+  it('PUR-PO-UI-026 a 500 or a lost connection never claims nothing changed: the result is unknown, check the list before saving again', async () => {
+    const ctx = await filled();
+    const post = () => ctx.http.expectOne(r => r.url === API && r.method === 'POST');
+    const unknown = 'Could not confirm whether the purchase order was saved. Check the purchase order list before saving again.';
+    ctx.form.save();
+    post().flush(JSON.stringify({ traceId: 'po-500' }), { status: 500, statusText: 'Error' });
+    await ctx.refresh();
+    expect(ctx.text('pur-po-form-error')).toContain('po-500');
+    expect(ctx.text('pur-po-form-error')).toContain(unknown);
+    expect(ctx.text('pur-po-form-error')).not.toContain('nothing changed');
+    ctx.form.save();
+    post().error(new ProgressEvent('timeout'), { status: 0, statusText: 'Unknown Error' });
+    await ctx.refresh();
+    expect(ctx.text('pur-po-form-error')).toContain('Unable to reach the server');
+    expect(ctx.text('pur-po-form-error')).toContain(unknown);
+    expect(ctx.text('pur-po-form-error')).not.toContain('nothing changed');
+    ctx.form.save();
+    post().flush(JSON.stringify({ errorCode: 'MD.SUPPLIER.NOT_APPROVED' }), { status: 422, statusText: 'Unprocessable' });
+    await ctx.refresh();
+    expect(ctx.text('pur-po-form-error')).toContain('The purchase order was not saved; nothing changed.');
+    expect(ctx.text('pur-po-form-error')).not.toContain(unknown);
+    expect(ctx.form.draft.lines[0].quantity).toBe('2.5');
+    expect(success).not.toHaveBeenCalled();
+  });
 });
 
 describe('PUR-PO-UI 介面 4.1 entry to 4.2 (WU-PUR-006f2b)', () => {

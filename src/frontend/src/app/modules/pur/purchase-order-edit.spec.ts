@@ -222,6 +222,8 @@ describe('PUR-PO-UI 介面 4.3 revision form (WU-PUR-006f3)', () => {
     again.http.expectOne(isPut).flush(JSON.stringify({ traceId: 'po-edit-500' }), { status: 500, statusText: 'Error' });
     await again.refresh();
     expect(again.text('pur-po-form-error')).toContain('po-edit-500');
+    expect(again.text('pur-po-form-error')).toContain('Could not confirm whether the purchase order was saved. Check the purchase order list before saving again.');
+    expect(again.text('pur-po-form-error')).not.toContain('nothing changed');
     expect(again.form.draft.lines[0].quantity).toBe('8');
     expect(again.by('pur-po-form-reload')).toBeNull();
     expect(navigate).not.toHaveBeenCalled();

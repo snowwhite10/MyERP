@@ -7,7 +7,7 @@ import { chooseLanguage, chooseTheme, expect, test } from '../support/fixtures';
  * 後端實際收到／保存的資料（body 精確十進位文字、保存筆數、拒絕時零保存）。
  */
 interface Saved { id: number; documentNo: string; lines: object[] }
-interface Backend { posts: Record<string, any>[]; saved: Saved[]; next: { status: number; body: object } | null; contextDates: string[] }
+interface Backend { posts: Record<string, any>[]; saved: Saved[]; next: { status: number; body: object } | null; contextDates: string[]; abortNext?: boolean }
 
 const SAVED = { id: 9, documentNo: 'PO-202802-0001', status: 'Draft', version: 1, supplierId: 5, businessDate: '2028-02-29', currency: 'TWD',
   baseCurrencyCode: 'TWD', exchangeRate: 1, baseNet: 250.3086, baseTax: 12.5154, baseGross: 262.824, remark: '急件',
@@ -42,6 +42,7 @@ async function mockBackend(page: Page): Promise<Backend> {
     }
     if (request.method() === 'POST') {
       backend.posts.push(request.postDataJSON());
+      if (backend.abortNext) { backend.abortNext = false; return route.abort('timedout'); }
       if (backend.next) { const reply = backend.next; backend.next = null; return route.fulfill({ status: reply.status, json: reply.body }); }
       backend.saved.push(SAVED);
       return route.fulfill({ status: 201, json: SAVED });
@@ -142,6 +143,8 @@ test('PUR-PO-UI-E10 validation, 422 and 500 explain why and save nothing', async
   backend.next = { status: 500, body: { traceId: 'po-trace-500' } };
   await form.getByTestId('pur-po-form-save').click();
   await expect(form.getByTestId('pur-po-form-error')).toContainText('po-trace-500');
+  await expect(form.getByTestId('pur-po-form-error')).toContainText('無法確認採購單是否已儲存。請先到採購單列表核對，再決定是否重新儲存。');
+  await expect(form.getByTestId('pur-po-form-error')).not.toContainText('資料未變更');
   await expect(form.getByTestId('pur-po-form-quantity-0')).toHaveValue('2.5');
   expect(backend.posts).toHaveLength(2);
   expect(backend.saved).toHaveLength(0);
@@ -183,4 +186,29 @@ test('PUR-PO-UI-E13 server 400 identifies fields and number conflict 409 keeps t
   expect(backend.saved).toHaveLength(0);
   await capture(page, '409-light-zh-Hant');
   await chooseTheme(page, 'dark'); await capture(page, '409-dark-zh-Hant');
+});
+
+test('PUR-PO-UI-E17 a save that times out says the server could not be reached and that the result is unknown; the input is kept', async ({ page, pageErrors }) => {
+  pageErrors.allow(/net::ERR_/);
+  const backend = await mockBackend(page);
+  await page.goto('/pur/purchase-orders/new');
+  const form = page.getByTestId('pur-po-form');
+  await fillValid(page);
+  backend.abortNext = true;
+  await form.getByTestId('pur-po-form-save').click();
+  await expect(form.getByTestId('pur-po-form-error')).toContainText('無法連線到伺服器');
+  await expect(form.getByTestId('pur-po-form-error')).toContainText('無法確認採購單是否已儲存。請先到採購單列表核對，再決定是否重新儲存。');
+  await expect(form.getByTestId('pur-po-form-error')).not.toContainText('資料未變更');
+  await expect(form.getByTestId('pur-po-form-quantity-0')).toHaveValue('2.5');
+  await expect(page).toHaveURL(/\/new$/);
+  expect(backend.posts).toHaveLength(1);
+  expect(backend.saved).toHaveLength(0);
+  await capture(page, 'timeout-light-zh-Hant');
+  await chooseTheme(page, 'dark'); await capture(page, 'timeout-dark-zh-Hant');
+  await chooseLanguage(page, 'zh-Hans');
+  await expect(form.getByTestId('pur-po-form-error')).toContainText('无法确认采购单是否已保存');
+  await capture(page, 'timeout-dark-zh-Hans');
+  await chooseTheme(page, 'light'); await chooseLanguage(page, 'en');
+  await expect(form.getByTestId('pur-po-form-error')).toContainText('Could not confirm whether the purchase order was saved.');
+  await capture(page, 'timeout-light-en');
 });

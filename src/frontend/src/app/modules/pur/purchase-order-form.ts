@@ -462,7 +462,7 @@ export class PurchaseOrderForm implements HasUnsavedChanges {
     this.lastServerError = null; this.saved.set(null);
   }
 
-  /** Server refusal: message in the user's language, per-field reasons beside the inputs, and a plain "not saved". */
+  /** Server refusal: message in the user's language, per-field reasons beside the inputs, and a plain "not saved" (or "unknown" for 0 / 5xx). */
   private explain(error: unknown): void {
     this.lastServerError = error;
     const code = error instanceof HttpErrorResponse ? (error.error as { errorCode?: unknown } | null)?.errorCode : undefined;
@@ -485,7 +485,9 @@ export class PurchaseOrderForm implements HasUnsavedChanges {
       }
     }
     if (typeof code === 'string' && FIELD_OF_CODE[code]) inline[FIELD_OF_CODE[code]] = t(key);
-    details.push(t('pur.order.form.notSaved'));
+    // A lost connection or 5xx may still have saved the order (ADR-235): never claim nothing changed.
+    const unknown = error instanceof HttpErrorResponse && (error.status === 0 || error.status >= 500);
+    details.push(t(unknown ? 'pur.order.form.saveUnknown' : 'pur.order.form.notSaved'));
     this.error.set(key); this.errorTrace.set(apiErrorTraceId(error));
     this.errorDetails.set(details); this.serverFieldErrors.set(inline);
   }

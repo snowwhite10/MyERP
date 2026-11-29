@@ -121,6 +121,8 @@ test('PUR-PO-UI-E14 revision 400 fields, locked award 422 and 500 retain honest 
   backend.next = { status: 500, body: { traceId: 'po-edit-500' } };
   await form.getByTestId('pur-po-form-save').click();
   await expect(form.getByTestId('pur-po-form-error')).toContainText('po-edit-500');
+  await expect(form.getByTestId('pur-po-form-error')).toContainText('無法確認採購單是否已儲存。請先到採購單列表核對，再決定是否重新儲存。');
+  await expect(form.getByTestId('pur-po-form-error')).not.toContainText('資料未變更');
   await expect(form.getByTestId('pur-po-form-remark')).toHaveValue('故障前輸入');
   expect(backend.order.remark).toBe('首版');
   expect(backend.puts.map(p => p.version)).toEqual(['3', '3', '3']);

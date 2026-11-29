@@ -4,9 +4,9 @@
     "status": "IN_PROGRESS",
     "phase": "P1",
     "currentModule": "PUR",
-    "currentWorkUnit": "WU-PUR-008c2b",
-    "lastCompletedWorkUnit": "WU-PUR-008c2b",
-    "nextAction": "做 WU-PUR-SAVE-UNKNOWN-PO（P2，介面 4.2 採購單表單 src/frontend/src/app/modules/pur/purchase-order-form.ts）：儲存逾時（status 0）／5xx 目前仍說「採購單未儲存，資料未變更」；比照 ADR-235 與 purchase-return-form／purchase-invoice-form 的 explain()（unknown = status 0 或 ≥500 → 'pur.order.form.saveUnknown'「無法確認採購單是否已儲存，請先到採購單列表核對，再決定是否重新儲存」，其餘 notSaved），三語 key、Vitest 先紅後綠（500＋status 0 不含「未變更」並顯示 traceId）、模擬 Playwright 4.2 逾時情境（route.abort('timedout')）＋截圖亮暗。之後候選：P2 WU-PUR-008c2c 真實 API 發票表單（需 SQL 記憶體守衛 PASS；守衛 DEFER 則依第 1 節延後）、P3 WU-PUR-INV-UX-P3（4.19 列表供應商／採購單只顯示 ID）。",
+    "currentWorkUnit": "WU-PUR-SAVE-UNKNOWN-PO",
+    "lastCompletedWorkUnit": "WU-PUR-SAVE-UNKNOWN-PO",
+    "nextAction": "做 WU-PUR-008c2c（P2，真實 API 採購發票建立／修訂表單 Playwright：先跑一次記憶體守衛，PASS 才執行 Invoke-RealApiE2E.ps1 指定新 spec real-api-purchase-invoice-form（建立→修訂→送審資料核對 SQL）；守衛 DEFER 則依第 1 節移入 deferredVerifications 後改做 P3 WU-PUR-INV-UX-P3：介面 4.19 採購發票列表供應商／採購單欄只顯示 ID，改顯示代碼·名稱／單號（讀 list API 是否已有欄位，無則補後端 DTO＋測試先行），三語、Vitest、模擬 E2E 截圖亮暗）。",
     "modules": {
         "SYS": "DONE",
         "MD": "DONE",
@@ -72,7 +72,8 @@
         "WU-PUR-007e7b": 0,
         "WU-PUR-007e6b": 0,
         "WU-PUR-008c2a": 0,
-        "WU-PUR-008c2b": 0
+        "WU-PUR-008c2b": 0,
+        "WU-PUR-SAVE-UNKNOWN-PO": 0
     },
     "blockedWorkUnits": [
         "WU-P0-015",
@@ -144,5 +145,5 @@
         "consecutiveRoundsWithoutIdea": 0
     },
     "lastSuccessfulPush": "2026-11-29T12:32:48+08:00",
-    "updatedAt": "2026-11-29T12:32:48+08:00"
+    "updatedAt": "2026-11-29T12:40:44+08:00"
 }

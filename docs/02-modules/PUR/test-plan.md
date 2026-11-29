@@ -2146,6 +2146,15 @@ WU-PUR-005f2a2 阻擋核對（2026-10-23T11:17:26+08:00）：按 `myerp-test-sce
 | PUR-PO-UI-E16 | 權限／成功 | 只有 EDIT、無 VIEW 時仍可修訂；PUT 保存回 Draft、版本加一，留在修訂頁顯示單號及行數並重讀保存值；亮暗截圖。 | E | REQ_F4114.1.3、REQ_IO_A4.3.2 | PASS |
 | PUR-PO-UI-QA-NA | 邊界／狀態／部分結果／檔案／逾時 | 空值、上限、閏日由 UI-014；非可編輯狀態由 E12；整單保存不適用部分結果；沒有檔案；逾時由共用攔截器與既有單元測試驗收，本輪未重做。 | U＋E | REQ_IO_A4.2.1～3、REQ_IO_A4.3.1～2 | 沿既有測試 |
 
+### WU-PUR-SAVE-UNKNOWN-PO 介面 4.2／4.3 儲存結果不明（ADR-235，2026-11-29T12:40:44+08:00）
+
+| ID | 類別 | 情境與預期 | 層級 | 追溯 | 結果 |
+|---|---|---|---|---|---|
+| PUR-PO-UI-026 | 錯誤／逾時 | 建立 POST 500 顯示 traceId、status 0 顯示無法連線，兩者皆附「無法確認採購單是否已儲存…請先到列表核對」且不含「未變更」；隨後 422 仍說「未儲存，資料未變更」；輸入保留、無成功提示。修訂 PUT 500（PUR-PO-UI-024 補斷言）同樣為結果不明。 | U | REQ_IO_A4.2.3、REQ_IO_A4.3.2 | PASS（先紅 2 後綠） |
+| PUR-PO-UI-E17 | 逾時（E2E） | 建立時 POST 被 route.abort('timedout')：顯示無法連線及結果不明、不含「資料未變更」，輸入保留、仍在 /new、後端 1 次 POST 0 筆保存；E10 建立 500 與 E14 修訂 500 補結果不明斷言；亮暗＋zh-Hans／en 截圖。 | E | REQ_IO_A4.2.3 | PASS |
+
+UX 審查（myerp-ux-review）：新增 4 張截圖 4.2-timeout-{light-zh-Hant,dark-zh-Hant,dark-zh-Hans,light-en}，親眼檢視 4.2-timeout-light-zh-Hant、4.2-timeout-dark-zh-Hans、4.2-500-dark-zh-Hant；P1 0、P2 0、P3 0。web-design-guidelines：沿用共用錯誤元件（aria-live），訊息附下一步，通過。
+
 ### WU-PUR-007e6a 介面 4.4～4.6／4.16～4.18 真實 API QA（ADR-232，2026-11-29T07:26:59+08:00）
 
 執行：`& ./tools/scripts/Invoke-RealApiE2E.ps1 -Specs specs/real-api-purchase-receipt-return`（serial；自建批號物料、倉庫、5 % 進項稅、已核准採購單 10 × 12.5；PUR.RECEIPT／PUR.RETURN 一步主管流程，結束時還原）。

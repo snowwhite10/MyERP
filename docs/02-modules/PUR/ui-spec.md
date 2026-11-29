@@ -116,6 +116,8 @@ WU-PUR-006f1（2026-11-28T10:43:40+08:00）：4.1 詳情加入生命週期按鈕
 
 WU-PUR-006f2b（2026-11-28T11:14:15+08:00，ADR-217）：4.2 已實作 `/pur/purchase-orders/new`（CREATE 守衛＋未保存提醒），列表右上「新增採購單」只在有 CREATE 時顯示。表頭：供應商選擇器（只列已核准啟用）、業務日期（有效時重讀 create-context）、幣別（只有一個時自動帶入）、備註 ≤500；明細 1～1000 行：物料、選填請購來源（先選物料，顯示單號／行號／請購量／已轉量／餘量，可清除，改物料時移除不符來源並說明，超過餘量軟性警告）、數量與單價（13 位整數＋6 位小數，以文字送出）、當日有效進項稅率。改日期使原稅率／幣別失效時清除並指出行號。金額不在前端預估，儲存後在 4.1 詳情顯示。逐欄錯誤、400 欄位、422 MD／來源／幣別、500 traceId 都附「採購單未儲存」；成功提示單號與行數並開啟 `/pur/purchase-orders?id=<id>` 的保存詳情（無 VIEW 則留在本頁顯示單號並重設）。截圖：`tests/qa/PUR/screenshots/4.2-{normal,filled-over,success,validation,422,500}-{light,dark}-zh-Hant.png`、`4.2-filled-light-{en,zh-Hans}.png`。
 
+WU-PUR-SAVE-UNKNOWN-PO（2026-11-29T12:40:44+08:00，ADR-235）：4.2／4.3 儲存遇逾時／連線中斷（status 0）或 5xx 時，不再附「採購單未儲存，資料未變更」，改為「無法確認採購單是否已儲存。請先到採購單列表核對，再決定是否重新儲存。」（三語 key `pur.order.form.saveUnknown`），仍顯示 traceId 並保留輸入；400／409／422 維持「未儲存」。
+
 | Interface No. | Interface | Route | Related REQ_F | Access |
 |---|---|---|---|---|
 | 4.1 | Purchase Order View Interface | `/pur/purchase-orders` | REQ_F4114.1.1, REQ_F4114.1.4, REQ_F4114.1.5, REQ_F4114.1.6 | `PUR.ORDER.VIEW` |
