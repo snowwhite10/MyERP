@@ -2688,6 +2688,24 @@ Partial results, permissions, document states and client errors 400/409/422/500/
 | FI-SRC-UI-007 | Error | 400 validation, 403 permission, 404 source, 500 with trace ID, timeout and network each show a translated reason and a retry path; failed read never claims empty. 409/422 write conflicts do not apply to GET. | U,E | REQ_F4116.8.3 | Pass: service/page U, mock E, 002c1 API I |
 | FI-SRC-UI-008 | File | Not applicable: page has no file input or export. | — | REQ_F4116.8.3 | N/A |
 
+## WU-FI-003c2 purchase payable source trace screen (interface 6.33)
+
+`myerp-test-scenarios` categories below; API-level permission/company/400 cases are covered by WU-FI-003c1 FI-PUR-READ-001～009.
+
+| ID | Category | Scenario / expected screen and saved data | Level | REQ_F | Result |
+|---|---|---|---|---|---|
+| FI-PSRC-UI-001 | Normal | Foreign-currency (USD 105 at 32 → TWD 3,360) and TWD rows show exact amounts; detail shows components, rate, journal and payable original/open matching GET detail; FI-PSRC-REAL-001 matches saved `pur_purchase_invoice`, `ap_purchase_source`, `ap_posted_payable` and `gl_journal` (Posted, debit = credit = 8.4). | U,E | REQ_F4116.9.3 | Pass: page U + mock E + real SQL/E |
+| FI-PSRC-UI-002 | Boundary | Empty and filtered no match differ; supplier and invoice IDs must be positive safe integers (0, 1.5, 2^53+1 refused without request); reversed dates refused; blank filters and unchecked open-only are not sent. | U,E | REQ_F4116.9.3 | Pass |
+| FI-PSRC-UI-003 | Duplicate/key | Permanent key lookup returns the one committed source (mock and real); a never-posted PUR invoice gives 404 "may not be posted yet" and SQL has no FI row. Read-only: no duplicate code or optimistic write applies. | U,E | REQ_F4116.9.3 | Pass |
+| FI-PSRC-UI-004 | Partial/state | Open-only filter removes the fully paid row; detail tag is Unpaid while base open > 0 and Fully paid at 0; a source whose payable is missing shows "Payable missing", never 0, and its detail shows the inconsistent-state error with trace ID. | U,E | REQ_F4116.9.3 | Pass |
+| FI-PSRC-UI-005 | Permission | Without `AP.PURCHASE_SOURCE.VIEW` the menu item is hidden while other AP items stay, and the direct route goes to /forbidden with zero source reads; real VIEWER can read. | E | REQ_F4116.9.3 | Pass |
+| FI-PSRC-UI-006 | Company | Company switch clears detail/lookup, reloads, and discards a late detail response from the previous company. | U | REQ_F4116.9.3 | Pass |
+| FI-PSRC-UI-007 | Error | 400/403 mapped to translated messages; 404, 500 with trace ID, inconsistent 500, network and 15 s timeout each show a reason and retry; failed list never claims empty. 409/422 do not apply to GET. | U,E | REQ_F4116.9.3 | Pass |
+| FI-PSRC-UI-008 | File | Not applicable: page has no file input or export. | — | REQ_F4116.9.3 | N/A |
+| FI-PSRC-UI-009 | i18n | All `fi.purchaseSource` keys and `errors.FI.PURCHASE_SOURCE` exist in en / zh-Hant / zh-Hans. | U | REQ_F4116.9.3 | Pass |
+
+Evidence 2026-11-30T05:54:59+08:00: frontend 1478/1478; mock Playwright `finance-ap-purchase-source` 4/4 (with AR source and other-payment specs 13/13); real API `real-api-purchase-invoice` 7/7 including FI-PSRC-REAL-001.
+
 ## WU-FI-008b3b other payment account map HTTP scenarios
 
 `myerp-test-scenarios` categories: normal (FI-OP-MAP-HTTP-003/004), boundary (005), duplicate/concurrency (004), permission/company (001/002/003/005), state and relation (003/005/006), errors (005), partial/batch/file (N/A: one mapping per request; no file endpoint). HTTP tests assert the returned row and persisted SQL; UI messages and timeout handling belong to WU-FI-008c.

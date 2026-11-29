@@ -4,9 +4,9 @@
     "status": "IN_PROGRESS",
     "phase": "P1",
     "currentModule": "FI",
-    "currentWorkUnit": "WU-FI-003c1",
-    "lastCompletedWorkUnit": "WU-FI-003c1",
-    "nextAction": "第一期衝刺次序 7 後半：WU-FI-003c2（應付來源三語亮暗追溯畫面 /ap/purchase-sources，沿用 FI-002c2 銷售來源畫面 6.31 版型，分配新介面編號與 REQ_IO_A；API 已由 003c1 完成：GET /api/v1/ap/purchase-sources［supplierId、sourceId、from、to、openOnly、sort businessDate|id］、/{id}、/by-key/PurchaseInvoice/{sourceId}，權限 AP.PURCHASE_SOURCE.VIEW，缺應付 500 FI.PURCHASE_SOURCE.INCONSISTENT_STATE；見 ADR-239、FI api.md）。需選單、三語錯誤白名單、模擬 Playwright 與真實 API Playwright（可沿用 PUR-INV-REAL-007 過帳資料，畫面與 PUR/FI/GL SQL 雙斷言）、亮暗截圖與 myerp-ux-review。003c2 完成後 003c 父項結案並解鎖 P3 WU-PUR-INV-UX-P3b。FI-006a／007a 子項依賴 deferredVerifications，不可單獨挑；P3 WU-SYS-CONFLICT-MSG、WU-P0-CLOCK-PRECISION 可排後。",
+    "currentWorkUnit": "WU-FI-003c2",
+    "lastCompletedWorkUnit": "WU-FI-003c2",
+    "nextAction": "依 backlog 優先級選下一個不依賴 deferredVerifications 的 P1 工作單元（FI 第一期衝刺次序 7 已完成：003c1 API＋003c2 畫面 6.33）。FI-006a／007a 子項仍依賴 deferredVerifications，不可單獨挑；如無其他 P1/P2 可做，P3 可選 WU-PUR-INV-UX-P3b（4.19 財務參照改連 /ap/purchase-sources 與 /gl/journals；6.33 尚無 URL 參數開明細，需一併或先做 WU-FI-SRC-URL）、WU-SYS-CONFLICT-MSG、WU-P0-CLOCK-PRECISION。記憶體守衛本輪 PASS（12.9 GiB）：FI 模組收尾時再補驗 deferredVerifications。",
     "modules": {
         "SYS": "DONE",
         "MD": "DONE",
@@ -80,7 +80,8 @@
         "WU-INV-NRSEED": 0,
         "WU-FI-003b": 0,
         "WU-INV-015b": 0,
-        "WU-FI-003c1": 0
+        "WU-FI-003c1": 0,
+        "WU-FI-003c2": 0
     },
     "blockedWorkUnits": [
         "WU-P0-015",
@@ -152,5 +153,5 @@
         "consecutiveRoundsWithoutIdea": 0
     },
     "lastSuccessfulPush": "2026-11-30T05:36:25+08:00",
-    "updatedAt": "2026-11-30T05:36:25+08:00"
+    "updatedAt": "2026-11-30T05:54:59+08:00"
 }

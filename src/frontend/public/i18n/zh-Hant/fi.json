@@ -28,6 +28,7 @@
       "numberRule": "尚未設定其他付款單號規則，請管理員設定 AP.OTHER_PAYMENT。",
       "posting": "付款無法過帳；請檢查費用科目、資金帳戶和開放的總帳期間後重試。" }
   },
+  "purchaseSource": {"title":"採購應付來源","intro":"只顯示財務已過帳的採購發票，以及其保存的金額、傳票與目前應付餘額。","supplierId":"供應商 ID","invoiceId":"採購發票 ID","from":"起始日期","to":"結束日期","openOnly":"只顯示未付清","search":"查詢","reset":"重設","keyLookup":"依採購發票 ID 查詢","findKey":"查詢已過帳來源","fiId":"財務來源 ID","date":"業務日期","gross":"含稅金額","baseGross":"本位幣含稅金額","payable":"應付 ID","payableMissing":"缺少應付","openBase":"本位幣未付餘額","journal":"總帳傳票 ID","detailTitle":"採購發票 #{{id}}","open":"未付清","settled":"已付清","close":"關閉明細","version":"來源版本","net":"未稅金額","tax":"稅額","exchangeRate":"匯率","baseNet":"本位幣未稅","baseTax":"本位幣稅額","payableSection":"應付帳款","postingDate":"過帳日期","original":"原始金額","openAmount":"未付餘額","originalBase":"本位幣原始金額","retry":"重試讀取","empty":"尚無已過帳的採購應付來源。","noResults":"沒有符合條件的已過帳來源。","loadFailed":"讀取失敗，請查看錯誤並重試。","supplierInvalid":"請輸入正整數供應商 ID。","keyInvalid":"請輸入正整數採購發票 ID。","rangeInvalid":"結束日期不得早於起始日期。","timeout":"讀取逾時；請檢查連線後重試。","notFound":"找不到此 ID 的已過帳來源。發票可能尚未過帳，或屬於其他公司。"},
   "salesSource": {
     "title": "銷售應收來源", "intro": "只顯示已過帳的財務來源。發票應收餘額是目前餘額；退貨沖減詳列於下方。",
     "type": "來源類型", "allTypes": "全部類型", "invoice": "發票", "return": "銷售退貨", "customerId": "客戶 ID",

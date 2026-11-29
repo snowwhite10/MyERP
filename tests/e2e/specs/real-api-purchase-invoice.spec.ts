@@ -47,16 +47,21 @@ test.describe('真實 API 採購發票比對／差異決定／匯出（SQL 讀�
   let consoleErrors: string[]; let serverErrors: string[]; let allowedConsole: RegExp[];
 
   /** An Approved order line (qty × 2 TWD, 5 %) and a Posted receipt line that received `received`. */
+  let arranged = 0;
   function arrangeSource(received: number): Source {
-    return sqlArrange<Source>(`
+    const no = `${RUN}-S${++arranged}`;
+    // Filtered unique indexes on document_no need QUOTED_IDENTIFIER ON, which sqlcmd leaves OFF.
+    return sqlArrange<Source>(`SET QUOTED_IDENTIFIER ON;
       DECLARE @o bigint, @ol bigint, @r bigint, @rl bigint;
-      INSERT dbo.pur_purchase_order(company_id, supplier_id, currency, base_currency_code, exchange_rate, status, is_deleted, created_at, created_by, version)
-        VALUES (${company}, ${supplierId}, 'TWD', 'TWD', 1, 'Approved', 0, '${TODAY}', ${userId}, 1); SET @o = SCOPE_IDENTITY();
+      INSERT dbo.pur_purchase_order(company_id, document_no, business_date, supplier_id, currency, base_currency_code, exchange_rate, status,
+        is_deleted, created_at, created_by, version)
+        VALUES (${company}, N'${no}-PO', '${TODAY}', ${supplierId}, 'TWD', 'TWD', 1, 'Approved', 0, '${TODAY}', ${userId}, 1); SET @o = SCOPE_IDENTITY();
       INSERT dbo.pur_purchase_order_line(company_id, purchase_order_id, line_no, material_id, quantity, unit_price, tax_rate_percent,
         created_at, created_by, version) VALUES (${company}, @o, 1, ${materialId}, ${received}, ${PO_PRICE}, ${TAX}, '${TODAY}', ${userId}, 1);
       SET @ol = SCOPE_IDENTITY();
-      INSERT dbo.pur_purchase_receipt(company_id, purchase_order_id, supplier_id, currency, status, is_deleted, created_at, created_by, version)
-        VALUES (${company}, @o, ${supplierId}, 'TWD', 'Posted', 0, '${TODAY}', ${userId}, 1); SET @r = SCOPE_IDENTITY();
+      INSERT dbo.pur_purchase_receipt(company_id, document_no, business_date, purchase_order_id, supplier_id, currency, status, is_deleted,
+        created_at, created_by, version)
+        VALUES (${company}, N'${no}-GR', '${TODAY}', @o, ${supplierId}, 'TWD', 'Posted', 0, '${TODAY}', ${userId}, 1); SET @r = SCOPE_IDENTITY();
       INSERT dbo.pur_purchase_receipt_line(company_id, purchase_receipt_id, purchase_order_line_id, line_no, material_id, posted_received,
         posted_returned, pending_return_reserved, posted_invoiced, matched_reserved, created_at, created_by, version)
         VALUES (${company}, @r, @ol, 1, ${materialId}, ${received}, 0, 0, 0, 0, '${TODAY}', ${userId}, 1); SET @rl = SCOPE_IDENTITY()`,
@@ -332,4 +337,67 @@ test.describe('真實 API 採購發票比對／差異決定／匯出（SQL 讀�
       .toEqual({ posted: '4.000000', reserved: '0.000000' });
     await capture(page, 'posted-light-zh-Hant');
   });
+
+  // WU-FI-003c2: the posted invoice of REAL-007 traced on FI interface 6.33 by a read-only VIEWER; every screen value
+  // is checked against the rows PUR, FI (AP) and GL saved.
+  test('FI-PSRC-REAL-001 interface 6.33 agrees with the saved PUR invoice, FI source, AP payable and GL journal', async ({ page }) => {
+    const invoice = invoices.exact;
+    const pur = sql<{ status: string; sourceId: number; payableId: number; journalId: number; supplierId: number; businessDate: string }>(
+      `SELECT status, fi_purchase_source_id AS sourceId, fi_payable_id AS payableId, fi_journal_id AS journalId,
+       supplier_id AS supplierId, CONVERT(varchar(10), business_date, 23) AS businessDate FROM pur_purchase_invoice WHERE id = ${invoice.id}`)[0]!;
+    expect(pur.status, 'PUR-INV-REAL-007 posts this invoice first').toBe('Posted');
+    const fi = sql<{ id: number; supplierId: number; journalId: number; net: string; tax: string; gross: string; baseGross: string }>(
+      `SELECT id, supplier_id AS supplierId, gl_journal_id AS journalId, CONVERT(varchar(40), net_amount) AS net,
+       CONVERT(varchar(40), tax_amount) AS tax, CONVERT(varchar(40), gross_amount) AS gross,
+       CONVERT(varchar(40), base_gross_amount) AS baseGross FROM ap_purchase_source
+       WHERE company_id = ${company} AND source_type = 'PurchaseInvoice' AND source_id = ${invoice.id}`);
+    expect(fi).toEqual([{ id: pur.sourceId, supplierId: pur.supplierId, journalId: pur.journalId,
+      net: '8.0000', tax: '0.4000', gross: '8.4000', baseGross: '8.4000' }]);
+    const ap = sql<{ id: number; original: string; open: string; openBase: string }>(`SELECT id,
+      CONVERT(varchar(40), original_amount) AS original, CONVERT(varchar(40), open_amount) AS [open],
+      CONVERT(varchar(40), open_base_amount) AS openBase FROM ap_posted_payable WHERE company_id = ${company}
+      AND purchase_source_id = ${pur.sourceId}`);
+    expect(ap).toEqual([{ id: pur.payableId, original: '8.4000', open: '8.4000', openBase: '8.4000' }]);
+    expect(sql<{ status: string; debit: string; credit: string }>(`SELECT status, CONVERT(varchar(40), total_debit) AS debit,
+      CONVERT(varchar(40), total_credit) AS credit FROM gl_journal WHERE company_id = ${company} AND id = ${pur.journalId}`))
+      .toEqual([{ status: 'Posted', debit: '8.4000', credit: '8.4000' }]);
+
+    await login(page, 'viewer');
+    await page.goto('/ap/purchase-sources');
+    await page.getByTestId('fi-psource-invoice').fill(String(invoice.id));
+    await page.getByTestId('fi-psource-search').click();
+    const row = page.getByTestId(`fi-psource-row-${pur.sourceId}`);
+    await expect(row).toContainText(`#${pur.journalId}`);
+    await expect(row).toContainText(`#${pur.payableId}`);
+    await expect(row).toContainText(`#${pur.supplierId}`);
+    await expect(row).toContainText('8.4 TWD');
+    await expect(page.locator('[data-testid^="fi-psource-row-"]')).toHaveCount(1);
+    await page.getByTestId(`fi-psource-view-${pur.sourceId}`).click();
+    const detail = page.getByTestId('fi-psource-detail');
+    await expect(detail).toContainText(`採購發票 #${invoice.id}`);
+    await expect(detail).toContainText(pur.businessDate);
+    await expect(page.getByTestId('fi-psource-gross')).toContainText('8.4 TWD');
+    await expect(page.getByTestId('fi-psource-journal')).toHaveText(`#${pur.journalId}`);
+    await expect(page.getByTestId('fi-psource-open-base')).toContainText('8.4 TWD');
+    await expect(page.getByTestId('fi-psource-state')).toHaveText('未付清');
+    await captureFi(page, 'real-light-zh-Hant');
+    await chooseTheme(page, 'dark'); await captureFi(page, 'real-dark-zh-Hant');
+    // Recovery by the permanent PUR key resolves the same committed source; a never-posted invoice is reported as missing.
+    await page.getByTestId('fi-psource-lookup-id').fill(String(invoice.id));
+    await page.getByTestId('fi-psource-lookup-button').click();
+    await expect(page.getByTestId('fi-psource-detail')).toContainText(`#${pur.sourceId}`);
+    allowedConsole.push(/Failed to load resource: the server responded with a status of 404/);
+    await page.getByTestId('fi-psource-lookup-id').fill(String(invoices.reject.id));
+    await page.getByTestId('fi-psource-lookup-button').click();
+    await expect(page.getByTestId('fi-psource-error')).toContainText('尚未過帳');
+    await expect(page.getByTestId('fi-psource-detail')).toHaveCount(0);
+    expect(sql<{ id: number }>(`SELECT id FROM ap_purchase_source WHERE company_id = ${company} AND source_id = ${invoices.reject.id}`)).toEqual([]);
+    await captureFi(page, 'real-missing-dark-zh-Hant');
+  });
 });
+
+async function captureFi(page: Page, name: string): Promise<void> {
+  const directory = '../../tests/qa/FI/screenshots';
+  await mkdir(directory, { recursive: true });
+  await page.screenshot({ path: `${directory}/6.33-${name}.png`, fullPage: true, animations: 'disabled' });
+}

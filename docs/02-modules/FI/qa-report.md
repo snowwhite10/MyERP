@@ -63,6 +63,12 @@ Interface 6.31: inspected 24 screenshots `tests/qa/FI/screenshots/6.31-*` coveri
 
 P3 follow-up `WU-FI-SRC-URL`: filters, pagination and opened detail are not yet in the URL, so a shared link opens the default list. The current page remains read-only and shows correct committed data; this does not block interface 6.31 acceptance.
 
+## WU-FI-003c2 single-page UX review (2026-11-30T05:54:59+08:00)
+
+Interface 6.33 (`myerp-ux-review`): inspected `tests/qa/FI/screenshots/6.33-*` (29) — normal in three languages and both themes, fully paid, empty, no results, invalid, missing key, payable missing/inconsistent, 500 with trace ID, offline, timeout, forbidden, and real SQL/API detail. Data on screen equals saved PUR/FI/AP/GL rows (FI-PSRC-REAL-001). Fixed during review: the retry button stretched to full width (now start-aligned); English tag "Open" was ambiguous next to amounts (now "Unpaid"); exchange rate showed `1.00000000` (now trailing zeros trimmed). No read shows a success toast; zero results are informational; failures never claim an empty list. Same P3 as 6.31: filters and opened detail are not in the URL (`WU-FI-SRC-URL`). PUR 4.19 still shows payable/journal IDs as text until WU-PUR-INV-UX-P3b links them here.
+
+web-design-guidelines (6.33): labels wrap or point to every input, validation uses role=alert, focus-visible rings present, numeric cells tabular-nums, no transition:all or clickable div. Notes: amounts use the fixed en-US grouping of ui-conventions (as 6.31; ui-conventions prevails); URL does not hold filters/detail (P3 WU-FI-SRC-URL); validation does not move focus to the field (same as 6.31, P3, not blocking).
+
 ## AP: Other Payment 6.10 / 6.11 / 6.12 / 6.32 UX QA (2026-11-28T00:54:18+08:00, WU-FI-008c4)
 
 ### Scope

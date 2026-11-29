@@ -28,6 +28,7 @@
       "numberRule": "尚未设置其他付款单号规则，请管理员设置 AP.OTHER_PAYMENT。",
       "posting": "付款无法过账；请检查费用科目、资金账户和开放的总账期间后重试。" }
   },
+  "purchaseSource": {"title":"采购应付来源","intro":"仅显示财务已过账的采购发票，以及其保存的金额、凭证与当前应付余额。","supplierId":"供应商 ID","invoiceId":"采购发票 ID","from":"起始日期","to":"结束日期","openOnly":"仅显示未付清","search":"查询","reset":"重置","keyLookup":"按采购发票 ID 查询","findKey":"查询已过账来源","fiId":"财务来源 ID","date":"业务日期","gross":"含税金额","baseGross":"本位币含税金额","payable":"应付 ID","payableMissing":"缺少应付","openBase":"本位币未付余额","journal":"总账凭证 ID","detailTitle":"采购发票 #{{id}}","open":"未付清","settled":"已付清","close":"关闭明细","version":"来源版本","net":"未税金额","tax":"税额","exchangeRate":"汇率","baseNet":"本位币未税","baseTax":"本位币税额","payableSection":"应付账款","postingDate":"过账日期","original":"原始金额","openAmount":"未付余额","originalBase":"本位币原始金额","retry":"重试读取","empty":"暂无已过账的采购应付来源。","noResults":"没有符合条件的已过账来源。","loadFailed":"读取失败，请查看错误并重试。","supplierInvalid":"请输入正整数供应商 ID。","keyInvalid":"请输入正整数采购发票 ID。","rangeInvalid":"结束日期不得早于起始日期。","timeout":"读取超时；请检查连接后重试。","notFound":"找不到此 ID 的已过账来源。发票可能尚未过账，或属于其他公司。"},
   "salesSource": {
     "title": "销售应收来源", "intro": "仅显示已过账的财务来源。发票应收余额是当前余额；退货冲减列在下方。",
     "type": "来源类型", "allTypes": "全部类型", "invoice": "发票", "return": "销售退货", "customerId": "客户 ID",

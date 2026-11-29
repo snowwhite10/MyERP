@@ -13,6 +13,7 @@
     "salesCollections": "Sales collections",
     "salesSources": "Sales receivable sources",
     "collectionSettlements": "Collection settlements",
+    "purchaseSources": "Purchase payable sources",
     "otherPayments": "Other payments",
     "glPeriods": "Accounting periods",
     "glJournals": "Posted journals",

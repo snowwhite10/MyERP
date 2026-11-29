@@ -1070,3 +1070,11 @@ The interrupted implementation initially reused the general sales-map postabilit
 - **Cause:** the sales read allows a null receivable because returns have none; purchase sources always have exactly one payable (BR-FI-019, unique `ux_ap_posted_payable_company_id_purchase_source_id`).
 - **Change:** the purchase list uses one LEFT JOIN to `ap_posted_payable` (filter `openOnly` on the joined row, count and page in the same query); the detail treats a missing payable as 500 `FI.PURCHASE_SOURCE.INCONSISTENT_STATE` instead of a partial success. The sales list was left unchanged (out of scope, no defect).
 - **Effect:** one SQL query per list page plus count; inconsistent data is surfaced with a traceId. FI-PUR-READ-001/002 cover both paths (8/8 in `GlReadHttpTests`).
+
+## WU-FI-003c2 purchase source screen review (2026-11-30T05:54:59+08:00)
+
+- **Problem:** `real-api-purchase-invoice.spec.ts` beforeAll failed before any test: `sqlcmd` INSERT into `pur_purchase_order` raised error 1934 (QUOTED_IDENTIFIER).
+- **Cause:** later PUR slices added `document_no` with filtered unique indexes; sqlcmd defaults QUOTED_IDENTIFIER OFF. The newer invoice-form spec already set it, this older spec was never updated.
+- **Change:** `arrangeSource` now starts with `SET QUOTED_IDENTIFIER ON` and writes per-run `document_no` / `business_date` for the order and receipt, matching the form spec.
+- **Effect:** PUR-INV-REAL-001～007 and the new FI-PSRC-REAL-001 run again (7/7) against SQL Server.
+- **Screen:** 6.33 reuses the 6.31 layout but has no source-type dropdown (only `PurchaseInvoice` exists) and routes both detail loaders through one `openDetail` helper with a shared generation counter, so a late response after a company switch or a newer lookup is dropped (unit-tested). A row whose payable is missing never displays 0.
