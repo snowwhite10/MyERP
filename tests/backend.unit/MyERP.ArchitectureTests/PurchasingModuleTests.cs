@@ -37,7 +37,7 @@ public sealed class PurchasingModuleTests
             "PUR.RETURN.VIEW", "PUR.RETURN.CREATE", "PUR.RETURN.EDIT", "PUR.RETURN.DELETE", "PUR.RETURN.SUBMIT", "PUR.RETURN.EXPORT",
             "PUR.INVOICE.CREATE", "PUR.INVOICE.EDIT",
             "PUR.INVOICE.MATCH", "PUR.INVOICE.RESOLVE", "PUR.INVOICE.POST", "PUR.INVOICE.VIEW",
-            "PUR.INVOICE.EXPORT"]);
+            "PUR.INVOICE.EXPORT", "PUR.REPORT.VIEW"]);
         var catalog = new PermissionCatalog([permissions]);
         permissions.Permissions.Should().OnlyContain(p => p.Module == "PUR" && catalog.Contains(p.Code));
     }

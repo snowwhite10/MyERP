@@ -26,3 +26,5 @@ flowchart LR
 ```
 
 This is a planned ownership flow, not a physical ER diagram; BI tables do not yet exist.
+
+WU-BI-002a1 adds no table, migration or `REQ_DS43` ID. The PUR order-tracking read uses the existing `pur_purchase_order`, `pur_purchase_order_line` and `pur_purchase_receipt_line` columns inside PUR. BI receives `PurchaseOrderTrackingReport` DTOs through PUR Contracts.

@@ -35,3 +35,13 @@ This is a documentation-only design review. No code optimisation, SQL verificati
 ## 2026-10-25T03:09:02+08:00 WU-BI-005d source review
 
 Finding: DocGen reported 32 `MISSING_SUBFUNCTION` warnings for existing BI requirements even though their IDs and acceptance criteria were present. Cause: BI `requirements.md` lacked the `Sub-function No.` / `Sub-function` index required by the source parser. Change: add the seven English SRS group names for BI 7.1–7.7 without modifying any requirement ID, description or acceptance criterion. Effect: isolated DocGen warnings fell from 608 to 576 with zero errors; all 32 BI sub-function warnings disappeared. The remaining warnings belong to other incomplete sources and SQL schema was not checked because the service is stopped. No runtime product behaviour changed.
+
+## 2026-11-30 WU-BI-002a1 PUR order tracking review
+
+| Finding | Cause | Change | Effect |
+|---|---|---|---|
+| BR-BI-013's formula `ordered − received + returned` would show reopened quantity that PUR does not let anyone receive. | PUR keeps `posted_received` on the order line and never lowers it on return; receipt options use `quantity − posted_received − pending`. | Follow owner semantics: open = ordered − Posted received; returns shown separately; documented in ADR-240 and the BR clarification. | The report agrees with what the receipt form offers. |
+| Totals and the page could come from different moments. | Separate count/page queries without a transaction. | Count, open/cancelled counts, page and returned sums run in one Snapshot transaction (same pattern as PUR CSV exports). | Totals reconcile with the page in one request; a fixed set across pages remains WU-BI-002a5. |
+| Possible N+1 for names. | Per-row MD lookups. | One batched `PurchaseReferenceNames.LoadAsync` per page. | At most two MD queries per request. |
+
+Verification: targeted real SQL 1/1, mutation red, architecture 5/5; full backend recorded in progress.

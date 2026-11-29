@@ -79,6 +79,9 @@ public sealed class PurchasingModule : IErpModule
         services.AddScoped<PurchaseInvoiceResolveService>();
         services.AddScoped<PurchaseInvoicePostService>();
         services.AddScoped<PurchaseInvoiceQueryService>();
+        // WU-BI-002a1 (ADR-240): owner report source; BI reads PUR only through this Contracts interface.
+        services.AddScoped<PurchaseOrderTrackingReportService>();
+        services.AddScoped<IPurchaseReportSource>(sp => sp.GetRequiredService<PurchaseOrderTrackingReportService>());
     }
 }
 
@@ -128,6 +131,7 @@ public sealed class PurchasingPermissions : IPermissionDefinitionProvider
     public const string InvoicePost = "PUR.INVOICE.POST";
     public const string InvoiceView = "PUR.INVOICE.VIEW";
     public const string InvoiceExport = "PUR.INVOICE.EXPORT";
+    public const string ReportView = "PUR.REPORT.VIEW";
 
     public IReadOnlyList<PermissionDefinition> Permissions { get; } =
     [
@@ -175,5 +179,6 @@ public sealed class PurchasingPermissions : IPermissionDefinitionProvider
         new(InvoicePost, PurchasingModuleContracts.ModuleCode),
         new(InvoiceView, PurchasingModuleContracts.ModuleCode),
         new(InvoiceExport, PurchasingModuleContracts.ModuleCode),
+        new(ReportView, PurchasingModuleContracts.ModuleCode),
     ];
 }

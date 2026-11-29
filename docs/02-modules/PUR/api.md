@@ -241,3 +241,7 @@ WU-PUR-008a22 要求 CREATE／EDIT 在寫入前以 `PurchaseInvoiceDraftRecheck.
 WU-PUR-008a32 建立 Draft 表頭與行的 EF 模型及 migration；當時未提供 HTTP 端點，後續由 008a51 接入 CREATE／EDIT 路由、DTO、Swagger、授權及同交易保存。
 WU-PUR-008a40 將 Draft EF 計畫的持有列交接接入 DbContext 狀態準備；沒有新增 HTTP 端點或 Swagger 行為。008a 寫入者仍須以鎖內完整快照同交易保存並處理衝突。
 WU-PUR-008a47 註冊內部 `PurchaseInvoiceDraftSaveService` 與 session 工廠；服務由已驗 Draft 快照建立交易內讀取器和 SQL session，再呼叫保存協調器。當時未提供公開端點；後續 008a51 已接入 HTTP 權限與回應映射。
+
+## WU-BI-002a1 owner report read (ADR-240)
+
+`GET /api/v1/pur/reports/order-tracking` — permission `PUR.REPORT.VIEW` with the role's data scope over order owner/branch/department. This is the PUR-owned read behind BI REQ_F4117.1.1 and is also exposed in-process as `IPurchaseReportSource` (PUR Contracts). Parameters, response and rules are listed in `docs/02-modules/BI/api.md` (WU-BI-002a1). It only reads and changes no PUR row.

@@ -3,10 +3,10 @@
     "project": "MyERP",
     "status": "IN_PROGRESS",
     "phase": "P1",
-    "currentModule": "FI",
-    "currentWorkUnit": "WU-FI-003c2",
-    "lastCompletedWorkUnit": "WU-FI-003c2",
-    "nextAction": "依 backlog 優先級選下一個不依賴 deferredVerifications 的 P1 工作單元（FI 第一期衝刺次序 7 已完成：003c1 API＋003c2 畫面 6.33）。FI-006a／007a 子項仍依賴 deferredVerifications，不可單獨挑；如無其他 P1/P2 可做，P3 可選 WU-PUR-INV-UX-P3b（4.19 財務參照改連 /ap/purchase-sources 與 /gl/journals；6.33 尚無 URL 參數開明細，需一併或先做 WU-FI-SRC-URL）、WU-SYS-CONFLICT-MSG、WU-P0-CLOCK-PRECISION。記憶體守衛本輪 PASS（12.9 GiB）：FI 模組收尾時再補驗 deferredVerifications。",
+    "currentModule": "BI",
+    "currentWorkUnit": "WU-BI-002a1",
+    "lastCompletedWorkUnit": "WU-BI-002a1",
+    "nextAction": "第一期衝刺次序 15：做 WU-BI-002a2（PUR 採購明細＋按物料／按供應商匯總擁有者讀取，REQ_F4117.1.2～4，沿用 ADR-240 的 IPurchaseReportSource／PUR.REPORT.VIEW／Snapshot 形狀，真實 SQL＋受權 HTTP 先紅），之後 002a3（SD 訂單追蹤）、002a4、002a5（跨頁 manifest）。FI-006a／007a 子項仍依賴 deferredVerifications，不可單獨挑。記憶體守衛本輪 PASS（13.9 GiB）：FI 模組收尾時再補驗 deferredVerifications。",
     "modules": {
         "SYS": "DONE",
         "MD": "DONE",
@@ -26,7 +26,7 @@
     },
     "idCounters": {
         "REQ_DS43": 225,
-        "ADR": 239,
+        "ADR": 240,
         "nextSrsModuleNo": 17
     },
     "workUnitAttempts": {
@@ -81,7 +81,8 @@
         "WU-FI-003b": 0,
         "WU-INV-015b": 0,
         "WU-FI-003c1": 0,
-        "WU-FI-003c2": 0
+        "WU-FI-003c2": 0,
+        "WU-BI-002a1": 0
     },
     "blockedWorkUnits": [
         "WU-P0-015",
@@ -153,5 +154,5 @@
         "consecutiveRoundsWithoutIdea": 0
     },
     "lastSuccessfulPush": "2026-11-30T05:58:33+08:00",
-    "updatedAt": "2026-11-30T05:58:33+08:00"
+    "updatedAt": "2026-11-30T06:17:36+08:00"
 }

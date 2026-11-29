@@ -55,7 +55,7 @@ Traceability: BR-BI-009 → BI-FIN-021,023–28,030–31; BR-BI-010 → BI-FIN-0
 
 | ID | Class | Scenario and assertion | Level | Requirement | Status |
 |---|---|---|---|---|---|
-| BI-OPS-001 | Normal | PUR order tracking shows ordered, Posted received, Posted returned and open separately; Pending receipt is labelled but not added. | I,E | REQ_F4117.1.1 | TODO |
+| BI-OPS-001 | Normal | PUR order tracking shows ordered, Posted received, Posted returned and open separately; Pending receipt is labelled but not added. | I,E | REQ_F4117.1.1 | I DONE (BI-PUR-TRACK-001, WU-BI-002a1); E TODO |
 | BI-OPS-002 | Normal | PUR detail links each saved order/receipt/return once; product and supplier summaries reconcile by currency/base unit across all pages. | I,E | REQ_F4117.1.2–4 | TODO |
 | BI-OPS-003 | Normal | SD tracking separates order, Posted delivery, return and invoice; detail keeps delivery and invoice dates and saved prices distinct. | I,E | REQ_F4117.2.1–2 | TODO |
 | BI-OPS-004 | Normal | SD product/client summaries reconcile with full detail, grouped by currency and base unit. | I,E | REQ_F4117.2.3–4 | TODO |
@@ -136,3 +136,11 @@ Traceability: BR-BI-020–25 → BI-KPI-001–17; owner-specific assertions 001�
 | BI-ADV-023 | Security | Schedule contains no credential or external address; artifact link/notification contains no report rows, and digest/retention check prevents stale or modified file delivery. | U,I,E | REQ_F4117.7.3–4 | TODO |
 
 Traceability: 7.1 → BR-BI-026–27,029 and BI-ADV-001,005–6,010–11,014–16,018,021–22; 7.2 → BR-BI-028–29 and 002,010–11,014–18,021–22; 7.3 → BR-BI-030–31,033 and 003,007–9,012,014–18,021–23; 7.4 → BR-BI-031–34 and 003,007–9,012–19,021–23; 7.5 → BR-BI-026–29,032–33 and 004,010–11,014–15,018–19,021–22. All product tests remain TODO.
+
+## WU-BI-002a1 PUR order tracking owner tests (executed)
+
+| ID | Class | Scenario and assertion | Level | Requirement | Status |
+|---|---|---|---|---|---|
+| BI-PUR-TRACK-001 | Normal/boundary/permission/state/relation/read-only | `PurchaseOrderTrackingReportHttpTests`. Anonymous 401; order/receipt/return VIEW without `PUR.REPORT.VIEW` 403; unassigned company 403. Only Approved/Cancelled non-deleted current-company orders inside 2027-03-01..2028-02-29 (366 days including the leap day; 02-28 and 03-01 neighbours excluded). Draft/PendingApproval/Rejected/deleted/other company excluded. Ordered 10, Posted received 6, Posted returned 2 (two Posted receipts), pending 1.5, open 4. Cancelled line open 0. Six-decimal quantity exact. Full-set totals 4/2/1 on page 2. Supplier, material and openOnly filters work. Empty range returns zeros. Self scope sees only owned orders. Inactive supplier/material keep saved code/name. PUR row versions/quantities unchanged after reads. 400 field errors for missing from/through, reversed and 367-day ranges, non-positive IDs, pageSize 201 and sort. | I | REQ_F4117.1.1 | PASS 1/1 (red CS0117 first; mutation on cancelled open caught) |
+
+Not covered here: E (WU-BI-002c), cross-page fixed set and backdated commits (WU-BI-002a5, BI-OPS-010), and export (BI-OPS-018).
