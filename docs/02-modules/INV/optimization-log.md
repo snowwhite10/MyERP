@@ -662,3 +662,11 @@ DocGen.Tests 設計契約測試先紅後綠；INV-ASM-001～013、015～016 仍�
 |---|---|---|---|
 | 種子單據類型字串可能與服務取號字串漂移 | 手寫字串常數重複 | 提供者直接引用六個服務的 `DocumentType` 常數 | 改名時編譯期連動；測試仍以字面值斷言防止意外改值 |
 | 六類取號斷言重複 | 逐行 `Assert.Matches` | 以（類型, 前綴）表格迴圈 | 新增 INV 單據時只加一列 |
+
+## 2026-11-30 WU-INV-015b 跨模組過帳結案審查
+
+| 問題 | 原因 | 修改 | 效果 |
+|---|---|---|---|
+| INV-XMOD-005 的 PUR 側沒有真實 HTTP 驗收（SD 側已有 SD-DEL-HTTP-006） | 收貨核准測試都在服務層直接呼叫 `ApprovalWorkflowService` | 新增 `PurchaseReceiptApprovalHttpTests`，經真實 JWT、角色與 `/api/v1/sys/approvals` 端點驗收 | 匿名／無權／他公司、自批、駁回、重複決定、竄改與物料停用全部以 HTTP＋SQL 雙斷言；實作一次通過，無服務變更 |
+| 物料停用後核准是否被拒未有來源單據測試 | 015a 只驗 INV 缺追蹤／位置 | 同上測試停用物料後核准 | 確認 MD 守衛 `MD.ITEM.INACTIVE` 經 SYS 端點回 422 且 SYS 仍 Pending |
+| 兩個測試類各自複製 ApiFactory／登入／授權輔助方法 | 既有 HTTP 測試慣例（PurchaseOrderSubmitHttpTests） | 未抽共用（跨多檔重構超出本單元，風險高於收益） | 記錄為後續可選重構，不影響正確性 |

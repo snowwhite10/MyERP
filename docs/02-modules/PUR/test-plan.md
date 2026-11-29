@@ -267,6 +267,8 @@
 | PUR-RECV-POST-004 | 重複與衝突／狀態 | Posted 後再送核准或駁回決定 → 409 APPROVAL_STATE_CHANGED，不二次過帳、不釋回。 | I | REQ_F4114.2.5 | PASS |
 | PUR-RECV-POST-005 | 重複與衝突 | INV 已有本收貨相同內容的 PURCHASE_INBOUND（重放）→ 409 PUR.RECEIPT.POSTING_CONFLICT，SUBMIT 整筆回滾（Draft、無預留、無 SYS 實例），異動仍只有原 1 筆。 | I | BR-PUR-030 | PASS |
 | PUR-RECV-POST-006 | 邊界／關聯 | 批號追蹤物料無擷取 → 007b2 起由 SUBMIT 422 PUR.RECEIPT.TRACKING_REQUIRED 整筆回滾（原 INV.TRACKING.REQUIRED，見 PUR-RECV-TRK-011）。 | I | REQ_F4114.2.5 | PASS（007b2 改寫） |
+| PUR-RECV-HTTP-001 | 權限／隔離 | WU-INV-015b：真實 API 收貨 SUBMIT 匿名 401、只有 VIEW 403 COMMON.PERMISSION.DENIED、他公司 404；收貨仍 Draft、訂單行無預留、無 SYS 實例、無 INV 異動。 | I | REQ_F4114.2.4、REQ_F4115.22.4 | PASS |
+| PUR-RECV-HTTP-002 | 審批／關聯 | WU-INV-015b：經 `/api/v1/sys/approvals` 真實端點——提交人自批 403；駁回釋回預留且零異動、重複駁回 422 SYS.APPROVAL.NOT_PENDING；核准按保存成本／倉庫寫 PURCHASE_INBOUND、詳情 Posted、重複核准 409／422 不新增異動；待審明細被改超過預留或物料停用（422 MD.ITEM.INACTIVE）時 SYS 仍 Pending、PUR／INV 零變更。 | I | REQ_F4114.2.5、REQ_F4115.22.4 | PASS |
 | PUR-RECV-POST-007 | 錯誤 | INV 拒絕（替身）時零步驟 SUBMIT 與 SYS 核准皆整筆回滾；INV 收到保存行（收貨 ID、業務日、行號、物料、倉庫、量、成本）。改寫 PUR-RECV-SUB-006／008 的 007a9 拒絕斷言。 | S | REQ_F4114.2.4～5 | PASS |
 | PUR-RECV-POST-008 | 權限 | 不新增端點或權限；SUBMIT 權限／範圍沿用 SUB-004，SYS 核准權限由 SYS 引擎負責。不適用新測。 | — | — | N/A |
 | PUR-RECV-POST-009 | 部分結果 | 整單原子，任一行 INV 拒絕整單回滾；部分成功不適用。 | — | — | N/A（由 003／006 覆蓋） |

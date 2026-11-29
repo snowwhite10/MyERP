@@ -142,14 +142,14 @@
 
 | Test Case ID | Related REQ_F | Description | Expected Result | Status |
 |---|---|---|---|---|
-| INV-XMOD-001 | REQ_F4115.22.4 | PUR 已核准單據多行入庫，含批號、序號與單價 | 真實 SQL 同交易寫全部 In 異動及追蹤；物料基本單位與成本快照一致 | INV 契約 SQL 通過；來源單據待 015b |
-| INV-XMOD-002 | REQ_F4115.22.5 | SD 已核准單據多行出庫；兩條連線爭同一結存鍵 | 真實 SQL 只容許可用量內的交易提交，Out 成本 null，無負庫存／負批序號結存 | INV 契約 SQL 通過；來源單據待 015b |
+| INV-XMOD-001 | REQ_F4115.22.4 | PUR 已核准單據多行入庫，含批號、序號與單價 | 真實 SQL 同交易寫全部 In 異動及追蹤；物料基本單位與成本快照一致 | 通過（015b：PUR 收貨 PurchaseReceiptPostingTests／PurchaseReceiptTrackingTests 真實 SQL＋SYS＋INV，多行、批號、序號與保存成本） |
+| INV-XMOD-002 | REQ_F4115.22.5 | SD 已核准單據多行出庫；兩條連線爭同一結存鍵 | 真實 SQL 只容許可用量內的交易提交，Out 成本 null，無負庫存／負批序號結存 | 通過（015b：SD 出貨 SalesDeliveryCreateTransactionTests.Posting 真實 INV 出庫與庫存不足零異動；同結存鍵雙連線見 015a INV 契約 SQL） |
 | INV-XMOD-003 | REQ_F4115.22.4, REQ_F4115.22.5 | 同公司同來源 ID 相同／不同內容重送，另一公司使用相同來源 ID | 相同快照 `Replayed=true` 且原異動 ID 不變；不同快照 409；公司之間隔離 | INV 契約 SQL 通過 |
-| INV-XMOD-004 | REQ_F4115.22.4, REQ_F4115.22.5 | 呼叫端交易在 INV 成功後回滾，或 MD／INV 驗證失敗 | SYS 決定、來源 Posted、引用與異動全部不提交；回滾後可用同來源重試 | INV 異動／引用 SQL 通過；SYS／來源待 015b |
-| INV-XMOD-005 | REQ_F4115.22.4, REQ_F4115.22.5 | 真實 HTTP 無權、他公司、駁回、重複核准與待審明細被竄改 | 無權拒絕、他公司 404／403、駁回零異動、重複核准不新增異動；過帳只用已保存明細 | 待 015b（PUR／SD 建立後） |
-| INV-XMOD-006 | REQ_F4115.22.4, REQ_F4115.22.5 | 收貨或出貨缺批序號、序號不在指定位置、物料停用 | 原交易拒絕且無部分過帳；問題代碼沿用 INV／MD 契約 | INV 缺追蹤／位置檢查 SQL 通過；停用與來源待 015b 前補齊 |
+| INV-XMOD-004 | REQ_F4115.22.4, REQ_F4115.22.5 | 呼叫端交易在 INV 成功後回滾，或 MD／INV 驗證失敗 | SYS 決定、來源 Posted、引用與異動全部不提交；回滾後可用同來源重試 | 通過（015b：PUR 收貨／退貨與 SD 出貨核准時 INV 故障整筆回滾後重試只過帳一次） |
+| INV-XMOD-005 | REQ_F4115.22.4, REQ_F4115.22.5 | 真實 HTTP 無權、他公司、駁回、重複核准與待審明細被竄改 | 無權拒絕、他公司 404／403、駁回零異動、重複核准不新增異動；過帳只用已保存明細 | 通過（015b：PurchaseReceiptApprovalHttpTests PUR-RECV-HTTP-001／002、SalesDeliveryAuthorizedHttpTests SD-DEL-HTTP-006） |
+| INV-XMOD-006 | REQ_F4115.22.4, REQ_F4115.22.5 | 收貨或出貨缺批序號、序號不在指定位置、物料停用 | 原交易拒絕且無部分過帳；問題代碼沿用 INV／MD 契約 | 通過（015b：收貨缺批序號 SUBMIT 拒絕、序號已在庫 INV 拒絕整筆回滾；物料停用後核准經真實 HTTP 422 `MD.ITEM.INACTIVE`、SYS 仍 Pending） |
 
-015a 先寫編譯失敗的契約測試，再以真實 SQL 測試受限入口、重放、隔離、交易回滾、批序號與並發。015b 需實際 PUR／SD 單據、SYS 工作流與 HTTP 測試；上述 SQL 結果不等於來源核准驗收。
+015a 先寫編譯失敗的契約測試，再以真實 SQL 測試受限入口、重放、隔離、交易回滾、批序號與並發。015b（2026-11-30）已以實際 PUR／SD 單據、真實 SYS 工作流與受權 HTTP 驗收：新增 `PurchaseReceiptApprovalHttpTests`（PUR-RECV-HTTP-001 匿名 401／缺 SUBMIT 403／他公司 404 零變更；PUR-RECV-HTTP-002 提交人自批 403、駁回零異動、重複駁回 422、核准按保存成本入庫且重複核准不新增異動、待審明細被竄改與物料停用整筆回滾），其餘情境沿用 PUR 007b1／007b2／007c4 與 SD 004b1／004b2 已通過的真實 SQL／HTTP 測試。
 
 ## WU-INV-014d 估值驗收案例（014a／014b 執行）
 
