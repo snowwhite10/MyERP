@@ -3,12 +3,14 @@ import { inject, Injectable } from '@angular/core';
 import { map, Observable, timeout } from 'rxjs';
 import { apiErrorKey, blobJsonErrors, jsonTextErrors } from '../../core/http/api-error';
 import { parseJsonWithDecimalText } from '../../shared/decimal-text';
+import { SelectDialogQuery } from '../../shared/dialogs/select-dialog';
 import { PagedResult } from '../../shared/list-page/table-query';
 
 const API = '/api/v1/pur/invoices';
 /** Every decimal(19,4)/(19,6) field is kept as the exact server digits (never a JavaScript double). */
 const DECIMAL_KEYS = ['totalNet', 'totalTax', 'totalGross', 'quantity', 'unitPrice', 'taxRatePercent', 'net', 'tax', 'gross',
-  'netDifference', 'taxDifference', 'grossDifference', 'baseline', 'invoice', 'difference'] as const;
+  'netDifference', 'taxDifference', 'grossDifference', 'baseline', 'invoice', 'difference', 'receivedQuantity', 'postedReturned',
+  'pendingReturnReserved', 'postedInvoiced', 'matchedReserved', 'invoiceableQuantity'] as const;
 
 /** POST /{id}/post refusals with a user-facing reason: PUR preflight (008b4) and FI.PURCHASE_POSTING.* passed through unchanged. */
 export const PURCHASE_INVOICE_POST_ERROR_CODES = ['PUR.INVOICE.INVALID_POST_STATUS', 'PUR.INVOICE.RATE_SNAPSHOT_MISSING',
@@ -106,7 +108,83 @@ export function purchaseInvoiceResolveIssues(lines: readonly PurchaseInvoiceLine
   return issues;
 }
 
-/** Client for 介面 4.19: list/detail (008c1), MATCH/RESOLVE (008c3b) and POST to FI (008b6); create and revise belong to 008c2. */
+/** 介面 4.20／4.21 options (008c2a): an Approved order with at least one Posted receipt line still invoiceable. */
+export interface PurchaseInvoiceOrderOption { id: number; documentNo: string; businessDate: string | null; supplierId: number;
+  supplierCode: string | null; supplierName: string | null; currency: string; invoiceableLineCount: number }
+/**
+ * One Posted receipt line of the order (also lines with nothing left to invoice, so a revision shows its saved rows).
+ * `unitPrice` / `taxRatePercent` are the saved order price and tax (the MATCH baseline); quantities are reference only.
+ */
+export interface PurchaseInvoiceOrderLineOption { receiptId: number; receiptDocumentNo: string; receiptDate: string | null;
+  receiptLineId: number; receiptLineNumber: number; purchaseOrderLineId: number; orderLineNumber: number; materialId: number;
+  materialCode: string | null; materialName: string | null; unitPrice: string; taxRatePercent: string; receivedQuantity: string;
+  postedReturned: string; pendingReturnReserved: string; postedInvoiced: string; matchedReserved: string; invoiceableQuantity: string }
+export interface PurchaseInvoiceOrderLines { order: PurchaseInvoiceOrderOption; lines: PurchaseInvoiceOrderLineOption[] }
+/** One form row per receipt line: blank quantity = not invoiced; `lineNo` is the saved invoice line number (null when never saved). */
+export interface PurchaseInvoiceLineDraft { lineNo: number | null; receiptLineId: number; quantity: string; unitPrice: string;
+  taxRatePercent: string }
+export interface PurchaseInvoiceDraft { purchaseOrderId: number | null; supplierId: number | null; currency: string;
+  supplierInvoiceNumber: string; businessDate: string; lines: PurchaseInvoiceLineDraft[] }
+/** POST / PUT reply: only the saved ID and version (the screen then opens the saved detail). */
+export interface PurchaseInvoiceDraftSaved { id: number; version: number }
+export interface PurchaseInvoiceLineAmounts { net: string; tax: string; gross: string }
+
+const toScaled = (text: string, places: number): bigint => {
+  const [whole, fraction = ''] = text.trim().split('.');
+  return BigInt(whole + fraction.padEnd(places, '0').slice(0, places));
+};
+/** Nonnegative integer division rounded half away from zero (decimal.Round(..., AwayFromZero)). */
+const roundDiv = (value: bigint, divisor: bigint): bigint => {
+  const q = value / divisor; return (value % divisor) * 2n >= divisor ? q + 1n : q;
+};
+const fromScaled4 = (value: bigint): string => {
+  const digits = value.toString().padStart(5, '0');
+  return `${digits.slice(0, -4)}.${digits.slice(-4)}`;
+};
+/**
+ * BR-PUR-036e mirror (PurchaseInvoiceDraftLines): net = round4(quantity × unit price), tax = round4(net × rate / 100),
+ * gross = net + tax, all half away from zero in exact BigInt arithmetic (never a JavaScript double). Inputs must be valid
+ * nonnegative decimal texts (quantity / price at most 6 decimals, rate at most 4).
+ */
+export function purchaseInvoiceLineAmounts(quantity: string, unitPrice: string, taxRatePercent: string): PurchaseInvoiceLineAmounts {
+  // quantity and price have 6 decimals each (12 in the product); keep 4.
+  const net = roundDiv(toScaled(quantity, 6) * toScaled(unitPrice, 6), 100_000_000n);
+  // net (4 decimals) × rate (4 decimals) / 100: 10 decimals; keep 4.
+  const tax = roundDiv(net * toScaled(taxRatePercent, 4), 1_000_000n);
+  return { net: fromScaled4(net), tax: fromScaled4(tax), gross: fromScaled4(net + tax) };
+}
+/** Exact sum of nonnegative amount texts (at most 4 decimals), as 4-decimal text. */
+export function sumAmountText(values: string[]): string {
+  return fromScaled4(values.reduce((sum, v) => sum + toScaled(v, 4), 0n));
+}
+/** Rows the user invoices (non-blank quantity), in screen order. */
+export function invoicedLines(draft: PurchaseInvoiceDraft): PurchaseInvoiceLineDraft[] {
+  return draft.lines.filter(line => line.quantity.trim() !== '');
+}
+/** Line numbers sent for the invoiced rows (saved numbers kept, new rows numbered from `firstNew` upwards). */
+export function invoiceLineNumbers(draft: PurchaseInvoiceDraft, firstNew = 1): number[] {
+  let next = Math.max(1, firstNew);
+  return invoicedLines(draft).map(line => line.lineNo ?? next++);
+}
+/** POST / PUT body (PurchaseInvoiceDraftInput): decimals as exact text, amounts computed exactly as the server rechecks them. */
+export function purchaseInvoiceBody(draft: PurchaseInvoiceDraft, firstNew = 1): object {
+  const numbers = invoiceLineNumbers(draft, firstNew);
+  return { supplierId: draft.supplierId, purchaseOrderId: draft.purchaseOrderId, currency: draft.currency,
+    businessDate: draft.businessDate, supplierInvoiceNumber: draft.supplierInvoiceNumber.trim(),
+    lines: invoicedLines(draft).map((line, index) => {
+      const quantity = line.quantity.trim(); const unitPrice = line.unitPrice.trim(); const taxRatePercent = line.taxRatePercent.trim();
+      return { lineNumber: numbers[index], receiptLineId: line.receiptLineId, quantity, unitPrice, taxRatePercent,
+        ...purchaseInvoiceLineAmounts(quantity, unitPrice, taxRatePercent) };
+    }) };
+}
+
+function optionParams(query: SelectDialogQuery): HttpParams {
+  let params = new HttpParams().set('page', query.page).set('pageSize', query.pageSize);
+  if (query.keyword.trim()) params = params.set('keyword', query.keyword.trim());
+  return params;
+}
+
+/** Client for 介面 4.19 list/detail (008c1), MATCH/RESOLVE (008c3b), POST to FI (008b6) and 介面 4.20／4.21 create / revise (008c2b). */
 @Injectable({ providedIn: 'root' })
 export class PurchaseInvoiceService {
   private readonly http = inject(HttpClient);
@@ -140,6 +218,27 @@ export class PurchaseInvoiceService {
   /** POST /{id}/post?version=N with an empty body (PUR.INVOICE.POST, company-wide); only a Matched invoice is accepted. */
   post(id: number, version: number): Observable<PurchaseInvoicePostResult> {
     return this.read<PurchaseInvoicePostResult>(this.http.post(`${API}/${id}/post`, null,
+      { params: new HttpParams().set('version', version), responseType: 'text' }));
+  }
+  /** GET /order-options: Approved orders with an invoiceable Posted receipt line (keyword = order number; newest first). */
+  orderOptions(query: SelectDialogQuery): Observable<PagedResult<PurchaseInvoiceOrderOption>> {
+    return this.read(this.http.get(`${API}/order-options`, { params: optionParams(query), responseType: 'text' }));
+  }
+  /** GET /order-options/{id}/lines: the order and every Posted receipt line with order price / tax and invoiceable quantity. */
+  orderLines(purchaseOrderId: number): Observable<PurchaseInvoiceOrderLines> {
+    return this.read(this.http.get(`${API}/order-options/${purchaseOrderId}/lines`, { responseType: 'text' }));
+  }
+  /** GET /{id}/edit: the saved invoice within the company-wide EDIT scope (VIEW is not required). */
+  getForEdit(id: number): Observable<PurchaseInvoiceDetail> {
+    return this.read<PurchaseInvoiceDetail>(this.http.get(`${API}/${id}/edit`, { responseType: 'text' }));
+  }
+  /** POST / saves a Draft (201 {id, version}); nothing is reserved until MATCH. */
+  create(draft: PurchaseInvoiceDraft): Observable<PurchaseInvoiceDraftSaved> {
+    return this.read<PurchaseInvoiceDraftSaved>(this.http.post(API, purchaseInvoiceBody(draft), { responseType: 'text' }));
+  }
+  /** PUT /{id}?version= replaces every line of a Draft invoice. */
+  update(id: number, version: number, draft: PurchaseInvoiceDraft, firstNew: number): Observable<PurchaseInvoiceDraftSaved> {
+    return this.read<PurchaseInvoiceDraftSaved>(this.http.put(`${API}/${id}`, purchaseInvoiceBody(draft, firstNew),
       { params: new HttpParams().set('version', version), responseType: 'text' }));
   }
   private read<T>(request: Observable<string>): Observable<T> {

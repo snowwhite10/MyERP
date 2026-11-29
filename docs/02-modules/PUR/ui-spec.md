@@ -8,6 +8,18 @@ WU-PUR-008a36 僅新增伺服器端離線組裝入口，沒有新增畫面或介
 
 WU-PUR-008a35 僅提供伺服器端離線 EF 變更組裝，無新增介面欄位或畫面；發票建立／修訂畫面仍由 008c 交付。
 
+## WU-PUR-008c2b 介面 4.20／4.21 Purchase Invoice Create／Edit（2026-11-29T12:30:26+08:00，ADR-237）
+
+路由 `/pur/purchase-invoices/new`（全公司 `PUR.INVOICE.CREATE`）與 `/pur/purchase-invoices/:id/edit`（全公司 `PUR.INVOICE.EDIT`，只有 Draft 可修改），未儲存離開守衛。4.19 列表「新增發票」（CREATE）、Draft 明細「修改」（EDIT）；儲存成功導向 `/pur/purchase-invoices?id=N` 並開啟明細。
+
+| ID | 名稱 | 說明 | 目的 | 形式 | 權限／範圍 | 依賴 | 來源 | 需求 |
+|---|---|---|---|---|---|---|---|---|
+| REQ_IO_A4.20.1 | Order Picker (Input) | Select dialog of Approved orders with invoiceable Posted receipt lines (order no., date, supplier code · name, currency, invoiceable lines; keyword = order no.). Changing the order after typing asks first. Locked on 4.21. Unreadable order (422) explained beside the lines. | Choose the invoiced order. | Select dialog | Company-wide CREATE／EDIT | — | Developer | REQ_F4114.8.2 |
+| REQ_IO_A4.20.2 | Invoice Header (Input) | Supplier invoice number (required, ≤80 UTF-16, no invisible characters; hint: unique per supplier ignoring case／width), invoice date, supplier · currency read-only. 409 duplicate number shown beside the field and focused. | Identify the supplier document. | Text／date | Company-wide CREATE／EDIT | REQ_IO_A4.20.1 | Developer | REQ_F4114.8.2 |
+| REQ_IO_A4.20.3 | Invoice Lines (Form) | One row per Posted receipt line with quantity left: receipt no.／date／line, order line, item code · name, received／returned／pending／invoiced／reserved by matching／invoiceable, order price and rate. Inputs: quantity (blank = not invoiced), unit price and tax rate prefilled from the order. Live net／tax／gross per line and totals (4 dp, half away from zero). Warnings: above invoiceable (MATCH will refuse), price／rate differs from order (MATCH difference). Saved rows first on 4.21 labelled with their invoice line number. | Enter what the supplier billed. | Row form | Company-wide CREATE／EDIT | REQ_IO_A4.20.1 | Developer | REQ_F4114.8.2, REQ_F4114.8.3 |
+| REQ_IO_A4.20.4 | Save Draft (Button) | Disabled with reason until an order is chosen; local errors listed and first focused, nothing sent. Success toast names number and line count ("no receipt quantity reserved until matching"). 409 version → confirmed reload; NOT_DRAFT／404 re-read; source 422 refresh lines keeping input; lock 409 keeps input; timeout／5xx "cannot confirm whether saved" with trace ID. | Save a Draft invoice. | Button | Company-wide CREATE／EDIT | REQ_IO_A4.20.2, REQ_IO_A4.20.3 | Developer | REQ_F4114.8.2 |
+| REQ_IO_A4.21.1 | Not Editable (Notice) | A non-Draft invoice opened on 4.21 shows its state and that only a draft can be edited; no form. | Prevent edits the server would refuse. | Notice | Company-wide EDIT | — | Developer | REQ_F4114.8.2 |
+
 ## WU-PUR-008c1 介面 4.19 Purchase Invoice View（2026-11-26T22:39:48+08:00）
 
 路由 `/pur/purchase-invoices`，選單「採購管理 → 採購發票」，需全公司 `PUR.INVOICE.VIEW`。本頁唯讀：建立／修訂（4.20／4.21）屬 008c2，MATCH／RESOLVE、匯出屬 008c3，POST 屬 008b；已比對狀態只說「尚未過帳到應付帳款」，不宣稱已入帳。金額以伺服器原始位數顯示（不經 double）。供應商／採購單／收貨行暫以 `#ID` 顯示，名稱隨 008c2 來源選項補上。

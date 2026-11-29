@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, Injector, a
 import { HttpErrorResponse } from '@angular/common/http';
 import { Observable, Subscription } from 'rxjs';
 import { FormsModule } from '@angular/forms';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { NzAlertModule } from 'ng-zorro-antd/alert';
 import { NzButtonModule } from 'ng-zorro-antd/button';
@@ -39,11 +40,12 @@ const TAG_STATUS: Record<PurchaseInvoiceStatus, DocumentStatus> = {
  */
 @Component({
   selector: 'erp-purchase-invoice-page',
-  imports: [FormsModule, TranslatePipe, NzAlertModule, NzButtonModule, NzInputModule, NzTableModule, ApiErrorDisplay, StatusTag, HasPermissionDirective],
+  imports: [FormsModule, RouterLink, TranslatePipe, NzAlertModule, NzButtonModule, NzInputModule, NzTableModule, ApiErrorDisplay, StatusTag, HasPermissionDirective],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="invoices">
-      <header><h1>{{ 'pur.invoice.title' | translate }}</h1></header>
+      <header><h1>{{ 'pur.invoice.title' | translate }}</h1>
+        <a nz-button nzType="primary" routerLink="/pur/purchase-invoices/new" *erpHasPermission="'PUR.INVOICE.CREATE'" data-testid="pur-invoice-new">{{ 'pur.invoice.new' | translate }}</a></header>
       <p class="hint">{{ 'pur.invoice.intro' | translate }}</p>
       <form class="filters" (ngSubmit)="search()" data-testid="pur-invoice-filters">
         <input nz-input type="search" name="keyword" autocomplete="off" spellcheck="false" maxlength="80" [(ngModel)]="keyword"
@@ -111,6 +113,7 @@ const TAG_STATUS: Record<PurchaseInvoiceStatus, DocumentStatus> = {
             <button nz-button type="button" data-testid="pur-invoice-detail-close" (click)="detail.set(null)">{{ 'pur.invoice.close' | translate }}</button></header>
           <p class="state-hint" data-testid="pur-invoice-state-hint">{{ 'pur.invoice.stateHint.' + d.status.toLowerCase() | translate }}</p>
           @if (d.status === 'Draft') { <div class="actions">
+            <a nz-button *erpHasPermission="'PUR.INVOICE.EDIT'" [routerLink]="['/pur/purchase-invoices', d.id, 'edit']" data-testid="pur-invoice-edit">{{ 'pur.invoice.edit' | translate }}</a>
             <button nz-button nzType="primary" type="button" *erpHasPermission="'PUR.INVOICE.MATCH'" data-testid="pur-invoice-match"
               [disabled]="busy()" [attr.aria-busy]="busy()" (click)="match(d)">{{ (busy() ? 'pur.invoice.busy' : 'pur.invoice.match') | translate }}</button>
           </div> }
@@ -233,6 +236,8 @@ export class PurchaseInvoicePage {
   private applied = { keyword: '', status: '', from: '', to: '', supplierId: null as number | null, purchaseOrderId: null as number | null };
   private sort = '';
   private generation = 0; private detailGeneration = 0;
+  /** ?id=N (after saving on 4.20／4.21): opened once, after the first list reply (a later list load would close it again). */
+  private openId: number | null = Number(inject(ActivatedRoute).snapshot.queryParamMap.get('id')) || null;
   readonly exporting = signal(false);
   readonly exportNotice = signal<{ type: 'success' | 'warning'; key: string; count: number } | null>(null);
   readonly exportFailure = signal<PurchaseInvoiceExportFailure | null>(null);
@@ -364,7 +369,8 @@ export class PurchaseInvoicePage {
     const current = ++this.generation; ++this.detailGeneration;
     this.detail.set(null); this.busy.set(false); this.clearActionError(); this.loading.set(true); this.listFailed.set(false); this.clearError();
     this.api.list({ page: this.page(), pageSize: this.pageSize(), ...this.applied, sort: this.sort }).subscribe({
-      next: result => { if (current !== this.generation) return; this.rows.set(result.items); this.total.set(result.totalCount); this.loading.set(false); },
+      next: result => { if (current !== this.generation) return; this.rows.set(result.items); this.total.set(result.totalCount); this.loading.set(false);
+        if (this.openId) { const id = this.openId; this.openId = null; this.read(id); } },
       error: e => { if (current !== this.generation) return; this.rows.set([]); this.total.set(0); this.listFailed.set(true); this.fail(e); this.loading.set(false); },
     });
   }

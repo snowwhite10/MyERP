@@ -4,9 +4,9 @@
     "status": "IN_PROGRESS",
     "phase": "P1",
     "currentModule": "PUR",
-    "currentWorkUnit": "WU-PUR-008c2a",
-    "lastCompletedWorkUnit": "WU-PUR-008c2a",
-    "nextAction": "做 WU-PUR-008c2b（P1，介面 4.20／4.21 發票建立／修訂 Angular 頁）：用 008c2a 的 GET /api/v1/pur/invoices/order-options、/order-options/{id}/lines、/{id}/edit（見 docs/02-modules/PUR/api.md 文首、ADR-236）；參照 007e5b 退貨表單（purchase-return-form）結構：選採購單→可開票收貨行（預填訂單單價／稅率可改、數量≤invoiceableQuantity 提示）、80 字元發票號、四位未稅／稅額／含稅即時計算（與 PurchaseInvoiceDraftLines 規則一致）、POST /api/v1/pur/invoices 與 PUT /{id}?version=、409 NUMBER_EXISTS／版本衝突、422 逐行原因、逾時／5xx 用 ADR-235 文案；4.19 列表加「新增發票」（CREATE）與明細 Draft／Rejected「修改」（EDIT）；三語亮暗、Vitest＋模擬 Playwright＋myerp-ux-review 截圖。如超過 90 分鐘先拆 b1 建立／b2 修訂。另有 P2 WU-PUR-SAVE-UNKNOWN-PO。",
+    "currentWorkUnit": "WU-PUR-008c2b",
+    "lastCompletedWorkUnit": "WU-PUR-008c2b",
+    "nextAction": "做 WU-PUR-SAVE-UNKNOWN-PO（P2，介面 4.2 採購單表單 src/frontend/src/app/modules/pur/purchase-order-form.ts）：儲存逾時（status 0）／5xx 目前仍說「採購單未儲存，資料未變更」；比照 ADR-235 與 purchase-return-form／purchase-invoice-form 的 explain()（unknown = status 0 或 ≥500 → 'pur.order.form.saveUnknown'「無法確認採購單是否已儲存，請先到採購單列表核對，再決定是否重新儲存」，其餘 notSaved），三語 key、Vitest 先紅後綠（500＋status 0 不含「未變更」並顯示 traceId）、模擬 Playwright 4.2 逾時情境（route.abort('timedout')）＋截圖亮暗。之後候選：P2 WU-PUR-008c2c 真實 API 發票表單（需 SQL 記憶體守衛 PASS；守衛 DEFER 則依第 1 節延後）、P3 WU-PUR-INV-UX-P3（4.19 列表供應商／採購單只顯示 ID）。",
     "modules": {
         "SYS": "DONE",
         "MD": "DONE",
@@ -26,7 +26,7 @@
     },
     "idCounters": {
         "REQ_DS43": 225,
-        "ADR": 236,
+        "ADR": 237,
         "nextSrsModuleNo": 17
     },
     "workUnitAttempts": {
@@ -71,7 +71,8 @@
         "WU-PUR-007e7a": 0,
         "WU-PUR-007e7b": 0,
         "WU-PUR-007e6b": 0,
-        "WU-PUR-008c2a": 0
+        "WU-PUR-008c2a": 0,
+        "WU-PUR-008c2b": 0
     },
     "blockedWorkUnits": [
         "WU-P0-015",
@@ -143,5 +144,5 @@
         "consecutiveRoundsWithoutIdea": 0
     },
     "lastSuccessfulPush": "2026-11-29T12:07:11+08:00",
-    "updatedAt": "2026-11-29T12:07:11+08:00"
+    "updatedAt": "2026-11-29T12:32:18+08:00"
 }

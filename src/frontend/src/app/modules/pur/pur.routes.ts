@@ -3,6 +3,10 @@ import { permissionGuard } from '../../core/auth/permission.service';
 import { unsavedChangesGuard } from '../../shared/document-page/unsaved-changes.guard';
 
 export const PUR_ROUTES: Routes = [
+  { path: 'purchase-invoices/new', canActivate: [permissionGuard('PUR.INVOICE.CREATE')], canDeactivate: [unsavedChangesGuard],
+    loadComponent: () => import('./purchase-invoice-form').then(m => m.PurchaseInvoiceForm) },
+  { path: 'purchase-invoices/:id/edit', canActivate: [permissionGuard('PUR.INVOICE.EDIT')], canDeactivate: [unsavedChangesGuard],
+    loadComponent: () => import('./purchase-invoice-form').then(m => m.PurchaseInvoiceForm) },
   { path: 'purchase-invoices', canActivate: [permissionGuard('PUR.INVOICE.VIEW')],
     loadComponent: () => import('./purchase-invoice-page').then(m => m.PurchaseInvoicePage) },
   { path: 'purchase-orders/new', canActivate: [permissionGuard('PUR.ORDER.CREATE')], canDeactivate: [unsavedChangesGuard],
