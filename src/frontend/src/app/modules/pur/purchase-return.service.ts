@@ -37,16 +37,22 @@ const SHORTAGE_DECIMAL_KEYS = ['requested', 'returnable', 'invoicedOrMatched'] a
  * and `amountEstimated` is true, after posting it uses the original inventory receipt cost.
  */
 export interface PurchaseReturnSummary { id: number; documentNo: string; businessDate: string; purchaseOrderId: number;
-  purchaseOrderDocumentNo: string | null; supplierId: number; status: PurchaseReturnStatus; currency: string; lineCount: number;
+  purchaseOrderDocumentNo: string | null; supplierId: number; supplierCode?: string | null; supplierName?: string | null;
+  status: PurchaseReturnStatus; currency: string; lineCount: number;
   totalQuantity: string; returnAmount: string; amountEstimated: boolean; version: number }
 export interface PurchaseReturnTracking { seqNo: number; lotNo: string | null; serialNo: string | null; quantity: string }
-/** A saved return line: its Posted receipt line, the receipt cost, and the original inventory cost (null until Posted). */
+/**
+ * A saved return line: its Posted receipt line, the receipt cost, and the original inventory cost (null until Posted); item and
+ * warehouse code · name come from GET (007e7a; null on POST / PUT or without MD label).
+ */
 export interface PurchaseReturnLine { id: number; lineNumber: number; receiptId: number; receiptDocumentNo: string;
-  receiptLineId: number; receiptLineNumber: number; materialId: number; warehouseId: number; locationId: number | null;
+  receiptLineId: number; receiptLineNumber: number; materialId: number; materialCode?: string | null; materialName?: string | null;
+  warehouseId: number; warehouseCode?: string | null; warehouseName?: string | null; locationId: number | null;
   quantity: string; receiptUnitCost: string; originalUnitCost: string | null; returnableQuantity: string;
   tracking: PurchaseReturnTracking[] }
 export interface PurchaseReturnDetail { id: number; documentNo: string; status: PurchaseReturnStatus; version: number;
-  purchaseOrderId: number; purchaseOrderNo: string | null; supplierId: number; currency: string; businessDate: string;
+  purchaseOrderId: number; purchaseOrderNo: string | null; supplierId: number; supplierCode?: string | null;
+  supplierName?: string | null; currency: string; businessDate: string;
   lines: PurchaseReturnLine[] }
 export interface PurchaseReturnFilter { keyword: string; from: string; to: string; status: string; purchaseOrderId: number | null }
 export interface PurchaseReturnQuery extends PurchaseReturnFilter { page: number; pageSize: number; sort: string }

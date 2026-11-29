@@ -2,9 +2,9 @@ import { HttpErrorResponse, HttpRequest, provideHttpClient } from '@angular/comm
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ANIMATION_MODULE_TYPE, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { provideRouter, Router } from '@angular/router';
 import { provideNzIcons } from 'ng-zorro-antd/icon';
-import { TimeoutError } from 'rxjs';
+import { of, TimeoutError } from 'rxjs';
 import { vi } from 'vitest';
 import enPur from '../../../../public/i18n/en/pur.json';
 import hansPur from '../../../../public/i18n/zh-Hans/pur.json';
@@ -16,6 +16,7 @@ import { provideTestTranslations } from '../../../testing/i18n-fixtures';
 import { PermissionService } from '../../core/auth/permission.service';
 import { CompanyContextService } from '../../core/company/company-context.service';
 import { APP_ICONS } from '../../core/icons';
+import { ErpDialogService } from '../../shared/dialogs/dialog.service';
 import { PurchaseReceiptPage } from './purchase-receipt-page';
 import { PURCHASE_RECEIPT_ERROR_CODES, purchaseReceiptExportFailure, purchaseReceiptFilterIssue } from './purchase-receipt.service';
 
@@ -144,7 +145,7 @@ describe('PUR-RECV-UI 介面 4.4 purchase receipt page', () => {
     expect(ctx.text('pur-receipt-table')).toContain('Could not load purchase receipts.');
     expect(ctx.text('pur-receipt-error')).toContain('list-500');
     ctx.view.filter.purchaseOrderId = 0; ctx.view.search(); ctx.fixture.detectChanges();
-    expect(ctx.text('pur-receipt-filter-error')).toBe('Purchase order ID must be a positive whole number.');
+    expect(ctx.text('pur-receipt-filter-error')).toBe('The purchase order filter is invalid. Clear it and choose again.');
     ctx.http.expectNone(isList);
     ctx.view.filter.purchaseOrderId = null; ctx.view.filter.status = ''; ctx.view.search();
     ctx.http.expectOne(isList).flush(list(row(1, 'Draft'))); ctx.fixture.detectChanges();
@@ -263,5 +264,64 @@ describe('PUR-RECV-UI 介面 4.4 purchase receipt page', () => {
     expect(ctx.by('pur-receipt-detail')).toBeNull();
     expect(ctx.by('pur-receipt-row-1')).toBeNull();
     expect(ctx.text('pur-receipt-row-9')).toContain('GR-9');
+  });
+
+  it('PUR-RECV-UI-024 list and detail show supplier, order line, item and warehouse as code · name; missing labels fall back to #ID', async () => {
+    const named = row(1).replace('"supplierId":5,', '"supplierId":5,"supplierCode":"SUP-01","supplierName":"Acme Metals",');
+    const ctx = await create(list(named, row(2, 'Draft')));
+    expect(ctx.text('pur-receipt-row-1')).toContain('SUP-01 · Acme Metals');
+    expect(ctx.text('pur-receipt-row-2')).toContain('#5');
+    const detail = detailJson().replace('"supplierId":5,', '"purchaseOrderNo":"PO-SAVED-41","supplierId":5,"supplierCode":"SUP-01","supplierName":"Acme Metals",')
+      .replace('"purchaseOrderLineId":71,"materialId":77,', '"purchaseOrderLineId":71,"purchaseOrderLineNumber":3,"materialId":77,"materialCode":"M-77","materialName":"Steel bar",')
+      .replace('"warehouseId":3,', '"warehouseId":3,"warehouseCode":"WH-A","warehouseName":"Main store",')
+      .replace('"materialId":78,', '"materialId":78,"materialCode":"M-78","materialName":null,');
+    await open(ctx, detail);
+    expect(ctx.text('pur-receipt-detail-order')).toBe('PO-SAVED-41');
+    expect(ctx.text('pur-receipt-detail-supplier')).toBe('SUP-01 · Acme Metals');
+    expect(ctx.text('pur-receipt-line-1')).toContain('PO-SAVED-41 #3');
+    expect(ctx.text('pur-receipt-line-1')).toContain('M-77 · Steel bar');
+    expect(ctx.text('pur-receipt-line-1')).toContain('WH-A · Main store');
+    expect(ctx.text('pur-receipt-line-2')).toContain('M-78');
+    expect(ctx.text('pur-receipt-line-2')).toContain('#4');
+    expect(ctx.text('pur-receipt-line-2')).toContain('Order line ID 72');
+    await open(ctx, detailJson());
+    expect(ctx.text('pur-receipt-detail-supplier')).toBe('#5');
+    expect(ctx.text('pur-receipt-line-3')).toContain('#79');
+  });
+
+  it('PUR-RECV-UI-025 the purchase order filter is chosen in a select dialog (PUR.ORDER.VIEW) and can be cleared; without it a hint explains', async () => {
+    granted = ['PUR.RECEIPT.VIEW', 'PUR.ORDER.VIEW'];
+    const ctx = await create();
+    expect(ctx.by('pur-receipt-order-hint')).toBeNull();
+    expect(ctx.text('pur-receipt-order')).toBe('All purchase orders');
+    expect(ctx.by('pur-receipt-order-clear')).toBeNull();
+    const select = vi.spyOn(TestBed.inject(ErpDialogService), 'select').mockReturnValue(of([{ id: 41, documentNo: 'PO-41' } as never]));
+    ctx.by('pur-receipt-order-choose')!.click();
+    const options = select.mock.calls[0][0];
+    options.load({ page: 2, pageSize: 10, keyword: 'PO-4' }).subscribe();
+    const lookup = ctx.http.expectOne(r => r.url === '/api/v1/pur/purchase-orders');
+    expect(lookup.request.params.get('keyword')).toBe('PO-4');
+    expect(lookup.request.params.get('page')).toBe('2');
+    lookup.flush('{"items":[],"totalCount":0,"page":2,"pageSize":10}');
+    ctx.fixture.detectChanges();
+    expect(ctx.text('pur-receipt-order')).toBe('PO-41');
+    ctx.http.expectNone(isList);
+    ctx.by('pur-receipt-search')!.click();
+    expect(ctx.http.expectOne(isList).request.params.get('purchaseOrderId')).toBe('41');
+    ctx.fixture.detectChanges();
+    ctx.by('pur-receipt-order-clear')!.click(); ctx.fixture.detectChanges();
+    expect(ctx.text('pur-receipt-order')).toBe('All purchase orders');
+    ctx.by('pur-receipt-search')!.click();
+    expect(ctx.http.expectOne(isList).request.params.has('purchaseOrderId')).toBe(false);
+  });
+
+  it('PUR-RECV-UI-025 without PUR.ORDER.VIEW the chooser is absent and explained; an order from the link shows its number from the rows', async () => {
+    TestBed.inject(Router).navigateByUrl('/?purchaseOrderId=41');
+    await settle();
+    const ctx = await create(list(row(1)));
+    expect(ctx.by('pur-receipt-order-choose')).toBeNull();
+    expect(ctx.text('pur-receipt-order-hint')).toContain('permission to view purchase orders');
+    expect(ctx.text('pur-receipt-order')).toBe('PO-1');
+    expect(ctx.by('pur-receipt-order-clear')).not.toBeNull();
   });
 });

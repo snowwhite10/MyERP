@@ -2,9 +2,9 @@ import { HttpErrorResponse, HttpRequest, provideHttpClient } from '@angular/comm
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ANIMATION_MODULE_TYPE, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { provideRouter, Router } from '@angular/router';
 import { provideNzIcons } from 'ng-zorro-antd/icon';
-import { TimeoutError } from 'rxjs';
+import { of, TimeoutError } from 'rxjs';
 import { vi } from 'vitest';
 import enPur from '../../../../public/i18n/en/pur.json';
 import hansPur from '../../../../public/i18n/zh-Hans/pur.json';
@@ -19,6 +19,7 @@ import { provideTestTranslations } from '../../../testing/i18n-fixtures';
 import { PermissionService } from '../../core/auth/permission.service';
 import { CompanyContextService } from '../../core/company/company-context.service';
 import { APP_ICONS } from '../../core/icons';
+import { ErpDialogService } from '../../shared/dialogs/dialog.service';
 import { MAIN_MENU } from '../../layout/menu';
 import { PUR_ROUTES } from './pur.routes';
 import { PurchaseReturnPage } from './purchase-return-page';
@@ -304,5 +305,56 @@ describe('PUR-RET-UI 介面 4.16 purchase return page', () => {
     expect(ctx.by('pur-return-detail')).toBeNull();
     expect(ctx.by('pur-return-row-1')).toBeNull();
     expect(ctx.text('pur-return-row-9')).toContain('PRT-9');
+  });
+
+  it('PUR-RET-UI-024 list and detail show supplier, item and warehouse as code · name; missing labels fall back to #ID', async () => {
+    const named = row(1).replace('"supplierId":5,', '"supplierId":5,"supplierCode":"SUP-01","supplierName":"Acme Metals",');
+    const ctx = await create(list(named, row(2, 'Draft')));
+    expect(ctx.text('pur-return-row-1')).toContain('SUP-01 · Acme Metals');
+    expect(ctx.text('pur-return-row-2')).toContain('#5');
+    const detail = detailJson().replace('"supplierId":5,', '"supplierId":5,"supplierCode":"SUP-01","supplierName":"Acme Metals",')
+      .replace('"materialId":77,"warehouseId":3,', '"materialId":77,"materialCode":"M-77","materialName":"Steel bar","warehouseId":3,"warehouseCode":"WH-A","warehouseName":"Main store",')
+      .replace('"materialId":78,', '"materialId":78,"materialCode":"M-78","materialName":null,');
+    await open(ctx, detail);
+    expect(ctx.text('pur-return-detail-supplier')).toBe('SUP-01 · Acme Metals');
+    expect(ctx.text('pur-return-line-1')).toContain('M-77 · Steel bar');
+    expect(ctx.text('pur-return-line-1')).toContain('WH-A · Main store');
+    expect(ctx.text('pur-return-line-2')).toContain('M-78');
+    expect(ctx.text('pur-return-line-2')).toContain('#4');
+    await open(ctx, detailJson());
+    expect(ctx.text('pur-return-detail-supplier')).toBe('#5');
+    expect(ctx.text('pur-return-line-3')).toContain('#79');
+  });
+
+  it('PUR-RET-UI-025 the purchase order filter is chosen in a select dialog (PUR.ORDER.VIEW) and can be cleared', async () => {
+    granted = ['PUR.RETURN.VIEW', 'PUR.ORDER.VIEW'];
+    const ctx = await create();
+    expect(ctx.by('pur-return-order-hint')).toBeNull();
+    expect(ctx.text('pur-return-order')).toBe('All purchase orders');
+    const select = vi.spyOn(TestBed.inject(ErpDialogService), 'select').mockReturnValue(of([{ id: 41, documentNo: 'PO-41' } as never]));
+    ctx.by('pur-return-order-choose')!.click();
+    select.mock.calls[0][0].load({ page: 1, pageSize: 10, keyword: 'PO-4' }).subscribe();
+    const lookup = ctx.http.expectOne(r => r.url === '/api/v1/pur/purchase-orders');
+    expect(lookup.request.params.get('keyword')).toBe('PO-4');
+    lookup.flush('{"items":[],"totalCount":0,"page":1,"pageSize":10}');
+    ctx.fixture.detectChanges();
+    expect(ctx.text('pur-return-order')).toBe('PO-41');
+    ctx.by('pur-return-search')!.click();
+    expect(ctx.http.expectOne(isList).request.params.get('purchaseOrderId')).toBe('41');
+    ctx.fixture.detectChanges();
+    ctx.by('pur-return-order-clear')!.click(); ctx.fixture.detectChanges();
+    expect(ctx.text('pur-return-order')).toBe('All purchase orders');
+    ctx.by('pur-return-search')!.click();
+    expect(ctx.http.expectOne(isList).request.params.has('purchaseOrderId')).toBe(false);
+  });
+
+  it('PUR-RET-UI-025 without PUR.ORDER.VIEW the chooser is absent and explained; an order from the link shows its number from the rows', async () => {
+    TestBed.inject(Router).navigateByUrl('/?purchaseOrderId=41');
+    await settle();
+    const ctx = await create(list(row(1)));
+    expect(ctx.by('pur-return-order-choose')).toBeNull();
+    expect(ctx.text('pur-return-order-hint')).toContain('permission to view purchase orders');
+    expect(ctx.text('pur-return-order')).toBe('PO-1');
+    expect(ctx.by('pur-return-order-clear')).not.toBeNull();
   });
 });

@@ -4,9 +4,9 @@
     "status": "IN_PROGRESS",
     "phase": "P1",
     "currentModule": "PUR",
-    "currentWorkUnit": "WU-PUR-007e7a",
-    "lastCompletedWorkUnit": "WU-PUR-007e7a",
-    "nextAction": "做 WU-PUR-007e7b（P1，ADR-233）：後端 007e7a 已交付——收貨 LIST 每列 supplierCode／supplierName；收貨 GET /{id}（及 /edit）帶 purchaseOrderNo、supplierCode／supplierName，行帶 purchaseOrderLineNumber、materialCode／materialName、warehouseCode／warehouseName；退貨 LIST 每列 supplierCode／supplierName；退貨 GET 帶 supplierCode／supplierName，行帶 materialCode／materialName、warehouseCode／warehouseName（皆可為 null，null 時退回 #ID）。前端 purchase-receipt-page.ts／purchase-return-page.ts 與其 service 型別改顯示「代碼 · 名稱」，列表「採購單 ID」篩選改選擇視窗（可重用收貨／退貨 order-options 或採購單列表選擇器，注意無 ORDER.VIEW 的 VIEW 用戶），單元測試先紅後綠；更新模擬 E2E 斷言（mock 回應加名稱欄位）與三語亮暗截圖，跑 myerp-ux-review、web-design-guidelines；可順跑 real-api-purchase-receipt-return 驗真實名稱。之後 WU-PUR-007e6b（模擬後端逐態截圖）。",
+    "currentWorkUnit": "WU-PUR-007e7b",
+    "lastCompletedWorkUnit": "WU-PUR-007e7b",
+    "nextAction": "做 WU-PUR-007e6b（P1）：介面 4.4～4.6、4.16～4.18 模擬後端逐態截圖，只補缺的狀態——空列表／搜尋無結果、403、逾時／500 traceId、停用按鈕原因、zh-Hans／en、深色；重用 tests/e2e/specs/purchasing-receipt*.spec.ts 與 purchasing-return*.spec.ts 的 page.route 模擬（007e7b 已加 supplierCode／Name 等名稱欄位與採購單篩選選擇視窗 testid pur-receipt-order-choose／pur-return-order-choose），先盤點 tests/qa/PUR/screenshots 已有 4.4-*／4.16-*／4.5-*／4.17-* 檔名找缺口，跑 myerp-ux-review 並把結果寫入 test-plan。完成後 PUR 剩 008 系列與模組 QA。",
     "modules": {
         "SYS": "DONE",
         "MD": "DONE",
@@ -26,7 +26,7 @@
     },
     "idCounters": {
         "REQ_DS43": 225,
-        "ADR": 233,
+        "ADR": 234,
         "nextSrsModuleNo": 17
     },
     "workUnitAttempts": {
@@ -68,7 +68,8 @@
         "WU-PUR-007e5a": 0,
         "WU-PUR-007e5b": 0,
         "WU-PUR-007e6a": 0,
-        "WU-PUR-007e7a": 0
+        "WU-PUR-007e7a": 0,
+        "WU-PUR-007e7b": 0
     },
     "blockedWorkUnits": [
         "WU-P0-015",
@@ -140,5 +141,5 @@
         "consecutiveRoundsWithoutIdea": 0
     },
     "lastSuccessfulPush": "2026-11-29T07:53:53+08:00",
-    "updatedAt": "2026-11-29T07:53:53+08:00"
+    "updatedAt": "2026-11-29T11:28:36+08:00"
 }

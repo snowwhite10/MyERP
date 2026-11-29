@@ -27,14 +27,18 @@ const RELOAD_DETAIL_CODES = ['COMMON.CONCURRENCY.CONFLICT', 'PUR.RECEIPT.NOT_SUB
   'PUR.RECEIPT.APPROVAL_STATE_CHANGED'];
 
 export interface PurchaseReceiptSummary { id: number; documentNo: string; businessDate: string; purchaseOrderId: number;
-  purchaseOrderDocumentNo: string | null; supplierId: number; status: PurchaseReceiptStatus; currency: string; lineCount: number;
-  totalQuantity: string; version: number }
+  purchaseOrderDocumentNo: string | null; supplierId: number; supplierCode?: string | null; supplierName?: string | null;
+  status: PurchaseReceiptStatus; currency: string; lineCount: number; totalQuantity: string; version: number }
 export interface PurchaseReceiptTracking { seqNo: number; lotNo: string | null; serialNo: string | null; quantity: string;
   manufactureDate: string | null; expiryDate: string | null }
-export interface PurchaseReceiptLine { id: number; lineNumber: number; purchaseOrderLineId: number; materialId: number;
-  quantity: string; warehouseId: number; unitCost: string; tracking: PurchaseReceiptTracking[] }
+/** Saved line; order line number and item / warehouse code · name come from GET (007e7a; null on POST / PUT or without MD label). */
+export interface PurchaseReceiptLine { id: number; lineNumber: number; purchaseOrderLineId: number;
+  purchaseOrderLineNumber?: number | null; materialId: number; materialCode?: string | null; materialName?: string | null;
+  quantity: string; warehouseId: number; warehouseCode?: string | null; warehouseName?: string | null; unitCost: string;
+  tracking: PurchaseReceiptTracking[] }
 export interface PurchaseReceiptDetail { id: number; documentNo: string; status: PurchaseReceiptStatus; version: number;
-  purchaseOrderId: number; supplierId: number; currency: string; businessDate: string; lines: PurchaseReceiptLine[] }
+  purchaseOrderId: number; purchaseOrderNo?: string | null; supplierId: number; supplierCode?: string | null;
+  supplierName?: string | null; currency: string; businessDate: string; lines: PurchaseReceiptLine[] }
 export interface PurchaseReceiptFilter { keyword: string; from: string; to: string; status: string; purchaseOrderId: number | null }
 export interface PurchaseReceiptQuery extends PurchaseReceiptFilter { page: number; pageSize: number; sort: string }
 export type PurchaseReceiptFilterIssue = 'range' | 'date' | 'order';

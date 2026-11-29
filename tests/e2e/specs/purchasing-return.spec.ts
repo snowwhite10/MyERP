@@ -2,17 +2,23 @@ import { mkdir, readFile } from 'node:fs/promises';
 import type { Page, Route } from '@playwright/test';
 import { chooseLanguage, chooseTheme, expect, test } from '../support/fixtures';
 
-/** 介面 4.16 採購退貨列表／詳情／CSV／列印（WU-PUR-007e4a）：模擬後端；CSV 表頭／狀態／成本來源與 PurchaseReturnCsv 三語一致。 */
+/**
+ * 介面 4.16 採購退貨列表／詳情／CSV／列印（WU-PUR-007e4a）：模擬後端；CSV 表頭／狀態／成本來源與 PurchaseReturnCsv 三語一致。
+ * 007e7b：供應商／物料／倉庫顯示「代碼 · 名稱」（無名稱的列退回 #ID），採購單篩選改選擇視窗。
+ */
+const named = (id: number) => id !== 2 ? { supplierCode: 'SUP-001', supplierName: '遠東五金' } : { supplierCode: null, supplierName: null };
 const row = (id: number, status = 'Posted', order: string | null = `PO-2026-${id}`) => ({ id, documentNo: `PRT-2026-${id}`,
-  businessDate: '2026-11-20', purchaseOrderId: 40 + id, purchaseOrderDocumentNo: order, supplierId: 5, currency: 'USD', status,
+  businessDate: '2026-11-20', purchaseOrderId: 40 + id, purchaseOrderDocumentNo: order, supplierId: 5, ...named(id), currency: 'USD', status,
   lineCount: 2, totalQuantity: 3.5, returnAmount: status === 'Posted' ? 98.37 : 109.0864, amountEstimated: status !== 'Posted', version: 3 });
 const detail = (lot = 'L-2026-11', status = 'Posted') => ({ id: 1, documentNo: 'PRT-2026-1', status, version: 3, purchaseOrderId: 41,
-  purchaseOrderNo: 'PO-2026-1', supplierId: 5, currency: 'USD', businessDate: '2026-11-20', lines: [
+  purchaseOrderNo: 'PO-2026-1', supplierId: 5, ...named(1), currency: 'USD', businessDate: '2026-11-20', lines: [
     { id: 11, lineNumber: 1, receiptId: 7, receiptDocumentNo: 'GR-2026-7', receiptLineId: 71, receiptLineNumber: 1, originalMovementId: 900,
-      materialId: 77, warehouseId: 3, locationId: null, quantity: 2.5, receiptUnitCost: 31.123456,
+      materialId: 77, materialCode: 'M-STEEL-01', materialName: '不鏽鋼棒 304', warehouseId: 3, warehouseCode: 'WH-TP', warehouseName: '台北總倉',
+      locationId: null, quantity: 2.5, receiptUnitCost: 31.123456,
       originalUnitCost: status === 'Posted' ? 27.5 : null, returnableQuantity: 8, tracking: [{ seqNo: 1, lotNo: lot, serialNo: null, quantity: 2.5 }] },
     { id: 12, lineNumber: 2, receiptId: 7, receiptDocumentNo: 'GR-2026-7', receiptLineId: 72, receiptLineNumber: 2, originalMovementId: 901,
-      materialId: 78, warehouseId: 4, locationId: null, quantity: 1, receiptUnitCost: 30.5, originalUnitCost: status === 'Posted' ? 29.62 : null,
+      materialId: 78, materialCode: 'M-GAUGE-02', materialName: null, warehouseId: 4, warehouseCode: null, warehouseName: null,
+      locationId: null, quantity: 1, receiptUnitCost: 30.5, originalUnitCost: status === 'Posted' ? 29.62 : null,
       returnableQuantity: 1, tracking: [{ seqNo: 1, lotNo: null, serialNo: 'SN-0002', quantity: 1 }] }] });
 const HEADERS: Record<string, string> = {
   'zh-Hant': '退貨單號,業務日期,狀態,採購單號,供應商 ID,行號,收貨單號,收貨行號,物料 ID,倉庫 ID,退貨數量,本位幣單位成本,本位幣退貨金額,成本來源',
@@ -55,6 +61,16 @@ async function mockReturns(page: Page, reply: Reply = csvReply(1)): Promise<Back
   });
   return backend;
 }
+/** 介面 4.1 採購單列表（採購單篩選的選擇視窗資料來源，ADR-234）。 */
+async function mockOrderOptions(page: Page): Promise<URL[]> {
+  const searches: URL[] = [];
+  await page.route('**/api/v1/pur/purchase-orders**', route => {
+    searches.push(new URL(route.request().url()));
+    return route.fulfill({ json: { items: [{ id: 41, documentNo: 'PO-2026-1', businessDate: '2026-11-18', supplierId: 5, status: 'Approved',
+      currency: 'USD', baseGross: '1000', lineCount: 2, version: 4 }], totalCount: 1, page: 1, pageSize: 10 } });
+  });
+  return searches;
+}
 async function countPrints(page: Page): Promise<void> {
   await page.addInitScript(() => { (window as unknown as { printed: number }).printed = 0;
     window.print = () => { (window as unknown as { printed: number }).printed++; }; });
@@ -72,6 +88,8 @@ test('PUR-RET-UI-E01 menu, list with amount estimate and saved detail in three l
   await expect(page.getByTestId('pur-return-estimate-1')).toHaveCount(0);
   await expect(page.getByTestId('pur-return-row-2')).toContainText('待審批');
   await expect(page.getByTestId('pur-return-row-2')).toContainText('採購單 ID 42');
+  await expect(page.getByTestId('pur-return-row-1')).toContainText('SUP-001 · 遠東五金');
+  await expect(page.getByTestId('pur-return-row-2')).toContainText('#5');
   await expect(page.getByTestId('pur-return-row-3')).toContainText('109.0864');
   await expect(page.getByTestId('pur-return-estimate-3')).toHaveText('暫估');
   await expect(page.getByTestId('pur-return-amount-note')).toContainText('過帳後改用原入庫成本');
@@ -80,6 +98,11 @@ test('PUR-RET-UI-E01 menu, list with amount estimate and saved detail in three l
   // 畫面與保存資料：來源收貨行、數量、原入庫成本、批號與序號逐一與 API 回應一致。
   await expect(page.getByTestId('pur-return-detail-order')).toHaveText('PO-2026-1');
   await expect(page.getByTestId('pur-return-detail-amount')).toHaveText('98.37');
+  await expect(page.getByTestId('pur-return-detail-supplier')).toHaveText('SUP-001 · 遠東五金');
+  await expect(page.getByTestId('pur-return-line-1')).toContainText('M-STEEL-01 · 不鏽鋼棒 304');
+  await expect(page.getByTestId('pur-return-line-1')).toContainText('WH-TP · 台北總倉');
+  await expect(page.getByTestId('pur-return-line-2')).toContainText('M-GAUGE-02');
+  await expect(page.getByTestId('pur-return-line-2')).toContainText('#4');
   await expect(page.getByTestId('pur-return-line-1')).toContainText('GR-2026-7・第 1 行');
   await expect(page.getByTestId('pur-return-line-1')).toContainText('27.5入庫原成本');
   await expect(page.getByTestId('pur-return-line-1')).toContainText('批號 L-2026-11・2.5');
@@ -145,7 +168,16 @@ test('PUR-RET-UI-E03 CSV follows the applied filters and current language; notic
   await page.goto('/pur/purchase-returns');
   await page.getByTestId('pur-return-status').selectOption('Posted');
   await page.getByTestId('pur-return-keyword').fill('PO-2026');
-  await page.getByTestId('pur-return-order').fill('41');
+  const orderSearches = await mockOrderOptions(page);
+  await expect(page.getByTestId('pur-return-order')).toHaveText('全部採購單');
+  await page.getByTestId('pur-return-order-choose').click();
+  await expect(page.getByTestId('erp-select-row-41')).toContainText('PO-2026-1');
+  await capture(page, 'order-filter-dialog-light-zh-Hant');
+  await page.getByTestId('erp-select-row-41').click();
+  await page.getByTestId('erp-select-confirm').click();
+  await expect(page.getByTestId('erp-select-dialog')).toHaveCount(0);
+  await expect(page.getByTestId('pur-return-order')).toHaveText('PO-2026-1');
+  expect(orderSearches.length).toBeGreaterThan(0);
   await page.getByTestId('pur-return-sort').selectOption('documentNo');
   await page.getByTestId('pur-return-search').click();
   await expect(page.getByTestId('pur-return-row-1')).toBeVisible();

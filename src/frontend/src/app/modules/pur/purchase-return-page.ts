@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, computed, effect, inject, signal, untracked } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, DestroyRef, computed, effect, inject, signal, untracked } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -8,10 +8,12 @@ import { NzAlertModule } from 'ng-zorro-antd/alert';
 import { NzButtonModule } from 'ng-zorro-antd/button';
 import { NzTableModule, NzTableQueryParams } from 'ng-zorro-antd/table';
 import { HasPermissionDirective } from '../../core/auth/has-permission.directive';
+import { PermissionService } from '../../core/auth/permission.service';
 import { CompanyContextService } from '../../core/company/company-context.service';
 import { apiErrorTraceId } from '../../core/http/api-error';
 import { ApiErrorDisplay } from '../../shared/api-error-display';
 import { formatDecimalText } from '../../shared/decimal-text';
+import { savedReferenceLabel } from '../../shared/reference-label';
 import { ErpDialogService } from '../../shared/dialogs/dialog.service';
 import { checkCsvExport, saveBlob } from '../../shared/export/csv-export';
 import { DocumentStatus, StatusTag } from '../../shared/status-tag/status-tag';
@@ -21,6 +23,8 @@ import {
   PurchaseReturnFilter, PurchaseReturnFilterIssue, PurchaseReturnLine, PurchaseReturnService, PurchaseReturnStatus, PurchaseReturnSummary,
   PurchaseReturnTracking, purchaseReturnExportFailure, purchaseReturnFilterIssue,
 } from './purchase-return.service';
+import { choosePurchaseOrderFilter, PURCHASE_ORDER_FILTER_PERMISSION } from './purchase-order-filter';
+import { PurchaseOrderService } from './purchase-order.service';
 
 /** Shared tag tone: pending approval uses the pending tone; Posted (stock returned) uses the posted tone. */
 const TAG_STATUS: Record<PurchaseReturnStatus, DocumentStatus> = {
@@ -53,13 +57,16 @@ const EMPTY_FILTER: PurchaseReturnFilter = { keyword: '', from: '', to: '', stat
         <label>{{ 'pur.return.status' | translate }} <select name="rtStatus" autocomplete="off" [(ngModel)]="filter.status" data-testid="pur-return-status">
           <option value="">{{ 'pur.return.allStatuses' | translate }}</option>
           @for (s of statuses; track s) { <option [value]="s">{{ statusLabel(s) | translate }}</option> }</select></label>
-        <label>{{ 'pur.return.purchaseOrderId' | translate }} <input type="number" name="rtOrder" min="1" step="1" inputmode="numeric" autocomplete="off"
-          [(ngModel)]="filter.purchaseOrderId" data-testid="pur-return-order" /></label>
+        <div class="order-filter" role="group" aria-labelledby="pur-return-order-label"><span id="pur-return-order-label">{{ 'pur.return.purchaseOrderId' | translate }}</span>
+          <span class="picker"><span class="picked" [class.none]="filter.purchaseOrderId === null" [attr.title]="orderFilterText()" data-testid="pur-return-order">{{ orderFilterText() ?? ('pur.return.orderFilter.all' | translate) }}</span>
+            @if (canChooseOrder()) { <button nz-button type="button" (click)="chooseOrder()" data-testid="pur-return-order-choose">{{ 'pur.return.orderFilter.choose' | translate }}</button> }
+            @if (filter.purchaseOrderId !== null) { <button nz-button type="button" (click)="clearOrder()" data-testid="pur-return-order-clear">{{ 'pur.return.orderFilter.clear' | translate }}</button> }</span></div>
         <label>{{ 'pur.return.sort' | translate }} <select name="rtSort" autocomplete="off" [(ngModel)]="sort" data-testid="pur-return-sort">
           @for (s of sorts; track s) { <option [value]="s">{{ sortLabel(s) | translate }}</option> }</select></label>
         <button nz-button nzType="primary" type="submit" data-testid="pur-return-search">{{ 'pur.return.search' | translate }}</button>
         <button nz-button type="button" (click)="reset()" data-testid="pur-return-reset">{{ 'pur.return.reset' | translate }}</button>
       </form>
+      @if (!canChooseOrder()) { <p class="hint" data-testid="pur-return-order-hint">{{ 'pur.return.orderFilter.denied' | translate }}</p> }
       @if (filterIssue(); as issue) { <p class="field-error" role="alert" data-testid="pur-return-filter-error">{{ 'pur.return.filterIssue.' + issue | translate }}</p> }
       @if (error()) { <erp-api-error-display data-testid="pur-return-error" [messageKey]="error()!" [traceId]="traceId()" /> }
       <div class="export" *erpHasPermission="'PUR.RETURN.EXPORT'">
@@ -85,7 +92,7 @@ const EMPTY_FILTER: PurchaseReturnFilter = { keyword: '', from: '', to: '', stat
         <tbody>@for (row of table.data; track row.id) { <tr [attr.data-testid]="'pur-return-row-' + row.id">
           <td><button nz-button nzType="link" type="button" (click)="view(row)">{{ row.documentNo }}</button></td>
           <td class="nowrap">{{ row.businessDate }}</td><td>{{ row.purchaseOrderDocumentNo ?? ('pur.return.orderId' | translate: { id: row.purchaseOrderId }) }}</td>
-          <td>{{ row.supplierId }}</td>
+          <td>{{ supplier(row) }}</td>
           <td><erp-status-tag [status]="tag(row.status)" [labelKey]="statusLabel(row.status)" /></td>
           <td>{{ row.currency }}</td><td class="num">{{ row.lineCount }}</td><td class="num">{{ qty(row.totalQuantity) }}</td>
           <td class="num">@if (row.returnAmount) { {{ qty(row.returnAmount) }}@if (row.amountEstimated) { <span class="estimate"
@@ -120,7 +127,7 @@ const EMPTY_FILTER: PurchaseReturnFilter = { keyword: '', from: '', to: '', stat
         <dl class="facts">
           <div><dt>{{ 'pur.return.businessDate' | translate }}</dt><dd>{{ d.businessDate }}</dd></div>
           <div><dt>{{ 'pur.return.purchaseOrder' | translate }}</dt><dd data-testid="pur-return-detail-order">{{ d.purchaseOrderNo ?? ('pur.return.orderId' | translate: { id: d.purchaseOrderId }) }}</dd></div>
-          <div><dt>{{ 'pur.return.supplierId' | translate }}</dt><dd>{{ d.supplierId }}</dd></div>
+          <div><dt>{{ 'pur.return.supplierId' | translate }}</dt><dd data-testid="pur-return-detail-supplier">{{ supplier(d) }}</dd></div>
           <div><dt>{{ 'pur.return.currency' | translate }}</dt><dd>{{ d.currency }}</dd></div>
           <div><dt>{{ 'pur.return.lineCount' | translate }}</dt><dd>{{ d.lines.length }}</dd></div>
           <div><dt>{{ 'pur.return.returnAmount' | translate }}</dt><dd data-testid="pur-return-detail-amount">@if (amountOf(d); as a) {
@@ -137,7 +144,7 @@ const EMPTY_FILTER: PurchaseReturnFilter = { keyword: '', from: '', to: '', stat
             [class.refused]="refused(line.lineNumber)">
             <td>{{ line.lineNumber }}</td>
             <td>{{ 'pur.return.receiptLine' | translate: { number: line.receiptDocumentNo, line: line.receiptLineNumber } }}</td>
-            <td>{{ line.materialId }}</td><td>{{ line.warehouseId }}</td>
+            <td>{{ item(line) }}</td><td>{{ warehouse(line) }}</td>
             <td class="num">{{ qty(line.quantity) }}</td><td class="num">{{ qty(line.returnableQuantity) }}</td>
             <td class="num">{{ qty(line.originalUnitCost ?? line.receiptUnitCost) }}<span class="cost-source">{{ costSource(line) | translate }}</span></td>
             <td>@if (line.tracking.length === 0) { — } @else { <ul class="tracking">@for (t of line.tracking; track t.seqNo) {
@@ -148,7 +155,9 @@ const EMPTY_FILTER: PurchaseReturnFilter = { keyword: '', from: '', to: '', stat
   styles: `.returns{display:grid;gap:16px;color:var(--erp-color-text)}header{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}h1{font-size:20px;margin:0;text-wrap:balance}
     .filters{display:flex;gap:8px;align-items:end;flex-wrap:wrap}.filters label{display:grid;gap:4px;font-size:12px}
     .filters input,.filters select{min-height:32px;background:var(--erp-color-bg-container);color:var(--erp-color-text);border:1px solid var(--erp-color-border);border-radius:4px;padding:0 6px}
-    .filters input[type=number]{width:140px}.field-error{color:var(--erp-color-error-text);margin:0}
+    .order-filter{display:grid;gap:4px;font-size:12px}.picker{display:flex;gap:4px;align-items:center}
+    .picked{min-height:32px;min-width:140px;max-width:240px;display:inline-flex;align-items:center;padding:0 8px;border:1px solid var(--erp-color-border);border-radius:4px;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .picked.none{color:var(--erp-color-text-secondary)}.field-error{color:var(--erp-color-error-text);margin:0}
     .export{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.hint{color:var(--erp-color-text-secondary);font-size:12px;margin:0}
     .num{text-align:right;font-variant-numeric:tabular-nums}
     .estimate{margin-left:6px;padding:0 4px;border:1px dashed var(--erp-color-border);border-radius:4px;font-size:12px;color:var(--erp-color-text-secondary);white-space:nowrap}
@@ -173,6 +182,11 @@ export class PurchaseReturnPage {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly dialogs = inject(ErpDialogService);
+  private readonly orders = inject(PurchaseOrderService);
+  private readonly permissions = inject(PermissionService);
+  private readonly cdr = inject(ChangeDetectorRef);
+  /** Number of the order chosen in the filter dialog (the filter itself keeps only the ID). */
+  private orderFilterNo: string | null = null;
   readonly statuses = PURCHASE_RETURN_STATUSES;
   readonly sorts = PURCHASE_RETURN_SORTS;
   readonly rows = signal<PurchaseReturnSummary[]>([]);
@@ -220,6 +234,25 @@ export class PurchaseReturnPage {
   statusLabel(status: string): string { return `pur.return.state.${this.stateKey(status)}`; }
   sortLabel(sort: string): string { return 'pur.return.sortBy.' + (sort.startsWith('-') ? sort.slice(1) + 'Desc' : sort + 'Asc'); }
   qty(value: string): string { return formatDecimalText(value, 'en-US'); }
+  supplier(r: PurchaseReturnSummary | PurchaseReturnDetail): string { return savedReferenceLabel(r.supplierCode, r.supplierName, r.supplierId); }
+  item(line: PurchaseReturnLine): string { return savedReferenceLabel(line.materialCode, line.materialName, line.materialId); }
+  warehouse(line: PurchaseReturnLine): string { return savedReferenceLabel(line.warehouseCode, line.warehouseName, line.warehouseId); }
+  /** Only users who may browse purchase orders get the chooser (ADR-234); others keep an order set by a link and may clear it. */
+  canChooseOrder(): boolean { return this.permissions.has(PURCHASE_ORDER_FILTER_PERMISSION); }
+  /** The chosen order's number, else a listed row's number for that order, else its ID; null = no order filter. */
+  orderFilterText(): string | null {
+    const id = this.filter.purchaseOrderId;
+    if (id === null) return null;
+    return this.orderFilterNo ?? this.rows().find(r => r.purchaseOrderId === id)?.purchaseOrderDocumentNo ?? `#${id}`;
+  }
+  /** Picks the order filter in a select dialog; like the other filters it applies with the next search. */
+  chooseOrder(): void {
+    choosePurchaseOrderFilter(this.dialogs, this.orders, 'pur.return', this.filter.purchaseOrderId).subscribe(chosen => {
+      if (!chosen) return;
+      this.filter.purchaseOrderId = chosen.id; this.orderFilterNo = chosen.documentNo; this.cdr.markForCheck();
+    });
+  }
+  clearOrder(): void { this.filter.purchaseOrderId = null; this.orderFilterNo = null; }
   /** The saved return amount from the list summary (the detail does not carry it); null when the row is not on this page. */
   amountOf(d: PurchaseReturnDetail): PurchaseReturnSummary | null {
     return this.rows().find(r => r.id === d.id && r.version === d.version && r.returnAmount !== '') ?? null;
@@ -281,7 +314,7 @@ export class PurchaseReturnPage {
     if (resetPage) this.page.set(1);
     this.updateUrl(); this.load();
   }
-  reset(): void { this.filter = { ...EMPTY_FILTER }; this.sort = PURCHASE_RETURN_SORTS[0]; this.search(); }
+  reset(): void { this.filter = { ...EMPTY_FILTER }; this.orderFilterNo = null; this.sort = PURCHASE_RETURN_SORTS[0]; this.search(); }
   onQuery(query: NzTableQueryParams): void {
     if (query.pageIndex === this.page() && query.pageSize === this.pageSize()) return;
     this.page.set(query.pageIndex); this.pageSize.set(query.pageSize); this.updateUrl(); this.load();

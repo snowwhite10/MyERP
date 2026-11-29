@@ -271,6 +271,12 @@ test.describe('真實 API 採購收貨 → 審批入庫 → 退貨 → 審批出
     await expect(page.getByTestId('pur-receipt-detail-status')).toHaveText('已過帳');
     await expect(page.getByTestId('pur-receipt-line-1')).toContainText(LOT);
     await expect(page.getByTestId('pur-receipt-line-1')).toContainText('12.5');
+    // 007e7a/e7b: saved references show code · name from MD, the order line shows the order number.
+    await expect(page.getByTestId('pur-receipt-line-1')).toContainText(`E2EPI${run} · E2E 批號物料 ${run}`);
+    await expect(page.getByTestId('pur-receipt-line-1')).toContainText(`E2EPW${run} · E2E 收貨倉 ${run}`);
+    await expect(page.getByTestId('pur-receipt-line-1')).toContainText(`${order.documentNo} #1`);
+    await expect(page.getByTestId('pur-receipt-detail-order')).toHaveText(order.documentNo);
+    await expect(page.getByTestId('pur-receipt-detail-supplier')).not.toHaveText(/^#/);
     await expect(page.getByTestId('pur-receipt-action-hint')).toHaveText('此收貨單已入庫過帳，不能再修改或刪除。');
     await expect(page.getByTestId('pur-receipt-submit')).toHaveCount(0);
     await expect(page.getByTestId('pur-receipt-edit')).toHaveCount(0);
@@ -351,6 +357,9 @@ test.describe('真實 API 採購收貨 → 審批入庫 → 退貨 → 審批出
     await expect(page.getByTestId('pur-return-detail-status')).toHaveText('已過帳');
     await expect(page.getByTestId('pur-return-line-1')).toContainText(LOT);
     await expect(page.getByTestId('pur-return-line-1')).toContainText(receipt.documentNo);
+    await expect(page.getByTestId('pur-return-line-1')).toContainText(`E2EPI${run} · E2E 批號物料 ${run}`);
+    await expect(page.getByTestId('pur-return-line-1')).toContainText(`E2EPW${run} · E2E 收貨倉 ${run}`);
+    await expect(page.getByTestId('pur-return-detail-supplier')).not.toHaveText(/^#/);
     await expect(page.getByTestId(`pur-return-estimate-${purchaseReturn.id}`)).toHaveCount(0);
     await expect(page.getByTestId(`pur-return-row-${purchaseReturn.id}`)).toContainText('25');
     await expect(page.getByTestId('pur-return-submit')).toHaveCount(0);
