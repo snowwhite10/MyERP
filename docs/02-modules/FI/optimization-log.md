@@ -1063,3 +1063,10 @@ The interrupted implementation initially reused the general sales-map postabilit
 - **Effect:** the PUR→FI path now has authorised HTTP evidence that (a) the FI amount equals the saved order baseline plus the saved accepted difference at the order rate snapshot, (b) FI refusal leaves PUR Matched with its reservation and the same version retryable, (c) saved evidence is re-read at POST time.
 - **Defect found and fixed:** `PurchaseInvoicePostService` set `PostedAt = clock.LocalNow` (100 ns ticks) while `pur_purchase_invoice.posted_at` is `datetime2(6)`, so the first POST response showed a time the database never held; replay/detail returned the rounded value. Service tests used a whole-second FixedClock and missed it. Added deterministic PUR-POST-109 (red: .1234567 vs .1234560), then rounded down to whole microseconds before saving; PUR-POST-* and FI-PUR-HTTP-* 13/13.
 - **Follow-up (not changed here):** 13 other `*At = clock.LocalNow` assignments in modules may show the same response/saved mismatch when returned directly. Logged as P3 WU-P0-CLOCK-PRECISION in the backlog.
+
+## WU-FI-003c1 purchase source read API review (2026-11-30)
+
+- **Problem:** the analogous sales source list (002c1) projects the receivable ID and open amount through two correlated subqueries per row; copying that shape to the purchase list would double the payable lookups, and a detail with a missing payable would silently show "no balance".
+- **Cause:** the sales read allows a null receivable because returns have none; purchase sources always have exactly one payable (BR-FI-019, unique `ux_ap_posted_payable_company_id_purchase_source_id`).
+- **Change:** the purchase list uses one LEFT JOIN to `ap_posted_payable` (filter `openOnly` on the joined row, count and page in the same query); the detail treats a missing payable as 500 `FI.PURCHASE_SOURCE.INCONSISTENT_STATE` instead of a partial success. The sales list was left unchanged (out of scope, no defect).
+- **Effect:** one SQL query per list page plus count; inconsistent data is surfaced with a traceId. FI-PUR-READ-001/002 cover both paths (8/8 in `GlReadHttpTests`).

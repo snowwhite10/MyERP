@@ -59,12 +59,13 @@ FI does not expose a public posting HTTP route: only SD's authorised ISSUE or fi
 
 No endpoint or C# interface is implemented here. Proposed FI Contracts operation: `PostPurchasePayableAsync(savedPurchaseInvoiceId, sourceVersion, fingerprint, transaction)` plus `FindCommittedPurchaseSourceAsync(companyId, purchaseInvoiceId)`. The implementation may refine signatures, but the caller's existing SQL transaction, saved PUR verification, stable source identity and returned result comparison are mandatory. FI returns `{sourceId, sourceVersion, companyId, supplierId, currency, originalGross, baseGross, payableId, journalId, changed}`. The PUR caller must hold order/receipt/invoice locks before invocation; FI never reads `pur_` or writes `inv_` tables.
 
-| Method | Proposed route | Permission | Purpose |
+| Method | Read route (WU-FI-003c1) | Permission | Purpose |
 |---|---|---|---|
-| GET | `/api/v1/ap/purchase-sources` | `AP.PURCHASE_SOURCE.VIEW` | Stable paged company/SYS-scope list, filtered by supplier, source number, posting date and state. |
-| GET | `/api/v1/ap/purchase-sources/{id}` | `AP.PURCHASE_SOURCE.VIEW` | Immutable source, saved amount components, journal reference and original/open payable; inaccessible IDs return 404. |
+| GET | `/api/v1/ap/purchase-sources` | `AP.PURCHASE_SOURCE.VIEW` | Stable paged company list; `supplierId`, `sourceId` (PUR invoice ID), inclusive `from`/`to` business date, `openOnly`; one sort `businessDate` (default descending) or `id`; keyword 400. Rows carry payable ID and open amounts (null when the payable row is missing). |
+| GET | `/api/v1/ap/purchase-sources/{id}` | `AP.PURCHASE_SOURCE.VIEW` | Immutable source, saved amount components, rate, journal ID and payable original/open; absent or other-company 404 `FI.PURCHASE_SOURCE.NOT_FOUND`; source without payable 500 `FI.PURCHASE_SOURCE.INCONSISTENT_STATE`. |
+| GET | `/api/v1/ap/purchase-sources/by-key/{sourceType}/{sourceId}` | `AP.PURCHASE_SOURCE.VIEW` | Permanent key lookup (`PurchaseInvoice`, PUR invoice ID) after timeout; uncommitted key 404, invalid type or ID 400. |
 
-There is no public FI posting HTTP route. Only the authorised PUR POST action calls this internal contract. Swagger, scope, error examples and HTTP verification belong to WU-FI-003c. A source read after timeout distinguishes committed, absent and still in-flight outcomes; only committed identical data can be displayed as Posted. Invalid format 400, absent/hidden 404, missing authority 403, version/fingerprint conflict 409, unavailable mapping or source 422, unexpected 500 with traceId.
+There is no public FI posting HTTP route. Only the authorised PUR POST action calls this internal contract. WU-FI-003c1 (ADR-239) implements the three read routes with Swagger and real SQL/HTTP tests (FI-PUR-READ-001～009); scope is company-wide for any granted SYS data scope because source and payable have no branch/owner dimension. A source read after timeout distinguishes committed, absent and still in-flight outcomes; only committed identical data can be displayed as Posted. Invalid format 400, absent/hidden 404, missing authority 403, version/fingerprint conflict 409, unavailable mapping or source 422, unexpected 500 with traceId.
 
 ## WU-FI-004d planned GL posting contract and read API
 

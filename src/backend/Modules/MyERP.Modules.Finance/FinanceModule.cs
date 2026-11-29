@@ -77,6 +77,7 @@ public sealed class FinanceModule : IErpModule
         services.AddScoped<CreditLimitQueryService>();
         services.AddScoped<GlReadService>();
         services.AddScoped<SalesSourceReadService>();
+        services.AddScoped<PurchaseSourceReadService>();
         services.AddScoped<GlPeriodCommandService>();
         services.AddScoped<SalesInvoiceAccountMapService>();
         services.AddScoped<PurchaseInvoiceAccountMapService>();
@@ -121,6 +122,7 @@ public sealed class FinancePermissions : IPermissionDefinitionProvider
             .Select(code => new PermissionDefinition(code, FinanceModuleContracts.ModuleCode)),
         new PermissionDefinition(GlReadService.JournalViewPermission, FinanceModuleContracts.ModuleCode),
         new PermissionDefinition(SalesSourceReadService.ViewPermission, FinanceModuleContracts.ModuleCode),
+        new PermissionDefinition(PurchaseSourceReadService.ViewPermission, FinanceModuleContracts.ModuleCode),
         new PermissionDefinition(SalesInvoiceAccountMapService.ViewPermission, FinanceModuleContracts.ModuleCode),
         new PermissionDefinition(SalesInvoiceAccountMapService.EditPermission, FinanceModuleContracts.ModuleCode),
         new PermissionDefinition(PurchaseInvoiceAccountMapService.ViewPermission, FinanceModuleContracts.ModuleCode),

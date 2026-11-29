@@ -387,7 +387,7 @@ The `myerp-test-scenarios` checklist covers normal, boundary, duplicate/conflict
 | FI-PUR-010 | Duplicate/conflict | Two invoices race for the final receipt quantity; PUR locks permit only one, FI has no orphan payable. | I | REQ_F4116.9.1 | TODO |
 | FI-PUR-011 | Partial result | Inject failure after source, journal, payable, PUR quantity/state or audit: all effects and number allocation roll back, original version remains retryable. | I,E | REQ_F4116.9.1 | Pass: FI side FI-PUR-POST-006/012; PUR quantity/state side PUR-POST-004 and FI-PUR-HTTP-001 (FI refusal leaves Matched, reservation kept, same version then posts; WU-FI-003b) |
 | FI-PUR-012 | Partial result | One invalid line rejects the entire invoice; zero changed rows, no success toast. Partial success, all skipped and all failed batch outcomes are inapplicable because one source is atomic. | I,E | REQ_F4116.9.1 | TODO |
-| FI-PUR-013 | Permission | Anonymous read 401, absent `AP.PURCHASE_SOURCE.VIEW` 403; posting requires authorised PUR POST and authenticated internal caller. | I,E | REQ_F4116.9.1,9.3 | Partial: posting side Pass (PUR-POST-002/007, FI-PUR-HTTP-002 403); AP read side with 003c |
+| FI-PUR-013 | Permission | Anonymous read 401, absent `AP.PURCHASE_SOURCE.VIEW` 403; posting requires authorised PUR POST and authenticated internal caller. | I,E | REQ_F4116.9.1,9.3 | Partial: posting side Pass (PUR-POST-002/007, FI-PUR-HTTP-002 403); AP read side Pass (FI-PUR-READ-002: 403 on list/ID/key, anonymous 401 in ReadRoutesRequireAuthenticationAndAppearInOpenApi; WU-FI-003c1) |
 | FI-PUR-014 | Permission | Cross-company or SYS out-of-scope supplier/source is 404; forged company, supplier, actor, time, source amount or account is rejected without leakage. | I,E | REQ_F4116.9.1,9.3 | TODO |
 | FI-PUR-015 | State | Draft, Disputed, Rejected, deleted and unsaved invoice cannot post; only Matched with all disputes accepted may call FI, then PUR marks Posted in one transaction. | I | REQ_F4116.9.1 | Pass (PUR-POST-002, FI-PUR-HTTP-001 Disputed 422, PUR-POST-006 CHECK) |
 | FI-PUR-016 | State | Posted source, payable origin and journal cannot be edited/deleted or posted again; later correction requires a new specified compensating source. | I,E | REQ_F4116.9.1–3 | TODO |
@@ -395,12 +395,30 @@ The `myerp-test-scenarios` checklist covers normal, boundary, duplicate/conflict
 | FI-PUR-018 | Relation | Invoiced receipt cannot be returned without separately specified FI credit/debit note flow; no negative payable or silent journal rewrite. | I | REQ_F4116.9.1 | TODO |
 | FI-PUR-019 | Error | FI/GL/MD/PUR contract unavailable, lock timeout and mismatched FI result yield named error and leave PUR not Posted. | U,I | REQ_F4116.9.1 | Partial: FI refusal keeps FI code, PUR not Posted (PUR-POST-004, FI-PUR-HTTP-001); lock timeout FI-PUR-POST-013 |
 | FI-PUR-020 | Error | 400/409/422/500 with traceId, timeout and network break show translated reason; committed source lookup distinguishes success from safe retry. | I,E | REQ_F4116.9.1–3 | TODO |
-| FI-PUR-021 | Read/UI | Paged source read is stable and company/SYS scoped; list/detail show saved original/open payable and journal, never uncommitted data. | I,E | REQ_F4116.9.3 | TODO |
+| FI-PUR-021 | Read/UI | Paged source read is stable and company/SYS scoped; list/detail show saved original/open payable and journal, never uncommitted data. | I,E | REQ_F4116.9.3 | Partial: API I Pass (FI-PUR-READ-001/002, WU-FI-003c1); UI E pending 003c2 |
 | FI-PUR-022 | UI | Three-language light/dark normal, empty/search-empty, denied, validation, success, unchanged replay and server-error states match fresh PUR/FI/GL reads. | E | REQ_F4116.9.1–3 | TODO |
 | FI-PUR-023 | Audit/database | Source uniqueness survives soft deletion; FI FKs/indexes, immutable history, rollback audit and reversible migration are proved against SQL. | I | REQ_F4116.9.1–3 | TODO |
 | FI-PUR-024 | File | No upload/import/export exists in this FI source slice; empty, malformed, oversized, wrong-encoding and missing/extra-column files are inapplicable until specified. | — | REQ_F4116.9.3 | N/A |
 
 Traceability: REQ_F4116.9.1 → BR-FI-015,017–022 → FI-PUR-001–006,009–019,022–023; REQ_F4116.9.2 → BR-FI-016,020 → FI-PUR-007–011,020,023; REQ_F4116.9.3 → BR-FI-019,021–022 → FI-PUR-005,013–014,016,020–024. No executable FI payable test or real SQL acceptance is claimed here.
+
+### WU-FI-003c1 purchase source read API scenarios
+
+`myerp-test-scenarios` applied (ADR-239, REQ_F4116.9.3, BR-FI-165). Real SQL + authorised HTTP in `GlReadHttpTests.cs`; registration/permission catalogue in ArchitectureTests `FinanceModuleTests`. Red first: role creation rejected undeclared `AP.PURCHASE_SOURCE.VIEW` (2/2 failed); after implementation `GlReadHttpTests` 8/8, `FinanceModuleTests` 7/7.
+
+| ID | Category | Expected result | Level | Requirement | Status |
+|---|---|---|---|---|---|
+| FI-PUR-READ-001 | Normal | List (default `-businessDate`, `businessDate`, `-id`), filters supplier / PUR invoice ID / inclusive dates / `openOnly`, page 2; detail by ID and stable key shows saved net/tax/gross in original and base currency, rate, journal, version and payable original/open; settled payable open 0; source without payable lists null payable and detail returns 500 `FI.PURCHASE_SOURCE.INCONSISTENT_STATE` with traceId. | I | REQ_F4116.9.3 | Pass (real SQL HTTP) |
+| FI-PUR-READ-002 | Boundary / Error | page 0, pageSize 201, unknown or two sort fields, supplier 0, sourceId −1, reversed dates, keyword, non-boolean openOnly → 400; key with unknown type or ID 0 → 400; absent ID/key → 404 `FI.PURCHASE_SOURCE.NOT_FOUND`; date range with no rows → empty 200. Read has no 409/422. Timeout/network UI is 003c2. | I | REQ_F4116.9.3 | Pass (real SQL HTTP) |
+| FI-PUR-READ-003 | Duplicate/conflict | One permanent key resolves to one committed source (unique index); immutable rows have no optimistic version, soft delete or code reuse. | I | REQ_F4116.9.2–3 | Pass: key lookup in READ-001; uniqueness by schema test (003a1) |
+| FI-PUR-READ-004 | Partial result | No batch mutation; partial / all skipped / all failed / zero changed inapplicable. | — | REQ_F4116.9.3 | N/A |
+| FI-PUR-READ-005 | Permission | Anonymous 401 on list/ID/key; missing VIEW (holding other FI VIEW) 403 on all three; other company ID/key 404 and list empty; Self data scope still reads company-wide (no branch/owner dimension). | I | REQ_F4116.9.3 | Pass (READ-002 + `ReadRoutesRequireAuthenticationAndAppearInOpenApi`) |
+| FI-PUR-READ-006 | State | Only committed FI rows exist; PUR Draft/Matched invoices have no FI source and their key returns 404. | I | REQ_F4116.9.3 | Pass: absent key 404; committed path FI-PUR-HTTP-001 |
+| FI-PUR-READ-007 | Relation | Payable is joined by same-company composite FK; open amount reflects later settlement without restating saved source amounts. | I | REQ_F4116.9.3 | Pass (partial and settled payables in READ-001) |
+| FI-PUR-READ-008 | File | No file operation; empty, malformed, oversized, encoding, column cases inapplicable. | — | REQ_F4116.9.3 | N/A |
+| FI-PUR-READ-009 | Swagger | OpenAPI lists GET only (no POST/PUT/DELETE) for the three routes. | I | REQ_F4116.9.3 | Pass |
+
+Traceability: REQ_F4116.9.3 → BR-FI-165 / ADR-239 → `PurchaseSourcesController`, `PurchaseSourceReadService` → FI-PUR-READ-001–009, FI-PUR-013, FI-PUR-021 (API part).
 
 ## WU-FI-004d GL foundation scenarios (design; all product tests TODO)
 
@@ -2209,7 +2227,7 @@ Real SQL tests in `tests/backend.integration/MyERP.IntegrationTests/Database/Fin
 | FI-COLL-POST-005 | Relation, error | No map 422; no document port 500; fund account missing / without ledger / USD → 422; ledger = unapplied cash → 422 line 2; missing unapplied account 422 line 2; inactive bank ledger 422 line 1; inactive fund account 422; no GL period 422 `PERIOD_MISSING` with the caller transaction still open; afterwards posts (FI-AR-COLL-006) | I | Pass |
 | FI-COLL-POST-006 | Error 500 | No caller transaction → `InvalidOperationException`; GL write fault rolls back the whole caller transaction including the credit key; then re-posts | I | Pass |
 | FI-COLL-POST-007 | Concurrency (lock order) | At document read the credit key and receipt source key are Exclusive in the caller transaction and the bank-reference key is not yet taken (BR-FI-036) | I | Pass |
-| FI-COLL-POST-008 | Relation | Map change after posting keeps the old journal's account and version; the next receipt uses the new account and version (BR-FI-151) | I | Pass |
+| FI-COLL-POST-008 | Relation | Map change after posting keeps the old journal's account and version; the next receipt uses the new account and version (BR-FI-165) | I | Pass |
 | MD-FUND-ID-001 | Normal, permission | `FindByIdAsync` equals `FindAsync` for the same account (inactive included); other company, 0, −1, unknown and soft-deleted → null; no company → 403 | I | Pass |
 
 Not applicable / deferred:
