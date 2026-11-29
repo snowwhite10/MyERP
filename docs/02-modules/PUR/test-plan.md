@@ -2173,6 +2173,8 @@ WU-PUR-005f2a2 阻擋核對（2026-10-23T11:17:26+08:00）：按 `myerp-test-sce
 |---|---|---|---|---|---|
 | PUR-PO-UI-026 | 錯誤／逾時 | 建立 POST 500 顯示 traceId、status 0 顯示無法連線，兩者皆附「無法確認採購單是否已儲存…請先到列表核對」且不含「未變更」；隨後 422 仍說「未儲存，資料未變更」；輸入保留、無成功提示。修訂 PUT 500（PUR-PO-UI-024 補斷言）同樣為結果不明。 | U | REQ_IO_A4.2.3、REQ_IO_A4.3.2 | PASS（先紅 2 後綠） |
 | PUR-PO-UI-E17 | 逾時（E2E） | 建立時 POST 被 route.abort('timedout')：顯示無法連線及結果不明、不含「資料未變更」，輸入保留、仍在 /new、後端 1 次 POST 0 筆保存；E10 建立 500 與 E14 修訂 500 補結果不明斷言；亮暗＋zh-Hans／en 截圖。 | E | REQ_IO_A4.2.3 | PASS |
+| PUR-PO-UI-027 | 狀態拒絕／一致性 | 取消 422 NOT_CANCELLABLE 後重新讀取為 Cancelled v9：詳情與列表列狀態一致，列版本改為 9（之後動作送保存版本）；PUR-PO-UI-012 的 409 案例補斷言列表列為待審批 v6。 | U | REQ_IO_A4.1.4 | PASS（先紅 2 後綠，WU-PUR-PO-ROW-SYNC） |
+| PUR-PO-UI-E18 | 409／422 一致性（E2E） | 送審 409（他人已送審 v4）後列表列由草稿變待審批；取消 422（他人已取消 v6）後列表列變已取消，CANCEL 送出畫面版本 5 與原因；亮暗 zh-Hant＋en 截圖。 | E | REQ_IO_A4.1.4 | PASS |
 
 UX 審查（myerp-ux-review）：新增 4 張截圖 4.2-timeout-{light-zh-Hant,dark-zh-Hant,dark-zh-Hans,light-en}，親眼檢視 4.2-timeout-light-zh-Hant、4.2-timeout-dark-zh-Hans、4.2-500-dark-zh-Hant；P1 0、P2 0、P3 0。web-design-guidelines：沿用共用錯誤元件（aria-live），訊息附下一步，通過。
 

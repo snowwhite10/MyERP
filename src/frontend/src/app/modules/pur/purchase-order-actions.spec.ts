@@ -219,6 +219,9 @@ describe('PUR-PO-UI 介面 4.1 lifecycle actions (WU-PUR-006f1)', () => {
     expect(ctx.text('pur-order-action-error')).toContain('Someone else changed this record');
     expect(ctx.text('pur-order-detail')).toContain('6');
     expect(ctx.by('pur-order-submit')).toBeNull();
+    // The list row follows the re-read saved order, so list and detail never disagree (WU-PUR-PO-ROW-SYNC).
+    expect(ctx.element.querySelector('[data-testid="pur-order-row-1"] .erp-status-tag')?.textContent?.trim()).toBe('Pending approval');
+    expect(ctx.view.rows()[0].version).toBe(6);
     ctx.fixture.destroy();
 
     const gone = await open('Draft');
@@ -230,6 +233,21 @@ describe('PUR-PO-UI 介面 4.1 lifecycle actions (WU-PUR-006f1)', () => {
     await gone.refresh();
     expect(gone.by('pur-order-detail')).toBeNull();
     expect(gone.text('pur-order-error')).toContain('This purchase order was not found');
+    expect(success).not.toHaveBeenCalled();
+  });
+
+  it('PUR-PO-UI-027 a status refusal (422) re-reads the order and the list row follows the saved status and version', async () => {
+    const ctx = await open('Approved', 4);
+    ctx.view.openCancel(); await ctx.refresh();
+    ctx.view.cancelReason.set('Supplier closed');
+    ctx.view.confirmCancel(ctx.view.detail()!);
+    ctx.http.expectOne(`${API}/1/cancel`).flush(JSON.stringify({ errorCode: 'PUR.ORDER.NOT_CANCELLABLE' }), { status: 422, statusText: 'x' });
+    ctx.http.expectOne(isDetail).flush(detail('Cancelled', 9));
+    await ctx.refresh();
+    expect(ctx.text('pur-order-detail-status')).toBe('Cancelled');
+    expect(ctx.element.querySelector('[data-testid="pur-order-row-1"] .erp-status-tag')?.textContent?.trim()).toBe('Cancelled');
+    // A later action starts from the re-read version, never the stale row version.
+    expect(ctx.view.rows()[0].version).toBe(9);
     expect(success).not.toHaveBeenCalled();
   });
 

@@ -395,6 +395,9 @@ export class PurchaseOrderPage {
     this.api.get(id).subscribe({
       next: saved => { if (current !== this.detailGeneration) return;
         this.detail.set(saved);
+        // Keep the list row in step with the saved order (e.g. after a 409 / 422 re-read), so list and detail never disagree.
+        this.rows.update(rows => rows.map(r => r.id === saved.id && (r.status !== saved.status || r.version !== saved.version)
+          ? { ...r, status: saved.status, version: saved.version } : r));
         if (!thenPrint) return;
         setTimeout(() => { if (current !== this.detailGeneration) return; this.printing.set(false); window.print(); });
       },

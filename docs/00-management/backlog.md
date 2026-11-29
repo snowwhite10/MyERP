@@ -799,7 +799,8 @@
 | WU-PUR-007e7a | PUR | 收貨／退貨 LIST 與 GET 詳情經 MD Contracts 帶已保存引用代碼·名稱（供應商、行物料、行倉庫），收貨詳情另帶採購單號與採購單行號；只需 VIEW、無 N+1 | P1 | DONE | 007e6a | 2026-11-29T07:48:21+08:00 真實 SQL＋受權 HTTP 2/2（先紅後綠，ADR-233）。 |
 | WU-PUR-007e7b | PUR | 介面 4.4／4.16 列表與詳情改顯示代碼·名稱（缺名稱退回 #ID）、列表「採購單」篩選改選擇視窗；更新模擬 E2E 斷言、三語亮暗截圖、myerp-ux-review、web-design-guidelines；可順跑 real-api-purchase-receipt-return | P1 | DONE | 007e7a | 2026-11-29T11:28:36+08:00 前端 1446/1446、模擬 E2E 22/22、真實 API 7/7（補名稱斷言）；UX P1／P2 0，P3 1 已修（ADR-234）。 |
 | WU-INV-NRSEED | INV | INV 單據（調撥、盤點、組裝／拆卸、其他入出庫）種子單號規則：經 ISeedNumberRuleProvider 宣告，Development 種子後可保存 | P2 | TODO | - | 2026-11-29T07:26:59+08:00 007e6a 發現 PUR 同類缺口時審查；只有 SD／FI 有提供者（ADR-232）。 |
-| WU-PUR-PO-ROW-SYNC | PUR | 介面 4.1 採購單 409／狀態 422 重新讀取後同步列表列狀態與版本（同 007e2 收貨頁修正） | P3 | TODO | 006f1 | 2026-11-29T01:28:37+08:00 007e2 UX 審查發現同一模式；畫面僅列表列暫時過時，詳情正確。 |
+| WU-PUR-PO-ROW-SYNC | PUR | 介面 4.1 採購單 409／狀態 422 重新讀取後同步列表列狀態與版本（同 007e2 收貨頁修正） | P3 | DONE | 006f1 | 2026-11-30T04:09:13+08:00 前端單元 PUR-PO-UI-012 補斷言＋027 新增（變異 2 紅）、模擬 E2E E18 新增（4.1 動作 4/4）、3 張截圖 UX P1／P2 0。 |
+| WU-SYS-CONFLICT-MSG | SYS | 共用 COMMON.CONCURRENCY.CONFLICT 訊息「請重新載入後再試」：在已自動重新讀取的畫面（PUR 採購單／收貨／退貨等）改為「已重新載入最新資料，請檢查後再試」類字句（頁面傳入已重載旗標或使用頁面專屬鍵） | P3 | TODO | - | 2026-11-30T04:09:13+08:00 PO-ROW-SYNC UX 審查 P3：畫面已重讀卻仍叫用戶重新載入；不誤導資料，只是多餘指示。 |
 | WU-ARCH-SOFTDEL-AUDIT | 架構 | 審查各模組查詢中連接或子查詢使用 `IgnoreQueryFilters`（含具名 SoftDelete）之處，主實體軟刪篩選是否一併被解除；有洩漏者真實 SQL 先紅後綠並明確 `!IsDeleted` | P2 | TODO | 007a11 | ADR-227：PUR 已審；SD（SalesInvoiceIssuing、SalesInvoiceQueryService、SalesDeliveryQueryService 等）、FI、MD 未審。 |
 | WU-PUR-008 | PUR | 發票與訂單／收貨三單比對、差異處理 | P1 | 已拆分 | 007 | 008d 設計、008a PUR 發票與比對、008b FI 應付同交易、008c 前端；父項待全部驗收。 |
 | WU-PUR-008d | PUR/FI | 固定三單比對、差異覆核、退貨與 FI 應付公開契約及完整情境 | P1 | DONE | 006d、007d 設計基線；SQL 驗收仍 BLOCKED | REQ_F4114.8.1～6、BR-PUR-036～043、PUR-MATCH-001～028；沒有表、端點、畫面或產品測試。 |

@@ -1406,3 +1406,9 @@ SQL 守衛 DEFER；沒有執行真實 SQL Up／Down、交易、HTTP 或競態驗
 - 審查中發現：編輯中因 404／409／422 觸發 `load(true)` 時，`loadRfq` 會用預設日期（IClock 今日）的稅率覆蓋報價日稅率，可能令已選稅率消失或顯示錯誤原因。修改：上下文重載時若編輯中且報價日有效，改為重新查該日稅率（不清除驗證訊息）。
 - UX 審查（myerp-ux-review）：逐張檢視 empty-choices 亮／暗 zh-Hant、en、zh-Hans，context-timeout 亮／暗，company-switch 亮／暗。發現 P3：明細行 `align-items:end` 令原因換行時單價與幣別欄高度錯位，改為頂端對齊並調整行號位置；P2：zh-Hans 欄位名為「币种」而訊息寫「币别」，已統一為「币种」。修正後重截，P1／P2 為 0。web-design-guidelines 複核：原因文字含處理方法、aria-describedby、只在錯誤時 role=alert、次要色沿用已通過 WCAG 的 token；無阻擋發現。
 - 效果：前端全量 1466/1466（新增 3）；報價模擬 E2E 18/18（新增 CTX-007／008，擴充 CTX-005）。本輪未改後端。
+
+## 2026-11-30 WU-PUR-PO-ROW-SYNC 採購單 409／422 重讀後同步列表列
+
+- 問題：介面 4.1 送審／刪除／取消遇 409 或狀態 422 時，詳情重新讀取為最新狀態，列表列仍顯示舊狀態與舊版本（與 007e2 收貨頁同模式）。原因：只有成功回應更新列。修改：`read()` 取得保存詳情後，若該列狀態或版本不同即同步（列印重讀同樣受惠）。效果：Vitest PUR-PO-UI-012 補斷言、027 新增，移除修正時 2 紅；E2E E18 通過（4.1 動作 4/4）。
+- UX 審查（myerp-ux-review）：檢視 4.1-actions-conflict-row-sync 亮／暗 zh-Hant、status-refused-row-sync 亮 en：列表與詳情一致，P1／P2 0。P3：共用 409 訊息仍說「請重新載入後再試」，但畫面已自動重讀，列入 backlog WU-SYS-CONFLICT-MSG。web-design-guidelines：本單元無範本、樣式或 ARIA 變更，只改訊號狀態邏輯，規則不適用。
+- 附註：重跑 E07 時全頁截圖在對話框開啟下出現捲動錯位（cancel-confirm），屬截圖時機問題、非畫面變更，保留原截圖未提交新檔。

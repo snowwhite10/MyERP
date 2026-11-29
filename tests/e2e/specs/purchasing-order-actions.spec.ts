@@ -8,7 +8,8 @@ import { chooseLanguage, chooseTheme, expect, test } from '../support/fixtures';
  */
 type Status = 'Draft' | 'PendingApproval' | 'Approved' | 'Rejected' | 'Cancelled';
 interface Order { status: Status; version: number; deleted: boolean; cancelReason: string | null }
-interface Backend { order: Order; posts: { path: string; body: unknown }[]; deletes: string[]; next: { status: number; body: object } | null }
+interface Backend { order: Order; posts: { path: string; body: unknown }[]; deletes: string[];
+  next: { status: number; body: object; apply?: (order: Order) => void } | null }
 
 const line = { id: 11, lineNo: 1, itemId: 77, requisitionLineId: 44, awardId: null, quantity: 5, unitPrice: 20, taxRateId: 3, taxRatePercent: 5,
   originalNet: 100, originalTax: 5, originalGross: 105, baseNet: 100, baseTax: 5, baseGross: 105, requisitionId: 4, requisitionDocumentNo: 'PR-0004',
@@ -33,7 +34,10 @@ async function mockOrder(page: Page, status: Status): Promise<Backend> {
     if (request.method() === 'POST' || request.method() === 'DELETE') {
       if (request.method() === 'POST') backend.posts.push({ path: url.pathname, body: request.postDataJSON() });
       else backend.deletes.push(url.search);
-      if (backend.next) { const reply = backend.next; backend.next = null; return route.fulfill({ status: reply.status, json: reply.body }); }
+      if (backend.next) {
+        const reply = backend.next; backend.next = null; reply.apply?.(backend.order);
+        return route.fulfill({ status: reply.status, json: reply.body });
+      }
       const order = backend.order;
       if (request.method() === 'DELETE') { order.deleted = true; return route.fulfill({ status: 204, body: '' }); }
       order.version++;
@@ -151,4 +155,43 @@ test('PUR-PO-UI-E08 a rejected order explains why it cannot be resubmitted; DELE
   await expect(page.getByTestId('pur-order-row-1')).toHaveCount(0);
   await expect(page.getByTestId('pur-order-table')).toContainText('No purchase orders yet.');
   await capture(page, 'deleted-light-en');
+});
+
+test('PUR-PO-UI-E18 a 409 / status 422 re-read keeps the list row in step with the saved order (WU-PUR-PO-ROW-SYNC)', async ({ page, pageErrors }) => {
+  pageErrors.allow(/Failed to load resource: the server responded with a status of (409|422)/);
+  const backend = await mockOrder(page, 'Draft');
+  await openOrder(page);
+  await expect(page.getByTestId('pur-order-row-1')).toContainText('草稿');
+  // Someone else submitted it meanwhile: the server is already PendingApproval v4.
+  backend.next = { status: 409, body: { errorCode: 'COMMON.CONCURRENCY.CONFLICT' }, apply: o => { o.status = 'PendingApproval'; o.version = 4; } };
+  await page.getByTestId('pur-order-submit').click();
+  await page.getByRole('dialog').getByRole('button', { name: '送審', exact: true }).click();
+  await expect(page.getByTestId('pur-order-action-error')).toBeVisible();
+  await expect(page.getByTestId('pur-order-detail-status')).toHaveText('待審批');
+  await expect(page.getByTestId('pur-order-row-1')).toContainText('待審批');
+  await expect(page.getByTestId('pur-order-row-1')).not.toContainText('草稿');
+  expect(backend.order).toMatchObject({ status: 'PendingApproval', version: 4 });
+  await capture(page, 'conflict-row-sync-light-zh-Hant');
+  await chooseTheme(page, 'dark'); await capture(page, 'conflict-row-sync-dark-zh-Hant');
+  await chooseTheme(page, 'light');
+
+  // Approved meanwhile, then cancelled by someone else: CANCEL gets 422 NOT_CANCELLABLE and the row follows the re-read.
+  backend.order.status = 'Approved'; backend.order.version = 5;
+  await page.getByTestId('pur-order-close').click();
+  await page.reload();
+  await page.getByRole('button', { name: 'PO-2026-1' }).click();
+  await expect(page.getByTestId('pur-order-row-1')).toContainText('已核准');
+  backend.next = { status: 422, body: { errorCode: 'PUR.ORDER.NOT_CANCELLABLE' }, apply: o => { o.status = 'Cancelled'; o.version = 6; } };
+  await page.getByTestId('pur-order-cancel').click();
+  await page.getByTestId('pur-order-cancel-reason').fill('供應商停產');
+  await page.getByTestId('pur-order-cancel-confirm').click();
+  await page.getByRole('dialog').getByRole('button', { name: '取消訂單', exact: true }).click();
+  await expect(page.getByTestId('pur-order-action-error')).toContainText('只有已核准的訂單可以取消');
+  await expect(page.getByTestId('pur-order-detail-status')).toHaveText('已取消');
+  await expect(page.getByTestId('pur-order-row-1')).toContainText('已取消');
+  // The CANCEL carried the version the screen showed; nothing else was posted.
+  expect(backend.posts.at(-1)).toEqual({ path: '/api/v1/pur/purchase-orders/1/cancel', body: { version: 5, reason: '供應商停產' } });
+  await chooseLanguage(page, 'en');
+  await expect(page.getByTestId('pur-order-row-1')).toContainText('Cancelled');
+  await capture(page, 'status-refused-row-sync-light-en');
 });
