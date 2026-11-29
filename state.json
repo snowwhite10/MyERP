@@ -3,10 +3,10 @@
     "project": "MyERP",
     "status": "IN_PROGRESS",
     "phase": "P1",
-    "currentModule": "INV",
-    "currentWorkUnit": "WU-INV-015b",
-    "lastCompletedWorkUnit": "WU-INV-015b",
-    "nextAction": "第一期衝刺次序 7：WU-FI-003b（PUR 三單比對 POST 與 FI 公開契約同交易整合；依賴 003a、PUR-008a 皆已 DONE）。先核對 PUR-008b 已實作的 POST /api/v1/pur/invoices/{id}/post 與 FI 應付來源，若 003b 範圍已被 008b 覆蓋，比照本輪 015b 補缺口後結案，否則實作；之後 003c。PUR 父項已於 2026-11-30 結清，PUR 只剩 009（依賴 P0-015/016 BLOCKED）與 P3 INV-UX-P3b（待 FI-003c）。FI-006a／007a 子項依賴 deferredVerifications，不可單獨挑；P3 WU-SYS-CONFLICT-MSG 可排後。",
+    "currentModule": "FI",
+    "currentWorkUnit": "WU-FI-003b",
+    "lastCompletedWorkUnit": "WU-FI-003b",
+    "nextAction": "第一期衝刺次序 7 後半：WU-FI-003c（應付來源公司範圍唯讀 API、Swagger、三語亮暗追溯畫面及 Playwright QA；003b 已於 2026-11-30 結案）。實作時分配 REQ_IO_A；可參考 FI-002c2 銷售來源追溯畫面（介面 6.31）版型與 PUR-INV-REAL-007 已建好的真實 API 過帳資料；畫面與已保存 PUR/FI/GL 資料雙斷言。003c 完成後解鎖 P3 WU-PUR-INV-UX-P3b。FI-006a／007a 子項依賴 deferredVerifications，不可單獨挑；P3 WU-SYS-CONFLICT-MSG、WU-P0-CLOCK-PRECISION 可排後。",
     "modules": {
         "SYS": "DONE",
         "MD": "DONE",
@@ -78,6 +78,7 @@
         "WU-PUR-005f3e2": 0,
         "WU-PUR-PO-ROW-SYNC": 0,
         "WU-INV-NRSEED": 0,
+        "WU-FI-003b": 0,
         "WU-INV-015b": 0
     },
     "blockedWorkUnits": [
@@ -150,5 +151,5 @@
         "consecutiveRoundsWithoutIdea": 0
     },
     "lastSuccessfulPush": "2026-11-30T04:48:58+08:00",
-    "updatedAt": "2026-11-30T04:48:58+08:00"
+    "updatedAt": "2026-11-30T05:18:08+08:00"
 }

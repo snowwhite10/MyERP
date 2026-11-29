@@ -157,7 +157,9 @@ public sealed class PurchaseInvoicePostService(RequisitionCompanyAccess access,
                 row.PostedInvoiced = change.TargetInvoiced;
             }
             invoice.Status = PurchaseInvoiceStatus.Posted;
-            invoice.PostedAt = clock.LocalNow;
+            // posted_at is datetime2(6): round down to whole microseconds so the response equals the saved value.
+            var now = clock.LocalNow;
+            invoice.PostedAt = now.AddTicks(-(now.Ticks % 10));
             invoice.PostedFromVersion = invoice.Version;
             invoice.FiPurchaseSourceId = receipt.PurchaseSourceId;
             invoice.FiPayableId = receipt.PayableId;

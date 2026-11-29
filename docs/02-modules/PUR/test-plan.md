@@ -2065,6 +2065,7 @@ WU-PUR-005f2a2 阻擋核對（2026-10-23T11:17:26+08:00）：按 `myerp-test-sce
 | PUR-POST-106 | 併發／版本 | 同時送版本 2（目前）與版本 1（過期）：不論誰先取鎖，版本 2 Posted、版本 1 409；FI 各 1。 | I | BR-PUR-043 | PASS |
 | PUR-POST-107 | 併發 | 三個不加鎖同時 POST：恰一個 Posted，其餘只可為 replayed（同參照）或 409；FI 各 1。 | I | BR-PUR-043 | PASS |
 | PUR-POST-108 | 讀取 | 明細 GET：Matched 時過帳時間與 FI 三參照為 null，過帳後與 POST 回應一致。 | I | REQ_IO_A4.19.9 | PASS |
+| PUR-POST-109 | 邊界（時間精度） | 時鐘帶 100ns 精度時，首次 POST 回應的過帳時間取整到微秒，等於 datetime2(6) 保存值與重放結果（WU-FI-003b 發現，先紅後綠）。另見 FI test-plan FI-PUR-HTTP-001／002 真實 HTTP 過帳。 | I | REQ_IO_A4.19.9 | PASS |
 | PUR-INV-UI-020／020b | 權限／狀態 | 只有 Matched＋PUR.INVOICE.POST 顯示過帳；Draft、Posted、無權限不顯示；未過帳無財務參照。 | U | REQ_IO_A4.19.8 | PASS |
 | PUR-INV-UI-021 | 正常 | 取消確認不送；確認帶發票號／金額／幣別；處理中停用＋aria-busy；送版本、空 body；成功訊息帶應付／傳票 ID；列狀態更新；明細 Posted 顯示參照與過帳時間、不再有按鈕。 | U | REQ_IO_A4.19.8～9 | PASS |
 | PUR-INV-UI-022 | 重放 | replayed=true 顯示「先前已過帳、未重複寫入」。 | U | REQ_IO_A4.19.8 | PASS |
