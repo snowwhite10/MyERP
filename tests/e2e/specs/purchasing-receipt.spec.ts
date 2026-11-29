@@ -1,6 +1,6 @@
 import { mkdir, readFile } from 'node:fs/promises';
 import type { Page, Route } from '@playwright/test';
-import { chooseLanguage, chooseTheme, expect, test } from '../support/fixtures';
+import { chooseLanguage, chooseTheme, E2E_AUTHORIZATION, expect, test } from '../support/fixtures';
 
 /**
  * 介面 4.4 採購收貨列表／詳情／CSV／列印（WU-PUR-007e1）：模擬後端；CSV 表頭／狀態與 PurchaseReceiptCsv 三語一致。
@@ -42,7 +42,7 @@ const csvReply = (lines: number, count = String(lines)): Reply => (route, langua
   route.fulfill({ status: 200, headers: { 'Content-Type': 'text/csv; charset=utf-8', 'X-Export-Row-Count': count,
     'Content-Language': language, 'Content-Disposition': 'attachment; filename="purchase-receipts.csv"' }, body: csv(language, lines) });
 
-interface Backend { list: object[]; listStatus: number; detail: () => { status: number; body: object }; exports: URL[]; lists: URL[]; details: number }
+interface Backend { list: object[]; listStatus: number; listAbort?: boolean; detail: () => { status: number; body: object }; exports: URL[]; lists: URL[]; details: number }
 async function mockReceipts(page: Page, reply: Reply = csvReply(1)): Promise<Backend> {
   const backend: Backend = { list: [row(1), row(2, 'PendingApproval', null), row(3, 'Draft'), row(4, 'Rejected')], listStatus: 200,
     detail: () => ({ status: 200, body: detail() }), exports: [], lists: [], details: 0 };
@@ -54,6 +54,7 @@ async function mockReceipts(page: Page, reply: Reply = csvReply(1)): Promise<Bac
     }
     if (/\/purchase-receipts\/\d+$/.test(url.pathname)) { backend.details++; const d = backend.detail(); return route.fulfill({ status: d.status, json: d.body }); }
     backend.lists.push(url);
+    if (backend.listAbort) return route.abort('timedout');
     if (backend.listStatus !== 200) return route.fulfill({ status: backend.listStatus, json: { traceId: 'gr-list-trace' } });
     return route.fulfill({ json: { items: backend.list, totalCount: backend.list.length, page: 1, pageSize: 20 } });
   });
@@ -239,4 +240,72 @@ test('PUR-RECV-UI-E05 print re-reads the saved detail each time and never prints
   await expect(page.getByTestId('pur-receipt-detail')).toHaveCount(0);
   await expect(page.getByTestId('pur-receipt-row-1')).toHaveCount(0);
   expect(await printed(page)).toBe(1);
+});
+
+test('PUR-RECV-UI-E12 a list read that times out says the server could not be reached; empty and no-result states in every language and dark mode', async ({ page, pageErrors }) => {
+  pageErrors.allow(/net::ERR_/);
+  const backend = await mockReceipts(page);
+  backend.listAbort = true;
+  await page.goto('/pur/purchase-receipts');
+  await expect(page.getByTestId('pur-receipt-error')).toContainText('無法連線到伺服器');
+  await expect(page.getByTestId('pur-receipt-table')).toContainText('無法載入採購收貨單');
+  await expect(page.getByTestId('pur-receipt-export')).toBeDisabled();
+  await capture(page, 'timeout-light-zh-Hant');
+  await chooseTheme(page, 'dark'); await capture(page, 'timeout-dark-zh-Hant');
+  backend.listAbort = false; backend.list = [];
+  await page.getByTestId('pur-receipt-search').click();
+  await expect(page.getByTestId('pur-receipt-error')).toHaveCount(0);
+  await expect(page.getByTestId('pur-receipt-table')).toContainText('尚未有採購收貨單');
+  await capture(page, 'empty-dark-zh-Hant');
+  await chooseLanguage(page, 'zh-Hans');
+  await expect(page.getByTestId('pur-receipt-table')).toContainText('尚未有采购收货单');
+  await capture(page, 'empty-dark-zh-Hans');
+  await chooseTheme(page, 'light'); await chooseLanguage(page, 'en');
+  await expect(page.getByTestId('pur-receipt-table')).toContainText('No purchase receipts yet');
+  await expect(page.getByTestId('pur-receipt-export-hint')).toContainText('There are no purchase receipts yet, so there is nothing to export.');
+  await capture(page, 'empty-light-en');
+  await page.getByTestId('pur-receipt-status').selectOption('Rejected');
+  await page.getByTestId('pur-receipt-search').click();
+  expect(backend.lists.at(-1)!.searchParams.get('status')).toBe('Rejected');
+  await expect(page.getByTestId('pur-receipt-table')).toContainText('No purchase receipts match these filters.');
+  await capture(page, 'no-results-light-en');
+  await chooseTheme(page, 'dark'); await capture(page, 'no-results-dark-en');
+});
+
+test.describe('PUR-RECV-UI-E13 without PUR.RECEIPT.VIEW', () => {
+  test.use({ authorization: { ...E2E_AUTHORIZATION, isFullAccess: false, permissions: [] } });
+  test('shows the forbidden page and never requests the list', async ({ page }) => {
+    const backend = await mockReceipts(page);
+    await page.goto('/pur/purchase-receipts');
+    await expect(page.getByTestId('error-page-403')).toBeVisible();
+    expect(backend.lists).toHaveLength(0);
+    await capture(page, 'forbidden-light-zh-Hant');
+    await chooseTheme(page, 'dark'); await capture(page, 'forbidden-dark-zh-Hant');
+  });
+});
+
+test.describe('PUR-RECV-UI-E14 a reader with PUR.RECEIPT.VIEW only', () => {
+  test.use({ authorization: { ...E2E_AUTHORIZATION, isFullAccess: false, permissions: [{ code: 'PUR.RECEIPT.VIEW', dataScope: 'Company' }] } });
+  test('sees saved data, no create / export / edit / submit / delete, the order filter explains why; the new form is forbidden', async ({ page }) => {
+    const backend = await mockReceipts(page);
+    backend.detail = () => ({ status: 200, body: detail('L-2026-11', 'Draft') });
+    await page.goto('/pur/purchase-receipts');
+    await expect(page.getByTestId('pur-receipt-row-3')).toBeVisible();
+    await expect(page.getByTestId('pur-receipt-new')).toHaveCount(0);
+    await expect(page.getByTestId('pur-receipt-export')).toHaveCount(0);
+    await expect(page.getByTestId('pur-receipt-order-choose')).toHaveCount(0);
+    await expect(page.getByTestId('pur-receipt-order-hint')).toHaveText('選擇採購單需要檢視採購單的權限；可改從採購單開啟本列表。');
+    await page.getByRole('button', { name: 'GR-2026-3' }).click();
+    await expect(page.getByTestId('pur-receipt-detail')).toBeVisible();
+    for (const action of ['edit', 'submit', 'delete']) await expect(page.getByTestId(`pur-receipt-${action}`)).toHaveCount(0);
+    await expect(page.getByTestId('pur-receipt-print')).toBeEnabled();
+    await capture(page, 'read-only-light-zh-Hant');
+    await chooseTheme(page, 'dark'); await capture(page, 'read-only-dark-zh-Hant');
+    await chooseLanguage(page, 'en');
+    await expect(page.getByTestId('pur-receipt-order-hint')).toHaveText('Choosing an order requires permission to view purchase orders; open this list from a purchase order instead.');
+    await capture(page, 'read-only-dark-en');
+    await page.goto('/pur/purchase-receipts/new');
+    await expect(page.getByTestId('error-page-403')).toBeVisible();
+    await capture(page, 'new-forbidden-dark-en');
+  });
 });

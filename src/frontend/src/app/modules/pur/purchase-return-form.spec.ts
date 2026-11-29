@@ -270,6 +270,28 @@ describe('PUR-RET-UI 介面 4.17 create form (WU-PUR-007e5b)', () => {
     expect(ctx.form.draft.purchaseOrderId).toBeNull();
   });
 
+  it('PUR-RET-UI-021 a 500 or a lost connection never claims nothing changed: the result is unknown, check the list before saving again', async () => {
+    granted = ['PUR.RETURN.CREATE'];
+    const ctx = await withOrder();
+    ctx.form.draft.businessDate = '2028-02-29';
+    ctx.form.draft.lines[0].quantity = '1';
+    const unknown = 'Could not confirm whether the purchase return was saved. Check the purchase return list before saving again.';
+    ctx.form.save();
+    ctx.http.expectOne(isPost).flush(JSON.stringify({ traceId: 'rt-500' }), { status: 500, statusText: 'Error' });
+    await ctx.refresh();
+    expect(ctx.text('pur-rt-form-error')).toContain('rt-500');
+    expect(ctx.text('pur-rt-form-error')).toContain(unknown);
+    expect(ctx.text('pur-rt-form-error')).not.toContain('nothing changed');
+    ctx.form.save();
+    ctx.http.expectOne(isPost).error(new ProgressEvent('timeout'), { status: 0, statusText: 'Unknown Error' });
+    await ctx.refresh();
+    expect(ctx.text('pur-rt-form-error')).toContain('Unable to reach the server');
+    expect(ctx.text('pur-rt-form-error')).toContain(unknown);
+    expect(ctx.text('pur-rt-form-error')).not.toContain('nothing changed');
+    expect(ctx.form.draft.lines[0].quantity).toBe('1');
+    expect(success).not.toHaveBeenCalled();
+  });
+
   it('PUR-RET-UI-020 changing the order after typing asks first; cancel keeps everything; an order 422 explains; company switch clears', async () => {
     const ctx = await withOrder();
     ctx.form.draft.lines[1].lots[0].quantity = '1';

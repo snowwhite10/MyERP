@@ -8,7 +8,7 @@ import { chooseLanguage, chooseTheme, expect, test } from '../support/fixtures';
  */
 type Status = 'Draft' | 'Rejected' | 'PendingApproval' | 'Posted';
 interface Backend { posts: any[]; puts: { version: string | null; body: any }[]; saved: number; status: Status; version: number;
-  next: { status: number; body: object } | null }
+  next: { status: number; body: object } | null; abortNext?: boolean }
 
 const ORDER = { id: 40, documentNo: 'PO-202802-0040', businessDate: '2028-02-01', supplierId: 5, supplierCode: 'SUP5', supplierName: '大同五金',
   currency: 'USD', returnableLineCount: 3 };
@@ -53,6 +53,7 @@ async function mockBackend(page: Page, status: Status = 'Rejected'): Promise<Bac
     const reply = () => { const r = backend.next; backend.next = null; return r; };
     if (request.method() === 'POST') {
       backend.posts.push(request.postDataJSON());
+      if (backend.abortNext) { backend.abortNext = false; return route.abort('timedout'); }
       const r = reply(); if (r) return route.fulfill({ status: r.status, json: r.body });
       backend.saved++; backend.status = 'Draft'; backend.version = 1;
       return route.fulfill({ status: 201, json: detail() });
@@ -177,6 +178,9 @@ test('PUR-RET-UI-E10 validation, a quantity refusal naming the receipt line and 
   backend.next = { status: 500, body: { traceId: 'rt-trace-500' } };
   await form.getByTestId('pur-rt-form-save').click();
   await expect(form.getByTestId('pur-rt-form-error')).toContainText('rt-trace-500');
+  // 5xx 可能發生在提交之後：不得說「沒有任何變更」，改請用戶先核對列表（ADR-235）。
+  await expect(form.getByTestId('pur-rt-form-error')).toContainText('無法確認採購退貨是否已儲存。請先到採購退貨列表核對，再決定是否重新儲存。');
+  await expect(form.getByTestId('pur-rt-form-error')).not.toContainText('沒有任何變更');
   await capture(page, '4.17-500-light-zh-Hant');
   expect(backend.posts).toHaveLength(2);
   expect(backend.saved).toBe(0);
@@ -214,4 +218,31 @@ test('PUR-RET-UI-E11 Revise a rejected return from its detail: saved lot pick ke
   expect(backend.puts[1].body.lines.map((l: any) => [l.lineNumber, l.receiptLineId, l.quantity, l.warehouseId])).toEqual([[1, 502, '2.5', null], [2, 501, '1', null]]);
   expect(backend.puts[1].body.lines[0].tracking).toEqual([{ lotNo: 'L-2028-01', quantity: '2.5' }]);
   expect(backend.saved).toBe(1);
+});
+
+test('PUR-RET-UI-E12 a save that times out says the server could not be reached and that the result is unknown; the input is kept', async ({ page, pageErrors }) => {
+  pageErrors.allow(/net::ERR_/);
+  const backend = await mockBackend(page);
+  await page.goto('/pur/purchase-returns/new');
+  const form = page.getByTestId('pur-rt-form');
+  await pick(page, form.getByTestId('pur-rt-form-order'), 40);
+  await form.getByTestId('pur-rt-form-date').fill('2028-02-29');
+  await form.getByTestId('pur-rt-form-quantity-0').fill('2');
+  backend.abortNext = true;
+  await form.getByTestId('pur-rt-form-save').click();
+  await expect(form.getByTestId('pur-rt-form-error')).toContainText('無法連線到伺服器');
+  await expect(form.getByTestId('pur-rt-form-error')).toContainText('無法確認採購退貨是否已儲存。請先到採購退貨列表核對，再決定是否重新儲存。');
+  await expect(form.getByTestId('pur-rt-form-error')).not.toContainText('沒有任何變更');
+  await expect(form.getByTestId('pur-rt-form-quantity-0')).toHaveValue('2');
+  await expect(page).toHaveURL(/\/new$/);
+  expect(backend.posts).toHaveLength(1);
+  expect(backend.saved).toBe(0);
+  await capture(page, '4.17-timeout-light-zh-Hant');
+  await chooseTheme(page, 'dark'); await capture(page, '4.17-timeout-dark-zh-Hant');
+  await chooseLanguage(page, 'zh-Hans');
+  await expect(form.getByTestId('pur-rt-form-error')).toContainText('无法确认采购退货是否已保存');
+  await capture(page, '4.17-timeout-dark-zh-Hans');
+  await chooseTheme(page, 'light'); await chooseLanguage(page, 'en');
+  await expect(form.getByTestId('pur-rt-form-error')).toContainText('Could not confirm whether the purchase return was saved.');
+  await capture(page, '4.17-timeout-light-en');
 });

@@ -4,9 +4,9 @@
     "status": "IN_PROGRESS",
     "phase": "P1",
     "currentModule": "PUR",
-    "currentWorkUnit": "WU-PUR-007e7b",
-    "lastCompletedWorkUnit": "WU-PUR-007e7b",
-    "nextAction": "做 WU-PUR-007e6b（P1）：介面 4.4～4.6、4.16～4.18 模擬後端逐態截圖，只補缺的狀態——空列表／搜尋無結果、403、逾時／500 traceId、停用按鈕原因、zh-Hans／en、深色；重用 tests/e2e/specs/purchasing-receipt*.spec.ts 與 purchasing-return*.spec.ts 的 page.route 模擬（007e7b 已加 supplierCode／Name 等名稱欄位與採購單篩選選擇視窗 testid pur-receipt-order-choose／pur-return-order-choose），先盤點 tests/qa/PUR/screenshots 已有 4.4-*／4.16-*／4.5-*／4.17-* 檔名找缺口，跑 myerp-ux-review 並把結果寫入 test-plan。完成後 PUR 剩 008 系列與模組 QA。",
+    "currentWorkUnit": "WU-PUR-007e6b",
+    "lastCompletedWorkUnit": "WU-PUR-007e6b",
+    "nextAction": "做 WU-PUR-008c2（P1，介面 4.20／4.21 發票建立／修訂頁）：先盤點 PUR 發票來源選項 GET（Approved 訂單、Posted 收貨行、可開票量）是否已存在（src/backend 的 PurchaseInvoice* 控制器／服務、docs/02-modules/PUR/api.md）；不存在就按 90 分鐘邊界拆 008c2a 後端選項 API（真實 SQL＋受權 HTTP 先紅後綠）／008c2b 前端頁面，本輪只做 008c2a。另有 P2 WU-PUR-SAVE-UNKNOWN-PO（4.2 採購單表單比照 ADR-235）可在 P1 之後做。",
     "modules": {
         "SYS": "DONE",
         "MD": "DONE",
@@ -26,7 +26,7 @@
     },
     "idCounters": {
         "REQ_DS43": 225,
-        "ADR": 234,
+        "ADR": 235,
         "nextSrsModuleNo": 17
     },
     "workUnitAttempts": {
@@ -69,7 +69,8 @@
         "WU-PUR-007e5b": 0,
         "WU-PUR-007e6a": 0,
         "WU-PUR-007e7a": 0,
-        "WU-PUR-007e7b": 0
+        "WU-PUR-007e7b": 0,
+        "WU-PUR-007e6b": 0
     },
     "blockedWorkUnits": [
         "WU-P0-015",
@@ -141,5 +142,5 @@
         "consecutiveRoundsWithoutIdea": 0
     },
     "lastSuccessfulPush": "2026-11-29T11:30:54+08:00",
-    "updatedAt": "2026-11-29T11:30:54+08:00"
+    "updatedAt": "2026-11-29T11:47:52+08:00"
 }

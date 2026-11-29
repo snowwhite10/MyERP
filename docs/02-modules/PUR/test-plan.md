@@ -2162,3 +2162,19 @@ UX 審查（12 張真實截圖）：P2 1——4.4／4.16 列表與詳情以供�
 | PUR-NAME-UI-NA | 匯入／批次／409／422 | 本切片只改顯示與篩選，無寫入；動作狀態沿用 007e2／007e5 測試並重跑通過。 | — | — | 不適用 |
 
 UX 審查（myerp-ux-review）：檢視 4.4／4.16 選擇視窗、亮暗三語詳情與列表截圖；P1 0、P2 0；P3 1——篩選顯示框過長單號被截斷無完整文字，已加 title 修正；詳情窄欄名稱換行屬可接受。web-design-guidelines：其他項目符合（標籤、按鈕、tabular-nums、「…」）。
+
+### WU-PUR-007e6b 介面 4.4～4.6、4.16～4.18 模擬後端逐態截圖補缺（ADR-235，2026-11-29T11:46:48+08:00）
+
+執行：前端 `ng test`（175 檔／1448 通過；新增 2 案例先紅後綠）、`ng build` 通過；模擬 E2E purchasing-receipt／return 列表＋動作＋表單 30/30（新增 8）。盤點既有 4.4-*／4.5-*／4.6-*／4.16-*／4.17-*／4.18-* 截圖後只補缺口：逾時、無權限、唯讀、空列表／無結果的深色與 zh-Hans／en、表單儲存逾時。
+
+| ID | 類別 | 情境與預期 | 層級 | 追溯 | 結果 |
+|---|---|---|---|---|---|
+| PUR-RECV-UI-E12／PUR-RET-UI-E12（列表） | 錯誤／空狀態 | 列表讀取逾時：顯示「無法連線到伺服器」、表格「無法載入…」、匯出停用並說明；重搜後空列表 zh-Hant／zh-Hans 深色、en 淺色，匯出提示說明原因；狀態篩選無結果 en 亮暗，請求帶 status=Rejected。 | E | MASTER_PROMPT 20.1／20.2 | PASS |
+| PUR-RECV-UI-E13／PUR-RET-UI-E13 | 權限 | 無 PUR.RECEIPT／RETURN.VIEW：顯示 403 頁，列表 API 0 次請求（亮暗）。 | E | REQ_IO_A4.4／A4.16 | PASS |
+| PUR-RECV-UI-E14／PUR-RET-UI-E14 | 權限／停用原因 | 只有 VIEW：無新增、匯出、修改、送審、刪除；列印可用；採購單篩選無「選擇…」並以 zh-Hant／en 說明原因；直接開 /new 顯示 403。 | E | ADR-234 | PASS |
+| PUR-RECV-UI-023／PUR-RET-UI-021 | 錯誤 | 儲存回 500 或連線中斷（status 0）：顯示 traceId／網路訊息＋「無法確認是否已儲存，請先到列表核對」，不再說「沒有任何變更」；輸入保留、無成功提示。 | U | ADR-235 | 先紅後綠 PASS |
+| PUR-RECV-UI-E12／PUR-RET-UI-E12（表單） | 錯誤 | 儲存逾時（route.abort timedout）：同上訊息三語亮暗；POST 1 次、保存 0 筆、仍在 /new、數量保留。 | E | ADR-235 | PASS |
+| PUR-RECV-UI-E10／PUR-RET-UI-E10 補 | 錯誤 | 500 截圖同時斷言「無法確認…」且不含「沒有任何變更」。 | E | ADR-235 | PASS |
+| 4.6／4.18 403 | 權限 | 修訂路由 /:id/edit 與 /new 共用 permissionGuard(EDIT／CREATE)，與 /new 403 同一元件；不重複截圖。 | — | — | 不適用 |
+
+UX 審查（myerp-ux-review）：新增 34 張截圖，親眼檢視 4.4-timeout-light-zh-Hant、4.4-read-only-light-zh-Hant、4.5-timeout-light-zh-Hant、4.16-read-only-dark-en、4.16-forbidden-dark-zh-Hant、4.16-no-results-dark-en、4.17-timeout-dark-zh-Hans（其餘為同版面的語言／主題變體，由斷言覆蓋文字）。P1 0；P2 1——儲存逾時／500 誤稱「沒有任何變更」（20.1），本單元修正（ADR-235）；同類問題在 4.2 採購單表單列 WU-PUR-SAVE-UNKNOWN-PO（P2）。P3 0。web-design-guidelines：錯誤訊息附下一步、共用錯誤元件 aria-live="polite"，通過。

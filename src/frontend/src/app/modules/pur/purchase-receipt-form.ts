@@ -557,7 +557,9 @@ export class PurchaseReceiptForm implements HasUnsavedChanges {
       this.lineRefusal.set(row ?? null);
       details.push(t('pur.receipt.form.refusedLine', { line: row ? (this.optionOf(row)?.lineNo ?? lineNo) : lineNo }));
     }
-    details.push(t('pur.receipt.form.notSaved'));
+    // A lost connection or a 5xx may come after the commit: never claim nothing changed (MASTER_PROMPT 20.1, ADR-235).
+    const unknown = error instanceof HttpErrorResponse && (error.status === 0 || error.status >= 500);
+    details.push(t(unknown ? 'pur.receipt.form.saveUnknown' : 'pur.receipt.form.notSaved'));
     this.error.set(key); this.errorTrace.set(apiErrorTraceId(error));
     this.errorDetails.set(details); this.serverFieldErrors.set(inline);
   }

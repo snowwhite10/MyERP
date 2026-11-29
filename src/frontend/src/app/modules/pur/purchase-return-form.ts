@@ -559,7 +559,9 @@ export class PurchaseReturnForm implements HasUnsavedChanges {
       details.push(t('pur.return.form.refusedLines', { lines: refused.length ? refused.map(r => this.rowLabel(r)).join(', ') : failure.lineNos.join(', ') }));
     }
     this.shortages.set(new Map(failure.shortages.map(s => [s.receiptLineId, { requested: s.requested, returnable: s.returnable }])));
-    details.push(t('pur.return.form.notSaved'));
+    // A lost connection or a 5xx may come after the commit: never claim nothing changed (MASTER_PROMPT 20.1, ADR-235).
+    const unknown = error instanceof HttpErrorResponse && (error.status === 0 || error.status >= 500);
+    details.push(t(unknown ? 'pur.return.form.saveUnknown' : 'pur.return.form.notSaved'));
     this.error.set(key); this.errorTrace.set(apiErrorTraceId(error));
     this.errorDetails.set(details); this.serverFieldErrors.set(inline);
   }
