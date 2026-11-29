@@ -4,9 +4,9 @@
     "status": "IN_PROGRESS",
     "phase": "P1",
     "currentModule": "PUR",
-    "currentWorkUnit": "WU-PUR-SAVE-UNKNOWN-PO",
-    "lastCompletedWorkUnit": "WU-PUR-SAVE-UNKNOWN-PO",
-    "nextAction": "做 WU-PUR-008c2c（P2，真實 API 採購發票建立／修訂表單 Playwright：先跑一次記憶體守衛，PASS 才執行 Invoke-RealApiE2E.ps1 指定新 spec real-api-purchase-invoice-form（建立→修訂→送審資料核對 SQL）；守衛 DEFER 則依第 1 節移入 deferredVerifications 後改做 P3 WU-PUR-INV-UX-P3：介面 4.19 採購發票列表供應商／採購單欄只顯示 ID，改顯示代碼·名稱／單號（讀 list API 是否已有欄位，無則補後端 DTO＋測試先行），三語、Vitest、模擬 E2E 截圖亮暗）。",
+    "currentWorkUnit": "WU-PUR-008c2c",
+    "lastCompletedWorkUnit": "WU-PUR-008c2c",
+    "nextAction": "做 P3 WU-PUR-INV-UX-P3（供應商／採購單部分）：介面 4.19 採購發票列表與明細的供應商、採購單欄只顯示 ID，改顯示供應商代碼·名稱與採購單單號（先讀 GET /api/v1/pur/invoices 列表／明細 DTO 是否已有欄位，無則測試先行補後端 DTO（參照 008c2a PurchaseInvoiceOptionService 以 ISupplierSelectionOptions 取名稱）＋真實 SQL／HTTP 測試），三語 i18n、Vitest、模擬 E2E 截圖亮暗與 UX 審查；FI 應付／傳票連結部分待 FI AP 明細頁，保留在 backlog。",
     "modules": {
         "SYS": "DONE",
         "MD": "DONE",
@@ -73,7 +73,8 @@
         "WU-PUR-007e6b": 0,
         "WU-PUR-008c2a": 0,
         "WU-PUR-008c2b": 0,
-        "WU-PUR-SAVE-UNKNOWN-PO": 0
+        "WU-PUR-SAVE-UNKNOWN-PO": 0,
+        "WU-PUR-008c2c": 0
     },
     "blockedWorkUnits": [
         "WU-P0-015",
@@ -145,5 +146,5 @@
         "consecutiveRoundsWithoutIdea": 0
     },
     "lastSuccessfulPush": "2026-11-29T12:42:09+08:00",
-    "updatedAt": "2026-11-29T12:42:09+08:00"
+    "updatedAt": "2026-11-29T12:52:05+08:00"
 }

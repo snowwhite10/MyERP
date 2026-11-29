@@ -1,5 +1,19 @@
 # PUR 測試計劃
 
+## WU-PUR-008c2c 真實 API 介面 4.20／4.21 發票建立／修訂（2026-11-29T12:51:01+08:00）
+
+來源：以 sqlcmd 安排本輪前綴的 Approved 採購單（兩行：1.005 TWD／5 %、12.345678 TWD／0 %，含單號與日期）與 Posted 收貨（10、5）（ADR-204；sqlcmd 預設 QUOTED_IDENTIFIER OFF，安排語句先 `SET QUOTED_IDENTIFIER ON` 以符合單號篩選唯一索引）；發票只經畫面寫入。`tests/e2e/specs/real-api-purchase-invoice-form.spec.ts`。
+
+| ID | 類別 | 情境／預期 | 層級 | 需求 | 結果 |
+|---|---|---|---|---|---|
+| PUR-INV-REAL-008 | 正常／邊界（四位捨入） | 列表「新增發票」→ 選擇視窗搜單號選單 → 供應商代碼·名稱、可開票摘要、訂單價稅預填；數量 3／2.5、第 2 行單價改 12.5 → 行金額「未稅 3.015 · 稅額 0.1508 · 含稅 3.1658」、含稅合計 34.4158；儲存成功訊息（2 行）、明細開啟為草稿。SQL：恰一張 Draft 版本 1，表頭 34.2650／0.1508／34.4158，兩行數量／單價／稅率／金額逐欄＝畫面；收貨 matched_reserved＋posted_invoiced 仍 0。 | E | REQ_IO_A4.20.1～4 | PASS（真實 API／SQL） |
+| PUR-INV-REAL-009 | 正常／邊界（半數遠離零） | 明細「修改」→ 4.21 標題含號碼、採購單鎖定、保存值回填；數量 4、單價回 12.345678 → 「未稅 30.8642」（30.864195 進位）、合計 35.0852；修改成功訊息。SQL：同一 ID、版本 +1、表頭 34.8842／0.2010／35.0852，兩行逐欄＝畫面；未預留。暗色截圖。 | E | REQ_IO_A4.21.1 | PASS |
+| PUR-INV-REAL-010 | 重複與衝突 | 同供應商以相同發票號再建立 → 號碼欄 409 文字「此供應商已有相同的發票號（包括已刪除的發票）…沒有儲存任何內容」、表單「未儲存，沒有任何變更」、聚焦號碼欄、仍在 /new 且輸入保留。SQL：發票表頭與明細與送出前完全相同。 | E | REQ_IO_A4.20.3 | PASS |
+| PUR-INV-REAL-011 | 權限 | viewer：列表 1 張、無「新增發票」；草稿明細無「修改」；直接開 /new、/{id}/edit 轉 /forbidden 且無表單；API order-options、/{id}/edit、POST 皆 403。SQL：viewer 未寫入任何發票。 | E | REQ_F4114.8.2 | PASS |
+| PUR-INV-REAL-NA2 | 不適用 | 版本 409、422 來源不足、500／逾時：真實環境無法穩定重現，由模擬 E2E E02～E04 與 008c2a／008b 整合測試覆蓋；跨公司由 008c2a PUR-INV-OPT 覆蓋；三語由模擬 E01／E03 覆蓋。 | - | - | 記錄 |
+
+執行記錄：2026-11-29T12:51+08:00；守衛 PASS（15.1 GiB）；首跑因 sqlcmd QUOTED_IDENTIFIER 令測試資料安排失敗（測試問題，非產品缺陷），修正後 `Invoke-RealApiE2E.ps1 -NoBuild -Specs specs/real-api-purchase-invoice-form` 4/4。截圖 `tests/qa/PUR/screenshots/4.20-real-*.png`、`4.21-real-*.png` 5 張經檢視無 P1／P2。
+
 ## WU-PUR-008c2b 介面 4.20／4.21 發票建立／修訂（2026-11-29T12:30:26+08:00，ADR-237）
 
 依 `myerp-test-scenarios`：`U` 為 Vitest（`purchase-invoice-form.spec.ts`），`E` 為模擬後端 Playwright（`purchasing-invoice-form.spec.ts`，畫面訊息＋後端收到／保存資料雙斷言）。不適用：匯入／檔案／部分成功（單張表單，無批次）；跨公司 403 由 008c2a 真實 HTTP 覆蓋，畫面僅驗公司切換清空。
