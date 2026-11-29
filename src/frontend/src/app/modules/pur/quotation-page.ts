@@ -16,6 +16,17 @@ import { HasUnsavedChanges } from '../../shared/document-page/unsaved-changes.gu
 import { validRequisitionDate } from './requisition.service';
 import { QuotationContext, QuotationDetail, QuotationDraft, QuotationQuery, QuotationStatus, QuotationSummary, RfqService, quotationFieldErrors } from './rfq.service';
 
+/** Explains why the currency select has no choice once the quote context has loaded. */
+export function currencyOptionReason(contextLoaded: boolean, count: number): string | null {
+  return contextLoaded && count === 0 ? 'pur.quotation.noCurrencies' : null;
+}
+/** Explains an empty input tax rate select; `loadedFor` is the quote date of the last completed lookup. */
+export function taxRateOptionReason(quoteDate: string, loadedFor: string | null, count: number): string | null {
+  if (count > 0) return null;
+  if (!quoteDate || !validRequisitionDate(quoteDate)) return 'pur.quotation.taxNeedsDate';
+  return loadedFor === quoteDate ? 'pur.quotation.noTaxRates' : null;
+}
+
 /** Interface 4.14: saved quotation summaries and immutable revision history. */
 @Component({
   selector: 'erp-quotation-page',
@@ -112,17 +123,25 @@ import { QuotationContext, QuotationDetail, QuotationDraft, QuotationQuery, Quot
             [(ngModel)]="line.unitPrice" (ngModelChange)="onDraftChanged()" [disabled]="saving()" [attr.data-testid]="'pur-quotation-price-' + index" /></label>
             @if (invalid('lines.' + index + '.unitPrice')) { <small role="alert">{{ fieldErrorKey('lines.' + index + '.unitPrice', 'pur.quotation.invalidPrice') | translate }}</small> }</div>
           <div><label>{{ 'pur.quotation.currency' | translate }} * <select [name]="'currency' + index"
-            [(ngModel)]="line.currencyCode" (ngModelChange)="onDraftChanged()" [disabled]="saving()" [attr.data-testid]="'pur-quotation-currency-' + index">
+            [(ngModel)]="line.currencyCode" (ngModelChange)="onDraftChanged()" [disabled]="saving()" [attr.data-testid]="'pur-quotation-currency-' + index"
+            [attr.aria-describedby]="currencyReason() ? 'quote-currency-reason-' + index : null">
             <option value="">{{ 'pur.quotation.chooseCurrency' | translate }}</option>
             @for (currency of currencies(); track currency.code) { <option [value]="currency.code">{{ currency.code }} · {{ currency.name }}</option> }
           </select></label>
-            @if (invalid('lines.' + index + '.currencyCode')) { <small role="alert">{{ fieldErrorKey('lines.' + index + '.currencyCode', 'pur.quotation.invalidCurrency') | translate }}</small> }</div>
+            @if (currencyReason(); as reason) { <small [class.reason]="!invalid('lines.' + index + '.currencyCode')"
+              [attr.role]="invalid('lines.' + index + '.currencyCode') ? 'alert' : null"
+              [id]="'quote-currency-reason-' + index" [attr.data-testid]="'pur-quotation-currency-reason-' + index">{{ reason | translate }}</small> }
+            @else if (invalid('lines.' + index + '.currencyCode')) { <small role="alert">{{ fieldErrorKey('lines.' + index + '.currencyCode', 'pur.quotation.invalidCurrency') | translate }}</small> }</div>
           <div><label>{{ 'pur.quotation.taxRate' | translate }} * <select [name]="'taxRate' + index"
-            [(ngModel)]="line.taxRateId" (ngModelChange)="onDraftChanged()" [disabled]="saving()" [attr.data-testid]="'pur-quotation-tax-' + index">
+            [(ngModel)]="line.taxRateId" (ngModelChange)="onDraftChanged()" [disabled]="saving()" [attr.data-testid]="'pur-quotation-tax-' + index"
+            [attr.aria-describedby]="taxReason(draft.quoteDate) ? 'quote-tax-reason-' + index : null">
             <option [ngValue]="null">{{ 'pur.quotation.chooseTaxRate' | translate }}</option>
             @for (rate of taxRates(); track rate.id) { <option [ngValue]="rate.id">{{ rate.code }} · {{ rate.name }} ({{ rate.ratePercent }}%)</option> }
           </select></label>
-            @if (invalid('lines.' + index + '.taxRateId')) { <small role="alert">{{ fieldErrorKey('lines.' + index + '.taxRateId', 'pur.quotation.invalidTax') | translate }}</small> }</div>
+            @if (taxReason(draft.quoteDate); as reason) { <small [class.reason]="!invalid('lines.' + index + '.taxRateId')"
+              [attr.role]="invalid('lines.' + index + '.taxRateId') ? 'alert' : null"
+              [id]="'quote-tax-reason-' + index" [attr.data-testid]="'pur-quotation-tax-reason-' + index">{{ reason | translate }}</small> }
+            @else if (invalid('lines.' + index + '.taxRateId')) { <small role="alert">{{ fieldErrorKey('lines.' + index + '.taxRateId', 'pur.quotation.invalidTax') | translate }}</small> }</div>
         </div> }
         <div class="actions"><button nz-button nzType="primary" type="button" (click)="save()" [disabled]="saving() || conflict()"
           data-testid="pur-quotation-save">{{ 'pur.quotation.save' | translate }}</button>
@@ -130,7 +149,7 @@ import { QuotationContext, QuotationDetail, QuotationDraft, QuotationQuery, Quot
       </section> }
       @if (success()) { <p role="status" class="success" data-testid="pur-quotation-success">{{ success()! | translate }}</p> }
     </section>`,
-  styles: `.quotes{display:grid;gap:16px;color:var(--erp-color-text)}header,.filters,.fields,.actions{display:flex;gap:8px;align-items:end;flex-wrap:wrap}h1{font-size:20px;margin:0;text-wrap:balance}.filters label,.fields label,.edit-line label{display:grid;gap:4px;font-size:12px}small{color:var(--erp-color-error-text);max-width:220px}.filters input,.filters select,.editor input,.editor select{min-height:32px;background:var(--erp-color-bg-container);color:var(--erp-color-text);border:1px solid var(--erp-color-border);border-radius:4px}.filters input[type=number]{width:120px}.fields select[name=quoteSupplier]{min-width:300px;max-width:100%}.detail,.editor{padding:16px;border:1px solid var(--erp-color-border);overflow-x:auto}.detail table{width:100%}.detail th,.detail td{padding:6px;text-align:left;border-bottom:1px solid var(--erp-color-border);font-variant-numeric:tabular-nums}.detail td{overflow-wrap:anywhere}.revision{margin-top:16px;border-top:1px solid var(--erp-color-border)}.revision th:nth-child(2),.revision td:nth-child(2){text-align:right}.edit-line{display:grid;grid-template-columns:130px repeat(3,minmax(130px,1fr));gap:12px;align-items:end;padding:8px;border-bottom:1px solid var(--erp-color-border)}.success{color:var(--erp-color-success)}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--erp-color-primary);outline-offset:2px}@media(max-width:700px){.edit-line{grid-template-columns:repeat(2,minmax(0,1fr))}}`,
+  styles: `.quotes{display:grid;gap:16px;color:var(--erp-color-text)}header,.filters,.fields,.actions{display:flex;gap:8px;align-items:end;flex-wrap:wrap}h1{font-size:20px;margin:0;text-wrap:balance}.filters label,.fields label,.edit-line label{display:grid;gap:4px;font-size:12px}small{color:var(--erp-color-error-text);max-width:220px}small.reason{color:var(--erp-color-text-secondary)}.filters input,.filters select,.editor input,.editor select{min-height:32px;background:var(--erp-color-bg-container);color:var(--erp-color-text);border:1px solid var(--erp-color-border);border-radius:4px}.filters input[type=number]{width:120px}.fields select[name=quoteSupplier]{min-width:300px;max-width:100%}.detail,.editor{padding:16px;border:1px solid var(--erp-color-border);overflow-x:auto}.detail table{width:100%}.detail th,.detail td{padding:6px;text-align:left;border-bottom:1px solid var(--erp-color-border);font-variant-numeric:tabular-nums}.detail td{overflow-wrap:anywhere}.revision{margin-top:16px;border-top:1px solid var(--erp-color-border)}.revision th:nth-child(2),.revision td:nth-child(2){text-align:right}.edit-line{display:grid;grid-template-columns:130px repeat(3,minmax(130px,1fr));gap:12px;align-items:start;padding:8px;border-bottom:1px solid var(--erp-color-border)}.edit-line>span{padding-top:28px}.success{color:var(--erp-color-success)}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--erp-color-primary);outline-offset:2px}@media(max-width:700px){.edit-line{grid-template-columns:repeat(2,minmax(0,1fr))}}`,
 })
 export class QuotationPage implements HasUnsavedChanges {
   private readonly api = inject(RfqService);
@@ -150,6 +169,8 @@ export class QuotationPage implements HasUnsavedChanges {
   readonly currencies = signal<QuotationContext['currencies']>([]);
   readonly taxRates = signal<QuotationContext['taxRates']>([]);
   readonly contextError = signal<string | null>(null);
+  /** Quote date whose input tax rates finished loading; null while loading, failed or reset. */
+  readonly taxRatesFor = signal<string | null>(null);
   readonly contextTraceId = signal<string | null>(null);
   readonly editor = signal<QuotationDraft | null>(null);
   readonly editId = signal<number | null>(null);
@@ -179,7 +200,7 @@ export class QuotationPage implements HasUnsavedChanges {
         ++this.listGeneration; ++this.detailGeneration;
         this.rows.set([]); this.total.set(0); this.detail.set(null); this.rfq.set(null); this.contextError.set(null);
         this.contextTraceId.set(null);
-        this.currencies.set([]); this.taxRates.set([]);
+        this.currencies.set([]); this.taxRates.set([]); this.taxRatesFor.set(null);
         this.editor.set(null); this.editId.set(null); this.editVersion = null; this.editBaseline = ''; this.saving.set(false); this.success.set(null);
         this.search();
       }
@@ -190,6 +211,10 @@ export class QuotationPage implements HasUnsavedChanges {
   @HostListener('window:beforeunload', ['$event']) beforeUnload(event: BeforeUnloadEvent): void {
     if (this.hasUnsavedChanges()) event.preventDefault();
   }
+  currencyReason(): string | null { return currencyOptionReason(!!this.rfq(), this.currencies().length); }
+  taxReason(quoteDate: string): string | null {
+    return taxRateOptionReason(quoteDate, this.taxRatesFor(), this.taxRates().length);
+  }
   invalid(path: string): boolean { return this.validation().includes(path); }
   fieldErrorKey(path: string, localKey: string): string {
     return this.serverValidation().includes(path) ? 'pur.quotation.serverFieldInvalid' : localKey;
@@ -198,12 +223,17 @@ export class QuotationPage implements HasUnsavedChanges {
   onQuoteDateChanged(date: string, clearRate = true): void {
     this.onDraftChanged();
     if (clearRate) this.editor()?.lines.forEach(line => { line.taxRateId = null; });
+    this.loadTaxRates(date);
+  }
+  /** Loads the input rates effective on the quote date without touching validation messages. */
+  private loadTaxRates(date: string): void {
+    this.taxRatesFor.set(null);
     if (!date || !validRequisitionDate(date)) { this.taxRates.set([]); return; }
     const current = this.listGeneration;
     this.taxRates.set([]);
     this.api.quotationContext(this.rfqId, date).subscribe({ next: context => {
       if (current !== this.listGeneration || this.editor()?.quoteDate !== date) return;
-      this.taxRates.set(context.taxRates);
+      this.taxRates.set(context.taxRates); this.taxRatesFor.set(date);
     }, error: error => { if (current === this.listGeneration && this.editor()?.quoteDate === date) {
       this.taxRates.set([]); this.showError(error); } } });
   }
@@ -258,10 +288,14 @@ export class QuotationPage implements HasUnsavedChanges {
   }
   private loadRfq(current: number): void {
     this.api.quotationContext(this.rfqId).subscribe({ next: context => { if (current === this.listGeneration) {
-      this.rfq.set(context.rfq); this.currencies.set(context.currencies); this.taxRates.set(context.taxRates);
-      this.contextError.set(null); this.contextTraceId.set(null); } },
+      this.rfq.set(context.rfq); this.currencies.set(context.currencies);
+      this.contextError.set(null); this.contextTraceId.set(null);
+      // 編輯中重新載入時保留報價日的稅率，不以預設日期的稅率覆蓋。
+      const date = this.editor()?.quoteDate;
+      if (date && validRequisitionDate(date)) this.loadTaxRates(date);
+      else { this.taxRates.set(context.taxRates); this.taxRatesFor.set(null); } } },
       error: error => { if (current === this.listGeneration) { this.rfq.set(null); this.currencies.set([]);
-        this.taxRates.set([]); this.contextError.set(error instanceof HttpErrorResponse && error.status === 404
+        this.taxRates.set([]); this.taxRatesFor.set(null); this.contextError.set(error instanceof HttpErrorResponse && error.status === 404
           ? 'pur.quotation.rfqContextUnavailable' : this.api.errorKey(error));
         this.contextTraceId.set(apiErrorTraceId(error)); } } });
   }

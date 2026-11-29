@@ -1398,3 +1398,11 @@ SQL 守衛 DEFER；沒有執行真實 SQL Up／Down、交易、HTTP 或競態驗
 - 修改：比照 ADR-235，status 0 或 ≥500 改附 `pur.order.form.saveUnknown`（三語）；其餘維持 notSaved。
 - 效果：Vitest PUR-PO-UI-026 與 024 補斷言先紅後綠；E2E E17 逾時、E10／E14 500 斷言通過；前端 1462/1462。
 - 審查：PUR 中附「未儲存、沒有變更」字句的表單（採購單、收貨、退貨、發票）現已全部區分結果不明；請購／詢價表單不附此字句，無同類問題。
+
+## 2026-11-29 WU-PUR-005f3e2 報價表單空選項原因、逾時與換公司
+
+- 問題：幣別／進項稅率 0 筆時，保存後欄位只說「請選擇有效的幣別／稅率」，用戶不知道是主檔沒資料還是報價日問題（MASTER_PROMPT 20.1）。修改：抽出純函式 `currencyOptionReason`／`taxRateOptionReason`，欄位旁顯示原因（未保存時為次要色提示，保存失敗後改 role=alert 錯誤），select 以 aria-describedby 連結；新增三語 i18n `noCurrencies`／`taxNeedsDate`／`noTaxRates`。
+- 防誤導：新增 `taxRatesFor` 只記錄「已成功完成查詢的報價日」；查詢中、失敗、逾時或回應屬舊日期時不顯示「此報價日沒有有效稅率」。
+- 審查中發現：編輯中因 404／409／422 觸發 `load(true)` 時，`loadRfq` 會用預設日期（IClock 今日）的稅率覆蓋報價日稅率，可能令已選稅率消失或顯示錯誤原因。修改：上下文重載時若編輯中且報價日有效，改為重新查該日稅率（不清除驗證訊息）。
+- UX 審查（myerp-ux-review）：逐張檢視 empty-choices 亮／暗 zh-Hant、en、zh-Hans，context-timeout 亮／暗，company-switch 亮／暗。發現 P3：明細行 `align-items:end` 令原因換行時單價與幣別欄高度錯位，改為頂端對齊並調整行號位置；P2：zh-Hans 欄位名為「币种」而訊息寫「币别」，已統一為「币种」。修正後重截，P1／P2 為 0。web-design-guidelines 複核：原因文字含處理方法、aria-describedby、只在錯誤時 role=alert、次要色沿用已通過 WCAG 的 token；無阻擋發現。
+- 效果：前端全量 1466/1466（新增 3）；報價模擬 E2E 18/18（新增 CTX-007／008，擴充 CTX-005）。本輪未改後端。

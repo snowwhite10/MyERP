@@ -4,9 +4,9 @@
     "status": "IN_PROGRESS",
     "phase": "P1",
     "currentModule": "PUR",
-    "currentWorkUnit": "WU-PUR-INV-UX-P3a",
-    "lastCompletedWorkUnit": "WU-PUR-INV-UX-P3a",
-    "nextAction": "做 P2 WU-PUR-005f3e2：報價表單（005f3e QUOTE 專屬詢價上下文）幣別或進項稅率選項 0 筆時，在欄位旁說明「目前公司沒有可用幣別／此報價日沒有有效進項稅率」（三語 i18n），取代只顯示「請選擇有效值」；新增專屬模擬 E2E：上下文請求逾時、換公司後舊請求回應不覆蓋新選項（元件已有世代守衛）；Vitest 先紅、三語亮暗截圖與 myerp-ux-review。INV-UX-P3b（FI 連結）待 FI AP 明細頁，不可挑。",
+    "currentWorkUnit": "WU-PUR-005f3e2",
+    "lastCompletedWorkUnit": "WU-PUR-005f3e2",
+    "nextAction": "做 P3 WU-PUR-PO-ROW-SYNC：介面 4.1 採購單頁在 409 版本衝突／422 狀態拒絕後重新讀取詳情時，同步更新列表中該列的狀態與版本（仿 007e2 收貨頁修正 purchase-receipt-page.ts 的列同步做法）；Vitest 先紅、模擬 E2E 同時斷言列表列狀態與詳情一致、亮暗截圖、myerp-ux-review 與 web-design-guidelines。INV-UX-P3b（FI 連結）待 FI AP 明細頁，不可挑；deferredVerifications 內項目不得單獨挑。",
     "modules": {
         "SYS": "DONE",
         "MD": "DONE",
@@ -74,7 +74,8 @@
         "WU-PUR-008c2a": 0,
         "WU-PUR-008c2b": 0,
         "WU-PUR-SAVE-UNKNOWN-PO": 0,
-        "WU-PUR-008c2c": 0
+        "WU-PUR-008c2c": 0,
+        "WU-PUR-005f3e2": 0
     },
     "blockedWorkUnits": [
         "WU-P0-015",
@@ -146,5 +147,5 @@
         "consecutiveRoundsWithoutIdea": 0
     },
     "lastSuccessfulPush": "2026-11-29T16:34:42+08:00",
-    "updatedAt": "2026-11-29T16:34:42+08:00"
+    "updatedAt": "2026-11-29T16:47:46+08:00"
 }

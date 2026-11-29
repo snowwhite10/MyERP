@@ -1,5 +1,5 @@
 import { mkdir } from 'node:fs/promises';
-import type { Page } from '@playwright/test';
+import type { Page, Route } from '@playwright/test';
 import { E2E_AUTHORIZATION, chooseLanguage, chooseTheme, expect, test } from '../support/fixtures';
 
 const rfq = { id: 17, documentNo: 'RFQ-0017', businessDate: '2028-02-29', replyDeadline: '2028-03-31',
@@ -163,17 +163,36 @@ test.describe('quotation role without RFQ view', () => {
     await page.goto('/pur/rfqs/17/quotations');
     await page.getByTestId('pur-quotation-create').click();
     await page.getByTestId('pur-quotation-edit-supplier').selectOption({ label: 'SUP-7 · Saved supplier' });
+    // PUR-QUOTE-CTX-006：0 筆選項時在欄位旁說明原因，而非只說「請選擇」。
+    await expect(page.getByTestId('pur-quotation-currency-reason-0')).toHaveText('目前公司沒有可用幣別，請聯絡主檔管理員新增或啟用幣別。');
+    await expect(page.getByTestId('pur-quotation-tax-reason-0')).toContainText('請先輸入有效的報價日');
+    await expect(page.getByTestId('pur-quotation-currency-0')).toHaveAttribute('aria-describedby', 'quote-currency-reason-0');
     await page.getByTestId('pur-quotation-edit-date').fill('2028-02-29');
+    await expect(page.getByTestId('pur-quotation-tax-reason-0')).toHaveText('此報價日沒有有效的進項稅率，請改報價日或聯絡主檔管理員設定。');
     await page.getByTestId('pur-quotation-edit-until').fill('2028-03-31');
     await page.getByTestId('pur-quotation-price-0').fill('1.5');
     await expect(page.getByTestId('pur-quotation-currency-0').locator('option')).toHaveText(['選擇幣別']);
     await expect(page.getByTestId('pur-quotation-tax-0').locator('option')).toHaveText(['選擇進項稅率']);
+    await expect(page.getByTestId('pur-quotation-currency-reason-0')).not.toHaveAttribute('role', 'alert');
     await page.getByTestId('pur-quotation-save').click();
     await expect(page.getByTestId('pur-quotation-error')).toContainText('請修正');
+    await expect(page.getByTestId('pur-quotation-currency-reason-0')).toHaveAttribute('role', 'alert');
+    await expect(page.getByTestId('pur-quotation-tax-reason-0')).toHaveAttribute('role', 'alert');
+    await expect(page.getByText('請選擇有效的幣別。')).toHaveCount(0);
     await expect(page.getByTestId('pur-quotation-success')).toHaveCount(0);
     expect(writes).toEqual([]);
     await capture(page, 'empty-choices-light-zh-Hant');
     await chooseTheme(page, 'dark'); await capture(page, 'empty-choices-dark-zh-Hant');
+    await chooseTheme(page, 'light');
+    await chooseLanguage(page, 'en');
+    await expect(page.getByTestId('pur-quotation-currency-reason-0')).toContainText('This company has no active currency');
+    await expect(page.getByTestId('pur-quotation-tax-reason-0')).toContainText('No input tax rate is effective on this quote date');
+    await capture(page, 'empty-choices-light-en');
+    await chooseLanguage(page, 'zh-Hans');
+    await expect(page.getByTestId('pur-quotation-currency-reason-0')).toContainText('当前公司没有可用币种');
+    await expect(page.getByTestId('pur-quotation-tax-reason-0')).toContainText('此报价日没有有效的进项税率');
+    await capture(page, 'empty-choices-light-zh-Hans');
+    expect(writes).toEqual([]);
   });
   test('PUR-QUOTE-CTX-004 clears editor access and shows a context failure trace', async ({ page, pageErrors }) => {
     pageErrors.allow(/Failed to load resource: the server responded with a status of 500/);
@@ -272,3 +291,56 @@ test('PUR-QUOTE-UI-006/010 maps server line validation and keeps the draft on di
     await chooseTheme(page, 'dark'); await capture(page, 'network-write-dark-zh-Hant');
     expect(writes).toBe(2);
   });
+
+test('PUR-QUOTE-CTX-007 explains a quote-date rate timeout without claiming the date has no rate', async ({ page, pageErrors }) => {
+  pageErrors.allow(/Failed to load resource|net::ERR_/);
+  const dates: (string | null)[] = [];
+  await page.route('**/api/v1/pur/rfqs/17/quotation-context**', route => {
+    const date = new URL(route.request().url()).searchParams.get('quoteDate'); dates.push(date);
+    if (date === '2028-02-29') return route.abort('timedout');
+    return route.fulfill({ json: { rfq, currencies: [{ code: 'TWD', name: 'Taiwan Dollar' }],
+      taxRates: [{ id: 9, code: 'VAT', name: 'Input VAT', ratePercent: 5 }] } });
+  });
+  await page.route('**/api/v1/pur/rfqs/17/quotations**', route => route.fulfill({ json: { items: [], totalCount: 0 } }));
+  await page.goto('/pur/rfqs/17/quotations');
+  await page.getByTestId('pur-quotation-create').click();
+  await page.getByTestId('pur-quotation-edit-date').fill('2028-02-29');
+  await expect(page.getByTestId('pur-quotation-error')).toContainText('無法連線到伺服器');
+  await expect(page.getByTestId('pur-quotation-tax-0').locator('option')).toHaveText(['選擇進項稅率']);
+  // 逾時不等於「沒有有效稅率」，不可給出錯誤結論。
+  await expect(page.getByTestId('pur-quotation-tax-reason-0')).toHaveCount(0);
+  await expect(page.getByTestId('pur-quotation-currency-reason-0')).toHaveCount(0);
+  await expect(page.getByTestId('pur-quotation-edit-date')).toHaveValue('2028-02-29');
+  await capture(page, 'context-timeout-light-zh-Hant');
+  await chooseTheme(page, 'dark'); await capture(page, 'context-timeout-dark-zh-Hant'); await chooseTheme(page, 'light');
+  await page.getByTestId('pur-quotation-edit-date').fill('2028-03-01');
+  await expect(page.getByTestId('pur-quotation-tax-0').locator('option')).toHaveText(['選擇進項稅率', 'VAT · Input VAT (5%)']);
+  await expect(page.getByTestId('pur-quotation-error')).toHaveCount(0);
+  expect(dates).toEqual([null, '2028-02-29', '2028-03-01']);
+});
+
+test('PUR-QUOTE-CTX-008 ignores a late context reply from the previous company', async ({ page }) => {
+  let held: Route | null = null;
+  await page.route('**/api/v1/pur/rfqs/17/quotation-context**', route => {
+    if ((route.request().headers()['x-company-id'] ?? '1') === '1') { held = route; return; }
+    return route.fulfill({ json: { rfq, currencies: [{ code: 'HKD', name: 'Hong Kong Dollar' }],
+      taxRates: [{ id: 20, code: 'HK-IN', name: 'HK input', ratePercent: 0 }] } });
+  });
+  await page.route('**/api/v1/pur/rfqs/17/quotations**', route => route.fulfill({ json: { items: [], totalCount: 0 } }));
+  await page.goto('/pur/rfqs/17/quotations');
+  await expect.poll(() => held !== null).toBe(true);
+  await expect(page.getByTestId('pur-quotation-create')).toHaveCount(0);
+  await page.getByTestId('layout-company-select').click();
+  await page.locator('nz-option-item', { hasText: 'HK01 Hong Kong' }).click();
+  await expect(page.getByTestId('pur-quotation-create')).toBeVisible();
+  const stale = held as unknown as Route;
+  const finished = page.waitForEvent('requestfinished', request => request === stale.request());
+  await stale.fulfill({ json: { rfq, currencies: [{ code: 'TWD', name: 'Taiwan Dollar' }],
+    taxRates: [{ id: 9, code: 'VAT', name: 'Input VAT', ratePercent: 5 }] } });
+  await finished;
+  await page.getByTestId('pur-quotation-create').click();
+  await expect(page.getByTestId('pur-quotation-currency-0').locator('option')).toHaveText(['選擇幣別', 'HKD · Hong Kong Dollar']);
+  await expect(page.getByTestId('pur-quotation-tax-0').locator('option')).toHaveText(['選擇進項稅率', 'HK-IN · HK input (0%)']);
+  await capture(page, 'company-switch-light-zh-Hant');
+  await chooseTheme(page, 'dark'); await capture(page, 'company-switch-dark-zh-Hant');
+});
