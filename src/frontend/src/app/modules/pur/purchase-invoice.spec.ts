@@ -179,6 +179,26 @@ describe('PUR-INV-UI purchase invoice list and detail', () => {
     expect(by('pur-invoice-detail')).toBeNull();
   });
 
+  it('PUR-INV-UI-027 list and detail show supplier code · name and the order number; missing references fall back to IDs', () => {
+    const { text, by, http, fixture } = create(page(
+      row(1, 'Draft', { supplierCode: 'S-001', supplierName: 'Acme Metals', purchaseOrderDocumentNo: 'PO-2026-0007' }),
+      row(2, 'Matched', { supplierCode: 'S-002', supplierName: null, purchaseOrderDocumentNo: null }),
+      row(3, 'Posted')));
+    expect([1, 2, 3].map(id => [text(`pur-invoice-supplier-${id}`), text(`pur-invoice-order-${id}`)])).toEqual([
+      ['S-001 · Acme Metals', 'PO-2026-0007'], ['S-002', '#70'], ['#5', '#70']]);
+    by('pur-invoice-view-1')!.click();
+    http.expectOne(`${API}/1`).flush(detailText({ id: 1, supplierCode: 'S-001', supplierName: 'Acme Metals',
+      purchaseOrderDocumentNo: 'PO-2026-0007' }));
+    fixture.detectChanges();
+    expect(text('pur-invoice-detail-supplier')).toBe('S-001 · Acme Metals');
+    expect(text('pur-invoice-detail-order')).toBe('PO-2026-0007');
+    by('pur-invoice-view-3')!.click();
+    http.expectOne(`${API}/3`).flush(detailText({ id: 3, status: 'Posted' }));
+    fixture.detectChanges();
+    expect(text('pur-invoice-detail-supplier')).toBe('#5');
+    expect(text('pur-invoice-detail-order')).toBe('#70');
+  });
+
   it('PUR-INV-UI-006 decision history lists version, decision, reason and signed differences per line', () => {
     const { by, text, cells, http, fixture } = create();
     by('pur-invoice-view-3')!.click();

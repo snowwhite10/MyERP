@@ -228,6 +228,72 @@ public sealed class PurchaseInvoiceOptionsHttpTests(TestDatabase database) : IAs
             HttpStatusCode.NotFound, "PUR.INVOICE.NOT_FOUND");
     }
 
+    /// <summary>
+    /// WU-PUR-INV-UX-P3（PUR-INV-REF-001～003）：介面 4.19 列表與明細回已保存引用的供應商代碼／名稱（停用仍顯示，已刪或不存在
+    /// 為 null，畫面退回 #ID）與採購單單號；只經 MD Contracts 批次讀取，不跨模組讀表。
+    /// </summary>
+    [Fact]
+    public async Task InvoiceListAndDetailShowSavedSupplierCodeNameAndOrderNumber()
+    {
+        var company = await NewCompanyAsync("invoice references");
+        using var http = factory.CreateClient();
+        var (creatorId, creatorToken) = await CreateUserAsync(http);
+        var (viewerId, viewerToken) = await CreateUserAsync(http);
+        await GrantAsync(creatorId, company, DataScope.Company, PurchasingPermissions.InvoiceCreate);
+        await GrantAsync(viewerId, company, DataScope.Company, PurchasingPermissions.InvoiceView);
+
+        long liveId, goneId;
+        string liveCode;
+        await using (var db = Context(company))
+        {
+            // Inactive since ordering: the saved reference still shows its code/name.
+            var live = new Supplier { CompanyId = company, Code = "RS" + Guid.NewGuid().ToString("N")[..8],
+                Name = "Reference supplier", ReviewStatus = PartnerReviewStatus.Approved, IsActive = false };
+            var gone = new Supplier { CompanyId = company, Code = "RG" + Guid.NewGuid().ToString("N")[..8],
+                Name = "Deleted supplier", ReviewStatus = PartnerReviewStatus.Approved };
+            db.AddRange(live, gone);
+            await db.SaveChangesAsync(Ct);
+            gone.IsDeleted = true;
+            await db.SaveChangesAsync(Ct);
+            (liveId, goneId, liveCode) = (live.Id, gone.Id, live.Code);
+        }
+
+        async Task<(long Invoice, SeededOrder Order)> InvoiceAsync(long supplierId, string number)
+        {
+            var order = await OrderAsync(company, supplierId, Day, "Approved", (51, 2m, 0m));
+            var receipt = await ReceiptAsync(company, order, "Posted", Day, new ReceiptLineSeed(0, 5m));
+            var created = await PostAsync(http, Route, new
+            {
+                supplierId, purchaseOrderId = order.Id, currency = "TWD", businessDate = "2028-05-04",
+                supplierInvoiceNumber = number, lines = new[] { new { lineNumber = 1, receiptLineId = receipt.LineIds[0],
+                    quantity = 1m, unitPrice = 2m, taxRatePercent = 0m, net = 2m, tax = 0m, gross = 2m } }
+            }, creatorToken, company);
+            Assert.Equal(HttpStatusCode.Created, created.StatusCode);
+            return ((await created.Content.ReadFromJsonAsync<JsonElement>(Ct)).GetProperty("id").GetInt64(), order);
+        }
+
+        var (named, namedOrder) = await InvoiceAsync(liveId, "REF-A-" + company);
+        var (orphan, orphanOrder) = await InvoiceAsync(goneId, "REF-B-" + company);
+
+        // PUR-INV-REF-001: list rows carry supplier code/name and the order number.
+        var list = await ReadAsync(http, $"{Route}?pageSize=20&sort=supplierInvoiceNumber", viewerToken, company);
+        var rows = list.GetProperty("items").EnumerateArray().ToArray();
+        Assert.Equal([named, orphan], rows.Select(x => x.GetProperty("id").GetInt64()));
+        Assert.Equal((liveCode, "Reference supplier", namedOrder.DocumentNo), References(rows[0]));
+        // PUR-INV-REF-002: a deleted supplier reference has no display name (the screen falls back to its ID).
+        Assert.Equal((null, null, orphanOrder.DocumentNo), References(rows[1]));
+        Assert.Equal(goneId, rows[1].GetProperty("supplierId").GetInt64());
+
+        // PUR-INV-REF-003: the detail returns the same saved references.
+        Assert.Equal((liveCode, "Reference supplier", namedOrder.DocumentNo),
+            References(await ReadAsync(http, $"{Route}/{named}", viewerToken, company)));
+        Assert.Equal((null, null, orphanOrder.DocumentNo),
+            References(await ReadAsync(http, $"{Route}/{orphan}", viewerToken, company)));
+    }
+
+    private static (string?, string?, string?) References(JsonElement x) => (x.GetProperty("supplierCode").GetString(),
+        x.GetProperty("supplierName").GetString(), x.GetProperty("purchaseOrderDocumentNo").GetString());
+
     private static (long, string?, string?, int) Receipt(JsonElement line) => (line.GetProperty("receiptId").GetInt64(),
         line.GetProperty("receiptDocumentNo").GetString(), line.GetProperty("receiptDate").GetString(),
         line.GetProperty("receiptLineNumber").GetInt32());
@@ -245,7 +311,7 @@ public sealed class PurchaseInvoiceOptionsHttpTests(TestDatabase database) : IAs
             line.GetProperty("pendingReturnReserved").GetDecimal(), line.GetProperty("postedInvoiced").GetDecimal(),
             line.GetProperty("matchedReserved").GetDecimal(), line.GetProperty("invoiceableQuantity").GetDecimal());
 
-    private sealed record SeededOrder(long Id, string DocumentNo, long[] LineIds, long[] Items);
+    private sealed record SeededOrder(long Id, string DocumentNo, long[] LineIds, long[] Items, long SupplierId);
     private sealed record SeededReceipt(long Id, string DocumentNo, long[] LineIds);
 
     private sealed record ReceiptLineSeed(int OrderLine, decimal Quantity, decimal Returned = 0m, decimal Pending = 0m,
@@ -271,7 +337,7 @@ public sealed class PurchaseInvoiceOptionsHttpTests(TestDatabase database) : IAs
         }).ToArray();
         db.AddRange(rows);
         await db.SaveChangesAsync(Ct);
-        return new(order.Id, order.DocumentNo, rows.Select(x => x.Id).ToArray(), items.Select(x => x.Item).ToArray());
+        return new(order.Id, order.DocumentNo, rows.Select(x => x.Id).ToArray(), items.Select(x => x.Item).ToArray(), supplierId);
     }
 
     private async Task DeleteOrderAsync(long company, long id)
@@ -289,7 +355,7 @@ public sealed class PurchaseInvoiceOptionsHttpTests(TestDatabase database) : IAs
         await using var db = Context(company);
         var receipt = new PurchaseReceiptSource
         {
-            CompanyId = company, PurchaseOrderId = order.Id, SupplierId = 7, Currency = "TWD",
+            CompanyId = company, PurchaseOrderId = order.Id, SupplierId = order.SupplierId, Currency = "TWD",
             DocumentNo = $"GR-{Guid.NewGuid():N}"[..20], BusinessDate = date, Status = status,
             OwnerId = 7, BranchId = 10, DepartmentId = 20
         };

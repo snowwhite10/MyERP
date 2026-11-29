@@ -27,6 +27,7 @@
 | PUR-INV-UI-024 | 狀態／權限 | 輸入後換單先確認，取消保留；行選項 422 說明並清除採購單；切換公司清空 | U | REQ_F4114.8.2 | PASS |
 | PUR-INV-UI-025 | 狀態／併發 | 修訂：保存行先列（含已無可開票量行，標「發票第 N 行」）、PUT 帶版本、保存行號保留、新行接續；409 版本確認後重讀；NOT_DRAFT 重讀後隱藏表單；Disputed／Matched 不可修改；404 說明找不到 | U、E03、E04 | REQ_F4114.8.2 | PASS |
 | PUR-INV-UI-026 | 權限 | 4.19 只有 CREATE 顯示「新增發票」、Draft 且有 EDIT 才顯示「修改」；`?id=` 在首個列表回應後開啟明細 | U、E03 | REQ_F4114.8.2 | PASS |
+| PUR-INV-UI-027 | 正常／退回 | 4.19 列表與明細顯示供應商「代碼 · 名稱」與採購單號；名稱缺漏只顯示代碼，引用缺漏退回 #ID；E01 三語亮暗截圖斷言、單號不折行 | U、E01 | REQ_F4114.8.1 | PASS |
 
 ## WU-PUR-008c2a 發票表單選項 API（2026-11-29T12:01:11+08:00）
 
@@ -42,6 +43,9 @@
 | PUR-INV-OPT-006 | 狀態／跨公司 | Cancelled、已刪、他公司、不存在採購單讀行 422 `PUR.INVOICE.INVALID_SOURCE_IDENTITY`（含 traceId）。 | I | REQ_F4114.8.2 | PASS |
 | PUR-INV-OPT-007 | 驗證 | pageSize 0、帶 sort、採購單 ID 0 → 400。 | I | REQ_F4114.8.2 | PASS |
 | PUR-INV-OPT-008 | 權限／正常／404 | `GET /{id}/edit`：未登入 401；只有 CREATE＋VIEW 或 Department 範圍 EDIT 403；他公司 403；全公司 EDIT（無 VIEW）200 回保存號碼、Draft、版本 1、採購單、行收貨行／數量／含稅；不存在 404 `PUR.INVOICE.NOT_FOUND`。 | I | REQ_F4114.8.2 | PASS |
+| PUR-INV-REF-001 | 正常 | 列表每列回 `supplierCode`／`supplierName`（停用供應商仍顯示）與 `purchaseOrderDocumentNo`（真實 SQL＋HTTP，只需 VIEW） | I | REQ_F4114.8.1 | PASS |
+| PUR-INV-REF-002 | 已刪除記錄 | 已軟刪供應商的發票：代碼／名稱 null、`supplierId` 保留、採購單號仍回 | I | REQ_F4114.8.1 | PASS |
+| PUR-INV-REF-003 | 正常 | `GET /{id}` 回與列表相同的保存引用（含已刪供應商 null） | I | REQ_F4114.8.1 | PASS |
 
 ## WU-PUR-007e5b 介面 4.17／4.18 退貨建立／修訂表單（2026-11-29）
 

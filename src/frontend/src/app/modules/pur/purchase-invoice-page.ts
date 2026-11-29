@@ -16,6 +16,7 @@ import { apiErrorTraceId } from '../../core/http/api-error';
 import { ApiErrorDisplay } from '../../shared/api-error-display';
 import { displayTime } from '../../shared/date';
 import { formatDecimalText, isZeroDecimalText } from '../../shared/decimal-text';
+import { savedReferenceLabel } from '../../shared/reference-label';
 import { checkCsvExport, saveBlob } from '../../shared/export/csv-export';
 import { DocumentStatus, StatusTag } from '../../shared/status-tag/status-tag';
 import {
@@ -97,8 +98,8 @@ const TAG_STATUS: Record<PurchaseInvoiceStatus, DocumentStatus> = {
             <td class="ref"><button nz-button nzType="link" class="doc-link" type="button" [attr.data-testid]="'pur-invoice-view-' + row.id"
               (click)="view(row)">{{ row.supplierInvoiceNumber }}</button></td>
             <td class="date">{{ row.businessDate }}</td>
-            <td>#{{ row.supplierId }}</td>
-            <td>#{{ row.purchaseOrderId }}</td>
+            <td translate="no" [attr.data-testid]="'pur-invoice-supplier-' + row.id">{{ supplier(row) }}</td>
+            <td class="docno" translate="no" [attr.data-testid]="'pur-invoice-order-' + row.id">{{ order(row) }}</td>
             <td class="num">{{ row.lineCount }}</td>
             <td class="num">{{ money(row.totalNet) }}</td>
             <td class="num">{{ money(row.totalTax) }}</td>
@@ -123,8 +124,8 @@ const TAG_STATUS: Record<PurchaseInvoiceStatus, DocumentStatus> = {
           </div> }
           @if (actionError() && !(d.status === 'Disputed' && disputed().length && canResolve())) { <erp-api-error-display data-testid="pur-invoice-action-error" [messageKey]="actionError()!" [traceId]="actionTraceId()" /> }
           <dl>
-            <dt>{{ 'pur.invoice.supplier' | translate }}</dt><dd>#{{ d.supplierId }}</dd>
-            <dt>{{ 'pur.invoice.order' | translate }}</dt><dd>#{{ d.purchaseOrderId }}</dd>
+            <dt>{{ 'pur.invoice.supplier' | translate }}</dt><dd translate="no" data-testid="pur-invoice-detail-supplier">{{ supplier(d) }}</dd>
+            <dt>{{ 'pur.invoice.order' | translate }}</dt><dd translate="no" data-testid="pur-invoice-detail-order">{{ order(d) }}</dd>
             <dt>{{ 'pur.invoice.businessDate' | translate }}</dt><dd>{{ d.businessDate }}</dd>
             <dt>{{ 'pur.invoice.totalNet' | translate }}</dt><dd>{{ money(d.totalNet) }} {{ d.currency }}</dd>
             <dt>{{ 'pur.invoice.totalTax' | translate }}</dt><dd>{{ money(d.totalTax) }} {{ d.currency }}</dd>
@@ -207,7 +208,7 @@ const TAG_STATUS: Record<PurchaseInvoiceStatus, DocumentStatus> = {
         </section>
       }
     </section>`,
-  styles: `:host{display:block;min-width:0}.invoices{display:grid;gap:16px;color:var(--erp-color-text);min-width:0}header{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}h1,h2,h3{margin:0}h1{font-size:20px;text-wrap:balance}h2{font-size:16px;display:flex;gap:8px;align-items:center;overflow-wrap:anywhere}h3{font-size:14px}.hint,.muted,.state-hint{margin:0;color:var(--erp-color-text-secondary)}.filters{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.filters input[type=search]{max-width:260px}.filters input[type=number]{width:110px}.filters label{display:flex;gap:4px;align-items:center}.export{display:flex;gap:12px;flex-wrap:wrap;align-items:center}.export .hint{overflow-wrap:anywhere}.export-result:empty{display:none}.filters select,.filters input[type=date],.filters input[type=number]{min-height:32px;background-color:var(--erp-color-bg-container);color:var(--erp-color-text);border:1px solid var(--erp-color-border);border-radius:4px}.field-error{margin:0;color:var(--erp-color-error-text)}.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}.ref{overflow-wrap:anywhere;min-width:8em}.date{white-space:nowrap}.doc-link{padding:0;height:auto;white-space:normal;text-align:left}.detail{display:grid;gap:12px;padding:16px;border:1px solid var(--erp-color-border);border-radius:8px;background:var(--erp-color-bg-container);min-width:0}.detail dl{display:grid;grid-template-columns:minmax(120px,180px) 1fr;gap:8px;margin:0}.detail dt{font-weight:600}.detail dd{margin:0;min-width:0}.scroll{overflow-x:auto}.detail table{width:100%;border-collapse:collapse}.detail td,.detail th{padding:6px;text-align:left;border-bottom:1px solid var(--erp-color-border)}.detail th.num,.detail td.num{text-align:right}.reject{color:var(--erp-color-error-text);font-weight:600}button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--erp-color-primary);outline-offset:2px}.actions{display:flex;gap:8px;flex-wrap:wrap}.resolve,.decisions{display:grid;gap:12px;min-width:0}.dispute{display:grid;gap:8px;margin:0;padding:12px;border:1px solid var(--erp-color-border);border-radius:6px;min-width:0}.dispute legend{font-size:14px;font-weight:600;padding:0 4px;margin:0;width:auto;border:0}.diffs{margin:0;padding-left:20px;display:grid;gap:2px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.choice{display:flex;gap:16px;flex-wrap:wrap}.choice label{display:flex;gap:6px;align-items:center;cursor:pointer}.reason{display:grid;gap:4px}.reason textarea{max-width:640px}@media (max-width:600px){.detail dl{grid-template-columns:1fr}}`,
+  styles: `:host{display:block;min-width:0}.invoices{display:grid;gap:16px;color:var(--erp-color-text);min-width:0}header{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}h1,h2,h3{margin:0}h1{font-size:20px;text-wrap:balance}h2{font-size:16px;display:flex;gap:8px;align-items:center;overflow-wrap:anywhere}h3{font-size:14px}.hint,.muted,.state-hint{margin:0;color:var(--erp-color-text-secondary)}.filters{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.filters input[type=search]{max-width:260px}.filters input[type=number]{width:110px}.filters label{display:flex;gap:4px;align-items:center}.export{display:flex;gap:12px;flex-wrap:wrap;align-items:center}.export .hint{overflow-wrap:anywhere}.export-result:empty{display:none}.filters select,.filters input[type=date],.filters input[type=number]{min-height:32px;background-color:var(--erp-color-bg-container);color:var(--erp-color-text);border:1px solid var(--erp-color-border);border-radius:4px}.field-error{margin:0;color:var(--erp-color-error-text)}.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}.ref{overflow-wrap:anywhere;min-width:8em}.date,.docno{white-space:nowrap}.doc-link{padding:0;height:auto;white-space:normal;text-align:left}.detail{display:grid;gap:12px;padding:16px;border:1px solid var(--erp-color-border);border-radius:8px;background:var(--erp-color-bg-container);min-width:0}.detail dl{display:grid;grid-template-columns:minmax(120px,180px) 1fr;gap:8px;margin:0}.detail dt{font-weight:600}.detail dd{margin:0;min-width:0}.scroll{overflow-x:auto}.detail table{width:100%;border-collapse:collapse}.detail td,.detail th{padding:6px;text-align:left;border-bottom:1px solid var(--erp-color-border)}.detail th.num,.detail td.num{text-align:right}.reject{color:var(--erp-color-error-text);font-weight:600}button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--erp-color-primary);outline-offset:2px}.actions{display:flex;gap:8px;flex-wrap:wrap}.resolve,.decisions{display:grid;gap:12px;min-width:0}.dispute{display:grid;gap:8px;margin:0;padding:12px;border:1px solid var(--erp-color-border);border-radius:6px;min-width:0}.dispute legend{font-size:14px;font-weight:600;padding:0 4px;margin:0;width:auto;border:0}.diffs{margin:0;padding-left:20px;display:grid;gap:2px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.choice{display:flex;gap:16px;flex-wrap:wrap}.choice label{display:flex;gap:6px;align-items:center;cursor:pointer}.reason{display:grid;gap:4px}.reason textarea{max-width:640px}@media (max-width:600px){.detail dl{grid-template-columns:1fr}}`,
 })
 export class PurchaseInvoicePage {
   private readonly api = inject(PurchaseInvoiceService);
@@ -279,6 +280,10 @@ export class PurchaseInvoicePage {
   statusLabel(status: string): string { return `pur.invoice.state.${status.toLowerCase()}`; }
   actionLabel(action: string): string { return action === 'Reject' ? 'pur.invoice.reject' : 'pur.invoice.accept'; }
   money(value: string): string { return formatDecimalText(value, 'en-US'); }
+  /** Saved supplier code · name; a deleted or unknown supplier falls back to its ID. */
+  supplier(x: PurchaseInvoiceSummary | PurchaseInvoiceDetail): string { return savedReferenceLabel(x.supplierCode, x.supplierName, x.supplierId); }
+  /** Saved purchase order number, else its ID. */
+  order(x: PurchaseInvoiceSummary | PurchaseInvoiceDetail): string { return x.purchaseOrderDocumentNo ?? `#${x.purchaseOrderId}`; }
   /** A signed difference: positive values carry an explicit "+" so the direction is never ambiguous. */
   diff(value: string): string { return isZeroDecimalText(value) || value.startsWith('-') ? this.money(value) : '+' + this.money(value); }
   time(value: string | null): string { return displayTime(value); }

@@ -38,9 +38,10 @@ export const PURCHASE_INVOICE_RELOAD_CODES = ['COMMON.CONCURRENCY.CONFLICT', 'PU
 export const PURCHASE_INVOICE_DIFFERENCE_KINDS = ['UNIT_PRICE', 'TAX_RATE', 'NET', 'TAX', 'GROSS'] as const;
 export const RESOLVE_REASON_MAX = 500;
 
+/** Supplier code / name come from the saved MD reference (null when deleted); the order number from the saved order (INV-UX-P3). */
 export interface PurchaseInvoiceSummary { id: number; supplierId: number; purchaseOrderId: number; supplierInvoiceNumber: string;
   businessDate: string; currency: string; status: PurchaseInvoiceStatus; totalNet: string; totalTax: string; totalGross: string;
-  lineCount: number; version: number }
+  lineCount: number; version: number; purchaseOrderDocumentNo?: string | null; supplierCode?: string | null; supplierName?: string | null }
 export interface PurchaseInvoiceLine { id: number; lineNo: number; receiptLineId: number; quantity: string; unitPrice: string;
   taxRatePercent: string; net: string; tax: string; gross: string; differences: PurchaseInvoiceDifference[] }
 /** One live price/tax difference of a Disputed line (empty for every other state); `difference` = invoice − baseline. */

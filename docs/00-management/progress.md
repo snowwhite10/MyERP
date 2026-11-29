@@ -23,6 +23,7 @@
 
 ## 進行中
 
+- 2026-11-29T16:29:06+08:00 WU-PUR-INV-UX-P3a 採購發票列表／明細供應商與採購單顯示完成（DONE）：接手上一輪中斷的未提交變更；`GET /api/v1/pur/invoices` 與 `/{id}`（含 `/edit`）新增 `purchaseOrderDocumentNo`／`supplierCode`／`supplierName`，4.19 顯示「代碼 · 名稱」與保存單號，已刪／不存在退回 #ID；PUR-INV-REF-001～003 真實 SQL／HTTP、PUR-INV-UI-027、E01 三語亮暗。修正上一輪四份文件的亂碼行；增量建置過期需 `--no-incremental` 重建。FI 連結部分拆為 INV-UX-P3b（待 FI AP 明細頁）。
 - 2026-11-29T12:51:01+08:00 WU-PUR-008c2c 真實 API 採購發票建立／修訂表單 Playwright 完成（DONE）：新增 `real-api-purchase-invoice-form.spec.ts` PUR-INV-REAL-008～011，以 sqlcmd 安排本輪前綴的 Approved 採購單與 Posted 收貨（安排語句需 `SET QUOTED_IDENTIFIER ON`），發票只經畫面寫入：4.20 建立畫面四位金額（3.1658、34.4158）＝SQL 表頭與逐行、收貨未預留；4.21 修訂版本 +1、30.864195 半數遠離零為 30.8642；重號 409 不寫入且保留輸入；viewer 無新增／修改、/new 與 /edit 轉 /forbidden、表單 API 403。守衛 PASS 15.1 GiB，真實 API 4/4，5 張截圖檢視無 P1／P2。未改產品碼。
 
 - 2026-11-29T12:40:44+08:00 WU-PUR-SAVE-UNKNOWN-PO 介面 4.2／4.3 採購單表單儲存結果不明完成（DONE，ADR-235）：儲存逾時（status 0）或 5xx 不再說「採購單未儲存，資料未變更」，改為「無法確認採購單是否已儲存，請先到採購單列表核對，再決定是否重新儲存」（三語 `pur.order.form.saveUnknown`），traceId 與輸入保留；400／409／422 維持未儲存。Vitest PUR-PO-UI-026 新增、024 補斷言（先紅 2 後綠）；E2E 新增 E17 逾時、E10／E14 500 補斷言，4.2／4.3 規格 9/9；前端 1462/1462；4 張逾時截圖（亮暗、zh-Hans、en）檢視 P1 0／P2 0。

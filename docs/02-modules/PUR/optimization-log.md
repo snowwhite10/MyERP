@@ -1,5 +1,12 @@
 # PUR 檢查與優化記錄
 
+## 2026-11-29 — WU-PUR-INV-UX-P3a 發票列表／明細供應商與採購單顯示
+
+- 審查 `PurchaseInvoiceQueryService`：列表每頁一次 COUNT＋一次分頁查詢（採購單號為同一 SQL 的關聯子查詢，含軟刪採購單）＋一次 MD `ISupplierSelectionOptions` 批次讀取；明細多一次單號查詢與一次供應商查詢，無 N+1、不跨模組讀表。沿用 ADR-233 的 `PurchaseReferenceNames`，未新增輔助類別。
+- 問題：上一輪中斷後，sln 增量建置判定 Purchasing 專案為最新，但 DLL 不含新方法（`OrderNumbers`），整合測試回應缺欄位而失敗（KeyNotFoundException）。原因：中斷時的建置與檔案時間戳不一致。修改：`--no-incremental` 重建後 PUR-INV-REF-001～003 通過。效果：日後接手中斷工作時，若測試結果與原始碼不符，先強制重建再診斷。
+- 文件：上一輪寫入 api／requirements／test-plan／ui-spec 的新增行為 UTF-8 被當 Latin-1 再存成的亂碼，本輪按原意重寫。
+- UX（myerp-ux-review）：4.19 normal 亮暗截圖檢視——長供應商名稱在欄內換行、單號不折行、已刪供應商顯示 #ID，亮暗一致；篩選仍以「供應商 ID／採購單 ID」輸入屬既有設計，未在本單元變更。
+
 ## 2026-11-29 — WU-PUR-008c2a 發票表單選項 API
 
 - 審查 `PurchaseInvoiceOptionService`：採購單選項每頁一次 COUNT＋一次分頁查詢（可開票行數為同一 SQL 的關聯子查詢）＋一次供應商名稱查詢；行選項一次收貨行×訂單行 JOIN＋一次物料名稱＋一次供應商名稱查詢，無 N+1。可開票條件與 `PurchaseInvoiceAvailability.Calculate`（本單預留 0）一致，以 SQL 表達避免把全部收貨行載入記憶體。

@@ -5,11 +5,15 @@ import { chooseLanguage, chooseTheme, expect, test } from '../support/fixtures';
 const row = (id: number, status: string, over: object = {}) => ({ id, supplierId: 5, purchaseOrderId: 70,
   supplierInvoiceNumber: `INV-2026-${id}`, businessDate: '2026-11-20', currency: 'TWD', status, totalNet: 1000, totalTax: 50,
   totalGross: 1050, lineCount: 2, version: 3, ...over });
-const rows = [row(1, 'Draft'), row(2, 'Matched'), row(3, 'Disputed', { totalGross: 'BIG' }), row(4, 'Rejected'), row(5, 'Posted')];
+/** INV-UX-P3: saved supplier code · name and order number; row 4 has a deleted supplier and no order number (ID fallback). */
+const named = (n: number) => ({ supplierCode: `S-00${n}`, supplierName: n === 3 ? '台灣精密五金零件股份有限公司' : `Acme Metals ${n}`,
+  purchaseOrderDocumentNo: `PO-2026-110${n}` });
+const rows = [row(1, 'Draft', named(1)), row(2, 'Matched', named(2)), row(3, 'Disputed', { totalGross: 'BIG', ...named(3) }),
+  row(4, 'Rejected', { supplierCode: null, supplierName: null, purchaseOrderDocumentNo: null }), row(5, 'Posted', named(5))];
 /** Exact server digits: a 19-digit gross that a JavaScript double would round. */
 const listBody = (items: object[]) => JSON.stringify({ items, totalCount: items.length, page: 1, pageSize: 20 })
   .replace('"totalGross":"BIG"', '"totalGross":999999999999999.9999');
-const detail = { ...row(3, 'Draft'), createdAt: '2026-11-20T08:00:00Z', createdBy: 3, updatedAt: '2026-11-22T10:15:00Z',
+const detail = { ...row(3, 'Draft', named(3)), createdAt: '2026-11-20T08:00:00Z', createdBy: 3, updatedAt: '2026-11-22T10:15:00Z',
   lines: [
     { id: 11, lineNo: 1, receiptLineId: 900, quantity: 10, unitPrice: 52.5, taxRatePercent: 5, net: 525, tax: 26.25, gross: 551.25 },
     { id: 12, lineNo: 2, receiptLineId: 901, quantity: 5, unitPrice: 95, taxRatePercent: 5, net: 475, tax: 23.75, gross: 498.75 }],
@@ -41,8 +45,16 @@ test('PUR-INV-UI-E01 list, exact amounts, five states, detail lines and decision
   await expect(page.getByTestId('pur-invoice-gross-3')).toHaveText('999,999,999,999,999.9999 TWD');
   await expect(page.getByTestId('pur-invoice-status-3')).toHaveText('有差異');
   await expect(page.getByTestId('pur-invoice-status-2')).toHaveText('已比對');
+  await expect(page.getByTestId('pur-invoice-supplier-1')).toHaveText('S-001 · Acme Metals 1');
+  await expect(page.getByTestId('pur-invoice-order-1')).toHaveText('PO-2026-1101');
+  // UX review: an order number is one token and must not break across lines.
+  await expect(page.getByTestId('pur-invoice-order-1')).toHaveCSS('white-space', 'nowrap');
+  await expect(page.getByTestId('pur-invoice-supplier-4')).toHaveText('#5');
+  await expect(page.getByTestId('pur-invoice-order-4')).toHaveText('#70');
   await page.getByTestId('pur-invoice-view-3').click();
   await expect(page.getByTestId('pur-invoice-state-hint')).toHaveText('已保存，尚未與採購單及收貨比對。');
+  await expect(page.getByTestId('pur-invoice-detail-supplier')).toHaveText('S-003 · 台灣精密五金零件股份有限公司');
+  await expect(page.getByTestId('pur-invoice-detail-order')).toHaveText('PO-2026-1103');
   await expect(page.getByTestId('pur-invoice-decision-41')).toContainText('+26.25');
   await expect(page.getByTestId('pur-invoice-decision-42')).toContainText('拒絕');
   await expect(page.getByTestId('pur-invoice-decision-42')).toContainText('-5.25');

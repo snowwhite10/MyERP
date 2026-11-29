@@ -19,9 +19,14 @@ public sealed record PurchaseInvoiceQuery : PagedRequest
     public long? PurchaseOrderId { get; init; }
 }
 
+/// <summary>
+/// Saved invoice header. Supplier code／name come from the saved MD reference (inactive still shown, null when deleted
+/// or missing, ADR-233) and the order number from the saved purchase order (WU-PUR-INV-UX-P3).
+/// </summary>
 public sealed record PurchaseInvoiceSummary(long Id, long SupplierId, long PurchaseOrderId,
     string SupplierInvoiceNumber, DateOnly BusinessDate, string Currency, PurchaseInvoiceStatus Status,
-    decimal TotalNet, decimal TotalTax, decimal TotalGross, int LineCount, int Version);
+    decimal TotalNet, decimal TotalTax, decimal TotalGross, int LineCount, int Version,
+    string? PurchaseOrderDocumentNo = null, string? SupplierCode = null, string? SupplierName = null);
 
 /// <summary>
 /// A saved invoice line. <c>Differences</c> is filled only while the invoice is Disputed: it is the current
@@ -42,14 +47,16 @@ public sealed record PurchaseInvoiceDetail(long Id, long SupplierId, long Purcha
     decimal TotalNet, decimal TotalTax, decimal TotalGross, DateTime CreatedAt, long CreatedBy,
     DateTime? UpdatedAt, int Version, IReadOnlyList<PurchaseInvoiceLineDetail> Lines,
     IReadOnlyList<PurchaseInvoiceResolutionDetail> Resolutions,
-    DateTime? PostedAt, long? FiPurchaseSourceId, long? FiPayableId, long? FiJournalId);
+    DateTime? PostedAt, long? FiPurchaseSourceId, long? FiPayableId, long? FiJournalId,
+    string? PurchaseOrderDocumentNo = null, string? SupplierCode = null, string? SupplierName = null);
 
 /// <summary>
 /// Read-only invoice queries (REQ_F4114.8.1). Invoices carry no branch, department or owner, so only a
-/// company-wide PUR.INVOICE.VIEW grant may read them, matching the invoice write actions.
+/// company-wide PUR.INVOICE.VIEW grant may read them, matching the invoice write actions. Supplier display names
+/// come only through MD Contracts (one batch per page, no N+1).
 /// </summary>
 public sealed class PurchaseInvoiceQueryService(MyErpDbContext db, RequisitionCompanyAccess access,
-    ICurrentAuthorization authorization)
+    ICurrentAuthorization authorization, PurchaseReferenceNames names)
 {
     private static readonly string[] SortFields =
         ["businessDate", "supplierInvoiceNumber", "totalGross"];
@@ -69,12 +76,24 @@ public sealed class PurchaseInvoiceQueryService(MyErpDbContext db, RequisitionCo
             _ => query.OrderByDescending(x => x.BusinessDate).ThenByDescending(x => x.Id)
         };
         var count = await query.LongCountAsync(token);
-        var items = await query.Skip(request.Skip).Take(request.PageSize)
+        var orders = OrderNumbers(access.RequireCompanyId());
+        var page = await query.Skip(request.Skip).Take(request.PageSize)
             .Select(x => new PurchaseInvoiceSummary(x.Id, x.SupplierId, x.PurchaseOrderId,
                 x.SupplierInvoiceNumber, x.BusinessDate, x.Currency, x.Status, x.TotalNet, x.TotalTax,
-                x.TotalGross, x.Lines.Count, x.Version)).ToListAsync(token);
-        return PagedResult.Create(items, request, count);
+                x.TotalGross, x.Lines.Count, x.Version, orders
+                    .Where(o => o.Id == x.PurchaseOrderId).Select(o => o.DocumentNo).FirstOrDefault(), null, null))
+            .ToListAsync(token);
+        var saved = await names.LoadAsync(page.Select(x => x.SupplierId), [], [], token);
+        return PagedResult.Create(page.Select(x =>
+        {
+            var (code, name) = saved.Supplier(x.SupplierId);
+            return x with { SupplierCode = code, SupplierName = name };
+        }).ToList(), request, count);
     }
+
+    /// <summary>Saved purchase orders of the company, soft-deleted included so an invoice keeps showing its order number.</summary>
+    private IQueryable<PurchaseOrderSource> OrderNumbers(long companyId) =>
+        db.Set<PurchaseOrderSource>().IgnoreQueryFilters().AsNoTracking().Where(o => o.CompanyId == companyId);
 
     /// <summary>
     /// Streams every saved line of the filtered invoices as CSV (REQ_F4114.8.1, 介面 4.19 匯出) under the company-wide
@@ -183,6 +202,10 @@ public sealed class PurchaseInvoiceQueryService(MyErpDbContext db, RequisitionCo
         var differences = invoice.Status == PurchaseInvoiceStatus.Disputed
             ? await DifferencesAsync(companyId, lines, token)
             : new Dictionary<int, IReadOnlyList<PurchaseInvoiceAmountDifference>>();
+        var orderNo = await OrderNumbers(companyId).Where(o => o.Id == invoice.PurchaseOrderId)
+            .Select(o => o.DocumentNo).FirstOrDefaultAsync(token);
+        var (supplierCode, supplierName) =
+            (await names.LoadAsync([invoice.SupplierId], [], [], token)).Supplier(invoice.SupplierId);
         return new PurchaseInvoiceDetail(invoice.Id, invoice.SupplierId, invoice.PurchaseOrderId,
             invoice.SupplierInvoiceNumber, invoice.BusinessDate, invoice.Currency, invoice.Status,
             invoice.TotalNet, invoice.TotalTax, invoice.TotalGross, invoice.CreatedAt, invoice.CreatedBy,
@@ -190,7 +213,8 @@ public sealed class PurchaseInvoiceQueryService(MyErpDbContext db, RequisitionCo
             [.. lines.Select(x => new PurchaseInvoiceLineDetail(x.Id, x.LineNo, x.ReceiptLineId, x.Quantity,
                 x.UnitPrice, x.TaxRatePercent, x.Net, x.Tax, x.Gross,
                 differences.GetValueOrDefault(x.LineNo) ?? []))],
-            resolutions, invoice.PostedAt, invoice.FiPurchaseSourceId, invoice.FiPayableId, invoice.FiJournalId);
+            resolutions, invoice.PostedAt, invoice.FiPurchaseSourceId, invoice.FiPayableId, invoice.FiJournalId,
+            orderNo, supplierCode, supplierName);
     }
 
     /// <summary>

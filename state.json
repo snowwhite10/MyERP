@@ -4,9 +4,9 @@
     "status": "IN_PROGRESS",
     "phase": "P1",
     "currentModule": "PUR",
-    "currentWorkUnit": "WU-PUR-008c2c",
-    "lastCompletedWorkUnit": "WU-PUR-008c2c",
-    "nextAction": "做 P3 WU-PUR-INV-UX-P3（供應商／採購單部分）：介面 4.19 採購發票列表與明細的供應商、採購單欄只顯示 ID，改顯示供應商代碼·名稱與採購單單號（先讀 GET /api/v1/pur/invoices 列表／明細 DTO 是否已有欄位，無則測試先行補後端 DTO（參照 008c2a PurchaseInvoiceOptionService 以 ISupplierSelectionOptions 取名稱）＋真實 SQL／HTTP 測試），三語 i18n、Vitest、模擬 E2E 截圖亮暗與 UX 審查；FI 應付／傳票連結部分待 FI AP 明細頁，保留在 backlog。",
+    "currentWorkUnit": "WU-PUR-INV-UX-P3a",
+    "lastCompletedWorkUnit": "WU-PUR-INV-UX-P3a",
+    "nextAction": "做 P2 WU-PUR-005f3e2：報價表單（005f3e QUOTE 專屬詢價上下文）幣別或進項稅率選項 0 筆時，在欄位旁說明「目前公司沒有可用幣別／此報價日沒有有效進項稅率」（三語 i18n），取代只顯示「請選擇有效值」；新增專屬模擬 E2E：上下文請求逾時、換公司後舊請求回應不覆蓋新選項（元件已有世代守衛）；Vitest 先紅、三語亮暗截圖與 myerp-ux-review。INV-UX-P3b（FI 連結）待 FI AP 明細頁，不可挑。",
     "modules": {
         "SYS": "DONE",
         "MD": "DONE",
@@ -146,5 +146,5 @@
         "consecutiveRoundsWithoutIdea": 0
     },
     "lastSuccessfulPush": "2026-11-29T12:52:25+08:00",
-    "updatedAt": "2026-11-29T12:52:25+08:00"
+    "updatedAt": "2026-11-29T16:29:06+08:00"
 }
