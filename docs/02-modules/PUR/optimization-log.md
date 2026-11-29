@@ -1,5 +1,11 @@
 # PUR 檢查與優化記錄
 
+## 2026-11-29 — WU-PUR-008c2a 發票表單選項 API
+
+- 審查 `PurchaseInvoiceOptionService`：採購單選項每頁一次 COUNT＋一次分頁查詢（可開票行數為同一 SQL 的關聯子查詢）＋一次供應商名稱查詢；行選項一次收貨行×訂單行 JOIN＋一次物料名稱＋一次供應商名稱查詢，無 N+1。可開票條件與 `PurchaseInvoiceAvailability.Calculate`（本單預留 0）一致，以 SQL 表達避免把全部收貨行載入記憶體。
+- 權限：發票寫入只接受全公司範圍，選項亦以 `EffectiveScope == Company` 重驗，避免 Self／Department 範圍用戶看到無法保存的來源（PUR-INV-OPT-001 斷言）。`GET /{id}/edit` 與 `GET /{id}` 共用同一讀取方法，只換權限碼，未複製組裝代碼。
+- 未改：與退貨選項服務（ADR-231）有相似的 `PostedLines`／供應商名稱輔助方法，但兩者條件不同（退貨不限訂單狀態、需倉庫與成本；發票限 Approved、需訂單價稅），抽共用會引入旗標參數，暫不合併。
+
 ## 2026-11-29 — WU-PUR-007e5b 介面 4.17／4.18 採購退貨建立／修訂表單
 
 - UX 審查（myerp-ux-review，新增 16 張 4.17／4.18 三語亮暗截圖逐張檢視；4.16 截圖因頁首新增按鈕重拍）：P2 1——批號退貨數量輸入框只有 placeholder，填入後失去可見標示；改為批號清單加「批號／收貨數量／退貨數量」欄頭（另保留 sr-only label），E2E E09＋單元 016 斷言。P3 2——英文「Receipt warehouse: …」在窄欄被截斷：加 title 完整提示（已斷言）；輸入框文字貼邊：加內距。P1 0。

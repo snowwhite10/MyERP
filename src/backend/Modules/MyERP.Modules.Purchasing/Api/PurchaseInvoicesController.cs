@@ -14,8 +14,58 @@ namespace MyERP.Modules.Purchasing.Api;
 [Tags("PUR - Invoices")]
 public sealed class PurchaseInvoicesController(PurchaseInvoiceDraftMutationService drafts,
     PurchaseInvoiceMatchService matches, PurchaseInvoiceResolveService resolutions,
-    PurchaseInvoiceQueryService queries, PurchaseInvoicePostService posts) : ControllerBase
+    PurchaseInvoiceQueryService queries, PurchaseInvoicePostService posts,
+    PurchaseInvoiceOptionService options) : ControllerBase
 {
+    /// <summary>
+    /// Approved, non-deleted purchase orders of the current company with at least one Posted receipt line that can
+    /// still be invoiced (received − returned − pending returns − invoiced − matched &gt; 0), newest business date
+    /// first. Keyword matches the order number.
+    /// </summary>
+    /// <remarks>Requires a company-wide PUR.INVOICE.CREATE or EDIT grant (no ORDER/RECEIPT/MD view permission);
+    /// narrower grants return 403. Supplier code/name come from saved MD references (inactive suppliers still shown);
+    /// <c>sort</c> is not accepted.</remarks>
+    [HttpGet("order-options")]
+    [RequireAnyPermission(PurchasingPermissions.InvoiceCreate, PurchasingPermissions.InvoiceEdit)]
+    [ProducesResponseType<PagedResult<PurchaseInvoiceOrderOption>>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden)]
+    public Task<PagedResult<PurchaseInvoiceOrderOption>> OrderOptions([FromQuery] PagedRequest request,
+        CancellationToken token) => options.OrdersAsync(request, token);
+
+    /// <summary>
+    /// Every Posted receipt line of one approved order with receipt number/date, order line number, item code/name,
+    /// the saved order unit price and tax rate, received／returned／pending／invoiced／matched quantity and the
+    /// invoiceable quantity (max 1000 lines).
+    /// </summary>
+    /// <remarks>Requires a company-wide PUR.INVOICE.CREATE or EDIT grant. Lines with nothing left to invoice are
+    /// included so a revision form can show saved lines. Values are advisory: saving and MATCH recheck them under the
+    /// supplier lock. Unknown, other-company, deleted or non-Approved orders return 422
+    /// <c>PUR.INVOICE.INVALID_SOURCE_IDENTITY</c>.</remarks>
+    [HttpGet("order-options/{purchaseOrderId:long}/lines")]
+    [RequireAnyPermission(PurchasingPermissions.InvoiceCreate, PurchasingPermissions.InvoiceEdit)]
+    [ProducesResponseType<PurchaseInvoiceOrderLines>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status422UnprocessableEntity)]
+    public Task<PurchaseInvoiceOrderLines> OrderLines(long purchaseOrderId, CancellationToken token) =>
+        options.LinesAsync(purchaseOrderId, token);
+
+    /// <summary>Read one saved invoice for the revision form.</summary>
+    /// <remarks>Requires a company-wide PUR.INVOICE.EDIT grant (VIEW is not needed). Returns the same body as the
+    /// detail read for any status; PUT still accepts only Draft or Rejected invoices. Missing, deleted or
+    /// other-company invoices return 404.</remarks>
+    [HttpGet("{id:long}/edit")]
+    [RequirePermission(PurchasingPermissions.InvoiceEdit)]
+    [ProducesResponseType<PurchaseInvoiceDetail>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    public Task<PurchaseInvoiceDetail> GetForEdit(long id, CancellationToken token) =>
+        queries.GetForEditAsync(id, token);
+
     /// <summary>List current-company purchase invoices with stable paging.</summary>
     /// <remarks>Requires PUR.INVOICE.VIEW with company data scope. Keyword matches the supplier invoice
     /// number; filters are business date range, status, supplier and purchase order. Sort is one of

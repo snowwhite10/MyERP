@@ -155,10 +155,20 @@ public sealed class PurchaseInvoiceQueryService(MyErpDbContext db, RequisitionCo
         return (query, sorts[0]);
     }
 
-    public async Task<PurchaseInvoiceDetail> GetAsync(long id, CancellationToken token = default)
+    public Task<PurchaseInvoiceDetail> GetAsync(long id, CancellationToken token = default) =>
+        ReadAsync(id, PurchasingPermissions.InvoiceView, token);
+
+    /// <summary>
+    /// WU-PUR-008c2a: the same saved detail for the 4.21 revision form, gated by a company-wide PUR.INVOICE.EDIT
+    /// grant instead of VIEW. Any status is returned; PUT still refuses invoices that are not Draft or Rejected.
+    /// </summary>
+    public Task<PurchaseInvoiceDetail> GetForEditAsync(long id, CancellationToken token = default) =>
+        ReadAsync(id, PurchasingPermissions.InvoiceEdit, token);
+
+    private async Task<PurchaseInvoiceDetail> ReadAsync(long id, string permission, CancellationToken token)
     {
         var companyId = access.RequireCompanyId();
-        await RequireCompanyGrantAsync(companyId, PurchasingPermissions.InvoiceView, token);
+        await RequireCompanyGrantAsync(companyId, permission, token);
         var invoice = await db.Set<PurchaseInvoice>().AsNoTracking()
             .Include(x => x.Lines)
             .SingleOrDefaultAsync(x => x.CompanyId == companyId && x.Id == id, token)

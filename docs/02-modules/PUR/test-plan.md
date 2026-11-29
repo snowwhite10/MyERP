@@ -1,5 +1,20 @@
 # PUR 測試計劃
 
+## WU-PUR-008c2a 發票表單選項 API（2026-11-29T12:01:11+08:00）
+
+依 `myerp-test-scenarios`：`I` 為真實 SQL＋受權 HTTP（`PurchaseInvoiceOptionsHttpTests`，真實 MD 物料／供應商與採購單／收貨來源列；修訂讀取用真實 POST 建立 Draft）。不適用：匯入／部分成功／重複代碼（唯讀 GET，無寫入）。
+
+| ID | 類別 | 情境與預期 | 層級 | 需求 | 結果 |
+|---|---|---|---|---|---|
+| PUR-INV-OPT-001 | 權限 | 兩個選項路由：未登入 401；只有 INVOICE.VIEW＋MATCH＋ORDER.VIEW＋RECEIPT.VIEW 403；CREATE＋EDIT 但 Self 範圍 403；CREATE 用戶切到他公司 403；只有全公司 CREATE 或只有全公司 EDIT 皆 200。 | I | REQ_F4114.8.2 | PASS |
+| PUR-INV-OPT-002 | 正常／狀態限制 | 採購單選項只列 Approved、未刪且至少一個已過帳收貨行尚可開票者（開放單與較舊單）；已退＋已開票＋比對預留佔滿、只有 PendingApproval 收貨、Cancelled、已刪、他公司單皆不列；業務日降冪、totalCount 2；回單號、業務日、供應商 ID／代碼／名稱（停用供應商仍顯示）、幣別、可開票行數 2。 | I | REQ_F4114.8.2 | PASS |
+| PUR-INV-OPT-003 | 正常 | keyword 比對採購單號；第 2 頁 pageSize 1 取得較舊單。 | I | REQ_F4114.8.2 | PASS |
+| PUR-INV-OPT-004 | 正常／計算 | 行選項只含已過帳收貨行（Draft／PendingApproval 收貨不列），按收貨日→收貨→行號；回收貨單號／日期／行號、訂單行 ID／行號、物料代碼／名稱（停用物料仍顯示）、訂單單價 2.5／稅率 5；已收 10／已退 2／待退 1.5／已開票 3／比對 0.5 → 可開票 3；已開票＋比對佔滿行可開票 0 仍列出。 | I | REQ_F4114.8.2 | PASS |
+| PUR-INV-OPT-005 | 邊界 | 已佔滿的 Approved 採購單仍可讀行（修訂用）且可開票行數 0；只有未過帳收貨的採購單回空陣列。 | I | REQ_F4114.8.2 | PASS |
+| PUR-INV-OPT-006 | 狀態／跨公司 | Cancelled、已刪、他公司、不存在採購單讀行 422 `PUR.INVOICE.INVALID_SOURCE_IDENTITY`（含 traceId）。 | I | REQ_F4114.8.2 | PASS |
+| PUR-INV-OPT-007 | 驗證 | pageSize 0、帶 sort、採購單 ID 0 → 400。 | I | REQ_F4114.8.2 | PASS |
+| PUR-INV-OPT-008 | 權限／正常／404 | `GET /{id}/edit`：未登入 401；只有 CREATE＋VIEW 或 Department 範圍 EDIT 403；他公司 403；全公司 EDIT（無 VIEW）200 回保存號碼、Draft、版本 1、採購單、行收貨行／數量／含稅；不存在 404 `PUR.INVOICE.NOT_FOUND`。 | I | REQ_F4114.8.2 | PASS |
+
 ## WU-PUR-007e5b 介面 4.17／4.18 退貨建立／修訂表單（2026-11-29）
 
 依 `myerp-test-scenarios`：`U` 為 Angular 單元（`purchase-return-form.spec.ts`、`purchase-return-actions.spec.ts`，以原始 JSON 文字驗證 13＋6 位精確小數），`E` 為模擬後端 Playwright（`tests/e2e/specs/purchasing-return-form.spec.ts`，畫面訊息與後端實際收到的 body／保存筆數雙斷言）。後端保存與選項由 007c3／007e5a 的真實 SQL 案例覆蓋。
