@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging.Abstractions;
 using MyERP.Modules.Finance.Infrastructure.Seeding;
+using MyERP.Modules.Inventory.Infrastructure.Seeding;
 using MyERP.Modules.Purchasing.Infrastructure.Seeding;
 using MyERP.Modules.Sales.Infrastructure.Seeding;
 using MyERP.Modules.System.Application.Seeding;
@@ -24,7 +25,9 @@ public sealed class NumberRuleSeedTests(TestDatabase database) : IAsyncLifetime
     private static readonly string[] FinanceTypes = ["AP.OTHER_PAYMENT", "AR.COLLECTION", "AR.SETTLEMENT"];
     private static readonly string[] SalesTypes = ["SAL.DELIVERY", "SAL.INVOICE", "SAL.ORDER", "SAL.QUOTATION", "SAL.RETURN"];
     private static readonly string[] PurchasingTypes = ["PUR.ORDER", "PUR.RECEIPT", "PUR.REQUISITION", "PUR.RETURN", "PUR.RFQ"];
-    private static readonly string[] SeededTypes = [.. FinanceTypes, .. SalesTypes, .. PurchasingTypes];
+    private static readonly string[] InventoryTypes =
+        ["INV.ASSEMBLY", "INV.DISASSEMBLY", "INV.OTHER_ISSUE", "INV.OTHER_RECEIPT", "INV.STOCKTAKE", "INV.TRANSFER"];
+    private static readonly string[] SeededTypes = [.. FinanceTypes, .. SalesTypes, .. PurchasingTypes, .. InventoryTypes];
     private WebApplicationFactory<Program> factory = null!;
 
     private static CancellationToken Ct => TestContext.Current.CancellationToken;
@@ -177,6 +180,54 @@ public sealed class NumberRuleSeedTests(TestDatabase database) : IAsyncLifetime
             Assert.Matches("^PO202611[0-9]{4}$", await generator.NextAsync("PUR.ORDER", new DateOnly(2026, 11, 29), Ct));
             Assert.Matches("^GR202611[0-9]{4}$", await generator.NextAsync("PUR.RECEIPT", new DateOnly(2026, 11, 29), Ct));
             Assert.Matches("^PRT202611[0-9]{4}$", await generator.NextAsync("PUR.RETURN", new DateOnly(2026, 11, 29), Ct));
+            await transaction.RollbackAsync(Ct);
+        }
+    }
+
+    [Fact]
+    public async Task SeedCreatesInventoryRulesPerCompanyAndTheyIssueNumbers()
+    {
+        // INV-NRSEED-001（WU-INV-NRSEED、ADR-238）：INV 調撥、盤點、組裝、拆卸、其他入庫、其他出庫建立時同交易取號，
+        // Development 種子沒有對應規則時建立一律 422 SYS.NUMBER_RULE.NOT_CONFIGURED。INV 經同一契約宣告六條
+        // （年月＋4 位、每月重設），每間種子公司一條，並可經單號產生服務取號；交易回滾不佔用流水號。
+        await using (var scope = factory.Services.CreateAsyncScope())
+            Assert.Contains(scope.ServiceProvider.GetServices<ISeedNumberRuleProvider>(), p => p is InventoryNumberRuleSeeds);
+        await SeedAsync();
+        var companies = await CompaniesAsync();
+        await using (var scope = factory.Services.CreateAsyncScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<MyErpDbContext>();
+            foreach (var companyId in companies.Values)
+            {
+                var rules = await db.Set<NumberRule>().IgnoreQueryFilters().AsNoTracking()
+                    .Where(r => r.CompanyId == companyId && InventoryTypes.Contains(r.DocumentType))
+                    .OrderBy(r => r.DocumentType)
+                    .ToListAsync(Ct);
+                Assert.Equal(
+                    [
+                        ("INV.ASSEMBLY", "組裝單", "AS", NumberDateFormat.YearMonth, 4, NumberResetPeriod.Monthly, true),
+                        ("INV.DISASSEMBLY", "拆卸單", "DA", NumberDateFormat.YearMonth, 4, NumberResetPeriod.Monthly, true),
+                        ("INV.OTHER_ISSUE", "其他出庫", "OI", NumberDateFormat.YearMonth, 4, NumberResetPeriod.Monthly, true),
+                        ("INV.OTHER_RECEIPT", "其他入庫", "OR", NumberDateFormat.YearMonth, 4, NumberResetPeriod.Monthly, true),
+                        ("INV.STOCKTAKE", "盤點單", "ST", NumberDateFormat.YearMonth, 4, NumberResetPeriod.Monthly, true),
+                        ("INV.TRANSFER", "調撥單", "TF", NumberDateFormat.YearMonth, 4, NumberResetPeriod.Monthly, true),
+                    ],
+                    rules.Select(r => (r.DocumentType, r.Name, r.Prefix, r.DateFormat, r.SequenceLength, r.ResetPeriod, r.IsActive))
+                        .ToArray());
+            }
+        }
+        await using (var scope = factory.Services.CreateAsyncScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<MyErpDbContext>();
+            var generator = scope.ServiceProvider.GetRequiredService<INumberGenerator>();
+            using var context = SeedCompanyContext.Enter(companies["TW01"]);
+            await using var transaction = await db.Database.BeginTransactionAsync(Ct);
+            foreach (var (type, prefix) in new[]
+                     {
+                         ("INV.TRANSFER", "TF"), ("INV.STOCKTAKE", "ST"), ("INV.ASSEMBLY", "AS"),
+                         ("INV.DISASSEMBLY", "DA"), ("INV.OTHER_RECEIPT", "OR"), ("INV.OTHER_ISSUE", "OI"),
+                     })
+                Assert.Matches($"^{prefix}202611[0-9]{{4}}$", await generator.NextAsync(type, new DateOnly(2026, 11, 30), Ct));
             await transaction.RollbackAsync(Ct);
         }
     }

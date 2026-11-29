@@ -3,10 +3,10 @@
     "project": "MyERP",
     "status": "IN_PROGRESS",
     "phase": "P1",
-    "currentModule": "PUR",
-    "currentWorkUnit": "WU-PUR-PO-ROW-SYNC",
-    "lastCompletedWorkUnit": "WU-PUR-PO-ROW-SYNC",
-    "nextAction": "做 P2 WU-INV-NRSEED：INV 單據（調撥、盤點、組裝／拆卸、其他入出庫）種子單號規則經 ISeedNumberRuleProvider 宣告（仿 007e6a PUR 提供者與 NumberRuleSeedTests），先寫紅燈 NumberRuleSeedTests 再實作，Development 種子後可保存；需真實 SQL 時先跑一次記憶體守衛。之後再核對 PUR 父項（005／005e／005f／006／007／008／008a）是否可結清，WU-PUR-009 依賴 P0-015/016 BLOCKED。P3 新增 WU-SYS-CONFLICT-MSG 可排後。INV-UX-P3b 待 FI AP 明細頁，不可挑；deferredVerifications 內項目不得單獨挑。",
+    "currentModule": "INV",
+    "currentWorkUnit": "WU-INV-NRSEED",
+    "lastCompletedWorkUnit": "WU-INV-NRSEED",
+    "nextAction": "核對 PUR 父項（005／005e／005f／006／007／008／008a）是否可結清：逐一比對 backlog 子項狀態，全部 DONE 的父項改 DONE 並更新 progress PUR 列；仍有未完成子項者列出缺口（WU-PUR-009 依賴 P0-015/016 BLOCKED）。之後按 backlog 優先級挑下一個 P1／P2 TODO。P3 WU-SYS-CONFLICT-MSG 可排後。INV-UX-P3b 待 FI AP 明細頁，不可挑；deferredVerifications 內項目不得單獨挑。",
     "modules": {
         "SYS": "DONE",
         "MD": "DONE",
@@ -26,7 +26,7 @@
     },
     "idCounters": {
         "REQ_DS43": 225,
-        "ADR": 237,
+        "ADR": 238,
         "nextSrsModuleNo": 17
     },
     "workUnitAttempts": {
@@ -76,7 +76,8 @@
         "WU-PUR-SAVE-UNKNOWN-PO": 0,
         "WU-PUR-008c2c": 0,
         "WU-PUR-005f3e2": 0,
-        "WU-PUR-PO-ROW-SYNC": 0
+        "WU-PUR-PO-ROW-SYNC": 0,
+        "WU-INV-NRSEED": 0
     },
     "blockedWorkUnits": [
         "WU-P0-015",
@@ -148,5 +149,5 @@
         "consecutiveRoundsWithoutIdea": 0
     },
     "lastSuccessfulPush": "2026-11-30T04:12:40+08:00",
-    "updatedAt": "2026-11-30T04:12:40+08:00"
+    "updatedAt": "2026-11-30T04:29:49+08:00"
 }

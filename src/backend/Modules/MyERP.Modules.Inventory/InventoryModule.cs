@@ -19,6 +19,10 @@ public sealed class InventoryModule : IErpModule
     public void AddServices(IServiceCollection services, IConfiguration configuration)
     {
         services.AddSingleton<IPermissionDefinitionProvider, InventoryPermissions>();
+        // Demo number rules for INV.TRANSFER / STOCKTAKE / ASSEMBLY / DISASSEMBLY / OTHER_RECEIPT / OTHER_ISSUE,
+        // written by the SYS seeder (ADR-135, ADR-238).
+        services.AddSingleton<MyERP.Shared.Infrastructure.Seeding.ISeedNumberRuleProvider,
+            Infrastructure.Seeding.InventoryNumberRuleSeeds>();
         services.AddSingleton<IModuleDbModel, InventoryReferenceDbModel>();
         services.AddSingleton<IModuleDbModel, StockMovementDbModel>();
         services.AddSingleton<IModuleDbModel, SafetyStockDbModel>();

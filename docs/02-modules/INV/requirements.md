@@ -269,3 +269,11 @@ BlueWhale REQ_F4115.7.1 原文誤寫為 inventory transfer，MyERP 改為 stockt
 | REQ_F4115.22.7 | 1.0 | System should enable approved purchase returns to post inventory issues against the original purchase receipt exactly once. | Developer | PUR 退貨於呼叫端交易內以固定來源 `PURCHASE_RETURN` 寫入全部 Out 異動（不帶成本，按移動平均離池）；每行引用同公司 `PURCHASE_INBOUND` 入庫異動、物料相同，同一原入庫的本次合計及每個批號合計不超過原入庫，序號須曾在原入庫，否則整單 422 並帶行號；目前位置結存與批序號可用量不足 422；回傳每行原入庫單位成本作退貨成本；(公司, 來源, 退貨 ID, 行號) 冪等，相同快照重放回原異動，不同快照 409；呼叫端回滾則無異動。 |
 
 追溯 BR-PUR-030、BR-PUR-033、BR-INV-071；`REQ_DS43.135`（異動帳）與 SP 不變。測試 INV-PRET-001～007。
+
+## WU-INV-NRSEED INV 示範單號規則（ADR-238）
+
+| Requirement ID | Version | Description | Author | Acceptance Criteria |
+|---|---|---|---|---|
+| REQ_F4115.29.1 | 1.0 | System should provide demo number rules for inventory documents so a seeded Development database can create them without manual setup. | Developer | INV 經 SYS 種子契約宣告 `INV.TRANSFER` TF、`INV.STOCKTAKE` ST、`INV.ASSEMBLY` AS、`INV.DISASSEMBLY` DA、`INV.OTHER_RECEIPT` OR、`INV.OTHER_ISSUE` OI，年月＋4 位、每月重設；每間種子公司一條、啟用；可經單號產生服務取號（交易回滾不佔號）；重跑不新增、不覆蓋用戶已修改或停用的規則。 |
+
+追溯 BR-INV-073、ADR-135／238。測試 INV-NRSEED-001（`NumberRuleSeedTests`）。
