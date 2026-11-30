@@ -397,7 +397,7 @@
 | WU-BI-002a | BI/PUR/SD | 真實 SQL 紅燈後實作 PUR／SD 營運報表唯讀來源契約與固定已提交來源集合 | P1 | 拆分（002a1～002a5；父項不計） | BI-002d、PUR／SD Posted 單據、SQL 服務 | 2026-11-30 ADR-240 拆為 a1 PUR 訂單追蹤、a2 PUR 明細／匯總、a3 SD 訂單追蹤、a4 SD 明細／匯總、a5 跨頁固定來源 manifest。 |
 | WU-BI-002a1 | BI/PUR | PUR 採購訂單追蹤擁有者讀取（REQ_F4117.1.1）：`IPurchaseReportSource` 契約、`GET /api/v1/pur/reports/order-tracking`、`PUR.REPORT.VIEW` 與資料範圍、單一 SQL 快照合計 | P1 | DONE | 002d | 2026-11-30T06:17:36+08:00：ADR-240；BI-PUR-TRACK-001 先紅（CS0117）後綠 1/1、變異（取消行未結量）紅；PurchasingModuleTests 5/5；後端 Debug 全量 4356/4356、建置 0 警告。 |
 | WU-BI-002a2 | BI/PUR | PUR 採購明細（訂單／已過帳收貨／已過帳退貨來源連結各一次）與按物料、按供應商匯總（幣別／基本單位分組、全集合計與明細對帳）擁有者讀取（REQ_F4117.1.2～4） | P1 | DONE | 002a1 | 2026-11-30T18:41:35+08:00：ADR-241；BI-PUR-MOVE-001 真實 SQL＋受權 HTTP 1/1；後端全量 4357/4357、建置 0 警告。跨頁固定集合待 002a5。 |
-| WU-BI-002a3 | BI/SD | SD 銷售訂單追蹤擁有者讀取（REQ_F4117.2.1）：訂購、已過帳出貨、已過帳退貨、未結量與發票分開，`SAL.REPORT.VIEW` 與資料範圍 | P1 | TODO | 002a1 | 依 ADR-240 同一形狀；SD 取消／核准語意以 SD 為準。 |
+| WU-BI-002a3 | BI/SD | SD 銷售訂單追蹤擁有者讀取（REQ_F4117.2.1）：訂購、已過帳出貨、已過帳退貨、未結量與發票分開，`SAL.REPORT.VIEW` 與資料範圍 | P1 | IN_PROGRESS | 002a1 | 2026-11-30T18:55:28+08:00 已實作 Contracts、受權 HTTP、單請求 SQL Snapshot，定向真實 SQL 1/1；下輪補正值 Posted 退貨／發票、Cancelled 與其他公司／資料範圍／版本不變斷言，再全量驗證後 DONE。跨頁 manifest 待 002a5。 |
 | WU-BI-002a4 | BI/SD | SD 銷售明細（訂單／已過帳出貨／退貨／發票來源連結）與按物料、按客戶匯總擁有者讀取（REQ_F4117.2.2～4） | P1 | TODO | 002a3 | 出貨不是銷售發票；幣別分開合計。 |
 | WU-BI-002a5 | BI/PUR/SD | PUR／SD 報表跨頁固定已提交來源集合：擁有者 manifest 與續頁 token（沿用 ADR-093／094 規則形狀），倒填提交、角色／範圍變更與過期 token 409／400（BI-OPS-010） | P1 | TODO | 002a1～002a4 | 未完成前 BI 不得把多頁結果標示為凍結。 |
 | WU-BI-002b | BI/INV | 真實 SQL 紅燈後補 INV Posted 流水固定跨頁來源契約及庫存三報表 | P1 | TODO | BI-002d、INV-017、SQL 服務 | 不以現有逐請求快照冒充跨頁固定集合；期初／調撥雙腿／日期／完整總額必驗。 |

@@ -55,3 +55,13 @@ Verification: targeted real SQL 1/1, mutation red, architecture 5/5; full backen
 | The first test fixture violated the immutable Posted-return line trigger. | It inserted lines after setting the header Posted. | Insert Draft header and lines, then advance status. | Real SQL test now reaches the report and passes while preserving the production trigger. |
 
 Review limitation: MD display-reference lookup follows the SQL snapshot and may observe a later name change; the report's numeric source set and totals remain fixed within each request. Historical inactive references remain visible. No new schema or frontend is in this slice.
+
+## 2026-11-30T18:53:25+08:00 WU-BI-002a3 SD order tracking review
+
+| Finding | Cause | Change | Effect |
+|---|---|---|---|
+| A return or invoice could be treated as new delivery capacity. | SD's saved delivery balance counts Posted delivery separately from return and invoice. | Report exposes all three facts independently; Approved open is ordered minus Posted delivery, Cancelled open is zero. | Tracking agrees with SD delivery eligibility and does not imply a second delivery. |
+| Counts and rows could straddle a commit. | Several SQL reads are needed for total, status counts and page. | All reads, including correlated Posted/Pending quantities, run under one SQL Snapshot transaction. | One response reconciles internally; a durable cross-page set remains WU-BI-002a5. |
+| Initial fixture failed before exercising the report. | The test DbContext omitted SD models, then the SQL trigger rejected adding a line to an Approved order. | Register SD models and create the Draft line before advancing the order to Approved. | The same authorised HTTP test now reaches a real SQL query without weakening production constraints. |
+
+No schema or frontend changes are in this owner-read slice. The source query uses saved SD code/name snapshots and avoids per-row MD lookups.

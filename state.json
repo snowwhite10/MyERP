@@ -4,9 +4,9 @@
     "status": "IN_PROGRESS",
     "phase": "P1",
     "currentModule": "BI",
-    "currentWorkUnit": "WU-BI-002a2",
+    "currentWorkUnit": "WU-BI-002a3",
     "lastCompletedWorkUnit": "WU-BI-002a2",
-    "nextAction": "第一期衝刺次序 15：做 WU-BI-002a3（SD 銷售訂單追蹤擁有者讀取，REQ_F4117.2.1；按 ADR-240 的獨立來源契約、SAL.REPORT.VIEW 與資料範圍、單次 SQL Snapshot，先寫真實 SQL＋受權 HTTP 紅燈），之後 002a4（SD 明細／匯總）、002a5（PUR／SD 跨頁固定 manifest）。FI-006a／007a 子項依賴 deferredVerifications，不單獨挑；FI 模組收尾時按規則補驗。",
+    "nextAction": "續做唯一工作單元 WU-BI-002a3：沿 SalesOrderTrackingReportHttpTests 的真實 SQL＋受權 HTTP fixture 補正值 Posted 退貨與 Posted 發票（含 Draft／Pending 不計）、Cancelled open=0、其他公司／Self／Branch／Department 資料範圍、來源版本不變與 openOnly／itemId；先讓漏算變異紅燈，再修實作、跑定向與後端 Debug 全量，更新 BI test-plan／backlog／progress 並結案。跨頁 manifest 留 002a5，BI 頁留 002c；FI deferred 驗證不單獨挑。",
     "modules": {
         "SYS": "DONE",
         "MD": "DONE",
@@ -83,7 +83,8 @@
         "WU-FI-003c1": 0,
         "WU-FI-003c2": 0,
         "WU-BI-002a1": 0,
-        "WU-BI-002a2": 0
+        "WU-BI-002a2": 0,
+        "WU-BI-002a3": 0
     },
     "blockedWorkUnits": [
         "WU-P0-015",
@@ -155,5 +156,5 @@
         "consecutiveRoundsWithoutIdea": 0
     },
     "lastSuccessfulPush": "2026-11-30T18:43:17+08:00",
-    "updatedAt": "2026-11-30T18:43:17+08:00"
+    "updatedAt": "2026-11-30T19:01:24+08:00"
 }

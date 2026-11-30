@@ -37,6 +37,7 @@ public sealed class SalesModule : IErpModule
         services.AddScoped<SalesDocumentPricingService>();
         services.AddScoped<SalesCompanyAccess>();
         services.AddScoped<SalesActionAccess>();
+        services.AddScoped<ISalesReportSource, SalesOrderTrackingReportService>();
         services.AddScoped<SalesDeliverySelectionStore>();
         services.AddScoped<SalesDeliveryDraftLines>();
         services.AddScoped<SalesDeliveryCreateService>();
@@ -104,7 +105,8 @@ public sealed class SalesPermissions : IPermissionDefinitionProvider
         .. Build("PRICING", "VIEW", "CREATE", "EDIT", "DEACTIVATE", "OVERRIDE"),
         .. Build("INVOICE", "VIEW", "ISSUE"),
         .. Build("CREDIT", "VIEW", "OVERRIDE"),
-        .. Build("RETURN", "VIEW", "CREATE", "EDIT", "DELETE", "SUBMIT")
+        .. Build("RETURN", "VIEW", "CREATE", "EDIT", "DELETE", "SUBMIT"),
+        .. Build("REPORT", "VIEW")
     ];
 
     private static IEnumerable<PermissionDefinition> Build(string resource, params string[] actions) =>
