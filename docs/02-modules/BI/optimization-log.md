@@ -1,5 +1,12 @@
 # BI optimization log
 
+## 2026-12-01T00:34:19+08:00 — WU-BI-002a5b SQL store review（部分）
+
+| 問題 | 原因 | 修改 | 效果與餘項 |
+|---|---|---|---|
+| 既有 `pur_report_manifest` 有資料結構但沒有應用讀寫，保存內容無法在新請求重建。 | schema 先行，服務仍只讀當前頁。 | 增加 PUR owner store；保存完整行 JSON／SHA-256 與全集合計；讀取時核對公司、actor 摘要、所有篩選、頁長及到期時刻，再校驗摘要與重新計數。 | 真實 SQL 先紅後綠 1/1，篡改內容拒絕；尚未在同一 Snapshot 捕獲完整 SQL 行，也未發 HTTP token。 |
+| 繞過 token 驗證直接以 ID 讀另一份 manifest 可能洩漏來源。 | 載入器只憑 ID 查表。 | 以目前公司與完整 binding 限制載入。 | 跨公司、actor 摘要及頁長變更回空，不傳來源行；正式 HTTP 還需每次重驗 `PUR.REPORT.VIEW`。 |
+
 ## 2026-11-30T23:59:17+08:00 — WU-BI-002a5b 封存規則檢查（部分）
 
 - 問題：現有 PUR 路由以 offset 直接讀活資料，倒填提交可能移動第二頁。先建立完整來源集合的不可變分頁規則，後續 SQL／HTTP 只可從持久化的此集合讀頁。

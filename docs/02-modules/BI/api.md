@@ -55,6 +55,8 @@ The worker is an internal hosted service using BI's own job/run persistence, not
 
 ## WU-BI-002a1 implemented PUR owner read
 
+WU-BI-002a5b 已加入 PUR owner 的內部 `PurchaseTrackingManifestStore`，可在 SQL 保存／驗證完整行及全集合計。目前 `/order-tracking` 仍是單請求快照，尚無續頁參數或 token；先完成同一 Snapshot 擷取、受權 HTTP 和提交後簽發，才更新公開 API 契約。
+
 `GET /api/v1/pur/reports/order-tracking` (PUR owner, `PUR.REPORT.VIEW`, ADR-240) is in Swagger. Query: `from`, `through` (required, inclusive, ≤ 366 days), `supplierId`, `materialId` (positive), `openOnly`, `page`, `pageSize` (1–200). `sort` is rejected with 400 because the order is fixed: business date → order ID → line number. Response: `from`, `through`, `generatedAt`, `totalCount`, `page`, `pageSize`, `totals { lineCount, openLineCount, cancelledLineCount }` and `items[]`. Each item has `orderId, documentNo, businessDate, status, supplierId/Code/Name, currency, lineId, lineNo, materialId/Code/Name, orderedQuantity, postedReceived, postedReturned, pendingReceipt, openQuantity, originalGross`. Errors: 401, 403 `COMMON.PERMISSION.DENIED` (including company not assigned) and 400 field errors. The same DTOs are exposed to BI through `MyERP.Modules.Purchasing.Contracts.IPurchaseReportSource`. The future BI route `purchase-order-tracking` must require both `BI.PURCHASE_REPORT.VIEW` and this owner permission.
 
 ## WU-BI-002a2 implemented PUR owner reads

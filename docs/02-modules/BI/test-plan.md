@@ -200,6 +200,6 @@ ADR-242 defines a pure token rule. U tests ran red (missing `MyERP.Shared.Report
 | BI-PUR-FREEZE-001 | 正常／邊界 | 完整來源先固定排序，頁 1／2 不重不漏；來源容器改動後舊集合仍完整，全集合計一致；空集合及超尾頁安全。 | U | REQ_F4117.1.1 | PASS 2/2（缺型別先紅） |
 | BI-PUR-FREEZE-002 | 重複／衝突 | 同一來源行 ID 重複或無效時拒絕封存；頁碼 0、頁長 201 拒絕。 | U | REQ_F4117.1.1 | PASS（同上） |
 | BI-PUR-FREEZE-003 | 權限／狀態／關聯 | PUR.REPORT.VIEW、公司與角色資料範圍每次續頁重驗；只封存 Approved／Cancelled，保存停用引用顯示。 | I | REQ_F4117.1.1 | TODO：受權 HTTP |
-| BI-PUR-FREEZE-004 | 部分結果／錯誤 | 倒填提交不入舊 manifest；篡改／篩選或角色變更 400，缺失／過期 409，持久化失敗不發 token；跨頁全集合計與 SQL 對帳。 | I | REQ_F4117.1.1 | SQL schema red→green 1/1；應用讀寫與 HTTP TODO |
+| BI-PUR-FREEZE-004 | 部分結果／錯誤 | 倒填提交不入舊 manifest；篡改／篩選或角色變更 400，缺失／過期 409，持久化失敗不發 token；跨頁全集合計與 SQL 對帳。 | I | REQ_F4117.1.1 | SQL schema 1/1；store round-trip 1/1（編譯紅→綠），Snapshot 擷取及 HTTP TODO |
 | BI-PUR-FREEZE-005 | 檔案／畫面 | 本單元沒有匯入、匯出與前端畫面；匯出及三語亮暗介面在 WU-BI-002c。 | E | REQ_F4117.1.1 | N/A |
-| BI-PUR-FREEZE-006 | 正常／錯誤 | 完整排序行集合序列化後還原，兩頁的來源 ID 與全集合計一致；保存 JSON 或 SHA-256 摘要任一改動均拒絕讀取。 | U | REQ_F4117.1.1 | PASS 1/1（缺型別先紅）；SQL 持久化仍待續 |
+| BI-PUR-FREEZE-006 | 正常／錯誤 | 完整排序行集合序列化後還原，兩頁的來源 ID 與全集合計一致；保存 JSON 或 SHA-256 摘要任一改動均拒絕讀取。 | U,I | REQ_F4117.1.1 | 純規則 1/1；真實 SQL store 1/1（JSON 篡改、綁定／到期拒絕） |

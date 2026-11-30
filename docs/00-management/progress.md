@@ -23,6 +23,9 @@
 
 ## 進行中
 
+- 2026-12-01T00:34:19+08:00 WU-BI-002a5b 本輪部分完成：PUR owner `PurchaseTrackingManifestStore` 已接 `pur_report_manifest`，保存完整行 JSON／SHA-256 與全集合計；SQL 讀取核對公司、actor 摘要、來源種類、日期／供應商／物料／openOnly、頁長與到期，篡改 JSON 或不一致的計數拒絕。真實 SQL 測試先編譯紅後綠 1/1，包含兩頁不重不漏及公司／actor／頁長隔離。現有 HTTP 仍僅單請求 Snapshot；同一 Snapshot 擷取完整來源、提交後 token 與受權續頁仍待此單元下一輪續作。
+  - 2026-12-01T00:41:30+08:00 後端 Debug 全量 4371/4371 通過（含新真實 SQL 測試）；本輪未改前端、啟動流程或 migration。
+
 - 2026-12-01T00:26:06+08:00 WU-BI-002a5b 本輪部分完成：PUR owner `pur_report_manifest`（REQ_DS43.226）及可逆 migration，保存公司、建立者與版本、actor scope 摘要、報表種類／篩選／頁長、到期時間、完整行 JSON／SHA-256、全集合計；日期／頁長／計數／JSON CHECK 與公司到期索引。真實 SQL 測試先紅（表缺失 0/15）後綠 1/1，後端 Debug 全量 4370/4370，正式 `myerp` migration 套用成功。現有 API 仍為單請求 Snapshot，未發續頁 token；下一輪續做同一工作單元的 SQL Snapshot 應用保存與受權 HTTP 續頁、提交順序與倒填／範圍／篡改／過期驗收。
 
 - 2026-12-01T00:04:18+08:00 WU-BI-002a5b 本輪部分完成：PUR 完整追蹤行集合加入 JSON 序列化與 SHA-256 摘要驗證，持久化還原後兩頁 ID 和全集合計相同，改動 JSON／摘要會拒絕。BI-PUR-FREEZE-006 先紅 CS0103 後綠，相關單元 3/3、後端 Debug 建置 0 警告／錯誤。尚未建立 SQL manifest 或續頁 HTTP，現有路由仍只有單請求快照；下一輪先做 SQL 紅燈與 schema，再接受權續頁。
