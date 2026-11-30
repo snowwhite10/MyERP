@@ -57,6 +57,8 @@ The following sixteen BlueWhale reports use owner-module authorised read contrac
 
 Each report is limited to one company, an inclusive business-date interval of at most 366 days, and a filter-bound durable committed source set. The owner enforces document/warehouse/partner scope on every page and export. The BI permission does not grant an owner permission. Historical snapshots retain saved IDs and labels after MD inactivation. Currency amounts are never combined across currencies, and quantities are grouped by base unit. Source contract, HTTP and page implementation are separately scheduled in backlog; UI item IDs are allocated with pages. Change record: 2026-10-24T17:48:32+08:00 WU-BI-002d defines design and acceptance only.
 
+Change record: 2026-11-30T23:42:03+08:00 WU-BI-002a5a adds the shared signed owner continuation protocol (ADR-242). The acceptance condition for a frozen cross-page report remains pending owner-persisted manifest and real SQL/HTTP proof; existing requirement versions and current HTTP behavior are unchanged.
+
 ## WU-BI-003d dashboard KPI baseline (design only)
 
 The existing home page displays static demonstration values; they are not business KPIs. Each future card must name its owner, unit, interval, committed cutoff and source status. Cards from different owners may have different cutoffs and must not be presented as one atomic company snapshot. The following requirements add BI subfunction 6; no route, page, table or product test is delivered here.

@@ -1,5 +1,7 @@
 # BI data structure
 
+WU-BI-002a5a (2026-11-30T23:44:54+08:00) adds only the pure PUR／SD continuation token rule (ADR-242). It creates no table or migration. Owner manifest persistence and its ER relationship are specified and implemented in WU-BI-002a5b–d; a token must not be issued before a durable manifest exists.
+
 WU-BI-000d introduces no persistence and allocates no `REQ_DS43` ID. Financial facts remain in FI-owned future tables; BI receives immutable read DTOs through FI Contracts. A saved export job or schedule, if required later, needs a separate BI data requirement and migration.
 
 ```mermaid

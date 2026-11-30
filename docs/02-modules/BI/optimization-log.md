@@ -1,5 +1,11 @@
 # BI optimization log
 
+## 2026-11-30T23:44:54+08:00 — WU-BI-002a5a token review
+
+- Finding: an initial validation path dereferenced an absent actor digest; a malformed owner binding could throw instead of returning a named rejection. Fixed with a null check and a regression assertion.
+- Finding: continuation fields need canonical serialization to prevent alternate encodings from bypassing binding checks. Validation now rejects noncanonical base64url and signed payload representations and compares HMAC in constant time.
+- Scope: pure token rule only. No SQL manifest or HTTP route is claimed. Future owner code must provide a true committed cutoff and verify stored rows/totals before paging.
+
 ## 2026-10-24T17:36:23+08:00 WU-BI-000d design review
 
 | Finding | Cause | Decision | Verification |

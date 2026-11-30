@@ -66,6 +66,7 @@ Traceability: BR-BI-009 → BI-FIN-021,023–28,030–31; BR-BI-010 → BI-FIN-0
 | BI-OPS-008 | Boundary | Empty/invalid item, partner, warehouse, location, page and maximum page size fail specifically; six-decimal quantity and maximum saved monetary scale are exact, overflow fails. | U,I,E | REQ_F4117.1.1–4.3 | TODO |
 | BI-OPS-009 | Duplicate/conflict | Same source line replay and both transfer legs do not duplicate totals; repeated page/export is read-only. | I,E | REQ_F4117.1.1–4.3 | TODO |
 | BI-OPS-010 | Duplicate/conflict | Concurrent backdated commit cannot enter an old page/summary; fresh manifest includes it once. Tampered, expired or changed-filter continuation gets named 400/409. | I,E | REQ_F4117.1.1–4.3 | TODO |
+
 | BI-OPS-011 | Partial result | One missing movement reference amid valid rows yields named incomplete source IDs/count, not a plausible partial total; all unavailable PP sources yield unavailable, not empty. | I,E | REQ_F4117.1.1–4.3 | TODO |
 | BI-OPS-012 | Partial result | All rows excluded by state/scope shows accurate zero eligible with exclusion reason where permitted; failed future export yields no partial file. | I,E | REQ_F4117.1.1–4.3 | TODO |
 | BI-OPS-013 | Permission | Anonymous 401, missing BI VIEW 403, missing owner source VIEW 403 and revoked authority between pages deny new reads. | I,E | REQ_F4117.1.1–4.3 | TODO |
@@ -177,3 +178,17 @@ Not covered here: E (WU-BI-002c), cross-page fixed set and backdated commits (WU
 | BI-SD-MOVE-007 | Error/file/UI | 400/409/422/500/timeout translated state, frozen export and three-language dark/light screenshots. Import file cases N/A because these are read-only reports with no upload route. | E | REQ_F4117.2.2–4 | WU-BI-002c |
 
 Existing BI-OPS-003–004,007–21 remain the full acceptance matrix. The two executed owner tests cover only the stated subcases. Cross-page manifest and BI UI are separate work units.
+
+## WU-BI-002a5a shared owner cursor tests
+
+ADR-242 defines a pure token rule. U tests ran red (missing `MyERP.Shared.Reporting`) before implementation, then green. SQL and authorised HTTP acceptance remains with the owner manifest units.
+
+| ID | Class | Scenario and assertion | Level | Requirement | Status |
+|---|---|---|---|---|---|
+| BI-OPS-CURSOR-001 | Normal | Signed token round-trips owner cutoff, manifest and next page without exposing readable source data. | U | REQ_F4117.1.1–2.4 | PASS |
+| BI-OPS-CURSOR-002 | Boundary | Missing/oversized/noncanonical token, invalid date/filter/page/key and exact expiry boundary reject with the correct status. | U | REQ_F4117.1.1–2.4 | PASS |
+| BI-OPS-CURSOR-003 | Duplicate/conflict | Tampered token fails before expiry; company, actor, kind, filter and page-size changes reject; missing/expired manifest is conflict. | U | REQ_F4117.1.1–2.4 | PASS |
+| BI-OPS-CURSOR-004 | Partial result | No row or batch operation in this pure rule; manifest completeness is BI-OPS-010 I. | I | REQ_F4117.1.1–2.4 | TODO 002a5b–d |
+| BI-OPS-CURSOR-005 | Permission/state/relation | Token grants no authority. Owner rechecks permission/scope; Draft/Posted and deleted-reference behavior stays in SQL/HTTP tests. | I | REQ_F4117.1.1–2.4 | TODO 002a5b–d |
+| BI-OPS-CURSOR-006 | Error | HTTP 400/409/422/500, timeout and localized UI belong to owner HTTP and BI pages. | I,E | REQ_F4117.1.1–2.4 | TODO 002a5b–d/002c |
+| BI-OPS-CURSOR-007 | File | N/A: no file route; frozen export belongs to WU-BI-002c. | - | REQ_F4117.1.1–2.4 | N/A |

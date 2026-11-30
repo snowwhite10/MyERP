@@ -22,6 +22,8 @@ The proposed `ap-details` and `ar-details` routes bind respectively to FI `GetPa
 
 ## WU-BI-002d proposed operational read contracts
 
+WU-BI-002a5a defines only the owner continuation protocol (ADR-242). Current PUR／SD HTTP responses remain single-request snapshots and must not be described as frozen across pages. WU-BI-002a5b/5c/5d add the token and manifest to owner HTTP contracts with Swagger documentation after real SQL proof.
+
 The BI routes below remain designs, absent from Swagger. Some PUR/SD owner reads now exist, as detailed later in this file. `GET /api/v1/bi/reports/{slug}` takes inclusive `from`/`through` (maximum 366 days), owner-scoped optional item/partner/warehouse/location, stable page size and opaque continuation. First page obtains a filter-bound, durable committed owner manifest; continuation and future export reuse it. Response carries cutoff, source status, totalCount, full-set totals, rows and next token. Owner rechecks its own permission and SYS scope per page. BI never queries owner tables.
 
 | Slugs | Owner read contract proposed | BI permission | Owner permission/dependency |

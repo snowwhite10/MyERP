@@ -4,9 +4,9 @@
     "status": "IN_PROGRESS",
     "phase": "P1",
     "currentModule": "BI",
-    "currentWorkUnit": "WU-BI-002a4",
-    "lastCompletedWorkUnit": "WU-BI-002a4",
-    "nextAction": "執行唯一工作單元 WU-BI-002a5：為 PUR／SD 營運報表加入擁有者跨頁固定已提交來源 manifest 與受權續頁 token；先寫真實 SQL＋HTTP 情境，驗倒填提交不入舊集合、角色／範圍變更、token 篡改／過期、各頁不重不漏與全集合合計。沿用 ADR-093／094 規則形狀；如超過 90 分鐘先依 backlog 拆小。FI deferred 驗證不單獨挑；BI 頁仍屬 002c。",
+    "currentWorkUnit": "WU-BI-002a5a",
+    "lastCompletedWorkUnit": "WU-BI-002a5a",
+    "nextAction": "執行唯一工作單元 WU-BI-002a5b：PUR 採購訂單追蹤擁有者持久化已提交來源 manifest 與受權 HTTP 續頁。先寫真實 SQL＋HTTP 紅燈，驗倒填提交不入舊集合、角色／範圍變更、token 篡改／過期 400／409、各頁不重不漏與全集合計；使用 ADR-242 純 token 規則，不得以最大 ID 或牆鐘代替提交順序。FI deferred 驗證不單獨挑；BI 頁仍屬 002c。",
     "modules": {
         "SYS": "DONE",
         "MD": "DONE",
@@ -26,7 +26,7 @@
     },
     "idCounters": {
         "REQ_DS43": 225,
-        "ADR": 241,
+        "ADR": 242,
         "nextSrsModuleNo": 17
     },
     "workUnitAttempts": {
@@ -85,7 +85,8 @@
         "WU-BI-002a1": 0,
         "WU-BI-002a2": 0,
         "WU-BI-002a3": 0,
-        "WU-BI-002a4": 0
+        "WU-BI-002a4": 0,
+        "WU-BI-002a5a": 0
     },
     "blockedWorkUnits": [
         "WU-P0-015",
@@ -157,5 +158,5 @@
         "consecutiveRoundsWithoutIdea": 0
     },
     "lastSuccessfulPush": "2026-11-30T23:37:38+08:00",
-    "updatedAt": "2026-11-30T23:37:38+08:00"
+    "updatedAt": "2026-11-30T23:52:06+08:00"
 }

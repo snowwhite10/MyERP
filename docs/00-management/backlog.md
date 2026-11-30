@@ -400,7 +400,11 @@
 | WU-BI-002a3 | BI/SD | SD 銷售訂單追蹤擁有者讀取（REQ_F4117.2.1）：訂購、已過帳出貨、已過帳退貨、未結量與發票分開，`SAL.REPORT.VIEW` 與資料範圍 | P1 | DONE | 002a1 | 2026-11-30T19:23:37+08:00 真實 SQL＋受權 HTTP 2/2；Posted 退貨／發票正值、Draft／Pending／Issuing 排除、Cancelled open=0、其他公司／Self／Branch／Department、來源版本不變、openOnly／itemId，漏算變異紅燈；後端 Debug 全量 4359/4359。跨頁 manifest 待 002a5。 |
 | WU-BI-002a4 | BI/SD | SD 銷售明細（訂單／已過帳出貨／退貨／發票來源連結）與按物料、按客戶匯總擁有者讀取（REQ_F4117.2.2～4） | P1 | DONE | 002a3 | 2026-11-30T19:39:15+08:00：真實 SQL＋受權 HTTP 2/2，四種來源依自身業務日；訂單／退貨／發票原幣金額獨立、出貨金額空值；全集合及兩種分組按幣別對帳。跨頁 manifest 待 002a5。 |
 | WU-BI-002a4p | BI/SD | SD 銷售明細讀取大資料量優化：在 SQL 端做完整來源計數、按幣別合計與按物料／客戶分組，限制記憶體，保留同一 Snapshot 與 002a5 manifest 語意；10 萬來源行壓測 | P2 | TODO | 002a4、002a5 | 002a4 審查發現現況先載入全部合格來源行再分頁；在 BI UI／匯出量產前處理。 |
-| WU-BI-002a5 | BI/PUR/SD | PUR／SD 報表跨頁固定已提交來源集合：擁有者 manifest 與續頁 token（沿用 ADR-093／094 規則形狀），倒填提交、角色／範圍變更與過期 token 409／400（BI-OPS-010） | P1 | TODO | 002a1～002a4 | 未完成前 BI 不得把多頁結果標示為凍結。 |
+| WU-BI-002a5 | BI/PUR/SD | PUR／SD 報表跨頁固定已提交來源集合：擁有者 manifest 與續頁 token（沿用 ADR-093／094 規則形狀），倒填提交、角色／範圍變更與過期 token 409／400（BI-OPS-010） | P1 | SPLIT | 002a1～002a4 | 超過 90 分鐘，拆成 002a5a–d；全部子單元完成前 BI 不得把多頁結果標示為凍結。 |
+| WU-BI-002a5a | BI/PUR/SD | 共用受權續頁 token 純規則：公司、角色範圍摘要、來源類別、篩選、頁長與 owner manifest 位置完整綁定；篡改／過期與邊界測試 | P1 | DONE | 002a1～002a4 | 2026-11-30T23:42:03+08:00：ADR-242；定向單元 5/5，尚未接入 HTTP，無凍結產品聲明。 |
+| WU-BI-002a5b | BI/PUR | PUR 訂單追蹤擁有者持久化已提交來源 manifest 與受權 HTTP 續頁；真實 SQL 先紅，驗倒填提交、範圍變更、409／400、不重不漏與全集合計 | P1 | TODO | 002a5a | 只處理追蹤；不得以最大 ID 或牆鐘證明提交順序。 |
+| WU-BI-002a5c | BI/PUR | PUR 明細及兩種匯總共用固定來源集合；真實 SQL＋HTTP 驗來源連結、按幣別全集合計和分組跨頁 | P1 | TODO | 002a5b | 同一來源集合可服務三種視圖，匯總須與明細對帳。 |
+| WU-BI-002a5d | BI/SD | SD 追蹤、明細與兩種匯總擁有者 manifest／HTTP；真實 SQL 先紅，驗倒填提交、範圍變更、過期／篡改與跨頁對帳 | P1 | TODO | 002a5a | 如 90 分鐘仍不足，先拆 SD 追蹤與明細匯總。 |
 | WU-BI-002b | BI/INV | 真實 SQL 紅燈後補 INV Posted 流水固定跨頁來源契約及庫存三報表 | P1 | TODO | BI-002d、INV-017、SQL 服務 | 不以現有逐請求快照冒充跨頁固定集合；期初／調撥雙腿／日期／完整總額必驗。 |
 | WU-BI-002p | BI/PP | PP 建成後實作計劃、領料與完工來源及五張生產報表 | P2 | TODO | BI-002d、EP-PP、SQL 服務 | 未具備 PP 與 INV confirmed movement 契約前回 named unavailable；之後依 PP 子功能拆小。 |
 | WU-BI-002c | BI | 營運報表受權 HTTP／Swagger、完整凍結匯出及三語亮暗頁面 QA | P1 | TODO | BI-002a／b／p | 實作時按來源拆小、分配 REQ_IO_A7；VIEW／EXPORT、六狀態截圖及實際資料對帳。 |
