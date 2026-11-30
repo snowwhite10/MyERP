@@ -74,3 +74,11 @@ No schema or frontend changes are in this owner-read slice. The source query use
 | A report read could be mistaken for a state transition. | The first fixture asserted only returned values. | Compare saved order, delivery, return and invoice versions before and after repeated authorised reads. | Protects the owner read contract against accidental writes. |
 
 The implementation already met these cases; this completion slice adds coverage and leaves the service unchanged. BI's cross-page manifest remains a separate work unit.
+
+## 2026-11-30T19:39:15+08:00 WU-BI-002a4 review
+
+| Finding | Cause | Change | Effect |
+|---|---|---|---|
+| The first contract exposed saved return amounts in detail but omitted them from currency and group totals. | Summary design initially focused on order and invoice sales amounts. | Add distinct returned original net/tax/gross to currency, product and client totals; assert return, delivery and invoice separately in a real SQL fixture. | Return reversal cannot be mistaken for delivery or a second invoice; original currencies stay separate. |
+| Four separate source reads could see different commits under ordinary read committed isolation. | Each source is queried independently. | Read all four under one SQL Snapshot transaction and sort stable source identities after the read. | Each response and its full-set totals use one committed view. Cross-page persistence remains WU-BI-002a5. |
+| The current read materializes all eligible rows before paging. | This slice prioritises exact full-set reconciliation and source status correctness. | Record a follow-up performance task for SQL-side grouping and bounded memory before BI UI/export. | Limits remain visible; large datasets need load testing before production acceptance. |

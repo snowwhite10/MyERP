@@ -318,3 +318,7 @@ WU-SD-008b3b2b (2026-11-24, ADR-197): `GET /api/v1/sal/returns/source-orders/{or
 |---|---|---|---|---|
 | GET | `/api/v1/sal/returns/warehouse-options?page&pageSize&keyword&sort=code` | `SAL.RETURN.CREATE` or `SAL.RETURN.EDIT` | 200 `PagedResult<InventorySelectionOption>` (`id`, `code`, `name`; active warehouses of the current company, code then ID) | 400 (paging, sort ≠ `code`); 401; 403 |
 | GET | `/api/v1/sal/returns/warehouse-options/{warehouseId}/locations?page&pageSize&keyword&sort=code` | `SAL.RETURN.CREATE` or `SAL.RETURN.EDIT` | 200 `PagedResult<InventorySelectionOption>` (active locations of that warehouse) | 400; 401; 403; 404 `MD.WAREHOUSE.NOT_FOUND` (inactive, deleted, unknown or other-company warehouse) |
+
+## WU-BI-002a4 SD-owned sales report reads
+
+`GET /api/v1/sal/reports/sales-detail`, `/summary-by-product` and `/summary-by-client` expose `ISalesReportSource` under `SAL.REPORT.VIEW`. Required `from` and `through` are inclusive and limited to 366 days; optional positive `customerId` and `itemId`, `page` ≥ 1 and `pageSize` 1–200. `sort` is rejected. Scope follows the saved order owner, branch and department. Approved order lines and Posted delivery, return and invoice lines are separate source kinds, each filtered on its own business date. Delivery amounts are null; original-currency order, return and invoice amounts are separate. All counts, currency totals and rows use one SQL Snapshot. See BI/api.md for response shapes and future manifest/UI work.

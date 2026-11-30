@@ -398,7 +398,8 @@
 | WU-BI-002a1 | BI/PUR | PUR 採購訂單追蹤擁有者讀取（REQ_F4117.1.1）：`IPurchaseReportSource` 契約、`GET /api/v1/pur/reports/order-tracking`、`PUR.REPORT.VIEW` 與資料範圍、單一 SQL 快照合計 | P1 | DONE | 002d | 2026-11-30T06:17:36+08:00：ADR-240；BI-PUR-TRACK-001 先紅（CS0117）後綠 1/1、變異（取消行未結量）紅；PurchasingModuleTests 5/5；後端 Debug 全量 4356/4356、建置 0 警告。 |
 | WU-BI-002a2 | BI/PUR | PUR 採購明細（訂單／已過帳收貨／已過帳退貨來源連結各一次）與按物料、按供應商匯總（幣別／基本單位分組、全集合計與明細對帳）擁有者讀取（REQ_F4117.1.2～4） | P1 | DONE | 002a1 | 2026-11-30T18:41:35+08:00：ADR-241；BI-PUR-MOVE-001 真實 SQL＋受權 HTTP 1/1；後端全量 4357/4357、建置 0 警告。跨頁固定集合待 002a5。 |
 | WU-BI-002a3 | BI/SD | SD 銷售訂單追蹤擁有者讀取（REQ_F4117.2.1）：訂購、已過帳出貨、已過帳退貨、未結量與發票分開，`SAL.REPORT.VIEW` 與資料範圍 | P1 | DONE | 002a1 | 2026-11-30T19:23:37+08:00 真實 SQL＋受權 HTTP 2/2；Posted 退貨／發票正值、Draft／Pending／Issuing 排除、Cancelled open=0、其他公司／Self／Branch／Department、來源版本不變、openOnly／itemId，漏算變異紅燈；後端 Debug 全量 4359/4359。跨頁 manifest 待 002a5。 |
-| WU-BI-002a4 | BI/SD | SD 銷售明細（訂單／已過帳出貨／退貨／發票來源連結）與按物料、按客戶匯總擁有者讀取（REQ_F4117.2.2～4） | P1 | TODO | 002a3 | 出貨不是銷售發票；幣別分開合計。 |
+| WU-BI-002a4 | BI/SD | SD 銷售明細（訂單／已過帳出貨／退貨／發票來源連結）與按物料、按客戶匯總擁有者讀取（REQ_F4117.2.2～4） | P1 | DONE | 002a3 | 2026-11-30T19:39:15+08:00：真實 SQL＋受權 HTTP 2/2，四種來源依自身業務日；訂單／退貨／發票原幣金額獨立、出貨金額空值；全集合及兩種分組按幣別對帳。跨頁 manifest 待 002a5。 |
+| WU-BI-002a4p | BI/SD | SD 銷售明細讀取大資料量優化：在 SQL 端做完整來源計數、按幣別合計與按物料／客戶分組，限制記憶體，保留同一 Snapshot 與 002a5 manifest 語意；10 萬來源行壓測 | P2 | TODO | 002a4、002a5 | 002a4 審查發現現況先載入全部合格來源行再分頁；在 BI UI／匯出量產前處理。 |
 | WU-BI-002a5 | BI/PUR/SD | PUR／SD 報表跨頁固定已提交來源集合：擁有者 manifest 與續頁 token（沿用 ADR-093／094 規則形狀），倒填提交、角色／範圍變更與過期 token 409／400（BI-OPS-010） | P1 | TODO | 002a1～002a4 | 未完成前 BI 不得把多頁結果標示為凍結。 |
 | WU-BI-002b | BI/INV | 真實 SQL 紅燈後補 INV Posted 流水固定跨頁來源契約及庫存三報表 | P1 | TODO | BI-002d、INV-017、SQL 服務 | 不以現有逐請求快照冒充跨頁固定集合；期初／調撥雙腿／日期／完整總額必驗。 |
 | WU-BI-002p | BI/PP | PP 建成後實作計劃、領料與完工來源及五張生產報表 | P2 | TODO | BI-002d、EP-PP、SQL 服務 | 未具備 PP 與 INV confirmed movement 契約前回 named unavailable；之後依 PP 子功能拆小。 |

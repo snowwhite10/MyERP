@@ -12,8 +12,14 @@ namespace MyERP.Modules.Sales.Application;
 
 /// <summary>SD owner report: scoped, read only, and internally consistent within one SQL snapshot.</summary>
 public sealed class SalesOrderTrackingReportService(MyErpDbContext db, SalesCompanyAccess company,
-    SalesActionAccess access, IClock clock) : ISalesReportSource
+    SalesActionAccess access, IClock clock, SalesMovementReportService movements) : ISalesReportSource
 {
+    public Task<SalesDetailReport> ReadSalesDetailAsync(SalesMovementQuery query, CancellationToken token) =>
+        movements.ReadDetailAsync(query, token);
+    public Task<SalesSummaryReport<SalesProductSummaryRow>> ReadSummaryByProductAsync(SalesMovementQuery query,
+        CancellationToken token) => movements.ReadByProductAsync(query, token);
+    public Task<SalesSummaryReport<SalesClientSummaryRow>> ReadSummaryByClientAsync(SalesMovementQuery query,
+        CancellationToken token) => movements.ReadByClientAsync(query, token);
     public async Task<SalesOrderTrackingReport> ReadOrderTrackingAsync(SalesOrderTrackingQuery query,
         CancellationToken token)
     {

@@ -279,6 +279,187 @@ public sealed class SalesOrderTrackingReportHttpTests(TestDatabase database) : I
         }
     }
 
+    [Fact]
+    public async Task BI_SD_MOVE_001_DetailAndSummariesUseSavedOrderAmountsAndOwnerAuthority()
+    {
+        var company = await NewCompanyAsync();
+        using var http = factory.CreateClient();
+        var (ownerId, ownerToken) = await CreateUserAsync(http);
+        var (otherId, otherToken) = await CreateUserAsync(http);
+        await GrantAsync(ownerId, company, DataScope.Self, "SAL.REPORT.VIEW");
+        await GrantAsync(otherId, company, DataScope.Self, "SAL.REPORT.VIEW");
+        await using (var db = Context(company))
+        {
+            var order = new SalesOrder { CompanyId = company, DocumentNo = "SO-" + Guid.NewGuid().ToString("N")[..16],
+                CustomerId = 83, CustomerCode = "C83", CustomerName = "Saved client", BusinessDate = new DateOnly(2028, 2, 29),
+                CurrencyCode = "USD", BaseCurrencyCode = "TWD", ExchangeRate = 31m,
+                Status = SalesOrderStatus.Draft, OwnerUserId = ownerId };
+            db.Add(order);
+            await db.SaveChangesAsync(Ct);
+            db.Add(new SalesOrderLine { CompanyId = company, OrderId = order.Id, LineNo = 1, ItemId = 71,
+                ItemCode = "I71", ItemName = "Saved item", Quantity = 3m, UnitPrice = 10m,
+                TaxRateId = 1, OriginalNet = 30m, OriginalTax = 3m, OriginalGross = 33m,
+                BaseNet = 930m, BaseTax = 93m, BaseGross = 1023m });
+            await db.SaveChangesAsync(Ct);
+            order.Status = SalesOrderStatus.Approved;
+            await db.SaveChangesAsync(Ct);
+            var euroOrder = new SalesOrder { CompanyId = company,
+                DocumentNo = "SO-" + Guid.NewGuid().ToString("N")[..16], CustomerId = 83,
+                CustomerCode = "C83", CustomerName = "Saved client", BusinessDate = new DateOnly(2028, 2, 29),
+                CurrencyCode = "EUR", BaseCurrencyCode = "TWD", ExchangeRate = 34m,
+                Status = SalesOrderStatus.Draft, OwnerUserId = ownerId };
+            db.Add(euroOrder);
+            await db.SaveChangesAsync(Ct);
+            db.Add(new SalesOrderLine { CompanyId = company, OrderId = euroOrder.Id, LineNo = 1, ItemId = 71,
+                ItemCode = "I71", ItemName = "Saved item", Quantity = 4m, UnitPrice = 10m,
+                TaxRateId = 1, OriginalNet = 40m, OriginalTax = 4m, OriginalGross = 44m,
+                BaseNet = 1360m, BaseTax = 136m, BaseGross = 1496m });
+            await db.SaveChangesAsync(Ct);
+            euroOrder.Status = SalesOrderStatus.Approved;
+            await db.SaveChangesAsync(Ct);
+        }
+        const string query = "?from=2028-02-29&through=2028-02-29";
+        foreach (var route in new[] { "sales-detail", "summary-by-product", "summary-by-client" })
+        {
+            Assert.Equal(HttpStatusCode.Unauthorized,
+                (await http.GetAsync($"/api/v1/sal/reports/{route}{query}", Ct)).StatusCode);
+            var response = await SendAsync(http, $"/api/v1/sal/reports/{route}{query}", ownerToken, company);
+            Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+            var report = await response.Content.ReadFromJsonAsync<JsonElement>(Ct);
+            Assert.Equal(2, report.GetProperty("totalCount").GetInt64());
+            var currencies = report.GetProperty("totals").GetProperty("currencies").EnumerateArray().ToArray();
+            Assert.Equal(2, currencies.Length);
+            Assert.Equal(44m, Assert.Single(currencies, x => x.GetProperty("currency").GetString() == "EUR")
+                .GetProperty("orderedGross").GetDecimal());
+            Assert.Equal(33m, Assert.Single(currencies, x => x.GetProperty("currency").GetString() == "USD")
+                .GetProperty("orderedGross").GetDecimal());
+            Assert.Equal(2, report.GetProperty("items").GetArrayLength());
+            var excluded = await SendAsync(http, $"/api/v1/sal/reports/{route}{query}", otherToken, company);
+            Assert.Equal(0, (await excluded.Content.ReadFromJsonAsync<JsonElement>(Ct)).GetProperty("totalCount").GetInt64());
+        }
+    }
+
+    [Fact]
+    public async Task BI_SD_MOVE_002_KeepsPostedDeliveryReturnAndInvoiceDistinctByTheirOwnDates()
+    {
+        var company = await NewCompanyAsync();
+        using var http = factory.CreateClient();
+        var (ownerId, ownerToken) = await CreateUserAsync(http);
+        await GrantAsync(ownerId, company, DataScope.Self, "SAL.REPORT.VIEW");
+        long orderId;
+        await using (var db = Context(company))
+        {
+            var order = new SalesOrder { CompanyId = company, DocumentNo = "SO-" + Guid.NewGuid().ToString("N")[..16],
+                CustomerId = 11, CustomerCode = "C11", CustomerName = "Client", BusinessDate = new DateOnly(2028, 2, 28),
+                CurrencyCode = "USD", BaseCurrencyCode = "TWD", ExchangeRate = 31m,
+                Status = SalesOrderStatus.Draft, OwnerUserId = ownerId };
+            db.Add(order);
+            await db.SaveChangesAsync(Ct);
+            orderId = order.Id;
+            var line = new SalesOrderLine { CompanyId = company, OrderId = orderId, LineNo = 1, ItemId = 9,
+                ItemCode = "I9", ItemName = "Item", Quantity = 2m, UnitPrice = 10m, TaxRateId = 1,
+                OriginalNet = 20m, OriginalTax = 2m, OriginalGross = 22m,
+                BaseNet = 620m, BaseTax = 62m, BaseGross = 682m };
+            db.Add(line);
+            await db.SaveChangesAsync(Ct);
+            order.Status = SalesOrderStatus.Approved;
+            await db.SaveChangesAsync(Ct);
+            var delivery = new SalesDelivery { CompanyId = company, DocumentNo = "DN-" + Guid.NewGuid().ToString("N")[..16],
+                OrderId = orderId, BusinessDate = new DateOnly(2028, 2, 29), Status = SalesDeliveryStatus.Posted,
+                PostedAt = new DateTime(2028, 2, 29) };
+            db.Add(delivery);
+            await db.SaveChangesAsync(Ct);
+            var deliveryLine = new SalesDeliveryLine { CompanyId = company, DeliveryId = delivery.Id, LineNo = 1,
+                OrderLineId = line.Id, ItemId = 9, WarehouseId = 1, Quantity = 2m,
+                InvMovementId = 100000 + delivery.Id };
+            db.Add(deliveryLine);
+            await db.SaveChangesAsync(Ct);
+            var draft = new SalesDelivery { CompanyId = company, DocumentNo = "DN-" + Guid.NewGuid().ToString("N")[..16],
+                OrderId = orderId, BusinessDate = new DateOnly(2028, 2, 29), Status = SalesDeliveryStatus.Draft };
+            draft.Lines.Add(new SalesDeliveryLine { CompanyId = company, LineNo = 1, OrderLineId = line.Id,
+                ItemId = 9, WarehouseId = 1, Quantity = 5m });
+            db.Add(draft);
+            await db.SaveChangesAsync(Ct);
+            var returned = new SalesReturn { CompanyId = company, DocumentNo = "SR-" + Guid.NewGuid().ToString("N")[..16],
+                RequestKey = Guid.NewGuid().ToString("N"), RequestFingerprint = Guid.NewGuid().ToString("N"),
+                CustomerId = 11, OrderId = orderId, BusinessDate = new DateOnly(2028, 3, 1),
+                CurrencyCode = "USD", BaseCurrencyCode = "TWD", ExchangeRate = 31m,
+                OriginalNet = 10m, OriginalTax = 1m, OriginalGross = 11m,
+                BaseNet = 310m, BaseTax = 31m, BaseGross = 341m };
+            returned.Lines.Add(new SalesReturnLine { CompanyId = company, LineNo = 1, DeliveryId = delivery.Id,
+                DeliveryLineId = deliveryLine.Id, OrderLineId = line.Id, ItemId = 9, WarehouseId = 1,
+                OriginalOutboundMovementId = deliveryLine.InvMovementId!.Value, Quantity = 1m,
+                UnbilledQuantity = 1m, OriginalNet = 10m, OriginalTax = 1m, OriginalGross = 11m,
+                BaseNet = 310m, BaseTax = 31m, BaseGross = 341m });
+            db.Add(returned);
+            await db.SaveChangesAsync(Ct);
+            returned.Status = SalesReturnStatus.Pending;
+            await db.SaveChangesAsync(Ct);
+            returned.Lines[0].InvMovementId = 200000 + returned.Id;
+            await db.SaveChangesAsync(Ct);
+            returned.Status = SalesReturnStatus.Posted;
+            returned.PostedAt = new DateTime(2028, 3, 1);
+            await db.SaveChangesAsync(Ct);
+            var invoice = new SalesInvoice { CompanyId = company, DocumentNo = "SI-" + Guid.NewGuid().ToString("N")[..16],
+                RequestKey = Guid.NewGuid().ToString("N"), RequestFingerprint = Guid.NewGuid().ToString("N"),
+                CustomerId = 11, OrderId = orderId, BusinessDate = new DateOnly(2028, 3, 2),
+                CurrencyCode = "USD", BaseCurrencyCode = "TWD", ExchangeRate = 31m,
+                OriginalNet = 10m, OriginalTax = 1m, OriginalGross = 11m,
+                BaseNet = 310m, BaseTax = 31m, BaseGross = 341m };
+            invoice.Lines.Add(new SalesInvoiceLine { CompanyId = company, LineNo = 1, DeliveryId = delivery.Id,
+                DeliveryLineId = deliveryLine.Id, OrderLineId = line.Id, ItemId = 9, TaxRateId = 1,
+                Quantity = 1m, OriginalNet = 10m, OriginalTax = 1m, OriginalGross = 11m,
+                BaseNet = 310m, BaseTax = 31m, BaseGross = 341m });
+            db.Add(invoice);
+            await db.SaveChangesAsync(Ct);
+            invoice.Status = SalesInvoiceStatus.Posted;
+            invoice.PostedAt = new DateTime(2028, 3, 2);
+            invoice.FiSalesSourceId = 100000 + invoice.Id;
+            invoice.FiReceivableId = 200000 + invoice.Id;
+            invoice.FiJournalId = 300000 + invoice.Id;
+            await db.SaveChangesAsync(Ct);
+        }
+        var path = "/api/v1/sal/reports/sales-detail?from=2028-02-28&through=2028-03-02";
+        var before = await SavedVersionsAsync(company, orderId);
+        var response = await SendAsync(http, path, ownerToken, company);
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var report = await response.Content.ReadFromJsonAsync<JsonElement>(Ct);
+        Assert.Equal(4, report.GetProperty("totalCount").GetInt64());
+        var rows = report.GetProperty("items").EnumerateArray().ToArray();
+        string[] expectedKinds = ["Order", "Delivery", "Return", "Invoice"];
+        Assert.Equal(expectedKinds,
+            rows.Select(x => x.GetProperty("sourceType").GetString()).ToArray());
+        string[] expectedDates = ["2028-02-28", "2028-02-29", "2028-03-01", "2028-03-02"];
+        Assert.Equal(expectedDates,
+            rows.Select(x => x.GetProperty("businessDate").GetString()).ToArray());
+        Assert.Equal(JsonValueKind.Null, rows[1].GetProperty("originalGross").ValueKind);
+        Assert.Equal(11m, rows[2].GetProperty("originalGross").GetDecimal());
+        Assert.Equal(11m, rows[3].GetProperty("originalGross").GetDecimal());
+        Assert.Equal(22m, Assert.Single(report.GetProperty("totals").GetProperty("currencies").EnumerateArray())
+            .GetProperty("orderedGross").GetDecimal());
+        Assert.Equal(11m, Assert.Single(report.GetProperty("totals").GetProperty("currencies").EnumerateArray())
+            .GetProperty("invoicedGross").GetDecimal());
+        Assert.Equal(11m, Assert.Single(report.GetProperty("totals").GetProperty("currencies").EnumerateArray())
+            .GetProperty("returnedGross").GetDecimal());
+        foreach (var route in new[] { "summary-by-product", "summary-by-client" })
+        {
+            var grouped = await SendAsync(http, path.Replace("sales-detail", route, StringComparison.Ordinal),
+                ownerToken, company);
+            Assert.Equal(HttpStatusCode.OK, grouped.StatusCode);
+            var summary = await grouped.Content.ReadFromJsonAsync<JsonElement>(Ct);
+            var group = Assert.Single(summary.GetProperty("items").EnumerateArray());
+            Assert.Equal(22m, group.GetProperty("orderedGross").GetDecimal());
+            Assert.Equal(11m, group.GetProperty("returnedGross").GetDecimal());
+            Assert.Equal(11m, group.GetProperty("invoicedGross").GetDecimal());
+            Assert.Equal(1, group.GetProperty("deliveryLineCount").GetInt32());
+        }
+        var february = await SendAsync(http, "/api/v1/sal/reports/sales-detail?from=2028-02-29&through=2028-02-29",
+            ownerToken, company);
+        var februaryRows = (await february.Content.ReadFromJsonAsync<JsonElement>(Ct)).GetProperty("items");
+        Assert.Equal("Delivery", Assert.Single(februaryRows.EnumerateArray()).GetProperty("sourceType").GetString());
+        Assert.Equal(before, await SavedVersionsAsync(company, orderId));
+    }
+
     private async Task<string> SavedVersionsAsync(long company, long orderId)
     {
         await using var db = Context(company);
