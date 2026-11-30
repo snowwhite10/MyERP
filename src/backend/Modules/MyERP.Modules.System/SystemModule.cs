@@ -15,6 +15,7 @@ using MyERP.Modules.System.Application.Numbering;
 using MyERP.Modules.System.Application.Notifications;
 using MyERP.Modules.System.Application.Parameters;
 using MyERP.Shared.Settings;
+using MyERP.Shared.Reporting;
 using MyERP.Modules.System.Application.Seeding;
 using MyERP.Modules.System.Application.Security;
 using MyERP.Shared.Infrastructure.Seeding;
@@ -114,6 +115,7 @@ public sealed class SystemModule : IErpModule
         services.AddOptions<CaptchaOptions>().Bind(configuration.GetSection(CaptchaOptions.SectionName)).ValidateOnStart();
         services.AddSingleton<IValidateOptions<CaptchaOptions>, CaptchaOptionsValidator>();
         services.AddOptions<JwtOptions>().Bind(configuration.GetSection(JwtOptions.SectionName)).ValidateOnStart();
+        services.AddSingleton<IOperationalReportCursorKey, OperationalReportCursorKey>();
         services.AddSingleton<IPostConfigureOptions<JwtOptions>, DevelopmentJwtKeySetup>();
         services.AddSingleton<IValidateOptions<JwtOptions>, JwtOptionsValidator>();
         services.AddScoped<CaptchaService>();

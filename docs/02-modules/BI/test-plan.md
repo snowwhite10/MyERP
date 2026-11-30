@@ -199,7 +199,9 @@ ADR-242 defines a pure token rule. U tests ran red (missing `MyERP.Shared.Report
 |---|---|---|---|---|---|
 | BI-PUR-FREEZE-001 | 正常／邊界 | 完整來源先固定排序，頁 1／2 不重不漏；來源容器改動後舊集合仍完整，全集合計一致；空集合及超尾頁安全。 | U | REQ_F4117.1.1 | PASS 2/2（缺型別先紅） |
 | BI-PUR-FREEZE-002 | 重複／衝突 | 同一來源行 ID 重複或無效時拒絕封存；頁碼 0、頁長 201 拒絕。 | U | REQ_F4117.1.1 | PASS（同上） |
-| BI-PUR-FREEZE-003 | 權限／狀態／關聯 | PUR.REPORT.VIEW、公司與角色資料範圍每次續頁重驗；只封存 Approved／Cancelled，保存停用引用顯示。 | I | REQ_F4117.1.1 | TODO：受權 HTTP |
-| BI-PUR-FREEZE-004 | 部分結果／錯誤 | 倒填提交不入舊 manifest；篡改／篩選或角色變更 400，缺失／過期 409，持久化失敗不發 token；跨頁全集合計與 SQL 對帳。 | I | REQ_F4117.1.1 | SQL schema 1/1；store round-trip 1/1（編譯紅→綠），Snapshot 擷取及 HTTP TODO |
+| BI-PUR-FREEZE-003 | 權限／狀態／關聯 | PUR.REPORT.VIEW、公司與角色資料範圍每次續頁重驗；只封存 Approved／Cancelled，保存停用引用顯示。 | I | REQ_F4117.1.1 | PASS：受權 SQL／HTTP；角色與 actor 摘要重驗 |
+| BI-PUR-FREEZE-004 | 部分結果／錯誤 | 倒填提交不入舊 manifest；篡改／篩選或角色變更 400，缺失／過期 409，持久化失敗不發 token；跨頁全集合計與 SQL 對帳。 | I | REQ_F4117.1.1 | PASS：SQL store 1/1、HTTP 1/1（紅→綠，倒填、簽名、篩選、actor、範圍、到期）；保存故障不發 token 由交易提交後簽發順序保證，未注入故障 |
 | BI-PUR-FREEZE-005 | 檔案／畫面 | 本單元沒有匯入、匯出與前端畫面；匯出及三語亮暗介面在 WU-BI-002c。 | E | REQ_F4117.1.1 | N/A |
 | BI-PUR-FREEZE-006 | 正常／錯誤 | 完整排序行集合序列化後還原，兩頁的來源 ID 與全集合計一致；保存 JSON 或 SHA-256 摘要任一改動均拒絕讀取。 | U,I | REQ_F4117.1.1 | 純規則 1/1；真實 SQL store 1/1（JSON 篡改、綁定／到期拒絕） |
+
+2026-12-01T04:39:14+08:00 更新：`PurchaseOrderTrackingReportHttpTests.ContinuationKeepsCompleteCommittedSetWhenEarlierDatedOrderArrives` 先紅（首頁無 token）後綠；同一測試驗兩頁不重漏、倒填新提交只入新 manifest、全集合計、變更篩選／篡改／換 actor／變更角色範圍 400、到期 409。`PurchaseReportActorDigestTests` 驗角色順序正規化與角色／actor／範圍變更。BI-PUR-FREEZE-003／004 的 PUR tracking HTTP 部分完成；BI 頁 E2E／匯出仍在 002c，PUR 明細與匯總在 002a5c。

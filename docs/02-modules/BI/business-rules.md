@@ -32,6 +32,7 @@ Traceability: BR-BI-009 → BR-FI-124–128 → REQ_F4117.5.2–3; BR-BI-010 →
 
   WU-BI-002a5b（2026-11-30T23:58:29+08:00，部分實作）：PUR 追蹤的封存頁規則已實作為 `PurchaseTrackingManifest`。完整行集合在建立時固定排序並複製，頁面及全集合計只由該集合產生，重複來源行 ID 拒絕。此類別尚未與 SQL 持久化或受權 HTTP 相連，既有路由仍為單請求快照；不得稱其跨請求已凍結。
   2026-12-01T00:34:19+08:00 補充：PUR owner store 現可在 SQL 寫入完整行 JSON／SHA-256，讀取時核對公司、actor 摘要、來源種類、日期與來源篩選、頁長、到期及重新計數。現有路由尚未使用此 store；SQL Snapshot 全行擷取、持久化提交後 token 及續頁授權仍待同一工作單元完成。
+  2026-12-01T04:39:14+08:00 補充：PUR 追蹤首次讀取在同一 SQL Snapshot 擷取所有合格行及保存引用名稱，需續頁時在交易內保存完整 manifest，提交後才簽發 `nextToken`。續頁重驗公司、PUR.REPORT.VIEW、角色指派、有效資料範圍、篩選、頁長、簽名、到期與行摘要；只從已驗 manifest 讀頁。後續倒填提交只出現在新 manifest。token 中的 cutoff 欄位在完整物化模式是 manifest 身分標記，不用來源最大 ID／牆鐘判斷提交順序（ADR-243）。直接傳數字 `page` 的舊路徑仍是單請求快照。
 
 WU-BI-002a5a fixes the shared PUR／SD continuation token shape in ADR-242. It is a pure rule only: no manifest table, production signing key or changed endpoint exists yet. Owner implementations must provide an actual committed sequence and persisted complete source set before issuing tokens.
 - BR-BI-018: Summary totals span the full authorised set, not the visible page. Group keys include saved identity, base unit and currency where amounts exist. Mixed currencies are presented separately. Duplicate source links, missing movement provenance, arithmetic overflow or owner totals that disagree with detail cause a named incomplete result; BI does not add a balancing row or silently drop bad rows.

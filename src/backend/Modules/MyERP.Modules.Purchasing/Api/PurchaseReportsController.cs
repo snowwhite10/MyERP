@@ -19,7 +19,10 @@ public sealed class PurchaseReportsController(IPurchaseReportSource reports) : C
     /// <remarks>
     /// Filters: <c>supplierId</c>, <c>materialId</c>, <c>openOnly</c>; paging <c>page</c>／<c>pageSize</c> (1–200); fixed
     /// sort business date → order ID → line number (<c>sort</c> is rejected). Totals cover the full filtered set. Supplier
-    /// and material code/name come from saved MD references (inactive still shown; deleted are null). Read-only.
+    /// and material code/name come from saved MD references (inactive still shown; deleted are null). The first page
+    /// saves a complete SQL Snapshot source set when another page exists, then returns <c>nextToken</c>. Pass that
+    /// token with the same filters and page size to read the frozen next page. A changed/tampered token returns 400;
+    /// an expired or missing manifest returns 409. Every continuation rechecks PUR.REPORT.VIEW and data scope.
     /// </remarks>
     [HttpGet("order-tracking")]
     [RequirePermission(PurchasingPermissions.ReportView)]
@@ -27,6 +30,7 @@ public sealed class PurchaseReportsController(IPurchaseReportSource reports) : C
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
     public Task<PurchaseOrderTrackingReport> OrderTracking([FromQuery] PurchaseOrderTrackingQuery query,
         CancellationToken token) => reports.ReadOrderTrackingAsync(query, token);
 

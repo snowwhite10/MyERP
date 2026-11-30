@@ -15,6 +15,7 @@ public sealed record PurchaseOrderTrackingQuery
     public int Page { get; init; } = 1;
     public int PageSize { get; init; } = 20;
     public string? Sort { get; init; }
+    public string? ContinuationToken { get; init; }
 }
 
 /// <summary>
@@ -32,7 +33,8 @@ public sealed record PurchaseOrderTrackingTotals(int LineCount, int OpenLineCoun
 
 /// <summary>同一 SQL 快照讀出的報表頁；<see cref="GeneratedAt"/> 為讀取時刻（UTC+8 本地時間）。</summary>
 public sealed record PurchaseOrderTrackingReport(DateOnly From, DateOnly Through, DateTime GeneratedAt, long TotalCount,
-    int Page, int PageSize, PurchaseOrderTrackingTotals Totals, IReadOnlyList<PurchaseOrderTrackingRow> Items);
+    int Page, int PageSize, PurchaseOrderTrackingTotals Totals, IReadOnlyList<PurchaseOrderTrackingRow> Items,
+    string? NextToken = null);
 
 /// <summary>PUR 擁有者報表來源：套目前公司、PUR.REPORT.VIEW 與資料範圍；BI（WU-BI-002c）只經此介面讀取。</summary>
 public interface IPurchaseReportSource

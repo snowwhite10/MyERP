@@ -21,7 +21,8 @@ public enum OperationalReportKind
 public sealed record OperationalReportBinding(long CompanyId, string ActorScopeDigest, OperationalReportKind Kind,
     DateOnly From, DateOnly Through, long? PartnerId, long? ItemId, bool OpenOnly, int PageSize);
 
-/// <summary>The owner-issued committed cutoff and persisted manifest identity; next page is one-based.</summary>
+/// <summary>Owner position marker and persisted manifest identity; next page is one-based. For a fully materialized
+/// source set, the marker equals the manifest ID (ADR-243); it is not a source commit-order claim.</summary>
 public sealed record OperationalReportPosition(long CutoffSequence, long ManifestId, int PageNumber);
 
 public enum OperationalCursorStatus { Ok, Rejected, Expired, Misconfigured }

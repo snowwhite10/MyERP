@@ -45,7 +45,8 @@ public sealed class UserCompanyAuthorization(
     long? branchId,
     long? departmentId,
     bool isFullAccess,
-    IReadOnlyDictionary<string, DataScope> permissions)
+    IReadOnlyDictionary<string, DataScope> permissions,
+    IReadOnlyCollection<long>? roleIds = null)
 {
     public long UserId { get; } = userId;
 
@@ -60,6 +61,9 @@ public sealed class UserCompanyAuthorization(
 
     /// <summary>明確授予的權限（全權角色時不必列出全部代碼）。</summary>
     public IReadOnlyDictionary<string, DataScope> Permissions { get; } = permissions ?? throw new ArgumentNullException(nameof(permissions));
+
+    /// <summary>目前啟用並指派給此用戶公司的角色；報表續頁用來辨識角色指派變更。</summary>
+    public IReadOnlyCollection<long> RoleIds { get; } = roleIds ?? [];
 
     public bool Has(string permissionCode) => ScopeOf(permissionCode) is not null;
 

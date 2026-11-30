@@ -187,6 +187,49 @@ public sealed class PurchaseOrderTrackingReportHttpTests(TestDatabase database) 
         }
     }
 
+    [Fact]
+    public async Task ContinuationKeepsCompleteCommittedSetWhenEarlierDatedOrderArrives()
+    {
+        var company = await NewCompanyAsync("tracking continuation");
+        using var http = factory.CreateClient();
+        var (viewerId, viewerToken) = await CreateUserAsync(http);
+        await GrantAsync(viewerId, company, DataScope.Company, PurchasingPermissions.ReportView);
+        var first = await OrderAsync(company, 12, "Approved", Day.AddDays(-1), 7, (31, 1m, 0m, 0m, 1m));
+        var second = await OrderAsync(company, 12, "Approved", Day, 7, (31, 2m, 0m, 0m, 2m));
+        var path = $"{Route}?from=2028-02-28&through=2028-02-29&pageSize=1";
+        var page1 = await ReadAsync(http, path, viewerToken, company);
+        Assert.Equal(first.LineIds[0], Assert.Single(page1.GetProperty("items").EnumerateArray()).GetProperty("lineId").GetInt64());
+        var cursor = page1.GetProperty("nextToken").GetString();
+        Assert.False(string.IsNullOrWhiteSpace(cursor));
+        await OrderAsync(company, 12, "Approved", Day.AddDays(-1), 7, (31, 3m, 0m, 0m, 3m));
+        var page2 = await ReadAsync(http, $"{path}&continuationToken={Uri.EscapeDataString(cursor!)}", viewerToken, company);
+        Assert.Equal(2, page2.GetProperty("totalCount").GetInt32());
+        Assert.Equal(second.LineIds[0], Assert.Single(page2.GetProperty("items").EnumerateArray()).GetProperty("lineId").GetInt64());
+        Assert.Equal(JsonValueKind.Null, page2.GetProperty("nextToken").ValueKind);
+        var fresh = await ReadAsync(http, path, viewerToken, company);
+        Assert.Equal(3, fresh.GetProperty("totalCount").GetInt32());
+
+        var encoded = Uri.EscapeDataString(cursor!);
+        Assert.Equal(HttpStatusCode.BadRequest,
+            (await SendAsync(http, $"{path}&supplierId=99&continuationToken={encoded}", viewerToken, company)).StatusCode);
+        await AssertProblemAsync(await SendAsync(http,
+            $"{path}&continuationToken={Uri.EscapeDataString(cursor![..^1] + (cursor[^1] == 'A' ? 'B' : 'A'))}",
+            viewerToken, company), HttpStatusCode.BadRequest, "COMMON.REQUEST.VALIDATION_FAILED");
+        var (otherId, otherToken) = await CreateUserAsync(http);
+        await GrantAsync(otherId, company, DataScope.Company, PurchasingPermissions.ReportView);
+        Assert.Equal(HttpStatusCode.BadRequest,
+            (await SendAsync(http, $"{path}&continuationToken={encoded}", otherToken, company)).StatusCode);
+        await using (var db = Context(company))
+            await db.Set<PurchaseReportManifestRecord>().Where(x => x.CompanyId == company)
+                .ExecuteUpdateAsync(x => x.SetProperty(m => m.ExpiresAt,
+                    new DateTimeOffset(2000, 1, 1, 0, 0, 0, TimeSpan.Zero)), Ct);
+        await AssertProblemAsync(await SendAsync(http, $"{path}&continuationToken={encoded}", viewerToken, company),
+            HttpStatusCode.Conflict, "PUR.REPORT.MANIFEST_EXPIRED");
+        await GrantAsync(viewerId, company, DataScope.Self, PurchasingPermissions.ReportView);
+        Assert.Equal(HttpStatusCode.BadRequest,
+            (await SendAsync(http, $"{path}&continuationToken={encoded}", viewerToken, company)).StatusCode);
+    }
+
     private static (decimal, decimal, decimal, decimal, decimal) Quantities(JsonElement row) =>
         (row.GetProperty("orderedQuantity").GetDecimal(), row.GetProperty("postedReceived").GetDecimal(),
             row.GetProperty("postedReturned").GetDecimal(), row.GetProperty("pendingReceipt").GetDecimal(),
@@ -316,7 +359,7 @@ public sealed class PurchaseOrderTrackingReportHttpTests(TestDatabase database) 
             .UseMyErpSqlServer(database.ConnectionString)
             .AddInterceptors(new AuditSaveChangesInterceptor(stamper)).Options,
             [new ItemDbModel(), new UomDbModel(), new SupplierDbModel(), new PaymentSetupDbModel(), new WarehouseDbModel(),
-                new PurchaseInvoiceSourceDbModel()], company);
+                new PurchaseInvoiceSourceDbModel(), new PurchaseReportManifestDbModel()], company);
     }
 
     private static Task<HttpResponseMessage> SendAsync(HttpClient client, string path, string token, long companyId)
