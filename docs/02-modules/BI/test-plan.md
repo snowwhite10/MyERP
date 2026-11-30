@@ -192,3 +192,13 @@ ADR-242 defines a pure token rule. U tests ran red (missing `MyERP.Shared.Report
 | BI-OPS-CURSOR-005 | Permission/state/relation | Token grants no authority. Owner rechecks permission/scope; Draft/Posted and deleted-reference behavior stays in SQL/HTTP tests. | I | REQ_F4117.1.1–2.4 | TODO 002a5b–d |
 | BI-OPS-CURSOR-006 | Error | HTTP 400/409/422/500, timeout and localized UI belong to owner HTTP and BI pages. | I,E | REQ_F4117.1.1–2.4 | TODO 002a5b–d/002c |
 | BI-OPS-CURSOR-007 | File | N/A: no file route; frozen export belongs to WU-BI-002c. | - | REQ_F4117.1.1–2.4 | N/A |
+
+### WU-BI-002a5b（PUR 追蹤，部分實作；2026-11-30T23:58:29+08:00）
+
+| ID | 類別 | 情境及斷言 | 層級 | 需求 | 結果 |
+|---|---|---|---|---|---|
+| BI-PUR-FREEZE-001 | 正常／邊界 | 完整來源先固定排序，頁 1／2 不重不漏；來源容器改動後舊集合仍完整，全集合計一致；空集合及超尾頁安全。 | U | REQ_F4117.1.1 | PASS 2/2（缺型別先紅） |
+| BI-PUR-FREEZE-002 | 重複／衝突 | 同一來源行 ID 重複或無效時拒絕封存；頁碼 0、頁長 201 拒絕。 | U | REQ_F4117.1.1 | PASS（同上） |
+| BI-PUR-FREEZE-003 | 權限／狀態／關聯 | PUR.REPORT.VIEW、公司與角色資料範圍每次續頁重驗；只封存 Approved／Cancelled，保存停用引用顯示。 | I | REQ_F4117.1.1 | TODO：SQL／HTTP |
+| BI-PUR-FREEZE-004 | 部分結果／錯誤 | 倒填提交不入舊 manifest；篡改／篩選或角色變更 400，缺失／過期 409，持久化失敗不發 token；跨頁全集合計與 SQL 對帳。 | I | REQ_F4117.1.1 | TODO：SQL／HTTP |
+| BI-PUR-FREEZE-005 | 檔案／畫面 | 本單元沒有匯入、匯出與前端畫面；匯出及三語亮暗介面在 WU-BI-002c。 | E | REQ_F4117.1.1 | N/A |

@@ -23,6 +23,8 @@
 
 ## 進行中
 
+- 2026-11-30T23:59:40+08:00 WU-BI-002a5b 部分完成：PUR 追蹤新增完整來源集合封存分頁規則，固定業務日／訂單／行號排序，拒絕重複來源行；全集合計按封存行計算。測試先紅（缺 `PurchaseTrackingManifest`），定向 2/2 綠，後端 Debug 解決方案建置 0 警告／錯誤。已補 BI 測試情境與優化記錄。SQL manifest／受權 HTTP 仍待續，現有路由只有單請求快照，未宣稱跨頁凍結。
+
 - 2026-11-30T23:52:06+08:00 WU-BI-002a5a PUR／SD 共用受權續頁 token 規則完成（ADR-242）：由於原 002a5 跨兩擁有者、多報表與持久化超過 90 分鐘，拆為 002a5a–d。token 綁公司、角色範圍摘要、報表種類、日期與來源篩選、頁長、已提交截止、manifest 與下一頁；HMAC 驗篡改，過期／缺 manifest 明確區分。測試先紅 CS0234，定向 5/5、後端 Debug 全量 4366/4366、記憶體守衛 PASS、`git diff --check` 通過。此輪沒有 SQL manifest／HTTP 行為變更；002a5b 先做 PUR 追蹤真實 SQL＋受權 HTTP。
 - 2026-11-30T19:44:38+08:00 WU-BI-002a4 SD 銷售明細與按物料／客戶匯總：新增 `ISalesReportSource` 三種唯讀契約與 `GET /api/v1/sal/reports/sales-detail|summary-by-product|summary-by-client`，套 `SAL.REPORT.VIEW` 與目前公司資料範圍。Approved 訂單、Posted 出貨／退貨／發票各按自身業務日保存行一次，單請求 SQL Snapshot；出貨原幣金額為空，訂單／退貨／發票金額分列，幣別不混加。真實 SQL＋受權 HTTP 2/2，路由缺失先紅；後端 Debug 建置 0 警告，前一次全量 4361/4361，最終 DTO 增補後全量 4361/4361 通過。跨頁 manifest 待 002a5；BI 頁待 002c；大量資料 SQL 聚合優化列 002a4p。
 - 2026-11-30T19:23:37+08:00 WU-BI-002a3 SD 銷售訂單追蹤擁有者讀取結案：補真實 SQL＋受權 HTTP 合法來源夾具，Posted 出貨 6、Posted 退貨 1、Pending 退貨 3、Posted 發票 2、Issuing 發票 2，驗證只計 Posted；Cancelled open 0、跨公司與 Self／Branch／Department 範圍、`openOnly`／`itemId`、重複查詢前後來源版本不變。暫時把退貨 predicate 改為 Pending 時測試紅燈（期望 1／實得 3），還原後定向 2/2、後端 Debug 全量 4359/4359。未改產品查詢、schema 或前端。下一工作單元 WU-BI-002a4 SD 銷售明細與物料／客戶匯總；跨頁 manifest 另留 002a5。

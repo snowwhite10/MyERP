@@ -1,5 +1,11 @@
 # BI optimization log
 
+## 2026-11-30T23:59:17+08:00 — WU-BI-002a5b 封存規則檢查（部分）
+
+- 問題：現有 PUR 路由以 offset 直接讀活資料，倒填提交可能移動第二頁。先建立完整來源集合的不可變分頁規則，後續 SQL／HTTP 只可從持久化的此集合讀頁。
+- 檢查：來源容器清空後頁面仍完整；同一來源行重複會拒絕；全集合計從全部封存列計算，不受頁長影響。每頁回傳獨立陣列，避免呼叫者改動持有的集合。
+- 限制：尚未接 SQL 持久化、受權 HTTP 或真正提交截止；現有產品路由不得稱為跨請求凍結。
+
 ## 2026-11-30T23:44:54+08:00 — WU-BI-002a5a token review
 
 - Finding: an initial validation path dereferenced an absent actor digest; a malformed owner binding could throw instead of returning a named rejection. Fixed with a null check and a regression assertion.
