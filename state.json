@@ -4,9 +4,9 @@
     "status": "IN_PROGRESS",
     "phase": "P1",
     "currentModule": "BI",
-    "currentWorkUnit": "WU-BI-002a5b",
-    "lastCompletedWorkUnit": "WU-BI-002a5b",
-    "nextAction": "執行唯一工作單元 WU-BI-002a5c：PUR 明細及按物料／供應商匯總共用同一固定來源集合。先寫真實 SQL＋受權 HTTP 紅燈；依 002a5b 的完整 SQL Snapshot manifest／角色範圍／提交後 token 做來源封存，驗四類來源連結、按幣別全集合計、兩種分組跨頁、倒填提交、權限變更、篡改／過期 400／409。BI 頁屬 002c；FI deferred 不單獨挑。",
+    "currentWorkUnit": "WU-BI-002a5c",
+    "lastCompletedWorkUnit": "WU-BI-002a5c",
+    "nextAction": "執行唯一工作單元 WU-BI-002a5d：SD 追蹤、明細與兩種匯總的擁有者完整來源 manifest／受權 HTTP。先查既有 SD 來源查詢與測試，按 90 分鐘上限必要時先在 backlog 拆為 SD 追蹤與明細匯總；先寫真實 SQL＋HTTP 紅燈，再驗提交後 token、倒填提交、四視圖跨頁對帳、角色／資料範圍變更、過期／篡改 400／409。BI 頁屬 002c；FI deferred 不單獨挑。",
     "modules": {
         "SYS": "DONE",
         "MD": "DONE",
@@ -87,7 +87,8 @@
         "WU-BI-002a3": 0,
         "WU-BI-002a4": 0,
         "WU-BI-002a5a": 0,
-        "WU-BI-002a5b": 0
+        "WU-BI-002a5b": 0,
+        "WU-BI-002a5c": 0
     },
     "blockedWorkUnits": [
         "WU-P0-015",
@@ -159,5 +160,5 @@
         "consecutiveRoundsWithoutIdea": 0
     },
     "lastSuccessfulPush": "2026-12-01T04:57:44+08:00",
-    "updatedAt": "2026-12-01T04:57:44+08:00"
+    "updatedAt": "2026-12-01T05:27:21+08:00"
 }

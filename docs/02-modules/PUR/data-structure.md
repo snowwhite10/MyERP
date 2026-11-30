@@ -275,11 +275,13 @@ erDiagram
 | REQ_DS43.188 | 1.1 | pur_purchase_receipt | This table stores purchase receipt order, supplier, currency, optional draft document number and business date, and posting identity. | Developer | REQ_F4114.2.2, REQ_F4114.8.2 |
 | REQ_DS43.211 | 1.1 | pur_purchase_receipt_line | This table stores receipt line order references, optional draft quantity and warehouse, and committed quantity counters. | Developer | REQ_F4114.2.2, REQ_F4114.8.2 |
 | REQ_DS43.222 | 1.0 | pur_purchase_receipt_line_tracking | This table stores the lot or serial numbers (with optional lot manufacture and expiry dates) captured on a purchase receipt line; INV creates lots and serials from them when the receipt posts. | Developer | REQ_F4114.2.2, REQ_F4114.2.5 |
-| REQ_DS43.226 | 1.0 | pur_report_manifest | This table stores one immutable, company-scoped, complete purchase tracking report source set with actor scope, filters, expiration, counts and an integrity digest. | Developer | REQ_F4117.1.1 |
+| REQ_DS43.226 | 1.1 | pur_report_manifest | This table stores one immutable, company-scoped, complete purchase tracking or movement report source set with actor scope, filters, expiration, counts and an integrity digest. | Developer | REQ_F4117.1.1, REQ_F4117.1.2, REQ_F4117.1.3, REQ_F4117.1.4 |
 
 ### WU-BI-002a5b — PUR owner tracking manifest (partial)
 
 `pur_report_manifest` stores `id bigint identity`, company and audit fields, actor scope digest, report kind, inclusive dates, optional supplier/material IDs, open-only flag, page size, expiry, complete row JSON, SHA-256 digest and full-set line/open/cancelled counts. The `(company_id, expires_at)` index supports company-scoped retention cleanup. Date, page, ID, count, kind and JSON CHECK constraints reject malformed records. It is an owner-held technical snapshot; no BI table or cross-module FK is introduced. The migration is reversible. No route currently writes or reads the table, so the existing report remains a single-request snapshot.
+
+2026-12-01T05:17:16+08:00 WU-BI-002a5c: version 1.1 extends the report-kind CHECK to `PurchaseDetail`, `PurchaseByProduct`, and `PurchaseBySupplier`. All three movement views persist the complete detail-row source set under `PurchaseDetail`; the view-specific signed continuation and shared source-set token use the same manifest ID. `total_count` is the source row count; `open_count` and `cancelled_count` are zero for movement snapshots. The Down migration removes short-lived movement snapshots before restoring the tracking-only CHECK. The preceding 002a5b paragraph describes that unit's initial state; both tracking and movement routes now read and write owner manifests.
 
 ```mermaid
 erDiagram

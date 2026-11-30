@@ -60,6 +60,8 @@ public sealed record PurchaseMovementQuery
     public int Page { get; init; } = 1;
     public int PageSize { get; init; } = 20;
     public string? Sort { get; init; }
+    public string? ContinuationToken { get; init; }
+    public string? SourceSetToken { get; init; }
 }
 
 /// <summary>明細來源種類：Approved 訂單行、已過帳收貨行、已過帳退貨行。</summary>
@@ -89,7 +91,8 @@ public sealed record PurchaseMovementTotals(int OrderLineCount, int ReceiptLineC
     IReadOnlyList<PurchaseCurrencyTotal> Currencies);
 
 public sealed record PurchaseDetailReport(DateOnly From, DateOnly Through, DateTime GeneratedAt, long TotalCount,
-    int Page, int PageSize, PurchaseMovementTotals Totals, IReadOnlyList<PurchaseDetailRow> Items);
+    int Page, int PageSize, PurchaseMovementTotals Totals, IReadOnlyList<PurchaseDetailRow> Items,
+    string? NextToken = null, string? SourceSetToken = null);
 
 /// <summary>按物料＋幣別匯總（物料決定基本單位）；訂購／已過帳收貨／已過帳退貨數量分開，退貨不抵減收貨。</summary>
 public sealed record PurchaseProductSummaryRow(long MaterialId, string? MaterialCode, string? MaterialName,
@@ -104,4 +107,5 @@ public sealed record PurchaseSupplierSummaryRow(long SupplierId, string? Supplie
 
 /// <summary><see cref="TotalCount"/> 為分組數；<see cref="Totals"/> 與同篩選的明細合計相同。</summary>
 public sealed record PurchaseSummaryReport<TRow>(DateOnly From, DateOnly Through, DateTime GeneratedAt, long TotalCount,
-    int Page, int PageSize, PurchaseMovementTotals Totals, IReadOnlyList<TRow> Items);
+    int Page, int PageSize, PurchaseMovementTotals Totals, IReadOnlyList<TRow> Items,
+    string? NextToken = null, string? SourceSetToken = null);

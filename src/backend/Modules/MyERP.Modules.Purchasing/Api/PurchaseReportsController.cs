@@ -46,6 +46,9 @@ public sealed class PurchaseReportsController(IPurchaseReportSource reports) : C
     /// in the material's base unit. Saved original net/tax/gross exist only on order rows; receipt and return rows carry
     /// the order line's saved unit price and null amounts. Totals cover the full set: line counts per source type and
     /// ordered amounts per currency. Cancelled orders and Draft/PendingApproval/Rejected documents are excluded. Read-only.
+    /// The first page saves the complete source rows under SQL Snapshot and returns nextToken when more pages exist.
+    /// The continuation retains the same rows, links, saved names and full-set totals; expired manifests return 409.
+    /// The returned sourceSetToken can start either summary from exactly these saved rows with unchanged filters/page size.
     /// </remarks>
     [HttpGet("purchase-detail")]
     [RequirePermission(PurchasingPermissions.ReportView)]
@@ -53,6 +56,7 @@ public sealed class PurchaseReportsController(IPurchaseReportSource reports) : C
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
     public Task<PurchaseDetailReport> PurchaseDetail([FromQuery] PurchaseMovementQuery query,
         CancellationToken token) => reports.ReadPurchaseDetailAsync(query, token);
 
@@ -62,13 +66,16 @@ public sealed class PurchaseReportsController(IPurchaseReportSource reports) : C
     /// net/tax/gross are summed per currency. Needs PUR.REPORT.VIEW.
     /// </summary>
     /// <remarks>Same filters as purchase-detail; groups are paged in fixed order material ID → currency; <c>totalCount</c>
-    /// is the number of groups and <c>totals</c> equals the purchase-detail totals for the same filters. Read-only.</remarks>
+    /// is the number of groups and <c>totals</c> equals the purchase-detail totals for the same filters. Each summary
+    /// derives from one saved complete detail-row set; nextToken retains those groups and totals across pages. Pass
+    /// sourceSetToken from detail or either summary to start this view from the same saved rows. Do not combine tokens.</remarks>
     [HttpGet("summary-by-product")]
     [RequirePermission(PurchasingPermissions.ReportView)]
     [ProducesResponseType<PurchaseSummaryReport<PurchaseProductSummaryRow>>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
     public Task<PurchaseSummaryReport<PurchaseProductSummaryRow>> SummaryByProduct(
         [FromQuery] PurchaseMovementQuery query, CancellationToken token) =>
         reports.ReadSummaryByProductAsync(query, token);
@@ -79,13 +86,16 @@ public sealed class PurchaseReportsController(IPurchaseReportSource reports) : C
     /// keep their saved code/name. Needs PUR.REPORT.VIEW.
     /// </summary>
     /// <remarks>Same filters as purchase-detail; groups are paged in fixed order supplier ID → currency; <c>totals</c>
-    /// equals the purchase-detail totals for the same filters. Read-only.</remarks>
+    /// equals the purchase-detail totals for the same filters. Each summary derives from one saved complete detail-row
+    /// set; nextToken retains those groups and totals across pages. Pass sourceSetToken from detail or either summary
+    /// to start this view from the same saved rows. Do not combine tokens. Read-only.</remarks>
     [HttpGet("summary-by-supplier")]
     [RequirePermission(PurchasingPermissions.ReportView)]
     [ProducesResponseType<PurchaseSummaryReport<PurchaseSupplierSummaryRow>>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
     public Task<PurchaseSummaryReport<PurchaseSupplierSummaryRow>> SummaryBySupplier(
         [FromQuery] PurchaseMovementQuery query, CancellationToken token) =>
         reports.ReadSummaryBySupplierAsync(query, token);

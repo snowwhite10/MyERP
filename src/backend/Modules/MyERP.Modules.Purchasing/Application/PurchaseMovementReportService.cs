@@ -2,7 +2,10 @@ using System.Data;
 using Microsoft.EntityFrameworkCore;
 using MyERP.Modules.Purchasing.Contracts;
 using MyERP.Modules.Purchasing.Domain;
+using MyERP.Shared.Errors;
 using MyERP.Shared.Infrastructure.Persistence;
+using MyERP.Shared.Paging;
+using MyERP.Shared.Reporting;
 using MyERP.Shared.Security;
 using MyERP.Shared.Time;
 
@@ -15,7 +18,8 @@ namespace MyERP.Modules.Purchasing.Application;
 /// 計數、頁、分組與合計在同一 SQL 快照交易讀取；不寫入任何列。
 /// </summary>
 public sealed class PurchaseMovementReportService(MyErpDbContext db, RequisitionCompanyAccess access,
-    ICurrentAuthorization authorization, PurchaseReferenceNames names, IClock clock)
+    ICurrentAuthorization authorization, PurchaseReferenceNames names, IClock clock,
+    PurchaseMovementManifestStore manifests, IOperationalReportCursorKey cursorKey)
 {
     private const string Approved = "Approved";
     private const string Posted = "Posted";
@@ -25,17 +29,77 @@ public sealed class PurchaseMovementReportService(MyErpDbContext db, Requisition
 
     public async Task<PurchaseDetailReport> ReadDetailAsync(PurchaseMovementQuery query, CancellationToken token)
     {
-        var (from, through, sources) = await PrepareAsync(query, token);
-        await using var tx = await db.Database.BeginTransactionAsync(IsolationLevel.Snapshot, token);
-        var totals = await TotalsAsync(sources, token);
-        var page = await sources.Orders.Concat(sources.Receipts).Concat(sources.Returns)
-            .OrderBy(x => x.BusinessDate).ThenBy(x => x.Kind).ThenBy(x => x.DocumentId).ThenBy(x => x.LineNo)
-            .Skip((query.Page - 1) * query.PageSize).Take(query.PageSize)
-            .ToListAsync(token);
-        await tx.CommitAsync(token);
+        var result = await FrozenAsync(query, OperationalReportKind.PurchaseDetail, token);
+        var slice = result.Manifest.DetailPage(result.Page, query.PageSize);
+        return new PurchaseDetailReport(result.From, result.Through, clock.LocalNow, slice.TotalCount,
+            result.Page, query.PageSize, slice.Totals, slice.Items, result.NextToken, result.SourceSetToken);
+    }
 
-        var saved = await names.LoadAsync(page.Select(x => x.SupplierId), page.Select(x => x.MaterialId), [], token);
-        var rows = page.Select(x =>
+    public async Task<PurchaseSummaryReport<PurchaseProductSummaryRow>> ReadByProductAsync(PurchaseMovementQuery query,
+        CancellationToken token)
+    {
+        var result = await FrozenAsync(query, OperationalReportKind.PurchaseByProduct, token);
+        var slice = result.Manifest.ProductPage(result.Page, query.PageSize);
+        return new(result.From, result.Through, clock.LocalNow, slice.TotalCount, result.Page,
+            query.PageSize, slice.Totals, slice.Items, result.NextToken, result.SourceSetToken);
+    }
+
+    public async Task<PurchaseSummaryReport<PurchaseSupplierSummaryRow>> ReadBySupplierAsync(PurchaseMovementQuery query,
+        CancellationToken token)
+    {
+        var result = await FrozenAsync(query, OperationalReportKind.PurchaseBySupplier, token);
+        var slice = result.Manifest.SupplierPage(result.Page, query.PageSize);
+        return new(result.From, result.Through, clock.LocalNow, slice.TotalCount, result.Page,
+            query.PageSize, slice.Totals, slice.Items, result.NextToken, result.SourceSetToken);
+    }
+
+    private async Task<(DateOnly From, DateOnly Through, PurchaseMovementManifest Manifest, int Page,
+        string? NextToken, string? SourceSetToken)>
+        FrozenAsync(PurchaseMovementQuery query, OperationalReportKind kind, CancellationToken token)
+    {
+        var (from, through, sources) = await PrepareAsync(query, token);
+        var actor = await authorization.GetAsync(token)
+            ?? throw new ForbiddenException("COMMON.PERMISSION.DENIED", "Purchase report permission is required.");
+        var binding = new OperationalReportBinding(access.RequireCompanyId(), PurchaseReportActorDigest.Compute(actor),
+            kind, from, through, query.SupplierId, query.MaterialId, false, query.PageSize);
+        var sourceBinding = binding with { Kind = OperationalReportKind.PurchaseDetail };
+        if (query.ContinuationToken is not null && query.SourceSetToken is not null)
+            throw new RequestValidationException("sourceSetToken", "Use a continuation or a source set, not both.");
+        if (query.ContinuationToken is not null)
+        {
+            var checkedToken = OperationalReportCursor.Validate(query.ContinuationToken, binding, cursorKey.Key,
+                clock.Now, DateTimeOffset.MaxValue);
+            if (checkedToken.Status != OperationalCursorStatus.Ok || checkedToken.Position is not { } position
+                || position.CutoffSequence != position.ManifestId
+                || query.Page != 1 && query.Page != position.PageNumber)
+                throw new RequestValidationException("continuationToken", "The report continuation is invalid or its filters changed.");
+            var stored = await LoadManifestAsync(sourceBinding, position.ManifestId, token)
+                ?? throw new ConflictException("PUR.REPORT.MANIFEST_EXPIRED", "The saved report has expired. Start a new report.");
+            return (from, through, stored, position.PageNumber,
+                NextToken(binding, position.ManifestId, position.PageNumber, ViewCount(stored, kind, query.PageSize)),
+                SourceToken(sourceBinding, position.ManifestId));
+        }
+        if (query.SourceSetToken is not null)
+        {
+            var checkedToken = OperationalReportCursor.Validate(query.SourceSetToken, sourceBinding, cursorKey.Key,
+                clock.Now, DateTimeOffset.MaxValue);
+            if (query.Page != 1 || checkedToken.Status != OperationalCursorStatus.Ok
+                || checkedToken.Position is not { } position || position.CutoffSequence != position.ManifestId
+                || position.PageNumber != 2)
+                throw new RequestValidationException("sourceSetToken", "The saved source set or its filters are invalid.");
+            var stored = await LoadManifestAsync(sourceBinding, position.ManifestId, token)
+                ?? throw new ConflictException("PUR.REPORT.MANIFEST_EXPIRED", "The saved report has expired. Start a new report.");
+            return (from, through, stored, 1,
+                NextToken(binding, position.ManifestId, 1, ViewCount(stored, kind, query.PageSize)),
+                query.SourceSetToken);
+        }
+
+        await using var tx = await db.Database.BeginTransactionAsync(IsolationLevel.Snapshot, token);
+        var source = await sources.Orders.Concat(sources.Receipts).Concat(sources.Returns)
+            .OrderBy(x => x.BusinessDate).ThenBy(x => x.Kind).ThenBy(x => x.DocumentId).ThenBy(x => x.LineNo)
+            .ToListAsync(token);
+        var saved = await names.LoadAsync(source.Select(x => x.SupplierId), source.Select(x => x.MaterialId), [], token);
+        var rows = source.Select(x =>
         {
             var (supplierCode, supplierName) = saved.Supplier(x.SupplierId);
             var (materialCode, materialName) = saved.Item(x.MaterialId);
@@ -43,36 +107,47 @@ public sealed class PurchaseMovementReportService(MyErpDbContext db, Requisition
                 x.LineId, x.LineNo, x.OrderId, x.OrderLineId, x.ReceiptLineId, x.SupplierId, supplierCode, supplierName,
                 x.Currency, x.MaterialId, materialCode, materialName, x.Quantity, x.UnitPrice, x.Net, x.Tax, x.Gross);
         }).ToArray();
-        return new PurchaseDetailReport(from, through, clock.LocalNow, Total(totals), query.Page, query.PageSize,
-            totals, rows);
+        var manifest = PurchaseMovementManifest.Create(rows);
+        long manifestId = 0;
+        var count = ViewCount(manifest, kind, query.PageSize);
+        if (query.Page == 1)
+            manifestId = await manifests.SaveAsync(sourceBinding, manifest, actor.UserId, clock.Now,
+                clock.Now.AddMinutes(10), token);
+        await tx.CommitAsync(token);
+        return (from, through, manifest, query.Page,
+            manifestId == 0 ? null : NextToken(binding, manifestId, 1, count),
+            manifestId == 0 ? null : SourceToken(sourceBinding, manifestId));
     }
 
-    public async Task<PurchaseSummaryReport<PurchaseProductSummaryRow>> ReadByProductAsync(PurchaseMovementQuery query,
-        CancellationToken token)
-    {
-        var (from, through, totals, groups, page) = await SummaryAsync(query, bySupplier: false, token);
-        var saved = await names.LoadAsync([], page.Select(x => x.Key), [], token);
-        var rows = page.Select(x =>
+    private static int ViewCount(PurchaseMovementManifest manifest, OperationalReportKind kind, int pageSize) =>
+        kind switch
         {
-            var (code, name) = saved.Item(x.Key);
-            return new PurchaseProductSummaryRow(x.Key, code, name, x.Currency, x.OrderLines, x.ReceiptLines,
-                x.ReturnLines, x.Ordered, x.Received, x.Returned, x.Net, x.Tax, x.Gross);
-        }).ToArray();
-        return new(from, through, clock.LocalNow, groups, query.Page, query.PageSize, totals, rows);
+            OperationalReportKind.PurchaseByProduct => manifest.ProductPage(1, pageSize).TotalCount,
+            OperationalReportKind.PurchaseBySupplier => manifest.SupplierPage(1, pageSize).TotalCount,
+            _ => manifest.Count
+        };
+
+    private string? NextToken(OperationalReportBinding binding, long manifestId, int page, int count)
+    {
+        if ((long)page * binding.PageSize >= count) return null;
+        var issued = OperationalReportCursor.Issue(binding,
+            new OperationalReportPosition(manifestId, manifestId, page + 1), cursorKey.Key);
+        return issued.Token ?? throw new InvalidOperationException("Could not sign the purchase report continuation.");
     }
 
-    public async Task<PurchaseSummaryReport<PurchaseSupplierSummaryRow>> ReadBySupplierAsync(PurchaseMovementQuery query,
+    private string SourceToken(OperationalReportBinding sourceBinding, long manifestId) =>
+        OperationalReportCursor.Issue(sourceBinding,
+            new OperationalReportPosition(manifestId, manifestId, 2), cursorKey.Key).Token
+        ?? throw new InvalidOperationException("Could not sign the purchase source set.");
+
+    private async Task<PurchaseMovementManifest?> LoadManifestAsync(OperationalReportBinding binding, long id,
         CancellationToken token)
     {
-        var (from, through, totals, groups, page) = await SummaryAsync(query, bySupplier: true, token);
-        var saved = await names.LoadAsync(page.Select(x => x.Key), [], [], token);
-        var rows = page.Select(x =>
+        try { return await manifests.LoadAsync(binding, id, clock.Now, token); }
+        catch (InvalidDataException ex)
         {
-            var (code, name) = saved.Supplier(x.Key);
-            return new PurchaseSupplierSummaryRow(x.Key, code, name, x.Currency, x.OrderLines, x.ReceiptLines,
-                x.ReturnLines, x.Net, x.Tax, x.Gross);
-        }).ToArray();
-        return new(from, through, clock.LocalNow, groups, query.Page, query.PageSize, totals, rows);
+            throw new ConflictException("PUR.REPORT.MANIFEST_CORRUPT", ex.Message);
+        }
     }
 
     private async Task<(DateOnly From, DateOnly Through, PurchaseMovementTotals Totals, long Groups, SummaryGroup[] Page)>

@@ -205,3 +205,13 @@ ADR-242 defines a pure token rule. U tests ran red (missing `MyERP.Shared.Report
 | BI-PUR-FREEZE-006 | 正常／錯誤 | 完整排序行集合序列化後還原，兩頁的來源 ID 與全集合計一致；保存 JSON 或 SHA-256 摘要任一改動均拒絕讀取。 | U,I | REQ_F4117.1.1 | 純規則 1/1；真實 SQL store 1/1（JSON 篡改、綁定／到期拒絕） |
 
 2026-12-01T04:39:14+08:00 更新：`PurchaseOrderTrackingReportHttpTests.ContinuationKeepsCompleteCommittedSetWhenEarlierDatedOrderArrives` 先紅（首頁無 token）後綠；同一測試驗兩頁不重漏、倒填新提交只入新 manifest、全集合計、變更篩選／篡改／換 actor／變更角色範圍 400、到期 409。`PurchaseReportActorDigestTests` 驗角色順序正規化與角色／actor／範圍變更。BI-PUR-FREEZE-003／004 的 PUR tracking HTTP 部分完成；BI 頁 E2E／匯出仍在 002c，PUR 明細與匯總在 002a5c。
+
+### WU-BI-002a5c（PUR 明細與匯總固定來源）
+
+| ID | 類別 | 情境及斷言 | 層級 | 需求 | 結果 |
+|---|---|---|---|---|---|
+| BI-PUR-MOVE-FREEZE-001 | 正常／關聯／狀態 | 同一 SQL Snapshot 的 Approved 訂單、Posted 收貨及 Posted 退貨來源行各一次；保存訂單／收貨連結、幣別與停用引用名稱；Draft／Pending／Cancelled／已刪來源不入集合。明細與按物料／供應商分組全集合計對帳。 | U,I | REQ_F4117.1.2–4 | PASS：原 BI-PUR-MOVE-001 真實 SQL／HTTP＋新增固定四來源連結及跨視圖重用斷言 |
+| BI-PUR-MOVE-FREEZE-002 | 邊界／重複 | 空集合、閏日、頁長 1／200、尾頁，重複來源 ID、非法日期／ID／sort 拒絕；每組固定排序，跨頁不重不漏。 | U,I | REQ_F4117.1.2–4 | PASS：純規則 2/2、原 BI-PUR-MOVE-001 篩選／日期；跨頁 1/1 |
+| BI-PUR-MOVE-FREEZE-003 | 權限／衝突 | 每次續頁重驗 PUR.REPORT.VIEW、公司、actor、有效角色／Self／Branch／Department 範圍、來源種類與全部篩選；換角色／範圍或混用三種視圖 token 拒絕。 | I | REQ_F4117.1.2–4 | PASS：原路由 401／403／公司及 Self、續頁換 actor／角色及混用 token 400；Branch／Department 由共用 `RequireScopeAsync` 既有測試覆蓋 |
+| BI-PUR-MOVE-FREEZE-004 | 部分結果／錯誤 | 倒填新提交只入新 manifest；舊頁及按幣別全集合計不變。篡改／篩選不符回 400、缺失／過期回 409；損壞 JSON／SHA 拒絕，保存失敗不發 token。 | I | REQ_F4117.1.2–4 | PASS：真實 SQL／HTTP 倒填、篡改、變篩選、過期及 SHA 損壞；保存失敗不發 token 由交易提交後簽發順序保證，未注入故障 |
+| BI-PUR-MOVE-FREEZE-005 | 檔案／畫面 | 本單元沒有批次操作或檔案；前端、三語錯誤呈現與凍結匯出屬 WU-BI-002c。 | E | REQ_F4117.1.2–4 | N/A |

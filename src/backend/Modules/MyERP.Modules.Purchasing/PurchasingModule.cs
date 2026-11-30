@@ -83,6 +83,7 @@ public sealed class PurchasingModule : IErpModule
         // WU-BI-002a1/a2 (ADR-240/241): owner report sources; BI reads PUR only through this Contracts interface.
         services.AddScoped<PurchaseOrderTrackingReportService>();
         services.AddScoped<PurchaseTrackingManifestStore>();
+        services.AddScoped<PurchaseMovementManifestStore>();
         services.AddScoped<PurchaseMovementReportService>();
         services.AddScoped<IPurchaseReportSource, PurchaseReportSource>();
     }

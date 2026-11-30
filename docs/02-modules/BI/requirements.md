@@ -1,5 +1,7 @@
 # BI reporting requirements
 
+Change record: 2026-12-01T05:17:16+08:00 WU-BI-002a5c raises REQ_F4117.1.2–4 to 1.1 so the owner must retain a complete authorised source set across pages and permit the two summaries to reuse the detail source set. The BI page and frozen export remain WU-BI-002c.
+
 ## SRS sub-function index
 
 | Sub-function No. | Sub-function |
@@ -39,9 +41,9 @@ The following sixteen BlueWhale reports use owner-module authorised read contrac
 | Requirement ID | Version | Description | Author | Acceptance Criteria |
 |---|---|---|---|---|
 | REQ_F4117.1.1 | 1.0 | System should enable user to view Purchase Order Tracking Report. | Developer | PUR returns authorised saved orders and line status, ordered quantity, Posted received quantity, Posted returned quantity and open quantity at one committed cutoff; Draft/Pending receipts are separately labelled, never received. |
-| REQ_F4117.1.2 | 1.0 | System should enable user to view Purchase Detail Report. | Developer | PUR returns immutable order and Posted receipt/return source links, dates, item, supplier, base-unit quantities and saved commercial amounts; each movement is counted once. |
-| REQ_F4117.1.3 | 1.0 | System should enable user to view Purchase Summary Report (By Product). | Developer | Group only the same authorised PUR detail set by saved product identity, currency and unit; full-set quantities and saved amounts reconcile to detail, with returns shown separately. |
-| REQ_F4117.1.4 | 1.0 | System should enable user to view Purchase Summary Report (By Supplier). | Developer | Group the same PUR detail set by saved supplier identity and currency; totals reconcile to detail and retain inactive historical suppliers. |
+| REQ_F4117.1.2 | 1.1 | System should enable user to view Purchase Detail Report. | Developer | PUR returns immutable order and Posted receipt/return source links, dates, item, supplier, base-unit quantities and saved commercial amounts; each movement is counted once. A saved complete source set keeps rows and totals fixed across continuation pages, and can be shared with both summaries through an authorised source-set token. |
+| REQ_F4117.1.3 | 1.1 | System should enable user to view Purchase Summary Report (By Product). | Developer | Group only the same authorised PUR detail set by saved product identity, currency and unit; full-set quantities and saved amounts reconcile to detail, with returns shown separately. Continuation and a shared source-set token preserve that exact set. |
+| REQ_F4117.1.4 | 1.1 | System should enable user to view Purchase Summary Report (By Supplier). | Developer | Group the same PUR detail set by saved supplier identity and currency; totals reconcile to detail and retain inactive historical suppliers. Continuation and a shared source-set token preserve that exact set. |
 | REQ_F4117.2.1 | 1.0 | System should enable user to view Sales Order Tracking Report. | Developer | SD returns saved order-line status, ordered, Posted delivered, Posted returned and open base-unit quantities at one cutoff; invoices and credit exposure are separately labelled. |
 | REQ_F4117.2.2 | 1.0 | System should enable user to view Sales Detail Report. | Developer | SD returns authorised saved order, Posted delivery/return and Posted invoice source links with distinct business dates, quantities, currency and saved commercial amounts; a delivery is not a sale invoice. |
 | REQ_F4117.2.3 | 1.0 | System should enable user to view Sales Summary Report (By Product). | Developer | Group the same SD detail set by product and currency; separate ordered, delivered, returned and invoiced measures and reconcile full-set totals to detail. |

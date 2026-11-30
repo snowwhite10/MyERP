@@ -287,6 +287,115 @@ public sealed class PurchaseMovementReportHttpTests(TestDatabase database) : IAs
         Assert.Equal((12.34m, 0.62m, 12.96m), OrderedAmounts(currencies[1]));
     }
 
+    [Fact]
+    public async Task ContinuationsFreezeDetailAndBothSummaryViews()
+    {
+        var company = await NewCompanyAsync("purchase movement continuation");
+        using var http = factory.CreateClient();
+        var (viewerId, viewerToken) = await CreateUserAsync(http);
+        await GrantAsync(viewerId, company, DataScope.Company, PurchasingPermissions.ReportView);
+        var first = await OrderAsync(company, 11, "Approved", Day.AddDays(-1), 7,
+            (31, 1m, 10m, 1m));
+        var second = await OrderAsync(company, 12, "Approved", Day, 7,
+            (32, 2m, 20m, 2m));
+        var receipt = await ReceiptAsync(company, first, 11, "Posted", "TWD", Day, 7,
+            (first.LineIds[0], 31, 1m));
+        var purchaseReturn = await ReturnAsync(company, first, "Posted", Day, 7,
+            (receipt.LineIds[0], 31, 0.5m));
+        var routes = new[] { Detail, ByProduct, BySupplier };
+        var path = $"?{Range}&pageSize=1";
+        var firstPages = new JsonElement[3];
+        for (var i = 0; i < routes.Length; i++)
+        {
+            firstPages[i] = await ReadAsync(http, routes[i] + path, viewerToken, company);
+            Assert.False(string.IsNullOrWhiteSpace(firstPages[i].GetProperty("nextToken").GetString()));
+        }
+        await OrderAsync(company, 13, "Approved", Day.AddDays(-1), 7, (33, 3m, 30m, 3m));
+        var sharedSource = firstPages[0].GetProperty("sourceSetToken").GetString();
+        Assert.False(string.IsNullOrWhiteSpace(sharedSource));
+        var sharedProduct = await ReadAsync(http,
+            $"{ByProduct}{path}&sourceSetToken={Uri.EscapeDataString(sharedSource!)}", viewerToken, company);
+        Assert.Equal(2, sharedProduct.GetProperty("totalCount").GetInt32());
+        Assert.Equal(2, sharedProduct.GetProperty("totals").GetProperty("orderLineCount").GetInt32());
+        await AssertProblemAsync(await SendAsync(http,
+            $"{BySupplier}{path}&sourceSetToken={Uri.EscapeDataString(sharedSource![..^1] + (sharedSource[^1] == 'A' ? 'B' : 'A'))}",
+            viewerToken, company), HttpStatusCode.BadRequest, "COMMON.REQUEST.VALIDATION_FAILED");
+        for (var i = 0; i < routes.Length; i++)
+        {
+            var cursor = firstPages[i].GetProperty("nextToken").GetString()!;
+            var continued = await ReadAsync(http,
+                $"{routes[i]}{path}&continuationToken={Uri.EscapeDataString(cursor)}", viewerToken, company);
+            Assert.Equal(i == 0 ? 4 : 2, continued.GetProperty("totalCount").GetInt64());
+            Assert.Equal(2, continued.GetProperty("totals").GetProperty("orderLineCount").GetInt32());
+            Assert.Equal(33m, continued.GetProperty("totals").GetProperty("currencies").EnumerateArray()
+                .Sum(x => x.GetProperty("orderedGross").GetDecimal()));
+            if (i == 0)
+            {
+                var rows = new List<JsonElement> { Assert.Single(firstPages[i].GetProperty("items").EnumerateArray()),
+                    Assert.Single(continued.GetProperty("items").EnumerateArray()) };
+                var current = continued;
+                while (current.GetProperty("nextToken").ValueKind == JsonValueKind.String)
+                {
+                    current = await ReadAsync(http,
+                        $"{routes[i]}{path}&continuationToken={Uri.EscapeDataString(current.GetProperty("nextToken").GetString()!)}",
+                        viewerToken, company);
+                    rows.Add(Assert.Single(current.GetProperty("items").EnumerateArray()));
+                }
+                Assert.Equal([first.LineIds[0], second.LineIds[0], receipt.LineIds[0], purchaseReturn.LineIds[0]],
+                    rows.Select(x => x.GetProperty("lineId").GetInt64()));
+                Assert.Equal((first.Id, first.LineIds[0], receipt.LineIds[0]),
+                    (rows[3].GetProperty("orderId").GetInt64(), rows[3].GetProperty("orderLineId").GetInt64(),
+                        rows[3].GetProperty("receiptLineId").GetInt64()));
+            }
+            else Assert.Equal(JsonValueKind.Null, continued.GetProperty("nextToken").ValueKind);
+            Assert.Equal(i == 0 ? 5 : 3, (await ReadAsync(http, routes[i] + path, viewerToken, company))
+                .GetProperty("totalCount").GetInt32());
+            await AssertProblemAsync(await SendAsync(http,
+                $"{routes[i]}{path}&materialId=31&continuationToken={Uri.EscapeDataString(cursor)}",
+                viewerToken, company), HttpStatusCode.BadRequest, "COMMON.REQUEST.VALIDATION_FAILED");
+            await AssertProblemAsync(await SendAsync(http,
+                $"{routes[i]}{path}&continuationToken={Uri.EscapeDataString(cursor[..^1] + (cursor[^1] == 'A' ? 'B' : 'A'))}",
+                viewerToken, company), HttpStatusCode.BadRequest, "COMMON.REQUEST.VALIDATION_FAILED");
+        }
+        var detailToken = firstPages[0].GetProperty("nextToken").GetString()!;
+        Assert.Equal(HttpStatusCode.BadRequest, (await SendAsync(http,
+            $"{ByProduct}{path}&continuationToken={Uri.EscapeDataString(detailToken)}", viewerToken, company)).StatusCode);
+        var (otherId, otherToken) = await CreateUserAsync(http);
+        await GrantAsync(otherId, company, DataScope.Company, PurchasingPermissions.ReportView);
+        Assert.Equal(HttpStatusCode.BadRequest, (await SendAsync(http,
+            $"{Detail}{path}&continuationToken={Uri.EscapeDataString(detailToken)}", otherToken, company)).StatusCode);
+        await using (var db = Context(company))
+        {
+            var productManifestId = await db.Set<PurchaseReportManifestRecord>()
+                .Where(x => x.CompanyId == company).OrderBy(x => x.Id).Skip(1).Select(x => x.Id).FirstAsync(Ct);
+            await db.Set<PurchaseReportManifestRecord>().Where(x => x.Id == productManifestId)
+                .ExecuteUpdateAsync(x => x.SetProperty(m => m.RowsSha256, new string('0', 64)), Ct);
+        }
+        await AssertProblemAsync(await SendAsync(http,
+            $"{ByProduct}{path}&continuationToken={Uri.EscapeDataString(firstPages[1].GetProperty("nextToken").GetString()!)}",
+            viewerToken, company), HttpStatusCode.Conflict, "PUR.REPORT.MANIFEST_CORRUPT");
+        await using (var db = Context(company))
+        {
+            var detailManifestId = await db.Set<PurchaseReportManifestRecord>()
+                .Where(x => x.CompanyId == company).OrderBy(x => x.Id).Select(x => x.Id).FirstAsync(Ct);
+            await db.Set<PurchaseReportManifestRecord>().Where(x => x.Id == detailManifestId)
+                .ExecuteUpdateAsync(x => x.SetProperty(m => m.RowsJson, m => m.RowsJson + " "), Ct);
+        }
+        await AssertProblemAsync(await SendAsync(http,
+            $"{Detail}{path}&continuationToken={Uri.EscapeDataString(detailToken)}", viewerToken, company),
+            HttpStatusCode.Conflict, "PUR.REPORT.MANIFEST_CORRUPT");
+        await using (var db = Context(company))
+            await db.Set<PurchaseReportManifestRecord>().Where(x => x.CompanyId == company)
+                .ExecuteUpdateAsync(x => x.SetProperty(m => m.ExpiresAt,
+                    new DateTimeOffset(2000, 1, 1, 0, 0, 0, TimeSpan.Zero)), Ct);
+        await AssertProblemAsync(await SendAsync(http,
+            $"{BySupplier}{path}&continuationToken={Uri.EscapeDataString(firstPages[2].GetProperty("nextToken").GetString()!)}",
+            viewerToken, company), HttpStatusCode.Conflict, "PUR.REPORT.MANIFEST_EXPIRED");
+        await GrantAsync(viewerId, company, DataScope.Self, PurchasingPermissions.ReportView);
+        Assert.Equal(HttpStatusCode.BadRequest, (await SendAsync(http,
+            $"{Detail}{path}&continuationToken={Uri.EscapeDataString(detailToken)}", viewerToken, company)).StatusCode);
+    }
+
     private static (decimal, decimal, decimal) Amounts(JsonElement row) =>
         (row.GetProperty("originalNet").GetDecimal(), row.GetProperty("originalTax").GetDecimal(),
             row.GetProperty("originalGross").GetDecimal());
@@ -459,7 +568,7 @@ public sealed class PurchaseMovementReportHttpTests(TestDatabase database) : IAs
             .UseMyErpSqlServer(database.ConnectionString)
             .AddInterceptors(new AuditSaveChangesInterceptor(stamper)).Options,
             [new ItemDbModel(), new UomDbModel(), new SupplierDbModel(), new PaymentSetupDbModel(), new WarehouseDbModel(),
-                new PurchaseInvoiceSourceDbModel(), new PurchaseReturnDbModel()], company);
+                new PurchaseInvoiceSourceDbModel(), new PurchaseReturnDbModel(), new PurchaseReportManifestDbModel()], company);
     }
 
     private static Task<HttpResponseMessage> SendAsync(HttpClient client, string path, string token, long companyId)

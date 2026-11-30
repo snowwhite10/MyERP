@@ -1,5 +1,17 @@
 # BI optimization log
 
+## 2026-12-01T05:17:16+08:00 — WU-BI-002a5c movement manifest review
+
+| 問題 | 原因 | 修改 | 效果與餘項 |
+|---|---|---|---|
+| 明細和兩個匯總各查即時 SQL；倒填提交會移動頁面、跨視圖對帳可能讀到不同集合。 | 三個路由各自做單請求 Snapshot。 | 在一個 SQL Snapshot 物化完整明細來源與保存名稱，儲存 SHA-256 manifest；三視圖以同一行集分組，`sourceSetToken` 可跨視圖重用，`nextToken` 綁定視圖頁。 | 真實 SQL／受權 HTTP 紅燈轉綠，舊集合跨頁及跨視圖不受倒填影響；100k 行的記憶體與持久化成本由 WU-BI-002a4p 壓測優化。 |
+| 單靠頁面 token 無法檢出 SQL 保存內容被改，且過期時不應悄悄重查。 | 續頁必須重建持久化完整來源。 | 讀時核對 SHA-256、行數、actor 摘要、日期與全部篩選；損壞與過期回具名 409，簽名或 binding 不符回 400。 | 真實 SQL／HTTP 覆蓋 SHA 損壞、過期、換 actor／角色、篡改及混用視圖 token；不改 PUR 業務行。 |
+| 回退 migration 時新 report kind 會違反舊 CHECK。 | 原 schema 只允許追蹤種類。 | Down 先刪除短期 movement manifest，再還原 tracking-only CHECK。 | 結構可回退；回退使未到期的 movement 續頁失效，須重開報表。 |
+
+本工作單元沒有前端頁；三語亮暗頁與匯出在 WU-BI-002c。舊的 SQL 分組私有方法尚未移除，後續可在測試保護下清理；目前路由只走新的完整來源路徑。
+
+2026-12-01T05:27:21+08:00 文件檢查：隔離 DocGen 首跑 1 Error，因 `REQ_DS43.226` 的功能追溯寫成 `REQ_F4117.1.1–4` 範圍，解析器當成單一未知 ID。改成四個完整 ID 後重跑 0 Error／614 Warning；未放寬檢查。
+
 ## 2026-12-01T04:39:14+08:00 — WU-BI-002a5b HTTP review
 
 | 問題 | 原因 | 修改 | 效果與餘項 |

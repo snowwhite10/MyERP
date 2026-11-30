@@ -9297,7 +9297,7 @@ namespace MyERP.Migrations.Migrations
 
                             t.HasCheckConstraint("ck_pur_report_manifest_json", "ISJSON([rows_json]) = 1");
 
-                            t.HasCheckConstraint("ck_pur_report_manifest_kind", "[report_kind] = 'PurchaseOrderTracking'");
+                            t.HasCheckConstraint("ck_pur_report_manifest_kind", "[report_kind] IN ('PurchaseOrderTracking', 'PurchaseDetail', 'PurchaseByProduct', 'PurchaseBySupplier')");
 
                             t.HasCheckConstraint("ck_pur_report_manifest_page", "[page_size] BETWEEN 1 AND 200");
                         });
