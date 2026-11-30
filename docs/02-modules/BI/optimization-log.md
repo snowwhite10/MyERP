@@ -45,3 +45,13 @@ Finding: DocGen reported 32 `MISSING_SUBFUNCTION` warnings for existing BI requi
 | Possible N+1 for names. | Per-row MD lookups. | One batched `PurchaseReferenceNames.LoadAsync` per page. | At most two MD queries per request. |
 
 Verification: targeted real SQL 1/1, mutation red, architecture 5/5; full backend recorded in progress.
+
+## 2026-11-30T18:34:49+08:00 WU-BI-002a2 PUR movement report review
+
+| Finding | Cause | Change | Effect |
+|---|---|---|---|
+| A Posted return could be represented by its line's quantity and also by the receipt's return counter. | The detail specification mixed source links and accumulated counters. | Use one row per saved source line, distinguish Order/Receipt/Return, and sum only order-row commercial amounts. | Product and supplier groups reconcile with the detail and do not double count a return or monetary amount. |
+| A summary page could disagree with its total. | Independent count and group reads can see different commits. | Read source counts, currency totals and groups in one SQL Snapshot transaction per request; sort and page groups afterward. | Full-set totals are internally consistent for that request. Cross-request stability remains WU-BI-002a5. |
+| The first test fixture violated the immutable Posted-return line trigger. | It inserted lines after setting the header Posted. | Insert Draft header and lines, then advance status. | Real SQL test now reaches the report and passes while preserving the production trigger. |
+
+Review limitation: MD display-reference lookup follows the SQL snapshot and may observe a later name change; the report's numeric source set and totals remain fixed within each request. Historical inactive references remain visible. No new schema or frontend is in this slice.

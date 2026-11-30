@@ -17,7 +17,7 @@ namespace MyERP.Modules.Purchasing.Application;
 /// 不寫入任何列；跨頁固定來源集合（manifest／續頁 token）屬後續切片。
 /// </summary>
 public sealed class PurchaseOrderTrackingReportService(MyErpDbContext db, RequisitionCompanyAccess access,
-    ICurrentAuthorization authorization, PurchaseReferenceNames names, IClock clock) : IPurchaseReportSource
+    ICurrentAuthorization authorization, PurchaseReferenceNames names, IClock clock)
 {
     private const string Approved = "Approved";
     private const string Cancelled = "Cancelled";
@@ -27,10 +27,9 @@ public sealed class PurchaseOrderTrackingReportService(MyErpDbContext db, Requis
     {
         ArgumentNullException.ThrowIfNull(query);
         var companyId = access.RequireCompanyId();
-        var (from, through) = Validate(query);
-        var grants = await authorization.GetAsync(token);
-        var scope = (grants?.CompanyId == companyId ? grants.FilterFor(PurchasingPermissions.ReportView) : null)
-            ?? throw new ForbiddenException("COMMON.PERMISSION.DENIED", "Purchase report permission is required.");
+        var (from, through) = PurchaseReportRules.Validate(query.From, query.Through, query.SupplierId, query.MaterialId,
+            query.Page, query.PageSize, query.Sort);
+        var scope = await PurchaseReportRules.RequireScopeAsync(authorization, companyId, token);
 
         var orders = ApplyScope(db.Set<PurchaseOrderSource>().AsNoTracking(), scope)
             .Where(o => o.CompanyId == companyId && (o.Status == Approved || o.Status == Cancelled)
@@ -76,27 +75,6 @@ public sealed class PurchaseOrderTrackingReportService(MyErpDbContext db, Requis
         }).ToArray();
         return new PurchaseOrderTrackingReport(from, through, clock.LocalNow, count, query.Page, query.PageSize,
             new PurchaseOrderTrackingTotals(count, open, cancelled), rows);
-    }
-
-    private static (DateOnly From, DateOnly Through) Validate(PurchaseOrderTrackingQuery query)
-    {
-        var errors = new Dictionary<string, string[]>(StringComparer.Ordinal);
-        if (query.From is null) errors["from"] = ["Start date is required."];
-        if (query.Through is null) errors["through"] = ["End date is required."];
-        else if (query.From is { } start && query.Through is { } end)
-        {
-            if (end < start) errors["through"] = ["End date must not precede start date."];
-            else if (end.DayNumber - start.DayNumber + 1 > PurchaseOrderTrackingQuery.MaxDays)
-                errors["through"] = [$"The date range can cover at most {PurchaseOrderTrackingQuery.MaxDays} days."];
-        }
-        if (query.SupplierId is <= 0) errors["supplierId"] = ["Supplier must be positive."];
-        if (query.MaterialId is <= 0) errors["materialId"] = ["Material must be positive."];
-        if (query.Page < 1) errors["page"] = ["page must be 1 or greater."];
-        if (query.PageSize is < 1 or > PagedRequest.MaxPageSize)
-            errors["pageSize"] = [$"pageSize must be between 1 and {PagedRequest.MaxPageSize}."];
-        if (!string.IsNullOrWhiteSpace(query.Sort)) errors["sort"] = ["This report has a fixed sort order."];
-        if (errors.Count > 0) throw new RequestValidationException(errors);
-        return (query.From!.Value, query.Through!.Value);
     }
 
     private static IQueryable<PurchaseOrderSource> ApplyScope(IQueryable<PurchaseOrderSource> query,

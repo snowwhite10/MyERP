@@ -79,9 +79,10 @@ public sealed class PurchasingModule : IErpModule
         services.AddScoped<PurchaseInvoiceResolveService>();
         services.AddScoped<PurchaseInvoicePostService>();
         services.AddScoped<PurchaseInvoiceQueryService>();
-        // WU-BI-002a1 (ADR-240): owner report source; BI reads PUR only through this Contracts interface.
+        // WU-BI-002a1/a2 (ADR-240/241): owner report sources; BI reads PUR only through this Contracts interface.
         services.AddScoped<PurchaseOrderTrackingReportService>();
-        services.AddScoped<IPurchaseReportSource>(sp => sp.GetRequiredService<PurchaseOrderTrackingReportService>());
+        services.AddScoped<PurchaseMovementReportService>();
+        services.AddScoped<IPurchaseReportSource, PurchaseReportSource>();
     }
 }
 

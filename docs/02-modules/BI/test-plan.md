@@ -56,7 +56,7 @@ Traceability: BR-BI-009 → BI-FIN-021,023–28,030–31; BR-BI-010 → BI-FIN-0
 | ID | Class | Scenario and assertion | Level | Requirement | Status |
 |---|---|---|---|---|---|
 | BI-OPS-001 | Normal | PUR order tracking shows ordered, Posted received, Posted returned and open separately; Pending receipt is labelled but not added. | I,E | REQ_F4117.1.1 | I DONE (BI-PUR-TRACK-001, WU-BI-002a1); E TODO |
-| BI-OPS-002 | Normal | PUR detail links each saved order/receipt/return once; product and supplier summaries reconcile by currency/base unit across all pages. | I,E | REQ_F4117.1.2–4 | TODO |
+| BI-OPS-002 | Normal | PUR detail links each saved order/receipt/return once; product and supplier summaries reconcile by currency/base unit across all pages. | I,E | REQ_F4117.1.2–4 | I DONE (BI-PUR-MOVE-001, WU-BI-002a2); E TODO |
 | BI-OPS-003 | Normal | SD tracking separates order, Posted delivery, return and invoice; detail keeps delivery and invoice dates and saved prices distinct. | I,E | REQ_F4117.2.1–2 | TODO |
 | BI-OPS-004 | Normal | SD product/client summaries reconcile with full detail, grouped by currency and base unit. | I,E | REQ_F4117.2.3–4 | TODO |
 | BI-OPS-005 | Normal | PP planning, requisition and completion detail/summary match saved PP status and confirmed Posted INV references once implemented. | I,E | REQ_F4117.3.1–5 | TODO |
@@ -78,6 +78,24 @@ Traceability: BR-BI-009 → BI-FIN-021,023–28,030–31; BR-BI-010 → BI-FIN-0
 | BI-OPS-021 | Read/audit | View, page, print and future export leave PUR/SD/PP/INV rows, GL, workflow and business audit versions/counts unchanged. | I,E | REQ_F4117.1.1–4.3 | TODO |
 
 Traceability: 7.1.1–4 → BI-OPS-001–2,007–21; 7.2.1–4 → 003–4,007–21; 7.3.1–5 → 005,007–21; 7.4.1–3 → 006–21. Source-specific integration and E2E cases are split into later implementation work units; this design has no executable product test.
+
+### WU-BI-002a2 PUR owner evidence (BI-PUR-MOVE-001)
+
+`PurchaseMovementReportHttpTests.DetailListsEachMovementOnceAndSummariesReconcileByCurrency` uses real SQL and authorised HTTP for REQ_F4117.1.2–4. Its first compilation failed before implementation was complete; after implementation the test fixture initially failed the immutable Posted-return trigger, then passed after creating Draft lines before changing document status. This proves the SQL-backed report behavior, not a BI page.
+
+| Class | Owner-level assertion | Level | Result |
+|---|---|---|---|
+| Normal | Each order/receipt/return source line appears once; product and supplier groups reconcile with full-set currency totals. | I | PASS |
+| Boundary | Inclusive leap-day/366-day interval, six-decimal quantity, empty result, page 2, missing dates, reversed/367-day range, bad IDs/page/pageSize/sort. Maximum monetary scale and overflow remain TODO. | I | PASS for listed cases |
+| Duplicate/conflict | Distinct source IDs and repeated page read do not alter saved rows; concurrent backdated commit and continuation conflict belong to WU-BI-002a5. | I | PASS for source identity/read only |
+| Partial result | Empty eligible set has zero counts; missing movement provenance and all-excluded reason remain TODO. | I | PASS for empty set |
+| Permission | Anonymous 401, missing report permission 403, foreign company 403 and Self scope exclusion. Role revocation between pages belongs to WU-BI-002a5. | I | PASS |
+| State | Cancelled/Draft/PendingApproval/Rejected orders, Pending receipt and Draft return are excluded; only Posted movement lines count. | I | PASS |
+| Relation | Inactive supplier and material retain historical code/name via MD saved-reference contract. Deleted MD reference behavior remains TODO. | I | PASS for inactive |
+| Error | Field-specific 400 checked; 409/422/500/timeout UI behavior belongs to manifest and BI page units. | I | PASS for 400 |
+| File | N/A: owner reads have neither upload nor export route. | - | N/A |
+
+The E2E and UI assertions in BI-OPS-002,007–21 remain TODO until WU-BI-002c. Each future E2E case must compare displayed values and message severity with an independent authorised owner read.
 
 ## WU-BI-003d dashboard scenarios (design; product tests TODO)
 
