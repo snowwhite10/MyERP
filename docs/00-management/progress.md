@@ -23,6 +23,8 @@
 
 ## 進行中
 
+- 2026-12-01T00:26:06+08:00 WU-BI-002a5b 本輪部分完成：PUR owner `pur_report_manifest`（REQ_DS43.226）及可逆 migration，保存公司、建立者與版本、actor scope 摘要、報表種類／篩選／頁長、到期時間、完整行 JSON／SHA-256、全集合計；日期／頁長／計數／JSON CHECK 與公司到期索引。真實 SQL 測試先紅（表缺失 0/15）後綠 1/1，後端 Debug 全量 4370/4370，正式 `myerp` migration 套用成功。現有 API 仍為單請求 Snapshot，未發續頁 token；下一輪續做同一工作單元的 SQL Snapshot 應用保存與受權 HTTP 續頁、提交順序與倒填／範圍／篡改／過期驗收。
+
 - 2026-12-01T00:04:18+08:00 WU-BI-002a5b 本輪部分完成：PUR 完整追蹤行集合加入 JSON 序列化與 SHA-256 摘要驗證，持久化還原後兩頁 ID 和全集合計相同，改動 JSON／摘要會拒絕。BI-PUR-FREEZE-006 先紅 CS0103 後綠，相關單元 3/3、後端 Debug 建置 0 警告／錯誤。尚未建立 SQL manifest 或續頁 HTTP，現有路由仍只有單請求快照；下一輪先做 SQL 紅燈與 schema，再接受權續頁。
 - 2026-11-30T23:59:40+08:00 WU-BI-002a5b 部分完成：PUR 追蹤新增完整來源集合封存分頁規則，固定業務日／訂單／行號排序，拒絕重複來源行；全集合計按封存行計算。測試先紅（缺 `PurchaseTrackingManifest`），定向 2/2 綠，後端 Debug 解決方案建置 0 警告／錯誤。已補 BI 測試情境與優化記錄。SQL manifest／受權 HTTP 仍待續，現有路由只有單請求快照，未宣稱跨頁凍結。
 

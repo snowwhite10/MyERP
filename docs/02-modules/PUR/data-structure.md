@@ -275,6 +275,25 @@ erDiagram
 | REQ_DS43.188 | 1.1 | pur_purchase_receipt | This table stores purchase receipt order, supplier, currency, optional draft document number and business date, and posting identity. | Developer | REQ_F4114.2.2, REQ_F4114.8.2 |
 | REQ_DS43.211 | 1.1 | pur_purchase_receipt_line | This table stores receipt line order references, optional draft quantity and warehouse, and committed quantity counters. | Developer | REQ_F4114.2.2, REQ_F4114.8.2 |
 | REQ_DS43.222 | 1.0 | pur_purchase_receipt_line_tracking | This table stores the lot or serial numbers (with optional lot manufacture and expiry dates) captured on a purchase receipt line; INV creates lots and serials from them when the receipt posts. | Developer | REQ_F4114.2.2, REQ_F4114.2.5 |
+| REQ_DS43.226 | 1.0 | pur_report_manifest | This table stores one immutable, company-scoped, complete purchase tracking report source set with actor scope, filters, expiration, counts and an integrity digest. | Developer | REQ_F4117.1.1 |
+
+### WU-BI-002a5b — PUR owner tracking manifest (partial)
+
+`pur_report_manifest` stores `id bigint identity`, company and audit fields, actor scope digest, report kind, inclusive dates, optional supplier/material IDs, open-only flag, page size, expiry, complete row JSON, SHA-256 digest and full-set line/open/cancelled counts. The `(company_id, expires_at)` index supports company-scoped retention cleanup. Date, page, ID, count, kind and JSON CHECK constraints reject malformed records. It is an owner-held technical snapshot; no BI table or cross-module FK is introduced. The migration is reversible. No route currently writes or reads the table, so the existing report remains a single-request snapshot.
+
+```mermaid
+erDiagram
+    pur_report_manifest {
+        bigint id PK
+        bigint company_id
+        varchar actor_scope_digest
+        varchar report_kind
+        date from_date
+        date through_date
+        nvarchar rows_json
+        varchar rows_sha256
+    }
+```
 
 Change record (2026-11-25T21:44:40+08:00, WU-P0-043): the receipt-line source row originally reused REQ_DS43.189, which ADR-106 assigns to FI `ar_sales_source`. The row now has the next unallocated ID, REQ_DS43.211; table identity, schema and related functional requirements are unchanged. The duplicate historical ID is not reused for another table.
 

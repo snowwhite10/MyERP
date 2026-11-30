@@ -6,7 +6,7 @@
     "currentModule": "BI",
     "currentWorkUnit": "WU-BI-002a5a",
     "lastCompletedWorkUnit": "WU-BI-002a5a",
-    "nextAction": "續做唯一工作單元 WU-BI-002a5b：PUR 追蹤完整行封存與 JSON＋SHA-256 payload 已提交，現有 HTTP 仍非跨頁凍結。先寫真實 SQL＋受權 HTTP 紅燈；新增 PUR owner manifest 表及可逆 migration，SQL Snapshot 內取完整合格集合並持久化公司／actor scope／filter／expiry／完整行與合計；成功提交後才發 ADR-242 token。續頁每次重驗 PUR.REPORT.VIEW 與資料範圍，只讀 manifest。驗倒填提交、角色／範圍變更、篡改／過期 400／409、不重不漏與全集合計；不得以最大 ID 或牆鐘代替提交順序。FI deferred 不單獨挑；BI 頁屬 002c。",
+    "nextAction": "續做唯一工作單元 WU-BI-002a5b：PUR owner pur_report_manifest 表、可逆 migration、完整行 JSON＋SHA-256 已提交；真實 SQL schema 先紅後綠、後端全量 4370/4370、正式 myerp migration 已驗。下一輪先寫受權 HTTP 紅燈，再在同一 SQL Snapshot 取完整合格集合並以 PUR 應用服務持久化到此表；成功 commit 後才發 ADR-242 token。續頁每次重驗 PUR.REPORT.VIEW、公司與 actor 範圍，只讀已驗 SHA-256 的 manifest。驗倒填提交、角色／範圍變更、篡改／過期 400／409、不重不漏與全集合計；不得以最大 ID 或牆鐘代替提交順序。FI deferred 不單獨挑；BI 頁屬 002c。",
     "modules": {
         "SYS": "DONE",
         "MD": "DONE",
@@ -25,7 +25,7 @@
         "SCM": "IN_PROGRESS"
     },
     "idCounters": {
-        "REQ_DS43": 225,
+        "REQ_DS43": 226,
         "ADR": 242,
         "nextSrsModuleNo": 17
     },
@@ -158,5 +158,5 @@
         "consecutiveRoundsWithoutIdea": 0
     },
     "lastSuccessfulPush": "2026-12-01T00:06:19+08:00",
-    "updatedAt": "2026-12-01T00:06:19+08:00"
+    "updatedAt": "2026-12-01T00:26:06+08:00"
 }

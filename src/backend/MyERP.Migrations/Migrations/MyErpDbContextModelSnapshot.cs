@@ -9177,6 +9177,132 @@ namespace MyERP.Migrations.Migrations
                         });
                 });
 
+            modelBuilder.Entity("MyERP.Modules.Purchasing.Domain.PurchaseReportManifestRecord", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("id");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<string>("ActorScopeDigest")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(64)")
+                        .HasColumnName("actor_scope_digest");
+
+                    b.Property<int>("CancelledCount")
+                        .HasColumnType("int")
+                        .HasColumnName("cancelled_count");
+
+                    b.Property<long>("CompanyId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("company_id");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2(6)")
+                        .HasColumnName("created_at");
+
+                    b.Property<long>("CreatedBy")
+                        .HasColumnType("bigint")
+                        .HasColumnName("created_by");
+
+                    b.Property<DateTimeOffset>("ExpiresAt")
+                        .HasColumnType("datetimeoffset")
+                        .HasColumnName("expires_at");
+
+                    b.Property<DateOnly>("FromDate")
+                        .HasColumnType("date")
+                        .HasColumnName("from_date");
+
+                    b.Property<long?>("ItemId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("item_id");
+
+                    b.Property<int>("OpenCount")
+                        .HasColumnType("int")
+                        .HasColumnName("open_count");
+
+                    b.Property<bool>("OpenOnly")
+                        .HasColumnType("bit")
+                        .HasColumnName("open_only");
+
+                    b.Property<int>("PageSize")
+                        .HasColumnType("int")
+                        .HasColumnName("page_size");
+
+                    b.Property<long?>("PartnerId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("partner_id");
+
+                    b.Property<string>("ReportKind")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(40)")
+                        .HasColumnName("report_kind");
+
+                    b.Property<string>("RowsJson")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)")
+                        .HasColumnName("rows_json");
+
+                    b.Property<string>("RowsSha256")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(64)")
+                        .HasColumnName("rows_sha256");
+
+                    b.Property<DateOnly>("ThroughDate")
+                        .HasColumnType("date")
+                        .HasColumnName("through_date");
+
+                    b.Property<int>("TotalCount")
+                        .HasColumnType("int")
+                        .HasColumnName("total_count");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2(6)")
+                        .HasColumnName("updated_at");
+
+                    b.Property<long?>("UpdatedBy")
+                        .HasColumnType("bigint")
+                        .HasColumnName("updated_by");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("int")
+                        .HasColumnName("version");
+
+                    b.HasKey("Id")
+                        .HasName("pk_pur_report_manifest");
+
+                    b.HasIndex("CompanyId", "ExpiresAt")
+                        .HasDatabaseName("ix_pur_report_manifest_company_id_expires_at");
+
+                    b.ToTable("pur_report_manifest", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_pur_report_manifest_audit", "[created_by] > 0 AND [version] = 1 AND [updated_at] IS NULL AND [updated_by] IS NULL");
+
+                            t.HasCheckConstraint("ck_pur_report_manifest_company", "[company_id] > 0");
+
+                            t.HasCheckConstraint("ck_pur_report_manifest_counts", "[total_count] >= 0 AND [open_count] BETWEEN 0 AND [total_count] AND [cancelled_count] BETWEEN 0 AND [total_count]");
+
+                            t.HasCheckConstraint("ck_pur_report_manifest_dates", "[through_date] >= [from_date] AND DATEDIFF(day, [from_date], [through_date]) < 366");
+
+                            t.HasCheckConstraint("ck_pur_report_manifest_ids", "([partner_id] IS NULL OR [partner_id] > 0) AND ([item_id] IS NULL OR [item_id] > 0)");
+
+                            t.HasCheckConstraint("ck_pur_report_manifest_json", "ISJSON([rows_json]) = 1");
+
+                            t.HasCheckConstraint("ck_pur_report_manifest_kind", "[report_kind] = 'PurchaseOrderTracking'");
+
+                            t.HasCheckConstraint("ck_pur_report_manifest_page", "[page_size] BETWEEN 1 AND 200");
+                        });
+                });
+
             modelBuilder.Entity("MyERP.Modules.Purchasing.Domain.PurchaseReturn", b =>
                 {
                     b.Property<long>("Id")

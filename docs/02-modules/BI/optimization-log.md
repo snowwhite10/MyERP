@@ -100,3 +100,10 @@ The implementation already met these cases; this completion slice adds coverage 
 | Finding | Cause | Change | Effect |
 |---|---|---|---|
 | An in-memory frozen set cannot be reconstructed after a request. | The existing manifest has no stable persistence payload. | Add whole-row JSON encoding with a SHA-256 digest and verify it before reconstruction; test two-page round trip and changed payload/digest. | A future PUR SQL store can persist and validate the exact complete set. No HTTP token or durable store is issued yet. |
+
+## 2026-12-01T00:19:18+08:00 WU-BI-002a5b schema review
+
+| Finding | Cause | Change | Effect |
+|---|---|---|---|
+| The first manifest table draft omitted the standard audit columns. | It was treated only as a technical cache. | Regenerate the reversible migration with company, creator, timestamp and version columns; require immutable initial version with a SQL CHECK. | The owner manifest has a traceable creator and cannot silently present an updated audit state. Application writes and HTTP authority still need their own tests. |
+| The generated migration failed the repository analyzer CA1861. | EF emitted a constant `new[]` for an index. | Use a collection expression for the index column list. | Build and SQL schema test pass without analyzer suppression. |
