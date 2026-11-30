@@ -65,3 +65,12 @@ Review limitation: MD display-reference lookup follows the SQL snapshot and may 
 | Initial fixture failed before exercising the report. | The test DbContext omitted SD models, then the SQL trigger rejected adding a line to an Approved order. | Register SD models and create the Draft line before advancing the order to Approved. | The same authorised HTTP test now reaches a real SQL query without weakening production constraints. |
 
 No schema or frontend changes are in this owner-read slice. The source query uses saved SD code/name snapshots and avoids per-row MD lookups.
+
+## 2026-11-30T19:16:12+08:00 WU-BI-002a3 completion review
+
+| Finding | Cause | Change | Effect |
+|---|---|---|---|
+| The original zero-return and zero-invoice fixture could not detect a status mix-up. | Both excluded and included sources had zero quantity. | Add valid Posted return 1 versus Pending return 3, and Posted invoice 2 versus Issuing invoice 2; temporarily change the return predicate to Pending and confirm the assertion fails 1 versus 3, then restore it. | The test now detects a realistic omitted or wrongly included source without changing product logic. |
+| A report read could be mistaken for a state transition. | The first fixture asserted only returned values. | Compare saved order, delivery, return and invoice versions before and after repeated authorised reads. | Protects the owner read contract against accidental writes. |
+
+The implementation already met these cases; this completion slice adds coverage and leaves the service unchanged. BI's cross-page manifest remains a separate work unit.

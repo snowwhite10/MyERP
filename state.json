@@ -5,8 +5,8 @@
     "phase": "P1",
     "currentModule": "BI",
     "currentWorkUnit": "WU-BI-002a3",
-    "lastCompletedWorkUnit": "WU-BI-002a2",
-    "nextAction": "續做唯一工作單元 WU-BI-002a3：沿 SalesOrderTrackingReportHttpTests 的真實 SQL＋受權 HTTP fixture 補正值 Posted 退貨與 Posted 發票（含 Draft／Pending 不計）、Cancelled open=0、其他公司／Self／Branch／Department 資料範圍、來源版本不變與 openOnly／itemId；先讓漏算變異紅燈，再修實作、跑定向與後端 Debug 全量，更新 BI test-plan／backlog／progress 並結案。跨頁 manifest 留 002a5，BI 頁留 002c；FI deferred 驗證不單獨挑。",
+    "lastCompletedWorkUnit": "WU-BI-002a3",
+    "nextAction": "執行唯一工作單元 WU-BI-002a4：依 REQ_F4117.2.2～4 與 BI/SD 業務規則，於 SD 擁有者 Contracts／受權 HTTP 新增銷售明細（訂單、已過帳出貨／退貨／發票來源連結）及按物料、按客戶匯總；保存原幣金額按幣別分開，出貨不當作發票；先寫真實 SQL＋受權 HTTP 情境並使變異紅燈，再實作、全量後端與文件追溯。若超過 90 分鐘先在 backlog 拆小。跨頁 manifest 留 002a5、BI 頁留 002c；FI deferred 驗證不單獨挑。",
     "modules": {
         "SYS": "DONE",
         "MD": "DONE",
@@ -156,5 +156,5 @@
         "consecutiveRoundsWithoutIdea": 0
     },
     "lastSuccessfulPush": "2026-11-30T19:02:54+08:00",
-    "updatedAt": "2026-11-30T19:02:54+08:00"
+    "updatedAt": "2026-11-30T19:23:37+08:00"
 }
