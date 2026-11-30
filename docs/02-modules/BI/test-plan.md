@@ -202,3 +202,4 @@ ADR-242 defines a pure token rule. U tests ran red (missing `MyERP.Shared.Report
 | BI-PUR-FREEZE-003 | 權限／狀態／關聯 | PUR.REPORT.VIEW、公司與角色資料範圍每次續頁重驗；只封存 Approved／Cancelled，保存停用引用顯示。 | I | REQ_F4117.1.1 | TODO：SQL／HTTP |
 | BI-PUR-FREEZE-004 | 部分結果／錯誤 | 倒填提交不入舊 manifest；篡改／篩選或角色變更 400，缺失／過期 409，持久化失敗不發 token；跨頁全集合計與 SQL 對帳。 | I | REQ_F4117.1.1 | TODO：SQL／HTTP |
 | BI-PUR-FREEZE-005 | 檔案／畫面 | 本單元沒有匯入、匯出與前端畫面；匯出及三語亮暗介面在 WU-BI-002c。 | E | REQ_F4117.1.1 | N/A |
+| BI-PUR-FREEZE-006 | 正常／錯誤 | 完整排序行集合序列化後還原，兩頁的來源 ID 與全集合計一致；保存 JSON 或 SHA-256 摘要任一改動均拒絕讀取。 | U | REQ_F4117.1.1 | PASS 1/1（缺型別先紅）；SQL 持久化仍待續 |

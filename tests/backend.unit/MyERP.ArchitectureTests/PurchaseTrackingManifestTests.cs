@@ -38,4 +38,20 @@ public sealed class PurchaseTrackingManifestTests
         Assert.Throws<ArgumentOutOfRangeException>(() => empty.Page(0, 1));
         Assert.Throws<ArgumentOutOfRangeException>(() => empty.Page(1, 201));
     }
+
+    [Fact]
+    public void PersistedPayloadRoundTripsWholeSetAndRejectsCorruption()
+    {
+        var manifest = PurchaseTrackingManifest.Create([
+            Row(2, new DateOnly(2028, 2, 29), 1),
+            Row(1, new DateOnly(2028, 2, 28), 1, "Cancelled")]);
+        var payload = PurchaseTrackingManifestPayload.Encode(manifest);
+        var restored = PurchaseTrackingManifestPayload.Decode(payload.Json, payload.Sha256);
+
+        Assert.Equal([1L, 2L], restored.Page(1, 1).Items.Concat(restored.Page(2, 1).Items)
+            .Select(x => x.LineId));
+        Assert.Equal(manifest.Totals, restored.Totals);
+        Assert.Throws<ArgumentException>(() => PurchaseTrackingManifestPayload.Decode(payload.Json + " ", payload.Sha256));
+        Assert.Throws<ArgumentException>(() => PurchaseTrackingManifestPayload.Decode(payload.Json, new string('0', 64)));
+    }
 }

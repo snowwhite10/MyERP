@@ -6,7 +6,7 @@
     "currentModule": "BI",
     "currentWorkUnit": "WU-BI-002a5a",
     "lastCompletedWorkUnit": "WU-BI-002a5a",
-    "nextAction": "續做唯一工作單元 WU-BI-002a5b：封存分頁純規則已提交。先寫 PUR 追蹤真實 SQL＋受權 HTTP 紅燈；以 SQL Snapshot 取得完整合格集合並持久化 immutable manifest（含 actor scope／filter／expiry、全部行與合計），成功提交後才發 ADR-242 token；續頁每次重驗 PUR.REPORT.VIEW 與範圍、只讀 manifest。驗倒填提交、角色／範圍變更、篡改／過期 400／409、不重不漏與全集合計。不得以最大 ID 或牆鐘代替提交順序。FI deferred 不單獨挑；BI 頁屬 002c。",
+    "nextAction": "續做唯一工作單元 WU-BI-002a5b：PUR 追蹤完整行封存與 JSON＋SHA-256 payload 已提交，現有 HTTP 仍非跨頁凍結。先寫真實 SQL＋受權 HTTP 紅燈；新增 PUR owner manifest 表及可逆 migration，SQL Snapshot 內取完整合格集合並持久化公司／actor scope／filter／expiry／完整行與合計；成功提交後才發 ADR-242 token。續頁每次重驗 PUR.REPORT.VIEW 與資料範圍，只讀 manifest。驗倒填提交、角色／範圍變更、篡改／過期 400／409、不重不漏與全集合計；不得以最大 ID 或牆鐘代替提交順序。FI deferred 不單獨挑；BI 頁屬 002c。",
     "modules": {
         "SYS": "DONE",
         "MD": "DONE",
@@ -158,5 +158,5 @@
         "consecutiveRoundsWithoutIdea": 0
     },
     "lastSuccessfulPush": "2026-12-01T00:00:20+08:00",
-    "updatedAt": "2026-12-01T00:00:20+08:00"
+    "updatedAt": "2026-12-01T00:05:34+08:00"
 }

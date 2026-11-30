@@ -18,6 +18,7 @@ public sealed class PurchaseTrackingManifest
 
     public PurchaseOrderTrackingTotals Totals { get; }
     public int Count => rows.Length;
+    internal IReadOnlyList<PurchaseOrderTrackingRow> Rows => rows;
 
     public static PurchaseTrackingManifest Create(IEnumerable<PurchaseOrderTrackingRow> source)
     {
