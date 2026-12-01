@@ -1,5 +1,14 @@
 # BI optimization log
 
+## 2026-12-01T10:53:39+08:00 — WU-BI-002c1 purchase tracking facade review
+
+| Finding | Cause | Change | Effect |
+|---|---|---|---|
+| A BI route could bypass an owner's source authority if it checked only BI permission. | The BI and PUR permissions serve different boundaries. | Apply both independent permission policies and delegate the query unchanged to `IPurchaseReportSource`. | Either permission missing returns 403; PUR still enforces company, actor and SYS scope on every page. |
+| A BI copy of PUR calculations would risk divergent quantities or a new snapshot between pages. | Derived values belong to PUR. | Return the PUR contract result directly, including the owner cursor and full-set totals. | The BI facade preserves the saved source set; a backdated commit enters only a fresh report. |
+
+The module contains no EF reference or PUR table read. Debug build and BI_PUR_FACADE_001 pass. The full backend regression is deferred because available memory dropped to 1.877 GiB after the one allowed SQL gate passed.
+
 ## 2026-12-01T10:18:52+08:00 — WU-BI-002a5d3 SD movement source review
 
 Review found that saving the manifest after the source Snapshot committed would leave a gap between capture and persistence. The SD movement reader now saves the complete four-kind rows in the same Snapshot transaction, commits, and only then signs the source and view cursors. Both summaries derive totals and ordered groups from the saved detail rows; a continuation does not issue a new source query. The store rejects duplicate/invalid source identities, verifies SHA-256 and saved counts, and fails closed on corrupt content. The query still materializes all eligible rows in memory; high-volume SQL aggregation and the 100,000-row pressure test remain WU-BI-002a4p.

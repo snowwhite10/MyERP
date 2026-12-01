@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <ProjectReference Include="..\..\MyERP.Shared\MyERP.Shared.csproj" />
+    <ProjectReference Include="..\..\MyERP.Shared.Infrastructure\MyERP.Shared.Infrastructure.csproj" />
+    <ProjectReference Include="..\MyERP.Modules.Reporting.Contracts\MyERP.Modules.Reporting.Contracts.csproj" />
+    <ProjectReference Include="..\MyERP.Modules.Purchasing.Contracts\MyERP.Modules.Purchasing.Contracts.csproj" />
+  </ItemGroup>
+</Project>

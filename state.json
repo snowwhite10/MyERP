@@ -4,9 +4,9 @@
     "status":  "IN_PROGRESS",
     "phase":  "P1",
     "currentModule":  "BI",
-    "currentWorkUnit":  "WU-BI-002b1",
+    "currentWorkUnit":  "WU-BI-002c1",
     "lastCompletedWorkUnit":  "WU-BI-002a5d2",
-    "nextAction":  "執行獨立工作單元 WU-BI-002c1：採購追蹤 BI 受權 HTTP facade，僅調用已驗 PUR 固定來源契約；先寫真實 SQL／受權 HTTP 紅燈，驗 BI 與 PUR 雙權限、公司／SYS 範圍、跨頁 token、倒填及 Swagger。WU-BI-002b1 最終 SQL／全量已延後，不得單獨挑補驗；WU-BI-002a5d3 與 FI deferred 同理。",
+    "nextAction":  "執行獨立工作單元 WU-BI-002c2：採購明細、按物料及供應商匯總的 BI 受權 HTTP facade，只調 PUR 已驗固定來源契約；先寫真實 SQL／受權 HTTP 紅燈，驗 BI＋PUR 雙權限、同 sourceSetToken／視圖專屬 nextToken、actor／公司／SYS 範圍及倒填。WU-BI-002c1 後端全量已延後，不得單獨挑補驗；002b1、002a5d3 與 FI deferred 同理。",
     "modules":  {
                     "SYS":  "DONE",
                     "MD":  "DONE",
@@ -92,7 +92,8 @@
                              "WU-BI-002a5d1":  0,
                              "WU-BI-002a5d2":  0,
                              "WU-BI-002a5d3":  0,
-                             "WU-BI-002b1":  0
+                             "WU-BI-002b1":  0,
+                             "WU-BI-002c1":  0
                          },
     "blockedWorkUnits":  [
                              "WU-P0-015",
@@ -101,6 +102,17 @@
                              "WU-P0-E2E-FLAKE-MENU"
                          ],
     "deferredVerifications":  [
+                                  {
+                                      "workUnit":  "WU-BI-002c1",
+                                      "reason":  "2026-12-01 唯一 SQL 記憶體守衛 PASS（3.744／3.667／3.675 GiB）；BI 受權 HTTP 真實 SQL 定向 1/1 先紅後綠、Debug 建置 0 警告、Architecture 2427/2427、DocGen 22/22。定向完成後可用記憶體降至 1.877 GiB，依資源規則不啟動全量。",
+                                      "commands":  [
+                                                       "dotnet test --solution src/backend/MyERP.sln -c Debug --max-threads 2",
+                                                       "dotnet test --project tests/backend.integration/MyERP.IntegrationTests/MyERP.IntegrationTests.csproj --filter-method '*BI_PUR_FACADE_001*' --max-threads 2"
+                                                   ],
+                                      "remaining":  "BI 模組收尾或人手指定時先跑一次守衛；PASS 後執行後端全量，核對 BI route Swagger 文件、正式 myerp migration 狀態與 DocGen 一致性。此項不得單獨選為下一輪工作單元；通過後才將 002c1 結清。",
+                                      "branch":  "main",
+                                      "deferredAt":  "2026-12-01T10:53:39+08:00"
+                                  },
                                   {
                                       "workUnit":  "WU-BI-002b1",
                                       "reason":  "2026-12-01 唯一 SQL 記憶體守衛 PASS（3.318／3.596／3.636 GiB）；初版真實 SQL 1/1 先紅後綠。增加審計 CHECK、跨公司／actor／篩選／到期／SHA 斷言後，後端全量整合測試期間可用記憶體降至 2.435 GiB，依資源規則停止；離線 DocGen／Shared／Architecture 測試通過。",
@@ -188,5 +200,5 @@
                      "consecutiveRoundsWithoutIdea":  0
                  },
     "lastSuccessfulPush":  "2026-12-01T10:43:21+08:00",
-    "updatedAt":  "2026-12-01T10:43:21+08:00"
+    "updatedAt":  "2026-12-01T10:53:39+08:00"
 }

@@ -1,5 +1,18 @@
 # BI test plan
 
+## WU-BI-002c1 purchase tracking BI facade (REQ_F4117.1.1)
+
+| ID | Class | Scenario and assertion | Level | Status |
+|---|---|---|---|---|
+| BI-PUR-BI-001 | Normal | BI route returns the same saved PUR row IDs, quantities, full-set totals and continuation as the owner; a backdated commit changes only a new first page. | I | PASS BI_PUR_FACADE_001 |
+| BI-PUR-BI-002 | Boundary/conflict | Empty and leap-day range, page size 1/200 and invalid date, page, sort, changed filter or token retain PUR's 400/409 semantics. No duplicate rows across pages. | I | BI facade: leap day, page size 1, invalid range/sort/filter and expired set tested; empty/max size and malformed token covered by owner tests; additional high-volume belongs to 002a4p |
+| BI-PUR-BI-003 | Permission | Anonymous 401; either BI or PUR VIEW missing 403; foreign company denied; Self/Branch/Department scope and actor change cannot reuse a cursor. | I | BI facade: anonymous, both missing-permission cases, foreign company, actor change tested; owner tests cover Self/Branch/Department and scope change |
+| BI-PUR-BI-004 | State/relation | Draft/Pending/Rejected/deleted orders remain excluded; inactive supplier/material saved labels and Cancelled rows retain PUR semantics. | I | Owner tests already cover source; BI route must prove delegation |
+| BI-PUR-BI-005 | Partial/error | Empty set is a valid zero result, never partial success. PUR invalid/expired/corrupt manifest gives 400/409; 422/500/timeout UI handling belongs to later BI page unit. | I,E | Expired 409 tested; remaining owner cases covered by owner tests; UI deferred to BI page |
+| BI-PUR-BI-006 | File/read | No upload or export route in this slice. Repeated BI GET creates no business mutation; Swagger describes both permissions and cursor rules. | I | Swagger XML/response annotations added; owner read non-mutation tested; no file route applies |
+
+Traceability: REQ_F4117.1.1 → BR-BI-012–13,017–19 → BI-PUR-BI-001–006. This slice has no frontend page; three-language, theme and screenshot acceptance belongs to the later BI page work unit.
+
 ## WU-BI-002a5d3 SD movement frozen source (REQ_F4117.2.2–4)
 
 | ID | Class | Scenario and assertion | Level | Status |

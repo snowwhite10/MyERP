@@ -188,6 +188,66 @@ public sealed class PurchaseOrderTrackingReportHttpTests(TestDatabase database) 
     }
 
     [Fact]
+    public async Task BI_PUR_FACADE_001_RequiresBothPermissionsAndDelegatesFrozenTracking()
+    {
+        const string biRoute = "/api/v1/bi/reports/purchase-order-tracking";
+        var company = await NewCompanyAsync("BI tracking facade");
+        var foreign = await NewCompanyAsync("BI tracking foreign");
+        using var http = factory.CreateClient();
+        var (bothId, bothToken) = await CreateUserAsync(http);
+        var (biId, biToken) = await CreateUserAsync(http);
+        var (purId, purToken) = await CreateUserAsync(http);
+        await GrantAsync(bothId, company, DataScope.Company, PurchasingPermissions.ReportView,
+            "BI.PURCHASE_REPORT.VIEW");
+        await GrantAsync(biId, company, DataScope.Company, "BI.PURCHASE_REPORT.VIEW");
+        await GrantAsync(purId, company, DataScope.Company, PurchasingPermissions.ReportView);
+        var first = await OrderAsync(company, 12, "Approved", Day.AddDays(-1), 7, (31, 4m, 1m, 0m, 8m));
+        var second = await OrderAsync(company, 12, "Cancelled", Day, 7, (31, 2m, 0m, 0m, 4m));
+        var query = "?from=2028-02-28&through=2028-02-29&pageSize=1";
+
+        Assert.Equal(HttpStatusCode.Unauthorized, (await http.GetAsync(biRoute + query, Ct)).StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, (await SendAsync(http, biRoute + query, biToken, company)).StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, (await SendAsync(http, biRoute + query, purToken, company)).StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, (await SendAsync(http, biRoute + query, bothToken, foreign)).StatusCode);
+
+        var page1 = await ReadAsync(http, biRoute + query, bothToken, company);
+        var owner = await ReadAsync(http, Route + query, bothToken, company);
+        Assert.Equal(owner.GetProperty("totalCount").GetInt64(), page1.GetProperty("totalCount").GetInt64());
+        Assert.Equal(first.LineIds[0], Assert.Single(page1.GetProperty("items").EnumerateArray()).GetProperty("lineId").GetInt64());
+        Assert.Equal(4m, page1.GetProperty("items")[0].GetProperty("orderedQuantity").GetDecimal());
+        Assert.Equal(1m, page1.GetProperty("items")[0].GetProperty("postedReceived").GetDecimal());
+        var cursor = page1.GetProperty("nextToken").GetString();
+        Assert.False(string.IsNullOrWhiteSpace(cursor));
+        await OrderAsync(company, 12, "Approved", Day.AddDays(-1), 7, (31, 1m, 0m, 0m, 1m));
+        var page2 = await ReadAsync(http, biRoute + query + "&continuationToken=" + Uri.EscapeDataString(cursor!),
+            bothToken, company);
+        Assert.Equal(2, page2.GetProperty("totalCount").GetInt64());
+        Assert.Equal(second.LineIds[0], Assert.Single(page2.GetProperty("items").EnumerateArray()).GetProperty("lineId").GetInt64());
+        Assert.Equal(0m, page2.GetProperty("items")[0].GetProperty("openQuantity").GetDecimal());
+        Assert.Equal(3, (await ReadAsync(http, biRoute + query, bothToken, company)).GetProperty("totalCount").GetInt64());
+        Assert.Equal(HttpStatusCode.BadRequest, (await SendAsync(http,
+            biRoute + query + "&supplierId=99&continuationToken=" + Uri.EscapeDataString(cursor!), bothToken, company)).StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, (await SendAsync(http,
+            biRoute + query + "&continuationToken=" + Uri.EscapeDataString(cursor!), biToken, company)).StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, (await SendAsync(http,
+            biRoute + "?from=2028-02-29&through=2028-02-28", bothToken, company)).StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, (await SendAsync(http,
+            biRoute + query + "&sort=orderId", bothToken, company)).StatusCode);
+        var (otherId, otherToken) = await CreateUserAsync(http);
+        await GrantAsync(otherId, company, DataScope.Company, PurchasingPermissions.ReportView,
+            "BI.PURCHASE_REPORT.VIEW");
+        Assert.Equal(HttpStatusCode.BadRequest, (await SendAsync(http,
+            biRoute + query + "&continuationToken=" + Uri.EscapeDataString(cursor!), otherToken, company)).StatusCode);
+        await using (var db = Context(company))
+            await db.Set<PurchaseReportManifestRecord>().Where(x => x.CompanyId == company)
+                .ExecuteUpdateAsync(x => x.SetProperty(m => m.ExpiresAt,
+                    new DateTimeOffset(2000, 1, 1, 0, 0, 0, TimeSpan.Zero)), Ct);
+        await AssertProblemAsync(await SendAsync(http,
+            biRoute + query + "&continuationToken=" + Uri.EscapeDataString(cursor!), bothToken, company),
+            HttpStatusCode.Conflict, "PUR.REPORT.MANIFEST_EXPIRED");
+    }
+
+    [Fact]
     public async Task ContinuationKeepsCompleteCommittedSetWhenEarlierDatedOrderArrives()
     {
         var company = await NewCompanyAsync("tracking continuation");

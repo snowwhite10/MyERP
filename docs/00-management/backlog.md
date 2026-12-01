@@ -414,7 +414,8 @@
 | WU-BI-002b3 | BI/INV | 庫存三報表高量、錯誤注入、來源完整性及跨頁總額補驗 | P1 | TODO | 002b2 | 真實 SQL／HTTP；含 100,000 行界限、日期邊界、重複來源、錯誤與只讀稽核。 |
 | WU-BI-002p | BI/PP | PP 建成後實作計劃、領料與完工來源及五張生產報表 | P2 | TODO | BI-002d、EP-PP、SQL 服務 | 未具備 PP 與 INV confirmed movement 契約前回 named unavailable；之後依 PP 子功能拆小。 |
 | WU-BI-002c | BI | 營運報表受權 HTTP／Swagger、完整凍結匯出及三語亮暗頁面 QA | P1 | TODO | BI-002a／b／p | 實作時按來源拆小、分配 REQ_IO_A7；VIEW／EXPORT、六狀態截圖及實際資料對帳。 |
-| WU-BI-002c1 | BI/PUR | 採購追蹤 BI 受權 HTTP facade：只調 PUR owner 已驗固定來源契約，雙權限、公司／範圍、Swagger、真實 SQL／HTTP | P1 | TODO | 002a5c | 與 INV 002b1 待補驗無依賴；按現有 PUR 報表契約先拆出採購子集。 |
+| WU-BI-002c1 | BI/PUR | 採購追蹤 BI 受權 HTTP facade：只調 PUR owner 已驗固定來源契約，雙權限、公司／範圍、Swagger、真實 SQL／HTTP | P1 | 部分完成（全量驗證 SKIP） | 002a5c | 2026-12-01T10:53:39+08:00：BI 路由、雙權限與 PUR Contracts 委派落地；真實 SQL／HTTP 1/1 先紅後綠，Debug 建置及 Architecture 2427/2427、DocGen 22/22 通過。後端全量因記憶體降至 1.877 GiB 延後；不得單獨挑補驗。 |
+| WU-BI-002c2 | BI/PUR | 採購明細與按物料／供應商匯總 BI 受權 HTTP facade：三視圖只調 PUR 固定來源契約，雙權限及跨視圖 token | P1 | TODO | 002a5c | 與 002c1 全量補驗無依賴；先寫真實 SQL／受權 HTTP 紅燈，驗三視圖同 sourceSetToken、各自 nextToken、權限／範圍及倒填。 |
 | WU-BI-003d | BI | 細化儀表板 KPI 的來源、截止、權限與完整測試情境 | P1 | DONE | BI-002d、FI／PUR／SD／INV 設計基線 | REQ_F4117.6.1～4、BR-BI-020～025、BI-KPI-001～017；純設計，現有首頁數字仍是示範值，無產品驗收。 |
 | WU-BI-003a | BI/FI/SD/INV | 先寫真實 SQL 紅燈，再交付 FI／SD／INV 四項 KPI owner 唯讀來源與已提交截止 | P1 | TODO | 003d、FI-004a、SD-003a、INV-017、SQL 服務 | 依 owner 分割小單元；真實 SQL 證明收入／AR、首核訂單、低庫存來源及跨頁穩定集合。 |
 | WU-BI-003b | BI | 儀表板受權 HTTP、三語亮暗 KPI 卡、各 owner 截止與缺來源狀態 Playwright QA | P1 | TODO | 003a | 實作時分配 REQ_IO_A7；不得把目前首頁示範常數當作真實數據，畫面與已保存來源雙斷言。 |
