@@ -407,7 +407,7 @@
 | WU-BI-002a5d | BI/SD | SD 追蹤、明細與兩種匯總擁有者 manifest／HTTP；真實 SQL 先紅，驗倒填提交、範圍變更、過期／篡改與跨頁對帳 | P1 | SPLIT | 002a5a | 拆成 002a5d1～d3，父項不計。 |
 | WU-BI-002a5d1 | BI/SD | SD 擁有者固定來源 manifest 表、完整追蹤行 payload 與完整性規則；真實 SQL 先紅、可逆 migration | P1 | DONE | 002a5a | 2026-12-01T09:44:27+08:00：schema／store 真實 SQL 通過、全量後端 4378/4378；補重複行、零 ID、總筆數不符拒絕。HTTP 屬 002a5d2。 |
 | WU-BI-002a5d2 | BI/SD | SD 訂單追蹤 SQL Snapshot 完整來源物化、提交後受權 HTTP 續頁；倒填提交、角色／範圍、過期／篡改 | P1 | DONE | 002a5d1 | 2026-12-01T10:04:29+08:00：真實 HTTP 先紅後綠，後端全量 4379/4379；角色／範圍、actor、倒填、篡改／過期已驗。高量邊界屬 002a4p。 |
-| WU-BI-002a5d3 | BI/SD | SD 明細及按商品／客戶匯總共用固定來源集合；真實 SQL／HTTP 跨頁與四視圖對帳 | P1 | TODO | 002a5d2 | sourceSetToken 與 view-specific nextToken。 |
+| WU-BI-002a5d3 | BI/SD | SD 明細及按商品／客戶匯總共用固定來源集合；真實 SQL／HTTP 跨頁與四視圖對帳 | P1 | 部分完成（驗證 SKIP） | 002a5d2 | 2026-12-01T10:21:12+08:00：同一 Snapshot 保存完整四來源行，三視圖共用 sourceSetToken、各自 nextToken；核心真實 HTTP 先紅後綠 1/1，Debug 建置 0 警告；補充 token／四來源斷言已寫。後端全量執行時記憶體降至 2.022 GiB，停止並移入 deferredVerifications；補驗前不結清。 |
 | WU-BI-002b | BI/INV | 真實 SQL 紅燈後補 INV Posted 流水固定跨頁來源契約及庫存三報表 | P1 | TODO | BI-002d、INV-017、SQL 服務 | 不以現有逐請求快照冒充跨頁固定集合；期初／調撥雙腿／日期／完整總額必驗。 |
 | WU-BI-002p | BI/PP | PP 建成後實作計劃、領料與完工來源及五張生產報表 | P2 | TODO | BI-002d、EP-PP、SQL 服務 | 未具備 PP 與 INV confirmed movement 契約前回 named unavailable；之後依 PP 子功能拆小。 |
 | WU-BI-002c | BI | 營運報表受權 HTTP／Swagger、完整凍結匯出及三語亮暗頁面 QA | P1 | TODO | BI-002a／b／p | 實作時按來源拆小、分配 REQ_IO_A7；VIEW／EXPORT、六狀態截圖及實際資料對帳。 |

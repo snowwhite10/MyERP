@@ -91,6 +91,106 @@ public sealed class SalesOrderTrackingReportHttpTests(TestDatabase database) : I
     }
 
     [Fact]
+    public async Task BI_SD_FREEZE_014_DetailAndSummariesShareCommittedSourceSet()
+    {
+        var company = await NewCompanyAsync();
+        using var http = factory.CreateClient();
+        var (actor, bearer) = await CreateUserAsync(http);
+        await GrantAsync(actor, company, DataScope.Company, "SAL.REPORT.VIEW");
+        async Task<long> AddAsync(string currency, long item)
+        {
+            await using var db = Context(company);
+            var order = new SalesOrder { CompanyId = company, DocumentNo = "SO-" + Guid.NewGuid().ToString("N")[..16],
+                CustomerId = 1, CustomerCode = "C1", CustomerName = "Customer", BusinessDate = new DateOnly(2028, 2, 29),
+                CurrencyCode = currency, BaseCurrencyCode = currency, ExchangeRate = 1m, OwnerUserId = actor };
+            db.Add(order);
+            await db.SaveChangesAsync(Ct);
+            var line = new SalesOrderLine { CompanyId = company, OrderId = order.Id, LineNo = 1,
+                ItemId = item, ItemCode = "SKU" + item, ItemName = "Widget", Quantity = 2m,
+                TaxRateId = 1, UnitPrice = 1m, OriginalNet = 2m, OriginalGross = 2m,
+                BaseNet = 2m, BaseGross = 2m };
+            db.Add(line);
+            await db.SaveChangesAsync(Ct);
+            order.Status = SalesOrderStatus.Approved;
+            await db.SaveChangesAsync(Ct);
+            return line.Id;
+        }
+        var firstId = await AddAsync("TWD", 1);
+        var secondId = await AddAsync("USD", 2);
+        var path = "?from=2028-02-29&through=2028-02-29&pageSize=1";
+        async Task<JsonElement> ReadAsync(string route, string suffix = "")
+        {
+            var response = await SendAsync(http, "/api/v1/sal/reports/" + route + path + suffix, bearer, company);
+            Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+            return await response.Content.ReadFromJsonAsync<JsonElement>(Ct);
+        }
+        var detail = await ReadAsync("sales-detail");
+        Assert.Equal(2, detail.GetProperty("totalCount").GetInt64());
+        Assert.Equal(firstId, Assert.Single(detail.GetProperty("items").EnumerateArray()).GetProperty("lineId").GetInt64());
+        var source = detail.GetProperty("sourceSetToken").GetString()!;
+        var next = detail.GetProperty("nextToken").GetString()!;
+        Assert.False(string.IsNullOrWhiteSpace(source));
+        Assert.False(string.IsNullOrWhiteSpace(next));
+        await AddAsync("EUR", 3);
+        var second = await ReadAsync("sales-detail", "&continuationToken=" + Uri.EscapeDataString(next));
+        Assert.Equal(2, second.GetProperty("totalCount").GetInt64());
+        Assert.Equal(secondId, Assert.Single(second.GetProperty("items").EnumerateArray()).GetProperty("lineId").GetInt64());
+        foreach (var route in new[] { "summary-by-product", "summary-by-client" })
+        {
+            var summary = await ReadAsync(route, "&sourceSetToken=" + Uri.EscapeDataString(source));
+            Assert.Equal(2, summary.GetProperty("totalCount").GetInt64());
+            Assert.Equal(2, summary.GetProperty("totals").GetProperty("orderLineCount").GetInt32());
+            Assert.Equal(2, summary.GetProperty("totals").GetProperty("currencies").GetArrayLength());
+            Assert.NotNull(summary.GetProperty("nextToken").GetString());
+            var page2 = await ReadAsync(route, "&continuationToken=" +
+                Uri.EscapeDataString(summary.GetProperty("nextToken").GetString()!));
+            Assert.Equal(2, page2.GetProperty("totalCount").GetInt64());
+            Assert.Equal(1, page2.GetProperty("items").GetArrayLength());
+        }
+        var productFirst = await ReadAsync("summary-by-product");
+        var detailFromProduct = await ReadAsync("sales-detail", "&sourceSetToken=" +
+            Uri.EscapeDataString(productFirst.GetProperty("sourceSetToken").GetString()!));
+        Assert.Equal(3, detailFromProduct.GetProperty("totalCount").GetInt64());
+        Assert.Equal(HttpStatusCode.BadRequest, (await SendAsync(http,
+            "/api/v1/sal/reports/sales-detail" + path + "&sourceSetToken=" + Uri.EscapeDataString(source)
+            + "&continuationToken=" + Uri.EscapeDataString(next), bearer, company)).StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, (await SendAsync(http,
+            "/api/v1/sal/reports/summary-by-product" + path + "&sourceSetToken=" +
+            Uri.EscapeDataString(source[..^1] + (source[^1] == 'A' ? 'B' : 'A')), bearer, company)).StatusCode);
+        var (otherActor, otherBearer) = await CreateUserAsync(http);
+        await GrantAsync(otherActor, company, DataScope.Company, "SAL.REPORT.VIEW");
+        Assert.Equal(HttpStatusCode.BadRequest, (await SendAsync(http,
+            "/api/v1/sal/reports/sales-detail" + path + "&continuationToken=" + Uri.EscapeDataString(next),
+            otherBearer, company)).StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, (await SendAsync(http,
+            "/api/v1/sal/reports/sales-detail" + path + "&itemId=1&continuationToken=" +
+            Uri.EscapeDataString(next), bearer, company)).StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, (await SendAsync(http,
+            "/api/v1/sal/reports/summary-by-product" + path + "&continuationToken=" +
+            Uri.EscapeDataString(next), bearer, company)).StatusCode);
+        await GrantAsync(actor, company, DataScope.Self, "SAL.REPORT.VIEW");
+        Assert.Equal(HttpStatusCode.BadRequest, (await SendAsync(http,
+            "/api/v1/sal/reports/sales-detail" + path + "&continuationToken=" + Uri.EscapeDataString(next),
+            bearer, company)).StatusCode);
+        var fresh = await ReadAsync("sales-detail");
+        var freshToken = fresh.GetProperty("nextToken").GetString()!;
+        await using (var db = Context(company))
+            await db.Database.ExecuteSqlInterpolatedAsync(
+                $"UPDATE dbo.sal_report_manifest SET expires_at = '2020-01-01' WHERE company_id = {company} AND report_kind = 'SalesDetail'", Ct);
+        Assert.Equal(HttpStatusCode.Conflict, (await SendAsync(http,
+            "/api/v1/sal/reports/sales-detail" + path + "&continuationToken=" + Uri.EscapeDataString(freshToken),
+            bearer, company)).StatusCode);
+        var intact = await ReadAsync("sales-detail");
+        var intactToken = intact.GetProperty("nextToken").GetString()!;
+        await using (var db = Context(company))
+            await db.Database.ExecuteSqlInterpolatedAsync(
+                $"UPDATE dbo.sal_report_manifest SET rows_sha256 = REPLICATE('0', 64) WHERE company_id = {company} AND report_kind = 'SalesDetail' AND expires_at > '2020-01-02'", Ct);
+        Assert.Equal(HttpStatusCode.Conflict, (await SendAsync(http,
+            "/api/v1/sal/reports/sales-detail" + path + "&continuationToken=" + Uri.EscapeDataString(intactToken),
+            bearer, company)).StatusCode);
+    }
+
+    [Fact]
     public async Task BI_SD_TRACK_001_SeparatesPostedAndPendingAndRequiresReportScope()
     {
         Assert.NotNull(typeof(ISalesReportSource).GetMethod("ReadOrderTrackingAsync"));
@@ -487,6 +587,8 @@ public sealed class SalesOrderTrackingReportHttpTests(TestDatabase database) : I
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         var report = await response.Content.ReadFromJsonAsync<JsonElement>(Ct);
         Assert.Equal(4, report.GetProperty("totalCount").GetInt64());
+        var sharedSource = report.GetProperty("sourceSetToken").GetString();
+        Assert.False(string.IsNullOrWhiteSpace(sharedSource));
         var rows = report.GetProperty("items").EnumerateArray().ToArray();
         string[] expectedKinds = ["Order", "Delivery", "Return", "Invoice"];
         Assert.Equal(expectedKinds,
@@ -494,6 +596,12 @@ public sealed class SalesOrderTrackingReportHttpTests(TestDatabase database) : I
         string[] expectedDates = ["2028-02-28", "2028-02-29", "2028-03-01", "2028-03-02"];
         Assert.Equal(expectedDates,
             rows.Select(x => x.GetProperty("businessDate").GetString()).ToArray());
+        Assert.All(rows, row =>
+        {
+            Assert.Equal(orderId, row.GetProperty("orderId").GetInt64());
+            Assert.True(row.GetProperty("orderLineId").GetInt64() > 0);
+            Assert.True(row.GetProperty("lineId").GetInt64() > 0);
+        });
         Assert.Equal(JsonValueKind.Null, rows[1].GetProperty("originalGross").ValueKind);
         Assert.Equal(11m, rows[2].GetProperty("originalGross").GetDecimal());
         Assert.Equal(11m, rows[3].GetProperty("originalGross").GetDecimal());
@@ -505,8 +613,8 @@ public sealed class SalesOrderTrackingReportHttpTests(TestDatabase database) : I
             .GetProperty("returnedGross").GetDecimal());
         foreach (var route in new[] { "summary-by-product", "summary-by-client" })
         {
-            var grouped = await SendAsync(http, path.Replace("sales-detail", route, StringComparison.Ordinal),
-                ownerToken, company);
+            var grouped = await SendAsync(http, path.Replace("sales-detail", route, StringComparison.Ordinal)
+                + "&sourceSetToken=" + Uri.EscapeDataString(sharedSource!), ownerToken, company);
             Assert.Equal(HttpStatusCode.OK, grouped.StatusCode);
             var summary = await grouped.Content.ReadFromJsonAsync<JsonElement>(Ct);
             var group = Assert.Single(summary.GetProperty("items").EnumerateArray());

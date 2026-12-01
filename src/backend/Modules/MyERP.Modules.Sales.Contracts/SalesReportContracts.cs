@@ -44,6 +44,8 @@ public sealed record SalesMovementQuery
     public int Page { get; init; } = 1;
     public int PageSize { get; init; } = 20;
     public string? Sort { get; init; }
+    public string? ContinuationToken { get; init; }
+    public string? SourceSetToken { get; init; }
 }
 
 public sealed record SalesDetailRow(string SourceType, long DocumentId, string DocumentNo, DateOnly BusinessDate,
@@ -56,7 +58,8 @@ public sealed record SalesCurrencyTotal(string Currency, decimal OrderedNet, dec
 public sealed record SalesMovementTotals(int OrderLineCount, int DeliveryLineCount, int ReturnLineCount,
     int InvoiceLineCount, IReadOnlyList<SalesCurrencyTotal> Currencies);
 public sealed record SalesDetailReport(DateOnly From, DateOnly Through, DateTime GeneratedAt, long TotalCount,
-    int Page, int PageSize, SalesMovementTotals Totals, IReadOnlyList<SalesDetailRow> Items);
+    int Page, int PageSize, SalesMovementTotals Totals, IReadOnlyList<SalesDetailRow> Items,
+    string? NextToken = null, string? SourceSetToken = null);
 public sealed record SalesProductSummaryRow(long ItemId, string ItemCode, string ItemName, string Currency,
     int OrderLineCount, int DeliveryLineCount, int ReturnLineCount, int InvoiceLineCount,
     decimal OrderedQuantity, decimal DeliveredQuantity, decimal ReturnedQuantity, decimal InvoicedQuantity,
@@ -69,4 +72,5 @@ public sealed record SalesClientSummaryRow(long CustomerId, string CustomerCode,
     decimal ReturnedNet, decimal ReturnedTax, decimal ReturnedGross,
     decimal InvoicedNet, decimal InvoicedTax, decimal InvoicedGross);
 public sealed record SalesSummaryReport<TRow>(DateOnly From, DateOnly Through, DateTime GeneratedAt, long TotalCount,
-    int Page, int PageSize, SalesMovementTotals Totals, IReadOnlyList<TRow> Items);
+    int Page, int PageSize, SalesMovementTotals Totals, IReadOnlyList<TRow> Items,
+    string? NextToken = null, string? SourceSetToken = null);

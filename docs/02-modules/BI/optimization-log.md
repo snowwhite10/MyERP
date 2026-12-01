@@ -1,5 +1,9 @@
 # BI optimization log
 
+## 2026-12-01T10:18:52+08:00 — WU-BI-002a5d3 SD movement source review
+
+Review found that saving the manifest after the source Snapshot committed would leave a gap between capture and persistence. The SD movement reader now saves the complete four-kind rows in the same Snapshot transaction, commits, and only then signs the source and view cursors. Both summaries derive totals and ordered groups from the saved detail rows; a continuation does not issue a new source query. The store rejects duplicate/invalid source identities, verifies SHA-256 and saved counts, and fails closed on corrupt content. The query still materializes all eligible rows in memory; high-volume SQL aggregation and the 100,000-row pressure test remain WU-BI-002a4p.
+
 ## 2026-12-01T09:51:19+08:00 — WU-BI-002a5d2 SD tracking continuation review
 
 | Problem | Cause | Change | Effect |

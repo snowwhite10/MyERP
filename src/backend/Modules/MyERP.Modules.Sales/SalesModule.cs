@@ -40,6 +40,7 @@ public sealed class SalesModule : IErpModule
         services.AddScoped<SalesActionAccess>();
         services.AddScoped<SalesMovementReportService>();
         services.AddScoped<SalesTrackingManifestStore>();
+        services.AddScoped<SalesMovementManifestStore>();
         services.AddScoped<ISalesReportSource, SalesOrderTrackingReportService>();
         services.AddScoped<SalesDeliverySelectionStore>();
         services.AddScoped<SalesDeliveryDraftLines>();

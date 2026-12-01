@@ -6,7 +6,7 @@
 |---|---|---|---|---|---|
 | REQ_DS43.227 | 1.0 | sal_report_manifest | This table stores one immutable, company-scoped, complete sales tracking or movement report source set with actor scope, filters, expiration, counts and an integrity digest. | Developer | REQ_F4117.2.1, REQ_F4117.2.2, REQ_F4117.2.3, REQ_F4117.2.4 |
 
-`sal_report_manifest` stores an identity, company and audit fields, actor-scope digest, report kind, inclusive dates, optional customer/item IDs, open-only flag, page size, expiry, complete row JSON, SHA-256 digest and full-set line/open/cancelled counts. The `(company_id, expires_at)` index supports company-scoped cleanup. Date, IDs, page, counts, kind and JSON have CHECK constraints. The migration is reversible. WU-BI-002a5d1 prepares the storage only; WU-BI-002a5d2 connects the report endpoint.
+`sal_report_manifest` stores an identity, company and audit fields, actor-scope digest, report kind, inclusive dates, optional customer/item IDs, open-only flag, page size, expiry, complete row JSON, SHA-256 digest and full-set line/open/cancelled counts. The `(company_id, expires_at)` index supports company-scoped cleanup. Date, IDs, page, counts, kind and JSON have CHECK constraints. The migration is reversible. WU-BI-002a5d1 prepares storage; WU-BI-002a5d2 connects tracking; WU-BI-002a5d3 saves all four movement kinds under `SalesDetail` and derives both summaries from those same saved rows.
 
 ```mermaid
 erDiagram

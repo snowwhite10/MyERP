@@ -4,9 +4,9 @@
     "status": "IN_PROGRESS",
     "phase": "P1",
     "currentModule": "BI",
-    "currentWorkUnit": "WU-BI-002a5d2",
+    "currentWorkUnit": "WU-BI-002a5d3",
     "lastCompletedWorkUnit": "WU-BI-002a5d2",
-    "nextAction": "執行唯一工作單元 WU-BI-002a5d3：SD 明細、按商品及按客戶匯總共用完整來源 manifest；先寫真實 SQL／受權 HTTP 紅燈，重用 sal_report_manifest，三視圖 sourceSetToken 共用固定行集、各自 nextToken。驗四來源連結、按幣別全集合計、倒填提交、跨頁無重漏、actor／角色／資料範圍與過期／篡改 400／409。FI deferred 不單獨挑。",
+    "nextAction": "執行唯一獨立工作單元 WU-BI-002b 的首個 30–90 分鐘切片：先按 INV-017 已落地進出存來源與 BI-002d 設計，拆出 INV 擁有者固定跨頁來源契約（建議 WU-BI-002b1），先寫真實 SQL／受權 HTTP 紅燈，再做同一已提交來源集合與權限／期初／期末／調撥雙腿驗證。WU-BI-002a5d3 最新補充斷言與全量回歸已延後，勿單獨挑補驗；FI deferred 同理。",
     "modules": {
         "SYS": "DONE",
         "MD": "DONE",
@@ -90,7 +90,8 @@
         "WU-BI-002a5b": 0,
         "WU-BI-002a5c": 0,
         "WU-BI-002a5d1": 0,
-        "WU-BI-002a5d2": 0
+        "WU-BI-002a5d2": 0,
+        "WU-BI-002a5d3": 0
     },
     "blockedWorkUnits": [
         "WU-P0-015",
@@ -99,6 +100,17 @@
         "WU-P0-E2E-FLAKE-MENU"
     ],
     "deferredVerifications": [
+        {
+            "workUnit": "WU-BI-002a5d3",
+            "reason": "2026-12-01 SQL 記憶體守衛 4.546／4.552／4.739 GiB PASS；核心真實 HTTP 先紅後綠 1/1、Debug 建置 0 警告。但後端全量執行中可用記憶體降至 2.022 GiB，依資源不足規則停止；其後新增的四來源、跨視圖、actor／範圍、過期／SHA 斷言未跑完。",
+            "commands": [
+                "dotnet test --project tests/backend.integration/MyERP.IntegrationTests/MyERP.IntegrationTests.csproj --filter-method '*BI_SD_FREEZE_014*|*BI_SD_MOVE_002*' --max-threads 2",
+                "dotnet test --solution src/backend/MyERP.sln -c Debug --max-threads 2"
+            ],
+            "remaining": "BI 模組收尾或人手指定時先跑一次記憶體守衛；PASS 後執行新增定向真實 SQL／受權 HTTP，修復可能的 400／409／SHA 斷言問題，再跑後端全量與 docs 一致性檢查。此項不得單獨選為下一輪工作單元；通過後才將 backlog 的 002a5d3 結清。",
+            "branch": "main",
+            "deferredAt": "2026-12-01T10:22:04+08:00"
+        },
         {
             "workUnit": "WU-FI-007a1",
             "reason": "2026-11-27 唯一記憶體守衛 DEFER：1.327／1.973／1.886 GiB，低於 2.5 GiB。其他收款 Draft schema（含 custom_fields）與 migration 已產生，建置 0 警告、架構 1/1；8 個真實 SQL 測試已寫未執行。",
@@ -162,5 +174,5 @@
         "consecutiveRoundsWithoutIdea": 0
     },
     "lastSuccessfulPush": "2026-12-01T10:05:57+08:00",
-    "updatedAt": "2026-12-01T10:05:57+08:00"
+    "updatedAt": "2026-12-01T10:22:04+08:00"
 }

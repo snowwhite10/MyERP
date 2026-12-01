@@ -1,5 +1,17 @@
 # BI test plan
 
+## WU-BI-002a5d3 SD movement frozen source (REQ_F4117.2.2–4)
+
+| ID | Class | Scenario and assertion | Level | Status |
+|---|---|---|---|---|
+| BI-SD-FREEZE-014 | Normal/conflict | Detail pages and product/client groups share exactly the saved four-kind source; a backdated new commit appears only in a new source set. Full currency totals and source links reconcile on every page. | I | Core 1/1 red→green; extended four-source test and final extra assertions deferred after memory fell below 2.5 GiB |
+| BI-SD-FREEZE-015 | Boundary/duplicate/partial | Zero rows, one page, page size 200 and duplicate source line reject invalid sets; source rows never partially return. No batch partial success semantics apply. | U,I | Store duplicate guard implemented; zero and max-size verification belongs to BI-002a4p |
+| BI-SD-FREEZE-016 | Permission/state/relation | Recheck SAL.REPORT.VIEW, company, actor, role and effective Self/Branch/Department scope for each token; only Approved/Posted saved source rows enter; saved labels survive later changes. | I | Actor and scope assertions added but latest run deferred; existing four-source owner and tracking permission tests passed earlier |
+| BI-SD-FREEZE-017 | Error | Changed filter, page, view or tampered token returns 400; expired/missing/corrupt saved set returns 409. 422/500/timeout display belongs to BI page WU-BI-002c. | I,E | Token/filter/expiry/SHA assertions added but latest run deferred; translated UI errors belong to BI-002c |
+| BI-SD-FREEZE-018 | File/UI | Read-only owner API has no upload or UI; export and translated messages belong to WU-BI-002c. | - | N/A |
+
+Traceability: REQ_F4117.2.2–4 → BR-BI-015–019 → BI-SD-FREEZE-014–018.
+
 ## WU-BI-002a5d2 SD tracking continuation (REQ_F4117.2.1)
 
 | ID | Class | Scenario and assertion | Level | Status |

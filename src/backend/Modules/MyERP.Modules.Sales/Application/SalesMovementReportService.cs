@@ -5,6 +5,7 @@ using MyERP.Modules.Sales.Domain;
 using MyERP.Shared.Errors;
 using MyERP.Shared.Infrastructure.Persistence;
 using MyERP.Shared.Paging;
+using MyERP.Shared.Reporting;
 using MyERP.Shared.Security;
 using MyERP.Shared.Time;
 
@@ -12,19 +13,22 @@ namespace MyERP.Modules.Sales.Application;
 
 /// <summary>SD-owned saved sales facts; all four source reads share one SQL snapshot.</summary>
 public sealed class SalesMovementReportService(MyErpDbContext db, SalesCompanyAccess company,
-    SalesActionAccess access, IClock clock)
+    SalesActionAccess access, ICurrentAuthorization authorization, IClock clock,
+    SalesMovementManifestStore manifests, IOperationalReportCursorKey cursorKey)
 {
     public async Task<SalesDetailReport> ReadDetailAsync(SalesMovementQuery query, CancellationToken token)
     {
-        var rows = await ReadAsync(query, token);
-        return new(query.From!.Value, query.Through!.Value, clock.LocalNow, rows.Count,
-            query.Page, query.PageSize, Totals(rows), Page(rows, query));
+        var result = await FrozenAsync(query, OperationalReportKind.SalesDetail, token);
+        return new(query.From!.Value, query.Through!.Value, clock.LocalNow, result.Rows.Length,
+            result.Page, query.PageSize, Totals(result.Rows), Page(result.Rows, result.Page, query.PageSize),
+            result.NextToken, result.SourceSetToken);
     }
 
     public async Task<SalesSummaryReport<SalesProductSummaryRow>> ReadByProductAsync(SalesMovementQuery query,
         CancellationToken token)
     {
-        var rows = await ReadAsync(query, token);
+        var result = await FrozenAsync(query, OperationalReportKind.SalesByProduct, token);
+        var rows = result.Rows;
         var groups = rows.GroupBy(x => (x.ItemId, x.Currency)).OrderBy(x => x.Key.ItemId)
             .ThenBy(x => x.Key.Currency, StringComparer.Ordinal).Select(g =>
             {
@@ -36,14 +40,16 @@ public sealed class SalesMovementReportService(MyErpDbContext db, SalesCompanyAc
                     Sum(g, "Return", x => x.OriginalNet), Sum(g, "Return", x => x.OriginalTax), Gross(g, "Return"),
                     Sum(g, "Invoice", x => x.OriginalNet), Sum(g, "Invoice", x => x.OriginalTax), Gross(g, "Invoice"));
             }).ToArray();
-        return new(query.From!.Value, query.Through!.Value, clock.LocalNow, groups.Length, query.Page,
-            query.PageSize, Totals(rows), groups.Skip((query.Page - 1) * query.PageSize).Take(query.PageSize).ToArray());
+        return new(query.From!.Value, query.Through!.Value, clock.LocalNow, groups.Length, result.Page,
+            query.PageSize, Totals(rows), groups.Skip((result.Page - 1) * query.PageSize).Take(query.PageSize).ToArray(),
+            result.NextToken, result.SourceSetToken);
     }
 
     public async Task<SalesSummaryReport<SalesClientSummaryRow>> ReadByClientAsync(SalesMovementQuery query,
         CancellationToken token)
     {
-        var rows = await ReadAsync(query, token);
+        var result = await FrozenAsync(query, OperationalReportKind.SalesByClient, token);
+        var rows = result.Rows;
         var groups = rows.GroupBy(x => (x.CustomerId, x.Currency)).OrderBy(x => x.Key.CustomerId)
             .ThenBy(x => x.Key.Currency, StringComparer.Ordinal).Select(g =>
             {
@@ -54,8 +60,9 @@ public sealed class SalesMovementReportService(MyErpDbContext db, SalesCompanyAc
                     Sum(g, "Return", x => x.OriginalNet), Sum(g, "Return", x => x.OriginalTax), Gross(g, "Return"),
                     Sum(g, "Invoice", x => x.OriginalNet), Sum(g, "Invoice", x => x.OriginalTax), Gross(g, "Invoice"));
             }).ToArray();
-        return new(query.From!.Value, query.Through!.Value, clock.LocalNow, groups.Length, query.Page,
-            query.PageSize, Totals(rows), groups.Skip((query.Page - 1) * query.PageSize).Take(query.PageSize).ToArray());
+        return new(query.From!.Value, query.Through!.Value, clock.LocalNow, groups.Length, result.Page,
+            query.PageSize, Totals(rows), groups.Skip((result.Page - 1) * query.PageSize).Take(query.PageSize).ToArray(),
+            result.NextToken, result.SourceSetToken);
     }
 
     private static int Count(IEnumerable<SalesDetailRow> rows, string kind) => rows.Count(x => x.SourceType == kind);
@@ -74,10 +81,93 @@ public sealed class SalesMovementReportService(MyErpDbContext db, SalesCompanyAc
                 Gross(g, "Invoice"))).ToArray());
     private static decimal Sum(IEnumerable<SalesDetailRow> rows, string kind,
         Func<SalesDetailRow, decimal?> pick) => rows.Where(x => x.SourceType == kind).Sum(x => pick(x) ?? 0m);
-    private static SalesDetailRow[] Page(IReadOnlyList<SalesDetailRow> rows, SalesMovementQuery query) =>
-        rows.Skip((query.Page - 1) * query.PageSize).Take(query.PageSize).ToArray();
+    private static SalesDetailRow[] Page(IReadOnlyList<SalesDetailRow> rows, int page, int pageSize) =>
+        rows.Skip((page - 1) * pageSize).Take(pageSize).ToArray();
 
-    private async Task<IReadOnlyList<SalesDetailRow>> ReadAsync(SalesMovementQuery query, CancellationToken token)
+    private async Task<(SalesDetailRow[] Rows, int Page, string? NextToken, string? SourceSetToken)> FrozenAsync(
+        SalesMovementQuery query, OperationalReportKind kind, CancellationToken token)
+    {
+        Validate(query);
+        var companyId = company.RequireCompanyId();
+        await access.RequireScopeAsync("SAL.REPORT.VIEW", token);
+        var actor = await authorization.GetAsync(token)
+            ?? throw new ForbiddenException("COMMON.PERMISSION.DENIED", "Sales report permission is required.");
+        var binding = new OperationalReportBinding(companyId, SalesReportActorDigest.Compute(actor), kind,
+            query.From!.Value, query.Through!.Value, query.CustomerId, query.ItemId, false, query.PageSize);
+        var sourceBinding = binding with { Kind = OperationalReportKind.SalesDetail };
+        if (query.ContinuationToken is not null && query.SourceSetToken is not null)
+            throw new RequestValidationException("sourceSetToken", "Use a continuation or a source set, not both.");
+        if (query.ContinuationToken is not null || query.SourceSetToken is not null)
+        {
+            var isSource = query.SourceSetToken is not null;
+            var checkedToken = OperationalReportCursor.Validate(isSource ? query.SourceSetToken : query.ContinuationToken,
+                isSource ? sourceBinding : binding, cursorKey.Key, clock.Now, DateTimeOffset.MaxValue);
+            if (checkedToken.Status != OperationalCursorStatus.Ok || checkedToken.Position is not { } position
+                || position.CutoffSequence != position.ManifestId ||
+                (isSource ? query.Page != 1 || position.PageNumber != 2
+                    : query.Page != 1 && query.Page != position.PageNumber))
+                throw new RequestValidationException(isSource ? "sourceSetToken" : "continuationToken",
+                    "The saved source set or continuation is invalid.");
+            SalesDetailRow[] rows;
+            try { rows = await manifests.LoadAsync(sourceBinding, position.ManifestId, clock.Now, token)
+                ?? throw new ConflictException("SAL.REPORT.MANIFEST_EXPIRED", "The saved report has expired. Start a new report."); }
+            catch (InvalidDataException ex) { throw new ConflictException("SAL.REPORT.MANIFEST_CORRUPT", ex.Message); }
+            var page = isSource ? 1 : position.PageNumber;
+            return (rows, page, NextToken(binding, position.ManifestId, page, ViewCount(rows, kind)),
+                isSource ? query.SourceSetToken : SourceToken(sourceBinding, position.ManifestId));
+        }
+        long id = 0;
+        var fresh = (await ReadAsync(query, token, query.Page == 1
+            ? async rows => id = await manifests.SaveAsync(sourceBinding, rows, actor.UserId, clock.Now,
+                clock.Now.AddMinutes(10), token)
+            : null)).ToArray();
+        return (fresh, query.Page, id == 0 ? null : NextToken(binding, id, 1, ViewCount(fresh, kind)),
+            id == 0 ? null : SourceToken(sourceBinding, id));
+    }
+
+    private static int ViewCount(SalesDetailRow[] rows, OperationalReportKind kind) => kind switch
+    {
+        OperationalReportKind.SalesByProduct => rows.Select(x => (x.ItemId, x.Currency)).Distinct().Count(),
+        OperationalReportKind.SalesByClient => rows.Select(x => (x.CustomerId, x.Currency)).Distinct().Count(),
+        _ => rows.Length
+    };
+
+    private string? NextToken(OperationalReportBinding binding, long id, int page, int count)
+    {
+        if ((long)page * binding.PageSize >= count) return null;
+        return OperationalReportCursor.Issue(binding, new OperationalReportPosition(id, id, page + 1),
+            cursorKey.Key).Token ?? throw new InvalidOperationException("Could not sign sales report continuation.");
+    }
+
+    private string SourceToken(OperationalReportBinding binding, long id) =>
+        OperationalReportCursor.Issue(binding, new OperationalReportPosition(id, id, 2), cursorKey.Key).Token
+        ?? throw new InvalidOperationException("Could not sign sales source set.");
+
+    private async Task<IReadOnlyList<SalesDetailRow>> ReadAsync(SalesMovementQuery query, CancellationToken token,
+        Func<IReadOnlyList<SalesDetailRow>, Task>? persist = null)
+    {
+        Validate(query);
+        var companyId = company.RequireCompanyId();
+        var scope = await access.RequireScopeAsync("SAL.REPORT.VIEW", token);
+        IQueryable<SalesOrder> orders = db.Set<SalesOrder>().AsNoTracking().Where(x => x.CompanyId == companyId);
+        orders = scope.EffectiveScope switch
+        {
+            DataScope.Company => orders,
+            DataScope.Branch => orders.Where(x => x.BranchId == scope.BranchId),
+            DataScope.Department => orders.Where(x => x.DepartmentId == scope.DepartmentId),
+            _ => orders.Where(x => x.OwnerUserId == scope.UserId)
+        };
+        if (query.CustomerId is { } customerId) orders = orders.Where(x => x.CustomerId == customerId);
+        var orderLines = db.Set<SalesOrderLine>().AsNoTracking();
+        if (query.ItemId is { } itemId) orderLines = orderLines.Where(x => x.ItemId == itemId);
+        await using var tx = await db.Database.BeginTransactionAsync(IsolationLevel.Snapshot, token);
+        var rows = await ReadRowsAsync(query, orders, orderLines, token);
+        if (persist is not null) await persist(rows);
+        await tx.CommitAsync(token);
+        return rows;
+    }
+
+    private static void Validate(SalesMovementQuery query)
     {
         ArgumentNullException.ThrowIfNull(query);
         var errors = new Dictionary<string, string[]>(StringComparer.Ordinal);
@@ -96,21 +186,12 @@ public sealed class SalesMovementReportService(MyErpDbContext db, SalesCompanyAc
             errors["pageSize"] = ["Page size must be between 1 and 200."];
         if (!string.IsNullOrWhiteSpace(query.Sort)) errors["sort"] = ["This report has a fixed sort order."];
         if (errors.Count != 0) throw new RequestValidationException(errors);
+    }
 
+    private async Task<IReadOnlyList<SalesDetailRow>> ReadRowsAsync(SalesMovementQuery query,
+        IQueryable<SalesOrder> orders, IQueryable<SalesOrderLine> orderLines, CancellationToken token)
+    {
         var companyId = company.RequireCompanyId();
-        var scope = await access.RequireScopeAsync("SAL.REPORT.VIEW", token);
-        IQueryable<SalesOrder> orders = db.Set<SalesOrder>().AsNoTracking().Where(x => x.CompanyId == companyId);
-        orders = scope.EffectiveScope switch
-        {
-            DataScope.Company => orders,
-            DataScope.Branch => orders.Where(x => x.BranchId == scope.BranchId),
-            DataScope.Department => orders.Where(x => x.DepartmentId == scope.DepartmentId),
-            _ => orders.Where(x => x.OwnerUserId == scope.UserId)
-        };
-        if (query.CustomerId is { } customerId) orders = orders.Where(x => x.CustomerId == customerId);
-        var orderLines = db.Set<SalesOrderLine>().AsNoTracking();
-        if (query.ItemId is { } itemId) orderLines = orderLines.Where(x => x.ItemId == itemId);
-        await using var tx = await db.Database.BeginTransactionAsync(IsolationLevel.Snapshot, token);
         var orderRows = await (from o in orders
             join l in orderLines on new { o.CompanyId, OrderId = o.Id } equals new { l.CompanyId, l.OrderId }
             where o.Status == SalesOrderStatus.Approved && o.BusinessDate >= query.From && o.BusinessDate <= query.Through
@@ -146,7 +227,6 @@ public sealed class SalesMovementReportService(MyErpDbContext db, SalesCompanyAc
                 ol.Id, l.DeliveryLineId, o.CustomerId, o.CustomerCode, o.CustomerName, i.CurrencyCode,
                 l.ItemId, ol.ItemCode, ol.ItemName, l.Quantity, l.OriginalNet, l.OriginalTax,
                 l.OriginalGross)).ToListAsync(token);
-        await tx.CommitAsync(token);
         return orderRows.Concat(deliveryRows).Concat(returnRows).Concat(invoiceRows)
             .OrderBy(x => x.BusinessDate).ThenBy(x => x.SourceType, StringComparer.Ordinal)
             .ThenBy(x => x.DocumentId).ThenBy(x => x.LineNo).ToArray();
