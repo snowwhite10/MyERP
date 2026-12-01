@@ -17,13 +17,16 @@ public sealed class SalesReportsController(ISalesReportSource reports) : Control
     /// </summary>
     /// <remarks>Inclusive required from/through, at most 366 days; optional positive customerId/itemId and openOnly.
     /// Fixed business-date/order-ID/line-number sort; sort parameter is rejected. Page size 1–200. Counts cover
-    /// the full filtered set. The response is one-request SQL snapshot; cross-page manifest follows in BI-002a5.</remarks>
+    /// the full filtered set. Page one returns nextToken when more rows exist; continuationToken retrieves the next
+    /// page from the committed owner snapshot and rechecks current authority. Changed/tampered tokens return 400;
+    /// expired or corrupt saved sets return 409. A numeric page without a token uses a fresh SQL snapshot.</remarks>
     [HttpGet("order-tracking")]
     [RequirePermission("SAL.REPORT.VIEW")]
     [ProducesResponseType<SalesOrderTrackingReport>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
     public Task<SalesOrderTrackingReport> OrderTracking([FromQuery] SalesOrderTrackingQuery query,
         CancellationToken token) => reports.ReadOrderTrackingAsync(query, token);
 

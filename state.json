@@ -4,9 +4,9 @@
     "status": "IN_PROGRESS",
     "phase": "P1",
     "currentModule": "BI",
-    "currentWorkUnit": "WU-BI-002a5d1",
-    "lastCompletedWorkUnit": "WU-BI-002a5d1",
-    "nextAction": "執行唯一工作單元 WU-BI-002a5d2：重用 sal_report_manifest，先寫 SD 訂單追蹤真實 SQL／受權 HTTP 紅燈；在單一 SQL Snapshot 物化完整來源行，交易提交後才簽 token。續頁重驗權限、角色和資料範圍；測倒填提交、篡改／過期 400／409、跨頁無重漏及全集合計。明細與兩種匯總屬 002a5d3；FI deferred 不單獨挑。",
+    "currentWorkUnit": "WU-BI-002a5d2",
+    "lastCompletedWorkUnit": "WU-BI-002a5d2",
+    "nextAction": "執行唯一工作單元 WU-BI-002a5d3：SD 明細、按商品及按客戶匯總共用完整來源 manifest；先寫真實 SQL／受權 HTTP 紅燈，重用 sal_report_manifest，三視圖 sourceSetToken 共用固定行集、各自 nextToken。驗四來源連結、按幣別全集合計、倒填提交、跨頁無重漏、actor／角色／資料範圍與過期／篡改 400／409。FI deferred 不單獨挑。",
     "modules": {
         "SYS": "DONE",
         "MD": "DONE",
@@ -89,7 +89,8 @@
         "WU-BI-002a5a": 0,
         "WU-BI-002a5b": 0,
         "WU-BI-002a5c": 0,
-        "WU-BI-002a5d1": 0
+        "WU-BI-002a5d1": 0,
+        "WU-BI-002a5d2": 0
     },
     "blockedWorkUnits": [
         "WU-P0-015",
@@ -161,5 +162,5 @@
         "consecutiveRoundsWithoutIdea": 0
     },
     "lastSuccessfulPush": "2026-12-01T09:47:14+08:00",
-    "updatedAt": "2026-12-01T09:47:14+08:00"
+    "updatedAt": "2026-12-01T10:04:29+08:00"
 }

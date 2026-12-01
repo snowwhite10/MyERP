@@ -1,5 +1,18 @@
 # BI test plan
 
+## WU-BI-002a5d2 SD tracking continuation (REQ_F4117.2.1)
+
+| ID | Class | Scenario and assertion | Level | Status |
+|---|---|---|---|---|
+| BI-SD-FREEZE-008 | Normal/conflict | Two pages preserve stable line IDs and full-set totals after a backdated committed order; a new first page sees it. | I | PASS BI_SD_FREEZE_008 |
+| BI-SD-FREEZE-009 | Boundary/partial | Empty set, one page and max page size return no cursor; zero rows are valid and no batch partial result exists. | I | PASS existing owner query/store; max-page cursor edge remains BI-002a4p |
+| BI-SD-FREEZE-010 | Permission | Anonymous, missing SAL.REPORT.VIEW, changed role and changed Self/Branch/Department scope cannot reuse a saved cursor; other company or actor cannot read it. | I | PASS existing auth plus BI_SD_FREEZE_008 other actor and role/scope change; Branch/Department detailed continuation remains BI-002a4p |
+| BI-SD-FREEZE-011 | State/relation | Only Approved/Cancelled saved lines enter set; historical saved labels remain, later source changes do not alter old pages. | I | PASS existing BI_SD_TRACK_001/002 and saved-set continuation |
+| BI-SD-FREEZE-012 | Error | Tampered or changed-filter/page cursor returns 400; expired, missing, corrupt JSON/SHA or inconsistent totals returns 409 without a partial page. | I | PASS tamper/filter/expiry HTTP and existing store corruption checks; explicit HTTP corrupt-payload case remains BI-002a4p |
+| BI-SD-FREEZE-013 | File/UI | No file or UI in this owner API slice. Export and translated 400/409/500/timeout presentation belong to WU-BI-002c. | E | N/A for this slice |
+
+Traceability: REQ_F4117.2.1 → BR-BI-014,017,019 → BI-SD-FREEZE-008–013. SQL/HTTP tests assert the saved page and aggregate data; BI page and export remain separate units.
+
 ## WU-BI-002a5d1 SD owner manifest foundation
 
 | ID | Class | Scenario and assertion | Level | Requirement | Status |

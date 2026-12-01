@@ -11,6 +11,7 @@ public sealed record SalesOrderTrackingQuery
     public int Page { get; init; } = 1;
     public int PageSize { get; init; } = 20;
     public string? Sort { get; init; }
+    public string? ContinuationToken { get; init; }
 }
 
 public sealed record SalesOrderTrackingRow(long OrderId, string DocumentNo, DateOnly BusinessDate, string Status,
@@ -22,7 +23,8 @@ public sealed record SalesOrderTrackingRow(long OrderId, string DocumentNo, Date
 public sealed record SalesOrderTrackingTotals(int LineCount, int OpenLineCount, int CancelledLineCount);
 
 public sealed record SalesOrderTrackingReport(DateOnly From, DateOnly Through, DateTime GeneratedAt, long TotalCount,
-    int Page, int PageSize, SalesOrderTrackingTotals Totals, IReadOnlyList<SalesOrderTrackingRow> Items);
+    int Page, int PageSize, SalesOrderTrackingTotals Totals, IReadOnlyList<SalesOrderTrackingRow> Items,
+    string? NextToken = null);
 
 /// <summary>BI consumes this SD-owned read; it never opens SD tables.</summary>
 public interface ISalesReportSource

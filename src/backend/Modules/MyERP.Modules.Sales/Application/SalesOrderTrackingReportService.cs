@@ -5,6 +5,7 @@ using MyERP.Modules.Sales.Domain;
 using MyERP.Shared.Errors;
 using MyERP.Shared.Infrastructure.Persistence;
 using MyERP.Shared.Paging;
+using MyERP.Shared.Reporting;
 using MyERP.Shared.Security;
 using MyERP.Shared.Time;
 
@@ -12,7 +13,9 @@ namespace MyERP.Modules.Sales.Application;
 
 /// <summary>SD owner report: scoped, read only, and internally consistent within one SQL snapshot.</summary>
 public sealed class SalesOrderTrackingReportService(MyErpDbContext db, SalesCompanyAccess company,
-    SalesActionAccess access, IClock clock, SalesMovementReportService movements) : ISalesReportSource
+    SalesActionAccess access, ICurrentAuthorization authorization, IClock clock,
+    SalesMovementReportService movements, SalesTrackingManifestStore manifests,
+    IOperationalReportCursorKey cursorKey) : ISalesReportSource
 {
     public Task<SalesDetailReport> ReadSalesDetailAsync(SalesMovementQuery query, CancellationToken token) =>
         movements.ReadDetailAsync(query, token);
@@ -43,6 +46,24 @@ public sealed class SalesOrderTrackingReportService(MyErpDbContext db, SalesComp
 
         var companyId = company.RequireCompanyId();
         var scope = await access.RequireScopeAsync("SAL.REPORT.VIEW", token);
+        var actor = await authorization.GetAsync(token)
+            ?? throw new ForbiddenException("COMMON.PERMISSION.DENIED", "Sales report permission is required.");
+        var binding = new OperationalReportBinding(companyId, SalesReportActorDigest.Compute(actor),
+            OperationalReportKind.SalesOrderTracking, query.From!.Value, query.Through!.Value,
+            query.CustomerId, query.ItemId, query.OpenOnly, query.PageSize);
+        if (query.ContinuationToken is not null)
+        {
+            var checkedToken = OperationalReportCursor.Validate(query.ContinuationToken, binding, cursorKey.Key,
+                clock.Now, DateTimeOffset.MaxValue);
+            if (checkedToken.Status != OperationalCursorStatus.Ok || checkedToken.Position is not { } position
+                || position.CutoffSequence != position.ManifestId ||
+                query.Page != 1 && query.Page != position.PageNumber)
+                throw new RequestValidationException("continuationToken", "The report continuation is invalid or its filters changed.");
+            var saved = await manifests.LoadAsync(binding, position.ManifestId, clock.Now, token)
+                ?? throw new ConflictException("SAL.REPORT.MANIFEST_EXPIRED", "The saved report has expired. Start a new report.");
+            return Report(saved, position.PageNumber, query, NextToken(binding, position.ManifestId,
+                position.PageNumber, saved.Count));
+        }
         IQueryable<SalesOrder> orders = db.Set<SalesOrder>().AsNoTracking()
             .Where(x => x.CompanyId == companyId && (x.Status == SalesOrderStatus.Approved ||
                 x.Status == SalesOrderStatus.Cancelled) && x.BusinessDate >= query.From &&
@@ -74,12 +95,8 @@ public sealed class SalesOrderTrackingReportService(MyErpDbContext db, SalesComp
             x.line.Quantity > x.delivered);
 
         await using var tx = await db.Database.BeginTransactionAsync(IsolationLevel.Snapshot, token);
-        var count = await lines.CountAsync(token);
-        var open = await lines.CountAsync(x => x.order.Status == SalesOrderStatus.Approved &&
-            x.line.Quantity > x.delivered, token);
-        var cancelled = await lines.CountAsync(x => x.order.Status == SalesOrderStatus.Cancelled, token);
-        var page = await lines.OrderBy(x => x.order.BusinessDate).ThenBy(x => x.order.Id)
-            .ThenBy(x => x.line.LineNo).Skip((query.Page - 1) * query.PageSize).Take(query.PageSize)
+        var source = await lines.OrderBy(x => x.order.BusinessDate).ThenBy(x => x.order.Id)
+            .ThenBy(x => x.line.LineNo)
             .Select(x => new
             {
                 x.order.Id, x.order.DocumentNo, x.order.BusinessDate, x.order.Status, x.order.CustomerId,
@@ -105,13 +122,34 @@ public sealed class SalesOrderTrackingReportService(MyErpDbContext db, SalesComp
                         i.h.Status == SalesInvoiceStatus.Posted)
                     .Sum(i => (decimal?)i.l.Quantity) ?? 0m
             }).ToListAsync(token);
-        await tx.CommitAsync(token);
-        var items = page.Select(x => new SalesOrderTrackingRow(x.Id, x.DocumentNo, x.BusinessDate,
+        var rows = source.Select(x => new SalesOrderTrackingRow(x.Id, x.DocumentNo, x.BusinessDate,
             x.Status.ToString(), x.CustomerId, x.CustomerCode, x.CustomerName, x.CurrencyCode, x.LineId,
             x.LineNo, x.ItemId, x.ItemCode, x.ItemName, x.Quantity, x.delivered, x.Returned, x.Pending,
             x.Invoiced, x.Status == SalesOrderStatus.Approved ? x.Quantity - x.delivered : 0m,
             x.OriginalGross)).ToArray();
-        return new SalesOrderTrackingReport(query.From!.Value, query.Through!.Value, clock.LocalNow, count,
-            query.Page, query.PageSize, new(count, open, cancelled), items);
+        var manifest = SalesTrackingManifest.Create(rows);
+        long manifestId = 0;
+        if (query.Page == 1 && manifest.Count > query.PageSize)
+            manifestId = await manifests.SaveAsync(binding, manifest, actor.UserId, clock.Now,
+                clock.Now.AddMinutes(10), token);
+        await tx.CommitAsync(token);
+        return Report(manifest, query.Page, query,
+            manifestId == 0 ? null : NextToken(binding, manifestId, query.Page, manifest.Count));
+    }
+
+    private SalesOrderTrackingReport Report(SalesTrackingManifest manifest, int page,
+        SalesOrderTrackingQuery query, string? nextToken)
+    {
+        var slice = manifest.Page(page, query.PageSize);
+        return new SalesOrderTrackingReport(query.From!.Value, query.Through!.Value, clock.LocalNow,
+            slice.TotalCount, page, query.PageSize, slice.Totals, slice.Items, nextToken);
+    }
+
+    private string? NextToken(OperationalReportBinding binding, long manifestId, int page, int count)
+    {
+        if ((long)page * binding.PageSize >= count) return null;
+        var issued = OperationalReportCursor.Issue(binding,
+            new OperationalReportPosition(manifestId, manifestId, page + 1), cursorKey.Key);
+        return issued.Token ?? throw new InvalidOperationException("Could not sign the sales report continuation.");
     }
 }

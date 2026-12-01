@@ -29,6 +29,68 @@ public sealed class SalesOrderTrackingReportHttpTests(TestDatabase database) : I
     public async ValueTask DisposeAsync() => await factory.DisposeAsync();
 
     [Fact]
+    public async Task BI_SD_FREEZE_008_ContinuationKeepsSnapshotAndRejectsChangedBinding()
+    {
+        var company = await NewCompanyAsync();
+        using var http = factory.CreateClient();
+        var (actor, bearer) = await CreateUserAsync(http);
+        await GrantAsync(actor, company, DataScope.Company, "SAL.REPORT.VIEW");
+        async Task<long> AddAsync(string code)
+        {
+            await using var db = Context(company);
+            var order = new SalesOrder { CompanyId = company, DocumentNo = code,
+                CustomerId = 1, CustomerCode = "C1", CustomerName = "Customer",
+                BusinessDate = new DateOnly(2028, 2, 29), CurrencyCode = "TWD",
+                BaseCurrencyCode = "TWD", ExchangeRate = 1m, OwnerUserId = actor };
+            db.Add(order);
+            await db.SaveChangesAsync(Ct);
+            var line = new SalesOrderLine { CompanyId = company, OrderId = order.Id, LineNo = 1,
+                ItemId = 1, ItemCode = "SKU1", ItemName = "Widget", Quantity = 2m,
+                TaxRateId = 1, UnitPrice = 1m, OriginalNet = 2m, OriginalGross = 2m,
+                BaseNet = 2m, BaseGross = 2m };
+            db.Add(line);
+            await db.SaveChangesAsync(Ct);
+            order.Status = SalesOrderStatus.Approved;
+            await db.SaveChangesAsync(Ct);
+            return line.Id;
+        }
+        var firstId = await AddAsync("SO-" + Guid.NewGuid().ToString("N")[..16]);
+        var secondId = await AddAsync("SO-" + Guid.NewGuid().ToString("N")[..16]);
+        var path = Route + "?from=2028-02-29&through=2028-02-29&pageSize=1";
+        var first = await (await SendAsync(http, path, bearer, company)).Content.ReadFromJsonAsync<JsonElement>(Ct);
+        Assert.Equal(2, first.GetProperty("totalCount").GetInt64());
+        Assert.Equal(firstId, Assert.Single(first.GetProperty("items").EnumerateArray()).GetProperty("lineId").GetInt64());
+        var cursor = first.GetProperty("nextToken").GetString();
+        Assert.False(string.IsNullOrWhiteSpace(cursor));
+        var (otherActor, otherBearer) = await CreateUserAsync(http);
+        await GrantAsync(otherActor, company, DataScope.Company, "SAL.REPORT.VIEW");
+        Assert.Equal(HttpStatusCode.BadRequest, (await SendAsync(http,
+            path + "&continuationToken=" + Uri.EscapeDataString(cursor!), otherBearer, company)).StatusCode);
+        await AddAsync("SO-" + Guid.NewGuid().ToString("N")[..16]);
+        var continued = await (await SendAsync(http, path + "&continuationToken=" + Uri.EscapeDataString(cursor!),
+            bearer, company)).Content.ReadFromJsonAsync<JsonElement>(Ct);
+        Assert.Equal(2, continued.GetProperty("totalCount").GetInt64());
+        Assert.Equal(secondId, Assert.Single(continued.GetProperty("items").EnumerateArray()).GetProperty("lineId").GetInt64());
+        Assert.Equal(JsonValueKind.Null, continued.GetProperty("nextToken").ValueKind);
+        await GrantAsync(actor, company, DataScope.Self, "SAL.REPORT.VIEW");
+        Assert.Equal(HttpStatusCode.BadRequest, (await SendAsync(http,
+            path + "&continuationToken=" + Uri.EscapeDataString(cursor!), bearer, company)).StatusCode);
+        var fresh = await (await SendAsync(http, path, bearer, company)).Content.ReadFromJsonAsync<JsonElement>(Ct);
+        Assert.Equal(3, fresh.GetProperty("totalCount").GetInt64());
+        var freshCursor = fresh.GetProperty("nextToken").GetString()!;
+        Assert.Equal(HttpStatusCode.BadRequest, (await SendAsync(http,
+            path + "&itemId=1&continuationToken=" + Uri.EscapeDataString(cursor!), bearer, company)).StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, (await SendAsync(http,
+            path + "&continuationToken=" + Uri.EscapeDataString(cursor![..^1] + (cursor[^1] == 'A' ? 'B' : 'A')),
+            bearer, company)).StatusCode);
+        await using (var db = Context(company))
+            await db.Database.ExecuteSqlInterpolatedAsync(
+                $"UPDATE dbo.sal_report_manifest SET expires_at = '2020-01-01' WHERE company_id = {company}", Ct);
+        Assert.Equal(HttpStatusCode.Conflict, (await SendAsync(http,
+            path + "&continuationToken=" + Uri.EscapeDataString(freshCursor), bearer, company)).StatusCode);
+    }
+
+    [Fact]
     public async Task BI_SD_TRACK_001_SeparatesPostedAndPendingAndRequiresReportScope()
     {
         Assert.NotNull(typeof(ISalesReportSource).GetMethod("ReadOrderTrackingAsync"));

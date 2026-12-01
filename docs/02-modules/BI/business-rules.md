@@ -41,6 +41,8 @@ WU-BI-002a5a fixes the shared PUR／SD continuation token shape in ADR-242. It i
 
 2026-12-01T05:34:06+08:00 WU-BI-002a5d1: SD owner manifest stores ordered complete tracking rows, company, actor-scope digest, date/customer/item/open filters, page size, expiration, counts and SHA-256. The manifest is an immutable technical snapshot; only WU-BI-002a5d2 may issue a token after the SQL Snapshot transaction commits. Current SD HTTP remains a per-request snapshot.
 
+2026-12-01T09:51:19+08:00 WU-BI-002a5d2: SD tracking first-page read materializes all eligible order lines and their Posted/Pending related quantities under one SQL Snapshot. If another page exists, the owner saves the full rows and totals in the transaction, commits, then signs `nextToken`. Every continuation rechecks current SAL.REPORT.VIEW and actor role/scope digest, validates filter/page binding and manifest integrity, and slices only the saved rows. A later backdated commit affects a new report only; numeric pages without a cursor remain independent snapshots.
+
 Traceability: 7.1.1–4 → BR-BI-012–13,017–19; 7.2.1–4 → 012,014,017–19; 7.3.1–5 → 012,015,017–19; 7.4.1–3 → 012,016–19. These are planned contracts, not evidence of implemented PUR/SD/PP/INV source endpoints.
 
 ## WU-BI-003d dashboard rules (design only)

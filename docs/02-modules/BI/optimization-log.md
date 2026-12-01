@@ -1,5 +1,14 @@
 # BI optimization log
 
+## 2026-12-01T09:51:19+08:00 — WU-BI-002a5d2 SD tracking continuation review
+
+| Problem | Cause | Change | Effect |
+|---|---|---|---|
+| Numeric pages could see different committed rows after a backdated order was approved. | Each request queried live SD rows independently. | Materialize every eligible line and related quantity in one SQL Snapshot, save the owner manifest within that transaction and sign a continuation only after commit. | Continuations retain row IDs and full-set totals; fresh requests see new commits. |
+| A saved cursor could be reused after actor authority changed. | A cursor alone does not grant current SAL.REPORT.VIEW. | Recheck permission, company, role IDs, effective data scope, filters and page size, then verify saved payload integrity before slicing. | Changed authority or binding fails closed; no cached row is returned. |
+
+Review limit: the complete row set is currently held in memory and JSON; high-volume cost belongs to WU-BI-002a4p. SD movement detail and both summaries belong to WU-BI-002a5d3.
+
 ## 2026-12-01T05:45:24+08:00 — WU-BI-002a5d1 SD manifest review
 
 | Issue | Cause | Change | Result |
