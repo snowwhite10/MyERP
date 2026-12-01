@@ -488,3 +488,35 @@ erDiagram
 ## SD 銷退入庫成本（WU-SD-008a3，migration `Inventory_SalesReturnIssueCost`，ADR-188）
 
 不新增資料表或欄位。`inv_stock_movement` 以 `source_type = 'SALES_RETURN'`、`source_id` = 銷退 ID、`source_line_no` = 銷退行號、`direction = 'In'` 保存，沿用唯一索引 `(company_id, source_type, source_id, source_line_no, direction)` 做冪等；`unit_cost` 為原出庫成本或 NULL。新增唯讀 SP `dbo.usp_inv_movement_issue_cost(@company_id, @movement_id)`：以 `ix_inv_stock_movement_valuation` 讀同公司同物料、(posted_at,id) 嚴格早於目標出庫的異動，重播與 `usp_inv_value_item` 相同的移動平均規則，回傳單位成本（未定價／空池為 NULL）；目標不存在、屬他公司或非出庫 THROW 51038。Down 刪除 SP。
+
+## BI 庫存報表固定來源（WU-BI-002b1）
+
+| Requirement ID | Version | Table Name | Description | Author | Related Function |
+|---|---|---|---|---|---|
+| REQ_DS43.228 | 1.0 | inv_report_manifest | This table stores a complete, time-limited inventory report source set with its filters and SHA-256 digest. | Developer | REQ_F4117.4.1, REQ_F4117.4.2, REQ_F4117.4.3 |
+
+`inv_report_manifest` 記錄公司、建立／更新審計與版本、actor／權限範圍摘要、含頭尾日期、物料／倉庫／儲位篩選、每頁筆數、到期、完整行 JSON、SHA-256 與行數。`(company_id,expires_at)` 索引支援讀取與後續清理；CHECK 驗證公司／actor、審計初始狀態、日期跨度、正 ID、頁長、JSON 與行數。來源行包含原異動 ID、來源鍵、方向、結存鍵、六位數量、業務日期與過帳時間；在單一 SQL Snapshot 依業務日期及異動 ID 排序擷取 `business_date <= through`，故期初仍可計算。不存在跨模組 FK。保留 10 分鐘；到期拒讀。此表是報表技術快照，不是庫存彙總，不能回寫 `inv_stock_movement`。正式續頁 token 與 owner 授權由 WU-BI-002b2 接入。
+
+```mermaid
+erDiagram
+    INV_STOCK_MOVEMENT ||--o{ INV_REPORT_MANIFEST : "captured source IDs in JSON"
+    INV_REPORT_MANIFEST {
+        bigint id PK
+        bigint company_id
+        bigint created_by
+        datetime updated_at
+        bigint updated_by
+        int version
+        varchar actor_scope_digest
+        date from_date
+        date through_date
+        bigint item_id
+        bigint warehouse_id
+        bigint location_id
+        int page_size
+        datetimeoffset expires_at
+        nvarchar rows_json
+        varchar rows_sha256
+        int total_count
+    }
+```

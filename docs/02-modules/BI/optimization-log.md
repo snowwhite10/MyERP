@@ -159,3 +159,10 @@ The implementation already met these cases; this completion slice adds coverage 
 |---|---|---|---|
 | The first manifest table draft omitted the standard audit columns. | It was treated only as a technical cache. | Regenerate the reversible migration with company, creator, timestamp and version columns; require immutable initial version with a SQL CHECK. | The owner manifest has a traceable creator and cannot silently present an updated audit state. Application writes and HTTP authority still need their own tests. |
 | The generated migration failed the repository analyzer CA1861. | EF emitted a constant `new[]` for an index. | Use a collection expression for the index column list. | Build and SQL schema test pass without analyzer suppression. |
+
+## 2026-12-01T10:40:51+08:00 WU-BI-002b1 review
+
+| Finding | Cause | Change | Effect |
+|---|---|---|---|
+| Per-request INV stock-flow pages can change membership after a backdated Posted commit. | The existing read keeps a Snapshot only during one request. | Capture the entire eligible movement set and pre-period opening rows into an INV-owned SQL manifest in one Snapshot transaction; verify actor, filters, expiry, count, order and SHA on load. | Initial true SQL test passed; final audit-schema and supplemental assertions await resource-safe verification. |
+| A report manifest without audit fields would violate the database table convention. | The first model only stored creator and timestamp. | Add `updated_at`, `updated_by`, `version = 1` and a SQL CHECK requiring initial audit state; regenerate reversible migration. | Compile/architecture tests pass; final true SQL run was stopped when free memory fell below 2.5 GiB. |

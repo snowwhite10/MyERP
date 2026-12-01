@@ -25,6 +25,8 @@ public sealed class InventoryModule : IErpModule
             Infrastructure.Seeding.InventoryNumberRuleSeeds>();
         services.AddSingleton<IModuleDbModel, InventoryReferenceDbModel>();
         services.AddSingleton<IModuleDbModel, StockMovementDbModel>();
+        services.AddSingleton<IModuleDbModel, InventoryReportManifestDbModel>();
+        services.AddScoped<InventoryMovementManifestSource>();
         services.AddSingleton<IModuleDbModel, SafetyStockDbModel>();
         services.AddScoped<SafetyStockService>();
         services.AddSingleton<IModuleDbModel, StockTrackingDbModel>();

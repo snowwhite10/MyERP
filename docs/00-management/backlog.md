@@ -408,9 +408,13 @@
 | WU-BI-002a5d1 | BI/SD | SD 擁有者固定來源 manifest 表、完整追蹤行 payload 與完整性規則；真實 SQL 先紅、可逆 migration | P1 | DONE | 002a5a | 2026-12-01T09:44:27+08:00：schema／store 真實 SQL 通過、全量後端 4378/4378；補重複行、零 ID、總筆數不符拒絕。HTTP 屬 002a5d2。 |
 | WU-BI-002a5d2 | BI/SD | SD 訂單追蹤 SQL Snapshot 完整來源物化、提交後受權 HTTP 續頁；倒填提交、角色／範圍、過期／篡改 | P1 | DONE | 002a5d1 | 2026-12-01T10:04:29+08:00：真實 HTTP 先紅後綠，後端全量 4379/4379；角色／範圍、actor、倒填、篡改／過期已驗。高量邊界屬 002a4p。 |
 | WU-BI-002a5d3 | BI/SD | SD 明細及按商品／客戶匯總共用固定來源集合；真實 SQL／HTTP 跨頁與四視圖對帳 | P1 | 部分完成（驗證 SKIP） | 002a5d2 | 2026-12-01T10:21:12+08:00：同一 Snapshot 保存完整四來源行，三視圖共用 sourceSetToken、各自 nextToken；核心真實 HTTP 先紅後綠 1/1，Debug 建置 0 警告；補充 token／四來源斷言已寫。後端全量執行時記憶體降至 2.022 GiB，停止並移入 deferredVerifications；補驗前不結清。 |
-| WU-BI-002b | BI/INV | 真實 SQL 紅燈後補 INV Posted 流水固定跨頁來源契約及庫存三報表 | P1 | TODO | BI-002d、INV-017、SQL 服務 | 不以現有逐請求快照冒充跨頁固定集合；期初／調撥雙腿／日期／完整總額必驗。 |
+| WU-BI-002b | BI/INV | 真實 SQL 紅燈後補 INV Posted 流水固定跨頁來源契約及庫存三報表 | P1 | IN_PROGRESS | BI-002d、INV-017、SQL 服務 | 拆為 002b1～b3，父項不計；期初／調撥雙腿／日期／完整總額必驗。 |
+| WU-BI-002b1 | BI/INV | INV 在單一 SQL Snapshot 擷取並持久化完整 Posted 流水來源集合，包含期初與期內，重讀時驗公司／actor／篩選／期限／SHA | P1 | IN_PROGRESS | BI-002d、INV-017 | 真實 SQL 初版先紅後綠；追加審計 CHECK／SHA／到期等斷言後，全量測試期間記憶體低於 2.5 GiB，最終補驗已 DEFER。 |
+| WU-BI-002b2 | BI/INV | INV owner 契約與受權 HTTP：基於同一 manifest 發行固定跨頁 token，提供明細／結存／匯總與全集合計；重驗現有授權及範圍 | P1 | TODO | 002b1 | 先寫受權 HTTP 紅燈，驗期初／期末、調撥雙腿、篩選與權限變更、過期／篡改、倒填、直接數字頁語意。 |
+| WU-BI-002b3 | BI/INV | 庫存三報表高量、錯誤注入、來源完整性及跨頁總額補驗 | P1 | TODO | 002b2 | 真實 SQL／HTTP；含 100,000 行界限、日期邊界、重複來源、錯誤與只讀稽核。 |
 | WU-BI-002p | BI/PP | PP 建成後實作計劃、領料與完工來源及五張生產報表 | P2 | TODO | BI-002d、EP-PP、SQL 服務 | 未具備 PP 與 INV confirmed movement 契約前回 named unavailable；之後依 PP 子功能拆小。 |
 | WU-BI-002c | BI | 營運報表受權 HTTP／Swagger、完整凍結匯出及三語亮暗頁面 QA | P1 | TODO | BI-002a／b／p | 實作時按來源拆小、分配 REQ_IO_A7；VIEW／EXPORT、六狀態截圖及實際資料對帳。 |
+| WU-BI-002c1 | BI/PUR | 採購追蹤 BI 受權 HTTP facade：只調 PUR owner 已驗固定來源契約，雙權限、公司／範圍、Swagger、真實 SQL／HTTP | P1 | TODO | 002a5c | 與 INV 002b1 待補驗無依賴；按現有 PUR 報表契約先拆出採購子集。 |
 | WU-BI-003d | BI | 細化儀表板 KPI 的來源、截止、權限與完整測試情境 | P1 | DONE | BI-002d、FI／PUR／SD／INV 設計基線 | REQ_F4117.6.1～4、BR-BI-020～025、BI-KPI-001～017；純設計，現有首頁數字仍是示範值，無產品驗收。 |
 | WU-BI-003a | BI/FI/SD/INV | 先寫真實 SQL 紅燈，再交付 FI／SD／INV 四項 KPI owner 唯讀來源與已提交截止 | P1 | TODO | 003d、FI-004a、SD-003a、INV-017、SQL 服務 | 依 owner 分割小單元；真實 SQL 證明收入／AR、首核訂單、低庫存來源及跨頁穩定集合。 |
 | WU-BI-003b | BI | 儀表板受權 HTTP、三語亮暗 KPI 卡、各 owner 截止與缺來源狀態 Playwright QA | P1 | TODO | 003a | 實作時分配 REQ_IO_A7；不得把目前首頁示範常數當作真實數據，畫面與已保存來源雙斷言。 |
