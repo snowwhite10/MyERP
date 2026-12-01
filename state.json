@@ -109,6 +109,7 @@
             ],
             "remaining": "BI 模組收尾或人手指定時先跑一次記憶體守衛；PASS 後執行新增定向真實 SQL／受權 HTTP，修復可能的 400／409／SHA 斷言問題，再跑後端全量與 docs 一致性檢查。此項不得單獨選為下一輪工作單元；通過後才將 backlog 的 002a5d3 結清。",
             "branch": "main",
+            "commit": "2963b769",
             "deferredAt": "2026-12-01T10:22:04+08:00"
         },
         {
@@ -173,6 +174,6 @@
         "rounds": 0,
         "consecutiveRoundsWithoutIdea": 0
     },
-    "lastSuccessfulPush": "2026-12-01T10:05:57+08:00",
-    "updatedAt": "2026-12-01T10:22:04+08:00"
+    "lastSuccessfulPush": "2026-12-01T10:23:14+08:00",
+    "updatedAt": "2026-12-01T10:23:14+08:00"
 }
