@@ -1,5 +1,15 @@
 # BI optimization log
 
+## 2026-12-01T05:45:24+08:00 — WU-BI-002a5d1 SD manifest review
+
+| Issue | Cause | Change | Result |
+|---|---|---|---|
+| A caller could save an invalid actor digest or a 367-day binding and encounter a late SQL failure or store an unusable set. | The first store validation checked digest length and date order only. | Added exact lowercase hexadecimal, positive optional ID and 366-day validation before persistence, with SQL store assertions. | Invalid bindings fail before writing; valid round-trip, company/actor isolation, expiry and tamper rejection still pass. |
+| EF-generated migration failed CA1861 during test build. | EF emits a literal index-column array under warnings-as-errors. | Applied the existing migration-scoped CA1861 pragma. | Debug build and SQL tests pass without weakening project-wide analyzers. |
+| A stored row set could retain a valid digest while its separate total count was changed. | The count is saved in a separate SQL column. | Added a SQL round-trip assertion for count mismatch, plus duplicate and zero line ID cases. | Load rejects inconsistent saved totals; full backend suite passes 4378/4378. |
+
+The SD HTTP read remains single-request Snapshot until WU-BI-002a5d2. No UI or export is delivered here.
+
 ## 2026-12-01T05:17:16+08:00 — WU-BI-002a5c movement manifest review
 
 | 問題 | 原因 | 修改 | 效果與餘項 |

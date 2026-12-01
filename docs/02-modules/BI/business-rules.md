@@ -39,6 +39,8 @@ WU-BI-002a5a fixes the shared PUR／SD continuation token shape in ADR-242. It i
 - BR-BI-018: Summary totals span the full authorised set, not the visible page. Group keys include saved identity, base unit and currency where amounts exist. Mixed currencies are presented separately. Duplicate source links, missing movement provenance, arithmetic overflow or owner totals that disagree with detail cause a named incomplete result; BI does not add a balancing row or silently drop bad rows.
 - BR-BI-019: Read, page, print and future export create no business mutation. Empty authorised sets are distinct from unavailable source, all-excluded, denied and timeout. Historical soft-deleted MD references remain identified by saved snapshots without making them selectable for new transactions. Export, when added, must use the same manifest, safe spreadsheet text and no truncated file.
 
+2026-12-01T05:34:06+08:00 WU-BI-002a5d1: SD owner manifest stores ordered complete tracking rows, company, actor-scope digest, date/customer/item/open filters, page size, expiration, counts and SHA-256. The manifest is an immutable technical snapshot; only WU-BI-002a5d2 may issue a token after the SQL Snapshot transaction commits. Current SD HTTP remains a per-request snapshot.
+
 Traceability: 7.1.1–4 → BR-BI-012–13,017–19; 7.2.1–4 → 012,014,017–19; 7.3.1–5 → 012,015,017–19; 7.4.1–3 → 012,016–19. These are planned contracts, not evidence of implemented PUR/SD/PP/INV source endpoints.
 
 ## WU-BI-003d dashboard rules (design only)

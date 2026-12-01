@@ -1,5 +1,17 @@
 # BI test plan
 
+## WU-BI-002a5d1 SD owner manifest foundation
+
+| ID | Class | Scenario and assertion | Level | Requirement | Status |
+|---|---|---|---|---|---|
+| BI-SD-FREEZE-001 | Normal | Complete tracking rows round-trip through SQL with stable page one/two IDs and full-set status counts. | I | REQ_F4117.2.1 | PASS store 1/1 |
+| BI-SD-FREEZE-002 | Boundary | Empty JSON and leap-day range are accepted; reversed or 367-day dates reject. Invalid page/count/ID and malformed JSON are constrained by schema, with explicit mutation tests in 002a5d2. | I | REQ_F4117.2.1 | PASS schema 1/1, store 1/1; extra mutations TODO |
+| BI-SD-FREEZE-003 | Duplicate/conflict | Duplicate or non-positive source line ID is rejected before saving; changed binding or expired manifest cannot be read. | U,I | REQ_F4117.2.1 | PASS duplicate/zero ID, changed binding and expiry |
+| BI-SD-FREEZE-004 | Partial result | A changed saved payload or digest fails closed; no partial totals are returned. No batch result exists. | I | REQ_F4117.2.1 | PASS SQL JSON tamper and valid digest with mismatched count; digest mutation TODO 002a5d2 |
+| BI-SD-FREEZE-005 | Permission/state/relation | Store checks company/actor digest and filters; endpoint must recheck SAL.REPORT.VIEW and scope, and include only Approved/Cancelled saved rows. | I | REQ_F4117.2.1 | PASS store binding; HTTP TODO 002a5d2 |
+| BI-SD-FREEZE-006 | Error | Malformed/expired token 400/409, backend 422/500/timeout presentation belong to 002a5d2 and BI page 002c. | I,E | REQ_F4117.2.1 | TODO 002a5d2/002c |
+| BI-SD-FREEZE-007 | File | N/A: no file route; frozen export belongs to 002c. | - | REQ_F4117.2.1 | N/A |
+
 ## WU-BI-000d financial read scenarios (design; product tests TODO)
 
 The `myerp-test-scenarios` categories are covered below. U=unit, I=real SQL and authorised HTTP, E=Playwright. Every E test must assert translated text, severity, row count and cutoff against a fresh authorised API read of the same FI source. Implementation units write failing product tests first. No executable product test is claimed in this design unit.

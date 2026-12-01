@@ -1,5 +1,7 @@
 # BI reporting requirements
 
+Change record: 2026-12-01T05:34:06+08:00 WU-BI-002a5d1 raises REQ_F4117.2.1 to 1.1 to require a complete authorised SD tracking source set across continuation pages. This slice implements the owner manifest foundation; SD SQL/HTTP continuation remains WU-BI-002a5d2.
+
 Change record: 2026-12-01T05:17:16+08:00 WU-BI-002a5c raises REQ_F4117.1.2–4 to 1.1 so the owner must retain a complete authorised source set across pages and permit the two summaries to reuse the detail source set. The BI page and frozen export remain WU-BI-002c.
 
 ## SRS sub-function index
@@ -44,7 +46,7 @@ The following sixteen BlueWhale reports use owner-module authorised read contrac
 | REQ_F4117.1.2 | 1.1 | System should enable user to view Purchase Detail Report. | Developer | PUR returns immutable order and Posted receipt/return source links, dates, item, supplier, base-unit quantities and saved commercial amounts; each movement is counted once. A saved complete source set keeps rows and totals fixed across continuation pages, and can be shared with both summaries through an authorised source-set token. |
 | REQ_F4117.1.3 | 1.1 | System should enable user to view Purchase Summary Report (By Product). | Developer | Group only the same authorised PUR detail set by saved product identity, currency and unit; full-set quantities and saved amounts reconcile to detail, with returns shown separately. Continuation and a shared source-set token preserve that exact set. |
 | REQ_F4117.1.4 | 1.1 | System should enable user to view Purchase Summary Report (By Supplier). | Developer | Group the same PUR detail set by saved supplier identity and currency; totals reconcile to detail and retain inactive historical suppliers. Continuation and a shared source-set token preserve that exact set. |
-| REQ_F4117.2.1 | 1.0 | System should enable user to view Sales Order Tracking Report. | Developer | SD returns saved order-line status, ordered, Posted delivered, Posted returned and open base-unit quantities at one cutoff; invoices and credit exposure are separately labelled. |
+| REQ_F4117.2.1 | 1.1 | System should enable user to view Sales Order Tracking Report. | Developer | SD returns saved order-line status, ordered, Posted delivered, Posted returned and open base-unit quantities at one cutoff; invoices and credit exposure are separately labelled. A saved complete source set preserves rows and full-set totals across continuation pages, with permission and data scope rechecked per request. |
 | REQ_F4117.2.2 | 1.0 | System should enable user to view Sales Detail Report. | Developer | SD returns authorised saved order, Posted delivery/return and Posted invoice source links with distinct business dates, quantities, currency and saved commercial amounts; a delivery is not a sale invoice. |
 | REQ_F4117.2.3 | 1.0 | System should enable user to view Sales Summary Report (By Product). | Developer | Group the same SD detail set by product and currency; separate ordered, delivered, returned and invoiced measures and reconcile full-set totals to detail. |
 | REQ_F4117.2.4 | 1.0 | System should enable user to view Sales Summary Report (By Client). | Developer | Group the same SD detail set by saved client identity and currency; current MD labels or prices do not restate historical sales. |

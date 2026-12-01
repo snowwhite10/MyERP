@@ -404,7 +404,10 @@
 | WU-BI-002a5a | BI/PUR/SD | 共用受權續頁 token 純規則：公司、角色範圍摘要、來源類別、篩選、頁長與 owner manifest 位置完整綁定；篡改／過期與邊界測試 | P1 | DONE | 002a1～002a4 | 2026-11-30T23:42:03+08:00：ADR-242；定向單元 5/5，尚未接入 HTTP，無凍結產品聲明。 |
 | WU-BI-002a5b | BI/PUR | PUR 訂單追蹤擁有者持久化已提交來源 manifest 與受權 HTTP 續頁；真實 SQL 先紅，驗倒填提交、範圍變更、409／400、不重不漏與全集合計 | P1 | DONE | 002a5a | 2026-12-01T04:41:15+08:00 ADR-243；同一 SQL Snapshot 物化完整行與引用名稱，交易內保存 manifest、提交後簽 token；續頁重驗權限、角色、範圍、篩選、簽名與摘要，只讀已保存行。受權 HTTP 先紅後綠，驗倒填提交、換 actor／角色範圍、篡改／過期；直接數字頁仍為單請求快照。 |
 | WU-BI-002a5c | BI/PUR | PUR 明細及兩種匯總共用固定來源集合；真實 SQL＋HTTP 驗來源連結、按幣別全集合計和分組跨頁 | P1 | DONE | 002a5b | 2026-12-01T05:27:21+08:00：SQL Snapshot 完整明細行 manifest；跨視圖 sourceSetToken 與各視圖 nextToken，四來源連結／按幣別全集合計／分組跨頁、倒填、權限／範圍、篡改／過期／損壞已驗。 |
-| WU-BI-002a5d | BI/SD | SD 追蹤、明細與兩種匯總擁有者 manifest／HTTP；真實 SQL 先紅，驗倒填提交、範圍變更、過期／篡改與跨頁對帳 | P1 | TODO | 002a5a | 如 90 分鐘仍不足，先拆 SD 追蹤與明細匯總。 |
+| WU-BI-002a5d | BI/SD | SD 追蹤、明細與兩種匯總擁有者 manifest／HTTP；真實 SQL 先紅，驗倒填提交、範圍變更、過期／篡改與跨頁對帳 | P1 | SPLIT | 002a5a | 拆成 002a5d1～d3，父項不計。 |
+| WU-BI-002a5d1 | BI/SD | SD 擁有者固定來源 manifest 表、完整追蹤行 payload 與完整性規則；真實 SQL 先紅、可逆 migration | P1 | DONE | 002a5a | 2026-12-01T09:44:27+08:00：schema／store 真實 SQL 通過、全量後端 4378/4378；補重複行、零 ID、總筆數不符拒絕。HTTP 屬 002a5d2。 |
+| WU-BI-002a5d2 | BI/SD | SD 訂單追蹤 SQL Snapshot 完整來源物化、提交後受權 HTTP 續頁；倒填提交、角色／範圍、過期／篡改 | P1 | TODO | 002a5d1 | 重用已驗 owner manifest；直接數字頁保留單請求快照。 |
+| WU-BI-002a5d3 | BI/SD | SD 明細及按商品／客戶匯總共用固定來源集合；真實 SQL／HTTP 跨頁與四視圖對帳 | P1 | TODO | 002a5d2 | sourceSetToken 與 view-specific nextToken。 |
 | WU-BI-002b | BI/INV | 真實 SQL 紅燈後補 INV Posted 流水固定跨頁來源契約及庫存三報表 | P1 | TODO | BI-002d、INV-017、SQL 服務 | 不以現有逐請求快照冒充跨頁固定集合；期初／調撥雙腿／日期／完整總額必驗。 |
 | WU-BI-002p | BI/PP | PP 建成後實作計劃、領料與完工來源及五張生產報表 | P2 | TODO | BI-002d、EP-PP、SQL 服務 | 未具備 PP 與 INV confirmed movement 契約前回 named unavailable；之後依 PP 子功能拆小。 |
 | WU-BI-002c | BI | 營運報表受權 HTTP／Swagger、完整凍結匯出及三語亮暗頁面 QA | P1 | TODO | BI-002a／b／p | 實作時按來源拆小、分配 REQ_IO_A7；VIEW／EXPORT、六狀態截圖及實際資料對帳。 |

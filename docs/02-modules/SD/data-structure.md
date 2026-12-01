@@ -1,5 +1,28 @@
 # SD data structure
 
+## WU-BI-002a5d1 owner report manifest
+
+| Requirement ID | Version | Table Name | Description | Author | Related REQ_F |
+|---|---|---|---|---|---|
+| REQ_DS43.227 | 1.0 | sal_report_manifest | This table stores one immutable, company-scoped, complete sales tracking or movement report source set with actor scope, filters, expiration, counts and an integrity digest. | Developer | REQ_F4117.2.1, REQ_F4117.2.2, REQ_F4117.2.3, REQ_F4117.2.4 |
+
+`sal_report_manifest` stores an identity, company and audit fields, actor-scope digest, report kind, inclusive dates, optional customer/item IDs, open-only flag, page size, expiry, complete row JSON, SHA-256 digest and full-set line/open/cancelled counts. The `(company_id, expires_at)` index supports company-scoped cleanup. Date, IDs, page, counts, kind and JSON have CHECK constraints. The migration is reversible. WU-BI-002a5d1 prepares the storage only; WU-BI-002a5d2 connects the report endpoint.
+
+```mermaid
+erDiagram
+    sal_report_manifest {
+        bigint id PK
+        bigint company_id
+        varchar actor_scope_digest
+        varchar report_kind
+        date from_date
+        date through_date
+        datetimeoffset expires_at
+        nvarchar rows_json
+        varchar rows_sha256
+    }
+```
+
 WU-SD-003c3 receipt checkpoint (2026-11-19T01:00:13+08:00): the creator-only receipt query uses existing `sal_order.created_by`, company, soft-delete and action-scope fields. No table, index or migration change is required.
 
 WU-SD-003a1 (2026-11-05T01:27:55+08:00): conversion preparation uses the existing `sal_order.source_quotation_id` and `sal_order_line.source_quotation_line_id` fields and their previously defined source uniqueness constraints. It adds no table or migration. The pure builder requires the saved quotation line count to be measured separately from loaded lines so a partial navigation load cannot silently create a partial order; the future SQL caller must perform both reads while holding the source lock.
