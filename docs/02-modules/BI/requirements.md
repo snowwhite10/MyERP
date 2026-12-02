@@ -1,5 +1,7 @@
 # BI reporting requirements
 
+Change record: 2026-12-01T11:02:11+08:00 WU-BI-002c2 implements the existing REQ_F4117.1.2–4 v1.1 BI authorised HTTP acceptance. All three routes require BI and PUR VIEW, preserve one owner source-set token across views, and enforce view-specific continuation and current actor/company/SYS scope. Requirement wording and version are unchanged; UI and export remain later slices.
+
 Change record: 2026-12-01T10:17:53+08:00 WU-BI-002a5d3 raises REQ_F4117.2.2–4 to 1.1: detail and both summaries must use one complete committed SD movement source set, with a shared source token and distinct view continuations.
 
 Change record: 2026-12-01T05:34:06+08:00 WU-BI-002a5d1 raises REQ_F4117.2.1 to 1.1 to require a complete authorised SD tracking source set across continuation pages. This slice implements the owner manifest foundation; SD SQL/HTTP continuation remains WU-BI-002a5d2.

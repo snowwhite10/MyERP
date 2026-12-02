@@ -1,5 +1,18 @@
 # BI test plan
 
+## WU-BI-002c2 purchase movement BI facade (REQ_F4117.1.2–4)
+
+| ID | Category | Scenario | Layer | Result |
+|---|---|---|---|---|
+| BI-PUR-BI-002 | Normal | All three BI routes return the PUR saved detail/group rows, full-set totals and distinct view continuations; one detail sourceSetToken can feed both summaries after a backdated commit. | I | BI_PUR_FACADE_002 passed 1/1; full regression deferred for low memory |
+| BI-PUR-BI-003 | Boundary | Empty set, inclusive leap-day and 366-day span, page 1 and 200 are inherited from the owner contract; invalid date, sort, filter, page size and combined tokens return 400. | I | Owner PurchaseMovementReportHttpTests; BI delegation checked in 002 |
+| BI-PUR-BI-004 | Conflict | Changed filter, cross-view nextToken, altered token, other actor or changed scope return 400; expired/corrupt saved set returns 409. | I | Owner PurchaseMovementReportHttpTests; BI routing checked in 002 |
+| BI-PUR-BI-005 | Permission | Anonymous 401; either BI or PUR permission absent, foreign company or current SYS scope denied; each continuation is rechecked. | I | BI_PUR_FACADE_002 passed 1/1 |
+| BI-PUR-BI-006 | State/reference | Only Approved order and Posted receipt/return lines count; inactive saved MD identities remain visible. | I | Owner PurchaseMovementReportHttpTests |
+| BI-PUR-BI-007 | Partial/relationship/file | Not applicable: read-only endpoint performs no batch, edit, upload or download. | I | Design |
+| BI-PUR-BI-008 | Error | Owner validation 400 and manifest 409 propagate as ProblemDetails; unexpected 500 includes traceId. UI timeout and message checks belong to later BI page work. | I/E | Owner existing tests; page pending WU-BI-002c |
+
+
 ## WU-BI-002c1 purchase tracking BI facade (REQ_F4117.1.1)
 
 | ID | Class | Scenario and assertion | Level | Status |

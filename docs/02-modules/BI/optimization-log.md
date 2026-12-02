@@ -1,5 +1,14 @@
 # BI optimization log
 
+## 2026-12-01T11:04:01+08:00 — WU-BI-002c2 purchase movement facade review
+
+| Finding | Cause | Change | Effect |
+|---|---|---|---|
+| BI detail and summaries could drift if each reconstructed PUR movement rows. | The committed movement set and totals belong to PUR. | Delegate each complete query to the corresponding `IPurchaseReportSource` method; return the typed owner response without mapping. | The detail source token works in both summaries, while each view retains its own continuation token. |
+| A BI-only permission would expose an owner source after PUR authority was revoked. | BI and PUR permission boundaries are separate. | Require both permissions on all three actions; PUR checks actor, company and SYS scope again. | Missing authority returns 403 and a narrowed scope invalidates an old token. |
+
+No BI table, migration, EF reference or front-end change was needed. The integration test first failed with 404, then passed after implementation and after a scope-change assertion was added. On 2026-12-02 the directed real SQL/HTTP test passed 1/1. Shared, DocGen and Architecture passed in the full run; integration regression was stopped when available memory fell to 2.320 GiB and is recorded in `state.json.deferredVerifications`.
+
 ## 2026-12-01T10:53:39+08:00 — WU-BI-002c1 purchase tracking facade review
 
 | Finding | Cause | Change | Effect |

@@ -1,6 +1,10 @@
 # BI API design
 
+## WU-BI-002c2 implemented purchase movement facades
+
 ## WU-BI-002c1 implemented purchase tracking facade
+
+`GET /api/v1/bi/reports/purchase-detail`, `/purchase-by-product`, and `/purchase-by-supplier` are in Swagger. Each requires both `BI.PURCHASE_REPORT.VIEW` and `PUR.REPORT.VIEW`, then delegates the entire `PurchaseMovementQuery` to the matching `IPurchaseReportSource` method. They accept the PUR owner range, filters, page size, `continuationToken`, and `sourceSetToken` unchanged and return the owner response unchanged. A detail `sourceSetToken` can be used on both summary routes with identical filters and page size; `nextToken` belongs to its own view. PUR rechecks actor, company and SYS scope on each request. Invalid or changed tokens produce 400, expired or corrupt manifests 409. BI has no direct PUR table access. Frontend and export are later work.
 
 `GET /api/v1/bi/reports/purchase-order-tracking` is registered in Swagger and returns `PurchaseOrderTrackingReport` unchanged from `IPurchaseReportSource.ReadOrderTrackingAsync`. Both `BI.PURCHASE_REPORT.VIEW` and `PUR.REPORT.VIEW` are required on every request. PUR also rechecks current company, actor and SYS scope for continuation. The query and response fields, 366-day inclusive limit, fixed ordering, page size 1–200, full-set totals, `nextToken`/`continuationToken`, and 400/409 failure semantics match the owner route below. Anonymous gets 401 and either missing permission or inaccessible company gets 403. The BI module has no PUR table access and this read does not create business documents. BI UI and export are separate work units.
 

@@ -36,6 +36,10 @@ public sealed class PurchaseMovementReportHttpTests(TestDatabase database) : IAs
     private ApiFactory factory = null!;
     private static CancellationToken Ct => TestContext.Current.CancellationToken;
     private static readonly DateOnly Day = new(2028, 2, 29);
+    private static readonly string[] BiRoutes = [
+        "/api/v1/bi/reports/purchase-detail",
+        "/api/v1/bi/reports/purchase-by-product",
+        "/api/v1/bi/reports/purchase-by-supplier"];
 
     public ValueTask InitializeAsync()
     {
@@ -44,6 +48,85 @@ public sealed class PurchaseMovementReportHttpTests(TestDatabase database) : IAs
     }
 
     public async ValueTask DisposeAsync() => await factory.DisposeAsync();
+
+    [Fact]
+    public async Task BI_PUR_FACADE_002_DelegatesThreeFrozenViewsWithDualAuthority()
+    {
+        var company = await NewCompanyAsync("BI purchase movement");
+        var foreign = await NewCompanyAsync("BI purchase foreign");
+        using var http = factory.CreateClient();
+        var (bothId, bothToken) = await CreateUserAsync(http);
+        var (biId, biToken) = await CreateUserAsync(http);
+        var (purId, purToken) = await CreateUserAsync(http);
+        await GrantAsync(bothId, company, DataScope.Company, PurchasingPermissions.ReportView,
+            "BI.PURCHASE_REPORT.VIEW");
+        await GrantAsync(biId, company, DataScope.Company, "BI.PURCHASE_REPORT.VIEW");
+        await GrantAsync(purId, company, DataScope.Company, PurchasingPermissions.ReportView);
+        var first = await OrderAsync(company, 11, "Approved", Day.AddDays(-1), 7, (31, 1m, 10m, 1m));
+        var second = await OrderAsync(company, 12, "Approved", Day, 7, (32, 2m, 20m, 2m));
+        var path = $"?{Range}&pageSize=1";
+        var ownerRoutes = new[] { Detail, ByProduct, BySupplier };
+        for (var i = 0; i < BiRoutes.Length; i++)
+        {
+            Assert.Equal(HttpStatusCode.Unauthorized, (await http.GetAsync(BiRoutes[i] + path, Ct)).StatusCode);
+            Assert.Equal(HttpStatusCode.Forbidden,
+                (await SendAsync(http, BiRoutes[i] + path, biToken, company)).StatusCode);
+            Assert.Equal(HttpStatusCode.Forbidden,
+                (await SendAsync(http, BiRoutes[i] + path, purToken, company)).StatusCode);
+            Assert.Equal(HttpStatusCode.Forbidden,
+                (await SendAsync(http, BiRoutes[i] + path, bothToken, foreign)).StatusCode);
+        }
+        var detail = await ReadAsync(http, BiRoutes[0] + path, bothToken, company);
+        var owner = await ReadAsync(http, ownerRoutes[0] + path, bothToken, company);
+        Assert.Equal(owner.GetProperty("totalCount").GetInt64(), detail.GetProperty("totalCount").GetInt64());
+        Assert.Equal(first.LineIds[0], detail.GetProperty("items")[0].GetProperty("lineId").GetInt64());
+        var sourceSetToken = detail.GetProperty("sourceSetToken").GetString()!;
+        var detailCursor = detail.GetProperty("nextToken").GetString()!;
+        Assert.False(string.IsNullOrWhiteSpace(sourceSetToken));
+        Assert.False(string.IsNullOrWhiteSpace(detailCursor));
+        await OrderAsync(company, 13, "Approved", Day.AddDays(-1), 7, (33, 3m, 30m, 3m));
+        var pages = new JsonElement[3];
+        pages[0] = detail;
+        for (var i = 1; i < BiRoutes.Length; i++)
+        {
+            pages[i] = await ReadAsync(http,
+                $"{BiRoutes[i]}{path}&sourceSetToken={Uri.EscapeDataString(sourceSetToken)}", bothToken, company);
+            Assert.Equal(sourceSetToken, pages[i].GetProperty("sourceSetToken").GetString());
+            Assert.Equal(2, pages[i].GetProperty("totalCount").GetInt32());
+            Assert.Equal(2, pages[i].GetProperty("totals").GetProperty("orderLineCount").GetInt32());
+            Assert.Equal(HttpStatusCode.BadRequest, (await SendAsync(http,
+                $"{BiRoutes[i]}{path}&continuationToken={Uri.EscapeDataString(detailCursor)}", bothToken, company)).StatusCode);
+        }
+        for (var i = 0; i < BiRoutes.Length; i++)
+        {
+            var cursor = pages[i].GetProperty("nextToken").GetString()!;
+            var continued = await ReadAsync(http,
+                $"{BiRoutes[i]}{path}&continuationToken={Uri.EscapeDataString(cursor)}", bothToken, company);
+            Assert.Equal(2, continued.GetProperty("totals").GetProperty("orderLineCount").GetInt32());
+            Assert.Equal(2, continued.GetProperty("totalCount").GetInt32());
+            Assert.Equal(3, (await ReadAsync(http, BiRoutes[i] + path, bothToken, company))
+                .GetProperty("totals").GetProperty("orderLineCount").GetInt32());
+            Assert.Equal(HttpStatusCode.BadRequest, (await SendAsync(http,
+                $"{BiRoutes[i]}{path}&supplierId=99&continuationToken={Uri.EscapeDataString(cursor)}",
+                bothToken, company)).StatusCode);
+            Assert.Equal(HttpStatusCode.Forbidden, (await SendAsync(http,
+                $"{BiRoutes[i]}{path}&continuationToken={Uri.EscapeDataString(cursor)}", biToken, company)).StatusCode);
+        }
+        Assert.Equal(second.LineIds[0], (await ReadAsync(http,
+            $"{BiRoutes[0]}{path}&continuationToken={Uri.EscapeDataString(detailCursor)}", bothToken, company))
+            .GetProperty("items")[0].GetProperty("lineId").GetInt64());
+        var (otherId, otherToken) = await CreateUserAsync(http);
+        await GrantAsync(otherId, company, DataScope.Company, PurchasingPermissions.ReportView,
+            "BI.PURCHASE_REPORT.VIEW");
+        Assert.Equal(HttpStatusCode.BadRequest, (await SendAsync(http,
+            $"{BiRoutes[0]}{path}&sourceSetToken={Uri.EscapeDataString(sourceSetToken)}", otherToken, company)).StatusCode);
+        await GrantAsync(bothId, company, DataScope.Self, PurchasingPermissions.ReportView,
+            "BI.PURCHASE_REPORT.VIEW");
+        Assert.Equal(0, (await ReadAsync(http, BiRoutes[0] + path, bothToken, company))
+            .GetProperty("totalCount").GetInt32());
+        Assert.Equal(HttpStatusCode.BadRequest, (await SendAsync(http,
+            $"{BiRoutes[0]}{path}&continuationToken={Uri.EscapeDataString(detailCursor)}", bothToken, company)).StatusCode);
+    }
 
     [Fact]
     public async Task DetailListsEachMovementOnceAndSummariesReconcileByCurrency()

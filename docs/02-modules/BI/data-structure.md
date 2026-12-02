@@ -1,5 +1,7 @@
 # BI data structure
 
+WU-BI-002c2 introduces no BI table or migration. Its three read-only HTTP routes use PUR's existing committed source manifest via `IPurchaseReportSource`; BI does not own or join PUR report tables.
+
 WU-BI-002a5a adds the pure PUR／SD continuation token rule (ADR-242). WU-BI-002a5b connects PUR tracking to the reversible `pur_report_manifest` owner table (REQ_DS43.226; see PUR data-structure). WU-BI-002a5c extends the table's report-kind CHECK to movement detail and both summaries. The saved JSON holds complete source detail rows, including immutable document links and saved MD names; SHA-256 protects the payload. Product and supplier groups are recalculated from the exact saved rows. No BI table or new `REQ_DS43` ID is needed. Both tracking and movement tokens are issued after their SQL Snapshot manifest commits.
 
 WU-BI-002a5d1 adds the separate SD-owned `sal_report_manifest` (REQ_DS43.227; see SD data-structure). It stores a complete tracking or movement source set with an integrity digest and all authorisation/filter bindings. WU-BI-002a5d2 connects tracking continuation; WU-BI-002a5d3 reuses the same table for the four-kind detail source and both summaries. No BI-owned table is created.
