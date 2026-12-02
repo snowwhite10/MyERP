@@ -1,5 +1,7 @@
 # BI API design
 
+WU-BI-002a4p2b partial: `SalesMovementManifestStore.SaveBoundedAsync` accepts an asynchronous SD row stream in batches of 200, reuses an existing Snapshot transaction, and writes a versioned row-store header. `LoadAsync` accepts both the legacy JSON array and the new row-store header, checking manifest and row digests, ordinals, counts and grouping columns. The public report service does not yet invoke the bounded writer; no route or token behaviour is claimed changed.
+
 WU-BI-002a4p2a adds SD-owned row persistence structure only. No route, response, permission or cursor changes are active. The following p2b/p2c slices will keep the existing `SAL.REPORT.VIEW` and BI facade authority checks and the three-view source token contract.
 
 WU-BI-003a4 adds `IInventoryLowStockSource.CaptureAsync(asOf, warehouseId)` and `ReadAsync(manifestId, asOf, warehouseId)` to INV Contracts. INV requires current-company `INV.SAFETY_STOCK.VIEW` with company-wide SYS data scope, then freezes positive live thresholds and relevant Posted movements in one SQL Snapshot. The response gives integer low/threshold counts, manifest ID, as-of, filter, capture time and expiry. Read rechecks current grant, company, actor/role/scope, filter, expiry, SHA-256 and counts. There is no BI dashboard route in this unit; WU-BI-003b will add the BI authority and product card.

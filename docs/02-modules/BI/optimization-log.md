@@ -1,5 +1,12 @@
 # BI optimization log
 
+## 2026-12-03T02:59:05+08:00 — WU-BI-002a4p2b bounded storage review (partial)
+
+| Problem | Cause | Change | Result and remaining work |
+|---|---|---|---|
+| Whole-array JSON persistence allocates a complete report copy before a token can be issued. | The original manifest stores one JSON array and the service reads all source rows into memory. | Add an SD-owned asynchronous writer with 200-row EF flushes and a versioned row-store header, complete-stream SHA-256 and per-row SHA-256. | Empty and 200-row real SQL round trips pass. The service is still on its old path; four-source bounded capture and large-set measurement remain. |
+| A partial batch might leave a visible manifest. | A write can fail after earlier batches have flushed. | Own a Snapshot transaction when no caller transaction exists; on failure roll back and clear tracked entities. | A duplicate source after 201 rows fails SQL uniqueness and leaves no new parent or child rows. Caller-owned transactions require the caller to roll back on error. |
+
 ## 2026-12-02T21:49:49+08:00 WU-BI-003a4 INV owner review
 
 | Finding | Cause | Change | Effect |

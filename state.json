@@ -4,9 +4,9 @@
     "status":  "IN_PROGRESS",
     "phase":  "P1",
     "currentModule":  "BI",
-    "currentWorkUnit":  "WU-BI-002a4p2a",
+    "currentWorkUnit":  "WU-BI-002a4p2b",
     "lastCompletedWorkUnit":  "WU-BI-002a4p2a",
-    "nextAction":  "執行 WU-BI-002a4p2b：先寫真實 SQL 紅燈，驗同一 Snapshot 的四來源有界批次擷取、0／200／100,000 行、完整計數／摘要、倒填後舊 token 固定、跨公司與權限變更、篡改及寫入失敗全交易回滾；再實作新舊 manifest 相容讀取，禁止應用程式保留完整行集合或 JSON。SQL 聚合／分頁與十萬行性能結論留 002a4p2c。003a2／002b2 等 deferred 項不得單獨挑補驗。",
+    "nextAction":  "續做 WU-BI-002a4p2b：已提交 SalesMovementManifestStore.SaveBoundedAsync（200 行批次、版本化 header、逐行及全集合 SHA、失敗回滾）與新舊 LoadAsync 相容讀取；儲存層真實 SQL 3/3、後端全量 4406/4406。先補寫失敗測試：同一 Snapshot 四來源有界排序擷取、token 只在提交後簽發、倒填後舊 token 固定、角色／scope 變更與跨公司、header／ordinal／計數／列篡改、100,000 行記憶體；再改 SalesMovementReportService 使其不保留完整來源集合或 JSON。SQL 聚合／分頁和性能結論歸 002a4p2c；003a2／002b2 等 deferred 項不得單獨挑補驗。",
     "modules":  {
                     "SYS":  "DONE",
                     "MD":  "DONE",
@@ -235,5 +235,5 @@
                      "consecutiveRoundsWithoutIdea":  0
                  },
     "lastSuccessfulPush":  "2026-12-03T02:51:06+08:00",
-    "updatedAt":  "2026-12-03T02:51:06+08:00"
+    "updatedAt":  "2026-12-03T03:09:52+08:00"
 }
