@@ -192,13 +192,15 @@ public sealed class SalesMovementReportService(MyErpDbContext db, SalesCompanyAc
         IQueryable<SalesOrder> orders, IQueryable<SalesOrderLine> orderLines, CancellationToken token)
     {
         var companyId = company.RequireCompanyId();
-        var orderRows = await (from o in orders
+        var rows = new List<SalesDetailRow>();
+        var orderRows = (from o in orders
             join l in orderLines on new { o.CompanyId, OrderId = o.Id } equals new { l.CompanyId, l.OrderId }
             where o.Status == SalesOrderStatus.Approved && o.BusinessDate >= query.From && o.BusinessDate <= query.Through
             select new SalesDetailRow("Order", o.Id, o.DocumentNo, o.BusinessDate, l.Id, l.LineNo, o.Id, l.Id,
                 null, o.CustomerId, o.CustomerCode, o.CustomerName, o.CurrencyCode, l.ItemId, l.ItemCode,
-                l.ItemName, l.Quantity, l.OriginalNet, l.OriginalTax, l.OriginalGross)).ToListAsync(token);
-        var deliveryRows = await (from d in db.Set<SalesDelivery>().AsNoTracking()
+                l.ItemName, l.Quantity, l.OriginalNet, l.OriginalTax, l.OriginalGross));
+        await foreach (var row in orderRows.AsAsyncEnumerable().WithCancellation(token)) rows.Add(row);
+        var deliveryRows = (from d in db.Set<SalesDelivery>().AsNoTracking()
             join o in orders on new { d.CompanyId, Id = d.OrderId } equals new { o.CompanyId, o.Id }
             join l in db.Set<SalesDeliveryLine>().AsNoTracking() on new { d.CompanyId, Id = d.Id }
                 equals new { l.CompanyId, Id = l.DeliveryId }
@@ -206,8 +208,9 @@ public sealed class SalesMovementReportService(MyErpDbContext db, SalesCompanyAc
             where d.Status == SalesDeliveryStatus.Posted && d.BusinessDate >= query.From && d.BusinessDate <= query.Through
             select new SalesDetailRow("Delivery", d.Id, d.DocumentNo, d.BusinessDate, l.Id, l.LineNo, o.Id,
                 ol.Id, l.Id, o.CustomerId, o.CustomerCode, o.CustomerName, o.CurrencyCode, l.ItemId,
-                ol.ItemCode, ol.ItemName, l.Quantity, null, null, null)).ToListAsync(token);
-        var returnRows = await (from r in db.Set<SalesReturn>().AsNoTracking()
+                ol.ItemCode, ol.ItemName, l.Quantity, null, null, null));
+        await foreach (var row in deliveryRows.AsAsyncEnumerable().WithCancellation(token)) rows.Add(row);
+        var returnRows = (from r in db.Set<SalesReturn>().AsNoTracking()
             join o in orders on new { r.CompanyId, Id = r.OrderId } equals new { o.CompanyId, o.Id }
             join l in db.Set<SalesReturnLine>().AsNoTracking() on new { r.CompanyId, Id = r.Id }
                 equals new { l.CompanyId, Id = l.ReturnId }
@@ -216,8 +219,9 @@ public sealed class SalesMovementReportService(MyErpDbContext db, SalesCompanyAc
             select new SalesDetailRow("Return", r.Id, r.DocumentNo, r.BusinessDate, l.Id, l.LineNo, o.Id,
                 ol.Id, l.DeliveryLineId, o.CustomerId, o.CustomerCode, o.CustomerName, r.CurrencyCode,
                 l.ItemId, ol.ItemCode, ol.ItemName, l.Quantity, l.OriginalNet, l.OriginalTax,
-                l.OriginalGross)).ToListAsync(token);
-        var invoiceRows = await (from i in db.Set<SalesInvoice>().AsNoTracking()
+                l.OriginalGross));
+        await foreach (var row in returnRows.AsAsyncEnumerable().WithCancellation(token)) rows.Add(row);
+        var invoiceRows = (from i in db.Set<SalesInvoice>().AsNoTracking()
             join o in orders on new { i.CompanyId, Id = i.OrderId } equals new { o.CompanyId, o.Id }
             join l in db.Set<SalesInvoiceLine>().AsNoTracking() on new { i.CompanyId, Id = i.Id }
                 equals new { l.CompanyId, Id = l.InvoiceId }
@@ -226,9 +230,17 @@ public sealed class SalesMovementReportService(MyErpDbContext db, SalesCompanyAc
             select new SalesDetailRow("Invoice", i.Id, i.DocumentNo, i.BusinessDate, l.Id, l.LineNo, o.Id,
                 ol.Id, l.DeliveryLineId, o.CustomerId, o.CustomerCode, o.CustomerName, i.CurrencyCode,
                 l.ItemId, ol.ItemCode, ol.ItemName, l.Quantity, l.OriginalNet, l.OriginalTax,
-                l.OriginalGross)).ToListAsync(token);
-        return orderRows.Concat(deliveryRows).Concat(returnRows).Concat(invoiceRows)
-            .OrderBy(x => x.BusinessDate).ThenBy(x => x.SourceType, StringComparer.Ordinal)
-            .ThenBy(x => x.DocumentId).ThenBy(x => x.LineNo).ToArray();
+                l.OriginalGross));
+        await foreach (var row in invoiceRows.AsAsyncEnumerable().WithCancellation(token)) rows.Add(row);
+        rows.Sort(static (a, b) =>
+        {
+            var result = a.BusinessDate.CompareTo(b.BusinessDate);
+            if (result != 0) return result;
+            result = StringComparer.Ordinal.Compare(a.SourceType, b.SourceType);
+            if (result != 0) return result;
+            result = a.DocumentId.CompareTo(b.DocumentId);
+            return result != 0 ? result : a.LineNo.CompareTo(b.LineNo);
+        });
+        return rows;
     }
 }

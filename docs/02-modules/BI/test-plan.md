@@ -42,6 +42,20 @@ Traceability: REQ_F4117.1.1 → BR-BI-012–13,017–19 → BI-PUR-BI-001–006.
 
 ## WU-BI-002a5d3 SD movement frozen source (REQ_F4117.2.2–4)
 
+### WU-BI-002a4p1 source scan memory slice (REQ_F4117.2.2–4)
+
+| ID | Class | Scenario and assertion | Level | Status |
+|---|---|---|---|---|
+| BI-SD-PERF-001 | Normal | Four source kinds retain their own dates, amounts, saved labels and stable sort; detail and both summary views reconcile. | I | PASS BI_SD_MOVE_002; existing behaviour regression |
+| BI-SD-PERF-002 | Boundary | Empty source set, leap-day inclusive range, one-page and max page size 200; 100,000 source rows measure SQL cost, managed peak memory and full-set reconciliation. | I | Leap day PASS BI_SD_MOVE_002; 100,000-row pressure and max page belong to 002a4p2 |
+| BI-SD-PERF-003 | Duplicate/conflict | Backdated commit does not alter saved continuation; duplicate source identities and damaged manifest reject the whole result. | I | PASS BI_SD_FREEZE_014; 100,000-row continuation belongs to 002a4p2 |
+| BI-SD-PERF-004 | Partial result | No batch writes or partial success exist; failed source query must return no partial page or totals. | I | Existing SQL transaction and API error path; pressure failure injection belongs to 002a4p2 |
+| BI-SD-PERF-005 | Permission | Anonymous, foreign company and narrower Branch/Department/Self authority cannot see or reuse another saved set. | I | Existing owner tests; pressure-specific cases belong to 002a4p2 |
+| BI-SD-PERF-006 | State/relation | Only Approved order and Posted delivery/return/invoice enter; historical labels remain from saved documents. | I | PASS BI_SD_MOVE_002 and BI_SD_FREEZE_014 |
+| BI-SD-PERF-007 | Error/file/UI | Invalid query/token returns 400, expired/corrupt manifest returns 409; 422/500/timeout display is BI UI scope. No file upload exists. | I,E | PASS existing owner tests for 400/409; UI and file export are separate work units |
+
+This allocation-only slice does not change the API contract or add a new requirement ID. It preserves the existing complete-set manifest. 002a4p2 must prove lower peak memory at 100,000 rows and move count, currency totals and both group computations into SQL without changing saved-set semantics.
+
 | ID | Class | Scenario and assertion | Level | Status |
 |---|---|---|---|---|
 | BI-SD-FREEZE-014 | Normal/conflict | Detail pages and product/client groups share exactly the saved four-kind source; a backdated new commit appears only in a new source set. Full currency totals and source links reconcile on every page. | I | Core 1/1 red→green; extended four-source test and final extra assertions deferred after memory fell below 2.5 GiB |

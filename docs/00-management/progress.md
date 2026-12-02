@@ -1,5 +1,7 @@
 # 進度總覽
 
+- 2026-12-03T02:02:05+08:00 WU-BI-002a4p1 部分完成：SD 四種銷售來源改為在既有 SQL Snapshot 內逐行加入單一集合並原地排序，減少四份完整來源清單與 LINQ 排序副本。Debug 建置 0 警告／錯誤、四來源與凍結續頁定向真實 SQL 2/2。後端全量出現不相關 FI 建帳 500，該案例單獨重跑 2/2 通過；因本輪時間限制中止全量，尚不可結清。002a4p 已拆 p1／p2；下輪先完成 p1 全量與審查，再做 p2 的 SQL 聚合和 100,000 行壓測。
+
 - 2026-12-03T01:45:23+08:00 WU-BI-003a4 完成：INV 低庫存 owner 契約在單一 SQL Snapshot 保存正數安全庫存門檻與其 item/warehouse 已過帳異動，按 as-of 現存量低於門檻計數；閾值為擷取時已提交版本（ADR-246）。不可改寫 manifest 綁定公司、actor、角色／scope、倉庫、日期和期限，重讀驗 SHA、筆數與結果；窄 scope 安全拒絕。真實 SQL 2/2、後端全量 4401/4401、Debug 建置 0 警告／錯誤；補無異動門檻與重複讀取後定向再通過 2/2。正式庫 migration Up、測試庫 Down／Up 和 SQL DocGen 0 Error／613 Warning 由前輪完成。BI 產品卡仍屬 003b；003a2 依賴 003a1 deferred 補驗。
 
 - 2026-12-02T21:27:21+08:00 WU-BI-003a3c 完成：FI 開放應收 as-of owner 契約在單一 SQL Snapshot 核對 Posted 發票、信用及收款核銷的 FI/GL 來源，採保存原始本位幣總額減截至當日的分配，不用今日可變未清額；舊 manifest 不受後來倒填過帳影響。新增 `ar_open_manifest`（REQ_DS43.230、ADR-245），SQL trigger 禁止修改，讀取重驗權限、公司、actor、角色／scope、日期、期限、SHA 及筆數；窄 scope 安全拒絕。純規則 5/5、定向真實 SQL 3/3、完整整合 1548/1548，後端其他三個測試專案通過、Debug 建置 0 警告／錯誤；正式 `myerp` Up、`myerp_test` Down／Up、SQL DocGen 0 Error／613 Warning。首個全量失敗後殘留整合測試子程序與第二次全量撞庫；清除殘留、單獨重跑整合 1548/1548 通過。下輪做獨立 003a4 INV 低庫存 owner；003a2 依賴 003a1 延後補驗。

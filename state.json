@@ -4,9 +4,9 @@
     "status":  "IN_PROGRESS",
     "phase":  "P1",
     "currentModule":  "BI",
-    "currentWorkUnit":  "WU-BI-003a4",
+    "currentWorkUnit":  "WU-BI-002a4p1",
     "lastCompletedWorkUnit":  "WU-BI-003a4",
-    "nextAction":  "開始 WU-BI-002a4p：先按 PUR／SD 已落地固定來源拆小高量 SQL 聚合與分頁優化，優先做 SD 明細完整來源計數、幣別合計與物料／客戶分組的 SQL 端計算；先寫真實 SQL 紅燈與 100,000 行邊界，再實作。003a2 依賴 deferred 003a1，003b 依賴 003a2，002b2 依賴 deferred 002b1；不得單獨挑已延後補驗。",
+    "nextAction":  "續做 WU-BI-002a4p1：在現有逐行讀取／原地排序改動上，先重跑後端全量（dotnet test --solution src/backend/MyERP.sln -c Debug --no-build --max-threads 2）；若 FI 建帳 500 再現，按 diagnosing-bugs 查實際 SQL／HTTP 原因並修復或記錄，通過後審查與結清 p1。其後另輪做 WU-BI-002a4p2：先寫真實 SQL 紅燈和 100,000 來源行邊界，再實作 SQL 計數、幣別合計、物料／客戶分組及有界 manifest 擷取。003a2／002b2 等依賴 deferred 項不得單獨挑補驗。",
     "modules":  {
                     "SYS":  "DONE",
                     "MD":  "DONE",
@@ -95,7 +95,8 @@
                              "WU-BI-002b1":  0,
                              "WU-BI-002c1":  0,
                              "WU-BI-002c2":  0,
-                             "WU-BI-003a1":  0
+                             "WU-BI-003a1":  0,
+                             "WU-BI-002a4p1":  1
                          },
     "blockedWorkUnits":  [
                              "WU-P0-015",
@@ -234,5 +235,5 @@
                      "consecutiveRoundsWithoutIdea":  0
                  },
     "lastSuccessfulPush":  "2026-12-03T01:46:49+08:00",
-    "updatedAt":  "2026-12-03T01:46:49+08:00"
+    "updatedAt":  "2026-12-03T02:02:05+08:00"
 }

@@ -222,3 +222,12 @@ The implementation already met these cases; this completion slice adds coverage 
 |---|---|---|---|
 | Per-request INV stock-flow pages can change membership after a backdated Posted commit. | The existing read keeps a Snapshot only during one request. | Capture the entire eligible movement set and pre-period opening rows into an INV-owned SQL manifest in one Snapshot transaction; verify actor, filters, expiry, count, order and SHA on load. | Initial true SQL test passed; final audit-schema and supplemental assertions await resource-safe verification. |
 | A report manifest without audit fields would violate the database table convention. | The first model only stored creator and timestamp. | Add `updated_at`, `updated_by`, `version = 1` and a SQL CHECK requiring initial audit state; regenerate reversible migration. | Compile/architecture tests pass; final true SQL run was stopped when free memory fell below 2.5 GiB. |
+## 2026-12-03T01:54:09+08:00 — WU-BI-002a4p1 SD source scan allocation review
+
+| Problem | Cause | Change | Result and remaining work |
+|---|---|---|---|
+| Four full source lists plus concatenation and ordered copy inflate transient managed memory before the immutable manifest is saved. | Each `ToListAsync` materialised a source kind; LINQ `Concat` and `OrderBy` allocated further references while all four lists remained live. | Stream each EF projection sequentially into one result list inside the existing SQL Snapshot, then sort that list in place with the same date/source/document/line ordering. | Debug build has no warnings; real SQL four-source and saved cross-view continuation tests pass. This reduces reference-list copies but still materialises all source rows and JSON; 002a4p2 must provide SQL aggregation, bounded capture and the 100,000-row pressure result. |
+
+The initial combined `--filter-method` expression selected zero tests under Microsoft.Testing.Platform. Running each method separately selected and passed one test. This was a command filter error, not a product failure.
+
+Full backend validation was started but `SalesInvoiceAccountMapHttpTests.InvalidInputAndAccountsAreRejectedWithFieldNamesWithoutWriting` returned 500 while creating an FI account; it is outside the changed SD reader path. The isolated method then passed 2/2. The full run was stopped for this round's time limit, so p1 remains in progress pending a clean full run. No SQL memory DEFER was observed.
