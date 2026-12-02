@@ -1,5 +1,11 @@
 # BI optimization log
 
+## 2026-12-02T16:22:37+08:00 WU-BI-003a3b partial schema review
+
+Review: The first generated migration created an actor/date-bound table but did not prevent mutation. Added an UPDATE/DELETE rejection trigger and a real-SQL mutation assertion so a captured set cannot be rewritten. The manifest has no source reader yet; no dashboard revenue value is claimed. The generated composite-index array also triggered CA1861; a static readonly array preserves the index and makes the build clean.
+
+Verification at 2026-12-02T16:29:41+08:00: real SQL 1/1, Architecture 2431/2431 and Debug solution build with zero warnings/errors passed. The single SQL memory gate passed at 4.338/4.255/4.341 GiB; available memory reached 2.449 GiB during the backend full suite, so the run was stopped and deferred. No full-suite result is claimed.
+
 ## 2026-12-02 WU-BI-003a3a FI revenue calculation
 
 Review: The first pass used a single checked decimal sum and rejected malformed eligible evidence. Review confirmed the sign comes from saved FI source classification; tax, cash and other journals cannot enter the sum. A pure calculation does not verify SQL completeness, actor authority or manifest expiry, so those remain explicit 003a3b acceptance gates. The focused tests passed 4/4 after the initial missing-type compile failure. No database or product route changed.

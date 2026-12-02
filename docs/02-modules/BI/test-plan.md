@@ -215,6 +215,8 @@ The E2E and UI assertions in BI-OPS-002,007–21 remain TODO until WU-BI-002c. E
 
 WU-BI-003a3a coverage (FI revenue calculation only; all SQL/HTTP/E2E cases above remain TODO):
 
+WU-BI-003a3b schema slice (2026-12-02T16:22:37+08:00): `BI_FI_REVENUE_001` is a real-SQL integration test for durable owner/company/actor/date storage and immutable UPDATE rejection. The test was written before the type existed and observed red at compilation. It does not establish source completeness, Snapshot cutoff, read authorization, scope, expiry, digest validation or comparison intervals; BI-KPI-001/005/007/010/011/012/017 remain TODO. Partial-result, HTTP/UI error and file categories are not applicable to this schema-only slice; they remain required for the owner reader and dashboard units.
+
 | ID | Class | Scenario and assertion | Level | Requirement | Status |
 |---|---|---|---|---|
 | BI-KPI-FI-001 | Normal/state | Posted invoice less credit uses saved base net, excludes receipt, other journal and non-Posted row. | U | REQ_F4117.6.1 | PASS |

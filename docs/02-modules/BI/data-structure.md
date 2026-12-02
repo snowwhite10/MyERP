@@ -1,5 +1,22 @@
 # BI data structure
 
+WU-BI-003a3b (partial): FI owns `ar_revenue_manifest` (REQ_DS43.229). It records company, actor, scope digest, inclusive interval, base currency, expiry, JSON source rows, SHA-256 and row count. SQL rejects invalid owner/date/currency/JSON and a trigger rejects UPDATE/DELETE; `company_id, expires_at` is indexed. It has no BI-owned table or cross-module FK. The FI owner reader must still populate and validate this record before the KPI can be served.
+
+```mermaid
+erDiagram
+    ar_sales_source ||--o{ ar_revenue_manifest : "captured in immutable JSON"
+    ar_revenue_manifest {
+        bigint id PK
+        bigint company_id
+        bigint created_by
+        date from_date
+        date through_date
+        char base_currency
+        nvarchar rows_json
+        varchar rows_sha256
+    }
+```
+
 WU-BI-002c2 introduces no BI table or migration. Its three read-only HTTP routes use PUR's existing committed source manifest via `IPurchaseReportSource`; BI does not own or join PUR report tables.
 
 WU-BI-002a5a adds the pure PUR／SD continuation token rule (ADR-242). WU-BI-002a5b connects PUR tracking to the reversible `pur_report_manifest` owner table (REQ_DS43.226; see PUR data-structure). WU-BI-002a5c extends the table's report-kind CHECK to movement detail and both summaries. The saved JSON holds complete source detail rows, including immutable document links and saved MD names; SHA-256 protects the payload. Product and supplier groups are recalculated from the exact saved rows. No BI table or new `REQ_DS43` ID is needed. Both tracking and movement tokens are issued after their SQL Snapshot manifest commits.
