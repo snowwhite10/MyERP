@@ -84,6 +84,8 @@ The existing home page displays static demonstration values; they are not busine
 
 For all four cards, absent owner implementation, incomplete provenance, revoked authority or an expired committed manifest produces a named unavailable/incomplete/denied/expired state, never a fabricated zero. BI does not combine card values across currencies or owner cutoffs. `REQ_IO_A7` fields are reserved for the page implementation. Change record: 2026-10-24T21:57:56+08:00 WU-BI-003d records acceptance criteria only.
 
+WU-BI-003a4 owner acceptance: INV exposes only its own authorised fixed source for REQ_F4117.6.4. One SQL Snapshot freezes live positive thresholds and eligible Posted movement rows through `asOf`; each item/warehouse key contributes at most one integer count when on-hand is below its threshold. The saved manifest must survive later backdated commits or threshold edits and reject changed actor/company/scope/filter, expiry or corrupt contents. BI route and UI remain WU-BI-003b; this owner unit allocates no `REQ_IO_A7` field.
+
 ## WU-BI-004d comparison, drill and scheduled delivery (design only)
 
 These capabilities extend only a report whose owner already provides a complete authorised committed source set. Comparison never treats different owner cutoffs as one atomic snapshot. Drill opens rows from the aggregate's exact source set. Scheduling creates a new frozen run at execution time; it cannot silently reuse an old preview. Initial delivery is an authorised in-app artifact, without email or external recipients. This unit adds no endpoint, job, table, page or executable product behaviour.

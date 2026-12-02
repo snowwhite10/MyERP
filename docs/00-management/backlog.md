@@ -425,7 +425,7 @@
 | WU-BI-003a3a | BI/FI | FI 已過帳收入來源分類與精確淨額純規則 | P1 | DONE | 003d、FI-004a | 2026-12-02：先紅後綠；只計 FI 已過帳銷售發票／信用的保存本位幣未稅淨額，定向單元 4/4；不宣稱 SQL 固定來源或受權讀取。 |
 | WU-BI-003a3b | BI/FI | FI 收入持久固定來源集合、受權 owner 契約與真實 SQL | P1 | DONE | 003a3a | 2026-12-02T20:44:05+08:00：FI Contracts 受權來源在單一 SQL Snapshot 固定已過帳發票／貸項，GL／AR 證據缺失即拒絕，保存不可改寫 manifest；讀取重驗公司、actor、scope、日期、到期、SHA 與筆數。定向真實 SQL 3/3、後端全量 4391/4391、正式 myerp Up、myerp_test Down／Up 通過，前輪 003a3b deferred 已結清。BI HTTP／畫面仍屬 003b。 |
 | WU-BI-003a3c | BI/FI | FI 開放 AR as-of 固定來源集合、受權 owner 契約與真實 SQL | P1 | DONE | 003a3a | 2026-12-02T21:27:21+08:00：FI Contracts 在 SQL Snapshot 固定 Posted 發票／信用／核銷與 GL 證據，保存不可改寫 JSON／SHA manifest；讀取重驗公司、actor、角色／scope、as-of、到期及完整性。真實 SQL 3/3、純規則 5/5、全整合 1548/1548、建置 0 警告、正式 migration Up、測試庫 Down／Up、DocGen 0 Error。前期日另擷取；窄 scope 安全拒絕（ADR-245），BI 產品卡待 003b。 |
-| WU-BI-003a4 | BI/INV | INV owner 低庫存 KPI 來源 | P1 | TODO | 003d、INV-017 | 按已過帳現存量與正數安全庫存門檻。 |
+| WU-BI-003a4 | BI/INV | INV owner 低庫存 KPI 來源 | P1 | DONE | 003d、INV-017 | 2026-12-03T01:45:23+08:00：ADR-246；INV Contracts 以 SQL Snapshot 固定正數安全庫存門檻與截至 as-of 的 Posted 異動，持久不可改寫 manifest，重讀驗公司、actor、角色／scope、倉庫篩選、到期、SHA 與筆數。定向真實 SQL 2/2、後端全量 4401/4401、建置 0 警告／錯誤；正式 migration Up、測試庫 Down／Up 與 SQL DocGen 已於前輪通過。補充無異動門檻及重複讀取斷言後定向 2/2。BI 產品卡屬 003b。 |
 | WU-BI-003b | BI | 儀表板受權 HTTP、三語亮暗 KPI 卡、各 owner 截止與缺來源狀態 Playwright QA | P1 | TODO | 003a | 實作時分配 REQ_IO_A7；不得把目前首頁示範常數當作真實數據，畫面與已保存來源雙斷言。 |
 | WU-BI-004d | BI | 比較、鑽取與排程報表的需求、owner 截止、權限、交付邊界及完整情境設計 | P1 | DONE | BI-000d／002d／003d 設計基線 | REQ_F4117.7.1～5、BR-BI-026～034、BI-ADV-001～023；純設計，無排程表、背景工作、端點、畫面或產品驗收。 |
 | WU-BI-004a | BI | 真實 SQL 紅燈後，實作同來源兩期間比較及按聚合鍵鑽取的 owner 契約與固定來源集合 | P2 | TODO | 004d、BI-001a／002a／002b、SQL 服務 | 先依已落地 owner 各拆小；兩期間各有獨立 manifest，明細與聚合、權限、倒填提交及總額必驗。 |

@@ -216,6 +216,23 @@ The E2E and UI assertions in BI-OPS-002,007–21 remain TODO until WU-BI-002c. E
 
 WU-BI-003a3c as-of owner source: `FiOpenArKpiRulesTests` covers the unit layer of BI-KPI-003/005/006/007; `FiOpenArManifestTests` covers the FI owner real SQL layer. BI HTTP and card E2E remain WU-BI-003b.
 
+### WU-BI-003a4 INV owner source scenarios
+
+| ID | Class | Scenario and expected result | Layer | Requirement | Status |
+|---|---|---|---|---|---|
+| BI-KPI-INV-001 | Normal | Snapshot includes each positive live threshold once; signed Posted movements through the as-of day aggregate across locations by item/warehouse, including both transfer legs. | I | REQ_F4117.6.4 | PASS |
+| BI-KPI-INV-002 | Boundary | No threshold is a genuine zero; a threshold with no movements has zero on-hand; equality is not low; six-place quantity is exact; prior day uses its own capture. | I | REQ_F4117.6.4 | PASS: owner SQL assertions |
+| BI-KPI-INV-003 | Duplicate/conflict | Later backdated movement or threshold edit changes a new capture only; old capture remains fixed. Duplicate threshold key and duplicate movement evidence fail as incomplete. | I | REQ_F4117.6.4 | PASS: duplicate threshold payload, backdated and soft-delete; movement uniqueness is protected by ledger primary key and reader check |
+| BI-KPI-INV-004 | Partial result | A missing or zero threshold is excluded; an incomplete source fails the entire INV card, never masquerading as zero. Other owners remain independent in 003b. | U,I,E | REQ_F4117.6.4 | TODO |
+| BI-KPI-INV-005 | Permission | Missing/revoked INV view, wrong company/actor/role/scope or altered warehouse filter cannot read; narrow scope fails closed because threshold and movement rows lack a persisted branch/owner dimension. | I | REQ_F4117.6.4 | PASS |
+| BI-KPI-INV-006 | State/relation | Only committed Posted movement rows count; soft-deleted threshold is excluded. Historical item/warehouse references remain valid without live MD lookup. | I | REQ_F4117.6.4 | PARTIAL: Posted and soft-delete; historical MD change TODO |
+| BI-KPI-INV-007 | Error | Invalid as-of/filter is 400, expired or changed manifest is 409, corrupted JSON/SHA/count is a named incomplete error. HTTP 500/timeout and translated card messages remain 003b. | I,E | REQ_F4117.6.4 | PARTIAL: 400, 409, SHA, duplicate/count; malformed JSON and UI TODO |
+| BI-KPI-INV-008 | File/read | Upload/export N/A for owner capture. Repeated read changes no manifest or business row. | I | REQ_F4117.6.4 | PASS: repeated read and manifest count |
+
+Traceability: BR-BI-023–25 → BI-KPI-INV-001–008 → INV owner Contracts and real SQL tests. BI HTTP and visual E2E remain WU-BI-003b.
+
+WU-BI-003a4 execution: `InventoryLowStockSourceTests` first failed to compile without the owner type, then passed 2/2 on real SQL. The full backend run passed 4401/4401 before the final six-place, role-switch, duplicate-payload and no-movement/repeated-read assertions; the final targeted and full-suite results are recorded in progress.md. Formal `myerp` migration Up, `myerp_test` Down/Up and SQL-backed DocGen consistency (0 Error, 613 Warning) passed. HTTP/card-only cases stay with 003b.
+
 | ID | 類別 | 情境與預期 | 層級 | 需求 | 狀態 |
 |---|---|---|---|---|---|
 | BI-FI-AR-001 | 正常 | 已過帳發票原始本位幣總額減已過帳信用與收款核銷；未分配收款不減 AR。 | U,I | REQ_F4117.6.3 | U 先紅後綠 |

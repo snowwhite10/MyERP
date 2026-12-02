@@ -4,9 +4,9 @@
     "status":  "IN_PROGRESS",
     "phase":  "P1",
     "currentModule":  "BI",
-    "currentWorkUnit":  "WU-BI-003a3c",
-    "lastCompletedWorkUnit":  "WU-BI-003a3c",
-    "nextAction":  "開始 WU-BI-003a4：依 BI/INV 需求與 test-plan 先寫低庫存 KPI owner 真實 SQL 紅燈，INV 在固定已提交來源集合內按 item/warehouse 的 Posted 現存量與正數安全庫存門檻計數，驗公司／actor／scope／截止與完整性，再實作受權 Contracts。不得單獨挑 003a1 或其他 deferred 補驗；003a2 待 003a1 補驗後續。",
+    "currentWorkUnit":  "WU-BI-003a4",
+    "lastCompletedWorkUnit":  "WU-BI-003a4",
+    "nextAction":  "開始 WU-BI-002a4p：先按 PUR／SD 已落地固定來源拆小高量 SQL 聚合與分頁優化，優先做 SD 明細完整來源計數、幣別合計與物料／客戶分組的 SQL 端計算；先寫真實 SQL 紅燈與 100,000 行邊界，再實作。003a2 依賴 deferred 003a1，003b 依賴 003a2，002b2 依賴 deferred 002b1；不得單獨挑已延後補驗。",
     "modules":  {
                     "SYS":  "DONE",
                     "MD":  "DONE",
@@ -25,8 +25,8 @@
                     "SCM":  "IN_PROGRESS"
                 },
     "idCounters":  {
-                       "REQ_DS43":  230,
-                       "ADR":  245,
+                       "REQ_DS43":  231,
+                       "ADR":  246,
                        "nextSrsModuleNo":  17
                    },
     "workUnitAttempts":  {
@@ -234,5 +234,5 @@
                      "consecutiveRoundsWithoutIdea":  0
                  },
     "lastSuccessfulPush":  "2026-12-02T21:29:34+08:00",
-    "updatedAt":  "2026-12-02T21:29:34+08:00"
+    "updatedAt":  "2026-12-03T01:45:23+08:00"
 }

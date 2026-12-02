@@ -1,5 +1,9 @@
 # INV API
 
+## WU-BI-003a4 internal low-stock KPI owner
+
+`IInventoryLowStockSource` in INV Contracts exposes `CaptureAsync(asOf, warehouseId)` and `ReadAsync(manifestId, asOf, warehouseId)` to BI Application. This is an internal owner contract, with no new INV HTTP route. INV requires current-company `INV.SAFETY_STOCK.VIEW` at company scope for each call; a narrower SYS scope is denied until persisted warehouse ownership can be proven. The response contains manifest ID, as-of, optional warehouse, capture and expiry times, low count and threshold count. Invalid date/filter returns 400, changed/expired manifest returns 409, incomplete/corrupt source has a named business error. WU-BI-003b owns the BI HTTP route, Swagger and product card.
+
 ## WU-INV-020d 擬定 Application reader 契約
 
 `IPostedMovementSnapshotReader.ReadAsync(PostedMovementReadRequest, CancellationToken)` 由 INV 擁有、SCM 只經 Application／Contracts 呼叫。這是 WU-INV-020a 的實作規格，**目前沒有此介面或 HTTP 路由**，不作 Swagger 已交付宣稱。不得讓 SCM 讀 `inv_` 表、使用 `IStockBalanceQuery` 或暫估估值代替。第一請求 `cursor=null,pageToken=null` 建立已提交快照；後續請求必須帶原 `cursor`、完全相同的 company/item/warehouse/date filter、pageSize 和原 owner 發的 `pageToken`。`pageSize` 為 1–500，預設 100；要重讀首頁須使用同一 cursor、空 pageToken，不能藉此取得最新資料。

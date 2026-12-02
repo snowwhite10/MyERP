@@ -1,5 +1,7 @@
 # BI API design
 
+WU-BI-003a4 adds `IInventoryLowStockSource.CaptureAsync(asOf, warehouseId)` and `ReadAsync(manifestId, asOf, warehouseId)` to INV Contracts. INV requires current-company `INV.SAFETY_STOCK.VIEW` with company-wide SYS data scope, then freezes positive live thresholds and relevant Posted movements in one SQL Snapshot. The response gives integer low/threshold counts, manifest ID, as-of, filter, capture time and expiry. Read rechecks current grant, company, actor/role/scope, filter, expiry, SHA-256 and counts. There is no BI dashboard route in this unit; WU-BI-003b will add the BI authority and product card.
+
 WU-BI-003a3a adds FI domain calculation `FiRevenueKpiRules.Calculate`. WU-BI-003a3b now adds `IFinanceRevenueSource.CaptureAsync` and `ReadAsync` in FI Contracts. Each call requires `AR.REVENUE.VIEW` in the current company. Capture reads complete FI GL sales journal keys and FI AR sales sources under one SQL Snapshot, checks their identities and saved net amounts, then commits an immutable FI manifest. Read rechecks actor, company, role/scope digest, interval, expiry, row count and SHA-256 before using the pure rule. It returns amount, source count, currency, manifest ID, captured time and expiry. BI facade and product route remain outstanding; no revenue route is registered. Open AR remains WU-BI-003a3c.
 
 ## WU-BI-002c2 implemented purchase movement facades

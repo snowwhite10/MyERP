@@ -1,5 +1,13 @@
 # BI optimization log
 
+## 2026-12-02T21:49:49+08:00 WU-BI-003a4 INV owner review
+
+| Finding | Cause | Change | Effect |
+|---|---|---|---|
+| An unconfigured warehouse's movements could exhaust the source-row cap although they cannot affect low-stock count. | The first Snapshot query selected every company movement through the date. | Restrict movement capture with an EXISTS against the same live-threshold query inside the Snapshot. | The fixed set contains exactly relevant Posted rows; missing thresholds stay excluded without false source-limit failures. |
+| A saved low-stock count needs stable threshold values as well as movement rows. | Safety thresholds can be edited and soft-deleted after capture. | Persist both collections with SHA-256 and counts in an immutable manifest; add a trigger and a real-SQL mutation assertion. | Later backdated movement and threshold deletion affect new captures only; the old count remains readable after reauthorisation. |
+| Historical threshold semantics were ambiguous. | Threshold rows have no effective-date history. | ADR-246 states that each capture uses the threshold value committed at capture and Posted movement business dates through `asOf`. | The dashboard can label the cutoff accurately without claiming an unproven historical threshold. |
+
 ## 2026-12-02T20:33:09+08:00 WU-BI-003a3b SQL isolation review
 
 | Finding | Cause | Change | Effect |

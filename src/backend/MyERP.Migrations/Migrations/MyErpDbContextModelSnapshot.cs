@@ -3774,6 +3774,105 @@ namespace MyERP.Migrations.Migrations
                         });
                 });
 
+            modelBuilder.Entity("MyERP.Modules.Inventory.Domain.InventoryLowStockManifestRecord", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("id");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<string>("ActorScopeDigest")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(64)")
+                        .HasColumnName("actor_scope_digest");
+
+                    b.Property<DateOnly>("AsOfDate")
+                        .HasColumnType("date")
+                        .HasColumnName("as_of_date");
+
+                    b.Property<long>("CompanyId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("company_id");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2(6)")
+                        .HasColumnName("created_at");
+
+                    b.Property<long>("CreatedBy")
+                        .HasColumnType("bigint")
+                        .HasColumnName("created_by");
+
+                    b.Property<DateTimeOffset>("ExpiresAt")
+                        .HasColumnType("datetimeoffset")
+                        .HasColumnName("expires_at");
+
+                    b.Property<int>("LowCount")
+                        .HasColumnType("int")
+                        .HasColumnName("low_count");
+
+                    b.Property<int>("MovementCount")
+                        .HasColumnType("int")
+                        .HasColumnName("movement_count");
+
+                    b.Property<string>("RowsJson")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)")
+                        .HasColumnName("rows_json");
+
+                    b.Property<string>("RowsSha256")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(64)")
+                        .HasColumnName("rows_sha256");
+
+                    b.Property<int>("ThresholdCount")
+                        .HasColumnType("int")
+                        .HasColumnName("threshold_count");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2(6)")
+                        .HasColumnName("updated_at");
+
+                    b.Property<long?>("UpdatedBy")
+                        .HasColumnType("bigint")
+                        .HasColumnName("updated_by");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("int")
+                        .HasColumnName("version");
+
+                    b.Property<long?>("WarehouseId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("warehouse_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_inv_low_stock_manifest");
+
+                    b.HasIndex("CompanyId", "ExpiresAt")
+                        .HasDatabaseName("ix_inv_low_stock_manifest_company_id_expires_at");
+
+                    b.ToTable("inv_low_stock_manifest", null, t =>
+                        {
+                            t.HasTrigger("tr_inv_low_stock_manifest_immutable");
+
+                            t.HasCheckConstraint("ck_inv_low_stock_manifest_audit", "[version] = 1 AND [updated_at] IS NULL AND [updated_by] IS NULL");
+
+                            t.HasCheckConstraint("ck_inv_low_stock_manifest_owner", "[company_id] > 0 AND [created_by] > 0");
+
+                            t.HasCheckConstraint("ck_inv_low_stock_manifest_rows", "ISJSON([rows_json]) = 1 AND [threshold_count] >= 0 AND [movement_count] >= 0 AND [low_count] BETWEEN 0 AND [threshold_count]");
+
+                            t.HasCheckConstraint("ck_inv_low_stock_manifest_warehouse", "[warehouse_id] IS NULL OR [warehouse_id] > 0");
+                        });
+
+                    b.HasAnnotation("SqlServer:UseSqlOutputClause", false);
+                });
+
             modelBuilder.Entity("MyERP.Modules.Inventory.Domain.InventoryReference", b =>
                 {
                     b.Property<long>("Id")

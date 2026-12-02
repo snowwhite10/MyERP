@@ -1,5 +1,19 @@
 # INV 資料結構
 
+## WU-BI-003a4 low-stock KPI fixed source
+
+| Requirement ID | Version | Table Name | Description | Author | Related REQ_F |
+|---|---|---|---|---|---|
+| REQ_DS43.231 | 1.0 | inv_low_stock_manifest | This table stores one immutable authorised as-of low-stock threshold and Posted movement source set with its digest and counts. | Developer | REQ_F4117.6.4 |
+
+The manifest has an identity primary key, company/actor/audit/version fields, actor scope digest, as-of date, optional warehouse filter, expiry, JSON source rows, SHA-256, threshold count, movement count and low count. CHECK constraints reject invalid owner, audit, warehouse, JSON and counts. An UPDATE/DELETE trigger prevents rewriting captured evidence. `(company_id, expires_at)` supports company-bound reads and expiry cleanup. The JSON includes every live positive threshold and each eligible Posted movement for those keys at the SQL Snapshot cutoff; no mutable balance table is stored. `inv_safety_stock_threshold` (REQ_DS43.157) and `inv_stock_movement` (REQ_DS43.135) remain INV-owned sources, with no cross-module foreign keys.
+
+```mermaid
+erDiagram
+    INV_SAFETY_STOCK_THRESHOLD }o..o{ INV_LOW_STOCK_MANIFEST : captured_as
+    INV_STOCK_MOVEMENT }o..o{ INV_LOW_STOCK_MANIFEST : captured_as
+```
+
 ## WU-INV-020d 未落地的證據持久化設計
 
 現有 `inv_stock_movement`（REQ_DS43.135）和追蹤表（REQ_DS43.144）是唯一已過帳數量來源；既有進出存 SNAPSHOT 只覆蓋一個 SQL 查詢／匯出，無法讓隔開的 HTTP／Application 頁面重放 90 天。WU-INV-020a 須以 migration 建 INV 擁有的不可變 cursor manifest 與逐行投影／沖回關聯，或證明等價的可持久化版本化方案；須有 `(company_id,cursor_id,ordinal)` 唯一鍵、到期索引、逐行來源鍵唯一約束及關聯原異動鍵，並可向下還原。`company_id`、movement FK／索引與最少 90 天保留規則由實作時定稿；跨模組只存 ID，不建 FK。此設計不先分配 REQ_DS43，因尚未決定實際資料表。

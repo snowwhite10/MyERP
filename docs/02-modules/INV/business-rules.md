@@ -1,5 +1,11 @@
 # INV 業務規則
 
+## WU-BI-003a4 low-stock KPI owner
+
+- BR-INV-069: INV captures all live positive item/warehouse thresholds and their Posted stock movements through an inclusive as-of business date in one SQL Snapshot. Thresholds are the values committed at capture; the editable threshold table cannot prove a historical threshold at the as-of date (ADR-246). Signed movement quantity is summed across locations; a threshold with no movements has zero on-hand. Equality is not low. A missing or soft-deleted threshold is excluded. Each key counts once regardless of movement count.
+- BR-INV-070: The complete fixed set is saved before the manifest ID is returned. A later backdated Posted movement or threshold edit only affects a new capture. Capture is limited to 100,000 threshold and 100,000 relevant movement rows; excess reports `INV.LOW_STOCK.SOURCE_LIMIT`, not zero.
+- BR-INV-071: Capture and read require current company `INV.SAFETY_STOCK.VIEW` and company-wide effective scope. Narrower scopes fail closed because INV threshold and movement rows do not hold branch/owner attribution. Read rechecks actor, role/scope digest, as-of, warehouse filter, expiry, JSON SHA and calculated counts; invalid binding is 409 and corrupt evidence is named incomplete. No business row is changed by read.
+
 ## WU-INV-020d Posted 異動與沖回 reader 設計
 
 - BR-INV-063：來源只能是 INV 同公司已提交 `inv_stock_movement`，以物料、倉庫與含頭尾業務日期篩選。異動 ID 只是排序／來源識別，不能充當提交高水位；交易內已分配 ID 可能晚於較大 ID 提交。不得用即時結存、暫估估值或 `posted_at` 單獨重建跨請求集合。完整的零行快照才可表示 0。
