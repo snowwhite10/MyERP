@@ -423,7 +423,7 @@
 | WU-BI-003a2 | BI/SD | SD owner 訂單 KPI 唯讀來源：首次核准日期、固定集合、公司／scope／權限、比較區間與截止 | P1 | TODO | 003a1 | 真實 SQL 必測空集合、重複核准、倒填、篩選、跨公司及過期集合。 |
 | WU-BI-003a3 | BI/FI | FI owner 已過帳收入與開放 AR KPI 來源 | P1 | 已拆分 | 003d、FI-004a | ADR-244 拆 003a3a～c；父項不計完成數。 |
 | WU-BI-003a3a | BI/FI | FI 已過帳收入來源分類與精確淨額純規則 | P1 | DONE | 003d、FI-004a | 2026-12-02：先紅後綠；只計 FI 已過帳銷售發票／信用的保存本位幣未稅淨額，定向單元 4/4；不宣稱 SQL 固定來源或受權讀取。 |
-| WU-BI-003a3b | BI/FI | FI 收入持久固定來源集合、受權 owner 契約與真實 SQL | P1 | 部分完成（全量驗證 SKIP） | 003a3a | 2026-12-02T16:29:41+08:00：FI manifest 表／migration／不可改寫 trigger 完成；定向真實 SQL 1/1、Architecture 2431/2431、Debug 建置 0 警告。下輪同一單元先寫來源讀取紅燈，完成 SQL Snapshot、提交截止、公司／actor／scope、倒填、重複／缺證據、過期、比較區間及 owner Contracts。全量驗證因記憶體 2.449 GiB 延後，不得單獨挑補驗。 |
+| WU-BI-003a3b | BI/FI | FI 收入持久固定來源集合、受權 owner 契約與真實 SQL | P1 | DONE | 003a3a | 2026-12-02T20:44:05+08:00：FI Contracts 受權來源在單一 SQL Snapshot 固定已過帳發票／貸項，GL／AR 證據缺失即拒絕，保存不可改寫 manifest；讀取重驗公司、actor、scope、日期、到期、SHA 與筆數。定向真實 SQL 3/3、後端全量 4391/4391、正式 myerp Up、myerp_test Down／Up 通過，前輪 003a3b deferred 已結清。BI HTTP／畫面仍屬 003b。 |
 | WU-BI-003a3c | BI/FI | FI 開放 AR as-of 固定來源集合、受權 owner 契約與真實 SQL | P1 | TODO | 003a3a | 已過帳發票／信用／核銷，截止日餘額與前期日、未分配收款、公司／scope。 |
 | WU-BI-003a4 | BI/INV | INV owner 低庫存 KPI 來源 | P1 | TODO | 003d、INV-017 | 按已過帳現存量與正數安全庫存門檻。 |
 | WU-BI-003b | BI | 儀表板受權 HTTP、三語亮暗 KPI 卡、各 owner 截止與缺來源狀態 Playwright QA | P1 | TODO | 003a | 實作時分配 REQ_IO_A7；不得把目前首頁示範常數當作真實數據，畫面與已保存來源雙斷言。 |

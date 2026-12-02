@@ -217,6 +217,16 @@ WU-BI-003a3a coverage (FI revenue calculation only; all SQL/HTTP/E2E cases above
 
 WU-BI-003a3b schema slice (2026-12-02T16:22:37+08:00): `BI_FI_REVENUE_001` is a real-SQL integration test for durable owner/company/actor/date storage and immutable UPDATE rejection. The test was written before the type existed and observed red at compilation. It does not establish source completeness, Snapshot cutoff, read authorization, scope, expiry, digest validation or comparison intervals; BI-KPI-001/005/007/010/011/012/017 remain TODO. Partial-result, HTTP/UI error and file categories are not applicable to this schema-only slice; they remain required for the owner reader and dashboard units.
 
+WU-BI-003a3b reader slice (2026-12-02T16:47:08+08:00), REQ_F4117.6.1, BR-BI-020–22/24–25:
+
+| ID | Category | Scenario and assertion | Level | Result |
+|---|---|---|---|---|
+| BI-FI-REVENUE-002 | Normal/boundary | Empty eligible SQL set commits a durable zero manifest; actor, interval and expiry are bound on read. | I | PASS 1/1, compile red then SQL green |
+| BI-FI-REVENUE-003 | State/relation/partial | Posted SD GL key without matching FI source fails incomplete and saves no manifest; saved invoice net is exact; backdated Posted credit changes only the new capture. | I | PASS 1/1 |
+| BI-FI-REVENUE-004 | Permission/conflict | Changed actor or date, revoked permission and expired manifest cannot be replayed. | I | PASS in 002 |
+| BI-FI-REVENUE-005 | Integrity | A malformed manifest SHA fails closed; changed effective scope cannot replay; current and prior periods have separate saved sets. SQL unique keys prevent duplicate GL and AR source identities, while the owner rejects missing or mismatched pairs. | I | PASS in 002/003; additional duplicate-key SQL rejection remains covered by FI schema tests |
+| BI-FI-REVENUE-006 | Error/file/UI | No HTTP or UI exists in this owner reader; 400/409/422/500/timeout user messages and file cases belong to BI dashboard unit (file upload/export is N/A). | E | N/A here |
+
 | ID | Class | Scenario and assertion | Level | Requirement | Status |
 |---|---|---|---|---|
 | BI-KPI-FI-001 | Normal/state | Posted invoice less credit uses saved base net, excludes receipt, other journal and non-Posted row. | U | REQ_F4117.6.1 | PASS |

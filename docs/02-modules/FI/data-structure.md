@@ -6,7 +6,7 @@ WU-FI-003c2 adds no table or migration. Interface 6.33 reads existing `ap_purcha
 |---|---|---|---|---|---|
 | REQ_DS43.229 | 1.0 | ar_revenue_manifest | This table stores an immutable, actor-bound, company-bound and interval-bound committed revenue source capture with its integrity digest and expiry. | Developer | REQ_F4117.6.1 |
 
-WU-BI-003a3b schema slice adds `ar_revenue_manifest` through `Finance_RevenueManifest`. It is an FI owner table. The owner reader and SQL source completeness proof remain outstanding; no BI API may yet use it as a verified revenue value.
+WU-BI-003a3b adds `ar_revenue_manifest` through `Finance_RevenueManifest`. It is an FI owner table. The FI Contracts reader now saves and reloads a SQL Snapshot source set, checking linked GL evidence and rejecting an unmatched Posted journal. Source completeness and backdated credit were covered by targeted real-SQL tests; BI has no revenue API yet.
 
 WU-FI-002c2 adds no table or migration. Interface 6.31 reads existing `ar_sales_source` (REQ_DS43.189), `ar_posted_receivable` and `ar_credit_allocation` through the WU-FI-002c1 API, and displays the GL journal ID stored on the FI source. The existing ER relationships below remain the source of truth; no cross-module SQL read is added to the application.
 

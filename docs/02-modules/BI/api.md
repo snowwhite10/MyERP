@@ -1,6 +1,6 @@
 # BI API design
 
-WU-BI-003a3a adds FI domain calculation `FiRevenueKpiRules.Calculate`. WU-BI-003a3b has so far added the FI-owned durable manifest schema only. FI SQL source capture, committed cutoff, permission/scope revalidation, owner Contracts read and BI facade remain outstanding. No revenue route is registered; open AR remains WU-BI-003a3c.
+WU-BI-003a3a adds FI domain calculation `FiRevenueKpiRules.Calculate`. WU-BI-003a3b now adds `IFinanceRevenueSource.CaptureAsync` and `ReadAsync` in FI Contracts. Each call requires `AR.REVENUE.VIEW` in the current company. Capture reads complete FI GL sales journal keys and FI AR sales sources under one SQL Snapshot, checks their identities and saved net amounts, then commits an immutable FI manifest. Read rechecks actor, company, role/scope digest, interval, expiry, row count and SHA-256 before using the pure rule. It returns amount, source count, currency, manifest ID, captured time and expiry. BI facade and product route remain outstanding; no revenue route is registered. Open AR remains WU-BI-003a3c.
 
 ## WU-BI-002c2 implemented purchase movement facades
 

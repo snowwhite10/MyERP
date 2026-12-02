@@ -1,6 +1,6 @@
 # BI data structure
 
-WU-BI-003a3b (partial): FI owns `ar_revenue_manifest` (REQ_DS43.229). It records company, actor, scope digest, inclusive interval, base currency, expiry, JSON source rows, SHA-256 and row count. SQL rejects invalid owner/date/currency/JSON and a trigger rejects UPDATE/DELETE; `company_id, expires_at` is indexed. It has no BI-owned table or cross-module FK. The FI owner reader must still populate and validate this record before the KPI can be served.
+WU-BI-003a3b (partial): FI owns `ar_revenue_manifest` (REQ_DS43.229). It records company, actor, scope digest, inclusive interval, base currency, expiry, JSON source rows, SHA-256 and row count. SQL rejects invalid owner/date/currency/JSON and a trigger rejects UPDATE/DELETE; `company_id, expires_at` is indexed. FI now populates it from its own GL and AR tables in one SQL Snapshot and validates it on read. No BI-owned table or cross-module FK exists. BI product route and remaining integrity/edge coverage are still pending.
 
 ```mermaid
 erDiagram

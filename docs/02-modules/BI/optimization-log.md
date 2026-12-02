@@ -1,5 +1,19 @@
 # BI optimization log
 
+## 2026-12-02T20:33:09+08:00 WU-BI-003a3b SQL isolation review
+
+| Finding | Cause | Change | Effect |
+|---|---|---|---|
+| The missing-source test reported two manifests after a failed capture. | Its count included other companies in the shared integration database. | Scope the assertion to the test company; keep the failure and no-write assertions together. | Targeted SQL test is green with isolated company evidence. |
+| A stored manifest could be replayed after scope changes or have a malformed digest. | The first reader test only covered actor, grant, interval and expiry. | Add a changed effective-scope read and insert a malformed-hash manifest fixture. | Both reads reject the saved value; current and prior interval captures are tested independently. |
+
+## 2026-12-02T16:47:08+08:00 WU-BI-003a3b FI reader review
+
+| Finding | Cause | Change | Effect |
+|---|---|---|---|
+| A saved FI source row alone cannot prove the full committed set. | A Posted GL SD key may exist without its matching AR source. | Drive capture from GL source keys, compare one-to-one with saved FI rows in one Snapshot and reject unmatched evidence. | Real SQL test proves failure leaves zero manifests, then a matched invoice and later credit yield correct fixed values. |
+| A manifest can outlive an actor's grant or interval. | Storage binding is not current authority. | Recheck permission, company, actor/role/scope digest, dates and expiry on every read, then verify SHA and row count. | Targeted SQL test denies actor switch, date change, revocation and expiry. |
+
 ## 2026-12-02T16:22:37+08:00 WU-BI-003a3b partial schema review
 
 Review: The first generated migration created an actor/date-bound table but did not prevent mutation. Added an UPDATE/DELETE rejection trigger and a real-SQL mutation assertion so a captured set cannot be rewritten. The manifest has no source reader yet; no dashboard revenue value is claimed. The generated composite-index array also triggered CA1861; a static readonly array preserves the index and makes the build clean.
