@@ -12621,6 +12621,9 @@ namespace MyERP.Migrations.Migrations
                     b.HasKey("Id")
                         .HasName("pk_sal_report_manifest");
 
+                    b.HasAlternateKey("CompanyId", "Id")
+                        .HasName("ak_sal_report_manifest_company_id_id");
+
                     b.HasIndex("CompanyId", "ExpiresAt")
                         .HasDatabaseName("ix_sal_report_manifest_company_id_expires_at");
 
@@ -12641,6 +12644,140 @@ namespace MyERP.Migrations.Migrations
                             t.HasCheckConstraint("ck_sal_report_manifest_kind", "[report_kind] IN ('SalesOrderTracking', 'SalesDetail', 'SalesByProduct', 'SalesByClient')");
 
                             t.HasCheckConstraint("ck_sal_report_manifest_page", "[page_size] BETWEEN 1 AND 200");
+                        });
+                });
+
+            modelBuilder.Entity("MyERP.Modules.Sales.Domain.SalesReportMovementRowRecord", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("id");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<long>("CompanyId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("company_id");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2(6)")
+                        .HasColumnName("created_at");
+
+                    b.Property<long>("CreatedBy")
+                        .HasColumnType("bigint")
+                        .HasColumnName("created_by");
+
+                    b.Property<string>("Currency")
+                        .IsRequired()
+                        .HasMaxLength(3)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(3)")
+                        .HasColumnName("currency");
+
+                    b.Property<long>("CustomerId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("customer_id");
+
+                    b.Property<long>("ItemId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("item_id");
+
+                    b.Property<long>("ManifestId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("manifest_id");
+
+                    b.Property<int>("Ordinal")
+                        .HasColumnType("int")
+                        .HasColumnName("ordinal");
+
+                    b.Property<decimal?>("OriginalGross")
+                        .HasPrecision(19, 4)
+                        .HasColumnType("decimal(19,4)")
+                        .HasColumnName("original_gross");
+
+                    b.Property<decimal?>("OriginalNet")
+                        .HasPrecision(19, 4)
+                        .HasColumnType("decimal(19,4)")
+                        .HasColumnName("original_net");
+
+                    b.Property<decimal?>("OriginalTax")
+                        .HasPrecision(19, 4)
+                        .HasColumnType("decimal(19,4)")
+                        .HasColumnName("original_tax");
+
+                    b.Property<decimal>("Quantity")
+                        .HasPrecision(19, 6)
+                        .HasColumnType("decimal(19,6)")
+                        .HasColumnName("quantity");
+
+                    b.Property<string>("RowJson")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)")
+                        .HasColumnName("row_json");
+
+                    b.Property<string>("RowSha256")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(64)")
+                        .HasColumnName("row_sha256");
+
+                    b.Property<long>("SourceLineId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("source_line_id");
+
+                    b.Property<string>("SourceType")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(16)")
+                        .HasColumnName("source_type");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2(6)")
+                        .HasColumnName("updated_at");
+
+                    b.Property<long?>("UpdatedBy")
+                        .HasColumnType("bigint")
+                        .HasColumnName("updated_by");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("int")
+                        .HasColumnName("version");
+
+                    b.HasKey("Id")
+                        .HasName("pk_sal_report_movement_row");
+
+                    b.HasIndex("CompanyId", "ManifestId", "Currency")
+                        .HasDatabaseName("ix_sal_report_movement_row_company_id_manifest_id_currency");
+
+                    b.HasIndex("CompanyId", "ManifestId", "Ordinal")
+                        .IsUnique()
+                        .HasDatabaseName("ux_sal_report_movement_row_company_manifest_ordinal");
+
+                    b.HasIndex("CompanyId", "ManifestId", "CustomerId", "Currency")
+                        .HasDatabaseName("ix_sal_report_movement_row_company_id_manifest_id_customer_id_currency");
+
+                    b.HasIndex("CompanyId", "ManifestId", "ItemId", "Currency")
+                        .HasDatabaseName("ix_sal_report_movement_row_company_id_manifest_id_item_id_currency");
+
+                    b.HasIndex("CompanyId", "ManifestId", "SourceType", "SourceLineId")
+                        .IsUnique()
+                        .HasDatabaseName("ux_sal_report_movement_row_company_manifest_source");
+
+                    b.ToTable("sal_report_movement_row", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_sal_report_movement_row_amount", "[quantity] >= 0 AND ([original_net] IS NULL OR [original_net] >= 0) AND ([original_tax] IS NULL OR [original_tax] >= 0) AND ([original_gross] IS NULL OR [original_gross] >= 0)");
+
+                            t.HasCheckConstraint("ck_sal_report_movement_row_audit", "[created_by] > 0 AND [version] = 1 AND [updated_at] IS NULL AND [updated_by] IS NULL");
+
+                            t.HasCheckConstraint("ck_sal_report_movement_row_identity", "[company_id] > 0 AND [manifest_id] > 0 AND [ordinal] > 0 AND [source_line_id] > 0 AND [item_id] > 0 AND [customer_id] > 0");
+
+                            t.HasCheckConstraint("ck_sal_report_movement_row_json", "ISJSON([row_json]) = 1");
+
+                            t.HasCheckConstraint("ck_sal_report_movement_row_kind", "[source_type] IN ('Order', 'Delivery', 'Return', 'Invoice')");
                         });
                 });
 
@@ -15910,6 +16047,17 @@ namespace MyERP.Migrations.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_sal_quotation_line_sal_quotation_company_id_quotation_id");
+                });
+
+            modelBuilder.Entity("MyERP.Modules.Sales.Domain.SalesReportMovementRowRecord", b =>
+                {
+                    b.HasOne("MyERP.Modules.Sales.Domain.SalesReportManifestRecord", null)
+                        .WithMany()
+                        .HasForeignKey("CompanyId", "ManifestId")
+                        .HasPrincipalKey("CompanyId", "Id")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_sal_report_movement_row_sal_report_manifest_company_id_manifest_id");
                 });
 
             modelBuilder.Entity("MyERP.Modules.Sales.Domain.SalesReturn", b =>

@@ -222,6 +222,15 @@ The implementation already met these cases; this completion slice adds coverage 
 |---|---|---|---|
 | Per-request INV stock-flow pages can change membership after a backdated Posted commit. | The existing read keeps a Snapshot only during one request. | Capture the entire eligible movement set and pre-period opening rows into an INV-owned SQL manifest in one Snapshot transaction; verify actor, filters, expiry, count, order and SHA on load. | Initial true SQL test passed; final audit-schema and supplemental assertions await resource-safe verification. |
 | A report manifest without audit fields would violate the database table convention. | The first model only stored creator and timestamp. | Add `updated_at`, `updated_by`, `version = 1` and a SQL CHECK requiring initial audit state; regenerate reversible migration. | Compile/architecture tests pass; final true SQL run was stopped when free memory fell below 2.5 GiB. |
+## 2026-12-03T02:36:36+08:00 — WU-BI-002a4p2a SD row-store schema review
+
+| Problem | Cause | Change | Result and remaining work |
+|---|---|---|---|
+| A single `nvarchar(max)` manifest forces a full managed array and JSON allocation before page and group calculation. | The saved set has no ordered SQL row representation. | Add SD-owned `sal_report_movement_row` with same-company parent FK, stable ordinal, unique source key, grouping columns, saved full row JSON and digest. The migration is reversible. | True SQL schema test was red before migration and 2/2 green after. Existing read path is unchanged; p2b must write bounded rows and verify integrity, then p2c must aggregate and page in SQL and measure 100,000 rows. |
+| A row could be attached to another company or overwrite a source position. | Parent identity and uniqueness were previously only in the full JSON payload. | Composite company/manifest FK, unique ordinal and source keys, and SQL CHECKs for identity, kind, JSON and nonnegative values. | True SQL rejects foreign company, duplicate ordinal and negative amount. A future reader must also compare grouped columns with the row JSON before accepting a manifest. |
+
+2026-12-03T02:49:38+08:00 verification: Debug build 0 warnings/errors; directed true SQL 2/2; full backend 4403/4403; production `myerp` migration Up and test `myerp_test` Down/Up; isolated SQL DocGen 0 Error/613 Warning. No performance or memory claim is made for the dormant table.
+
 ## 2026-12-03T01:54:09+08:00 — WU-BI-002a4p1 SD source scan allocation review
 
 | Problem | Cause | Change | Result and remaining work |

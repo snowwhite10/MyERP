@@ -1,5 +1,32 @@
 # SD data structure
 
+## WU-BI-002a4p2a movement row store (2026-12-03T02:36:36+08:00)
+
+| Requirement ID | Version | Table Name | Description | Author | Related REQ_F |
+|---|---|---|---|---|---|
+| REQ_DS43.232 | 1.0 | sal_report_movement_row | This table stores one company-bound, ordered sales report movement source row with grouping values, the complete saved row and an integrity digest. | Developer | REQ_F4117.2.2, REQ_F4117.2.3, REQ_F4117.2.4 |
+
+The row belongs to `sal_report_manifest` through a same-company composite FK. `(company_id, manifest_id, ordinal)` and `(company_id, manifest_id, source_type, source_line_id)` are unique. Currency, item and customer indexes prepare SQL grouping. Positive identities, nonnegative saved quantities and amounts, four allowed source kinds, valid JSON and initial audit state are checked in SQL. `row_sha256` is reserved for per-row integrity verification in WU-BI-002a4p2b. This schema does not change existing JSON manifest reads or token semantics.
+
+```mermaid
+erDiagram
+    sal_report_manifest ||--o{ sal_report_movement_row : contains
+    sal_report_movement_row {
+        bigint id PK
+        bigint company_id FK
+        bigint manifest_id FK
+        int ordinal
+        varchar source_type
+        bigint source_line_id
+        bigint item_id
+        bigint customer_id
+        varchar currency
+        decimal quantity
+        nvarchar row_json
+        varchar row_sha256
+    }
+```
+
 ## WU-BI-002a5d1 owner report manifest
 
 | Requirement ID | Version | Table Name | Description | Author | Related REQ_F |

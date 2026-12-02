@@ -42,6 +42,17 @@ Traceability: REQ_F4117.1.1 → BR-BI-012–13,017–19 → BI-PUR-BI-001–006.
 
 ## WU-BI-002a5d3 SD movement frozen source (REQ_F4117.2.2–4)
 
+### WU-BI-002a4p2a SQL row-store foundation (REQ_F4117.2.2–4)
+
+| ID | Class | Scenario and assertion | Level | Status |
+|---|---|---|---|---|
+| BI-SD-PERF-008 | Normal/boundary | The SD row store has the full saved-row and SQL grouping columns, a same-company parent FK, stable ordinal and unique source identity indexes. Zero rows are valid on the parent; 200 and 100,000 row capture belongs to p2b. | I | PASS 1/1; table absent red, migration green |
+| BI-SD-PERF-009 | Duplicate/conflict/permission | A duplicate ordinal, foreign-company manifest reference and negative saved amount are rejected by SQL. Actor scope and revoked permission are checked by the existing manifest reader; the p2b reader must repeat them for row storage. | I | PASS 1/1 for schema; p2b authority still TODO |
+| BI-SD-PERF-010 | Partial/state/relation | An incomplete or invalid four-source capture must roll back the manifest and all rows; only Approved/Posted source rows enter. | I | TODO p2b; no writer uses the new table yet |
+| BI-SD-PERF-011 | Error/file/UI | Invalid query/token 400, expired or corrupt row set 409, source failure 422 and server failure 500 must not return partial totals. There is no upload; UI translation/export belongs to BI-002c. | I,E | Existing JSON-path coverage retained; row-path TODO p2b/p2c |
+
+2026-12-03T02:49:38+08:00: schema tests 2/2 pass after an expected absent-table red; full backend 4403/4403, production migration Up, test database Down/Up and SQL DocGen 0 Error. The new table is dormant. Performance and 100,000-row evidence are explicitly p2b/p2c.
+
 ### WU-BI-002a4p1 source scan memory slice (REQ_F4117.2.2–4)
 
 | ID | Class | Scenario and assertion | Level | Status |

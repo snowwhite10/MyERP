@@ -1,5 +1,7 @@
 # BI reporting requirements
 
+Change record: 2026-12-03T02:36:36+08:00 WU-BI-002a4p2a prepares the SD-owned row store for REQ_F4117.2.2–4. This is an internal storage slice; the existing functional acceptance and requirement versions are unchanged. SQL aggregation, bounded capture and 100,000-row acceptance remain p2b/p2c.
+
 Change record: 2026-12-01T11:02:11+08:00 WU-BI-002c2 implements the existing REQ_F4117.1.2–4 v1.1 BI authorised HTTP acceptance. All three routes require BI and PUR VIEW, preserve one owner source-set token across views, and enforce view-specific continuation and current actor/company/SYS scope. Requirement wording and version are unchanged; UI and export remain later slices.
 
 Change record: 2026-12-01T10:17:53+08:00 WU-BI-002a5d3 raises REQ_F4117.2.2–4 to 1.1: detail and both summaries must use one complete committed SD movement source set, with a shared source token and distinct view continuations.
