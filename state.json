@@ -1,4 +1,4 @@
-{
+﻿{
     "schemaVersion":  1,
     "project":  "MyERP",
     "status":  "IN_PROGRESS",
@@ -6,7 +6,7 @@
     "currentModule":  "BI",
     "currentWorkUnit":  "WU-BI-002a4p2b",
     "lastCompletedWorkUnit":  "WU-BI-002a4p2a",
-    "nextAction":  "續做 WU-BI-002a4p2b：已提交 SalesMovementManifestStore.SaveBoundedAsync（200 行批次、版本化 header、逐行及全集合 SHA、失敗回滾）與新舊 LoadAsync 相容讀取；儲存層真實 SQL 3/3、後端全量 4406/4406。先補寫失敗測試：同一 Snapshot 四來源有界排序擷取、token 只在提交後簽發、倒填後舊 token 固定、角色／scope 變更與跨公司、header／ordinal／計數／列篡改、100,000 行記憶體；再改 SalesMovementReportService 使其不保留完整來源集合或 JSON。SQL 聚合／分頁和性能結論歸 002a4p2c；003a2／002b2 等 deferred 項不得單獨挑補驗。",
+    "nextAction":  "續做 WU-BI-002a4p2b：四來源 SQL 排序串流已接 200 行 writer，真實 HTTP 四來源與後端全量 4411/4411 通過。先寫失敗測試補服務層故障注入回滾且無 token、跨公司／角色／scope 變更與倒填後舊 token 固定、100,000 行擷取的峰值記憶體和耗時；驗新舊 manifest 相容及完整性後結清 p2b。回應仍完整 LoadAsync；SQL 端計數／聚合／分頁與端到端有界記憶體歸 WU-BI-002a4p2c。003a2／002b2 等 deferred 項不得單獨挑補驗。",
     "modules":  {
                     "SYS":  "DONE",
                     "MD":  "DONE",
@@ -235,5 +235,5 @@
                      "consecutiveRoundsWithoutIdea":  0
                  },
     "lastSuccessfulPush":  "2026-12-03T03:10:54+08:00",
-    "updatedAt":  "2026-12-03T03:10:54+08:00"
+    "updatedAt":  "2026-12-03T03:30:39+08:00"
 }

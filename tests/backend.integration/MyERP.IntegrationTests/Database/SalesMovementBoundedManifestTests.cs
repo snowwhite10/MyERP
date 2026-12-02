@@ -1,4 +1,6 @@
 using Microsoft.EntityFrameworkCore;
+using System.Security.Cryptography;
+using System.Text;
 using MyERP.Modules.Sales.Application;
 using MyERP.Modules.Sales.Contracts;
 using MyERP.Modules.Sales.Domain;
@@ -46,11 +48,53 @@ public sealed class SalesMovementBoundedManifestTests(TestDatabase database)
             .ExecuteUpdateAsync(x => x.SetProperty(r => r.RowJson, "{}"), Ct);
         await Assert.ThrowsAsync<InvalidDataException>(() => store.LoadAsync(Binding, id, Now, Ct));
 
-        var before = await db.Set<SalesReportManifestRecord>().CountAsync(Ct);
-        await Assert.ThrowsAsync<DbUpdateException>(() => store.SaveBoundedAsync(Binding, BadRows(), 7,
+        const long failedActor = 70001;
+        await Assert.ThrowsAsync<DbUpdateException>(() => store.SaveBoundedAsync(Binding, BadRows(), failedActor,
             Now, Now.AddMinutes(10), Ct));
-        Assert.Equal(before, await db.Set<SalesReportManifestRecord>().CountAsync(Ct));
-        Assert.Equal(0, await db.Set<SalesReportMovementRowRecord>().CountAsync(x => x.ManifestId != id, Ct));
+        Assert.Equal(0, await db.Set<SalesReportManifestRecord>()
+            .CountAsync(x => x.CreatedBy == failedActor, Ct));
+        Assert.Equal(0, await db.Set<SalesReportMovementRowRecord>()
+            .CountAsync(x => x.CreatedBy == failedActor, Ct));
+    }
+
+    [Theory]
+    [InlineData("header")]
+    [InlineData("ordinal")]
+    [InlineData("count")]
+    [InlineData("row-sha")]
+    [InlineData("column")]
+    public async Task BI_SD_PERF_016_RejectEveryRowStoreIntegrityMismatch(string change)
+    {
+        await using var db = CreateDb();
+        var store = new SalesMovementManifestStore(db);
+        var id = await store.SaveBoundedAsync(Binding, Generate(2), 7, Now, Now.AddMinutes(10), Ct);
+        switch (change)
+        {
+            case "header":
+                const string header = "{\"storage\":\"rows-v1\",\"digest\":\"not-a-digest\"}";
+                var sha = Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(header)));
+                await db.Set<SalesReportManifestRecord>().Where(x => x.Id == id)
+                    .ExecuteUpdateAsync(x => x.SetProperty(m => m.RowsJson, header)
+                        .SetProperty(m => m.RowsSha256, sha), Ct);
+                break;
+            case "ordinal":
+                await db.Set<SalesReportMovementRowRecord>().Where(x => x.ManifestId == id && x.Ordinal == 2)
+                    .ExecuteUpdateAsync(x => x.SetProperty(r => r.Ordinal, 3), Ct);
+                break;
+            case "count":
+                await db.Set<SalesReportManifestRecord>().Where(x => x.Id == id)
+                    .ExecuteUpdateAsync(x => x.SetProperty(m => m.TotalCount, 3), Ct);
+                break;
+            case "row-sha":
+                await db.Set<SalesReportMovementRowRecord>().Where(x => x.ManifestId == id && x.Ordinal == 1)
+                    .ExecuteUpdateAsync(x => x.SetProperty(r => r.RowSha256, new string('b', 64)), Ct);
+                break;
+            case "column":
+                await db.Set<SalesReportMovementRowRecord>().Where(x => x.ManifestId == id && x.Ordinal == 1)
+                    .ExecuteUpdateAsync(x => x.SetProperty(r => r.Quantity, 999m), Ct);
+                break;
+        }
+        await Assert.ThrowsAsync<InvalidDataException>(() => store.LoadAsync(Binding, id, Now, Ct));
     }
 
     private MyErpDbContext CreateDb() => new(new DbContextOptionsBuilder<MyErpDbContext>()

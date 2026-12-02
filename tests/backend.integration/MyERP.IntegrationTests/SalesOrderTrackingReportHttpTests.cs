@@ -654,6 +654,15 @@ public sealed class SalesOrderTrackingReportHttpTests(TestDatabase database) : I
         Assert.Equal(4, report.GetProperty("totalCount").GetInt64());
         var sharedSource = report.GetProperty("sourceSetToken").GetString();
         Assert.False(string.IsNullOrWhiteSpace(sharedSource));
+        await using (var saved = Context(company))
+        {
+            var manifest = await saved.Set<SalesReportManifestRecord>().AsNoTracking()
+                .Where(x => x.CompanyId == company && x.ReportKind == "SalesDetail")
+                .OrderByDescending(x => x.Id).FirstAsync(Ct);
+            Assert.StartsWith("{\"storage\":\"rows-v1\"", manifest.RowsJson);
+            Assert.Equal(4, await saved.Set<SalesReportMovementRowRecord>()
+                .CountAsync(x => x.CompanyId == company && x.ManifestId == manifest.Id, Ct));
+        }
         var rows = report.GetProperty("items").EnumerateArray().ToArray();
         string[] expectedKinds = ["Order", "Delivery", "Return", "Invoice"];
         Assert.Equal(expectedKinds,
@@ -756,7 +765,8 @@ public sealed class SalesOrderTrackingReportHttpTests(TestDatabase database) : I
         return new MyErpDbContext(new DbContextOptionsBuilder<MyErpDbContext>()
             .UseMyErpSqlServer(database.ConnectionString)
             .AddInterceptors(new AuditSaveChangesInterceptor(stamper)).Options,
-            [new SalesOrderDbModel(), new SalesDeliveryDbModel(), new SalesReturnDbModel(), new SalesInvoiceDbModel()], company);
+            [new SalesOrderDbModel(), new SalesDeliveryDbModel(), new SalesReturnDbModel(), new SalesInvoiceDbModel(),
+                new SalesReportManifestDbModel()], company);
     }
     private static Task<HttpResponseMessage> SendAsync(HttpClient client, string path, string token, long companyId) {
         var request = new HttpRequestMessage(HttpMethod.Get, path);

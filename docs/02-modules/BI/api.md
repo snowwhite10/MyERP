@@ -1,6 +1,6 @@
 # BI API design
 
-WU-BI-002a4p2b partial: `SalesMovementManifestStore.SaveBoundedAsync` accepts an asynchronous SD row stream in batches of 200, reuses an existing Snapshot transaction, and writes a versioned row-store header. `LoadAsync` accepts both the legacy JSON array and the new row-store header, checking manifest and row digests, ordinals, counts and grouping columns. The public report service does not yet invoke the bounded writer; no route or token behaviour is claimed changed.
+WU-BI-002a4p2b partial: `SalesMovementManifestStore.SaveBoundedAsync` accepts an asynchronous SD row stream in batches of 200, reuses an existing Snapshot transaction, and writes a versioned row-store header. `LoadAsync` accepts both the legacy JSON array and the new row-store header, checking manifest and row digests, ordinals, counts and grouping columns. First-page detail and summary requests now merge four ordered SD source streams inside one Snapshot and persist through the bounded writer; signing follows commit. The response still materializes all saved rows through `LoadAsync`; SQL aggregation and bounded response reads belong to p2c. Routes, permissions and cursor format are unchanged.
 
 WU-BI-002a4p2a adds SD-owned row persistence structure only. No route, response, permission or cursor changes are active. The following p2b/p2c slices will keep the existing `SAL.REPORT.VIEW` and BI facade authority checks and the three-view source token contract.
 

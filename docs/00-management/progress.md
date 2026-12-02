@@ -1,5 +1,7 @@
 # 進度總覽
 
+- 2026-12-03T03:30:39+08:00 WU-BI-002a4p2b 續做並部分完成：SD 四來源在同一 SQL Snapshot 中先按業務日／單號／行號排序，再以四個串流頭合併，首請求逐行送入 200 行批次 writer；提交後才簽發原有 token。真實 SQL／HTTP 四來源測試先紅後綠，確認新行表 header 與 4 行；新增 header／ordinal／計數／列 SHA／分組欄位篡改拒絕測試。記憶體守衛 PASS（9.469／9.502／9.503 GiB），後端全量 4411/4411，`git diff --check` 通過。回應仍以 `LoadAsync` 完整載入保存行供計數與分頁；100,000 行壓測、服務故障注入、角色／scope 變更及跨公司 token 補測待續，本工作單元未結清。
+
 - 2026-12-03T03:09:52+08:00 WU-BI-002a4p2b 部分完成：SD 行表新增有界 200 行批次寫入、版本化 header、逐行 SHA 與有序全集合 SHA；`LoadAsync` 相容舊 JSON 與新行表並驗公司／actor scope／到期／列摘要／順序／計數／欄位一致。真實 SQL 先紅後綠 3/3（0／200 行、跨公司、角色摘要、篡改、跨批次唯一鍵失敗全交易回滾），Debug 建置 0 警告／錯誤、後端全量 4406/4406。產品四來源仍走完整記憶體集合和舊 manifest，尚未接入新 writer；100,000 行、同 Snapshot 擷取、token 與完整授權驗證待續，不能把 p2b 標為完成。
 
 - 2026-12-03T02:49:38+08:00 WU-BI-002a4p2a 完成：將 002a4p2 拆成行表、同 Snapshot 有界擷取、SQL 聚合與十萬行驗證三個切片。本輪新增 SD 擁有的 `sal_report_movement_row`（REQ_DS43.232），同公司 manifest FK、唯一順序／來源鍵、幣別與物料／客戶分組欄位、JSON／SHA 和 SQL 約束；真實 SQL 先紅後綠 2/2，測試庫 migration Down／Up、正式 `myerp` Up、Debug 建置 0 警告／錯誤、後端全量 4403/4403、帶真實 SQL 的隔離 DocGen 0 Error／613 Warning。現有 JSON manifest／三視圖 token 契約未改；下輪 002a4p2b 寫有界擷取及完整性測試，不得將本輪結構視為已有 SQL 聚合或十萬行通過。

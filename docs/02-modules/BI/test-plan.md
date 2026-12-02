@@ -1,18 +1,18 @@
 # BI test plan
 
-### WU-BI-002a4p2b bounded storage, partial (REQ_F4117.2.2–4)
+### WU-BI-002a4p2b bounded capture, partial (REQ_F4117.2.2–4)
 
 | ID | Class | Scenario and assertion | Level | Status |
 |---|---|---|---|---|
-| BI-SD-PERF-010 | Normal | Bounded writer saves 200 ordered rows; row-store reader returns identical rows and keeps the legacy reader compatible. | I | PASS for 200 new rows; legacy compatibility remains covered by existing report tests |
-| BI-SD-PERF-011 | Boundary | Zero rows and leap-day date persist; 100,000 streamed rows stay within measured memory/time limits. | I | Zero/leap day PASS; 100,000 remains TODO |
+| BI-SD-PERF-010 | Normal | Bounded writer saves 200 ordered rows; row-store reader returns identical rows and keeps the legacy reader compatible. HTTP first page persists all four sorted source kinds. | I | PASS for 200 new rows and four-source HTTP; legacy compatibility remains covered by existing report tests |
+| BI-SD-PERF-011 | Boundary | Zero rows and leap-day date persist; 100,000 streamed rows stay within measured memory/time limits. | I | Zero/leap day PASS; 100,000 remains TODO (p2c measures end-to-end memory) |
 | BI-SD-PERF-012 | Duplicate/conflict | Duplicate source key rejects a later batch and rolls back all rows and manifest; tampered row JSON rejects the saved set. | I | PASS |
-| BI-SD-PERF-013 | Partial result | A write failure never exposes a partial manifest or token. | I | Owned-transaction rollback PASS; service token path TODO |
+| BI-SD-PERF-013 | Partial result | A write failure never exposes a partial manifest or token. | I | Owned-transaction rollback PASS; normal service token is signed after commit, fault injection TODO |
 | BI-SD-PERF-014 | Permission | Changed company or actor/scope digest cannot load a saved set; narrowed scope and changed permission fail at authorised HTTP layer. | I | Store binding PASS; HTTP TODO |
-| BI-SD-PERF-015 | State/relation | Only approved orders and posted delivery, return and invoice rows join the same snapshot; backdated posting does not change saved rows. | I | TODO service integration |
-| BI-SD-PERF-016 | Error/file/UI | Damaged header, ordinal, row count, row SHA and column mismatch reject; invalid token 400, expired/corrupt token 409. File/UI scenarios do not apply to this storage-only slice. | I | Row JSON and expiry PASS; remaining mutations and HTTP TODO |
+| BI-SD-PERF-015 | State/relation | Only approved orders and posted delivery, return and invoice rows join the same snapshot; backdated posting does not change saved rows. | I | Four-source HTTP PASS; saved-set backdate reuse is covered by existing movement HTTP tests, additional capture boundary TODO |
+| BI-SD-PERF-016 | Error/file/UI | Damaged header, ordinal, row count, row SHA and column mismatch reject; invalid token 400, expired/corrupt token 409. File/UI scenarios do not apply to this storage-only slice. | I | Header/ordinal/count/SHA/column tests PASS in backend full run; HTTP error mapping remains TODO |
 
-The initial `--filter-method` expression selected zero tests in Microsoft.Testing.Platform; `--filter-class '*SalesMovementBoundedManifestTests*'` ran 3/3 real SQL cases. A failed duplicate assertion initially expected `ArgumentException`; SQL's unique index correctly surfaced through EF as `DbUpdateException`, so the assertion was corrected without changing product code. Full source capture, 100,000-row pressure and product integration remain open; this work unit must not be marked complete.
+The source queries sort before projecting into detail DTOs because EF cannot translate sorting a projected record's properties. The four streams are merged in managed code while the writer flushes at most 200 rows at a time. The response still loads the saved set into memory; p2c must replace that with SQL-side totals and pages before claiming end-to-end bounded memory. The five tamper variants passed the backend full run (4411/4411). No file, edit, soft-delete or batch partial-success path exists for this read-only report.
 
 ## WU-BI-002c3 sales tracking BI facade (REQ_F4117.2.1)
 

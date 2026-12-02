@@ -1,5 +1,7 @@
 # BI reporting requirements
 
+Change record: 2026-12-03T03:22:16+08:00 WU-BI-002a4p2b continuation connects the four SD source streams to the bounded manifest writer under one Snapshot. HTTP first-page capture and four-source ordering pass; response aggregation still loads the whole saved set and the 100,000-row limit remains unverified. Acceptance and requirement versions stay open for p2b/p2c.
+
 Change record: 2026-12-03T02:59:05+08:00 WU-BI-002a4p2b partial implementation adds an SD-owned bounded row writer and integrity reader for REQ_F4117.2.2–4. Product reads still use the previous full JSON path. The acceptance condition remains: one SQL Snapshot must capture all four ordered source types without a complete managed row collection, preserve the shared token and authorisation contract, and reject partial or damaged sets. This requirement is not yet accepted.
 
 Change record: 2026-12-03T02:36:36+08:00 WU-BI-002a4p2a prepares the SD-owned row store for REQ_F4117.2.2–4. This is an internal storage slice; the existing functional acceptance and requirement versions are unchanged. SQL aggregation, bounded capture and 100,000-row acceptance remain p2b/p2c.

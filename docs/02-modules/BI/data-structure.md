@@ -1,6 +1,6 @@
 # BI data structure
 
-WU-BI-002a4p2a adds SD-owned `sal_report_movement_row` (REQ_DS43.232) as a child of `sal_report_manifest`. It holds ordered saved movement facts and SQL grouping columns under a same-company FK; BI owns no new table and accesses the rows only through `ISalesReportSource`. The existing JSON manifest remains the active reader until the bounded capture and SQL aggregate slices p2b/p2c pass.
+WU-BI-002a4p2a adds SD-owned `sal_report_movement_row` (REQ_DS43.232) as a child of `sal_report_manifest`. It holds ordered saved movement facts and SQL grouping columns under a same-company FK; BI owns no new table and accesses the rows only through `ISalesReportSource`. New first-page SD movement captures use this row store; the reader also accepts earlier JSON manifests until expiry. SQL aggregation and bounded response reads remain p2c.
 
 WU-BI-003a3b (partial): FI owns `ar_revenue_manifest` (REQ_DS43.229). It records company, actor, scope digest, inclusive interval, base currency, expiry, JSON source rows, SHA-256 and row count. SQL rejects invalid owner/date/currency/JSON and a trigger rejects UPDATE/DELETE; `company_id, expires_at` is indexed. FI now populates it from its own GL and AR tables in one SQL Snapshot and validates it on read. No BI-owned table or cross-module FK exists. BI product route and remaining integrity/edge coverage are still pending.
 

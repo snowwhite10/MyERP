@@ -1,5 +1,12 @@
 # BI optimization log
 
+## 2026-12-03T03:22:16+08:00 — WU-BI-002a4p2b capture integration review (partial)
+
+- Issue: first-page movement reports still built four full source sets and a complete JSON manifest. The bounded writer was unreachable from the report route.
+- Change: four queries now sort in SQL before DTO projection, merge four live heads in deterministic date/type/document/line order, and feed the 200-row writer inside one Snapshot. The manifest is committed before any token is signed. A SQL/HTTP four-source test first failed on the legacy manifest and then passed with the row store.
+- Finding: EF cannot translate an `OrderBy` on `SalesDetailRow` constructor properties; sorting must precede the projection. The first attempted query returned HTTP 500 and was corrected before acceptance.
+- Remaining: `LoadAsync` materializes the complete saved set for response totals and pages. p2c must use SQL grouping and paging and measure 100,000 rows; p2b still needs fault-injection and scope-change proof. No bounded end-to-end memory claim is made.
+
 ## 2026-12-03T02:59:05+08:00 — WU-BI-002a4p2b bounded storage review (partial)
 
 | Problem | Cause | Change | Result and remaining work |
