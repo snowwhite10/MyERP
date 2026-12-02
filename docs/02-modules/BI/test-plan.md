@@ -1,5 +1,19 @@
 # BI test plan
 
+## WU-BI-002c3 sales tracking BI facade (REQ_F4117.2.1)
+
+| ID | Category | Scenario | Layer | Result |
+|---|---|---|---|---|
+| BI-SD-BI-001 | Normal | BI returns SD's saved Approved tracking rows and full-set totals; continuation excludes a later backdated commit while a fresh read includes it. | I | BI_SD_FACADE_001 written; SQL run SKIP due memory |
+| BI-SD-BI-002 | Boundary | Inclusive leap day and page size 1, empty set, 366-day limit, max page size and invalid dates/sort/filter retain SD owner validation. | I | BI facade leap day/page/sort/filter pending; remaining owner tests already present |
+| BI-SD-BI-003 | Duplicate/conflict | Cursor rejects changed filter, actor, role or scope; tamper returns 400, expired/corrupt manifest 409. No duplicate row on continuation. | I | BI facade changed filter/scope pending; owner continuation tests present |
+| BI-SD-BI-004 | Permission | Anonymous 401; either BI or SAL permission missing 403; foreign company denied; SYS Self/Branch/Department scope is rechecked. | I | BI_SD_FACADE_001 written; SQL run SKIP due memory; owner scope tests present |
+| BI-SD-BI-005 | State/reference | Draft/Pending/Rejected/deleted orders excluded; Cancelled open is zero; saved customer/item names remain stable. | I | SD owner tests present; BI delegates unchanged |
+| BI-SD-BI-006 | Partial/error | Read-only route has no batch or partial success; invalid query/token 400 and expired manifest 409 propagate as ProblemDetails. UI 500/timeout handling belongs to BI page work. | I,E | Owner tests present; BI page pending |
+| BI-SD-BI-007 | File/UI | No upload, download or UI in this work unit; report export and translated presentation belong to later BI work. | - | N/A |
+
+Traceability: REQ_F4117.2.1 → BR-BI-012,014,017–019 → BI-SD-BI-001–007. The owner controls all row and snapshot semantics; BI adds its independent VIEW gate.
+
 ## WU-BI-002c2 purchase movement BI facade (REQ_F4117.1.2–4)
 
 | ID | Category | Scenario | Layer | Result |

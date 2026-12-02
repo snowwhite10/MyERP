@@ -4,9 +4,9 @@
     "status":  "IN_PROGRESS",
     "phase":  "P1",
     "currentModule":  "BI",
-    "currentWorkUnit":  "WU-BI-002c2",
+    "currentWorkUnit":  "WU-BI-002c3",
     "lastCompletedWorkUnit":  "WU-BI-002a5d2",
-    "nextAction":  "按 backlog 選下一個不依賴已延後驗證的 BI 工作單元；WU-BI-002c2 採購明細／匯總 facade 定向 SQL／HTTP 已通過，後端全量已因記憶體不足延後，不得單獨挑補驗。002c1、002b1、002a5d3 與 FI deferred 同理。",
+    "nextAction":  "按 backlog 優先級拆分 WU-BI-003a，先做獨立的 SD 已提交訂單 KPI owner 來源；WU-BI-002c3 真實 SQL／HTTP 及後端全量因資源不足已延後，不得單獨挑補驗。002c2、002c1、002b1、002a5d3 及 FI deferred 同理。",
     "modules":  {
                     "SYS":  "DONE",
                     "MD":  "DONE",
@@ -104,6 +104,17 @@
                          ],
     "deferredVerifications":  [
                                   {
+                                      "workUnit":  "WU-BI-002c3",
+                                      "reason":  "2026-12-02 唯一 SQL 記憶體守衛 PASS（5.329／5.330／5.318 GiB）；定向真實 SQL／HTTP 測試啟動後可用實體記憶體降至 2.199 GiB，依資源規則停止。Debug 建置 0 警告／錯誤，Architecture 2427/2427 通過；BI 路由、雙權限、測試與文件已寫。",
+                                      "commands":  [
+                                                       "dotnet test --project tests/backend.integration/MyERP.IntegrationTests/MyERP.IntegrationTests.csproj --filter-method \u0027*BI_SD_FACADE_001*\u0027 --max-threads 2",
+                                                       "dotnet test --solution src/backend/MyERP.sln -c Debug --max-threads 2"
+                                                   ],
+                                      "remaining":  "BI 模組收尾或人手指定時先跑一次守衛；PASS 後驗真實 SQL／HTTP 的雙權限、固定跨頁、篩選及 scope，跑後端全量與 Swagger route。不得單獨選為下一輪工作單元；通過後才結清 002c3。",
+                                      "branch":  "main",
+                                      "deferredAt":  "2026-12-02T15:43:10+08:00"
+                                  },
+                                  {
                                       "workUnit":  "WU-BI-002c2",
                                       "reason":  "2026-12-02 唯一 SQL 記憶體守衛 PASS（4.785／4.777／4.766 GiB）；三視圖 BI facade 真實 SQL／受權 HTTP 1/1 通過，Shared／DocGen／Architecture 全通過。後端全量整合測試期間可用記憶體降至 2.320 GiB，依資源規則停止。",
                                       "commands":  [
@@ -118,7 +129,7 @@
                                       "reason":  "2026-12-01 唯一 SQL 記憶體守衛 PASS（3.744／3.667／3.675 GiB）；BI 受權 HTTP 真實 SQL 定向 1/1 先紅後綠、Debug 建置 0 警告、Architecture 2427/2427、DocGen 22/22。定向完成後可用記憶體降至 1.877 GiB，依資源規則不啟動全量。",
                                       "commands":  [
                                                        "dotnet test --solution src/backend/MyERP.sln -c Debug --max-threads 2",
-                                                       "dotnet test --project tests/backend.integration/MyERP.IntegrationTests/MyERP.IntegrationTests.csproj --filter-method '*BI_PUR_FACADE_001*' --max-threads 2"
+                                                       "dotnet test --project tests/backend.integration/MyERP.IntegrationTests/MyERP.IntegrationTests.csproj --filter-method \u0027*BI_PUR_FACADE_001*\u0027 --max-threads 2"
                                                    ],
                                       "remaining":  "BI 模組收尾或人手指定時先跑一次守衛；PASS 後執行後端全量，核對 BI route Swagger 文件、正式 myerp migration 狀態與 DocGen 一致性。此項不得單獨選為下一輪工作單元；通過後才將 002c1 結清。",
                                       "branch":  "main",
@@ -211,5 +222,5 @@
                      "consecutiveRoundsWithoutIdea":  0
                  },
     "lastSuccessfulPush":  "2026-12-02T15:37:00+08:00",
-    "updatedAt":  "2026-12-02T15:37:00+08:00"
+    "updatedAt":  "2026-12-02T15:44:49+08:00"
 }

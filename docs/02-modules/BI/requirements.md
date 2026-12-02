@@ -8,6 +8,8 @@ Change record: 2026-12-01T05:34:06+08:00 WU-BI-002a5d1 raises REQ_F4117.2.1 to 1
 
 Change record: 2026-12-01T09:51:19+08:00 WU-BI-002a5d2 implements the existing REQ_F4117.2.1 v1.1 continuation acceptance: one committed source set, full-set counts, current authority on each page and explicit invalid/expired outcomes. No requirement wording or version changed.
 
+Change record: WU-BI-002c3 exposes the existing REQ_F4117.2.1 v1.1 SD tracking source through a BI route with independent BI and SAL VIEW gates. No requirement wording or version changed; no UI or export is included.
+
 Change record: 2026-12-01T05:17:16+08:00 WU-BI-002a5c raises REQ_F4117.1.2–4 to 1.1 so the owner must retain a complete authorised source set across pages and permit the two summaries to reuse the detail source set. The BI page and frozen export remain WU-BI-002c.
 
 ## SRS sub-function index

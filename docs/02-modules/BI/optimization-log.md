@@ -1,5 +1,11 @@
 # BI optimization log
 
+## 2026-12-02T15:43:10+08:00 WU-BI-002c3 sales tracking facade
+
+- Review: The BI route must not open SD tables or reconstruct tracking quantities. It accepts and returns the SD owner contract unchanged; the controller has only two permission attributes and a single owner call. This keeps saved source-set, actor and scope checks in one place.
+- Verification: Debug solution build passed with zero warnings and errors. The real SQL/HTTP test was written and started after the one allowed memory gate passed; available physical memory then fell to 2.199 GiB, so it was stopped under the resource rule. Its result and full regression remain deferred; no pass is claimed.
+- Boundary: No UI, export or database change is in this slice. Existing SD owner tests cover source state, token integrity and saved values; the new BI test specifically checks independent BI/SAL permissions and delegation across a backdated commit.
+
 ## 2026-12-01T11:04:01+08:00 — WU-BI-002c2 purchase movement facade review
 
 | Finding | Cause | Change | Effect |

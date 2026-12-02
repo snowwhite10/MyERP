@@ -18,9 +18,11 @@ public sealed class ReportingModule : IErpModule
 public sealed class ReportingPermissions : IPermissionDefinitionProvider
 {
     public const string PurchaseReportView = "BI.PURCHASE_REPORT.VIEW";
+    public const string SalesReportView = "BI.SALES_REPORT.VIEW";
 
     public IReadOnlyList<PermissionDefinition> Permissions { get; } =
     [
-        new(PurchaseReportView, ReportingModuleContracts.ModuleCode)
+        new(PurchaseReportView, ReportingModuleContracts.ModuleCode),
+        new(SalesReportView, ReportingModuleContracts.ModuleCode)
     ];
 }
