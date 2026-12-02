@@ -198,6 +198,7 @@ The E2E and UI assertions in BI-OPS-002,007–21 remain TODO until WU-BI-002c. E
 | BI-KPI-001 | Normal | FI Posted sales invoice less credit revenue equals saved base-currency source lines; tax, receipt and non-sales journal excluded. | I,E | REQ_F4117.6.1 | TODO |
 | BI-KPI-002 | Normal | SD counts distinct first approvals once; reapproval, second line and duplicate event do not increase count. | I,E | REQ_F4117.6.2 | TODO |
 | BI-KPI-003 | Normal | FI open AR as-of date matches Posted invoices, credits and committed allocations; unapplied collection separate. | I,E | REQ_F4117.6.3 | TODO |
+
 | BI-KPI-004 | Normal | INV low-stock count matches distinct item/warehouse keys below positive thresholds; transfer legs change correct warehouses. | I,E | REQ_F4117.6.4 | TODO |
 | BI-KPI-005 | Boundary | Empty eligible set yields genuine zero; leap day, year boundary, one-day and 366-day inclusive interval work; zero-day or 367-day interval fails 400. | U,I,E | REQ_F4117.6.1–4 | TODO |
 | BI-KPI-006 | Boundary | Decimal money and six-decimal stock are exact, counts are integers, overflow is named 422; previous zero or unavailable produces no percentage. | U,I,E | REQ_F4117.6.1–4 | TODO |
@@ -212,6 +213,21 @@ The E2E and UI assertions in BI-OPS-002,007–21 remain TODO until WU-BI-002c. E
 | BI-KPI-015 | File | Upload and export cases are N/A: the dashboard KPI route has no file operation. | - | REQ_F4117.6.1–4 | N/A |
 | BI-KPI-016 | UI/read | Three languages, light/dark, loading, empty, denied, unavailable, incomplete, expired and success show correct unit/date/cutoff and no false success toast. | E | REQ_F4117.6.1–4 | TODO |
 | BI-KPI-017 | Read/audit | Repeat and comparison reads change no FI/SD/INV/GL/workflow/business audit rows, counts or versions. | I,E | REQ_F4117.6.1–4 | TODO |
+
+WU-BI-003a3c as-of owner source: `FiOpenArKpiRulesTests` covers the unit layer of BI-KPI-003/005/006/007; `FiOpenArManifestTests` covers the FI owner real SQL layer. BI HTTP and card E2E remain WU-BI-003b.
+
+| ID | 類別 | 情境與預期 | 層級 | 需求 | 狀態 |
+|---|---|---|---|---|---|
+| BI-FI-AR-001 | 正常 | 已過帳發票原始本位幣總額減已過帳信用與收款核銷；未分配收款不減 AR。 | U,I | REQ_F4117.6.3 | U 先紅後綠 |
+| BI-FI-AR-002 | 邊界 | 空來源為真實零；截止日含當日，前期為 `from-1`，跨年與閏日；decimal(19,4) 上限與溢位明確拒絕。 | U,I | REQ_F4117.6.3 | U 先紅後綠 |
+| BI-FI-AR-003 | 重複與衝突 | 重複發票或分配 ID、超額分配、缺 GL／來源身分、信用分配指向錯誤應收一律拒絕；新倒填過帳不改舊 manifest。 | U,I | REQ_F4117.6.3 | U 通過；I 倒填與缺來源通過；SQL 唯一鍵沿用 FI schema 測試 |
+| BI-FI-AR-004 | 部分結果 | 任一來源不完整時整張 AR 卡無數值；全來源完整而零筆時才顯示零。批次部分成功／略過不適用，唯讀擷取為原子操作。 | U,I,E | REQ_F4117.6.3 | U 先紅後綠 |
+| BI-FI-AR-005 | 權限 | 每次擷取與讀取重驗 FI 權限、公司、actor、角色及 scope；跨公司和 scope 外資料不可洩漏。 | I,E | REQ_F4117.6.3 | TODO |
+| BI-FI-AR-006 | 狀態與關聯 | Draft／Pending／回滾發票或分配不得納入；未核銷收款與非銷售收入不算 AR；信用與核銷須指向同公司已過帳應收。 | U,I | REQ_F4117.6.3 | U 通過；I Posted／unapplied 已驗，其他來源受 FI FK／CHECK 與 Snapshot 核對 |
+| BI-FI-AR-007 | 錯誤 | 非法日期 400，來源不完整 422，改篩選／過期 manifest 409；產品 HTTP 500、逾時呈三語錯誤及 traceId。 | U,I,E | REQ_F4117.6.3 | U 部分通過；I/E 待辦 |
+| BI-FI-AR-008 | 檔案 | 不適用：FI owner 來源只讀，無上傳或下載檔案。 | — | REQ_F4117.6.3 | N/A |
+
+FI owner SQL evidence (2026-12-02T21:26:32+08:00): `BI_FI_AR_009` proves an empty complete capture is durable, actor/date/permission/expiry bound, SHA checked and SQL immutable. `BI_FI_AR_010` proves Posted invoice gross 105, dated credit 21 and dated collection allocation 30 yield 105/84/54; a backdated credit changes a new capture but not the old manifest. `BI_FI_AR_011` proves a Posted GL invoice without FI AR source fails 422 and saves no manifest; narrower SYS scope is denied. Targeted real SQL 3/3; full integration 1548/1548. The FI owner is internal; BI HTTP/card/E2E cases remain WU-BI-003b.
 
 WU-BI-003a3a coverage (FI revenue calculation only; all SQL/HTTP/E2E cases above remain TODO):
 

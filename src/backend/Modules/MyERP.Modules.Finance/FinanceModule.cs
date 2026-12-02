@@ -24,6 +24,7 @@ public sealed class FinanceModule : IErpModule
         services.AddSingleton<IModuleDbModel, GlJournalDbModel>();
         services.AddSingleton<IModuleDbModel, SalesSourceDbModel>();
         services.AddSingleton<IModuleDbModel, FiRevenueManifestDbModel>();
+        services.AddSingleton<IModuleDbModel, FiOpenArManifestDbModel>();
         services.AddSingleton<IModuleDbModel, SalesInvoiceAccountMapDbModel>();
         services.AddSingleton<IModuleDbModel, PurchaseSourceDbModel>();
         services.AddSingleton<IModuleDbModel, PurchasePaymentDbModel>();
@@ -79,6 +80,7 @@ public sealed class FinanceModule : IErpModule
         services.AddScoped<GlReadService>();
         services.AddScoped<SalesSourceReadService>();
         services.AddScoped<IFinanceRevenueSource, FinanceRevenueSource>();
+        services.AddScoped<IFinanceOpenArSource, FinanceOpenArSource>();
         services.AddScoped<PurchaseSourceReadService>();
         services.AddScoped<GlPeriodCommandService>();
         services.AddScoped<SalesInvoiceAccountMapService>();
@@ -125,6 +127,7 @@ public sealed class FinancePermissions : IPermissionDefinitionProvider
         new PermissionDefinition(GlReadService.JournalViewPermission, FinanceModuleContracts.ModuleCode),
         new PermissionDefinition(SalesSourceReadService.ViewPermission, FinanceModuleContracts.ModuleCode),
         new PermissionDefinition(FinanceRevenueSource.ViewPermission, FinanceModuleContracts.ModuleCode),
+        new PermissionDefinition(FinanceOpenArSource.ViewPermission, FinanceModuleContracts.ModuleCode),
         new PermissionDefinition(PurchaseSourceReadService.ViewPermission, FinanceModuleContracts.ModuleCode),
         new PermissionDefinition(SalesInvoiceAccountMapService.ViewPermission, FinanceModuleContracts.ModuleCode),
         new PermissionDefinition(SalesInvoiceAccountMapService.EditPermission, FinanceModuleContracts.ModuleCode),

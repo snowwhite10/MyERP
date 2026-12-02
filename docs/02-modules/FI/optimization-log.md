@@ -1,5 +1,13 @@
 # FI optimization log
 
+## WU-BI-003a3c open AR owner review — 2026-12-02T21:05:55+08:00
+
+- Finding: current `ar_posted_receivable.open_base_amount` is mutable and cannot answer an old as-of date. Change: calculate saved original base gross less credit and collection allocations dated at or before the requested day from one Snapshot, then persist the exact set. Effect: later backdated postings appear only in a new capture; the old manifest remains stable.
+- Finding: credit and collection allocation tables can both issue numeric ID 1, and decimal source subtotals may overflow. Change: pure rule deduplicates `(kind, id)` and FI owner performs checked source-total addition, failing the whole result as incomplete. Unit regression and real SQL fixture preserve both paths.
+- Finding: FI receivables lack a historical branch/department/owner dimension. Change: narrower effective scopes fail 403, documented in ADR-245; actor, roles and scope are rebound on every manifest read. A future scoped KPI needs a persisted ownership dimension.
+- The first SQL fixture was rejected by the receipt-origin trigger because it seeded a receipt as partially unapplied. The fixture now starts fully unapplied as production posting requires; no product constraint or test expectation was weakened. The targeted test went red on this setup error and green after correction.
+- Verification: Debug build 0 warnings/errors; FI owner targeted real SQL 3/3, pure unit 5/5, all integration 1548/1548, Shared/DocGen/Architecture projects passed; official `myerp` migration Up and `myerp_test` Down/Up passed. SQL-backed isolated DocGen reported 0 Error/613 Warning. A full-solution rerun collided with an orphaned integration child from an earlier failed Architecture run; terminating both children and running the integration project alone yielded 1548/1548 without weakening tests.
+
 ## WU-FI-008c1 other payment list review — 2026-11-27T21:47:00+08:00
 
 - 首次截圖發現 1280px 視窗下欄名與缺對照原因逐字換行。改為表格內橫向捲動、固定日期與對照欄最小寬度，加入可見捲動提示；頁面本身不溢出，重截三語亮暗正常畫面檢查。

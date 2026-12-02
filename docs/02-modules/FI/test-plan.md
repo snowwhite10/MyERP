@@ -2806,3 +2806,12 @@ Scope check: PUR-008b1～b6 already implemented `POST /api/v1/pur/invoices/{id}/
 | PUR-POST-109 | Boundary (time precision) | Clock with 100 ns ticks (09:30:00.1234567): first POST response `postedAt` = saved `datetime2(6)` value 09:30:00.123456 = replay result. Red first (response kept .1234567, so FI-PUR-HTTP-001 replay comparison failed intermittently in the full run), then green after rounding down to microseconds. | I (SQL) | Pass |
 
 Not repeated here: anonymous 401／400 version／404 (PUR-POST-007), concurrent POST (PUR-POST-105～107), FI fault rollback after writes (FI-PUR-POST-012), UI (PUR-INV-UI-020～025, PUR-INV-REAL-007). File scenarios N/A. FI read API and trace screen remain with WU-FI-003c (FI-PUR-013 read side, FI-PUR-021／022).
+# WU-BI-003a3c FI open AR owner evidence (2026-12-02T21:05:55+08:00)
+
+| ID | Category | FI owner assertion | Level | Requirement | Status |
+|---|---|---|---|---|---|
+| BI-FI-AR-009 | Normal, boundary, permission, immutable | Empty complete Snapshot captures zero; saved row cannot UPDATE/DELETE; actor/date/permission/expiry are checked on read. | I | REQ_F4117.6.3, REQ_F4116.19.1 | PASS |
+| BI-FI-AR-010 | Normal, date, relation | Posted invoice, credit and settlement on three dates give 105/84/54 base AR; prior manifest remains fixed. | I | REQ_F4117.6.3 | PASS |
+| BI-FI-AR-011 | Incomplete, permission | Posted GL invoice without FI source returns 422 without manifest; effective Self scope is denied. | I | REQ_F4117.6.3 | PASS |
+
+Pure rule tests `FiOpenArKpiRulesTests` 5/5 cover exact gross arithmetic, empty/prior date, duplicates, missing journal, cross-company/currency, source state, zero exclusion and SQL-decimal overflow. No product HTTP, UI or file operation is delivered in this FI owner contract; BI-KPI-014/016 remain TODO for WU-BI-003b. The owner manifest uses REQ_DS43.230. See ADR-245 for the effective company-scope requirement.

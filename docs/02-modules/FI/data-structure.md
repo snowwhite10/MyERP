@@ -5,6 +5,26 @@ WU-FI-003c2 adds no table or migration. Interface 6.33 reads existing `ap_purcha
 | Requirement ID | Version | Table Name | Description | Author | Related REQ_F |
 |---|---|---|---|---|---|
 | REQ_DS43.229 | 1.0 | ar_revenue_manifest | This table stores an immutable, actor-bound, company-bound and interval-bound committed revenue source capture with its integrity digest and expiry. | Developer | REQ_F4117.6.1 |
+| REQ_DS43.230 | 1.0 | ar_open_manifest | This table stores an immutable, actor-bound, company-bound and as-of-date-bound FI open receivables source capture, including exact source JSON, SHA-256, source counts and expiry. | Developer | REQ_F4117.6.3, REQ_F4116.19.1 |
+
+WU-BI-003a3c adds `ar_open_manifest` through `Finance_OpenArManifest`. The FI Snapshot reader fixes Posted invoice principals, credit allocations and collection write-offs; it does not use today's mutable `open_base_amount` to reconstruct an old balance. SQL CHECK constraints require a valid owner, three-letter base currency, JSON and nonnegative counts; an UPDATE/DELETE trigger preserves the saved set. The `(company_id, expires_at)` index supports expiry cleanup. `created_by`, `created_at` and `version=1` are immutable. The manifest references FI source IDs inside its integrity-checked JSON; cross-module IDs remain scalar.
+
+```mermaid
+erDiagram
+    AR_POSTED_RECEIVABLE ||--o{ AR_OPEN_MANIFEST : captured_in
+    AR_CREDIT_ALLOCATION ||--o{ AR_OPEN_MANIFEST : captured_in
+    AR_COLLECTION_ALLOCATION ||--o{ AR_OPEN_MANIFEST : captured_in
+    AR_OPEN_MANIFEST {
+        bigint id PK
+        bigint company_id
+        bigint created_by
+        date as_of_date
+        char_3 base_currency
+        nvarchar_max rows_json
+        varchar_64 rows_sha256
+        datetimeoffset expires_at
+    }
+```
 
 WU-BI-003a3b adds `ar_revenue_manifest` through `Finance_RevenueManifest`. It is an FI owner table. The FI Contracts reader now saves and reloads a SQL Snapshot source set, checking linked GL evidence and rejecting an unmatched Posted journal. Source completeness and backdated credit were covered by targeted real-SQL tests; BI has no revenue API yet.
 
