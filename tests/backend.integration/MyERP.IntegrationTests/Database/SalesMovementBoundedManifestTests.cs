@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using System.Security.Cryptography;
 using System.Text;
+using System.Diagnostics;
 using MyERP.Modules.Sales.Application;
 using MyERP.Modules.Sales.Contracts;
 using MyERP.Modules.Sales.Domain;
@@ -55,6 +56,65 @@ public sealed class SalesMovementBoundedManifestTests(TestDatabase database)
             .CountAsync(x => x.CreatedBy == failedActor, Ct));
         Assert.Equal(0, await db.Set<SalesReportMovementRowRecord>()
             .CountAsync(x => x.CreatedBy == failedActor, Ct));
+    }
+
+    [Fact]
+    public async Task BI_SD_PERF_017_LegacyJsonManifestRemainsReadable()
+    {
+        await using var db = CreateDb();
+        var store = new SalesMovementManifestStore(db);
+        var original = new[] { Row(1), Row(2) };
+        var id = await store.SaveAsync(Binding, original, 7, Now, Now.AddMinutes(10), Ct);
+        var restored = await store.LoadAsync(Binding, id, Now.AddMinutes(1), Ct);
+        Assert.Equal(original, restored);
+        Assert.Equal(0, await db.Set<SalesReportMovementRowRecord>()
+            .CountAsync(x => x.ManifestId == id, Ct));
+    }
+
+    [Fact]
+    public async Task BI_SD_PERF_018_SourceFailureAfterFlushRollsBackHeaderAndRows()
+    {
+        await using var db = CreateDb();
+        var store = new SalesMovementManifestStore(db);
+        const long actor = 70018;
+        await Assert.ThrowsAsync<IOException>(() => store.SaveBoundedAsync(Binding, FailingRows(), actor,
+            Now, Now.AddMinutes(10), Ct));
+        Assert.Equal(0, await db.Set<SalesReportManifestRecord>()
+            .CountAsync(x => x.CreatedBy == actor, Ct));
+        Assert.Equal(0, await db.Set<SalesReportMovementRowRecord>()
+            .CountAsync(x => x.CreatedBy == actor, Ct));
+    }
+
+    [Fact]
+    public async Task BI_SD_PERF_019_HundredThousandRowsAreWrittenInBoundedBatches()
+    {
+        await using var db = CreateDb();
+        var store = new SalesMovementManifestStore(db);
+        const int count = 100_000;
+        var actor = Random.Shared.NextInt64(1, long.MaxValue);
+        var startBytes = GC.GetTotalAllocatedBytes(true);
+        var peakBytes = GC.GetTotalMemory(true);
+        var timer = Stopwatch.StartNew();
+        var id = await store.SaveBoundedAsync(Binding, MeasuredRows(count, async (processed, bytes) =>
+        {
+            peakBytes = Math.Max(peakBytes, bytes);
+            if (processed is 200 or 10_000 or 50_000 or 99_800)
+                Assert.Equal(processed, await db.Set<SalesReportMovementRowRecord>()
+                    .CountAsync(x => x.CreatedBy == actor, Ct));
+        }), actor, Now, Now.AddMinutes(10), Ct);
+        timer.Stop();
+        var manifest = await db.Set<SalesReportManifestRecord>().AsNoTracking()
+            .SingleAsync(x => x.Id == id, Ct);
+        Assert.Equal(count, manifest.TotalCount);
+        Assert.Equal(count, await db.Set<SalesReportMovementRowRecord>()
+            .CountAsync(x => x.ManifestId == id, Ct));
+        Assert.StartsWith("{\"storage\":\"rows-v1\"", manifest.RowsJson);
+        Assert.True(manifest.RowsJson.Length < 200);
+        Assert.True(timer.Elapsed < TimeSpan.FromMinutes(5),
+            $"100,000-row writer took {timer.Elapsed}.");
+        TestContext.Current.AddAttachment("BI_SD_PERF_019.txt",
+            $"rows={count}; elapsed={timer.Elapsed}; managedPeakBytes={peakBytes}; " +
+            $"allocatedBytes={GC.GetTotalAllocatedBytes(true) - startBytes}");
     }
 
     [Theory]
@@ -115,6 +175,30 @@ public sealed class SalesMovementBoundedManifestTests(TestDatabase database)
         for (var i = 1; i <= 201; i++) yield return Row(i);
         yield return Row(1);
         await Task.CompletedTask;
+    }
+
+    private static async IAsyncEnumerable<SalesDetailRow> FailingRows()
+    {
+        for (var i = 1; i <= 201; i++)
+        {
+            yield return Row(i);
+            if (i == 200) await Task.Yield();
+        }
+        throw new IOException("Injected source failure after the first flush.");
+    }
+
+    private static async IAsyncEnumerable<SalesDetailRow> MeasuredRows(int count,
+        Func<int, long, Task> observe)
+    {
+        for (var i = 1; i <= count; i++)
+        {
+            if (i > 1 && i % 200 == 1)
+            {
+                await observe(i - 1, GC.GetTotalMemory(false));
+                await Task.Yield();
+            }
+            yield return Row(i);
+        }
     }
 
     private static SalesDetailRow Row(int id) => new("Order", id, $"SO-{id}", Day, id, id, id,

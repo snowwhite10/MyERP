@@ -1,5 +1,13 @@
 # BI optimization log
 
+## 2026-12-03T06:42:55+08:00 — WU-BI-002a4p2b final review
+
+| Finding | Cause | Change and evidence | Remaining |
+|---|---|---|---|
+| A failed source read after one flushed batch could leave a partial set if the transaction boundary regressed. | The writer can flush many SQL batches before its final header. | Added SQL fault cases after the first batch and through the HTTP route. Both leave zero parent/child rows; HTTP returns 500 without a token. | Keep all source reads and writes inside the same Snapshot transaction. |
+| A new row header could break old JSON report tokens. | `LoadAsync` has two storage formats. | Added explicit old JSON round trip beside 0/200-row new format and five tamper variants. | p2c must preserve the same compatibility when moving totals and pages to SQL. |
+| Writer memory and latency at 100,000 rows were unmeasured. | Small fixtures cannot reveal full-array retention. | Real SQL persisted 100,000 rows in 1m 51s with isolated process managed peak 60.3 MiB. The first full-suite run failed an absolute 128 MiB heap assertion because `GC.GetTotalMemory` includes all concurrent tests (940,840,416 bytes). A subsequent `ChangeTracker` probe read zero because the writer buffers rows before EF AddRange. The final regression checks persisted counts at four batch boundaries, retains process heap and allocation measurements, and caps writer time at 5m. | This measures the writer only. `LoadAsync` still materializes every row and p2c owns end-to-end measurement. |
+
 ## 2026-12-03T03:22:16+08:00 — WU-BI-002a4p2b capture integration review (partial)
 
 - Issue: first-page movement reports still built four full source sets and a complete JSON manifest. The bounded writer was unreachable from the report route.

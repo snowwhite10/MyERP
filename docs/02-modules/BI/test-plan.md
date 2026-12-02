@@ -1,18 +1,18 @@
 # BI test plan
 
-### WU-BI-002a4p2b bounded capture, partial (REQ_F4117.2.2–4)
+### WU-BI-002a4p2b bounded capture (REQ_F4117.2.2–4)
 
 | ID | Class | Scenario and assertion | Level | Status |
 |---|---|---|---|---|
-| BI-SD-PERF-010 | Normal | Bounded writer saves 200 ordered rows; row-store reader returns identical rows and keeps the legacy reader compatible. HTTP first page persists all four sorted source kinds. | I | PASS for 200 new rows and four-source HTTP; legacy compatibility remains covered by existing report tests |
-| BI-SD-PERF-011 | Boundary | Zero rows and leap-day date persist; 100,000 streamed rows stay within measured memory/time limits. | I | Zero/leap day PASS; 100,000 remains TODO (p2c measures end-to-end memory) |
+| BI-SD-PERF-010 | Normal | Bounded writer saves 200 ordered rows; row-store reader returns identical rows and keeps the legacy reader compatible. HTTP first page persists all four sorted source kinds. | I | PASS: 0/200 rows, four-source HTTP, legacy JSON manifest read (017) |
+| BI-SD-PERF-011 | Boundary | Zero rows and leap-day date persist; 100,000 streamed rows stay within measured memory/time limits. | I | PASS isolated: 100,000 writer rows, 1m 51s, process managed peak 60.3 MiB. Regression checks persisted row counts at 200/10,000/50,000/99,800 boundaries before the next source row and caps writer time at 5m; process-wide heap is diagnostic, not a full-suite limit. End-to-end 100,000-row response remains p2c. |
 | BI-SD-PERF-012 | Duplicate/conflict | Duplicate source key rejects a later batch and rolls back all rows and manifest; tampered row JSON rejects the saved set. | I | PASS |
-| BI-SD-PERF-013 | Partial result | A write failure never exposes a partial manifest or token. | I | Owned-transaction rollback PASS; normal service token is signed after commit, fault injection TODO |
-| BI-SD-PERF-014 | Permission | Changed company or actor/scope digest cannot load a saved set; narrowed scope and changed permission fail at authorised HTTP layer. | I | Store binding PASS; HTTP TODO |
-| BI-SD-PERF-015 | State/relation | Only approved orders and posted delivery, return and invoice rows join the same snapshot; backdated posting does not change saved rows. | I | Four-source HTTP PASS; saved-set backdate reuse is covered by existing movement HTTP tests, additional capture boundary TODO |
-| BI-SD-PERF-016 | Error/file/UI | Damaged header, ordinal, row count, row SHA and column mismatch reject; invalid token 400, expired/corrupt token 409. File/UI scenarios do not apply to this storage-only slice. | I | Header/ordinal/count/SHA/column tests PASS in backend full run; HTTP error mapping remains TODO |
+| BI-SD-PERF-013 | Partial result | A write failure never exposes a partial manifest or token. | I | PASS: 018 throws after first 200-row flush and rolls back; 020 injects SQL row insert failure through HTTP, returns 500 with no token or saved rows. |
+| BI-SD-PERF-014 | Permission | Changed company or actor/scope digest cannot load a saved set; narrowed scope and changed permission fail at authorised HTTP layer. | I | PASS: store binding and HTTP 014 reject other actor, foreign company, changed scope and role; permission removal returns 403. |
+| BI-SD-PERF-015 | State/relation | Only approved orders and posted delivery, return and invoice rows join the same snapshot; backdated posting does not change saved rows. | I | PASS: four-source HTTP 002 and frozen source HTTP 014 retain old saved rows after a later posting; new first page sees the later row. |
+| BI-SD-PERF-016 | Error/file/UI | Damaged header, ordinal, row count, row SHA and column mismatch reject; invalid token 400, expired/corrupt token 409. File/UI scenarios do not apply to this storage-only slice. | I | PASS: all five tamper variants and HTTP token/manifest outcomes. No file or UI in this slice. |
 
-The source queries sort before projecting into detail DTOs because EF cannot translate sorting a projected record's properties. The four streams are merged in managed code while the writer flushes at most 200 rows at a time. The response still loads the saved set into memory; p2c must replace that with SQL-side totals and pages before claiming end-to-end bounded memory. The five tamper variants passed the backend full run (4411/4411). No file, edit, soft-delete or batch partial-success path exists for this read-only report.
+The source queries sort before projecting into detail DTOs because EF cannot translate sorting a projected record's properties. The four streams are merged in managed code while the writer flushes at most 200 rows at a time. The response still loads the saved set into memory; p2c must replace that with SQL-side totals and pages before claiming end-to-end bounded memory. No file, edit, soft-delete or batch partial-success path exists for this read-only report. Traceability: REQ_F4117.2.2–4 → BR-BI-014, 017–019 → BI-SD-PERF-010–020, BI_SD_MOVE_002 and BI_SD_FREEZE_014.
 
 ## WU-BI-002c3 sales tracking BI facade (REQ_F4117.2.1)
 

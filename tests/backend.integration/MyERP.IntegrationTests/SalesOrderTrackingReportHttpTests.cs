@@ -196,6 +196,11 @@ public sealed class SalesOrderTrackingReportHttpTests(TestDatabase database) : I
         var next = detail.GetProperty("nextToken").GetString()!;
         Assert.False(string.IsNullOrWhiteSpace(source));
         Assert.False(string.IsNullOrWhiteSpace(next));
+        var foreignCompany = await NewCompanyAsync();
+        await GrantAsync(actor, foreignCompany, DataScope.Company, "SAL.REPORT.VIEW");
+        Assert.Equal(HttpStatusCode.BadRequest, (await SendAsync(http,
+            "/api/v1/sal/reports/sales-detail" + path + "&continuationToken=" + Uri.EscapeDataString(next),
+            bearer, foreignCompany)).StatusCode);
         await AddAsync("EUR", 3);
         var second = await ReadAsync("sales-detail", "&continuationToken=" + Uri.EscapeDataString(next));
         Assert.Equal(2, second.GetProperty("totalCount").GetInt64());
@@ -252,6 +257,16 @@ public sealed class SalesOrderTrackingReportHttpTests(TestDatabase database) : I
                 $"UPDATE dbo.sal_report_manifest SET rows_sha256 = REPLICATE('0', 64) WHERE company_id = {company} AND report_kind = 'SalesDetail' AND expires_at > '2020-01-02'", Ct);
         Assert.Equal(HttpStatusCode.Conflict, (await SendAsync(http,
             "/api/v1/sal/reports/sales-detail" + path + "&continuationToken=" + Uri.EscapeDataString(intactToken),
+            bearer, company)).StatusCode);
+        var afterCorruption = await ReadAsync("sales-detail");
+        var roleToken = afterCorruption.GetProperty("nextToken").GetString()!;
+        await GrantAsync(actor, company, DataScope.Self, "SAL.ORDER.VIEW");
+        Assert.Equal(HttpStatusCode.Forbidden, (await SendAsync(http,
+            "/api/v1/sal/reports/sales-detail" + path + "&continuationToken=" + Uri.EscapeDataString(roleToken),
+            bearer, company)).StatusCode);
+        await GrantAsync(actor, company, DataScope.Self, "SAL.REPORT.VIEW");
+        Assert.Equal(HttpStatusCode.BadRequest, (await SendAsync(http,
+            "/api/v1/sal/reports/sales-detail" + path + "&continuationToken=" + Uri.EscapeDataString(roleToken),
             bearer, company)).StatusCode);
     }
 
@@ -702,6 +717,58 @@ public sealed class SalesOrderTrackingReportHttpTests(TestDatabase database) : I
         var februaryRows = (await february.Content.ReadFromJsonAsync<JsonElement>(Ct)).GetProperty("items");
         Assert.Equal("Delivery", Assert.Single(februaryRows.EnumerateArray()).GetProperty("sourceType").GetString());
         Assert.Equal(before, await SavedVersionsAsync(company, orderId));
+    }
+
+    [Fact]
+    public async Task BI_SD_PERF_020_FailedCaptureReturnsNoTokenOrPartialManifest()
+    {
+        var company = await NewCompanyAsync();
+        using var http = factory.CreateClient();
+        var (actor, bearer) = await CreateUserAsync(http);
+        await GrantAsync(actor, company, DataScope.Company, "SAL.REPORT.VIEW");
+        await using (var db = Context(company))
+        {
+            var order = new SalesOrder { CompanyId = company,
+                DocumentNo = "SO-" + Guid.NewGuid().ToString("N")[..16], CustomerId = 1,
+                CustomerCode = "C1", CustomerName = "Customer", BusinessDate = new DateOnly(2028, 2, 29),
+                CurrencyCode = "TWD", BaseCurrencyCode = "TWD", ExchangeRate = 1m, OwnerUserId = actor };
+            db.Add(order);
+            await db.SaveChangesAsync(Ct);
+            db.Add(new SalesOrderLine { CompanyId = company, OrderId = order.Id, LineNo = 1,
+                ItemId = 1, ItemCode = "SKU1", ItemName = "Widget", Quantity = 1m,
+                TaxRateId = 1, UnitPrice = 1m, OriginalNet = 1m, OriginalGross = 1m,
+                BaseNet = 1m, BaseGross = 1m });
+            await db.SaveChangesAsync(Ct);
+            order.Status = SalesOrderStatus.Approved;
+            await db.SaveChangesAsync(Ct);
+        }
+        var trigger = "tr_bi_sd_fault_" + Guid.NewGuid().ToString("N");
+        await using var admin = Context(company);
+        // DDL identifiers cannot be SQL parameters. The name is generated solely from a GUID;
+        // company is a positive database-generated bigint, never user-supplied SQL text.
+#pragma warning disable EF1002, EF1003
+        await admin.Database.ExecuteSqlRawAsync($"CREATE TRIGGER dbo.[{trigger}] ON dbo.sal_report_movement_row " +
+            $"AFTER INSERT AS BEGIN IF EXISTS (SELECT 1 FROM inserted WHERE company_id = {company}) " +
+            "THROW 51001, 'Injected SD manifest row failure', 1; END", Ct);
+        try
+        {
+            var response = await SendAsync(http,
+                "/api/v1/sal/reports/sales-detail?from=2028-02-29&through=2028-02-29&pageSize=1",
+                bearer, company);
+            Assert.Equal(HttpStatusCode.InternalServerError, response.StatusCode);
+            var body = await response.Content.ReadAsStringAsync(Ct);
+            Assert.DoesNotContain("nextToken", body, StringComparison.OrdinalIgnoreCase);
+            Assert.DoesNotContain("sourceSetToken", body, StringComparison.OrdinalIgnoreCase);
+            Assert.Equal(0, await admin.Set<SalesReportManifestRecord>()
+                .CountAsync(x => x.CompanyId == company && x.CreatedBy == actor, Ct));
+            Assert.Equal(0, await admin.Set<SalesReportMovementRowRecord>()
+                .CountAsync(x => x.CompanyId == company && x.CreatedBy == actor, Ct));
+        }
+        finally
+        {
+            await admin.Database.ExecuteSqlRawAsync($"DROP TRIGGER dbo.[{trigger}]", CancellationToken.None);
+        }
+#pragma warning restore EF1002, EF1003
     }
 
     private async Task<string> SavedVersionsAsync(long company, long orderId)

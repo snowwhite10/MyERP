@@ -4,9 +4,9 @@
     "status":  "IN_PROGRESS",
     "phase":  "P1",
     "currentModule":  "BI",
-    "currentWorkUnit":  "WU-BI-002a4p2b",
-    "lastCompletedWorkUnit":  "WU-BI-002a4p2a",
-    "nextAction":  "續做 WU-BI-002a4p2b：四來源 SQL 排序串流已接 200 行 writer，真實 HTTP 四來源與後端全量 4411/4411 通過。先寫失敗測試補服務層故障注入回滾且無 token、跨公司／角色／scope 變更與倒填後舊 token 固定、100,000 行擷取的峰值記憶體和耗時；驗新舊 manifest 相容及完整性後結清 p2b。回應仍完整 LoadAsync；SQL 端計數／聚合／分頁與端到端有界記憶體歸 WU-BI-002a4p2c。003a2／002b2 等 deferred 項不得單獨挑補驗。",
+    "currentWorkUnit":  "WU-BI-002a4p2c",
+    "lastCompletedWorkUnit":  "WU-BI-002a4p2b",
+    "nextAction":  "執行 WU-BI-002a4p2c：先寫真實 SQL／HTTP 失敗測試，要求三視圖只從保存的 SD 行表做完整計數、幣別與物料／客戶聚合、穩定分頁；保留舊 JSON manifest 與同一 sourceSetToken 及各視圖獨立 nextToken。接著將回應移除全量 LoadAsync，量測 100,000 行端到端記憶體／耗時與對帳、跨公司／角色／scope、倒填後舊 token；完成後跑後端全量與文件一致性。003a2／002b2 等 deferred 項不得單獨挑補驗。",
     "modules":  {
                     "SYS":  "DONE",
                     "MD":  "DONE",
@@ -235,5 +235,5 @@
                      "consecutiveRoundsWithoutIdea":  0
                  },
     "lastSuccessfulPush":  "2026-12-03T03:31:50+08:00",
-    "updatedAt":  "2026-12-03T03:31:50+08:00"
+    "updatedAt":  "2026-12-03T07:06:44+08:00"
 }
