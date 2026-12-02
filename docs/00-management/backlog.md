@@ -418,7 +418,11 @@
 | WU-BI-002c2 | BI/PUR | 採購明細與按物料／供應商匯總 BI 受權 HTTP facade：三視圖只調 PUR 固定來源契約，雙權限及跨視圖 token | P1 | 部分完成（全量驗證 SKIP） | 002a5c | 2026-12-02T15:35:29+08:00：三視圖 facade 與定向真實 SQL／HTTP 1/1 通過；Shared、DocGen、Architecture 通過。後端全量中記憶體降至 2.320 GiB，依資源規則延後；不得單獨挑補驗。 |
 | WU-BI-002c3 | BI/SD | 銷售訂單追蹤 BI 受權 HTTP facade：只調 SD 已驗固定來源契約，雙權限、公司／範圍、Swagger 與真實 SQL／HTTP | P1 | 部分完成（驗證 SKIP） | 002a5d2 | 2026-12-02T15:43:10+08:00：BI 路由與雙權限、受權 HTTP 測試及文件已寫，Debug 建置 0 警告；唯一 SQL 守衛 PASS，定向測試啟動後記憶體降至 2.199 GiB，依規則停止並列入 deferredVerifications，不得單獨挑補驗。 |
 | WU-BI-003d | BI | 細化儀表板 KPI 的來源、截止、權限與完整測試情境 | P1 | DONE | BI-002d、FI／PUR／SD／INV 設計基線 | REQ_F4117.6.1～4、BR-BI-020～025、BI-KPI-001～017；純設計，現有首頁數字仍是示範值，無產品驗收。 |
-| WU-BI-003a | BI/FI/SD/INV | 先寫真實 SQL 紅燈，再交付 FI／SD／INV 四項 KPI owner 唯讀來源與已提交截止 | P1 | TODO | 003d、FI-004a、SD-003a、INV-017、SQL 服務 | 依 owner 分割小單元；真實 SQL 證明收入／AR、首核訂單、低庫存來源及跨頁穩定集合。 |
+| WU-BI-003a | BI/FI/SD/INV | 先寫真實 SQL 紅燈，再交付 FI／SD／INV 四項 KPI owner 唯讀來源與已提交截止 | P1 | 已拆分 | 003d、FI-004a、SD-003a、INV-017、SQL 服務 | 2026-12-02 拆 003a1 首核持久證據、003a2 SD owner 讀取、003a3 FI 收入／AR、003a4 INV 低庫存；父項不計完成數。 |
+| WU-BI-003a1 | BI/SD | SD 訂單首次核准時間持久證據：同交易寫入、舊資料回填、不可改寫，先紅後綠驗證 | P1 | 部分完成（全量驗證 SKIP） | 003d、SD-003a | 2026-12-02T16:06:34+08:00：欄位／migration／兩條核准路徑與不可改寫 trigger 已落地；定向真實 SQL 11/11、Debug 建置 0 警告。全量期間可用記憶體降至 2.458 GiB 已停止；正式庫 migration、帶資料回填／Down-Up 與全量待 BI 收尾補驗，不得單獨挑補驗。 |
+| WU-BI-003a2 | BI/SD | SD owner 訂單 KPI 唯讀來源：首次核准日期、固定集合、公司／scope／權限、比較區間與截止 | P1 | TODO | 003a1 | 真實 SQL 必測空集合、重複核准、倒填、篩選、跨公司及過期集合。 |
+| WU-BI-003a3 | BI/FI | FI owner 已過帳收入與開放 AR KPI 來源 | P1 | TODO | 003d、FI-004a | 兩項數值按 FI owner 來源與截止。 |
+| WU-BI-003a4 | BI/INV | INV owner 低庫存 KPI 來源 | P1 | TODO | 003d、INV-017 | 按已過帳現存量與正數安全庫存門檻。 |
 | WU-BI-003b | BI | 儀表板受權 HTTP、三語亮暗 KPI 卡、各 owner 截止與缺來源狀態 Playwright QA | P1 | TODO | 003a | 實作時分配 REQ_IO_A7；不得把目前首頁示範常數當作真實數據，畫面與已保存來源雙斷言。 |
 | WU-BI-004d | BI | 比較、鑽取與排程報表的需求、owner 截止、權限、交付邊界及完整情境設計 | P1 | DONE | BI-000d／002d／003d 設計基線 | REQ_F4117.7.1～5、BR-BI-026～034、BI-ADV-001～023；純設計，無排程表、背景工作、端點、畫面或產品驗收。 |
 | WU-BI-004a | BI | 真實 SQL 紅燈後，實作同來源兩期間比較及按聚合鍵鑽取的 owner 契約與固定來源集合 | P2 | TODO | 004d、BI-001a／002a／002b、SQL 服務 | 先依已落地 owner 各拆小；兩期間各有獨立 manifest，明細與聚合、權限、倒填提交及總額必驗。 |

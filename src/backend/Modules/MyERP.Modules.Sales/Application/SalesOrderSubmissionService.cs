@@ -68,6 +68,7 @@ public sealed class SalesOrderSubmissionService(MyErpDbContext db, SalesActionAc
                     ? SalesOrderAction.SubmitApproved
                     : SalesOrderAction.SubmitPending, false);
             order.ApprovedAt = order.Status == SalesOrderStatus.Approved ? clock.LocalNow : null;
+            order.FirstApprovedAt ??= order.ApprovedAt;
             var evidence = decision.IsOverride ? Evidence(order, version, approval.InstanceId, decision) : null;
             if (evidence is not null) db.Add(evidence);
             await db.SaveChangesAsync(token);

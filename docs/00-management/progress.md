@@ -23,6 +23,8 @@
 
 ## 進行中
 
+- 2026-12-02T16:06:34+08:00 WU-BI-003a1 部分完成、全量驗證 SKIP：承接上一輪 16 個未提交變更，完成 SD 訂單 `first_approved_at`、舊 `approved_at` migration 回填、兩條核准路徑同交易寫入及 SQL 不可改寫 trigger。補強零步驟、SYS 最終核准、SQL 清空／改寫拒絕斷言；定向真實 SQL 11/11、Debug 建置 0 警告／錯誤，DocGen／Shared／Architecture 全通過。唯一記憶體守衛 PASS（4.740／4.733／4.746 GiB），全量整合測試期間降至 2.458 GiB 而停止；正式 `myerp` migration、帶資料回填／Down-Up、後端全量列入 deferredVerifications。下一輪做不依賴此待驗證結果的 WU-BI-003a3。
+
 - 2026-12-02T15:43:10+08:00 WU-BI-002c3 部分完成、驗證 SKIP：新增 `GET /api/v1/bi/reports/sales-order-tracking`，每頁要求 BI.SALES_REPORT.VIEW 與 SAL.REPORT.VIEW，原樣委派 SD 已提交固定來源追蹤契約；定向真實 SQL／HTTP 測試已寫，含雙權限、跨公司、跨頁倒填、篩選與 scope。Debug 建置 0 警告／錯誤。唯一記憶體守衛 PASS（5.329／5.330／5.318 GiB），但定向測試啟動後可用量降至 2.199 GiB，依規則停止並延後驗證；下一輪選不依賴 deferred 的 BI KPI owner 單元。
 
 - 2026-12-02T15:35:29+08:00 WU-BI-002c2 部分完成、全量驗證 SKIP：接續上一輪九個未提交檔案，完成採購明細、按物料及供應商匯總三條 BI 受權 HTTP 路由。每條均要求 BI 與 PUR VIEW，將查詢原樣交給 PUR 固定來源契約；真實 SQL／HTTP 定向 1/1 通過，涵蓋共同 sourceSetToken、跨視圖 nextToken 拒絕、倒填、雙權限、跨公司、換 actor 及 SYS 範圍。唯一記憶體守衛 PASS（4.785／4.777／4.766 GiB），後端全量的 Shared、DocGen、Architecture 通過；整合測試期間記憶體降至 2.320 GiB，停止並列入 deferredVerifications。下輪選其他不依賴補驗的 BI 單元。

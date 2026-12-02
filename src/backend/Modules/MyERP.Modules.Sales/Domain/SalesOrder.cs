@@ -35,6 +35,7 @@ public sealed class SalesOrder : BusinessEntity, ISoftDeletable, IDataScopedEnti
     public string? Remark { get; set; }
     public long? ApprovalInstanceId { get; set; }
     public DateTime? ApprovedAt { get; set; }
+    public DateTime? FirstApprovedAt { get; set; }
     public bool IsDeleted { get; set; }
     public DateTime? DeletedAt { get; set; }
     public List<SalesOrderLine> Lines { get; } = [];

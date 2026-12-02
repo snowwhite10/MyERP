@@ -322,3 +322,6 @@ WU-SD-008b3b2b (2026-11-24, ADR-197): `GET /api/v1/sal/returns/source-orders/{or
 ## WU-BI-002a4 SD-owned sales report reads
 
 `GET /api/v1/sal/reports/sales-detail`, `/summary-by-product` and `/summary-by-client` expose `ISalesReportSource` under `SAL.REPORT.VIEW`. Required `from` and `through` are inclusive and limited to 366 days; optional positive `customerId` and `itemId`, `page` ≥ 1 and `pageSize` 1–200. `sort` is rejected. Scope follows the saved order owner, branch and department. Approved order lines and Posted delivery, return and invoice lines are separate source kinds, each filtered on its own business date. Delivery amounts are null; original-currency order, return and invoice amounts are separate. All counts, currency totals and rows use one SQL Snapshot. See BI/api.md for response shapes and future manifest/UI work.
+# WU-BI-003a1 first approval evidence
+
+The existing order submit and SYS approval APIs keep their request and response contracts. SD writes `first_approved_at` inside each first Approved transition. The internal KPI owner read, its cutoff and authorization contract are WU-BI-003a2; this slice adds no HTTP route.

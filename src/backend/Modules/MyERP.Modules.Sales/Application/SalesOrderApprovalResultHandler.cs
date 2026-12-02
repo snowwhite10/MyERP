@@ -65,6 +65,7 @@ public sealed class SalesOrderApprovalResultHandler(MyErpDbContext db, Func<Sale
                     SalesCreditDecisionStage.FinalApproval));
             order.Status = SalesOrderLifecycle.Next(order.Status, SalesOrderAction.Approve, false);
             order.ApprovedAt = clock.LocalNow;
+            order.FirstApprovedAt ??= order.ApprovedAt;
         }
         else
         {

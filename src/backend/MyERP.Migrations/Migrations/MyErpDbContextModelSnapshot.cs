@@ -11442,6 +11442,10 @@ namespace MyERP.Migrations.Migrations
                         .HasColumnType("decimal(19,8)")
                         .HasColumnName("exchange_rate");
 
+                    b.Property<DateTime?>("FirstApprovedAt")
+                        .HasColumnType("datetime2(6)")
+                        .HasColumnName("first_approved_at");
+
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("bit")
                         .HasColumnName("is_deleted");

@@ -2014,3 +2014,11 @@ Result: 3/3 real (first run found the zero-step submit answers version 3, not 2 
 |---|---|---|---|---|
 | SD-DEL-TEST-LEAK-001 | 正常／邊界 | 出貨修改頁查詢指定批號及無儲位的批號，測試收到各 HTTP 請求後回應，斷言選項確實到達畫面；出貨服務查詢空白關鍵字／無儲位，斷言查詢參數與回應。全量 `ng test` 不能有未處理 `TimeoutError`，exit 0。 | U | REQ_F4112.3、既有 SD 出貨修改頁及服務測試；`delivery-edit-page.spec.ts`、`delivery.service.spec.ts` |
 | — | 其他情境不適用 | 重複／衝突、部分結果、權限、單據狀態、關聯、400／409／422／500 與檔案：本單元僅修測試 HTTP 請求收尾，產品行為與既有功能情境無變更；原功能測試仍由 SD 出貨各節覆蓋。 | — | — |
+
+### WU-BI-003a1 首次核准時間來源
+
+| ID | 類別 | 情境與斷言 | 層級 | 追溯 | 結果 |
+|---|---|---|---|---|---|
+| SD-KPI-APPROVAL-001 | 正常／狀態 | 零步驟及 SYS 最終核准在同一交易寫 `first_approved_at`；Pending／Rejected 保持 null。 | I | REQ_F4112.2.4, REQ_F4117.6.2 | PASS（SalesOrderSubmissionTransactionTests 11/11） |
+| SD-KPI-APPROVAL-002 | 重複／衝突 | 已有首次核准時間時，直接 SQL 清空或改寫由 trigger 拒絕；舊 `approved_at` 回填一次，不以單據業務日代替。 | I | REQ_F4117.6.2, REQ_DS43.172 | 清空／改寫拒絕 PASS；帶資料 migration 回填／Down-Up 因記憶體不足 SKIP，待 BI 收尾補驗 |
+| SD-KPI-APPROVAL-003 | 邊界／部分結果／權限／關聯／錯誤／檔案 | 本切片只有內部核准持久欄位，沒有批次、檔案、獨立 API 或 UI；日期區間、公司與 SYS 範圍、空集合、歷史證據缺失及 400／403／409／422 在 003a2 SD owner KPI 讀取單元逐項驗證。 | I | REQ_F4117.6.2 | N/A（本切片） |
