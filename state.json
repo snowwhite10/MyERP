@@ -5,8 +5,8 @@
     "phase":  "P1",
     "currentModule":  "BI",
     "currentWorkUnit":  "WU-BI-002a4p1",
-    "lastCompletedWorkUnit":  "WU-BI-003a4",
-    "nextAction":  "續做 WU-BI-002a4p1：在現有逐行讀取／原地排序改動上，先重跑後端全量（dotnet test --solution src/backend/MyERP.sln -c Debug --no-build --max-threads 2）；若 FI 建帳 500 再現，按 diagnosing-bugs 查實際 SQL／HTTP 原因並修復或記錄，通過後審查與結清 p1。其後另輪做 WU-BI-002a4p2：先寫真實 SQL 紅燈和 100,000 來源行邊界，再實作 SQL 計數、幣別合計、物料／客戶分組及有界 manifest 擷取。003a2／002b2 等依賴 deferred 項不得單獨挑補驗。",
+    "lastCompletedWorkUnit":  "WU-BI-002a4p1",
+    "nextAction":  "執行 WU-BI-002a4p2：先寫真實 SQL 紅燈和 100,000 來源行邊界，再在同一 Snapshot 內實作 SQL 端完整來源計數、按幣別合計、按物料／客戶分組、分頁及有界 manifest 擷取，維持三視圖共用固定 token 的既有契約；量測記憶體／耗時／對帳與權限。若超過一輪，先依 backlog 拆小並提交可驗切片。003a2／002b2 等依賴 deferred 項不得單獨挑補驗。",
     "modules":  {
                     "SYS":  "DONE",
                     "MD":  "DONE",
@@ -96,7 +96,7 @@
                              "WU-BI-002c1":  0,
                              "WU-BI-002c2":  0,
                              "WU-BI-003a1":  0,
-                             "WU-BI-002a4p1":  1
+                             "WU-BI-002a4p1":  0
                          },
     "blockedWorkUnits":  [
                              "WU-P0-015",
@@ -235,5 +235,5 @@
                      "consecutiveRoundsWithoutIdea":  0
                  },
     "lastSuccessfulPush":  "2026-12-03T02:03:09+08:00",
-    "updatedAt":  "2026-12-03T02:03:09+08:00"
+    "updatedAt":  "2026-12-03T02:27:14+08:00"
 }

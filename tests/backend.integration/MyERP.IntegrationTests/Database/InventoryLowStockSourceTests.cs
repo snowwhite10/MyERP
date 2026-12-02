@@ -153,15 +153,15 @@ public sealed class InventoryLowStockSourceTests(TestDatabase database)
 
         var original = await db.Set<InventoryLowStockManifestRecord>().AsNoTracking()
             .SingleAsync(x => x.Id == empty.ManifestId, token);
-        db.Set<InventoryLowStockManifestRecord>().Add(new InventoryLowStockManifestRecord
+        var corrupt = new InventoryLowStockManifestRecord
         {
             CompanyId = company, CreatedBy = 7, CreatedAt = Now, ActorScopeDigest = original.ActorScopeDigest,
             AsOfDate = Day, ExpiresAt = original.ExpiresAt, RowsJson = original.RowsJson,
             RowsSha256 = new string('0', 64), ThresholdCount = 0, MovementCount = 0, LowCount = 0
-        });
+        };
+        db.Set<InventoryLowStockManifestRecord>().Add(corrupt);
         await db.SaveChangesAsync(token);
-        var forgedId = db.Set<InventoryLowStockManifestRecord>().Local.Single(x => x.RowsSha256[0] == '0').Id;
-        var failure = await Assert.ThrowsAsync<BusinessRuleException>(() => owner.ReadAsync(forgedId, Day, null, token));
+        var failure = await Assert.ThrowsAsync<BusinessRuleException>(() => owner.ReadAsync(corrupt.Id, Day, null, token));
         Assert.Equal("INV.LOW_STOCK.SOURCE_INCOMPLETE", failure.ErrorCode);
     }
 

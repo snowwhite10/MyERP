@@ -56,6 +56,8 @@ Traceability: REQ_F4117.1.1 → BR-BI-012–13,017–19 → BI-PUR-BI-001–006.
 
 This allocation-only slice does not change the API contract or add a new requirement ID. It preserves the existing complete-set manifest. 002a4p2 must prove lower peak memory at 100,000 rows and move count, currency totals and both group computations into SQL without changing saved-set semantics.
 
+2026-12-03T02:27:14+08:00 completion: Debug build 0 warnings/errors; BI-SD-PERF-001/003 directed real SQL 2/2; full backend retry 4401/4401. The first full run exposed an unrelated flaky INV corrupt-manifest test selector; the selector now uses the created record ID, and its original corruption assertion passes 1/1. SQL aggregation and 100,000-row pressure remain scoped to 002a4p2.
+
 | ID | Class | Scenario and assertion | Level | Status |
 |---|---|---|---|---|
 | BI-SD-FREEZE-014 | Normal/conflict | Detail pages and product/client groups share exactly the saved four-kind source; a backdated new commit appears only in a new source set. Full currency totals and source links reconcile on every page. | I | Core 1/1 red→green; extended four-source test and final extra assertions deferred after memory fell below 2.5 GiB |
