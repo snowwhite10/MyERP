@@ -1,5 +1,9 @@
 # BI optimization log
 
+## 2026-12-02 WU-BI-003a3a FI revenue calculation
+
+Review: The first pass used a single checked decimal sum and rejected malformed eligible evidence. Review confirmed the sign comes from saved FI source classification; tax, cash and other journals cannot enter the sum. A pure calculation does not verify SQL completeness, actor authority or manifest expiry, so those remain explicit 003a3b acceptance gates. The focused tests passed 4/4 after the initial missing-type compile failure. No database or product route changed.
+
 ## 2026-12-02T15:43:10+08:00 WU-BI-002c3 sales tracking facade
 
 - Review: The BI route must not open SD tables or reconstruct tracking quantities. It accepts and returns the SD owner contract unchanged; the controller has only two permission attributes and a single owner call. This keeps saved source-set, actor and scope checks in one place.

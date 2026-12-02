@@ -1,5 +1,7 @@
 # BI API design
 
+WU-BI-003a3a adds only FI domain calculation `FiRevenueKpiRules.Calculate`; it registers no route or owner read contract. FI SQL source capture, durable cutoff, permissions and BI facade remain WU-BI-003a3b. Open AR remains WU-BI-003a3c.
+
 ## WU-BI-002c2 implemented purchase movement facades
 
 ## WU-BI-002c1 implemented purchase tracking facade

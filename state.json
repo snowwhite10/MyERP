@@ -4,9 +4,9 @@
     "status":  "IN_PROGRESS",
     "phase":  "P1",
     "currentModule":  "BI",
-    "currentWorkUnit":  "WU-BI-003a1",
-    "lastCompletedWorkUnit":  "WU-BI-002a5d2",
-    "nextAction":  "做 WU-BI-003a3：FI owner 已過帳收入與開放 AR KPI 來源，先按 backlog 與 BI 設計細化可完成切片；WU-BI-003a1 全量、正式庫 migration 與帶資料回填／Down-Up 已列 deferredVerifications，不得單獨挑補驗。003a2 依賴 003a1，待 BI 收尾補驗後接續。其他 BI／FI deferred 同理。",
+    "currentWorkUnit":  "WU-BI-003a3a",
+    "lastCompletedWorkUnit":  "WU-BI-003a3a",
+    "nextAction":  "做 WU-BI-003a3b：FI owner 已過帳收入持久固定來源集合、受權 Contracts 讀取與真實 SQL；使用 003a3a 純計算規則，先寫 SQL 紅燈，驗提交截止／倒填／公司／actor／scope／權限／來源完整性。003a1 與其他 deferred 驗證不得單獨挑補驗；003a2 待 003a1 補驗後接續。",
     "modules":  {
                     "SYS":  "DONE",
                     "MD":  "DONE",
@@ -26,7 +26,7 @@
                 },
     "idCounters":  {
                        "REQ_DS43":  228,
-                       "ADR":  243,
+                       "ADR":  244,
                        "nextSrsModuleNo":  17
                    },
     "workUnitAttempts":  {
@@ -234,5 +234,5 @@
                      "consecutiveRoundsWithoutIdea":  0
                  },
     "lastSuccessfulPush":  "2026-12-02T16:07:58+08:00",
-    "updatedAt":  "2026-12-02T16:07:58+08:00"
+    "updatedAt":  "2026-12-02T16:12:57+08:00"
 }

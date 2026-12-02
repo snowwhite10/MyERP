@@ -213,6 +213,16 @@ The E2E and UI assertions in BI-OPS-002,007–21 remain TODO until WU-BI-002c. E
 | BI-KPI-016 | UI/read | Three languages, light/dark, loading, empty, denied, unavailable, incomplete, expired and success show correct unit/date/cutoff and no false success toast. | E | REQ_F4117.6.1–4 | TODO |
 | BI-KPI-017 | Read/audit | Repeat and comparison reads change no FI/SD/INV/GL/workflow/business audit rows, counts or versions. | I,E | REQ_F4117.6.1–4 | TODO |
 
+WU-BI-003a3a coverage (FI revenue calculation only; all SQL/HTTP/E2E cases above remain TODO):
+
+| ID | Class | Scenario and assertion | Level | Requirement | Status |
+|---|---|---|---|---|
+| BI-KPI-FI-001 | Normal/state | Posted invoice less credit uses saved base net, excludes receipt, other journal and non-Posted row. | U | REQ_F4117.6.1 | PASS |
+| BI-KPI-FI-002 | Boundary/partial | Empty set is genuine zero; credit-only result stays negative; out-of-range and after-cutoff rows excluded; decimal is exact. | U | REQ_F4117.6.1 | PASS |
+| BI-KPI-FI-003 | Duplicate/relation | Duplicate eligible source, missing journal, foreign company or currency fails incomplete. | U | REQ_F4117.6.1 | PASS |
+| BI-KPI-FI-004 | Error | Reversed or overlong interval fails invalid request; decimal overflow has named failure. | U | REQ_F4117.6.1 | PASS |
+| BI-KPI-FI-005 | Permission/file | N/A to pure calculation: owner reader must enforce permissions; no upload or export here. | - | REQ_F4117.6.1 | N/A |
+
 Traceability: BR-BI-020–25 → BI-KPI-001–17; owner-specific assertions 001→6.1, 002→6.2, 003→6.3, 004→6.4; common cases 005–17→6.1–4. No executable BI product test exists in this design slice.
 
 ## WU-BI-004d comparison, drill and schedule scenarios (design; product tests TODO)
