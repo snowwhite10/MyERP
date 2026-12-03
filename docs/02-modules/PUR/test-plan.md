@@ -1,5 +1,10 @@
 # PUR 測試計劃
 
+## WU-P0-CSV-CELL 共用匯出格式（2026-12-03T11:52:45+08:00）
+
+需求 REQ_F4114.8.1；設計：Shared `CsvExportWriter`、PUR `PurchaseInvoiceCsv` 與 `PurchaseInvoiceQueryService`。P0-CSV-001～003 見 SD test-plan，Shared 單元測試驗 RFC 4180、公式防護、0 行 BOM／CRLF、串流所有權；PUR 現有 `PurchaseInvoiceCsvTests` 與採購單／收貨／退貨 CSV 測試驗委派後格式。重複代碼、軟刪、409、部分批次、權限、狀態、關聯、API 錯誤與逾時對 formatter 不適用：它不決定查詢或寫入；PUR-INV-EXPORT 的原 API／E2E 情境保留。
+
+
 ## WU-PUR-008c2c 真實 API 介面 4.20／4.21 發票建立／修訂（2026-11-29T12:51:01+08:00）
 
 來源：以 sqlcmd 安排本輪前綴的 Approved 採購單（兩行：1.005 TWD／5 %、12.345678 TWD／0 %，含單號與日期）與 Posted 收貨（10、5）（ADR-204；sqlcmd 預設 QUOTED_IDENTIFIER OFF，安排語句先 `SET QUOTED_IDENTIFIER ON` 以符合單號篩選唯一索引）；發票只經畫面寫入。`tests/e2e/specs/real-api-purchase-invoice-form.spec.ts`。

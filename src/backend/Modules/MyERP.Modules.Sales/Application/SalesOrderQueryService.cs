@@ -1,8 +1,8 @@
 using System.Data;
-using System.Text;
 using Microsoft.EntityFrameworkCore;
 using MyERP.Shared.Approvals;
 using MyERP.Shared.Errors;
+using MyERP.Shared.Export;
 using MyERP.Shared.Infrastructure.Persistence;
 using MyERP.Shared.Paging;
 using MyERP.Shared.Security;
@@ -97,17 +97,14 @@ public sealed class SalesOrderQueryService(MyErpDbContext db, SalesActionAccess 
                 x.line.LineNo, x.line.ItemCode, x.line.ItemName, x.line.Quantity, x.line.UnitPrice,
                 x.line.DiscountRate, x.line.TaxRatePercent, x.line.OriginalNet, x.line.OriginalTax,
                 x.line.OriginalGross, x.line.BaseNet, x.line.BaseTax, x.line.BaseGross, x.order.Remark));
-        await output.WriteAsync(Encoding.UTF8.GetPreamble(), token);
-        await using var writer = new StreamWriter(output, new UTF8Encoding(false), leaveOpen: true);
-        await writer.WriteAsync((SalesOrderCsv.HeaderLine(language) + CsvNewLine).AsMemory(), token);
+        await using var writer = await CsvExportWriter.OpenAsync(output, token);
+        await CsvExportWriter.WriteLineAsync(writer, SalesOrderCsv.HeaderLine(language), token);
         await foreach (var row in rows.AsAsyncEnumerable().WithCancellation(token))
-            await writer.WriteAsync((SalesOrderCsv.Line(row, language) + CsvNewLine).AsMemory(), token);
+            await CsvExportWriter.WriteLineAsync(writer, SalesOrderCsv.Line(row, language), token);
         await writer.FlushAsync(token);
         await tx.CommitAsync(token);
         return count;
     }
-
-    private const string CsvNewLine = "\r\n";
 
     private async Task<(IQueryable<SalesOrder> Query, SortField Sort)> FilterAsync(SalesOrderQuery request,
         string permission, CancellationToken token)

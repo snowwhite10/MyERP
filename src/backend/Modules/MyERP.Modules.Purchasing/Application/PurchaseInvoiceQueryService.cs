@@ -1,8 +1,8 @@
 using System.Data;
-using System.Text;
 using Microsoft.EntityFrameworkCore;
 using MyERP.Modules.Purchasing.Domain;
 using MyERP.Shared.Errors;
+using MyERP.Shared.Export;
 using MyERP.Shared.Infrastructure.Persistence;
 using MyERP.Shared.Paging;
 using MyERP.Shared.Security;
@@ -128,17 +128,14 @@ public sealed class PurchaseInvoiceQueryService(MyErpDbContext db, RequisitionCo
             x.invoice.BusinessDate, x.invoice.Status, x.invoice.SupplierId, x.invoice.PurchaseOrderId,
             x.invoice.Currency, x.line.LineNo, x.line.ReceiptLineId, x.line.Quantity, x.line.UnitPrice,
             x.line.TaxRatePercent, x.line.Net, x.line.Tax, x.line.Gross));
-        await output.WriteAsync(Encoding.UTF8.GetPreamble(), token);
-        await using var writer = new StreamWriter(output, new UTF8Encoding(false), leaveOpen: true);
-        await writer.WriteAsync((PurchaseInvoiceCsv.HeaderLine(language) + CsvNewLine).AsMemory(), token);
+        await using var writer = await CsvExportWriter.OpenAsync(output, token);
+        await CsvExportWriter.WriteLineAsync(writer, PurchaseInvoiceCsv.HeaderLine(language), token);
         await foreach (var row in rows.AsAsyncEnumerable().WithCancellation(token))
-            await writer.WriteAsync((PurchaseInvoiceCsv.Line(row, language) + CsvNewLine).AsMemory(), token);
+            await CsvExportWriter.WriteLineAsync(writer, PurchaseInvoiceCsv.Line(row, language), token);
         await writer.FlushAsync(token);
         await tx.CommitAsync(token);
         return count;
     }
-
-    private const string CsvNewLine = "\r\n";
 
     /// <summary>Validates the list filters and applies them after the given company-wide grant is confirmed.</summary>
     private async Task<(IQueryable<PurchaseInvoice> Query, SortField Sort)> FilterAsync(

@@ -1,5 +1,12 @@
 # PUR 檢查與優化記錄
 
+## 2026-12-03T11:52:45+08:00 — WU-P0-CSV-CELL 共用 CSV
+
+| 發現 | 原因 | 修改 | 效果 |
+|---|---|---|---|
+| 發票與銷售訂單複製同一儲存格轉義及 BOM／CRLF 寫入碼。 | 各模組獨立新增匯出。 | 共用邏輯移入 Shared；PUR 發票 `Cell` 保留委派供採購單／收貨／退貨使用。 | 五種匯出共用一套文字規則；PUR 的權限、來源篩選、計數和交易仍由原服務掌管。 |
+
+
 ## 2026-11-29 — WU-PUR-INV-UX-P3a 發票列表／明細供應商與採購單顯示
 
 - 審查 `PurchaseInvoiceQueryService`：列表每頁一次 COUNT＋一次分頁查詢（採購單號為同一 SQL 的關聯子查詢，含軟刪採購單）＋一次 MD `ISupplierSelectionOptions` 批次讀取；明細多一次單號查詢與一次供應商查詢，無 N+1、不跨模組讀表。沿用 ADR-233 的 `PurchaseReferenceNames`，未新增輔助類別。

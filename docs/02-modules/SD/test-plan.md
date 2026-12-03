@@ -1,5 +1,17 @@
 # SD test plan — WU-SD-000 baseline
 
+## WU-P0-CSV-CELL 共用匯出格式（2026-12-03T11:52:45+08:00）
+
+需求 REQ_F4112.2.1；設計：Shared `CsvExportWriter`、SD `SalesOrderCsv` 與 `SalesOrderQueryService`。下列皆為離線 U；現有 SD-ORDER-EXPORT-001～010 保留 API 權限、Scope、SQL Snapshot 與 10000 行驗證。
+
+| ID | 類別 | 情境與預期 | 層級 | 結果 |
+|---|---|---|---|---|
+| P0-CSV-001 | 正常 | 純文字、逗號、引號及換行按 RFC 4180 正確編碼；表頭和資料列共用規則。 | U | PASS |
+| P0-CSV-002 | 邊界／檔案 | null／空值保持空儲存格；0 行仍有一個 BOM、表頭及 CRLF；串流可由呼叫者續用。 | U | PASS |
+| P0-CSV-003 | 錯誤／檔案 | `= + - @`、Tab、CR 前導（含空格）加前置 apostrophe；引號內仍受保護。 | U | PASS |
+| P0-CSV-004 | 重複／衝突、部分結果、權限、狀態、關聯、API 400／409／422／500／逾時 | 本單元只抽取文字寫入，沒有持久化、批次決定、授權或 UI；原 SD-ORDER-EXPORT 系列驗收，不適用於共用 formatter 單元。 | - | 記錄 |
+
+
 WU-SD-003c5c order View/Create/Edit QA (2026-11-20T20:46:11+08:00): Traceability REQ_F4112.2.1/2.2/2.3 → ui-spec 4.4.1.2.4–2.6 → SD-ORDER-QA-001. Report: `docs/02-modules/SD/qa-report.md` (214 screenshots, P1 0 / P2 0 after fix, 3 P3 → WU-SD-003c7). Backend full 3666/3666 (`--max-threads 2`, SQL gate PASS 2.823/2.827/2.834 GiB); frontend 941/941; single-worker simulated E2E full 612 passed / 27 skipped (35.9 min).
 
 | ID | Category | Scenario | Level | Requirement | Result |

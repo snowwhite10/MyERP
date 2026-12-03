@@ -1,5 +1,12 @@
 # SD optimization log
 
+## WU-P0-CSV-CELL review — 2026-12-03T11:52:45+08:00
+
+| Finding | Cause | Change | Effect |
+|---|---|---|---|
+| Order and invoice copied the same cell escaping and BOM/CRLF streaming code. | Both exporters were added independently. | Move cell encoding and stream framing to `MyERP.Shared.Export.CsvExportWriter`; retain SD's public `Cell` delegate for callers/tests. | One implementation covers both modules; SD export ordering, scope and count logic remain in its owner service. |
+
+
 ## 2026-11-18T14:49:20+08:00 — WU-SD-004a2b14 tracking review
 
 | Finding | Cause | Change | Effect |

@@ -1,5 +1,7 @@
 # SD Sales requirements
 
+WU-P0-CSV-CELL（2026-12-03T11:52:45+08:00）：REQ_F4112.2.1 匯出格式的既有驗收條件改由 Shared `CsvExportWriter` 實作；需求版本與 API 契約不變。驗收追溯：P0-CSV-001～004、SD-ORDER-EXPORT-001～010。
+
 WU-SD-003c5c QA (2026-11-20T20:46:11+08:00): REQ_F4112.2.1–2.3 View/Create/Edit passed screen QA with data consistency across screens. The list, detail and Edit form show the same server-saved values, and amounts in the detail use the list format with digit grouping. Requirement versions are unchanged. Findings are in `qa-report.md`. Print/PDF is still outstanding (ADR-141).
 
 WU-SD-003c5b export UI (2026-11-20T19:52:55+08:00): REQ_F4112.2.1 “EXPORT requires separate permission” is now offered in the order list only to EXPORT holders; output follows the user language (MASTER_PROMPT 9.1) and a zero-line result is a warning, not success (20.1). Overall View/Create/Edit QA remains WU-SD-003c5c.

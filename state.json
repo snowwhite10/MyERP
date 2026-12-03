@@ -4,9 +4,9 @@
     "status":  "IN_PROGRESS",
     "phase":  "P1",
     "currentModule":  "P0",
-    "currentWorkUnit":  "WU-P0-CLOCK-PRECISION",
-    "lastCompletedWorkUnit":  "WU-P0-CLOCK-PRECISION",
-    "nextAction":  "下輪先按 Runner 資源預檢選工作單元：低記憶體時做 WU-P0-CSV-CELL，共用 CSV 儲存格與 BOM 串流寫入，先讀既有 SD／PUR 實作及測試並保持純離線驗證；記憶體足夠時按第一期衝刺 backlog 次序選獨立工作單元。WU-P0-CLOCK-PRECISION 的真實 SQL 對照與後端全量已列 deferredVerifications，不得單獨挑選補驗。",
+    "currentWorkUnit":  "WU-P0-CSV-CELL",
+    "lastCompletedWorkUnit":  "WU-P0-CSV-CELL",
+    "nextAction":  "下輪先按 Runner 資源預檢選工作單元：記憶體足夠時按第一期衝刺 backlog 次序選 WU-FI-006b 等獨立工作；低記憶體時可做 WU-P0-HEADER-EN-768 共用頂部列，先讀 ui-conventions 與現有版面／測試，按前端 skills 做離線驗證。WU-P0-CSV-CELL 的真實 SQL／HTTP 和後端全量已列 deferredVerifications，不得單獨挑選補驗。",
     "modules":  {
                     "SYS":  "DONE",
                     "MD":  "DONE",
@@ -105,6 +105,18 @@
                              "WU-P0-E2E-FLAKE-MENU"
                          ],
     "deferredVerifications":  [
+                                  {
+                                      "workUnit":  "WU-P0-CSV-CELL",
+                                      "reason":  "2026-12-03 Runner 預檢最低 1.329 GiB，低於 2.5 GiB；共用 CSV 重構已以 Shared 412/412、Architecture 2436/2436 離線驗證。本輪未執行 SQL 守衛、真實 SQL／HTTP 或後端全量。",
+                                      "commands":  [
+                                                       "dotnet test --project tests/backend.integration/MyERP.IntegrationTests/MyERP.IntegrationTests.csproj --filter-class '*SalesOrderExportHttpTests*' --max-threads 2",
+                                                       "dotnet test --project tests/backend.integration/MyERP.IntegrationTests/MyERP.IntegrationTests.csproj --filter-method '*PurchaseInvoiceListAndDetailExposeSavedLinesAndDecisionHistory*' --max-threads 2",
+                                                       "dotnet test --solution src/backend/MyERP.sln -c Debug --max-threads 2"
+                                                   ],
+                                      "remaining":  "相關模組收尾或人手指定時先跑一次記憶體守衛；PASS 後核對 SD 訂單與 PUR 發票真實 HTTP CSV 的 BOM、CRLF、公式防護、列數及回應串流，確認測試 filter 類名後執行後端全量。此項不得單獨選為下一輪工作單元。",
+                                      "branch":  "main",
+                                      "deferredAt":  "2026-12-03T11:54:47+08:00"
+                                  },
                                   {
                                       "workUnit":  "WU-P0-CLOCK-PRECISION",
                                       "reason":  "2026-12-03 Runner 預檢最低 1.621 GiB，低於 2.5 GiB；正式 SystemClock.LocalNow 已統一向下取整至 datetime2(6) 精度，Shared 單元 398/398 通過。本輪未執行 SQL 守衛、真實 SQL／HTTP 或後端全量。",
@@ -258,5 +270,5 @@
                      "consecutiveRoundsWithoutIdea":  0
                  },
     "lastSuccessfulPush":  "2026-12-03T11:48:48+08:00",
-    "updatedAt":  "2026-12-03T11:48:48+08:00"
+    "updatedAt":  "2026-12-03T11:54:47+08:00"
 }
