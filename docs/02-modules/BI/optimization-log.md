@@ -1,5 +1,13 @@
 # BI optimization log
 
+## 2026-12-04T02:12:52+08:00 — WU-BI-003b1 leap and negative saved-value review
+
+| Finding | Cause | Change | Effect |
+|---|---|---|---|
+| Leap day and cross-year UI paths had no saved-source comparison. | Existing E2E covered ordinary dates and empty manifests only. | Added one Playwright scenario with eight exact current/prior FI owner requests, independent manifest IDs, negative four-decimal values, source counts and light/dark screenshots. | Focused 1/1 and dashboard suite 10/10 pass; both reviewed screenshots retain readable signed values, dates and cutoffs. No product code change was needed. |
+
+Full backend regression: 4435/4443. Seven failures are the previously tracked BI/SD movement summary `currency` GROUP BY error and affected HTTP 500 responses (WU-BI-002a4p2c deferred). The remaining `SalesInvoiceAccountMapHttpTests.InvalidInputAndAccountsAreRejectedWithFieldNamesWithoutWriting` returned 500 instead of 400 in the full run; isolated filter rerun passed 2/2. Its exact cause is not established, so no product fix is claimed. SQL memory guard was PASS (15.860/15.746/15.035 GiB); isolated DocGen reported 0 Error/614 Warning.
+
 ## 2026-12-04T02:04:44+08:00 — WU-BI-003b1 FI card continuation review
 
 | Finding | Cause | Change and evidence | Remaining |

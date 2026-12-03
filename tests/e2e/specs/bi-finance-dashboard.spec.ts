@@ -192,6 +192,54 @@ test('BI-KPI-FI-UI-002 two genuine empty FI manifests show zero and independent 
   await page.screenshot({ path: '../qa/BI/screenshots/7.23-empty-dark-zh-Hant.png', fullPage: true });
 });
 
+test('BI-KPI-FI-UI-003 leap and year boundaries preserve saved negative decimals', async ({ page }) => {
+  const reads: string[] = [];
+  const saved = new Map<string, { amount: string; manifestId: number; sourceCount: number }>([
+    ['revenue?from=2024-02-28&through=2024-03-01', { amount: '-1234567.0001', manifestId: 301, sourceCount: 2 }],
+    ['revenue?from=2024-02-25&through=2024-02-27', { amount: '-0.0001', manifestId: 302, sourceCount: 1 }],
+    ['open-ar?asOf=2024-03-01', { amount: '-23.4567', manifestId: 303, sourceCount: 2 }],
+    ['open-ar?asOf=2024-02-27', { amount: '8.0000', manifestId: 304, sourceCount: 1 }],
+    ['revenue?from=2024-12-31&through=2025-01-02', { amount: '-9.0001', manifestId: 305, sourceCount: 1 }],
+    ['revenue?from=2024-12-28&through=2024-12-30', { amount: '7.0000', manifestId: 306, sourceCount: 1 }],
+    ['open-ar?asOf=2025-01-02', { amount: '-1.0001', manifestId: 307, sourceCount: 1 }],
+    ['open-ar?asOf=2024-12-30', { amount: '2.0000', manifestId: 308, sourceCount: 1 }],
+  ]);
+  await page.route('**/api/v1/bi/dashboard/**', route => {
+    const url = new URL(route.request().url());
+    const key = `${url.pathname.split('/').pop()}${url.search}`;
+    reads.push(key);
+    const row = saved.get(key);
+    expect(row, `unexpected source request ${key}`).toBeDefined();
+    return route.fulfill({ json: {
+      key: key.startsWith('revenue') ? 'revenue' : 'openAr', ...row, currency: 'TWD',
+      capturedAt: '2025-01-02T09:00:00+08:00', expiresAt: '2025-01-02T09:10:00+08:00',
+    } });
+  });
+  await page.goto('/bi/dashboard');
+  await page.locator('input[name="from"]').fill('2024-02-28');
+  await page.locator('input[name="through"]').fill('2024-03-01');
+  await page.getByRole('button', { name: '查詢指標' }).click();
+  await expect(page.getByTestId('revenue-value')).toHaveText('-TWD 1,234,567.0001');
+  await expect(page.getByTestId('open-ar-value')).toHaveText('-TWD 23.4567');
+  await expect(page.getByTestId('dashboard-revenue')).toContainText('2024-02-25 – 2024-02-27');
+  await expect(page.getByTestId('dashboard-open-ar')).toContainText('2024-02-27');
+  await expect(page.getByTestId('dashboard-revenue')).toContainText('-TWD 0.0001');
+  await expect(page.getByTestId('dashboard-open-ar')).toContainText('TWD 8.0000');
+  await expect(page.getByTestId('dashboard-revenue')).toContainText('來源筆數: 2');
+  await page.screenshot({ path: '../qa/BI/screenshots/7.23-negative-leap-light-zh-Hant.png', fullPage: true });
+  await chooseTheme(page, 'dark');
+  await page.screenshot({ path: '../qa/BI/screenshots/7.23-negative-leap-dark-zh-Hant.png', fullPage: true });
+
+  await page.locator('input[name="from"]').fill('2024-12-31');
+  await page.locator('input[name="through"]').fill('2025-01-02');
+  await page.getByRole('button', { name: '查詢指標' }).click();
+  await expect(page.getByTestId('revenue-value')).toHaveText('-TWD 9.0001');
+  await expect(page.getByTestId('open-ar-value')).toHaveText('-TWD 1.0001');
+  await expect(page.getByTestId('dashboard-revenue')).toContainText('2024-12-28 – 2024-12-30');
+  await expect(page.getByTestId('dashboard-open-ar')).toContainText('2024-12-30');
+  expect(reads.sort()).toEqual([...saved.keys()].sort());
+});
+
 test('BI-KPI-FI-UI-006 network failure leaves dates and a retry path', async ({ page, pageErrors }) => {
   pageErrors.allow(/ERR_CONNECTION|ERR_TIMED_OUT/);
   let fail = true;

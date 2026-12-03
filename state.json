@@ -6,7 +6,7 @@
     "currentModule":  "FI",
     "currentWorkUnit":  "WU-BI-003b1",
     "lastCompletedWorkUnit":  "WU-FI-008c6",
-    "nextAction":  "續做同一 WU-BI-003b1：已補 FI grant/scope 晚到回應與兩卡 0.0000 亮暗截圖，模擬儀表板 E2E 9/9、typecheck、隔離 DocGen 0 Error。先補 BI-KPI-FI-UI-003 閏年跨界與負值畫面 E2E，核對保存來源值；再做可行的全量回歸。後端全量既有 BI-SD currency GROUP BY／500 屬 WU-BI-002a4p2c deferred，不在本單元改 SD；如仍未全綠則保持 003b1 IN_PROGRESS 並記錄阻礙。",
+    "nextAction":  "WU-BI-003b1 的 FI 閏日／跨年／負值 E2E、前端全量與 DocGen 已完成；後端全量 4435/4443，7 項為已 deferred 的 WU-BI-002a4p2c SD currency GROUP BY／500，另 SalesInvoiceAccountMapHttpTests 全量 500 但定向 2/2 綠。003b1 保持 IN_PROGRESS，勿單獨挑 deferred 補驗。下一輪按第一期優先做獨立 WU-FI-009a：先核對 009d、002a、003a、005a、006a 契約與 FI 對帳單需求／情境，再寫真實 SQL 紅燈及 owner 截止日固定來源；待 SD 報表修復及後端全量綠後返回結清 003b1。",
     "modules":  {
                     "SYS":  "DONE",
                     "MD":  "DONE",
@@ -324,5 +324,5 @@
                      "consecutiveRoundsWithoutIdea":  0
                  },
     "lastSuccessfulPush":  "2026-12-04T02:05:58+08:00",
-    "updatedAt":  "2026-12-04T02:05:58+08:00"
+    "updatedAt":  "2026-12-04T02:25:05+08:00"
 }

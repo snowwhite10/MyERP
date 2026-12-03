@@ -1,5 +1,7 @@
 # 進度總覽
 
+- 2026-12-04T02:24:19+08:00 WU-BI-003b1 續做並提交檢查點：BI-KPI-FI-UI-003 以八個精確 FI 模擬來源請求驗閏日、跨年、前期日期、負值四位小數與來源筆數；亮暗截圖逐張審查，無新增 P1/P2 UX 問題。定向 1/1、儀表板 E2E 10/10、前端全量 1494/1494、E2E typecheck、隔離 DocGen 0 Error／614 Warning、`git diff --check` 通過。唯一 SQL 記憶體守衛 PASS（15.860／15.746／15.035 GiB）；後端全量 4435/4443，7 項既有 BI-SD `currency` GROUP BY／報表 HTTP 500 屬 002a4p2c deferred，另 1 項 SalesInvoiceAccountMapHttpTests 全量時 500，定向重跑 2/2 通過，根因未定。未改產品程式碼；003b1 因全量未綠保持 IN_PROGRESS，不單獨挑 deferred 補驗。
+
 - 2026-12-04T02:04:44+08:00 WU-BI-003b1 續做並提交檢查點：新增受限授權模擬 E2E，FI scope 縮窄及 grant 移除時四個晚到回應不會恢復舊卡值；新增兩張真實 0.0000／來源 0 筆的亮暗空狀態截圖並逐張審查，無 P1/P2 UX 問題。儀表板模擬 E2E 9/9、E2E TypeScript typecheck、隔離 DocGen 0 Error／614 Warning；本輪未改產品程式碼。BI-KPI-FI-UI-003 閏年／負值畫面邊界及全量回歸尚待驗，003b1 保持進行中。既有 BI-SD currency GROUP BY 後端失敗屬 002a4p2c deferred，本輪不修改 SD。
 
 - 2026-12-04T01:57:57+08:00 WU-BI-003b1 續做並部分提交：承接 8 個未提交項目，FI 收入／開放 AR 首次回應的截點與期限改用保存的 `datetime2(6)` 精度時間，避免同 manifest 重讀不一致。BI 真實 SQL／受權 HTTP 2/2：匿名、BI／FI 雙權限、跨公司、撤權、空集合、已過帳 FI／GL／AR 非零金額、倒填後舊來源固定與新來源更新、精確四位小數、稽核筆數和業務版本不變；FI owner 定向 6/6。儀表板模擬 E2E 7/7：400／409／500 trace、422、逾時重試、日期／公司切換晚到回應及無權限；前端全量 1494/1494、E2E typecheck 通過。亮暗錯誤／無權限截圖已逐張審查。BI/SD 已知 currency GROUP BY 後端全量失敗屬 002a4p2c deferred；003b1 尚需 FI grant/scope 切換、獨立空狀態截圖與全量回歸，故不標記 DONE。
