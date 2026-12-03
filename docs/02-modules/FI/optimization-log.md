@@ -1,5 +1,15 @@
 # FI optimization log
 
+## 2026-12-04T07:44:02+08:00 — WU-FI-009a2 in-flight Snapshot review
+
+| 檢查 | 結果 |
+|---|---|
+| 未提交倒填過帳 | 第二 SQL 連線在交易中保存 Posted 發票，第一連線 Capture 只見已提交行；第二連線提交後舊 manifest 的第一頁、空第二頁與總額不變，新 Capture 才含新行。定向真實 SQL 7/7。 |
+| 續頁授權 | 角色指派 ID 改變使 digest 不符，回 409；權限收窄至本人 scope 時先回 403。沒有把舊授權當成續頁資格。 |
+| 架構／全量 | Architecture 2446/2446。全量重現既有 BI/SD `sal_report_movement_row.currency` 缺 `GROUP BY`，已歸入 deferred WU-BI-002a4p2c；此輪未更動 SD。 |
+
+仍需空集合、較大行集分頁／記憶體、失敗來源交易，以及其餘欄位／錯誤邊界，故 009a2 不結清。
+
 ## 2026-12-04T07:30:02+08:00 — WU-FI-009a2 owner Snapshot checkpoint
 
 | 問題 | 原因 | 修改 | 效果 |

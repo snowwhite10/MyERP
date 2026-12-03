@@ -6,7 +6,7 @@
     "currentModule":  "FI",
     "currentWorkUnit":  "WU-FI-009a2",
     "lastCompletedWorkUnit":  "WU-FI-009a1",
-    "nextAction":  "接續 WU-FI-009a2：FI owner 已有 SYS AR.STATEMENT.VIEW 公司範圍、MD 客戶可見性、同 Snapshot Posted FI 擷取／manifest 保存、雙 SQL 連線後提交舊集合跨頁不變（FiStatementStoreTests 6/6）。下一輪先補真實 in-flight 雙連線亂序 commit／倒填來源案例：第一連線 Capture 的 Snapshot 已建立但未提交時第二連線過帳，證明舊 manifest 不收新行、新 Capture 收行；再驗角色／scope 摘要更改拒絕、窄 scope 拒絕與空集合，較大行集分頁／記憶體，後端可行全量並更新追溯。BI/SD currency GROUP BY 全量失敗屬 deferred WU-BI-002a4p2c；009a3 等 006a2～006a4。",
+    "nextAction":  "接續 WU-FI-009a2：真實 SQL in-flight 未提交倒填來源後的舊／新截點、角色變更 409、窄 scope 403 已通過（FiStatementStoreTests 7/7）。下一輪先補空集合、較大行集分頁與記憶體驗證、失敗來源交易不進 manifest、必要的欄位與錯誤邊界，再檢查 FI owner 是否可完成；更新追溯。後端全量既有 BI/SD currency GROUP BY 失敗屬 deferred WU-BI-002a4p2c，勿單獨挑補驗；009a3 等 006a2～006a4。",
     "modules":  {
                     "SYS":  "DONE",
                     "MD":  "DONE",
@@ -324,5 +324,5 @@
                      "consecutiveRoundsWithoutIdea":  0
                  },
     "lastSuccessfulPush":  "2026-12-04T07:34:28+08:00",
-    "updatedAt":  "2026-12-04T07:34:28+08:00"
+    "updatedAt":  "2026-12-04T07:44:02+08:00"
 }

@@ -13,6 +13,47 @@ namespace MyERP.IntegrationTests.Database;
 public sealed class FiStatementStoreTests(TestDatabase database)
 {
     [Fact]
+    public async Task FI_STMT_008_InFlightBackdatedPostingEntersOnlyLaterCapture()
+    {
+        var token = TestContext.Current.CancellationToken;
+        var companyId = TestCompanies.Next();
+        var from = new DateOnly(2026, 12, 2);
+        await using var readerDb = NewSourceDb(companyId);
+        await using var writerDb = NewSourceDb(companyId);
+        var company = new FixedCompany(companyId);
+        var auth = new Mock<ICurrentAuthorization>();
+        auth.Setup(x => x.GetAsync(It.IsAny<CancellationToken>())).ReturnsAsync(
+            new UserCompanyAuthorization(7, companyId, null, null, false,
+                new Dictionary<string, DataScope> { [FiCustomerStatementOwner.ViewPermission] = DataScope.Company }));
+        var labels = new Mock<ICustomerLabels>();
+        labels.Setup(x => x.GetLabelsAsync(It.IsAny<IReadOnlyCollection<long>>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new Dictionary<long, CustomerLabel> { [42] = new(42, "C42", "Customer 42", true, false) });
+        var currencies = new Mock<ICurrencyLookup>();
+        currencies.Setup(x => x.GetBaseCurrencyAsync(It.IsAny<CancellationToken>())).ReturnsAsync(
+            new CurrencyInfo("CNY", "Yuan", null, 2, true, true));
+        var clock = new FixedClock(new DateTime(2026, 12, 4, 8, 0, 0));
+        var reader = new FiCustomerStatementOwner(readerDb, company, auth.Object, labels.Object,
+            currencies.Object, clock);
+
+        await AddInvoiceAsync(readerDb, companyId, 42, 98101, from, 10m, token);
+        await using var pending = await writerDb.Database.BeginTransactionAsync(token);
+        await AddInvoiceAsync(writerDb, companyId, 42, 98102, from, 20m, token);
+        var beforeCommit = await reader.CaptureAsync(42, from, from, token);
+        Assert.Equal(10m, beforeCommit.Closing);
+        Assert.Equal([98101L], beforeCommit.Lines.Select(x => x.Movement.SourceId));
+
+        await pending.CommitAsync(token);
+        var oldPage = await reader.ReadAsync(beforeCommit.ManifestId, 42, from, from, 1, 1, token);
+        var oldBeyondPage = await reader.ReadAsync(beforeCommit.ManifestId, 42, from, from, 2, 1, token);
+        var afterCommit = await reader.CaptureAsync(42, from, from, token);
+        Assert.Equal(10m, oldPage.Closing);
+        Assert.Equal(10m, oldBeyondPage.Closing);
+        Assert.Empty(oldBeyondPage.Lines);
+        Assert.Equal(30m, afterCommit.Closing);
+        Assert.Equal([98101L, 98102L], afterCommit.Lines.Select(x => x.Movement.SourceId));
+    }
+
+    [Fact]
     public async Task FI_STMT_008_OwnerCaptureFreezesPostedRowsAcrossTwoConnections()
     {
         var token = TestContext.Current.CancellationToken;
@@ -66,6 +107,17 @@ public sealed class FiStatementStoreTests(TestDatabase database)
             paged.ManifestId, 42, secondDay, secondDay, 1, 1, token));
         labels.Setup(x => x.GetLabelsAsync(It.IsAny<IReadOnlyCollection<long>>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(new Dictionary<long, CustomerLabel> { [42] = new(42, "C42", "Customer 42", true, false) });
+        auth.Setup(x => x.GetAsync(It.IsAny<CancellationToken>())).ReturnsAsync(
+            new UserCompanyAuthorization(7, companyId, null, null, false,
+                new Dictionary<string, DataScope> { [FiCustomerStatementOwner.ViewPermission] = DataScope.Company },
+                [901]));
+        await Assert.ThrowsAsync<ConflictException>(() => second.ReadAsync(
+            paged.ManifestId, 42, secondDay, secondDay, 1, 1, token));
+        auth.Setup(x => x.GetAsync(It.IsAny<CancellationToken>())).ReturnsAsync(
+            new UserCompanyAuthorization(7, companyId, null, null, false,
+                new Dictionary<string, DataScope> { [FiCustomerStatementOwner.ViewPermission] = DataScope.Self }));
+        await Assert.ThrowsAsync<ForbiddenException>(() => second.ReadAsync(
+            paged.ManifestId, 42, secondDay, secondDay, 1, 1, token));
         auth.Setup(x => x.GetAsync(It.IsAny<CancellationToken>())).ReturnsAsync(
             new UserCompanyAuthorization(7, companyId, null, null, false,
                 new Dictionary<string, DataScope>()));

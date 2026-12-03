@@ -1,5 +1,7 @@
 # 進度總覽
 
+- 2026-12-04T07:44:02+08:00 WU-FI-009a2 本輪提交檢查點，仍進行中：真實 SQL 第二連線寫入倒填 Posted 發票但尚未提交時，第一連線建立 Snapshot manifest；提交後舊集合跨頁仍只含原行與 10.0000 期末，新集合才含新行與 30.0000 期末。續頁遇角色指派摘要改變回 409，窄化至本人 scope 回 403。`FiStatementStoreTests` 7/7、Architecture 2446/2446；SQL 記憶體守衛本輪唯一一次 PASS（15.366／15.196／15.631 GiB）。後端全量重現既有 BI/SD `currency` 缺 GROUP BY 失敗，屬 deferred 002a4p2c，停止該次失敗全量。空集合、較大行集／記憶體、失敗交易及其他邊界仍待續，未結清 009a2。
+
 - 2026-12-04T07:33:15+08:00 WU-FI-009a2 提交 owner 檢查點，仍進行中：測試先因 `FiCustomerStatementOwner` 缺失編譯紅，再加入 SYS `AR.STATEMENT.VIEW` 權限、公司 scope、MD 客戶可見性、同 Snapshot FI Posted 來源讀取和 manifest 保存；重讀核對目前 actor／grant／角色 scope 摘要、日期及期限。真實 SQL 雙連線在新 Posted 發票提交後驗舊集合不變、新集合含新行，兩頁餘額 125.0000／130.0000，撤權拒絕及 MD 客戶缺失 404；`FiStatementStoreTests` 6/6、Architecture 2446/2446、Debug 解決方案建置 0 警告／錯誤。架構初次 2 紅是固定權限清單未同步，補清單和 DI 斷言後全綠。記憶體守衛本輪唯一一次 PASS（14.544／15.163／15.169 GiB）。真實 in-flight 亂序／倒填過帳、角色與窄 scope 邊界、較大集合和全量驗證未完成；既有 BI/SD 全量失敗屬 deferred 002a4p2c。
 
 - 2026-12-04T07:23:19+08:00 WU-FI-009a2 提交第五個檢查點，單元仍進行中：補三個獨立真實 SQL 案例，驗 2024 閏日含前期／截至日／次日分類、外公司不完整 Posted GL 不影響本公司，以及缺 FI 來源、缺 Posted AR 各自拒絕；`FiStatementStoreTests` 5/5、Debug 解決方案建置 0 警告／錯誤。記憶體守衛本輪唯一一次 PASS（15.992／15.987／15.982 GiB）。本切片只新增測試與追溯，尚無 owner 授權、MD scope、同 Snapshot manifest 保存或真實雙連線過帳亂序跨頁，009a2 不標完成。既有 BI/SD 全量失敗屬 deferred 002a4p2c。
