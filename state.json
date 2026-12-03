@@ -3,10 +3,10 @@
     "project":  "MyERP",
     "status":  "IN_PROGRESS",
     "phase":  "P1",
-    "currentModule":  "-",
-    "currentWorkUnit":  "WU-P0-E2E-FLAKE-NEWTAB",
+    "currentModule":  "MD",
+    "currentWorkUnit":  "WU-P0-E2E-FLAKE-ERRCOLOR",
     "lastCompletedWorkUnit":  "WU-P0-E2E-FLAKE-NEWTAB",
-    "nextAction":  "下輪做獨立 WU-P0-E2E-FLAKE-ERRCOLOR：先找 2026-11-14 模擬 E2E 套件啟動時 MD-ACCOUNT-UI-ERRCOLOR 失敗的 trace／具體斷言；若無可用 artifact，以 4 workers 的 account.spec.ts 套件啟動循環建可重現診斷，再決定修正。NEWTAB 已完成；既有全量 E2E deferred 勿單獨補驗，FI-006a2 仍依賴 006a1 延後 SQL 驗證。",
+    "nextAction":  "續做 WU-P0-E2E-FLAKE-ERRCOLOR：既有 test-results 無失敗 trace、22 份本機日誌無該案例失敗細節；單例四 worker 12/12、account.spec.ts 整檔四 worker 15/15 未重現。下輪先以 account.spec.ts 加 approvals.spec.ts、四 worker、repeat-each=10 執行並保留首次失敗 trace；取得相同錯誤才按 diagnosing-bugs 縮小重現與修正，若仍無紅燈，記錄無法重現並暫列監測，不推測根因或削弱斷言。既有 deferred E2E 不單獨補驗。",
     "modules":  {
                     "SYS":  "DONE",
                     "MD":  "DONE",
@@ -96,7 +96,8 @@
                              "WU-BI-002c1":  0,
                              "WU-BI-002c2":  0,
                              "WU-BI-003a1":  0,
-                             "WU-BI-002a4p1":  0
+                             "WU-BI-002a4p1":  0,
+                             "WU-P0-E2E-FLAKE-ERRCOLOR":  1
                          },
     "blockedWorkUnits":  [
                              "WU-P0-015",
@@ -323,5 +324,5 @@
                      "consecutiveRoundsWithoutIdea":  0
                  },
     "lastSuccessfulPush":  "2026-12-03T16:53:14+08:00",
-    "updatedAt":  "2026-12-03T16:53:14+08:00"
+    "updatedAt":  "2026-12-03T20:44:58+08:00"
 }
