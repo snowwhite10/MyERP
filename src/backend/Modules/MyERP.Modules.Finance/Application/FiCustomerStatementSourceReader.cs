@@ -1,0 +1,148 @@
+using System.Data;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Storage;
+using MyERP.Modules.Finance.Domain;
+using MyERP.Shared.Errors;
+using MyERP.Shared.Infrastructure.Persistence;
+
+namespace MyERP.Modules.Finance.Application;
+
+/// <summary>Reads FI-owned Posted AR evidence within the caller's SQL Snapshot transaction.</summary>
+internal sealed class FiCustomerStatementSourceReader(MyErpDbContext db)
+{
+    public async Task<IReadOnlyList<FiStatementMovement>> ReadVerifiedAsync(long companyId,
+        long customerId, string currency, DateOnly through, CancellationToken token = default)
+    {
+        if (db.Database.CurrentTransaction?.GetDbTransaction().IsolationLevel != IsolationLevel.Snapshot)
+            throw new InvalidOperationException("Customer statement source requires a Snapshot transaction.");
+        var keys = await db.Set<GlSourceKey>().AsNoTracking().Where(x => x.CompanyId == companyId
+            && ((x.SourceModule == "SD" && (x.SourceType == "Invoice" || x.SourceType == "Return"))
+                || (x.SourceModule == "FI" && x.SourceType == CollectionSettlement.CollectionWriteOffType)))
+            .ToArrayAsync(token);
+        var keyIds = keys.Select(x => x.Id).ToArray();
+        var journals = await db.Set<GlJournal>().AsNoTracking().Where(x => x.CompanyId == companyId
+            && keyIds.Contains(x.SourceKeyId)).ToArrayAsync(token);
+        var byKey = journals.GroupBy(x => x.SourceKeyId).ToDictionary(x => x.Key, x => x.ToArray());
+        var sources = await db.Set<SalesSource>().AsNoTracking().Where(x => x.CompanyId == companyId
+            && x.BusinessDate <= through).ToArrayAsync(token);
+        var receivables = await db.Set<PostedReceivable>().AsNoTracking().Where(x => x.CompanyId == companyId
+            && x.PostingDate <= through).ToArrayAsync(token);
+        var settlements = await db.Set<CollectionSettlement>().AsNoTracking().Where(x => x.CompanyId == companyId
+            && x.BusinessDate <= through).ToArrayAsync(token);
+        var creditIds = sources.Where(x => x.SourceType == SalesSourceType.Return).Select(x => x.Id).ToArray();
+        var settlementIds = settlements.Select(x => x.Id).ToArray();
+        var credits = await db.Set<CreditAllocation>().AsNoTracking().Where(x => x.CompanyId == companyId
+            && creditIds.Contains(x.CreditSourceId)).ToArrayAsync(token);
+        var allocations = await db.Set<CollectionAllocation>().AsNoTracking().Where(x => x.CompanyId == companyId
+            && settlementIds.Contains(x.SettlementId)).ToArrayAsync(token);
+        var receiptIds = settlements.Select(x => x.ReceiptId).ToArray();
+        var receipts = await db.Set<CollectionReceipt>().AsNoTracking().Where(x => x.CompanyId == companyId
+            && receiptIds.Contains(x.Id)).ToArrayAsync(token);
+        var receiptById = receipts.ToDictionary(x => x.Id);
+        var sourceByJournal = sources.GroupBy(x => x.GlJournalId).ToDictionary(x => x.Key, x => x.ToArray());
+        var arBySource = receivables.GroupBy(x => (x.SourceType, x.SourceId))
+            .ToDictionary(x => x.Key, x => x.ToArray());
+        var arById = receivables.ToDictionary(x => x.Id);
+        var settlementByJournal = settlements.GroupBy(x => x.GlJournalId)
+            .ToDictionary(x => x.Key, x => x.ToArray());
+        var creditBySource = credits.GroupBy(x => x.CreditSourceId).ToDictionary(x => x.Key, x => x.ToArray());
+        var allocationBySettlement = allocations.GroupBy(x => x.SettlementId)
+            .ToDictionary(x => x.Key, x => x.ToArray());
+        var rows = new List<FiStatementMovement>();
+        var invoiceCount = 0;
+        var creditCount = 0;
+        var settlementCount = 0;
+        foreach (var key in keys)
+        {
+            if (!byKey.TryGetValue(key.Id, out var matches) || matches.Length != 1)
+            {
+                // An unmatched key is not necessarily in the requested date range; a dated source is checked below.
+                continue;
+            }
+            var journal = matches[0];
+            if (journal.BusinessDate > through) continue;
+            if (journal.Status != GlJournalStatus.Posted || journal.BaseCurrency != currency) throw Incomplete();
+            if (key.SourceModule == "SD")
+            {
+                if (!sourceByJournal.TryGetValue(journal.Id, out var sourceMatches)
+                    || sourceMatches.Length != 1) throw Incomplete();
+                var source = sourceMatches[0];
+                if (source.SourceType.ToString() != key.SourceType || source.SourceId != key.SourceId
+                    || source.SourceVersion != key.SourceVersion || source.Fingerprint != key.Fingerprint
+                    || source.BusinessDate != journal.BusinessDate || source.BaseCurrency != currency
+                    || source.CustomerId <= 0 || source.BaseGrossAmount <= 0m) throw Incomplete();
+                if (source.SourceType == SalesSourceType.Invoice)
+                {
+                    invoiceCount++;
+                    if (!arBySource.TryGetValue(("Invoice", source.SourceId), out var ar)
+                        || ar.Length != 1 || ar[0].CustomerId != source.CustomerId
+                        || ar[0].PostingDate != source.BusinessDate || ar[0].BaseCurrency != currency
+                        || ar[0].OriginalBaseAmount != source.BaseGrossAmount) throw Incomplete();
+                    if (source.CustomerId == customerId)
+                        rows.Add(Movement(ar[0].Id, source, journal, FiStatementMovementKind.Charge,
+                            ar[0].OriginalBaseAmount));
+                }
+                else
+                {
+                    creditCount++;
+                    if (!creditBySource.TryGetValue(source.Id, out var lines) || lines.Length == 0
+                        || Sum(lines.Select(x => x.BaseGrossAmount)) != source.BaseGrossAmount) throw Incomplete();
+                    foreach (var line in lines)
+                    {
+                        if (!arById.TryGetValue(line.ReceivableId, out var creditedAr)
+                            || creditedAr.CustomerId != source.CustomerId)
+                            throw Incomplete();
+                        if (source.CustomerId == customerId)
+                            rows.Add(Movement(line.Id, source, journal, FiStatementMovementKind.Credit,
+                                line.BaseGrossAmount));
+                    }
+                }
+            }
+            else
+            {
+                settlementCount++;
+                if (!settlementByJournal.TryGetValue(journal.Id, out var settlementMatches)
+                    || settlementMatches.Length != 1) throw Incomplete();
+                var settlement = settlementMatches[0];
+                if (settlement.SourceType != key.SourceType || settlement.SourceId != key.SourceId
+                    || settlement.SourceVersion != key.SourceVersion || settlement.Fingerprint != key.Fingerprint
+                    || settlement.BusinessDate != journal.BusinessDate || settlement.BaseCurrency != currency
+                    || !receiptById.TryGetValue(settlement.ReceiptId, out var receipt)
+                    || receipt.CustomerId != settlement.CustomerId || receipt.BaseCurrency != currency
+                    || !allocationBySettlement.TryGetValue(settlement.Id, out var lines) || lines.Length == 0
+                    || Sum(lines.Select(x => x.Amount)) != settlement.TotalAmount) throw Incomplete();
+                foreach (var line in lines)
+                {
+                    if (line.ReceiptId != settlement.ReceiptId
+                        || !arById.TryGetValue(line.ReceivableId, out var settledAr)
+                        || settledAr.CustomerId != settlement.CustomerId)
+                        throw Incomplete();
+                    if (settlement.CustomerId == customerId)
+                        rows.Add(new FiStatementMovement(line.Id, companyId, customerId, currency,
+                            settlement.BusinessDate, journal.CreatedAt, journal.Id,
+                            FiStatementMovementKind.Allocation, line.Amount, true, "FI",
+                            settlement.SourceId, journal.Id));
+                }
+            }
+        }
+        if (invoiceCount != sources.Count(x => x.SourceType == SalesSourceType.Invoice)
+            || creditCount != sources.Count(x => x.SourceType == SalesSourceType.Return)
+            || settlementCount != settlements.Length || invoiceCount != receivables.Length)
+            throw Incomplete();
+        return rows;
+    }
+
+    private static FiStatementMovement Movement(long lineId, SalesSource source, GlJournal journal,
+        FiStatementMovementKind kind, decimal amount) => new(lineId, source.CompanyId,
+        source.CustomerId, source.BaseCurrency, source.BusinessDate, journal.CreatedAt, journal.Id,
+        kind, amount, true, "SD", source.SourceId, journal.Id);
+
+    private static decimal Sum(IEnumerable<decimal> values)
+    {
+        try { return values.Aggregate(0m, (sum, value) => checked(sum + value)); }
+        catch (OverflowException) { throw Incomplete(); }
+    }
+
+    private static BusinessRuleException Incomplete() => new("FI.STATEMENT.SOURCE_INCOMPLETE",
+        "Committed customer statement evidence is incomplete.");
+}

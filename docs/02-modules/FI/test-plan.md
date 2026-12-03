@@ -1078,7 +1078,7 @@ The `myerp-test-scenarios` normal, boundary, duplicate/conflict, partial, permis
 
 | ID | Class | Scenario and assertion | Level | Requirement | Status |
 |---|---|---|---|---|---|
-| FI-STMT-001 | Normal | Posted invoice then partial allocation: customer opening, positive charge, negative allocation and closing reconcile to saved FI movements. | U,I,E | REQ_F4116.11.1 | U arithmetic and manifest round-trip PASS; Posted SQL source I,E TODO |
+| FI-STMT-001 | Normal | Posted invoice then partial allocation: customer opening, positive charge, negative allocation and closing reconcile to saved FI movements. | U,I,E | REQ_F4116.11.1 | U arithmetic and manifest round-trip PASS; Posted invoice SQL reader I PASS; allocation and owner manifest I,E TODO |
 | FI-STMT-002 | Normal | Posted purchase payable then partial payment allocation reconciles supplier opening, movements and closing. | I,E | REQ_F4116.11.2 | TODO |
 | FI-STMT-003 | Normal | Posted credit source lowers customer balance once and retains immutable source and GL references. | I,E | REQ_F4116.11.1 | TODO |
 | FI-STMT-004 | Boundary | Empty period has zero lines and opening = closing; zero opening is explicit, not missing data. | U,I,E | REQ_F4116.11.3 | U PASS; I,E TODO |
@@ -1091,8 +1091,8 @@ The `myerp-test-scenarios` normal, boundary, duplicate/conflict, partial, permis
 | FI-STMT-011 | Partial result | Partial-success, all-skipped, all-failed and zero-row batch outcomes are inapplicable: each request is one atomic read, no batch write route. | U | REQ_F4116.11.3 | N/A |
 | FI-STMT-012 | Permission | Anonymous 401; missing distinct AR/AP statement permission 403; a BI role alone cannot bypass FI authorization. | I,E | REQ_F4116.11.1–3 | TODO |
 | FI-STMT-013 | Permission | Foreign-company or SYS out-of-scope partner is 404; cross-company token cannot expose a line. | I,E | REQ_F4116.11.1–3 | TODO |
-| FI-STMT-014 | State | Draft, Pending, Rejected, deleted unposted and in-flight sources contribute no balance; committed Posted source does. | I | REQ_F4116.11.1–2 | TODO |
-| FI-STMT-015 | Relation | Unapplied receipt/payment and other collection/payment do not alter AR/AP; only committed allocations do. | I,E | REQ_F4116.11.1–2 | TODO |
+| FI-STMT-014 | State | Draft, Pending, Rejected, deleted unposted and in-flight sources contribute no balance; committed Posted source does. | I | REQ_F4116.11.1–2 | Posted invoice SQL reader I PASS; Draft/Pending/rejected/in-flight I TODO |
+| FI-STMT-015 | Relation | Unapplied receipt/payment and other collection/payment do not alter AR/AP; only committed allocations do. | I,E | REQ_F4116.11.1–2 | Posted unapplied collection receipt excluded I PASS; committed allocation and other source I,E TODO |
 | FI-STMT-016 | Relation | Inactive partner/account after posting does not recalculate historical saved labels or amounts; inaccessible partner remains hidden. | I | REQ_F4116.11.1–2 | TODO |
 | FI-STMT-017 | Error | 400/409/422/500 with traceId, timeout and network break show translated specific reason and no invented balance. | I,E | REQ_F4116.11.3 | TODO |
 | FI-STMT-018 | Read/UI | Deterministic order and running balance across page boundaries; light/dark, three languages, empty/search-empty/denied states and export match same cutoff. | U,I,E | REQ_F4116.11.3 | U manifest ordering and running balance PASS; I,E TODO |

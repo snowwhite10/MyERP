@@ -217,6 +217,8 @@ WU-FI-009a2 continuation (2026-12-04T03:07:27+08:00): `FiStatementManifestStore`
 
 WU-FI-009a2 read guard (2026-12-04T06:56:34+08:00): internal saved-set reads also require the original actor, matching scope digest and unexpired cutoff. The future owner must derive these from current authorisation and clock on every call; passing a saved value without rechecking current grants is insufficient.
 
+WU-FI-009a2 SQL reader checkpoint (2026-12-04T07:07:15+08:00): the internal customer reader now requires a SQL Snapshot transaction, checks company-wide Posted SD invoice/return and FI collection write-off GL/source/AR identity through the cutoff date, and emits FI movement rows only for the requested customer. A Posted unapplied receipt does not create an AR line. A missing FI source for a dated Posted GL journal refuses the entire read. The reader is not yet wired to current authorisation, MD customer scope, manifest capture or paging; source completeness for credit and settlement still needs dedicated SQL tests.
+
 ## WU-FI-010d cash and bank book source (planned)
 
 - BR-FI-075: MD owns the fund-account definition (`md_fund_account`, `REQ_DS43.125`) and its Cash/Bank type, currency and linked postable asset account. MD holds no opening, movement or current balance. FI validates the active same-company fund/account mapping through MD public contracts when posting; a later MD rename/deactivation cannot rewrite a saved movement. This first book is company-base-currency only; a foreign-currency fund account fails with a named unsupported-currency result until an FX policy exists.

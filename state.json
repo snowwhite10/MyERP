@@ -6,7 +6,7 @@
     "currentModule":  "FI",
     "currentWorkUnit":  "WU-FI-009a2",
     "lastCompletedWorkUnit":  "WU-FI-009a1",
-    "nextAction":  "接續 WU-FI-009a2：manifest schema/trigger、codec、內部 SQL store 已提交；store 現拒絕不符 actor／scope／期限，但尚無正式授權或 Posted 來源。先寫 FI-STMT-001／003／014／015 真實 SQL 紅燈（Posted 發票、信用、核銷、缺 GL、跨公司、未核銷收款）；參考 FinanceOpenArSource，在單一 SQL Snapshot 核對完整 GL/AR 身分，把已驗 FiStatementMovement 經 store 同交易保存。加入 AR.STATEMENT.VIEW、MD 客戶存在／公司 scope、每次重讀 ICurrentAuthorization 與 IClock，產生 actor digest；用 FiStatementRules 逐頁重算。再以雙 SQL 連線真實來源亂序提交／倒填驗舊 manifest 跨頁不變、新 manifest 包含新行，完成定向／全量與文件。既有 BI/SD currency GROUP BY 全量失敗屬 deferred WU-BI-002a4p2c；009a3 等 006a2～006a4。",
+    "nextAction":  "接續 WU-FI-009a2：Snapshot-only FiCustomerStatementSourceReader 已有發票／未核銷收款／缺 FI 來源的 Posted GL 真實 SQL 1/1；manifest schema、codec、store 已提交。先補 FI-STMT-003／015 獨立真實 SQL（信用分配、部分核銷、跨公司、缺 GL／AR 與日期邊界），確認 reader 完整性；再建立 FI owner，把 ICurrentAuthorization 的 AR.STATEMENT.VIEW、MD 客戶公司 scope、IClock actor digest 與讀取器接上，在同一 Snapshot 交易保存 manifest，逐頁以 FiStatementRules 重算。以雙 SQL 連線真實過帳亂序／倒填驗舊 manifest 跨頁不變與新 manifest 包含新行。完成定向與可行全量及文件。既有 BI/SD currency GROUP BY 全量失敗屬 deferred WU-BI-002a4p2c；009a3 等 006a2～006a4。",
     "modules":  {
                     "SYS":  "DONE",
                     "MD":  "DONE",
@@ -324,5 +324,5 @@
                      "consecutiveRoundsWithoutIdea":  0
                  },
     "lastSuccessfulPush":  "2026-12-04T06:57:44+08:00",
-    "updatedAt":  "2026-12-04T06:57:44+08:00"
+    "updatedAt":  "2026-12-04T07:08:01+08:00"
 }

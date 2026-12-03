@@ -388,3 +388,5 @@ WU-FI-008c2 browser uses the same authorised endpoints for one Draft create, ver
 WU-FI-009a2 checkpoint: `ar_statement_manifest` is internal FI storage. No statement endpoint is exposed until source verification, `AR.STATEMENT.VIEW` authorisation and cross-page fixed-set tests pass. BI presentation routes remain WU-FI-009b.
 
 The internal `FiStatementManifestCodec` is available to the FI owner for verified movement JSON and SHA-256 round trips. It is not an API or a permission boundary; callers must reauthorise actor/company/customer and enforce expiry before `Read`.
+
+`FiCustomerStatementSourceReader` is an internal SQL Snapshot-only FI source verifier. It is not registered as a route or public contract. The FI owner must supply current company, base currency and customer authority, then save its verified rows in the same Snapshot transaction before exposing a paged result.

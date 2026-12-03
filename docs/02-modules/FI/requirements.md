@@ -261,6 +261,8 @@ WU-FI-009a2 SQL storage checkpoint (2026-12-04T03:07:27+08:00): two connections 
 
 WU-FI-009a2 read guard (2026-12-04T06:56:34+08:00): internal SQL read now rejects a changed actor, scope digest or expired capture. The current permission and customer scope are not yet resolved by a product owner, so REQ_F4116.11.1/.11.3 are still open.
 
+WU-FI-009a2 reader checkpoint (2026-12-04T07:07:36+08:00): a Snapshot-only FI reader verifies dated Posted GL/source/AR identity, maps a real invoice to a positive movement and excludes a Posted but unapplied receipt. FI-STMT-001/014/015 have partial real SQL evidence. Credit and settlement source tests, authorised owner capture, MD scope and cross-page fixed cutoff remain required before acceptance.
+
 ## WU-FI-010d cash and bank book source (design only)
 
 BlueWhale Cash & Bank Report REQ_F4117.5.1 and interface 4.4.1.7.17 remain BI-owned. MD owns fund-account definitions (`REQ_DS43.125`), while FI owns posted cash movements and the accounting balance. This slice defines a read-only FI source contract and the boundary of a later external bank reconciliation. No table, endpoint, page or executable financial product test is delivered here.
