@@ -3,10 +3,10 @@
     "project":  "MyERP",
     "status":  "IN_PROGRESS",
     "phase":  "P1",
-    "currentModule":  "BI",
-    "currentWorkUnit":  "WU-BI-002a4p2c",
-    "lastCompletedWorkUnit":  "WU-BI-002a4p2b",
-    "nextAction":  "本輪 WU-BI-002a4p2c 已交付可編譯切片，真實 SQL／HTTP 與全量驗證列 deferredVerifications，BI 收尾或人手指定前不得單獨補驗。下輪在低記憶體時選 WU-P0-CLOCK-PRECISION：先盤點其 13 個 datetime2(6) 回應位置，寫純單元紅燈、共用微秒取整規則及文件；如記憶體恢復，仍依 backlog 選獨立工作單元。",
+    "currentModule":  "P0",
+    "currentWorkUnit":  "WU-P0-CLOCK-PRECISION",
+    "lastCompletedWorkUnit":  "WU-P0-CLOCK-PRECISION",
+    "nextAction":  "下輪先按 Runner 資源預檢選工作單元：低記憶體時做 WU-P0-CSV-CELL，共用 CSV 儲存格與 BOM 串流寫入，先讀既有 SD／PUR 實作及測試並保持純離線驗證；記憶體足夠時按第一期衝刺 backlog 次序選獨立工作單元。WU-P0-CLOCK-PRECISION 的真實 SQL 對照與後端全量已列 deferredVerifications，不得單獨挑選補驗。",
     "modules":  {
                     "SYS":  "DONE",
                     "MD":  "DONE",
@@ -105,6 +105,17 @@
                              "WU-P0-E2E-FLAKE-MENU"
                          ],
     "deferredVerifications":  [
+                                  {
+                                      "workUnit":  "WU-P0-CLOCK-PRECISION",
+                                      "reason":  "2026-12-03 Runner 預檢最低 1.621 GiB，低於 2.5 GiB；正式 SystemClock.LocalNow 已統一向下取整至 datetime2(6) 精度，Shared 單元 398/398 通過。本輪未執行 SQL 守衛、真實 SQL／HTTP 或後端全量。",
+                                      "commands":  [
+                                                       "dotnet test --solution src/backend/MyERP.sln -c Debug --max-threads 2",
+                                                       "dotnet test --project tests/backend.integration/MyERP.IntegrationTests/MyERP.IntegrationTests.csproj --filter-method '*PUR_POST_109*' --max-threads 2"
+                                                   ],
+                                      "remaining":  "相關模組收尾或人手指定時先跑一次記憶體守衛；PASS 後以 100ns 尾數的 IClock 夾具驗首次過帳回應與 SQL datetime2(6) 重讀一致，覆蓋 SD／INV／PUR 代表路徑；再跑後端全量。先檢查既有測試 filter 名稱，避免假綠。此項不得單獨選為下一輪工作單元。",
+                                      "branch":  "main",
+                                      "deferredAt":  "2026-12-03T11:47:41+08:00"
+                                  },
                                   {
                                       "workUnit":  "WU-BI-002a4p2c",
                                       "reason":  "2026-12-03 Runner 預檢最低 0.987 GiB，低於 2.5 GiB；本輪未執行 SQL 守衛或 SQL／HTTP／後端全量測試。上一輪留下的三視圖 SQL 分頁、十萬行讀取與 HTTP 測試已整理；Sales 與 IntegrationTests 專案離線編譯 0 警告／錯誤。",
@@ -247,5 +258,5 @@
                      "consecutiveRoundsWithoutIdea":  0
                  },
     "lastSuccessfulPush":  "2026-12-03T11:43:37+08:00",
-    "updatedAt":  "2026-12-03T11:43:37+08:00"
+    "updatedAt":  "2026-12-03T11:47:41+08:00"
 }

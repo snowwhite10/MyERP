@@ -29,7 +29,16 @@ public sealed partial class SystemClock : IClock
 
     public DateTimeOffset Now => _timeProvider.GetUtcNow().ToOffset(Offset);
 
-    public DateTime LocalNow => Now.DateTime;
+    // SQL Server datetime2(6) stores whole microseconds. Keep the first response
+    // equal to a later database read, including when the provider has 100 ns ticks.
+    public DateTime LocalNow
+    {
+        get
+        {
+            var local = Now.DateTime;
+            return local.AddTicks(-(local.Ticks % 10));
+        }
+    }
 
     public DateOnly Today => DateOnly.FromDateTime(Now.DateTime);
 

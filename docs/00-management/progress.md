@@ -1,5 +1,7 @@
 # 進度總覽
 
+- 2026-12-03T11:47:41+08:00 WU-P0-CLOCK-PRECISION 完成離線實作、真實 SQL 驗證 SKIP：盤點 `clock.LocalNow` 寫入／回應共用來源，將正式 `SystemClock.LocalNow` 向下取至整微秒（10 ticks），避免首次回應帶 SQL `datetime2(6)` 無法保存的 100ns 尾數；`Now` 原精度保留。Shared 單元測試先紅後綠，398/398 通過；資料庫規範與測試情境已更新。Runner 預檢最低 1.621 GiB，本輪未跑 SQL 守衛、真實 SQL／HTTP 或後端全量，已列 deferredVerifications。下輪低記憶體做獨立 WU-P0-CSV-CELL。
+
 - 2026-12-03T11:42:01+08:00 WU-BI-002a4p2c 部分完成、SQL 驗證 SKIP：接手上一輪 10 個未提交變更，保留三視圖保存行 SQL 計數／幣別與物料、客戶匯總／分頁及端到端十萬行測試；補 SQL 二元幣別分組與測試 CA1861 修正。Sales 模組及 IntegrationTests 專案離線建置均 0 警告／錯誤，`git diff --check` 待提交前確認。Runner 預檢最低 0.987 GiB，本輪未跑 SQL 守衛、真實 SQL／HTTP、後端全量或 DocGen 一致性；均列 deferredVerifications，p2c 尚未結清。下一輪低記憶體可做獨立 WU-P0-CLOCK-PRECISION。
 
 - 2026-12-03T07:06:44+08:00 WU-BI-002a4p2b 完成：承接上一輪未提交的舊 JSON 相容、首批後來源拋錯回滾與十萬行寫入測試，補受權 HTTP SQL 故障注入（500、無 token、manifest／行全回滾）及跨公司、權限撤銷、角色／scope 變更 token 拒絕。十萬行 writer 定向真實 SQL 約 1 分 48 秒、四個 200 行批次邊界計數正確；單獨量測 managed heap 約 61 MiB。全量前兩次暴露測試誤用進程 heap 絕對門檻及 EF tracker 觀察點，已修為同交易 SQL 落庫斷言；後端全量 4415/4415、`git diff --check` 通過。p2c 繼續 SQL 聚合／分頁、端到端十萬行記憶體與耗時驗證；本輪沒有改產品程式碼。

@@ -1,5 +1,14 @@
 # SYS 組織測試計畫
 
+## 共用時間精度（WU-P0-CLOCK-PRECISION）
+
+| Test Case ID | Related requirement | 類別／層級 | Description | Status |
+|---|---|---|---|---|
+| P0-CLOCK-001 | WU-P0-CLOCK-PRECISION；MASTER_PROMPT 6.3 | 正常、邊界／U | 正式時鐘在 0、1、9、10、19 個 100ns 尾數下，`LocalNow` 向下取至整微秒且仍為 UTC+8 無偏移牆上時間；涵蓋微秒上下邊界 | 5/5 通過 |
+| P0-CLOCK-002 | WU-P0-CLOCK-PRECISION；MASTER_PROMPT 6.3 | 正常／U | `Now` 保留時區偏移與原精度，`Today` 依本地業務日期 | 既有測試通過 |
+
+重複／衝突、部分結果、權限、狀態、關聯、HTTP 錯誤及檔案皆不適用：本單元只調整正式時間來源的 `DateTime` 精度，不讀寫單據、權限或檔案。跨真實 SQL 的首次回應與重讀一致性受本輪記憶體預檢限制，列於 `state.json.deferredVerifications`，模組收尾或人手指定時補驗。
+
 ## 頂列語言／主題選單（WU-P0-E2E-FLAKE-MENU）
 
 | Test Case ID | Related REQ_F | 類別／層級 | Description | Status |
