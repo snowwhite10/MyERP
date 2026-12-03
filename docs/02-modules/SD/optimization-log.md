@@ -1,5 +1,15 @@
 # SD optimization log
 
+## WU-P0-E2E-FLAKE-EXPORT — 2026-12-03T12:14:54+08:00
+
+| Finding | Cause | Change | Effect |
+|---|---|---|---|
+| `SD-ORDER-EXPORT-UI-007` intermittently exceeded Playwright's 30 s test timeout in the full suite; prior 4-worker repetitions recorded 27.6–29.4 s and one 33.3 s timeout. | A single test performed four HTTP error cases, twelve language checks, eight theme changes and eight screenshots within one 30 s budget. Its usual run time left less than 3 s for host scheduling variation. | Split the four HTTP statuses into independent cases while retaining each status's three language assertions, button recovery, error detail, light/dark screenshots and 5xx guard; assert no download on errors. | Before: historical 3/4 repetition and full suite failures at the test timeout. After: 12/12 repeated targeted cases, each 7.6–9.1 s; complete export spec 10/10; simulated E2E full 774 passed / 66 skipped. |
+
+Diagnosis: the test command with `--grep 'shows translated 400' --repeat-each=16 --workers=4` remained red-capable but passed 16/16 on this run; historical logs contain the same command pattern failing 1/4 at 30 s. This is a test workload issue, not evidence of slower export API responses. No product code changed.
+
+Frontend unit tests passed 1478/1478. E2E global TypeScript typecheck still fails in pre-existing FI, PUR and SD delivery specs, with no diagnostic in this file. SQL memory gate passed once (4.039/4.036/4.044 GiB); backend full was stopped when available physical memory fell to 2.426 GiB and is deferred under the resource rule.
+
 ## WU-P0-CSV-CELL review — 2026-12-03T11:52:45+08:00
 
 | Finding | Cause | Change | Effect |

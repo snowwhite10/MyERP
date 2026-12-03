@@ -4,9 +4,9 @@
     "status":  "IN_PROGRESS",
     "phase":  "P1",
     "currentModule":  "P0",
-    "currentWorkUnit":  "WU-P0-HEADER-EN-768",
-    "lastCompletedWorkUnit":  "WU-P0-HEADER-EN-768",
-    "nextAction":  "下輪按 Runner 資源預檢與第一期衝刺次序選 WU-FI-006b：先讀 FI 付款需求／設計與 006a schema，做受權付款／核銷 CRUD、SYS 最終審批同交易及真實 SQL／HTTP 驗收；若記憶體不足則選獨立的 WU-P0-E2E-FLAKE-EXPORT 診斷。已列 deferredVerifications 的項目不得單獨挑選補驗。",
+    "currentWorkUnit":  "WU-P0-E2E-FLAKE-EXPORT",
+    "lastCompletedWorkUnit":  "WU-P0-E2E-FLAKE-EXPORT",
+    "nextAction":  "下輪選 WU-P0-E2E-TYPECHECK：先以全域 npm run typecheck 現有錯誤為紅燈，逐個修復 FI 收入來源、PUR 訂單／請購／詢價及 SD 出貨編輯 E2E 型別，不削弱斷言；再跑 typecheck 與相關 E2E。第一期 WU-FI-006b 仍依賴 006a2～006a4，006a1 SQL 已 deferred，不得單獨挑補驗。",
     "modules":  {
                     "SYS":  "DONE",
                     "MD":  "DONE",
@@ -109,8 +109,8 @@
                                       "workUnit":  "WU-P0-CSV-CELL",
                                       "reason":  "2026-12-03 Runner 預檢最低 1.329 GiB，低於 2.5 GiB；共用 CSV 重構已以 Shared 412/412、Architecture 2436/2436 離線驗證。本輪未執行 SQL 守衛、真實 SQL／HTTP 或後端全量。",
                                       "commands":  [
-                                                       "dotnet test --project tests/backend.integration/MyERP.IntegrationTests/MyERP.IntegrationTests.csproj --filter-class '*SalesOrderExportHttpTests*' --max-threads 2",
-                                                       "dotnet test --project tests/backend.integration/MyERP.IntegrationTests/MyERP.IntegrationTests.csproj --filter-method '*PurchaseInvoiceListAndDetailExposeSavedLinesAndDecisionHistory*' --max-threads 2",
+                                                       "dotnet test --project tests/backend.integration/MyERP.IntegrationTests/MyERP.IntegrationTests.csproj --filter-class \u0027*SalesOrderExportHttpTests*\u0027 --max-threads 2",
+                                                       "dotnet test --project tests/backend.integration/MyERP.IntegrationTests/MyERP.IntegrationTests.csproj --filter-method \u0027*PurchaseInvoiceListAndDetailExposeSavedLinesAndDecisionHistory*\u0027 --max-threads 2",
                                                        "dotnet test --solution src/backend/MyERP.sln -c Debug --max-threads 2"
                                                    ],
                                       "remaining":  "相關模組收尾或人手指定時先跑一次記憶體守衛；PASS 後核對 SD 訂單與 PUR 發票真實 HTTP CSV 的 BOM、CRLF、公式防護、列數及回應串流，確認測試 filter 類名後執行後端全量。此項不得單獨選為下一輪工作單元。",
@@ -123,7 +123,7 @@
                                       "reason":  "2026-12-03 Runner 預檢最低 1.621 GiB，低於 2.5 GiB；正式 SystemClock.LocalNow 已統一向下取整至 datetime2(6) 精度，Shared 單元 398/398 通過。本輪未執行 SQL 守衛、真實 SQL／HTTP 或後端全量。",
                                       "commands":  [
                                                        "dotnet test --solution src/backend/MyERP.sln -c Debug --max-threads 2",
-                                                       "dotnet test --project tests/backend.integration/MyERP.IntegrationTests/MyERP.IntegrationTests.csproj --filter-method '*PUR_POST_109*' --max-threads 2"
+                                                       "dotnet test --project tests/backend.integration/MyERP.IntegrationTests/MyERP.IntegrationTests.csproj --filter-method \u0027*PUR_POST_109*\u0027 --max-threads 2"
                                                    ],
                                       "remaining":  "相關模組收尾或人手指定時先跑一次記憶體守衛；PASS 後以 100ns 尾數的 IClock 夾具驗首次過帳回應與 SQL datetime2(6) 重讀一致，覆蓋 SD／INV／PUR 代表路徑；再跑後端全量。先檢查既有測試 filter 名稱，避免假綠。此項不得單獨選為下一輪工作單元。",
                                       "branch":  "main",
@@ -133,7 +133,7 @@
                                       "workUnit":  "WU-BI-002a4p2c",
                                       "reason":  "2026-12-03 Runner 預檢最低 0.987 GiB，低於 2.5 GiB；本輪未執行 SQL 守衛或 SQL／HTTP／後端全量測試。上一輪留下的三視圖 SQL 分頁、十萬行讀取與 HTTP 測試已整理；Sales 與 IntegrationTests 專案離線編譯 0 警告／錯誤。",
                                       "commands":  [
-                                                       "dotnet test --project tests/backend.integration/MyERP.IntegrationTests/MyERP.IntegrationTests.csproj --filter-method '*BI_SD_PERF_019*|*BI_SD_PERF_021*|*BI_SD_PERF_022*|*BI_SD_PERF_023*|*BI_SD_FREEZE_014*' --max-threads 2",
+                                                       "dotnet test --project tests/backend.integration/MyERP.IntegrationTests/MyERP.IntegrationTests.csproj --filter-method \u0027*BI_SD_PERF_019*|*BI_SD_PERF_021*|*BI_SD_PERF_022*|*BI_SD_PERF_023*|*BI_SD_FREEZE_014*\u0027 --max-threads 2",
                                                        "dotnet test --solution src/backend/MyERP.sln -c Debug --max-threads 2"
                                                    ],
                                       "remaining":  "BI 模組收尾或人手指定時先跑一次記憶體守衛；PASS 後驗大小寫幣別分組、同 sourceSetToken 的三視圖獨立 nextToken、直接數字頁與舊 JSON 相容、十萬行端到端記憶體／耗時、跨公司／角色／scope、倒填後舊 token，跑後端全量及 DocGen 一致性。真實 SQL 通過後才結清 p2c。",
@@ -257,6 +257,16 @@
                                       "branch":  "main",
                                       "commit":  "55b07bf6",
                                       "deferredAt":  "2026-11-27T14:34:48+08:00"
+                                  },
+                                  {
+                                      "workUnit":  "WU-P0-E2E-FLAKE-EXPORT",
+                                      "reason":  "2026-12-03 SQL 守衛唯一一次 PASS 4.039／4.036／4.044 GiB；後端全量整合測試期間可用實體記憶體降至 2.426 GiB，依資源規則停止。模擬 E2E 全量 774 通過／66 略過、前端單元 1478/1478，DocGen／Shared／Architecture 通過。",
+                                      "commands":  [
+                                                       "dotnet test --solution src/backend/MyERP.sln -c Debug --max-threads 2"
+                                                   ],
+                                      "remaining":  "相關模組收尾或人手指定時先跑一次記憶體守衛；PASS 後補後端全量。此項不得單獨選為下一輪工作單元。",
+                                      "branch":  "main",
+                                      "deferredAt":  "2026-12-03T12:41:35+08:00"
                                   }
                               ],
     "openBranches":  [
@@ -271,5 +281,5 @@
                      "consecutiveRoundsWithoutIdea":  0
                  },
     "lastSuccessfulPush":  "2026-12-03T12:06:31+08:00",
-    "updatedAt":  "2026-12-03T12:06:31+08:00"
+    "updatedAt":  "2026-12-03T12:41:35+08:00"
 }

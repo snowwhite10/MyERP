@@ -1,5 +1,20 @@
 # SD test plan — WU-SD-000 baseline
 
+## WU-P0-E2E-FLAKE-EXPORT（2026-12-03T12:14:54+08:00）
+
+需求 REQ_F4112.2.1；設計沿用 ADR-141 與 SD-ORDER-EXPORT-UI-007，僅調整 E2E 案例邊界。四個錯誤各有獨立 30 秒時限，仍在三語、亮暗模式驗畫面訊息及樣式，並確認未下載、可重試。其他正常／邊界／權限／狀態／檔案情境保留於 SD-ORDER-EXPORT-001～010 與 UI-001～009，不新增產品行為。
+
+| ID | 類別 | 情境與預期 | 層級 | 結果 |
+|---|---|---|---|---|
+| SD-ORDER-EXPORT-UI-007-422 | 錯誤／邊界／檔案 | 超過 10,000 行回 422，三語顯示上限原因、按鈕恢復，無成功下載；亮暗截圖。 | E | Pass |
+| SD-ORDER-EXPORT-UI-007-403 | 權限／錯誤 | 無 EXPORT 權限回 403，三語顯示權限原因、按鈕恢復，無成功下載；亮暗截圖。 | E | Pass |
+| SD-ORDER-EXPORT-UI-007-400 | 錯誤／邊界 | 錯誤日期範圍回 400，三語顯示條件錯誤及 `to` 欄位原因，無成功下載；亮暗截圖。 | E | Pass |
+| SD-ORDER-EXPORT-UI-007-500 | 錯誤 | 500 三語顯示匯出失敗及 traceId，按鈕恢復，無成功下載；亮暗截圖。 | E | Pass |
+| SD-ORDER-EXPORT-UI-007-TIMEOUT | 錯誤 | 逾時顯示原因且重試成功，後續下載與頁面提示一致；原案例保留。 | E | Pass |
+| SD-ORDER-EXPORT-UI-007-NA | 重複／衝突、部分結果、狀態、關聯 | 匯出為唯讀，無代碼重複、軟刪除寫入、併發修改、批次部分寫入或關聯刪除；已保存狀態及零列警告由 UI-004／006 與伺服器 009 驗證。 | U,I,E | 不適用於本次拆分 |
+
+回歸命令：`Invoke-Frontend.ps1 tests/e2e npx playwright test specs/sales-order-export.spec.ts --grep 'shows translated' --repeat-each=3 --workers=4`，12/12；整檔 10/10。全量 E2E 結果見 `progress.md`。
+
 ## WU-P0-CSV-CELL 共用匯出格式（2026-12-03T11:52:45+08:00）
 
 需求 REQ_F4112.2.1；設計：Shared `CsvExportWriter`、SD `SalesOrderCsv` 與 `SalesOrderQueryService`。下列皆為離線 U；現有 SD-ORDER-EXPORT-001～010 保留 API 權限、Scope、SQL Snapshot 與 10000 行驗證。
