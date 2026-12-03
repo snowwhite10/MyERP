@@ -1,5 +1,13 @@
 # FI optimization log
 
+## 2026-12-04T02:58:51+08:00 — WU-FI-009a2 manifest codec checkpoint
+
+| Finding | Cause | Change | Effect |
+|---|---|---|---|
+| A durable manifest row alone does not prove that later reads use all the same FI movements. | JSON could be truncated or edited while leaving an apparently valid header. | Added a pure codec that saves all opening and period rows, SHA-256 and period count, then checks digest/count and recalculates balances on read. | Unit regressions reject changed JSON, a truncated set and duplicate evidence; the original running balance survives a round trip. |
+
+Review: the codec contains no database query, route or permission bypass and does not claim SQL source completeness. The FI owner still needs a single Snapshot transaction, Posted GL/AR evidence, MD customer access, per-read authorisation and two-connection cutoff tests. Architecture 2446/2446 passed; existing BI/SD full-suite failures remain separately tracked.
+
 ## 2026-12-04T02:44:22+08:00 — WU-FI-009a2 schema checkpoint
 
 | Finding | Cause | Change | Effect |

@@ -386,3 +386,5 @@ WU-FI-008c1 client reads the existing `/api/v1/ap/other-payments` list and this 
 WU-FI-008c2 browser uses the same authorised endpoints for one Draft create, versioned edit/delete, submit/withdraw and one category mapping PUT. The browser sends `amount` as an exact JSON decimal string; create/update HTTP DTOs accept decimal strings without binary64 conversion. A successful document write triggers a fresh detail GET and list GET. The mapping PUT uses the row's held version and the `changed` flag to choose success versus warning feedback. No migration or new route is introduced.
 
 WU-FI-009a2 checkpoint: `ar_statement_manifest` is internal FI storage. No statement endpoint is exposed until source verification, `AR.STATEMENT.VIEW` authorisation and cross-page fixed-set tests pass. BI presentation routes remain WU-FI-009b.
+
+The internal `FiStatementManifestCodec` is available to the FI owner for verified movement JSON and SHA-256 round trips. It is not an API or a permission boundary; callers must reauthorise actor/company/customer and enforce expiry before `Read`.

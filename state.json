@@ -6,7 +6,7 @@
     "currentModule":  "FI",
     "currentWorkUnit":  "WU-FI-009a2",
     "lastCompletedWorkUnit":  "WU-FI-009a1",
-    "nextAction":  "接續 WU-FI-009a2：ar_statement_manifest schema/trigger 與 FI-STMT-019 真實 SQL 已提交；先依 FI-STMT-001～020 寫 Posted 發票／信用／核銷、缺 GL 與跨公司真實 SQL 紅燈。以 FinanceOpenArSource 為參考，在單一 Snapshot 由 FI owner 核對完整 GL/AR 來源，保存全部 FiStatementMovement JSON/SHA；加入 AR.STATEMENT.VIEW、MD 客戶標籤存在／公司 scope、重讀授權、篩選及到期，逐頁用 FiStatementRules 計餘額。再用兩 SQL 連線驗亂序提交與倒填不入舊 manifest，更新文件並跑定向／全量；既有 BI/SD currency GROUP BY 全量失敗屬 WU-BI-002a4p2c，不在本單元修。009a3 等 006a2～006a4。",
+    "nextAction":  "接續 WU-FI-009a2：manifest schema/trigger 真實 SQL 與 FiStatementManifestCodec 離線封存／SHA／計數已提交，仍無產品來源。先寫 FI-STMT-001／003／014／015 的真實 SQL 紅燈：Posted 發票、信用、核銷與缺 GL、跨公司；以 FinanceOpenArSource 為參考，在單一 SQL Snapshot 由 FI owner 核對完整 GL/AR 來源，再用 codec 保存全部 FiStatementMovement。加入 AR.STATEMENT.VIEW、MD 客戶存在／公司 scope、每次重讀授權與到期；用 FiStatementRules 逐頁重算。最後以兩 SQL 連線驗亂序提交及倒填不入舊 manifest，更新文件並跑定向／全量。既有 BI/SD currency GROUP BY 全量失敗屬 WU-BI-002a4p2c。009a3 等 006a2～006a4。",
     "modules":  {
                     "SYS":  "DONE",
                     "MD":  "DONE",
@@ -324,5 +324,5 @@
                      "consecutiveRoundsWithoutIdea":  0
                  },
     "lastSuccessfulPush":  "2026-12-04T02:52:58+08:00",
-    "updatedAt":  "2026-12-04T02:52:58+08:00"
+    "updatedAt":  "2026-12-04T03:00:07+08:00"
 }

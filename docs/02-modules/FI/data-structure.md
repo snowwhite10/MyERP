@@ -10,6 +10,8 @@ WU-FI-003c2 adds no table or migration. Interface 6.33 reads existing `ap_purcha
 
 WU-FI-009a2 checkpoint: `Finance_CustomerStatementManifest` creates `ar_statement_manifest` with owner, partner, inclusive bounded range, currency and JSON CHECK constraints, a company/partner/expiry index and an UPDATE/DELETE refusal trigger. The FI source reader and paging contract are still pending. The table does not establish a financial cutoff until FI writes verified Posted rows in one Snapshot transaction.
 
+The FI manifest codec now serialises every verified opening and period movement into `rows_json`, stores its SHA-256 and period line count, and recalculates the balance after hash and count checks on read. It does not itself verify SQL posting evidence or actor permission; the FI owner must perform those checks before persisting or returning a capture.
+
 ```mermaid
 erDiagram
     AR_POSTED_RECEIVABLE ||--o{ AR_STATEMENT_MANIFEST : frozen_in

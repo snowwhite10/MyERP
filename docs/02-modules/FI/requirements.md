@@ -255,6 +255,8 @@ WU-FI-009a checkpoint: `FiStatementRules` now calculates the signed, four-decima
 
 WU-FI-009a2 checkpoint (2026-12-04T02:44:22+08:00): the customer statement manifest schema and SQL immutability guard have a real SQL regression. REQ_F4116.11.1 and .11.3 remain open until FI captures a fully verified Posted movement set in one SQL Snapshot and proves authorised paging under out-of-order commits.
 
+WU-FI-009a2 continuation: the manifest codec preserves opening and period FI movement rows, verifies the saved SHA-256 and period line count, and recalculates saved balances. This is an offline contract only; the Posted source, reauthorisation and two-connection cutoff acceptance criteria remain open.
+
 ## WU-FI-010d cash and bank book source (design only)
 
 BlueWhale Cash & Bank Report REQ_F4117.5.1 and interface 4.4.1.7.17 remain BI-owned. MD owns fund-account definitions (`REQ_DS43.125`), while FI owns posted cash movements and the accounting balance. This slice defines a read-only FI source contract and the boundary of a later external bank reconciliation. No table, endpoint, page or executable financial product test is delivered here.
