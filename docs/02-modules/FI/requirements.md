@@ -257,6 +257,8 @@ WU-FI-009a2 checkpoint (2026-12-04T02:44:22+08:00): the customer statement manif
 
 WU-FI-009a2 continuation: the manifest codec preserves opening and period FI movement rows, verifies the saved SHA-256 and period line count, and recalculates saved balances. This is an offline contract only; the Posted source, reauthorisation and two-connection cutoff acceptance criteria remain open.
 
+WU-FI-009a2 SQL storage checkpoint (2026-12-04T03:07:27+08:00): two connections prove persisted verified manifests keep separate saved row sets after a backdated insertion; SQL reads reject a different company/customer and save rejects a corrupt digest. The movement inputs in this test are fixtures, so the Posted source, actual out-of-order commit, authorisation and paging acceptance remain open.
+
 ## WU-FI-010d cash and bank book source (design only)
 
 BlueWhale Cash & Bank Report REQ_F4117.5.1 and interface 4.4.1.7.17 remain BI-owned. MD owns fund-account definitions (`REQ_DS43.125`), while FI owns posted cash movements and the accounting balance. This slice defines a read-only FI source contract and the boundary of a later external bank reconciliation. No table, endpoint, page or executable financial product test is delivered here.

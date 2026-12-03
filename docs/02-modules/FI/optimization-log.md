@@ -1148,3 +1148,9 @@ The interrupted implementation initially reused the general sales-map postabilit
 - **Problem:** the existing open AR KPI returns one aggregate, so it cannot supply dated statement lines or running balances.
 - **Change:** an isolated pure ledger rule consumes already verified FI evidence, orders dated lines and calculates checked four-place balances. Invalid company, partner, currency, posting state, line identity, precision or range fails the whole calculation.
 - **Effect:** five tests first failed on the missing type and then passed; the Architecture suite passed 2443/2443. No SQL source, cutoff or public statement result is exposed by this slice.
+## 2026-12-04T03:07:27+08:00 — WU-FI-009a2 SQL store checkpoint
+
+- Problem: the offline codec and immutable SQL table had no application persistence path or two-connection readback regression.
+- Change: add a narrow FI store that accepts only codec-verified captures, reads by company/customer, and returns recalculated balances. The caller still owns Snapshot and actor authorisation.
+- Evidence: missing store produced CS0246 before implementation; real SQL two-connection saved-set test passed after implementation, including wrong partner/company and corrupt digest refusal. One malformed combined class filter ran zero tests and was replaced by the correct single-class filter.
+- Remaining risk: no Posted source gathering, concurrent source transaction, grant recheck or statement route exists. Do not treat this checkpoint as completed REQ_F4116.11.1/.11.3.

@@ -6,7 +6,7 @@
     "currentModule":  "FI",
     "currentWorkUnit":  "WU-FI-009a2",
     "lastCompletedWorkUnit":  "WU-FI-009a1",
-    "nextAction":  "接續 WU-FI-009a2：manifest schema/trigger 真實 SQL 與 FiStatementManifestCodec 離線封存／SHA／計數已提交，仍無產品來源。先寫 FI-STMT-001／003／014／015 的真實 SQL 紅燈：Posted 發票、信用、核銷與缺 GL、跨公司；以 FinanceOpenArSource 為參考，在單一 SQL Snapshot 由 FI owner 核對完整 GL/AR 來源，再用 codec 保存全部 FiStatementMovement。加入 AR.STATEMENT.VIEW、MD 客戶存在／公司 scope、每次重讀授權與到期；用 FiStatementRules 逐頁重算。最後以兩 SQL 連線驗亂序提交及倒填不入舊 manifest，更新文件並跑定向／全量。既有 BI/SD currency GROUP BY 全量失敗屬 WU-BI-002a4p2c。009a3 等 006a2～006a4。",
+    "nextAction":  "接續 WU-FI-009a2：manifest schema/trigger、codec 與 FI 內部 SQL store 已提交；雙連線夾具證實已保存集合隔離，但尚無 Posted 來源擷取。先寫 FI-STMT-001／003／014／015 真實 SQL 紅燈（Posted 發票、信用、核銷、缺 GL、跨公司、未核銷收款）；參考 FinanceOpenArSource，在單一 SQL Snapshot 核對完整 GL/AR 身分，再把所有已驗 FiStatementMovement 經 store 保存於同一交易。另加 AR.STATEMENT.VIEW、MD 客戶存在／公司 scope、每次重讀授權及到期；用 FiStatementRules 逐頁重算。最後用雙 SQL 連線真實來源亂序提交／倒填、舊 manifest 跨頁不變、新 manifest 包含新行，完成定向／全量與文件。既有 BI/SD currency GROUP BY 全量失敗屬 deferred WU-BI-002a4p2c；009a3 等 006a2～006a4。",
     "modules":  {
                     "SYS":  "DONE",
                     "MD":  "DONE",
@@ -324,5 +324,5 @@
                      "consecutiveRoundsWithoutIdea":  0
                  },
     "lastSuccessfulPush":  "2026-12-04T03:01:12+08:00",
-    "updatedAt":  "2026-12-04T03:01:12+08:00"
+    "updatedAt":  "2026-12-04T06:51:40+08:00"
 }

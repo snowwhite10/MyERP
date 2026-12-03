@@ -213,6 +213,8 @@ WU-FI-009a checkpoint: the pure `FiStatementRules` accepts only one company/part
 
 WU-FI-009a2 checkpoint: the customer manifest table is durable and SQL immutable. Its row JSON/count fields are storage only; until FI verifies and writes the complete Posted source set under one SQL Snapshot, the table cannot serve a statement or establish a cutoff.
 
+WU-FI-009a2 continuation (2026-12-04T03:07:27+08:00): `FiStatementManifestStore` persists only codec-verified rows and scopes internal reads by company/customer. Two real SQL connections show that a later saved backdated row enters a fresh manifest but cannot alter an earlier saved set. The caller must still capture Posted evidence in one Snapshot transaction and reauthorise each read; this storage test is not a test of concurrent posting or user-facing paging.
+
 ## WU-FI-010d cash and bank book source (planned)
 
 - BR-FI-075: MD owns the fund-account definition (`md_fund_account`, `REQ_DS43.125`) and its Cash/Bank type, currency and linked postable asset account. MD holds no opening, movement or current balance. FI validates the active same-company fund/account mapping through MD public contracts when posting; a later MD rename/deactivation cannot rewrite a saved movement. This first book is company-base-currency only; a foreign-currency fund account fails with a named unsupported-currency result until an FX policy exists.
