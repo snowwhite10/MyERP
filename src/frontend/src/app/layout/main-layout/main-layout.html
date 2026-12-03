@@ -150,8 +150,18 @@
             <span class="erp-layout__action-label">{{ username }}</span>
           </span>
         }
-        <a nz-button nzType="text" routerLink="/change-password" data-testid="layout-change-password">{{ 'layout.header.changePassword' | translate }}</a>
-        <a nz-button nzType="text" routerLink="/personal-settings" data-testid="layout-personal-settings">{{ 'layout.header.personalSettings' | translate }}</a>
+        <a nz-button nzType="text" routerLink="/change-password" data-testid="layout-change-password"
+          [attr.aria-label]="'layout.header.changePassword' | translate"
+          [nz-tooltip]="'layout.header.changePassword' | translate">
+          <nz-icon class="erp-layout__compact-icon" nzType="lock" aria-hidden="true" />
+          <span class="erp-layout__action-label">{{ 'layout.header.changePassword' | translate }}</span>
+        </a>
+        <a nz-button nzType="text" routerLink="/personal-settings" data-testid="layout-personal-settings"
+          [attr.aria-label]="'layout.header.personalSettings' | translate"
+          [nz-tooltip]="'layout.header.personalSettings' | translate">
+          <nz-icon class="erp-layout__compact-icon" nzType="setting" aria-hidden="true" />
+          <span class="erp-layout__action-label">{{ 'layout.header.personalSettings' | translate }}</span>
+        </a>
         <button
           nz-button
           nzType="text"

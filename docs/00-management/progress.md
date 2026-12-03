@@ -1,5 +1,7 @@
 # 進度總覽
 
+- 2026-12-03T12:05:22+08:00 WU-P0-HEADER-EN-768 完成：共用頂列在 900 px 以下收合語言、帳號與本人操作文字，修改密碼／個人設定改具三語無障礙名稱及 tooltip 的圖示連結，公司選擇可收縮；768 px 英文 E2E 先紅後綠 1/1，頁面無橫向溢出且所有操作入口在視口內。亮暗與三語五張截圖逐張審查無新 P1／P2 問題；前端全量 1478/1478、production E2E 建置、`git diff --check` 通過。下輪按資源預檢優先做 WU-FI-006b；低資源選 WU-P0-E2E-FLAKE-EXPORT。
+
 - 2026-12-03T11:54:47+08:00 WU-P0-CSV-CELL 完成離線實作、SQL 驗證 SKIP：SD 訂單與 PUR 發票抽取共用 RFC 4180／公式防護儲存格及 UTF-8 BOM／CRLF 串流寫入到 Shared；PUR 採購單、收貨、退貨經發票 Cell 委派沿用。Shared 新增 14 個單元情境，先紅後綠；Shared 412/412、Architecture 2436/2436、`git diff --check` 通過。Runner 預檢最低 1.329 GiB，未跑 SQL 守衛、真實 SQL／HTTP 或後端全量，列 deferredVerifications。下輪按資源預檢優先選第一期衝刺可驗證工作；低記憶體可做獨立 P0-HEADER-EN-768。
 
 - 2026-12-03T11:47:41+08:00 WU-P0-CLOCK-PRECISION 完成離線實作、真實 SQL 驗證 SKIP：盤點 `clock.LocalNow` 寫入／回應共用來源，將正式 `SystemClock.LocalNow` 向下取至整微秒（10 ticks），避免首次回應帶 SQL `datetime2(6)` 無法保存的 100ns 尾數；`Now` 原精度保留。Shared 單元測試先紅後綠，398/398 通過；資料庫規範與測試情境已更新。Runner 預檢最低 1.621 GiB，本輪未跑 SQL 守衛、真實 SQL／HTTP 或後端全量，已列 deferredVerifications。下輪低記憶體做獨立 WU-P0-CSV-CELL。

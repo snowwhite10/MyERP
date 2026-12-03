@@ -4,9 +4,9 @@
     "status":  "IN_PROGRESS",
     "phase":  "P1",
     "currentModule":  "P0",
-    "currentWorkUnit":  "WU-P0-CSV-CELL",
-    "lastCompletedWorkUnit":  "WU-P0-CSV-CELL",
-    "nextAction":  "下輪先按 Runner 資源預檢選工作單元：記憶體足夠時按第一期衝刺 backlog 次序選 WU-FI-006b 等獨立工作；低記憶體時可做 WU-P0-HEADER-EN-768 共用頂部列，先讀 ui-conventions 與現有版面／測試，按前端 skills 做離線驗證。WU-P0-CSV-CELL 的真實 SQL／HTTP 和後端全量已列 deferredVerifications，不得單獨挑選補驗。",
+    "currentWorkUnit":  "WU-P0-HEADER-EN-768",
+    "lastCompletedWorkUnit":  "WU-P0-HEADER-EN-768",
+    "nextAction":  "下輪按 Runner 資源預檢與第一期衝刺次序選 WU-FI-006b：先讀 FI 付款需求／設計與 006a schema，做受權付款／核銷 CRUD、SYS 最終審批同交易及真實 SQL／HTTP 驗收；若記憶體不足則選獨立的 WU-P0-E2E-FLAKE-EXPORT 診斷。已列 deferredVerifications 的項目不得單獨挑選補驗。",
     "modules":  {
                     "SYS":  "DONE",
                     "MD":  "DONE",
@@ -271,5 +271,5 @@
                      "consecutiveRoundsWithoutIdea":  0
                  },
     "lastSuccessfulPush":  "2026-12-03T11:56:16+08:00",
-    "updatedAt":  "2026-12-03T11:56:16+08:00"
+    "updatedAt":  "2026-12-03T12:05:22+08:00"
 }

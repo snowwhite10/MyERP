@@ -95,7 +95,7 @@
 | WU-P0-FE-TIMEOUT-LEAK | - | 前端全量 `ng test` 通過但 Vitest 報 2 個未處理 `TimeoutError`（rxjs `timeout` 計時器在 flush 前未取消，6 秒後在其他 spec 觸發；歸屬檔案每次不同：app.spec／roles.spec／delivery-page.spec），令全量指令 exit 1；用 diagnosing-bugs 找出未 flush／未取消訂閱的 spec 並修正 | P2 | DONE | - | 2026-11-25T14:52:12+08:00：定位 SD delivery edit／service 測試 3 個已 `expectOne` 卻未 `flush` 的請求；補回應與結果斷言。原全量 1257 通過但 2 個未處理 TimeoutError、exit 1；修後全量 153 檔／1257 測試通過、exit 0，無未處理錯誤。 |
 | WU-P0-E2E-FLAKE-MENU | - | 模擬 E2E 全量（4 workers）偶發：`pickDropdownItem` 點語言選單項目後 10 秒仍可見（`expect(item).toBeHidden()` 逾時），已見於 SD-ORDER-EDIT-010/011 等；須用 diagnosing-bugs 找出根因再修共用 fixture，不得放寬斷言 | P2 | BLOCKED | - | 2026-11-25T21:39:04+08:00 第 3 次診斷重現 1/40 紅燈，trace 證實 Locator 自動捲動 116px 後漏點擊；修正提交至 `feature/p0-e2e-menu-click` c9955be1，混合 40/40、全量 E2E 680 通過／40 略過。後端全量遇 2 個真實 SQL 逾時與 1 個回應缺欄位，未符合合併條件；詳 blocked.md。 |
 | WU-P0-E2E-FLAKE-EXPORT | - | 模擬 E2E 全量中 SD-ORDER-EXPORT-UI-007 四種錯誤翻譯情境偶發超過 30 秒總時限；建立可重現的負載循環，分辨測試步驟耗時與產品效能，再做針對性修正 | P2 | TODO | - | 2026-11-25T16:07:58+08:00 第三輪全量在約第 613 個測試出現 30 秒總時限逾時（581 通過、3 中斷、94 未跑）；單檔 4 workers 重複 4 次，同名兩情境合計 8/8 通過，該情境耗時 27.6–28.3 秒，接近時限。 |
-| WU-P0-HEADER-EN-768 | - | 768 px 平板英文介面頂部列（公司選擇、語言、主題、用戶、修改密碼、個人設定、登出）超出約 22 px 產生橫向捲動；改共用 layout header（例如收合文字為圖示），並加 E2E 斷言 en 768 px 無溢出 | P3 | TODO | - | 2026-11-21T19:54:22+08:00 WU-SD-005b1b2 截圖審查發現（價格規則頁本身無溢出），非本單元引入。 |
+| WU-P0-HEADER-EN-768 | - | 768 px 平板英文介面頂部列（公司選擇、語言、主題、用戶、修改密碼、個人設定、登出）超出約 22 px 產生橫向捲動；改共用 layout header（例如收合文字為圖示），並加 E2E 斷言 en 768 px 無溢出 | P3 | DONE | - | 2026-12-03T12:03:36+08:00：窄版收合長文字、保留圖示連結的翻譯名稱與 tooltip；E2E 先紅後綠 1/1，五張三語亮暗截圖審查無新問題。 |
 
 ## Phase 0 — SYS 系統管理（SRS 模組 1 與 8 的一部分）
 

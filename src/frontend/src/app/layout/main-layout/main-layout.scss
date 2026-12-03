@@ -66,6 +66,10 @@
   width: 200px;
 }
 
+.erp-layout__compact-icon {
+  display: none;
+}
+
 .erp-layout__notification-count {
   margin-left: 4px;
   padding: 1px 5px;
@@ -86,13 +90,32 @@
   }
 }
 
-@media (max-width: 767.98px) {
+@media (max-width: 900px) {
+  .erp-layout__header {
+    gap: var(--erp-space-1);
+  }
+
+  .erp-layout__actions {
+    min-width: 0;
+  }
+
   .erp-layout__company {
-    width: 120px;
+    flex: 0 1 160px;
+    min-width: 100px;
   }
 
   .erp-layout__action-label {
     display: none;
+  }
+
+  .erp-layout__compact-icon {
+    display: inline-flex;
+  }
+}
+
+@media (max-width: 767.98px) {
+  .erp-layout__company {
+    width: 120px;
   }
 
   .erp-layout__content {
