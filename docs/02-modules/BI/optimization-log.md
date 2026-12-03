@@ -1,5 +1,14 @@
 # BI optimization log
 
+## 2026-12-04T02:04:44+08:00 — WU-BI-003b1 FI card continuation review
+
+| Finding | Cause | Change and evidence | Remaining |
+|---|---|---|---|
+| Grant and scope changes lacked a dedicated late-reply regression. | Existing company test used full-access authorization and did not change FI grants. | Added restricted-authorization Playwright test: scope narrows during four pending FI requests, then FI grants are removed; neither old card value returns. Dashboard spec 9/9. | None for this race. |
+| Two valid zero FI manifests lacked independent visual evidence. | Prior partial case showed only one zero card beside an error. | Added exact four-decimal zero and source-count assertions for both cards; reviewed light/dark screenshots and independent cutoffs. | Leap/date boundary and negative UI examples remain in BI-KPI-FI-UI-003. |
+
+Web Interface Guidelines review of `finance-dashboard.page.ts`: date controls have wrapping labels, actions use native buttons, status/error text uses semantic roles, numeric values use tabular digits, and cards wrap at narrow widths. No new P1/P2 finding. URL-backed filters remain a separate design consideration. DocGen isolated consistency: 0 errors, 614 warnings; E2E typecheck passed. Existing BI-SD currency grouping/backend full regression remains deferred under WU-BI-002a4p2c.
+
 ## 2026-12-03T21:21:49+08:00 — WU-BI-003b1 FI cards review
 
 | Finding | Cause | Change and evidence | Remaining |

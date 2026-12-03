@@ -128,6 +128,70 @@ test('BI-KPI-FI-UI-005 company switch discards previous company replies', async 
   await expect(page.getByTestId('open-ar-value')).toHaveCount(0);
 });
 
+test('BI-KPI-FI-UI-005 FI grant removal and scope change discard late values', async ({ page }) => {
+  const grants = (scope: string) => ['BI.DASHBOARD.VIEW', 'AR.REVENUE.VIEW', 'AR.OPEN_REPORT.VIEW']
+    .map(code => ({ code, dataScope: scope }));
+  const companies = E2E_AUTHORIZATION.companies;
+  let nextAuthorization: { permissions: ReturnType<typeof grants> } = { permissions: grants('Company') };
+  await page.context().route('**/api/v1/sys/auth/authorization', route => route.fulfill({ json: {
+    companies, companyId: Number(route.request().headers()['x-company-id'] || 1),
+    isFullAccess: false, ...nextAuthorization,
+  } }));
+  let release: (() => void) | undefined;
+  const pending = new Promise<void>(resolve => { release = resolve; });
+  let requested = 0;
+  await page.route('**/api/v1/bi/dashboard/**', async route => {
+    requested++;
+    await pending;
+    await route.fulfill({ json: { key: 'revenue', amount: '99', currency: 'TWD', manifestId: 7,
+      capturedAt: '2026-12-03T09:00:00+08:00', expiresAt: '2026-12-03T09:10:00+08:00', sourceCount: 1 } });
+  });
+  await page.goto('/bi/dashboard');
+  await page.locator('input[name="from"]').fill('2026-12-01');
+  await page.locator('input[name="through"]').fill('2026-12-03');
+  await page.getByRole('button', { name: '查詢指標' }).click();
+  await expect.poll(() => requested).toBe(4);
+  nextAuthorization = { permissions: grants('Self') };
+  await page.getByTestId('layout-company-select').click();
+  await page.locator('nz-option-item', { hasText: 'HK01 Hong Kong' }).click();
+  await expect(page.getByTestId('dashboard-revenue')).toBeVisible();
+  release?.();
+  await expect(page.getByTestId('revenue-value')).toHaveCount(0);
+  await expect(page.getByTestId('open-ar-value')).toHaveCount(0);
+  nextAuthorization = { permissions: [grants('Company')[0]] };
+  await page.getByTestId('layout-company-select').click();
+  await page.locator('nz-option-item', { hasText: 'TW01 Taipei' }).click();
+  await expect(page.getByTestId('dashboard-revenue')).toHaveCount(0);
+  await expect(page.getByTestId('dashboard-open-ar')).toHaveCount(0);
+});
+
+test('BI-KPI-FI-UI-002 two genuine empty FI manifests show zero and independent cutoffs', async ({ page }) => {
+  const reads: string[] = [];
+  await page.route('**/api/v1/bi/dashboard/**', route => {
+    const url = new URL(route.request().url());
+    reads.push(`${url.pathname}${url.search}`);
+    const revenue = url.pathname.endsWith('/revenue');
+    return route.fulfill({ json: {
+      key: revenue ? 'revenue' : 'openAr', amount: '0.0000', currency: 'TWD',
+      manifestId: revenue ? 101 : 202, sourceCount: 0,
+      capturedAt: revenue ? '2026-12-03T09:00:00+08:00' : '2026-12-03T09:01:00+08:00',
+      expiresAt: '2026-12-03T09:10:00+08:00',
+    } });
+  });
+  await page.goto('/bi/dashboard');
+  await page.locator('input[name="from"]').fill('2026-12-01');
+  await page.locator('input[name="through"]').fill('2026-12-03');
+  await page.getByRole('button', { name: '查詢指標' }).click();
+  await expect(page.getByTestId('revenue-value')).toHaveText('TWD 0.0000');
+  await expect(page.getByTestId('open-ar-value')).toHaveText('TWD 0.0000');
+  await expect(page.getByTestId('dashboard-revenue')).toContainText('來源筆數: 0');
+  await expect(page.getByTestId('dashboard-open-ar')).toContainText('來源筆數: 0');
+  expect(reads).toHaveLength(4);
+  await page.screenshot({ path: '../qa/BI/screenshots/7.23-empty-light-zh-Hant.png', fullPage: true });
+  await chooseTheme(page, 'dark');
+  await page.screenshot({ path: '../qa/BI/screenshots/7.23-empty-dark-zh-Hant.png', fullPage: true });
+});
+
 test('BI-KPI-FI-UI-006 network failure leaves dates and a retry path', async ({ page, pageErrors }) => {
   pageErrors.allow(/ERR_CONNECTION|ERR_TIMED_OUT/);
   let fail = true;
