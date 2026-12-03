@@ -115,6 +115,7 @@
                                                    ],
                                       "remaining":  "相關模組收尾或人手指定時先跑一次記憶體守衛；PASS 後核對 SD 訂單與 PUR 發票真實 HTTP CSV 的 BOM、CRLF、公式防護、列數及回應串流，確認測試 filter 類名後執行後端全量。此項不得單獨選為下一輪工作單元。",
                                       "branch":  "main",
+                                      "commit":  "2e145faf",
                                       "deferredAt":  "2026-12-03T11:54:47+08:00"
                                   },
                                   {
@@ -269,6 +270,6 @@
                      "rounds":  0,
                      "consecutiveRoundsWithoutIdea":  0
                  },
-    "lastSuccessfulPush":  "2026-12-03T11:48:48+08:00",
-    "updatedAt":  "2026-12-03T11:54:47+08:00"
+    "lastSuccessfulPush":  "2026-12-03T11:56:16+08:00",
+    "updatedAt":  "2026-12-03T11:56:16+08:00"
 }
