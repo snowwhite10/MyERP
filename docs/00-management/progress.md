@@ -1,5 +1,7 @@
 # 進度總覽
 
+- 2026-12-04T01:57:57+08:00 WU-BI-003b1 續做並部分提交：承接 8 個未提交項目，FI 收入／開放 AR 首次回應的截點與期限改用保存的 `datetime2(6)` 精度時間，避免同 manifest 重讀不一致。BI 真實 SQL／受權 HTTP 2/2：匿名、BI／FI 雙權限、跨公司、撤權、空集合、已過帳 FI／GL／AR 非零金額、倒填後舊來源固定與新來源更新、精確四位小數、稽核筆數和業務版本不變；FI owner 定向 6/6。儀表板模擬 E2E 7/7：400／409／500 trace、422、逾時重試、日期／公司切換晚到回應及無權限；前端全量 1494/1494、E2E typecheck 通過。亮暗錯誤／無權限截圖已逐張審查。BI/SD 已知 currency GROUP BY 後端全量失敗屬 002a4p2c deferred；003b1 尚需 FI grant/scope 切換、獨立空狀態截圖與全量回歸，故不標記 DONE。
+
 - 2026-12-03T21:24:40+08:00 WU-BI-003b1 部分交付，續做同一單元：BI 加入 `BI.DASHBOARD.VIEW`，`/api/v1/bi/dashboard/revenue|open-ar` 只經 FI owner Contracts 擷取／重讀已提交 manifest，雙權限、來源 ID／截點／到期與精確十進位字串。三語 `/bi/dashboard` 兩卡分別顯示收入區間、應收 as-of、前期、截點及來源筆數；日期／公司／FI scope 改變即清除舊值。分配介面 7.23 的 5 項 REQ_IO_A，更新需求／設計／情境。測試先紅後綠：後端定向 2/2、Playwright 2/2（六張亮暗三語截圖逐張審查）、前端全量 1494/1494、E2E typecheck、production 建置、隔離 DocGen 0 Error／614 Warning。SQL 記憶體守衛唯一一次 PASS（17.211／17.205／17.207 GiB）；後端全量遇既有 BI-SD `sal_report_movement_row.currency` 缺 GROUP BY 及報表 HTTP 500，屬 002a4p2c deferred，本輪未修改 SD。FI 真實受權 HTTP／SQL、擴充錯誤與切換情境待下一輪結清 003b1；不標記完成。
 
 - 2026-12-03T21:05:42+08:00 WU-FI-008c6 完成：其他付款列表單號改為帶 `payment=<id>` 的原生連結，普通點擊頁內開編輯器，Ctrl／中鍵保留瀏覽器新分頁行為；有效 ID 可重載／分享還原，關閉與換公司清除。單元先紅後綠，前端全量 1490/1490；付款列表 Playwright 四 worker 首輪 3/4（共用主題下拉在第二次切換未收起，與已追蹤選單偶發相同），移除案例不必要的第二次切換後保留繁中亮暗及三語截圖，重跑 4/4；E2E typecheck、DocGen 22/22、`git diff --check` 通過。四張新截圖逐張檢視，沒有 P1/P2 UX 問題；既有 E2E／SQL 延後驗證未單獨補跑。下輪做不依賴 deferred 來源的 WU-BI-003b1。

@@ -6,7 +6,7 @@
     "currentModule":  "FI",
     "currentWorkUnit":  "WU-BI-003b1",
     "lastCompletedWorkUnit":  "WU-FI-008c6",
-    "nextAction":  "續做同一 WU-BI-003b1：現有 BI/FI 雙權限端點、三語卡、REQ_IO_A7.23 與 E2E 已提交。先加真實 FI SQL／受權 HTTP 測試（匿名、BI/FI 權限、跨公司、manifest 重讀／過期、已保存收入及 AR 金額／審計不變），再補 UI 400/409/500/逾時、公司／權限切換晚到回應與空／無權限亮暗截圖；全量後端既有 BI-SD currency GROUP BY／500 屬 WU-BI-002a4p2c，先核對其 deferred 記錄，不在本單元改 SD。完成後才標記 003b1 DONE。",
+    "nextAction":  "續做同一 WU-BI-003b1：本輪 FI 保存時間精度、BI 真實 HTTP/SQL 2/2、owner 6/6、E2E 7/7 已提交。先補模擬 E2E 中 FI grant／scope 變更時晚到回應清除與兩卡真實 0 值空狀態亮暗截圖；再跑 DocGen 隔離一致性及可行的全量回歸。後端全量既有 BI-SD currency GROUP BY／500 屬 WU-BI-002a4p2c 的 deferred 記錄，不在本單元改 SD；未能全綠須保持 003b1 IN_PROGRESS 並具體記錄阻礙。",
     "modules":  {
                     "SYS":  "DONE",
                     "MD":  "DONE",
@@ -324,5 +324,5 @@
                      "consecutiveRoundsWithoutIdea":  0
                  },
     "lastSuccessfulPush":  "2026-12-03T21:27:41+08:00",
-    "updatedAt":  "2026-12-03T21:27:41+08:00"
+    "updatedAt":  "2026-12-04T01:59:20+08:00"
 }

@@ -154,18 +154,19 @@ public sealed class FinanceOpenArSource(MyErpDbContext db, ICurrentCompany compa
         var result = FiOpenArKpiRules.Calculate(companyId, asOf, 1, baseCurrency, principalRows, allocationRows);
         if (result.Status != FiOpenArKpiStatus.Ready || result.Amount is null) throw Incomplete();
         var json = JsonSerializer.Serialize(new Payload([.. principalRows], [.. allocationRows]), JsonOptions);
-        var now = clock.Now;
+        // Use the persisted datetime2(6) value for both the initial response and later reads.
+        var capturedAt = new DateTimeOffset(clock.LocalNow, clock.Offset);
         var record = new FiOpenArManifestRecord
         {
-            CompanyId = companyId, CreatedBy = actor.UserId, CreatedAt = clock.LocalNow,
+            CompanyId = companyId, CreatedBy = actor.UserId, CreatedAt = capturedAt.DateTime,
             ActorScopeDigest = ActorDigest(actor), AsOfDate = asOf, BaseCurrency = baseCurrency,
-            ExpiresAt = now.AddMinutes(10), RowsJson = json, RowsSha256 = Digest(json),
+            ExpiresAt = capturedAt.AddMinutes(10), RowsJson = json, RowsSha256 = Digest(json),
             PrincipalCount = result.PrincipalCount, AllocationCount = result.AppliedCount
         };
         db.Set<FiOpenArManifestRecord>().Add(record);
         await db.SaveChangesAsync(cancellationToken);
         await tx.CommitAsync(cancellationToken);
-        return new FinanceOpenArSnapshot(record.Id, asOf, baseCurrency, now, record.ExpiresAt,
+        return new FinanceOpenArSnapshot(record.Id, asOf, baseCurrency, capturedAt, record.ExpiresAt,
             result.Amount.Value, result.PrincipalCount, result.AppliedCount);
     }
 

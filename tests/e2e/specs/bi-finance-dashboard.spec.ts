@@ -1,4 +1,4 @@
-import { chooseLanguage, chooseTheme, expect, test } from '../support/fixtures';
+import { chooseLanguage, chooseTheme, E2E_AUTHORIZATION, expect, test } from '../support/fixtures';
 
 test('BI-KPI-FI-UI-001 two FI cards show saved source values and independent cutoffs in three languages and themes', async ({ page }) => {
   const requests: string[] = [];
@@ -55,4 +55,108 @@ test('BI-KPI-FI-UI-002 one source failure does not erase the other saved card', 
   await page.screenshot({ path: '../qa/BI/screenshots/7.23-partial-light-zh-Hant.png', fullPage: true });
   await chooseTheme(page, 'dark');
   await page.screenshot({ path: '../qa/BI/screenshots/7.23-partial-dark-zh-Hant.png', fullPage: true });
+});
+
+test('BI-KPI-FI-UI-006 HTTP errors keep the other card and show a server trace', async ({ page, pageErrors }) => {
+  pageErrors.allow(/status of (400|409|500)/);
+  pageErrors.allowApi5xx(/\/api\/v1\/bi\/dashboard\/revenue/, 500);
+  let status = 400;
+  await page.route('**/api/v1/bi/dashboard/**', route => route.request().url().includes('/revenue?')
+    ? route.fulfill({ status, json: status === 500
+      ? { errorCode: 'COMMON.INTERNAL', traceId: 'bi-fi-trace-500' }
+      : { errorCode: status === 409 ? 'FI.REVENUE.MANIFEST_EXPIRED' : 'COMMON.REQUEST.VALIDATION_FAILED' } })
+    : route.fulfill({ json: { key: 'openAr', amount: '10.25', currency: 'TWD', manifestId: 4,
+      capturedAt: '2026-12-03T09:01:00+08:00', expiresAt: '2026-12-03T09:10:00+08:00', sourceCount: 1 } }));
+  await page.goto('/bi/dashboard');
+  await page.locator('input[name="from"]').fill('2026-12-01');
+  await page.locator('input[name="through"]').fill('2026-12-03');
+  for (const [code, expected] of [[400, '輸入資料不正確'], [409, '來源截點已過期'], [500, 'bi-fi-trace-500']] as const) {
+    status = code;
+    await page.getByRole('button', { name: '查詢指標' }).click();
+    await expect(page.getByTestId('dashboard-revenue').getByRole('alert').first()).toContainText(expected);
+    await expect(page.getByTestId('open-ar-value')).toHaveText('TWD 10.25');
+  }
+  await page.screenshot({ path: '../qa/BI/screenshots/7.23-server-error-light-zh-Hant.png', fullPage: true });
+  await chooseTheme(page, 'dark');
+  await page.screenshot({ path: '../qa/BI/screenshots/7.23-server-error-dark-zh-Hant.png', fullPage: true });
+});
+
+test('BI-KPI-FI-UI-005 date change discards late replies and invalid ranges make no request', async ({ page }) => {
+  let release: (() => void) | undefined;
+  const pending = new Promise<void>(resolve => { release = resolve; });
+  let requested = 0;
+  await page.route('**/api/v1/bi/dashboard/**', async route => {
+    requested++;
+    await pending;
+    await route.fulfill({ json: { key: 'revenue', amount: '99', currency: 'TWD', manifestId: 7,
+      capturedAt: '2026-12-03T09:00:00+08:00', expiresAt: '2026-12-03T09:10:00+08:00', sourceCount: 1 } });
+  });
+  await page.goto('/bi/dashboard');
+  await page.locator('input[name="from"]').fill('2026-12-01');
+  await page.locator('input[name="through"]').fill('2026-12-03');
+  await page.getByRole('button', { name: '查詢指標' }).click();
+  await expect.poll(() => requested).toBe(4);
+  await page.locator('input[name="from"]').fill('2026-12-02');
+  release?.();
+  await expect(page.getByTestId('revenue-value')).toHaveCount(0);
+  await expect(page.getByTestId('open-ar-value')).toHaveCount(0);
+  await page.locator('input[name="through"]').fill('2025-01-01');
+  await page.getByRole('button', { name: '查詢指標' }).click();
+  await expect(page.getByRole('alert')).toContainText('請輸入 1 至 366 日');
+  expect(requested).toBe(4);
+});
+
+test('BI-KPI-FI-UI-005 company switch discards previous company replies', async ({ page }) => {
+  let release: (() => void) | undefined;
+  const pending = new Promise<void>(resolve => { release = resolve; });
+  let requested = 0;
+  await page.route('**/api/v1/bi/dashboard/**', async route => {
+    requested++;
+    await pending;
+    await route.fulfill({ json: { key: 'revenue', amount: '99', currency: 'TWD', manifestId: 7,
+      capturedAt: '2026-12-03T09:00:00+08:00', expiresAt: '2026-12-03T09:10:00+08:00', sourceCount: 1 } });
+  });
+  await page.goto('/bi/dashboard');
+  await page.locator('input[name="from"]').fill('2026-12-01');
+  await page.locator('input[name="through"]').fill('2026-12-03');
+  await page.getByRole('button', { name: '查詢指標' }).click();
+  await expect.poll(() => requested).toBe(4);
+  await page.getByTestId('layout-company-select').click();
+  await page.locator('nz-option-item', { hasText: 'HK01 Hong Kong' }).click();
+  release?.();
+  await expect(page.getByTestId('revenue-value')).toHaveCount(0);
+  await expect(page.getByTestId('open-ar-value')).toHaveCount(0);
+});
+
+test('BI-KPI-FI-UI-006 network failure leaves dates and a retry path', async ({ page, pageErrors }) => {
+  pageErrors.allow(/ERR_CONNECTION|ERR_TIMED_OUT/);
+  let fail = true;
+  await page.route('**/api/v1/bi/dashboard/**', route => fail && route.request().url().includes('/revenue?')
+    ? route.abort('timedout')
+    : route.fulfill({ json: { key: 'openAr', amount: '0', currency: 'TWD', manifestId: 8,
+      capturedAt: '2026-12-03T09:00:00+08:00', expiresAt: '2026-12-03T09:10:00+08:00', sourceCount: 0 } }));
+  await page.goto('/bi/dashboard');
+  await page.locator('input[name="from"]').fill('2026-12-01');
+  await page.locator('input[name="through"]').fill('2026-12-03');
+  await page.getByRole('button', { name: '查詢指標' }).click();
+  await expect(page.getByTestId('dashboard-revenue').getByRole('alert').first()).toBeVisible();
+  await expect(page.locator('input[name="from"]')).toHaveValue('2026-12-01');
+  await expect(page.getByTestId('open-ar-value')).toHaveText('TWD 0');
+  fail = false;
+  await page.getByRole('button', { name: '查詢指標' }).click();
+  await expect(page.getByTestId('revenue-value')).toHaveText('TWD 0');
+});
+
+test.describe('BI-KPI-FI-UI-005 denied dashboard', () => {
+  test.use({ authorization: { ...E2E_AUTHORIZATION, isFullAccess: false, permissions: [] } });
+  test('shows a distinct forbidden state without requesting FI values', async ({ page }) => {
+    let reads = 0;
+    await page.route('**/api/v1/bi/dashboard/**', route => { reads++; return route.abort(); });
+    await page.goto('/bi/dashboard');
+    await expect(page).toHaveURL(/\/forbidden/);
+    expect(reads).toBe(0);
+    await page.screenshot({ path: '../qa/BI/screenshots/7.23-denied-light-zh-Hant.png', fullPage: true });
+    await chooseTheme(page, 'dark');
+    await page.screenshot({ path: '../qa/BI/screenshots/7.23-denied-dark-zh-Hant.png', fullPage: true });
+  });
 });

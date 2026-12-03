@@ -67,18 +67,19 @@ public sealed class FinanceRevenueSource(MyErpDbContext db, ICurrentCompany comp
         var result = FiRevenueKpiRules.Calculate(companyId, from, through, cutoff, baseCurrency, rows);
         if (result.Status != FiRevenueKpiStatus.Ready || result.Amount is null) throw Incomplete();
         var json = JsonSerializer.Serialize(new Payload(cutoff, [.. rows]), JsonOptions);
-        var now = clock.Now;
+        // Use the persisted datetime2(6) value for both the initial response and later reads.
+        var capturedAt = new DateTimeOffset(clock.LocalNow, clock.Offset);
         var record = new FiRevenueManifestRecord
         {
-            CompanyId = companyId, CreatedBy = actor.UserId, CreatedAt = clock.LocalNow,
+            CompanyId = companyId, CreatedBy = actor.UserId, CreatedAt = capturedAt.DateTime,
             ActorScopeDigest = ActorDigest(actor), FromDate = from, ThroughDate = through,
-            BaseCurrency = baseCurrency, ExpiresAt = now.AddMinutes(10), RowsJson = json,
+            BaseCurrency = baseCurrency, ExpiresAt = capturedAt.AddMinutes(10), RowsJson = json,
             RowsSha256 = Digest(json), TotalCount = rows.Count
         };
         db.Set<FiRevenueManifestRecord>().Add(record);
         await db.SaveChangesAsync(cancellationToken);
         await tx.CommitAsync(cancellationToken);
-        return new FinanceRevenueSnapshot(record.Id, from, through, baseCurrency, now,
+        return new FinanceRevenueSnapshot(record.Id, from, through, baseCurrency, capturedAt,
             record.ExpiresAt, result.Amount.Value, result.SourceCount);
     }
 

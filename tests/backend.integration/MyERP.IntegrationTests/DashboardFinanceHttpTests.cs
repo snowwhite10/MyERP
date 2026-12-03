@@ -1,0 +1,276 @@
+using System.Globalization;
+using System.Net;
+using System.Net.Http.Headers;
+using System.Net.Http.Json;
+using System.Text.Json;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+using MyERP.IntegrationTests.Database;
+using MyERP.Modules.Finance.Domain;
+using MyERP.Modules.Finance.Infrastructure;
+using MyERP.Modules.MasterData.Domain;
+using MyERP.Modules.MasterData.Infrastructure;
+using MyERP.Modules.System.Application;
+using MyERP.Modules.System.Application.Auth;
+using MyERP.Modules.System.Application.Authorization;
+using MyERP.Shared.Infrastructure.Persistence;
+using MyERP.Shared.Infrastructure.Auditing;
+using MyERP.Shared.Security;
+
+namespace MyERP.IntegrationTests;
+
+/// <summary>BI-KPI-FI-UI-004/005/007: real SQL and authorised HTTP over FI-owned saved sets.</summary>
+public sealed class DashboardFinanceHttpTests(TestDatabase database) : IAsyncLifetime
+{
+    private static CancellationToken Ct => TestContext.Current.CancellationToken;
+    private ApiFactory factory = null!;
+
+    public ValueTask InitializeAsync()
+    {
+        factory = new ApiFactory(database);
+        return ValueTask.CompletedTask;
+    }
+
+    public async ValueTask DisposeAsync() => await factory.DisposeAsync();
+
+    [Fact]
+    public async Task BI_KPI_FI_HTTP_001_RequiresBothGrantsAndRereadsSavedEmptySetsWithoutWriting()
+    {
+        using var http = factory.CreateClient();
+        var company = await NewCompanyAsync();
+        var other = await NewCompanyAsync();
+        var (viewerId, viewerToken) = await CreateUserAsync(http);
+        var (biOnlyId, biOnlyToken) = await CreateUserAsync(http);
+        var (fiOnlyId, fiOnlyToken) = await CreateUserAsync(http);
+        await GrantAsync(viewerId, company, "BI.DASHBOARD.VIEW", "AR.REVENUE.VIEW", "AR.OPEN_REPORT.VIEW");
+        await GrantAsync(biOnlyId, company, "BI.DASHBOARD.VIEW");
+        await GrantAsync(fiOnlyId, company, "AR.REVENUE.VIEW", "AR.OPEN_REPORT.VIEW");
+        const string revenue = "/api/v1/bi/dashboard/revenue?from=2026-12-01&through=2026-12-03";
+        const string openAr = "/api/v1/bi/dashboard/open-ar?asOf=2026-12-03";
+        foreach (var path in new[] { revenue, openAr })
+        {
+            Assert.Equal(HttpStatusCode.Unauthorized, (await http.GetAsync(path, Ct)).StatusCode);
+            await AssertProblemAsync(await SendAsync(http, path, biOnlyToken, company), HttpStatusCode.Forbidden);
+            await AssertProblemAsync(await SendAsync(http, path, fiOnlyToken, company), HttpStatusCode.Forbidden);
+            await AssertProblemAsync(await SendAsync(http, path, viewerToken, other), HttpStatusCode.Forbidden);
+        }
+
+        var revenueCard = await ReadAsync(http, revenue, viewerToken, company);
+        var arCard = await ReadAsync(http, openAr, viewerToken, company);
+        Assert.Equal("revenue", revenueCard.GetProperty("key").GetString());
+        Assert.Equal("openAr", arCard.GetProperty("key").GetString());
+        foreach (var card in new[] { revenueCard, arCard })
+        {
+            Assert.Equal("0", card.GetProperty("amount").GetString());
+            Assert.Equal(0, card.GetProperty("sourceCount").GetInt32());
+            Assert.False(string.IsNullOrWhiteSpace(card.GetProperty("currency").GetString()));
+            Assert.True(card.GetProperty("manifestId").GetInt64() > 0);
+        }
+        var revenueId = revenueCard.GetProperty("manifestId").GetInt64();
+        var arId = arCard.GetProperty("manifestId").GetInt64();
+        await using (var db = Context(company))
+        {
+            Assert.Equal(1, await db.Set<FiRevenueManifestRecord>().CountAsync(x => x.Id == revenueId, Ct));
+            Assert.Equal(1, await db.Set<FiOpenArManifestRecord>().CountAsync(x => x.Id == arId, Ct));
+        }
+        var revenueRead = await ReadAsync(http, revenue + $"&manifestId={revenueId}", viewerToken, company);
+        var arRead = await ReadAsync(http, openAr + $"&manifestId={arId}", viewerToken, company);
+        Assert.Equal(revenueCard.GetRawText(), revenueRead.GetRawText());
+        Assert.Equal(arCard.GetRawText(), arRead.GetRawText());
+        await using (var db = Context(company))
+        {
+            Assert.Equal(1, await db.Set<FiRevenueManifestRecord>().CountAsync(x => x.CompanyId == company, Ct));
+            Assert.Equal(1, await db.Set<FiOpenArManifestRecord>().CountAsync(x => x.CompanyId == company, Ct));
+        }
+
+        await AssertProblemAsync(await SendAsync(http, revenue.Replace("through=2026-12-03", "through=2026-12-04") + $"&manifestId={revenueId}", viewerToken, company),
+            HttpStatusCode.Conflict);
+        await AssertProblemAsync(await SendAsync(http, openAr.Replace("asOf=2026-12-03", "asOf=2026-12-04") + $"&manifestId={arId}", viewerToken, company),
+            HttpStatusCode.Conflict);
+        await GrantAsync(viewerId, company, "BI.DASHBOARD.VIEW");
+        await AssertProblemAsync(await SendAsync(http, revenue + $"&manifestId={revenueId}", viewerToken, company),
+            HttpStatusCode.Forbidden);
+        await AssertProblemAsync(await SendAsync(http, openAr + $"&manifestId={arId}", viewerToken, company),
+            HttpStatusCode.Forbidden);
+    }
+
+    [Fact]
+    public async Task BI_KPI_FI_HTTP_002_SavedPostedAmountsSurviveBackdatedWriteAndReadDoesNotChangeEvidence()
+    {
+        using var http = factory.CreateClient();
+        var company = await NewCompanyAsync();
+        var (viewerId, token) = await CreateUserAsync(http);
+        await GrantAsync(viewerId, company, "BI.DASHBOARD.VIEW", "AR.REVENUE.VIEW", "AR.OPEN_REPORT.VIEW");
+        var day = new DateOnly(2026, 12, 2);
+        var now = new DateTime(2026, 12, 2, 16, 0, 0);
+        long sourceId;
+        long journalId;
+        await using (var db = EvidenceContext(company))
+        {
+            var period = new GlPeriod { CompanyId = company, StartDate = day, EndDate = day,
+                CreatedAt = now, CreatedBy = viewerId, Version = 1 };
+            db.Set<GlPeriod>().Add(period);
+            db.Set<CreditKey>().Add(new CreditKey { CompanyId = company, CustomerId = 42,
+                CreatedAt = now, CreatedBy = viewerId, Version = 1 });
+            await db.SaveChangesAsync(Ct);
+            var key = new GlSourceKey { CompanyId = company, SourceModule = "SD", SourceType = "Invoice",
+                SourceId = 101, SourceVersion = 1, Fingerprint = "invoice101", CreatedAt = now,
+                CreatedBy = viewerId, Version = 1 };
+            db.Set<GlSourceKey>().Add(key);
+            await db.SaveChangesAsync(Ct);
+            var journal = new GlJournal { CompanyId = company, PeriodId = period.Id, SourceKeyId = key.Id,
+                BusinessDate = day, BaseCurrency = "TWD", TotalDebit = 105.25m, TotalCredit = 105.25m,
+                CreatedAt = now, CreatedBy = viewerId, Version = 1 };
+            db.Set<GlJournal>().Add(journal);
+            await db.SaveChangesAsync(Ct);
+            var source = new SalesSource { CompanyId = company, CustomerId = 42,
+                SourceType = SalesSourceType.Invoice, SourceId = 101, SourceVersion = 1,
+                Fingerprint = "invoice101", GlJournalId = journal.Id, BusinessDate = day,
+                Currency = "TWD", BaseCurrency = "TWD", ExchangeRate = 1m,
+                NetAmount = 100.25m, TaxAmount = 5m, GrossAmount = 105.25m,
+                BaseNetAmount = 100.25m, BaseTaxAmount = 5m, BaseGrossAmount = 105.25m,
+                CreatedAt = now, CreatedBy = viewerId, Version = 1 };
+            db.Set<SalesSource>().Add(source);
+            db.Set<PostedReceivable>().Add(new PostedReceivable { CompanyId = company, CustomerId = 42,
+                SourceType = "Invoice", SourceId = 101, BaseCurrency = "TWD",
+                OriginalBaseAmount = 105.25m, OpenBaseAmount = 105.25m, PostingDate = day,
+                CreatedAt = now, CreatedBy = viewerId, Version = 1 });
+            await db.SaveChangesAsync(Ct);
+            sourceId = source.Id;
+            journalId = journal.Id;
+        }
+        const string revenue = "/api/v1/bi/dashboard/revenue?from=2026-12-02&through=2026-12-02";
+        const string openAr = "/api/v1/bi/dashboard/open-ar?asOf=2026-12-02";
+        var revenueCard = await ReadAsync(http, revenue, token, company);
+        var arCard = await ReadAsync(http, openAr, token, company);
+        Assert.Equal("100.2500", revenueCard.GetProperty("amount").GetString());
+        Assert.Equal("105.2500", arCard.GetProperty("amount").GetString());
+        Assert.Equal("TWD", revenueCard.GetProperty("currency").GetString());
+        Assert.Equal(1, arCard.GetProperty("sourceCount").GetInt32());
+
+        await using (var db = EvidenceContext(company))
+        {
+            var periodId = await db.Set<GlPeriod>().Select(x => x.Id).SingleAsync(Ct);
+            var key = new GlSourceKey { CompanyId = company, SourceModule = "SD", SourceType = "Invoice",
+                SourceId = 102, SourceVersion = 1, Fingerprint = "invoice102", CreatedAt = now,
+                CreatedBy = viewerId, Version = 1 };
+            db.Set<GlSourceKey>().Add(key);
+            await db.SaveChangesAsync(Ct);
+            var journal = new GlJournal { CompanyId = company, PeriodId = periodId, SourceKeyId = key.Id,
+                BusinessDate = day, BaseCurrency = "TWD", TotalDebit = 50m, TotalCredit = 50m,
+                CreatedAt = now, CreatedBy = viewerId, Version = 1 };
+            db.Set<GlJournal>().Add(journal);
+            await db.SaveChangesAsync(Ct);
+            db.Set<SalesSource>().Add(new SalesSource { CompanyId = company, CustomerId = 42,
+                SourceType = SalesSourceType.Invoice, SourceId = 102, SourceVersion = 1,
+                Fingerprint = "invoice102", GlJournalId = journal.Id, BusinessDate = day,
+                Currency = "TWD", BaseCurrency = "TWD", ExchangeRate = 1m,
+                NetAmount = 50m, TaxAmount = 0m, GrossAmount = 50m,
+                BaseNetAmount = 50m, BaseTaxAmount = 0m, BaseGrossAmount = 50m,
+                CreatedAt = now, CreatedBy = viewerId, Version = 1 });
+            db.Set<PostedReceivable>().Add(new PostedReceivable { CompanyId = company, CustomerId = 42,
+                SourceType = "Invoice", SourceId = 102, BaseCurrency = "TWD",
+                OriginalBaseAmount = 50m, OpenBaseAmount = 50m, PostingDate = day,
+                CreatedAt = now, CreatedBy = viewerId, Version = 1 });
+            await db.SaveChangesAsync(Ct);
+        }
+        var revenueId = revenueCard.GetProperty("manifestId").GetInt64();
+        var arId = arCard.GetProperty("manifestId").GetInt64();
+        Assert.Equal("150.2500", (await ReadAsync(http, revenue, token, company)).GetProperty("amount").GetString());
+        Assert.Equal("155.2500", (await ReadAsync(http, openAr, token, company)).GetProperty("amount").GetString());
+        int auditBefore;
+        await using (var db = EvidenceContext(company))
+            auditBefore = await db.Set<AuditLogEntry>().CountAsync(x => x.CompanyId == company, Ct);
+        Assert.Equal(revenueCard.GetRawText(), (await ReadAsync(http, revenue + $"&manifestId={revenueId}", token, company)).GetRawText());
+        Assert.Equal(arCard.GetRawText(), (await ReadAsync(http, openAr + $"&manifestId={arId}", token, company)).GetRawText());
+        await using (var db = EvidenceContext(company))
+        {
+            Assert.Equal(100.25m, (await db.Set<SalesSource>().AsNoTracking().SingleAsync(x => x.Id == sourceId, Ct)).BaseNetAmount);
+            Assert.Equal(1, (await db.Set<SalesSource>().AsNoTracking().SingleAsync(x => x.Id == sourceId, Ct)).Version);
+            Assert.Equal(1, (await db.Set<GlJournal>().AsNoTracking().SingleAsync(x => x.Id == journalId, Ct)).Version);
+            Assert.Equal(1, await db.Set<PostedReceivable>().CountAsync(x => x.SourceId == 101, Ct));
+            Assert.Equal(2, await db.Set<FiRevenueManifestRecord>().CountAsync(x => x.CompanyId == company, Ct));
+            Assert.Equal(2, await db.Set<FiOpenArManifestRecord>().CountAsync(x => x.CompanyId == company, Ct));
+            Assert.Equal(auditBefore, await db.Set<AuditLogEntry>().CountAsync(x => x.CompanyId == company, Ct));
+        }
+    }
+
+    private async Task<long> NewCompanyAsync()
+    {
+        await using var scope = factory.Services.CreateAsyncScope();
+        var id = (await scope.ServiceProvider.GetRequiredService<OrganizationService>()
+            .CreateCompanyAsync("B" + Guid.NewGuid().ToString("N")[..12], "BI finance", Ct)).Id;
+        await using var db = new MyErpDbContext(
+            new DbContextOptionsBuilder<MyErpDbContext>().UseMyErpSqlServer(database.ConnectionString).Options,
+            [new CurrencyDbModel()], new FixedCompany(id));
+        db.Add(new Currency { CompanyId = id, Code = "TWD", Name = "Taiwan dollar", DecimalPlaces = 0, IsBase = true });
+        await db.SaveChangesAsync(Ct);
+        return id;
+    }
+
+    private async Task<(long Id, string Token)> CreateUserAsync(HttpClient client)
+    {
+        const string password = "Strong pass 2026!";
+        var username = "bfi" + Guid.NewGuid().ToString("N")[..20];
+        await using var scope = factory.Services.CreateAsyncScope();
+        var user = await scope.ServiceProvider.GetRequiredService<SystemUserService>().CreateAsync(username, password, Ct);
+        var challenge = await scope.ServiceProvider.GetRequiredService<CaptchaService>().CreateAsync(Ct);
+        var login = await client.PostAsJsonAsync("/api/v1/sys/auth/login",
+            new { username, password, captchaId = challenge.Id, captchaCode = challenge.Code }, Ct);
+        Assert.Equal(HttpStatusCode.OK, login.StatusCode);
+        return (user.Id, (await login.Content.ReadFromJsonAsync<JsonElement>(Ct)).GetProperty("accessToken").GetString()!);
+    }
+
+    private async Task GrantAsync(long userId, long company, params string[] permissions)
+    {
+        await using var scope = factory.Services.CreateAsyncScope();
+        var roles = scope.ServiceProvider.GetRequiredService<RoleService>();
+        var role = (await roles.CreateAsync(new RoleInput("R" + Guid.NewGuid().ToString("N")[..12],
+            "BI finance", null, DataScope.Company, false, permissions), Ct)).Id;
+        await roles.AssignAsync(userId, company, new UserCompanyAssignment(null, null, false, true, [role]), Ct);
+    }
+
+    private MyErpDbContext Context(long companyId) => new(
+        new DbContextOptionsBuilder<MyErpDbContext>().UseMyErpSqlServer(database.ConnectionString).Options,
+        [new FiRevenueManifestDbModel(), new FiOpenArManifestDbModel()], new FixedCompany(companyId));
+
+    private MyErpDbContext EvidenceContext(long companyId) => new(
+        new DbContextOptionsBuilder<MyErpDbContext>().UseMyErpSqlServer(database.ConnectionString).Options,
+        [new FiRevenueManifestDbModel(), new FiOpenArManifestDbModel(), new CustomerCreditDbModel(),
+            new SalesSourceDbModel(), new CollectionDbModel(), new GlPeriodDbModel(), new GlJournalDbModel(),
+            new AuditLogDbModel()],
+        new FixedCompany(companyId));
+
+    private static async Task<JsonElement> ReadAsync(HttpClient http, string path, string token, long company)
+    {
+        var response = await SendAsync(http, path, token, company);
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        return await response.Content.ReadFromJsonAsync<JsonElement>(Ct);
+    }
+
+    private static async Task AssertProblemAsync(HttpResponseMessage response, HttpStatusCode status)
+    {
+        Assert.Equal(status, response.StatusCode);
+        var problem = await response.Content.ReadFromJsonAsync<JsonElement>(Ct);
+        Assert.False(string.IsNullOrWhiteSpace(problem.GetProperty("traceId").GetString()));
+    }
+
+    private static Task<HttpResponseMessage> SendAsync(HttpClient client, string path, string token, long companyId)
+    {
+        var request = new HttpRequestMessage(HttpMethod.Get, path);
+        request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
+        request.Headers.Add("X-Company-Id", companyId.ToString(CultureInfo.InvariantCulture));
+        return client.SendAsync(request, Ct);
+    }
+
+    private sealed class ApiFactory(TestDatabase database) : WebApplicationFactory<Program>
+    {
+        protected override void ConfigureWebHost(IWebHostBuilder builder)
+        {
+            database.UseTestDatabase(builder);
+            builder.UseSetting("App:Logging:FileEnabled", "false");
+        }
+    }
+}
