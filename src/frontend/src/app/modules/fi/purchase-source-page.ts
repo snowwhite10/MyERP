@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, effect, inject, signal, untracked } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { ActivatedRoute, Router } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { NzButtonModule } from 'ng-zorro-antd/button';
 import { NzInputModule } from 'ng-zorro-antd/input';
@@ -8,6 +9,7 @@ import { apiErrorTraceId } from '../../core/http/api-error';
 import { CompanyContextService } from '../../core/company/company-context.service';
 import { ApiErrorDisplay } from '../../shared/api-error-display';
 import { formatDecimalText, isZeroDecimalText, trimDecimalText } from '../../shared/decimal-text';
+import { validIsoDate } from '../../shared/date';
 import { PurchaseSourceDetail, PurchaseSourceService, PurchaseSourceSummary } from './purchase-source.service';
 
 const POSITIVE_ID = /^[1-9]\d*$/;
@@ -70,7 +72,7 @@ function parseId(text: string): number | null {
           </tr></thead>
           <tbody>@for (row of table.data; track row.id) {
             <tr [attr.data-testid]="'fi-psource-row-' + row.id">
-              <td><button nz-button nzType="link" type="button" (click)="view(row.id)" [attr.data-testid]="'fi-psource-view-' + row.id">#{{ row.id }}</button></td>
+              <td><a [href]="sourceHref(row.id)" (click)="onSourceClick($event, row.id)" [attr.data-testid]="'fi-psource-view-' + row.id">#{{ row.id }}</a></td>
               <td>#{{ row.sourceId }}</td><td>#{{ row.supplierId }}</td><td>{{ row.businessDate }}</td>
               <td class="num">{{ money(row.grossAmount) }}&nbsp;{{ row.currency }}</td>
               <td class="num">{{ money(row.baseGrossAmount) }}&nbsp;{{ row.baseCurrency }}</td>
@@ -86,7 +88,7 @@ function parseId(text: string): number | null {
         <section class="detail" data-testid="fi-psource-detail" [attr.aria-label]="'fi.purchaseSource.detailTitle' | translate: { id: d.source.sourceId }">
           <header><h2>{{ 'fi.purchaseSource.detailTitle' | translate: { id: d.source.sourceId } }}</h2>
             <span class="tag" [class.settled]="settled(d)" data-testid="fi-psource-state">{{ (settled(d) ? 'fi.purchaseSource.settled' : 'fi.purchaseSource.open') | translate }}</span>
-            <button nz-button type="button" (click)="detail.set(null)">{{ 'fi.purchaseSource.close' | translate }}</button></header>
+            <button nz-button type="button" (click)="closeDetail()">{{ 'fi.purchaseSource.close' | translate }}</button></header>
           <dl>
             <dt>{{ 'fi.purchaseSource.fiId' | translate }}</dt><dd>#{{ d.source.id }}</dd>
             <dt>{{ 'fi.purchaseSource.version' | translate }}</dt><dd>{{ d.source.sourceVersion }}</dd>
@@ -113,11 +115,13 @@ function parseId(text: string): number | null {
         </section>
       }
     </section>`,
-  styles: `:host{display:block;min-width:0}.trace{display:grid;gap:16px;min-width:0;color:var(--erp-color-text)}h1,h2,h3,p{margin:0}h1{font-size:20px}h2{font-size:17px}h3{font-size:15px}.hint{color:var(--erp-color-text-secondary)}.filters,.lookup,header{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.filters label{display:flex;gap:4px;align-items:center}.filters input[type=text],.lookup input{width:130px}.filters input[type=date]{width:145px}input[type=date]{background:var(--erp-color-bg-container);color:var(--erp-color-text);border:1px solid var(--erp-color-border);border-radius:4px;padding:4px}input[type=checkbox]{accent-color:var(--erp-color-primary)}.retry{justify-self:start}.validation,.warn{color:var(--erp-color-error-text)}.table-wrap{overflow-x:auto;min-width:0}.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}.detail{display:grid;gap:12px;padding:16px;border:1px solid var(--erp-color-border);border-radius:8px;background:var(--erp-color-bg-container)}.detail header h2{flex:1}.tag{padding:1px 8px;border-radius:4px;border:1px solid var(--erp-color-border);color:var(--erp-color-text)}.tag.settled{color:var(--erp-color-text-secondary)}.detail dl{display:grid;grid-template-columns:minmax(125px,180px) 1fr;gap:7px;margin:0}.detail dt{font-weight:600}.detail dd{margin:0;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}button:focus-visible,input:focus-visible{outline:2px solid var(--erp-color-primary);outline-offset:2px}@media(max-width:600px){.detail dl{grid-template-columns:1fr}}`,
+  styles: `:host{display:block;min-width:0}.trace{display:grid;gap:16px;min-width:0;color:var(--erp-color-text)}h1,h2,h3,p{margin:0}h1{font-size:20px}h2{font-size:17px}h3{font-size:15px}.hint{color:var(--erp-color-text-secondary)}.filters,.lookup,header{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.filters label{display:flex;gap:4px;align-items:center}.filters input[type=text],.lookup input{width:130px}.filters input[type=date]{width:145px}input[type=date]{background:var(--erp-color-bg-container);color:var(--erp-color-text);border:1px solid var(--erp-color-border);border-radius:4px;padding:4px}input[type=checkbox]{accent-color:var(--erp-color-primary)}.retry{justify-self:start}.validation,.warn{color:var(--erp-color-error-text)}.table-wrap{overflow-x:auto;min-width:0}.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}.detail{display:grid;gap:12px;padding:16px;border:1px solid var(--erp-color-border);border-radius:8px;background:var(--erp-color-bg-container)}.detail header h2{flex:1}.tag{padding:1px 8px;border-radius:4px;border:1px solid var(--erp-color-border);color:var(--erp-color-text)}.tag.settled{color:var(--erp-color-text-secondary)}.detail dl{display:grid;grid-template-columns:minmax(125px,180px) 1fr;gap:7px;margin:0}.detail dt{font-weight:600}.detail dd{margin:0;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}a:hover{text-decoration:underline}a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(--erp-color-primary);outline-offset:2px}@media(max-width:600px){.detail dl{grid-template-columns:1fr}}`,
 })
 export class PurchaseSourcePage {
   private readonly api = inject(PurchaseSourceService);
   private readonly company = inject(CompanyContextService);
+  private readonly route = inject(ActivatedRoute, { optional: true });
+  private readonly router = inject(Router, { optional: true });
   readonly rows = signal<PurchaseSourceSummary[]>([]);
   readonly detail = signal<PurchaseSourceDetail | null>(null);
   readonly page = signal(1); readonly pageSize = signal(20); readonly total = signal(0);
@@ -126,10 +130,42 @@ export class PurchaseSourcePage {
   readonly validation = signal<string | null>(null);
   supplierId = ''; invoiceId = ''; from = ''; to = ''; openOnly = false; lookupId = '';
   private sort = '-businessDate'; private generation = 0; private detailGeneration = 0;
+  private openedId: number | null = null; private firstCompany = true; private initialTableQuery = true;
+  private applied = { supplierId: '', invoiceId: '', from: '', to: '', openOnly: false };
   private lastRead: (() => void) | null = null;
 
   constructor() {
-    effect(() => { this.company.current(); untracked(() => { this.lookupId = ''; this.detail.set(null); this.reset(); }); });
+    const params = this.route?.snapshot.queryParamMap;
+    if (params) {
+      this.supplierId = this.positiveId(params.get('supplierId')) ?? '';
+      this.invoiceId = this.positiveId(params.get('invoiceId')) ?? '';
+      const from = params.get('from') ?? '', to = params.get('to') ?? '';
+      this.from = validIsoDate(from) ? from : '';
+      this.to = validIsoDate(to) ? to : '';
+      if (this.from && this.to && this.from > this.to) { this.from = ''; this.to = ''; }
+      this.openOnly = params.get('openOnly') === 'true';
+      const page = Number(params.get('page'));
+      if (Number.isSafeInteger(page) && page > 0 && page <= 100_000) this.page.set(page);
+      const size = Number(params.get('pageSize'));
+      if ([10, 20, 50, 100].includes(size)) this.pageSize.set(size);
+      const sort = params.get('sort');
+      if (sort && ['id', '-id', 'businessDate', '-businessDate'].includes(sort)) this.sort = sort;
+      this.openedId = Number(this.positiveId(params.get('source')) ?? '') || null;
+    }
+    this.applied = { supplierId: this.supplierId, invoiceId: this.invoiceId, from: this.from, to: this.to, openOnly: this.openOnly };
+    effect(() => { this.company.current(); untracked(() => {
+      if (this.firstCompany) {
+        this.firstCompany = false;
+        this.filtered.set(!!(this.supplierId || this.invoiceId || this.from || this.to || this.openOnly));
+        this.updateUrl(); this.load();
+        if (this.openedId !== null) this.readDetail(this.openedId);
+      } else {
+        this.lookupId = ''; this.supplierId = ''; this.invoiceId = ''; this.from = ''; this.to = ''; this.openOnly = false;
+        this.applied = { supplierId: '', invoiceId: '', from: '', to: '', openOnly: false };
+        this.page.set(1); this.openedId = null; ++this.detailGeneration; this.detail.set(null);
+        this.filtered.set(false); this.updateUrl(); this.load();
+      }
+    }); });
   }
   money(value: string): string { return formatDecimalText(value, 'en-US'); }
   readonly trimDecimalText = trimDecimalText;
@@ -141,39 +177,79 @@ export class PurchaseSourcePage {
     else if (this.invoiceId.trim() && parseId(this.invoiceId) === null) this.validation.set('fi.purchaseSource.keyInvalid');
     else if (this.from && this.to && this.from > this.to) this.validation.set('fi.purchaseSource.rangeInvalid');
     if (this.validation()) return;
-    this.filtered.set(!!(this.supplierId.trim() || this.invoiceId.trim() || this.from || this.to || this.openOnly));
-    this.page.set(1); ++this.detailGeneration; this.detail.set(null); this.load();
+    this.applied = { supplierId: this.supplierId.trim(), invoiceId: this.invoiceId.trim(),
+      from: this.from, to: this.to, openOnly: this.openOnly };
+    this.filtered.set(!!(this.applied.supplierId || this.applied.invoiceId || this.from || this.to || this.openOnly));
+    this.page.set(1); this.closeDetail(); this.load();
   }
   onQuery(query: NzTableQueryParams): void {
+    if (this.initialTableQuery) { this.initialTableQuery = false; return; }
     const sorted = query.sort.find(x => x.value);
     const sort = sorted ? (sorted.value === 'descend' ? '-' : '') + sorted.key : '-businessDate';
     if (query.pageIndex === this.page() && query.pageSize === this.pageSize() && sort === this.sort) return;
     this.page.set(query.pageIndex); this.pageSize.set(query.pageSize); this.sort = sort;
-    ++this.detailGeneration; this.detail.set(null); this.load();
+    this.closeDetail(); this.load();
   }
   load(): void {
     const current = ++this.generation; this.loading.set(true); this.failed.set(false); this.error.set(null);
     this.lastRead = () => this.load();
-    this.api.list({ page: this.page(), pageSize: this.pageSize(), supplierId: parseId(this.supplierId) ?? undefined,
-      sourceId: parseId(this.invoiceId) ?? undefined, from: this.from, to: this.to, openOnly: this.openOnly, sort: this.sort }).subscribe({
-      next: result => { if (current !== this.generation) return; this.rows.set(result.items); this.total.set(result.totalCount); this.loading.set(false); },
+    this.api.list({ page: this.page(), pageSize: this.pageSize(), supplierId: parseId(this.applied.supplierId) ?? undefined,
+      sourceId: parseId(this.applied.invoiceId) ?? undefined, from: this.applied.from, to: this.applied.to,
+      openOnly: this.applied.openOnly, sort: this.sort }).subscribe({
+      next: result => { if (current !== this.generation) return;
+        if (!result.items.length && result.totalCount > 0 && this.page() > 1) {
+          this.page.set(1); this.updateUrl(); this.load(); return;
+        }
+        this.rows.set(result.items); this.total.set(result.totalCount); this.loading.set(false); },
       error: e => { if (current !== this.generation) return; this.rows.set([]); this.total.set(0); this.loading.set(false);
         this.failed.set(true); this.fail(e); },
     });
   }
-  view(id: number): void { this.openDetail(() => this.view(id), this.api.get(id)); }
+  view(id: number): void { this.openedId = id; this.updateUrl(); this.readDetail(id); }
+  sourceHref(id: number): string {
+    if (!this.route || !this.router) return `?source=${id}`;
+    return this.router.serializeUrl(this.router.createUrlTree([], {
+      relativeTo: this.route, queryParams: this.urlParams(id),
+    }));
+  }
+  onSourceClick(event: MouseEvent, id: number): void {
+    if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    event.preventDefault(); this.view(id);
+  }
+  private readDetail(id: number): void { this.openDetail(() => this.readDetail(id), this.api.get(id)); }
   lookup(): void {
     this.validation.set(null);
     const id = parseId(this.lookupId);
     if (id === null) { this.validation.set('fi.purchaseSource.keyInvalid'); return; }
     this.openKey(id);
   }
-  openKey(invoiceId: number): void { this.openDetail(() => this.openKey(invoiceId), this.api.byInvoice(invoiceId)); }
+  openKey(invoiceId: number): void {
+    this.openedId = null; this.updateUrl();
+    this.openDetail(() => this.openKey(invoiceId), this.api.byInvoice(invoiceId), true);
+  }
+  closeDetail(): void { ++this.detailGeneration; this.detail.set(null); this.openedId = null; this.updateUrl(); }
   retry(): void { this.lastRead?.(); }
-  private openDetail(again: () => void, read: ReturnType<PurchaseSourceService['get']>): void {
+  private openDetail(again: () => void, read: ReturnType<PurchaseSourceService['get']>, keyLookup = false): void {
     const current = ++this.detailGeneration; this.detail.set(null); this.error.set(null); this.lastRead = again;
-    read.subscribe({ next: result => { if (current === this.detailGeneration) this.detail.set(result); },
+    read.subscribe({ next: result => { if (current === this.detailGeneration) {
+      if (keyLookup) { this.openedId = result.source.id; this.updateUrl(); }
+      this.detail.set(result);
+    } },
       error: e => { if (current === this.detailGeneration) { this.detail.set(null); this.fail(e); } } });
+  }
+  private positiveId(value: string | null): string | null {
+    return value && parseId(value) !== null ? value : null;
+  }
+  private updateUrl(): void {
+    if (!this.route || !this.router) return;
+    void this.router.navigate([], { relativeTo: this.route, replaceUrl: true, queryParams: this.urlParams(this.openedId) });
+  }
+  private urlParams(source: number | null): Record<string, string | number | null> {
+    return { supplierId: this.applied.supplierId || null, invoiceId: this.applied.invoiceId || null,
+      from: this.applied.from || null, to: this.applied.to || null,
+      openOnly: this.applied.openOnly ? 'true' : null,
+      page: this.page() > 1 ? this.page() : null, pageSize: this.pageSize() !== 20 ? this.pageSize() : null,
+      sort: this.sort !== '-businessDate' ? this.sort : null, source };
   }
   private fail(error: unknown): void { this.error.set(this.api.errorKey(error)); this.traceId.set(apiErrorTraceId(error)); }
 }

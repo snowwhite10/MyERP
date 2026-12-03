@@ -3,10 +3,10 @@
     "project":  "MyERP",
     "status":  "IN_PROGRESS",
     "phase":  "P1",
-    "currentModule":  "SYS",
-    "currentWorkUnit":  "WU-SYS-NUMSEQ-LOCK",
-    "lastCompletedWorkUnit":  "WU-FI-SRC-URL",
-    "nextAction":  "下輪做獨立離線 WU-FI-PSRC-URL：仿 FI 6.31 URL 同步，完成 6.33 採購應付來源篩選／分頁／排序／明細深連結，補前端單元及模擬 E2E、三語亮暗 UX 審查。WU-SYS-NUMSEQ-LOCK 後端全量已列 deferredVerifications，勿單獨挑補驗；BI-SD-PERF-019／021 GROUP BY SQL 錯誤屬既有 WU-BI-002a4p2c。",
+    "currentModule":  "FI",
+    "currentWorkUnit":  "WU-FI-PSRC-URL",
+    "lastCompletedWorkUnit":  "WU-FI-PSRC-URL",
+    "nextAction":  "下輪做獨立離線 WU-PUR-INV-UX-P3b：在 4.19 Posted 採購發票明細把 FI 應付／總帳傳票參照改為可複製、新分頁的 6.33／總帳深連結，補前端單元、模擬 E2E 與三語亮暗 UX 審查。FI-PSRC-URL 全量模擬 E2E 已列 deferredVerifications，勿單獨挑補驗；FI-006a2 仍依賴 006a1 延後 SQL 驗證。",
     "modules":  {
                     "SYS":  "DONE",
                     "MD":  "DONE",
@@ -105,6 +105,16 @@
                              "WU-P0-E2E-FLAKE-MENU"
                          ],
     "deferredVerifications":  [
+                                  {
+                                      "workUnit":  "WU-FI-PSRC-URL",
+                                      "reason":  "2026-12-03 SQL 記憶體守衛唯一一次 PASS（3.239／3.204／3.347 GiB）；模擬 E2E 全量 842 案執行期間可用實體記憶體降至 2.251 GiB，依資源規則中止。6.33 定向模擬 E2E 5/5、前端全量 1484/1484、最終定向單元 11/11、E2E typecheck、DocGen 22/22 及隔離一致性 0 Error 通過。",
+                                      "commands":  [
+                                                       "\u0026 ./tools/scripts/Invoke-Frontend.ps1 tests/e2e npx playwright test"
+                                                   ],
+                                      "remaining":  "FI 模組收尾或人手指定時按資源規則補跑模擬 E2E 全量；不得單獨選為下一輪工作單元。",
+                                      "branch":  "main",
+                                      "deferredAt":  "2026-12-03T16:28:05+08:00"
+                                  },
                                   {
                                       "workUnit":  "WU-FI-SRC-URL",
                                       "reason":  "2026-12-03 Runner 預檢最低 0.786 GiB，低於 2.5 GiB；FI 6.31 URL 同步已通過前端全量 1481/1481、定向模擬 E2E 1/1、E2E typecheck、DocGen 22/22 與 production 建置。本輪未跑 SQL 守衛、真實 SQL／HTTP、後端或 E2E 全量。",
@@ -303,5 +313,5 @@
                      "consecutiveRoundsWithoutIdea":  0
                  },
     "lastSuccessfulPush":  "2026-12-03T16:12:24+08:00",
-    "updatedAt":  "2026-12-03T16:12:24+08:00"
+    "updatedAt":  "2026-12-03T16:28:05+08:00"
 }

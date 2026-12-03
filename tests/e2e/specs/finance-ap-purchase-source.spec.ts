@@ -23,6 +23,35 @@ async function capture(page: Page, name: string) {
   await page.screenshot({ path: `${path}/6.33-${name}.png`, fullPage: true, animations: 'disabled' });
 }
 
+test('FI-PSRC-URL-001 restored query and opened FI detail survive reload and close', async ({ page }) => {
+  const requests: URL[] = [];
+  await page.route(API, route => {
+    const url = new URL(route.request().url()); requests.push(url);
+    if (url.pathname.endsWith('/12')) return route.fulfill({ json: detail(open) });
+    return route.fulfill({ json: { items: [open], totalCount: 42,
+      page: Number(url.searchParams.get('page') || 1), pageSize: Number(url.searchParams.get('pageSize') || 20) } });
+  });
+  await page.goto(`${PAGE}?supplierId=4&invoiceId=9&from=2026-11-01&to=2026-11-30&openOnly=true&page=2&pageSize=20&sort=-id&source=12`);
+  await expect(page.getByTestId('fi-psource-detail')).toContainText('採購發票 #9');
+  await expect(page.getByTestId('fi-psource-row-12')).toContainText('3,360');
+  await expect(page.getByTestId('fi-psource-view-12')).toHaveAttribute('href', /supplierId=4.*source=12/);
+  const list = requests.find(url => url.pathname.endsWith('/purchase-sources'));
+  expect(list?.searchParams.get('supplierId')).toBe('4');
+  expect(list?.searchParams.get('sourceId')).toBe('9');
+  expect(list?.searchParams.get('openOnly')).toBe('true');
+  expect(list?.searchParams.get('page')).toBe('2');
+  await capture(page, 'url-restored-light-zh-Hant');
+  await chooseTheme(page, 'dark'); await capture(page, 'url-restored-dark-zh-Hant');
+  await chooseLanguage(page, 'en'); await capture(page, 'url-restored-dark-en');
+  await chooseLanguage(page, 'zh-Hans'); await capture(page, 'url-restored-dark-zh-Hans');
+  await chooseLanguage(page, 'zh-Hant'); await chooseTheme(page, 'light');
+  await page.reload();
+  await expect(page.getByTestId('fi-psource-detail')).toContainText('採購發票 #9');
+  await page.getByTestId('fi-psource-detail').getByRole('button', { name: '關閉' }).click();
+  await expect(page).not.toHaveURL(/source=12/);
+  await expect(page.getByTestId('fi-psource-row-12')).toContainText('3,360');
+});
+
 test('FI-PSRC-UI-001/003/006 posted foreign-currency and fully paid sources match the saved API, in three languages and both themes', async ({ page }) => {
   const reads: string[] = [];
   await page.route(API, route => {

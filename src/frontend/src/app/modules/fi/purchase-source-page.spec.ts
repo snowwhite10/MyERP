@@ -2,6 +2,7 @@ import { HttpRequest, provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ANIMATION_MODULE_TYPE, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { ActivatedRoute, Router, convertToParamMap } from '@angular/router';
 import { provideNzIcons } from 'ng-zorro-antd/icon';
 import enErrors from '../../../../public/i18n/en/errors.json';
 import enFi from '../../../../public/i18n/en/fi.json';
@@ -128,5 +129,103 @@ describe('FI-PSRC-UI-001/002/004/006/007 purchase source trace screen 6.33', () 
       expect(Object.keys(dict.FI.PURCHASE_SOURCE).sort()).toEqual(['INCONSISTENT_STATE', 'NOT_FOUND']);
     }
     expect(enLayout.menu.purchaseSources).toBeTruthy();
+  });
+});
+
+describe('FI-PSRC-URL-001/002/003 shareable purchase trace', () => {
+  const current = signal(1);
+  let query: Record<string, string>;
+  const navigate = vi.fn((_commands: unknown[], _extras: { queryParams: Record<string, unknown> }) => Promise.resolve(true));
+  const isList = (r: HttpRequest<unknown>) => r.url === API && r.method === 'GET';
+  const latestUrl = () => navigate.mock.calls.at(-1)?.[1]?.queryParams as Record<string, unknown>;
+  beforeEach(() => {
+    current.set(1); query = {}; navigate.mockClear();
+    TestBed.configureTestingModule({ providers: [provideHttpClient(), provideHttpClientTesting(),
+      ...provideTestTranslations('en'), provideNzIcons(APP_ICONS),
+      { provide: ANIMATION_MODULE_TYPE, useValue: 'NoopAnimations' },
+      { provide: CompanyContextService, useValue: { current } },
+      { provide: ActivatedRoute, useFactory: () => ({ snapshot: { queryParamMap: convertToParamMap(query) } }) },
+      { provide: Router, useValue: { navigate,
+        createUrlTree: (_commands: unknown[], extras: { queryParams: Record<string, unknown> }) => extras.queryParams,
+        serializeUrl: (params: Record<string, unknown>) => `?source=${params['source']}` } }] });
+  });
+  afterEach(() => TestBed.inject(HttpTestingController).verify());
+
+  it('restores submitted filters, paging, sort and FI detail, then closes the shareable detail', () => {
+    query = { supplierId: '4', invoiceId: '9', from: '2026-11-01', to: '2026-11-30',
+      openOnly: 'true', page: '2', pageSize: '50', sort: '-id', source: '12' };
+    const fixture = TestBed.createComponent(PurchaseSourcePage); TestBed.tick();
+    const http = TestBed.inject(HttpTestingController);
+    const request = http.expectOne(isList);
+    expect(request.request.params.get('supplierId')).toBe('4');
+    expect(request.request.params.get('sourceId')).toBe('9');
+    expect(request.request.params.get('openOnly')).toBe('true');
+    expect(request.request.params.get('page')).toBe('2');
+    expect(request.request.params.get('pageSize')).toBe('50');
+    expect(request.request.params.get('sort')).toBe('-id');
+    request.flush({ items: [row], totalCount: 60, page: 2, pageSize: 50 });
+    http.expectOne(`${API}/12`).flush(JSON.parse(detail())); fixture.detectChanges();
+    expect(latestUrl()).toMatchObject({ supplierId: '4', invoiceId: '9', openOnly: 'true', page: 2, source: 12 });
+    fixture.componentInstance.closeDetail();
+    expect(latestUrl()['source']).toBeNull();
+  });
+
+  it('discards invalid URL values and falls back from a page beyond the result', () => {
+    query = { supplierId: '9007199254740993', invoiceId: '-1', from: '2026-02-30', to: '2026-03-01',
+      openOnly: 'yes', page: '5', pageSize: '999', sort: 'supplierId', source: '0' };
+    TestBed.createComponent(PurchaseSourcePage); TestBed.tick();
+    const http = TestBed.inject(HttpTestingController);
+    const first = http.expectOne(isList);
+    expect(first.request.params.get('page')).toBe('5');
+    expect(first.request.params.has('supplierId')).toBe(false);
+    expect(first.request.params.has('sourceId')).toBe(false);
+    first.flush({ items: [], totalCount: 2, page: 5, pageSize: 20 });
+    const fallback = http.expectOne(isList);
+    expect(fallback.request.params.get('page')).toBe('1');
+    fallback.flush({ items: [row], totalCount: 2, page: 1, pageSize: 20 });
+    expect(latestUrl()).toMatchObject({ supplierId: null, invoiceId: null, from: null,
+      page: null, pageSize: null, sort: null, source: null });
+  });
+
+  it('pages with applied filters while edits remain unsent, then clears company state', () => {
+    query = { supplierId: '4', page: '2', source: '12' };
+    const fixture = TestBed.createComponent(PurchaseSourcePage); TestBed.tick();
+    const http = TestBed.inject(HttpTestingController);
+    http.expectOne(isList).flush({ items: [row], totalCount: 60, page: 2, pageSize: 20 });
+    http.expectOne(`${API}/12`).flush(JSON.parse(detail()));
+    const page = fixture.componentInstance;
+    page.supplierId = '8';
+    page.onQuery({ pageIndex: 1, pageSize: 20, sort: [], filter: [] });
+    page.onQuery({ pageIndex: 3, pageSize: 20, sort: [], filter: [] });
+    const next = http.expectOne(isList);
+    expect(next.request.params.get('supplierId')).toBe('4');
+    next.flush({ items: [row], totalCount: 60, page: 3, pageSize: 20 });
+    current.set(2); TestBed.tick();
+    const switched = http.expectOne(isList);
+    expect(switched.request.params.has('supplierId')).toBe(false);
+    expect(switched.request.params.get('page')).toBe('1');
+    switched.flush({ items: [], totalCount: 0, page: 1, pageSize: 20 });
+    expect(latestUrl()).toMatchObject({ supplierId: null, page: null, source: null });
+  });
+
+  it('writes the resolved FI ID after permanent-key lookup and leaves modified link clicks to the browser', () => {
+    const fixture = TestBed.createComponent(PurchaseSourcePage); TestBed.tick();
+    const http = TestBed.inject(HttpTestingController);
+    http.expectOne(isList).flush(list([row])); fixture.detectChanges();
+    const page = fixture.componentInstance;
+    page.openKey(9);
+    expect(latestUrl()['source']).toBeNull();
+    http.expectOne(`${API}/by-key/PurchaseInvoice/9`).flush(JSON.parse(detail())); fixture.detectChanges();
+    expect(latestUrl()['source']).toBe(12);
+    const link = (fixture.nativeElement as HTMLElement).querySelector('[data-testid="fi-psource-view-12"]') as HTMLAnchorElement;
+    expect(link.getAttribute('href')).toBe('?source=12');
+    const modified = new MouseEvent('click', { button: 0, ctrlKey: true, cancelable: true });
+    page.onSourceClick(modified, 12);
+    expect(modified.defaultPrevented).toBe(false);
+    http.expectNone(`${API}/12`);
+    const plain = new MouseEvent('click', { button: 0, cancelable: true });
+    page.onSourceClick(plain, 12);
+    expect(plain.defaultPrevented).toBe(true);
+    http.expectOne(`${API}/12`).flush(JSON.parse(detail()));
   });
 });

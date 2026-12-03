@@ -1,5 +1,7 @@
 # 進度總覽
 
+- 2026-12-03T16:28:05+08:00 WU-FI-PSRC-URL 離線交付完成、模擬 E2E 全量延後：FI 6.33 採購應付來源追溯頁現可從 URL 還原已提交的供應商／發票／日期／未付清篩選、頁碼、筆數、排序及 FI 明細 ID；無效值回預設、超頁重讀第 1 頁，換公司清除舊查詢。財務來源 ID 可複製並開新分頁，永久採購發票鍵查詢成功後寫入解析出的 FI ID。定向單元先紅後綠 11/11，前端全量 1484/1484，6.33 模擬 E2E 5/5，E2E typecheck、DocGen 22/22、隔離一致性 0 Error／614 Warning；四張三語亮暗 URL 截圖已檢視，無 P1/P2 UX 問題。SQL 記憶體守衛唯一一次 PASS（3.239／3.204／3.347 GiB）；842 案 E2E 全量執行期間可用實體記憶體降至 2.251 GiB，依規則中止並列 deferredVerifications，未宣稱全量通過。下輪做獨立離線 WU-PUR-INV-UX-P3b。
+
 - 2026-12-03T16:10:19+08:00 WU-SYS-NUMSEQ-LOCK 部分完成、後端全量待驗：NumberGenerator 由 `MERGE HOLDLOCK` 改為完整（公司、規則、週期）交易級 SQL 應用鎖，再 UPDATE／INSERT。跨公司首次取號雙連線真實 SQL 先紅 1222 後綠，同鍵等待／提交續號／回滾重用號碼均通過；SYS 取號 9/9、SD 原競爭 1/1、Debug 解決方案建置 0 警告。後端全量 Shared、DocGen、Architecture 通過，但既有 BI-SD-PERF-019／021 匯總 SQL `currency` 缺 GROUP BY 失敗；可用記憶體降至 2.508 GiB 時停止，未宣稱全量通過。驗證列 deferredVerifications；下輪做獨立離線 WU-FI-PSRC-URL。
 
 - 2026-12-03T15:50:40+08:00 WU-FI-SRC-URL 完成離線交付：先還原上輪五個未提交的 SYS 單號 SQL 鎖改寫（需真實 SQL 才可驗，未把不確定的修改帶入本單元）。FI 6.31 現可用 URL 還原已提交篩選、頁碼、筆數、排序和 FI 明細 ID；無效值回預設、超頁回第 1 頁，公司切換清除前公司查詢。來源 ID 改可複製／開新分頁的連結。定向 E2E 首次發現 nz-table 初始化覆蓋頁碼與明細，修後 1/1 通過；亮暗截圖已檢視，前端全量 1481/1481、E2E typecheck、DocGen 22/22、離線一致性 0 Error／614 Warning（未查 SQL schema）、production 建置與 `git diff --check` 通過。Runner 預檢最低 0.786 GiB，未跑 SQL 守衛、真實 SQL／HTTP、後端或 E2E 全量；全量 E2E 已列 deferredVerifications。下輪資源足夠時做 WU-SYS-NUMSEQ-LOCK；仍不足則做獨立 WU-FI-PSRC-URL。

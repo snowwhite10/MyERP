@@ -1,5 +1,11 @@
 # FI optimization log
 
+## 2026-12-03T16:17:27+08:00 — WU-FI-PSRC-URL
+
+Interface 6.33 previously kept the list query and open detail only in component memory. The purchase source ID is now a real link whose URL includes submitted supplier/invoice/date/open-only filters, page, size, sort and the FI `source` ID. A normal click opens the panel in place; modified or middle click follows the link. The first ng-zorro table query is ignored so it cannot overwrite a restored page and detail. Paging uses the submitted filter snapshot, while typing alone does not alter requests. Empty out-of-range pages return to page 1; company switch clears the old query and invalidates late detail reads. No backend or schema change.
+
+Review: `myerp-ux-review` checklist A–E on four new URL-restored screenshots found no P1/P2 issue; read-only navigation produces no success toast. Fresh Web Interface Guidelines review of `purchase-source-page.ts` found that the new link needed an explicit focus-visible ring; added the same primary-colour outline used by inputs and buttons. Semantic link, labelled inputs, URL state, translated content and dark mode intact. Existing error/empty/permission states remain covered by FI-PSRC-UI cases. Targeted Angular tests 11/11, frontend full 1484/1484, mock E2E screen 5/5, E2E typecheck, DocGen 22/22 and isolated consistency 0 Error / 614 Warning pass. Full E2E started after one memory-gate PASS (3.239/3.204/3.347 GiB); free physical memory fell to 2.251 GiB during the 842-case run, so it was stopped and added to deferredVerifications.
+
 ## WU-FI-SRC-URL — 2026-12-03T15:50:40+08:00
 
 | Finding | Cause | Change | Effect |

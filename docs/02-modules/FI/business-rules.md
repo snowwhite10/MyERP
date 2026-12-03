@@ -31,6 +31,8 @@ WU-FI-002c1 (ADR-200): `AR.SALES_SOURCE.VIEW` exposes committed FI source IDs, j
 
 WU-FI-SRC-URL: interface 6.31 keeps only submitted filters in its URL; editing an input without submitting must not alter a shared query or the next page request. The `source` parameter is the FI source ID, not the SD invoice/return ID. Unknown or invalid URL values are discarded, and a linked page beyond the result re-reads page 1. Switching company removes the prior company's query and opened source before any new read.
 
+WU-FI-PSRC-URL: interface 6.33 follows the same submitted-filter rule. `invoiceId` is the PUR invoice ID used for filtering, while `source` is the committed FI source ID used for its detail; the permanent invoice key lookup resolves that FI ID before writing `source`. Invalid URL values are discarded; a linked page beyond the result returns to page 1. Switching company clears the former company's filters, page and opened detail before reading.
+
 ## WU-FI-003d purchase invoice payable source (planned)
 
 - BR-FI-015: FI accepts only a persisted PUR invoice in Matched state, with every price/tax dispute accepted and still valid. FI reads its saved version, company, supplier, purchase order, receipt allocations, currency and amount components through a PUR-owned contract in the caller's transaction. It never queries `pur_` tables or trusts caller totals. PUR retains the source locks and rechecks net receipt quantity before calling FI; FI does not decide receipt availability. A Draft, Disputed, Rejected, deleted or already Posted source cannot create a new payable.

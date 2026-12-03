@@ -2717,6 +2717,18 @@ Duplicate/deleted code, 409 version conflicts, partial batch results, relation w
 | FI-PSRC-UI-008 | File | Not applicable: page has no file input or export. | — | REQ_F4116.9.3 | N/A |
 | FI-PSRC-UI-009 | i18n | All `fi.purchaseSource` keys and `errors.FI.PURCHASE_SOURCE` exist in en / zh-Hant / zh-Hans. | U | REQ_F4116.9.3 | Pass |
 
+### WU-FI-PSRC-URL shareable trace state
+
+| ID | Class | Scenario | Level | Requirement | Result |
+|---|---|---|---|---|---|
+| FI-PSRC-URL-001 | Normal | Direct link restores submitted supplier/invoice/date/open-only filters, page, size, sort and FI detail. Reload repeats the same saved list/detail API reads; closing detail removes only `source`. No success toast. | U,E | REQ_F4116.9.3 | Pass: U and targeted E 1/1 |
+| FI-PSRC-URL-002 | Boundary | Invalid or unsafe IDs, impossible/reversed dates, unknown open-only, unsupported size/sort/source fall back to defaults; a page beyond results re-reads page 1. Editing an unsubmitted filter leaves the URL and next-page request on the applied filter. | U | REQ_F4116.9.3 | Pass |
+| FI-PSRC-URL-003 | Permission/company | Existing VIEW route guard still controls direct links; company switch removes the former company's query and FI detail before another read. | U; existing E | REQ_F4116.9.3 | Pass: U; FI-PSRC-UI-005 |
+| FI-PSRC-URL-004 | Key/error/state | Permanent PUR invoice lookup writes the resolved FI ID to `source`; missing or failed detail retains the translated error and retry. Closing the read-only detail never claims a new posting. | U; existing E | REQ_F4116.9.3 | Pass: existing FI-PSRC-UI-003/007; URL guard |
+| FI-PSRC-URL-005 | File, duplicate, partial, relation | Not applicable: URL state is read-only, with no file, write, batch, delete or relationship mutation; 409/422 write conflict does not apply. | — | REQ_F4116.9.3 | N/A |
+
+Evidence 2026-12-03T16:17:27+08:00: targeted Angular unit 11/11 and mock Playwright screen 5/5; four URL-restored screenshots inspected in three languages and two themes. Existing FI-PSRC-UI cases cover empty, 400/403/404/500/network/timeout, payable state and permission.
+
 Evidence 2026-11-30T05:54:59+08:00: frontend 1478/1478; mock Playwright `finance-ap-purchase-source` 4/4 (with AR source and other-payment specs 13/13); real API `real-api-purchase-invoice` 7/7 including FI-PSRC-REAL-001.
 
 ## WU-FI-008b3b other payment account map HTTP scenarios
