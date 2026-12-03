@@ -4,9 +4,9 @@
     "status":  "IN_PROGRESS",
     "phase":  "P1",
     "currentModule":  "FI",
-    "currentWorkUnit":  "WU-BI-003b1",
-    "lastCompletedWorkUnit":  "WU-FI-008c6",
-    "nextAction":  "WU-BI-003b1 的 FI 閏日／跨年／負值 E2E、前端全量與 DocGen 已完成；後端全量 4435/4443，7 項為已 deferred 的 WU-BI-002a4p2c SD currency GROUP BY／500，另 SalesInvoiceAccountMapHttpTests 全量 500 但定向 2/2 綠。003b1 保持 IN_PROGRESS，勿單獨挑 deferred 補驗。下一輪按第一期優先做獨立 WU-FI-009a：先核對 009d、002a、003a、005a、006a 契約與 FI 對帳單需求／情境，再寫真實 SQL 紅燈及 owner 截止日固定來源；待 SD 報表修復及後端全量綠後返回結清 003b1。",
+    "currentWorkUnit":  "WU-FI-009a1",
+    "lastCompletedWorkUnit":  "WU-FI-009a1",
+    "nextAction":  "依 ADR-248 做 WU-FI-009a2：先用 myerp-test-scenarios 核對 FI-STMT-001～020 與 002a/005a 已 Posted 來源，寫真實 SQL 紅燈；由 FI owner 在單一 SQL Snapshot 擷取客戶發票、信用及收款核銷行，驗 GL 身分並保存不可變完整 manifest，授權重讀及兩連線亂序提交／倒填跨頁證據。006a2～006a4 未完成，供應商 009a3 暫不可選；003b1 與既有 deferred 不單獨挑驗。",
     "modules":  {
                     "SYS":  "DONE",
                     "MD":  "DONE",
@@ -26,7 +26,7 @@
                 },
     "idCounters":  {
                        "REQ_DS43":  232,
-                       "ADR":  247,
+                       "ADR":  248,
                        "nextSrsModuleNo":  17
                    },
     "workUnitAttempts":  {
@@ -324,5 +324,5 @@
                      "consecutiveRoundsWithoutIdea":  0
                  },
     "lastSuccessfulPush":  "2026-12-04T02:25:52+08:00",
-    "updatedAt":  "2026-12-04T02:25:52+08:00"
+    "updatedAt":  "2026-12-04T02:33:36+08:00"
 }

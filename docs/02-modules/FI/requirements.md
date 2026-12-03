@@ -251,6 +251,8 @@ BlueWhale Client/Supplier Statement requirements REQ_F4117.5.4–5 and interface
 
 Acceptance belongs to WU-FI-009a/b after the FI posting sources exist. A historical as-of balance follows the committed posting date and saved business date specified in BR-FI-067–074; it is not the current open balance backdated by subtracting current allocations. See FI-STMT-001–020.
 
+WU-FI-009a checkpoint: `FiStatementRules` now calculates the signed, four-decimal opening, ordered period lines, running balances and closing from a verified immutable FI movement set. This pure rule does not itself prove source completeness, a committed SQL cutoff, authorisation, or cross-page consistency; those remain acceptance criteria of this work unit.
+
 ## WU-FI-010d cash and bank book source (design only)
 
 BlueWhale Cash & Bank Report REQ_F4117.5.1 and interface 4.4.1.7.17 remain BI-owned. MD owns fund-account definitions (`REQ_DS43.125`), while FI owns posted cash movements and the accounting balance. This slice defines a read-only FI source contract and the boundary of a later external bank reconciliation. No table, endpoint, page or executable financial product test is delivered here.

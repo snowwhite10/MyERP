@@ -1123,3 +1123,9 @@ The interrupted implementation initially reused the general sales-map postabilit
 - **Change:** `arrangeSource` now starts with `SET QUOTED_IDENTIFIER ON` and writes per-run `document_no` / `business_date` for the order and receipt, matching the form spec.
 - **Effect:** PUR-INV-REAL-001～007 and the new FI-PSRC-REAL-001 run again (7/7) against SQL Server.
 - **Screen:** 6.33 reuses the 6.31 layout but has no source-type dropdown (only `PurchaseInvoice` exists) and routes both detail loaders through one `openDetail` helper with a shared generation counter, so a late response after a company switch or a newer lookup is dropped (unit-tested). A row whose payable is missing never displays 0.
+
+## WU-FI-009a1 statement arithmetic review (2026-12-04)
+
+- **Problem:** the existing open AR KPI returns one aggregate, so it cannot supply dated statement lines or running balances.
+- **Change:** an isolated pure ledger rule consumes already verified FI evidence, orders dated lines and calculates checked four-place balances. Invalid company, partner, currency, posting state, line identity, precision or range fails the whole calculation.
+- **Effect:** five tests first failed on the missing type and then passed; the Architecture suite passed 2443/2443. No SQL source, cutoff or public statement result is exposed by this slice.
