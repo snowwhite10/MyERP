@@ -6,7 +6,7 @@
     "currentModule":  "BI",
     "currentWorkUnit":  "WU-BI-002a4p2c",
     "lastCompletedWorkUnit":  "WU-BI-002a4p2b",
-    "nextAction":  "執行 WU-BI-002a4p2c：先寫真實 SQL／HTTP 失敗測試，要求三視圖只從保存的 SD 行表做完整計數、幣別與物料／客戶聚合、穩定分頁；保留舊 JSON manifest 與同一 sourceSetToken 及各視圖獨立 nextToken。接著將回應移除全量 LoadAsync，量測 100,000 行端到端記憶體／耗時與對帳、跨公司／角色／scope、倒填後舊 token；完成後跑後端全量與文件一致性。003a2／002b2 等 deferred 項不得單獨挑補驗。",
+    "nextAction":  "本輪 WU-BI-002a4p2c 已交付可編譯切片，真實 SQL／HTTP 與全量驗證列 deferredVerifications，BI 收尾或人手指定前不得單獨補驗。下輪在低記憶體時選 WU-P0-CLOCK-PRECISION：先盤點其 13 個 datetime2(6) 回應位置，寫純單元紅燈、共用微秒取整規則及文件；如記憶體恢復，仍依 backlog 選獨立工作單元。",
     "modules":  {
                     "SYS":  "DONE",
                     "MD":  "DONE",
@@ -105,6 +105,17 @@
                              "WU-P0-E2E-FLAKE-MENU"
                          ],
     "deferredVerifications":  [
+                                  {
+                                      "workUnit":  "WU-BI-002a4p2c",
+                                      "reason":  "2026-12-03 Runner 預檢最低 0.987 GiB，低於 2.5 GiB；本輪未執行 SQL 守衛或 SQL／HTTP／後端全量測試。上一輪留下的三視圖 SQL 分頁、十萬行讀取與 HTTP 測試已整理；Sales 與 IntegrationTests 專案離線編譯 0 警告／錯誤。",
+                                      "commands":  [
+                                                       "dotnet test --project tests/backend.integration/MyERP.IntegrationTests/MyERP.IntegrationTests.csproj --filter-method '*BI_SD_PERF_019*|*BI_SD_PERF_021*|*BI_SD_PERF_022*|*BI_SD_PERF_023*|*BI_SD_FREEZE_014*' --max-threads 2",
+                                                       "dotnet test --solution src/backend/MyERP.sln -c Debug --max-threads 2"
+                                                   ],
+                                      "remaining":  "BI 模組收尾或人手指定時先跑一次記憶體守衛；PASS 後驗大小寫幣別分組、同 sourceSetToken 的三視圖獨立 nextToken、直接數字頁與舊 JSON 相容、十萬行端到端記憶體／耗時、跨公司／角色／scope、倒填後舊 token，跑後端全量及 DocGen 一致性。真實 SQL 通過後才結清 p2c。",
+                                      "branch":  "main",
+                                      "deferredAt":  "2026-12-03T11:42:01+08:00"
+                                  },
                                   {
                                       "workUnit":  "WU-BI-003a1",
                                       "reason":  "2026-12-02 唯一 SQL 記憶體守衛 PASS（4.740／4.733／4.746 GiB）；定向真實 SQL 11/11、Debug 建置 0 警告／錯誤，DocGen／Shared／Architecture 全通過。後端全量整合測試期間可用實體記憶體降至 2.458 GiB，依資源規則停止。",
@@ -235,5 +246,5 @@
                      "consecutiveRoundsWithoutIdea":  0
                  },
     "lastSuccessfulPush":  "2026-12-03T07:08:07+08:00",
-    "updatedAt":  "2026-12-03T07:08:07+08:00"
+    "updatedAt":  "2026-12-03T11:42:01+08:00"
 }

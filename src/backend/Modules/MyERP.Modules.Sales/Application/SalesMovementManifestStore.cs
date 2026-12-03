@@ -2,6 +2,8 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using System.Data;
+using System.ComponentModel.DataAnnotations.Schema;
+using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using MyERP.Modules.Sales.Contracts;
 using MyERP.Modules.Sales.Domain;
@@ -15,6 +17,241 @@ public sealed class SalesMovementManifestStore(MyErpDbContext db)
 {
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
     private sealed record RowStorageHeader(string Storage, string Digest);
+
+    public sealed record SavedDetailPage(int TotalCount, SalesMovementTotals Totals,
+        SalesDetailRow[] DetailRows, SalesProductSummaryRow[] ProductRows,
+        SalesClientSummaryRow[] ClientRows);
+
+    private sealed class GroupSqlRow
+    {
+        [Column("GroupId")] public long GroupId { get; set; }
+        [Column("Currency")] public string Currency { get; set; } = "";
+        [Column("FirstJson")] public string FirstJson { get; set; } = "";
+        [Column("OrderCount")] public int OrderCount { get; set; }
+        [Column("DeliveryCount")] public int DeliveryCount { get; set; }
+        [Column("ReturnCount")] public int ReturnCount { get; set; }
+        [Column("InvoiceCount")] public int InvoiceCount { get; set; }
+        [Column("OrderQuantity")] public decimal OrderQuantity { get; set; }
+        [Column("DeliveryQuantity")] public decimal DeliveryQuantity { get; set; }
+        [Column("ReturnQuantity")] public decimal ReturnQuantity { get; set; }
+        [Column("InvoiceQuantity")] public decimal InvoiceQuantity { get; set; }
+        [Column("OrderNet")] public decimal OrderNet { get; set; }
+        [Column("OrderTax")] public decimal OrderTax { get; set; }
+        [Column("OrderGross")] public decimal OrderGross { get; set; }
+        [Column("ReturnNet")] public decimal ReturnNet { get; set; }
+        [Column("ReturnTax")] public decimal ReturnTax { get; set; }
+        [Column("ReturnGross")] public decimal ReturnGross { get; set; }
+        [Column("InvoiceNet")] public decimal InvoiceNet { get; set; }
+        [Column("InvoiceTax")] public decimal InvoiceTax { get; set; }
+        [Column("InvoiceGross")] public decimal InvoiceGross { get; set; }
+    }
+
+    /// <summary>Checks the complete saved set, then obtains totals and one detail page from saved SQL rows.</summary>
+    public async Task<SavedDetailPage?> ReadPageAsync(OperationalReportBinding binding, long id,
+        DateTimeOffset now, OperationalReportKind kind, int page, CancellationToken token)
+    {
+        await using var ownTransaction = db.Database.CurrentTransaction is null
+            ? await db.Database.BeginTransactionAsync(IsolationLevel.Snapshot, token) : null;
+        var result = await ReadPageCoreAsync(binding, id, now, kind, page, token);
+        if (ownTransaction is not null) await ownTransaction.CommitAsync(token);
+        return result;
+    }
+
+    private async Task<SavedDetailPage?> ReadPageCoreAsync(OperationalReportBinding binding, long id,
+        DateTimeOffset now, OperationalReportKind kind, int page, CancellationToken token)
+    {
+        ArgumentOutOfRangeException.ThrowIfLessThan(page, 1);
+        var record = await FindBoundAsync(binding, id, now, token);
+        if (record is null) return null;
+        if (!record.RowsJson.StartsWith("{\"storage\":\"rows-v1\"", StringComparison.Ordinal))
+        {
+            var legacy = await LoadAsync(binding, id, now, token);
+            if (legacy is null) return null;
+            return LegacyPage(legacy, kind, page, binding.PageSize);
+        }
+        await VerifyBoundedRowsAsync(record, token);
+        var rows = db.Set<SalesReportMovementRowRecord>().AsNoTracking()
+            .Where(x => x.CompanyId == binding.CompanyId && x.ManifestId == id);
+        var counts = await rows.GroupBy(x => x.ManifestId).Select(g => new
+        {
+            Orders = g.Count(x => x.SourceType == "Order"),
+            Deliveries = g.Count(x => x.SourceType == "Delivery"),
+            Returns = g.Count(x => x.SourceType == "Return"),
+            Invoices = g.Count(x => x.SourceType == "Invoice")
+        }).SingleOrDefaultAsync(token);
+        var currencies = await rows.GroupBy(x => EF.Functions.Collate(x.Currency, "Latin1_General_100_BIN2"))
+            .OrderBy(g => g.Key).Select(g => new SalesCurrencyTotal(
+            g.Key,
+            g.Sum(x => x.SourceType == "Order" ? x.OriginalNet ?? 0m : 0m),
+            g.Sum(x => x.SourceType == "Order" ? x.OriginalTax ?? 0m : 0m),
+            g.Sum(x => x.SourceType == "Order" ? x.OriginalGross ?? 0m : 0m),
+            g.Sum(x => x.SourceType == "Return" ? x.OriginalNet ?? 0m : 0m),
+            g.Sum(x => x.SourceType == "Return" ? x.OriginalTax ?? 0m : 0m),
+            g.Sum(x => x.SourceType == "Return" ? x.OriginalGross ?? 0m : 0m),
+            g.Sum(x => x.SourceType == "Invoice" ? x.OriginalNet ?? 0m : 0m),
+            g.Sum(x => x.SourceType == "Invoice" ? x.OriginalTax ?? 0m : 0m),
+            g.Sum(x => x.SourceType == "Invoice" ? x.OriginalGross ?? 0m : 0m))).ToArrayAsync(token);
+        var totals = new SalesMovementTotals(counts?.Orders ?? 0,
+            counts?.Deliveries ?? 0, counts?.Returns ?? 0, counts?.Invoices ?? 0, currencies);
+        var offset = (long)(page - 1) * binding.PageSize;
+        if (kind == OperationalReportKind.SalesDetail)
+        {
+            var savedPage = offset > int.MaxValue ? [] : await rows.OrderBy(x => x.Ordinal)
+                .Skip((int)offset).Take(binding.PageSize).Select(x => x.RowJson).ToArrayAsync(token);
+            var detail = savedPage.Select(DecodePageRow).ToArray();
+            return new SavedDetailPage(record.TotalCount, totals, detail, [], []);
+        }
+        if (kind is not (OperationalReportKind.SalesByProduct or OperationalReportKind.SalesByClient))
+            throw new ArgumentOutOfRangeException(nameof(kind));
+        var byProduct = kind == OperationalReportKind.SalesByProduct;
+        var groupCount = byProduct
+            ? await rows.GroupBy(x => new { x.ItemId, Currency = EF.Functions.Collate(x.Currency, "Latin1_General_100_BIN2") }).CountAsync(token)
+            : await rows.GroupBy(x => new { x.CustomerId, Currency = EF.Functions.Collate(x.Currency, "Latin1_General_100_BIN2") }).CountAsync(token);
+        if (offset >= groupCount) return new SavedDetailPage(groupCount, totals, [], [], []);
+        var groups = await ReadGroupsAsync(binding.CompanyId, id, byProduct, (int)offset,
+            binding.PageSize, token);
+        if (byProduct)
+            return new SavedDetailPage(groupCount, totals, [], groups.Select(g =>
+            {
+                var first = DecodePageRow(g.FirstJson);
+                return new SalesProductSummaryRow(g.GroupId, first.ItemCode, first.ItemName, g.Currency,
+                    g.OrderCount, g.DeliveryCount, g.ReturnCount, g.InvoiceCount,
+                    g.OrderQuantity, g.DeliveryQuantity, g.ReturnQuantity, g.InvoiceQuantity,
+                    g.OrderNet, g.OrderTax, g.OrderGross, g.ReturnNet, g.ReturnTax, g.ReturnGross,
+                    g.InvoiceNet, g.InvoiceTax, g.InvoiceGross);
+            }).ToArray(), []);
+        return new SavedDetailPage(groupCount, totals, [], [], groups.Select(g =>
+        {
+            var first = DecodePageRow(g.FirstJson);
+            return new SalesClientSummaryRow(g.GroupId, first.CustomerCode, first.CustomerName, g.Currency,
+                g.OrderCount, g.DeliveryCount, g.ReturnCount, g.InvoiceCount,
+                g.OrderNet, g.OrderTax, g.OrderGross, g.ReturnNet, g.ReturnTax, g.ReturnGross,
+                g.InvoiceNet, g.InvoiceTax, g.InvoiceGross);
+        }).ToArray());
+    }
+
+    private static SalesDetailRow DecodePageRow(string json) =>
+        JsonSerializer.Deserialize<SalesDetailRow>(json, JsonOptions)
+        ?? throw new InvalidDataException("Saved sales movement page row is missing.");
+
+    private async Task<GroupSqlRow[]> ReadGroupsAsync(long companyId, long manifestId, bool byProduct,
+        int offset, int pageSize, CancellationToken token)
+    {
+        // The selected identifier is fixed by the report kind; every value is a SQL parameter.
+        var groupColumn = byProduct ? "item_id" : "customer_id";
+        var sql = $"""
+            WITH grouped AS (
+                SELECT {groupColumn} AS GroupId, currency AS Currency,
+                    MIN(ordinal) AS FirstOrdinal,
+                    COUNT(CASE WHEN source_type = 'Order' THEN 1 END) AS OrderCount,
+                    COUNT(CASE WHEN source_type = 'Delivery' THEN 1 END) AS DeliveryCount,
+                    COUNT(CASE WHEN source_type = 'Return' THEN 1 END) AS ReturnCount,
+                    COUNT(CASE WHEN source_type = 'Invoice' THEN 1 END) AS InvoiceCount,
+                    SUM(CASE WHEN source_type = 'Order' THEN quantity ELSE 0 END) AS OrderQuantity,
+                    SUM(CASE WHEN source_type = 'Delivery' THEN quantity ELSE 0 END) AS DeliveryQuantity,
+                    SUM(CASE WHEN source_type = 'Return' THEN quantity ELSE 0 END) AS ReturnQuantity,
+                    SUM(CASE WHEN source_type = 'Invoice' THEN quantity ELSE 0 END) AS InvoiceQuantity,
+                    SUM(CASE WHEN source_type = 'Order' THEN COALESCE(original_net, 0) ELSE 0 END) AS OrderNet,
+                    SUM(CASE WHEN source_type = 'Order' THEN COALESCE(original_tax, 0) ELSE 0 END) AS OrderTax,
+                    SUM(CASE WHEN source_type = 'Order' THEN COALESCE(original_gross, 0) ELSE 0 END) AS OrderGross,
+                    SUM(CASE WHEN source_type = 'Return' THEN COALESCE(original_net, 0) ELSE 0 END) AS ReturnNet,
+                    SUM(CASE WHEN source_type = 'Return' THEN COALESCE(original_tax, 0) ELSE 0 END) AS ReturnTax,
+                    SUM(CASE WHEN source_type = 'Return' THEN COALESCE(original_gross, 0) ELSE 0 END) AS ReturnGross,
+                    SUM(CASE WHEN source_type = 'Invoice' THEN COALESCE(original_net, 0) ELSE 0 END) AS InvoiceNet,
+                    SUM(CASE WHEN source_type = 'Invoice' THEN COALESCE(original_tax, 0) ELSE 0 END) AS InvoiceTax,
+                    SUM(CASE WHEN source_type = 'Invoice' THEN COALESCE(original_gross, 0) ELSE 0 END) AS InvoiceGross
+                FROM dbo.sal_report_movement_row
+                WHERE company_id = @companyId AND manifest_id = @manifestId
+                GROUP BY {groupColumn}, currency COLLATE Latin1_General_100_BIN2
+            )
+            SELECT grouped.GroupId, grouped.Currency, first_row.row_json AS FirstJson,
+                grouped.OrderCount, grouped.DeliveryCount, grouped.ReturnCount, grouped.InvoiceCount,
+                grouped.OrderQuantity, grouped.DeliveryQuantity, grouped.ReturnQuantity, grouped.InvoiceQuantity,
+                grouped.OrderNet, grouped.OrderTax, grouped.OrderGross,
+                grouped.ReturnNet, grouped.ReturnTax, grouped.ReturnGross,
+                grouped.InvoiceNet, grouped.InvoiceTax, grouped.InvoiceGross
+            FROM grouped
+            JOIN dbo.sal_report_movement_row AS first_row
+                ON first_row.company_id = @companyId AND first_row.manifest_id = @manifestId
+                AND first_row.ordinal = grouped.FirstOrdinal
+            ORDER BY grouped.GroupId, grouped.Currency COLLATE Latin1_General_100_BIN2
+            OFFSET @offset ROWS FETCH NEXT @pageSize ROWS ONLY
+            """;
+        return await db.Database.SqlQueryRaw<GroupSqlRow>(sql,
+            new SqlParameter("@companyId", companyId), new SqlParameter("@manifestId", manifestId),
+            new SqlParameter("@offset", offset), new SqlParameter("@pageSize", pageSize)).ToArrayAsync(token);
+    }
+
+    private static SavedDetailPage LegacyPage(SalesDetailRow[] rows, OperationalReportKind kind,
+        int page, int pageSize)
+    {
+        var totals = ComputeTotals(rows);
+        var skip = (long)(page - 1) * pageSize;
+        if (kind == OperationalReportKind.SalesDetail)
+            return new SavedDetailPage(rows.Length, totals,
+                skip >= rows.Length ? [] : rows.Skip((int)skip).Take(pageSize).ToArray(), [], []);
+        if (kind == OperationalReportKind.SalesByProduct)
+        {
+            var groups = rows.GroupBy(x => (x.ItemId, x.Currency)).OrderBy(x => x.Key.ItemId)
+                .ThenBy(x => x.Key.Currency, StringComparer.Ordinal).ToArray();
+            var items = skip >= groups.Length ? [] : groups.Skip((int)skip).Take(pageSize).Select(g =>
+            {
+                var first = g.First();
+                return new SalesProductSummaryRow(g.Key.ItemId, first.ItemCode, first.ItemName, g.Key.Currency,
+                    g.Count(x => x.SourceType == "Order"), g.Count(x => x.SourceType == "Delivery"),
+                    g.Count(x => x.SourceType == "Return"), g.Count(x => x.SourceType == "Invoice"),
+                    g.Where(x => x.SourceType == "Order").Sum(x => x.Quantity),
+                    g.Where(x => x.SourceType == "Delivery").Sum(x => x.Quantity),
+                    g.Where(x => x.SourceType == "Return").Sum(x => x.Quantity),
+                    g.Where(x => x.SourceType == "Invoice").Sum(x => x.Quantity),
+                    g.Where(x => x.SourceType == "Order").Sum(x => x.OriginalNet ?? 0m),
+                    g.Where(x => x.SourceType == "Order").Sum(x => x.OriginalTax ?? 0m),
+                    g.Where(x => x.SourceType == "Order").Sum(x => x.OriginalGross ?? 0m),
+                    g.Where(x => x.SourceType == "Return").Sum(x => x.OriginalNet ?? 0m),
+                    g.Where(x => x.SourceType == "Return").Sum(x => x.OriginalTax ?? 0m),
+                    g.Where(x => x.SourceType == "Return").Sum(x => x.OriginalGross ?? 0m),
+                    g.Where(x => x.SourceType == "Invoice").Sum(x => x.OriginalNet ?? 0m),
+                    g.Where(x => x.SourceType == "Invoice").Sum(x => x.OriginalTax ?? 0m),
+                    g.Where(x => x.SourceType == "Invoice").Sum(x => x.OriginalGross ?? 0m));
+            }).ToArray();
+            return new SavedDetailPage(groups.Length, totals, [], items, []);
+        }
+        if (kind != OperationalReportKind.SalesByClient) throw new ArgumentOutOfRangeException(nameof(kind));
+        var clients = rows.GroupBy(x => (x.CustomerId, x.Currency)).OrderBy(x => x.Key.CustomerId)
+            .ThenBy(x => x.Key.Currency, StringComparer.Ordinal).ToArray();
+        var clientItems = skip >= clients.Length ? [] : clients.Skip((int)skip).Take(pageSize).Select(g =>
+        {
+            var first = g.First();
+            return new SalesClientSummaryRow(g.Key.CustomerId, first.CustomerCode, first.CustomerName, g.Key.Currency,
+                g.Count(x => x.SourceType == "Order"), g.Count(x => x.SourceType == "Delivery"),
+                g.Count(x => x.SourceType == "Return"), g.Count(x => x.SourceType == "Invoice"),
+                g.Where(x => x.SourceType == "Order").Sum(x => x.OriginalNet ?? 0m),
+                g.Where(x => x.SourceType == "Order").Sum(x => x.OriginalTax ?? 0m),
+                g.Where(x => x.SourceType == "Order").Sum(x => x.OriginalGross ?? 0m),
+                g.Where(x => x.SourceType == "Return").Sum(x => x.OriginalNet ?? 0m),
+                g.Where(x => x.SourceType == "Return").Sum(x => x.OriginalTax ?? 0m),
+                g.Where(x => x.SourceType == "Return").Sum(x => x.OriginalGross ?? 0m),
+                g.Where(x => x.SourceType == "Invoice").Sum(x => x.OriginalNet ?? 0m),
+                g.Where(x => x.SourceType == "Invoice").Sum(x => x.OriginalTax ?? 0m),
+                g.Where(x => x.SourceType == "Invoice").Sum(x => x.OriginalGross ?? 0m));
+        }).ToArray();
+        return new SavedDetailPage(clients.Length, totals, [], [], clientItems);
+    }
+
+    private static SalesMovementTotals ComputeTotals(SalesDetailRow[] rows) => new(
+        rows.Count(x => x.SourceType == "Order"), rows.Count(x => x.SourceType == "Delivery"),
+        rows.Count(x => x.SourceType == "Return"), rows.Count(x => x.SourceType == "Invoice"),
+        rows.GroupBy(x => x.Currency).OrderBy(x => x.Key, StringComparer.Ordinal).Select(g =>
+            new SalesCurrencyTotal(g.Key,
+                g.Where(x => x.SourceType == "Order").Sum(x => x.OriginalNet ?? 0m),
+                g.Where(x => x.SourceType == "Order").Sum(x => x.OriginalTax ?? 0m),
+                g.Where(x => x.SourceType == "Order").Sum(x => x.OriginalGross ?? 0m),
+                g.Where(x => x.SourceType == "Return").Sum(x => x.OriginalNet ?? 0m),
+                g.Where(x => x.SourceType == "Return").Sum(x => x.OriginalTax ?? 0m),
+                g.Where(x => x.SourceType == "Return").Sum(x => x.OriginalGross ?? 0m),
+                g.Where(x => x.SourceType == "Invoice").Sum(x => x.OriginalNet ?? 0m),
+                g.Where(x => x.SourceType == "Invoice").Sum(x => x.OriginalTax ?? 0m),
+                g.Where(x => x.SourceType == "Invoice").Sum(x => x.OriginalGross ?? 0m))).ToArray());
 
     /// <summary>Writes at most 200 rows per EF batch. The caller's snapshot transaction is reused.</summary>
     public async Task<long> SaveBoundedAsync(OperationalReportBinding binding,
@@ -96,17 +333,8 @@ public sealed class SalesMovementManifestStore(MyErpDbContext db)
     public async Task<SalesDetailRow[]?> LoadAsync(OperationalReportBinding binding, long id,
         DateTimeOffset now, CancellationToken token)
     {
-        if (id <= 0 || binding.Kind != OperationalReportKind.SalesDetail) return null;
-        var record = await db.Set<SalesReportManifestRecord>().AsNoTracking()
-            .SingleOrDefaultAsync(x => x.Id == id && x.CompanyId == binding.CompanyId, token);
-        if (record is null || now >= record.ExpiresAt || record.ReportKind != binding.Kind.ToString()
-            || record.ActorScopeDigest != binding.ActorScopeDigest || record.FromDate != binding.From
-            || record.ThroughDate != binding.Through || record.PartnerId != binding.PartnerId
-            || record.ItemId != binding.ItemId || record.OpenOnly || record.PageSize != binding.PageSize)
-            return null;
-        if (!CryptographicOperations.FixedTimeEquals(Encoding.ASCII.GetBytes(Digest(record.RowsJson)),
-                Encoding.ASCII.GetBytes(record.RowsSha256)))
-            throw new InvalidDataException("Saved sales movement digest is invalid.");
+        var record = await FindBoundAsync(binding, id, now, token);
+        if (record is null) return null;
         if (record.RowsJson.StartsWith("{\"storage\":\"rows-v1\"", StringComparison.Ordinal))
             return await LoadBoundedRowsAsync(record, token);
         try
@@ -122,6 +350,57 @@ public sealed class SalesMovementManifestStore(MyErpDbContext db)
         {
             throw new InvalidDataException("Saved sales movement rows are invalid.", ex);
         }
+    }
+
+    private async Task<SalesReportManifestRecord?> FindBoundAsync(OperationalReportBinding binding, long id,
+        DateTimeOffset now, CancellationToken token)
+    {
+        if (id <= 0 || binding.Kind != OperationalReportKind.SalesDetail) return null;
+        var record = await db.Set<SalesReportManifestRecord>().AsNoTracking()
+            .SingleOrDefaultAsync(x => x.Id == id && x.CompanyId == binding.CompanyId, token);
+        if (record is null || now >= record.ExpiresAt || record.ReportKind != binding.Kind.ToString()
+            || record.ActorScopeDigest != binding.ActorScopeDigest || record.FromDate != binding.From
+            || record.ThroughDate != binding.Through || record.PartnerId != binding.PartnerId
+            || record.ItemId != binding.ItemId || record.OpenOnly || record.PageSize != binding.PageSize)
+            return null;
+        if (!CryptographicOperations.FixedTimeEquals(Encoding.ASCII.GetBytes(Digest(record.RowsJson)),
+                Encoding.ASCII.GetBytes(record.RowsSha256)))
+            throw new InvalidDataException("Saved sales movement digest is invalid.");
+        return record;
+    }
+
+    private async Task VerifyBoundedRowsAsync(SalesReportManifestRecord record, CancellationToken token)
+    {
+        RowStorageHeader? header;
+        try { header = JsonSerializer.Deserialize<RowStorageHeader>(record.RowsJson, JsonOptions); }
+        catch (JsonException ex) { throw new InvalidDataException("Saved sales movement header is invalid.", ex); }
+        if (header is null || header.Storage != "rows-v1" || header.Digest.Length != 64
+            || record.OpenCount != 0 || record.CancelledCount != 0)
+            throw new InvalidDataException("Saved sales movement header is invalid.");
+        using var aggregate = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
+        var expectedOrdinal = 1;
+        await foreach (var saved in db.Set<SalesReportMovementRowRecord>().AsNoTracking()
+            .Where(x => x.CompanyId == record.CompanyId && x.ManifestId == record.Id)
+            .OrderBy(x => x.Ordinal).AsAsyncEnumerable().WithCancellation(token))
+        {
+            if (saved.Ordinal != expectedOrdinal++ || saved.RowSha256 != Digest(saved.RowJson))
+                throw new InvalidDataException("Saved sales movement row digest or sequence is invalid.");
+            var bytes = Encoding.UTF8.GetBytes(saved.RowJson);
+            aggregate.AppendData(BitConverter.GetBytes(bytes.Length));
+            aggregate.AppendData(bytes);
+            SalesDetailRow row;
+            try { row = JsonSerializer.Deserialize<SalesDetailRow>(saved.RowJson, JsonOptions)
+                ?? throw new JsonException("Saved sales movement row is missing."); }
+            catch (JsonException ex) { throw new InvalidDataException("Saved sales movement row is invalid.", ex); }
+            if (row.SourceType != saved.SourceType || row.LineId != saved.SourceLineId || row.ItemId != saved.ItemId
+                || row.CustomerId != saved.CustomerId || row.Currency != saved.Currency
+                || row.Quantity != saved.Quantity || row.OriginalNet != saved.OriginalNet
+                || row.OriginalTax != saved.OriginalTax || row.OriginalGross != saved.OriginalGross)
+                throw new InvalidDataException("Saved sales movement row columns disagree with JSON.");
+        }
+        if (expectedOrdinal - 1 != record.TotalCount
+            || header.Digest != Convert.ToHexStringLower(aggregate.GetHashAndReset()))
+            throw new InvalidDataException("Saved sales movement row count or digest is invalid.");
     }
 
     private async Task<SalesDetailRow[]> LoadBoundedRowsAsync(SalesReportManifestRecord record,

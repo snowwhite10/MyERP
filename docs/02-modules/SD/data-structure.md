@@ -1,5 +1,7 @@
 # SD data structure
 
+WU-BI-002a4p2c read design (2026-12-03T07:22:45+08:00): no schema change. `sal_report_movement_row` retains the parent/company FK, immutable ordinal, grouping columns and original JSON/SHA. Grouping scans are restricted by `(company_id, manifest_id)` and use the existing currency, item/currency and customer/currency indexes; the first saved ordinal supplies each historical label. The reader verifies every row and header in the same read Snapshot used for SQL totals and pages.
+
 ## WU-BI-002a4p2a movement row store (2026-12-03T02:36:36+08:00)
 
 | Requirement ID | Version | Table Name | Description | Author | Related REQ_F |

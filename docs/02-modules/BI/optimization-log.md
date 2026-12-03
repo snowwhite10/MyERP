@@ -1,5 +1,26 @@
 # BI optimization log
 
+## 2026-12-03T11:42:01+08:00 — WU-BI-002a4p2c offline handoff
+
+| Finding | Cause | Change and evidence | Remaining |
+|---|---|---|---|
+| Saved currency values differing only by case could collapse into one SQL group. | Database default collation is case insensitive, while the legacy JSON grouping compares ordinal strings. | Applied binary collation to currency totals, group counts and grouped SQL pages; BI-SD-PERF-023 asserts both currencies stay separate. Sales and IntegrationTests projects compile with 0 warnings/errors. | SQL execution of BI-SD-PERF-023 is deferred because Runner memory precheck was 0.987 GiB. |
+| New test assertions did not compile under CA1861. | Inline constant arrays in two assertions triggered the analyzer. | Changed to ordered `Assert.Collection`; IntegrationTests project rebuilt with 0 warnings/errors. | No further compile work. |
+
+This round did not execute the previous round's SQL benchmarks. The earlier timing figures below are retained as earlier evidence; all SQL/HTTP and backend solution verification for this final source state is deferred.
+
+## 2026-12-03T07:22:45+08:00 — WU-BI-002a4p2c saved-row read review
+
+| Finding | Cause | Change and evidence | Remaining |
+|---|---|---|---|
+| Three report views retained a complete `SalesDetailRow[]` and grouped it in process. | `FrozenAsync` called `LoadAsync` after bounded capture and on every continuation. | Replaced response reads with one-page `ReadPageAsync`. It streams the complete ordinal/SHA/column verification in a SQL Snapshot, then obtains full counts, per-currency sums and one detail/group page from saved SQL rows. Removed the unused full-list response path. | Legacy JSON manifests still decode fully, bounded by their ten-minute expiry. |
+| Integrity verification and SQL aggregates could observe different row versions. | The row table permits direct SQL edits for corruption detection. | Bound validation, count, aggregate and page queries to one read Snapshot; injected tampering continues to reject. | None for this owner path. |
+| Aggregate labels and sort could drift from prior JSON behavior. | SQL groups do not inherently preserve the first saved label or ordinal currency order. | Group by saved item/client ID and currency, take label from minimum saved ordinal, order by ID plus binary currency, and keep view-specific signed cursors. | Verify mixed-currency and multiple-group pagination in final HTTP regression. |
+| 100,000-row response memory was unmeasured. | Writer benchmark only measured capture. | BI-SD-PERF-019: writer 1m48.71s; three saved-view reads 7.35s; 200-row final detail page, exact 100,000 counts and 1,000,000.0000 TWD ordered net; post-read retained managed memory +388,128 bytes. | These are local test-VM timings, not a production SLA. |
+| 100,000-row read needed HTTP and current authority evidence. | The store benchmark did not cross routing, authorization or JSON serialization. | BI-SD-PERF-022 injected a 100,000-row saved set using the current actor/scope digest, then read all three SD owner HTTP views with one source token: 7.41s combined, retained managed memory +992,768 bytes, each returned exact 100,000 source count and 1,000,000 TWD ordered net. | BI facade for these two summaries belongs to WU-BI-002c; this owner test uses SD routes. |
+
+Debug loop (diagnosing-bugs): `dotnet test --project tests/backend.integration/MyERP.IntegrationTests/MyERP.IntegrationTests.csproj --filter-method '*BI_SD_PERF_021*' --max-threads 2` reproduced `required column 'delivery_count' was not present` on a five-row real SQL fixture. Ranked causes: (1) EF snake_case mapping expected `delivery_count` while SQL projected `DeliveryCount`; (2) grouped SELECT omitted the field; (3) stale compiled test binary. Inspection showed the field present with PascalCase alias and a fresh build still failed, confirming (1). Explicit `[Column]` names fixed all projected fields; the same test passed. No debug instrumentation remains.
+
 ## 2026-12-03T06:42:55+08:00 — WU-BI-002a4p2b final review
 
 | Finding | Cause | Change and evidence | Remaining |

@@ -1,5 +1,24 @@
 # BI test plan
 
+2026-12-03T11:42:01+08:00 offline handoff: BI-SD-PERF-023 was added for case-sensitive currency grouping. Sales and IntegrationTests projects compile; SQL execution, the existing view/token regression set, 100,000-row HTTP measurement, backend full suite and DocGen consistency remain deferred under the Runner's 0.987 GiB memory precheck. Prior PASS entries below refer to the previous source state.
+
+### WU-BI-002a4p2c — SD saved-row SQL views (2026-12-03T07:22:45+08:00)
+
+Traceability: REQ_F4117.2.2–2.4 → SD `sal_report_manifest` / `sal_report_movement_row` → three SD owner API views → BI-SD-PERF-019/021 and BI-SD-FREEZE-014. This is a read-only report; there is no batch mutation or file input in this unit.
+
+| ID | Category | Scenario and assertion | Level | Requirement | Result |
+|---|---|---|---|---|---|
+| BI-SD-PERF-021 | Normal | Saved 5-row set gives detail page 2, complete source counts, one product group and one client group from the same saved rows. | I | REQ_F4117.2.2–4 | PASS |
+| BI-SD-PERF-019 | Boundary | Saved 100,000 rows retain bounded read memory, 200-row last page, exact full-set count and money totals; measure writer and three-view read time. Empty set, page 1/200 and over-tail remain covered by BI-SD-PERF-010/021 and existing report tests. | I | PASS: writer 1m48.71s, three views 7.35s, retained +388,128 bytes |
+| BI-SD-PERF-022 | Normal / boundary / permission | An actor with SD VIEW reads 100,000 saved rows through all three SD owner HTTP views with one source token. Each response reconciles counts, TWD net and item count, returns only the requested page, and records elapsed time and retained managed memory. BI facade routes for these views are a separate WU-BI-002c delivery. | I | REQ_F4117.2.2–4 | PASS: 7.41s three HTTP views, retained +992,768 bytes |
+| BI-SD-PERF-023 | Boundary / conflict | Saved currencies that differ only by case stay separate in totals and both summary groupings, matching legacy ordinal JSON grouping despite the database's default case-insensitive collation. | I | REQ_F4117.2.2–4 | PENDING |
+| BI-SD-FREEZE-014 | Conflict / fixed set | Detail, product and client share one sourceSetToken; each nextToken remains view-bound; later backdated sources do not enter the saved set. | I | REQ_F4117.2.2–4 | PASS (existing; rerun pending) |
+| BI-SD-PERF-016/020 | Partial / error | Row/header/ordinal/column corruption is rejected, and a capture failure after one batch rolls back rows and manifest without a token. No partial report is returned. | I | REQ_F4117.2.2–4 | PASS (existing) |
+| BI-SD-PERF-021 / BI-SD-FREEZE-014 | Permission | Cross-company binding returns no rows; HTTP rechecks SAL and BI VIEW, actor, role and SYS scope before each saved page. | I | REQ_F4117.2.2–4 | PASS (existing; rerun pending) |
+| BI-SD-MOVE-001/002 | State / relation | Only Approved order and Posted delivery, return, invoice rows contribute; historical saved item/customer labels and currencies survive later reference edits. | I | REQ_F4117.2.2–4 | PASS (existing; rerun pending) |
+| BI-SD-FREEZE-008 | Request errors | Invalid filter/token 400, expired/corrupt manifest 409, revoked permission 403, write fault 500; timeout has no success token. 422 is not applicable to this read-only API: invalid filters use 400. | I | REQ_F4117.2.2–4 | PASS (existing; rerun pending) |
+| BI-SD-PERF-FILE | File / UI | Not applicable: this owner read has no upload, export or new page; BI report presentation belongs to WU-BI-002c. | — | REQ_F4117.2.2–4 | N/A |
+
 ### WU-BI-002a4p2b bounded capture (REQ_F4117.2.2–4)
 
 | ID | Class | Scenario and assertion | Level | Status |

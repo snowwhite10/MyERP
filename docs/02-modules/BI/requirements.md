@@ -1,5 +1,7 @@
 # BI reporting requirements
 
+Change record: 2026-12-03T07:22:45+08:00 WU-BI-002a4p2c connects REQ_F4117.2.2–4 v1.1 to saved-row SQL counts, currency totals, product/client aggregates and pages under a read Snapshot after complete-set integrity verification. Old JSON manifests retain their prior meaning. Requirement IDs, versions and response shape do not change.
+
 Change record: 2026-12-03T06:42:55+08:00 WU-BI-002a4p2b completes the existing REQ_F4117.2.2–4 bounded capture acceptance. The same SQL Snapshot saves all four ordered SD sources in 200-row batches, a versioned complete-set digest and row hashes; legacy JSON sets remain readable. Real SQL covers 0/200/100,000 rows, rollback after a flush and HTTP failure with no token, current actor/company/role/scope checks, later backdated rows and tamper rejection. Requirement versions and product response shape stay unchanged. SQL totals, groups, pages and end-to-end bounded memory remain WU-BI-002a4p2c.
 
 Change record: 2026-12-03T03:22:16+08:00 WU-BI-002a4p2b continuation connects the four SD source streams to the bounded manifest writer under one Snapshot. HTTP first-page capture and four-source ordering pass; response aggregation still loads the whole saved set and the 100,000-row limit remains unverified. Acceptance and requirement versions stay open for p2b/p2c.

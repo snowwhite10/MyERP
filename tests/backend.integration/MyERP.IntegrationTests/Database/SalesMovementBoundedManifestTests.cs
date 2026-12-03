@@ -67,8 +67,66 @@ public sealed class SalesMovementBoundedManifestTests(TestDatabase database)
         var id = await store.SaveAsync(Binding, original, 7, Now, Now.AddMinutes(10), Ct);
         var restored = await store.LoadAsync(Binding, id, Now.AddMinutes(1), Ct);
         Assert.Equal(original, restored);
+        var oldProductPage = await store.ReadPageAsync(Binding, id, Now.AddMinutes(1),
+            OperationalReportKind.SalesByProduct, 1, Ct);
+        Assert.NotNull(oldProductPage);
+        Assert.Equal(2, oldProductPage.ProductRows.Single().OrderLineCount);
         Assert.Equal(0, await db.Set<SalesReportMovementRowRecord>()
             .CountAsync(x => x.ManifestId == id, Ct));
+    }
+
+    [Fact]
+    public async Task BI_SD_PERF_021_SavedPageAndTotalsComeFromCompleteRows()
+    {
+        await using var db = CreateDb();
+        var store = new SalesMovementManifestStore(db);
+        var id = await store.SaveBoundedAsync(Binding with { PageSize = 2 }, Generate(5), 7,
+            Now, Now.AddMinutes(10), Ct);
+        var result = await store.ReadPageAsync(Binding with { PageSize = 2 }, id,
+            Now.AddMinutes(1), OperationalReportKind.SalesDetail, 2, Ct);
+        Assert.NotNull(result);
+        Assert.Equal(5, result.TotalCount);
+        Assert.Equal(new long[] { 3, 4 }, result.DetailRows.Select(x => x.LineId));
+        Assert.Equal(5, result.Totals.OrderLineCount);
+        var product = await store.ReadPageAsync(Binding with { PageSize = 2 }, id,
+            Now.AddMinutes(1), OperationalReportKind.SalesByProduct, 1, Ct);
+        Assert.NotNull(product);
+        Assert.Equal(1, product.TotalCount);
+        Assert.Single(product.ProductRows);
+        Assert.Equal(5, product.ProductRows[0].OrderLineCount);
+        var client = await store.ReadPageAsync(Binding with { PageSize = 2 }, id,
+            Now.AddMinutes(1), OperationalReportKind.SalesByClient, 1, Ct);
+        Assert.NotNull(client);
+        Assert.Single(client.ClientRows);
+        Assert.Equal(5, client.ClientRows[0].OrderLineCount);
+        Assert.Null(await store.ReadPageAsync(Binding with { CompanyId = 2 }, id,
+            Now, OperationalReportKind.SalesDetail, 1, Ct));
+    }
+
+    [Fact]
+    public async Task BI_SD_PERF_023_CurrencyGroupingMatchesOrdinalLegacySemantics()
+    {
+        await using var db = CreateDb();
+        var store = new SalesMovementManifestStore(db);
+        var id = await store.SaveBoundedAsync(Binding, DifferentCaseCurrencies(), 7,
+            Now, Now.AddMinutes(10), Ct);
+        var product = await store.ReadPageAsync(Binding, id, Now, OperationalReportKind.SalesByProduct, 1, Ct);
+        var client = await store.ReadPageAsync(Binding, id, Now, OperationalReportKind.SalesByClient, 1, Ct);
+        Assert.NotNull(product);
+        Assert.NotNull(client);
+        Assert.Equal(2, product.TotalCount);
+        Assert.Equal(2, client.TotalCount);
+        Assert.Collection(product.Totals.Currencies,
+            first => Assert.Equal("TWD", first.Currency), second => Assert.Equal("twd", second.Currency));
+        Assert.Collection(product.ProductRows,
+            first => Assert.Equal("TWD", first.Currency), second => Assert.Equal("twd", second.Currency));
+
+        static async IAsyncEnumerable<SalesDetailRow> DifferentCaseCurrencies()
+        {
+            yield return Row(1);
+            yield return Row(2) with { Currency = "twd" };
+            await Task.CompletedTask;
+        }
     }
 
     [Fact]
@@ -110,11 +168,34 @@ public sealed class SalesMovementBoundedManifestTests(TestDatabase database)
             .CountAsync(x => x.ManifestId == id, Ct));
         Assert.StartsWith("{\"storage\":\"rows-v1\"", manifest.RowsJson);
         Assert.True(manifest.RowsJson.Length < 200);
+        var readBaseline = GC.GetTotalMemory(true);
+        var readTimer = Stopwatch.StartNew();
+        var finalPage = await store.ReadPageAsync(Binding, id, Now.AddMinutes(1),
+            OperationalReportKind.SalesDetail, 500, Ct);
+        var productPage = await store.ReadPageAsync(Binding, id, Now.AddMinutes(1),
+            OperationalReportKind.SalesByProduct, 1, Ct);
+        var clientPage = await store.ReadPageAsync(Binding, id, Now.AddMinutes(1),
+            OperationalReportKind.SalesByClient, 1, Ct);
+        readTimer.Stop();
+        Assert.NotNull(finalPage);
+        Assert.Equal(count, finalPage.TotalCount);
+        Assert.Equal(200, finalPage.DetailRows.Length);
+        Assert.Equal(99_801, finalPage.DetailRows[0].LineId);
+        Assert.Equal(count, finalPage.Totals.OrderLineCount);
+        Assert.Equal(1_000_000m, finalPage.Totals.Currencies.Single().OrderedNet);
+        Assert.Equal(count, productPage!.ProductRows.Single().OrderLineCount);
+        Assert.Equal(count, clientPage!.ClientRows.Single().OrderLineCount);
+        Assert.True(readTimer.Elapsed < TimeSpan.FromMinutes(3),
+            $"100,000-row saved view reads took {readTimer.Elapsed}.");
+        var retainedBytes = GC.GetTotalMemory(true) - readBaseline;
+        Assert.True(retainedBytes < 64L * 1024 * 1024,
+            $"Saved views retained {retainedBytes} bytes after reading one page each.");
         Assert.True(timer.Elapsed < TimeSpan.FromMinutes(5),
             $"100,000-row writer took {timer.Elapsed}.");
         TestContext.Current.AddAttachment("BI_SD_PERF_019.txt",
             $"rows={count}; elapsed={timer.Elapsed}; managedPeakBytes={peakBytes}; " +
-            $"allocatedBytes={GC.GetTotalAllocatedBytes(true) - startBytes}");
+            $"allocatedBytes={GC.GetTotalAllocatedBytes(true) - startBytes}; " +
+            $"threeViewReadElapsed={readTimer.Elapsed}; retainedBytes={retainedBytes}");
     }
 
     [Theory]
@@ -155,6 +236,8 @@ public sealed class SalesMovementBoundedManifestTests(TestDatabase database)
                 break;
         }
         await Assert.ThrowsAsync<InvalidDataException>(() => store.LoadAsync(Binding, id, Now, Ct));
+        await Assert.ThrowsAsync<InvalidDataException>(() => store.ReadPageAsync(Binding, id, Now,
+            OperationalReportKind.SalesByProduct, 1, Ct));
     }
 
     private MyErpDbContext CreateDb() => new(new DbContextOptionsBuilder<MyErpDbContext>()

@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Diagnostics;
 using System.Net;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
@@ -9,6 +10,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using MyERP.IntegrationTests.Database;
 using MyERP.Modules.Sales.Contracts;
+using MyERP.Modules.Sales.Application;
 using MyERP.Modules.Sales.Domain;
 using MyERP.Modules.Sales.Infrastructure;
 using MyERP.Modules.System.Application;
@@ -16,7 +18,9 @@ using MyERP.Modules.System.Application.Auth;
 using MyERP.Modules.System.Application.Authorization;
 using MyERP.Modules.System.Infrastructure;
 using MyERP.Shared.Infrastructure.Persistence;
+using MyERP.Shared.Reporting;
 using MyERP.Shared.Security;
+using MyERP.Shared.Time;
 
 namespace MyERP.IntegrationTests;
 
@@ -268,6 +272,68 @@ public sealed class SalesOrderTrackingReportHttpTests(TestDatabase database) : I
         Assert.Equal(HttpStatusCode.BadRequest, (await SendAsync(http,
             "/api/v1/sal/reports/sales-detail" + path + "&continuationToken=" + Uri.EscapeDataString(roleToken),
             bearer, company)).StatusCode);
+    }
+
+    [Fact]
+    public async Task BI_SD_PERF_022_HundredThousandSavedRowsReconcileThroughAuthorisedHttp()
+    {
+        var company = await NewCompanyAsync();
+        using var http = factory.CreateClient();
+        var (actor, bearer) = await CreateUserAsync(http);
+        await GrantAsync(actor, company, DataScope.Company, "BI.SALES_REPORT.VIEW", "SAL.REPORT.VIEW");
+        const string path = "?from=2028-02-29&through=2028-02-29&pageSize=200";
+        var initial = await SendAsync(http, "/api/v1/sal/reports/sales-detail" + path, bearer, company);
+        Assert.Equal(HttpStatusCode.OK, initial.StatusCode);
+        SalesReportManifestRecord seed;
+        await using (var db = Context(company))
+            seed = await db.Set<SalesReportManifestRecord>().AsNoTracking()
+                .Where(x => x.CompanyId == company && x.CreatedBy == actor)
+                .OrderByDescending(x => x.Id).FirstAsync(Ct);
+        var binding = new OperationalReportBinding(company, seed.ActorScopeDigest,
+            OperationalReportKind.SalesDetail, new DateOnly(2028, 2, 29), new DateOnly(2028, 2, 29),
+            null, null, false, 200);
+        const int count = 100_000;
+        long id;
+        await using (var db = Context(company))
+        {
+            var now = factory.Services.GetRequiredService<IClock>().Now;
+            id = await new SalesMovementManifestStore(db).SaveBoundedAsync(binding, Generate(), actor,
+                now, now.AddMinutes(10), Ct);
+        }
+        var key = factory.Services.GetRequiredService<IOperationalReportCursorKey>().Key;
+        var source = OperationalReportCursor.Issue(binding, new OperationalReportPosition(id, id, 2), key).Token!;
+        var suffix = "&sourceSetToken=" + Uri.EscapeDataString(source);
+        var before = GC.GetTotalMemory(true);
+        var timer = Stopwatch.StartNew();
+        foreach (var route in new[] { "sales-detail", "summary-by-product", "summary-by-client" })
+        {
+            var response = await SendAsync(http, "/api/v1/sal/reports/" + route + path + suffix,
+                bearer, company);
+            Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+            var page = await response.Content.ReadFromJsonAsync<JsonElement>(Ct);
+            Assert.Equal(source, page.GetProperty("sourceSetToken").GetString());
+            Assert.Equal(count, page.GetProperty("totals").GetProperty("orderLineCount").GetInt32());
+            Assert.Equal(1_000_000m, page.GetProperty("totals").GetProperty("currencies")[0]
+                .GetProperty("orderedNet").GetDecimal());
+            Assert.Equal(route == "sales-detail" ? count : 1, page.GetProperty("totalCount").GetInt64());
+            Assert.Equal(route == "sales-detail" ? 200 : 1, page.GetProperty("items").GetArrayLength());
+        }
+        timer.Stop();
+        var retained = GC.GetTotalMemory(true) - before;
+        Assert.True(timer.Elapsed < TimeSpan.FromMinutes(2), $"Three HTTP views took {timer.Elapsed}.");
+        Assert.True(retained < 64L * 1024 * 1024, $"HTTP views retained {retained} bytes.");
+        TestContext.Current.AddAttachment("BI_SD_PERF_022.txt",
+            $"rows={count}; threeHttpViews={timer.Elapsed}; retainedBytes={retained}");
+
+        static async IAsyncEnumerable<SalesDetailRow> Generate()
+        {
+            for (var i = 1; i <= count; i++)
+            {
+                yield return new SalesDetailRow("Order", i, $"SO-{i}", new DateOnly(2028, 2, 29),
+                    i, i, i, i, null, 1, "C", "Client", "TWD", 1, "I", "Item", 1m, 10m, 1m, 11m);
+                if (i % 200 == 0) await Task.Yield();
+            }
+        }
     }
 
     [Fact]

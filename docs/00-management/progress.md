@@ -1,5 +1,7 @@
 # 進度總覽
 
+- 2026-12-03T11:42:01+08:00 WU-BI-002a4p2c 部分完成、SQL 驗證 SKIP：接手上一輪 10 個未提交變更，保留三視圖保存行 SQL 計數／幣別與物料、客戶匯總／分頁及端到端十萬行測試；補 SQL 二元幣別分組與測試 CA1861 修正。Sales 模組及 IntegrationTests 專案離線建置均 0 警告／錯誤，`git diff --check` 待提交前確認。Runner 預檢最低 0.987 GiB，本輪未跑 SQL 守衛、真實 SQL／HTTP、後端全量或 DocGen 一致性；均列 deferredVerifications，p2c 尚未結清。下一輪低記憶體可做獨立 WU-P0-CLOCK-PRECISION。
+
 - 2026-12-03T07:06:44+08:00 WU-BI-002a4p2b 完成：承接上一輪未提交的舊 JSON 相容、首批後來源拋錯回滾與十萬行寫入測試，補受權 HTTP SQL 故障注入（500、無 token、manifest／行全回滾）及跨公司、權限撤銷、角色／scope 變更 token 拒絕。十萬行 writer 定向真實 SQL 約 1 分 48 秒、四個 200 行批次邊界計數正確；單獨量測 managed heap 約 61 MiB。全量前兩次暴露測試誤用進程 heap 絕對門檻及 EF tracker 觀察點，已修為同交易 SQL 落庫斷言；後端全量 4415/4415、`git diff --check` 通過。p2c 繼續 SQL 聚合／分頁、端到端十萬行記憶體與耗時驗證；本輪沒有改產品程式碼。
 
 - 2026-12-03T03:30:39+08:00 WU-BI-002a4p2b 續做並部分完成：SD 四來源在同一 SQL Snapshot 中先按業務日／單號／行號排序，再以四個串流頭合併，首請求逐行送入 200 行批次 writer；提交後才簽發原有 token。真實 SQL／HTTP 四來源測試先紅後綠，確認新行表 header 與 4 行；新增 header／ordinal／計數／列 SHA／分組欄位篡改拒絕測試。記憶體守衛 PASS（9.469／9.502／9.503 GiB），後端全量 4411/4411，`git diff --check` 通過。回應仍以 `LoadAsync` 完整載入保存行供計數與分頁；100,000 行壓測、服務故障注入、角色／scope 變更及跨公司 token 補測待續，本工作單元未結清。
