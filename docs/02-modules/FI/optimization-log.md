@@ -1163,4 +1163,11 @@ The interrupted implementation initially reused the general sales-map postabilit
 - Remaining risk: no `AR.STATEMENT.VIEW` permission, MD customer existence check, Posted source capture or user-facing paging yet; these must be completed before exposing a statement.
 # WU-FI-009a2 SQL reader checkpoint — 2026-12-04T07:07:15+08:00
 
+## 2026-12-04T07:15:11+08:00 — WU-FI-009a2 currency isolation
+
+- Problem: a valid USD Posted invoice in the same company/customer caused a CNY source read to fail with `FI.STATEMENT.SOURCE_INCOMPLETE`.
+- Cause: source completeness used company-wide rows while the requested statement has one base currency.
+- Change: filter FI source/AR/settlement rows by requested currency and skip other-currency journals before validating same-currency Posted identity. Added a real SQL regression containing invoice, credit, partial allocation, unapplied receipt, another currency and missing same-currency source.
+- Effect: regression failed before the change and passed after; missing CNY source still fails closed. Debug solution build passed with zero warnings/errors. Authorised owner and actual committed cutoff remain open.
+
 The first SQL test failed before reaching the reader because the fixture omitted the required `ar_credit_key` foreign-key target. Added the key and a separate Posted receipt GL source, then verified the invoice contributes one charge while the unapplied receipt contributes none. The reader rejects a dated Posted GL journal without matching FI source. Review found repeated scans of receivables in credit and settlement validation; an ID dictionary now gives constant-time lookups. The owner, current permission, customer scope and manifest write remain open, so this checkpoint does not claim a usable statement or fixed paging.

@@ -24,11 +24,11 @@ internal sealed class FiCustomerStatementSourceReader(MyErpDbContext db)
             && keyIds.Contains(x.SourceKeyId)).ToArrayAsync(token);
         var byKey = journals.GroupBy(x => x.SourceKeyId).ToDictionary(x => x.Key, x => x.ToArray());
         var sources = await db.Set<SalesSource>().AsNoTracking().Where(x => x.CompanyId == companyId
-            && x.BusinessDate <= through).ToArrayAsync(token);
+            && x.BusinessDate <= through && x.BaseCurrency == currency).ToArrayAsync(token);
         var receivables = await db.Set<PostedReceivable>().AsNoTracking().Where(x => x.CompanyId == companyId
-            && x.PostingDate <= through).ToArrayAsync(token);
+            && x.PostingDate <= through && x.BaseCurrency == currency).ToArrayAsync(token);
         var settlements = await db.Set<CollectionSettlement>().AsNoTracking().Where(x => x.CompanyId == companyId
-            && x.BusinessDate <= through).ToArrayAsync(token);
+            && x.BusinessDate <= through && x.BaseCurrency == currency).ToArrayAsync(token);
         var creditIds = sources.Where(x => x.SourceType == SalesSourceType.Return).Select(x => x.Id).ToArray();
         var settlementIds = settlements.Select(x => x.Id).ToArray();
         var credits = await db.Set<CreditAllocation>().AsNoTracking().Where(x => x.CompanyId == companyId
@@ -61,7 +61,8 @@ internal sealed class FiCustomerStatementSourceReader(MyErpDbContext db)
             }
             var journal = matches[0];
             if (journal.BusinessDate > through) continue;
-            if (journal.Status != GlJournalStatus.Posted || journal.BaseCurrency != currency) throw Incomplete();
+            if (journal.BaseCurrency != currency) continue;
+            if (journal.Status != GlJournalStatus.Posted) throw Incomplete();
             if (key.SourceModule == "SD")
             {
                 if (!sourceByJournal.TryGetValue(journal.Id, out var sourceMatches)

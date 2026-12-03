@@ -1,5 +1,7 @@
 # 進度總覽
 
+- 2026-12-04T07:15:44+08:00 WU-FI-009a2 提交第四個安全檢查點，單元仍進行中：真實 SQL 加入 Posted 銷退信用 30.0000、部分收款核銷 10.0000，與發票 100.0000 對出 60.0000 期末；未核銷收款仍不入 AR。新增同公司／客戶 USD 發票對 CNY 對帳單的隔離案例，先紅 `FI.STATEMENT.SOURCE_INCOMPLETE`，按幣別篩選後定向 1/1 通過；同幣別缺 FI 來源仍拒絕。SQL 記憶體守衛本輪唯一一次 PASS（15.289／15.279／15.273 GiB），Debug 建置 0 警告／錯誤。授權 owner、MD scope、同 Snapshot manifest 保存、雙連線真實過帳亂序與跨頁仍待完成；既有 BI/SD 全量失敗屬 deferred 002a4p2c。
+
 - 2026-12-04T07:07:36+08:00 WU-FI-009a2 提交第三個檢查點，單元仍進行中：新增 Snapshot-only FI 客戶來源讀取器，核對 Posted 發票／銷退／核銷的 GL、FI 來源及 AR 身分；真實 SQL 定向先編譯紅、後因夾具缺信用鍵外鍵失敗，修正後發票正向行、未核銷收款排除及缺 FI 來源的 GL 全讀拒絕 1/1 通過。SQL 守衛唯一一次 PASS（13.424／13.627／14.410 GiB），Debug 建置 0 警告／錯誤、Architecture 2446/2446、FI store SQL 2/2。信用與核銷獨立來源測試、正式授權、MD 客戶 scope、manifest 同交易保存及雙連線真實亂序跨頁仍未完成；既有 BI/SD currency GROUP BY 全量失敗屬 deferred 002a4p2c。
 
 - 2026-12-04T06:56:34+08:00 WU-FI-009a2 續做並提交安全檢查點：內部 manifest 重讀要求原 actor、scope 摘要和未到期，錯誤者拒絕；真實 SQL 測試先因新介面缺失編譯紅，後 1/1 通過，Debug 建置 0 警告／錯誤、Architecture 2446/2446。正式授權來源、Posted GL/AR 完整擷取、雙連線過帳與跨頁截點仍未完成，009a2 保持 IN_PROGRESS。既有 BI/SD currency GROUP BY 全量失敗仍屬 deferred 002a4p2c。

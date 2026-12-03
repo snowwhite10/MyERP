@@ -263,6 +263,8 @@ WU-FI-009a2 read guard (2026-12-04T06:56:34+08:00): internal SQL read now reject
 
 WU-FI-009a2 reader checkpoint (2026-12-04T07:07:36+08:00): a Snapshot-only FI reader verifies dated Posted GL/source/AR identity, maps a real invoice to a positive movement and excludes a Posted but unapplied receipt. FI-STMT-001/014/015 have partial real SQL evidence. Credit and settlement source tests, authorised owner capture, MD scope and cross-page fixed cutoff remain required before acceptance.
 
+WU-FI-009a2 source continuation (2026-12-04T07:15:44+08:00): FI-STMT-003/015 real SQL now verifies Posted credit and partial allocation with source/GL identity and 60.0000 closing from 100.0000 invoice, 30.0000 credit and 10.0000 allocation. FI-STMT-021 first failed on another Posted currency in the same customer, then passed after currency-scoped source reads; a missing requested-currency source still rejects. REQ_F4116.11.1/.11.3 remain open pending current authorization, MD customer scope, same-Snapshot manifest save and actual two-connection posting/paging.
+
 ## WU-FI-010d cash and bank book source (design only)
 
 BlueWhale Cash & Bank Report REQ_F4117.5.1 and interface 4.4.1.7.17 remain BI-owned. MD owns fund-account definitions (`REQ_DS43.125`), while FI owns posted cash movements and the accounting balance. This slice defines a read-only FI source contract and the boundary of a later external bank reconciliation. No table, endpoint, page or executable financial product test is delivered here.

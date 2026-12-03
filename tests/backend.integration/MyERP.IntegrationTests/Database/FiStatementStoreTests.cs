@@ -74,6 +74,87 @@ public sealed class FiStatementStoreTests(TestDatabase database)
             Assert.Equal(100m, rows[0].BaseAmount);
             await tx.CommitAsync(token);
         }
+        var invoiceAr = await db.Set<PostedReceivable>().SingleAsync(x => x.SourceId == 101, token);
+        var receipt = await db.Set<CollectionReceipt>().SingleAsync(x => x.SourceId == 201, token);
+        var creditKey = new GlSourceKey { CompanyId = companyId, SourceModule = "SD",
+            SourceType = "Return", SourceId = 301, SourceVersion = 1,
+            Fingerprint = "credit", CreatedAt = now, CreatedBy = 7, Version = 1 };
+        var settlementKey = new GlSourceKey { CompanyId = companyId, SourceModule = "FI",
+            SourceType = CollectionSettlement.CollectionWriteOffType, SourceId = 401,
+            SourceVersion = 1, Fingerprint = "allocation", CreatedAt = now,
+            CreatedBy = 7, Version = 1 };
+        db.Set<GlSourceKey>().AddRange(creditKey, settlementKey);
+        await db.SaveChangesAsync(token);
+        var creditJournal = new GlJournal { CompanyId = companyId, PeriodId = period.Id,
+            SourceKeyId = creditKey.Id, BusinessDate = day, BaseCurrency = "CNY",
+            TotalDebit = 30m, TotalCredit = 30m, CreatedAt = now,
+            CreatedBy = 7, Version = 1 };
+        var settlementJournal = new GlJournal { CompanyId = companyId, PeriodId = period.Id,
+            SourceKeyId = settlementKey.Id, BusinessDate = day, BaseCurrency = "CNY",
+            TotalDebit = 10m, TotalCredit = 10m, CreatedAt = now,
+            CreatedBy = 7, Version = 1 };
+        db.Set<GlJournal>().AddRange(creditJournal, settlementJournal);
+        await db.SaveChangesAsync(token);
+        var credit = new SalesSource { CompanyId = companyId, CustomerId = 42,
+            SourceType = SalesSourceType.Return, SourceId = 301, SourceVersion = 1,
+            Fingerprint = "credit", GlJournalId = creditJournal.Id, BusinessDate = day,
+            Currency = "CNY", BaseCurrency = "CNY", ExchangeRate = 1m,
+            NetAmount = 30m, GrossAmount = 30m, BaseNetAmount = 30m,
+            BaseGrossAmount = 30m, CreatedAt = now, CreatedBy = 7, Version = 1 };
+        db.Set<SalesSource>().Add(credit);
+        var settlement = new CollectionSettlement { CompanyId = companyId, CustomerId = 42,
+            SourceId = 401, SourceVersion = 1, Fingerprint = "allocation",
+            GlJournalId = settlementJournal.Id, ReceiptId = receipt.Id, BusinessDate = day,
+            BaseCurrency = "CNY", TotalAmount = 10m, CreatedAt = now,
+            CreatedBy = 7, Version = 1 };
+        db.Set<CollectionSettlement>().Add(settlement);
+        await db.SaveChangesAsync(token);
+        db.Set<CreditAllocation>().Add(new CreditAllocation { CompanyId = companyId,
+            CreditSourceId = credit.Id, ReceivableId = invoiceAr.Id, InvoiceLineId = 1,
+            Quantity = 1m, NetAmount = 30m, GrossAmount = 30m,
+            BaseNetAmount = 30m, BaseGrossAmount = 30m, CreatedAt = now,
+            CreatedBy = 7, Version = 1 });
+        db.Set<CollectionAllocation>().Add(new CollectionAllocation { CompanyId = companyId,
+            SettlementId = settlement.Id, ReceiptId = receipt.Id, ReceivableId = invoiceAr.Id,
+            Amount = 10m, CreatedAt = now, CreatedBy = 7, Version = 1 });
+        await db.SaveChangesAsync(token);
+        await using (var complete = await db.Database.BeginTransactionAsync(System.Data.IsolationLevel.Snapshot, token))
+        {
+            var rows = await reader.ReadVerifiedAsync(companyId, 42, "CNY", day, token);
+            Assert.Equal(3, rows.Count);
+            Assert.Equal(100m, rows.Single(x => x.Kind == FiStatementMovementKind.Charge).BaseAmount);
+            Assert.Equal(30m, rows.Single(x => x.Kind == FiStatementMovementKind.Credit).BaseAmount);
+            Assert.Equal(10m, rows.Single(x => x.Kind == FiStatementMovementKind.Allocation).BaseAmount);
+            Assert.Equal(60m, FiStatementRules.Calculate(companyId, 42, "CNY", day, day, rows).Closing);
+            await complete.CommitAsync(token);
+        }
+        var foreignCurrencyKey = new GlSourceKey { CompanyId = companyId, SourceModule = "SD",
+            SourceType = "Invoice", SourceId = 501, SourceVersion = 1,
+            Fingerprint = "usd-invoice", CreatedAt = now, CreatedBy = 7, Version = 1 };
+        db.Set<GlSourceKey>().Add(foreignCurrencyKey);
+        await db.SaveChangesAsync(token);
+        var foreignCurrencyJournal = new GlJournal { CompanyId = companyId, PeriodId = period.Id,
+            SourceKeyId = foreignCurrencyKey.Id, BusinessDate = day, BaseCurrency = "USD",
+            TotalDebit = 7m, TotalCredit = 7m, CreatedAt = now, CreatedBy = 7, Version = 1 };
+        db.Set<GlJournal>().Add(foreignCurrencyJournal);
+        await db.SaveChangesAsync(token);
+        db.Set<SalesSource>().Add(new SalesSource { CompanyId = companyId, CustomerId = 42,
+            SourceType = SalesSourceType.Invoice, SourceId = 501, SourceVersion = 1,
+            Fingerprint = "usd-invoice", GlJournalId = foreignCurrencyJournal.Id,
+            BusinessDate = day, Currency = "USD", BaseCurrency = "USD", ExchangeRate = 1m,
+            NetAmount = 7m, GrossAmount = 7m, BaseNetAmount = 7m,
+            BaseGrossAmount = 7m, CreatedAt = now, CreatedBy = 7, Version = 1 });
+        db.Set<PostedReceivable>().Add(new PostedReceivable { CompanyId = companyId,
+            CustomerId = 42, SourceType = "Invoice", SourceId = 501, BaseCurrency = "USD",
+            OriginalBaseAmount = 7m, OpenBaseAmount = 7m, PostingDate = day,
+            CreatedAt = now, CreatedBy = 7, Version = 1 });
+        await db.SaveChangesAsync(token);
+        await using (var isolated = await db.Database.BeginTransactionAsync(System.Data.IsolationLevel.Snapshot, token))
+        {
+            var rows = await reader.ReadVerifiedAsync(companyId, 42, "CNY", day, token);
+            Assert.Equal(3, rows.Count);
+            await isolated.CommitAsync(token);
+        }
         var orphanKey = new GlSourceKey { CompanyId = companyId, SourceModule = "SD",
             SourceType = "Invoice", SourceId = 102, SourceVersion = 1,
             Fingerprint = "missing-ar", CreatedAt = now, CreatedBy = 7, Version = 1 };
