@@ -1,5 +1,15 @@
 # FI optimization log
 
+## 2026-12-03T20:59:16+08:00 — WU-FI-008c6
+
+| Finding | Cause | Change | Effect |
+|---|---|---|---|
+| Other Payment document numbers could not be copied or opened in a new tab. | The table used an action button and held the selected payment only in component memory. | Use a semantic link with a real `payment` URL; intercept only an ordinary primary click. | Native Ctrl/Cmd/middle click and copied links open the saved detail. |
+| Reload lost the opened payment; company switch risked retaining another company's ID. | URL restoration tracked list filters only. | Validate positive safe IDs, restore the editor, keep ID while filtering, clear it on dismissal and company switch. | Reload returns to the same company-scoped detail without a write. |
+| Initial deep link appeared closed in the first unit run. | Initial company effect cleared the restored editor before rendering. | Clear editor only on an actual company switch. | Regression now covers initial load and company change. |
+
+Fresh Web Interface Guidelines review of `other-payment-page.ts`: the document number is an anchor with a visible focus outline; form labels, URL state, translated content and native browser navigation pass. UX checklist A–E: inspected four new 6.10 screenshots (zh-Hant light/dark, zh-Hans dark, en dark); the saved document, state, action buttons and link remain readable. Existing empty, error and write feedback cases are unchanged. No P1/P2 issue observed. The first four-worker E2E run hit the previously tracked menu/dropdown flake while switching from dark back to light. This test now captures light before its single dark switch; it still covers both themes and three languages without redundant interaction.
+
 ## 2026-12-03T16:51:37+08:00 — WU-P0-E2E-FLAKE-NEWTAB
 
 The FI-GL-JNL-UI-010 test only checked the new tab URL, so a Forbidden page passed. A saved-detail assertion made the exact symptom fail deterministically. The screenshot showed the new tab had no company and no permissions. The shared E2E session init script and authorization routes had been registered on the original `page` only; the new tab could not receive them. Registering them on the browser context gives each tab its own session bootstrap and authorization response. The journal mock store also uses context routes so the new tab can read the same saved data. The regression now asserts the second authorization request and saved source ID 9. Product route guards and access rules were unchanged. Targeted four-worker repeats 8/8, the complete GL journal spec 8/8, login spec 6/6 and E2E typecheck passed. A separate one-off MD account startup failure did not reproduce in eight four-worker repeats and remains a backlog item.

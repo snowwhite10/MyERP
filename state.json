@@ -3,10 +3,10 @@
     "project":  "MyERP",
     "status":  "IN_PROGRESS",
     "phase":  "P1",
-    "currentModule":  "MD",
-    "currentWorkUnit":  "WU-P0-E2E-FLAKE-ERRCOLOR",
-    "lastCompletedWorkUnit":  "WU-P0-E2E-FLAKE-ERRCOLOR",
-    "nextAction":  "執行 WU-FI-008c6：其他付款列表單號改為帶 payment=\u003cid\u003e 的連結，一般點擊頁內開編輯器、Ctrl／中鍵開新分頁；開啟中的付款 ID 寫入 URL 並可重載還原。先讀 FI 6.11/6.12 既有實作與 6.22 journal URL 模式，按前端 skills 做測試先行、三語亮暗與 Playwright 驗收。WU-P0-E2E-FLAKE-ERRCOLOR 已轉監測，只有取得相同症狀失敗 trace 才重開；deferred 驗證不得單獨挑選。",
+    "currentModule":  "FI",
+    "currentWorkUnit":  "WU-FI-008c6",
+    "lastCompletedWorkUnit":  "WU-FI-008c6",
+    "nextAction":  "執行 WU-BI-003b1：只用已完成 FI 003a3b/003a3c owner 固定來源實作 BI 已過帳收入與開放 AR 兩張真實 KPI 的受權 HTTP 與三語亮暗卡；先讀 BI 003d 需求／情境及 FI Contracts，分配 REQ_IO_A7，測試先行並驗畫面與已保存來源。SD 003a1/003a2 的 deferred 驗證與 FI 006a1/007a1 等不得單獨挑選或作為本單元依賴。",
     "modules":  {
                     "SYS":  "DONE",
                     "MD":  "DONE",
@@ -324,5 +324,5 @@
                      "consecutiveRoundsWithoutIdea":  0
                  },
     "lastSuccessfulPush":  "2026-12-03T20:52:01+08:00",
-    "updatedAt":  "2026-12-03T20:52:01+08:00"
+    "updatedAt":  "2026-12-03T21:05:42+08:00"
 }

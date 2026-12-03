@@ -9,6 +9,7 @@ import { CompanyContextService } from '../../core/company/company-context.servic
 import { APP_ICONS } from '../../core/icons';
 import { By } from '@angular/platform-browser';
 import { ActivatedRoute, convertToParamMap, Router } from '@angular/router';
+import { LocationStrategy } from '@angular/common';
 import { OtherPaymentEditor } from './other-payment-editor';
 import { OtherPaymentPage } from './other-payment-page';
 
@@ -130,7 +131,10 @@ describe('FI-OP-UI other payment list URL state (WU-FI-008c5)', () => {
     TestBed.configureTestingModule({ providers: [provideHttpClient(), provideHttpClientTesting(),
       ...provideTestTranslations('en'), provideNzIcons(APP_ICONS), { provide: ANIMATION_MODULE_TYPE, useValue: 'NoopAnimations' },
       { provide: ActivatedRoute, useFactory: () => ({ snapshot: { queryParamMap: convertToParamMap(query) } }) },
-      { provide: Router, useValue: { navigate } },
+      { provide: Router, useValue: { navigate, createUrlTree: (_: unknown[], options: { queryParams: Record<string, unknown> }) => options.queryParams,
+        serializeUrl: (params: Record<string, unknown>) => '/ap/other-payments?' + new URLSearchParams(Object.entries(params)
+          .filter(([, value]) => value !== null).map(([key, value]) => [key, String(value)])).toString() } },
+      { provide: LocationStrategy, useValue: { prepareExternalUrl: (url: string) => url } },
       { provide: CompanyContextService, useValue: { current: company } },
       { provide: PermissionService, useValue: { has: (code: string) => code === 'AP.OTHER_PAYMENT.VIEW' } }] });
   });
@@ -142,6 +146,11 @@ describe('FI-OP-UI other payment list URL state (WU-FI-008c5)', () => {
     TestBed.tick();
     const http = TestBed.inject(HttpTestingController);
     return { fixture, http, view: fixture.componentInstance, first: http.expectOne(isList) };
+  }
+  function flushEditor(http: HttpTestingController): void {
+    http.expectOne(r => r.url === '/api/v1/md/income-expense-categories').flush({ items: [], totalCount: 0 });
+    http.expectOne(r => r.url === '/api/v1/md/fund-accounts').flush({ items: [], totalCount: 0 });
+    http.expectOne('/api/v1/ap/other-payments/7').flush(JSON.parse(list().match(/\[(.*)\]/)![1]));
   }
 
   it('FI-OP-UI-030 restores keyword, status, dates, page, size and sort from a shared link into the first request', async () => {
@@ -187,7 +196,7 @@ describe('FI-OP-UI other payment list URL state (WU-FI-008c5)', () => {
     const request = http.expectOne(isList);
     expect(params(request.request)).toEqual(['Power', 'Draft', '2026-11-01', null, '1', '20', '-businessDate']);
     request.flush(list());
-    expect(lastQuery()).toEqual({ keyword: 'Power', status: 'Draft', from: '2026-11-01', to: null, page: null, pageSize: null, sort: null });
+    expect(lastQuery()).toEqual({ keyword: 'Power', status: 'Draft', from: '2026-11-01', to: null, page: null, pageSize: null, sort: null, payment: null });
     expect(navigate.mock.calls.at(-1)![1]).toMatchObject({ replaceUrl: true });
   });
 
@@ -200,7 +209,7 @@ describe('FI-OP-UI other payment list URL state (WU-FI-008c5)', () => {
     const request = http.expectOne(isList);
     expect(params(request.request)).toEqual([null, 'Posted', null, null, '2', '100', '-amount']);
     request.flush(list());
-    expect(lastQuery()).toEqual({ keyword: null, status: 'Posted', from: null, to: null, page: 2, pageSize: 100, sort: '-amount' });
+    expect(lastQuery()).toEqual({ keyword: null, status: 'Posted', from: null, to: null, page: 2, pageSize: 100, sort: '-amount', payment: null });
   });
 
   it('FI-OP-UI-033 an invalid range typed by the user keeps the URL and the last list unchanged', () => {
@@ -233,6 +242,60 @@ describe('FI-OP-UI other payment list URL state (WU-FI-008c5)', () => {
     expect(params(request.request)).toEqual([null, null, null, null, '1', '20', 'documentNo']);
     request.flush(list());
     expect(view.keyword).toBe('');
-    expect(lastQuery()).toEqual({ keyword: null, status: null, from: null, to: null, page: null, pageSize: null, sort: 'documentNo' });
+    expect(lastQuery()).toEqual({ keyword: null, status: null, from: null, to: null, page: null, pageSize: null, sort: 'documentNo', payment: null });
+  });
+
+  it('FI-OP-UI-035 restores a valid payment ID and keeps it while normalising list filters', () => {
+    query = { payment: '7', status: 'Posted', page: '2' };
+    const { first, view } = start();
+    flushEditor(TestBed.inject(HttpTestingController));
+    expect(view.editor()?.id).toBe(7);
+    expect(first.request.params.get('status')).toBe('Posted');
+    first.flush(list());
+    expect(lastQuery()).toMatchObject({ payment: 7, status: 'Posted', page: 2 });
+  });
+
+  it('FI-OP-UI-036 document number is a real link; modified clicks preserve browser navigation', () => {
+    query = { status: 'Posted' };
+    const { fixture, first, view } = start();
+    first.flush(list()); fixture.detectChanges();
+    const link = (fixture.nativeElement as HTMLElement).querySelector<HTMLAnchorElement>('[data-testid="fi-op-open-7"]')!;
+    expect(link.tagName).toBe('A');
+    expect(link.getAttribute('href')).toBe('/ap/other-payments?status=Posted&payment=7');
+    const modified = new MouseEvent('click', { button: 0, ctrlKey: true, cancelable: true });
+    view.onOpenClick(modified, 7);
+    expect(modified.defaultPrevented).toBe(false);
+    expect(view.editor()).toBeNull();
+    const plain = new MouseEvent('click', { button: 0, cancelable: true });
+    view.onOpenClick(plain, 7);
+    fixture.detectChanges();
+    flushEditor(TestBed.inject(HttpTestingController));
+    expect(plain.defaultPrevented).toBe(true);
+    expect(view.editor()?.id).toBe(7);
+    expect(lastQuery()).toMatchObject({ status: 'Posted', payment: 7 });
+  });
+
+  it('FI-OP-UI-037 invalid IDs are dropped; closing and company switching clear only the payment ID', () => {
+    query = { payment: '7.5', status: 'Posted' };
+    const { first, http, view } = start();
+    first.flush(list());
+    expect(view.editor()).toBeNull();
+    view.openDetail(7);
+    expect(lastQuery()).toMatchObject({ status: 'Posted', payment: 7 });
+    view.closeDetail();
+    expect(lastQuery()).toMatchObject({ status: 'Posted', payment: null });
+    view.openDetail(7);
+    company.set({ id: 2 }); TestBed.tick();
+    http.expectOne(isList).flush(list());
+    expect(view.editor()).toBeNull();
+    expect(lastQuery()).toMatchObject({ status: null, payment: null });
+  });
+
+  it.each(['0', '-1', '9007199254740992', 'abc'])('FI-OP-UI-037 rejects invalid payment ID %s', value => {
+    query = { payment: value };
+    const { first, view } = start();
+    first.flush(list());
+    expect(view.editor()).toBeNull();
+    expect(lastQuery()['payment']).toBeNull();
   });
 });

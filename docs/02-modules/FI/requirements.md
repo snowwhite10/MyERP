@@ -235,6 +235,8 @@ WU-FI-008c1 delivers the read-only Other Payment View Interface (6.10, `REQ_IO_A
 
 Change record: 2026-11-27T22:22:10+08:00 WU-FI-008c2 allocates `REQ_IO_A6.11.1–5`, `REQ_IO_A6.12.1–4` and `REQ_IO_A6.32.1–3` for the inline Other Payment Create, Edit/Detail and GL expense account maintenance interfaces. BlueWhale's reserved 6.11/6.12 interface names remain unchanged. Existing REQ_F4116.4.1–4.7 wording and version remain unchanged. The browser sends decimal(19,4) as text, reads back committed detail after each write, gates actions by permission and status, and reports a mapping `changed=false` as a warning. True API/SQL screen assertions are WU-FI-008c3; full module UX QA is WU-FI-008c4.
 
+Change record: 2026-12-03T20:58:18+08:00 WU-FI-008c6 extends the acceptance of `REQ_F4116.4.1` and `REQ_IO_A6.10.6`: a saved payment number is a browser link with a positive `payment` query ID. A plain click opens the inline editor, modifier or middle click uses native browser navigation, and reload/share restores the same company-scoped detail. Closing the editor or switching company removes the ID. No financial write, API, schema or requirement ID is added.
+
 Change record: 2026-10-24T17:07:19+08:00 WU-FI-008d defines the 6.4 baseline without allocating table/interface IDs or claiming product verification.
 
 ## WU-FI-009d statement source contract (design only)

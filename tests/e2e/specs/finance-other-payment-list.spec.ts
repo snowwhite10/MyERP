@@ -138,3 +138,39 @@ test('FI-OP-UI-103 filters, page, size and sort live in the URL and survive relo
   await expect(page.getByTestId('fi-op-range-error')).toHaveCount(0);
   await expect(page.getByTestId('fi-op-error')).toHaveCount(0);
 });
+
+test('FI-OP-UI-104 payment link opens in place or a new tab and restores saved detail without a write', async ({ page }) => {
+  let reads = 0;
+  let writes = 0;
+  const context = page.context();
+  await context.route('**/api/v1/md/income-expense-categories**', route => route.fulfill({ json: { items: [], totalCount: 0 } }));
+  await context.route('**/api/v1/md/fund-accounts**', route => route.fulfill({ json: { items: [], totalCount: 0 } }));
+  await context.route('**/api/v1/gl/other-payment-account-map**', route => route.fulfill({ json: { items: [map] } }));
+  await context.route('**/api/v1/ap/other-payments**', route => {
+    if (route.request().method() !== 'GET') { writes++; return route.abort(); }
+    const url = new URL(route.request().url());
+    if (url.pathname.endsWith('/7')) { reads++; return route.fulfill({ contentType: 'application/json', body: rowJson }); }
+    return route.fulfill({ contentType: 'application/json', body: `{"items":[${rowJson}],"totalCount":1,"page":1,"pageSize":20}` });
+  });
+  await page.goto(`${PATH}?status=Draft`);
+  const link = page.getByTestId('fi-op-open-7');
+  await expect(link).toHaveAttribute('href', /\/ap\/other-payments\?status=Draft&payment=7$/);
+  await link.click();
+  await expect(page).toHaveURL(/payment=7/);
+  await expect(page.getByTestId('fi-op-editor')).toContainText('OP2026110007');
+  await capture(page, 'payment-open-light-zh-Hant');
+  await chooseTheme(page, 'dark'); await capture(page, 'payment-open-dark-zh-Hant');
+  await chooseLanguage(page, 'en'); await capture(page, 'payment-open-dark-en');
+  await chooseLanguage(page, 'zh-Hans'); await capture(page, 'payment-open-dark-zh-Hans');
+  await page.reload();
+  await expect(page.getByTestId('fi-op-editor')).toContainText('OP2026110007');
+  const [tab] = await Promise.all([context.waitForEvent('page'), page.getByTestId('fi-op-open-7').click({ modifiers: ['Control'] })]);
+  await tab.waitForLoadState();
+  await expect(tab).toHaveURL(/payment=7/);
+  await expect(tab.getByTestId('fi-op-editor')).toContainText('OP2026110007');
+  await tab.close();
+  await page.getByTestId('fi-op-close').click();
+  await expect(page).not.toHaveURL(/payment=/);
+  expect(reads).toBeGreaterThanOrEqual(3);
+  expect(writes).toBe(0);
+});

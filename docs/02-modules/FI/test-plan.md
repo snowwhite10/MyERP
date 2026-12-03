@@ -2820,6 +2820,17 @@ Playwright 008c3 須同時斷言畫面內容與從同公司 API 重新讀取的�
 
 不適用：重複與衝突、部分結果、檔案（唯讀查詢狀態，無寫入）；後端 400／500 錯誤提示沿用 FI-OP-UI-004／102，URL 還原不改變錯誤處理。
 
+## WU-FI-008c6 其他付款單號深連結（REQ_IO_A6.10.6，REQ_F4116.4.1）
+
+| ID | 類別 | 情境 | 層級 | 需求 | 結果 |
+|---|---|---|---|---|---|
+| FI-OP-UI-035 | 正常 | 有效正整數 `payment` 在首輪載入還原編輯器與原有列表篩選，正規化查詢時保留 ID。 | U | REQ_IO_A6.10.6 | 通過 |
+| FI-OP-UI-036 | 正常／無障礙 | 單號是可複製的語意連結；普通點擊只在頁內開啟並更新 URL；Ctrl／Cmd／中鍵保留原生分頁操作。 | U/E | REQ_IO_A6.10.6 | 通過 |
+| FI-OP-UI-037 | 邊界／權限 | 小數、零、負數及超安全整數 ID 不開編輯器；關閉清 ID；切公司清 ID 和舊公司篩選；路由仍須 VIEW 權限，跨公司／不存在付款仍由原明細 API 拒絕。 | U | REQ_IO_A6.10.6 | 通過 |
+| FI-OP-UI-104 | 正常／狀態／錯誤 | 瀏覽器點擊、重載、Ctrl 開新分頁顯示同一已保存付款，關閉清 URL；列表及詳情只發 GET，三語亮暗截圖供 UX 審查；原有 404／500 提示沿用 FI-OP-UI-107。 | E | REQ_IO_A6.10.6 | 通過（1/1） |
+
+不適用：重複代碼／版本 409、部分成功與全部略過、批次／檔案、狀態寫入限制（本工作單元只讀深連結，既有編輯動作按文件狀態／權限管控）。
+
 ## WU-FI-003b PUR three-way-match POST with the FI public contract over real HTTP (2026-11-30T04:58:46+08:00)
 
 Scope check: PUR-008b1～b6 already implemented `POST /api/v1/pur/invoices/{id}/post` (`PUR.INVOICE.POST`), the PUR `IFinancePurchaseInvoiceSource` and the same-transaction call to FI `IPurchaseInvoicePostingService` (service-level real SQL PUR-POST-001～006／105～108, real API Playwright PUR-INV-REAL-007). The missing piece was an authorised HTTP success path that starts from a saved invoice and its saved RESOLVE decision, plus HTTP evidence that an FI refusal does not mark the invoice Posted. The first full run exposed one product defect (PUR-POST-109 below), fixed in `PurchaseInvoicePostService`.
