@@ -13,6 +13,128 @@ namespace MyERP.IntegrationTests.Database;
 public sealed class FiStatementStoreTests(TestDatabase database)
 {
     [Fact]
+    public async Task FI_STMT_018_TwoHundredFivePostedRowsPageWithoutLosingBalance()
+    {
+        var token = TestContext.Current.CancellationToken;
+        var companyId = TestCompanies.Next();
+        var day = new DateOnly(2026, 12, 4);
+        var now = day.ToDateTime(new TimeOnly(12, 0));
+        await using var db = NewSourceDb(companyId);
+        var period = new GlPeriod { CompanyId = companyId, StartDate = day, EndDate = day,
+            CreatedAt = now, CreatedBy = 7, Version = 1 };
+        db.Set<GlPeriod>().Add(period);
+        db.Set<CreditKey>().Add(new CreditKey { CompanyId = companyId, CustomerId = 42,
+            CreatedAt = now, CreatedBy = 7, Version = 1 });
+        var keys = Enumerable.Range(1, 205).Select(i => new GlSourceKey {
+            CompanyId = companyId, SourceModule = "SD", SourceType = "Invoice",
+            SourceId = 99000 + i, SourceVersion = 1, Fingerprint = $"page-{i}",
+            CreatedAt = now, CreatedBy = 7, Version = 1 }).ToArray();
+        db.Set<GlSourceKey>().AddRange(keys);
+        await db.SaveChangesAsync(token);
+        var journals = keys.Select(key => new GlJournal { CompanyId = companyId,
+            PeriodId = period.Id, SourceKeyId = key.Id, BusinessDate = day,
+            BaseCurrency = "CNY", TotalDebit = 1m, TotalCredit = 1m,
+            CreatedAt = now, CreatedBy = 7, Version = 1 }).ToArray();
+        db.Set<GlJournal>().AddRange(journals);
+        await db.SaveChangesAsync(token);
+        db.Set<SalesSource>().AddRange(keys.Zip(journals, (key, journal) => new SalesSource {
+            CompanyId = companyId, CustomerId = 42, SourceType = SalesSourceType.Invoice,
+            SourceId = key.SourceId, SourceVersion = 1, Fingerprint = key.Fingerprint,
+            GlJournalId = journal.Id, BusinessDate = day, Currency = "CNY",
+            BaseCurrency = "CNY", ExchangeRate = 1m, NetAmount = 1m,
+            GrossAmount = 1m, BaseNetAmount = 1m, BaseGrossAmount = 1m,
+            CreatedAt = now, CreatedBy = 7, Version = 1 }));
+        db.Set<PostedReceivable>().AddRange(keys.Select(key => new PostedReceivable {
+            CompanyId = companyId, CustomerId = 42, SourceType = "Invoice",
+            SourceId = key.SourceId, BaseCurrency = "CNY", OriginalBaseAmount = 1m,
+            OpenBaseAmount = 1m, PostingDate = day, CreatedAt = now,
+            CreatedBy = 7, Version = 1 }));
+        await db.SaveChangesAsync(token);
+        db.ChangeTracker.Clear();
+
+        var owner = NewOwner(db, companyId);
+        var capture = await owner.CaptureAsync(42, day, day, token);
+        var first = await owner.ReadAsync(capture.ManifestId, 42, day, day, 1, 200, token);
+        var second = await owner.ReadAsync(capture.ManifestId, 42, day, day, 2, 200, token);
+        Assert.Equal(205, capture.TotalLines);
+        Assert.Equal(50, capture.Lines.Count);
+        Assert.Equal(200, first.Lines.Count);
+        Assert.Equal(5, second.Lines.Count);
+        Assert.Equal(205m, first.Closing);
+        Assert.Equal(200m, first.Lines[^1].RunningBalance);
+        Assert.Equal(201m, second.Lines[0].RunningBalance);
+        Assert.Equal(205m, second.Lines[^1].RunningBalance);
+        Assert.Equal(Enumerable.Range(99001, 205).Select(i => (long)i),
+            first.Lines.Concat(second.Lines).Select(x => x.Movement.SourceId));
+        var saved = await db.Set<FiStatementManifestRecord>().AsNoTracking()
+            .SingleAsync(x => x.Id == capture.ManifestId, token);
+        Assert.InRange(saved.RowsJson.Length, 1, 250_000);
+    }
+
+    [Fact]
+    public async Task FI_STMT_004_010_EmptyCaptureAndRolledBackPostingDoNotInventBalance()
+    {
+        var token = TestContext.Current.CancellationToken;
+        var companyId = TestCompanies.Next();
+        var day = new DateOnly(2026, 12, 4);
+        await using var readerDb = NewSourceDb(companyId);
+        await using var writerDb = NewSourceDb(companyId);
+        var owner = NewOwner(readerDb, companyId);
+
+        var empty = await owner.CaptureAsync(42, day, day, token);
+        Assert.Equal(0m, empty.Opening);
+        Assert.Equal(0m, empty.Closing);
+        Assert.Equal(0, empty.TotalLines);
+        Assert.Empty(empty.Lines);
+        Assert.Empty((await owner.ReadAsync(empty.ManifestId, 42, day, day, 2, 1, token)).Lines);
+
+        await using (var failedPosting = await writerDb.Database.BeginTransactionAsync(token))
+        {
+            await AddInvoiceAsync(writerDb, companyId, 42, 98201, day, 19m, token);
+            await failedPosting.RollbackAsync(token);
+        }
+        // EF retains tracked entities after SQL rollback; the next posting is a new unit of work.
+        writerDb.ChangeTracker.Clear();
+        var afterRollback = await owner.CaptureAsync(42, day, day, token);
+        Assert.Equal(0m, afterRollback.Closing);
+        Assert.Empty(afterRollback.Lines);
+        Assert.NotEqual(empty.ManifestId, afterRollback.ManifestId);
+        Assert.Equal(2, await readerDb.Set<FiStatementManifestRecord>().AsNoTracking()
+            .CountAsync(x => x.CompanyId == companyId, token));
+
+        await AddInvoiceAsync(writerDb, companyId, 42, 98202, day, 19m, token);
+        var committed = await owner.CaptureAsync(42, day, day, token);
+        Assert.Equal(19m, committed.Closing);
+        Assert.Single(committed.Lines);
+        Assert.Equal(0m, (await owner.ReadAsync(afterRollback.ManifestId, 42,
+            day, day, 1, 1, token)).Closing);
+    }
+
+    [Fact]
+    public async Task FI_STMT_010_IncompletePostedEvidenceNeverPersistsPartialManifest()
+    {
+        var token = TestContext.Current.CancellationToken;
+        var companyId = TestCompanies.Next();
+        var day = new DateOnly(2026, 12, 4);
+        await using var db = NewSourceDb(companyId);
+        await AddInvoiceAsync(db, companyId, 42, 98211, day, 11m, token);
+        var owner = NewOwner(db, companyId);
+        var valid = await owner.CaptureAsync(42, day, day, token);
+        Assert.Equal(11m, valid.Closing);
+
+        var broken = await db.Set<PostedReceivable>().SingleAsync(x => x.SourceId == 98211, token);
+        db.Set<PostedReceivable>().Remove(broken);
+        await db.SaveChangesAsync(token);
+        var error = await Assert.ThrowsAsync<BusinessRuleException>(() =>
+            owner.CaptureAsync(42, day, day, token));
+        Assert.Equal("FI.STATEMENT.SOURCE_INCOMPLETE", error.ErrorCode);
+        Assert.Equal(1, await db.Set<FiStatementManifestRecord>().AsNoTracking()
+            .CountAsync(x => x.CompanyId == companyId, token));
+        Assert.Equal(11m, (await owner.ReadAsync(valid.ManifestId, 42,
+            day, day, 1, 1, token)).Closing);
+    }
+
+    [Fact]
     public async Task FI_STMT_008_InFlightBackdatedPostingEntersOnlyLaterCapture()
     {
         var token = TestContext.Current.CancellationToken;
@@ -440,6 +562,22 @@ public sealed class FiStatementStoreTests(TestDatabase database)
         new DbContextOptionsBuilder<MyErpDbContext>()
             .UseMyErpSqlServer(database.ConnectionString).Options,
         [new FiStatementManifestDbModel()], new FixedCompany(companyId));
+
+    private static FiCustomerStatementOwner NewOwner(MyErpDbContext db, long companyId)
+    {
+        var auth = new Mock<ICurrentAuthorization>();
+        auth.Setup(x => x.GetAsync(It.IsAny<CancellationToken>())).ReturnsAsync(
+            new UserCompanyAuthorization(7, companyId, null, null, false,
+                new Dictionary<string, DataScope> { [FiCustomerStatementOwner.ViewPermission] = DataScope.Company }));
+        var labels = new Mock<ICustomerLabels>();
+        labels.Setup(x => x.GetLabelsAsync(It.IsAny<IReadOnlyCollection<long>>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new Dictionary<long, CustomerLabel> { [42] = new(42, "C42", "Customer 42", true, false) });
+        var currencies = new Mock<ICurrencyLookup>();
+        currencies.Setup(x => x.GetBaseCurrencyAsync(It.IsAny<CancellationToken>())).ReturnsAsync(
+            new CurrencyInfo("CNY", "Yuan", null, 2, true, true));
+        return new FiCustomerStatementOwner(db, new FixedCompany(companyId), auth.Object,
+            labels.Object, currencies.Object, new FixedClock(new DateTime(2026, 12, 4, 8, 0, 0)));
+    }
 
     private MyErpDbContext NewSourceDb(long companyId) => new(
         new DbContextOptionsBuilder<MyErpDbContext>()

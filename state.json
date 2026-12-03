@@ -1,4 +1,4 @@
-﻿{
+{
     "schemaVersion":  1,
     "project":  "MyERP",
     "status":  "IN_PROGRESS",
@@ -6,7 +6,7 @@
     "currentModule":  "FI",
     "currentWorkUnit":  "WU-FI-009a2",
     "lastCompletedWorkUnit":  "WU-FI-009a1",
-    "nextAction":  "接續 WU-FI-009a2：真實 SQL in-flight 未提交倒填來源後的舊／新截點、角色變更 409、窄 scope 403 已通過（FiStatementStoreTests 7/7）。下一輪先補空集合、較大行集分頁與記憶體驗證、失敗來源交易不進 manifest、必要的欄位與錯誤邊界，再檢查 FI owner 是否可完成；更新追溯。後端全量既有 BI/SD currency GROUP BY 失敗屬 deferred WU-BI-002a4p2c，勿單獨挑補驗；009a3 等 006a2～006a4。",
+    "nextAction":  "接續 WU-FI-009a2：空集合、回滾與 205 行跨頁真實 SQL 10/10 已通過。先設計多客戶較大行集量測，檢查 FiCustomerStatementSourceReader 全公司 keys/journals/sources ToArray 的記憶體與 SQL 參數上限；測試先行後改為有界來源讀取，保留全公司不完整證據拒絕。再補 owner 欄位/錯誤邊界與追溯，完成後才結清 009a2。後端全量既有 BI/SD currency GROUP BY 失敗屬 deferred WU-BI-002a4p2c，勿單獨挑補驗；009a3 等 006a2～006a4。",
     "modules":  {
                     "SYS":  "DONE",
                     "MD":  "DONE",
@@ -324,5 +324,5 @@
                      "consecutiveRoundsWithoutIdea":  0
                  },
     "lastSuccessfulPush":  "2026-12-04T07:45:10+08:00",
-    "updatedAt":  "2026-12-04T07:45:10+08:00"
+    "updatedAt":  "2026-12-04T07:52:58+08:00"
 }

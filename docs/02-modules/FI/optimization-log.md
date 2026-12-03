@@ -1,5 +1,9 @@
 # FI optimization log
 
+## 2026-12-04T07:52:20+08:00 — WU-FI-009a2 empty, rollback and paging review
+
+Real SQL `FiStatementStoreTests` 10/10 proves empty capture/read, transaction rollback exclusion, atomic rejection of incomplete committed evidence, and 205 Posted rows across the 200/5 page boundary. The rollback test initially failed because EF kept the rolled-back `CreditKey` tracked; clearing the test DbContext tracker between independent transactions fixed the fixture without changing product logic. The SQL reader currently materializes company-wide keys, journals and source arrays; the 205-row assertion verifies paging and a small saved payload, not a bounded-memory guarantee. A larger multi-customer profile and targeted projection/chunking remain required before 009a2 closes. Architecture 2446/2446; Debug solution build has zero warnings and errors. Existing BI/SD GROUP BY failure still prevents declaring full backend green.
+
 ## 2026-12-04T07:44:02+08:00 — WU-FI-009a2 in-flight Snapshot review
 
 | 檢查 | 結果 |
