@@ -3,10 +3,10 @@
     "project":  "MyERP",
     "status":  "IN_PROGRESS",
     "phase":  "P1",
-    "currentModule":  "P0",
-    "currentWorkUnit":  "WU-P0-E2E-TYPECHECK",
-    "lastCompletedWorkUnit":  "WU-P0-E2E-TYPECHECK",
-    "nextAction":  "下輪選 P2 WU-SYS-NUMSEQ-LOCK：先讀 ADR-138 和現有 NumberGenerator 跨公司雙連線測試，跑一次 SQL 記憶體守衛；PASS 才重現並修正 MERGE HOLDLOCK 跨公司互鎖，保留同鍵序列化及全量測試。若守衛 DEFER，按資源規則記錄後改選獨立低資源 WU-FI-SRC-URL（6.31 篩選／分頁／明細 URL 同步）。已 deferred 的驗證不得單獨挑選。",
+    "currentModule":  "FI",
+    "currentWorkUnit":  "WU-FI-SRC-URL",
+    "lastCompletedWorkUnit":  "WU-FI-SRC-URL",
+    "nextAction":  "下輪按資源預檢優先 WU-SYS-NUMSEQ-LOCK：先讀 ADR-138，記憶體足夠才跑一次守衛；PASS 後重新寫跨公司雙連線測試並修正 NumberGenerator，真實 SQL 驗同鍵序列化與異公司不互鎖。若預檢仍低於 2.5 GiB，不跑守衛或 SQL，改做獨立離線 WU-FI-PSRC-URL（6.33 採購應付來源篩選／分頁／明細 URL 同步）。勿單獨挑 deferred 驗證。",
     "modules":  {
                     "SYS":  "DONE",
                     "MD":  "DONE",
@@ -105,6 +105,16 @@
                              "WU-P0-E2E-FLAKE-MENU"
                          ],
     "deferredVerifications":  [
+                                  {
+                                      "workUnit":  "WU-FI-SRC-URL",
+                                      "reason":  "2026-12-03 Runner 預檢最低 0.786 GiB，低於 2.5 GiB；FI 6.31 URL 同步已通過前端全量 1481/1481、定向模擬 E2E 1/1、E2E typecheck、DocGen 22/22 與 production 建置。本輪未跑 SQL 守衛、真實 SQL／HTTP、後端或 E2E 全量。",
+                                      "commands":  [
+                                                       "\u0026 ./tools/scripts/Invoke-Frontend.ps1 tests/e2e npx playwright test"
+                                                   ],
+                                      "remaining":  "FI 模組收尾或人手指定時按資源規則補跑模擬 E2E 全量；本項不得單獨選為下一輪工作單元。",
+                                      "branch":  "main",
+                                      "deferredAt":  "2026-12-03T15:52:07+08:00"
+                                  },
                                   {
                                       "workUnit":  "WU-P0-CSV-CELL",
                                       "reason":  "2026-12-03 Runner 預檢最低 1.329 GiB，低於 2.5 GiB；共用 CSV 重構已以 Shared 412/412、Architecture 2436/2436 離線驗證。本輪未執行 SQL 守衛、真實 SQL／HTTP 或後端全量。",
@@ -282,5 +292,5 @@
                      "consecutiveRoundsWithoutIdea":  0
                  },
     "lastSuccessfulPush":  "2026-12-03T12:49:33+08:00",
-    "updatedAt":  "2026-12-03T12:49:33+08:00"
+    "updatedAt":  "2026-12-03T15:54:04+08:00"
 }

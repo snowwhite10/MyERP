@@ -1,5 +1,16 @@
 # FI optimization log
 
+## WU-FI-SRC-URL — 2026-12-03T15:50:40+08:00
+
+| Finding | Cause | Change | Effect |
+|---|---|---|---|
+| A shared link opened page 1 without the selected detail. | The list and detail lived only in component state. | Restore validated query parameters and the FI source ID, and write submitted filters, paging, sort and opened detail to the URL. | Reload repeats the same read-only query and detail. |
+| Direct link initially lost its page and detail in the browser, though unit tests passed. | nz-table emitted its default page before applying the bound restored page. | Ignore its first initialization query; keep a browser regression assertion. | FI-SRC-URL-004 changed from red to green. |
+| Paging could use unsubmitted filter edits. | The form inputs were also the list request state. | Store applied filters separately; reset them on company switch. | Paging and shared links use only committed search conditions. |
+| FI source ID was an action button despite a shareable target. | The original screen had no link URL. | Use an anchor with a real href and intercept only an ordinary primary click. | New tab and copy link keep the current query and FI source. |
+
+Web Interface Guidelines review of `sales-source-page.ts`: labels, visible focus, semantic table, translated states, dark theme and URL state pass. The source ID is now a link for browser navigation. The two URL-restored light/dark screenshots were inspected; no new P1/P2 UX issue. Verification: frontend unit 1481/1481, targeted Playwright 1/1, E2E typecheck, production build, DocGen unit 22/22 and isolated source consistency 0 Error / 614 Warning (SQL schema not checked). Full E2E is deferred under the runner's low-memory precheck.
+
 ## WU-P0-E2E-TYPECHECK — 2026-12-03T12:46:37+08:00
 
 | Finding | Cause | Change | Effect |

@@ -22,6 +22,30 @@ async function capture(page: Page, name: string) {
   await page.screenshot({ path: `${path}/6.31-${name}.png`, fullPage: true, animations: 'disabled' });
 }
 
+test('FI-SRC-URL-004 direct link restores submitted query and detail across reload', async ({ page }) => {
+  const requests: URL[] = [];
+  await page.route(API, route => {
+    const url = new URL(route.request().url()); requests.push(url);
+    if (url.pathname.endsWith('/12')) return route.fulfill({ json: detail(invoice) });
+    return route.fulfill({ json: { items: [invoice], totalCount: 42,
+      page: Number(url.searchParams.get('page') || 1), pageSize: Number(url.searchParams.get('pageSize') || 20) } });
+  });
+  await page.goto(`${PAGE}?type=Invoice&customerId=4&from=2026-11-01&to=2026-11-30&page=2&pageSize=20&sort=-id&source=12`);
+  await expect(page.getByTestId('fi-source-detail')).toContainText('#28');
+  await expect(page.getByTestId('fi-source-row-12')).toContainText('315');
+  await expect(page.getByTestId('fi-source-view-12')).toHaveAttribute('href', /customerId=4.*source=12/);
+  expect(requests.find(url => url.pathname.endsWith('/sales-sources'))?.searchParams.get('customerId')).toBe('4');
+  expect(requests.find(url => url.pathname.endsWith('/sales-sources'))?.searchParams.get('page')).toBe('2');
+  await capture(page, 'url-restored-light-zh-Hant');
+  await chooseTheme(page, 'dark'); await capture(page, 'url-restored-dark-zh-Hant');
+  await page.reload();
+  await expect(page.getByTestId('fi-source-detail')).toContainText('#28');
+  await expect(page).toHaveURL(/customerId=4/);
+  await page.getByTestId('fi-source-detail').getByRole('button', { name: /關閉|关闭|Close/ }).click();
+  await expect(page).not.toHaveURL(/source=12/);
+  await expect(page.getByTestId('fi-source-row-12')).toContainText('315');
+});
+
 test('FI-SRC-UI-001/003/006 committed invoice and return details match saved API, in three languages and both themes', async ({ page }) => {
   const reads: string[] = [];
   await page.route(API, route => {

@@ -2679,6 +2679,17 @@ This is a source-document validation unit for the existing FI, PUR and INV requi
 Partial results, permissions, document states and client errors 400/409/422/500/timeout are not applicable to WU-P0-043: it edits only read-only Markdown references. SQL schema is checked through the normal Windows-integrated connection; no file import or business data mutation occurs. DocGen unit tests (22/22) cover source parsing and output behavior; the real-SQL run covers the repository's actual references.
 ## WU-FI-002c2 sales source trace screen (interface 6.31)
 
+WU-FI-SRC-URL supplements this read-only interface. Scenarios follow `myerp-test-scenarios`:
+
+| ID | Category | Scenario / expected screen and saved data | Level | REQ_F | Result |
+|---|---|---|---|---|---|
+| FI-SRC-URL-001 | Normal | A direct link restores submitted type/customer/date filters, page, size, sort and FI source detail; reload repeats the same API query and saved detail, with no success toast. | U,E | REQ_F4116.8.3 | Pass: U and targeted E 1/1 |
+| FI-SRC-URL-002 | Boundary | Invalid type, unsafe ID, impossible date, unsupported sort/size and source ID use defaults; a linked page beyond results re-reads page 1. Draft input does not alter URL or paging query before Search. | U | REQ_F4116.8.3 | Pass |
+| FI-SRC-URL-003 | Permission/company | Route still requires VIEW; company switch drops prior filters, page and detail before re-reading, so stale company data cannot appear. | U; existing I,E | REQ_F4116.8.3 | Pass: U; existing FI-SRC-UI-005 |
+| FI-SRC-URL-004 | Error/state | Opened source is a read-only committed FI ID. Closing it removes `source`; a missing/failed detail still shows the existing translated reason and retry. URL state never claims posting succeeded. | U,E | REQ_F4116.8.3 | Pass: U and targeted E 1/1; existing FI-SRC-UI-007 error states |
+
+Duplicate/deleted code, 409 version conflicts, partial batch results, relation writes and files do not apply to this read-only URL change. Existing FI-SRC-UI-003/004/006/007/008 cover the relevant read and error states.
+
 | ID | Category | Scenario / expected screen and saved data | Level | REQ_F | Result |
 |---|---|---|---|---|---|
 | FI-SRC-UI-001 | Normal | Invoice and return rows show exact amounts; detail shows receivable, GL ID, credit allocation and original SD invoice source key matching GET detail and saved FI/SD/GL rows. | U,E | REQ_F4116.8.3 | Pass: page U + mock E + FI-SRC-REAL-001 SQL/E |

@@ -193,7 +193,9 @@ WU-FI-002d adds no UI or REQ_IO_A ID. Its FI trace is interface 6.31 below; SD i
 
 ## Sales Receivable Source View Interface (6.31, WU-FI-002c2)
 
-Route `/ar/sales-sources`; Finance menu; `AR.SALES_SOURCE.VIEW` for route and every read. Company switch clears detail and reloads. Data is read-only, so no success or posting message is shown. REQ_F4116.8.3.
+Route `/ar/sales-sources`; Finance menu; `AR.SALES_SOURCE.VIEW` for route and every read. Applied filters, page, page size, sort and `source=<FI source ID>` are shareable URL parameters; reload restores them, invalid values use defaults, and a page past the result returns to page 1. Company switch clears filters, page and detail. Data is read-only, so no success or posting message is shown. REQ_F4116.8.3.
+
+URL restoration screenshots: `tests/qa/FI/screenshots/6.31-url-restored-light-zh-Hant.png` and `6.31-url-restored-dark-zh-Hant.png` (inspected 2026-12-03).
 
 | Interface No. | Interface | Related REQ_F |
 |---|---|---|
@@ -224,8 +226,8 @@ Route `/ap/purchase-sources`; Finance menu item "Purchase payable sources" shown
 | REQ_IO_A6.33.6 | Source Detail (Panel) | Title "Purchase invoice #id", Unpaid / Fully paid tag (base open = 0), FI ID, version, supplier, date, net/tax/gross, rate, base net/tax/gross, GL journal; payable section with ID, posting date, original/open in document and base currency. 404, 500 `FI.PURCHASE_SOURCE.INCONSISTENT_STATE` (with trace ID), network and timeout give a translated reason and retry of the same read. | Trace what FI committed. | Panel | One committed source | — | Developer | REQ_F4116.9.3 |
 
 Screenshots: `tests/qa/FI/screenshots/6.33-*` (29): normal in three languages and both themes, fully paid, empty, no results, invalid, missing key, payable missing/inconsistent, 500, offline, timeout, forbidden, and real SQL/API detail and missing key.
-| REQ_IO_A6.31.5 | Committed Sources (Table) | Server paging and date/ID sort; type, SD source ID, FI ID, customer, date, original gross/base gross, open base and journal ID. Empty and failed loads have distinct text. | Browse committed history. | Table | Current company | REQ_IO_A6.31.6 | Developer | REQ_F4116.8.3 |
-| REQ_IO_A6.31.6 | Source Detail (Panel) | Exact net/tax/gross, exchange rate, receivable/open, GL journal and invoice/return credit allocations with the original SD invoice source key and invoice line. Missing/failed detail gives an error and retry. | Trace what FI committed. | Panel | One committed source | — | Developer | REQ_F4116.8.3 |
+| REQ_IO_A6.31.5 | Committed Sources (Table) | Server paging and date/ID sort; type, SD source ID, FI ID, customer, date, original gross/base gross, open base and journal ID. Applied filters and page state are restored from the URL; invalid URL values use defaults, a page past the last result returns to page 1. Empty and failed loads have distinct text. | Browse and share committed history. | Table | Current company | REQ_IO_A6.31.6 | Developer | REQ_F4116.8.3 |
+| REQ_IO_A6.31.6 | Source Detail (Panel) | Exact net/tax/gross, exchange rate, receivable/open, GL journal and invoice/return credit allocations with the original SD invoice source key and invoice line. Opening or closing a detail updates the `source` URL parameter; a shared link restores the same FI source. Missing/failed detail gives an error and retry. | Trace and share what FI committed. | Panel | One committed source | — | Developer | REQ_F4116.8.3 |
 
 WU-FI-003d adds no UI or REQ_IO_A ID. A future Purchase Payable Source View Interface will display the immutable PUR invoice, supplier, saved original/base amount components, AP original/open balance and GL journal reference. It must distinguish missing, failed, committed and unchanged replay without a false success toast; access and empty/error states use three languages and light/dark themes. The actual interface is 6.33 above (WU-FI-003c2). The matching and POST screen remains PUR-owned.
 

@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, effect, inject, signal, untracked } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { ActivatedRoute, Router } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { NzButtonModule } from 'ng-zorro-antd/button';
 import { NzInputModule } from 'ng-zorro-antd/input';
@@ -8,6 +9,7 @@ import { apiErrorTraceId } from '../../core/http/api-error';
 import { CompanyContextService } from '../../core/company/company-context.service';
 import { ApiErrorDisplay } from '../../shared/api-error-display';
 import { formatDecimalText } from '../../shared/decimal-text';
+import { validIsoDate } from '../../shared/date';
 import { SalesSourceDetail, SalesSourceService, SalesSourceSummary, SalesSourceType } from './sales-source.service';
 
 /** Read-only FI posting trace. No SD draft or pending row can appear in this committed source list. */
@@ -66,7 +68,7 @@ import { SalesSourceDetail, SalesSourceService, SalesSourceSummary, SalesSourceT
           </tr></thead>
           <tbody>@for (row of table.data; track row.id) {
             <tr [attr.data-testid]="'fi-source-row-' + row.id">
-              <td><button nz-button nzType="link" type="button" (click)="view(row.id)" [attr.data-testid]="'fi-source-view-' + row.id">#{{ row.id }}</button></td>
+              <td><a [href]="sourceHref(row.id)" (click)="onSourceClick($event, row.id)" [attr.data-testid]="'fi-source-view-' + row.id">#{{ row.id }}</a></td>
               <td>{{ typeKey(row.sourceType) | translate }}</td><td>#{{ row.sourceId }}</td><td>#{{ row.customerId }}</td>
               <td>{{ row.businessDate }}</td><td class="num">{{ money(row.grossAmount) }}&nbsp;{{ row.currency }}</td>
               <td class="num">{{ money(row.baseGrossAmount) }}&nbsp;{{ row.baseCurrency }}</td>
@@ -79,7 +81,7 @@ import { SalesSourceDetail, SalesSourceService, SalesSourceSummary, SalesSourceT
       @if (detail(); as d) {
         <section class="detail" data-testid="fi-source-detail">
           <header><h2>{{ typeKey(d.source.sourceType) | translate }} · #{{ d.source.sourceId }}</h2>
-            <button nz-button type="button" (click)="detail.set(null)">{{ 'fi.salesSource.close' | translate }}</button></header>
+            <button nz-button type="button" (click)="closeDetail()">{{ 'fi.salesSource.close' | translate }}</button></header>
           <dl>
             <dt>{{ 'fi.salesSource.fiId' | translate }}</dt><dd>#{{ d.source.id }}</dd>
             <dt>{{ 'fi.salesSource.version' | translate }}</dt><dd>{{ d.source.sourceVersion }}</dd>
@@ -112,11 +114,13 @@ import { SalesSourceDetail, SalesSourceService, SalesSourceSummary, SalesSourceT
         </section>
       }
     </section>`,
-  styles: `:host{display:block;min-width:0}.trace{display:grid;gap:16px;min-width:0;color:var(--erp-color-text)}h1,h2,h3,p{margin:0}h1{font-size:20px}h2{font-size:17px}h3{font-size:15px}.hint{color:var(--erp-color-text-secondary)}.filters,.lookup,header{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.filters label{display:flex;gap:4px;align-items:center}.filters input[type=text],.lookup input{width:130px}.filters input[type=date]{width:145px}select,input[type=date]{background:var(--erp-color-bg-container);color:var(--erp-color-text);border:1px solid var(--erp-color-border);border-radius:4px;padding:4px}.validation{color:var(--erp-color-error-text)}.table-wrap{overflow-x:auto;min-width:0}.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}.detail{display:grid;gap:12px;padding:16px;border:1px solid var(--erp-color-border);border-radius:8px;background:var(--erp-color-bg-container)}.detail header{justify-content:space-between}.detail dl{display:grid;grid-template-columns:minmax(125px,180px) 1fr;gap:7px;margin:0}.detail dt{font-weight:600}.detail dd{margin:0;overflow-wrap:anywhere}.allocations{width:100%;border-collapse:collapse}.allocations th,.allocations td{padding:6px 8px;border-bottom:1px solid var(--erp-color-border)}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--erp-color-primary);outline-offset:2px}@media(max-width:600px){.detail dl{grid-template-columns:1fr}}`,
+  styles: `:host{display:block;min-width:0}.trace{display:grid;gap:16px;min-width:0;color:var(--erp-color-text)}h1,h2,h3,p{margin:0}h1{font-size:20px}h2{font-size:17px}h3{font-size:15px}.hint{color:var(--erp-color-text-secondary)}.filters,.lookup,header{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.filters label{display:flex;gap:4px;align-items:center}.filters input[type=text],.lookup input{width:130px}.filters input[type=date]{width:145px}select,input[type=date]{background:var(--erp-color-bg-container);color:var(--erp-color-text);border:1px solid var(--erp-color-border);border-radius:4px;padding:4px}.validation{color:var(--erp-color-error-text)}.table-wrap{overflow-x:auto;min-width:0}.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}.detail{display:grid;gap:12px;padding:16px;border:1px solid var(--erp-color-border);border-radius:8px;background:var(--erp-color-bg-container)}.detail header{justify-content:space-between}.detail dl{display:grid;grid-template-columns:minmax(125px,180px) 1fr;gap:7px;margin:0}.detail dt{font-weight:600}.detail dd{margin:0;overflow-wrap:anywhere}.allocations{width:100%;border-collapse:collapse}.allocations th,.allocations td{padding:6px 8px;border-bottom:1px solid var(--erp-color-border)}a:hover{text-decoration:underline}a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--erp-color-primary);outline-offset:2px}@media(max-width:600px){.detail dl{grid-template-columns:1fr}}`,
 })
 export class SalesSourcePage {
   private readonly api = inject(SalesSourceService);
   private readonly company = inject(CompanyContextService);
+  private readonly route = inject(ActivatedRoute, { optional: true });
+  private readonly router = inject(Router, { optional: true });
   readonly rows = signal<SalesSourceSummary[]>([]);
   readonly detail = signal<SalesSourceDetail | null>(null);
   readonly page = signal(1); readonly pageSize = signal(20); readonly total = signal(0);
@@ -125,10 +129,43 @@ export class SalesSourcePage {
   readonly validation = signal<string | null>(null);
   type = ''; customerId = ''; from = ''; to = ''; lookupType: SalesSourceType = 'Invoice'; lookupId = '';
   private sort = '-businessDate'; private generation = 0; private detailGeneration = 0;
+  private openedId: number | null = null; private firstCompany = true;
+  private initialTableQuery = true;
+  private applied = { type: '', customerId: '', from: '', to: '' };
   private lastRead: (() => void) | null = null;
 
   constructor() {
-    effect(() => { this.company.current(); untracked(() => { this.lookupId = ''; this.detail.set(null); this.reset(); }); });
+    const params = this.route?.snapshot.queryParamMap;
+    if (params) {
+      const type = params.get('type');
+      this.type = type === 'Invoice' || type === 'Return' ? type : '';
+      this.customerId = this.positiveId(params.get('customerId')) ?? '';
+      const from = params.get('from') ?? '', to = params.get('to') ?? '';
+      this.from = validIsoDate(from) ? from : '';
+      this.to = validIsoDate(to) ? to : '';
+      if (this.from && this.to && this.from > this.to) { this.from = ''; this.to = ''; }
+      const page = Number(params.get('page'));
+      if (Number.isSafeInteger(page) && page > 0 && page <= 100_000) this.page.set(page);
+      const size = Number(params.get('pageSize'));
+      if ([10, 20, 50, 100].includes(size)) this.pageSize.set(size);
+      const sort = params.get('sort');
+      if (sort && ['id', '-id', 'businessDate', '-businessDate'].includes(sort)) this.sort = sort;
+      this.openedId = Number(this.positiveId(params.get('source')) ?? '') || null;
+    }
+    this.applied = { type: this.type, customerId: this.customerId, from: this.from, to: this.to };
+    effect(() => { this.company.current(); untracked(() => {
+      if (this.firstCompany) {
+        this.firstCompany = false;
+        this.filtered.set(!!(this.type || this.customerId || this.from || this.to));
+        this.updateUrl(); this.load();
+        if (this.openedId !== null) this.readDetail(this.openedId);
+      } else {
+        this.lookupId = ''; this.type = ''; this.customerId = ''; this.from = ''; this.to = '';
+        this.applied = { type: '', customerId: '', from: '', to: '' };
+        this.page.set(1); this.openedId = null; ++this.detailGeneration; this.detail.set(null);
+        this.filtered.set(false); this.updateUrl(); this.load();
+      }
+    }); });
   }
   typeKey(type: SalesSourceType): string { return `fi.salesSource.${type.toLowerCase()}`; }
   money(value: string): string { return formatDecimalText(value, 'en-US'); }
@@ -139,28 +176,49 @@ export class SalesSourcePage {
       !Number.isSafeInteger(Number(this.customerId.trim())))) this.validation.set('fi.salesSource.customerInvalid');
     else if (this.from && this.to && this.from > this.to) this.validation.set('fi.salesSource.rangeInvalid');
     if (this.validation()) return;
+    this.applied = { type: this.type, customerId: this.customerId.trim(), from: this.from, to: this.to };
     this.filtered.set(!!(this.type || this.customerId.trim() || this.from || this.to));
-    this.page.set(1); ++this.detailGeneration; this.detail.set(null); this.load();
+    this.page.set(1); this.closeDetail(); this.updateUrl(); this.load();
   }
   onQuery(query: NzTableQueryParams): void {
+    // nz-table emits its default page before its bound restored page is applied.
+    if (this.initialTableQuery) { this.initialTableQuery = false; return; }
     const sorted = query.sort.find(x => x.value);
     const sort = sorted ? (sorted.value === 'descend' ? '-' : '') + sorted.key : '-businessDate';
     if (query.pageIndex === this.page() && query.pageSize === this.pageSize() && sort === this.sort) return;
     this.page.set(query.pageIndex); this.pageSize.set(query.pageSize); this.sort = sort;
-    ++this.detailGeneration; this.detail.set(null); this.load();
+    this.closeDetail(); this.updateUrl(); this.load();
   }
   load(): void {
     const current = ++this.generation; this.loading.set(true); this.failed.set(false); this.error.set(null);
     this.lastRead = () => this.load();
-    this.api.list({ page: this.page(), pageSize: this.pageSize(), customerId: this.customerId.trim() ? Number(this.customerId) : undefined,
-      sourceType: this.type ? this.type as SalesSourceType : undefined, from: this.from, to: this.to, sort: this.sort }).subscribe({
-      next: result => { if (current !== this.generation) return; this.rows.set(result.items); this.total.set(result.totalCount); this.loading.set(false); },
+    this.api.list({ page: this.page(), pageSize: this.pageSize(), customerId: this.applied.customerId ? Number(this.applied.customerId) : undefined,
+      sourceType: this.applied.type ? this.applied.type as SalesSourceType : undefined,
+      from: this.applied.from, to: this.applied.to, sort: this.sort }).subscribe({
+      next: result => { if (current !== this.generation) return;
+        if (!result.items.length && result.totalCount > 0 && this.page() > 1) {
+          this.page.set(1); this.updateUrl(); this.load(); return;
+        }
+        this.rows.set(result.items); this.total.set(result.totalCount); this.loading.set(false); },
       error: e => { if (current !== this.generation) return; this.rows.set([]); this.total.set(0); this.loading.set(false);
         this.failed.set(true); this.fail(e); },
     });
   }
   view(id: number): void {
-    const current = ++this.detailGeneration; this.detail.set(null); this.error.set(null); this.lastRead = () => this.view(id);
+    this.openedId = id; this.updateUrl(); this.readDetail(id);
+  }
+  sourceHref(id: number): string {
+    if (!this.route || !this.router) return `?source=${id}`;
+    return this.router.serializeUrl(this.router.createUrlTree([], {
+      relativeTo: this.route, queryParams: this.urlParams(id),
+    }));
+  }
+  onSourceClick(event: MouseEvent, id: number): void {
+    if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    event.preventDefault(); this.view(id);
+  }
+  private readDetail(id: number): void {
+    const current = ++this.detailGeneration; this.detail.set(null); this.error.set(null); this.lastRead = () => this.readDetail(id);
     this.api.get(id).subscribe({ next: result => { if (current === this.detailGeneration) this.detail.set(result); },
       error: e => { if (current === this.detailGeneration) { this.detail.set(null); this.fail(e); } } });
   }
@@ -172,10 +230,32 @@ export class SalesSourcePage {
     this.openKey(this.lookupType, Number(this.lookupId));
   }
   openKey(type: SalesSourceType, id: number): void {
+    this.openedId = null; this.updateUrl();
     const current = ++this.detailGeneration; this.detail.set(null); this.error.set(null); this.lastRead = () => this.openKey(type, id);
-    this.api.byKey(type, id).subscribe({ next: result => { if (current === this.detailGeneration) this.detail.set(result); },
+    this.api.byKey(type, id).subscribe({ next: result => { if (current === this.detailGeneration) {
+      this.openedId = result.source.id; this.updateUrl(); this.detail.set(result);
+    } },
       error: e => { if (current === this.detailGeneration) { this.detail.set(null); this.fail(e); } } });
   }
+  closeDetail(): void { ++this.detailGeneration; this.detail.set(null); this.openedId = null; this.updateUrl(); }
   retry(): void { this.lastRead?.(); }
+  private positiveId(value: string | null): string | null {
+    if (!value || !/^[1-9]\d*$/.test(value) || !Number.isSafeInteger(Number(value))) return null;
+    return value;
+  }
+  private updateUrl(): void {
+    if (!this.route || !this.router) return;
+    void this.router.navigate([], { relativeTo: this.route, replaceUrl: true, queryParams: this.urlParams(this.openedId) });
+  }
+  private urlParams(source: number | null): Record<string, string | number | null> {
+    return {
+      type: this.applied.type || null, customerId: this.applied.customerId || null,
+      from: this.applied.from || null, to: this.applied.to || null,
+      page: this.page() > 1 ? this.page() : null,
+      pageSize: this.pageSize() !== 20 ? this.pageSize() : null,
+      sort: this.sort !== '-businessDate' ? this.sort : null,
+      source,
+    };
+  }
   private fail(error: unknown): void { this.error.set(this.api.errorKey(error)); this.traceId.set(apiErrorTraceId(error)); }
 }
