@@ -1,5 +1,7 @@
 # PUR 業務規則
 
+WU-PUR-INV-UX-P3b（2026-12-03T16:35:23+08:00）：4.19 只根據 PUR 已保存的三個 FI 參照生成唯讀導航。應付帳款的明細歸屬 FI 採購來源頁，以保存的 FI 來源 ID 作深連結；總帳依保存的傳票 ID 作深連結。導航不另讀 FI 表，也不推測來源鍵。目的頁仍各自執行 AP.PURCHASE_SOURCE.VIEW 或 GL.JOURNAL.VIEW 授權及公司範圍檢查。
+
 WU-P0-CSV-CELL（2026-12-03T11:52:45+08:00）：發票匯出改用 Shared CSV writer 統一 RFC 4180 儲存格、試算表公式防護、單一 UTF-8 BOM 與 CRLF 行結尾；原有全公司授權、10000 行上限、數值／日期格式和 Snapshot 交易不變。writer 不關閉呼叫方輸出串流；採購單、收貨、退貨沿用發票 Cell 委派，亦因此使用同一 Shared 實作。
 
 WU-PUR-007b1（2026-11-28T16:04:47+08:00，ADR-220）：收貨最終核准（SYS 結果處理器）與零步驟 SUBMIT 共用 `PurchaseReceiptPosting`，在同一 ReadCommitted 交易以 ADR-219 鎖序（採購單 → 收貨單 → 訂單行 ID 升冪）由保存行重建轉移（007a4／a5 計畫）：訂單行本單待審量轉已收量、收貨行 posted_received＝行量、經 INV 契約逐行寫 PURCHASE_INBOUND（收貨 ID、業務日、行號、物料、倉庫、保存的本位幣單位成本），收貨設 Posted。INV 拒絕或任一步失敗整筆回滾（SYS 實例仍待審／SUBMIT 零變更）；INV 重放 409 POSTING_CONFLICT；Posted 後重複決定 409 APPROVAL_STATE_CHANGED 不二次過帳。批序號物料在 007b2 前由 INV 422 INV.TRACKING.REQUIRED 拒絕。取代 007a9 的 APPROVAL_FLOW_REQUIRED／POSTING_NOT_AVAILABLE。

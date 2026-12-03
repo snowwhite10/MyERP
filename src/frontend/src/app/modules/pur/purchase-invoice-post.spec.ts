@@ -118,6 +118,31 @@ describe('PUR-INV-UI purchase invoice POST to FI payables (WU-PUR-008b6)', () =>
     expect(text('pur-invoice-posted-at')).toContain('2026');
   });
 
+  it('PUR-INV-UI-028 Posted FI references deep link to the saved AP source and journal in a new tab', () => {
+    granted.add('AP.PURCHASE_SOURCE.VIEW'); granted.add('GL.JOURNAL.VIEW');
+    const { by } = open(postedText());
+    for (const id of ['payable', 'source']) {
+      const link = by(`pur-invoice-fi-${id}`) as HTMLAnchorElement;
+      expect(link.getAttribute('href')).toBe('/ap/purchase-sources?source=41');
+      expect(link.target).toBe('_blank');
+      expect(link.rel).toContain('noopener');
+    }
+    const journal = by('pur-invoice-fi-journal') as HTMLAnchorElement;
+    expect(journal.getAttribute('href')).toBe('/gl/journals?journal=63');
+    expect(journal.target).toBe('_blank');
+    expect(journal.rel).toContain('noopener');
+  });
+
+  it('PUR-INV-UI-029 without FI view rights or saved IDs the references are plain text, never broken links', () => {
+    const { by, fixture, http, text } = open(postedText());
+    expect(text('pur-invoice-fi-refs')).toContain('Payable #52');
+    expect(by('pur-invoice-fi-refs')!.querySelector('a')).toBeNull();
+    by('pur-invoice-view-1')!.click();
+    http.expectOne(`${API}/1`).flush(postedText({ fiPurchaseSourceId: null, fiJournalId: null }));
+    fixture.detectChanges();
+    expect(by('pur-invoice-fi-refs')!.querySelector('a')).toBeNull();
+  });
+
   it('PUR-INV-UI-022 a replayed POST says nothing was written again', () => {
     const { by, http } = open(detailText());
     by('pur-invoice-post')!.click();

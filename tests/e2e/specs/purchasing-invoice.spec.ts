@@ -245,7 +245,13 @@ test('PUR-INV-UI-E04 POST explains the FI effect, shows FI refusals and the save
   await expect(page.getByText('發票 INV-2026-2 已過帳到應付帳款（應付 #52，傳票 #63）。')).toBeVisible();
   await expect(page.getByTestId('pur-invoice-detail-status')).toHaveText('已過帳');
   await expect(page.getByTestId('pur-invoice-status-2')).toHaveText('已過帳');
-  await expect(page.getByTestId('pur-invoice-fi-refs')).toHaveText('應付 #52・傳票 #63・來源 #41');
+  await expect(page.getByTestId('pur-invoice-fi-refs')).toHaveText('應付 #52 · 傳票 #63 · 來源 #41');
+  for (const id of ['payable', 'source']) {
+    await expect(page.getByTestId(`pur-invoice-fi-${id}`)).toHaveAttribute('href', '/ap/purchase-sources?source=41');
+    await expect(page.getByTestId(`pur-invoice-fi-${id}`)).toHaveAttribute('target', '_blank');
+  }
+  await expect(page.getByTestId('pur-invoice-fi-journal')).toHaveAttribute('href', '/gl/journals?journal=63');
+  await expect(page.getByTestId('pur-invoice-fi-journal')).toHaveAttribute('target', '_blank');
   await expect(page.getByTestId('pur-invoice-post')).toHaveCount(0);
   await expect(page.getByTestId('pur-invoice-action-error')).toHaveCount(0);
   await both(page, 'post-posted');
@@ -253,7 +259,7 @@ test('PUR-INV-UI-E04 POST explains the FI effect, shows FI refusals and the save
   await expect(page.getByTestId('pur-invoice-fi-refs')).toHaveText('Payable #52 · Journal #63 · Source #41');
   await capture(page, 'post-posted-light-en');
   await chooseLanguage(page, 'zh-Hans');
-  await expect(page.getByTestId('pur-invoice-fi-refs')).toHaveText('应付 #52・凭证 #63・来源 #41');
+  await expect(page.getByTestId('pur-invoice-fi-refs')).toHaveText('应付 #52 · 凭证 #63 · 来源 #41');
   await capture(page, 'post-posted-light-zh-Hans');
   expect(posts.map(p => [p.path.split('/').pop(), p.version, p.body])).toEqual([['post', '4', null], ['post', '4', null]]);
 });

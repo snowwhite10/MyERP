@@ -3,10 +3,10 @@
     "project":  "MyERP",
     "status":  "IN_PROGRESS",
     "phase":  "P1",
-    "currentModule":  "FI",
-    "currentWorkUnit":  "WU-FI-PSRC-URL",
-    "lastCompletedWorkUnit":  "WU-FI-PSRC-URL",
-    "nextAction":  "下輪做獨立離線 WU-PUR-INV-UX-P3b：在 4.19 Posted 採購發票明細把 FI 應付／總帳傳票參照改為可複製、新分頁的 6.33／總帳深連結，補前端單元、模擬 E2E 與三語亮暗 UX 審查。FI-PSRC-URL 全量模擬 E2E 已列 deferredVerifications，勿單獨挑補驗；FI-006a2 仍依賴 006a1 延後 SQL 驗證。",
+    "currentModule":  "PUR",
+    "currentWorkUnit":  "WU-PUR-INV-UX-P3b",
+    "lastCompletedWorkUnit":  "WU-PUR-INV-UX-P3b",
+    "nextAction":  "下輪做獨立 WU-P0-E2E-FLAKE-NEWTAB：按 diagnosing-bugs 診斷 FI-GL-JNL-UI-010 Ctrl+click 新分頁偶發 /forbidden 的權限載入競態，先寫可重現測試再修正並驗證；本輪 PUR-INV-UX-P3b 全量模擬 E2E 已列 deferredVerifications，勿單獨挑補驗。FI-006a2 仍依賴 006a1 延後 SQL 驗證。",
     "modules":  {
                     "SYS":  "DONE",
                     "MD":  "DONE",
@@ -299,6 +299,16 @@
                                       "branch":  "main",
                                       "deferredAt":  "2026-12-03T16:11:18+08:00",
                                       "commit":  "5ba9e859"
+                                  },
+                                  {
+                                      "workUnit":  "WU-PUR-INV-UX-P3b",
+                                      "reason":  "2026-12-03 唯一 SQL 記憶體守衛 PASS（3.847／3.823／3.831 GiB）；模擬 E2E 全量啟動後可用實體記憶體降至 2.411 GiB，依資源規則中止。定向 E2E 1/1、前端全量 1487/1487、定向單元 9/9、E2E typecheck、production 建置、DocGen 22/22 通過。",
+                                      "commands":  [
+                                                       "\u0026 ./tools/scripts/Invoke-Frontend.ps1 tests/e2e npx playwright test"
+                                                   ],
+                                      "remaining":  "PUR 模組收尾或人手指定時按資源規則補跑模擬 E2E 全量；不得單獨選為下一輪工作單元。",
+                                      "branch":  "main",
+                                      "deferredAt":  "2026-12-03T16:41:33+08:00"
                                   }
                               ],
     "openBranches":  [
@@ -313,5 +323,5 @@
                      "consecutiveRoundsWithoutIdea":  0
                  },
     "lastSuccessfulPush":  "2026-12-03T16:29:57+08:00",
-    "updatedAt":  "2026-12-03T16:29:57+08:00"
+    "updatedAt":  "2026-12-03T16:41:33+08:00"
 }
