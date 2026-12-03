@@ -1,5 +1,7 @@
 # 進度總覽
 
+- 2026-12-03T16:51:37+08:00 WU-P0-E2E-FLAKE-NEWTAB 完成：FI-GL-JNL-UI-010 原測試只看新分頁 URL；補已保存傳票明細後穩定紅燈，失敗截圖為 `/forbidden`。根因是共用 Session／授權模擬只註冊原分頁；改由 browser context 提供，新分頁讀取自己的授權及同一傳票模擬資料。新增第二次授權請求、保存來源 ID 斷言；四 worker 定向重複 8/8、整檔 8/8、登入 6/6、E2E typecheck 通過。MD-ACCOUNT-UI-ERRCOLOR 曾有獨立套件啟動失敗，本輪四 worker 重複 8/8 未重現，另列 P3 TODO，不宣稱已修。既有全量模擬 E2E deferred 不在本輪補跑。
+
 - 2026-12-03T16:41:01+08:00 WU-PUR-INV-UX-P3b 離線交付完成、模擬 E2E 全量延後：4.19 Posted 採購發票的應付／FI 來源 ID 現可複製或新分頁開啟 6.33 已保存來源，傳票 ID 可開啟總帳已保存傳票；沒有目的頁查看權或目標 ID 時只顯示純文字。單元先紅後綠 9/9、前端全量 1487/1487、定向模擬 E2E 1/1、E2E typecheck、production 建置、DocGen 22/22、`git diff --check` 通過；4 張三語亮暗 Posted 截圖已檢視，無 P1／P2 UX 問題。記憶體守衛本輪唯一一次 PASS（3.847／3.823／3.831 GiB）；全量模擬 E2E 執行初段可用量降至 2.411 GiB，按規則中止並列 deferredVerifications。下輪選獨立 WU-P0-E2E-FLAKE-NEWTAB，診斷新分頁權限載入競態；本單元全量補驗不單獨挑選。
 
 - 2026-12-03T16:28:05+08:00 WU-FI-PSRC-URL 離線交付完成、模擬 E2E 全量延後：FI 6.33 採購應付來源追溯頁現可從 URL 還原已提交的供應商／發票／日期／未付清篩選、頁碼、筆數、排序及 FI 明細 ID；無效值回預設、超頁重讀第 1 頁，換公司清除舊查詢。財務來源 ID 可複製並開新分頁，永久採購發票鍵查詢成功後寫入解析出的 FI ID。定向單元先紅後綠 11/11，前端全量 1484/1484，6.33 模擬 E2E 5/5，E2E typecheck、DocGen 22/22、隔離一致性 0 Error／614 Warning；四張三語亮暗 URL 截圖已檢視，無 P1/P2 UX 問題。SQL 記憶體守衛唯一一次 PASS（3.239／3.204／3.347 GiB）；842 案 E2E 全量執行期間可用實體記憶體降至 2.251 GiB，依規則中止並列 deferredVerifications，未宣稱全量通過。下輪做獨立離線 WU-PUR-INV-UX-P3b。

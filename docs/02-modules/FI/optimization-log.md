@@ -1,5 +1,9 @@
 # FI optimization log
 
+## 2026-12-03T16:51:37+08:00 — WU-P0-E2E-FLAKE-NEWTAB
+
+The FI-GL-JNL-UI-010 test only checked the new tab URL, so a Forbidden page passed. A saved-detail assertion made the exact symptom fail deterministically. The screenshot showed the new tab had no company and no permissions. The shared E2E session init script and authorization routes had been registered on the original `page` only; the new tab could not receive them. Registering them on the browser context gives each tab its own session bootstrap and authorization response. The journal mock store also uses context routes so the new tab can read the same saved data. The regression now asserts the second authorization request and saved source ID 9. Product route guards and access rules were unchanged. Targeted four-worker repeats 8/8, the complete GL journal spec 8/8, login spec 6/6 and E2E typecheck passed. A separate one-off MD account startup failure did not reproduce in eight four-worker repeats and remains a backlog item.
+
 ## 2026-12-03T16:17:27+08:00 — WU-FI-PSRC-URL
 
 Interface 6.33 previously kept the list query and open detail only in component memory. The purchase source ID is now a real link whose URL includes submitted supplier/invoice/date/open-only filters, page, size, sort and the FI `source` ID. A normal click opens the panel in place; modified or middle click follows the link. The first ng-zorro table query is ignored so it cannot overwrite a restored page and detail. Paging uses the submitted filter snapshot, while typing alone does not alter requests. Empty out-of-range pages return to page 1; company switch clears the old query and invalidates late detail reads. No backend or schema change.

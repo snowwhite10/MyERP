@@ -3,10 +3,10 @@
     "project":  "MyERP",
     "status":  "IN_PROGRESS",
     "phase":  "P1",
-    "currentModule":  "PUR",
-    "currentWorkUnit":  "WU-PUR-INV-UX-P3b",
-    "lastCompletedWorkUnit":  "WU-PUR-INV-UX-P3b",
-    "nextAction":  "下輪做獨立 WU-P0-E2E-FLAKE-NEWTAB：按 diagnosing-bugs 診斷 FI-GL-JNL-UI-010 Ctrl+click 新分頁偶發 /forbidden 的權限載入競態，先寫可重現測試再修正並驗證；本輪 PUR-INV-UX-P3b 全量模擬 E2E 已列 deferredVerifications，勿單獨挑補驗。FI-006a2 仍依賴 006a1 延後 SQL 驗證。",
+    "currentModule":  "-",
+    "currentWorkUnit":  "WU-P0-E2E-FLAKE-NEWTAB",
+    "lastCompletedWorkUnit":  "WU-P0-E2E-FLAKE-NEWTAB",
+    "nextAction":  "下輪做獨立 WU-P0-E2E-FLAKE-ERRCOLOR：先找 2026-11-14 模擬 E2E 套件啟動時 MD-ACCOUNT-UI-ERRCOLOR 失敗的 trace／具體斷言；若無可用 artifact，以 4 workers 的 account.spec.ts 套件啟動循環建可重現診斷，再決定修正。NEWTAB 已完成；既有全量 E2E deferred 勿單獨補驗，FI-006a2 仍依賴 006a1 延後 SQL 驗證。",
     "modules":  {
                     "SYS":  "DONE",
                     "MD":  "DONE",
@@ -323,5 +323,5 @@
                      "consecutiveRoundsWithoutIdea":  0
                  },
     "lastSuccessfulPush":  "2026-12-03T16:42:41+08:00",
-    "updatedAt":  "2026-12-03T16:42:41+08:00"
+    "updatedAt":  "2026-12-03T16:52:18+08:00"
 }

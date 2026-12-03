@@ -43,8 +43,8 @@ const seed = (): Journal[] => [
 /** Saved journals per company, filtered and sorted like GlReadService (inclusive dates, saved source, account code). */
 async function mockStore(page: Page, companies: Record<string, Journal[]>) {
   const reads: URL[] = [];
-  await page.route('**/api/v1/gl/periods**', route => route.fulfill({ json: { items: periods, totalCount: periods.length, page: 1, pageSize: 200 } }));
-  await page.route('**/api/v1/gl/journals**', route => {
+  await page.context().route('**/api/v1/gl/periods**', route => route.fulfill({ json: { items: periods, totalCount: periods.length, page: 1, pageSize: 200 } }));
+  await page.context().route('**/api/v1/gl/journals**', route => {
     const request = route.request(); const url = new URL(request.url());
     const rows = companies[request.headers()['x-company-id'] ?? '1'] ?? [];
     const match = /\/journals\/(\d+)$/.exec(url.pathname);
@@ -217,7 +217,7 @@ test('FI-GL-JNL-UI-007 a journal link of another company shows not found without
   await capture(page, 'not-found-light-zh-Hant');
 });
 
-test('FI-GL-JNL-UI-010 a journal number is a real link: Ctrl/Cmd+click opens it in a new tab with the same query, a plain click opens in place', async ({ page }) => {
+test('FI-GL-JNL-UI-010 a journal number is a real link: Ctrl/Cmd+click opens it in a new tab with the same query, a plain click opens in place', async ({ page, authorizationApi }) => {
   await mockStore(page, { '1': seed() });
   await page.goto('/gl/journals?sourceModule=SD&sort=id');
   const link = page.getByTestId('fi-gl-journal-open-32');
@@ -225,6 +225,8 @@ test('FI-GL-JNL-UI-010 a journal number is a real link: Ctrl/Cmd+click opens it 
   await expect(page.getByTestId('fi-gl-journal-source-module')).toHaveAttribute('placeholder', '例如 SD…');
   const [tab] = await Promise.all([page.context().waitForEvent('page'), link.click({ modifiers: ['ControlOrMeta'] })]);
   await expect(tab).toHaveURL(/\/gl\/journals\?sourceModule=SD&sort=id&journal=32$/);
+  await expect(tab.getByTestId('fi-gl-journal-detail-source-id')).toHaveText('9');
+  expect(authorizationApi).toEqual(['', '']);
   await tab.close();
   // The list page stays as it was: no dialog and no journal in its URL.
   await expect(page.getByTestId('fi-gl-journal-detail')).toHaveCount(0);
