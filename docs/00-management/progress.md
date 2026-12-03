@@ -1,5 +1,7 @@
 # 進度總覽
 
+- 2026-12-03T20:50:31+08:00 WU-P0-E2E-FLAKE-ERRCOLOR 診斷結束並轉監測：按上輪 nextAction 執行 `account.spec.ts`＋`approvals.spec.ts`，四 worker、各重複 10 次、首次失敗即停並保留 trace；90/90 通過，目標 MD-ACCOUNT-UI-ERRCOLOR 10/10。連同上輪單例 12/12 與整檔 15/15，仍沒有原症狀紅燈；原失敗 artifact 已被覆蓋、22 份本機日誌無詳細錯誤，無證據可確認根因。未修改產品、測試斷言或宣稱已修復；若後續出現相同失敗與 trace，重開診斷。下一輪按 backlog 做獨立 WU-FI-008c6；既有 deferred 驗證不單獨挑選。
+
 - 2026-12-03T20:44:58+08:00 WU-P0-E2E-FLAKE-ERRCOLOR 診斷第 1 輪未結清：原始失敗 trace 已被後續執行覆蓋；本機 22 份含案例的日誌未留下該次斷言。四 worker 定向重複 12/12、整份 account.spec.ts 重複 15/15 通過，保留原有深色錯誤可讀、標紅、焦點、無寫入斷言。未得到同症狀紅燈，沒有根因證據，故未改程式或削弱測試；下一輪擴到相鄰 approvals.spec.ts 套件啟動並保留失敗 trace。既有 deferred E2E 未單獨補驗。
 
 - 2026-12-03T16:51:37+08:00 WU-P0-E2E-FLAKE-NEWTAB 完成：FI-GL-JNL-UI-010 原測試只看新分頁 URL；補已保存傳票明細後穩定紅燈，失敗截圖為 `/forbidden`。根因是共用 Session／授權模擬只註冊原分頁；改由 browser context 提供，新分頁讀取自己的授權及同一傳票模擬資料。新增第二次授權請求、保存來源 ID 斷言；四 worker 定向重複 8/8、整檔 8/8、登入 6/6、E2E typecheck 通過。MD-ACCOUNT-UI-ERRCOLOR 曾有獨立套件啟動失敗，本輪四 worker 重複 8/8 未重現，另列 P3 TODO，不宣稱已修。既有全量模擬 E2E deferred 不在本輪補跑。

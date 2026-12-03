@@ -120,3 +120,9 @@ WU-MD-029d：倉庫／幣別／稅別的分享連結及返回導覽丟失搜尋�
 
 2026-10-27 WU-MD-029f 驗證補記：全量模擬 E2E 首輪 441 通過、5 略過、1 個既有登入案例失敗；第二次登入時仍顯示前一次錯誤。單獨重跑通過，檢查發現模擬驗證碼請求計數在圖片載入完成前遞增，測試等待請求數不足以保證表單可提交；補等新圖片可見並斷言第二次登入請求，連跑 10/10 通過。隔離 DocGen 首輪與大量瀏覽器／Vitest 並行時 Mermaid 60 秒超時，單獨重跑 0 Error／574 Warning；並行資源競爭是推測，未修改產圖邏輯。SQL 服務停止，schema 與真實 smoke 仍待驗。
 2026-12-03T20:44:58+08:00 WU-P0-E2E-FLAKE-ERRCOLOR 第 1 輪診斷：原始模擬 E2E 失敗未留下可用 trace，`tests/e2e/test-results/.last-run.json` 是成功紀錄；本機含案例的 22 份日誌未記到這次失敗的具體斷言。以 `playwright test specs/account.spec.ts --grep MD-ACCOUNT-UI-ERRCOLOR --repeat-each=12 --workers=4` 執行 12/12，再以整檔 `--repeat-each=5 --workers=4` 執行 15/15。這些循環會驗深色表單必填錯誤文字、可讀對比、欄位標紅、焦點及無 POST，但尚未重現 2026-11-14 套件啟動的症狀；依 diagnosing-bugs 流程，缺少紅燈前不提出根因或修補。下一輪擴大相鄰套件並保留首次失敗 trace。
+
+## 2026-12-03 WU-P0-E2E-FLAKE-ERRCOLOR 診斷（監測）
+
+- 問題：模擬 E2E 套件啟動時 `MD-ACCOUNT-UI-ERRCOLOR` 曾有一次失敗，但原 trace 已被覆蓋，本機 22 份含該案例的日誌沒有該次斷言內容。
+- 重現：既有單例四 worker 12/12、`account.spec.ts` 四 worker 15/15；本輪執行 `& ./tools/scripts/Invoke-Frontend.ps1 tests/e2e npx playwright test specs/account.spec.ts specs/approvals.spec.ts --workers=4 --repeat-each=10 --max-failures=1`，結果 90/90，目標案例 10/10。Playwright 設定 `trace: retain-on-failure`；此次無失敗 trace。
+- 結論：無同症狀紅燈，無法進入最小重現及根因驗證。保留深色可讀、欄位標紅、焦點、無寫入的全部斷言；未改程式碼。新失敗若有相同斷言與 trace，再重開並縮小重現。

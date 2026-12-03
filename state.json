@@ -5,8 +5,8 @@
     "phase":  "P1",
     "currentModule":  "MD",
     "currentWorkUnit":  "WU-P0-E2E-FLAKE-ERRCOLOR",
-    "lastCompletedWorkUnit":  "WU-P0-E2E-FLAKE-NEWTAB",
-    "nextAction":  "續做 WU-P0-E2E-FLAKE-ERRCOLOR：既有 test-results 無失敗 trace、22 份本機日誌無該案例失敗細節；單例四 worker 12/12、account.spec.ts 整檔四 worker 15/15 未重現。下輪先以 account.spec.ts 加 approvals.spec.ts、四 worker、repeat-each=10 執行並保留首次失敗 trace；取得相同錯誤才按 diagnosing-bugs 縮小重現與修正，若仍無紅燈，記錄無法重現並暫列監測，不推測根因或削弱斷言。既有 deferred E2E 不單獨補驗。",
+    "lastCompletedWorkUnit":  "WU-P0-E2E-FLAKE-ERRCOLOR",
+    "nextAction":  "執行 WU-FI-008c6：其他付款列表單號改為帶 payment=\u003cid\u003e 的連結，一般點擊頁內開編輯器、Ctrl／中鍵開新分頁；開啟中的付款 ID 寫入 URL 並可重載還原。先讀 FI 6.11/6.12 既有實作與 6.22 journal URL 模式，按前端 skills 做測試先行、三語亮暗與 Playwright 驗收。WU-P0-E2E-FLAKE-ERRCOLOR 已轉監測，只有取得相同症狀失敗 trace 才重開；deferred 驗證不得單獨挑選。",
     "modules":  {
                     "SYS":  "DONE",
                     "MD":  "DONE",
@@ -324,5 +324,5 @@
                      "consecutiveRoundsWithoutIdea":  0
                  },
     "lastSuccessfulPush":  "2026-12-03T20:46:02+08:00",
-    "updatedAt":  "2026-12-03T20:46:02+08:00"
+    "updatedAt":  "2026-12-03T20:50:31+08:00"
 }
