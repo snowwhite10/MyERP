@@ -1,5 +1,7 @@
 # 進度總覽
 
+- 2026-12-03T21:24:40+08:00 WU-BI-003b1 部分交付，續做同一單元：BI 加入 `BI.DASHBOARD.VIEW`，`/api/v1/bi/dashboard/revenue|open-ar` 只經 FI owner Contracts 擷取／重讀已提交 manifest，雙權限、來源 ID／截點／到期與精確十進位字串。三語 `/bi/dashboard` 兩卡分別顯示收入區間、應收 as-of、前期、截點及來源筆數；日期／公司／FI scope 改變即清除舊值。分配介面 7.23 的 5 項 REQ_IO_A，更新需求／設計／情境。測試先紅後綠：後端定向 2/2、Playwright 2/2（六張亮暗三語截圖逐張審查）、前端全量 1494/1494、E2E typecheck、production 建置、隔離 DocGen 0 Error／614 Warning。SQL 記憶體守衛唯一一次 PASS（17.211／17.205／17.207 GiB）；後端全量遇既有 BI-SD `sal_report_movement_row.currency` 缺 GROUP BY 及報表 HTTP 500，屬 002a4p2c deferred，本輪未修改 SD。FI 真實受權 HTTP／SQL、擴充錯誤與切換情境待下一輪結清 003b1；不標記完成。
+
 - 2026-12-03T21:05:42+08:00 WU-FI-008c6 完成：其他付款列表單號改為帶 `payment=<id>` 的原生連結，普通點擊頁內開編輯器，Ctrl／中鍵保留瀏覽器新分頁行為；有效 ID 可重載／分享還原，關閉與換公司清除。單元先紅後綠，前端全量 1490/1490；付款列表 Playwright 四 worker 首輪 3/4（共用主題下拉在第二次切換未收起，與已追蹤選單偶發相同），移除案例不必要的第二次切換後保留繁中亮暗及三語截圖，重跑 4/4；E2E typecheck、DocGen 22/22、`git diff --check` 通過。四張新截圖逐張檢視，沒有 P1/P2 UX 問題；既有 E2E／SQL 延後驗證未單獨補跑。下輪做不依賴 deferred 來源的 WU-BI-003b1。
 
 - 2026-12-03T20:50:31+08:00 WU-P0-E2E-FLAKE-ERRCOLOR 診斷結束並轉監測：按上輪 nextAction 執行 `account.spec.ts`＋`approvals.spec.ts`，四 worker、各重複 10 次、首次失敗即停並保留 trace；90/90 通過，目標 MD-ACCOUNT-UI-ERRCOLOR 10/10。連同上輪單例 12/12 與整檔 15/15，仍沒有原症狀紅燈；原失敗 artifact 已被覆蓋、22 份本機日誌無詳細錯誤，無證據可確認根因。未修改產品、測試斷言或宣稱已修復；若後續出現相同失敗與 trace，重開診斷。下一輪按 backlog 做獨立 WU-FI-008c6；既有 deferred 驗證不單獨挑選。

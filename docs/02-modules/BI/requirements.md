@@ -83,6 +83,8 @@ Change record: 2026-11-30T23:42:03+08:00 WU-BI-002a5a adds the shared signed own
 
 ## WU-BI-003d dashboard KPI baseline (design only)
 
+WU-BI-003b1 (2026-12-03T21:16:42+08:00) delivers REQ_F4117.6.1 and .6.3 as two FI-owned cards at `/bi/dashboard`. Acceptance: an authorised user selects an inclusive 1–366 day interval; revenue and open AR show exact saved base-currency values, independent committed cutoffs, source counts and separately captured prior interval/as-of values. An unavailable card identifies its own reason without replacing another card's value. Changed dates, company or FI grant clear prior displayed values. SD/INV cards remain later work.
+
 The existing home page displays static demonstration values; they are not business KPIs. Each future card must name its owner, unit, interval, committed cutoff and source status. Cards from different owners may have different cutoffs and must not be presented as one atomic company snapshot. The following requirements add BI subfunction 6; no route, page, table or product test is delivered here.
 
 | Requirement ID | Version | Description | Author | Acceptance Criteria |

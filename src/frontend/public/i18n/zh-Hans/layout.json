@@ -1,5 +1,6 @@
 {
   "menu": {
+    "financeDashboard": "财务仪表板",
     "home": "首页",
     "sales": "销售管理",
     "salesQuotations": "销售报价单",
@@ -88,6 +89,17 @@
     "changePassword": "修改密码",
     "personalSettings": "个人设置",
     "notifications": "站内通知"
+  },
+  "dashboard": {
+    "title": "财务仪表板",
+    "independent": "各指标按自己的数据来源与截点计算，截点可能不同。",
+    "from": "起始日期", "through": "截止日期", "refresh": "查询指标",
+    "invalidDates": "请输入 1 至 366 日的有效日期范围。",
+    "revenue": "已过账销售收入", "openAr": "开放应收",
+    "loading": "加载中…", "interval": "本期", "asOf": "截至",
+    "priorInterval": "前期", "priorAsOf": "前期截至", "priorValue": "前期金额",
+    "priorUnavailable": "前期数据无法取得", "cutoff": "来源截点", "sourceCount": "来源笔数",
+    "denied": "没有财务来源查看权限，无法显示指标。", "expired": "来源截点已过期，请重新查询。", "incomplete": "已过账来源数据不完整，请联系管理员检查。"
   },
   "home": {
     "title": "首页",

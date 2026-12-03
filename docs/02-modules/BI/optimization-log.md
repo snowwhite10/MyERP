@@ -1,5 +1,16 @@
 # BI optimization log
 
+## 2026-12-03T21:21:49+08:00 — WU-BI-003b1 FI cards review
+
+| Finding | Cause | Change and evidence | Remaining |
+|---|---|---|---|
+| Dashboard menu produced a browser console error. | New `bar-chart` icon was absent from `APP_ICONS`. | Used the already registered `account-book` icon. Targeted Playwright went red then green 2/2 under the shared console guard. | None. |
+| Raw ISO timestamps made the committed cutoff hard to scan. | FI snapshot timestamps were displayed without UI formatting. | Used the shared `displayTime` convention, retained seconds and labelled UTC+8; inspected six light/dark and language screenshots. | None. |
+| A date or company change could leave a prior card value visible. | Requests complete independently. | Generation guard clears values on filter, company and FI grant changes and ignores late responses. | Add dedicated race E2E in continuation. |
+| Card-specific 422 was treated as a generic error. | The common error mapping does not know the FI KPI source code. | Displayed a translated incomplete-source reason while keeping the independent AR card. Targeted E2E checks visible amount and reason. | Add 400/409/500/network E2E and real authorised HTTP in continuation. |
+
+Web Interface Guidelines review: labelled date inputs, native buttons, semantic headings, keyboard/focus support, responsive two-column layout, tabular numeric values and dark contrast checked. No P1/P2 visual issue in the six reviewed screenshots. The requirement for URL-backed filters is pending; the page currently clears old values on filter change.
+
 ## 2026-12-03T11:42:01+08:00 — WU-BI-002a4p2c offline handoff
 
 | Finding | Cause | Change and evidence | Remaining |

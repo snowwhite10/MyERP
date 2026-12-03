@@ -1,0 +1,58 @@
+import { chooseLanguage, chooseTheme, expect, test } from '../support/fixtures';
+
+test('BI-KPI-FI-UI-001 two FI cards show saved source values and independent cutoffs in three languages and themes', async ({ page }) => {
+  const requests: string[] = [];
+  await page.route('**/api/v1/bi/dashboard/**', async route => {
+    const url = new URL(route.request().url());
+    requests.push(`${url.pathname}${url.search}`);
+    const isRevenue = url.pathname.endsWith('/revenue');
+    const isPrior = isRevenue ? url.searchParams.get('from') === '2026-11-28'
+      : url.searchParams.get('asOf') === '2026-11-30';
+    await route.fulfill({ json: {
+      key: isRevenue ? 'revenue' : 'openAr', amount: isRevenue ? (isPrior ? '120.34' : '123.45') : (isPrior ? '55' : '77'),
+      currency: 'TWD', manifestId: isRevenue ? (isPrior ? 11 : 12) : (isPrior ? 21 : 22),
+      capturedAt: isRevenue ? '2026-12-03T09:00:00+08:00' : '2026-12-03T09:01:00+08:00',
+      expiresAt: '2026-12-03T09:10:00+08:00', sourceCount: isRevenue ? 2 : 1,
+    } });
+  });
+  await page.goto('/bi/dashboard');
+  await page.locator('input[name="from"]').fill('2026-12-01');
+  await page.locator('input[name="through"]').fill('2026-12-03');
+  await page.getByRole('button', { name: '查詢指標' }).click();
+  await expect(page.getByTestId('revenue-value')).toHaveText('TWD 123.45');
+  await expect(page.getByTestId('open-ar-value')).toHaveText('TWD 77');
+  await expect(page.getByTestId('dashboard-revenue')).toContainText('2026-12-03 09:00:00 (UTC+8)');
+  await expect(page.getByTestId('dashboard-open-ar')).toContainText('2026-12-03 09:01:00 (UTC+8)');
+  expect(requests).toEqual(expect.arrayContaining([
+    '/api/v1/bi/dashboard/revenue?from=2026-12-01&through=2026-12-03',
+    '/api/v1/bi/dashboard/revenue?from=2026-11-28&through=2026-11-30',
+    '/api/v1/bi/dashboard/open-ar?asOf=2026-12-03',
+    '/api/v1/bi/dashboard/open-ar?asOf=2026-11-30',
+  ]));
+  await page.screenshot({ path: '../qa/BI/screenshots/7.23-ready-light-zh-Hant.png', fullPage: true });
+  await chooseTheme(page, 'dark');
+  await page.screenshot({ path: '../qa/BI/screenshots/7.23-ready-dark-zh-Hant.png', fullPage: true });
+  await chooseLanguage(page, 'zh-Hans');
+  await expect(page.getByTestId('dashboard-revenue')).toContainText('已过账销售收入');
+  await page.screenshot({ path: '../qa/BI/screenshots/7.23-ready-dark-zh-Hans.png', fullPage: true });
+  await chooseLanguage(page, 'en');
+  await expect(page.getByTestId('dashboard-revenue')).toContainText('Posted sales revenue');
+  await page.screenshot({ path: '../qa/BI/screenshots/7.23-ready-dark-en.png', fullPage: true });
+});
+
+test('BI-KPI-FI-UI-002 one source failure does not erase the other saved card', async ({ page, pageErrors }) => {
+  pageErrors.allow(/status of 422/);
+  await page.route('**/api/v1/bi/dashboard/**', route => route.request().url().includes('/revenue?')
+    ? route.fulfill({ status: 422, json: { errorCode: 'FI.REVENUE.SOURCE_INCOMPLETE' } })
+    : route.fulfill({ json: { key: 'openAr', amount: '0', currency: 'TWD', manifestId: 2,
+      capturedAt: '2026-12-03T09:01:00+08:00', expiresAt: '2026-12-03T09:10:00+08:00', sourceCount: 0 } }));
+  await page.goto('/bi/dashboard');
+  await page.locator('input[name="from"]').fill('2026-12-01');
+  await page.locator('input[name="through"]').fill('2026-12-03');
+  await page.getByRole('button', { name: '查詢指標' }).click();
+  await expect(page.getByTestId('dashboard-revenue')).toContainText('已過帳來源資料不完整');
+  await expect(page.getByTestId('open-ar-value')).toHaveText('TWD 0');
+  await page.screenshot({ path: '../qa/BI/screenshots/7.23-partial-light-zh-Hant.png', fullPage: true });
+  await chooseTheme(page, 'dark');
+  await page.screenshot({ path: '../qa/BI/screenshots/7.23-partial-dark-zh-Hant.png', fullPage: true });
+});

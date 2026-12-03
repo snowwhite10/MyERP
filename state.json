@@ -4,9 +4,9 @@
     "status":  "IN_PROGRESS",
     "phase":  "P1",
     "currentModule":  "FI",
-    "currentWorkUnit":  "WU-FI-008c6",
+    "currentWorkUnit":  "WU-BI-003b1",
     "lastCompletedWorkUnit":  "WU-FI-008c6",
-    "nextAction":  "執行 WU-BI-003b1：只用已完成 FI 003a3b/003a3c owner 固定來源實作 BI 已過帳收入與開放 AR 兩張真實 KPI 的受權 HTTP 與三語亮暗卡；先讀 BI 003d 需求／情境及 FI Contracts，分配 REQ_IO_A7，測試先行並驗畫面與已保存來源。SD 003a1/003a2 的 deferred 驗證與 FI 006a1/007a1 等不得單獨挑選或作為本單元依賴。",
+    "nextAction":  "續做同一 WU-BI-003b1：現有 BI/FI 雙權限端點、三語卡、REQ_IO_A7.23 與 E2E 已提交。先加真實 FI SQL／受權 HTTP 測試（匿名、BI/FI 權限、跨公司、manifest 重讀／過期、已保存收入及 AR 金額／審計不變），再補 UI 400/409/500/逾時、公司／權限切換晚到回應與空／無權限亮暗截圖；全量後端既有 BI-SD currency GROUP BY／500 屬 WU-BI-002a4p2c，先核對其 deferred 記錄，不在本單元改 SD。完成後才標記 003b1 DONE。",
     "modules":  {
                     "SYS":  "DONE",
                     "MD":  "DONE",
@@ -324,5 +324,5 @@
                      "consecutiveRoundsWithoutIdea":  0
                  },
     "lastSuccessfulPush":  "2026-12-03T21:06:59+08:00",
-    "updatedAt":  "2026-12-03T21:06:59+08:00"
+    "updatedAt":  "2026-12-03T21:24:40+08:00"
 }

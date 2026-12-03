@@ -251,6 +251,19 @@ The E2E and UI assertions in BI-OPS-002,007–21 remain TODO until WU-BI-002c. E
 
 ## WU-BI-003d dashboard scenarios (design; product tests TODO)
 
+WU-BI-003b1 FI delivery scenario register (2026-12-03T21:16:42+08:00). The existing BI-KPI-001/003/005–017 remain cross-owner acceptance cases; this slice covers only FI and leaves SD/INV rows pending. U = offline unit, I = real SQL/HTTP, E = Playwright.
+
+| ID | Class | Scenario and assertion | Level | Requirement | Status |
+|---|---|---|---|---|---|
+| BI-KPI-FI-UI-001 | Normal | Revenue and AR cards match independently saved FI manifest amounts, currency, dates and cutoffs; prior revenue uses equal-length interval, prior AR uses day before From; three languages and light/dark. | U,E | REQ_F4117.6.1/.3 | PASS: controller 2/2, E2E 1/1 |
+| BI-KPI-FI-UI-002 | Partial/empty | FI revenue incomplete remains a named error while a genuine zero AR manifest stays visible; no success toast. | E | REQ_F4117.6.1/.3 | PASS: E2E 1/1 |
+| BI-KPI-FI-UI-003 | Boundary | Empty/reversed/overlong interval is rejected; exact decimal string and negative amount survive; leap/day/year boundaries use calendar days. | U,E | REQ_F4117.6.1/.3 | PARTIAL: owner rules and UI interval; boundary E2E pending |
+| BI-KPI-FI-UI-004 | Duplicate/conflict | Backdated FI commit does not change old manifest; changed filter, expired or tampered manifest is rejected on re-read. | I | REQ_F4117.6.1/.3 | FI owner SQL tests completed; BI real HTTP pending resource gate |
+| BI-KPI-FI-UI-005 | Permission/state/relation | Anonymous, absent BI or FI grant, changed company/role/scope cannot reuse a value; only Posted FI evidence counts; historical deleted reference stays in manifest. | I,E | REQ_F4117.6.1/.3 | PARTIAL: controller permission attributes and owner SQL; HTTP/E2E pending |
+| BI-KPI-FI-UI-006 | Error | 400/409/422/500 with traceId, timeout and network failure show translated reason and allow retry, independently per card. | E | REQ_F4117.6.1/.3 | PARTIAL: 422 E2E; other responses pending |
+| BI-KPI-FI-UI-007 | Read/audit | Repeated manifest reads leave FI/GL/AR/business audit rows and versions unchanged. | I | REQ_F4117.6.1/.3 | Owner SQL coverage; BI real HTTP pending |
+| BI-KPI-FI-UI-008 | File | No upload/export exists for these cards. | - | REQ_F4117.6.1/.3 | N/A |
+
 `myerp-test-scenarios` normal, boundary, duplicate/conflict, partial, permission, state, relation, error and file categories are covered below. U=unit, I=real SQL plus authorised HTTP, E=Playwright. Each E test compares visible value, unit, severity and cutoff with an independently authorised owner read of the same manifest; reads must leave saved rows and business audit unchanged. Implementation writes failing product tests first.
 
 | ID | Class | Scenario and assertion | Level | Requirement | Status |

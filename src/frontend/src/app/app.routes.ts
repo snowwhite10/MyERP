@@ -1,6 +1,6 @@
 import { Routes } from '@angular/router';
 import { authGuard, changePasswordGuard, guestGuard } from './core/auth/auth.guard';
-import { authorizationGuard } from './core/auth/permission.service';
+import { authorizationGuard, permissionGuard } from './core/auth/permission.service';
 import { i18nScopeGuard } from './core/i18n/i18n-scope.service';
 import { MainLayout } from './layout/main-layout/main-layout';
 
@@ -39,6 +39,12 @@ export const routes: Routes = [
         pathMatch: 'full',
         title: 'MyERP',
         loadComponent: () => import('./pages/home/home.page').then((m) => m.HomePage),
+      },
+      {
+        path: 'bi/dashboard',
+        title: 'MyERP',
+        canActivate: [permissionGuard('BI.DASHBOARD.VIEW')],
+        loadComponent: () => import('./pages/home/finance-dashboard.page').then((m) => m.FinanceDashboardPage),
       },
       {
         path: 'sys',

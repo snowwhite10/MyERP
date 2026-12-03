@@ -6,5 +6,6 @@
     <ProjectReference Include="..\MyERP.Modules.Reporting.Contracts\MyERP.Modules.Reporting.Contracts.csproj" />
     <ProjectReference Include="..\MyERP.Modules.Purchasing.Contracts\MyERP.Modules.Purchasing.Contracts.csproj" />
     <ProjectReference Include="..\MyERP.Modules.Sales.Contracts\MyERP.Modules.Sales.Contracts.csproj" />
+    <ProjectReference Include="..\MyERP.Modules.Finance.Contracts\MyERP.Modules.Finance.Contracts.csproj" />
   </ItemGroup>
 </Project>

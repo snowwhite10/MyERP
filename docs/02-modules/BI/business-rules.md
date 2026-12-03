@@ -55,6 +55,8 @@ Traceability: 7.1.1–4 → BR-BI-012–13,017–19; 7.2.1–4 → 012,014,017�
 
 ## WU-BI-003d dashboard rules (design only)
 
+WU-BI-003b1: BI reads FI only through `IFinanceRevenueSource` and `IFinanceOpenArSource`; it neither queries FI tables nor calculates accounting amounts. The two cards and their prior comparisons make independent owner captures. The page never converts the decimal amount to a JavaScript number. On changed company, date or FI grant it clears prior values; current and prior failures have separate translated reasons. A valid empty owner manifest is a zero with source count zero. The owner is the source of truth for scope, cutoff, expiry and incomplete evidence.
+
 - BR-BI-020: BI requests each KPI from its owner Application/Contracts read interface. FI owns Posted revenue and open AR, SD owns first-approved order identity, INV owns Posted stock and safety thresholds. BI applies card VIEW permission; each owner independently rechecks source permission, company and SYS scope. Missing owner/source returns a named unavailable state.
 - BR-BI-021: Each owner returns a durable committed, filter-bound source manifest for the current interval and its comparison interval or as-of day. Backdated commits cannot enter an existing result; a new request may see them. Every card labels its own cutoff. Cross-owner cards are not an atomic snapshot.
 - BR-BI-022: Revenue is net FI Posted sales invoice revenue less FI Posted sales credit revenue in base currency; tax, receipts and non-sales journals are excluded. FI supplies the saved accounting classification and exact decimal total. Order count uses distinct SD first approval IDs, excluding Draft, Pending, Rejected and Void. Reapproval is not a second order.

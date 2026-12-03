@@ -10,4 +10,18 @@ SRS 4.4 and 4.5 and SDS 4.2 will use the same interface order. The actual field 
 
 WU-BI-003d reserves a future Dashboard Interface after the existing BlueWhale report interface order. Each card will show metric title, unit, interval or as-of date, owner cutoff, current and prior values, comparison explanation, source status and retry/disabled reason. Different owner cutoffs remain visible; an unavailable card never displays the current static home-page demonstration number as live data. Three languages, light/dark themes and actual `REQ_IO_A7` field IDs belong to the page implementation unit.
 
+### 7.23 Finance Dashboard View Interface (WU-BI-003b1)
+
+| Interface No. | Interface | Related REQ_F |
+|---|---|---|
+| 7.23 | Finance Dashboard View Interface | REQ_F4117.6.1, REQ_F4117.6.3 |
+
+| Requirement ID | Item | Description | Purpose | Format | Valid Range | Related I/O | Author | Related REQ_F |
+|---|---|---|---|---|---|---|---|---|
+| REQ_IO_A7.23.1 | From (Date Picker) | Inclusive revenue start and prior-balance boundary. | Select KPI period. | yyyy-MM-dd | 1–366 days with Through | REQ_IO_A7.23.2 | Developer | REQ_F4117.6.1, REQ_F4117.6.3 |
+| REQ_IO_A7.23.2 | Through (Date Picker) | Inclusive revenue end and open AR as-of date. | Select KPI cutoff date. | yyyy-MM-dd | Through >= From | REQ_IO_A7.23.1 | Developer | REQ_F4117.6.1, REQ_F4117.6.3 |
+| REQ_IO_A7.23.3 | Load metrics (Button) | Captures current and prior FI sources independently. | Request authorised source sets. | Button | BI and FI VIEW grants | REQ_IO_A7.23.1, REQ_IO_A7.23.2 | Developer | REQ_F4117.6.1, REQ_F4117.6.3 |
+| REQ_IO_A7.23.4 | Posted revenue (Card) | Current and prior exact base currency, dates, cutoff, source count or named error. | View Posted sales net revenue. | Decimal text | Signed saved FI amount | REQ_IO_A7.23.3 | Developer | REQ_F4117.6.1 |
+| REQ_IO_A7.23.5 | Open AR (Card) | Current and prior as-of balance, currency, cutoff, source count or named error. | View open receivables. | Decimal text | Signed saved FI amount | REQ_IO_A7.23.3 | Developer | REQ_F4117.6.3 |
+
 WU-BI-004d reserves Comparison View Interface, Report Drill View Interface, Report Schedule Edit Interface and Scheduled Run View Interface after the report and dashboard interfaces in SRS 4.4/4.5 and SDS 4.2, in that order. Comparison shows both periods, units and independent owner cutoffs; percentage is visibly undefined at zero denominator. Drill shows the selected group, source identity, sum reconciliation and the original cutoff. Schedule edit shows recipient, bounded filters, local time, time zone, cadence, next run and pause/edit reason. Run view distinguishes queued/running/completed/empty/skipped/failed/expired, includes per-occurrence reason and only enables download after fresh authority check. Zero or partial completion never uses a success message. Three languages, light/dark and actual `REQ_IO_A7` field IDs belong to implementation units; no screen is claimed here.

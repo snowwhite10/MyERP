@@ -1,5 +1,6 @@
 {
   "menu": {
+    "financeDashboard": "Finance dashboard",
     "home": "Home",
     "sales": "Sales",
     "salesQuotations": "Sales quotations",
@@ -88,6 +89,17 @@
     "changePassword": "Change password",
     "personalSettings": "Personal settings",
     "notifications": "Notifications"
+  },
+  "dashboard": {
+    "title": "Finance dashboard",
+    "independent": "Each metric has its own committed source and cutoff; cutoff times may differ.",
+    "from": "From", "through": "Through", "refresh": "Load metrics",
+    "invalidDates": "Enter a valid date range of 1 to 366 days.",
+    "revenue": "Posted sales revenue", "openAr": "Open receivables",
+    "loading": "Loading…", "interval": "Current interval", "asOf": "As of",
+    "priorInterval": "Prior interval", "priorAsOf": "Prior as of", "priorValue": "Prior amount",
+    "priorUnavailable": "Prior source unavailable", "cutoff": "Source cutoff", "sourceCount": "Source rows",
+    "denied": "You do not have permission to view these finance sources.", "expired": "The saved source has expired. Load the metrics again.", "incomplete": "Committed source data is incomplete. Ask an administrator to investigate."
   },
   "home": {
     "title": "Home",
