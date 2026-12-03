@@ -1,5 +1,13 @@
 # FI optimization log
 
+## 2026-12-04T07:30:02+08:00 — WU-FI-009a2 owner Snapshot checkpoint
+
+| 問題 | 原因 | 修改 | 效果 |
+|---|---|---|---|
+| Internal source reader and manifest store had no current authority boundary or one-transaction owner. | A caller could save fixture rows outside the verified SQL Snapshot, or reuse a saved digest after grant revocation. | Added `FiCustomerStatementOwner` with current SYS grant and Company scope, MD customer visibility, same-Snapshot read/save, and per-read authorization, range, expiry and digest checks. | Real SQL verifies two-connection Posted invoice capture, old-set stability and page running balance after later inserts; no public route is exposed. |
+
+Review: FI reads only FI-owned GL/AR tables and calls MD through `ICustomerLabels`. The internal service does not mutate GL/AR, and the manifest is immutable. Architecture tests initially failed 2/2446 because the fixed permission seed expectation omitted the new AR code; the expected catalogue and scoped DI assertion were updated, then 2446/2446 passed. Page offset arithmetic was widened to `long` so a very large page number cannot wrap to an earlier page. Remaining work is an actual in-flight out-of-order commit test, explicit narrower-scope and actor-role changes, export/BI contract, larger-source bounded memory review and full regression. Do not close 009a2 on this checkpoint.
+
 ## 2026-12-04T07:23:19+08:00 — WU-FI-009a2 reader boundary checkpoint
 
 | Finding | Cause | Change | Effect |

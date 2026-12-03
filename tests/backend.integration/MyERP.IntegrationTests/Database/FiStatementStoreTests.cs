@@ -4,11 +4,74 @@ using MyERP.Modules.Finance.Application;
 using MyERP.Modules.Finance.Infrastructure;
 using MyERP.Shared.Errors;
 using MyERP.Shared.Infrastructure.Persistence;
+using MyERP.Modules.MasterData.Contracts;
+using MyERP.Shared.Security;
+using Moq;
 
 namespace MyERP.IntegrationTests.Database;
 
 public sealed class FiStatementStoreTests(TestDatabase database)
 {
+    [Fact]
+    public async Task FI_STMT_008_OwnerCaptureFreezesPostedRowsAcrossTwoConnections()
+    {
+        var token = TestContext.Current.CancellationToken;
+        var companyId = TestCompanies.Next();
+        var firstDay = new DateOnly(2026, 12, 1);
+        var secondDay = firstDay.AddDays(1);
+        await using var firstDb = NewSourceDb(companyId);
+        await using var secondDb = NewSourceDb(companyId);
+        await AddInvoiceAsync(firstDb, companyId, 42, 98001, firstDay, 100m, token);
+        var current = new FixedCompany(companyId);
+        var auth = new Mock<ICurrentAuthorization>();
+        auth.Setup(x => x.GetAsync(It.IsAny<CancellationToken>())).ReturnsAsync(
+            new UserCompanyAuthorization(7, companyId, null, null, false,
+                new Dictionary<string, DataScope> { [FiCustomerStatementOwner.ViewPermission] = DataScope.Company }));
+        var labels = new Mock<ICustomerLabels>();
+        labels.Setup(x => x.GetLabelsAsync(It.IsAny<IReadOnlyCollection<long>>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new Dictionary<long, CustomerLabel> { [42] = new(42, "C42", "Customer 42", true, false) });
+        var currencies = new Mock<ICurrencyLookup>();
+        currencies.Setup(x => x.GetBaseCurrencyAsync(It.IsAny<CancellationToken>())).ReturnsAsync(
+            new CurrencyInfo("CNY", "Yuan", null, 2, true, true));
+        var clock = new FixedClock(new DateTime(2026, 12, 4, 8, 0, 0));
+        var first = new FiCustomerStatementOwner(firstDb, current, auth.Object, labels.Object,
+            currencies.Object, clock);
+        var second = new FiCustomerStatementOwner(secondDb, current, auth.Object, labels.Object,
+            currencies.Object, clock);
+        var old = await first.CaptureAsync(42, secondDay, secondDay, token);
+        Assert.Equal(100m, old.Opening);
+        Assert.Empty(old.Lines);
+        await AddInvoiceAsync(secondDb, companyId, 42, 98002, secondDay, 25m, token);
+        var oldAgain = await second.ReadAsync(old.ManifestId, 42, secondDay, secondDay, 1, 1, token);
+        var fresh = await second.CaptureAsync(42, secondDay, secondDay, token);
+        Assert.Equal(100m, oldAgain.Opening);
+        Assert.Empty(oldAgain.Lines);
+        Assert.Equal(125m, fresh.Closing);
+        Assert.Single(fresh.Lines);
+        Assert.NotEqual(old.ManifestId, fresh.ManifestId);
+        await AddInvoiceAsync(firstDb, companyId, 42, 98003, secondDay, 5m, token);
+        var paged = await first.CaptureAsync(42, secondDay, secondDay, token);
+        var firstPage = await second.ReadAsync(paged.ManifestId, 42, secondDay, secondDay, 1, 1, token);
+        var secondPage = await second.ReadAsync(paged.ManifestId, 42, secondDay, secondDay, 2, 1, token);
+        Assert.Equal(2, firstPage.TotalLines);
+        Assert.Equal(2, secondPage.TotalLines);
+        Assert.Equal(125m, firstPage.Lines[0].RunningBalance);
+        Assert.Equal(130m, secondPage.Lines[0].RunningBalance);
+        Assert.Equal(130m, secondPage.Closing);
+        Assert.Equal(100m, (await first.ReadAsync(old.ManifestId, 42,
+            secondDay, secondDay, 2, 1, token)).Closing);
+        labels.Setup(x => x.GetLabelsAsync(It.IsAny<IReadOnlyCollection<long>>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new Dictionary<long, CustomerLabel>());
+        await Assert.ThrowsAsync<NotFoundException>(() => second.ReadAsync(
+            paged.ManifestId, 42, secondDay, secondDay, 1, 1, token));
+        labels.Setup(x => x.GetLabelsAsync(It.IsAny<IReadOnlyCollection<long>>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new Dictionary<long, CustomerLabel> { [42] = new(42, "C42", "Customer 42", true, false) });
+        auth.Setup(x => x.GetAsync(It.IsAny<CancellationToken>())).ReturnsAsync(
+            new UserCompanyAuthorization(7, companyId, null, null, false,
+                new Dictionary<string, DataScope>()));
+        await Assert.ThrowsAsync<ForbiddenException>(() => second.ReadAsync(
+            old.ManifestId, 42, secondDay, secondDay, 1, 1, token));
+    }
     [Fact]
     public async Task FI_STMT_015_ReaderRejectsPostedGlWithoutFiSource()
     {

@@ -267,6 +267,8 @@ WU-FI-009a2 source continuation (2026-12-04T07:15:44+08:00): FI-STMT-003/015 rea
 
 WU-FI-009a2 boundary continuation (2026-12-04T07:23:19+08:00): independent real SQL cases verify leap-day inclusive through-date classification, a foreign company's incomplete Posted GL cannot affect the current company, and separate missing FI source and missing Posted AR both reject. The current product reader remains internal; owner authorization, MD scope, same-Snapshot capture and real concurrent posting/paging are still required for acceptance.
 
+WU-FI-009a2 owner checkpoint (2026-12-04T07:30:02+08:00): FI now derives AR.STATEMENT.VIEW and company scope from current SYS authorization, resolves the current-company customer through MD labels, and saves the verified Posted source set in the same SQL Snapshot transaction. Manifest reads recheck current actor, scope digest, MD customer visibility, range and expiry before paging the saved set. Real SQL proves a later committed invoice does not change older pages and a fresh capture includes it. This is an internal owner, with no HTTP or BI contract. Actual in-flight out-of-order commit and export acceptance remain open.
+
 ## WU-FI-010d cash and bank book source (design only)
 
 BlueWhale Cash & Bank Report REQ_F4117.5.1 and interface 4.4.1.7.17 remain BI-owned. MD owns fund-account definitions (`REQ_DS43.125`), while FI owns posted cash movements and the accounting balance. This slice defines a read-only FI source contract and the boundary of a later external bank reconciliation. No table, endpoint, page or executable financial product test is delivered here.

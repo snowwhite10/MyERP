@@ -82,6 +82,7 @@ public sealed class FinanceModule : IErpModule
         services.AddScoped<SalesSourceReadService>();
         services.AddScoped<IFinanceRevenueSource, FinanceRevenueSource>();
         services.AddScoped<IFinanceOpenArSource, FinanceOpenArSource>();
+        services.AddScoped<FiCustomerStatementOwner>();
         services.AddScoped<PurchaseSourceReadService>();
         services.AddScoped<GlPeriodCommandService>();
         services.AddScoped<SalesInvoiceAccountMapService>();
@@ -129,6 +130,7 @@ public sealed class FinancePermissions : IPermissionDefinitionProvider
         new PermissionDefinition(SalesSourceReadService.ViewPermission, FinanceModuleContracts.ModuleCode),
         new PermissionDefinition(FinanceRevenueSource.ViewPermission, FinanceModuleContracts.ModuleCode),
         new PermissionDefinition(FinanceOpenArSource.ViewPermission, FinanceModuleContracts.ModuleCode),
+        new PermissionDefinition(FiCustomerStatementOwner.ViewPermission, FinanceModuleContracts.ModuleCode),
         new PermissionDefinition(PurchaseSourceReadService.ViewPermission, FinanceModuleContracts.ModuleCode),
         new PermissionDefinition(SalesInvoiceAccountMapService.ViewPermission, FinanceModuleContracts.ModuleCode),
         new PermissionDefinition(SalesInvoiceAccountMapService.EditPermission, FinanceModuleContracts.ModuleCode),
