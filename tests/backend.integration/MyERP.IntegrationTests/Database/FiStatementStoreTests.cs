@@ -10,6 +10,96 @@ namespace MyERP.IntegrationTests.Database;
 public sealed class FiStatementStoreTests(TestDatabase database)
 {
     [Fact]
+    public async Task FI_STMT_015_ReaderRejectsPostedGlWithoutFiSource()
+    {
+        var token = TestContext.Current.CancellationToken;
+        var companyId = TestCompanies.Next();
+        var day = new DateOnly(2026, 12, 3);
+        await using var db = NewSourceDb(companyId);
+        var period = new GlPeriod { CompanyId = companyId, StartDate = day, EndDate = day,
+            CreatedAt = day.ToDateTime(TimeOnly.MinValue), CreatedBy = 7, Version = 1 };
+        var key = new GlSourceKey { CompanyId = companyId, SourceModule = "SD",
+            SourceType = "Invoice", SourceId = 7001, SourceVersion = 1,
+            Fingerprint = "missing-source", CreatedAt = day.ToDateTime(TimeOnly.MinValue),
+            CreatedBy = 7, Version = 1 };
+        db.Set<GlPeriod>().Add(period);
+        db.Set<GlSourceKey>().Add(key);
+        await db.SaveChangesAsync(token);
+        db.Set<GlJournal>().Add(new GlJournal { CompanyId = companyId, PeriodId = period.Id,
+            SourceKeyId = key.Id, BusinessDate = day, BaseCurrency = "CNY",
+            TotalDebit = 1m, TotalCredit = 1m,
+            CreatedAt = day.ToDateTime(TimeOnly.MinValue), CreatedBy = 7, Version = 1 });
+        await db.SaveChangesAsync(token);
+        await using var tx = await db.Database.BeginTransactionAsync(System.Data.IsolationLevel.Snapshot, token);
+        var error = await Assert.ThrowsAsync<BusinessRuleException>(() =>
+            new FiCustomerStatementSourceReader(db).ReadVerifiedAsync(companyId, 42, "CNY", day, token));
+        Assert.Equal("FI.STATEMENT.SOURCE_INCOMPLETE", error.ErrorCode);
+    }
+
+    [Fact]
+    public async Task FI_STMT_015_ReaderRejectsInvoiceWithoutPostedReceivable()
+    {
+        var token = TestContext.Current.CancellationToken;
+        var companyId = TestCompanies.Next();
+        var day = new DateOnly(2026, 12, 3);
+        await using var db = NewSourceDb(companyId);
+        await AddInvoiceAsync(db, companyId, 42, 7002, day, 9m, token);
+        var ar = await db.Set<PostedReceivable>().SingleAsync(x => x.SourceId == 7002, token);
+        db.Set<PostedReceivable>().Remove(ar);
+        await db.SaveChangesAsync(token);
+        await using var tx = await db.Database.BeginTransactionAsync(System.Data.IsolationLevel.Snapshot, token);
+        var error = await Assert.ThrowsAsync<BusinessRuleException>(() =>
+            new FiCustomerStatementSourceReader(db).ReadVerifiedAsync(companyId, 42, "CNY", day, token));
+        Assert.Equal("FI.STATEMENT.SOURCE_INCOMPLETE", error.ErrorCode);
+    }
+
+    [Fact]
+    public async Task FI_STMT_005_013_ReaderIsolatesCompanyAndIncludesOnlyThroughDate()
+    {
+        var token = TestContext.Current.CancellationToken;
+        var companyId = TestCompanies.Next();
+        var foreignCompanyId = TestCompanies.Next();
+        var firstDay = new DateOnly(2024, 2, 28);
+        var leapDay = firstDay.AddDays(1);
+        var nextDay = leapDay.AddDays(1);
+        await using var db = NewSourceDb(companyId);
+        await using var foreignDb = NewSourceDb(foreignCompanyId);
+        await AddInvoiceAsync(db, companyId, 42, 901, firstDay, 11m, token);
+        await AddInvoiceAsync(db, companyId, 42, 902, leapDay, 13m, token);
+        await AddInvoiceAsync(db, companyId, 42, 903, nextDay, 17m, token);
+        // The foreign company's Posted GL key has no AR source. It must not make this company's read fail.
+        var foreignKey = new GlSourceKey { CompanyId = foreignCompanyId, SourceModule = "SD",
+            SourceType = "Invoice", SourceId = 904, SourceVersion = 1,
+            Fingerprint = "foreign", CreatedAt = new DateTime(2024, 2, 29),
+            CreatedBy = 7, Version = 1 };
+        foreignDb.Set<GlSourceKey>().Add(foreignKey);
+        await foreignDb.SaveChangesAsync(token);
+        var foreignPeriod = new GlPeriod { CompanyId = foreignCompanyId,
+            StartDate = firstDay, EndDate = nextDay, CreatedAt = new DateTime(2024, 2, 29),
+            CreatedBy = 7, Version = 1 };
+        foreignDb.Set<GlPeriod>().Add(foreignPeriod);
+        await foreignDb.SaveChangesAsync(token);
+        foreignDb.Set<GlJournal>().Add(new GlJournal { CompanyId = foreignCompanyId,
+            PeriodId = foreignPeriod.Id, SourceKeyId = foreignKey.Id, BusinessDate = leapDay,
+            BaseCurrency = "CNY", TotalDebit = 1m, TotalCredit = 1m,
+            CreatedAt = new DateTime(2024, 2, 29), CreatedBy = 7, Version = 1 });
+        await foreignDb.SaveChangesAsync(token);
+
+        await using var tx = await db.Database.BeginTransactionAsync(System.Data.IsolationLevel.Snapshot, token);
+        var reader = new FiCustomerStatementSourceReader(db);
+        var beforeLeap = await reader.ReadVerifiedAsync(companyId, 42, "CNY", firstDay, token);
+        var onLeap = await reader.ReadVerifiedAsync(companyId, 42, "CNY", leapDay, token);
+        var afterLeap = await reader.ReadVerifiedAsync(companyId, 42, "CNY", nextDay, token);
+        Assert.Equal([901L], beforeLeap.Select(x => x.SourceId));
+        Assert.Equal([901L, 902L], onLeap.OrderBy(x => x.BusinessDate).Select(x => x.SourceId));
+        Assert.Equal([901L, 902L, 903L], afterLeap.OrderBy(x => x.BusinessDate).Select(x => x.SourceId));
+        Assert.Equal(11m, FiStatementRules.Calculate(companyId, 42, "CNY", leapDay,
+            leapDay, onLeap).Opening);
+        Assert.Equal(24m, FiStatementRules.Calculate(companyId, 42, "CNY", leapDay,
+            leapDay, onLeap).Closing);
+    }
+
+    [Fact]
     public async Task FI_STMT_001_014_015_PostedInvoiceRequiresGlAndUnappliedReceiptIsExcluded()
     {
         var token = TestContext.Current.CancellationToken;
@@ -235,4 +325,47 @@ public sealed class FiStatementStoreTests(TestDatabase database)
         new DbContextOptionsBuilder<MyErpDbContext>()
             .UseMyErpSqlServer(database.ConnectionString).Options,
         [new FiStatementManifestDbModel()], new FixedCompany(companyId));
+
+    private MyErpDbContext NewSourceDb(long companyId) => new(
+        new DbContextOptionsBuilder<MyErpDbContext>()
+            .UseMyErpSqlServer(database.ConnectionString).Options,
+        [new FiStatementManifestDbModel(), new CustomerCreditDbModel(), new SalesSourceDbModel(),
+            new CollectionDbModel(), new GlPeriodDbModel(), new GlJournalDbModel()],
+        new FixedCompany(companyId));
+
+    private static async Task AddInvoiceAsync(MyErpDbContext db, long companyId,
+        long customerId, long sourceId, DateOnly day, decimal amount, CancellationToken token)
+    {
+        var now = day.ToDateTime(new TimeOnly(12, 0));
+        var period = new GlPeriod { CompanyId = companyId, StartDate = day, EndDate = day,
+            CreatedAt = now, CreatedBy = 7, Version = 1 };
+        db.Set<GlPeriod>().Add(period);
+        var key = new GlSourceKey { CompanyId = companyId, SourceModule = "SD",
+            SourceType = "Invoice", SourceId = sourceId, SourceVersion = 1,
+            Fingerprint = $"invoice-{sourceId}", CreatedAt = now, CreatedBy = 7, Version = 1 };
+        db.Set<GlSourceKey>().Add(key);
+        if (!await db.Set<CreditKey>().AnyAsync(x => x.CompanyId == companyId
+            && x.CustomerId == customerId, token))
+            db.Set<CreditKey>().Add(new CreditKey { CompanyId = companyId,
+                CustomerId = customerId, CreatedAt = now, CreatedBy = 7, Version = 1 });
+        await db.SaveChangesAsync(token);
+        var journal = new GlJournal { CompanyId = companyId, PeriodId = period.Id,
+            SourceKeyId = key.Id, BusinessDate = day, BaseCurrency = "CNY",
+            TotalDebit = amount, TotalCredit = amount, CreatedAt = now,
+            CreatedBy = 7, Version = 1 };
+        db.Set<GlJournal>().Add(journal);
+        await db.SaveChangesAsync(token);
+        db.Set<SalesSource>().Add(new SalesSource { CompanyId = companyId,
+            CustomerId = customerId, SourceType = SalesSourceType.Invoice,
+            SourceId = sourceId, SourceVersion = 1, Fingerprint = key.Fingerprint,
+            GlJournalId = journal.Id, BusinessDate = day, Currency = "CNY",
+            BaseCurrency = "CNY", ExchangeRate = 1m, NetAmount = amount,
+            GrossAmount = amount, BaseNetAmount = amount, BaseGrossAmount = amount,
+            CreatedAt = now, CreatedBy = 7, Version = 1 });
+        db.Set<PostedReceivable>().Add(new PostedReceivable { CompanyId = companyId,
+            CustomerId = customerId, SourceType = "Invoice", SourceId = sourceId,
+            BaseCurrency = "CNY", OriginalBaseAmount = amount, OpenBaseAmount = amount,
+            PostingDate = day, CreatedAt = now, CreatedBy = 7, Version = 1 });
+        await db.SaveChangesAsync(token);
+    }
 }

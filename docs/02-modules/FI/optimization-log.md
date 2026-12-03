@@ -1,5 +1,14 @@
 # FI optimization log
 
+## 2026-12-04T07:23:19+08:00 — WU-FI-009a2 reader boundary checkpoint
+
+| Finding | Cause | Change | Effect |
+|---|---|---|---|
+| Existing SQL source coverage combined several business movements in one case and did not independently prove company or date isolation. | A combined fixture can conceal a source completeness error behind a later failure. | Added isolated real SQL cases for Feb 28/29/Mar 1, foreign-company incomplete Posted GL, missing FI source and missing Posted AR. | Five `FiStatementStoreTests` pass; through-date opening and closing use only eligible committed rows. |
+| The new date fixture initially failed before reaching the reader. | It inserted one unique customer credit key per invoice. | Reused the existing key when seeding additional invoices for the same customer. | Fixture now exercises the intended SQL reader path. |
+
+Review: this checkpoint changes tests and traceability only. The reader still scans company-wide keys and journals; owner authorization, bounded source access, same-Snapshot manifest save and two-connection posting remain before product acceptance. Debug solution build has zero warnings and errors.
+
 ## 2026-12-04T02:58:51+08:00 — WU-FI-009a2 manifest codec checkpoint
 
 | Finding | Cause | Change | Effect |
