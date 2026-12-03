@@ -1,5 +1,11 @@
 # SD optimization log
 
+## WU-P0-E2E-TYPECHECK — 2026-12-03T12:46:37+08:00
+
+| Finding | Cause | Change | Effect |
+|---|---|---|---|
+| The outbound edit mock required a forced cast when a Serial line replaced a Lot line. | The baseline literal inferred `lotNo` as always a string and `serialNo` as always null. | Model both tracking fields as nullable in the mock and add tracking modes to the two lines. | The Lot/Serial payload and exact PUT assertions are retained; global TypeScript check passes. |
+
 ## WU-P0-E2E-FLAKE-EXPORT — 2026-12-03T12:14:54+08:00
 
 | Finding | Cause | Change | Effect |

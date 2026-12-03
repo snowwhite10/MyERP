@@ -15,10 +15,10 @@ const saved = (status = 'Draft', version = 3, quantity1: number = 2, warehouse1 
   orderDocumentNo: 'SO-0081', customerId: 7, customerCode: 'C-7', customerName: 'Saved customer', businessDate: '2026-11-21', status,
   remark: null, approvalInstanceId: null, postedAt: null, version, approvalHistory: [], lines: [
     { id: 71, lineNo: 1, orderLineId: 91, orderLineNo: 1, itemId: 9, itemCode: 'ITEM-9', itemName: 'Lot item', warehouseId: warehouse1,
-      locationId: warehouse1 === 4 ? 12 : null, quantity: quantity1, tracking: [{ seqNo: 1, lotNo: 'LOT-A', serialNo: null, quantity: 1.5 }],
+      locationId: warehouse1 === 4 ? 12 : null, quantity: quantity1, tracking: [{ seqNo: 1, lotNo: 'LOT-A', serialNo: null, quantity: 1.5 }] as { seqNo: number; lotNo: string | null; serialNo: string | null; quantity: number }[],
       invMovementId: null },
     { id: 72, lineNo: 2, orderLineId: 93, orderLineNo: 3, itemId: 11, itemCode: 'ITEM-11', itemName: 'Plain item', warehouseId: 4,
-      locationId: null, quantity: 2, tracking: [], invMovementId: null }] });
+      locationId: null, quantity: 2, tracking: [] as { seqNo: number; lotNo: string | null; serialNo: string | null; quantity: number }[], invMovementId: null }] });
 const summary = (status: string) => ({ items: [{ id: 61, documentNo: 'DH-0061', orderId: 81, orderDocumentNo: 'SO-0081', customerId: 7,
   customerName: 'Saved customer', businessDate: '2026-11-21', status, lineCount: 2, totalQuantity: 4, version: 3 }], totalCount: 1, page: 1, pageSize: 20 });
 
@@ -154,10 +154,10 @@ test('SD-DEL-ED-034 a Lot line and a Serial line are edited with typed picks, in
   // WU-SD-004c2b2b1 (ADR-151): trackingMode from the saved line decides the editor; no MD.ITEM.VIEW needed.
   const tracked = (version: number, lots: { lotNo: string; quantity: number }[], serials: string[]) => {
     const value = saved('Draft', version);
-    value.lines[0] = { ...value.lines[0], trackingMode: 'Lot',
-      tracking: lots.map((lot, i) => ({ seqNo: i + 1, lotNo: lot.lotNo, serialNo: null, quantity: lot.quantity })) } as typeof value.lines[0];
-    value.lines[1] = { ...value.lines[1], trackingMode: 'Serial',
-      tracking: serials.map((serialNo, i) => ({ seqNo: i + 1, lotNo: null, serialNo, quantity: 1 })) } as typeof value.lines[1];
+    Object.assign(value.lines[0], { trackingMode: 'Lot',
+      tracking: lots.map((lot, i) => ({ seqNo: i + 1, lotNo: lot.lotNo, serialNo: null, quantity: lot.quantity })) });
+    Object.assign(value.lines[1], { trackingMode: 'Serial',
+      tracking: serials.map((serialNo, i) => ({ seqNo: i + 1, lotNo: null, serialNo, quantity: 1 })) });
     return value;
   };
   let current = tracked(3, [{ lotNo: 'LOT-A', quantity: 1.5 }], []);

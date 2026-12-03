@@ -4,9 +4,9 @@
     "status":  "IN_PROGRESS",
     "phase":  "P1",
     "currentModule":  "P0",
-    "currentWorkUnit":  "WU-P0-E2E-FLAKE-EXPORT",
-    "lastCompletedWorkUnit":  "WU-P0-E2E-FLAKE-EXPORT",
-    "nextAction":  "下輪選 WU-P0-E2E-TYPECHECK：先以全域 npm run typecheck 現有錯誤為紅燈，逐個修復 FI 收入來源、PUR 訂單／請購／詢價及 SD 出貨編輯 E2E 型別，不削弱斷言；再跑 typecheck 與相關 E2E。第一期 WU-FI-006b 仍依賴 006a2～006a4，006a1 SQL 已 deferred，不得單獨挑補驗。",
+    "currentWorkUnit":  "WU-P0-E2E-TYPECHECK",
+    "lastCompletedWorkUnit":  "WU-P0-E2E-TYPECHECK",
+    "nextAction":  "下輪選 P2 WU-SYS-NUMSEQ-LOCK：先讀 ADR-138 和現有 NumberGenerator 跨公司雙連線測試，跑一次 SQL 記憶體守衛；PASS 才重現並修正 MERGE HOLDLOCK 跨公司互鎖，保留同鍵序列化及全量測試。若守衛 DEFER，按資源規則記錄後改選獨立低資源 WU-FI-SRC-URL（6.31 篩選／分頁／明細 URL 同步）。已 deferred 的驗證不得單獨挑選。",
     "modules":  {
                     "SYS":  "DONE",
                     "MD":  "DONE",
@@ -282,5 +282,5 @@
                      "consecutiveRoundsWithoutIdea":  0
                  },
     "lastSuccessfulPush":  "2026-12-03T12:42:15+08:00",
-    "updatedAt":  "2026-12-03T12:42:15+08:00"
+    "updatedAt":  "2026-12-03T12:48:35+08:00"
 }

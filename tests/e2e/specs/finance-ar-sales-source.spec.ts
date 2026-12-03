@@ -12,7 +12,7 @@ const credit = { ...invoice, id: 14, sourceType: 'Return', sourceId: 11, grossAm
 const allocation = { id: 31, creditSourceId: 14, receivableId: 7, originalSourceId: 9,
   invoiceLineId: 18, quantity: 1, grossAmount: 105, baseGrossAmount: 105 };
 const saved = [invoice, credit];
-const detail = (source: typeof invoice) => ({ source, netAmount: source.id === 12 ? 400 : 100,
+const detail = (source: (typeof saved)[number]) => ({ source, netAmount: source.id === 12 ? 400 : 100,
   taxAmount: source.id === 12 ? 20 : 5, baseNetAmount: source.id === 12 ? 400 : 100,
   baseTaxAmount: source.id === 12 ? 20 : 5, exchangeRate: 1, allocations: [allocation] });
 

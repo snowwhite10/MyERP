@@ -1,5 +1,7 @@
 # 進度總覽
 
+- 2026-12-03T12:48:35+08:00 WU-P0-E2E-TYPECHECK 完成：全域 E2E `npm run typecheck` 先紅，FI 來源 nullable 欄位、PUR 訂單寬泛字典型別、請購／詢價回呼保存狀態與 SD Lot／Serial mock 推斷各自修正；型別檢查轉綠，五份受影響的模擬 Playwright 規格 41/41 通過，原有畫面與保存資料斷言保留。截圖只是測試重產生而還原，無產品程式碼變更。下輪按 P2 優先處理獨立的 WU-SYS-NUMSEQ-LOCK；若 SQL 記憶體守衛 DEFER，記錄並改選不依賴 SQL 的 WU-FI-SRC-URL，已列延後驗證不單獨補驗。
+
 - 2026-12-03T12:41:08+08:00 WU-P0-E2E-FLAKE-EXPORT 完成，後端全量驗證 SKIP：歷史重現紀錄顯示 `SD-ORDER-EXPORT-UI-007` 在四種 HTTP 錯誤、三語與亮暗截圖共用 30 秒時限時，通常耗時 27.6–29.4 秒，曾於全量及 4-worker 重複執行逾時。拆成四個獨立案例後保留原斷言，並加無下載檢查；定向 12/12（每例 7.6–9.1 秒）、整檔 10/10、最終補充斷言 4/4；模擬 E2E 全量 774 通過／66 略過（19 分鐘），前端單元 1478/1478。全域 E2E typecheck 仍有 FI／PUR／SD 出貨規格的既有錯誤，已列 WU-P0-E2E-TYPECHECK。SQL 守衛一次 PASS（4.039／4.036／4.044 GiB），但後端全量整合測試中可用實體記憶體降至 2.426 GiB，依規則停止並列 deferredVerifications；DocGen／Shared／Architecture 已通過。下輪做獨立低資源 WU-P0-E2E-TYPECHECK，第一期 FI-006b 仍待 006a2～006a4 完成，不得單獨挑延後驗證。
 
 - 2026-12-03T12:05:22+08:00 WU-P0-HEADER-EN-768 完成：共用頂列在 900 px 以下收合語言、帳號與本人操作文字，修改密碼／個人設定改具三語無障礙名稱及 tooltip 的圖示連結，公司選擇可收縮；768 px 英文 E2E 先紅後綠 1/1，頁面無橫向溢出且所有操作入口在視口內。亮暗與三語五張截圖逐張審查無新 P1／P2 問題；前端全量 1478/1478、production E2E 建置、`git diff --check` 通過。下輪按資源預檢優先做 WU-FI-006b；低資源選 WU-P0-E2E-FLAKE-EXPORT。

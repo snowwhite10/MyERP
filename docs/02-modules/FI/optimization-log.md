@@ -1,5 +1,11 @@
 # FI optimization log
 
+## WU-P0-E2E-TYPECHECK — 2026-12-03T12:46:37+08:00
+
+| Finding | Cause | Change | Effect |
+|---|---|---|---|
+| Global E2E TypeScript check rejected the return source mock. | The detail helper accepted only the invoice shape, whose receivable fields are non-null. | Type the helper from the saved invoice/return collection. | Both committed source shapes remain valid, and the existing UI and API assertions are unchanged. |
+
 ## WU-BI-003a3c open AR owner review — 2026-12-02T21:05:55+08:00
 
 - Finding: current `ar_posted_receivable.open_base_amount` is mutable and cannot answer an old as-of date. Change: calculate saved original base gross less credit and collection allocations dated at or before the requested day from one Snapshot, then persist the exact set. Effect: later backdated postings appear only in a new capture; the old manifest remains stable.

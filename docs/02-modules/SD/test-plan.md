@@ -1,5 +1,9 @@
 # SD test plan — WU-SD-000 baseline
 
+## WU-P0-E2E-TYPECHECK（2026-12-03T12:46:37+08:00）
+
+Existing `SD-DEL-ED-030～035` normal, boundary, conflict, permission, state and error cases remain in force; batch partial results and file input do not apply to this edit form. The Lot/Serial mock now models nullable tracking values without a forced cast. Global E2E TypeScript check and the affected simulated E2E cases passed with their screen and saved data assertions intact.
+
 ## WU-P0-E2E-FLAKE-EXPORT（2026-12-03T12:14:54+08:00）
 
 需求 REQ_F4112.2.1；設計沿用 ADR-141 與 SD-ORDER-EXPORT-UI-007，僅調整 E2E 案例邊界。四個錯誤各有獨立 30 秒時限，仍在三語、亮暗模式驗畫面訊息及樣式，並確認未下載、可重試。其他正常／邊界／權限／狀態／檔案情境保留於 SD-ORDER-EXPORT-001～010 與 UI-001～009，不新增產品行為。

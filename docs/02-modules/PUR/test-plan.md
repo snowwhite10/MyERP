@@ -1,5 +1,9 @@
 # PUR 測試計劃
 
+## WU-P0-E2E-TYPECHECK（2026-12-03T12:46:37+08:00）
+
+既有採購單修訂 `PUR-PO-UI-E11～E16`、請購 `PUR-UI-002/005`、詢價 `PUR-RFQ-076` 的正常、邊界、衝突、權限、狀態與 400／409／422／500／逾時斷言不變；批次部分結果與檔案對這些表單不適用。只修 mock 狀態的型別宣告與回呼存取，全域 E2E TypeScript 檢查及相關模擬 E2E 已通過。
+
 ## WU-P0-CSV-CELL 共用匯出格式（2026-12-03T11:52:45+08:00）
 
 需求 REQ_F4114.8.1；設計：Shared `CsvExportWriter`、PUR `PurchaseInvoiceCsv` 與 `PurchaseInvoiceQueryService`。P0-CSV-001～003 見 SD test-plan，Shared 單元測試驗 RFC 4180、公式防護、0 行 BOM／CRLF、串流所有權；PUR 現有 `PurchaseInvoiceCsvTests` 與採購單／收貨／退貨 CSV 測試驗委派後格式。重複代碼、軟刪、409、部分批次、權限、狀態、關聯、API 錯誤與逾時對 formatter 不適用：它不決定查詢或寫入；PUR-INV-EXPORT 的原 API／E2E 情境保留。
