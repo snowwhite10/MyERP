@@ -1,5 +1,7 @@
 # 進度總覽
 
+- 2026-12-04T02:51:41+08:00 WU-FI-009a2 提交結構檢查點，單元仍進行中：先寫 FI-STMT-019 真實 SQL，資料表不存在紅燈，加入 `ar_statement_manifest`（REQ_DS43.233）與不可變 trigger 後綠燈；補上反向日期 CHECK 拒絕、公司／客戶／期限索引，正式 `myerp` migration Up 成功。Debug 建置 0 警告／錯誤、定向 SQL 1/1、架構全量 2443/2443、DocGen 與 Shared 在全量啟動階段通過。後端全量先因新模型未列入固定架構斷言而紅，更新該清單後架構全量綠；整合仍有先前追蹤的 BI/SD `currency` GROUP BY 與報表 HTTP 500，已中止失敗全量。FI owner 擷取、授權重讀、雙連線亂序提交／倒填跨頁及全量驗證尚未完成；未提供對帳單路由或餘額聲稱。下一輪接續同一工作單元。
+
 - 2026-12-04T02:33:36+08:00 WU-FI-009a1 完成：ADR-248 把 FI 對帳單來源拆成純規則、客戶 SQL 固定來源與供應商 SQL 固定來源，保留 009a 父項進行中。`FiStatementRules` 以已驗 FI 行計期初、逐筆正負異動、逐行與期末餘額，拒絕跨公司／夥伴／幣別、重複或未過帳證據、小數精度與 SQL decimal 溢位；366 日上限、閏日及空區間有測試。測試先編譯紅後定向 5/5、Architecture 全量 2443/2443、DocGen 22/22、後端 Debug 建置 0 警告／錯誤；本切片無 SQL、API 或畫面，未宣稱歷史截點或對帳單產品完成。下一輪 009a2 先寫客戶真實 SQL 紅燈與雙連線固定來源；供應商 009a3 等 006a2～a4。
 
 - 2026-12-04T02:24:19+08:00 WU-BI-003b1 續做並提交檢查點：BI-KPI-FI-UI-003 以八個精確 FI 模擬來源請求驗閏日、跨年、前期日期、負值四位小數與來源筆數；亮暗截圖逐張審查，無新增 P1/P2 UX 問題。定向 1/1、儀表板 E2E 10/10、前端全量 1494/1494、E2E typecheck、隔離 DocGen 0 Error／614 Warning、`git diff --check` 通過。唯一 SQL 記憶體守衛 PASS（15.860／15.746／15.035 GiB）；後端全量 4435/4443，7 項既有 BI-SD `currency` GROUP BY／報表 HTTP 500 屬 002a4p2c deferred，另 1 項 SalesInvoiceAccountMapHttpTests 全量時 500，定向重跑 2/2 通過，根因未定。未改產品程式碼；003b1 因全量未綠保持 IN_PROGRESS，不單獨挑 deferred 補驗。

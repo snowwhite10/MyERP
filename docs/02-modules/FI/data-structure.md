@@ -6,6 +6,29 @@ WU-FI-003c2 adds no table or migration. Interface 6.33 reads existing `ap_purcha
 |---|---|---|---|---|---|
 | REQ_DS43.229 | 1.0 | ar_revenue_manifest | This table stores an immutable, actor-bound, company-bound and interval-bound committed revenue source capture with its integrity digest and expiry. | Developer | REQ_F4117.6.1 |
 | REQ_DS43.230 | 1.0 | ar_open_manifest | This table stores an immutable, actor-bound, company-bound and as-of-date-bound FI open receivables source capture, including exact source JSON, SHA-256, source counts and expiry. | Developer | REQ_F4117.6.3, REQ_F4116.19.1 |
+| REQ_DS43.233 | 1.0 | ar_statement_manifest | This table stores one immutable, actor-bound, company-bound and customer-bound statement source capture with an inclusive date range, base currency, exact FI movement JSON, SHA-256, line count and expiry. | Developer | REQ_F4116.11.1, REQ_F4116.11.3 |
+
+WU-FI-009a2 checkpoint: `Finance_CustomerStatementManifest` creates `ar_statement_manifest` with owner, partner, inclusive bounded range, currency and JSON CHECK constraints, a company/partner/expiry index and an UPDATE/DELETE refusal trigger. The FI source reader and paging contract are still pending. The table does not establish a financial cutoff until FI writes verified Posted rows in one Snapshot transaction.
+
+```mermaid
+erDiagram
+    AR_POSTED_RECEIVABLE ||--o{ AR_STATEMENT_MANIFEST : frozen_in
+    AR_CREDIT_ALLOCATION ||--o{ AR_STATEMENT_MANIFEST : frozen_in
+    AR_COLLECTION_ALLOCATION ||--o{ AR_STATEMENT_MANIFEST : frozen_in
+    AR_STATEMENT_MANIFEST {
+        bigint id PK
+        bigint company_id
+        bigint partner_id
+        date from_date
+        date through_date
+        char_3 base_currency
+        varchar_64 actor_scope_digest
+        nvarchar_max rows_json
+        varchar_64 rows_sha256
+        int line_count
+        datetimeoffset expires_at
+    }
+```
 
 WU-BI-003a3c adds `ar_open_manifest` through `Finance_OpenArManifest`. The FI Snapshot reader fixes Posted invoice principals, credit allocations and collection write-offs; it does not use today's mutable `open_base_amount` to reconstruct an old balance. SQL CHECK constraints require a valid owner, three-letter base currency, JSON and nonnegative counts; an UPDATE/DELETE trigger preserves the saved set. The `(company_id, expires_at)` index supports expiry cleanup. `created_by`, `created_at` and `version=1` are immutable. The manifest references FI source IDs inside its integrity-checked JSON; cross-module IDs remain scalar.
 

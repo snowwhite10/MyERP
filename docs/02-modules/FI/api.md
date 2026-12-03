@@ -384,3 +384,5 @@ Errors: 401; 403 `COMMON.PERMISSION.DENIED`; 400 field errors (`customerId`, `so
 WU-FI-008c1 client reads the existing `/api/v1/ap/other-payments` list and this map GET separately, respecting each permission. It parses `amount` from JSON text to preserve `decimal(19,4)` digits. No backend route changes in this slice.
 
 WU-FI-008c2 browser uses the same authorised endpoints for one Draft create, versioned edit/delete, submit/withdraw and one category mapping PUT. The browser sends `amount` as an exact JSON decimal string; create/update HTTP DTOs accept decimal strings without binary64 conversion. A successful document write triggers a fresh detail GET and list GET. The mapping PUT uses the row's held version and the `changed` flag to choose success versus warning feedback. No migration or new route is introduced.
+
+WU-FI-009a2 checkpoint: `ar_statement_manifest` is internal FI storage. No statement endpoint is exposed until source verification, `AR.STATEMENT.VIEW` authorisation and cross-page fixed-set tests pass. BI presentation routes remain WU-FI-009b.

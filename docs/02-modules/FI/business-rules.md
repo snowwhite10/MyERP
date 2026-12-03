@@ -211,6 +211,8 @@ WU-FI-009a/b own failing SQL tests, implementation, authorised HTTP, BI export a
 
 WU-FI-009a checkpoint: the pure `FiStatementRules` accepts only one company/partner/base currency, an inclusive range of at most 366 days, positive four-place saved amounts and unique `(kind, lineId)` evidence. It sums charges positively and credits/allocations negatively, with checked DECIMAL(19,4) bounds on opening, components and every running balance. Invalid evidence fails the entire calculation. The FI SQL owner must still establish source identity, committed snapshot and durable cutoff before passing rows to this rule; a request may not treat this pure calculation as a paged statement.
 
+WU-FI-009a2 checkpoint: the customer manifest table is durable and SQL immutable. Its row JSON/count fields are storage only; until FI verifies and writes the complete Posted source set under one SQL Snapshot, the table cannot serve a statement or establish a cutoff.
+
 ## WU-FI-010d cash and bank book source (planned)
 
 - BR-FI-075: MD owns the fund-account definition (`md_fund_account`, `REQ_DS43.125`) and its Cash/Bank type, currency and linked postable asset account. MD holds no opening, movement or current balance. FI validates the active same-company fund/account mapping through MD public contracts when posting; a later MD rename/deactivation cannot rewrite a saved movement. This first book is company-base-currency only; a foreign-currency fund account fails with a named unsupported-currency result until an FX policy exists.

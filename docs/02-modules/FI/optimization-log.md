@@ -1,5 +1,16 @@
 # FI optimization log
 
+## 2026-12-04T02:44:22+08:00 — WU-FI-009a2 schema checkpoint
+
+| Finding | Cause | Change | Effect |
+|---|---|---|---|
+| A maximum SQL identity cannot represent a committed cutoff under out-of-order transactions. | Identity is allocated before commit and later backdated rows can sort into an earlier page. | Added an FI-owned immutable JSON manifest keyed by company, customer, actor scope and bounded date interval. | The future owner can save the exact source set in one Snapshot transaction; no reader is exposed yet. |
+| A stored manifest could otherwise be edited after capture. | Table constraints alone permit valid UPDATE/DELETE statements. | Added an UPDATE/DELETE refusal trigger and a real SQL regression; invalid ranges are rejected by CHECK. | Saved rows cannot be rewritten or removed, and invalid interval storage fails. |
+
+Review: the schema has no cross-module foreign key, stores no credentials, and the current checkpoint creates no account mutation or public statement. Source completeness, actor reauthorisation, exact digest verification, two-connection ordering and paging remain in this work unit.
+
+Full-suite diagnosis: `ModuleOwnsCreditContractAndArTables` failed because its exact FI model registration list omitted the new manifest model. Adding the new type to that existing assertion preserved the inventory check; targeted 1/1 and Architecture 2443/2443 passed. The separate BI/SD currency GROUP BY and report HTTP 500 failures were already tracked under WU-BI-002a4p2c; they are outside this FI schema change.
+
 ## 2026-12-03T20:59:16+08:00 — WU-FI-008c6
 
 | Finding | Cause | Change | Effect |

@@ -253,6 +253,8 @@ Acceptance belongs to WU-FI-009a/b after the FI posting sources exist. A histori
 
 WU-FI-009a checkpoint: `FiStatementRules` now calculates the signed, four-decimal opening, ordered period lines, running balances and closing from a verified immutable FI movement set. This pure rule does not itself prove source completeness, a committed SQL cutoff, authorisation, or cross-page consistency; those remain acceptance criteria of this work unit.
 
+WU-FI-009a2 checkpoint (2026-12-04T02:44:22+08:00): the customer statement manifest schema and SQL immutability guard have a real SQL regression. REQ_F4116.11.1 and .11.3 remain open until FI captures a fully verified Posted movement set in one SQL Snapshot and proves authorised paging under out-of-order commits.
+
 ## WU-FI-010d cash and bank book source (design only)
 
 BlueWhale Cash & Bank Report REQ_F4117.5.1 and interface 4.4.1.7.17 remain BI-owned. MD owns fund-account definitions (`REQ_DS43.125`), while FI owns posted cash movements and the accounting balance. This slice defines a read-only FI source contract and the boundary of a later external bank reconciliation. No table, endpoint, page or executable financial product test is delivered here.

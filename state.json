@@ -4,9 +4,9 @@
     "status":  "IN_PROGRESS",
     "phase":  "P1",
     "currentModule":  "FI",
-    "currentWorkUnit":  "WU-FI-009a1",
+    "currentWorkUnit":  "WU-FI-009a2",
     "lastCompletedWorkUnit":  "WU-FI-009a1",
-    "nextAction":  "依 ADR-248 做 WU-FI-009a2：先用 myerp-test-scenarios 核對 FI-STMT-001～020 與 002a/005a 已 Posted 來源，寫真實 SQL 紅燈；由 FI owner 在單一 SQL Snapshot 擷取客戶發票、信用及收款核銷行，驗 GL 身分並保存不可變完整 manifest，授權重讀及兩連線亂序提交／倒填跨頁證據。006a2～006a4 未完成，供應商 009a3 暫不可選；003b1 與既有 deferred 不單獨挑驗。",
+    "nextAction":  "接續 WU-FI-009a2：ar_statement_manifest schema/trigger 與 FI-STMT-019 真實 SQL 已提交；先依 FI-STMT-001～020 寫 Posted 發票／信用／核銷、缺 GL 與跨公司真實 SQL 紅燈。以 FinanceOpenArSource 為參考，在單一 Snapshot 由 FI owner 核對完整 GL/AR 來源，保存全部 FiStatementMovement JSON/SHA；加入 AR.STATEMENT.VIEW、MD 客戶標籤存在／公司 scope、重讀授權、篩選及到期，逐頁用 FiStatementRules 計餘額。再用兩 SQL 連線驗亂序提交與倒填不入舊 manifest，更新文件並跑定向／全量；既有 BI/SD currency GROUP BY 全量失敗屬 WU-BI-002a4p2c，不在本單元修。009a3 等 006a2～006a4。",
     "modules":  {
                     "SYS":  "DONE",
                     "MD":  "DONE",
@@ -25,7 +25,7 @@
                     "SCM":  "IN_PROGRESS"
                 },
     "idCounters":  {
-                       "REQ_DS43":  232,
+                       "REQ_DS43":  233,
                        "ADR":  248,
                        "nextSrsModuleNo":  17
                    },
@@ -324,5 +324,5 @@
                      "consecutiveRoundsWithoutIdea":  0
                  },
     "lastSuccessfulPush":  "2026-12-04T02:34:28+08:00",
-    "updatedAt":  "2026-12-04T02:34:28+08:00"
+    "updatedAt":  "2026-12-04T02:51:41+08:00"
 }

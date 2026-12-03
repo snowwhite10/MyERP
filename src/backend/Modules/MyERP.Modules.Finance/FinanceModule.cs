@@ -25,6 +25,7 @@ public sealed class FinanceModule : IErpModule
         services.AddSingleton<IModuleDbModel, SalesSourceDbModel>();
         services.AddSingleton<IModuleDbModel, FiRevenueManifestDbModel>();
         services.AddSingleton<IModuleDbModel, FiOpenArManifestDbModel>();
+        services.AddSingleton<IModuleDbModel, FiStatementManifestDbModel>();
         services.AddSingleton<IModuleDbModel, SalesInvoiceAccountMapDbModel>();
         services.AddSingleton<IModuleDbModel, PurchaseSourceDbModel>();
         services.AddSingleton<IModuleDbModel, PurchasePaymentDbModel>();
