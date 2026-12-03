@@ -176,6 +176,18 @@
 
 ## 單號規則（WU-SYS-008）
 
+WU-SYS-NUMSEQ-LOCK（2026-12-03T15:57:36+08:00，REQ_F4118.28.5）併發情境：
+
+| ID | 類別／層級 | 情境與斷言 | 狀態 |
+|---|---|---|---|
+| SYS-NUM-LOCK-001 | 正常／衝突，I | 兩條真實 SQL 連線取同公司、同規則、同週期；首交易未提交時第二條等待，提交後取下一號，計數與單據號無重複。 | 通過：SalesOrderCreateTransactionTests 1/1；短逾時回 51050，提交後 SO002 |
+| SYS-NUM-LOCK-002 | 跨公司／邊界，I | 首公司首次取號交易未提交，另一公司同類型同週期首次取號在短鎖逾時內成功；兩公司各從 001 開始且獨立保存。 | 先紅 1222、後綠；NumberGeneratorTests 1/1 |
+| SYS-NUM-LOCK-003 | 回滾／衝突，I | 首交易回滾後同鍵競爭者取回原號，計數不跳號。 | 通過：NumberGeneratorTests 同鍵雙連線及原回滾測試，群組 9/9 |
+| SYS-NUM-LOCK-004 | 權限／狀態／關聯／錯誤／檔案／部分結果，I | 取號是內部單筆操作；無公司 403、規則缺失或停用 422、用盡 422 已由 SYS-NUM-004／005／009 覆蓋；不接受檔案、不做批次或部分成功。 | 既有覆蓋／不適用 |
+| SYS-NUM-LOCK-005 | API 400／409／500／逾時與 E2E，E | 本單元不新增 HTTP 或畫面；規則維護既有案例涵蓋輸入及錯誤，鎖逾時是測試探針而非產品提示。 | 不適用 |
+
+2026-12-03T16:10:19+08:00 驗證記錄：SYS 取號整合 9/9、SD 原同鍵競爭 1/1；Debug 解決方案建置 0 警告／錯誤、`git diff --check` 通過。後端全量的 Shared、DocGen、Architecture 通過，IntegrationTests 遇到既有 BI-SD-PERF-019／021 的 `sal_report_movement_row.currency` SQL GROUP BY 錯誤；可用記憶體降到 2.508 GiB，停止全量。與本單元無關的 BI 故障及後端全量驗證列狀態待補，不宣稱全量通過。
+
 | Test Case ID | Related REQ_F | Description | Status |
 |---|---|---|---|
 | SYS-NUM-001 | REQ_F4118.28.5 | 16 個並行 DbContext 取號 100 次（一半在交易內）：結果正好是 P0001～P0100，沒有重號或跳號；計數列 version 與 updated_by 正確 | 通過（整合） |

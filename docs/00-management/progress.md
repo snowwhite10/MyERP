@@ -1,5 +1,7 @@
 # 進度總覽
 
+- 2026-12-03T16:10:19+08:00 WU-SYS-NUMSEQ-LOCK 部分完成、後端全量待驗：NumberGenerator 由 `MERGE HOLDLOCK` 改為完整（公司、規則、週期）交易級 SQL 應用鎖，再 UPDATE／INSERT。跨公司首次取號雙連線真實 SQL 先紅 1222 後綠，同鍵等待／提交續號／回滾重用號碼均通過；SYS 取號 9/9、SD 原競爭 1/1、Debug 解決方案建置 0 警告。後端全量 Shared、DocGen、Architecture 通過，但既有 BI-SD-PERF-019／021 匯總 SQL `currency` 缺 GROUP BY 失敗；可用記憶體降至 2.508 GiB 時停止，未宣稱全量通過。驗證列 deferredVerifications；下輪做獨立離線 WU-FI-PSRC-URL。
+
 - 2026-12-03T15:50:40+08:00 WU-FI-SRC-URL 完成離線交付：先還原上輪五個未提交的 SYS 單號 SQL 鎖改寫（需真實 SQL 才可驗，未把不確定的修改帶入本單元）。FI 6.31 現可用 URL 還原已提交篩選、頁碼、筆數、排序和 FI 明細 ID；無效值回預設、超頁回第 1 頁，公司切換清除前公司查詢。來源 ID 改可複製／開新分頁的連結。定向 E2E 首次發現 nz-table 初始化覆蓋頁碼與明細，修後 1/1 通過；亮暗截圖已檢視，前端全量 1481/1481、E2E typecheck、DocGen 22/22、離線一致性 0 Error／614 Warning（未查 SQL schema）、production 建置與 `git diff --check` 通過。Runner 預檢最低 0.786 GiB，未跑 SQL 守衛、真實 SQL／HTTP、後端或 E2E 全量；全量 E2E 已列 deferredVerifications。下輪資源足夠時做 WU-SYS-NUMSEQ-LOCK；仍不足則做獨立 WU-FI-PSRC-URL。
 
 - 2026-12-03T12:48:35+08:00 WU-P0-E2E-TYPECHECK 完成：全域 E2E `npm run typecheck` 先紅，FI 來源 nullable 欄位、PUR 訂單寬泛字典型別、請購／詢價回呼保存狀態與 SD Lot／Serial mock 推斷各自修正；型別檢查轉綠，五份受影響的模擬 Playwright 規格 41/41 通過，原有畫面與保存資料斷言保留。截圖只是測試重產生而還原，無產品程式碼變更。下輪按 P2 優先處理獨立的 WU-SYS-NUMSEQ-LOCK；若 SQL 記憶體守衛 DEFER，記錄並改選不依賴 SQL 的 WU-FI-SRC-URL，已列延後驗證不單獨補驗。

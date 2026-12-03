@@ -1,4 +1,5 @@
 using System.Collections.Concurrent;
+using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using MyERP.Modules.System.Application.Numbering;
 using MyERP.Modules.System.Domain;
@@ -47,6 +48,56 @@ public sealed class NumberGeneratorTests(TestDatabase database)
         Assert.Equal("-", sequence.PeriodKey);
         Assert.Equal(7, sequence.UpdatedBy);
         Assert.Equal(100, sequence.Version);
+    }
+
+    [Fact]
+    public async Task FirstAllocationInAnotherCompanyDoesNotWaitForUncommittedSequence()
+    {
+        var companyA = await CreateCompanyAsync();
+        var companyB = await CreateCompanyAsync();
+        await CreateRuleAsync(companyA, "TST.ISOLATED", "A", NumberDateFormat.None, 3, NumberResetPeriod.Never);
+        await CreateRuleAsync(companyB, "TST.ISOLATED", "B", NumberDateFormat.None, 3, NumberResetPeriod.Never);
+        var date = new DateOnly(2026, 10, 11);
+
+        await using var first = Context(companyA);
+        await using var firstTransaction = await first.Database.BeginTransactionAsync(Ct);
+        Assert.Equal("A001", await Generator(first).NextAsync("TST.ISOLATED", date, Ct));
+
+        await using var second = Context(companyB);
+        await second.Database.OpenConnectionAsync(Ct);
+        await second.Database.ExecuteSqlRawAsync("SET LOCK_TIMEOUT 1500", Ct);
+        try
+        {
+            Assert.Equal("B001", await Generator(second).NextAsync("TST.ISOLATED", date, Ct));
+        }
+        finally
+        {
+            await firstTransaction.CommitAsync(Ct);
+        }
+
+        Assert.Equal("A002", await Generator(first).NextAsync("TST.ISOLATED", date, Ct));
+        Assert.Equal("B002", await Generator(second).NextAsync("TST.ISOLATED", date, Ct));
+    }
+
+    [Fact]
+    public async Task SameSequenceKeyWaitsAndRollbackReturnsTheFirstNumber()
+    {
+        var companyId = await CreateCompanyAsync();
+        await CreateRuleAsync(companyId, "TST.SAMEKEY", "S", NumberDateFormat.None, 3, NumberResetPeriod.Never);
+        var date = new DateOnly(2026, 10, 11);
+        await using var first = Context(companyId);
+        await using var transaction = await first.Database.BeginTransactionAsync(Ct);
+        Assert.Equal("S001", await Generator(first).NextAsync("TST.SAMEKEY", date, Ct));
+
+        await using var second = Context(companyId);
+        await second.Database.OpenConnectionAsync(Ct);
+        await second.Database.ExecuteSqlRawAsync("SET LOCK_TIMEOUT 1000", Ct);
+        var blocked = await Assert.ThrowsAsync<SqlException>(() => Generator(second).NextAsync("TST.SAMEKEY", date, Ct));
+        Assert.Equal(51050, blocked.Number);
+
+        await transaction.RollbackAsync(Ct);
+        Assert.Equal("S001", await Generator(second).NextAsync("TST.SAMEKEY", date, Ct));
+        Assert.Equal("S002", await Generator(second).NextAsync("TST.SAMEKEY", date, Ct));
     }
 
     [Fact]

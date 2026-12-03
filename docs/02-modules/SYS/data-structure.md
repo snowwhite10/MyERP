@@ -162,7 +162,7 @@ erDiagram
 - 兩表都有 6.4 節的必備欄位（`company_id`、審計欄位、`version`）。規則是設定資料，沒有軟刪除與 `custom_fields`，以 `is_active` 停用。
 - `sys_number_rule`：`(company_id, document_type)` 唯一索引（亦為 company_id 外鍵索引）；`sequence_length` CHECK 3–10；`date_format`、`reset_period` 以字串儲存列舉。
 - `sys_number_sequence`：`period_key` 為 `-`（不重設）、`yyyy`、`yyyyMM` 或 `yyyyMMdd`；`(company_id, rule_id, period_key)` 唯一索引是取號 MERGE 的定位索引，亦為 `(company_id, rule_id)` → `sys_number_rule (company_id, id)` 複合外鍵的索引，令計數列不可指向他公司的規則；`current_value` CHECK ≥ 1。
-- 計數列只由 `NumberGenerator` 以單一 `MERGE … WITH (HOLDLOCK)` 原子更新（`version` 同步遞增），不經 EF 追蹤，不寫稽核（ADR-021）。
+- 計數列只由 `NumberGenerator` 在（公司、規則、週期）交易級應用鎖下以 UPDATE 或 INSERT 原子更新（`version` 同步遞增），不經 EF 追蹤，不寫稽核（ADR-021、ADR-247）。
 
 ## 審批流程（WU-SYS-009）
 
