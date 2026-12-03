@@ -1,3 +1,5 @@
+using System.Security.Cryptography;
+using System.Text;
 using Microsoft.EntityFrameworkCore;
 using MyERP.Modules.Finance.Domain;
 using MyERP.Shared.Errors;
@@ -22,14 +24,20 @@ internal sealed class FiStatementManifestStore(MyErpDbContext db)
     }
 
     public async Task<FiStatementResult> ReadAsync(long manifestId, long companyId,
-        long partnerId, CancellationToken cancellationToken = default)
+        long partnerId, long actorId, string actorScopeDigest, DateTimeOffset now,
+        CancellationToken cancellationToken = default)
     {
-        if (manifestId <= 0 || companyId <= 0 || partnerId <= 0)
+        if (manifestId <= 0 || companyId <= 0 || partnerId <= 0 || actorId <= 0
+            || actorScopeDigest is null || actorScopeDigest.Length != 64 || now == default)
             throw InvalidManifest();
         var record = await db.Set<FiStatementManifestRecord>().AsNoTracking()
             .SingleOrDefaultAsync(x => x.Id == manifestId && x.CompanyId == companyId
                 && x.PartnerId == partnerId, cancellationToken);
-        if (record is null) throw InvalidManifest();
+        if (record is null || record.CreatedBy != actorId || now >= record.ExpiresAt
+            || record.ActorScopeDigest.Length != actorScopeDigest.Length
+            || !CryptographicOperations.FixedTimeEquals(
+                Encoding.ASCII.GetBytes(record.ActorScopeDigest),
+                Encoding.ASCII.GetBytes(actorScopeDigest))) throw InvalidManifest();
         var result = FiStatementManifestCodec.Read(record);
         if (result.Status != FiStatementStatus.Ready) throw Incomplete();
         return result;

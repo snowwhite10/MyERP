@@ -30,7 +30,8 @@ public sealed class FiStatementStoreTests(TestDatabase database)
         var initial = await firstStore.SaveVerifiedAsync(FiStatementManifestCodec.Create(
             companyId, 42, "CNY", from, through, [first], 7, capturedAt,
             new string('a', 64)), token);
-        var oldRead = await secondStore.ReadAsync(initial.Id, companyId, 42, token);
+        var oldRead = await secondStore.ReadAsync(initial.Id, companyId, 42, 7,
+            new string('a', 64), capturedAt, token);
         Assert.Equal(100m, oldRead.Opening);
         Assert.Empty(oldRead.Lines);
 
@@ -38,8 +39,10 @@ public sealed class FiStatementStoreTests(TestDatabase database)
         var fresh = await secondStore.SaveVerifiedAsync(FiStatementManifestCodec.Create(
             companyId, 42, "CNY", from, through, [first, second], 7,
             capturedAt.AddSeconds(1), new string('a', 64)), token);
-        var oldAgain = await firstStore.ReadAsync(initial.Id, companyId, 42, token);
-        var freshRead = await firstStore.ReadAsync(fresh.Id, companyId, 42, token);
+        var oldAgain = await firstStore.ReadAsync(initial.Id, companyId, 42, 7,
+            new string('a', 64), capturedAt.AddSeconds(1), token);
+        var freshRead = await firstStore.ReadAsync(fresh.Id, companyId, 42, 7,
+            new string('a', 64), capturedAt.AddSeconds(1), token);
         Assert.Equal(100m, oldAgain.Opening);
         Assert.Empty(oldAgain.Lines);
         Assert.Equal(75m, freshRead.Closing);
@@ -48,9 +51,15 @@ public sealed class FiStatementStoreTests(TestDatabase database)
         Assert.Equal(2, await firstDb.Set<FiStatementManifestRecord>().AsNoTracking()
             .CountAsync(x => x.CompanyId == companyId, token));
         await Assert.ThrowsAsync<ConflictException>(() => secondStore.ReadAsync(
-            initial.Id, companyId, 43, token));
+            initial.Id, companyId, 43, 7, new string('a', 64), capturedAt, token));
         await Assert.ThrowsAsync<ConflictException>(() => secondStore.ReadAsync(
-            initial.Id, companyId + 1, 42, token));
+            initial.Id, companyId + 1, 42, 7, new string('a', 64), capturedAt, token));
+        await Assert.ThrowsAsync<ConflictException>(() => secondStore.ReadAsync(
+            initial.Id, companyId, 42, 8, new string('a', 64), capturedAt, token));
+        await Assert.ThrowsAsync<ConflictException>(() => secondStore.ReadAsync(
+            initial.Id, companyId, 42, 7, new string('b', 64), capturedAt, token));
+        await Assert.ThrowsAsync<ConflictException>(() => secondStore.ReadAsync(
+            initial.Id, companyId, 42, 7, new string('a', 64), capturedAt.AddMinutes(10), token));
 
         var corrupted = FiStatementManifestCodec.Create(companyId, 42, "CNY", from,
             through, [first], 7, capturedAt, new string('a', 64));

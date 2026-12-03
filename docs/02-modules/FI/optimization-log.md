@@ -1154,3 +1154,10 @@ The interrupted implementation initially reused the general sales-map postabilit
 - Change: add a narrow FI store that accepts only codec-verified captures, reads by company/customer, and returns recalculated balances. The caller still owns Snapshot and actor authorisation.
 - Evidence: missing store produced CS0246 before implementation; real SQL two-connection saved-set test passed after implementation, including wrong partner/company and corrupt digest refusal. One malformed combined class filter ran zero tests and was replaced by the correct single-class filter.
 - Remaining risk: no Posted source gathering, concurrent source transaction, grant recheck or statement route exists. Do not treat this checkpoint as completed REQ_F4116.11.1/.11.3.
+
+## 2026-12-04T06:56:34+08:00 — WU-FI-009a2 manifest read guard
+
+- Problem: the internal SQL store accepted a company and customer match alone, leaving an earlier actor or scope able to replay a saved capture if a future caller omitted reauthorisation.
+- Change: require the current actor ID, scope digest and time on every store read; refuse an actor/scope mismatch or an expired manifest before recalculating balances. Keep the store internal; the future owner must obtain those values from a fresh `ICurrentAuthorization` and `IClock` read.
+- Evidence: the new seven-argument test first failed with CS1501, then real SQL 1/1 passed for matching, wrong actor, changed scope, expiry and wrong company/customer. Debug build had 0 warnings/errors; Architecture 2446/2446 passed.
+- Remaining risk: no `AR.STATEMENT.VIEW` permission, MD customer existence check, Posted source capture or user-facing paging yet; these must be completed before exposing a statement.

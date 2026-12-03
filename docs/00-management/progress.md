@@ -1,5 +1,7 @@
 # 進度總覽
 
+- 2026-12-04T06:56:34+08:00 WU-FI-009a2 續做並提交安全檢查點：內部 manifest 重讀要求原 actor、scope 摘要和未到期，錯誤者拒絕；真實 SQL 測試先因新介面缺失編譯紅，後 1/1 通過，Debug 建置 0 警告／錯誤、Architecture 2446/2446。正式授權來源、Posted GL/AR 完整擷取、雙連線過帳與跨頁截點仍未完成，009a2 保持 IN_PROGRESS。既有 BI/SD currency GROUP BY 全量失敗仍屬 deferred 002a4p2c。
+
 - 2026-12-04T06:51:40+08:00 WU-FI-009a2 承接並核對上一輪 8 個未提交項目：FI 內部 manifest store 僅保存 codec 已驗集合，按公司／客戶讀取並重算；真實 SQL 雙連線保存集合隔離、跨公司／客戶和損壞摘要拒絕 1/1 通過。記憶體守衛本輪唯一一次 PASS（17.303／17.289／17.281 GiB）。此為上一輪檢查點，Posted 來源擷取、授權與真實過帳亂序仍未完成；本輪繼續同一 009a2。
 
 - 2026-12-04T03:00:07+08:00 WU-FI-009a2 提交第二個離線檢查點，單元仍進行中：`FiStatementManifestCodec` 保存已驗期初與區間 FI 行的完整 JSON、SHA-256 和區間行數；重讀先驗完整性，再由 `FiStatementRules` 重算期初、逐行及期末。測試先因類型缺失編譯紅，後定向 3/3、Architecture 全量 2446/2446、DocGen 22/22、Debug 建置 0 警告／錯誤。補充篡改、截短、重複及區間外行拒絕；本切片沒有新 SQL 來源、授權或路由，未聲稱固定截點已可使用。下一輪仍接續 009a2 的 Posted SQL owner 與雙連線測試；既有 BI/SD `currency` GROUP BY 全量失敗仍屬 002a4p2c。
