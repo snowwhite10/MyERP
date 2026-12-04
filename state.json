@@ -6,7 +6,7 @@
     "currentModule":  "FI",
     "currentWorkUnit":  "WU-FI-009a2",
     "lastCompletedWorkUnit":  "WU-FI-009a1",
-    "nextAction":  "接續 WU-FI-009a2：OpenAPI 與已存頁 401/403/400/404/409 已驗；下一輪補真實 Posted 來源重讀的公司／角色 scope 與固定來源證據，核對 009a2 需求、API、test-plan 完整追溯，並在可行時做定向回歸。FI-STMT-024 2,205 行 SQL 保持 deferred，不單獨重跑；BI/SD GROUP BY 全量失敗屬 deferred 002a4p2c。客戶三語畫面及超時／斷網 E2E 屬後續 009b。",
+    "nextAction":  "接續 WU-FI-009a2：本輪 FI-STMT-008 真實 HTTP Posted 固定來源／角色 scope 測試已編譯但因記憶體跌至 0.88 GiB 未執行，已列 deferred，下一輪不得單獨挑驗。先核對 009a2 的需求／API／test-plan 追溯與尚缺非 SQL 邊界；可獨立完成者續做。FI-STMT-024 大量 SQL 與 BI/SD GROUP BY 全量失敗均保持 deferred；客戶三語畫面及超時／斷網 E2E 屬後續 009b。",
     "modules":  {
                     "SYS":  "DONE",
                     "MD":  "DONE",
@@ -106,6 +106,16 @@
                              "WU-P0-E2E-FLAKE-MENU"
                          ],
     "deferredVerifications":  [
+                                  {
+                                      "workUnit":  "WU-FI-009a2",
+                                      "reason":  "2026-12-04 唯一 SQL 記憶體守衛 PASS（4.153／4.146／4.151 GiB）；FI-STMT-008 Posted 來源固定重讀真實 HTTP 測試啟動後可用實體記憶體降至 0.881 GiB，依資源規則中止。IntegrationTests 離線建置 0 警告／錯誤；測試未取得 SQL 結果。",
+                                      "commands":  [
+                                                       "dotnet test --project tests/backend.integration/MyERP.IntegrationTests/MyERP.IntegrationTests.csproj --filter-method '*FI_STMT_008_HTTP_PostedSourceRemainsFixedAcrossReadsAndScopeChanges*' --max-threads 2"
+                                                   ],
+                                      "remaining":  "FI 模組收尾或人手指定時按資源規則補驗真實 Posted 發票先後擷取、舊頁不變、角色變更 409、scope 縮窄 403、manifest 無額外寫入；不得單獨選為下一輪工作單元。",
+                                      "branch":  "main",
+                                      "deferredAt":  "2026-12-04T17:03:51+08:00"
+                                  },
                                   {
                                       "workUnit":  "WU-FI-009a2",
                                       "reason":  "2026-12-04 唯一 SQL 記憶體守衛 PASS（5.437／5.456／5.469 GiB）；FI-STMT-024 定向測試啟動後可用實體記憶體降至 2.29 GiB，依資源規則中止。IntegrationTests 離線建置 0 警告／錯誤；2,205 行真實 SQL、尖峰 managed memory、SQL 參數與耗時尚未取得結果。",
@@ -334,5 +344,5 @@
                      "consecutiveRoundsWithoutIdea":  0
                  },
     "lastSuccessfulPush":  "2026-12-04T12:59:27+08:00",
-    "updatedAt":  "2026-12-04T12:59:27+08:00"
+    "updatedAt":  "2026-12-04T17:03:51+08:00"
 }

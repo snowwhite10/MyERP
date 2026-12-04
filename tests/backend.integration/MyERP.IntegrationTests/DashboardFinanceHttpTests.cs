@@ -211,6 +211,107 @@ public sealed class DashboardFinanceHttpTests(TestDatabase database) : IAsyncLif
         Assert.Equal(1, await verify.Set<FiStatementManifestRecord>().CountAsync(x => x.CompanyId == company, Ct));
     }
 
+    [Fact]
+    public async Task FI_STMT_008_HTTP_PostedSourceRemainsFixedAcrossReadsAndScopeChanges()
+    {
+        using var http = factory.CreateClient();
+        var company = await NewCompanyAsync();
+        var (viewerId, token) = await CreateUserAsync(http);
+        await GrantAsync(viewerId, company, "AR.STATEMENT.VIEW");
+        long customerId;
+        await using (var db = new MyErpDbContext(
+            new DbContextOptionsBuilder<MyErpDbContext>().UseMyErpSqlServer(database.ConnectionString).Options,
+            [new CustomerDbModel()], new FixedCompany(company)))
+        {
+            var customer = new Customer { CompanyId = company,
+                Code = "C" + Guid.NewGuid().ToString("N")[..12].ToUpperInvariant(),
+                Name = "Posted statement customer", ReviewStatus = PartnerReviewStatus.Approved };
+            db.Add(customer);
+            await db.SaveChangesAsync(Ct);
+            customerId = customer.Id;
+        }
+        await AddPostedStatementInvoiceAsync(company, customerId, 9101, 100m, viewerId);
+        const string path = "/api/v1/ar/customer-statement-sources";
+        var body = new { customerId, from = "2026-12-01", through = "2026-12-01" };
+        var captured = await PostStatementAsync(http, path, body, token, company);
+        Assert.Equal(HttpStatusCode.OK, captured.StatusCode);
+        var first = await captured.Content.ReadFromJsonAsync<JsonElement>(Ct);
+        Assert.Equal(1, first.GetProperty("totalLines").GetInt32());
+        Assert.Equal(100m, first.GetProperty("closing").GetDecimal());
+        var readPath = $"{path}/{first.GetProperty("manifestId").GetInt64()}?customerId={customerId}&from=2026-12-01&through=2026-12-01";
+
+        await AddPostedStatementInvoiceAsync(company, customerId, 9102, 25m, viewerId);
+        Assert.Equal(first.GetRawText(), (await ReadAsync(http, readPath, token, company)).GetRawText());
+        var fresh = await PostStatementAsync(http, path, body, token, company);
+        Assert.Equal(HttpStatusCode.OK, fresh.StatusCode);
+        var second = await fresh.Content.ReadFromJsonAsync<JsonElement>(Ct);
+        Assert.Equal(2, second.GetProperty("totalLines").GetInt32());
+        Assert.Equal(125m, second.GetProperty("closing").GetDecimal());
+
+        // Reassigning the same permission changes the saved role identity, even if its scope is still Company.
+        await GrantAsync(viewerId, company, "AR.STATEMENT.VIEW");
+        var changedRole = await AssertProblemAsync(await SendAsync(http, readPath, token, company),
+            HttpStatusCode.Conflict);
+        Assert.Equal("FI.STATEMENT.MANIFEST_INVALID", changedRole.GetProperty("errorCode").GetString());
+        await GrantStatementScopeAsync(viewerId, company, DataScope.Self);
+        var narrowed = await AssertProblemAsync(await SendAsync(http, readPath, token, company),
+            HttpStatusCode.Forbidden);
+        Assert.Equal("COMMON.PERMISSION.DENIED", narrowed.GetProperty("errorCode").GetString());
+        await using var verify = new MyErpDbContext(
+            new DbContextOptionsBuilder<MyErpDbContext>().UseMyErpSqlServer(database.ConnectionString).Options,
+            [new FiStatementManifestDbModel()], new FixedCompany(company));
+        Assert.Equal(2, await verify.Set<FiStatementManifestRecord>().CountAsync(x => x.CompanyId == company, Ct));
+    }
+
+    private async Task AddPostedStatementInvoiceAsync(long company, long customerId, long sourceId,
+        decimal amount, long actorId)
+    {
+        await using var db = EvidenceContext(company);
+        var day = new DateOnly(2026, 12, 1);
+        var now = day.ToDateTime(new TimeOnly(12, 0));
+        var period = await db.Set<GlPeriod>().SingleOrDefaultAsync(x => x.CompanyId == company, Ct);
+        if (period is null)
+        {
+            period = new GlPeriod { CompanyId = company, StartDate = day, EndDate = day,
+                CreatedAt = now, CreatedBy = actorId, Version = 1 };
+            db.Set<GlPeriod>().Add(period);
+        }
+        if (!await db.Set<CreditKey>().AnyAsync(x => x.CustomerId == customerId, Ct))
+            db.Set<CreditKey>().Add(new CreditKey { CompanyId = company, CustomerId = customerId,
+                CreatedAt = now, CreatedBy = actorId, Version = 1 });
+        await db.SaveChangesAsync(Ct);
+        var key = new GlSourceKey { CompanyId = company, SourceModule = "SD", SourceType = "Invoice",
+            SourceId = sourceId, SourceVersion = 1, Fingerprint = $"statement-{sourceId}",
+            CreatedAt = now, CreatedBy = actorId, Version = 1 };
+        db.Set<GlSourceKey>().Add(key);
+        await db.SaveChangesAsync(Ct);
+        var journal = new GlJournal { CompanyId = company, PeriodId = period.Id, SourceKeyId = key.Id,
+            BusinessDate = day, BaseCurrency = "TWD", TotalDebit = amount, TotalCredit = amount,
+            CreatedAt = now, CreatedBy = actorId, Version = 1 };
+        db.Set<GlJournal>().Add(journal);
+        await db.SaveChangesAsync(Ct);
+        db.Set<SalesSource>().Add(new SalesSource { CompanyId = company, CustomerId = customerId,
+            SourceType = SalesSourceType.Invoice, SourceId = sourceId, SourceVersion = 1,
+            Fingerprint = key.Fingerprint, GlJournalId = journal.Id, BusinessDate = day,
+            Currency = "TWD", BaseCurrency = "TWD", ExchangeRate = 1m,
+            NetAmount = amount, GrossAmount = amount, BaseNetAmount = amount,
+            BaseGrossAmount = amount, CreatedAt = now, CreatedBy = actorId, Version = 1 });
+        db.Set<PostedReceivable>().Add(new PostedReceivable { CompanyId = company, CustomerId = customerId,
+            SourceType = "Invoice", SourceId = sourceId, BaseCurrency = "TWD",
+            OriginalBaseAmount = amount, OpenBaseAmount = amount, PostingDate = day,
+            CreatedAt = now, CreatedBy = actorId, Version = 1 });
+        await db.SaveChangesAsync(Ct);
+    }
+
+    private async Task GrantStatementScopeAsync(long userId, long company, DataScope scope)
+    {
+        await using var serviceScope = factory.Services.CreateAsyncScope();
+        var roles = serviceScope.ServiceProvider.GetRequiredService<RoleService>();
+        var role = (await roles.CreateAsync(new RoleInput("R" + Guid.NewGuid().ToString("N")[..12],
+            "Statement scope", null, scope, false, ["AR.STATEMENT.VIEW"]), Ct)).Id;
+        await roles.AssignAsync(userId, company, new UserCompanyAssignment(null, null, false, true, [role]), Ct);
+    }
+
     private static Task<HttpResponseMessage> PostStatementAsync(HttpClient client, string path,
         object body, string token, long companyId)
     {
