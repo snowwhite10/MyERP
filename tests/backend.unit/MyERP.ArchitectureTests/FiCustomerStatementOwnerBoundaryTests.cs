@@ -42,6 +42,23 @@ public sealed class FiCustomerStatementOwnerBoundaryTests
         Assert.Contains(field, error.Errors.Keys);
     }
 
+    [Theory]
+    [InlineData(1, 1, 1, 2024, 2, 29, "from")]
+    [InlineData(2024, 2, 29, 1, 1, 1, "through")]
+    [InlineData(2024, 3, 1, 2024, 2, 29, "through")]
+    [InlineData(2024, 2, 29, 2025, 3, 1, "through")]
+    public async Task FI_STMT_006_ReadRejectsInvalidDateBeforeCustomerAndManifestLookup(
+        int fromYear, int fromMonth, int fromDay,
+        int throughYear, int throughMonth, int throughDay, string field)
+    {
+        var owner = NewOwner();
+        var error = await Assert.ThrowsAsync<RequestValidationException>(() =>
+            owner.ReadAsync(1, 42, new DateOnly(fromYear, fromMonth, fromDay),
+                new DateOnly(throughYear, throughMonth, throughDay), 1, 50,
+                TestContext.Current.CancellationToken));
+        Assert.Contains(field, error.Errors.Keys);
+    }
+
     [Fact]
     public async Task FI_STMT_012_BiOnlyGrantCannotCaptureCustomerAccountingSource()
     {

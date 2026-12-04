@@ -1,5 +1,9 @@
 # FI optimization log
 
+## 2026-12-04T17:47:20+08:00 — WU-FI-009a2 saved-page date boundary review
+
+The saved-page owner validates date fields before MD customer and manifest lookup. Four new offline cases cover missing start/end, reversed range and a range beyond 366 days, asserting the exact field error. The first method-name filter selected zero tests, so validation used the owner class filter (17/17) and the full Architecture suite (2465/2465). No product logic changed. Real HTTP model binding and the fifteen-table FI-STMT-019 no-mutation comparison remain deferred; neither is claimed as passed.
+
 ## 2026-12-04T17:40:54+08:00 — WU-FI-009a2 saved-page read review
 
 | 問題 | 原因 | 修改 | 效果 |
