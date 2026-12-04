@@ -3,10 +3,10 @@
     "project":  "MyERP",
     "status":  "IN_PROGRESS",
     "phase":  "P1",
-    "currentModule":  "FI",
-    "currentWorkUnit":  "WU-FI-009a2",
+    "currentModule":  "BI",
+    "currentWorkUnit":  "WU-BI-003b1",
     "lastCompletedWorkUnit":  "WU-FI-009a1",
-    "nextAction":  "WU-BI-003b1 的非延後工作：隔離重現 SalesInvoiceAccountMapHttpTests 在後端全量偶發 500，先用 diagnosing-bugs 檢查測試隔離與 trace；不單獨執行已列 deferred 的 BI/SD GROUP BY、FI-STMT-009 缺失 manifestId 或後端全量補驗。FI-STMT-019 十五表不變性通過前不得結清 WU-FI-009a2。",
+    "nextAction":  "執行 backlog P1 WU-SYS-AUTH-ISOLATION：以 2026-12-04 02:19:03.886 system_health 死鎖圖及 trace 5d09a89c2aa2b0bb7d4a1be5157924fd 為證據，建立池化連線一般授權讀取繼承 Serializable 的可重現紅燈，查明來源並最窄修復；再回 WU-BI-003b1。已列 deferred 的 BI/SD GROUP BY、FI-STMT-009 與後端全量不得單獨補驗；FI-STMT-019 十五表不變性未通過前不得結清 WU-FI-009a2。",
     "modules":  {
                     "SYS":  "DONE",
                     "MD":  "DONE",
@@ -424,5 +424,5 @@
                      "consecutiveRoundsWithoutIdea":  0
                  },
     "lastSuccessfulPush":  "2026-12-04T22:10:12+08:00",
-    "updatedAt":  "2026-12-04T22:10:12+08:00"
+    "updatedAt":  "2026-12-04T22:16:43+08:00"
 }

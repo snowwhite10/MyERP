@@ -1,5 +1,13 @@
 # BI optimization log
 
+## 2026-12-04T22:16:43+08:00 — WU-BI-003b1 account-map HTTP 500 isolation
+
+The full backend run in `logs/bi003b1-backend-test.txt` returned 500 instead of 400 for `SalesInvoiceAccountMapHttpTests.InvalidInputAndAccountsAreRejectedWithFieldNamesWithoutWriting` at the negative-version request. The same test filter passed 2/2 this round (`--no-build --filter-method '*InvalidInputAndAccountsAreRejectedWithFieldNamesWithoutWriting*' --max-threads 2`); the SQL memory gate passed at 18.488/18.495/18.496 GiB. There is no evidence that account-map field validation changed.
+
+The full-run trace `5d09a89c2aa2b0bb7d4a1be5157924fd` shows SQL error 1205 in `UserAuthorizationStore.GetAsync` while reading role grants before the FI action. SQL Server `system_health` contains the matching 2026-12-04 02:19:03.886 deadlock graph: the victim's grant SELECT ran at `serializable (4)`, held `RangeS-S` on `ux_sys_role_permission_role_id_permission_code`, and waited for `pk_sys_role`; a concurrent role-grant `MERGE` held the role key and waited for `RangeI-N` on the grant index. The victim had no active transaction (`trancount 0`). The origin of that connection's Serializable session setting is not yet established. This is a cross-module authorization read/write collision, not a deterministic FI account-map validation failure.
+
+Next diagnosis is WU-SYS-AUTH-ISOLATION: build a repeatable pooled-connection isolation regression at the real authorization seam, establish how Serializable reaches an ordinary request, and change the responsible connection/transaction boundary under a red test. Do not add a generic 1205 retry or relax the expected 400 without that evidence. BI 003b1 remains open for its existing deferred full-run gate.
+
 ## 2026-12-04T02:12:52+08:00 — WU-BI-003b1 leap and negative saved-value review
 
 | Finding | Cause | Change | Effect |

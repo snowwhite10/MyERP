@@ -1,5 +1,7 @@
 # 進度總覽
 
+- 2026-12-04T22:16:43+08:00 WU-BI-003b1 偶發 FI 帳戶映射 HTTP 500 診斷檢查點：歷史全量 trace 與 SQL Server `system_health` 死鎖圖一致，錯誤 1205 發生在 SYS 授權角色權限讀取，對手是並行角色權限 MERGE；授權讀取無活動交易卻使用 Serializable，鎖定 `sys_role`／`sys_role_permission` 形成循環。定向帳戶映射測試 2/2、SQL 資源守衛 PASS 18.488／18.495／18.496 GiB；尚未找到 Serializable 來源或建立穩定紅燈，沒有改產品碼或宣稱修復。新增 P1 WU-SYS-AUTH-ISOLATION 負責跨模組根因與回歸；BI 003b1 仍 IN_PROGRESS，既有 BI/SD 全量延後項目不單獨補驗，FI 009a2 未結清。
+
 - 2026-12-04T22:08:54+08:00 WU-FI-009a2 FI-STMT-009 缺失 manifestId 離線 owner 邊界檢查點：設計有效公司授權、可見 MD 客戶下的 409 `FI.STATEMENT.MANIFEST_INVALID`、無保存或新擷取斷言。可替換 manifest reader 的測試與產品草稿在定向命令約一分鐘零建置／測試輸出後中止並撤回；無紅燈、綠燈或產品修復，列 deferredVerifications。FI-STMT-019 十五表不變性與其他既有驗證仍延後，009a2 未結清。下一輪改做不依賴此驗證的 WU-BI-003b1 偶發 500 隔離診斷。
 
 - 2026-12-04T22:03:44+08:00 WU-FI-009a2 FI-STMT-006 擷取中繼資料邊界檢查點：補非十六進位 scope digest 與到期時間溢位兩個離線紅燈草稿；定向命令執行約一分鐘仍無建置／測試輸出，已中止並撤回草稿，列入 deferredVerifications。沒有紅燈／綠燈結果或產品修復；009a2 未結清。下一輪續做未延後的 FI-STMT-009 缺失 manifestId owner 邊界。
