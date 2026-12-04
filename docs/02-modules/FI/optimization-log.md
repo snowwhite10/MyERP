@@ -1,5 +1,9 @@
 # FI optimization log
 
+## 2026-12-04T17:52:46+08:00 — WU-FI-009a2 pagination and validation order review
+
+The owner rejects negative page extremes and page-size extremes before MD or manifest access. Five cases with simultaneous invalid inputs fix the documented first-field order; the current grant still precedes field validation. No product change was needed. Targeted owner tests 25/25 and full ArchitectureTests 2473/2473 passed. A large positive page with an existing saved manifest, HTTP date binding and the fifteen-table read-only SQL comparison remain unverified; no completion claim is made.
+
 ## 2026-12-04T17:47:20+08:00 — WU-FI-009a2 saved-page date boundary review
 
 The saved-page owner validates date fields before MD customer and manifest lookup. Four new offline cases cover missing start/end, reversed range and a range beyond 366 days, asserting the exact field error. The first method-name filter selected zero tests, so validation used the owner class filter (17/17) and the full Architecture suite (2465/2465). No product logic changed. Real HTTP model binding and the fifteen-table FI-STMT-019 no-mutation comparison remain deferred; neither is claimed as passed.

@@ -6,7 +6,7 @@
     "currentModule":  "FI",
     "currentWorkUnit":  "WU-FI-009a2",
     "lastCompletedWorkUnit":  "WU-FI-009a1",
-    "nextAction":  "接續 WU-FI-009a2：GET 日期拒絕四案已離線通過；下一輪檢查頁碼極值及多重無效輸入的拒絕順序，必要時補純規則測試。FI-STMT-019 十五表真實 HTTP／SQL、日期 HTTP、Posted HTTP、2,205 行 SQL 和 BI/SD GROUP BY 全量均已 deferred，不得單獨挑驗；FI-STMT-019 完整不變性未通過前不得結清 009a2。",
+    "nextAction":  "接續 WU-FI-009a2：頁碼負極值、頁量整數極值與多重無效輸入拒絕順序已離線通過；下一輪針對有效已存 manifest 檢查極大正頁碼回空頁且餘額與總筆數不變，優先使用離線純規則證據。FI-STMT-019 十五表真實 HTTP／SQL、日期 HTTP、Posted HTTP、2,205 行 SQL 和 BI/SD GROUP BY 全量均已 deferred，不得單獨挑驗；FI-STMT-019 完整不變性未通過前不得結清 009a2。",
     "modules":  {
                     "SYS":  "DONE",
                     "MD":  "DONE",
@@ -364,5 +364,5 @@
                      "consecutiveRoundsWithoutIdea":  0
                  },
     "lastSuccessfulPush":  "2026-12-04T17:48:57+08:00",
-    "updatedAt":  "2026-12-04T17:48:57+08:00"
+    "updatedAt":  "2026-12-04T17:52:46+08:00"
 }

@@ -30,8 +30,11 @@ public sealed class FiCustomerStatementOwnerBoundaryTests
     [InlineData(0, 42, 1, 50, "manifestId")]
     [InlineData(1, 0, 1, 50, "customerId")]
     [InlineData(1, 42, 0, 50, "page")]
+    [InlineData(1, 42, int.MinValue, 50, "page")]
     [InlineData(1, 42, 1, 0, "pageSize")]
+    [InlineData(1, 42, 1, int.MinValue, "pageSize")]
     [InlineData(1, 42, 1, 201, "pageSize")]
+    [InlineData(1, 42, 1, int.MaxValue, "pageSize")]
     public async Task FI_STMT_006_ReadReportsExactInvalidFieldBeforeCustomerLookup(
         long manifestId, long customerId, int page, int pageSize, string field)
     {
@@ -57,6 +60,26 @@ public sealed class FiCustomerStatementOwnerBoundaryTests
                 new DateOnly(throughYear, throughMonth, throughDay), 1, 50,
                 TestContext.Current.CancellationToken));
         Assert.Contains(field, error.Errors.Keys);
+    }
+
+    [Theory]
+    [InlineData(0, true, true, false, 0, 0, 0, "customerId")]
+    [InlineData(42, true, true, false, 0, 0, 0, "from")]
+    [InlineData(42, false, false, true, 0, 0, 0, "through")]
+    [InlineData(42, false, false, false, 0, 0, 0, "manifestId")]
+    [InlineData(42, false, false, false, 1, 0, 0, "page")]
+    public async Task FI_STMT_006_ReadRejectsFirstInvalidFieldInDocumentedOrder(
+        long customerId, bool fromMissing, bool throughMissing, bool reversed,
+        long manifestId, int page, int pageSize, string field)
+    {
+        var from = fromMissing ? default : reversed ? Day.AddDays(1) : Day;
+        var through = throughMissing ? default : Day;
+        var owner = NewOwner();
+
+        var error = await Assert.ThrowsAsync<RequestValidationException>(() =>
+            owner.ReadAsync(manifestId, customerId, from, through, page, pageSize,
+                TestContext.Current.CancellationToken));
+        Assert.Equal([field], error.Errors.Keys);
     }
 
     [Fact]
