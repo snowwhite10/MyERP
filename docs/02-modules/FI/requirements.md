@@ -277,6 +277,8 @@ WU-FI-009a2 bounded-read checkpoint (2026-12-04T08:02:07+08:00): FI now reads so
 
 WU-FI-009a2 large-settlement test checkpoint (2026-12-04T11:58:23+08:00): FI-STMT-024 now compiles a 2,205-distinct-receivable, single-settlement real SQL regression with peak managed-memory, SQL parameter and elapsed-time observation plus all-company atomic refusal. SQL execution was stopped when available memory fell below 2.5 GiB. REQ_F4116.11.1/.11.3 remain open until this test runs and field/error and product-contract acceptance are complete.
 
+WU-FI-009a2 contract checkpoint: `IFinanceCustomerStatementSource` exposes the FI owner's saved capture and reauthorised page operations with immutable totals and line identity through FI Contracts. Its scoped DI binding is covered by an architecture test. The interface has no HTTP route and does not complete FI-STMT-006/014/017 or the deferred FI-STMT-024 SQL acceptance; REQ_F4116.11.1/.11.3 remain open.
+
 ## WU-FI-010d cash and bank book source (design only)
 
 BlueWhale Cash & Bank Report REQ_F4117.5.1 and interface 4.4.1.7.17 remain BI-owned. MD owns fund-account definitions (`REQ_DS43.125`), while FI owns posted cash movements and the accounting balance. This slice defines a read-only FI source contract and the boundary of a later external bank reconciliation. No table, endpoint, page or executable financial product test is delivered here.

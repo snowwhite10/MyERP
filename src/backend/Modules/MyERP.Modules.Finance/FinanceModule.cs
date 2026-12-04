@@ -83,6 +83,7 @@ public sealed class FinanceModule : IErpModule
         services.AddScoped<IFinanceRevenueSource, FinanceRevenueSource>();
         services.AddScoped<IFinanceOpenArSource, FinanceOpenArSource>();
         services.AddScoped<FiCustomerStatementOwner>();
+        services.AddScoped<IFinanceCustomerStatementSource>(sp => sp.GetRequiredService<FiCustomerStatementOwner>());
         services.AddScoped<PurchaseSourceReadService>();
         services.AddScoped<GlPeriodCommandService>();
         services.AddScoped<SalesInvoiceAccountMapService>();

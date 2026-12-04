@@ -1,5 +1,13 @@
 # FI optimization log
 
+## 2026-12-04T12:04:39+08:00 — WU-FI-009a2 FI Contracts checkpoint
+
+| 問題 | 原因 | 修改 | 效果 |
+|---|---|---|---|
+| BI 尚無可消費的客戶對帳單 FI 公開契約。 | FI owner 只在 Application 暴露內部頁面與 Domain 行型別。 | 加入只含已保存數值與來源識別的 FI Contracts DTO／介面；同一 scoped owner 實作並映射，不重做 SQL 查詢。 | 架構測試先因介面缺失編譯紅，後定向 1/1；Debug 解決方案建置 0 警告／錯誤。BI 可經契約擷取及重讀，授權仍由 FI owner 執行。 |
+
+審查限制：本次沒有對帳單 HTTP 路由、BI 畫面或新的 SQL 執行。FI-STMT-006/014/017 及延後的 FI-STMT-024 仍未完成，契約不得被當成整個 009a2 的驗收。
+
 ## 2026-12-04T11:58:23+08:00 — WU-FI-009a2 large settlement verification checkpoint
 
 FI-STMT-024 adds a single 2,205-receivable Posted settlement fixture, command-parameter interception, sampled managed-heap peak and elapsed capture time. It also asserts exact closing and rejects an incomplete later company source without changing the saved statement. The fixture is compiled but its SQL assertions remain unverified: the one allowed memory gate passed at 5.437/5.456/5.469 GiB, then available memory fell to 2.29 GiB during the targeted run, so the run was stopped under the resource rule. The integration test project builds with zero warnings/errors. The 128 MiB bound is a regression threshold for this fixture; measured peak and elapsed time must be reviewed when SQL verification resumes. No product behavior is claimed from this checkpoint.

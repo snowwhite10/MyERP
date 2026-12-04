@@ -6,7 +6,7 @@
     "currentModule":  "FI",
     "currentWorkUnit":  "WU-FI-009a2",
     "lastCompletedWorkUnit":  "WU-FI-009a1",
-    "nextAction":  "接續 WU-FI-009a2 的非延後部分：2,205 行單筆核銷 FI-STMT-024 已編譯但因本輪記憶體下降列 deferredVerifications，勿單獨補驗。下一輪直接補 FI-STMT-006/012/014/017 欄位、狀態、授權與錯誤邊界及 FI Contracts 客戶產品契約；本單元未完成。BI/SD currency GROUP BY 全量失敗屬 deferred WU-BI-002a4p2c，勿單獨補驗。",
+    "nextAction":  "接續 WU-FI-009a2：FI Contracts 客戶對帳單擷取／重讀契約已加且架構 2446/2446、Debug 建置通過。下一輪先補 FI-STMT-006 欄位級輸入錯誤（customerId/from/through/manifestId/page/pageSize）及 FI-STMT-012 當前 grant／BI-only 拒絕，再補 FI-STMT-014 Draft/Pending/Rejected/刪除來源隔離和 FI-STMT-017 錯誤；寫先紅後綠定向測試。FI-STMT-024 2,205 行真實 SQL 仍在 deferredVerifications，不得單獨補驗；BI/SD GROUP BY 全量失敗屬 deferred WU-BI-002a4p2c。009a2 未完成。",
     "modules":  {
                     "SYS":  "DONE",
                     "MD":  "DONE",
@@ -334,5 +334,5 @@
                      "consecutiveRoundsWithoutIdea":  0
                  },
     "lastSuccessfulPush":  "2026-12-04T12:00:04+08:00",
-    "updatedAt":  "2026-12-04T12:00:04+08:00"
+    "updatedAt":  "2026-12-04T12:05:28+08:00"
 }

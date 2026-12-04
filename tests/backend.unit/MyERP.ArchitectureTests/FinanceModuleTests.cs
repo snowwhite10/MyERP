@@ -65,6 +65,9 @@ public sealed class FinanceModuleTests
             && x.ImplementationType == typeof(FinanceOpenArSource) && x.Lifetime == ServiceLifetime.Scoped);
         services.Should().ContainSingle(x => x.ServiceType == typeof(FiCustomerStatementOwner)
             && x.Lifetime == ServiceLifetime.Scoped);
+        services.Should().ContainSingle(x => x.ServiceType == typeof(IFinanceCustomerStatementSource)
+            && x.ImplementationFactory != null
+            && x.Lifetime == ServiceLifetime.Scoped);
         services.Should().ContainSingle(x => x.ServiceType == typeof(PurchaseSourceReadService)
             && x.Lifetime == ServiceLifetime.Scoped);
         services.Should().ContainSingle(x => x.ServiceType == typeof(GlPeriodCommandService)

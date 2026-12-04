@@ -3,6 +3,7 @@ using System.Globalization;
 using System.Security.Cryptography;
 using System.Text;
 using Microsoft.EntityFrameworkCore;
+using MyERP.Modules.Finance.Contracts;
 using MyERP.Modules.Finance.Domain;
 using MyERP.Modules.Finance.Infrastructure;
 using MyERP.Modules.MasterData.Contracts;
@@ -21,9 +22,27 @@ public sealed record FiCustomerStatementPage(long ManifestId, DateOnly From, Dat
 
 public sealed class FiCustomerStatementOwner(MyErpDbContext db, ICurrentCompany company,
     ICurrentAuthorization authorization, ICustomerLabels customers, ICurrencyLookup currencies,
-    IClock clock)
+    IClock clock) : IFinanceCustomerStatementSource
 {
     public const string ViewPermission = "AR.STATEMENT.VIEW";
+
+    async Task<FinanceCustomerStatementPage> IFinanceCustomerStatementSource.CaptureAsync(
+        long customerId, DateOnly from, DateOnly through, CancellationToken cancellationToken) =>
+        ToContract(await CaptureAsync(customerId, from, through, cancellationToken));
+
+    async Task<FinanceCustomerStatementPage> IFinanceCustomerStatementSource.ReadAsync(
+        long manifestId, long customerId, DateOnly from, DateOnly through, int page, int pageSize,
+        CancellationToken cancellationToken) =>
+        ToContract(await ReadAsync(manifestId, customerId, from, through, page, pageSize, cancellationToken));
+
+    private static FinanceCustomerStatementPage ToContract(FiCustomerStatementPage page) => new(
+        page.ManifestId, page.From, page.Through, page.BaseCurrency, page.CapturedAt,
+        page.ExpiresAt, page.Opening, page.Charges, page.Credits, page.Allocations,
+        page.Closing, page.TotalLines, page.Page, page.PageSize,
+        page.Lines.Select(x => new FinanceCustomerStatementLine(x.Movement.LineId,
+            x.Movement.BusinessDate, x.Movement.PostingTime, x.Movement.PostingSequence,
+            x.Movement.Kind.ToString(), x.Movement.SourceModule, x.Movement.SourceId,
+            x.Movement.JournalId, x.SignedAmount, x.RunningBalance)).ToArray());
 
     public async Task<FiCustomerStatementPage> CaptureAsync(long customerId, DateOnly from,
         DateOnly through, CancellationToken token = default)

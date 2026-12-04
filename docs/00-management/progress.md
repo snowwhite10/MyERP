@@ -1,5 +1,7 @@
 # 進度總覽
 
+- 2026-12-04T12:04:39+08:00 WU-FI-009a2 續做 FI Contracts 客戶對帳單契約檢查點：新增 `IFinanceCustomerStatementSource` 的 Snapshot 擷取／已保存頁重讀，以及只含來源識別、精確金額、逐行與期末餘額的 DTO；同一 scoped FI owner 執行授權及映射。架構測試先因缺介面編譯紅，後定向 1/1、全量 2446/2446；Debug 解決方案建置 0 警告／錯誤。FI-STMT-006/014/017 欄位、狀態與錯誤邊界尚未完成；2,205 行 FI-STMT-024 真實 SQL 仍在 deferredVerifications，未補驗。009a2 保持進行中；既有 BI/SD currency GROUP BY 全量失敗屬 deferred 002a4p2c。
+
 - 2026-12-04T11:58:23+08:00 WU-FI-009a2 單筆 2,205 個不同應收核銷分配的真實 SQL 量測案例已新增且 IntegrationTests 離線建置 0 警告／錯誤。測試會記錄尖峰 managed memory、最大 SQL 參數數及耗時，驗 0.0000 期末與後續不完整來源的全公司原子拒絕。SQL 守衛本輪唯一一次 PASS（5.437／5.456／5.469 GiB），但定向測試期間可用實體記憶體降至 2.29 GiB，依資源規則停止，SQL 結果列 deferredVerifications，未宣稱通過或結清 009a2。FI-STMT-006/012/014/017 與 FI Contracts 產品契約仍待續；既有 BI/SD GROUP BY 全量失敗仍屬 deferred 002a4p2c。
 
 - 2026-12-04T08:15:28+08:00 WU-FI-009a2 再提交分配行有界讀取檢查點，單元仍進行中：單一 Posted 信用／核銷改按分配行 ID 每頁最多 100 行讀取，每頁查對應 AR 並在完整來源讀完後核對金額，避免整批載入。FI statement 真實 SQL 11/11、Debug 解決方案建置 0 警告／錯誤；SQL 記憶體守衛本輪唯一一次 PASS（14.005／14.038／14.068 GiB）。尚缺單筆 2,205 行真實 SQL、尖峰記憶體／參數／耗時量測及欄位、狀態、錯誤、產品契約，009a2 不結清。既有 BI/SD GROUP BY 全量失敗屬 deferred 002a4p2c。
