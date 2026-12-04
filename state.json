@@ -6,7 +6,7 @@
     "currentModule":  "FI",
     "currentWorkUnit":  "WU-FI-009a2",
     "lastCompletedWorkUnit":  "WU-FI-009a1",
-    "nextAction":  "接續 WU-FI-009a2：來源鍵、AR 查詢與單筆信用／核銷分配行均已設 100 行有界頁，FI store 真實 SQL 11/11、Debug build 通過。先新增單一核銷超過 2,100 個不同應收分配行的真實 SQL 紅燈，量測尖峰 managed memory、SQL 參數數與耗時，核對 100 行分頁和全公司原子拒絕；再補 FI-STMT-006/012/014/017 欄位、狀態、授權與錯誤邊界及 FI Contracts 客戶產品契約。全部完成才結清 009a2；BI/SD currency GROUP BY 全量失敗屬 deferred WU-BI-002a4p2c，勿單獨補驗。",
+    "nextAction":  "接續 WU-FI-009a2 的非延後部分：2,205 行單筆核銷 FI-STMT-024 已編譯但因本輪記憶體下降列 deferredVerifications，勿單獨補驗。下一輪直接補 FI-STMT-006/012/014/017 欄位、狀態、授權與錯誤邊界及 FI Contracts 客戶產品契約；本單元未完成。BI/SD currency GROUP BY 全量失敗屬 deferred WU-BI-002a4p2c，勿單獨補驗。",
     "modules":  {
                     "SYS":  "DONE",
                     "MD":  "DONE",
@@ -106,6 +106,16 @@
                              "WU-P0-E2E-FLAKE-MENU"
                          ],
     "deferredVerifications":  [
+                                  {
+                                      "workUnit":  "WU-FI-009a2",
+                                      "reason":  "2026-12-04 唯一 SQL 記憶體守衛 PASS（5.437／5.456／5.469 GiB）；FI-STMT-024 定向測試啟動後可用實體記憶體降至 2.29 GiB，依資源規則中止。IntegrationTests 離線建置 0 警告／錯誤；2,205 行真實 SQL、尖峰 managed memory、SQL 參數與耗時尚未取得結果。",
+                                      "commands":  [
+                                                       "dotnet test --project tests/backend.integration/MyERP.IntegrationTests/MyERP.IntegrationTests.csproj --filter-method '*FI_STMT_024*' --max-threads 2"
+                                                   ],
+                                      "remaining":  "FI 模組收尾或人手指定時按資源規則補驗 FI-STMT-024，核對 2,205 個不同應收分配行、峰值、參數上限、耗時及失敗原子性；不得單獨挑為下一輪工作單元。",
+                                      "branch":  "main",
+                                      "deferredAt":  "2026-12-04T11:59:11+08:00"
+                                  },
                                   {
                                       "workUnit":  "WU-FI-PSRC-URL",
                                       "reason":  "2026-12-03 SQL 記憶體守衛唯一一次 PASS（3.239／3.204／3.347 GiB）；模擬 E2E 全量 842 案執行期間可用實體記憶體降至 2.251 GiB，依資源規則中止。6.33 定向模擬 E2E 5/5、前端全量 1484/1484、最終定向單元 11/11、E2E typecheck、DocGen 22/22 及隔離一致性 0 Error 通過。",
@@ -324,5 +334,5 @@
                      "consecutiveRoundsWithoutIdea":  0
                  },
     "lastSuccessfulPush":  "2026-12-04T08:16:38+08:00",
-    "updatedAt":  "2026-12-04T08:16:38+08:00"
+    "updatedAt":  "2026-12-04T11:59:11+08:00"
 }

@@ -1,4 +1,7 @@
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Diagnostics;
+using System.Data.Common;
+using System.Diagnostics;
 using MyERP.Modules.Finance.Domain;
 using MyERP.Modules.Finance.Application;
 using MyERP.Modules.Finance.Infrastructure;
@@ -12,6 +15,146 @@ namespace MyERP.IntegrationTests.Database;
 
 public sealed class FiStatementStoreTests(TestDatabase database)
 {
+    [Fact]
+    public async Task FI_STMT_024_SingleSettlementWithTwoThousandTwoHundredFiveReceivablesIsAtomicAndBounded()
+    {
+        const int lineCount = 2205;
+        var token = TestContext.Current.CancellationToken;
+        var companyId = TestCompanies.Next();
+        var day = new DateOnly(2026, 12, 4);
+        var now = day.ToDateTime(new TimeOnly(12, 0));
+        var commands = new StatementCommandCounter();
+        await using var db = new MyErpDbContext(new DbContextOptionsBuilder<MyErpDbContext>()
+            .UseMyErpSqlServer(database.ConnectionString).AddInterceptors(commands).Options,
+            [new FiStatementManifestDbModel(), new CustomerCreditDbModel(), new SalesSourceDbModel(),
+                new CollectionDbModel(), new GlPeriodDbModel(), new GlJournalDbModel()],
+            new FixedCompany(companyId));
+        var period = new GlPeriod { CompanyId = companyId, StartDate = day, EndDate = day,
+            CreatedAt = now, CreatedBy = 7, Version = 1 };
+        db.Set<GlPeriod>().Add(period);
+        db.Set<CreditKey>().Add(new CreditKey { CompanyId = companyId, CustomerId = 42,
+            CreatedAt = now, CreatedBy = 7, Version = 1 });
+        var keys = Enumerable.Range(1, lineCount).Select(i => new GlSourceKey {
+            CompanyId = companyId, SourceModule = "SD", SourceType = "Invoice",
+            SourceId = 120000 + i, SourceVersion = 1, Fingerprint = $"bulk-{i}",
+            CreatedAt = now, CreatedBy = 7, Version = 1 }).ToArray();
+        db.Set<GlSourceKey>().AddRange(keys);
+        await db.SaveChangesAsync(token);
+        var journals = keys.Select(key => new GlJournal { CompanyId = companyId,
+            PeriodId = period.Id, SourceKeyId = key.Id, BusinessDate = day,
+            BaseCurrency = "CNY", TotalDebit = 1m, TotalCredit = 1m,
+            CreatedAt = now, CreatedBy = 7, Version = 1 }).ToArray();
+        db.Set<GlJournal>().AddRange(journals);
+        await db.SaveChangesAsync(token);
+        db.Set<SalesSource>().AddRange(keys.Zip(journals, (key, journal) => new SalesSource {
+            CompanyId = companyId, CustomerId = 42, SourceType = SalesSourceType.Invoice,
+            SourceId = key.SourceId, SourceVersion = 1, Fingerprint = key.Fingerprint,
+            GlJournalId = journal.Id, BusinessDate = day, Currency = "CNY", BaseCurrency = "CNY",
+            ExchangeRate = 1m, NetAmount = 1m, GrossAmount = 1m,
+            BaseNetAmount = 1m, BaseGrossAmount = 1m, CreatedAt = now, CreatedBy = 7, Version = 1 }));
+        db.Set<PostedReceivable>().AddRange(keys.Select(key => new PostedReceivable {
+            CompanyId = companyId, CustomerId = 42, SourceType = "Invoice", SourceId = key.SourceId,
+            BaseCurrency = "CNY", OriginalBaseAmount = 1m, OpenBaseAmount = 1m,
+            PostingDate = day, CreatedAt = now, CreatedBy = 7, Version = 1 }));
+        await db.SaveChangesAsync(token);
+        var receivableIds = await db.Set<PostedReceivable>().AsNoTracking()
+            .Where(x => x.CompanyId == companyId).OrderBy(x => x.Id).Select(x => x.Id).ToArrayAsync(token);
+        Assert.Equal(lineCount, receivableIds.Length);
+        var receiptKey = new GlSourceKey { CompanyId = companyId, SourceModule = "FI",
+            SourceType = "SalesCollection", SourceId = 130001, SourceVersion = 1,
+            Fingerprint = "bulk-receipt", CreatedAt = now, CreatedBy = 7, Version = 1 };
+        var settlementKey = new GlSourceKey { CompanyId = companyId, SourceModule = "FI",
+            SourceType = CollectionSettlement.CollectionWriteOffType, SourceId = 130002,
+            SourceVersion = 1, Fingerprint = "bulk-settlement", CreatedAt = now,
+            CreatedBy = 7, Version = 1 };
+        db.Set<GlSourceKey>().AddRange(receiptKey, settlementKey);
+        await db.SaveChangesAsync(token);
+        var receiptJournal = new GlJournal { CompanyId = companyId, PeriodId = period.Id,
+            SourceKeyId = receiptKey.Id, BusinessDate = day, BaseCurrency = "CNY",
+            TotalDebit = lineCount, TotalCredit = lineCount,
+            CreatedAt = now, CreatedBy = 7, Version = 1 };
+        var settlementJournal = new GlJournal { CompanyId = companyId, PeriodId = period.Id,
+            SourceKeyId = settlementKey.Id, BusinessDate = day, BaseCurrency = "CNY",
+            TotalDebit = lineCount, TotalCredit = lineCount,
+            CreatedAt = now, CreatedBy = 7, Version = 1 };
+        db.Set<GlJournal>().AddRange(receiptJournal, settlementJournal);
+        await db.SaveChangesAsync(token);
+        var receipt = new CollectionReceipt { CompanyId = companyId, CustomerId = 42,
+            SourceId = 130001, SourceVersion = 1, Fingerprint = "bulk-receipt",
+            GlJournalId = receiptJournal.Id, BusinessDate = day, BankAccountId = 1,
+            BankReference = $"STMT-BULK-{companyId}", BaseCurrency = "CNY",
+            Amount = lineCount, UnappliedAmount = 0m, CreatedAt = now, CreatedBy = 7, Version = 1 };
+        db.Set<CollectionReceipt>().Add(receipt);
+        await db.SaveChangesAsync(token);
+        var settlement = new CollectionSettlement { CompanyId = companyId, CustomerId = 42,
+            SourceId = 130002, SourceVersion = 1, Fingerprint = "bulk-settlement",
+            GlJournalId = settlementJournal.Id, ReceiptId = receipt.Id, BusinessDate = day,
+            BaseCurrency = "CNY", TotalAmount = lineCount,
+            CreatedAt = now, CreatedBy = 7, Version = 1 };
+        db.Set<CollectionSettlement>().Add(settlement);
+        await db.SaveChangesAsync(token);
+        db.Set<CollectionAllocation>().AddRange(receivableIds.Select(id => new CollectionAllocation {
+            CompanyId = companyId, SettlementId = settlement.Id, ReceiptId = receipt.Id,
+            ReceivableId = id, Amount = 1m, CreatedAt = now, CreatedBy = 7, Version = 1 }));
+        await db.SaveChangesAsync(token);
+        db.ChangeTracker.Clear();
+
+        var owner = NewOwner(db, companyId);
+        commands.Reset();
+        GC.Collect();
+        var baseline = GC.GetTotalMemory(true);
+        var peak = baseline;
+        using var sampling = new CancellationTokenSource();
+        var sampler = Task.Run(async () => {
+            while (!sampling.IsCancellationRequested) {
+                peak = Math.Max(peak, GC.GetTotalMemory(false));
+                try { await Task.Delay(10, sampling.Token); }
+                catch (OperationCanceledException) { break; }
+            }
+        }, token);
+        var timer = Stopwatch.StartNew();
+        var capture = await owner.CaptureAsync(42, day, day, token);
+        timer.Stop();
+        sampling.Cancel();
+        await sampler;
+        peak = Math.Max(peak, GC.GetTotalMemory(false));
+        Assert.Equal(lineCount * 2, capture.TotalLines);
+        Assert.Equal(0m, capture.Closing);
+        Assert.Equal(50, capture.Lines.Count);
+        Assert.InRange(commands.MaxParameterCount, 1, 2100);
+        Assert.InRange(peak - baseline, 0, 128L * 1024 * 1024);
+        Console.WriteLine($"FI-STMT-024: peak managed delta={peak - baseline:N0} bytes; SQL parameters max={commands.MaxParameterCount}; capture={timer.ElapsedMilliseconds} ms");
+
+        // A later incomplete source must invalidate the whole company capture, not save a partial set.
+        var brokenKey = new GlSourceKey { CompanyId = companyId, SourceModule = "SD",
+            SourceType = "Invoice", SourceId = 140001, SourceVersion = 1,
+            Fingerprint = "bulk-missing", CreatedAt = now, CreatedBy = 7, Version = 1 };
+        db.Set<GlSourceKey>().Add(brokenKey);
+        await db.SaveChangesAsync(token);
+        db.Set<GlJournal>().Add(new GlJournal { CompanyId = companyId, PeriodId = period.Id,
+            SourceKeyId = brokenKey.Id, BusinessDate = day, BaseCurrency = "CNY",
+            TotalDebit = 1m, TotalCredit = 1m, CreatedAt = now, CreatedBy = 7, Version = 1 });
+        await db.SaveChangesAsync(token);
+        var error = await Assert.ThrowsAsync<BusinessRuleException>(() => owner.CaptureAsync(42, day, day, token));
+        Assert.Equal("FI.STATEMENT.SOURCE_INCOMPLETE", error.ErrorCode);
+        Assert.Equal(1, await db.Set<FiStatementManifestRecord>().AsNoTracking()
+            .CountAsync(x => x.CompanyId == companyId, token));
+        Assert.Equal(0m, (await owner.ReadAsync(capture.ManifestId, 42, day, day, 1, 50, token)).Closing);
+    }
+
+    private sealed class StatementCommandCounter : DbCommandInterceptor
+    {
+        public int MaxParameterCount { get; private set; }
+        public void Reset() => MaxParameterCount = 0;
+        public override ValueTask<InterceptionResult<DbDataReader>> ReaderExecutingAsync(DbCommand command,
+            CommandEventData eventData, InterceptionResult<DbDataReader> result,
+            CancellationToken cancellationToken = default)
+        {
+            MaxParameterCount = Math.Max(MaxParameterCount, command.Parameters.Count);
+            return base.ReaderExecutingAsync(command, eventData, result, cancellationToken);
+        }
+    }
+
     [Fact]
     public void FI_STMT_023_LargeAllocationReceivableIdsStayWithinSqlParameterBudget()
     {

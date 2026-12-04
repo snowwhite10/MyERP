@@ -1,5 +1,9 @@
 # FI optimization log
 
+## 2026-12-04T11:58:23+08:00 — WU-FI-009a2 large settlement verification checkpoint
+
+FI-STMT-024 adds a single 2,205-receivable Posted settlement fixture, command-parameter interception, sampled managed-heap peak and elapsed capture time. It also asserts exact closing and rejects an incomplete later company source without changing the saved statement. The fixture is compiled but its SQL assertions remain unverified: the one allowed memory gate passed at 5.437/5.456/5.469 GiB, then available memory fell to 2.29 GiB during the targeted run, so the run was stopped under the resource rule. The integration test project builds with zero warnings/errors. The 128 MiB bound is a regression threshold for this fixture; measured peak and elapsed time must be reviewed when SQL verification resumes. No product behavior is claimed from this checkpoint.
+
 ## 2026-12-04T08:02:07+08:00 — WU-FI-009a2 bounded source read checkpoint
 
 | 問題 | 原因 | 修改 | 效果 |
