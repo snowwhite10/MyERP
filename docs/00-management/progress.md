@@ -1,5 +1,7 @@
 # 進度總覽
 
+- 2026-12-04T17:26:36+08:00 WU-FI-009a2 FI-STMT-019 唯讀證據盤點檢查點：確認 owner 已存頁重讀路徑沒有直接 SaveChanges，既有 SQL 證實 manifest 不可變及 205 行分頁守恆，既有 HTTP 拒絕案例證實沒有新增 manifest；這些證據尚不足以證明 FI／GL／workflow／audit 全部資料不變。新增測試草稿後，定向測試及單專案建置均無輸出且未完成，已中止並撤回草稿；測試計畫明列成功及拒絕 GET 前後逐表比對範圍。無產品程式碼變更，FI-STMT-019 未通過，009a2 繼續進行中。
+
 - 2026-12-04T17:20:27+08:00 WU-FI-009a2 日期 HTTP 繫結檢查點：檢查 `DateOnly` body/query 與 owner 驗證，擬定 POST／GET 各缺失及畸形 from／through 共八案，要求 400 欄位錯誤與 manifest 零新增。唯一 SQL 記憶體守衛 PASS（4.372／4.370／4.368 GiB），定向測試啟動後可用記憶體降至 1.707 GiB，已中止並撤回未驗證測試稿；驗證列入 deferred，不宣稱通過。FI-STMT-019 靜態審查確認已存頁讀取無 SaveChanges，完整 FI／GL／workflow／audit 無寫入斷言仍待補；009a2 繼續進行中。
 
 - 2026-12-04T17:15:37+08:00 WU-FI-009a2 跨年純規則檢查點：FI-STMT-005 補 Dec 31 期初、Jan 1 起日、Jan 31 區間末日、Feb 1 排除及逐行餘額；定向 2/2、FI-STMT-006 12/12、Architecture 全量 2461/2461 通過。FI-STMT-006 離線欄位邊界已核對，缺失／畸形 HTTP 日期的模型繫結仍待真實 HTTP。未改產品碼；FI-STMT-008／024 真實 SQL 繼續 deferred，009a2 未結清。

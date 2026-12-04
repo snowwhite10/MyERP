@@ -1248,6 +1248,10 @@ The interrupted implementation initially reused the general sales-map postabilit
 - Remaining risk: no `AR.STATEMENT.VIEW` permission, MD customer existence check, Posted source capture or user-facing paging yet; these must be completed before exposing a statement.
 # WU-FI-009a2 SQL reader checkpoint — 2026-12-04T07:07:15+08:00
 
+## 2026-12-04T17:26:36+08:00 — WU-FI-009a2 FI-STMT-019 evidence boundary
+
+Review: `FiCustomerStatementOwner.ReadAsync` resolves current authorisation, customer visibility and the immutable manifest, then maps a page; its direct path has no `SaveChanges`. Existing SQL tests prove manifest immutability and paging conservation, and HTTP rejection tests prove no extra manifest. These do not establish a full no-mutation result across FI, GL, workflow and audit tables. An offline boundary test draft and its single-project build both stalled without output on this VM; the unverified test draft was removed. The next checkpoint needs a successful saved-read before/after database comparison and a rejected-read comparison, with print/export deferred to WU-FI-009b. No product code changed.
+
 ## 2026-12-04T07:15:11+08:00 — WU-FI-009a2 currency isolation
 
 - Problem: a valid USD Posted invoice in the same company/customer caused a CNY source read to fail with `FI.STATEMENT.SOURCE_INCOMPLETE`.

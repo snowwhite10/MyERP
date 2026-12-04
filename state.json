@@ -6,7 +6,7 @@
     "currentModule":  "FI",
     "currentWorkUnit":  "WU-FI-009a2",
     "lastCompletedWorkUnit":  "WU-FI-009a1",
-    "nextAction":  "接續 WU-FI-009a2：FI-STMT-006 日期 HTTP 繫結已因資源不足列 deferred，不得單獨挑驗。下一輪先為 FI-STMT-019 補離線 owner 唯讀斷言與 FI／GL／workflow／audit 不變的追溯；只在本工作單元所需且資源守衛 PASS 時跑新真實 SQL。FI-STMT-008 Posted HTTP、FI-STMT-024 大量 SQL及 BI/SD GROUP BY 全量失敗仍 deferred；009b 客戶三語與超時／斷網 E2E 稍後處理。",
+    "nextAction":  "接續 WU-FI-009a2：FI-STMT-019 先按 test-plan 的逐表清單補成功及拒絕 saved-page GET 前後 FI／GL／workflow／audit 行數與內容摘要斷言；先確保離線 Architecture 測試可執行，再只在本工作單元所需且 SQL 記憶體守衛 PASS 時跑新真實 SQL。FI-STMT-006 日期 HTTP、008 Posted HTTP、024 大量 SQL及 BI/SD GROUP BY 全量失敗均已 deferred，不得單獨挑驗；009b 三語畫面與超時／斷網 E2E 稍後處理。",
     "modules":  {
                     "SYS":  "DONE",
                     "MD":  "DONE",
@@ -106,6 +106,16 @@
                              "WU-P0-E2E-FLAKE-MENU"
                          ],
     "deferredVerifications":  [
+                                  {
+                                      "workUnit":  "WU-FI-009a2",
+                                      "reason":  "2026-12-04 FI-STMT-019 離線測試及單專案建置啟動後長時間無輸出，已中止；未驗證測試稿撤回，僅提交證據盤點與下一步範圍。",
+                                      "commands":  [
+                                                       "dotnet test --project tests/backend.unit/MyERP.ArchitectureTests/MyERP.ArchitectureTests.csproj --filter-method '*FI_STMT_019*'"
+                                                   ],
+                                      "remaining":  "資源恢復時在 009a2 的產品工作中補寫 FI-STMT-019 測試並執行；成功及拒絕 GET 前後比對 FI、GL、workflow、audit。此項不是獨立工作單元。",
+                                      "branch":  "main",
+                                      "deferredAt":  "2026-12-04T17:26:36+08:00"
+                                  },
                                   {
                                       "workUnit":  "WU-FI-009a2",
                                       "reason":  "2026-12-04 唯一 SQL 記憶體守衛 PASS（4.372／4.370／4.368 GiB）；FI-STMT-006 日期 HTTP 定向測試啟動後可用實體記憶體降至 1.707 GiB，依資源規則中止，撤回未驗證測試稿；無 HTTP 結果。",
@@ -354,5 +364,5 @@
                      "consecutiveRoundsWithoutIdea":  0
                  },
     "lastSuccessfulPush":  "2026-12-04T17:21:59+08:00",
-    "updatedAt":  "2026-12-04T17:21:59+08:00"
+    "updatedAt":  "2026-12-04T17:26:36+08:00"
 }
