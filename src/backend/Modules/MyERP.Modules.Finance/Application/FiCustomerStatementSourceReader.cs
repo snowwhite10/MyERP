@@ -48,12 +48,6 @@ internal sealed class FiCustomerStatementSourceReader(MyErpDbContext db)
             var settlements = await db.Set<CollectionSettlement>().AsNoTracking().Where(x => x.CompanyId == companyId
                 && x.BusinessDate <= through && x.BaseCurrency == currency
                 && journalIds.Contains(x.GlJournalId)).ToArrayAsync(token);
-            var creditIds = sources.Where(x => x.SourceType == SalesSourceType.Return).Select(x => x.Id).ToArray();
-            var credits = await db.Set<CreditAllocation>().AsNoTracking().Where(x => x.CompanyId == companyId
-                && creditIds.Contains(x.CreditSourceId)).ToArrayAsync(token);
-            var settlementIds = settlements.Select(x => x.Id).ToArray();
-            var allocations = await db.Set<CollectionAllocation>().AsNoTracking().Where(x => x.CompanyId == companyId
-                && settlementIds.Contains(x.SettlementId)).ToArrayAsync(token);
             var receiptIds = settlements.Select(x => x.ReceiptId).ToArray();
             var receipts = await db.Set<CollectionReceipt>().AsNoTracking().Where(x => x.CompanyId == companyId
                 && receiptIds.Contains(x.Id)).ToArrayAsync(token);
@@ -64,20 +58,22 @@ internal sealed class FiCustomerStatementSourceReader(MyErpDbContext db)
                 && x.PostingDate <= through && x.BaseCurrency == currency);
             var receivables = await receivableQuery.Where(x => x.SourceType == "Invoice"
                 && invoiceSourceIds.Contains(x.SourceId)).ToListAsync(token);
-            foreach (var batch in BatchReceivableIds(credits.Select(x => x.ReceivableId)
-                .Concat(allocations.Select(x => x.ReceivableId))))
-                receivables.AddRange(await receivableQuery.Where(x => batch.Contains(x.Id))
-                    .ToArrayAsync(token));
             var uniqueReceivables = receivables.DistinctBy(x => x.Id).ToArray();
             var sourceByJournal = sources.GroupBy(x => x.GlJournalId).ToDictionary(x => x.Key, x => x.ToArray());
             var arBySource = uniqueReceivables.GroupBy(x => (x.SourceType, x.SourceId))
                 .ToDictionary(x => x.Key, x => x.ToArray());
-            var arById = uniqueReceivables.ToDictionary(x => x.Id);
             var settlementByJournal = settlements.GroupBy(x => x.GlJournalId)
                 .ToDictionary(x => x.Key, x => x.ToArray());
-            var creditBySource = credits.GroupBy(x => x.CreditSourceId).ToDictionary(x => x.Key, x => x.ToArray());
-            var allocationBySettlement = allocations.GroupBy(x => x.SettlementId)
-                .ToDictionary(x => x.Key, x => x.ToArray());
+            async Task<Dictionary<long, PostedReceivable>> LoadReceivablesAsync(IEnumerable<long> ids)
+            {
+                var result = new Dictionary<long, PostedReceivable>();
+                foreach (var batch in BatchReceivableIds(ids))
+                {
+                    var found = await receivableQuery.Where(x => batch.Contains(x.Id)).ToArrayAsync(token);
+                    foreach (var item in found) result[item.Id] = item;
+                }
+                return result;
+            }
             foreach (var key in keys)
             {
             if (!byKey.TryGetValue(key.Id, out var matches) || matches.Length != 1)
@@ -112,17 +108,29 @@ internal sealed class FiCustomerStatementSourceReader(MyErpDbContext db)
                 else
                 {
                     creditCount++;
-                    if (!creditBySource.TryGetValue(source.Id, out var lines) || lines.Length == 0
-                        || Sum(lines.Select(x => x.BaseGrossAmount)) != source.BaseGrossAmount) throw Incomplete();
-                    foreach (var line in lines)
+                    long lastLineId = 0;
+                    var lineCount = 0;
+                    decimal total = 0m;
+                    while (true)
                     {
-                        if (!arById.TryGetValue(line.ReceivableId, out var creditedAr)
-                            || creditedAr.CustomerId != source.CustomerId)
-                            throw Incomplete();
-                        if (source.CustomerId == customerId)
-                            rows.Add(Movement(line.Id, source, journal, FiStatementMovementKind.Credit,
-                                line.BaseGrossAmount));
+                        var lines = await db.Set<CreditAllocation>().AsNoTracking().Where(x => x.CompanyId == companyId
+                            && x.CreditSourceId == source.Id && x.Id > lastLineId)
+                            .OrderBy(x => x.Id).Take(KeyPageSize).ToArrayAsync(token);
+                        if (lines.Length == 0) break;
+                        lastLineId = lines[^1].Id;
+                        lineCount += lines.Length;
+                        var arById = await LoadReceivablesAsync(lines.Select(x => x.ReceivableId));
+                        total = Sum([total, .. lines.Select(x => x.BaseGrossAmount)]);
+                        foreach (var line in lines)
+                        {
+                            if (!arById.TryGetValue(line.ReceivableId, out var creditedAr)
+                                || creditedAr.CustomerId != source.CustomerId) throw Incomplete();
+                            if (source.CustomerId == customerId)
+                                rows.Add(Movement(line.Id, source, journal, FiStatementMovementKind.Credit,
+                                    line.BaseGrossAmount));
+                        }
                     }
+                    if (lineCount == 0 || total != source.BaseGrossAmount) throw Incomplete();
                 }
             }
             else
@@ -135,21 +143,34 @@ internal sealed class FiCustomerStatementSourceReader(MyErpDbContext db)
                     || settlement.SourceVersion != key.SourceVersion || settlement.Fingerprint != key.Fingerprint
                     || settlement.BusinessDate != journal.BusinessDate || settlement.BaseCurrency != currency
                     || !receiptById.TryGetValue(settlement.ReceiptId, out var receipt)
-                    || receipt.CustomerId != settlement.CustomerId || receipt.BaseCurrency != currency
-                    || !allocationBySettlement.TryGetValue(settlement.Id, out var lines) || lines.Length == 0
-                    || Sum(lines.Select(x => x.Amount)) != settlement.TotalAmount) throw Incomplete();
-                foreach (var line in lines)
+                    || receipt.CustomerId != settlement.CustomerId || receipt.BaseCurrency != currency)
+                    throw Incomplete();
+                long lastAllocationId = 0;
+                var allocationCount = 0;
+                decimal allocationTotal = 0m;
+                while (true)
                 {
-                    if (line.ReceiptId != settlement.ReceiptId
-                        || !arById.TryGetValue(line.ReceivableId, out var settledAr)
-                        || settledAr.CustomerId != settlement.CustomerId)
-                        throw Incomplete();
-                    if (settlement.CustomerId == customerId)
-                        rows.Add(new FiStatementMovement(line.Id, companyId, customerId, currency,
-                            settlement.BusinessDate, journal.CreatedAt, journal.Id,
-                            FiStatementMovementKind.Allocation, line.Amount, true, "FI",
-                            settlement.SourceId, journal.Id));
+                    var lines = await db.Set<CollectionAllocation>().AsNoTracking().Where(x => x.CompanyId == companyId
+                        && x.SettlementId == settlement.Id && x.Id > lastAllocationId)
+                        .OrderBy(x => x.Id).Take(KeyPageSize).ToArrayAsync(token);
+                    if (lines.Length == 0) break;
+                    lastAllocationId = lines[^1].Id;
+                    allocationCount += lines.Length;
+                    var arById = await LoadReceivablesAsync(lines.Select(x => x.ReceivableId));
+                    allocationTotal = Sum([allocationTotal, .. lines.Select(x => x.Amount)]);
+                    foreach (var line in lines)
+                    {
+                        if (line.ReceiptId != settlement.ReceiptId
+                            || !arById.TryGetValue(line.ReceivableId, out var settledAr)
+                            || settledAr.CustomerId != settlement.CustomerId) throw Incomplete();
+                        if (settlement.CustomerId == customerId)
+                            rows.Add(new FiStatementMovement(line.Id, companyId, customerId, currency,
+                                settlement.BusinessDate, journal.CreatedAt, journal.Id,
+                                FiStatementMovementKind.Allocation, line.Amount, true, "FI",
+                                settlement.SourceId, journal.Id));
+                    }
                 }
+                if (allocationCount == 0 || allocationTotal != settlement.TotalAmount) throw Incomplete();
             }
             }
         }
