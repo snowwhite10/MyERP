@@ -6,7 +6,7 @@
     "currentModule":  "FI",
     "currentWorkUnit":  "WU-FI-009a2",
     "lastCompletedWorkUnit":  "WU-FI-009a1",
-    "nextAction":  "接續 WU-FI-009a2：FI-STMT-005 跨年純規則已通過；下一輪先檢查 FI-STMT-006 缺失／畸形 from、through 的 HTTP DateOnly 模型繫結 400 與欄位錯誤，按資源守衛決定能否跑真實 HTTP；再核對 FI-STMT-019 讀取無寫入的非 SQL 斷言與追溯。FI-STMT-008 Posted HTTP、FI-STMT-024 大量 SQL 及 BI/SD GROUP BY 全量失敗已列 deferred，不得單獨挑驗；客戶三語與超時／斷網 E2E 屬後續 009b。",
+    "nextAction":  "接續 WU-FI-009a2：FI-STMT-006 日期 HTTP 繫結已因資源不足列 deferred，不得單獨挑驗。下一輪先為 FI-STMT-019 補離線 owner 唯讀斷言與 FI／GL／workflow／audit 不變的追溯；只在本工作單元所需且資源守衛 PASS 時跑新真實 SQL。FI-STMT-008 Posted HTTP、FI-STMT-024 大量 SQL及 BI/SD GROUP BY 全量失敗仍 deferred；009b 客戶三語與超時／斷網 E2E 稍後處理。",
     "modules":  {
                     "SYS":  "DONE",
                     "MD":  "DONE",
@@ -106,6 +106,16 @@
                              "WU-P0-E2E-FLAKE-MENU"
                          ],
     "deferredVerifications":  [
+                                  {
+                                      "workUnit":  "WU-FI-009a2",
+                                      "reason":  "2026-12-04 唯一 SQL 記憶體守衛 PASS（4.372／4.370／4.368 GiB）；FI-STMT-006 日期 HTTP 定向測試啟動後可用實體記憶體降至 1.707 GiB，依資源規則中止，撤回未驗證測試稿；無 HTTP 結果。",
+                                      "commands":  [
+                                                       "dotnet test --project tests/backend.integration/MyERP.IntegrationTests/MyERP.IntegrationTests.csproj --filter-method '*FI_STMT_006_HTTP_MissingAndMalformedDatesReturnFieldErrorsWithoutSavingManifest*' --max-threads 2"
+                                                   ],
+                                      "remaining":  "FI 模組收尾或人手指定時重建八案：POST JSON 與 GET query 各驗缺失／畸形 from、through 回 400 且 errors 指明欄位，manifest 無新增；先寫測試再按資源守衛補驗。此 filter 的測試稿已撤回，補驗前須重新加入。不得單獨挑為下一輪工作單元。",
+                                      "branch":  "main",
+                                      "deferredAt":  "2026-12-04T17:20:58+08:00"
+                                  },
                                   {
                                       "workUnit":  "WU-FI-009a2",
                                       "reason":  "2026-12-04 唯一 SQL 記憶體守衛 PASS（4.153／4.146／4.151 GiB）；FI-STMT-008 Posted 來源固定重讀真實 HTTP 測試啟動後可用實體記憶體降至 0.881 GiB，依資源規則中止。IntegrationTests 離線建置 0 警告／錯誤；測試未取得 SQL 結果。",
@@ -344,5 +354,5 @@
                      "consecutiveRoundsWithoutIdea":  0
                  },
     "lastSuccessfulPush":  "2026-12-04T17:10:58+08:00",
-    "updatedAt":  "2026-12-04T17:16:21+08:00"
+    "updatedAt":  "2026-12-04T17:20:58+08:00"
 }
