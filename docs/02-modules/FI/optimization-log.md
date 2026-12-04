@@ -1,5 +1,13 @@
 # FI optimization log
 
+## 2026-12-04T12:37:23+08:00 — WU-FI-009a2 HTTP boundary checkpoint
+
+| 問題 | 原因 | 修改 | 效果 |
+|---|---|---|---|
+| 新增的 FI 來源路由只有架構覆蓋，尚未證明真實授權管線的拒絕順序與無效請求不落庫。 | 路由先於 HTTP 整合驗收建立；授權、ProblemDetails、FI owner 需要一起驗證。 | 補真實 HTTP 401、BI-only 403、有效 FI grant 下 `customerId=0` 的 400、traceId、欄位錯誤與零 manifest 斷言。 | 定向測試 1/1 通過；初次測試預期碼拼寫不符，核對正式 `COMMON.REQUEST.VALIDATION_FAILED` 後修正。產品碼無須更動。 |
+
+409／422／500、超時與斷網尚待驗；FI-STMT-024 保持資源延後。
+
 ## 2026-12-04T12:17:48+08:00 — WU-FI-009a2 source-state test checkpoint
 
 | 問題 | 原因 | 修改 | 效果 |

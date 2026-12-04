@@ -36,6 +36,52 @@ public sealed class DashboardFinanceHttpTests(TestDatabase database) : IAsyncLif
     public async ValueTask DisposeAsync() => await factory.DisposeAsync();
 
     [Fact]
+    public async Task FI_STMT_017_HTTP_RejectsAnonymousMissingGrantAndInvalidCustomerWithoutSavingManifest()
+    {
+        using var http = factory.CreateClient();
+        var company = await NewCompanyAsync();
+        var (viewerId, token) = await CreateUserAsync(http);
+        await GrantAsync(viewerId, company, "AR.STATEMENT.VIEW");
+        var (biId, biToken) = await CreateUserAsync(http);
+        await GrantAsync(biId, company, "BI.DASHBOARD.VIEW");
+        const string path = "/api/v1/ar/customer-statement-sources";
+        var body = new { customerId = 0, from = "2026-12-01", through = "2026-12-01" };
+
+        Assert.Equal(HttpStatusCode.Unauthorized,
+            (await http.PostAsJsonAsync(path, body, Ct)).StatusCode);
+        await AssertProblemAsync(await PostStatementAsync(http, path, body, biToken, company),
+            HttpStatusCode.Forbidden);
+        var invalid = await PostStatementAsync(http, path, body, token, company);
+        await AssertProblemAsync(invalid, HttpStatusCode.BadRequest);
+        using var request = new HttpRequestMessage(HttpMethod.Post, path)
+        {
+            Content = JsonContent.Create(body)
+        };
+        request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
+        request.Headers.Add("X-Company-Id", company.ToString(CultureInfo.InvariantCulture));
+        var repeat = await http.SendAsync(request, Ct);
+        var problem = await repeat.Content.ReadFromJsonAsync<JsonElement>(Ct);
+        Assert.Equal("COMMON.REQUEST.VALIDATION_FAILED", problem.GetProperty("errorCode").GetString());
+        Assert.True(problem.GetProperty("errors").TryGetProperty("customerId", out _));
+        await using var db = new MyErpDbContext(
+            new DbContextOptionsBuilder<MyErpDbContext>().UseMyErpSqlServer(database.ConnectionString).Options,
+            [new FiStatementManifestDbModel()], new FixedCompany(company));
+        Assert.Equal(0, await db.Set<FiStatementManifestRecord>().CountAsync(Ct));
+    }
+
+    private static Task<HttpResponseMessage> PostStatementAsync(HttpClient client, string path,
+        object body, string token, long companyId)
+    {
+        var request = new HttpRequestMessage(HttpMethod.Post, path)
+        {
+            Content = JsonContent.Create(body)
+        };
+        request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
+        request.Headers.Add("X-Company-Id", companyId.ToString(CultureInfo.InvariantCulture));
+        return client.SendAsync(request, Ct);
+    }
+
+    [Fact]
     public async Task BI_KPI_FI_HTTP_001_RequiresBothGrantsAndRereadsSavedEmptySetsWithoutWriting()
     {
         using var http = factory.CreateClient();
