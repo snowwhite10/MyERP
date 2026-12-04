@@ -1,5 +1,7 @@
 # 進度總覽
 
+- 2026-12-04T17:10:09+08:00 WU-FI-009a2 追溯檢查點：依已有真實 HTTP／SQL 證據修正 FI-STMT-006、008、012、013、019 的情境狀態，區分已通過的空 manifest HTTP 案例與尚未執行的 Posted HTTP 案例；FI-STMT-005 明列 Dec 31／Jan 1 跨年邊界待補。離線定向測試在本機可用實體記憶體 1.107 GiB 時無進度，已中止並撤回未驗證的測試修改；本輪只更新文件，未宣稱新增測試通過。FI-STMT-008／024 真實 SQL 繼續 deferred，009a2 未結清。
+
 - 2026-12-04T17:03:51+08:00 WU-FI-009a2 Posted 來源 HTTP 驗證檢查點：FI-STMT-008 新增真實 Posted 發票擷取、後續過帳不改舊 manifest、新擷取反映兩筆、同權限角色重派 409、縮窄至本人 scope 403、拒絕後 manifest 數不變的案例；IntegrationTests 離線建置 0 警告／錯誤。唯一 SQL 記憶體守衛 PASS（4.153／4.146／4.151 GiB），但執行時可用實體記憶體降至 0.881 GiB，已中止且列 deferredVerifications；不宣稱此案通過。FI-STMT-024 仍 deferred；009a2 保持進行中。
 
 - 2026-12-04T12:55:57+08:00 WU-FI-009a2 真實 OpenAPI／已存來源重讀檢查點：POST／GET 八種狀態碼已由實際 /openapi/v1.json 驗證；FI-STMT-017 真實 SQL／受權 HTTP 測試先因跨 actor 預期 403 與實際 409 不符而紅，校正契約後定向 1/1、三案同跑 3/3 通過；同跑時修正既有計數未限公司的測試隔離問題。匿名 401、跨公司 403、其他 actor 409、pageSize 400、客戶 404、撤權 403、原 actor 重讀內容一致及拒絕後 manifest 仍一筆均驗證。守衛唯一一次 PASS（4.793／4.785／4.782 GiB）。未改產品碼；FI-STMT-024 仍 deferred，009a2 未結清。

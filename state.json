@@ -6,7 +6,7 @@
     "currentModule":  "FI",
     "currentWorkUnit":  "WU-FI-009a2",
     "lastCompletedWorkUnit":  "WU-FI-009a1",
-    "nextAction":  "接續 WU-FI-009a2：本輪 FI-STMT-008 真實 HTTP Posted 固定來源／角色 scope 測試已編譯但因記憶體跌至 0.88 GiB 未執行，已列 deferred，下一輪不得單獨挑驗。先核對 009a2 的需求／API／test-plan 追溯與尚缺非 SQL 邊界；可獨立完成者續做。FI-STMT-024 大量 SQL 與 BI/SD GROUP BY 全量失敗均保持 deferred；客戶三語畫面及超時／斷網 E2E 屬後續 009b。",
+    "nextAction":  "接續 WU-FI-009a2：待本機記憶體恢復後先新增 FI-STMT-005 跨年 Dec 31/Jan 1 純規則測試，驗期初、區間末日及次日排除，執行定向 ArchitectureTests；再檢查 FI-STMT-006 其他非 SQL 日期／模型繫結邊界並同步追溯。FI-STMT-008 Posted 真實 HTTP、FI-STMT-024 大量 SQL 及 BI/SD GROUP BY 全量失敗已列 deferred，本輪及下一輪不得單獨挑驗；客戶三語與超時／斷網 E2E 屬後續 009b。",
     "modules":  {
                     "SYS":  "DONE",
                     "MD":  "DONE",
@@ -344,5 +344,5 @@
                      "consecutiveRoundsWithoutIdea":  0
                  },
     "lastSuccessfulPush":  "2026-12-04T12:59:27+08:00",
-    "updatedAt":  "2026-12-04T17:03:51+08:00"
+    "updatedAt":  "2026-12-04T17:10:09+08:00"
 }
