@@ -1,5 +1,7 @@
 # 進度總覽
 
+- 2026-12-04T22:03:44+08:00 WU-FI-009a2 FI-STMT-006 擷取中繼資料邊界檢查點：補非十六進位 scope digest 與到期時間溢位兩個離線紅燈草稿；定向命令執行約一分鐘仍無建置／測試輸出，已中止並撤回草稿，列入 deferredVerifications。沒有紅燈／綠燈結果或產品修復；009a2 未結清。下一輪續做未延後的 FI-STMT-009 缺失 manifestId owner 邊界。
+
 - 2026-12-04T22:00:46+08:00 WU-FI-009a2 上輪中斷變更已整理：保留 FI-STMT-006 null 擷取輸入測試設計及對應 deferredVerifications／nextAction，撤回僅換行差異的測試檔；上輪定向建置零輸出，沒有測試 PASS 或產品修復。本輪續做同一單元尚未延後的擷取中繼資料邊界。
 
 - 2026-12-04T18:07:31+08:00 WU-FI-009a2 已存 manifest 分類設計檢查點：審查 store 與 codec 後確認缺失／跨 actor／範圍／過期走 409、摘要或來源損壞應走 422；發現合法摘要配 `[null]` JSON 可能觸發未處理 null reference。FI-STMT-009 定向測試草稿啟動逾一分鐘零輸出，已停止並撤回，沒有新增 PASS 或產品碼修復。設計寫入 test-plan，測試列 deferredVerifications；009a2 未結清，十五表／HTTP／SQL 等既有 deferred 不單獨補驗。
