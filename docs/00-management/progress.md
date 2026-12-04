@@ -1,5 +1,7 @@
 # 進度總覽
 
+- 2026-12-04T12:17:48+08:00 WU-FI-009a2 來源狀態檢查點：FI-STMT-014 新增真實 SQL 案例，對同客戶同日已過帳發票與 Draft／Pending／Rejected／軟刪除收款及核銷文件，驗只有發票來源入帳、期末精確 100.0000。整合專案建置 0 警告／錯誤；本輪唯一記憶體守衛 PASS（2.611／2.607／2.609 GiB），定向 1/1。未改產品程式碼；FI-STMT-017、產品 HTTP 與 deferred FI-STMT-024 未完成，009a2 保持進行中。
+
 - 2026-12-04T12:11:12+08:00 WU-FI-009a2 欄位／授權檢查點：FI owner 在當前 grant 檢查後、MD 客戶查詢前逐欄拒絕無效 `customerId/from/through/manifestId/page/pageSize`；BI-only grant 不得擷取 FI 來源。FI-STMT-006／012 單元先紅 10/11 後定向 11/11、Architecture 2457/2457、Debug 解決方案建置 0 警告／錯誤。FI-STMT-014/017、產品 HTTP 與 deferred FI-STMT-024 未完成，009a2 保持進行中；既有 BI/SD GROUP BY 全量失敗屬 deferred 002a4p2c。
 
 - 2026-12-04T12:04:39+08:00 WU-FI-009a2 續做 FI Contracts 客戶對帳單契約檢查點：新增 `IFinanceCustomerStatementSource` 的 Snapshot 擷取／已保存頁重讀，以及只含來源識別、精確金額、逐行與期末餘額的 DTO；同一 scoped FI owner 執行授權及映射。架構測試先因缺介面編譯紅，後定向 1/1、全量 2446/2446；Debug 解決方案建置 0 警告／錯誤。FI-STMT-006/014/017 欄位、狀態與錯誤邊界尚未完成；2,205 行 FI-STMT-024 真實 SQL 仍在 deferredVerifications，未補驗。009a2 保持進行中；既有 BI/SD currency GROUP BY 全量失敗屬 deferred 002a4p2c。

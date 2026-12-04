@@ -6,7 +6,7 @@
     "currentModule":  "FI",
     "currentWorkUnit":  "WU-FI-009a2",
     "lastCompletedWorkUnit":  "WU-FI-009a1",
-    "nextAction":  "接續 WU-FI-009a2：FI-STMT-006 六欄位級驗證與 FI-STMT-012 BI-only grant 拒絕已先紅後綠，架構 2457/2457、Debug 建置通過。下一輪寫先紅後綠定向測試，補 FI-STMT-014 Draft/Pending/Rejected/刪除來源隔離與 FI-STMT-017 錯誤分類；核對既有 FI-STMT-012 當前 grant 重讀。FI-STMT-024 2,205 行真實 SQL 仍在 deferredVerifications，不得單獨補驗；BI/SD GROUP BY 全量失敗屬 deferred WU-BI-002a4p2c。009a2 未完成。",
+    "nextAction":  "接續 WU-FI-009a2：FI-STMT-014 客戶 Draft/Pending/Rejected/軟刪除收款與核銷真實 SQL 隔離 1/1 已通過，既有 in-flight 已由 FI-STMT-008 覆蓋。下一輪先寫 FI-STMT-017 客戶 owner 錯誤分類的紅燈定向測試，涵蓋無效查詢 400、撤權 403、失效 manifest 409、不完整已過帳來源 422、意外故障 500/traceId；核對 FI-STMT-012 每次重讀當前 grant。之後處理產品 HTTP。FI-STMT-024 2,205 行 SQL 仍在 deferredVerifications，不得單獨補驗；BI/SD GROUP BY 全量失敗屬 deferred WU-BI-002a4p2c。009a2 未完成。",
     "modules":  {
                     "SYS":  "DONE",
                     "MD":  "DONE",
@@ -334,5 +334,5 @@
                      "consecutiveRoundsWithoutIdea":  0
                  },
     "lastSuccessfulPush":  "2026-12-04T12:12:44+08:00",
-    "updatedAt":  "2026-12-04T12:12:44+08:00"
+    "updatedAt":  "2026-12-04T12:17:48+08:00"
 }

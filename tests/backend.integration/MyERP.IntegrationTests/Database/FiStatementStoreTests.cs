@@ -462,6 +462,51 @@ public sealed class FiStatementStoreTests(TestDatabase database)
     }
 
     [Fact]
+    public async Task FI_STMT_014_UnpostedAndDeletedCollectionDocumentsCannotChangePostedBalance()
+    {
+        var token = TestContext.Current.CancellationToken;
+        var companyId = TestCompanies.Next();
+        var day = new DateOnly(2024, 2, 29);
+        var now = day.ToDateTime(new TimeOnly(12, 0));
+        await using var db = new MyErpDbContext(new DbContextOptionsBuilder<MyErpDbContext>()
+            .UseMyErpSqlServer(database.ConnectionString).Options,
+            [new FiStatementManifestDbModel(), new CustomerCreditDbModel(), new SalesSourceDbModel(),
+                new CollectionDbModel(), new CollectionReceiptDocumentDbModel(),
+                new CollectionSettlementDocumentDbModel(), new GlPeriodDbModel(), new GlJournalDbModel()],
+            new FixedCompany(companyId));
+        await AddInvoiceAsync(db, companyId, 42, 98701, day, 100m, token);
+        var states = new[] { CollectionReceiptDocumentStatus.Draft,
+            CollectionReceiptDocumentStatus.Pending, CollectionReceiptDocumentStatus.Rejected };
+        for (var index = 0; index < states.Length; index++)
+        {
+            db.Set<CollectionReceiptDocument>().Add(new CollectionReceiptDocument
+            {
+                CompanyId = companyId, CustomerId = 42, DocumentNo = $"STMT-UNPOSTED-{index}",
+                BusinessDate = day, Currency = "CNY", Amount = 10m, BankAccountId = 1,
+                BankReference = $"STMT-UNPOSTED-{index}", Status = states[index],
+                IsDeleted = index == 2, DeletedAt = index == 2 ? now : null,
+                CreatedAt = now, CreatedBy = 7, Version = 1
+            });
+            db.Set<CollectionSettlementDocument>().Add(new CollectionSettlementDocument
+            {
+                CompanyId = companyId, CustomerId = 42, DocumentNo = $"STMT-ALLOC-{index}",
+                BusinessDate = day, Currency = "CNY", ReceiptId = 100 + index,
+                TotalAmount = 10m, Status = (CollectionSettlementDocumentStatus)index,
+                IsDeleted = index == 2, DeletedAt = index == 2 ? now : null,
+                CreatedAt = now, CreatedBy = 7, Version = 1
+            });
+        }
+        await db.SaveChangesAsync(token);
+        await using var tx = await db.Database.BeginTransactionAsync(System.Data.IsolationLevel.Snapshot, token);
+        var rows = await new FiCustomerStatementSourceReader(db)
+            .ReadVerifiedAsync(companyId, 42, "CNY", day, token);
+        Assert.Equal([98701L], rows.Select(x => x.SourceId));
+        var statement = FiStatementRules.Calculate(companyId, 42, "CNY", day, day, rows);
+        Assert.Equal(100m, statement.Closing);
+        Assert.Single(statement.Lines);
+    }
+
+    [Fact]
     public async Task FI_STMT_005_013_ReaderIsolatesCompanyAndIncludesOnlyThroughDate()
     {
         var token = TestContext.Current.CancellationToken;
