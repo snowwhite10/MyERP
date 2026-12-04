@@ -1270,3 +1270,8 @@ Owner re-reads current SYS authorization on every call: an invalid manifest ID g
 ## 2026-12-04T12:29:08+08:00 — WU-FI-009a2 HTTP route checkpoint
 
 Problem: FI's verified customer statement owner had no product HTTP entry, so the planned 400/403/409/422/500 boundary could not be exercised through ASP.NET Core. Added POST capture and GET saved-page routes that call the existing scoped FI contract; permission attributes and OpenAPI status metadata are covered by a red-then-green architecture test. POST avoids creating a manifest on GET. Debug solution build has 0 warnings/errors and Architecture 2460/2460 passes. Review risk: authenticated HTTP status/traceId, client timeout/network and large-settlement SQL remain unverified; no frontend behavior is claimed.
+
+## 2026-12-04T12:55:57+08:00 — WU-FI-009a2 HTTP source review
+The new integration case initially expected 403 for another authorised actor; the manifest store intentionally returns 409 FI.STATEMENT.MANIFEST_INVALID for a binding mismatch. Corrected the assertion to the existing contract. OpenAPI enumerates both routes and eight response codes. No product code changed. Targeted real SQL/HTTP test passes 1/1; full backend remains subject to deferred BI-SD GROUP BY failure.
+
+2026-12-04T12:58:50+08:00 follow-up: the three FI-STMT-017 HTTP cases exposed a test-isolation defect: existing manifest-count assertions queried all test companies. Scoped the counts by company; targeted combined run now passes 3/3. Product code and assertions about unchanged data are intact.

@@ -70,7 +70,7 @@ public sealed class DashboardFinanceHttpTests(TestDatabase database) : IAsyncLif
         await using var db = new MyErpDbContext(
             new DbContextOptionsBuilder<MyErpDbContext>().UseMyErpSqlServer(database.ConnectionString).Options,
             [new FiStatementManifestDbModel()], new FixedCompany(company));
-        Assert.Equal(0, await db.Set<FiStatementManifestRecord>().CountAsync(Ct));
+        Assert.Equal(0, await db.Set<FiStatementManifestRecord>().CountAsync(x => x.CompanyId == company, Ct));
     }
 
     [Fact]
@@ -145,7 +145,70 @@ public sealed class DashboardFinanceHttpTests(TestDatabase database) : IAsyncLif
         await using var verify = new MyErpDbContext(
             new DbContextOptionsBuilder<MyErpDbContext>().UseMyErpSqlServer(database.ConnectionString).Options,
             [new FiStatementManifestDbModel()], new FixedCompany(company));
-        Assert.Equal(1, await verify.Set<FiStatementManifestRecord>().CountAsync(Ct));
+        Assert.Equal(1, await verify.Set<FiStatementManifestRecord>().CountAsync(x => x.CompanyId == company, Ct));
+    }
+
+    [Fact]
+    public async Task FI_STMT_017_HTTP_OpenApiAndSavedReadRecheckActorGrantAndInput()
+    {
+        using var http = factory.CreateClient();
+        const string path = "/api/v1/ar/customer-statement-sources";
+        using var openApi = await http.GetAsync("/openapi/v1.json", Ct);
+        Assert.Equal(HttpStatusCode.OK, openApi.StatusCode);
+        var routes = (await openApi.Content.ReadFromJsonAsync<JsonElement>(Ct)).GetProperty("paths");
+        var capture = routes.GetProperty(path).GetProperty("post");
+        var read = routes.GetProperty(path + "/{manifestId}").GetProperty("get");
+        foreach (var route in new[] { capture, read })
+        {
+            var responses = route.GetProperty("responses");
+            foreach (var status in new[] { "200", "400", "401", "403", "404", "409", "422", "500" })
+                Assert.True(responses.TryGetProperty(status, out _), $"Missing {status} response in OpenAPI");
+        }
+
+        var company = await NewCompanyAsync();
+        var otherCompany = await NewCompanyAsync();
+        var (viewerId, token) = await CreateUserAsync(http);
+        await GrantAsync(viewerId, company, "AR.STATEMENT.VIEW");
+        var (otherId, otherToken) = await CreateUserAsync(http);
+        await GrantAsync(otherId, company, "AR.STATEMENT.VIEW");
+        long customerId;
+        await using (var db = new MyErpDbContext(
+            new DbContextOptionsBuilder<MyErpDbContext>().UseMyErpSqlServer(database.ConnectionString).Options,
+            [new CustomerDbModel()], new FixedCompany(company)))
+        {
+            var customer = new Customer { CompanyId = company,
+                Code = "C" + Guid.NewGuid().ToString("N")[..12].ToUpperInvariant(),
+                Name = "Saved statement customer", ReviewStatus = PartnerReviewStatus.Approved };
+            db.Add(customer);
+            await db.SaveChangesAsync(Ct);
+            customerId = customer.Id;
+        }
+        var response = await PostStatementAsync(http, path,
+            new { customerId, from = "2026-12-01", through = "2026-12-01" }, token, company);
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var saved = await response.Content.ReadFromJsonAsync<JsonElement>(Ct);
+        var id = saved.GetProperty("manifestId").GetInt64();
+        var readPath = $"{path}/{id}?customerId={customerId}&from=2026-12-01&through=2026-12-01";
+        Assert.Equal(saved.GetRawText(), (await ReadAsync(http, readPath, token, company)).GetRawText());
+        Assert.Equal(HttpStatusCode.Unauthorized, (await http.GetAsync(readPath, Ct)).StatusCode);
+        await AssertProblemAsync(await SendAsync(http, readPath, token, otherCompany), HttpStatusCode.Forbidden);
+        var wrongActor = await AssertProblemAsync(await SendAsync(http, readPath, otherToken, company),
+            HttpStatusCode.Conflict);
+        Assert.Equal("FI.STATEMENT.MANIFEST_INVALID", wrongActor.GetProperty("errorCode").GetString());
+        var invalid = await AssertProblemAsync(await SendAsync(http, readPath + "&pageSize=201", token, company),
+            HttpStatusCode.BadRequest);
+        Assert.Equal("COMMON.REQUEST.VALIDATION_FAILED", invalid.GetProperty("errorCode").GetString());
+        Assert.True(invalid.GetProperty("errors").TryGetProperty("pageSize", out _));
+        var missing = await AssertProblemAsync(await SendAsync(http,
+            $"{path}/{id}?customerId={customerId + 1}&from=2026-12-01&through=2026-12-01", token, company),
+            HttpStatusCode.NotFound);
+        Assert.Equal("FI.STATEMENT.CUSTOMER_NOT_FOUND", missing.GetProperty("errorCode").GetString());
+        await GrantAsync(viewerId, company, "BI.DASHBOARD.VIEW");
+        await AssertProblemAsync(await SendAsync(http, readPath, token, company), HttpStatusCode.Forbidden);
+        await using var verify = new MyErpDbContext(
+            new DbContextOptionsBuilder<MyErpDbContext>().UseMyErpSqlServer(database.ConnectionString).Options,
+            [new FiStatementManifestDbModel()], new FixedCompany(company));
+        Assert.Equal(1, await verify.Set<FiStatementManifestRecord>().CountAsync(x => x.CompanyId == company, Ct));
     }
 
     private static Task<HttpResponseMessage> PostStatementAsync(HttpClient client, string path,
