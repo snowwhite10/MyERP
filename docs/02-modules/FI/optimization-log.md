@@ -1249,3 +1249,7 @@ The first SQL test failed before reaching the reader because the fixture omitted
 ## 2026-12-04T08:15:04+08:00 — WU-FI-009a2 allocation page review
 
 Problem: a single Posted credit or settlement could load all allocation rows despite bounded source-key pages. Cause: the reader materialized every allocation for the source page. Change: seek immutable allocation IDs in 100-row pages, validate referenced AR per page, and check the complete source amount before accepting capture. Existing FI statement real SQL 11/11 and Debug build with zero warnings/errors pass. Remaining: 2,205-line single-settlement real SQL, peak managed memory, SQL parameter count, elapsed time, and product boundaries.
+
+## 2026-12-04T12:22:26+08:00 — WU-FI-009a2 FI-STMT-017 offline error review
+
+Owner re-reads current SYS authorization on every call: an invalid manifest ID gives Validation while a later revoked grant gives Forbidden before validation. An unexpected authorization-store exception propagates for the global 500 handler; FI does not turn it into a business 422. Directed tests 2/2 and Architecture 2459/2459 passed. The HTTP ProblemDetails status/traceId contract and timeout/network UI remain unverified; no product route was changed.
