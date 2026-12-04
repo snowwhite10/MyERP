@@ -6,7 +6,7 @@
     "currentModule":  "FI",
     "currentWorkUnit":  "WU-FI-009a2",
     "lastCompletedWorkUnit":  "WU-FI-009a1",
-    "nextAction":  "接續 WU-FI-009a2 的非延後離線工作：審查已存頁 GET 其餘權限及錯誤映射邊界並補可編譯的定向測試；極大正頁碼與 FI-STMT-019 十五表真實 HTTP／SQL、日期 HTTP、Posted HTTP、2,205 行 SQL 和 BI/SD GROUP BY 全量已 deferred，不得單獨挑驗；FI-STMT-019 完整不變性未通過前不得結清 009a2。",
+    "nextAction":  "接續 WU-FI-009a2 非延後離線工作：審查 FiStatementManifestStore.ReadSavedAsync 的缺失／過期／範圍摘要及損壞資料錯誤分類，先補可編譯的定向測試；GET 權限矩陣測試與極大正頁碼、FI-STMT-019 十五表、日期／Posted HTTP、2,205 行 SQL 及 BI/SD 全量均已 deferred，不得單獨挑驗；FI-STMT-019 完整不變性未通過前不得結清 009a2。",
     "modules":  {
                     "SYS":  "DONE",
                     "MD":  "DONE",
@@ -108,9 +108,19 @@
     "deferredVerifications":  [
                                   {
                                       "workUnit":  "WU-FI-009a2",
+                                      "reason":  "2026-12-04 GET 權限矩陣離線測試啟動後逾一分鐘沒有任何建置或測試輸出，已中止並撤回未驗證測試稿；未宣稱 PASS。",
+                                      "commands":  [
+                                                       "dotnet test --project tests/backend.unit/MyERP.ArchitectureTests/MyERP.ArchitectureTests.csproj --filter-class \u0027*FiCustomerStatementOwnerBoundaryTests*\u0027 --max-threads 2"
+                                                   ],
+                                      "remaining":  "FI 模組收尾或人手指定且本機可穩定建置時，按 test-plan 的 FI-STMT-012/017 GET 權限矩陣重建測試，覆蓋零／跨公司、零 actor、缺 grant、Branch／Department／Self scope 優先 403，及 GET 授權依賴故障不偽裝為業務錯誤。測試稿已撤回，不得單獨挑驗。",
+                                      "branch":  "main",
+                                      "deferredAt":  "2026-12-04T18:02:31+08:00"
+                                  },
+                                  {
+                                      "workUnit":  "WU-FI-009a2",
                                       "reason":  "2026-12-04 FI-STMT-019 有效已存 manifest 極大正頁碼離線測試啟動後無建置結果，可用實體記憶體約 1.10 GiB；已中止並撤回測試稿，不宣稱 PASS。",
                                       "commands":  [
-                                                       "dotnet test --project tests/backend.unit/MyERP.ArchitectureTests/MyERP.ArchitectureTests.csproj --filter-method '*FI_STMT_019_SavedManifestExtremePositivePageIsEmptyWithoutChangingTotals*' --max-threads 2"
+                                                       "dotnet test --project tests/backend.unit/MyERP.ArchitectureTests/MyERP.ArchitectureTests.csproj --filter-method \u0027*FI_STMT_019_SavedManifestExtremePositivePageIsEmptyWithoutChangingTotals*\u0027 --max-threads 2"
                                                    ],
                                       "remaining":  "FI 模組收尾或人手指定且資源穩定時，先加入 test-plan 所述兩行已驗 manifest 的極大正頁碼離線案例，再跑定向測試；驗空頁、總筆數、期初／期末及 manifest 原行不變。此測試稿已撤回，不得單獨挑為下一輪工作單元。",
                                       "branch":  "main",
@@ -374,5 +384,5 @@
                      "consecutiveRoundsWithoutIdea":  0
                  },
     "lastSuccessfulPush":  "2026-12-04T17:58:35+08:00",
-    "updatedAt":  "2026-12-04T17:58:35+08:00"
+    "updatedAt":  "2026-12-04T18:02:31+08:00"
 }

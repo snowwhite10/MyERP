@@ -1,5 +1,7 @@
 # 進度總覽
 
+- 2026-12-04T18:02:31+08:00 WU-FI-009a2 GET 權限／錯誤映射設計檢查點：按 FI-STMT-012/017 列出零／跨公司、零 actor、缺 grant、窄 scope 的 403 優先順序及授權依賴故障應由全域 500/traceId 處理。離線測試稿啟動後逾一分鐘沒有建置或測試輸出，已中止並撤回；本輪無新增 PASS 或產品程式碼變更。測試列 deferredVerifications，FI-STMT-019 十五表、日期／Posted HTTP、2,205 行 SQL 等仍延後，009a2 未結清。下一輪續查保存 manifest 缺失／過期／摘要與損壞資料的離線錯誤邊界。
+
 - 2026-12-04T17:56:57+08:00 WU-FI-009a2 極大正頁碼測試設計檢查點：以已驗兩行 manifest 規劃首／末有效頁與 `int.MaxValue` 空頁的身分、總筆數及期初期末守恆斷言。定向測試啟動後無建置結果，可用實體記憶體約 1.10 GiB，已中止並撤回測試稿；本輪沒有新增 PASS 或產品程式碼變更。測試列 deferredVerifications，FI-STMT-019 十五表不變性等既有延後項目不單獨補驗，009a2 未結清。下一輪繼續非延後的 GET 權限及錯誤映射離線邊界。
 
 - 2026-12-04T17:52:46+08:00 WU-FI-009a2 離線分頁與拒絕順序檢查點：已存頁 GET 新增 `int.MinValue` 頁碼、`int.MinValue`／`int.MaxValue` 頁量及五組多重無效輸入的第一欄位斷言；owner 25/25、Architecture 全量 2473/2473 通過。未改產品碼。有效但極大的正頁碼仍需已存 manifest 證據；日期 HTTP、Posted HTTP、2,205 行 SQL、FI-STMT-019 十五表不變性及 BI/SD 全量均維持 deferred，009a2 未結清。
