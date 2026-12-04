@@ -6,7 +6,7 @@
     "currentModule":  "FI",
     "currentWorkUnit":  "WU-FI-009a2",
     "lastCompletedWorkUnit":  "WU-FI-009a1",
-    "nextAction":  "接續 WU-FI-009a2：待本機記憶體恢復後先新增 FI-STMT-005 跨年 Dec 31/Jan 1 純規則測試，驗期初、區間末日及次日排除，執行定向 ArchitectureTests；再檢查 FI-STMT-006 其他非 SQL 日期／模型繫結邊界並同步追溯。FI-STMT-008 Posted 真實 HTTP、FI-STMT-024 大量 SQL 及 BI/SD GROUP BY 全量失敗已列 deferred，本輪及下一輪不得單獨挑驗；客戶三語與超時／斷網 E2E 屬後續 009b。",
+    "nextAction":  "接續 WU-FI-009a2：FI-STMT-005 跨年純規則已通過；下一輪先檢查 FI-STMT-006 缺失／畸形 from、through 的 HTTP DateOnly 模型繫結 400 與欄位錯誤，按資源守衛決定能否跑真實 HTTP；再核對 FI-STMT-019 讀取無寫入的非 SQL 斷言與追溯。FI-STMT-008 Posted HTTP、FI-STMT-024 大量 SQL 及 BI/SD GROUP BY 全量失敗已列 deferred，不得單獨挑驗；客戶三語與超時／斷網 E2E 屬後續 009b。",
     "modules":  {
                     "SYS":  "DONE",
                     "MD":  "DONE",
@@ -344,5 +344,5 @@
                      "consecutiveRoundsWithoutIdea":  0
                  },
     "lastSuccessfulPush":  "2026-12-04T17:10:58+08:00",
-    "updatedAt":  "2026-12-04T17:10:58+08:00"
+    "updatedAt":  "2026-12-04T17:16:21+08:00"
 }

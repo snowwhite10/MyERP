@@ -7,6 +7,8 @@ public sealed class FiStatementRulesTests
     private static readonly DateOnly From = new(2024, 2, 29);
     private static readonly DateOnly Through = new(2024, 3, 1);
     private static readonly decimal[] ExpectedRunningBalances = [125.1234m, 115.1234m, 110m];
+    private static readonly long[] ExpectedYearEndLineIds = [2, 3];
+    private static readonly decimal[] ExpectedYearEndBalances = [125m, 120m];
 
     private static FiStatementMovement Row(long id, DateOnly date, decimal amount,
         FiStatementMovementKind kind = FiStatementMovementKind.Charge,
@@ -50,6 +52,26 @@ public sealed class FiStatementRulesTests
         var rows = new[] { Row(3, From, 3m), Row(2, From, 2m), Row(1, From, 1m) };
         var result = FiStatementRules.Calculate(1, 7, "TWD", From, Through, rows);
         Assert.Equal(new long[] { 1, 2, 3 }, result.Lines.Select(x => x.Movement.LineId));
+    }
+
+    [Fact]
+    public void FI_STMT_005_YearEndIncludesDecemberOpeningAndJanuaryThroughButExcludesNextDay()
+    {
+        var from = new DateOnly(2025, 1, 1);
+        var through = new DateOnly(2025, 1, 31);
+        var result = FiStatementRules.Calculate(1, 7, "TWD", from, through,
+            [Row(4, new DateOnly(2025, 2, 1), 99m),
+             Row(3, through, 5m, FiStatementMovementKind.Allocation),
+             Row(2, from, 25m),
+             Row(1, new DateOnly(2024, 12, 31), 100m)]);
+
+        Assert.Equal(FiStatementStatus.Ready, result.Status);
+        Assert.Equal(100m, result.Opening);
+        Assert.Equal(25m, result.Charges);
+        Assert.Equal(5m, result.Allocations);
+        Assert.Equal(120m, result.Closing);
+        Assert.Equal(ExpectedYearEndLineIds, result.Lines.Select(x => x.Movement.LineId));
+        Assert.Equal(ExpectedYearEndBalances, result.Lines.Select(x => x.RunningBalance));
     }
 
     [Fact]

@@ -1,5 +1,9 @@
 # FI optimization log
 
+## 2026-12-04T17:15:37+08:00 — WU-FI-009a2 year-end rule regression
+
+FI-STMT-005 now asserts that Dec 31 is opening, Jan 1 and Jan 31 are included in the period, and Feb 1 is excluded from both lines and totals. The first compile reported CA1861 for inline expected arrays; moving them to static readonly fields resolved the analyzer error without changing the assertion. Targeted FI-STMT-005 2/2, FI-STMT-006 12/12, and Architecture 2461/2461 passed. Review found that owner field validation is covered offline, while malformed or missing HTTP date text still requires model-binding verification; no product code changed. Existing Posted HTTP and 2,205-allocation SQL runs remain deferred.
+
 ## 2026-12-04T12:49:03+08:00 — WU-FI-009a2 HTTP failure boundary checkpoint
 
 | 問題 | 原因 | 修改 | 效果 |
