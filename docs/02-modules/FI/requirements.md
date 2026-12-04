@@ -271,6 +271,8 @@ WU-FI-009a2 owner checkpoint (2026-12-04T07:30:02+08:00): FI now derives AR.STAT
 
 WU-FI-009a2 boundary checkpoint (2026-12-04T07:52:20+08:00): real SQL proves an empty capture reports explicit zero balances, a rolled-back posting contributes no movement, incomplete committed evidence creates no new manifest, and 205 Posted invoice movements retain order and running balance across the 200/5 page boundary. This is still an internal owner. Bounded memory under a larger company source set and public contract acceptance remain open.
 
+WU-FI-009a2 bounded-read checkpoint (2026-12-04T08:02:07+08:00): FI now reads source keys in 100-key SQL pages and fetches related evidence by current-page identities, retaining full company/currency/date count checks. A real SQL two-customer set of 1,205 Posted invoices returns only the requested 205 movements, and a later incomplete key rejects capture without a partial manifest. Peak-memory measurement, a very large single allocation set, field/error boundaries and the product contract remain open.
+
 ## WU-FI-010d cash and bank book source (design only)
 
 BlueWhale Cash & Bank Report REQ_F4117.5.1 and interface 4.4.1.7.17 remain BI-owned. MD owns fund-account definitions (`REQ_DS43.125`), while FI owns posted cash movements and the accounting balance. This slice defines a read-only FI source contract and the boundary of a later external bank reconciliation. No table, endpoint, page or executable financial product test is delivered here.

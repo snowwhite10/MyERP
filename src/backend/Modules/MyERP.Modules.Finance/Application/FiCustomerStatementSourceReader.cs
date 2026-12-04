@@ -10,50 +10,73 @@ namespace MyERP.Modules.Finance.Application;
 /// <summary>Reads FI-owned Posted AR evidence within the caller's SQL Snapshot transaction.</summary>
 internal sealed class FiCustomerStatementSourceReader(MyErpDbContext db)
 {
+    private const int KeyPageSize = 100;
+
     public async Task<IReadOnlyList<FiStatementMovement>> ReadVerifiedAsync(long companyId,
         long customerId, string currency, DateOnly through, CancellationToken token = default)
     {
         if (db.Database.CurrentTransaction?.GetDbTransaction().IsolationLevel != IsolationLevel.Snapshot)
             throw new InvalidOperationException("Customer statement source requires a Snapshot transaction.");
-        var keys = await db.Set<GlSourceKey>().AsNoTracking().Where(x => x.CompanyId == companyId
-            && ((x.SourceModule == "SD" && (x.SourceType == "Invoice" || x.SourceType == "Return"))
-                || (x.SourceModule == "FI" && x.SourceType == CollectionSettlement.CollectionWriteOffType)))
-            .ToArrayAsync(token);
-        var keyIds = keys.Select(x => x.Id).ToArray();
-        var journals = await db.Set<GlJournal>().AsNoTracking().Where(x => x.CompanyId == companyId
-            && keyIds.Contains(x.SourceKeyId)).ToArrayAsync(token);
-        var byKey = journals.GroupBy(x => x.SourceKeyId).ToDictionary(x => x.Key, x => x.ToArray());
-        var sources = await db.Set<SalesSource>().AsNoTracking().Where(x => x.CompanyId == companyId
-            && x.BusinessDate <= through && x.BaseCurrency == currency).ToArrayAsync(token);
-        var receivables = await db.Set<PostedReceivable>().AsNoTracking().Where(x => x.CompanyId == companyId
-            && x.PostingDate <= through && x.BaseCurrency == currency).ToArrayAsync(token);
-        var settlements = await db.Set<CollectionSettlement>().AsNoTracking().Where(x => x.CompanyId == companyId
-            && x.BusinessDate <= through && x.BaseCurrency == currency).ToArrayAsync(token);
-        var creditIds = sources.Where(x => x.SourceType == SalesSourceType.Return).Select(x => x.Id).ToArray();
-        var settlementIds = settlements.Select(x => x.Id).ToArray();
-        var credits = await db.Set<CreditAllocation>().AsNoTracking().Where(x => x.CompanyId == companyId
-            && creditIds.Contains(x.CreditSourceId)).ToArrayAsync(token);
-        var allocations = await db.Set<CollectionAllocation>().AsNoTracking().Where(x => x.CompanyId == companyId
-            && settlementIds.Contains(x.SettlementId)).ToArrayAsync(token);
-        var receiptIds = settlements.Select(x => x.ReceiptId).ToArray();
-        var receipts = await db.Set<CollectionReceipt>().AsNoTracking().Where(x => x.CompanyId == companyId
-            && receiptIds.Contains(x.Id)).ToArrayAsync(token);
-        var receiptById = receipts.ToDictionary(x => x.Id);
-        var sourceByJournal = sources.GroupBy(x => x.GlJournalId).ToDictionary(x => x.Key, x => x.ToArray());
-        var arBySource = receivables.GroupBy(x => (x.SourceType, x.SourceId))
-            .ToDictionary(x => x.Key, x => x.ToArray());
-        var arById = receivables.ToDictionary(x => x.Id);
-        var settlementByJournal = settlements.GroupBy(x => x.GlJournalId)
-            .ToDictionary(x => x.Key, x => x.ToArray());
-        var creditBySource = credits.GroupBy(x => x.CreditSourceId).ToDictionary(x => x.Key, x => x.ToArray());
-        var allocationBySettlement = allocations.GroupBy(x => x.SettlementId)
-            .ToDictionary(x => x.Key, x => x.ToArray());
+        var sourceCount = await db.Set<SalesSource>().AsNoTracking().CountAsync(x => x.CompanyId == companyId
+            && x.BusinessDate <= through && x.BaseCurrency == currency, token);
+        var receivableCount = await db.Set<PostedReceivable>().AsNoTracking().CountAsync(x => x.CompanyId == companyId
+            && x.PostingDate <= through && x.BaseCurrency == currency, token);
+        var settlementSourceCount = await db.Set<CollectionSettlement>().AsNoTracking().CountAsync(x => x.CompanyId == companyId
+            && x.BusinessDate <= through && x.BaseCurrency == currency, token);
         var rows = new List<FiStatementMovement>();
         var invoiceCount = 0;
         var creditCount = 0;
         var settlementCount = 0;
-        foreach (var key in keys)
+        long lastKeyId = 0;
+        while (true)
         {
+            var keys = await db.Set<GlSourceKey>().AsNoTracking().Where(x => x.CompanyId == companyId
+                && x.Id > lastKeyId
+                && ((x.SourceModule == "SD" && (x.SourceType == "Invoice" || x.SourceType == "Return"))
+                    || (x.SourceModule == "FI" && x.SourceType == CollectionSettlement.CollectionWriteOffType)))
+                .OrderBy(x => x.Id).Take(KeyPageSize).ToArrayAsync(token);
+            if (keys.Length == 0) break;
+            lastKeyId = keys[^1].Id;
+            var keyIds = keys.Select(x => x.Id).ToArray();
+            var journals = await db.Set<GlJournal>().AsNoTracking().Where(x => x.CompanyId == companyId
+                && keyIds.Contains(x.SourceKeyId)).ToArrayAsync(token);
+            var byKey = journals.GroupBy(x => x.SourceKeyId).ToDictionary(x => x.Key, x => x.ToArray());
+            var journalIds = journals.Select(x => x.Id).ToArray();
+            var sources = await db.Set<SalesSource>().AsNoTracking().Where(x => x.CompanyId == companyId
+                && x.BusinessDate <= through && x.BaseCurrency == currency
+                && journalIds.Contains(x.GlJournalId)).ToArrayAsync(token);
+            var settlements = await db.Set<CollectionSettlement>().AsNoTracking().Where(x => x.CompanyId == companyId
+                && x.BusinessDate <= through && x.BaseCurrency == currency
+                && journalIds.Contains(x.GlJournalId)).ToArrayAsync(token);
+            var creditIds = sources.Where(x => x.SourceType == SalesSourceType.Return).Select(x => x.Id).ToArray();
+            var credits = await db.Set<CreditAllocation>().AsNoTracking().Where(x => x.CompanyId == companyId
+                && creditIds.Contains(x.CreditSourceId)).ToArrayAsync(token);
+            var settlementIds = settlements.Select(x => x.Id).ToArray();
+            var allocations = await db.Set<CollectionAllocation>().AsNoTracking().Where(x => x.CompanyId == companyId
+                && settlementIds.Contains(x.SettlementId)).ToArrayAsync(token);
+            var receiptIds = settlements.Select(x => x.ReceiptId).ToArray();
+            var receipts = await db.Set<CollectionReceipt>().AsNoTracking().Where(x => x.CompanyId == companyId
+                && receiptIds.Contains(x.Id)).ToArrayAsync(token);
+            var receiptById = receipts.ToDictionary(x => x.Id);
+            var invoiceSourceIds = sources.Where(x => x.SourceType == SalesSourceType.Invoice)
+                .Select(x => x.SourceId).ToArray();
+            var receivableIds = credits.Select(x => x.ReceivableId)
+                .Concat(allocations.Select(x => x.ReceivableId)).Distinct().ToArray();
+            var receivables = await db.Set<PostedReceivable>().AsNoTracking().Where(x => x.CompanyId == companyId
+                && x.PostingDate <= through && x.BaseCurrency == currency
+                && ((x.SourceType == "Invoice" && invoiceSourceIds.Contains(x.SourceId))
+                    || receivableIds.Contains(x.Id))).ToArrayAsync(token);
+            var sourceByJournal = sources.GroupBy(x => x.GlJournalId).ToDictionary(x => x.Key, x => x.ToArray());
+            var arBySource = receivables.GroupBy(x => (x.SourceType, x.SourceId))
+                .ToDictionary(x => x.Key, x => x.ToArray());
+            var arById = receivables.ToDictionary(x => x.Id);
+            var settlementByJournal = settlements.GroupBy(x => x.GlJournalId)
+                .ToDictionary(x => x.Key, x => x.ToArray());
+            var creditBySource = credits.GroupBy(x => x.CreditSourceId).ToDictionary(x => x.Key, x => x.ToArray());
+            var allocationBySettlement = allocations.GroupBy(x => x.SettlementId)
+                .ToDictionary(x => x.Key, x => x.ToArray());
+            foreach (var key in keys)
+            {
             if (!byKey.TryGetValue(key.Id, out var matches) || matches.Length != 1)
             {
                 // An unmatched key is not necessarily in the requested date range; a dated source is checked below.
@@ -125,10 +148,10 @@ internal sealed class FiCustomerStatementSourceReader(MyErpDbContext db)
                             settlement.SourceId, journal.Id));
                 }
             }
+            }
         }
-        if (invoiceCount != sources.Count(x => x.SourceType == SalesSourceType.Invoice)
-            || creditCount != sources.Count(x => x.SourceType == SalesSourceType.Return)
-            || settlementCount != settlements.Length || invoiceCount != receivables.Length)
+        if (invoiceCount + creditCount != sourceCount
+            || settlementCount != settlementSourceCount || invoiceCount != receivableCount)
             throw Incomplete();
         return rows;
     }

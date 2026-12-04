@@ -6,7 +6,7 @@
     "currentModule":  "FI",
     "currentWorkUnit":  "WU-FI-009a2",
     "lastCompletedWorkUnit":  "WU-FI-009a1",
-    "nextAction":  "接續 WU-FI-009a2：空集合、回滾與 205 行跨頁真實 SQL 10/10 已通過。先設計多客戶較大行集量測，檢查 FiCustomerStatementSourceReader 全公司 keys/journals/sources ToArray 的記憶體與 SQL 參數上限；測試先行後改為有界來源讀取，保留全公司不完整證據拒絕。再補 owner 欄位/錯誤邊界與追溯，完成後才結清 009a2。後端全量既有 BI/SD currency GROUP BY 失敗屬 deferred WU-BI-002a4p2c，勿單獨挑補驗；009a3 等 006a2～006a4。",
+    "nextAction":  "接續 WU-FI-009a2：100-key 分頁來源、兩客戶 1,205 筆真實 SQL 10/10 已通過。先以較大多客戶及單一信用／核銷大量分配行量測尖峰記憶體、SQL 參數數及耗時；測試先行後對 receivableIds/分配行做有界分塊，保持全公司完整性與原子拒絕。再補欄位／錯誤邊界、授權產品契約及追溯，完成後才結清 009a2。既有 BI/SD currency GROUP BY 全量失敗屬 deferred WU-BI-002a4p2c，勿單獨挑補驗；009a3 等 006a2～006a4。",
     "modules":  {
                     "SYS":  "DONE",
                     "MD":  "DONE",
@@ -324,5 +324,5 @@
                      "consecutiveRoundsWithoutIdea":  0
                  },
     "lastSuccessfulPush":  "2026-12-04T07:53:48+08:00",
-    "updatedAt":  "2026-12-04T07:53:48+08:00"
+    "updatedAt":  "2026-12-04T08:03:01+08:00"
 }

@@ -25,7 +25,9 @@ public sealed class FiStatementStoreTests(TestDatabase database)
         db.Set<GlPeriod>().Add(period);
         db.Set<CreditKey>().Add(new CreditKey { CompanyId = companyId, CustomerId = 42,
             CreatedAt = now, CreatedBy = 7, Version = 1 });
-        var keys = Enumerable.Range(1, 205).Select(i => new GlSourceKey {
+        db.Set<CreditKey>().Add(new CreditKey { CompanyId = companyId, CustomerId = 43,
+            CreatedAt = now, CreatedBy = 7, Version = 1 });
+        var keys = Enumerable.Range(1, 1205).Select(i => new GlSourceKey {
             CompanyId = companyId, SourceModule = "SD", SourceType = "Invoice",
             SourceId = 99000 + i, SourceVersion = 1, Fingerprint = $"page-{i}",
             CreatedAt = now, CreatedBy = 7, Version = 1 }).ToArray();
@@ -38,14 +40,16 @@ public sealed class FiStatementStoreTests(TestDatabase database)
         db.Set<GlJournal>().AddRange(journals);
         await db.SaveChangesAsync(token);
         db.Set<SalesSource>().AddRange(keys.Zip(journals, (key, journal) => new SalesSource {
-            CompanyId = companyId, CustomerId = 42, SourceType = SalesSourceType.Invoice,
+            CompanyId = companyId, CustomerId = key.SourceId <= 99205 ? 42 : 43,
+            SourceType = SalesSourceType.Invoice,
             SourceId = key.SourceId, SourceVersion = 1, Fingerprint = key.Fingerprint,
             GlJournalId = journal.Id, BusinessDate = day, Currency = "CNY",
             BaseCurrency = "CNY", ExchangeRate = 1m, NetAmount = 1m,
             GrossAmount = 1m, BaseNetAmount = 1m, BaseGrossAmount = 1m,
             CreatedAt = now, CreatedBy = 7, Version = 1 }));
         db.Set<PostedReceivable>().AddRange(keys.Select(key => new PostedReceivable {
-            CompanyId = companyId, CustomerId = 42, SourceType = "Invoice",
+            CompanyId = companyId, CustomerId = key.SourceId <= 99205 ? 42 : 43,
+            SourceType = "Invoice",
             SourceId = key.SourceId, BaseCurrency = "CNY", OriginalBaseAmount = 1m,
             OpenBaseAmount = 1m, PostingDate = day, CreatedAt = now,
             CreatedBy = 7, Version = 1 }));
@@ -69,6 +73,20 @@ public sealed class FiStatementStoreTests(TestDatabase database)
         var saved = await db.Set<FiStatementManifestRecord>().AsNoTracking()
             .SingleAsync(x => x.Id == capture.ManifestId, token);
         Assert.InRange(saved.RowsJson.Length, 1, 250_000);
+
+        // A later page must still be verified for the whole company before any new manifest is saved.
+        var missingKey = new GlSourceKey { CompanyId = companyId, SourceModule = "SD",
+            SourceType = "Invoice", SourceId = 110500, SourceVersion = 1,
+            Fingerprint = "missing-page-source", CreatedAt = now, CreatedBy = 7, Version = 1 };
+        db.Set<GlSourceKey>().Add(missingKey);
+        await db.SaveChangesAsync(token);
+        db.Set<GlJournal>().Add(new GlJournal { CompanyId = companyId, PeriodId = period.Id,
+            SourceKeyId = missingKey.Id, BusinessDate = day, BaseCurrency = "CNY",
+            TotalDebit = 1m, TotalCredit = 1m, CreatedAt = now, CreatedBy = 7, Version = 1 });
+        await db.SaveChangesAsync(token);
+        await Assert.ThrowsAsync<BusinessRuleException>(() => owner.CaptureAsync(42, day, day, token));
+        Assert.Equal(1, await db.Set<FiStatementManifestRecord>().AsNoTracking()
+            .CountAsync(x => x.CompanyId == companyId, token));
     }
 
     [Fact]

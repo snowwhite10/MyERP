@@ -1,5 +1,7 @@
 # 進度總覽
 
+- 2026-12-04T08:02:07+08:00 WU-FI-009a2 再提交有界來源讀取檢查點，仍進行中：FI Snapshot reader 改用 100 個 GL source key 的 keyset 頁，逐頁查相關 journal／FI source／AR／核銷證據；全公司幣別日期來源計數仍檢查完整性。真實 SQL 兩客戶 1,205 筆 Posted 發票中只回目標客戶 205 筆，跨 200／5 頁餘額保全，末頁缺來源拒絕且不建新 manifest。定向 10/10、Architecture 2446/2446、Debug 建置 0 警告／錯誤；記憶體守衛唯一一次 PASS（12.861／12.873／12.956 GiB）。尚未量測尖峰記憶體或單來源大量分配 ID 上限，欄位／錯誤邊界與產品契約未完成。既有 BI/SD GROUP BY 全量失敗屬 deferred 002a4p2c，不單獨補驗。
+
 - 2026-12-04T07:52:20+08:00 WU-FI-009a2 再提交安全檢查點，仍進行中：真實 SQL 補空集合明確 0.0000、來源交易回滾後零行、不完整已過帳證據拒絕且不增 manifest、205 筆 Posted 發票跨 200／5 頁順序與逐行餘額。測試夾具回滾後清除 EF 追蹤，定向 `FiStatementStoreTests` 10/10、Architecture 2446/2446、Debug 建置 0 警告／錯誤。記憶體守衛本輪唯一一次 PASS（15.995／15.981／15.974 GiB）。來源讀取仍全公司陣列載入，尚未證明較大資料集的記憶體上限；下一輪先量測並改為有界讀取。既有 BI/SD currency GROUP BY 全量失敗屬 deferred 002a4p2c，未單獨補驗。
 
 - 2026-12-04T07:44:02+08:00 WU-FI-009a2 本輪提交檢查點，仍進行中：真實 SQL 第二連線寫入倒填 Posted 發票但尚未提交時，第一連線建立 Snapshot manifest；提交後舊集合跨頁仍只含原行與 10.0000 期末，新集合才含新行與 30.0000 期末。續頁遇角色指派摘要改變回 409，窄化至本人 scope 回 403。`FiStatementStoreTests` 7/7、Architecture 2446/2446；SQL 記憶體守衛本輪唯一一次 PASS（15.366／15.196／15.631 GiB）。後端全量重現既有 BI/SD `currency` 缺 GROUP BY 失敗，屬 deferred 002a4p2c，停止該次失敗全量。空集合、較大行集／記憶體、失敗交易及其他邊界仍待續，未結清 009a2。

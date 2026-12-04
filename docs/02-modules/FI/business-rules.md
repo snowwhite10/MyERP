@@ -225,6 +225,8 @@ WU-FI-009a2 owner checkpoint (2026-12-04T07:30:02+08:00): the current actor must
 
 WU-FI-009a2 boundary checkpoint (2026-12-04T07:52:20+08:00): a valid customer with no Posted source yields a saved zero-opening, zero-closing manifest. A rolled-back source transaction cannot enter a later capture. If committed Posted evidence is incomplete, capture rejects atomically and leaves earlier saved sets readable. A 205-line saved set preserves all 205 running balances across pages of 200 and 5.
 
+WU-FI-009a2 bounded-read checkpoint (2026-12-04T08:02:07+08:00): the Snapshot reader now seeks GL source keys in 100-key pages and loads related journals, FI sources, settlements, allocations and receivables for the current page. SQL counts still compare the full company/currency/date evidence with processed invoices, credits and settlements, so an orphan or incomplete source cannot silently become a partial customer statement. The requested customer's manifest rows remain materialized by design. A single source with extremely many allocation lines still needs an explicit parameter/memory bound before this work unit closes.
+
 ## WU-FI-010d cash and bank book source (planned)
 
 - BR-FI-075: MD owns the fund-account definition (`md_fund_account`, `REQ_DS43.125`) and its Cash/Bank type, currency and linked postable asset account. MD holds no opening, movement or current balance. FI validates the active same-company fund/account mapping through MD public contracts when posting; a later MD rename/deactivation cannot rewrite a saved movement. This first book is company-base-currency only; a foreign-currency fund account fails with a named unsupported-currency result until an FX policy exists.

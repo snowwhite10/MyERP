@@ -1,5 +1,13 @@
 # FI optimization log
 
+## 2026-12-04T08:02:07+08:00 — WU-FI-009a2 bounded source read checkpoint
+
+| 問題 | 原因 | 修改 | 效果 |
+|---|---|---|---|
+| 公司來源讀取隨全公司交易數增加，且先前的 `Contains` ID 清單無固定上限。 | GL key、journal、FI source、AR、settlement 一次 `ToArray`，再建多份字典。 | 以 source key ID 做 100 筆 keyset 分頁，相關證據按每頁 journal/source 身分查詢；全公司來源與 AR 計數仍由 SQL 提供。 | 1,205 筆兩客戶真實 SQL 案例中，目標客戶 205 筆跨頁順序及餘額正確；末頁來源缺失時無新 manifest。定向 10/10、Architecture 2446/2446、Debug 建置 0 錯誤。 |
+
+審查限制：本次未記錄尖峰配置或 SQL 計畫。單一信用／核銷來源若有極大量分配行，`receivableIds` 仍可能增大；須補量測與分塊測試。既有 BI/SD `currency` GROUP BY 全量失敗屬 deferred 002a4p2c，未把本單元宣稱為全量通過。
+
 ## 2026-12-04T07:52:20+08:00 — WU-FI-009a2 empty, rollback and paging review
 
 Real SQL `FiStatementStoreTests` 10/10 proves empty capture/read, transaction rollback exclusion, atomic rejection of incomplete committed evidence, and 205 Posted rows across the 200/5 page boundary. The rollback test initially failed because EF kept the rolled-back `CreditKey` tracked; clearing the test DbContext tracker between independent transactions fixed the fixture without changing product logic. The SQL reader currently materializes company-wide keys, journals and source arrays; the 205-row assertion verifies paging and a small saved payload, not a bounded-memory guarantee. A larger multi-customer profile and targeted projection/chunking remain required before 009a2 closes. Architecture 2446/2446; Debug solution build has zero warnings and errors. Existing BI/SD GROUP BY failure still prevents declaring full backend green.
