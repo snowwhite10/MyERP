@@ -1,5 +1,7 @@
 # 進度總覽
 
+- 2026-12-04T22:00:46+08:00 WU-FI-009a2 上輪中斷變更已整理：保留 FI-STMT-006 null 擷取輸入測試設計及對應 deferredVerifications／nextAction，撤回僅換行差異的測試檔；上輪定向建置零輸出，沒有測試 PASS 或產品修復。本輪續做同一單元尚未延後的擷取中繼資料邊界。
+
 - 2026-12-04T18:07:31+08:00 WU-FI-009a2 已存 manifest 分類設計檢查點：審查 store 與 codec 後確認缺失／跨 actor／範圍／過期走 409、摘要或來源損壞應走 422；發現合法摘要配 `[null]` JSON 可能觸發未處理 null reference。FI-STMT-009 定向測試草稿啟動逾一分鐘零輸出，已停止並撤回，沒有新增 PASS 或產品碼修復。設計寫入 test-plan，測試列 deferredVerifications；009a2 未結清，十五表／HTTP／SQL 等既有 deferred 不單獨補驗。
 
 - 2026-12-04T18:02:31+08:00 WU-FI-009a2 GET 權限／錯誤映射設計檢查點：按 FI-STMT-012/017 列出零／跨公司、零 actor、缺 grant、窄 scope 的 403 優先順序及授權依賴故障應由全域 500/traceId 處理。離線測試稿啟動後逾一分鐘沒有建置或測試輸出，已中止並撤回；本輪無新增 PASS 或產品程式碼變更。測試列 deferredVerifications，FI-STMT-019 十五表、日期／Posted HTTP、2,205 行 SQL 等仍延後，009a2 未結清。下一輪續查保存 manifest 缺失／過期／摘要與損壞資料的離線錯誤邊界。
