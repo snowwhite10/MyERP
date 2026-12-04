@@ -6,7 +6,7 @@
     "currentModule":  "FI",
     "currentWorkUnit":  "WU-FI-009a2",
     "lastCompletedWorkUnit":  "WU-FI-009a1",
-    "nextAction":  "接續 WU-FI-009a2：頁碼負極值、頁量整數極值與多重無效輸入拒絕順序已離線通過；下一輪針對有效已存 manifest 檢查極大正頁碼回空頁且餘額與總筆數不變，優先使用離線純規則證據。FI-STMT-019 十五表真實 HTTP／SQL、日期 HTTP、Posted HTTP、2,205 行 SQL 和 BI/SD GROUP BY 全量均已 deferred，不得單獨挑驗；FI-STMT-019 完整不變性未通過前不得結清 009a2。",
+    "nextAction":  "接續 WU-FI-009a2 的非延後離線工作：審查已存頁 GET 其餘權限及錯誤映射邊界並補可編譯的定向測試；極大正頁碼與 FI-STMT-019 十五表真實 HTTP／SQL、日期 HTTP、Posted HTTP、2,205 行 SQL 和 BI/SD GROUP BY 全量已 deferred，不得單獨挑驗；FI-STMT-019 完整不變性未通過前不得結清 009a2。",
     "modules":  {
                     "SYS":  "DONE",
                     "MD":  "DONE",
@@ -106,6 +106,16 @@
                              "WU-P0-E2E-FLAKE-MENU"
                          ],
     "deferredVerifications":  [
+                                  {
+                                      "workUnit":  "WU-FI-009a2",
+                                      "reason":  "2026-12-04 FI-STMT-019 有效已存 manifest 極大正頁碼離線測試啟動後無建置結果，可用實體記憶體約 1.10 GiB；已中止並撤回測試稿，不宣稱 PASS。",
+                                      "commands":  [
+                                                       "dotnet test --project tests/backend.unit/MyERP.ArchitectureTests/MyERP.ArchitectureTests.csproj --filter-method '*FI_STMT_019_SavedManifestExtremePositivePageIsEmptyWithoutChangingTotals*' --max-threads 2"
+                                                   ],
+                                      "remaining":  "FI 模組收尾或人手指定且資源穩定時，先加入 test-plan 所述兩行已驗 manifest 的極大正頁碼離線案例，再跑定向測試；驗空頁、總筆數、期初／期末及 manifest 原行不變。此測試稿已撤回，不得單獨挑為下一輪工作單元。",
+                                      "branch":  "main",
+                                      "deferredAt":  "2026-12-04T17:56:57+08:00"
+                                  },
                                   {
                                       "workUnit":  "WU-FI-009a2",
                                       "reason":  "2026-12-04 FI-STMT-019 十五表摘要測試草稿兩次離線編譯未完成；第二次可用實體記憶體曾降至 2.056 GiB，已撤回草稿。唯一 SQL 守衛 PASS 5.330／5.336／5.322 GiB，未跑真實 SQL。",
@@ -364,5 +374,5 @@
                      "consecutiveRoundsWithoutIdea":  0
                  },
     "lastSuccessfulPush":  "2026-12-04T17:54:00+08:00",
-    "updatedAt":  "2026-12-04T17:54:00+08:00"
+    "updatedAt":  "2026-12-04T17:56:57+08:00"
 }
