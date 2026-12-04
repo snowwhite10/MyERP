@@ -6,7 +6,7 @@
     "currentModule":  "FI",
     "currentWorkUnit":  "WU-FI-009a2",
     "lastCompletedWorkUnit":  "WU-FI-009a1",
-    "nextAction":  "接續 WU-FI-009a2：真實受權 HTTP 401/403/400（traceId、customerId 欄位、零 manifest）已 1/1 通過。下一輪以已存來源 manifest 做 GET 範圍變更 409、來源不完整 422、授權依賴故障 500（均驗 errorCode/traceId/無資料變更），核對 Swagger route；再補客戶畫面超時／斷網 E2E。FI-STMT-024 2,205 行 SQL 已 deferred，勿單獨重跑；BI/SD GROUP BY 全量失敗屬 deferred WU-BI-002a4p2c。009a2 未完成。",
+    "nextAction":  "接續 WU-FI-009a2：真實受權 HTTP 401/403/400/409/422/500 與無新增 manifest 已定向通過；下一輪核對實際 Swagger route/response、補跨公司或無權重讀及已存頁 400/404，並完成 FI 來源邊界與文件追溯。客戶三語畫面及超時／斷網 E2E 屬後續 WU-FI-009b，畫面目前不存在。FI-STMT-024 2,205 行 SQL 已 deferred，勿單獨重跑；BI/SD GROUP BY 全量失敗屬 deferred WU-BI-002a4p2c。009a2 未完成。",
     "modules":  {
                     "SYS":  "DONE",
                     "MD":  "DONE",
@@ -334,5 +334,5 @@
                      "consecutiveRoundsWithoutIdea":  0
                  },
     "lastSuccessfulPush":  "2026-12-04T12:38:21+08:00",
-    "updatedAt":  "2026-12-04T12:38:21+08:00"
+    "updatedAt":  "2026-12-04T12:49:03+08:00"
 }

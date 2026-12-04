@@ -4,14 +4,18 @@ using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text.Json;
 using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.TestHost;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
+using Moq;
 using MyERP.IntegrationTests.Database;
 using MyERP.Modules.Finance.Domain;
 using MyERP.Modules.Finance.Infrastructure;
 using MyERP.Modules.MasterData.Domain;
 using MyERP.Modules.MasterData.Infrastructure;
+using MyERP.Modules.MasterData.Contracts;
 using MyERP.Modules.System.Application;
 using MyERP.Modules.System.Application.Auth;
 using MyERP.Modules.System.Application.Authorization;
@@ -67,6 +71,81 @@ public sealed class DashboardFinanceHttpTests(TestDatabase database) : IAsyncLif
             new DbContextOptionsBuilder<MyErpDbContext>().UseMyErpSqlServer(database.ConnectionString).Options,
             [new FiStatementManifestDbModel()], new FixedCompany(company));
         Assert.Equal(0, await db.Set<FiStatementManifestRecord>().CountAsync(Ct));
+    }
+
+    [Fact]
+    public async Task FI_STMT_017_HTTP_SavedRangeConflictAndDependencyFailurePreserveManifest()
+    {
+        using var http = factory.CreateClient();
+        var company = await NewCompanyAsync();
+        var (viewerId, token) = await CreateUserAsync(http);
+        await GrantAsync(viewerId, company, "AR.STATEMENT.VIEW");
+        long customerId;
+        await using (var db = new MyErpDbContext(
+            new DbContextOptionsBuilder<MyErpDbContext>().UseMyErpSqlServer(database.ConnectionString).Options,
+            [new CustomerDbModel()], new FixedCompany(company)))
+        {
+            var customer = new Customer { CompanyId = company,
+                Code = "C" + Guid.NewGuid().ToString("N")[..12].ToUpperInvariant(),
+                Name = "Statement customer", ReviewStatus = PartnerReviewStatus.Approved };
+            db.Add(customer);
+            await db.SaveChangesAsync(Ct);
+            customerId = customer.Id;
+        }
+        const string path = "/api/v1/ar/customer-statement-sources";
+        var body = new { customerId, from = "2026-12-01", through = "2026-12-01" };
+        var captured = await PostStatementAsync(http, path, body, token, company);
+        Assert.Equal(HttpStatusCode.OK, captured.StatusCode);
+        var page = await captured.Content.ReadFromJsonAsync<JsonElement>(Ct);
+        var id = page.GetProperty("manifestId").GetInt64();
+        Assert.Equal(0, page.GetProperty("totalLines").GetInt32());
+        Assert.Equal(0m, page.GetProperty("closing").GetDecimal());
+        var readPath = $"{path}/{id}?customerId={customerId}&from=2026-12-01&through=2026-12-02";
+        var conflict = await SendAsync(http, readPath, token, company);
+        var problem = await AssertProblemAsync(conflict, HttpStatusCode.Conflict);
+        Assert.Equal("FI.STATEMENT.MANIFEST_INVALID", problem.GetProperty("errorCode").GetString());
+
+        var labels = new Mock<ICustomerLabels>();
+        labels.Setup(x => x.GetLabelsAsync(It.IsAny<IReadOnlyCollection<long>>(), It.IsAny<CancellationToken>()))
+            .ThrowsAsync(new InvalidOperationException("Injected customer lookup failure"));
+        using var brokenFactory = factory.WithWebHostBuilder(builder => builder.ConfigureTestServices(services =>
+        {
+            services.RemoveAll<ICustomerLabels>();
+            services.AddScoped(_ => labels.Object);
+        }));
+        using var brokenHttp = brokenFactory.CreateClient();
+        var (brokenViewerId, brokenToken) = await CreateUserAsync(brokenHttp);
+        await GrantAsync(brokenViewerId, company, "AR.STATEMENT.VIEW");
+        var failure = await PostStatementAsync(brokenHttp, path, body, brokenToken, company);
+        var failureProblem = await AssertProblemAsync(failure, HttpStatusCode.InternalServerError);
+        Assert.Equal("COMMON.SERVER.INTERNAL_ERROR", failureProblem.GetProperty("errorCode").GetString());
+        await using (var evidence = new MyErpDbContext(
+            new DbContextOptionsBuilder<MyErpDbContext>().UseMyErpSqlServer(database.ConnectionString).Options,
+            [new GlPeriodDbModel(), new GlJournalDbModel()], new FixedCompany(company)))
+        {
+            var day = new DateOnly(2026, 12, 1);
+            var now = day.ToDateTime(TimeOnly.MinValue);
+            var period = new GlPeriod { CompanyId = company, StartDate = day, EndDate = day,
+                CreatedAt = now, CreatedBy = viewerId, Version = 1 };
+            evidence.Add(period);
+            await evidence.SaveChangesAsync(Ct);
+            var key = new GlSourceKey { CompanyId = company, SourceModule = "SD",
+                SourceType = "Invoice", SourceId = 9001, SourceVersion = 1, Fingerprint = "missing-fi",
+                CreatedAt = now, CreatedBy = viewerId, Version = 1 };
+            evidence.Add(key);
+            await evidence.SaveChangesAsync(Ct);
+            evidence.Add(new GlJournal { CompanyId = company, PeriodId = period.Id, SourceKeyId = key.Id,
+                BusinessDate = day, BaseCurrency = "TWD", TotalDebit = 1m, TotalCredit = 1m,
+                CreatedAt = now, CreatedBy = viewerId, Version = 1 });
+            await evidence.SaveChangesAsync(Ct);
+        }
+        var incomplete = await PostStatementAsync(http, path, body, token, company);
+        var incompleteProblem = await AssertProblemAsync(incomplete, HttpStatusCode.UnprocessableEntity);
+        Assert.Equal("FI.STATEMENT.SOURCE_INCOMPLETE", incompleteProblem.GetProperty("errorCode").GetString());
+        await using var verify = new MyErpDbContext(
+            new DbContextOptionsBuilder<MyErpDbContext>().UseMyErpSqlServer(database.ConnectionString).Options,
+            [new FiStatementManifestDbModel()], new FixedCompany(company));
+        Assert.Equal(1, await verify.Set<FiStatementManifestRecord>().CountAsync(Ct));
     }
 
     private static Task<HttpResponseMessage> PostStatementAsync(HttpClient client, string path,
@@ -296,11 +375,12 @@ public sealed class DashboardFinanceHttpTests(TestDatabase database) : IAsyncLif
         return await response.Content.ReadFromJsonAsync<JsonElement>(Ct);
     }
 
-    private static async Task AssertProblemAsync(HttpResponseMessage response, HttpStatusCode status)
+    private static async Task<JsonElement> AssertProblemAsync(HttpResponseMessage response, HttpStatusCode status)
     {
         Assert.Equal(status, response.StatusCode);
         var problem = await response.Content.ReadFromJsonAsync<JsonElement>(Ct);
         Assert.False(string.IsNullOrWhiteSpace(problem.GetProperty("traceId").GetString()));
+        return problem;
     }
 
     private static Task<HttpResponseMessage> SendAsync(HttpClient client, string path, string token, long companyId)

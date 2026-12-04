@@ -1,5 +1,11 @@
 # FI optimization log
 
+## 2026-12-04T12:49:03+08:00 — WU-FI-009a2 HTTP failure boundary checkpoint
+
+| 問題 | 原因 | 修改 | 效果 |
+|---|---|---|---|
+| FI 來源 HTTP 的範圍衝突、來源不完整和依賴故障只有 owner 層或路由 metadata 覆蓋。 | 真實授權與 ProblemDetails 管線尚未一起檢查；跨 host 測試廠各有臨時 JWT 金鑰。 | 新增已保存空 manifest 的 409、缺 FI 證據 422 和注入 MD 查詢故障 500 真實 HTTP 斷言，故障廠以其金鑰重新登入；共用斷言直接回傳已讀的問題本文。 | 定向 1/1 通過，三種錯誤均有 errorCode／traceId 且沒有額外 manifest；未改產品碼。 |
+
 ## 2026-12-04T12:37:23+08:00 — WU-FI-009a2 HTTP boundary checkpoint
 
 | 問題 | 原因 | 修改 | 效果 |

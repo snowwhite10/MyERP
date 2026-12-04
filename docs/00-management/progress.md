@@ -1,5 +1,7 @@
 # 進度總覽
 
+- 2026-12-04T12:49:03+08:00 WU-FI-009a2 HTTP 錯誤邊界檢查點：真實受權 HTTP 新增 FI-STMT-017 案例，先擷取空來源 manifest，再驗 GET 範圍變更 409、依賴故障 500、已過帳 GL 缺 FI 應收來源 422，均含指定 errorCode／traceId，失敗後仍只有原一筆 manifest。測試夾具先因回應本文重讀、跨 host JWT 金鑰及 GL 版本欄位三次紅燈，修正後定向 1/1、整合專案建置 0 警告／錯誤；SQL 記憶體守衛唯一一次 PASS（3.089／3.100／3.082 GiB）。未改產品程式碼。Swagger 實際文件、更多重讀授權邊界仍待驗；客戶畫面與超時／斷網 E2E 屬尚未建立的 WU-FI-009b。FI-STMT-024 保持 deferred，009a2 未結清。
+
 - 2026-12-04T12:37:23+08:00 WU-FI-009a2 受權 HTTP 邊界檢查點：新增真實 SQL／授權整合案例，驗來源 POST 的匿名 401、BI-only 403、無效 customerId 400（含 traceId 與欄位錯誤），拒絕後 manifest 為零。定向測試先因預期錯誤碼不符紅，修正後 1/1 通過；SQL 記憶體守衛本輪唯一一次 PASS（4.514／4.537／4.541 GiB）。409／422／500、超時／斷網及已延後 FI-STMT-024 尚待續，009a2 保持進行中。
 
 - 2026-12-04T12:29:08+08:00 WU-FI-009a2 HTTP 入口檢查點：FI 來源新增 `POST /api/v1/ar/customer-statement-sources` 與 `GET /{manifestId}`，共用 FI owner 並要求 `AR.STATEMENT.VIEW`；架構測試先編譯紅後 1/1 綠，Architecture 全量 2460/2460、Debug 解決方案建置 0 警告／錯誤。SQL 記憶體守衛唯一一次 PASS（3.316／3.322／3.420 GiB）。真實受權 HTTP 400/403/409/422/500 traceId、超時／斷網與已延後 FI-STMT-024 尚未驗，009a2 保持進行中。
