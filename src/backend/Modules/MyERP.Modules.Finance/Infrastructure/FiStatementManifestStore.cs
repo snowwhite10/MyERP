@@ -27,6 +27,15 @@ internal sealed class FiStatementManifestStore(MyErpDbContext db)
         long partnerId, long actorId, string actorScopeDigest, DateTimeOffset now,
         CancellationToken cancellationToken = default)
     {
+        var (_, result) = await ReadSavedAsync(manifestId, companyId, partnerId,
+            actorId, actorScopeDigest, now, cancellationToken);
+        return result;
+    }
+
+    public async Task<(FiStatementManifestRecord Record, FiStatementResult Result)> ReadSavedAsync(
+        long manifestId, long companyId, long partnerId, long actorId,
+        string actorScopeDigest, DateTimeOffset now, CancellationToken cancellationToken = default)
+    {
         if (manifestId <= 0 || companyId <= 0 || partnerId <= 0 || actorId <= 0
             || actorScopeDigest is null || actorScopeDigest.Length != 64 || now == default)
             throw InvalidManifest();
@@ -40,7 +49,7 @@ internal sealed class FiStatementManifestStore(MyErpDbContext db)
                 Encoding.ASCII.GetBytes(actorScopeDigest))) throw InvalidManifest();
         var result = FiStatementManifestCodec.Read(record);
         if (result.Status != FiStatementStatus.Ready) throw Incomplete();
-        return result;
+        return (record, result);
     }
 
     private static BusinessRuleException Incomplete() => new(

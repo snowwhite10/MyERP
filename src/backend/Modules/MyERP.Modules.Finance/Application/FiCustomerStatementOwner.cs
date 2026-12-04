@@ -77,10 +77,8 @@ public sealed class FiCustomerStatementOwner(MyErpDbContext db, ICurrentCompany 
             throw new RequestValidationException("pageSize", "Page size must be between 1 and 200.");
         await RequireCustomerAsync(customerId, token);
         var store = new FiStatementManifestStore(db);
-        var result = await store.ReadAsync(manifestId, actor.CompanyId, customerId,
+        var (record, result) = await store.ReadSavedAsync(manifestId, actor.CompanyId, customerId,
             actor.UserId, ActorDigest(actor), clock.Now, token);
-        var record = await db.Set<FiStatementManifestRecord>().AsNoTracking()
-            .SingleAsync(x => x.Id == manifestId && x.CompanyId == actor.CompanyId && x.PartnerId == customerId, token);
         if (record.FromDate != from || record.ThroughDate != through)
             throw new ConflictException("FI.STATEMENT.MANIFEST_INVALID", "Statement range changed.");
         return Page(record, result, page, pageSize);

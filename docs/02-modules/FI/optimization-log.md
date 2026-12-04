@@ -1,5 +1,12 @@
 # FI optimization log
 
+## 2026-12-04T17:40:54+08:00 — WU-FI-009a2 saved-page read review
+
+| 問題 | 原因 | 修改 | 效果 |
+|---|---|---|---|
+| 已存頁 GET 驗證 manifest 後再次查詢同一列，比對日期使用第二次讀取。 | store 只回傳解碼結果，owner 為了日期再查一次；兩次讀取增加 SQL 往返及中途狀態差異的窗口。 | store 同時回傳已授權、已驗 SHA 的記錄與結果；owner 用該筆記錄比對日期及分頁。 | FI 與 ArchitectureTests 單工序建置 0 警告／錯誤，owner 邊界 13/13。真實 SQL 十五表不變性仍 deferred，未宣稱通過。 |
+
+
 ## 2026-12-04T17:15:37+08:00 — WU-FI-009a2 year-end rule regression
 
 FI-STMT-005 now asserts that Dec 31 is opening, Jan 1 and Jan 31 are included in the period, and Feb 1 is excluded from both lines and totals. The first compile reported CA1861 for inline expected arrays; moving them to static readonly fields resolved the analyzer error without changing the assertion. Targeted FI-STMT-005 2/2, FI-STMT-006 12/12, and Architecture 2461/2461 passed. Review found that owner field validation is covered offline, while malformed or missing HTTP date text still requires model-binding verification; no product code changed. Existing Posted HTTP and 2,205-allocation SQL runs remain deferred.
