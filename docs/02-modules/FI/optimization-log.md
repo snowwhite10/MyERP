@@ -1253,3 +1253,6 @@ Problem: a single Posted credit or settlement could load all allocation rows des
 ## 2026-12-04T12:22:26+08:00 — WU-FI-009a2 FI-STMT-017 offline error review
 
 Owner re-reads current SYS authorization on every call: an invalid manifest ID gives Validation while a later revoked grant gives Forbidden before validation. An unexpected authorization-store exception propagates for the global 500 handler; FI does not turn it into a business 422. Directed tests 2/2 and Architecture 2459/2459 passed. The HTTP ProblemDetails status/traceId contract and timeout/network UI remain unverified; no product route was changed.
+## 2026-12-04T12:29:08+08:00 — WU-FI-009a2 HTTP route checkpoint
+
+Problem: FI's verified customer statement owner had no product HTTP entry, so the planned 400/403/409/422/500 boundary could not be exercised through ASP.NET Core. Added POST capture and GET saved-page routes that call the existing scoped FI contract; permission attributes and OpenAPI status metadata are covered by a red-then-green architecture test. POST avoids creating a manifest on GET. Debug solution build has 0 warnings/errors and Architecture 2460/2460 passes. Review risk: authenticated HTTP status/traceId, client timeout/network and large-settlement SQL remain unverified; no frontend behavior is claimed.

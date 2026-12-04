@@ -6,7 +6,7 @@
     "currentModule":  "FI",
     "currentWorkUnit":  "WU-FI-009a2",
     "lastCompletedWorkUnit":  "WU-FI-009a1",
-    "nextAction":  "接續 WU-FI-009a2：FI-STMT-017 離線 owner 定向 2/2、Architecture 2459/2459 已通過，驗無效查詢 400 與撤權 403 分類、每次重讀 grant、意外授權故障不偽裝成業務錯誤。下一輪先補產品 HTTP 路由與真實 HTTP 400/403/409/422/500 traceId 斷言，並補超時/斷網 E2E；以既有 SQL 來源案例核對 409/422，不單獨重跑 deferred FI-STMT-024 2,205 行 SQL。BI/SD GROUP BY 全量失敗屬 deferred WU-BI-002a4p2c。009a2 未完成。",
+    "nextAction":  "接續 WU-FI-009a2：FI 來源 POST 擷取／GET 已存頁路由已加入，Architecture 2460/2460 與 Debug 建置通過。下一輪先以真實授權 HTTP 測 400/403/409/422/500 及 traceId，驗 Swagger 路由與無資料變更；再補客戶畫面超時／斷網 E2E。以既有 SQL 來源案例核對 409/422，不單獨重跑 deferred FI-STMT-024 2,205 行 SQL。BI/SD GROUP BY 全量失敗屬 deferred WU-BI-002a4p2c。009a2 未完成。",
     "modules":  {
                     "SYS":  "DONE",
                     "MD":  "DONE",
@@ -26,7 +26,7 @@
                 },
     "idCounters":  {
                        "REQ_DS43":  233,
-                       "ADR":  248,
+                       "ADR":  249,
                        "nextSrsModuleNo":  17
                    },
     "workUnitAttempts":  {
@@ -334,5 +334,5 @@
                      "consecutiveRoundsWithoutIdea":  0
                  },
     "lastSuccessfulPush":  "2026-12-04T12:24:06+08:00",
-    "updatedAt":  "2026-12-04T12:24:06+08:00"
+    "updatedAt":  "2026-12-04T12:30:31+08:00"
 }

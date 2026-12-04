@@ -1,5 +1,7 @@
 # 進度總覽
 
+- 2026-12-04T12:29:08+08:00 WU-FI-009a2 HTTP 入口檢查點：FI 來源新增 `POST /api/v1/ar/customer-statement-sources` 與 `GET /{manifestId}`，共用 FI owner 並要求 `AR.STATEMENT.VIEW`；架構測試先編譯紅後 1/1 綠，Architecture 全量 2460/2460、Debug 解決方案建置 0 警告／錯誤。SQL 記憶體守衛唯一一次 PASS（3.316／3.322／3.420 GiB）。真實受權 HTTP 400/403/409/422/500 traceId、超時／斷網與已延後 FI-STMT-024 尚未驗，009a2 保持進行中。
+
 - 2026-12-04T12:22:26+08:00 WU-FI-009a2 FI-STMT-017 離線錯誤分類檢查點：新增同一 owner 逐次重讀 grant、無效 manifestId 400 後撤權 403，以及授權來源意外故障不偽裝成業務錯誤的測試；定向 2/2、Architecture 2459/2459 通過。未改產品程式碼；HTTP 409/422/500 traceId、超時／斷網和 deferred FI-STMT-024 尚待續，009a2 保持進行中。
 
 - 2026-12-04T12:17:48+08:00 WU-FI-009a2 來源狀態檢查點：FI-STMT-014 新增真實 SQL 案例，對同客戶同日已過帳發票與 Draft／Pending／Rejected／軟刪除收款及核銷文件，驗只有發票來源入帳、期末精確 100.0000。整合專案建置 0 警告／錯誤；本輪唯一記憶體守衛 PASS（2.611／2.607／2.609 GiB），定向 1/1。未改產品程式碼；FI-STMT-017、產品 HTTP 與 deferred FI-STMT-024 未完成，009a2 保持進行中。
