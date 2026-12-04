@@ -6,7 +6,7 @@
     "currentModule":  "FI",
     "currentWorkUnit":  "WU-FI-009a2",
     "lastCompletedWorkUnit":  "WU-FI-009a1",
-    "nextAction":  "接續 WU-FI-009a2 的非延後工作：補 FI-STMT-009 缺失 manifestId 的離線 owner 邊界，有效授權及可見客戶下 store 無該筆應回 409 FI.STATEMENT.MANIFEST_INVALID 且無保存；先寫紅燈再修。Create null 輸入、非 hex digest／到期溢位、損壞已存 manifest、GET 權限矩陣、極大頁碼、十五表、日期／Posted HTTP、2,205 行 SQL 與 BI/SD 全量均在 deferred，不得單獨挑驗。FI-STMT-019 完整不變性通過前不得結清 009a2。",
+    "nextAction":  "WU-BI-003b1 的非延後工作：隔離重現 SalesInvoiceAccountMapHttpTests 在後端全量偶發 500，先用 diagnosing-bugs 檢查測試隔離與 trace；不單獨執行已列 deferred 的 BI/SD GROUP BY、FI-STMT-009 缺失 manifestId 或後端全量補驗。FI-STMT-019 十五表不變性通過前不得結清 WU-FI-009a2。",
     "modules":  {
                     "SYS":  "DONE",
                     "MD":  "DONE",
@@ -106,6 +106,16 @@
                              "WU-P0-E2E-FLAKE-MENU"
                          ],
     "deferredVerifications":  [
+                                  {
+                                      "workUnit":  "WU-FI-009a2",
+                                      "reason":  "2026-12-04 FI-STMT-009 缺失 manifestId 離線 owner 測試啟動約一分鐘無建置或測試輸出，已中止並撤回未驗證草稿；未取得紅燈或產品修復。",
+                                      "commands":  [
+                                                       "dotnet test --project tests/backend.unit/MyERP.ArchitectureTests/MyERP.ArchitectureTests.csproj --filter-method '*FI_STMT_009_MissingSavedManifestReturnsConflictAfterGrantAndCustomerWithoutSaving*' --max-threads 2"
+                                                   ],
+                                      "remaining":  "FI 模組收尾或人手指定且建置穩定時，依 test-plan 重建可替換 manifest reader 的 owner 離線案例：有效公司授權、可見客戶、正數但不存在 ID 應回 409 FI.STATEMENT.MANIFEST_INVALID，無保存或新擷取。測試稿與未驗證 seam 已撤回，不得單獨挑驗。",
+                                      "branch":  "main",
+                                      "deferredAt":  "2026-12-04T22:08:54+08:00"
+                                  },
                                   {
                                       "workUnit":  "WU-FI-009a2",
                                       "reason":  "2026-12-04 FI-STMT-006 非 hex digest／到期溢位定向離線測試執行約一分鐘無建置或測試輸出，已中止並撤回未驗證草稿；未取得紅燈或產品修復。",
@@ -414,5 +424,5 @@
                      "consecutiveRoundsWithoutIdea":  0
                  },
     "lastSuccessfulPush":  "2026-12-04T22:04:26+08:00",
-    "updatedAt":  "2026-12-04T22:04:26+08:00"
+    "updatedAt":  "2026-12-04T22:08:54+08:00"
 }
