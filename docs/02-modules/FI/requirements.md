@@ -279,6 +279,8 @@ WU-FI-009a2 large-settlement test checkpoint (2026-12-04T11:58:23+08:00): FI-STM
 
 WU-FI-009a2 contract checkpoint: `IFinanceCustomerStatementSource` exposes the FI owner's saved capture and reauthorised page operations with immutable totals and line identity through FI Contracts. Its scoped DI binding is covered by an architecture test. The interface has no HTTP route and does not complete FI-STMT-006/014/017 or the deferred FI-STMT-024 SQL acceptance; REQ_F4116.11.1/.11.3 remain open.
 
+WU-FI-009a2 field/grant checkpoint (2026-12-04T12:11:12+08:00): the FI owner now rejects invalid `customerId`, `from`, `through`, `manifestId`, `page`, and `pageSize` with the matching field path after current FI authorization and before MD customer lookup. A BI-only grant cannot capture FI accounting evidence. FI-STMT-006 unit 10/10 and FI-STMT-012 BI-only unit 1/1 pass; HTTP and UI error handling, source-state isolation, and deferred large SQL profiling remain open under REQ_F4116.11.1/.11.3.
+
 ## WU-FI-010d cash and bank book source (design only)
 
 BlueWhale Cash & Bank Report REQ_F4117.5.1 and interface 4.4.1.7.17 remain BI-owned. MD owns fund-account definitions (`REQ_DS43.125`), while FI owns posted cash movements and the accounting balance. This slice defines a read-only FI source contract and the boundary of a later external bank reconciliation. No table, endpoint, page or executable financial product test is delivered here.

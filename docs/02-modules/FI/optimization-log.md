@@ -1,5 +1,13 @@
 # FI optimization log
 
+## 2026-12-04T12:11:12+08:00 — WU-FI-009a2 field and grant checkpoint
+
+| 問題 | 原因 | 修改 | 效果 |
+|---|---|---|---|
+| 無效的 manifest ID、起始日或分頁大小未指向正確欄位，部分輸入還在 MD 查詢後才拒絕。 | owner 將日期與分頁錯誤合併到 `through` 或 `page`，且沒有驗 manifest ID。 | 保持 FI 授權先行，之後逐欄驗 `customerId/from/through/manifestId/page/pageSize`，再查 MD 客戶；補 BI-only grant 拒絕測試。 | 定向測試先紅 10/11，後 11/11；Architecture 2457/2457、Debug 建置 0 警告／錯誤。 |
+
+檢查限制：沒有新增 HTTP 路由或畫面；FI-STMT-014、017 與延後的 024 仍待驗，未聲稱整個 009a2 完成。
+
 ## 2026-12-04T12:04:39+08:00 — WU-FI-009a2 FI Contracts checkpoint
 
 | 問題 | 原因 | 修改 | 效果 |

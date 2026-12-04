@@ -69,9 +69,13 @@ public sealed class FiCustomerStatementOwner(MyErpDbContext db, ICurrentCompany 
     {
         var actor = await RequireActorAsync(token);
         Validate(customerId, from, through);
+        if (manifestId <= 0)
+            throw new RequestValidationException("manifestId", "Statement manifest is required.");
+        if (page < 1)
+            throw new RequestValidationException("page", "Page must be positive.");
+        if (pageSize is < 1 or > 200)
+            throw new RequestValidationException("pageSize", "Page size must be between 1 and 200.");
         await RequireCustomerAsync(customerId, token);
-        if (page < 1 || pageSize is < 1 or > 200)
-            throw new RequestValidationException("page", "Page and page size must be within the supported range.");
         var store = new FiStatementManifestStore(db);
         var result = await store.ReadAsync(manifestId, actor.CompanyId, customerId,
             actor.UserId, ActorDigest(actor), clock.Now, token);
@@ -102,8 +106,9 @@ public sealed class FiCustomerStatementOwner(MyErpDbContext db, ICurrentCompany 
     private static void Validate(long customerId, DateOnly from, DateOnly through)
     {
         if (customerId <= 0) throw new RequestValidationException("customerId", "Customer is required.");
-        if (from == default || through == default || through < from
-            || through.DayNumber - from.DayNumber >= 366)
+        if (from == default)
+            throw new RequestValidationException("from", "Statement start date is required.");
+        if (through == default || through < from || through.DayNumber - from.DayNumber >= 366)
             throw new RequestValidationException("through", "Statement range must contain 1 to 366 days.");
     }
 
