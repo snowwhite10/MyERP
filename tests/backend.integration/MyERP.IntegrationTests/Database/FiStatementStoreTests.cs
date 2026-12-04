@@ -13,6 +13,16 @@ namespace MyERP.IntegrationTests.Database;
 public sealed class FiStatementStoreTests(TestDatabase database)
 {
     [Fact]
+    public void FI_STMT_023_LargeAllocationReceivableIdsStayWithinSqlParameterBudget()
+    {
+        var ids = Enumerable.Range(1, 2205).Select(x => (long)x).Concat([1L, 2205L]);
+        var batches = FiCustomerStatementSourceReader.BatchReceivableIds(ids).ToArray();
+        Assert.Equal(23, batches.Length);
+        Assert.All(batches, batch => Assert.InRange(batch.Length, 1, 100));
+        Assert.Equal(Enumerable.Range(1, 2205).Select(x => (long)x), batches.SelectMany(x => x));
+    }
+
+    [Fact]
     public async Task FI_STMT_018_TwoHundredFivePostedRowsPageWithoutLosingBalance()
     {
         var token = TestContext.Current.CancellationToken;

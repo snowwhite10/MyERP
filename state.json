@@ -6,7 +6,7 @@
     "currentModule":  "FI",
     "currentWorkUnit":  "WU-FI-009a2",
     "lastCompletedWorkUnit":  "WU-FI-009a1",
-    "nextAction":  "接續 WU-FI-009a2：100-key 分頁來源、兩客戶 1,205 筆真實 SQL 10/10 已通過。先以較大多客戶及單一信用／核銷大量分配行量測尖峰記憶體、SQL 參數數及耗時；測試先行後對 receivableIds/分配行做有界分塊，保持全公司完整性與原子拒絕。再補欄位／錯誤邊界、授權產品契約及追溯，完成後才結清 009a2。既有 BI/SD currency GROUP BY 全量失敗屬 deferred WU-BI-002a4p2c，勿單獨挑補驗；009a3 等 006a2～006a4。",
+    "nextAction":  "接續 WU-FI-009a2：100-key 來源頁及 100-ID AR 查詢批次已通過 FI store 真實 SQL 11/11。先新增單一信用／核銷超過 2,100 個分配行的真實 SQL 紅燈，記錄尖峰 managed memory、SQL 參數數與耗時；有界分塊讀取分配行且保持全公司完整性及原子拒絕。再補 FI-STMT-006/012/014/017 欄位、狀態、授權與錯誤邊界，提供 FI Contracts 客戶產品契約及追溯；全部完成才結清 009a2。既有 BI/SD currency GROUP BY 全量失敗屬 deferred WU-BI-002a4p2c，勿單獨挑補驗；009a3 等 006a2～006a4。",
     "modules":  {
                     "SYS":  "DONE",
                     "MD":  "DONE",
@@ -324,5 +324,5 @@
                      "consecutiveRoundsWithoutIdea":  0
                  },
     "lastSuccessfulPush":  "2026-12-04T08:03:37+08:00",
-    "updatedAt":  "2026-12-04T08:03:37+08:00"
+    "updatedAt":  "2026-12-04T08:08:41+08:00"
 }

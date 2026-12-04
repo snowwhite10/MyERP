@@ -1210,3 +1210,10 @@ The interrupted implementation initially reused the general sales-map postabilit
 - Effect: regression failed before the change and passed after; missing CNY source still fails closed. Debug solution build passed with zero warnings/errors. Authorised owner and actual committed cutoff remain open.
 
 The first SQL test failed before reaching the reader because the fixture omitted the required `ar_credit_key` foreign-key target. Added the key and a separate Posted receipt GL source, then verified the invoice contributes one charge while the unapplied receipt contributes none. The reader rejects a dated Posted GL journal without matching FI source. Review found repeated scans of receivables in credit and settlement validation; an ID dictionary now gives constant-time lookups. The owner, current permission, customer scope and manifest write remain open, so this checkpoint does not claim a usable statement or fixed paging.
+
+## 2026-12-04T08:08:41+08:00 — WU-FI-009a2 allocation ID lookup bound
+
+- Problem: a single settlement can have more than 2,100 distinct receivable IDs, while the statement reader previously put every ID into one `Contains` SQL expression.
+- Change: de-duplicate allocation receivable IDs and query Posted AR in 100-ID batches inside the existing Snapshot; merge by AR identity before source verification. Invoice AR lookup remains bounded by the 100-key source page.
+- Evidence: FI-STMT-023 first failed to compile (CS0117), then passed for 2,205 IDs across 23 batches. The real SQL statement store suite passed 11/11 and the Debug solution build had zero warnings/errors. The SQL memory gate passed once at 12.075/12.073/12.076 GiB.
+- Remaining risk: the reader still materializes all allocation lines for a single settlement and all target movements before serializing the manifest. Measure a large single-settlement SQL fixture and peak managed memory, then bound allocation line handling while retaining whole-company completeness and atomic refusal. Product authorization and field/error contract remain open.

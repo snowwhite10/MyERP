@@ -261,6 +261,8 @@ WU-FI-009a2 SQL storage checkpoint (2026-12-04T03:07:27+08:00): two connections 
 
 WU-FI-009a2 read guard (2026-12-04T06:56:34+08:00): internal SQL read now rejects a changed actor, scope digest or expired capture. The current permission and customer scope are not yet resolved by a product owner, so REQ_F4116.11.1/.11.3 are still open.
 
+WU-FI-009a2 allocation lookup checkpoint (2026-12-04T08:08:41+08:00): FI-STMT-023 verifies that 2,205 distinct allocation receivable IDs produce 23 lookup batches with at most 100 IDs each; existing real SQL statement store cases still pass. Large single-settlement SQL, peak memory, field/error boundaries and the public BI contract remain open, so REQ_F4116.11.1/.11.3 are not accepted yet.
+
 WU-FI-009a2 reader checkpoint (2026-12-04T07:07:36+08:00): a Snapshot-only FI reader verifies dated Posted GL/source/AR identity, maps a real invoice to a positive movement and excludes a Posted but unapplied receipt. FI-STMT-001/014/015 have partial real SQL evidence. Credit and settlement source tests, authorised owner capture, MD scope and cross-page fixed cutoff remain required before acceptance.
 
 WU-FI-009a2 source continuation (2026-12-04T07:15:44+08:00): FI-STMT-003/015 real SQL now verifies Posted credit and partial allocation with source/GL identity and 60.0000 closing from 100.0000 invoice, 30.0000 credit and 10.0000 allocation. FI-STMT-021 first failed on another Posted currency in the same customer, then passed after currency-scoped source reads; a missing requested-currency source still rejects. REQ_F4116.11.1/.11.3 remain open pending current authorization, MD customer scope, same-Snapshot manifest save and actual two-connection posting/paging.

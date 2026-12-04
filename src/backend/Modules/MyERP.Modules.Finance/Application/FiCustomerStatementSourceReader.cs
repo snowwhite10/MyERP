@@ -60,16 +60,19 @@ internal sealed class FiCustomerStatementSourceReader(MyErpDbContext db)
             var receiptById = receipts.ToDictionary(x => x.Id);
             var invoiceSourceIds = sources.Where(x => x.SourceType == SalesSourceType.Invoice)
                 .Select(x => x.SourceId).ToArray();
-            var receivableIds = credits.Select(x => x.ReceivableId)
-                .Concat(allocations.Select(x => x.ReceivableId)).Distinct().ToArray();
-            var receivables = await db.Set<PostedReceivable>().AsNoTracking().Where(x => x.CompanyId == companyId
-                && x.PostingDate <= through && x.BaseCurrency == currency
-                && ((x.SourceType == "Invoice" && invoiceSourceIds.Contains(x.SourceId))
-                    || receivableIds.Contains(x.Id))).ToArrayAsync(token);
+            var receivableQuery = db.Set<PostedReceivable>().AsNoTracking().Where(x => x.CompanyId == companyId
+                && x.PostingDate <= through && x.BaseCurrency == currency);
+            var receivables = await receivableQuery.Where(x => x.SourceType == "Invoice"
+                && invoiceSourceIds.Contains(x.SourceId)).ToListAsync(token);
+            foreach (var batch in BatchReceivableIds(credits.Select(x => x.ReceivableId)
+                .Concat(allocations.Select(x => x.ReceivableId))))
+                receivables.AddRange(await receivableQuery.Where(x => batch.Contains(x.Id))
+                    .ToArrayAsync(token));
+            var uniqueReceivables = receivables.DistinctBy(x => x.Id).ToArray();
             var sourceByJournal = sources.GroupBy(x => x.GlJournalId).ToDictionary(x => x.Key, x => x.ToArray());
-            var arBySource = receivables.GroupBy(x => (x.SourceType, x.SourceId))
+            var arBySource = uniqueReceivables.GroupBy(x => (x.SourceType, x.SourceId))
                 .ToDictionary(x => x.Key, x => x.ToArray());
-            var arById = receivables.ToDictionary(x => x.Id);
+            var arById = uniqueReceivables.ToDictionary(x => x.Id);
             var settlementByJournal = settlements.GroupBy(x => x.GlJournalId)
                 .ToDictionary(x => x.Key, x => x.ToArray());
             var creditBySource = credits.GroupBy(x => x.CreditSourceId).ToDictionary(x => x.Key, x => x.ToArray());
@@ -154,6 +157,21 @@ internal sealed class FiCustomerStatementSourceReader(MyErpDbContext db)
             || settlementCount != settlementSourceCount || invoiceCount != receivableCount)
             throw Incomplete();
         return rows;
+    }
+
+    internal static IEnumerable<long[]> BatchReceivableIds(IEnumerable<long> ids)
+    {
+        var seen = new HashSet<long>();
+        var batch = new List<long>(KeyPageSize);
+        foreach (var id in ids)
+        {
+            if (!seen.Add(id)) continue;
+            batch.Add(id);
+            if (batch.Count != KeyPageSize) continue;
+            yield return batch.ToArray();
+            batch.Clear();
+        }
+        if (batch.Count > 0) yield return batch.ToArray();
     }
 
     private static FiStatementMovement Movement(long lineId, SalesSource source, GlJournal journal,
