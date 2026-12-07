@@ -739,7 +739,30 @@ All proposed tables are FI-owned. `FI_BANK_STATEMENT` keeps company, scalar MD f
 |---|---|---|---|---|---|
 | REQ_DS43.235 | 1.0 | fa_asset | This table stores a company-scoped fixed asset acquisition card and permanently reserves its asset code, including soft-deleted Draft history. It does not store a mutable book value or post GL in this slice. | Developer | REQ_F4116.14.1, REQ_F4116.14.2, REQ_F4116.14.3 |
 
-`Finance_FixedAssetDraftFoundation` creates `fa_asset` with `bigint` identity, company and audit/version columns, acquisition and in-service dates, MD class scalar ID, cost/residual `decimal(19,4)`, life 1–600, base currency and decimals, source reference and Draft/workflow status. `ux_fa_asset_company_id_asset_code` is unfiltered so soft deletion does not free the code; company/status/date and company/class indexes support later scoped reads. SQL checks reject invalid code, blank description, class, date order, amount/currency scale, life, status and deletion state. `deleted_at` is required only for deleted Draft/Rejected cards. No FK or navigation points to MD. The source key and journal link remain WU-FI-012a2, and depreciation/disposal tables remain 012b/c.
+`Finance_FixedAssetDraftFoundation` creates `fa_asset` with `bigint` identity, company and audit/version columns, acquisition and in-service dates, MD class scalar ID, cost/residual `decimal(19,4)`, life 1–600, base currency and decimals, source reference and Draft/workflow status. `ux_fa_asset_company_id_asset_code` is unfiltered so soft deletion does not free the code; company/status/date and company/class indexes support later scoped reads. SQL checks reject invalid code, blank description, class, date order, amount/currency scale, life, status and deletion state. `deleted_at` is required only for deleted Draft/Rejected cards. No FK or navigation points to MD. The acquisition source table is introduced below; depreciation/disposal tables remain 012b/c.
+
+### WU-FI-012a2 acquisition source storage checkpoint
+
+| Requirement ID | Version | Table Name | Description | Author | Related REQ_F |
+|---|---|---|---|---|---|
+| REQ_DS43.236 | 1.0 | fa_acquisition_source | This table stores immutable, company-scoped evidence linking one capitalised asset and its permanent acquisition identity to one posted GL journal. | Developer | REQ_F4116.14.2 |
+
+`Finance_FixedAssetAcquisitionSource` creates `fa_acquisition_source` with company/asset and company/journal composite FKs, unfiltered unique asset, typed source and journal keys, a 64-character uppercase hexadecimal fingerprint, source version and audit columns. UPDATE and DELETE are rejected by trigger. The source ID equals the saved asset ID; no new payable is created by this table. SQL schema and immutable-row tests pass, while final approval, MD account/class checks, actual GL capitalisation and unknown-timeout replay remain in WU-FI-012a2.
+
+```mermaid
+erDiagram
+    FA_ASSET ||--o| FA_ACQUISITION_SOURCE : capitalised_by
+    GL_JOURNAL ||--o| FA_ACQUISITION_SOURCE : evidenced_by
+    FA_ACQUISITION_SOURCE {
+        bigint id PK
+        bigint company_id
+        bigint asset_id FK
+        bigint gl_journal_id FK
+        varchar source_type
+        bigint source_id
+        varchar fingerprint
+    }
+```
 
 ```mermaid
 erDiagram
@@ -765,7 +788,7 @@ erDiagram
     GL_SOURCE_KEY ||--|| GL_JOURNAL : posts
 ```
 
-All proposed `fa_` entities belong to FI. Asset keeps company, permanent code, scalar MD class ID, cost/residual, life months, acquisition/in-service dates, base currency, source/version/state and audit. Depreciation entry keeps asset, accounting period, amount, cumulative amount, source/fingerprint, journal and audit; disposal keeps asset, proceeds, saved pre-disposal cost/accumulated depreciation, gain/loss, source and journal. The card's net book value is calculated from committed entries, not directly updated as a GL balance. FI-owned FKs and indexes cover asset/depreciation/disposal/journal links; `(company_id, asset_code)`, acquisition source, `(company_id, asset_id, period_id)` and disposal asset/source remain unique across soft deletion. MD IDs remain scalar without FK/navigation. Amounts are `decimal(19,4)`, dates `date`, audit times UTC+8 `datetime2(6)`, currency `char(3)`; `rowversion` or existing version policy protects edits. WU-FI-012a/b/c allocate actual `REQ_DS43` IDs, constraints, indexes and reversible migrations after failing real SQL tests. No schema is deployed here.
+All proposed `fa_` entities belong to FI. Asset and acquisition source storage are deployed as described above. Depreciation entry keeps asset, accounting period, amount, cumulative amount, source/fingerprint, journal and audit; disposal keeps asset, proceeds, saved pre-disposal cost/accumulated depreciation, gain/loss, source and journal. The card's net book value is calculated from committed entries, not directly updated as a GL balance. MD IDs remain scalar without FK/navigation. WU-FI-012b/c allocate actual depreciation and disposal table IDs, constraints, indexes and reversible migrations after failing real SQL tests. Their conceptual schemas are not deployed here.
 
 ## WU-FI-013d tax source and return model (conceptual)
 

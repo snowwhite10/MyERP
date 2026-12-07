@@ -1251,6 +1251,19 @@ Traceability: REQ_F4116.14.1–3 → BR-FI-093–095,097–098,101–102 → FI-
 
 Traceability: REQ_F4116.14.1–3 → BR-FI-093–095 → REQ_DS43.235 → FI-FA-SCHEMA-001–009 → `FinanceFixedAssetDraftFoundationTests`. This storage slice has no authorised product entry point or accounting effect.
 
+### WU-FI-012a2 acquisition source storage checkpoint
+
+| ID | Category | Scenario | Level | Requirement | Result |
+|---|---|---|---|---|---|
+| FI-FA-SOURCE-001 | Normal | A committed acquisition source links one company asset and one same-company GL journal, with a permanent source identity and fingerprint. | I | REQ_F4116.14.2 | PASS (storage only) |
+| FI-FA-SOURCE-002 | Boundary | Empty fingerprint, zero IDs, and wrong source type are rejected. | I | REQ_F4116.14.2 | TODO |
+| FI-FA-SOURCE-003 | Duplicate/conflict | Reusing the asset or journal, including after a card is soft deleted, is rejected; concurrent insert is covered by unfiltered unique keys. | I | REQ_F4116.14.2 | PASS (same asset); two-connection and distinct-asset/same-journal TODO |
+| FI-FA-SOURCE-004 | Permission/relation | Cross-company asset or GL journal reference is rejected by composite foreign keys; actor permission and MD class checks belong to the service/API slice. | I | REQ_F4116.14.2 | Composite FK schema PASS; negative insert and actor checks TODO |
+| FI-FA-SOURCE-005 | State/error | Committed source UPDATE/DELETE is rejected, while a failed transaction leaves no source; final SYS approval and GL rollback need the posting service slice. | I | REQ_F4116.14.2 | UPDATE/DELETE PASS; GL rollback and approval TODO |
+| FI-FA-SOURCE-006 | Partial result/file | No batch or file input exists in this single-source storage slice; batch depreciation and HTTP error handling are FI-FA-013–015/023. | — | REQ_F4116.14.2 | N/A |
+
+Traceability: REQ_F4116.14.2 → BR-FI-093–094/098 → REQ_DS43.236 → FI-FA-SOURCE-001–006. This checkpoint does not expose a posting entry point or claim capitalisation is complete.
+
 ### WU-FI-012f straight-line monthly depreciation schedule (offline)
 
 Pure `FixedAssetDepreciationRules.CalculateMonth` from saved cost, residual, life, in-service date and base-currency decimals (ADR-078). U=unit only; the unit-level parts of FI-FA-003/005/006/007 pass here, while card persistence, period state, source keys, GL posting and HTTP/UI remain 012a/b/e.

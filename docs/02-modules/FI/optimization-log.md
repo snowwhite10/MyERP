@@ -1,5 +1,14 @@
 # FI optimization log
 
+## 2026-12-07T23:40:01+08:00 — WU-FI-012a2 acquisition source storage review
+
+| 問題 | 原因 | 修改 | 效果 |
+|---|---|---|---|
+| 同一交易內先驗 UPDATE 再驗 DELETE 可能只命中已被回滾的零筆資料。 | SQL trigger 的 THROW 可使該測試交易不再保留先前插入的來源。 | UPDATE 與 DELETE 各自從新交易建立有效來源；檢查命中一筆後再嘗試變更。 | 兩種不可變操作各有獨立真實 SQL 斷言，定向 3/3。 |
+| 產生的 migration 固定欄位陣列觸發 CA1861。 | EF 產生碼在此專案視分析規則為錯誤。 | 將欄位陣列提升為 `static readonly`。 | Debug 解決方案建置 0 警告／錯誤。 |
+
+本檢查點只交付永久來源結構；服務、SYS 最終審批、MD 驗證與 GL 資本化仍在同一工作單元待完成。
+
 ## 2026-12-07T19:01:37+08:00 — WU-FI-010a2o1 other payment cash leg review
 
 | 問題 | 原因 | 修改 | 效果 |

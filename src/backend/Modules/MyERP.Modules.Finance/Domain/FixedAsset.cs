@@ -22,3 +22,15 @@ public sealed class FixedAsset : BusinessEntity, ISoftDeletable
 }
 
 public enum FixedAssetStatus { Draft, Pending, Rejected, Approved, Posted, Disposed }
+
+/// <summary>Permanent, immutable evidence of one capitalised asset and its joined GL journal.</summary>
+public sealed class FixedAssetAcquisitionSource : BusinessEntity
+{
+    public const string AcquisitionType = "FixedAssetAcquisition";
+    public long AssetId { get; set; }
+    public string SourceType { get; set; } = AcquisitionType;
+    public long SourceId { get; set; }
+    public int SourceVersion { get; set; }
+    public required string Fingerprint { get; set; }
+    public long GlJournalId { get; set; }
+}

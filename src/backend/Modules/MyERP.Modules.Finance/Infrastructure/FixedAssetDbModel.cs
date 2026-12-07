@@ -40,5 +40,36 @@ public sealed class FixedAssetDbModel : IModuleDbModel
                 .HasDatabaseName("ix_fa_asset_company_id_asset_class_id");
             e.HasAlternateKey(x => new { x.CompanyId, x.Id });
         });
+
+        modelBuilder.Entity<FixedAssetAcquisitionSource>(e =>
+        {
+            e.ToTable("fa_acquisition_source", t =>
+            {
+                t.HasCheckConstraint("ck_fa_acquisition_source_identity",
+                    "[company_id] > 0 AND [asset_id] > 0 AND [source_id] = [asset_id] AND [source_version] > 0 AND [gl_journal_id] > 0 AND [version] > 0");
+                t.HasCheckConstraint("ck_fa_acquisition_source_type", "[source_type] = 'FixedAssetAcquisition'");
+                t.HasCheckConstraint("ck_fa_acquisition_source_fingerprint",
+                    "LEN([fingerprint]) = 64 AND [fingerprint] COLLATE Latin1_General_BIN2 NOT LIKE '%[^0-9A-F]%' AND [fingerprint] COLLATE Latin1_General_BIN2 = UPPER([fingerprint]) COLLATE Latin1_General_BIN2");
+                t.HasTrigger("tr_fa_acquisition_source_immutable");
+            });
+            e.HasKey(x => x.Id);
+            e.Property(x => x.Id).ValueGeneratedOnAdd();
+            e.Property(x => x.SourceType).HasMaxLength(30).IsUnicode(false);
+            e.Property(x => x.Fingerprint).HasMaxLength(64).IsUnicode(false);
+            e.HasIndex(x => new { x.CompanyId, x.AssetId }).IsUnique()
+                .HasDatabaseName("ux_fa_acquisition_source_company_id_asset_id");
+            e.HasIndex(x => new { x.CompanyId, x.SourceType, x.SourceId }).IsUnique()
+                .HasDatabaseName("ux_fa_acquisition_source_company_id_source_type_source_id");
+            e.HasIndex(x => x.GlJournalId).IsUnique()
+                .HasDatabaseName("ux_fa_acquisition_source_gl_journal_id");
+            e.HasOne<FixedAsset>().WithMany()
+                .HasForeignKey(x => new { x.CompanyId, x.AssetId })
+                .HasPrincipalKey(x => new { x.CompanyId, x.Id })
+                .OnDelete(DeleteBehavior.Restrict);
+            e.HasOne<GlJournal>().WithMany()
+                .HasForeignKey(x => new { x.CompanyId, x.GlJournalId })
+                .HasPrincipalKey(x => new { x.CompanyId, x.Id })
+                .OnDelete(DeleteBehavior.Restrict);
+        });
     }
 }

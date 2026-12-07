@@ -1508,6 +1508,102 @@ namespace MyERP.Migrations.Migrations
                         });
                 });
 
+            modelBuilder.Entity("MyERP.Modules.Finance.Domain.FixedAssetAcquisitionSource", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("id");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<long>("AssetId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("asset_id");
+
+                    b.Property<long>("CompanyId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("company_id");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2(6)")
+                        .HasColumnName("created_at");
+
+                    b.Property<long>("CreatedBy")
+                        .HasColumnType("bigint")
+                        .HasColumnName("created_by");
+
+                    b.Property<string>("Fingerprint")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(64)")
+                        .HasColumnName("fingerprint");
+
+                    b.Property<long>("GlJournalId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("gl_journal_id");
+
+                    b.Property<long>("SourceId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("source_id");
+
+                    b.Property<string>("SourceType")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(30)")
+                        .HasColumnName("source_type");
+
+                    b.Property<int>("SourceVersion")
+                        .HasColumnType("int")
+                        .HasColumnName("source_version");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2(6)")
+                        .HasColumnName("updated_at");
+
+                    b.Property<long?>("UpdatedBy")
+                        .HasColumnType("bigint")
+                        .HasColumnName("updated_by");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("int")
+                        .HasColumnName("version");
+
+                    b.HasKey("Id")
+                        .HasName("pk_fa_acquisition_source");
+
+                    b.HasIndex("GlJournalId")
+                        .IsUnique()
+                        .HasDatabaseName("ux_fa_acquisition_source_gl_journal_id");
+
+                    b.HasIndex("CompanyId", "AssetId")
+                        .IsUnique()
+                        .HasDatabaseName("ux_fa_acquisition_source_company_id_asset_id");
+
+                    b.HasIndex("CompanyId", "GlJournalId")
+                        .HasDatabaseName("ix_fa_acquisition_source_company_id_gl_journal_id");
+
+                    b.HasIndex("CompanyId", "SourceType", "SourceId")
+                        .IsUnique()
+                        .HasDatabaseName("ux_fa_acquisition_source_company_id_source_type_source_id");
+
+                    b.ToTable("fa_acquisition_source", null, t =>
+                        {
+                            t.HasTrigger("tr_fa_acquisition_source_immutable");
+
+                            t.HasCheckConstraint("ck_fa_acquisition_source_fingerprint", "LEN([fingerprint]) = 64 AND [fingerprint] COLLATE Latin1_General_BIN2 NOT LIKE '%[^0-9A-F]%' AND [fingerprint] COLLATE Latin1_General_BIN2 = UPPER([fingerprint]) COLLATE Latin1_General_BIN2");
+
+                            t.HasCheckConstraint("ck_fa_acquisition_source_identity", "[company_id] > 0 AND [asset_id] > 0 AND [source_id] = [asset_id] AND [source_version] > 0 AND [gl_journal_id] > 0 AND [version] > 0");
+
+                            t.HasCheckConstraint("ck_fa_acquisition_source_type", "[source_type] = 'FixedAssetAcquisition'");
+                        });
+
+                    b.HasAnnotation("SqlServer:UseSqlOutputClause", false);
+                });
+
             modelBuilder.Entity("MyERP.Modules.Finance.Domain.GlJournal", b =>
                 {
                     b.Property<long>("Id")
@@ -15392,6 +15488,25 @@ namespace MyERP.Migrations.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("fk_fi_cash_book_line_gl_journal_line_company_id_journal_id_journal_line_id_gl_account_id");
+                });
+
+            modelBuilder.Entity("MyERP.Modules.Finance.Domain.FixedAssetAcquisitionSource", b =>
+                {
+                    b.HasOne("MyERP.Modules.Finance.Domain.FixedAsset", null)
+                        .WithMany()
+                        .HasForeignKey("CompanyId", "AssetId")
+                        .HasPrincipalKey("CompanyId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_fa_acquisition_source_fa_asset_company_id_asset_id");
+
+                    b.HasOne("MyERP.Modules.Finance.Domain.GlJournal", null)
+                        .WithMany()
+                        .HasForeignKey("CompanyId", "GlJournalId")
+                        .HasPrincipalKey("CompanyId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_fa_acquisition_source_gl_journal_company_id_gl_journal_id");
                 });
 
             modelBuilder.Entity("MyERP.Modules.Finance.Domain.GlJournal", b =>

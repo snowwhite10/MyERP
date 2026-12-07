@@ -3,10 +3,10 @@
     "project":  "MyERP",
     "status":  "IN_PROGRESS",
     "phase":  "P1",
-    "currentModule":  "BI",
-    "currentWorkUnit":  "WU-BI-003a2a",
+    "currentModule":  "FI",
+    "currentWorkUnit":  "WU-FI-012a2",
     "lastCompletedWorkUnit":  "WU-BI-003a2a",
-    "nextAction":  "WU-FI-012a2：第一期 006a2／007a2 被各自 deferred SQL 基礎驗證門檻限制，006a4／007a4 缺前置實作；BI 003a2b 仍依賴延後的 003a1 補驗。承接已驗 fa_asset Draft 基礎，先寫真實 SQL／受權服務紅燈，再實作取得來源鍵、MD 公開契約、建立／編輯及 SYS 最終審批同交易 GL 資本化，驗雙連線代碼／來源競態、AP 清算、回滾與重放。既有 BI/SD GROUP BY 全量失敗及其他 deferred 不單獨補驗。",
+    "nextAction":  "續 WU-FI-012a2：已交付並驗 fa_acquisition_source 永久來源結構（REQ_DS43.236、真實 SQL 3/3），但無受權入口或過帳。先按 FI-FA-SOURCE-002～005 補缺少的非法指紋、外公司 FK、雙連線同來源／代碼及 GL 失敗回滾紅燈，再實作 MD 公開類別／科目契約、受權 Draft 建立／編輯、FI 映射與來源查詢，最後接 SYS 最終審批同交易 GL 資本化；驗 AP 清算不重複應付、版本衝突與未知逾時重放。保持同一工作單元 IN_PROGRESS；既有 BI/SD GROUP BY 全量失敗與其他 deferred 不單獨補驗。",
     "modules":  {
                     "SYS":  "DONE",
                     "MD":  "DONE",
@@ -25,7 +25,7 @@
                     "SCM":  "IN_PROGRESS"
                 },
     "idCounters":  {
-                       "REQ_DS43":  235,
+                       "REQ_DS43":  236,
                        "ADR":  250,
                        "nextSrsModuleNo":  17
                    },
@@ -424,5 +424,5 @@
                      "consecutiveRoundsWithoutIdea":  0
                  },
     "lastSuccessfulPush":  "2026-12-07T23:27:04+08:00",
-    "updatedAt":  "2026-12-07T23:27:04+08:00"
+    "updatedAt":  "2026-12-07T23:41:58+08:00"
 }

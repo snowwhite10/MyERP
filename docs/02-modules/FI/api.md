@@ -213,6 +213,8 @@ WU-FI-011b finalises Swagger, SYS workflow route shape and 400/401/403/404/409/4
 
 No route or C# interface is implemented in this design unit. Proposed internal `CapitaliseAssetAsync`, `PostDepreciationAsync` and `DisposeAssetAsync` accept saved FI document IDs, expected versions and the caller's SQL transaction; they re-read saved data and call `IGlPostingService` with permanent typed sources. `FindCommittedAssetSourceAsync` resolves unknown outcomes by company, source type and source ID in a fresh transaction. The contract returns changed, card/source/journal IDs, saved base amounts and state; callers cannot supply GL lines or override the accounting date.
 
+WU-FI-012a2 now has an immutable acquisition-source SQL table for that lookup. No asset service, HTTP route or final approval handler is registered yet; the table alone has no posting effect.
+
 | Method | Proposed route | Permission | Purpose |
 |---|---|---|---|
 | GET | `/api/v1/fa/assets` | `FA.ASSET.VIEW` | Scoped paged cards, state/class/date filters. |

@@ -356,7 +356,7 @@
 | WU-FI-012d | FI/FA | 拆分固定資產取得、折舊、處置與 GL 過帳來源的獨立需求、邊界及完整情境 | P1 | DONE | 004d 設計基線 | REQ_F4116.14–16、BR-FI-093～102、FI-FA-001～029；純設計，無表、端點、畫面或產品驗收。 |
 | WU-FI-012a | FI/FA | 資產取得卡片、來源鍵與原子 GL 資本化 | P2 | IN_PROGRESS | 012d、004a、SQL 服務 | 超過一輪，拆為 012a1 草稿持久化與 012a2 資本化來源／過帳；兩片完成後結清。 |
 | WU-FI-012a1 | FI/FA | 取得卡片 Draft 持久化：真實 SQL 紅燈、永久公司代碼、欄位約束、可逆 migration | P2 | DONE | 012d、012i、SQL 服務 | 2026-12-07T23:15:59+08:00：REQ_DS43.235、`Finance_FixedAssetDraftFoundation`；真實 SQL 先紅後綠 12/12、架構 2479/2479、DocGen 0 Error、Debug 建置 0 警告／錯誤，正式 myerp migration Up。無 GL 或產品 API；雙連線代碼與來源競態交 012a2。 |
-| WU-FI-012a2 | FI/FA/GL | 取得來源鍵、MD 公開契約、取得卡片建立／編輯與原子 GL 資本化 | P2 | TODO | 012a1、004a、SQL 服務 | 雙連線來源／代碼競態、AP 清算邊界、核准／期間鎖、回滾及重放必驗。 |
+| WU-FI-012a2 | FI/FA/GL | 取得來源鍵、MD 公開契約、取得卡片建立／編輯與原子 GL 資本化 | P2 | IN_PROGRESS | 012a1、004a、SQL 服務 | 2026-12-07T23:41:58+08:00 來源儲存檢查點：REQ_DS43.236 `fa_acquisition_source`、同公司複合 FK、永久唯一鍵及不可變 trigger；真實 SQL 3/3、Draft 12/12、Architecture 2485/2485、DocGen 22/22、Debug 0 警告／錯誤、正式 myerp migration Up、SQL 文件檢查 0 Error。尚無服務、受權 API、MD 公開檢查或 GL 資本化；雙連線、AP 清算、核准／期間鎖、回滾及重放待驗。 |
 | WU-FI-012b | FI/FA | 真實 SQL 紅燈後實作直線法月折舊、批次逐項結果與 GL 來源 | P2 | TODO | 012a、004a、SQL 服務 | 最後一期餘額、並發同資產月份、關帳及零／部分結果必驗。 |
 | WU-FI-012c | FI/FA | 真實 SQL 紅燈後實作處置、截止折舊、損益與 GL 原子過帳 | P2 | TODO | 012b、004a、SQL 服務 | 處置與折舊併發、處置前缺期、收入雙過帳、全回滾及永久來源鍵必驗。 |
 | WU-FI-012f | FI/FA | 直線法月折舊排程純規則：全月政策、幣別小數四捨五入、末期吸收差額、累計不超過可折舊額及欄位錯誤 | P1 | DONE | 012d；SQL 記憶體守衛 DEFER 時可離線驗收 | 2026-11-05T21:31:36+08:00：守衛 2.050／1.971／1.974 GiB DEFER；缺型別編譯紅燈後 29 個測試通過，Architecture 435/435、DocGen 22/22、Debug 0 警告／錯誤（ADR-078）。卡片、期間、來源鍵與 GL 過帳仍屬 012a／b。 |
