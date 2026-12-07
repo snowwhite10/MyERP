@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Data.Common;
 using System.Net;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
@@ -6,6 +7,9 @@ using System.Text.Json;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Diagnostics;
+using Microsoft.AspNetCore.TestHost;
 using MyERP.IntegrationTests.Database;
 using MyERP.Modules.MasterData;
 using MyERP.Modules.System.Application;
@@ -145,6 +149,66 @@ public sealed class AssetClassApiTests(TestDatabase database) : IAsyncLifetime
         Assert.Equal("MD.ASSET_CLASS.DUPLICATE_CODE", (await ReadAsync(conflict)).GetProperty("errorCode").GetString());
         var list = await SendAsync(firstClient, HttpMethod.Get, Path + "?keyword=" + code, token, company);
         Assert.Single((await ReadAsync(list)).GetProperty("items").EnumerateArray());
+    }
+
+    [Fact]
+    public async Task UnexpectedClassReadFailureReturnsTraceIdWithoutChangingSavedClass()
+    {
+        var company = await CreateCompanyAsync();
+        var role = await CreateRoleAsync(MasterDataPermissions.AssetClassView, MasterDataPermissions.AssetClassCreate);
+        var (userId, token) = await CreateUserAsync();
+        await AssignAsync(userId, company, role);
+        using var client = factory.CreateClient();
+        var code = "FA" + Guid.NewGuid().ToString("N")[..12].ToUpperInvariant();
+        var created = await SendAsync(client, HttpMethod.Post, Path, token, company, new { code, name = "Plant" });
+        Assert.Equal(HttpStatusCode.Created, created.StatusCode);
+        var id = (await ReadAsync(created)).GetProperty("id").GetInt64();
+
+        var fault = new FailAssetClassRead();
+        await using var brokenFactory = factory.WithWebHostBuilder(builder => builder.ConfigureTestServices(services =>
+            services.AddDbContext<MyERP.Shared.Infrastructure.Persistence.MyErpDbContext>((_, options) =>
+                options.AddInterceptors(fault))));
+        using var brokenClient = brokenFactory.CreateClient();
+        await using var brokenScope = brokenFactory.Services.CreateAsyncScope();
+        var db = brokenScope.ServiceProvider.GetRequiredService<MyERP.Shared.Infrastructure.Persistence.MyErpDbContext>();
+        var username = await db.Set<MyERP.Modules.System.Domain.SystemUser>().Where(x => x.Id == userId)
+            .Select(x => x.Username).SingleAsync(Ct);
+        var challenge = await brokenScope.ServiceProvider.GetRequiredService<CaptchaService>().CreateAsync(Ct);
+        var login = await brokenClient.PostAsJsonAsync("/api/v1/sys/auth/login",
+            new { username, password = Password, captchaId = challenge.Id, captchaCode = challenge.Code }, Ct);
+        Assert.Equal(HttpStatusCode.OK, login.StatusCode);
+        var brokenToken = (await ReadAsync(login)).GetProperty("accessToken").GetString();
+        fault.Armed = true;
+        var failed = await SendAsync(brokenClient, HttpMethod.Get, Path + "?keyword=" + code, brokenToken, company);
+        Assert.Equal(HttpStatusCode.InternalServerError, failed.StatusCode);
+        var problem = await ReadAsync(failed);
+        Assert.False(string.IsNullOrWhiteSpace(problem.GetProperty("traceId").GetString()));
+        Assert.DoesNotContain("simulated class read fault", await failed.Content.ReadAsStringAsync(Ct), StringComparison.Ordinal);
+        Assert.True(fault.Triggered);
+
+        var after = await SendAsync(client, HttpMethod.Get, Path + "?keyword=" + code, token, company);
+        Assert.Equal(HttpStatusCode.OK, after.StatusCode);
+        var item = Assert.Single((await ReadAsync(after)).GetProperty("items").EnumerateArray());
+        Assert.Equal(id, item.GetProperty("id").GetInt64());
+        Assert.Equal("Plant", item.GetProperty("name").GetString());
+    }
+
+    private sealed class FailAssetClassRead : DbCommandInterceptor
+    {
+        public bool Armed { get; set; }
+        public bool Triggered { get; private set; }
+
+        public override ValueTask<InterceptionResult<DbDataReader>> ReaderExecutingAsync(
+            DbCommand command, CommandEventData eventData, InterceptionResult<DbDataReader> result,
+            CancellationToken cancellationToken = default)
+        {
+            if (Armed && command.CommandText.Contains("md_asset_class", StringComparison.OrdinalIgnoreCase))
+            {
+                Triggered = true;
+                throw new InvalidOperationException("simulated class read fault");
+            }
+            return base.ReaderExecutingAsync(command, eventData, result, cancellationToken);
+        }
     }
 
     private async Task<long> CreateCompanyAsync()
