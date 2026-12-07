@@ -705,6 +705,8 @@ FI projects saved positive AR/AP sources, signed credit sources and committed al
 
 WU-FI-010a1 foundation (2026-12-07T18:30:43+08:00): `REQ_DS43.234` is the FI-owned `fi_cash_book_line` table. It saves company, scalar MD fund-account ID, original GL account, journal, line and source-key IDs, business date, posting time, one debit or credit, and base currency. Composite FKs tie the saved source key to its journal and the account to that journal's original line; a permanent unique `(company_id, journal_line_id)` prevents duplicate projection. The `(company_id, fund_account_id, business_date, posted_at, journal_id, journal_line_id)` index supports ordered book reads. There is no mutable opening or current balance. The reversible migration is `Finance_CashBookLineFoundation`. No posting writer or balance read is registered yet; WU-FI-010a2/a3 own those behaviours.
 
+WU-FI-010a2r (2026-12-07T18:48:02+08:00): the sales receipt posting adapter writes one `fi_cash_book_line` for its first GL line together with `ar_collection_receipt` inside the caller's transaction. `posted_at` uses the saved journal creation time. The fund-account ID is the validated posting snapshot, while the GL account, source key and line IDs come from the same newly posted journal. Other source adapters and balance reads remain separate slices.
+
 ```mermaid
 erDiagram
     MD_FUND_ACCOUNT ||--o{ FI_CASH_LINE : scalar_identity_only

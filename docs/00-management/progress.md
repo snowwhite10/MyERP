@@ -1,5 +1,7 @@
 # 進度總覽
 
+- 2026-12-07T18:48:48+08:00 WU-FI-010a2r 完成：依 90 分鐘邊界把 010a2 拆為收款、採購付款及其他收支三個過帳切片。銷售收款原交易在 GL 與 `ar_collection_receipt` 同次保存 `fi_cash_book_line`，固定原資金帳、來源鍵、傳票及第一條現金側借方；異常 GL 行回滾，不從後來的 MD 映射重算。FI-CASH-024 真實 SQL 先紅後綠，提交／回滾、重放／衝突、跨公司拒絕、GL 故障四個定向案例 4/4；Debug 建置 0 警告／錯誤、Architecture 2473/2473、DocGen 22/22。既有 BI／SD GROUP BY 後端全量失敗仍屬 deferred，不單獨補驗。下一輪 WU-FI-010a2p 採購付款現金側貸方。
+
 - 2026-12-07T18:34:25+08:00 WU-FI-010a1 完成：依 90 分鐘邊界把資金帳 010a 拆為持久化、過帳接線、固定截點讀取。FI `fi_cash_book_line`（REQ_DS43.234）保存原資金帳與同一 GL 過帳的來源／傳票／分錄身分，複合外鍵、唯一行鍵、日期排序索引及借貸／幣別 CHECK；不保存可改餘額。FI-CASH-023 真實 SQL 先紅後綠 1/1，補約束斷言後 1/1，正式 myerp migration Up、架構 2473/2473、DocGen 22/22、Debug 建置 0 警告／錯誤。無過帳寫入或讀取 API，下一輪做 WU-FI-010a2；既有 BI／SD GROUP BY 全量失敗仍屬 deferred，不單獨補驗。
 
 - 2026-12-07T18:18:31+08:00 WU-SYS-AUTH-ISOLATION 同步與環境交易邊界檢查點：SYS-PERM-035 使用最大池 1 驗同一 SQL session 的同步 EF OpenConnection 重設為 READ COMMITTED；SYS-PERM-036 驗 ambient TransactionScope Serializable 仍為 4。授權整合類別 18/18，增補 session 身分後同步定向 1/1；`@@SPID` 型別初次斷言失敗已按實際 Int16 轉換修正。唯一記憶體守衛 PASS（15.843／15.880／15.880 GiB）；未改產品碼。既有 BI／SD GROUP BY 全量失敗仍屬 deferred，故本單元保持 IN_PROGRESS；下一輪改做不依賴該全量驗證的第一期 backlog 工作。

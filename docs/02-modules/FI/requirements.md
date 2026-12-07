@@ -291,7 +291,9 @@ BlueWhale Cash & Bank Report REQ_F4117.5.1 and interface 4.4.1.7.17 remain BI-ow
 | REQ_F4116.12.2 | 1.0 | System should enable user to verify opening, movement and closing balances for a cash or bank account. | Developer | Inclusive bounded date range returns opening from all earlier committed FI cash lines, ordered period debit/credit movements and closing = opening + debits - credits in company base currency. Every page and BI export shares one consistent committed cutoff; later/backdated posts appear only with a fresh cutoff. Empty period returns opening = closing. |
 | REQ_F4116.12.3 | 1.0 | System should enable user to distinguish book balance from external bank reconciliation. | Developer | FI exposes book balance and immutable source links only. External statement rows, matched/unmatched state, bank balance and difference are separately labelled and cannot mutate the book through this read contract. A discrepancy requires a later authorised accounting source; no automatic balancing entry, silent edit or posted deletion is permitted. |
 
-Acceptance belongs to WU-FI-010a/b. External statement import, matching, approval and adjustment source require WU-FI-011d and later implementation slices. See BR-FI-075–082 and FI-CASH-001–022.
+Acceptance belongs to WU-FI-010a/b. External statement import, matching, approval and adjustment source require WU-FI-011d and later implementation slices. See BR-FI-075–082 and FI-CASH-001–024.
+
+2026-12-07T18:48:02+08:00 WU-FI-010a2r acceptance checkpoint: the original sales receipt posting now saves its cash-side debit, fund-account ID and GL source/journal/line identity in the same caller transaction. FI-CASH-024 covers commit, rollback, replay, changed claim and foreign-company rejection. The requirement remains partially implemented until purchase payment, other cash sources and authorised read/export are delivered.
 
 Change record: 2026-10-24T17:13:59+08:00 WU-FI-010d adds FI cash-book source requirements without allocating table/interface IDs or claiming product verification.
 

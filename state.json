@@ -4,9 +4,9 @@
     "status":  "IN_PROGRESS",
     "phase":  "P1",
     "currentModule":  "FI",
-    "currentWorkUnit":  "WU-FI-010a1",
-    "lastCompletedWorkUnit":  "WU-FI-010a1",
-    "nextAction":  "WU-FI-010a2：先讀 FI-CASH-001～023 與 010a1 的 fi_cash_book_line，按收款、付款、其他收支來源再拆不超過 90 分鐘的子切片；第一切片先寫真實 SQL 紅燈，於原過帳交易保存 fundAccountId、GL 原行與 sourceKey，驗同交易回滾、重放與跨公司拒絕。010a3 才做授權、期初及固定截點讀取；既有 BI/SD GROUP BY 全量失敗仍屬 deferred，不單獨補驗。",
+    "currentWorkUnit":  "WU-FI-010a2r",
+    "lastCompletedWorkUnit":  "WU-FI-010a2r",
+    "nextAction":  "WU-FI-010a2p：讀 FI-CASH-002/008/011/014/016/024 與採購付款 posting adapter，先寫真實 SQL 紅燈，於原付款過帳交易保存 fundAccountId、GL 現金側貸方行及 sourceKey；驗交易回滾、同主張重放、衝突、跨公司拒絕與 AP 核銷不新增現金腿。再做 010a2o 其他收支；010a3 才做授權及固定截點讀取。既有 BI/SD GROUP BY 全量失敗仍屬 deferred，不單獨補驗。",
     "modules":  {
                     "SYS":  "DONE",
                     "MD":  "DONE",
@@ -424,5 +424,5 @@
                      "consecutiveRoundsWithoutIdea":  0
                  },
     "lastSuccessfulPush":  "2026-12-07T18:36:06+08:00",
-    "updatedAt":  "2026-12-07T18:36:06+08:00"
+    "updatedAt":  "2026-12-07T18:48:48+08:00"
 }
