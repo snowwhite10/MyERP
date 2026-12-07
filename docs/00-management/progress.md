@@ -1,5 +1,7 @@
 # 進度總覽
 
+- 2026-12-08T05:15:16+08:00 WU-FI-012a2 受權 Draft HTTP 檢查點，單元仍 IN_PROGRESS：真實 SQL／HTTP 定向 1/1，驗建立／讀取／編輯、匿名 401、權限／跨公司 403、零 ID 400、缺卡 404、重複與舊版 409、不可改代碼及 Pending 422；拒絕後公司資產／GL／audit 計數不變，成功編輯有 audit 而 GL 不變。首輪 400 源於測試公司未建本位幣，補夾具後通過，未改產品碼。守衛唯一一次 PASS（14.634／14.629／14.617 GiB）。停用／已刪類別、Posted／軟刪 HTTP、500 traceId、FI 映射／來源、SYS 最終審批同交易 GL 資本化及 AP／回滾／重放仍待做；既有 deferred 不單獨補驗。
+
 - 2026-12-08T05:05:06+08:00 WU-FI-012a2 Draft 服務邊界檢查點，單元仍 IN_PROGRESS：真實 SQL 測試先紅（GET 零 ID 回 404）後綠（具名欄位 400），並驗 Pending／Posted 不可編輯、軟刪 Draft 不可讀／編輯及 GL 零變更。測試夾具初次軟刪缺刪除時間且狀態為 Posted，違反資料庫 CHECK；修正夾具後定向 1/1、Debug 建置 0 警告／錯誤。守衛本輪唯一一次 PASS（14.724／14.720／14.718 GiB）。受權 HTTP 錯誤矩陣、audit 不變、映射／來源查詢及最終審批同交易資本化仍待完成；既有 deferred 不單獨補驗。
 
 - 2026-12-08T04:57:28+08:00 WU-FI-012a2 FI 資產 Draft 入口檢查點，單元仍 IN_PROGRESS：新增受權 GET/POST/PUT、FI Draft 服務及 `FA.ASSET.VIEW/CREATE/EDIT`；只經 MD 公開契約驗類別與本位幣，永久保留資產代碼，編輯用列鎖與版本，Draft 不寫 GL。真實 SQL 定向 1/1 驗建立／編輯、停用類別、重複代碼、舊版本及 GL 零變更；日期預設值單元先紅後綠，Architecture 2485/2485、DocGen 22/22、Debug 建置 0 警告／錯誤。受權 HTTP 錯誤矩陣、FI 映射／來源查詢、SYS 最終審批同交易 GL 資本化及 AP／回滾／重放仍待完成；既有 deferred 不單獨補驗。
