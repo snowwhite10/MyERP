@@ -26,6 +26,7 @@ public static class PersistenceServiceCollectionExtensions
             .UseSnakeCaseNamingConvention()
             // 連線字串啟用 MARS，EF 本就不建立自動 savepoint；交易內的 SaveChanges（含稽核交易）不需每次寫 Warning（ADR-019）
             .ConfigureWarnings(w => w.Ignore(SqlServerEventId.SavepointsDisabledBecauseOfMARS))
+            .AddInterceptors(new SqlServerIsolationResetInterceptor())
             .ReplaceService<IModelCacheKeyFactory, ErpModelCacheKeyFactory>();
         return builder;
     }

@@ -6,6 +6,8 @@ using System.Text.Json;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Storage;
+using Microsoft.Data.SqlClient;
 using Microsoft.Extensions.DependencyInjection;
 using MyERP.IntegrationTests.Database;
 using MyERP.Modules.System.Application;
@@ -28,6 +30,38 @@ public sealed class AuthorizationApiTests(TestDatabase database) : IAsyncLifetim
     private ApiFactory factory = null!;
 
     private static CancellationToken Ct => TestContext.Current.CancellationToken;
+
+    [Fact]
+    public async Task PooledConnectionAfterSerializableTransactionResetsBeforeAuthorizationRead()
+    {
+        var builder = new SqlConnectionStringBuilder(database.ConnectionString)
+        {
+            ApplicationName = "sys-auth-isolation-" + Guid.NewGuid().ToString("N"),
+            MaxPoolSize = 1
+        };
+        var connectionString = builder.ConnectionString;
+        await using (var connection = new SqlConnection(connectionString))
+        {
+            await connection.OpenAsync(Ct);
+            await using var pooledTransaction = await connection.BeginTransactionAsync(System.Data.IsolationLevel.Serializable, Ct);
+            await pooledTransaction.CommitAsync(Ct);
+        }
+
+        var options = new DbContextOptionsBuilder<MyErpDbContext>().UseMyErpSqlServer(connectionString).Options;
+        await using var db = new MyErpDbContext(options, [], new FixedCompany(null));
+        await db.Database.OpenConnectionAsync(Ct);
+        await using var command = db.Database.GetDbConnection().CreateCommand();
+        command.CommandText = "SELECT COUNT_BIG(*) FROM dbo.sys_role_permission";
+        await command.ExecuteScalarAsync(Ct);
+        command.CommandText = "SELECT transaction_isolation_level FROM sys.dm_exec_sessions WHERE session_id = @@SPID";
+        var isolation = (short)(await command.ExecuteScalarAsync(Ct))!;
+        Assert.Equal(2, isolation); // READ COMMITTED
+
+        await using var transaction = await db.Database.BeginTransactionAsync(System.Data.IsolationLevel.Serializable, Ct);
+        command.Transaction = transaction.GetDbTransaction();
+        Assert.Equal(4, (short)(await command.ExecuteScalarAsync(Ct))!);
+        await transaction.CommitAsync(Ct);
+    }
 
     public ValueTask InitializeAsync()
     {

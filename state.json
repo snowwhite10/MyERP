@@ -3,10 +3,10 @@
     "project":  "MyERP",
     "status":  "IN_PROGRESS",
     "phase":  "P1",
-    "currentModule":  "BI",
-    "currentWorkUnit":  "WU-BI-003b1",
+    "currentModule":  "SYS",
+    "currentWorkUnit":  "WU-SYS-AUTH-ISOLATION",
     "lastCompletedWorkUnit":  "WU-FI-009a1",
-    "nextAction":  "執行 backlog P1 WU-SYS-AUTH-ISOLATION：以 2026-12-04 02:19:03.886 system_health 死鎖圖及 trace 5d09a89c2aa2b0bb7d4a1be5157924fd 為證據，建立池化連線一般授權讀取繼承 Serializable 的可重現紅燈，查明來源並最窄修復；再回 WU-BI-003b1。已列 deferred 的 BI/SD GROUP BY、FI-STMT-009 與後端全量不得單獨補驗；FI-STMT-019 十五表不變性未通過前不得結清 WU-FI-009a2。",
+    "nextAction":  "續做 WU-SYS-AUTH-ISOLATION：已證實池化連線繼承 Serializable 並以 EF 開啟攔截器修復（授權類別 15/15）。下一輪先補角色權限 MERGE 與一般授權 SELECT 並行情境、驗無 1205 且原 400/403 不變；既有 BI/SD currency GROUP BY 全量失敗仍屬 deferred，不得單獨補驗。待相關修復與全量通過才結清本單元，再回 WU-BI-003b1。FI-STMT-019 十五表不變性未通過前不得結清 WU-FI-009a2。",
     "modules":  {
                     "SYS":  "DONE",
                     "MD":  "DONE",
@@ -26,7 +26,7 @@
                 },
     "idCounters":  {
                        "REQ_DS43":  233,
-                       "ADR":  249,
+                       "ADR":  250,
                        "nextSrsModuleNo":  17
                    },
     "workUnitAttempts":  {
@@ -424,5 +424,5 @@
                      "consecutiveRoundsWithoutIdea":  0
                  },
     "lastSuccessfulPush":  "2026-12-04T22:18:23+08:00",
-    "updatedAt":  "2026-12-04T22:18:23+08:00"
+    "updatedAt":  "2026-12-07T18:01:59+08:00"
 }

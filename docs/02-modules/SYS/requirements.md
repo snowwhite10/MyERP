@@ -92,7 +92,7 @@ REQ_F4118.20–22 已全部通過驗收：API `/api/v1/sys/companies|branches|de
 | REQ_F4118.25.2 | 1.0 | System should allow authorized users to create a role with permissions and a data scope. | Developer | 需 `SYS.ROLE.CREATE`；代碼 1–50 字元 ASCII 英文、數字、`-`、`_`，保存為大寫，全系統唯一（含已刪除），重複回 409 `SYS.ROLE.DUPLICATE_CODE`；權限代碼不分大小寫輸入，必須在權限目錄內，否則 400；資料範圍為 Self／Department／Branch／Company。 |
 | REQ_F4118.25.3 | 1.0 | System should allow authorized users to edit or deactivate a role. | Developer | 需 `SYS.ROLE.EDIT`；帶 `version`，不符回 409，且權限集合不變（同一交易）；停用角色立即不再授予權限。角色是全系統定義：操作者在角色已指派的每間公司都必須全權，否則 403 `SYS.AUTHORITY.FULL_ACCESS_REQUIRED`（ADR-033）。 |
 | REQ_F4118.25.4 | 1.0 | System should allow authorized users to delete an unused role. | Developer | 需 `SYS.ROLE.DELETE`；仍有用戶使用回 422 `SYS.ROLE.IN_USE`；軟刪除，代碼不可重用。 |
-| REQ_F4118.25.5 | 1.0 | System should enforce permission codes on every API with the backend as the authority. | Developer | 每個 API 動作標註 `模組.資源.動作` 權限（ArchitectureTests 檢查）；未登入 401；缺權限或沒有公司上下文 403 `COMMON.PERMISSION.DENIED`；已登入請求的 `X-Company-Id` 不可存取（未授權、用戶公司關聯停用、公司停用）一律 403 `COMMON.COMPANY.ACCESS_DENIED`。 |
+| REQ_F4118.25.5 | 1.1 | System should enforce permission codes on every API with the backend as the authority. | Developer | 每個 API 動作標註 `模組.資源.動作` 權限（ArchitectureTests 檢查）；未登入 401；缺權限或沒有公司上下文 403 `COMMON.PERMISSION.DENIED`；已登入請求的 `X-Company-Id` 不可存取（未授權、用戶公司關聯停用、公司停用）一律 403 `COMMON.COMPANY.ACCESS_DENIED`。池化 SQL 連線上的一般授權查詢在沒有外層交易時須使用 READ COMMITTED，不得繼承前一筆已結束的 Serializable 交易；明確開啟的 Serializable 業務交易仍保持其指定隔離等級。 |
 | REQ_F4118.25.6 | 1.1 | System should allow authorized users to grant a user access to a company with roles, organization and default company. | Developer | 需 `SYS.USER.EDIT`；公司必須啟用；分店／部門必須屬於該公司且啟用；角色必須存在且啟用；角色整組取代；每位用戶最多一間預設公司（設定新預設會取消舊預設）。用戶不存在或不屬於目前公司回 404 `SYS.USER.NOT_FOUND`；目標公司不是操作者獲授權的公司回 404 `SYS.COMPANY.NOT_FOUND`；不可停用自己的公司授權（422 `SYS.USER.SELF_DEACTIVATION`）（ADR-017）。操作者在目標公司亦須有 `SYS.USER.EDIT`（否則 403 `COMMON.PERMISSION.DENIED`）；新增或移除的角色須在操作者權限之內（全權角色只限全權操作者；一般角色的每個權限操作者都有且範圍不窄於角色），否則 403 `SYS.ROLE.BEYOND_AUTHORITY`；不可變更自己的角色（422 `SYS.USER.SELF_ROLE_CHANGE`），角色不變時可改組織與預設公司（ADR-032）。 |
 | REQ_F4118.25.7 | 1.0 | System should resolve the user's effective permissions and data scope per company and hide unauthorized UI. | Developer | 同一權限取各啟用角色最寬的資料範圍；全權角色視為全部權限、全公司範圍；分店／部門範圍但用戶無對應歸屬時退回本人。`GET /api/v1/sys/auth/authorization` 回傳可存取公司（預設在前）與目前公司權限；前端 `*erpHasPermission`、`permissionGuard` 與選單依此隱藏，切換公司重新載入；本機記住的公司不可存取時改用預設公司。 |
 | REQ_F4118.25.8 | 1.0 | System should allow authorized users to view a user's company access, organization and roles. | Developer | 需 `SYS.USER.VIEW`；用戶須屬於目前公司，否則 404；只列出操作者獲授權公司的指派（公司代碼／名稱、分店、部門、預設、啟用、角色 ID），依公司代碼排序（ADR-017）。 |
@@ -100,6 +100,8 @@ REQ_F4118.20–22 已全部通過驗收：API `/api/v1/sys/companies|branches|de
 2026-10-10：後端模型、migration、授權管線、角色／權限目錄／用戶公司授權 API、目前授權 API 與 7 個整合測試完成；前端 PermissionService、`*erpHasPermission`、`permissionGuard`、選單過濾與 3 個 E2E 完成（ADR-014）。角色維護頁面與用戶權限頁（BlueWhale User Permission Edit Interface）待後續工作單元。
 
 2026-10-11（WU-SYS-015）：授權指派加上範圍檢查，並新增指派查詢 API REQ_F4118.25.8（ADR-017）。完成角色維護頁（介面 8.64）與用戶權限對話框（介面 8.65），均支援三語，並有前端單元測試與 E2E。
+
+2026-12-07（WU-SYS-AUTH-ISOLATION）：REQ_F4118.25.5 升至 1.1，補足一般授權讀取的 SQL 連線隔離驗收條件；見 ADR-250 與 SYS-PERM-033。
 
 ## 安全中介層（WU-SYS-005）
 
