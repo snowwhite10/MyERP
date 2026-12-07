@@ -1,5 +1,9 @@
 # FI optimization log
 
+## 2026-12-08T00:12:17+08:00 — WU-FI-012a2 MD class read boundary review
+
+The existing FI Draft rule accepted a caller-supplied class snapshot but MD had no asset-class source or public lookup. Added MD-owned `md_asset_class`, unfiltered company/code uniqueness, and `IAssetClassLookup`; FI can now fetch a scoped, live class without reading MD tables. A foreign or deleted class returns null, an inactive class remains visible for a specific rejection, and missing company context fails closed. The integration tests first failed compilation because the model and service did not exist, then passed 2/2 after implementation. Review found the generated migration's inline index arrays triggered CA1861; replacing them with static fields restored the zero-warning build. No class maintenance endpoint, FI Draft command or GL posting was implemented, so no capitalisation success is claimed. Architecture 2485/2485, connected DocGen 0 Error/613 Warning, and formal `myerp` migration Up passed. Existing deferred BI/SD full-suite failures are not retried here.
+
 ## 2026-12-08T00:02:27+08:00 — WU-FI-012a2 concurrent source identity review
 
 The first source schema checkpoint proved sequential uniqueness but did not prove behavior across two SQL sessions. A new real-SQL test commits its card and journal prerequisites, holds the first source insert uncommitted, then opens a second connection to insert the same source. The second session waits until the first commits, receives SQL unique-key error 2601/2627, and one source remains. Review found a scheduling false-positive risk in checking `Task.IsCompleted` before the second worker had started; the test now signals after opening its connection. Targeted 1/1 and source class 14/14 passed. This is storage protection only; authorised Draft entry, MD contracts, approval posting and product replay remain open.

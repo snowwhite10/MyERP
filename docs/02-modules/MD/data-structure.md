@@ -1,5 +1,27 @@
 # MD 資料結構
 
+## WU-FI-012a2 asset class lookup foundation
+
+| Requirement ID | Version | Table Name | Description | Author | Related REQ_F |
+|---|---|---|---|---|---|
+| REQ_DS43.237 | 1.0 | md_asset_class | This table stores company-scoped fixed asset classes and preserves codes after soft deletion. | Developer | REQ_F4116.14.1, REQ_F4116.14.2 |
+
+`md_asset_class` uses the MD master-category fields: bigint identity `id`, `company_id`, varchar(30) `code`, nvarchar(200) `name`, active/deleted flags, optional JSON custom fields, audit fields and version. The unfiltered unique `(company_id, code)` index reserves deleted codes; the `(company_id, name)` index supports later list queries. FI holds only the class ID and must call MD's public lookup in the same company context before saving or posting. This checkpoint has a read contract and schema; class maintenance and the authorised FI Draft API remain in WU-FI-012a2.
+
+```mermaid
+erDiagram
+    SYS_COMPANY ||--o{ MD_ASSET_CLASS : owns
+    MD_ASSET_CLASS {
+        bigint id PK
+        bigint company_id
+        varchar code
+        nvarchar name
+        bit is_active
+        bit is_deleted
+        int version
+    }
+```
+
 WU-MD-001 為模組與權限基線，沒有新增資料表或 migration。後續主檔表均須有 `company_id`、審計與版本欄位，並採用共用 EF 公司篩選；相關工作單元建立實體時補入 ER 圖與 `REQ_DS43`。
 
 WU-MD-029a 僅保存客戶分類列表的查詢條件於瀏覽器 URL，不持久化資料，既有 MD ER 圖和資料表不變。

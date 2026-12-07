@@ -45,6 +45,8 @@ public sealed class MasterDataModule : IErpModule
         services.AddScoped<UomConversionService>();
         services.AddScoped<IUomConverter>(sp => sp.GetRequiredService<UomConversionService>());
         services.AddSingleton<IModuleDbModel, ItemBrandDbModel>();
+        services.AddSingleton<IModuleDbModel, AssetClassDbModel>();
+        services.AddScoped<IAssetClassLookup, AssetClassLookup>();
         services.AddScoped<ItemBrandService>();
         services.AddSingleton<IModuleDbModel, ItemCategoryDbModel>();
         services.AddScoped<ItemCategoryService>();

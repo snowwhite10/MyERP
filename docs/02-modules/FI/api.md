@@ -215,6 +215,8 @@ No route or C# interface is implemented in this design unit. Proposed internal `
 
 WU-FI-012a2 now has an immutable acquisition-source SQL table for that lookup. No asset service, HTTP route or final approval handler is registered yet; the table alone has no posting effect.
 
+MD now exposes `IAssetClassLookup.FindByIdAsync` and already exposes `ICurrencyLookup.GetBaseCurrencyAsync` and `IChartOfAccounts.FindByIdAsync`/`RequirePostableAsync`. FI Draft validation must consume these public snapshots, reject inactive or foreign classes and inactive base currency, and save only the scalar class ID. The class read contract does not register an FI route or posting handler.
+
 | Method | Proposed route | Permission | Purpose |
 |---|---|---|---|
 | GET | `/api/v1/fa/assets` | `FA.ASSET.VIEW` | Scoped paged cards, state/class/date filters. |

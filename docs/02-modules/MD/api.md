@@ -334,3 +334,7 @@ Named failures: `ItemNotFound` (including hidden other-company item), `SourceUom
 付款條件、結算方式被任何未刪除的客戶或供應商設為預設時，`DELETE /api/v1/md/payment-terms/{id}`、`/api/v1/md/settlement-methods/{id}` 回 409 `MD.PAYMENT_TERM.IN_USE`／`MD.SETTLEMENT_METHOD.IN_USE`。
 
 契約：`CustomerIdentity`、`SupplierIdentity` 追加可空 `DefaultPaymentTermCode`、`DefaultSettlementMethodCode`。使用方以代碼呼叫 `IPaymentTermLookup.CalculateDueDateAsync`、`ISettlementMethodLookup.RequireActiveAsync`；預設值已停用時由這兩個契約回 422。
+
+## WU-FI-012a2 asset class lookup checkpoint
+
+`IAssetClassLookup.FindByIdAsync(id)` is the MD public contract for FI. It returns `AssetClassInfo` (ID, company, version, code, name, active) for a live class in the current company, including inactive classes so FI can return a specific field error. Missing, soft-deleted, foreign-company and nonpositive IDs return null; missing company context raises `COMMON.COMPANY.ACCESS_DENIED`. No asset-class maintenance HTTP route is available in this checkpoint; FI's Draft API must not claim that a class can yet be created by a user.
