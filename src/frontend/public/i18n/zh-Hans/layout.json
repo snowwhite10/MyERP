@@ -45,6 +45,7 @@
     "masterData": "主档管理",
     "customers": "客户",
     "customerCategories": "客户分类",
+    "assetClasses": "资产类别",
     "supplierCategories": "供应商分类",
     "suppliers": "供应商",
     "uoms": "计量单位",

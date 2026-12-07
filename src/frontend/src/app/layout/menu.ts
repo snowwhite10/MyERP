@@ -100,6 +100,8 @@ export const MAIN_MENU: readonly MenuItem[] = [
   {
     labelKey: 'layout.menu.masterData', icon: 'database', testId: 'layout-menu-md',
     children: [
+      { labelKey: 'layout.menu.assetClasses', route: '/md/asset-classes',
+        permission: 'MD.ASSET_CLASS.VIEW', testId: 'layout-menu-md-asset-classes' },
       { labelKey: 'layout.menu.customers', route: '/md/customers',
         permission: 'MD.CUSTOMER.VIEW', testId: 'layout-menu-md-customers' },
       { labelKey: 'layout.menu.customerCategories', route: '/md/customer-categories',

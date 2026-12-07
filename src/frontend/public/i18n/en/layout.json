@@ -45,6 +45,7 @@
     "masterData": "Master data",
     "customers": "Customers",
     "customerCategories": "Customer categories",
+    "assetClasses": "Asset classes",
     "supplierCategories": "Supplier categories",
     "suppliers": "Suppliers",
     "uoms": "Units of measure",

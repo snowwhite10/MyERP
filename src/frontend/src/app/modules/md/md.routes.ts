@@ -1,4 +1,5 @@
 import { Routes } from '@angular/router';
+import { ASSET_CLASS_PAGE } from './asset-class.service';
 import { permissionGuard } from '../../core/auth/permission.service';
 import { PARTNER_PAGE } from './business-partner.service';
 import { CUSTOMER_CATEGORY_PAGE } from './customer-category.service';
@@ -13,6 +14,13 @@ import { SUPPLIER_PAGE } from './supplier.service';
 
 /** MD 主檔模組；子頁面由各主檔工作單元加入。 */
 export const MD_ROUTES: Routes = [
+  {
+    path: 'asset-classes',
+    title: 'MyERP',
+    canActivate: [permissionGuard('MD.ASSET_CLASS.VIEW')],
+    providers: [{ provide: CATEGORY_PAGE, useValue: ASSET_CLASS_PAGE }],
+    loadComponent: () => import('./category-list').then((m) => m.CategoryList),
+  },
   {
     path: 'customers',
     title: 'MyERP',

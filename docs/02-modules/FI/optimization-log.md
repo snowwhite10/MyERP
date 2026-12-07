@@ -1379,3 +1379,7 @@ The initial duplicate test reused both asset and journal, so it could not prove 
 # 2026-12-08T04:30:06+08:00 WU-FI-012a2 MD asset class HTTP failure boundary
 
 FI-FA-CLASS-009 review: the existing global exception handler returns a traceId and hides the unexpected SQL read exception. A test-only EF command interceptor injects the failure only for asset-class reads; normal HTTP reread proves the saved class is unchanged. The first fixture response was 401 because a second WebApplicationFactory has its own ephemeral JWT key; the test now signs in on that host before arming the interceptor. No product code changed. Targeted HTTP/SQL 1/1 and asset-class suite 4/4 pass. Timeout, UI and FI Draft/GL effects remain open.
+
+# 2026-12-08T04:36:40+08:00 WU-FI-012a2 asset class page checkpoint
+
+Reused the MD category list for paging, URL search/sort, form validation and stale version handling. Added a config flag so this class has no delete action while FI reference protection is absent. Focused unit 2/2 and simulated E2E 1/1 pass; four normal screenshots inspected in light/dark and three languages. The English row still contains Chinese fixture data, which is expected user data. Empty/error/modal states and timeout remain for the next checkpoint. Web Interface Guidelines review: labels, keyboard buttons, focus and URL state are inherited from CategoryList; no new P1/P2 finding in the four inspected screenshots. Source: https://raw.githubusercontent.com/vercel-labs/web-interface-guidelines/main/command.md

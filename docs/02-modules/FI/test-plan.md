@@ -2928,3 +2928,15 @@ Pure rule tests `FiOpenArKpiRulesTests` 5/5 cover exact gross arithmetic, empty/
 FI-STMT-017 checkpoint (2026-12-04T12:55:57+08:00): real OpenAPI POST/GET response declarations and authenticated saved-read isolation (401, 403 cross-company/revoked grant, 409 different actor, 400 pageSize, 404 customer) 1/1 PASS. Saved zero-line result is byte-equivalent on reread; rejected requests do not add a manifest. The three FI-STMT-017 HTTP cases pass together 3/3 after scoping manifest counts to the fixture company. Client timeout/network E2E is deferred to WU-FI-009b because its page does not exist. No batch, file, soft-delete, or partial-result operation applies to this read-only source; Posted/Draft source filtering is covered by FI-STMT-014.
 
 FI-STMT-008 checkpoint (2026-12-04T17:03:51+08:00): new real HTTP/SQL case covers normal Posted capture and reread, a later Posted source versus saved cutoff, fresh capture, same-permission role reassignment conflict (409), narrowed Self scope (403), and exactly two manifests. It compiles with 0 warnings/errors; execution was stopped when physical memory dropped to 0.881 GiB and is in deferredVerifications. Other scenario categories remain mapped above: FI-STMT-004–006 boundary, 007/009 conflict, 010–011 partial/not-applicable batch, 012–013 permission, 014 state, 015–016 relation, 017 error, 018–019 read/audit, 020 file/export. No SQL PASS is claimed for this case.
+
+### FI-FA-CLASS-UI（WU-FI-012a2，2026-12-08T04:36:40+08:00）
+
+| ID | 情境 | 層級 | 需求 | 結果 |
+|---|---|---|---|---|
+| FI-FA-CLASS-UI-001 | 正常：列表、新增、停用後重讀；畫面與儲存集合一致，三語亮暗可辨識 | U,E | REQ_F4116.14.1 | 定向 U 2/2、E 1/1；正常畫面四張已檢視 |
+| FI-FA-CLASS-UI-002 | 邊界：空列表、無結果、空白及最大長度欄位 | U,E | REQ_F4116.14.1 | 共用分類頁既有表單測試；此頁截圖待補 |
+| FI-FA-CLASS-UI-003 | 重複／衝突：代碼已存在、軟刪代碼保留、舊版本及雙人並行 | I,E | REQ_F4116.14.1 | HTTP／SQL 已驗；此頁截圖待補 |
+| FI-FA-CLASS-UI-004 | 部分結果與檔案：單筆維護，無批次與上傳 | — | REQ_F4116.14.1 | 不適用 |
+| FI-FA-CLASS-UI-005 | 權限／關聯：唯讀隱藏新增編輯；跨公司不可見；FI 引用前無刪除入口 | I,E | REQ_F4116.14.1 | API 權限已驗；E 無刪除入口已驗，唯讀截圖待補 |
+| FI-FA-CLASS-UI-006 | 狀態：停用仍可搜尋，FI Draft 應具名拒絕停用類別 | I,E | REQ_F4116.14.1–2 | 頁面停用已驗；FI Draft 待做 |
+| FI-FA-CLASS-UI-007 | 錯誤：400／409／422／500 traceId／逾時保持表單與原資料 | I,E | REQ_F4116.14.1 | HTTP 400／409／500 已驗；頁面截圖與逾時待補 |
