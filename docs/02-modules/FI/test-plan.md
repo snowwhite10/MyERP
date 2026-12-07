@@ -1153,6 +1153,7 @@ The `myerp-test-scenarios` categories all apply below. U=unit, I=real SQL/author
 | FI-CASH-020 | Read/UI | Deterministic running balance across pages; three languages, light/dark, empty/search-empty/denied and export match fresh FI data at one cutoff. | I,E | REQ_F4116.12.2–3 | TODO |
 | FI-CASH-021 | Database/audit | Read/page/print/export make no FI/GL/workflow changes; indexed cash-line read and two-connection cutoff proof conserve totals. | I | REQ_F4116.12.1–2 | TODO |
 | FI-CASH-022 | File | Import, empty/malformed/oversize/wrong-encoding upload is inapplicable to this read source; report export agrees on row order, totals and cutoff. | I,E | REQ_F4116.12.2–3 | TODO |
+| FI-CASH-023 | Database | FI cash leg persists saved fund/source/journal/line identity, single debit or credit, composite source/line FKs and permanent line uniqueness; no mutable balance column. | I | REQ_F4116.12.1–2 / REQ_DS43.234 | PASS: 010a1 real SQL red then green 1/1; posting behaviour remains 010a2 |
 
 Traceability: REQ_F4116.12.1–3 → BR-FI-075–082 → FI-CASH-001–022. BI REQ_F4117.5.1/interface 7.17 consume this FI contract. WU-FI-011d must design and test external statement import separately; all product tests remain TODO.
 

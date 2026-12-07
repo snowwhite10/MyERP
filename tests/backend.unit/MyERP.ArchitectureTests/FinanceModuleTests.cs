@@ -44,6 +44,7 @@ public sealed class FinanceModuleTests
         services.Where(x => x.ServiceType == typeof(IModuleDbModel))
             .Select(x => x.ImplementationType)
             .Should().BeEquivalentTo([typeof(CustomerCreditDbModel), typeof(GlPeriodDbModel), typeof(GlJournalDbModel),
+                typeof(FiCashBookDbModel),
                 typeof(SalesSourceDbModel), typeof(FiRevenueManifestDbModel), typeof(FiOpenArManifestDbModel),
                 typeof(FiStatementManifestDbModel), typeof(SalesInvoiceAccountMapDbModel), typeof(PurchaseSourceDbModel),
                 typeof(PurchasePaymentDbModel),

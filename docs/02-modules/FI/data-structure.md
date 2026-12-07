@@ -7,6 +7,7 @@ WU-FI-003c2 adds no table or migration. Interface 6.33 reads existing `ap_purcha
 | REQ_DS43.229 | 1.0 | ar_revenue_manifest | This table stores an immutable, actor-bound, company-bound and interval-bound committed revenue source capture with its integrity digest and expiry. | Developer | REQ_F4117.6.1 |
 | REQ_DS43.230 | 1.0 | ar_open_manifest | This table stores an immutable, actor-bound, company-bound and as-of-date-bound FI open receivables source capture, including exact source JSON, SHA-256, source counts and expiry. | Developer | REQ_F4117.6.3, REQ_F4116.19.1 |
 | REQ_DS43.233 | 1.0 | ar_statement_manifest | This table stores one immutable, actor-bound, company-bound and customer-bound statement source capture with an inclusive date range, base currency, exact FI movement JSON, SHA-256, line count and expiry. | Developer | REQ_F4116.11.1, REQ_F4116.11.3 |
+| REQ_DS43.234 | 1.0 | fi_cash_book_line | This table stores the original fund identity and same-posting GL source, journal and cash-side line of a future cash or bank book movement. | Developer | REQ_F4116.12.1, REQ_F4116.12.2 |
 
 WU-FI-009a2 checkpoint: `Finance_CustomerStatementManifest` creates `ar_statement_manifest` with owner, partner, inclusive bounded range, currency and JSON CHECK constraints, a company/partner/expiry index and an UPDATE/DELETE refusal trigger. The FI source reader and paging contract are still pending. The table does not establish a financial cutoff until FI writes verified Posted rows in one Snapshot transaction.
 
@@ -700,7 +701,9 @@ erDiagram
 
 FI projects saved positive AR/AP sources, signed credit sources and committed allocations into one ordered movement stream per company and partner. It is not a persisted statement or mutable balance table. WU-FI-009a must prove a durable posting cutoff across concurrent writes and indexes for `(company_id, partner_id, business_date, posting_sequence, source_id)` paging and historical opening aggregation. FI-owned FKs are indexed; cross-module IDs remain scalars. Existing source and allocation migrations own their actual REQ_DS43 IDs. If a cutoff needs new storage, 009a allocates an ID with a reversible migration and two-connection SQL proof. No schema is deployed here.
 
-## WU-FI-010d cash-book projection (conceptual, no new table)
+## WU-FI-010d cash-book design and WU-FI-010a1 foundation
+
+WU-FI-010a1 foundation (2026-12-07T18:30:43+08:00): `REQ_DS43.234` is the FI-owned `fi_cash_book_line` table. It saves company, scalar MD fund-account ID, original GL account, journal, line and source-key IDs, business date, posting time, one debit or credit, and base currency. Composite FKs tie the saved source key to its journal and the account to that journal's original line; a permanent unique `(company_id, journal_line_id)` prevents duplicate projection. The `(company_id, fund_account_id, business_date, posted_at, journal_id, journal_line_id)` index supports ordered book reads. There is no mutable opening or current balance. The reversible migration is `Finance_CashBookLineFoundation`. No posting writer or balance read is registered yet; WU-FI-010a2/a3 own those behaviours.
 
 ```mermaid
 erDiagram
@@ -710,7 +713,7 @@ erDiagram
     GL_SOURCE_KEY ||--|| GL_JOURNAL : posts
 ```
 
-`MD_FUND_ACCOUNT` is a conceptual cross-module reference: FI stores only its scalar ID and never adds an EF navigation or database FK to MD. A qualifying cash-side GL line must preserve company, fund-account ID, mapped GL account ID, journal/line ID, source key, saved business date, posting time, debit/credit and signed company-base amount. The exact schema may use immutable line fields or a same-transaction FI projection; WU-FI-010a chooses after failing real SQL tests, allocates any required `REQ_DS43` ID, adds indexed `(company_id, fund_account_id, business_date, posting_time, journal_id, line_id)` access and a reversible migration. FI-owned FK columns receive indexes; a permanent unique journal/line key prevents projection duplication. Opening balances and external bank rows are not placed in `md_fund_account`. The read cutoff may need durable FI storage and must prove commit-order consistency before paging. No schema is deployed here.
+`MD_FUND_ACCOUNT` is a conceptual cross-module reference: FI stores only its scalar ID and never adds an EF navigation or database FK to MD. The 010a1 projection schema saves the original GL account, source, journal and line plus business date, posting time and debit/credit; only 010a2 can begin writing it in the same posting transaction. FI-owned FK columns receive indexes and the permanent unique journal/line key prevents projection duplication. Opening balances and external bank rows are not placed in `md_fund_account`. WU-FI-010a3 must prove commit-order consistency before paging and may need separate durable cutoff storage. The current empty projection does not establish a usable book balance.
 
 ## WU-FI-011d bank reconciliation (conceptual)
 
