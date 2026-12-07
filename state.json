@@ -6,7 +6,7 @@
     "currentModule":  "FI",
     "currentWorkUnit":  "WU-FI-012a2",
     "lastCompletedWorkUnit":  "WU-BI-003a2a",
-    "nextAction":  "續 WU-FI-012a2：來源真實 SQL 13/13，零 ID／版本與軟刪資產來源重用已驗。先寫雙連線同來源及永久代碼競態紅燈，再實作 MD 公開類別／科目契約、受權 Draft 建立／編輯、FI 映射與來源查詢；最後接 SYS 最終審批同交易 GL 資本化，驗 AP 清算不重複應付、GL 失敗回滾、版本衝突與未知逾時重放。保持同單元 IN_PROGRESS；既有 BI/SD GROUP BY 全量失敗與其他 deferred 不單獨補驗。",
+    "nextAction":  "續 WU-FI-012a2：來源真實 SQL 14/14，雙連線同來源鍵等待／唯一拒絕已驗。先按 FI-FA-001/002、BR-FI-093～095 寫 MD 公開類別／科目契約與受權 Draft 建立／編輯的紅燈測試，實作 FI 映射與來源查詢；再接 SYS 最終審批同交易 GL 資本化，驗 AP 清算不重複應付、GL 失敗回滾、版本衝突與未知逾時重放。保持同單元 IN_PROGRESS；既有 BI/SD GROUP BY 全量失敗與其他 deferred 不單獨補驗。",
     "modules":  {
                     "SYS":  "DONE",
                     "MD":  "DONE",
@@ -424,5 +424,5 @@
                      "consecutiveRoundsWithoutIdea":  0
                  },
     "lastSuccessfulPush":  "2026-12-07T23:56:41+08:00",
-    "updatedAt":  "2026-12-07T23:56:41+08:00"
+    "updatedAt":  "2026-12-08T00:02:27+08:00"
 }

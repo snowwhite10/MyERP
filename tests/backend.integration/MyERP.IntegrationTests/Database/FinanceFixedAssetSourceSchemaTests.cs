@@ -9,6 +9,90 @@ namespace MyERP.IntegrationTests.Database;
 public sealed class FinanceFixedAssetSourceSchemaTests(TestDatabase database)
 {
     [Fact]
+    public async Task TwoConnectionsCannotCommitTheSameAcquisitionSource()
+    {
+        const long company = 912345681;
+        var ct = TestContext.Current.CancellationToken;
+        var options = new DbContextOptionsBuilder<MyErpDbContext>()
+            .UseMyErpSqlServer(database.ConnectionString).Options;
+        var models = new IModuleDbModel[]
+            { new FixedAssetDbModel(), new GlPeriodDbModel(), new GlJournalDbModel() };
+        var stamp = new DateTime(2026, 12, 7);
+        long assetId;
+        long journalId;
+        await using (var setup = new MyErpDbContext(options, models, new FixedCompany(company)))
+        {
+            var asset = new FixedAsset
+            {
+                CompanyId = company, AssetCode = "FA-RACE", Description = "Machine", AssetClassId = 1,
+                AcquisitionDate = new DateOnly(2026, 12, 7), InServiceDate = new DateOnly(2026, 12, 7),
+                Cost = 100m, Residual = 0m, UsefulLifeMonths = 12, Currency = "TWD", CurrencyDecimals = 2,
+                Version = 1, CreatedAt = stamp, CreatedBy = 1
+            };
+            var period = new GlPeriod
+            {
+                CompanyId = company, StartDate = new DateOnly(2026, 12, 1), EndDate = new DateOnly(2026, 12, 31),
+                Status = GlPeriodStatus.Open, Version = 1, CreatedAt = stamp, CreatedBy = 1
+            };
+            setup.AddRange(asset, period);
+            await setup.SaveChangesAsync(ct);
+            var key = new GlSourceKey
+            {
+                CompanyId = company, SourceModule = "FI", SourceType = "FA_TEST", SourceId = asset.Id,
+                SourceVersion = 1, Fingerprint = new string('A', 64), Version = 1, CreatedAt = stamp, CreatedBy = 1
+            };
+            setup.Add(key);
+            await setup.SaveChangesAsync(ct);
+            var journal = new GlJournal
+            {
+                CompanyId = company, PeriodId = period.Id, SourceKeyId = key.Id,
+                BusinessDate = new DateOnly(2026, 12, 7), BaseCurrency = "TWD",
+                TotalDebit = 100m, TotalCredit = 100m, Version = 1, CreatedAt = stamp, CreatedBy = 1
+            };
+            setup.Add(journal);
+            await setup.SaveChangesAsync(ct);
+            assetId = asset.Id;
+            journalId = journal.Id;
+        }
+
+        await using var first = new MyErpDbContext(options, models, new FixedCompany(company));
+        await using var transaction = await first.Database.BeginTransactionAsync(ct);
+        first.Add(new FixedAssetAcquisitionSource
+        {
+            CompanyId = company, AssetId = assetId, SourceId = assetId, SourceVersion = 1,
+            Fingerprint = new string('A', 64), GlJournalId = journalId,
+            Version = 1, CreatedAt = stamp, CreatedBy = 1
+        });
+        await first.SaveChangesAsync(ct);
+
+        var secondStarted = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var secondTask = Task.Run(async () =>
+        {
+            await using var second = new MyErpDbContext(options, models, new FixedCompany(company));
+            await second.Database.OpenConnectionAsync(ct);
+            second.Add(new FixedAssetAcquisitionSource
+            {
+                CompanyId = company, AssetId = assetId, SourceId = assetId, SourceVersion = 1,
+                Fingerprint = new string('A', 64), GlJournalId = journalId,
+                Version = 1, CreatedAt = stamp, CreatedBy = 1
+            });
+            secondStarted.SetResult();
+            return await Record.ExceptionAsync(() => second.SaveChangesAsync(ct));
+        }, ct);
+        await secondStarted.Task.WaitAsync(TimeSpan.FromSeconds(15), ct);
+        await Task.Delay(200, ct);
+        Assert.False(secondTask.IsCompleted, "the second connection must wait for the uncommitted source key");
+        await transaction.CommitAsync(ct);
+        var failure = await secondTask.WaitAsync(TimeSpan.FromSeconds(15), ct);
+        var updateFailure = Assert.IsType<DbUpdateException>(failure);
+        var sql = Assert.IsType<Microsoft.Data.SqlClient.SqlException>(updateFailure.InnerException);
+        Assert.True(sql.Number is 2601 or 2627, sql.Message);
+        await using var verify = database.CreateRawContext();
+        Assert.Equal(1, await verify.Database.SqlQueryRaw<int>(
+            "SELECT COUNT(*) AS [Value] FROM dbo.fa_acquisition_source WHERE company_id = {0}", company).SingleAsync(ct));
+    }
+
+    [Fact]
     public async Task AcquisitionSourceHasPermanentCompanyScopedAssetAndJournalIdentity()
     {
         await using var db = database.CreateRawContext();

@@ -1,5 +1,9 @@
 # FI optimization log
 
+## 2026-12-08T00:02:27+08:00 — WU-FI-012a2 concurrent source identity review
+
+The first source schema checkpoint proved sequential uniqueness but did not prove behavior across two SQL sessions. A new real-SQL test commits its card and journal prerequisites, holds the first source insert uncommitted, then opens a second connection to insert the same source. The second session waits until the first commits, receives SQL unique-key error 2601/2627, and one source remains. Review found a scheduling false-positive risk in checking `Task.IsCompleted` before the second worker had started; the test now signals after opening its connection. Targeted 1/1 and source class 14/14 passed. This is storage protection only; authorised Draft entry, MD contracts, approval posting and product replay remain open.
+
 ## 2026-12-07T23:55:30+08:00 — WU-FI-012a2 acquisition source rejection review
 
 | 問題 | 原因 | 修改 | 效果 |
