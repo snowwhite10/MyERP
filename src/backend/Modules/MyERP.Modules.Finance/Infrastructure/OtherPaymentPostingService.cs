@@ -199,6 +199,15 @@ internal sealed class OtherPaymentPostingService(
         OtherPaymentDocument snapshot, long expenseAccountId, int mappingVersion, string baseCurrency, long journalId,
         CancellationToken cancellationToken)
     {
+        var journal = await db.Set<GlJournal>().AsNoTracking()
+            .SingleOrDefaultAsync(x => x.CompanyId == command.CompanyId && x.Id == journalId, cancellationToken);
+        var cashLeg = await db.Set<GlJournalLine>().AsNoTracking()
+            .SingleOrDefaultAsync(x => x.CompanyId == command.CompanyId && x.JournalId == journalId
+                && x.Sequence == 2, cancellationToken);
+        if (journal is null || cashLeg is null || journal.BusinessDate != snapshot.BusinessDate
+            || journal.BaseCurrency != baseCurrency || cashLeg.Debit != 0m
+            || cashLeg.Credit != snapshot.Amount)
+            return await FaultAsync(OtherPaymentPostingErrors.InconsistentState);
         var row = new OtherPaymentSource
         {
             SourceId = command.PaymentId,
@@ -217,6 +226,19 @@ internal sealed class OtherPaymentPostingService(
         try
         {
             db.Set<OtherPaymentSource>().Add(row);
+            db.Set<FiCashBookLine>().Add(new FiCashBookLine
+            {
+                FundAccountId = snapshot.BankAccountId,
+                GlAccountId = cashLeg.AccountId,
+                JournalId = journal.Id,
+                JournalLineId = cashLeg.Id,
+                SourceKeyId = journal.SourceKeyId,
+                BusinessDate = journal.BusinessDate,
+                PostedAt = journal.CreatedAt,
+                Debit = 0m,
+                Credit = cashLeg.Credit,
+                BaseCurrency = journal.BaseCurrency
+            });
             var document = await db.Set<OtherPaymentDocument>()
                 .SingleAsync(x => x.Id == command.PaymentId && x.CompanyId == command.CompanyId, cancellationToken);
             document.Status = OtherPaymentDocumentStatus.Posted;

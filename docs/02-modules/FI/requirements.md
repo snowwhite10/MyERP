@@ -295,6 +295,8 @@ Acceptance belongs to WU-FI-010a/b. External statement import, matching, approva
 
 2026-12-07T18:48:02+08:00 WU-FI-010a2r acceptance checkpoint: the original sales receipt posting now saves its cash-side debit, fund-account ID and GL source/journal/line identity in the same caller transaction. FI-CASH-024 covers commit, rollback, replay, changed claim and foreign-company rejection. The requirement remains partially implemented until purchase payment, other cash sources and authorised read/export are delivered.
 
+2026-12-07T18:59:41+08:00 WU-FI-010a2o1 acceptance checkpoint: the original other payment posting saves its cash-side credit, original fund-account ID and GL source/journal/line identity in the caller transaction. FI-CASH-025 covers rollback, replay, conflict, foreign company and AP zero-write boundaries. Purchase payment and other collection posting remain dependent on their own Posted services; this is not a book-read or balance acceptance.
+
 Change record: 2026-10-24T17:13:59+08:00 WU-FI-010d adds FI cash-book source requirements without allocating table/interface IDs or claiming product verification.
 
 ## WU-FI-011d external bank reconciliation (design only)

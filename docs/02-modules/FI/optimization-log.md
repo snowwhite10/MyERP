@@ -1,5 +1,14 @@
 # FI optimization log
 
+## 2026-12-07T19:01:37+08:00 — WU-FI-010a2o1 other payment cash leg review
+
+| 問題 | 原因 | 修改 | 效果 |
+|---|---|---|---|
+| 已過帳其他付款有 GL 現金側貸方，FI 資金帳卻沒有可追溯分錄。 | 原過帳只保存 `ap_other_payment_source` 和 Posted 單據。 | 在原呼叫者交易讀已建立的 journal 與第 2 條 GL 行，核對日期、幣別、金額和貸方後，同次保存 fund ID、GL account/line、source key 及原過帳時間；異常回滾。 | FI-CASH-025 真實 SQL 先紅（預期 1、實際 0）後綠；付款相關整合 77/77、Architecture 2473/2473、DocGen 22/22、Debug 建置 0 警告／錯誤。 |
+| 重放與失敗路徑可能重複或留下孤立現金行。 | 現金投影需要跟永久來源鍵和原交易同生命週期。 | 補呼叫者回滾、來源衝突、外公司拒絕、併行重放、鎖逾時的現金行數斷言；AP 四表驗零新增。 | 同主張只保留 1 行，拒絕及回滾保留 0 行；沒有把其他付款當成 AP 核銷。 |
+
+Review found no additional product optimization that can be made without a new source contract. The known BI/SD GROUP BY full-suite failures remain in deferred verification; this work unit does not claim a full backend pass.
+
 ## 2026-12-04T17:52:46+08:00 — WU-FI-009a2 pagination and validation order review
 
 The owner rejects negative page extremes and page-size extremes before MD or manifest access. Five cases with simultaneous invalid inputs fix the documented first-field order; the current grant still precedes field validation. No product change was needed. Targeted owner tests 25/25 and full ArchitectureTests 2473/2473 passed. A large positive page with an existing saved manifest, HTTP date binding and the fifteen-table read-only SQL comparison remain unverified; no completion claim is made.

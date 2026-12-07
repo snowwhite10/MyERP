@@ -143,6 +143,7 @@ public sealed partial class FinancePostingServiceTests
         var rolledBack = await PostOtherPaymentAsync(provider, claim, commit: false, token);
         Assert.Equal((OtherPaymentPostingOutcomeKind.Posted, true, 200), (rolledBack.Kind, rolledBack.Changed, rolledBack.HttpStatus));
         Assert.Equal((0, 0, 0, 0), await OtherPaymentPostingCountsAsync(companyId, token));
+        Assert.Equal(0, await CashLineCountAsync(companyId, token));
         Assert.Equal(("Draft", 1), await OtherPaymentStateAsync(draft.Id, token));
 
         var posted = await PostOtherPaymentAsync(provider, claim, commit: true, token);
@@ -155,6 +156,7 @@ public sealed partial class FinancePostingServiceTests
                 receipt.ExpenseCategoryId, receipt.ExpenseAccountId, receipt.MappingVersion, receipt.BankAccountId,
                 receipt.BankReference, receipt.BaseCurrency, receipt.Amount));
         Assert.Equal((1, 1, 2, 1), await OtherPaymentPostingCountsAsync(companyId, token));
+        Assert.Equal(1, await CashLineCountAsync(companyId, token));
         Assert.Equal(("Posted", 2), await OtherPaymentStateAsync(draft.Id, token));
 
         await using var scope = provider.CreateAsyncScope();
@@ -172,9 +174,20 @@ public sealed partial class FinancePostingServiceTests
         var journal = await db.Set<GlJournal>().AsNoTracking().SingleAsync(token);
         Assert.Equal(("TWD", 12_345.6789m, 12_345.6789m, BusinessDate),
             (journal.BaseCurrency, journal.TotalDebit, journal.TotalCredit, journal.BusinessDate));
+        var cash = await db.Set<FiCashBookLine>().AsNoTracking().SingleAsync(token);
+        Assert.Equal((setup.BankId, lines[1].AccountId, journal.Id, lines[1].Id, key.Id,
+                BusinessDate, journal.CreatedAt, 0m, 12_345.6789m, "TWD"),
+            (cash.FundAccountId, cash.GlAccountId, cash.JournalId, cash.JournalLineId, cash.SourceKeyId,
+                cash.BusinessDate, cash.PostedAt, cash.Debit, cash.Credit, cash.BaseCurrency));
         await using var raw = database.CreateRawContext();
         Assert.Equal(0, await raw.Database.SqlQuery<int>(
             $"SELECT COUNT(*) AS [Value] FROM dbo.ap_posted_payable WHERE company_id={companyId}").SingleAsync(token));
+        Assert.Equal(0, await raw.Database.SqlQuery<int>(
+            $"SELECT COUNT(*) AS [Value] FROM dbo.ap_payment_source WHERE company_id={companyId}").SingleAsync(token));
+        Assert.Equal(0, await raw.Database.SqlQuery<int>(
+            $"SELECT COUNT(*) AS [Value] FROM dbo.ap_payment_settlement WHERE company_id={companyId}").SingleAsync(token));
+        Assert.Equal(0, await raw.Database.SqlQuery<int>(
+            $"SELECT COUNT(*) AS [Value] FROM dbo.ap_payment_allocation WHERE company_id={companyId}").SingleAsync(token));
 
         var detail = await OtherPaymentAsync(provider, s => s.GetAsync(draft.Id, token));
         Assert.Equal((OtherPaymentDocumentStatus.Posted, (long?)receipt.JournalId), (detail.Status, detail.JournalId));
@@ -200,6 +213,7 @@ public sealed partial class FinancePostingServiceTests
             Receipt: first.Receipt), replay);
         Assert.Equal(state, await OtherPaymentStateAsync(draft.Id, token));
         Assert.Equal((1, 1, 2, 1), await OtherPaymentPostingCountsAsync(companyId, token));
+        Assert.Equal(1, await CashLineCountAsync(companyId, token));
 
         AssertOtherPaymentRejected(await PostOtherPaymentAsync(provider, claim with { Fingerprint = "FI-OTHER-PAYMENT-v1:x" },
             true, token), 409, OtherPaymentPostingErrors.SourceConflict);
@@ -209,6 +223,7 @@ public sealed partial class FinancePostingServiceTests
             s => s.ReplaceAsync(draft.Id, state.Version, OtherPaymentInput(setup, amount: 1m), token)));
         Assert.Equal(OtherPaymentDocumentErrors.InvalidStatus, edit.ErrorCode);
         Assert.Equal((1, 1, 2, 1), await OtherPaymentPostingCountsAsync(companyId, token));
+        Assert.Equal(1, await CashLineCountAsync(companyId, token));
     }
 
     [Fact]
@@ -259,6 +274,7 @@ public sealed partial class FinancePostingServiceTests
         AssertOtherPaymentRejected(await PostOtherPaymentAsync(provider, null, true, token), 400,
             OtherPaymentPostingErrors.InvalidInput);
         Assert.Equal((0, 0, 0, 0), await OtherPaymentPostingCountsAsync(companyId, token));
+        Assert.Equal(0, await CashLineCountAsync(companyId, token));
 
         // Pending（SYS 最終審批的呼叫點）可過帳。
         await SetOtherPaymentStatusAsync(stale.Id, "Pending");
@@ -338,6 +354,7 @@ public sealed partial class FinancePostingServiceTests
             await transaction.CommitAsync(token);
         }
         Assert.Equal((0, 0, 0, 0), await OtherPaymentPostingCountsAsync(companyId, token));
+        Assert.Equal(0, await CashLineCountAsync(companyId, token));
         Assert.Equal(("Draft", 1), await OtherPaymentStateAsync(draft.Id, token));
 
         await using (var scope = provider.CreateAsyncScope())
@@ -394,6 +411,7 @@ public sealed partial class FinancePostingServiceTests
         var dbCheck = check.ServiceProvider.GetRequiredService<MyErpDbContext>();
         var row = await dbCheck.Set<OtherPaymentSource>().AsNoTracking().SingleAsync(token);
         Assert.Equal((setup.ExpenseLedgerId, 1), (row.ExpenseAccountId, row.MappingVersion));
+        Assert.Equal(setup.BankId, (await dbCheck.Set<FiCashBookLine>().AsNoTracking().SingleAsync(token)).FundAccountId);
         Assert.Equal(2, (await dbCheck.Set<OtherPaymentAccountMapping>().AsNoTracking().SingleAsync(token)).Version);
         Assert.Equal("6101", (await dbCheck.Set<GlJournalLine>().AsNoTracking().OrderBy(x => x.Sequence).FirstAsync(token)).AccountCode);
         // 已存來源不可改寫（觸發器 51039）。
@@ -434,11 +452,13 @@ public sealed partial class FinancePostingServiceTests
             await transaction.RollbackAsync(token);
         }
         Assert.Equal((0, 0, 0, 0), await OtherPaymentPostingCountsAsync(companyId, token));
+        Assert.Equal(0, await CashLineCountAsync(companyId, token));
         Assert.Equal(("Draft", 1), await OtherPaymentStateAsync(draft.Id, token));
 
         var again = await PostOtherPaymentAsync(provider, claim, true, token);
         Assert.Equal((OtherPaymentPostingOutcomeKind.Posted, true), (again.Kind, again.Changed));
         Assert.Equal((1, 1, 2, 1), await OtherPaymentPostingCountsAsync(companyId, token));
+        Assert.Equal(1, await CashLineCountAsync(companyId, token));
     }
 
     [Fact]
@@ -468,6 +488,7 @@ public sealed partial class FinancePostingServiceTests
         Assert.Equal(results[0].Receipt, results[1].Receipt);
         Assert.Equal((1, 1, 2, 1), await OtherPaymentPostingCountsAsync(companyId, token));
         Assert.Equal("Posted", (await OtherPaymentStateAsync(draft.Id, token)).Status);
+        Assert.Equal(1, await CashLineCountAsync(companyId, token));
     }
 
     [Fact]
@@ -502,6 +523,7 @@ public sealed partial class FinancePostingServiceTests
             await holder.DisposeAsync();
         }
         Assert.Equal((0, 0, 0, 0), await OtherPaymentPostingCountsAsync(companyId, token));
+        Assert.Equal(0, await CashLineCountAsync(companyId, token));
         Assert.Equal(OtherPaymentPostingOutcomeKind.Posted,
             (await PostOtherPaymentAsync(provider, claim, true, token)).Kind);
     }
