@@ -91,6 +91,8 @@ public sealed class FinanceFixedAssetSourceSchemaTests(TestDatabase database)
         };
         db.Add(source);
         await db.SaveChangesAsync(ct);
+        await db.Database.ExecuteSqlInterpolatedAsync(
+            $"UPDATE dbo.fa_asset SET is_deleted = 1, deleted_at = {stamp} WHERE id = {asset.Id}", ct);
         var duplicate = new FixedAssetAcquisitionSource
         {
             CompanyId = company, AssetId = asset.Id, SourceId = asset.Id, SourceVersion = 1,
@@ -98,7 +100,9 @@ public sealed class FinanceFixedAssetSourceSchemaTests(TestDatabase database)
             Version = 1, CreatedAt = stamp, CreatedBy = 1
         };
         db.Add(duplicate);
-        await Assert.ThrowsAsync<DbUpdateException>(() => db.SaveChangesAsync(ct));
+        var duplicateAssetFailure = await Assert.ThrowsAsync<DbUpdateException>(() => db.SaveChangesAsync(ct));
+        Assert.Contains("ux_fa_acquisition_source_company_id_asset_id", duplicateAssetFailure.InnerException?.Message,
+            StringComparison.OrdinalIgnoreCase);
         db.Entry(duplicate).State = EntityState.Detached;
         Assert.Equal(1, await db.Database.SqlQueryRaw<int>(
             "SELECT COUNT(*) AS [Value] FROM dbo.fa_acquisition_source WHERE company_id = {0}", company).SingleAsync(ct));
@@ -158,6 +162,12 @@ public sealed class FinanceFixedAssetSourceSchemaTests(TestDatabase database)
     [InlineData("not-a-sha256-digest", "ck_fa_acquisition_source_fingerprint")]
     [InlineData("lowercase", "ck_fa_acquisition_source_fingerprint")]
     [InlineData("wrong-type", "ck_fa_acquisition_source_type")]
+    [InlineData("zero-company", "ck_fa_acquisition_source_identity")]
+    [InlineData("zero-asset", "ck_fa_acquisition_source_identity")]
+    [InlineData("zero-source", "ck_fa_acquisition_source_identity")]
+    [InlineData("zero-version", "ck_fa_acquisition_source_identity")]
+    [InlineData("zero-journal", "ck_fa_acquisition_source_identity")]
+    [InlineData("zero-row-version", "ck_fa_acquisition_source_identity")]
     public async Task AcquisitionSourceRejectsInvalidFingerprintOrType(string invalid, string constraint)
     {
         const long company = 912345680;
@@ -198,10 +208,14 @@ public sealed class FinanceFixedAssetSourceSchemaTests(TestDatabase database)
         await db.SaveChangesAsync(ct);
         var source = new FixedAssetAcquisitionSource
         {
-            CompanyId = company, AssetId = asset.Id, SourceId = asset.Id, SourceVersion = 1,
+            CompanyId = invalid == "zero-company" ? 0 : company,
+            AssetId = invalid == "zero-asset" ? 0 : asset.Id,
+            SourceId = invalid == "zero-source" ? 0 : asset.Id,
+            SourceVersion = invalid == "zero-version" ? 0 : 1,
             Fingerprint = constraint.Contains("fingerprint", StringComparison.Ordinal) ? invalid : new string('A', 64),
             SourceType = constraint.Contains("type", StringComparison.Ordinal) ? invalid : "FixedAssetAcquisition",
-            GlJournalId = journal.Id, Version = 1, CreatedAt = stamp, CreatedBy = 1
+            GlJournalId = invalid == "zero-journal" ? 0 : journal.Id,
+            Version = invalid == "zero-row-version" ? 0 : 1, CreatedAt = stamp, CreatedBy = 1
         };
         db.Add(source);
         var failure = await Assert.ThrowsAsync<DbUpdateException>(() => db.SaveChangesAsync(ct));
