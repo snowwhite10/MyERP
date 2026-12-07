@@ -47,6 +47,7 @@ public sealed class MasterDataModule : IErpModule
         services.AddSingleton<IModuleDbModel, ItemBrandDbModel>();
         services.AddSingleton<IModuleDbModel, AssetClassDbModel>();
         services.AddScoped<IAssetClassLookup, AssetClassLookup>();
+        services.AddScoped<AssetClassService>();
         services.AddScoped<ItemBrandService>();
         services.AddSingleton<IModuleDbModel, ItemCategoryDbModel>();
         services.AddScoped<ItemCategoryService>();
@@ -134,6 +135,9 @@ public sealed class MasterDataPermissions : IPermissionDefinitionProvider
     public const string ItemBrandCreate = "MD.ITEM_BRAND.CREATE";
     public const string ItemBrandEdit = "MD.ITEM_BRAND.EDIT";
     public const string ItemBrandDelete = "MD.ITEM_BRAND.DELETE";
+    public const string AssetClassView = "MD.ASSET_CLASS.VIEW";
+    public const string AssetClassCreate = "MD.ASSET_CLASS.CREATE";
+    public const string AssetClassEdit = "MD.ASSET_CLASS.EDIT";
     public const string ItemCategoryView = "MD.ITEM_CATEGORY.VIEW";
     public const string ItemCategoryCreate = "MD.ITEM_CATEGORY.CREATE";
     public const string ItemCategoryEdit = "MD.ITEM_CATEGORY.EDIT";
@@ -219,6 +223,9 @@ public sealed class MasterDataPermissions : IPermissionDefinitionProvider
             new PermissionDefinition(ItemBrandCreate, MasterDataModuleContracts.ModuleCode),
             new PermissionDefinition(ItemBrandEdit, MasterDataModuleContracts.ModuleCode),
             new PermissionDefinition(ItemBrandDelete, MasterDataModuleContracts.ModuleCode),
+            new PermissionDefinition(AssetClassView, MasterDataModuleContracts.ModuleCode),
+            new PermissionDefinition(AssetClassCreate, MasterDataModuleContracts.ModuleCode),
+            new PermissionDefinition(AssetClassEdit, MasterDataModuleContracts.ModuleCode),
             new PermissionDefinition(ItemCategoryView, MasterDataModuleContracts.ModuleCode),
             new PermissionDefinition(ItemCategoryCreate, MasterDataModuleContracts.ModuleCode),
             new PermissionDefinition(ItemCategoryEdit, MasterDataModuleContracts.ModuleCode),

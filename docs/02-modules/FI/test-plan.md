@@ -1262,8 +1262,13 @@ Traceability: REQ_F4116.14.1–3 → BR-FI-093–095 → REQ_DS43.235 → FI-FA-
 | FI-FA-CLASS-003 | Permission/relation | Foreign-company class returns null; missing company context fails closed. | I | REQ_F4116.14.1 | PASS |
 | FI-FA-CLASS-004 | State/error | FI must reject inactive/deleted class before Draft save and recheck on approval; 400/409/422/500, unknown timeout and audit belong to authorised API/posting. | I,E | REQ_F4116.14.1–2 | TODO |
 | FI-FA-CLASS-005 | Partial result/file | Read-only single-class lookup has no batch or upload; zero result is null, never a success claim. | — | REQ_F4116.14.1 | N/A |
+| FI-FA-CLASS-006 | Normal/boundary | Authorised MD API can list, create and edit a same-company class; code is normalised, immutable and searchable, and inactive classes remain listed. Blank/invalid code or name and invalid paging/sort are field errors. | I,E | REQ_F4116.14.1 | SQL service PASS; HTTP/UI TODO |
+| FI-FA-CLASS-007 | Duplicate/conflict | A same-company existing or deleted code cannot be reused; a stale update version is 409. Concurrent creation must leave one class. | I | REQ_F4116.14.1 | Existing-code and stale-version service PASS; deleted-code index PASS; concurrent/API TODO |
+| FI-FA-CLASS-008 | Permission/relation | Missing company or class authority is 403; foreign-company class is hidden. Delete remains unavailable until FI card usage and concurrent reference protection are implemented. | I,E | REQ_F4116.14.1 | Missing company service PASS, lookup foreign-company PASS, route permission architecture PASS; HTTP TODO |
+| FI-FA-CLASS-009 | State/error | API 400/409/500/timeout gives a named outcome with traceId for 500; update affects no FI Draft/Posted card or GL. | I,E | REQ_F4116.14.1–2 | TODO |
+| FI-FA-CLASS-010 | Partial result/file | Class maintenance is single-row; batch partial/skip and upload cases do not apply. | — | REQ_F4116.14.1 | N/A |
 
-Traceability: REQ_F4116.14.1–2 → BR-FI-093–095 → REQ_DS43.237 → FI-FA-CLASS-001–005. The class table is not yet user-maintainable.
+Traceability: REQ_F4116.14.1–2 → BR-FI-093–095 → REQ_DS43.237 → FI-FA-CLASS-001–010. An authorised maintenance API exists; the three-language page and FI Draft/posting are not yet delivered.
 
 | ID | Category | Scenario | Level | Requirement | Result |
 |---|---|---|---|---|---|

@@ -6,7 +6,7 @@
 |---|---|---|---|---|---|
 | REQ_DS43.237 | 1.0 | md_asset_class | This table stores company-scoped fixed asset classes and preserves codes after soft deletion. | Developer | REQ_F4116.14.1, REQ_F4116.14.2 |
 
-`md_asset_class` uses the MD master-category fields: bigint identity `id`, `company_id`, varchar(30) `code`, nvarchar(200) `name`, active/deleted flags, optional JSON custom fields, audit fields and version. The unfiltered unique `(company_id, code)` index reserves deleted codes; the `(company_id, name)` index supports later list queries. FI holds only the class ID and must call MD's public lookup in the same company context before saving or posting. This checkpoint has a read contract and schema; class maintenance and the authorised FI Draft API remain in WU-FI-012a2.
+`md_asset_class` uses the MD master-category fields: bigint identity `id`, `company_id`, varchar(30) `code`, nvarchar(200) `name`, active/deleted flags, optional JSON custom fields, audit fields and version. The unfiltered unique `(company_id, code)` index reserves deleted codes; the `(company_id, name)` index supports list queries. FI holds only the class ID and must call MD's public lookup in the same company context before saving or posting. Authorised MD list/create/update API now maintains classes; delete is withheld until FI reference protection exists. The FI Draft API remains in WU-FI-012a2.
 
 ```mermaid
 erDiagram

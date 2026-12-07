@@ -54,6 +54,14 @@ public sealed class ItemBrandService(MyErpDbContext db)
     }
 }
 
+/// <summary>FI 取得卡片使用的公司級資產類別；代碼永久保留。</summary>
+public sealed class AssetClassService(MyErpDbContext db)
+    : SimpleCategoryService<AssetClass>(db, "MD.ASSET_CLASS", "Asset class")
+{
+    protected override AssetClass New(long companyId, string code, string name) =>
+        new() { CompanyId = companyId, Code = code, Name = name };
+}
+
 /// <summary>
 /// 物料分類樹 CRUD。上層必須是同公司、未刪除且啟用的分類，不可成環，最多 <see cref="ItemCategory.MaxDepth"/> 層；
 /// 有子分類不可刪除。掛載與刪除以公司級 applock 序列化，避免並行搬移形成循環或掛到剛刪除的分類下。

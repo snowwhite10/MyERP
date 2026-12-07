@@ -4,14 +4,42 @@ using MyERP.Modules.MasterData.Application;
 using MyERP.Modules.MasterData.Infrastructure;
 using MyERP.Shared.Errors;
 using MyERP.Shared.Infrastructure.Persistence;
+using MyERP.Shared.Paging;
 
 namespace MyERP.IntegrationTests.Database;
 
 public sealed class FixedAssetClassLookupTests(TestDatabase database)
 {
-    private MyErpDbContext Context(long? companyId) => new(
-        new DbContextOptionsBuilder<MyErpDbContext>().UseMyErpSqlServer(database.ConnectionString).Options,
-        [new AssetClassDbModel()], new FixedCompany(companyId));
+    private MyErpDbContext Context(long? companyId)
+    {
+        var company = new FixedCompany(companyId);
+        var stamper = new AuditStamper(new FixedClock(new DateTime(2026, 12, 8)), new FixedUser(7), company);
+        return new MyErpDbContext(
+            new DbContextOptionsBuilder<MyErpDbContext>().UseMyErpSqlServer(database.ConnectionString)
+                .AddInterceptors(new AuditSaveChangesInterceptor(stamper)).Options,
+            [new AssetClassDbModel()], company);
+    }
+
+    [Fact]
+    public async Task MaintenanceCreatesAndUpdatesCompanyClassForFiLookup()
+    {
+        var token = TestContext.Current.CancellationToken;
+        await using var db = Context(901);
+        await using var tx = await db.Database.BeginTransactionAsync(token);
+        var service = new AssetClassService(db);
+        var created = await service.CreateAsync("fa-plant", "Plant", token);
+        Assert.Equal("FA-PLANT", created.Code);
+        Assert.Equal("FA-PLANT", (await new AssetClassLookup(db).FindByIdAsync(created.Id, token))?.Code);
+        Assert.Equal(created.Id, Assert.Single((await service.ListAsync(new PagedRequest { Keyword = "FA-PLANT" }, token)).Items).Id);
+        await Assert.ThrowsAsync<ConflictException>(() => service.CreateAsync("FA-PLANT", "Again", token));
+        await Assert.ThrowsAsync<RequestValidationException>(() => service.CreateAsync("bad code", "Plant", token));
+        var staleVersion = created.Version;
+        var updated = await service.UpdateAsync(created.Id, "Plant and machinery", false, created.Version, token);
+        Assert.False(updated.IsActive);
+        Assert.Equal("Plant and machinery", (await new AssetClassLookup(db).FindByIdAsync(created.Id, token))?.Name);
+        Assert.False(Assert.Single((await service.ListAsync(new PagedRequest { Keyword = "FA-PLANT" }, token)).Items).IsActive);
+        await Assert.ThrowsAsync<ConflictException>(() => service.UpdateAsync(created.Id, "Stale", true, staleVersion, token));
+    }
 
     [Fact]
     public async Task LookupKeepsCompanyInactiveAndDeletedBoundaries()
@@ -41,6 +69,7 @@ public sealed class FixedAssetClassLookupTests(TestDatabase database)
         await using var db = Context(null);
         var lookup = new AssetClassLookup(db);
         await Assert.ThrowsAsync<ForbiddenException>(() => lookup.FindByIdAsync(1, token));
+        await Assert.ThrowsAsync<ForbiddenException>(() => new AssetClassService(db).CreateAsync("FA-NEW", "New", token));
         await using var valid = Context(901);
         Assert.Null(await new AssetClassLookup(valid).FindByIdAsync(0, token));
     }
