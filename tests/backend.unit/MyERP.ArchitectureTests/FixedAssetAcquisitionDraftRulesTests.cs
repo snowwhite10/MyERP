@@ -137,6 +137,8 @@ public sealed class FixedAssetAcquisitionDraftRulesTests
     {
         AssertOnly(FixedAssetAcquisitionDraftRules.Validate(Valid(noAcquired: true)), "acquisitionDate", FixedAssetDraftError.Required);
         AssertOnly(FixedAssetAcquisitionDraftRules.Validate(Valid(noInService: true)), "inServiceDate", FixedAssetDraftError.Required);
+        AssertOnly(FixedAssetAcquisitionDraftRules.Validate(Valid(acquired: default(DateOnly))), "acquisitionDate", FixedAssetDraftError.Required);
+        AssertOnly(FixedAssetAcquisitionDraftRules.Validate(Valid(inService: default(DateOnly))), "inServiceDate", FixedAssetDraftError.Required);
     }
 
     [Fact]

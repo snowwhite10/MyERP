@@ -100,9 +100,9 @@ public static class FixedAssetAcquisitionDraftRules
         else if (input.AssetClass.Id != input.AssetClassId) Fail("assetClassId", FixedAssetDraftError.Mismatch);
         else if (!input.AssetClass.Active) Fail("assetClassId", FixedAssetDraftError.Inactive);
 
-        if (input.AcquisitionDate is null) Fail("acquisitionDate", FixedAssetDraftError.Required);
-        if (input.InServiceDate is null) Fail("inServiceDate", FixedAssetDraftError.Required);
-        else if (input.AcquisitionDate is { } acquired && input.InServiceDate < acquired)
+        if (input.AcquisitionDate is null or { Year: 1, Month: 1, Day: 1 }) Fail("acquisitionDate", FixedAssetDraftError.Required);
+        if (input.InServiceDate is null or { Year: 1, Month: 1, Day: 1 }) Fail("inServiceDate", FixedAssetDraftError.Required);
+        else if (input.AcquisitionDate is { } acquired && acquired != default && input.InServiceDate < acquired)
             Fail("inServiceDate", FixedAssetDraftError.BeforeAcquisition);
 
         var currency = input.BaseCurrency;

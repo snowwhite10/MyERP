@@ -1270,6 +1270,10 @@ Traceability: REQ_F4116.14.1–3 → BR-FI-093–095 → REQ_DS43.235 → FI-FA-
 
 Traceability: REQ_F4116.14.1–2 → BR-FI-093–095 → REQ_DS43.237 → FI-FA-CLASS-001–010. An authorised maintenance API exists; the three-language page and FI Draft/posting are not yet delivered.
 
+### WU-FI-012a2 Draft create/edit checkpoint (2026-12-08T04:55:05+08:00)
+
+`myerp-test-scenarios` categories: FI-FA-DRAFT-001 normal create/edit, no GL source; 002 boundary missing/default date, amount precision and all field errors; 003 duplicate live/deleted code and stale version; 004 anonymous/missing grant/other company; 005 Draft/Rejected editable, Pending/Posted not; 006 inactive/deleted/foreign MD class and missing base currency; 007 400/409/422/500/timeout with traceId; 008 batch partial/skip N/A because this route writes one card; 009 file N/A because there is no upload. Levels: U for pure field rules, I for real SQL and authenticated HTTP, E for future card UI. Current integration service tests cover 001, inactive class from 006, duplicate/stale from 003 and GL invariant; default date U is red-then-green. Remaining HTTP/role/state/errors and E2E are TODO. REQ_F4116.14.1 → BR-FI-093–095/101 → REQ_DS43.235 → FI-FA-DRAFT-001–009.
+
 | ID | Category | Scenario | Level | Requirement | Result |
 |---|---|---|---|---|---|
 | FI-FA-SOURCE-001 | Normal | A committed acquisition source links one company asset and one same-company GL journal, with a permanent source identity and fingerprint. | I | REQ_F4116.14.2 | PASS (storage only) |

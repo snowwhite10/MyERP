@@ -404,3 +404,13 @@ WU-FI-009a2 HTTP checkpoint (2026-12-04T12:29:08+08:00): FI exposes its accounti
 WU-FI-009a2 HTTP checkpoint (2026-12-04T12:55:57+08:00): actual /openapi/v1.json exposes POST capture and GET saved-read with documented 200/400/401/403/404/409/422/500 responses. Real SQL/authenticated HTTP FI-STMT-017 rereads an unchanged empty manifest, rejects anonymous 401, cross-company 403, different actor 409 FI.STATEMENT.MANIFEST_INVALID, invalid pageSize 400 with field error, missing customer 404, and revoked grant 403; rejection leaves exactly one saved manifest. Customer UI errors remain WU-FI-009b.
 
 WU-FI-009a2 Posted HTTP acceptance (2026-12-04T17:03:51+08:00): FI-STMT-008 exercises POST/GET over real Posted invoice evidence and requires GET to preserve the saved amount after a later posting, a fresh POST to include both amounts, role reassignment to return 409 and a narrowed Self scope to return 403. The integration project compiles; this SQL run was stopped for physical memory pressure and is deferred, so these results are not yet claimed.
+
+## WU-FI-012a2 acquisition Draft API checkpoint (2026-12-08T04:55:05+08:00)
+
+| Method | Route | Permission | Contract |
+|---|---|---|---|
+| GET | `/api/v1/fa/assets/{id}` | `FA.ASSET.VIEW` | Current-company card fields, Draft status and version; inaccessible or deleted ID returns 404. |
+| POST | `/api/v1/fa/assets` | `FA.ASSET.CREATE` | Acquisition fields only; returns 201 Draft and Location. Company, base currency, status and audit are server-derived. |
+| PUT | `/api/v1/fa/assets/{id}` | `FA.ASSET.EDIT` | Body `{version,draft:{assetCode,description,assetClassId,acquisitionDate,inServiceDate,cost,residual,usefulLifeMonths,sourceReference}}`; Draft/Rejected only. Code stays permanent. |
+
+Field validation returns 400 with individual field names; duplicate code and stale version return 409; noneditable state or changed asset code returns 422. Anonymous, missing permission and other-company IDs return 401/403/404 respectively. MD class and base currency are read only via their public contracts. No route here capitalises or writes a GL journal. SYS final approval, mapping, posting and read history remain in this work unit.
