@@ -1,5 +1,9 @@
 # FI optimization log
 
+## 2026-12-08T05:05:06+08:00 — WU-FI-012a2 Draft read and state boundary
+
+The real SQL service test first showed `GetAsync(0)` returning 404 instead of a named field error. The service now rejects nonpositive IDs after authorization with `RequestValidationException`, matching the edit boundary. Added Pending/Posted edit rejection and soft-deleted Draft read/edit rejection; all leave GL unchanged. The first deleted-row fixture failed `ck_fa_asset_deleted` because it omitted `deleted_at` and retained Posted status; corrected the fixture to use a deleted Draft with a fixed timestamp. Targeted integration test 1/1 and Debug solution build with zero warnings/errors pass. Authenticated HTTP 401/403/404/400/409/422/500, audit unchanged, mapping, final approval and capitalisation remain open.
+
 ## 2026-12-08T04:22:29+08:00 — WU-FI-012a2 MD class error boundary review
 
 Added real HTTP/SQL regression coverage for blank, invalid and oversized class codes; blank and oversized names; invalid page, page size and sort; and an invalid update that must leave the saved name, active state and version intact. Two independent clients concurrently creating the same company/code yield exactly one Created row and one named duplicate conflict. The three targeted integration tests pass. Review found the existing service validation and SQL unique constraint already satisfy these cases, so no product code changed. A forced 500 with traceId and UI timeout handling remain to be tested; no FI Draft or GL effect is claimed.

@@ -2933,6 +2933,18 @@ FI-STMT-017 checkpoint (2026-12-04T12:55:57+08:00): real OpenAPI POST/GET respon
 
 FI-STMT-008 checkpoint (2026-12-04T17:03:51+08:00): new real HTTP/SQL case covers normal Posted capture and reread, a later Posted source versus saved cutoff, fresh capture, same-permission role reassignment conflict (409), narrowed Self scope (403), and exactly two manifests. It compiles with 0 warnings/errors; execution was stopped when physical memory dropped to 0.881 GiB and is in deferredVerifications. Other scenario categories remain mapped above: FI-STMT-004–006 boundary, 007/009 conflict, 010–011 partial/not-applicable batch, 012–013 permission, 014 state, 015–016 relation, 017 error, 018–019 read/audit, 020 file/export. No SQL PASS is claimed for this case.
 
+### FI-FA-DRAFT-HTTP（WU-FI-012a2，2026-12-08T05:05:06+08:00）
+
+| ID | 類別 | 情境 | 層級 | 需求 | 結果 |
+|---|---|---|---|---|---|
+| FI-FA-DRAFT-HTTP-001 | 正常 | 受權建立、讀取與編輯 Draft；保存值與回應一致，GL 與 audit 以外寫入按規格核對。 | I | REQ_F4116.14.1 | Draft 服務 SQL 已驗；HTTP 待驗 |
+| FI-FA-DRAFT-HTTP-002 | 邊界 | GET 零 ID 回具名 400；建立／編輯空白、長度、金額精度及日期越界拒絕。 | U,I | REQ_F4116.14.1 | 零 ID 服務先紅後綠，SQL 1/1；其他 HTTP 待驗 |
+| FI-FA-DRAFT-HTTP-003 | 重複／衝突 | 重複或軟刪代碼、舊版本與雙連線修改只容許合規結果。 | I | REQ_F4116.14.1 | 服務重複／舊版本已驗；HTTP 與雙連線待驗 |
+| FI-FA-DRAFT-HTTP-004 | 部分結果／檔案 | 單筆 Draft API 無批次與檔案輸入。 | — | REQ_F4116.14.1 | 不適用 |
+| FI-FA-DRAFT-HTTP-005 | 權限／關聯 | 匿名、無 grant、跨公司、停用／已刪類別分別拒絕；拒絕後資料、GL、audit 不變。 | I | REQ_F4116.14.1 | 停用類別服務已驗；HTTP 待驗 |
+| FI-FA-DRAFT-HTTP-006 | 狀態 | Pending／Posted 不可編輯；軟刪 Draft 不可讀取／編輯，且無 GL 變更。 | I | REQ_F4116.14.1–2 | 真實 SQL 服務 1/1 PASS；HTTP 待驗 |
+| FI-FA-DRAFT-HTTP-007 | 錯誤 | 400／409／422／500 含正確狀態、errorCode、traceId；前端逾時及斷網顯示可理解訊息。 | I,E | REQ_F4116.14.1 | 待驗 |
+
 ### FI-FA-CLASS-UI（WU-FI-012a2，2026-12-08T04:36:40+08:00）
 
 | ID | 情境 | 層級 | 需求 | 結果 |

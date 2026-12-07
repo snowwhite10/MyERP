@@ -6,7 +6,7 @@
     "currentModule":  "FI",
     "currentWorkUnit":  "WU-FI-012a2",
     "lastCompletedWorkUnit":  "WU-BI-003a2a",
-    "nextAction":  "續 WU-FI-012a2：FI Draft GET/POST/PUT 與真實 SQL 服務測試已提交；先補受權 HTTP 401/403/404/400/409/422/500 traceId、跨公司／停用與已刪類別、Pending/Posted 不可編輯、零 GL／audit 不變，依結果修復。再做 FI 類別科目映射／來源查詢、SYS 最終審批同交易 GL 資本化及 AP／回滾／重放。保持同單元 IN_PROGRESS；既有 deferred 不單獨補驗。",
+    "nextAction":  "續 WU-FI-012a2：Draft 真實 SQL 服務已驗零 ID、Pending/Posted、軟刪拒絕；先補受權 HTTP 401/403/404/400/409/422/500 traceId、跨公司／停用與已刪類別、零 GL／audit 不變，依結果修復。再做 FI 類別科目映射／來源查詢、SYS 最終審批同交易 GL 資本化及 AP／回滾／重放。保持同單元 IN_PROGRESS；既有 deferred 不單獨補驗。",
     "modules":  {
                     "SYS":  "DONE",
                     "MD":  "DONE",
@@ -424,5 +424,5 @@
                      "consecutiveRoundsWithoutIdea":  0
                  },
     "lastSuccessfulPush":  "2026-12-08T04:58:24+08:00",
-    "updatedAt":  "2026-12-08T04:58:24+08:00"
+    "updatedAt":  "2026-12-08T05:05:06+08:00"
 }

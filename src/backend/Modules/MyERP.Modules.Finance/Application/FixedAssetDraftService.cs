@@ -78,6 +78,7 @@ public sealed class FixedAssetDraftService(MyErpDbContext db, ICurrentCompany co
     public async Task<FixedAssetDraftDetail> GetAsync(long id, CancellationToken token = default)
     {
         await FinanceAccess.RequireAsync(company, authorization, ViewPermission, token);
+        if (id <= 0) throw new RequestValidationException("id", "Asset ID must be positive.");
         var asset = await db.Set<FixedAsset>().AsNoTracking().SingleOrDefaultAsync(x => x.Id == id, token)
             ?? throw new NotFoundException(NotFoundCode, "Asset", id);
         return Detail(asset);

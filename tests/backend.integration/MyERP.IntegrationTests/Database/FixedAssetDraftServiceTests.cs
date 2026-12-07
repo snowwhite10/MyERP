@@ -47,6 +47,8 @@ public sealed class FixedAssetDraftServiceTests(TestDatabase database)
         Assert.Equal("TWD", created.Currency);
         Assert.Equal("Draft", created.Status.ToString());
         Assert.Equal(glBefore, await db.Database.SqlQueryRaw<int>("SELECT COUNT(*) AS [Value] FROM dbo.gl_journal").SingleAsync(token));
+        var invalidId = await Assert.ThrowsAsync<RequestValidationException>(() => service.GetAsync(0, token));
+        Assert.Contains("id", invalidId.Errors.Keys);
         active = false;
         var invalid = await Assert.ThrowsAsync<RequestValidationException>(() =>
             service.CreateAsync(input with { AssetCode = "FA-OTHER" }, token));
@@ -59,6 +61,21 @@ public sealed class FixedAssetDraftServiceTests(TestDatabase database)
         Assert.Equal(FixedAssetDraftService.DuplicateCode, duplicate.ErrorCode);
         Assert.Equal(1, await db.Set<MyERP.Modules.Finance.Domain.FixedAsset>().AsNoTracking()
             .CountAsync(x => x.CompanyId == companyId, token));
+        Assert.Equal(glBefore, await db.Database.SqlQueryRaw<int>("SELECT COUNT(*) AS [Value] FROM dbo.gl_journal").SingleAsync(token));
+        foreach (var status in new[] { "Pending", "Posted" })
+        {
+            db.ChangeTracker.Clear();
+            await db.Database.ExecuteSqlRawAsync("UPDATE dbo.fa_asset SET status = {0} WHERE id = {1}", [status, created.Id], token);
+            var blocked = await Assert.ThrowsAsync<BusinessRuleException>(() =>
+                service.ReplaceAsync(created.Id, updated.Version, input, token));
+            Assert.Equal(FixedAssetDraftService.InvalidStatusCode, blocked.ErrorCode);
+        }
+        db.ChangeTracker.Clear();
+        await db.Database.ExecuteSqlRawAsync(
+            "UPDATE dbo.fa_asset SET status = 'Draft', is_deleted = 1, deleted_at = {0} WHERE id = {1}",
+            [new DateTime(2026, 12, 8), created.Id], token);
+        await Assert.ThrowsAsync<NotFoundException>(() => service.GetAsync(created.Id, token));
+        await Assert.ThrowsAsync<NotFoundException>(() => service.ReplaceAsync(created.Id, updated.Version, input, token));
         Assert.Equal(glBefore, await db.Database.SqlQueryRaw<int>("SELECT COUNT(*) AS [Value] FROM dbo.gl_journal").SingleAsync(token));
         await db.Database.ExecuteSqlRawAsync("DELETE FROM dbo.fa_asset WHERE id = {0}", [created.Id], token);
     }
