@@ -75,6 +75,78 @@ public sealed class AssetClassApiTests(TestDatabase database) : IAsyncLifetime
         Assert.Equal(HttpStatusCode.MethodNotAllowed, (await SendAsync(client, HttpMethod.Delete, Path + "/" + id, editor, companyA)).StatusCode);
     }
 
+    [Fact]
+    public async Task InvalidFieldsReturnNamedErrorsWithoutCreatingOrChangingAClass()
+    {
+        var company = await CreateCompanyAsync();
+        var role = await CreateRoleAsync(MasterDataPermissions.AssetClassView,
+            MasterDataPermissions.AssetClassCreate, MasterDataPermissions.AssetClassEdit);
+        var (userId, token) = await CreateUserAsync();
+        await AssignAsync(userId, company, role);
+        using var client = factory.CreateClient();
+        var code = "FA" + Guid.NewGuid().ToString("N")[..12].ToUpperInvariant();
+
+        foreach (var (body, field) in new (object Body, string Field)[]
+        {
+            (new { code = " ", name = "Plant" }, "code"),
+            (new { code = "bad!", name = "Plant" }, "code"),
+            (new { code = new string('A', 31), name = "Plant" }, "code"),
+            (new { code, name = " " }, "name"),
+            (new { code, name = new string('N', 201) }, "name")
+        })
+        {
+            var response = await SendAsync(client, HttpMethod.Post, Path, token, company, body);
+            Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+            Assert.True((await ReadAsync(response)).GetProperty("errors").TryGetProperty(field, out _));
+        }
+
+        foreach (var (query, field) in new[]
+        {
+            ("?page=0", "page"), ("?pageSize=201", "pageSize"), ("?sort=unknown", "sort")
+        })
+        {
+            var response = await SendAsync(client, HttpMethod.Get, Path + query, token, company);
+            Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+            Assert.True((await ReadAsync(response)).GetProperty("errors").TryGetProperty(field, out _));
+        }
+
+        var created = await SendAsync(client, HttpMethod.Post, Path, token, company, new { code, name = "Plant" });
+        Assert.Equal(HttpStatusCode.Created, created.StatusCode);
+        var saved = await ReadAsync(created);
+        var id = saved.GetProperty("id").GetInt64();
+        var version = saved.GetProperty("version").GetInt32();
+        var invalidUpdate = await SendAsync(client, HttpMethod.Put, Path + "/" + id, token, company,
+            new { name = " ", isActive = false, version });
+        Assert.Equal(HttpStatusCode.BadRequest, invalidUpdate.StatusCode);
+        Assert.True((await ReadAsync(invalidUpdate)).GetProperty("errors").TryGetProperty("name", out _));
+        var list = await SendAsync(client, HttpMethod.Get, Path + "?keyword=" + code, token, company);
+        var item = Assert.Single((await ReadAsync(list)).GetProperty("items").EnumerateArray());
+        Assert.Equal("Plant", item.GetProperty("name").GetString());
+        Assert.True(item.GetProperty("isActive").GetBoolean());
+        Assert.Equal(version, item.GetProperty("version").GetInt32());
+    }
+
+    [Fact]
+    public async Task ConcurrentCreationOfSameCompanyCodeLeavesOneClass()
+    {
+        var company = await CreateCompanyAsync();
+        var role = await CreateRoleAsync(MasterDataPermissions.AssetClassView, MasterDataPermissions.AssetClassCreate);
+        var (userId, token) = await CreateUserAsync();
+        await AssignAsync(userId, company, role);
+        using var firstClient = factory.CreateClient();
+        using var secondClient = factory.CreateClient();
+        var code = "FA" + Guid.NewGuid().ToString("N")[..12].ToUpperInvariant();
+
+        var responses = await Task.WhenAll(
+            SendAsync(firstClient, HttpMethod.Post, Path, token, company, new { code, name = "First" }),
+            SendAsync(secondClient, HttpMethod.Post, Path, token, company, new { code, name = "Second" }));
+        Assert.Single(responses, response => response.StatusCode == HttpStatusCode.Created);
+        var conflict = Assert.Single(responses, response => response.StatusCode == HttpStatusCode.Conflict);
+        Assert.Equal("MD.ASSET_CLASS.DUPLICATE_CODE", (await ReadAsync(conflict)).GetProperty("errorCode").GetString());
+        var list = await SendAsync(firstClient, HttpMethod.Get, Path + "?keyword=" + code, token, company);
+        Assert.Single((await ReadAsync(list)).GetProperty("items").EnumerateArray());
+    }
+
     private async Task<long> CreateCompanyAsync()
     {
         await using var scope = factory.Services.CreateAsyncScope();

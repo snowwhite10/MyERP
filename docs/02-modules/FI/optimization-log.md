@@ -1,5 +1,9 @@
 # FI optimization log
 
+## 2026-12-08T04:22:29+08:00 — WU-FI-012a2 MD class error boundary review
+
+Added real HTTP/SQL regression coverage for blank, invalid and oversized class codes; blank and oversized names; invalid page, page size and sort; and an invalid update that must leave the saved name, active state and version intact. Two independent clients concurrently creating the same company/code yield exactly one Created row and one named duplicate conflict. The three targeted integration tests pass. Review found the existing service validation and SQL unique constraint already satisfy these cases, so no product code changed. A forced 500 with traceId and UI timeout handling remain to be tested; no FI Draft or GL effect is claimed.
+
 ## 2026-12-08T04:16:48+08:00 — WU-FI-012a2 MD class HTTP checkpoint
 
 Review: The MD route has distinct VIEW, CREATE and EDIT grants; class code stays immutable, inactive rows remain searchable, and DELETE is unavailable while FI reference protection is absent. A real HTTP/SQL regression now covers anonymous, grant and company denial, normal create/edit, duplicate code, stale version and inactive list. The test fixture initially disposed its request before TestServer read the body; awaiting `SendAsync` within the request lifetime fixed that fixture error. The expected duplicate error code and unsupported DELETE status were aligned with the observed API contract (`MD.ASSET_CLASS.DUPLICATE_CODE`, 405). Targeted integration test 1/1 passed. No product code changed; invalid field HTTP, concurrent create, UI and FI Draft/posting remain.

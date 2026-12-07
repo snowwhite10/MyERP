@@ -356,7 +356,7 @@
 | WU-FI-012d | FI/FA | 拆分固定資產取得、折舊、處置與 GL 過帳來源的獨立需求、邊界及完整情境 | P1 | DONE | 004d 設計基線 | REQ_F4116.14–16、BR-FI-093～102、FI-FA-001～029；純設計，無表、端點、畫面或產品驗收。 |
 | WU-FI-012a | FI/FA | 資產取得卡片、來源鍵與原子 GL 資本化 | P2 | IN_PROGRESS | 012d、004a、SQL 服務 | 超過一輪，拆為 012a1 草稿持久化與 012a2 資本化來源／過帳；兩片完成後結清。 |
 | WU-FI-012a1 | FI/FA | 取得卡片 Draft 持久化：真實 SQL 紅燈、永久公司代碼、欄位約束、可逆 migration | P2 | DONE | 012d、012i、SQL 服務 | 2026-12-07T23:15:59+08:00：REQ_DS43.235、`Finance_FixedAssetDraftFoundation`；真實 SQL 先紅後綠 12/12、架構 2479/2479、DocGen 0 Error、Debug 建置 0 警告／錯誤，正式 myerp migration Up。無 GL 或產品 API；雙連線代碼與來源競態交 012a2。 |
-| WU-FI-012a2 | FI/FA/GL | 取得來源鍵、MD 公開契約、取得卡片建立／編輯與原子 GL 資本化 | P2 | IN_PROGRESS | 012a1、004a、SQL 服務 | 2026-12-08T04:16:48+08:00 MD 類別受權 HTTP／SQL 1/1：匿名、分權限、跨公司、建立修改、重複、舊版、停用列表及 DELETE 405。`IAssetClassLookup`、`md_asset_class` 與 API 已交付；無效欄位／併發／500、FI Draft API、三語頁、映射／來源查詢、SYS 最終審批同交易 GL、AP 清算、回滾及重放待做；單元未完成。 |
+| WU-FI-012a2 | FI/FA/GL | 取得來源鍵、MD 公開契約、取得卡片建立／編輯與原子 GL 資本化 | P2 | IN_PROGRESS | 012a1、004a、SQL 服務 | 2026-12-08T04:22:29+08:00 MD 類別受權 HTTP／SQL 3/3：既有權限／正常路徑外，新增欄位錯誤、不變性及雙客戶端同代碼併發只留一筆。`IAssetClassLookup`、`md_asset_class` 與 API 已交付；500／逾時、FI Draft API、三語頁、映射／來源查詢、SYS 最終審批同交易 GL、AP 清算、回滾及重放待做；單元未完成。 |
 | WU-FI-012b | FI/FA | 真實 SQL 紅燈後實作直線法月折舊、批次逐項結果與 GL 來源 | P2 | TODO | 012a、004a、SQL 服務 | 最後一期餘額、並發同資產月份、關帳及零／部分結果必驗。 |
 | WU-FI-012c | FI/FA | 真實 SQL 紅燈後實作處置、截止折舊、損益與 GL 原子過帳 | P2 | TODO | 012b、004a、SQL 服務 | 處置與折舊併發、處置前缺期、收入雙過帳、全回滾及永久來源鍵必驗。 |
 | WU-FI-012f | FI/FA | 直線法月折舊排程純規則：全月政策、幣別小數四捨五入、末期吸收差額、累計不超過可折舊額及欄位錯誤 | P1 | DONE | 012d；SQL 記憶體守衛 DEFER 時可離線驗收 | 2026-11-05T21:31:36+08:00：守衛 2.050／1.971／1.974 GiB DEFER；缺型別編譯紅燈後 29 個測試通過，Architecture 435/435、DocGen 22/22、Debug 0 警告／錯誤（ADR-078）。卡片、期間、來源鍵與 GL 過帳仍屬 012a／b。 |
