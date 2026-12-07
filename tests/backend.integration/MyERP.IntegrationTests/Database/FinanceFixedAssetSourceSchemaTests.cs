@@ -102,7 +102,114 @@ public sealed class FinanceFixedAssetSourceSchemaTests(TestDatabase database)
         db.Entry(duplicate).State = EntityState.Detached;
         Assert.Equal(1, await db.Database.SqlQueryRaw<int>(
             "SELECT COUNT(*) AS [Value] FROM dbo.fa_acquisition_source WHERE company_id = {0}", company).SingleAsync(ct));
+        var secondAsset = new FixedAsset
+        {
+            CompanyId = company, AssetCode = "FA-SOURCE-2", Description = "Spare machine", AssetClassId = 1,
+            AcquisitionDate = new DateOnly(2026, 12, 7), InServiceDate = new DateOnly(2026, 12, 7),
+            Cost = 100m, Residual = 0m, UsefulLifeMonths = 12, Currency = "TWD", CurrencyDecimals = 2,
+            Version = 1, CreatedAt = stamp, CreatedBy = 1
+        };
+        db.Add(secondAsset);
+        await db.SaveChangesAsync(ct);
+        var reusedJournalSource = new FixedAssetAcquisitionSource
+        {
+            CompanyId = company, AssetId = secondAsset.Id, SourceId = secondAsset.Id, SourceVersion = 1,
+            Fingerprint = new string('B', 64), GlJournalId = journal.Id,
+            Version = 1, CreatedAt = stamp, CreatedBy = 1
+        };
+        db.Add(reusedJournalSource);
+        var duplicateJournalFailure = await Assert.ThrowsAsync<DbUpdateException>(() => db.SaveChangesAsync(ct));
+        Assert.Contains("ux_fa_acquisition_source_gl_journal_id", duplicateJournalFailure.InnerException?.Message,
+            StringComparison.OrdinalIgnoreCase);
+        db.Entry(reusedJournalSource).State = EntityState.Detached;
+        var foreignJournalKey = new GlSourceKey
+        {
+            CompanyId = company, SourceModule = "FI", SourceType = "FA_TEST", SourceId = asset.Id + 1,
+            SourceVersion = 1, Fingerprint = new string('B', 64), Version = 1, CreatedAt = stamp, CreatedBy = 1
+        };
+        db.Add(foreignJournalKey);
+        await db.SaveChangesAsync(ct);
+        var foreignJournal = new GlJournal
+        {
+            CompanyId = company, PeriodId = period.Id, SourceKeyId = foreignJournalKey.Id,
+            BusinessDate = new DateOnly(2026, 12, 7), BaseCurrency = "TWD",
+            TotalDebit = 100m, TotalCredit = 100m, Version = 1, CreatedAt = stamp, CreatedBy = 1
+        };
+        db.Add(foreignJournal);
+        await db.SaveChangesAsync(ct);
+        var foreignSource = new FixedAssetAcquisitionSource
+        {
+            CompanyId = company + 1, AssetId = asset.Id, SourceId = asset.Id, SourceVersion = 1,
+            Fingerprint = new string('B', 64), GlJournalId = foreignJournal.Id,
+            Version = 1, CreatedAt = stamp, CreatedBy = 1
+        };
+        db.Add(foreignSource);
+        var foreignFailure = await Assert.ThrowsAsync<DbUpdateException>(() => db.SaveChangesAsync(ct));
+        var foreignSql = Assert.IsType<Microsoft.Data.SqlClient.SqlException>(foreignFailure.InnerException);
+        Assert.Equal(547, foreignSql.Number);
+        Assert.Contains("fk_fa_acquisition_source_", foreignSql.Message, StringComparison.OrdinalIgnoreCase);
+        db.Entry(foreignSource).State = EntityState.Detached;
         await Assert.ThrowsAsync<Microsoft.Data.SqlClient.SqlException>(() =>
             db.Database.ExecuteSqlRawAsync(mutationSql, [source.Id], ct));
+    }
+
+    [Theory]
+    [InlineData("", "ck_fa_acquisition_source_fingerprint")]
+    [InlineData("not-a-sha256-digest", "ck_fa_acquisition_source_fingerprint")]
+    [InlineData("lowercase", "ck_fa_acquisition_source_fingerprint")]
+    [InlineData("wrong-type", "ck_fa_acquisition_source_type")]
+    public async Task AcquisitionSourceRejectsInvalidFingerprintOrType(string invalid, string constraint)
+    {
+        const long company = 912345680;
+        var ct = TestContext.Current.CancellationToken;
+        await using var db = new MyErpDbContext(
+            new DbContextOptionsBuilder<MyErpDbContext>().UseMyErpSqlServer(database.ConnectionString).Options,
+            [new FixedAssetDbModel(), new GlPeriodDbModel(), new GlJournalDbModel()], new FixedCompany(company));
+        await using var tx = await db.Database.BeginTransactionAsync(ct);
+        var stamp = new DateTime(2026, 12, 7);
+        var asset = new FixedAsset
+        {
+            CompanyId = company, AssetCode = "FA-INVALID-SOURCE", Description = "Machine", AssetClassId = 1,
+            AcquisitionDate = new DateOnly(2026, 12, 7), InServiceDate = new DateOnly(2026, 12, 7),
+            Cost = 100m, Residual = 0m, UsefulLifeMonths = 12, Currency = "TWD", CurrencyDecimals = 2,
+            Version = 1, CreatedAt = stamp, CreatedBy = 1
+        };
+        var period = new GlPeriod
+        {
+            CompanyId = company, StartDate = new DateOnly(2026, 12, 1), EndDate = new DateOnly(2026, 12, 31),
+            Status = GlPeriodStatus.Open, Version = 1, CreatedAt = stamp, CreatedBy = 1
+        };
+        db.AddRange(asset, period);
+        await db.SaveChangesAsync(ct);
+        var key = new GlSourceKey
+        {
+            CompanyId = company, SourceModule = "FI", SourceType = "FA_TEST", SourceId = asset.Id,
+            SourceVersion = 1, Fingerprint = new string('A', 64), Version = 1, CreatedAt = stamp, CreatedBy = 1
+        };
+        db.Add(key);
+        await db.SaveChangesAsync(ct);
+        var journal = new GlJournal
+        {
+            CompanyId = company, PeriodId = period.Id, SourceKeyId = key.Id,
+            BusinessDate = new DateOnly(2026, 12, 7), BaseCurrency = "TWD",
+            TotalDebit = 100m, TotalCredit = 100m, Version = 1, CreatedAt = stamp, CreatedBy = 1
+        };
+        db.Add(journal);
+        await db.SaveChangesAsync(ct);
+        var source = new FixedAssetAcquisitionSource
+        {
+            CompanyId = company, AssetId = asset.Id, SourceId = asset.Id, SourceVersion = 1,
+            Fingerprint = constraint.Contains("fingerprint", StringComparison.Ordinal) ? invalid : new string('A', 64),
+            SourceType = constraint.Contains("type", StringComparison.Ordinal) ? invalid : "FixedAssetAcquisition",
+            GlJournalId = journal.Id, Version = 1, CreatedAt = stamp, CreatedBy = 1
+        };
+        db.Add(source);
+        var failure = await Assert.ThrowsAsync<DbUpdateException>(() => db.SaveChangesAsync(ct));
+        var sql = Assert.IsType<Microsoft.Data.SqlClient.SqlException>(failure.InnerException);
+        Assert.Equal(547, sql.Number);
+        Assert.Contains(constraint, sql.Message, StringComparison.OrdinalIgnoreCase);
+        db.Entry(source).State = EntityState.Detached;
+        Assert.Equal(0, await db.Database.SqlQueryRaw<int>(
+            "SELECT COUNT(*) AS [Value] FROM dbo.fa_acquisition_source WHERE company_id = {0}", company).SingleAsync(ct));
     }
 }

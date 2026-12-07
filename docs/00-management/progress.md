@@ -1,5 +1,7 @@
 # 進度總覽
 
+- 2026-12-07T23:50:44+08:00 WU-FI-012a2 來源拒絕邊界檢查點，單元仍 IN_PROGRESS：FI-FA-SOURCE-002～004 補真實 SQL 空／畸形／小寫指紋、錯誤來源類型、異資產重用同一傳票及外公司複合 FK 拒絕；來源整類 7/7，Debug 整合專案建置 0 警告／錯誤。這些是既有結構的負面驗證，未新增服務或受權入口；零 ID、軟刪代碼、雙連線、MD 公開契約、審批同交易 GL 資本化與 AP／回滾／重放仍待完成。BI/SD 已延後全量失敗未單獨補驗。
+
 - 2026-12-07T23:41:58+08:00 WU-FI-012a2 來源儲存檢查點，單元仍 IN_PROGRESS：真實 SQL 先紅（缺 `fa_acquisition_source`）後綠，FI 新增永久取得來源（REQ_DS43.236），同公司資產／GL 傳票複合外鍵、不可重用的資產／來源／傳票鍵及不可變 trigger；有效同公司來源、重複、UPDATE／DELETE 3/3，原 Draft 12/12。Architecture 2485/2485、DocGen 22/22、Debug 建置 0 警告／錯誤；正式 myerp migration Up，帶 SQL 隔離文件檢查 0 Error／613 Warning。補充測試時發現同一交易的 trigger THROW 會令後續 DELETE 只命中零筆，已拆為獨立案例。尚無受權 Draft API、MD 公開核對、SYS 最終審批同交易 GL 資本化或雙連線／AP／回滾重放驗證；下一輪續同單元。既有 BI/SD GROUP BY 後端全量失敗在 deferred，不單獨補驗。
 
 - 2026-12-07T23:24:15+08:00 WU-BI-003a2a 完成：第一期 `003a2` 依 90 分鐘上限拆純規則與 SQL owner。SD 首核訂單固定來源計數以保存的首次核准本地日期、公司、唯一訂單 ID 和已核准狀態計算；空集合為真正零，重複／缺證據／外公司拒絕，閏日與 366 日邊界已驗。測試先因缺類型編譯紅，後定向 6/6、Architecture 2485/2485、DocGen 22/22、Debug 建置 0 警告／錯誤；2026-12-07T23:26:21+08:00 隔離 DocGen 0 Error／614 Warning。審查移除無持久證據的逐行 commit sequence，SQL Snapshot 截點與授權留 `003a2b`；BI 卡留 `003b2`。第一期 006a4／007a4 仍欠依賴，既有 BI／SD 全量失敗與 003a1 完整補驗在 deferred，不單獨補跑。下輪按 state.nextAction 承接固定資產單元。
