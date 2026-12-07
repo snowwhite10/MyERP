@@ -6,7 +6,7 @@
     "currentModule":  "SYS",
     "currentWorkUnit":  "WU-SYS-AUTH-ISOLATION",
     "lastCompletedWorkUnit":  "WU-FI-009a1",
-    "nextAction":  "續做 WU-SYS-AUTH-ISOLATION 的非 deferred 邊界：SYS-PERM-034 角色權限更新與一般授權讀取並行 1/1、授權類別 16/16，原 400/403 不變。下一輪補同步 EF OpenConnection 的池化 Serializable 重設及 ambient TransactionScope 不被重設的定向測試；既有 BI/SD currency GROUP BY 全量失敗屬 deferred，不得單獨補驗。待相關修復與全量通過才結清本單元，再回 WU-BI-003b1。FI-STMT-019 十五表不變性未通過前不得結清 WU-FI-009a2。",
+    "nextAction":  "WU-SYS-AUTH-ISOLATION 已完成非 deferred 的池化／同步／ambient／並行定向邊界，授權類別 18/18；既有 BI/SD currency GROUP BY 全量失敗仍屬 deferred，不單獨補驗，本單元待相關修復與全量通過才結清。下一輪依第一期 backlog 做獨立 WU-FI-010a：先讀 FI 現金銀行 010d 設計與 FI-CASH-001～022，寫真實 SQL 紅燈，建立資金帳已過帳來源與固定截點的最小可驗切片。FI-STMT-019 十五表不變性未通過前不得結清 WU-FI-009a2。",
     "modules":  {
                     "SYS":  "DONE",
                     "MD":  "DONE",
@@ -424,5 +424,5 @@
                      "consecutiveRoundsWithoutIdea":  0
                  },
     "lastSuccessfulPush":  "2026-12-07T18:11:23+08:00",
-    "updatedAt":  "2026-12-07T18:11:23+08:00"
+    "updatedAt":  "2026-12-07T18:18:31+08:00"
 }

@@ -3,6 +3,7 @@ using System.Net;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text.Json;
+using System.Transactions;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
@@ -61,6 +62,60 @@ public sealed class AuthorizationApiTests(TestDatabase database) : IAsyncLifetim
         command.Transaction = transaction.GetDbTransaction();
         Assert.Equal(4, (short)(await command.ExecuteScalarAsync(Ct))!);
         await transaction.CommitAsync(Ct);
+    }
+
+    [Fact]
+    public void SynchronousPooledConnectionAfterSerializableTransactionResetsBeforeAuthorizationRead()
+    {
+        var builder = new SqlConnectionStringBuilder(database.ConnectionString)
+        {
+            ApplicationName = "sys-auth-sync-isolation-" + Guid.NewGuid().ToString("N"),
+            MaxPoolSize = 1
+        };
+        int pooledSessionId;
+        using (var connection = new SqlConnection(builder.ConnectionString))
+        {
+            connection.Open();
+            using (var sessionCommand = new SqlCommand("SELECT @@SPID", connection))
+                pooledSessionId = Convert.ToInt32(sessionCommand.ExecuteScalar(), CultureInfo.InvariantCulture);
+            using var transaction = connection.BeginTransaction(System.Data.IsolationLevel.Serializable);
+            transaction.Commit();
+        }
+
+        var options = new DbContextOptionsBuilder<MyErpDbContext>().UseMyErpSqlServer(builder.ConnectionString).Options;
+        using var db = new MyErpDbContext(options, [], new FixedCompany(null));
+        db.Database.OpenConnection();
+        using var command = db.Database.GetDbConnection().CreateCommand();
+        command.CommandText = "SELECT COUNT_BIG(*) FROM dbo.sys_role_permission";
+        command.ExecuteScalar();
+        command.CommandText = "SELECT @@SPID";
+        Assert.Equal(pooledSessionId, Convert.ToInt32(command.ExecuteScalar(), CultureInfo.InvariantCulture));
+        command.CommandText = "SELECT transaction_isolation_level FROM sys.dm_exec_sessions WHERE session_id = @@SPID";
+        Assert.Equal(2, (short)command.ExecuteScalar()!);
+    }
+
+    [Fact]
+    public async Task AmbientSerializableTransactionRetainsRequestedIsolationDuringAuthorizationRead()
+    {
+        var builder = new SqlConnectionStringBuilder(database.ConnectionString)
+        {
+            ApplicationName = "sys-auth-ambient-isolation-" + Guid.NewGuid().ToString("N"),
+            MaxPoolSize = 1
+        };
+        var options = new DbContextOptionsBuilder<MyErpDbContext>().UseMyErpSqlServer(builder.ConnectionString).Options;
+        using var scope = new TransactionScope(TransactionScopeOption.Required,
+            new TransactionOptions { IsolationLevel = System.Transactions.IsolationLevel.Serializable },
+            TransactionScopeAsyncFlowOption.Enabled);
+        await using (var db = new MyErpDbContext(options, [], new FixedCompany(null)))
+        {
+            await db.Database.OpenConnectionAsync(Ct);
+            await using var command = db.Database.GetDbConnection().CreateCommand();
+            command.CommandText = "SELECT COUNT_BIG(*) FROM dbo.sys_role_permission";
+            await command.ExecuteScalarAsync(Ct);
+            command.CommandText = "SELECT transaction_isolation_level FROM sys.dm_exec_sessions WHERE session_id = @@SPID";
+            Assert.Equal(4, (short)(await command.ExecuteScalarAsync(Ct))!);
+        }
+        scope.Complete();
     }
 
     [Fact]

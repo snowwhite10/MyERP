@@ -103,7 +103,7 @@
 
 | ID | 模組 | 工作單元 | 優先級 | 狀態 | 依賴 | 備註 |
 |---|---|---|---|---|---|---|
-| WU-SYS-AUTH-ISOLATION | SYS | 隔離並修復一般 HTTP 授權讀取繼承 Serializable 隔離等級的來源；以真實 SQL 可重現的池化連線／角色授權並行情境先紅後綠，保留原 400／403 斷言與授權安全 | P1 | IN_PROGRESS | - | 2026-12-07T18:09:12+08:00 池化連線隔離先紅（4／預期 2）後綠；SYS-PERM-034 角色權限變更與一般授權讀取並行 1/1，授權類別 16/16，原 400／403 不變。既有 BI／SD GROUP BY 修復與全量回歸完成前不結清；原死鎖圖見 BI optimization-log。 |
+| WU-SYS-AUTH-ISOLATION | SYS | 隔離並修復一般 HTTP 授權讀取繼承 Serializable 隔離等級的來源；以真實 SQL 可重現的池化連線／角色授權並行情境先紅後綠，保留原 400／403 斷言與授權安全 | P1 | IN_PROGRESS | - | 2026-12-07T18:18:31+08:00 池化連線隔離先紅（4／預期 2）後綠；角色更新與授權並行 1/1，同步池化同一 session 重設 1/1、ambient Serializable 保持，授權類別 18/18，原 400／403 不變。既有 BI／SD GROUP BY 修復與全量回歸完成前不結清；原死鎖圖見 BI optimization-log。 |
 | WU-SYS-001 | SYS | 公司 / 分店 / 部門（多公司隔離） | P1 | DONE | P0-007 | 三表模型／migration、內部服務；組織 API（`SYS.COMPANY/BRANCH/DEPARTMENT.*`，公司限獲授權範圍、建立者同交易獲授權，ADR-015）；`/sys/companies|branches|departments` 三語頁面（伺服器端分頁、對話框新增／編輯、權限按鈕）；4 個 API 整合測試、11 個前端單元、4 個 E2E |
 | WU-SYS-002 | SYS | 用戶、ASP.NET Core Identity PasswordHasher、密碼政策、帳號鎖定 | P1 | DONE | 001 的資料模型基礎 | `sys_user` 模型／migration、PasswordHasher、可設定密碼政策、5 次鎖 15 分鐘（原子計數）、到期判斷；管理 API `/api/v1/sys/users`（ADR-016）及 6 個 API 整合測試；三語 `/sys/users` 頁（介面 8.61、8.63）、前端 10 個單元測試、E2E 5 個 |
 | WU-SYS-003 | SYS | 登入 / 登出、JWT Access + Refresh（Redis、輪替）、Captcha（含 Development 萬用碼與啟動檢查） | P1 | DONE | 002 | 後端 API、Redis 輪替、萬用碼啟動檢查、13 個整合測試（ADR-012）；三語登入頁、`erp-captcha`、Token 保存／自動刷新、路由守衛、登出、5 個登入 E2E（模擬 API，ADR-013）。萬用碼稽核移 WU-SYS-007、登入限流移 WU-SYS-005、連真實 API 的 E2E 移 WU-SYS-013 |

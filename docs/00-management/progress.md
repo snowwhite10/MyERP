@@ -1,5 +1,7 @@
 # 進度總覽
 
+- 2026-12-07T18:18:31+08:00 WU-SYS-AUTH-ISOLATION 同步與環境交易邊界檢查點：SYS-PERM-035 使用最大池 1 驗同一 SQL session 的同步 EF OpenConnection 重設為 READ COMMITTED；SYS-PERM-036 驗 ambient TransactionScope Serializable 仍為 4。授權整合類別 18/18，增補 session 身分後同步定向 1/1；`@@SPID` 型別初次斷言失敗已按實際 Int16 轉換修正。唯一記憶體守衛 PASS（15.843／15.880／15.880 GiB）；未改產品碼。既有 BI／SD GROUP BY 全量失敗仍屬 deferred，故本單元保持 IN_PROGRESS；下一輪改做不依賴該全量驗證的第一期 backlog 工作。
+
 - 2026-12-07T18:09:12+08:00 WU-SYS-AUTH-ISOLATION 並行授權檢查點：新增 SYS-PERM-034 真實 SQL／HTTP 案例，管理員 12 次變更已指派角色權限，並行執行 48 次受保護列表讀取；更新及讀取均為 200，原無權限 403、無效代碼 400、跨公司 403 均保持。定向 1/1、授權整合類別 16/16 通過；本輪唯一記憶體守衛 PASS（16.121／16.115／16.116 GiB）。未改產品碼。既有 BI／SD `currency` GROUP BY 全量失敗仍在 deferred，後端全量不可結清；本工作單元維持 IN_PROGRESS。下一輪續做未延後的同步連線開啟及 ambient transaction 邊界測試，不單獨補跑既有 deferred。
 
 - 2026-12-07T18:01:59+08:00 WU-SYS-AUTH-ISOLATION 先處理上輪三項未提交變更：修正測試編譯衝突，撤下攔截器得到真實 SQL 紅燈（池化連線的授權讀取 session 隔離實際 4、預期 2），恢復共用 EF 開啟攔截器後綠燈；加入角色權限表實讀，授權整合類別 15/15 通過，後端 Debug 解決方案建置 0 警告／錯誤。ADR-250、REQ_F4118.25.5 v1.1、SYS-PERM-033 與優化記錄已更新。尚欠角色 MERGE 並行回歸及全量後端驗證；既有 BI／SD `currency` GROUP BY 全量失敗仍在 deferred，故本單元保持 IN_PROGRESS，下一輪續做本單元，不單獨補驗 deferred。
