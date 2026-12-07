@@ -293,6 +293,8 @@ BlueWhale Cash & Bank Report REQ_F4117.5.1 and interface 4.4.1.7.17 remain BI-ow
 
 Acceptance belongs to WU-FI-010a/b. External statement import, matching, approval and adjustment source require WU-FI-011d and later implementation slices. See BR-FI-075–082 and FI-CASH-001–024.
 
+WU-FI-010a3a checkpoint (2026-12-07T19:09:05+08:00): REQ_F4116.12.2 has an offline acceptance slice: an explicitly verified opening history, exact four-decimal debit/credit arithmetic, `(businessDate, postedAt, journalId, journalLineId)` ordering, bounded range, immutable saved row digest and page recomputation. Unknown opening or malformed evidence has no balance result. This adds no public API, authorisation, persistence or proven committed SQL cutoff; full requirement acceptance remains WU-FI-010a3b/b.
+
 2026-12-07T18:48:02+08:00 WU-FI-010a2r acceptance checkpoint: the original sales receipt posting now saves its cash-side debit, fund-account ID and GL source/journal/line identity in the same caller transaction. FI-CASH-024 covers commit, rollback, replay, changed claim and foreign-company rejection. The requirement remains partially implemented until purchase payment, other cash sources and authorised read/export are delivered.
 
 2026-12-07T18:59:41+08:00 WU-FI-010a2o1 acceptance checkpoint: the original other payment posting saves its cash-side credit, original fund-account ID and GL source/journal/line identity in the caller transaction. FI-CASH-025 covers rollback, replay, conflict, foreign company and AP zero-write boundaries. Purchase payment and other collection posting remain dependent on their own Posted services; this is not a book-read or balance acceptance.

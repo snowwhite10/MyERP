@@ -4,9 +4,9 @@
     "status":  "IN_PROGRESS",
     "phase":  "P1",
     "currentModule":  "FI",
-    "currentWorkUnit":  "WU-FI-010a2o1",
-    "lastCompletedWorkUnit":  "WU-FI-010a2o1",
-    "nextAction":  "WU-FI-010a3a：依 FI-CASH-004～010 與 BR-FI-078/079，先寫純十進位期初／異動／期末、日期排序、空集合、閏日與不可變集合摘要／已存頁重算的離線紅燈；實作規則與 codec，驗正常與損壞／範圍衝突，更新文件。此單元不開產品讀取 API，也不宣稱缺期初來源的完整帳本。010a2p 待 006a4、010a2o2 待 007a4；既有 BI/SD GROUP BY 全量失敗在 deferred，不單獨補驗。",
+    "currentWorkUnit":  "WU-FI-010a3a",
+    "lastCompletedWorkUnit":  "WU-FI-010a3a",
+    "nextAction":  "WU-FI-012a：P1 資金帳 010a3b 仍待採購付款 006a4、其他收款 007a4 及已核准期初來源；006a1／007a1 SQL 驗證在 deferred，勿單獨挑補驗。按 P2 固定資產取得卡片下一個可獨立切片，先讀 FI-012d 需求／規則與相關 backlog，若超過 90 分鐘先拆分；先寫真實 SQL 紅燈，實作取得來源與原子 GL 資本化、回滾及重放，再驗證。既有 BI/SD GROUP BY 全量失敗在 deferred，不單獨補驗。",
     "modules":  {
                     "SYS":  "DONE",
                     "MD":  "DONE",
@@ -424,5 +424,5 @@
                      "consecutiveRoundsWithoutIdea":  0
                  },
     "lastSuccessfulPush":  "2026-12-07T19:03:55+08:00",
-    "updatedAt":  "2026-12-07T19:03:55+08:00"
+    "updatedAt":  "2026-12-07T23:01:31+08:00"
 }
