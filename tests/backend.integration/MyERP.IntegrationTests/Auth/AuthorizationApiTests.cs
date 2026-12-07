@@ -63,6 +63,51 @@ public sealed class AuthorizationApiTests(TestDatabase database) : IAsyncLifetim
         await transaction.CommitAsync(Ct);
     }
 
+    [Fact]
+    public async Task ConcurrentRoleGrantUpdatesAndAuthorizationReadsKeepExpectedHttpOutcomes()
+    {
+        var company = await CreateCompanyAsync();
+        var otherCompany = await CreateCompanyAsync();
+        var admin = await CreateRoleAsync(DataScope.Company, true);
+        var viewer = await CreateRoleAsync(DataScope.Company, false, SystemPermissions.RoleView);
+        var (_, adminToken) = await CreateOperatorAsync(company, admin);
+        var (_, viewerToken) = await CreateOperatorAsync(company, viewer);
+        using var writerClient = factory.CreateClient();
+        using var readerClient = factory.CreateClient();
+
+        var forbidden = await SendAsync(readerClient, HttpMethod.Post, "/api/v1/sys/roles", viewerToken, company, NewRoleBody());
+        Assert.Equal(HttpStatusCode.Forbidden, forbidden.StatusCode);
+        Assert.Equal("COMMON.PERMISSION.DENIED", await ErrorCodeAsync(forbidden));
+        var invalid = await SendAsync(writerClient, HttpMethod.Post, "/api/v1/sys/roles", adminToken, company,
+            new { code = "!", name = "Role", dataScope = "Company", isFullAccess = false, permissions = new[] { SystemPermissions.RoleView } });
+        Assert.Equal(HttpStatusCode.BadRequest, invalid.StatusCode);
+        var foreign = await SendAsync(readerClient, HttpMethod.Get, "/api/v1/sys/roles", viewerToken, otherCompany);
+        Assert.Equal(HttpStatusCode.Forbidden, foreign.StatusCode);
+        Assert.Equal("COMMON.COMPANY.ACCESS_DENIED", await ErrorCodeAsync(foreign));
+
+        var version = 1;
+        for (var round = 0; round < 12; round++)
+        {
+            var permissions = round % 2 == 0
+                ? new[] { SystemPermissions.RoleView, SystemPermissions.UserView }
+                : new[] { SystemPermissions.RoleView };
+            var updateTask = SendAsync(writerClient, HttpMethod.Put, $"/api/v1/sys/roles/{viewer}", adminToken, company,
+                new { name = "Reader role", dataScope = "Company", isFullAccess = false, isActive = true, permissions, version });
+            var readTasks = Enumerable.Range(0, 4)
+                .Select(_ => SendAsync(readerClient, HttpMethod.Get, "/api/v1/sys/roles", viewerToken, company))
+                .ToArray();
+            await Task.WhenAll(readTasks.Cast<Task>().Append(updateTask));
+            var updated = await updateTask;
+            Assert.Equal(HttpStatusCode.OK, updated.StatusCode);
+            version = (await updated.Content.ReadFromJsonAsync<JsonElement>(Ct)).GetProperty("version").GetInt32();
+            foreach (var readTask in readTasks)
+            {
+                var read = await readTask;
+                Assert.Equal(HttpStatusCode.OK, read.StatusCode);
+            }
+        }
+    }
+
     public ValueTask InitializeAsync()
     {
         factory = new ApiFactory(database);

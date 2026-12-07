@@ -1,5 +1,7 @@
 # 進度總覽
 
+- 2026-12-07T18:09:12+08:00 WU-SYS-AUTH-ISOLATION 並行授權檢查點：新增 SYS-PERM-034 真實 SQL／HTTP 案例，管理員 12 次變更已指派角色權限，並行執行 48 次受保護列表讀取；更新及讀取均為 200，原無權限 403、無效代碼 400、跨公司 403 均保持。定向 1/1、授權整合類別 16/16 通過；本輪唯一記憶體守衛 PASS（16.121／16.115／16.116 GiB）。未改產品碼。既有 BI／SD `currency` GROUP BY 全量失敗仍在 deferred，後端全量不可結清；本工作單元維持 IN_PROGRESS。下一輪續做未延後的同步連線開啟及 ambient transaction 邊界測試，不單獨補跑既有 deferred。
+
 - 2026-12-07T18:01:59+08:00 WU-SYS-AUTH-ISOLATION 先處理上輪三項未提交變更：修正測試編譯衝突，撤下攔截器得到真實 SQL 紅燈（池化連線的授權讀取 session 隔離實際 4、預期 2），恢復共用 EF 開啟攔截器後綠燈；加入角色權限表實讀，授權整合類別 15/15 通過，後端 Debug 解決方案建置 0 警告／錯誤。ADR-250、REQ_F4118.25.5 v1.1、SYS-PERM-033 與優化記錄已更新。尚欠角色 MERGE 並行回歸及全量後端驗證；既有 BI／SD `currency` GROUP BY 全量失敗仍在 deferred，故本單元保持 IN_PROGRESS，下一輪續做本單元，不單獨補驗 deferred。
 
 - 2026-12-04T22:16:43+08:00 WU-BI-003b1 偶發 FI 帳戶映射 HTTP 500 診斷檢查點：歷史全量 trace 與 SQL Server `system_health` 死鎖圖一致，錯誤 1205 發生在 SYS 授權角色權限讀取，對手是並行角色權限 MERGE；授權讀取無活動交易卻使用 Serializable，鎖定 `sys_role`／`sys_role_permission` 形成循環。定向帳戶映射測試 2/2、SQL 資源守衛 PASS 18.488／18.495／18.496 GiB；尚未找到 Serializable 來源或建立穩定紅燈，沒有改產品碼或宣稱修復。新增 P1 WU-SYS-AUTH-ISOLATION 負責跨模組根因與回歸；BI 003b1 仍 IN_PROGRESS，既有 BI/SD 全量延後項目不單獨補驗，FI 009a2 未結清。
