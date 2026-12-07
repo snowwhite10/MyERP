@@ -1,5 +1,7 @@
 # BI interface design
 
+WU-BI-003a2a has no page or interface field ID. The approved-order card and its translated empty/error states are delivered with 003b2.
+
 WU-BI-002c2 adds HTTP source reads only. Purchase detail and summary screens, three-language labels, dark mode and screenshots remain later BI page work; no interface item ID is allocated here.
 
 WU-BI-000d reserves the existing BlueWhale interface order: 4.4.1.7.17 Cash & Bank Report, 7.18 Accounts Payable Detail, 7.19 Accounts Receivable Detail, 7.20 Client Statement, 7.21 Supplier Statement, 7.22 Other Income & Expense Detail. No page or `REQ_IO_A7.*` field ID is allocated by this design unit.

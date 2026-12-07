@@ -1,5 +1,7 @@
 # BI API design
 
+WU-BI-003a2a exposes no route or response. SD's authorised owner contract, fixed manifest and cutoff are 003a2b; BI's visible KPI facade is 003b2.
+
 WU-BI-002a4p2c (2026-12-03T07:22:45+08:00): The three SD sales movement routes and Swagger response types remain unchanged. For a row-backed manifest, SD verifies the complete stored set under one SQL Snapshot and queries saved-row full counts, per-currency amounts, one ordered detail page or one ordered item/client group page in SQL. The sourceSetToken still names the common saved set; each nextToken remains bound to its own view. Legacy JSON manifests remain readable until their existing expiry.
 
 WU-BI-002a4p2b historical stage: `SalesMovementManifestStore.SaveBoundedAsync` accepts an asynchronous SD row stream in batches of 200, reuses an existing Snapshot transaction, and writes a versioned row-store header. `LoadAsync` accepts both the legacy JSON array and the new row-store header, checking manifest and row digests, ordinals, counts and grouping columns. First-page detail and summary requests merge four ordered SD source streams inside one Snapshot and persist through the bounded writer; signing follows commit. At the p2b stage the response still materialized all saved rows through `LoadAsync`; p2c replaces that response path above. Routes, permissions and cursor format are unchanged.

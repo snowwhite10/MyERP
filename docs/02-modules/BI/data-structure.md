@@ -1,5 +1,7 @@
 # BI data structure
 
+WU-BI-003a2a adds no table or migration. The SD-owned fixed-set SQL manifest and ER update belong to 003a2b; this rule takes transient first-approval facts only.
+
 WU-BI-003b1 adds no BI table or migration. Its two cards use FI-owned immutable revenue and open-AR manifests through FI Contracts; schema and ER ownership remain in FI.
 
 WU-BI-002a4p2a adds SD-owned `sal_report_movement_row` (REQ_DS43.232) as a child of `sal_report_manifest`. It holds ordered saved movement facts and SQL grouping columns under a same-company FK; BI owns no new table and accesses the rows only through `ISalesReportSource`. New first-page SD movement captures use this row store; the reader also accepts earlier JSON manifests until expiry. SQL aggregation and bounded response reads remain p2c.

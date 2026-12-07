@@ -289,6 +289,22 @@ WU-BI-003b1 FI delivery scenario register (2026-12-03T21:16:42+08:00). The exist
 
 WU-BI-003a3c as-of owner source: `FiOpenArKpiRulesTests` covers the unit layer of BI-KPI-003/005/006/007; `FiOpenArManifestTests` covers the FI owner real SQL layer. BI HTTP and card E2E remain WU-BI-003b.
 
+### WU-BI-003a2a first-approved order count, fixed-source rule
+
+This slice receives rows already captured by the SD owner. It does not grant visibility or establish a committed SQL cutoff. `U` denotes offline unit tests; `I` and `E` remain WU-BI-003a2b and WU-BI-003b2.
+
+| ID | Class | Scenario and assertion | Level | Requirement | Status |
+|---|---|---|---|---|---|
+| BI-SD-KPI-U01 | Normal | Count each eligible Approved order once by saved first approval local date; later approval time does not shift it. | U | REQ_F4117.6.2 | DONE U |
+| BI-SD-KPI-U02 | Boundary | Empty set is ready zero; inclusive one day, leap day and 366 days pass; reversed or 367-day ranges reject. | U | REQ_F4117.6.2 | DONE U |
+| BI-SD-KPI-U03 | Duplicate/conflict | Duplicate eligible order identity, even with a different approval time, fails incomplete; old versus new SQL cutoff is tested by 003a2b. | U/I | REQ_F4117.6.2 | DONE U; I TODO |
+| BI-SD-KPI-U04 | Partial result | A row with missing first approval evidence fails the whole captured count instead of returning partial zero; empty captured set remains ready zero. | U | REQ_F4117.6.2 | DONE U |
+| BI-SD-KPI-U05 | Permission | Foreign company identity in an eligible captured row fails closed; actor grant and narrower scopes are checked by the later owner. | U/I | REQ_F4117.6.2 | DONE U; I TODO |
+| BI-SD-KPI-U06 | State | Draft, Pending, Rejected and Cancelled never count; an Approved row missing first approval evidence is incomplete. | U | REQ_F4117.6.2 | DONE U |
+| BI-SD-KPI-U07 | Relation | Soft-deleted historical approved order retains its first-approval evidence and counts if still Approved; no reference is deleted by this read. | U | REQ_F4117.6.2 | DONE U |
+| BI-SD-KPI-U08 | Error | Bad company/range/input is a named invalid request; incomplete source is named incomplete. HTTP 400/409/422/500, timeout and translated UI belong to 003a2b/003b2. | U/I/E | REQ_F4117.6.2 | DONE U; I/E TODO |
+| BI-SD-KPI-U09 | File | N/A: count calculation has no upload or export. | - | REQ_F4117.6.2 | N/A |
+
 ### WU-BI-003a4 INV owner source scenarios
 
 | ID | Class | Scenario and expected result | Layer | Requirement | Status |

@@ -1,5 +1,9 @@
 # BI optimization log
 
+## 2026-12-07T23:24:15+08:00 — WU-BI-003a2a fixed-source order count review
+
+The first version added a per-row commit sequence to the pure rule. Review found that `sal_order` has no such persisted sequence; deriving one from `first_approved_at` would falsely equate approval time with SQL commit time. Removed it and assigned cutoff proof to the later SD Snapshot manifest owner. The count reads only the supplied set and never writes business rows. An unreachable integer overflow branch was also removed because an `IReadOnlyList` cannot expose more than `int.MaxValue` entries. Tests now cover leap day and 366-day bounds, duplicates, missing evidence, invalid identity/status, company mismatch, non-Approved states and historical soft-delete. Red compilation failure for the missing source type preceded implementation; architecture 2485/2485, DocGen 22/22 and Debug build (0 warnings/errors) pass. SQL owner, authorisation, cutoff and BI card remain 003a2b/003b2.
+
 ## 2026-12-04T22:16:43+08:00 — WU-BI-003b1 account-map HTTP 500 isolation
 
 The full backend run in `logs/bi003b1-backend-test.txt` returned 500 instead of 400 for `SalesInvoiceAccountMapHttpTests.InvalidInputAndAccountsAreRejectedWithFieldNamesWithoutWriting` at the negative-version request. The same test filter passed 2/2 this round (`--no-build --filter-method '*InvalidInputAndAccountsAreRejectedWithFieldNamesWithoutWriting*' --max-threads 2`); the SQL memory gate passed at 18.488/18.495/18.496 GiB. There is no evidence that account-map field validation changed.
