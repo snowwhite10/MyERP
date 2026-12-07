@@ -1,5 +1,7 @@
 # 進度總覽
 
+- 2026-12-08T04:16:48+08:00 WU-FI-012a2 MD 類別 HTTP 檢查點，單元仍 IN_PROGRESS：真實 SQL／受權 HTTP 定向 1/1，覆蓋匿名 401、VIEW／CREATE／EDIT 分權限 403、跨公司 403、代碼標準化、重複 409、舊版本 409、停用後搜尋仍可見及 DELETE 405。本輪記憶體守衛一次 PASS（14.213／14.205／14.205 GiB）。測試夾具過早釋放 request 及兩項錯誤預期已校正，沒有改產品碼。無效欄位／併發／500、三語維護頁、FI Draft 與原子 GL 資本化仍待完成；下一輪續同單元，既有 deferred 不單獨補驗。
+
 - 2026-12-08T04:07:39+08:00 WU-FI-012a2 MD 類別維護 API 檢查點，單元仍 IN_PROGRESS：處理上一輪兩項未提交草稿，完成 `AssetClassService` DI 與受權 `GET/POST/PUT /api/v1/md/asset-classes`；代碼永久保留、停用仍可列，刪除入口待 FI 引用保護。首次 SQL 測試更新版本衝突源於測試 Context 漏掉正式稽核／版本攔截器，修正後定向 SQL 3/3、Architecture 2485/2485、DocGen 22/22、Debug 建置 0 警告／錯誤；本輪記憶體守衛一次 PASS（13.609／13.590／13.599 GiB）。HTTP 權限／錯誤、三語維護頁、FI Draft API、映射與 SYS 最終審批同交易 GL 資本化仍未完成；下一輪續同單元。既有 BI/SD GROUP BY 全量失敗及其他 deferred 不單獨補驗。
 
 - 2026-12-08T00:12:17+08:00 WU-FI-012a2 MD 類別讀取檢查點，單元仍 IN_PROGRESS：MD 新增 `md_asset_class`（REQ_DS43.237）、永久公司／代碼唯一鍵及 `IAssetClassLookup`；只讀同公司未刪除類別，停用旗標保留供 FI 具名拒絕，跨公司／刪除／零 ID 隱藏，缺公司拒絕。整合測試先因缺型別編譯紅，後真實 SQL 2/2；正式 `myerp` migration Up，Architecture 2485/2485、Debug 建置 0 警告／錯誤、連真實 SQL 隔離 DocGen 0 Error／613 Warning。類別尚無維護入口，FI 仍無受權 Draft API、SYS 最終審批或 GL 資本化；下輪先完成類別維護及 FI Draft 建立／編輯。既有 BI/SD 全量失敗與其他 deferred 不單獨補驗。

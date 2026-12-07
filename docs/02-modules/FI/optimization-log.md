@@ -1,5 +1,9 @@
 # FI optimization log
 
+## 2026-12-08T04:16:48+08:00 — WU-FI-012a2 MD class HTTP checkpoint
+
+Review: The MD route has distinct VIEW, CREATE and EDIT grants; class code stays immutable, inactive rows remain searchable, and DELETE is unavailable while FI reference protection is absent. A real HTTP/SQL regression now covers anonymous, grant and company denial, normal create/edit, duplicate code, stale version and inactive list. The test fixture initially disposed its request before TestServer read the body; awaiting `SendAsync` within the request lifetime fixed that fixture error. The expected duplicate error code and unsupported DELETE status were aligned with the observed API contract (`MD.ASSET_CLASS.DUPLICATE_CODE`, 405). Targeted integration test 1/1 passed. No product code changed; invalid field HTTP, concurrent create, UI and FI Draft/posting remain.
+
 ## 2026-12-08T04:06:37+08:00 — WU-FI-012a2 MD class maintenance API checkpoint
 
 The previous uncommitted `AssetClassService` and SQL test were completed with DI registration and a permission-gated list/create/update route. Review withheld delete because FI asset references lack a cross-module usage guard and delete/write lock. The first SQL test failed at update with a version conflict: its local DbContext lacked the production audit/version interceptor, so a newly inserted row retained version 0. The test now uses `AuditSaveChangesInterceptor` and saves the original version before update. The targeted SQL class is 3/3, Architecture 2485/2485 and Debug solution build has zero warnings/errors. HTTP permission/error cases, maintenance UI and FI Draft/posting are still outstanding; the existing BI/SD full-suite failure is not retested here.
