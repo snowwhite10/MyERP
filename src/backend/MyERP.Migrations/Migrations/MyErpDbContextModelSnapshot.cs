@@ -1365,6 +1365,149 @@ namespace MyERP.Migrations.Migrations
                     b.HasAnnotation("SqlServer:UseSqlOutputClause", false);
                 });
 
+            modelBuilder.Entity("MyERP.Modules.Finance.Domain.FixedAsset", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("id");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<DateOnly>("AcquisitionDate")
+                        .HasColumnType("date")
+                        .HasColumnName("acquisition_date");
+
+                    b.Property<long>("AssetClassId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("asset_class_id");
+
+                    b.Property<string>("AssetCode")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(30)")
+                        .HasColumnName("asset_code");
+
+                    b.Property<long>("CompanyId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("company_id");
+
+                    b.Property<decimal>("Cost")
+                        .HasPrecision(19, 4)
+                        .HasColumnType("decimal(19,4)")
+                        .HasColumnName("cost");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2(6)")
+                        .HasColumnName("created_at");
+
+                    b.Property<long>("CreatedBy")
+                        .HasColumnType("bigint")
+                        .HasColumnName("created_by");
+
+                    b.Property<string>("Currency")
+                        .IsRequired()
+                        .HasMaxLength(3)
+                        .IsUnicode(false)
+                        .HasColumnType("char(3)")
+                        .HasColumnName("currency")
+                        .IsFixedLength();
+
+                    b.Property<int>("CurrencyDecimals")
+                        .HasColumnType("int")
+                        .HasColumnName("currency_decimals");
+
+                    b.Property<DateTime?>("DeletedAt")
+                        .HasColumnType("datetime2(6)")
+                        .HasColumnName("deleted_at");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)")
+                        .HasColumnName("description");
+
+                    b.Property<DateOnly>("InServiceDate")
+                        .HasColumnType("date")
+                        .HasColumnName("in_service_date");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit")
+                        .HasColumnName("is_deleted");
+
+                    b.Property<decimal>("Residual")
+                        .HasPrecision(19, 4)
+                        .HasColumnType("decimal(19,4)")
+                        .HasColumnName("residual");
+
+                    b.Property<string>("SourceReference")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)")
+                        .HasColumnName("source_reference");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(30)")
+                        .HasColumnName("status");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2(6)")
+                        .HasColumnName("updated_at");
+
+                    b.Property<long?>("UpdatedBy")
+                        .HasColumnType("bigint")
+                        .HasColumnName("updated_by");
+
+                    b.Property<int>("UsefulLifeMonths")
+                        .HasColumnType("int")
+                        .HasColumnName("useful_life_months");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("int")
+                        .HasColumnName("version");
+
+                    b.HasKey("Id")
+                        .HasName("pk_fa_asset");
+
+                    b.HasAlternateKey("CompanyId", "Id")
+                        .HasName("ak_fa_asset_company_id_id");
+
+                    b.HasIndex("CompanyId", "AssetClassId")
+                        .HasDatabaseName("ix_fa_asset_company_id_asset_class_id");
+
+                    b.HasIndex("CompanyId", "AssetCode")
+                        .IsUnique()
+                        .HasDatabaseName("ux_fa_asset_company_id_asset_code");
+
+                    b.HasIndex("CompanyId", "Status", "InServiceDate", "Id")
+                        .HasDatabaseName("ix_fa_asset_company_id_status_in_service_date_id");
+
+                    b.ToTable("fa_asset", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_fa_asset_amounts", "[cost] > 0 AND [residual] >= 0 AND [residual] < [cost] AND ROUND([cost], [currency_decimals]) = [cost] AND ROUND([residual], [currency_decimals]) = [residual]");
+
+                            t.HasCheckConstraint("ck_fa_asset_class", "[asset_class_id] > 0");
+
+                            t.HasCheckConstraint("ck_fa_asset_code", "LEN([asset_code]) BETWEEN 1 AND 30 AND [asset_code] COLLATE Latin1_General_BIN2 NOT LIKE '%[^A-Z0-9_-]%'");
+
+                            t.HasCheckConstraint("ck_fa_asset_currency", "[currency] COLLATE Latin1_General_BIN2 LIKE '[A-Z][A-Z][A-Z]' AND [currency_decimals] BETWEEN 0 AND 4");
+
+                            t.HasCheckConstraint("ck_fa_asset_dates", "[in_service_date] >= [acquisition_date]");
+
+                            t.HasCheckConstraint("ck_fa_asset_deleted", "([is_deleted] = 0 AND [deleted_at] IS NULL) OR ([is_deleted] = 1 AND [deleted_at] IS NOT NULL AND [status] IN ('Draft','Rejected'))");
+
+                            t.HasCheckConstraint("ck_fa_asset_description", "LEN(TRIM([description])) BETWEEN 1 AND 200");
+
+                            t.HasCheckConstraint("ck_fa_asset_life", "[useful_life_months] BETWEEN 1 AND 600");
+
+                            t.HasCheckConstraint("ck_fa_asset_status", "[status] IN ('Draft','Pending','Rejected','Approved','Posted','Disposed')");
+                        });
+                });
+
             modelBuilder.Entity("MyERP.Modules.Finance.Domain.GlJournal", b =>
                 {
                     b.Property<long>("Id")

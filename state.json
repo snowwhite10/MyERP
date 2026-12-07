@@ -4,9 +4,9 @@
     "status":  "IN_PROGRESS",
     "phase":  "P1",
     "currentModule":  "FI",
-    "currentWorkUnit":  "WU-FI-010a3a",
-    "lastCompletedWorkUnit":  "WU-FI-010a3a",
-    "nextAction":  "WU-FI-012a：P1 資金帳 010a3b 仍待採購付款 006a4、其他收款 007a4 及已核准期初來源；006a1／007a1 SQL 驗證在 deferred，勿單獨挑補驗。按 P2 固定資產取得卡片下一個可獨立切片，先讀 FI-012d 需求／規則與相關 backlog，若超過 90 分鐘先拆分；先寫真實 SQL 紅燈，實作取得來源與原子 GL 資本化、回滾及重放，再驗證。既有 BI/SD GROUP BY 全量失敗在 deferred，不單獨補驗。",
+    "currentWorkUnit":  "WU-FI-012a1",
+    "lastCompletedWorkUnit":  "WU-FI-012a1",
+    "nextAction":  "WU-FI-012a2：承接已驗 fa_asset Draft 基礎，先按第一期 backlog 優先級核對 006a4／007a4 是否更應先做；若續固定資產，先寫真實 SQL／受權服務紅燈，實作取得來源鍵、MD 公開契約、建立／編輯及 SYS 最終審批同交易 GL 資本化，驗雙連線代碼／來源競態、AP 清算、回滾與重放。既有 BI/SD GROUP BY 全量失敗及其他 deferred 不單獨補驗。",
     "modules":  {
                     "SYS":  "DONE",
                     "MD":  "DONE",
@@ -25,7 +25,7 @@
                     "SCM":  "IN_PROGRESS"
                 },
     "idCounters":  {
-                       "REQ_DS43":  234,
+                       "REQ_DS43":  235,
                        "ADR":  250,
                        "nextSrsModuleNo":  17
                    },
@@ -424,5 +424,5 @@
                      "consecutiveRoundsWithoutIdea":  0
                  },
     "lastSuccessfulPush":  "2026-12-07T23:02:41+08:00",
-    "updatedAt":  "2026-12-07T23:02:41+08:00"
+    "updatedAt":  "2026-12-07T23:15:59+08:00"
 }

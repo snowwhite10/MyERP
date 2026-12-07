@@ -1235,6 +1235,22 @@ Traceability: REQ_F4116.13.1–6 → BR-FI-083–092 → FI-RECON-001–030. Rea
 
 Traceability: REQ_F4116.14.1–3 → BR-FI-093–095,097–098,101–102 → FI-FA-001–2,005–6,009–10,016–21,023–27,029; REQ_F4116.15.1–3 → BR-FI-095–098,101–102 → FI-FA-003,006–7,011–15,016–20,023–29; REQ_F4116.16.1–3 → BR-FI-099–102 → FI-FA-004,008,012,016–19,022–27,029. All product tests remain TODO.
 
+### WU-FI-012a1 Draft storage verification
+
+| ID | Class | Scenario | Level | REQ_F | Result |
+|---|---|---|---|---|---|
+| FI-FA-SCHEMA-001 | Normal | Save a company Draft; no net book value column or GL source is created. | I | REQ_F4116.14.1 | PASS (schema / row); GL source remains 012a2 |
+| FI-FA-SCHEMA-002 | Boundary | Zero cost, residual equal to cost and life 0/601 are rejected by SQL. | I | REQ_F4116.14.1 | PASS |
+| FI-FA-SCHEMA-003 | Duplicate/conflict | Code remains reserved after Draft soft deletion; a different company may use it. Concurrent insertion is covered by the unfiltered unique index; two-connection proof remains 012a2. | I | REQ_F4116.14.1 | PASS (sequential); two-connection TODO |
+| FI-FA-SCHEMA-004 | Permission | SQL schema has company ID and later EF company filter; actor permissions and scope are 012a2/e. | I,E | REQ_F4116.14.1 | Schema PASS; API TODO |
+| FI-FA-SCHEMA-005 | State | Soft-deleted Posted card is rejected. Pending/Approved/Posted transition and source consistency require 012a2. | I | REQ_F4116.14.1–2 | PASS (delete check); transitions TODO |
+| FI-FA-SCHEMA-006 | Relation | MD class stays a positive scalar with no cross-module FK; active/scope lookup is 012a2. | I | REQ_F4116.14.1 | PASS (schema); lookup TODO |
+| FI-FA-SCHEMA-007 | Partial result | Not applicable to one Draft row; batch depreciation result is FI-FA-013–015. | — | REQ_F4116.14.1 | N/A |
+| FI-FA-SCHEMA-008 | Error | SQL constraint failures reject bad Draft rows; HTTP 400/409/422/500 and timeout mapping are 012a2/e. | I,E | REQ_F4116.14.1 | SQL PASS; HTTP TODO |
+| FI-FA-SCHEMA-009 | File | No file input exists for an acquisition Draft. | — | REQ_F4116.14.1 | N/A |
+
+Traceability: REQ_F4116.14.1–3 → BR-FI-093–095 → REQ_DS43.235 → FI-FA-SCHEMA-001–009 → `FinanceFixedAssetDraftFoundationTests`. This storage slice has no authorised product entry point or accounting effect.
+
 ### WU-FI-012f straight-line monthly depreciation schedule (offline)
 
 Pure `FixedAssetDepreciationRules.CalculateMonth` from saved cost, residual, life, in-service date and base-currency decimals (ADR-078). U=unit only; the unit-level parts of FI-FA-003/005/006/007 pass here, while card persistence, period state, source keys, GL posting and HTTP/UI remain 012a/b/e.

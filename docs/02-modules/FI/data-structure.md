@@ -733,6 +733,28 @@ erDiagram
 All proposed tables are FI-owned. `FI_BANK_STATEMENT` keeps company, scalar MD fund-account ID, external statement ID, range, currency, opening/closing, original file digest, revision, import actor/time and state. `FI_BANK_ROW` keeps durable bank transaction ID, row number, date, description, debit/credit, running balance, canonical payload hash and import outcome/reason. `FI_RECON_REVISION` keeps version, status, frozen evidence digest and FI committed cutoff, bank/book totals, reviewer, audit and superseded revision. `FI_RECON_MATCH` records one bank row and optional FI cash leg, disposition, reason, actor/time and approval version. Same-module FK columns need indexes; MD fund-account ID stays scalar without FK/navigation. Permanent row identity includes rejected and superseded history, while a corrected bank revision preserves old evidence. Unique active match constraints and fund-account/date and row-identity indexes require two-connection SQL proof. All amounts use `decimal(19,4)`; dates use `date`, timestamps UTC+8 `datetime2(6)`, currency `char(3)`. WU-FI-011a chooses exact table names, checks, reversible migration and `REQ_DS43` IDs after real-SQL failing tests. No schema is deployed here.
 ## WU-FI-012d fixed asset model (conceptual)
 
+### WU-FI-012a1 acquired Draft card foundation
+
+| Requirement ID | Version | Table Name | Description | Author | Related REQ_F |
+|---|---|---|---|---|---|
+| REQ_DS43.235 | 1.0 | fa_asset | This table stores a company-scoped fixed asset acquisition card and permanently reserves its asset code, including soft-deleted Draft history. It does not store a mutable book value or post GL in this slice. | Developer | REQ_F4116.14.1, REQ_F4116.14.2, REQ_F4116.14.3 |
+
+`Finance_FixedAssetDraftFoundation` creates `fa_asset` with `bigint` identity, company and audit/version columns, acquisition and in-service dates, MD class scalar ID, cost/residual `decimal(19,4)`, life 1–600, base currency and decimals, source reference and Draft/workflow status. `ux_fa_asset_company_id_asset_code` is unfiltered so soft deletion does not free the code; company/status/date and company/class indexes support later scoped reads. SQL checks reject invalid code, blank description, class, date order, amount/currency scale, life, status and deletion state. `deleted_at` is required only for deleted Draft/Rejected cards. No FK or navigation points to MD. The source key and journal link remain WU-FI-012a2, and depreciation/disposal tables remain 012b/c.
+
+```mermaid
+erDiagram
+    FA_ASSET {
+        bigint id PK
+        bigint company_id
+        varchar asset_code
+        bigint asset_class_id
+        decimal cost
+        decimal residual
+        int useful_life_months
+    }
+    MD_ASSET_CLASS ||--o{ FA_ASSET : public_contract_scalar_id
+```
+
 ```mermaid
 erDiagram
     FA_ASSET ||--o{ FA_DEPRECIATION_ENTRY : accrues
