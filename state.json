@@ -6,7 +6,7 @@
     "currentModule":  "FI",
     "currentWorkUnit":  "WU-FI-012a2",
     "lastCompletedWorkUnit":  "WU-BI-003a2a",
-    "nextAction":  "續 WU-FI-012a2：Draft HTTP 400／404／409／422 traceId 及注入 500 已驗。下一輪先做雙連線 Draft 編輯競態，再做 FI 類別科目映射及來源查詢、SYS 最終審批同交易 GL 資本化、AP／回滾／重放。SDK 10.0.301 恢復後跑正式建置；既有 deferred 不單獨補驗。",
+    "nextAction":  "續 WU-FI-012a2：Draft HTTP 與雙客戶端同版編輯競態 4/4 已驗。下一輪先寫 FI 類別科目映射及來源查詢的真實 SQL 紅燈，再做 SYS 最終審批同交易 GL 資本化、AP／回滾／重放。SDK 10.0.301 恢復後跑正式建置；既有 deferred 不單獨補驗。",
     "modules":  {
                     "SYS":  "DONE",
                     "MD":  "DONE",
@@ -424,5 +424,5 @@
                      "consecutiveRoundsWithoutIdea":  0
                  },
     "lastSuccessfulPush":  "2026-12-08T21:07:23+08:00",
-    "updatedAt":  "2026-12-08T21:07:23+08:00"
+    "updatedAt":  "2026-12-08T21:13:42+08:00"
 }

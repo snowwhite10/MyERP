@@ -220,6 +220,53 @@ public sealed class FixedAssetDraftApiTests(TestDatabase database) : IAsyncLifet
         Assert.Equal(draft.assetCode, (await ReadAsync(after)).GetProperty("assetCode").GetString());
     }
 
+    [Fact]
+    public async Task FI_FA_DRAFT_HTTP_TwoConnectionsEditingOneVersionCommitOnlyOneChange()
+    {
+        var company = await CreateCompanyAsync();
+        var assetClass = await CreateClassAsync(company);
+        var role = await CreateRoleAsync(FixedAssetDraftService.ViewPermission,
+            FixedAssetDraftService.CreatePermission, FixedAssetDraftService.EditPermission);
+        var (userId, token) = await CreateUserAsync();
+        await AssignAsync(userId, company, role);
+        using var firstClient = factory.CreateClient();
+        using var secondClient = factory.CreateClient();
+        var draft = new { assetCode = "FA" + Guid.NewGuid().ToString("N")[..12].ToUpperInvariant(),
+            description = "Machine", assetClassId = assetClass, acquisitionDate = "2026-12-01",
+            inServiceDate = "2026-12-01", cost = 1000m, residual = 100m,
+            usefulLifeMonths = 12, sourceReference = "PO-1" };
+        using var created = await SendAsync(firstClient, HttpMethod.Post, Path, token, company, draft);
+        Assert.Equal(HttpStatusCode.Created, created.StatusCode);
+        var original = await ReadAsync(created);
+        var id = original.GetProperty("id").GetInt64();
+        var version = original.GetProperty("version").GetInt32();
+        var before = await CountsAsync(company);
+
+        var firstTask = SendAsync(firstClient, HttpMethod.Put, Path + "/" + id, token, company,
+            new { version, draft = draft with { description = "First editor" } });
+        var secondTask = SendAsync(secondClient, HttpMethod.Put, Path + "/" + id, token, company,
+            new { version, draft = draft with { description = "Second editor" } });
+        var results = await Task.WhenAll(firstTask, secondTask);
+        using var first = results[0];
+        using var second = results[1];
+        Assert.Equal(1, results.Count(x => x.StatusCode == HttpStatusCode.OK));
+        Assert.Equal(1, results.Count(x => x.StatusCode == HttpStatusCode.Conflict));
+        var winner = await ReadAsync(results.Single(x => x.StatusCode == HttpStatusCode.OK));
+        var loser = await AssertTraceAsync(results.Single(x => x.StatusCode == HttpStatusCode.Conflict));
+        Assert.Equal("COMMON.CONCURRENCY.CONFLICT", loser.GetProperty("errorCode").GetString());
+        Assert.Equal(version + 1, winner.GetProperty("version").GetInt32());
+
+        using var reloaded = await SendAsync(firstClient, HttpMethod.Get, Path + "/" + id, token, company);
+        Assert.Equal(HttpStatusCode.OK, reloaded.StatusCode);
+        var persisted = await ReadAsync(reloaded);
+        Assert.Equal(winner.GetProperty("description").GetString(), persisted.GetProperty("description").GetString());
+        Assert.Equal(version + 1, persisted.GetProperty("version").GetInt32());
+        var after = await CountsAsync(company);
+        Assert.Equal(before.Asset, after.Asset);
+        Assert.Equal(before.Gl, after.Gl);
+        Assert.Equal(before.Audit + 1, after.Audit);
+    }
+
     private sealed class FailAssetRead : DbCommandInterceptor
     {
         public bool Armed { get; set; }

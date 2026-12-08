@@ -1,5 +1,9 @@
 # FI optimization log
 
+## 2026-12-08T21:13:42+08:00 — WU-FI-012a2 concurrent Draft edit review
+
+Added authenticated real HTTP/SQL coverage using two clients that submit the same saved version. One PUT succeeds, one returns `409 COMMON.CONCURRENCY.CONFLICT` with traceId; reload matches the winner, version and audit increase exactly once, and GL stays unchanged. The existing `UPDLOCK, HOLDLOCK` and version check required no product change. The first test expectation used the wrong common error code, then the corrected test and all four Draft HTTP cases passed. SDK 10.0.301 is still missing; SDK 11 built net10 with analyzers disabled, so full pinned-SDK verification remains open. Mapping, source lookup, final SYS approval and atomic GL posting remain outstanding.
+
 ## 2026-12-08T21:00:46+08:00 — WU-FI-012a2 deleted-code HTTP review
 
 Added a real authenticated HTTP regression for reusing an asset code after the Draft is soft deleted. The permanent SQL unique index and service conflict mapping already return `409 FI.ASSET.CODE_DUPLICATE` with a traceId; company asset, GL and audit counts remain unchanged. Targeted integration test 1/1 passed, so no product change was needed. The pinned SDK 10.0.301 remains unavailable; SDK 11 compiled the net10 test with analyzers disabled and `global.json` was restored. Concurrent edit, 500 injection, mapping and final approval posting remain open.
