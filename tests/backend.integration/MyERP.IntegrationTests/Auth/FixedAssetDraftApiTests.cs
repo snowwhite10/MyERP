@@ -138,6 +138,45 @@ public sealed class FixedAssetDraftApiTests(TestDatabase database) : IAsyncLifet
     }
 
     [Fact]
+    public async Task FI_FA_MAP_HTTP_InvalidFieldsReturn400WithoutWritingMapGlOrAudit()
+    {
+        var company = await CreateCompanyAsync();
+        var assetClass = await CreateClassAsync(company);
+        var (assetAccount, clearingAccount) = await CreateMappingAccountsAsync(company);
+        var role = await CreateRoleAsync(FixedAssetAccountMapService.ViewPermission,
+            FixedAssetAccountMapService.EditPermission);
+        var (userId, token) = await CreateUserAsync();
+        await AssignAsync(userId, company, role);
+        using var client = factory.CreateClient();
+        var path = "/api/v1/fa/asset-account-maps/" + assetClass;
+        var before = await CountsAsync(company);
+
+        using var zeroClass = await SendAsync(client, HttpMethod.Get,
+            "/api/v1/fa/asset-account-maps/0", token, company);
+        Assert.Equal(HttpStatusCode.BadRequest, zeroClass.StatusCode);
+        Assert.True((await AssertTraceAsync(zeroClass)).GetProperty("errors")
+            .TryGetProperty("assetClassId", out _));
+
+        foreach (var (body, field) in new (object Body, string Field)[]
+        {
+            (new { version = -1, assetAccountId = assetAccount, clearingAccountId = clearingAccount }, "version"),
+            (new { version = 0, assetAccountId = 0L, clearingAccountId = clearingAccount }, "assetAccountId"),
+            (new { version = 0, assetAccountId = assetAccount, clearingAccountId = 0L }, "clearingAccountId"),
+            (new { version = 0, assetAccountId = assetAccount, clearingAccountId = assetAccount }, "clearingAccountId")
+        })
+        {
+            using var rejected = await SendAsync(client, HttpMethod.Put, path, token, company, body);
+            Assert.Equal(HttpStatusCode.BadRequest, rejected.StatusCode);
+            Assert.True((await AssertTraceAsync(rejected)).GetProperty("errors").TryGetProperty(field, out _));
+            Assert.Equal(before, await CountsAsync(company));
+        }
+
+        using var empty = await SendAsync(client, HttpMethod.Get, path, token, company);
+        Assert.Equal(HttpStatusCode.OK, empty.StatusCode);
+        Assert.False((await ReadAsync(empty)).GetProperty("configured").GetBoolean());
+    }
+
+    [Fact]
     public async Task FI_FA_DRAFT_HTTP_AuthorizedBoundaryKeepsRejectedWritesOutOfAssetGlAndAudit()
     {
         var company = await CreateCompanyAsync();
