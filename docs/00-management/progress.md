@@ -1,5 +1,7 @@
 # 進度總覽
 
+- 2026-12-09T02:55:19+08:00 WU-FI-012a2 過帳請求建構檢查點，仍 IN_PROGRESS：依已保存的 Approved 資產、同公司同類別 FI 映射及兩個 MD 科目快照，建立固定取得來源、版本／指紋與成本借資產貸清算的平衡 GL 請求；錯狀態、錯類別、缺科目及錯類型具名拒絕。測試先因缺型別編譯紅燈，後定向 2/2、Architecture 2518/2518、Debug 建置 0 警告／錯誤。純建構器尚未接入 SYS 交易；送審／撤回、最終核准、永久來源、AP、回滾／重放及真實 SQL 待續。SDK 10.0.301 仍缺，以 SDK 11 關閉分析器離線驗證；既有 SD GROUP BY 全量失敗另循 backlog，deferred 不單獨補驗。
+
 - 2026-12-09T02:47:27+08:00 WU-FI-012a2 SYS 審批回應守衛檢查點，仍 IN_PROGRESS：新增 `FixedAssetApprovalStateGuard`，送審只接受同一資產、`FA.ASSET`、正實例 ID、Pending／Approved；撤回只接受同一資產的 Cancelled，其他回應具名 409。測試先寫入，SDK 10.0.301 缺失期間以 SDK 11 關閉分析器編譯，Debug 0 警告／錯誤，定向 6/6 與架構全量通過。守衛尚未接入受權送審入口；本輪未跑真實 SQL、GL、API 或冒煙驗證，資本化與 AP／回滾／重放仍待續。既有 SD GROUP BY 全量失敗另循 backlog 處理。
 
 - 2026-12-09T02:39:49+08:00 WU-FI-012a2 取得來源指紋檢查點，仍 IN_PROGRESS：核對 SYS 最終審批交易與 FI joined GL 服務，補 FI-FA-CAP-001～007 完整情境；新增對保存資產快照採不變文化、長度前綴與 SHA-256 的 64 位大寫來源指紋，定向測試先因缺類型編譯紅燈後 1/1 通過，Architecture 2510/2510、Debug 建置 0 警告／錯誤。唯一記憶體守衛 PASS（13.612／13.619／13.613 GiB）。全量 Shared 412、DocGen 22、Architecture 2510 通過；整合測試遇已知 SD 報表 GROUP BY SQL 錯誤，未取得全量通過，因本輪只涉及未接入的純函數而停止長時間整合跑。SDK 10.0.301 仍缺，暫用 11 建置後已還原 global.json。下一輪先做資產送審與 SYS 最終審批同交易 GL 資本化，之後 AP、回滾、重放；既有 deferred 不單獨補驗。

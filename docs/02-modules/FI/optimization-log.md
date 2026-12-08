@@ -1469,3 +1469,7 @@ Review found that the existing error-path tests asserted status and error fields
 # 2026-12-09T02:16:38+08:00 WU-FI-012a2 映射輸入邊界審查
 
 審查 FixedAssetAccountMapInput.Validate 與受權 GET/PUT 路徑後，未發現產品缺陷。新增真實 SQL／HTTP 邊界回歸，確認四種無效 PUT 逐欄回 400 和 traceId，GET 零類別 ID 亦回 400；拒絕不變更資產、GL、audit 或映射。定向 1/1 通過。尚未驗證帳戶狀態、故障注入、同版本雙客戶端與最終審批過帳。
+
+# 2026-12-09T02:54:34+08:00 WU-FI-012a2 取得過帳請求建構檢查點
+
+問題：既有取得指紋與 MD 科目解析尚未轉成 GL 同交易可接受的來源身分與借貸兩行。修改：新增純請求建構器，要求已核准保存卡、同公司同類別正版本映射、MD Asset 借方及 Liability 清算貸方，建立取得日、本位幣、固定來源版本與指紋及平衡的成本借貸；錯狀態、錯映射或錯科目具名拒絕。測試先因缺型別編譯紅燈，後建置 0 警告／錯誤、定向 2/2、Architecture 2518/2518 通過。審查後補直接傳入錯類型科目與 Draft 的拒絕測試；因目前未有 SYS／GL 接線，此建構器尚不會執行，不能視為已資本化。下一步在 SYS 交易中重讀並鎖卡、MD 類別／映射／科目，接 IGlJoinedPostingService、永久來源及審批 handler，真實 SQL 驗回滾與重放。
