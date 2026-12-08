@@ -1508,6 +1508,69 @@ namespace MyERP.Migrations.Migrations
                         });
                 });
 
+            modelBuilder.Entity("MyERP.Modules.Finance.Domain.FixedAssetAccountMapping", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("id");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<long>("AssetAccountId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("asset_account_id");
+
+                    b.Property<long>("AssetClassId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("asset_class_id");
+
+                    b.Property<long>("ClearingAccountId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("clearing_account_id");
+
+                    b.Property<long>("CompanyId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("company_id");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2(6)")
+                        .HasColumnName("created_at");
+
+                    b.Property<long>("CreatedBy")
+                        .HasColumnType("bigint")
+                        .HasColumnName("created_by");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2(6)")
+                        .HasColumnName("updated_at");
+
+                    b.Property<long?>("UpdatedBy")
+                        .HasColumnType("bigint")
+                        .HasColumnName("updated_by");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("int")
+                        .HasColumnName("version");
+
+                    b.HasKey("Id")
+                        .HasName("pk_fa_asset_account_map");
+
+                    b.HasIndex("CompanyId", "AssetClassId")
+                        .IsUnique()
+                        .HasDatabaseName("ux_fa_asset_account_map_company_id_asset_class_id");
+
+                    b.ToTable("fa_asset_account_map", null, t =>
+                        {
+                            t.HasTrigger("tr_fa_asset_account_map_guard");
+
+                            t.HasCheckConstraint("ck_fa_asset_account_map_ids", "[company_id] > 0 AND [asset_class_id] > 0 AND [asset_account_id] > 0 AND [clearing_account_id] > 0 AND [asset_account_id] <> [clearing_account_id] AND [version] > 0");
+                        });
+
+                    b.HasAnnotation("SqlServer:UseSqlOutputClause", false);
+                });
+
             modelBuilder.Entity("MyERP.Modules.Finance.Domain.FixedAssetAcquisitionSource", b =>
                 {
                     b.Property<long>("Id")

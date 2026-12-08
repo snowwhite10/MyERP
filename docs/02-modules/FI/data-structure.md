@@ -749,8 +749,15 @@ All proposed tables are FI-owned. `FI_BANK_STATEMENT` keeps company, scalar MD f
 
 `Finance_FixedAssetAcquisitionSource` creates `fa_acquisition_source` with company/asset and company/journal composite FKs, unfiltered unique asset, typed source and journal keys, a 64-character uppercase hexadecimal fingerprint, source version and audit columns. UPDATE and DELETE are rejected by trigger. The source ID equals the saved asset ID; no new payable is created by this table. SQL schema and immutable-row tests pass, while final approval, MD account/class checks, actual GL capitalisation and unknown-timeout replay remain in WU-FI-012a2.
 
+| Requirement ID | Version | Table Name | Description | Author | Related REQ_F |
+|---|---|---|---|---|---|
+| REQ_DS43.238 | 1.0 | fa_asset_account_map | This table stores one permanent, versioned FI acquisition debit and clearing credit account mapping for each company and MD asset class. | Developer | REQ_F4116.14.2 |
+
+`Finance_FixedAssetAccountMap` stores positive scalar IDs for the MD class and two distinct MD accounts. It does not create cross-module foreign keys. An unfiltered company/class unique index reserves the mapping identity; a trigger prevents deletion, company/class reassignment and version rollback. FI must recheck the MD class and account snapshots before posting. This checkpoint adds storage only; no approval path reads this mapping yet.
+
 ```mermaid
 erDiagram
+    FA_ASSET_ACCOUNT_MAP ||--o{ FA_ASSET : selects_accounts_for_class
     FA_ASSET ||--o| FA_ACQUISITION_SOURCE : capitalised_by
     GL_JOURNAL ||--o| FA_ACQUISITION_SOURCE : evidenced_by
     FA_ACQUISITION_SOURCE {
@@ -761,6 +768,14 @@ erDiagram
         varchar source_type
         bigint source_id
         varchar fingerprint
+    }
+    FA_ASSET_ACCOUNT_MAP {
+        bigint id PK
+        bigint company_id
+        bigint asset_class_id
+        bigint asset_account_id
+        bigint clearing_account_id
+        int version
     }
 ```
 

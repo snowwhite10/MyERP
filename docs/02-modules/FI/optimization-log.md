@@ -1,5 +1,9 @@
 # FI optimization log
 
+## 2026-12-08T21:51:50+08:00 — WU-FI-012a2 account mapping SQL checkpoint
+
+Real SQL first failed because `fa_asset_account_map` was absent. The new FI table reserves one company/class pair without a cross-module MD foreign key. Review found that a simple unique index would allow delete/recreate and version reuse, so the migration adds a trigger rejecting deletion, identity changes and non-increasing versions. The SQL test covers same-company conflict, independent company rows, rollback rejection, valid version increment and deletion rejection. Targeted integration 1/1 and Architecture 2493/2493 pass; the `myerp` migration is applied with no pending model changes, and connected DocGen reports 0 Error/613 Warning. The table is not yet read by approval; MD account validation, authorised maintenance, AP clearing and atomic GL posting remain in this work unit. SDK 10.0.301 is absent; SDK 11 built net10 with analyzers disabled.
+
 ## 2026-12-08T21:42:09+08:00 — WU-FI-012a2 FI account mapping rule checkpoint
 
 The FI class mapping requires two MD account snapshots, with asset debit restricted to an active postable Asset account and acquisition clearing credit to an active postable Liability account in the card company. A pure FI rule now emits distinct missing, foreign-company, inactive, non-postable and wrong-type reasons before posting. Red compile failed on missing types; targeted 8/8 and ArchitectureTests 2493/2493 passed after implementation. Review: the rule has no MD database dependency or write path, and checks the debit side first for deterministic errors. SQL mapping storage/version, approval wiring, AP settlement, transaction rollback and replay remain open; SDK 10.0.301 is absent, so SDK 11 with analyzers disabled supplied this checkpoint's build.
