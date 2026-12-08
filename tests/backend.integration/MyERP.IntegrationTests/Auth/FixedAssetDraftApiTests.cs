@@ -161,6 +161,14 @@ public sealed class FixedAssetDraftApiTests(TestDatabase database) : IAsyncLifet
             new { version, draft });
         Assert.Equal(HttpStatusCode.NotFound, editDeleted.StatusCode);
         Assert.Equal(initial, await CountsAsync(company));
+
+        await SetClassStateAsync(assetClass, true, false);
+        var reusedCode = await SendAsync(client, HttpMethod.Post, Path, token, company, draft);
+        Assert.Equal(HttpStatusCode.Conflict, reusedCode.StatusCode);
+        var conflict = await ReadAsync(reusedCode);
+        Assert.Equal(FixedAssetDraftService.DuplicateCode, conflict.GetProperty("errorCode").GetString());
+        Assert.False(string.IsNullOrWhiteSpace(conflict.GetProperty("traceId").GetString()));
+        Assert.Equal(initial, await CountsAsync(company));
     }
 
     private async Task<(int Asset, int Gl, int Audit)> CountsAsync(long company)

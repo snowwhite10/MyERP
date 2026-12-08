@@ -2939,7 +2939,7 @@ FI-STMT-008 checkpoint (2026-12-04T17:03:51+08:00): new real HTTP/SQL case cover
 |---|---|---|---|---|---|
 | FI-FA-DRAFT-HTTP-001 | 正常 | 受權建立、讀取與編輯 Draft；保存值與回應一致，GL 與 audit 以外寫入按規格核對。 | I | REQ_F4116.14.1 | 真實 HTTP 建立／讀取／編輯及資產、GL、audit 計數 1/1 PASS；其他欄位與來源仍待驗 |
 | FI-FA-DRAFT-HTTP-002 | 邊界 | GET 零 ID 回具名 400；建立／編輯空白、長度、金額精度及日期越界拒絕。 | U,I | REQ_F4116.14.1 | GET 零 ID 及建立零成本真實 HTTP 400 含具名欄位；長度、精度與日期 HTTP 待驗 |
-| FI-FA-DRAFT-HTTP-003 | 重複／衝突 | 重複或軟刪代碼、舊版本與雙連線修改只容許合規結果。 | I | REQ_F4116.14.1 | 真實 HTTP 重複代碼／舊版本 409、改代碼 422，拒絕後計數不變；軟刪代碼與雙連線待驗 |
+| FI-FA-DRAFT-HTTP-003 | 重複／衝突 | 重複或軟刪代碼、舊版本與雙連線修改只容許合規結果。 | I | REQ_F4116.14.1 | 真實 HTTP 重複及軟刪代碼均回具名 409（軟刪案含 traceId）、舊版本 409、改代碼 422；拒絕後資產／GL／audit 計數不變。雙連線待驗 |
 | FI-FA-DRAFT-HTTP-004 | 部分結果／檔案 | 單筆 Draft API 無批次與檔案輸入。 | — | REQ_F4116.14.1 | 不適用 |
 | FI-FA-DRAFT-HTTP-005 | 權限／關聯 | 匿名、無 grant、跨公司、停用／已刪類別分別拒絕；拒絕後資料、GL、audit 不變。 | I | REQ_F4116.14.1 | 真實 HTTP 匿名 401、分權限與跨公司 403、缺卡 404；停用／已刪類別建立均回具名 `assetClassId` 400；拒絕後資產／GL／audit 計數不變，2/2 PASS |
 | FI-FA-DRAFT-HTTP-006 | 狀態 | Pending／Posted 不可編輯；軟刪 Draft 不可讀取／編輯，且無 GL 變更。 | I | REQ_F4116.14.1–2 | 真實 SQL 服務及真實 HTTP Pending／Posted 422、軟刪 Draft GET／PUT 404；拒絕後資產／GL／audit 計數不變，2/2 PASS |

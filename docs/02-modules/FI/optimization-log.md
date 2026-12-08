@@ -1,5 +1,9 @@
 # FI optimization log
 
+## 2026-12-08T21:00:46+08:00 — WU-FI-012a2 deleted-code HTTP review
+
+Added a real authenticated HTTP regression for reusing an asset code after the Draft is soft deleted. The permanent SQL unique index and service conflict mapping already return `409 FI.ASSET.CODE_DUPLICATE` with a traceId; company asset, GL and audit counts remain unchanged. Targeted integration test 1/1 passed, so no product change was needed. The pinned SDK 10.0.301 remains unavailable; SDK 11 compiled the net10 test with analyzers disabled and `global.json` was restored. Concurrent edit, 500 injection, mapping and final approval posting remain open.
+
 ## 2026-12-08T20:54:13+08:00 — WU-FI-012a2 Draft HTTP state and class review
 
 Added a real SQL/authenticated HTTP regression for inactive and soft-deleted MD classes, Posted card edit, and soft-deleted Draft read/edit. Each rejection leaves company asset, GL journal and audit counts unchanged. The existing class test now passes 2/2; the service needed no product change. The pinned .NET SDK 10.0.301 is unavailable in the current shell, so the integration project was compiled using SDK 11.0.100 with analyzers disabled to avoid SDK 11-only CA2026 errors in unchanged files; the net10 test executable then ran directly under .NET 10.0.15. This is a targeted verification, not a full SDK-10 solution build. Remaining boundaries include soft-deleted code reuse, traceId/500, concurrent edit, mapped accounts and final approval posting.
