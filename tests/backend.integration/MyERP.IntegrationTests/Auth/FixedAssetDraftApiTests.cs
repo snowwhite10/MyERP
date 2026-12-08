@@ -110,6 +110,59 @@ public sealed class FixedAssetDraftApiTests(TestDatabase database) : IAsyncLifet
         Assert.Equal(afterEdit, await CountsAsync(company));
     }
 
+    [Fact]
+    public async Task FI_FA_DRAFT_HTTP_InactiveDeletedClassAndPostedDeletedCardCannotChangeData()
+    {
+        var company = await CreateCompanyAsync();
+        var assetClass = await CreateClassAsync(company);
+        var role = await CreateRoleAsync(FixedAssetDraftService.ViewPermission,
+            FixedAssetDraftService.CreatePermission, FixedAssetDraftService.EditPermission);
+        var (userId, token) = await CreateUserAsync();
+        await AssignAsync(userId, company, role);
+        using var client = factory.CreateClient();
+        var draft = new { assetCode = "FA" + Guid.NewGuid().ToString("N")[..12].ToUpperInvariant(),
+            description = "Machine", assetClassId = assetClass, acquisitionDate = "2026-12-01",
+            inServiceDate = "2026-12-01", cost = 1000m, residual = 100m,
+            usefulLifeMonths = 12, sourceReference = "PO-1" };
+        var created = await SendAsync(client, HttpMethod.Post, Path, token, company, draft);
+        Assert.Equal(HttpStatusCode.Created, created.StatusCode);
+        var card = await ReadAsync(created);
+        var id = card.GetProperty("id").GetInt64();
+        var version = card.GetProperty("version").GetInt32();
+        var initial = await CountsAsync(company);
+
+        await SetClassStateAsync(assetClass, false, false);
+        var inactive = await SendAsync(client, HttpMethod.Post, Path, token, company,
+            draft with { assetCode = draft.assetCode + "I" });
+        Assert.Equal(HttpStatusCode.BadRequest, inactive.StatusCode);
+        Assert.True((await ReadAsync(inactive)).GetProperty("errors").TryGetProperty("assetClassId", out _));
+        Assert.Equal(initial, await CountsAsync(company));
+
+        await SetClassStateAsync(assetClass, true, true);
+        var deletedClass = await SendAsync(client, HttpMethod.Post, Path, token, company,
+            draft with { assetCode = draft.assetCode + "D" });
+        Assert.Equal(HttpStatusCode.BadRequest, deletedClass.StatusCode);
+        Assert.True((await ReadAsync(deletedClass)).GetProperty("errors").TryGetProperty("assetClassId", out _));
+        Assert.Equal(initial, await CountsAsync(company));
+
+        await SetStatusAsync(id, "Posted");
+        var posted = await SendAsync(client, HttpMethod.Put, Path + "/" + id, token, company,
+            new { version, draft });
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, posted.StatusCode);
+        Assert.Equal(FixedAssetDraftService.InvalidStatusCode,
+            (await ReadAsync(posted)).GetProperty("errorCode").GetString());
+        Assert.Equal(initial, await CountsAsync(company));
+
+        await SetStatusAsync(id, "Draft");
+        await SoftDeleteAsync(id);
+        var hidden = await SendAsync(client, HttpMethod.Get, Path + "/" + id, token, company);
+        Assert.Equal(HttpStatusCode.NotFound, hidden.StatusCode);
+        var editDeleted = await SendAsync(client, HttpMethod.Put, Path + "/" + id, token, company,
+            new { version, draft });
+        Assert.Equal(HttpStatusCode.NotFound, editDeleted.StatusCode);
+        Assert.Equal(initial, await CountsAsync(company));
+    }
+
     private async Task<(int Asset, int Gl, int Audit)> CountsAsync(long company)
     {
         await using var scope = factory.Services.CreateAsyncScope();
@@ -125,6 +178,23 @@ public sealed class FixedAssetDraftApiTests(TestDatabase database) : IAsyncLifet
         await using var scope = factory.Services.CreateAsyncScope();
         var db = scope.ServiceProvider.GetRequiredService<MyErpDbContext>();
         await db.Database.ExecuteSqlRawAsync("UPDATE dbo.fa_asset SET status = {0} WHERE id = {1}", [status, id], Ct);
+    }
+
+    private async Task SetClassStateAsync(long id, bool active, bool deleted)
+    {
+        await using var scope = factory.Services.CreateAsyncScope();
+        var db = scope.ServiceProvider.GetRequiredService<MyErpDbContext>();
+        await db.Database.ExecuteSqlRawAsync(
+            "UPDATE dbo.md_asset_class SET is_active = {0}, is_deleted = {1} WHERE id = {2}",
+            [active, deleted, id], Ct);
+    }
+
+    private async Task SoftDeleteAsync(long id)
+    {
+        await using var scope = factory.Services.CreateAsyncScope();
+        var db = scope.ServiceProvider.GetRequiredService<MyErpDbContext>();
+        await db.Database.ExecuteSqlRawAsync(
+            "UPDATE dbo.fa_asset SET is_deleted = 1, deleted_at = SYSUTCDATETIME() WHERE id = {0}", [id], Ct);
     }
 
     private async Task<long> CreateCompanyAsync()
