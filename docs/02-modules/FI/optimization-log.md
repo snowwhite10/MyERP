@@ -1,5 +1,9 @@
 # FI optimization log
 
+## 2026-12-09T02:37:40+08:00 — WU-FI-012a2 acquisition source fingerprint checkpoint
+
+Reviewed the SYS final-decision transaction, FI joined GL posting path and saved asset/source schema before connecting capitalisation. A saved acquisition needs a deterministic digest that covers company, card identity, source version, dates, class, amounts, currency and reference. Added length-prefixed invariant UTF-8 SHA-256 encoding; this avoids delimiter ambiguity and produces the uppercase 64-character value required by the permanent source table. A unit test first failed at compilation, then passed for repeated input and changes to cost, reference and version. Architecture 2510/2510 and Debug build passed. The full integration run was stopped after the existing SD report GROUP BY SQL error appeared; no full-suite pass is claimed. The result does not itself post or approve an asset. Final approval must still lock and recheck the saved card, MD class/accounts, mapping, Open period and GL source in one transaction. The helper has no I/O or side effects.
+
 ## 2026-12-09T02:24:42+08:00 — WU-FI-012a2 map state, race and fault review
 
 Reviewed the authorized mapping service against BR-FI-094a. Real SQL/HTTP checks found the existing MD account eligibility reasons, row-lock/version conflict and global 500 handler behaved as designed; no product change was needed. Added three regression cases, each passed 1/1, with unchanged company asset/GL/audit counts for rejected requests and exactly one audit increment for the winning edit. The failure response carries traceId without internal exception text. Final SYS approval still needs transaction-level source and account revalidation; no posting claim is made here.
