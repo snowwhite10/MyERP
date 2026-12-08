@@ -6,7 +6,7 @@
     "currentModule":  "FI",
     "currentWorkUnit":  "WU-FI-012a2",
     "lastCompletedWorkUnit":  "WU-BI-003a2a",
-    "nextAction":  "續 WU-FI-012a2：取得來源指紋、SYS 回應守衛與 FixedAssetPostingRequestFactory 純請求建構器已交付，尚未接入交易。下一輪先寫真實 SQL 紅燈，建立受權送審／撤回入口並接 FixedAssetApprovalStateGuard；建立 FA handler，在 SYS 最終核准交易內鎖卡、重驗版本／MD 類別／FI 映射與兩科目／Open 期間，利用純請求建構器及 IGlJoinedPostingService 借資產貸清算，保存 Posted、FI 永久來源與 audit，任一拒絕整筆回滾。GL mapping version source 必須接 FI 資產映射，且零步審批須同交易過帳；接續驗 AP、重放、競態與故障回滾。既有 SD GROUP BY 全量失敗另循 backlog；SDK 10.0.301 恢復後跑正式全量，既有 deferred 不單獨補驗。",
+    "nextAction":  "續 WU-FI-012a2：上一輪七項變更已提交 568afa74；GL 資產類別映射版本來源及 SQL 1/1 已交付，但 FixedAssetPostingScope 尚未由交易設定。下一輪先寫真實 SQL 紅燈：受權送審／撤回資產卡，接 FixedAssetApprovalStateGuard；建立 FA 審批 handler，在 SYS 最終核准交易內鎖卡、重驗版本／MD 類別／FI 映射與兩科目／Open 期間，設定 FixedAssetPostingScope.AssetClassId，使用 FixedAssetPostingRequestFactory 與 IGlJoinedPostingService 借資產貸清算，保存 Posted、FI 永久來源與 audit，拒絕整筆回滾；零步審批須同交易過帳。接續驗 AP、重放、競態與故障回滾。既有 SD GROUP BY 全量失敗另循 backlog；SDK 10.0.301 恢復後跑正式全量，deferred 不單獨補驗。",
     "modules":  {
                     "SYS":  "DONE",
                     "MD":  "DONE",
@@ -424,5 +424,5 @@
                      "consecutiveRoundsWithoutIdea":  0
                  },
     "lastSuccessfulPush":  "2026-12-09T02:49:13+08:00",
-    "updatedAt":  "2026-12-09T02:55:19+08:00"
+    "updatedAt":  "2026-12-09T06:59:54+08:00"
 }

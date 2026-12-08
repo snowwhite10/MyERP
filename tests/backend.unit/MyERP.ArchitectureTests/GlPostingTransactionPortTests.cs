@@ -79,12 +79,27 @@ public sealed class GlPostingTransactionPortTests
                 (typeof(SalesCollectionAccountMapStore), ServiceLifetime.Scoped),
                 (typeof(CollectionWriteOffMappingVersionSource), ServiceLifetime.Scoped),
                 (typeof(OtherPaymentMappingVersionSource), ServiceLifetime.Scoped),
+                (typeof(FixedAssetMappingVersionSource), ServiceLifetime.Scoped),
             });
 
         await using var provider = Provider(3);
         await using var scope = provider.CreateAsyncScope();
         scope.ServiceProvider.GetRequiredService<IGlPostingService>().Should().BeOfType<GlPostingService>();
         scope.ServiceProvider.GetRequiredService<IGlPostingTransactionPort>().Should().BeOfType<GlPostingTransactionPort>();
+    }
+
+    [Fact]
+    public async Task AssetMappingVersionRequiresAnExplicitCurrentCompanyAssetClass()
+    {
+        await using var provider = Provider(3);
+        await using var scope = provider.CreateAsyncScope();
+        var versions = scope.ServiceProvider.GetRequiredService<IEnumerable<IGlPostingMappingVersionSource>>();
+        var source = versions.Single(x => x is FixedAssetMappingVersionSource);
+        var identity = new GlPostingSource(3, "FI", FixedAssetAcquisitionSource.AcquisitionType, 51, 4, new string('A', 64));
+        GlPostingMappingVersionRules.Select(versions, identity).Should().BeSameAs(source);
+        (await source.ReadCurrentVersionAsync(3, TestContext.Current.CancellationToken)).Should().Be(0);
+        scope.ServiceProvider.GetRequiredService<FixedAssetPostingScope>().AssetClassId = 7;
+        (await source.ReadCurrentVersionAsync(4, TestContext.Current.CancellationToken)).Should().Be(0);
     }
 
     [Theory]

@@ -47,6 +47,8 @@ public sealed class FinanceModule : IErpModule
         services.AddScoped<IGlPostingTransactionPort, GlPostingTransactionPort>();
         services.AddScoped<IGlPostingService, GlPostingService>();
         services.AddScoped<IGlJoinedPostingService, GlJoinedPostingService>();
+        services.AddScoped<FixedAssetPostingScope>();
+        services.AddScoped<IGlPostingMappingVersionSource, FixedAssetMappingVersionSource>();
         services.AddScoped<ISalesInvoicePostingService, SalesInvoicePostingService>();
         // SD 發票科目映射正式來源（WU-FI-002a4a、ADR-109）：兩個介面同一型別、同一列、同一版本
         services.AddScoped<ISalesInvoiceAccountMapSource, SalesInvoiceAccountMapStore>();
