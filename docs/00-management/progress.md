@@ -1,5 +1,7 @@
 # 進度總覽
 
+- 2026-12-09T07:56:26+08:00 WU-FI-012a2 最終核准並行檢查點，仍 IN_PROGRESS：新增雙客戶端同版最終核准真實 HTTP／SQL 案例，一份 200、一份 `FI.ASSET.APPROVAL_STATE_CHANGED` 409／traceId；資產 Posted、SYS 審批 Approved v2、FI 永久來源一份、GL 借貸各 1000，拒絕重放 422 且 GL／audit 計數不變。定向 1/1、資本化 HTTP 專項 5/5、Debug 整合建置 0 警告／錯誤；唯一資源守衛 PASS（13.824／13.817／13.815 GiB）。測試初版錯估 audit 新增數量，依實際多實體稽核改為重放零增量；產品碼未改。期間關閉、映射變更、GL／audit 故障、AP 清算及逐表摘要未完成；既有 SD GROUP BY 與 FI_STMT_024 全量失敗未結清，SDK 10.0.301 未安裝。
+
 - 2026-12-09T07:46:41+08:00 WU-FI-012a2 多步審批驗收檢查點，仍 IN_PROGRESS：新增真實受權 HTTP／SQL 覆蓋兩步送審、撤回、重送、舊實例拒絕、首步零 GL、最終核准一份永久來源及兩行 GL、重放零新增、駁回零來源；MD 類別在最終核准前停用回 422／traceId，SYS 版本、FI 卡、來源、GL 與 audit 均不變，恢復後同版本成功。資本化專項 4/4、Architecture 2529/2529 通過，既有產品碼無須修改。全量後端 4600 通過／8 失敗：SD 報表 GROUP BY 七項、已 deferred 的 FI_STMT_024 測試資料觸發「posted FI collection receipt starts fully unapplied」一項；不宣稱全量通過。雙客戶端最終競態、期間關閉、映射變更、GL／audit 故障、AP 清算及逐表摘要仍待續；SDK 10.0.301 缺失，暫用 11 並已還原 global.json。
 
 - 2026-12-09T07:22:04+08:00 WU-FI-012a2 SYS caller 檢查點，仍 IN_PROGRESS：`FA.ASSET.SUBMIT` 受權送審／撤回、同實例最終回呼與呼叫方交易接入；migration 保存正數 SYS 審批實例。守衛先編譯紅後綠，Architecture 全量通過，固定資產 HTTP 整類回歸 exit 0；真實 SQL／HTTP 零步核准 Posted＋永久來源＋GL 兩行及舊版 409，缺映射 422／traceId 且 FI/SYS/GL 回滾。正式 myerp migration Up，SDK 11 關閉分析器建置 0 警告／錯誤。多步最終核准／拒絕、撤回、並行、期間關閉、MD 競態、AP 與故障注入仍待驗；既有 SD GROUP BY 全量失敗另循 backlog。
