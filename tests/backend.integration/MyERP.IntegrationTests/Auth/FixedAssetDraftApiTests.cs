@@ -77,6 +77,67 @@ public sealed class FixedAssetDraftApiTests(TestDatabase database) : IAsyncLifet
     }
 
     [Fact]
+    public async Task FI_FA_MAP_HTTP_PermissionClassAndAccountRejectionsLeaveMapAndGlUntouched()
+    {
+        var company = await CreateCompanyAsync();
+        var foreignCompany = await CreateCompanyAsync();
+        var assetClass = await CreateClassAsync(company);
+        var foreignClass = await CreateClassAsync(foreignCompany);
+        var (assetAccount, clearingAccount) = await CreateMappingAccountsAsync(company);
+        var (foreignAccount, _) = await CreateMappingAccountsAsync(foreignCompany);
+        var viewRole = await CreateRoleAsync(FixedAssetAccountMapService.ViewPermission);
+        var editRole = await CreateRoleAsync(FixedAssetAccountMapService.EditPermission);
+        var (viewerId, viewer) = await CreateUserAsync();
+        var (editorId, editor) = await CreateUserAsync();
+        await AssignAsync(viewerId, company, viewRole);
+        await AssignAsync(editorId, company, editRole);
+        using var client = factory.CreateClient();
+        var path = "/api/v1/fa/asset-account-maps/" + assetClass;
+        var input = new { version = 0, assetAccountId = assetAccount, clearingAccountId = clearingAccount };
+        var before = await CountsAsync(company);
+
+        Assert.Equal(HttpStatusCode.Unauthorized,
+            (await SendAsync(client, HttpMethod.Get, path, null, company)).StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden,
+            (await SendAsync(client, HttpMethod.Put, path, viewer, company, input)).StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden,
+            (await SendAsync(client, HttpMethod.Get, path, editor, company)).StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden,
+            (await SendAsync(client, HttpMethod.Get, path, viewer, foreignCompany)).StatusCode);
+
+        using var hidden = await SendAsync(client, HttpMethod.Put,
+            "/api/v1/fa/asset-account-maps/" + foreignClass, editor, company, input);
+        Assert.Equal(HttpStatusCode.NotFound, hidden.StatusCode);
+        Assert.Equal("FI.ASSET_MAP.CLASS_NOT_FOUND", (await AssertTraceAsync(hidden)).GetProperty("errorCode").GetString());
+
+        await SetClassStateAsync(assetClass, false, false);
+        using var inactiveClass = await SendAsync(client, HttpMethod.Put, path, editor, company, input);
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, inactiveClass.StatusCode);
+        Assert.Equal("FI.ASSET_MAP.CLASS_INACTIVE",
+            (await AssertTraceAsync(inactiveClass)).GetProperty("errorCode").GetString());
+        await SetClassStateAsync(assetClass, true, false);
+
+        foreach (var (accountId, reason) in new[]
+        {
+            (foreignAccount, "AssetAccountMissing"),
+            (assetAccount + 999999, "AssetAccountMissing")
+        })
+        {
+            using var rejected = await SendAsync(client, HttpMethod.Put, path, editor, company,
+                new { version = 0, assetAccountId = accountId, clearingAccountId = clearingAccount });
+            Assert.Equal(HttpStatusCode.UnprocessableEntity, rejected.StatusCode);
+            var problem = await AssertTraceAsync(rejected);
+            Assert.Equal("FI.ASSET_MAP.ACCOUNT_INVALID", problem.GetProperty("errorCode").GetString());
+            Assert.Equal(reason, problem.GetProperty("reason").GetString());
+        }
+
+        using var empty = await SendAsync(client, HttpMethod.Get, path, viewer, company);
+        Assert.Equal(HttpStatusCode.OK, empty.StatusCode);
+        Assert.False((await ReadAsync(empty)).GetProperty("configured").GetBoolean());
+        Assert.Equal(before, await CountsAsync(company));
+    }
+
+    [Fact]
     public async Task FI_FA_DRAFT_HTTP_AuthorizedBoundaryKeepsRejectedWritesOutOfAssetGlAndAudit()
     {
         var company = await CreateCompanyAsync();

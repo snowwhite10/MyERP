@@ -1,5 +1,9 @@
 # FI optimization log
 
+## 2026-12-09T02:11:23+08:00 — WU-FI-012a2 account map rejection checkpoint
+
+Reviewed the MD public account lookup and FI mapping write boundary. The real SQL/HTTP case first expected a foreign-company account reason, then showed that MD intentionally hides it as a missing account; the test now asserts the public result. Anonymous, split permissions, foreign class, inactive class and missing/foreign account rejections leave the map unconfigured and company asset/GL/audit counts unchanged. Targeted integration 1/1 passed after that correction; Debug integration build had zero warnings and errors. No product change was necessary. Input 400, injected 500, other account states, simultaneous map writers and final approval posting remain open.
+
 ## 2026-12-09T02:04:37+08:00 — WU-FI-012a2 account map HTTP verification checkpoint
 
 Reviewed the saved mapping's version path against BR-FI-094a. The authorized real SQL/HTTP case confirmed version-zero creation, an identical PUT preserving the version, and stale PUT returning the named 409 with traceId. Reread and company GL count remained unchanged. No product change was needed for these paths. Build was zero-warning; targeted integration 1/1 passed. The direct xUnit executable was used because SDK 10.0.301 is unavailable and SDK 11 does not accept this project's MTP `dotnet test --project` arguments. Permissions, invalid related records, simultaneous writers and injected failure are still unverified.
