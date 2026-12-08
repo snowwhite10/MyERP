@@ -121,6 +121,208 @@ public sealed class FixedAssetDraftApiTests(TestDatabase database) : IAsyncLifet
     }
 
     [Fact]
+    public async Task FI_FA_CAP_HTTP_TwoStepWithdrawResubmitAndFinalApprovalPostExactlyOnce()
+    {
+        var company = await CreateCompanyAsync();
+        var assetClass = await CreateClassAsync(company);
+        var (assetAccount, clearingAccount) = await CreateMappingAccountsAsync(company);
+        await using (var scope = factory.Services.CreateAsyncScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<MyErpDbContext>();
+            await db.Database.ExecuteSqlRawAsync(
+                "INSERT dbo.fa_asset_account_map (company_id, asset_class_id, asset_account_id, clearing_account_id, created_at, created_by, version) VALUES ({0},{1},{2},{3},SYSUTCDATETIME(),1,1)",
+                [company, assetClass, assetAccount, clearingAccount], Ct);
+            await db.Database.ExecuteSqlRawAsync(
+                "INSERT dbo.gl_period (company_id,start_date,end_date,status,created_at,created_by,version) VALUES ({0},'2026-12-01','2026-12-31','Open',SYSUTCDATETIME(),1,1)",
+                [company], Ct);
+        }
+        var submitRole = await CreateRoleAsync(FixedAssetDraftService.CreatePermission,
+            FixedAssetDraftService.ViewPermission, FixedAssetSubmissionService.SubmitPermission);
+        var flowRole = await CreateRoleAsync(SystemPermissions.ApprovalFlowCreate);
+        var approveRole = await CreateRoleAsync(SystemPermissions.ApprovalProcess, SystemPermissions.ApprovalView);
+        var (submitterId, submitter) = await CreateUserAsync();
+        var (flowOwnerId, flowOwner) = await CreateUserAsync();
+        var (approverId, approver) = await CreateUserAsync();
+        await AssignAsync(submitterId, company, submitRole);
+        await AssignAsync(flowOwnerId, company, flowRole);
+        await AssignAsync(approverId, company, approveRole);
+        using var client = factory.CreateClient();
+        using var flow = await SendAsync(client, HttpMethod.Post, "/api/v1/sys/approval-flows", flowOwner, company,
+            new { documentType = "FA.ASSET", name = "Asset approval", allowSelfApproval = false,
+                steps = new object[]
+                {
+                    new { name = "First", approverType = "User", userId = approverId },
+                    new { name = "Final", approverType = "User", userId = approverId }
+                } });
+        Assert.Equal(HttpStatusCode.Created, flow.StatusCode);
+
+        using var created = await SendAsync(client, HttpMethod.Post, Path, submitter, company,
+            new { assetCode = "FA" + Guid.NewGuid().ToString("N")[..12].ToUpperInvariant(),
+                description = "Machine", assetClassId = assetClass, acquisitionDate = "2026-12-01",
+                inServiceDate = "2026-12-01", cost = 1000m, residual = 100m,
+                usefulLifeMonths = 12, sourceReference = "PO-1" });
+        Assert.Equal(HttpStatusCode.Created, created.StatusCode);
+        var draft = await ReadAsync(created);
+        var id = draft.GetProperty("id").GetInt64();
+        var version = draft.GetProperty("version").GetInt32();
+        var before = await CountsAsync(company);
+
+        using var firstSubmit = await SendAsync(client, HttpMethod.Post, $"{Path}/{id}/submit", submitter, company,
+            new { version });
+        Assert.Equal(HttpStatusCode.OK, firstSubmit.StatusCode);
+        var pending = await ReadAsync(firstSubmit);
+        Assert.Equal(1, pending.GetProperty("status").GetInt32());
+        var oldInstance = pending.GetProperty("approval").GetProperty("instanceId").GetInt64();
+        Assert.Equal(before.Gl, (await CountsAsync(company)).Gl);
+
+        using var withdrawn = await SendAsync(client, HttpMethod.Post, $"{Path}/{id}/withdraw", submitter, company,
+            new { version = pending.GetProperty("version").GetInt32() });
+        Assert.Equal(HttpStatusCode.OK, withdrawn.StatusCode);
+        var withdrawnState = await ReadAsync(withdrawn);
+        Assert.Equal(0, withdrawnState.GetProperty("status").GetInt32());
+        Assert.Equal("Cancelled", withdrawnState.GetProperty("approval").GetProperty("status").GetString());
+        using var staleDecision = await SendAsync(client, HttpMethod.Post,
+            $"/api/v1/sys/approvals/{oldInstance}/approve", approver, company, new { version = 1 });
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, staleDecision.StatusCode);
+        Assert.Equal(before.Gl, (await CountsAsync(company)).Gl);
+
+        using var resubmitted = await SendAsync(client, HttpMethod.Post, $"{Path}/{id}/submit", submitter, company,
+            new { version = withdrawnState.GetProperty("version").GetInt32() });
+        Assert.Equal(HttpStatusCode.OK, resubmitted.StatusCode);
+        var secondRound = await ReadAsync(resubmitted);
+        var instance = secondRound.GetProperty("approval").GetProperty("instanceId").GetInt64();
+        Assert.NotEqual(oldInstance, instance);
+        using var firstDecision = await SendAsync(client, HttpMethod.Post,
+            $"/api/v1/sys/approvals/{instance}/approve", approver, company, new { version = 1 });
+        Assert.Equal(HttpStatusCode.OK, firstDecision.StatusCode);
+        var afterFirst = await ReadAsync(firstDecision);
+        Assert.Equal("Pending", afterFirst.GetProperty("status").GetString());
+        Assert.Equal(2, afterFirst.GetProperty("currentStepNo").GetInt32());
+        Assert.Equal(before.Gl, (await CountsAsync(company)).Gl);
+
+        using var finalDecision = await SendAsync(client, HttpMethod.Post,
+            $"/api/v1/sys/approvals/{instance}/approve", approver, company, new { version = 2 });
+        Assert.Equal(HttpStatusCode.OK, finalDecision.StatusCode);
+        Assert.Equal("Approved", (await ReadAsync(finalDecision)).GetProperty("status").GetString());
+        using var reread = await SendAsync(client, HttpMethod.Get, $"{Path}/{id}", submitter, company);
+        Assert.Equal(4, (await ReadAsync(reread)).GetProperty("status").GetInt32());
+        await using var verifyScope = factory.Services.CreateAsyncScope();
+        var verify = verifyScope.ServiceProvider.GetRequiredService<MyErpDbContext>();
+        Assert.Equal(1, await verify.Database.SqlQueryRaw<int>(
+            "SELECT COUNT(*) AS [Value] FROM dbo.fa_acquisition_source WHERE company_id = {0} AND asset_id = {1}",
+            company, id).SingleAsync(Ct));
+        Assert.Equal(2, await verify.Database.SqlQueryRaw<int>(
+            "SELECT COUNT(*) AS [Value] FROM dbo.gl_journal_line WHERE company_id = {0} AND journal_id = (SELECT gl_journal_id FROM dbo.fa_acquisition_source WHERE company_id = {0} AND asset_id = {1})",
+            company, id).SingleAsync(Ct));
+        Assert.Equal(before.Gl + 1, (await CountsAsync(company)).Gl);
+        using var replay = await SendAsync(client, HttpMethod.Post,
+            $"/api/v1/sys/approvals/{instance}/approve", approver, company, new { version = 2 });
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, replay.StatusCode);
+        Assert.Equal(before.Gl + 1, (await CountsAsync(company)).Gl);
+
+        using var secondCreated = await SendAsync(client, HttpMethod.Post, Path, submitter, company,
+            new { assetCode = "FA" + Guid.NewGuid().ToString("N")[..12].ToUpperInvariant(),
+                description = "Rejected machine", assetClassId = assetClass, acquisitionDate = "2026-12-01",
+                inServiceDate = "2026-12-01", cost = 500m, residual = 50m,
+                usefulLifeMonths = 12, sourceReference = "PO-2" });
+        Assert.Equal(HttpStatusCode.Created, secondCreated.StatusCode);
+        var secondDraft = await ReadAsync(secondCreated);
+        var secondId = secondDraft.GetProperty("id").GetInt64();
+        using var secondSubmitted = await SendAsync(client, HttpMethod.Post, $"{Path}/{secondId}/submit", submitter,
+            company, new { version = secondDraft.GetProperty("version").GetInt32() });
+        Assert.Equal(HttpStatusCode.OK, secondSubmitted.StatusCode);
+        var secondPending = await ReadAsync(secondSubmitted);
+        var rejectedInstance = secondPending.GetProperty("approval").GetProperty("instanceId").GetInt64();
+        using var rejected = await SendAsync(client, HttpMethod.Post,
+            $"/api/v1/sys/approvals/{rejectedInstance}/reject", approver, company,
+            new { version = 1, comment = "Not approved" });
+        Assert.Equal(HttpStatusCode.OK, rejected.StatusCode);
+        Assert.Equal("Rejected", (await ReadAsync(rejected)).GetProperty("status").GetString());
+        using var rejectedCard = await SendAsync(client, HttpMethod.Get, $"{Path}/{secondId}", submitter, company);
+        Assert.Equal(2, (await ReadAsync(rejectedCard)).GetProperty("status").GetInt32());
+        Assert.Equal(before.Gl + 1, (await CountsAsync(company)).Gl);
+        Assert.Equal(0, await verify.Database.SqlQueryRaw<int>(
+            "SELECT COUNT(*) AS [Value] FROM dbo.fa_acquisition_source WHERE company_id = {0} AND asset_id = {1}",
+            company, secondId).SingleAsync(Ct));
+    }
+
+    [Fact]
+    public async Task FI_FA_CAP_HTTP_FinalDecisionWithInactiveClassRollsBackSysAndCanRetry()
+    {
+        var company = await CreateCompanyAsync();
+        var assetClass = await CreateClassAsync(company);
+        var (assetAccount, clearingAccount) = await CreateMappingAccountsAsync(company);
+        await using (var scope = factory.Services.CreateAsyncScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<MyErpDbContext>();
+            await db.Database.ExecuteSqlRawAsync(
+                "INSERT dbo.fa_asset_account_map (company_id, asset_class_id, asset_account_id, clearing_account_id, created_at, created_by, version) VALUES ({0},{1},{2},{3},SYSUTCDATETIME(),1,1)",
+                [company, assetClass, assetAccount, clearingAccount], Ct);
+            await db.Database.ExecuteSqlRawAsync(
+                "INSERT dbo.gl_period (company_id,start_date,end_date,status,created_at,created_by,version) VALUES ({0},'2026-12-01','2026-12-31','Open',SYSUTCDATETIME(),1,1)",
+                [company], Ct);
+        }
+        var submitRole = await CreateRoleAsync(FixedAssetDraftService.CreatePermission,
+            FixedAssetDraftService.ViewPermission, FixedAssetSubmissionService.SubmitPermission);
+        var flowRole = await CreateRoleAsync(SystemPermissions.ApprovalFlowCreate);
+        var approveRole = await CreateRoleAsync(SystemPermissions.ApprovalProcess, SystemPermissions.ApprovalView);
+        var (submitterId, submitter) = await CreateUserAsync();
+        var (flowOwnerId, flowOwner) = await CreateUserAsync();
+        var (approverId, approver) = await CreateUserAsync();
+        await AssignAsync(submitterId, company, submitRole);
+        await AssignAsync(flowOwnerId, company, flowRole);
+        await AssignAsync(approverId, company, approveRole);
+        using var client = factory.CreateClient();
+        using var flow = await SendAsync(client, HttpMethod.Post, "/api/v1/sys/approval-flows", flowOwner, company,
+            new { documentType = "FA.ASSET", name = "Asset approval", allowSelfApproval = false,
+                steps = new object[] { new { name = "Final", approverType = "User", userId = approverId } } });
+        Assert.Equal(HttpStatusCode.Created, flow.StatusCode);
+        using var created = await SendAsync(client, HttpMethod.Post, Path, submitter, company,
+            new { assetCode = "FA" + Guid.NewGuid().ToString("N")[..12].ToUpperInvariant(),
+                description = "Machine", assetClassId = assetClass, acquisitionDate = "2026-12-01",
+                inServiceDate = "2026-12-01", cost = 1000m, residual = 100m,
+                usefulLifeMonths = 12, sourceReference = "PO-1" });
+        Assert.Equal(HttpStatusCode.Created, created.StatusCode);
+        var draft = await ReadAsync(created);
+        var id = draft.GetProperty("id").GetInt64();
+        using var submitted = await SendAsync(client, HttpMethod.Post, $"{Path}/{id}/submit", submitter, company,
+            new { version = draft.GetProperty("version").GetInt32() });
+        Assert.Equal(HttpStatusCode.OK, submitted.StatusCode);
+        var pending = await ReadAsync(submitted);
+        var instance = pending.GetProperty("approval").GetProperty("instanceId").GetInt64();
+        var before = await CountsAsync(company);
+
+        await SetClassStateAsync(assetClass, false, false);
+        using var failed = await SendAsync(client, HttpMethod.Post,
+            $"/api/v1/sys/approvals/{instance}/approve", approver, company, new { version = 1 });
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, failed.StatusCode);
+        Assert.Equal(FixedAssetApprovalPosting.ClassInvalid,
+            (await AssertTraceAsync(failed)).GetProperty("errorCode").GetString());
+        using var saved = await SendAsync(client, HttpMethod.Get, $"{Path}/{id}", submitter, company);
+        Assert.Equal(1, (await ReadAsync(saved)).GetProperty("status").GetInt32());
+        using var decision = await SendAsync(client, HttpMethod.Get,
+            $"/api/v1/sys/approvals/{instance}", approver, company);
+        var savedDecision = await ReadAsync(decision);
+        Assert.Equal("Pending", savedDecision.GetProperty("status").GetString());
+        Assert.Equal(1, savedDecision.GetProperty("version").GetInt32());
+        Assert.Equal(before, await CountsAsync(company));
+        await using (var scope = factory.Services.CreateAsyncScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<MyErpDbContext>();
+            Assert.Equal(0, await db.Database.SqlQueryRaw<int>(
+                "SELECT COUNT(*) AS [Value] FROM dbo.fa_acquisition_source WHERE company_id = {0} AND asset_id = {1}",
+                company, id).SingleAsync(Ct));
+        }
+
+        await SetClassStateAsync(assetClass, true, false);
+        using var retried = await SendAsync(client, HttpMethod.Post,
+            $"/api/v1/sys/approvals/{instance}/approve", approver, company, new { version = 1 });
+        Assert.Equal(HttpStatusCode.OK, retried.StatusCode);
+        Assert.Equal("Approved", (await ReadAsync(retried)).GetProperty("status").GetString());
+        Assert.Equal(before.Gl + 1, (await CountsAsync(company)).Gl);
+    }
+
+    [Fact]
     public async Task FI_FA_MAP_HTTP_CreateNoopAndStaleVersionKeepGlUnchanged()
     {
         var company = await CreateCompanyAsync();

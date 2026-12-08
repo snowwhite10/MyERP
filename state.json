@@ -6,7 +6,7 @@
     "currentModule":  "FI",
     "currentWorkUnit":  "WU-FI-012a2",
     "lastCompletedWorkUnit":  "WU-BI-003a2a",
-    "nextAction":  "續 WU-FI-012a2：SYS caller、送審／撤回、實例保存、零步過帳已接且兩案真實 HTTP／SQL 通過。下一輪先為配置多步 FA.ASSET 流程寫受權 HTTP 紅燈，驗 Pending 送審、撤回、重送、SYS 最終核准／駁回同交易，舊實例回呼 409；逐表斷言 FI 卡、永久來源、GL 兩行、審批與 audit 同提交或全回滾。再驗雙客戶端競態、關閉期間、MD 停用、映射變更、GL／audit 故障與 AP 清算；完成前不得結清資本化。既有 SD GROUP BY 全量失敗另循 backlog；SDK 10.0.301 恢復後跑正式全量，deferred 不單獨補驗。",
+    "nextAction":  "續 WU-FI-012a2：已驗零步及配置兩步送審／撤回／重送、舊實例拒絕、最終核准／駁回、MD 類別停用原子回滾；資本化 HTTP／SQL 4/4。下一輪先寫雙客戶端同版最終核准競態真實 HTTP 紅燈，逐表核對資產卡、永久來源、GL 分錄、審批與 audit；再驗期間關閉、映射變更、GL／audit 故障及 AP 清算。未完成不得結清。全量後端 4600/4608：既有 SD GROUP BY 七項失敗、已 deferred FI_STMT_024 測試資料約束一項；不得宣稱全量通過，deferred 不單獨挑驗。SDK 10.0.301 恢復後重跑正式全量。",
     "modules":  {
                     "SYS":  "DONE",
                     "MD":  "DONE",
@@ -192,7 +192,7 @@
                                       "commands":  [
                                                        "dotnet test --project tests/backend.integration/MyERP.IntegrationTests/MyERP.IntegrationTests.csproj --filter-method \u0027*FI_STMT_024*\u0027 --max-threads 2"
                                                    ],
-                                      "remaining":  "FI 模組收尾或人手指定時按資源規則補驗 FI-STMT-024，核對 2,205 個不同應收分配行、峰值、參數上限、耗時及失敗原子性；不得單獨挑為下一輪工作單元。",
+                                      "remaining":  "2026-12-09T07:47:48+08:00 全量回歸曾執行此案，但在 FiStatementStoreTests.cs:88 建立測試資料時因 posted FI collection receipt starts fully unapplied 約束而失敗，尚未到 2,205 行效能斷言。FI 模組收尾或人手指定時，先按 diagnosing-bugs 建立定向紅燈並修測試資料或產品缺陷，再核對 2,205 行、峰值、參數上限、耗時及原子性；不得單獨挑下一輪工作單元。",
                                       "branch":  "main",
                                       "deferredAt":  "2026-12-04T11:59:11+08:00"
                                   },
@@ -424,5 +424,5 @@
                      "consecutiveRoundsWithoutIdea":  0
                  },
     "lastSuccessfulPush":  "2026-12-09T07:23:40+08:00",
-    "updatedAt":  "2026-12-09T07:23:40+08:00"
+    "updatedAt":  "2026-12-09T07:47:48+08:00"
 }
