@@ -2938,7 +2938,7 @@ FI-STMT-008 checkpoint (2026-12-04T17:03:51+08:00): new real HTTP/SQL case cover
 | ID | 類別 | 情境 | 層級 | 需求 | 結果 |
 |---|---|---|---|---|---|
 | FI-FA-DRAFT-HTTP-001 | 正常 | 受權建立、讀取與編輯 Draft；保存值與回應一致，GL 與 audit 以外寫入按規格核對。 | I | REQ_F4116.14.1 | 真實 HTTP 建立／讀取／編輯及資產、GL、audit 計數 1/1 PASS；其他欄位與來源仍待驗 |
-| FI-FA-DRAFT-HTTP-002 | 邊界 | GET 零 ID 回具名 400；建立／編輯空白、長度、金額精度及日期越界拒絕。 | U,I | REQ_F4116.14.1 | GET 零 ID 及建立零成本真實 HTTP 400 含具名欄位；長度、精度與日期 HTTP 待驗 |
+| FI-FA-DRAFT-HTTP-002 | 邊界 | GET 零 ID 回具名 400；建立／編輯空白、長度、金額精度及日期越界拒絕。 | U,I | REQ_F4116.14.1 | GET 零 ID、建立零成本及七種建立邊界真實 HTTP 400 含具名欄位，拒絕後資產／GL／audit 計數不變；代碼 31、描述 201、成本／殘值精度、服役日早於取得日、壽命 601、來源參照 101，整類 5/5 PASS；編輯及缺失／畸形日期 HTTP 待驗 |
 | FI-FA-DRAFT-HTTP-003 | 重複／衝突 | 重複或軟刪代碼、舊版本與雙連線修改只容許合規結果。 | I | REQ_F4116.14.1 | 真實 HTTP 重複及軟刪代碼均回具名 409（軟刪案含 traceId）、舊版本 409、改代碼 422；雙客戶端同版本 PUT 只一份 200，另一份 `409 COMMON.CONCURRENCY.CONFLICT` 含 traceId；重讀版本只增一次、內容等於勝出回應、audit 只增一筆、GL 不變。整類 4/4 PASS |
 | FI-FA-DRAFT-HTTP-004 | 部分結果／檔案 | 單筆 Draft API 無批次與檔案輸入。 | — | REQ_F4116.14.1 | 不適用 |
 | FI-FA-DRAFT-HTTP-005 | 權限／關聯 | 匿名、無 grant、跨公司、停用／已刪類別分別拒絕；拒絕後資料、GL、audit 不變。 | I | REQ_F4116.14.1 | 真實 HTTP 匿名 401、分權限與跨公司 403、缺卡 404；停用／已刪類別建立均回具名 `assetClassId` 400；拒絕後資產／GL／audit 計數不變，2/2 PASS |

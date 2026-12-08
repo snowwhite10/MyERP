@@ -267,6 +267,41 @@ public sealed class FixedAssetDraftApiTests(TestDatabase database) : IAsyncLifet
         Assert.Equal(before.Audit + 1, after.Audit);
     }
 
+    [Fact]
+    public async Task FI_FA_DRAFT_HTTP_InvalidLengthsScaleAndDateNameFieldsWithoutWriting()
+    {
+        var company = await CreateCompanyAsync();
+        var assetClass = await CreateClassAsync(company);
+        var role = await CreateRoleAsync(FixedAssetDraftService.CreatePermission);
+        var (userId, token) = await CreateUserAsync();
+        await AssignAsync(userId, company, role);
+        using var client = factory.CreateClient();
+        var draft = new { assetCode = "FA" + Guid.NewGuid().ToString("N")[..12].ToUpperInvariant(),
+            description = "Machine", assetClassId = assetClass, acquisitionDate = "2026-12-01",
+            inServiceDate = "2026-12-01", cost = 1000m, residual = 100m,
+            usefulLifeMonths = 12, sourceReference = "PO-1" };
+        var before = await CountsAsync(company);
+
+        var cases = new (object Body, string Field)[]
+        {
+            (draft with { assetCode = new string('A', 31) }, "assetCode"),
+            (draft with { description = new string('M', 201) }, "description"),
+            (draft with { cost = 1000.001m }, "cost"),
+            (draft with { residual = 100.001m }, "residual"),
+            (draft with { inServiceDate = "2026-11-30" }, "inServiceDate"),
+            (draft with { usefulLifeMonths = 601 }, "usefulLifeMonths"),
+            (draft with { sourceReference = new string('P', 101) }, "sourceReference")
+        };
+        foreach (var (body, field) in cases)
+        {
+            using var response = await SendAsync(client, HttpMethod.Post, Path, token, company, body);
+            Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+            var problem = await AssertTraceAsync(response);
+            Assert.True(problem.GetProperty("errors").TryGetProperty(field, out _), field);
+            Assert.Equal(before, await CountsAsync(company));
+        }
+    }
+
     private sealed class FailAssetRead : DbCommandInterceptor
     {
         public bool Armed { get; set; }

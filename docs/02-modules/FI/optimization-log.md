@@ -1,5 +1,9 @@
 # FI optimization log
 
+## 2026-12-08T21:19:52+08:00 — WU-FI-012a2 Draft field boundary review
+
+Added authenticated real HTTP/SQL checks for seven invalid Draft fields. Every POST returns 400 with its own field name and traceId, without changing company asset, GL or audit counts. The existing validation rules already enforce the limits; no product code changed. Targeted test 1/1 and the Draft HTTP class 5/5 passed. SDK 10.0.301 remains unavailable; SDK 11 built the net10 tests with analyzers disabled. Mapping, acquisition source read, SYS approval and joined GL posting remain outstanding.
+
 ## 2026-12-08T21:13:42+08:00 — WU-FI-012a2 concurrent Draft edit review
 
 Added authenticated real HTTP/SQL coverage using two clients that submit the same saved version. One PUT succeeds, one returns `409 COMMON.CONCURRENCY.CONFLICT` with traceId; reload matches the winner, version and audit increase exactly once, and GL stays unchanged. The existing `UPDLOCK, HOLDLOCK` and version check required no product change. The first test expectation used the wrong common error code, then the corrected test and all four Draft HTTP cases passed. SDK 10.0.301 is still missing; SDK 11 built net10 with analyzers disabled, so full pinned-SDK verification remains open. Mapping, source lookup, final SYS approval and atomic GL posting remain outstanding.
