@@ -2943,7 +2943,7 @@ FI-STMT-008 checkpoint (2026-12-04T17:03:51+08:00): new real HTTP/SQL case cover
 | FI-FA-DRAFT-HTTP-004 | 部分結果／檔案 | 單筆 Draft API 無批次與檔案輸入。 | — | REQ_F4116.14.1 | 不適用 |
 | FI-FA-DRAFT-HTTP-005 | 權限／關聯 | 匿名、無 grant、跨公司、停用／已刪類別分別拒絕；拒絕後資料、GL、audit 不變。 | I | REQ_F4116.14.1 | 真實 HTTP 匿名 401、分權限與跨公司 403、缺卡 404；停用／已刪類別建立均回具名 `assetClassId` 400；拒絕後資產／GL／audit 計數不變，2/2 PASS |
 | FI-FA-DRAFT-HTTP-006 | 狀態 | Pending／Posted 不可編輯；軟刪 Draft 不可讀取／編輯，且無 GL 變更。 | I | REQ_F4116.14.1–2 | 真實 SQL 服務及真實 HTTP Pending／Posted 422、軟刪 Draft GET／PUT 404；拒絕後資產／GL／audit 計數不變，2/2 PASS |
-| FI-FA-DRAFT-HTTP-007 | 錯誤 | 400／409／422／500 含正確狀態、errorCode、traceId；前端逾時及斷網顯示可理解訊息。 | I,E | REQ_F4116.14.1 | 真實 HTTP 400／409／422 狀態及具名欄位／errorCode PASS；各狀態 traceId、500 故障注入及前端逾時／斷網待驗 |
+| FI-FA-DRAFT-HTTP-007 | 錯誤 | 400／409／422／500 含正確狀態、errorCode、traceId；前端逾時及斷網顯示可理解訊息。 | I,E | REQ_F4116.14.1 | 2026-12-08T21:06:19+08:00 真實 HTTP 400／404／409／422 均有 traceId；資產讀取故障注入 500 含 traceId、不洩漏內部例外，資產／GL／audit 計數不變，正常主機仍讀得原卡；定向整類 3/3 PASS。前端逾時／斷網待驗 |
 
 ### FI-FA-CLASS-UI（WU-FI-012a2，2026-12-08T04:36:40+08:00）
 

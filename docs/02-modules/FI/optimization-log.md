@@ -1406,3 +1406,7 @@ FI now registers a company-authorised acquisition Draft service and GET/POST/PUT
 # 2026-12-08T05:15:16+08:00 WU-FI-012a2 Draft HTTP boundary review
 
 The first real HTTP request returned named `baseCurrency` 400 because the fixture company had no MD base currency; the fixture now creates one, with no product change. The focused case passes 1/1 for Draft create/read/edit, separate grants, cross-company denial, zero ID, absent ID, duplicate/stale code, immutable code and Pending edit. It compares company-scoped asset, GL and audit counts after rejected calls, and checks an authorised edit adds audit without GL. Remaining HTTP cases include deleted/inactive class, Posted/deleted card, error trace IDs and forced 500. No production code changed.
+
+# 2026-12-08T21:06:19+08:00 WU-FI-012a2 Draft HTTP failure review
+
+Review found that the existing error-path tests asserted status and error fields but usually omitted traceId. Added assertions for 400/404/409/422 and a test-only EF reader fault on fa_asset. The fault host signs in with its own JWT key before arming the interceptor. Real HTTP/SQL 3/3 pass: 500 returns traceId without the injected exception text, asset/GL/audit counts stay unchanged, and the normal host rereads the saved card. No product code changed. Two-connection editing and final approval posting remain open.

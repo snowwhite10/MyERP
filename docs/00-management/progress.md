@@ -1,5 +1,7 @@
 # 進度總覽
 
+- 2026-12-08T21:06:19+08:00 WU-FI-012a2 Draft HTTP 錯誤檢查點，單元仍 IN_PROGRESS：補 400／404／409／422 全路徑 traceId 斷言，注入資產 SQL 讀取故障驗 500 traceId、回應不洩漏內部錯誤；拒絕後資產、GL、audit 計數不變，正常主機仍可讀原卡。真實 SQL／HTTP 整類 3/3；本輪唯一守衛 PASS（14.244／14.241／14.239 GiB）。目前鎖定 SDK 10.0.301 缺失，從暫存目錄用 SDK 11 關閉分析器定向執行，未改 global.json。下一輪續雙連線編輯，然後映射／來源查詢、SYS 最終審批同交易 GL 資本化與 AP／回滾／重放；既有 deferred 不單獨補驗。
+
 - 2026-12-08T21:00:46+08:00 WU-FI-012a2 軟刪代碼 HTTP 檢查點，單元仍 IN_PROGRESS：新增真實 SQL／受權 HTTP 回歸，軟刪 Draft 後同公司代碼仍回 `409 FI.ASSET.CODE_DUPLICATE` 且有 traceId；拒絕後公司資產、GL、audit 計數不變，定向 1/1。現有永久唯一索引與服務映射已符合需求，未改產品碼。守衛唯一一次 PASS（15.244／15.239／15.239 GiB）。目前 shell 仍缺鎖定 SDK 10.0.301，以 SDK 11 關閉分析器編譯 net10 測試；`global.json` 已還原。下一輪續各錯誤 traceId／500 注入、雙連線編輯，再做映射／來源與 SYS 最終審批同交易 GL 資本化；既有 deferred 不單獨補驗。
 
 - 2026-12-08T20:54:13+08:00 WU-FI-012a2 Draft HTTP 類別與狀態檢查點，單元仍 IN_PROGRESS：真實 SQL／受權 HTTP 整類 2/2，驗停用／已刪 MD 類別具名 400、Posted 編輯 422、軟刪 Draft 讀／改 404；每項拒絕後公司資產、GL、audit 計數不變。守衛唯一一次 PASS（13.194／13.205／13.208 GiB）。目前 shell 缺鎖定的 .NET SDK 10.0.301；暫以 SDK 11 關閉該版本新增分析器編譯，再用 net10 測試執行檔定向驗證，`global.json` 已還原。軟刪代碼重用、錯誤 traceId／500、雙連線編輯、FI 科目映射／來源查詢與 SYS 最終審批同交易 GL 資本化、AP／回滾／重放仍待做；既有 deferred 不單獨補驗。

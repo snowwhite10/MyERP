@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Data.Common;
 using System.Net;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
@@ -6,7 +7,9 @@ using System.Text.Json;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.AspNetCore.TestHost;
 using MyERP.IntegrationTests.Database;
 using MyERP.Modules.Finance.Application;
 using MyERP.Modules.MasterData.Application;
@@ -70,17 +73,17 @@ public sealed class FixedAssetDraftApiTests(TestDatabase database) : IAsyncLifet
 
         var invalidId = await SendAsync(client, HttpMethod.Get, Path + "/0", viewer, company);
         Assert.Equal(HttpStatusCode.BadRequest, invalidId.StatusCode);
-        Assert.True((await ReadAsync(invalidId)).GetProperty("errors").TryGetProperty("id", out _));
+        Assert.True((await AssertTraceAsync(invalidId)).GetProperty("errors").TryGetProperty("id", out _));
         var missing = await SendAsync(client, HttpMethod.Get, Path + "/" + (id + 999999), viewer, company);
         Assert.Equal(HttpStatusCode.NotFound, missing.StatusCode);
-        Assert.Equal(FixedAssetDraftService.NotFoundCode, (await ReadAsync(missing)).GetProperty("errorCode").GetString());
+        Assert.Equal(FixedAssetDraftService.NotFoundCode, (await AssertTraceAsync(missing)).GetProperty("errorCode").GetString());
         var duplicate = await SendAsync(client, HttpMethod.Post, Path, writer, company, draft);
         Assert.Equal(HttpStatusCode.Conflict, duplicate.StatusCode);
-        Assert.Equal(FixedAssetDraftService.DuplicateCode, (await ReadAsync(duplicate)).GetProperty("errorCode").GetString());
+        Assert.Equal(FixedAssetDraftService.DuplicateCode, (await AssertTraceAsync(duplicate)).GetProperty("errorCode").GetString());
         var invalid = await SendAsync(client, HttpMethod.Post, Path, writer, company,
             draft with { cost = 0m, assetCode = code + "X" });
         Assert.Equal(HttpStatusCode.BadRequest, invalid.StatusCode);
-        Assert.True((await ReadAsync(invalid)).GetProperty("errors").TryGetProperty("cost", out _));
+        Assert.True((await AssertTraceAsync(invalid)).GetProperty("errors").TryGetProperty("cost", out _));
         Assert.Equal(afterCreate, await CountsAsync(company));
 
         var edited = await SendAsync(client, HttpMethod.Put, Path + "/" + id, writer, company,
@@ -96,17 +99,18 @@ public sealed class FixedAssetDraftApiTests(TestDatabase database) : IAsyncLifet
         var stale = await SendAsync(client, HttpMethod.Put, Path + "/" + id, writer, company,
             new { version, draft });
         Assert.Equal(HttpStatusCode.Conflict, stale.StatusCode);
+        await AssertTraceAsync(stale);
         var immutable = await SendAsync(client, HttpMethod.Put, Path + "/" + id, writer, company,
             new { version = editedCard.GetProperty("version").GetInt32(), draft = draft with { assetCode = code + "X" } });
         Assert.Equal(HttpStatusCode.UnprocessableEntity, immutable.StatusCode);
-        Assert.Equal("FI.ASSET.CODE_IMMUTABLE", (await ReadAsync(immutable)).GetProperty("errorCode").GetString());
+        Assert.Equal("FI.ASSET.CODE_IMMUTABLE", (await AssertTraceAsync(immutable)).GetProperty("errorCode").GetString());
         Assert.Equal(afterEdit, await CountsAsync(company));
 
         await SetStatusAsync(id, "Pending");
         var pending = await SendAsync(client, HttpMethod.Put, Path + "/" + id, writer, company,
             new { version = editedCard.GetProperty("version").GetInt32(), draft });
         Assert.Equal(HttpStatusCode.UnprocessableEntity, pending.StatusCode);
-        Assert.Equal(FixedAssetDraftService.InvalidStatusCode, (await ReadAsync(pending)).GetProperty("errorCode").GetString());
+        Assert.Equal(FixedAssetDraftService.InvalidStatusCode, (await AssertTraceAsync(pending)).GetProperty("errorCode").GetString());
         Assert.Equal(afterEdit, await CountsAsync(company));
     }
 
@@ -135,14 +139,14 @@ public sealed class FixedAssetDraftApiTests(TestDatabase database) : IAsyncLifet
         var inactive = await SendAsync(client, HttpMethod.Post, Path, token, company,
             draft with { assetCode = draft.assetCode + "I" });
         Assert.Equal(HttpStatusCode.BadRequest, inactive.StatusCode);
-        Assert.True((await ReadAsync(inactive)).GetProperty("errors").TryGetProperty("assetClassId", out _));
+        Assert.True((await AssertTraceAsync(inactive)).GetProperty("errors").TryGetProperty("assetClassId", out _));
         Assert.Equal(initial, await CountsAsync(company));
 
         await SetClassStateAsync(assetClass, true, true);
         var deletedClass = await SendAsync(client, HttpMethod.Post, Path, token, company,
             draft with { assetCode = draft.assetCode + "D" });
         Assert.Equal(HttpStatusCode.BadRequest, deletedClass.StatusCode);
-        Assert.True((await ReadAsync(deletedClass)).GetProperty("errors").TryGetProperty("assetClassId", out _));
+        Assert.True((await AssertTraceAsync(deletedClass)).GetProperty("errors").TryGetProperty("assetClassId", out _));
         Assert.Equal(initial, await CountsAsync(company));
 
         await SetStatusAsync(id, "Posted");
@@ -150,16 +154,18 @@ public sealed class FixedAssetDraftApiTests(TestDatabase database) : IAsyncLifet
             new { version, draft });
         Assert.Equal(HttpStatusCode.UnprocessableEntity, posted.StatusCode);
         Assert.Equal(FixedAssetDraftService.InvalidStatusCode,
-            (await ReadAsync(posted)).GetProperty("errorCode").GetString());
+            (await AssertTraceAsync(posted)).GetProperty("errorCode").GetString());
         Assert.Equal(initial, await CountsAsync(company));
 
         await SetStatusAsync(id, "Draft");
         await SoftDeleteAsync(id);
         var hidden = await SendAsync(client, HttpMethod.Get, Path + "/" + id, token, company);
         Assert.Equal(HttpStatusCode.NotFound, hidden.StatusCode);
+        await AssertTraceAsync(hidden);
         var editDeleted = await SendAsync(client, HttpMethod.Put, Path + "/" + id, token, company,
             new { version, draft });
         Assert.Equal(HttpStatusCode.NotFound, editDeleted.StatusCode);
+        await AssertTraceAsync(editDeleted);
         Assert.Equal(initial, await CountsAsync(company));
 
         await SetClassStateAsync(assetClass, true, false);
@@ -169,6 +175,74 @@ public sealed class FixedAssetDraftApiTests(TestDatabase database) : IAsyncLifet
         Assert.Equal(FixedAssetDraftService.DuplicateCode, conflict.GetProperty("errorCode").GetString());
         Assert.False(string.IsNullOrWhiteSpace(conflict.GetProperty("traceId").GetString()));
         Assert.Equal(initial, await CountsAsync(company));
+    }
+
+    [Fact]
+    public async Task FI_FA_DRAFT_HTTP_UnexpectedAssetReadFailureReturnsTraceWithoutWriting()
+    {
+        var company = await CreateCompanyAsync();
+        var assetClass = await CreateClassAsync(company);
+        var role = await CreateRoleAsync(FixedAssetDraftService.ViewPermission, FixedAssetDraftService.CreatePermission);
+        var (userId, token) = await CreateUserAsync();
+        await AssignAsync(userId, company, role);
+        using var client = factory.CreateClient();
+        var draft = new { assetCode = "FA" + Guid.NewGuid().ToString("N")[..12].ToUpperInvariant(),
+            description = "Machine", assetClassId = assetClass, acquisitionDate = "2026-12-01",
+            inServiceDate = "2026-12-01", cost = 1000m, residual = 100m,
+            usefulLifeMonths = 12, sourceReference = "PO-1" };
+        var created = await SendAsync(client, HttpMethod.Post, Path, token, company, draft);
+        Assert.Equal(HttpStatusCode.Created, created.StatusCode);
+        var id = (await ReadAsync(created)).GetProperty("id").GetInt64();
+        var before = await CountsAsync(company);
+
+        var fault = new FailAssetRead();
+        await using var brokenFactory = factory.WithWebHostBuilder(builder => builder.ConfigureTestServices(services =>
+            services.AddDbContext<MyErpDbContext>((_, options) => options.AddInterceptors(fault))));
+        using var brokenClient = brokenFactory.CreateClient();
+        await using var brokenScope = brokenFactory.Services.CreateAsyncScope();
+        var username = await brokenScope.ServiceProvider.GetRequiredService<MyErpDbContext>()
+            .Set<MyERP.Modules.System.Domain.SystemUser>().Where(x => x.Id == userId)
+            .Select(x => x.Username).SingleAsync(Ct);
+        var challenge = await brokenScope.ServiceProvider.GetRequiredService<CaptchaService>().CreateAsync(Ct);
+        var login = await brokenClient.PostAsJsonAsync("/api/v1/sys/auth/login",
+            new { username, password = Password, captchaId = challenge.Id, captchaCode = challenge.Code }, Ct);
+        Assert.Equal(HttpStatusCode.OK, login.StatusCode);
+        var brokenToken = (await ReadAsync(login)).GetProperty("accessToken").GetString();
+        fault.Armed = true;
+        var failed = await SendAsync(brokenClient, HttpMethod.Get, Path + "/" + id, brokenToken, company);
+        Assert.Equal(HttpStatusCode.InternalServerError, failed.StatusCode);
+        await AssertTraceAsync(failed);
+        Assert.DoesNotContain("simulated asset read fault", await failed.Content.ReadAsStringAsync(Ct), StringComparison.Ordinal);
+        Assert.True(fault.Triggered);
+        Assert.Equal(before, await CountsAsync(company));
+        var after = await SendAsync(client, HttpMethod.Get, Path + "/" + id, token, company);
+        Assert.Equal(HttpStatusCode.OK, after.StatusCode);
+        Assert.Equal(draft.assetCode, (await ReadAsync(after)).GetProperty("assetCode").GetString());
+    }
+
+    private sealed class FailAssetRead : DbCommandInterceptor
+    {
+        public bool Armed { get; set; }
+        public bool Triggered { get; private set; }
+
+        public override ValueTask<InterceptionResult<DbDataReader>> ReaderExecutingAsync(
+            DbCommand command, CommandEventData eventData, InterceptionResult<DbDataReader> result,
+            CancellationToken cancellationToken = default)
+        {
+            if (Armed && command.CommandText.Contains("fa_asset", StringComparison.OrdinalIgnoreCase))
+            {
+                Triggered = true;
+                throw new InvalidOperationException("simulated asset read fault");
+            }
+            return base.ReaderExecutingAsync(command, eventData, result, cancellationToken);
+        }
+    }
+
+    private static async Task<JsonElement> AssertTraceAsync(HttpResponseMessage response)
+    {
+        var body = await ReadAsync(response);
+        Assert.False(string.IsNullOrWhiteSpace(body.GetProperty("traceId").GetString()));
+        return body;
     }
 
     private async Task<(int Asset, int Gl, int Audit)> CountsAsync(long company)
