@@ -409,7 +409,7 @@ WU-FI-009a2 Posted HTTP acceptance (2026-12-04T17:03:51+08:00): FI-STMT-008 exer
 
 | Method | Route | Permission | Contract |
 |---|---|---|---|
-| GET | `/api/v1/fa/assets/{id}` | `FA.ASSET.VIEW` | Current-company card fields, Draft status and version; inaccessible or deleted ID returns 404. |
+| GET | `/api/v1/fa/assets/{id}` | `FA.ASSET.VIEW` | Current-company card fields, status and version; Posted/Disposed cards include `posting` (`journalId`, `businessDate`, `amount`, `sourceVersion`) only when immutable FI acquisition source and committed GL source key agree. Draft and inaccessible/deleted cards reveal no posting. |
 | POST | `/api/v1/fa/assets` | `FA.ASSET.CREATE` | Acquisition fields only; returns 201 Draft and Location. Company, base currency, status and audit are server-derived. |
 | PUT | `/api/v1/fa/assets/{id}` | `FA.ASSET.EDIT` | Body `{version,draft:{assetCode,description,assetClassId,acquisitionDate,inServiceDate,cost,residual,usefulLifeMonths,sourceReference}}`; Draft/Rejected only. Code stays permanent. |
 

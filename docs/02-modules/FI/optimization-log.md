@@ -1418,3 +1418,8 @@ The first real HTTP request returned named `baseCurrency` 400 because the fixtur
 # 2026-12-08T21:06:19+08:00 WU-FI-012a2 Draft HTTP failure review
 
 Review found that the existing error-path tests asserted status and error fields but usually omitted traceId. Added assertions for 400/404/409/422 and a test-only EF reader fault on fa_asset. The fault host signs in with its own JWT key before arming the interceptor. Real HTTP/SQL 3/3 pass: 500 returns traceId without the injected exception text, asset/GL/audit counts stay unchanged, and the normal host rereads the saved card. No product code changed. Two-connection editing and final approval posting remain open.
+# 2026-12-08T21:28:52+08:00 WU-FI-012a2 取得來源唯讀查詢
+
+- 問題：已過帳資產的詳情原先只含卡片欄位，無法核對取得來源與 GL 傳票。
+- 修改：只對 Posted／Disposed 查詢公司範圍內的永久取得來源、Posted 傳票與 GL 來源鍵，核對模組、類型、資產 ID、版本及指紋後回傳保存的傳票日期與金額；Draft 不查詢或顯示連結。
+- 驗證：真實 SQL 案例先因缺 `Posting` 欄位編譯紅；第一次執行發現查詢誤放在建立方法，移至讀取方法後定向 1/1 通過。覆核時加上 GL 來源鍵身分核對，避免異常同公司傳票被當作取得傳票；再次定向 1/1 通過。來源鍵不一致負例仍待補。

@@ -1,6 +1,9 @@
 using Microsoft.EntityFrameworkCore;
+using Moq;
+using MyERP.Modules.Finance.Application;
 using MyERP.Modules.Finance.Domain;
 using MyERP.Modules.Finance.Infrastructure;
+using MyERP.Modules.MasterData.Contracts;
 using MyERP.Shared.Infrastructure.Persistence;
 using MyERP.Shared.Security;
 
@@ -38,7 +41,7 @@ public sealed class FinanceFixedAssetSourceSchemaTests(TestDatabase database)
             await setup.SaveChangesAsync(ct);
             var key = new GlSourceKey
             {
-                CompanyId = company, SourceModule = "FI", SourceType = "FA_TEST", SourceId = asset.Id,
+                CompanyId = company, SourceModule = "FI", SourceType = FixedAssetAcquisitionSource.AcquisitionType, SourceId = asset.Id,
                 SourceVersion = 1, Fingerprint = new string('A', 64), Version = 1, CreatedAt = stamp, CreatedBy = 1
             };
             setup.Add(key);
@@ -90,6 +93,25 @@ public sealed class FinanceFixedAssetSourceSchemaTests(TestDatabase database)
         await using var verify = database.CreateRawContext();
         Assert.Equal(1, await verify.Database.SqlQueryRaw<int>(
             "SELECT COUNT(*) AS [Value] FROM dbo.fa_acquisition_source WHERE company_id = {0}", company).SingleAsync(ct));
+
+        await using var readDb = new MyErpDbContext(options, models, new FixedCompany(company));
+        var authorization = new Mock<ICurrentAuthorization>();
+        authorization.Setup(x => x.GetAsync(It.IsAny<CancellationToken>())).ReturnsAsync(
+            new UserCompanyAuthorization(1, company, null, null, false,
+                new Dictionary<string, DataScope> { [FixedAssetDraftService.ViewPermission] = DataScope.Company }));
+        var reader = new FixedAssetDraftService(readDb, new FixedCompany(company), authorization.Object,
+            Mock.Of<IAssetClassLookup>(), Mock.Of<ICurrencyLookup>());
+        Assert.Null((await reader.GetAsync(assetId, ct)).Posting);
+        await readDb.Database.ExecuteSqlRawAsync("UPDATE dbo.fa_asset SET status = 'Posted' WHERE id = {0}", [assetId], ct);
+        readDb.ChangeTracker.Clear();
+        Assert.Equal(1, await readDb.Database.SqlQueryRaw<int>(
+            "SELECT COUNT(*) AS [Value] FROM dbo.fa_acquisition_source s JOIN dbo.gl_journal j ON j.id = s.gl_journal_id AND j.company_id = s.company_id WHERE s.asset_id = {0} AND s.company_id = {1} AND j.status = 'Posted'", assetId, company).SingleAsync(ct));
+        var posted = await reader.GetAsync(assetId, ct);
+        Assert.Equal(FixedAssetStatus.Posted, posted.Status);
+        Assert.Equal(journalId, posted.Posting?.JournalId);
+        Assert.Equal(100m, posted.Posting?.Amount);
+        Assert.Equal(new DateOnly(2026, 12, 7), posted.Posting?.BusinessDate);
+        Assert.Equal(1, posted.Posting?.SourceVersion);
     }
 
     [Fact]

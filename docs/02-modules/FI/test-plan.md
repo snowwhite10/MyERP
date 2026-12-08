@@ -2945,6 +2945,16 @@ FI-STMT-008 checkpoint (2026-12-04T17:03:51+08:00): new real HTTP/SQL case cover
 | FI-FA-DRAFT-HTTP-006 | 狀態 | Pending／Posted 不可編輯；軟刪 Draft 不可讀取／編輯，且無 GL 變更。 | I | REQ_F4116.14.1–2 | 真實 SQL 服務及真實 HTTP Pending／Posted 422、軟刪 Draft GET／PUT 404；拒絕後資產／GL／audit 計數不變，2/2 PASS |
 | FI-FA-DRAFT-HTTP-007 | 錯誤 | 400／409／422／500 含正確狀態、errorCode、traceId；前端逾時及斷網顯示可理解訊息。 | I,E | REQ_F4116.14.1 | 2026-12-08T21:06:19+08:00 真實 HTTP 400／404／409／422 均有 traceId；資產讀取故障注入 500 含 traceId、不洩漏內部例外，資產／GL／audit 計數不變，正常主機仍讀得原卡；定向整類 3/3 PASS。前端逾時／斷網待驗 |
 
+### FI-FA-POSTING-READ（WU-FI-012a2，2026-12-08T21:28:52+08:00）
+
+| ID | 類別 | 情境與斷言 | 層級 | 需求 | 結果 |
+| --- | --- | --- | --- | --- | --- |
+| FI-FA-POSTING-READ-001 | 正常／狀態 | 同公司 Posted 卡只在 FI 取得來源、GL 來源鍵及已過帳傳票身分一致時回傳傳票 ID、日期、金額、來源版本；Draft 即使存在來源也不顯示。 | I | REQ_F4116.14.3 | 真實 SQL 定向 1/1 PASS |
+| FI-FA-POSTING-READ-002 | 邊界／重複 | 無來源的 Posted 卡回空 posting；重複來源由永久唯一鍵拒絕，屬 FI-FA-SOURCE-003。 | I | REQ_F4116.14.3 | TODO；重複來源已驗 |
+| FI-FA-POSTING-READ-003 | 權限／關聯 | 無 VIEW、外公司或已軟刪卡不能讀取；錯誤來源鍵、版本或指紋不能冒充已提交來源。 | I | REQ_F4116.14.3 | 既有 Draft HTTP 權限與軟刪已驗；來源不一致負例 TODO |
+| FI-FA-POSTING-READ-004 | 錯誤 | 400/404/500 與 traceId、逾時及網絡中斷依共用錯誤規範；讀取不改資產、來源、GL 或 audit。 | I,E | REQ_F4116.14.3 | Draft HTTP 400/404/500 已驗；posting 專屬與 E2E TODO |
+| FI-FA-POSTING-READ-005 | 部分結果／檔案 | 單筆唯讀查詢沒有批次部分成功或檔案輸入。 | — | REQ_F4116.14.3 | 不適用 |
+
 ### FI-FA-CLASS-UI（WU-FI-012a2，2026-12-08T04:36:40+08:00）
 
 | ID | 情境 | 層級 | 需求 | 結果 |

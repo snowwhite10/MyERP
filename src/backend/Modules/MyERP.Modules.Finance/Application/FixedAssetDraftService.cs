@@ -15,7 +15,10 @@ public sealed record FixedAssetDraftRequest(string? AssetCode, string? Descripti
 public sealed record FixedAssetDraftDetail(long Id, string AssetCode, string Description, long AssetClassId,
     DateOnly AcquisitionDate, DateOnly InServiceDate, decimal Cost, decimal Residual,
     int UsefulLifeMonths, string Currency, int CurrencyDecimals, string? SourceReference,
-    FixedAssetStatus Status, int Version);
+    FixedAssetStatus Status, int Version, FixedAssetPostingLink? Posting = null);
+
+public sealed record FixedAssetPostingLink(long JournalId, DateOnly BusinessDate, decimal Amount,
+    int SourceVersion);
 
 /// <summary>Authorised company Draft writes. GL and acquisition sources are never written here.</summary>
 public sealed class FixedAssetDraftService(MyErpDbContext db, ICurrentCompany company,
@@ -81,7 +84,21 @@ public sealed class FixedAssetDraftService(MyErpDbContext db, ICurrentCompany co
         if (id <= 0) throw new RequestValidationException("id", "Asset ID must be positive.");
         var asset = await db.Set<FixedAsset>().AsNoTracking().SingleOrDefaultAsync(x => x.Id == id, token)
             ?? throw new NotFoundException(NotFoundCode, "Asset", id);
-        return Detail(asset);
+        if (asset.Status is not (FixedAssetStatus.Posted or FixedAssetStatus.Disposed)) return Detail(asset);
+        var posting = await (from source in db.Set<FixedAssetAcquisitionSource>().AsNoTracking()
+                             join journal in db.Set<GlJournal>().AsNoTracking()
+                                 on new { source.CompanyId, Id = source.GlJournalId }
+                                 equals new { journal.CompanyId, journal.Id }
+                             join key in db.Set<GlSourceKey>().AsNoTracking()
+                                 on new { journal.CompanyId, Id = journal.SourceKeyId }
+                                 equals new { key.CompanyId, key.Id }
+                             where source.AssetId == asset.Id && journal.Status == GlJournalStatus.Posted
+                                 && key.SourceModule == "FI" && key.SourceType == FixedAssetAcquisitionSource.AcquisitionType
+                                 && key.SourceId == asset.Id && key.SourceVersion == source.SourceVersion
+                                 && key.Fingerprint == source.Fingerprint
+                             select new FixedAssetPostingLink(journal.Id, journal.BusinessDate,
+                                 journal.TotalDebit, source.SourceVersion)).SingleOrDefaultAsync(token);
+        return Detail(asset) with { Posting = posting };
     }
 
     private async Task<FixedAssetAcquisitionDraft> ValidateAsync(FixedAssetDraftRequest request, CancellationToken token)
