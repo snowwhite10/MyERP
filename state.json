@@ -6,7 +6,7 @@
     "currentModule":  "FI",
     "currentWorkUnit":  "WU-FI-012a2",
     "lastCompletedWorkUnit":  "WU-BI-003a2a",
-    "nextAction":  "續 WU-FI-012a2：映射受權 HTTP／SQL 400、權限及關聯拒絕已驗。下一輪先寫定向真實 SQL／HTTP 測試，補停用／不可過帳／錯類科目 422、故障 500 traceId 與雙客戶端同版本 409，驗映射及 GL／audit 不變；之後做 SYS 最終審批同交易重驗、GL 資本化、AP／回滾／重放。SDK 10.0.301 恢復後跑正式全量；既有 deferred 不單獨補驗。",
+    "nextAction":  "續 WU-FI-012a2：映射受權 HTTP／SQL 400／403／404／409／422／500、科目狀態與雙客戶端同版本已驗。下一輪先讀 SYS 最終審批 handler 與 FI Draft／GL 來源契約，寫定向真實 SQL 紅燈：在同一交易鎖定並重驗資產來源、版本、MD 類別與兩科目、Open 期間，透過 IGlPostingService 資本化借貸並同次保存 Posted／來源鍵／audit；再驗 AP、回滾、重放。SDK 10.0.301 恢復後跑正式全量；既有 deferred 不單獨補驗。",
     "modules":  {
                     "SYS":  "DONE",
                     "MD":  "DONE",
@@ -110,7 +110,7 @@
                                       "workUnit":  "WU-FI-009a2",
                                       "reason":  "2026-12-04 FI-STMT-009 缺失 manifestId 離線 owner 測試啟動約一分鐘無建置或測試輸出，已中止並撤回未驗證草稿；未取得紅燈或產品修復。",
                                       "commands":  [
-                                                       "dotnet test --project tests/backend.unit/MyERP.ArchitectureTests/MyERP.ArchitectureTests.csproj --filter-method '*FI_STMT_009_MissingSavedManifestReturnsConflictAfterGrantAndCustomerWithoutSaving*' --max-threads 2"
+                                                       "dotnet test --project tests/backend.unit/MyERP.ArchitectureTests/MyERP.ArchitectureTests.csproj --filter-method \u0027*FI_STMT_009_MissingSavedManifestReturnsConflictAfterGrantAndCustomerWithoutSaving*\u0027 --max-threads 2"
                                                    ],
                                       "remaining":  "FI 模組收尾或人手指定且建置穩定時，依 test-plan 重建可替換 manifest reader 的 owner 離線案例：有效公司授權、可見客戶、正數但不存在 ID 應回 409 FI.STATEMENT.MANIFEST_INVALID，無保存或新擷取。測試稿與未驗證 seam 已撤回，不得單獨挑驗。",
                                       "branch":  "main",
@@ -424,5 +424,5 @@
                      "consecutiveRoundsWithoutIdea":  0
                  },
     "lastSuccessfulPush":  "2026-12-09T02:17:38+08:00",
-    "updatedAt":  "2026-12-09T02:17:38+08:00"
+    "updatedAt":  "2026-12-09T02:25:29+08:00"
 }

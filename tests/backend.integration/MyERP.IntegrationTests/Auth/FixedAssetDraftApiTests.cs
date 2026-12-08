@@ -177,6 +177,127 @@ public sealed class FixedAssetDraftApiTests(TestDatabase database) : IAsyncLifet
     }
 
     [Fact]
+    public async Task FI_FA_MAP_HTTP_IneligibleAccountsReturnNamed422WithoutWrites()
+    {
+        var company = await CreateCompanyAsync();
+        var assetClass = await CreateClassAsync(company);
+        var (assetAccount, clearingAccount) = await CreateMappingAccountsAsync(company);
+        var role = await CreateRoleAsync(FixedAssetAccountMapService.ViewPermission,
+            FixedAssetAccountMapService.EditPermission);
+        var (userId, token) = await CreateUserAsync();
+        await AssignAsync(userId, company, role);
+        using var client = factory.CreateClient();
+        var path = "/api/v1/fa/asset-account-maps/" + assetClass;
+        var before = await CountsAsync(company);
+
+        await SetAccountActiveAsync(assetAccount, false);
+        await AssertRejectedAsync(assetAccount, clearingAccount, "AssetAccountInactive");
+        await SetAccountActiveAsync(assetAccount, true);
+        await AssertRejectedAsync(clearingAccount, assetAccount, "AssetAccountWrongType");
+
+        var assetParent = await AccountParentAsync(assetAccount);
+        await AssertRejectedAsync(assetParent, clearingAccount, "AssetAccountNotPostable");
+        using var empty = await SendAsync(client, HttpMethod.Get, path, token, company);
+        Assert.Equal(HttpStatusCode.OK, empty.StatusCode);
+        Assert.False((await ReadAsync(empty)).GetProperty("configured").GetBoolean());
+        Assert.Equal(before, await CountsAsync(company));
+
+        async Task AssertRejectedAsync(long debit, long credit, string reason)
+        {
+            using var response = await SendAsync(client, HttpMethod.Put, path, token, company,
+                new { version = 0, assetAccountId = debit, clearingAccountId = credit });
+            Assert.Equal(HttpStatusCode.UnprocessableEntity, response.StatusCode);
+            var problem = await AssertTraceAsync(response);
+            Assert.Equal("FI.ASSET_MAP.ACCOUNT_INVALID", problem.GetProperty("errorCode").GetString());
+            Assert.Equal(reason, problem.GetProperty("reason").GetString());
+            Assert.Equal(before, await CountsAsync(company));
+        }
+    }
+
+    [Fact]
+    public async Task FI_FA_MAP_HTTP_TwoClientsEditingOneVersionCommitOnlyOneMap()
+    {
+        var company = await CreateCompanyAsync();
+        var assetClass = await CreateClassAsync(company);
+        var (assetAccount, clearingAccount) = await CreateMappingAccountsAsync(company);
+        var (otherAsset, otherClearing) = await CreateAlternativeMappingAccountsAsync(company, assetAccount, clearingAccount);
+        var role = await CreateRoleAsync(FixedAssetAccountMapService.ViewPermission,
+            FixedAssetAccountMapService.EditPermission);
+        var (userId, token) = await CreateUserAsync();
+        await AssignAsync(userId, company, role);
+        using var firstClient = factory.CreateClient();
+        using var secondClient = factory.CreateClient();
+        var path = "/api/v1/fa/asset-account-maps/" + assetClass;
+        using var created = await SendAsync(firstClient, HttpMethod.Put, path, token, company,
+            new { version = 0, assetAccountId = assetAccount, clearingAccountId = clearingAccount });
+        Assert.Equal(HttpStatusCode.OK, created.StatusCode);
+        var initialVersion = (await ReadAsync(created)).GetProperty("version").GetInt32();
+        var before = await CountsAsync(company);
+
+        var firstTask = SendAsync(firstClient, HttpMethod.Put, path, token, company,
+            new { version = initialVersion, assetAccountId = otherAsset, clearingAccountId = clearingAccount });
+        var secondTask = SendAsync(secondClient, HttpMethod.Put, path, token, company,
+            new { version = initialVersion, assetAccountId = assetAccount, clearingAccountId = otherClearing });
+        var results = await Task.WhenAll(firstTask, secondTask);
+        using var first = results[0];
+        using var second = results[1];
+        Assert.Equal(1, results.Count(x => x.StatusCode == HttpStatusCode.OK));
+        Assert.Equal(1, results.Count(x => x.StatusCode == HttpStatusCode.Conflict));
+        var winner = await ReadAsync(results.Single(x => x.StatusCode == HttpStatusCode.OK));
+        var loser = await AssertTraceAsync(results.Single(x => x.StatusCode == HttpStatusCode.Conflict));
+        Assert.Equal(FixedAssetAccountMapService.VersionConflict, loser.GetProperty("errorCode").GetString());
+        Assert.Equal(initialVersion + 1, winner.GetProperty("version").GetInt32());
+        using var reloaded = await SendAsync(firstClient, HttpMethod.Get, path, token, company);
+        Assert.Equal(HttpStatusCode.OK, reloaded.StatusCode);
+        var persisted = await ReadAsync(reloaded);
+        Assert.Equal(winner.GetProperty("assetAccountId").GetInt64(), persisted.GetProperty("assetAccountId").GetInt64());
+        Assert.Equal(winner.GetProperty("clearingAccountId").GetInt64(), persisted.GetProperty("clearingAccountId").GetInt64());
+        Assert.Equal(initialVersion + 1, persisted.GetProperty("version").GetInt32());
+        var after = await CountsAsync(company);
+        Assert.Equal(before.Asset, after.Asset);
+        Assert.Equal(before.Gl, after.Gl);
+        Assert.Equal(before.Audit + 1, after.Audit);
+    }
+
+    [Fact]
+    public async Task FI_FA_MAP_HTTP_UnexpectedMapReadFailureReturns500TraceWithoutWriting()
+    {
+        var company = await CreateCompanyAsync();
+        var assetClass = await CreateClassAsync(company);
+        var role = await CreateRoleAsync(FixedAssetAccountMapService.ViewPermission);
+        var (userId, token) = await CreateUserAsync();
+        await AssignAsync(userId, company, role);
+        using var client = factory.CreateClient();
+        var path = "/api/v1/fa/asset-account-maps/" + assetClass;
+        var before = await CountsAsync(company);
+
+        var fault = new FailAssetRead("fa_asset_account_map");
+        await using var brokenFactory = factory.WithWebHostBuilder(builder => builder.ConfigureTestServices(services =>
+            services.AddDbContext<MyErpDbContext>((_, options) => options.AddInterceptors(fault))));
+        using var brokenClient = brokenFactory.CreateClient();
+        await using var brokenScope = brokenFactory.Services.CreateAsyncScope();
+        var username = await brokenScope.ServiceProvider.GetRequiredService<MyErpDbContext>()
+            .Set<MyERP.Modules.System.Domain.SystemUser>().Where(x => x.Id == userId)
+            .Select(x => x.Username).SingleAsync(Ct);
+        var challenge = await brokenScope.ServiceProvider.GetRequiredService<CaptchaService>().CreateAsync(Ct);
+        using var login = await brokenClient.PostAsJsonAsync("/api/v1/sys/auth/login",
+            new { username, password = Password, captchaId = challenge.Id, captchaCode = challenge.Code }, Ct);
+        Assert.Equal(HttpStatusCode.OK, login.StatusCode);
+        var brokenToken = (await ReadAsync(login)).GetProperty("accessToken").GetString();
+        fault.Armed = true;
+        using var failed = await SendAsync(brokenClient, HttpMethod.Get, path, brokenToken, company);
+        Assert.Equal(HttpStatusCode.InternalServerError, failed.StatusCode);
+        await AssertTraceAsync(failed);
+        Assert.DoesNotContain("simulated asset read fault", await failed.Content.ReadAsStringAsync(Ct),
+            StringComparison.Ordinal);
+        Assert.True(fault.Triggered);
+        Assert.Equal(before, await CountsAsync(company));
+        using var after = await SendAsync(client, HttpMethod.Get, path, token, company);
+        Assert.Equal(HttpStatusCode.OK, after.StatusCode);
+        Assert.False((await ReadAsync(after)).GetProperty("configured").GetBoolean());
+    }
+
+    [Fact]
     public async Task FI_FA_DRAFT_HTTP_AuthorizedBoundaryKeepsRejectedWritesOutOfAssetGlAndAudit()
     {
         var company = await CreateCompanyAsync();
@@ -447,7 +568,7 @@ public sealed class FixedAssetDraftApiTests(TestDatabase database) : IAsyncLifet
         }
     }
 
-    private sealed class FailAssetRead : DbCommandInterceptor
+    private sealed class FailAssetRead(string table = "fa_asset") : DbCommandInterceptor
     {
         public bool Armed { get; set; }
         public bool Triggered { get; private set; }
@@ -456,7 +577,7 @@ public sealed class FixedAssetDraftApiTests(TestDatabase database) : IAsyncLifet
             DbCommand command, CommandEventData eventData, InterceptionResult<DbDataReader> result,
             CancellationToken cancellationToken = default)
         {
-            if (Armed && command.CommandText.Contains("fa_asset", StringComparison.OrdinalIgnoreCase))
+            if (Armed && command.CommandText.Contains(table, StringComparison.OrdinalIgnoreCase))
             {
                 Triggered = true;
                 throw new InvalidOperationException("simulated asset read fault");
@@ -496,6 +617,22 @@ public sealed class FixedAssetDraftApiTests(TestDatabase database) : IAsyncLifet
         await db.Database.ExecuteSqlRawAsync(
             "UPDATE dbo.md_asset_class SET is_active = {0}, is_deleted = {1} WHERE id = {2}",
             [active, deleted, id], Ct);
+    }
+
+    private async Task SetAccountActiveAsync(long id, bool active)
+    {
+        await using var scope = factory.Services.CreateAsyncScope();
+        var db = scope.ServiceProvider.GetRequiredService<MyErpDbContext>();
+        await db.Database.ExecuteSqlRawAsync("UPDATE dbo.md_account SET is_active = {0} WHERE id = {1}",
+            [active, id], Ct);
+    }
+
+    private async Task<long> AccountParentAsync(long id)
+    {
+        await using var scope = factory.Services.CreateAsyncScope();
+        var db = scope.ServiceProvider.GetRequiredService<MyErpDbContext>();
+        return await db.Database.SqlQueryRaw<long>(
+            "SELECT parent_id AS [Value] FROM dbo.md_account WHERE id = {0}", id).SingleAsync(Ct);
     }
 
     private async Task SoftDeleteAsync(long id)
@@ -542,6 +679,24 @@ public sealed class FixedAssetDraftApiTests(TestDatabase database) : IAsyncLifet
             AccountType = "Asset", IsActive = true };
         var clearing = new MyERP.Modules.MasterData.Domain.Account
         { CompanyId = company, Code = "2201", Name = "Acquisition clearing", ParentId = liabilityRoot.Id,
+            AccountType = "Liability", BalanceDirection = "Credit", IsActive = true };
+        db.AddRange(asset, clearing);
+        await db.SaveChangesAsync(Ct);
+        return (asset.Id, clearing.Id);
+    }
+
+    private async Task<(long Asset, long Clearing)> CreateAlternativeMappingAccountsAsync(
+        long company, long assetAccount, long clearingAccount)
+    {
+        var assetRoot = await AccountParentAsync(assetAccount);
+        var clearingRoot = await AccountParentAsync(clearingAccount);
+        await using var scope = factory.Services.CreateAsyncScope();
+        var db = scope.ServiceProvider.GetRequiredService<MyErpDbContext>();
+        var asset = new MyERP.Modules.MasterData.Domain.Account
+        { CompanyId = company, Code = "1602", Name = "Other fixed assets", ParentId = assetRoot,
+            AccountType = "Asset", IsActive = true };
+        var clearing = new MyERP.Modules.MasterData.Domain.Account
+        { CompanyId = company, Code = "2202", Name = "Other clearing", ParentId = clearingRoot,
             AccountType = "Liability", BalanceDirection = "Credit", IsActive = true };
         db.AddRange(asset, clearing);
         await db.SaveChangesAsync(Ct);

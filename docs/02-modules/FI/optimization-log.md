@@ -1,5 +1,9 @@
 # FI optimization log
 
+## 2026-12-09T02:24:42+08:00 — WU-FI-012a2 map state, race and fault review
+
+Reviewed the authorized mapping service against BR-FI-094a. Real SQL/HTTP checks found the existing MD account eligibility reasons, row-lock/version conflict and global 500 handler behaved as designed; no product change was needed. Added three regression cases, each passed 1/1, with unchanged company asset/GL/audit counts for rejected requests and exactly one audit increment for the winning edit. The failure response carries traceId without internal exception text. Final SYS approval still needs transaction-level source and account revalidation; no posting claim is made here.
+
 ## 2026-12-09T02:11:23+08:00 — WU-FI-012a2 account map rejection checkpoint
 
 Reviewed the MD public account lookup and FI mapping write boundary. The real SQL/HTTP case first expected a foreign-company account reason, then showed that MD intentionally hides it as a missing account; the test now asserts the public result. Anonymous, split permissions, foreign class, inactive class and missing/foreign account rejections leave the map unconfigured and company asset/GL/audit counts unchanged. Targeted integration 1/1 passed after that correction; Debug integration build had zero warnings and errors. No product change was necessary. Input 400, injected 500, other account states, simultaneous map writers and final approval posting remain open.
