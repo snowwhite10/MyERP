@@ -1,5 +1,9 @@
 # FI optimization log
 
+## 2026-12-09T07:06:05+08:00 — WU-FI-012a2 asset approval posting service checkpoint
+
+Review found the prior request factory and mapping-version source had no transaction owner invoking them. Added a caller-transaction service that rechecks the MD class and mapped accounts, fixes the Approved source version, posts through joined GL, and saves the immutable FI source and Posted card. Scope is cleared after the GL call; an Unchanged result is a source conflict. Rejection or fault raises an exception for caller rollback. Compile-red CS0103, targeted 4/4 and Architecture 2523/2523 pass; SDK 11 with analyzers disabled built Debug with zero warnings/errors. The service is not yet called by a SYS approval handler, and its SQL path has not been tested.
+
 ## 2026-12-09T02:47:27+08:00 — WU-FI-012a2 SYS response identity boundary
 
 - Problem: a submission caller could change the wrong asset state if it trusted a SYS result for another document, asset, or withdrawal state.

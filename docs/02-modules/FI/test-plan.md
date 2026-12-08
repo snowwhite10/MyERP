@@ -2982,6 +2982,8 @@ FI-STMT-008 checkpoint (2026-12-04T17:03:51+08:00): new real HTTP/SQL case cover
 
 GL 映射版本來源（2026-12-09T06:59:54+08:00）：先在 DI 架構測試加入 `FixedAssetMappingVersionSource` 期待，編譯紅燈 CS0246；實作 scoped 資產類別來源後，架構定向 12/12、全量通過。真實 SQL 在同交易中驗兩個類別版本 3／7、缺類別 0、跨公司 0（1/1）。`FixedAssetPostingScope.AssetClassId` 必須由最終核准 handler 在呼叫 joined GL 前設定，尚未完成；本測試不代表過帳成功。
 
+最終核准過帳服務檢查點（2026-12-09T07:06:05+08:00）：`FixedAssetApprovalPosting` 在呼叫方交易內重驗公司類別、永久來源、映射及兩個 MD 科目；將 Pending 保存為 Approved 以固定來源版本，再設定類別 scope 呼叫 joined GL，成功後保存永久 FI 來源及 Posted 卡，故障拋出具名錯誤交由呼叫方回滾。錯誤狀態映射測試先編譯紅燈 CS0103，後定向 4/4、Architecture 2523/2523 通過。FI-FA-CAP-001/003/005/007 的 SYS handler、受權 HTTP 與真實 SQL 原子性仍 TODO；本檢查點沒有宣稱過帳端到端 PASS。
+
 ### FI-FA-POSTING-READ（WU-FI-012a2，2026-12-08T21:28:52+08:00）
 
 | ID | 類別 | 情境與斷言 | 層級 | 需求 | 結果 |
