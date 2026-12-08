@@ -2951,7 +2951,7 @@ FI-STMT-008 checkpoint (2026-12-04T17:03:51+08:00): new real HTTP/SQL case cover
 | --- | --- | --- | --- | --- | --- |
 | FI-FA-POSTING-READ-001 | 正常／狀態 | 同公司 Posted 卡只在 FI 取得來源、GL 來源鍵及已過帳傳票身分一致時回傳傳票 ID、日期、金額、來源版本；Draft 即使存在來源也不顯示。 | I | REQ_F4116.14.3 | 真實 SQL 定向 1/1 PASS |
 | FI-FA-POSTING-READ-002 | 邊界／重複 | 無來源的 Posted 卡回空 posting；重複來源由永久唯一鍵拒絕，屬 FI-FA-SOURCE-003。 | I | REQ_F4116.14.3 | TODO；重複來源已驗 |
-| FI-FA-POSTING-READ-003 | 權限／關聯 | 無 VIEW、外公司或已軟刪卡不能讀取；錯誤來源鍵、版本或指紋不能冒充已提交來源。 | I | REQ_F4116.14.3 | 既有 Draft HTTP 權限與軟刪已驗；來源不一致負例 TODO |
+| FI-FA-POSTING-READ-003 | 權限／關聯 | 無 VIEW、外公司或已軟刪卡不能讀取；錯誤來源鍵、版本或指紋不能冒充已提交來源。 | I | REQ_F4116.14.3 | 真實 SQL 外公司 404，來源鍵 asset ID、版本、指紋三種不一致均不顯示 posting，定向 1/1 PASS；無 VIEW／軟刪的 Draft HTTP 已驗 |
 | FI-FA-POSTING-READ-004 | 錯誤 | 400/404/500 與 traceId、逾時及網絡中斷依共用錯誤規範；讀取不改資產、來源、GL 或 audit。 | I,E | REQ_F4116.14.3 | Draft HTTP 400/404/500 已驗；posting 專屬與 E2E TODO |
 | FI-FA-POSTING-READ-005 | 部分結果／檔案 | 單筆唯讀查詢沒有批次部分成功或檔案輸入。 | — | REQ_F4116.14.3 | 不適用 |
 

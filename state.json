@@ -6,7 +6,7 @@
     "currentModule":  "FI",
     "currentWorkUnit":  "WU-FI-012a2",
     "lastCompletedWorkUnit":  "WU-BI-003a2a",
-    "nextAction":  "續 WU-FI-012a2：取得來源唯讀查詢真實 SQL 1/1 已驗。下一輪先寫 FI 類別科目映射的真實 SQL 紅燈及缺失／停用／跨公司映射拒絕，再做 SYS 最終審批同交易 GL 資本化、AP／回滾／重放；補 posting 來源鍵不一致及外公司負例。SDK 10.0.301 恢復後跑正式建置；既有 deferred 不單獨補驗。",
+    "nextAction":  "續 WU-FI-012a2：取得來源唯讀查詢與 GL 來源鍵資產 ID／版本／指紋不一致、外公司負例真實 SQL 1/1 已驗。下一輪先寫 FI 類別科目映射的真實 SQL 紅燈及缺失／停用／跨公司映射拒絕，再做 SYS 最終審批同交易 GL 資本化、AP／回滾／重放。SDK 10.0.301 恢復後跑正式建置；既有 deferred 不單獨補驗。",
     "modules":  {
                     "SYS":  "DONE",
                     "MD":  "DONE",
@@ -424,5 +424,5 @@
                      "consecutiveRoundsWithoutIdea":  0
                  },
     "lastSuccessfulPush":  "2026-12-08T21:31:24+08:00",
-    "updatedAt":  "2026-12-08T21:31:24+08:00"
+    "updatedAt":  "2026-12-08T21:37:08+08:00"
 }

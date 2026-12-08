@@ -112,6 +112,61 @@ public sealed class FinanceFixedAssetSourceSchemaTests(TestDatabase database)
         Assert.Equal(100m, posted.Posting?.Amount);
         Assert.Equal(new DateOnly(2026, 12, 7), posted.Posting?.BusinessDate);
         Assert.Equal(1, posted.Posting?.SourceVersion);
+
+        await using var foreignDb = new MyErpDbContext(options, models, new FixedCompany(company + 1));
+        var foreignAuth = new Mock<ICurrentAuthorization>();
+        foreignAuth.Setup(x => x.GetAsync(It.IsAny<CancellationToken>())).ReturnsAsync(
+            new UserCompanyAuthorization(1, company + 1, null, null, false,
+                new Dictionary<string, DataScope> { [FixedAssetDraftService.ViewPermission] = DataScope.Company }));
+        var foreignReader = new FixedAssetDraftService(foreignDb, new FixedCompany(company + 1), foreignAuth.Object,
+            Mock.Of<IAssetClassLookup>(), Mock.Of<ICurrencyLookup>());
+        await Assert.ThrowsAsync<MyERP.Shared.Errors.NotFoundException>(() => foreignReader.GetAsync(assetId, ct));
+
+        // Committed source keys cannot be updated. Save intentionally inconsistent evidence instead.
+        foreach (var mismatch in new[] { "version", "fingerprint", "asset" })
+        {
+            var mismatchedAsset = new FixedAsset
+            {
+                CompanyId = company, AssetCode = $"FA-{mismatch.ToUpperInvariant()}",
+                Description = "Machine", AssetClassId = 1,
+                AcquisitionDate = new DateOnly(2026, 12, 7), InServiceDate = new DateOnly(2026, 12, 7),
+                Cost = 100m, Residual = 0m, UsefulLifeMonths = 12, Currency = "TWD", CurrencyDecimals = 2,
+                Version = 1, CreatedAt = stamp, CreatedBy = 1
+            };
+            readDb.Add(mismatchedAsset);
+            await readDb.SaveChangesAsync(ct);
+            var mismatchedKey = new GlSourceKey
+            {
+                CompanyId = company, SourceModule = "FI", SourceType = FixedAssetAcquisitionSource.AcquisitionType,
+                SourceId = mismatch == "asset" ? mismatchedAsset.Id + 100000 : mismatchedAsset.Id,
+                SourceVersion = mismatch == "version" ? 2 : 1,
+                Fingerprint = new string(mismatch == "fingerprint" ? 'B' : 'A', 64),
+                Version = 1, CreatedAt = stamp, CreatedBy = 1
+            };
+            readDb.Add(mismatchedKey);
+            await readDb.SaveChangesAsync(ct);
+            var mismatchedJournal = new GlJournal
+            {
+                CompanyId = company, PeriodId = await readDb.Database.SqlQueryRaw<long>(
+                    "SELECT TOP (1) id AS [Value] FROM dbo.gl_period WHERE company_id = {0}", company).SingleAsync(ct),
+                SourceKeyId = mismatchedKey.Id, BusinessDate = new DateOnly(2026, 12, 7),
+                BaseCurrency = "TWD", TotalDebit = 100m, TotalCredit = 100m,
+                Version = 1, CreatedAt = stamp, CreatedBy = 1
+            };
+            readDb.Add(mismatchedJournal);
+            await readDb.SaveChangesAsync(ct);
+            readDb.Add(new FixedAssetAcquisitionSource
+            {
+                CompanyId = company, AssetId = mismatchedAsset.Id, SourceId = mismatchedAsset.Id,
+                SourceVersion = 1, Fingerprint = new string('A', 64), GlJournalId = mismatchedJournal.Id,
+                Version = 1, CreatedAt = stamp, CreatedBy = 1
+            });
+            await readDb.SaveChangesAsync(ct);
+            await readDb.Database.ExecuteSqlRawAsync(
+                "UPDATE dbo.fa_asset SET status = 'Posted' WHERE id = {0}", [mismatchedAsset.Id], ct);
+            readDb.ChangeTracker.Clear();
+            Assert.Null((await reader.GetAsync(mismatchedAsset.Id, ct)).Posting);
+        }
     }
 
     [Fact]

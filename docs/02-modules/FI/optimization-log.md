@@ -1,5 +1,9 @@
 # FI optimization log
 
+## 2026-12-08T21:37:08+08:00 — WU-FI-012a2 acquisition posting read boundary review
+
+Reviewed the FI acquisition source query against three inconsistent GL source identities and an outside-company reader. All three mismatches return an empty posting link; the foreign reader gets 404. The first test attempted to update a committed GL source key and correctly hit its immutability trigger. The fixture now saves mismatched evidence before commit. Targeted real SQL test 1/1 and Debug build with SDK 11/analyzers disabled passed; production code did not need change. FI account mapping, SYS final approval, AP handling, rollback and replay remain open.
+
 ## 2026-12-08T21:19:52+08:00 — WU-FI-012a2 Draft field boundary review
 
 Added authenticated real HTTP/SQL checks for seven invalid Draft fields. Every POST returns 400 with its own field name and traceId, without changing company asset, GL or audit counts. The existing validation rules already enforce the limits; no product code changed. Targeted test 1/1 and the Draft HTTP class 5/5 passed. SDK 10.0.301 remains unavailable; SDK 11 built the net10 tests with analyzers disabled. Mapping, acquisition source read, SYS approval and joined GL posting remain outstanding.
