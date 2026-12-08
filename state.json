@@ -6,7 +6,7 @@
     "currentModule":  "FI",
     "currentWorkUnit":  "WU-FI-012a2",
     "lastCompletedWorkUnit":  "WU-BI-003a2a",
-    "nextAction":  "續 WU-FI-012a2：映射受權 GET/PUT 已建置但未跑真實 SQL／HTTP。下一輪先依 FI-FA-MAP-001～006 寫並跑受權 SQL／HTTP：版本 0 建立、相同值無變更、舊版／併發 409、缺／停／跨公司類別與科目、400／422／500 traceId、GL 零變更；修正通過後再續 SYS 最終審批同交易重驗與 GL 資本化，補 AP／回滾／重放。SDK 10.0.301 恢復後跑正式全量；既有 deferred 不單獨補驗。",
+    "nextAction":  "續 WU-FI-012a2：映射受權真實 SQL／HTTP 建立、相同值不增版、舊版 409、GL 零變更已 1/1。下一輪依 FI-FA-MAP-002～006 補無權限／跨公司／缺或停用類別、缺／停／錯類／跨公司科目、無效輸入 400、關聯 422、故障 500 traceId、同版本雙客戶端 409；先寫測試並跑定向，修正後續 SYS 最終審批同交易重驗與 GL 資本化、AP／回滾／重放。SDK 10.0.301 恢復後跑正式全量；既有 deferred 不單獨補驗。",
     "modules":  {
                     "SYS":  "DONE",
                     "MD":  "DONE",
@@ -424,5 +424,5 @@
                      "consecutiveRoundsWithoutIdea":  0
                  },
     "lastSuccessfulPush":  "2026-12-09T02:00:11+08:00",
-    "updatedAt":  "2026-12-09T02:00:11+08:00"
+    "updatedAt":  "2026-12-09T02:04:37+08:00"
 }

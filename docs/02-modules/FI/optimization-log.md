@@ -1,5 +1,9 @@
 # FI optimization log
 
+## 2026-12-09T02:04:37+08:00 — WU-FI-012a2 account map HTTP verification checkpoint
+
+Reviewed the saved mapping's version path against BR-FI-094a. The authorized real SQL/HTTP case confirmed version-zero creation, an identical PUT preserving the version, and stale PUT returning the named 409 with traceId. Reread and company GL count remained unchanged. No product change was needed for these paths. Build was zero-warning; targeted integration 1/1 passed. The direct xUnit executable was used because SDK 10.0.301 is unavailable and SDK 11 does not accept this project's MTP `dotnet test --project` arguments. Permissions, invalid related records, simultaneous writers and injected failure are still unverified.
+
 ## 2026-12-09T01:59:10+08:00 — WU-FI-012a2 account map API checkpoint
 
 Added current-company GET/PUT for one permanent FI asset-class map. Review found that the new VIEW/EDIT permissions changed the exact FI permission catalogue, so the architecture seed-role expectations were extended: FINANCE has both actions, MANAGER/VIEWER only VIEW. The deterministic full ArchitectureTests run first failed on that mismatch and passed after correction. Input validation was compile-red before implementation, then 5/5 passed. Debug architecture project build had zero warnings/errors. No real SQL or HTTP map request has been run in this checkpoint; version races, error responses and posting remain open. SDK 10.0.301 is absent; SDK 11 built net10 with analyzers disabled.

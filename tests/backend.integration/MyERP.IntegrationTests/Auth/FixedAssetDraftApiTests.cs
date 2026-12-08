@@ -32,6 +32,51 @@ public sealed class FixedAssetDraftApiTests(TestDatabase database) : IAsyncLifet
     public async ValueTask DisposeAsync() => await factory.DisposeAsync();
 
     [Fact]
+    public async Task FI_FA_MAP_HTTP_CreateNoopAndStaleVersionKeepGlUnchanged()
+    {
+        var company = await CreateCompanyAsync();
+        var assetClass = await CreateClassAsync(company);
+        var (assetAccount, clearingAccount) = await CreateMappingAccountsAsync(company);
+        var role = await CreateRoleAsync(FixedAssetAccountMapService.ViewPermission,
+            FixedAssetAccountMapService.EditPermission);
+        var (userId, token) = await CreateUserAsync();
+        await AssignAsync(userId, company, role);
+        using var client = factory.CreateClient();
+        var path = "/api/v1/fa/asset-account-maps/" + assetClass;
+        var glBefore = (await CountsAsync(company)).Gl;
+
+        using var empty = await SendAsync(client, HttpMethod.Get, path, token, company);
+        Assert.Equal(HttpStatusCode.OK, empty.StatusCode);
+        var unconfigured = await ReadAsync(empty);
+        Assert.False(unconfigured.GetProperty("configured").GetBoolean());
+        Assert.Equal(0, unconfigured.GetProperty("version").GetInt32());
+
+        var input = new { version = 0, assetAccountId = assetAccount, clearingAccountId = clearingAccount };
+        using var created = await SendAsync(client, HttpMethod.Put, path, token, company, input);
+        Assert.Equal(HttpStatusCode.OK, created.StatusCode);
+        var saved = await ReadAsync(created);
+        Assert.True(saved.GetProperty("configured").GetBoolean());
+        Assert.Equal(assetAccount, saved.GetProperty("assetAccountId").GetInt64());
+        Assert.Equal(clearingAccount, saved.GetProperty("clearingAccountId").GetInt64());
+        var version = saved.GetProperty("version").GetInt32();
+        Assert.True(version > 0);
+
+        using var same = await SendAsync(client, HttpMethod.Put, path, token, company,
+            new { version, assetAccountId = assetAccount, clearingAccountId = clearingAccount });
+        Assert.Equal(HttpStatusCode.OK, same.StatusCode);
+        Assert.Equal(version, (await ReadAsync(same)).GetProperty("version").GetInt32());
+
+        using var stale = await SendAsync(client, HttpMethod.Put, path, token, company, input);
+        Assert.Equal(HttpStatusCode.Conflict, stale.StatusCode);
+        Assert.Equal(FixedAssetAccountMapService.VersionConflict,
+            (await AssertTraceAsync(stale)).GetProperty("errorCode").GetString());
+        using var reloaded = await SendAsync(client, HttpMethod.Get, path, token, company);
+        Assert.Equal(HttpStatusCode.OK, reloaded.StatusCode);
+        Assert.Equal(version, (await ReadAsync(reloaded)).GetProperty("version").GetInt32());
+        Assert.Equal(glBefore, (await CountsAsync(company)).Gl);
+    }
+
+    [Fact]
     public async Task FI_FA_DRAFT_HTTP_AuthorizedBoundaryKeepsRejectedWritesOutOfAssetGlAndAudit()
     {
         var company = await CreateCompanyAsync();
@@ -379,6 +424,28 @@ public sealed class FixedAssetDraftApiTests(TestDatabase database) : IAsyncLifet
         { CompanyId = company, Code = "TWD", Name = "Taiwan dollar", DecimalPlaces = 2, IsBase = true, IsActive = true });
         await db.SaveChangesAsync(Ct);
         return entity.Id;
+    }
+
+    private async Task<(long Asset, long Clearing)> CreateMappingAccountsAsync(long company)
+    {
+        await using var scope = factory.Services.CreateAsyncScope();
+        var db = scope.ServiceProvider.GetRequiredService<MyErpDbContext>();
+        var assetRoot = new MyERP.Modules.MasterData.Domain.Account
+        { CompanyId = company, Code = "1", Name = "Assets", AccountType = "Asset", IsActive = true };
+        var liabilityRoot = new MyERP.Modules.MasterData.Domain.Account
+        { CompanyId = company, Code = "2", Name = "Liabilities", AccountType = "Liability",
+            BalanceDirection = "Credit", IsActive = true };
+        db.AddRange(assetRoot, liabilityRoot);
+        await db.SaveChangesAsync(Ct);
+        var asset = new MyERP.Modules.MasterData.Domain.Account
+        { CompanyId = company, Code = "1601", Name = "Fixed assets", ParentId = assetRoot.Id,
+            AccountType = "Asset", IsActive = true };
+        var clearing = new MyERP.Modules.MasterData.Domain.Account
+        { CompanyId = company, Code = "2201", Name = "Acquisition clearing", ParentId = liabilityRoot.Id,
+            AccountType = "Liability", BalanceDirection = "Credit", IsActive = true };
+        db.AddRange(asset, clearing);
+        await db.SaveChangesAsync(Ct);
+        return (asset.Id, clearing.Id);
     }
 
     private async Task<long> CreateRoleAsync(params string[] permissions)

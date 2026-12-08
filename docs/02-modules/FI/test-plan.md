@@ -1257,9 +1257,9 @@ Traceability: REQ_F4116.14.1–3 → BR-FI-093–095 → REQ_DS43.235 → FI-FA-
 
 | ID | Category | Scenario | Level | Requirement | Result |
 |---|---|---|---|---|---|
-| FI-FA-MAP-001 | Normal | A same-company active asset account and acquisition clearing liability account are postable. | U,I | REQ_F4116.14.2 | Pure rule and MD contract resolver U PASS; FI mapping storage schema PASS; posting pending |
+| FI-FA-MAP-001 | Normal | A same-company active asset account and acquisition clearing liability account are postable. | U,I | REQ_F4116.14.2 | Pure rule and MD contract resolver U PASS; FI mapping storage schema and authorized GET/PUT HTTP 1/1 PASS; posting pending |
 | FI-FA-MAP-002 | Boundary | Missing class mapping or either missing account blocks capitalisation before any GL write. | U,I | REQ_F4116.14.2 | Missing-account resolver U PASS; mapping absence SQL pending |
-| FI-FA-MAP-003 | Conflict | Stale mapping version and concurrent edit return 409; the saved source retains its original mapping version. | I | REQ_F4116.14.2 | SQL unique company/class and increasing-version guard PASS; HTTP 409 and source snapshot TODO |
+| FI-FA-MAP-003 | Conflict | Stale mapping version and concurrent edit return 409; the saved source retains its original mapping version. | I | REQ_F4116.14.2 | SQL unique company/class and increasing-version guard PASS; stale HTTP 409 with traceId and unchanged version 1/1 PASS; simultaneous edit and source snapshot TODO |
 | FI-FA-MAP-004 | Permission | Missing grant returns 403; foreign class/account is hidden or rejected and never written to FI/GL. | U,I | REQ_F4116.14.2 | Foreign-account resolver U PASS; HTTP pending |
 | FI-FA-MAP-005 | State/relation | Inactive, non-postable or wrong-type accounts reject approval; a Posted source never re-reads a changed mapping. | U,I | REQ_F4116.14.2 | MD contract resolver U PASS; approval and SQL pending |
 | FI-FA-MAP-006 | Error | Malformed version/account IDs are 400; inactive class or unusable account is 422; unexpected failure is 500 with traceId, timeout remains unknown until source lookup. | U,I,E | REQ_F4116.14.2 | Input U 5/5 PASS; HTTP/SQL pending |
@@ -1267,6 +1267,8 @@ Traceability: REQ_F4116.14.1–3 → BR-FI-093–095 → REQ_DS43.235 → FI-FA-
 | FI-FA-MAP-008 | File | Not applicable: mapping and approval have no file input. | — | REQ_F4116.14.2 | N/A |
 
 Traceability: REQ_F4116.14.2 → BR-FI-094/094a → FI-FA-MAP-001–008 → `FixedAssetAccountMappingRulesTests` (pure boundary), `FixedAssetAccountResolverTests` (MD contract reads and rejection), `FixedAssetAccountMapInputTests` (request boundary); SQL/HTTP posting cases remain open.
+
+2026-12-09T02:04:37+08:00 checkpoint: `FixedAssetDraftApiTests.FI_FA_MAP_HTTP_CreateNoopAndStaleVersionKeepGlUnchanged` uses authorized real HTTP and SQL to verify unconfigured GET, version-zero creation, same-value no-op, stale-version 409 with traceId, reread, and GL count unchanged. Targeted test 1/1 PASS. The remaining FI-FA-MAP permission, inactive/foreign account, simultaneous edit, malformed input, and injected 500 cases remain open.
 
 `FixedAssetAccountMapSchemaTests` covers the SQL storage checkpoint: one permanent company/class mapping, same class in another company, duplicate rejection, version rollback rejection, legal version increment and delete rejection. MD eligibility and approval transaction tests remain open.
 
