@@ -1,5 +1,9 @@
 # FI optimization log
 
+## 2026-12-08T21:42:09+08:00 — WU-FI-012a2 FI account mapping rule checkpoint
+
+The FI class mapping requires two MD account snapshots, with asset debit restricted to an active postable Asset account and acquisition clearing credit to an active postable Liability account in the card company. A pure FI rule now emits distinct missing, foreign-company, inactive, non-postable and wrong-type reasons before posting. Red compile failed on missing types; targeted 8/8 and ArchitectureTests 2493/2493 passed after implementation. Review: the rule has no MD database dependency or write path, and checks the debit side first for deterministic errors. SQL mapping storage/version, approval wiring, AP settlement, transaction rollback and replay remain open; SDK 10.0.301 is absent, so SDK 11 with analyzers disabled supplied this checkpoint's build.
+
 ## 2026-12-08T21:37:08+08:00 — WU-FI-012a2 acquisition posting read boundary review
 
 Reviewed the FI acquisition source query against three inconsistent GL source identities and an outside-company reader. All three mismatches return an empty posting link; the foreign reader gets 404. The first test attempted to update a committed GL source key and correctly hit its immutability trigger. The fixture now saves mismatched evidence before commit. Targeted real SQL test 1/1 and Debug build with SDK 11/analyzers disabled passed; production code did not need change. FI account mapping, SYS final approval, AP handling, rollback and replay remain open.

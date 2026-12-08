@@ -1253,6 +1253,21 @@ Traceability: REQ_F4116.14.1–3 → BR-FI-093–095 → REQ_DS43.235 → FI-FA-
 
 ### WU-FI-012a2 acquisition source storage checkpoint
 
+#### FI asset-class account mapping checkpoint (2026-12-08)
+
+| ID | Category | Scenario | Level | Requirement | Result |
+|---|---|---|---|---|---|
+| FI-FA-MAP-001 | Normal | A same-company active asset account and acquisition clearing liability account are postable. | U,I | REQ_F4116.14.2 | Pure rule PASS; FI mapping storage/posting pending |
+| FI-FA-MAP-002 | Boundary | Missing class mapping or either missing account blocks capitalisation before any GL write. | U,I | REQ_F4116.14.2 | Missing-account unit cases PASS; mapping absence SQL pending |
+| FI-FA-MAP-003 | Conflict | Stale mapping version and concurrent edit return 409; the saved source retains its original mapping version. | I | REQ_F4116.14.2 | TODO |
+| FI-FA-MAP-004 | Permission | Missing grant returns 403; foreign class/account is hidden or rejected and never written to FI/GL. | U,I | REQ_F4116.14.2 | Foreign-account unit cases PASS; HTTP pending |
+| FI-FA-MAP-005 | State/relation | Inactive, non-postable or wrong-type accounts reject approval; a Posted source never re-reads a changed mapping. | U,I | REQ_F4116.14.2 | Pure rejection cases PASS; SQL pending |
+| FI-FA-MAP-006 | Error | Malformed request is 400, unavailable mapping is 422, unexpected failure is 500 with traceId, timeout remains unknown until source lookup. | I,E | REQ_F4116.14.2 | TODO |
+| FI-FA-MAP-007 | Partial result | Not applicable: one asset and one mapping are approved atomically; depreciation batch has its own cases. | — | REQ_F4116.14.2 | N/A |
+| FI-FA-MAP-008 | File | Not applicable: mapping and approval have no file input. | — | REQ_F4116.14.2 | N/A |
+
+Traceability: REQ_F4116.14.2 → BR-FI-094 → FI-FA-MAP-001–008 → `FixedAssetAccountMappingRulesTests` (pure boundary); SQL/HTTP posting cases remain open.
+
 #### MD asset class read boundary
 
 | ID | Category | Scenario | Level | Requirement | Result |
