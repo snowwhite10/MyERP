@@ -2972,17 +2972,19 @@ FI-STMT-008 checkpoint (2026-12-04T17:03:51+08:00): new real HTTP/SQL case cover
 
 | ID | 類別 | 情境與斷言 | 層級 | 需求 | 狀態 |
 |---|---|---|---|---|---|
-| FI-FA-CAP-001 | 正常 | 最終核准在 SYS 同一交易內重讀卡、類別、映射、兩科目與 Open 期間；借資產、貸清算，保存 Posted 卡、永久來源及 audit；傳票借貸平衡。 | U,I | REQ_F4116.14.2 | 已核准卡片產生固定來源身分、版本、指紋與平衡借貸兩行 U PASS；GL 映射版本來源按公司／類別 SQL 1/1 PASS；同交易接線與 HTTP TODO |
+| FI-FA-CAP-001 | 正常 | 最終核准在 SYS 同一交易內重讀卡、類別、映射、兩科目與 Open 期間；借資產、貸清算，保存 Posted 卡、永久來源及 audit；傳票借貸平衡。 | U,I | REQ_F4116.14.2 | 零步核准真實受權 HTTP／SQL 1/1 PASS：Posted、永久來源、GL 兩行及重放 409；配置流程的 SYS 最終回呼與 audit 原子性 TODO |
 | FI-FA-CAP-002 | 邊界 | 最低及最高合法成本、幣別小數、跨年取得日與期間邊界；來源指紋在相同快照下穩定，任何會計欄位改變即變。 | U,I | REQ_F4116.14.2 | 指紋穩定／成本／參照／來源版本變更 U PASS；其餘 TODO |
-| FI-FA-CAP-003 | 重複／衝突 | 同一審批重放不再過帳；雙客戶端最終核准只一份 Posted，舊版、不同指紋與已保留來源鍵回 409；SYS 送審／撤回回應的實例、單據類型、資產 ID 或狀態錯誤時回具名 409，不可改卡。 | U,I | REQ_F4116.14.2 | SYS 回應身分與狀態守衛 U 6/6 PASS；真實 SQL／HTTP、重放與競態 TODO |
+| FI-FA-CAP-003 | 重複／衝突 | 同一審批重放不再過帳；雙客戶端最終核准只一份 Posted，舊版、不同指紋與已保留來源鍵回 409；SYS 送審／撤回回應的實例、單據類型、資產 ID 或狀態錯誤時回具名 409，不可改卡。 | U,I | REQ_F4116.14.2 | 實例／狀態守衛 U PASS、零步 HTTP 重放 409 PASS；配置流程並行、舊回呼與撤回 TODO |
 | FI-FA-CAP-004 | 部分結果／檔案 | 單張資產取得為原子操作，無批次或檔案輸入。 | — | REQ_F4116.14.2 | 不適用 |
 | FI-FA-CAP-005 | 權限／關聯 | 無權限或跨公司不可送審／核准；MD 類別停用、映射缺失、科目缺失／停用／不可過帳／類型錯誤、AP 來源不合規均拒絕，FI/GL/SYS/audit 不變。 | U,I | REQ_F4116.14.2 | 錯類別、缺借方科目及錯類型借方在請求建構時 U PASS；受權交易與 AP TODO |
 | FI-FA-CAP-006 | 狀態 | 只有 Draft／Rejected 可送審、Pending 可撤回或最終決定；Posted、Disposed、軟刪及過期審批不可再資本化。 | U,I | REQ_F4116.14.2 | 請求建構拒絕 Draft U PASS；送審、撤回與最終決定 I TODO |
-| FI-FA-CAP-007 | 錯誤／回滾 | 400／403／404／409／422／500 含具名錯誤與 traceId；期間關閉、GL 寫入故障、審批或 audit 故障均回滾卡、來源、傳票與審批，未知結果重讀永久來源再決定。 | I,E | REQ_F4116.14.2 | TODO |
+| FI-FA-CAP-007 | 錯誤／回滾 | 400／403／404／409／422／500 含具名錯誤與 traceId；期間關閉、GL 寫入故障、審批或 audit 故障均回滾卡、來源、傳票與審批，未知結果重讀永久來源再決定。 | I,E | REQ_F4116.14.2 | 缺映射零步 HTTP 422／traceId 且 FI 卡、GL、SYS 輪次全回滾 PASS；其餘 TODO |
 
 GL 映射版本來源（2026-12-09T06:59:54+08:00）：先在 DI 架構測試加入 `FixedAssetMappingVersionSource` 期待，編譯紅燈 CS0246；實作 scoped 資產類別來源後，架構定向 12/12、全量通過。真實 SQL 在同交易中驗兩個類別版本 3／7、缺類別 0、跨公司 0（1/1）。`FixedAssetPostingScope.AssetClassId` 必須由最終核准 handler 在呼叫 joined GL 前設定，尚未完成；本測試不代表過帳成功。
 
 最終核准過帳服務檢查點（2026-12-09T07:06:05+08:00）：`FixedAssetApprovalPosting` 在呼叫方交易內重驗公司類別、永久來源、映射及兩個 MD 科目；將 Pending 保存為 Approved 以固定來源版本，再設定類別 scope 呼叫 joined GL，成功後保存永久 FI 來源及 Posted 卡，故障拋出具名錯誤交由呼叫方回滾。錯誤狀態映射測試先編譯紅燈 CS0103，後定向 4/4、Architecture 2523/2523 通過。FI-FA-CAP-001/003/005/007 的 SYS handler、受權 HTTP 與真實 SQL 原子性仍 TODO；本檢查點沒有宣稱過帳端到端 PASS。
+
+SYS caller 檢查點（2026-12-09T07:22:04+08:00）：送審／撤回入口及最終回呼已接，`fa_asset.approval_instance_id` 綁定回呼實例；單元測試先因缺守衛編譯紅燈後綠燈。零步核准真實 SQL／受權 HTTP 兩案通過：缺映射 422、traceId 且卡／SYS 審批／GL 全回滾；有效映射與 Open 期間產生 Posted、永久 FI 來源、GL 兩行，舊版重放 409。固定資產 HTTP 整類回歸 exit 0；配置多步流程的 SYS 最終批准／駁回、撤回、並行與失敗注入仍 TODO。本案不包含批次或檔案，前端訊息情境待 UI 工作單元。
 
 ### FI-FA-POSTING-READ（WU-FI-012a2，2026-12-08T21:28:52+08:00）
 

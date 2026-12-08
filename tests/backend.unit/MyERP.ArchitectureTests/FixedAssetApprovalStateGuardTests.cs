@@ -1,4 +1,5 @@
 using MyERP.Modules.Finance.Application;
+using MyERP.Modules.Finance.Domain;
 using MyERP.Shared.Approvals;
 using MyERP.Shared.Errors;
 using Xunit;
@@ -40,4 +41,21 @@ public sealed class FixedAssetApprovalStateGuardTests
         Assert.Equal(FixedAssetApprovalStateGuard.InvalidResult, pending.ErrorCode);
         Assert.Throws<ConflictException>(() => FixedAssetApprovalStateGuard.VerifyWithdrawn(null, 51));
     }
+
+    [Theory]
+    [InlineData(FixedAssetStatus.Draft, 7L, 7L)]
+    [InlineData(FixedAssetStatus.Pending, 8L, 7L)]
+    [InlineData(FixedAssetStatus.Posted, 7L, 7L)]
+    [InlineData(FixedAssetStatus.Pending, null, 7L)]
+    public void Final_decision_rejects_stale_or_replayed_round(FixedAssetStatus status,
+        long? savedInstance, long resultInstance)
+    {
+        var error = Assert.Throws<ConflictException>(() =>
+            FixedAssetApprovalStateGuard.VerifyDecision(status, savedInstance, resultInstance));
+        Assert.Equal("FI.ASSET.APPROVAL_STATE_CHANGED", error.ErrorCode);
+    }
+
+    [Fact]
+    public void Final_decision_accepts_the_saved_pending_round() =>
+        FixedAssetApprovalStateGuard.VerifyDecision(FixedAssetStatus.Pending, 7, 7);
 }

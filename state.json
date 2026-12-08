@@ -6,7 +6,7 @@
     "currentModule":  "FI",
     "currentWorkUnit":  "WU-FI-012a2",
     "lastCompletedWorkUnit":  "WU-BI-003a2a",
-    "nextAction":  "續 WU-FI-012a2：FixedAssetApprovalPosting 已交付但尚無 SYS caller。先按 FI-FA-CAP-001/003/005/007 寫真實 SQL／受權 HTTP 紅燈，接 FixedAssetSubmissionService 送審／撤回、FixedAssetApprovalStateGuard 與 IApprovalResultHandler；零步核准及 SYS 最終核准都在原交易調用 FixedAssetApprovalPosting，鎖資產與檢版本，拒絕全部回滾。驗永久來源、GL 兩行與 Posted/audit 同提交，期間關閉、MD 停用、映射競態、故障、重放及 AP 清算；未驗前不可宣稱資本化完成。既有 SD GROUP BY 全量失敗另循 backlog；SDK 10.0.301 恢復後跑正式全量，deferred 不單獨補驗。",
+    "nextAction":  "續 WU-FI-012a2：SYS caller、送審／撤回、實例保存、零步過帳已接且兩案真實 HTTP／SQL 通過。下一輪先為配置多步 FA.ASSET 流程寫受權 HTTP 紅燈，驗 Pending 送審、撤回、重送、SYS 最終核准／駁回同交易，舊實例回呼 409；逐表斷言 FI 卡、永久來源、GL 兩行、審批與 audit 同提交或全回滾。再驗雙客戶端競態、關閉期間、MD 停用、映射變更、GL／audit 故障與 AP 清算；完成前不得結清資本化。既有 SD GROUP BY 全量失敗另循 backlog；SDK 10.0.301 恢復後跑正式全量，deferred 不單獨補驗。",
     "modules":  {
                     "SYS":  "DONE",
                     "MD":  "DONE",
@@ -424,5 +424,5 @@
                      "consecutiveRoundsWithoutIdea":  0
                  },
     "lastSuccessfulPush":  "2026-12-09T07:07:43+08:00",
-    "updatedAt":  "2026-12-09T07:07:43+08:00"
+    "updatedAt":  "2026-12-09T07:22:41+08:00"
 }

@@ -1,5 +1,6 @@
 using MyERP.Shared.Approvals;
 using MyERP.Shared.Errors;
+using MyERP.Modules.Finance.Domain;
 
 namespace MyERP.Modules.Finance.Application;
 
@@ -19,6 +20,14 @@ public static class FixedAssetApprovalStateGuard
     {
         if (!Matches(state, assetId) || state!.Status != ApprovalStatus.Cancelled)
             throw new ConflictException(InvalidResult, "SYS returned an invalid asset withdrawal state.");
+    }
+
+    public static void VerifyDecision(FixedAssetStatus status, long? savedInstanceId, long resultInstanceId)
+    {
+        if (status != FixedAssetStatus.Pending || savedInstanceId is not > 0 ||
+            savedInstanceId != resultInstanceId)
+            throw new ConflictException("FI.ASSET.APPROVAL_STATE_CHANGED",
+                "The asset is no longer pending this approval round.");
     }
 
     private static bool Matches(ApprovalState? state, long assetId) =>

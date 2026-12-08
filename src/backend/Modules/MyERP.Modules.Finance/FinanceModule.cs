@@ -99,6 +99,10 @@ public sealed class FinanceModule : IErpModule
         services.AddScoped<OtherPaymentDocumentService>();
         services.AddScoped<FixedAssetDraftService>();
         services.AddScoped<FixedAssetApprovalPosting>();
+        services.AddScoped<Func<FixedAssetApprovalPosting>>(sp =>
+            () => sp.GetRequiredService<FixedAssetApprovalPosting>());
+        services.AddScoped<FixedAssetSubmissionService>();
+        services.AddScoped<IApprovalResultHandler, FixedAssetApprovalResultHandler>();
         services.AddScoped<FixedAssetAccountResolver>();
         services.AddScoped<FixedAssetAccountMapService>();
         // 其他付款原子過帳（WU-FI-008a4、ADR-211）：FI/OtherPayment 映射版本依本 scope 正在過帳的費用類別讀取
@@ -167,7 +171,7 @@ public sealed class FinancePermissions : IPermissionDefinitionProvider
             OtherPaymentDocumentService.SubmitPermission }
             .Select(code => new PermissionDefinition(code, FinanceModuleContracts.ModuleCode)),
         .. new[] { FixedAssetDraftService.ViewPermission, FixedAssetDraftService.CreatePermission,
-            FixedAssetDraftService.EditPermission }
+            FixedAssetDraftService.EditPermission, FixedAssetSubmissionService.SubmitPermission }
             .Select(code => new PermissionDefinition(code, FinanceModuleContracts.ModuleCode)),
         new PermissionDefinition(FixedAssetAccountMapService.ViewPermission, FinanceModuleContracts.ModuleCode),
         new PermissionDefinition(FixedAssetAccountMapService.EditPermission, FinanceModuleContracts.ModuleCode)

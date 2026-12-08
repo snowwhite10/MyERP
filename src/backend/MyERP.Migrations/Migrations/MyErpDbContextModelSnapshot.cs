@@ -1378,6 +1378,10 @@ namespace MyERP.Migrations.Migrations
                         .HasColumnType("date")
                         .HasColumnName("acquisition_date");
 
+                    b.Property<long?>("ApprovalInstanceId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("approval_instance_id");
+
                     b.Property<long>("AssetClassId")
                         .HasColumnType("bigint")
                         .HasColumnName("asset_class_id");
@@ -1489,6 +1493,8 @@ namespace MyERP.Migrations.Migrations
                     b.ToTable("fa_asset", null, t =>
                         {
                             t.HasCheckConstraint("ck_fa_asset_amounts", "[cost] > 0 AND [residual] >= 0 AND [residual] < [cost] AND ROUND([cost], [currency_decimals]) = [cost] AND ROUND([residual], [currency_decimals]) = [residual]");
+
+                            t.HasCheckConstraint("ck_fa_asset_approval_instance", "[approval_instance_id] IS NULL OR [approval_instance_id] > 0");
 
                             t.HasCheckConstraint("ck_fa_asset_class", "[asset_class_id] > 0");
 

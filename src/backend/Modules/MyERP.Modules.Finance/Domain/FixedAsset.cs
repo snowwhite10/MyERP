@@ -17,6 +17,7 @@ public sealed class FixedAsset : BusinessEntity, ISoftDeletable
     public int CurrencyDecimals { get; set; }
     public string? SourceReference { get; set; }
     public FixedAssetStatus Status { get; set; } = FixedAssetStatus.Draft;
+    public long? ApprovalInstanceId { get; set; }
     public bool IsDeleted { get; set; }
     public DateTime? DeletedAt { get; set; }
 }

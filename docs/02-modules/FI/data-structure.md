@@ -737,9 +737,11 @@ All proposed tables are FI-owned. `FI_BANK_STATEMENT` keeps company, scalar MD f
 
 | Requirement ID | Version | Table Name | Description | Author | Related REQ_F |
 |---|---|---|---|---|---|
-| REQ_DS43.235 | 1.0 | fa_asset | This table stores a company-scoped fixed asset acquisition card and permanently reserves its asset code, including soft-deleted Draft history. It does not store a mutable book value or post GL in this slice. | Developer | REQ_F4116.14.1, REQ_F4116.14.2, REQ_F4116.14.3 |
+| REQ_DS43.235 | 1.1 | fa_asset | This table stores a company-scoped fixed asset acquisition card, its current SYS approval instance and permanently reserved asset code, including soft-deleted Draft history. It does not store a mutable book value. | Developer | REQ_F4116.14.1, REQ_F4116.14.2, REQ_F4116.14.3 |
 
 `Finance_FixedAssetDraftFoundation` creates `fa_asset` with `bigint` identity, company and audit/version columns, acquisition and in-service dates, MD class scalar ID, cost/residual `decimal(19,4)`, life 1–600, base currency and decimals, source reference and Draft/workflow status. `ux_fa_asset_company_id_asset_code` is unfiltered so soft deletion does not free the code; company/status/date and company/class indexes support later scoped reads. SQL checks reject invalid code, blank description, class, date order, amount/currency scale, life, status and deletion state. `deleted_at` is required only for deleted Draft/Rejected cards. No FK or navigation points to MD. The acquisition source table is introduced below; depreciation/disposal tables remain 012b/c.
+
+2026-12-09 變更：`Finance_FixedAssetApprovalRound` 增加可空 `approval_instance_id bigint` 與正數 CHECK；送審保存 SYS 實例，撤回清空，最終回呼須與卡上實例相同。零步核准與 Posted 卡保留實例供稽核，舊回呼不可操作新一輪。
 
 ### WU-FI-012a2 acquisition source storage checkpoint
 

@@ -223,7 +223,7 @@ MD now exposes `IAssetClassLookup.FindByIdAsync` and already exposes `ICurrencyL
 | GET | `/api/v1/fa/assets/{id}` | `FA.ASSET.VIEW` | Card, calculated book value and immutable posting links. |
 | POST | `/api/v1/fa/assets` | `FA.ASSET.CREATE` | Save unposted acquisition Draft. |
 | PUT | `/api/v1/fa/assets/{id}` | `FA.ASSET.EDIT` | Versioned Draft/Rejected edit only. |
-| POST | `/api/v1/fa/assets/{id}/submit` | `FA.ASSET.CAPITALISE` | SYS final approval triggers atomic capitalisation. |
+| POST | `/api/v1/fa/assets/{id}/submit` | `FA.ASSET.SUBMIT` | Submit to SYS; a zero-step approval capitalises in the same transaction. |
 | POST | `/api/v1/fa/depreciation/preview` | `FA.DEPRECIATION.PREVIEW` | Read-only asset/period schedule and reasons. |
 | POST | `/api/v1/fa/depreciation/runs` | `FA.DEPRECIATION.POST` | Per-asset idempotent posting with exact result counts. |
 | GET | `/api/v1/fa/depreciation/runs/{id}` | `FA.DEPRECIATION.VIEW` | Committed results and per-asset reasons. |
@@ -412,7 +412,9 @@ WU-FI-009a2 Posted HTTP acceptance (2026-12-04T17:03:51+08:00): FI-STMT-008 exer
 | GET | `/api/v1/fa/assets/{id}` | `FA.ASSET.VIEW` | Current-company card fields, status and version; Posted/Disposed cards include `posting` (`journalId`, `businessDate`, `amount`, `sourceVersion`) only when immutable FI acquisition source and committed GL source key agree. Draft and inaccessible/deleted cards reveal no posting. |
 | POST | `/api/v1/fa/assets` | `FA.ASSET.CREATE` | Acquisition fields only; returns 201 Draft and Location. Company, base currency, status and audit are server-derived. |
 | PUT | `/api/v1/fa/assets/{id}` | `FA.ASSET.EDIT` | Body `{version,draft:{assetCode,description,assetClassId,acquisitionDate,inServiceDate,cost,residual,usefulLifeMonths,sourceReference}}`; Draft/Rejected only. Code stays permanent. |
+| POST | `/api/v1/fa/assets/{id}/submit` | `FA.ASSET.SUBMIT` | Body `{version}`; Draft/Rejected enters SYS `FA.ASSET`. Pending returns its round; zero-step approval posts GL and permanent FI source in the same transaction. Stale version 409, ineligible mapping/class/account/period 422. |
+| POST | `/api/v1/fa/assets/{id}/withdraw` | `FA.ASSET.SUBMIT` | Body `{version}`; only the saved Pending round can be cancelled; card returns to Draft and clears its instance ID in the same transaction. |
 | GET | `/api/v1/fa/asset-account-maps/{assetClassId}` | `FA.ACCOUNT_MAP.VIEW` | Current-company MD class mapping; an unconfigured class returns version 0 and null account IDs. Missing, deleted or foreign class returns 404. |
 | PUT | `/api/v1/fa/asset-account-maps/{assetClassId}` | `FA.ACCOUNT_MAP.EDIT` | `{version,assetAccountId,clearingAccountId}` creates at version 0 or updates the saved version. MD Asset debit and Liability clearing credit must be active and postable; stale version 409, invalid class/account 422, malformed input 400. No GL write. |
 
-Field validation returns 400 with individual field names; duplicate code and stale version return 409; noneditable state or changed asset code returns 422. Anonymous, missing permission and other-company IDs return 401/403/404 respectively. MD class and base currency are read only via their public contracts. No route here capitalises or writes a GL journal. SYS final approval, mapping, posting and read history remain in this work unit.
+Field validation returns 400 with individual field names; duplicate code and stale version return 409; noneditable state or changed asset code returns 422. Anonymous, missing permission and other-company IDs return 401/403/404 respectively. MD class and base currency are read only via their public contracts. The submit route capitalises only a zero-step SYS approval; a configured final approval is handled in the SYS decision transaction. Pending flow, rejection, withdrawal and fault paths still need end-to-end verification before this work unit is complete.

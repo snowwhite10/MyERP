@@ -32,6 +32,95 @@ public sealed class FixedAssetDraftApiTests(TestDatabase database) : IAsyncLifet
     public async ValueTask DisposeAsync() => await factory.DisposeAsync();
 
     [Fact]
+    public async Task FI_FA_CAP_HTTP_ZeroStepWithoutMapRollsBackAssetAndSysRound()
+    {
+        var company = await CreateCompanyAsync();
+        var assetClass = await CreateClassAsync(company);
+        var role = await CreateRoleAsync(FixedAssetDraftService.CreatePermission,
+            FixedAssetDraftService.ViewPermission, FixedAssetSubmissionService.SubmitPermission);
+        var (userId, token) = await CreateUserAsync();
+        await AssignAsync(userId, company, role);
+        using var client = factory.CreateClient();
+        using var created = await SendAsync(client, HttpMethod.Post, Path, token, company,
+            new { assetCode = "FA" + Guid.NewGuid().ToString("N")[..12].ToUpperInvariant(),
+                description = "Machine", assetClassId = assetClass, acquisitionDate = "2026-12-01",
+                inServiceDate = "2026-12-01", cost = 1000m, residual = 100m,
+                usefulLifeMonths = 12, sourceReference = "PO-1" });
+        Assert.Equal(HttpStatusCode.Created, created.StatusCode);
+        var draft = await ReadAsync(created);
+        var id = draft.GetProperty("id").GetInt64();
+        var version = draft.GetProperty("version").GetInt32();
+        var before = await CountsAsync(company);
+
+        using var refused = await SendAsync(client, HttpMethod.Post, $"{Path}/{id}/submit", token, company,
+            new { version });
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, refused.StatusCode);
+        Assert.Equal(FixedAssetApprovalPosting.MappingMissing,
+            (await AssertTraceAsync(refused)).GetProperty("errorCode").GetString());
+        using var reread = await SendAsync(client, HttpMethod.Get, $"{Path}/{id}", token, company);
+        Assert.Equal(HttpStatusCode.OK, reread.StatusCode);
+        var saved = await ReadAsync(reread);
+        Assert.Equal(0, saved.GetProperty("status").GetInt32());
+        Assert.Equal(version, saved.GetProperty("version").GetInt32());
+        Assert.Equal(before, await CountsAsync(company));
+        await using var scope = factory.Services.CreateAsyncScope();
+        var db = scope.ServiceProvider.GetRequiredService<MyErpDbContext>();
+        Assert.Equal(0, await db.Database.SqlQueryRaw<int>(
+            "SELECT COUNT(*) AS [Value] FROM dbo.sys_approval_instance WHERE document_type = 'FA.ASSET' AND document_id = {0}",
+            id).SingleAsync(Ct));
+    }
+
+    [Fact]
+    public async Task FI_FA_CAP_HTTP_ZeroStepPostsOneBalancedJournalAndPermanentSource()
+    {
+        var company = await CreateCompanyAsync();
+        var assetClass = await CreateClassAsync(company);
+        var (assetAccount, clearingAccount) = await CreateMappingAccountsAsync(company);
+        await using (var scope = factory.Services.CreateAsyncScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<MyErpDbContext>();
+            await db.Database.ExecuteSqlRawAsync(
+                "INSERT dbo.fa_asset_account_map (company_id, asset_class_id, asset_account_id, clearing_account_id, created_at, created_by, version) VALUES ({0},{1},{2},{3},SYSUTCDATETIME(),1,1)",
+                [company, assetClass, assetAccount, clearingAccount], Ct);
+            await db.Database.ExecuteSqlRawAsync(
+                "INSERT dbo.gl_period (company_id,start_date,end_date,status,created_at,created_by,version) VALUES ({0},'2026-12-01','2026-12-31','Open',SYSUTCDATETIME(),1,1)",
+                [company], Ct);
+        }
+        var role = await CreateRoleAsync(FixedAssetDraftService.CreatePermission,
+            FixedAssetDraftService.ViewPermission, FixedAssetSubmissionService.SubmitPermission);
+        var (userId, token) = await CreateUserAsync();
+        await AssignAsync(userId, company, role);
+        using var client = factory.CreateClient();
+        using var created = await SendAsync(client, HttpMethod.Post, Path, token, company,
+            new { assetCode = "FA" + Guid.NewGuid().ToString("N")[..12].ToUpperInvariant(),
+                description = "Machine", assetClassId = assetClass, acquisitionDate = "2026-12-01",
+                inServiceDate = "2026-12-01", cost = 1000m, residual = 100m,
+                usefulLifeMonths = 12, sourceReference = "PO-1" });
+        Assert.Equal(HttpStatusCode.Created, created.StatusCode);
+        var draft = await ReadAsync(created);
+        var id = draft.GetProperty("id").GetInt64();
+        var version = draft.GetProperty("version").GetInt32();
+        using var submitted = await SendAsync(client, HttpMethod.Post, $"{Path}/{id}/submit", token, company,
+            new { version });
+        Assert.Equal(HttpStatusCode.OK, submitted.StatusCode);
+        var result = await ReadAsync(submitted);
+        Assert.Equal(4, result.GetProperty("status").GetInt32());
+        var journalId = result.GetProperty("posting").GetProperty("journalId").GetInt64();
+        Assert.True(journalId > 0);
+        await using var verifyScope = factory.Services.CreateAsyncScope();
+        var verify = verifyScope.ServiceProvider.GetRequiredService<MyErpDbContext>();
+        Assert.Equal(1, await verify.Database.SqlQueryRaw<int>(
+            "SELECT COUNT(*) AS [Value] FROM dbo.fa_acquisition_source WHERE company_id = {0} AND asset_id = {1} AND gl_journal_id = {2}",
+            company, id, journalId).SingleAsync(Ct));
+        Assert.Equal(2, await verify.Database.SqlQueryRaw<int>(
+            "SELECT COUNT(*) AS [Value] FROM dbo.gl_journal_line WHERE company_id = {0} AND journal_id = {1}",
+            company, journalId).SingleAsync(Ct));
+        using var replay = await SendAsync(client, HttpMethod.Post, $"{Path}/{id}/submit", token, company,
+            new { version });
+        Assert.Equal(HttpStatusCode.Conflict, replay.StatusCode);
+    }
+
+    [Fact]
     public async Task FI_FA_MAP_HTTP_CreateNoopAndStaleVersionKeepGlUnchanged()
     {
         var company = await CreateCompanyAsync();

@@ -22,7 +22,7 @@ public sealed class FinanceModuleTests
         "AR.SETTLEMENT.EDIT", "AR.SETTLEMENT.DELETE", "AR.SETTLEMENT.SUBMIT"];
     private static readonly string[] OtherPaymentPermissions = ["AP.OTHER_PAYMENT.VIEW", "AP.OTHER_PAYMENT.CREATE",
         "AP.OTHER_PAYMENT.EDIT", "AP.OTHER_PAYMENT.DELETE", "AP.OTHER_PAYMENT.SUBMIT"];
-    private static readonly string[] FixedAssetDraftPermissions = ["FA.ASSET.VIEW", "FA.ASSET.CREATE", "FA.ASSET.EDIT"];
+    private static readonly string[] FixedAssetDraftPermissions = ["FA.ASSET.VIEW", "FA.ASSET.CREATE", "FA.ASSET.EDIT", "FA.ASSET.SUBMIT"];
     private static readonly string[] FixedAssetMapPermissions = ["FA.ACCOUNT_MAP.VIEW", "FA.ACCOUNT_MAP.EDIT"];
     private static readonly string[] GlReadPermissions = ["GL.PERIOD.VIEW", "GL.JOURNAL.VIEW", "GL.SALES_MAP.VIEW",
         "GL.PURCHASE_MAP.VIEW", "GL.COLLECTION_MAP.VIEW", "GL.OTHER_PAYMENT_MAP.VIEW"];
@@ -139,6 +139,20 @@ public sealed class FinanceModuleTests
         services.Should().ContainSingle(x => x.ServiceType == typeof(OtherPaymentApprovalPosting))
             .Which.Lifetime.Should().Be(ServiceLifetime.Scoped);
         new OtherPaymentApprovalResultHandler(null!, null!).DocumentType.Should().Be("AP.OTHER_PAYMENT");
+    }
+
+    [Fact]
+    public void ModuleRegistersFixedAssetSysHandlerAndSubmissionAsScopedServices()
+    {
+        var services = new ServiceCollection();
+        new FinanceModule().AddServices(services, new ConfigurationBuilder().Build());
+        services.Should().ContainSingle(x => x.ServiceType == typeof(MyERP.Shared.Approvals.IApprovalResultHandler)
+            && x.ImplementationType == typeof(FixedAssetApprovalResultHandler)
+            && x.Lifetime == ServiceLifetime.Scoped);
+        services.Should().ContainSingle(x => x.ServiceType == typeof(FixedAssetSubmissionService)
+            && x.Lifetime == ServiceLifetime.Scoped);
+        services.Should().ContainSingle(x => x.ServiceType == typeof(Func<FixedAssetApprovalPosting>)
+            && x.Lifetime == ServiceLifetime.Scoped);
     }
 
     [Fact]

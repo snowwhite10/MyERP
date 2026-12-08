@@ -21,6 +21,7 @@ public sealed class FixedAssetDbModel : IModuleDbModel
                 t.HasCheckConstraint("ck_fa_asset_life", "[useful_life_months] BETWEEN 1 AND 600");
                 t.HasCheckConstraint("ck_fa_asset_currency", "[currency] COLLATE Latin1_General_BIN2 LIKE '[A-Z][A-Z][A-Z]' AND [currency_decimals] BETWEEN 0 AND 4");
                 t.HasCheckConstraint("ck_fa_asset_status", "[status] IN ('Draft','Pending','Rejected','Approved','Posted','Disposed')");
+                t.HasCheckConstraint("ck_fa_asset_approval_instance", "[approval_instance_id] IS NULL OR [approval_instance_id] > 0");
                 t.HasCheckConstraint("ck_fa_asset_deleted", "([is_deleted] = 0 AND [deleted_at] IS NULL) OR ([is_deleted] = 1 AND [deleted_at] IS NOT NULL AND [status] IN ('Draft','Rejected'))");
             });
             e.HasKey(x => x.Id);
