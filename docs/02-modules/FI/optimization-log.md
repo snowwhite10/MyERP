@@ -1,5 +1,9 @@
 # FI optimization log
 
+## 2026-12-09T01:59:10+08:00 — WU-FI-012a2 account map API checkpoint
+
+Added current-company GET/PUT for one permanent FI asset-class map. Review found that the new VIEW/EDIT permissions changed the exact FI permission catalogue, so the architecture seed-role expectations were extended: FINANCE has both actions, MANAGER/VIEWER only VIEW. The deterministic full ArchitectureTests run first failed on that mismatch and passed after correction. Input validation was compile-red before implementation, then 5/5 passed. Debug architecture project build had zero warnings/errors. No real SQL or HTTP map request has been run in this checkpoint; version races, error responses and posting remain open. SDK 10.0.301 is absent; SDK 11 built net10 with analyzers disabled.
+
 ## 2026-12-09T01:52:21+08:00 — WU-FI-012a2 MD account read checkpoint
 
 Review found that the previous pure mapping rule had no caller reading the saved account IDs through MD's public contract. Added `FixedAssetAccountResolver` using sequential `IChartOfAccounts.FindByIdAsync` reads on the scoped DbContext, then applied the existing FI reason order. The resolver does not query `md_account` or write GL. Missing, inactive, foreign-company, non-postable and wrong-type cases now pass 11/11; ArchitectureTests pass 2504/2504. Final approval must still call the resolver inside its transaction and reject before any Posted write. SDK 10.0.301 remains absent; SDK 11 built net10 with analyzers disabled.

@@ -1262,11 +1262,11 @@ Traceability: REQ_F4116.14.1–3 → BR-FI-093–095 → REQ_DS43.235 → FI-FA-
 | FI-FA-MAP-003 | Conflict | Stale mapping version and concurrent edit return 409; the saved source retains its original mapping version. | I | REQ_F4116.14.2 | SQL unique company/class and increasing-version guard PASS; HTTP 409 and source snapshot TODO |
 | FI-FA-MAP-004 | Permission | Missing grant returns 403; foreign class/account is hidden or rejected and never written to FI/GL. | U,I | REQ_F4116.14.2 | Foreign-account resolver U PASS; HTTP pending |
 | FI-FA-MAP-005 | State/relation | Inactive, non-postable or wrong-type accounts reject approval; a Posted source never re-reads a changed mapping. | U,I | REQ_F4116.14.2 | MD contract resolver U PASS; approval and SQL pending |
-| FI-FA-MAP-006 | Error | Malformed request is 400, unavailable mapping is 422, unexpected failure is 500 with traceId, timeout remains unknown until source lookup. | I,E | REQ_F4116.14.2 | TODO |
+| FI-FA-MAP-006 | Error | Malformed version/account IDs are 400; inactive class or unusable account is 422; unexpected failure is 500 with traceId, timeout remains unknown until source lookup. | U,I,E | REQ_F4116.14.2 | Input U 5/5 PASS; HTTP/SQL pending |
 | FI-FA-MAP-007 | Partial result | Not applicable: one asset and one mapping are approved atomically; depreciation batch has its own cases. | — | REQ_F4116.14.2 | N/A |
 | FI-FA-MAP-008 | File | Not applicable: mapping and approval have no file input. | — | REQ_F4116.14.2 | N/A |
 
-Traceability: REQ_F4116.14.2 → BR-FI-094 → FI-FA-MAP-001–008 → `FixedAssetAccountMappingRulesTests` (pure boundary), `FixedAssetAccountResolverTests` (MD contract reads and rejection); SQL/HTTP posting cases remain open.
+Traceability: REQ_F4116.14.2 → BR-FI-094/094a → FI-FA-MAP-001–008 → `FixedAssetAccountMappingRulesTests` (pure boundary), `FixedAssetAccountResolverTests` (MD contract reads and rejection), `FixedAssetAccountMapInputTests` (request boundary); SQL/HTTP posting cases remain open.
 
 `FixedAssetAccountMapSchemaTests` covers the SQL storage checkpoint: one permanent company/class mapping, same class in another company, duplicate rejection, version rollback rejection, legal version increment and delete rejection. MD eligibility and approval transaction tests remain open.
 

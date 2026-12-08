@@ -23,6 +23,7 @@ public sealed class FinanceModuleTests
     private static readonly string[] OtherPaymentPermissions = ["AP.OTHER_PAYMENT.VIEW", "AP.OTHER_PAYMENT.CREATE",
         "AP.OTHER_PAYMENT.EDIT", "AP.OTHER_PAYMENT.DELETE", "AP.OTHER_PAYMENT.SUBMIT"];
     private static readonly string[] FixedAssetDraftPermissions = ["FA.ASSET.VIEW", "FA.ASSET.CREATE", "FA.ASSET.EDIT"];
+    private static readonly string[] FixedAssetMapPermissions = ["FA.ACCOUNT_MAP.VIEW", "FA.ACCOUNT_MAP.EDIT"];
     private static readonly string[] GlReadPermissions = ["GL.PERIOD.VIEW", "GL.JOURNAL.VIEW", "GL.SALES_MAP.VIEW",
         "GL.PURCHASE_MAP.VIEW", "GL.COLLECTION_MAP.VIEW", "GL.OTHER_PAYMENT_MAP.VIEW"];
     private static readonly string[] SalesReadPermissions = ["AR.SALES_SOURCE.VIEW", "AP.PURCHASE_SOURCE.VIEW",
@@ -58,6 +59,8 @@ public sealed class FinanceModuleTests
         services.Should().ContainSingle(x => x.ServiceType == typeof(CreditLimitCommandService)
             && x.Lifetime == ServiceLifetime.Scoped);
         services.Should().ContainSingle(x => x.ServiceType == typeof(FixedAssetDraftService)
+            && x.Lifetime == ServiceLifetime.Scoped);
+        services.Should().ContainSingle(x => x.ServiceType == typeof(FixedAssetAccountMapService)
             && x.Lifetime == ServiceLifetime.Scoped);
         services.Should().ContainSingle(x => x.ServiceType == typeof(GlReadService)
             && x.Lifetime == ServiceLifetime.Scoped);
@@ -150,7 +153,7 @@ public sealed class FinanceModuleTests
         permissions.Should().OnlyContain(x => x.Module == "FI");
         permissions.Select(x => x.Code).Should().BeEquivalentTo([.. CreditPermissions, .. SalesReadPermissions, .. GlReadPermissions,
             .. GlWritePermissions, .. CollectionPermissions, .. SettlementPermissions, .. OtherPaymentPermissions,
-            .. FixedAssetDraftPermissions]);
+            .. FixedAssetDraftPermissions, .. FixedAssetMapPermissions]);
         permissions.Should().OnlyContain(x => PermissionCode.IsValid(x.Code));
     }
 
@@ -163,9 +166,9 @@ public sealed class FinanceModuleTests
 
         Granted("FINANCE").Should().BeEquivalentTo([.. CreditPermissions, .. SalesReadPermissions, .. GlReadPermissions,
             .. GlWritePermissions, .. CollectionPermissions, .. SettlementPermissions, .. OtherPaymentPermissions,
-            .. FixedAssetDraftPermissions]);
-        Granted("MANAGER").Should().BeEquivalentTo(["AR.CREDIT.VIEW", "AR.COLLECTION.VIEW", "AR.SETTLEMENT.VIEW", "AP.OTHER_PAYMENT.VIEW", "FA.ASSET.VIEW", .. SalesReadPermissions, .. GlReadPermissions]);
-        Granted("VIEWER").Should().BeEquivalentTo(["AR.CREDIT.VIEW", "AR.COLLECTION.VIEW", "AR.SETTLEMENT.VIEW", "AP.OTHER_PAYMENT.VIEW", "FA.ASSET.VIEW", .. SalesReadPermissions, .. GlReadPermissions]);
+            .. FixedAssetDraftPermissions, .. FixedAssetMapPermissions]);
+        Granted("MANAGER").Should().BeEquivalentTo(["AR.CREDIT.VIEW", "AR.COLLECTION.VIEW", "AR.SETTLEMENT.VIEW", "AP.OTHER_PAYMENT.VIEW", "FA.ASSET.VIEW", "FA.ACCOUNT_MAP.VIEW", .. SalesReadPermissions, .. GlReadPermissions]);
+        Granted("VIEWER").Should().BeEquivalentTo(["AR.CREDIT.VIEW", "AR.COLLECTION.VIEW", "AR.SETTLEMENT.VIEW", "AP.OTHER_PAYMENT.VIEW", "FA.ASSET.VIEW", "FA.ACCOUNT_MAP.VIEW", .. SalesReadPermissions, .. GlReadPermissions]);
         Granted("SALES").Should().BeEmpty();
     }
 }

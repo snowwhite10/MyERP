@@ -1,5 +1,7 @@
 # 進度總覽
 
+- 2026-12-09T01:59:10+08:00 WU-FI-012a2 FI 映射受權入口檢查點，仍 IN_PROGRESS：新增 `GET/PUT /api/v1/fa/asset-account-maps/{assetClassId}`，分開 VIEW/EDIT 權限，使用 MD 公開類別／科目契約驗公司、啟用與可過帳類型，版本 0 建立、舊版 409、相同科目不增版本，沒有 GL 寫入。輸入測試先編譯紅後 5/5 綠；權限清單初次架構測試紅，更新 FINANCE／MANAGER／VIEWER 預期後 Architecture 全量通過，Debug 建置 0 警告／錯誤。真實 SQL／HTTP 映射錯誤與競態尚未驗；下輪先補 FI-FA-MAP-001～006 的受權 HTTP／SQL，再做 SYS 最終審批同交易資本化。SDK 10.0.301 仍缺，暫用 SDK 11 關閉分析器；既有 deferred 不單獨補驗。
+
 - 2026-12-09T01:52:21+08:00 WU-FI-012a2 MD 科目讀取檢查點，單元仍 IN_PROGRESS：FI 新增 `FixedAssetAccountResolver`，依 FI 映射保存的兩個 ID 逐次呼叫 MD 公開 `IChartOfAccounts.FindByIdAsync`，依既有規則給缺失、停用、跨公司、不可過帳、類型錯誤具名原因；不直接讀 MD 表或寫 GL。測試先因缺解析器編譯紅，定向 11/11、Architecture 2504/2504、Debug 建置 0 警告／錯誤。SDK 10.0.301 仍缺，暫用 SDK 11 關閉 analyzers；FI 受權映射維護、SYS 最終審批同交易重驗及 GL 資本化、AP／回滾／重放待續。
 
 - 2026-12-08T21:51:50+08:00 WU-FI-012a2 科目映射儲存檢查點，單元仍 IN_PROGRESS：FI 新增 `fa_asset_account_map`（REQ_DS43.238），每公司／MD 資產類別唯一，資產借方與清算貸方存正數 MD 帳戶 ID，版本只能遞增，公司／類別不可改，刪除拒絕。真實 SQL 先紅後綠 1/1，Architecture 2493/2493，net10 Debug 整合專案建置 0 警告／錯誤；正式 `myerp` migration 已套用且模型無待建變更，帶 SQL DocGen 0 Error／613 Warning。SDK 10.0.301 仍缺，暫用 SDK 11 關閉 analyzers 建置；受權維護、MD 科目契約、SYS 最終審批同交易 GL、AP／回滾／重放仍待做。

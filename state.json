@@ -1,4 +1,4 @@
-﻿{
+{
     "schemaVersion":  1,
     "project":  "MyERP",
     "status":  "IN_PROGRESS",
@@ -6,7 +6,7 @@
     "currentModule":  "FI",
     "currentWorkUnit":  "WU-FI-012a2",
     "lastCompletedWorkUnit":  "WU-BI-003a2a",
-    "nextAction":  "續 WU-FI-012a2：MD 科目 ID 解析器已先紅後綠 11/11，映射 SQL 1/1；下一輪先依 FI-FA-MAP-001～006 寫受權 FI 映射 GET/PUT 真實 SQL／HTTP 紅燈，再做服務、權限與 API，驗版本 409、缺／停／跨公司類別與科目。其後在 SYS 最終審批同交易重驗類別、科目與 GL 資本化，補 AP／回滾／重放。SDK 10.0.301 恢復後跑正式全量；既有 deferred 不單獨補驗。",
+    "nextAction":  "續 WU-FI-012a2：映射受權 GET/PUT 已建置但未跑真實 SQL／HTTP。下一輪先依 FI-FA-MAP-001～006 寫並跑受權 SQL／HTTP：版本 0 建立、相同值無變更、舊版／併發 409、缺／停／跨公司類別與科目、400／422／500 traceId、GL 零變更；修正通過後再續 SYS 最終審批同交易重驗與 GL 資本化，補 AP／回滾／重放。SDK 10.0.301 恢復後跑正式全量；既有 deferred 不單獨補驗。",
     "modules":  {
                     "SYS":  "DONE",
                     "MD":  "DONE",
@@ -424,5 +424,5 @@
                      "consecutiveRoundsWithoutIdea":  0
                  },
     "lastSuccessfulPush":  "2026-12-09T01:53:23+08:00",
-    "updatedAt":  "2026-12-09T01:53:23+08:00"
+    "updatedAt":  "2026-12-09T01:59:10+08:00"
 }
