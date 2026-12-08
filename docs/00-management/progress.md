@@ -1,5 +1,7 @@
 # 進度總覽
 
+- 2026-12-09T02:47:27+08:00 WU-FI-012a2 SYS 審批回應守衛檢查點，仍 IN_PROGRESS：新增 `FixedAssetApprovalStateGuard`，送審只接受同一資產、`FA.ASSET`、正實例 ID、Pending／Approved；撤回只接受同一資產的 Cancelled，其他回應具名 409。測試先寫入，SDK 10.0.301 缺失期間以 SDK 11 關閉分析器編譯，Debug 0 警告／錯誤，定向 6/6 與架構全量通過。守衛尚未接入受權送審入口；本輪未跑真實 SQL、GL、API 或冒煙驗證，資本化與 AP／回滾／重放仍待續。既有 SD GROUP BY 全量失敗另循 backlog 處理。
+
 - 2026-12-09T02:39:49+08:00 WU-FI-012a2 取得來源指紋檢查點，仍 IN_PROGRESS：核對 SYS 最終審批交易與 FI joined GL 服務，補 FI-FA-CAP-001～007 完整情境；新增對保存資產快照採不變文化、長度前綴與 SHA-256 的 64 位大寫來源指紋，定向測試先因缺類型編譯紅燈後 1/1 通過，Architecture 2510/2510、Debug 建置 0 警告／錯誤。唯一記憶體守衛 PASS（13.612／13.619／13.613 GiB）。全量 Shared 412、DocGen 22、Architecture 2510 通過；整合測試遇已知 SD 報表 GROUP BY SQL 錯誤，未取得全量通過，因本輪只涉及未接入的純函數而停止長時間整合跑。SDK 10.0.301 仍缺，暫用 11 建置後已還原 global.json。下一輪先做資產送審與 SYS 最終審批同交易 GL 資本化，之後 AP、回滾、重放；既有 deferred 不單獨補驗。
 
 - 2026-12-09T02:24:42+08:00 WU-FI-012a2 映射狀態／競態／故障檢查點，仍 IN_PROGRESS：真實 SQL／受權 HTTP 新增 3 案各 1/1 通過，停用／不可過帳／錯類科目具名 422、雙客戶端同版本只一份 200 與一份含 traceId 409、注入讀取故障 500 含 traceId 且不洩漏內部錯誤；拒絕後資產／GL／audit 不變，勝出修改只增一次 audit。現有產品碼符合，未改實作。本輪唯一守衛 PASS（13.618／13.733／13.733 GiB）；SDK 10.0.301 仍缺，暫用 SDK 11 測試後還原 global.json。下一輪做 SYS 最終審批同交易重驗與 GL 資本化；AP／回滾／重放仍待續，既有 deferred 不單獨補驗。

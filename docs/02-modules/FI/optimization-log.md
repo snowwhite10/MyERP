@@ -1,5 +1,11 @@
 # FI optimization log
 
+## 2026-12-09T02:47:27+08:00 — WU-FI-012a2 SYS response identity boundary
+
+- Problem: a submission caller could change the wrong asset state if it trusted a SYS result for another document, asset, or withdrawal state.
+- Change: added a reusable guard for the instance ID, document type, asset ID and allowed states; an invalid result raises a named 409.
+- Effect: focused tests 6/6 passed. The guard is not yet connected to the submission service, so the transaction path is not claimed as protected. Review found no new database write or cross-module table access.
+
 ## 2026-12-09T02:37:40+08:00 — WU-FI-012a2 acquisition source fingerprint checkpoint
 
 Reviewed the SYS final-decision transaction, FI joined GL posting path and saved asset/source schema before connecting capitalisation. A saved acquisition needs a deterministic digest that covers company, card identity, source version, dates, class, amounts, currency and reference. Added length-prefixed invariant UTF-8 SHA-256 encoding; this avoids delimiter ambiguity and produces the uppercase 64-character value required by the permanent source table. A unit test first failed at compilation, then passed for repeated input and changes to cost, reference and version. Architecture 2510/2510 and Debug build passed. The full integration run was stopped after the existing SD report GROUP BY SQL error appeared; no full-suite pass is claimed. The result does not itself post or approve an asset. Final approval must still lock and recheck the saved card, MD class/accounts, mapping, Open period and GL source in one transaction. The helper has no I/O or side effects.
