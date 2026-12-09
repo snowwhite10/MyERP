@@ -40,6 +40,7 @@ public sealed class FinanceModule : IErpModule
         services.AddSingleton<IModuleDbModel, PurchaseInvoiceAccountMapDbModel>();
         services.AddSingleton<IModuleDbModel, CollectionDbModel>();
         services.AddSingleton<IModuleDbModel, SalesCollectionAccountMapDbModel>();
+        services.AddSingleton<IModuleDbModel, PurchasePaymentAccountMapDbModel>();
         services.AddSingleton<IModuleDbModel, CollectionReceiptDocumentDbModel>();
         services.AddSingleton<IModuleDbModel, CollectionSettlementDocumentDbModel>();
         services.AddScoped<ICustomerCreditService, CustomerCreditService>();
@@ -66,6 +67,10 @@ public sealed class FinanceModule : IErpModule
         services.AddScoped<ISalesCollectionAccountMapSource, SalesCollectionAccountMapStore>();
         services.AddScoped<IGlPostingMappingVersionSource, SalesCollectionAccountMapStore>();
         services.AddScoped<IGlPostingMappingVersionSource, CollectionWriteOffMappingVersionSource>();
+        // 採購付款／付款核銷科目映射正式來源（WU-FI-006a4a、ADR-251）：FI/PurchasePayment 與 FI/PaymentWriteOff 共用同一列、同一版本
+        services.AddScoped<IPurchasePaymentAccountMapSource, PurchasePaymentAccountMapStore>();
+        services.AddScoped<IGlPostingMappingVersionSource, PurchasePaymentAccountMapStore>();
+        services.AddScoped<IGlPostingMappingVersionSource, PaymentWriteOffMappingVersionSource>();
         // 銷售收款過帳（WU-FI-005a2b、ADR-121）；收款單據來源埠真版、送審／撤回與 SYS 最終審批同交易過帳（WU-FI-005b3a、ADR-128）
         services.AddScoped<IFinanceCollectionReceiptSource, CollectionReceiptDocumentSource>();
         services.AddScoped<CollectionReceiptApprovalPosting>();

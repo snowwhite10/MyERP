@@ -1524,3 +1524,8 @@ GL 版本來源介面只接受公司 ID，資產映射卻按公司與類別保�
 - Finding: one helper in the new HTTP test needed `static` (CA1822). No product effect.
 - Line reason codes were aligned to the AR convention (`FI.PAYMENT_SETTLEMENT.LINE.*`) before the first test run, so clients get fully qualified codes in `lineErrors`.
 - Result: rules unit 5/5 and real HTTP/SQL 6/6 passed on the first green run; no product defect found. Drafts deliberately reserve no balance (BR-FI-043); concurrent over-allocation is prevented at final approval in 006a4.
+
+## WU-FI-006a4a purchase payment account map review — 2026-12-09
+
+- Problem: 006a4 assumed an "unapplied-payment clearing" account (BR-FI-042/046) but no FI map held it; posting would have had to hard-code an account or reuse the purchase invoice map, whose version belongs to `PUR/PurchaseInvoice`. Change: separate `gl_purchase_payment_account_map` with one row/one version for `FI/PurchasePayment` and `FI/PaymentWriteOff`, mirroring ADR-120 (ADR-251). Effect: both future postings are invalidated together by any map change (409 `MAPPING_CHANGED`), FI-AP-PAY-MAP-005.
+- Review: the distinct-code CHECK prevents a write-off that debits and credits the same account; `FinanceAccountUsage` now protects both codes so MD cannot delete or re-type them while mapped (FI-GL-USAGE-009). No caching, company scope fail-closed. No product defect found; tests first red (no migration) then 9/9 green.

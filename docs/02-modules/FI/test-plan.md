@@ -948,6 +948,20 @@ WU-FI-006a1 payment Draft schema checkpoint (2026-11-27T14:41:46+08:00): archite
 
 2026-12-09 WU-FI-006a3: HTTP class first red 6/6 (pending model changes, no migration), then green 6/6 after `Finance_PaymentSettlementDraft`; rules unit tests 5/5 in Architecture 2539/2539; number-rule seed 7/7; formal `myerp` migration Up, Down to the previous migration and Up again (empty tables).
 
+### WU-FI-006a4a purchase payment account map (2026-12-09, ADR-251)
+
+| ID | Category | Scenario and expected result | Level | Requirement | Status |
+|---|---|---|---|---|---|
+| FI-AP-PAY-MAP-001 | Normal / boundary / duplicate | `gl_purchase_payment_account_map` has unique `company_id`, two `varchar(30)` NOT NULL code columns and the guard trigger; second row for the same company, blank code, equal codes (incl. case/space variants, on insert and update), 31-char code, zero company or version rejected; 30-char code and version-increasing update saved. | I | REQ_DS43.241, REQ_F4116.3.7 | Passed |
+| FI-AP-PAY-MAP-002 | State / conflict | DELETE, update without version increase, version rewind and company change each raise SQL 51030 and leave no row. | I | REQ_F4116.3.7 | Passed |
+| FI-AP-PAY-MAP-003 | Relation (composition) | FinanceModule registers exactly one `IPurchasePaymentAccountMapSource` and one GL version source each for `FI/PurchasePayment` and `FI/PaymentWriteOff`; existing collection and PUR invoice sources unchanged. | I,U | REQ_F4116.3.7 | Passed (Architecture registration pins 10 sources) |
+| FI-AP-PAY-MAP-004 | Permission (company) / normal | No row → null / 0 / 0; other-company row, same-company PUR invoice or collection map invisible; create → version 1, update → 2, all three interfaces agree; other or non-positive company ID → null / 0. | I | REQ_F4116.3.7 | Passed |
+| FI-AP-PAY-MAP-005 | Conflict (concurrency) | Inside an open caller transaction, after another connection updates the map to version 2 both GL version sources read 2 (no cache, so GL rejects `MAPPING_CHANGED`) and the transaction stays open. | I | REQ_F4116.3.4, BR-FI-042 | Passed |
+| FI-GL-USAGE-009 | Relation | Both mapped codes are reported to MD as in use for their company only; other-company codes, prefixes and parents are not. | I | REQ_F4116.3.7 | Passed |
+| — | Partial result / file / UI error | Not applicable: no batch, file, API or screen in this slice; maintenance API/screen and posting outcomes follow in 006a4 later slices. | — | — | N/A |
+
+2026-12-09 WU-FI-006a4a: new integration tests first red (pending model changes, no migration), then green 9/9 after `Finance_PurchasePaymentAccountMap`; Architecture 2539/2539 after updating the two registration inventories; formal `myerp` Up, Down to `Finance_PaymentSettlementDraft` and Up again.
+
 Traceability: REQ_F4116.3.1–6 → BR-FI-041–043,045,047–050 → FI-AP-PAY-001–002,005–006,008–010,012,014–017,019,021–028. REQ_F4116.6.1–6 → BR-FI-043–050 → FI-AP-PAY-003–007,009–018,020–028. All real SQL, HTTP and UI cases remain TODO.
 
 ## WU-FI-007d other collection scenarios (design; product tests TODO)

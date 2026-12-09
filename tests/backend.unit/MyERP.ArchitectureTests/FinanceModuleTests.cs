@@ -54,6 +54,7 @@ public sealed class FinanceModuleTests
                 typeof(FiStatementManifestDbModel), typeof(SalesInvoiceAccountMapDbModel), typeof(PurchaseSourceDbModel),
                 typeof(PurchasePaymentDbModel),
                 typeof(PurchaseInvoiceAccountMapDbModel), typeof(CollectionDbModel), typeof(SalesCollectionAccountMapDbModel),
+                typeof(PurchasePaymentAccountMapDbModel),
                 typeof(CollectionReceiptDocumentDbModel), typeof(CollectionSettlementDocumentDbModel),
                 typeof(PurchasePaymentDocumentDbModel), typeof(PurchasePaymentSettlementDocumentDbModel),
                 typeof(OtherCollectionDocumentDbModel),
