@@ -2978,7 +2978,7 @@ FI-STMT-008 checkpoint (2026-12-04T17:03:51+08:00): new real HTTP/SQL case cover
 | FI-FA-CAP-004 | 部分結果／檔案 | 單張資產取得為原子操作，無批次或檔案輸入。 | — | REQ_F4116.14.2 | 不適用 |
 | FI-FA-CAP-005 | 權限／關聯 | 無權限或跨公司不可送審／核准；MD 類別停用、映射缺失、科目缺失／停用／不可過帳／類型錯誤、AP 來源不合規均拒絕，FI/GL/SYS/audit 不變。 | U,I | REQ_F4116.14.2 | 錯類別、缺借方科目及錯類型借方在請求建構時 U PASS；受權交易與 AP TODO |
 | FI-FA-CAP-006 | 狀態 | 只有 Draft／Rejected 可送審、Pending 可撤回或最終決定；Posted、Disposed、軟刪及過期審批不可再資本化。 | U,I | REQ_F4116.14.2 | 請求建構拒絕 Draft U；配置兩步 Pending、撤回 Draft、重送 Pending、最終 Posted、駁回 Rejected 且無來源 PASS；Disposed／軟刪仍 TODO |
-| FI-FA-CAP-007 | 錯誤／回滾 | 400／403／404／409／422／500 含具名錯誤與 traceId；期間關閉、GL 寫入故障、審批或 audit 故障均回滾卡、來源、傳票與審批，未知結果重讀永久來源再決定。 | I,E | REQ_F4116.14.2 | 缺映射零步 422、配置流程最終核准時 MD 類別停用 422／traceId 且卡、來源、GL、審批版本、audit 回滾，同版本重試成功 PASS；期間、GL／audit 故障及未知結果 TODO |
+| FI-FA-CAP-007 | 錯誤／回滾 | 400／403／404／409／422／500 含具名錯誤與 traceId；期間關閉、GL 寫入故障、審批或 audit 故障均回滾卡、來源、傳票與審批，未知結果重讀永久來源再決定。 | I,E | REQ_F4116.14.2 | 缺映射零步、MD 類別停用及期間關閉的最終核准真實 HTTP／SQL 422／traceId，卡、來源、GL、審批版本、audit 回滾，同版本重試成功 PASS；GL／audit 故障及未知結果 TODO |
 
 GL 映射版本來源（2026-12-09T06:59:54+08:00）：先在 DI 架構測試加入 `FixedAssetMappingVersionSource` 期待，編譯紅燈 CS0246；實作 scoped 資產類別來源後，架構定向 12/12、全量通過。真實 SQL 在同交易中驗兩個類別版本 3／7、缺類別 0、跨公司 0（1/1）。`FixedAssetPostingScope.AssetClassId` 必須由最終核准 handler 在呼叫 joined GL 前設定，尚未完成；本測試不代表過帳成功。
 

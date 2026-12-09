@@ -1,5 +1,9 @@
 # FI optimization log
 
+## 2026-12-09T08:03:58+08:00 — WU-FI-012a2 closed GL period review
+
+Reviewed the SYS final approval transaction and FI joined GL rejection path. A real authorised HTTP/SQL test closes the acquisition period after submission, expects named 422 with traceId, and checks that the Pending card and SYS version, permanent source count, GL journal count and audit count remain unchanged. Reopening the period permits the same approval version to post one source and two GL lines. The path passed without product changes. Mapping changes, injected GL/audit faults, AP clearing and full-table summaries remain open.
+
 ## 2026-12-09T07:32:08+08:00 — WU-FI-012a2 configured approval SQL review
 
 Reviewed the FI submission transaction, SYS final callback and joined GL write against BR-FI-094 and REQ_F4116.14.2. The existing handler uses the saved approval instance ID and caller transaction. Added real authorised HTTP/SQL regressions for a two-step flow, withdraw and resubmit, a stale cancelled round, final approval replay, rejection without a source, and an inactive MD class at final decision. The first step leaves GL untouched; final approval writes one permanent source and two journal lines. A final decision rejected for inactive class preserves the Pending SYS version, FI card, source, GL and audit count; reactivating the class permits the same decision version to succeed. The new cases passed without product changes. Review found no defect in these paths. Double-client final-decision races, closed period, mapping changes, AP source, injected GL/audit failures and full-table atomicity remain open.

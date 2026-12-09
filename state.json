@@ -6,7 +6,7 @@
     "currentModule":  "FI",
     "currentWorkUnit":  "WU-FI-012a2",
     "lastCompletedWorkUnit":  "WU-BI-003a2a",
-    "nextAction":  "續 WU-FI-012a2：已驗零步及配置兩步送審／撤回／重送、舊實例拒絕、最終核准／駁回、MD 類別停用原子回滾；資本化 HTTP／SQL 4/4。下一輪先寫最終核准前關閉 GL 期間的真實 HTTP／SQL 紅燈，驗 SYS/FI/GL/audit 原子回滾與同版重試；再驗映射變更、GL／audit 故障、AP 清算及逐表摘要。雙客戶端同版最終核准已驗一份 200、一份 409，唯一來源與平衡 GL，資本化 HTTP 專項 5/5。未完成不得結清。全量後端 4600/4608：既有 SD GROUP BY 七項失敗、已 deferred FI_STMT_024 測試資料約束一項；不得宣稱全量通過，deferred 不單獨挑驗。SDK 10.0.301 恢復後重跑正式全量。",
+    "nextAction":  "續 WU-FI-012a2：關閉 GL 期間最終核准已驗 422／traceId、SYS/FI/GL/audit 回滾、重開後同版重試，資本化 HTTP 專項 6/6。下一輪先寫最終核准前 FI 科目映射版本或帳戶變更的真實 HTTP／SQL 測試，驗具名拒絕、原子回滾及恢復後同版重試；再驗 GL／audit 故障、AP 清算與逐表摘要。未完成不得結清。全量後端 4600/4608：既有 SD GROUP BY 七項失敗、已 deferred FI_STMT_024 測試資料約束一項；不得宣稱全量通過，deferred 不單獨挑驗。SDK 10.0.301 恢復後重跑正式全量。",
     "modules":  {
                     "SYS":  "DONE",
                     "MD":  "DONE",
@@ -424,5 +424,5 @@
                      "consecutiveRoundsWithoutIdea":  0
                  },
     "lastSuccessfulPush":  "2026-12-09T07:58:57+08:00",
-    "updatedAt":  "2026-12-09T07:58:57+08:00"
+    "updatedAt":  "2026-12-09T08:05:41+08:00"
 }
