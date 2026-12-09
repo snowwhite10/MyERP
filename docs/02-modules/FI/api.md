@@ -117,7 +117,7 @@ Final approval is a SYS workflow callback guarded by the corresponding APPROVE a
 
 ## WU-FI-006d planned purchase payment and AP settlement API
 
-WU-FI-006a1 supplies only the payment Draft persistence model; it adds no endpoint or public contract. The routes below remain planned for WU-FI-006b.
+WU-FI-006a1 supplied the payment Draft persistence model. WU-FI-006a2 adds GET by ID and POST/PUT/DELETE Draft routes; their real HTTP acceptance is still pending. List, submit and settlement routes remain planned.
 
 No route or C# interface is implemented here. Proposed FI Contracts operations `ApprovePurchasePaymentAsync(savedPaymentId, version, fingerprint, transaction)` and `ApprovePaymentSettlementAsync(savedSettlementId, version, fingerprint, transaction)` join the SYS caller's transaction, verify FI-saved documents and call `IGlPostingService`. `FindCommittedPaymentSourceAsync(companyId, type, id)` resolves an unknown timeout with a fresh transaction. The result gives source/payment/settlement/journal IDs, company/supplier, saved version/fingerprint, original/allocated/unapplied payment and open payable base amounts, and `changed`. `GetOpenApSnapshotAsync` exposes committed FI payables less committed allocations, without reading PUR tables.
 
@@ -136,7 +136,7 @@ No route or C# interface is implemented here. Proposed FI Contracts operations `
 | POST | `/api/v1/ap/payment-settlements/{id}/submit` | `AP.SETTLEMENT.SUBMIT` | Enter SYS workflow; final approval atomically posts GL and reduces AP. |
 | DELETE | `/api/v1/ap/payment-settlements/{id}` | `AP.SETTLEMENT.DELETE` | Soft delete unposted Draft/Rejected only. |
 
-SYS final decision endpoints remain SYS-owned and require the relevant FI APPROVE permission through the final callback; rejection saves its reason without posting. There is no public arbitrary posting route. WU-FI-006b fixes route shape, Swagger and 401/403/404/409/422/500 examples against authorised real SQL/HTTP; 006c implements UI. The draft request cannot specify posting journal, account, actor or source amount. No API exists from this design unit.
+SYS final decision endpoints remain SYS-owned and require the relevant FI APPROVE permission through the final callback; rejection saves its reason without posting. There is no public arbitrary posting route. WU-FI-006b completes list and workflow route shape; 006c implements UI. The Draft request accepts supplierId, bankAccountId, bankReference, businessDate, amount and remark only. PUT adds version; DELETE accepts version query. Company, number, currency, status and actor are server-derived. Real HTTP and SQL verification of these new routes is required before marking 006a2 done.
 
 ## WU-FI-007d planned other collection API
 

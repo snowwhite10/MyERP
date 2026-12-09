@@ -913,6 +913,22 @@ WU-FI-006a foundation checkpoint (2026-11-27T14:33:49+08:00): the real SQL table
 
 WU-FI-006a1 payment Draft schema checkpoint (2026-11-27T14:41:46+08:00): architecture registration test went red with CS0246, then green 1/1 after model registration and migration generation. `PaymentDraftHasCompanyScopedNumberAndLiveBankReference` covers table, number/reference indexes and amount/status/delete checks but remains unrun because the only memory gate was DEFER (0.795–0.904 GiB). FI-AP-PAY-001/005/008/016/026 still require SQL data mutation and application service tests. Permission, partial-result, relation, error, file N/A and UI cases remain tracked by FI-AP-PAY-012–025/027; this schema slice exposes no API, batch, file or UI operation. Migration Down/Up with data is deferred; no SQL success is claimed.
 
+### WU-FI-006a2 Draft commands (2026-12-09T18:08:13+08:00)
+
+| ID | Category | Scenario and expected result | Level | Requirement | Status |
+|---|---|---|---|---|---|
+| FI-AP-PAY-DRAFT-001 | Normal | POST saves company base-currency Draft with server number, supplier, active fund account, positive amount and audit version; GET returns saved data; GL, cash and open AP remain unchanged. | I | REQ_F4116.3.1–2 | Partial: HTTP create/read/version passed; GL/AP invariance TODO |
+| FI-AP-PAY-DRAFT-002 | Boundary | Missing supplier/fund/reference/date, zero or negative ID/amount, fifth decimal, over-precision amount, 50-character reference and 500-character remark yield named field errors or accepted boundary. Month end, leap day and year end dates are saved exactly. | U,I | REQ_F4116.3.2 | U partial; I TODO |
+| FI-AP-PAY-DRAFT-003 | Duplicate/conflict | Same-company fund/reference ignores case and rejects live Draft and committed Posted source with 409; another fund/company is independent; soft-deleted unposted Draft releases reference but retains number. Stale version returns 409; two concurrent creates retain only one live reference. | I | REQ_F4116.3.2–3,6 | Partial: exact duplicate, stale version, deleted Draft reuse passed; other cases TODO |
+| FI-AP-PAY-DRAFT-004 | Partial result | No batch or file route exists. A failed single write or number generation rolls back document, number and audit together; there is no partial success, skipped row or zero-row success. | I | REQ_F4116.3.2–3,6 | TODO |
+| FI-AP-PAY-DRAFT-005 | Permission | Anonymous 401, VIEW-only write 403, CREATE-only GET 403; foreign-company or deleted ID 404; forged company or actor input cannot change scope. | I | REQ_F4116.3.1–3,6 | Partial: anonymous, VIEW-only and deleted ID passed; others TODO |
+| FI-AP-PAY-DRAFT-006 | State | Matching-version Draft/Rejected may be replaced or deleted; Rejected edit returns to Draft; Pending/Approved/Posted reject with 422 and no data change. | I | REQ_F4116.3.3,6 | Partial: Draft replace/delete and Pending 422 passed; others TODO |
+| FI-AP-PAY-DRAFT-007 | Relation | Missing, unapproved, inactive or foreign supplier and missing, inactive, foreign or non-base-currency fund reject before saving; existing saved details remain readable if MD label changes. | I | REQ_F4116.3.1–3 | TODO |
+| FI-AP-PAY-DRAFT-008 | Error | HTTP 400/409/422 carry field or named reason; unexpected 500 carries traceId without internal detail. Timeout and network loss are reported by the shared frontend error handler when the UI slice is delivered. | I,E | REQ_F4116.3.1–3,6 | TODO |
+| FI-AP-PAY-DRAFT-009 | File | No import/export endpoint: empty, malformed, oversized, wrong-encoding and missing/extra-column files do not apply. | — | REQ_F4116.3.1–3 | N/A |
+
+2026-12-09T18:16:41+08:00 checkpoint: input validation tests 5/5, previously deferred Draft table/index/CHECK real-SQL test 1/1, and new real HTTP/SQL Draft tests 2/2 passed. Architecture 2534/2534 passed with analyzers disabled. Normal full build is blocked by five existing analyzer errors in fixed-asset tests; 006a2 stays IN_PROGRESS until remaining real SQL/HTTP cases, full build and whole-suite regression can pass.
+
 Traceability: REQ_F4116.3.1–6 → BR-FI-041–043,045,047–050 → FI-AP-PAY-001–002,005–006,008–010,012,014–017,019,021–028. REQ_F4116.6.1–6 → BR-FI-043–050 → FI-AP-PAY-003–007,009–018,020–028. All real SQL, HTTP and UI cases remain TODO.
 
 ## WU-FI-007d other collection scenarios (design; product tests TODO)

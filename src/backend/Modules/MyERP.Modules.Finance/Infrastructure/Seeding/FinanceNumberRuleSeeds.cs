@@ -17,5 +17,6 @@ public sealed class FinanceNumberRuleSeeds : ISeedNumberRuleProvider
         new(CollectionReceiptDocumentService.DocumentType, "銷售收款", "RC"),
         new(CollectionSettlementDocumentService.DocumentType, "收款核銷", "RS"),
         new(OtherPaymentDocumentService.DocumentType, "其他付款", "OP"),
+        new(PurchasePaymentDraftService.DocumentType, "採購付款", "PY"),
     ];
 }

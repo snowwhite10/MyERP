@@ -1,0 +1,177 @@
+using System.Globalization;
+using System.Net;
+using System.Net.Http.Headers;
+using System.Net.Http.Json;
+using System.Text.Json;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+using MyERP.IntegrationTests.Database;
+using MyERP.Modules.MasterData.Domain;
+using MyERP.Modules.MasterData.Infrastructure;
+using MyERP.Modules.System.Application;
+using MyERP.Modules.System.Application.Auth;
+using MyERP.Modules.System.Application.Authorization;
+using MyERP.Modules.System.Domain;
+using MyERP.Modules.System.Infrastructure;
+using MyERP.Shared.Infrastructure.Persistence;
+using MyERP.Shared.Security;
+
+namespace MyERP.IntegrationTests;
+
+public sealed class PurchasePaymentDraftHttpTests(TestDatabase database) : IAsyncLifetime
+{
+    private const string Root = "/api/v1/ap/purchase-payments";
+    private static readonly string Password = "T!9" + Guid.NewGuid().ToString("N") + "a";
+    private static CancellationToken Ct => TestContext.Current.CancellationToken;
+    private readonly List<HttpClient> clients = [];
+    private ApiFactory factory = null!;
+
+    public ValueTask InitializeAsync() { factory = new ApiFactory(database); return ValueTask.CompletedTask; }
+
+    public async ValueTask DisposeAsync()
+    {
+        foreach (var client in clients) client.Dispose();
+        await factory.DisposeAsync();
+    }
+
+    [Fact]
+    public async Task FI_AP_PAY_DRAFT_001_CreateEditDeleteAndReferenceReuse()
+    {
+        var (companyId, supplierId, bankId) = await SetupAsync();
+        var writer = await LoginAsync(companyId, ["AP.PAYMENT.VIEW", "AP.PAYMENT.CREATE", "AP.PAYMENT.EDIT", "AP.PAYMENT.DELETE"]);
+        var body = new { supplierId, bankAccountId = bankId, bankReference = "WD-001",
+            businessDate = "2026-11-30", amount = "123.4567", remark = "draft" };
+        using var create = await writer.PostAsJsonAsync(Root, body, Ct);
+        Assert.Equal(HttpStatusCode.Created, create.StatusCode);
+        var created = await create.Content.ReadFromJsonAsync<JsonElement>(Ct);
+        var id = created.GetProperty("id").GetInt64();
+        Assert.Equal(0, created.GetProperty("status").GetInt32());
+        Assert.Equal("TWD", created.GetProperty("currency").GetString());
+        Assert.Equal(123.4567m, created.GetProperty("amount").GetDecimal());
+        Assert.Equal(1, created.GetProperty("version").GetInt32());
+
+        using var duplicate = await writer.PostAsJsonAsync(Root, body, Ct);
+        Assert.Equal(HttpStatusCode.Conflict, duplicate.StatusCode);
+        Assert.Contains("FI.PURCHASE_PAYMENT.BANK_REFERENCE_DUPLICATE", await duplicate.Content.ReadAsStringAsync(Ct));
+
+        using var stale = await writer.PutAsJsonAsync($"{Root}/{id}", new { version = 0, body.supplierId,
+            body.bankAccountId, body.bankReference, body.businessDate, body.amount, body.remark }, Ct);
+        Assert.Equal(HttpStatusCode.Conflict, stale.StatusCode);
+        using var edit = await writer.PutAsJsonAsync($"{Root}/{id}", new { version = 1, body.supplierId,
+            body.bankAccountId, body.bankReference, body.businessDate, amount = "124.0000", body.remark }, Ct);
+        Assert.Equal(HttpStatusCode.OK, edit.StatusCode);
+        var edited = await edit.Content.ReadFromJsonAsync<JsonElement>(Ct);
+        Assert.Equal(2, edited.GetProperty("version").GetInt32());
+        Assert.Equal(124m, edited.GetProperty("amount").GetDecimal());
+        using var delete = await writer.DeleteAsync($"{Root}/{id}?version=2", Ct);
+        Assert.Equal(HttpStatusCode.NoContent, delete.StatusCode);
+        using var hidden = await writer.GetAsync($"{Root}/{id}", Ct);
+        Assert.Equal(HttpStatusCode.NotFound, hidden.StatusCode);
+        using var reused = await writer.PostAsJsonAsync(Root, body, Ct);
+        Assert.Equal(HttpStatusCode.Created, reused.StatusCode);
+    }
+
+    [Fact]
+    public async Task FI_AP_PAY_DRAFT_005_PermissionsRelationsAndNoneditableStatus()
+    {
+        var (companyId, supplierId, bankId) = await SetupAsync();
+        var writer = await LoginAsync(companyId, ["AP.PAYMENT.VIEW", "AP.PAYMENT.CREATE", "AP.PAYMENT.EDIT", "AP.PAYMENT.DELETE"]);
+        var viewer = await LoginAsync(companyId, ["AP.PAYMENT.VIEW"]);
+        var body = new { supplierId, bankAccountId = bankId, bankReference = "WD-STATUS",
+            businessDate = "2026-11-30", amount = "100.0000", remark = (string?)null };
+        using var anonymous = await factory.CreateClient().PostAsJsonAsync(Root, body, Ct);
+        Assert.Equal(HttpStatusCode.Unauthorized, anonymous.StatusCode);
+        using var denied = await viewer.PostAsJsonAsync(Root, body, Ct);
+        Assert.Equal(HttpStatusCode.Forbidden, denied.StatusCode);
+        using var missingSupplier = await writer.PostAsJsonAsync(Root,
+            new { supplierId = long.MaxValue, body.bankAccountId, body.bankReference, body.businessDate,
+                body.amount, body.remark }, Ct);
+        Assert.Equal(HttpStatusCode.NotFound, missingSupplier.StatusCode);
+        using var missingFund = await writer.PostAsJsonAsync(Root,
+            new { body.supplierId, bankAccountId = long.MaxValue, body.bankReference, body.businessDate,
+                body.amount, body.remark }, Ct);
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, missingFund.StatusCode);
+
+        using var created = await writer.PostAsJsonAsync(Root, body, Ct);
+        Assert.Equal(HttpStatusCode.Created, created.StatusCode);
+        var id = (await created.Content.ReadFromJsonAsync<JsonElement>(Ct)).GetProperty("id").GetInt64();
+        using var read = await viewer.GetAsync($"{Root}/{id}", Ct);
+        Assert.Equal(HttpStatusCode.OK, read.StatusCode);
+        using var deniedEdit = await viewer.PutAsJsonAsync($"{Root}/{id}", new { version = 1, body.supplierId,
+            body.bankAccountId, body.bankReference, body.businessDate, body.amount, body.remark }, Ct);
+        Assert.Equal(HttpStatusCode.Forbidden, deniedEdit.StatusCode);
+        await using (var db = database.CreateRawContext())
+            await db.Database.ExecuteSqlInterpolatedAsync(
+                $"UPDATE dbo.ap_purchase_payment_doc SET status = 'Pending' WHERE id = {id} AND company_id = {companyId}", Ct);
+        using var pendingEdit = await writer.PutAsJsonAsync($"{Root}/{id}", new { version = 1, body.supplierId,
+            body.bankAccountId, body.bankReference, body.businessDate, body.amount, body.remark }, Ct);
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, pendingEdit.StatusCode);
+        using var pendingDelete = await writer.DeleteAsync($"{Root}/{id}?version=1", Ct);
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, pendingDelete.StatusCode);
+        using var stillReadable = await viewer.GetAsync($"{Root}/{id}", Ct);
+        Assert.Equal(HttpStatusCode.OK, stillReadable.StatusCode);
+    }
+
+    private async Task<(long Company, long Supplier, long Bank)> SetupAsync()
+    {
+        long companyId;
+        await using (var scope = factory.Services.CreateAsyncScope())
+            companyId = (await scope.ServiceProvider.GetRequiredService<OrganizationService>().CreateCompanyAsync(
+                "PY" + Guid.NewGuid().ToString("N")[..12].ToUpperInvariant(), "Purchase payment HTTP", Ct)).Id;
+        var company = new FixedCompany(companyId);
+        var stamper = new AuditStamper(new FixedClock(new DateTime(2026, 11, 9)), new FixedUser(7), company);
+        await using var db = new MyErpDbContext(
+            new DbContextOptionsBuilder<MyErpDbContext>().UseMyErpSqlServer(database.ConnectionString)
+                .AddInterceptors(new AuditSaveChangesInterceptor(stamper)).Options,
+            [new SystemOrganizationDbModel(), new CurrencyDbModel(), new FundSetupDbModel(),
+                new SupplierDbModel(), new SupplierCategoryDbModel(), new AccountDbModel()], company);
+        var currency = new Currency { CompanyId = companyId, Code = "TWD", Name = "Taiwan dollar", DecimalPlaces = 4,
+            IsBase = true };
+        db.Add(currency);
+        db.Add(new NumberRule { CompanyId = companyId, DocumentType = "AP.PAYMENT", Name = "Purchase payment",
+            Prefix = "PY", DateFormat = NumberDateFormat.YearMonth, SequenceLength = 4,
+            ResetPeriod = NumberResetPeriod.Monthly });
+        await db.SaveChangesAsync(Ct);
+        var bank = new FundAccount { CompanyId = companyId, Code = "BANK1", Name = "Bank", CurrencyId = currency.Id,
+            FundType = "Bank", BankName = "Bank", BankAccountNo = "123" };
+        var supplier = new Supplier { CompanyId = companyId, Code = "S1", Name = "Supplier",
+            ReviewStatus = PartnerReviewStatus.Approved };
+        db.AddRange(bank, supplier);
+        await db.SaveChangesAsync(Ct);
+        return (companyId, supplier.Id, bank.Id);
+    }
+
+    private async Task<HttpClient> LoginAsync(long companyId, string[] permissions)
+    {
+        await using var scope = factory.Services.CreateAsyncScope();
+        var services = scope.ServiceProvider;
+        var role = await services.GetRequiredService<RoleService>().CreateAsync(
+            new RoleInput("PY" + Guid.NewGuid().ToString("N")[..12], "Purchase payment role", null,
+                DataScope.Company, false, permissions), Ct);
+        var username = "py" + Guid.NewGuid().ToString("N")[..20];
+        var user = await services.GetRequiredService<SystemUserService>().CreateAsync(username, Password, Ct);
+        await services.GetRequiredService<RoleService>().AssignAsync(user.Id, companyId,
+            new UserCompanyAssignment(null, null, true, true, [role.Id]), Ct);
+        var challenge = await services.GetRequiredService<CaptchaService>().CreateAsync(Ct);
+        var client = factory.CreateClient();
+        clients.Add(client);
+        using var login = await client.PostAsJsonAsync("/api/v1/sys/auth/login",
+            new { username, password = Password, captchaId = challenge.Id, captchaCode = challenge.Code }, Ct);
+        Assert.Equal(HttpStatusCode.OK, login.StatusCode);
+        client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer",
+            (await login.Content.ReadFromJsonAsync<JsonElement>(Ct)).GetProperty("accessToken").GetString()!);
+        client.DefaultRequestHeaders.Add("X-Company-Id", companyId.ToString(CultureInfo.InvariantCulture));
+        return client;
+    }
+
+    private sealed class ApiFactory(TestDatabase database) : WebApplicationFactory<Program>
+    {
+        protected override void ConfigureWebHost(IWebHostBuilder builder)
+        {
+            database.UseTestDatabase(builder);
+            builder.UseSetting("App:Logging:FileEnabled", "false");
+        }
+    }
+}

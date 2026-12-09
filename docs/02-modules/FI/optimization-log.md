@@ -1498,3 +1498,9 @@ GL 版本來源介面只接受公司 ID，資產映射卻按公司與類別保�
 # 2026-12-09T07:56:26+08:00 WU-FI-012a2 最終核准並行檢查
 
 問題：雙客戶端同版最終核准若都寫入，會重複資本化或留下 SYS、FI、GL 不一致。先加入真實受權 HTTP／SQL 回歸，兩個獨立客戶端同時送出版本 1；一份 200、一份具名 409 且含 traceId。審查後補卡片 Posted、審批 Approved v2、永久來源唯一、借貸科目各 1000 及重放後 audit／GL 計數不變。初版測試錯估單次過帳只新增兩筆 audit，實際 GL、SYS、FI 各有稽核；改驗拒絕重放不新增後，定向 1/1、資本化 HTTP 專項 5/5，Debug 整合建置 0 警告／錯誤。既有產品交易與鎖已滿足，無須修改產品碼。逐表完整摘要、期間關閉、映射變更、GL／audit 故障與 AP 清算仍待驗；SDK 10.0.301 不在本機，以 SDK 11 關閉分析器編譯 net10 測試。
+
+## WU-FI-006a2 Draft checkpoint (2026-12-09T18:16:41+08:00)
+
+- Review: Draft writes derive company, currency, number, status and actor on the server; MD supplier and fund are checked through public contracts. UPDLOCK protects versioned edit/delete, the live reference index remains the concurrent-write backstop, and posted sources are checked before reuse. No GL or AP write is made by the service.
+- Test finding: the first HTTP test expected a string status, while the API serialises the enum as a number. Corrected the test to assert the actual API contract; the product response was already 201.
+- Verification: five input tests, two real HTTP/SQL tests, one Draft schema SQL test and 2534 architecture tests passed. Full build with analyzers reports five existing fixed-asset test errors; disabling analyzers builds the full solution with zero warnings/errors. Remaining duplicate, relation, rollback and state cases stay open in test-plan.
