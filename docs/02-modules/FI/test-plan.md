@@ -962,6 +962,22 @@ WU-FI-006a1 payment Draft schema checkpoint (2026-11-27T14:41:46+08:00): archite
 
 2026-12-09 WU-FI-006a4a: new integration tests first red (pending model changes, no migration), then green 9/9 after `Finance_PurchasePaymentAccountMap`; Architecture 2539/2539 after updating the two registration inventories; formal `myerp` Up, Down to `Finance_PaymentSettlementDraft` and Up again.
 
+### WU-FI-006a4b purchase payment posting service (2026-12-09, ADR-252)
+
+| ID | Category | Scenario and expected result | Level | Requirement | Status |
+|---|---|---|---|---|---|
+| FI-AP-PAY-POST-001 | Normal | Approved payment 12,345.6789: caller rollback leaves no rows and Approved; commit → Posted, `changed=true`, journal Dr 1191 / Cr 1102 same amount with mapping version 1, GL key `FI/PurchasePayment` with version/fingerprint, `ap_payment_source` unapplied = amount; no payable, settlement, allocation or cash line. | I | REQ_F4116.3.4, BR-FI-166 | Passed |
+| FI-AP-PAY-POST-002 | Duplicate / conflict | Same claim replays Unchanged with the same receipt and no new GL; another version, fingerprint or supplier → 409 `SOURCE_CONFLICT`; counts stay 1/1/2/1. | I | BR-FI-167 | Passed |
+| FI-AP-PAY-POST-003 | State / conflict / permission / invalid input | Draft, Pending, Rejected → 422 `SOURCE_NOT_POSTABLE`; stale fingerprint, version or supplier → 409 `SOURCE_MISMATCH`; USD document → 422 `INVALID_SOURCE`; other company or missing ID → 404; null, zero payment/supplier, non-canonical fingerprint → 400; no rows, document stays Approved. | I | REQ_F4116.3.4, BR-FI-166 | Passed |
+| FI-AP-PAY-POST-004 | Relation (master data) / boundary | No map → 422 `MAPPING_MISSING` keeping the caller transaction (one open tran); clearing = fund ledger → 422 `ACCOUNT_INVALID` line 2; cash box without ledger → 422 `FUND_ACCOUNT_INVALID`; date without period → GL 422 `PERIOD_MISSING`; no rows; after fixing the map the payment posts. | I | REQ_F4116.3.7, BR-FI-166 | Passed |
+| FI-AP-PAY-POST-005 | Error (programming) | No caller transaction → `InvalidOperationException`, no rows. | I | BR-FI-167 | Passed |
+| FI-AP-PAY-POST-006 | Concurrency (lock order) | Key names `ap_supplier` / `ap_payment` / `ap_payment_bank` (upper-case reference); after posting, all three are held Exclusive by the caller transaction. | I | BR-FI-167 | Passed |
+| FI-AP-PAY-POST-007 | Concurrency (timeout) | Another connection holding the supplier key or the payment key → 409 `LOCK_TIMEOUT` (300 ms), no rows, caller transaction open; after release the payment posts. | I | BR-FI-167 | Passed |
+| FI-AP-PAY-POST-008 | Concurrency (two connections) | Two connections post the same claim at once → one Posted, one Unchanged with the same receipt; one source row, one journal. | I | BR-FI-167 | Passed |
+| — | Partial result / file / UI / audit | Not applicable: single-document service with no batch, file, API or screen; audit and approval caller follow in 006b; cash book leg in 010a2p. | — | — | N/A |
+
+2026-12-09 WU-FI-006a4b: tests first red against a stub service (3/3 run failed), then green 8/8 (25/25 with the other `*PurchasePayment*` methods); Architecture 2539/2539; Debug build 0 warnings.
+
 Traceability: REQ_F4116.3.1–6 → BR-FI-041–043,045,047–050 → FI-AP-PAY-001–002,005–006,008–010,012,014–017,019,021–028. REQ_F4116.6.1–6 → BR-FI-043–050 → FI-AP-PAY-003–007,009–018,020–028. All real SQL, HTTP and UI cases remain TODO.
 
 ## WU-FI-007d other collection scenarios (design; product tests TODO)

@@ -77,6 +77,8 @@ public sealed class FinanceModule : IErpModule
         services.AddScoped<CollectionReceiptSubmissionService>();
         services.AddScoped<IApprovalResultHandler, CollectionReceiptApprovalResultHandler>();
         services.AddScoped<ICollectionReceiptPostingService, CollectionReceiptPostingService>();
+        // 採購付款原子過帳（WU-FI-006a4b、ADR-252）：供應商鍵→付款來源鍵→重放→UPDLOCK 重讀→銀行參考鍵→GL→ap_payment_source
+        services.AddScoped<IPurchasePaymentPostingService, PurchasePaymentPostingService>();
         // 收款核銷過帳（WU-FI-005a2c、ADR-122）；核銷單據來源埠真版、送審／撤回與 SYS 最終審批同交易過帳（WU-FI-005b3b、ADR-128）
         services.AddScoped<IFinanceCollectionWriteOffSource, CollectionSettlementDocumentSource>();
         services.AddScoped<CollectionSettlementApprovalPosting>();
