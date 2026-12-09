@@ -6,7 +6,7 @@
     "currentModule":  "FI",
     "currentWorkUnit":  "WU-FI-006a2",
     "lastCompletedWorkUnit":  "WU-BI-003a2a",
-    "nextAction":  "第一期衝刺：按 backlog 收窄表次序（人手 2026-12-09T13:29:25+08:00 指示，12 月底前完成）。下一項：次序 1 WU-FI-006a2（採購付款、付款核銷）。FI-012 固定資產已移第二期，未完成測試在分支 wip/fi-012a2-asset-approval，本期不得再做。以下為暫停前記錄（第二期才接手）：續 WU-FI-012a2：關閉 GL 期間最終核准已驗 422／traceId、SYS/FI/GL/audit 回滾、重開後同版重試，資本化 HTTP 專項 6/6。下一輪先寫最終核准前 FI 科目映射版本或帳戶變更的真實 HTTP／SQL 測試，驗具名拒絕、原子回滾及恢復後同版重試；再驗 GL／audit 故障、AP 清算與逐表摘要。未完成不得結清。全量後端 4600/4608：既有 SD GROUP BY 七項失敗、已 deferred FI_STMT_024 測試資料約束一項；不得宣稱全量通過，deferred 不單獨挑驗。SDK 10.0.301 恢復後重跑正式全量。",
+    "nextAction":  "第一期衝刺：按 backlog 收窄表次序。下一項：次序 1 WU-FI-006a2，從 feature/fi-purchase-payment-draft（3837dc8b）續做；先補真實 HTTP／SQL 的同參考大小寫、跨公司／不同銀行、已 Posted 來源、並行建立、已刪除／Rejected／Approved／Posted 狀態、MD 停用／幣別、GL／AP／audit 零變更及故障回滾，修復後跑定向、完整建置與全量測試。正常建置目前被既有 FixedAssetAccountResolverTests xUnit1051 四處及 FixedAssetPostingRequestFactoryTests CA1305 一處阻擋；不得修改第二期 FI-012 來繞過，只在第一期測試門檻處理。全量後端既有 SD GROUP BY 七項及 deferred FI_STMT_024 一項未結清；不得宣稱全量通過。006a2 完成才接 006a3。",
     "modules":  {
                     "SYS":  "DONE",
                     "MD":  "DONE",
@@ -412,7 +412,7 @@
                                       "deferredAt":  "2026-12-04T18:07:31+08:00"
                                   }
                               ],
-    "openBranches":  [
+    "openBranches":  [{"name":"feature/fi-purchase-payment-draft","reason":"WU-FI-006a2 Draft 服務與 API 定向測試通過，但完整建置及全量驗收未過，不能合併 main","remaining":"補 FI-AP-PAY-DRAFT-001～008 未驗案例；正常完整建置、後端全量及 DocGen 一致性通過後合併並刪分支","commit":"3837dc8b"},
                          {
                              "name":  "feature/p0-e2e-menu-click",
                              "reason":  "WU-P0-E2E-FLAKE-MENU 修正已通過模擬 E2E，但後端全量整合測試未通過，禁止合併 main",
@@ -423,6 +423,6 @@
                      "rounds":  0,
                      "consecutiveRoundsWithoutIdea":  0
                  },
-    "lastSuccessfulPush":  "2026-12-09T08:06:37+08:00",
-    "updatedAt":  "2026-12-09T13:29:25+08:00"
+    "lastSuccessfulPush":  "2026-12-09T18:20:57+08:00",
+    "updatedAt":  "2026-12-09T18:20:57+08:00"
 }
