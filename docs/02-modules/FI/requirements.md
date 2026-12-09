@@ -301,6 +301,8 @@ WU-FI-010a3a checkpoint (2026-12-07T19:09:05+08:00): REQ_F4116.12.2 has an offli
 
 2026-12-07T18:59:41+08:00 WU-FI-010a2o1 acceptance checkpoint: the original other payment posting saves its cash-side credit, original fund-account ID and GL source/journal/line identity in the caller transaction. FI-CASH-025 covers rollback, replay, conflict, foreign company and AP zero-write boundaries. Purchase payment and other collection posting remain dependent on their own Posted services; this is not a book-read or balance acceptance.
 
+2026-12-10T00:02:29+08:00 WU-FI-010a2p acceptance checkpoint: the original purchase payment posting saves its cash-side credit, document fund-account ID and GL source/journal/line identity in the caller transaction. FI-CASH-026 covers caller rollback, every rejection, replay, two-connection race, foreign company and write-off zero-cash boundaries. Only other collection (010a2o2) remains before every cash source is persisted; this is not a book-read or balance acceptance.
+
 Change record: 2026-10-24T17:13:59+08:00 WU-FI-010d adds FI cash-book source requirements without allocating table/interface IDs or claiming product verification.
 
 ## WU-FI-011d external bank reconciliation (design only)

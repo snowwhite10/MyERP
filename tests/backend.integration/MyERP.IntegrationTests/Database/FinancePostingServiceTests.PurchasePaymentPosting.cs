@@ -125,7 +125,8 @@ public sealed partial class FinancePostingServiceTests
     public async Task PurchasePaymentPostsClearingDebitBankCreditFullUnappliedSourceAndPostedOnlyWhenTheCallerCommits()
     {
         // FI-AP-PAY-POST-001（正常，BR-FI-166）：借 1191／貸 1102 同額；ap_payment_source 未核銷＝金額；GL 鍵 FI/PurchasePayment；
-        // 單據 Posted；呼叫者回滾不留任何列；不新增應付、核銷、分配或現金帳（現金帳腿屬 010a2p）。
+        // 單據 Posted；同交易保存一筆現金帳貸方（FI-CASH-026，WU-FI-010a2p：資金帳戶、原 GL 貸方行、來源鍵、日期、本位幣）；
+        // 呼叫者回滾不留任何列（含現金帳）；不新增應付、核銷或分配。
         var token = TestContext.Current.CancellationToken;
         var companyId = NewCompany();
         await using var provider = PurchasePaymentPostingProvider(companyId);
@@ -138,6 +139,7 @@ public sealed partial class FinancePostingServiceTests
         Assert.Equal((PurchasePaymentPostingOutcomeKind.Posted, true, 200),
             (rolledBack.Kind, rolledBack.Changed, rolledBack.HttpStatus));
         Assert.Equal((0, 0, 0, 0), await PurchasePaymentPostingCountsAsync(companyId, token));
+        Assert.Equal(0, await CashLineCountAsync(companyId, token));
         Assert.Equal("Approved", await PurchasePaymentStatusAsync(id, token));
 
         var posted = await PostPurchasePaymentAsync(provider, claim, commit: true, token);
@@ -151,7 +153,7 @@ public sealed partial class FinancePostingServiceTests
                 receipt.Amount, receipt.UnappliedAmount));
         Assert.Equal((1, 1, 2, 1), await PurchasePaymentPostingCountsAsync(companyId, token));
         Assert.Equal("Posted", await PurchasePaymentStatusAsync(id, token));
-        Assert.Equal(0, await CashLineCountAsync(companyId, token));
+        Assert.Equal(1, await CashLineCountAsync(companyId, token));
 
         await using var scope = provider.CreateAsyncScope();
         var db = scope.ServiceProvider.GetRequiredService<MyErpDbContext>();
@@ -167,6 +169,12 @@ public sealed partial class FinancePostingServiceTests
         var key = await db.Set<GlSourceKey>().AsNoTracking().SingleAsync(token);
         Assert.Equal(("FI", "PurchasePayment", id, claim.SourceVersion, claim.Fingerprint),
             (key.SourceModule, key.SourceType, key.SourceId, key.SourceVersion, key.Fingerprint));
+        var journal = await db.Set<GlJournal>().AsNoTracking().SingleAsync(token);
+        var cash = await db.Set<FiCashBookLine>().AsNoTracking().SingleAsync(token);
+        Assert.Equal((companyId, setup.BankId, lines[1].AccountId, journal.Id, lines[1].Id, key.Id,
+                BusinessDate, journal.CreatedAt, 0m, 12_345.6789m, "TWD"),
+            (cash.CompanyId, cash.FundAccountId, cash.GlAccountId, cash.JournalId, cash.JournalLineId, cash.SourceKeyId,
+                cash.BusinessDate, cash.PostedAt, cash.Debit, cash.Credit, cash.BaseCurrency));
         await using var raw = database.CreateRawContext();
         foreach (var table in new[] { "ap_posted_payable", "ap_payment_settlement", "ap_payment_allocation" })
             Assert.Equal(0, await raw.Database.SqlQueryRaw<int>(
@@ -199,6 +207,7 @@ public sealed partial class FinancePostingServiceTests
         AssertPurchasePaymentRejected(await PostPurchasePaymentAsync(provider, claim with { SupplierId = 902 }, true, token),
             409, PurchasePaymentPostingErrors.SourceConflict);
         Assert.Equal((1, 1, 2, 1), await PurchasePaymentPostingCountsAsync(companyId, token));
+        Assert.Equal(1, await CashLineCountAsync(companyId, token));
     }
 
     [Fact]
@@ -251,6 +260,8 @@ public sealed partial class FinancePostingServiceTests
             400, PurchasePaymentPostingErrors.InvalidInput);
 
         Assert.Equal((0, 0, 0, 0), await PurchasePaymentPostingCountsAsync(companyId, token));
+        Assert.Equal(0, await CashLineCountAsync(companyId, token));
+        Assert.Equal(0, await CashLineCountAsync(companyId + 1, token));
         Assert.Equal("Approved", await PurchasePaymentStatusAsync(id, token));
     }
 
@@ -295,6 +306,7 @@ public sealed partial class FinancePostingServiceTests
             (late.Kind, late.HttpStatus, late.ErrorCode));
 
         Assert.Equal((0, 0, 0, 0), await PurchasePaymentPostingCountsAsync(companyId, token));
+        Assert.Equal(0, await CashLineCountAsync(companyId, token));
         Assert.Equal(PurchasePaymentPostingOutcomeKind.Posted,
             (await PostPurchasePaymentAsync(provider, claim, true, token)).Kind);
     }
@@ -391,6 +403,7 @@ public sealed partial class FinancePostingServiceTests
             }
         }
         Assert.Equal((0, 0, 0, 0), await PurchasePaymentPostingCountsAsync(companyId, token));
+        Assert.Equal(0, await CashLineCountAsync(companyId, token));
         Assert.Equal(PurchasePaymentPostingOutcomeKind.Posted,
             (await PostPurchasePaymentAsync(provider, claim, true, token)).Kind);
     }
@@ -413,5 +426,6 @@ public sealed partial class FinancePostingServiceTests
             results.Select(x => x.Kind).Order().ToArray());
         Assert.Equal(results[0].Receipt, results[1].Receipt);
         Assert.Equal((1, 1, 2, 1), await PurchasePaymentPostingCountsAsync(companyId, token));
+        Assert.Equal(1, await CashLineCountAsync(companyId, token));
     }
 }

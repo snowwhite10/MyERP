@@ -19,5 +19,5 @@ ADR-251 split WU-FI-006a4. Slice 006a4b posts one saved purchase payment (`ap_pu
 ## Consequences
 
 - Real SQL tests FI-AP-PAY-POST-001～008 cover posting, replay, rejections, caller transaction, lock modes, held-key timeouts and a two-connection race (one source row).
-- 010a2p must extend `WriteAsync` with the cash book row and update FI-AP-PAY-POST-001's "no cash line" assertion.
+- 010a2p must extend `WriteAsync` with the cash book row and update FI-AP-PAY-POST-001's "no cash line" assertion. (Done 2026-12-10, FI-CASH-026.)
 - The approval/HTTP caller and front end belong to 006b/006c.

@@ -1541,3 +1541,11 @@ GL 版本來源介面只接受公司 ID，資產映射卻按公司與類別保�
 - Review: `PurchasePaymentAccountMapService` mirrors `SalesCollectionAccountMapService` (ADR-123) line for line and reuses `SalesInvoiceAccountMapRules.VersionMatches/AccountReason`; the two-field map shape is now shared by two services. A generic two-account map base was considered but not extracted: the field names, error-code prefixes and warning source differ, and a generic would hide the per-map Swagger contract. Revisit if a third two-account map appears.
 - Permission prefix kept as `GL.PAYMENT_MAP.*` (ADR-254) instead of the backlog's `AP.PAYMENT_MAP.*` for consistency with the other four FI map permissions.
 - Result: rules 5 cases + HTTP 9 + seed tests pass on real SQL; no product defect found.
+
+## WU-FI-010a2p purchase payment cash leg review — 2026-12-10
+
+- Problem: a Posted purchase payment had its GL fund credit but no FI cash-book line, so the later cash report (P2) would need back-filling.
+- Change: `PurchasePaymentPostingService.WriteAsync` adds one `fi_cash_book_line` credit in the same `SaveChanges` as `ap_payment_source` and the Posted status, reusing the already verified journal and line 2 (same shape as 010a2o1). Faults still clear the change tracker and roll back the caller transaction, so no orphan cash line can survive.
+- Tests: FI-AP-PAY-POST-001 now asserts the full cash identity and zero rows after caller rollback; 002/008 assert one line after replay and race; 003/004 assert zero after every rejection and for the foreign company; FI-AP-PAY-WO-001 asserts write-offs add no cash leg.
+- Review: the cash-line construction is now duplicated in three posting services (receipt, other payment, purchase payment). A shared helper was considered; kept inline because each service validates its own side (debit vs credit) before building, and the block is 12 lines. Revisit when 010a2o2 adds the fourth copy.
+- Result: FinancePostingServiceTests 205/205 on real SQL; no product defect found.

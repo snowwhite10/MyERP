@@ -267,6 +267,8 @@ public sealed partial class FinancePostingServiceTests
             await WriteOffClaimAsync(provider, exact, token), true, token)).Kind);
         Assert.Equal((2, 3, 2, 200m), await PaymentWriteOffStateAsync(companyId, paymentId, token));
         Assert.Equal([(0m, 0m), (0m, 0m)], await PayableOpenAsync(token, a, b));
+        // WU-FI-010a2p：核銷不動資金，現金帳只有付款過帳那一筆貸方。
+        Assert.Equal(1, await CashLineCountAsync(companyId, token));
     }
 
     [Fact]

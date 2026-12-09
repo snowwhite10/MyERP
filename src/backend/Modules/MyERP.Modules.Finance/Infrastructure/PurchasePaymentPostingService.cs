@@ -17,7 +17,8 @@ namespace MyERP.Modules.Finance.Infrastructure;
 /// period/source keys inside <see cref="IGlJoinedPostingService"/>. Journal: Dr mapped unapplied-payment clearing,
 /// Cr MD fund account ledger, same base amount. Writes <c>ap_payment_source</c> (unapplied = amount) and marks the
 /// document Posted. Rejected results write nothing and keep the caller's transaction open; every Fault rolls it back.
-/// The cash book leg is added by WU-FI-010a2p.
+/// WU-FI-010a2p (FI-CASH-026): the same SaveChanges also stores one <c>fi_cash_book_line</c> credit carrying the
+/// document's fund account and the original GL cash line, source key, business date and base currency.
 /// </summary>
 internal sealed class PurchasePaymentPostingService(
     MyErpDbContext db,
@@ -174,6 +175,19 @@ internal sealed class PurchasePaymentPostingService(
         try
         {
             db.Set<PurchasePaymentSource>().Add(row);
+            db.Set<FiCashBookLine>().Add(new FiCashBookLine
+            {
+                FundAccountId = snapshot.BankAccountId,
+                GlAccountId = cashLeg.AccountId,
+                JournalId = journal.Id,
+                JournalLineId = cashLeg.Id,
+                SourceKeyId = journal.SourceKeyId,
+                BusinessDate = journal.BusinessDate,
+                PostedAt = journal.CreatedAt,
+                Debit = 0m,
+                Credit = cashLeg.Credit,
+                BaseCurrency = journal.BaseCurrency
+            });
             var document = await db.Set<PurchasePaymentDocument>()
                 .SingleAsync(x => x.Id == command.PaymentId && x.CompanyId == command.CompanyId, cancellationToken);
             document.Status = PurchasePaymentDocumentStatus.Posted;
