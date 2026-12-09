@@ -33,6 +33,7 @@ public sealed class FinanceModule : IErpModule
         services.AddSingleton<IModuleDbModel, PurchaseSourceDbModel>();
         services.AddSingleton<IModuleDbModel, PurchasePaymentDbModel>();
         services.AddSingleton<IModuleDbModel, PurchasePaymentDocumentDbModel>();
+        services.AddSingleton<IModuleDbModel, PurchasePaymentSettlementDocumentDbModel>();
         services.AddSingleton<IModuleDbModel, OtherCollectionDocumentDbModel>();
         services.AddSingleton<IModuleDbModel, OtherPaymentDocumentDbModel>();
         services.AddSingleton<IModuleDbModel, OtherPaymentPostingDbModel>();
@@ -98,6 +99,7 @@ public sealed class FinanceModule : IErpModule
         services.AddScoped<CollectionReceiptDocumentService>();
         services.AddScoped<OtherPaymentDocumentService>();
         services.AddScoped<PurchasePaymentDraftService>();
+        services.AddScoped<PurchasePaymentSettlementDraftService>();
         services.AddScoped<FixedAssetDraftService>();
         services.AddScoped<FixedAssetApprovalPosting>();
         services.AddScoped<Func<FixedAssetApprovalPosting>>(sp =>
@@ -173,6 +175,10 @@ public sealed class FinancePermissions : IPermissionDefinitionProvider
             .Select(code => new PermissionDefinition(code, FinanceModuleContracts.ModuleCode)),
         .. new[] { PurchasePaymentDraftService.ViewPermission, PurchasePaymentDraftService.CreatePermission,
             PurchasePaymentDraftService.EditPermission, PurchasePaymentDraftService.DeletePermission }
+            .Select(code => new PermissionDefinition(code, FinanceModuleContracts.ModuleCode)),
+        // 採購付款核銷單據（WU-FI-006a3）：FINANCE 全部；MANAGER／VIEWER 只有 VIEW
+        .. new[] { PurchasePaymentSettlementDraftService.ViewPermission, PurchasePaymentSettlementDraftService.CreatePermission,
+            PurchasePaymentSettlementDraftService.EditPermission, PurchasePaymentSettlementDraftService.DeletePermission }
             .Select(code => new PermissionDefinition(code, FinanceModuleContracts.ModuleCode)),
         .. new[] { FixedAssetDraftService.ViewPermission, FixedAssetDraftService.CreatePermission,
             FixedAssetDraftService.EditPermission, FixedAssetSubmissionService.SubmitPermission }

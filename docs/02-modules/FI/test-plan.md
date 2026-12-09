@@ -933,6 +933,21 @@ WU-FI-006a1 payment Draft schema checkpoint (2026-11-27T14:41:46+08:00): archite
 
 2026-12-09T18:55:47+08:00 checkpoint: FI-AP-PAY-DRAFT-001～008 real HTTP/SQL class 10/10 passed (new: 002 boundaries, 003 Posted source/other fund/company, 004 number and storage rollback, 005 scope, 006 Rejected delete and audit, 007 MD relations). Normal Debug build 0 warnings/errors after the fixed-asset test analyzer fix. Backend full suite 4615/4624: the eight remaining failures are the known BI SD GROUP BY seven and deferred FI_STMT_024; the ninth (number-rule seed plan) was this branch's AP.PAYMENT seed and its expectation was updated, 7/7. Merge to main stays blocked by the known whole-suite failures.
 
+### WU-FI-006a3 payment write-off Draft (2026-12-09)
+
+| ID | Category | Scenario and expected result | Level | Requirement | Status |
+|---|---|---|---|---|---|
+| FI-AP-SETTLE-DRAFT-001 | Normal | POST with lines in descending payable order saves Draft `PS2026110001`, supplier from the Posted payment, base currency, total = line sum, lines 1..n in ascending payable order; GET shows payment number, unapplied and payable open; PUT replaces all lines with exact remainder (total = unapplied, line = open); DELETE soft-deletes keeping number and lines; GL, journal lines, payment unapplied, payable open, settlement, allocation and cash-book unchanged; audit CREATE/UPDATE/DELETE. | I | REQ_F4116.6.1–3,6.6 | Passed |
+| FI-AP-SETTLE-DRAFT-002 | Boundary | Empty/null lines, >1000 lines, zero ID, duplicate payable, zero/negative/fifth-decimal amount, total overflow and 501-char remark give named 400 fields with no row; 1000 lines, maximum amount and blank remark → null accepted. | U,I | REQ_F4116.6.2 | Passed: U 5/5; I six invalid bodies 400 named field, zero rows |
+| FI-AP-SETTLE-DRAFT-003 | Relation (payment) | Draft (unposted) payment and other-company payment 422 PAYMENT_NOT_POSTED; payment dated after write-off or other currency 422 PAYMENT_MISMATCH; total above unapplied 422 PAYMENT_INSUFFICIENT; exact unapplied on the payment date accepted; failures consume no number. | U,I | REQ_F4116.6.2 | Passed |
+| FI-AP-SETTLE-DRAFT-004 | Partial result / relation (lines) | One request with foreign-company, other-supplier, later-dated and over-open lines plus one valid line returns one 422 ALLOCATION_INVALID listing all four with line number (payable order) and reason; nothing saved, no partial or skipped success. | U,I | REQ_F4116.6.2, BR-FI-050 | Passed |
+| FI-AP-SETTLE-DRAFT-005 | Permission / state | Anonymous 401; VIEW-only and AP.PAYMENT-only writes 403; AP.PAYMENT-only GET 403; other-company GET/PUT/DELETE 404; stale version 409; Rejected edit returns to Draft; Pending/Approved/Posted edit/delete 422 INVALID_STATUS with saved total unchanged. | I | REQ_F4116.6.1,6.3,6.6 | Passed |
+| FI-AP-SETTLE-DRAFT-006 | Duplicate/conflict | Two Drafts may reference the same full unapplied balance (no reservation, BR-FI-043); two concurrent PUTs with the same version give one 200 and one 409, leaving one line set and version 2. | I | REQ_F4116.6.3 | Passed |
+| FI-AP-SETTLE-DRAFT-007 | Error | 400/404/409/422 carry field or named code with lineErrors; 500/timeout handling is the shared error middleware (covered by FI-AP-PAY-DRAFT-008); UI messages move to 006c. | I,E | REQ_F4116.6.2–3 | I passed; E in 006c |
+| FI-AP-SETTLE-DRAFT-008 | File | No import/export route; file cases do not apply. | — | REQ_F4116.6.2 | N/A |
+
+2026-12-09 WU-FI-006a3: HTTP class first red 6/6 (pending model changes, no migration), then green 6/6 after `Finance_PaymentSettlementDraft`; rules unit tests 5/5 in Architecture 2539/2539; number-rule seed 7/7; formal `myerp` migration Up, Down to the previous migration and Up again (empty tables).
+
 Traceability: REQ_F4116.3.1–6 → BR-FI-041–043,045,047–050 → FI-AP-PAY-001–002,005–006,008–010,012,014–017,019,021–028. REQ_F4116.6.1–6 → BR-FI-043–050 → FI-AP-PAY-003–007,009–018,020–028. All real SQL, HTTP and UI cases remain TODO.
 
 ## WU-FI-007d other collection scenarios (design; product tests TODO)

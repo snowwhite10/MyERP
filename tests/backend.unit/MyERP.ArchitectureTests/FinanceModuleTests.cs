@@ -23,7 +23,8 @@ public sealed class FinanceModuleTests
     private static readonly string[] OtherPaymentPermissions = ["AP.OTHER_PAYMENT.VIEW", "AP.OTHER_PAYMENT.CREATE",
         "AP.OTHER_PAYMENT.EDIT", "AP.OTHER_PAYMENT.DELETE", "AP.OTHER_PAYMENT.SUBMIT"];
     private static readonly string[] PurchasePaymentPermissions = ["AP.PAYMENT.VIEW", "AP.PAYMENT.CREATE",
-        "AP.PAYMENT.EDIT", "AP.PAYMENT.DELETE"];
+        "AP.PAYMENT.EDIT", "AP.PAYMENT.DELETE", "AP.SETTLEMENT.VIEW", "AP.SETTLEMENT.CREATE", "AP.SETTLEMENT.EDIT",
+        "AP.SETTLEMENT.DELETE"];
     private static readonly string[] FixedAssetDraftPermissions = ["FA.ASSET.VIEW", "FA.ASSET.CREATE", "FA.ASSET.EDIT", "FA.ASSET.SUBMIT"];
     private static readonly string[] FixedAssetMapPermissions = ["FA.ACCOUNT_MAP.VIEW", "FA.ACCOUNT_MAP.EDIT"];
     private static readonly string[] GlReadPermissions = ["GL.PERIOD.VIEW", "GL.JOURNAL.VIEW", "GL.SALES_MAP.VIEW",
@@ -54,13 +55,16 @@ public sealed class FinanceModuleTests
                 typeof(PurchasePaymentDbModel),
                 typeof(PurchaseInvoiceAccountMapDbModel), typeof(CollectionDbModel), typeof(SalesCollectionAccountMapDbModel),
                 typeof(CollectionReceiptDocumentDbModel), typeof(CollectionSettlementDocumentDbModel),
-                typeof(PurchasePaymentDocumentDbModel), typeof(OtherCollectionDocumentDbModel),
+                typeof(PurchasePaymentDocumentDbModel), typeof(PurchasePaymentSettlementDocumentDbModel),
+                typeof(OtherCollectionDocumentDbModel),
                 typeof(OtherPaymentDocumentDbModel), typeof(OtherPaymentPostingDbModel)]);
         services.Should().ContainSingle(x => x.ServiceType == typeof(CreditLimitQueryService)
             && x.Lifetime == ServiceLifetime.Scoped);
         services.Should().ContainSingle(x => x.ServiceType == typeof(CreditLimitCommandService)
             && x.Lifetime == ServiceLifetime.Scoped);
         services.Should().ContainSingle(x => x.ServiceType == typeof(FixedAssetDraftService)
+            && x.Lifetime == ServiceLifetime.Scoped);
+        services.Should().ContainSingle(x => x.ServiceType == typeof(PurchasePaymentSettlementDraftService)
             && x.Lifetime == ServiceLifetime.Scoped);
         services.Should().ContainSingle(x => x.ServiceType == typeof(PurchasePaymentDraftService)
             && x.Lifetime == ServiceLifetime.Scoped);
@@ -187,8 +191,8 @@ public sealed class FinanceModuleTests
             .. GlWritePermissions, .. CollectionPermissions, .. SettlementPermissions, .. OtherPaymentPermissions,
             .. PurchasePaymentPermissions,
             .. FixedAssetDraftPermissions, .. FixedAssetMapPermissions]);
-        Granted("MANAGER").Should().BeEquivalentTo(["AR.CREDIT.VIEW", "AR.COLLECTION.VIEW", "AR.SETTLEMENT.VIEW", "AP.OTHER_PAYMENT.VIEW", "AP.PAYMENT.VIEW", "FA.ASSET.VIEW", "FA.ACCOUNT_MAP.VIEW", .. SalesReadPermissions, .. GlReadPermissions]);
-        Granted("VIEWER").Should().BeEquivalentTo(["AR.CREDIT.VIEW", "AR.COLLECTION.VIEW", "AR.SETTLEMENT.VIEW", "AP.OTHER_PAYMENT.VIEW", "AP.PAYMENT.VIEW", "FA.ASSET.VIEW", "FA.ACCOUNT_MAP.VIEW", .. SalesReadPermissions, .. GlReadPermissions]);
+        Granted("MANAGER").Should().BeEquivalentTo(["AR.CREDIT.VIEW", "AR.COLLECTION.VIEW", "AR.SETTLEMENT.VIEW", "AP.OTHER_PAYMENT.VIEW", "AP.PAYMENT.VIEW", "AP.SETTLEMENT.VIEW", "FA.ASSET.VIEW", "FA.ACCOUNT_MAP.VIEW", .. SalesReadPermissions, .. GlReadPermissions]);
+        Granted("VIEWER").Should().BeEquivalentTo(["AR.CREDIT.VIEW", "AR.COLLECTION.VIEW", "AR.SETTLEMENT.VIEW", "AP.OTHER_PAYMENT.VIEW", "AP.PAYMENT.VIEW", "AP.SETTLEMENT.VIEW", "FA.ASSET.VIEW", "FA.ACCOUNT_MAP.VIEW", .. SalesReadPermissions, .. GlReadPermissions]);
         Granted("SALES").Should().BeEmpty();
     }
 }

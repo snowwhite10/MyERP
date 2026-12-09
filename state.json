@@ -4,9 +4,9 @@
     "status":  "IN_PROGRESS",
     "phase":  "P1",
     "currentModule":  "FI",
-    "currentWorkUnit":  "WU-FI-006a3",
-    "lastCompletedWorkUnit":  "WU-FI-006a2",
-    "nextAction":  "第一期衝刺：按 backlog 收窄表次序。下一項：次序 1 WU-FI-006a3（核銷 Draft 表、逐行分配與版本服務；真實 SQL 先紅），基於 feature/fi-purchase-payment-draft 繼續（006a2 已驗收 10/10、正常建置 0 警告，但未合併）。合併 main 仍被既有後端全量失敗阻擋：BI SD GROUP BY 七項（SalesMovementBoundedManifestTests／SalesOrderTrackingReportHttpTests，sal_report_movement_row.currency 缺 GROUP BY）及 deferred FI_STMT_024 測試資料違反 posted collection receipt 全未核銷約束；這些修好且全量通過後才合併並刪分支。",
+    "currentWorkUnit":  "WU-FI-006a4",
+    "lastCompletedWorkUnit":  "WU-FI-006a3",
+    "nextAction":  "第一期衝刺：按 backlog 收窄表次序。下一項：次序 1 WU-FI-006a4（付款及核銷原子 GL 服務：供應商→付款→應付 ID 升冪鎖序、重驗 006a3 Draft 規則 PurchasePaymentSettlementDraftService.CheckPayment／CheckLines、永久來源重放、雙連線競態與逐行回滾；真實 SQL 先紅），基於 feature/fi-purchase-payment-draft 繼續（006a2、006a3 已驗收但未合併）；006a4 完成即接 WU-FI-010a2p。合併 main 仍被既有後端全量 8 項失敗阻擋：BI SD GROUP BY 七項（SalesMovementBoundedManifestTests／SalesOrderTrackingReportHttpTests，sal_report_movement_row.currency 缺 GROUP BY）及 deferred FI_STMT_024 測試資料違反 posted collection receipt 全未核銷約束；修好且全量通過後才合併並刪分支。",
     "modules":  {
                     "SYS":  "DONE",
                     "MD":  "DONE",
@@ -25,7 +25,7 @@
                     "SCM":  "IN_PROGRESS"
                 },
     "idCounters":  {
-                       "REQ_DS43":  238,
+                       "REQ_DS43":  240,
                        "ADR":  250,
                        "nextSrsModuleNo":  17
                    },
@@ -415,8 +415,8 @@
     "openBranches":  [
                          {
                              "name":  "feature/fi-purchase-payment-draft",
-                             "reason":  "WU-FI-006a2 已驗收（Draft HTTP／SQL 10/10、正常建置 0 警告），但後端全量仍有既有 8 項失敗，不能合併 main",
-                             "remaining":  "修復或結清 BI SD GROUP BY 七項與 FI_STMT_024 後跑後端全量與 DocGen 一致性，通過即合併並刪分支；006a3 可在本分支續做",
+                             "reason":  "WU-FI-006a2、006a3 已驗收（付款 Draft 10/10、核銷 Draft 6/6、正常建置 0 警告），但後端全量仍有既有 8 項失敗，不能合併 main",
+                             "remaining":  "修復或結清 BI SD GROUP BY 七項與 FI_STMT_024 後跑後端全量與 DocGen 一致性，通過即合併並刪分支；006a4 可在本分支續做",
                              "commit":  "59ba2e42"
                          },
                          {
@@ -430,5 +430,5 @@
                      "consecutiveRoundsWithoutIdea":  0
                  },
     "lastSuccessfulPush":  "2026-12-09T18:56:42+08:00",
-    "updatedAt":  "2026-12-09T18:56:42+08:00"
+    "updatedAt":  "2026-12-09T19:28:55+08:00"
 }

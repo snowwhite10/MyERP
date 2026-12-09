@@ -304,6 +304,7 @@ public sealed class NumberRuleSeedTests(TestDatabase database) : IAsyncLifetime
             [
                 ("FI", "AP.OTHER_PAYMENT", "OP", NumberDateFormat.YearMonth, 4, NumberResetPeriod.Monthly),
                 ("FI", "AP.PAYMENT", "PY", NumberDateFormat.YearMonth, 4, NumberResetPeriod.Monthly),
+                ("FI", "AP.SETTLEMENT", "PS", NumberDateFormat.YearMonth, 4, NumberResetPeriod.Monthly),
                 ("FI", "AR.COLLECTION", "RC", NumberDateFormat.YearMonth, 4, NumberResetPeriod.Monthly),
                 ("FI", "AR.SETTLEMENT", "RS", NumberDateFormat.YearMonth, 4, NumberResetPeriod.Monthly),
             ],
