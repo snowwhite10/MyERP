@@ -14,4 +14,6 @@ export const GL_ROUTES: Routes = [
     loadComponent: () => import('./purchase-map-page').then(m => m.PurchaseMapPage) },
   { path: 'sales-collection-account-map', canActivate: [permissionGuard('GL.COLLECTION_MAP.VIEW')], canDeactivate: [unsavedChangesGuard],
     loadComponent: () => import('./collection-map-page').then(m => m.CollectionMapPage) },
+  { path: 'purchase-payment-account-map', canActivate: [permissionGuard('GL.PAYMENT_MAP.VIEW')], canDeactivate: [unsavedChangesGuard],
+    loadComponent: () => import('./payment-map-page').then(m => m.PaymentMapPage) },
 ];

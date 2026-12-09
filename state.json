@@ -4,9 +4,9 @@
     "status":  "IN_PROGRESS",
     "phase":  "P1",
     "currentModule":  "FI",
-    "currentWorkUnit":  "WU-FI-006c",
-    "lastCompletedWorkUnit":  "WU-FI-006b3",
-    "nextAction":  "第一期衝刺：按 backlog 收窄表次序。006b3（GET /api/v1/ap/purchase-payments 與 /api/v1/ap/payment-settlements 列表：status／supplierId／bankAccountId 或 paymentId／from-to／keyword／unappliedOnly 篩選、單欄排序、分頁、已提交未核銷與傳票，BR-FI-173，FI-AP-LIST-001～003 真實 HTTP 端到端）已完成於 feature/fi-purchase-payment-draft。序 1 下一項 WU-FI-006c：採購付款與付款核銷畫面（仿其他付款 008c1/008c2：列表＋inline 建立／編輯／明細、送審／撤回、付款映射維護畫面，核銷畫面以 unappliedOnly 列表選付款並逐行顯示 lineErrors；mock Playwright＋三語＋深淺色，必用 myerp-ux-review 與 web-design-guidelines）；若一輪做不完可拆 006c1 付款畫面／006c2 核銷畫面／006c3 真實 API E2E。之後序 2 WU-FI-007a2。合併 main 仍被既有後端全量 8 項失敗阻擋（BI SD 七項同一根因：sal_report_movement_row.currency 缺 GROUP BY，含 BI_SD_PERF_019／021／022／023；FI_STMT_024 deferred）；修好且全量通過後才合併並刪分支。",
+    "currentWorkUnit":  "WU-FI-006c2",
+    "lastCompletedWorkUnit":  "WU-FI-006c1",
+    "nextAction":  "第一期衝刺：按 backlog 收窄表次序。006c 依 ADR-256 拆為 c1／c2／c3；006c1（採購付款列表 6.7＋內嵌建立 6.8／修改明細 6.9＋付款科目設定頁 6.34，src/frontend/src/app/modules/fi/purchase-payment-*.ts、payment-map-*.ts，模擬 E2E tests/e2e/specs/finance-purchase-payment.spec.ts）已完成於 feature/fi-purchase-payment-draft。下一項 WU-FI-006c2：付款核銷畫面 6.15 列表／6.16 建立修改（仿收款核銷 collection-settlement-* 6.29／6.30；GET /api/v1/ap/payment-settlements 列表、以 GET /api/v1/ap/purchase-payments?unappliedOnly=true 選付款、逐行應付分配與目前未清、送審／撤回、422 lineErrors 逐行原因、核准後顯示實際應付減少；三語亮暗、Playwright、必用 myerp-ux-review 與 web-design-guidelines）。之後 006c3 真實 API E2E、序 2 WU-FI-007a2。合併 main 仍被既有後端全量 8 項失敗阻擋（BI SD 七項同一根因：sal_report_movement_row.currency 缺 GROUP BY；FI_STMT_024 deferred）；修好且全量通過後才合併並刪分支。",
     "modules":  {
                     "SYS":  "DONE",
                     "MD":  "DONE",
@@ -26,7 +26,7 @@
                 },
     "idCounters":  {
                        "REQ_DS43":  240,
-                       "ADR":  255,
+                       "ADR":  256,
                        "nextSrsModuleNo":  17
                    },
     "workUnitAttempts":  {
@@ -433,5 +433,5 @@
                      "consecutiveRoundsWithoutIdea":  0
                  },
     "lastSuccessfulPush":  "2026-12-10T01:48:55+08:00",
-    "updatedAt":  "2026-12-10T01:47:47+08:00"
+    "updatedAt":  "2026-12-10T02:04:05+08:00"
 }

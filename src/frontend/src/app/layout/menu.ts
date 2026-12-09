@@ -58,6 +58,8 @@ export const MAIN_MENU: readonly MenuItem[] = [
       permission: 'AR.SETTLEMENT.VIEW', testId: 'layout-menu-fi-collection-settlements' },
     { labelKey: 'layout.menu.purchaseSources', route: '/ap/purchase-sources',
       permission: 'AP.PURCHASE_SOURCE.VIEW', testId: 'layout-menu-fi-purchase-sources' },
+    { labelKey: 'layout.menu.purchasePayments', route: '/ap/purchase-payments',
+      permission: 'AP.PAYMENT.VIEW', testId: 'layout-menu-fi-purchase-payments' },
     { labelKey: 'layout.menu.otherPayments', route: '/ap/other-payments',
       permission: 'AP.OTHER_PAYMENT.VIEW', testId: 'layout-menu-fi-other-payments' },
     { labelKey: 'layout.menu.glPeriods', route: '/gl/periods',
@@ -70,6 +72,8 @@ export const MAIN_MENU: readonly MenuItem[] = [
       permission: 'GL.PURCHASE_MAP.VIEW', testId: 'layout-menu-fi-purchase-map' },
     { labelKey: 'layout.menu.salesCollectionAccountMap', route: '/gl/sales-collection-account-map',
       permission: 'GL.COLLECTION_MAP.VIEW', testId: 'layout-menu-fi-collection-map' },
+    { labelKey: 'layout.menu.purchasePaymentAccountMap', route: '/gl/purchase-payment-account-map',
+      permission: 'GL.PAYMENT_MAP.VIEW', testId: 'layout-menu-fi-payment-map' },
   ] },
   { labelKey: 'layout.menu.inventory', icon: 'database', testId: 'layout-menu-inv', children: [
     { labelKey: 'layout.menu.stockFlow', route: '/inv/reports/stock-flow',
