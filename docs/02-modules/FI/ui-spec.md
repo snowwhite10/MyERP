@@ -279,6 +279,41 @@ Route `/gl/purchase-payment-account-map` (menu Finance → Payment accounts, `GL
 | REQ_IO_A6.34.3 | Payable Control Account (Input) | Required account code, trimmed, ≤ 30, must differ from the unapplied payment account (checked on screen and by the server). | Debit side of a payment write-off. | Text max 30 | MD postable account | REQ_IO_A6.34.4 | Developer | REQ_F4116.3.8 |
 | REQ_IO_A6.34.4 | Save / Undo Changes (Button) | Version 0 creates, otherwise the saved version; changed=false is a warning; 409 re-reads; 422 reasons per field; 5xx trace ID. Undo is disabled with "Nothing to undo". | Maintain the map honestly. | Button | GL.PAYMENT_MAP.EDIT | REQ_IO_A6.34.2–3 | Developer | REQ_F4116.3.8 |
 
+## Payment Write-off View Interface (6.15, WU-FI-006c2)
+
+Route `/ap/payment-settlements`. Menu: Finance → Payment write-offs. Permission `AP.SETTLEMENT.VIEW`; New needs `AP.SETTLEMENT.CREATE`, Edit `AP.SETTLEMENT.EDIT`, Submit/Withdraw `AP.SETTLEMENT.SUBMIT`, Delete `AP.SETTLEMENT.DELETE` (ADR-257). Same layout as 6.29.
+
+| Interface No. | Interface | Related REQ_F |
+|---|---|---|
+| 6.15 | Payment Write-off View Interface | REQ_F4116.6.1, REQ_F4116.6.2 |
+
+| Requirement ID | Item | Description | Purpose | Format | Valid Range | Related I/O | Author | Related REQ_F |
+|---|---|---|---|---|---|---|---|---|
+| REQ_IO_A6.15.1 | Keyword / Status / From / To (Input, Dropdown, Date Picker) | Keyword matches the write-off or payment number; status Draft, Pending approval, Rejected, Posted or All; inclusive dates, a reversed range is refused without a request. | Find a write-off. | Text max 50, enum, yyyy-MM-dd | Current company | REQ_IO_A6.15.2 | Developer | REQ_F4116.6.1 |
+| REQ_IO_A6.15.2 | Write-off List (Table) | Server-paged number (opens the detail), date, supplier, payment number (`#id` when missing), line count, exact amount with base currency, status tag, journal (`#id` when Posted, otherwise "Not posted yet") and actions; empty, search-empty and failed read differ; 500 shows the trace ID. | Inspect write-offs without implying AP was reduced. | Paged table | 1–200 per page | REQ_IO_A6.15.3 | Developer | REQ_F4116.6.1 |
+| REQ_IO_A6.15.3 | Row Actions (Button) | Draft/Rejected: Edit, Submit, Delete (confirmation first); Pending: Withdraw; Posted: none. Pending result says no payable is reduced yet; a zero-step posting names the journal, total, payment unapplied left and lists each payable's reduction and open amount after it; 422 `lineErrors` list every line's reason; 409/422 status re-read the list. | Control the SYS workflow honestly. | Button | AP.SETTLEMENT.* | REQ_IO_A6.15.4 | Developer | REQ_F4116.6.2 |
+| REQ_IO_A6.15.4 | Write-off Detail (Panel) | Supplier, date, payment number, payment unapplied now (or "Payment not posted"), total, journal, remark, state hint and lines (line, payable #id, amount, open now). | Confirm the saved allocation. | Read-only | AP.SETTLEMENT.VIEW | REQ_IO_A6.15.2 | Developer | REQ_F4116.6.1 |
+
+Screenshots: `tests/qa/FI/screenshots/6.15-*` (normal in three languages and both themes; line errors, posted with reductions, created, empty, server error).
+
+## Payment Write-off Create / Edit Interface (6.16, WU-FI-006c2)
+
+Routes `/ap/payment-settlements/new` (`AP.SETTLEMENT.CREATE`) and `/ap/payment-settlements/:id/edit` (`AP.SETTLEMENT.EDIT`). Leaving with unsaved changes asks first; a company switch returns to the list. Same layout as 6.30 (ADR-257).
+
+| Interface No. | Interface | Related REQ_F |
+|---|---|---|
+| 6.16 | Payment Write-off Create / Edit Interface | REQ_F4116.6.2 |
+
+| Requirement ID | Item | Description | Purpose | Format | Valid Range | Related I/O | Author | Related REQ_F |
+|---|---|---|---|---|---|---|---|---|
+| REQ_IO_A6.16.1 | Payment (Select) | Picker of Posted payments with unapplied amount > 0 (`unappliedOnly`; number, supplier, date, unapplied). Choosing another supplier's payment removes the chosen lines. | Choose the money to apply. | Picker | Posted, unapplied > 0 | REQ_IO_A6.16.3 | Developer | REQ_F4116.6.2 |
+| REQ_IO_A6.16.2 | Write-off Date (Date Picker) | Defaults to today, moved to the payment date if earlier; earlier than the payment date is refused on screen. | Set the posting date. | yyyy-MM-dd | ≥ payment date | REQ_IO_A6.16.3 | Developer | REQ_F4116.6.2 |
+| REQ_IO_A6.16.3 | Add Payables (Button) | Multi-select picker of the supplier's open payables posted on or before the date (payable #, purchase invoice, posted on, open base amount), searchable by purchase invoice ID. Disabled with the reason until a payment is chosen or without `AP.PURCHASE_SOURCE.VIEW`. | Choose what the payment pays. | Picker | Same supplier | REQ_IO_A6.16.4 | Developer | REQ_F4116.6.2 |
+| REQ_IO_A6.16.4 | Allocation Lines (Table) | Payable #id with invoice, posted on, open now, amount (prefilled with the open amount capped by the unapplied left), Remove. Each line shows its own reason (screen, 400, 422); after a 422 "Open now" is re-read. | Type exact amounts. | Decimal text | > 0, ≤ open, 15+4 digits, 1–1000 lines | REQ_IO_A6.16.5 | Developer | REQ_F4116.6.2 |
+| REQ_IO_A6.16.5 | Totals / Remark / Save Draft | Total, payment unapplied now, unapplied left after posting (red when negative); remark ≤ 500; Save keeps a Draft (version-bound for edit; 409 offers Reload; Pending/Posted open read-only with the reason) and returns to the list with the saved number, total and line count. | Save without reserving anything. | Button | AP.SETTLEMENT.CREATE/EDIT | REQ_IO_A6.15.2 | Developer | REQ_F4116.6.2 |
+
+Screenshots: `tests/qa/FI/screenshots/6.16-*` (validation, line issues light/dark, edit en light/dark).
+
 ## Other Payment View Interface (6.10, WU-FI-008c1)
 
 Route `/ap/other-payments` is guarded by `AP.OTHER_PAYMENT.VIEW`; Finance menu appears only with that permission. It calls `/api/v1/ap/other-payments` for saved rows and, only for a user with `GL.OTHER_PAYMENT_MAP.VIEW`, `/api/v1/gl/other-payment-account-map` for current mapping state. A missing or unusable mapping names the reason; a user without mapping permission sees a separate access explanation, never a false missing-mapping claim. Base amount is parsed as exact decimal text. Search has keyword, status and inclusive date range; reversed dates are rejected before an API call. Normal, empty, filtered empty, 500 with traceId and retry were captured in three languages and both themes (`tests/qa/FI/screenshots/6.10-*`). WU-FI-008c2 adds inline Create (6.11), Edit/Detail (6.12) and GL Mapping Maintenance (6.32) interfaces; the list refreshes after a committed change. True API/SQL screen assertions remain 008c3.

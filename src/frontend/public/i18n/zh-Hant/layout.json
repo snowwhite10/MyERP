@@ -17,6 +17,7 @@
     "purchaseSources": "採購應付來源",
     "otherPayments": "其他付款",
     "purchasePayments": "採購付款",
+    "paymentSettlements": "付款核銷",
     "glPeriods": "會計期間",
     "glJournals": "已過帳傳票",
     "salesInvoiceAccountMap": "銷售發票科目設定",

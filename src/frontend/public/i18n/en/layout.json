@@ -17,6 +17,7 @@
     "purchaseSources": "Purchase payable sources",
     "otherPayments": "Other payments",
     "purchasePayments": "Purchase payments",
+    "paymentSettlements": "Payment write-offs",
     "glPeriods": "Accounting periods",
     "glJournals": "Posted journals",
     "salesInvoiceAccountMap": "Sales invoice accounts",

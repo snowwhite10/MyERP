@@ -60,6 +60,8 @@ export const MAIN_MENU: readonly MenuItem[] = [
       permission: 'AP.PURCHASE_SOURCE.VIEW', testId: 'layout-menu-fi-purchase-sources' },
     { labelKey: 'layout.menu.purchasePayments', route: '/ap/purchase-payments',
       permission: 'AP.PAYMENT.VIEW', testId: 'layout-menu-fi-purchase-payments' },
+    { labelKey: 'layout.menu.paymentSettlements', route: '/ap/payment-settlements',
+      permission: 'AP.SETTLEMENT.VIEW', testId: 'layout-menu-fi-payment-settlements' },
     { labelKey: 'layout.menu.otherPayments', route: '/ap/other-payments',
       permission: 'AP.OTHER_PAYMENT.VIEW', testId: 'layout-menu-fi-other-payments' },
     { labelKey: 'layout.menu.glPeriods', route: '/gl/periods',

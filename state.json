@@ -4,9 +4,9 @@
     "status":  "IN_PROGRESS",
     "phase":  "P1",
     "currentModule":  "FI",
-    "currentWorkUnit":  "WU-FI-006c2",
-    "lastCompletedWorkUnit":  "WU-FI-006c1",
-    "nextAction":  "第一期衝刺：按 backlog 收窄表次序。006c 依 ADR-256 拆為 c1／c2／c3；006c1（採購付款列表 6.7＋內嵌建立 6.8／修改明細 6.9＋付款科目設定頁 6.34，src/frontend/src/app/modules/fi/purchase-payment-*.ts、payment-map-*.ts，模擬 E2E tests/e2e/specs/finance-purchase-payment.spec.ts）已完成於 feature/fi-purchase-payment-draft。下一項 WU-FI-006c2：付款核銷畫面 6.15 列表／6.16 建立修改（仿收款核銷 collection-settlement-* 6.29／6.30；GET /api/v1/ap/payment-settlements 列表、以 GET /api/v1/ap/purchase-payments?unappliedOnly=true 選付款、逐行應付分配與目前未清、送審／撤回、422 lineErrors 逐行原因、核准後顯示實際應付減少；三語亮暗、Playwright、必用 myerp-ux-review 與 web-design-guidelines）。之後 006c3 真實 API E2E、序 2 WU-FI-007a2。合併 main 仍被既有後端全量 8 項失敗阻擋（BI SD 七項同一根因：sal_report_movement_row.currency 缺 GROUP BY；FI_STMT_024 deferred）；修好且全量通過後才合併並刪分支。",
+    "currentWorkUnit":  "WU-FI-006c3",
+    "lastCompletedWorkUnit":  "WU-FI-006c2",
+    "nextAction":  "第一期衝刺：按 backlog 收窄表次序。006c1（採購付款 6.7–6.9＋付款科目 6.34）與 006c2（付款核銷 6.15 列表／6.16 建立修改，ADR-257：src/frontend/src/app/modules/fi/payment-settlement-*.ts，應付選擇器沿用 GET /api/v1/ap/purchase-sources?openOnly=true，模擬 E2E tests/e2e/specs/finance-payment-settlement.spec.ts）已完成於 feature/fi-purchase-payment-draft（本輪結束時工作目錄切回 main，下一輪先 git checkout feature/fi-purchase-payment-draft）。下一項 WU-FI-006c3：付款與核銷真實 API Playwright（仿 008c3 tests/e2e/specs/real-api-finance-other-payment*，以 tools/scripts/Invoke-RealApiE2E.ps1 執行；畫面建立付款→送審零步驟過帳→建立核銷→送審過帳→SQL 斷言 ap_payment_source 未核銷、應付未清與傳票與畫面一致；先確認 seed 角色有 AP.PAYMENT.*、AP.SETTLEMENT.*、AP.PURCHASE_SOURCE.VIEW 與已過帳採購發票應付，需真實 SQL 前先跑一次 Test-SqlMemoryGate.ps1）。之後序 2 WU-FI-007a2；P3 006c4／006c5。合併 main 仍被既有後端全量 8 項失敗阻擋（BI SD 七項同一根因：sal_report_movement_row.currency 缺 GROUP BY；FI_STMT_024 deferred）；修好且全量通過後才合併並刪分支。",
     "modules":  {
                     "SYS":  "DONE",
                     "MD":  "DONE",
@@ -26,7 +26,7 @@
                 },
     "idCounters":  {
                        "REQ_DS43":  240,
-                       "ADR":  256,
+                       "ADR":  257,
                        "nextSrsModuleNo":  17
                    },
     "workUnitAttempts":  {
@@ -419,7 +419,7 @@
                          {
                              "name":  "feature/fi-purchase-payment-draft",
                              "reason":  "WU-FI-006a2～006a4d、010a2p、006b1～006b3 已驗收（006b3：FI-AP-LIST 3/3、PurchasePayment* 39/39），但後端全量仍有既有 8 項失敗（4697/4705，2026-12-10T01:47），不能合併 main",
-                             "remaining":  "修復或結清 BI SD GROUP BY 七項與 FI_STMT_024 後跑後端全量與 DocGen 一致性，通過即合併並刪分支；006c 在本分支續做",
+                             "remaining":  "修復或結清 BI SD GROUP BY 七項與 FI_STMT_024 後跑後端全量與 DocGen 一致性，通過即合併並刪分支；006c1／006c2 畫面已完成（前端全量 1552/1552），006c3 在本分支續做",
                              "commit":  "6138ecb2"
                          },
                          {
@@ -433,5 +433,5 @@
                      "consecutiveRoundsWithoutIdea":  0
                  },
     "lastSuccessfulPush":  "2026-12-10T02:05:09+08:00",
-    "updatedAt":  "2026-12-10T02:04:05+08:00"
+    "updatedAt":  "2026-12-10T04:50:03+08:00"
 }

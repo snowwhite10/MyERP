@@ -17,6 +17,7 @@
     "purchaseSources": "采购应付来源",
     "otherPayments": "其他付款",
     "purchasePayments": "采购付款",
+    "paymentSettlements": "付款核销",
     "glPeriods": "会计期间",
     "glJournals": "已过账凭证",
     "salesInvoiceAccountMap": "销售发票科目设置",
