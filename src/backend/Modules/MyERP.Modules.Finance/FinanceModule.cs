@@ -125,6 +125,10 @@ public sealed class FinanceModule : IErpModule
         services.AddScoped<OtherPaymentPostingScope>();
         services.AddScoped<IGlPostingMappingVersionSource, OtherPaymentMappingVersionSource>();
         services.AddScoped<IOtherPaymentPostingService, OtherPaymentPostingService>();
+        // 其他收款原子過帳＋現金帳借方（WU-FI-007a4／010a2o2、ADR-258）：FI/OtherCollection 映射版本依本 scope 正在過帳的收入類別讀取
+        services.AddScoped<OtherCollectionPostingScope>();
+        services.AddScoped<IGlPostingMappingVersionSource, OtherCollectionMappingVersionSource>();
+        services.AddScoped<IOtherCollectionPostingService, OtherCollectionPostingService>();
         // 其他付款送審／撤回與 SYS 最終審批同交易過帳（WU-FI-008b2）
         services.AddScoped<OtherPaymentApprovalPosting>();
         services.AddScoped<OtherPaymentSubmissionService>();

@@ -1078,6 +1078,24 @@ A real `myerp` Down to `Finance_PurchasePaymentAccountMap` with a map row, then 
 
 Result: guard PASS 14.31 GiB; targeted real SQL `*OtherCollection*` 47/47 (7 new + 007a1/007a2 storage tests). FI-AR-OTHER-* statuses stay TODO until HTTP/UI acceptance.
 
+### WU-FI-007a4 other collection atomic posting scenarios (2026-12-10T06:10:19+08:00)
+
+`myerp-test-scenarios` applied to `IOtherCollectionPostingService` (ADR-258; includes the WU-FI-010a2o2 cash-book debit). Real SQL `FinancePostingServiceTests.OtherCollectionPosting.cs`; MD category, fund account and accounts are real seeds, the map row is written with EF (maintenance API is 007b+).
+
+| ID | Class | Scenario and assertion | Level | Requirement | Status |
+|---|---|---|---|---|---|
+| FI-OC-POST-001 | Normal | Dr 1102 / Cr 4901 same base amount, GL source key `FI/OtherCollection`; source row snapshots category, income account ID, map version and reference; one `fi_cash_book_line` debit (fund, GL account/line, source key, date, posted time); Draft → Posted; caller rollback leaves zero rows; zero `ar_posted_receivable`, allocation, receipt and credit rows; detail `journalId` set. | I | REQ_F4116.2.4 (FI-AR-OTHER-007/016), REQ_DS43.242 | Pass: 007a4 I |
+| FI-OC-POST-002 | Replay/conflict | Same version+fingerprint → Unchanged with the original receipt, no new GL/cash row, no document write; other fingerprint or version 409 SOURCE_CONFLICT; Posted edit/delete 422 INVALID_STATUS. | I | BR-FI-054/056 (FI-AR-OTHER-008/013) | Pass: 007a4 I |
+| FI-OC-POST-003 | State/claim/identity | Stale version or fingerprint 409 SOURCE_MISMATCH; Rejected and soft-deleted 422 SOURCE_NOT_POSTABLE; missing, other-company document or command 404; malformed command 400; zero rows; Pending posts. | I | BR-FI-052/056/057 | Pass: 007a4 I |
+| FI-OC-POST-004 | Relation | No map 422 MAPPING_MISSING; map to AR control, unapplied clearing, parent revenue, inactive revenue or missing account 422 ACCOUNT_INVALID line 2; inactive category or saved Expense category 422 CATEGORY_INVALID; inactive fund 422 FUND_ACCOUNT_INVALID with the caller transaction still open; zero rows. | I | BR-FI-052/055 (FI-AR-OTHER-009/015) | Pass: 007a4 I |
+| FI-OC-POST-005 | Period/history | Date without period 422 PERIOD_MISSING; closed period 422 PERIOD_CLOSED; later map change does not rewrite source snapshot, cash line or journal; source UPDATE fails 51073. | I | BR-FI-053/056 (FI-AR-OTHER-014) | Pass: 007a4 I |
+| FI-OC-POST-006 | Error/rollback | No caller transaction → InvalidOperationException; caller failure after posting rolls back source, journal, key, cash line and status; same claim posts again. | I | BR-FI-053 (FI-AR-OTHER-019) | Pass: 007a4 I |
+| FI-OC-POST-007 | Concurrency | Two connections with the same claim wait on the case-insensitive deposit-reference key; one Posted, one Unchanged with the same receipt; one journal, source and cash line. | I | BR-FI-053/054 (FI-AR-OTHER-018) | Pass: 007a4 I |
+| FI-OC-POST-008 | Lock timeout | Held reference or source key → 409 LOCK_TIMEOUT, caller transaction open, zero rows; the other payment withdrawal key on the same bank/reference does not block. | I | BR-FI-053 | Pass: 007a4 I |
+| FI-OC-POST-009 | Partial / File / Permission | Not applicable: one document per call, no batch or file; permission and HTTP 401/403 belong to 007b. | — | BR-FI-057/058 | N/A |
+
+Result: guard PASS 14.78 GiB; red run 6/11 failed (service unresolved before DI registration), then green: `*OtherCollection*` 11/11 plus `*IncomeCategoryFundMapping*`／`*HeldDepositReference*`／`*OtherPayment*` 79/79.
+
 ## WU-FI-008d other payment scenarios (design; product tests TODO)
 
 The `myerp-test-scenarios` normal, boundary, duplicate/conflict, partial, permission, state, relation, error and file categories are covered. U=unit, I=real SQL/authorised HTTP, E=Playwright. Every E case compares translated message, style and reason with fresh document, GL and open AP reads. WU-FI-008a/b/c first write failing product tests; this design unit delivers no executable financial product test.

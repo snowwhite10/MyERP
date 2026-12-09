@@ -16,7 +16,7 @@
 | 次序 | 目標日期 | 工作單元 | 內容 |
 |---|---|---|---|
 | 1 | 12/11 | WU-FI-006a2、006a3、006a4（a～d）、WU-FI-010a2p、006b（b1～b3）、006c | **採購付款、付款核銷**（010a2p 在 006a4 過帳交付後立即接線） |
-| 2 | 12/13 | WU-FI-007a2、007a3、007a4、WU-FI-010a2o2、007b、007c | **其他收款**（010a2o2 在 007a4 過帳交付後立即接線） |
+| 2 | 12/13 | WU-FI-007a2、007a3、007a4、WU-FI-010a2o2、007b、007c | **其他收款**（010a2o2 已併入 007a4 完成；剩 007b、007c） |
 | 3 | 12/15 | WU-FI-009a3、009b | **客戶／供應商對帳單**，FI 第一期部分完成 |
 | 4 | 12/18 | WU-BI-002b、002b1、002b2、002b3、002c | **採購、銷售、倉存報表** |
 | 5 | 12/21 | WU-BI-001a、001b、001c | **應收／應付明細、其他收支明細** |
@@ -338,11 +338,11 @@
 | WU-FI-006c4 | FI/AP | 付款明細 6.9 顯示未核銷金額與總帳傳票（明細 API 需加 unappliedAmount／journalId） | P3 | TODO | 006c1 | 006c1 截圖 6.9-posted：列表有，明細沒有。 |
 | WU-FI-006c5 | FI/AP | 付款核銷 6.16 修改頁顯示已存行的過帳日期與採購發票（目前「—」，明細 API 無此欄）；6.15 篩選、分頁、排序與開啟明細寫入 URL（同 6.7）；6.15 窄欄表頭（行數／核銷金額／傳票）逐字換行（006c3 真實截圖） | P3 | TODO | 006c2 | 006c2 UX／web-design-guidelines 審查發現；與 AR 6.29／6.30 相同，不誤導資料。 |
 | WU-FI-007d | FI/AR/GL | 定義其他收款的非發票來源、收支類別、GL 過帳與 AR 邊界及完整情境 | P1 | DONE | 004d、005d 設計基線；SQL 驗收仍 BLOCKED | REQ_F4116.2.1～6、BR-FI-051～058、FI-AR-OTHER-001～020；純設計，無表、端點或產品驗收。 |
-| WU-FI-007a | FI/AR/GL | 其他收款真實 SQL 紅燈、來源與收支類別快照 migration、原子 GL 過帳與冪等 | P1 | 已拆分／進行中 | 007d、004a、SQL 服務 | 依單輪 90 分鐘邊界拆 007a1 Draft schema、007a2 Posted 來源／類別快照與對照表 schema、007a3 Draft 服務、007a4 原子過帳／競態；父項不計。 |
+| WU-FI-007a | FI/AR/GL | 其他收款真實 SQL 紅燈、來源與收支類別快照 migration、原子 GL 過帳與冪等 | P1 | DONE（a1～a4 完成） | 007d、004a、SQL 服務 | 依單輪 90 分鐘邊界拆 007a1 Draft schema、007a2 Posted 來源／類別快照與對照表 schema、007a3 Draft 服務、007a4 原子過帳／競態；父項不計。 |
 | WU-FI-007a1 | FI/AR | 其他收款 Draft `ar_other_collection_doc` 模型、映射與 migration；真實 SQL 驗 schema、約束及帶資料 Down／Up | P1 | DONE | 007d | 2026-12-10T05:20:55+08:00 補驗：守衛 PASS 14.13 GiB，真實 SQL 8/8（隨 007a2 一併 myerp Down／Up）。原記錄：2026-11-27T18:46:51+08:00：REQ_DS43.218、custom_fields、migration、架構 1/1 與 8 個真實 SQL 測試（未執行）已交付；守衛 1.327–1.973 GiB DEFER，轉 deferredVerifications。 |
 | WU-FI-007a2 | FI/AR/GL | 其他收款 Posted 來源（永久來源鍵、含已刪除歷史的銀行參考鍵、指紋、類別／收入科目快照、journal）與 FI 收入類別對照表 schema；真實 SQL 先紅 | P1 | DONE | 007a1 SQL 驗證 | 仿 006a Posted 來源表與 SalesCollectionAccountMap；不可變觸發器；SQL 延後時不得單獨挑本單元。 | 2026-12-10T05:20:55+08:00：REQ_DS43.242 `ar_other_collection_source`、REQ_DS43.243 `gl_other_collection_account_map`、Draft 參考保留觸發器，SQL 51073；`Finance_OtherCollectionSource`；架構先紅 CS0246、真實 SQL 先紅 24/34 後綠 34/34（含 007a1 共 42/42），myerp Down／Up。 |
 | WU-FI-007a3 | FI/AR | 其他收款 Draft 建立／修改／軟刪除服務、MD 類別／資金帳戶公開契約核對、銀行參考衝突；真實 SQL 先紅 | P1 | DONE | 007a2 | 2026-12-10T05:43:22+08:00：`OtherCollectionDocumentService`（仿 008a3；建立／版本修改／軟刪除／明細，Draft/Rejected 才可改刪、Rejected 改後回 Draft）；費用類別／停用／外幣帳戶 422；即時 Draft 與已過帳來源參考衝突、SQL 51073／2601 轉具名 409；不建 GL／AR／信用占用。FI-OC-DOC-001～007 真實 SQL 先紅 CS0246 後綠。權限登錄、SYS `AR.OTHER_COLLECTION` 單號規則種子、FI 類別／資金帳戶使用守衛納入其他收款留 007b。 |
-| WU-FI-007a4 | FI/AR/GL | 原子 GL 過帳、來源重放 changed=false、期間鎖、雙連線競態及類別失效／期間／審批回滾 | P1 | TODO | 007a3、SQL 服務 | 完成後結清 007a 父項。 |
+| WU-FI-007a4 | FI/AR/GL | 原子 GL 過帳、來源重放 changed=false、期間鎖、雙連線競態及類別失效／期間／審批回滾 | P1 | DONE | 007a3、SQL 服務 | 2026-12-10T06:10:19+08:00：`IOtherCollectionPostingService`（ADR-258，仿 008a4）：存入參考鍵→來源鍵→UPDLOCK 重讀→MD 收入類別／本位幣資金帳戶→對照→僅 Revenue 科目（AR 控制、未分配收款清算 422 第 2 行）→GL 借資金科目／貸收入；同一 SaveChanges 寫來源、`fi_cash_book_line` 借方（併做 010a2o2）、Posted。不建 AR 應收／分配／收款／信用。FI-OC-POST-001～008 真實 SQL 先紅（DI 未註冊 6/11）後綠。結清 007a 父項。 |
 | WU-FI-007b | FI/AR/GL | 其他收款受權草稿／審批 API、Swagger、公司範圍與真實 SQL／HTTP 驗收 | P1 | TODO | 007a | `AR.OTHER_COLLECTION.*` 分權，SYS 最終決定同交易，讀取和提示區分收入與未核銷收款。007a3 留下：登錄 AR.OTHER_COLLECTION.* 權限與角色、`AR.OTHER_COLLECTION` SYS 單號規則種子（FinanceNumberRuleSeeds）、FinanceIncomeExpenseCategoryUsage／FinanceFundAccountUsage 納入其他收款 Draft／來源／對照表。 |
 | WU-FI-007c | FI/AR | 其他收款三語亮暗列表／表單、錯誤及 Playwright 截圖 QA | P1 | TODO | 007b | 介面 4.4.1.6.4～6；實作時分配 REQ_IO_A，畫面與保存 GL/AR 雙斷言。 |
 | WU-FI-008d | FI/AP/GL | 定義其他付款的非應付費用來源、收支類別、GL 過帳與 AP 邊界及完整情境 | P1 | DONE | 004d、006d 設計基線；SQL 驗收仍 BLOCKED | REQ_F4116.4.1～6、BR-FI-059～066、FI-AP-OTHER-001～020；純設計，無表、端點或產品驗收。 |
@@ -377,9 +377,9 @@
 | WU-FI-010a2 | FI/CM | 收款、付款及其他收支過帳同交易寫入資金分錄並重放／回滾驗證 | P1 | SPLIT | 010a1、005a、006a、007a、008a | 2026-12-07T18:48:02+08:00 按既有不同過帳流程拆 010a2r／p／o；父項不計完成。 |
 | WU-FI-010a2r | FI/CM | 銷售收款過帳同交易保存資金帳現金側借方，驗原 GL 行、來源鍵、回滾、重放、跨公司拒絕 | P1 | DONE | 010a1、005a | FI-CASH-024 真實 SQL 先紅後綠；四個定向案例通過。 |
 | WU-FI-010a2p | FI/CM | 採購付款過帳同交易保存資金帳現金側貸方，驗原 GL 行、來源鍵、回滾、重放、跨公司拒絕 | P1 | DONE（分支待合併） | 010a2r、006a4 | 2026-12-10 FI-CASH-026：`PurchasePaymentPostingService.WriteAsync` 同 SaveChanges 寫 `fi_cash_book_line` 貸方（資金帳戶、GL 第 2 行、來源鍵）；FI-AP-PAY-POST-001/002 先紅 2/29 後綠，FinancePostingServiceTests 205/205；核銷零新增現金腿（WO-001 斷言）。 |
-| WU-FI-010a2o | FI/CM | 其他收款／其他付款過帳同交易保存各自現金側分錄，驗原子性與重放 | P1 | SPLIT | 007a4、008a4 | 2026-12-07T18:56:52+08:00 按原流程可用性拆 010a2o1 其他付款與 010a2o2 其他收款；兩者均可獨立於採購付款接線。 |
+| WU-FI-010a2o | FI/CM | 其他收款／其他付款過帳同交易保存各自現金側分錄，驗原子性與重放 | P1 | DONE（o1、o2 完成） | 007a4、008a4 | 2026-12-07T18:56:52+08:00 按原流程可用性拆 010a2o1 其他付款與 010a2o2 其他收款；兩者均可獨立於採購付款接線。 |
 | WU-FI-010a2o1 | FI/CM | 其他付款原交易保存資金帳現金側貸方與來源／GL 身分，驗回滾、重放、拒絕與歷史資金帳身分 | P1 | DONE | 010a1、008a4 | 2026-12-07T19:02:35+08:00 FI-CASH-025 真實 SQL 先紅（預期 1、實際 0）後綠；付款相關整合 77/77、Architecture 2473/2473、DocGen 22/22、Debug 建置 0 警告／錯誤。既有 BI/SD 全量失敗在 deferred，不單獨補驗。 |
-| WU-FI-010a2o2 | FI/CM | 其他收款原交易保存資金帳現金側借方與來源／GL 身分 | P1 | TODO（待 007a4） | 010a1、007a4 | 其他收款目前只有 Draft schema，原子過帳交付後才可接線。 |
+| WU-FI-010a2o2 | FI/CM | 其他收款原交易保存資金帳現金側借方與來源／GL 身分 | P1 | DONE（併入 007a4） | 010a1、007a4 | 2026-12-10T06:10:19+08:00：ADR-258 在 007a4 同一 SaveChanges 寫資金帳借方（資金帳戶、GL 科目／分錄行、來源鍵、日期、過帳時間），FI-OC-POST-001／002／005／006／007 驗原子、回滾、重放與歷史資金帳身分。 |
 | WU-FI-010a3 | FI/CM | FI 資金帳授權來源、期初異動期末與固定截點分頁契約 | P1 | SPLIT | 010a1 | 2026-12-07T19:01:37+08:00 依尚未交付的採購付款／其他收款過帳拆出可獨立的純規則與截點基礎 010a3a；完整來源覆蓋與產品讀取仍待後續切片。 |
 | WU-FI-010a3a | FI/CM | 資金帳純十進位餘額與日期排序規則、不可變集合摘要及固定頁重算的離線契約 | P1 | DONE | 010a1、010a2r、010a2o1 | 2026-12-07T19:10:29+08:00 離線測試先編譯紅後綠 6/6；Architecture 2479/2479、DocGen 22/22、Debug 建置 0 警告／錯誤。未知期初拒絕，保存集合逐頁重算；未交付授權、SQL 截點或產品 API。 |
 | WU-FI-010a3b | FI/CM | FI 受權 SQL 擷取、雙連線提交／倒填截點、MD 可見性與產品分頁契約 | P2 | TODO | 010a3a、010a2p、010a2o2、已核准期初來源 | 以真實 SQL 證明期初、跨頁、失敗與重放；FI 授權與 MD 公開查詢，不直讀 MD 表。 |

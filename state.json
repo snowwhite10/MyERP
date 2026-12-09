@@ -4,9 +4,9 @@
     "status":  "IN_PROGRESS",
     "phase":  "P1",
     "currentModule":  "FI",
-    "currentWorkUnit":  "WU-FI-007a4",
-    "lastCompletedWorkUnit":  "WU-FI-007a3",
-    "nextAction":  "第一期衝刺：按 backlog 收窄表次序。007a3（其他收款 Draft 服務 OtherCollectionDocumentService，FI-OC-DOC-001～007 真實 SQL）已完成，在 feature/fi-purchase-payment-draft（工作目錄停在本分支：main 的 state.json 仍停在 006a4d）。下一項序 2 WU-FI-007a4：其他收款原子 GL 過帳服務 IOtherCollectionPostingService，仿 008a4 OtherPaymentPostingService 與 FinancePostingServiceTests.OtherPaymentPosting.cs（銀行參考鍵→來源鍵→GL：借資金帳戶科目／貸 gl_other_collection_account_map 收入科目；Draft／Pending／Approved 可過帳；對照科目須為 MD Revenue，AR 控制與未分配收款清算科目 422；來源重放 changed=false、期間鎖、雙連線競態、類別失效／期間／呼叫者回滾；不得建立 AR 或改信用曝險；寫 fi_cash_book_line 借方仿 010a2p）；真實 SQL 先紅（先跑一次 Test-SqlMemoryGate.ps1）。之後 010a2o2 接線、007b（含 007a3 留下：權限登錄、AR.OTHER_COLLECTION 單號種子、類別／資金帳戶使用守衛）、007c。P3 006c4／006c5 之後再做。合併 main 仍被既有後端全量 8 項失敗阻擋（BI SD 七項同一根因：sal_report_movement_row.currency 缺 GROUP BY；FI_STMT_024 deferred；2026-12-10 05:58 全量 4746/4738 同此 8 項）；修好且全量通過後才合併並刪分支。",
+    "currentWorkUnit":  "WU-FI-007b",
+    "lastCompletedWorkUnit":  "WU-FI-007a4",
+    "nextAction":  "第一期衝刺：按 backlog 收窄表次序。007a4（其他收款原子 GL 過帳 IOtherCollectionPostingService＋現金帳借方，併做 010a2o2；ADR-258；FI-OC-POST-001～008 真實 SQL）已完成，在 feature/fi-purchase-payment-draft（工作目錄停在本分支：main 的 state.json 仍停在 006a4d）。下一項序 2 WU-FI-007b：其他收款受權草稿／送審／SYS 最終審批同交易過帳 API，仿 008b（OtherPaymentApprovalPosting、OtherPaymentSubmissionService、OtherPaymentApprovalResultHandler、OtherPaymentAccountMapService、OtherPaymentQueryService 與 OtherPaymentWorkflow 測試）；含 007a3 留下：FinanceModule 權限登錄 AR.OTHER_COLLECTION.VIEW/CREATE/EDIT/DELETE/SUBMIT/APPROVE 與角色、FinanceNumberRuleSeeds 加 AR.OTHER_COLLECTION 單號規則、FinanceIncomeExpenseCategoryUsage／FinanceFundAccountUsage 納入其他收款 Draft／來源／對照表；如超過 90 分鐘先拆 007b1（送審＋SYS 處理器＋使用守衛）／007b2（HTTP＋Swagger＋對照表維護）。真實 SQL 先紅（先跑一次 Test-SqlMemoryGate.ps1）。之後 007c。P3 006c4／006c5 之後再做。合併 main 仍被既有後端全量 8 項失敗阻擋（BI SD 七項同一根因：sal_report_movement_row.currency 缺 GROUP BY；FI_STMT_024 deferred；2026-12-10 06:16 全量 4754/4742 同此 8 項＋BI_SD_PERF_016×2／020 逾時，單獨重跑通過）；修好且全量通過後才合併並刪分支。",
     "modules":  {
                     "SYS":  "DONE",
                     "MD":  "DONE",
@@ -26,7 +26,7 @@
                 },
     "idCounters":  {
                        "REQ_DS43":  243,
-                       "ADR":  257,
+                       "ADR":  258,
                        "nextSrsModuleNo":  17
                    },
     "workUnitAttempts":  {
@@ -423,5 +423,5 @@
                      "consecutiveRoundsWithoutIdea":  0
                  },
     "lastSuccessfulPush":  "2026-12-10T05:58:43+08:00",
-    "updatedAt":  "2026-12-10T05:58:08+08:00"
+    "updatedAt":  "2026-12-10T06:18:31+08:00"
 }
