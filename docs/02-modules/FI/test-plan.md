@@ -978,6 +978,26 @@ WU-FI-006a1 payment Draft schema checkpoint (2026-11-27T14:41:46+08:00): archite
 
 2026-12-09 WU-FI-006a4b: tests first red against a stub service (3/3 run failed), then green 8/8 (25/25 with the other `*PurchasePayment*` methods); Architecture 2539/2539; Debug build 0 warnings.
 
+### WU-FI-006a4c purchase payment write-off posting service (2026-12-09, ADR-253)
+
+| ID | Category | Scenario and expected result | Level | Requirement | Status |
+|---|---|---|---|---|---|
+| FI-AP-PAY-WO-001 | Normal / boundary | Payment 1,000 posted by 006a4b; payables A 500, B 300; write-off A 200 + B 300 (exact remainder): caller rollback leaves no rows; commit → Posted, journal Dr 2141 / Cr 1191 500, GL key `FI/PaymentWriteOff`, settlement and allocations reference the payment source row, unapplied 500, A 300, B 0 (document-currency open too), document Posted; a second write-off 0.0001 over unapplied → 422 `PAYMENT_INSUFFICIENT`; exact 300 → Posted, unapplied 200. | I | BR-FI-043/046/168 | Passed |
+| FI-AP-PAY-WO-002 | Duplicate / conflict | Same claim replays Unchanged with the same IDs, balances and allocations, no new rows; other version, fingerprint or supplier → 409 `SOURCE_CONFLICT`. | I | BR-FI-047/169 | Passed |
+| FI-AP-PAY-WO-003 | State / conflict / invalid input / cross-company | Draft, Pending, Rejected, soft-deleted → 422 `SOURCE_NOT_POSTABLE`; stale fingerprint, supplier or version → 409 `SOURCE_MISMATCH`; USD document or total ≠ line sum → 422 `INVALID_SOURCE`; other-company command or unknown ID → 404; null, non-positive IDs or non-canonical fingerprint → 400; nothing written and the valid claim still posts. | I | BR-FI-048/169 | Passed |
+| FI-AP-PAY-WO-004 | Relation (payment) | Approved-but-unposted payment → 422 `PAYMENT_NOT_POSTED`; payment dated after the write-off or write-off of another supplier → 422 `PAYMENT_MISMATCH`; unapplied unchanged. | I | BR-FI-043/044/169 | Passed |
+| FI-AP-PAY-WO-005 | Partial result (line reasons) | Lines of another supplier, later payable and 0.0001 over open are each named (line no, payable, reason) with 422 `ALLOCATION_INVALID`; the valid line is not posted. Unknown payables cannot be saved (document-line FK); `PAYABLE_NOT_FOUND` stays covered by the Draft rule tests. | I | BR-FI-044/169 | Passed |
+| FI-AP-PAY-WO-006 | Boundary (foreign currency) | USD 100 / base 3,000 payable: write-off 1,000 → open 66.6667 / 2,000; exact 2,000 → 0 / 0; ratio helper never returns 0 while base remains. | I+U | ADR-253 | Passed |
+| FI-AP-PAY-WO-007 | Relation (master data) | AP account missing → 422 `ACCOUNT_INVALID` line 1 with the caller transaction still open; clearing account missing → line 2; date without period → GL 422 `PERIOD_MISSING`; nothing written, then posts. | I | BR-FI-168 | Passed |
+| FI-AP-PAY-WO-008 | Error / rollback | No caller transaction → `InvalidOperationException`; GL write failure → Fault, whole caller transaction rolled back (no settlement, allocation or journal; unapplied, payable open and Approved unchanged); then posts. | I | BR-FI-046/169 | Passed |
+| FI-AP-PAY-WO-009 | Concurrency (lock order) | Key names `ap_supplier` / `ap_payment` / `ap_payable` ×2 / `ap_payment_writeoff`; all held Exclusive by the caller transaction after posting. | I | BR-FI-045/169 | Passed |
+| FI-AP-PAY-WO-010 | Concurrency (timeout) | Another connection holding the supplier, payment or payable key → 409 `LOCK_TIMEOUT` (300 ms), no rows, caller transaction open; then posts. | I | BR-FI-169 | Passed |
+| FI-AP-PAY-WO-011 | Concurrency (two connections) | Same write-off twice → one Posted, one Unchanged; two different write-offs (500, 600) against 800 unapplied → one Posted, the other 422 `PAYMENT_INSUFFICIENT` after re-reading committed balances; payable open consistent. | I | BR-FI-045/169 | Passed |
+| FI-AP-PAY-WO-012 | Unit (pure rules) | Fingerprint covers header and lines but not status/remark/line order input; usable content; payment check code mapping and other-supplier mismatch; command shape. | U | ADR-253 | Passed |
+| — | File / UI / audit / permission | Not applicable: single-document service; SYS approval caller, audit, permissions, HTTP and screen follow in 006b/006c. | — | — | N/A |
+
+2026-12-09 WU-FI-006a4c: tests first red against a stub service (11/11 failed with 501), then green: `FinancePostingServiceTests` 205/205, Architecture 2543/2543 (4 new unit), `*PurchasePayment*` + payment foundation 18/18; Debug build 0 warnings.
+
 Traceability: REQ_F4116.3.1–6 → BR-FI-041–043,045,047–050 → FI-AP-PAY-001–002,005–006,008–010,012,014–017,019,021–028. REQ_F4116.6.1–6 → BR-FI-043–050 → FI-AP-PAY-003–007,009–018,020–028. All real SQL, HTTP and UI cases remain TODO.
 
 ## WU-FI-007d other collection scenarios (design; product tests TODO)
