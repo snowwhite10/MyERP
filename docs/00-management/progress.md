@@ -1,5 +1,7 @@
 # 進度總覽
 
+- 2026-12-09T18:30:19+08:00 WU-FI-006a2 Draft 真實 HTTP／SQL 檢查點，仍 IN_PROGRESS：先提交上一輪只含推送時間的殘留狀態，於 `feature/fi-purchase-payment-draft` 加入同銀行參考大小寫衝突、雙請求並行只一筆、Rejected 改回 Draft、Approved／Posted 禁止改刪及五張 GL／AP／現金表零行斷言，專項 4/4 通過。新增測試第一次建置觸發 EF1002，改固定參數化 SQL 後通過；產品碼無須更動。唯一 SQL 守衛 PASS（15.480／15.397／15.398 GiB）。正常解決方案建置仍被第二期 FI-012 測試既有四處 xUnit1051、一處 CA1305 阻擋，未跑有效全量測試，未合併 main；已 Posted 參考、不同銀行／公司、MD 狀態、audit 與故障回滾待續。
+
 - 2026-12-09T18:19:46+08:00 WU-FI-006a2 Draft 檢查點，仍 IN_PROGRESS：在 `feature/fi-purchase-payment-draft` 3837dc8b 加入採購付款 Draft 建立／修改／軟刪除／明細 API，分開 VIEW/CREATE/EDIT/DELETE 權限，使用 MD 公開契約核供應商、資金帳及本位幣，SYS 取號；沒有過帳或 AP 變更。輸入單元 5/5、真實 HTTP／SQL 2/2、006a1 已延後表結構 SQL 1/1、Architecture 2534/2534（關閉 analyzers）通過，整體建置關閉 analyzers 為 0 警告／錯誤。正常完整建置受既有 FI-012 測試 5 個分析器錯誤阻擋，後端全量另有已知 SD GROUP BY 七項及 deferred FI_STMT_024 一項失敗；因此不合併 main。下一輪續補本單元的並行、Posted 參考、狀態、MD 邊界、GL／AP／audit 零變更及故障回滾，通過完整門檻才結清 006a2。第一期收窄表次序仍為 1，FI-012 第二期不做。
 
 - 2026-12-09T08:05:41+08:00 WU-FI-012a2 關閉 GL 期間檢查點，仍 IN_PROGRESS：新增最終核准前關閉取得日期期間的真實受權 HTTP／SQL 案例，422 `FI.GL_POSTING.PERIOD_CLOSED`／traceId；FI 卡及版本、SYS Pending v1、永久來源、GL 與 audit 不變，重開後同版核准成功，來源一份及 GL 兩行。定向初驗 1/1，補強後資本化 HTTP 專項 6/6；唯一資源守衛 PASS（12.067／11.792／11.574 GiB）。映射變更、GL／audit 故障、AP 清算及逐表摘要未完成；後端全量既有 SD GROUP BY 七項與 deferred FI_STMT_024 一項失敗仍未結清。SDK 10.0.301 缺失，暫用 11 驗證後已還原 global.json。

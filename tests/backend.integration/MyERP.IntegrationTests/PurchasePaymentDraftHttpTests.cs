@@ -7,6 +7,7 @@ using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using MyERP.Modules.Finance.Application;
 using MyERP.IntegrationTests.Database;
 using MyERP.Modules.MasterData.Domain;
 using MyERP.Modules.MasterData.Infrastructure;
@@ -71,6 +72,17 @@ public sealed class PurchasePaymentDraftHttpTests(TestDatabase database) : IAsyn
         Assert.Equal(HttpStatusCode.NotFound, hidden.StatusCode);
         using var reused = await writer.PostAsJsonAsync(Root, body, Ct);
         Assert.Equal(HttpStatusCode.Created, reused.StatusCode);
+        await using var accounting = database.CreateRawContext();
+        Assert.Equal(0, await accounting.Database.SqlQueryRaw<int>(
+            "SELECT COUNT(*) AS [Value] FROM dbo.gl_journal WHERE company_id = {0}", companyId).SingleAsync(Ct));
+        Assert.Equal(0, await accounting.Database.SqlQueryRaw<int>(
+            "SELECT COUNT(*) AS [Value] FROM dbo.ap_payment_source WHERE company_id = {0}", companyId).SingleAsync(Ct));
+        Assert.Equal(0, await accounting.Database.SqlQueryRaw<int>(
+            "SELECT COUNT(*) AS [Value] FROM dbo.ap_posted_payable WHERE company_id = {0}", companyId).SingleAsync(Ct));
+        Assert.Equal(0, await accounting.Database.SqlQueryRaw<int>(
+            "SELECT COUNT(*) AS [Value] FROM dbo.ap_payment_settlement WHERE company_id = {0}", companyId).SingleAsync(Ct));
+        Assert.Equal(0, await accounting.Database.SqlQueryRaw<int>(
+            "SELECT COUNT(*) AS [Value] FROM dbo.fi_cash_book_line WHERE company_id = {0}", companyId).SingleAsync(Ct));
     }
 
     [Fact]
@@ -112,6 +124,92 @@ public sealed class PurchasePaymentDraftHttpTests(TestDatabase database) : IAsyn
         Assert.Equal(HttpStatusCode.UnprocessableEntity, pendingDelete.StatusCode);
         using var stillReadable = await viewer.GetAsync($"{Root}/{id}", Ct);
         Assert.Equal(HttpStatusCode.OK, stillReadable.StatusCode);
+    }
+
+    [Fact]
+    public async Task FI_AP_PAY_DRAFT_003_ConcurrentSameReferenceCreatesOnlyOneDraft()
+    {
+        var (companyId, supplierId, bankId) = await SetupAsync();
+        var writer = await LoginAsync(companyId, ["AP.PAYMENT.CREATE", "AP.PAYMENT.VIEW"]);
+        var body = new { supplierId, bankAccountId = bankId, bankReference = "WD-RACE",
+            businessDate = "2026-11-30", amount = "100.0000", remark = (string?)null };
+
+        using var first = await writer.PostAsJsonAsync(Root, body, Ct);
+        using var caseDuplicate = await writer.PostAsJsonAsync(Root,
+            new { body.supplierId, body.bankAccountId, bankReference = "wd-race", body.businessDate,
+                body.amount, body.remark }, Ct);
+        Assert.Equal(HttpStatusCode.Created, first.StatusCode);
+        Assert.Equal(HttpStatusCode.Conflict, caseDuplicate.StatusCode);
+        Assert.Contains(PurchasePaymentDraftErrors.BankReferenceDuplicate,
+            await caseDuplicate.Content.ReadAsStringAsync(Ct));
+
+        var concurrentBody = new { body.supplierId, body.bankAccountId, bankReference = "WD-CONCURRENT",
+            body.businessDate, body.amount, body.remark };
+        var responses = await Task.WhenAll(
+            writer.PostAsJsonAsync(Root, concurrentBody, Ct),
+            writer.PostAsJsonAsync(Root, concurrentBody, Ct));
+        using var left = responses[0];
+        using var right = responses[1];
+        Assert.Equal(1, responses.Count(x => x.StatusCode == HttpStatusCode.Created));
+        Assert.Equal(1, responses.Count(x => x.StatusCode == HttpStatusCode.Conflict));
+        foreach (var response in responses.Where(x => x.StatusCode == HttpStatusCode.Conflict))
+            Assert.Contains(PurchasePaymentDraftErrors.BankReferenceDuplicate,
+                await response.Content.ReadAsStringAsync(Ct));
+
+        await using var db = database.CreateRawContext();
+        var saved = await db.Database.SqlQueryRaw<int>(
+            "SELECT COUNT(*) AS [Value] FROM dbo.ap_purchase_payment_doc " +
+            "WHERE company_id = {0} AND bank_account_id = {1} AND bank_reference = {2} AND is_deleted = 0",
+            companyId, bankId, "WD-CONCURRENT").SingleAsync(Ct);
+        Assert.Equal(1, saved);
+    }
+
+    [Fact]
+    public async Task FI_AP_PAY_DRAFT_006_RejectedCanBeEditedButApprovedAndPostedCannot()
+    {
+        var (companyId, supplierId, bankId) = await SetupAsync();
+        var writer = await LoginAsync(companyId,
+            ["AP.PAYMENT.CREATE", "AP.PAYMENT.VIEW", "AP.PAYMENT.EDIT", "AP.PAYMENT.DELETE"]);
+        var body = new { supplierId, bankAccountId = bankId, bankReference = "WD-STATES",
+            businessDate = "2026-11-30", amount = "100.0000", remark = (string?)null };
+        using var created = await writer.PostAsJsonAsync(Root, body, Ct);
+        Assert.Equal(HttpStatusCode.Created, created.StatusCode);
+        var id = (await created.Content.ReadFromJsonAsync<JsonElement>(Ct)).GetProperty("id").GetInt64();
+
+        await SetStatusAsync(id, companyId, "Rejected");
+        using var edited = await writer.PutAsJsonAsync($"{Root}/{id}",
+            new { version = 1, body.supplierId, body.bankAccountId, body.bankReference,
+                body.businessDate, amount = "120.0000", body.remark }, Ct);
+        Assert.Equal(HttpStatusCode.OK, edited.StatusCode);
+        var result = await edited.Content.ReadFromJsonAsync<JsonElement>(Ct);
+        Assert.Equal(0, result.GetProperty("status").GetInt32());
+        Assert.Equal(2, result.GetProperty("version").GetInt32());
+
+        foreach (var status in new[] { "Approved", "Posted" })
+        {
+            await SetStatusAsync(id, companyId, status);
+            using var deniedEdit = await writer.PutAsJsonAsync($"{Root}/{id}",
+                new { version = 2, body.supplierId, body.bankAccountId, body.bankReference,
+                    body.businessDate, amount = "130.0000", body.remark }, Ct);
+            Assert.Equal(HttpStatusCode.UnprocessableEntity, deniedEdit.StatusCode);
+            Assert.Contains(PurchasePaymentDraftErrors.InvalidStatus,
+                await deniedEdit.Content.ReadAsStringAsync(Ct));
+            using var deniedDelete = await writer.DeleteAsync($"{Root}/{id}?version=2", Ct);
+            Assert.Equal(HttpStatusCode.UnprocessableEntity, deniedDelete.StatusCode);
+            using var saved = await writer.GetAsync($"{Root}/{id}", Ct);
+            Assert.Equal(HttpStatusCode.OK, saved.StatusCode);
+            var detail = await saved.Content.ReadFromJsonAsync<JsonElement>(Ct);
+            Assert.Equal(120m, detail.GetProperty("amount").GetDecimal());
+            Assert.Equal(2, detail.GetProperty("version").GetInt32());
+        }
+    }
+
+    private async Task SetStatusAsync(long id, long companyId, string status)
+    {
+        await using var db = database.CreateRawContext();
+        await db.Database.ExecuteSqlRawAsync(
+            "UPDATE dbo.ap_purchase_payment_doc SET status = {0} WHERE id = {1} AND company_id = {2}",
+            [status, id, companyId], Ct);
     }
 
     private async Task<(long Company, long Supplier, long Bank)> SetupAsync()

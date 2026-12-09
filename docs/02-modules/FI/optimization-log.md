@@ -1504,3 +1504,9 @@ GL 版本來源介面只接受公司 ID，資產映射卻按公司與類別保�
 - Review: Draft writes derive company, currency, number, status and actor on the server; MD supplier and fund are checked through public contracts. UPDLOCK protects versioned edit/delete, the live reference index remains the concurrent-write backstop, and posted sources are checked before reuse. No GL or AP write is made by the service.
 - Test finding: the first HTTP test expected a string status, while the API serialises the enum as a number. Corrected the test to assert the actual API contract; the product response was already 201.
 - Verification: five input tests, two real HTTP/SQL tests, one Draft schema SQL test and 2534 architecture tests passed. Full build with analyzers reports five existing fixed-asset test errors; disabling analyzers builds the full solution with zero warnings/errors. Remaining duplicate, relation, rollback and state cases stay open in test-plan.
+
+## WU-FI-006a2 Draft concurrency and state review (2026-12-09T18:29:37+08:00)
+
+- Finding: existing HTTP coverage proved only exact-reference duplicate and Pending state; it did not prove case-folded duplicate, parallel create or Approved/Posted immutability. The service's unique live-reference index, conflict translation and status guard were reviewed and needed no product change after the new real SQL tests passed.
+- Test correction: an initial loop interpolated a table name into `SqlQueryRaw`, which failed EF1002 at build time. Replaced it with fixed SQL text and parameterised company IDs; the Draft class then passed 4/4.
+- Effect and limit: Draft writes leave GL, posted payment, payable, settlement and cash-book tables empty for the new company. Audit contents, other bank/company, committed Posted source, MD status boundaries and fault rollback still need cases. The normal solution build remains blocked by five existing FI-012 test analyzer errors; no full-suite success is claimed.
