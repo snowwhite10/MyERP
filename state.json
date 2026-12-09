@@ -417,7 +417,7 @@
                              "name":  "feature/fi-purchase-payment-draft",
                              "reason":  "WU-FI-006a2 已驗收（Draft HTTP／SQL 10/10、正常建置 0 警告），但後端全量仍有既有 8 項失敗，不能合併 main",
                              "remaining":  "修復或結清 BI SD GROUP BY 七項與 FI_STMT_024 後跑後端全量與 DocGen 一致性，通過即合併並刪分支；006a3 可在本分支續做",
-                             "commit":  "70c17f91"
+                             "commit":  "59ba2e42"
                          },
                          {
                              "name":  "feature/p0-e2e-menu-click",
@@ -429,6 +429,6 @@
                      "rounds":  0,
                      "consecutiveRoundsWithoutIdea":  0
                  },
-    "lastSuccessfulPush":  "2026-12-09T18:31:25+08:00",
-    "updatedAt":  "2026-12-09T18:55:47+08:00"
+    "lastSuccessfulPush":  "2026-12-09T18:56:42+08:00",
+    "updatedAt":  "2026-12-09T18:56:42+08:00"
 }
