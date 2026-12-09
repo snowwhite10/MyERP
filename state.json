@@ -4,9 +4,9 @@
     "status":  "IN_PROGRESS",
     "phase":  "P1",
     "currentModule":  "FI",
-    "currentWorkUnit":  "WU-FI-012a2",
+    "currentWorkUnit":  "WU-FI-006a2",
     "lastCompletedWorkUnit":  "WU-BI-003a2a",
-    "nextAction":  "續 WU-FI-012a2：關閉 GL 期間最終核准已驗 422／traceId、SYS/FI/GL/audit 回滾、重開後同版重試，資本化 HTTP 專項 6/6。下一輪先寫最終核准前 FI 科目映射版本或帳戶變更的真實 HTTP／SQL 測試，驗具名拒絕、原子回滾及恢復後同版重試；再驗 GL／audit 故障、AP 清算與逐表摘要。未完成不得結清。全量後端 4600/4608：既有 SD GROUP BY 七項失敗、已 deferred FI_STMT_024 測試資料約束一項；不得宣稱全量通過，deferred 不單獨挑驗。SDK 10.0.301 恢復後重跑正式全量。",
+    "nextAction":  "第一期衝刺：按 backlog 收窄表次序（人手 2026-12-09T13:29:25+08:00 指示，12 月底前完成）。下一項：次序 1 WU-FI-006a2（採購付款、付款核銷）。FI-012 固定資產已移第二期，未完成測試在分支 wip/fi-012a2-asset-approval，本期不得再做。以下為暫停前記錄（第二期才接手）：續 WU-FI-012a2：關閉 GL 期間最終核准已驗 422／traceId、SYS/FI/GL/audit 回滾、重開後同版重試，資本化 HTTP 專項 6/6。下一輪先寫最終核准前 FI 科目映射版本或帳戶變更的真實 HTTP／SQL 測試，驗具名拒絕、原子回滾及恢復後同版重試；再驗 GL／audit 故障、AP 清算與逐表摘要。未完成不得結清。全量後端 4600/4608：既有 SD GROUP BY 七項失敗、已 deferred FI_STMT_024 測試資料約束一項；不得宣稱全量通過，deferred 不單獨挑驗。SDK 10.0.301 恢復後重跑正式全量。",
     "modules":  {
                     "SYS":  "DONE",
                     "MD":  "DONE",
@@ -424,5 +424,5 @@
                      "consecutiveRoundsWithoutIdea":  0
                  },
     "lastSuccessfulPush":  "2026-12-09T08:06:37+08:00",
-    "updatedAt":  "2026-12-09T08:06:37+08:00"
+    "updatedAt":  "2026-12-09T13:29:25+08:00"
 }
