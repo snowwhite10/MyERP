@@ -1000,6 +1000,25 @@ WU-FI-006a1 payment Draft schema checkpoint (2026-11-27T14:41:46+08:00): archite
 
 Traceability: REQ_F4116.3.1–6 → BR-FI-041–043,045,047–050 → FI-AP-PAY-001–002,005–006,008–010,012,014–017,019,021–028. REQ_F4116.6.1–6 → BR-FI-043–050 → FI-AP-PAY-003–007,009–018,020–028. All real SQL, HTTP and UI cases remain TODO.
 
+### WU-FI-006a4d purchase payment account map API (2026-12-09T23:47:00+08:00, ADR-254)
+
+| ID | Category | Scenario and expected result | Level | Requirement | Status |
+|---|---|---|---|---|---|
+| FI-PAY-MAP-U01～U05 | Unit (pure rules) | Trim; blank/31-char/negative version name every field; 30-char kept; equal codes case-insensitive; zero-change only when both codes ordinal-equal; payable warning only when the purchase invoice map names another code. | U | BR-FI-170 | Passed |
+| FI-PAY-MAP-HTTP-001 | Permission / contract | Anonymous GET/PUT 401; OpenAPI has GET and PUT only. | I | REQ_F4116.3.8 | Passed |
+| FI-PAY-MAP-HTTP-002 | Normal (empty) / permission | Unconfigured → configured=false, version 0, nulls, no warnings; VIEW cannot PUT, EDIT cannot GET; no row. | I | REQ_F4116.3.8 | Passed |
+| FI-PAY-MAP-HTTP-003 | Normal / duplicate / conflict | Create v1 (trimmed), zero change keeps v1, update v2; versions 1/0/3 → 409; SQL row and audit CREATE,UPDATE. | I | BR-FI-170 | Passed |
+| FI-PAY-MAP-HTTP-004 | Invalid input / relation | 400 per field; same code 422 SAME_ACCOUNT on AP; NOT_FOUND/NOT_POSTABLE/INACTIVE in one 422; invalid update keeps v1. | I | BR-FI-170 | Passed |
+| FI-PAY-MAP-HTTP-005 | Relation (warning) | AP differs from purchase invoice map payable → saved with warning; aligned clears it; later purchase map change shows warning without version change. | I | REQ_F4116.3.8 | Passed |
+| FI-PAY-MAP-HTTP-006 | Permission (company) | Other company sees unconfigured and saves its own v1; owner row unchanged. | I | REQ_F4116.3.8 | Passed |
+| FI-PAY-MAP-HTTP-007 | Relation (MD usage) | Mapped accounts cannot be deleted or get children; deactivation allowed and read as not postable. | I | BR-FI-170 | Passed |
+| FI-PAY-MAP-HTTP-008 | Concurrency | Two first saves → one 200, one 409, one row v1. | I | BR-FI-170 | Passed |
+| FI-PAY-MAP-HTTP-009 | Relation / permission | Payment and purchase invoice maps keep independent versions and permissions. | I | REQ_F4116.3.8 | Passed |
+| FI-PAY-MAP-SEED-001～002 | Normal / idempotent | Seed adds 1191 暫付款 (asset, debit, postable) and map 1191/2101 v1 per demo company; a user-changed map is kept and re-seed adds 0. | I | REQ_F4116.3.8 | Passed |
+| — | Partial / file / UI | Not applicable: single-row API; screen in 006c. | — | — | N/A |
+
+Traceability: REQ_F4116.3.8 → BR-FI-170 → FI-PAY-MAP-U01～U05, FI-PAY-MAP-HTTP-001～009, FI-PAY-MAP-SEED-001～002. Rules tests were left uncommitted by the interrupted previous round (U01 expectation corrected from 2101 to the trimmed input 1131); service, HTTP and seed tests were added with the implementation this round and pass against real SQL.
+
 ## WU-FI-007d other collection scenarios (design; product tests TODO)
 
 The myerp-test-scenarios normal, boundary, duplicate/conflict, partial, permission, state, relation, error and file categories are covered. U=unit, I=real SQL/authorised HTTP, E=Playwright. Every E case compares translated message/style/reason with a fresh document, GL and AR credit-exposure read. WU-FI-007a/b/c first write failing product tests; this design unit delivers no executable financial product test.

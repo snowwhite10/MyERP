@@ -28,12 +28,12 @@ public sealed class FinanceModuleTests
     private static readonly string[] FixedAssetDraftPermissions = ["FA.ASSET.VIEW", "FA.ASSET.CREATE", "FA.ASSET.EDIT", "FA.ASSET.SUBMIT"];
     private static readonly string[] FixedAssetMapPermissions = ["FA.ACCOUNT_MAP.VIEW", "FA.ACCOUNT_MAP.EDIT"];
     private static readonly string[] GlReadPermissions = ["GL.PERIOD.VIEW", "GL.JOURNAL.VIEW", "GL.SALES_MAP.VIEW",
-        "GL.PURCHASE_MAP.VIEW", "GL.COLLECTION_MAP.VIEW", "GL.OTHER_PAYMENT_MAP.VIEW"];
+        "GL.PURCHASE_MAP.VIEW", "GL.COLLECTION_MAP.VIEW", "GL.OTHER_PAYMENT_MAP.VIEW", "GL.PAYMENT_MAP.VIEW"];
     private static readonly string[] SalesReadPermissions = ["AR.SALES_SOURCE.VIEW", "AP.PURCHASE_SOURCE.VIEW",
         "AR.REVENUE.VIEW", "AR.OPEN_REPORT.VIEW", "AR.STATEMENT.VIEW"];
     private static readonly string[] GlWritePermissions = ["GL.PERIOD.CREATE", "GL.PERIOD.EDIT",
         "GL.PERIOD.CLOSE", "GL.PERIOD.REOPEN", "GL.PERIOD.DELETE", "GL.SALES_MAP.EDIT", "GL.PURCHASE_MAP.EDIT",
-        "GL.COLLECTION_MAP.EDIT", "GL.OTHER_PAYMENT_MAP.EDIT"];
+        "GL.COLLECTION_MAP.EDIT", "GL.OTHER_PAYMENT_MAP.EDIT", "GL.PAYMENT_MAP.EDIT"];
 
     [Fact]
     public void ModuleOwnsCreditContractAndArTables()
@@ -95,6 +95,8 @@ public sealed class FinanceModuleTests
         services.Should().ContainSingle(x => x.ServiceType == typeof(SalesCollectionAccountMapService)
             && x.Lifetime == ServiceLifetime.Scoped);
         services.Should().ContainSingle(x => x.ServiceType == typeof(OtherPaymentAccountMapService)
+            && x.Lifetime == ServiceLifetime.Scoped);
+        services.Should().ContainSingle(x => x.ServiceType == typeof(PurchasePaymentAccountMapService)
             && x.Lifetime == ServiceLifetime.Scoped);
     }
 

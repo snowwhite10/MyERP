@@ -32,10 +32,10 @@ public sealed class GlDemoSeedMapping(IHostEnvironment? environment = null) : IG
 }
 
 /// <summary>新增的筆數；重複執行應全部為 0。<paramref name="SalesInvoiceMaps"/>／<paramref name="PurchaseInvoiceMaps"/>／
-/// <paramref name="SalesCollectionMaps"/> 為新建的
-/// SD 發票／PUR 採購發票／收款科目映射列。</summary>
+/// <paramref name="SalesCollectionMaps"/>／<paramref name="PurchasePaymentMaps"/> 為新建的
+/// SD 發票／PUR 採購發票／收款／付款科目映射列。</summary>
 public sealed record GlDemoSeedResult(int Periods, int Journals, int ClosedPeriods, int SalesInvoiceMaps,
-    int PurchaseInvoiceMaps, int SalesCollectionMaps);
+    int PurchaseInvoiceMaps, int SalesCollectionMaps, int PurchasePaymentMaps);
 
 /// <summary>
 /// WU-FI-004c4a（ADR-105）：每間種子公司當年 1–12 月的會計期間，以及至今每月兩張示範傳票（銷貨、租金），
@@ -56,14 +56,15 @@ public sealed class GlDemoSeeder(IServiceScopeFactory scopes, ISeedCompanyDirect
 
     public async Task<GlDemoSeedResult> SeedAsync(CancellationToken cancellationToken = default)
     {
-        var total = new GlDemoSeedResult(0, 0, 0, 0, 0, 0);
+        var total = new GlDemoSeedResult(0, 0, 0, 0, 0, 0, 0);
         foreach (var company in await companies.ListAsync(cancellationToken))
         {
             using var context = SeedCompanyContext.Enter(company.Id);
             var result = await SeedCompanyAsync(company, cancellationToken);
             total = new(total.Periods + result.Periods, total.Journals + result.Journals,
                 total.ClosedPeriods + result.ClosedPeriods, total.SalesInvoiceMaps + result.SalesInvoiceMaps,
-                total.PurchaseInvoiceMaps + result.PurchaseInvoiceMaps, total.SalesCollectionMaps + result.SalesCollectionMaps);
+                total.PurchaseInvoiceMaps + result.PurchaseInvoiceMaps, total.SalesCollectionMaps + result.SalesCollectionMaps,
+                total.PurchasePaymentMaps + result.PurchasePaymentMaps);
         }
         return total;
     }
@@ -159,7 +160,15 @@ public sealed class GlDemoSeeder(IServiceScopeFactory scopes, ISeedCompanyDirect
                 UnappliedCashAccountCode = DemoSalesCollectionMap.UnappliedCash,
                 ReceivableAccountCode = DemoSalesCollectionMap.Receivable,
             }, cancellationToken) ? 1 : 0;
-        return new(created.Count, journals, closed, maps, purchaseMaps, collectionMaps);
+        var paymentMaps = await EnsureMapAsync(company, "purchase payment",
+            [DemoPurchasePaymentMap.UnappliedPayment, DemoPurchasePaymentMap.Payable],
+            () => new PurchasePaymentAccountMapping
+            {
+                CompanyId = company.Id,
+                UnappliedPaymentAccountCode = DemoPurchasePaymentMap.UnappliedPayment,
+                PayableAccountCode = DemoPurchasePaymentMap.Payable,
+            }, cancellationToken) ? 1 : 0;
+        return new(created.Count, journals, closed, maps, purchaseMaps, collectionMaps, paymentMaps);
     }
 
     /// <summary>示範 SD 發票科目映射（WU-FI-002a4c2、ADR-112）：應收、收入、銷項稅。</summary>
@@ -170,6 +179,9 @@ public sealed class GlDemoSeeder(IServiceScopeFactory scopes, ISeedCompanyDirect
 
     /// <summary>示範收款科目映射（WU-FI-005a2d、ADR-123）：暫收款、應收控制（與 SD 發票映射應收相同，不出警告）。</summary>
     internal static readonly (string UnappliedCash, string Receivable) DemoSalesCollectionMap = ("2181", "1131");
+
+    /// <summary>示範付款科目映射（WU-FI-006a4d、ADR-254）：暫付款、應付控制（與 PUR 採購發票映射應付相同，不出警告）。</summary>
+    internal static readonly (string UnappliedPayment, string Payable) DemoPurchasePaymentMap = ("1191", "2101");
 
     /// <summary>
     /// 公司尚無該映射列時建立示範列（版本 1）；已有列（不論用戶改成甚麼）一律不動，保留用戶設定（ADR-112／118／123）。

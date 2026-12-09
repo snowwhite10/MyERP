@@ -1534,3 +1534,10 @@ GL 版本來源介面只接受公司 ID，資產映射卻按公司與類別保�
 
 - Problem: `ap_posted_payable` keeps both document-currency and base open amounts under `ck_ap_posted_payable_amounts` (both zero or both positive), but write-off allocations are base currency only; decrementing only the base amount (as the AR service does, whose receivables are base-only) would break the CHECK when a foreign payable is fully settled. Change: `PurchasePaymentWriteOffPostingRules.NextOpenAmount` keeps the open ratio for foreign payables, closes both together, never reaches 0 early (ADR-253). Effect: FI-AP-PAY-WO-006 posts 1,000 then 2,000 on a USD 100 / 3,000 payable without a fault.
 - Review: the posting re-uses the 006a3 `CheckPayment`/`CheckLines` instead of copying them, so Draft and posting reject the same lines with the same reasons; tracked entities are loaded only after every check, so rejections leave no tracked rows; the settlement/allocation `payment_id` is the source row ID required by the existing FKs (the document ID is kept in the receipt). Payable rows are read with `Contains` (one query) — no N+1. No defect found; tests first red against a 501 stub.
+
+## WU-FI-006a4d purchase payment account map API review — 2026-12-09
+
+- Problem: the uncommitted rules test from the interrupted round expected `Normalize(" 1191", "1131\t")` to return payable `2101`, which contradicts trimming; corrected to `1131` (test fixed, not weakened: it still asserts trimming of both fields).
+- Review: `PurchasePaymentAccountMapService` mirrors `SalesCollectionAccountMapService` (ADR-123) line for line and reuses `SalesInvoiceAccountMapRules.VersionMatches/AccountReason`; the two-field map shape is now shared by two services. A generic two-account map base was considered but not extracted: the field names, error-code prefixes and warning source differ, and a generic would hide the per-map Swagger contract. Revisit if a third two-account map appears.
+- Permission prefix kept as `GL.PAYMENT_MAP.*` (ADR-254) instead of the backlog's `AP.PAYMENT_MAP.*` for consistency with the other four FI map permissions.
+- Result: rules 5 cases + HTTP 9 + seed tests pass on real SQL; no product defect found.

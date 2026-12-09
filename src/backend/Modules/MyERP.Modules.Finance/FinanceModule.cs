@@ -105,6 +105,7 @@ public sealed class FinanceModule : IErpModule
         services.AddScoped<PurchaseInvoiceAccountMapService>();
         services.AddScoped<SalesCollectionAccountMapService>();
         services.AddScoped<OtherPaymentAccountMapService>();
+        services.AddScoped<PurchasePaymentAccountMapService>();
         services.AddScoped<CollectionReceiptDocumentService>();
         services.AddScoped<OtherPaymentDocumentService>();
         services.AddScoped<PurchasePaymentDraftService>();
@@ -164,6 +165,9 @@ public sealed class FinancePermissions : IPermissionDefinitionProvider
         new PermissionDefinition(PurchaseInvoiceAccountMapService.EditPermission, FinanceModuleContracts.ModuleCode),
         new PermissionDefinition(SalesCollectionAccountMapService.ViewPermission, FinanceModuleContracts.ModuleCode),
         new PermissionDefinition(SalesCollectionAccountMapService.EditPermission, FinanceModuleContracts.ModuleCode),
+        // 採購付款科目映射（WU-FI-006a4d、ADR-254）：FINANCE 全部；MANAGER／VIEWER 只有 VIEW
+        new PermissionDefinition(PurchasePaymentAccountMapService.ViewPermission, FinanceModuleContracts.ModuleCode),
+        new PermissionDefinition(PurchasePaymentAccountMapService.EditPermission, FinanceModuleContracts.ModuleCode),
         // 其他付款費用類別對照（WU-FI-008b3b）：FINANCE 全部；MANAGER／VIEWER 只有 VIEW
         new PermissionDefinition(OtherPaymentAccountMapService.ViewPermission, FinanceModuleContracts.ModuleCode),
         new PermissionDefinition(OtherPaymentAccountMapService.EditPermission, FinanceModuleContracts.ModuleCode),

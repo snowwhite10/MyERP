@@ -41,6 +41,7 @@ public sealed class MasterDataDemoSeeder(IServiceScopeFactory scopes, ISeedCompa
         ("1131", "應收帳款", "1", null),
         ("1141", "存貨", "1", null),
         ("1151", "進項稅額", "1", null),
+        ("1191", "暫付款", "1", null),
         ("2", "負債", null, AccountType.Liability),
         ("2101", "應付帳款", "2", null),
         ("2141", "銷項稅額", "2", null),

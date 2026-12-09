@@ -19,7 +19,7 @@ namespace MyERP.IntegrationTests.Database;
 /// FI-GL-SEED-001～004（WU-FI-004c4a、ADR-105）：MD 幣別／科目表與 FI 期間／示範傳票種子；FI-SALES-MAP-SEED-001～002
 /// （WU-FI-002a4c2、ADR-112）：銷項稅科目 2141 與 SD 發票科目映射示範列；FI-PUR-MAP-SEED-001～002（WU-FI-003a2c、ADR-118）：
 /// 進項稅 1151、進貨 5111 與 PUR 採購發票科目映射示範列；FI-COLL-MAP-SEED-001～002（WU-FI-005a2d、ADR-123）：暫收款 2181
-/// 與收款科目映射示範列。固定時鐘 2026-11-13，
+/// 與收款科目映射示範列；FI-PAY-MAP-SEED-001～002（WU-FI-006a4d、ADR-254）：暫付款 1191 與付款科目映射示範列。固定時鐘 2026-11-13，
 /// 經 DI 依 SYS → MD → FI 執行兩次；以 SQL 讀回驗證保存值、精確十進位、期間狀態與冪等。
 /// </summary>
 [Collection(SeedDataSerialGroup.Name)]
@@ -48,10 +48,10 @@ public sealed class DemoSeedTests(TestDatabase database) : IAsyncLifetime
         await using (var scope = factory.Services.CreateAsyncScope())
             await scope.ServiceProvider.GetRequiredService<SystemDataSeeder>().SeedAsync(Ct);
         var (md, fi) = await SeedAsync();
-        Assert.Equal(new MasterDataSeedResult(10, 42), md);
-        // 12 期間／公司；1–9 月關閉；TW01 11 個月×2、HK01 11 個月×2＋精度傳票 1；SD 發票、PUR 採購發票與收款科目映射每公司各 1 列。
-        Assert.Equal(new GlDemoSeedResult(24, 45, 18, 2, 2, 2), fi);
-        Assert.Equal((new MasterDataSeedResult(0, 0), new GlDemoSeedResult(0, 0, 0, 0, 0, 0)), await SeedAsync());
+        Assert.Equal(new MasterDataSeedResult(10, 44), md);
+        // 12 期間／公司；1–9 月關閉；TW01 11 個月×2、HK01 11 個月×2＋精度傳票 1；SD 發票、PUR 採購發票、收款與付款科目映射每公司各 1 列。
+        Assert.Equal(new GlDemoSeedResult(24, 45, 18, 2, 2, 2, 2), fi);
+        Assert.Equal((new MasterDataSeedResult(0, 0), new GlDemoSeedResult(0, 0, 0, 0, 0, 0, 0)), await SeedAsync());
 
         await using var readScope = factory.Services.CreateAsyncScope();
         var db = readScope.ServiceProvider.GetRequiredService<MyErpDbContext>();
@@ -187,6 +187,35 @@ public sealed class DemoSeedTests(TestDatabase database) : IAsyncLifetime
             (keptCollection.UnappliedCashAccountCode, keptCollection.ReceivableAccountCode, keptCollection.Version));
         userCollectionMap.UnappliedCashAccountCode = "2181";
         using (SeedCompanyContext.Enter(tw))
+            await db.SaveChangesAsync(Ct);
+
+        // FI-PAY-MAP-SEED-001：1191 暫付款（資產、借方）可過帳；兩間公司付款映射 1191／2101（與 PUR 採購發票映射應付相同）、版本 1。
+        foreach (var companyId in new[] { tw, hk })
+        {
+            var unapplied = await db.Set<Account>().IgnoreQueryFilters()
+                .SingleAsync(a => a.CompanyId == companyId && a.Code == "1191", Ct);
+            Assert.Equal(("暫付款", "Asset", "Debit", true, false),
+                (unapplied.Name, unapplied.AccountType, unapplied.BalanceDirection, unapplied.IsActive, unapplied.IsDeleted));
+            Assert.False(await db.Set<Account>().IgnoreQueryFilters().AnyAsync(a => a.ParentId == unapplied.Id, Ct));
+            var map = await db.Set<PurchasePaymentAccountMapping>().IgnoreQueryFilters().AsNoTracking()
+                .SingleAsync(m => m.CompanyId == companyId, Ct);
+            Assert.Equal(("1191", "2101", 1), (map.UnappliedPaymentAccountCode, map.PayableAccountCode, map.Version));
+        }
+
+        // FI-PAY-MAP-SEED-002：用戶改過的付款映射不被種子覆蓋，重跑新增 0 列；之後還原。
+        var userPaymentMap = await db.Set<PurchasePaymentAccountMapping>().IgnoreQueryFilters()
+            .SingleAsync(m => m.CompanyId == hk, Ct);
+        userPaymentMap.UnappliedPaymentAccountCode = "1151";
+        using (SeedCompanyContext.Enter(hk))
+            await db.SaveChangesAsync(Ct);
+        Assert.Equal(2, userPaymentMap.Version);
+        Assert.Equal(0, (await SeedAsync()).Item2.PurchasePaymentMaps);
+        var keptPayment = await db.Set<PurchasePaymentAccountMapping>().IgnoreQueryFilters().AsNoTracking()
+            .SingleAsync(m => m.CompanyId == hk, Ct);
+        Assert.Equal(("1151", "2101", 2),
+            (keptPayment.UnappliedPaymentAccountCode, keptPayment.PayableAccountCode, keptPayment.Version));
+        userPaymentMap.UnappliedPaymentAccountCode = "1191";
+        using (SeedCompanyContext.Enter(hk))
             await db.SaveChangesAsync(Ct);
     }
 

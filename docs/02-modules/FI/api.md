@@ -345,6 +345,15 @@ Errors: 401 anonymous; 403 `COMMON.PERMISSION.DENIED`; 400 `COMMON.REQUEST.VALID
 
 Errors: 401 anonymous; 403 `COMMON.PERMISSION.DENIED`; 400 `COMMON.REQUEST.VALIDATION_FAILED` with `errors` per field (blank or >30 characters, negative version); 409 `FI.COLLECTION_MAP.VERSION_CONFLICT` (stale, 0 while a map exists, concurrent first save); 422 `FI.COLLECTION_MAP.ACCOUNT_INVALID` with extension `accountErrors` `{field: MD.ACCOUNT.NOT_FOUND | MD.ACCOUNT.INACTIVE | MD.ACCOUNT.NOT_POSTABLE | FI.COLLECTION_MAP.SAME_ACCOUNT (receivableAccountCode only, equal to the unapplied code after trim, case-insensitive)}`. Every change writes a `sys_audit_log` CREATE/UPDATE row for `gl_sales_collection_account_map`. FI reports both mapped codes to MD `IAccountUsage`. The map version is the `FI/SalesCollection` and `FI/CollectionWriteOff` mapping version; the SD map is a separate row with its own version and permissions.
 
+## WU-FI-006a4d purchase payment account map API (2026-12-09T23:47:00+08:00, ADR-254)
+
+| Method | Route | Permission | Purpose |
+|---|---|---|---|
+| GET | `/api/v1/gl/purchase-payment-account-map` | `GL.PAYMENT_MAP.VIEW` | `PurchasePaymentAccountMapRead`: `configured`, `version` (0 when not configured), `unappliedPaymentAccount` / `payableAccount` (`code`, `name`, `isActive`, `isPostable`; null when not configured), `purchaseInvoicePayableAccountCode` (null when the purchase invoice map is not configured), `warnings` (`FI.PAYMENT_MAP.PAYABLE_DIFFERS_FROM_PURCHASE_MAP`), `createdAt/By`, `updatedAt/By`. |
+| PUT | `/api/v1/gl/purchase-payment-account-map` | `GL.PAYMENT_MAP.EDIT` | Body `{version, unappliedPaymentAccountCode, payableAccountCode}`; version 0 creates. 200 `{map, changed}`; unchanged codes → `changed=false`, same version. |
+
+Errors: 401 anonymous; 403 `COMMON.PERMISSION.DENIED`; 400 `COMMON.REQUEST.VALIDATION_FAILED` (blank or >30 characters, negative version); 409 `FI.PAYMENT_MAP.VERSION_CONFLICT` (stale, 0 while a map exists, concurrent first save); 422 `FI.PAYMENT_MAP.ACCOUNT_INVALID` with `accountErrors` `{field: MD.ACCOUNT.NOT_FOUND | MD.ACCOUNT.INACTIVE | MD.ACCOUNT.NOT_POSTABLE | FI.PAYMENT_MAP.SAME_ACCOUNT}`. Every change writes a `sys_audit_log` CREATE/UPDATE row for `gl_purchase_payment_account_map`.
+
 ## WU-FI-005b4a sales collection receipt API (2026-11-15T00:54:25+08:00, ADR-129)
 
 Implements the receipt half of the WU-FI-005d plan. There is no FI reject route: approve and reject are `/api/v1/sys/approvals/{id}/approve|reject` (`SYS.APPROVAL.PROCESS`), which call the FI `AR.COLLECTION` handler in the same transaction.
