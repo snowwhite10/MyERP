@@ -412,7 +412,7 @@
                                       "deferredAt":  "2026-12-04T18:07:31+08:00"
                                   }
                               ],
-    "openBranches":  [{"name":"feature/fi-purchase-payment-draft","reason":"WU-FI-006a2 Draft 服務與 API 定向測試通過，但完整建置及全量驗收未過，不能合併 main","remaining":"補 FI-AP-PAY-DRAFT-001～008 未驗案例；正常完整建置、後端全量及 DocGen 一致性通過後合併並刪分支","commit":"3837dc8b"},
+    "openBranches":  [{"name":"feature/fi-purchase-payment-draft","reason":"WU-FI-006a2 Draft 服務與 API 定向測試通過，但完整建置及全量驗收未過，不能合併 main","remaining":"補 FI-AP-PAY-DRAFT-001～008 未驗案例；正常完整建置、後端全量及 DocGen 一致性通過後合併並刪分支","commit":"70c17f91"},
                          {
                              "name":  "feature/p0-e2e-menu-click",
                              "reason":  "WU-P0-E2E-FLAKE-MENU 修正已通過模擬 E2E，但後端全量整合測試未通過，禁止合併 main",
@@ -423,6 +423,6 @@
                      "rounds":  0,
                      "consecutiveRoundsWithoutIdea":  0
                  },
-    "lastSuccessfulPush":  "2026-12-09T18:20:57+08:00",
-    "updatedAt":  "2026-12-09T18:30:19+08:00"
+    "lastSuccessfulPush":  "2026-12-09T18:31:25+08:00",
+    "updatedAt":  "2026-12-09T18:31:25+08:00"
 }
