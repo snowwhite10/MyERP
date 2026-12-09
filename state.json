@@ -4,9 +4,9 @@
     "status":  "IN_PROGRESS",
     "phase":  "P1",
     "currentModule":  "FI",
-    "currentWorkUnit":  "WU-FI-006a4",
-    "lastCompletedWorkUnit":  "WU-FI-006a3",
-    "nextAction":  "第一期衝刺：按 backlog 收窄表次序。下一項：次序 1 WU-FI-006a4（付款及核銷原子 GL 服務：供應商→付款→應付 ID 升冪鎖序、重驗 006a3 Draft 規則 PurchasePaymentSettlementDraftService.CheckPayment／CheckLines、永久來源重放、雙連線競態與逐行回滾；真實 SQL 先紅），基於 feature/fi-purchase-payment-draft 繼續（006a2、006a3 已驗收但未合併）；006a4 完成即接 WU-FI-010a2p。合併 main 仍被既有後端全量 8 項失敗阻擋：BI SD GROUP BY 七項（SalesMovementBoundedManifestTests／SalesOrderTrackingReportHttpTests，sal_report_movement_row.currency 缺 GROUP BY）及 deferred FI_STMT_024 測試資料違反 posted collection receipt 全未核銷約束；修好且全量通過後才合併並刪分支。",
+    "currentWorkUnit":  "WU-FI-006a4b",
+    "lastCompletedWorkUnit":  "WU-FI-006a4a",
+    "nextAction":  "第一期衝刺：按 backlog 收窄表次序。006a4 已依 ADR-251 拆為 a～d，006a4a（付款科目映射 gl_purchase_payment_account_map＋PurchasePaymentAccountMapStore／PaymentWriteOffMappingVersionSource）已完成。下一項 WU-FI-006a4b：在 feature/fi-purchase-payment-draft 新增 IPurchasePaymentPostingService（仿 CollectionReceiptPostingService，ADR-121）：供應商鎖→付款來源鍵 ap_payment:{company}:{paymentId}→重放（同版本指紋 changed=false、異動 409）→讀已存 Approved 付款 Draft→銀行參考鍵→GL FI/PurchasePayment（借映射暫付、貸 MD 資金帳戶科目）→寫 ap_payment_source（unapplied=amount）；真實 SQL 先紅（缺服務）、雙連線同付款只一筆、無映射 422。之後 006a4c 核銷過帳、006a4d 映射 API，再接 WU-FI-010a2p。合併 main 仍被既有後端全量 8 項失敗阻擋（BI SD GROUP BY 七項：SalesMovementBoundedManifestTests／SalesOrderTrackingReportHttpTests，sal_report_movement_row.currency 缺 GROUP BY；deferred FI_STMT_024）；修好且全量通過後才合併並刪分支。",
     "modules":  {
                     "SYS":  "DONE",
                     "MD":  "DONE",
@@ -97,7 +97,8 @@
                              "WU-BI-002c2":  0,
                              "WU-BI-003a1":  0,
                              "WU-BI-002a4p1":  0,
-                             "WU-P0-E2E-FLAKE-ERRCOLOR":  1
+                             "WU-P0-E2E-FLAKE-ERRCOLOR":  1,
+                             "WU-FI-006a4a":  0
                          },
     "blockedWorkUnits":  [
                              "WU-P0-015",
@@ -415,9 +416,9 @@
     "openBranches":  [
                          {
                              "name":  "feature/fi-purchase-payment-draft",
-                             "reason":  "WU-FI-006a2、006a3 已驗收（付款 Draft 10/10、核銷 Draft 6/6、正常建置 0 警告），但後端全量仍有既有 8 項失敗，不能合併 main",
-                             "remaining":  "修復或結清 BI SD GROUP BY 七項與 FI_STMT_024 後跑後端全量與 DocGen 一致性，通過即合併並刪分支；006a4 可在本分支續做",
-                             "commit":  "59ba2e42"
+                             "reason":  "WU-FI-006a2、006a3、006a4a 已驗收（付款 Draft 10/10、核銷 Draft 6/6、付款映射 9/9、正常建置 0 警告），但後端全量仍有既有 8 項失敗（4637/4645），不能合併 main",
+                             "remaining":  "修復或結清 BI SD GROUP BY 七項與 FI_STMT_024 後跑後端全量與 DocGen 一致性，通過即合併並刪分支；006a4b～d 在本分支續做",
+                             "commit":  "3e08bea3"
                          },
                          {
                              "name":  "feature/p0-e2e-menu-click",
@@ -430,5 +431,5 @@
                      "consecutiveRoundsWithoutIdea":  0
                  },
     "lastSuccessfulPush":  "2026-12-09T18:56:42+08:00",
-    "updatedAt":  "2026-12-09T19:28:55+08:00"
+    "updatedAt":  "2026-12-09T19:55:23+08:00"
 }
