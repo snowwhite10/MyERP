@@ -1578,3 +1578,10 @@ GL 版本來源介面只接受公司 ID，資產映射卻按公司與類別保�
 - **Finding:** The 007a1 boundary (filtered live-reference index does not cover released Posted history) is now closed at SQL level by `tr_ar_other_collection_doc_posted_reference` plus the unfiltered source reference index.
 - **Added test:** direction scoping — an other payment Draft with the same bank/reference does not block an other collection Posted source.
 - **Boundary:** Income account category exclusions (AR control, unapplied cash clearing) are 007a4 service checks via MD, not SQL.
+
+# WU-FI-007a3 review (2026-12-10T05:43:22+08:00)
+
+- **Design:** `OtherCollectionDocumentService` mirrors the 008a3 `OtherPaymentDocumentService` (same lock → version → status order, same validation constants shared with collection receipts, same trigger-doomed rollback handling) so 007a4/007b can reuse the 008a4/008b patterns one-to-one. MD `IIncomeExpenseCategoryLookup.FindByIdAsync` already existed (008a3), so no MD contract change was needed.
+- **Finding:** The 008a3 friendly pre-check against the Posted source did not exclude the document's own source, while the SQL trigger does (`s.source_id <> i.id`). Collections exclude `SourceId == selfId` so the pre-check and trigger agree; unreachable today (Posted cannot be edited) but keeps the rule identical if a future flow re-saves a document that owns a source.
+- **Test fix:** The first draft of the no-ledger assertion named tables that do not exist (`ar_receivable`, `ar_unapplied_cash`); replaced with the real AR tables (`ar_posted_receivable`, `ar_collection_allocation`, `ar_collection_receipt`, `ar_credit_allocation`) before the first run, and EF1002/EF1003 forced FormattableString queries instead of concatenated table names.
+- **Boundary:** Permissions are not registered in the role/permission list, no SYS numbering rule for `AR.OTHER_COLLECTION` is seeded, and FI `IIncomeExpenseCategoryUsage`／`IFundAccountUsage` (FinanceIncomeExpenseCategoryUsage／FinanceFundAccountUsage) do not yet count other collection Drafts/sources/maps for the MD delete guards — all are 007b items, matching how 008b closed them for other payments.

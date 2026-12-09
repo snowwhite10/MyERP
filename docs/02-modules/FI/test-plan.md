@@ -1061,6 +1061,23 @@ WU-FI-007a2 Posted source and income-account map schema (2026-12-10T05:20:55+08:
 - Error / File: not applicable to schema; HTTP/UI errors belong to 007b/007c.
 A real `myerp` Down to `Finance_PurchasePaymentAccountMap` with a map row, then Up, dropped and recreated both tables and all three triggers (the Down discards the new tables' rows by design). FI-AR-OTHER statuses stay TODO until service/HTTP acceptance.
 
+### WU-FI-007a3 other collection Draft service scenarios (2026-12-10T05:43:22+08:00)
+
+`myerp-test-scenarios` applied to `OtherCollectionDocumentService` (create, versioned replace, soft delete, detail). Real SQL `FinancePostingServiceTests.OtherCollectionDocument.cs`; MD income categories, fund accounts and accounts are real seeds read through MD public contracts, SYS numbering and authorization are test doubles. Red first: CS0246 `OtherCollectionDocumentInput`/`OtherCollectionDocumentService`.
+
+| ID | Class | Scenario and assertion | Level | Requirement | Status |
+|---|---|---|---|---|---|
+| FI-OC-DOC-001 | Normal | Draft version 1, SYS number (`AR.OTHER_COLLECTION`) in the transaction, MD base currency, trimmed payer/reference/remark (blank remark → null), MD category and fund labels; a category without ledger can still be saved; zero GL journal, `ar_posted_receivable`, `ar_collection_allocation`, `ar_collection_receipt`, `ar_credit_allocation` and `ar_other_collection_source` rows. | I | REQ_F4116.2.2 (FI-AR-OTHER-001/016) | Pass: 007a3 I |
+| FI-OC-DOC-002 | Boundary | All seven invalid fields reported together; negative, fifth-decimal, overflow amount, 201-char/null/control-char payer, 51-char/control/null reference each one field 400; no number taken, zero rows. Max `999999999999999.9999`, 200-char payer, 50-char reference and 500-char remark stored exactly. | I | REQ_F4116.2.2 (FI-AR-OTHER-004) | Pass: 007a3 I |
+| FI-OC-DOC-003 | Relation | Category missing / other company → 422 INCOME_CATEGORY_NOT_FOUND; Expense category → 422 INCOME_CATEGORY_NOT_INCOME; inactive → 422 INCOME_CATEGORY_INACTIVE; fund missing / other company → 422 FUND_ACCOUNT_NOT_FOUND; USD → 422 CURRENCY_MISMATCH; inactive → 422 FUND_ACCOUNT_INACTIVE; no number taken, zero rows. | I | REQ_F4116.2.2 (FI-AR-OTHER-015) | Pass: 007a3 I |
+| FI-OC-DOC-004 | Duplicate/deleted | Same company/bank live reference (other case) 409 BANK_REFERENCE_DUPLICATE on create and on edit; another bank or company may reuse it; self edit keeps its reference; after soft delete the reference is reusable. | I | REQ_F4116.2.2/2.3 (FI-AR-OTHER-006) | Pass: 007a3 I |
+| FI-OC-DOC-005 | Duplicate/deleted history | A Posted source keeps the reference after its Draft row is released: create and edit 409, another bank may still use it. Concurrent writes bypassing the pre-check get SQL 51073 (trigger) or 2601 (filtered index) and both translate to the same named 409; concurrency exception → plain 409; unrelated exceptions pass through unchanged. | I | REQ_F4116.2.2 (FI-AR-OTHER-006/019) | Pass: 007a3 I |
+| FI-OC-DOC-006 | State/conflict | Stale version 409 (edit/delete); Pending/Approved/Posted edit and delete 422 INVALID_STATUS; Rejected edit (including a category change) returns to Draft with version +1; zero-change save still increments version; Rejected soft delete; deleted read/edit/delete 404 while the row keeps `deleted_at`. | I | REQ_F4116.2.3/2.6 (FI-AR-OTHER-013) | Pass: 007a3 I |
+| FI-OC-DOC-007 | Permission | VIEW only → create/edit/delete 403; no VIEW → read 403; `AP.OTHER_PAYMENT.*` grants nothing here; another company's document is 404 for read/edit/delete. | I | REQ_F4116.2.1–6 (FI-AR-OTHER-011/012) | Pass: 007a3 I (service layer; HTTP 401 in 007b) |
+| FI-OC-DOC-008 | Partial / Error / File | Not applicable at service layer: one document per call, no batch or file; HTTP 400/500/timeout display belongs to 007b/007c. | — | REQ_F4116.2.2 (FI-AR-OTHER-010/017/020) | N/A |
+
+Result: guard PASS 14.31 GiB; targeted real SQL `*OtherCollection*` 47/47 (7 new + 007a1/007a2 storage tests). FI-AR-OTHER-* statuses stay TODO until HTTP/UI acceptance.
+
 ## WU-FI-008d other payment scenarios (design; product tests TODO)
 
 The `myerp-test-scenarios` normal, boundary, duplicate/conflict, partial, permission, state, relation, error and file categories are covered. U=unit, I=real SQL/authorised HTTP, E=Playwright. Every E case compares translated message, style and reason with fresh document, GL and open AP reads. WU-FI-008a/b/c first write failing product tests; this design unit delivers no executable financial product test.
