@@ -15,7 +15,7 @@
 
 | 次序 | 目標日期 | 工作單元 | 內容 |
 |---|---|---|---|
-| 1 | 12/11 | WU-FI-006a2、006a3、006a4、WU-FI-010a2p、006b、006c | **採購付款、付款核銷**（010a2p 在 006a4 過帳交付後立即接線） |
+| 1 | 12/11 | WU-FI-006a2、006a3、006a4（a～d）、WU-FI-010a2p、006b、006c | **採購付款、付款核銷**（010a2p 在 006a4 過帳交付後立即接線） |
 | 2 | 12/13 | WU-FI-007a2、007a3、007a4、WU-FI-010a2o2、007b、007c | **其他收款**（010a2o2 在 007a4 過帳交付後立即接線） |
 | 3 | 12/15 | WU-FI-009a3、009b | **客戶／供應商對帳單**，FI 第一期部分完成 |
 | 4 | 12/18 | WU-BI-002b、002b1、002b2、002b3、002c | **採購、銷售、倉存報表** |
@@ -322,7 +322,11 @@
 | WU-FI-006a1 | FI/AP | 付款 Draft `ap_purchase_payment_doc` 模型、映射與 migration；真實 SQL 驗 schema、約束及帶資料 Down／Up | P1 | IN_PROGRESS（SQL 延後） | 006a Posted 來源 | 2026-11-27T14:41:46+08:00：REQ_DS43.217、migration、先紅後綠架構 1/1 已交付；守衛 0.795–0.904 GiB DEFER，真實 SQL 與 Down／Up 放入 deferredVerifications，不計入完成數。 |
 | WU-FI-006a2 | FI/AP | 付款 Draft 建立／修改／軟刪除服務、授權、MD 供應商／資金帳戶核對與銀行參考衝突；真實 SQL 先紅 | P1 | DONE（分支待合併） | 006a1 SQL 驗證 | 2026-12-09T18:55:47+08:00 feature/fi-purchase-payment-draft：FI-AP-PAY-DRAFT-001～008 真實 HTTP／SQL 10/10（Posted 來源與跨銀行／公司、MD 狀態、CREATE-only 403、偽造公司 403、Rejected 刪除、audit 順序、取號與儲存故障零殘留）；FI-012 測試分析器 5 項已補 token／culture，正常建置 0 警告／錯誤；後端全量 4615/4624，餘 8 項為既有 SD GROUP BY 7 與 FI_STMT_024，故未合併 main。 |
 | WU-FI-006a3 | FI/AP | 核銷 Draft 表、逐行分配與版本服務；真實 SQL 先紅 | P1 | DONE（分支待合併） | 006a2 | 2026-12-09 feature/fi-purchase-payment-draft：`ap_payment_settlement_doc`／`_line`（REQ_DS43.239–240，migration `Finance_PaymentSettlementDraft`）、`/api/v1/ap/payment-settlements` Draft 建立／修改／軟刪除／明細與 AP.SETTLEMENT.* 權限、`PS` 單號種子；HTTP 先紅 6/6 後綠 6/6、規則單元 5/5、Architecture 2539/2539、正式 myerp Up／Down／Up。未合併 main（既有全量失敗）。 |
-| WU-FI-006a4 | FI/AP/GL | 付款及核銷原子 GL 服務、來源重放、供應商→付款→應付排序鎖、雙連線競態與逐行回滾 | P1 | TODO | 006a3、SQL 服務 | 完成後結清 006a 父項；擴充基礎 trigger/CHECK 測試。 |
+| WU-FI-006a4 | FI/AP/GL | 付款及核銷原子 GL 服務、來源重放、供應商→付款→應付排序鎖、雙連線競態與逐行回滾 | P1 | 已拆分／進行中 | 006a3、SQL 服務 | 2026-12-09 依 90 分鐘邊界拆 006a4a 映射、006a4b 付款過帳、006a4c 核銷過帳、006a4d 映射 API（ADR-251）；全部完成後結清本項及 006a 父項。 |
+| WU-FI-006a4a | FI/GL | `gl_purchase_payment_account_map`（未核銷付款暫付／應付控制，兩科目不得相同，一公司一列，列版本＝映射版本，51030 不可刪／回退）＋`PurchasePaymentAccountMapStore`（FI/PurchasePayment）與 `PaymentWriteOffMappingVersionSource`（FI/PaymentWriteOff）＋FinanceAccountUsage | P1 | DONE（分支待合併） | 006a3 | 2026-12-09 REQ_DS43.241、REQ_F4116.3.7、ADR-251；FI-AP-PAY-MAP-001～005、FI-GL-USAGE-009 先紅（缺 migration）後綠 9/9；Architecture 2539/2539；myerp Up／Down／Up。 |
+| WU-FI-006a4b | FI/AP/GL | 付款原子過帳服務：供應商鎖→付款來源鍵→重放（同版本指紋 changed=false、異動 409）→讀已存 Approved 付款→銀行參考鍵→GL（借暫付／貸資金帳戶科目）→寫 `ap_payment_source`（unapplied=amount）；真實 SQL 先紅、雙連線同付款只一筆 | P1 | TODO | 006a4a | 仿 CollectionReceiptPostingService（ADR-121）；現金帳貸方由 010a2p 接線。 |
+| WU-FI-006a4c | FI/AP/GL | 核銷原子過帳服務：供應商→付款→應付 ID 升冪→核銷來源鍵；以已提交餘額重驗 CheckPayment／CheckLines；借應付／貸暫付；allocation、付款未核銷遞減；雙連線競態與逐行回滾 | P1 | TODO | 006a4b | 仿 CollectionWriteOffPostingService（ADR-122）。 |
+| WU-FI-006a4d | FI/GL | 付款映射受權 GET/PUT API（AP.PAYMENT_MAP 權限、版本 409、科目驗證 422、與採購發票應付科目不同時警告）＋Development 示範列 | P1 | TODO | 006a4a | 仿 ADR-123；畫面併入 006c。 |
 | WU-FI-006b | FI/AP | 付款／核銷受權 CRUD、SYS 最終審批同交易、Swagger 與真實 SQL／HTTP 驗收 | P1 | TODO | 006a | 獨立 AP.PAYMENT／SETTLEMENT 權限；草稿、駁回、部分核銷、0 變更重放與逐行原因。 |
 | WU-FI-006c | FI/AP | 三語亮暗付款與核銷畫面、Playwright 截圖 QA 與保存資料對帳 | P1 | TODO | 006b | 分配 REQ_IO_A；付款成功提示不可宣稱 AP 已清，核銷訊息與實際餘額一致。 |
 | WU-FI-007d | FI/AR/GL | 定義其他收款的非發票來源、收支類別、GL 過帳與 AR 邊界及完整情境 | P1 | DONE | 004d、005d 設計基線；SQL 驗收仍 BLOCKED | REQ_F4116.2.1～6、BR-FI-051～058、FI-AR-OTHER-001～020；純設計，無表、端點或產品驗收。 |
