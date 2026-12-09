@@ -4,9 +4,9 @@
     "status":  "IN_PROGRESS",
     "phase":  "P1",
     "currentModule":  "FI",
-    "currentWorkUnit":  "WU-FI-010a2p",
-    "lastCompletedWorkUnit":  "WU-FI-006a4d",
-    "nextAction":  "第一期衝刺：按 backlog 收窄表次序。006a4d（付款映射 GET/PUT /api/v1/gl/purchase-payment-account-map，GL.PAYMENT_MAP.VIEW/EDIT，ADR-254、BR-FI-170；示範列 1191 暫付款／2101）已完成於 feature/fi-purchase-payment-draft d8b41bf4，006a4 全部子項完成。下一項 WU-FI-010a2p：同分支在 PurchasePaymentPostingService.WriteAsync 加現金帳貸方並改 FI-AP-PAY-POST-001 的無現金帳斷言；再 006b 付款／核銷受權 CRUD 與 SYS 審批同交易。合併 main 仍被既有後端全量 10 項失敗阻擋（BI SD 九項同一根因：sal_report_movement_row.currency 缺 GROUP BY，含 BI_SD_PERF_019／022；FI_STMT_024 deferred）；修好且全量通過後才合併並刪分支。",
+    "currentWorkUnit":  "WU-FI-006b",
+    "lastCompletedWorkUnit":  "WU-FI-010a2p",
+    "nextAction":  "第一期衝刺：按 backlog 收窄表次序。010a2p（採購付款過帳同交易寫 fi_cash_book_line 貸方，FI-CASH-026）已完成於 feature/fi-purchase-payment-draft 5f837f84；序 1 餘 006b（付款／核銷受權 CRUD 已有 Draft，需補送審／撤回／駁回與 SYS 最終審批同交易呼叫 IPurchasePaymentPostingService/IPurchasePaymentWriteOffPostingService，AP.PAYMENT/AP.SETTLEMENT 權限、Swagger、真實 SQL／HTTP）與 006c。合併 main 仍被既有後端全量 8 項失敗阻擋（BI SD 七項同一根因：sal_report_movement_row.currency 缺 GROUP BY，含 BI_SD_PERF_019／021／022／023；FI_STMT_024 deferred）；修好且全量通過後才合併並刪分支。",
     "modules":  {
                     "SYS":  "DONE",
                     "MD":  "DONE",
@@ -431,5 +431,5 @@
                      "consecutiveRoundsWithoutIdea":  0
                  },
     "lastSuccessfulPush":  "2026-12-09T23:53:55+08:00",
-    "updatedAt":  "2026-12-09T23:53:17+08:00"
+    "updatedAt":  "2026-12-10T00:16:10+08:00"
 }
