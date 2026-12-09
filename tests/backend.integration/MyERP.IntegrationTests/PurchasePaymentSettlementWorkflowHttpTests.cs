@@ -32,7 +32,7 @@ namespace MyERP.IntegrationTests;
 /// 應付未清同減、單據 Posted；駁回 → Rejected 無帳務；零步驟送審即過帳；送審重驗 Draft 規則（逐行 422）；最終核准時
 /// 餘額已被他單用去 → 過帳 422 逐行原因並整筆回滾；AP.SETTLEMENT.SUBMIT 分權、跨公司 404、雙送審只一筆成功。
 /// </summary>
-public sealed class PurchasePaymentSettlementWorkflowHttpTests(TestDatabase database) : IAsyncLifetime
+public sealed partial class PurchasePaymentSettlementWorkflowHttpTests(TestDatabase database) : IAsyncLifetime
 {
     private const string Root = "/api/v1/ap/payment-settlements";
     private const string Password = "Strong pass 2026!";

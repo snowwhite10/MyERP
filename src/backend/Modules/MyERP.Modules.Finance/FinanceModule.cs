@@ -110,6 +110,7 @@ public sealed class FinanceModule : IErpModule
         services.AddScoped<OtherPaymentDocumentService>();
         services.AddScoped<PurchasePaymentDraftService>();
         services.AddScoped<PurchasePaymentSettlementDraftService>();
+        services.AddScoped<PurchasePaymentQueryService>();
         services.AddScoped<FixedAssetDraftService>();
         services.AddScoped<FixedAssetApprovalPosting>();
         services.AddScoped<Func<FixedAssetApprovalPosting>>(sp =>

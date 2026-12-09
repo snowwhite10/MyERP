@@ -4,9 +4,9 @@
     "status":  "IN_PROGRESS",
     "phase":  "P1",
     "currentModule":  "FI",
-    "currentWorkUnit":  "WU-FI-006b3",
-    "lastCompletedWorkUnit":  "WU-FI-006b2",
-    "nextAction":  "第一期衝刺：按 backlog 收窄表次序。006b1（採購付款送審／撤回）與 006b2（付款核銷送審／撤回、AP.SETTLEMENT.SUBMIT、SYS AP.SETTLEMENT 同交易呼叫 IPurchasePaymentWriteOffPostingService，FI-AP-SETTLE-WF-001～006）已完成於 feature/fi-purchase-payment-draft。序 1 下一項 WU-FI-006b3：在 PurchasePaymentsController 與 PurchasePaymentSettlementsController 新增列表 GET（篩選供應商／狀態／日期、分頁、公司隔離、VIEW 權限，仿 CollectionSettlementQueryService／OtherPaymentQueryService），OpenAPI 完整性，及真實 HTTP 端到端（付款建立→送審核准 Posted→核銷建立→送審核准→應付未清與付款未核銷、列表讀回一致）；之後 006c 畫面。合併 main 仍被既有後端全量 8 項失敗阻擋（BI SD 七項同一根因：sal_report_movement_row.currency 缺 GROUP BY，含 BI_SD_PERF_019／021／022／023；FI_STMT_024 deferred）；修好且全量通過後才合併並刪分支。",
+    "currentWorkUnit":  "WU-FI-006c",
+    "lastCompletedWorkUnit":  "WU-FI-006b3",
+    "nextAction":  "第一期衝刺：按 backlog 收窄表次序。006b3（GET /api/v1/ap/purchase-payments 與 /api/v1/ap/payment-settlements 列表：status／supplierId／bankAccountId 或 paymentId／from-to／keyword／unappliedOnly 篩選、單欄排序、分頁、已提交未核銷與傳票，BR-FI-173，FI-AP-LIST-001～003 真實 HTTP 端到端）已完成於 feature/fi-purchase-payment-draft。序 1 下一項 WU-FI-006c：採購付款與付款核銷畫面（仿其他付款 008c1/008c2：列表＋inline 建立／編輯／明細、送審／撤回、付款映射維護畫面，核銷畫面以 unappliedOnly 列表選付款並逐行顯示 lineErrors；mock Playwright＋三語＋深淺色，必用 myerp-ux-review 與 web-design-guidelines）；若一輪做不完可拆 006c1 付款畫面／006c2 核銷畫面／006c3 真實 API E2E。之後序 2 WU-FI-007a2。合併 main 仍被既有後端全量 8 項失敗阻擋（BI SD 七項同一根因：sal_report_movement_row.currency 缺 GROUP BY，含 BI_SD_PERF_019／021／022／023；FI_STMT_024 deferred）；修好且全量通過後才合併並刪分支。",
     "modules":  {
                     "SYS":  "DONE",
                     "MD":  "DONE",
@@ -418,8 +418,8 @@
     "openBranches":  [
                          {
                              "name":  "feature/fi-purchase-payment-draft",
-                             "reason":  "WU-FI-006a2～006a4d、010a2p、006b1、006b2 已驗收（006b2：FI-AP-SETTLE-WF 6/6、Architecture 2557/2557），但後端全量仍有既有 8 項失敗（4694/4702，2026-12-10T01:14），不能合併 main",
-                             "remaining":  "修復或結清 BI SD GROUP BY 七項與 FI_STMT_024 後跑後端全量與 DocGen 一致性，通過即合併並刪分支；006b3、006c 在本分支續做",
+                             "reason":  "WU-FI-006a2～006a4d、010a2p、006b1～006b3 已驗收（006b3：FI-AP-LIST 3/3、PurchasePayment* 39/39），但後端全量仍有既有 8 項失敗（4697/4705，2026-12-10T01:47），不能合併 main",
+                             "remaining":  "修復或結清 BI SD GROUP BY 七項與 FI_STMT_024 後跑後端全量與 DocGen 一致性，通過即合併並刪分支；006c 在本分支續做",
                              "commit":  "6138ecb2"
                          },
                          {
@@ -433,5 +433,5 @@
                      "consecutiveRoundsWithoutIdea":  0
                  },
     "lastSuccessfulPush":  "2026-12-10T01:15:41+08:00",
-    "updatedAt":  "2026-12-10T01:14:56+08:00"
+    "updatedAt":  "2026-12-10T01:47:47+08:00"
 }

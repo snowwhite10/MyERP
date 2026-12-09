@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using MyERP.Modules.Finance.Application;
 using MyERP.Shared.Infrastructure.Security;
+using MyERP.Shared.Paging;
 
 namespace MyERP.Modules.Finance.Api;
 
@@ -11,9 +12,24 @@ namespace MyERP.Modules.Finance.Api;
 [Route("api/v1/ap/purchase-payments")]
 [Produces("application/json")]
 [Tags("FI - Purchase payments")]
-public sealed class PurchasePaymentsController(PurchasePaymentDraftService drafts,
+public sealed class PurchasePaymentsController(PurchasePaymentQueryService queries, PurchasePaymentDraftService drafts,
     PurchasePaymentSubmissionService workflow) : ControllerBase
 {
+    /// <summary>List current-company purchase payments (deleted ones excluded) with stable pagination.</summary>
+    /// <remarks>Filters: status (Draft/Pending/Rejected/Approved/Posted), supplierId, bankAccountId, from/to (inclusive
+    /// business dates), unappliedOnly (Posted with committed unapplied amount above zero), keyword (≤ 50; document number
+    /// or bank reference). Sort: one of businessDate (default descending), documentNo, amount. <c>unappliedAmount</c> and
+    /// <c>journalId</c> are null until Posted. 400 lists every invalid filter.</remarks>
+    [HttpGet]
+    [RequirePermission(PurchasePaymentDraftService.ViewPermission)]
+    [ProducesResponseType<PagedResult<PurchasePaymentSummary>>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status500InternalServerError)]
+    public Task<PagedResult<PurchasePaymentSummary>> List([FromQuery] PurchasePaymentQuery request,
+        CancellationToken token) => queries.ListPaymentsAsync(request, token);
+
     /// <summary>Read a current-company payment; deleted and other-company IDs return 404.</summary>
     [HttpGet("{id:long}")]
     [RequirePermission(PurchasePaymentDraftService.ViewPermission)]

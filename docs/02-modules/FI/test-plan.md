@@ -3142,3 +3142,16 @@ SYS caller 檢查點（2026-12-09T07:22:04+08:00）：送審／撤回入口及�
 | FI-AP-SETTLE-WF-006 | 重複與衝突 | 零步驟下同版本兩個送審同時到達 → 一個 200、一個 409；只有一筆核銷、一筆分配、一個 SYS 輪次，付款未核銷只減一次（400） | I | REQ_F4116.6.4 | 先紅後綠 |
 | FI-AP-SETTLE-WF-007 | 邊界 | 金額、行數與日期邊界已由 Draft（FI-AP-SETTLE-DRAFT）與過帳服務（FI-AP-PAY-WO）覆蓋；備註截斷沿用付款同一實作 | U,I | REQ_F4116.6.4 | 本單元未另測 |
 | FI-AP-SETTLE-WF-008 | 錯誤（前端） | 400／409／422（lineErrors）／500 的畫面提示 | E | REQ_F4116.6.4 | 006c |
+
+### FI-AP-LIST（WU-FI-006b3，2026-12-10T01:33:06+08:00）
+
+採購付款與付款核銷列表 GET 及端到端讀回；`PurchasePaymentSettlementWorkflowHttpTests.List.cs`，真實 HTTP＋真實 SQL＋真實 SYS。
+
+| ID | 類別 | 情境與斷言 | 層級 | 需求 | 結果 |
+| --- | --- | --- | --- | --- | --- |
+| FI-AP-LIST-001 | 正常／端到端 | 付款甲 500 零步驟 Posted、付款乙 80 Draft；核銷 350（兩應付 300→100、200→50）一步流程核准 Posted；付款列表（supplierId、sort=amount）：甲未核銷 150、傳票＝`ap_payment_source`、S1／BANK1／銀行參考／TWD；乙未核銷與傳票 null；unappliedOnly 只回甲；核銷列表（paymentId）：Posted、付款單號、總額 350、2 行、傳票＝`ap_payment_settlement`；列表與明細的未核銷、單號一致；應付未清合計 150 | I | REQ_F4116.3.1、6.1 | 先紅（405）後綠 |
+| FI-AP-LIST-002 | 邊界／篩選／分頁／軟刪除 | 預設 businessDate 降冪；keyword（不分大小寫）、from/to 含當日、status＋bankAccountId；pageSize=1 第 2 頁（總數 3）；已軟刪付款與核銷不列出；核銷依 status＋keyword；400 逐欄 supplierId／bankAccountId／to／keyword（51 字）、核銷 paymentId／supplierId；未知 status 400；不支援排序 400 | I | REQ_F4116.3.1、6.1 | 先紅後綠 |
+| FI-AP-LIST-003 | 權限 | 匿名 401；無 AP.PAYMENT.VIEW 讀付款列表 403；無 AP.SETTLEMENT.VIEW 讀核銷列表 403；他公司使用者 0 筆；OpenAPI 公開兩個列表 GET | I | REQ_F4116.3.1、6.1 | 先紅後綠 |
+| FI-AP-LIST-004 | 重複與衝突／狀態 | 唯讀，無版本衝突；各狀態以 status 篩選覆蓋（Draft／Posted），Pending／Rejected 由 FI-AP-SETTLE-WF 狀態轉換覆蓋 | — | REQ_F4116.3.1 | 不適用（唯讀） |
+| FI-AP-LIST-005 | 部分結果／檔案 | 列表無批次或檔案；0 筆回空頁（他公司） | I | REQ_F4116.3.1 | 由 003 覆蓋 |
+| FI-AP-LIST-006 | 錯誤（前端） | 空狀態、400／403／500 畫面提示 | E | REQ_F4116.3.1、6.1 | 006c |

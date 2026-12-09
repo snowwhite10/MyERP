@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using MyERP.Modules.Finance.Application;
 using MyERP.Shared.Infrastructure.Security;
+using MyERP.Shared.Paging;
 
 namespace MyERP.Modules.Finance.Api;
 
@@ -11,9 +12,24 @@ namespace MyERP.Modules.Finance.Api;
 [Route("api/v1/ap/payment-settlements")]
 [Produces("application/json")]
 [Tags("FI - Purchase payment write-offs")]
-public sealed class PurchasePaymentSettlementsController(PurchasePaymentSettlementDraftService drafts,
+public sealed class PurchasePaymentSettlementsController(PurchasePaymentQueryService queries,
+    PurchasePaymentSettlementDraftService drafts,
     PurchasePaymentSettlementSubmissionService workflow) : ControllerBase
 {
+    /// <summary>List current-company payment write-offs (deleted ones excluded) with stable pagination.</summary>
+    /// <remarks>Filters: status (Draft/Pending/Rejected/Approved/Posted), supplierId, paymentId, from/to (inclusive
+    /// business dates), keyword (≤ 50; write-off or payment document number). Sort: one of businessDate (default
+    /// descending), documentNo, totalAmount. <c>journalId</c> is null until Posted. 400 lists every invalid filter.</remarks>
+    [HttpGet]
+    [RequirePermission(PurchasePaymentSettlementDraftService.ViewPermission)]
+    [ProducesResponseType<PagedResult<PurchasePaymentSettlementSummary>>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status500InternalServerError)]
+    public Task<PagedResult<PurchasePaymentSettlementSummary>> List([FromQuery] PurchasePaymentSettlementQuery request,
+        CancellationToken token) => queries.ListSettlementsAsync(request, token);
+
     /// <summary>Read a current-company write-off with lines; deleted and other-company IDs return 404.</summary>
     [HttpGet("{id:long}")]
     [RequirePermission(PurchasePaymentSettlementDraftService.ViewPermission)]
