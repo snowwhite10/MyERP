@@ -1,5 +1,7 @@
 # 進度總覽
 
+- 2026-12-09T18:19:46+08:00 WU-FI-006a2 Draft 檢查點，仍 IN_PROGRESS：在 `feature/fi-purchase-payment-draft` 3837dc8b 加入採購付款 Draft 建立／修改／軟刪除／明細 API，分開 VIEW/CREATE/EDIT/DELETE 權限，使用 MD 公開契約核供應商、資金帳及本位幣，SYS 取號；沒有過帳或 AP 變更。輸入單元 5/5、真實 HTTP／SQL 2/2、006a1 已延後表結構 SQL 1/1、Architecture 2534/2534（關閉 analyzers）通過，整體建置關閉 analyzers 為 0 警告／錯誤。正常完整建置受既有 FI-012 測試 5 個分析器錯誤阻擋，後端全量另有已知 SD GROUP BY 七項及 deferred FI_STMT_024 一項失敗；因此不合併 main。下一輪續補本單元的並行、Posted 參考、狀態、MD 邊界、GL／AP／audit 零變更及故障回滾，通過完整門檻才結清 006a2。第一期收窄表次序仍為 1，FI-012 第二期不做。
+
 - 2026-12-09T08:05:41+08:00 WU-FI-012a2 關閉 GL 期間檢查點，仍 IN_PROGRESS：新增最終核准前關閉取得日期期間的真實受權 HTTP／SQL 案例，422 `FI.GL_POSTING.PERIOD_CLOSED`／traceId；FI 卡及版本、SYS Pending v1、永久來源、GL 與 audit 不變，重開後同版核准成功，來源一份及 GL 兩行。定向初驗 1/1，補強後資本化 HTTP 專項 6/6；唯一資源守衛 PASS（12.067／11.792／11.574 GiB）。映射變更、GL／audit 故障、AP 清算及逐表摘要未完成；後端全量既有 SD GROUP BY 七項與 deferred FI_STMT_024 一項失敗仍未結清。SDK 10.0.301 缺失，暫用 11 驗證後已還原 global.json。
 
 - 2026-12-09T07:56:26+08:00 WU-FI-012a2 最終核准並行檢查點，仍 IN_PROGRESS：新增雙客戶端同版最終核准真實 HTTP／SQL 案例，一份 200、一份 `FI.ASSET.APPROVAL_STATE_CHANGED` 409／traceId；資產 Posted、SYS 審批 Approved v2、FI 永久來源一份、GL 借貸各 1000，拒絕重放 422 且 GL／audit 計數不變。定向 1/1、資本化 HTTP 專項 5/5、Debug 整合建置 0 警告／錯誤；唯一資源守衛 PASS（13.824／13.817／13.815 GiB）。測試初版錯估 audit 新增數量，依實際多實體稽核改為重放零增量；產品碼未改。期間關閉、映射變更、GL／audit 故障、AP 清算及逐表摘要未完成；既有 SD GROUP BY 與 FI_STMT_024 全量失敗未結清，SDK 10.0.301 未安裝。
