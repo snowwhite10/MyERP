@@ -36,4 +36,6 @@ public sealed class PurchasePaymentSettlementDocumentLine : BusinessEntity
     public decimal Amount { get; set; }
 }
 
+/// <summary>Saved write-off state; serialized by name in API responses (WU-FI-006b2).</summary>
+[System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<PurchasePaymentSettlementDocumentStatus>))]
 public enum PurchasePaymentSettlementDocumentStatus { Draft, Pending, Rejected, Approved, Posted }

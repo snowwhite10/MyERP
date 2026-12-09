@@ -3127,3 +3127,18 @@ SYS caller 檢查點（2026-12-09T07:22:04+08:00）：送審／撤回入口及�
 | FI-AP-PAY-WF-006 | 邊界 | 備註超過 200 字時 SYS 摘要截斷；金額與日期邊界已由 Draft（FI-AP-PAY-DRAFT）與過帳（FI-AP-PAY-POST）覆蓋 | U,I | REQ_F4116.3.4 | 截斷沿用其他付款同一實作（FI-OP-WF-001）；本單元未另測 |
 | FI-AP-PAY-WF-007 | 部分結果／檔案 | 單筆送審，無批次或檔案 | — | REQ_F4116.3.4 | 不適用 |
 | FI-AP-PAY-WF-008 | 錯誤（前端） | 400／409／422／500 的畫面提示 | E | REQ_F4116.3.4 | 006c |
+
+### FI-AP-SETTLE-WF（WU-FI-006b2，ADR-255，2026-12-10T01:00:24+08:00）
+
+付款核銷送審／撤回與 SYS 最終審批同交易過帳；`PurchasePaymentSettlementWorkflowHttpTests`，真實 HTTP＋真實 SQL＋真實 SYS 審批引擎與授權。付款經真實 API 零步驟過帳，應付以已過帳列直接寫入。
+
+| ID | 類別 | 情境與斷言 | 層級 | 需求 | 結果 |
+| --- | --- | --- | --- | --- | --- |
+| FI-AP-SETTLE-WF-001 | 正常／狀態／部分核銷 | 一步流程送審 → Pending v2、posting null、無核銷列；Pending 修改／刪除／再送審 422 INVALID_STATUS；舊版本撤回 409；撤回 → Draft v3、SYS Cancelled；再送審後核准 → Posted，傳票借 2141／貸 1191 350，付款未核銷 500→150，兩應付 300→100、200→50，分配兩列，現金帳不新增；Posted 撤回／送審／刪除 422 | I | REQ_F4116.6.4 | 先紅（缺 AP.SETTLEMENT.SUBMIT）後綠 |
+| FI-AP-SETTLE-WF-002 | 狀態（駁回） | SYS 駁回 → Rejected v3，GL／付款／應付／核銷／分配／現金帳快照不變；修改回 Draft 再送審 Pending，新輪次金額 80 | I | REQ_F4116.6.5 | 先紅後綠 |
+| FI-AP-SETTLE-WF-003 | 零步驟／送審重驗（逐行） | 無流程送審即 Posted 並回傳 posting（總額 200、付款未核銷 300、分配與應付餘額 0、傳票）；另一張同應付 Draft 送審 → 422 `FI.PAYMENT_SETTLEMENT.ALLOCATION_INVALID`，lineErrors 第 1 行 EXCEEDS_OPEN；Draft v1、無 SYS 輪次、快照不變 | I | REQ_F4116.6.4 | 先紅後綠 |
+| FI-AP-SETTLE-WF-004 | 超額（最終核准重驗）／回滾 | 兩張 Pending 各分配同應付 150（應付 200）；核准甲 Posted；核准乙 → 422 `FI.PAYMENT_WRITEOFF_POSTING.ALLOCATION_INVALID` lineErrors 第 1 行 EXCEEDS_OPEN；乙仍 Pending v2、SYS 輪次仍 Pending、快照不變；乙可撤回為 Draft v3 | I | REQ_F4116.6.4 | 先紅後綠 |
+| FI-AP-SETTLE-WF-005 | 權限 | 匿名 401；無 SUBMIT 送審／撤回 403；他公司送審／撤回 404；不存在 404；已軟刪 404；版本 0 409；Draft 撤回 422；均不改單據、不建輪次；OpenAPI 有 submit／withdraw | I | REQ_F4116.6.4 | 先紅後綠 |
+| FI-AP-SETTLE-WF-006 | 重複與衝突 | 零步驟下同版本兩個送審同時到達 → 一個 200、一個 409；只有一筆核銷、一筆分配、一個 SYS 輪次，付款未核銷只減一次（400） | I | REQ_F4116.6.4 | 先紅後綠 |
+| FI-AP-SETTLE-WF-007 | 邊界 | 金額、行數與日期邊界已由 Draft（FI-AP-SETTLE-DRAFT）與過帳服務（FI-AP-PAY-WO）覆蓋；備註截斷沿用付款同一實作 | U,I | REQ_F4116.6.4 | 本單元未另測 |
+| FI-AP-SETTLE-WF-008 | 錯誤（前端） | 400／409／422（lineErrors）／500 的畫面提示 | E | REQ_F4116.6.4 | 006c |

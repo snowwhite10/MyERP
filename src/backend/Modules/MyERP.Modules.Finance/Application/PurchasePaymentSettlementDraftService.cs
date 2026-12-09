@@ -77,6 +77,8 @@ public sealed class PurchasePaymentSettlementDraftService(MyErpDbContext db, ICu
     public const string CreatePermission = "AP.SETTLEMENT.CREATE";
     public const string EditPermission = "AP.SETTLEMENT.EDIT";
     public const string DeletePermission = "AP.SETTLEMENT.DELETE";
+    /// <summary>Submit/withdraw (<see cref="PurchasePaymentSettlementSubmissionService"/>, WU-FI-006b2).</summary>
+    public const string SubmitPermission = "AP.SETTLEMENT.SUBMIT";
     public const int MaxLines = 1000;
     public const string LineErrorsExtension = "lineErrors";
 
@@ -252,7 +254,8 @@ public sealed class PurchasePaymentSettlementDraftService(MyErpDbContext db, ICu
         return errors;
     }
 
-    private async Task<(long SupplierId, string Currency)> PrepareAsync(long companyId,
+    /// <summary>Draft payment and line checks (unlocked); also re-run on submit. Returns the supplier and base currency.</summary>
+    internal async Task<(long SupplierId, string Currency)> PrepareAsync(long companyId,
         PurchasePaymentSettlementDraftInput input, CancellationToken token)
     {
         var baseCurrency = (await currencies.GetBaseCurrencyAsync(token))?.Code

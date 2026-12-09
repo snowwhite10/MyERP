@@ -72,7 +72,7 @@ public sealed class PurchasePaymentSettlementDraftHttpTests(TestDatabase databas
         Assert.Equal(300m, created.GetProperty("paymentUnappliedAmount").GetDecimal());
         Assert.Equal(150.5m, created.GetProperty("totalAmount").GetDecimal());
         Assert.Equal("first", created.GetProperty("remark").GetString());
-        Assert.Equal(0, created.GetProperty("status").GetInt32());
+        Assert.Equal("Draft", created.GetProperty("status").GetString());
         Assert.Equal(1, created.GetProperty("version").GetInt32());
         var lines = created.GetProperty("lines").EnumerateArray().ToArray();
         Assert.Equal([Math.Min(low, high), Math.Max(low, high)], lines.Select(x => x.GetProperty("payableId").GetInt64()));
@@ -260,7 +260,7 @@ public sealed class PurchasePaymentSettlementDraftHttpTests(TestDatabase databas
         {
             Assert.Equal(HttpStatusCode.OK, reopened.StatusCode);
             var saved = await reopened.Content.ReadFromJsonAsync<JsonElement>(Ct);
-            Assert.Equal(0, saved.GetProperty("status").GetInt32());
+            Assert.Equal("Draft", saved.GetProperty("status").GetString());
             Assert.Equal(2, saved.GetProperty("version").GetInt32());
         }
         foreach (var status in new[] { "Pending", "Approved", "Posted" })

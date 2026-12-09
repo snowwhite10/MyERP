@@ -33,3 +33,11 @@ from Draft to Approved yet.
 - Purchase payments can now reach Posted through SYS. The payment source, GL journal and cash book credit are written
   in the approval transaction.
 - Open AP is unchanged until a write-off is approved (006b2).
+
+## Addendum — WU-FI-006b2 (2026-12-10)
+
+The write-off workflow uses the same shape: `PurchasePaymentSettlementSubmissionService` (`AP.SETTLEMENT.SUBMIT`, UPDLOCK, 404 → 409 → 422),
+`PurchasePaymentSettlementApprovalPosting` and the SYS `AP.SETTLEMENT` result handler. Submit re-runs the Draft
+payment and line checks (unlocked) on the saved lines so a write-off whose balances were already used fails with
+`lineErrors` before a SYS round exists; the locked re-check inside the posting service remains the authority at final
+approval. Write-off status is serialized by name (BR-FI-172).
