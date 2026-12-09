@@ -5,12 +5,14 @@ using MyERP.Shared.Infrastructure.Security;
 
 namespace MyERP.Modules.Finance.Api;
 
-/// <summary>Purchase payment Draft commands. Approval and AP allocation are separate workflows.</summary>
+/// <summary>Purchase payment Draft commands plus submit/withdraw of the <c>AP.PAYMENT</c> workflow; the final SYS
+/// approval posts it in the same transaction (WU-FI-006b1). AP allocation is the separate write-off workflow.</summary>
 [ApiController]
 [Route("api/v1/ap/purchase-payments")]
 [Produces("application/json")]
 [Tags("FI - Purchase payments")]
-public sealed class PurchasePaymentsController(PurchasePaymentDraftService drafts) : ControllerBase
+public sealed class PurchasePaymentsController(PurchasePaymentDraftService drafts,
+    PurchasePaymentSubmissionService workflow) : ControllerBase
 {
     /// <summary>Read a current-company payment; deleted and other-company IDs return 404.</summary>
     [HttpGet("{id:long}")]
@@ -60,7 +62,49 @@ public sealed class PurchasePaymentsController(PurchasePaymentDraftService draft
         await drafts.DeleteAsync(id, version, token);
         return NoContent();
     }
+
+    /// <summary>Submit a current-version Draft or Rejected payment to SYS. Returns Pending, or Posted with the posting
+    /// result (journal, unapplied amount) when SYS approves at once (no applicable step). Supplier, fund account and
+    /// base currency are re-validated (404/422) before SYS is called; on an immediate approval every posting rejection
+    /// keeps its FI.PURCHASE_PAYMENT_POSTING.* code (404/409/422) and nothing is saved. Posting creates an unapplied
+    /// payment only; open AP changes when a payment write-off is approved.</summary>
+    [HttpPost("{id:long}/submit")]
+    [RequirePermission(PurchasePaymentDraftService.SubmitPermission)]
+    [ProducesResponseType<PurchasePaymentWorkflowResult>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status422UnprocessableEntity)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status500InternalServerError)]
+    public Task<PurchasePaymentWorkflowResult> Submit(long id, PurchasePaymentVersionRequest request,
+        CancellationToken token)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        return workflow.SubmitAsync(id, request.Version, token);
+    }
+
+    /// <summary>Withdraw a current-version Pending payment: SYS cancels the round and the payment returns to Draft.
+    /// Any other status is 422 FI.PURCHASE_PAYMENT.INVALID_STATUS.</summary>
+    [HttpPost("{id:long}/withdraw")]
+    [RequirePermission(PurchasePaymentDraftService.SubmitPermission)]
+    [ProducesResponseType<PurchasePaymentWorkflowResult>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status422UnprocessableEntity)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status500InternalServerError)]
+    public Task<PurchasePaymentWorkflowResult> Withdraw(long id, PurchasePaymentVersionRequest request,
+        CancellationToken token)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        return workflow.WithdrawAsync(id, request.Version, token);
+    }
 }
+
+/// <summary>The purchase payment version last read by the client.</summary>
+public sealed record PurchasePaymentVersionRequest(int Version);
 
 public sealed record PurchasePaymentDraftUpdateRequest(int Version, long SupplierId, long BankAccountId,
     string? BankReference, DateOnly BusinessDate,

@@ -15,7 +15,7 @@
 
 | 次序 | 目標日期 | 工作單元 | 內容 |
 |---|---|---|---|
-| 1 | 12/11 | WU-FI-006a2、006a3、006a4（a～d）、WU-FI-010a2p、006b、006c | **採購付款、付款核銷**（010a2p 在 006a4 過帳交付後立即接線） |
+| 1 | 12/11 | WU-FI-006a2、006a3、006a4（a～d）、WU-FI-010a2p、006b（b1～b3）、006c | **採購付款、付款核銷**（010a2p 在 006a4 過帳交付後立即接線） |
 | 2 | 12/13 | WU-FI-007a2、007a3、007a4、WU-FI-010a2o2、007b、007c | **其他收款**（010a2o2 在 007a4 過帳交付後立即接線） |
 | 3 | 12/15 | WU-FI-009a3、009b | **客戶／供應商對帳單**，FI 第一期部分完成 |
 | 4 | 12/18 | WU-BI-002b、002b1、002b2、002b3、002c | **採購、銷售、倉存報表** |
@@ -327,7 +327,10 @@
 | WU-FI-006a4b | FI/AP/GL | 付款原子過帳服務：供應商鎖→付款來源鍵→重放（同版本指紋 changed=false、異動 409）→讀已存 Approved 付款→銀行參考鍵→GL（借暫付／貸資金帳戶科目）→寫 `ap_payment_source`（unapplied=amount）；真實 SQL 先紅、雙連線同付款只一筆 | P1 | DONE（分支待合併） | 006a4a | 2026-12-09 ADR-252、BR-FI-166/167：只過帳 Approved、同交易轉 Posted；新增 `ap_supplier` 鍵供 006a4c 共用；FI-AP-PAY-POST-001～008 先紅（stub）後綠 8/8，Architecture 2539/2539。現金帳貸方由 010a2p 接線。 |
 | WU-FI-006a4c | FI/AP/GL | 核銷原子過帳服務：供應商→付款→應付 ID 升冪→核銷來源鍵；以已提交餘額重驗 CheckPayment／CheckLines；借應付／貸暫付；allocation、付款未核銷遞減；雙連線競態與逐行回滾 | P1 | DONE（分支待合併） | 006a4b | 2026-12-09T20:46:40+08:00 ADR-253、BR-FI-168/169：仿 ADR-122 但直接讀 FI 自有單據；新增 `ap_payable` 鍵；settlement/allocation 的 payment_id 為付款來源列 ID；外幣應付原幣未付按比例遞減。FI-AP-PAY-WO-001～011 先紅（stub）後綠，FinancePostingServiceTests 205/205，Architecture 2543/2543。 |
 | WU-FI-006a4d | FI/GL | 付款映射受權 GET/PUT API（GL.PAYMENT_MAP 權限，ADR-254、版本 409、科目驗證 422、與採購發票應付科目不同時警告）＋Development 示範列 | P1 | DONE（分支待合併） | 006a4a | 2026-12-09T23:47:00+08:00 ADR-254、BR-FI-170、REQ_F4116.3.8：GET/PUT＋1191 暫付款示範列；Rules U01～U05、HTTP 001～009、SEED 001～002 真實 SQL 通過；畫面併入 006c。 |
-| WU-FI-006b | FI/AP | 付款／核銷受權 CRUD、SYS 最終審批同交易、Swagger 與真實 SQL／HTTP 驗收 | P1 | TODO | 006a | 獨立 AP.PAYMENT／SETTLEMENT 權限；草稿、駁回、部分核銷、0 變更重放與逐行原因。 |
+| WU-FI-006b | FI/AP | 付款／核銷受權 CRUD、SYS 最終審批同交易、Swagger 與真實 SQL／HTTP 驗收 | P1 | 已拆分 | 006a | 獨立 AP.PAYMENT／SETTLEMENT 權限；草稿、駁回、部分核銷、0 變更重放與逐行原因。2026-12-10 依 ADR-255 拆為 006b1／006b2／006b3，父項不計。 |
+| WU-FI-006b1 | FI/AP | 採購付款送審／撤回（AP.PAYMENT.SUBMIT）＋SYS `AP.PAYMENT` 結果處理器同交易呼叫 IPurchasePaymentPostingService；狀態以名稱序列化 | P1 | DONE（分支待合併） | 006a4b | 2026-12-10T00:31:36+08:00 ADR-255、BR-FI-171：FI-AP-PAY-WF-001～005 真實 HTTP／SQL／SYS 先紅後綠 5/5；PurchasePayment*＋FinancePostingServiceTests 235/235、Architecture 2557/2557。 |
+| WU-FI-006b2 | FI/AP | 付款核銷送審／撤回（AP.SETTLEMENT.SUBMIT）＋SYS `AP.SETTLEMENT` 結果處理器同交易呼叫 IPurchasePaymentWriteOffPostingService；核銷狀態以名稱序列化；部分核銷、超額 422 逐行原因、駁回 | P1 | TODO | 006b1 | 仿 006b1 與 CollectionSettlementWorkflow；真實 HTTP：付款 Posted→核銷核准→應付未清與付款未核銷同減。 |
+| WU-FI-006b3 | FI/AP | 付款與核銷列表 GET（篩選／分頁／公司隔離）、OpenAPI 完整性、真實 HTTP 端到端（付款→核銷→餘額） | P1 | TODO | 006b2 | 006c 畫面需要列表端點。 |
 | WU-FI-006c | FI/AP | 三語亮暗付款與核銷畫面、Playwright 截圖 QA 與保存資料對帳 | P1 | TODO | 006b | 分配 REQ_IO_A；付款成功提示不可宣稱 AP 已清，核銷訊息與實際餘額一致。 |
 | WU-FI-007d | FI/AR/GL | 定義其他收款的非發票來源、收支類別、GL 過帳與 AR 邊界及完整情境 | P1 | DONE | 004d、005d 設計基線；SQL 驗收仍 BLOCKED | REQ_F4116.2.1～6、BR-FI-051～058、FI-AR-OTHER-001～020；純設計，無表、端點或產品驗收。 |
 | WU-FI-007a | FI/AR/GL | 其他收款真實 SQL 紅燈、來源與收支類別快照 migration、原子 GL 過帳與冪等 | P1 | 已拆分／進行中 | 007d、004a、SQL 服務 | 依單輪 90 分鐘邊界拆 007a1 Draft schema、007a2 Posted 來源／類別快照與對照表 schema、007a3 Draft 服務、007a4 原子過帳／競態；父項不計。 |

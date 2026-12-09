@@ -43,6 +43,8 @@ public sealed class PurchasePaymentDraftService(MyErpDbContext db, ICurrentCompa
     public const string CreatePermission = "AP.PAYMENT.CREATE";
     public const string EditPermission = "AP.PAYMENT.EDIT";
     public const string DeletePermission = "AP.PAYMENT.DELETE";
+    /// <summary>Submit/withdraw (<see cref="PurchasePaymentSubmissionService"/>, WU-FI-006b1).</summary>
+    public const string SubmitPermission = "AP.PAYMENT.SUBMIT";
 
     public async Task<PurchasePaymentDraftDetail> CreateAsync(PurchasePaymentDraftInput input,
         CancellationToken token = default)
@@ -160,7 +162,9 @@ public sealed class PurchasePaymentDraftService(MyErpDbContext db, ICurrentCompa
         return input with { BankReference = reference, Remark = remark };
     }
 
-    private async Task<string> PrepareAsync(PurchasePaymentDraftInput input, CancellationToken token)
+    /// <summary>Base currency, Approved MD supplier and active base-currency fund account; returns the base currency.
+    /// Also used to re-check a saved document on submit.</summary>
+    internal async Task<string> PrepareAsync(PurchasePaymentDraftInput input, CancellationToken token)
     {
         var currency = (await currencies.GetBaseCurrencyAsync(token))?.Code
             ?? throw new BusinessRuleException(PurchasePaymentDraftErrors.BaseCurrencyMissing,

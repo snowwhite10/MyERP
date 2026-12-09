@@ -126,6 +126,10 @@ public sealed class FinanceModule : IErpModule
         services.AddScoped<OtherPaymentApprovalPosting>();
         services.AddScoped<OtherPaymentSubmissionService>();
         services.AddScoped<IApprovalResultHandler, OtherPaymentApprovalResultHandler>();
+        // 採購付款送審／撤回與 SYS 最終審批同交易過帳（WU-FI-006b1）
+        services.AddScoped<PurchasePaymentApprovalPosting>();
+        services.AddScoped<PurchasePaymentSubmissionService>();
+        services.AddScoped<IApprovalResultHandler, PurchasePaymentApprovalResultHandler>();
         services.AddScoped<CollectionReceiptQueryService>();
         services.AddScoped<OtherPaymentQueryService>();
         services.AddScoped<CollectionSettlementDocumentService>();
@@ -187,7 +191,8 @@ public sealed class FinancePermissions : IPermissionDefinitionProvider
             OtherPaymentDocumentService.SubmitPermission }
             .Select(code => new PermissionDefinition(code, FinanceModuleContracts.ModuleCode)),
         .. new[] { PurchasePaymentDraftService.ViewPermission, PurchasePaymentDraftService.CreatePermission,
-            PurchasePaymentDraftService.EditPermission, PurchasePaymentDraftService.DeletePermission }
+            PurchasePaymentDraftService.EditPermission, PurchasePaymentDraftService.DeletePermission,
+            PurchasePaymentDraftService.SubmitPermission }
             .Select(code => new PermissionDefinition(code, FinanceModuleContracts.ModuleCode)),
         // 採購付款核銷單據（WU-FI-006a3）：FINANCE 全部；MANAGER／VIEWER 只有 VIEW
         .. new[] { PurchasePaymentSettlementDraftService.ViewPermission, PurchasePaymentSettlementDraftService.CreatePermission,

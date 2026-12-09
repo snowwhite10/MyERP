@@ -127,7 +127,8 @@ No route or C# interface is implemented here. Proposed FI Contracts operations `
 | GET | `/api/v1/ap/purchase-payments/{id}` | `AP.PAYMENT.VIEW` | Saved payment, allocations, unapplied balance and journal. |
 | POST | `/api/v1/ap/purchase-payments` | `AP.PAYMENT.CREATE` | Save Draft; no GL or AP change. |
 | PUT | `/api/v1/ap/purchase-payments/{id}` | `AP.PAYMENT.EDIT` | Versioned Draft/Rejected edit. |
-| POST | `/api/v1/ap/purchase-payments/{id}/submit` | `AP.PAYMENT.SUBMIT` | Enter SYS workflow; final approval invokes FI contract. |
+| POST | `/api/v1/ap/purchase-payments/{id}/submit` | `AP.PAYMENT.SUBMIT` | Body `{version}`. Draft/Rejected → SYS `AP.PAYMENT`; returns `{id, documentNo, status, version, approval, posting}`: Pending with `posting=null`, or Posted with the posting receipt (journal, amount, unappliedAmount) on a zero-step workflow. 404/409/422 as BR-FI-171; posting rejections keep `FI.PURCHASE_PAYMENT_POSTING.*`. (WU-FI-006b1) |
+| POST | `/api/v1/ap/purchase-payments/{id}/withdraw` | `AP.PAYMENT.SUBMIT` | Body `{version}`. Pending → SYS round Cancelled, payment Draft. Other status 422 `FI.PURCHASE_PAYMENT.INVALID_STATUS`. (WU-FI-006b1) |
 | DELETE | `/api/v1/ap/purchase-payments/{id}` | `AP.PAYMENT.DELETE` | Soft delete unposted Draft/Rejected only. |
 | GET | `/api/v1/ap/payment-settlements` | `AP.SETTLEMENT.VIEW` | Paged settlement list by supplier, payment or payable. |
 | GET | `/api/v1/ap/payment-settlements/{id}` | `AP.SETTLEMENT.VIEW` | Ordered allocations and saved balances. |

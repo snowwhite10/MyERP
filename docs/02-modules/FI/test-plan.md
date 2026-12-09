@@ -3112,3 +3112,18 @@ SYS caller 檢查點（2026-12-09T07:22:04+08:00）：送審／撤回入口及�
 | FI-FA-CLASS-UI-005 | 權限／關聯：唯讀隱藏新增編輯；跨公司不可見；FI 引用前無刪除入口 | I,E | REQ_F4116.14.1 | API 權限已驗；唯讀亮暗 E2E 無新增／編輯，無刪除入口已驗 |
 | FI-FA-CLASS-UI-006 | 狀態：停用仍可搜尋，FI Draft 應具名拒絕停用類別 | I,E | REQ_F4116.14.1–2 | 頁面停用已驗；FI Draft 待做 |
 | FI-FA-CLASS-UI-007 | 錯誤：400／409／422／500 traceId／逾時保持表單與原資料 | I,E | REQ_F4116.14.1 | HTTP 400／409／500 已驗；列表 400／500、儲存 409／500、網絡中斷及重試亮暗 E2E 與截圖通過，表單內容及原資料不變；422 待 FI Draft 驗證 |
+
+### FI-AP-PAY-WF（WU-FI-006b1，ADR-255，2026-12-10T00:31:36+08:00）
+
+採購付款送審／撤回與 SYS 最終審批同交易過帳；`PurchasePaymentWorkflowHttpTests`，真實 HTTP＋真實 SQL＋真實 SYS 審批引擎與授權。
+
+| ID | 類別 | 情境與斷言 | 層級 | 需求 | 結果 |
+| --- | --- | --- | --- | --- | --- |
+| FI-AP-PAY-WF-001 | 正常／狀態 | 一步流程送審 → Pending v2、posting null、無來源列；Pending 修改／刪除／再送審 422 INVALID_STATUS；舊版本撤回 409；撤回 → Draft v3、SYS Cancelled；再送審後審批人核准 → Posted，傳票借 1191／貸 1102 750.25，`ap_payment_source` 金額＝未核銷，現金帳一筆；Posted 撤回／送審／刪除 422 | I | REQ_F4116.3.4 | 先紅（缺 AP.PAYMENT.SUBMIT）後綠 |
+| FI-AP-PAY-WF-002 | 狀態（駁回） | SYS 駁回 → Rejected v3、無來源列與傳票；修改回 Draft 後再送審 Pending，SYS 新輪次金額為新金額 480 | I | REQ_F4116.3.5 | 先紅後綠 |
+| FI-AP-PAY-WF-003 | 錯誤／零步驟／關聯 | 無映射時零步驟送審 422 `FI.PURCHASE_PAYMENT_POSTING.MAPPING_MISSING`，單據 Draft v1、無 SYS 輪次、無傳票；補映射後同單送審即 Posted 並回傳 posting（金額、未核銷、銀行參考、傳票）；資金帳戶停用 → 422 FUND_ACCOUNT_INACTIVE，不建 SYS 輪次 | I | REQ_F4116.3.4 | 先紅後綠 |
+| FI-AP-PAY-WF-004 | 權限 | 匿名 401；無 SUBMIT 送審／撤回 403；他公司 404；不存在 404；已軟刪 404；版本 0 409；均不改單據、不建輪次；OpenAPI 有 submit／withdraw | I | REQ_F4116.3.4 | 先紅後綠 |
+| FI-AP-PAY-WF-005 | 重複與衝突 | 零步驟下同版本兩個送審同時到達 → 一個 200、一個 409；只有一筆來源列、一張傳票、一個 SYS 輪次 | I | REQ_F4116.3.4 | 先紅後綠 |
+| FI-AP-PAY-WF-006 | 邊界 | 備註超過 200 字時 SYS 摘要截斷；金額與日期邊界已由 Draft（FI-AP-PAY-DRAFT）與過帳（FI-AP-PAY-POST）覆蓋 | U,I | REQ_F4116.3.4 | 截斷沿用其他付款同一實作（FI-OP-WF-001）；本單元未另測 |
+| FI-AP-PAY-WF-007 | 部分結果／檔案 | 單筆送審，無批次或檔案 | — | REQ_F4116.3.4 | 不適用 |
+| FI-AP-PAY-WF-008 | 錯誤（前端） | 400／409／422／500 的畫面提示 | E | REQ_F4116.3.4 | 006c |

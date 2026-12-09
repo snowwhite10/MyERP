@@ -4,9 +4,9 @@
     "status":  "IN_PROGRESS",
     "phase":  "P1",
     "currentModule":  "FI",
-    "currentWorkUnit":  "WU-FI-006b",
-    "lastCompletedWorkUnit":  "WU-FI-010a2p",
-    "nextAction":  "第一期衝刺：按 backlog 收窄表次序。010a2p（採購付款過帳同交易寫 fi_cash_book_line 貸方，FI-CASH-026）已完成於 feature/fi-purchase-payment-draft 5f837f84；序 1 餘 006b（付款／核銷受權 CRUD 已有 Draft，需補送審／撤回／駁回與 SYS 最終審批同交易呼叫 IPurchasePaymentPostingService/IPurchasePaymentWriteOffPostingService，AP.PAYMENT/AP.SETTLEMENT 權限、Swagger、真實 SQL／HTTP）與 006c。合併 main 仍被既有後端全量 8 項失敗阻擋（BI SD 七項同一根因：sal_report_movement_row.currency 缺 GROUP BY，含 BI_SD_PERF_019／021／022／023；FI_STMT_024 deferred）；修好且全量通過後才合併並刪分支。",
+    "currentWorkUnit":  "WU-FI-006b2",
+    "lastCompletedWorkUnit":  "WU-FI-006b1",
+    "nextAction":  "第一期衝刺：按 backlog 收窄表次序。006b 依 ADR-255 拆為 b1／b2／b3；006b1（採購付款送審／撤回、AP.PAYMENT.SUBMIT、SYS AP.PAYMENT 結果處理器同交易過帳，FI-AP-PAY-WF-001～005）已完成於 feature/fi-purchase-payment-draft。序 1 下一項 WU-FI-006b2：仿 src/backend/Modules/MyERP.Modules.Finance/Application/PurchasePaymentWorkflow.cs 新增 PurchasePaymentSettlementWorkflow（AP.SETTLEMENT.SUBMIT 權限加入 FinancePermissions 與 FinanceModuleTests 清單、SYS AP.SETTLEMENT 結果處理器同交易呼叫 IPurchasePaymentWriteOffPostingService、核銷狀態 JsonStringEnumConverter 並把 PurchasePaymentSettlementDraftHttpTests 兩處 GetInt32 狀態改為 \"Draft\"、PurchasePaymentSettlementsController submit／withdraw），真實 HTTP 測試仿 tests/backend.integration/MyERP.IntegrationTests/PurchasePaymentWorkflowHttpTests.cs（付款零步驟 Posted→核銷送審核准→應付未清與付款未核銷同減、部分核銷、超額 422 逐行、駁回）；之後 006b3（列表 GET＋端到端）、006c。合併 main 仍被既有後端全量 8 項失敗阻擋（BI SD 七項同一根因：sal_report_movement_row.currency 缺 GROUP BY，含 BI_SD_PERF_019／021／022／023；FI_STMT_024 deferred）；修好且全量通過後才合併並刪分支。",
     "modules":  {
                     "SYS":  "DONE",
                     "MD":  "DONE",
@@ -26,7 +26,7 @@
                 },
     "idCounters":  {
                        "REQ_DS43":  240,
-                       "ADR":  254,
+                       "ADR":  255,
                        "nextSrsModuleNo":  17
                    },
     "workUnitAttempts":  {
@@ -98,7 +98,8 @@
                              "WU-BI-003a1":  0,
                              "WU-BI-002a4p1":  0,
                              "WU-P0-E2E-FLAKE-ERRCOLOR":  1,
-                             "WU-FI-006a4a":  0
+                             "WU-FI-006a4a":  0,
+                             "WU-FI-006b1":  0
                          },
     "blockedWorkUnits":  [
                              "WU-P0-015",
@@ -431,5 +432,5 @@
                      "consecutiveRoundsWithoutIdea":  0
                  },
     "lastSuccessfulPush":  "2026-12-10T00:16:44+08:00",
-    "updatedAt":  "2026-12-10T00:16:10+08:00"
+    "updatedAt":  "2026-12-10T00:45:01+08:00"
 }

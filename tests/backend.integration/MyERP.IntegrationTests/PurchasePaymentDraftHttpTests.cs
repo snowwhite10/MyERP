@@ -49,7 +49,7 @@ public sealed partial class PurchasePaymentDraftHttpTests(TestDatabase database)
         Assert.Equal(HttpStatusCode.Created, create.StatusCode);
         var created = await create.Content.ReadFromJsonAsync<JsonElement>(Ct);
         var id = created.GetProperty("id").GetInt64();
-        Assert.Equal(0, created.GetProperty("status").GetInt32());
+        Assert.Equal("Draft", created.GetProperty("status").GetString());
         Assert.Equal("TWD", created.GetProperty("currency").GetString());
         Assert.Equal(123.4567m, created.GetProperty("amount").GetDecimal());
         Assert.Equal(1, created.GetProperty("version").GetInt32());
@@ -183,7 +183,7 @@ public sealed partial class PurchasePaymentDraftHttpTests(TestDatabase database)
                 body.businessDate, amount = "120.0000", body.remark }, Ct);
         Assert.Equal(HttpStatusCode.OK, edited.StatusCode);
         var result = await edited.Content.ReadFromJsonAsync<JsonElement>(Ct);
-        Assert.Equal(0, result.GetProperty("status").GetInt32());
+        Assert.Equal("Draft", result.GetProperty("status").GetString());
         Assert.Equal(2, result.GetProperty("version").GetInt32());
 
         foreach (var status in new[] { "Approved", "Posted" })

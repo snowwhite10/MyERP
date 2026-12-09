@@ -1549,3 +1549,10 @@ GL 版本來源介面只接受公司 ID，資產映射卻按公司與類別保�
 - Tests: FI-AP-PAY-POST-001 now asserts the full cash identity and zero rows after caller rollback; 002/008 assert one line after replay and race; 003/004 assert zero after every rejection and for the foreign company; FI-AP-PAY-WO-001 asserts write-offs add no cash leg.
 - Review: the cash-line construction is now duplicated in three posting services (receipt, other payment, purchase payment). A shared helper was considered; kept inline because each service validates its own side (debit vs credit) before building, and the block is 12 lines. Revisit when 010a2o2 adds the fourth copy.
 - Result: FinancePostingServiceTests 205/205 on real SQL; no product defect found.
+
+## WU-FI-006b1 purchase payment submit/withdraw and SYS final approval (2026-12-10T00:31:36+08:00)
+
+- Problem: no caller moved a purchase payment from Draft to Approved, so the posting service (006a4b) could not run outside tests. The status also serialized as a number (`0`), unlike other payments (`"Draft"`).
+- Change: `PurchasePaymentWorkflow.cs` (submission service, approval posting, SYS `AP.PAYMENT` result handler) follows the other payment workflow (008b2). Submit re-runs the Draft MD checks by reusing `PurchasePaymentDraftService.PrepareAsync` (now internal), not a copy. The status enum is serialized by name (ADR-255).
+- Review: the three submission services (collection receipt, other payment, purchase payment) are about 80% the same code: lock, version check, status check, SYS verify, rollback. A shared generic base was considered and rejected for now. The bodies differ in their MD re-check, their posting result types and their status enums, and the write-off workflow (006b2) adds a fourth case with line results. Revisit after 006b2, behind the existing HTTP tests. The race test (FI-AP-PAY-WF-005) confirmed that UPDLOCK on the document turns the second same-version submit into 409, with no extra SYS round.
+- Result: FI-AP-PAY-WF-001～005 5/5 on real HTTP/SQL/SYS; PurchasePayment* + FinancePostingServiceTests 235/235; Architecture 2557/2557. No product defect found.

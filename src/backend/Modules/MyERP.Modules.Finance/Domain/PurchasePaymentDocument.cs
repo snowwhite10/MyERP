@@ -19,4 +19,6 @@ public sealed class PurchasePaymentDocument : BusinessEntity, ISoftDeletable
     public DateTime? DeletedAt { get; set; }
 }
 
+/// <summary>Saved purchase payment state; serialized by name in API responses (WU-FI-006b1, like other payments).</summary>
+[System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<PurchasePaymentDocumentStatus>))]
 public enum PurchasePaymentDocumentStatus { Draft, Pending, Rejected, Approved, Posted }
