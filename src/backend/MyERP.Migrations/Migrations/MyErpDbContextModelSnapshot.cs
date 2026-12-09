@@ -2024,6 +2024,65 @@ namespace MyERP.Migrations.Migrations
                         });
                 });
 
+            modelBuilder.Entity("MyERP.Modules.Finance.Domain.OtherCollectionAccountMapping", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("id");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<long>("CompanyId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("company_id");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2(6)")
+                        .HasColumnName("created_at");
+
+                    b.Property<long>("CreatedBy")
+                        .HasColumnType("bigint")
+                        .HasColumnName("created_by");
+
+                    b.Property<long>("IncomeAccountId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("income_account_id");
+
+                    b.Property<long>("IncomeCategoryId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("income_category_id");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2(6)")
+                        .HasColumnName("updated_at");
+
+                    b.Property<long?>("UpdatedBy")
+                        .HasColumnType("bigint")
+                        .HasColumnName("updated_by");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("int")
+                        .HasColumnName("version");
+
+                    b.HasKey("Id")
+                        .HasName("pk_gl_other_collection_account_map");
+
+                    b.HasIndex("CompanyId", "IncomeCategoryId")
+                        .IsUnique()
+                        .HasDatabaseName("ux_gl_other_collection_account_map_company_id_income_category_id");
+
+                    b.ToTable("gl_other_collection_account_map", null, t =>
+                        {
+                            t.HasTrigger("tr_gl_other_collection_account_map_guard");
+
+                            t.HasCheckConstraint("ck_gl_other_collection_account_map_identity", "[company_id] > 0 AND [income_category_id] > 0 AND [income_account_id] > 0 AND [version] > 0");
+                        });
+
+                    b.HasAnnotation("SqlServer:UseSqlOutputClause", false);
+                });
+
             modelBuilder.Entity("MyERP.Modules.Finance.Domain.OtherCollectionDocument", b =>
                 {
                     b.Property<long>("Id")
@@ -2149,6 +2208,8 @@ namespace MyERP.Migrations.Migrations
 
                     b.ToTable("ar_other_collection_doc", null, t =>
                         {
+                            t.HasTrigger("tr_ar_other_collection_doc_posted_reference");
+
                             t.HasCheckConstraint("ck_ar_other_collection_doc_amount", "[amount] > 0");
 
                             t.HasCheckConstraint("ck_ar_other_collection_doc_currency", "[currency] COLLATE Latin1_General_BIN LIKE '[A-Z][A-Z][A-Z]'");
@@ -2161,6 +2222,154 @@ namespace MyERP.Migrations.Migrations
 
                             t.HasCheckConstraint("ck_ar_other_collection_doc_status", "[status] IN ('Draft','Pending','Rejected','Approved','Posted')");
                         });
+
+                    b.HasAnnotation("SqlServer:UseSqlOutputClause", false);
+                });
+
+            modelBuilder.Entity("MyERP.Modules.Finance.Domain.OtherCollectionSource", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("id");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<decimal>("Amount")
+                        .HasPrecision(19, 4)
+                        .HasColumnType("decimal(19,4)")
+                        .HasColumnName("amount");
+
+                    b.Property<long>("BankAccountId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("bank_account_id");
+
+                    b.Property<string>("BankReference")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("bank_reference");
+
+                    b.Property<string>("BaseCurrency")
+                        .IsRequired()
+                        .HasMaxLength(3)
+                        .IsUnicode(false)
+                        .HasColumnType("char(3)")
+                        .HasColumnName("base_currency")
+                        .IsFixedLength();
+
+                    b.Property<DateOnly>("BusinessDate")
+                        .HasColumnType("date")
+                        .HasColumnName("business_date");
+
+                    b.Property<long>("CompanyId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("company_id");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2(6)")
+                        .HasColumnName("created_at");
+
+                    b.Property<long>("CreatedBy")
+                        .HasColumnType("bigint")
+                        .HasColumnName("created_by");
+
+                    b.Property<string>("Fingerprint")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(128)")
+                        .HasColumnName("fingerprint");
+
+                    b.Property<long>("GlJournalId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("gl_journal_id");
+
+                    b.Property<long>("IncomeAccountId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("income_account_id");
+
+                    b.Property<long>("IncomeCategoryId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("income_category_id");
+
+                    b.Property<int>("MappingVersion")
+                        .HasColumnType("int")
+                        .HasColumnName("mapping_version");
+
+                    b.Property<long>("SourceId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("source_id");
+
+                    b.Property<string>("SourceType")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(30)")
+                        .HasColumnName("source_type");
+
+                    b.Property<int>("SourceVersion")
+                        .HasColumnType("int")
+                        .HasColumnName("source_version");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2(6)")
+                        .HasColumnName("updated_at");
+
+                    b.Property<long?>("UpdatedBy")
+                        .HasColumnType("bigint")
+                        .HasColumnName("updated_by");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("int")
+                        .HasColumnName("version");
+
+                    b.HasKey("Id")
+                        .HasName("pk_ar_other_collection_source");
+
+                    b.HasAlternateKey("CompanyId", "Id")
+                        .HasName("ak_ar_other_collection_source_company_id_id");
+
+                    b.HasIndex("GlJournalId")
+                        .IsUnique()
+                        .HasDatabaseName("ux_ar_other_collection_source_gl_journal_id");
+
+                    b.HasIndex("CompanyId", "GlJournalId")
+                        .HasDatabaseName("ix_ar_other_collection_source_company_id_gl_journal_id");
+
+                    b.HasIndex("CompanyId", "SourceId")
+                        .HasDatabaseName("ix_ar_other_collection_source_company_id_source_id");
+
+                    b.HasIndex("CompanyId", "BankAccountId", "BankReference")
+                        .IsUnique()
+                        .HasDatabaseName("ux_ar_other_collection_source_company_id_bank_account_id_bank_reference");
+
+                    b.HasIndex("CompanyId", "IncomeCategoryId", "BusinessDate")
+                        .HasDatabaseName("ix_ar_other_collection_source_company_id_income_category_id_business_date");
+
+                    SqlServerIndexBuilderExtensions.IncludeProperties(b.HasIndex("CompanyId", "IncomeCategoryId", "BusinessDate"), new[] { "Amount" });
+
+                    b.HasIndex("CompanyId", "SourceType", "SourceId")
+                        .IsUnique()
+                        .HasDatabaseName("ux_ar_other_collection_source_company_id_source_type_source_id");
+
+                    b.ToTable("ar_other_collection_source", null, t =>
+                        {
+                            t.HasTrigger("tr_ar_other_collection_source_immutable");
+
+                            t.HasCheckConstraint("ck_ar_other_collection_source_amount", "[amount] > 0");
+
+                            t.HasCheckConstraint("ck_ar_other_collection_source_currency", "[base_currency] COLLATE Latin1_General_BIN LIKE '[A-Z][A-Z][A-Z]'");
+
+                            t.HasCheckConstraint("ck_ar_other_collection_source_identity", "[company_id] > 0 AND [source_id] > 0 AND [source_version] > 0 AND [gl_journal_id] > 0 AND LEN(TRIM([fingerprint])) > 0");
+
+                            t.HasCheckConstraint("ck_ar_other_collection_source_refs", "[income_category_id] > 0 AND [income_account_id] > 0 AND [mapping_version] > 0 AND [bank_account_id] > 0 AND LEN(TRIM([bank_reference])) > 0");
+
+                            t.HasCheckConstraint("ck_ar_other_collection_source_type", "[source_type] = 'OtherCollection'");
+                        });
+
+                    b.HasAnnotation("SqlServer:UseSqlOutputClause", false);
                 });
 
             modelBuilder.Entity("MyERP.Modules.Finance.Domain.OtherPaymentAccountMapping", b =>
@@ -15948,6 +16157,25 @@ namespace MyERP.Migrations.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("fk_gl_journal_line_gl_journal_company_id_journal_id");
+                });
+
+            modelBuilder.Entity("MyERP.Modules.Finance.Domain.OtherCollectionSource", b =>
+                {
+                    b.HasOne("MyERP.Modules.Finance.Domain.GlJournal", null)
+                        .WithMany()
+                        .HasForeignKey("CompanyId", "GlJournalId")
+                        .HasPrincipalKey("CompanyId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_ar_other_collection_source_gl_journal_company_id_gl_journal_id");
+
+                    b.HasOne("MyERP.Modules.Finance.Domain.OtherCollectionDocument", null)
+                        .WithMany()
+                        .HasForeignKey("CompanyId", "SourceId")
+                        .HasPrincipalKey("CompanyId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_ar_other_collection_source_ar_other_collection_doc_company_id_source_id");
                 });
 
             modelBuilder.Entity("MyERP.Modules.Finance.Domain.OtherPaymentSource", b =>

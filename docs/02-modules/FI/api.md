@@ -144,7 +144,7 @@ SYS final decision endpoints remain SYS-owned and require the relevant FI APPROV
 
 ## WU-FI-007d planned other collection API
 
-WU-FI-007a1 adds only the Draft persistence model (no endpoint or contract).
+WU-FI-007a1 adds only the Draft persistence model (no endpoint or contract). WU-FI-007a2 adds only the `ar_other_collection_source` and `gl_other_collection_account_map` persistence models; SQL 51073 guard errors must be translated by the 007a3/007a4 services (409 for reference collision or immutable source, 422 for mapping misuse).
 
 No endpoint or C# interface is implemented here. Proposed FI Contracts operation `ApproveOtherCollectionAsync(savedCollectionId, version, fingerprint, transaction)` is callable only from SYS final approval in the caller's transaction. It re-reads the FI-owned saved document, validates MD category/bank and FI mapping, then calls `IGlPostingService`. `FindCommittedOtherCollectionAsync(companyId, collectionId)` resolves unknown timeout by permanent source key in a fresh transaction. Result includes document/source/journal IDs, company, saved category/bank/reference/date, base amount, version/fingerprint and `changed`; it contains no AR allocation or credit delta.
 

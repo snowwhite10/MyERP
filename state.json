@@ -4,9 +4,9 @@
     "status":  "IN_PROGRESS",
     "phase":  "P1",
     "currentModule":  "FI",
-    "currentWorkUnit":  "WU-FI-007a2",
-    "lastCompletedWorkUnit":  "WU-FI-006c3",
-    "nextAction":  "第一期衝刺：按 backlog 收窄表次序。006c1／006c2／006c3（採購付款與付款核銷畫面＋真實 API E2E tests/e2e/specs/real-api-finance-purchase-payment.spec.ts FI-PP-REAL-001～005）已完成於 feature/fi-purchase-payment-draft（工作目錄停在本分支：main 的 state.json 仍停在 006a4d，切回 main 會令下一輪讀到過時狀態）。下一項序 2 WU-FI-007a2：其他收款 Posted 來源（永久來源鍵、含已刪除歷史的銀行參考鍵、指紋、類別／收入科目快照、journal）與 FI 收入類別對照表 schema，仿 006a Posted 來源表與 SalesCollectionAccountMap，不可變觸發器，真實 SQL 先紅（需真實 SQL 前先跑一次 Test-SqlMemoryGate.ps1）。P3 006c4／006c5 之後再做。合併 main 仍被既有後端全量 8 項失敗阻擋（BI SD 七項同一根因：sal_report_movement_row.currency 缺 GROUP BY；FI_STMT_024 deferred）；修好且全量通過後才合併並刪分支。",
+    "currentWorkUnit":  "WU-FI-007a3",
+    "lastCompletedWorkUnit":  "WU-FI-007a2",
+    "nextAction":  "第一期衝刺：按 backlog 收窄表次序。007a2（其他收款 Posted 來源 ar_other_collection_source REQ_DS43.242、收入類別對照 gl_other_collection_account_map REQ_DS43.243、Draft 參考保留觸發器，SQL 51073，migration Finance_OtherCollectionSource）已完成，007a1 延後 SQL 亦已補驗 8/8；均在 feature/fi-purchase-payment-draft（工作目錄停在本分支：main 的 state.json 仍停在 006a4d）。下一項序 2 WU-FI-007a3：其他收款 Draft 建立／修改／軟刪除服務，仿 008a3 其他付款 Draft 服務（OtherPayment* 服務與 FinancePostingServiceTests.OtherPaymentDocument.cs），MD 收入類別／資金帳戶公開契約核對、銀行參考衝突把 SQL 51073 與唯一索引譯為 409，不得建立 AR 或改信用曝險；真實 SQL 先紅（先跑一次 Test-SqlMemoryGate.ps1）。之後 007a4 原子過帳、010a2o2 接線、007b、007c。P3 006c4／006c5 之後再做。合併 main 仍被既有後端全量 8 項失敗阻擋（BI SD 七項同一根因：sal_report_movement_row.currency 缺 GROUP BY；FI_STMT_024 deferred；2026-12-10 全量另有 BI_SD_PERF_016×2／020 SQL 逾時，--max-threads 2 單獨重跑 6/6 通過）；修好且全量通過後才合併並刪分支。",
     "modules":  {
                     "SYS":  "DONE",
                     "MD":  "DONE",
@@ -25,7 +25,7 @@
                     "SCM":  "IN_PROGRESS"
                 },
     "idCounters":  {
-                       "REQ_DS43":  240,
+                       "REQ_DS43":  243,
                        "ADR":  257,
                        "nextSrsModuleNo":  17
                    },
@@ -101,7 +101,8 @@
                              "WU-P0-E2E-FLAKE-ERRCOLOR":  1,
                              "WU-FI-006a4a":  0,
                              "WU-FI-006b1":  0,
-                             "WU-FI-006b2":  0
+                             "WU-FI-006b2":  0,
+                             "WU-FI-007a2":  0
                          },
     "blockedWorkUnits":  [
                              "WU-P0-015",
@@ -324,19 +325,6 @@
                                       "deferredAt":  "2026-12-01T10:22:04+08:00"
                                   },
                                   {
-                                      "workUnit":  "WU-FI-007a1",
-                                      "reason":  "2026-11-27 唯一記憶體守衛 DEFER：1.327／1.973／1.886 GiB，低於 2.5 GiB。其他收款 Draft schema（含 custom_fields）與 migration 已產生，建置 0 警告、架構 1/1；8 個真實 SQL 測試已寫未執行。",
-                                      "commands":  [
-                                                       "dotnet test --project tests/backend.integration/MyERP.IntegrationTests/MyERP.IntegrationTests.csproj --filter-class \u0027*FinanceOtherCollectionFoundationTests*\u0027 --max-threads 2",
-                                                       "dotnet test --solution src/backend/MyERP.sln -c Debug --max-threads 2",
-                                                       "dotnet ef database update -p src/backend/MyERP.Migrations -s src/backend/MyERP.Api"
-                                                   ],
-                                      "remaining":  "FI 模組收尾或人手指定時先跑一次記憶體守衛；PASS 後跑 FinanceOtherCollectionFoundationTests（schema、六個 CHECK 拒絕、參考釋放），驗帶資料 migration Down／Up、全量後端並核對正式 myerp migration。此項不得單獨選為下一輪工作單元。",
-                                      "branch":  "main",
-                                      "commit":  "239635b7",
-                                      "deferredAt":  "2026-11-27T18:47:42+08:00"
-                                  },
-                                  {
                                       "workUnit":  "WU-FI-005c3b2",
                                       "reason":  "2026-11-27 唯一記憶體守衛 DEFER：1.944／1.891／1.881 GiB，低於 2.5 GiB。FI-COLL-REAL-005 已寫並通過定向 TypeScript 編譯；真實 API／SQL 和畫面截圖未執行。",
                                       "commands":  [
@@ -420,7 +408,7 @@
                          {
                              "name":  "feature/fi-purchase-payment-draft",
                              "reason":  "WU-FI-006a2～006a4d、010a2p、006b1～006b3 已驗收（006b3：FI-AP-LIST 3/3、PurchasePayment* 39/39），但後端全量仍有既有 8 項失敗（4697/4705，2026-12-10T01:47），不能合併 main",
-                             "remaining":  "修復或結清 BI SD GROUP BY 七項與 FI_STMT_024 後跑後端全量與 DocGen 一致性，通過即合併並刪分支；006c1／006c2 畫面已完成（前端全量 1552/1552），006c3 真實 API E2E 5/5 已完成；007a2 起在本分支續做",
+                             "remaining":  "修復或結清 BI SD GROUP BY 七項與 FI_STMT_024 後跑後端全量與 DocGen 一致性，通過即合併並刪分支；006c1～006c3 已完成；007a2 已完成（後端全量 4728/4739，失敗為既有 8 項＋3 項逾時，逾時單獨重跑通過）；007a3 起在本分支續做",
                              "commit":  "6138ecb2"
                          },
                          {
@@ -434,5 +422,5 @@
                      "consecutiveRoundsWithoutIdea":  0
                  },
     "lastSuccessfulPush":  "2026-12-10T05:08:05+08:00",
-    "updatedAt":  "2026-12-10T05:06:16+08:00"
+    "updatedAt":  "2026-12-10T05:34:49+08:00"
 }

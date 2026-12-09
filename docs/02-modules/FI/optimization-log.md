@@ -1571,3 +1571,10 @@ GL 版本來源介面只接受公司 ID，資產映射卻按公司與類別保�
 - Review: the AR and AP settlement services and forms are ~80% the same (draft issues, JSON writer, 400/422 mapping, refresh of open amounts), differing in field names (receivable/receipt vs payable/payment). A generic settlement form was not extracted this round: the two screens have different pickers and permissions, and a shared base would touch a tested AR screen. Noted for the FI module review.
 - UX review found two P3 (edit form shows "—" for saved lines' posting date and invoice; list filters not in the URL), both inherited from 6.29/6.30 → backlog WU-FI-006c5. English placeholder "no.…" fixed in this round.
 - Result: unit 25/25 first run, front-end full 1552/1552, mocked Playwright 2/2. Tests were written after the components in this round (following the AR test pattern); they passed on the first run, so there is no red/green record.
+
+# WU-FI-007a2 review (2026-12-10T05:20:55+08:00)
+
+- **Design:** Mirrors the 008a2 other payment source exactly (same column set, indexes, FKs and three triggers) with its own guard number SQL 51073, so 007a3/007a4 can translate collection errors without confusing them with other payment (51039). Kept as a separate pair of tables rather than a shared "other income/expense source" table: BR-FI-054/062 scope bank-reference keys per direction, and a shared table would need a direction column inside every unique key.
+- **Finding:** The 007a1 boundary (filtered live-reference index does not cover released Posted history) is now closed at SQL level by `tr_ar_other_collection_doc_posted_reference` plus the unfiltered source reference index.
+- **Added test:** direction scoping — an other payment Draft with the same bank/reference does not block an other collection Posted source.
+- **Boundary:** Income account category exclusions (AR control, unapplied cash clearing) are 007a4 service checks via MD, not SQL.
