@@ -4,9 +4,9 @@
     "status":  "IN_PROGRESS",
     "phase":  "P1",
     "currentModule":  "FI",
-    "currentWorkUnit":  "WU-FI-006a4d",
-    "lastCompletedWorkUnit":  "WU-FI-006a4c",
-    "nextAction":  "第一期衝刺：按 backlog 收窄表次序。006a4c（IPurchasePaymentWriteOffPostingService，ADR-253：ap_supplier→重放→UPDLOCK→ap_payment→ap_payable 升冪→ap_payment_writeoff→已提交餘額重跑 Draft 規則→GL FI/PaymentWriteOff 借應付貸暫付→settlement／allocation、未核銷與應付遞減、轉 Posted）已完成於 feature/fi-purchase-payment-draft 6138ecb2。下一項 WU-FI-006a4d：同分支新增付款映射受權 GET/PUT API（仿 ADR-123 收款映射 API：AP.PAYMENT_MAP.VIEW/EDIT 權限、版本 409、科目存在／可過帳／兩科目不同 422、與採購發票映射應付科目不同時回警告）＋Development 示範列（1191／2141 類），真實 HTTP/SQL 先紅；畫面併入 006c。之後 WU-FI-010a2p（在 PurchasePaymentPostingService.WriteAsync 加現金帳貸方並改 FI-AP-PAY-POST-001 的無現金帳斷言），再 006b 審批。合併 main 仍被既有後端全量 8 項失敗阻擋（BI SD GROUP BY 七項 sal_report_movement_row.currency 缺 GROUP BY；FI_STMT_024 deferred）；修好且全量通過後才合併並刪分支。",
+    "currentWorkUnit":  "WU-FI-010a2p",
+    "lastCompletedWorkUnit":  "WU-FI-006a4d",
+    "nextAction":  "第一期衝刺：按 backlog 收窄表次序。006a4d（付款映射 GET/PUT /api/v1/gl/purchase-payment-account-map，GL.PAYMENT_MAP.VIEW/EDIT，ADR-254、BR-FI-170；示範列 1191 暫付款／2101）已完成於 feature/fi-purchase-payment-draft d8b41bf4，006a4 全部子項完成。下一項 WU-FI-010a2p：同分支在 PurchasePaymentPostingService.WriteAsync 加現金帳貸方並改 FI-AP-PAY-POST-001 的無現金帳斷言；再 006b 付款／核銷受權 CRUD 與 SYS 審批同交易。合併 main 仍被既有後端全量 10 項失敗阻擋（BI SD 九項同一根因：sal_report_movement_row.currency 缺 GROUP BY，含 BI_SD_PERF_019／022；FI_STMT_024 deferred）；修好且全量通過後才合併並刪分支。",
     "modules":  {
                     "SYS":  "DONE",
                     "MD":  "DONE",
@@ -26,7 +26,7 @@
                 },
     "idCounters":  {
                        "REQ_DS43":  240,
-                       "ADR":  253,
+                       "ADR":  254,
                        "nextSrsModuleNo":  17
                    },
     "workUnitAttempts":  {
@@ -431,5 +431,5 @@
                      "consecutiveRoundsWithoutIdea":  0
                  },
     "lastSuccessfulPush":  "2026-12-09T18:56:42+08:00",
-    "updatedAt":  "2026-12-09T20:47:10+08:00"
+    "updatedAt":  "2026-12-09T23:53:17+08:00"
 }
