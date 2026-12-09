@@ -9,7 +9,7 @@ public sealed class FixedAssetAccountResolverTests
     public async Task ValidMappingReadsBothMdAccountsBySavedId()
     {
         var chart = new StubChart(Account(11, AccountType.Asset), Account(22, AccountType.Liability));
-        var result = await new FixedAssetAccountResolver(chart).ResolveAsync(1, 11, 22);
+        var result = await new FixedAssetAccountResolver(chart).ResolveAsync(1, 11, 22, TestContext.Current.CancellationToken);
 
         Assert.Null(result.RejectionReason);
         Assert.Equal(new long[] { 11, 22 }, chart.ReadIds);
@@ -23,7 +23,7 @@ public sealed class FixedAssetAccountResolverTests
     public async Task MissingAccountGivesNamedReason(long presentId, string reason)
     {
         var chart = new StubChart(presentId == 11 ? Account(11, AccountType.Asset) : null);
-        var result = await new FixedAssetAccountResolver(chart).ResolveAsync(1, 11, 22);
+        var result = await new FixedAssetAccountResolver(chart).ResolveAsync(1, 11, 22, TestContext.Current.CancellationToken);
         Assert.Equal(reason, result.RejectionReason);
     }
 
@@ -37,7 +37,7 @@ public sealed class FixedAssetAccountResolverTests
     {
         var chart = new StubChart(Account(11, type, company, active, postable),
             Account(22, AccountType.Liability));
-        var result = await new FixedAssetAccountResolver(chart).ResolveAsync(1, 11, 22);
+        var result = await new FixedAssetAccountResolver(chart).ResolveAsync(1, 11, 22, TestContext.Current.CancellationToken);
         Assert.Equal(reason, result.RejectionReason);
     }
 
@@ -51,7 +51,7 @@ public sealed class FixedAssetAccountResolverTests
     {
         var chart = new StubChart(Account(11, AccountType.Asset),
             Account(22, type, company, active, postable));
-        var result = await new FixedAssetAccountResolver(chart).ResolveAsync(1, 11, 22);
+        var result = await new FixedAssetAccountResolver(chart).ResolveAsync(1, 11, 22, TestContext.Current.CancellationToken);
         Assert.Equal(reason, result.RejectionReason);
     }
 

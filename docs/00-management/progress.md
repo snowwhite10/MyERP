@@ -1,5 +1,7 @@
 # 進度總覽
 
+- 2026-12-09T18:55:47+08:00 WU-FI-006a2 採購付款 Draft 驗收完成（分支待合併）：在 `feature/fi-purchase-payment-draft` 補齊 FI-AP-PAY-DRAFT-002～008 真實 HTTP／SQL，共 10/10：邊界值原樣保存與十種欄位錯誤、已 Posted 來源參考建立／修改 409 而其他銀行／公司可用、停用取號規則與注入儲存故障後無單據／號碼／audit 殘留、CREATE-only GET 403、他公司 ID 404、偽造公司 403、Rejected 刪除與 CREATE／UPDATE／DELETE 稽核、待審／停用／他公司供應商與停用／外幣／他公司資金帳戶具名拒絕。既有服務無需修改。FI-012 測試分析器 5 項補上 CancellationToken 與 InvariantCulture（不改斷言），正常 Debug 建置 0 警告／錯誤；本分支新增 AP.PAYMENT 種子令編號種子測試失敗，已更新期望 7/7。後端全量 4615/4624，餘 8 項為既有 SD GROUP BY 7 項與 deferred FI_STMT_024，故不合併 main。
+
 - 2026-12-09T18:30:19+08:00 WU-FI-006a2 Draft 真實 HTTP／SQL 檢查點，仍 IN_PROGRESS：先提交上一輪只含推送時間的殘留狀態，於 `feature/fi-purchase-payment-draft` 加入同銀行參考大小寫衝突、雙請求並行只一筆、Rejected 改回 Draft、Approved／Posted 禁止改刪及五張 GL／AP／現金表零行斷言，專項 4/4 通過。新增測試第一次建置觸發 EF1002，改固定參數化 SQL 後通過；產品碼無須更動。唯一 SQL 守衛 PASS（15.480／15.397／15.398 GiB）。正常解決方案建置仍被第二期 FI-012 測試既有四處 xUnit1051、一處 CA1305 阻擋，未跑有效全量測試，未合併 main；已 Posted 參考、不同銀行／公司、MD 狀態、audit 與故障回滾待續。
 
 - 2026-12-09T18:19:46+08:00 WU-FI-006a2 Draft 檢查點，仍 IN_PROGRESS：在 `feature/fi-purchase-payment-draft` 3837dc8b 加入採購付款 Draft 建立／修改／軟刪除／明細 API，分開 VIEW/CREATE/EDIT/DELETE 權限，使用 MD 公開契約核供應商、資金帳及本位幣，SYS 取號；沒有過帳或 AP 變更。輸入單元 5/5、真實 HTTP／SQL 2/2、006a1 已延後表結構 SQL 1/1、Architecture 2534/2534（關閉 analyzers）通過，整體建置關閉 analyzers 為 0 警告／錯誤。正常完整建置受既有 FI-012 測試 5 個分析器錯誤阻擋，後端全量另有已知 SD GROUP BY 七項及 deferred FI_STMT_024 一項失敗；因此不合併 main。下一輪續補本單元的並行、Posted 參考、狀態、MD 邊界、GL／AP／audit 零變更及故障回滾，通過完整門檻才結清 006a2。第一期收窄表次序仍為 1，FI-012 第二期不做。

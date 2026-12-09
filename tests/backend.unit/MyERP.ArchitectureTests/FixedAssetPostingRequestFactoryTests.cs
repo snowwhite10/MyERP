@@ -59,7 +59,7 @@ public sealed class FixedAssetPostingRequestFactoryTests
         CompanyId = 9, AssetClassId = 7, Version = 3, AssetAccountId = 11, ClearingAccountId = 22
     };
 
-    private static AccountInfo Account(long id, AccountType type) => new(id, 9, 1, id.ToString(),
+    private static AccountInfo Account(long id, AccountType type) => new(id, 9, 1, id.ToString(System.Globalization.CultureInfo.InvariantCulture),
         $"Account {id}", null, type, type == AccountType.Asset ? BalanceDirection.Debit : BalanceDirection.Credit,
         true, true);
 }

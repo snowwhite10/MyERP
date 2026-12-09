@@ -4,9 +4,9 @@
     "status":  "IN_PROGRESS",
     "phase":  "P1",
     "currentModule":  "FI",
-    "currentWorkUnit":  "WU-FI-006a2",
-    "lastCompletedWorkUnit":  "WU-BI-003a2a",
-    "nextAction":  "第一期衝刺：按 backlog 收窄表次序。下一項：次序 1 WU-FI-006a2，從 feature/fi-purchase-payment-draft 繼續。Draft 真實 HTTP／SQL 專項 4/4；先補已 Posted 來源參考衝突、跨公司／不同銀行、已刪除及 Rejected 刪除、MD 停用／幣別、CREATE-only GET 拒絕、audit 零增量與取號／儲存故障回滾；之後跑定向、正常完整建置與全量測試。正常建置仍被既有 FixedAssetAccountResolverTests xUnit1051 四處及 FixedAssetPostingRequestFactoryTests CA1305 一處阻擋，不得修改第二期 FI-012 來繞過；需在第一期門檻處理。後端全量已知 SD GROUP BY 七項及 deferred FI_STMT_024 一項未結清，不能宣稱全量通過。006a2 完成才接 006a3。",
+    "currentWorkUnit":  "WU-FI-006a3",
+    "lastCompletedWorkUnit":  "WU-FI-006a2",
+    "nextAction":  "第一期衝刺：按 backlog 收窄表次序。下一項：次序 1 WU-FI-006a3（核銷 Draft 表、逐行分配與版本服務；真實 SQL 先紅），基於 feature/fi-purchase-payment-draft 繼續（006a2 已驗收 10/10、正常建置 0 警告，但未合併）。合併 main 仍被既有後端全量失敗阻擋：BI SD GROUP BY 七項（SalesMovementBoundedManifestTests／SalesOrderTrackingReportHttpTests，sal_report_movement_row.currency 缺 GROUP BY）及 deferred FI_STMT_024 測試資料違反 posted collection receipt 全未核銷約束；這些修好且全量通過後才合併並刪分支。",
     "modules":  {
                     "SYS":  "DONE",
                     "MD":  "DONE",
@@ -412,7 +412,13 @@
                                       "deferredAt":  "2026-12-04T18:07:31+08:00"
                                   }
                               ],
-    "openBranches":  [{"name":"feature/fi-purchase-payment-draft","reason":"WU-FI-006a2 Draft 服務與 API 定向測試通過，但完整建置及全量驗收未過，不能合併 main","remaining":"補 FI-AP-PAY-DRAFT-001～008 未驗案例；正常完整建置、後端全量及 DocGen 一致性通過後合併並刪分支","commit":"70c17f91"},
+    "openBranches":  [
+                         {
+                             "name":  "feature/fi-purchase-payment-draft",
+                             "reason":  "WU-FI-006a2 已驗收（Draft HTTP／SQL 10/10、正常建置 0 警告），但後端全量仍有既有 8 項失敗，不能合併 main",
+                             "remaining":  "修復或結清 BI SD GROUP BY 七項與 FI_STMT_024 後跑後端全量與 DocGen 一致性，通過即合併並刪分支；006a3 可在本分支續做",
+                             "commit":  "70c17f91"
+                         },
                          {
                              "name":  "feature/p0-e2e-menu-click",
                              "reason":  "WU-P0-E2E-FLAKE-MENU 修正已通過模擬 E2E，但後端全量整合測試未通過，禁止合併 main",
@@ -424,5 +430,5 @@
                      "consecutiveRoundsWithoutIdea":  0
                  },
     "lastSuccessfulPush":  "2026-12-09T18:31:25+08:00",
-    "updatedAt":  "2026-12-09T18:31:25+08:00"
+    "updatedAt":  "2026-12-09T18:55:47+08:00"
 }

@@ -8,6 +8,7 @@ using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using MyERP.Modules.Finance.Application;
+using MyERP.Modules.Finance.Infrastructure;
 using MyERP.IntegrationTests.Database;
 using MyERP.Modules.MasterData.Domain;
 using MyERP.Modules.MasterData.Infrastructure;
@@ -21,7 +22,7 @@ using MyERP.Shared.Security;
 
 namespace MyERP.IntegrationTests;
 
-public sealed class PurchasePaymentDraftHttpTests(TestDatabase database) : IAsyncLifetime
+public sealed partial class PurchasePaymentDraftHttpTests(TestDatabase database) : IAsyncLifetime
 {
     private const string Root = "/api/v1/ap/purchase-payments";
     private static readonly string Password = "T!9" + Guid.NewGuid().ToString("N") + "a";
@@ -218,13 +219,7 @@ public sealed class PurchasePaymentDraftHttpTests(TestDatabase database) : IAsyn
         await using (var scope = factory.Services.CreateAsyncScope())
             companyId = (await scope.ServiceProvider.GetRequiredService<OrganizationService>().CreateCompanyAsync(
                 "PY" + Guid.NewGuid().ToString("N")[..12].ToUpperInvariant(), "Purchase payment HTTP", Ct)).Id;
-        var company = new FixedCompany(companyId);
-        var stamper = new AuditStamper(new FixedClock(new DateTime(2026, 11, 9)), new FixedUser(7), company);
-        await using var db = new MyErpDbContext(
-            new DbContextOptionsBuilder<MyErpDbContext>().UseMyErpSqlServer(database.ConnectionString)
-                .AddInterceptors(new AuditSaveChangesInterceptor(stamper)).Options,
-            [new SystemOrganizationDbModel(), new CurrencyDbModel(), new FundSetupDbModel(),
-                new SupplierDbModel(), new SupplierCategoryDbModel(), new AccountDbModel()], company);
+        await using var db = CreateCompanyContext(companyId);
         var currency = new Currency { CompanyId = companyId, Code = "TWD", Name = "Taiwan dollar", DecimalPlaces = 4,
             IsBase = true };
         db.Add(currency);
@@ -239,6 +234,19 @@ public sealed class PurchasePaymentDraftHttpTests(TestDatabase database) : IAsyn
         db.AddRange(bank, supplier);
         await db.SaveChangesAsync(Ct);
         return (companyId, supplier.Id, bank.Id);
+    }
+
+    /// <summary>Test-only setup context: stamps audit columns but writes no sys_audit_log rows.</summary>
+    private MyErpDbContext CreateCompanyContext(long companyId)
+    {
+        var company = new FixedCompany(companyId);
+        var stamper = new AuditStamper(new FixedClock(new DateTime(2026, 11, 9)), new FixedUser(7), company);
+        return new MyErpDbContext(
+            new DbContextOptionsBuilder<MyErpDbContext>().UseMyErpSqlServer(database.ConnectionString)
+                .AddInterceptors(new AuditSaveChangesInterceptor(stamper)).Options,
+            [new SystemOrganizationDbModel(), new CurrencyDbModel(), new FundSetupDbModel(),
+                new SupplierDbModel(), new SupplierCategoryDbModel(), new AccountDbModel(),
+                new GlPeriodDbModel(), new GlJournalDbModel(), new PurchasePaymentDbModel()], company);
     }
 
     private async Task<HttpClient> LoginAsync(long companyId, string[] permissions)
