@@ -23,6 +23,23 @@ WU-BI-003a4 adds `IInventoryLowStockSource.CaptureAsync(asOf, warehouseId)` and 
 
 WU-BI-003a3a adds FI domain calculation `FiRevenueKpiRules.Calculate`. WU-BI-003a3b now adds `IFinanceRevenueSource.CaptureAsync` and `ReadAsync` in FI Contracts. Each call requires `AR.REVENUE.VIEW` in the current company. Capture reads complete FI GL sales journal keys and FI AR sales sources under one SQL Snapshot, checks their identities and saved net amounts, then commits an immutable FI manifest. Read rechecks actor, company, role/scope digest, interval, expiry, row count and SHA-256 before using the pure rule. It returns amount, source count, currency, manifest ID, captured time and expiry. BI facade and product route remain outstanding; no revenue route is registered. Open AR remains WU-BI-003a3c.
 
+## WU-BI-002c4 implemented inventory flow facades (2026-12-11T01:01:05+08:00, ADR-265)
+
+| Method | Route | Permissions (both, every page) | Owner call |
+|---|---|---|---|
+| GET | `/api/v1/bi/reports/inventory-flow-detail` | `BI.INVENTORY_REPORT.VIEW` + `INV.REPORT.VIEW` | `IInventoryFlowReportSource.ReadDetailAsync` |
+| GET | `/api/v1/bi/reports/inventory-balance` | same | `ReadBalanceAsync` |
+| GET | `/api/v1/bi/reports/inventory-flow-summary` | same | `ReadSummaryAsync` |
+
+These routes take the same query as the INV owner routes: `from`, `through`, `itemId`, `warehouseId`, `locationId`, `page`, `pageSize`, `continuationToken` and `sourceSetToken`. Each returns `InventoryFlowReport<T>` unchanged. INV also rechecks company data scope. Error codes are passed through unchanged:
+
+- 400 `COMMON.REQUEST.VALIDATION_FAILED`
+- 403 `COMMON.PERMISSION.DENIED`
+- 409 `INV.REPORT.MANIFEST_EXPIRED`
+- 422 `INV.REPORT.SOURCE_LIMIT` or `INV.REPORT.SOURCE_INCOMPLETE`
+
+Tokens are INV tokens, so a `sourceSetToken` issued through BI also opens the INV route for the same saved set, and the reverse also holds. BI reads no `inv_*` tables. Export is WU-BI-002c6.
+
 ## WU-BI-002c2 implemented purchase movement facades
 
 ## WU-BI-002c1 implemented purchase tracking facade
@@ -66,7 +83,7 @@ Except for the implemented purchase and sales tracking routes above, the BI rout
 | `purchase-order-tracking`, `purchase-detail`, `purchase-by-product`, `purchase-by-supplier` | `IPurchaseReportSource` has four owner reads. Tracking uses its complete SQL Snapshot manifest. Detail and both summaries use the same saved movement detail-row shape, with view-specific `nextToken` and shareable `sourceSetToken`. | `BI.PURCHASE_REPORT.VIEW` | `PUR.REPORT.VIEW`; rechecked on every continuation and shared-source read. |
 | `sales-order-tracking`, `sales-detail`, `sales-by-product`, `sales-by-client` | `ISalesReportSource` has four owner reads for tracking, detail and two summaries; saved order/delivery/return/invoice lines and full-set totals are present. | `BI.SALES_REPORT.VIEW` | `SAL.REPORT.VIEW`; committed manifest remains WU-BI-002a5. |
 | `production-plan-tracking`, `material-requisition-detail`, `material-requisition-summary`, `production-inbound-detail`, `production-inbound-summary` | `IProductionReportSource.ReadPlanAndPostedFlowAsync` returns saved PP lines and confirmed INV movement references. | `BI.PRODUCTION_REPORT.VIEW` | `PP.REPORT.VIEW`; PP is unimplemented, so all five must return named unavailable-source result until contract and INV confirmation exist. |
-| `inventory-balance`, `inventory-flow-detail`, `inventory-flow-summary` | `IInventoryReportSource.ReadPostedFlowAsync` returns opening and immutable Posted movement lines, direction, source, location and full-set totals. | `BI.INVENTORY_REPORT.VIEW` | `INV.REPORT.VIEW`; existing stock-flow query is a candidate, but needs stable cross-page manifest. |
+| `inventory-balance`, `inventory-flow-detail`, `inventory-flow-summary` | Implemented (WU-BI-002c4, ADR-265): `IInventoryFlowReportSource.ReadDetailAsync`/`ReadBalanceAsync`/`ReadSummaryAsync` (INV Contracts) over one saved Posted source set with opening, full-set totals, `nextToken` and shareable `sourceSetToken`. | `BI.INVENTORY_REPORT.VIEW` | `INV.REPORT.VIEW` with company data scope; rechecked on every page by both BI and INV. |
 
 Owner reports must return 401/403/404 according to authentication, report/source authority and scoped identity; 400 for invalid dates/filter/token, 409 for expired or changed manifest, 422 for unavailable/inconsistent source or overflow, 500 with traceId. A future `/export` requires both BI EXPORT and owner source VIEW, unchanged manifest and a complete safe file. No upload route applies.
 

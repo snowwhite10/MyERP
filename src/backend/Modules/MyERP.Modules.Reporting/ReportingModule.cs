@@ -19,6 +19,7 @@ public sealed class ReportingPermissions : IPermissionDefinitionProvider
 {
     public const string PurchaseReportView = "BI.PURCHASE_REPORT.VIEW";
     public const string SalesReportView = "BI.SALES_REPORT.VIEW";
+    public const string InventoryReportView = "BI.INVENTORY_REPORT.VIEW";
     public const string DashboardView = "BI.DASHBOARD.VIEW";
     public const string ClientStatementView = "BI.CLIENT_STATEMENT.VIEW";
     public const string ClientStatementExport = "BI.CLIENT_STATEMENT.EXPORT";
@@ -29,6 +30,7 @@ public sealed class ReportingPermissions : IPermissionDefinitionProvider
     [
         new(PurchaseReportView, ReportingModuleContracts.ModuleCode),
         new(SalesReportView, ReportingModuleContracts.ModuleCode),
+        new(InventoryReportView, ReportingModuleContracts.ModuleCode),
         new(DashboardView, ReportingModuleContracts.ModuleCode),
         new(ClientStatementView, ReportingModuleContracts.ModuleCode),
         new(ClientStatementExport, ReportingModuleContracts.ModuleCode),

@@ -18,7 +18,7 @@
 | 1 | 12/11 | WU-FI-006a2、006a3、006a4（a～d）、WU-FI-010a2p、006b（b1～b3）、006c | **採購付款、付款核銷**（010a2p 在 006a4 過帳交付後立即接線） |
 | 2 | 12/13 | WU-FI-007a2、007a3、007a4、WU-FI-010a2o2、007b、007c | **其他收款**（010a2o2 已併入 007a4 完成；007b 父項結清；007c 拆 c1～c5，c1 列表、c2 建立／修改已完成） |
 | 3 | 12/15 | WU-FI-009a3、009b（b1～b3） | **客戶／供應商對帳單**，FI 第一期部分完成 |
-| 4 | 12/18 | WU-BI-002b、002b1、002b2、002b3、002c | **採購、銷售、倉存報表** |
+| 4 | 12/18 | WU-BI-002b、002b1、002b2、002b3、002c（c4 已完成；c5～c7） | **採購、銷售、倉存報表** |
 | 5 | 12/21 | WU-BI-001a、001b、001c | **應收／應付明細、其他收支明細** |
 | 6 | 12/22 | 後端全量 4600/4608 的 7 個 SD GROUP BY 失敗與 deferred FI_STMT_024 | 修正，令全量全部通過 |
 | 7 | 12/25 | WU-INV-018、WU-PUR-009、WU-SD-QA（SD-001 受阻就照記錄，不阻擋 tag 以外工作） | 模組收尾與 tag |
@@ -490,10 +490,14 @@
 | WU-BI-002b2 | BI/INV | INV owner 契約與受權 HTTP：基於同一 manifest 發行固定跨頁 token，提供明細／結存／匯總與全集合計；重驗現有授權及範圍 | P1 | DONE | 002b1 | 2026-12-10T21:28:50+08:00：ADR-263。INV `IInventoryFlowReportSource`＋`/api/v1/inv/reports/inventory-flow-detail`、`inventory-balance`、`inventory-flow-summary`（INV.REPORT.VIEW＋公司範圍，每頁重驗）；共用 HMAC 游標加三種 INV 視圖，倉庫入 PartnerId、儲位併入綁定摘要。真實 SQL／HTTP 先紅（未註冊 500）後綠 2/2：期初＋入－出＝期末、調撥雙腿、倒填排除、篡改／跨視圖／換頁／換篩選／他人 400、改 JSON 422、過期 409、範圍收窄 403、閏日與 366 天界限、空集合。後端全量 4806/4818：既有 8 項＋4 項負載逾時（單獨重跑 6/6 通過）。 |
 | WU-BI-002b3 | BI/INV | 庫存三報表高量、錯誤注入、來源完整性及跨頁總額補驗 | P1 | DONE | 002b2 | 真實 SQL／HTTP；含 100,000 行界限、日期邊界、重複來源、錯誤與只讀稽核。2026-12-11 完成（ADR-264）：`InventoryFlowReportBoundaryTests` 2/2——100,000 列擷取約 4 秒、跨頁對帳 SQL 帳本、多 1 列三視圖 422 `INV.REPORT.SOURCE_LIMIT` 不存 manifest；保存列完整性與篩選檢查（先紅後綠）、全排除空集、MD 停用／刪除保留 ID、讀取不改異動帳。 |
 | WU-BI-002p | BI/PP | PP 建成後實作計劃、領料與完工來源及五張生產報表 | P2 | TODO | BI-002d、EP-PP、SQL 服務 | 未具備 PP 與 INV confirmed movement 契約前回 named unavailable；之後依 PP 子功能拆小。 |
-| WU-BI-002c | BI | 營運報表受權 HTTP／Swagger、完整凍結匯出及三語亮暗頁面 QA | P1 | TODO | BI-002a／b／p | 實作時按來源拆小、分配 REQ_IO_A7；VIEW／EXPORT、六狀態截圖及實際資料對帳。 |
+| WU-BI-002c | BI | 營運報表受權 HTTP／Swagger、完整凍結匯出及三語亮暗頁面 QA | P1 | SPLIT | BI-002a／b／p | 2026-12-11 ADR-265 拆為 002c1～c3（既有）、c4 INV facade、c5 SD 明細／匯總 facade、c6 凍結匯出、c7 三語亮暗頁面 QA；父項不計。原註：實作時按來源拆小、分配 REQ_IO_A7；VIEW／EXPORT、六狀態截圖及實際資料對帳。 |
 | WU-BI-002c1 | BI/PUR | 採購追蹤 BI 受權 HTTP facade：只調 PUR owner 已驗固定來源契約，雙權限、公司／範圍、Swagger、真實 SQL／HTTP | P1 | 部分完成（全量驗證 SKIP） | 002a5c | 2026-12-01T10:53:39+08:00：BI 路由、雙權限與 PUR Contracts 委派落地；真實 SQL／HTTP 1/1 先紅後綠，Debug 建置及 Architecture 2427/2427、DocGen 22/22 通過。後端全量因記憶體降至 1.877 GiB 延後；不得單獨挑補驗。 |
 | WU-BI-002c2 | BI/PUR | 採購明細與按物料／供應商匯總 BI 受權 HTTP facade：三視圖只調 PUR 固定來源契約，雙權限及跨視圖 token | P1 | 部分完成（全量驗證 SKIP） | 002a5c | 2026-12-02T15:35:29+08:00：三視圖 facade 與定向真實 SQL／HTTP 1/1 通過；Shared、DocGen、Architecture 通過。後端全量中記憶體降至 2.320 GiB，依資源規則延後；不得單獨挑補驗。 |
 | WU-BI-002c3 | BI/SD | 銷售訂單追蹤 BI 受權 HTTP facade：只調 SD 已驗固定來源契約，雙權限、公司／範圍、Swagger 與真實 SQL／HTTP | P1 | 部分完成（驗證 SKIP） | 002a5d2 | 2026-12-02T15:43:10+08:00：BI 路由與雙權限、受權 HTTP 測試及文件已寫，Debug 建置 0 警告；唯一 SQL 守衛 PASS，定向測試啟動後記憶體降至 2.199 GiB，依規則停止並列入 deferredVerifications，不得單獨挑補驗。 |
+| WU-BI-002c4 | BI/INV | 庫存明細／結存／匯總 BI 受權 HTTP facade：只調 INV `IInventoryFlowReportSource`，BI＋INV 雙權限每頁重驗、Swagger、真實 SQL／HTTP | P1 | DONE | 002b3 | 2026-12-11T01:01:05+08:00 ADR-265：三條 `/api/v1/bi/reports/inventory-*` 路由與 `BI.INVENTORY_REPORT.VIEW`；真實 SQL／HTTP 先紅（404）後綠 1/1、單元 5/5；同時修補 NU1903（Microsoft.Bcl.Cryptography 釘 10.0.16）。 |
+| WU-BI-002c5 | BI/SD | 銷售明細與按商品／客戶匯總 BI 受權 HTTP facade：三視圖只調 SD `ISalesReportSource` 既有讀取，BI＋SAL 雙權限、Swagger、真實 SQL／HTTP | P1 | TODO | 002a4、002a5d3 | 仿 002c2；BI.SALES_REPORT.VIEW＋SAL.REPORT.VIEW；跨視圖 sourceSetToken。 |
+| WU-BI-002c6 | BI | 採購／銷售／庫存報表凍結匯出（CSV，跟隨語言）：BI EXPORT＋VIEW＋owner VIEW，同一保存集合逐頁讀完，公式注入防護、超限 422 | P1 | TODO | 002c4、002c5 | BI-INV-FREEZE-008、BI-OPS 匯出情境；沿用 StatementCsv 模式（ADR-262）。 |
+| WU-BI-002c7 | BI | 採購／銷售／庫存報表前端頁面：篩選、分頁續讀、跨視圖切換、六狀態、三語亮暗、Playwright QA 與實際資料對帳 | P1 | TODO | 002c4～c6 | 需 myerp-ux-review 與 web-design-guidelines；如超過 90 分鐘按來源再拆。 |
 | WU-BI-003d | BI | 細化儀表板 KPI 的來源、截止、權限與完整測試情境 | P1 | DONE | BI-002d、FI／PUR／SD／INV 設計基線 | REQ_F4117.6.1～4、BR-BI-020～025、BI-KPI-001～017；純設計，現有首頁數字仍是示範值，無產品驗收。 |
 | WU-BI-003a | BI/FI/SD/INV | 先寫真實 SQL 紅燈，再交付 FI／SD／INV 四項 KPI owner 唯讀來源與已提交截止 | P1 | 已拆分 | 003d、FI-004a、SD-003a、INV-017、SQL 服務 | 2026-12-02 拆 003a1 首核持久證據、003a2 SD owner 讀取、003a3 FI 收入／AR、003a4 INV 低庫存；父項不計完成數。 |
 | WU-BI-003a1 | BI/SD | SD 訂單首次核准時間持久證據：同交易寫入、舊資料回填、不可改寫，先紅後綠驗證 | P1 | 部分完成（全量驗證 SKIP） | 003d、SD-003a | 2026-12-02T16:06:34+08:00：欄位／migration／兩條核准路徑與不可改寫 trigger 已落地；定向真實 SQL 11/11、Debug 建置 0 警告。全量期間可用記憶體降至 2.458 GiB 已停止；正式庫 migration、帶資料回填／Down-Up 與全量待 BI 收尾補驗，不得單獨挑補驗。 |
