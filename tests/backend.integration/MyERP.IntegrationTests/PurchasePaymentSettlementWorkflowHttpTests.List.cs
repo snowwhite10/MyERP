@@ -163,6 +163,49 @@ public sealed partial class PurchasePaymentSettlementWorkflowHttpTests
         Assert.True(paths.GetProperty(Root).TryGetProperty("get", out _));
     }
 
+    [Fact]
+    public async Task FI_AP_LIST_004_PaymentDetailShowsCommittedUnappliedAmountAndJournal()
+    {
+        // WU-FI-006c4（REQ_IO_A6.9.5）：付款明細 GET 與列表同源。Draft 的 unappliedAmount／journalId 皆 null；
+        // 零步驟過帳後未核銷＝全額 500、傳票＝SQL ap_payment_source.gl_journal_id；核銷 200 零步驟過帳後明細未核銷 300，
+        // 與列表同列及 SQL 一致；傳票不變。
+        var setup = await SetupAsync();
+        var draft = await CreatePaymentDraftAsync(setup, "DTL-DRAFT", 80m, "2026-11-12");
+        var posted = await PostPaymentAsync(setup, "DTL-POSTED", 500m);
+        var writer = await LoginAsync(setup.Company, [.. Writer, "AP.PAYMENT.VIEW"]);
+
+        var draftDetail = await ReadPaymentAsync(writer, draft);
+        Assert.Equal("Draft", draftDetail.GetProperty("status").GetString());
+        Assert.Equal(JsonValueKind.Null, draftDetail.GetProperty("unappliedAmount").ValueKind);
+        Assert.Equal(JsonValueKind.Null, draftDetail.GetProperty("journalId").ValueKind);
+
+        var journal = await SqlAsync<long>(
+            $"SELECT gl_journal_id AS [Value] FROM dbo.ap_payment_source WHERE company_id={setup.Company} AND source_id={posted}");
+        var detail = await ReadPaymentAsync(writer, posted);
+        Assert.Equal(("Posted", 500m, journal), (detail.GetProperty("status").GetString(),
+            detail.GetProperty("unappliedAmount").GetDecimal(), detail.GetProperty("journalId").GetInt64()));
+
+        var payable = await AddPayableAsync(setup, 300m);
+        var settlement = await CreateAsync(writer, posted, (payable, 200m));
+        Assert.Equal("Posted", (await SubmitAsync(writer, settlement, 1, HttpStatusCode.OK))
+            .GetProperty("status").GetString());
+        var after = await ReadPaymentAsync(writer, posted);
+        var row = (await ListAsync(writer, $"{PaymentRoot}?status=Posted")).GetProperty("items").EnumerateArray()
+            .Single(x => x.GetProperty("id").GetInt64() == posted);
+        var sqlUnapplied = await SqlAsync<decimal>(
+            $"SELECT unapplied_amount AS [Value] FROM dbo.ap_payment_source WHERE company_id={setup.Company} AND source_id={posted}");
+        Assert.Equal((300m, 300m, 300m), (after.GetProperty("unappliedAmount").GetDecimal(),
+            row.GetProperty("unappliedAmount").GetDecimal(), sqlUnapplied));
+        Assert.Equal(journal, after.GetProperty("journalId").GetInt64());
+    }
+
+    private static async Task<JsonElement> ReadPaymentAsync(HttpClient client, long id)
+    {
+        using var response = await client.GetAsync($"{PaymentRoot}/{id}", Ct);
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        return await response.Content.ReadFromJsonAsync<JsonElement>(Ct);
+    }
+
     private static async Task<JsonElement> ListAsync(HttpClient client, string url)
     {
         using var response = await client.GetAsync(url, Ct);

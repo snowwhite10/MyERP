@@ -22,6 +22,8 @@ export interface PurchasePaymentDetail {
   id: number; documentNo: string; supplierId: number; supplierCode: string | null; supplierName: string | null;
   bankAccountId: number; bankAccountCode: string | null; bankAccountName: string | null; bankReference: string;
   businessDate: string; currency: string; amount: string; remark: string | null; status: PurchasePaymentStatus; version: number;
+  /** Committed unapplied amount and payment journal (same source as the list); null until Posted. */
+  unappliedAmount: string | null; journalId: number | null;
 }
 export interface PurchasePaymentDraft { supplierId: number; bankAccountId: number; bankReference: string; businessDate: string;
   amount: string; remark: string | null; }

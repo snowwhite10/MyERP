@@ -21,7 +21,7 @@ const row = (status = 'Draft', over: object = {}) => ({ id: 7, documentNo: 'PP20
   bankAccountId: 9, bankAccountCode: 'BANK', bankAccountName: 'Main bank', bankReference: 'WD-7', status, version: 1, journalId: null, ...over });
 const list = (rows: object[] = [row()]) => JSON.stringify({ items: rows, totalCount: rows.length, page: 1, pageSize: 20 })
   .replace('"EXACT_AMOUNT"', '999999999999999.9999');
-const detail = (status = 'Draft', version = 1) => ({ ...row(status), amount: '1200.5000', version, remark: null });
+const detail = (status = 'Draft', version = 1, over: object = {}) => ({ ...row(status, over), amount: '1200.5000', version, remark: null });
 const account = (code: string, name: string | null = 'x') => ({ code, name, isActive: true, isPostable: true });
 const configuredMap = { configured: true, version: 1, unappliedPaymentAccount: account('1191'), payableAccount: account('2101'),
   purchaseInvoicePayableAccountCode: '2101', warnings: [] };
@@ -188,6 +188,23 @@ describe('FI-PP-UI purchase payment list and editor (6.7–6.9)', () => {
     expect(text).toContain('Accounts payable is unchanged');
     expect(by('fi-pp-edit')).toBeNull();
     expect(by('fi-pp-withdraw')).toBeNull();
+  });
+
+  it('FI-PP-UI-015 detail shows "Not posted" and no journal before posting; once Posted, the committed unapplied amount and journal', () => {
+    granted.add('AP.PAYMENT.SUBMIT');
+    const { fixture, http, by, openEditor, refresh } = create();
+    openEditor(7, detail());
+    expect(by('fi-pp-saved-unapplied')?.textContent).toContain('Not posted');
+    expect(by('fi-pp-saved-journal')?.textContent?.trim()).toBe('—');
+    by('fi-pp-submit')!.click();
+    http.expectOne(`${API}/7/submit`).flush({ id: 7, documentNo: 'PP2026120007', status: 'Posted', version: 3 });
+    refresh();
+    http.expectOne(`${API}/7`).flush(JSON.stringify(detail('Posted', 3, { unappliedAmount: 'EXACT', journalId: 55 }))
+      .replace('"EXACT"', '300.0001'));
+    fixture.detectChanges();
+    expect(by('fi-pp-saved-unapplied')?.textContent).toContain('300.0001 TWD');
+    expect(by('fi-pp-saved-unapplied')?.textContent).not.toContain('Not posted');
+    expect(by('fi-pp-saved-journal')?.textContent).toContain('#55');
   });
 
   it('FI-PP-UI-012 409 on update keeps input, names the conflict and offers reload; duplicate reference marks the field', () => {

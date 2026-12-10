@@ -3236,6 +3236,7 @@ SYS caller 檢查點（2026-12-09T07:22:04+08:00）：送審／撤回入口及�
 | FI-AP-LIST-001 | 正常／端到端 | 付款甲 500 零步驟 Posted、付款乙 80 Draft；核銷 350（兩應付 300→100、200→50）一步流程核准 Posted；付款列表（supplierId、sort=amount）：甲未核銷 150、傳票＝`ap_payment_source`、S1／BANK1／銀行參考／TWD；乙未核銷與傳票 null；unappliedOnly 只回甲；核銷列表（paymentId）：Posted、付款單號、總額 350、2 行、傳票＝`ap_payment_settlement`；列表與明細的未核銷、單號一致；應付未清合計 150 | I | REQ_F4116.3.1、6.1 | 先紅（405）後綠 |
 | FI-AP-LIST-002 | 邊界／篩選／分頁／軟刪除 | 預設 businessDate 降冪；keyword（不分大小寫）、from/to 含當日、status＋bankAccountId；pageSize=1 第 2 頁（總數 3）；已軟刪付款與核銷不列出；核銷依 status＋keyword；400 逐欄 supplierId／bankAccountId／to／keyword（51 字）、核銷 paymentId／supplierId；未知 status 400；不支援排序 400 | I | REQ_F4116.3.1、6.1 | 先紅後綠 |
 | FI-AP-LIST-003 | 權限 | 匿名 401；無 AP.PAYMENT.VIEW 讀付款列表 403；無 AP.SETTLEMENT.VIEW 讀核銷列表 403；他公司使用者 0 筆；OpenAPI 公開兩個列表 GET | I | REQ_F4116.3.1、6.1 | 先紅後綠 |
+| FI-AP-LIST-004 | 正常／狀態 | 付款明細 GET：Draft 的 unappliedAmount／journalId 為 null；零步驟過帳後未核銷 500、傳票＝SQL ap_payment_source.gl_journal_id；核銷 200 過帳後明細未核銷 300＝列表＝SQL、傳票不變（WU-FI-006c4） | I | REQ_IO_A6.9.5 | 先紅後綠 |
 | FI-AP-LIST-004 | 重複與衝突／狀態 | 唯讀，無版本衝突；各狀態以 status 篩選覆蓋（Draft／Posted），Pending／Rejected 由 FI-AP-SETTLE-WF 狀態轉換覆蓋 | — | REQ_F4116.3.1 | 不適用（唯讀） |
 | FI-AP-LIST-005 | 部分結果／檔案 | 列表無批次或檔案；0 筆回空頁（他公司） | I | REQ_F4116.3.1 | 由 003 覆蓋 |
 | FI-AP-LIST-006 | 錯誤（前端） | 空狀態、400／403／500 畫面提示 | E | REQ_F4116.3.1、6.1 | 006c |
@@ -3258,9 +3259,10 @@ SYS caller 檢查點（2026-12-09T07:22:04+08:00）：送審／撤回入口及�
 | FI-PP-UI-012 | 重複與衝突 | 參考重複 409 標在欄位、版本 409 保留輸入並提供重新載入、離開前提示未儲存 | U | REQ_IO_A6.9.2 | 通過 |
 | FI-PP-UI-013 | 錯誤 | 400 標記並聚焦欄位；MD.SUPPLIER 422 具名 | U | REQ_IO_A6.8.4 | 通過 |
 | FI-PP-UI-014 | 狀態 | 刪除確認後列表不再有該筆並以單號確認；Pending 隱藏修改與刪除並說明原因 | U | REQ_IO_A6.9.4 | 通過 |
+| FI-PP-UI-015 | 狀態 | 明細過帳前未核銷顯示「尚未過帳」、傳票「—」；送審零步驟過帳後重讀明細顯示精確未核銷 300.0001 TWD 與 #55（WU-FI-006c4） | U | REQ_IO_A6.9.5 | 先紅後綠 |
 | FI-PAY-MAP-UI-001～016 | 綜合 | 6.34 與 6.25 同一套情境：已保存科目、未設定、唯讀、不可用、建立／修改／未變更、空白／過長／相同科目、422 逐欄、409 重讀、400／500／403、讀取失敗、切換公司、還原、與採購發票應付科目不同警告、字眼不出現收款／應收 | U | REQ_F4116.3.8 | 通過 |
 | FI-PP-UI-101 | 正常／空／錯誤 | 模擬 E2E：列表精確金額、未核銷 vs 尚未過帳、付款科目警告、unappliedOnly 寫入 URL 與請求、空、500 traceId 與重試；三語亮暗截圖 | E | REQ_IO_A6.7.* | 通過 |
-| FI-PP-UI-102 | 正常／錯誤／狀態 | 模擬 E2E：驗證錯誤不寫入；建立後畫面金額＝模擬伺服器保存值；送審 422 映射缺失狀態仍草稿；零步驟過帳提示與列表未核銷、傳票一致 | E | REQ_IO_A6.8–6.9 | 通過 |
+| FI-PP-UI-102 | 正常／錯誤／狀態 | 模擬 E2E：驗證錯誤不寫入；建立後畫面金額＝模擬伺服器保存值；明細草稿未核銷「尚未過帳」、傳票「—」；送審 422 映射缺失狀態仍草稿；零步驟過帳提示與列表、明細的未核銷、傳票一致（006c4） | E | REQ_IO_A6.8–6.9 | 通過 |
 | FI-PAY-MAP-UI-101 | 正常 | 模擬 E2E：未設定、已保存與應付科目不同警告，三語亮暗截圖 | E | REQ_IO_A6.34.* | 通過 |
 
 部分結果／檔案：不適用（單筆寫入，無批次或匯入）。跨公司：切換公司清除篩選與明細（沿用 6.10 行為，FI-PAY-MAP-UI-012 覆蓋地圖頁）；伺服器端公司隔離由 FI-AP-LIST-003 覆蓋。真實 API／SQL 對帳屬 006c3。

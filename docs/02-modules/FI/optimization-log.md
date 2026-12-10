@@ -1656,3 +1656,11 @@ GL 版本來源介面只接受公司 ID，資產映射卻按公司與類別保�
 - **Verification:** page spec 25/25, frontend full 190 files / 1616 tests, production build, mock E2E other payment list + editor 7/7 (new FI-OP-UI-109). Backend unchanged, so the backend full suite was not rerun.
 - **UX:** behaviour-only change (no new text, layout or colour); existing 6.10/6.11 screenshots still represent the screens. The confirm uses the existing `fi.otherPayment.discard` wording in all three languages.
 - **Still open:** a shared list-URL/editor-slot helper for the near-identical other collection and other payment pages (now behaviourally aligned) — low priority, not scheduled.
+
+## 2026-12-10T15:36:10+08:00 WU-FI-006c4 — payment detail unapplied amount and journal
+
+- **Problem:** 6.9 detail had no unapplied amount or journal (006c1 P3); the user had to return to the list to see how much remained for write-off.
+- **Change:** `PurchasePaymentDraftDetail` gains init-only `UnappliedAmount`/`JournalId`, read from `ap_payment_source` only when the payment is Posted (same source as the list; Create/Replace responses stay null). Editor summary shows both, "Not posted"/"—" otherwise; existing i18n keys reused.
+- **Red first:** FI-AP-LIST-004 (property missing), FI-PP-UI-015 (no field) — then green.
+- **Verification:** backend PurchasePayment* 44/44 (real SQL/HTTP), frontend full 190 files / 1617 tests, mock E2E finance-purchase-payment 3/3 (production build) with detail assertions; 6.8-created / 6.9-posted light zh-Hant and dark en re-captured, UX no P1/P2.
+- **Review:** extra query is one indexed lookup per detail read and skipped before Posted; no further change.

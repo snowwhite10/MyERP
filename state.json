@@ -4,9 +4,9 @@
     "status":  "IN_PROGRESS",
     "phase":  "P1",
     "currentModule":  "FI",
-    "currentWorkUnit":  "WU-FI-006c4",
-    "lastCompletedWorkUnit":  "WU-P0-ALERT-LIGHT",
-    "nextAction":  "第一期衝刺：按 backlog 收窄表次序。WU-P0-ALERT-LIGHT 已完成（ng-zorro-light.less 覆蓋 success／info 提示底色與邊框；E2E expectClearLightAlert；在 feature/fi-purchase-payment-draft）。下一項 P3 WU-FI-006c4：付款明細 6.9 顯示未核銷金額與總帳傳票（後端明細 DTO 加 unappliedAmount／journalId，先寫整合／單元測試，前端明細顯示，重截 6.9-posted），之後 006c5。合併 main 仍被既有後端全量 8 項失敗阻擋（BI SD 七項同一根因：sal_report_movement_row.currency 缺 GROUP BY；FI_STMT_024 deferred）；修好且全量通過後才合併並刪分支。",
+    "currentWorkUnit":  "WU-FI-006c5",
+    "lastCompletedWorkUnit":  "WU-FI-006c4",
+    "nextAction":  "第一期衝刺：按 backlog 收窄表次序。WU-FI-006c4 已完成（付款明細 GET 加 unappliedAmount／journalId，明細顯示未核銷與傳票；FI-AP-LIST-004、FI-PP-UI-015；在 feature/fi-purchase-payment-draft）。下一項 P3 WU-FI-006c5：付款核銷 6.16 修改頁顯示已存行的過帳日期與採購發票（核銷明細 API 行需加欄位，先寫整合／單元測試）；6.15 篩選、分頁、排序與開啟明細寫入 URL（同 6.7）；6.15 窄欄表頭逐字換行。合併 main 仍被既有後端全量 8 項失敗阻擋（BI SD 七項同一根因：sal_report_movement_row.currency 缺 GROUP BY；FI_STMT_024 deferred）；修好且全量通過後才合併並刪分支（合併前的後端全量也會覆蓋 006c4 的明細欄位變更）。",
     "modules":  {
                     "SYS":  "DONE",
                     "MD":  "DONE",
@@ -31,6 +31,7 @@
                    },
     "workUnitAttempts":  {
                              "WU-FI-006c3":  0,
+                             "WU-FI-006c4":  0,
                              "WU-SD-001":  3,
                              "WU-P0-015":  3,
                              "WU-PUR-005e3":  3,
@@ -428,5 +429,5 @@
                      "consecutiveRoundsWithoutIdea":  0
                  },
     "lastSuccessfulPush":  "2026-12-10T15:24:11+08:00",
-    "updatedAt":  "2026-12-10T15:23:22+08:00"
+    "updatedAt":  "2026-12-10T15:36:10+08:00"
 }

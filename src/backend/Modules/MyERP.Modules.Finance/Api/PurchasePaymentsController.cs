@@ -31,6 +31,8 @@ public sealed class PurchasePaymentsController(PurchasePaymentQueryService queri
         CancellationToken token) => queries.ListPaymentsAsync(request, token);
 
     /// <summary>Read a current-company payment; deleted and other-company IDs return 404.</summary>
+    /// <remarks><c>unappliedAmount</c> (committed amount not yet written off) and <c>journalId</c> (payment posting
+    /// journal) come from the same posting source as the list and are null until Posted.</remarks>
     [HttpGet("{id:long}")]
     [RequirePermission(PurchasePaymentDraftService.ViewPermission)]
     [ProducesResponseType<PurchasePaymentDraftDetail>(StatusCodes.Status200OK)]

@@ -124,7 +124,7 @@ No route or C# interface is implemented here. Proposed FI Contracts operations `
 | Method | Proposed route | Permission | Purpose |
 |---|---|---|---|
 | GET | `/api/v1/ap/purchase-payments` | `AP.PAYMENT.VIEW` | Paged current-company list (deleted excluded). Filters `status`, `supplierId`, `bankAccountId`, `from`/`to` (inclusive), `unappliedOnly` (Posted with unapplied > 0), `keyword` (≤50; number or bank reference); sort one of `businessDate` (default desc), `documentNo`, `amount`. Rows carry supplier/fund labels, `unappliedAmount` and `journalId` (null until Posted). 400 lists every bad filter. BR-FI-173. (WU-FI-006b3) |
-| GET | `/api/v1/ap/purchase-payments/{id}` | `AP.PAYMENT.VIEW` | Saved payment, allocations, unapplied balance and journal. |
+| GET | `/api/v1/ap/purchase-payments/{id}` | `AP.PAYMENT.VIEW` | Saved payment with `unappliedAmount` (committed amount not yet written off) and `journalId` (payment posting journal), both from `ap_payment_source` and null until Posted (WU-FI-006c4). |
 | POST | `/api/v1/ap/purchase-payments` | `AP.PAYMENT.CREATE` | Save Draft; no GL or AP change. |
 | PUT | `/api/v1/ap/purchase-payments/{id}` | `AP.PAYMENT.EDIT` | Versioned Draft/Rejected edit. |
 | POST | `/api/v1/ap/purchase-payments/{id}/submit` | `AP.PAYMENT.SUBMIT` | Body `{version}`. Draft/Rejected → SYS `AP.PAYMENT`; returns `{id, documentNo, status, version, approval, posting}`: Pending with `posting=null`, or Posted with the posting receipt (journal, amount, unappliedAmount) on a zero-step workflow. 404/409/422 as BR-FI-171; posting rejections keep `FI.PURCHASE_PAYMENT_POSTING.*`. (WU-FI-006b1) |

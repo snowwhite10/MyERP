@@ -84,7 +84,8 @@ test('FI-PP-UI-102 create, validation, 422 posting rejection, zero-step posting 
   const detail = () => ({ id: 7, documentNo: 'PP2026120007', supplierId: 3, supplierCode: 'SUP1', supplierName: 'Acme Parts',
     bankAccountId: 9, bankAccountCode: 'BANK', bankAccountName: 'Main bank', bankReference: saved?.['bankReference'],
     businessDate: saved?.['businessDate'], currency: 'TWD', amount: saved?.['amount'], remark: saved?.['remark'],
-    status: saved?.['status'], version });
+    status: saved?.['status'], version, unappliedAmount: saved?.['status'] === 'Posted' ? saved['amount'] : null,
+    journalId: saved?.['status'] === 'Posted' ? 55 : null });
   await page.route('**/api/v1/gl/purchase-payment-account-map', route => route.fulfill({ json: configuredMap }));
   await page.route('**/api/v1/md/suppliers**', route => route.fulfill({ json: { items: [
     { id: 3, code: 'SUP1', name: 'Acme Parts', categoryId: null, isActive: true, version: 1, reviewStatus: 'Approved' },
@@ -94,8 +95,7 @@ test('FI-PP-UI-102 create, validation, 422 posting rejection, zero-step posting 
   await page.route('**/api/v1/ap/purchase-payments**', async route => {
     const request = route.request(); const url = new URL(request.url()); const method = request.method();
     if (method === 'GET' && url.pathname.endsWith('/purchase-payments')) {
-      const items = saved ? [{ ...detail(), unappliedAmount: saved['status'] === 'Posted' ? saved['amount'] : null,
-        journalId: saved['status'] === 'Posted' ? 55 : null }] : [];
+      const items = saved ? [detail()] : [];
       return route.fulfill({ json: { items, totalCount: items.length, page: 1, pageSize: 20 } });
     }
     if (method === 'GET') return route.fulfill({ json: detail() });
@@ -130,6 +130,8 @@ test('FI-PP-UI-102 create, validation, 422 posting rejection, zero-step posting 
   expect(saved).toMatchObject({ supplierId: 3, bankAccountId: 9, bankReference: 'WD-7', amount: '999999999999999.9999' });
   await expect(page.getByTestId('fi-pp-saved-amount')).toContainText('999,999,999,999,999.9999 TWD');
   await expect(page.getByTestId('fi-pp-row-7')).toContainText('尚未過帳');
+  await expect(page.getByTestId('fi-pp-saved-unapplied')).toContainText('尚未過帳');
+  await expect(page.getByTestId('fi-pp-saved-journal')).toHaveText('—');
   await capture(page, '6.8-created-light-zh-Hant');
   await page.getByTestId('fi-pp-submit').click();
   await expect(page.getByTestId('fi-pp-write-error')).toContainText('尚未設定付款科目，沒有過帳');
@@ -142,6 +144,8 @@ test('FI-PP-UI-102 create, validation, 422 posting rejection, zero-step posting 
   await expect(page.getByTestId('fi-pp-saved-status')).toContainText('已過帳');
   await expect(page.getByTestId('fi-pp-unapplied-7')).toContainText('999,999,999,999,999.9999 TWD');
   await expect(page.getByTestId('fi-pp-row-7')).toContainText('#55');
+  await expect(page.getByTestId('fi-pp-saved-unapplied')).toContainText('999,999,999,999,999.9999 TWD');
+  await expect(page.getByTestId('fi-pp-saved-journal')).toHaveText('#55');
   await expect(page.getByTestId('fi-pp-edit')).toHaveCount(0);
   await capture(page, '6.9-posted-light-zh-Hant');
   await chooseLanguage(page, 'en');

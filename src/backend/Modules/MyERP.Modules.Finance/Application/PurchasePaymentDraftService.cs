@@ -20,7 +20,14 @@ public sealed record PurchasePaymentDraftInput(long SupplierId, long BankAccount
 public sealed record PurchasePaymentDraftDetail(long Id, string DocumentNo, long SupplierId, string? SupplierCode,
     string? SupplierName, long BankAccountId, string? BankAccountCode, string? BankAccountName,
     string BankReference, DateOnly BusinessDate, string Currency, decimal Amount, string? Remark,
-    PurchasePaymentDocumentStatus Status, int Version);
+    PurchasePaymentDocumentStatus Status, int Version)
+{
+    /// <summary>Committed unapplied amount from the posting source; null until Posted (same source as the list).</summary>
+    public decimal? UnappliedAmount { get; init; }
+
+    /// <summary>Payment posting GL journal; null until Posted.</summary>
+    public long? JournalId { get; init; }
+}
 
 public static class PurchasePaymentDraftErrors
 {
@@ -232,8 +239,17 @@ public sealed class PurchasePaymentDraftService(MyErpDbContext db, ICurrentCompa
             ?? throw new NotFoundException(PurchasePaymentDraftErrors.NotFound, "Purchase payment", id);
         var supplier = (await supplierOptions.SavedAsync([row.SupplierId], token)).SingleOrDefault();
         var fund = await funds.FindByIdAsync(row.BankAccountId, token);
+        var source = row.Status == PurchasePaymentDocumentStatus.Posted
+            ? await db.Set<PurchasePaymentSource>().AsNoTracking()
+                .Where(p => p.SourceType == PurchasePaymentSource.PaymentType && p.SourceId == row.Id)
+                .Select(p => new { p.UnappliedAmount, p.GlJournalId }).FirstOrDefaultAsync(token)
+            : null;
         return new(row.Id, row.DocumentNo, row.SupplierId, supplier?.Code, supplier?.Name,
             row.BankAccountId, fund?.Code, fund?.Name, row.BankReference, row.BusinessDate, row.Currency,
-            row.Amount, row.Remark, row.Status, row.Version);
+            row.Amount, row.Remark, row.Status, row.Version)
+        {
+            UnappliedAmount = source?.UnappliedAmount,
+            JournalId = source?.GlJournalId,
+        };
     }
 }
