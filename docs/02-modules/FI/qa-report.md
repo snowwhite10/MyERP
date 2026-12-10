@@ -83,7 +83,7 @@ Four interfaces (list 6.10, create 6.11, edit/detail 6.12, GL expense account ma
 | 4 | 6.12-duplicate-reference-* | B4/B5 | Duplicate reference 409 offered "重新載入付款" (would discard the typed values) and did not point at the field | P2 | Fixed: no reload button for input errors; reason under the reference field, field focused and aria-invalid (FI-OP-UI-021) |
 | 5 | 6.12-stale-version-* | E2 | "重新載入付款" stretched the full editor width | P3 | Fixed: normal-width button (FI-OP-UI-021, 108 width check) |
 | 6 | 6.11-create-* | E2 | Single inputs were stretched to the height of the taller category/fund cell | P3 | Fixed: `align-content:start` on field containers |
-| 7 | 6.11-saved-light, 6.12-*-light | E1 | Success alerts in light mode use a muted grey-green background (shared ng-zorro light theme, all modules); text remains readable | P3 | Backlog WU-P0-ALERT-LIGHT |
+| 7 | 6.11-saved-light, 6.12-*-light | E1 | Success alerts in light mode use a muted grey-green background (shared ng-zorro light theme, all modules); text remains readable | P3 | Fixed 2026-12-10T15:23:22+08:00 WU-P0-ALERT-LIGHT: light success/info alerts now use #edf7ef/#a9d5b5 and #eef4fb/#b3cbe6; E2E expectClearLightAlert (FI-OP-UI-107/108); screenshots retaken |
 | 8 | 6.10 | — | Filters, page and sort not in the URL | P3 | Backlog WU-FI-008c5 (existing) |
 
 ### Not reviewed
@@ -113,7 +113,7 @@ Four interfaces (list 6.4, create 6.5, edit/detail 6.6, GL income account map 6.
 |---|---|---|---|---|---|
 | 1 | 6.6-duplicate-reference-*, 6.5-real-duplicate-reference-* (and 6.12-duplicate-reference-*) | A6/B4 | Duplicate deposit / withdrawal reference 409 showed the same sentence twice: in the header error and under the reference field | P3 | Fixed in both other collections and other payments: the reason only appears beside the field (focused, aria-invalid). Unit FI-OC-UI-011 / FI-OP-UI-007 (red, then green), mock E2E FI-OC-UI-104 / FI-OP-UI-108 and real API FI-OC-REAL-005 assert the header error count is 0 |
 | 2 | 6.5-validation-light, 6.6-duplicate-reference-light | E1 | The focused invalid field shows the blue focus ring rather than the red invalid border (the red message below is still shown; dark shots, unfocused, show red) | P3 | Fixed 2026-12-10T15:13:39+08:00 WU-P0-INVALID-FOCUS: shared styles keep the red border with a red focus ring (light/dark), native selects and dates also red; E2E expectErrorFocus in FI-OC-UI-103/104, FI-OP-UI-107/108, UI-ERRFOCUS-E01/E02 |
-| 3 | 6.5-saved-light-*, 6.6-submitted-*-light | E1 | Light success alert uses the muted grey-green background | P3 | Existing backlog WU-P0-ALERT-LIGHT |
+| 3 | 6.5-saved-light-*, 6.6-submitted-*-light | E1 | Light success alert uses the muted grey-green background | P3 | Fixed 2026-12-10T15:23:22+08:00 WU-P0-ALERT-LIGHT (shared light theme); 6.5-saved-light-*, 6.6-*-light retaken |
 | 4 | 6.4 | — | Filters, page, sort and open collection not in the URL | P3 | Fixed in WU-FI-007c5 (2026-12-10T14:53:34+08:00): filters, page, sort, `collection=<id>` and `map=1` in the URL; FI-OC-UI-030–038, mock E2E FI-OC-UI-105/106; screenshots `6.4-url-restored-*`, `6.4-collection-open-*` reviewed (no P1/P2) |
 
 Notices follow the result (A5): zero-step submit says "已核准並過帳" with the journal number, one-step submit says it is waiting for approval; delete shows the document number and that the reference is released; map unchanged is a warning, not success; 500 shows the traceId and keeps input. Three languages complete; no layout breaks in either theme.

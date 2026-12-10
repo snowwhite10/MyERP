@@ -1,6 +1,6 @@
 import { mkdir } from 'node:fs/promises';
 import { chooseLanguage, chooseTheme, expect, test } from '../support/fixtures';
-import { expectErrorBorder, expectErrorFocus } from '../support/contrast';
+import { expectClearLightAlert, expectErrorBorder, expectErrorFocus } from '../support/contrast';
 
 const PATH = '/ap/other-payments';
 const DIRECTORY = '../../tests/qa/FI/screenshots';
@@ -93,6 +93,7 @@ test('FI-OP-UI-107 creates, edits, submits, withdraws, deletes and reports uncha
   await expect(page.getByTestId('fi-op-row-7')).toContainText('12.34 TWD');
   await expect(page.getByTestId('fi-op-editor')).toContainText('Electricity');
   expect(saved?.['status']).toBe('Draft');
+  await expectClearLightAlert(page.getByTestId('fi-op-notice'), 'success');
   await page.screenshot({ path: `${DIRECTORY}/6.11-saved-light-zh-Hant.png`, fullPage: true });
   await chooseTheme(page, 'dark');
   await page.screenshot({ path: `${DIRECTORY}/6.11-saved-dark-zh-Hant.png`, fullPage: true });
@@ -142,6 +143,9 @@ test('FI-OP-UI-107 creates, edits, submits, withdraws, deletes and reports uncha
   await chooseLanguage(page, 'en');
   await expect(page.getByTestId('fi-op-map-notice')).toContainText('No account mapping changed');
   await page.screenshot({ path: `${DIRECTORY}/6.32-unchanged-dark-en.png`, fullPage: true });
+  await chooseTheme(page, 'light');
+  await expectClearLightAlert(page.getByTestId('fi-op-map-notice'), 'warning');
+  await page.screenshot({ path: `${DIRECTORY}/6.32-unchanged-light-en.png`, fullPage: true });
 });
 
 test('FI-OP-UI-108 notices follow the saved result: duplicate reference, stale version, pending, posted, withdrawn, deleted', async ({ page, pageErrors }) => {
@@ -230,6 +234,7 @@ test('FI-OP-UI-108 notices follow the saved result: duplicate reference, stale v
   await page.getByTestId('fi-op-submit').click();
   await expect(page.getByTestId('fi-op-notice')).toContainText('OP2026110008 已送審，正在等待審批，尚未過帳');
   await expect(page.getByTestId('fi-op-row-8')).toContainText('待審批');
+  await expectClearLightAlert(page.getByTestId('fi-op-notice'), 'success');
   await shot('6.12-submitted-pending');
   await page.getByTestId('fi-op-withdraw').click();
   await expect(page.getByTestId('fi-op-notice')).toContainText('OP2026110008 已撤回，回到草稿');
