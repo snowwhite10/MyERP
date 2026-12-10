@@ -435,3 +435,14 @@ The web interface review found no new P1/P2 issue in the reviewed states. The da
 | UX P3 (not fixed): by-product/by-client tables are wide (22 numeric columns); full-page screenshots widen with the horizontal scroll area. | Nine amounts + counts per row is the SD contract. | Kept horizontal scroll with grouped two-row headers. | Same as purchase page; readable in light/dark. |
 | P3 (not fixed): empty state message appears both above and inside the table. | Shared pattern with c7a and statement pages. | Left as is. | — |
 | Possible shared base with c7a not extracted. | Two pages differ in amount model (one triple vs. three triples) and source counts. | Deferred until c7c, when three instances show the real common part. | No premature abstraction. |
+
+## WU-BI-002c7c inventory report page (2026-12-11T05:53:50+08:00)
+
+| Finding | Cause | Change | Effect |
+|---|---|---|---|
+| INV rows carry only item/warehouse/location IDs. | INV owner contract (ADR-263) has no names. | Display-only lookup from INV selection options (INV.REPORT.VIEW is allowed there): items/warehouses once per company, locations only for warehouses that appear with a location; failure keeps `#id` and shows a note. | No extra BI/INV API; quantities never depend on names. |
+| `InventorySelectionOptionsService.choose()` uses `inv.selection.*` titles, which are not loaded on BI routes (inv i18n scope). | Scope guard loads inv.json only under /inv. | Page opens `ErpDialogService.select` with `layout.inventoryReport.chooseTitle.*` keys and the INV loaders. | Picker titles translated on /bi. |
+| UX P3: detail table wrapped item names and the quantity header at 1100px. | 9 columns. | Detail view scroll width 1400px. | One line per row in the refreshed screenshots. |
+| UX P3 (not fixed): empty message above and inside the table. | Shared pattern with c7a/c7b. | Left for consistency. | — |
+| web-design-guidelines (rules as applied in c7a/c7b; no fetch tool in this unattended run): labelled inputs, aria-pressed views, aria-live alerts, `translate="no"` on codes/names, tabular-nums, "…" in loading labels, disabled location picker with aria-describedby reason. | — | No findings. | — |
+| Shared base for the three report pages not extracted. | The token protocol (clear/load/rerun/switch/next/previous/fail) is now repeated in three pages, but criteria, export check and 422 codes differ. | Recorded as backlog WU-BI-002c7d (P3 refactor under the 42 existing unit tests). | Keeps this unit to one page; no change to c7a/c7b. |

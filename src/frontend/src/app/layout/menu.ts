@@ -27,6 +27,8 @@ export const MAIN_MENU: readonly MenuItem[] = [
     permission: 'BI.PURCHASE_REPORT.VIEW', testId: 'layout-menu-bi-purchase-report' },
   { labelKey: 'layout.menu.salesReport', icon: 'account-book', route: '/bi/sales-report',
     permission: 'BI.SALES_REPORT.VIEW', testId: 'layout-menu-bi-sales-report' },
+  { labelKey: 'layout.menu.inventoryReport', icon: 'account-book', route: '/bi/inventory-report',
+    permission: 'BI.INVENTORY_REPORT.VIEW', testId: 'layout-menu-bi-inventory-report' },
   { labelKey: 'layout.menu.sales', icon: 'shopping-cart', testId: 'layout-menu-sal', children: [
     { labelKey: 'layout.menu.salesQuotations', route: '/sal/quotations',
       permission: 'SAL.QUOTATION.VIEW', testId: 'layout-menu-sal-quotations' },

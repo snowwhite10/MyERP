@@ -74,6 +74,13 @@ export const routes: Routes = [
         loadComponent: () => import('./pages/bi/sales-report.page').then((m) => m.SalesReportPage),
       },
       {
+        // WU-BI-002c7c：庫存報表需 BI VIEW 與 INV.REPORT.VIEW 兩者（後端每頁重查）
+        path: 'bi/inventory-report',
+        title: 'MyERP',
+        canActivate: [permissionGuard('BI.INVENTORY_REPORT.VIEW'), permissionGuard('INV.REPORT.VIEW')],
+        loadComponent: () => import('./pages/bi/inventory-report.page').then((m) => m.InventoryReportPage),
+      },
+      {
         path: 'sys',
         canActivate: [i18nScopeGuard('sys')],
         loadChildren: () => import('./modules/sys/sys.routes'),

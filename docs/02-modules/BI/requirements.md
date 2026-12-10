@@ -134,3 +134,5 @@ Change record: 2026-12-11T01:58:53+08:00 WU-BI-002c6c (ADR-269) adds frozen CSV 
 Change record: 2026-12-11T02:14:25+08:00 WU-BI-002c7a delivers the REQ_F4117.1.2–4 page at `/bi/purchase-report` (interfaces 7.2–7.4, REQ_IO_A7.2.1–8, BI-PUR-UI-001～016). Requirement wording and versions unchanged. Sales (c7b) and inventory (c7c) pages follow.
 
 Change record: 2026-12-11T05:39:55+08:00 WU-BI-002c7b delivers the REQ_F4117.2.2–4 page at `/bi/sales-report` (interfaces 7.6–7.8, REQ_IO_A7.6.1–8, BI-SD-UI-001～016). Requirement wording and versions unchanged. Summary-view content acceptance against real SD data waits for the SD currency GROUP BY fix (sprint order 6); inventory (c7c) follows.
+
+Change record: 2026-12-11T05:53:50+08:00 WU-BI-002c7c delivers the REQ_F4117.4.1–3 page at `/bi/inventory-report` (interfaces 7.14–7.16, REQ_IO_A7.14.1–8, BI-INV-UI-001～016). Requirement wording and versions unchanged. Item/warehouse/location names are display-only lookups from INV selection options; IDs remain the saved facts.

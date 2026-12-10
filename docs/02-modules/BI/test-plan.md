@@ -616,3 +616,28 @@ Scenario categories (myerp-test-scenarios): normal, boundary, conflict, partial,
 | BI-SD-UI-014 | Boundary | Decimal text parsing beyond double precision, file name, total rows per view, export row check helpers. | U | DONE |
 | BI-SD-UI-015 | State | Not applicable: read-only report has no draft/approve/post actions. | - | N/A |
 | BI-SD-UI-016 | Real data | Real-API Playwright (screen ↔ saved SD rows); summary views blocked by SD currency GROUP BY defect (sprint order 6, with BI-SD-EXP-012). | E | TODO (order 6) |
+
+## WU-BI-002c7c Inventory report page (interfaces 7.14–7.16, 2026-12-11T05:53:50+08:00)
+
+Scenario categories (myerp-test-scenarios): normal, boundary, conflict, partial, permission, state, relation, error, file. Unit `src/frontend/src/app/pages/bi/inventory-report.page.spec.ts` 14/14; mocked Playwright `tests/e2e/specs/bi-inventory-report.spec.ts` 2/2 (BI-INV-UI-E2E-001／002) with screenshots `tests/qa/BI/screenshots/7.14-*` (16, viewed).
+
+| ID | Category | Scenario | Level | Status |
+|---|---|---|---|---|
+| BI-INV-UI-001 | Normal | Fresh capture (balance view) shows period, cutoff, opening/movement/in/out counts, keys with negative count; MD names; exact base-unit quantities beyond double precision; negative closing in error colour with label; no-location "—"; inactive/unknown item shows `#id`; locations loaded only for warehouses with a location row. | U,E | DONE |
+| BI-INV-UI-002 | Boundary | Empty dates, > 366 days, through < from: inline reason, no request. | U,E | DONE |
+| BI-INV-UI-003 | Relation | Switching view reopens the same saved set with `sourceSetToken`; transfer legs both shown; source type and direction translated; names load once per company. | U,E | DONE |
+| BI-INV-UI-004 | Boundary | Next follows the view `nextToken`; Previous rereads stored token or page 1 with `sourceSetToken`; never a fresh capture. | U | DONE |
+| BI-INV-UI-005 | File | Export downloads only when data rows = `X-Export-Row-Count` (no total row, ADR-269); file name `<view>-<from>-<through>.csv`. | U,E | DONE |
+| BI-INV-UI-006 | File | Extra (total) row or missing count header rejected; nothing downloaded. | U | DONE |
+| BI-INV-UI-007 | Permission | Without `BI.INVENTORY_REPORT.EXPORT` the button is disabled with a visible reason; route guard needs BI and INV VIEW. | U | DONE |
+| BI-INV-UI-008 | Conflict | 409 `INV.REPORT.MANIFEST_EXPIRED` hides the old page; "Run again" captures fresh with the same criteria. | U,E | DONE |
+| BI-INV-UI-009 | Error | 400 → stale + rerun; 403 denied, no rerun; 500 trace ID; 422 `INV.REPORT.SOURCE_LIMIT` and `SOURCE_INCOMPLETE` named. | U | DONE |
+| BI-INV-UI-010 | Error | Export 422 EXPORT_TOO_LARGE / SOURCE_INCONSISTENT named, nothing downloaded, viewed page kept; inconsistent offers rerun. | U | DONE |
+| BI-INV-UI-011 | Normal/state | Item, warehouse, location IDs sent; location disabled with a reason until a warehouse is chosen; clearing the warehouse clears the location and the shown report. | U,E | DONE |
+| BI-INV-UI-012 | Partial | Empty set: balance and movement views state their own reason; export disabled. | U,E | DONE |
+| BI-INV-UI-013 | State | zh-Hant / zh-Hans / en labels; unknown source type and direction shown as sent; name lookup failure keeps IDs with a note; light/dark screenshots. | U,E | DONE |
+| BI-INV-UI-014 | Boundary | Decimal text parsing (incl. negative), file name, export row check helpers. | U | DONE |
+| BI-INV-UI-015 | State | Not applicable: read-only report has no draft/approve/post actions. | - | N/A |
+| BI-INV-UI-016 | Real data | Real-API Playwright (screen ↔ saved INV rows) not in this unit; owner/facade data asserted by BI_INV_FREEZE_005 and BI_INV_EXP_009 real SQL/HTTP. Run with the BI real-API E2E (BI-PUR-UI-016, BI-SD-UI-016). | E | TODO |
+
+Traceability: REQ_F4117.4.1–3 → REQ_IO_A7.14.1–8 → BI-INV-UI-001～016; BI-INV-FREEZE-005/007/008 UI parts and BI-OPS-006 E (mocked) covered here.
