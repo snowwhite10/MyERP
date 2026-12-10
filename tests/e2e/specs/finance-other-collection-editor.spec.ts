@@ -86,6 +86,11 @@ test('FI-OC-UI-103 creates, edits, submits, withdraws and deletes a non-AR colle
   await page.screenshot({ path: `${DIRECTORY}/6.5-saved-dark-zh-Hans.png`, fullPage: true });
   await chooseLanguage(page, 'en');
   await page.screenshot({ path: `${DIRECTORY}/6.5-saved-dark-en.png`, fullPage: true });
+  await chooseTheme(page, 'light');
+  await page.screenshot({ path: `${DIRECTORY}/6.5-saved-light-en.png`, fullPage: true });
+  await chooseLanguage(page, 'zh-Hans');
+  await page.screenshot({ path: `${DIRECTORY}/6.5-saved-light-zh-Hans.png`, fullPage: true });
+  await chooseTheme(page, 'dark');
   await chooseLanguage(page, 'zh-Hant');
   await page.getByTestId('fi-oc-edit').click();
   await page.screenshot({ path: `${DIRECTORY}/6.6-edit-dark-zh-Hant.png`, fullPage: true });
@@ -115,6 +120,8 @@ test('FI-OC-UI-103 creates, edits, submits, withdraws and deletes a non-AR colle
 });
 
 test('FI-OC-UI-104 notices follow the saved result: duplicate reference, stale version, pending, posted, withdrawn, deleted', async ({ page, pageErrors }) => {
+  // Seven states in two themes plus posted in three languages: about 20 full-page screenshots.
+  test.setTimeout(60_000);
   const saved: Record<string, unknown> = { payerDescription: 'Scrap sale', bankReference: 'DP-8', businessDate: '2026-12-10',
     amount: '88.0000', remark: null, status: 'Draft' };
   let version = 1;
@@ -174,7 +181,7 @@ test('FI-OC-UI-104 notices follow the saved result: duplicate reference, stale v
   await page.getByTestId('fi-oc-edit').click();
   await page.getByTestId('fi-oc-reference').fill('DP-USED');
   await page.getByTestId('fi-oc-save').click();
-  await expect(page.getByTestId('fi-oc-write-error')).toContainText('存入參考');
+  await expect(page.getByTestId('fi-oc-write-error'), 'duplicate reason only beside the field').toHaveCount(0);
   await expect(page.getByTestId('fi-oc-reference')).toHaveValue('DP-USED');
   await expect(page.getByTestId('fi-oc-reference')).toBeFocused();
   await expect(page.getByTestId('fi-oc-reference')).toHaveAttribute('aria-invalid', 'true');
@@ -217,6 +224,11 @@ test('FI-OC-UI-104 notices follow the saved result: duplicate reference, stale v
   await chooseLanguage(page, 'zh-Hans');
   await expect(page.getByTestId('fi-oc-notice')).toContainText('已核准并过账');
   await page.screenshot({ path: `${DIRECTORY}/6.6-submitted-posted-light-zh-Hans.png`, fullPage: true });
+  await chooseTheme(page, 'dark');
+  await page.screenshot({ path: `${DIRECTORY}/6.6-submitted-posted-dark-zh-Hans.png`, fullPage: true });
+  await chooseLanguage(page, 'en');
+  await page.screenshot({ path: `${DIRECTORY}/6.6-submitted-posted-dark-en.png`, fullPage: true });
+  await chooseTheme(page, 'light');
   await chooseLanguage(page, 'zh-Hant');
   saved['status'] = 'Draft'; journalId = null;
   await page.getByTestId('fi-oc-close').click();

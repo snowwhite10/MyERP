@@ -88,6 +88,8 @@ test('FI-OC-MAP-UI-101 sets up, rejects a non-revenue account, reports unchanged
   await expect(page.getByTestId('fi-oc-map-error')).toContainText('oc-map-trace');
   await expect(page.getByTestId('fi-oc-map-code')).toHaveValue(' 4101 ');
   await capture(page, 'server-error-light-zh-Hant');
+  await chooseTheme(page, 'dark'); await capture(page, 'server-error-dark-zh-Hant');
+  await chooseTheme(page, 'light');
   await page.getByTestId('fi-oc-map-save').click();
   await expect(page.getByTestId('fi-oc-map-notice')).toContainText('MISCINC · Misc income 的收入科目已儲存為 4101');
   await expect(page.locator('[data-testid="fi-oc-map-notice"] .ant-alert-success')).toBeVisible();

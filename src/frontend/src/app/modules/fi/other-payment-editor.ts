@@ -229,6 +229,8 @@ export class OtherPaymentEditor implements OnInit {
   private handleError(error: unknown): void {
     this.error.set(this.api.errorKey(error)); this.traceId.set(apiErrorTraceId(error));
     if (this.error() === 'fi.otherPayment.error.reference') {
+      // The reason is shown once, beside the reference field; repeating it in the header adds noise (WU-FI-007c4b).
+      this.error.set(null); this.traceId.set(null);
       const issues: OtherPaymentIssues = { bankReference: 'duplicate' }; this.issues.set(issues); this.focusFirstIssue(issues); return;
     }
     if (error instanceof HttpErrorResponse && error.status === 400) {

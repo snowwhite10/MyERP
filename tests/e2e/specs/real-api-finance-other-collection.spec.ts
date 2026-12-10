@@ -418,6 +418,7 @@ test.describe('真實 API 其他收款（SQL 讀回雙斷言）', () => {
     await page.goto('/ar/other-collections');
     await createOnScreen(page, `E2E 重複參考 ${run}`, draftReference!, 1_234);
     await expect(page.getByTestId('fi-oc-reference-error')).toContainText('這個資金帳戶的存入參考已被使用，請改用其他參考。');
+    await expect(page.getByTestId('fi-oc-write-error'), 'the 409 reason is shown once, beside the field').toHaveCount(0);
     await expect(page.getByTestId('fi-oc-notice')).toHaveCount(0);
     await expect(page.getByTestId('fi-oc-reload'), 'a duplicate reference is fixed in place, not by reloading').toHaveCount(0);
     await expect(page.getByTestId('fi-oc-amount'), 'the typed value is kept for retry').toHaveValue('1234');

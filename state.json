@@ -4,9 +4,9 @@
     "status":  "IN_PROGRESS",
     "phase":  "P1",
     "currentModule":  "FI",
-    "currentWorkUnit":  "WU-FI-007c4b",
-    "lastCompletedWorkUnit":  "WU-FI-007c4",
-    "nextAction":  "第一期衝刺：按 backlog 收窄表次序。WU-FI-007c4 其他收款真實 API／SQL E2E 已完成（real-api-finance-other-collection.spec.ts FI-OC-REAL-001～007 7/7，在 feature/fi-purchase-payment-draft；main 的 state.json 仍停在 006a4d）。原 007c4 的三語亮暗 UX QA 拆為下一項 WU-FI-007c4b：仿 008c4，對 6.4 列表／6.5 新增／6.6 修改／6.35 對照面板截取正常、空、驗證錯誤、伺服器錯誤、成功狀態（部分成功不適用須註明），zh-Hant／zh-Hans／en 淺深各一（可在模擬 E2E finance-other-collection-*.spec.ts 補截圖，或沿用既有 6.4～6.6／6.35 截圖補齊缺口），按 myerp-ux-review 與 web-design-guidelines 審查，結果寫入 docs/02-modules/FI/qa-report.md「AR: Other Collection」節；已知 P3：重複存入參考 409 同時在頁首錯誤（fi-oc-write-error）與欄位旁（fi-oc-reference-error）顯示相同文字，改為只在欄位旁（仿 008c4 其他付款），單元先紅後綠，並在 FI-OC-REAL-005 加斷言 fi-oc-write-error 為 0 後重跑真實 API。之後 007c5 URL 狀態（含對照面板開啟狀態）與 collection=\u003cid\u003e 深連結；另 WU-FI-008c7（P3）核對其他付款列表改開其他列時編輯器是否沿用舊實例。P3 006c4／006c5 之後再做。合併 main 仍被既有後端全量 8 項失敗阻擋（BI SD 七項同一根因：sal_report_movement_row.currency 缺 GROUP BY；FI_STMT_024 deferred）；修好且全量通過後才合併並刪分支。",
+    "currentWorkUnit":  "WU-FI-007c5",
+    "lastCompletedWorkUnit":  "WU-FI-007c4b",
+    "nextAction":  "第一期衝刺：按 backlog 收窄表次序。WU-FI-007c4b 其他收款三語亮暗 UX QA 已完成（qa-report「AR: Other Collection」節；重複參考 409 改只在欄位旁，其他收款與其他付款皆是；真實 API 7/7；在 feature/fi-purchase-payment-draft，main 的 state.json 仍停在 006a4d）。下一項 WU-FI-007c5（P3）：其他收款列表 keyword／status／from／to／page／pageSize／sort 以 replaceUrl 寫入 URL 並還原（仿 008c5，無效值靜默回預設、超頁讀第 1 頁、切公司清除），加上單號連結 collection=<id> 深連結與對照面板開啟狀態（仿 008c6）；單元先紅後綠、模擬 E2E 斷言 URL＝請求參數、截三語亮暗圖。另 WU-FI-008c7（P3）核對其他付款列表改開其他列時編輯器是否沿用舊實例；P3 WU-P0-INVALID-FOCUS、WU-P0-ALERT-LIGHT；P3 006c4／006c5 之後再做。合併 main 仍被既有後端全量 8 項失敗阻擋（BI SD 七項同一根因：sal_report_movement_row.currency 缺 GROUP BY；FI_STMT_024 deferred）；修好且全量通過後才合併並刪分支。",
     "modules":  {
                     "SYS":  "DONE",
                     "MD":  "DONE",
@@ -424,5 +424,5 @@
                      "consecutiveRoundsWithoutIdea":  0
                  },
     "lastSuccessfulPush":  "2026-12-10T11:35:22+08:00",
-    "updatedAt":  "2026-12-10T11:35:22+08:00"
+    "updatedAt":  "2026-12-10T14:43:48+08:00"
 }

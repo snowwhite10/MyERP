@@ -102,3 +102,27 @@ Scope: 6.10 restored from a shared link (keyword, status, dates, page 2/3, 50 pe
 | 2 | all | Web Interface Guidelines | Document number is a button opening the inline editor; the open payment is not in the URL and cannot be opened in a new tab. | P3 | backlog WU-FI-008c6 |
 
 Conclusion: P1 0, P2 0 open.
+
+## AR: Other Collection 6.4 / 6.5 / 6.6 / 6.35 UX QA (2026-12-10T14:43:48+08:00, WU-FI-007c4b)
+
+### Scope
+Four interfaces (list 6.4, create 6.5, edit/detail 6.6, GL income account map 6.35). States: normal, empty, search empty, invalid date range, list 500, validation, duplicate reference 409, version 409, submit rejected (422 mapping), submit 500 with traceId, submitted (Pending), approved and posted (zero-step), withdrawn, deleted, map normal / empty / load failed / account invalid / 500 / saved / unchanged / conflict. zh-Hant light and dark for every state; zh-Hans and en for list normal (both themes), saved (both themes), posted (both themes) and map conflict. Real API/SQL screens from 007c4 (`real-api-finance-other-collection.spec.ts`, rerun 7/7 this round with the new header assertion). Screenshots: `tests/qa/FI/screenshots/6.4-*`, `6.5-*`, `6.6-*`, `6.35-*`; new this round `6.5-saved-light-{en,zh-Hans}.png`, `6.6-submitted-posted-dark-{en,zh-Hans}.png`, `6.35-server-error-dark-zh-Hant.png`; re-captured `6.6-duplicate-reference-{light,dark}-zh-Hant.png`, `6.5-real-duplicate-reference-light-zh-Hant.png` (and other payments `6.12-duplicate-reference-*`). Each new or re-captured shot was opened and reviewed; the rest were reviewed in 007c1–007c3.
+
+### Findings
+| # | Screenshot | Check | Problem | Severity | Handling |
+|---|---|---|---|---|---|
+| 1 | 6.6-duplicate-reference-*, 6.5-real-duplicate-reference-* (and 6.12-duplicate-reference-*) | A6/B4 | Duplicate deposit / withdrawal reference 409 showed the same sentence twice: in the header error and under the reference field | P3 | Fixed in both other collections and other payments: the reason only appears beside the field (focused, aria-invalid). Unit FI-OC-UI-011 / FI-OP-UI-007 (red, then green), mock E2E FI-OC-UI-104 / FI-OP-UI-108 and real API FI-OC-REAL-005 assert the header error count is 0 |
+| 2 | 6.5-validation-light, 6.6-duplicate-reference-light | E1 | The focused invalid field shows the blue focus ring rather than the red invalid border (the red message below is still shown; dark shots, unfocused, show red) | P3 | Shared input style across modules; backlog WU-P0-INVALID-FOCUS |
+| 3 | 6.5-saved-light-*, 6.6-submitted-*-light | E1 | Light success alert uses the muted grey-green background | P3 | Existing backlog WU-P0-ALERT-LIGHT |
+| 4 | 6.4 | — | Filters, page, sort and open collection not in the URL | P3 | Existing backlog WU-FI-007c5 |
+
+Notices follow the result (A5): zero-step submit says "已核准並過帳" with the journal number, one-step submit says it is waiting for approval; delete shows the document number and that the reference is released; map unchanged is a warning, not success; 500 shows the traceId and keeps input. Three languages complete; no layout breaks in either theme.
+
+### Not reviewed
+Partial results and files: not applicable (single-document writes). Timeout/network loss on 6.5/6.6 covered by the shared error display unit tests (same as 6.4 list error).
+
+### Web Interface Guidelines
+Changed `handleError` in both editors: errors inline next to the field, `role="alert"` on the message, first error focused, message states the next step. No issues.
+
+### Conclusion
+P1: 0, P2: 0 open for other collections.

@@ -197,7 +197,7 @@ test('FI-OP-UI-108 notices follow the saved result: duplicate reference, stale v
   await page.getByTestId('fi-op-edit').click();
   await page.getByTestId('fi-op-reference').fill('WD-USED');
   await page.getByTestId('fi-op-save').click();
-  await expect(page.getByTestId('fi-op-write-error')).toContainText('提款參考');
+  await expect(page.getByTestId('fi-op-write-error'), 'duplicate reason only beside the field').toHaveCount(0);
   await expect(page.getByTestId('fi-op-reference')).toHaveValue('WD-USED');
   await expect(page.getByTestId('fi-op-reference')).toBeFocused();
   await expect(page.getByTestId('fi-op-reference')).toHaveAttribute('aria-invalid', 'true');
