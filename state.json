@@ -4,9 +4,9 @@
     "status":  "IN_PROGRESS",
     "phase":  "P1",
     "currentModule":  "FI",
-    "currentWorkUnit":  "WU-BI-001a",
-    "lastCompletedWorkUnit":  "WU-BI-002c7e2",
-    "nextAction":  "第一期衝刺：按 backlog 收窄表次序。次序 4 頁面全部完成：c7a 採購、c7b 銷售、c7c 庫存報表頁、c7e1 採購訂單追蹤、c7e2 銷售訂單追蹤頁（/bi/sales-order-tracking，介面 7.5，2026-12-11T06:13:16+08:00）。下一項進入次序 5 WU-BI-001a（FI 財務報表來源唯讀契約與穩定截止點，真實 SQL 紅燈先行）：先讀 backlog WU-BI-001a0～a12（純規則已完成部分）、WU-BI-001d 設計與 docs/02-modules/BI 的 FI 報表需求（REQ_F4117.3.*），按已落地 FI 來源（004a、005a、006a、007a、008a、009a、010a）再拆小，第一個子單元只交付一個來源（建議 AR/AP 明細 as-of）的真實 SQL 讀取＋截止點，跨頁／倒填／權限／總額必驗。之後 001b（HTTP／匯出）、001c（頁面）。四報表＋兩追蹤頁共用基底列 WU-BI-002c7d（P3）。次序 6 修好 SD currency GROUP BY 後補 BI-SD-EXP-012 匯總匯出真實驗收與 BI-SD-UI-016；BI 報表真實 API 畫面對帳（BI-PUR-UI-016、BI-SD-UI-016、BI-INV-UI-016、BI-POT-UI-013、BI-SOT-UI-013）一起做。009a2 延後邊界驗證不得單獨挑驗。WU-DOC-FIX-UISPEC（隔離 DocGen 9 項既有 Error）在次序 9 前或合併 main 前處理。合併 main 仍被既有後端全量 8 項失敗阻擋（BI SD 七項同一根因：sal_report_movement_row.currency 缺 GROUP BY；FI_STMT_024，屬次序 6）；修好且全量通過、DocGen 0 Error 後才合併並刪分支。",
+    "currentWorkUnit":  "WU-BI-001a14",
+    "lastCompletedWorkUnit":  "WU-BI-001a13",
+    "nextAction":  "第一期衝刺次序 5（應收／應付明細、其他收支明細）：WU-BI-001a 已拆為 001a13～001a16。001a13 完成（FiArApDetailSource.ReadReceivablesAsOfAsync，ADR-270，真實 SQL 8/8，2026-12-11T06:33:33+08:00）。下一步 WU-BI-001a14：新增 FI 報表 manifest 表（只增不改、10,000 成員、IClock TTL；migration FI_ReportManifest），用 FiReportContinuationRules.ReadArAp／ExportArAp（ADR-093～102）串接 001a13 讀取（read 回呼＝ReadReceivablesAsOfAsync 的 Snapshot 讀取，saveManifest／loadManifest／reread 由新 store 提供；reread 讀保存列不得重查來源），token 金鑰由設定注入（不得寫入 repo）；真實 SQL 紅燈先行驗跨頁不重不漏、倒填只入新 manifest、權限撤銷下一頁 403、過期 409、竄改 400、匯出同一 manifest。之後 001a15（AP 來源）、001a16（其他收支來源）、001b（HTTP＋AR/AP.DETAIL.VIEW 權限定義與角色授權、Swagger、匯出）、001c（頁面）。四報表＋兩追蹤頁共用基底列 WU-BI-002c7d（P3）。次序 6 修好 SD currency GROUP BY 後補 BI-SD-EXP-012 與 BI 報表真實 API 畫面對帳（BI-PUR-UI-016、BI-SD-UI-016、BI-INV-UI-016、BI-POT-UI-013、BI-SOT-UI-013）。009a2 延後邊界驗證不得單獨挑驗。WU-DOC-FIX-UISPEC 在次序 9 前或合併 main 前處理。合併 main 仍被既有後端全量 8 項失敗阻擋（BI SD 七項：sal_report_movement_row.currency 缺 GROUP BY；FI_STMT_024 收款 fixture 觸發器，屬次序 6）；修好且全量通過、DocGen 0 Error 後才合併並刪分支。",
     "modules":  {
                     "SYS":  "DONE",
                     "MD":  "DONE",
@@ -26,7 +26,7 @@
                 },
     "idCounters":  {
                        "REQ_DS43":  243,
-                       "ADR":  269,
+                       "ADR":  270,
                        "nextSrsModuleNo":  17
                    },
     "workUnitAttempts":  {
@@ -432,5 +432,5 @@
                      "consecutiveRoundsWithoutIdea":  0
                  },
     "lastSuccessfulPush":  "2026-12-11T06:13:36+08:00",
-    "updatedAt":  "2026-12-11T06:13:36+08:00"
+    "updatedAt":  "2026-12-11T06:33:33+08:00"
 }
