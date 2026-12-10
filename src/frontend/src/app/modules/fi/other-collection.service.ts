@@ -29,9 +29,26 @@ export interface OtherCollectionDraft { payerDescription: string; incomeCategory
   bankReference: string; businessDate: string; amount: string; remark: string | null; }
 export interface OtherCollectionWorkflowResult { id: number; documentNo: string; status: OtherCollectionStatus; version: number;
   approval: unknown; posting: unknown | null; }
+/** `PUT /api/v1/gl/other-collection-account-map/{categoryId}` result; `changed=false` means the same account was already saved. */
+export interface OtherCollectionMapWriteResult { row: OtherCollectionMapRow; changed: boolean; }
 const API = '/api/v1/ar/other-collections';
+const MAP_API = '/api/v1/gl/other-collection-account-map';
+/** MD account code length; the server trims and refuses longer codes with 400. */
+export const OTHER_COLLECTION_MAP_CODE_MAX = 30;
+const ACCOUNT_REASONS: Record<string, string> = {
+  'MD.ACCOUNT.NOT_FOUND': 'notFound', 'MD.ACCOUNT.INACTIVE': 'inactive', 'MD.ACCOUNT.NOT_POSTABLE': 'notPostable',
+  'FI.OTHER_COLLECTION_MAP.NOT_REVENUE_ACCOUNT': 'notRevenue',
+};
 
-/** WU-FI-007c1/c2 client for `/api/v1/ar/other-collections` (AR.OTHER_COLLECTION.*) and the GL income map (GL.OTHER_COLLECTION_MAP.VIEW). */
+/** Posting readiness of one income category, shared by the list column (6.4) and the map editor (6.35). */
+export function otherCollectionMapStateKey(map: OtherCollectionMapRow | undefined): string {
+  if (!map?.configured) return 'fi.otherCollection.map.missing';
+  if (!map.incomeCategoryActive) return 'fi.otherCollection.map.categoryInactive';
+  if (!map.incomeAccount?.isUsable) return 'fi.otherCollection.map.accountInvalid';
+  return 'fi.otherCollection.map.ready';
+}
+
+/** WU-FI-007c1–c3 client for `/api/v1/ar/other-collections` (AR.OTHER_COLLECTION.*) and the GL income map (GL.OTHER_COLLECTION_MAP.VIEW/EDIT). */
 @Injectable({ providedIn: 'root' })
 export class OtherCollectionService {
   private readonly http = inject(HttpClient);
@@ -64,7 +81,28 @@ export class OtherCollectionService {
       map(text => parseJsonWithDecimalText<PagedResult<OtherCollectionSummary>>(text, ['amount'])));
   }
   maps(): Observable<{ items: OtherCollectionMapRow[] }> {
-    return this.http.get<{ items: OtherCollectionMapRow[] }>('/api/v1/gl/other-collection-account-map');
+    return this.http.get<{ items: OtherCollectionMapRow[] }>(MAP_API);
+  }
+  /** Creates (version 0) or changes one category's income account; the code is sent trimmed. */
+  saveMap(categoryId: number, version: number, code: string): Observable<OtherCollectionMapWriteResult> {
+    return this.http.put<OtherCollectionMapWriteResult>(`${MAP_API}/${categoryId}`, { version, incomeAccountCode: code.trim() });
+  }
+  /** Reason shown next to the account code: 400 on `incomeAccountCode` or 422 ACCOUNT_INVALID with its MD/FI `reason`; otherwise null. */
+  mapFieldErrorKey(error: unknown): string | null {
+    if (!(error instanceof HttpErrorResponse)) return null;
+    const body = error.error as { errorCode?: unknown; reason?: unknown; errors?: Record<string, unknown> } | null;
+    if (error.status === 400 && body?.errors && 'incomeAccountCode' in body.errors) return 'fi.otherCollection.mapEditor.codeInvalid';
+    if (error.status !== 422 || body?.errorCode !== 'FI.OTHER_COLLECTION_MAP.ACCOUNT_INVALID') return null;
+    const reason = typeof body.reason === 'string' ? ACCOUNT_REASONS[body.reason] : undefined;
+    return `fi.otherCollection.mapEditor.reason.${reason ?? 'invalid'}`;
+  }
+  /** Map save failures that are not about the typed code (version, category, permission, server, network). */
+  mapErrorKey(error: unknown): string {
+    const code = error instanceof HttpErrorResponse ? (error.error as { errorCode?: unknown } | null)?.errorCode : null;
+    if (code === 'FI.OTHER_COLLECTION_MAP.VERSION_CONFLICT' || code === 'COMMON.CONCURRENCY.CONFLICT') return 'fi.otherCollection.mapEditor.error.version';
+    if (code === 'FI.OTHER_COLLECTION_MAP.CATEGORY_NOT_FOUND') return 'fi.otherCollection.mapEditor.error.categoryMissing';
+    if (code === 'FI.OTHER_COLLECTION_MAP.CATEGORY_INVALID') return 'fi.otherCollection.mapEditor.error.categoryInvalid';
+    return apiErrorKey(error, []);
   }
   detail(id: number): Observable<OtherCollectionDetail> {
     return this.http.get(`${API}/${id}`, { responseType: 'text' }).pipe(jsonTextErrors(),

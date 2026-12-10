@@ -13,25 +13,30 @@ import { formatDecimalText } from '../../shared/decimal-text';
 import { HasUnsavedChanges } from '../../shared/document-page/unsaved-changes.guard';
 import { DocumentStatus, StatusTag } from '../../shared/status-tag/status-tag';
 import { OtherCollectionEditor } from './other-collection-editor';
-import { OTHER_COLLECTION_STATUSES, OtherCollectionMapRow, OtherCollectionService, OtherCollectionStatus, OtherCollectionSummary } from './other-collection.service';
+import { OtherCollectionMapEditor } from './other-collection-map-editor';
+import { OTHER_COLLECTION_STATUSES, OtherCollectionMapRow, OtherCollectionService, OtherCollectionStatus, OtherCollectionSummary, otherCollectionMapStateKey } from './other-collection.service';
 
 const TAG: Record<OtherCollectionStatus, DocumentStatus> = {
   Draft: 'Draft', Pending: 'Submitted', Rejected: 'Rejected', Approved: 'Approved', Posted: 'Posted',
 };
 
-/** Company-scoped other-collection list (WU-FI-007c1, 6.4) hosting the inline editor (WU-FI-007c2, 6.5/6.6), which owns
+/** Company-scoped other-collection list (WU-FI-007c1, 6.4) hosting the inline editor (WU-FI-007c2, 6.5/6.6) and the income account map panel (WU-FI-007c3, 6.35), which owns
  * document writes and workflow actions. Mapping visibility is a separate GL permission. */
 @Component({
   selector: 'erp-other-collection-page',
-  imports: [FormsModule, TranslatePipe, NzAlertModule, NzButtonModule, NzInputModule, NzTableModule, ApiErrorDisplay, StatusTag, OtherCollectionEditor],
+  imports: [FormsModule, TranslatePipe, NzAlertModule, NzButtonModule, NzInputModule, NzTableModule, ApiErrorDisplay, StatusTag, OtherCollectionEditor, OtherCollectionMapEditor],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="collections">
       <header><h1>{{ 'fi.otherCollection.title' | translate }}</h1>
-        @if (canCreate) { <button nz-button nzType="primary" type="button" (click)="openCreate()" data-testid="fi-oc-create">{{ 'fi.otherCollection.create' | translate }}</button> }</header>
+        <div class="head-actions">@if (canViewMaps) { <button nz-button type="button" (click)="showMapEditor.set(!showMapEditor())"
+          [attr.aria-expanded]="showMapEditor()" aria-controls="fi-oc-map-host" data-testid="fi-oc-manage-map">{{ 'fi.otherCollection.mapEditor.open' | translate }}</button> }
+        @if (canCreate) { <button nz-button nzType="primary" type="button" (click)="openCreate()" data-testid="fi-oc-create">{{ 'fi.otherCollection.create' | translate }}</button> }</div></header>
       <p class="hint">{{ 'fi.otherCollection.nonAr' | translate }}</p>
       @if (deletedNo(); as no) { <nz-alert nzType="success" [nzMessage]="'fi.otherCollection.deleted' | translate: { no }" nzShowIcon
         role="status" aria-live="polite" data-testid="fi-oc-deleted" /> }
+      <div id="fi-oc-map-host">@if (showMapEditor() && canViewMaps) { <erp-other-collection-map-editor [rows]="mapRows()" [canEdit]="canEditMaps"
+        [loading]="mapLoading()" [failed]="mapFailed()" [failedTraceId]="mapTraceId()" (changed)="load()" (dismissed)="showMapEditor.set(false)" /> }</div>
       @for (selection of editorSlot(); track selection.seq) { <erp-other-collection-editor [collectionId]="selection.id" (changed)="load()"
         (deleted)="deletedNo.set($event)" (dismissed)="editor.set(null)" /> }
       <form class="filters" (ngSubmit)="search()" data-testid="fi-oc-filters">
@@ -80,13 +85,16 @@ const TAG: Record<OtherCollectionStatus, DocumentStatus> = {
         }</tbody>
       </nz-table></div>
     </section>`,
-  styles: `:host{display:block;min-width:0}.collections{display:grid;gap:16px;min-width:0;color:var(--erp-color-text)}header{display:flex;align-items:center;justify-content:space-between}h1{font-size:20px;margin:0;text-wrap:balance}.hint,.scroll-hint{margin:0;color:var(--erp-color-text-secondary)}.scroll-hint{display:none}@media(max-width:1500px){.scroll-hint{display:block}}.filters{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.filters input[type=search]{max-width:260px}.filters label{display:flex;gap:4px;align-items:center}.filters select,.filters input[type=date]{background:var(--erp-color-bg-container);color:var(--erp-color-text);border:1px solid var(--erp-color-border);border-radius:4px}.collections>button{justify-self:start}.table-scroll th:nth-child(4),.table-scroll td:nth-child(4){min-width:170px}.field-error{margin:0;color:var(--erp-color-error-text)}.table-scroll{min-width:0;overflow-x:auto;overscroll-behavior-inline:contain;scrollbar-gutter:stable}.table-scroll nz-table{display:block;min-width:1300px}.table-scroll th{white-space:nowrap}.table-scroll ::ng-deep .ant-table-pagination.ant-pagination{position:sticky;left:0;width:fit-content;max-width:100%;justify-content:flex-start}.table-scroll th:nth-child(2),.table-scroll td:nth-child(2){min-width:130px;white-space:nowrap}.table-scroll th:nth-child(5),.table-scroll td:nth-child(5){min-width:220px}.wrap{overflow-wrap:anywhere;min-width:9em}.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}header{gap:8px;flex-wrap:wrap}.doc-link{padding:0;border:0;background:none;font:inherit;color:var(--erp-color-primary);text-decoration:underline;cursor:pointer;touch-action:manipulation}.doc-link:hover{filter:brightness(.8)}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--erp-color-primary);outline-offset:2px}`,
+  styles: `:host{display:block;min-width:0}.collections{display:grid;gap:16px;min-width:0;color:var(--erp-color-text)}header{display:flex;align-items:center;justify-content:space-between}h1{font-size:20px;margin:0;text-wrap:balance}.hint,.scroll-hint{margin:0;color:var(--erp-color-text-secondary)}.scroll-hint{display:none}@media(max-width:1500px){.scroll-hint{display:block}}.filters{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.filters input[type=search]{max-width:260px}.filters label{display:flex;gap:4px;align-items:center}.filters select,.filters input[type=date]{background:var(--erp-color-bg-container);color:var(--erp-color-text);border:1px solid var(--erp-color-border);border-radius:4px}.collections>button{justify-self:start}.table-scroll th:nth-child(4),.table-scroll td:nth-child(4){min-width:170px}.field-error{margin:0;color:var(--erp-color-error-text)}.table-scroll{min-width:0;overflow-x:auto;overscroll-behavior-inline:contain;scrollbar-gutter:stable}.table-scroll nz-table{display:block;min-width:1300px}.table-scroll th{white-space:nowrap}.table-scroll ::ng-deep .ant-table-pagination.ant-pagination{position:sticky;left:0;width:fit-content;max-width:100%;justify-content:flex-start}.table-scroll th:nth-child(2),.table-scroll td:nth-child(2){min-width:130px;white-space:nowrap}.table-scroll th:nth-child(5),.table-scroll td:nth-child(5){min-width:220px}.wrap{overflow-wrap:anywhere;min-width:9em}.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}header{gap:8px;flex-wrap:wrap}.head-actions{display:flex;gap:8px;flex-wrap:wrap}.doc-link{padding:0;border:0;background:none;font:inherit;color:var(--erp-color-primary);text-decoration:underline;cursor:pointer;touch-action:manipulation}.doc-link:hover{filter:brightness(.8)}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--erp-color-primary);outline-offset:2px}`,
 })
 export class OtherCollectionPage implements HasUnsavedChanges {
   @ViewChild(OtherCollectionEditor) private editorComponent?: OtherCollectionEditor;
   private readonly api = inject(OtherCollectionService);
   private readonly company = inject(CompanyContextService);
   readonly canViewMaps = inject(PermissionService).has('GL.OTHER_COLLECTION_MAP.VIEW');
+  readonly canEditMaps = inject(PermissionService).has('GL.OTHER_COLLECTION_MAP.EDIT');
+  /** 6.35 income account maintenance panel (WU-FI-007c3), toggled from the header. */
+  readonly showMapEditor = signal(false);
   readonly canCreate = inject(PermissionService).has('AR.OTHER_COLLECTION.CREATE');
   /** Open editor: `id: null` creates a Draft; a number shows that saved collection. */
   readonly editor = signal<{ id: number | null; seq: number } | null>(null);
@@ -97,7 +105,9 @@ export class OtherCollectionPage implements HasUnsavedChanges {
   readonly statuses = OTHER_COLLECTION_STATUSES;
   readonly rows = signal<OtherCollectionSummary[]>([]);
   readonly maps = signal<Map<number, OtherCollectionMapRow>>(new Map());
+  readonly mapRows = signal<OtherCollectionMapRow[]>([]);
   readonly mapFailed = signal(false); readonly mapLoading = signal(false);
+  readonly mapTraceId = signal<string | null>(null);
   readonly total = signal(0); readonly page = signal(1); readonly pageSize = signal(20);
   readonly loading = signal(false); readonly error = signal<string | null>(null); readonly traceId = signal<string | null>(null);
   readonly listFailed = signal(false); readonly filtered = signal(false); readonly rangeInvalid = signal(false);
@@ -105,7 +115,7 @@ export class OtherCollectionPage implements HasUnsavedChanges {
   private sort = ''; private generation = 0; private editorSeq = 0;
 
   // Collections belong to one company: a switch closes the editor and drops filters and page.
-  constructor() { effect(() => { this.company.current(); untracked(() => { this.editor.set(null); this.deletedNo.set(null); this.reset(); }); }); }
+  constructor() { effect(() => { this.company.current(); untracked(() => { this.editor.set(null); this.showMapEditor.set(false); this.deletedNo.set(null); this.reset(); }); }); }
   hasUnsavedChanges(): boolean { return this.editorComponent?.dirty() ?? false; }
   openCreate(): void { if (this.canCreate) this.switchEditor(null); }
   openDetail(id: number): void { this.switchEditor(id); }
@@ -122,11 +132,7 @@ export class OtherCollectionPage implements HasUnsavedChanges {
     if (!this.canViewMaps) return 'fi.otherCollection.map.hidden';
     if (this.mapFailed()) return 'fi.otherCollection.map.unavailable';
     if (this.mapLoading()) return 'fi.otherCollection.map.loading';
-    const map = this.maps().get(row.incomeCategoryId);
-    if (!map?.configured) return 'fi.otherCollection.map.missing';
-    if (!map.incomeCategoryActive) return 'fi.otherCollection.map.categoryInactive';
-    if (!map.incomeAccount?.isUsable) return 'fi.otherCollection.map.accountInvalid';
-    return 'fi.otherCollection.map.ready';
+    return otherCollectionMapStateKey(this.maps().get(row.incomeCategoryId));
   }
   reset(): void { this.keyword = ''; this.status = ''; this.from = ''; this.to = ''; this.search(); }
   search(): void {
@@ -144,7 +150,7 @@ export class OtherCollectionPage implements HasUnsavedChanges {
   load(): void {
     const current = ++this.generation;
     this.loading.set(true); this.error.set(null); this.traceId.set(null); this.listFailed.set(false);
-    this.maps.set(new Map()); this.mapFailed.set(false); this.mapLoading.set(this.canViewMaps);
+    this.maps.set(new Map()); this.mapFailed.set(false); this.mapTraceId.set(null); this.mapLoading.set(this.canViewMaps);
     this.api.list({ page: this.page(), pageSize: this.pageSize(), keyword: this.keyword, status: this.status, from: this.from,
       to: this.to, sort: this.sort }).subscribe({
       next: result => { if (current !== this.generation) return; this.rows.set(result.items); this.total.set(result.totalCount); this.loading.set(false); },
@@ -152,8 +158,8 @@ export class OtherCollectionPage implements HasUnsavedChanges {
         this.listFailed.set(true); this.rows.set([]); this.total.set(0); this.loading.set(false); },
     });
     if (this.canViewMaps) this.api.maps().subscribe({
-      next: result => { if (current === this.generation) { this.maps.set(new Map(result.items.map(row => [row.incomeCategoryId, row]))); this.mapLoading.set(false); } },
-      error: () => { if (current === this.generation) { this.mapFailed.set(true); this.mapLoading.set(false); } },
+      next: result => { if (current === this.generation) { this.mapRows.set(result.items); this.maps.set(new Map(result.items.map(row => [row.incomeCategoryId, row]))); this.mapLoading.set(false); } },
+      error: (e: unknown) => { if (current === this.generation) { this.mapRows.set([]); this.mapFailed.set(true); this.mapTraceId.set(apiErrorTraceId(e)); this.mapLoading.set(false); } },
     });
   }
 }

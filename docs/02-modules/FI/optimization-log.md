@@ -1622,3 +1622,12 @@ GL 版本來源介面只接受公司 ID，資產映射卻按公司與類別保�
 - **UX review (28 screenshots, `6.5-*`, `6.6-*`):** P3 wording — new messages said 「存款參考」 while the list column says 「存入參考」; aligned zh-Hant/zh-Hans. No P1/P2.
 - **web-design-guidelines:** document number is a `<button>` (no URL yet) → WU-FI-007c5 deep link; `en-US` money format shared with other FI pages per ui-conventions. Otherwise pass (labels, inline errors focus first, ellipsis placeholders, focus-visible, touch-action, unsaved-change warning).
 - **Verification:** frontend 189 files / 1578 tests, production build, mock E2E 6/6 (collection list + editor, payment editor regression). Backend unchanged.
+
+
+## 2026-12-10T11:22:51+08:00 WU-FI-007c3 other collection income account maintenance panel (6.35)
+
+- **Approach:** mirrored the 6.32 other-payment map panel, but (a) account refusals (400 code, 422 `ACCOUNT_INVALID` with MD/FI `reason`) are shown under the field with the input kept, instead of a generic banner; (b) 409 and 404 use mapping-specific wording ("another user changed this account mapping") instead of the document's "changed this collection"; (c) the readiness rule is one exported function `otherCollectionMapStateKey` used by both the list column and the panel, so they cannot disagree.
+- **Test harness finding:** jsdom does not submit a detached form on button click, and NgModel inside a form registers in a microtask; specs submit the form element and `await whenStable()` before typing. Mutation (unchanged as success, field reasons dropped) turned 3 tests red; restored.
+- **UX review (17 screenshots, `6.35-*`):** P2 — a failed map read in the panel showed no trace ID (checklist B2); page now keeps the read's trace ID and the panel uses the shared `ApiErrorDisplay`; E2E asserts it. No P1. P3 none recorded.
+- **web-design-guidelines:** row action aria-label did not contain the visible text (label-in-name) → now "Edit/Set up + category"; save button now shows a spinner (`nzLoading`). Panel open state is not in the URL → WU-FI-007c5. Otherwise pass (label for input, autocomplete off, spellcheck off for codes, inline errors with focus, `translate="no"` on codes, loading text with …).
+- **Verification:** frontend 190 files / 1592 tests; mock E2E 6/6 (map 2 + list 2 + editor 2, production build). Backend unchanged, so backend full suite not rerun.

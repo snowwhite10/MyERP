@@ -1,5 +1,6 @@
 {
   "otherCollection": {
+    "mapEditor": {"open":"收入科目对照","title":"其他收款收入科目对照","hint":"为每个收入类别指定收入类总账科目；收款过账时贷记此科目，已过账收款保留原科目。","readOnly":"你只可查看对照；如需修改，请联系有收入科目对照修改权的人员。","saved":"{{category}} 的收入科目已保存为 {{account}}，收款可用状态已更新。","unchanged":"没有变更：{{category}} 已使用 {{account}}。","loadFailed":"无法加载收入类别，请重试。","loading":"正在加载收入类别…","empty":"找不到收入类别，请先在主档新增收入类别。","account":"收入科目","state":"可用状态","action":"操作","setUp":"设置","accountCode":"收入科目代码","codeHint":"科目表中最底层、启用中的收入类科目。","codeInvalid":"请输入 1 至 30 字的科目代码。","save":"保存收入科目","reason":{"notFound":"主档中没有这个科目代码。","inactive":"这个科目在主档中已停用。","notPostable":"这个科目有下层科目，请选择最底层科目。","notRevenue":"这不是收入科目（例如应收、银行、成本或费用科目），请选择收入科目。","invalid":"这个科目不可用于其他收款收入。"},"error":{"version":"其他人已修改这个科目对照，已重新加载最新对照，请检查后再试。","categoryMissing":"这个收入类别已删除或属于其他公司，列表已重新加载。","categoryInvalid":"这个类别不是收入类别，不能在此对照。"}},
     "title": "其他收款", "nonAr": "存入资金账户的非发票收入；不核销销售发票，不产生应收账款，也不留下未核销余额。",
     "keyword": "单号、付款对象或存入参考", "keywordHint": "搜索单号、付款对象或参考…",
     "status": "状态", "allStatuses": "全部状态", "from": "开始日期", "to": "结束日期", "search": "搜索", "reset": "重置",

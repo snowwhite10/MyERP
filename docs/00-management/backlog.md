@@ -351,7 +351,7 @@
 | WU-FI-007c | FI/AR | 其他收款三語亮暗列表／表單、錯誤及 Playwright 截圖 QA | P1 | SPLIT | 007b | 2026-12-10 依 90 分鐘邊界仿 008c1～c5 拆為 007c1～c5；父項不計。介面 4.4.1.6.4～6（6.4 列表、6.5 建立、6.6 修改）。 |
 | WU-FI-007c1 | FI/AR | 其他收款前端 API 服務＋唯讀列表（6.4）：分頁／篩選、非 AR 收入提示、收入類別對照狀態、三語亮暗與錯誤空狀態 | P1 | DONE | 007b2b | 2026-12-10T10:48:41+08:00：REQ_IO_A6.4.1～8；`OtherCollectionService`、`/ar/other-collections`（AR.OTHER_COLLECTION.VIEW）、財務選單；單元 FI-OC-UI-001～004、006，模擬 E2E FI-OC-UI-101～102 2/2，14 張三語亮暗截圖已審（P3 重試鈕寬度、類別欄寬已修）；建立／修改與單據動作留 c2。 |
 | WU-FI-007c2 | FI/AR | 其他收款建立／修改及明細（6.5／6.6），送審／撤回／刪除；仿 008c2 金額十進位文字、409 保留輸入、欄位錯誤 | P1 | DONE | 007c1 | 2026-12-10T11:08:56+08:00：REQ_IO_A6.5.1～5、6.6.1～4；`OtherCollectionEditor`（類別 direction=Income、以 seq 重建編輯器、改開他列先確認）、unsavedChangesGuard；單元 FI-OC-UI-008～023、模擬 E2E FI-OC-UI-103～104 2/2，28 張三語亮暗截圖已審（P3 存入參考用詞已統一）；無後端變更。 |
-| WU-FI-007c3 | FI/GL | 其他收款收入類別對照維護畫面（仿 6.32 其他付款費用科目對照，用 007b2b API；GL.OTHER_COLLECTION_MAP.VIEW/EDIT） | P1 | TODO | 007c2 | 列表內嵌或獨立頁依 008c2 先例。 |
+| WU-FI-007c3 | FI/GL | 其他收款收入類別對照維護畫面（仿 6.32 其他付款費用科目對照，用 007b2b API；GL.OTHER_COLLECTION_MAP.VIEW/EDIT） | P1 | DONE | 007c2 | 2026-12-10T11:22:51+08:00：列表內嵌面板 6.35（REQ_IO_A6.35.1～4），欄位旁 422 原因、changed=false 警告、409／404 關閉重讀；單元 FI-OC-MAP-UI-001～014、前端全量 1592/1592、模擬 E2E 6/6；UX P2（讀取失敗無 traceId）已修。 |
 | WU-FI-007c4 | FI/AR/GL | 其他收款 Playwright 真實 API／SQL 斷言（畫面＋SQL：借資金科目／貸收入、無 AR 應收／分配、409、422 缺對照、viewer 403）及三語亮暗截圖 UX QA | P1 | TODO | 007c3 | 仿 008c3＋008c4。 |
 | WU-FI-007c5 | FI/AR | 其他收款列表篩選／頁碼／排序寫入 URL 並還原；單號連結 `collection=<id>` 深連結 | P3 | TODO | 007c4 | 仿 008c5／008c6；web-design-guidelines 發現 URL 狀態留此項。 |
 | WU-FI-008d | FI/AP/GL | 定義其他付款的非應付費用來源、收支類別、GL 過帳與 AP 邊界及完整情境 | P1 | DONE | 004d、006d 設計基線；SQL 驗收仍 BLOCKED | REQ_F4116.4.1～6、BR-FI-059～066、FI-AP-OTHER-001～020；純設計，無表、端點或產品驗收。 |

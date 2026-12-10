@@ -17,7 +17,8 @@ const row = (status = 'Draft', extra: object = {}) => ({ id: 7, documentNo: 'OC2
 const list = (rows: object[] = [row()]) => JSON.stringify({ items: rows, totalCount: rows.length, page: 1, pageSize: 20 })
   .replace('"EXACT_AMOUNT"', '999999999999999.9999');
 const isList = (r: HttpRequest<unknown>) => r.url === '/api/v1/ar/other-collections';
-const missingMap = { items: [{ incomeCategoryId: 3, configured: false, incomeCategoryActive: true, incomeAccount: null }] };
+const missingMap = { items: [{ incomeCategoryId: 3, incomeCategoryCode: 'MISCINC', incomeCategoryName: 'Misc income', configured: false,
+  version: 0, incomeCategoryActive: true, incomeAccount: null }] };
 
 describe('FI-OC-UI other collection list', () => {
   let granted: Set<string>;
@@ -152,5 +153,43 @@ describe('FI-OC-UI other collection list', () => {
     view.deletedNo.set('OC2026120007'); fixture.detectChanges();
     expect(element.querySelector('[data-testid="fi-oc-deleted"]')?.textContent).toContain('OC2026120007');
     expect(element.querySelector('[data-testid="fi-oc-deleted"]')?.textContent).toContain('deposit reference');
+  });
+
+  it('FI-OC-MAP-UI-013 the income account button needs map VIEW, opens the editor with the loaded rows and EDIT gates changes', () => {
+    granted.add('GL.OTHER_COLLECTION_MAP.EDIT');
+    const { fixture, http, element } = create();
+    const button = element.querySelector<HTMLButtonElement>('[data-testid="fi-oc-manage-map"]')!;
+    expect(button.getAttribute('aria-expanded')).toBe('false');
+    button.click(); fixture.detectChanges();
+    expect(button.getAttribute('aria-expanded')).toBe('true');
+    expect(element.querySelector('[data-testid="fi-oc-map-panel"]')).not.toBeNull();
+    expect(element.querySelector('[data-testid="fi-oc-map-edit-3"]')).not.toBeNull();
+    // A committed change re-reads the list and the map so the row readiness follows the saved account.
+    fixture.componentInstance.load();
+    http.expectOne(isList).flush(list());
+    http.expectOne(MAP_URL).flush({ items: [{ incomeCategoryId: 3, incomeCategoryCode: 'MISCINC', incomeCategoryName: 'Misc income',
+      configured: true, version: 1, incomeCategoryActive: true,
+      incomeAccount: { id: 1, code: '4101', name: 'Misc', isActive: true, isPostable: true, isUsable: true } }] });
+    fixture.detectChanges();
+    expect(element.querySelector('[data-testid="fi-oc-map-7"]')?.textContent).toContain('Ready for posting');
+    expect(element.querySelector('[data-testid="fi-oc-map-row-3"]')?.textContent).toContain('4101');
+  });
+
+  it('FI-OC-MAP-UI-014 without map VIEW there is no button; without EDIT the editor is read-only; company switch closes it', () => {
+    granted.delete('GL.OTHER_COLLECTION_MAP.VIEW');
+    let created = create();
+    expect(created.element.querySelector('[data-testid="fi-oc-manage-map"]')).toBeNull();
+    created.fixture.destroy();
+    granted.add('GL.OTHER_COLLECTION_MAP.VIEW');
+    created = create();
+    const { fixture, http, element } = created;
+    element.querySelector<HTMLButtonElement>('[data-testid="fi-oc-manage-map"]')!.click(); fixture.detectChanges();
+    expect(element.querySelector('[data-testid="fi-oc-map-edit-3"]')).toBeNull();
+    expect(element.querySelector('[data-testid="fi-oc-map-readonly"]')).not.toBeNull();
+    company.set({ id: 2 }); TestBed.tick();
+    http.expectOne(isList).flush(list([]));
+    http.expectOne(MAP_URL).flush({ items: [] });
+    fixture.detectChanges();
+    expect(element.querySelector('[data-testid="fi-oc-map-panel"]')).toBeNull();
   });
 });

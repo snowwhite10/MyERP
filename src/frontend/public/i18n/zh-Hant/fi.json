@@ -1,5 +1,6 @@
 {
   "otherCollection": {
+    "mapEditor": {"open":"收入科目對照","title":"其他收款收入科目對照","hint":"為每個收入類別指定收入類總帳科目；收款過帳時貸記此科目，已過帳收款保留原科目。","readOnly":"你只可檢視對照；如需修改，請聯絡有收入科目對照修改權的人員。","saved":"{{category}} 的收入科目已儲存為 {{account}}，收款可用狀態已更新。","unchanged":"沒有變更：{{category}} 已使用 {{account}}。","loadFailed":"無法載入收入類別，請重試。","loading":"正在載入收入類別…","empty":"找不到收入類別，請先在主檔新增收入類別。","account":"收入科目","state":"可用狀態","action":"操作","setUp":"設定","accountCode":"收入科目代碼","codeHint":"科目表中最底層、啟用中的收入類科目。","codeInvalid":"請輸入 1 至 30 字的科目代碼。","save":"儲存收入科目","reason":{"notFound":"主檔中沒有這個科目代碼。","inactive":"這個科目在主檔中已停用。","notPostable":"這個科目有下層科目，請選擇最底層科目。","notRevenue":"這不是收入科目（例如應收、銀行、成本或費用科目），請選擇收入科目。","invalid":"這個科目不可用於其他收款收入。"},"error":{"version":"其他人已修改這個科目對照，已重新載入最新對照，請檢查後再試。","categoryMissing":"這個收入類別已刪除或屬於其他公司，列表已重新載入。","categoryInvalid":"這個類別不是收入類別，不能在此對照。"}},
     "title": "其他收款", "nonAr": "存入資金帳戶的非發票收入；不核銷銷售發票，不產生應收帳款，也不留下未核銷餘額。",
     "keyword": "單號、付款對象或存入參考", "keywordHint": "搜尋單號、付款對象或參考…",
     "status": "狀態", "allStatuses": "全部狀態", "from": "開始日期", "to": "結束日期", "search": "搜尋", "reset": "重設",
