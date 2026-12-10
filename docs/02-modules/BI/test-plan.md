@@ -663,3 +663,25 @@ Scenario categories (myerp-test-scenarios): normal, boundary, conflict, partial,
 | BI-POT-UI-013 | Real data | Real-API Playwright (screen ↔ saved PUR rows) runs with the BI real-API E2E (BI-PUR-UI-016); owner/facade data asserted by BI-PUR-TRACK-001 and WU-BI-002c1 real SQL/HTTP. | E | TODO |
 
 Traceability: REQ_F4117.1.1 → REQ_IO_A7.1.1–7 → BI-POT-UI-001～013.
+
+## WU-BI-002c7e2 Sales order tracking page (interface 7.5, 2026-12-11T06:11:44+08:00)
+
+Scenario categories (myerp-test-scenarios): normal, boundary, conflict, partial, permission, state, relation, error, file. Unit `src/frontend/src/app/pages/bi/sales-order-tracking.page.spec.ts` 10/10; mocked Playwright `tests/e2e/specs/bi-sales-order-tracking.spec.ts` 2/2 with screenshots `tests/qa/BI/screenshots/7.5-*`. The SD tracking set has no shareable `sourceSetToken`: page 1 is the capture, later pages follow `nextToken`.
+
+| ID | Category | Scenario | Level | Status |
+|---|---|---|---|---|
+| BI-SOT-UI-001 | Normal | Fresh capture shows period, cutoff, full-set line/open/cancelled counts, translated status, exact base-unit quantities beyond double precision in separate columns (ordered, Posted delivered, Posted returned, pending delivery, Posted invoiced, open); deleted MD reference shows `#id`; null gross shows "—". | U,E | DONE |
+| BI-SOT-UI-002 | Boundary | Empty dates, > 366 days, through < from: inline reason, no request. | U,E | DONE |
+| BI-SOT-UI-003 | Normal | Optional customerId/itemId and `openOnly=true` sent only when chosen; changing a filter clears the shown report. | U | DONE |
+| BI-SOT-UI-004 | Boundary | Next sends `continuationToken` + page N; Previous to page N−1 > 1 rereads its stored token; Previous to page 1 shows the kept capture with no request. | U,E | DONE |
+| BI-SOT-UI-005 | Partial | Empty set message; open-only reason when filtered. | U,E | DONE |
+| BI-SOT-UI-006 | Conflict | 409 `SAL.REPORT.MANIFEST_EXPIRED` on a continuation hides the old page; "Run again" captures fresh with the same criteria. | U,E | DONE |
+| BI-SOT-UI-007 | Error | 400 rejected token → stale + rerun; 403 denied, no rerun; 500 shows trace ID. | U | DONE |
+| BI-SOT-UI-008 | Permission | Route guard needs `BI.SALES_REPORT.VIEW` and `SAL.REPORT.VIEW`; menu entry needs BI VIEW; company/grant change clears the report. | U | DONE |
+| BI-SOT-UI-009 | File | Export not offered (WU-BI-002c6d): disabled with visible reason, no request. | U,E | DONE |
+| BI-SOT-UI-010 | State | zh-Hant / zh-Hans / en; unknown status shown as sent; cancelled rows de-emphasised; light/dark screenshots. | U,E | DONE |
+| BI-SOT-UI-011 | State | Not applicable: read-only report has no draft/approve/post actions. | - | N/A |
+| BI-SOT-UI-012 | Relation | Not applicable: no write; deleted MD references covered by 001. | - | N/A |
+| BI-SOT-UI-013 | Real data | Real-API Playwright (screen ↔ saved SD rows) runs with the BI real-API E2E (BI-SD-UI-016, BI-POT-UI-013); owner/facade data asserted by WU-BI-002a5d2 and WU-BI-002c3 real SQL/HTTP. | E | TODO |
+
+Traceability: REQ_F4117.2.1 → REQ_IO_A7.5.1–7 → BI-SOT-UI-001～013.

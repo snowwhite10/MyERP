@@ -86,6 +86,24 @@ Route `/bi/purchase-order-tracking` (menu "Purchase order tracking"); guarded by
 | REQ_IO_A7.1.6 | Lines (Table) | Order date, order/line (`#id` without number), status (Approved/Cancelled; unknown shown as sent; cancelled de-emphasised), supplier, material, ordered, Posted received, Posted returned, pending receipt, open (bold when > 0), currency, saved line gross ("—" when none). Exact decimal text; deleted MD references show `#id`. 50 per page; Previous/Next with "Page x of y". | Track each order line. | Table | Saved PUR order | REQ_IO_A7.1.5 | Developer | REQ_F4117.1.1 |
 | REQ_IO_A7.1.7 | Export CSV (Button) / Status messages (Alert) | Export is disabled with the visible reason "not available yet; use Purchase reports" until WU-BI-002c6d. 409 expired set and 400 rejected token hide the old page and offer "Run again"; 403; 500 with trace ID; network. | Explain every non-normal outcome. | Button / Alert | — | REQ_IO_A7.1.4 | Developer | REQ_F4117.1.1 |
 
+### 7.5 Sales Order Tracking Report Interface (WU-BI-002c7e2)
+
+Route `/bi/sales-order-tracking` (menu "Sales order tracking"); guarded by `BI.SALES_REPORT.VIEW` and SD `SAL.REPORT.VIEW` (both rechecked by the server on every page). One table over one SD saved tracking set, same protocol as 7.1: "Run report" captures page 1 (kept in the page), Next follows `nextToken`, Previous rereads stored tokens and returns to the kept page 1 without a new capture. Read-only; three languages (`layout.salesOrderTracking.*`) and light/dark; screenshots `tests/qa/BI/screenshots/7.5-*`.
+
+| Interface No. | Interface | Related REQ_F |
+|---|---|---|
+| 7.5 | Sales Order Tracking Report Interface | REQ_F4117.2.1 |
+
+| Requirement ID | Item | Description | Purpose | Format | Valid Range | Related I/O | Author | Related REQ_F |
+|---|---|---|---|---|---|---|---|---|
+| REQ_IO_A7.5.1 | From / Through (Date Picker) | Inclusive order business-date range; changing it clears the shown report. | Select period. | yyyy-MM-dd | Required, 1–366 days | REQ_IO_A7.5.4 | Developer | REQ_F4117.2.1 |
+| REQ_IO_A7.5.2 | Customer / Product (Select Dialog) | Optional MD customer and item pickers (code · name) with Clear; default "All". | Narrow the set. | Code · Name | Optional; MD VIEW for the lists | REQ_IO_A7.5.4 | Developer | REQ_F4117.2.1 |
+| REQ_IO_A7.5.3 | Open lines only (Checkbox) | Sends `openOnly=true`: only Approved lines with open quantity > 0; changing it clears the shown report. | Focus on outstanding deliveries. | Checkbox | Default off | REQ_IO_A7.5.4 | Developer | REQ_F4117.2.1 |
+| REQ_IO_A7.5.4 | Run report (Button) | Captures a new committed SD tracking set (no token); invalid range gives an inline reason and no request. | Request authorised report. | Button | BI and SAL VIEW | REQ_IO_A7.5.1–3 | Developer | REQ_F4117.2.1 |
+| REQ_IO_A7.5.5 | Summary (Description List) | Period, data as of, full-set order lines, open lines, cancelled lines; note that quantities are base units not added across lines, pending delivery is not delivered, a Posted return does not reopen open quantity and invoiced is reference only. Empty set states its reason (open-only reason when filtered). | Reconcile the set. | Counts | Saved SD totals | REQ_IO_A7.5.4 | Developer | REQ_F4117.2.1 |
+| REQ_IO_A7.5.6 | Lines (Table) | Order date, order/line (`#id` without number), status (Approved/Cancelled; unknown shown as sent; cancelled de-emphasised), customer, product, ordered, Posted delivered, Posted returned, pending delivery, Posted invoiced, open (bold when > 0), currency, saved line gross ("—" when none). Exact decimal text; deleted MD references show `#id`. 50 per page; Previous/Next with "Page x of y". | Track each order line. | Table | Saved SD order | REQ_IO_A7.5.5 | Developer | REQ_F4117.2.1 |
+| REQ_IO_A7.5.7 | Export CSV (Button) / Status messages (Alert) | Export disabled with the visible reason "not available yet; use Sales reports" until WU-BI-002c6d. 409 expired set and 400 rejected token hide the old page and offer "Run again"; 403; 500 with trace ID; network. | Explain every non-normal outcome. | Button / Alert | — | REQ_IO_A7.5.4 | Developer | REQ_F4117.2.1 |
+
 ### 7.2–7.4 Purchase Detail / Summary (By Product) / Summary (By Supplier) Report Interfaces (WU-BI-002c7a)
 
 Route `/bi/purchase-report` (menu "Purchase reports"); guarded by `BI.PURCHASE_REPORT.VIEW` and PUR `PUR.REPORT.VIEW` (both rechecked by the server on every page). One page with three view buttons over one PUR saved source set: the first read captures, other views reopen it with `sourceSetToken` (page 1), later pages follow the view's `nextToken`, and Previous rereads stored tokens, never a fresh capture. Read-only; three languages (`layout.purchaseReport.*`) and light/dark; screenshots `tests/qa/BI/screenshots/7.2-*`.

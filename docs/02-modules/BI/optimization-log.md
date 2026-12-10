@@ -457,3 +457,12 @@ The web interface review found no new P1/P2 issue in the reviewed states. The da
 | UX P3: order/line wrapped at "PO-… /" in screenshots. | Narrow column. | `white-space: nowrap` on that cell. | One line per order/line. |
 | UX P3 (not fixed): empty message above and inside the table. | Shared pattern with c7a–c7c. | Left for consistency (c7d). | — |
 | web-design-guidelines (rules as applied in c7a–c7c; no fetch tool in this unattended run): labelled inputs incl. wrapped checkbox, aria-live alerts, `translate="no"` on codes, tabular-nums, "…" loading label, disabled export with aria-describedby reason. | — | No findings. | — |
+
+## WU-BI-002c7e2 sales order tracking page (2026-12-11T06:11:44+08:00)
+
+| Finding | Cause | Change | Effect |
+|---|---|---|---|
+| SD tracking row adds Posted invoiced and uses customer/item instead of supplier/material. | SD contract (SalesOrderTrackingRow). | Ported the c7e1 page with renamed criteria and one extra exact-decimal column; quantity note says invoiced is reference only (open = ordered − Posted delivered for Approved). | Same protocol and states as 7.1 (unit 10/10, E2E 2/2). |
+| UX P3 (not fixed): "Order line gross" header wraps in zh at 1,644 px; empty message above and inside the table. | Narrow column; shared pattern with c7a–c7e1. | Left for c7d shared base. | — |
+| web-design-guidelines (rules as applied in c7a–c7e1; no fetch tool in this unattended run). | — | No findings. | — |
+| Four report pages now repeat the token protocol. | No shared base yet. | WU-BI-002c7d scope extended to include both tracking pages. | — |

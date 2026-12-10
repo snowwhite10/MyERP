@@ -74,6 +74,13 @@ export const routes: Routes = [
         loadComponent: () => import('./pages/bi/sales-report.page').then((m) => m.SalesReportPage),
       },
       {
+        // WU-BI-002c7e2：銷售訂單追蹤需 BI VIEW 與 SAL.REPORT.VIEW 兩者（後端每頁重查）
+        path: 'bi/sales-order-tracking',
+        title: 'MyERP',
+        canActivate: [permissionGuard('BI.SALES_REPORT.VIEW'), permissionGuard('SAL.REPORT.VIEW')],
+        loadComponent: () => import('./pages/bi/sales-order-tracking.page').then((m) => m.SalesOrderTrackingPage),
+      },
+      {
         // WU-BI-002c7e1：採購訂單追蹤需 BI VIEW 與 PUR.REPORT.VIEW 兩者（後端每頁重查）
         path: 'bi/purchase-order-tracking',
         title: 'MyERP',
