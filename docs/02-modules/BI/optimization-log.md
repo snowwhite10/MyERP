@@ -341,3 +341,14 @@ The web interface review found no new P1/P2 issue in the reviewed states. The da
 |---|---|---|---|
 | A first request with `pageSize=201` returned 400 but left an unused FI statement manifest (real SQL count 2 instead of 1). | BI captured first and only FI's later `ReadAsync` validated paging. | BI validates `page`/`pageSize` with FI's bounds and field names before `CaptureAsync`; unit tests prove no FI call for three invalid inputs. | `BI_STMT_HTTP_001` asserts one manifest after the whole flow; passes. |
 | Export could emit a truncated or mixed file if a later page failed or came from another set. | Streaming while paging would commit headers before later reads. | Collect every page (≤10,000 lines) and check manifest, total, opening, closing, currency and line count before writing; otherwise 422 with empty body. | Unit tests for oversize, changed manifest and short page pass. Each FI page read reloads the manifest (O(n²/200)); acceptable under the cap, revisit if FI adds a bulk read. |
+
+## 2026-12-10T20:08:08+08:00 WU-FI-009b2 client statement page review
+
+| Problem | Cause | Change | Effect |
+|---|---|---|---|
+| Export notice stayed in the previous language after switching (UX P2, screenshot 7.20-ready-dark-en). | The page stored an already translated string. | Store only the line count; translate in the template. | E2E asserts English text after switch. |
+| After a 409/500 the empty table still said "choose a customer and dates" (UX P2, 7.20-expired/server-error). | No-result text only distinguished loaded vs not loaded. | Failure shows "No statement is shown. See the message above." | E2E asserts the text in both states. |
+| "Load again" button stretched full width (P3). | Grid child stretch. | `justify-self: start`. | Screenshot re-checked. |
+| Server CSV export counts lines only, but file has Opening/Closing rows, so the shared `checkCsvExport` would always reject. | Different row contract (ADR-261). | Statement-specific `checkStatementExport`: manifest header must match and rows = count + 2. | U 009/012. |
+| Web guidelines: identifiers (currency, source, journal) could be machine-translated. | — | `translate="no"`. | — |
+| Open: server CSV headers/row types are English invariant, MASTER_PROMPT 9.1 asks export to follow the user language. | b1 backend writes fixed headers. | Not changed here (backend); added to backlog as WU-FI-009b4. | — |

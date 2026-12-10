@@ -464,3 +464,22 @@ Categories per `myerp-test-scenarios`. U=controller unit with mocked FI contract
 | BI-STMT-006 | File | Export with `manifestId` streams UTF-8 BOM CSV: header, `Opening`, every saved line in FI order, `Closing`, base currency on each row; text cells formula-safe; `X-Export-Row-Count` and `X-Statement-Manifest-Id` headers. Empty statement yields Opening and Closing only. | U,I | REQ_F4117.5.4–5 | PASS：U 201 行兩頁、公式安全、空集合；I 客戶及供應商真實 CSV 4 行 |
 | BI-STMT-007 | File/Error | Export without `manifestId` 400; total lines above 10,000 422 `BI.STATEMENT.EXPORT_TOO_LARGE` before any byte; page reporting a different manifest/total or short line set 422 `BI.STATEMENT.SOURCE_INCONSISTENT` with no partial file. | U | REQ_F4117.5.4–5 | PASS：U 缺 manifest 400、10,001 行 422、換 manifest／短頁 422 均無輸出；I 缺 manifest 400 |
 | BI-STMT-008 | Partial/State/Relation | Not applicable: read-only, no batch; Posted-only, draft exclusion and partner existence (404) are FI owner rules covered by FI_STMT tests and passed through unchanged. | — | REQ_F4117.5.4–5 | N/A |
+
+## WU-FI-009b2 client statement page scenarios (interface 7.20)
+
+Categories per `myerp-test-scenarios`. U = Vitest `src/app/pages/bi/client-statement.page.spec.ts`; E = mocked-API Playwright `tests/e2e/specs/bi-client-statement.spec.ts` (screenshots `tests/qa/BI/screenshots/7.20-*`). Real-API E2E for both statements belongs to WU-FI-009b3.
+
+| ID | Class | Scenario and assertion | Level | Requirement | Status |
+|---|---|---|---|---|---|
+| BI-STMT-UI-001 | Normal | First load sends customerId/from/through/page=1/pageSize=50 without manifestId; shows customer, currency, cutoff and expiry with server offset, exact 19,4 opening/closing (no double rounding), translated movement kinds in FI order. | U,E | REQ_F4117.5.4 | PASS：U 001、E E2E-001 |
+| BI-STMT-UI-002 | Normal | Page 2 rereads with the returned manifestId and unchanged criteria. | U | REQ_F4117.5.4 | PASS |
+| BI-STMT-UI-003 | Boundary/Validation | No customer, 367-day range, through < from, impossible date → inline reason, no request; 366 days (leap year) accepted. | U,E | REQ_F4117.5.4 | PASS：U 003、E E2E-002 validation |
+| BI-STMT-UI-004 | Conflict | 409 on reread or export hides the old summary/lines, table says no statement, "Load again" captures without manifestId and clears the error. | U,E | REQ_F4117.5.4 | PASS：U 004/010、E E2E-002 |
+| BI-STMT-UI-005 | Error | 404, 422 incomplete, 400, 403, 500 with trace, network: named error, no statement, no success notice. | U,E | REQ_F4117.5.4 | PASS：U 005、E E2E-003 |
+| BI-STMT-UI-006 | Boundary | Empty period shows "closing equals opening" explanation and zero lines. | U,E | REQ_F4117.5.4 | PASS |
+| BI-STMT-UI-007 | Conflict | Changing customer/dates/company/grant cancels the in-flight capture and clears the shown statement. | U | REQ_F4117.5.4 | PASS |
+| BI-STMT-UI-008 | Permission | Without BI EXPORT: export disabled with reason; BI VIEW without FI AR.STATEMENT.VIEW → /forbidden with no API call. | U,E | REQ_F4117.5.4 | PASS：U 008、E E2E-004/005 |
+| BI-STMT-UI-009 | File | Export uses the viewed manifestId; downloads client-statement-<id>.csv only when manifest header matches and rows = count + 2; mismatch → "incomplete, nothing downloaded". | U,E | REQ_F4117.5.4 | PASS：U 009/012、E E2E-001 |
+| BI-STMT-UI-010 | File/Error | Export 422 too large and 409 name the reason and download nothing. | U | REQ_F4117.5.4 | PASS |
+| BI-STMT-UI-011 | i18n/Theme | zh-Hant, zh-Hans, en labels and movement kinds; export notice follows a later language switch; light/dark screenshots reviewed. | U,E | REQ_F4117.5.4 | PASS |
+| BI-STMT-UI-012 | Partial/State/Relation | Not applicable: read-only, no batch or document status; customer existence is FI's 404 (covered in 005). | — | REQ_F4117.5.4 | N/A |

@@ -47,6 +47,13 @@ export const routes: Routes = [
         loadComponent: () => import('./pages/home/finance-dashboard.page').then((m) => m.FinanceDashboardPage),
       },
       {
+        // WU-FI-009b2：BI 客戶對帳單需 BI VIEW 與 FI AR.STATEMENT.VIEW 兩者（後端每次重查）
+        path: 'bi/client-statement',
+        title: 'MyERP',
+        canActivate: [permissionGuard('BI.CLIENT_STATEMENT.VIEW'), permissionGuard('AR.STATEMENT.VIEW')],
+        loadComponent: () => import('./pages/bi/client-statement.page').then((m) => m.ClientStatementPage),
+      },
+      {
         path: 'sys',
         canActivate: [i18nScopeGuard('sys')],
         loadChildren: () => import('./modules/sys/sys.routes'),

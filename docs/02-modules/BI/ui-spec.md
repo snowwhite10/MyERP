@@ -27,3 +27,22 @@ WU-BI-003d reserves a future Dashboard Interface after the existing BlueWhale re
 | REQ_IO_A7.23.5 | Open AR (Card) | Current and prior as-of balance, currency, cutoff, source count or named error. | View open receivables. | Decimal text | Signed saved FI amount | REQ_IO_A7.23.3 | Developer | REQ_F4117.6.3 |
 
 WU-BI-004d reserves Comparison View Interface, Report Drill View Interface, Report Schedule Edit Interface and Scheduled Run View Interface after the report and dashboard interfaces in SRS 4.4/4.5 and SDS 4.2, in that order. Comparison shows both periods, units and independent owner cutoffs; percentage is visibly undefined at zero denominator. Drill shows the selected group, source identity, sum reconciliation and the original cutoff. Schedule edit shows recipient, bounded filters, local time, time zone, cadence, next run and pause/edit reason. Run view distinguishes queued/running/completed/empty/skipped/failed/expired, includes per-occurrence reason and only enables download after fresh authority check. Zero or partial completion never uses a success message. Three languages, light/dark and actual `REQ_IO_A7` field IDs belong to implementation units; no screen is claimed here.
+
+### 7.20 Client Statement View Interface (WU-FI-009b2)
+
+Route `/bi/client-statement` (menu "Client statement"); guarded by `BI.CLIENT_STATEMENT.VIEW` and FI `AR.STATEMENT.VIEW`. Read-only: no posting, no success message for a read. Three languages (layout scope `layout.statement.*`) and light/dark; screenshots `tests/qa/BI/screenshots/7.20-*`.
+
+| Interface No. | Interface | Related REQ_F |
+|---|---|---|
+| 7.20 | Client Statement View Interface | REQ_F4117.5.4 |
+
+| Requirement ID | Item | Description | Purpose | Format | Valid Range | Related I/O | Author | Related REQ_F |
+|---|---|---|---|---|---|---|---|---|
+| REQ_IO_A7.20.1 | Customer (Select Dialog) | MD customer picker (code · name); changing it clears the shown statement. | Choose statement partner. | Code · Name | Required; MD.CUSTOMER.VIEW for the list | REQ_IO_A7.20.4 | Developer | REQ_F4117.5.4 |
+| REQ_IO_A7.20.2 | From (Date Picker) | Inclusive start; opening balance is the balance before this date. | Select period. | yyyy-MM-dd | 1–366 days with Through | REQ_IO_A7.20.3 | Developer | REQ_F4117.5.4 |
+| REQ_IO_A7.20.3 | Through (Date Picker) | Inclusive end; closing balance is at this date. | Select period. | yyyy-MM-dd | Through >= From | REQ_IO_A7.20.2 | Developer | REQ_F4117.5.4 |
+| REQ_IO_A7.20.4 | Load statement (Button) | Captures a new committed FI set without manifestId; inline reason for missing customer or invalid range, no request. | Request authorised statement. | Button | BI and FI VIEW grants | REQ_IO_A7.20.1–3 | Developer | REQ_F4117.5.4 |
+| REQ_IO_A7.20.5 | Statement summary (Description List) | Customer, period, base currency, source cutoff (capturedAt with server offset), saved until (expiresAt), opening, charges, credits, collections applied, closing, line count; empty period explains closing = opening. | View balances of one saved set. | Exact decimal text + currency | Saved FI values | REQ_IO_A7.20.4 | Developer | REQ_F4117.5.4 |
+| REQ_IO_A7.20.6 | Movement lines (Table) | Ordered FI lines: date, posted at, movement (Charge/Credit/Collection applied), source module #id, journal #id, signed amount (negative red), running balance; 50 per page, later pages reread the same manifestId. | Trace each movement. | Table | Saved FI order | REQ_IO_A7.20.5 | Developer | REQ_F4117.5.4 |
+| REQ_IO_A7.20.7 | Export CSV (Button) | Exports the viewed manifestId; downloads only when X-Statement-Manifest-Id matches and data rows = X-Export-Row-Count + 2 (Opening, Closing). Without BI.CLIENT_STATEMENT.EXPORT it is disabled with a visible reason. | Export the same saved set. | CSV (UTF-8 BOM) | ≤ 10,000 lines | REQ_IO_A7.20.6 | Developer | REQ_F4117.5.4 |
+| REQ_IO_A7.20.8 | Status messages (Alert) | 409 expired/mismatched manifest hides the old page and offers "Load again" (fresh capture); 404 customer not found; 422 incomplete source / export too large / changed during export; 400 validation; 403; 500 with trace ID; network. Export success shows the line count in the current language. | Explain every non-normal outcome. | Alert | — | REQ_IO_A7.20.4, REQ_IO_A7.20.7 | Developer | REQ_F4117.5.4 |

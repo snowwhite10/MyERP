@@ -19,6 +19,8 @@ export const MAIN_MENU: readonly MenuItem[] = [
   { labelKey: 'layout.menu.home', icon: 'home', route: '/', testId: 'layout-menu-home' },
   { labelKey: 'layout.menu.financeDashboard', icon: 'account-book', route: '/bi/dashboard',
     permission: 'BI.DASHBOARD.VIEW', testId: 'layout-menu-bi-dashboard' },
+  { labelKey: 'layout.menu.clientStatement', icon: 'account-book', route: '/bi/client-statement',
+    permission: 'BI.CLIENT_STATEMENT.VIEW', testId: 'layout-menu-bi-client-statement' },
   { labelKey: 'layout.menu.sales', icon: 'shopping-cart', testId: 'layout-menu-sal', children: [
     { labelKey: 'layout.menu.salesQuotations', route: '/sal/quotations',
       permission: 'SAL.QUOTATION.VIEW', testId: 'layout-menu-sal-quotations' },
