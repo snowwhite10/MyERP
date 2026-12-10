@@ -2,7 +2,8 @@ import { HttpErrorResponse, HttpRequest, provideHttpClient } from '@angular/comm
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ANIMATION_MODULE_TYPE, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { LocationStrategy } from '@angular/common';
+import { ActivatedRoute, convertToParamMap, provideRouter, Router } from '@angular/router';
 import { provideNzIcons } from 'ng-zorro-antd/icon';
 import { of } from 'rxjs';
 import enErrors from '../../../../public/i18n/en/errors.json';
@@ -158,7 +159,9 @@ describe('FI-PSET-UI payment write-off list', () => {
     expect(element.querySelector('[data-testid="fi-pset-range-error"]')).not.toBeNull();
     http.expectNone(isList);
     view.reset();
-    expect(http.expectOne(isList).request.params.keys().sort()).toEqual(['page', 'pageSize']);
+    const cleared = http.expectOne(isList).request.params;
+    expect(cleared.keys().sort()).toEqual(['page', 'pageSize', 'sort']);
+    expect(cleared.get('sort')).toBe('-businessDate');
   });
 
   it('FI-PSET-UI-004 submit that posts at once states the journal, each payable reduction and the payment unapplied left', () => {
@@ -309,5 +312,202 @@ describe('FI-PSET-UI payment write-off list', () => {
     http.expectOne(isList).flush(page());
     fixture.detectChanges();
     expect(view.detail()).toBeNull();
+  });
+});
+
+describe('FI-PSET-UI payment write-off list URL state (WU-FI-006c5b)', () => {
+  let query: Record<string, string>;
+  const navigate = vi.fn((_commands: unknown[], _extras: { queryParams: Record<string, unknown> }) => Promise.resolve(true));
+  const company = signal<{ id: number } | null>({ id: 1 });
+  beforeEach(() => {
+    query = {}; navigate.mockClear(); company.set({ id: 1 });
+    const granted = new Set(['AP.SETTLEMENT.VIEW', 'AP.SETTLEMENT.EDIT']);
+    TestBed.configureTestingModule({ providers: [provideHttpClient(), provideHttpClientTesting(),
+      ...provideTestTranslations('en'), provideNzIcons(APP_ICONS), { provide: ANIMATION_MODULE_TYPE, useValue: 'NoopAnimations' },
+      { provide: ActivatedRoute, useFactory: () => ({ snapshot: { queryParamMap: convertToParamMap(query) } }) },
+      { provide: Router, useValue: { navigate, currentNavigation: () => null,
+        createUrlTree: (commands: unknown[], options?: { queryParams?: Record<string, unknown> }) => options?.queryParams ?? { commands },
+        serializeUrl: (params: Record<string, unknown>) => '/ap/payment-settlements?' + new URLSearchParams(Object.entries(params)
+          .filter(([, value]) => value !== null && typeof value !== 'object').map(([key, value]) => [key, String(value)])).toString(),
+        events: of(), isActive: () => false } },
+      { provide: LocationStrategy, useValue: { prepareExternalUrl: (url: string) => url } },
+      { provide: CompanyContextService, useValue: { current: company } },
+      { provide: ErpDialogService, useValue: { confirm: vi.fn() } },
+      { provide: PermissionService, useValue: { has: (code: string) => granted.has(code), hasAny: (codes: string[]) => codes.some(c => granted.has(c)) } }] });
+  });
+  afterEach(() => TestBed.inject(HttpTestingController).verify());
+  const isList = (r: HttpRequest<unknown>) => r.url === API && r.method === 'GET';
+  const lastQuery = () => navigate.mock.calls.at(-1)![1].queryParams;
+  const params = (r: HttpRequest<unknown>) => ['keyword', 'status', 'from', 'to', 'page', 'pageSize', 'sort'].map(key => r.params.get(key));
+  const detailOf = (id: number, status: string) => JSON.stringify({ ...row(id, status), paymentUnappliedAmount: null, remark: null, lines: [] });
+  function start() {
+    const fixture = TestBed.createComponent(PaymentSettlementPage);
+    TestBed.tick();
+    const http = TestBed.inject(HttpTestingController);
+    return { fixture, http, view: fixture.componentInstance, first: http.expectOne(isList) };
+  }
+
+  it('FI-PSET-UI-020 restores keyword, status, dates, page, size and sort from a shared link into the first request', async () => {
+    query = { keyword: ' PS-7 ', status: 'Posted', from: '2026-12-01', to: '2026-12-31', page: '3', pageSize: '50', sort: 'totalAmount' };
+    const { fixture, first, view } = start();
+    expect(params(first.request)).toEqual(['PS-7', 'Posted', '2026-12-01', '2026-12-31', '3', '50', 'totalAmount']);
+    first.flush(page(row(1, 'Posted')).replace('"totalCount":1', '"totalCount":120'));
+    fixture.detectChanges(); await fixture.whenStable();
+    const element = fixture.nativeElement as HTMLElement;
+    expect(element.querySelector<HTMLInputElement>('[data-testid="fi-pset-keyword"]')!.value).toBe('PS-7');
+    expect(element.querySelector<HTMLSelectElement>('[data-testid="fi-pset-status-filter"]')!.value).toBe('Posted');
+    expect(element.querySelector('th[nzcolumnkey="totalAmount"]')?.className).toContain('ant-table-column-sort');
+    expect(element.querySelector('th[nzcolumnkey="businessDate"]')?.className).not.toContain('ant-table-column-sort');
+    expect([view.keyword, view.status, view.from, view.to, view.page(), view.pageSize(), view.sort()])
+      .toEqual(['PS-7', 'Posted', '2026-12-01', '2026-12-31', 3, 50, 'totalAmount']);
+    expect(view.filtered()).toBe(true);
+  });
+
+  it('FI-PSET-UI-021 invalid URL values (incl. the transient Approved state) fall back to defaults without an error', () => {
+    query = { keyword: 'x'.repeat(51), status: 'Approved', from: '2026-02-30', to: 'bad', page: '-2', pageSize: '33', sort: 'supplier' };
+    const { first, view } = start();
+    expect(params(first.request)).toEqual([null, null, null, null, '1', '20', '-businessDate']);
+    first.flush(page());
+    expect([view.error(), view.rangeInvalid(), view.filtered()]).toEqual([null, false, false]);
+  });
+
+  it('FI-PSET-UI-021 a reversed date range in the URL is dropped instead of blocking the list', () => {
+    query = { from: '2026-12-31', to: '2026-12-01', status: 'Draft' };
+    const { first, view } = start();
+    expect(params(first.request).slice(0, 4)).toEqual([null, 'Draft', null, null]);
+    first.flush(page());
+    expect(view.rangeInvalid()).toBe(false);
+  });
+
+  it('FI-PSET-UI-022 search writes the submitted filters to the URL, omits defaults and resets to page 1', () => {
+    query = { page: '2' };
+    const { first, http, view } = start();
+    first.flush(page());
+    view.keyword = '  PS01 '; view.status = 'Pending'; view.from = '2026-12-01'; view.search();
+    const request = http.expectOne(isList);
+    expect(params(request.request)).toEqual(['PS01', 'Pending', '2026-12-01', null, '1', '20', '-businessDate']);
+    request.flush(page());
+    expect(lastQuery()).toEqual({ keyword: 'PS01', status: 'Pending', from: '2026-12-01', to: null, page: null, pageSize: null, sort: null,
+      settlement: null });
+    expect(navigate.mock.calls.at(-1)![1]).toMatchObject({ replaceUrl: true });
+  });
+
+  it('FI-PSET-UI-023 paging and sort use the submitted filters, not unsent typing, and are written to the URL', () => {
+    query = { status: 'Posted' };
+    const { first, http, view } = start();
+    first.flush(page());
+    view.keyword = 'typed but not searched';
+    view.onQuery({ pageIndex: 2, pageSize: 100, sort: [{ key: 'totalAmount', value: 'descend' }], filter: [] });
+    const request = http.expectOne(isList);
+    expect(params(request.request)).toEqual([null, 'Posted', null, null, '2', '100', '-totalAmount']);
+    request.flush(page());
+    expect(lastQuery()).toMatchObject({ keyword: null, status: 'Posted', page: 2, pageSize: 100, sort: '-totalAmount' });
+  });
+
+  it('FI-PSET-UI-024 an invalid typed range keeps the URL; a deep link past the last page re-reads page 1 and corrects the URL', () => {
+    query = { page: '9' };
+    const { first, http, view } = start();
+    first.flush(JSON.stringify({ items: [], totalCount: 3, page: 9, pageSize: 20 }));
+    const retry = http.expectOne(isList);
+    expect(retry.request.params.get('page')).toBe('1');
+    retry.flush(page(row(1, 'Draft')));
+    expect(view.page()).toBe(1);
+    expect(lastQuery()['page']).toBeNull();
+    navigate.mockClear();
+    view.from = '2026-12-31'; view.to = '2026-12-01'; view.search();
+    http.expectNone(isList);
+    expect(navigate).not.toHaveBeenCalled();
+    expect(view.rangeInvalid()).toBe(true);
+  });
+
+  it('FI-PSET-UI-025 a company switch drops the restored query and open write-off, reads page 1 and clears the URL', () => {
+    query = { keyword: 'PS', page: '2', sort: 'documentNo', settlement: '3' };
+    const { first, http, view } = start();
+    first.flush(page(row(3, 'Posted')));
+    http.expectOne(`${API}/3`).flush(detailOf(3, 'Posted'));
+    expect(view.detail()?.id).toBe(3);
+    company.set({ id: 2 }); TestBed.tick();
+    const request = http.expectOne(isList);
+    expect(params(request.request)).toEqual([null, null, null, null, '1', '20', 'documentNo']);
+    request.flush(page());
+    expect([view.keyword, view.detail()]).toEqual(['', null]);
+    expect(lastQuery()).toEqual({ keyword: null, status: null, from: null, to: null, page: null, pageSize: null, sort: 'documentNo',
+      settlement: null });
+  });
+
+  it('FI-PSET-UI-026 a shared link opens the write-off detail with its journal; closing clears the ID and keeps the filters', () => {
+    query = { settlement: '3', status: 'Posted', page: '2' };
+    const { fixture, first, http, view } = start();
+    expect(first.request.params.get('status')).toBe('Posted');
+    first.flush(page(row(3, 'Posted')));
+    http.expectOne(`${API}/3`).flush(detailOf(3, 'Posted'));
+    fixture.detectChanges();
+    const element = fixture.nativeElement as HTMLElement;
+    const text = (id: string) => element.querySelector(`[data-testid="${id}"]`)?.textContent?.replace(/\s+/g, ' ').trim() ?? null;
+    expect(text('fi-pset-detail-journal')).toBe('#903');
+    expect(lastQuery()).toMatchObject({ settlement: 3, status: 'Posted', page: 2 });
+    element.querySelector<HTMLElement>('[data-testid="fi-pset-detail-close"]')!.click();
+    expect(view.detail()).toBeNull();
+    expect(lastQuery()).toMatchObject({ settlement: null, status: 'Posted', page: 2 });
+  });
+
+  it('FI-PSET-UI-027 a posted write-off opened by link that is not on this page never claims "not posted"', () => {
+    query = { settlement: '8' };
+    const { fixture, first, http } = start();
+    first.flush(page(row(1, 'Pending')));
+    http.expectOne(`${API}/8`).flush(detailOf(8, 'Posted'));
+    fixture.detectChanges();
+    const journal = (fixture.nativeElement as HTMLElement).querySelector('[data-testid="fi-pset-detail-journal"]')!.textContent!.trim();
+    expect(journal).toBe('—');
+  });
+
+  it('FI-PSET-UI-028 the document number is a real link; modified clicks keep browser navigation, a plain click opens and writes the ID', () => {
+    query = { status: 'Posted' };
+    const { fixture, first, http, view } = start();
+    first.flush(page(row(3, 'Posted'))); fixture.detectChanges();
+    const link = (fixture.nativeElement as HTMLElement).querySelector<HTMLAnchorElement>('[data-testid="fi-pset-view-3"]')!;
+    expect(link.tagName).toBe('A');
+    expect(link.getAttribute('href')).toBe('/ap/payment-settlements?status=Posted&settlement=3');
+    const modified = new MouseEvent('click', { button: 0, ctrlKey: true, cancelable: true });
+    view.onOpenClick(modified, 3);
+    expect(modified.defaultPrevented).toBe(false);
+    http.expectNone(`${API}/3`);
+    const plain = new MouseEvent('click', { button: 0, cancelable: true });
+    view.onOpenClick(plain, 3);
+    expect(plain.defaultPrevented).toBe(true);
+    http.expectOne(`${API}/3`).flush(detailOf(3, 'Posted'));
+    expect(view.detail()?.id).toBe(3);
+    expect(lastQuery()).toMatchObject({ status: 'Posted', settlement: 3 });
+  });
+
+  it.each(['0', '-1', '9007199254740992', '7.5', 'abc'])('FI-PSET-UI-029 rejects invalid write-off ID %s without a request', value => {
+    query = { settlement: value };
+    const { first, http, view } = start();
+    first.flush(page());
+    http.expectNone(r => r.url.startsWith(`${API}/`));
+    expect(view.detail()).toBeNull();
+    expect(lastQuery()['settlement']).toBeNull();
+  });
+
+  it('FI-PSET-UI-029 a linked write-off that no longer exists (404) names the reason, keeps the list and drops the ID', () => {
+    query = { settlement: '5', status: 'Draft' };
+    const { fixture, first, http, view } = start();
+    first.flush(page(row(1, 'Pending')));
+    http.expectOne(`${API}/5`).flush(JSON.stringify({ status: 404, errorCode: 'FI.PAYMENT_SETTLEMENT.NOT_FOUND' }),
+      { status: 404, statusText: 'Not Found' });
+    fixture.detectChanges();
+    http.expectNone(isList);
+    expect(view.detail()).toBeNull();
+    expect(view.error()).not.toBeNull();
+    expect(view.rows().length).toBe(1);
+    expect(lastQuery()).toMatchObject({ settlement: null, status: 'Draft' });
+  });
+
+  it('FI-PSET-UI-030 narrow column headers do not wrap one character per line', () => {
+    const { fixture, first } = start();
+    first.flush(page(row(1, 'Pending'))); fixture.detectChanges();
+    const styles = (PaymentSettlementPage as unknown as { ɵcmp: { styles: string[] } }).ɵcmp.styles.join('');
+    expect(styles).toMatch(/\.table-scroll[^{\s]*\s+th[^{]*\{[^}]*white-space: ?nowrap/);
+    expect((fixture.nativeElement as HTMLElement).querySelector('.table-scroll nz-table')).not.toBeNull();
   });
 });

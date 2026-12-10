@@ -102,6 +102,13 @@ test('FI-PSET-UI-101 list: refused submit names the line, posting shows each pay
   await chooseTheme(page, 'dark'); await capture(page, '6.15-normal-dark-zh-Hant');
   await chooseLanguage(page, 'en');
   await expect(page.getByTestId('fi-pset-journal-1')).toHaveText('Not posted yet');
+  // Headers stay on one line but the row actions must still be fully visible inside the table area (no hidden scroll).
+  const clipped = await page.evaluate(() => {
+    const box = document.querySelector('erp-payment-settlement-page .table-scroll')!.getBoundingClientRect();
+    const action = document.querySelector('[data-testid="fi-pset-submit-1"]')!.getBoundingClientRect();
+    return action.right > box.right + 0.5;
+  });
+  expect(clipped).toBe(false);
   await capture(page, '6.15-normal-dark-en');
   await chooseTheme(page, 'light'); await capture(page, '6.15-normal-light-en');
   await chooseLanguage(page, 'zh-Hans');
@@ -130,6 +137,15 @@ test('FI-PSET-UI-101 list: refused submit names the line, posting shows each pay
   await page.getByTestId('fi-pset-view-1').click();
   await expect(page.getByTestId('fi-pset-line-open-2')).toHaveText('99.75');
   await expect(page.getByTestId('fi-pset-detail-unapplied')).toHaveText('0 TWD');
+  // WU-FI-006c5b: the open write-off is in the URL, so a reload (or a shared link) shows the same detail and journal.
+  await expect(page).toHaveURL(/[?&]settlement=1(&|$)/);
+  await page.reload();
+  await expect(page.getByTestId('fi-pset-detail-journal')).toHaveText('#77');
+  await expect(page.getByTestId('fi-pset-line-open-2')).toHaveText('99.75');
+  // Narrow headers (line count / amount / journal) stay on one line instead of one character per line.
+  const heights = await page.locator('[data-testid="fi-pset-table"] thead th')
+    .evaluateAll(cells => cells.map(cell => cell.getBoundingClientRect().height));
+  expect(Math.max(...heights)).toBeLessThan(64);
   await capture(page, '6.15-posted-light-zh-Hant');
   await chooseTheme(page, 'dark'); await capture(page, '6.15-posted-dark-zh-Hant');
   await chooseTheme(page, 'light');
