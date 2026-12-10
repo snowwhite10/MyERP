@@ -449,3 +449,18 @@ ADR-242 defines a pure token rule. U tests ran red (missing `MyERP.Shared.Report
 | BI-PUR-MOVE-FREEZE-003 | 權限／衝突 | 每次續頁重驗 PUR.REPORT.VIEW、公司、actor、有效角色／Self／Branch／Department 範圍、來源種類與全部篩選；換角色／範圍或混用三種視圖 token 拒絕。 | I | REQ_F4117.1.2–4 | PASS：原路由 401／403／公司及 Self、續頁換 actor／角色及混用 token 400；Branch／Department 由共用 `RequireScopeAsync` 既有測試覆蓋 |
 | BI-PUR-MOVE-FREEZE-004 | 部分結果／錯誤 | 倒填新提交只入新 manifest；舊頁及按幣別全集合計不變。篡改／篩選不符回 400、缺失／過期回 409；損壞 JSON／SHA 拒絕，保存失敗不發 token。 | I | REQ_F4117.1.2–4 | PASS：真實 SQL／HTTP 倒填、篡改、變篩選、過期及 SHA 損壞；保存失敗不發 token 由交易提交後簽發順序保證，未注入故障 |
 | BI-PUR-MOVE-FREEZE-005 | 檔案／畫面 | 本單元沒有批次操作或檔案；前端、三語錯誤呈現與凍結匯出屬 WU-BI-002c。 | E | REQ_F4117.1.2–4 | N/A |
+
+## WU-FI-009b1 BI statement facade scenarios
+
+Categories per `myerp-test-scenarios`. U=controller unit with mocked FI contract, I=real SQL and authorised HTTP. Pages and Playwright are WU-FI-009b2/009b3.
+
+| ID | Class | Scenario and assertion | Level | Requirement | Status |
+|---|---|---|---|---|---|
+| BI-STMT-001 | Normal | `client-statement` without `manifestId` captures through `IFinanceCustomerStatementSource` and returns FI's page unchanged; with `manifestId` rereads the same saved set (identical JSON, no new manifest). | U,I | REQ_F4117.5.4 | PASS：U `BI_STMT_001`；I `BI_STMT_HTTP_001`（同 JSON 重讀、manifest 只 1 筆） |
+| BI-STMT-002 | Normal | `supplier-statement` does the same through `IFinanceSupplierStatementSource`; Posted payable line, charges and closing equal FI. | U,I | REQ_F4117.5.5 | PASS：U `BI_STMT_002`；I `BI_STMT_HTTP_002`（Posted payable 100、404 透傳） |
+| BI-STMT-003 | Boundary | First request asking page ≠ 1 or pageSize ≠ FI first-page size captures once, then reads that page from the new manifest; page 0 / pageSize 201 and 0 partner / 367-day range return FI's 400 without BI fallback. | U,I | REQ_F4117.5.4–5 | PASS：U 首頁外頁 2 例、非法 page／pageSize 3 例於 capture 前拒絕；I pageSize=201 400 且不留 manifest |
+| BI-STMT-004 | Permission | Anonymous 401; BI VIEW only 403; FI STATEMENT.VIEW only 403; other company 403; export additionally needs BI EXPORT (VIEW+FI without EXPORT 403). Rechecked on every request. | U,I | REQ_F4117.5.4–5 | PASS：U 四個 action 權限及 8 狀態屬性；I 401、BI-only／FI-only／他公司 403、無 EXPORT 403、AR 授權讀 AP 403 |
+| BI-STMT-005 | Conflict | Saved manifest reread with changed range or by another actor returns FI's 409 `FI.STATEMENT.MANIFEST_INVALID`; export with that manifest also 409 and writes no CSV. | I | REQ_F4117.5.4–5 | PASS：I 換日期重讀及匯出均 409 `FI.STATEMENT.MANIFEST_INVALID`，匯出不回 CSV |
+| BI-STMT-006 | File | Export with `manifestId` streams UTF-8 BOM CSV: header, `Opening`, every saved line in FI order, `Closing`, base currency on each row; text cells formula-safe; `X-Export-Row-Count` and `X-Statement-Manifest-Id` headers. Empty statement yields Opening and Closing only. | U,I | REQ_F4117.5.4–5 | PASS：U 201 行兩頁、公式安全、空集合；I 客戶及供應商真實 CSV 4 行 |
+| BI-STMT-007 | File/Error | Export without `manifestId` 400; total lines above 10,000 422 `BI.STATEMENT.EXPORT_TOO_LARGE` before any byte; page reporting a different manifest/total or short line set 422 `BI.STATEMENT.SOURCE_INCONSISTENT` with no partial file. | U | REQ_F4117.5.4–5 | PASS：U 缺 manifest 400、10,001 行 422、換 manifest／短頁 422 均無輸出；I 缺 manifest 400 |
+| BI-STMT-008 | Partial/State/Relation | Not applicable: read-only, no batch; Posted-only, draft exclusion and partner existence (404) are FI owner rules covered by FI_STMT tests and passed through unchanged. | — | REQ_F4117.5.4–5 | N/A |

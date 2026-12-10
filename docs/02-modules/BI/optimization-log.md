@@ -334,3 +334,10 @@ Full backend validation was started but `SalesInvoiceAccountMapHttpTests.Invalid
 | Failure and late-response presentation had thin regression coverage. | Only ready and incomplete mock states were captured. | Add 400/409/500 with trace, network timeout retry, company/date stale reply and denied state E2E. | Seven dashboard E2E cases pass; reviewed ready, partial, server-error and denied screenshots in both themes. A live grant/scope switch and explicit empty-state capture remain. |
 
 The web interface review found no new P1/P2 issue in the reviewed states. The date controls are labelled, FI values preserve decimal strings, errors identify the source, the 500 trace is visible, and the forbidden page gives a recovery action. The existing BI/SD currency grouping regression prevents a clean backend full-suite claim for this unit; it is tracked under WU-BI-002a4p2c.
+
+## 2026-12-10T19:49:14+08:00 — WU-FI-009b1 BI statement facade review
+
+| Problem | Cause | Change | Result and remaining work |
+|---|---|---|---|
+| A first request with `pageSize=201` returned 400 but left an unused FI statement manifest (real SQL count 2 instead of 1). | BI captured first and only FI's later `ReadAsync` validated paging. | BI validates `page`/`pageSize` with FI's bounds and field names before `CaptureAsync`; unit tests prove no FI call for three invalid inputs. | `BI_STMT_HTTP_001` asserts one manifest after the whole flow; passes. |
+| Export could emit a truncated or mixed file if a later page failed or came from another set. | Streaming while paging would commit headers before later reads. | Collect every page (≤10,000 lines) and check manifest, total, opening, closing, currency and line count before writing; otherwise 422 with empty body. | Unit tests for oversize, changed manifest and short page pass. Each FI page read reloads the manifest (O(n²/200)); acceptable under the cap, revisit if FI adds a bulk read. |

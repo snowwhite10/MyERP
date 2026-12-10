@@ -1,5 +1,16 @@
 # BI API design
 
+## WU-FI-009b1 implemented statement facades (2026-12-10T19:49:14+08:00, ADR-261)
+
+| Method | Route | Permissions (all checked every request) | Behaviour |
+|---|---|---|---|
+| GET | `/api/v1/bi/reports/client-statement` | `BI.CLIENT_STATEMENT.VIEW` + `AR.STATEMENT.VIEW` | `customerId`, `from`, `through`, optional `manifestId`, `page`=1, `pageSize`=50 (1–200). No manifest → FI `CaptureAsync` (then `ReadAsync` if another page is asked); manifest → FI `ReadAsync`. Returns `FinanceCustomerStatementPage` unchanged. |
+| GET | `/api/v1/bi/reports/client-statement/export` | above + `BI.CLIENT_STATEMENT.EXPORT` | Required `manifestId`; UTF-8 BOM CSV `RowType,BusinessDate,PostingTime,PostingSequence,MovementKind,SourceModule,SourceId,JournalId,SignedAmount,RunningBalance,Currency` with Opening, lines, Closing; headers `X-Export-Row-Count`, `X-Statement-Manifest-Id`. |
+| GET | `/api/v1/bi/reports/supplier-statement` | `BI.SUPPLIER_STATEMENT.VIEW` + `AP.STATEMENT.VIEW` | `supplierId`, same paging and manifest rules; returns `FinanceSupplierStatementPage` unchanged. |
+| GET | `/api/v1/bi/reports/supplier-statement/export` | above + `BI.SUPPLIER_STATEMENT.EXPORT` | Same CSV as client export. |
+
+Errors: 400 invalid partner/range/page/pageSize or export without `manifestId` (paging is rejected before any capture); 401 anonymous; 403 missing BI or FI grant, other company or non-company FI scope; 404 FI partner not found; 409 FI manifest expired, foreign actor or changed filter; 422 FI source incomplete, `BI.STATEMENT.EXPORT_TOO_LARGE` (>10,000 lines) or `BI.STATEMENT.SOURCE_INCONSISTENT` (pages not one set) — export errors write no file; 500 with traceId. Swagger documents all eight statuses. Pages are WU-FI-009b2/009b3.
+
 WU-BI-003a2a exposes no route or response. SD's authorised owner contract, fixed manifest and cutoff are 003a2b; BI's visible KPI facade is 003b2.
 
 WU-BI-002a4p2c (2026-12-03T07:22:45+08:00): The three SD sales movement routes and Swagger response types remain unchanged. For a row-backed manifest, SD verifies the complete stored set under one SQL Snapshot and queries saved-row full counts, per-currency amounts, one ordered detail page or one ordered item/client group page in SQL. The sourceSetToken still names the common saved set; each nextToken remains bound to its own view. Legacy JSON manifests remain readable until their existing expiry.
