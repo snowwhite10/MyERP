@@ -1688,3 +1688,10 @@ GL 版本來源介面只接受公司 ID，資產映射卻按公司與類別保�
 - **Review finding:** the 422 message lists at most 20 source IDs plus a count of the rest, so a badly broken ledger does not produce an unbounded message.
 - **Left as is:** the evidence chain overlaps `FinanceOpenArSource.CaptureAsync`. Extracting a shared reader would change the tested open-AR capture during a reporting slice. It is deferred to the FI module review. Whole-set loads use EF parameter collections, as open AR does. The size bound will be the 10,000-member manifest limit (001a14).
 - **Tests:** red CS0246, then 5/5. The review added the negative-open, credit-total and unlabelled cases, for 8/8. Architecture 2666/2666. FiOpenAr and FiStatement regression: 15/16, and the only failure is the known FI_STMT_024 (receipt fixture trigger).
+
+## WU-BI-001a14 AR detail manifest store and paging (2026-12-11, ADR-271)
+
+- **Review finding:** a continuation deserialised the saved `report_json` twice (once for the ADR-094 re-read and once to echo `IncludeZeroOpen`); with up to 10,000 rows that doubles the JSON cost of every page. **Change:** the re-read callback keeps its result and the echo reuses it. **Effect:** one deserialisation per page; tests unchanged (14/14).
+- **Review finding:** the manifest lookup must not use the token's manifest ID across companies. **Change:** the load filters by ID and the caller's company, so a foreign ID reads as gone, and the actor digest (company-bound) already rejects foreign tokens with 400. Covered by `FI_RPT_009`.
+- **Left as is:** the ADR-098 callbacks are synchronous, so save／load use synchronous EF on one row per request (ADR-271 §6). Making the coordinator async would change 113 tested rule cases; revisit only if profiling shows thread-pool pressure.
+- **Tests:** red CS0246, then 10/14 (four test-side counts were not filtered by company while tests share the table), fixed to 14/14. Architecture 2666/2666 (Finance module DbModel list and scoped service registration updated).

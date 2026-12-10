@@ -29,6 +29,7 @@ public sealed class FinanceModule : IErpModule
         services.AddSingleton<IModuleDbModel, FiRevenueManifestDbModel>();
         services.AddSingleton<IModuleDbModel, FiOpenArManifestDbModel>();
         services.AddSingleton<IModuleDbModel, FiStatementManifestDbModel>();
+        services.AddSingleton<IModuleDbModel, FiReportManifestDbModel>();
         services.AddSingleton<IModuleDbModel, SalesInvoiceAccountMapDbModel>();
         services.AddSingleton<IModuleDbModel, PurchaseSourceDbModel>();
         services.AddSingleton<IModuleDbModel, PurchasePaymentDbModel>();
@@ -99,6 +100,7 @@ public sealed class FinanceModule : IErpModule
         services.AddScoped<IFinanceRevenueSource, FinanceRevenueSource>();
         services.AddScoped<IFinanceOpenArSource, FinanceOpenArSource>();
         services.AddScoped<FiArApDetailSource>();
+        services.AddScoped<FiArDetailReportService>();
         services.AddScoped<FiCustomerStatementOwner>();
         services.AddScoped<IFinanceCustomerStatementSource>(sp => sp.GetRequiredService<FiCustomerStatementOwner>());
         services.AddScoped<FiSupplierStatementOwner>();

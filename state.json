@@ -4,9 +4,9 @@
     "status":  "IN_PROGRESS",
     "phase":  "P1",
     "currentModule":  "FI",
-    "currentWorkUnit":  "WU-BI-001a14",
-    "lastCompletedWorkUnit":  "WU-BI-001a13",
-    "nextAction":  "第一期衝刺次序 5（應收／應付明細、其他收支明細）：WU-BI-001a 已拆為 001a13～001a16。001a13 完成（FiArApDetailSource.ReadReceivablesAsOfAsync，ADR-270，真實 SQL 8/8，2026-12-11T06:33:33+08:00）。下一步 WU-BI-001a14：新增 FI 報表 manifest 表（只增不改、10,000 成員、IClock TTL；migration FI_ReportManifest），用 FiReportContinuationRules.ReadArAp／ExportArAp（ADR-093～102）串接 001a13 讀取（read 回呼＝ReadReceivablesAsOfAsync 的 Snapshot 讀取，saveManifest／loadManifest／reread 由新 store 提供；reread 讀保存列不得重查來源），token 金鑰由設定注入（不得寫入 repo）；真實 SQL 紅燈先行驗跨頁不重不漏、倒填只入新 manifest、權限撤銷下一頁 403、過期 409、竄改 400、匯出同一 manifest。之後 001a15（AP 來源）、001a16（其他收支來源）、001b（HTTP＋AR/AP.DETAIL.VIEW 權限定義與角色授權、Swagger、匯出）、001c（頁面）。四報表＋兩追蹤頁共用基底列 WU-BI-002c7d（P3）。次序 6 修好 SD currency GROUP BY 後補 BI-SD-EXP-012 與 BI 報表真實 API 畫面對帳（BI-PUR-UI-016、BI-SD-UI-016、BI-INV-UI-016、BI-POT-UI-013、BI-SOT-UI-013）。009a2 延後邊界驗證不得單獨挑驗。WU-DOC-FIX-UISPEC 在次序 9 前或合併 main 前處理。合併 main 仍被既有後端全量 8 項失敗阻擋（BI SD 七項：sal_report_movement_row.currency 缺 GROUP BY；FI_STMT_024 收款 fixture 觸發器，屬次序 6）；修好且全量通過、DocGen 0 Error 後才合併並刪分支。",
+    "currentWorkUnit":  "WU-BI-001a15",
+    "lastCompletedWorkUnit":  "WU-BI-001a14",
+    "nextAction":  "第一期衝刺次序 5（應收／應付明細、其他收支明細）：001a13 完成（ADR-270）；001a14 完成（ADR-271，2026-12-11T06:59:45+08:00）：migration Finance_ReportManifest 新增只增不改 ar_report_manifest（REQ_DS43.244，report_kind 共用 AR/AP/其他收支），FiReportManifestCodec 保存 manifest＋完整報表列（SHA-256），FiArDetailReportService.ReadAsync/ExportAsync 串 FiReportContinuationRules.ReadArAp/ExportArAp，續頁與匯出只讀保存列，金鑰由 IOperationalReportCursorKey 以 MyERP.FI.ReportCursor.Key.v1 衍生；真實 SQL 14/14。下一步 WU-BI-001a15：FiArApDetailSource 新增 ReadPayablesAsOfAsync（AP.DETAIL.VIEW；PUR 發票本金 ap_purchase_source/ap_posted_payable、退貨貸項、付款核銷 ap_payment_settlement/ap_payment_allocation 分配；未核銷付款不入列；沿用 ADR-270 分配鍵與單一 Snapshot），並仿 FiArDetailReportService 加 AP 版（FiReportKind.ApDetail，同一 ar_report_manifest 與 codec）；真實 SQL 紅燈先行。之後 001a16（其他收支來源＋FiReportManifestCodec.ReadOther）、001b（HTTP＋AR/AP.DETAIL.VIEW 權限定義與角色授權、Swagger、匯出稽核）、001c（頁面）。四報表＋兩追蹤頁共用基底列 WU-BI-002c7d（P3）。次序 6 修好 SD currency GROUP BY 後補 BI-SD-EXP-012 與 BI 報表真實 API 畫面對帳（BI-PUR-UI-016、BI-SD-UI-016、BI-INV-UI-016、BI-POT-UI-013、BI-SOT-UI-013）。009a2 延後邊界驗證不得單獨挑驗。WU-DOC-FIX-UISPEC 在次序 9 前或合併 main 前處理。合併 main 仍被既有後端全量 8 項失敗阻擋（BI SD 七項：sal_report_movement_row.currency 缺 GROUP BY；FI_STMT_024 收款 fixture 觸發器，屬次序 6）；修好且全量通過、DocGen 0 Error 後才合併並刪分支。",
     "modules":  {
                     "SYS":  "DONE",
                     "MD":  "DONE",
@@ -25,8 +25,8 @@
                     "SCM":  "IN_PROGRESS"
                 },
     "idCounters":  {
-                       "REQ_DS43":  243,
-                       "ADR":  270,
+                       "REQ_DS43":  244,
+                       "ADR":  271,
                        "nextSrsModuleNo":  17
                    },
     "workUnitAttempts":  {
@@ -124,7 +124,8 @@
                              "WU-BI-002c6b":  0,
                              "WU-BI-002c6c":  0,
                              "WU-BI-002c7e1":  0,
-                             "WU-BI-002c7e2":  0
+                             "WU-BI-002c7e2":  0,
+                             "WU-BI-001a14":  0
                          },
     "blockedWorkUnits":  [
                              "WU-P0-015",
@@ -432,5 +433,5 @@
                      "consecutiveRoundsWithoutIdea":  0
                  },
     "lastSuccessfulPush":  "2026-12-11T06:33:51+08:00",
-    "updatedAt":  "2026-12-11T06:33:51+08:00"
+    "updatedAt":  "2026-12-11T06:59:45+08:00"
 }

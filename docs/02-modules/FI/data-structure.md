@@ -8,6 +8,7 @@ WU-FI-003c2 adds no table or migration. Interface 6.33 reads existing `ap_purcha
 | REQ_DS43.230 | 1.0 | ar_open_manifest | This table stores an immutable, actor-bound, company-bound and as-of-date-bound FI open receivables source capture, including exact source JSON, SHA-256, source counts and expiry. | Developer | REQ_F4117.6.3, REQ_F4116.19.1 |
 | REQ_DS43.233 | 1.1 | ar_statement_manifest | This table stores one immutable, actor-bound, company-bound and customer- or supplier-bound (`partner_kind` Customer/Supplier, ADR-260) statement source capture with an inclusive date range, base currency, exact FI movement JSON, SHA-256, line count and expiry. | Developer | REQ_F4116.11.1, REQ_F4116.11.2, REQ_F4116.11.3 |
 | REQ_DS43.234 | 1.0 | fi_cash_book_line | This table stores the original fund identity and same-posting GL source, journal and cash-side line of a future cash or bank book movement. | Developer | REQ_F4116.12.1, REQ_F4116.12.2 |
+| REQ_DS43.244 | 1.0 | ar_report_manifest | This table stores one immutable, actor-scope-bound and company-bound FI detail report manifest (ADR-271): report kind (ArDetail/ApDetail/OtherIncomeExpense), the repeated binding (partner, as-of or from/through, kind filter, base currency, page size), cutoff sequence, content digest, ordered member IDs and full-set totals (manifest JSON), the complete report rows (report JSON), payload SHA-256, member count (0–10,000) and expiry. | Developer | REQ_F4116.19.1, REQ_F4116.19.2, REQ_F4116.19.3 |
 
 WU-FI-009a2 checkpoint: `Finance_CustomerStatementManifest` creates `ar_statement_manifest` with owner, partner, inclusive bounded range, currency and JSON CHECK constraints, a company/partner/expiry index and an UPDATE/DELETE refusal trigger. The FI source reader and paging contract are still pending. The table does not establish a financial cutoff until FI writes verified Posted rows in one Snapshot transaction.
 
@@ -31,6 +32,33 @@ erDiagram
         nvarchar_max rows_json
         varchar_64 rows_sha256
         int line_count
+        datetimeoffset expires_at
+    }
+```
+
+WU-BI-001a14 (ADR-271) adds `ar_report_manifest` through `Finance_ReportManifest`. A first AR detail page saves the ADR-094 manifest together with the complete Snapshot report rows; continuation pages and exports re-read only the saved rows, so a late or backdated post appears only in a new manifest. CHECK constraints: owner > 0, immutable audit columns, report kind, three-letter currency, page size 1–200, member count 0–10,000, cutoff > 0 and both payloads ISJSON. A trigger rejects UPDATE and DELETE. The `(company_id, expires_at)` index serves lookup by ID within the company and future expiry cleanup. Member IDs are FI principal or source IDs inside the integrity-checked JSON; there are no cross-module FKs.
+
+```mermaid
+erDiagram
+    AR_POSTED_RECEIVABLE ||--o{ AR_REPORT_MANIFEST : frozen_in
+    AR_CREDIT_ALLOCATION ||--o{ AR_REPORT_MANIFEST : frozen_in
+    AR_COLLECTION_ALLOCATION ||--o{ AR_REPORT_MANIFEST : frozen_in
+    AR_REPORT_MANIFEST {
+        bigint id PK
+        bigint company_id
+        bigint created_by
+        varchar_30 report_kind
+        varchar_64 actor_scope_digest
+        bigint partner_id
+        date as_of_date
+        char_3 currency
+        int page_size
+        bigint cutoff_sequence
+        varchar_64 content_digest
+        nvarchar_max manifest_json
+        nvarchar_max report_json
+        varchar_64 payload_sha256
+        int member_count
         datetimeoffset expires_at
     }
 ```

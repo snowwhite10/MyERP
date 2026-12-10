@@ -56,7 +56,7 @@ public sealed class FinanceModuleTests
             .Should().BeEquivalentTo([typeof(CustomerCreditDbModel), typeof(GlPeriodDbModel), typeof(GlJournalDbModel),
                 typeof(FiCashBookDbModel), typeof(FixedAssetDbModel), typeof(FixedAssetAccountMapDbModel),
                 typeof(SalesSourceDbModel), typeof(FiRevenueManifestDbModel), typeof(FiOpenArManifestDbModel),
-                typeof(FiStatementManifestDbModel), typeof(SalesInvoiceAccountMapDbModel), typeof(PurchaseSourceDbModel),
+                typeof(FiStatementManifestDbModel), typeof(FiReportManifestDbModel), typeof(SalesInvoiceAccountMapDbModel), typeof(PurchaseSourceDbModel),
                 typeof(PurchasePaymentDbModel),
                 typeof(PurchaseInvoiceAccountMapDbModel), typeof(CollectionDbModel), typeof(SalesCollectionAccountMapDbModel),
                 typeof(PurchasePaymentAccountMapDbModel),
@@ -77,6 +77,8 @@ public sealed class FinanceModuleTests
         services.Should().ContainSingle(x => x.ServiceType == typeof(FixedAssetAccountMapService)
             && x.Lifetime == ServiceLifetime.Scoped);
         services.Should().ContainSingle(x => x.ServiceType == typeof(GlReadService)
+            && x.Lifetime == ServiceLifetime.Scoped);
+        services.Should().ContainSingle(x => x.ServiceType == typeof(FiArDetailReportService)
             && x.Lifetime == ServiceLifetime.Scoped);
         services.Should().ContainSingle(x => x.ServiceType == typeof(SalesSourceReadService)
             && x.Lifetime == ServiceLifetime.Scoped);

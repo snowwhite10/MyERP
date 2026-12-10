@@ -13,7 +13,7 @@ namespace MyERP.IntegrationTests.Database;
 /// <summary>
 /// WU-BI-001a13 (ADR-270): FI AR detail as-of read over committed SQL evidence (BR-FI-124～128, FI-RPT-001～004).
 /// </summary>
-public sealed class FiArDetailSourceTests(TestDatabase database)
+public sealed partial class FiArDetailSourceTests(TestDatabase database)
 {
     private static readonly DateOnly Day1 = new(2026, 12, 1);
     private static readonly DateOnly Day2 = Day1.AddDays(1);
@@ -185,7 +185,7 @@ public sealed class FiArDetailSourceTests(TestDatabase database)
         Assert.Empty(fx.Db.ChangeTracker.Entries());
     }
 
-    private sealed class Fixture : IAsyncDisposable
+    private sealed partial class Fixture : IAsyncDisposable
     {
         private readonly long companyId;
         private readonly FixedCompany current;
@@ -200,7 +200,7 @@ public sealed class FiArDetailSourceTests(TestDatabase database)
             Db = new MyErpDbContext(new DbContextOptionsBuilder<MyErpDbContext>()
                     .UseMyErpSqlServer(database.ConnectionString).Options,
                 [new CustomerCreditDbModel(), new SalesSourceDbModel(), new CollectionDbModel(),
-                    new GlPeriodDbModel(), new GlJournalDbModel()], current);
+                    new GlPeriodDbModel(), new GlJournalDbModel(), new FiReportManifestDbModel()], current);
             currencies.Setup(x => x.GetBaseCurrencyAsync(It.IsAny<CancellationToken>()))
                 .ReturnsAsync(new CurrencyInfo("CNY", "Yuan", null, 2, true, true));
             labels.Setup(x => x.GetLabelsAsync(It.IsAny<IReadOnlyCollection<long>>(), It.IsAny<CancellationToken>()))
