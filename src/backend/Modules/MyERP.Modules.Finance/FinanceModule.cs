@@ -147,6 +147,7 @@ public sealed class FinanceModule : IErpModule
         services.AddScoped<IApprovalResultHandler, PurchasePaymentSettlementApprovalResultHandler>();
         services.AddScoped<CollectionReceiptQueryService>();
         services.AddScoped<OtherPaymentQueryService>();
+        services.AddScoped<OtherCollectionQueryService>();
         services.AddScoped<CollectionSettlementDocumentService>();
         services.AddScoped<CollectionSettlementQueryService>();
         services.AddScoped<OpenReceivableQueryService>();

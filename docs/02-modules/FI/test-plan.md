@@ -1225,6 +1225,24 @@ Not applicable: batch/partial/file (no new input surface); HTTP 401/403 belong t
 
 Not applicable: batch/partial/file (single-document actions); duplicate reference at approval is covered by FI-OP-POST (posting service). HTTP 401/Swagger belong to 008b3.
 
+## WU-FI-007b2a other collection HTTP scenarios
+
+`myerp-test-scenarios` categories applied to the `/api/v1/ar/other-collections` routes (mirrors FI-OP-HTTP). Real SQL + real SYS authorization, number rule and approval engine (`OtherCollectionHttpTests`, WebApplicationFactory); the MISCINC→4101 income map is written with SQL because the map API is WU-FI-007b2b. Red first: 9/9 failed (routes missing), green 9/9 after the controller; mutation results are in the FI optimization log.
+
+| ID | Category | Scenario | Level | Trace | Result |
+|---|---|---|---|---|---|
+| FI-OC-HTTP-001 | Permission/Swagger | Anonymous list, create, submit and withdraw are 401; OpenAPI lists GET/POST collection, GET/PUT/DELETE item, submit and withdraw. | I | REQ_F4116.2.1 | Pass: 007b2a I |
+| FI-OC-HTTP-002 | Boundary | Exact decimal text `999999999999999.9999` saved on create and `…998.1234` on PUT without binary rounding. | I | REQ_F4116.2.2 | Pass: 007b2a I |
+| FI-OC-HTTP-003 | Permission | VIEW reads only; CREATE cannot read; no SUBMIT → withdraw 403; no DELETE → delete 403; AP.OTHER_PAYMENT / AR.COLLECTION permissions cannot list or create; refusals change nothing. | I | REQ_F4116.2.1 | Pass: 007b2a I |
+| FI-OC-HTTP-004 | Normal/boundary/conflict | 201 + Location, `OC202611` number, trimmed payer/reference/remark, MD category/fund labels, no journal; PUT v2; stale PUT/DELETE 409; 400 (with traceId) names payer (201 chars), category, bank, reference, amount (5 decimals), remark (501); USD fund 422 CURRENCY_MISMATCH; expense category 422 NOT_INCOME; reference duplicate (case-insensitive) 409; DELETE 204 → GET/DELETE 404, reference released; audit rows; zero GL/cash/source rows. | I | REQ_F4116.2.2/2.3/2.6 | Pass: 007b2a I |
+| FI-OC-HTTP-005 | Query/company | Default businessDate desc with ID tie-break; sort amount asc/desc, documentNo, businessDate; status, category, bank, date range and keyword (number, reference or payer) filters; page 2 total; Posted row shows labels and journal, Draft null; 400 names the field for unknown/multiple sort, `Deleted`, reversed dates, non-positive IDs, pageSize 201, 51-char keyword; other company sees 0 rows and gets 404 for GET/PUT/DELETE/submit, row unchanged. | I | REQ_F4116.2.1 | Pass: 007b2a I |
+| FI-OC-HTTP-006 | State/normal | One-step flow: submit → Pending v2; PUT/DELETE/submit 422 INVALID_STATUS; stale withdraw 409; withdraw → Draft + SYS Cancelled; Draft withdraw 422; resubmit; SYS approve → Posted, journal Dr 1102 750.25 / Cr 4101, one cash-book line, no AR receivable/receipt; Posted withdraw/PUT/delete 422. | I | REQ_F4116.2.3/2.4 | Pass: 007b2a I |
+| FI-OC-HTTP-007 | Rejection | SYS reject → Rejected, no source/journal/cash line; PUT returns Draft; resubmit Pending. | I | REQ_F4116.2.5 | Pass: 007b2a I |
+| FI-OC-HTTP-008 | Zero-step/error | No flow → submit returns Posted + Approved with posting (amount, income account, reference) and detail journal matches; RENTINC without map → 422 `FI.OTHER_COLLECTION_POSTING.MAPPING_MISSING`, Draft v1, no SYS round, no source; inactive fund → 422 FUND_ACCOUNT_INACTIVE, Draft v1. | I | REQ_F4116.2.4 (BR-FI-057) | Pass: 007b2a I |
+| FI-OC-HTTP-009 | Configuration | No `AR.OTHER_COLLECTION` number rule → 422 `SYS.NUMBER_RULE.NOT_CONFIGURED`, nothing saved. | I | REQ_F4116.2.2 | Pass: 007b2a I |
+
+Every ProblemDetails assertion also checks a non-empty `traceId`. Not applicable: batch/partial/file (single-document routes). 500 with traceId is the shared ProblemDetails path (`ProblemDetailsTests`). Income map maintenance API (`GL.OTHER_COLLECTION_MAP.*`, FI-OC-MAP-HTTP) is WU-FI-007b2b; UI and Playwright are WU-FI-007c.
+
 ## WU-FI-008b3a other payment HTTP scenarios
 
 `myerp-test-scenarios` categories applied to the `/api/v1/ap/other-payments` routes. Real SQL + real SYS authorization, number rule and approval engine (`OtherPaymentHttpTests`, WebApplicationFactory); the COURIER→6101 category map is written with SQL because the map API is WU-FI-008b3b. Red first: 8/8 failed (routes missing); a mutation (keyword no longer matches payee) turned FI-OP-HTTP-004 red, restored → green.

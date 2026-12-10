@@ -1592,3 +1592,11 @@ GL 版本來源介面只接受公司 ID，資產映射卻按公司與類別保�
 - **Finding:** The Revenue-only account rule is stricter than the payment side (Expense or Cost): BR-FI-055 forbids AR control and unapplied clearing, and an Equity/Asset target would simulate a capital or advance receipt that needs its own contract. An invalid income account reports line 2 (the credit line) instead of copying the payment's line 1.
 - **Added tests:** a saved Draft whose category was switched to an Expense category bypassing the Draft service is rejected 422 CATEGORY_INVALID (the payment side has no equivalent test); the other payment withdrawal applock on the same bank/reference does not block a collection (direction-scoped keys).
 - **Boundary:** a sales collection receipt and an other collection on the same bank may share a deposit reference (separate key families, matching the 007a2 tables); recorded in ADR-258 for P2 reconciliation.
+
+# WU-FI-007b2a review (2026-12-10)
+
+- **Design:** `OtherCollectionsController`／`OtherCollectionQueryService` mirror the 008b3a other payment HTTP slice one-to-one (same filters, sort whitelist, MD label lookup per distinct ID, journal sub-select from the permanent source), so 007c can copy the 008c UI client. `OtherCollectionDocumentStatus` now serializes by name like the payment enum; the workflow result and detail already used it, so the SYS approval responses are unchanged.
+- **Split:** 007b2 was split into b2a (document API) and b2b (income map API) up front, following the 008b3 precedent and the nextAction 90-minute rule; the HTTP tests write the MISCINC→4101 map with SQL until b2b exists.
+- **Added coverage vs. 008b3a:** 400 responses now also assert `traceId` and that the failing filter name appears in `errors`; sort `-amount`／`businessDate` ascending; other-company DELETE 404; Draft withdraw 422; Posted PUT 422; the posted collection writes exactly one cash-book line and no AR receivable／receipt rows; reject and Draft create leave zero GL／cash／source rows.
+- **Finding:** none in product code — the 007a3／007b1 services already enforced every HTTP-level rule; the first green run had no failures.
+- **Mutation:** removing the payer match from the keyword filter turned FI-OC-HTTP-005 red (1 of 9); restored → 9/9 green. Full backend 4766/4774, the 8 failures are the existing baseline (BI SD currency GROUP BY ×7, FI_STMT_024).
