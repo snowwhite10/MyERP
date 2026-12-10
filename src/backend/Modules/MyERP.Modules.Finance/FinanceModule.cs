@@ -133,6 +133,10 @@ public sealed class FinanceModule : IErpModule
         services.AddScoped<OtherPaymentApprovalPosting>();
         services.AddScoped<OtherPaymentSubmissionService>();
         services.AddScoped<IApprovalResultHandler, OtherPaymentApprovalResultHandler>();
+        // 其他收款送審／撤回與 SYS 最終審批同交易過帳（WU-FI-007b1、ADR-259）
+        services.AddScoped<OtherCollectionApprovalPosting>();
+        services.AddScoped<OtherCollectionSubmissionService>();
+        services.AddScoped<IApprovalResultHandler, OtherCollectionApprovalResultHandler>();
         // 採購付款送審／撤回與 SYS 最終審批同交易過帳（WU-FI-006b1）
         services.AddScoped<PurchasePaymentApprovalPosting>();
         services.AddScoped<PurchasePaymentSubmissionService>();
@@ -200,6 +204,11 @@ public sealed class FinancePermissions : IPermissionDefinitionProvider
         .. new[] { OtherPaymentDocumentService.ViewPermission, OtherPaymentDocumentService.CreatePermission,
             OtherPaymentDocumentService.EditPermission, OtherPaymentDocumentService.DeletePermission,
             OtherPaymentDocumentService.SubmitPermission }
+            .Select(code => new PermissionDefinition(code, FinanceModuleContracts.ModuleCode)),
+        // 其他收款單據（WU-FI-007b1、ADR-259）：FINANCE 全部；MANAGER／VIEWER 只有 VIEW（審批走 SYS.APPROVAL.PROCESS）
+        .. new[] { OtherCollectionDocumentService.ViewPermission, OtherCollectionDocumentService.CreatePermission,
+            OtherCollectionDocumentService.EditPermission, OtherCollectionDocumentService.DeletePermission,
+            OtherCollectionDocumentService.SubmitPermission }
             .Select(code => new PermissionDefinition(code, FinanceModuleContracts.ModuleCode)),
         .. new[] { PurchasePaymentDraftService.ViewPermission, PurchasePaymentDraftService.CreatePermission,
             PurchasePaymentDraftService.EditPermission, PurchasePaymentDraftService.DeletePermission,

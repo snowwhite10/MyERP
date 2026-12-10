@@ -22,7 +22,7 @@ namespace MyERP.IntegrationTests.Database;
 [Collection(SeedDataSerialGroup.Name)]
 public sealed class NumberRuleSeedTests(TestDatabase database) : IAsyncLifetime
 {
-    private static readonly string[] FinanceTypes = ["AP.OTHER_PAYMENT", "AR.COLLECTION", "AR.SETTLEMENT"];
+    private static readonly string[] FinanceTypes = ["AP.OTHER_PAYMENT", "AR.COLLECTION", "AR.OTHER_COLLECTION", "AR.SETTLEMENT"];
     private static readonly string[] SalesTypes = ["SAL.DELIVERY", "SAL.INVOICE", "SAL.ORDER", "SAL.QUOTATION", "SAL.RETURN"];
     private static readonly string[] PurchasingTypes = ["PUR.ORDER", "PUR.RECEIPT", "PUR.REQUISITION", "PUR.RETURN", "PUR.RFQ"];
     private static readonly string[] InventoryTypes =
@@ -73,6 +73,7 @@ public sealed class NumberRuleSeedTests(TestDatabase database) : IAsyncLifetime
                     [
                         ("AP.OTHER_PAYMENT", "其他付款", "OP", NumberDateFormat.YearMonth, 4, NumberResetPeriod.Monthly, true),
                         ("AR.COLLECTION", "銷售收款", "RC", NumberDateFormat.YearMonth, 4, NumberResetPeriod.Monthly, true),
+                        ("AR.OTHER_COLLECTION", "其他收款", "OC", NumberDateFormat.YearMonth, 4, NumberResetPeriod.Monthly, true),
                         ("AR.SETTLEMENT", "收款核銷", "RS", NumberDateFormat.YearMonth, 4, NumberResetPeriod.Monthly, true),
                     ],
                     rules.Select(r => (r.DocumentType, r.Name, r.Prefix, r.DateFormat, r.SequenceLength, r.ResetPeriod, r.IsActive))
@@ -93,6 +94,8 @@ public sealed class NumberRuleSeedTests(TestDatabase database) : IAsyncLifetime
             Assert.Matches("^RS202611[0-9]{4}$", settlementNo);
             // WU-FI-008b1：其他付款 OP＋年月＋4 位。
             Assert.Matches("^OP202611[0-9]{4}$", await generator.NextAsync("AP.OTHER_PAYMENT", new DateOnly(2026, 11, 15), Ct));
+            // WU-FI-007b1：其他收款 OC＋年月＋4 位。
+            Assert.Matches("^OC202611[0-9]{4}$", await generator.NextAsync("AR.OTHER_COLLECTION", new DateOnly(2026, 11, 15), Ct));
             await transaction.RollbackAsync(Ct);
         }
     }
@@ -306,6 +309,7 @@ public sealed class NumberRuleSeedTests(TestDatabase database) : IAsyncLifetime
                 ("FI", "AP.PAYMENT", "PY", NumberDateFormat.YearMonth, 4, NumberResetPeriod.Monthly),
                 ("FI", "AP.SETTLEMENT", "PS", NumberDateFormat.YearMonth, 4, NumberResetPeriod.Monthly),
                 ("FI", "AR.COLLECTION", "RC", NumberDateFormat.YearMonth, 4, NumberResetPeriod.Monthly),
+                ("FI", "AR.OTHER_COLLECTION", "OC", NumberDateFormat.YearMonth, 4, NumberResetPeriod.Monthly),
                 ("FI", "AR.SETTLEMENT", "RS", NumberDateFormat.YearMonth, 4, NumberResetPeriod.Monthly),
             ],
             plan.Select(r => (r.Module, r.DocumentType, r.Prefix, r.DateFormat, r.SequenceLength, r.ResetPeriod)).ToArray());

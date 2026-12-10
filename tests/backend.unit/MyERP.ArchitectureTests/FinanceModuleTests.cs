@@ -22,6 +22,9 @@ public sealed class FinanceModuleTests
         "AR.SETTLEMENT.EDIT", "AR.SETTLEMENT.DELETE", "AR.SETTLEMENT.SUBMIT"];
     private static readonly string[] OtherPaymentPermissions = ["AP.OTHER_PAYMENT.VIEW", "AP.OTHER_PAYMENT.CREATE",
         "AP.OTHER_PAYMENT.EDIT", "AP.OTHER_PAYMENT.DELETE", "AP.OTHER_PAYMENT.SUBMIT"];
+    private static readonly string[] OtherCollectionPermissions = ["AR.OTHER_COLLECTION.VIEW",
+        "AR.OTHER_COLLECTION.CREATE", "AR.OTHER_COLLECTION.EDIT", "AR.OTHER_COLLECTION.DELETE",
+        "AR.OTHER_COLLECTION.SUBMIT"];
     private static readonly string[] PurchasePaymentPermissions = ["AP.PAYMENT.VIEW", "AP.PAYMENT.CREATE",
         "AP.PAYMENT.EDIT", "AP.PAYMENT.DELETE", "AP.PAYMENT.SUBMIT", "AP.SETTLEMENT.VIEW", "AP.SETTLEMENT.CREATE", "AP.SETTLEMENT.EDIT",
         "AP.SETTLEMENT.DELETE", "AP.SETTLEMENT.SUBMIT"];
@@ -153,6 +156,23 @@ public sealed class FinanceModuleTests
     }
 
     [Fact]
+    public void ModuleRegistersOneScopedOtherCollectionApprovalHandlerAndSubmissionService()
+    {
+        // FI-OC-WF-009 (WU-FI-007b1, ADR-259): SYS dispatches the AR.OTHER_COLLECTION final decision to exactly one
+        // scoped FI handler (same DbContext and transaction as SYS); submission and approval posting are scoped too.
+        var services = new ServiceCollection();
+        new FinanceModule().AddServices(services, new ConfigurationBuilder().Build());
+        services.Should().ContainSingle(x => x.ServiceType == typeof(MyERP.Shared.Approvals.IApprovalResultHandler)
+                && x.ImplementationType == typeof(OtherCollectionApprovalResultHandler))
+            .Which.Lifetime.Should().Be(ServiceLifetime.Scoped);
+        services.Should().ContainSingle(x => x.ServiceType == typeof(OtherCollectionSubmissionService))
+            .Which.Lifetime.Should().Be(ServiceLifetime.Scoped);
+        services.Should().ContainSingle(x => x.ServiceType == typeof(OtherCollectionApprovalPosting))
+            .Which.Lifetime.Should().Be(ServiceLifetime.Scoped);
+        new OtherCollectionApprovalResultHandler(null!, null!).DocumentType.Should().Be("AR.OTHER_COLLECTION");
+    }
+
+    [Fact]
     public void ModuleRegistersFixedAssetSysHandlerAndSubmissionAsScopedServices()
     {
         var services = new ServiceCollection();
@@ -178,7 +198,7 @@ public sealed class FinanceModuleTests
         permissions.Should().OnlyContain(x => x.Module == "FI");
         permissions.Select(x => x.Code).Should().BeEquivalentTo([.. CreditPermissions, .. SalesReadPermissions, .. GlReadPermissions,
             .. GlWritePermissions, .. CollectionPermissions, .. SettlementPermissions, .. OtherPaymentPermissions,
-            .. PurchasePaymentPermissions,
+            .. OtherCollectionPermissions, .. PurchasePaymentPermissions,
             .. FixedAssetDraftPermissions, .. FixedAssetMapPermissions]);
         permissions.Should().OnlyContain(x => PermissionCode.IsValid(x.Code));
     }
@@ -192,10 +212,10 @@ public sealed class FinanceModuleTests
 
         Granted("FINANCE").Should().BeEquivalentTo([.. CreditPermissions, .. SalesReadPermissions, .. GlReadPermissions,
             .. GlWritePermissions, .. CollectionPermissions, .. SettlementPermissions, .. OtherPaymentPermissions,
-            .. PurchasePaymentPermissions,
+            .. OtherCollectionPermissions, .. PurchasePaymentPermissions,
             .. FixedAssetDraftPermissions, .. FixedAssetMapPermissions]);
-        Granted("MANAGER").Should().BeEquivalentTo(["AR.CREDIT.VIEW", "AR.COLLECTION.VIEW", "AR.SETTLEMENT.VIEW", "AP.OTHER_PAYMENT.VIEW", "AP.PAYMENT.VIEW", "AP.SETTLEMENT.VIEW", "FA.ASSET.VIEW", "FA.ACCOUNT_MAP.VIEW", .. SalesReadPermissions, .. GlReadPermissions]);
-        Granted("VIEWER").Should().BeEquivalentTo(["AR.CREDIT.VIEW", "AR.COLLECTION.VIEW", "AR.SETTLEMENT.VIEW", "AP.OTHER_PAYMENT.VIEW", "AP.PAYMENT.VIEW", "AP.SETTLEMENT.VIEW", "FA.ASSET.VIEW", "FA.ACCOUNT_MAP.VIEW", .. SalesReadPermissions, .. GlReadPermissions]);
+        Granted("MANAGER").Should().BeEquivalentTo(["AR.CREDIT.VIEW", "AR.COLLECTION.VIEW", "AR.SETTLEMENT.VIEW", "AP.OTHER_PAYMENT.VIEW", "AR.OTHER_COLLECTION.VIEW","AP.PAYMENT.VIEW", "AP.SETTLEMENT.VIEW", "FA.ASSET.VIEW", "FA.ACCOUNT_MAP.VIEW", .. SalesReadPermissions, .. GlReadPermissions]);
+        Granted("VIEWER").Should().BeEquivalentTo(["AR.CREDIT.VIEW", "AR.COLLECTION.VIEW", "AR.SETTLEMENT.VIEW", "AP.OTHER_PAYMENT.VIEW", "AR.OTHER_COLLECTION.VIEW","AP.PAYMENT.VIEW", "AP.SETTLEMENT.VIEW", "FA.ASSET.VIEW", "FA.ACCOUNT_MAP.VIEW", .. SalesReadPermissions, .. GlReadPermissions]);
         Granted("SALES").Should().BeEmpty();
     }
 }

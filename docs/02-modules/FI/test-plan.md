@@ -1096,6 +1096,26 @@ Result: guard PASS 14.31 GiB; targeted real SQL `*OtherCollection*` 47/47 (7 new
 
 Result: guard PASS 14.78 GiB; red run 6/11 failed (service unresolved before DI registration), then green: `*OtherCollection*` 11/11 plus `*IncomeCategoryFundMapping*`／`*HeldDepositReference*`／`*OtherPayment*` 79/79.
 
+### WU-FI-007b1 other collection submission / SYS approval scenarios (2026-12-10T09:44:06+08:00)
+
+`myerp-test-scenarios` applied (mirrors FI-OP-WF / FI-OP-USAGE). Real SQL `FinancePostingServiceTests.OtherCollectionWorkflow.cs` / `.OtherCollectionUsage.cs`, `NumberRuleSeedTests`, architecture `FinanceModuleTests`.
+
+| ID | Class | Scenario and assertion | Level | Requirement | Status |
+|---|---|---|---|---|---|
+| FI-OC-WF-001/002 | Normal | Submit → Pending v2, SYS gets AR.OTHER_COLLECTION, number, amount, remark ≤200; final approval → Approved then Posted with the saved source version and fingerprint; one journal/source/cash line in the same transaction. | I | BR-FI-053/055/056 | Pass: 007b1 I |
+| FI-OC-WF-003 | Rejection | Rejected v3, zero GL/source/cash rows; edit returns to Draft; resubmission allowed. | I | BR-FI-056 | Pass: 007b1 I |
+| FI-OC-WF-004 | Zero-step | SYS approves immediately → posted during submit, result carries the posting receipt. | I | BR-FI-053 | Pass: 007b1 I |
+| FI-OC-WF-005 | Error/rollback | Missing income map → 422 MAPPING_MISSING from the handler; approval rolls back, document stays Pending, zero rows. | I | BR-FI-057 | Pass: 007b1 I |
+| FI-OC-WF-006 | Withdraw/state/version | Draft withdraw 422; stale version 409 without SYS call; Pending withdraw → SYS round Cancelled, Draft. | I | BR-FI-056 | Pass: 007b1 I |
+| FI-OC-WF-007 | Permission/company/relation | No SUBMIT 403 (submit and withdraw); other company 404; stale 409; Posted 422; inactive category/fund 422 without SYS round. | I | BR-FI-057 | Pass: 007b1 I |
+| FI-OC-WF-008 | Handler state | Non-Pending (Draft, Posted re-approve) 409 APPROVAL_STATE_CHANGED unchanged; missing 404; no transaction InvalidOperation; Cancelled status out of range. | I | BR-FI-056 | Pass: 007b1 I |
+| FI-OC-WF-009 | Registration/permissions | Exactly one scoped AR.OTHER_COLLECTION handler, scoped submission/posting; permission list and FINANCE/MANAGER/VIEWER grants. | U | BR-FI-057 | Pass: 007b1 U |
+| FI-OC-USAGE-001～003 | Relation/history/company | Draft, posted source (survives soft delete) and income map row keep category/fund in use; rolled-back posting leaves none; ID-only, other company false. | I | BR-FI-052 | Pass: 007b1 I |
+| FI-OC-NUM-001 | Seed | `AR.OTHER_COLLECTION` OC+yyyyMM+4 monthly in seed plan and generator (`NumberRuleSeedTests`). | I | REQ_F4116.2.4 | Pass: 007b1 I |
+| FI-OC-WF-010 | Partial / File / HTTP | Not applicable: one document per call. HTTP 401/400/traceId belong to 007b2. | — | BR-FI-057 | N/A |
+
+Result: guard PASS 12.63 GiB; `*OtherCollection*`+`*NumberRule*` 76/76, related suites (Permission/FundAccount/IncomeExpense/OtherPayment/Approval/Seed) 263/263, architecture 2558/2558. The red phase of the interrupted previous round was not recorded; a mutation (handler registration removed) turned 4 integration + 1 architecture tests red.
+
 ## WU-FI-008d other payment scenarios (design; product tests TODO)
 
 The `myerp-test-scenarios` normal, boundary, duplicate/conflict, partial, permission, state, relation, error and file categories are covered. U=unit, I=real SQL/authorised HTTP, E=Playwright. Every E case compares translated message, style and reason with fresh document, GL and open AP reads. WU-FI-008a/b/c first write failing product tests; this design unit delivers no executable financial product test.

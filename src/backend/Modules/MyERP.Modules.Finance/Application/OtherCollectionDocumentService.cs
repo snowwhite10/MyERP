@@ -67,6 +67,8 @@ public sealed class OtherCollectionDocumentService(MyErpDbContext db, ICurrentCo
     public const string CreatePermission = "AR.OTHER_COLLECTION.CREATE";
     public const string EditPermission = "AR.OTHER_COLLECTION.EDIT";
     public const string DeletePermission = "AR.OTHER_COLLECTION.DELETE";
+    /// <summary>Submit/withdraw (WU-FI-007b1, ADR-259); final approval is decided by SYS <c>SYS.APPROVAL.PROCESS</c>.</summary>
+    public const string SubmitPermission = "AR.OTHER_COLLECTION.SUBMIT";
     public const int PayerMaxLength = 200;
     public const int RemarkMaxLength = 500;
     /// <summary>SQL error raised by <c>tr_ar_other_collection_doc_posted_reference</c> (WU-FI-007a2).</summary>
