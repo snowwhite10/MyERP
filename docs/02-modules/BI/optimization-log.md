@@ -352,3 +352,12 @@ The web interface review found no new P1/P2 issue in the reviewed states. The da
 | Server CSV export counts lines only, but file has Opening/Closing rows, so the shared `checkCsvExport` would always reject. | Different row contract (ADR-261). | Statement-specific `checkStatementExport`: manifest header must match and rows = count + 2. | U 009/012. |
 | Web guidelines: identifiers (currency, source, journal) could be machine-translated. | — | `translate="no"`. | — |
 | Open: server CSV headers/row types are English invariant, MASTER_PROMPT 9.1 asks export to follow the user language. | b1 backend writes fixed headers. | Not changed here (backend); added to backlog as WU-FI-009b4. | — |
+
+## 2026-12-10T20:30:53+08:00 WU-FI-009b3 supplier statement page review
+
+| Problem | Cause | Change | Effect |
+|---|---|---|---|
+| Client page could not serve the supplier statement without copying 270 lines. | Kind, grants, picker service and wording were hard-coded in ClientStatementPage. | Extracted `StatementPageBase` + shared template/styles; each page passes a `StatementPageConfig` (kind, grants, MD partner service, credits row, i18n keys, movement kind map). Picker test IDs renamed to `bi-stmt-partner*`. | Supplier page is a 30-line config; client tests unchanged apart from test IDs. |
+| UX P2 (real-API screenshot 7.21-real-exported): summary showed "Payments applied 6,100.5" positive while lines were negative; opening + payables + 6,100.5 ≠ closing. Same on the client page. | FI totals credits/allocations as positive magnitudes (FiStatementRules); 009b2 mocks wrongly assumed negative totals. | `statementReduction` exact text negation; credits/allocations shown signed and red; mocks corrected to positive totals; real-API asserts shown components sum to closing. | Screen arithmetic matches closing and the lines. |
+| web-design-guidelines: partner code · name could be machine-translated. | Identifiers without translate="no". | translate="no" on picker value (when chosen) and summary partner. | — |
+| P3 not fixed: a very long partner name wraps the export button to a second filter row. | Flex wrap. | Acceptable; no backlog item. | — |

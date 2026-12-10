@@ -2,6 +2,7 @@
   "menu": {
     "financeDashboard": "財務儀表板",
     "clientStatement": "客戶對帳單",
+    "supplierStatement": "供應商對帳單",
     "home": "首頁",
     "sales": "銷售管理",
     "salesQuotations": "銷售報價單",
@@ -157,7 +158,22 @@
     "incomplete": "財務來源資料不完整，因此不顯示對帳單。請聯絡管理員調查。",
     "tooLarge": "對帳單超過 10,000 筆，未下載任何檔案；請縮小日期範圍。",
     "inconsistent": "匯出期間對帳單已改變，未下載任何檔案；請重新查詢。",
-    "trace": "追蹤碼"
+    "trace": "追蹤碼",
+    "supplier": {
+      "title": "供應商對帳單",
+      "readOnly": "唯讀檢視財務的已過帳應付資料。每一頁與匯出都使用同一個已保存截點。",
+      "party": "供應商",
+      "noParty": "未選擇供應商",
+      "choose": "選擇供應商",
+      "required": "請先選擇供應商。",
+      "notFound": "目前公司找不到此供應商，請選擇其他供應商。",
+      "prompt": "請選擇供應商與日期，然後查詢對帳單。",
+      "charges": "應付",
+      "allocations": "付款核銷",
+      "kindCharge": "應付",
+      "kindAllocation": "付款核銷",
+      "exportDenied": "匯出需要供應商對帳單匯出權限。"
+    }
   },
   "home": {
     "title": "首頁",

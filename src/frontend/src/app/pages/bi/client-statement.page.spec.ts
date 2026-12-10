@@ -10,6 +10,7 @@ import { PermissionService } from '../../core/auth/permission.service';
 import { APP_ICONS } from '../../core/icons';
 import { ErpDialogService } from '../../shared/dialogs/dialog.service';
 import { ClientStatementPage, statementCutoff, statementRangeDays } from './client-statement.page';
+import { statementReduction } from './statement-page.base';
 import { checkStatementExport, parseStatementPage } from './statement.service';
 
 const API = '/api/v1/bi/reports/client-statement';
@@ -20,7 +21,7 @@ const line = (seq: number, kind: string, amount: string, balance: string) =>
 const page = (opts: { manifestId?: number; page?: number; total?: number; lines?: string[] } = {}) =>
   `{"manifestId":${opts.manifestId ?? 41},"from":"2026-03-01","through":"2026-03-31","baseCurrency":"TWD",`
   + `"capturedAt":"2026-12-10T19:53:00+08:00","expiresAt":"2026-12-10T20:03:00+08:00","opening":999999999999999.9999,`
-  + `"charges":100.5,"credits":-20,"allocations":-30,"closing":1000000000000050.4999,"totalLines":${opts.total ?? 3},`
+  + `"charges":100.5,"credits":20,"allocations":30,"closing":1000000000000050.4999,"totalLines":${opts.total ?? 3},`
   + `"page":${opts.page ?? 1},"pageSize":50,"lines":[${(opts.lines ?? [line(1, 'Charge', '100.5', '1000000000000100.4999'),
     line(2, 'Credit', '-20', '1000000000000080.4999'), line(3, 'Allocation', '-30', '1000000000000050.4999')]).join(',')}]}`;
 
@@ -47,7 +48,7 @@ describe('BI-STMT-UI client statement page (WU-FI-009b2)', () => {
     const element = fixture.nativeElement as HTMLElement;
     const text = (id: string) => element.querySelector(`[data-testid="${id}"]`)?.textContent?.trim() ?? null;
     const view = fixture.componentInstance;
-    const choose = () => { view.pickCustomer(); view.from = '2026-03-01'; view.through = '2026-03-31'; };
+    const choose = () => { view.pickPartner(); view.from = '2026-03-01'; view.through = '2026-03-31'; };
     const render = () => { fixture.detectChanges(); };
     return { view, http, element, text, choose, render };
   }
@@ -66,7 +67,7 @@ describe('BI-STMT-UI client statement page (WU-FI-009b2)', () => {
     expect(request.request.params.has('manifestId')).toBe(false);
     request.flush(page());
     render();
-    expect(text('bi-stmt-summary-customer')).toBe('C007 · Harbor Trading');
+    expect(text('bi-stmt-summary-partner')).toBe('C007 · Harbor Trading');
     expect(text('bi-stmt-currency')).toBe('TWD');
     expect(text('bi-stmt-captured')).toBe('2026-12-10 19:53:00 +08:00');
     expect(text('bi-stmt-expires')).toBe('2026-12-10 20:03:00 +08:00');
@@ -231,6 +232,10 @@ describe('BI-STMT-UI client statement page (WU-FI-009b2)', () => {
     expect(parsed.opening).toBe('999999999999999.9999');
     expect(parsed.lines[0].runningBalance).toBe('1000000000000100.4999');
     expect(statementCutoff('2026-12-10T11:53:00Z')).toBe('2026-12-10 11:53:00 UTC');
+    // FI totals credits/allocations as positive magnitudes; the summary shows their signed effect on the balance.
+    expect(statementReduction('1000000000000000.0001')).toBe('-1000000000000000.0001');
+    expect(statementReduction('-5')).toBe('5');
+    expect(statementReduction('0.0000')).toBe('0');
     const response = (count: string, manifest: string, body: string) => new HttpResponse<Blob>({ body: new Blob([body]),
       headers: new HttpHeaders({ 'X-Export-Row-Count': count, 'X-Statement-Manifest-Id': manifest }) });
     const empty = 'RowType\nOpening\nClosing\n';

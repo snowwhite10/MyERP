@@ -54,6 +54,12 @@ export const routes: Routes = [
         loadComponent: () => import('./pages/bi/client-statement.page').then((m) => m.ClientStatementPage),
       },
       {
+        path: 'bi/supplier-statement',
+        title: 'MyERP',
+        canActivate: [permissionGuard('BI.SUPPLIER_STATEMENT.VIEW'), permissionGuard('AP.STATEMENT.VIEW')],
+        loadComponent: () => import('./pages/bi/supplier-statement.page').then((m) => m.SupplierStatementPage),
+      },
+      {
         path: 'sys',
         canActivate: [i18nScopeGuard('sys')],
         loadChildren: () => import('./modules/sys/sys.routes'),

@@ -2,6 +2,7 @@
   "menu": {
     "financeDashboard": "财务仪表板",
     "clientStatement": "客户对账单",
+    "supplierStatement": "供应商对账单",
     "home": "首页",
     "sales": "销售管理",
     "salesQuotations": "销售报价单",
@@ -157,7 +158,22 @@
     "incomplete": "财务来源数据不完整，因此不显示对账单。请联系管理员调查。",
     "tooLarge": "对账单超过 10,000 笔，未下载任何文件；请缩小日期范围。",
     "inconsistent": "导出期间对账单已改变，未下载任何文件；请重新查询。",
-    "trace": "追踪码"
+    "trace": "追踪码",
+    "supplier": {
+      "title": "供应商对账单",
+      "readOnly": "只读查看财务的已过账应付数据。每一页与导出都使用同一个已保存截点。",
+      "party": "供应商",
+      "noParty": "未选择供应商",
+      "choose": "选择供应商",
+      "required": "请先选择供应商。",
+      "notFound": "当前公司找不到此供应商，请选择其他供应商。",
+      "prompt": "请选择供应商与日期，然后查询对账单。",
+      "charges": "应付",
+      "allocations": "付款核销",
+      "kindCharge": "应付",
+      "kindAllocation": "付款核销",
+      "exportDenied": "导出需要供应商对账单导出权限。"
+    }
   },
   "home": {
     "title": "首页",

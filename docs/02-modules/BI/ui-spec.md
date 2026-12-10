@@ -4,7 +4,7 @@ WU-BI-003a2a has no page or interface field ID. The approved-order card and its 
 
 WU-BI-002c2 adds HTTP source reads only. Purchase detail and summary screens, three-language labels, dark mode and screenshots remain later BI page work; no interface item ID is allocated here.
 
-WU-BI-000d reserves the existing BlueWhale interface order: 4.4.1.7.17 Cash & Bank Report, 7.18 Accounts Payable Detail, 7.19 Accounts Receivable Detail, 7.20 Client Statement, 7.21 Supplier Statement, 7.22 Other Income & Expense Detail. No page or `REQ_IO_A7.*` field ID is allocated by this design unit.
+WU-BI-000d reserves the existing BlueWhale interface order: 4.4.1.7.17 Cash & Bank Report, 7.18 Accounts Payable Detail, 7.19 Accounts Receivable Detail, 7.20 Client Statement, 7.21 Supplier Statement, 7.22 Other Income & Expense Detail. No page or `REQ_IO_A7.*` field ID is allocated by this design unit (7.20 allocated by WU-FI-009b2, 7.21 by WU-FI-009b3).
 
 Each future page shows company, base currency, source-specific identity, inclusive dates, committed cutoff, empty/incomplete state, deterministic rows and total arithmetic. Client/Supplier Statement shows opening and closing around signed lines; Cash & Bank distinguishes book from external bank statement; Other Income & Expense exposes an export action and its frozen cutoff. A disabled action has a visible reason. Three languages and light/dark screenshots are required at page implementation.
 
@@ -46,3 +46,24 @@ Route `/bi/client-statement` (menu "Client statement"); guarded by `BI.CLIENT_ST
 | REQ_IO_A7.20.6 | Movement lines (Table) | Ordered FI lines: date, posted at, movement (Charge/Credit/Collection applied), source module #id, journal #id, signed amount (negative red), running balance; 50 per page, later pages reread the same manifestId. | Trace each movement. | Table | Saved FI order | REQ_IO_A7.20.5 | Developer | REQ_F4117.5.4 |
 | REQ_IO_A7.20.7 | Export CSV (Button) | Exports the viewed manifestId; downloads only when X-Statement-Manifest-Id matches and data rows = X-Export-Row-Count + 2 (Opening, Closing). Without BI.CLIENT_STATEMENT.EXPORT it is disabled with a visible reason. | Export the same saved set. | CSV (UTF-8 BOM) | ≤ 10,000 lines | REQ_IO_A7.20.6 | Developer | REQ_F4117.5.4 |
 | REQ_IO_A7.20.8 | Status messages (Alert) | 409 expired/mismatched manifest hides the old page and offers "Load again" (fresh capture); 404 customer not found; 422 incomplete source / export too large / changed during export; 400 validation; 403; 500 with trace ID; network. Export success shows the line count in the current language. | Explain every non-normal outcome. | Alert | — | REQ_IO_A7.20.4, REQ_IO_A7.20.7 | Developer | REQ_F4117.5.4 |
+
+Sign rule (WU-FI-009b3 UX P2, 2026-12-10T20:30:53+08:00): FI totals credits and allocations as positive magnitudes (closing = opening + charges − credits − allocations). Both statement summaries show those two components with their signed effect (negative, red, with "-") so opening + charges + credits + allocations as shown equals closing and matches the signed lines.
+
+### 7.21 Supplier Statement View Interface (WU-FI-009b3)
+
+Route `/bi/supplier-statement` (menu "Supplier statement"); guarded by `BI.SUPPLIER_STATEMENT.VIEW` and FI `AP.STATEMENT.VIEW`. Same shared component as 7.20 (`StatementPageBase`, configured per kind); party wording under `layout.statement.supplier.*`. Three languages and light/dark; screenshots `tests/qa/BI/screenshots/7.21-*`.
+
+| Interface No. | Interface | Related REQ_F |
+|---|---|---|
+| 7.21 | Supplier Statement View Interface | REQ_F4117.5.5 |
+
+| Requirement ID | Item | Description | Purpose | Format | Valid Range | Related I/O | Author | Related REQ_F |
+|---|---|---|---|---|---|---|---|---|
+| REQ_IO_A7.21.1 | Supplier (Select Dialog) | MD supplier picker (code · name, not translated); changing it clears the shown statement. | Choose statement partner. | Code · Name | Required; MD.SUPPLIER.VIEW for the list | REQ_IO_A7.21.4 | Developer | REQ_F4117.5.5 |
+| REQ_IO_A7.21.2 | From (Date Picker) | Inclusive start; opening balance is the balance before this date. | Select period. | yyyy-MM-dd | 1–366 days with Through | REQ_IO_A7.21.3 | Developer | REQ_F4117.5.5 |
+| REQ_IO_A7.21.3 | Through (Date Picker) | Inclusive end; closing balance is at this date. | Select period. | yyyy-MM-dd | Through >= From | REQ_IO_A7.21.2 | Developer | REQ_F4117.5.5 |
+| REQ_IO_A7.21.4 | Load statement (Button) | Captures a new committed FI AP set with supplierId and no manifestId; inline reason for missing supplier or invalid range, no request. | Request authorised statement. | Button | BI and FI VIEW grants | REQ_IO_A7.21.1–3 | Developer | REQ_F4117.5.5 |
+| REQ_IO_A7.21.5 | Statement summary (Description List) | Supplier, period, base currency, source cutoff, saved until, opening, payables, payments applied (signed), closing, line count; no credits row (AP has no credit movements); empty period explains closing = opening. | View balances of one saved set. | Exact decimal text + currency | Saved FI values | REQ_IO_A7.21.4 | Developer | REQ_F4117.5.5 |
+| REQ_IO_A7.21.6 | Movement lines (Table) | Ordered FI lines: date, posted at, movement (Payable/Payment applied; unknown kinds shown as sent), source module #id, journal #id, signed amount (negative red), running balance; 50 per page, later pages reread the same manifestId. | Trace each movement. | Table | Saved FI order | REQ_IO_A7.21.5 | Developer | REQ_F4117.5.5 |
+| REQ_IO_A7.21.7 | Export CSV (Button) | Exports the viewed manifestId as supplier-statement-<id>.csv; same manifest/row-count check as 7.20. Without BI.SUPPLIER_STATEMENT.EXPORT (the client export grant does not count) it is disabled with a visible reason. | Export the same saved set. | CSV (UTF-8 BOM) | ≤ 10,000 lines | REQ_IO_A7.21.6 | Developer | REQ_F4117.5.5 |
+| REQ_IO_A7.21.8 | Status messages (Alert) | Same as 7.20 with supplier wording: 409 "Load again", 404 supplier not found, 422, 400, 403, 500 with trace ID, network; export success shows the line count. | Explain every non-normal outcome. | Alert | — | REQ_IO_A7.21.4, REQ_IO_A7.21.7 | Developer | REQ_F4117.5.5 |

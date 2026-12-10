@@ -483,3 +483,20 @@ Categories per `myerp-test-scenarios`. U = Vitest `src/app/pages/bi/client-state
 | BI-STMT-UI-010 | File/Error | Export 422 too large and 409 name the reason and download nothing. | U | REQ_F4117.5.4 | PASS |
 | BI-STMT-UI-011 | i18n/Theme | zh-Hant, zh-Hans, en labels and movement kinds; export notice follows a later language switch; light/dark screenshots reviewed. | U,E | REQ_F4117.5.4 | PASS |
 | BI-STMT-UI-012 | Partial/State/Relation | Not applicable: read-only, no batch or document status; customer existence is FI's 404 (covered in 005). | — | REQ_F4117.5.4 | N/A |
+
+## WU-FI-009b3 supplier statement page scenarios (interface 7.21)
+
+Categories per `myerp-test-scenarios`. U = Vitest `src/app/pages/bi/supplier-statement.page.spec.ts` (shared helpers also in client spec 012); E = mocked-API Playwright `tests/e2e/specs/bi-supplier-statement.spec.ts` (screenshots `7.21-*`); R = real API + SQL read-back `tests/e2e/specs/real-api-bi-statements.spec.ts`.
+
+| ID | Class | Scenario and assertion | Level | Requirement | Status |
+|---|---|---|---|---|---|
+| BI-SSTMT-UI-001 | Normal | First load sends supplierId (never customerId) without manifestId; shows supplier, payables, signed payments applied, closing, Payable/Payment applied lines, no credits row; picker titled "Choose supplier". | U,E | REQ_F4117.5.5 | PASS：U 001、E E2E-001 |
+| BI-SSTMT-UI-002 | Normal/File | Page 2 and export reuse manifestId with supplierId; downloads supplier-statement-<id>.csv only on header/row-count match. | U,E | REQ_F4117.5.5 | PASS：U 002、E E2E-001 |
+| BI-SSTMT-UI-003 | Validation/Error | No supplier → "Choose a supplier first." with no request; 404 says the supplier (not customer) was not found; no statement shown. | U,E | REQ_F4117.5.5 | PASS：U 003、E E2E-002 |
+| BI-SSTMT-UI-004 | Permission | Client export grant does not enable supplier export (disabled with supplier reason); supplier user sees no client menu; BI VIEW without FI AP.STATEMENT.VIEW (even with AR) → /forbidden, no API call. | U,E | REQ_F4117.5.5 | PASS：U 004、E E2E-003/004 |
+| BI-SSTMT-UI-005 | Boundary | Unknown movement kind is shown as sent (not hidden); same page is not refetched. Empty period explains closing = opening. | U,E | REQ_F4117.5.5 | PASS：U 005、E E2E-002 |
+| BI-SSTMT-UI-006 | Conflict | 409 on export hides the summary, "Load again" captures a new manifest and clears the error. | E | REQ_F4117.5.5 | PASS：E E2E-002 |
+| BI-SSTMT-UI-007 | i18n/Theme | zh-Hant, zh-Hans, en titles, prompt and movement kinds; light/dark screenshots reviewed (UX P2 summary sign fixed). | U,E | REQ_F4117.5.5 | PASS：U 006、E E2E-001 |
+| BI-SSTMT-UI-008 | Partial/State/Relation | Not applicable: read-only, no batch or document status; supplier existence is FI's 404 (003). | — | REQ_F4117.5.5 | N/A |
+| BI-SSTMT-REAL-001 | Normal (real) | manager opens client statement from the menu, loads the first customer 2026-01-01～2026-12-10; ar_statement_manifest row (kind Customer, partner, company TW01, dates) matches the screen currency and line count; shown opening + charges + credits + allocations = closing; export names the same manifest. | R | REQ_F4117.5.4 | PASS 2026-12-10 |
+| BI-SSTMT-REAL-002 | Normal (real) | Same for supplier statement (kind Supplier, no credits row); demo supplier with 14 Posted lines. | R | REQ_F4117.5.5 | PASS 2026-12-10 |

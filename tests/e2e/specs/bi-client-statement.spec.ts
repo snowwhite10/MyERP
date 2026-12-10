@@ -11,7 +11,7 @@ const line = (seq: number, kind: string, amount: string, balance: string) =>
 const body = (manifestId: number, lines: string[], closing: string) =>
   `{"manifestId":${manifestId},"from":"2026-11-01","through":"2026-11-30","baseCurrency":"TWD",`
   + `"capturedAt":"2026-12-10T19:53:00+08:00","expiresAt":"2026-12-10T20:03:00+08:00","opening":1250.5,`
-  + `"charges":3000,"credits":-200,"allocations":-1000.25,"closing":${closing},"totalLines":${lines.length},`
+  + `"charges":3000,"credits":200,"allocations":1000.25,"closing":${closing},"totalLines":${lines.length},`
   + `"page":1,"pageSize":50,"lines":[${lines.join(',')}]}`;
 const READY = body(41, [line(1, 'Charge', '3000', '4250.5'), line(2, 'Credit', '-200', '4050.5'),
   line(3, 'Allocation', '-1000.25', '3050.25')], '3050.25');
@@ -19,7 +19,7 @@ const READY = body(41, [line(1, 'Charge', '3000', '4250.5'), line(2, 'Credit', '
 async function prepare(page: Page): Promise<void> {
   await page.route('**/api/v1/md/customers**', route => route.fulfill({ json: { items: CUSTOMERS, totalCount: 1, page: 1, pageSize: 10 } }));
   await page.goto('/bi/client-statement');
-  await page.getByTestId('bi-stmt-customer-pick').click();
+  await page.getByTestId('bi-stmt-partner-pick').click();
   await page.getByTestId('erp-select-row-7').click(); await page.getByTestId('erp-select-confirm').click();
   await page.getByTestId('bi-stmt-from').fill('2026-11-01');
   await page.getByTestId('bi-stmt-through').fill('2026-11-30');

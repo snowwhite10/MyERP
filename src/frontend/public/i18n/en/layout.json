@@ -2,6 +2,7 @@
   "menu": {
     "financeDashboard": "Finance dashboard",
     "clientStatement": "Client statement",
+    "supplierStatement": "Supplier statement",
     "home": "Home",
     "sales": "Sales",
     "salesQuotations": "Sales quotations",
@@ -157,7 +158,22 @@
     "incomplete": "Finance source data is incomplete, so no statement is shown. Ask an administrator to investigate.",
     "tooLarge": "The statement has more than 10,000 lines. Nothing was downloaded; narrow the date range.",
     "inconsistent": "The statement changed while exporting. Nothing was downloaded; load it again.",
-    "trace": "Trace ID"
+    "trace": "Trace ID",
+    "supplier": {
+      "title": "Supplier statement",
+      "readOnly": "Read-only view of Posted payables from Finance. Every page and export uses the same saved cutoff.",
+      "party": "Supplier",
+      "noParty": "No supplier selected",
+      "choose": "Choose supplier",
+      "required": "Choose a supplier first.",
+      "notFound": "This supplier was not found in the current company. Choose another supplier.",
+      "prompt": "Choose a supplier and dates, then load the statement.",
+      "charges": "Payables",
+      "allocations": "Payments applied",
+      "kindCharge": "Payable",
+      "kindAllocation": "Payment applied",
+      "exportDenied": "Export needs the supplier statement export permission."
+    }
   },
   "home": {
     "title": "Home",

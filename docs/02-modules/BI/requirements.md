@@ -119,3 +119,5 @@ REQ_F4117.1.1 is delivered at owner level by PUR (ADR-240). `GET /api/v1/pur/rep
 Change record 2026-12-10T19:49:14+08:00 WU-FI-009b1: REQ_F4117.5.4–5 now have authorised BI HTTP views and same-manifest CSV export over FI's statement contracts (ADR-261, BR-BI-035, BI-STMT-001～007). Pages and `REQ_IO_A7.20/21.*` field IDs remain WU-FI-009b2/009b3.
 
 Change record 2026-12-10T20:08:08+08:00 WU-FI-009b2: REQ_F4117.5.4 Client Statement page delivered at `/bi/client-statement` (interface 7.20, REQ_IO_A7.20.1–8, BI-STMT-UI-001～012). Supplier page 7.21 remains WU-FI-009b3.
+
+Change record 2026-12-10T20:30:53+08:00 WU-FI-009b3: REQ_F4117.5.5 Supplier Statement page delivered at `/bi/supplier-statement` (interface 7.21, REQ_IO_A7.21.1–8, BI-SSTMT-UI-001～008, real-API BI-SSTMT-REAL-001～002 for both statements). Both summaries now show credits/allocations with their signed effect so the screen adds up to closing. CSV header localisation remains WU-FI-009b4.
