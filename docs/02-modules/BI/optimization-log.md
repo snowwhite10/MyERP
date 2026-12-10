@@ -367,3 +367,11 @@ The web interface review found no new P1/P2 issue in the reviewed states. The da
 - Problem: the final audit-schema SQL run, Down/Up and full regression had been deferred since 2026-12-01 because memory dropped.
 - Action: one guard PASS at 13.37 GiB. Ran BI_INV_FREEZE_001 on the final schema (1/1). Checked the migration's own Up/Down scripts on a scratch DB with a valid row and four invalid writes. Ran the full backend suite.
 - Result: the CHECK constraints reject version/updated_* drift and non-JSON rows after every Up. Full suite 4808/4816; the 8 failures are pre-existing (SD GROUP BY ×7, FI_STMT_024) and outside INV. No code change was needed.
+
+## 2026-12-10T21:21:01+08:00 WU-BI-002b2 INV owner flow report views
+
+| Finding | Cause | Change | Effect |
+|---|---|---|---|
+| The shared cursor binding has no warehouse/location slots. | ADR-243 binding was designed for PUR/SD partner + item filters. | Warehouse goes into `PartnerId`; location is hashed with the INV actor digest into the binding digest (ADR-263). Cursor format unchanged. | Changing location or warehouse on a continuation is 400; PUR/SD tokens unaffected. |
+| Red test asserted a 2027-01-01 → 2028-01-01 span is rejected. | 2027 is not a leap year, so that span is 365 days and valid. | Test data corrected to 2028-01-02 (367 days); the 365-day leap-day span stays as the accepted case. | Boundary covered on both sides; no assertion weakened. |
+| Every call builds all three views from the saved set. | One `Build` keeps detail, balance, summary and totals in one place. | Kept: totals need the balance grouping anyway and the set is capped at 100,000 rows; revisit in 002b3 high-volume run if latency shows. | Simple single derivation; reconciliation by construction. |

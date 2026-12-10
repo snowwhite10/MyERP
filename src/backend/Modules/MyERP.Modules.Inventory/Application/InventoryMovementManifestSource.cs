@@ -16,7 +16,8 @@ public sealed record InventoryMovementManifestRow(long Id, string SourceType, lo
     StockMovementDirection Direction, long ItemId, long WarehouseId, long? LocationId,
     decimal Quantity, DateOnly BusinessDate, DateTime PostedAt);
 
-public sealed record InventoryMovementManifest(long Id, IReadOnlyList<InventoryMovementManifestRow> Rows);
+public sealed record InventoryMovementManifest(long Id, IReadOnlyList<InventoryMovementManifestRow> Rows,
+    DateTimeOffset ExpiresAt);
 
 /// <summary>INV 擁有者在單一 SQL Snapshot 保存含期初的完整 Posted 流水集合；呼叫者須在續頁重驗授權。</summary>
 public sealed class InventoryMovementManifestSource(MyErpDbContext db)
@@ -53,7 +54,7 @@ public sealed class InventoryMovementManifestSource(MyErpDbContext db)
         db.Set<InventoryReportManifestRecord>().Add(record);
         await db.SaveChangesAsync(token);
         await tx.CommitAsync(token);
-        return new InventoryMovementManifest(record.Id, rows);
+        return new InventoryMovementManifest(record.Id, rows, record.ExpiresAt);
     }
 
     public async Task<InventoryMovementManifest?> LoadAsync(long id, InventoryMovementManifestQuery query,
@@ -78,7 +79,7 @@ public sealed class InventoryMovementManifestSource(MyErpDbContext db)
             || rows.Any(x => x.Id <= 0 || x.Quantity <= 0 || x.BusinessDate > query.Through)
             || !rows.SequenceEqual(rows.OrderBy(x => x.BusinessDate).ThenBy(x => x.Id)))
             throw new InvalidDataException("Saved inventory report source count or order is invalid.");
-        return new InventoryMovementManifest(id, rows);
+        return new InventoryMovementManifest(id, rows, record.ExpiresAt);
     }
 
     private void Validate(InventoryMovementManifestQuery query, string digest, long actorId)

@@ -27,6 +27,7 @@ public sealed class InventoryModule : IErpModule
         services.AddSingleton<IModuleDbModel, StockMovementDbModel>();
         services.AddSingleton<IModuleDbModel, InventoryReportManifestDbModel>();
         services.AddScoped<InventoryMovementManifestSource>();
+        services.AddScoped<IInventoryFlowReportSource, InventoryFlowReportService>();
         services.AddSingleton<IModuleDbModel, SafetyStockDbModel>();
         services.AddScoped<SafetyStockService>();
         services.AddSingleton<IModuleDbModel, InventoryLowStockManifestDbModel>();

@@ -4,9 +4,9 @@
     "status":  "IN_PROGRESS",
     "phase":  "P1",
     "currentModule":  "FI",
-    "currentWorkUnit":  "WU-BI-002b2",
-    "lastCompletedWorkUnit":  "WU-BI-002b1",
-    "nextAction":  "第一期衝刺：按 backlog 收窄表次序。次序 4 進行中：WU-BI-002b1 已於 2026-12-10T21:08:04+08:00 補驗結清（SQL 守衛 PASS、BI_INV_FREEZE_001 真實 SQL 1/1、臨時庫 migration Up／Down／Up 與 CHECK、後端全量 4808/4816 僅既有 8 項失敗）。下一項 WU-BI-002b2：INV owner 契約與受權 HTTP，基於 inv_report_manifest（InventoryMovementManifestSource）發行固定跨頁 token，提供明細／結存／匯總與全集合計並重驗授權及範圍；先讀 backlog 002b2 列、BI test-plan BI-INV-FREEZE-002／005 與 BI-OPS-006／010／013／014，參考已完成的 SD／PUR 報表 facade（002a5d2、002c1～c3）做法，先寫受權 HTTP 紅燈。其後 002b3、002c。009a2 延後邊界驗證不得單獨挑驗。新增 WU-DOC-FIX-UISPEC（隔離 DocGen 9 項既有 Error：FI 6.34 缺介面、6.9 範圍式 REQ_F 引用、6.16／7.20／7.21 與 BlueWhale 保留名稱衝突），在次序 9 前或合併 main 前處理。合併 main 仍被既有後端全量 8 項失敗阻擋（BI SD 七項同一根因：sal_report_movement_row.currency 缺 GROUP BY；FI_STMT_024，屬次序 6）；修好且全量通過、DocGen 0 Error 後才合併並刪分支。",
+    "currentWorkUnit":  "WU-BI-002b3",
+    "lastCompletedWorkUnit":  "WU-BI-002b2",
+    "nextAction":  "第一期衝刺：按 backlog 收窄表次序。次序 4 進行中：WU-BI-002b2 已於 2026-12-10T21:28:50+08:00 完成（ADR-263；INV IInventoryFlowReportSource 與 /api/v1/inv/reports/inventory-flow-detail、inventory-balance、inventory-flow-summary，真實 SQL／HTTP InventoryFlowReportHttpTests 2/2；後端全量僅既有 8 項＋負載逾時，逾時單獨重跑通過）。下一項 WU-BI-002b3：庫存三報表高量與錯誤注入補驗——先讀 backlog 002b3 列與 BI test-plan BI-INV-FREEZE-002（100,000 來源列界限）、004（全排除空集、超限／損壞整筆拒絕）、006（停用／刪除 MD 保留 ID）；參考 SalesMovementBoundedManifestTests 與 InventoryFlowReportHttpTests，先寫真實 SQL／HTTP 紅燈（100,001 列 422 INV.REPORT.SOURCE_LIMIT 不存 manifest、100,000 列跨頁總額對帳、日期邊界、重複來源、讀取不改 inv_stock_movement）。其後 002c（BI facade 與頁面，INV 部分只調 IInventoryFlowReportSource）。009a2 延後邊界驗證不得單獨挑驗。WU-DOC-FIX-UISPEC（隔離 DocGen 9 項既有 Error）在次序 9 前或合併 main 前處理。合併 main 仍被既有後端全量 8 項失敗阻擋（BI SD 七項同一根因：sal_report_movement_row.currency 缺 GROUP BY；FI_STMT_024，屬次序 6）；修好且全量通過、DocGen 0 Error 後才合併並刪分支。",
     "modules":  {
                     "SYS":  "DONE",
                     "MD":  "DONE",
@@ -26,7 +26,7 @@
                 },
     "idCounters":  {
                        "REQ_DS43":  243,
-                       "ADR":  262,
+                       "ADR":  263,
                        "nextSrsModuleNo":  17
                    },
     "workUnitAttempts":  {
@@ -112,7 +112,8 @@
                              "WU-P0-INVALID-FOCUS":  0,
                              "WU-P0-ALERT-LIGHT":  0,
                              "WU-FI-009b2":  0,
-                             "WU-FI-009b4":  0
+                             "WU-FI-009b4":  0,
+                             "WU-BI-002b2":  0
                          },
     "blockedWorkUnits":  [
                              "WU-P0-015",
@@ -420,5 +421,5 @@
                      "consecutiveRoundsWithoutIdea":  0
                  },
     "lastSuccessfulPush":  "2026-12-10T21:08:54+08:00",
-    "updatedAt":  "2026-12-10T21:08:54+08:00"
+    "updatedAt":  "2026-12-10T21:28:50+08:00"
 }

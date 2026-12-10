@@ -14,7 +14,10 @@ public enum OperationalReportKind
     SalesOrderTracking,
     SalesDetail,
     SalesByProduct,
-    SalesByClient
+    SalesByClient,
+    InventoryFlowDetail,
+    InventoryBalance,
+    InventoryFlowSummary
 }
 
 /// <summary>Current company, actor authority digest and every filter that can change report membership.</summary>
@@ -31,7 +34,7 @@ public sealed record OperationalCursorResult(string? Token, OperationalReportPos
     OperationalCursorStatus Status, string? Field);
 
 /// <summary>
-/// Pure, versioned HMAC continuation rule for PUR/SD owner reports. This does not grant authority, read a clock or
+/// Pure, versioned HMAC continuation rule for PUR/SD/INV owner reports. This does not grant authority, read a clock or
 /// store a manifest. Owners must recheck permission and scope, then verify a persisted manifest before serving rows.
 /// </summary>
 public static class OperationalReportCursor
