@@ -33,6 +33,18 @@ Traceability: REQ_F4117.2.2–2.4 → SD `sal_report_manifest` / `sal_report_mov
 
 The source queries sort before projecting into detail DTOs because EF cannot translate sorting a projected record's properties. The four streams are merged in managed code while the writer flushes at most 200 rows at a time. The response still loads the saved set into memory; p2c must replace that with SQL-side totals and pages before claiming end-to-end bounded memory. No file, edit, soft-delete or batch partial-success path exists for this read-only report. Traceability: REQ_F4117.2.2–4 → BR-BI-014, 017–019 → BI-SD-PERF-010–020, BI_SD_MOVE_002 and BI_SD_FREEZE_014.
 
+## WU-BI-002c5 sales movement BI facade (REQ_F4117.2.2–4, ADR-266)
+
+| ID | Category | Scenario | Layer | Result |
+|---|---|---|---|---|
+| BI-SD-FACADE-002a | Normal | Detail, by-product and by-client pass the whole `SalesMovementQuery` to SD once and return the owner object unchanged; no other owner call. | U | PASS `BiSalesMovementReportFacadeTests` |
+| BI-SD-FACADE-002b | Permission | Anonymous 401; BI-only 403; SAL-only 403; foreign company 403 on all three routes. Every action carries both `RequirePermission` attributes. | U,I | PASS unit 4 theory rows; PASS `BI_SD_FACADE_002` real SQL/HTTP |
+| BI-SD-FACADE-002c | Boundary/conflict | Leap day, page size 1, two pages via `continuationToken` without duplicate; changed filter with old cursor 400; `sort` 400 on all routes. | I | PASS `BI_SD_FACADE_002` |
+| BI-SD-FACADE-002d | Error | Owner exception propagates without fallback rows; summaries return the same status as the SD routes (parity), currently affected by the order-6 GROUP BY defect. | U,I | PASS; summary content verified by `BI_SD_MOVE_001` after order 6 |
+| BI-SD-FACADE-002e | File/UI | No upload or UI here; export 002c6, page 002c7. | - | N/A |
+
+Traceability: REQ_F4117.2.2–4 → BR-BI-014, 017–019 → BI-SD-FACADE-002a–e.
+
 ## WU-BI-002c3 sales tracking BI facade (REQ_F4117.2.1)
 
 | ID | Category | Scenario | Layer | Result |

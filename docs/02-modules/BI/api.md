@@ -23,6 +23,16 @@ WU-BI-003a4 adds `IInventoryLowStockSource.CaptureAsync(asOf, warehouseId)` and 
 
 WU-BI-003a3a adds FI domain calculation `FiRevenueKpiRules.Calculate`. WU-BI-003a3b now adds `IFinanceRevenueSource.CaptureAsync` and `ReadAsync` in FI Contracts. Each call requires `AR.REVENUE.VIEW` in the current company. Capture reads complete FI GL sales journal keys and FI AR sales sources under one SQL Snapshot, checks their identities and saved net amounts, then commits an immutable FI manifest. Read rechecks actor, company, role/scope digest, interval, expiry, row count and SHA-256 before using the pure rule. It returns amount, source count, currency, manifest ID, captured time and expiry. BI facade and product route remain outstanding; no revenue route is registered. Open AR remains WU-BI-003a3c.
 
+## WU-BI-002c5 implemented sales movement facades (2026-12-11T01:20:33+08:00, ADR-266)
+
+| Method | Route | Permissions (both, every page) | Owner call |
+|---|---|---|---|
+| GET | `/api/v1/bi/reports/sales-detail` | `BI.SALES_REPORT.VIEW` + `SAL.REPORT.VIEW` | `ISalesReportSource.ReadSalesDetailAsync` |
+| GET | `/api/v1/bi/reports/sales-by-product` | same | `ReadSummaryByProductAsync` |
+| GET | `/api/v1/bi/reports/sales-by-client` | same | `ReadSummaryByClientAsync` |
+
+These routes take the same query as the SD owner routes (`from`, `through`, `customerId`, `itemId`, `page`, `pageSize`, `continuationToken`, `sourceSetToken`; `sort` is rejected) and return `SalesDetailReport` / `SalesSummaryReport<T>` unchanged. SD rechecks actor, company and SYS scope; 400 and 409 ProblemDetails pass through. Tokens are SD tokens. The summaries share SD's current currency GROUP BY defect (sprint order 6) and return the same status as the SD routes until it is fixed. Export is WU-BI-002c6.
+
 ## WU-BI-002c4 implemented inventory flow facades (2026-12-11T01:01:05+08:00, ADR-265)
 
 | Method | Route | Permissions (both, every page) | Owner call |
@@ -81,7 +91,7 @@ Except for the implemented purchase and sales tracking routes above, the BI rout
 | Slugs | Owner read contract proposed | BI permission | Owner permission/dependency |
 |---|---|---|---|
 | `purchase-order-tracking`, `purchase-detail`, `purchase-by-product`, `purchase-by-supplier` | `IPurchaseReportSource` has four owner reads. Tracking uses its complete SQL Snapshot manifest. Detail and both summaries use the same saved movement detail-row shape, with view-specific `nextToken` and shareable `sourceSetToken`. | `BI.PURCHASE_REPORT.VIEW` | `PUR.REPORT.VIEW`; rechecked on every continuation and shared-source read. |
-| `sales-order-tracking`, `sales-detail`, `sales-by-product`, `sales-by-client` | `ISalesReportSource` has four owner reads for tracking, detail and two summaries; saved order/delivery/return/invoice lines and full-set totals are present. | `BI.SALES_REPORT.VIEW` | `SAL.REPORT.VIEW`; committed manifest remains WU-BI-002a5. |
+| `sales-order-tracking`, `sales-detail`, `sales-by-product`, `sales-by-client` | `ISalesReportSource` has four owner reads for tracking, detail and two summaries; saved order/delivery/return/invoice lines and full-set totals are present. All four BI routes implemented (002c3 tracking; 002c5 detail and summaries, ADR-266). | `BI.SALES_REPORT.VIEW` | `SAL.REPORT.VIEW` with SYS scope; rechecked every page. |
 | `production-plan-tracking`, `material-requisition-detail`, `material-requisition-summary`, `production-inbound-detail`, `production-inbound-summary` | `IProductionReportSource.ReadPlanAndPostedFlowAsync` returns saved PP lines and confirmed INV movement references. | `BI.PRODUCTION_REPORT.VIEW` | `PP.REPORT.VIEW`; PP is unimplemented, so all five must return named unavailable-source result until contract and INV confirmation exist. |
 | `inventory-balance`, `inventory-flow-detail`, `inventory-flow-summary` | Implemented (WU-BI-002c4, ADR-265): `IInventoryFlowReportSource.ReadDetailAsync`/`ReadBalanceAsync`/`ReadSummaryAsync` (INV Contracts) over one saved Posted source set with opening, full-set totals, `nextToken` and shareable `sourceSetToken`. | `BI.INVENTORY_REPORT.VIEW` | `INV.REPORT.VIEW` with company data scope; rechecked on every page by both BI and INV. |
 

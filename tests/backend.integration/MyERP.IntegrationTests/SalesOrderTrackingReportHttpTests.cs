@@ -97,6 +97,85 @@ public sealed class SalesOrderTrackingReportHttpTests(TestDatabase database) : I
             "&continuationToken=" + Uri.EscapeDataString(cursor), bothToken, company)).StatusCode);
     }
 
+    /// <summary>
+    /// WU-BI-002c5（ADR-266）：BI 銷售明細／依產品／依客戶三路由要求 BI.SALES_REPORT.VIEW＋SAL.REPORT.VIEW，
+    /// 只委派 SD owner；明細按 SD 保存集合分頁與續頁。匯總受次序 6 既有 currency GROUP BY 缺陷影響，
+    /// 這裏只斷言 BI 與 SD 直連回應狀態一致（委派而非自行計算），修正後由 BI_SD_MOVE_001 驗證內容。
+    /// </summary>
+    [Fact]
+    public async Task BI_SD_FACADE_002_MovementViewsRequireBothPermissionsAndDelegateToSd()
+    {
+        var company = await NewCompanyAsync();
+        var foreign = await NewCompanyAsync();
+        using var http = factory.CreateClient();
+        var (bothId, bothToken) = await CreateUserAsync(http);
+        var (biId, biToken) = await CreateUserAsync(http);
+        var (ownerId, ownerToken) = await CreateUserAsync(http);
+        await GrantAsync(bothId, company, DataScope.Company, "BI.SALES_REPORT.VIEW", "SAL.REPORT.VIEW");
+        await GrantAsync(biId, company, DataScope.Company, "BI.SALES_REPORT.VIEW");
+        await GrantAsync(ownerId, company, DataScope.Company, "SAL.REPORT.VIEW");
+        var lineIds = new List<long>();
+        await using (var db = Context(company))
+        {
+            for (var i = 0; i < 2; i++)
+            {
+                var order = new SalesOrder { CompanyId = company,
+                    DocumentNo = "SO-" + Guid.NewGuid().ToString("N")[..16], CustomerId = 83,
+                    CustomerCode = "C83", CustomerName = "Saved client", BusinessDate = new DateOnly(2028, 2, 29),
+                    CurrencyCode = "USD", BaseCurrencyCode = "TWD", ExchangeRate = 31m, OwnerUserId = bothId };
+                db.Add(order);
+                await db.SaveChangesAsync(Ct);
+                var line = new SalesOrderLine { CompanyId = company, OrderId = order.Id, LineNo = 1, ItemId = 71,
+                    ItemCode = "I71", ItemName = "Saved item", Quantity = 3m, UnitPrice = 10m, TaxRateId = 1,
+                    OriginalNet = 30m, OriginalTax = 3m, OriginalGross = 33m,
+                    BaseNet = 930m, BaseTax = 93m, BaseGross = 1023m };
+                db.Add(line);
+                await db.SaveChangesAsync(Ct);
+                order.Status = SalesOrderStatus.Approved;
+                await db.SaveChangesAsync(Ct);
+                lineIds.Add(line.Id);
+            }
+        }
+        const string query = "?from=2028-02-29&through=2028-02-29&pageSize=1";
+        var routes = new Dictionary<string, string>
+        {
+            ["sales-detail"] = "sales-detail", ["sales-by-product"] = "summary-by-product",
+            ["sales-by-client"] = "summary-by-client"
+        };
+        foreach (var (biRoute, sdRoute) in routes)
+        {
+            var path = $"/api/v1/bi/reports/{biRoute}{query}";
+            Assert.Equal(HttpStatusCode.Unauthorized, (await http.GetAsync(path, Ct)).StatusCode);
+            Assert.Equal(HttpStatusCode.Forbidden, (await SendAsync(http, path, biToken, company)).StatusCode);
+            Assert.Equal(HttpStatusCode.Forbidden, (await SendAsync(http, path, ownerToken, company)).StatusCode);
+            Assert.Equal(HttpStatusCode.Forbidden, (await SendAsync(http, path, bothToken, foreign)).StatusCode);
+            Assert.Equal(HttpStatusCode.BadRequest,
+                (await SendAsync(http, path + "&sort=itemId", bothToken, company)).StatusCode);
+            var sd = await SendAsync(http, $"/api/v1/sal/reports/{sdRoute}{query}", bothToken, company);
+            var bi = await SendAsync(http, path, bothToken, company);
+            Assert.Equal(sd.StatusCode, bi.StatusCode);
+        }
+
+        var detailPath = "/api/v1/bi/reports/sales-detail" + query;
+        var first = await SendAsync(http, detailPath, bothToken, company);
+        Assert.Equal(HttpStatusCode.OK, first.StatusCode);
+        var page1 = await first.Content.ReadFromJsonAsync<JsonElement>(Ct);
+        Assert.Equal(2, page1.GetProperty("totalCount").GetInt64());
+        var row = Assert.Single(page1.GetProperty("items").EnumerateArray());
+        Assert.Equal(lineIds[0], row.GetProperty("lineId").GetInt64());
+        Assert.Equal(33m, row.GetProperty("originalGross").GetDecimal());
+        Assert.Equal(66m, Assert.Single(page1.GetProperty("totals").GetProperty("currencies").EnumerateArray())
+            .GetProperty("orderedGross").GetDecimal());
+        var cursor = page1.GetProperty("nextToken").GetString()!;
+        Assert.False(string.IsNullOrWhiteSpace(cursor));
+        var page2 = await (await SendAsync(http, detailPath + "&continuationToken=" + Uri.EscapeDataString(cursor),
+            bothToken, company)).Content.ReadFromJsonAsync<JsonElement>(Ct);
+        Assert.Equal(lineIds[1], Assert.Single(page2.GetProperty("items").EnumerateArray())
+            .GetProperty("lineId").GetInt64());
+        Assert.Equal(HttpStatusCode.BadRequest, (await SendAsync(http, detailPath + "&itemId=2&continuationToken=" +
+            Uri.EscapeDataString(cursor), bothToken, company)).StatusCode);
+    }
+
     [Fact]
     public async Task BI_SD_FREEZE_008_ContinuationKeepsSnapshotAndRejectsChangedBinding()
     {

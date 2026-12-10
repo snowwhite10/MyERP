@@ -20,6 +20,8 @@ Change record: 2026-12-01T09:51:19+08:00 WU-BI-002a5d2 implements the existing R
 
 Change record: WU-BI-002c3 exposes the existing REQ_F4117.2.1 v1.1 SD tracking source through a BI route with independent BI and SAL VIEW gates. No requirement wording or version changed; no UI or export is included.
 
+Change record: 2026-12-11T01:20:33+08:00 WU-BI-002c5 (ADR-266) exposes the existing REQ_F4117.2.2–4 v1.1 SD detail and summary sources through BI routes `sales-detail`, `sales-by-product` and `sales-by-client`, each requiring BI.SALES_REPORT.VIEW and SAL.REPORT.VIEW on every request. No requirement wording or version changed; no UI or export is included.
+
 Change record: 2026-12-01T05:17:16+08:00 WU-BI-002a5c raises REQ_F4117.1.2–4 to 1.1 so the owner must retain a complete authorised source set across pages and permit the two summaries to reuse the detail source set. The BI page and frozen export remain WU-BI-002c.
 
 ## SRS sub-function index
