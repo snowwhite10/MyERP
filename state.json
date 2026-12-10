@@ -4,9 +4,9 @@
     "status":  "IN_PROGRESS",
     "phase":  "P1",
     "currentModule":  "FI",
-    "currentWorkUnit":  "WU-FI-007c4",
-    "lastCompletedWorkUnit":  "WU-FI-007c3",
-    "nextAction":  "第一期衝刺：按 backlog 收窄表次序。WU-FI-007c3 其他收款收入科目對照面板（6.35，REQ_IO_A6.35.1～4；other-collection-map-editor.ts，/ar/other-collections 頁首「收入科目對照」按鈕，FI-OC-MAP-UI-001～014、模擬 E2E finance-other-collection-map.spec.ts 2/2）已完成，在 feature/fi-purchase-payment-draft（工作目錄停在本分支：main 的 state.json 仍停在 006a4d）。下一項 WU-FI-007c4：新增 tests/e2e/specs/real-api-finance-other-collection.spec.ts，仿 real-api-finance-other-payment.spec.ts（008c3）＋008c4 UX QA：經 MD API 建收入類別／收入科目／資金帳戶，畫面設定 6.35 對照（SQL gl_other_collection_account_map 版本、非收入科目 422 零寫入）→ 建立其他收款 → 零步驟送審過帳（SQL 傳票借資金科目／貸收入、ar_other_collection_source、fi_cash_book_line 借方，無 AR 應收／分配）、一步 SYS 審批只待審、存入參考重複 409、缺對照送審 422、viewer 403；真實截圖三語亮暗 UX QA（FI-OC-MAP-UI-016 待此項）。之後 c5 URL 狀態（含對照面板開啟狀態）與 collection=\u003cid\u003e 深連結；另 WU-FI-008c7（P3）核對其他付款列表改開其他列時編輯器是否沿用舊實例。P3 006c4／006c5 之後再做。合併 main 仍被既有後端全量 8 項失敗阻擋（BI SD 七項同一根因：sal_report_movement_row.currency 缺 GROUP BY；FI_STMT_024 deferred）；修好且全量通過後才合併並刪分支。",
+    "currentWorkUnit":  "WU-FI-007c4b",
+    "lastCompletedWorkUnit":  "WU-FI-007c4",
+    "nextAction":  "第一期衝刺：按 backlog 收窄表次序。WU-FI-007c4 其他收款真實 API／SQL E2E 已完成（real-api-finance-other-collection.spec.ts FI-OC-REAL-001～007 7/7，在 feature/fi-purchase-payment-draft；main 的 state.json 仍停在 006a4d）。原 007c4 的三語亮暗 UX QA 拆為下一項 WU-FI-007c4b：仿 008c4，對 6.4 列表／6.5 新增／6.6 修改／6.35 對照面板截取正常、空、驗證錯誤、伺服器錯誤、成功狀態（部分成功不適用須註明），zh-Hant／zh-Hans／en 淺深各一（可在模擬 E2E finance-other-collection-*.spec.ts 補截圖，或沿用既有 6.4～6.6／6.35 截圖補齊缺口），按 myerp-ux-review 與 web-design-guidelines 審查，結果寫入 docs/02-modules/FI/qa-report.md「AR: Other Collection」節；已知 P3：重複存入參考 409 同時在頁首錯誤（fi-oc-write-error）與欄位旁（fi-oc-reference-error）顯示相同文字，改為只在欄位旁（仿 008c4 其他付款），單元先紅後綠，並在 FI-OC-REAL-005 加斷言 fi-oc-write-error 為 0 後重跑真實 API。之後 007c5 URL 狀態（含對照面板開啟狀態）與 collection=\u003cid\u003e 深連結；另 WU-FI-008c7（P3）核對其他付款列表改開其他列時編輯器是否沿用舊實例。P3 006c4／006c5 之後再做。合併 main 仍被既有後端全量 8 項失敗阻擋（BI SD 七項同一根因：sal_report_movement_row.currency 缺 GROUP BY；FI_STMT_024 deferred）；修好且全量通過後才合併並刪分支。",
     "modules":  {
                     "SYS":  "DONE",
                     "MD":  "DONE",
@@ -424,5 +424,5 @@
                      "consecutiveRoundsWithoutIdea":  0
                  },
     "lastSuccessfulPush":  "2026-12-10T11:24:38+08:00",
-    "updatedAt":  "2026-12-10T11:24:38+08:00"
+    "updatedAt":  "2026-12-10T11:34:56+08:00"
 }

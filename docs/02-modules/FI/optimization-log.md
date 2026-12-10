@@ -1631,3 +1631,10 @@ GL 版本來源介面只接受公司 ID，資產映射卻按公司與類別保�
 - **UX review (17 screenshots, `6.35-*`):** P2 — a failed map read in the panel showed no trace ID (checklist B2); page now keeps the read's trace ID and the panel uses the shared `ApiErrorDisplay`; E2E asserts it. No P1. P3 none recorded.
 - **web-design-guidelines:** row action aria-label did not contain the visible text (label-in-name) → now "Edit/Set up + category"; save button now shows a spinner (`nzLoading`). Panel open state is not in the URL → WU-FI-007c5. Otherwise pass (label for input, autocomplete off, spellcheck off for codes, inline errors with focus, `translate="no"` on codes, loading text with …).
 - **Verification:** frontend 190 files / 1592 tests; mock E2E 6/6 (map 2 + list 2 + editor 2, production build). Backend unchanged, so backend full suite not rerun.
+
+## 2026-12-10T11:33:47+08:00 WU-FI-007c4 Other collection real-API / SQL E2E
+
+- **Scope:** `tests/e2e/specs/real-api-finance-other-collection.spec.ts` FI-OC-REAL-001–007, mirroring the other-payment spec (008c3) but arranging the income map on screen (6.35) instead of through the API, so the panel's 422 zero-write and changed=false paths are proven against SQL Server.
+- **Extra checks over 008c3:** the posted source records the fund account; `fi_cash_book_line` has exactly one debit line for the journal (fund account, ledger 1102, same amount); AR receivables / allocations / customer collections are unchanged; a duplicate deposit reference is refused beside the field with no extra row; viewer's map PUT is also 403.
+- **Result:** 7/7 on the first run (no product change needed). The UX three-language light/dark QA was split to WU-FI-007c4b (unit would exceed one round).
+- **Finding for 007c4b (P3):** the duplicate-reference 409 is shown twice (page-level error banner and field message, same text); 008c4 already reduced the other-payment form to the field message only.
