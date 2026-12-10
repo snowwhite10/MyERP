@@ -2,9 +2,11 @@ using System.Globalization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using MyERP.Modules.Finance.Contracts;
+using MyERP.Modules.Reporting.Application;
 using MyERP.Shared.Errors;
 using MyERP.Shared.Export;
 using MyERP.Shared.Infrastructure.Security;
+using MyERP.Shared.Infrastructure.Web;
 
 namespace MyERP.Modules.Reporting.Api;
 
@@ -54,7 +56,9 @@ public sealed class ReportingStatementsController(IFinanceCustomerStatementSourc
     /// <summary>CSV of one saved client statement manifest: Opening, every line in FI order, Closing.</summary>
     /// <remarks>Requires BI.CLIENT_STATEMENT.VIEW, BI.CLIENT_STATEMENT.EXPORT and AR.STATEMENT.VIEW. manifestId is
     /// required so the file equals the viewed set. More than 10,000 lines or an inconsistent page returns 422
-    /// before any byte is written. UTF-8 with BOM; text cells are formula-safe.</remarks>
+    /// before any byte is written. UTF-8 with BOM; text cells are formula-safe. Column titles, row types (opening /
+    /// movement / closing) and movement kinds follow Accept-Language (zh-Hant default, zh-Hans, en); dates and
+    /// amounts stay ISO / invariant. Content-Language echoes the language used.</remarks>
     [HttpGet("client-statement/export")]
     [RequirePermission(ReportingPermissions.ClientStatementView)]
     [RequirePermission(ReportingPermissions.ClientStatementExport)]
@@ -79,7 +83,7 @@ public sealed class ReportingStatementsController(IFinanceCustomerStatementSourc
                     l.MovementKind, l.SourceModule, l.SourceId, l.JournalId, l.SignedAmount, l.RunningBalance))
                     .ToArray());
         });
-        await WriteCsvAsync(statement, "client-statement", token);
+        await WriteCsvAsync(statement, StatementPartner.Client, "client-statement", token);
     }
 
     /// <summary>Supplier statement: opening, ordered Posted payables and payment allocations and closing from FI.</summary>
@@ -112,7 +116,8 @@ public sealed class ReportingStatementsController(IFinanceCustomerStatementSourc
 
     /// <summary>CSV of one saved supplier statement manifest: Opening, every line in FI order, Closing.</summary>
     /// <remarks>Requires BI.SUPPLIER_STATEMENT.VIEW, BI.SUPPLIER_STATEMENT.EXPORT and AP.STATEMENT.VIEW;
-    /// same manifest, size and consistency rules as the client statement export.</remarks>
+    /// same manifest, size, consistency and language rules as the client statement export (payable / payment
+    /// applied wording).</remarks>
     [HttpGet("supplier-statement/export")]
     [RequirePermission(ReportingPermissions.SupplierStatementView)]
     [RequirePermission(ReportingPermissions.SupplierStatementExport)]
@@ -137,7 +142,7 @@ public sealed class ReportingStatementsController(IFinanceCustomerStatementSourc
                     l.MovementKind, l.SourceModule, l.SourceId, l.JournalId, l.SignedAmount, l.RunningBalance))
                     .ToArray());
         });
-        await WriteCsvAsync(statement, "supplier-statement", token);
+        await WriteCsvAsync(statement, StatementPartner.Supplier, "supplier-statement", token);
     }
 
     /// <summary>Rejects a bad page request before capture so it never leaves an unused FI manifest.
@@ -184,29 +189,33 @@ public sealed class ReportingStatementsController(IFinanceCustomerStatementSourc
         return (head, lines);
     }
 
-    private async Task WriteCsvAsync((SavedPage Head, List<SavedLine> Lines) statement, string name,
-        CancellationToken token)
+    /// <summary>Titles, row types and movement kinds follow Accept-Language (zh-Hant / zh-Hans / en, ADR-262);
+    /// dates, sequence numbers and amounts stay ISO / invariant.</summary>
+    private async Task WriteCsvAsync((SavedPage Head, List<SavedLine> Lines) statement, StatementPartner partner,
+        string name, CancellationToken token)
     {
         var (head, lines) = statement;
         var inv = CultureInfo.InvariantCulture;
+        var language = ErpProblemDetailsFactory.ResolveLanguage(Request.Headers.AcceptLanguage);
         var currency = CsvExportWriter.Cell(head.BaseCurrency);
         Response.ContentType = "text/csv; charset=utf-8";
         Response.Headers.ContentDisposition = $"attachment; filename={name}-{head.ManifestId.ToString(inv)}.csv";
+        Response.Headers.ContentLanguage = language;
         Response.Headers["X-Export-Row-Count"] = lines.Count.ToString(inv);
         Response.Headers["X-Statement-Manifest-Id"] = head.ManifestId.ToString(inv);
         await using var writer = await CsvExportWriter.OpenAsync(Response.Body, token);
-        await CsvExportWriter.WriteLineAsync(writer, "RowType,BusinessDate,PostingTime,PostingSequence,"
-            + "MovementKind,SourceModule,SourceId,JournalId,SignedAmount,RunningBalance,Currency", token);
-        await CsvExportWriter.WriteLineAsync(writer,
-            $"Opening,{head.From.ToString("yyyy-MM-dd", inv)},,,,,,,,{head.Opening.ToString(inv)},{currency}", token);
+        await CsvExportWriter.WriteLineAsync(writer, StatementCsv.HeaderLine(language), token);
+        await CsvExportWriter.WriteLineAsync(writer, string.Join(',', StatementCsv.OpeningText(language),
+            head.From.ToString("yyyy-MM-dd", inv), ",,,,,,", head.Opening.ToString(inv), currency), token);
+        var lineText = StatementCsv.LineText(language);
         foreach (var l in lines)
-            await CsvExportWriter.WriteLineAsync(writer, string.Join(',', "Line",
+            await CsvExportWriter.WriteLineAsync(writer, string.Join(',', lineText,
                 l.BusinessDate.ToString("yyyy-MM-dd", inv), l.PostingTime.ToString("yyyy-MM-ddTHH:mm:ss", inv),
-                l.PostingSequence.ToString(inv), CsvExportWriter.Cell(l.MovementKind),
+                l.PostingSequence.ToString(inv), StatementCsv.MovementCell(partner, l.MovementKind, language),
                 CsvExportWriter.Cell(l.SourceModule), l.SourceId.ToString(inv), l.JournalId.ToString(inv),
                 l.SignedAmount.ToString(inv), l.RunningBalance.ToString(inv), currency), token);
-        await CsvExportWriter.WriteLineAsync(writer,
-            $"Closing,{head.Through.ToString("yyyy-MM-dd", inv)},,,,,,,,{head.Closing.ToString(inv)},{currency}", token);
+        await CsvExportWriter.WriteLineAsync(writer, string.Join(',', StatementCsv.ClosingText(language),
+            head.Through.ToString("yyyy-MM-dd", inv), ",,,,,,", head.Closing.ToString(inv), currency), token);
         await writer.FlushAsync(token);
     }
 }

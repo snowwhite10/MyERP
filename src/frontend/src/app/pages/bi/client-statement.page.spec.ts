@@ -243,4 +243,22 @@ describe('BI-STMT-UI client statement page (WU-FI-009b2)', () => {
     expect((await checkStatementExport(response('0', '40', empty), 41, 'client-statement')).kind).toBe('invalid');
     expect((await checkStatementExport(response('x', '41', empty), 41, 'client-statement')).kind).toBe('invalid');
   });
+
+  it('BI-STMT-UI-013 export check counts rows the same whatever language the server wrote', async () => {
+    const response = (body: string) => new HttpResponse<Blob>({ body: new Blob([body]),
+      headers: new HttpHeaders({ 'X-Export-Row-Count': '2', 'X-Statement-Manifest-Id': '41' }) });
+    const files = [
+      '﻿列類型,日期\r\n期初餘額,2026-12-01\r\n異動,2026-12-02\r\n異動,2026-12-03\r\n期末餘額,2026-12-31\r\n',
+      '﻿行类型,日期\r\n期初余额,2026-12-01\r\n变动,2026-12-02\r\n变动,2026-12-03\r\n期末余额,2026-12-31\r\n',
+      '﻿Row type,Date\r\nOpening balance,2026-12-01\r\nMovement,2026-12-02\r\nMovement,2026-12-03\r\n'
+        + 'Closing balance,2026-12-31\r\n'
+    ];
+    for (const file of files) {
+      const outcome = await checkStatementExport(response(file), 41, 'supplier-statement');
+      expect(outcome).toMatchObject({ kind: 'saved', count: 2, fileName: 'supplier-statement-41.csv' });
+    }
+    // A localized file missing its closing row is still rejected.
+    expect((await checkStatementExport(response(files[0].replace('期末餘額,2026-12-31\r\n', '')), 41,
+      'supplier-statement')).kind).toBe('invalid');
+  });
 });

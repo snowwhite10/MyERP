@@ -650,11 +650,36 @@ public sealed class DashboardFinanceHttpTests(TestDatabase database) : IAsyncLif
         var rows = (await file.Content.ReadAsStringAsync(Ct)).TrimStart('﻿')
             .Split("\r\n", StringSplitOptions.RemoveEmptyEntries);
         Assert.Equal(4, rows.Length);
-        Assert.StartsWith("Opening,2026-12-01,", rows[1]);
-        Assert.StartsWith("Line,2026-12-01,", rows[2]);
-        Assert.Contains(",SD,9301,", rows[2]);
-        Assert.StartsWith("Closing,2026-12-31,", rows[3]);
+        // No Accept-Language: zh-Hant (MASTER_PROMPT 9.1, ADR-262).
+        Assert.Equal("zh-Hant", Assert.Single(file.Content.Headers.ContentLanguage));
+        Assert.StartsWith("列類型,日期,", rows[0]);
+        Assert.StartsWith("期初餘額,2026-12-01,", rows[1]);
+        Assert.StartsWith("異動,2026-12-01,", rows[2]);
+        Assert.Contains(",應收,SD,9301,", rows[2]);
+        Assert.StartsWith("期末餘額,2026-12-31,", rows[3]);
         Assert.Equal(25m, decimal.Parse(rows[3].Split(',')[9], CultureInfo.InvariantCulture));
+        foreach (var (accept, header, opening, movement, closing) in new[]
+                 {
+                     ("zh-CN", "行类型,日期,", "期初余额,", "变动,2026-12-01,", "期末余额,"),
+                     ("en-US,en;q=0.9", "Row type,Date,", "Opening balance,", "Movement,2026-12-01,", "Closing balance,"),
+                 })
+        {
+            using var localized = await SendAsync(http, export, token, company, accept);
+            Assert.Equal(HttpStatusCode.OK, localized.StatusCode);
+            var localizedRows = (await localized.Content.ReadAsStringAsync(Ct)).TrimStart('﻿')
+                .Split("\r\n", StringSplitOptions.RemoveEmptyEntries);
+            Assert.Equal(4, localizedRows.Length);
+            Assert.StartsWith(header, localizedRows[0]);
+            Assert.StartsWith(opening, localizedRows[1]);
+            Assert.StartsWith(movement, localizedRows[2]);
+            Assert.Contains(accept.StartsWith("en", StringComparison.Ordinal) ? ",Charge,SD,9301," : ",应收,SD,9301,",
+                localizedRows[2]);
+            Assert.StartsWith(closing, localizedRows[3]);
+            // Same saved set: values after the row type are identical in every language.
+            Assert.Equal(rows[1..].Select(r => r[r.IndexOf(',', StringComparison.Ordinal)..]).Where((_, i) => i != 1),
+                localizedRows[1..].Select(r => r[r.IndexOf(',', StringComparison.Ordinal)..]).Where((_, i) => i != 1));
+            Assert.Equal("1", Assert.Single(localized.Headers.GetValues("X-Export-Row-Count")));
+        }
         await using var verify = new MyErpDbContext(
             new DbContextOptionsBuilder<MyErpDbContext>().UseMyErpSqlServer(database.ConnectionString).Options,
             [new FiStatementManifestDbModel()], new FixedCompany(company));
@@ -741,13 +766,24 @@ public sealed class DashboardFinanceHttpTests(TestDatabase database) : IAsyncLif
         Assert.Equal("Charge", Assert.Single(page.GetProperty("lines").EnumerateArray())
             .GetProperty("movementKind").GetString());
         using var file = await SendAsync(http,
-            path.Replace("supplier-statement?", "supplier-statement/export?") + $"&manifestId={id}", token, company);
+            path.Replace("supplier-statement?", "supplier-statement/export?") + $"&manifestId={id}", token, company,
+            "en");
         Assert.Equal(HttpStatusCode.OK, file.StatusCode);
+        Assert.Equal("en", Assert.Single(file.Content.Headers.ContentLanguage));
         var rows = (await file.Content.ReadAsStringAsync(Ct)).TrimStart('﻿')
             .Split("\r\n", StringSplitOptions.RemoveEmptyEntries);
         Assert.Equal(4, rows.Length);
-        Assert.Contains(",Charge,PUR,9401,", rows[2]);
-        Assert.StartsWith("Closing,2026-12-31,", rows[3]);
+        Assert.Contains("Movement,2026-12-01,", rows[2]);
+        Assert.Contains(",Payable,PUR,9401,", rows[2]);
+        Assert.StartsWith("Closing balance,2026-12-31,", rows[3]);
+        using var hans = await SendAsync(http,
+            path.Replace("supplier-statement?", "supplier-statement/export?") + $"&manifestId={id}", token, company,
+            "zh-Hans");
+        var hansRows = (await hans.Content.ReadAsStringAsync(Ct)).TrimStart('﻿')
+            .Split("\r\n", StringSplitOptions.RemoveEmptyEntries);
+        Assert.StartsWith("行类型,", hansRows[0]);
+        Assert.Contains(",应付,PUR,9401,", hansRows[2]);
+        Assert.StartsWith("期末余额,2026-12-31,", hansRows[3]);
         Assert.Equal(100m, decimal.Parse(rows[3].Split(',')[9], CultureInfo.InvariantCulture));
     }
 
@@ -812,11 +848,13 @@ public sealed class DashboardFinanceHttpTests(TestDatabase database) : IAsyncLif
         return problem;
     }
 
-    private static Task<HttpResponseMessage> SendAsync(HttpClient client, string path, string token, long companyId)
+    private static Task<HttpResponseMessage> SendAsync(HttpClient client, string path, string token, long companyId,
+        string? acceptLanguage = null)
     {
         var request = new HttpRequestMessage(HttpMethod.Get, path);
         request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
         request.Headers.Add("X-Company-Id", companyId.ToString(CultureInfo.InvariantCulture));
+        if (acceptLanguage is not null) request.Headers.Add("Accept-Language", acceptLanguage);
         return client.SendAsync(request, Ct);
     }
 

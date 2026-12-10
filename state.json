@@ -4,9 +4,9 @@
     "status":  "IN_PROGRESS",
     "phase":  "P1",
     "currentModule":  "FI",
-    "currentWorkUnit":  "WU-FI-009b4",
-    "lastCompletedWorkUnit":  "WU-FI-009b3",
-    "nextAction":  "第一期衝刺：按 backlog 收窄表次序。WU-FI-009b3 已完成（/bi/supplier-statement 介面 7.21、REQ_IO_A7.21.1～8；src/app/pages/bi/statement-page.base.ts 共用元件＋client/supplier 設定；模擬 E2E specs/bi-supplier-statement.spec.ts、真實 API specs/real-api-bi-statements.spec.ts；在 feature/fi-purchase-payment-draft）。下一項 WU-FI-009b4：對帳單 CSV 匯出按用戶語言輸出欄位標題、列類型（Opening/Line/Closing）與異動種類（客戶 Charge/Credit/Allocation、供應商 Payable/Payment applied，措辭見 layout.statement.supplier.*），後端 ReportingStatementsController.WriteCsvAsync 用 RequestLocalization／Accept-Language 資源，三語匯出整合測試與前端 Vitest 斷言；確認 checkStatementExport 列數判斷不受標題語言影響。009a2 延後邊界驗證不得單獨挑驗。合併 main 仍被既有後端全量 8 項失敗阻擋（BI SD 七項同一根因：sal_report_movement_row.currency 缺 GROUP BY；FI_STMT_024 deferred，屬次序 6）；修好且全量通過後才合併並刪分支。",
+    "currentWorkUnit":  "WU-BI-002b1",
+    "lastCompletedWorkUnit":  "WU-FI-009b4",
+    "nextAction":  "第一期衝刺：按 backlog 收窄表次序。次序 3 對帳單（009a3、009b1～b4）已完成：WU-FI-009b4 CSV 匯出按 Accept-Language 三語輸出（ADR-262、BR-BI-036、Reporting Application/StatementCsv；在 feature/fi-purchase-payment-draft）。下一項為次序 4 WU-BI-002b1（INV Posted 流水單一 Snapshot 擷取並持久化來源集合；backlog 註記：真實 SQL 初版已先紅後綠，追加審計 CHECK／SHA／到期斷言後的最終補驗曾 DEFER）：先讀 backlog WU-BI-002b、002b1 列與 BI test-plan 的 002b1 情境，跑一次 SQL 守衛，PASS 後補驗 002b1 定向真實 SQL 測試並結清，再接 002b2。009a2 延後邊界驗證不得單獨挑驗。新增 WU-DOC-FIX-UISPEC（隔離 DocGen 9 項既有 Error：FI 6.34 缺介面、6.9 範圍式 REQ_F 引用、6.16／7.20／7.21 與 BlueWhale 保留名稱衝突），在次序 9 前或合併 main 前處理。合併 main 仍被既有後端全量 8 項失敗阻擋（BI SD 七項同一根因：sal_report_movement_row.currency 缺 GROUP BY；FI_STMT_024 deferred，屬次序 6）；修好且全量通過、DocGen 0 Error 後才合併並刪分支。",
     "modules":  {
                     "SYS":  "DONE",
                     "MD":  "DONE",
@@ -26,7 +26,7 @@
                 },
     "idCounters":  {
                        "REQ_DS43":  243,
-                       "ADR":  261,
+                       "ADR":  262,
                        "nextSrsModuleNo":  17
                    },
     "workUnitAttempts":  {
@@ -111,7 +111,8 @@
                              "WU-FI-008c7":  0,
                              "WU-P0-INVALID-FOCUS":  0,
                              "WU-P0-ALERT-LIGHT":  0,
-                             "WU-FI-009b2":  0
+                             "WU-FI-009b2":  0,
+                             "WU-FI-009b4":  0
                          },
     "blockedWorkUnits":  [
                              "WU-P0-015",
@@ -431,5 +432,5 @@
                      "consecutiveRoundsWithoutIdea":  0
                  },
     "lastSuccessfulPush":  "2026-12-10T20:32:25+08:00",
-    "updatedAt":  "2026-12-10T20:30:53+08:00"
+    "updatedAt":  "2026-12-10T20:48:00+08:00"
 }

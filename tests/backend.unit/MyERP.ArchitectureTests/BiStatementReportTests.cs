@@ -5,12 +5,14 @@ using Moq;
 using MyERP.Modules.Finance.Contracts;
 using MyERP.Modules.Reporting;
 using MyERP.Modules.Reporting.Api;
+using MyERP.Modules.Reporting.Application;
+using MyERP.Shared.Export;
 using MyERP.Shared.Errors;
 using MyERP.Shared.Infrastructure.Security;
 
 namespace MyERP.ArchitectureTests;
 
-/// <summary>BI-STMT-001～007: BI statement facade only passes FI's saved statement through.</summary>
+/// <summary>BI-STMT-001～009: BI statement facade only passes FI's saved statement through.</summary>
 public sealed class BiStatementReportTests
 {
     private static CancellationToken Ct => TestContext.Current.CancellationToken;
@@ -34,12 +36,13 @@ public sealed class BiStatementReportTests
             70 + id, amount, running);
 
     private static ReportingStatementsController Controller(IFinanceCustomerStatementSource? customers = null,
-        IFinanceSupplierStatementSource? suppliers = null)
+        IFinanceSupplierStatementSource? suppliers = null, string? acceptLanguage = "en")
     {
         var controller = new ReportingStatementsController(customers ?? Mock.Of<IFinanceCustomerStatementSource>(),
             suppliers ?? Mock.Of<IFinanceSupplierStatementSource>());
         var http = new DefaultHttpContext();
         http.Response.Body = new MemoryStream();
+        if (acceptLanguage is not null) http.Request.Headers.AcceptLanguage = acceptLanguage;
         controller.ControllerContext = new ControllerContext { HttpContext = http };
         return controller;
     }
@@ -162,13 +165,15 @@ public sealed class BiStatementReportTests
         Assert.StartsWith("﻿", text);
         var rows = text.TrimStart('﻿').Split("\r\n", StringSplitOptions.RemoveEmptyEntries);
         Assert.Equal(204, rows.Length);
-        Assert.Equal("RowType,BusinessDate,PostingTime,PostingSequence,MovementKind,SourceModule,SourceId,"
-            + "JournalId,SignedAmount,RunningBalance,Currency", rows[0]);
-        Assert.Equal("Opening,2026-12-01,,,,,,,,10,TWD", rows[1]);
-        Assert.Equal("Line,2026-12-02,2026-12-02T10:00:00,1,'=Charge,\"'+SD, \"\"x\"\"\",901,71,-3.5,6.5,TWD",
+        Assert.Equal("Row type,Date,Posted at,Posting sequence,Movement,Source module,Source ID,"
+            + "Journal,Amount,Running balance,Base currency", rows[0]);
+        Assert.Equal("Opening balance,2026-12-01,,,,,,,,10,TWD", rows[1]);
+        // An unknown FI kind keeps its code, still formula-safe.
+        Assert.Equal("Movement,2026-12-02,2026-12-02T10:00:00,1,'=Charge,\"'+SD, \"\"x\"\"\",901,71,-3.5,6.5,TWD",
             rows[2]);
-        Assert.StartsWith("Line,2026-12-02,2026-12-02T10:00:00,201,Charge,SD,1101,271,", rows[202]);
-        Assert.Equal("Closing,2026-12-31,,,,,,,,12,TWD", rows[203]);
+        Assert.StartsWith("Movement,2026-12-02,2026-12-02T10:00:00,201,Charge,SD,1101,271,", rows[202]);
+        Assert.Equal("Closing balance,2026-12-31,,,,,,,,12,TWD", rows[203]);
+        Assert.Equal("en", controller.Response.Headers.ContentLanguage.ToString());
         Assert.StartsWith("text/csv", controller.Response.ContentType);
         Assert.Contains("client-statement-33.csv", controller.Response.Headers.ContentDisposition.ToString());
         Assert.Equal("201", controller.Response.Headers["X-Export-Row-Count"].ToString());
@@ -186,7 +191,8 @@ public sealed class BiStatementReportTests
         await controller.SupplierStatementExport(8, From, Through, 42, Ct);
 
         var rows = Body(controller).TrimStart('﻿').Split("\r\n", StringSplitOptions.RemoveEmptyEntries);
-        Assert.Equal(["Opening,2026-12-01,,,,,,,,0,TWD", "Closing,2026-12-31,,,,,,,,100,TWD"], rows[1..]);
+        Assert.Equal(["Opening balance,2026-12-01,,,,,,,,0,TWD", "Closing balance,2026-12-31,,,,,,,,100,TWD"],
+            rows[1..]);
         Assert.Contains("supplier-statement-42.csv", controller.Response.Headers.ContentDisposition.ToString());
         Assert.Equal("0", controller.Response.Headers["X-Export-Row-Count"].ToString());
     }
@@ -229,6 +235,87 @@ public sealed class BiStatementReportTests
                 controller.ClientStatementExport(7, From, Through, 35, Ct));
             Assert.Equal("BI.STATEMENT.SOURCE_INCONSISTENT", error.ErrorCode);
             Assert.Equal(0, controller.Response.Body.Length);
+        }
+    }
+
+    public static TheoryData<string?, string, string, string, string, string, string> ClientLanguages => new()
+    {
+        { null, "zh-Hant", "列類型,日期,過帳時間,過帳序號,異動,來源模組,來源 ID,傳票,金額,累計餘額,本位幣",
+            "期初餘額", "異動", "期末餘額", "應收|貸項|收款核銷" },
+        { "zh-Hant", "zh-Hant", "列類型,日期,過帳時間,過帳序號,異動,來源模組,來源 ID,傳票,金額,累計餘額,本位幣",
+            "期初餘額", "異動", "期末餘額", "應收|貸項|收款核銷" },
+        { "zh-CN,zh;q=0.9", "zh-Hans", "行类型,日期,过账时间,过账序号,变动,来源模块,来源 ID,凭证,金额,累计余额,本位币",
+            "期初余额", "变动", "期末余额", "应收|贷项|收款核销" },
+        { "en-US", "en", "Row type,Date,Posted at,Posting sequence,Movement,Source module,Source ID,Journal,Amount,"
+            + "Running balance,Base currency", "Opening balance", "Movement", "Closing balance",
+            "Charge|Credit|Collection applied" },
+    };
+
+    [Theory]
+    [MemberData(nameof(ClientLanguages))]
+    public async Task BI_STMT_009_ClientExportFollowsRequestLanguage(string? acceptLanguage, string language,
+        string header, string opening, string line, string closing, string kinds)
+    {
+        var source = new Mock<IFinanceCustomerStatementSource>(MockBehavior.Strict);
+        source.Setup(x => x.ReadAsync(51, 7, From, Through, 1, 200, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(CustomerPage(51, 3, 1, 200, CustomerLine(1), CustomerLine(2, "Credit", amount: -1m),
+                CustomerLine(3, "Allocation", "FI", -2m, 8m)));
+        var controller = Controller(source.Object, acceptLanguage: acceptLanguage);
+
+        await controller.ClientStatementExport(7, From, Through, 51, Ct);
+
+        var rows = Body(controller).TrimStart('﻿').Split("\r\n", StringSplitOptions.RemoveEmptyEntries);
+        Assert.Equal(6, rows.Length);
+        Assert.Equal(header, rows[0]);
+        Assert.Equal($"{opening},2026-12-01,,,,,,,,10,TWD", rows[1]);
+        Assert.Equal(kinds.Split('|'), rows[2..5].Select(r => r.Split(',')[4]));
+        Assert.All(rows[2..5], r => Assert.StartsWith(line + ",2026-12-02,2026-12-02T10:00:00,", r));
+        Assert.Equal("-2", rows[4].Split(',')[8]);
+        Assert.Equal($"{closing},2026-12-31,,,,,,,,12,TWD", rows[5]);
+        Assert.Equal(language, controller.Response.Headers.ContentLanguage.ToString());
+        // Row count and manifest headers do not depend on the language.
+        Assert.Equal("3", controller.Response.Headers["X-Export-Row-Count"].ToString());
+        Assert.Equal("51", controller.Response.Headers["X-Statement-Manifest-Id"].ToString());
+    }
+
+    [Theory]
+    [InlineData("zh-TW", "zh-Hant", "應付|付款核銷|'=Credit")]
+    [InlineData("zh-Hans", "zh-Hans", "应付|付款核销|'=Credit")]
+    [InlineData("en", "en", "Payable|Payment applied|'=Credit")]
+    public async Task BI_STMT_009_SupplierExportUsesPayableWordingInRequestLanguage(string acceptLanguage,
+        string language, string kinds)
+    {
+        var source = new Mock<IFinanceSupplierStatementSource>(MockBehavior.Strict);
+        source.Setup(x => x.ReadAsync(52, 8, From, Through, 1, 200, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(SupplierPage(52, 3, 1, 200,
+                new FinanceSupplierStatementLine(1, From, new DateTime(2026, 12, 1, 9, 0, 0), 1, "Charge", "PUR",
+                    9401, 71, 100m, 100m),
+                new FinanceSupplierStatementLine(2, From, new DateTime(2026, 12, 1, 9, 5, 0), 2, "Allocation", "FI",
+                    9402, 72, -40m, 60m),
+                new FinanceSupplierStatementLine(3, From, new DateTime(2026, 12, 1, 9, 9, 0), 3, "=Credit", "FI",
+                    9403, 73, 40m, 100m)));
+        var controller = Controller(suppliers: source.Object, acceptLanguage: acceptLanguage);
+
+        await controller.SupplierStatementExport(8, From, Through, 52, Ct);
+
+        var rows = Body(controller).TrimStart('﻿').Split("\r\n", StringSplitOptions.RemoveEmptyEntries);
+        Assert.Equal(StatementCsv.HeaderLine(language), rows[0]);
+        Assert.Equal(kinds.Split('|'), rows[2..5].Select(r => r.Split(',')[4]));
+        Assert.StartsWith(StatementCsv.ClosingText(language) + ",2026-12-31,", rows[5]);
+        Assert.Equal(language, controller.Response.Headers.ContentLanguage.ToString());
+    }
+
+    [Fact]
+    public void BI_STMT_009_EveryLanguageHasElevenDistinctFormulaSafeHeadersAndRowTypes()
+    {
+        foreach (var language in new[] { "zh-Hant", "zh-Hans", "en" })
+        {
+            var headers = StatementCsv.Headers(language);
+            Assert.Equal(11, headers.Count);
+            Assert.Equal(headers.Count, headers.Distinct().Count());
+            Assert.All(headers, h => Assert.Equal(h, CsvExportWriter.Cell(h)));
+            Assert.Equal(3, new[] { StatementCsv.OpeningText(language), StatementCsv.LineText(language),
+                StatementCsv.ClosingText(language) }.Distinct().Count());
         }
     }
 }
