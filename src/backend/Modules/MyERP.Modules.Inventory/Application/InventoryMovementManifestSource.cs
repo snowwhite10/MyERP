@@ -1,8 +1,11 @@
 using System.Data;
+using System.Data.Common;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Metadata;
+using Microsoft.EntityFrameworkCore.Storage;
 using MyERP.Modules.Inventory.Domain;
 using MyERP.Shared.Errors;
 using MyERP.Shared.Infrastructure.Persistence;
@@ -62,24 +65,86 @@ public sealed class InventoryMovementManifestSource(MyErpDbContext db)
     {
         Validate(query, actorScopeDigest, actorId);
         if (id <= 0) return null;
-        var record = await db.Set<InventoryReportManifestRecord>().AsNoTracking().SingleOrDefaultAsync(
-            x => x.Id == id && x.CompanyId == db.CurrentCompanyId, token);
+        // 先只讀表頭（不含 rows_json），綁定不符即不讀大欄位。
+        var record = await db.Set<InventoryReportManifestRecord>().AsNoTracking()
+            .Where(x => x.Id == id && x.CompanyId == db.CurrentCompanyId)
+            .Select(x => new
+            {
+                x.CreatedBy, x.ActorScopeDigest, x.ExpiresAt, x.FromDate, x.ThroughDate, x.ItemId, x.WarehouseId,
+                x.LocationId, x.PageSize, x.RowsSha256, x.TotalCount
+            }).SingleOrDefaultAsync(token);
         if (record is null || record.CreatedBy != actorId || record.ActorScopeDigest != actorScopeDigest
             || now >= record.ExpiresAt || record.FromDate != query.From || record.ThroughDate != query.Through
             || record.ItemId != query.ItemId || record.WarehouseId != query.WarehouseId
             || record.LocationId != query.LocationId || record.PageSize != query.PageSize)
             return null;
-        if (!string.Equals(record.RowsSha256, Hash(record.RowsJson), StringComparison.Ordinal))
+        var json = await ReadRowsJsonAsync(id, token)
+            ?? throw new InvalidDataException("Saved inventory report source disappeared.");
+        if (!string.Equals(record.RowsSha256, Hash(json), StringComparison.Ordinal))
             throw new InvalidDataException("Saved inventory report source SHA-256 does not match.");
         InventoryMovementManifestRow[] rows;
-        try { rows = JsonSerializer.Deserialize<InventoryMovementManifestRow[]>(record.RowsJson, JsonOptions)
+        try { rows = JsonSerializer.Deserialize<InventoryMovementManifestRow[]>(json, JsonOptions)
             ?? throw new InvalidDataException("Saved inventory report source is null."); }
         catch (JsonException ex) { throw new InvalidDataException("Saved inventory report source is invalid.", ex); }
         if (rows.Length != record.TotalCount || rows.Select(x => x.Id).Distinct().Count() != rows.Length
-            || rows.Any(x => x.Id <= 0 || x.Quantity <= 0 || x.BusinessDate > query.Through)
+            || rows.Any(x => x is null || !IsComplete(x, query))
             || !rows.SequenceEqual(rows.OrderBy(x => x.BusinessDate).ThenBy(x => x.Id)))
-            throw new InvalidDataException("Saved inventory report source count or order is invalid.");
+            throw new InvalidDataException("Saved inventory report source count, order, filter or reference is invalid.");
         return new InventoryMovementManifest(id, rows, record.ExpiresAt);
+    }
+
+    /// <summary>
+    /// ADR-264：保存列必須保有原始異動的完整參照（來源類型／ID／行號、物料、倉庫、可空儲位、合法方向），
+    /// 且仍符合保存時的物料／倉庫／儲位篩選與截止日；否則整份來源視為不完整，不以部分列回應。
+    /// </summary>
+    private static bool IsComplete(InventoryMovementManifestRow row, InventoryMovementManifestQuery query) =>
+        row.Id > 0 && row.Quantity > 0 && row.BusinessDate <= query.Through && row.BusinessDate != default
+        && !string.IsNullOrWhiteSpace(row.SourceType) && row.SourceId > 0 && row.SourceLineNo > 0
+        && Enum.IsDefined(row.Direction) && row.ItemId > 0 && row.WarehouseId > 0 && row.LocationId is null or > 0
+        && (query.ItemId is not { } item || row.ItemId == item)
+        && (query.WarehouseId is not { } warehouse || row.WarehouseId == warehouse)
+        && (query.LocationId is not { } location || row.LocationId == location);
+
+    /// <summary>
+    /// ADR-264：100,000 列的 rows_json 約 40 MB；一般非同步讀取大字串在 SqlClient 上逐封包重組，單次載入逾 40 秒。
+    /// 以 SequentialAccess＋TextReader 分段串流讀取，避免續頁被高量來源拖慢。
+    /// </summary>
+    private async Task<string?> ReadRowsJsonAsync(long id, CancellationToken token)
+    {
+        var entity = db.Model.FindEntityType(typeof(InventoryReportManifestRecord))!;
+        var table = StoreObjectIdentifier.Table(entity.GetTableName()!, entity.GetSchema());
+        var rowsColumn = entity.FindProperty(nameof(InventoryReportManifestRecord.RowsJson))!.GetColumnName(table)!;
+        var idColumn = entity.FindProperty(nameof(InventoryReportManifestRecord.Id))!.GetColumnName(table)!;
+        var companyColumn = entity.FindProperty(nameof(InventoryReportManifestRecord.CompanyId))!.GetColumnName(table)!;
+        var tableName = entity.GetSchema() is { } schema ? $"[{schema}].[{table.Name}]" : $"[{table.Name}]";
+        var connection = db.Database.GetDbConnection();
+        var opened = connection.State != ConnectionState.Open;
+        if (opened) await db.Database.OpenConnectionAsync(token);
+        try
+        {
+            await using var command = connection.CreateCommand();
+            command.Transaction = db.Database.CurrentTransaction?.GetDbTransaction();
+            command.CommandText = $"SELECT [{rowsColumn}] FROM {tableName} WHERE [{idColumn}] = @id AND [{companyColumn}] = @company";
+            AddParameter(command, "@id", id);
+            AddParameter(command, "@company", db.CurrentCompanyId!.Value);
+            await using var reader = await command.ExecuteReaderAsync(CommandBehavior.SequentialAccess, token);
+            if (!await reader.ReadAsync(token) || await reader.IsDBNullAsync(0, token)) return null;
+            using var text = reader.GetTextReader(0);
+            return await text.ReadToEndAsync(token);
+        }
+        finally
+        {
+            if (opened) await db.Database.CloseConnectionAsync();
+        }
+    }
+
+    private static void AddParameter(DbCommand command, string name, long value)
+    {
+        var parameter = command.CreateParameter();
+        parameter.ParameterName = name;
+        parameter.DbType = DbType.Int64;
+        parameter.Value = value;
+        command.Parameters.Add(parameter);
     }
 
     private void Validate(InventoryMovementManifestQuery query, string digest, long actorId)
