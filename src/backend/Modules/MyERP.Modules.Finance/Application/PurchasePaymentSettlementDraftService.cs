@@ -22,9 +22,13 @@ public sealed record PurchasePaymentSettlementLineInput(long PayableId,
 public sealed record PurchasePaymentSettlementDraftInput(long PaymentId, DateOnly BusinessDate,
     IReadOnlyList<PurchasePaymentSettlementLineInput>? Lines, string? Remark);
 
-/// <summary>A saved line; <see cref="PayableOpenAmount"/> is the payable's current open base amount when read.</summary>
+/// <summary>
+/// A saved line; <see cref="PayableOpenAmount"/> is the payable's current open base amount when read,
+/// <see cref="PostingDate"/> the payable's posting date and <see cref="PurchaseInvoiceId"/> the PUR purchase invoice ID
+/// it came from (FI source snapshot, WU-FI-006c5).
+/// </summary>
 public sealed record PurchasePaymentSettlementLineDetail(int LineNo, long PayableId, decimal Amount,
-    decimal PayableOpenAmount);
+    decimal PayableOpenAmount, DateOnly PostingDate, long PurchaseInvoiceId);
 
 /// <summary>Saved write-off Draft with the referenced payment's number and current unapplied amount.</summary>
 public sealed record PurchasePaymentSettlementDraftDetail(long Id, string DocumentNo, long SupplierId,
@@ -359,10 +363,12 @@ public sealed class PurchasePaymentSettlementDraftService(MyErpDbContext db, ICu
                 from line in db.Set<PurchasePaymentSettlementDocumentLine>().AsNoTracking()
                 join payable in db.Set<PostedPayable>().AsNoTracking()
                     on new { line.CompanyId, Id = line.PayableId } equals new { payable.CompanyId, payable.Id }
+                join source in db.Set<PurchaseSource>().AsNoTracking()
+                    on new { payable.CompanyId, Id = payable.PurchaseSourceId } equals new { source.CompanyId, source.Id }
                 where line.SettlementDocumentId == id
                 orderby line.LineNo
                 select new PurchasePaymentSettlementLineDetail(line.LineNo, line.PayableId, line.Amount,
-                    payable.OpenBaseAmount))
+                    payable.OpenBaseAmount, payable.PostingDate, source.SourceId))
             .ToListAsync(token);
         var paymentNo = await db.Set<PurchasePaymentDocument>().AsNoTracking().IgnoreQueryFilters()
             .Where(p => p.CompanyId == x.CompanyId && p.Id == x.PaymentId).Select(p => p.DocumentNo)

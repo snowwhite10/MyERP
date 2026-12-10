@@ -23,8 +23,11 @@ const total = (d: Doc) => plain(d.lines.reduce((sum, l) => sum + cents(l.amount)
 const summary = (d: Doc) => ({ id: d.id, documentNo: d.documentNo, supplierId: 3, supplierCode: 'SUP1', supplierName: 'Acme Parts',
   businessDate: d.businessDate, currency: 'TWD', paymentId: d.paymentId, paymentDocumentNo: 'PP2026120041', totalAmount: total(d),
   lineCount: d.lines.length, status: d.status, version: d.version, journalId: d.journalId });
+/** Posting date of each payable (same as its purchase source); the invoice ID is 900 + payable ID as in `source`. */
+const POSTED: Record<number, string> = { 10: '2026-12-01', 11: '2026-12-02', 12: '2026-12-20' };
 const detail = (s: Server, d: Doc) => ({ ...summary(d), paymentUnappliedAmount: s.unapplied, remark: d.remark,
-  lines: d.lines.map((l, i) => ({ lineNo: i + 1, payableId: l.payableId, amount: l.amount, payableOpenAmount: s.open[l.payableId] ?? '0' })) });
+  lines: d.lines.map((l, i) => ({ lineNo: i + 1, payableId: l.payableId, amount: l.amount, payableOpenAmount: s.open[l.payableId] ?? '0',
+    postingDate: POSTED[l.payableId], purchaseInvoiceId: 900 + l.payableId })) });
 const source = (payableId: number, open: string, businessDate: string) => ({ id: 500 + payableId, supplierId: 3,
   sourceType: 'PurchaseInvoice', sourceId: 900 + payableId, sourceVersion: 1, businessDate, currency: 'TWD', baseCurrency: 'TWD',
   grossAmount: open, baseGrossAmount: open, glJournalId: 1, payableId, openAmount: open, openBaseAmount: open });
@@ -39,7 +42,7 @@ async function mockServer(page: Page, s: Server): Promise<void> {
   await page.route('**/api/v1/ap/purchase-payments**', route => route.fulfill({ json: { items: [payment(s)], totalCount: 1, page: 1, pageSize: 10 } }));
   await page.route('**/api/v1/ap/purchase-sources**', route => {
     const to = new URL(route.request().url()).searchParams.get('to') ?? '9999-12-31';
-    const rows = [source(10, s.open[10], '2026-12-01'), source(11, s.open[11], '2026-12-02'), source(12, s.open[12], '2026-12-20')]
+    const rows = [10, 11, 12].map(id => source(id, s.open[id], POSTED[id]))
       .filter(r => cents(r.openBaseAmount) > 0 && r.businessDate <= to);
     return route.fulfill({ json: { items: rows, totalCount: rows.length, page: 1, pageSize: 10 } });
   });
@@ -198,6 +201,11 @@ test('FI-PSET-UI-102 create: payment, payables as of the date, screen checks, ex
   await page.getByTestId('fi-pset-edit-2').click();
   await expect(page.getByTestId('fi-pset-form-no')).toHaveText('PS2026120002');
   await expect(page.getByTestId('fi-pset-form-total')).toHaveText('600.1234');
+  // Saved lines keep their posting date and purchase invoice after reopening (WU-FI-006c5).
+  await expect(page.getByTestId('fi-pset-form-line-10')).toContainText('Purchase invoice #910');
+  await expect(page.getByTestId('fi-pset-form-line-10')).toContainText('2026-12-01');
+  await expect(page.getByTestId('fi-pset-form-line-11')).toContainText('Purchase invoice #911');
+  await expect(page.getByTestId('fi-pset-form-line-11')).toContainText('2026-12-02');
   await capture(page, '6.16-edit-light-en');
   await chooseTheme(page, 'dark'); await capture(page, '6.16-edit-dark-en');
 });

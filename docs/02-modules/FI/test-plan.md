@@ -943,6 +943,7 @@ WU-FI-006a1 payment Draft schema checkpoint (2026-11-27T14:41:46+08:00): archite
 | FI-AP-SETTLE-DRAFT-004 | Partial result / relation (lines) | One request with foreign-company, other-supplier, later-dated and over-open lines plus one valid line returns one 422 ALLOCATION_INVALID listing all four with line number (payable order) and reason; nothing saved, no partial or skipped success. | U,I | REQ_F4116.6.2, BR-FI-050 | Passed |
 | FI-AP-SETTLE-DRAFT-005 | Permission / state | Anonymous 401; VIEW-only and AP.PAYMENT-only writes 403; AP.PAYMENT-only GET 403; other-company GET/PUT/DELETE 404; stale version 409; Rejected edit returns to Draft; Pending/Approved/Posted edit/delete 422 INVALID_STATUS with saved total unchanged. | I | REQ_F4116.6.1,6.3,6.6 | Passed |
 | FI-AP-SETTLE-DRAFT-006 | Duplicate/conflict | Two Drafts may reference the same full unapplied balance (no reservation, BR-FI-043); two concurrent PUTs with the same version give one 200 and one 409, leaving one line set and version 2. | I | REQ_F4116.6.3 | Passed |
+| FI-AP-SETTLE-DRAFT-007 | Normal | Draft GET lines carry each payable's `postingDate` (Nov 10 / Nov 20) and `purchaseInvoiceId` equal to the FI purchase source ID, independent of line order (WU-FI-006c5a). | I | REQ_IO_A6.16.4 | Red then green |
 | FI-AP-SETTLE-DRAFT-007 | Error | 400/404/409/422 carry field or named code with lineErrors; 500/timeout handling is the shared error middleware (covered by FI-AP-PAY-DRAFT-008); UI messages move to 006c. | I,E | REQ_F4116.6.2–3 | I passed; E in 006c |
 | FI-AP-SETTLE-DRAFT-008 | File | No import/export route; file cases do not apply. | — | REQ_F4116.6.2 | N/A |
 
@@ -3291,11 +3292,11 @@ SYS caller 檢查點（2026-12-09T07:22:04+08:00）：送審／撤回入口及�
 | FI-PSET-UI-013 | 邊界 | 行超過未清、合計超過未核銷、日期早於付款日在畫面拒絕且不送請求；修正後訊息即消失 | U | REQ_IO_A6.16.2–5 | 通過 |
 | FI-PSET-UI-014 | 關聯 | 換其他供應商的付款清除明細，同供應商保留 | U | REQ_IO_A6.16.1 | 通過 |
 | FI-PSET-UI-015 | 權限 | 無 AP.PURCHASE_SOURCE.VIEW：加入應付停用並說明 | U | REQ_IO_A6.16.3 | 通過 |
-| FI-PSET-UI-016 | 錯誤 | 修改：400 行欄位、422 lineErrors 標在對應行並重讀目前未清；422 付款不足標在付款欄 | U | REQ_IO_A6.16.4 | 通過 |
+| FI-PSET-UI-016 | 錯誤 | 修改：載入已存行顯示採購發票與過帳日期（不再「—」，WU-FI-006c5a 先紅後綠）；400 行欄位、422 lineErrors 標在對應行並重讀目前未清；422 付款不足標在付款欄 | U | REQ_IO_A6.16.4 | 通過 |
 | FI-PSET-UI-017 | 狀態／衝突 | 待審唯讀並說明；409 提供重新載入 | U | REQ_IO_A6.16.5 | 通過 |
 | FI-PSET-UI-018 | 錯誤／權限 | 讀取 500 traceId 不顯示表單；切換公司返回列表不詢問 | U | REQ_IO_A6.16.5 | 通過 |
 | FI-PSET-UI-101 | 正常／錯誤／空 | 模擬伺服器 E2E：送審 422 行原因且資料不變；零步驟過帳提示與每筆應付減少＝伺服器保存值，列表狀態與傳票更新；空、500 traceId；三語亮暗截圖 | E | REQ_IO_A6.15.* | 通過 |
-| FI-PSET-UI-102 | 正常／邊界 | 模擬伺服器 E2E：驗證錯誤不寫入；只列截至日期的應付；精確保存請求＝畫面；列表提示筆數金額＝保存值；草稿不保留餘額；修改頁載入 | E | REQ_IO_A6.16.* | 通過 |
+| FI-PSET-UI-102 | 正常／邊界 | 模擬伺服器 E2E：驗證錯誤不寫入；只列截至日期的應付；精確保存請求＝畫面；列表提示筆數金額＝保存值；草稿不保留餘額；修改頁載入並顯示各行採購發票與過帳日期（006c5a） | E | REQ_IO_A6.16.* | 通過 |
 
 檔案：不適用（無匯入匯出）。逾時：沿用共用錯誤處理（網絡錯誤訊息），未另寫。跨公司資料：伺服器端公司隔離由 FI-AP-LIST-001～003 與 FI-AP-SETTLE-DRAFT 真實 HTTP 覆蓋；畫面切換公司清除明細／返回列表。真實 API 與 SQL 對帳屬 006c3。
 

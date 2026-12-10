@@ -310,6 +310,34 @@ public sealed class PurchasePaymentSettlementDraftHttpTests(TestDatabase databas
             "SELECT version AS [Value] FROM dbo.ap_payment_settlement_doc WHERE company_id = {0} AND id = {1}", f.Company, id));
     }
 
+    [Fact]
+    public async Task FI_AP_SETTLE_DRAFT_007_DetailLinesCarryPayablePostingDateAndPurchaseInvoice()
+    {
+        var f = await SetupAsync();
+        var (paymentId, _) = await AddPaymentAsync(f, f.Supplier, Nov10, 300m);
+        var early = await AddPayableWithInvoiceAsync(f, f.Supplier, Nov10, 200m);
+        var late = await AddPayableWithInvoiceAsync(f, f.Supplier, Nov20, 150m);
+        var writer = await LoginAsync(f.Company, All);
+
+        using var create = await writer.PostAsJsonAsync(Root, new
+        {
+            paymentId, businessDate = "2026-11-25", remark = (string?)null,
+            lines = new object[] { new { payableId = late.PayableId, amount = "50" },
+                new { payableId = early.PayableId, amount = "80" } },
+        }, Ct);
+        Assert.Equal(HttpStatusCode.Created, create.StatusCode);
+        var id = (await create.Content.ReadFromJsonAsync<JsonElement>(Ct)).GetProperty("id").GetInt64();
+
+        using var read = await writer.GetAsync($"{Root}/{id}", Ct);
+        Assert.Equal(HttpStatusCode.OK, read.StatusCode);
+        var lines = (await read.Content.ReadFromJsonAsync<JsonElement>(Ct)).GetProperty("lines").EnumerateArray()
+            .ToDictionary(x => x.GetProperty("payableId").GetInt64());
+        Assert.Equal("2026-11-10", lines[early.PayableId].GetProperty("postingDate").GetString());
+        Assert.Equal(early.InvoiceId, lines[early.PayableId].GetProperty("purchaseInvoiceId").GetInt64());
+        Assert.Equal("2026-11-20", lines[late.PayableId].GetProperty("postingDate").GetString());
+        Assert.Equal(late.InvoiceId, lines[late.PayableId].GetProperty("purchaseInvoiceId").GetInt64());
+    }
+
     private static object Update(int version, long paymentId, long payableId, string amount) => new
     {
         version, paymentId, businessDate = "2026-11-25", remark = (string?)null,
@@ -391,7 +419,12 @@ public sealed class PurchasePaymentSettlementDraftHttpTests(TestDatabase databas
         return document.Id;
     }
 
-    private async Task<long> AddPayableAsync(Fixture f, long supplierId, DateOnly date, decimal amount)
+    private async Task<long> AddPayableAsync(Fixture f, long supplierId, DateOnly date, decimal amount) =>
+        (await AddPayableWithInvoiceAsync(f, supplierId, date, amount)).PayableId;
+
+    /// <summary>Posted payable and the PUR purchase invoice ID (FI source ID) it came from.</summary>
+    private async Task<(long PayableId, long InvoiceId)> AddPayableWithInvoiceAsync(Fixture f, long supplierId,
+        DateOnly date, decimal amount)
     {
         await using var db = CreateCompanyContext(f.Company);
         var sourceId = Interlocked.Increment(ref nextSourceId);
@@ -408,7 +441,7 @@ public sealed class PurchasePaymentSettlementDraftHttpTests(TestDatabase databas
             OriginalBaseAmount = amount, OpenBaseAmount = amount };
         db.Add(payable);
         await db.SaveChangesAsync(Ct);
-        return payable.Id;
+        return (payable.Id, sourceId);
     }
 
     /// <summary>GL, posted payment unapplied, payable open and permanent settlement/allocation fingerprint.</summary>

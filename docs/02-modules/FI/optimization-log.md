@@ -1664,3 +1664,11 @@ GL 版本來源介面只接受公司 ID，資產映射卻按公司與類別保�
 - **Red first:** FI-AP-LIST-004 (property missing), FI-PP-UI-015 (no field) — then green.
 - **Verification:** backend PurchasePayment* 44/44 (real SQL/HTTP), frontend full 190 files / 1617 tests, mock E2E finance-purchase-payment 3/3 (production build) with detail assertions; 6.8-created / 6.9-posted light zh-Hant and dark en re-captured, UX no P1/P2.
 - **Review:** extra query is one indexed lookup per detail read and skipped before Posted; no further change.
+
+## 2026-12-10T15:50:23+08:00 WU-FI-006c5a — write-off edit lines show posting date and purchase invoice
+
+- **Problem:** reopening a saved payment write-off (6.16) showed "—" for "Posted on" and no purchase invoice, because the detail API lines only had payable ID, amount and open amount; the picker had these fields but they were lost after saving.
+- **Change:** `PurchasePaymentSettlementLineDetail` adds `PostingDate` (ap_posted_payable) and `PurchaseInvoiceId` (ap_purchase_source.source_id, inner join on the composite company FK, so no line can drop); frontend maps them into the draft line; E2E mock detail carries them.
+- **Red first:** FI-AP-SETTLE-DRAFT-007 (KeyNotFound on `postingDate`), FI-PSET-UI-016 (row text "#10—100Remove") — then green.
+- **Verification:** backend PurchasePayment* integration 41/41 (real SQL/HTTP), frontend full 190 files / 1617 tests, mock E2E finance-payment-settlement 2/2 (production build) with new edit-row assertions; 6.16-edit light/dark en re-captured and viewed, UX no P1/P2.
+- **Review:** one extra join on the source table's unique key per detail read; no further change. 006c5 split: 6.15 URL state and narrow header wrap go to 006c5b.

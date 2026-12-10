@@ -93,7 +93,8 @@ describe('FI-PSET-UI write-off form', () => {
   const detail = (status: string, over: object = {}) => JSON.stringify({ id: 5, documentNo: 'PS202612005', supplierId: 7, supplierCode: 'S001',
     supplierName: 'Supply Co', businessDate: '2026-12-09', currency: 'TWD', paymentId: 41, paymentDocumentNo: 'PP202612041',
     paymentUnappliedAmount: '250.5', totalAmount: '150', remark: 'r', status, version: 2,
-    lines: [{ lineNo: 1, payableId: 10, amount: '100', payableOpenAmount: '100' }, { lineNo: 2, payableId: 12, amount: '50', payableOpenAmount: '80' }],
+    lines: [{ lineNo: 1, payableId: 10, amount: '100', payableOpenAmount: '100', postingDate: '2026-11-30', purchaseInvoiceId: 910 },
+      { lineNo: 2, payableId: 12, amount: '50', payableOpenAmount: '80', postingDate: '2026-12-02', purchaseInvoiceId: 912 }],
     ...over });
 
   it('FI-PSET-UI-011 create: empty save names the payment and lines; payables need a payment first; no request', () => {
@@ -222,6 +223,12 @@ describe('FI-PSET-UI write-off form', () => {
     expect(by('fi-pset-form-rejected')).not.toBeNull();
     expect(text('fi-pset-form-total')).toBe('150');
     expect(text('fi-pset-form-remaining')).toBe('100.5');
+    // Saved lines show their payable's posting date and purchase invoice (WU-FI-006c5), not "—".
+    expect(text('fi-pset-form-line-10')).toContain('Purchase invoice #910');
+    expect(text('fi-pset-form-line-10')).toContain('2026-11-30');
+    expect(text('fi-pset-form-line-12')).toContain('Purchase invoice #912');
+    expect(text('fi-pset-form-line-12')).toContain('2026-12-02');
+    expect(text('fi-pset-form-line-12')).not.toContain('—');
     view.save();
     const put = http.expectOne(r => r.url === `${API}/5` && r.method === 'PUT');
     expect(JSON.parse(put.request.body as string).version).toBe(2);

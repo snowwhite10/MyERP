@@ -26,8 +26,13 @@ export interface PaymentSettlementSummary {
   journalId: number | null;
 }
 
-/** One saved line; `payableOpenAmount` is the payable's open base amount when read (posting re-checks it). */
-export interface PaymentSettlementLine { lineNo: number; payableId: number; amount: string; payableOpenAmount: string }
+/**
+ * One saved line; `payableOpenAmount` is the payable's open base amount when read (posting re-checks it); `postingDate` and
+ * `purchaseInvoiceId` are the payable's posting date and PUR purchase invoice ID (WU-FI-006c5).
+ */
+export interface PaymentSettlementLine {
+  lineNo: number; payableId: number; amount: string; payableOpenAmount: string; postingDate: string; purchaseInvoiceId: number;
+}
 
 /** Detail (`PurchasePaymentSettlementDraftDetail`): the payment's current unapplied amount (null when not posted). */
 export interface PaymentSettlementDetail {
@@ -61,7 +66,7 @@ export interface PaymentSettlementDraftLine {
   payableId: number; amount: string;
   /** Open base amount when read (exact text); null when unknown. Posting re-checks it. */
   openAmount: string | null;
-  /** PUR purchase invoice ID of the payable (picker only). */
+  /** PUR purchase invoice ID of the payable (from the picker or the saved detail). */
   invoiceId: number | null; postingDate: string | null;
 }
 /** Form values (WU-FI-006c2). The supplier follows the chosen payment and is not sent (the server derives it). */

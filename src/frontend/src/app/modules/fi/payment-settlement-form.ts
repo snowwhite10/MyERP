@@ -225,7 +225,7 @@ export class PaymentSettlementForm implements HasUnsavedChanges {
     this.documentNo.set(detail.documentNo);
     this.draft = { paymentId: detail.paymentId, supplierId: detail.supplierId, businessDate: detail.businessDate,
       remark: detail.remark ?? '', lines: detail.lines.map(line => ({ payableId: line.payableId, amount: line.amount,
-        openAmount: line.payableOpenAmount, invoiceId: null, postingDate: null })) };
+        openAmount: line.payableOpenAmount, invoiceId: line.purchaseInvoiceId ?? null, postingDate: line.postingDate ?? null })) };
     this.saved = JSON.stringify(this.draft);
     this.paymentLabel.set(detail.paymentDocumentNo ?? `#${detail.paymentId}`);
     this.supplierLabel.set(this.party(detail));
