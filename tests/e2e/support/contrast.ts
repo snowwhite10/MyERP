@@ -50,3 +50,29 @@ export async function expectErrorBorder(input: Locator, invalid = true): Promise
     return r - Math.max(g, b) > 60;
   }), `${invalid ? 'red' : 'normal'} border`).toBe(invalid);
 }
+
+/**
+ * Asserts a focused invalid field keeps its red border and shows a red (not the primary blue) focus ring
+ * (WU-P0-INVALID-FOCUS): border, any visible outline and every box-shadow color must be red-dominant, and some
+ * focus indicator (outline or box-shadow) must be present.
+ */
+export async function expectErrorFocus(input: Locator): Promise<void> {
+  await expect.poll(() => input.evaluate((element) => {
+    const box = element.closest('.ant-input-affix-wrapper') ?? element;
+    const style = getComputedStyle(box);
+    const own = getComputedStyle(element);
+    const red = (color: string) => {
+      const [r, g, b] = (/rgba?\(([^)]+)\)/.exec(color)?.[1] ?? '0,0,0').split(/[\s,/]+/).filter(Boolean).map(Number);
+      return r - Math.max(g, b) > 60;
+    };
+    const problems: string[] = [];
+    if (document.activeElement !== element) problems.push('not focused');
+    if (!red(style.borderTopColor)) problems.push(`border ${style.borderTopColor}`);
+    const outline = own.outlineStyle !== 'none' && parseFloat(own.outlineWidth) > 0;
+    if (outline && !red(own.outlineColor)) problems.push(`outline ${own.outlineColor}`);
+    const shadows = style.boxShadow === 'none' ? [] : style.boxShadow.match(/rgba?\([^)]+\)/g) ?? [];
+    for (const shadow of shadows) if (!red(shadow)) problems.push(`shadow ${shadow}`);
+    if (!outline && !shadows.length) problems.push('no focus indicator');
+    return problems.join('; ');
+  }), 'focused invalid field keeps a red border and red focus ring').toBe('');
+}

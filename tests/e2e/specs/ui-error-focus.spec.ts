@@ -1,6 +1,7 @@
 import { mkdir } from 'node:fs/promises';
 import type { Locator } from '@playwright/test';
 import { expect, test } from '../support/fixtures';
+import { expectErrorFocus } from '../support/contrast';
 
 // WU-UI-ERRFOCUS：MD／SYS 表單送出驗證失敗時焦點移到第一個錯誤欄位，
 // 錯誤訊息以 aria-describedby 關聯欄位（共用指令 erpFormErrors）。
@@ -29,6 +30,7 @@ test('UI-ERRFOCUS-E01 客戶分類：確定鈕送出聚焦代碼，補代碼後�
 
   await page.locator('.ant-modal-footer .ant-btn-primary').click();
   await expect(code).toBeFocused();
+  await expectErrorFocus(code); // WU-P0-INVALID-FOCUS：nz-input 聚焦仍為紅框與紅色陰影
   await expectDescribedError(code, /英數字/);
   await expectDescribedError(name, /名稱/);
 
@@ -63,6 +65,7 @@ test('UI-ERRFOCUS-E02 用戶：空白送出聚焦帳號；密碼不一致聚焦�
   await ok.click();
   const confirm = page.getByTestId('sys-user-confirm');
   await expect(confirm).toBeFocused();
+  await expectErrorFocus(confirm);
   await expectDescribedError(confirm, '兩次輸入的密碼不一致');
   await expect(page.getByTestId('sys-user-password')).not.toHaveAttribute('aria-invalid', 'true');
   expect(writes).toEqual([]);

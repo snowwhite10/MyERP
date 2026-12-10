@@ -1,5 +1,6 @@
 import { mkdir } from 'node:fs/promises';
 import { chooseLanguage, chooseTheme, expect, test } from '../support/fixtures';
+import { expectErrorBorder, expectErrorFocus } from '../support/contrast';
 
 const PATH = '/ap/other-payments';
 const DIRECTORY = '../../tests/qa/FI/screenshots';
@@ -72,8 +73,14 @@ test('FI-OP-UI-107 creates, edits, submits, withdraws, deletes and reports uncha
   await expect(page.locator('label', { has: page.getByTestId('fi-op-amount') }).getByRole('alert')).toContainText('本位幣金額');
   await expect(page.locator('.choice', { has: page.getByTestId('fi-op-fund') }).getByRole('alert')).toContainText('請選擇資金帳戶');
   expect(writes).toBe(0);
+  // WU-P0-INVALID-FOCUS: the focused first error keeps a red border and a red ring; native selects and dates are red too.
+  await expectErrorFocus(page.getByTestId('fi-op-payee'));
+  for (const id of ['fi-op-category', 'fi-op-fund', 'fi-op-amount']) await expectErrorBorder(page.getByTestId(id));
   await page.screenshot({ path: `${DIRECTORY}/6.11-validation-light-zh-Hant.png`, fullPage: true });
   await chooseTheme(page, 'dark');
+  await page.getByTestId('fi-op-payee').focus(); // the theme button took focus
+  await expectErrorFocus(page.getByTestId('fi-op-payee'));
+  await expectErrorBorder(page.getByTestId('fi-op-category'));
   await page.screenshot({ path: `${DIRECTORY}/6.11-validation-dark-zh-Hant.png`, fullPage: true });
   await chooseTheme(page, 'light');
   await page.getByTestId('fi-op-payee').fill('Electricity');
@@ -199,6 +206,7 @@ test('FI-OP-UI-108 notices follow the saved result: duplicate reference, stale v
   await page.getByTestId('fi-op-save').click();
   await expect(page.getByTestId('fi-op-write-error'), 'duplicate reason only beside the field').toHaveCount(0);
   await expect(page.getByTestId('fi-op-reference')).toHaveValue('WD-USED');
+  await expectErrorFocus(page.getByTestId('fi-op-reference'));
   await expect(page.getByTestId('fi-op-reference')).toBeFocused();
   await expect(page.getByTestId('fi-op-reference')).toHaveAttribute('aria-invalid', 'true');
   await expect(page.locator('label', { has: page.getByTestId('fi-op-reference') }).getByTestId('fi-op-reference-error'),

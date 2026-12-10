@@ -4,9 +4,9 @@
     "status":  "IN_PROGRESS",
     "phase":  "P1",
     "currentModule":  "FI",
-    "currentWorkUnit":  "WU-P0-INVALID-FOCUS",
-    "lastCompletedWorkUnit":  "WU-FI-008c7",
-    "nextAction":  "第一期衝刺：按 backlog 收窄表次序。WU-FI-008c7 已完成（其他付款列表開另一列時以 seq＋@for track 重建編輯器、有未存輸入先 confirmDiscard，取消時 URL 不變；FI-OP-UI-011／012／037、模擬 E2E FI-OP-UI-109；在 feature/fi-purchase-payment-draft，main 的 state.json 仍停在 006a4d）。下一項 WU-P0-INVALID-FOCUS（P3）：淺色主題已聚焦的無效欄位（aria-invalid）顯示藍色焦點框，改為聚焦時保留紅色無效框並加焦點陰影（共用輸入樣式，見 src/frontend/src/styles 與 ui-conventions），先寫可驗證的樣式測試或 E2E 計算樣式斷言，重截 6.5-validation-light、6.6-duplicate-reference-light、6.11-validation-light。之後 P3 WU-P0-ALERT-LIGHT；P3 006c4／006c5。合併 main 仍被既有後端全量 8 項失敗阻擋（BI SD 七項同一根因：sal_report_movement_row.currency 缺 GROUP BY；FI_STMT_024 deferred）；修好且全量通過後才合併並刪分支。",
+    "currentWorkUnit":  "WU-P0-ALERT-LIGHT",
+    "lastCompletedWorkUnit":  "WU-P0-INVALID-FOCUS",
+    "nextAction":  "第一期衝刺：按 backlog 收窄表次序。WU-P0-INVALID-FOCUS 已完成（styles.scss 無效欄位紅框 !important、聚焦紅框＋--erp-color-error-focus-ring 陰影、focus-visible 外框紅色；E2E expectErrorFocus；在 feature/fi-purchase-payment-draft）。下一項 WU-P0-ALERT-LIGHT（P3）：淺色主題 success／warning 提示背景偏灰綠（共用 ng-zorro 淺色主題 src/frontend/src/styles/theme/ng-zorro-light.less），核對 @success-color 衍生色改用清楚淺色背景，先寫 E2E 計算樣式斷言（contrast.ts），重截 6.11-saved-light、6.12-*-light。之後 P3 006c4／006c5。合併 main 仍被既有後端全量 8 項失敗阻擋（BI SD 七項同一根因：sal_report_movement_row.currency 缺 GROUP BY；FI_STMT_024 deferred）；修好且全量通過後才合併並刪分支。",
     "modules":  {
                     "SYS":  "DONE",
                     "MD":  "DONE",
@@ -106,7 +106,8 @@
                              "WU-FI-007a3":  0,
                              "WU-FI-007c1":  0,
                              "WU-FI-007c5":  0,
-                             "WU-FI-008c7":  0
+                             "WU-FI-008c7":  0,
+                             "WU-P0-INVALID-FOCUS":  0
                          },
     "blockedWorkUnits":  [
                              "WU-P0-015",
@@ -426,5 +427,5 @@
                      "consecutiveRoundsWithoutIdea":  0
                  },
     "lastSuccessfulPush":  "2026-12-10T15:03:09+08:00",
-    "updatedAt":  "2026-12-10T15:02:41+08:00"
+    "updatedAt":  "2026-12-10T15:15:30+08:00"
 }
