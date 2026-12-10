@@ -391,3 +391,11 @@ The web interface review found no new P1/P2 issue in the reviewed states. The da
 |---|---|---|---|
 | `/api/v1/bi/reports/sales-detail`, `sales-by-product` and `sales-by-client` returned 404, so BI could not show SD detail or summaries. | 002c3 only exposed SD tracking. | Thin actions in `ReportingSalesReportsController` that require BI and SAL VIEW and pass the whole query to `ISalesReportSource`. | Real SQL/HTTP `BI_SD_FACADE_002` red (404) → green; unit 6/6. |
 | Review: an HTTP test asserting summary rows would fail for an SD owner defect, not a facade defect. | SD summary SQL selects `currency` but groups by `currency COLLATE ...` (sprint order 6). | The test checks that the BI status equals the SD route status for the same request, plus permission gates on all routes; summary content stays with `BI_SD_MOVE_001`. | The facade test proves delegation now and keeps passing after order 6 fixes SD. No product change needed; review found no other issue in the four-line delegates. |
+
+## 2026-12-11T01:35:34+08:00 WU-BI-002c6a purchase report frozen export (ADR-267)
+
+| Finding | Cause | Change | Effect |
+|---|---|---|---|
+| Design: reading pages of 200 like the statement export would fail. | PUR source-set tokens bind the viewed page size. | The export repeats the viewed page size and follows `nextToken`. | The real HTTP test shows that a changed page size with the token gives 400 and the viewed size exports. |
+| Review: pageSize 1 with 10,000 rows would make 10,000 owner manifest loads in one request. | The page count was bounded only by the row limit. | Added a 500-read cap (`MaxPages`, so 10,000 rows need pageSize ≥ 20) that returns the same 422 before writing. | New unit theory: 3 rows; pageSize 20 × 10,000 is still allowed. |
+| Test: the first real run expected `10` but got `10.0000`. | PUR keeps saved decimal(19,4) scale through the manifest JSON. | Kept the saved scale (same as the JSON report) and documented it in ADR-267. | The file matches the report values exactly. |

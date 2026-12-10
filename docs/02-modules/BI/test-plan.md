@@ -513,3 +513,21 @@ Categories per `myerp-test-scenarios`. U = Vitest `src/app/pages/bi/supplier-sta
 | BI-SSTMT-UI-008 | Partial/State/Relation | Not applicable: read-only, no batch or document status; supplier existence is FI's 404 (003). | — | REQ_F4117.5.5 | N/A |
 | BI-SSTMT-REAL-001 | Normal (real) | manager opens client statement from the menu, loads the first customer 2026-01-01～2026-12-10; ar_statement_manifest row (kind Customer, partner, company TW01, dates) matches the screen currency and line count; shown opening + charges + credits + allocations = closing; export names the same manifest. | R | REQ_F4117.5.4 | PASS 2026-12-10 |
 | BI-SSTMT-REAL-002 | Normal (real) | Same for supplier statement (kind Supplier, no credits row); demo supplier with 14 Posted lines. | R | REQ_F4117.5.5 | PASS 2026-12-10 |
+
+## WU-BI-002c6a purchase report frozen CSV export (REQ_F4117.1.2–4, ADR-267)
+
+| ID | Category | Scenario | Layer | Result |
+|---|---|---|---|---|
+| BI-PUR-EXP-001 | Normal | Detail export reopens the viewed source set, follows nextToken across pages in owner order, writes 16 translated columns, formula-safe names, blank deleted MD names and blank receipt amounts, then one total row per currency; headers, filename and row count. | U | PASS `BiPurchaseReportExportTests` |
+| BI-PUR-EXP-002 | Normal | By-product and by-supplier exports: zh-Hant default and zh-Hans titles, quoted comma text, formula-safe names, per-currency total rows not summed across currencies. | U | PASS |
+| BI-PUR-EXP-003 | Boundary | Missing/blank sourceSetToken, a continuationToken, or page 2 → 400 on all three routes before any owner read. | U,I | PASS (U four rows; I missing token 400 with errorCode) |
+| BI-PUR-EXP-004 | Boundary | 10,001 rows → 422 `BI.REPORT.EXPORT_TOO_LARGE` after one read and no byte. Above 500 owner reads (pageSize 1 × 501, 19 × 9,501) → same 422. 20 × 10,000 is allowed. | U | PASS |
+| BI-PUR-EXP-005 | Duplicate/conflict | A second page with changed totals, total count, source set, dates or page number, a short page, an extra or a missing continuation → 422 `BI.REPORT.SOURCE_INCONSISTENT` and no partial file. | U | PASS (8 cases) |
+| BI-PUR-EXP-006 | Permission | Every export action carries BI VIEW, BI EXPORT and PUR VIEW and documents 200/400/401/403/409/422/500. Real HTTP: anonymous 401, BI VIEW + PUR VIEW without EXPORT 403, another actor's source set 400, changed page size with the token 400. | U,I | PASS |
+| BI-PUR-EXP-007 | Partial result | Empty source set: header only, row count 0, no total rows. | U | PASS |
+| BI-PUR-EXP-008 | File | All three languages have distinct, formula-safe titles for each view and distinct source-type/status/total wording; unknown codes are written formula-safe. | U | PASS |
+| BI-PUR-EXP-009 | Normal/read-only | Real SQL/HTTP: view detail at pageSize 1, commit a backdated order, export all three views in en → BOM, text/csv, Content-Language, 2 rows (not 3), TWD and USD totals with saved scale; default language zh-Hant wording; PUR rows/versions unchanged. | I | PASS `BI_PUR_EXP_009` (PurchaseMovementReportHttpTests 4/4) |
+| BI-PUR-EXP-010 | State/relation | Draft/Pending/Cancelled exclusion and saved MD identity are the owner's (BI-OPS-015/016 via BI-PUR-MOVE tests); the export only copies the saved rows. | - | N/A (owner-covered) |
+| BI-PUR-EXP-011 | Error/UI | 409 expiry, network failure and translated UI outcomes belong to the BI page. | E | TODO 002c7 |
+
+Traceability: REQ_F4117.1.2–4 → BR-BI-037 → BI-PUR-EXP-001–011; BI-OPS-018 PUR part done (SD c6b, INV c6c).

@@ -128,6 +128,75 @@ public sealed class PurchaseMovementReportHttpTests(TestDatabase database) : IAs
             $"{BiRoutes[0]}{path}&continuationToken={Uri.EscapeDataString(detailCursor)}", bothToken, company)).StatusCode);
     }
 
+    /// <summary>BI-PUR-EXP-009（WU-BI-002c6a，ADR-267）：三個匯出都以畫面 sourceSetToken 讀完同一保存集合。</summary>
+    [Fact]
+    public async Task BI_PUR_EXP_009_ExportsWriteTheViewedSourceSetWithBiExportGrant()
+    {
+        var company = await NewCompanyAsync("BI purchase export");
+        using var http = factory.CreateClient();
+        var (fullId, fullToken) = await CreateUserAsync(http);
+        var (viewId, viewToken) = await CreateUserAsync(http);
+        var (otherId, otherToken) = await CreateUserAsync(http);
+        await GrantAsync(fullId, company, DataScope.Company, PurchasingPermissions.ReportView,
+            "BI.PURCHASE_REPORT.VIEW", "BI.PURCHASE_REPORT.EXPORT");
+        await GrantAsync(viewId, company, DataScope.Company, PurchasingPermissions.ReportView,
+            "BI.PURCHASE_REPORT.VIEW");
+        await GrantAsync(otherId, company, DataScope.Company, PurchasingPermissions.ReportView,
+            "BI.PURCHASE_REPORT.VIEW", "BI.PURCHASE_REPORT.EXPORT");
+        await OrderAsync(company, 11, "Approved", Day.AddDays(-1), 7, (31, 1m, 10m, 1m));
+        await OrderAsync(company, 12, "Approved", "USD", Day, 7, (32, 2m, 20m, 2m));
+        var path = $"?{Range}&pageSize=1";
+        var viewed = await ReadAsync(http, BiRoutes[0] + path, fullToken, company);
+        var set = Uri.EscapeDataString(viewed.GetProperty("sourceSetToken").GetString()!);
+        await OrderAsync(company, 13, "Approved", Day.AddDays(-1), 7, (33, 3m, 30m, 3m));
+        var before = await FingerprintAsync(company);
+        var expectedRows = new[] { 2, 2, 2 };
+        for (var i = 0; i < BiRoutes.Length; i++)
+        {
+            var export = $"{BiRoutes[i]}/export{path}&sourceSetToken={set}";
+            Assert.Equal(HttpStatusCode.Unauthorized, (await http.GetAsync(export, Ct)).StatusCode);
+            Assert.Equal(HttpStatusCode.Forbidden, (await SendAsync(http, export, viewToken, company)).StatusCode);
+            await AssertProblemAsync(await SendAsync(http, $"{BiRoutes[i]}/export{path}", fullToken, company),
+                HttpStatusCode.BadRequest, "COMMON.REQUEST.VALIDATION_FAILED");
+            Assert.Equal(HttpStatusCode.BadRequest,
+                (await SendAsync(http, export, otherToken, company)).StatusCode);
+            Assert.Equal(HttpStatusCode.BadRequest, (await SendAsync(http,
+                $"{BiRoutes[i]}/export?{Range}&pageSize=2&sourceSetToken={set}", fullToken, company)).StatusCode);
+            var request = new HttpRequestMessage(HttpMethod.Get, export);
+            request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", fullToken);
+            request.Headers.Add("X-Company-Id", company.ToString(CultureInfo.InvariantCulture));
+            request.Headers.AcceptLanguage.ParseAdd("en");
+            var response = await http.SendAsync(request, Ct);
+            Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+            Assert.Equal("text/csv", response.Content.Headers.ContentType!.MediaType);
+            Assert.Equal("en", Assert.Single(response.Content.Headers.ContentLanguage));
+            Assert.Equal(expectedRows[i].ToString(CultureInfo.InvariantCulture),
+                Assert.Single(response.Headers.GetValues("X-Export-Row-Count")));
+            var bytes = await response.Content.ReadAsByteArrayAsync(Ct);
+            Assert.Equal([0xEF, 0xBB, 0xBF], bytes[..3]);
+            var lines = System.Text.Encoding.UTF8.GetString(bytes[3..])
+                .Split("\r\n", StringSplitOptions.RemoveEmptyEntries);
+            // header + two saved rows (the later backdated order is not in the viewed set) + TWD and USD totals
+            Assert.Equal(5, lines.Length);
+            Assert.Equal("Total", lines[3].Split(',')[0]);
+            // amounts keep PUR's saved scale, exactly as the JSON report returns them
+            var twd = lines[3].Split(',');
+            var usd = lines[4].Split(',');
+            Assert.Contains("TWD", twd);
+            Assert.Contains("USD", usd);
+            Assert.Equal(["10.0000", "1.0000", "11.0000"], twd[^3..]);
+            Assert.Equal(["20.0000", "2.0000", "22.0000"], usd[^3..]);
+        }
+        var detail = await SendAsync(http, $"{BiRoutes[0]}/export{path}&sourceSetToken={set}", fullToken, company);
+        var detailLines = (await detail.Content.ReadAsStringAsync(Ct)).TrimStart('﻿')
+            .Split("\r\n", StringSplitOptions.RemoveEmptyEntries);
+        Assert.StartsWith("來源類型,單號,", detailLines[0]);
+        Assert.StartsWith("採購訂單,PO-", detailLines[1]);
+        Assert.Contains(",2028-02-28,已核准,1,", detailLines[1]);
+        Assert.Contains(",2028-02-29,已核准,1,", detailLines[2]);
+        Assert.Equal(before, await FingerprintAsync(company));
+    }
+
     [Fact]
     public async Task DetailListsEachMovementOnceAndSummariesReconcileByCurrency()
     {

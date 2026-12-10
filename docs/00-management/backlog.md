@@ -18,7 +18,7 @@
 | 1 | 12/11 | WU-FI-006a2、006a3、006a4（a～d）、WU-FI-010a2p、006b（b1～b3）、006c | **採購付款、付款核銷**（010a2p 在 006a4 過帳交付後立即接線） |
 | 2 | 12/13 | WU-FI-007a2、007a3、007a4、WU-FI-010a2o2、007b、007c | **其他收款**（010a2o2 已併入 007a4 完成；007b 父項結清；007c 拆 c1～c5，c1 列表、c2 建立／修改已完成） |
 | 3 | 12/15 | WU-FI-009a3、009b（b1～b3） | **客戶／供應商對帳單**，FI 第一期部分完成 |
-| 4 | 12/18 | WU-BI-002b、002b1、002b2、002b3、002c（c4、c5 已完成；c6～c7） | **採購、銷售、倉存報表** |
+| 4 | 12/18 | WU-BI-002b、002b1、002b2、002b3、002c（c4、c5、c6a 已完成；c6b、c6c、c7） | **採購、銷售、倉存報表** |
 | 5 | 12/21 | WU-BI-001a、001b、001c | **應收／應付明細、其他收支明細** |
 | 6 | 12/22 | 後端全量 4600/4608 的 7 個 SD GROUP BY 失敗與 deferred FI_STMT_024 | 修正，令全量全部通過 |
 | 7 | 12/25 | WU-INV-018、WU-PUR-009、WU-SD-QA（SD-001 受阻就照記錄，不阻擋 tag 以外工作） | 模組收尾與 tag |
@@ -496,7 +496,11 @@
 | WU-BI-002c3 | BI/SD | 銷售訂單追蹤 BI 受權 HTTP facade：只調 SD 已驗固定來源契約，雙權限、公司／範圍、Swagger 與真實 SQL／HTTP | P1 | 部分完成（驗證 SKIP） | 002a5d2 | 2026-12-02T15:43:10+08:00：BI 路由與雙權限、受權 HTTP 測試及文件已寫，Debug 建置 0 警告；唯一 SQL 守衛 PASS，定向測試啟動後記憶體降至 2.199 GiB，依規則停止並列入 deferredVerifications，不得單獨挑補驗。 |
 | WU-BI-002c4 | BI/INV | 庫存明細／結存／匯總 BI 受權 HTTP facade：只調 INV `IInventoryFlowReportSource`，BI＋INV 雙權限每頁重驗、Swagger、真實 SQL／HTTP | P1 | DONE | 002b3 | 2026-12-11T01:01:05+08:00 ADR-265：三條 `/api/v1/bi/reports/inventory-*` 路由與 `BI.INVENTORY_REPORT.VIEW`；真實 SQL／HTTP 先紅（404）後綠 1/1、單元 5/5；同時修補 NU1903（Microsoft.Bcl.Cryptography 釘 10.0.16）。 |
 | WU-BI-002c5 | BI/SD | 銷售明細與按商品／客戶匯總 BI 受權 HTTP facade：三視圖只調 SD `ISalesReportSource` 既有讀取，BI＋SAL 雙權限、Swagger、真實 SQL／HTTP | P1 | DONE | 002a4、002a5d3 | 2026-12-11T01:20:33+08:00 ADR-266：`/api/v1/bi/reports/sales-detail`、`sales-by-product`、`sales-by-client`；真實 SQL／HTTP `BI_SD_FACADE_002` 先紅（404）後綠、單元 6/6；匯總受次序 6 GROUP BY 缺陷影響，測試以 BI＝SD 狀態一致斷言委派。 |
-| WU-BI-002c6 | BI | 採購／銷售／庫存報表凍結匯出（CSV，跟隨語言）：BI EXPORT＋VIEW＋owner VIEW，同一保存集合逐頁讀完，公式注入防護、超限 422 | P1 | TODO | 002c4、002c5 | BI-INV-FREEZE-008、BI-OPS 匯出情境；沿用 StatementCsv 模式（ADR-262）。 |
+| WU-BI-002c6 | BI | 採購／銷售／庫存報表凍結匯出（CSV，跟隨語言）：BI EXPORT＋VIEW＋owner VIEW，同一保存集合逐頁讀完，公式注入防護、超限 422 | P1 | SPLIT | 002c4、002c5 | 2026-12-11 ADR-267 按來源拆為 c6a PUR、c6b SD、c6c INV、c6d 採購／銷售訂單追蹤匯出（P3）；父項不計。 |
+| WU-BI-002c6a | BI/PUR | 採購明細／依物料／依供應商凍結 CSV 匯出：畫面 sourceSetToken＋相同篩選／每頁筆數，逐頁讀完同一 PUR 保存集合；BI VIEW＋EXPORT＋PUR VIEW | P1 | DONE | 002c2 | 2026-12-11T01:35:34+08:00 ADR-267、BR-BI-037：共用 `FrozenReportExport`（10,000 列／500 次讀取上限、逐頁一致性，422 不寫檔）＋`PurchaseReportCsv` 三語；單元 25/25 先紅（CS0117）後綠、真實 SQL／HTTP `BI_PUR_EXP_009` 1/1（類別 4/4）、Architecture 2615/2615。 |
+| WU-BI-002c6b | BI/SD | 銷售明細／依商品／依客戶凍結 CSV 匯出：沿用 `FrozenReportExport`，新增 `BI.SALES_REPORT.EXPORT` 與 SalesReportCsv 三語（含交貨／退貨／發票來源類型） | P1 | TODO | 002c5、002c6a | 匯總匯出真實 SQL 驗收須待次序 6 currency GROUP BY 修好；明細可先做。 |
+| WU-BI-002c6c | BI/INV | 庫存明細／結存／匯總凍結 CSV 匯出：沿用 `FrozenReportExport`，新增 `BI.INVENTORY_REPORT.EXPORT`，數量為基本單位、無金額合計 | P1 | TODO | 002c4、002c6a | BI-INV-FREEZE-008；INV token 同樣綁定每頁筆數。 |
+| WU-BI-002c6d | BI | 採購／銷售訂單追蹤匯出：追蹤只有 view continuation、無 sourceSetToken，需決定以 continuation 鏈凍結或 owner 新增可分享集合 | P3 | TODO | 002c6a | ADR-267 排除於 c6a；先寫 ADR 再做。 |
 | WU-BI-002c7 | BI | 採購／銷售／庫存報表前端頁面：篩選、分頁續讀、跨視圖切換、六狀態、三語亮暗、Playwright QA 與實際資料對帳 | P1 | TODO | 002c4～c6 | 需 myerp-ux-review 與 web-design-guidelines；如超過 90 分鐘按來源再拆。 |
 | WU-BI-003d | BI | 細化儀表板 KPI 的來源、截止、權限與完整測試情境 | P1 | DONE | BI-002d、FI／PUR／SD／INV 設計基線 | REQ_F4117.6.1～4、BR-BI-020～025、BI-KPI-001～017；純設計，現有首頁數字仍是示範值，無產品驗收。 |
 | WU-BI-003a | BI/FI/SD/INV | 先寫真實 SQL 紅燈，再交付 FI／SD／INV 四項 KPI owner 唯讀來源與已提交截止 | P1 | 已拆分 | 003d、FI-004a、SD-003a、INV-017、SQL 服務 | 2026-12-02 拆 003a1 首核持久證據、003a2 SD owner 讀取、003a3 FI 收入／AR、003a4 INV 低庫存；父項不計完成數。 |
