@@ -1600,3 +1600,10 @@ GL 版本來源介面只接受公司 ID，資產映射卻按公司與類別保�
 - **Added coverage vs. 008b3a:** 400 responses now also assert `traceId` and that the failing filter name appears in `errors`; sort `-amount`／`businessDate` ascending; other-company DELETE 404; Draft withdraw 422; Posted PUT 422; the posted collection writes exactly one cash-book line and no AR receivable／receipt rows; reject and Draft create leave zero GL／cash／source rows.
 - **Finding:** none in product code — the 007a3／007b1 services already enforced every HTTP-level rule; the first green run had no failures.
 - **Mutation:** removing the payer match from the keyword filter turned FI-OC-HTTP-005 red (1 of 9); restored → 9/9 green. Full backend 4766/4774, the 8 failures are the existing baseline (BI SD currency GROUP BY ×7, FI_STMT_024).
+
+## WU-FI-007b2b other collection income account map API
+
+- **Approach:** mirrored `OtherPaymentAccountMapService`／Controller (008b3b) so the maintenance rule cannot drift from posting: `OtherCollectionAccountMapRules.AccountReason` = MD availability reason, then `OtherCollectionPostingRules.IsIncomeAccount` (Revenue, leaf). The 008b3b lesson (a generic postability check accepted a Liability account) was applied up front; FI-OC-MAP-HTTP-005 checks AR control, unapplied clearing, bank, cost and expense accounts.
+- **Finding:** `FinanceAccountUsage` did not consider `gl_other_collection_account_map`, so MD could delete or re-parent a revenue account that an other collection category still mapped to; posting would then fail with MAPPING account errors. Fixed by checking both ID-based maps after one MD code→ID lookup (no extra MD call). FI-GL-USAGE-010 and FI-OC-MAP-HTTP-006 cover it; a negated-ID mutation turned both red.
+- **Test fixture:** `OtherCollectionHttpTests` now creates its map through the public API rather than raw SQL, so the document suite also exercises the map contract.
+- **Not changed:** concurrency is still enforced by the unique index plus EF version token (409); an explicit two-client race test remains a future focused verification, as for 008b3b.

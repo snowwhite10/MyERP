@@ -4,9 +4,9 @@
     "status":  "IN_PROGRESS",
     "phase":  "P1",
     "currentModule":  "FI",
-    "currentWorkUnit":  "WU-FI-007b2b",
-    "lastCompletedWorkUnit":  "WU-FI-007b2a",
-    "nextAction":  "第一期衝刺：按 backlog 收窄表次序。007b2 已拆 b2a／b2b；007b2a（OtherCollectionsController /api/v1/ar/other-collections ＋ OtherCollectionQueryService，狀態以名稱序列化；FI-OC-HTTP-001～009）已完成，在 feature/fi-purchase-payment-draft（工作目錄停在本分支：main 的 state.json 仍停在 006a4d）。下一項 WU-FI-007b2b：其他收款收入類別對照維護 API，仿 008b3b（OtherPaymentAccountMapService／OtherPaymentAccountMapController、FI-OP-MAP-HTTP）：GL.OTHER_COLLECTION_MAP.VIEW/EDIT 權限登錄與角色（FINANCE 全部、MANAGER／VIEWER VIEW）、/api/v1/gl/other-collection-account-map（列表含 MD 類別／科目標籤、PUT /{categoryId} 單列新增／版本修改，拒絕 AR 控制／未分配收款清算／非 Revenue 科目與費用類別）、Swagger、真實 HTTP FI-OC-MAP-HTTP-*（401/403/404/400/409/422 traceId）先紅（先跑一次 Test-SqlMemoryGate.ps1）；完成後把 OtherCollectionHttpTests.SetupAsync 的 SQL 寫入對照改走此 API。之後 007c。P3 006c4／006c5 之後再做。合併 main 仍被既有後端全量 8 項失敗阻擋（BI SD 七項同一根因：sal_report_movement_row.currency 缺 GROUP BY；FI_STMT_024 deferred；2026-12-10 10:20 全量 4766/4774 只此 8 項）；修好且全量通過後才合併並刪分支。",
+    "currentWorkUnit":  "WU-FI-007c",
+    "lastCompletedWorkUnit":  "WU-FI-007b2b",
+    "nextAction":  "第一期衝刺：按 backlog 收窄表次序。007b 父項已結清（007b1、007b2a 單據 HTTP、007b2b 收入類別對照 API /api/v1/gl/other-collection-account-map，GL.OTHER_COLLECTION_MAP.VIEW/EDIT；FI-OC-MAP-HTTP-001～006、FI-GL-USAGE-010），在 feature/fi-purchase-payment-draft（工作目錄停在本分支：main 的 state.json 仍停在 006a4d）。下一項 WU-FI-007c：其他收款三語亮暗畫面＋Playwright QA。先按 90 分鐘門檻仿 008c1～c5 拆分（例：c1 前端 API 服務＋列表頁、c2 表單／明細＋送審撤回、c3 收入類別對照頁（仿其他付款費用類別對照頁，用 007b2b API）、c4 模擬＋真實 E2E 截圖、c5 UX QA 與列表 URL 狀態），寫入 backlog 後做 c1；前端畫面須走 myerp-ux-review 與 web-design-guidelines skill。P3 006c4／006c5 之後再做。合併 main 仍被既有後端全量 8 項失敗阻擋（BI SD 七項同一根因：sal_report_movement_row.currency 缺 GROUP BY；FI_STMT_024 deferred；2026-12-10 10:40 全量 4770/4781，另 3 項 BI SD SQL 逾時單獨重跑 6/6 通過，實際只此 8 項）；修好且全量通過後才合併並刪分支。",
     "modules":  {
                     "SYS":  "DONE",
                     "MD":  "DONE",
@@ -423,5 +423,5 @@
                      "consecutiveRoundsWithoutIdea":  0
                  },
     "lastSuccessfulPush":  "2026-12-10T10:22:30+08:00",
-    "updatedAt":  "2026-12-10T10:21:53+08:00"
+    "updatedAt":  "2026-12-10T10:41:06+08:00"
 }

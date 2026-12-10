@@ -3310,3 +3310,19 @@ SYS caller 檢查點（2026-12-09T07:22:04+08:00）：送審／撤回入口及�
 | FI-PP-REAL-005 | 權限 | viewer 在 6.7／6.15 無新增、修改、送審、撤回、刪除；API 送審核銷與建立付款 403，SQL 不變 | E | REQ_IO_A6.7.*、6.15.* | 通過 |
 
 部分結果：不適用（單張單據，整張成功或整張拒絕，FI-PP-REAL-004 已驗拒絕時零寫入）。檔案：不適用。跨公司：伺服器端公司隔離由 FI-AP-LIST、FI-AP-SETTLE-DRAFT 真實 HTTP 覆蓋。500／逾時：模擬 E2E FI-PP-UI-101、FI-PSET-UI-101 覆蓋。
+
+## WU-FI-007b2b other collection income account map HTTP scenarios
+
+`myerp-test-scenarios` categories for `/api/v1/gl/other-collection-account-map` (`OtherCollectionAccountMapHttpTests`, real SQL + real API; mirrors FI-OP-MAP-HTTP). Normal: 003/004. Boundary: 005 (blank, 31-char code, negative version). Duplicate/concurrency: 004 (stale version and version 0 on an existing row → 409; the unique company+category index and EF version token turn a concurrent create/update into the same 409). Partial/batch: not applicable — one mapping per request, no batch route. Permission/company: 001/002/003/005. State: 003/004 (inactive category listed and still mappable; Posted sources keep their snapshot — covered by FI-OC-POST mapping-version cases). Relation: 006 and FI-GL-USAGE-010 (mapped account cannot be deleted in MD; another company's map with the same ID does not count). Errors: 005 (400/404/422, all with traceId); 500 is the shared ProblemDetails path. File: not applicable. Red first: 6/6 failed (route and permissions missing); after implementation 6/6 green. Mutation: comparing a negated account ID in `FinanceAccountUsage` turned FI-OC-MAP-HTTP-006 and FI-GL-USAGE-010 red; restored → green.
+
+| ID | Category | Scenario | Level | Requirement | Result |
+|---|---|---|---|---|---|
+| FI-OC-MAP-HTTP-001 | Auth/API | Anonymous GET/PUT 401; OpenAPI publishes GET and PUT `/{incomeCategoryId}`, no DELETE. | I | REQ_F4116.2.7 | Pass: 007b2b I |
+| FI-OC-MAP-HTTP-002 | Permission | VIEW and EDIT are independent; AR.OTHER_COLLECTION, GL.COLLECTION_MAP and GL.OTHER_PAYMENT_MAP permissions are denied 403; no row written. | I | REQ_F4116.2.7 | Pass: 007b2b I |
+| FI-OC-MAP-HTTP-003 | Normal/company/state | One row per current-company Income category (inactive and unconfigured included, Expense excluded), ordered by code, with MD category/account labels and `isUsable`; another company's map is not shown. | I | REQ_F4116.2.7 | Pass: 007b2b I |
+| FI-OC-MAP-HTTP-004 | Version/audit | Create v1 (trimmed code), identical save changed=false v1, update v2; stale or version 0 on an existing row 409 VERSION_CONFLICT; inactive category mappable; SQL row and audit CREATE,UPDATE,CREATE. | I | REQ_F4116.2.7 | Pass: 007b2b I |
+| FI-OC-MAP-HTTP-005 | Boundary/relation/error | Blank code + negative version 400 naming both fields; 31-char code 400; unknown/foreign category 404 CATEGORY_NOT_FOUND; Expense category 422 CATEGORY_INVALID; 422 ACCOUNT_INVALID with `field` and `reason` (MD.ACCOUNT.NOT_FOUND／INACTIVE／NOT_POSTABLE; NOT_REVENUE_ACCOUNT for AR control, unapplied collection, bank, expense, cost); zero rows. | I | REQ_F4116.2.7 | Pass: 007b2b I |
+| FI-OC-MAP-HTTP-006 | Relation | MD delete of a mapped revenue account 409 MD.ACCOUNT.IN_USE; an unmapped account deletes 204. | I | REQ_F4116.2.7 | Pass: 007b2b I |
+| FI-GL-USAGE-010 | Relation/company | `FinanceAccountUsage` reports the mapped account code in use for its company only (same ID in another company's map does not count; parent, prefix and unknown codes not in use); MD `DeleteAsync` throws IN_USE. | I | REQ_F4116.2.7 | Pass: 007b2b I |
+
+`OtherCollectionHttpTests` now creates its MISCINC→4101 map through this API instead of raw SQL. UI and Playwright for the map are WU-FI-007c.
