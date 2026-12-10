@@ -6,10 +6,12 @@ WU-FI-003c2 adds no table or migration. Interface 6.33 reads existing `ap_purcha
 |---|---|---|---|---|---|
 | REQ_DS43.229 | 1.0 | ar_revenue_manifest | This table stores an immutable, actor-bound, company-bound and interval-bound committed revenue source capture with its integrity digest and expiry. | Developer | REQ_F4117.6.1 |
 | REQ_DS43.230 | 1.0 | ar_open_manifest | This table stores an immutable, actor-bound, company-bound and as-of-date-bound FI open receivables source capture, including exact source JSON, SHA-256, source counts and expiry. | Developer | REQ_F4117.6.3, REQ_F4116.19.1 |
-| REQ_DS43.233 | 1.0 | ar_statement_manifest | This table stores one immutable, actor-bound, company-bound and customer-bound statement source capture with an inclusive date range, base currency, exact FI movement JSON, SHA-256, line count and expiry. | Developer | REQ_F4116.11.1, REQ_F4116.11.3 |
+| REQ_DS43.233 | 1.1 | ar_statement_manifest | This table stores one immutable, actor-bound, company-bound and customer- or supplier-bound (`partner_kind` Customer/Supplier, ADR-260) statement source capture with an inclusive date range, base currency, exact FI movement JSON, SHA-256, line count and expiry. | Developer | REQ_F4116.11.1, REQ_F4116.11.2, REQ_F4116.11.3 |
 | REQ_DS43.234 | 1.0 | fi_cash_book_line | This table stores the original fund identity and same-posting GL source, journal and cash-side line of a future cash or bank book movement. | Developer | REQ_F4116.12.1, REQ_F4116.12.2 |
 
 WU-FI-009a2 checkpoint: `Finance_CustomerStatementManifest` creates `ar_statement_manifest` with owner, partner, inclusive bounded range, currency and JSON CHECK constraints, a company/partner/expiry index and an UPDATE/DELETE refusal trigger. The FI source reader and paging contract are still pending. The table does not establish a financial cutoff until FI writes verified Posted rows in one Snapshot transaction.
+
+WU-FI-009a3 (2026-12-10, ADR-260): `Finance_SupplierStatementManifestKind` adds `partner_kind varchar(10) NOT NULL DEFAULT 'Customer'` with CHECK `ck_ar_statement_manifest_partner_kind` (Customer/Supplier) and replaces the lookup index by `ix_ar_statement_manifest_company_id_partner_kind_partner_id_expires_at`. Down deletes supplier captures before dropping the column. Verified Up/Down/Up on the development `myerp` database.
 
 The FI manifest codec now serialises every verified opening and period movement into `rows_json`, stores its SHA-256 and period line count, and recalculates the balance after hash and count checks on read. It does not itself verify SQL posting evidence or actor permission; the FI owner must perform those checks before persisting or returning a capture.
 

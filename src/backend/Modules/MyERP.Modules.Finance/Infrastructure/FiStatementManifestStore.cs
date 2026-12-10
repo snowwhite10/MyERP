@@ -8,7 +8,7 @@ using MyERP.Shared.Infrastructure.Persistence;
 namespace MyERP.Modules.Finance.Infrastructure;
 
 /// <summary>
-/// FI persistence for an already verified customer movement set. The caller owns the
+/// FI persistence for an already verified customer or supplier movement set. The caller owns the
 /// SQL Snapshot transaction and must authorize every read before calling this store.
 /// </summary>
 internal sealed class FiStatementManifestStore(MyErpDbContext db)
@@ -27,21 +27,21 @@ internal sealed class FiStatementManifestStore(MyErpDbContext db)
         long partnerId, long actorId, string actorScopeDigest, DateTimeOffset now,
         CancellationToken cancellationToken = default)
     {
-        var (_, result) = await ReadSavedAsync(manifestId, companyId, partnerId,
+        var (_, result) = await ReadSavedAsync(manifestId, companyId, FiStatementPartnerKind.Customer, partnerId,
             actorId, actorScopeDigest, now, cancellationToken);
         return result;
     }
 
     public async Task<(FiStatementManifestRecord Record, FiStatementResult Result)> ReadSavedAsync(
-        long manifestId, long companyId, long partnerId, long actorId,
+        long manifestId, long companyId, FiStatementPartnerKind partnerKind, long partnerId, long actorId,
         string actorScopeDigest, DateTimeOffset now, CancellationToken cancellationToken = default)
     {
         if (manifestId <= 0 || companyId <= 0 || partnerId <= 0 || actorId <= 0
-            || actorScopeDigest is null || actorScopeDigest.Length != 64 || now == default)
+            || !Enum.IsDefined(partnerKind) || actorScopeDigest is null || actorScopeDigest.Length != 64 || now == default)
             throw InvalidManifest();
         var record = await db.Set<FiStatementManifestRecord>().AsNoTracking()
             .SingleOrDefaultAsync(x => x.Id == manifestId && x.CompanyId == companyId
-                && x.PartnerId == partnerId, cancellationToken);
+                && x.PartnerKind == partnerKind && x.PartnerId == partnerId, cancellationToken);
         if (record is null || record.CreatedBy != actorId || now >= record.ExpiresAt
             || record.ActorScopeDigest.Length != actorScopeDigest.Length
             || !CryptographicOperations.FixedTimeEquals(
@@ -53,7 +53,7 @@ internal sealed class FiStatementManifestStore(MyErpDbContext db)
     }
 
     private static BusinessRuleException Incomplete() => new(
-        "FI.STATEMENT.SOURCE_INCOMPLETE", "Saved customer statement evidence is incomplete.");
+        "FI.STATEMENT.SOURCE_INCOMPLETE", "Saved statement evidence is incomplete.");
     private static ConflictException InvalidManifest() => new(
-        "FI.STATEMENT.MANIFEST_INVALID", "Customer statement capture is unavailable.");
+        "FI.STATEMENT.MANIFEST_INVALID", "Statement capture is unavailable.");
 }

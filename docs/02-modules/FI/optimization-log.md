@@ -1672,3 +1672,11 @@ GL 版本來源介面只接受公司 ID，資產映射卻按公司與類別保�
 - **Red first:** FI-AP-SETTLE-DRAFT-007 (KeyNotFound on `postingDate`), FI-PSET-UI-016 (row text "#10—100Remove") — then green.
 - **Verification:** backend PurchasePayment* integration 41/41 (real SQL/HTTP), frontend full 190 files / 1617 tests, mock E2E finance-payment-settlement 2/2 (production build) with new edit-row assertions; 6.16-edit light/dark en re-captured and viewed, UX no P1/P2.
 - **Review:** one extra join on the source table's unique key per detail read; no further change. 006c5 split: 6.15 URL state and narrow header wrap go to 006c5b.
+
+## 2026-12-10T16:23:31+08:00 WU-FI-009a3 — supplier statement source owner
+
+- **Risk found in design:** `ar_statement_manifest` was keyed only by company + `partner_id`; MD customer and supplier IDs are independent, so a supplier capture with ID 42 could have been reread by the customer owner for customer 42. Added `partner_kind` (CHECK, index before `partner_id`), every saved read filters on it, and AR/AP actor digests use different domain prefixes. FI-STMT-009/013 test proves both directions return 409. Migration Down deletes supplier captures instead of silently relabelling them.
+- **Duplication avoided:** grant check, field/page validation, base-currency check, paging and actor digest moved from `FiCustomerStatementOwner` to `FiStatementOwnerSupport`; the customer owner keeps its error order and digest bytes (customer statement regression 25/26, only the pre-existing FI_STMT_024 fixture failure).
+- **Not counted as zero:** a Posted PUR invoice GL journal without FI source/payable, a write-off without payment/allocations, or count mismatches reject the whole capture (FI-STMT-010/015). Unapplied payments are never read as AP movements (BR-FI-068).
+- **Red first:** `FiSupplierStatementTests` 6/6 failed on the pending model change (no migration), then 6/6 green; real HTTP 1/1; architecture 2559/2559 after adding `AP.STATEMENT.VIEW` to the expected FI read permissions (FINANCE/MANAGER/VIEWER, same as `AR.STATEMENT.VIEW`).
+- **Left as is:** allocation evidence is read per settlement in 100-row keyset pages, like the customer reader; a single settlement with thousands of lines costs one query per 100 lines (same bound as FI-STMT-023/024). Purchase returns have no FI source yet (BR-FI-022) and will need a `Credit` branch when introduced.

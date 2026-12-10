@@ -11,20 +11,22 @@ public static class FiStatementManifestCodec
 
     public static FiStatementManifestRecord Create(long companyId, long partnerId, string baseCurrency,
         DateOnly from, DateOnly through, IReadOnlyList<FiStatementMovement> verifiedMovements,
-        long actorId, DateTimeOffset capturedAt, string actorScopeDigest)
+        long actorId, DateTimeOffset capturedAt, string actorScopeDigest,
+        FiStatementPartnerKind partnerKind = FiStatementPartnerKind.Customer)
     {
         if (actorId <= 0 || capturedAt == default || actorScopeDigest.Length != 64
+            || !Enum.IsDefined(partnerKind)
             || verifiedMovements.Any(x => x.BusinessDate > through))
-            throw new InvalidOperationException("Invalid customer statement capture metadata.");
+            throw new InvalidOperationException("Invalid statement capture metadata.");
         var result = FiStatementRules.Calculate(companyId, partnerId, baseCurrency,
             from, through, verifiedMovements);
         if (result.Status != FiStatementStatus.Ready)
-            throw new InvalidOperationException($"Customer statement evidence is {result.Status}.");
+            throw new InvalidOperationException($"Statement evidence is {result.Status}.");
 
         var json = JsonSerializer.Serialize(verifiedMovements, JsonOptions);
         return new FiStatementManifestRecord
         {
-            CompanyId = companyId, PartnerId = partnerId, BaseCurrency = baseCurrency,
+            CompanyId = companyId, PartnerKind = partnerKind, PartnerId = partnerId, BaseCurrency = baseCurrency,
             FromDate = from, ThroughDate = through, CreatedBy = actorId,
             CreatedAt = capturedAt.DateTime, ActorScopeDigest = actorScopeDigest,
             ExpiresAt = capturedAt.AddMinutes(10),

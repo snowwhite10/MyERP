@@ -1312,6 +1312,15 @@ namespace MyERP.Migrations.Migrations
                         .HasColumnType("bigint")
                         .HasColumnName("partner_id");
 
+                    b.Property<string>("PartnerKind")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(10)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(10)")
+                        .HasDefaultValue("Customer")
+                        .HasColumnName("partner_kind");
+
                     b.Property<string>("RowsJson")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)")
@@ -1344,8 +1353,8 @@ namespace MyERP.Migrations.Migrations
                     b.HasKey("Id")
                         .HasName("pk_ar_statement_manifest");
 
-                    b.HasIndex("CompanyId", "PartnerId", "ExpiresAt")
-                        .HasDatabaseName("ix_ar_statement_manifest_company_id_partner_id_expires_at");
+                    b.HasIndex("CompanyId", "PartnerKind", "PartnerId", "ExpiresAt")
+                        .HasDatabaseName("ix_ar_statement_manifest_company_id_partner_kind_partner_id_expires_at");
 
                     b.ToTable("ar_statement_manifest", null, t =>
                         {
@@ -1356,6 +1365,8 @@ namespace MyERP.Migrations.Migrations
                             t.HasCheckConstraint("ck_ar_statement_manifest_currency", "[base_currency] COLLATE Latin1_General_BIN LIKE '[A-Z][A-Z][A-Z]'");
 
                             t.HasCheckConstraint("ck_ar_statement_manifest_owner", "[company_id] > 0 AND [created_by] > 0 AND [partner_id] > 0");
+
+                            t.HasCheckConstraint("ck_ar_statement_manifest_partner_kind", "[partner_kind] IN ('Customer', 'Supplier')");
 
                             t.HasCheckConstraint("ck_ar_statement_manifest_range", "[from_date] <= [through_date] AND DATEDIFF(day, [from_date], [through_date]) < 366");
 

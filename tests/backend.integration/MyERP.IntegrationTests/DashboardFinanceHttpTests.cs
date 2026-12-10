@@ -486,6 +486,104 @@ public sealed class DashboardFinanceHttpTests(TestDatabase database) : IAsyncLif
         }
     }
 
+    [Fact]
+    public async Task FI_STMT_002_012_017_HTTP_SupplierStatementSourceCapturesPostedPayableUnderApGrant()
+    {
+        using var http = factory.CreateClient();
+        var company = await NewCompanyAsync();
+        var (apId, apToken) = await CreateUserAsync(http);
+        await GrantAsync(apId, company, "AP.STATEMENT.VIEW");
+        var (arId, arToken) = await CreateUserAsync(http);
+        await GrantAsync(arId, company, "AR.STATEMENT.VIEW");
+        long supplierId;
+        await using (var db = new MyErpDbContext(
+            new DbContextOptionsBuilder<MyErpDbContext>().UseMyErpSqlServer(database.ConnectionString).Options,
+            [new SupplierDbModel()], new FixedCompany(company)))
+        {
+            var supplier = new Supplier { CompanyId = company,
+                Code = "S" + Guid.NewGuid().ToString("N")[..12].ToUpperInvariant(),
+                Name = "Statement supplier", ReviewStatus = PartnerReviewStatus.Approved };
+            db.Add(supplier);
+            await db.SaveChangesAsync(Ct);
+            supplierId = supplier.Id;
+        }
+        await using (var evidence = new MyErpDbContext(
+            new DbContextOptionsBuilder<MyErpDbContext>().UseMyErpSqlServer(database.ConnectionString).Options,
+            [new PurchaseSourceDbModel(), new GlPeriodDbModel(), new GlJournalDbModel()], new FixedCompany(company)))
+        {
+            var day = new DateOnly(2026, 12, 1);
+            var now = day.ToDateTime(new TimeOnly(12, 0));
+            var period = new GlPeriod { CompanyId = company, StartDate = day, EndDate = day,
+                CreatedAt = now, CreatedBy = apId, Version = 1 };
+            evidence.Add(period);
+            var key = new GlSourceKey { CompanyId = company, SourceModule = "PUR", SourceType = "PurchaseInvoice",
+                SourceId = 9101, SourceVersion = 1, Fingerprint = "ap-statement-9101",
+                CreatedAt = now, CreatedBy = apId, Version = 1 };
+            evidence.Add(key);
+            await evidence.SaveChangesAsync(Ct);
+            var journal = new GlJournal { CompanyId = company, PeriodId = period.Id, SourceKeyId = key.Id,
+                BusinessDate = day, BaseCurrency = "TWD", TotalDebit = 100m, TotalCredit = 100m,
+                CreatedAt = now, CreatedBy = apId, Version = 1 };
+            evidence.Add(journal);
+            await evidence.SaveChangesAsync(Ct);
+            var source = new PurchaseSource { CompanyId = company, SupplierId = supplierId,
+                SourceType = PurchaseSourceType.PurchaseInvoice, SourceId = 9101, SourceVersion = 1,
+                Fingerprint = key.Fingerprint, GlJournalId = journal.Id, BusinessDate = day,
+                Currency = "TWD", BaseCurrency = "TWD", ExchangeRate = 1m, NetAmount = 100m,
+                GrossAmount = 100m, BaseNetAmount = 100m, BaseGrossAmount = 100m,
+                CreatedAt = now, CreatedBy = apId, Version = 1 };
+            evidence.Add(source);
+            await evidence.SaveChangesAsync(Ct);
+            evidence.Add(new PostedPayable { CompanyId = company, SupplierId = supplierId,
+                PurchaseSourceId = source.Id, PostingDate = day, Currency = "TWD", BaseCurrency = "TWD",
+                OriginalAmount = 100m, OpenAmount = 100m, OriginalBaseAmount = 100m, OpenBaseAmount = 100m,
+                CreatedAt = now, CreatedBy = apId, Version = 1 });
+            await evidence.SaveChangesAsync(Ct);
+        }
+        const string path = "/api/v1/ap/supplier-statement-sources";
+        var body = new { supplierId, from = "2026-12-01", through = "2026-12-31" };
+
+        Assert.Equal(HttpStatusCode.Unauthorized, (await http.PostAsJsonAsync(path, body, Ct)).StatusCode);
+        var denied = await AssertProblemAsync(await PostStatementAsync(http, path, body, arToken, company),
+            HttpStatusCode.Forbidden);
+        Assert.Equal("COMMON.PERMISSION.DENIED", denied.GetProperty("errorCode").GetString());
+        var invalid = await AssertProblemAsync(await PostStatementAsync(http, path,
+            new { supplierId = 0, from = "2026-12-01", through = "2026-12-31" }, apToken, company),
+            HttpStatusCode.BadRequest);
+        Assert.True(invalid.GetProperty("errors").TryGetProperty("supplierId", out _));
+        var missing = await AssertProblemAsync(await PostStatementAsync(http, path,
+            new { supplierId = supplierId + 100000, from = "2026-12-01", through = "2026-12-31" }, apToken, company),
+            HttpStatusCode.NotFound);
+        Assert.Equal("FI.STATEMENT.SUPPLIER_NOT_FOUND", missing.GetProperty("errorCode").GetString());
+
+        var captured = await PostStatementAsync(http, path, body, apToken, company);
+        Assert.Equal(HttpStatusCode.OK, captured.StatusCode);
+        var page = await captured.Content.ReadFromJsonAsync<JsonElement>(Ct);
+        var id = page.GetProperty("manifestId").GetInt64();
+        Assert.Equal(100m, page.GetProperty("closing").GetDecimal());
+        Assert.Equal(100m, page.GetProperty("charges").GetDecimal());
+        Assert.Equal(0m, page.GetProperty("allocations").GetDecimal());
+        var line = Assert.Single(page.GetProperty("lines").EnumerateArray());
+        Assert.Equal("Charge", line.GetProperty("movementKind").GetString());
+        Assert.Equal("PUR", line.GetProperty("sourceModule").GetString());
+        Assert.Equal(9101, line.GetProperty("sourceId").GetInt64());
+
+        var reread = await ReadAsync(http,
+            $"{path}/{id}?supplierId={supplierId}&from=2026-12-01&through=2026-12-31", apToken, company);
+        Assert.Equal(100m, reread.GetProperty("closing").GetDecimal());
+        Assert.Equal(1, reread.GetProperty("totalLines").GetInt32());
+        var otherActor = await AssertProblemAsync(await SendAsync(http,
+            $"{path}/{id}?supplierId={supplierId}&from=2026-12-01&through=2026-12-31", arToken, company),
+            HttpStatusCode.Forbidden);
+        Assert.Equal("COMMON.PERMISSION.DENIED", otherActor.GetProperty("errorCode").GetString());
+        await using var verify = new MyErpDbContext(
+            new DbContextOptionsBuilder<MyErpDbContext>().UseMyErpSqlServer(database.ConnectionString).Options,
+            [new FiStatementManifestDbModel()], new FixedCompany(company));
+        var saved = await verify.Set<FiStatementManifestRecord>().AsNoTracking()
+            .Where(x => x.CompanyId == company).ToArrayAsync(Ct);
+        Assert.Equal(FiStatementPartnerKind.Supplier, Assert.Single(saved).PartnerKind);
+    }
+
     private async Task<long> NewCompanyAsync()
     {
         await using var scope = factory.Services.CreateAsyncScope();
