@@ -30,6 +30,7 @@ namespace MyERP.IntegrationTests;
 public sealed class BiInventoryFlowReportHttpTests(TestDatabase database) : IAsyncLifetime
 {
     private const string BiView = "BI.INVENTORY_REPORT.VIEW";
+    private const string BiExport = "BI.INVENTORY_REPORT.EXPORT";
     private const string BiDetail = "/api/v1/bi/reports/inventory-flow-detail";
     private const string BiBalance = "/api/v1/bi/reports/inventory-balance";
     private const string BiSummary = "/api/v1/bi/reports/inventory-flow-summary";
@@ -161,6 +162,113 @@ public sealed class BiInventoryFlowReportHttpTests(TestDatabase database) : IAsy
             HttpStatusCode.BadRequest, "COMMON.REQUEST.VALIDATION_FAILED");
     }
 
+    /// <summary>
+    /// WU-BI-002c6c（BI-INV-EXP-006／009，ADR-269）：匯出以畫面的 sourceSetToken 逐頁讀完同一 INV 保存集合——
+    /// 畫面後才過帳的異動不入檔、不另建 manifest；三語、無合計列；缺 EXPORT 403、匿名 401、改每頁筆數 400。
+    /// </summary>
+    [Fact]
+    public async Task BI_INV_EXP_009_ExportWritesTheViewedInvSetOnlyAndNeedsTheExportGrant()
+    {
+        var company = await NewCompanyAsync("BI INV export");
+        using var http = factory.CreateClient();
+        var (fullId, fullToken) = await CreateUserAsync(http);
+        var (viewId, viewToken) = await CreateUserAsync(http);
+        var (otherId, otherToken) = await CreateUserAsync(http);
+        await GrantAsync(fullId, company, DataScope.Company, BiView, BiExport, InventoryPermissions.ReportView);
+        await GrantAsync(viewId, company, DataScope.Company, BiView, InventoryPermissions.ReportView);
+        await GrantAsync(otherId, company, DataScope.Company, BiView, BiExport, InventoryPermissions.ReportView);
+
+        long x, warehouse, a, b;
+        await using (var db = Context(company))
+        {
+            var unit = await new UomService(db).CreateAsync("U" + company, "Unit", 0, Ct);
+            x = (await new ItemService(db).CreateAsync("X" + company, "Item X", null, unit.Id, null, null, Ct)).Id;
+            warehouse = (await new WarehouseService(db).CreateAsync("W" + company, "Warehouse", null, null, null, Ct)).Id;
+            a = (await new StorageLocationService(db).CreateAsync(warehouse, "A" + company, "A", Ct)).Id;
+            b = (await new StorageLocationService(db).CreateAsync(warehouse, "B" + company, "B", Ct)).Id;
+            await PostAsync(db, "OPENING_STOCK", 1, Day.AddDays(-1), (StockDirection.In, x, warehouse, a, 5m));
+            await PostAsync(db, "TRANSFER", 2, Day,
+                (StockDirection.Out, x, warehouse, a, 2m), (StockDirection.In, x, warehouse, b, 2m));
+            await PostAsync(db, "BI_RECEIPT", 3, Day, (StockDirection.In, x, warehouse, a, 1.25m));
+        }
+
+        var path = "?from=2028-02-29&through=2028-02-29&pageSize=1";
+        var viewed = await ReadAsync(http, BiDetail + path, fullToken, company);
+        Assert.Equal(3, viewed.GetProperty("totalCount").GetInt32());
+        var set = Uri.EscapeDataString(viewed.GetProperty("sourceSetToken").GetString()!);
+        await using (var db = Context(company))
+            await PostAsync(db, "OTHER_RECEIPT", 4, Day, (StockDirection.In, x, warehouse, a, 9m));
+        var manifests = await ManifestCountAsync(company);
+
+        var detail = await SendAsync(http, $"{BiDetail}/export{path}&sourceSetToken={set}", fullToken, company, "en");
+        Assert.True(detail.StatusCode == HttpStatusCode.OK, await detail.Content.ReadAsStringAsync(Ct));
+        Assert.Equal("text/csv", detail.Content.Headers.ContentType!.MediaType);
+        Assert.Contains("inventory-flow-detail-20280229-20280229.csv",
+            detail.Content.Headers.ContentDisposition!.ToString());
+        var bytes = await detail.Content.ReadAsByteArrayAsync(Ct);
+        Assert.Equal([0xEF, 0xBB, 0xBF], bytes[..3]);
+        var lines = Lines(bytes);
+        Assert.Equal("Source type,Movement ID,Source ID,Source line no,Direction,Item ID,Warehouse ID,Location ID,"
+            + "Quantity,Business date,Posted at", lines[0]);
+        Assert.Equal(4, lines.Length); // header + 3 viewed movements; the later OTHER_RECEIPT is absent
+        Assert.Equal(2, lines.Count(l => l.StartsWith("Stock transfer,", StringComparison.Ordinal)));
+        Assert.Contains(lines.Select(TrimZeros), l => l.StartsWith("BI_RECEIPT,", StringComparison.Ordinal)
+            && l.Contains($",In,{x},{warehouse},{a},1.25,2028-02-29,", StringComparison.Ordinal));
+        Assert.DoesNotContain(lines, l => l.StartsWith("Other receipt", StringComparison.Ordinal));
+        Assert.Equal("3", detail.Headers.GetValues("X-Export-Row-Count").Single());
+
+        var balance = await SendAsync(http, $"{BiBalance}/export{path}&sourceSetToken={set}", fullToken, company);
+        Assert.Equal(HttpStatusCode.OK, balance.StatusCode);
+        var balanceLines = Lines(await balance.Content.ReadAsByteArrayAsync(Ct));
+        Assert.Equal("物料 ID,倉庫 ID,儲位 ID,期初數量,入庫數量,出庫數量,期末數量,負結存", balanceLines[0]);
+        Assert.Equal(3, balanceLines.Length); // no total row
+        Assert.Contains($"{x},{warehouse},{a},5,1.25,2,4.25,否", balanceLines.Select(TrimZeros));
+        Assert.Contains($"{x},{warehouse},{b},0,2,0,2,否", balanceLines.Select(TrimZeros));
+
+        var summary = await SendAsync(http, $"{BiSummary}/export{path}&sourceSetToken={set}", fullToken, company,
+            "zh-CN");
+        Assert.Equal(HttpStatusCode.OK, summary.StatusCode);
+        var summaryLines = Lines(await summary.Content.ReadAsByteArrayAsync(Ct));
+        Assert.Equal("物料 ID,仓库 ID,储位 ID,方向,异动笔数,数量", summaryLines[0]);
+        Assert.Equal(3, summaryLines.Skip(1).Sum(l => int.Parse(l.Split(',')[4], CultureInfo.InvariantCulture)));
+        Assert.Contains(summaryLines, l => TrimZeros(l) == $"{x},{warehouse},{a},出库,1,2");
+
+        // Export reopened the saved set only: no new capture.
+        Assert.Equal(manifests, await ManifestCountAsync(company));
+
+        foreach (var route in new[] { BiDetail, BiBalance, BiSummary })
+        {
+            var export = $"{route}/export{path}&sourceSetToken={set}";
+            Assert.Equal(HttpStatusCode.Unauthorized, (await http.GetAsync(export, Ct)).StatusCode);
+            await AssertProblemAsync(await SendAsync(http, export, viewToken, company),
+                HttpStatusCode.Forbidden, "COMMON.PERMISSION.DENIED");
+            await AssertProblemAsync(await SendAsync(http, export, otherToken, company),
+                HttpStatusCode.BadRequest, "COMMON.REQUEST.VALIDATION_FAILED");
+            await AssertProblemAsync(await SendAsync(http,
+                    $"{route}/export?from=2028-02-29&through=2028-02-29&pageSize=2&sourceSetToken={set}", fullToken,
+                    company), HttpStatusCode.BadRequest, "COMMON.REQUEST.VALIDATION_FAILED");
+            await AssertProblemAsync(await SendAsync(http, $"{route}/export{path}", fullToken, company),
+                HttpStatusCode.BadRequest, "COMMON.REQUEST.VALIDATION_FAILED");
+        }
+    }
+
+    private static string[] Lines(byte[] bytes) =>
+        System.Text.Encoding.UTF8.GetString(bytes).TrimStart('﻿')
+            .Split("\r\n", StringSplitOptions.RemoveEmptyEntries);
+
+    /// <summary>SQL decimal(19,6) round-trips with trailing zeros (2.000000); compare quantities by value text.</summary>
+    private static string TrimZeros(string line) => string.Join(',', line.Split(',').Select(c =>
+        c.Contains('.', StringComparison.Ordinal) && decimal.TryParse(c, NumberStyles.Number, CultureInfo.InvariantCulture, out var d)
+            ? d.ToString("G29", CultureInfo.InvariantCulture)
+            : c));
+
+    private async Task<int> ManifestCountAsync(long company)
+    {
+        await using var db = Context(company);
+        return await db.Database.SqlQuery<int>(
+            $"SELECT COUNT(*) AS Value FROM dbo.inv_report_manifest WHERE company_id = {company}").SingleAsync(Ct);
+    }
+
     private static async Task<List<JsonElement>> AllPagesAsync(HttpClient http, string route, string path,
         JsonElement first, string token, long company)
     {
@@ -244,10 +352,12 @@ public sealed class BiInventoryFlowReportHttpTests(TestDatabase database) : IAsy
              new StockMovementDbModel(), new InventoryReportManifestDbModel()], company);
     }
 
-    private static Task<HttpResponseMessage> SendAsync(HttpClient client, string path, string token, long companyId)
+    private static Task<HttpResponseMessage> SendAsync(HttpClient client, string path, string token, long companyId,
+        string? language = null)
     {
         var request = new HttpRequestMessage(HttpMethod.Get, path);
         request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
+        if (language is not null) request.Headers.AcceptLanguage.ParseAdd(language);
         request.Headers.Add("X-Company-Id", companyId.ToString(CultureInfo.InvariantCulture));
         return client.SendAsync(request, Ct);
     }

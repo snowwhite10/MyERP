@@ -4,9 +4,9 @@
     "status":  "IN_PROGRESS",
     "phase":  "P1",
     "currentModule":  "FI",
-    "currentWorkUnit":  "WU-BI-002c6c",
-    "lastCompletedWorkUnit":  "WU-BI-002c6b",
-    "nextAction":  "第一期衝刺：按 backlog 收窄表次序。次序 4 進行中：WU-BI-002c 已按 ADR-265 拆為 c4～c7；c4、c5、c6a（ADR-267 採購匯出）與 c6b（ADR-268 銷售三報表凍結 CSV 匯出，2026-12-11T01:48:19+08:00）已完成。下一項 WU-BI-002c6c：庫存明細／結存／匯總凍結 CSV 匯出，照 c6a/c6b 模式（ReportingInventoryReportsController 新增 *Export 動作、Application/FrozenReportExport.CollectAsync、新增 InventoryReportCsv 三語）新增 BI.INVENTORY_REPORT.EXPORT，數量為基本單位、無金額合計（檔尾合計列只取 INV owner 已給的全集合計，沒有就不寫），先寫 BiInventoryReportExportTests 單元紅燈與 test-plan BI-INV-EXP 情境（含 BI-INV-FREEZE-008），再加真實 SQL／HTTP 測試（INV token 同樣綁定每頁筆數）。之後 c7 頁面 QA（SD 匯總頁須待次序 6）；次序 6 修好 SD currency GROUP BY 後補 BI-SD-EXP-012 匯總匯出真實驗收。009a2 延後邊界驗證不得單獨挑驗。WU-DOC-FIX-UISPEC（隔離 DocGen 9 項既有 Error）在次序 9 前或合併 main 前處理。合併 main 仍被既有後端全量 8 項失敗阻擋（BI SD 七項同一根因：sal_report_movement_row.currency 缺 GROUP BY；FI_STMT_024，屬次序 6）；修好且全量通過、DocGen 0 Error 後才合併並刪分支。",
+    "currentWorkUnit":  "WU-BI-002c7",
+    "lastCompletedWorkUnit":  "WU-BI-002c6c",
+    "nextAction":  "第一期衝刺：按 backlog 收窄表次序。次序 4 進行中：WU-BI-002c 已按 ADR-265 拆為 c4～c7；c4、c5、c6a（ADR-267 採購）、c6b（ADR-268 銷售）與 c6c（ADR-269 庫存三報表凍結 CSV 匯出，2026-12-11T01:58:53+08:00）已完成，三來源匯出 API 全部可用。下一項 WU-BI-002c7：採購／銷售／庫存報表前端頁面（篩選、分頁續讀、sourceSetToken 跨視圖切換、匯出按鈕把畫面 query＋sourceSetToken 原樣送到 */export、409 提示重查、422 EXPORT_TOO_LARGE／SOURCE_INCONSISTENT 提示、六狀態、三語亮暗、庫存頁以 MD 查名稱顯示 ID），先用 myerp-ux-review 與 web-design-guidelines；預計超過 90 分鐘，第一步先按來源拆為 c7a PUR／c7b SD（匯總頁待次序 6）／c7c INV 並更新 backlog，再做 c7a。次序 6 修好 SD currency GROUP BY 後補 BI-SD-EXP-012 匯總匯出真實驗收。009a2 延後邊界驗證不得單獨挑驗。WU-DOC-FIX-UISPEC（隔離 DocGen 9 項既有 Error）在次序 9 前或合併 main 前處理。合併 main 仍被既有後端全量 8 項失敗阻擋（BI SD 七項同一根因：sal_report_movement_row.currency 缺 GROUP BY；FI_STMT_024，屬次序 6）；修好且全量通過、DocGen 0 Error 後才合併並刪分支。",
     "modules":  {
                     "SYS":  "DONE",
                     "MD":  "DONE",
@@ -26,7 +26,7 @@
                 },
     "idCounters":  {
                        "REQ_DS43":  243,
-                       "ADR":  268,
+                       "ADR":  269,
                        "nextSrsModuleNo":  17
                    },
     "workUnitAttempts":  {
@@ -118,7 +118,8 @@
                              "WU-BI-002c4":  0,
                              "WU-BI-002c5":  0,
                              "WU-BI-002c6a":  0,
-                             "WU-BI-002c6b":  0
+                             "WU-BI-002c6b":  0,
+                             "WU-BI-002c6c":  0
                          },
     "blockedWorkUnits":  [
                              "WU-P0-015",
@@ -426,5 +427,5 @@
                      "consecutiveRoundsWithoutIdea":  0
                  },
     "lastSuccessfulPush":  "2026-12-11T01:48:51+08:00",
-    "updatedAt":  "2026-12-11T01:48:51+08:00"
+    "updatedAt":  "2026-12-11T01:59:55+08:00"
 }

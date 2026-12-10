@@ -239,7 +239,7 @@ Traceability: BR-BI-009 → BI-FIN-021,023–28,030–31; BR-BI-010 → BI-FIN-0
 | BI-INV-FREEZE-005 | Permission | Current owner VIEW, BI VIEW, data scope and cross-company authority are checked before every HTTP page. | I,E | REQ_F4117.4.1, REQ_F4117.4.2, REQ_F4117.4.3 | I DONE (INV owner) 2026-12-10 WU-BI-002b2 `BI_INV_FREEZE_005`: every first, continued and source-set request rechecks `INV.REPORT.VIEW`, company data scope and company membership (ADR-263). BI VIEW belongs to the 002c facade. BI facade I DONE 2026-12-11 WU-BI-002c4 (ADR-265): `BiInventoryFlowReportHttpTests` real SQL/HTTP 1/1 (red 404 then green): three BI routes 401 anonymous, 403 BI-only / INV-only / Branch scope, 403 other company, 400 before capture with no manifest saved; BI rows equal INV rows from the BI-issued sourceSetToken; backdated commit excluded; BI revoked between pages 403 and cursor 400 at INV; unit `BiInventoryFlowReportFacadeTests` 5/5 (dual permission, whole query delegated, statuses documented). E (UI) pending 002c7. |
 | BI-INV-FREEZE-006 | Relation | Inactive or soft-deleted MD references retain historical IDs; missing original movement reference yields incomplete result. | I | REQ_F4117.4.1, REQ_F4117.4.2 | DONE 2026-12-11 WU-BI-002b3 `BI_INV_FREEZE_004_006` real SQL/HTTP (ADR-264): after deactivating item X and soft-deleting item Y, totals and item IDs are unchanged and the balance keeps Y's 3.5 closing. Saved rows without source type, source ID, line number, item, warehouse, valid location or movement ID → 422 `INV.REPORT.SOURCE_INCOMPLETE` (red before the fix: an out-of-filter row returned 200). |
 | BI-INV-FREEZE-007 | Error | 400/409/422/500 and timeout have named user-facing results and no false success. | I,E | REQ_F4117.4.1, REQ_F4117.4.2, REQ_F4117.4.3 | I PARTIAL 2026-12-10 WU-BI-002b2: named 400 `COMMON.REQUEST.VALIDATION_FAILED`, 403 `COMMON.PERMISSION.DENIED`, 409 `INV.REPORT.MANIFEST_EXPIRED`, 422 `INV.REPORT.SOURCE_INCOMPLETE`, all with traceId; Swagger lists 400/401/403/409/422/500. UI outcomes and timeout in 002c. BI facade I 2026-12-11 WU-BI-002c4: BI routes pass through owner 400 `COMMON.REQUEST.VALIDATION_FAILED` and 409 `INV.REPORT.MANIFEST_EXPIRED` with traceId; owner exception propagates with no fallback rows (unit). UI named states pending 002c7. |
-| BI-INV-FREEZE-008 | File | Export is not part of this internal source contract; frozen export and oversized output are tested in 002c. Import is not applicable because reports have no upload. | I,E | REQ_F4117.4.1, REQ_F4117.4.2, REQ_F4117.4.3 | Deferred to 002c6 (ADR-265 split) / N/A import |
+| BI-INV-FREEZE-008 | File | Export is not part of this internal source contract; frozen export and oversized output are tested in 002c. Import is not applicable because reports have no upload. | I,E | REQ_F4117.4.1, REQ_F4117.4.2, REQ_F4117.4.3 | API DONE 2026-12-11T01:58:53+08:00 WU-BI-002c6c (ADR-269, BI-INV-EXP-001–009: frozen set, no new capture, 10,000-row 422, inconsistent pages 422, three languages, formula-safe) / UI download 002c7 / N/A import |
 
 Traceability: 7.1.1–4 → BI-OPS-001–2,007–21; 7.2.1–4 → 003–4,007–21; 7.3.1–5 → 005,007–21; 7.4.1–3 → 006–21. Source-specific integration and E2E cases are split into later implementation work units; this design has no executable product test.
 
@@ -550,3 +550,23 @@ Traceability: REQ_F4117.1.2–4 → BR-BI-037 → BI-PUR-EXP-001–011; BI-OPS-0
 | BI-SD-EXP-012 | Normal (real) | Summary export content against real SQL. | I | TODO after sprint order 6 |
 
 Traceability: REQ_F4117.2.2–4 → BR-BI-037, BR-BI-038 → BI-SD-EXP-001–012; BI-OPS-018 SD part done (INV c6c).
+
+## WU-BI-002c6c inventory report frozen CSV export (REQ_F4117.4.1–3, ADR-269)
+
+| ID | Category | Scenario | Layer | Result |
+|---|---|---|---|---|
+| BI-INV-EXP-001 | Normal | Detail export follows nextToken across two pages in owner order; source types translated (transfer both legs), unknown `=CMD` type formula-safe, blank location, local posted time; headers, filename, row count. | U | PASS `BiInventoryReportExportTests` |
+| BI-INV-EXP-002 | Normal | Balance (zh-Hant default, negative closing 是/否, blank location) and summary (zh-CN → zh-Hans, 入库/出库, 0.000001 quantity kept); no total row. | U | PASS |
+| BI-INV-EXP-003 | Boundary | Missing/blank sourceSetToken, continuationToken or page 3 → 400 on all three routes, no owner read. | U,I | PASS |
+| BI-INV-EXP-004 | Boundary | 10,001 rows → 422 `BI.REPORT.EXPORT_TOO_LARGE` after one read, no byte (500-read cap is shared code, BI-PUR-EXP-004). | U | PASS |
+| BI-INV-EXP-005 | Duplicate/conflict | Second page with changed source-row/opening/inbound/negative count, total count, source set, through date or page number, a short page or extra continuation → 422 `BI.REPORT.SOURCE_INCONSISTENT`; balance and summary pages checked the same way. | U | PASS (10 + 2 cases) |
+| BI-INV-EXP-006 | Permission | Each action carries BI VIEW + BI EXPORT + INV VIEW and documents 200/400/401/403/409/422/500; permission registered. Real HTTP: anonymous 401, no EXPORT 403 (all three routes), another actor's set 400, changed page size 400. | U,I | PASS |
+| BI-INV-EXP-007 | Partial result | Empty set in zh-TW: zh-Hant header only, row count 0. | U | PASS |
+| BI-INV-EXP-008 | File | Three languages: distinct formula-safe titles per view; eleven source types distinct and translated; directions and yes/no distinct; unknown codes formula-safe. | U | PASS |
+| BI-INV-EXP-009 | Normal/read-only | Real SQL/HTTP: view detail at pageSize 1, post another movement, export in en → BOM, text/csv, 3 rows (not 4), both transfer legs, unknown source code kept; balance zh-Hant 2 rows (A 5+1.25−2=4.25, B 2) with no total row; summary zh-Hans counts sum to 3; no new `inv_report_manifest` row. | I | PASS `BI_INV_EXP_009` |
+| BI-INV-EXP-010 | State/relation | Opening, status/date inclusion and historical MD IDs are INV-owned (BI-INV-FREEZE-001/004/006); export copies saved rows. | - | N/A (owner-covered) |
+| BI-INV-EXP-011 | Error/UI | 409 expiry, network failure, translated UI outcomes, ID → name display. | E | TODO 002c7 |
+
+BI-INV-FREEZE-008: API export DONE 2026-12-11T01:58:53+08:00 (BI-INV-EXP-001–009); import N/A; UI part in 002c7.
+
+Traceability: REQ_F4117.4.1–3 → BR-BI-037, BR-BI-039 → BI-INV-EXP-001–011; BI-OPS-018 PUR/SD/INV API parts done (UI 002c7).

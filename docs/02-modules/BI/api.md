@@ -166,3 +166,13 @@ Query: the viewed `from`, `through`, `supplierId`, `materialId`, `pageSize` and 
 | GET | `/api/v1/bi/reports/sales-by-client/export` | same | `ReadSummaryByClientAsync` |
 
 Query: the viewed `from`, `through`, `customerId`, `itemId`, `pageSize` and the viewed `sourceSetToken` (required); `continuationToken` or `page` other than 1 returns 400. Response headers as purchase export (BOM, `Content-Disposition` `<view>-<yyyyMMdd>-<yyyyMMdd>.csv`, `Content-Language`, `X-Export-Row-Count`). Columns: detail 14 (source type, document no/ID, business date, line no, customer code/name, item code/name, quantity, currency, original net/tax/gross; outbound amounts blank), then ordered/returned/invoiced total rows per currency; by product 20 (3 identity, 4 line counts, 4 quantities, 9 amounts); by client 16 (3 identity, 4 counts, 9 amounts), then one total row per currency. Errors: 400, 401, 403, 409 `SAL.REPORT.MANIFEST_EXPIRED`/`MANIFEST_CORRUPT`, 422 `BI.REPORT.EXPORT_TOO_LARGE` / `BI.REPORT.SOURCE_INCONSISTENT` (no file).
+
+## WU-BI-002c6c implemented inventory report frozen CSV export (2026-12-11T01:58:53+08:00, ADR-269)
+
+| Method | Route | Permissions (all, every owner read) | Owner calls |
+|---|---|---|---|
+| GET | `/api/v1/bi/reports/inventory-flow-detail/export` | `BI.INVENTORY_REPORT.VIEW` + `BI.INVENTORY_REPORT.EXPORT` + `INV.REPORT.VIEW` | `IInventoryFlowReportSource.ReadDetailAsync` with `sourceSetToken`, then each `nextToken` |
+| GET | `/api/v1/bi/reports/inventory-balance/export` | same | `ReadBalanceAsync` |
+| GET | `/api/v1/bi/reports/inventory-flow-summary/export` | same | `ReadSummaryAsync` |
+
+Query: the viewed `from`, `through`, `itemId`, `warehouseId`, `locationId`, `pageSize` and the viewed `sourceSetToken` (required); `continuationToken` or `page` other than 1 returns 400. Response headers as purchase export (BOM, `Content-Disposition` `<view>-<yyyyMMdd>-<yyyyMMdd>.csv`, `Content-Language`, `X-Export-Row-Count`). Columns: detail 11 (source type, movement ID, source ID, source line no, direction, item/warehouse/location ID, base-unit quantity, business date, posted at), balance 8 (three IDs, opening/inbound/outbound/closing quantity, negative closing), summary 6 (three IDs, direction, movement count, quantity). No total row. Errors: 400, 401, 403, 409 `INV.REPORT.MANIFEST_EXPIRED`, 422 `INV.REPORT.SOURCE_INCOMPLETE` / `BI.REPORT.EXPORT_TOO_LARGE` / `BI.REPORT.SOURCE_INCONSISTENT` (no file).

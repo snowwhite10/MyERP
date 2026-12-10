@@ -407,3 +407,12 @@ The web interface review found no new P1/P2 issue in the reviewed states. The da
 | Design: SD totals have three amount triples but detail has one amount column set. | SD reports ordered, returned and invoiced totals per currency. | Detail writes three labelled total rows per currency; summaries one nine-amount row. Zero rows are kept so every currency shows all three. | Every owner total appears once; BI does no arithmetic (unit 001/002). |
 | Review: fingerprint first drafted with only ordered amounts would miss a changed return or invoice total. | Copying the PUR fingerprint shape. | Fingerprint includes all four line counts and all nine amounts per currency. | Unit cases "changed invoiced total" and "changed delivery count" give 422. |
 | Review: Swagger 409 text did not name the SD error codes. | Generic wording. | Named `SAL.REPORT.MANIFEST_EXPIRED` / `MANIFEST_CORRUPT`. | API docs match the owner's codes. |
+
+## 2026-12-11T01:58:53+08:00 WU-BI-002c6c inventory report frozen export (ADR-269)
+
+| Finding | Cause | Change | Effect |
+|---|---|---|---|
+| Design: INV full-set totals are counts only. | Items have different base units, so INV does not sum quantities. | No total row; all seven counts go into the page fingerprint instead. | BI does no arithmetic; a changed count on any page gives 422 (unit 005). |
+| Review: the c6b controller built an `ExportHead` record from each page; INV pages already carry dates and totals. | Copied shape. | INV `CollectAsync` keeps the first owner page as head and derives the fingerprint from it. | Less code; same consistency checks. |
+| Test: real SQL quantities come back with scale 6 (`2.000000`). | `decimal(19,6)` round-trip keeps scale. | Real HTTP test compares quantity cells by value; file keeps the owner's value text. | No false failure; no BI rounding. |
+| Test: INV posting rejects `=` in a source type. | Owner validation. | Real test uses an unknown plain code; formula-safe unknown type is covered by unit 001/008. | Both paths covered. |
