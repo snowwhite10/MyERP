@@ -15,6 +15,7 @@
     "salesSources": "Sales receivable sources",
     "collectionSettlements": "Collection settlements",
     "purchaseSources": "Purchase payable sources",
+    "otherCollections": "Other collections",
     "otherPayments": "Other payments",
     "purchasePayments": "Purchase payments",
     "paymentSettlements": "Payment write-offs",

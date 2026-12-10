@@ -14,6 +14,8 @@ export const FI_ROUTES: Routes = [
     loadComponent: () => import('./collection-receipt-form').then(m => m.CollectionReceiptForm) },
   { path: 'sales-collections/:id/edit', canActivate: [permissionGuard('AR.COLLECTION.EDIT')], canDeactivate: [unsavedChangesGuard],
     loadComponent: () => import('./collection-receipt-form').then(m => m.CollectionReceiptForm) },
+  { path: 'other-collections', canActivate: [permissionGuard('AR.OTHER_COLLECTION.VIEW')],
+    loadComponent: () => import('./other-collection-page').then(m => m.OtherCollectionPage) },
   { path: 'collection-settlements', canActivate: [permissionGuard('AR.SETTLEMENT.VIEW')],
     loadComponent: () => import('./collection-settlement-page').then(m => m.CollectionSettlementPage) },
   { path: 'collection-settlements/new', canActivate: [permissionGuard('AR.SETTLEMENT.CREATE')], canDeactivate: [unsavedChangesGuard],

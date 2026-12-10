@@ -15,6 +15,7 @@
     "salesSources": "销售应收来源",
     "collectionSettlements": "收款核销",
     "purchaseSources": "采购应付来源",
+    "otherCollections": "其他收款",
     "otherPayments": "其他付款",
     "purchasePayments": "采购付款",
     "paymentSettlements": "付款核销",

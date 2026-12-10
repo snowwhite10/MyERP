@@ -16,7 +16,7 @@
 | 次序 | 目標日期 | 工作單元 | 內容 |
 |---|---|---|---|
 | 1 | 12/11 | WU-FI-006a2、006a3、006a4（a～d）、WU-FI-010a2p、006b（b1～b3）、006c | **採購付款、付款核銷**（010a2p 在 006a4 過帳交付後立即接線） |
-| 2 | 12/13 | WU-FI-007a2、007a3、007a4、WU-FI-010a2o2、007b、007c | **其他收款**（010a2o2 已併入 007a4 完成；007b1、007b2a、007b2b 已完成，007b 父項結清；剩 007c） |
+| 2 | 12/13 | WU-FI-007a2、007a3、007a4、WU-FI-010a2o2、007b、007c | **其他收款**（010a2o2 已併入 007a4 完成；007b 父項結清；007c 拆 c1～c5，c1 列表已完成） |
 | 3 | 12/15 | WU-FI-009a3、009b | **客戶／供應商對帳單**，FI 第一期部分完成 |
 | 4 | 12/18 | WU-BI-002b、002b1、002b2、002b3、002c | **採購、銷售、倉存報表** |
 | 5 | 12/21 | WU-BI-001a、001b、001c | **應收／應付明細、其他收支明細** |
@@ -348,7 +348,12 @@
 | WU-FI-007b2 | FI/AR/GL | 其他收款 HTTP：`OtherCollectionsController`（`/api/v1/ar/other-collections` 列表／明細／建立／修改／刪除／送審／撤回）＋`OtherCollectionQueryService`、收入類別對照維護 API（`GL.OTHER_COLLECTION_MAP.VIEW/EDIT`、`/api/v1/gl/other-collection-account-map`）、Swagger、真實 HTTP | P1 | DONE（007b2a／007b2b；父項不計） | 007b1 | 2026-12-10 依 nextAction 的 90 分鐘門檻與 008b3 先例拆為 b2a（單據 API）與 b2b（對照 API）。 |
 | WU-FI-007b2a | FI/AR | 其他收款單據 HTTP：`OtherCollectionsController`（`/api/v1/ar/other-collections` 列表／明細／建立／修改／刪除／送審／撤回）＋`OtherCollectionQueryService`（狀態／類別／資金帳戶／日期／關鍵字篩選、單一排序、分頁、MD 標籤、已過帳傳票）、Swagger、401/403/404/400/409/422 traceId | P1 | DONE | 007b1 | 仿 008b3a；`OtherCollectionDocumentStatus` 改以名稱序列化；FI-OC-HTTP-001～009 真實 SQL／HTTP／SYS 先紅 9/9 後綠 9/9。 |
 | WU-FI-007b2b | FI/GL | 其他收款收入類別對照維護 API：`GL.OTHER_COLLECTION_MAP.VIEW/EDIT` 權限登錄與角色、`/api/v1/gl/other-collection-account-map`（列表含 MD 類別／科目標籤、單列新增／版本修改，拒絕 AR 控制／未分配收款清算／非 Revenue 科目與費用類別）、Swagger、真實 HTTP 先紅（FI-OC-MAP-HTTP-*） | P1 | DONE | 007b2a | 2026-12-10：FI-OC-MAP-HTTP-001～006 真實 HTTP／SQL 先紅 6/6 後綠 6/6、FI-GL-USAGE-010；`FinanceAccountUsage` 補其他收款收入對照（MD 刪除保護）；OtherCollectionHttpTests 改經 API 建對照。 |
-| WU-FI-007c | FI/AR | 其他收款三語亮暗列表／表單、錯誤及 Playwright 截圖 QA | P1 | TODO | 007b | 介面 4.4.1.6.4～6；實作時分配 REQ_IO_A，畫面與保存 GL/AR 雙斷言。 |
+| WU-FI-007c | FI/AR | 其他收款三語亮暗列表／表單、錯誤及 Playwright 截圖 QA | P1 | SPLIT | 007b | 2026-12-10 依 90 分鐘邊界仿 008c1～c5 拆為 007c1～c5；父項不計。介面 4.4.1.6.4～6（6.4 列表、6.5 建立、6.6 修改）。 |
+| WU-FI-007c1 | FI/AR | 其他收款前端 API 服務＋唯讀列表（6.4）：分頁／篩選、非 AR 收入提示、收入類別對照狀態、三語亮暗與錯誤空狀態 | P1 | DONE | 007b2b | 2026-12-10T10:48:41+08:00：REQ_IO_A6.4.1～8；`OtherCollectionService`、`/ar/other-collections`（AR.OTHER_COLLECTION.VIEW）、財務選單；單元 FI-OC-UI-001～004、006，模擬 E2E FI-OC-UI-101～102 2/2，14 張三語亮暗截圖已審（P3 重試鈕寬度、類別欄寬已修）；建立／修改與單據動作留 c2。 |
+| WU-FI-007c2 | FI/AR | 其他收款建立／修改及明細（6.5／6.6），送審／撤回／刪除；仿 008c2 金額十進位文字、409 保留輸入、欄位錯誤 | P1 | TODO | 007c1 | 走 myerp-test-scenarios、myerp-ux-review、web-design-guidelines。 |
+| WU-FI-007c3 | FI/GL | 其他收款收入類別對照維護畫面（仿 6.32 其他付款費用科目對照，用 007b2b API；GL.OTHER_COLLECTION_MAP.VIEW/EDIT） | P1 | TODO | 007c2 | 列表內嵌或獨立頁依 008c2 先例。 |
+| WU-FI-007c4 | FI/AR/GL | 其他收款 Playwright 真實 API／SQL 斷言（畫面＋SQL：借資金科目／貸收入、無 AR 應收／分配、409、422 缺對照、viewer 403）及三語亮暗截圖 UX QA | P1 | TODO | 007c3 | 仿 008c3＋008c4。 |
+| WU-FI-007c5 | FI/AR | 其他收款列表篩選／頁碼／排序寫入 URL 並還原；單號連結 `collection=<id>` 深連結 | P3 | TODO | 007c4 | 仿 008c5／008c6；web-design-guidelines 發現 URL 狀態留此項。 |
 | WU-FI-008d | FI/AP/GL | 定義其他付款的非應付費用來源、收支類別、GL 過帳與 AP 邊界及完整情境 | P1 | DONE | 004d、006d 設計基線；SQL 驗收仍 BLOCKED | REQ_F4116.4.1～6、BR-FI-059～066、FI-AP-OTHER-001～020；純設計，無表、端點或產品驗收。 |
 | WU-FI-008a | FI/AP/GL | 其他付款真實 SQL 紅燈、來源與費用類別快照 migration、原子 GL 過帳與冪等 | P1 | DONE（子項全部完成，2026-11-27 結案） | 008d、004a、SQL 服務 | 仿 007a 依單輪 90 分鐘邊界拆 008a1 Draft schema、008a2 Posted 來源／費用類別快照與對照表 schema、008a3 Draft 服務、008a4 原子過帳／競態；父項不計。 |
 | WU-FI-008a1 | FI/AP | 其他付款 Draft `ap_other_payment_doc` 模型、映射與 migration；真實 SQL 驗 schema、約束及帶資料 Down／Up | P1 | DONE | 008d | 2026-11-27T18:59:33+08:00：REQ_DS43.219、custom_fields＋ISJSON、`Finance_OtherPaymentDocument` migration；架構先紅 CS0246 後綠 5/5，守衛 PASS 9.87 GiB，真實 SQL 9/9，正式 myerp 帶資料 Down／Up 通過，後端全量 4093/4093。 |

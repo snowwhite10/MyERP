@@ -56,6 +56,8 @@ export const MAIN_MENU: readonly MenuItem[] = [
       permission: 'AR.COLLECTION.VIEW', testId: 'layout-menu-fi-sales-collections' },
     { labelKey: 'layout.menu.collectionSettlements', route: '/ar/collection-settlements',
       permission: 'AR.SETTLEMENT.VIEW', testId: 'layout-menu-fi-collection-settlements' },
+    { labelKey: 'layout.menu.otherCollections', route: '/ar/other-collections',
+      permission: 'AR.OTHER_COLLECTION.VIEW', testId: 'layout-menu-fi-other-collections' },
     { labelKey: 'layout.menu.purchaseSources', route: '/ap/purchase-sources',
       permission: 'AP.PURCHASE_SOURCE.VIEW', testId: 'layout-menu-fi-purchase-sources' },
     { labelKey: 'layout.menu.purchasePayments', route: '/ap/purchase-payments',

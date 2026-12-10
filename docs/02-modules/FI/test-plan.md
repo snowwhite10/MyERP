@@ -3326,3 +3326,20 @@ SYS caller 檢查點（2026-12-09T07:22:04+08:00）：送審／撤回入口及�
 | FI-GL-USAGE-010 | Relation/company | `FinanceAccountUsage` reports the mapped account code in use for its company only (same ID in another company's map does not count; parent, prefix and unknown codes not in use); MD `DeleteAsync` throws IN_USE. | I | REQ_F4116.2.7 | Pass: 007b2b I |
 
 `OtherCollectionHttpTests` now creates its MISCINC→4101 map through this API instead of raw SQL. UI and Playwright for the map are WU-FI-007c.
+
+## WU-FI-007c1 other collection list (REQ_F4116.2.1, REQ_F4116.2.7)
+
+`myerp-test-scenarios` 各類別逐一檢查；仿 FI-OP-UI-001～006。
+
+| ID | 類別 | 情境與預期 | 層級 | 需求 | 結果 |
+|---|---|---|---|---|---|
+| FI-OC-UI-001 | 正常／邊界 | 公司授權列表傳送分頁、去空白關鍵字、狀態、含端點日期、排序；19,4 金額 999999999999999.9999 保留完整精度。 | U | REQ_F4116.2.1 | 通過 |
+| FI-OC-UI-002 | 權限／關聯 | 有 GL.OTHER_COLLECTION_MAP.VIEW 才載入收入對照；無權者不發請求，只顯示「請向有科目對照檢視權的人員查詢」，不當作未設定。 | U | REQ_F4116.2.1/.7 | 通過 |
+| FI-OC-UI-003 | 正常／狀態 | 列顯示非 AR 收入提示、MD 類別／資金帳戶標籤、Draft 無傳票（—）、Posted 傳票 #id；缺對照、類別停用、對照科目不可用（非收入科目）各有原因。 | U/E | REQ_F4116.2.1/.7 | 通過：單元＋模擬 E2E；真實資料留 007c4 |
+| FI-OC-UI-004 | 邊界／錯誤 | 反向日期在欄位旁拒絕且不發 API；空列表、搜尋無結果與載入失敗訊息不同；500 含 traceId，可重試；對照讀取失敗顯示「無法讀取」而非缺少。 | U/E | REQ_F4116.2.1 | 通過 |
+| FI-OC-UI-005 | 重複／部分／檔案 | 不適用：此切片只讀，沒有寫入、批次或匯入；409／422 與保存結果由 007c2／c4 驗。 | — | REQ_F4116.2.1 | N/A |
+| FI-OC-UI-006 | 權限／跨公司／資料範圍 | 路由以 AR.OTHER_COLLECTION.VIEW 保護；切換公司清除篩選並從第 1 頁重讀；API 公司隔離由 FI-OC-HTTP 驗證，畫面不繞過。 | U/I | REQ_F4116.2.1 | 通過：單元＋既有 HTTP；viewer 截圖留 007c4 |
+| FI-OC-UI-101 | E2E 正常／三語亮暗 | 模擬 API：列、精確金額、缺對照原因、非 AR 提示三語亮暗截圖；所有請求皆 GET；頁面無水平溢出。 | E | REQ_F4116.2.1/.7 | 通過 |
+| FI-OC-UI-102 | E2E 空／錯誤 | 空、搜尋無結果、反向日期（請求數不變）、500 traceId、重試恢復。 | E | REQ_F4116.2.1 | 通過 |
+
+狀態類（Pending／Rejected 標籤）沿用共用 StatusTag 映射，與 008c1 相同；真實畫面＋SQL 雙斷言屬 007c4。

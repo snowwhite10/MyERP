@@ -4,9 +4,9 @@
     "status":  "IN_PROGRESS",
     "phase":  "P1",
     "currentModule":  "FI",
-    "currentWorkUnit":  "WU-FI-007c",
-    "lastCompletedWorkUnit":  "WU-FI-007b2b",
-    "nextAction":  "第一期衝刺：按 backlog 收窄表次序。007b 父項已結清（007b1、007b2a 單據 HTTP、007b2b 收入類別對照 API /api/v1/gl/other-collection-account-map，GL.OTHER_COLLECTION_MAP.VIEW/EDIT；FI-OC-MAP-HTTP-001～006、FI-GL-USAGE-010），在 feature/fi-purchase-payment-draft（工作目錄停在本分支：main 的 state.json 仍停在 006a4d）。下一項 WU-FI-007c：其他收款三語亮暗畫面＋Playwright QA。先按 90 分鐘門檻仿 008c1～c5 拆分（例：c1 前端 API 服務＋列表頁、c2 表單／明細＋送審撤回、c3 收入類別對照頁（仿其他付款費用類別對照頁，用 007b2b API）、c4 模擬＋真實 E2E 截圖、c5 UX QA 與列表 URL 狀態），寫入 backlog 後做 c1；前端畫面須走 myerp-ux-review 與 web-design-guidelines skill。P3 006c4／006c5 之後再做。合併 main 仍被既有後端全量 8 項失敗阻擋（BI SD 七項同一根因：sal_report_movement_row.currency 缺 GROUP BY；FI_STMT_024 deferred；2026-12-10 10:40 全量 4770/4781，另 3 項 BI SD SQL 逾時單獨重跑 6/6 通過，實際只此 8 項）；修好且全量通過後才合併並刪分支。",
+    "currentWorkUnit":  "WU-FI-007c2",
+    "lastCompletedWorkUnit":  "WU-FI-007c1",
+    "nextAction":  "第一期衝刺：按 backlog 收窄表次序。WU-FI-007c 已拆 c1～c5（backlog 已寫入）；007c1 其他收款前端 API 服務＋唯讀列表 /ar/other-collections（6.4，REQ_IO_A6.4.1～8，other-collection.service.ts／other-collection-page.ts，FI-OC-UI-001～006、模擬 E2E finance-other-collection-list.spec.ts 2/2）已完成，在 feature/fi-purchase-payment-draft（工作目錄停在本分支：main 的 state.json 仍停在 006a4d）。下一項 WU-FI-007c2：其他收款建立／修改及明細（6.5／6.6）與送審／撤回／刪除，仿 008c2 的 other-payment-editor.ts／other-payment-draft.ts（金額十進位文字、409 保留輸入、欄位錯誤在欄位旁、零步驟過帳提示依結果狀態），POST/PUT/DELETE /api/v1/ar/other-collections 及 /{id}/submit、/withdraw；前端畫面須走 myerp-test-scenarios、myerp-ux-review 與 web-design-guidelines skill。之後 c3 收入類別對照頁、c4 真實 API／SQL E2E＋UX QA、c5 URL 狀態。P3 006c4／006c5 之後再做。合併 main 仍被既有後端全量 8 項失敗阻擋（BI SD 七項同一根因：sal_report_movement_row.currency 缺 GROUP BY；FI_STMT_024 deferred）；修好且全量通過後才合併並刪分支。",
     "modules":  {
                     "SYS":  "DONE",
                     "MD":  "DONE",
@@ -103,7 +103,8 @@
                              "WU-FI-006b1":  0,
                              "WU-FI-006b2":  0,
                              "WU-FI-007a2":  0,
-                             "WU-FI-007a3":  0
+                             "WU-FI-007a3":  0,
+                             "WU-FI-007c1":  0
                          },
     "blockedWorkUnits":  [
                              "WU-P0-015",
@@ -423,5 +424,5 @@
                      "consecutiveRoundsWithoutIdea":  0
                  },
     "lastSuccessfulPush":  "2026-12-10T10:41:42+08:00",
-    "updatedAt":  "2026-12-10T10:41:06+08:00"
+    "updatedAt":  "2026-12-10T10:53:07+08:00"
 }

@@ -1607,3 +1607,10 @@ GL 版本來源介面只接受公司 ID，資產映射卻按公司與類別保�
 - **Finding:** `FinanceAccountUsage` did not consider `gl_other_collection_account_map`, so MD could delete or re-parent a revenue account that an other collection category still mapped to; posting would then fail with MAPPING account errors. Fixed by checking both ID-based maps after one MD code→ID lookup (no extra MD call). FI-GL-USAGE-010 and FI-OC-MAP-HTTP-006 cover it; a negated-ID mutation turned both red.
 - **Test fixture:** `OtherCollectionHttpTests` now creates its map through the public API rather than raw SQL, so the document suite also exercises the map contract.
 - **Not changed:** concurrency is still enforced by the unique index plus EF version token (409); an explicit two-client race test remains a future focused verification, as for 008b3b.
+
+## WU-FI-007c1 other collection list
+
+- **Approach:** mirrored the 008c1 other-payment list (service, page, mock E2E) with income-side names, so readiness rules and error states stay consistent between the two non-invoice documents; reused the later 008c5 sticky-pagination fix from the start.
+- **UX review (14 screenshots, `6.4-*`):** P3 retry button stretched full width inside the grid layout → `justify-self:start`; P3 income category column wrapped "MISCINC · Misc income" into three lines in zh → min-width 170px. Re-captured and re-viewed. No P1/P2.
+- **web-design-guidelines:** only finding is filter/page/sort not in the URL — deferred to WU-FI-007c5 (same as 008c5). Hardcoded `en-US` money format follows ui-conventions decimal rule shared with other FI lists.
+- **Not changed:** generic `OtherPayment`/`OtherCollection` list extraction was considered but rejected for now; the two pages diverge in c2 (different labels, reference semantics) and 008c pages already carry URL/deep-link features — revisit after 007c5 if duplication remains.
