@@ -60,6 +60,13 @@ export const routes: Routes = [
         loadComponent: () => import('./pages/bi/supplier-statement.page').then((m) => m.SupplierStatementPage),
       },
       {
+        // WU-BI-002c7a：採購報表需 BI VIEW 與 PUR.REPORT.VIEW 兩者（後端每頁重查）
+        path: 'bi/purchase-report',
+        title: 'MyERP',
+        canActivate: [permissionGuard('BI.PURCHASE_REPORT.VIEW'), permissionGuard('PUR.REPORT.VIEW')],
+        loadComponent: () => import('./pages/bi/purchase-report.page').then((m) => m.PurchaseReportPage),
+      },
+      {
         path: 'sys',
         canActivate: [i18nScopeGuard('sys')],
         loadChildren: () => import('./modules/sys/sys.routes'),

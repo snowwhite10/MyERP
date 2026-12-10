@@ -528,7 +528,7 @@ Categories per `myerp-test-scenarios`. U = Vitest `src/app/pages/bi/supplier-sta
 | BI-PUR-EXP-008 | File | All three languages have distinct, formula-safe titles for each view and distinct source-type/status/total wording; unknown codes are written formula-safe. | U | PASS |
 | BI-PUR-EXP-009 | Normal/read-only | Real SQL/HTTP: view detail at pageSize 1, commit a backdated order, export all three views in en → BOM, text/csv, Content-Language, 2 rows (not 3), TWD and USD totals with saved scale; default language zh-Hant wording; PUR rows/versions unchanged. | I | PASS `BI_PUR_EXP_009` (PurchaseMovementReportHttpTests 4/4) |
 | BI-PUR-EXP-010 | State/relation | Draft/Pending/Cancelled exclusion and saved MD identity are the owner's (BI-OPS-015/016 via BI-PUR-MOVE tests); the export only copies the saved rows. | - | N/A (owner-covered) |
-| BI-PUR-EXP-011 | Error/UI | 409 expiry, network failure and translated UI outcomes belong to the BI page. | E | TODO 002c7 |
+| BI-PUR-EXP-011 | Error/UI | 409 expiry, network failure and translated UI outcomes belong to the BI page. | U,E | DONE 2026-12-11T02:14:25+08:00 WU-BI-002c7a (BI-PUR-UI-008／009／010, E2E-002) |
 
 Traceability: REQ_F4117.1.2–4 → BR-BI-037 → BI-PUR-EXP-001–011; BI-OPS-018 PUR part done (SD c6b, INV c6c).
 
@@ -546,7 +546,7 @@ Traceability: REQ_F4117.1.2–4 → BR-BI-037 → BI-PUR-EXP-001–011; BI-OPS-0
 | BI-SD-EXP-008 | File | Three languages: distinct formula-safe titles per view, distinct source-type and total wording; unknown type formula-safe. | U | PASS |
 | BI-SD-EXP-009 | Normal/read-only | Real SQL/HTTP: view detail at pageSize 1, commit another order, export in en → BOM, text/csv, 2 rows (not 3), USD 33 and EUR 44 ordered totals, formula-safe customer; default zh-Hant wording; SD saved versions unchanged. Summary exports return the same status as SD's summary for the same set. | I | PASS `BI_SD_EXP_009` |
 | BI-SD-EXP-010 | State/relation | Status/date inclusion and saved MD identity are SD-owned (BI-SD-MOVE-001/002); export copies saved rows. | - | N/A (owner-covered) |
-| BI-SD-EXP-011 | Error/UI | 409 expiry, network failure, translated UI outcomes. | E | TODO 002c7 |
+| BI-SD-EXP-011 | Error/UI | 409 expiry, network failure, translated UI outcomes. | E | TODO 002c7b |
 | BI-SD-EXP-012 | Normal (real) | Summary export content against real SQL. | I | TODO after sprint order 6 |
 
 Traceability: REQ_F4117.2.2–4 → BR-BI-037, BR-BI-038 → BI-SD-EXP-001–012; BI-OPS-018 SD part done (INV c6c).
@@ -565,8 +565,31 @@ Traceability: REQ_F4117.2.2–4 → BR-BI-037, BR-BI-038 → BI-SD-EXP-001–012
 | BI-INV-EXP-008 | File | Three languages: distinct formula-safe titles per view; eleven source types distinct and translated; directions and yes/no distinct; unknown codes formula-safe. | U | PASS |
 | BI-INV-EXP-009 | Normal/read-only | Real SQL/HTTP: view detail at pageSize 1, post another movement, export in en → BOM, text/csv, 3 rows (not 4), both transfer legs, unknown source code kept; balance zh-Hant 2 rows (A 5+1.25−2=4.25, B 2) with no total row; summary zh-Hans counts sum to 3; no new `inv_report_manifest` row. | I | PASS `BI_INV_EXP_009` |
 | BI-INV-EXP-010 | State/relation | Opening, status/date inclusion and historical MD IDs are INV-owned (BI-INV-FREEZE-001/004/006); export copies saved rows. | - | N/A (owner-covered) |
-| BI-INV-EXP-011 | Error/UI | 409 expiry, network failure, translated UI outcomes, ID → name display. | E | TODO 002c7 |
+| BI-INV-EXP-011 | Error/UI | 409 expiry, network failure, translated UI outcomes, ID → name display. | E | TODO 002c7c |
 
 BI-INV-FREEZE-008: API export DONE 2026-12-11T01:58:53+08:00 (BI-INV-EXP-001–009); import N/A; UI part in 002c7.
 
 Traceability: REQ_F4117.4.1–3 → BR-BI-037, BR-BI-039 → BI-INV-EXP-001–011; BI-OPS-018 PUR/SD/INV API parts done (UI 002c7).
+
+## WU-BI-002c7a Purchase report page (interfaces 7.2–7.4, 2026-12-11T02:14:25+08:00)
+
+Scenario categories (myerp-test-scenarios): normal, boundary, conflict, partial, permission, state, relation, error, file. Unit `src/frontend/src/app/pages/bi/purchase-report.page.spec.ts` 14/14; mocked Playwright `tests/e2e/specs/bi-purchase-report.spec.ts` 2/2 with screenshots `tests/qa/BI/screenshots/7.2-*`.
+
+| ID | Category | Scenario | Level | Status |
+|---|---|---|---|---|
+| BI-PUR-UI-001 | Normal | Fresh capture (no token) shows period, cutoff, order/receipt/return counts, per-currency order totals as exact decimal text, translated source type/status; receipt/return amounts show "—" (not 0); deleted MD reference shows `#id`. | U | DONE |
+| BI-PUR-UI-002 | Boundary | Empty dates, > 366 days, through < from: inline reason, no request. | U,E | DONE |
+| BI-PUR-UI-003 | Relation | Switching view reopens the same saved set with `sourceSetToken`, page 1; before any read no request. | U,E | DONE |
+| BI-PUR-UI-004 | Boundary | Next follows the view `nextToken` (page N); Previous rereads page N−1 with the stored token or page 1 with `sourceSetToken`; never a fresh capture. | U | DONE |
+| BI-PUR-UI-005 | File | Export sends the viewed `sourceSetToken` + same filters/page size; download only when data rows = `X-Export-Row-Count` + currency total rows; success names rows and currencies. | U,E | DONE |
+| BI-PUR-UI-006 | File | Short/unclosed file or missing header: no download, "incomplete" error. | U | DONE |
+| BI-PUR-UI-007 | Permission | Without `BI.PURCHASE_REPORT.EXPORT` the button is disabled with a visible reason; route guard needs BI and PUR VIEW. | U | DONE |
+| BI-PUR-UI-008 | Conflict | 409 expired set hides the old page and "Run again" captures fresh with the same criteria. | U,E | DONE |
+| BI-PUR-UI-009 | Error | 400 rejected token → stale message + rerun; 403 permission denied (no rerun); 500 shows trace ID. | U | DONE |
+| BI-PUR-UI-010 | Error | Export 422 EXPORT_TOO_LARGE / SOURCE_INCONSISTENT named, nothing downloaded; inconsistent offers rerun. | U | DONE |
+| BI-PUR-UI-011 | Normal | Optional supplier/material picker IDs sent; changing a filter clears the shown report. | U | DONE |
+| BI-PUR-UI-012 | Partial | Empty set: "no rows" and "no order amounts"; export disabled (no header-only file). | U,E | DONE |
+| BI-PUR-UI-013 | State | zh-Hant / zh-Hans / en labels; light/dark screenshots. | U,E | DONE |
+| BI-PUR-UI-014 | Boundary | Decimal text parsing beyond double precision, file name, export row check helpers. | U | DONE |
+| BI-PUR-UI-015 | State | Not applicable: read-only report has no draft/approve/post actions. | - | N/A |
+| BI-PUR-UI-016 | Real data | Real-API Playwright (screen ↔ saved PUR rows) not in this unit; owner/facade data already asserted by BI_PUR_EXP_009 real SQL/HTTP. | E | TODO (with 002c7b/c real-API run) |

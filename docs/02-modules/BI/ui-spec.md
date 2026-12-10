@@ -67,3 +67,24 @@ Route `/bi/supplier-statement` (menu "Supplier statement"); guarded by `BI.SUPPL
 | REQ_IO_A7.21.6 | Movement lines (Table) | Ordered FI lines: date, posted at, movement (Payable/Payment applied; unknown kinds shown as sent), source module #id, journal #id, signed amount (negative red), running balance; 50 per page, later pages reread the same manifestId. | Trace each movement. | Table | Saved FI order | REQ_IO_A7.21.5 | Developer | REQ_F4117.5.5 |
 | REQ_IO_A7.21.7 | Export CSV (Button) | Exports the viewed manifestId as supplier-statement-<id>.csv; same manifest/row-count check as 7.20. Without BI.SUPPLIER_STATEMENT.EXPORT (the client export grant does not count) it is disabled with a visible reason. | Export the same saved set. | CSV (UTF-8 BOM) | ≤ 10,000 lines | REQ_IO_A7.21.6 | Developer | REQ_F4117.5.5 |
 | REQ_IO_A7.21.8 | Status messages (Alert) | Same as 7.20 with supplier wording: 409 "Load again", 404 supplier not found, 422, 400, 403, 500 with trace ID, network; export success shows the line count. | Explain every non-normal outcome. | Alert | — | REQ_IO_A7.21.4, REQ_IO_A7.21.7 | Developer | REQ_F4117.5.5 |
+
+### 7.2–7.4 Purchase Detail / Summary (By Product) / Summary (By Supplier) Report Interfaces (WU-BI-002c7a)
+
+Route `/bi/purchase-report` (menu "Purchase reports"); guarded by `BI.PURCHASE_REPORT.VIEW` and PUR `PUR.REPORT.VIEW` (both rechecked by the server on every page). One page with three view buttons over one PUR saved source set: the first read captures, other views reopen it with `sourceSetToken` (page 1), later pages follow the view's `nextToken`, and Previous rereads stored tokens, never a fresh capture. Read-only; three languages (`layout.purchaseReport.*`) and light/dark; screenshots `tests/qa/BI/screenshots/7.2-*`.
+
+| Interface No. | Interface | Related REQ_F |
+|---|---|---|
+| 7.2 | Purchase Detail Report Interface | REQ_F4117.1.2 |
+| 7.3 | Purchase Summary Report (By Product) Interface | REQ_F4117.1.3 |
+| 7.4 | Purchase Summary Report (By Supplier) Interface | REQ_F4117.1.4 |
+
+| Requirement ID | Item | Description | Purpose | Format | Valid Range | Related I/O | Author | Related REQ_F |
+|---|---|---|---|---|---|---|---|---|
+| REQ_IO_A7.2.1 | From / Through (Date Picker) | Inclusive business-date range; changing it clears the shown report. | Select period. | yyyy-MM-dd | Required, 1–366 days | REQ_IO_A7.2.3 | Developer | REQ_F4117.1.2–4 |
+| REQ_IO_A7.2.2 | Supplier / Material (Select Dialog) | Optional MD supplier and item pickers (code · name) with Clear; default "All". | Narrow the set. | Code · Name | Optional; MD VIEW for the lists | REQ_IO_A7.2.3 | Developer | REQ_F4117.1.2–4 |
+| REQ_IO_A7.2.3 | Run report (Button) | Captures a new committed PUR set (no token) in the current view; invalid range gives an inline reason and no request. | Request authorised report. | Button | BI and PUR VIEW | REQ_IO_A7.2.1–2 | Developer | REQ_F4117.1.2–4 |
+| REQ_IO_A7.2.4 | View (Button group) | Purchase detail / By material / By supplier; switching after a read reopens the same set with sourceSetToken. | Compare views of one set. | aria-pressed buttons | — | REQ_IO_A7.2.5–6 | Developer | REQ_F4117.1.2–4 |
+| REQ_IO_A7.2.5 | Summary (Description List) | Period, data as of (generatedAt), order/receipt/return source lines, detail rows or groups, order amount totals per currency (never added across currencies; "no order amounts" when none). | Reconcile views. | Exact decimal text | Saved PUR totals | REQ_IO_A7.2.3 | Developer | REQ_F4117.1.2–4 |
+| REQ_IO_A7.2.6 | Rows (Table) | Detail: date, source (Order/Receipt/Return), document/line, status, supplier, material, base-unit quantity, unit price, currency, net/tax/gross ("—" for receipt/return, which carry no saved amount). By material: material, currency, order/receipt/return lines, ordered/Posted received/Posted returned quantity, net/tax/gross. By supplier: supplier, currency, line counts, net/tax/gross. Deleted MD references show `#id`. 50 per page; Previous/Next with "Page x of y". | Trace each source. | Table | Saved PUR order | REQ_IO_A7.2.5 | Developer | REQ_F4117.1.2–4 |
+| REQ_IO_A7.2.7 | Export CSV (Button) | Sends the viewed sourceSetToken with the same filters/page size to `<view>/export`; downloads `<view>-<from>-<through>.csv` only when data rows = X-Export-Row-Count + currency total rows. Disabled on an empty set; without BI.PURCHASE_REPORT.EXPORT disabled with a visible reason. | Export the viewed set. | CSV (UTF-8 BOM) | ≤ 10,000 rows | REQ_IO_A7.2.6 | Developer | REQ_F4117.1.2–4 |
+| REQ_IO_A7.2.8 | Status messages (Alert) | 409 expired set and 400 rejected token hide the old page and offer "Run again"; 403; 422 too large / changed during export (with Run again) / incomplete; 500 with trace ID; network. Export success names rows and currency total rows. | Explain every non-normal outcome. | Alert | — | REQ_IO_A7.2.3, REQ_IO_A7.2.7 | Developer | REQ_F4117.1.2–4 |

@@ -416,3 +416,13 @@ The web interface review found no new P1/P2 issue in the reviewed states. The da
 | Review: the c6b controller built an `ExportHead` record from each page; INV pages already carry dates and totals. | Copied shape. | INV `CollectAsync` keeps the first owner page as head and derives the fingerprint from it. | Less code; same consistency checks. |
 | Test: real SQL quantities come back with scale 6 (`2.000000`). | `decimal(19,6)` round-trip keeps scale. | Real HTTP test compares quantity cells by value; file keeps the owner's value text. | No false failure; no BI rounding. |
 | Test: INV posting rejects `=` in a source type. | Owner validation. | Real test uses an unknown plain code; formula-safe unknown type is covered by unit 001/008. | Both paths covered. |
+
+## WU-BI-002c7a purchase report page (2026-12-11T02:14:25+08:00)
+
+| Finding | Cause | Change | Effect |
+|---|---|---|---|
+| UX P2: export stayed enabled on an empty set and would save a header + nothing file. | Button only checked that a report existed. | Disabled when `totalCount === 0`; `exportCsv()` also refuses. | No empty download (consistent with ADR-141); unit 012 and E2E-002 assert it. |
+| UX P3: screenshots caught nz-button colour transition after a view switch. | 0.3 s CSS transition. | Screenshots use `animations: 'disabled'`. | Screens show the settled state. |
+| i18n key check rejected kebab-case view keys. | Key segments must be camelCase. | `views.detail/byProduct/bySupplier` mapped per view. | Key consistency test green. |
+| Name clash: response interface and component both `PurchaseReportPage`. | Angular page naming. | Response type renamed `PurchaseReportResult`. | Compiles. |
+| P3 (not fixed): empty state message appears both above and inside the table, same as the statement pages. | Shared pattern. | Left as is. | — |
