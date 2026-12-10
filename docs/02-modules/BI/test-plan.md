@@ -531,3 +531,22 @@ Categories per `myerp-test-scenarios`. U = Vitest `src/app/pages/bi/supplier-sta
 | BI-PUR-EXP-011 | Error/UI | 409 expiry, network failure and translated UI outcomes belong to the BI page. | E | TODO 002c7 |
 
 Traceability: REQ_F4117.1.2–4 → BR-BI-037 → BI-PUR-EXP-001–011; BI-OPS-018 PUR part done (SD c6b, INV c6c).
+
+## WU-BI-002c6b sales report frozen CSV export (REQ_F4117.2.2–4, ADR-268)
+
+| ID | Category | Scenario | Layer | Result |
+|---|---|---|---|---|
+| BI-SD-EXP-001 | Normal | Detail export follows nextToken across two pages; four source types translated; formula-safe and blank customer names; blank outbound amounts; ordered/returned/invoiced total rows per currency (zero rows kept); headers, filename, row count. | U | PASS `BiSalesReportExportTests` |
+| BI-SD-EXP-002 | Normal | By-product (zh-Hant default) and by-client (zh-CN → zh-Hans): 20/16 columns, quoted comma text, formula-safe names, one nine-amount total row per currency. | U | PASS |
+| BI-SD-EXP-003 | Boundary | Missing/blank sourceSetToken, continuationToken or page 3 → 400 on all three routes, no owner read. | U,I | PASS |
+| BI-SD-EXP-004 | Boundary | 10,001 rows → 422 `BI.REPORT.EXPORT_TOO_LARGE` after one read, no byte (500-read cap is shared code, BI-PUR-EXP-004). | U | PASS |
+| BI-SD-EXP-005 | Duplicate/conflict | Second page with changed invoiced total, delivery count, total count, source set, through date or page number, a short page or extra continuation → 422 `BI.REPORT.SOURCE_INCONSISTENT`; summary pages checked the same way. | U | PASS (9 cases) |
+| BI-SD-EXP-006 | Permission | Each action carries BI VIEW + BI EXPORT + SAL VIEW and documents 200/400/401/403/409/422/500; permission registered. Real HTTP: anonymous 401, no EXPORT 403 (all three routes), another actor's set 400, changed page size 400. | U,I | PASS |
+| BI-SD-EXP-007 | Partial result | Empty set in zh-TW: zh-Hant header only, row count 0, no total rows. | U | PASS |
+| BI-SD-EXP-008 | File | Three languages: distinct formula-safe titles per view, distinct source-type and total wording; unknown type formula-safe. | U | PASS |
+| BI-SD-EXP-009 | Normal/read-only | Real SQL/HTTP: view detail at pageSize 1, commit another order, export in en → BOM, text/csv, 2 rows (not 3), USD 33 and EUR 44 ordered totals, formula-safe customer; default zh-Hant wording; SD saved versions unchanged. Summary exports return the same status as SD's summary for the same set. | I | PASS `BI_SD_EXP_009` |
+| BI-SD-EXP-010 | State/relation | Status/date inclusion and saved MD identity are SD-owned (BI-SD-MOVE-001/002); export copies saved rows. | - | N/A (owner-covered) |
+| BI-SD-EXP-011 | Error/UI | 409 expiry, network failure, translated UI outcomes. | E | TODO 002c7 |
+| BI-SD-EXP-012 | Normal (real) | Summary export content against real SQL. | I | TODO after sprint order 6 |
+
+Traceability: REQ_F4117.2.2–4 → BR-BI-037, BR-BI-038 → BI-SD-EXP-001–012; BI-OPS-018 SD part done (INV c6c).

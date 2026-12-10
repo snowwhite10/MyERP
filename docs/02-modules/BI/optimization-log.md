@@ -399,3 +399,11 @@ The web interface review found no new P1/P2 issue in the reviewed states. The da
 | Design: reading pages of 200 like the statement export would fail. | PUR source-set tokens bind the viewed page size. | The export repeats the viewed page size and follows `nextToken`. | The real HTTP test shows that a changed page size with the token gives 400 and the viewed size exports. |
 | Review: pageSize 1 with 10,000 rows would make 10,000 owner manifest loads in one request. | The page count was bounded only by the row limit. | Added a 500-read cap (`MaxPages`, so 10,000 rows need pageSize ≥ 20) that returns the same 422 before writing. | New unit theory: 3 rows; pageSize 20 × 10,000 is still allowed. |
 | Test: the first real run expected `10` but got `10.0000`. | PUR keeps saved decimal(19,4) scale through the manifest JSON. | Kept the saved scale (same as the JSON report) and documented it in ADR-267. | The file matches the report values exactly. |
+
+## 2026-12-11T01:47:15+08:00 WU-BI-002c6b sales report frozen export (ADR-268)
+
+| Finding | Cause | Change | Effect |
+|---|---|---|---|
+| Design: SD totals have three amount triples but detail has one amount column set. | SD reports ordered, returned and invoiced totals per currency. | Detail writes three labelled total rows per currency; summaries one nine-amount row. Zero rows are kept so every currency shows all three. | Every owner total appears once; BI does no arithmetic (unit 001/002). |
+| Review: fingerprint first drafted with only ordered amounts would miss a changed return or invoice total. | Copying the PUR fingerprint shape. | Fingerprint includes all four line counts and all nine amounts per currency. | Unit cases "changed invoiced total" and "changed delivery count" give 422. |
+| Review: Swagger 409 text did not name the SD error codes. | Generic wording. | Named `SAL.REPORT.MANIFEST_EXPIRED` / `MANIFEST_CORRUPT`. | API docs match the owner's codes. |

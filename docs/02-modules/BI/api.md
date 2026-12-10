@@ -156,3 +156,13 @@ Detail returns Approved order, Posted delivery, Posted return and Posted invoice
 | GET | `/api/v1/bi/reports/purchase-by-supplier/export` | same | `ReadSummaryBySupplierAsync` |
 
 Query: the viewed `from`, `through`, `supplierId`, `materialId`, `pageSize` and the viewed `sourceSetToken` (required). `continuationToken` or `page` other than 1 returns 400. Response: `text/csv; charset=utf-8` with BOM, `Content-Disposition: attachment; filename=<view>-<yyyyMMdd>-<yyyyMMdd>.csv`, `Content-Language`, `X-Export-Row-Count` (data rows). Columns: detail 16 (source type, document no/ID, business date, status, line no, supplier code/name, material code/name, quantity, unit price, currency, original net/tax/gross; receipt/return amounts blank); by product 12; by supplier 9. Each file ends with one total row per currency from the owner totals. Errors: 400 validation or PUR token, 401, 403, 409 `PUR.REPORT.MANIFEST_EXPIRED`/`MANIFEST_CORRUPT`, 422 `BI.REPORT.EXPORT_TOO_LARGE` / `BI.REPORT.SOURCE_INCONSISTENT` (no file).
+
+## WU-BI-002c6b implemented sales report frozen CSV export (2026-12-11T01:47:15+08:00, ADR-268)
+
+| Method | Route | Permissions (all, every owner read) | Owner calls |
+|---|---|---|---|
+| GET | `/api/v1/bi/reports/sales-detail/export` | `BI.SALES_REPORT.VIEW` + `BI.SALES_REPORT.EXPORT` + `SAL.REPORT.VIEW` | `ISalesReportSource.ReadSalesDetailAsync` with `sourceSetToken`, then each `nextToken` |
+| GET | `/api/v1/bi/reports/sales-by-product/export` | same | `ReadSummaryByProductAsync` |
+| GET | `/api/v1/bi/reports/sales-by-client/export` | same | `ReadSummaryByClientAsync` |
+
+Query: the viewed `from`, `through`, `customerId`, `itemId`, `pageSize` and the viewed `sourceSetToken` (required); `continuationToken` or `page` other than 1 returns 400. Response headers as purchase export (BOM, `Content-Disposition` `<view>-<yyyyMMdd>-<yyyyMMdd>.csv`, `Content-Language`, `X-Export-Row-Count`). Columns: detail 14 (source type, document no/ID, business date, line no, customer code/name, item code/name, quantity, currency, original net/tax/gross; outbound amounts blank), then ordered/returned/invoiced total rows per currency; by product 20 (3 identity, 4 line counts, 4 quantities, 9 amounts); by client 16 (3 identity, 4 counts, 9 amounts), then one total row per currency. Errors: 400, 401, 403, 409 `SAL.REPORT.MANIFEST_EXPIRED`/`MANIFEST_CORRUPT`, 422 `BI.REPORT.EXPORT_TOO_LARGE` / `BI.REPORT.SOURCE_INCONSISTENT` (no file).
