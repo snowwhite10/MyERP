@@ -1,12 +1,12 @@
-{
+﻿{
     "schemaVersion":  1,
     "project":  "MyERP",
     "status":  "IN_PROGRESS",
     "phase":  "P1",
     "currentModule":  "FI",
-    "currentWorkUnit":  "WU-FI-009a3",
-    "lastCompletedWorkUnit":  "WU-FI-006c5b",
-    "nextAction":  "第一期衝刺：按 backlog 收窄表次序。WU-FI-006c5b 已完成（付款核銷列表 6.15 篩選／頁碼／排序／settlement 深連結寫入 URL，表頭不換行；FI-PSET-UI-020～030；在 feature/fi-purchase-payment-draft）。次序 1、2（006、007）已全部完成。下一項次序 3 WU-FI-009a3（真實 SQL 紅燈後實作供應商 Posted 應付／付款核銷 FI owner，沿用 009a2 固定 manifest 與雙連線截點）；先讀 backlog 009a2／009a3 與 deferredVerifications，009a2 延後驗證項不得單獨挑驗，若 009a3 依賴未驗證的 009a2 結果，改做 009b 中不依賴部分或次序 4 WU-BI-002b。合併 main 仍被既有後端全量 8 項失敗阻擋（BI SD 七項同一根因：sal_report_movement_row.currency 缺 GROUP BY；FI_STMT_024 deferred，屬次序 6）；修好且全量通過後才合併並刪分支。",
+    "currentWorkUnit":  "WU-FI-009b",
+    "lastCompletedWorkUnit":  "WU-FI-009a3",
+    "nextAction":  "第一期衝刺：按 backlog 收窄表次序。WU-FI-009a3 已完成（供應商對帳單 FI owner：FiSupplierStatementOwner／Reader、IFinanceSupplierStatementSource、POST/GET /api/v1/ap/supplier-statement-sources、AP.STATEMENT.VIEW、manifest partner_kind，ADR-260、BR-FI-174；在 feature/fi-purchase-payment-draft）。下一項次序 3 WU-FI-009b（BI 客戶／供應商對帳單受權 HTTP、Swagger、匯出、三語亮暗頁面與 Playwright QA）：預估超過 90 分鐘，先在 backlog 拆小（建議 009b1 BI 受權 HTTP＋CSV 匯出呼叫 IFinanceCustomerStatementSource／IFinanceSupplierStatementSource 且分配 BI 介面欄位 ID、009b2 客戶對帳單畫面 7.20、009b3 供應商對帳單畫面 7.21＋UX QA），再做 009b1；先讀 BI requirements／test-plan 的 REQ_F4117.5.4～5 與介面 7.20～21。009a2 延後邊界驗證不得單獨挑驗。合併 main 仍被既有後端全量 8 項失敗阻擋（BI SD 七項同一根因：sal_report_movement_row.currency 缺 GROUP BY；FI_STMT_024 deferred，屬次序 6）；修好且全量通過後才合併並刪分支。",
     "modules":  {
                     "SYS":  "DONE",
                     "MD":  "DONE",
@@ -26,7 +26,7 @@
                 },
     "idCounters":  {
                        "REQ_DS43":  243,
-                       "ADR":  259,
+                       "ADR":  260,
                        "nextSrsModuleNo":  17
                    },
     "workUnitAttempts":  {
@@ -430,5 +430,5 @@
                      "consecutiveRoundsWithoutIdea":  0
                  },
     "lastSuccessfulPush":  "2026-12-10T16:04:15+08:00",
-    "updatedAt":  "2026-12-10T16:04:15+08:00"
+    "updatedAt":  "2026-12-10T16:32:28+08:00"
 }
