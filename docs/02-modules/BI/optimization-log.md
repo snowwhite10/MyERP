@@ -361,3 +361,9 @@ The web interface review found no new P1/P2 issue in the reviewed states. The da
 | UX P2 (real-API screenshot 7.21-real-exported): summary showed "Payments applied 6,100.5" positive while lines were negative; opening + payables + 6,100.5 ≠ closing. Same on the client page. | FI totals credits/allocations as positive magnitudes (FiStatementRules); 009b2 mocks wrongly assumed negative totals. | `statementReduction` exact text negation; credits/allocations shown signed and red; mocks corrected to positive totals; real-API asserts shown components sum to closing. | Screen arithmetic matches closing and the lines. |
 | web-design-guidelines: partner code · name could be machine-translated. | Identifiers without translate="no". | translate="no" on picker value (when chosen) and summary partner. | — |
 | P3 not fixed: a very long partner name wraps the export button to a second filter row. | Flex wrap. | Acceptable; no backlog item. | — |
+
+## 2026-12-10T21:08:04+08:00 WU-BI-002b1 deferred verification
+
+- Problem: the final audit-schema SQL run, Down/Up and full regression had been deferred since 2026-12-01 because memory dropped.
+- Action: one guard PASS at 13.37 GiB. Ran BI_INV_FREEZE_001 on the final schema (1/1). Checked the migration's own Up/Down scripts on a scratch DB with a valid row and four invalid writes. Ran the full backend suite.
+- Result: the CHECK constraints reject version/updated_* drift and non-JSON rows after every Up. Full suite 4808/4816; the 8 failures are pre-existing (SD GROUP BY ×7, FI_STMT_024) and outside INV. No code change was needed.

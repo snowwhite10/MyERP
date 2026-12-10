@@ -486,7 +486,7 @@
 | WU-BI-002a5d2 | BI/SD | SD 訂單追蹤 SQL Snapshot 完整來源物化、提交後受權 HTTP 續頁；倒填提交、角色／範圍、過期／篡改 | P1 | DONE | 002a5d1 | 2026-12-01T10:04:29+08:00：真實 HTTP 先紅後綠，後端全量 4379/4379；角色／範圍、actor、倒填、篡改／過期已驗。高量邊界屬 002a4p。 |
 | WU-BI-002a5d3 | BI/SD | SD 明細及按商品／客戶匯總共用固定來源集合；真實 SQL／HTTP 跨頁與四視圖對帳 | P1 | 部分完成（驗證 SKIP） | 002a5d2 | 2026-12-01T10:21:12+08:00：同一 Snapshot 保存完整四來源行，三視圖共用 sourceSetToken、各自 nextToken；核心真實 HTTP 先紅後綠 1/1，Debug 建置 0 警告；補充 token／四來源斷言已寫。後端全量執行時記憶體降至 2.022 GiB，停止並移入 deferredVerifications；補驗前不結清。 |
 | WU-BI-002b | BI/INV | 真實 SQL 紅燈後補 INV Posted 流水固定跨頁來源契約及庫存三報表 | P1 | IN_PROGRESS | BI-002d、INV-017、SQL 服務 | 拆為 002b1～b3，父項不計；期初／調撥雙腿／日期／完整總額必驗。 |
-| WU-BI-002b1 | BI/INV | INV 在單一 SQL Snapshot 擷取並持久化完整 Posted 流水來源集合，包含期初與期內，重讀時驗公司／actor／篩選／期限／SHA | P1 | IN_PROGRESS | BI-002d、INV-017 | 真實 SQL 初版先紅後綠；追加審計 CHECK／SHA／到期等斷言後，全量測試期間記憶體低於 2.5 GiB，最終補驗已 DEFER。 |
+| WU-BI-002b1 | BI/INV | INV 在單一 SQL Snapshot 擷取並持久化完整 Posted 流水來源集合，包含期初與期內，重讀時驗公司／actor／篩選／期限／SHA | P1 | DONE | BI-002d、INV-017 | 2026-12-10T21:08:04+08:00：SQL 守衛 PASS 13.37 GiB；最終真實 SQL BI_INV_FREEZE_001 1/1（期初、調撥雙腿、倒填排除、actor／篩選／公司／到期／SHA）；臨時庫 Up→資料→Down→Up，審計與 JSON CHECK 兩次各拒 4 筆；正式 myerp 無待套 migration；後端全量 4808/4816，僅既有 7 個 SD GROUP BY 與 FI_STMT_024（次序 6）失敗。 |
 | WU-BI-002b2 | BI/INV | INV owner 契約與受權 HTTP：基於同一 manifest 發行固定跨頁 token，提供明細／結存／匯總與全集合計；重驗現有授權及範圍 | P1 | TODO | 002b1 | 先寫受權 HTTP 紅燈，驗期初／期末、調撥雙腿、篩選與權限變更、過期／篡改、倒填、直接數字頁語意。 |
 | WU-BI-002b3 | BI/INV | 庫存三報表高量、錯誤注入、來源完整性及跨頁總額補驗 | P1 | TODO | 002b2 | 真實 SQL／HTTP；含 100,000 行界限、日期邊界、重複來源、錯誤與只讀稽核。 |
 | WU-BI-002p | BI/PP | PP 建成後實作計劃、領料與完工來源及五張生產報表 | P2 | TODO | BI-002d、EP-PP、SQL 服務 | 未具備 PP 與 INV confirmed movement 契約前回 named unavailable；之後依 PP 子功能拆小。 |

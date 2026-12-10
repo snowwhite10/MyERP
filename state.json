@@ -1,12 +1,12 @@
-﻿{
+{
     "schemaVersion":  1,
     "project":  "MyERP",
     "status":  "IN_PROGRESS",
     "phase":  "P1",
     "currentModule":  "FI",
-    "currentWorkUnit":  "WU-BI-002b1",
-    "lastCompletedWorkUnit":  "WU-FI-009b4",
-    "nextAction":  "第一期衝刺：按 backlog 收窄表次序。次序 3 對帳單（009a3、009b1～b4）已完成：WU-FI-009b4 CSV 匯出按 Accept-Language 三語輸出（ADR-262、BR-BI-036、Reporting Application/StatementCsv；在 feature/fi-purchase-payment-draft）。下一項為次序 4 WU-BI-002b1（INV Posted 流水單一 Snapshot 擷取並持久化來源集合；backlog 註記：真實 SQL 初版已先紅後綠，追加審計 CHECK／SHA／到期斷言後的最終補驗曾 DEFER）：先讀 backlog WU-BI-002b、002b1 列與 BI test-plan 的 002b1 情境，跑一次 SQL 守衛，PASS 後補驗 002b1 定向真實 SQL 測試並結清，再接 002b2。009a2 延後邊界驗證不得單獨挑驗。新增 WU-DOC-FIX-UISPEC（隔離 DocGen 9 項既有 Error：FI 6.34 缺介面、6.9 範圍式 REQ_F 引用、6.16／7.20／7.21 與 BlueWhale 保留名稱衝突），在次序 9 前或合併 main 前處理。合併 main 仍被既有後端全量 8 項失敗阻擋（BI SD 七項同一根因：sal_report_movement_row.currency 缺 GROUP BY；FI_STMT_024 deferred，屬次序 6）；修好且全量通過、DocGen 0 Error 後才合併並刪分支。",
+    "currentWorkUnit":  "WU-BI-002b2",
+    "lastCompletedWorkUnit":  "WU-BI-002b1",
+    "nextAction":  "第一期衝刺：按 backlog 收窄表次序。次序 4 進行中：WU-BI-002b1 已於 2026-12-10T21:08:04+08:00 補驗結清（SQL 守衛 PASS、BI_INV_FREEZE_001 真實 SQL 1/1、臨時庫 migration Up／Down／Up 與 CHECK、後端全量 4808/4816 僅既有 8 項失敗）。下一項 WU-BI-002b2：INV owner 契約與受權 HTTP，基於 inv_report_manifest（InventoryMovementManifestSource）發行固定跨頁 token，提供明細／結存／匯總與全集合計並重驗授權及範圍；先讀 backlog 002b2 列、BI test-plan BI-INV-FREEZE-002／005 與 BI-OPS-006／010／013／014，參考已完成的 SD／PUR 報表 facade（002a5d2、002c1～c3）做法，先寫受權 HTTP 紅燈。其後 002b3、002c。009a2 延後邊界驗證不得單獨挑驗。新增 WU-DOC-FIX-UISPEC（隔離 DocGen 9 項既有 Error：FI 6.34 缺介面、6.9 範圍式 REQ_F 引用、6.16／7.20／7.21 與 BlueWhale 保留名稱衝突），在次序 9 前或合併 main 前處理。合併 main 仍被既有後端全量 8 項失敗阻擋（BI SD 七項同一根因：sal_report_movement_row.currency 缺 GROUP BY；FI_STMT_024，屬次序 6）；修好且全量通過、DocGen 0 Error 後才合併並刪分支。",
     "modules":  {
                     "SYS":  "DONE",
                     "MD":  "DONE",
@@ -311,18 +311,6 @@
                                       "deferredAt":  "2026-12-01T10:53:39+08:00"
                                   },
                                   {
-                                      "workUnit":  "WU-BI-002b1",
-                                      "reason":  "2026-12-01 唯一 SQL 記憶體守衛 PASS（3.318／3.596／3.636 GiB）；初版真實 SQL 1/1 先紅後綠。增加審計 CHECK、跨公司／actor／篩選／到期／SHA 斷言後，後端全量整合測試期間可用記憶體降至 2.435 GiB，依資源規則停止；離線 DocGen／Shared／Architecture 測試通過。",
-                                      "commands":  [
-                                                       "dotnet test --project tests/backend.integration/MyERP.IntegrationTests/MyERP.IntegrationTests.csproj --filter-method \u0027*BI_INV_FREEZE_001*\u0027 --max-threads 2",
-                                                       "dotnet test --solution src/backend/MyERP.sln -c Debug --max-threads 2",
-                                                       "dotnet ef database update -p src/backend/MyERP.Migrations -s src/backend/MyERP.Api"
-                                                   ],
-                                      "remaining":  "BI 模組收尾或人手指定時先跑一次記憶體守衛；PASS 後驗最終審計 migration 與補充 SQL 斷言、帶資料 Down／Up、正式 myerp migration 和後端全量。此項不得單獨選為下一輪工作單元；通過後才將 002b1 結清。",
-                                      "branch":  "main",
-                                      "deferredAt":  "2026-12-01T10:41:23+08:00"
-                                  },
-                                  {
                                       "workUnit":  "WU-BI-002a5d3",
                                       "reason":  "2026-12-01 SQL 記憶體守衛 4.546／4.552／4.739 GiB PASS；核心真實 HTTP 先紅後綠 1/1、Debug 建置 0 警告。但後端全量執行中可用記憶體降至 2.022 GiB，依資源不足規則停止；其後新增的四來源、跨視圖、actor／範圍、過期／SHA 斷言未跑完。",
                                       "commands":  [
@@ -432,5 +420,5 @@
                      "consecutiveRoundsWithoutIdea":  0
                  },
     "lastSuccessfulPush":  "2026-12-10T20:48:44+08:00",
-    "updatedAt":  "2026-12-10T20:48:00+08:00"
+    "updatedAt":  "2026-12-10T21:08:04+08:00"
 }
