@@ -4,9 +4,9 @@
     "status":  "IN_PROGRESS",
     "phase":  "P1",
     "currentModule":  "FI",
-    "currentWorkUnit":  "WU-BI-002c7b",
-    "lastCompletedWorkUnit":  "WU-BI-002c7a",
-    "nextAction":  "第一期衝刺：按 backlog 收窄表次序。次序 4 進行中：WU-BI-002c7 已按來源拆為 c7a／c7b／c7c；c7a 採購報表頁 `/bi/purchase-report`（介面 7.2～7.4，2026-12-11T02:14:25+08:00）已完成，版型在 src/frontend/src/app/pages/bi/purchase-report.page.ts（三視圖按鈕、sourceSetToken 跨視圖、nextToken 上下頁、匯出列數＝X-Export-Row-Count＋幣別合計列、空集合停用匯出）。下一項 WU-BI-002c7b：銷售報表頁（/bi/sales-report，介面 7.6～7.8，`sales-detail`／`sales-by-product`／`sales-by-client` 與 */export，權限 BI.SALES_REPORT.VIEW＋SAL.REPORT.VIEW、匯出 BI.SALES_REPORT.EXPORT；先讀 ReportingSalesReportsController 與 SD ISalesReportSource 契約，明細每幣別三列合計、匯總每幣別一列，核對匯出列數規則），沿用 c7a 版型（可抽共用基底），先用 myerp-ux-review 與 web-design-guidelines；匯總頁內容驗收待次序 6。之後 c7c 庫存頁。次序 6 修好 SD currency GROUP BY 後補 BI-SD-EXP-012 匯總匯出真實驗收。009a2 延後邊界驗證不得單獨挑驗。WU-DOC-FIX-UISPEC（隔離 DocGen 9 項既有 Error）在次序 9 前或合併 main 前處理。合併 main 仍被既有後端全量 8 項失敗阻擋（BI SD 七項同一根因：sal_report_movement_row.currency 缺 GROUP BY；FI_STMT_024，屬次序 6）；修好且全量通過、DocGen 0 Error 後才合併並刪分支。",
+    "currentWorkUnit":  "WU-BI-002c7c",
+    "lastCompletedWorkUnit":  "WU-BI-002c7b",
+    "nextAction":  "第一期衝刺：按 backlog 收窄表次序。次序 4 進行中：c7a 採購報表頁與 c7b 銷售報表頁（/bi/sales-report，介面 7.6～7.8，2026-12-11T05:40:48+08:00）已完成，版型見 src/frontend/src/app/pages/bi/purchase-report.page.ts 與 sales-report.page.ts。下一項 WU-BI-002c7c：庫存報表頁（介面以 BI ui-spec 對應 REQ_F4117.4.1～3 的編號為準；先讀 Reporting 庫存報表 controller（inventory-flow-detail／inventory-balance／inventory-flow-summary 與 */export，BI.INVENTORY_REPORT.VIEW＋INV 對應 VIEW、匯出 BI.INVENTORY_REPORT.EXPORT）與 INV 報表來源契約；數量為基本單位、無金額合計，核對匯出合計列規則（ADR-269）），三頁共同部分此時可抽共用基底；先用 myerp-ux-review 與 web-design-guidelines。次序 6 修好 SD currency GROUP BY 後補 BI-SD-EXP-012 匯總匯出真實驗收與 BI-SD-UI-016 匯總頁真實資料驗收。009a2 延後邊界驗證不得單獨挑驗。WU-DOC-FIX-UISPEC（隔離 DocGen 9 項既有 Error）在次序 9 前或合併 main 前處理。合併 main 仍被既有後端全量 8 項失敗阻擋（BI SD 七項同一根因：sal_report_movement_row.currency 缺 GROUP BY；FI_STMT_024，屬次序 6）；修好且全量通過、DocGen 0 Error 後才合併並刪分支。",
     "modules":  {
                     "SYS":  "DONE",
                     "MD":  "DONE",
@@ -98,6 +98,7 @@
                              "WU-BI-002b1":  0,
                              "WU-BI-002c1":  0,
                              "WU-BI-002c7a":  0,
+                             "WU-BI-002c7b":  0,
                              "WU-BI-002c2":  0,
                              "WU-BI-003a1":  0,
                              "WU-BI-002a4p1":  0,
@@ -428,5 +429,5 @@
                      "consecutiveRoundsWithoutIdea":  0
                  },
     "lastSuccessfulPush":  "2026-12-11T02:15:40+08:00",
-    "updatedAt":  "2026-12-11T02:14:25+08:00"
+    "updatedAt":  "2026-12-11T05:40:48+08:00"
 }

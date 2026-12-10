@@ -546,7 +546,7 @@ Traceability: REQ_F4117.1.2–4 → BR-BI-037 → BI-PUR-EXP-001–011; BI-OPS-0
 | BI-SD-EXP-008 | File | Three languages: distinct formula-safe titles per view, distinct source-type and total wording; unknown type formula-safe. | U | PASS |
 | BI-SD-EXP-009 | Normal/read-only | Real SQL/HTTP: view detail at pageSize 1, commit another order, export in en → BOM, text/csv, 2 rows (not 3), USD 33 and EUR 44 ordered totals, formula-safe customer; default zh-Hant wording; SD saved versions unchanged. Summary exports return the same status as SD's summary for the same set. | I | PASS `BI_SD_EXP_009` |
 | BI-SD-EXP-010 | State/relation | Status/date inclusion and saved MD identity are SD-owned (BI-SD-MOVE-001/002); export copies saved rows. | - | N/A (owner-covered) |
-| BI-SD-EXP-011 | Error/UI | 409 expiry, network failure, translated UI outcomes. | E | TODO 002c7b |
+| BI-SD-EXP-011 | Error/UI | 409 expiry, network failure, translated UI outcomes. | U,E | DONE 2026-12-11T05:39:55+08:00 WU-BI-002c7b (BI-SD-UI-008／009／010, E2E-002) |
 | BI-SD-EXP-012 | Normal (real) | Summary export content against real SQL. | I | TODO after sprint order 6 |
 
 Traceability: REQ_F4117.2.2–4 → BR-BI-037, BR-BI-038 → BI-SD-EXP-001–012; BI-OPS-018 SD part done (INV c6c).
@@ -593,3 +593,26 @@ Scenario categories (myerp-test-scenarios): normal, boundary, conflict, partial,
 | BI-PUR-UI-014 | Boundary | Decimal text parsing beyond double precision, file name, export row check helpers. | U | DONE |
 | BI-PUR-UI-015 | State | Not applicable: read-only report has no draft/approve/post actions. | - | N/A |
 | BI-PUR-UI-016 | Real data | Real-API Playwright (screen ↔ saved PUR rows) not in this unit; owner/facade data already asserted by BI_PUR_EXP_009 real SQL/HTTP. | E | TODO (with 002c7b/c real-API run) |
+
+## WU-BI-002c7b Sales report page (interfaces 7.6–7.8, 2026-12-11T05:39:55+08:00)
+
+Scenario categories (myerp-test-scenarios): normal, boundary, conflict, partial, permission, state, relation, error, file. Unit `src/frontend/src/app/pages/bi/sales-report.page.spec.ts` 14/14; mocked Playwright `tests/e2e/specs/bi-sales-report.spec.ts` 2/2 (BI-SD-UI-E2E-001／002) with screenshots `tests/qa/BI/screenshots/7.6-*`.
+
+| ID | Category | Scenario | Level | Status |
+|---|---|---|---|---|
+| BI-SD-UI-001 | Normal | Fresh capture shows period, cutoff, order/outbound/return/invoice line counts, per-currency ordered/returned/invoiced net/tax/gross as exact decimal text, translated source type; outbound amounts show "—" (not 0); deleted MD reference shows `#id`. | U,E | DONE |
+| BI-SD-UI-002 | Boundary | Empty dates, > 366 days, through < from: inline reason, no request. | U,E | DONE |
+| BI-SD-UI-003 | Relation | Switching view reopens the same saved set with `sourceSetToken`, page 1; before any read no request. | U,E | DONE |
+| BI-SD-UI-004 | Boundary | Next follows the view `nextToken`; Previous rereads stored token or page 1 with `sourceSetToken`; never a fresh capture. | U | DONE |
+| BI-SD-UI-005 | File | Detail export downloads only when data rows = `X-Export-Row-Count` + 3 total rows per currency (ordered/returned/invoiced, ADR-268). | U | DONE |
+| BI-SD-UI-006 | File | Detail file with one total row per currency rejected; summaries need exactly one per currency (E2E by-client export). | U,E | DONE |
+| BI-SD-UI-007 | Permission | Without `BI.SALES_REPORT.EXPORT` the button is disabled with a visible reason; route guard needs BI and SAL VIEW. | U | DONE |
+| BI-SD-UI-008 | Conflict | 409 expired set hides the old page and "Run again" captures fresh with the same criteria. | U,E | DONE |
+| BI-SD-UI-009 | Error | 400 rejected token → stale + rerun; 403 permission denied; 500 shows trace ID. | U | DONE |
+| BI-SD-UI-010 | Error | Export 422 EXPORT_TOO_LARGE / SOURCE_INCONSISTENT named, nothing downloaded; inconsistent offers rerun. | U | DONE |
+| BI-SD-UI-011 | Normal | Optional customer/product picker IDs sent; changing a filter clears the shown report. | U | DONE |
+| BI-SD-UI-012 | Partial | Empty set: "no rows" and "no amounts"; export disabled. | U,E | DONE |
+| BI-SD-UI-013 | State | zh-Hant / zh-Hans / en labels; unknown source type shown as sent; light/dark screenshots. | U,E | DONE |
+| BI-SD-UI-014 | Boundary | Decimal text parsing beyond double precision, file name, total rows per view, export row check helpers. | U | DONE |
+| BI-SD-UI-015 | State | Not applicable: read-only report has no draft/approve/post actions. | - | N/A |
+| BI-SD-UI-016 | Real data | Real-API Playwright (screen ↔ saved SD rows); summary views blocked by SD currency GROUP BY defect (sprint order 6, with BI-SD-EXP-012). | E | TODO (order 6) |

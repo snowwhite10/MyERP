@@ -503,7 +503,7 @@
 | WU-BI-002c6d | BI | 採購／銷售訂單追蹤匯出：追蹤只有 view continuation、無 sourceSetToken，需決定以 continuation 鏈凍結或 owner 新增可分享集合 | P3 | TODO | 002c6a | ADR-267 排除於 c6a；先寫 ADR 再做。 |
 | WU-BI-002c7 | BI | 採購／銷售／庫存報表前端頁面：篩選、分頁續讀、跨視圖切換、六狀態、三語亮暗、Playwright QA 與實際資料對帳 | P1 | SPLIT | 002c4～c6 | 需 myerp-ux-review 與 web-design-guidelines。2026-12-11 按來源拆為 c7a PUR、c7b SD、c7c INV；父項不計。 |
 | WU-BI-002c7a | BI/PUR | 採購報表頁 `/bi/purchase-report`（介面 7.2～7.4）：明細／依物料／依供應商三視圖、篩選（日期必填、供應商／物料選填）、續讀上下頁、sourceSetToken 跨視圖、凍結匯出（列數＝X-Export-Row-Count＋幣別合計列）、409 重查、422 提示、三語亮暗 | P1 | DONE（分支待合併） | 002c2、002c6a | 2026-12-11T02:14:25+08:00：REQ_IO_A7.2.1～8；BI-PUR-UI 單元 14/14、模擬 E2E 2/2、截圖 7.2-* 14 張已檢視；UX P2 空集合仍可匯出已修，P3 空狀態重複訊息保留；前端全量 1668/1668。真實 API 畫面對帳（BI-PUR-UI-016）併 c7b／c7c 真實 E2E。 |
-| WU-BI-002c7b | BI/SD | 銷售報表頁（介面 7.6～7.8）：沿用 c7a 版型，SD 明細／依商品／依客戶 | P1 | TODO | 002c5、002c6b、c7a | 匯總頁內容驗收待次序 6 修好 SD currency GROUP BY。 |
+| WU-BI-002c7b | BI/SD | 銷售報表頁 `/bi/sales-report`（介面 7.6～7.8）：明細／依商品／依客戶三視圖、篩選（日期必填、客戶／商品選填）、續讀上下頁、sourceSetToken 跨視圖、凍結匯出（明細每幣別三列合計、匯總一列）、409 重查、422 提示、三語亮暗 | P1 | DONE（分支待合併） | 002c5、002c6b、c7a | 2026-12-11T05:39:55+08:00：REQ_IO_A7.6.1～8；BI-SD-UI 單元 14/14、模擬 E2E 2/2、截圖 7.6-* 已檢視；前端全量 1682/1682、build 通過。匯總頁真實資料驗收（BI-SD-UI-016）待次序 6 修好 SD currency GROUP BY。 |
 | WU-BI-002c7c | BI/INV | 庫存報表頁：明細／結存／匯總，數量為基本單位、無金額合計，以 MD 查名稱顯示 ID | P1 | TODO | 002c4、002c6c、c7a | 沿用 c7a 版型。 |
 | WU-BI-003d | BI | 細化儀表板 KPI 的來源、截止、權限與完整測試情境 | P1 | DONE | BI-002d、FI／PUR／SD／INV 設計基線 | REQ_F4117.6.1～4、BR-BI-020～025、BI-KPI-001～017；純設計，現有首頁數字仍是示範值，無產品驗收。 |
 | WU-BI-003a | BI/FI/SD/INV | 先寫真實 SQL 紅燈，再交付 FI／SD／INV 四項 KPI owner 唯讀來源與已提交截止 | P1 | 已拆分 | 003d、FI-004a、SD-003a、INV-017、SQL 服務 | 2026-12-02 拆 003a1 首核持久證據、003a2 SD owner 讀取、003a3 FI 收入／AR、003a4 INV 低庫存；父項不計完成數。 |

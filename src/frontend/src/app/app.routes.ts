@@ -67,6 +67,13 @@ export const routes: Routes = [
         loadComponent: () => import('./pages/bi/purchase-report.page').then((m) => m.PurchaseReportPage),
       },
       {
+        // WU-BI-002c7b：銷售報表需 BI VIEW 與 SAL.REPORT.VIEW 兩者（後端每頁重查）
+        path: 'bi/sales-report',
+        title: 'MyERP',
+        canActivate: [permissionGuard('BI.SALES_REPORT.VIEW'), permissionGuard('SAL.REPORT.VIEW')],
+        loadComponent: () => import('./pages/bi/sales-report.page').then((m) => m.SalesReportPage),
+      },
+      {
         path: 'sys',
         canActivate: [i18nScopeGuard('sys')],
         loadChildren: () => import('./modules/sys/sys.routes'),

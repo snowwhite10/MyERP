@@ -426,3 +426,12 @@ The web interface review found no new P1/P2 issue in the reviewed states. The da
 | i18n key check rejected kebab-case view keys. | Key segments must be camelCase. | `views.detail/byProduct/bySupplier` mapped per view. | Key consistency test green. |
 | Name clash: response interface and component both `PurchaseReportPage`. | Angular page naming. | Response type renamed `PurchaseReportResult`. | Compiles. |
 | P3 (not fixed): empty state message appears both above and inside the table, same as the statement pages. | Shared pattern. | Left as is. | — |
+
+## WU-BI-002c7b sales report page (2026-12-11T05:39:55+08:00)
+
+| Finding | Cause | Change | Effect |
+|---|---|---|---|
+| Previous round stopped (quota) with page, service, spec and i18n written but no route/menu/E2E/docs. | Interrupted run. | Reviewed against `ReportingSalesReportsController` and `SalesReportContracts` (field names, nine amount keys, detail 3 / summary 1 total rows per currency), then added route, menu, E2E and docs. | Unit 14/14, E2E 2/2, frontend full 1682/1682. |
+| UX P3 (not fixed): by-product/by-client tables are wide (22 numeric columns); full-page screenshots widen with the horizontal scroll area. | Nine amounts + counts per row is the SD contract. | Kept horizontal scroll with grouped two-row headers. | Same as purchase page; readable in light/dark. |
+| P3 (not fixed): empty state message appears both above and inside the table. | Shared pattern with c7a and statement pages. | Left as is. | — |
+| Possible shared base with c7a not extracted. | Two pages differ in amount model (one triple vs. three triples) and source counts. | Deferred until c7c, when three instances show the real common part. | No premature abstraction. |
