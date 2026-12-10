@@ -79,3 +79,108 @@ test('FI-OC-UI-102 empty, search-empty, error and retry keep read feedback hones
   await expect(page.getByTestId('fi-oc-table')).toContainText('尚無其他收款');
   await expect(page.getByTestId('fi-oc-error')).toHaveCount(0);
 });
+
+test('FI-OC-UI-105 filters, page, size and sort live in the URL and survive reload, back and invalid links', async ({ page }) => {
+  const requests: URLSearchParams[] = [];
+  await page.route('**/api/v1/ar/other-collections**', route => {
+    requests.push(new URL(route.request().url()).searchParams);
+    return route.fulfill({ contentType: 'application/json', body: `{"items":[${rowJson}],"totalCount":120,"page":2,"pageSize":50}` });
+  });
+  await page.route('**/api/v1/gl/other-collection-account-map', route => route.fulfill({ json: { items: [map] } }));
+  const keys = ['keyword', 'status', 'from', 'to', 'page', 'pageSize', 'sort'] as const;
+  const last = () => Object.fromEntries(keys.map(key => [key, requests.at(-1)!.get(key)]));
+  const inUrl = () => Object.fromEntries(keys.map(key => [key, new URL(page.url()).searchParams.get(key)]));
+
+  await page.goto(`${PATH}?status=Posted&from=2026-12-01&to=2026-12-31&page=2&pageSize=50&sort=-amount`);
+  await expect(page.getByTestId('fi-oc-row-7')).toBeVisible();
+  expect(last()).toEqual({ keyword: null, status: 'Posted', from: '2026-12-01', to: '2026-12-31', page: '2', pageSize: '50', sort: '-amount' });
+  await expect(page.getByTestId('fi-oc-status-filter')).toHaveValue('Posted');
+  await expect(page.getByTestId('fi-oc-from')).toHaveValue('2026-12-01');
+  await expect(page.locator('nz-table .ant-pagination-item-active')).toHaveText('2');
+  await expect(page.locator('nz-table .ant-pagination-item-active')).toBeInViewport();
+
+  await page.getByTestId('fi-oc-keyword').fill('  DEP-7 ');
+  await page.getByTestId('fi-oc-search').click();
+  await expect(page).toHaveURL(/keyword=DEP-7/);
+  expect(inUrl()).toEqual({ keyword: 'DEP-7', status: 'Posted', from: '2026-12-01', to: '2026-12-31', page: null, pageSize: '50', sort: '-amount' });
+  expect(last()).toEqual({ ...inUrl(), page: '1' });
+
+  await page.locator('nz-table .ant-pagination-item').filter({ hasText: /^3$/ }).click();
+  await expect(page).toHaveURL(/page=3/);
+  expect(last()).toEqual({ ...inUrl() });
+
+  await page.reload();
+  await expect(page.getByTestId('fi-oc-row-7')).toBeVisible();
+  await expect(page.getByTestId('fi-oc-keyword')).toHaveValue('DEP-7');
+  expect(last()).toEqual({ ...inUrl() });
+  await capture(page, 'url-restored-light-zh-Hant');
+  await chooseTheme(page, 'dark'); await capture(page, 'url-restored-dark-zh-Hant');
+  await chooseLanguage(page, 'en');
+  await expect(page.getByTestId('fi-oc-keyword')).toHaveValue('DEP-7');
+  await capture(page, 'url-restored-dark-en');
+  await chooseTheme(page, 'light'); await capture(page, 'url-restored-light-en');
+  await chooseLanguage(page, 'zh-Hans'); await capture(page, 'url-restored-light-zh-Hans');
+  await chooseTheme(page, 'dark'); await capture(page, 'url-restored-dark-zh-Hans');
+
+  await page.goto('/');
+  await page.goBack();
+  await expect(page.getByTestId('fi-oc-row-7')).toBeVisible();
+  await expect(page.getByTestId('fi-oc-keyword')).toHaveValue('DEP-7');
+  expect(last()).toEqual({ ...inUrl() });
+
+  await page.goto(`${PATH}?status=Deleted&from=2026-02-30&to=2026-12-01&page=x&pageSize=33&sort=payer&collection=0&map=yes`);
+  await expect(page.getByTestId('fi-oc-row-7')).toBeVisible();
+  expect(last()).toEqual({ keyword: null, status: null, from: null, to: '2026-12-01', page: '1', pageSize: '20', sort: '-businessDate' });
+  await expect(page).toHaveURL(/\/ar\/other-collections\?to=2026-12-01$/);
+  await expect(page.getByTestId('fi-oc-range-error')).toHaveCount(0);
+  await expect(page.getByTestId('fi-oc-error')).toHaveCount(0);
+  await expect(page.getByTestId('fi-oc-editor')).toHaveCount(0);
+  await expect(page.getByTestId('fi-oc-map-panel')).toHaveCount(0);
+});
+
+test('FI-OC-UI-106 collection link and map panel open in place or a new tab and restore without a write', async ({ page }) => {
+  let reads = 0;
+  let writes = 0;
+  const context = page.context();
+  await context.route('**/api/v1/md/income-expense-categories**', route => route.fulfill({ json: { items: [], totalCount: 0 } }));
+  await context.route('**/api/v1/md/fund-accounts**', route => route.fulfill({ json: { items: [], totalCount: 0 } }));
+  await context.route('**/api/v1/gl/other-collection-account-map**', route => {
+    if (route.request().method() !== 'GET') { writes++; return route.abort(); }
+    return route.fulfill({ json: { items: [map] } });
+  });
+  await context.route('**/api/v1/ar/other-collections**', route => {
+    if (route.request().method() !== 'GET') { writes++; return route.abort(); }
+    const url = new URL(route.request().url());
+    if (url.pathname.endsWith('/7')) { reads++; return route.fulfill({ contentType: 'application/json', body: rowJson }); }
+    return route.fulfill({ contentType: 'application/json', body: `{"items":[${rowJson}],"totalCount":1,"page":1,"pageSize":20}` });
+  });
+  await page.goto(`${PATH}?status=Draft`);
+  const link = page.getByTestId('fi-oc-open-7');
+  await expect(link).toHaveAttribute('href', /\/ar\/other-collections\?status=Draft&collection=7$/);
+  await link.click();
+  await expect(page).toHaveURL(/collection=7/);
+  await expect(page.getByTestId('fi-oc-editor')).toContainText('OC2026120007');
+  await page.getByTestId('fi-oc-manage-map').click();
+  await expect(page).toHaveURL(/map=1/);
+  await expect(page.getByTestId('fi-oc-map-panel')).toBeVisible();
+  await capture(page, 'collection-open-light-zh-Hant');
+  await chooseTheme(page, 'dark'); await capture(page, 'collection-open-dark-zh-Hant');
+  await chooseLanguage(page, 'en'); await capture(page, 'collection-open-dark-en');
+  await chooseLanguage(page, 'zh-Hans'); await capture(page, 'collection-open-dark-zh-Hans');
+  await page.reload();
+  await expect(page.getByTestId('fi-oc-editor')).toContainText('OC2026120007');
+  await expect(page.getByTestId('fi-oc-map-panel')).toBeVisible();
+  await expect(page.getByTestId('fi-oc-status-filter')).toHaveValue('Draft');
+  const [tab] = await Promise.all([context.waitForEvent('page'), page.getByTestId('fi-oc-open-7').click({ modifiers: ['Control'] })]);
+  await tab.waitForLoadState();
+  await expect(tab).toHaveURL(/collection=7/);
+  await expect(tab.getByTestId('fi-oc-editor')).toContainText('OC2026120007');
+  await tab.close();
+  await page.getByTestId('fi-oc-manage-map').click();
+  await expect(page).not.toHaveURL(/map=/);
+  await page.getByTestId('fi-oc-close').click();
+  await expect(page).not.toHaveURL(/collection=/);
+  await expect(page).toHaveURL(/status=Draft/);
+  expect(reads).toBeGreaterThanOrEqual(3);
+  expect(writes).toBe(0);
+});

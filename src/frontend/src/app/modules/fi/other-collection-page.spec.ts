@@ -7,6 +7,8 @@ import { provideTestTranslations } from '../../../testing/i18n-fixtures';
 import { PermissionService } from '../../core/auth/permission.service';
 import { CompanyContextService } from '../../core/company/company-context.service';
 import { APP_ICONS } from '../../core/icons';
+import { LocationStrategy } from '@angular/common';
+import { ActivatedRoute, convertToParamMap, Router } from '@angular/router';
 import { OtherCollectionPage } from './other-collection-page';
 
 const MAP_URL = '/api/v1/gl/other-collection-account-map';
@@ -191,5 +193,236 @@ describe('FI-OC-UI other collection list', () => {
     http.expectOne(MAP_URL).flush({ items: [] });
     fixture.detectChanges();
     expect(element.querySelector('[data-testid="fi-oc-map-panel"]')).toBeNull();
+  });
+});
+
+describe('FI-OC-UI other collection list URL state (WU-FI-007c5)', () => {
+  let query: Record<string, string>;
+  let granted: Set<string>;
+  const navigate = vi.fn((_commands: unknown[], _extras: { queryParams: Record<string, unknown> }) => Promise.resolve(true));
+  const company = signal<{ id: number } | null>({ id: 1 });
+  beforeEach(() => {
+    query = {}; navigate.mockClear(); company.set({ id: 1 });
+    granted = new Set(['AR.OTHER_COLLECTION.VIEW']);
+    TestBed.configureTestingModule({ providers: [provideHttpClient(), provideHttpClientTesting(),
+      ...provideTestTranslations('en'), provideNzIcons(APP_ICONS), { provide: ANIMATION_MODULE_TYPE, useValue: 'NoopAnimations' },
+      { provide: ActivatedRoute, useFactory: () => ({ snapshot: { queryParamMap: convertToParamMap(query) } }) },
+      { provide: Router, useValue: { navigate, createUrlTree: (_: unknown[], options: { queryParams: Record<string, unknown> }) => options.queryParams,
+        serializeUrl: (params: Record<string, unknown>) => '/ar/other-collections?' + new URLSearchParams(Object.entries(params)
+          .filter(([, value]) => value !== null).map(([key, value]) => [key, String(value)])).toString() } },
+      { provide: LocationStrategy, useValue: { prepareExternalUrl: (url: string) => url } },
+      { provide: CompanyContextService, useValue: { current: company } },
+      { provide: PermissionService, useValue: { has: (code: string) => granted.has(code) } }] });
+  });
+  afterEach(() => TestBed.inject(HttpTestingController).verify());
+  const lastQuery = () => navigate.mock.calls.at(-1)![1].queryParams;
+  const params = (r: HttpRequest<unknown>) => ['keyword', 'status', 'from', 'to', 'page', 'pageSize', 'sort'].map(key => r.params.get(key));
+  function start() {
+    const fixture = TestBed.createComponent(OtherCollectionPage);
+    TestBed.tick();
+    const http = TestBed.inject(HttpTestingController);
+    return { fixture, http, view: fixture.componentInstance, first: http.expectOne(isList) };
+  }
+  function flushEditor(http: HttpTestingController): void {
+    http.expectOne(r => r.url === '/api/v1/md/income-expense-categories').flush({ items: [], totalCount: 0 });
+    http.expectOne(r => r.url === '/api/v1/md/fund-accounts').flush({ items: [], totalCount: 0 });
+    http.expectOne('/api/v1/ar/other-collections/7').flush(JSON.parse(JSON.stringify(row()).replace('"EXACT_AMOUNT"', '"12.5"')));
+  }
+
+  it('FI-OC-UI-030 restores keyword, status, dates, page, size and sort from a shared link into the first request', async () => {
+    query = { keyword: ' DEP-7 ', status: 'Posted', from: '2026-12-01', to: '2026-12-31', page: '3', pageSize: '50', sort: 'amount' };
+    const { fixture, first, view } = start();
+    expect(params(first.request)).toEqual(['DEP-7', 'Posted', '2026-12-01', '2026-12-31', '3', '50', 'amount']);
+    first.flush(list([row()]).replace('"totalCount":1', '"totalCount":120'));
+    fixture.detectChanges(); await fixture.whenStable();
+    const element = fixture.nativeElement as HTMLElement;
+    expect(element.querySelector<HTMLInputElement>('[data-testid="fi-oc-keyword"]')!.value).toBe('DEP-7');
+    expect(element.querySelector<HTMLSelectElement>('[data-testid="fi-oc-status-filter"]')!.value).toBe('Posted');
+    expect(element.querySelector('th[nzcolumnkey="amount"]')?.className).toContain('ant-table-column-sort');
+    expect(element.querySelector('th[nzcolumnkey="businessDate"]')?.className).not.toContain('ant-table-column-sort');
+    expect([view.keyword, view.status, view.from, view.to, view.page(), view.pageSize(), view.sort()])
+      .toEqual(['DEP-7', 'Posted', '2026-12-01', '2026-12-31', 3, 50, 'amount']);
+    expect(view.filtered()).toBe(true);
+  });
+
+  it('FI-OC-UI-031 invalid URL values fall back to defaults without an error or a bad request', () => {
+    query = { keyword: 'x'.repeat(51), status: 'Deleted', from: '2026-02-30', to: 'bad', page: '-2', pageSize: '33', sort: 'payer' };
+    const { fixture, first, view } = start();
+    expect(params(first.request)).toEqual([null, null, null, null, '1', '20', '-businessDate']);
+    first.flush(list());
+    fixture.detectChanges();
+    expect(view.error()).toBeNull();
+    expect(view.rangeInvalid()).toBe(false);
+    expect(view.filtered()).toBe(false);
+    expect((fixture.nativeElement as HTMLElement).querySelector('[data-testid="fi-oc-range-error"]')).toBeNull();
+  });
+
+  it('FI-OC-UI-031 a reversed date range in the URL is dropped instead of blocking the list', () => {
+    query = { from: '2026-12-31', to: '2026-12-01', status: 'Draft' };
+    const { first, view } = start();
+    expect(params(first.request).slice(0, 4)).toEqual([null, 'Draft', null, null]);
+    first.flush(list());
+    expect(view.rangeInvalid()).toBe(false);
+  });
+
+  it('FI-OC-UI-032 search writes the submitted filters to the URL, omits defaults and resets to page 1', () => {
+    query = { page: '2' };
+    const { first, http, view } = start();
+    first.flush(list());
+    view.keyword = '  Scrap '; view.status = 'Draft'; view.from = '2026-12-01'; view.search();
+    const request = http.expectOne(isList);
+    expect(params(request.request)).toEqual(['Scrap', 'Draft', '2026-12-01', null, '1', '20', '-businessDate']);
+    request.flush(list());
+    expect(lastQuery()).toEqual({ keyword: 'Scrap', status: 'Draft', from: '2026-12-01', to: null, page: null, pageSize: null, sort: null,
+      collection: null, map: null });
+    expect(navigate.mock.calls.at(-1)![1]).toMatchObject({ replaceUrl: true });
+  });
+
+  it('FI-OC-UI-032 paging and sort use the submitted filters, not unsent typing, and are written to the URL', () => {
+    query = { status: 'Posted' };
+    const { first, http, view } = start();
+    first.flush(list());
+    view.keyword = 'typed but not searched';
+    view.onQuery({ pageIndex: 2, pageSize: 100, sort: [{ key: 'amount', value: 'descend' }], filter: [] });
+    const request = http.expectOne(isList);
+    expect(params(request.request)).toEqual([null, 'Posted', null, null, '2', '100', '-amount']);
+    request.flush(list());
+    expect(lastQuery()).toMatchObject({ keyword: null, status: 'Posted', page: 2, pageSize: 100, sort: '-amount' });
+  });
+
+  it('FI-OC-UI-033 an invalid range typed by the user keeps the URL and the last list unchanged', () => {
+    const { first, http, view } = start();
+    first.flush(list());
+    navigate.mockClear();
+    view.from = '2026-12-31'; view.to = '2026-12-01'; view.search();
+    http.expectNone(isList);
+    expect(navigate).not.toHaveBeenCalled();
+    expect(view.rangeInvalid()).toBe(true);
+  });
+
+  it('FI-OC-UI-033 a deep link past the last page re-reads page 1 and corrects the URL', () => {
+    query = { page: '9' };
+    const { first, http, view } = start();
+    first.flush(JSON.stringify({ items: [], totalCount: 3, page: 9, pageSize: 20 }));
+    const retry = http.expectOne(isList);
+    expect(retry.request.params.get('page')).toBe('1');
+    retry.flush(list());
+    expect(view.page()).toBe(1);
+    expect(lastQuery()['page']).toBeNull();
+  });
+
+  it('FI-OC-UI-034 a company switch drops the restored query, reads page 1 and clears the URL', () => {
+    query = { keyword: 'DEP', page: '2', sort: 'documentNo' };
+    const { first, http, view } = start();
+    first.flush(list());
+    company.set({ id: 2 }); TestBed.tick();
+    const request = http.expectOne(isList);
+    expect(params(request.request)).toEqual([null, null, null, null, '1', '20', 'documentNo']);
+    request.flush(list());
+    expect(view.keyword).toBe('');
+    expect(lastQuery()).toEqual({ keyword: null, status: null, from: null, to: null, page: null, pageSize: null, sort: 'documentNo',
+      collection: null, map: null });
+  });
+
+  it('FI-OC-UI-035 restores a valid collection ID and keeps it while normalising list filters', () => {
+    query = { collection: '7', status: 'Posted', page: '2' };
+    const { first, view } = start();
+    flushEditor(TestBed.inject(HttpTestingController));
+    expect(view.editor()?.id).toBe(7);
+    expect(first.request.params.get('status')).toBe('Posted');
+    first.flush(list());
+    expect(lastQuery()).toMatchObject({ collection: 7, status: 'Posted', page: 2 });
+  });
+
+  it('FI-OC-UI-036 document number is a real link; modified clicks preserve browser navigation', () => {
+    query = { status: 'Posted' };
+    const { fixture, first, view } = start();
+    first.flush(list()); fixture.detectChanges();
+    const link = (fixture.nativeElement as HTMLElement).querySelector<HTMLAnchorElement>('[data-testid="fi-oc-open-7"]')!;
+    expect(link.tagName).toBe('A');
+    expect(link.getAttribute('href')).toBe('/ar/other-collections?status=Posted&collection=7');
+    const modified = new MouseEvent('click', { button: 0, ctrlKey: true, cancelable: true });
+    view.onOpenClick(modified, 7);
+    expect(modified.defaultPrevented).toBe(false);
+    expect(view.editor()).toBeNull();
+    const plain = new MouseEvent('click', { button: 0, cancelable: true });
+    view.onOpenClick(plain, 7);
+    fixture.detectChanges();
+    flushEditor(TestBed.inject(HttpTestingController));
+    expect(plain.defaultPrevented).toBe(true);
+    expect(view.editor()?.id).toBe(7);
+    expect(lastQuery()).toMatchObject({ status: 'Posted', collection: 7 });
+  });
+
+  it('FI-OC-UI-037 invalid IDs are dropped; closing, creating and company switching clear the collection ID', () => {
+    granted.add('AR.OTHER_COLLECTION.CREATE');
+    query = { collection: '7.5', status: 'Posted' };
+    const { first, http, view } = start();
+    first.flush(list());
+    expect(view.editor()).toBeNull();
+    view.openDetail(7);
+    expect(lastQuery()).toMatchObject({ status: 'Posted', collection: 7 });
+    view.closeDetail();
+    expect(lastQuery()).toMatchObject({ status: 'Posted', collection: null });
+    view.openCreate();
+    expect(view.editor()?.id).toBeNull();
+    expect(lastQuery()).toMatchObject({ collection: null });
+    view.openDetail(7);
+    company.set({ id: 2 }); TestBed.tick();
+    http.expectOne(isList).flush(list());
+    expect(view.editor()).toBeNull();
+    expect(lastQuery()).toMatchObject({ status: null, collection: null });
+  });
+
+  it('FI-OC-UI-037 a dirty editor refused by the user keeps the old collection ID in the URL', () => {
+    const { first, view } = start();
+    first.flush(list());
+    view.openDetail(7);
+    const editor = { dirty: () => true, confirmDiscard: () => false };
+    (view as unknown as { editorComponent: unknown }).editorComponent = editor;
+    navigate.mockClear();
+    view.openDetail(8);
+    expect(view.editor()?.id).toBe(7);
+    expect(navigate).not.toHaveBeenCalled();
+  });
+
+  it.each(['0', '-1', '9007199254740992', 'abc'])('FI-OC-UI-037 rejects invalid collection ID %s', value => {
+    query = { collection: value };
+    const { first, view } = start();
+    first.flush(list());
+    expect(view.editor()).toBeNull();
+    expect(lastQuery()['collection']).toBeNull();
+  });
+
+  it('FI-OC-UI-038 the income account panel state is restored only with map VIEW and written when toggled', () => {
+    query = { map: '1' };
+    granted.add('GL.OTHER_COLLECTION_MAP.VIEW');
+    let created = start();
+    created.first.flush(list());
+    created.http.expectOne(MAP_URL).flush(missingMap);
+    created.fixture.detectChanges();
+    expect(created.view.showMapEditor()).toBe(true);
+    expect((created.fixture.nativeElement as HTMLElement).querySelector('[data-testid="fi-oc-map-panel"]')).not.toBeNull();
+    expect(lastQuery()['map']).toBe(1);
+    created.view.toggleMapEditor();
+    expect(lastQuery()['map']).toBeNull();
+    created.view.toggleMapEditor();
+    expect(lastQuery()['map']).toBe(1);
+    created.fixture.destroy();
+    granted.delete('GL.OTHER_COLLECTION_MAP.VIEW');
+    navigate.mockClear();
+    created = start();
+    created.first.flush(list());
+    expect(created.view.showMapEditor()).toBe(false);
+    expect(lastQuery()['map']).toBeNull();
+  });
+
+  it.each(['0', 'true', ''])('FI-OC-UI-038 ignores map=%s', value => {
+    query = { map: value };
+    granted.add('GL.OTHER_COLLECTION_MAP.VIEW');
+    const { first, http, view } = start();
+    first.flush(list());
+    http.expectOne(MAP_URL).flush(missingMap);
+    expect(view.showMapEditor()).toBe(false);
   });
 });

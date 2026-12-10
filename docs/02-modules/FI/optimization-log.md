@@ -1638,3 +1638,12 @@ GL 版本來源介面只接受公司 ID，資產映射卻按公司與類別保�
 - **Extra checks over 008c3:** the posted source records the fund account; `fi_cash_book_line` has exactly one debit line for the journal (fund account, ledger 1102, same amount); AR receivables / allocations / customer collections are unchanged; a duplicate deposit reference is refused beside the field with no extra row; viewer's map PUT is also 403.
 - **Result:** 7/7 on the first run (no product change needed). The UX three-language light/dark QA was split to WU-FI-007c4b (unit would exceed one round).
 - **Finding for 007c4b (P3):** the duplicate-reference 409 is shown twice (page-level error banner and field message, same text); 008c4 already reduced the other-payment form to the field message only.
+
+## 2026-12-10T14:53:34+08:00 WU-FI-007c5 other collection list URL state and deep link
+
+- **Approach:** ported 008c5/008c6 from the other-payment page (applied-filter snapshot, `nextTableState`, `sortOrderOf`-bound headers, page-size options, replaceUrl, link with modifier-click passthrough). Kept 007c2's seq-keyed editor and dirty confirm; the URL changes only after a switch is accepted. Added `map=1` for the income account panel (guideline: expanded panels in the URL), restored only with map VIEW.
+- **Fixed along the way:** the date header had a hard-coded `nzSortOrder="descend"`, so after sorting by amount both headers looked active; headers now follow the single sort signal (FI-OC-UI-030 asserts it). The page-size selector now uses the shared 10/20/50/100/200 options, matching the URL whitelist.
+- **UX review (10 screenshots `6.4-url-restored-*`, `6.4-collection-open-*`):** no P1/P2. Pre-existing P3 wording: zh-Hant column 「付款對象」 for the payer of a collection; left as is (shared with the 007c2 editor labels, out of scope).
+- **web-design-guidelines:** pass — number is an `<a href>` with a focus-visible ring, the panel button keeps aria-expanded, the URL holds filters, pagination and the panel.
+- **Verification:** page spec 31/31 (red first: TS2341/TS2339), frontend full 190 files / 1612 tests, mock E2E list 4/4 and editor + map 4/4. Backend unchanged, so the backend full suite was not rerun.
+- **Not changed:** a shared list-URL helper for the two near-identical pages — candidate refactor after WU-FI-008c7 settles the payment editor-instance question.
