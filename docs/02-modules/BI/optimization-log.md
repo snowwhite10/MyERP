@@ -446,3 +446,14 @@ The web interface review found no new P1/P2 issue in the reviewed states. The da
 | UX P3 (not fixed): empty message above and inside the table. | Shared pattern with c7a/c7b. | Left for consistency. | — |
 | web-design-guidelines (rules as applied in c7a/c7b; no fetch tool in this unattended run): labelled inputs, aria-pressed views, aria-live alerts, `translate="no"` on codes/names, tabular-nums, "…" in loading labels, disabled location picker with aria-describedby reason. | — | No findings. | — |
 | Shared base for the three report pages not extracted. | The token protocol (clear/load/rerun/switch/next/previous/fail) is now repeated in three pages, but criteria, export check and 422 codes differ. | Recorded as backlog WU-BI-002c7d (P3 refactor under the 42 existing unit tests). | Keeps this unit to one page; no change to c7a/c7b. |
+
+## WU-BI-002c7e1 purchase order tracking page (2026-12-11T06:05:17+08:00)
+
+| Finding | Cause | Change | Effect |
+|---|---|---|---|
+| c7e covered two pages (7.1 PUR, 7.5 SD) with different contracts. | One round fits one page with tests, E2E and UX. | Split into c7e1 (PUR, this unit) and c7e2 (SD). | Each page fully verified. |
+| Tracking facade returns only `nextToken`, no `sourceSetToken`; page 1 cannot be reread without a new capture. | PUR owner tracking manifest (ADR-240/002a5b) binds continuation only. | Page keeps the captured page-1 result; Previous to page 1 shows it without a request; pages > 1 reread stored (stateless, reusable) tokens; 409/400 drop the kept page. | Previous never silently swaps in a newer capture (unit BI-POT-UI-004, E2E-001 asserts only two reads). |
+| Order-tracking export does not exist (c6d). | Backend export not built. | Disabled button with a visible reason pointing to Purchase reports. | No dead control without explanation. |
+| UX P3: order/line wrapped at "PO-… /" in screenshots. | Narrow column. | `white-space: nowrap` on that cell. | One line per order/line. |
+| UX P3 (not fixed): empty message above and inside the table. | Shared pattern with c7a–c7c. | Left for consistency (c7d). | — |
+| web-design-guidelines (rules as applied in c7a–c7c; no fetch tool in this unattended run): labelled inputs incl. wrapped checkbox, aria-live alerts, `translate="no"` on codes, tabular-nums, "…" loading label, disabled export with aria-describedby reason. | — | No findings. | — |

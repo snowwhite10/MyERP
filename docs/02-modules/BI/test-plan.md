@@ -641,3 +641,25 @@ Scenario categories (myerp-test-scenarios): normal, boundary, conflict, partial,
 | BI-INV-UI-016 | Real data | Real-API Playwright (screen ↔ saved INV rows) not in this unit; owner/facade data asserted by BI_INV_FREEZE_005 and BI_INV_EXP_009 real SQL/HTTP. Run with the BI real-API E2E (BI-PUR-UI-016, BI-SD-UI-016). | E | TODO |
 
 Traceability: REQ_F4117.4.1–3 → REQ_IO_A7.14.1–8 → BI-INV-UI-001～016; BI-INV-FREEZE-005/007/008 UI parts and BI-OPS-006 E (mocked) covered here.
+
+## WU-BI-002c7e1 Purchase order tracking page (interface 7.1, 2026-12-11T06:05:17+08:00)
+
+Scenario categories (myerp-test-scenarios): normal, boundary, conflict, partial, permission, state, relation, error, file. Unit `src/frontend/src/app/pages/bi/purchase-order-tracking.page.spec.ts` 10/10; mocked Playwright `tests/e2e/specs/bi-purchase-order-tracking.spec.ts` 2/2 with screenshots `tests/qa/BI/screenshots/7.1-*`. The PUR tracking set has no shareable `sourceSetToken`: page 1 is the capture, later pages follow `nextToken`.
+
+| ID | Category | Scenario | Level | Status |
+|---|---|---|---|---|
+| BI-POT-UI-001 | Normal | Fresh capture (no token) shows period, cutoff, full-set line/open/cancelled counts, translated status, exact base-unit quantities beyond double precision, separate Posted received / Posted returned / pending receipt / open; deleted MD reference shows `#id`; null gross shows "—". | U,E | DONE |
+| BI-POT-UI-002 | Boundary | Empty dates, > 366 days, through < from: inline reason, no request. | U,E | DONE |
+| BI-POT-UI-003 | Normal | Optional supplier/material IDs and `openOnly=true` sent only when chosen; changing any filter (incl. open only) clears the shown report. | U | DONE |
+| BI-POT-UI-004 | Boundary | Next sends `continuationToken` + page N with unchanged filters; Previous to page N−1 > 1 rereads its stored token; Previous to page 1 shows the kept capture page with no request (never a fresh capture). | U | DONE |
+| BI-POT-UI-005 | Partial | Empty set: "no lines" message; with open only, the open-only reason. | U,E | DONE |
+| BI-POT-UI-006 | Conflict | 409 `PUR.REPORT.MANIFEST_EXPIRED` on a continuation hides the old page; "Run again" captures fresh with the same criteria. | U,E | DONE |
+| BI-POT-UI-007 | Error | 400 rejected token → stale + rerun; 403 denied, no rerun; 500 shows trace ID. | U | DONE |
+| BI-POT-UI-008 | Permission | Route guard needs `BI.PURCHASE_REPORT.VIEW` and `PUR.REPORT.VIEW`; menu entry needs BI VIEW (company/grant change clears the report via the same effect as c7a). | U | DONE |
+| BI-POT-UI-009 | File | Export not offered (order-tracking export is WU-BI-002c6d): button disabled with a visible reason, no request. | U,E | DONE |
+| BI-POT-UI-010 | State | zh-Hant / zh-Hans / en labels; unknown status shown as sent; cancelled rows de-emphasised; light/dark screenshots. | U,E | DONE |
+| BI-POT-UI-011 | State | Not applicable: read-only report has no draft/approve/post actions. | - | N/A |
+| BI-POT-UI-012 | Relation | Not applicable: no write, nothing is referenced or deleted; deleted MD references covered by 001. | - | N/A |
+| BI-POT-UI-013 | Real data | Real-API Playwright (screen ↔ saved PUR rows) runs with the BI real-API E2E (BI-PUR-UI-016); owner/facade data asserted by BI-PUR-TRACK-001 and WU-BI-002c1 real SQL/HTTP. | E | TODO |
+
+Traceability: REQ_F4117.1.1 → REQ_IO_A7.1.1–7 → BI-POT-UI-001～013.

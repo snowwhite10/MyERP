@@ -4,9 +4,9 @@
     "status":  "IN_PROGRESS",
     "phase":  "P1",
     "currentModule":  "FI",
-    "currentWorkUnit":  "WU-BI-002c7e",
-    "lastCompletedWorkUnit":  "WU-BI-002c7c",
-    "nextAction":  "第一期衝刺：按 backlog 收窄表次序。次序 4：c7a 採購、c7b 銷售、c7c 庫存報表頁（/bi/inventory-report，介面 7.14～7.16，2026-12-11T05:53:50+08:00）已完成，版型見 src/frontend/src/app/pages/bi/inventory-report.page.ts。下一項 WU-BI-002c7e：採購／銷售訂單追蹤報表頁（介面 7.1、7.5；先讀 Reporting 追蹤 controller（c1／c3 facade，只有 view continuation、無 sourceSetToken）與 PUR／SD 追蹤契約，可按來源拆 PUR／SD；匯出屬 c6d P3，畫面先不提供或停用並寫明原因）；先用 myerp-ux-review 與 web-design-guidelines。c7e 完成後次序 4 結束，進入次序 5 WU-BI-001a。三頁共用基底列 WU-BI-002c7d（P3）。次序 6 修好 SD currency GROUP BY 後補 BI-SD-EXP-012 匯總匯出真實驗收與 BI-SD-UI-016；BI 三報表真實 API 畫面對帳（BI-PUR-UI-016、BI-SD-UI-016、BI-INV-UI-016）一起做。009a2 延後邊界驗證不得單獨挑驗。WU-DOC-FIX-UISPEC（隔離 DocGen 9 項既有 Error）在次序 9 前或合併 main 前處理。合併 main 仍被既有後端全量 8 項失敗阻擋（BI SD 七項同一根因：sal_report_movement_row.currency 缺 GROUP BY；FI_STMT_024，屬次序 6）；修好且全量通過、DocGen 0 Error 後才合併並刪分支。",
+    "currentWorkUnit":  "WU-BI-002c7e2",
+    "lastCompletedWorkUnit":  "WU-BI-002c7e1",
+    "nextAction":  "第一期衝刺：按 backlog 收窄表次序。次序 4：c7a 採購、c7b 銷售、c7c 庫存報表頁、c7e1 採購訂單追蹤頁（/bi/purchase-order-tracking，介面 7.1，2026-12-11T06:06:42+08:00）已完成；c7e 已拆為 c7e1／c7e2。下一項 WU-BI-002c7e2：銷售訂單追蹤頁（介面 7.5），直接複製 src/frontend/src/app/pages/bi/purchase-order-tracking.page.ts／.service.ts／.spec.ts 與 tests/e2e/specs/bi-purchase-order-tracking.spec.ts 版型（首頁保留＋nextToken 續頁，無 sourceSetToken），接 GET /api/v1/bi/reports/sales-order-tracking（c3 facade；先讀 SalesReportContracts 的 SalesOrderTracking* 欄位與 ReportingSalesReportsController；權限 BI.SALES_REPORT.VIEW＋SAL.REPORT.VIEW；客戶／產品、openOnly）；匯出停用並寫明原因（c6d）；用 myerp-ux-review 與 web-design-guidelines；介面 ID REQ_IO_A7.5.*、測試 BI-SOT-UI-*。c7e2 完成後次序 4 結束，進入次序 5 WU-BI-001a。四頁共用基底列 WU-BI-002c7d（P3）。次序 6 修好 SD currency GROUP BY 後補 BI-SD-EXP-012 匯總匯出真實驗收與 BI-SD-UI-016；BI 報表真實 API 畫面對帳（BI-PUR-UI-016、BI-SD-UI-016、BI-INV-UI-016、BI-POT-UI-013）一起做。009a2 延後邊界驗證不得單獨挑驗。WU-DOC-FIX-UISPEC（隔離 DocGen 9 項既有 Error）在次序 9 前或合併 main 前處理。合併 main 仍被既有後端全量 8 項失敗阻擋（BI SD 七項同一根因：sal_report_movement_row.currency 缺 GROUP BY；FI_STMT_024，屬次序 6）；修好且全量通過、DocGen 0 Error 後才合併並刪分支。",
     "modules":  {
                     "SYS":  "DONE",
                     "MD":  "DONE",
@@ -122,7 +122,8 @@
                              "WU-BI-002c5":  0,
                              "WU-BI-002c6a":  0,
                              "WU-BI-002c6b":  0,
-                             "WU-BI-002c6c":  0
+                             "WU-BI-002c6c":  0,
+                             "WU-BI-002c7e1":  0
                          },
     "blockedWorkUnits":  [
                              "WU-P0-015",
@@ -430,5 +431,5 @@
                      "consecutiveRoundsWithoutIdea":  0
                  },
     "lastSuccessfulPush":  "2026-12-11T05:55:45+08:00",
-    "updatedAt":  "2026-12-11T05:53:50+08:00"
+    "updatedAt":  "2026-12-11T06:06:42+08:00"
 }

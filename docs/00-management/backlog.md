@@ -18,7 +18,7 @@
 | 1 | 12/11 | WU-FI-006a2、006a3、006a4（a～d）、WU-FI-010a2p、006b（b1～b3）、006c | **採購付款、付款核銷**（010a2p 在 006a4 過帳交付後立即接線） |
 | 2 | 12/13 | WU-FI-007a2、007a3、007a4、WU-FI-010a2o2、007b、007c | **其他收款**（010a2o2 已併入 007a4 完成；007b 父項結清；007c 拆 c1～c5，c1 列表、c2 建立／修改已完成） |
 | 3 | 12/15 | WU-FI-009a3、009b（b1～b3） | **客戶／供應商對帳單**，FI 第一期部分完成 |
-| 4 | 12/18 | WU-BI-002b、002b1、002b2、002b3、002c（c4、c5、c6a、c6b、c6c、c7a、c7b、c7c 已完成；c7e 訂單追蹤頁） | **採購、銷售、倉存報表** |
+| 4 | 12/18 | WU-BI-002b、002b1、002b2、002b3、002c（c4、c5、c6a、c6b、c6c、c7a、c7b、c7c、c7e1 已完成；c7e2 銷售訂單追蹤頁） | **採購、銷售、倉存報表** |
 | 5 | 12/21 | WU-BI-001a、001b、001c | **應收／應付明細、其他收支明細** |
 | 6 | 12/22 | 後端全量 4600/4608 的 7 個 SD GROUP BY 失敗與 deferred FI_STMT_024 | 修正，令全量全部通過（修好後補 BI-SD-EXP-012 銷售匯總匯出真實 SQL 驗收） |
 | 7 | 12/25 | WU-INV-018、WU-PUR-009、WU-SD-QA（SD-001 受阻就照記錄，不阻擋 tag 以外工作） | 模組收尾與 tag |
@@ -506,7 +506,9 @@
 | WU-BI-002c7b | BI/SD | 銷售報表頁 `/bi/sales-report`（介面 7.6～7.8）：明細／依商品／依客戶三視圖、篩選（日期必填、客戶／商品選填）、續讀上下頁、sourceSetToken 跨視圖、凍結匯出（明細每幣別三列合計、匯總一列）、409 重查、422 提示、三語亮暗 | P1 | DONE（分支待合併） | 002c5、002c6b、c7a | 2026-12-11T05:39:55+08:00：REQ_IO_A7.6.1～8；BI-SD-UI 單元 14/14、模擬 E2E 2/2、截圖 7.6-* 已檢視；前端全量 1682/1682、build 通過。匯總頁真實資料驗收（BI-SD-UI-016）待次序 6 修好 SD currency GROUP BY。 |
 | WU-BI-002c7c | BI/INV | 庫存報表頁 `/bi/inventory-report`（介面 7.14～7.16）：結存／進出明細／進出匯總三視圖、篩選（日期必填、物料／倉庫／儲位選填，儲位須先選倉庫）、續讀上下頁、sourceSetToken 跨視圖、凍結匯出（列數＝X-Export-Row-Count，無合計列）、409 重查、422 提示、以 INV 選項查名稱、三語亮暗 | P1 | DONE（分支待合併） | 002c4、002c6c、c7a | 2026-12-11T05:53:50+08:00：REQ_IO_A7.14.1～8；BI-INV-UI 單元 14/14、模擬 E2E 2/2（BI 三報表 6/6）、截圖 7.14-* 16 張已檢視；UX 無 P1/P2，P3 明細欄折行已修；前端全量 1696/1696、production build 通過。真實 API 畫面對帳（BI-INV-UI-016）併 BI 真實 E2E。 |
 | WU-BI-002c7d | BI | 三報表頁（採購／銷售／庫存）抽共用基底：sourceSetToken／nextToken 協定、clear／rerun／switchView／上下頁、409／400／422 分類；保留各頁條件、匯出列數核對與用語 | P3 | TODO | c7a、c7b、c7c | 在既有 42 個單元測試保護下重構，不改行為。 |
-| WU-BI-002c7e | BI/PUR/SD | 採購／銷售訂單追蹤報表頁（介面 7.1、7.5）：沿用 c1／c3 已驗 facade（只有 view continuation、無 sourceSetToken），篩選、續讀、六狀態、三語亮暗；匯出待 c6d | P1 | TODO | 002c1、002c3、c7a | 2026-12-11T05:53:50+08:00 c7c 時發現 7.1／7.5 未排頁面；先讀 Reporting 追蹤 controller 與 PUR／SD 追蹤契約，可按來源拆 PUR／SD。 |
+| WU-BI-002c7e | BI/PUR/SD | 採購／銷售訂單追蹤報表頁（介面 7.1、7.5）：沿用 c1／c3 已驗 facade（只有 view continuation、無 sourceSetToken），篩選、續讀、六狀態、三語亮暗；匯出待 c6d | P1 | 已拆分 | 002c1、002c3、c7a | 2026-12-11T05:53:50+08:00 c7c 時發現 7.1／7.5 未排頁面；先讀 Reporting 追蹤 controller 與 PUR／SD 追蹤契約，可按來源拆 PUR／SD。 | 2026-12-11T06:05:17+08:00 拆為 c7e1（PUR 7.1）、c7e2（SD 7.5）。
+| WU-BI-002c7e1 | BI/PUR | 採購訂單追蹤頁 `/bi/purchase-order-tracking`（介面 7.1）：日期必填、供應商／物料選填、只看未結行；首頁保留於畫面、續頁沿用 nextToken（無 sourceSetToken）；409／400 重查、403、500 追蹤碼；匯出停用並寫明原因（c6d）；三語亮暗 | P1 | DONE（分支待合併） | 002c1、c7a | 2026-12-11T06:05:17+08:00：REQ_IO_A7.1.1～7；BI-POT-UI 單元 10/10、模擬 E2E 2/2、截圖 7.1-* 12 張已檢視，UX 無 P1/P2（P3 單號換行已修、空狀態重複保留）；前端全量 1706/1706、production 建置通過。真實 API 畫面對帳 BI-POT-UI-013 併 BI 真實 E2E。 |
+| WU-BI-002c7e2 | BI/SD | 銷售訂單追蹤頁（介面 7.5）：沿用 c7e1 版型與「首頁保留＋nextToken 續頁」協定，接 `GET /api/v1/bi/reports/sales-order-tracking`（c3 facade；客戶／產品、openOnly；訂購／已過帳出貨／已過帳退貨／待審出貨／已過帳開票／未結量）；匯出停用並寫明原因；三語亮暗 | P1 | TODO | c3、c7e1 | 先讀 SalesReportContracts 的 SalesOrderTracking* 與 ReportingSalesReportsController；用 myerp-ux-review、web-design-guidelines。 |
 | WU-BI-003d | BI | 細化儀表板 KPI 的來源、截止、權限與完整測試情境 | P1 | DONE | BI-002d、FI／PUR／SD／INV 設計基線 | REQ_F4117.6.1～4、BR-BI-020～025、BI-KPI-001～017；純設計，現有首頁數字仍是示範值，無產品驗收。 |
 | WU-BI-003a | BI/FI/SD/INV | 先寫真實 SQL 紅燈，再交付 FI／SD／INV 四項 KPI owner 唯讀來源與已提交截止 | P1 | 已拆分 | 003d、FI-004a、SD-003a、INV-017、SQL 服務 | 2026-12-02 拆 003a1 首核持久證據、003a2 SD owner 讀取、003a3 FI 收入／AR、003a4 INV 低庫存；父項不計完成數。 |
 | WU-BI-003a1 | BI/SD | SD 訂單首次核准時間持久證據：同交易寫入、舊資料回填、不可改寫，先紅後綠驗證 | P1 | 部分完成（全量驗證 SKIP） | 003d、SD-003a | 2026-12-02T16:06:34+08:00：欄位／migration／兩條核准路徑與不可改寫 trigger 已落地；定向真實 SQL 11/11、Debug 建置 0 警告。全量期間可用記憶體降至 2.458 GiB 已停止；正式庫 migration、帶資料回填／Down-Up 與全量待 BI 收尾補驗，不得單獨挑補驗。 |
