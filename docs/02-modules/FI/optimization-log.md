@@ -1647,3 +1647,12 @@ GL 版本來源介面只接受公司 ID，資產映射卻按公司與類別保�
 - **web-design-guidelines:** pass — number is an `<a href>` with a focus-visible ring, the panel button keeps aria-expanded, the URL holds filters, pagination and the panel.
 - **Verification:** page spec 31/31 (red first: TS2341/TS2339), frontend full 190 files / 1612 tests, mock E2E list 4/4 and editor + map 4/4. Backend unchanged, so the backend full suite was not rerun.
 - **Not changed:** a shared list-URL helper for the two near-identical pages — candidate refactor after WU-FI-008c7 settles the payment editor-instance question.
+
+## 2026-12-10T15:02:13+08:00 WU-FI-008c7 other payment editor replaced when another row opens
+
+- **Problem (confirmed):** with one payment open, opening another row kept the same `OtherPaymentEditor` instance (`@if` keeps the view; the editor reads `paymentId` only in `ngOnInit`), so payment 8 never loaded and the screen still showed payment 7 while the URL said `payment=8`. Opening another row or Add also discarded unsaved input without asking.
+- **Red first:** FI-OP-UI-011 (no request for /8), FI-OP-UI-012 ×2 (no confirm), FI-OP-UI-037 (URL changed after refusal) — 4 failed of 25.
+- **Change:** ported 007c2's pattern — `editor` carries a `seq`, rendered through `@for (… ; track seq)` so each open creates a fresh editor; `switchEditor` asks the editor's new `confirmDiscard()` when dirty and changes nothing (state or URL) on refusal. The editor's three inline `window.confirm` calls now share `confirmDiscard()`.
+- **Verification:** page spec 25/25, frontend full 190 files / 1616 tests, production build, mock E2E other payment list + editor 7/7 (new FI-OP-UI-109). Backend unchanged, so the backend full suite was not rerun.
+- **UX:** behaviour-only change (no new text, layout or colour); existing 6.10/6.11 screenshots still represent the screens. The confirm uses the existing `fi.otherPayment.discard` wording in all three languages.
+- **Still open:** a shared list-URL/editor-slot helper for the near-identical other collection and other payment pages (now behaviourally aligned) — low priority, not scheduled.

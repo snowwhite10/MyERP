@@ -146,16 +146,17 @@ export class OtherPaymentEditor implements OnInit {
   hasCategory(id: number): boolean { return this.categories().some(x => x.id === id && x.isActive); }
   hasFund(id: number): boolean { return this.funds().some(x => x.id === id && x.isActive); }
   dirty(): boolean { return this.editing() && JSON.stringify(this.draft) !== this.original; }
+  confirmDiscard(): boolean { return window.confirm(this.translate.instant('fi.otherPayment.discard')); }
   close(): void {
-    if (this.dirty() && !window.confirm(this.translate.instant('fi.otherPayment.discard'))) return;
+    if (this.dirty() && !this.confirmDiscard()) return;
     this.dismissed.emit();
   }
   cancelEdit(): void {
-    if (this.dirty() && !window.confirm(this.translate.instant('fi.otherPayment.discard'))) return;
+    if (this.dirty() && !this.confirmDiscard()) return;
     this.editing.set(false); this.error.set(null); this.issues.set({});
   }
   reload(): void {
-    if (this.dirty() && !window.confirm(this.translate.instant('fi.otherPayment.discard'))) return;
+    if (this.dirty() && !this.confirmDiscard()) return;
     this.loadDetail();
   }
   loadCategories(more = false): void {
