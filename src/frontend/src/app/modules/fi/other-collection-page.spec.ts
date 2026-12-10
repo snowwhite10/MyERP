@@ -112,4 +112,45 @@ describe('FI-OC-UI other collection list', () => {
     http.expectOne(MAP_URL).flush({ items: [] });
     expect(view.keyword).toBe('');
   });
+
+  const flushOptions = (http: HttpTestingController) => {
+    http.expectOne(r => r.url === '/api/v1/md/income-expense-categories').flush({ items: [], totalCount: 0 });
+    http.expectOne(r => r.url === '/api/v1/md/fund-accounts').flush({ items: [], totalCount: 0 });
+  };
+
+  it('FI-OC-UI-021 add button needs CREATE; the document number opens the saved collection', () => {
+    const { fixture, http, element, view } = create();
+    expect(element.querySelector('[data-testid="fi-oc-create"]')).toBeNull();
+    element.querySelector<HTMLButtonElement>('[data-testid="fi-oc-open-7"]')!.click();
+    fixture.detectChanges();
+    flushOptions(http);
+    http.expectOne('/api/v1/ar/other-collections/7').flush(JSON.stringify(row()).replace('"EXACT_AMOUNT"', '12.5'));
+    fixture.detectChanges();
+    expect(element.querySelector('[data-testid="fi-oc-editor"]')?.textContent).toContain('OC2026120007');
+    expect(view.hasUnsavedChanges()).toBe(false);
+  });
+
+  it('FI-OC-UI-022 with CREATE an unsaved draft blocks route leave and asks before switching rows', async () => {
+    granted.add('AR.OTHER_COLLECTION.CREATE');
+    const { fixture, http, element, view } = create();
+    element.querySelector<HTMLButtonElement>('[data-testid="fi-oc-create"]')!.click();
+    fixture.detectChanges();
+    flushOptions(http);
+    await fixture.whenStable();
+    const input = element.querySelector<HTMLInputElement>('[data-testid="fi-oc-payer"]')!;
+    input.value = 'Insurer'; input.dispatchEvent(new Event('input')); fixture.detectChanges();
+    expect(view.hasUnsavedChanges()).toBe(true);
+    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false);
+    view.openDetail(7); fixture.detectChanges();
+    expect(confirm).toHaveBeenCalled();
+    expect(view.editor()?.id).toBeNull();
+    http.expectNone('/api/v1/ar/other-collections/7');
+  });
+
+  it('FI-OC-UI-023 a delete from the editor closes it and confirms the deleted number on the list', () => {
+    const { fixture, element, view } = create();
+    view.deletedNo.set('OC2026120007'); fixture.detectChanges();
+    expect(element.querySelector('[data-testid="fi-oc-deleted"]')?.textContent).toContain('OC2026120007');
+    expect(element.querySelector('[data-testid="fi-oc-deleted"]')?.textContent).toContain('deposit reference');
+  });
 });

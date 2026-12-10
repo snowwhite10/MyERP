@@ -218,6 +218,8 @@ Acceptance is planned for WU-FI-007a/b/c. WU-FI-007a1 generated the REQ_F4116.2.
 
 WU-FI-007c1 delivers the read-only Other Collection View Interface (6.4, `REQ_IO_A6.4.1–8`) for REQ_F4116.2.1/.7: authorised company-scoped list, exact amount, non-AR income hint, current income-account mapping reason, distinct empty/error states, three languages and both themes. Create/Edit, detail and workflow actions remain 007c2, map maintenance 007c3, real API/SQL screen assertions 007c4. This slice has unit and mock API Playwright coverage only.
 
+WU-FI-007c2 (2026-12-10T11:07:37+08:00) delivers the inline Other Collection Create and Edit Interfaces (6.5 `REQ_IO_A6.5.1–5`, 6.6 `REQ_IO_A6.6.1–4`) for REQ_F4116.2.2/.3/.4/.6: create Draft, version-bound edit of Draft/Rejected, submit (notice follows Pending vs zero-step Posted), withdraw Pending and soft delete, with exact decimal-text amounts, field-adjacent errors, kept input on 409/422/500 and unsaved-change warnings. No backend change was needed (create/update DTOs already accept decimal strings, FI-OC-HTTP). Unit FI-OC-UI-008～023 and mock API Playwright FI-OC-UI-103～104; real API/SQL screen assertions remain WU-FI-007c4.
+
 Change record: 2026-10-24T17:00:28+08:00 WU-FI-007d defines the 6.2 baseline without allocating table/interface IDs or claiming product verification.
 
 ## WU-FI-008d other payment (design only)

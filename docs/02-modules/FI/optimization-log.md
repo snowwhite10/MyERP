@@ -1614,3 +1614,11 @@ GL 版本來源介面只接受公司 ID，資產映射卻按公司與類別保�
 - **UX review (14 screenshots, `6.4-*`):** P3 retry button stretched full width inside the grid layout → `justify-self:start`; P3 income category column wrapped "MISCINC · Misc income" into three lines in zh → min-width 170px. Re-captured and re-viewed. No P1/P2.
 - **web-design-guidelines:** only finding is filter/page/sort not in the URL — deferred to WU-FI-007c5 (same as 008c5). Hardcoded `en-US` money format follows ui-conventions decimal rule shared with other FI lists.
 - **Not changed:** generic `OtherPayment`/`OtherCollection` list extraction was considered but rejected for now; the two pages diverge in c2 (different labels, reference semantics) and 008c pages already carry URL/deep-link features — revisit after 007c5 if duplication remains.
+
+## WU-FI-007c2 other collection create / edit
+
+- **Approach:** mirrored the current 008c2 + 008c3/c4 other-payment editor (including later UX fixes: status-true submit notice, delete confirmation on the list, field-adjacent duplicate reference, natural-width reload) with income-side names; categories filtered `direction=Income`.
+- **Found while implementing:** the payment page reuses one editor instance when another row is opened (`@if` keeps the view; the editor reads its id only in `ngOnInit`). The collection page keys the editor by a sequence (`@for … track seq`) so each open creates a fresh editor, and asks before replacing unsaved input (FI-OC-UI-022). Other payment keeps its URL-driven behaviour; checking it for the same stale-editor case is a candidate follow-up (no failing test written yet).
+- **UX review (28 screenshots, `6.5-*`, `6.6-*`):** P3 wording — new messages said 「存款參考」 while the list column says 「存入參考」; aligned zh-Hant/zh-Hans. No P1/P2.
+- **web-design-guidelines:** document number is a `<button>` (no URL yet) → WU-FI-007c5 deep link; `en-US` money format shared with other FI pages per ui-conventions. Otherwise pass (labels, inline errors focus first, ellipsis placeholders, focus-visible, touch-action, unsaved-change warning).
+- **Verification:** frontend 189 files / 1578 tests, production build, mock E2E 6/6 (collection list + editor, payment editor regression). Backend unchanged.

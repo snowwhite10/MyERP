@@ -258,6 +258,27 @@ Route `/ar/other-collections` is guarded by `AR.OTHER_COLLECTION.VIEW`; the Fina
 | REQ_IO_A6.4.7 | Income Account Setup (Label) | Shows ready, missing, inactive category, unusable account, unavailable or inaccessible state from FI/MD contracts. | Explain posting readiness without guessing. | Text | Mapping VIEW permission | REQ_IO_A6.4.6 | Developer | REQ_F4116.2.7 |
 | REQ_IO_A6.4.8 | Feedback (Label) | Distinguishes empty, filtered empty, invalid range and failed read; 500 shows traceId and retry. | Explain read result. | Text | Current query | REQ_IO_A6.4.5 | Developer | REQ_F4116.2.1 |
 
+## Other Collection Create / Edit Interfaces (6.5 / 6.6, WU-FI-007c2)
+
+Inline editor on `/ar/other-collections` (route also guarded by `unsavedChangesGuard`). "Add collection" needs `AR.OTHER_COLLECTION.CREATE`; the document number in each row opens the saved collection (a button for now; URL deep link `collection=<id>` is WU-FI-007c5). Opening another row or Add with unsaved input asks first; a company switch closes the editor. Mirrors 6.11/6.12 with income wording; it never names a customer, invoice, receivable or unapplied amount (BR-FI-055).
+
+| Interface No. | Interface | Related REQ_F |
+|---|---|---|
+| 6.5 | Other Collection Create Interface | REQ_F4116.2.2 |
+| 6.6 | Other Collection Edit Interface | REQ_F4116.2.3, REQ_F4116.2.4, REQ_F4116.2.6 |
+
+| Requirement ID | Item | Description | Purpose | Format | Valid Range | Related I/O | Author | Related REQ_F |
+|---|---|---|---|---|---|---|---|---|
+| REQ_IO_A6.5.1 | Add Collection (Button) | Opens a blank editor above the list. | Start a Draft. | Button | CREATE permission | REQ_IO_A6.4.6 | Developer | REQ_F4116.2.2 |
+| REQ_IO_A6.5.2 | Payer / Income Category / Fund Account (Input, Dropdown) | Required payer (1–200, no control characters), active **Income** category (MD list filtered `direction=Income`) and active fund account; searchable, paged MD choices. | Identify income and receiving account. | Text and selectors | Active MD rows | REQ_IO_A6.5.5 | Developer | REQ_F4116.2.2 |
+| REQ_IO_A6.5.3 | Deposit Reference / Business Date / Base Amount (Input, Date Picker) | Required reference (1–50, unique per fund account), real date and exact positive decimal(19,4) base amount sent as decimal text; invalid values show errors next to the field. | Prevent double entry and rounding. | Text, yyyy-MM-dd, decimal text | ≤ 999,999,999,999,999.9999 | REQ_IO_A6.5.5 | Developer | REQ_F4116.2.2 |
+| REQ_IO_A6.5.4 | Remark (Input) | Optional, at most 500 characters. | Explain the income. | Text | 0–500 | REQ_IO_A6.5.5 | Developer | REQ_F4116.2.2 |
+| REQ_IO_A6.5.5 | Save (Button) | Creates one Draft. Client preflight blocks the request and focuses the first bad field; 400 marks the named fields; 409 duplicate reference marks the reference field; 409/422/500 keep the input and show a translated reason (500 with traceId). On success re-reads the saved detail and the list. | Save without losing precision. | Button | — | REQ_IO_A6.6.1 | Developer | REQ_F4116.2.2 |
+| REQ_IO_A6.6.1 | Detail / Status / Journal (Label) | Server-saved document number, status, exact amount, payer, category, fund account, reference, date, remark and Posted journal `#id`; Pending/Approved/Posted show a read-only hint. | Confirm committed state. | Read-only | — | — | Developer | REQ_F4116.2.3 |
+| REQ_IO_A6.6.2 | Edit / Save / Cancel (Button) | `AR.OTHER_COLLECTION.EDIT`, Draft/Rejected only, bound to the held version; cancel, close, reload and route leave warn before discarding input. Stale version 409 offers "Reload collection". | Revise without silent overwrite. | Button | Draft or Rejected | REQ_IO_A6.6.1 | Developer | REQ_F4116.2.3 |
+| REQ_IO_A6.6.3 | Submit / Withdraw (Button) | `AR.OTHER_COLLECTION.SUBMIT`; submit Draft/Rejected, withdraw Pending. The notice follows the returned status: Pending says nothing is posted yet; Posted/Approved (zero-step workflow) says approved and posted. A 422 (e.g. missing income mapping) never shows success and keeps the status. | Move through SYS approval. | Button | State and permission | REQ_IO_A6.6.1 | Developer | REQ_F4116.2.4 |
+| REQ_IO_A6.6.4 | Delete (Button) | `AR.OTHER_COLLECTION.DELETE`, Draft/Rejected only, after confirmation; the list then says the document number stays used and the deposit reference is free again. | Soft-delete an unposted collection. | Button | Draft or Rejected | REQ_IO_A6.4.6 | Developer | REQ_F4116.2.6 |
+
 WU-FI-008d reserved Other Payment View/Create/Edit Interfaces (4.4.1.6.10–12). WU-FI-008c1 delivered the list; WU-FI-008c2 delivered the inline create/edit/detail panel and 6.32 expense account mapping panel. The list/detail show expense category, payee description, bank/reference, state, exact base amount and journal with a clear non-AP expense label. The form has no purchase-invoice selector or client account override. Pending/Posted fields are read-only. Final approval and Posted journal are read from the server; the UI never claims AP settlement. An unchanged mapping uses warning feedback. Full true API/SQL assertion and module UX QA remain 008c3/008c4.
 
 ## Purchase Payment View / Create / Edit Interfaces (6.7–6.9, WU-FI-006c1)

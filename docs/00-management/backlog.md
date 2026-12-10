@@ -16,7 +16,7 @@
 | 次序 | 目標日期 | 工作單元 | 內容 |
 |---|---|---|---|
 | 1 | 12/11 | WU-FI-006a2、006a3、006a4（a～d）、WU-FI-010a2p、006b（b1～b3）、006c | **採購付款、付款核銷**（010a2p 在 006a4 過帳交付後立即接線） |
-| 2 | 12/13 | WU-FI-007a2、007a3、007a4、WU-FI-010a2o2、007b、007c | **其他收款**（010a2o2 已併入 007a4 完成；007b 父項結清；007c 拆 c1～c5，c1 列表已完成） |
+| 2 | 12/13 | WU-FI-007a2、007a3、007a4、WU-FI-010a2o2、007b、007c | **其他收款**（010a2o2 已併入 007a4 完成；007b 父項結清；007c 拆 c1～c5，c1 列表、c2 建立／修改已完成） |
 | 3 | 12/15 | WU-FI-009a3、009b | **客戶／供應商對帳單**，FI 第一期部分完成 |
 | 4 | 12/18 | WU-BI-002b、002b1、002b2、002b3、002c | **採購、銷售、倉存報表** |
 | 5 | 12/21 | WU-BI-001a、001b、001c | **應收／應付明細、其他收支明細** |
@@ -350,7 +350,7 @@
 | WU-FI-007b2b | FI/GL | 其他收款收入類別對照維護 API：`GL.OTHER_COLLECTION_MAP.VIEW/EDIT` 權限登錄與角色、`/api/v1/gl/other-collection-account-map`（列表含 MD 類別／科目標籤、單列新增／版本修改，拒絕 AR 控制／未分配收款清算／非 Revenue 科目與費用類別）、Swagger、真實 HTTP 先紅（FI-OC-MAP-HTTP-*） | P1 | DONE | 007b2a | 2026-12-10：FI-OC-MAP-HTTP-001～006 真實 HTTP／SQL 先紅 6/6 後綠 6/6、FI-GL-USAGE-010；`FinanceAccountUsage` 補其他收款收入對照（MD 刪除保護）；OtherCollectionHttpTests 改經 API 建對照。 |
 | WU-FI-007c | FI/AR | 其他收款三語亮暗列表／表單、錯誤及 Playwright 截圖 QA | P1 | SPLIT | 007b | 2026-12-10 依 90 分鐘邊界仿 008c1～c5 拆為 007c1～c5；父項不計。介面 4.4.1.6.4～6（6.4 列表、6.5 建立、6.6 修改）。 |
 | WU-FI-007c1 | FI/AR | 其他收款前端 API 服務＋唯讀列表（6.4）：分頁／篩選、非 AR 收入提示、收入類別對照狀態、三語亮暗與錯誤空狀態 | P1 | DONE | 007b2b | 2026-12-10T10:48:41+08:00：REQ_IO_A6.4.1～8；`OtherCollectionService`、`/ar/other-collections`（AR.OTHER_COLLECTION.VIEW）、財務選單；單元 FI-OC-UI-001～004、006，模擬 E2E FI-OC-UI-101～102 2/2，14 張三語亮暗截圖已審（P3 重試鈕寬度、類別欄寬已修）；建立／修改與單據動作留 c2。 |
-| WU-FI-007c2 | FI/AR | 其他收款建立／修改及明細（6.5／6.6），送審／撤回／刪除；仿 008c2 金額十進位文字、409 保留輸入、欄位錯誤 | P1 | TODO | 007c1 | 走 myerp-test-scenarios、myerp-ux-review、web-design-guidelines。 |
+| WU-FI-007c2 | FI/AR | 其他收款建立／修改及明細（6.5／6.6），送審／撤回／刪除；仿 008c2 金額十進位文字、409 保留輸入、欄位錯誤 | P1 | DONE | 007c1 | 2026-12-10T11:08:56+08:00：REQ_IO_A6.5.1～5、6.6.1～4；`OtherCollectionEditor`（類別 direction=Income、以 seq 重建編輯器、改開他列先確認）、unsavedChangesGuard；單元 FI-OC-UI-008～023、模擬 E2E FI-OC-UI-103～104 2/2，28 張三語亮暗截圖已審（P3 存入參考用詞已統一）；無後端變更。 |
 | WU-FI-007c3 | FI/GL | 其他收款收入類別對照維護畫面（仿 6.32 其他付款費用科目對照，用 007b2b API；GL.OTHER_COLLECTION_MAP.VIEW/EDIT） | P1 | TODO | 007c2 | 列表內嵌或獨立頁依 008c2 先例。 |
 | WU-FI-007c4 | FI/AR/GL | 其他收款 Playwright 真實 API／SQL 斷言（畫面＋SQL：借資金科目／貸收入、無 AR 應收／分配、409、422 缺對照、viewer 403）及三語亮暗截圖 UX QA | P1 | TODO | 007c3 | 仿 008c3＋008c4。 |
 | WU-FI-007c5 | FI/AR | 其他收款列表篩選／頁碼／排序寫入 URL 並還原；單號連結 `collection=<id>` 深連結 | P3 | TODO | 007c4 | 仿 008c5／008c6；web-design-guidelines 發現 URL 狀態留此項。 |
@@ -373,6 +373,7 @@
 | WU-FI-008c4 | FI/AP | 其他付款三語亮暗截圖與 UX QA | P1 | DONE | 008c3 | 2026-11-28T00:54:18+08:00：qa-report「AP: Other Payment」節；P1 零步驟過帳提示改依結果狀態（已核准並過帳／等待審批尚未過帳）、P2 刪除後列表顯示單號、欄位錯誤移入欄位容器、重複參考 409 改欄位旁原因並取消重新載入；P3 重新載入按鈕寬度、欄位拉高已修。前端 1326/1326、模擬 E2E 4/4、真實 API 6/6；新增 P3 WU-P0-ALERT-LIGHT。 |
 | WU-FI-008c5 | FI/AP | 其他付款列表篩選／頁碼／排序寫入 URL，返回時還原 | P3 | DONE | 008c4 | 2026-11-28T01:04:39+08:00：REQ_IO_A6.10.5 擴充；keyword／status／from／to／page／pageSize／sort 以 replaceUrl 寫入（預設省略），重新整理／返回／分享連結還原，無效值靜默回預設、超頁改讀第 1 頁、切公司清除；FI-OP-UI-030～034 單元先紅（TS2341）後綠、FI-OP-UI-103 模擬 E2E 斷言 URL＝請求參數；UX 審查 P2 1280px 頁碼在捲動區外已修（先紅後綠）；前端 1334/1334、其他付款模擬 E2E 5/5，6 張三語亮暗截圖已檢視。 |
 | WU-FI-008c6 | FI/AP | 其他付款單號改為帶 `payment=<id>` 的連結：一般點擊在頁內開編輯器，Ctrl／中鍵開新分頁；開啟中的付款寫入 URL 並可還原（仿 6.22 journal 參數） | P3 | DONE | 008c5 | 2026-12-03T21:04:50+08:00：單號成為原生連結，普通點擊頁內開詳情，Ctrl／中鍵沿用瀏覽器行為；正整數 ID 可重載還原，關閉／換公司清 ID。單元先紅後綠、前端全量 1490/1490、付款列表 E2E 4/4、typecheck、DocGen 22/22，四張三語亮暗畫面已審查。 |
+| WU-FI-008c7 | FI/AP | 其他付款列表在編輯器已開時改開另一列：核對 `@if` 沿用舊 `OtherPaymentEditor` 實例（paymentId 只在 ngOnInit 讀取）是否顯示舊單據；如是，先寫紅燈單元測試再仿 007c2 以 seq 重建並在有未存輸入時先確認 | P3 | TODO | 008c6 | 2026-12-10 WU-FI-007c2 實作時發現的疑點（未驗證）；見 FI optimization-log。 |
 | WU-P0-ALERT-LIGHT | - | 淺色主題 success／warning 提示背景偏灰綠（共用 ng-zorro 淺色主題，全部模組），核對 `@success-color` 衍生色並改用清楚的淺色背景，重截代表畫面 | P3 | TODO | - | 2026-11-28T00:54:18+08:00 WU-FI-008c4 截圖審查發現（6.11-saved-light、6.12-*-light）；文字仍可讀，不阻塞模組。 |
 | WU-FI-009d | FI/AR/AP | 定義客戶／供應商對帳單的 FI 已過帳來源、截止日餘額、BI 公開契約與完整情境 | P1 | DONE | 002d、003d、005d、006d 設計基線 | REQ_F4116.11.1～3、BR-FI-067～074、FI-STMT-001～020；純設計，BlueWhale 報表 REQ_F4117.5.4～5 與介面 7.20～21 仍屬 BI。 |
 | WU-FI-009a | FI/AR/AP | FI 對帳單來源唯讀契約與截止日餘額、跨頁一致性；ADR-248 拆為 a1～a3 | P1 | 已拆分／進行中 | 009d、002a、003a、005a、006a、SQL 服務 | 子項全部通過才結清；FI 只讀自身 Posted 應收／應付與核銷。 |
