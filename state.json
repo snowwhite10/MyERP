@@ -422,8 +422,8 @@
                          {
                              "name":  "feature/fi-purchase-payment-draft",
                              "reason":  "第一期衝刺次序 5 的 WU-FI-003e2 正在本分支開發，已有 Draft schema 檢查點；後端全量仍有既有 SD GROUP BY 七項與 FI_STMT_024 一項失敗，不能合併 main",
-                             "remaining":  "續做 003e2 的受權 Draft API、版本／稽核／回滾；然後 003e3、BI-001a15c 等收窄表項目。修復 BI SD GROUP BY 與 FI_STMT_024、跑全量與 DocGen 一致性通過後才合併 main。",
-                             "commit":  "8c66da80"
+                             "remaining":  "續做 003e2 剩餘邊界、狀態、分權與故障回滾；然後 003e3、BI-001a15c 等收窄表項目。修復 BI SD GROUP BY 與 FI_STMT_024、跑全量與 DocGen 一致性通過後才合併 main。",
+                             "commit":  "d1dc1025"
                          },
                          {
                              "name":  "feature/p0-e2e-menu-click",
@@ -435,6 +435,6 @@
                      "rounds":  0,
                      "consecutiveRoundsWithoutIdea":  0
                  },
-    "lastSuccessfulPush":  "2026-12-14T20:01:06+08:00",
-    "updatedAt":  "2026-12-15T00:18:08+08:00"
+    "lastSuccessfulPush":  "2026-12-15T00:19:29+08:00",
+    "updatedAt":  "2026-12-15T00:19:29+08:00"
 }
