@@ -2,12 +2,139 @@ using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
+using MyERP.Modules.Finance.Domain;
+using MyERP.Modules.Finance.Infrastructure;
 using MyERP.Modules.System.Domain;
 
 namespace MyERP.IntegrationTests;
 
 public sealed partial class PurchasePaymentSettlementDraftHttpTests
 {
+    [Fact]
+    public async Task FI_AP_CREDIT_014_ThousandDistinctPostedPayablesPersistExactlyThousandLines()
+    {
+        var f = await SetupAsync();
+        await using (var db = CreateCompanyContext(f.Company))
+        {
+            db.Add(new NumberRule { CompanyId = f.Company, DocumentType = "AP.CREDIT", Name = "Purchase credit",
+                Prefix = "PC", DateFormat = NumberDateFormat.YearMonth, SequenceLength = 4,
+                ResetPeriod = NumberResetPeriod.Monthly });
+            await db.SaveChangesAsync(Ct);
+        }
+        var payableIds = await AddThousandPayablesAsync(f);
+        var before = await SnapshotAsync(f.Company);
+        var writer = await LoginAsync(f.Company, ["AP.CREDIT.CREATE", "AP.CREDIT.VIEW"]);
+        using var response = await writer.PostAsJsonAsync("/api/v1/ap/purchase-credits", new
+        {
+            supplierId = f.Supplier, businessDate = "2026-11-20", totalAmount = "1000.0000",
+            lines = payableIds.Select(payableId => new { payableId, amount = "1.0000" }).ToArray(),
+            remark = "maximum valid lines"
+        }, Ct);
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+        var saved = await response.Content.ReadFromJsonAsync<JsonElement>(Ct);
+        var id = saved.GetProperty("id").GetInt64();
+        Assert.Equal("PC2026110001", saved.GetProperty("documentNo").GetString());
+        Assert.Equal("Draft", saved.GetProperty("status").GetString());
+        Assert.Equal(1000m, saved.GetProperty("totalAmount").GetDecimal());
+        Assert.Equal(1000, saved.GetProperty("lines").GetArrayLength());
+        Assert.Equal(1000, saved.GetProperty("lines").EnumerateArray()
+            .Select(line => line.GetProperty("payableId").GetInt64()).Distinct().Count());
+        Assert.Equal(1000, await ScalarAsync(
+            "SELECT COUNT(*) AS [Value] FROM dbo.ap_purchase_credit_doc_line WHERE company_id = {0} AND credit_document_id = {1}",
+            f.Company, id));
+        await using var check = database.CreateRawContext();
+        Assert.Equal(1000m, await check.Database.SqlQueryRaw<decimal>(
+            "SELECT SUM(amount) AS [Value] FROM dbo.ap_purchase_credit_doc_line WHERE company_id = {0} AND credit_document_id = {1}",
+            f.Company, id).SingleAsync(Ct));
+        Assert.Equal(1000m, await check.Database.SqlQueryRaw<decimal>(
+            "SELECT SUM(open_base_amount) AS [Value] FROM dbo.ap_posted_payable WHERE company_id = {0}",
+            f.Company).SingleAsync(Ct));
+        Assert.Equal(before, await SnapshotAsync(f.Company));
+    }
+
+    [Fact]
+    public async Task FI_AP_CREDIT_019_LostCreateResponseIsResolvedByPermanentNumberBeforeRetry()
+    {
+        var f = await SetupAsync();
+        await using (var db = CreateCompanyContext(f.Company))
+        {
+            db.Add(new NumberRule { CompanyId = f.Company, DocumentType = "AP.CREDIT", Name = "Purchase credit",
+                Prefix = "PC", DateFormat = NumberDateFormat.YearMonth, SequenceLength = 4,
+                ResetPeriod = NumberResetPeriod.Monthly });
+            await db.SaveChangesAsync(Ct);
+        }
+        var payableId = await AddPayableAsync(f, f.Supplier, Nov10, 100m);
+        var before = await SnapshotAsync(f.Company);
+        var writer = await LoginAsync(f.Company, ["AP.CREDIT.CREATE", "AP.CREDIT.VIEW"]);
+        const string route = "/api/v1/ap/purchase-credits";
+        const string expectedNumber = "PC2026110001";
+        var body = new { supplierId = f.Supplier, businessDate = "2026-11-20", totalAmount = "10.0000",
+            lines = new[] { new { payableId, amount = "10.0000" } }, remark = "lost response" };
+
+        // The server completes and commits; the transport loses the response before the caller can read it.
+        await Assert.ThrowsAsync<TimeoutException>(async () =>
+        {
+            using var committed = await writer.PostAsJsonAsync(route, body, Ct);
+            Assert.Equal(HttpStatusCode.Created, committed.StatusCode);
+            throw new TimeoutException("Simulated lost HTTP response after commit.");
+        });
+        await using var check = database.CreateRawContext();
+        var id = await check.Database.SqlQueryRaw<long>(
+            "SELECT id AS [Value] FROM dbo.ap_purchase_credit_doc WHERE company_id = {0} AND document_no = {1} AND is_deleted = 0",
+            f.Company, expectedNumber).SingleAsync(Ct);
+        using var read = await writer.GetAsync($"{route}/{id}", Ct);
+        Assert.Equal(HttpStatusCode.OK, read.StatusCode);
+        var saved = await read.Content.ReadFromJsonAsync<JsonElement>(Ct);
+        Assert.Equal(expectedNumber, saved.GetProperty("documentNo").GetString());
+        Assert.Equal("lost response", saved.GetProperty("remark").GetString());
+        Assert.Single(saved.GetProperty("lines").EnumerateArray());
+        Assert.Equal(1, await ScalarAsync(
+            "SELECT COUNT(*) AS [Value] FROM dbo.ap_purchase_credit_doc WHERE company_id = {0}", f.Company));
+        Assert.Equal(1, await ScalarAsync(
+            "SELECT COUNT(*) AS [Value] FROM dbo.ap_purchase_credit_doc_line WHERE company_id = {0}", f.Company));
+        Assert.Equal(100m, await ScalarPayableAsync(payableId));
+        Assert.Equal(before, await SnapshotAsync(f.Company));
+    }
+
+    private async Task<long[]> AddThousandPayablesAsync(Fixture f)
+    {
+        await using var db = CreateCompanyContext(f.Company);
+        var keys = Enumerable.Range(0, 1000).Select(_ => new GlSourceKey
+        {
+            CompanyId = f.Company, SourceModule = "AP", SourceType = "PurchaseInvoice",
+            SourceId = Interlocked.Increment(ref nextSourceId), SourceVersion = 1,
+            Fingerprint = "test-purchase-credit-thousand"
+        }).ToArray();
+        db.AddRange(keys);
+        await db.SaveChangesAsync(Ct);
+        var journals = keys.Select(key => new GlJournal
+        {
+            CompanyId = f.Company, PeriodId = f.Period, SourceKeyId = key.Id,
+            BusinessDate = Nov10, BaseCurrency = "TWD", TotalDebit = 1m, TotalCredit = 1m
+        }).ToArray();
+        db.AddRange(journals);
+        await db.SaveChangesAsync(Ct);
+        var sources = keys.Zip(journals, (key, journal) => new PurchaseSource
+        {
+            CompanyId = f.Company, SupplierId = f.Supplier, SourceType = PurchaseSourceType.PurchaseInvoice,
+            SourceId = key.SourceId, SourceVersion = 1, Fingerprint = "test-purchase-credit-thousand",
+            GlJournalId = journal.Id, BusinessDate = Nov10, Currency = "TWD", BaseCurrency = "TWD",
+            ExchangeRate = 1m, NetAmount = 1m, TaxAmount = 0m, GrossAmount = 1m,
+            BaseNetAmount = 1m, BaseTaxAmount = 0m, BaseGrossAmount = 1m
+        }).ToArray();
+        db.AddRange(sources);
+        await db.SaveChangesAsync(Ct);
+        var payables = sources.Select(source => new PostedPayable
+        {
+            CompanyId = f.Company, SupplierId = f.Supplier, PurchaseSourceId = source.Id,
+            PostingDate = Nov10, Currency = "TWD", BaseCurrency = "TWD",
+            OriginalAmount = 1m, OpenAmount = 1m, OriginalBaseAmount = 1m, OpenBaseAmount = 1m
+        }).ToArray();
+        db.AddRange(payables);
+        await db.SaveChangesAsync(Ct);
+        return payables.Select(payable => payable.Id).ToArray();
+    }
+
     [Fact]
     public async Task FI_AP_CREDIT_013_015_CreateReplaceDeleteLeavesPayableAndGlUnchanged()
     {

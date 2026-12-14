@@ -4,9 +4,9 @@
     "status":  "IN_PROGRESS",
     "phase":  "P1",
     "currentModule":  "FI",
-    "currentWorkUnit":  "WU-FI-003e2",
-    "lastCompletedWorkUnit":  "WU-FI-003e1",
-    "nextAction":  "第一期衝刺：按 backlog 收窄表次序 5，續做 WU-FI-003e2（Draft 真實 HTTP 11/11 已通過）：先按 FI-AP-CREDIT-014 建 1000 個不同有效 Posted 應付來源及 1000 行請求，驗單號、行數、合計、應付與 GL 不變；再按 019 模擬提交回應逾時但伺服器已保存，先 GET／查永久單號再決定是否重試，避免重複草稿。各案先測後修，序列跑定向與後端全量；既有 SD GROUP BY 七項及 FI_STMT_024 一項阻擋 main 合併，依收窄表次序 6 處理。結清 003e2 後才做 003e3 原子過帳。",
+    "currentWorkUnit":  "WU-FI-003e3",
+    "lastCompletedWorkUnit":  "WU-FI-003e2",
+    "nextAction":  "第一期衝刺：按 backlog 收窄表次序 5，開始 WU-FI-003e3 採購貸項原子過帳；先依 ADR-273 將映射／SYS 審批／原子 GL-AP 過帳與回滾拆成 30–90 分鐘子單元，從映射與真實 SQL 紅燈開始，不改 PUR 已過帳發票或存貨。003e2 Draft HTTP 18/18 已通過並留在 feature/fi-purchase-payment-draft；後端全量 4943/4953，既有 SD currency GROUP BY 七項、FI_STMT_024 一項及兩項並行 SQL deadlock，禁止合併 main。完成次序 5 後依收窄表次序 6 處理全量阻擋。",
     "modules":  {
                     "SYS":  "DONE",
                     "MD":  "DONE",
@@ -421,8 +421,8 @@
     "openBranches":  [
                          {
                              "name":  "feature/fi-purchase-payment-draft",
-                             "reason":  "第一期衝刺次序 5 的 WU-FI-003e2 正在本分支開發，已有 Draft schema 檢查點；後端全量仍有既有 SD GROUP BY 七項與 FI_STMT_024 一項失敗，不能合併 main",
-                             "remaining":  "續做 003e2 的 1000 個不同有效應付行、提交回應逾時後查永久單號再重試；然後 003e3、BI-001a15c。修復 BI SD GROUP BY 與 FI_STMT_024 並跑全量與 DocGen 一致性後才合併 main。",
+                             "reason":  "第一期衝刺次序 5 的 WU-FI-003e2 Draft 驗收已完成；後端全量仍有 SD GROUP BY 七項、FI_STMT_024 一項及兩項並行 SQL deadlock，不能合併 main",
+                             "remaining":  "續做 003e3 原子過帳及 BI-001a15c。修復 BI SD GROUP BY 與 FI_STMT_024、排查兩項並行 deadlock，跑全量與 DocGen 一致性後才合併 main。",
                              "commit":  "ea638767"
                          },
                          {
@@ -436,5 +436,5 @@
                      "consecutiveRoundsWithoutIdea":  0
                  },
     "lastSuccessfulPush":  "2026-12-15T00:49:55+08:00",
-    "updatedAt":  "2026-12-15T00:49:55+08:00"
+    "updatedAt":  "2026-12-15T01:13:22+08:00"
 }
