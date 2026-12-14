@@ -424,7 +424,7 @@
                              "name":  "feature/fi-purchase-payment-draft",
                              "reason":  "第一期衝刺次序 5 的 WU-FI-003e3b 原子審批過帳已在分支實作；整合測試主機停滯與既有 SD GROUP BY 七項及 FI_STMT_024 一項阻擋合併 main",
                              "remaining":  "先定位整合測試主機停點並重驗 003e3b 的幣別／審批／過帳案例，再做 003e3c 與 BI-001a15c。修復 BI SD GROUP BY 與 FI_STMT_024，跑全量與 DocGen 一致性後才合併 main。",
-                             "commit":  "fb69a7de"
+                             "commit":  "b754157d"
                          },
                          {
                              "name":  "feature/p0-e2e-menu-click",
@@ -436,6 +436,6 @@
                      "rounds":  0,
                      "consecutiveRoundsWithoutIdea":  0
                  },
-    "lastSuccessfulPush":  "2026-12-15T05:31:05+08:00",
-    "updatedAt":  "2026-12-15T06:18:11+08:00"
+    "lastSuccessfulPush":  "2026-12-15T06:19:57+08:00",
+    "updatedAt":  "2026-12-15T06:19:57+08:00"
 }
