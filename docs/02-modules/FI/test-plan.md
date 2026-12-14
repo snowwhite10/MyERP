@@ -3475,3 +3475,21 @@ Traceability: REQ_F4116.19.1 → BR-FI-130／131, ADR-271 → FI-RPT-005／006�
 | FI-RPT-AP-010 | Read/audit | AP read, paging and export change no FI/GL/business audit rows. No UI yet; E2E is not applicable until WU-BI-001c. | I,E | REQ_F4116.19.2 | PARTIAL: no tracked writes; full table digest TODO |
 
 Traceability: REQ_F4116.19.2 → BR-FI-124–128,130–132, ADR-272 → FI-RPT-AP-001–010 (`FiApDetailSourceTests` I; `ArApDetailAsOfRulesTests` and `ArApDetailExportRulesTests` U). Purchase credit requires a separate FI Posted credit-note origin and allocation before this work unit can close.
+
+### FI purchase credit allocation (WU-FI-003e1; REQ_F4116.9.7, BR-FI-175)
+
+| ID | Class | Scenario and expected result | Layer | Result |
+|---|---|---|---|---|
+| FI-AP-CREDIT-001 | Normal | Two Posted payables of one supplier; input order differs from payable order; exact open remainder is accepted and output is ordered by payable ID. | U | PASS |
+| FI-AP-CREDIT-002 | Boundary | Zero, negative, five-decimal or DECIMAL(19,4)-overflow total/line, no lines or over 1000 lines: named field error, no plan. Exact four decimals and 1000 lines: accepted. | U/I | U PASS; SQL pending 003e2/e3 |
+| FI-AP-CREDIT-003 | Duplicate/conflict | Duplicate payable ID, duplicate source key, stale document version, two simultaneous credits against the same open balance: one wins; loser 409/422, no duplicate journal. | U/I | U duplicate PASS; SQL pending 003e3 |
+| FI-AP-CREDIT-004 | Partial result | One invalid line rejects every line; no partial, all-skipped or zero-change success. Batch imports are inapplicable because there is no batch API. | U/I | U PASS; SQL pending 003e3 |
+| FI-AP-CREDIT-005 | Permission | Missing CREDIT permission 403; anonymous 401; other-company or out-of-scope target hidden; no state or audit change. | I | Pending 003e2/e3 |
+| FI-AP-CREDIT-006 | State | Only Posted payable targets with open balance; Draft/Pending/Rejected credit has no AP or GL effect; Posted credit immutable; credit date cannot precede target posting. | U/I | U date and missing target PASS; SQL pending 003e3 |
+| FI-AP-CREDIT-007 | Relation | Supplier, company, base currency and valid original/open evidence must match; foreign, deleted or inactive supplier history must not be silently relabelled. | U/I | U mismatch PASS; SQL pending 003e3 |
+| FI-AP-CREDIT-008 | Errors | Malformed request 400 field map; stale version/duplicate 409; ineligible target/over-allocation 422 per line; unexpected 500 has traceId; timeout resolves source key before retry. | I/E | Pending 003e2/e3 and UI slice |
+| FI-AP-CREDIT-009 | File | Not applicable: purchase credit has no import or file endpoint. | — | N/A |
+| FI-AP-CREDIT-010 | Accounting | Same transaction saves one FI credit source, allocations, balanced GL, payable reduction and audit; injected failure rolls all back. Original PUR invoice and posted payable original remain unchanged. | I | Pending 003e3 |
+| FI-AP-CREDIT-011 | Reporting | AP as-of excludes credits after cutoff and Draft credits; includes committed allocations by credit business date; missing source/journal or negative balance refuses whole report with source ID; frozen manifest stays fixed. | I | Pending WU-BI-001a15c |
+
+The U-only preflight is the current deliverable. SQL and HTTP rows above are acceptance gates for subsequent backlog units and remain explicitly unverified.

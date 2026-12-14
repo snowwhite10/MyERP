@@ -397,6 +397,14 @@ These reads support REQ_F4117.5.2–3 and 5.6–7. BI cannot widen FI/SYS scope 
 
 Implementation checkpoint (2026-12-14T19:17:13+08:00, ADR-272): REQ_F4116.19.2 now reads Posted purchase invoice principals and dated payment write-off allocations under a saved AP manifest. Unapplied payments are excluded. Its credit acceptance remains open: BR-FI-022 currently rejects invoiced purchase returns and FI has no Posted purchase credit-note source or allocation. This internal read has no public HTTP route yet.
 
+## WU-FI-003e purchase credit against Posted payables
+
+| Requirement ID | Version | Description | Author | Acceptance Criteria |
+|---|---|---|---|---|
+| REQ_F4116.9.7 | 1.0 | System should enable user to issue a purchase credit against posted payables. | Developer | FI owns a separately approved credit document with a permanent source key and one balanced reversal journal. Each credit allocates a positive base-currency amount to 1–1000 distinct FI Posted payables of one company and supplier; the saved total equals the allocations. The credit date cannot precede a target posting date. Each allocation is at most the target's locked open amount after committed payments and earlier credits. A missing, foreign-company, other-supplier, other-currency, unposted or over-allocated target rejects the whole credit with its line reason. A committed credit and allocations are immutable; identical replay is unchanged, changed replay conflicts, and posting failure leaves no credit, GL, AP or audit effect. The existing PUR rule continues to refuse a stock return against invoiced quantity. Initial scope is company base currency only; tax/quantity adjustment and foreign-currency credit need separate acceptance. |
+
+WU-FI-003e1 delivers the pure allocation preflight only. It does not create a credit, route, table, journal or permission. WU-FI-003e2 owns Draft persistence and authorised entry; WU-FI-003e3 owns atomic approval posting; WU-BI-001a15c consumes committed credit allocations in AP reporting. See BR-FI-175 and FI-AP-CREDIT-001–016.
+
 Change record: 2026-10-24T17:39:33+08:00 WU-BI-001d specifies missing FI report source acceptance without claiming product verification.
 
 ## WU-FI-015d month and year close (design only)
