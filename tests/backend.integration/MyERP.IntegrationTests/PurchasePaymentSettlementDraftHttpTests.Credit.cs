@@ -30,6 +30,7 @@ public sealed partial class PurchasePaymentSettlementDraftHttpTests
         Assert.Equal(HttpStatusCode.Created, created.StatusCode);
         var result = await created.Content.ReadFromJsonAsync<JsonElement>(Ct);
         var id = result.GetProperty("id").GetInt64();
+        var reservedNumber = result.GetProperty("documentNo").GetString();
         Assert.Equal("Draft", result.GetProperty("status").GetString());
         Assert.Equal(1, result.GetProperty("version").GetInt32());
         Assert.Single(result.GetProperty("lines").EnumerateArray());
@@ -45,6 +46,10 @@ public sealed partial class PurchasePaymentSettlementDraftHttpTests
         Assert.Equal(HttpStatusCode.NoContent, deleted.StatusCode);
         using var hidden = await writer.GetAsync($"{route}/{id}", Ct);
         Assert.Equal(HttpStatusCode.NotFound, hidden.StatusCode);
+        using var next = await writer.PostAsJsonAsync(route, body, Ct);
+        Assert.Equal(HttpStatusCode.Created, next.StatusCode);
+        var nextResult = await next.Content.ReadFromJsonAsync<JsonElement>(Ct);
+        Assert.NotEqual(reservedNumber, nextResult.GetProperty("documentNo").GetString());
         await using var check = database.CreateRawContext();
         Assert.Equal(100m, await check.Database.SqlQueryRaw<decimal>(
             "SELECT open_base_amount AS [Value] FROM dbo.ap_posted_payable WHERE id = {0}", payableId).SingleAsync(Ct));
@@ -199,6 +204,20 @@ public sealed partial class PurchasePaymentSettlementDraftHttpTests
             Assert.Equal(status, (await read.Content.ReadFromJsonAsync<JsonElement>(Ct))
                 .GetProperty("status").GetString());
         }
+        await using (var db = database.CreateRawContext())
+            await db.Database.ExecuteSqlRawAsync(
+                "UPDATE dbo.ap_purchase_credit_doc SET status = 'Rejected' WHERE id = {0} AND company_id = {1}",
+                [id, f.Company], Ct);
+        using var retry = await owner.PutAsJsonAsync($"{route}/{id}", new
+        {
+            version = 1, body.supplierId, body.businessDate, body.totalAmount, body.lines, remark = "reworked"
+        }, Ct);
+        Assert.Equal(HttpStatusCode.OK, retry.StatusCode);
+        var retried = await retry.Content.ReadFromJsonAsync<JsonElement>(Ct);
+        Assert.Equal("Draft", retried.GetProperty("status").GetString());
+        Assert.Equal(2, retried.GetProperty("version").GetInt32());
+        using var remove = await owner.DeleteAsync($"{route}/{id}?version=2", Ct);
+        Assert.Equal(HttpStatusCode.NoContent, remove.StatusCode);
         Assert.Equal(before, await SnapshotAsync(f.Company));
         Assert.Equal(100m, await ScalarPayableAsync(payableId));
     }
@@ -221,7 +240,9 @@ public sealed partial class PurchasePaymentSettlementDraftHttpTests
         var cases = new (object Body, string Field)[]
         {
             (new { supplierId = f.Supplier, businessDate = "2026-11-20", totalAmount = "1", lines = Array.Empty<object>(), remark = "x" }, "lines"),
+            (new { supplierId = f.Supplier, businessDate = "2026-11-20", totalAmount = "1", lines = Enumerable.Repeat(new { payableId, amount = "1" }, 1001).ToArray(), remark = "x" }, "lines"),
             (new { supplierId = f.Supplier, businessDate = "2026-11-20", totalAmount = "0", lines = new[] { new { payableId, amount = "0" } }, remark = "x" }, "totalAmount"),
+            (new { supplierId = f.Supplier, businessDate = "2026-11-20", totalAmount = "-1", lines = new[] { new { payableId, amount = "-1" } }, remark = "x" }, "totalAmount"),
             (new { supplierId = f.Supplier, businessDate = "2026-11-20", totalAmount = "1.00001", lines = new[] { new { payableId, amount = "1.00001" } }, remark = "x" }, "totalAmount"),
             (new { supplierId = f.Supplier, businessDate = "2026-11-20", totalAmount = "1000000000000000", lines = new[] { new { payableId, amount = "1000000000000000" } }, remark = "x" }, "totalAmount"),
             (new { supplierId = f.Supplier, businessDate = "2026-11-20", totalAmount = "2", lines = new[] { new { payableId, amount = "1" } }, remark = "x" }, "totalAmount"),
@@ -245,6 +266,108 @@ public sealed partial class PurchasePaymentSettlementDraftHttpTests
         Assert.Equal(HttpStatusCode.Created, valid.StatusCode);
         Assert.Equal(500, (await valid.Content.ReadFromJsonAsync<JsonElement>(Ct))
             .GetProperty("remark").GetString()!.Length);
+    }
+
+    [Fact]
+    public async Task FI_AP_CREDIT_015_016_DuplicateAndInvalidReplacementLeaveSavedDraftIntact()
+    {
+        var f = await SetupAsync();
+        await using (var db = CreateCompanyContext(f.Company))
+        {
+            db.Add(new NumberRule { CompanyId = f.Company, DocumentType = "AP.CREDIT", Name = "Purchase credit",
+                Prefix = "PC", DateFormat = NumberDateFormat.YearMonth, SequenceLength = 4,
+                ResetPeriod = NumberResetPeriod.Monthly });
+            await db.SaveChangesAsync(Ct);
+        }
+        var payableId = await AddPayableAsync(f, f.Supplier, Nov10, 100m);
+        var writer = await LoginAsync(f.Company, ["AP.CREDIT.CREATE", "AP.CREDIT.EDIT", "AP.CREDIT.VIEW"]);
+        const string route = "/api/v1/ap/purchase-credits";
+        var before = await SnapshotAsync(f.Company);
+        using var duplicate = await writer.PostAsJsonAsync(route, new
+        {
+            supplierId = f.Supplier, businessDate = "2026-11-20", totalAmount = "20.0000",
+            lines = new[] { new { payableId, amount = "10.0000" }, new { payableId, amount = "10.0000" } }, remark = "duplicate"
+        }, Ct);
+        Assert.Equal(HttpStatusCode.BadRequest, duplicate.StatusCode);
+        Assert.Contains("lines[1].payableId", await duplicate.Content.ReadAsStringAsync(Ct));
+        Assert.Equal(0, await ScalarAsync(
+            "SELECT COUNT(*) AS [Value] FROM dbo.ap_purchase_credit_doc WHERE company_id = {0}", f.Company));
+
+        using var created = await writer.PostAsJsonAsync(route, new
+        {
+            supplierId = f.Supplier, businessDate = "2026-11-20", totalAmount = "10.0000",
+            lines = new[] { new { payableId, amount = "10.0000" } }, remark = "original"
+        }, Ct);
+        Assert.Equal(HttpStatusCode.Created, created.StatusCode);
+        var saved = await created.Content.ReadFromJsonAsync<JsonElement>(Ct);
+        var id = saved.GetProperty("id").GetInt64();
+        using var rejected = await writer.PutAsJsonAsync($"{route}/{id}", new
+        {
+            version = 1, supplierId = f.Supplier, businessDate = "2026-11-20", totalAmount = "30.0000",
+            lines = new object[] { new { payableId, amount = "10.0000" },
+                new { payableId = long.MaxValue, amount = "20.0000" } }, remark = "bad replacement"
+        }, Ct);
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, rejected.StatusCode);
+        Assert.Contains("lines[1].payableId", await rejected.Content.ReadAsStringAsync(Ct));
+        using var reread = await writer.GetAsync($"{route}/{id}", Ct);
+        Assert.Equal(HttpStatusCode.OK, reread.StatusCode);
+        var unchanged = await reread.Content.ReadFromJsonAsync<JsonElement>(Ct);
+        Assert.Equal(saved.GetProperty("version").GetInt32(), unchanged.GetProperty("version").GetInt32());
+        Assert.Equal("original", unchanged.GetProperty("remark").GetString());
+        Assert.Single(unchanged.GetProperty("lines").EnumerateArray());
+        Assert.Equal(100m, await ScalarPayableAsync(payableId));
+        Assert.Equal(before, await SnapshotAsync(f.Company));
+    }
+
+    [Fact]
+    public async Task FI_AP_CREDIT_019_LineSaveFailureRollsBackNumberHeaderAuditAndRetrySucceeds()
+    {
+        var f = await SetupAsync();
+        await using (var db = CreateCompanyContext(f.Company))
+        {
+            db.Add(new NumberRule { CompanyId = f.Company, DocumentType = "AP.CREDIT", Name = "Purchase credit",
+                Prefix = "PC", DateFormat = NumberDateFormat.YearMonth, SequenceLength = 4,
+                ResetPeriod = NumberResetPeriod.Monthly });
+            await db.SaveChangesAsync(Ct);
+        }
+        var payableId = await AddPayableAsync(f, f.Supplier, Nov10, 100m);
+        var writer = await LoginAsync(f.Company, ["AP.CREDIT.CREATE"]);
+        var before = await SnapshotAsync(f.Company);
+        var auditBefore = await ScalarAsync(
+            "SELECT COUNT(*) AS [Value] FROM dbo.sys_audit_log WHERE company_id = {0} AND table_name = 'ap_purchase_credit_doc'", f.Company);
+        const string route = "/api/v1/ap/purchase-credits";
+        var body = new { supplierId = f.Supplier, businessDate = "2026-11-20", totalAmount = "10.0000",
+            lines = new[] { new { payableId, amount = "10.0000" } }, remark = "credit-line-fault" };
+        await using (var db = database.CreateRawContext())
+            await db.Database.ExecuteSqlRawAsync(
+                "CREATE TRIGGER dbo.tr_test_ap_credit_line_fail ON dbo.ap_purchase_credit_doc_line AFTER INSERT AS BEGIN " +
+                "IF EXISTS (SELECT 1 FROM inserted i JOIN dbo.ap_purchase_credit_doc d ON d.id = i.credit_document_id " +
+                "WHERE d.remark = 'credit-line-fault') THROW 51998, 'Injected line failure.', 1; END", Ct);
+        try
+        {
+            using var failed = await writer.PostAsJsonAsync(route, body, Ct);
+            Assert.Equal(HttpStatusCode.InternalServerError, failed.StatusCode);
+            var problem = await failed.Content.ReadAsStringAsync(Ct);
+            Assert.Contains("traceId", problem, StringComparison.Ordinal);
+            Assert.DoesNotContain("Injected", problem, StringComparison.Ordinal);
+        }
+        finally
+        {
+            await using var db = database.CreateRawContext();
+            await db.Database.ExecuteSqlRawAsync("DROP TRIGGER dbo.tr_test_ap_credit_line_fail", Ct);
+        }
+        Assert.Equal(0, await ScalarAsync(
+            "SELECT COUNT(*) AS [Value] FROM dbo.ap_purchase_credit_doc WHERE company_id = {0}", f.Company));
+        Assert.Equal(0, await ScalarAsync(
+            "SELECT COUNT(*) AS [Value] FROM dbo.ap_purchase_credit_doc_line WHERE company_id = {0}", f.Company));
+        Assert.Equal(auditBefore, await ScalarAsync(
+            "SELECT COUNT(*) AS [Value] FROM dbo.sys_audit_log WHERE company_id = {0} AND table_name = 'ap_purchase_credit_doc'", f.Company));
+        Assert.Equal(before, await SnapshotAsync(f.Company));
+        Assert.Equal(100m, await ScalarPayableAsync(payableId));
+        using var retried = await writer.PostAsJsonAsync(route, body, Ct);
+        Assert.Equal(HttpStatusCode.Created, retried.StatusCode);
+        Assert.EndsWith("0001", (await retried.Content.ReadFromJsonAsync<JsonElement>(Ct))
+            .GetProperty("documentNo").GetString(), StringComparison.Ordinal);
     }
 
     private async Task<decimal> ScalarPayableAsync(long payableId)

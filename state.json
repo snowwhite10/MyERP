@@ -6,7 +6,7 @@
     "currentModule":  "FI",
     "currentWorkUnit":  "WU-FI-003e2",
     "lastCompletedWorkUnit":  "WU-FI-003e1",
-    "nextAction":  "第一期衝刺：按 backlog 收窄表次序 5，續做 WU-FI-003e2（同一工作單元，Draft 邊界與四權限檢查點已提交）：先補 FI-AP-CREDIT-014 負金額／1001 行真實 HTTP，015 重複應付、已軟刪單號及雙客戶端同鍵競態，016 替換其中一行錯誤整批回滾，018 Rejected 可改刪、停用供應商／外幣拒絕，019 注入 500 時單號／audit／GL／AP／行全部回滾及重試。逐案先測後修，序列跑定向與後端全量；既有 SD GROUP BY 七項及 FI_STMT_024 一項阻擋 main 合併，依收窄表次序 6 處理，不單挑 deferredVerifications。結清 003e2 後才做 003e3 原子過帳。",
+    "nextAction":  "第一期衝刺：按 backlog 收窄表次序 5，續做 WU-FI-003e2（同一工作單元，Draft 驗收 14/14 檢查點已提交）：先按 FI-AP-CREDIT-015 寫雙客戶端同鍵建立及 stale delete 真實 HTTP，018 寫停用供應商／外幣應付拒絕，014 寫 1000 個不同有效應付行，019 補逾時後讀取永久單號再重試；逐案先測後修，序列跑定向與後端全量。既有 SD GROUP BY 七項及 FI_STMT_024 一項阻擋 main 合併，依收窄表次序 6 處理，不單挑 deferredVerifications。結清 003e2 後才做 003e3 原子過帳。",
     "modules":  {
                     "SYS":  "DONE",
                     "MD":  "DONE",
@@ -436,5 +436,5 @@
                      "consecutiveRoundsWithoutIdea":  0
                  },
     "lastSuccessfulPush":  "2026-12-15T00:28:24+08:00",
-    "updatedAt":  "2026-12-15T00:28:24+08:00"
+    "updatedAt":  "2026-12-15T00:37:58+08:00"
 }
