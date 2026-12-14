@@ -421,9 +421,9 @@
     "openBranches":  [
                          {
                              "name":  "feature/fi-purchase-payment-draft",
-                             "reason":  "第一期衝刺次序 5 的 WU-FI-003e2 Draft 驗收已完成；後端全量仍有 SD GROUP BY 七項、FI_STMT_024 一項及兩項並行 SQL deadlock，不能合併 main",
-                             "remaining":  "續做 003e3 原子過帳及 BI-001a15c。修復 BI SD GROUP BY 與 FI_STMT_024、排查兩項並行 deadlock，跑全量與 DocGen 一致性後才合併 main。",
-                             "commit":  "78c1e620"
+                             "reason":  "第一期衝刺次序 5 的 WU-FI-003e3a 已完成並推送；後端全量仍有 SD GROUP BY 七項及 FI_STMT_024 一項，不能合併 main",
+                             "remaining":  "續做 003e3b/c 原子過帳及 BI-001a15c。修復 BI SD GROUP BY 與 FI_STMT_024，跑全量與 DocGen 一致性後才合併 main。",
+                             "commit":  "fb69a7de"
                          },
                          {
                              "name":  "feature/p0-e2e-menu-click",
@@ -435,6 +435,6 @@
                      "rounds":  0,
                      "consecutiveRoundsWithoutIdea":  0
                  },
-    "lastSuccessfulPush":  "2026-12-15T01:14:49+08:00",
-    "updatedAt":  "2026-12-15T05:29:57+08:00"
+    "lastSuccessfulPush":  "2026-12-15T05:31:05+08:00",
+    "updatedAt":  "2026-12-15T05:31:05+08:00"
 }
