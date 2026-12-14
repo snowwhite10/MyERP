@@ -6,7 +6,7 @@
     "currentModule":  "FI",
     "currentWorkUnit":  "WU-FI-003e2",
     "lastCompletedWorkUnit":  "WU-FI-003e1",
-    "nextAction":  "第一期衝刺：按 backlog 收窄表次序 5，續做 WU-FI-003e2：FI 採購貸項 Draft 表／行、同公司外鍵與唯一鍵及 migration 已在本分支提交，FI-AP-CREDIT-012 真實 SQL 先紅後綠。下一輪先按 FI-AP-CREDIT-013～019 寫受權 HTTP／SQL 紅燈；加入 AP.CREDIT.VIEW/CREATE/EDIT/DELETE 權限與單號 AP.CREDIT 種子，實作建立／整批替換行／軟刪除／查看 API，驗公司、供應商、本位幣、已過帳應付、版本、稽核、交易回滾及 GL/AP 零變更，再結清 003e2。此片不過帳、不減應付。然後 003e3 原子 SYS/GL/AP 過帳、BI-001a15c AP as-of、001a16、001b、001c；次序 6 修既有 SD GROUP BY 與 FI_STMT_024 才能全量通過及合併 main。不得單獨挑 deferredVerifications。",
+    "nextAction":  "續做 WU-FI-003e2（同一工作單元，Draft API 檢查點已提交）：先補 FI-AP-CREDIT-014～019 未覆蓋的真實 HTTP／SQL：1001 行及金額／日期／備註邊界、重複應付與已軟刪單號、CREATE/VIEW/EDIT/DELETE 分權、Rejected/Approved/Posted 狀態、停用供應商與非本位幣、整批替換失敗不改舊行、並行版本衝突、注入 500 時單號／audit／GL／AP／行全部回滾及重試。逐項先紅後綠，序列跑定向整合與後端全量；既有 SD GROUP BY 七項及 FI_STMT_024 一項阻擋 main 合併，按 backlog 次序 6 處理，不得單挑 deferredVerifications。完成後結清 003e2，再做 003e3 原子過帳。",
     "modules":  {
                     "SYS":  "DONE",
                     "MD":  "DONE",
@@ -436,5 +436,5 @@
                      "consecutiveRoundsWithoutIdea":  0
                  },
     "lastSuccessfulPush":  "2026-12-14T20:01:06+08:00",
-    "updatedAt":  "2026-12-14T20:01:06+08:00"
+    "updatedAt":  "2026-12-15T00:18:08+08:00"
 }

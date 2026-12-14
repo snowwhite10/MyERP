@@ -19,6 +19,7 @@ public sealed class FinanceNumberRuleSeeds : ISeedNumberRuleProvider
         new(OtherPaymentDocumentService.DocumentType, "其他付款", "OP"),
         new(OtherCollectionDocumentService.DocumentType, "其他收款", "OC"),
         new(PurchasePaymentDraftService.DocumentType, "採購付款", "PY"),
+        new(PurchaseCreditDraftService.DocumentType, "採購貸項", "PC"),
         new(PurchasePaymentSettlementDraftService.DocumentType, "付款核銷", "PS"),
     ];
 }

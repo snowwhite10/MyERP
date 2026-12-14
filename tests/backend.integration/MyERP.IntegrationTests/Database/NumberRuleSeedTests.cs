@@ -305,6 +305,7 @@ public sealed class NumberRuleSeedTests(TestDatabase database) : IAsyncLifetime
         var plan = NumberRuleDemoSeeder.BuildPlan([new FinanceNumberRuleSeeds()]);
         Assert.Equal(
             [
+                ("FI", "AP.CREDIT", "PC", NumberDateFormat.YearMonth, 4, NumberResetPeriod.Monthly),
                 ("FI", "AP.OTHER_PAYMENT", "OP", NumberDateFormat.YearMonth, 4, NumberResetPeriod.Monthly),
                 ("FI", "AP.PAYMENT", "PY", NumberDateFormat.YearMonth, 4, NumberResetPeriod.Monthly),
                 ("FI", "AP.SETTLEMENT", "PS", NumberDateFormat.YearMonth, 4, NumberResetPeriod.Monthly),

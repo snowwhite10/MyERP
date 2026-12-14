@@ -24,7 +24,7 @@ using MyERP.Shared.Security;
 namespace MyERP.IntegrationTests;
 
 /// <summary>WU-FI-006a3 real HTTP/SQL: purchase payment write-off Draft (FI-AP-SETTLE-DRAFT-001～008).</summary>
-public sealed class PurchasePaymentSettlementDraftHttpTests(TestDatabase database) : IAsyncLifetime
+public sealed partial class PurchasePaymentSettlementDraftHttpTests(TestDatabase database) : IAsyncLifetime
 {
     private const string Root = "/api/v1/ap/payment-settlements";
     private static readonly string[] All =

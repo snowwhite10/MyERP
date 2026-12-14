@@ -119,6 +119,7 @@ public sealed class FinanceModule : IErpModule
         services.AddScoped<OtherPaymentDocumentService>();
         services.AddScoped<OtherCollectionDocumentService>();
         services.AddScoped<PurchasePaymentDraftService>();
+        services.AddScoped<PurchaseCreditDraftService>();
         services.AddScoped<PurchasePaymentSettlementDraftService>();
         services.AddScoped<PurchasePaymentQueryService>();
         services.AddScoped<FixedAssetDraftService>();
@@ -226,6 +227,9 @@ public sealed class FinancePermissions : IPermissionDefinitionProvider
         .. new[] { PurchasePaymentDraftService.ViewPermission, PurchasePaymentDraftService.CreatePermission,
             PurchasePaymentDraftService.EditPermission, PurchasePaymentDraftService.DeletePermission,
             PurchasePaymentDraftService.SubmitPermission }
+            .Select(code => new PermissionDefinition(code, FinanceModuleContracts.ModuleCode)),
+        .. new[] { PurchaseCreditDraftService.ViewPermission, PurchaseCreditDraftService.CreatePermission,
+            PurchaseCreditDraftService.EditPermission, PurchaseCreditDraftService.DeletePermission }
             .Select(code => new PermissionDefinition(code, FinanceModuleContracts.ModuleCode)),
         // 採購付款核銷單據（WU-FI-006a3）：FINANCE 全部；MANAGER／VIEWER 只有 VIEW
         .. new[] { PurchasePaymentSettlementDraftService.ViewPermission, PurchasePaymentSettlementDraftService.CreatePermission,

@@ -1,5 +1,7 @@
 # 進度總覽
 
+- 2026-12-15T00:18:08+08:00 WU-FI-003e2 Draft API 檢查點，仍 IN_PROGRESS（分支待合併）：接手並整理上一輪 8 個未提交草稿；新增採購貸項 GET／POST／PUT／DELETE、AP.CREDIT 四權限與 PC 單號種子。服務驗 1–1000 行、整批替換、版本、同公司已過帳應付及軟刪除；不過帳、不減 AP。真實 HTTP／SQL 核驗建立／修改／刪除、版本／稽核、跨公司 404、Pending 禁改、錯供應商／日期／外公司／超額整筆拒絕與 GL／AP 不變；採購貸項所在測試類別序列執行 10/10，既有付款 Draft 11/11、單號種子 7/7、FinanceModule 9/9、輸入單元 2/2、Debug 全解決方案建置 0 警告／錯誤。並行整合測試曾遇 SQL 18456（8/10 失敗），獨立 sqlcmd SELECT 1 後序列重跑 10/10；未宣稱全量通過。FI-AP-CREDIT-014～019 尚缺完整邊界、狀態／分權與故障回滾，003e2 未結清；下一輪續補，不能合併 main。
+
 - 2026-12-14T19:57:27+08:00 WU-FI-003e2 資料基礎檢查點，仍 IN_PROGRESS：新增 FI 採購貸項 Draft 表 `ap_purchase_credit_doc`／`_line`（REQ_DS43.245–246）、同公司行外鍵、永久公司單號唯一鍵、分配唯一鍵、狀態／正數／軟刪除 SQL 約束與可還原 migration；`FI-AP-CREDIT-012` 真實 SQL 先因缺表紅燈、後 1/1 綠燈。Debug 全 solution 建置 0 警告／錯誤，Architecture 2675/2675。尚未交付受權建立／修改／刪除／查看 API、單號種子、版本／稽核／回滾驗收，不能結清 003e2；下一輪從 Draft API 紅燈接手。本檢查點不過帳、不減應付。
 
 - 2026-12-14T19:45:13+08:00 WU-FI-003e1 完成（衝刺次序 5、分支待合併）：ADR-273 把採購貸項拆為獨立 FI 單據的純分配規則、Draft、原子過帳及 AP 報表接入。新增 `PurchaseCreditAllocationRules.Check`，公司／供應商／本位幣／日期、1–1000 個唯一已過帳應付、正 DECIMAL(19,4)、鎖後開放餘額與整單合計不符均具名拒絕，不回部分計劃；未改 PUR 已開票退貨限制。定向測試先 CS0246 紅後 9/9、Architecture 2675/2675、DocGen 22/22、Debug solution build 0 警告／錯誤。只交付純規則，SQL／權限／過帳待 WU-FI-003e2/e3，AP 貸項待 WU-BI-001a15c；既有後端全量 8 項失敗阻擋合併 main。下一輪先做 003e2 的真實 SQL 紅燈。
