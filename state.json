@@ -1,12 +1,12 @@
-{
+﻿{
     "schemaVersion":  1,
     "project":  "MyERP",
     "status":  "IN_PROGRESS",
     "phase":  "P1",
     "currentModule":  "FI",
-    "currentWorkUnit":  "WU-FI-006a4d",
-    "lastCompletedWorkUnit":  "WU-FI-006a4c",
-    "nextAction":  "第一期衝刺：按 backlog 收窄表次序。006a4c（IPurchasePaymentWriteOffPostingService，ADR-253：ap_supplier→重放→UPDLOCK→ap_payment→ap_payable 升冪→ap_payment_writeoff→已提交餘額重跑 Draft 規則→GL FI/PaymentWriteOff 借應付貸暫付→settlement／allocation、未核銷與應付遞減、轉 Posted）已完成於 feature/fi-purchase-payment-draft 6138ecb2。下一項 WU-FI-006a4d：同分支新增付款映射受權 GET/PUT API（仿 ADR-123 收款映射 API：AP.PAYMENT_MAP.VIEW/EDIT 權限、版本 409、科目存在／可過帳／兩科目不同 422、與採購發票映射應付科目不同時回警告）＋Development 示範列（1191／2141 類），真實 HTTP/SQL 先紅；畫面併入 006c。之後 WU-FI-010a2p（在 PurchasePaymentPostingService.WriteAsync 加現金帳貸方並改 FI-AP-PAY-POST-001 的無現金帳斷言），再 006b 審批。合併 main 仍被既有後端全量 8 項失敗阻擋（BI SD GROUP BY 七項 sal_report_movement_row.currency 缺 GROUP BY；FI_STMT_024 deferred）；修好且全量通過後才合併並刪分支。",
+    "currentWorkUnit":  "WU-FI-003e3b",
+    "lastCompletedWorkUnit":  "WU-FI-003e3a",
+    "nextAction":  "第一期衝刺：按 backlog 收窄表次序 5，先切到 feature/fi-purchase-payment-draft 再續做 WU-FI-003e3b。先診斷整合測試主機在啟動後無輸出且 CPU 停止前進的停點（SQLCMD 可查 myerp_test；不假定 SQL 失效），重跑 FI-AP-CREDIT-018 的 USD 原幣／TWD 本位幣新增案例與 029–031 三案、Draft HTTP 類別及後端全量。驗已過帳來源／GL 借貸／分配、鎖後重讀、權限與狀態；測試全部可執行後才結清 003e3b，再做 003e3c 重放競態與故障回滾。既有 SD GROUP BY 七項與 deferred FI_STMT_024 阻擋合併 main；不改 PUR 已過帳發票或存貨。",
     "modules":  {
                     "SYS":  "DONE",
                     "MD":  "DONE",
@@ -25,11 +25,14 @@
                     "SCM":  "IN_PROGRESS"
                 },
     "idCounters":  {
-                       "REQ_DS43":  240,
-                       "ADR":  253,
+                       "REQ_DS43":  248,
+                       "ADR":  273,
                        "nextSrsModuleNo":  17
                    },
     "workUnitAttempts":  {
+                             "WU-FI-006c3":  0,
+                             "WU-FI-006c4":  0,
+                             "WU-FI-006c5a":  0,
                              "WU-SD-001":  3,
                              "WU-P0-015":  3,
                              "WU-PUR-005e3":  3,
@@ -94,11 +97,39 @@
                              "WU-BI-002a5d3":  0,
                              "WU-BI-002b1":  0,
                              "WU-BI-002c1":  0,
+                             "WU-BI-002c7a":  0,
+                             "WU-BI-002c7b":  0,
+                             "WU-BI-002c7c":  0,
                              "WU-BI-002c2":  0,
                              "WU-BI-003a1":  0,
                              "WU-BI-002a4p1":  0,
                              "WU-P0-E2E-FLAKE-ERRCOLOR":  1,
-                             "WU-FI-006a4a":  0
+                             "WU-FI-006a4a":  0,
+                             "WU-FI-006b1":  0,
+                             "WU-FI-006b2":  0,
+                             "WU-FI-007a2":  0,
+                             "WU-FI-007a3":  0,
+                             "WU-FI-007c1":  0,
+                             "WU-FI-007c5":  0,
+                             "WU-FI-008c7":  0,
+                             "WU-P0-INVALID-FOCUS":  0,
+                             "WU-P0-ALERT-LIGHT":  0,
+                             "WU-FI-009b2":  0,
+                             "WU-FI-009b4":  0,
+                             "WU-BI-002b2":  0,
+                             "WU-BI-002b3":  0,
+                             "WU-BI-002c4":  0,
+                             "WU-BI-002c5":  0,
+                             "WU-BI-002c6a":  0,
+                             "WU-BI-002c6b":  0,
+                             "WU-BI-002c6c":  0,
+                             "WU-BI-002c7e1":  0,
+                             "WU-BI-002c7e2":  0,
+                             "WU-BI-001a14":  0,
+                             "WU-BI-001a15":  0,
+                             "WU-FI-003e1":  0,
+                             "WU-FI-003e2":  0,
+                             "WU-FI-003e3b":  1
                          },
     "blockedWorkUnits":  [
                              "WU-P0-015",
@@ -297,18 +328,6 @@
                                       "deferredAt":  "2026-12-01T10:53:39+08:00"
                                   },
                                   {
-                                      "workUnit":  "WU-BI-002b1",
-                                      "reason":  "2026-12-01 唯一 SQL 記憶體守衛 PASS（3.318／3.596／3.636 GiB）；初版真實 SQL 1/1 先紅後綠。增加審計 CHECK、跨公司／actor／篩選／到期／SHA 斷言後，後端全量整合測試期間可用記憶體降至 2.435 GiB，依資源規則停止；離線 DocGen／Shared／Architecture 測試通過。",
-                                      "commands":  [
-                                                       "dotnet test --project tests/backend.integration/MyERP.IntegrationTests/MyERP.IntegrationTests.csproj --filter-method \u0027*BI_INV_FREEZE_001*\u0027 --max-threads 2",
-                                                       "dotnet test --solution src/backend/MyERP.sln -c Debug --max-threads 2",
-                                                       "dotnet ef database update -p src/backend/MyERP.Migrations -s src/backend/MyERP.Api"
-                                                   ],
-                                      "remaining":  "BI 模組收尾或人手指定時先跑一次記憶體守衛；PASS 後驗最終審計 migration 與補充 SQL 斷言、帶資料 Down／Up、正式 myerp migration 和後端全量。此項不得單獨選為下一輪工作單元；通過後才將 002b1 結清。",
-                                      "branch":  "main",
-                                      "deferredAt":  "2026-12-01T10:41:23+08:00"
-                                  },
-                                  {
                                       "workUnit":  "WU-BI-002a5d3",
                                       "reason":  "2026-12-01 SQL 記憶體守衛 4.546／4.552／4.739 GiB PASS；核心真實 HTTP 先紅後綠 1/1、Debug 建置 0 警告。但後端全量執行中可用記憶體降至 2.022 GiB，依資源不足規則停止；其後新增的四來源、跨視圖、actor／範圍、過期／SHA 斷言未跑完。",
                                       "commands":  [
@@ -319,19 +338,6 @@
                                       "branch":  "main",
                                       "commit":  "2963b769",
                                       "deferredAt":  "2026-12-01T10:22:04+08:00"
-                                  },
-                                  {
-                                      "workUnit":  "WU-FI-007a1",
-                                      "reason":  "2026-11-27 唯一記憶體守衛 DEFER：1.327／1.973／1.886 GiB，低於 2.5 GiB。其他收款 Draft schema（含 custom_fields）與 migration 已產生，建置 0 警告、架構 1/1；8 個真實 SQL 測試已寫未執行。",
-                                      "commands":  [
-                                                       "dotnet test --project tests/backend.integration/MyERP.IntegrationTests/MyERP.IntegrationTests.csproj --filter-class \u0027*FinanceOtherCollectionFoundationTests*\u0027 --max-threads 2",
-                                                       "dotnet test --solution src/backend/MyERP.sln -c Debug --max-threads 2",
-                                                       "dotnet ef database update -p src/backend/MyERP.Migrations -s src/backend/MyERP.Api"
-                                                   ],
-                                      "remaining":  "FI 模組收尾或人手指定時先跑一次記憶體守衛；PASS 後跑 FinanceOtherCollectionFoundationTests（schema、六個 CHECK 拒絕、參考釋放），驗帶資料 migration Down／Up、全量後端並核對正式 myerp migration。此項不得單獨選為下一輪工作單元。",
-                                      "branch":  "main",
-                                      "commit":  "239635b7",
-                                      "deferredAt":  "2026-11-27T18:47:42+08:00"
                                   },
                                   {
                                       "workUnit":  "WU-FI-005c3b2",
@@ -416,9 +422,9 @@
     "openBranches":  [
                          {
                              "name":  "feature/fi-purchase-payment-draft",
-                             "reason":  "WU-FI-006a2、006a3、006a4a、006a4b、006a4c 已驗收（核銷過帳 11/11、FinancePostingServiceTests 205/205、Architecture 2543/2543、建置 0 警告），但後端全量仍有既有 8 項失敗（4645/4653，2026-12-09T20:25），不能合併 main",
-                             "remaining":  "修復或結清 BI SD GROUP BY 七項與 FI_STMT_024 後跑後端全量與 DocGen 一致性，通過即合併並刪分支；006a4d 在本分支續做",
-                             "commit":  "6138ecb2"
+                             "reason":  "第一期衝刺次序 5 的 WU-FI-003e3b 原子審批過帳已在分支實作；整合測試主機停滯與既有 SD GROUP BY 七項及 FI_STMT_024 一項阻擋合併 main",
+                             "remaining":  "先定位整合測試主機停點並重驗 003e3b 的幣別／審批／過帳案例，再做 003e3c 與 BI-001a15c。修復 BI SD GROUP BY 與 FI_STMT_024，跑全量與 DocGen 一致性後才合併 main。",
+                             "commit":  "b754157d"
                          },
                          {
                              "name":  "feature/p0-e2e-menu-click",
@@ -430,6 +436,6 @@
                      "rounds":  0,
                      "consecutiveRoundsWithoutIdea":  0
                  },
-    "lastSuccessfulPush":  "2026-12-09T20:47:36+08:00",
-    "updatedAt":  "2026-12-09T20:47:36+08:00"
+    "lastSuccessfulPush":  "2026-12-15T06:19:57+08:00",
+    "updatedAt":  "2026-12-15T06:21:26+08:00"
 }
