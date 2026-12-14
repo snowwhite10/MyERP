@@ -36,6 +36,7 @@ public sealed class FinanceModule : IErpModule
         services.AddSingleton<IModuleDbModel, PurchasePaymentDocumentDbModel>();
         services.AddSingleton<IModuleDbModel, PurchasePaymentSettlementDocumentDbModel>();
         services.AddSingleton<IModuleDbModel, PurchaseCreditDocumentDbModel>();
+        services.AddSingleton<IModuleDbModel, PurchaseCreditSourceDbModel>();
         services.AddSingleton<IModuleDbModel, OtherCollectionDocumentDbModel>();
         services.AddSingleton<IModuleDbModel, OtherCollectionPostingDbModel>();
         services.AddSingleton<IModuleDbModel, OtherPaymentDocumentDbModel>();

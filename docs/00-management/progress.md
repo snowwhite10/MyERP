@@ -1,5 +1,7 @@
 # 進度總覽
 
+- 2026-12-15T05:29:57+08:00 WU-FI-003e3a 完成（第一期次序 5，feature 分支待合併）：接手並完成上一輪 13 個未提交變更。FI 採購貸項已過帳證據新增 `ap_purchase_credit_source`／`ap_purchase_credit_allocation`（REQ_DS43.247–248），公司複合外鍵、永久文件／GL 傳票／分配唯一鍵、正數與幣別約束、UPDATE／DELETE 拒絕 trigger；migration 只建空表，沒有過帳或公開讀取 Draft。真實 SQL schema 與拒絕寫入 3/3、Debug 建置 0 警告／錯誤、EF 模型無待產生變更。後端全量 4947/4955，七項既有 SD currency GROUP BY 和 deferred `FI_STMT_024`，因此未合併 main。下一輪次序 5 做 WU-FI-003e3b SYS 審批與鎖後原子 GL／AP 過帳；實際已過帳列、唯一鍵及 trigger 寫入驗收仍須補齊。
+
 - 2026-12-15T01:13:22+08:00 WU-FI-003e2 完成（第一期次序 5，feature 分支待合併）：真實 HTTP／SQL 建立 1000 個不同有效 Posted 應付與 1000 行 Draft，核對 `PC2026110001`、1000 個唯一行、合計 1000.0000、應付與 GL 不變；模擬伺服器提交成功但回應丟失，先由永久單號找已存 ID、GET 核內容，再決定不重送，沒有重複草稿。新增定向 2/2、Draft HTTP 類別 18/18。後端全量 4943/4953：七項既有 SD currency GROUP BY、一項 deferred FI_STMT_024、兩項並行 SQL deadlock；因此未合併 main。下一輪次序 5 做 WU-FI-003e3 原子過帳；次序 6 清理全量阻擋後才能合併。
 
 - 2026-12-15T00:48:57+08:00 WU-FI-003e2 Draft 驗收檢查點，仍 IN_PROGRESS（feature 分支）：新增真實 HTTP 雙客戶端同輸入併發建立，取得不同永久單號；舊版刪除 409，保留新版草稿與應付餘額。停用供應商及非本位幣已過帳應付各回 422、無草稿落地。資料庫不允許直接修改已過帳應付來源，改為建立幣別不同的測試來源；產品碼未變。兩案各 1/1、Draft 定向回歸 11/11、Debug 解決方案建置 0 警告／錯誤。待 1000 個不同有效應付行與回應逾時後查永久單號再重試；既有全量八項失敗仍阻擋 main 合併。

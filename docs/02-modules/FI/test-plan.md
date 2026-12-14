@@ -3507,3 +3507,16 @@ WU-FI-003e1 delivered the pure preflight. WU-FI-003e2 now has Draft API, permiss
 | FI-AP-CREDIT-018 | State/relation | Only Draft or Rejected may edit/delete; Pending/Approved/Posted cannot. A payable must be Posted, same company/supplier/base currency, dated no later than credit and have sufficient open amount; inactive supplier decision is explicit. | I | Pending/Approved/Posted edit/delete, Rejected edit→Draft/delete, wrong supplier/date/company and overdraw PASS; inactive supplier and payable with non-base currency each return 422 with no Draft PASS |
 | FI-AP-CREDIT-019 | Errors | 400 field map, 409 stale version/number, 422 ineligible target with line reason, 500 traceId and injected fault rollback. Timeout retry must read permanent number before resubmission. | I/E | 400/409/422 PASS; injected line-save 500 has traceId, hides SQL detail, rolls back header/line/number/audit/GL/AP, retry uses 0001 PASS; deterministic post-commit lost-response simulation finds the permanent number in SQL, GET confirms saved content and no retry/duplicate PASS |
 | FI-AP-CREDIT-020 | File | Not applicable: Draft has no upload, import or attachment endpoint. | — | N/A |
+
+### FI purchase credit committed evidence mapping (WU-FI-003e3a; REQ_F4116.9.7, REQ_DS43.247–248)
+
+| ID | Class | Scenario and expected result | Layer | Result |
+|---|---|---|---|---|
+| FI-AP-CREDIT-021 | Normal/schema | The committed source has a company-scoped document key and unique journal; each allocation has a company-scoped source and payable FK, unique source/payable pair, positive four-decimal amount, and source/allocation immutability triggers. | I | PASS, real SQL metadata; actual committed rows pending 003e3b |
+| FI-AP-CREDIT-022 | Boundary | Zero/negative amount and missing IDs fail SQL constraints; valid four-decimal allocations and application-level over-precision rejection are verified with committed rows. | I | Source zero amount and missing company references reject with SQL 547 PASS; remaining writes pending 003e3b |
+| FI-AP-CREDIT-023 | Duplicate/conflict | Reusing a document, journal or payable within one source fails a unique key; a soft-deleted Draft number cannot be reused as a second committed source. | I | Pending 003e3a/003e3b |
+| FI-AP-CREDIT-024 | Partial result | There is no batch endpoint; a transaction inserting a source then one invalid allocation rolls back both. | I | Pending 003e3b/003e3c |
+| FI-AP-CREDIT-025 | Permission | No read/write API exists for these tables; only the FI posting service may write after its own company, scope and grant checks. | I | Pending 003e3b |
+| FI-AP-CREDIT-026 | State/relation | Draft, Pending and Rejected documents must have no source; a Posted source stays immutable, including when its Draft header is later deleted or modified. | I | Pending 003e3b/003e3c |
+| FI-AP-CREDIT-027 | Errors | Foreign-company source, payable, document or journal fails FK validation; direct update/delete of source or allocation fails without changing committed rows. | I | Missing company-keyed document/journal FK insert rejects with SQL 547 PASS; committed-row FK and immutable-trigger writes pending 003e3b/003e3c |
+| FI-AP-CREDIT-028 | File | Not applicable: committed evidence has no file/import endpoint. | — | N/A |

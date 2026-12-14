@@ -4,9 +4,9 @@
     "status":  "IN_PROGRESS",
     "phase":  "P1",
     "currentModule":  "FI",
-    "currentWorkUnit":  "WU-FI-003e3",
-    "lastCompletedWorkUnit":  "WU-FI-003e2",
-    "nextAction":  "第一期衝刺：按 backlog 收窄表次序 5，開始 WU-FI-003e3 採購貸項原子過帳；先依 ADR-273 將映射／SYS 審批／原子 GL-AP 過帳與回滾拆成 30–90 分鐘子單元，從映射與真實 SQL 紅燈開始，不改 PUR 已過帳發票或存貨。003e2 Draft HTTP 18/18 已通過並留在 feature/fi-purchase-payment-draft；後端全量 4943/4953，既有 SD currency GROUP BY 七項、FI_STMT_024 一項及兩項並行 SQL deadlock，禁止合併 main。完成次序 5 後依收窄表次序 6 處理全量阻擋。",
+    "currentWorkUnit":  "WU-FI-003e3b",
+    "lastCompletedWorkUnit":  "WU-FI-003e3a",
+    "nextAction":  "第一期衝刺：按 backlog 收窄表次序 5，開始 WU-FI-003e3b 採購貸項 SYS 送審／撤回與最終核准同交易原子 GL／AP 過帳；先寫真實 HTTP／SQL 紅燈，驗零步與多步審批、鎖後重讀分配、有效已過帳來源及唯一鍵／不可變 trigger，失敗須保持 SYS／FI／GL／AP 全回滾。不改 PUR 已過帳發票或存貨。003e3a schema 3/3 已過；後端全量 4947/4955，既有 SD currency GROUP BY 七項及 deferred FI_STMT_024 一項，禁止合併 main。完成次序 5 後依收窄表次序 6 處理全量阻擋。",
     "modules":  {
                     "SYS":  "DONE",
                     "MD":  "DONE",
@@ -25,7 +25,7 @@
                     "SCM":  "IN_PROGRESS"
                 },
     "idCounters":  {
-                       "REQ_DS43":  246,
+                       "REQ_DS43":  248,
                        "ADR":  273,
                        "nextSrsModuleNo":  17
                    },
@@ -436,5 +436,5 @@
                      "consecutiveRoundsWithoutIdea":  0
                  },
     "lastSuccessfulPush":  "2026-12-15T01:14:49+08:00",
-    "updatedAt":  "2026-12-15T01:14:49+08:00"
+    "updatedAt":  "2026-12-15T05:29:57+08:00"
 }
