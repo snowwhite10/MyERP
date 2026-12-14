@@ -24,6 +24,15 @@ internal sealed class FiSupplierStatementSourceReader(MyErpDbContext db)
 
     public async Task<IReadOnlyList<FiStatementMovement>> ReadVerifiedAsync(long companyId,
         long supplierId, string currency, DateOnly through, CancellationToken token = default)
+        => await ReadVerifiedCoreAsync(companyId, supplierId, currency, through, token);
+
+    /// <summary>Same verified FI evidence for every supplier, used by the AP detail owner.</summary>
+    public async Task<IReadOnlyList<FiStatementMovement>> ReadAllVerifiedAsync(long companyId,
+        string currency, DateOnly through, CancellationToken token = default)
+        => await ReadVerifiedCoreAsync(companyId, null, currency, through, token);
+
+    private async Task<IReadOnlyList<FiStatementMovement>> ReadVerifiedCoreAsync(long companyId,
+        long? supplierId, string currency, DateOnly through, CancellationToken token)
     {
         if (db.Database.CurrentTransaction?.GetDbTransaction().IsolationLevel != IsolationLevel.Snapshot)
             throw new InvalidOperationException("Supplier statement source requires a Snapshot transaction.");
@@ -72,12 +81,12 @@ internal sealed class FiSupplierStatementSourceReader(MyErpDbContext db)
                 if (!byKey.TryGetValue(key.Id, out var matches) || matches.Length != 1) continue;
                 var journal = matches[0];
                 if (journal.BusinessDate > through || journal.BaseCurrency != currency) continue;
-                if (journal.Status != GlJournalStatus.Posted) throw Incomplete();
+                if (journal.Status != GlJournalStatus.Posted) throw Incomplete(key.SourceId);
                 if (key.SourceModule == PurchaseModule)
                 {
                     invoiceCount++;
                     if (!sourceByJournal.TryGetValue(journal.Id, out var sourceMatches)
-                        || sourceMatches.Length != 1) throw Incomplete();
+                        || sourceMatches.Length != 1) throw Incomplete(key.SourceId);
                     var source = sourceMatches[0];
                     if (source.SourceType.ToString() != key.SourceType || source.SourceId != key.SourceId
                         || source.SourceVersion != key.SourceVersion || source.Fingerprint != key.Fingerprint
@@ -86,9 +95,9 @@ internal sealed class FiSupplierStatementSourceReader(MyErpDbContext db)
                         || !payableBySource.TryGetValue(source.Id, out var ap) || ap.Length != 1
                         || ap[0].SupplierId != source.SupplierId || ap[0].PostingDate != source.BusinessDate
                         || ap[0].BaseCurrency != currency || ap[0].OriginalBaseAmount != source.BaseGrossAmount)
-                        throw Incomplete();
-                    if (source.SupplierId == supplierId)
-                        rows.Add(new FiStatementMovement(ap[0].Id, companyId, supplierId, currency,
+                        throw Incomplete(key.SourceId);
+                    if (supplierId is null || source.SupplierId == supplierId)
+                        rows.Add(new FiStatementMovement(ap[0].Id, companyId, source.SupplierId, currency,
                             source.BusinessDate, journal.CreatedAt, journal.Id, FiStatementMovementKind.Charge,
                             ap[0].OriginalBaseAmount, true, PurchaseModule, source.SourceId, journal.Id));
                     continue;
@@ -96,14 +105,14 @@ internal sealed class FiSupplierStatementSourceReader(MyErpDbContext db)
 
                 settlementCount++;
                 if (!settlementByJournal.TryGetValue(journal.Id, out var settlementMatches)
-                    || settlementMatches.Length != 1) throw Incomplete();
+                    || settlementMatches.Length != 1) throw Incomplete(key.SourceId);
                 var settlement = settlementMatches[0];
                 if (settlement.SourceType != key.SourceType || settlement.SourceId != key.SourceId
                     || settlement.SourceVersion != key.SourceVersion || settlement.Fingerprint != key.Fingerprint
                     || settlement.BusinessDate != journal.BusinessDate
                     || !payments.TryGetValue(settlement.PaymentId, out var payment)
                     || payment.SupplierId != settlement.SupplierId || payment.BaseCurrency != currency
-                    || payment.BusinessDate > through) throw Incomplete();
+                    || payment.BusinessDate > through) throw Incomplete(key.SourceId);
                 long lastAllocationId = 0;
                 var allocationCount = 0;
                 decimal allocationTotal = 0m;
@@ -124,15 +133,15 @@ internal sealed class FiSupplierStatementSourceReader(MyErpDbContext db)
                     {
                         if (line.PaymentId != settlement.PaymentId
                             || !settled.TryGetValue(line.PayableId, out var payable)
-                            || payable.SupplierId != settlement.SupplierId) throw Incomplete();
-                        if (settlement.SupplierId == supplierId)
-                            rows.Add(new FiStatementMovement(line.Id, companyId, supplierId, currency,
+                            || payable.SupplierId != settlement.SupplierId) throw Incomplete(key.SourceId);
+                        if (supplierId is null || settlement.SupplierId == supplierId)
+                            rows.Add(new FiStatementMovement(line.Id, companyId, settlement.SupplierId, currency,
                                 settlement.BusinessDate, journal.CreatedAt, journal.Id,
                                 FiStatementMovementKind.Allocation, line.Amount, true, WriteOffModule,
                                 settlement.SourceId, journal.Id));
                     }
                 }
-                if (allocationCount == 0 || allocationTotal != settlement.TotalAmount) throw Incomplete();
+                if (allocationCount == 0 || allocationTotal != settlement.TotalAmount) throw Incomplete(key.SourceId);
             }
         }
         if (invoiceCount != sourceCount || invoiceCount != payableCount
@@ -146,6 +155,7 @@ internal sealed class FiSupplierStatementSourceReader(MyErpDbContext db)
         catch (OverflowException) { throw Incomplete(); }
     }
 
-    private static BusinessRuleException Incomplete() => new("FI.STATEMENT.SOURCE_INCOMPLETE",
-        "Committed supplier statement evidence is incomplete.");
+    private static BusinessRuleException Incomplete(long? sourceId = null) => new("FI.STATEMENT.SOURCE_INCOMPLETE",
+        "Committed supplier statement evidence is incomplete."
+        + (sourceId is > 0 ? $" Source ID: {sourceId.Value.ToString(System.Globalization.CultureInfo.InvariantCulture)}." : ""));
 }

@@ -2,6 +2,7 @@ using System.Data;
 using System.Globalization;
 using Microsoft.EntityFrameworkCore;
 using MyERP.Modules.Finance.Domain;
+using MyERP.Modules.Finance.Infrastructure;
 using MyERP.Modules.MasterData.Contracts;
 using MyERP.Shared.Errors;
 using MyERP.Shared.Infrastructure.Persistence;
@@ -11,16 +12,20 @@ using MyERP.Shared.Time;
 namespace MyERP.Modules.Finance.Application;
 
 /// <summary>
-/// FI owner read of the AR detail as-of report (REQ_F4116.19.1, BR-FI-124～128, WU-BI-001a13, ADR-270). One SQL
-/// Snapshot transaction freezes the committed GL authority and FI evidence (Posted SD invoices, SD return credits and
-/// FI collection write-off settlements); <see cref="ArApDetailAsOfRules"/> then computes rows and full-set totals.
-/// Any evidence gap inside the requested view fails the whole read with a named 422 listing source IDs. Reads change
-/// nothing. Durable manifest, cursor token, HTTP and AP direction are later WU-BI-001a slices.
+/// FI owner reads of AR and AP detail as-of reports (REQ_F4116.19.1–2, BR-FI-124～128). Each read uses a SQL
+/// Snapshot transaction to verify committed GL and FI facts; <see cref="ArApDetailAsOfRules"/> computes rows and
+/// full-set totals. Any evidence gap fails the entire read with a named 422. Reads change nothing. AP credits remain
+/// zero while BR-FI-022 forbids invoiced purchase returns and no FI purchase credit-note source exists.
 /// </summary>
 public sealed class FiArApDetailSource(MyErpDbContext db, ICurrentCompany company,
-    ICurrentAuthorization authorization, ICurrencyLookup currencies, ICustomerLabels customers, IClock clock)
+    ICurrentAuthorization authorization, ICurrencyLookup currencies, ICustomerLabels customers, IClock clock,
+    ISupplierSelectionOptions suppliers)
 {
     public const string ReceivableViewPermission = "AR.DETAIL.VIEW";
+    public const string PayableViewPermission = "AP.DETAIL.VIEW";
+    public const string PayableIncompleteCode = "FI.AP_DETAIL.SOURCE_INCOMPLETE";
+    public const string PayableInvalidCode = "FI.AP_DETAIL.SOURCE_INVALID";
+    public const string PayablePartnerNotFoundCode = "FI.AP_DETAIL.SUPPLIER_NOT_FOUND";
     public const string IncompleteCode = "FI.AR_DETAIL.SOURCE_INCOMPLETE";
     public const string InvalidCode = "FI.AR_DETAIL.SOURCE_INVALID";
     public const string PartnerNotFoundCode = "FI.AR_DETAIL.CUSTOMER_NOT_FOUND";
@@ -104,6 +109,138 @@ public sealed class FiArApDetailSource(MyErpDbContext db, ICurrentCompany compan
                 result.Incomplete.Select(x => x.SourceId ?? x.PrincipalId ?? 0).Where(x => x > 0)),
             _ => throw new InternalErrorException(InvalidCode, "Committed receivable evidence is invalid.")
         };
+    }
+
+    /// <summary>
+    /// AP as-of view. Reuses the FI supplier-statement reader's verified Posted GL/source/settlement chain in one
+    /// Snapshot transaction, then joins immutable payable provenance and allocation-to-payable identity. Unapplied
+    /// payment sources have no allocation and therefore cannot reduce an AP principal.
+    /// </summary>
+    public async Task<ArApDetailReport> ReadPayablesAsOfAsync(DateOnly asOf, long? supplierId,
+        bool includeZeroOpen, CancellationToken cancellationToken = default)
+    {
+        var actor = await authorization.GetAsync(cancellationToken);
+        if (company.CompanyId is not > 0 || actor is null || actor.CompanyId != company.CompanyId
+            || actor.UserId <= 0 || actor.FilterFor(PayableViewPermission)?.EffectiveScope != DataScope.Company)
+            throw new ForbiddenException("COMMON.PERMISSION.DENIED", "Company AP detail permission is required.");
+        var invalid = new Dictionary<string, string[]>(StringComparer.Ordinal);
+        if (asOf == default) invalid["asOf"] = ["Choose an as-of date."];
+        if (supplierId is <= 0) invalid["supplierId"] = ["Choose a valid supplier."];
+        if (invalid.Count > 0) throw new RequestValidationException(invalid);
+        var currency = await currencies.GetBaseCurrencyAsync(cancellationToken)
+            ?? throw new BusinessRuleException(BaseCurrencyMissingCode, "Company base currency is missing.");
+        if (supplierId is { } requested && !(await suppliers.SavedAsync([requested], cancellationToken))
+            .Any(x => x.Id == requested))
+            throw new NotFoundException(PayablePartnerNotFoundCode, "supplier", requested);
+
+        IReadOnlyList<FiStatementMovement> movements;
+        Dictionary<long, PostedPayable> payableById;
+        Dictionary<long, PurchaseSource> sourceById;
+        Dictionary<long, PurchasePaymentAllocation> allocationById;
+        await using (var tx = await db.Database.BeginTransactionAsync(IsolationLevel.Snapshot, cancellationToken))
+        {
+            // A saved FI origin in another base currency cannot be silently omitted from this company report.
+            var wrongInvoice = await db.Set<PurchaseSource>().AsNoTracking()
+                .Where(x => x.CompanyId == actor.CompanyId && x.BusinessDate <= asOf
+                    && x.BaseCurrency != currency.Code)
+                .Select(x => (long?)x.SourceId).FirstOrDefaultAsync(cancellationToken);
+            var wrongSettlement = await db.Set<PurchasePaymentSettlement>().AsNoTracking()
+                .Where(x => x.CompanyId == actor.CompanyId && x.BusinessDate <= asOf
+                    && x.BaseCurrency != currency.Code)
+                .Select(x => (long?)x.SourceId).FirstOrDefaultAsync(cancellationToken);
+            if (wrongInvoice is not null || wrongSettlement is not null)
+                throw PayableIncomplete("base currency mismatch", new[] { wrongInvoice, wrongSettlement }
+                    .Where(x => x is not null).Select(x => x!.Value));
+            try
+            {
+                movements = await new FiSupplierStatementSourceReader(db).ReadAllVerifiedAsync(
+                    actor.CompanyId, currency.Code, asOf, cancellationToken);
+            }
+            catch (BusinessRuleException ex) when (ex.ErrorCode == "FI.STATEMENT.SOURCE_INCOMPLETE")
+            {
+                throw new BusinessRuleException(PayableIncompleteCode, ex.Message);
+            }
+            var principalIds = movements.Where(x => x.Kind == FiStatementMovementKind.Charge)
+                .Select(x => x.LineId).Distinct().ToArray();
+            payableById = await db.Set<PostedPayable>().AsNoTracking()
+                .Where(x => x.CompanyId == actor.CompanyId && principalIds.Contains(x.Id))
+                .ToDictionaryAsync(x => x.Id, cancellationToken);
+            var sourceIds = payableById.Values.Select(x => x.PurchaseSourceId).Distinct().ToArray();
+            sourceById = await db.Set<PurchaseSource>().AsNoTracking()
+                .Where(x => x.CompanyId == actor.CompanyId && sourceIds.Contains(x.Id))
+                .ToDictionaryAsync(x => x.Id, cancellationToken);
+            var allocationIds = movements.Where(x => x.Kind == FiStatementMovementKind.Allocation)
+                .Select(x => x.LineId).Distinct().ToArray();
+            allocationById = await db.Set<PurchasePaymentAllocation>().AsNoTracking()
+                .Where(x => x.CompanyId == actor.CompanyId && allocationIds.Contains(x.Id))
+                .ToDictionaryAsync(x => x.Id, cancellationToken);
+            await tx.CommitAsync(cancellationToken);
+        }
+
+        var partnerIds = movements.Select(x => x.PartnerId).Distinct().ToArray();
+        IReadOnlyList<SupplierSelectionOption> options = partnerIds.Length == 0
+            ? [] : await suppliers.SavedAsync(partnerIds, cancellationToken);
+        var labels = options.ToDictionary(x => x.Id);
+        var missing = new SortedSet<long>();
+        var principals = new List<ArApPrincipalRecord>();
+        var allocations = new List<ArApAllocationRecord>();
+        foreach (var movement in movements)
+        {
+            if (movement.Kind == FiStatementMovementKind.Charge)
+            {
+                if (!payableById.TryGetValue(movement.LineId, out var payable)
+                    || !sourceById.TryGetValue(payable.PurchaseSourceId, out var source)
+                    || !labels.TryGetValue(movement.PartnerId, out var label))
+                {
+                    missing.Add(movement.SourceId);
+                    continue;
+                }
+                if (supplierId is not null && movement.PartnerId != supplierId) continue;
+                var labelText = (label.Code + " " + label.Name).Trim();
+                if (labelText.Length > ArApDetailAsOfRules.MaxLabelLength)
+                    labelText = labelText[..ArApDetailAsOfRules.MaxLabelLength];
+                principals.Add(new ArApPrincipalRecord(payable.Id, actor.CompanyId, ArApDirection.Payable,
+                    movement.PartnerId, labelText, "PUR", "PurchaseInvoice", source.SourceId,
+                    "PUR/PurchaseInvoice/" + source.SourceId.ToString(CultureInfo.InvariantCulture),
+                    movement.JournalId, movement.BusinessDate,
+                    new DateTimeOffset(movement.PostingTime, clock.Offset), ArApSourceState.Posted,
+                    SnapshotCutoffSequence, currency.Code, source.Currency, movement.BaseAmount));
+            }
+            else if (movement.Kind == FiStatementMovementKind.Allocation)
+            {
+                if (!allocationById.TryGetValue(movement.LineId, out var allocation))
+                {
+                    missing.Add(movement.SourceId);
+                    continue;
+                }
+                if (supplierId is not null && movement.PartnerId != supplierId) continue;
+                allocations.Add(new ArApAllocationRecord(AllocationKey(ArApAllocationKind.Settlement, allocation.Id),
+                    actor.CompanyId, allocation.PayableId, ArApAllocationKind.Settlement,
+                    movement.BusinessDate, ArApSourceState.Posted, SnapshotCutoffSequence,
+                    currency.Code, movement.BaseAmount, movement.JournalId));
+            }
+        }
+        if (missing.Count > 0) throw PayableIncomplete("source evidence", missing);
+        var result = ArApDetailAsOfRules.Read(new ArApDetailScope(actor.CompanyId, ArApDirection.Payable,
+            supplierId, asOf, SnapshotCutoffSequence, currency.Code, currency.DecimalPlaces, includeZeroOpen),
+            principals, allocations);
+        return result.Status switch
+        {
+            ArApDetailStatus.Complete => result.Report!,
+            ArApDetailStatus.Incomplete => throw PayableIncomplete(
+                string.Join(',', result.Incomplete.Select(x => x.Reason).Distinct()),
+                result.Incomplete.Select(x => x.SourceId ?? x.PrincipalId ?? 0).Where(x => x > 0)),
+            _ => throw new InternalErrorException(PayableInvalidCode, "Committed payable evidence is invalid.")
+        };
+    }
+
+    private static BusinessRuleException PayableIncomplete(string reason, IEnumerable<long> sourceIds)
+    {
+        var ids = sourceIds.Distinct().Order().ToArray();
+        var listed = string.Join(',', ids.Take(MaxListedIds).Select(x => x.ToString(CultureInfo.InvariantCulture)));
+        return new BusinessRuleException(PayableIncompleteCode,
+            $"Committed payable evidence is incomplete ({reason}); source IDs: {listed}"
+            + (ids.Length > MaxListedIds ? $" (+{ids.Length - MaxListedIds} more)." : "."));
     }
 
     private sealed record PrincipalEvidence(long ReceivableId, long CustomerId, long SourceId, long JournalId,

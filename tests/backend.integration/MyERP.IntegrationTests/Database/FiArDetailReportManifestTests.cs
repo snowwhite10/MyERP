@@ -208,7 +208,8 @@ public sealed partial class FiArDetailSourceTests
                     { [FiArApDetailSource.ReceivableViewPermission] = DataScope.Company },
                 roleIds ?? [11]));
             var clock = new FixedClock(now ?? Now);
-            var source = new FiArApDetailSource(Db, current, authorization, currencies.Object, labels.Object, clock);
+            var source = new FiArApDetailSource(Db, current, authorization, currencies.Object, labels.Object, clock,
+                suppliers.Object);
             return new FiArDetailReportService(Db, source, current, authorization, currencies.Object,
                 new TestCursorKey(), clock);
         }

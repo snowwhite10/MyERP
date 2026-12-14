@@ -6,7 +6,7 @@
     "currentModule":  "FI",
     "currentWorkUnit":  "WU-BI-001a15",
     "lastCompletedWorkUnit":  "WU-BI-001a14",
-    "nextAction":  "第一期衝刺次序 5（應收／應付明細、其他收支明細）：001a13 完成（ADR-270）；001a14 完成（ADR-271，2026-12-11T06:59:45+08:00）：migration Finance_ReportManifest 新增只增不改 ar_report_manifest（REQ_DS43.244，report_kind 共用 AR/AP/其他收支），FiReportManifestCodec 保存 manifest＋完整報表列（SHA-256），FiArDetailReportService.ReadAsync/ExportAsync 串 FiReportContinuationRules.ReadArAp/ExportArAp，續頁與匯出只讀保存列，金鑰由 IOperationalReportCursorKey 以 MyERP.FI.ReportCursor.Key.v1 衍生；真實 SQL 14/14。下一步 WU-BI-001a15：FiArApDetailSource 新增 ReadPayablesAsOfAsync（AP.DETAIL.VIEW；PUR 發票本金 ap_purchase_source/ap_posted_payable、退貨貸項、付款核銷 ap_payment_settlement/ap_payment_allocation 分配；未核銷付款不入列；沿用 ADR-270 分配鍵與單一 Snapshot），並仿 FiArDetailReportService 加 AP 版（FiReportKind.ApDetail，同一 ar_report_manifest 與 codec）；真實 SQL 紅燈先行。之後 001a16（其他收支來源＋FiReportManifestCodec.ReadOther）、001b（HTTP＋AR/AP.DETAIL.VIEW 權限定義與角色授權、Swagger、匯出稽核）、001c（頁面）。四報表＋兩追蹤頁共用基底列 WU-BI-002c7d（P3）。次序 6 修好 SD currency GROUP BY 後補 BI-SD-EXP-012 與 BI 報表真實 API 畫面對帳（BI-PUR-UI-016、BI-SD-UI-016、BI-INV-UI-016、BI-POT-UI-013、BI-SOT-UI-013）。009a2 延後邊界驗證不得單獨挑驗。WU-DOC-FIX-UISPEC 在次序 9 前或合併 main 前處理。合併 main 仍被既有後端全量 8 項失敗阻擋（BI SD 七項：sal_report_movement_row.currency 缺 GROUP BY；FI_STMT_024 收款 fixture 觸發器，屬次序 6）；修好且全量通過、DocGen 0 Error 後才合併並刪分支。",
+    "nextAction":  "第一期衝刺：按 backlog 收窄表次序 5。WU-BI-001a15 仍 IN_PROGRESS（ADR-272）：AP 已過帳 PUR 發票與付款核銷 as-of 來源、ApDetail 保存 manifest／續頁／匯出已驗；BR-FI-022 禁止已開票採購退貨，FI 尚無已過帳採購貸項來源，不能宣稱貸項完成。下一輪先核對 BR-FI-022 與 FI/PUR 現有契約，將貸項來源、原子過帳與應付分配拆成 30–90 分鐘 backlog 工作單元，先寫真實 SQL 紅燈再實作；其後把貸項接入 ReadPayablesAsOfAsync（ADR-270 credit key=2·id），補日期／跨供應商／負餘額／缺來源／撤權／到期／空集及不變更帳本測試，結清 001a15。完成後做 001a16 其他收支來源，再做 001b HTTP／權限、001c 頁面。次序 6 修 SD currency GROUP BY 與既有 FI_STMT_024 後方可全量通過並考慮合併 main；既有 deferredVerifications 不得單獨挑驗。",
     "modules":  {
                     "SYS":  "DONE",
                     "MD":  "DONE",
@@ -26,7 +26,7 @@
                 },
     "idCounters":  {
                        "REQ_DS43":  244,
-                       "ADR":  271,
+                       "ADR":  272,
                        "nextSrsModuleNo":  17
                    },
     "workUnitAttempts":  {
@@ -125,7 +125,8 @@
                              "WU-BI-002c6c":  0,
                              "WU-BI-002c7e1":  0,
                              "WU-BI-002c7e2":  0,
-                             "WU-BI-001a14":  0
+                             "WU-BI-001a14":  0,
+                             "WU-BI-001a15":  0
                          },
     "blockedWorkUnits":  [
                              "WU-P0-015",
@@ -433,5 +434,5 @@
                      "consecutiveRoundsWithoutIdea":  0
                  },
     "lastSuccessfulPush":  "2026-12-11T07:00:35+08:00",
-    "updatedAt":  "2026-12-11T07:00:35+08:00"
+    "updatedAt":  "2026-12-14T19:34:58+08:00"
 }

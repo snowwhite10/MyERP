@@ -278,7 +278,7 @@ No route or C# interface is implemented here. FI's planned internal `PostCollect
 WU-FI-014b/c must specify Swagger request/response and 400/401/403/404/409/422/500 outcomes with real SQL/HTTP and browser tests. Existing AR/AP collection and payment routes retain their ownership; they expose FX result links only after their settlement source exists.
 ## WU-BI-001d proposed financial report source Contracts
 
-Design only: no C# interface or HTTP route exists. BI calls these FI Application/Contracts operations with authenticated actor context; FI checks its own permissions and SYS scope on every call. A client cannot supply posting state, balance, rate, GL account or cutoff contents.
+No public C# Contracts interface or HTTP route exists yet. FI Application now has AR/AP owner methods; BI will call through an authorised boundary added in WU-BI-001b. FI checks its own permissions and SYS scope on every call. A client cannot supply posting state, balance, rate, GL account or cutoff contents.
 
 | Operation | Input | FI authority | Output |
 |---|---|---|---|
@@ -287,6 +287,8 @@ Design only: no C# interface or HTTP route exists. BI calls these FI Application
 | `GetOtherIncomeExpensesAsync` | Company, inclusive `from/through`, optional kind, page size, opaque token | `FI.OTHER_REPORT.VIEW` | `OtherSourcePage` with income/expense/net totals. |
 
 `PrincipalDetailPage`: company/base currency, `asOf`, immutable committed cutoff, full-set row count, full-set original/credit/settled/open base totals, ordered rows, next token and explicit incomplete reason. Each row: principal FI ID; saved partner ID/label; source module/type/ID/reference; Posted business date/time; journal ID; document currency/original gross/rate snapshot; saved original base gross; committed credit and settlement base sums; open base; allocation IDs/kinds/dates/base amounts. All amounts are decimal and totals cover the frozen full set, independent of page size. The optional zero-open flag changes row inclusion, not outstanding totals.
+
+Implementation checkpoint (ADR-272): `FiArApDetailSource.ReadPayablesAsOfAsync` and `FiApDetailReportService.ReadAsync／ExportAsync` are FI Application services, not public routes. They return existing Posted invoice/payment facts through a saved `ApDetail` manifest. `AP.DETAIL.VIEW` is a constant until WU-BI-001b defines/grants the permission. Purchase credit-note allocation remains pending because no such FI Posted source exists.
 
 `OtherSourcePage`: company/base currency, inclusive range, immutable committed cutoff, full-set row count, positive income and expense base totals, signed net base total, rows and next token. Each row: OtherCollection or OtherPayment kind, FI source ID/reference, saved category ID/label and mapped account ID, business/posting date, positive base gross, signed base amount and journal ID. A bank-leg or payment allocation is not sufficient evidence for an other source.
 

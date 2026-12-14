@@ -192,6 +192,7 @@ public sealed partial class FiArDetailSourceTests(TestDatabase database)
         private GlPeriod period = null!;
         private readonly Mock<ICurrencyLookup> currencies = new();
         private readonly Mock<ICustomerLabels> labels = new();
+        private readonly Mock<ISupplierSelectionOptions> suppliers = new();
 
         private Fixture(TestDatabase database, long companyId)
         {
@@ -200,6 +201,7 @@ public sealed partial class FiArDetailSourceTests(TestDatabase database)
             Db = new MyErpDbContext(new DbContextOptionsBuilder<MyErpDbContext>()
                     .UseMyErpSqlServer(database.ConnectionString).Options,
                 [new CustomerCreditDbModel(), new SalesSourceDbModel(), new CollectionDbModel(),
+                    new PurchaseSourceDbModel(), new PurchasePaymentDbModel(),
                     new GlPeriodDbModel(), new GlJournalDbModel(), new FiReportManifestDbModel()], current);
             currencies.Setup(x => x.GetBaseCurrencyAsync(It.IsAny<CancellationToken>()))
                 .ReturnsAsync(new CurrencyInfo("CNY", "Yuan", null, 2, true, true));
@@ -207,6 +209,10 @@ public sealed partial class FiArDetailSourceTests(TestDatabase database)
                 .ReturnsAsync((IReadOnlyCollection<long> ids, CancellationToken _) =>
                     ids.Where(x => x is 42 or 43).ToDictionary(x => x,
                         x => new CustomerLabel(x, $"C{x:000}", $"Customer {x}", true, false)));
+            suppliers.Setup(x => x.SavedAsync(It.IsAny<IReadOnlyCollection<long>>(), It.IsAny<CancellationToken>()))
+                .ReturnsAsync((IReadOnlyCollection<long> ids, CancellationToken _) =>
+                    ids.Where(x => x is 52 or 53).Select(x =>
+                        new SupplierSelectionOption(x, $"S{x:000}", $"Supplier {x}", true, true)).ToArray());
         }
 
         public MyErpDbContext Db { get; }
@@ -228,8 +234,9 @@ public sealed partial class FiArDetailSourceTests(TestDatabase database)
         public FiArApDetailSource Owner(Dictionary<string, DataScope>? permissions = null) =>
             new(Db, current, new FixedAuthorization(new UserCompanyAuthorization(7, companyId, null, null, false,
                     permissions ?? new Dictionary<string, DataScope>
-                        { [FiArApDetailSource.ReceivableViewPermission] = DataScope.Company })),
-                currencies.Object, labels.Object, new FixedClock(Now));
+                        { [FiArApDetailSource.ReceivableViewPermission] = DataScope.Company,
+                          [FiArApDetailSource.PayableViewPermission] = DataScope.Company })),
+                currencies.Object, labels.Object, new FixedClock(Now), suppliers.Object);
 
         public async Task<GlJournal> JournalAsync(string module, string type, long sourceId, DateOnly date,
             DateTime postedAt)
