@@ -62,6 +62,7 @@ public sealed class FinanceModuleTests
                 typeof(PurchasePaymentAccountMapDbModel),
                 typeof(CollectionReceiptDocumentDbModel), typeof(CollectionSettlementDocumentDbModel),
                 typeof(PurchasePaymentDocumentDbModel), typeof(PurchasePaymentSettlementDocumentDbModel),
+                typeof(PurchaseCreditDocumentDbModel),
                 typeof(OtherCollectionDocumentDbModel), typeof(OtherCollectionPostingDbModel),
                 typeof(OtherPaymentDocumentDbModel), typeof(OtherPaymentPostingDbModel)]);
         services.Should().ContainSingle(x => x.ServiceType == typeof(CreditLimitQueryService)

@@ -1,5 +1,9 @@
 # FI optimization log
 
+## 2026-12-14T19:57:27+08:00 — WU-FI-003e2 schema checkpoint
+
+Reviewed the new credit Draft model against the payment settlement model. EF migration scaffolding initially emitted an empty migration because the FI module had not registered the new `IModuleDbModel`; registration and regeneration fixed that. The generated migration's literal index arrays triggered CA1861, so the standard EF-generated-array suppression was added to that migration only. Real SQL schema test first failed for missing tables and then passed 1/1. Company ID participates in both line foreign keys and all uniqueness keys, while no cross-module supplier FK was introduced. API, permissions, number rule, input validation, audit transaction and rollback still need implementation and acceptance before 003e2 can close.
+
 ## 2026-12-09T08:03:58+08:00 — WU-FI-012a2 closed GL period review
 
 Reviewed the SYS final approval transaction and FI joined GL rejection path. A real authorised HTTP/SQL test closes the acquisition period after submission, expects named 422 with traceId, and checks that the Pending card and SYS version, permanent source count, GL journal count and audit count remain unchanged. Reopening the period permits the same approval version to post one source and two GL lines. The path passed without product changes. Mapping changes, injected GL/audit faults, AP clearing and full-table summaries remain open.

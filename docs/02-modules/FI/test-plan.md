@@ -3492,4 +3492,18 @@ Traceability: REQ_F4116.19.2 → BR-FI-124–128,130–132, ADR-272 → FI-RPT-A
 | FI-AP-CREDIT-010 | Accounting | Same transaction saves one FI credit source, allocations, balanced GL, payable reduction and audit; injected failure rolls all back. Original PUR invoice and posted payable original remain unchanged. | I | Pending 003e3 |
 | FI-AP-CREDIT-011 | Reporting | AP as-of excludes credits after cutoff and Draft credits; includes committed allocations by credit business date; missing source/journal or negative balance refuses whole report with source ID; frozen manifest stays fixed. | I | Pending WU-BI-001a15c |
 
-The U-only preflight is the current deliverable. SQL and HTTP rows above are acceptance gates for subsequent backlog units and remain explicitly unverified.
+WU-FI-003e1 delivered the pure preflight. SQL and HTTP rows above remain separate acceptance gates for later units; WU-FI-003e2 currently has only the schema gate below.
+
+### FI purchase credit Draft (WU-FI-003e2; REQ_F4116.9.7, REQ_DS43.245–246)
+
+| ID | Class | Scenario and expected result | Layer | Result |
+|---|---|---|---|---|
+| FI-AP-CREDIT-012 | Normal/schema | Migration creates company-keyed header and allocation line tables; unique number/payable/line indexes and positive amount, status and soft-delete CHECKs exist. | I | PASS, real SQL, red then green |
+| FI-AP-CREDIT-013 | Normal | Authorised create, read, replace entire line set and soft delete; Draft total equals line sum; no GL/AP balance change; audit and version advance. | I | Pending API |
+| FI-AP-CREDIT-014 | Boundary | Empty/over 1000 lines, zero/negative/five-decimal/overflow amount, date default, long remark and total mismatch yield named 400; exact limits accepted. | I | Pending API |
+| FI-AP-CREDIT-015 | Duplicate/conflict | Duplicate payable in a Draft, reused deleted number, concurrent same-key create and stale edit/delete version reject with no partial write. | I | Pending API |
+| FI-AP-CREDIT-016 | Partial result | One invalid allocation rejects the entire create/replace; no zero-change success. No batch or import endpoint is provided. | I | Pending API |
+| FI-AP-CREDIT-017 | Permission | Anonymous 401, missing VIEW/CREATE/EDIT/DELETE 403, other-company document 404, other-company payable hidden; no leak or audit change. | I | Pending API |
+| FI-AP-CREDIT-018 | State/relation | Only Draft or Rejected may edit/delete; Pending/Approved/Posted cannot. A payable must be Posted, same company/supplier/base currency, dated no later than credit and have sufficient open amount; inactive supplier decision is explicit. | I | Pending API |
+| FI-AP-CREDIT-019 | Errors | 400 field map, 409 stale version/number, 422 ineligible target with line reason, 500 traceId and injected fault rollback. Timeout retry must read permanent number before resubmission. | I/E | Pending API/UI |
+| FI-AP-CREDIT-020 | File | Not applicable: Draft has no upload, import or attachment endpoint. | — | N/A |

@@ -4,9 +4,9 @@
     "status":  "IN_PROGRESS",
     "phase":  "P1",
     "currentModule":  "FI",
-    "currentWorkUnit":  "WU-FI-003e1",
+    "currentWorkUnit":  "WU-FI-003e2",
     "lastCompletedWorkUnit":  "WU-FI-003e1",
-    "nextAction":  "第一期衝刺次序 5：下一輪做 WU-FI-003e2（ADR-273）：先依 REQ_F4116.9.7／BR-FI-175 與 FI-AP-CREDIT-001～010 寫真實 SQL 紅燈，建立 FI 採購貸項 Draft 與分配行、公司範圍及唯一鍵、狀態／版本／稽核，實作受權建立／修改／刪除／查看 API；本切片不過帳、不減應付。接着 WU-FI-003e3 原子 SYS／GL／AP 過帳，再 WU-BI-001a15c 將已提交貸項接入 AP as-of（ADR-270 credit key=2·id），驗全套邊界後結清 001a15。其後 001a16、001b、001c。次序 6 修 SD currency GROUP BY 與既有 FI_STMT_024 後方可全量通過及合併 main；既有 deferredVerifications 不得單獨挑驗。",
+    "nextAction":  "第一期衝刺：按 backlog 收窄表次序 5，續做 WU-FI-003e2：FI 採購貸項 Draft 表／行、同公司外鍵與唯一鍵及 migration 已在本分支提交，FI-AP-CREDIT-012 真實 SQL 先紅後綠。下一輪先按 FI-AP-CREDIT-013～019 寫受權 HTTP／SQL 紅燈；加入 AP.CREDIT.VIEW/CREATE/EDIT/DELETE 權限與單號 AP.CREDIT 種子，實作建立／整批替換行／軟刪除／查看 API，驗公司、供應商、本位幣、已過帳應付、版本、稽核、交易回滾及 GL/AP 零變更，再結清 003e2。此片不過帳、不減應付。然後 003e3 原子 SYS/GL/AP 過帳、BI-001a15c AP as-of、001a16、001b、001c；次序 6 修既有 SD GROUP BY 與 FI_STMT_024 才能全量通過及合併 main。不得單獨挑 deferredVerifications。",
     "modules":  {
                     "SYS":  "DONE",
                     "MD":  "DONE",
@@ -25,7 +25,7 @@
                     "SCM":  "IN_PROGRESS"
                 },
     "idCounters":  {
-                       "REQ_DS43":  244,
+                       "REQ_DS43":  246,
                        "ADR":  273,
                        "nextSrsModuleNo":  17
                    },
@@ -127,7 +127,8 @@
                              "WU-BI-002c7e2":  0,
                              "WU-BI-001a14":  0,
                              "WU-BI-001a15":  0,
-                             "WU-FI-003e1":  0
+                             "WU-FI-003e1":  0,
+                             "WU-FI-003e2":  0
                          },
     "blockedWorkUnits":  [
                              "WU-P0-015",
@@ -435,5 +436,5 @@
                      "consecutiveRoundsWithoutIdea":  0
                  },
     "lastSuccessfulPush":  "2026-12-14T19:46:25+08:00",
-    "updatedAt":  "2026-12-14T19:46:25+08:00"
+    "updatedAt":  "2026-12-14T20:00:14+08:00"
 }
