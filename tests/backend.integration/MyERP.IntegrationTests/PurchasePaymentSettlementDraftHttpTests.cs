@@ -424,20 +424,20 @@ public sealed partial class PurchasePaymentSettlementDraftHttpTests(TestDatabase
 
     /// <summary>Posted payable and the PUR purchase invoice ID (FI source ID) it came from.</summary>
     private async Task<(long PayableId, long InvoiceId)> AddPayableWithInvoiceAsync(Fixture f, long supplierId,
-        DateOnly date, decimal amount)
+        DateOnly date, decimal amount, string currency = "TWD")
     {
         await using var db = CreateCompanyContext(f.Company);
         var sourceId = Interlocked.Increment(ref nextSourceId);
         var journalId = await AddJournalAsync(db, f, "AP", "PurchaseInvoice", sourceId, date, amount);
         var source = new PurchaseSource { CompanyId = f.Company, SupplierId = supplierId,
             SourceType = PurchaseSourceType.PurchaseInvoice, SourceId = sourceId, SourceVersion = 1,
-            Fingerprint = "test-purchase", GlJournalId = journalId, BusinessDate = date, Currency = "TWD",
-            BaseCurrency = "TWD", ExchangeRate = 1m, NetAmount = amount, TaxAmount = 0m, GrossAmount = amount,
+            Fingerprint = "test-purchase", GlJournalId = journalId, BusinessDate = date, Currency = currency,
+            BaseCurrency = currency, ExchangeRate = 1m, NetAmount = amount, TaxAmount = 0m, GrossAmount = amount,
             BaseNetAmount = amount, BaseTaxAmount = 0m, BaseGrossAmount = amount };
         db.Add(source);
         await db.SaveChangesAsync(Ct);
         var payable = new PostedPayable { CompanyId = f.Company, SupplierId = supplierId, PurchaseSourceId = source.Id,
-            PostingDate = date, Currency = "TWD", BaseCurrency = "TWD", OriginalAmount = amount, OpenAmount = amount,
+            PostingDate = date, Currency = currency, BaseCurrency = currency, OriginalAmount = amount, OpenAmount = amount,
             OriginalBaseAmount = amount, OpenBaseAmount = amount };
         db.Add(payable);
         await db.SaveChangesAsync(Ct);

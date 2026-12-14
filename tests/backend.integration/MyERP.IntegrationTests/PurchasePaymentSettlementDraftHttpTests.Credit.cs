@@ -370,6 +370,88 @@ public sealed partial class PurchasePaymentSettlementDraftHttpTests
             .GetProperty("documentNo").GetString(), StringComparison.Ordinal);
     }
 
+    [Fact]
+    public async Task FI_AP_CREDIT_015_ConcurrentClientsGetDistinctNumbersAndStaleDeletePreservesDraft()
+    {
+        var f = await SetupAsync();
+        await using (var db = CreateCompanyContext(f.Company))
+        {
+            db.Add(new NumberRule { CompanyId = f.Company, DocumentType = "AP.CREDIT", Name = "Purchase credit",
+                Prefix = "PC", DateFormat = NumberDateFormat.YearMonth, SequenceLength = 4,
+                ResetPeriod = NumberResetPeriod.Monthly });
+            await db.SaveChangesAsync(Ct);
+        }
+        var payableId = await AddPayableAsync(f, f.Supplier, Nov10, 100m);
+        var first = await LoginAsync(f.Company, ["AP.CREDIT.VIEW", "AP.CREDIT.CREATE", "AP.CREDIT.EDIT", "AP.CREDIT.DELETE"]);
+        var second = await LoginAsync(f.Company, ["AP.CREDIT.CREATE"]);
+        const string route = "/api/v1/ap/purchase-credits";
+        var body = new { supplierId = f.Supplier, businessDate = "2026-11-20", totalAmount = "10.0000",
+            lines = new[] { new { payableId, amount = "10.0000" } }, remark = "same request" };
+        var requests = await Task.WhenAll(first.PostAsJsonAsync(route, body, Ct), second.PostAsJsonAsync(route, body, Ct));
+        try
+        {
+            Assert.All(requests, response => Assert.Equal(HttpStatusCode.Created, response.StatusCode));
+            var saved = await Task.WhenAll(requests.Select(x => x.Content.ReadFromJsonAsync<JsonElement>(Ct)));
+            Assert.NotEqual(saved[0].GetProperty("documentNo").GetString(), saved[1].GetProperty("documentNo").GetString());
+            Assert.Equal(2, await ScalarAsync(
+                "SELECT COUNT(*) AS [Value] FROM dbo.ap_purchase_credit_doc WHERE company_id = {0}", f.Company));
+            var id = saved[0].GetProperty("id").GetInt64();
+            using var edit = await first.PutAsJsonAsync($"{route}/{id}", new
+            {
+                version = 1, body.supplierId, body.businessDate, body.totalAmount, body.lines, remark = "new version"
+            }, Ct);
+            Assert.Equal(HttpStatusCode.OK, edit.StatusCode);
+            using var staleDelete = await first.DeleteAsync($"{route}/{id}?version=1", Ct);
+            Assert.Equal(HttpStatusCode.Conflict, staleDelete.StatusCode);
+            using var read = await first.GetAsync($"{route}/{id}", Ct);
+            var unchanged = await read.Content.ReadFromJsonAsync<JsonElement>(Ct);
+            Assert.Equal(2, unchanged.GetProperty("version").GetInt32());
+            Assert.Equal("new version", unchanged.GetProperty("remark").GetString());
+            Assert.Equal(0, await ScalarAsync(
+                "SELECT COUNT(*) AS [Value] FROM dbo.ap_purchase_credit_doc WHERE company_id = {0} AND is_deleted = 1", f.Company));
+            Assert.Equal(100m, await ScalarPayableAsync(payableId));
+        }
+        finally
+        {
+            foreach (var response in requests) response.Dispose();
+        }
+    }
+
+    [Fact]
+    public async Task FI_AP_CREDIT_018_InactiveSupplierAndForeignCurrencyPayableRejectWholeDraft()
+    {
+        var f = await SetupAsync();
+        var payableId = await AddPayableAsync(f, f.Supplier, Nov10, 100m);
+        var foreignCurrencyPayableId = (await AddPayableWithInvoiceAsync(f, f.Supplier, Nov10, 100m, "USD")).PayableId;
+        var writer = await LoginAsync(f.Company, ["AP.CREDIT.CREATE"]);
+        const string route = "/api/v1/ap/purchase-credits";
+        var body = new { supplierId = f.Supplier, businessDate = "2026-11-20", totalAmount = "10.0000",
+            lines = new[] { new { payableId, amount = "10.0000" } }, remark = "ineligible" };
+        var before = await SnapshotAsync(f.Company);
+        await using (var db = database.CreateRawContext())
+            await db.Database.ExecuteSqlRawAsync(
+                "UPDATE dbo.md_supplier SET is_active = 0 WHERE id = {0} AND company_id = {1}", [f.Supplier, f.Company], Ct);
+        using (var inactive = await writer.PostAsJsonAsync(route, body, Ct))
+            Assert.Equal(HttpStatusCode.UnprocessableEntity, inactive.StatusCode);
+        await using (var db = database.CreateRawContext())
+        {
+            await db.Database.ExecuteSqlRawAsync(
+                "UPDATE dbo.md_supplier SET is_active = 1 WHERE id = {0} AND company_id = {1}", [f.Supplier, f.Company], Ct);
+        }
+        using (var currency = await writer.PostAsJsonAsync(route, new
+        {
+            body.supplierId, body.businessDate, body.totalAmount,
+            lines = new[] { new { payableId = foreignCurrencyPayableId, amount = "10.0000" } }, body.remark
+        }, Ct))
+        {
+            Assert.Equal(HttpStatusCode.UnprocessableEntity, currency.StatusCode);
+            Assert.Contains("lines[0].payableId", await currency.Content.ReadAsStringAsync(Ct));
+        }
+        Assert.Equal(0, await ScalarAsync(
+            "SELECT COUNT(*) AS [Value] FROM dbo.ap_purchase_credit_doc WHERE company_id = {0}", f.Company));
+        Assert.Equal(before, await SnapshotAsync(f.Company));
+    }
+
     private async Task<decimal> ScalarPayableAsync(long payableId)
     {
         await using var db = database.CreateRawContext();

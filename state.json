@@ -6,7 +6,7 @@
     "currentModule":  "FI",
     "currentWorkUnit":  "WU-FI-003e2",
     "lastCompletedWorkUnit":  "WU-FI-003e1",
-    "nextAction":  "第一期衝刺：按 backlog 收窄表次序 5，續做 WU-FI-003e2（同一工作單元，Draft 驗收 14/14 檢查點已提交）：先按 FI-AP-CREDIT-015 寫雙客戶端同鍵建立及 stale delete 真實 HTTP，018 寫停用供應商／外幣應付拒絕，014 寫 1000 個不同有效應付行，019 補逾時後讀取永久單號再重試；逐案先測後修，序列跑定向與後端全量。既有 SD GROUP BY 七項及 FI_STMT_024 一項阻擋 main 合併，依收窄表次序 6 處理，不單挑 deferredVerifications。結清 003e2 後才做 003e3 原子過帳。",
+    "nextAction":  "第一期衝刺：按 backlog 收窄表次序 5，續做 WU-FI-003e2（Draft 真實 HTTP 11/11 已通過）：先按 FI-AP-CREDIT-014 建 1000 個不同有效 Posted 應付來源及 1000 行請求，驗單號、行數、合計、應付與 GL 不變；再按 019 模擬提交回應逾時但伺服器已保存，先 GET／查永久單號再決定是否重試，避免重複草稿。各案先測後修，序列跑定向與後端全量；既有 SD GROUP BY 七項及 FI_STMT_024 一項阻擋 main 合併，依收窄表次序 6 處理。結清 003e2 後才做 003e3 原子過帳。",
     "modules":  {
                     "SYS":  "DONE",
                     "MD":  "DONE",
@@ -422,7 +422,7 @@
                          {
                              "name":  "feature/fi-purchase-payment-draft",
                              "reason":  "第一期衝刺次序 5 的 WU-FI-003e2 正在本分支開發，已有 Draft schema 檢查點；後端全量仍有既有 SD GROUP BY 七項與 FI_STMT_024 一項失敗，不能合併 main",
-                             "remaining":  "續做 003e2 負金額／1001 行、重複及軟刪單號、競態、Rejected／停用／外幣、替換失敗與 500 回滾；然後 003e3、BI-001a15c。修復 BI SD GROUP BY 與 FI_STMT_024 並跑全量與 DocGen 一致性後才合併 main。",
+                             "remaining":  "續做 003e2 的 1000 個不同有效應付行、提交回應逾時後查永久單號再重試；然後 003e3、BI-001a15c。修復 BI SD GROUP BY 與 FI_STMT_024 並跑全量與 DocGen 一致性後才合併 main。",
                              "commit":  "7aa0bc47"
                          },
                          {
@@ -436,5 +436,5 @@
                      "consecutiveRoundsWithoutIdea":  0
                  },
     "lastSuccessfulPush":  "2026-12-15T00:39:07+08:00",
-    "updatedAt":  "2026-12-15T00:39:07+08:00"
+    "updatedAt":  "2026-12-15T00:48:57+08:00"
 }
