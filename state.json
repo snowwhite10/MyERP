@@ -421,7 +421,7 @@
                              "name":  "feature/fi-purchase-payment-draft",
                              "reason":  "WU-FI-006a2～006a4d、010a2p、006b1～006b3 已驗收（006b3：FI-AP-LIST 3/3、PurchasePayment* 39/39），但後端全量仍有既有 8 項失敗（4697/4705，2026-12-10T01:47），不能合併 main",
                              "remaining":  "修復或結清 BI SD GROUP BY 七項與 FI_STMT_024 後跑後端全量與 DocGen 一致性，通過即合併並刪分支；006c1～006c3 已完成；007a2 已完成（後端全量 4728/4739，失敗為既有 8 項＋3 項逾時，逾時單獨重跑通過）；007a3 起在本分支續做",
-                             "commit":  "6138ecb2"
+                             "commit":  "412c533a"
                          },
                          {
                              "name":  "feature/p0-e2e-menu-click",
@@ -433,6 +433,6 @@
                      "rounds":  0,
                      "consecutiveRoundsWithoutIdea":  0
                  },
-    "lastSuccessfulPush":  "2026-12-11T07:00:35+08:00",
-    "updatedAt":  "2026-12-14T19:34:58+08:00"
+    "lastSuccessfulPush":  "2026-12-14T19:36:13+08:00",
+    "updatedAt":  "2026-12-14T19:36:13+08:00"
 }
