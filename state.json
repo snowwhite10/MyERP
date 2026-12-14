@@ -1,4 +1,4 @@
-{
+﻿{
     "schemaVersion":  1,
     "project":  "MyERP",
     "status":  "IN_PROGRESS",
@@ -6,7 +6,7 @@
     "currentModule":  "FI",
     "currentWorkUnit":  "WU-FI-003e2",
     "lastCompletedWorkUnit":  "WU-FI-003e1",
-    "nextAction":  "續做 WU-FI-003e2（同一工作單元，Draft API 檢查點已提交）：先補 FI-AP-CREDIT-014～019 未覆蓋的真實 HTTP／SQL：1001 行及金額／日期／備註邊界、重複應付與已軟刪單號、CREATE/VIEW/EDIT/DELETE 分權、Rejected/Approved/Posted 狀態、停用供應商與非本位幣、整批替換失敗不改舊行、並行版本衝突、注入 500 時單號／audit／GL／AP／行全部回滾及重試。逐項先紅後綠，序列跑定向整合與後端全量；既有 SD GROUP BY 七項及 FI_STMT_024 一項阻擋 main 合併，按 backlog 次序 6 處理，不得單挑 deferredVerifications。完成後結清 003e2，再做 003e3 原子過帳。",
+    "nextAction":  "第一期衝刺：按 backlog 收窄表次序 5，續做 WU-FI-003e2（同一工作單元，Draft 邊界與四權限檢查點已提交）：先補 FI-AP-CREDIT-014 負金額／1001 行真實 HTTP，015 重複應付、已軟刪單號及雙客戶端同鍵競態，016 替換其中一行錯誤整批回滾，018 Rejected 可改刪、停用供應商／外幣拒絕，019 注入 500 時單號／audit／GL／AP／行全部回滾及重試。逐案先測後修，序列跑定向與後端全量；既有 SD GROUP BY 七項及 FI_STMT_024 一項阻擋 main 合併，依收窄表次序 6 處理，不單挑 deferredVerifications。結清 003e2 後才做 003e3 原子過帳。",
     "modules":  {
                     "SYS":  "DONE",
                     "MD":  "DONE",
@@ -422,7 +422,7 @@
                          {
                              "name":  "feature/fi-purchase-payment-draft",
                              "reason":  "第一期衝刺次序 5 的 WU-FI-003e2 正在本分支開發，已有 Draft schema 檢查點；後端全量仍有既有 SD GROUP BY 七項與 FI_STMT_024 一項失敗，不能合併 main",
-                             "remaining":  "續做 003e2 剩餘邊界、狀態、分權與故障回滾；然後 003e3、BI-001a15c 等收窄表項目。修復 BI SD GROUP BY 與 FI_STMT_024、跑全量與 DocGen 一致性通過後才合併 main。",
+                             "remaining":  "續做 003e2 負金額／1001 行、重複及軟刪單號、競態、Rejected／停用／外幣、替換失敗與 500 回滾；然後 003e3、BI-001a15c。修復 BI SD GROUP BY 與 FI_STMT_024 並跑全量與 DocGen 一致性後才合併 main。",
                              "commit":  "d1dc1025"
                          },
                          {
@@ -436,5 +436,5 @@
                      "consecutiveRoundsWithoutIdea":  0
                  },
     "lastSuccessfulPush":  "2026-12-15T00:19:29+08:00",
-    "updatedAt":  "2026-12-15T00:19:29+08:00"
+    "updatedAt":  "2026-12-15T00:27:47+08:00"
 }

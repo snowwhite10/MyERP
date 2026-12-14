@@ -1,5 +1,9 @@
 # FI optimization log
 
+## 2026-12-15T00:27:07+08:00 — WU-FI-003e2 Draft acceptance checkpoint
+
+Reviewed the four independent permission gates and editable status check. Added real HTTP/SQL cases for denied VIEW/CREATE/EDIT/DELETE, and Pending/Approved/Posted edit/delete refusal with unchanged AP balance. Added field-level 400 boundary cases for empty lines, zero/five-decimal/overflow amount, missing business date, total mismatch and 501-character remark, plus accepted 500-character remark. Both targeted cases and the whole settlement Draft class (12/12) passed; Debug solution build has zero warnings/errors. No product defect appeared in these paths. Negative and 1001-line HTTP boundaries, rejected-state edit, inactive/foreign-currency supplier, atomic line replacement failure, number reuse/races and injected rollback remain open; this work unit stays in progress.
+
 ## 2026-12-14T19:57:27+08:00 — WU-FI-003e2 schema checkpoint
 
 Reviewed the new credit Draft model against the payment settlement model. EF migration scaffolding initially emitted an empty migration because the FI module had not registered the new `IModuleDbModel`; registration and regeneration fixed that. The generated migration's literal index arrays triggered CA1861, so the standard EF-generated-array suppression was added to that migration only. Real SQL schema test first failed for missing tables and then passed 1/1. Company ID participates in both line foreign keys and all uniqueness keys, while no cross-module supplier FK was introduced. API, permissions, number rule, input validation, audit transaction and rollback still need implementation and acceptance before 003e2 can close.
