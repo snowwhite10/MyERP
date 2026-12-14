@@ -6,7 +6,7 @@
     "currentModule":  "FI",
     "currentWorkUnit":  "WU-FI-003e3b",
     "lastCompletedWorkUnit":  "WU-FI-003e3a",
-    "nextAction":  "第一期衝刺：按 backlog 收窄表次序 5，續做 WU-FI-003e3b。先診斷整合測試主機在啟動後無輸出且 CPU 停止前進的停點（SQLCMD 可查 myerp_test；不假定 SQL 失效），重跑 FI-AP-CREDIT-018 的 USD 原幣／TWD 本位幣新增案例與 029–031 三案、Draft HTTP 類別及後端全量。驗已過帳來源／GL 借貸／分配、鎖後重讀、權限與狀態；測試全部可執行後才結清 003e3b，再做 003e3c 重放競態與故障回滾。既有 SD GROUP BY 七項與 deferred FI_STMT_024 阻擋合併 main；不改 PUR 已過帳發票或存貨。",
+    "nextAction":  "第一期衝刺：按 backlog 收窄表次序 5，先切到 feature/fi-purchase-payment-draft 再續做 WU-FI-003e3b。先診斷整合測試主機在啟動後無輸出且 CPU 停止前進的停點（SQLCMD 可查 myerp_test；不假定 SQL 失效），重跑 FI-AP-CREDIT-018 的 USD 原幣／TWD 本位幣新增案例與 029–031 三案、Draft HTTP 類別及後端全量。驗已過帳來源／GL 借貸／分配、鎖後重讀、權限與狀態；測試全部可執行後才結清 003e3b，再做 003e3c 重放競態與故障回滾。既有 SD GROUP BY 七項與 deferred FI_STMT_024 阻擋合併 main；不改 PUR 已過帳發票或存貨。",
     "modules":  {
                     "SYS":  "DONE",
                     "MD":  "DONE",
@@ -437,5 +437,5 @@
                      "consecutiveRoundsWithoutIdea":  0
                  },
     "lastSuccessfulPush":  "2026-12-15T06:19:57+08:00",
-    "updatedAt":  "2026-12-15T06:19:57+08:00"
+    "updatedAt":  "2026-12-15T06:20:43+08:00"
 }
