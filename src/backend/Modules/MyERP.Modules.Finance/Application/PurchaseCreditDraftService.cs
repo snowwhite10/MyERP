@@ -30,6 +30,7 @@ public sealed class PurchaseCreditDraftService(MyErpDbContext db, ICurrentCompan
     public const string CreatePermission = "AP.CREDIT.CREATE";
     public const string EditPermission = "AP.CREDIT.EDIT";
     public const string DeletePermission = "AP.CREDIT.DELETE";
+    public const string SubmitPermission = "AP.CREDIT.SUBMIT";
     private const decimal MoneyLimit = 1_000_000_000_000_000m;
 
     public static PurchaseCreditDraftInput Validate(PurchaseCreditDraftInput input)
@@ -159,7 +160,7 @@ public sealed class PurchaseCreditDraftService(MyErpDbContext db, ICurrentCompan
         var payables = await db.Set<PostedPayable>().AsNoTracking()
             .Where(x => ids.Contains(x.Id)).ToListAsync(token);
         var evidence = payables.Select(x => new PurchaseCreditPayable(x.Id, x.CompanyId, x.SupplierId,
-            x.BaseCurrency, x.PostingDate, x.OriginalBaseAmount, x.OpenBaseAmount)).ToArray();
+            x.Currency, x.PostingDate, x.OriginalBaseAmount, x.OpenBaseAmount)).ToArray();
         var decision = PurchaseCreditAllocationRules.Check(companyId, input.SupplierId, currency,
             input.BusinessDate, input.TotalAmount, input.Lines, evidence);
         if (decision.Errors.Count > 0)
@@ -167,6 +168,10 @@ public sealed class PurchaseCreditDraftService(MyErpDbContext db, ICurrentCompan
                 string.Join("; ", decision.Errors.Select(x => $"{x.Field}: {x.Reason}")));
         return currency;
     }
+
+    /// <summary>Recheck saved Draft targets before submission; final posting checks again under locks.</summary>
+    public Task<string> PrepareAsync(long companyId, PurchaseCreditDraftInput input, CancellationToken token) =>
+        ValidateTargetsAsync(companyId, Validate(input), token);
 
     private async Task<PurchaseCreditDocument> LoadEditableAsync(long companyId, long id, int version,
         CancellationToken token)

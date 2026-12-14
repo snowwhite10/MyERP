@@ -43,3 +43,13 @@ public sealed class PurchaseInvoiceAccountMapStore(MyErpDbContext db)
                 .Where(x => x.CompanyId == companyId)
                 .SingleOrDefaultAsync(cancellationToken);
 }
+
+/// <summary>The FI purchase credit reverses the same purchase/AP accounts at the current map version.</summary>
+public sealed class PurchaseCreditMappingVersionSource(MyErpDbContext db) : IGlPostingMappingVersionSource
+{
+    private readonly PurchaseInvoiceAccountMapStore store = new(db);
+    public string SourceModule => "FI";
+    public string SourceType => "PurchaseCredit";
+    public Task<int> ReadCurrentVersionAsync(long companyId, CancellationToken cancellationToken) =>
+        store.ReadCurrentVersionAsync(companyId, cancellationToken);
+}

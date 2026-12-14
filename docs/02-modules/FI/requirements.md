@@ -405,6 +405,8 @@ Implementation checkpoint (2026-12-14T19:17:13+08:00, ADR-272): REQ_F4116.19.2 n
 
 WU-FI-003e1 delivers the pure allocation preflight only. It does not create a credit, route, table, journal or permission. WU-FI-003e2 owns Draft persistence and authorised entry; WU-FI-003e3 owns atomic approval posting; WU-BI-001a15c consumes committed credit allocations in AP reporting. See BR-FI-175–176 and FI-AP-CREDIT-001–020. The Draft acceptance includes 1,000 distinct Posted payable lines and lost-response recovery by checking the permanent number and saved GET result before any retry.
 
+WU-FI-003e3b acceptance: `AP.CREDIT.SUBMIT` submits a current-version Draft/Rejected credit to SYS; a Pending credit can be withdrawn to Draft. A zero-step workflow posts immediately. The final SYS approval saves a balanced base-currency journal, one immutable credit source, every allocation and the AP open-balance reduction in the same transaction. A failed posting leaves the SYS decision and FI/GL/AP unchanged. The purchase-invoice account map supplies AP control and purchase-adjustment accounts; the latter receives the gross credit reversal without a tax or stock adjustment. FI-AP-CREDIT-029–031 cover the authorised HTTP/SQL paths; concurrent replay and injected write faults remain WU-FI-003e3c.
+
 Change record: 2026-10-24T17:39:33+08:00 WU-BI-001d specifies missing FI report source acceptance without claiming product verification.
 
 ## WU-FI-015d month and year close (design only)

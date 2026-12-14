@@ -1,5 +1,7 @@
 # 進度總覽
 
+- 2026-12-15T06:18:11+08:00 WU-FI-003e3b 檢查點，仍 IN_PROGRESS（第一期次序 5，feature 分支）：新增 `AP.CREDIT.SUBMIT` 受權送審／撤回與 SYS 最終核准 handler；零步和多步核准共用同交易 GL／AP 過帳，先鎖供應商與升序應付並重讀餘額，再寫借 AP、貸採購調整的平衡傳票、永久來源、分配、應付減額、Posted 與稽核。三案真實 HTTP／SQL 曾個別通過：缺映射零步全回滾、有效零步過帳、多步撤回與最終核准失敗後同輪重試成功。架構 2678/2678、DocGen 22/22、Debug 建置 0 警告／錯誤。代碼審查發現 USD 原幣／TWD 本位幣應付可誤入 TWD 貸項，已改用原幣驗證並加測試，但後續整合測試主機啟動後無進度；全量三個單元專案通過，整合結果未取得。未合併 main。下輪先驗新幣別案例及三案、查明測試主機停點並跑相關類別／後端全量，才結清 003e3b；之後做 003e3c。
+
 - 2026-12-15T05:29:57+08:00 WU-FI-003e3a 完成（第一期次序 5，feature 分支待合併）：接手並完成上一輪 13 個未提交變更。FI 採購貸項已過帳證據新增 `ap_purchase_credit_source`／`ap_purchase_credit_allocation`（REQ_DS43.247–248），公司複合外鍵、永久文件／GL 傳票／分配唯一鍵、正數與幣別約束、UPDATE／DELETE 拒絕 trigger；migration 只建空表，沒有過帳或公開讀取 Draft。真實 SQL schema 與拒絕寫入 3/3、Debug 建置 0 警告／錯誤、EF 模型無待產生變更。後端全量 4947/4955，七項既有 SD currency GROUP BY 和 deferred `FI_STMT_024`，因此未合併 main。下一輪次序 5 做 WU-FI-003e3b SYS 審批與鎖後原子 GL／AP 過帳；實際已過帳列、唯一鍵及 trigger 寫入驗收仍須補齊。
 
 - 2026-12-15T01:13:22+08:00 WU-FI-003e2 完成（第一期次序 5，feature 分支待合併）：真實 HTTP／SQL 建立 1000 個不同有效 Posted 應付與 1000 行 Draft，核對 `PC2026110001`、1000 個唯一行、合計 1000.0000、應付與 GL 不變；模擬伺服器提交成功但回應丟失，先由永久單號找已存 ID、GET 核內容，再決定不重送，沒有重複草稿。新增定向 2/2、Draft HTTP 類別 18/18。後端全量 4943/4953：七項既有 SD currency GROUP BY、一項 deferred FI_STMT_024、兩項並行 SQL deadlock；因此未合併 main。下一輪次序 5 做 WU-FI-003e3 原子過帳；次序 6 清理全量阻擋後才能合併。

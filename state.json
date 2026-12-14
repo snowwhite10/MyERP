@@ -6,7 +6,7 @@
     "currentModule":  "FI",
     "currentWorkUnit":  "WU-FI-003e3b",
     "lastCompletedWorkUnit":  "WU-FI-003e3a",
-    "nextAction":  "第一期衝刺：按 backlog 收窄表次序 5，開始 WU-FI-003e3b 採購貸項 SYS 送審／撤回與最終核准同交易原子 GL／AP 過帳；先寫真實 HTTP／SQL 紅燈，驗零步與多步審批、鎖後重讀分配、有效已過帳來源及唯一鍵／不可變 trigger，失敗須保持 SYS／FI／GL／AP 全回滾。不改 PUR 已過帳發票或存貨。003e3a schema 3/3 已過；後端全量 4947/4955，既有 SD currency GROUP BY 七項及 deferred FI_STMT_024 一項，禁止合併 main。完成次序 5 後依收窄表次序 6 處理全量阻擋。",
+    "nextAction":  "第一期衝刺：按 backlog 收窄表次序 5，續做 WU-FI-003e3b。先診斷整合測試主機在啟動後無輸出且 CPU 停止前進的停點（SQLCMD 可查 myerp_test；不假定 SQL 失效），重跑 FI-AP-CREDIT-018 的 USD 原幣／TWD 本位幣新增案例與 029–031 三案、Draft HTTP 類別及後端全量。驗已過帳來源／GL 借貸／分配、鎖後重讀、權限與狀態；測試全部可執行後才結清 003e3b，再做 003e3c 重放競態與故障回滾。既有 SD GROUP BY 七項與 deferred FI_STMT_024 阻擋合併 main；不改 PUR 已過帳發票或存貨。",
     "modules":  {
                     "SYS":  "DONE",
                     "MD":  "DONE",
@@ -128,7 +128,8 @@
                              "WU-BI-001a14":  0,
                              "WU-BI-001a15":  0,
                              "WU-FI-003e1":  0,
-                             "WU-FI-003e2":  0
+                             "WU-FI-003e2":  0,
+                             "WU-FI-003e3b":  1
                          },
     "blockedWorkUnits":  [
                              "WU-P0-015",
@@ -421,8 +422,8 @@
     "openBranches":  [
                          {
                              "name":  "feature/fi-purchase-payment-draft",
-                             "reason":  "第一期衝刺次序 5 的 WU-FI-003e3a 已完成並推送；後端全量仍有 SD GROUP BY 七項及 FI_STMT_024 一項，不能合併 main",
-                             "remaining":  "續做 003e3b/c 原子過帳及 BI-001a15c。修復 BI SD GROUP BY 與 FI_STMT_024，跑全量與 DocGen 一致性後才合併 main。",
+                             "reason":  "第一期衝刺次序 5 的 WU-FI-003e3b 原子審批過帳已在分支實作；整合測試主機停滯與既有 SD GROUP BY 七項及 FI_STMT_024 一項阻擋合併 main",
+                             "remaining":  "先定位整合測試主機停點並重驗 003e3b 的幣別／審批／過帳案例，再做 003e3c 與 BI-001a15c。修復 BI SD GROUP BY 與 FI_STMT_024，跑全量與 DocGen 一致性後才合併 main。",
                              "commit":  "fb69a7de"
                          },
                          {
@@ -436,5 +437,5 @@
                      "consecutiveRoundsWithoutIdea":  0
                  },
     "lastSuccessfulPush":  "2026-12-15T05:31:05+08:00",
-    "updatedAt":  "2026-12-15T05:31:05+08:00"
+    "updatedAt":  "2026-12-15T06:18:11+08:00"
 }

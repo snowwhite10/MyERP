@@ -76,6 +76,7 @@ public sealed class GlPostingTransactionPortTests
                 (typeof(SalesInvoiceAccountMapStore), ServiceLifetime.Scoped),
                 (typeof(SalesReturnMappingVersionSource), ServiceLifetime.Scoped),
                 (typeof(PurchaseInvoiceAccountMapStore), ServiceLifetime.Scoped),
+                (typeof(PurchaseCreditMappingVersionSource), ServiceLifetime.Scoped),
                 (typeof(SalesCollectionAccountMapStore), ServiceLifetime.Scoped),
                 (typeof(CollectionWriteOffMappingVersionSource), ServiceLifetime.Scoped),
                 (typeof(PurchasePaymentAccountMapStore), ServiceLifetime.Scoped),

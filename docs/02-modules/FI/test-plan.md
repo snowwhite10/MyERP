@@ -3520,3 +3520,16 @@ WU-FI-003e1 delivered the pure preflight. WU-FI-003e2 now has Draft API, permiss
 | FI-AP-CREDIT-026 | State/relation | Draft, Pending and Rejected documents must have no source; a Posted source stays immutable, including when its Draft header is later deleted or modified. | I | Pending 003e3b/003e3c |
 | FI-AP-CREDIT-027 | Errors | Foreign-company source, payable, document or journal fails FK validation; direct update/delete of source or allocation fails without changing committed rows. | I | Missing company-keyed document/journal FK insert rejects with SQL 547 PASS; committed-row FK and immutable-trigger writes pending 003e3b/003e3c |
 | FI-AP-CREDIT-028 | File | Not applicable: committed evidence has no file/import endpoint. | — | N/A |
+
+### FI purchase credit approval and joined posting (WU-FI-003e3b; REQ_F4116.9.7)
+
+| ID | Class | Scenario and expected result | Layer | Result |
+|---|---|---|---|---|
+| FI-AP-CREDIT-029 | Normal/error/partial result | Zero-step submission with no account map returns 422; Draft version, SYS instance, FI source, GL and payable balance remain unchanged. No partial success or skipped lines is reported. | I | PASS, real HTTP/SQL |
+| FI-AP-CREDIT-030 | Normal/accounting | With current map and valid Posted payable, zero-step submit returns Posted; the joined GL path writes Dr AP/Cr purchase adjustment, one committed source/allocation, and AP open decreases. | I | PASS, real HTTP/SQL; exact line assertion pending 003e3c |
+| FI-AP-CREDIT-031 | Normal/conflict/rollback | One-step SYS flow returns Pending without ledger effect; withdraw cancels to Draft; resubmit and final approval with missing map returns 422 and keeps SYS Pending plus all ledgers unchanged; configure map and approve same round/version to post once. | I | PASS, real HTTP/SQL |
+| FI-AP-CREDIT-032 | Boundary/relation/permission/state | Empty or over 1000 lines, duplicate payable, amount precision, later posting date, inactive supplier and changed base currency are refused at Draft/submit/final read; four-decimal and 1000 valid lines accepted. Anonymous 401, no SUBMIT 403, cross-company 404, stale version 409, Posted resubmit 422. | U/I | Draft and pure-rule coverage PASS; final-read race and submit rights matrix pending 003e3c |
+| FI-AP-CREDIT-033 | Duplicate/conflict | Two credits race for one open payable, replay of identical or changed claim, journal/source unique keys and locked reread permit only one committed reduction. | I | Pending 003e3c |
+| FI-AP-CREDIT-034 | Error/immutability | Injected source/allocation/audit failure rolls back SYS, FI, GL and AP; direct UPDATE/DELETE of committed source/allocation fails; unexpected 500 includes traceId. | I | Pending 003e3c |
+| FI-AP-CREDIT-035 | File/E2E | No import, attachment or UI is introduced by this backend slice; file and visual E2E cases are inapplicable. | — | N/A |
+| FI-AP-CREDIT-036 | Relation/currency | A Posted payable whose document currency is USD but base currency is TWD is rejected by a TWD purchase credit before Draft save; committed AP and GL remain unchanged. | I | Product check corrected during 003e3b review; added SQL test, rerun pending after integration test host stall |

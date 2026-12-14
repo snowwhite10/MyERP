@@ -424,7 +424,7 @@ public sealed partial class PurchasePaymentSettlementDraftHttpTests(TestDatabase
 
     /// <summary>Posted payable and the PUR purchase invoice ID (FI source ID) it came from.</summary>
     private async Task<(long PayableId, long InvoiceId)> AddPayableWithInvoiceAsync(Fixture f, long supplierId,
-        DateOnly date, decimal amount, string currency = "TWD")
+        DateOnly date, decimal amount, string currency = "TWD", string? baseCurrency = null)
     {
         await using var db = CreateCompanyContext(f.Company);
         var sourceId = Interlocked.Increment(ref nextSourceId);
@@ -432,12 +432,12 @@ public sealed partial class PurchasePaymentSettlementDraftHttpTests(TestDatabase
         var source = new PurchaseSource { CompanyId = f.Company, SupplierId = supplierId,
             SourceType = PurchaseSourceType.PurchaseInvoice, SourceId = sourceId, SourceVersion = 1,
             Fingerprint = "test-purchase", GlJournalId = journalId, BusinessDate = date, Currency = currency,
-            BaseCurrency = currency, ExchangeRate = 1m, NetAmount = amount, TaxAmount = 0m, GrossAmount = amount,
+            BaseCurrency = baseCurrency ?? currency, ExchangeRate = 1m, NetAmount = amount, TaxAmount = 0m, GrossAmount = amount,
             BaseNetAmount = amount, BaseTaxAmount = 0m, BaseGrossAmount = amount };
         db.Add(source);
         await db.SaveChangesAsync(Ct);
         var payable = new PostedPayable { CompanyId = f.Company, SupplierId = supplierId, PurchaseSourceId = source.Id,
-            PostingDate = date, Currency = currency, BaseCurrency = currency, OriginalAmount = amount, OpenAmount = amount,
+            PostingDate = date, Currency = currency, BaseCurrency = baseCurrency ?? currency, OriginalAmount = amount, OpenAmount = amount,
             OriginalBaseAmount = amount, OpenBaseAmount = amount };
         db.Add(payable);
         await db.SaveChangesAsync(Ct);
@@ -500,7 +500,10 @@ public sealed partial class PurchasePaymentSettlementDraftHttpTests(TestDatabase
                 new PurchasePaymentDbModel(), new PurchasePaymentDocumentDbModel()], company);
     }
 
-    private async Task<HttpClient> LoginAsync(long companyId, string[] permissions)
+    private async Task<HttpClient> LoginAsync(long companyId, string[] permissions) =>
+        (await LoginWithIdAsync(companyId, permissions)).Client;
+
+    private async Task<(long UserId, HttpClient Client)> LoginWithIdAsync(long companyId, string[] permissions)
     {
         await using var scope = factory.Services.CreateAsyncScope();
         var services = scope.ServiceProvider;
@@ -520,7 +523,7 @@ public sealed partial class PurchasePaymentSettlementDraftHttpTests(TestDatabase
         client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer",
             (await login.Content.ReadFromJsonAsync<JsonElement>(Ct)).GetProperty("accessToken").GetString()!);
         client.DefaultRequestHeaders.Add("X-Company-Id", companyId.ToString(CultureInfo.InvariantCulture));
-        return client;
+        return (user.Id, client);
     }
 
     private sealed class ApiFactory(TestDatabase database) : WebApplicationFactory<Program>

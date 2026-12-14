@@ -65,6 +65,7 @@ public sealed class FinanceModule : IErpModule
         // PUR 採購發票科目映射正式來源（WU-FI-003a2a、ADR-116）：兩個介面同一型別、同一列、同一版本
         services.AddScoped<IPurchaseInvoiceAccountMapSource, PurchaseInvoiceAccountMapStore>();
         services.AddScoped<IGlPostingMappingVersionSource, PurchaseInvoiceAccountMapStore>();
+        services.AddScoped<IGlPostingMappingVersionSource, PurchaseCreditMappingVersionSource>();
         // PUR 採購發票應付過帳（WU-FI-003a2b、ADR-117）：PUR 來源埠 IFinancePurchaseInvoiceSource 由 PUR-008a 註冊
         services.AddScoped<IPurchaseInvoicePostingService, PurchaseInvoicePostingService>();
         // 收款／核銷科目映射正式來源（WU-FI-005a2a、ADR-120）：FI/SalesCollection 與 FI/CollectionWriteOff 共用同一列、同一版本
@@ -121,6 +122,9 @@ public sealed class FinanceModule : IErpModule
         services.AddScoped<OtherCollectionDocumentService>();
         services.AddScoped<PurchasePaymentDraftService>();
         services.AddScoped<PurchaseCreditDraftService>();
+        services.AddScoped<PurchaseCreditApprovalPosting>();
+        services.AddScoped<PurchaseCreditSubmissionService>();
+        services.AddScoped<IApprovalResultHandler, PurchaseCreditApprovalResultHandler>();
         services.AddScoped<PurchasePaymentSettlementDraftService>();
         services.AddScoped<PurchasePaymentQueryService>();
         services.AddScoped<FixedAssetDraftService>();
@@ -230,7 +234,8 @@ public sealed class FinancePermissions : IPermissionDefinitionProvider
             PurchasePaymentDraftService.SubmitPermission }
             .Select(code => new PermissionDefinition(code, FinanceModuleContracts.ModuleCode)),
         .. new[] { PurchaseCreditDraftService.ViewPermission, PurchaseCreditDraftService.CreatePermission,
-            PurchaseCreditDraftService.EditPermission, PurchaseCreditDraftService.DeletePermission }
+            PurchaseCreditDraftService.EditPermission, PurchaseCreditDraftService.DeletePermission,
+            PurchaseCreditDraftService.SubmitPermission }
             .Select(code => new PermissionDefinition(code, FinanceModuleContracts.ModuleCode)),
         // 採購付款核銷單據（WU-FI-006a3）：FINANCE 全部；MANAGER／VIEWER 只有 VIEW
         .. new[] { PurchasePaymentSettlementDraftService.ViewPermission, PurchasePaymentSettlementDraftService.CreatePermission,

@@ -11,6 +11,186 @@ namespace MyERP.IntegrationTests;
 public sealed partial class PurchasePaymentSettlementDraftHttpTests
 {
     [Fact]
+    public async Task FI_AP_CREDIT_029_ZeroStepPostingFailureRollsBackSysAndCredit()
+    {
+        var f = await SetupAsync();
+        await using (var db = CreateCompanyContext(f.Company))
+        {
+            db.Add(new NumberRule { CompanyId = f.Company, DocumentType = "AP.CREDIT", Name = "Purchase credit",
+                Prefix = "PC", DateFormat = NumberDateFormat.YearMonth, SequenceLength = 4,
+                ResetPeriod = NumberResetPeriod.Monthly });
+            await db.SaveChangesAsync(Ct);
+        }
+        var payableId = await AddPayableAsync(f, f.Supplier, Nov10, 100m);
+        var writer = await LoginAsync(f.Company, ["AP.CREDIT.CREATE", "AP.CREDIT.VIEW", "AP.CREDIT.SUBMIT"]);
+        using var create = await writer.PostAsJsonAsync("/api/v1/ap/purchase-credits", new
+        {
+            supplierId = f.Supplier, businessDate = "2026-11-20", totalAmount = "25.0000",
+            lines = new[] { new { payableId, amount = "25.0000" } }
+        }, Ct);
+        Assert.Equal(HttpStatusCode.Created, create.StatusCode);
+        var id = (await create.Content.ReadFromJsonAsync<JsonElement>(Ct)).GetProperty("id").GetInt64();
+        using var submit = await writer.PostAsJsonAsync($"/api/v1/ap/purchase-credits/{id}/submit",
+            new { version = 1 }, Ct);
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, submit.StatusCode);
+        Assert.Equal(0, await ScalarAsync(
+            "SELECT COUNT(*) AS [Value] FROM dbo.sys_approval_instance WHERE company_id = {0} AND document_type = 'AP.CREDIT' AND document_id = {1}",
+            f.Company, id));
+        Assert.Equal(0, await ScalarAsync(
+            "SELECT COUNT(*) AS [Value] FROM dbo.ap_purchase_credit_source WHERE company_id = {0} AND document_id = {1}",
+            f.Company, id));
+        Assert.Equal(100m, await ScalarPayableAsync(payableId));
+        using var read = await writer.GetAsync($"/api/v1/ap/purchase-credits/{id}", Ct);
+        var saved = await read.Content.ReadFromJsonAsync<JsonElement>(Ct);
+        Assert.Equal("Draft", saved.GetProperty("status").GetString());
+        Assert.Equal(1, saved.GetProperty("version").GetInt32());
+    }
+
+    [Fact]
+    public async Task FI_AP_CREDIT_030_ZeroStepPostsBalancedJournalSourceAndPayableReduction()
+    {
+        var f = await SetupAsync();
+        await using (var db = CreateCompanyContext(f.Company))
+        {
+            db.Add(new NumberRule { CompanyId = f.Company, DocumentType = "AP.CREDIT", Name = "Purchase credit",
+                Prefix = "PC", DateFormat = NumberDateFormat.YearMonth, SequenceLength = 4,
+                ResetPeriod = NumberResetPeriod.Monthly });
+            await db.SaveChangesAsync(Ct);
+        }
+        var operatorClient = await LoginAsync(f.Company, ["AP.CREDIT.CREATE", "AP.CREDIT.VIEW",
+            "AP.CREDIT.SUBMIT", "MD.ACCOUNT.CREATE", "GL.PURCHASE_MAP.EDIT"]);
+        await ConfigureCreditAccountsAsync(operatorClient);
+
+        var payableId = await AddPayableAsync(f, f.Supplier, Nov10, 100m);
+        using var created = await operatorClient.PostAsJsonAsync("/api/v1/ap/purchase-credits", new
+        {
+            supplierId = f.Supplier, businessDate = "2026-11-20", totalAmount = "25.0000",
+            lines = new[] { new { payableId, amount = "25.0000" } }
+        }, Ct);
+        Assert.Equal(HttpStatusCode.Created, created.StatusCode);
+        var id = (await created.Content.ReadFromJsonAsync<JsonElement>(Ct)).GetProperty("id").GetInt64();
+        using var submit = await operatorClient.PostAsJsonAsync($"/api/v1/ap/purchase-credits/{id}/submit",
+            new { version = 1 }, Ct);
+        Assert.Equal(HttpStatusCode.OK, submit.StatusCode);
+        var result = await submit.Content.ReadFromJsonAsync<JsonElement>(Ct);
+        Assert.Equal("Posted", result.GetProperty("status").GetString());
+        Assert.Equal(75m, await ScalarPayableAsync(payableId));
+        Assert.Equal(1, await ScalarAsync(
+            "SELECT COUNT(*) AS [Value] FROM dbo.ap_purchase_credit_source WHERE company_id = {0} AND document_id = {1}",
+            f.Company, id));
+        Assert.Equal(1, await ScalarAsync(
+            "SELECT COUNT(*) AS [Value] FROM dbo.ap_purchase_credit_allocation WHERE company_id = {0} AND payable_id = {1}",
+            f.Company, payableId));
+    }
+
+    [Fact]
+    public async Task FI_AP_CREDIT_031_MultiStepSubmitWithdrawAndFailedFinalApprovalAreAtomic()
+    {
+        var f = await SetupAsync();
+        await using (var db = CreateCompanyContext(f.Company))
+        {
+            db.Add(new NumberRule { CompanyId = f.Company, DocumentType = "AP.CREDIT", Name = "Purchase credit",
+                Prefix = "PC", DateFormat = NumberDateFormat.YearMonth, SequenceLength = 4,
+                ResetPeriod = NumberResetPeriod.Monthly });
+            await db.SaveChangesAsync(Ct);
+        }
+        var payableId = await AddPayableAsync(f, f.Supplier, Nov10, 100m);
+        var (approverId, approver) = await LoginWithIdAsync(f.Company, ["SYS.APPROVAL.PROCESS"]);
+        var writer = await LoginAsync(f.Company,
+            ["AP.CREDIT.CREATE", "AP.CREDIT.VIEW", "AP.CREDIT.SUBMIT", "SYS.APPROVAL_FLOW.CREATE",
+                "MD.ACCOUNT.CREATE", "GL.PURCHASE_MAP.EDIT"]);
+        using (var flow = await writer.PostAsJsonAsync("/api/v1/sys/approval-flows", new
+               {
+                   documentType = "AP.CREDIT", name = "Purchase credit", allowSelfApproval = false,
+                   steps = new[] { new { name = "Manager", approverType = "User", userId = approverId } }
+               }, Ct))
+            Assert.Equal(HttpStatusCode.Created, flow.StatusCode);
+        using var created = await writer.PostAsJsonAsync("/api/v1/ap/purchase-credits", new
+        {
+            supplierId = f.Supplier, businessDate = "2026-11-20", totalAmount = "25.0000",
+            lines = new[] { new { payableId, amount = "25.0000" } }
+        }, Ct);
+        Assert.Equal(HttpStatusCode.Created, created.StatusCode);
+        var id = (await created.Content.ReadFromJsonAsync<JsonElement>(Ct)).GetProperty("id").GetInt64();
+        using (var submitted = await writer.PostAsJsonAsync($"/api/v1/ap/purchase-credits/{id}/submit",
+                   new { version = 1 }, Ct))
+        {
+            Assert.Equal(HttpStatusCode.OK, submitted.StatusCode);
+            var result = await submitted.Content.ReadFromJsonAsync<JsonElement>(Ct);
+            Assert.Equal("Pending", result.GetProperty("status").GetString());
+            Assert.Equal(2, result.GetProperty("version").GetInt32());
+        }
+        Assert.Equal(0, await ScalarAsync(
+            "SELECT COUNT(*) AS [Value] FROM dbo.ap_purchase_credit_source WHERE company_id = {0} AND document_id = {1}",
+            f.Company, id));
+        using (var withdrawn = await writer.PostAsJsonAsync($"/api/v1/ap/purchase-credits/{id}/withdraw",
+                   new { version = 2 }, Ct))
+        {
+            Assert.Equal(HttpStatusCode.OK, withdrawn.StatusCode);
+            Assert.Equal("Draft", (await withdrawn.Content.ReadFromJsonAsync<JsonElement>(Ct))
+                .GetProperty("status").GetString());
+        }
+        using var again = await writer.PostAsJsonAsync($"/api/v1/ap/purchase-credits/{id}/submit",
+            new { version = 3 }, Ct);
+        Assert.Equal(HttpStatusCode.OK, again.StatusCode);
+        var instanceId = (await again.Content.ReadFromJsonAsync<JsonElement>(Ct))
+            .GetProperty("approval").GetProperty("instanceId").GetInt64();
+        using var approval = await approver.PostAsJsonAsync($"/api/v1/sys/approvals/{instanceId}/approve",
+            new { comment = "approve", version = 1 }, Ct);
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, approval.StatusCode);
+        Assert.Equal(100m, await ScalarPayableAsync(payableId));
+        Assert.Equal(0, await ScalarAsync(
+            "SELECT COUNT(*) AS [Value] FROM dbo.ap_purchase_credit_source WHERE company_id = {0} AND document_id = {1}",
+            f.Company, id));
+        using var read = await writer.GetAsync($"/api/v1/ap/purchase-credits/{id}", Ct);
+        Assert.Equal("Pending", (await read.Content.ReadFromJsonAsync<JsonElement>(Ct))
+            .GetProperty("status").GetString());
+        // Configure the missing ledger map, then retry the still-pending SYS decision.
+        await ConfigureCreditAccountsAsync(writer);
+        using var retry = await approver.PostAsJsonAsync($"/api/v1/sys/approvals/{instanceId}/approve",
+            new { comment = "approve after map", version = 1 }, Ct);
+        Assert.Equal(HttpStatusCode.OK, retry.StatusCode);
+        Assert.Equal(75m, await ScalarPayableAsync(payableId));
+        Assert.Equal(1, await ScalarAsync(
+            "SELECT COUNT(*) AS [Value] FROM dbo.ap_purchase_credit_source WHERE company_id = {0} AND document_id = {1}",
+            f.Company, id));
+        using var postedRead = await writer.GetAsync($"/api/v1/ap/purchase-credits/{id}", Ct);
+        Assert.Equal("Posted", (await postedRead.Content.ReadFromJsonAsync<JsonElement>(Ct))
+            .GetProperty("status").GetString());
+    }
+
+    private static async Task ConfigureCreditAccountsAsync(HttpClient client)
+    {
+        long liability;
+        using (var root = await client.PostAsJsonAsync("/api/v1/md/accounts",
+                   new { code = "2", name = "Liabilities", accountType = "Liability" }, Ct))
+        {
+            Assert.Equal(HttpStatusCode.Created, root.StatusCode);
+            liability = (await root.Content.ReadFromJsonAsync<JsonElement>(Ct)).GetProperty("id").GetInt64();
+        }
+        using (var ap = await client.PostAsJsonAsync("/api/v1/md/accounts",
+                   new { code = "2141", name = "Payable", parentId = liability }, Ct))
+            Assert.Equal(HttpStatusCode.Created, ap.StatusCode);
+        long expense;
+        using (var root = await client.PostAsJsonAsync("/api/v1/md/accounts",
+                   new { code = "5", name = "Expenses", accountType = "Expense" }, Ct))
+        {
+            Assert.Equal(HttpStatusCode.Created, root.StatusCode);
+            expense = (await root.Content.ReadFromJsonAsync<JsonElement>(Ct)).GetProperty("id").GetInt64();
+        }
+        using (var purchase = await client.PostAsJsonAsync("/api/v1/md/accounts",
+                   new { code = "5101", name = "Purchase adjustment", parentId = expense }, Ct))
+            Assert.Equal(HttpStatusCode.Created, purchase.StatusCode);
+        using (var tax = await client.PostAsJsonAsync("/api/v1/md/accounts",
+                   new { code = "5102", name = "Input tax", parentId = expense }, Ct))
+            Assert.Equal(HttpStatusCode.Created, tax.StatusCode);
+        using (var map = await client.PutAsJsonAsync("/api/v1/gl/purchase-invoice-account-map",
+                   new { version = 0, payableAccountCode = "2141", purchaseAccountCode = "5101",
+                       inputTaxAccountCode = "5102" }, Ct))
+            Assert.Equal(HttpStatusCode.OK, map.StatusCode);
+    }
+
+    [Fact]
     public async Task FI_AP_CREDIT_014_ThousandDistinctPostedPayablesPersistExactlyThousandLines()
     {
         var f = await SetupAsync();
@@ -550,6 +730,7 @@ public sealed partial class PurchasePaymentSettlementDraftHttpTests
         var f = await SetupAsync();
         var payableId = await AddPayableAsync(f, f.Supplier, Nov10, 100m);
         var foreignCurrencyPayableId = (await AddPayableWithInvoiceAsync(f, f.Supplier, Nov10, 100m, "USD")).PayableId;
+        var foreignInBasePayableId = (await AddPayableWithInvoiceAsync(f, f.Supplier, Nov10, 100m, "USD", "TWD")).PayableId;
         var writer = await LoginAsync(f.Company, ["AP.CREDIT.CREATE"]);
         const string route = "/api/v1/ap/purchase-credits";
         var body = new { supplierId = f.Supplier, businessDate = "2026-11-20", totalAmount = "10.0000",
@@ -569,6 +750,15 @@ public sealed partial class PurchasePaymentSettlementDraftHttpTests
         {
             body.supplierId, body.businessDate, body.totalAmount,
             lines = new[] { new { payableId = foreignCurrencyPayableId, amount = "10.0000" } }, body.remark
+        }, Ct))
+        {
+            Assert.Equal(HttpStatusCode.UnprocessableEntity, currency.StatusCode);
+            Assert.Contains("lines[0].payableId", await currency.Content.ReadAsStringAsync(Ct));
+        }
+        using (var currency = await writer.PostAsJsonAsync(route, new
+        {
+            body.supplierId, body.businessDate, body.totalAmount,
+            lines = new[] { new { payableId = foreignInBasePayableId, amount = "10.0000" } }, body.remark
         }, Ct))
         {
             Assert.Equal(HttpStatusCode.UnprocessableEntity, currency.StatusCode);

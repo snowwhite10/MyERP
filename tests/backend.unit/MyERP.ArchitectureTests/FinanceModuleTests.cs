@@ -29,7 +29,7 @@ public sealed class FinanceModuleTests
         "AP.PAYMENT.EDIT", "AP.PAYMENT.DELETE", "AP.PAYMENT.SUBMIT", "AP.SETTLEMENT.VIEW", "AP.SETTLEMENT.CREATE", "AP.SETTLEMENT.EDIT",
         "AP.SETTLEMENT.DELETE", "AP.SETTLEMENT.SUBMIT"];
     private static readonly string[] PurchaseCreditPermissions = ["AP.CREDIT.VIEW", "AP.CREDIT.CREATE",
-        "AP.CREDIT.EDIT", "AP.CREDIT.DELETE"];
+        "AP.CREDIT.EDIT", "AP.CREDIT.DELETE", "AP.CREDIT.SUBMIT"];
     private static readonly string[] FixedAssetDraftPermissions = ["FA.ASSET.VIEW", "FA.ASSET.CREATE", "FA.ASSET.EDIT", "FA.ASSET.SUBMIT"];
     private static readonly string[] FixedAssetMapPermissions = ["FA.ACCOUNT_MAP.VIEW", "FA.ACCOUNT_MAP.EDIT"];
     private static readonly string[] GlReadPermissions = ["GL.PERIOD.VIEW", "GL.JOURNAL.VIEW", "GL.SALES_MAP.VIEW",
@@ -177,6 +177,24 @@ public sealed class FinanceModuleTests
         services.Should().ContainSingle(x => x.ServiceType == typeof(OtherCollectionApprovalPosting))
             .Which.Lifetime.Should().Be(ServiceLifetime.Scoped);
         new OtherCollectionApprovalResultHandler(null!, null!).DocumentType.Should().Be("AR.OTHER_COLLECTION");
+    }
+
+    [Fact]
+    public void ModuleRegistersPurchaseCreditApprovalAndPostingMapAsScopedServices()
+    {
+        var services = new ServiceCollection();
+        new FinanceModule().AddServices(services, new ConfigurationBuilder().Build());
+        services.Should().ContainSingle(x => x.ServiceType == typeof(MyERP.Shared.Approvals.IApprovalResultHandler)
+            && x.ImplementationType == typeof(PurchaseCreditApprovalResultHandler)
+            && x.Lifetime == ServiceLifetime.Scoped);
+        services.Should().ContainSingle(x => x.ServiceType == typeof(PurchaseCreditSubmissionService)
+            && x.Lifetime == ServiceLifetime.Scoped);
+        services.Should().ContainSingle(x => x.ServiceType == typeof(PurchaseCreditApprovalPosting)
+            && x.Lifetime == ServiceLifetime.Scoped);
+        services.Should().ContainSingle(x => x.ServiceType == typeof(IGlPostingMappingVersionSource)
+            && x.ImplementationType == typeof(PurchaseCreditMappingVersionSource)
+            && x.Lifetime == ServiceLifetime.Scoped);
+        new PurchaseCreditApprovalResultHandler(null!, null!).DocumentType.Should().Be("AP.CREDIT");
     }
 
     [Fact]
