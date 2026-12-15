@@ -201,6 +201,36 @@ test('INV-RPT-010 tracking export network error remains retryable in both themes
   }
 });
 
+test('INV-RPT-016 shows a trace ID for list and detail failures in both themes', async ({ page, pageErrors }) => {
+  pageErrors.allow(/Failed to load resource: the server responded with a status of 500/);
+  pageErrors.allowApi5xx(/\/api\/v1\/inv\/tracking\/lots(?:\?.*)?$/, 500);
+  pageErrors.allowApi5xx(/\/api\/v1\/inv\/tracking\/lots\/8$/, 500);
+  await masterData(page);
+  let listFails = true;
+  await page.route('**/api/v1/inv/tracking/lots?**', route => route.fulfill(listFails
+    ? { status: 500, json: { errorCode: 'COMMON.INTERNAL', traceId: 'TRACE-INV-LIST' } }
+    : { json: { items: [{ id: 8, itemId: 3, lotNo: 'L-1', onHand: 1, manufactureDate: null, expiryDate: null }], totalCount: 1 } }));
+  await page.route('**/api/v1/inv/tracking/lots/8', route => route.fulfill({ status: 500, json: {
+    errorCode: 'COMMON.INTERNAL', traceId: 'TRACE-INV-DETAIL' } }));
+  await page.goto('/inv/tracking');
+  for (const theme of ['light', 'dark'] as const) {
+    if (theme === 'dark') await chooseTheme(page, 'dark');
+    await expect(page.getByTestId('inv-tracking-error')).toBeVisible();
+    await expect(page.getByText('TRACE-INV-LIST')).toBeVisible();
+    await page.screenshot({ path: `${OUT}/5.23-list-error500-${theme}-zh-Hant.png`, fullPage: true });
+    listFails = false;
+    await page.getByTestId('inv-tracking-search').click();
+    await expect(page.getByTestId('inv-tracking-row-8')).toBeVisible();
+    await expect(page.getByText('TRACE-INV-LIST')).toHaveCount(0);
+    await page.getByTestId('inv-tracking-row-8').click();
+    await expect(page.getByTestId('inv-tracking-error')).toBeVisible();
+    await expect(page.getByText('TRACE-INV-DETAIL')).toBeVisible();
+    await page.screenshot({ path: `${OUT}/5.23-detail-error500-${theme}-zh-Hant.png`, fullPage: true });
+    listFails = true;
+    await page.reload();
+  }
+});
+
 test.describe('INV-RPT-012 trace view without export permission', () => {
   test.use({ authorization: { ...E2E_AUTHORIZATION, isFullAccess: false,
     permissions: ['INV.TRACKING.VIEW']

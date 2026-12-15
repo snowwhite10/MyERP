@@ -85,7 +85,7 @@ export class TrackingPage {
     forkJoin({ items: fetchAllPages(page => this.options.items({ page, pageSize: OPTION_PAGE_SIZE, keyword: '' })),
       warehouses: fetchAllPages(page => this.options.warehouses({ page, pageSize: OPTION_PAGE_SIZE, keyword: '' })) }).subscribe({
       next: data => { this.items.set(data.items); this.warehouses.set(data.warehouses); },
-      error: e => this.error.set(this.api.errorKey(e)),
+      error: e => this.showRequestError(e),
     });
   }
   itemName(id: number): string { const item = this.items().find(x => x.id === id); return item ? `${item.code} · ${item.name}` : String(id); }
@@ -107,14 +107,14 @@ export class TrackingPage {
   private filters(): TrackingFilters { return { page: this.page(), pageSize: this.pageSize(), itemId: this.itemId ?? undefined,
     keyword: this.keyword, inStockOnly: this.inStockOnly }; }
   load(): void {
-    const generation = ++this.generation; this.loading.set(true); this.error.set(null);
+    const generation = ++this.generation; this.loading.set(true); this.error.set(null); this.traceId.set('');
     const request: Observable<PagedResult<LotRow | SerialRow>> = this.tab() === 'lots' ? this.api.lots(this.filters()) : this.api.serials(this.filters());
     request.subscribe({ next: result => { if (generation !== this.generation) return;
       this.rows.set(result.items); this.total.set(result.totalCount); this.loading.set(false); },
-      error: e => { if (generation !== this.generation) return; this.error.set(this.api.errorKey(e)); this.loading.set(false); } });
+      error: e => { if (generation !== this.generation) return; this.showRequestError(e); this.loading.set(false); } });
   }
   open(row: LotRow | SerialRow): void {
-    this.exportRequest?.unsubscribe(); this.exporting.set(false); this.notice.set(null);
+    this.exportRequest?.unsubscribe(); this.exporting.set(false); this.notice.set(null); this.error.set(null); this.traceId.set('');
     const request: Observable<TrackingTrace<LotRow | SerialRow>> = this.tab() === 'lots' ? this.api.lot(row.id) : this.api.serial(row.id);
     request.subscribe({ next: detail => {
       const warehouseIds = [...new Set([...detail.locations, ...detail.history].filter(x => x.locationId)
@@ -124,8 +124,12 @@ export class TrackingPage {
       locations.subscribe({ next: groups => {
         this.locations.update(current => ({ ...current, ...Object.fromEntries(warehouseIds.map((id, index) => [id, groups[index]])) }));
         this.detail.set(detail);
-      }, error: e => this.error.set(this.api.errorKey(e)) });
-    }, error: e => this.error.set(this.api.errorKey(e)) });
+      }, error: e => this.showRequestError(e) });
+    }, error: e => this.showRequestError(e) });
+  }
+  private showRequestError(error: unknown): void {
+    this.error.set(this.api.errorKey(error));
+    this.traceId.set(apiErrorTraceId(error) ?? '');
   }
   exportHistory(id: number): void {
     if (!this.canExport() || !this.detail() || this.exporting()) return;

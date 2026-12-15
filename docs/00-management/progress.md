@@ -1,5 +1,7 @@
 # 進度總覽
 
+- 2026-12-16T00:12:51+08:00 WU-INV-018 追溯 QA 檢查點，仍 IN_PROGRESS（第一期次序 7，`feature/fi-purchase-payment-draft`）：已逐張檢視 5.23 既有 20 張與新補列表／明細 500 亮暗 4 張，累計 32/162 張；仍缺 15 個介面截圖及其餘 130 張逐張檢查。發現非匯出追溯請求 500 缺 traceId，`INV-RPT-016` 先紅後綠修復，追溯模擬 E2E 9/9、前端單元 1716/1716、E2E typecheck 通過。真實瀏覽器＋SQL 同資料、預設埠 smoke、完整模組回歸及 DocGen 全域 33 Error 仍未結；不 tag、不合併 main。下一輪續補 15 介面截圖及 QA；FI_STMT_024 維持 deferred。
+
 - 2026-12-16T00:02:21+08:00 WU-INV-018 模組 QA 檢查點，仍 IN_PROGRESS（第一期次序 7，`feature/fi-purchase-payment-draft`）：需求／設計以既有 INV 004–017 文件核對；25 個介面有 158 張既有及新截圖、涵蓋 10 個編號，本輪親眼檢 8 張，餘 15 個介面未有截圖。依 `myerp-ux-review` 發現進出存匯出中按鈕無停用原因，INV-RPT-015 兩輪紅燈後補三語可見提示與狀態播報，亮暗畫面已檢；INV 模擬 E2E 原 87/87、修後進出存 14/14、前端全量 1716/1716、E2E typecheck 通過。SQL 記憶體守衛 PASS 12.431／12.421／12.405 GiB；INV 整合與架構篩選 66/66 通過（solution 篩選總退出碼 1 僅因 Shared／DocGen 零符合案），正式 `myerp` migration 成功。帶 DB DocGen 隔離產出 33 Error／627 Warning，Error 均在 FI／BI；模組真實瀏覽器與 SQL 同資料驗收依賴仍在進行的 011c 及受阻 P0-015／016，故不打 tag、不合併 main。下一輪續 WU-INV-018，按 qa-report 補 15 個介面截圖、逐張審查及真實路徑；FI_STMT_024 繼續 deferred，不單獨挑驗。
 
 - 2026-12-15T23:35:52+08:00 WU-BI-SD-GROUPBY-P1 完成於 `feature/fi-purchase-payment-draft`：上一輪的兩項未提交診斷碼已還原。受權 PUR submit 卡住的根因為 SYS 審批服務建構時急切解析所有結果處理器，與供應商查詢形成回依賴；改在最終審批決策時解析，PUR／FI 原停住的 HTTP 案各 1/1 通過。Debug 整合建置 0 警告／錯誤，記憶體守衛 PASS 12.228／12.219／12.217 GiB；後端全量 4958/4959，原七個 SD GROUP BY 失敗及 BI-SD-EXP-012 均通過。唯一失敗是既有 deferred `FI_STMT_024`，測試資料在 `FiStatementStoreTests.cs:88` 違反「已過帳收款起始全額未核銷」約束，未達 2,205 行驗證。依 deferred 規則不單獨挑驗；全量未全過，分支不合併 main。下一輪按收窄表次序 7 開始 WU-INV-018。

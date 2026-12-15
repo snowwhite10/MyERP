@@ -318,3 +318,5 @@ MyERP 介面次序固定為 4.4.1.5.2 建立、5.3 查看、5.4 編輯；BlueWha
 | REQ_IO_A5.23.5 | Tracking Results (Table) | Show paged lot or serial records. | Inspect on-hand status. | Table | Current company | REQ_IO_A5.23.1 | Developer | REQ_F4115.24.5 |
 | REQ_IO_A5.23.6 | Trace Detail (Table) | Show current locations and movement history with truncation warning. | Trace provenance. | Table | Most recent 1000 movements | REQ_IO_A5.23.5 | Developer | REQ_F4115.24.6 |
 | REQ_IO_A5.23.7 | Export Complete History (Button) | Download the authorized number's entire history from the server. | Export beyond the on-screen 1000-row preview. | Safe CSV | TRACKING.VIEW + TRACKING.EXPORT | REQ_IO_A5.23.6 | Developer | REQ_F4115.27.3 |
+
+5.23 的列表、選項與明細請求若回 500，畫面顯示本地化錯誤與 traceId；重新查詢成功時清除舊 traceId。列表讀取失敗不宣稱成功或改寫資料，明細讀取失敗仍保留已載入的列表供重試。
