@@ -29,6 +29,7 @@
     "direction": "方向", "allDirections": "全部方向", "in": "入庫", "out": "出庫",
     "date": "業務日期", "source": "來源", "quantity": "數量", "unitCost": "單位成本",
     "search": "查詢", "print": "列印", "export": "匯出供 Excel 開啟", "empty": "沒有庫存記錄",
+    "noResults": "沒有符合條件的庫存記錄。", "loadFailed": "讀取庫存失敗，請重試。", "chooseWarehouse": "請先選擇倉庫。",
     "invalidDates": "截止日不可早於起始日。"
   },
   "opening": {

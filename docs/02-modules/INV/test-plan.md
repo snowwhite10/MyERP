@@ -240,6 +240,11 @@
 | INV-QRY-002 | REQ_F4115.1.2 | 真實 SQL 日期、方向、儲位與公司篩選 | 明細按業務日期及 ID 穩定分頁，來源與代碼快照正確，跨公司不可見 | 通過（StockLedgerTests，006a） |
 | INV-QRY-003 | REQ_F4115.1.1, REQ_F4115.1.2 | 非法參數與 API 權限 | 參數回 400；兩端點各只接受其 VIEW 權限 | 通過（OtherReceiptApiTests，006a） |
 | INV-QRY-004 | REQ_F4115.1.1, REQ_F4115.1.2 | 三語頁、列印、CSV 匯出及權限 | 三語與暗色可用，CSV 依篩選且防公式注入 | 通過（stock-query.service.spec 2、stock-query.spec Playwright 6，006b） |
+| INV-QRY-QA-001 | REQ_F4115.1.1, REQ_F4115.1.2 | 5.1 畫面正常、零資料、篩選無結果、倒置日期、500 與三語亮暗 | 無篩選零資料與有篩選無結果分別提示；500 有 traceId 且舊表格不留存；日期拒絕不查詢 | Playwright `stock-query-qa.spec.ts`，包含於 4/4 通過；14 張截圖逐張審查 |
+| INV-QRY-QA-002 | REQ_F4115.1.1, REQ_F4115.1.2 | 5.1 無 VIEW 權限 | 403 畫面，選單無入口；不讀庫存 | Playwright `stock-query-qa.spec.ts`，包含於 4/4 |
+| INV-QRY-QA-003 | REQ_F4115.1.1, REQ_F4115.1.2 | MD 名稱參照載入 500 | 顯示可理解錯誤與 traceId | Playwright `stock-query-qa.spec.ts`，包含於 4/4 |
+
+5.1 情境分類（`myerp-test-scenarios`）：正常：結存、異動、篩選、列印、安全 CSV（E：INV-QRY-004／QA-001）。邊界：零資料、零結果、倒置日期、六位數量、跨頁（E：QA-001；I：INV-QRY-001～003）。重複與衝突：純讀取無代碼建立、版本修改或 409 衝突；引用在查詢時由過帳快照與 MD 名稱顯示，無軟刪重用。部分結果：純讀取與單次 CSV，不發生部分成功、全部略過或零筆寫入。權限：兩個 VIEW 權限分開、無權限與跨公司隔離（E：INV-QRY-004／QA-002；I：INV-QRY-001～003）。狀態：僅 Posted 異動，沒有草稿／審批操作。關聯：MD 參照唯讀，無刪除或停用操作。錯誤：非法篩選 400 由 INV-QRY-003；倒置日期、500 traceId 與網絡提示由 QA-001／共用攔截器；此頁不寫入，409／422 不適用。檔案：只產生 CSV、不匯入；空檔、編碼錯誤與超量上傳不適用；CSV 公式中和由 INV-QRY-004 驗證。
 
 
 | Test Case ID | Related REQ_F | Case | Expected | Status |

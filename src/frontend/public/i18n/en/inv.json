@@ -29,6 +29,7 @@
     "direction": "Direction", "allDirections": "All directions", "in": "In", "out": "Out",
     "date": "Business date", "source": "Source", "quantity": "Quantity", "unitCost": "Unit cost",
     "search": "Search", "print": "Print", "export": "Export for Excel", "empty": "No stock records",
+    "noResults": "No stock records match the filters.", "loadFailed": "Could not load stock. Try again.", "chooseWarehouse": "Select a warehouse first.",
     "invalidDates": "End date must not be earlier than start date."
   },
   "opening": {

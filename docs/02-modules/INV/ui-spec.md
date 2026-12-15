@@ -195,6 +195,8 @@ MyERP 介面次序固定 4.4.1.5.15 建立、5.16 查看、5.17 編輯。路由 
 
 WU-INV-006a 無新介面；006b 完成 4.4.1.5.1 Inventory View Interface。API 回應使用 MD ID 及過帳時代碼快照，頁面按權限顯示結存／異動分頁。
 
+WU-INV-018 的 5.1 QA：無篩選零資料與套用篩選無結果使用不同空狀態；500 顯示可回報的 traceId 並清除舊表格，重試會清除錯誤；日期倒置顯示原因且不送查詢。未選倉庫時停用儲位選擇並說明原因。畫面僅唯讀，沒有成功、部分成功或略過提示。
+
 ## WU-INV-007b 物料期初庫存介面
 
 對應 BlueWhale 4.4.1.8.14 Product Initial Stock Interface。列表路由 `/inv/opening-stocks`（庫存選單「期初庫存」），批次輸入 `/inv/opening-stocks/new`。物料、倉庫、儲位以 MD API 選擇（只列啟用）並顯示「代碼 · 名稱」。每個批次進入頁面時以 `crypto.randomUUID()` 產生 `requestKey`；網絡失敗重試沿用同一鍵（伺服器 200 `replayed` 視為成功）；409 `REQUEST_CONFLICT` 換新鍵並要求重新預覽；422 `HAS_ERRORS` 自動重新預覽顯示逐行錯誤。任何修改都使預覽失效，只有預覽零錯誤且內容未變才可提交。列表列印單批明細，CSV 依目前篩選逐頁取得全部批次並防公式注入（ADR-056）。批次提交即過帳，無修改／刪除。

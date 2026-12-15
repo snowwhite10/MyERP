@@ -6,7 +6,7 @@
     "currentModule":  "INV",
     "currentWorkUnit":  "WU-INV-018",
     "lastCompletedWorkUnit":  "WU-BI-SD-GROUPBY-P1",
-    "nextAction":  "第一期衝刺：按 backlog 收窄表次序 7，續 WU-INV-018 模組收尾（feature/fi-purchase-payment-draft）。5.13／5.14 欄位引導 P2 已修，先按 myerp-ux-review 補 5.1 介面的正常、空／無結果、驗證／拒絕／500、成功、權限狀態亮暗三語截圖並逐張目視，再補 5.2–5.7、5.15–5.18、5.21–5.22、5.24–5.25 共餘 14 個介面；現累計 93/166，既有 73 張待審。續管理員／一般／唯讀角色流程與真實 API E2E；WU-INV-011c 同資料驗收及 P0-015／016 預設埠 smoke 未通過不得結案／tag。DocGen 33 個 FI／BI Error 留次序 8–9。FI_STMT_024 維持 deferred，不單獨挑驗；後端全量未全過不合併 main。",
+    "nextAction":  "第一期衝刺：按 backlog 收窄表次序 7，續 WU-INV-018 模組收尾（feature/fi-purchase-payment-draft）。5.1 QA 已補 14 張並逐張檢視，累計 107/180，既有 73 張待審、14 個介面無圖；下輪先按 myerp-ux-review 補 5.2–5.7 的正常、空／無結果、驗證／拒絕／500、權限亮暗三語截圖並逐張目視，發現 P1/P2 先修再續 5.15–5.18、5.21–5.22、5.24–5.25。續管理員／一般／唯讀角色流程與真實 API E2E；WU-INV-011c 同資料驗收及 P0-015／016 預設埠 smoke 未通過不得結案／tag。DocGen 33 個 FI／BI Error 留次序 8–9。FI_STMT_024 維持 deferred，不單獨挑驗；後端全量未全過不合併 main。",
     "modules":  {
                     "SYS":  "DONE",
                     "MD":  "DONE",
@@ -439,5 +439,5 @@
                      "consecutiveRoundsWithoutIdea":  0
                  },
     "lastSuccessfulPush":  "2026-12-16T04:28:35+08:00",
-    "updatedAt":  "2026-12-16T04:28:35+08:00"
+    "updatedAt":  "2026-12-16T04:42:10+08:00"
 }
