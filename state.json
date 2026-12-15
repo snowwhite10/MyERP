@@ -6,7 +6,7 @@
     "currentModule":  "FI",
     "currentWorkUnit":  "WU-FI-003e3b",
     "lastCompletedWorkUnit":  "WU-FI-003e3a",
-    "nextAction":  "第一期衝刺：按 backlog 收窄表次序 5，續做 WU-FI-003e3b（feature/fi-purchase-payment-draft）。先在 FI_AP_CREDIT_018 的停用供應商 POST 加受限取消時間與 controller 入口、授權完成、ValidateTargetsAsync 入口定點診斷；若仍無界點，捕捉 managed thread stack、thread pool 與 SQL session 等待，查明 018 和既有 029 單跑都停滯的原因。修復後移除診斷，序列重跑 018、029–031、Draft HTTP 類別及後端全量；檢查 USD 原幣／TWD 本位幣拒絕、GL 借貸／來源／分配、權限與狀態，再結清 003e3b。其後才做 003e3c；既有 SD GROUP BY 七項與 deferred FI_STMT_024 阻擋合併 main。",
+    "nextAction":  "第一期衝刺：按 backlog 收窄表次序 6，做 WU-BI-SD-GROUPBY-P1（仍在 feature/fi-purchase-payment-draft）：先以既有七個 SD 報表真實 SQL／HTTP 失敗建立定向紅燈，定位 sal_report_movement_row.currency 缺 GROUP BY 的查詢，修正並驗大小寫幣別及三視圖計數／合計／分頁；補 BI-SD-EXP-012 真實匯總匯出驗收，跑相關類別與後端全量。WU-FI-003e3b 已第三次失敗並 BLOCKED，待 FI 模組收尾按 blocked.md 重試；WU-BI-002a4p2c 與 FI_STMT_024 仍在 deferredVerifications，不得單獨挑驗。全量未通過前不得合併 main。",
     "modules":  {
                     "SYS":  "DONE",
                     "MD":  "DONE",
@@ -129,13 +129,14 @@
                              "WU-BI-001a15":  0,
                              "WU-FI-003e1":  0,
                              "WU-FI-003e2":  0,
-                             "WU-FI-003e3b":  2
+                             "WU-FI-003e3b":  3
                          },
     "blockedWorkUnits":  [
                              "WU-P0-015",
                              "WU-SD-001",
                              "WU-P0-016",
-                             "WU-P0-E2E-FLAKE-MENU"
+                             "WU-P0-E2E-FLAKE-MENU",
+                             "WU-FI-003e3b"
                          ],
     "deferredVerifications":  [
                                   {
@@ -437,5 +438,5 @@
                      "consecutiveRoundsWithoutIdea":  0
                  },
     "lastSuccessfulPush":  "2026-12-15T18:17:14+08:00",
-    "updatedAt":  "2026-12-15T18:17:14+08:00"
+    "updatedAt":  "2026-12-15T18:30:32+08:00"
 }

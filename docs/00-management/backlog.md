@@ -62,6 +62,7 @@
 |---|---|---|---|---|---|---|
 | WU-DOC-P1-MAP | - | 逐項核對 `reference-notes.md` 第 5 節 BlueWhale 功能對照表，按實際代碼（Controller／前端頁面）更新狀態與 MyERP 需求 ID；未做的列出對應工作單元 | P1 | DONE | 第一期衝刺次序 1–18 | 人手 2026-11-26 發現對照表狀態過時。2026-11-27T18:52:50+08:00 完成核對：完成 134、進行中 31、未開始 56、WONT_DO 1；每列括號註明交付或待做工作單元。PUR／FI 收付款／BI 仍在開發，WU-DOC-P1-SRS 開始前須按同一規則再刷新一次 |
 | WU-DOC-P1-SRS | - | 第一期模組（SYS、MD、INV、PUR、SD、FI、BI 報表）SRS／SDS／需求總表重新產生，DocGen 0 Error | P1 | TODO | WU-DOC-P1-MAP、各模組收尾 | 第一期交付文件 |
+| WU-BI-SD-GROUPBY-P1 | BI/SD | 修正銷售報表 SQL 的 currency GROUP BY 缺漏，令既有七個真實 SQL／HTTP 回歸通過，補 BI-SD-EXP-012 真實匯總匯出驗收 | P1 | TODO | 第一期次序 6；不依賴 WU-FI-003e3b | 2026-12-15T18:29:39+08:00 由收窄表次序 6 與多次後端全量七項同因失敗具體化；本單元只修產品 SQL 與相關驗收，不單獨重試已延後的 WU-BI-002a4p2c 全量效能驗證。 |
 
 ## Phase 0 — 基礎
 
@@ -468,7 +469,7 @@
 | WU-FI-003e2 | FI | 採購貸項 Draft 表與行、公司範圍與永久來源預留設計，受權建立／修改／刪除／查看 API；真實 SQL 紅燈後 migration、狀態／版本／稽核／欄位拒絕 | P1 | DONE（分支待合併） | FI-003e1 | 2026-12-15T01:13:22+08:00：1000 個不同有效 Posted 應付及 1000 行 Draft 真實 HTTP 驗單號、行數、合計與 AP/GL 不變；模擬伺服器保存後回應丟失，先查永久單號及 GET，再避免重送。新增 2/2、Draft 類別 18/18；後端全量 4943/4953，既有 SD GROUP BY 七項、FI_STMT_024 一項及兩項並行 SQL deadlock，禁止合併 main。無產品碼變更。 |
 | WU-FI-003e3 | FI | 採購貸項 SYS 審批與原子 GL／AP 過帳：同交易鎖供應商與應付、重讀純規則、永久來源、分配、貸方應付沖減、重放／競態／故障回滾 | P1 | TODO | FI-003e2 | 拆為 003e3a 永久來源／分配 SQL 映射、003e3b SYS 審批及提交過帳、003e3c 重放／競態／故障回滾驗收；不得更改已過帳 PUR 發票或存貨數量。 |
 | WU-FI-003e3a | FI | 採購貸項永久來源與分配的公司範圍 SQL 映射、唯一鍵、外鍵、金額約束及不可變觸發器；真實 SQL 先紅後綠，不暴露未過帳資料 | P1 | DONE（分支待合併） | FI-003e2 | 2026-12-15T05:29:57+08:00：REQ_DS43.247–248、migration `Finance_PurchaseCreditPostedEvidence`，空表與公司複合 FK／唯一鍵／CHECK／不可變 trigger；真實 SQL metadata 及拒絕寫入 3/3，Debug 建置 0 錯誤、EF 模型無差異。全量 4947/4955，既有七項 SD GROUP BY 與 FI_STMT_024；未合併 main。有效已過帳列、重複鍵、trigger 實寫驗收列 003e3b/c。 |
-| WU-FI-003e3b | FI | 採購貸項 SYS 送審／撤回與核准時同交易 GL／AP 過帳，鎖後重驗來源與金額 | P1 | IN_PROGRESS | FI-003e3a | 2026-12-15T18:15:36+08:00：零步成功、缺映射回滾、多步撤回／最終核准／回滾三案先前曾各自定向通過；新 USD 原幣／TWD 本位幣拒絕案例尚無綠燈。單跑 018 在停用供應商後 HTTP POST 停滯，先前已過的 029 單跑也無結果；SQL DMV 無執行中請求。臨時追蹤已撤回、Debug 建置 0 警告／錯誤。下輪先以限時 HTTP 和定點診斷定位停點，再重驗 018、029–031、Draft 類別與全量，才結清。零步審批與最終核准都必須過帳或全回滾。 |
+| WU-FI-003e3b | FI | 採購貸項 SYS 送審／撤回與核准時同交易 GL／AP 過帳，鎖後重驗來源與金額 | P1 | BLOCKED | FI-003e3a | 2026-12-15T18:29:39+08:00 第三輪 FI_AP_CREDIT_018 停用供應商 POST 30 秒逾時；定點追蹤到授權中介層之後、controller action 之前。延後解析審批服務仍重現，臨時探針已撤回；018／029–031／全量未通過。詳 blocked.md；模組收尾重試前不得結清或合併 main。 |
 | WU-FI-003e3c | FI | 採購貸項重放、並行競態、故障注入與原子回滾完整驗收 | P1 | TODO | FI-003e3b | 通過後結清父項 003e3。 |
 | WU-BI-001a15c | BI/FI | 將 FI 已過帳採購貸項來源及分配接入 AP as-of 讀取、manifest 續頁與匯出，補日期／跨供應商／負餘額／缺來源／撤權／到期／空集與帳本不變測試 | P1 | TODO | FI-003e3、BI-001a14 | 真實 SQL 紅燈後實作，依 ADR-270 credit key=2·id；完成才結清 001a15。 |
 | WU-BI-001a15 | BI/FI | FI 應付明細 as-of 真實 SQL 來源（PUR 發票本金、獨立 FI 採購貸項、付款核銷分配；未核銷付款不入列），沿用 001a13 結構與 ADR-270 分配鍵；`AP.DETAIL.VIEW` | P1 | IN_PROGRESS | BI-001a13、FI-006a、009a3；貸項依 FI-003e1～3、BI-001a15c | 2026-12-14T19:41:42+08:00：採購貸項按 ADR-273 拆為 FI-003e1～3、BI-001a15c；Posted 發票／付款核銷與 AP manifest 已驗，貸項仍未交付，不宣稱完成。 |
