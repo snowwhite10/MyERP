@@ -29,7 +29,9 @@ import { StockFlowFilters, StockFlowRow, StockFlowService } from './stock-flow.s
         <label>{{ 'inv.flow.location' | translate }}<select name="location" [(ngModel)]="locationId" (ngModelChange)="filtersChanged()" [disabled]="!warehouseId" [title]="!warehouseId ? ('inv.flow.chooseWarehouse' | translate) : ''"><option [ngValue]="null">{{ 'inv.flow.all' | translate }}</option>@for (location of locations(); track location.id) { <option [ngValue]="location.id">{{ location.code }} · {{ location.name }}</option> }</select></label>
         <button nz-button nzType="primary" [disabled]="loading()" (click)="search()" data-testid="inv-flow-search">{{ 'inv.flow.run' | translate }}</button>
         @if (canExport()) {
-          <button nz-button [disabled]="!queriedAt() || exporting() || total() === 0" [title]="total() === 0 ? ('inv.flow.noExport' | translate) : ''" (click)="exportCsv()" data-testid="inv-flow-export">{{ 'inv.flow.export' | translate }}</button>
+          <button nz-button [disabled]="!queriedAt() || exporting() || total() === 0" [title]="exporting() ? ('inv.flow.exportBusy' | translate) : total() === 0 || !queriedAt() ? ('inv.flow.noExport' | translate) : ''" (click)="exportCsv()" data-testid="inv-flow-export">{{ 'inv.flow.export' | translate }}</button>
+          @if (exporting()) { <span class="export-hint" role="status" aria-live="polite" data-testid="inv-flow-export-hint">{{ 'inv.flow.exportBusy' | translate }}</span> }
+          @else if (!queriedAt() || total() === 0) { <span class="export-hint" data-testid="inv-flow-export-hint">{{ 'inv.flow.noExport' | translate }}</span> }
           @if (exporting()) { <button nz-button (click)="cancelExport()" data-testid="inv-flow-cancel">{{ 'inv.flow.cancel' | translate }}</button> }
         }
       </div>
@@ -48,7 +50,7 @@ import { StockFlowFilters, StockFlowRow, StockFlowService } from './stock-flow.s
       </nz-table>
     </section>
   `,
-  styles: `.stock-flow{display:grid;gap:16px;color:var(--erp-color-text)}h1{font-size:20px;margin:0;text-wrap:balance}.stock-flow p{margin:0}.filters{display:flex;gap:10px;align-items:end;flex-wrap:wrap}.filters label{display:grid;gap:4px}select,input{min-width:130px;padding:6px;border:1px solid var(--erp-color-border);border-radius:4px;background:var(--erp-color-bg);color:var(--erp-color-text)}select:focus-visible,input:focus-visible{outline:2px solid var(--erp-color-primary)}td{font-variant-numeric:tabular-nums}.negative{color:var(--erp-color-error-text)}strong{white-space:nowrap}`,
+  styles: `.stock-flow{display:grid;gap:16px;color:var(--erp-color-text)}h1{font-size:20px;margin:0;text-wrap:balance}.stock-flow p{margin:0}.filters{display:flex;gap:10px;align-items:end;flex-wrap:wrap}.filters label{display:grid;gap:4px}.export-hint{color:var(--erp-color-text-secondary);max-width:260px}select,input{min-width:130px;padding:6px;border:1px solid var(--erp-color-border);border-radius:4px;background:var(--erp-color-bg);color:var(--erp-color-text)}select:focus-visible,input:focus-visible{outline:2px solid var(--erp-color-primary)}td{font-variant-numeric:tabular-nums}.negative{color:var(--erp-color-error-text)}strong{white-space:nowrap}`,
 })
 export class StockFlowPage {
   private readonly api = inject(StockFlowService);

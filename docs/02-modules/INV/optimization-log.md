@@ -1,5 +1,14 @@
 # INV 優化記錄
 
+## WU-INV-018 模組 QA 檢查點（2026-12-15T23:58:24+08:00）
+
+| 問題／檢查 | 原因 | 修改與證據 | 效果／待驗 |
+|---|---|---|---|
+| 進出存匯出中按鈕停用卻沒有原因 | `title` 只在零列時給值，匯出中為空；停用按鈕的 tooltip 也不可靠 | INV-RPT-015 Playwright 先因空 title、後因缺可見提示各紅；補三語可見原因、`aria-live` 及亮暗截圖，兩案綠燈 | 使用者知道先取消目前匯出；取消下載 0，畫面總列數 1 與模擬 API 相符 |
+| INV 模組邊界與前端基本規則抽查 | 模組收尾需要確認沒有明顯跨模組直接存取和禁用 API | 在 `MyERP.Modules.Inventory` 掃描禁用時間／SqlClient／跨模組 `DbSet`／原始 SQL 使用，無命中；前端 INV 掃描 `TODO`、`FIXME`、`console.error`、`transition: all`、無替代 focus 的 outline 移除及可點擊 `div/span`，無命中 | 屬靜態抽查，不代替全部代碼審查或架構測試 |
+| 模組 QA 與文件一致性尚不能結案 | 25 個介面只有 10 個有截圖；真實瀏覽器與 SQL 同資料聯查依賴既有受阻預設啟動；FI／BI 文件追溯造成全域 DocGen Error | 建立 `qa-report.md` 明列 15 個未覆蓋介面；INV 模擬 E2E 87/87、INV 整合／架構篩選 66/66；正式 migration 後隔離 DocGen 33 Error，均非 INV | `WU-INV-018` 保持進行中，不打 tag、不合併 main；下輪補畫面與真實路徑 |
+
+
 ## WU-INV-020d reader 契約檢查（2026-10-24T22:53:04+08:00）
 
 | 發現 | 原因 | 本輪處理 | 效果／待驗 |

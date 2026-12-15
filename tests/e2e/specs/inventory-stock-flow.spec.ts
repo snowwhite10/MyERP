@@ -106,7 +106,7 @@ for (const theme of ['light', 'dark'] as const) {
   });
 }
 
-test('INV-RPT-007 cancelling a pending export never starts a download', async ({ page, pageErrors }) => {
+for (const theme of ['light', 'dark'] as const) test(`INV-RPT-007 cancelling a pending export never starts a download ${theme}`, async ({ page, pageErrors }) => {
   pageErrors.allow(/Failed to load resource: net::ERR_ABORTED/);
   let release: (() => void) | undefined;
   let downloads = 0;
@@ -124,16 +124,24 @@ test('INV-RPT-007 cancelling a pending export never starts a download', async ({
       items: [row], page: 1, pageSize: 20 } });
   });
   await page.goto('/inv/reports/stock-flow');
+  if (theme === 'dark') await chooseTheme(page, 'dark');
+  await expect(page.getByTestId('inv-flow-export')).toBeDisabled();
+  await expect(page.getByTestId('inv-flow-export')).toHaveAttribute('title', '查詢有資料後才可匯出');
+  await expect(page.getByTestId('inv-flow-export-hint')).toContainText('查詢有資料後才可匯出');
   await page.getByTestId('inv-flow-from').fill('2026-10-01');
   await page.getByTestId('inv-flow-to').fill('2026-10-18');
   await page.getByTestId('inv-flow-search').click();
   await expect(page.getByTestId('inv-flow-table')).toContainText('9.000000');
   await page.getByTestId('inv-flow-export').click();
   await expect(page.getByTestId('inv-flow-cancel')).toBeVisible();
+  await expect(page.getByTestId('inv-flow-export')).toBeDisabled();
+  await expect(page.getByTestId('inv-flow-export')).toHaveAttribute('title', '匯出進行中；請先取消目前匯出。');
+  await expect(page.getByTestId('inv-flow-export-hint')).toContainText('匯出進行中；請先取消目前匯出。');
+  await page.screenshot({ path: `${OUT}/5.27-export-busy-${theme}-zh-Hant.png`, fullPage: true });
   await page.getByTestId('inv-flow-cancel').click();
   release?.();
   await expect(page.getByTestId('inv-flow-notice')).toContainText('已取消匯出，沒有下載檔案');
-  await page.screenshot({ path: `${OUT}/5.27-cancelled-light-zh-Hant.png`, fullPage: true });
+  await page.screenshot({ path: `${OUT}/5.27-cancelled-${theme}-zh-Hant.png`, fullPage: true });
   expect(downloads).toBe(0);
 });
 
