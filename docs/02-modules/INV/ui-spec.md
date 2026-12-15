@@ -74,7 +74,7 @@ WU-INV-020d 只定義供 SCM 使用的內部唯讀 Application 契約，無新�
 | 5.10 | Product Assembly Create Interface | REQ_F4115.4.2, REQ_F4115.4.4 |
 | 5.11 | Product Assembly Edit Interface | REQ_F4115.4.3, REQ_F4115.4.4 |
 
-對應 BlueWhale 5.9 Create／5.10 View 的原始排序；MyERP 依 `reference-notes.md` 已保留的編號採 5.9 View／5.10 Create，5.11 Edit，三份生成文件共用此清單。介面三語、亮暗模式；唯讀權限只能查看，不顯示可操作按鈕。停用按鈕須提示缺權或狀態原因；API 拒絕顯示欄位／行原因，5xx 顯示 traceId。
+對應 BlueWhale 5.9 Create／5.10 View 的原始排序；MyERP 依 `reference-notes.md` 已保留的編號採 5.9 View／5.10 Create，5.11 Edit，三份生成文件共用此清單。介面三語、亮暗模式；唯讀權限只能查看，不顯示可操作按鈕。停用按鈕須提示缺權或狀態原因；5.10／5.11 日期及成品、耗料的物料／倉庫／數量有必填標示，保存驗證在欄旁顯示原因並聚焦首錯，不送無效資料；API 拒絕顯示欄位／行原因，5xx 顯示 traceId。
 
 | Requirement ID | Item | Description | Purpose | Format | Valid Range | Related I/O | Author | Related REQ_F |
 |---|---|---|---|---|---|---|---|---|

@@ -1,5 +1,7 @@
 # 進度總覽
 
+- 2026-12-16T04:17:54+08:00 WU-INV-018 組裝表單 QA 檢查點，仍 IN_PROGRESS（第一期次序 7，`feature/fi-purchase-payment-draft`）：先驗並提交上一輪 9 項拆卸參照截圖變更 `0c55db5a`；`INV-ASM-018` 先紅後綠修 5.10／5.11 共用表單的日期、成品及耗料必填標示、欄旁三語原因與首錯焦點，無效保存 POST／PUT 零請求。建立／編輯 E2E 2/2、組裝整檔 15/15、前端單元 1716/1716、E2E typecheck 通過；亮暗四圖及 5.13–5.14 既有 10 張逐張檢視。INV QA 累計 91/164，尚餘 73 張與 15 個未截圖介面；5.13 發現同類 P2 待先修。真實瀏覽器＋SQL、預設埠 smoke 和 DocGen 33 FI／BI Error 未結；不 tag、不合併 main，FI_STMT_024 維持 deferred。
+
 - 2026-12-16T00:19:49+08:00 WU-INV-018 組裝／拆卸 QA 檢查點，仍 IN_PROGRESS（第一期次序 7，`feature/fi-purchase-payment-draft`）：5.9–5.12 共 50 張已逐張檢，扣除先前抽查後累計 79/162；另 15 個介面尚無截圖。5.12 深色三語詳情原只顯示物料／倉庫 ID，根因為 QA 模擬的已存參照資料為空；修測試資料並加名稱斷言，定向 Playwright 1/1 通過，三張圖重截重檢。發現 5.10 新增組裝單的必填標示、欄旁錯誤與首錯焦點缺口（P2），留本單元先寫失敗 E2E 再修，5.11 共用表單亦須驗。尚餘 83 張待審、真實瀏覽器＋SQL、預設埠 smoke、DocGen 33 FI／BI Error；不 tag、不合併 main，FI_STMT_024 繼續 deferred。
 
 - 2026-12-16T00:12:51+08:00 WU-INV-018 追溯 QA 檢查點，仍 IN_PROGRESS（第一期次序 7，`feature/fi-purchase-payment-draft`）：已逐張檢視 5.23 既有 20 張與新補列表／明細 500 亮暗 4 張，累計 32/162 張；仍缺 15 個介面截圖及其餘 130 張逐張檢查。發現非匯出追溯請求 500 缺 traceId，`INV-RPT-016` 先紅後綠修復，追溯模擬 E2E 9/9、前端單元 1716/1716、E2E typecheck 通過。真實瀏覽器＋SQL 同資料、預設埠 smoke、完整模組回歸及 DocGen 全域 33 Error 仍未結；不 tag、不合併 main。下一輪續補 15 介面截圖及 QA；FI_STMT_024 維持 deferred。
