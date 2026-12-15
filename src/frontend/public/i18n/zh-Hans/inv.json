@@ -55,6 +55,7 @@
     "delete": "删除", "print": "打印", "export": "导出供 Excel 使用", "search": "搜索", "from": "起日", "to": "迄日",
     "all": "全部", "draft": "草稿", "pending": "待审", "rejected": "已驳回", "posted": "已过账",
     "invalid": "请填写日期及至少一条有效明细；数量与单价最多六位小数。",
+    "validation": { "dateRequired": "请填写业务日期。", "itemRequired": "请选择物料。", "warehouseRequired": "请选择仓库。", "quantityInvalid": "数量须为正数，且最多六位小数。", "unitCostInvalid": "单价不可为负数，且最多六位小数。" },
     "empty": "没有入库单", "loading": "加载中", "back": "返回入库列表", "confirmDelete": "删除此草稿？"
   },
   "issue": {

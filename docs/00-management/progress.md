@@ -1,5 +1,7 @@
 # 進度總覽
 
+- 2026-12-16T04:52:50+08:00 WU-INV-018 其他入庫 5.2／5.4 QA 檢查點，仍 IN_PROGRESS（第一期次序 7，`feature/fi-purchase-payment-draft`）：`INV-REC-017` 先紅後綠修建立／編輯表單的日期、物料、倉庫、數量與單價必填／欄旁三語原因及首錯聚焦；無效建立／編輯零 POST／PUT。入庫模擬 E2E 9/9、前端單元 1716/1716；九張正常三語、亮暗驗證及停用引用圖逐張檢視，累計 116/189，尚有 73 張待審、12 個介面無圖。下輪續 5.3、5.5–5.7，補 5.2／5.4 錯誤／權限與未存離開狀態。真實 API／SQL 同資料、預設埠 smoke、DocGen 33 FI／BI Error 未結；不 tag、不合併 main，FI_STMT_024 維持 deferred。
+
 - 2026-12-16T04:42:10+08:00 WU-INV-018 庫存查詢 5.1 QA 檢查點，仍 IN_PROGRESS（第一期次序 7，`feature/fi-purchase-payment-draft`）：`INV-QRY-QA-001～003` 對照需求／業務規則與 20.2 情境，截圖先紅後綠修零資料與篩選無結果混淆、500（含 MD 參照）缺 traceId／舊資料殘留、倒置日期缺欄旁錯誤與焦點；14 張亮暗三語圖逐張檢視，累計 107/180，另有 73 張待審、14 個介面無圖。定向 QA 4/4、既有查詢 6/6、前端單元 1716/1716、E2E typecheck 通過。URL 深連結 P3 已列 backlog；真實 API／SQL 同資料、預設埠 smoke、DocGen FI／BI 33 Error 未結，不 tag、不合併 main。下一輪續 5.2–5.7 截圖與 QA，FI_STMT_024 維持 deferred。
 
 - 2026-12-16T04:27:01+08:00 WU-INV-018 拆卸表單 QA 檢查點，仍 IN_PROGRESS（第一期次序 7，`feature/fi-purchase-payment-draft`）：`INV-DIS-017` 先紅後綠修 5.13／5.14 共用表單的日期、成品及產出組件物料／倉庫／數量／權重必填引導、欄旁三語原因與首錯焦點；無效保存 POST／PUT 零請求。拆卸 E2E 20/20、前端單元 1716/1716、E2E typecheck 通過；亮暗四圖已逐張目視。INV QA 累計 93/166，仍有 73 張待審及 15 個無圖介面；下輪先補 5.1，再續 5.2–5.7、5.15–5.18、5.21–5.22、5.24–5.25。真實 API／SQL 同資料、預設埠 smoke 與 DocGen 全域 33 Error 未結；不 tag、不合併 main，FI_STMT_024 維持 deferred。

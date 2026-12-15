@@ -7,6 +7,49 @@ import { E2E_AUTHORIZATION, chooseLanguage, chooseTheme, expect, test } from '..
 const row = { id: 7, documentNo: 'IR-0007', businessDate: '2026-10-13', status: 'Draft',
   remark: 'Opening', lineCount: 1, totalQuantity: 1, totalAmount: 2, version: 1 };
 const qaScreenshots = resolve(fileURLToPath(new URL('.', import.meta.url)), '../../qa/INV/screenshots');
+test('INV-REC-017 identifies missing receipt fields and keeps invalid drafts unsaved', async ({ page }) => {
+  let writes = 0;
+  await page.route('**/api/v1/inv/other-receipts**', route => {
+    if (route.request().method() !== 'GET') writes++;
+    return route.fulfill({ json: { items: [], totalCount: 0 } });
+  });
+  await page.goto('/inv/other-receipts/new');
+  await page.getByTestId('inv-receipt-save').click();
+  await expect(page.getByTestId('inv-receipt-date-error')).toContainText('請填業務日期');
+  const line = page.getByTestId('inv-receipt-line-0');
+  await expect(line.getByTestId('inv-receipt-item-error')).toContainText('請選擇物料');
+  await expect(line.getByTestId('inv-receipt-warehouse-error')).toContainText('請選擇倉庫');
+  await expect(line.getByTestId('inv-receipt-quantity-error')).toContainText('數量須為正數');
+  await expect(page.getByTestId('inv-receipt-date')).toBeFocused();
+  expect(writes).toBe(0);
+  await mkdir(qaScreenshots, { recursive: true });
+  await page.screenshot({ path: resolve(qaScreenshots, '5.2-validation-light-zh-Hant.png'), fullPage: true });
+  await chooseTheme(page, 'dark');
+  await page.screenshot({ path: resolve(qaScreenshots, '5.2-validation-dark-zh-Hant.png'), fullPage: true });
+});
+test('INV-REC-017 rejects an invalid edit before PUT and preserves the saved line', async ({ page }) => {
+  let writes = 0;
+  await page.route('**/api/v1/inv/other-receipts**', route => {
+    const path = new URL(route.request().url()).pathname;
+    if (route.request().method() !== 'GET') writes++;
+    if (path.endsWith('/saved-references')) return route.fulfill({ json: {
+      items: [{ id: 3, code: 'ITEM', name: 'Bolt' }], warehouses: [{ id: 4, code: 'WH', name: 'Main' }], locations: [] } });
+    if (path.endsWith('/7')) return route.fulfill({ json: { ...row, lines: [
+      { id: 9, lineNo: 1, itemId: 3, warehouseId: 4, locationId: null, quantity: 1, unitCost: 2, amount: 2, tracking: [] }] } });
+    return route.fulfill({ json: { items: [row], totalCount: 1 } });
+  });
+  await page.goto('/inv/other-receipts/7/edit');
+  const quantity = page.getByTestId('inv-receipt-line-0').getByRole('textbox', { name: '數量' });
+  await expect(quantity).toHaveValue('1');
+  await quantity.fill('0');
+  await page.getByTestId('inv-receipt-save').click();
+  await expect(page.getByTestId('inv-receipt-quantity-error')).toContainText('數量須為正數');
+  await expect(quantity).toBeFocused();
+  expect(writes).toBe(0);
+  await page.screenshot({ path: resolve(qaScreenshots, '5.4-validation-light-zh-Hant.png'), fullPage: true });
+  await chooseTheme(page, 'dark');
+  await page.screenshot({ path: resolve(qaScreenshots, '5.4-validation-dark-zh-Hant.png'), fullPage: true });
+});
 async function captureSelection(page: import('@playwright/test').Page, name: string): Promise<void> {
   await mkdir(qaScreenshots, { recursive: true });
   await page.screenshot({ path: resolve(qaScreenshots, `5.20-${name}.png`), fullPage: true, animations: 'disabled' });
@@ -42,6 +85,15 @@ test('INV-REC-006 creates a draft from MD selections and submits the saved row',
   await pickInventoryOption(page, line, '儲位', 5);
   await line.getByRole('textbox', { name: '數量' }).fill('1.000001');
   await line.getByRole('textbox', { name: '單價' }).fill('2.500001');
+  await mkdir(qaScreenshots, { recursive: true });
+  await page.screenshot({ path: resolve(qaScreenshots, '5.2-normal-light-zh-Hant.png'), fullPage: true });
+  await chooseLanguage(page, 'zh-Hans');
+  await page.screenshot({ path: resolve(qaScreenshots, '5.2-normal-light-zh-Hans.png'), fullPage: true });
+  await chooseLanguage(page, 'en');
+  await page.screenshot({ path: resolve(qaScreenshots, '5.2-normal-light-en.png'), fullPage: true });
+  await chooseLanguage(page, 'zh-Hant');
+  await chooseTheme(page, 'dark');
+  await page.screenshot({ path: resolve(qaScreenshots, '5.2-normal-dark-zh-Hant.png'), fullPage: true });
   await page.getByTestId('inv-receipt-save').click();
   await expect.poll(() => saved).toMatchObject({ businessDate: '2026-10-13',
     lines: [{ itemId: 3, warehouseId: 4, locationId: 5, quantity: '1.000001', unitCost: '2.500001' }] });
@@ -94,6 +146,7 @@ test('INV-REC-006 edits a rejected receipt and exports the filtered register', a
   await page.getByTestId('inv-receipt-row-7').getByRole('link', { name: '編輯入庫單' }).click();
   const quantity = page.getByTestId('inv-receipt-line-0').getByRole('textbox', { name: '數量' });
   await expect(quantity).toHaveValue('1');
+  await page.screenshot({ path: resolve(qaScreenshots, '5.4-saved-inactive-light-zh-Hant.png'), fullPage: true });
   await quantity.fill('3');
   await expect(quantity).toHaveValue('3');
   await page.getByTestId('inv-receipt-save').click();
