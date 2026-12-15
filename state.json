@@ -6,7 +6,7 @@
     "currentModule":  "INV",
     "currentWorkUnit":  "WU-INV-018",
     "lastCompletedWorkUnit":  "WU-BI-SD-GROUPBY-P1",
-    "nextAction":  "第一期衝刺：按 backlog 收窄表次序 7，續 WU-INV-018 模組收尾（feature/fi-purchase-payment-draft）。5.23 追溯 24 張已逐張檢，接著按 docs/02-modules/INV/qa-report.md 補 5.1、5.2–5.7、5.15–5.18、5.21–5.22、5.24–5.25 共 15 個介面適用狀態亮暗三語截圖，逐張檢完其餘 130 張；做管理員／一般／唯讀角色流程與真實 API E2E。WU-INV-011c 真實瀏覽器＋SQL 同資料驗收及 WU-P0-015／016 預設埠 smoke 仍受阻，未通過前不得結案／tag；DocGen 33 個 FI／BI Error 留次序 8–9 文件單元。後端全量既有唯一 FI_STMT_024 deferred，不得單獨挑驗；全量未全過前不得合併 main。",
+    "nextAction":  "第一期衝刺：按 backlog 收窄表次序 7，續 WU-INV-018 模組收尾（feature/fi-purchase-payment-draft）。先按 qa-report 的 5.10 P2 缺口：在 test-plan 補情境，寫失敗 Playwright 斷言驗日期／成品／耗料必填標示、欄旁錯誤、首錯焦點及 API 無變更；修共用 5.10／5.11 組裝表單，跑定向回歸並重截亮暗圖。其後逐張檢 5.13–5.14 既有 10 張及其餘 73 張，補 5.1、5.2–5.7、5.15–5.18、5.21–5.22、5.24–5.25 共 15 個介面截圖；現累計 79/162。做管理員／一般／唯讀角色流程與真實 API E2E；WU-INV-011c 同資料驗收與 P0-015／016 預設埠 smoke 受阻，未通過不得結案／tag。DocGen 33 個 FI／BI Error 留次序 8–9。FI_STMT_024 維持 deferred，不單獨挑驗；後端全量未全過不合併 main。",
     "modules":  {
                     "SYS":  "DONE",
                     "MD":  "DONE",
@@ -439,5 +439,5 @@
                      "consecutiveRoundsWithoutIdea":  0
                  },
     "lastSuccessfulPush":  "2026-12-16T00:14:11+08:00",
-    "updatedAt":  "2026-12-16T00:14:11+08:00"
+    "updatedAt":  "2026-12-16T00:19:49+08:00"
 }

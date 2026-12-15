@@ -112,7 +112,9 @@ test('INV-DIS-012/015 exposes server reason and approval history in three langua
     const path = new URL(route.request().url()).pathname;
     if (path.endsWith('/submit')) return route.fulfill({ status: 422,
       json: { errorCode: 'INV.DISASSEMBLY.COST_UNKNOWN' } });
-    if (path.endsWith('/saved-references')) return route.fulfill({ json: { items: [], warehouses: [], locations: [] } });
+    if (path.endsWith('/saved-references')) return route.fulfill({ json: { items: [
+      { id: 1, code: 'KIT', name: 'Kit' }, { id: 3, code: 'PART', name: 'Part' }],
+      warehouses: [{ id: 2, code: 'WH', name: 'Main' }], locations: [] } });
     if (path.endsWith('/7')) return route.fulfill({ json: { ...detail, approvalHistory: [{ instanceId: 42,
       status: 'Rejected', submittedAt: '2026-10-18T02:00:00', steps: [{ stepNo: 1, name: 'Manager',
         status: 'Rejected', actedBy: 8, actedAt: '2026-10-18T03:00:00', comment: '序號不符' }] }] } });
@@ -127,6 +129,7 @@ test('INV-DIS-012/015 exposes server reason and approval history in three langua
   await expect(page.getByTestId('inv-disassembly-row-7')).toContainText('草稿');
   await page.getByTestId('inv-disassembly-row-7').getByRole('button', { name: 'DIS-0007' }).click();
   await expect(page.getByTestId('inv-disassembly-approval-history')).toContainText('序號不符');
+  await expect(page.getByTestId('inv-disassembly-detail')).toContainText('PART · Part');
   await capture(page, '5.12-detail-dark-zh-Hant');
   await chooseLanguage(page, 'en');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Product disassembly');
