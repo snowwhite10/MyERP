@@ -62,7 +62,7 @@
 |---|---|---|---|---|---|---|
 | WU-DOC-P1-MAP | - | 逐項核對 `reference-notes.md` 第 5 節 BlueWhale 功能對照表，按實際代碼（Controller／前端頁面）更新狀態與 MyERP 需求 ID；未做的列出對應工作單元 | P1 | DONE | 第一期衝刺次序 1–18 | 人手 2026-11-26 發現對照表狀態過時。2026-11-27T18:52:50+08:00 完成核對：完成 134、進行中 31、未開始 56、WONT_DO 1；每列括號註明交付或待做工作單元。PUR／FI 收付款／BI 仍在開發，WU-DOC-P1-SRS 開始前須按同一規則再刷新一次 |
 | WU-DOC-P1-SRS | - | 第一期模組（SYS、MD、INV、PUR、SD、FI、BI 報表）SRS／SDS／需求總表重新產生，DocGen 0 Error | P1 | TODO | WU-DOC-P1-MAP、各模組收尾 | 第一期交付文件 |
-| WU-BI-SD-GROUPBY-P1 | BI/SD | 修正銷售報表 SQL 的 currency GROUP BY 缺漏，令既有七個真實 SQL／HTTP 回歸通過，補 BI-SD-EXP-012 真實匯總匯出驗收 | P1 | TODO | 第一期次序 6；不依賴 WU-FI-003e3b | 2026-12-15T18:29:39+08:00 由收窄表次序 6 與多次後端全量七項同因失敗具體化；本單元只修產品 SQL 與相關驗收，不單獨重試已延後的 WU-BI-002a4p2c 全量效能驗證。 |
+| WU-BI-SD-GROUPBY-P1 | BI/SD | 修正銷售報表 SQL 的 currency GROUP BY 缺漏，令既有七個真實 SQL／HTTP 回歸通過，補 BI-SD-EXP-012 真實匯總匯出驗收 | P1 | IN_PROGRESS | 第一期次序 6；不依賴 WU-FI-003e3b | 2026-12-15T18:48:38+08:00 SQL 紅燈已重現、修正；定向 021／023／FREEZE-014／MOVE-002 與真實匯出 009/012 通過，Shared／DocGen／Architecture 通過。後端全量整合主機無輸出及 SQL 請求，三分鐘後中止，未驗七案全數；高量 019／022 仍屬既有 deferred 002a4p2c，不單獨挑驗。分支檢查點已提交，未合併 main。 |
 
 ## Phase 0 — 基礎
 

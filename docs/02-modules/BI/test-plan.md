@@ -547,7 +547,9 @@ Traceability: REQ_F4117.1.2–4 → BR-BI-037 → BI-PUR-EXP-001–011; BI-OPS-0
 | BI-SD-EXP-009 | Normal/read-only | Real SQL/HTTP: view detail at pageSize 1, commit another order, export in en → BOM, text/csv, 2 rows (not 3), USD 33 and EUR 44 ordered totals, formula-safe customer; default zh-Hant wording; SD saved versions unchanged. Summary exports return the same status as SD's summary for the same set. | I | PASS `BI_SD_EXP_009` |
 | BI-SD-EXP-010 | State/relation | Status/date inclusion and saved MD identity are SD-owned (BI-SD-MOVE-001/002); export copies saved rows. | - | N/A (owner-covered) |
 | BI-SD-EXP-011 | Error/UI | 409 expiry, network failure, translated UI outcomes. | U,E | DONE 2026-12-11T05:39:55+08:00 WU-BI-002c7b (BI-SD-UI-008／009／010, E2E-002) |
-| BI-SD-EXP-012 | Normal (real) | Summary export content against real SQL. | I | TODO after sprint order 6 |
+| BI-SD-EXP-012 | Normal (real) | Saved two-currency product and client summaries both export two rows plus two currency totals; original EUR 44 and USD 33 gross persist after a later USD order. BI CSV row counts, owner HTTP 200 and export permission agree. | I | PASS: `BI_SD_EXP_009` enhanced in WU-BI-SD-GROUPBY-P1, real SQL/HTTP 1/1. |
+
+WU-BI-SD-GROUPBY-P1 scenario inventory (REQ_F4117.2.3–4; myerp-test-scenarios): normal and full-set totals `BI_SD_PERF_021` (I); case-sensitive currency and per-view group counts `BI_SD_PERF_023` (I); numeric page boundaries and legacy JSON `BI_SD_PERF_017/021/022` (I); duplicate/conflict and frozen continuation `BI_SD_FREEZE_008/014` (I); partial result and source integrity `BI_SD_PERF_011` (I); permission, company and actor scope `BI_SD_EXP_009` and owner cases (I); state and relation (saved rows only, late order excluded) `BI_SD_EXP_009` (I); error 400/403/409/422/500 and UI feedback are covered by BI-SD-EXP-003–011 (U/E); file CSV data, totals and no partial output `BI_SD_EXP_009/012` (I). Import file cases do not apply to a read-only report.
 
 Traceability: REQ_F4117.2.2–4 → BR-BI-037, BR-BI-038 → BI-SD-EXP-001–012; BI-OPS-018 SD part done (INV c6c).
 

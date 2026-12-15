@@ -178,7 +178,7 @@ public sealed class SalesOrderTrackingReportHttpTests(TestDatabase database) : I
 
     /// <summary>
     /// BI-SD-EXP-009（WU-BI-002c6b，ADR-268）：銷售明細匯出以畫面 sourceSetToken 逐頁讀完同一 SD 保存集合，
-    /// 檢視後才提交的訂單不入檔；需 BI EXPORT。匯總匯出受次序 6 currency GROUP BY 缺陷影響，只斷言與 SD 同集合狀態一致。
+    /// 檢視後才提交的訂單不入檔；需 BI EXPORT。BI-SD-EXP-012 驗依商品／客戶匯總真實 SQL 與 CSV。
     /// </summary>
     [Fact]
     public async Task BI_SD_EXP_009_DetailExportWritesTheViewedSourceSetWithBiExportGrant()
@@ -255,7 +255,7 @@ public sealed class SalesOrderTrackingReportHttpTests(TestDatabase database) : I
         Assert.Contains("訂購合計", chinese);
         Assert.Equal(before, await SavedVersionsAsync(company, usdOrder));
 
-        // Summaries share the same saved set; until sprint order 6 fixes SD's GROUP BY, assert BI follows SD.
+        // BI-SD-EXP-012: both summaries must export the original frozen two-currency set.
         foreach (var (biRoute, sdRoute) in new[] { ("sales-by-product", "summary-by-product"),
                      ("sales-by-client", "summary-by-client") })
         {
@@ -263,7 +263,17 @@ public sealed class SalesOrderTrackingReportHttpTests(TestDatabase database) : I
                 company);
             var bi = await SendAsync(http, $"/api/v1/bi/reports/{biRoute}/export?{range}&sourceSetToken={set}",
                 fullToken, company);
-            Assert.Equal(sd.StatusCode, bi.StatusCode);
+            Assert.Equal(HttpStatusCode.OK, sd.StatusCode);
+            Assert.Equal(HttpStatusCode.OK, bi.StatusCode);
+            Assert.Equal("2", Assert.Single(bi.Headers.GetValues("X-Export-Row-Count")));
+            var summary = System.Text.Encoding.UTF8.GetString((await bi.Content.ReadAsByteArrayAsync(Ct))[3..])
+                .Split("\r\n", StringSplitOptions.RemoveEmptyEntries);
+            Assert.Equal(5, summary.Length); // header, two groups, two currency totals
+            var data = summary[1..3].Select(line => line.Split(',')).ToArray();
+            Assert.Equal("EUR,USD", string.Join(',', data.Select(columns => columns[2])));
+            Assert.Equal(44m, decimal.Parse(data[0][^7], CultureInfo.InvariantCulture));
+            Assert.Equal(33m, decimal.Parse(data[1][^7], CultureInfo.InvariantCulture));
+            Assert.DoesNotContain(summary, line => line.Contains("55", StringComparison.Ordinal));
             Assert.Equal(HttpStatusCode.Forbidden, (await SendAsync(http,
                 $"/api/v1/bi/reports/{biRoute}/export?{range}&sourceSetToken={set}", viewToken, company)).StatusCode);
         }

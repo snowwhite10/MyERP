@@ -466,3 +466,10 @@ The web interface review found no new P1/P2 issue in the reviewed states. The da
 | UX P3 (not fixed): "Order line gross" header wraps in zh at 1,644 px; empty message above and inside the table. | Narrow column; shared pattern with c7a–c7e1. | Left for c7d shared base. | — |
 | web-design-guidelines (rules as applied in c7a–c7e1; no fetch tool in this unattended run). | — | No findings. | — |
 | Four report pages now repeat the token protocol. | No shared base yet. | WU-BI-002c7d scope extended to include both tracking pages. | — |
+
+## WU-BI-SD-GROUPBY-P1 saved sales summary (2026-12-15T18:40:33+08:00)
+
+| Finding | Cause | Change | Effect |
+|---|---|---|---|
+| Product/client summary SQL rejected `currency` as an ungrouped column. | `GROUP BY currency COLLATE Latin1_General_100_BIN2` differed from bare `SELECT currency` under SQL Server's aggregation rules. | Select the same BIN2 expression used for grouping; leave the existing grouped counts, sums and parameters intact. | `BI_SD_PERF_021/023` real SQL now passes, including `TWD` and `twd` as distinct groups. |
+| BI summary export had only status parity with SD. | Earlier SQL failure prevented content assertions. | Extend `BI_SD_EXP_009` with BI-SD-EXP-012 assertions for two original currencies, frozen row count, gross totals and export permission. | Real HTTP/SQL 1/1; a later order is absent from the viewed set. |
