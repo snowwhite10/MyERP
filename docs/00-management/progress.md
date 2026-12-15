@@ -1,5 +1,7 @@
 # 進度總覽
 
+- 2026-12-15T19:10:36+08:00 WU-BI-SD-GROUPBY-P1 第二次診斷檢查點，仍 IN_PROGRESS（第一期次序 6，feature 分支）：SQL 資源守衛 PASS（12.770／12.761／12.750 GiB），非 deferred BI/SD 六案合跑 6/6。後端全量 Shared／DocGen／Architecture 通過；整合主機 verbose 顯示 PUR UnprocessableSubmitsAreWholeOrderAndCarryExtensions 與 FI ZeroStepFlowPostsDuringSubmitAndPostingFailureRollsBackTheSubmission 超過 50 秒。PUR 案單跑亦停在首個受權 submit POST 超過兩分鐘；臨時標記確認使用者、授權、主檔、請購、草稿皆建好，SQL DMV 無執行中請求。已移除標記，未修產品碼，未宣稱全量通過。下一輪沿授權後至 controller action 的路由／模型繫結／DI 邊界定位並修復，再跑兩案與全量。019／022、FI_STMT_024 維持 deferred，未合併 main。
+
 - 2026-12-15T18:48:38+08:00 WU-BI-SD-GROUPBY-P1 檢查點，仍 IN_PROGRESS（第一期次序 6，feature 分支）：以 `BI_SD_PERF_021` 真實 SQL 重現 `currency` 不在 GROUP BY 的錯誤，將輸出改為同分組的 BIN2 表達式；保存集合三視圖 021、大小寫幣別 023、凍結續頁 014、Posted 來源 002 定向各 1/1 通過。BI-SD-EXP-012 已併入真實 HTTP 009，驗商品／客戶匯總各兩行、EUR 44／USD 33、後提交不入集合、列數與權限，1/1 通過；Shared／DocGen／Architecture 全通過。SQL 資源守衛 PASS，後端全量整合主機約三分鐘無輸出且 CPU 不增、SQL DMV 無執行中請求，已中止，未宣稱全量或七案全數通過。高量 019／022 與 FI_STMT_024 仍按既有 deferred 處理，不單獨挑驗；未合併 main。下一輪先定位全量停點並做非 deferred 回歸。
 
 - 2026-12-15T18:29:39+08:00 WU-FI-003e3b 第三次驗證未完成，依規則標記 BLOCKED（第一期次序 5，feature 分支保留）：真實 HTTP 018 夾具完成後，停用供應商的建立 POST 30 秒逾時；定點追蹤顯示通過認證、限流、IP、公司及授權中介層，卻未進入 controller action。把審批依賴改為只在送審／撤回解析仍重現，故已撤回該改動及所有臨時診斷。USD 原幣／TWD 本位幣拒絕、029–031 和後端全量未取得新結果，既有產品修正維持在分支，未合併 main。重試步驟見 blocked.md；下一個不依賴本項的工作單元是第一期次序 6 的 SD 報表 currency GROUP BY 七項修復。

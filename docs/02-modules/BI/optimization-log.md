@@ -473,3 +473,11 @@ The web interface review found no new P1/P2 issue in the reviewed states. The da
 |---|---|---|---|
 | Product/client summary SQL rejected `currency` as an ungrouped column. | `GROUP BY currency COLLATE Latin1_General_100_BIN2` differed from bare `SELECT currency` under SQL Server's aggregation rules. | Select the same BIN2 expression used for grouping; leave the existing grouped counts, sums and parameters intact. | `BI_SD_PERF_021/023` real SQL now passes, including `TWD` and `twd` as distinct groups. |
 | BI summary export had only status parity with SD. | Earlier SQL failure prevented content assertions. | Extend `BI_SD_EXP_009` with BI-SD-EXP-012 assertions for two original currencies, frozen row count, gross totals and export permission. | Real HTTP/SQL 1/1; a later order is absent from the viewed set. |
+
+## WU-BI-SD-GROUPBY-P1 full-suite host diagnosis (2026-12-15T19:10:36+08:00)
+
+| Finding | Cause / prediction | Probe | Result |
+|---|---|---|---|
+| All-suite output alone looked idle. | MTP summary hides per-case progress. | Run integration executable with `-maxThreads 2 -longRunning 30 -reporter verbose`. | Located two long-running non-BI POST cases; Shared, DocGen and Architecture passed. |
+| PUR case hangs in isolation after fixture setup. | Ranked: (1) route/model-binding/controller activation waits after authorization; (2) permission or company middleware awaits a lock; (3) test host HTTP scheduler waits. Each predicts a different last reached boundary marker. | Single `-method '*UnprocessableSubmitsAreWholeOrderAndCarryExtensions'` with temporary tagged markers, then remove markers. | User, grant, master, requisitions and draft complete; first submit POST waits >2 min, no SQL request. Cause not yet proven. |
+| BI/SD currency fix. | Earlier SQL grouping mismatch. | Six non-deferred cases in one host, including export 009/012. | 6/6 passed; 019/022 remain deferred. |

@@ -6,7 +6,7 @@
     "currentModule":  "BI",
     "currentWorkUnit":  "WU-BI-SD-GROUPBY-P1",
     "lastCompletedWorkUnit":  "WU-FI-003e3a",
-    "nextAction":  "第一期衝刺：按 backlog 收窄表次序 6，續 WU-BI-SD-GROUPBY-P1（feature/fi-purchase-payment-draft）：產品 SQL 和 BI-SD-EXP-012 已提交且定向 021／023／FREEZE-014／MOVE-002／EXP-009 通過；先診斷後端全量整合主機無輸出且 CPU／SQL 均閒置的停點，取得可重現的單一非 deferred 案例與結果，再跑相關回歸及全量。高量 BI_SD_PERF_019／022 已在 WU-BI-002a4p2c deferred，不得單獨挑驗；FI_STMT_024 同樣 deferred。WU-FI-003e3b BLOCKED，待 FI 收尾按 blocked.md 重試。全量未通過前不得合併 main。",
+    "nextAction":  "第一期衝刺：按 backlog 收窄表次序 6，續 WU-BI-SD-GROUPBY-P1（feature/fi-purchase-payment-draft）：BI/SD 非 deferred 定向 020／021／023／FREEZE-014／MOVE-002／EXP-009/012 合跑 6/6；全量以 verbose+longRunning 定位 PUR UnprocessableSubmitsAreWholeOrderAndCarryExtensions 與 FI ZeroStepFlowPostsDuringSubmitAndPostingFailureRollsBackTheSubmission 停在受權 POST，PUR 單跑同樣停在首個 submit，SQL DMV 無請求。下一輪先用 PUR 單案與 30 秒長測輸出，沿 Program.cs 授權後到 Controller action 的路由、模型繫結、DI 啟用邊界逐點定位並修復，移除診斷後重跑兩案、BI/SD 六案及後端全量。019／022 與 FI_STMT_024 已 deferred，不得單獨挑驗。全量未過前不得合併 main。",
     "modules":  {
                     "SYS":  "DONE",
                     "MD":  "DONE",
@@ -130,7 +130,7 @@
                              "WU-FI-003e1":  0,
                              "WU-FI-003e2":  0,
                              "WU-FI-003e3b":  3,
-                             "WU-BI-SD-GROUPBY-P1":  1
+                             "WU-BI-SD-GROUPBY-P1":  2
                          },
     "blockedWorkUnits":  [
                              "WU-P0-015",
@@ -439,5 +439,5 @@
                      "consecutiveRoundsWithoutIdea":  0
                  },
     "lastSuccessfulPush":  "2026-12-15T18:49:44+08:00",
-    "updatedAt":  "2026-12-15T18:49:44+08:00"
+    "updatedAt":  "2026-12-15T19:10:36+08:00"
 }
