@@ -297,6 +297,60 @@ test('INV-DIS-011 shows create validation without creating data', async ({ page 
   expect(creates).toBe(0);
 });
 
+test('INV-DIS-017 shows required fields and focuses the first error without writing', async ({ page }) => {
+  let writes = 0;
+  await page.route('**/api/v1/inv/disassemblies**', route => {
+    if (route.request().method() !== 'GET') writes++;
+    return route.fulfill({ json: { items: [], totalCount: 0 } });
+  });
+  await page.goto('/inv/disassemblies/new');
+  await expect(page.getByTestId('inv-disassembly-date')).toHaveAttribute('required', '');
+  await page.getByTestId('inv-disassembly-save').click();
+  await expect(page.getByTestId('inv-disassembly-date-error')).toContainText('請填業務日期');
+  await expect(page.getByTestId('inv-disassembly-finished-item-error')).toContainText('請選擇物料');
+  await expect(page.getByTestId('inv-disassembly-components-error')).toContainText('請填 1 至 999 個產出組件行');
+  await expect(page.getByTestId('inv-disassembly-date')).toBeFocused();
+  await page.getByTestId('inv-disassembly-date').fill('2026-10-18');
+  await page.getByTestId('inv-disassembly-add').click();
+  await page.getByTestId('inv-disassembly-component-0').getByRole('textbox', { name: '分攤權重' }).fill('');
+  await page.getByTestId('inv-disassembly-save').click();
+  const component = page.getByTestId('inv-disassembly-component-0');
+  await expect(component.getByTestId('inv-disassembly-item-error')).toContainText('請選擇物料');
+  await expect(component.getByTestId('inv-disassembly-warehouse-error')).toContainText('請選擇倉庫');
+  await expect(component.getByTestId('inv-disassembly-quantity-error')).toContainText('數量須為正數');
+  await expect(component.getByTestId('inv-disassembly-weight-error')).toContainText('分攤權重須為正數');
+  await expect(page.getByTestId('inv-disassembly-finished-item')).toBeFocused();
+  expect(writes).toBe(0);
+  await capture(page, '5.13-validation-light-zh-Hant');
+  await chooseTheme(page, 'dark');
+  await capture(page, '5.13-validation-dark-zh-Hant');
+});
+
+test('INV-DIS-017 keeps the saved draft when edited weight is invalid', async ({ page }) => {
+  let writes = 0;
+  await page.route('**/api/v1/inv/disassemblies**', route => {
+    const path = new URL(route.request().url()).pathname;
+    if (route.request().method() !== 'GET') writes++;
+    if (path.endsWith('/saved-references')) return route.fulfill({ json: {
+      items: [{ id: 1, code: 'KIT', name: 'Kit' }, { id: 3, code: 'PART', name: 'Part' }],
+      warehouses: [{ id: 2, code: 'WH', name: 'Main' }], locations: [] } });
+    if (path.endsWith('/7')) return route.fulfill({ json: detail });
+    return route.fulfill({ json: { items: [row], totalCount: 1 } });
+  });
+  await page.goto('/inv/disassemblies/7/edit');
+  const component = page.getByTestId('inv-disassembly-component-0');
+  const weight = component.getByRole('textbox', { name: '分攤權重' });
+  await expect(weight).toHaveValue('1.25');
+  await weight.fill('0');
+  await page.getByTestId('inv-disassembly-save').click();
+  await expect(component.getByTestId('inv-disassembly-weight-error')).toContainText('分攤權重須為正數');
+  await expect(weight).toBeFocused();
+  expect(writes).toBe(0);
+  await capture(page, '5.14-validation-light-zh-Hant');
+  await chooseTheme(page, 'dark');
+  await capture(page, '5.14-validation-dark-zh-Hant');
+});
+
 test('INV-DIS-012 keeps edit values after a 409 conflict', async ({ page, pageErrors }) => {
   pageErrors.allow(/Failed to load resource: the server responded with a status of 409/);
   await page.route('**/api/v1/inv/disassemblies**', route => {

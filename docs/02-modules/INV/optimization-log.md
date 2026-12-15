@@ -703,3 +703,10 @@ DocGen.Tests 設計契約測試先紅後綠；INV-ASM-001～013、015～016 仍�
 | INV-XMOD-005 的 PUR 側沒有真實 HTTP 驗收（SD 側已有 SD-DEL-HTTP-006） | 收貨核准測試都在服務層直接呼叫 `ApprovalWorkflowService` | 新增 `PurchaseReceiptApprovalHttpTests`，經真實 JWT、角色與 `/api/v1/sys/approvals` 端點驗收 | 匿名／無權／他公司、自批、駁回、重複決定、竄改與物料停用全部以 HTTP＋SQL 雙斷言；實作一次通過，無服務變更 |
 | 物料停用後核准是否被拒未有來源單據測試 | 015a 只驗 INV 缺追蹤／位置 | 同上測試停用物料後核准 | 確認 MD 守衛 `MD.ITEM.INACTIVE` 經 SYS 端點回 422 且 SYS 仍 Pending |
 | 兩個測試類各自複製 ApiFactory／登入／授權輔助方法 | 既有 HTTP 測試慣例（PurchaseOrderSubmitHttpTests） | 未抽共用（跨多檔重構超出本單元，風險高於收益） | 記錄為後續可選重構，不影響正確性 |
+
+## 2026-12-16T04:25:26+08:00 WU-INV-018 拆卸表單 QA 檢查點
+
+| 問題 | 原因 | 修改 | 效果 |
+|---|---|---|---|
+| 建立與編輯拆卸單保存失敗只有頁首總錯誤 | 表單只用 `validDisassemblyDraft` 判斷，不把缺欄與無效十進位映射回欄位 | 先補 INV-DIS-017 失敗 E2E，再加必填標示、欄旁三語原因、首錯聚焦及零寫入守衛 | 5.13／5.14 驗證畫面可指出日期、物料、倉庫、數量與權重；拆卸 E2E 20/20 |
+| 權重錯誤文字與移除按鈕擠在同一行 | 原權重 label 沒有欄位布局 | label 改為 grid 並重截亮暗畫面 | 錯誤與按鈕分行、暗色仍可讀 |
