@@ -1,5 +1,7 @@
 # 進度總覽
 
+- 2026-12-15T23:35:52+08:00 WU-BI-SD-GROUPBY-P1 完成於 `feature/fi-purchase-payment-draft`：上一輪的兩項未提交診斷碼已還原。受權 PUR submit 卡住的根因為 SYS 審批服務建構時急切解析所有結果處理器，與供應商查詢形成回依賴；改在最終審批決策時解析，PUR／FI 原停住的 HTTP 案各 1/1 通過。Debug 整合建置 0 警告／錯誤，記憶體守衛 PASS 12.228／12.219／12.217 GiB；後端全量 4958/4959，原七個 SD GROUP BY 失敗及 BI-SD-EXP-012 均通過。唯一失敗是既有 deferred `FI_STMT_024`，測試資料在 `FiStatementStoreTests.cs:88` 違反「已過帳收款起始全額未核銷」約束，未達 2,205 行驗證。依 deferred 規則不單獨挑驗；全量未全過，分支不合併 main。下一輪按收窄表次序 7 開始 WU-INV-018。
+
 - 2026-12-15T19:10:36+08:00 WU-BI-SD-GROUPBY-P1 第二次診斷檢查點，仍 IN_PROGRESS（第一期次序 6，feature 分支）：SQL 資源守衛 PASS（12.770／12.761／12.750 GiB），非 deferred BI/SD 六案合跑 6/6。後端全量 Shared／DocGen／Architecture 通過；整合主機 verbose 顯示 PUR UnprocessableSubmitsAreWholeOrderAndCarryExtensions 與 FI ZeroStepFlowPostsDuringSubmitAndPostingFailureRollsBackTheSubmission 超過 50 秒。PUR 案單跑亦停在首個受權 submit POST 超過兩分鐘；臨時標記確認使用者、授權、主檔、請購、草稿皆建好，SQL DMV 無執行中請求。已移除標記，未修產品碼，未宣稱全量通過。下一輪沿授權後至 controller action 的路由／模型繫結／DI 邊界定位並修復，再跑兩案與全量。019／022、FI_STMT_024 維持 deferred，未合併 main。
 
 - 2026-12-15T18:48:38+08:00 WU-BI-SD-GROUPBY-P1 檢查點，仍 IN_PROGRESS（第一期次序 6，feature 分支）：以 `BI_SD_PERF_021` 真實 SQL 重現 `currency` 不在 GROUP BY 的錯誤，將輸出改為同分組的 BIN2 表達式；保存集合三視圖 021、大小寫幣別 023、凍結續頁 014、Posted 來源 002 定向各 1/1 通過。BI-SD-EXP-012 已併入真實 HTTP 009，驗商品／客戶匯總各兩行、EUR 44／USD 33、後提交不入集合、列數與權限，1/1 通過；Shared／DocGen／Architecture 全通過。SQL 資源守衛 PASS，後端全量整合主機約三分鐘無輸出且 CPU 不增、SQL DMV 無執行中請求，已中止，未宣稱全量或七案全數通過。高量 019／022 與 FI_STMT_024 仍按既有 deferred 處理，不單獨挑驗；未合併 main。下一輪先定位全量停點並做非 deferred 回歸。
