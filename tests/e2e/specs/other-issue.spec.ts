@@ -313,17 +313,47 @@ test('INV-SEL-005 issue selection is readable in light and dark modes', async ({
 });
 
 test('INV-ISS-004 keeps the draft after insufficient stock on submit', async ({ page, pageErrors }) => {
-  pageErrors.allow(/Failed to load resource: the server responded with a status of 422/);
+  pageErrors.allow(/Failed to load resource: the server responded with a status of (409|422)/);
+  let submitStatus: 409 | 422 = 422;
+  let deleteStatus: 409 | 422 = 409;
+  let deleteAttempts = 0;
   await page.route('**/api/v1/inv/other-issues**', route => {
     const request = route.request();
     if (request.method() === 'POST' && new URL(request.url()).pathname.endsWith('/submit')) {
-      return route.fulfill({ status: 422, json: { errorCode: 'INV.STOCK.INSUFFICIENT' } });
+      return route.fulfill({ status: submitStatus, json: { errorCode: submitStatus === 422 ? 'INV.STOCK.INSUFFICIENT' : 'COMMON.CONCURRENCY.CONFLICT' } });
     }
+    if (request.method() === 'DELETE') { deleteAttempts++; return route.fulfill({ status: deleteStatus, json: {
+      errorCode: deleteStatus === 409 ? 'COMMON.CONCURRENCY.CONFLICT' : 'INV.OTHER_ISSUE.NOT_DRAFT' } }); }
     return route.fulfill({ json: { items: [row], totalCount: 1 } });
   });
   await page.goto('/inv/other-issues');
-  await page.getByTestId('inv-issue-row-7').getByRole('button', { name: '送審' }).click();
-  await expect(page.getByText('庫存不足。')).toBeVisible();
-  await expect(page.getByTestId('inv-issue-row-7')).toContainText('草稿');
-  await expect(page.getByTestId('inv-issue-row-7').getByRole('button', { name: '送審' })).toBeEnabled();
+  await chooseLanguage(page, 'en');
+  await page.getByTestId('inv-issue-row-7').getByRole('button', { name: 'Submit' }).click();
+  await expect(page.locator('nz-alert')).toContainText('Insufficient stock');
+  await expect(page.getByTestId('inv-issue-row-7')).toContainText('Draft');
+  await expect(page.getByTestId('inv-issue-row-7').getByRole('button', { name: 'Submit' })).toBeEnabled();
+  for (const theme of ['light', 'dark'] as const) {
+    await chooseTheme(page, theme);
+    await page.screenshot({ path: resolve(qaScreenshots, `5.6-submit422-${theme}-en.png`), fullPage: true, animations: 'disabled' });
+  }
+  submitStatus = 409;
+  await page.getByTestId('inv-issue-row-7').getByRole('button', { name: 'Submit' }).click();
+  await expect(page.locator('nz-alert')).toContainText('Someone else changed this record');
+  for (const theme of ['dark', 'light'] as const) {
+    await chooseTheme(page, theme);
+    await page.screenshot({ path: resolve(qaScreenshots, `5.6-submit409-${theme}-en.png`), fullPage: true, animations: 'disabled' });
+  }
+  for (const status of [409, 422] as const) {
+    deleteStatus = status;
+    await page.getByTestId('inv-issue-row-7').getByRole('button', { name: 'Delete' }).click();
+    await page.getByRole('button', { name: 'Delete', exact: true }).last().click();
+    await expect.poll(() => deleteAttempts).toBe(status === 409 ? 1 : 2);
+    await expect(page.locator('nz-alert')).toContainText(status === 409
+      ? 'Someone else changed this record' : 'This issue can no longer be changed as a draft');
+    await expect(page.getByTestId('inv-issue-row-7')).toContainText('Draft');
+    for (const theme of ['light', 'dark'] as const) {
+      await chooseTheme(page, theme);
+      await page.screenshot({ path: resolve(qaScreenshots, `5.6-delete${status}-${theme}-en.png`), fullPage: true, animations: 'disabled' });
+    }
+  }
 });
