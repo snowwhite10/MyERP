@@ -45,7 +45,7 @@ test('INV-REC-017 rejects an invalid edit before PUT and preserves the saved lin
     const path = new URL(route.request().url()).pathname;
     if (route.request().method() !== 'GET') writes++;
     if (path.endsWith('/saved-references')) return route.fulfill({ json: {
-      items: [{ id: 3, code: 'ITEM', name: 'Bolt' }], warehouses: [{ id: 4, code: 'WH', name: 'Main' }], locations: [] } });
+      items: [{ id: 3, code: 'ITEM', name: 'Bolt', isActive: true }], warehouses: [{ id: 4, code: 'WH', name: 'Main', isActive: true }], locations: [] } });
     if (path.endsWith('/7')) return route.fulfill({ json: { ...row, lines: [
       { id: 9, lineNo: 1, itemId: 3, warehouseId: 4, locationId: null, quantity: 1, unitCost: 2, amount: 2, tracking: [] }] } });
     return route.fulfill({ json: { items: [row], totalCount: 1 } });
@@ -53,6 +53,14 @@ test('INV-REC-017 rejects an invalid edit before PUT and preserves the saved lin
   await page.goto('/inv/other-receipts/7/edit');
   const quantity = page.getByTestId('inv-receipt-line-0').getByRole('textbox', { name: '數量' });
   await expect(quantity).toHaveValue('1');
+  await chooseLanguage(page, 'en');
+  await expect(page.getByTestId('inv-receipt-line-0')).toContainText('ITEM · Bolt');
+  await expect(page.getByTestId('inv-receipt-line-0')).toContainText('WH · Main');
+  await page.screenshot({ path: resolve(qaScreenshots, '5.4-normal-light-en.png'), fullPage: true, animations: 'disabled' });
+  await chooseTheme(page, 'dark');
+  await page.screenshot({ path: resolve(qaScreenshots, '5.4-normal-dark-en.png'), fullPage: true, animations: 'disabled' });
+  await chooseTheme(page, 'light');
+  await chooseLanguage(page, 'zh-Hant');
   await quantity.fill('0');
   await page.getByTestId('inv-receipt-save').click();
   await expect(page.getByTestId('inv-receipt-quantity-error')).toContainText('數量須為正數');
