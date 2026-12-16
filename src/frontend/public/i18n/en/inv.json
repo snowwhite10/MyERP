@@ -56,7 +56,7 @@
     "all": "All", "draft": "Draft", "pending": "Pending approval", "rejected": "Rejected", "posted": "Posted",
     "invalid": "Enter a date and at least one valid line. Quantity and unit cost allow up to six decimal places.",
     "validation": { "dateRequired": "Enter a business date.", "itemRequired": "Select an item.", "warehouseRequired": "Select a warehouse.", "quantityInvalid": "Quantity must be positive with at most six decimal places.", "unitCostInvalid": "Unit cost cannot be negative and allows at most six decimal places." },
-    "empty": "No receipts", "loading": "Loading", "back": "Back to receipts", "confirmDelete": "Delete this draft?"
+    "empty": "No receipts yet.", "noResults": "No receipts match these filters.", "loadFailed": "Could not load receipts. Try again.", "invalidDates": "The end date cannot be before the start date.", "exportBusy": "An export is in progress. Please wait.", "close": "Close details", "loading": "Loading", "back": "Back to receipts", "confirmDelete": "Delete this draft?"
   },
   "issue": {
     "title": "Other issues", "new": "New issue", "edit": "Edit issue", "number": "Document no.",

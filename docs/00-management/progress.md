@@ -1,5 +1,7 @@
 # 進度總覽
 
+- 2026-12-16T18:26:32+08:00 WU-INV-018 其他入庫 5.3 QA 檢查點，仍 IN_PROGRESS（第一期次序 7，`feature/fi-purchase-payment-draft`）：列表空／無結果／讀取失敗分開提示，500 顯示 traceId 並清舊列與詳情，日期倒置有欄旁三語錯誤與聚焦，篩選欄可見標籤、關閉按鈕可讀名稱。13 張正常三語、亮暗、唯讀、空／無結果、日期驗證及 500 圖逐張檢視；累計 129/202，73 張待審、11 個介面無圖。前端 production 建置及入庫模擬 E2E 9/9 通過。下輪續 5.5–5.7，補 5.2–5.4 剩餘錯誤／權限／未存離開；真實 API／SQL 同資料、預設埠 smoke、DocGen 33 FI／BI Error 未結，不 tag、不合併 main，FI_STMT_024 維持 deferred。
+
 - 2026-12-16T04:52:50+08:00 WU-INV-018 其他入庫 5.2／5.4 QA 檢查點，仍 IN_PROGRESS（第一期次序 7，`feature/fi-purchase-payment-draft`）：`INV-REC-017` 先紅後綠修建立／編輯表單的日期、物料、倉庫、數量與單價必填／欄旁三語原因及首錯聚焦；無效建立／編輯零 POST／PUT。入庫模擬 E2E 9/9、前端單元 1716/1716；九張正常三語、亮暗驗證及停用引用圖逐張檢視，累計 116/189，尚有 73 張待審、12 個介面無圖。下輪續 5.3、5.5–5.7，補 5.2／5.4 錯誤／權限與未存離開狀態。真實 API／SQL 同資料、預設埠 smoke、DocGen 33 FI／BI Error 未結；不 tag、不合併 main，FI_STMT_024 維持 deferred。
 
 - 2026-12-16T04:42:10+08:00 WU-INV-018 庫存查詢 5.1 QA 檢查點，仍 IN_PROGRESS（第一期次序 7，`feature/fi-purchase-payment-draft`）：`INV-QRY-QA-001～003` 對照需求／業務規則與 20.2 情境，截圖先紅後綠修零資料與篩選無結果混淆、500（含 MD 參照）缺 traceId／舊資料殘留、倒置日期缺欄旁錯誤與焦點；14 張亮暗三語圖逐張檢視，累計 107/180，另有 73 張待審、14 個介面無圖。定向 QA 4/4、既有查詢 6/6、前端單元 1716/1716、E2E typecheck 通過。URL 深連結 P3 已列 backlog；真實 API／SQL 同資料、預設埠 smoke、DocGen FI／BI 33 Error 未結，不 tag、不合併 main。下一輪續 5.2–5.7 截圖與 QA，FI_STMT_024 維持 deferred。

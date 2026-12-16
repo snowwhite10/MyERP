@@ -77,6 +77,15 @@ test('INV-REC-006 creates a draft from MD selections and submits the saved row',
   });
   await page.goto('/inv/other-receipts');
   await expect(page.getByTestId('inv-receipt-row-7')).toBeVisible();
+  await mkdir(qaScreenshots, { recursive: true });
+  await page.screenshot({ path: resolve(qaScreenshots, '5.3-normal-light-zh-Hant.png'), fullPage: true });
+  await chooseLanguage(page, 'zh-Hans');
+  await page.screenshot({ path: resolve(qaScreenshots, '5.3-normal-light-zh-Hans.png'), fullPage: true });
+  await chooseLanguage(page, 'en');
+  await page.screenshot({ path: resolve(qaScreenshots, '5.3-normal-light-en.png'), fullPage: true });
+  await chooseLanguage(page, 'zh-Hant');
+  await chooseTheme(page, 'dark');
+  await page.screenshot({ path: resolve(qaScreenshots, '5.3-normal-dark-zh-Hant.png'), fullPage: true });
   await page.getByTestId('inv-receipt-new').click();
   await page.getByTestId('inv-receipt-date').fill('2026-10-13');
   const line = page.getByTestId('inv-receipt-line-0');
@@ -109,6 +118,7 @@ test.describe('INV-REC-006 read only access', () => {
     await page.route('**/api/v1/inv/other-receipts**', route => route.fulfill({ json: { items: [row], totalCount: 1 } }));
     await page.goto('/inv/other-receipts');
     await expect(page.getByTestId('inv-receipt-row-7')).toBeVisible();
+    await page.screenshot({ path: resolve(qaScreenshots, '5.3-view-only-light-zh-Hant.png'), fullPage: true });
     await expect(page.getByTestId('inv-receipt-new')).toHaveCount(0);
     await expect(page.getByTestId('inv-receipt-row-7').getByRole('button', { name: '送審' })).toHaveCount(0);
     await page.goto('/inv/other-receipts/new');
@@ -153,10 +163,17 @@ test('INV-REC-006 edits a rejected receipt and exports the filtered register', a
   await expect.poll(() => updated).toMatchObject({ version: 4, lines: [{ quantity: '3', itemId: 3, warehouseId: 4 }] });
 });
 
-test('INV-REC-006 keeps labels readable in three languages and dark mode', async ({ page }) => {
-  await page.route('**/api/v1/inv/other-receipts**', route => route.fulfill({ json: { items: [], totalCount: 0 } }));
+test('INV-REC-006 keeps labels readable in three languages and dark mode', async ({ page, pageErrors }) => {
+  pageErrors.allow(/Failed to load resource: the server responded with a status of 500/);
+  pageErrors.allowApi5xx(/\/api\/v1\/inv\/other-receipts(?:\?.*)?$/, 500);
+  let fail = false;
+  await page.route('**/api/v1/inv/other-receipts**', route => fail
+    ? route.fulfill({ status: 500, json: { errorCode: 'COMMON.SERVER_ERROR', traceId: 'REC-QA-500' } })
+    : route.fulfill({ json: { items: [], totalCount: 0 } }));
   await page.goto('/inv/other-receipts');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('其他入庫');
+  await expect(page.getByTestId('inv-receipt-table')).toContainText('尚無入庫單');
+  await page.screenshot({ path: resolve(qaScreenshots, '5.3-empty-light-zh-Hant.png'), fullPage: true });
   await chooseLanguage(page, 'en');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Other receipts');
   await chooseLanguage(page, 'zh-Hans');
@@ -164,6 +181,30 @@ test('INV-REC-006 keeps labels readable in three languages and dark mode', async
   await chooseTheme(page, 'dark');
   await expect(page.locator('link#erp-theme-dark')).toHaveAttribute('href', 'theme-dark.css');
   await expect(page.getByTestId('inv-receipt-table')).toBeVisible();
+  await chooseLanguage(page, 'zh-Hant');
+  await page.screenshot({ path: resolve(qaScreenshots, '5.3-empty-dark-zh-Hant.png'), fullPage: true });
+  fail = true;
+  await page.getByRole('button', { name: '搜尋' }).click();
+  await expect(page.getByTestId('inv-receipt-table')).toContainText('讀取入庫單失敗');
+  await expect(page.locator('nz-alert')).toContainText('REC-QA-500');
+  await page.screenshot({ path: resolve(qaScreenshots, '5.3-error500-dark-zh-Hant.png'), fullPage: true });
+  await chooseTheme(page, 'light');
+  await page.screenshot({ path: resolve(qaScreenshots, '5.3-error500-light-zh-Hant.png'), fullPage: true });
+  fail = false;
+  await page.getByTestId('inv-receipt-search').fill('missing');
+  await page.getByRole('button', { name: '搜尋' }).click();
+  await expect(page.getByTestId('inv-receipt-table')).toContainText('沒有符合篩選條件的入庫單');
+  await page.screenshot({ path: resolve(qaScreenshots, '5.3-no-results-light-zh-Hant.png'), fullPage: true });
+  await chooseTheme(page, 'dark');
+  await page.screenshot({ path: resolve(qaScreenshots, '5.3-no-results-dark-zh-Hant.png'), fullPage: true });
+  await page.getByLabel('起日').fill('2026-10-14');
+  await page.getByLabel('迄日').fill('2026-10-13');
+  await page.getByRole('button', { name: '搜尋' }).click();
+  await expect(page.locator('#inv-receipt-date-error')).toContainText('迄日不可早於起日');
+  await expect(page.getByLabel('迄日')).toBeFocused();
+  await page.screenshot({ path: resolve(qaScreenshots, '5.3-validation-dark-zh-Hant.png'), fullPage: true });
+  await chooseTheme(page, 'light');
+  await page.screenshot({ path: resolve(qaScreenshots, '5.3-validation-light-zh-Hant.png'), fullPage: true });
 });
 
 test('INV-SEL-004 cancel and Esc keep the receipt draft unchanged', async ({ page }) => {
