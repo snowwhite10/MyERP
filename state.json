@@ -426,7 +426,7 @@
                              "name":  "feature/fi-purchase-payment-draft",
                              "reason":  "第一期衝刺次序 5 的 FI 付款原子審批過帳與次序 6 的 BI/SD GROUP BY 修復已在 feature 分支；全量唯一失敗為 deferred FI_STMT_024，故尚未合併 main",
                              "remaining":  "按第一期次序 7 進行 INV／PUR／SD 模組收尾；FI_STMT_024 維持 deferred，FI 模組收尾或人手指定時補修測試資料並跑全量；全量通過後才合併 main。FI-003e3c 與 BI-001a15c 依後續 backlog 接手。",
-                             "commit":  "c26ac794"
+                             "commit":  "e6c9187e"
                          },
                          {
                              "name":  "feature/p0-e2e-menu-click",
@@ -438,6 +438,6 @@
                      "rounds":  0,
                      "consecutiveRoundsWithoutIdea":  0
                  },
-    "lastSuccessfulPush":  "2026-12-17T05:05:07+08:00",
-    "updatedAt":  "2026-12-17T05:08:59+08:00"
+    "lastSuccessfulPush":  "2026-12-17T05:10:04+08:00",
+    "updatedAt":  "2026-12-17T05:10:04+08:00"
 }
