@@ -149,7 +149,11 @@ test.describe('INV-REC-006 read only access', () => {
   });
 });
 
-test('INV-REC-006 edits a rejected receipt and exports the filtered register', async ({ page }) => {
+test('INV-REC-006 edits a rejected receipt and exports the filtered register', async ({ page, pageErrors }) => {
+  test.setTimeout(60_000);
+  pageErrors.allow(/Failed to load resource: the server responded with a status of (409|422|500)/);
+  pageErrors.allow(/Failed to load resource: net::ERR_TIMED_OUT/);
+  pageErrors.allowApi5xx(/\/api\/v1\/inv\/other-receipts\/7$/, 500);
   await page.addInitScript(() => { window.print = () => sessionStorage.setItem('receipt-printed', 'yes'); });
   await page.route('**/api/v1/md/items?**', route => route.fulfill({ json: { items: [
     { id: 3, code: 'ITEM', name: 'Bolt', isActive: true }], totalCount: 1 } }));
@@ -157,11 +161,19 @@ test('INV-REC-006 edits a rejected receipt and exports the filtered register', a
     { id: 4, code: 'WH', name: 'Main', isActive: true }], totalCount: 1 } }));
   await page.route('**/api/v1/md/warehouses/4/locations?**', route => route.fulfill({ json: { items: [], totalCount: 0 } }));
   let updated: Record<string, unknown> | null = null;
+  let saveError: 409 | 422 | 500 | null = null;
+  let saveTimeout = false;
   const rejected = { ...row, status: 'Rejected', version: 4 };
   await page.route('**/api/v1/inv/other-receipts**', route => {
     const request = route.request(); const path = new URL(request.url()).pathname;
     if (path.endsWith('/saved-references')) return route.fulfill({ json: { items: [{ id: 3, code: 'ITEM', name: 'Bolt', trackingMode: 'None', isActive: false }], warehouses: [{ id: 4, code: 'WH', name: 'Main', isActive: false }], locations: [] } });
-    if (request.method() === 'PUT') { updated = request.postDataJSON() as Record<string, unknown>;
+    if (request.method() === 'PUT') {
+      if (saveTimeout) return route.abort('timedout');
+      if (saveError) return route.fulfill({ status: saveError, json: {
+        errorCode: saveError === 409 ? 'COMMON.CONCURRENCY.CONFLICT' : saveError === 422 ? 'INV.OTHER_RECEIPT.NOT_DRAFT' : 'COMMON.SERVER_ERROR',
+        ...(saveError === 500 ? { traceId: 'REC-FORM-QA-500' } : {}),
+      } });
+      updated = request.postDataJSON() as Record<string, unknown>;
       return route.fulfill({ json: { ...rejected, status: 'Draft', version: 5, lines: [] } }); }
     if (path.endsWith('/7')) return route.fulfill({ json: { ...rejected,
       lines: [{ id: 9, lineNo: 1, itemId: 3, warehouseId: 4, locationId: null, quantity: 1, unitCost: 2, amount: 2 }] } });
@@ -184,6 +196,29 @@ test('INV-REC-006 edits a rejected receipt and exports the filtered register', a
   await expect(quantity).toHaveValue('3');
   await page.getByTestId('inv-receipt-save').click();
   await expect.poll(() => updated).toMatchObject({ version: 4, lines: [{ quantity: '3', itemId: 3, warehouseId: 4 }] });
+  await page.getByTestId('inv-receipt-row-7').getByRole('link', { name: '編輯入庫單' }).click();
+  await chooseLanguage(page, 'en');
+  for (const status of [409, 422, 500] as const) {
+    saveError = status;
+    for (const theme of ['light', 'dark'] as const) {
+      await chooseTheme(page, theme);
+      await page.getByTestId('inv-receipt-line-0').getByRole('textbox', { name: 'Quantity' }).fill('3');
+      await page.getByTestId('inv-receipt-save').click();
+      await expect(page.getByTestId('inv-receipt-error')).toBeVisible();
+      if (status === 500) await expect(page.getByTestId('inv-receipt-error')).toContainText('REC-FORM-QA-500');
+      await expect(page.getByTestId('inv-receipt-line-0').getByRole('textbox', { name: 'Quantity' })).toHaveValue('3');
+      await page.screenshot({ path: resolve(qaScreenshots, `5.4-error${status}-${theme}-en.png`), fullPage: true, animations: 'disabled' });
+    }
+  }
+  saveError = null;
+  saveTimeout = true;
+  for (const theme of ['light', 'dark'] as const) {
+    await chooseTheme(page, theme);
+    await page.getByTestId('inv-receipt-save').click();
+    await expect(page.getByTestId('inv-receipt-error')).toContainText('Please check your network and try again.');
+    await expect(page.getByTestId('inv-receipt-line-0').getByRole('textbox', { name: 'Quantity' })).toHaveValue('3');
+    await page.screenshot({ path: resolve(qaScreenshots, `5.4-timeout-${theme}-en.png`), fullPage: true, animations: 'disabled' });
+  }
 });
 
 test('INV-REC-006 keeps labels readable in three languages and dark mode', async ({ page, pageErrors }) => {
