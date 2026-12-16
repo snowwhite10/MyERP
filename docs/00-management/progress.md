@@ -1,5 +1,7 @@
 # 進度總覽
 
+- 2026-12-17T00:26:43+08:00 WU-INV-018 共用選擇框 5.20 QA 檢查點，仍 IN_PROGRESS（第一期次序 7，`feature/fi-purchase-payment-draft`）：補英文亮暗 12 張空結果、500、網絡逾時、選取、取消及確認截圖，逐張目視，累計 228/280、尚餘 52 張與 8 個無圖介面。發現搜尋無結果及載入失敗都寫「No data」，共用選擇框改為三語分別說明；500 traceId、逾時原因及取消不改父草稿、確認才更新欄位已核。既有定向 Playwright 2/2（含 production build）通過。下輪先續 5.2／5.4 保存錯誤與權限、5.3 送審／刪除結果；真實 API／SQL 同資料、011c、預設埠 smoke、DocGen 33 FI／BI Error 未結，不 tag、不合併 main；FI_STMT_024 維持 deferred。
+
 - 2026-12-17T00:17:26+08:00 WU-INV-018 共用選擇框 5.20 QA 檢查點，仍 IN_PROGRESS（第一期次序 7，`feature/fi-purchase-payment-draft`）：既有 22 張截圖逐張目視，其中先前已審 1 張，累計 216/268、尚餘 52 張與 8 個無圖介面。18 張真彈窗正常畫面亮暗三語可讀；4 張停用物料錯誤其實是父表單，選擇框空結果、500／逾時、選取後確認及取消仍缺畫面證據。前端 production build 成功；搜尋框 `name`／`autocomplete` P3 排第二期。下輪先補 5.20 缺失的英文亮暗狀態，再續 5.2–5.4 保存錯誤／權限、5.3 操作結果。真實 API／SQL 同資料、011c、預設埠 smoke、DocGen 33 FI／BI Error 未結，不 tag、不合併 main；FI_STMT_024 維持 deferred。
 
 - 2026-12-17T00:12:46+08:00 WU-INV-018 其他入庫 5.2／5.4 未存離開 QA 檢查點，仍 IN_PROGRESS（第一期次序 7，`feature/fi-purchase-payment-draft`）：共用離開守衛接入建立／編輯，保存失敗保留草稿，表單 500 可顯示 traceId；既有 E2E 夾具修正後定向 2/2（含 production 建置）。英文亮暗四圖逐張目視，累計 195/268，73 張待審、8 介面無圖。下輪續 5.2–5.4 的 409／422／500／網絡與唯讀權限、5.3 操作結果，再續其他未截圖介面。真實 API／SQL 同資料、011c、預設埠 smoke、DocGen 33 FI／BI Error 未結，不 tag、不合併 main；FI_STMT_024 維持 deferred。

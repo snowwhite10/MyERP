@@ -97,6 +97,8 @@ WU-INV-020d 只定義供 SCM 使用的內部唯讀 Application 契約，無新�
 
 BlueWhale 4.4.1.5.20 的介面名固定為 `Select Data Interface`；MyERP 以共用彈窗在 INV 建立／編輯頁呈現物料、倉庫、儲位三種模式，不建立獨立導航路由。開啟按鈕由所在表單 CREATE／EDIT 權限保護，選項查詢亦由 INV 表單權限保護。彈窗沿用 `erp-select-dialog` 的搜尋、伺服器分頁、確認與取消；三語及暗色用共用 token。實際選擇只更新草稿，保存仍由服務端驗證。既有停用引用需在表單顯示但不進入新選項。
 
+WU-INV-018 QA 補充：選擇框分別提示沒有可選資料、搜尋無結果及載入失敗；失敗不顯示舊選項，500 顯示 traceId。選取後取消不改父表單，確認後才套用草稿。
+
 | Interface No. | Interface | Route | Related REQ_F | Access |
 |---|---|---|---|---|
 | 5.20 | Select Data Interface | INV 單據建立／編輯頁的彈窗 | REQ_F4115.20.1, REQ_F4115.20.2, REQ_F4115.20.3 | 所在單據 CREATE／EDIT；選項 API 同權限 |

@@ -50,7 +50,10 @@
   "select": {
     "select": "选择",
     "selectedCount": "已选 {{count}} 条",
-    "searchPlaceholder": "输入代码或名称搜索"
+    "searchPlaceholder": "输入代码或名称搜索",
+    "empty": "目前没有可选项目。",
+    "noResults": "找不到符合搜索的项目，请改用其他代码或名称。",
+    "loadFailed": "无法加载选项，请重新搜索。"
   },
   "document": {
     "back": "返回列表",
