@@ -55,6 +55,7 @@
     "delete": "刪除", "print": "列印", "export": "匯出供 Excel 使用", "search": "搜尋", "from": "起日", "to": "迄日",
     "all": "全部", "draft": "草稿", "pending": "待審", "rejected": "已駁回", "posted": "已過帳",
     "invalid": "請填日期及至少一筆有效明細；數量與單價最多六位小數。",
+    "validation": { "dateRequired": "請填寫業務日期。", "itemRequired": "請選擇物料。", "warehouseRequired": "請選擇倉庫。", "quantityInvalid": "數量須大於 0，且最多六位小數。", "unitCostInvalid": "估算單價須為非負數，且最多六位小數。" },
     "validation": { "dateRequired": "請填業務日期。", "itemRequired": "請選擇物料。", "warehouseRequired": "請選擇倉庫。", "quantityInvalid": "數量須為正數，且最多六位小數。", "unitCostInvalid": "單價不可為負數，且最多六位小數。" },
     "empty": "尚無入庫單。", "noResults": "沒有符合篩選條件的入庫單。", "loadFailed": "讀取入庫單失敗，請重試。", "invalidDates": "迄日不可早於起日。", "exportBusy": "匯出進行中，請稍候。", "close": "關閉詳情", "loading": "載入中", "back": "返回入庫列表", "confirmDelete": "刪除此草稿？"
   },

@@ -287,20 +287,20 @@ MyERP 介面次序固定為 4.4.1.5.2 建立、5.3 查看、5.4 編輯；BlueWha
 
 | Requirement ID | Item | Description | Purpose | Format | Valid Range | Related I/O | Author | Related REQ_F |
 |---|---|---|---|---|---|---|---|---|
-| REQ_IO_A5.5.1 | Business Date (Date Picker) | Issue business date. | Set posting date. | Date | Valid business date | None | Developer | REQ_F4115.3.2 |
+| REQ_IO_A5.5.1 | Business Date (Date Picker) | Required issue business date; an invalid save shows a field-level reason and focuses the first invalid control. | Set posting date. | Date | Valid business date | None | Developer | REQ_F4115.3.2 |
 | REQ_IO_A5.5.2 | Warehouse (Dropdown) | Select company warehouse. | Identify source warehouse. | ID | Active warehouse | None | Developer | REQ_F4115.3.2 |
 | REQ_IO_A5.5.3 | Item (Dropdown) | Select company item. | Identify stock. | ID | Active item | None | Developer | REQ_F4115.3.2 |
 | REQ_IO_A5.5.4 | Location (Dropdown) | Select source location when required. | Identify stock bin. | ID | Active location | REQ_IO_A5.5.2 | Developer | REQ_F4115.3.2 |
 | REQ_IO_A5.5.5 | Quantity (Input) | Enter basic-unit issue quantity. | Decrease stock after approval. | Decimal (19,6) | > 0 | REQ_IO_A5.5.3 | Developer | REQ_F4115.3.2 |
 | REQ_IO_A5.5.6 | Estimated Unit Cost (Input) | Enter non-negative approval estimate. | Calculate approval threshold. | Decimal (19,6) | >= 0 | REQ_IO_A5.5.3 | Developer | REQ_F4115.3.2 |
-| REQ_IO_A5.5.7 | Save Draft (Button) | Save without posting stock. | Create issue draft. | Button | Authorized | REQ_IO_A5.5.1 | Developer | REQ_F4115.3.2 |
+| REQ_IO_A5.5.7 | Save Draft (Button) | Save without posting stock; invalid values stay on the form, and unsaved navigation requires confirmation. | Create issue draft. | Button | Authorized | REQ_IO_A5.5.1 | Developer | REQ_F4115.3.2 |
 | REQ_IO_A5.6.1 | Issue List (Table) | Company-scoped paged issues. | View records. | Table | Current company | None | Developer | REQ_F4115.3.1 |
 | REQ_IO_A5.6.2 | Submit (Button) | Submit draft to SYS. | Start approval. | Button | Draft only | REQ_IO_A5.6.1 | Developer | REQ_F4115.3.4 |
 | REQ_IO_A5.6.3 | Print (Button) | Print saved issue. | Produce document copy. | Button | Authorized | REQ_IO_A5.6.1 | Developer | REQ_F4115.3.1 |
 | REQ_IO_A5.6.4 | Export (Button) | Export filtered issues. | Share issue register. | Button | Authorized | REQ_IO_A5.6.1 | Developer | REQ_F4115.3.1 |
 | REQ_IO_A5.6.5 | Delete (Button) | Soft-delete draft. | Withdraw unused issue. | Button | Draft only | REQ_IO_A5.6.1 | Developer | REQ_F4115.3.6 |
 | REQ_IO_A5.7.1 | Issue Lines (Table) | Replace all draft lines. | Revise item and quantity. | Table | Draft or rejected | REQ_IO_A5.5.3 | Developer | REQ_F4115.3.3 |
-| REQ_IO_A5.7.2 | Save Changes (Button) | Save with version check. | Prevent lost updates. | Button | Draft or rejected | REQ_IO_A5.7.1 | Developer | REQ_F4115.3.3 |
+| REQ_IO_A5.7.2 | Save Changes (Button) | Save with version check; invalid values stay on the form, and unsaved navigation requires confirmation. | Prevent lost updates. | Button | Draft or rejected | REQ_IO_A5.7.1 | Developer | REQ_F4115.3.3 |
 
 WU-INV-018 的 5.6 QA：未篩選零資料、篩選無結果與讀取失敗分別提示；列表 500 顯示 traceId 並清除舊列及詳情。日期倒置在迄日欄旁顯示原因、聚焦並停止查詢。搜尋、起日、迄日及狀態有可見標籤，詳情關閉按鈕有可讀名稱。其餘提交、刪除、詳情及網絡錯誤狀態仍待 QA。
 
