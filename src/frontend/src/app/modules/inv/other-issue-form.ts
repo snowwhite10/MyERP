@@ -11,6 +11,7 @@ import { OtherIssueService, IssueDraft, IssueLineDraft, validIssueLine } from '.
 import { TrackingInput } from './tracking-input';
 import { duplicateSerialAcrossLines, trackingError } from './tracking';
 import { HasUnsavedChanges } from '../../shared/document-page/unsaved-changes.guard';
+import { apiErrorTraceId } from '../../core/http/api-error';
 
 const blankLine = (): IssueLineDraft => ({ itemId: null, warehouseId: null, locationId: null, quantity: '', unitCost: '0' });
 
@@ -21,7 +22,8 @@ const blankLine = (): IssueLineDraft => ({ itemId: null, warehouseId: null, loca
   template: `
     <section class="issue-form"><header><h1>{{ (id ? 'inv.issue.edit' : 'inv.issue.new') | translate }}</h1>
       <a routerLink="/inv/other-issues">{{ 'inv.issue.back' | translate }}</a></header>
-      @if (error()) { <nz-alert nzType="error" nzShowIcon data-testid="inv-issue-error" [nzMessage]="error()! | translate" /> }
+      @if (error()) { <nz-alert nzType="error" nzShowIcon data-testid="inv-issue-error" [nzMessage]="error()! | translate"
+        [nzDescription]="errorTraceId() ? 'Trace ID: ' + errorTraceId() : null" /> }
       <div class="head"><label>{{ 'inv.issue.date' | translate }} * <input nz-input type="date" [(ngModel)]="draft.businessDate" (ngModelChange)="onDraftChanged()" required [attr.aria-invalid]="fieldError('date') ? 'true' : null" data-testid="inv-issue-date" />
         @if (fieldError('date')) { <span class="field-error" role="alert">{{ fieldError('date')! | translate }}</span> }</label>
         <label>{{ 'inv.issue.remark' | translate }} <input nz-input [(ngModel)]="draft.remark" (ngModelChange)="onDraftChanged()" maxlength="500" data-testid="inv-issue-remark" /></label></div>
@@ -59,6 +61,7 @@ export class OtherIssueForm implements HasUnsavedChanges {
   private readonly host = inject(ElementRef<HTMLElement>);
   readonly id = Number(this.route.snapshot.paramMap.get('id')) || null;
   readonly error = signal<string | null>(null); readonly saving = signal(false);
+  readonly errorTraceId = signal<string | null>(null);
   readonly fieldErrors = signal<Record<string, string>>({});
   readonly items = signal<InventoryOption[]>([]); readonly warehouses = signal<InventoryOption[]>([]);
   readonly locations = signal<InventoryOption[]>([]);
@@ -104,7 +107,7 @@ export class OtherIssueForm implements HasUnsavedChanges {
   removeLine(index: number): void { this.draft.lines.splice(index, 1); this.onDraftChanged(); }
   mode(line: IssueLineDraft): 'None' | 'Lot' | 'Serial' { return this.items().find(x => x.id === line.itemId)?.trackingMode ?? 'None'; }
   fieldError(key: string): string | null { return this.fieldErrors()[key] ?? null; }
-  onDraftChanged(): void { this.fieldErrors.set({}); this.error.set(null); }
+  onDraftChanged(): void { this.fieldErrors.set({}); this.error.set(null); this.errorTraceId.set(null); }
   hasUnsavedChanges(): boolean { return !this.saveSucceeded && JSON.stringify(this.draft) !== this.savedDraft; }
   @HostListener('window:beforeunload', ['$event']) beforeUnload(event: BeforeUnloadEvent): void {
     if (this.hasUnsavedChanges()) event.preventDefault();
@@ -130,9 +133,9 @@ export class OtherIssueForm implements HasUnsavedChanges {
     const trackingIssue = this.draft.lines.map(line => trackingError(this.mode(line), line.quantity, line.tracking ?? [], false)).find(Boolean);
     if (trackingIssue) { this.error.set(trackingIssue); return; }
     if (duplicateSerialAcrossLines(this.draft.lines)) { this.error.set('inv.tracking.duplicate'); return; }
-    this.error.set(null); this.saving.set(true);
+    this.error.set(null); this.errorTraceId.set(null); this.saving.set(true);
     const action = this.id ? this.api.update(this.id, this.version, this.draft) : this.api.create(this.draft);
     action.subscribe({ next: () => { this.saving.set(false); this.saveSucceeded = true; void this.router.navigateByUrl('/inv/other-issues'); },
-      error: e => { this.saving.set(false); this.error.set(this.api.errorKey(e)); } });
+      error: e => { this.saving.set(false); this.error.set(this.api.errorKey(e)); this.errorTraceId.set(apiErrorTraceId(e)); } });
   }
 }

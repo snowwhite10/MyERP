@@ -8,7 +8,9 @@ const row = { id: 7, documentNo: 'II-0007', businessDate: '2026-10-13', status: 
   remark: 'Opening', lineCount: 1, totalQuantity: 1, totalAmount: 2, version: 1 };
 const qaScreenshots = resolve(fileURLToPath(new URL('.', import.meta.url)), '../../qa/INV/screenshots');
 
-test('INV-ISS-004 creates a draft from MD selections and submits the saved row', async ({ page }) => {
+test('INV-ISS-004 creates a draft from MD selections and submits the saved row', async ({ page, pageErrors }) => {
+  pageErrors.allow(/Failed to load resource: the server responded with a status of (422|500)/);
+  pageErrors.allowApi5xx(/\/api\/v1\/inv\/other-issues$/, 500);
   await page.route('**/api/v1/md/items?**', route => route.fulfill({ json: { items: [
     { id: 3, code: 'ITEM', name: 'Bolt', isActive: true }], totalCount: 1 } }));
   await page.route('**/api/v1/md/warehouses?**', route => route.fulfill({ json: { items: [
@@ -18,12 +20,18 @@ test('INV-ISS-004 creates a draft from MD selections and submits the saved row',
   await mockInventoryOptions(page, { items: [{ id: 3, code: 'ITEM', name: 'Bolt' }], warehouses: [{ id: 4, code: 'WH', name: 'Main' }], locations: [{ id: 5, code: 'A1', name: 'Shelf A1' }] });
   let saved: Record<string, unknown> | null = null;
   let submitted: Record<string, unknown> | null = null;
+  let createError: 422 | 500 | null = null;
   await page.route('**/api/v1/inv/other-issues**', route => {
     const request = route.request(); const path = new URL(request.url()).pathname;
     if (request.method() === 'POST' && path.endsWith('/submit')) {
       submitted = request.postDataJSON() as Record<string, unknown>; return route.fulfill({ json: { ...row, status: 'PendingApproval' } });
     }
-    if (request.method() === 'POST') { saved = request.postDataJSON() as Record<string, unknown>;
+    if (request.method() === 'POST') {
+      if (createError) return route.fulfill({ status: createError, json: {
+        errorCode: createError === 422 ? 'MD.ITEM.INACTIVE' : 'COMMON.SERVER_ERROR',
+        ...(createError === 500 ? { traceId: 'ISS-CREATE-QA-500' } : {}),
+      } });
+      saved = request.postDataJSON() as Record<string, unknown>;
       return route.fulfill({ status: 201, json: { ...row, lines: [] } }); }
     if (path.endsWith('/7')) return route.fulfill({ json: { ...row, lines: [] } });
     return route.fulfill({ json: { items: [row], totalCount: 1, page: 1, pageSize: 20 } });
@@ -76,6 +84,19 @@ test('INV-ISS-004 creates a draft from MD selections and submits the saved row',
   await page.getByRole('button', { name: 'Keep editing' }).click();
   await expect(page.getByTestId('inv-issue-date')).toHaveValue('2026-10-13');
   await chooseTheme(page, 'light');
+  for (const status of [422, 500] as const) {
+    createError = status;
+    for (const theme of ['light', 'dark'] as const) {
+      await chooseTheme(page, theme);
+      await page.getByTestId('inv-issue-save').click();
+      await expect(page.getByTestId('inv-issue-error')).toBeVisible();
+      if (status === 500) await expect(page.getByTestId('inv-issue-error')).toContainText('ISS-CREATE-QA-500');
+      await expect(page.getByTestId('inv-issue-line-0').getByRole('textbox', { name: 'Quantity' })).toHaveValue('1.000001');
+      await page.screenshot({ path: resolve(qaScreenshots, `5.5-error${status}-${theme}-en.png`), fullPage: true, animations: 'disabled' });
+    }
+  }
+  createError = null;
+  await chooseTheme(page, 'light');
   await chooseLanguage(page, 'zh-Hant');
   await page.getByTestId('inv-issue-save').click();
   await expect.poll(() => saved).toMatchObject({ businessDate: '2026-10-13',
@@ -97,12 +118,21 @@ test.describe('INV-ISS-004 read only access', () => {
     await expect(page.getByTestId('inv-issue-row-7').getByRole('button', { name: '刪除' })).toHaveCount(0);
     await expect(page.getByTestId('inv-issue-row-7').getByRole('link', { name: '編輯出庫單' })).toHaveCount(0);
     await expect(page.getByRole('button', { name: '匯出供 Excel 使用' })).toBeVisible();
+    await chooseLanguage(page, 'en');
+    await page.screenshot({ path: resolve(qaScreenshots, '5.6-readonly-light-en.png'), fullPage: true, animations: 'disabled' });
+    await chooseTheme(page, 'dark');
+    await page.screenshot({ path: resolve(qaScreenshots, '5.6-readonly-dark-en.png'), fullPage: true, animations: 'disabled' });
     await page.goto('/inv/other-issues/new');
     await expect(page.getByTestId('error-page-403')).toBeVisible();
+    await page.screenshot({ path: resolve(qaScreenshots, '5.5-forbidden-dark-en.png'), fullPage: true, animations: 'disabled' });
+    await chooseTheme(page, 'light');
+    await page.screenshot({ path: resolve(qaScreenshots, '5.5-forbidden-light-en.png'), fullPage: true, animations: 'disabled' });
   });
 });
 
-test('INV-ISS-004 edits a rejected issue and exports the filtered register', async ({ page }) => {
+test('INV-ISS-004 edits a rejected issue and exports the filtered register', async ({ page, pageErrors }) => {
+  pageErrors.allow(/Failed to load resource: the server responded with a status of (409|422|500)/);
+  pageErrors.allowApi5xx(/\/api\/v1\/inv\/other-issues\/7$/, 500);
   await page.addInitScript(() => { window.print = () => sessionStorage.setItem('issue-printed', 'yes'); });
   await page.route('**/api/v1/md/items?**', route => route.fulfill({ json: { items: [
     { id: 3, code: 'ITEM', name: 'Bolt', isActive: true }], totalCount: 1 } }));
@@ -111,11 +141,17 @@ test('INV-ISS-004 edits a rejected issue and exports the filtered register', asy
   await page.route('**/api/v1/md/warehouses/4/locations?**', route => route.fulfill({ json: { items: [], totalCount: 0 } }));
   let updated: Record<string, unknown> | null = null;
   let activeReferences = false;
+  let saveError: 409 | 422 | 500 | null = null;
   const rejected = { ...row, status: 'Rejected', version: 4 };
   await page.route('**/api/v1/inv/other-issues**', route => {
     const request = route.request(); const path = new URL(request.url()).pathname;
     if (path.endsWith('/saved-references')) return route.fulfill({ json: { items: [{ id: 3, code: 'ITEM', name: 'Bolt', trackingMode: 'None', isActive: activeReferences }], warehouses: [{ id: 4, code: 'WH', name: 'Main', isActive: activeReferences }], locations: [] } });
-    if (request.method() === 'PUT') { updated = request.postDataJSON() as Record<string, unknown>;
+    if (request.method() === 'PUT') {
+      if (saveError) return route.fulfill({ status: saveError, json: {
+        errorCode: saveError === 409 ? 'COMMON.CONCURRENCY.CONFLICT' : saveError === 422 ? 'INV.OTHER_ISSUE.NOT_DRAFT' : 'COMMON.SERVER_ERROR',
+        ...(saveError === 500 ? { traceId: 'ISS-FORM-QA-500' } : {}),
+      } });
+      updated = request.postDataJSON() as Record<string, unknown>;
       activeReferences = true;
       return route.fulfill({ json: { ...rejected, status: 'Draft', version: 5, lines: [] } }); }
     if (path.endsWith('/7')) return route.fulfill({ json: { ...rejected,
@@ -174,6 +210,17 @@ test('INV-ISS-004 edits a rejected issue and exports the filtered register', asy
   await page.screenshot({ path: resolve(qaScreenshots, '5.7-unsaved-dark-en.png'), animations: 'disabled' });
   await page.getByRole('button', { name: 'Keep editing' }).click();
   await expect(page.getByTestId('inv-issue-line-0').getByRole('textbox', { name: 'Quantity' })).toHaveValue('3');
+  for (const status of [409, 422, 500] as const) {
+    saveError = status;
+    for (const theme of ['light', 'dark'] as const) {
+      await chooseTheme(page, theme);
+      await page.getByTestId('inv-issue-save').click();
+      await expect(page.getByTestId('inv-issue-error')).toBeVisible();
+      if (status === 500) await expect(page.getByTestId('inv-issue-error')).toContainText('ISS-FORM-QA-500');
+      await expect(page.getByTestId('inv-issue-line-0').getByRole('textbox', { name: 'Quantity' })).toHaveValue('3');
+      await page.screenshot({ path: resolve(qaScreenshots, `5.7-error${status}-${theme}-en.png`), fullPage: true, animations: 'disabled' });
+    }
+  }
 });
 
 test('INV-ISS-004 keeps labels readable in three languages and dark mode', async ({ page, pageErrors }) => {
