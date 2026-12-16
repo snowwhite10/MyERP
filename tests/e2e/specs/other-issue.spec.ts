@@ -45,6 +45,13 @@ test('INV-ISS-004 creates a draft from MD selections and submits the saved row',
   await pickInventoryOption(page, line, '儲位', 5);
   await line.getByRole('textbox', { name: '數量' }).fill('1.000001');
   await line.getByRole('textbox', { name: '估算單價' }).fill('2.500001');
+  await chooseLanguage(page, 'en');
+  await expect(page.getByTestId('inv-issue-line-0')).toContainText('ITEM');
+  await page.screenshot({ path: resolve(qaScreenshots, '5.5-normal-light-en.png'), fullPage: true, animations: 'disabled' });
+  await chooseTheme(page, 'dark');
+  await page.screenshot({ path: resolve(qaScreenshots, '5.5-normal-dark-en.png'), fullPage: true, animations: 'disabled' });
+  await chooseTheme(page, 'light');
+  await chooseLanguage(page, 'zh-Hant');
   await page.getByTestId('inv-issue-save').click();
   await expect.poll(() => saved).toMatchObject({ businessDate: '2026-10-13',
     lines: [{ itemId: 3, warehouseId: 4, locationId: 5, quantity: '1.000001', unitCost: '2.500001' }] });
@@ -102,6 +109,12 @@ test('INV-ISS-004 edits a rejected issue and exports the filtered register', asy
   await expect(quantity).toHaveValue('1');
   await quantity.fill('3');
   await expect(quantity).toHaveValue('3');
+  await chooseLanguage(page, 'en');
+  await page.screenshot({ path: resolve(qaScreenshots, '5.7-saved-inactive-light-en.png'), fullPage: true, animations: 'disabled' });
+  await chooseTheme(page, 'dark');
+  await page.screenshot({ path: resolve(qaScreenshots, '5.7-saved-inactive-dark-en.png'), fullPage: true, animations: 'disabled' });
+  await chooseTheme(page, 'light');
+  await chooseLanguage(page, 'zh-Hant');
   await page.getByTestId('inv-issue-save').click();
   await expect.poll(() => updated).toMatchObject({ version: 4, lines: [{ quantity: '3', itemId: 3, warehouseId: 4 }] });
 });

@@ -33,7 +33,7 @@ const blankLine = (): IssueLineDraft => ({ itemId: null, warehouseId: null, loca
           <button nz-button type="button" [disabled]="!line.warehouseId" [attr.title]="line.warehouseId ? label(locations(), line.locationId) : ('inv.selection.chooseWarehouseFirst' | translate)" [attr.aria-label]="'inv.issue.location' | translate" (click)="chooseLocation(line)">{{ label(locations(), line.locationId) }}</button>
           <input nz-input type="text" inputmode="decimal" [(ngModel)]="line.quantity" [attr.aria-label]="'inv.issue.quantity' | translate" />
           <input nz-input type="text" inputmode="decimal" [(ngModel)]="line.unitCost" [attr.aria-label]="'inv.issue.estimatedUnitCost' | translate" />
-          <button nz-button type="button" [attr.aria-label]="'inv.issue.removeLine' | translate" (click)="removeLine(index)">×</button>
+          <button nz-button class="remove-line" type="button" [attr.aria-label]="'inv.issue.removeLine' | translate" (click)="removeLine(index)">×</button>
           @if (mode(line) !== 'None') { <erp-tracking-input class="tracking" [mode]="mode(line)" [quantity]="line.quantity"
             [rows]="line.tracking ?? []" [incoming]="false" (rowsChange)="line.tracking = $event" /> }
         </div>
@@ -42,7 +42,7 @@ const blankLine = (): IssueLineDraft => ({ itemId: null, warehouseId: null, loca
         <button nz-button nzType="primary" type="button" data-testid="inv-issue-save" [disabled]="saving()" (click)="save()">{{ 'inv.issue.save' | translate }}</button></div>
     </section>
   `,
-  styles: `.issue-form{display:grid;gap:16px;color:var(--erp-color-text)}header,.head,.actions{display:flex;gap:16px;align-items:center;flex-wrap:wrap}header{justify-content:space-between}h1{margin:0;font-size:20px}h2{font-size:16px}.head label{display:grid;gap:4px}.line,.line-head{display:grid;grid-template-columns:2fr 2fr 2fr 1fr 1fr 40px;gap:8px;align-items:center}.line button,.line input{min-width:0;width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tracking{grid-column:1/-1}@media(max-width:900px){.line,.line-head{grid-template-columns:repeat(2,minmax(0,1fr))}}`,
+  styles: `.issue-form{display:grid;gap:16px;color:var(--erp-color-text)}header,.head,.actions{display:flex;gap:16px;align-items:center;flex-wrap:wrap}header{justify-content:space-between}h1{margin:0;font-size:20px}h2{font-size:16px}.head label{display:grid;gap:4px}.line,.line-head{display:grid;grid-template-columns:2fr 2fr 2fr 1fr 1fr 40px;gap:8px;align-items:center}.line button,.line input{min-width:0;width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.line .remove-line{padding:0;text-overflow:clip}.tracking{grid-column:1/-1}@media(max-width:900px){.line,.line-head{grid-template-columns:repeat(2,minmax(0,1fr))}}`,
 })
 export class OtherIssueForm {
   private readonly route = inject(ActivatedRoute); private readonly router = inject(Router);

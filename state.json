@@ -6,7 +6,7 @@
     "currentModule":  "INV",
     "currentWorkUnit":  "WU-INV-018",
     "lastCompletedWorkUnit":  "WU-BI-SD-GROUPBY-P1",
-    "nextAction":  "第一期衝刺：按 backlog 收窄表次序 7，續 WU-INV-018 模組收尾（feature/fi-purchase-payment-draft）。5.6 QA 新增 10 張英文亮暗並逐張目視，累計 139/212；73 張待審、10 個介面無圖。下輪先按 myerp-ux-review 補 5.5／5.7 正常、驗證、拒絕、權限及亮暗截圖；5.6 尚缺唯讀、409／422、網絡、提交／刪除與詳情錯誤，5.2–5.4 尚缺剩餘錯誤／權限／未存離開狀態，P1/P2 先修。再續 5.15–5.18、5.21–5.22、5.24–5.25。續管理員／一般／唯讀角色流程與真實 API E2E；WU-INV-011c 同資料驗收及 P0-015／016 預設埠 smoke 未通過不得結案／tag。DocGen 33 個 FI／BI Error 留次序 8–9。FI_STMT_024 維持 deferred，不單獨挑驗；後端全量未全過不合併 main。",
+    "nextAction":  "第一期衝刺：按 backlog 收窄表次序 7，續 WU-INV-018 模組收尾（feature/fi-purchase-payment-draft）。累計 143/216 張已逐張目視，73 張待審、8 個介面無圖。先按 myerp-ux-review 修 5.5／5.7 出庫表單 P2：必填標示、欄旁原因、首錯焦點、未存離開保護，補英文亮暗驗證、5.7 有效正常及 409／422／500／權限圖；已存停用引用圖不得當正常圖。5.6 補唯讀、409／422、網絡、提交／刪除與詳情錯誤；5.2–5.4 補其餘錯誤／權限／未存離開，P1/P2 先修。再續 5.15–5.18、5.21–5.22、5.24–5.25。管理員／一般／唯讀與真實 API／SQL 同資料、WU-INV-011c 及 P0-015／016 預設埠 smoke 未通過不得結案／tag。DocGen 33 個 FI／BI Error 留次序 8–9。FI_STMT_024 維持 deferred，不單獨挑驗；後端全量未全過不合併 main。",
     "modules":  {
                     "SYS":  "DONE",
                     "MD":  "DONE",
@@ -439,5 +439,5 @@
                      "consecutiveRoundsWithoutIdea":  0
                  },
     "lastSuccessfulPush":  "2026-12-16T18:38:23+08:00",
-    "updatedAt":  "2026-12-16T18:38:23+08:00"
+    "updatedAt":  "2026-12-16T18:43:29+08:00"
 }
