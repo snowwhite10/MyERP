@@ -5,6 +5,15 @@ const OUT = '../../tests/qa/INV/screenshots';
 const row = { itemId: 11, warehouseId: 3, locationId: null, openingQuantity: 10,
   inboundQuantity: 3, outboundQuantity: 4, closingQuantity: 9, negativeClosing: false };
 
+function mockReferenceOptions(page: import('@playwright/test').Page): Promise<void> {
+  return page.route('**/api/v1/inv/selection-options/**', route => {
+    const path = new URL(route.request().url()).pathname;
+    const items = path.endsWith('/items') ? [{ id: 11, code: 'BOLT', name: 'Item' }]
+      : path.endsWith('/warehouses') ? [{ id: 3, code: 'WH', name: 'Main' }] : [];
+    return route.fulfill({ json: { items, page: 1, pageSize: 200, totalCount: items.length } });
+  });
+}
+
 for (const theme of ['light', 'dark'] as const) {
   test(`INV-RPT-001/003/006 stock flow ${theme}`, async ({ page }) => {
     let rows = [row]; let exportFilter = '';
@@ -66,9 +75,7 @@ for (const theme of ['light', 'dark'] as const) {
     pageErrors.allow(/Failed to load resource: net::ERR_(FAILED|TIMED_OUT)/);
     pageErrors.allowApi5xx(/\/api\/v1\/inv\/reports\/stock-flow\/export(?:\?.*)?$/, 500);
     let failure: 403 | 422 | 500 | 'network' | 'timeout' = 422;
-    await page.route('**/api/v1/inv/selection-options/**', route => route.fulfill({ json: {
-      items: [], page: 1, pageSize: 200, totalCount: 0,
-    } }));
+    await mockReferenceOptions(page);
     await page.route('**/api/v1/inv/reports/stock-flow**', route => {
       if (new URL(route.request().url()).pathname.endsWith('/export')) {
         if (failure === 'network') return route.abort('failed');
@@ -111,9 +118,7 @@ for (const theme of ['light', 'dark'] as const) test(`INV-RPT-007 cancelling a p
   let release: (() => void) | undefined;
   let downloads = 0;
   page.on('download', () => ++downloads);
-  await page.route('**/api/v1/inv/selection-options/**', route => route.fulfill({ json: {
-    items: [], page: 1, pageSize: 200, totalCount: 0,
-  } }));
+  await mockReferenceOptions(page);
   await page.route('**/api/v1/inv/reports/stock-flow**', async route => {
     if (new URL(route.request().url()).pathname.endsWith('/export')) {
       await new Promise<void>(resolve => { release = resolve; });
@@ -168,9 +173,7 @@ test('INV-RPT-006 rejects a CSV response without a trustworthy row count', async
 
 for (const language of ['zh-Hans', 'en'] as const) {
   test(`INV-RPT-001 stock flow translation ${language}`, async ({ page }) => {
-    await page.route('**/api/v1/inv/selection-options/**', route => route.fulfill({ json: {
-      items: [], page: 1, pageSize: 200, totalCount: 0,
-    } }));
+    await mockReferenceOptions(page);
     await page.route('**/api/v1/inv/reports/stock-flow**', route => route.fulfill({ json: {
       queriedAt: '2026-10-18T10:00:00+08:00', totalCount: 1, items: [row], page: 1, pageSize: 20,
     } }));
