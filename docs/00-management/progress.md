@@ -1,5 +1,7 @@
 # 進度總覽
 
+- 2026-12-17T04:41:28+08:00 WU-INV-018 進出存 5.27 驗證 QA 檢查點，仍 IN_PROGRESS（第一期次序 7，`feature/fi-purchase-payment-draft`）：日期倒置亮暗 E2E 先紅（截止日缺 `aria-invalid`）後綠；補欄旁三語原因、首錯焦點、`aria-describedby`，並使本地驗證空表提示保持「選擇日期並查詢」，不誤稱伺服器查詢失敗。進出存全檔 14/14（含 production build），修正後亮暗截圖逐張目視，欄位對齊與暗色對比可讀；Web Interface Guidelines 表單項及 ui-conventions 無衝突。仍有 8 個介面無圖，5.2／5.4 保存錯誤、5.3 操作、5.26 建立／刪除、真實 API／SQL 同資料、011c、預設埠 smoke、DocGen 33 FI／BI Error 未結；不 tag、不合併 main，FI_STMT_024 維持 deferred。
+
 - 2026-12-17T04:33:13+08:00 WU-INV-018 進出存 5.27 QA 檢查點，仍 IN_PROGRESS（第一期次序 7，`feature/fi-purchase-payment-draft`）：既有 30 張亮暗／三語、空資料、負結存、驗證、匯出成功／取消／拒絕／網絡／逾時／500 與角色圖逐張目視；原有數字物料／倉庫 ID 來自模擬主檔為空的 QA 夾具，已改為同報表列的參照並重截再逐張檢視。累計 280/280 既有圖已審，8 個介面仍無圖。進出存既有 E2E 14/14（含 production build）通過；發現日期倒置缺欄旁原因及首錯焦點 P2，留同一 WU 下輪先修。5.2／5.4 保存錯誤、5.3 操作、5.26 建立／刪除、真實 API／SQL 同資料、011c、預設埠 smoke、DocGen 33 FI／BI Error 未結；不 tag、不合併 main，FI_STMT_024 維持 deferred。
 
 - 2026-12-17T04:22:41+08:00 WU-INV-018 安全庫存 5.26 QA 檢查點，仍 IN_PROGRESS（第一期次序 7，`feature/fi-purchase-payment-draft`）：既有 26 張圖逐張目視，其中 1 張先前已抽查；累計 253/280、尚餘 27 張與 8 個無圖介面。正常門檻 5／現存 3／建議 2，成功保存門檻 6／建議 3；空／無結果、400／409／422／500、逾時、網絡、無權限與驗證亮暗可讀，無新 P1／P2。只更新 QA 文件與進度，未改產品或測試；搜尋提示與 URL 同步 P3 排第二期。下輪先續 5.2／5.4 保存錯誤及唯讀權限、5.3 操作結果，並補 5.26 新增／刪除與角色流程。真實 API／SQL 同資料、011c、預設埠 smoke、DocGen 33 FI／BI Error 未結，不 tag、不合併 main；FI_STMT_024 維持 deferred。

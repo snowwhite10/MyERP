@@ -68,6 +68,10 @@ for (const theme of ['light', 'dark'] as const) {
     await page.getByTestId('inv-flow-to').fill('2026-09-01');
     await page.getByTestId('inv-flow-search').click();
     await expect(page.getByTestId('inv-flow-error')).toContainText('起始日不得晚於截止日');
+    await expect(page.getByTestId('inv-flow-to')).toHaveAttribute('aria-invalid', 'true');
+    await expect(page.getByTestId('inv-flow-to-error')).toContainText('起始日不得晚於截止日');
+    await expect(page.getByTestId('inv-flow-to')).toBeFocused();
+    await expect(page.getByTestId('inv-flow-snapshot')).toHaveCount(0);
     await page.screenshot({ path: `${OUT}/5.27-validation-${theme}-zh-Hant.png`, fullPage: true });
   });
   test(`INV-RPT-007/010 export rejection ${theme}`, async ({ page, pageErrors }) => {
