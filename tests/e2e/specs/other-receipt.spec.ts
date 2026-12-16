@@ -174,7 +174,7 @@ test('INV-REC-006 creates a draft from MD selections and submits the saved row',
 test.describe('INV-REC-006 read only access', () => {
   test.use({ authorization: { ...E2E_AUTHORIZATION, isFullAccess: false,
     permissions: [{ code: 'INV.OTHER_RECEIPT.VIEW', dataScope: 'Company' }] } });
-  test('hides draft actions and guards create route', async ({ page }) => {
+  test('hides draft actions and guards create and edit routes', async ({ page }) => {
     await page.route('**/api/v1/inv/other-receipts**', route => route.fulfill({ json: { items: [row], totalCount: 1 } }));
     await page.goto('/inv/other-receipts');
     await expect(page.getByTestId('inv-receipt-row-7')).toBeVisible();
@@ -187,6 +187,12 @@ test.describe('INV-REC-006 read only access', () => {
     await page.screenshot({ path: resolve(qaScreenshots, '5.2-forbidden-light-en.png'), fullPage: true, animations: 'disabled' });
     await chooseTheme(page, 'dark');
     await page.screenshot({ path: resolve(qaScreenshots, '5.2-forbidden-dark-en.png'), fullPage: true, animations: 'disabled' });
+    await page.goto('/inv/other-receipts/7/edit');
+    await expect(page.getByTestId('error-page-403')).toBeVisible();
+    await expect(page.getByTestId('inv-receipt-save')).toHaveCount(0);
+    await page.screenshot({ path: resolve(qaScreenshots, '5.4-forbidden-dark-en.png'), fullPage: true, animations: 'disabled' });
+    await chooseTheme(page, 'light');
+    await page.screenshot({ path: resolve(qaScreenshots, '5.4-forbidden-light-en.png'), fullPage: true, animations: 'disabled' });
   });
 });
 
