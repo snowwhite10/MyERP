@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, effect, inject, signal, untracked } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, effect, inject, signal, untracked, viewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
@@ -8,6 +8,7 @@ import { NzTableModule, NzTableQueryParams } from 'ng-zorro-antd/table';
 import { NzTagModule } from 'ng-zorro-antd/tag';
 import { forkJoin, from, mergeMap, toArray } from 'rxjs';
 import { HasPermissionDirective } from '../../core/auth/has-permission.directive';
+import { apiErrorTraceId } from '../../core/http/api-error';
 import { PermissionService } from '../../core/auth/permission.service';
 import { CompanyContextService } from '../../core/company/company-context.service';
 import { ErpDialogService } from '../../shared/dialogs/dialog.service';
@@ -26,21 +27,23 @@ import { trackingLabel } from './tracking';
     <section class="issues"><header><h1>{{ 'inv.issue.title' | translate }}</h1>
       <a nz-button nzType="primary" routerLink="new" *erpHasPermission="'INV.OTHER_ISSUE.CREATE'" data-testid="inv-issue-new">{{ 'inv.issue.new' | translate }}</a></header>
       <div class="filters">
-        <input type="search" [(ngModel)]="keyword" [attr.aria-label]="'inv.issue.search' | translate" data-testid="inv-issue-search" (keyup.enter)="search()" />
-        <input type="date" [(ngModel)]="from" [attr.aria-label]="'inv.issue.from' | translate" />
-        <input type="date" [(ngModel)]="to" [attr.aria-label]="'inv.issue.to' | translate" />
-        <select [(ngModel)]="status" [attr.aria-label]="'inv.issue.status' | translate">
+        <label class="filter-field">{{ 'inv.issue.search' | translate }}<input type="search" [(ngModel)]="keyword" data-testid="inv-issue-search" (keyup.enter)="search()" /></label>
+        <label class="filter-field">{{ 'inv.issue.from' | translate }}<input type="date" [(ngModel)]="from" /></label>
+        <label class="filter-field">{{ 'inv.issue.to' | translate }}<input #toInput type="date" [(ngModel)]="to"
+          [attr.aria-invalid]="invalidDates() ? 'true' : null" [attr.aria-describedby]="invalidDates() ? 'inv-issue-date-error' : null" />
+          @if (invalidDates()) { <span id="inv-issue-date-error" class="field-error">{{ 'inv.issue.invalidDates' | translate }}</span> }</label>
+        <label class="filter-field">{{ 'inv.issue.status' | translate }}<select [(ngModel)]="status">
           <option value="">{{ 'inv.issue.all' | translate }}</option>
           <option value="Draft">{{ 'inv.issue.draft' | translate }}</option><option value="PendingApproval">{{ 'inv.issue.pending' | translate }}</option>
           <option value="Rejected">{{ 'inv.issue.rejected' | translate }}</option><option value="Posted">{{ 'inv.issue.posted' | translate }}</option>
-        </select>
+        </select></label>
         <button nz-button (click)="search()">{{ 'inv.issue.search' | translate }}</button>
-        <button nz-button (click)="exportCsv()" [disabled]="exporting()">{{ 'inv.issue.export' | translate }}</button>
+        <button nz-button (click)="exportCsv()" [disabled]="exporting()" [attr.title]="exporting() ? ('inv.issue.exportBusy' | translate) : null">{{ 'inv.issue.export' | translate }}</button>
       </div>
-      @if (error()) { <nz-alert nzType="error" nzShowIcon [nzMessage]="error()! | translate" /> }
+      @if (error()) { <nz-alert nzType="error" nzShowIcon [nzMessage]="error()! | translate" [nzDescription]="errorTraceId()" /> }
       <nz-table #table [nzData]="rows()" [nzLoading]="loading()" [nzFrontPagination]="false"
         [nzTotal]="total()" [nzPageIndex]="page()" [nzPageSize]="pageSize()" (nzQueryParams)="onQuery($event)"
-        [nzNoResult]="'inv.issue.empty' | translate" data-testid="inv-issue-table">
+        [nzNoResult]="emptyKey() | translate" data-testid="inv-issue-table">
         <thead><tr><th>{{ 'inv.issue.number' | translate }}</th><th>{{ 'inv.issue.date' | translate }}</th>
           <th>{{ 'inv.issue.status' | translate }}</th><th>{{ 'inv.issue.quantity' | translate }}</th>
           <th>{{ 'inv.issue.amount' | translate }}</th><th>{{ 'inv.issue.lines' | translate }}</th><th></th></tr></thead>
@@ -58,7 +61,7 @@ import { trackingLabel } from './tracking';
           <button nz-button nzType="link" (click)="print(row)">{{ 'inv.issue.print' | translate }}</button></td>
         </tr>}</tbody>
       </nz-table>
-      @if (detail(); as d) { <section class="detail" data-testid="inv-issue-detail"><button nz-button (click)="detail.set(null)">×</button>
+      @if (detail(); as d) { <section class="detail" data-testid="inv-issue-detail"><button nz-button [attr.aria-label]="'inv.issue.close' | translate" (click)="detail.set(null)">×</button>
         <h2>{{ d.documentNo }} · {{ statusKey(d.status) | translate }}</h2><p>{{ d.businessDate }} · {{ d.remark }}</p>
         <table><thead><tr><th>{{ 'inv.issue.item' | translate }}</th><th>{{ 'inv.issue.warehouse' | translate }}</th>
           <th>{{ 'inv.issue.location' | translate }}</th><th>{{ 'inv.issue.quantity' | translate }}</th><th>{{ 'inv.issue.estimatedUnitCost' | translate }}</th><th>{{ 'inv.issue.amount' | translate }}</th><th>{{ 'inv.trace.title' | translate }}</th></tr></thead>
@@ -66,7 +69,7 @@ import { trackingLabel } from './tracking';
             <td>{{ line.quantity }}</td><td>{{ line.unitCost }}</td><td>{{ line.amount }}</td><td>{{ trackingLabel(line.tracking) }}</td></tr> }</tbody></table></section> }
     </section>
   `,
-  styles: `.issues{display:grid;gap:16px;color:var(--erp-color-text)}header,.filters{display:flex;gap:8px;align-items:center;flex-wrap:wrap}header{justify-content:space-between}h1{font-size:20px;margin:0}.detail{padding:16px;border:1px solid var(--erp-color-border)}.detail table{width:100%}@media print{header,.filters,nz-table,.detail>button{display:none!important}.detail{border:0}}`,
+  styles: `.issues{display:grid;gap:16px;color:var(--erp-color-text)}header,.filters{display:flex;gap:8px;align-items:center;flex-wrap:wrap}header{justify-content:space-between}h1{font-size:20px;margin:0}.filter-field{display:grid;gap:2px;font-size:12px}.filter-field input,.filter-field select{font-size:14px}.field-error{color:var(--erp-color-error-text);font-size:12px}.detail{padding:16px;border:1px solid var(--erp-color-border)}.detail table{width:100%}@media print{header,.filters,nz-table,.detail>button{display:none!important}.detail{border:0}}`,
 })
 export class OtherIssuePage {
   readonly trackingLabel = trackingLabel;
@@ -76,11 +79,16 @@ export class OtherIssuePage {
   private readonly company = inject(CompanyContextService);
   private readonly permissions = inject(PermissionService);
   private readonly dialogs = inject(ErpDialogService);
+  private readonly toInput = viewChild<ElementRef<HTMLInputElement>>('toInput');
   readonly rows = signal<IssueSummary[]>([]);
   readonly detail = signal<IssueDetail | null>(null);
   readonly total = signal(0); readonly page = signal(1); readonly pageSize = signal(20);
   readonly loading = signal(false); readonly busy = signal(false); readonly exporting = signal(false);
   readonly error = signal<string | null>(null);
+  readonly errorTraceId = signal<string | null>(null);
+  readonly requestFailed = signal(false);
+  readonly hasFilters = signal(false);
+  readonly invalidDates = signal(false);
   readonly items = signal<Item[]>([]); readonly warehouses = signal<Warehouse[]>([]);
   readonly locationMap = signal<Record<number, StorageLocation[]>>({});
   keyword = ''; from = ''; to = ''; status = '';
@@ -90,7 +98,7 @@ export class OtherIssuePage {
     forkJoin({ items: fetchAllPages(page => this.itemApi.list({ page, pageSize: OPTION_PAGE_SIZE })),
       warehouses: fetchAllPages(page => this.warehouseApi.list({ page, pageSize: OPTION_PAGE_SIZE })) }).subscribe({
       next: x => { this.items.set(x.items); this.warehouses.set(x.warehouses); },
-      error: e => this.error.set(this.api.errorKey(e)),
+      error: e => this.showError(e),
     });
   }
   itemName(id: number): string { const item = this.items().find(x => x.id === id); return item ? `${item.code} · ${item.name}` : String(id); }
@@ -105,22 +113,27 @@ export class OtherIssuePage {
       if (this.locationMap()[id]) continue;
       fetchAllPages(page => this.warehouseApi.listLocations(id, { page, pageSize: OPTION_PAGE_SIZE })).subscribe({
         next: rows => this.locationMap.update(map => ({ ...map, [id]: rows })),
-        error: e => this.error.set(this.api.errorKey(e)),
+        error: e => this.showError(e),
       });
     }
   }
   statusKey(status: IssueStatus): string { return 'inv.issue.' + ({ Draft: 'draft', PendingApproval: 'pending', Rejected: 'rejected', Posted: 'posted' }[status] ?? 'draft'); }
   statusColor(status: IssueStatus): string { return { Draft: 'default', PendingApproval: 'processing', Rejected: 'error', Posted: 'success' }[status] ?? 'default'; }
   onQuery(query: NzTableQueryParams): void { if (query.pageIndex !== this.page() || query.pageSize !== this.pageSize()) { this.page.set(query.pageIndex); this.pageSize.set(query.pageSize); this.load(); } }
-  search(): void { this.page.set(1); this.load(); }
+  search(): void { if (this.from && this.to && this.from > this.to) {
+      this.invalidDates.set(true); this.error.set('inv.issue.invalidDates'); this.toInput()?.nativeElement.focus(); return; }
+    this.invalidDates.set(false); this.page.set(1); this.load(); }
+  emptyKey(): string { return this.requestFailed() ? 'inv.issue.loadFailed' : this.hasFilters() ? 'inv.issue.noResults' : 'inv.issue.empty'; }
   private query(page: number, pageSize: number) { return { page, pageSize, keyword: this.keyword, from: this.from, to: this.to, status: this.status }; }
   load(): void {
-    const current = ++this.generation; this.loading.set(true); this.error.set(null);
+    const current = ++this.generation; this.loading.set(true); this.error.set(null); this.errorTraceId.set(null); this.requestFailed.set(false);
+    this.hasFilters.set(!!(this.keyword || this.from || this.to || this.status));
     this.api.list(this.query(this.page(), this.pageSize())).subscribe({ next: result => {
       if (current !== this.generation) return; this.rows.set(result.items); this.total.set(result.totalCount); this.loading.set(false);
-    }, error: e => { if (current === this.generation) { this.error.set(this.api.errorKey(e)); this.loading.set(false); } } });
+    }, error: e => { if (current === this.generation) { this.showError(e); this.requestFailed.set(true);
+      this.rows.set([]); this.total.set(0); this.detail.set(null); this.loading.set(false); } } });
   }
-  view(row: IssueSummary): void { this.api.get(row.id).subscribe({ next: d => { this.detail.set(d); this.loadNames(); this.loadLocations(d); }, error: e => this.error.set(this.api.errorKey(e)) }); }
+  view(row: IssueSummary): void { this.detail.set(null); this.api.get(row.id).subscribe({ next: d => { this.detail.set(d); this.loadNames(); this.loadLocations(d); }, error: e => this.showError(e) }); }
   print(row: IssueSummary): void {
     this.api.get(row.id).subscribe({ next: d => {
       const warehouseIds = [...new Set(d.lines.map(x => x.warehouseId))];
@@ -130,19 +143,19 @@ export class OtherIssuePage {
         next: names => { this.items.set(names.items); this.warehouses.set(names.warehouses);
           this.locationMap.set(Object.fromEntries(warehouseIds.map((id, i) => [id, names.locations[i]])));
           this.detail.set(d); setTimeout(() => window.print()); },
-        error: e => this.error.set(this.api.errorKey(e)),
+        error: e => this.showError(e),
       });
-    }, error: e => this.error.set(this.api.errorKey(e)) });
+    }, error: e => this.showError(e) });
   }
   submit(row: IssueSummary): void { if (this.busy()) return; this.busy.set(true); this.api.submit(row.id, row.version).subscribe({
-    next: () => { this.busy.set(false); this.load(); }, error: e => { this.busy.set(false); this.load(); this.error.set(this.api.errorKey(e)); },
+    next: () => { this.busy.set(false); this.load(); }, error: e => { this.busy.set(false); this.load(); this.showError(e); },
   }); }
   remove(row: IssueSummary): void {
     if (this.busy()) return;
     this.dialogs.confirm({ titleKey: 'inv.issue.confirmDelete', danger: true, okKey: 'inv.issue.delete' }).subscribe(confirmed => {
       if (!confirmed) return;
       this.busy.set(true); this.api.remove(row.id, row.version).subscribe({
-        next: () => { this.busy.set(false); this.load(); }, error: e => { this.busy.set(false); this.load(); this.error.set(this.api.errorKey(e)); },
+        next: () => { this.busy.set(false); this.load(); }, error: e => { this.busy.set(false); this.load(); this.showError(e); },
       });
     });
   }
@@ -164,7 +177,8 @@ export class OtherIssuePage {
       const blob = new Blob(['\ufeff', data.map(line => line.map(safe).join(',')).join('\r\n')], { type: 'text/csv;charset=utf-8' });
       const url = URL.createObjectURL(blob); const link = document.createElement('a'); link.href = url;
       link.download = 'other-issues.csv'; link.click(); URL.revokeObjectURL(url); this.exporting.set(false);
-      }, error: e => { this.error.set(this.api.errorKey(e)); this.exporting.set(false); } });
-    }, error: e => { this.error.set(this.api.errorKey(e)); this.exporting.set(false); } });
+      }, error: e => { this.showError(e); this.exporting.set(false); } });
+    }, error: e => { this.showError(e); this.exporting.set(false); } });
   }
+  private showError(error: unknown): void { this.error.set(this.api.errorKey(error)); this.errorTraceId.set(apiErrorTraceId(error)); }
 }

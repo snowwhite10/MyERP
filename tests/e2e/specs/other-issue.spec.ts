@@ -30,6 +30,13 @@ test('INV-ISS-004 creates a draft from MD selections and submits the saved row',
   });
   await page.goto('/inv/other-issues');
   await expect(page.getByTestId('inv-issue-row-7')).toBeVisible();
+  await mkdir(qaScreenshots, { recursive: true });
+  await chooseLanguage(page, 'en');
+  await page.screenshot({ path: resolve(qaScreenshots, '5.6-normal-light-en.png'), fullPage: true, animations: 'disabled' });
+  await chooseTheme(page, 'dark');
+  await page.screenshot({ path: resolve(qaScreenshots, '5.6-normal-dark-en.png'), fullPage: true, animations: 'disabled' });
+  await chooseTheme(page, 'light');
+  await chooseLanguage(page, 'zh-Hant');
   await page.getByTestId('inv-issue-new').click();
   await page.getByTestId('inv-issue-date').fill('2026-10-13');
   const line = page.getByTestId('inv-issue-line-0');
@@ -99,17 +106,47 @@ test('INV-ISS-004 edits a rejected issue and exports the filtered register', asy
   await expect.poll(() => updated).toMatchObject({ version: 4, lines: [{ quantity: '3', itemId: 3, warehouseId: 4 }] });
 });
 
-test('INV-ISS-004 keeps labels readable in three languages and dark mode', async ({ page }) => {
-  await page.route('**/api/v1/inv/other-issues**', route => route.fulfill({ json: { items: [], totalCount: 0 } }));
+test('INV-ISS-004 keeps labels readable in three languages and dark mode', async ({ page, pageErrors }) => {
+  pageErrors.allow(/Failed to load resource: the server responded with a status of 500/);
+  pageErrors.allowApi5xx(/\/api\/v1\/inv\/other-issues(?:\?.*)?$/, 500);
+  let fail = false;
+  await page.route('**/api/v1/inv/other-issues**', route => fail
+    ? route.fulfill({ status: 500, json: { errorCode: 'COMMON.SERVER_ERROR', traceId: 'ISS-QA-500' } })
+    : route.fulfill({ json: { items: [], totalCount: 0 } }));
   await page.goto('/inv/other-issues');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('其他出庫');
   await chooseLanguage(page, 'en');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Other issues');
+  await page.screenshot({ path: resolve(qaScreenshots, '5.6-empty-light-en.png'), fullPage: true, animations: 'disabled' });
+  await chooseTheme(page, 'dark');
+  await page.screenshot({ path: resolve(qaScreenshots, '5.6-empty-dark-en.png'), fullPage: true, animations: 'disabled' });
+  await chooseTheme(page, 'light');
   await chooseLanguage(page, 'zh-Hans');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('其他出库');
   await chooseTheme(page, 'dark');
   await expect(page.locator('link#erp-theme-dark')).toHaveAttribute('href', 'theme-dark.css');
   await expect(page.getByTestId('inv-issue-table')).toBeVisible();
+  await chooseLanguage(page, 'en');
+  await page.getByTestId('inv-issue-search').fill('missing');
+  await page.getByRole('button', { name: 'Search' }).click();
+  await expect(page.getByTestId('inv-issue-table')).toContainText('No issues match these filters.');
+  await page.screenshot({ path: resolve(qaScreenshots, '5.6-no-results-dark-en.png'), fullPage: true, animations: 'disabled' });
+  await chooseTheme(page, 'light');
+  await page.screenshot({ path: resolve(qaScreenshots, '5.6-no-results-light-en.png'), fullPage: true, animations: 'disabled' });
+  await page.getByLabel('From').fill('2026-10-14');
+  await page.getByLabel('To').fill('2026-10-13');
+  await page.getByRole('button', { name: 'Search' }).click();
+  await expect(page.locator('#inv-issue-date-error')).toContainText('The end date cannot be before the start date.');
+  await page.screenshot({ path: resolve(qaScreenshots, '5.6-validation-light-en.png'), fullPage: true, animations: 'disabled' });
+  await chooseTheme(page, 'dark');
+  await page.screenshot({ path: resolve(qaScreenshots, '5.6-validation-dark-en.png'), fullPage: true, animations: 'disabled' });
+  await page.getByLabel('To').fill('2026-10-15');
+  fail = true;
+  await page.getByRole('button', { name: 'Search' }).click();
+  await expect(page.locator('nz-alert')).toContainText('ISS-QA-500');
+  await page.screenshot({ path: resolve(qaScreenshots, '5.6-error500-dark-en.png'), fullPage: true, animations: 'disabled' });
+  await chooseTheme(page, 'light');
+  await page.screenshot({ path: resolve(qaScreenshots, '5.6-error500-light-en.png'), fullPage: true, animations: 'disabled' });
 });
 
 test('INV-SEL-005 issue selection is readable in light and dark modes', async ({ page }) => {

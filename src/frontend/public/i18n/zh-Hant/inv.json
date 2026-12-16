@@ -66,7 +66,7 @@
     "delete": "刪除", "print": "列印", "export": "匯出供 Excel 使用", "search": "搜尋", "from": "起日", "to": "迄日",
     "all": "全部", "draft": "草稿", "pending": "待審", "rejected": "已駁回", "posted": "已過帳",
     "invalid": "請填日期及至少一筆有效明細；數量與單價最多六位小數。",
-    "empty": "沒有出庫單", "loading": "載入中", "back": "返回出庫列表", "confirmDelete": "刪除此草稿？"
+    "empty": "沒有出庫單", "noResults": "沒有符合篩選條件的出庫單。", "loadFailed": "讀取出庫單失敗，請重試。", "invalidDates": "迄日不可早於起日。", "exportBusy": "匯出進行中，請稍候。", "close": "關閉詳情", "loading": "載入中", "back": "返回出庫列表", "confirmDelete": "刪除此草稿？"
   },
   "stocktake": {
     "title": "庫存盤點", "new": "新增盤點", "count": "輸入實盤", "back": "返回盤點", "date": "業務日期", "remark": "備註",

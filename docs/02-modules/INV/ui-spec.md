@@ -302,6 +302,8 @@ MyERP 介面次序固定為 4.4.1.5.2 建立、5.3 查看、5.4 編輯；BlueWha
 | REQ_IO_A5.7.1 | Issue Lines (Table) | Replace all draft lines. | Revise item and quantity. | Table | Draft or rejected | REQ_IO_A5.5.3 | Developer | REQ_F4115.3.3 |
 | REQ_IO_A5.7.2 | Save Changes (Button) | Save with version check. | Prevent lost updates. | Button | Draft or rejected | REQ_IO_A5.7.1 | Developer | REQ_F4115.3.3 |
 
+WU-INV-018 的 5.6 QA：未篩選零資料、篩選無結果與讀取失敗分別提示；列表 500 顯示 traceId 並清除舊列及詳情。日期倒置在迄日欄旁顯示原因、聚焦並停止查詢。搜尋、起日、迄日及狀態有可見標籤，詳情關閉按鈕有可讀名稱。其餘提交、刪除、詳情及網絡錯誤狀態仍待 QA。
+
 ## WU-INV-008c 批號／序號輸入及追溯
 
 物料 `trackingMode` 決定輸入區：`Lot` 可逐列輸入批號、數量，入庫可填生產日期及有效期限；`Serial` 用多行貼上，每行一個序號，數量固定 1。三種單據提交前以基本單位六位小數檢查合計，期初預覽同樣檢查。追溯列表使用伺服器分頁，明細顯示目前位置及最近最多 1000 筆異動，截斷時顯示提示。
