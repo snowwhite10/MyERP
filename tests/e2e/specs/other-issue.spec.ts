@@ -11,6 +11,7 @@ const qaScreenshots = resolve(fileURLToPath(new URL('.', import.meta.url)), '../
 test('INV-ISS-004 creates a draft from MD selections and submits the saved row', async ({ page, pageErrors }) => {
   test.setTimeout(60_000);
   pageErrors.allow(/Failed to load resource: the server responded with a status of (422|500)/);
+  pageErrors.allow(/Failed to load resource: net::ERR_TIMED_OUT/);
   pageErrors.allowApi5xx(/\/api\/v1\/inv\/other-issues$/, 500);
   pageErrors.allowApi5xx(/\/api\/v1\/inv\/other-issues\/7$/, 500);
   await page.route('**/api/v1/md/items?**', route => route.fulfill({ json: { items: [
@@ -23,6 +24,7 @@ test('INV-ISS-004 creates a draft from MD selections and submits the saved row',
   let saved: Record<string, unknown> | null = null;
   let submitted: Record<string, unknown> | null = null;
   let createError: 422 | 500 | null = null;
+  let createTimeout = false;
   let detailError = false;
   await page.route('**/api/v1/inv/other-issues**', route => {
     const request = route.request(); const path = new URL(request.url()).pathname;
@@ -30,6 +32,7 @@ test('INV-ISS-004 creates a draft from MD selections and submits the saved row',
       submitted = request.postDataJSON() as Record<string, unknown>; return route.fulfill({ json: { ...row, status: 'PendingApproval' } });
     }
     if (request.method() === 'POST') {
+      if (createTimeout) return route.abort('timedout');
       if (createError) return route.fulfill({ status: createError, json: {
         errorCode: createError === 422 ? 'MD.ITEM.INACTIVE' : 'COMMON.SERVER_ERROR',
         ...(createError === 500 ? { traceId: 'ISS-CREATE-QA-500' } : {}),
@@ -114,6 +117,16 @@ test('INV-ISS-004 creates a draft from MD selections and submits the saved row',
     }
   }
   createError = null;
+  createTimeout = true;
+  for (const theme of ['light', 'dark'] as const) {
+    await chooseTheme(page, theme);
+    await page.getByTestId('inv-issue-save').click();
+    await expect(page.getByTestId('inv-issue-error')).toBeVisible();
+    await expect(page.getByTestId('inv-issue-error')).toContainText('Please check your network and try again.');
+    await expect(page.getByTestId('inv-issue-line-0').getByRole('textbox', { name: 'Quantity' })).toHaveValue('1.000001');
+    await page.screenshot({ path: resolve(qaScreenshots, `5.5-timeout-${theme}-en.png`), fullPage: true, animations: 'disabled' });
+  }
+  createTimeout = false;
   await chooseTheme(page, 'light');
   await chooseLanguage(page, 'zh-Hant');
   await page.getByTestId('inv-issue-save').click();
@@ -145,11 +158,18 @@ test.describe('INV-ISS-004 read only access', () => {
     await page.screenshot({ path: resolve(qaScreenshots, '5.5-forbidden-dark-en.png'), fullPage: true, animations: 'disabled' });
     await chooseTheme(page, 'light');
     await page.screenshot({ path: resolve(qaScreenshots, '5.5-forbidden-light-en.png'), fullPage: true, animations: 'disabled' });
+    await page.goto('/inv/other-issues/7/edit');
+    await expect(page.getByTestId('error-page-403')).toBeVisible();
+    await page.screenshot({ path: resolve(qaScreenshots, '5.7-forbidden-light-en.png'), fullPage: true, animations: 'disabled' });
+    await chooseTheme(page, 'dark');
+    await page.screenshot({ path: resolve(qaScreenshots, '5.7-forbidden-dark-en.png'), fullPage: true, animations: 'disabled' });
   });
 });
 
 test('INV-ISS-004 edits a rejected issue and exports the filtered register', async ({ page, pageErrors }) => {
+  test.setTimeout(60_000);
   pageErrors.allow(/Failed to load resource: the server responded with a status of (409|422|500)/);
+  pageErrors.allow(/Failed to load resource: net::ERR_TIMED_OUT/);
   pageErrors.allowApi5xx(/\/api\/v1\/inv\/other-issues\/7$/, 500);
   await page.addInitScript(() => { window.print = () => sessionStorage.setItem('issue-printed', 'yes'); });
   await page.route('**/api/v1/md/items?**', route => route.fulfill({ json: { items: [
@@ -160,11 +180,13 @@ test('INV-ISS-004 edits a rejected issue and exports the filtered register', asy
   let updated: Record<string, unknown> | null = null;
   let activeReferences = false;
   let saveError: 409 | 422 | 500 | null = null;
+  let saveTimeout = false;
   const rejected = { ...row, status: 'Rejected', version: 4 };
   await page.route('**/api/v1/inv/other-issues**', route => {
     const request = route.request(); const path = new URL(request.url()).pathname;
     if (path.endsWith('/saved-references')) return route.fulfill({ json: { items: [{ id: 3, code: 'ITEM', name: 'Bolt', trackingMode: 'None', isActive: activeReferences }], warehouses: [{ id: 4, code: 'WH', name: 'Main', isActive: activeReferences }], locations: [] } });
     if (request.method() === 'PUT') {
+      if (saveTimeout) return route.abort('timedout');
       if (saveError) return route.fulfill({ status: saveError, json: {
         errorCode: saveError === 409 ? 'COMMON.CONCURRENCY.CONFLICT' : saveError === 422 ? 'INV.OTHER_ISSUE.NOT_DRAFT' : 'COMMON.SERVER_ERROR',
         ...(saveError === 500 ? { traceId: 'ISS-FORM-QA-500' } : {}),
@@ -238,6 +260,16 @@ test('INV-ISS-004 edits a rejected issue and exports the filtered register', asy
       await expect(page.getByTestId('inv-issue-line-0').getByRole('textbox', { name: 'Quantity' })).toHaveValue('3');
       await page.screenshot({ path: resolve(qaScreenshots, `5.7-error${status}-${theme}-en.png`), fullPage: true, animations: 'disabled' });
     }
+  }
+  saveError = null;
+  saveTimeout = true;
+  for (const theme of ['light', 'dark'] as const) {
+    await chooseTheme(page, theme);
+    await page.getByTestId('inv-issue-save').click();
+    await expect(page.getByTestId('inv-issue-error')).toBeVisible();
+    await expect(page.getByTestId('inv-issue-error')).toContainText('Please check your network and try again.');
+    await expect(page.getByTestId('inv-issue-line-0').getByRole('textbox', { name: 'Quantity' })).toHaveValue('3');
+    await page.screenshot({ path: resolve(qaScreenshots, `5.7-timeout-${theme}-en.png`), fullPage: true, animations: 'disabled' });
   }
 });
 

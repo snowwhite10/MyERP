@@ -1,5 +1,7 @@
 # 進度總覽
 
+- 2026-12-17T00:05:03+08:00 WU-INV-018 出庫建立／編輯網絡逾時與編輯無權限 QA 檢查點，仍 IN_PROGRESS（第一期次序 7，`feature/fi-purchase-payment-draft`）：既有三個 `INV-ISS-004` 情境擴充 `ERR_TIMED_OUT` 與唯讀編輯直連 403；定向 3/3（含 production 建置）。英文亮暗六圖逐張目視，保存失敗提示可重試且原欄值保留；累計 191/264 張已審，73 張待審、8 個介面無圖。下輪續 5.2–5.4 餘下狀態，再補 5.15–5.18、5.21–5.22、5.24–5.25。真實 API／SQL 同資料、011c、預設埠 smoke、DocGen 33 FI／BI Error 未結，不 tag、不合併 main；FI_STMT_024 維持 deferred。
+
 - 2026-12-16T23:57:41+08:00 WU-INV-018 出庫操作網絡逾時 QA 檢查點，仍 IN_PROGRESS（第一期次序 7，`feature/fi-purchase-payment-draft`）：既有 `INV-ISS-004` 模擬送審與刪除逾時，顯示可重試提示且 Draft 行保留；成功重試刪除後清單變空。英文亮暗四圖逐張目視，累計 185/258，73 張待審、8 個介面無圖；定向 1/1、出庫全檔 6/6（含 production 建置）。下輪先查 5.5／5.7 網絡逾時與編輯權限，再續 5.2–5.4、5.15–5.18、5.21–5.22、5.24–5.25。真實 API／SQL 同資料、011c、預設埠 smoke、DocGen 33 FI／BI Error 未結，不 tag、不合併 main；FI_STMT_024 維持 deferred。
 
 - 2026-12-16T23:49:50+08:00 WU-INV-018 其他出庫成功刪除 QA 檢查點，仍 IN_PROGRESS（第一期次序 7，`feature/fi-purchase-payment-draft`）：既有 `INV-ISS-004` 補 204 DELETE 與狀態式清單夾具，確認框、一次刪除、原單消失、空狀態及舊錯誤清除已驗。英文亮暗兩圖逐張目視；累計 181/254，73 張待審、8 個介面無圖。定向 1/1、出庫整檔 6/6（含 production 建置）。下輪查 5.6 操作網絡逾時及 5.5／5.7 網絡逾時與編輯權限，再續 5.2–5.4、5.15–5.18、5.21–5.22、5.24–5.25。真實 API／SQL 同資料、011c、預設埠 smoke、DocGen 33 FI／BI Error 未結，不 tag、不合併 main；FI_STMT_024 維持 deferred。
