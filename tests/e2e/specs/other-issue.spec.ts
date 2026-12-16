@@ -315,16 +315,21 @@ test('INV-SEL-005 issue selection is readable in light and dark modes', async ({
 test('INV-ISS-004 keeps the draft after insufficient stock on submit', async ({ page, pageErrors }) => {
   pageErrors.allow(/Failed to load resource: the server responded with a status of (409|422)/);
   let submitStatus: 409 | 422 = 422;
-  let deleteStatus: 409 | 422 = 409;
+  let deleteStatus: 204 | 409 | 422 = 409;
   let deleteAttempts = 0;
+  let deleted = false;
   await page.route('**/api/v1/inv/other-issues**', route => {
     const request = route.request();
     if (request.method() === 'POST' && new URL(request.url()).pathname.endsWith('/submit')) {
       return route.fulfill({ status: submitStatus, json: { errorCode: submitStatus === 422 ? 'INV.STOCK.INSUFFICIENT' : 'COMMON.CONCURRENCY.CONFLICT' } });
     }
-    if (request.method() === 'DELETE') { deleteAttempts++; return route.fulfill({ status: deleteStatus, json: {
-      errorCode: deleteStatus === 409 ? 'COMMON.CONCURRENCY.CONFLICT' : 'INV.OTHER_ISSUE.NOT_DRAFT' } }); }
-    return route.fulfill({ json: { items: [row], totalCount: 1 } });
+    if (request.method() === 'DELETE') {
+      deleteAttempts++;
+      if (deleteStatus === 204) { deleted = true; return route.fulfill({ status: 204 }); }
+      return route.fulfill({ status: deleteStatus, json: {
+        errorCode: deleteStatus === 409 ? 'COMMON.CONCURRENCY.CONFLICT' : 'INV.OTHER_ISSUE.NOT_DRAFT' } });
+    }
+    return route.fulfill({ json: { items: deleted ? [] : [row], totalCount: deleted ? 0 : 1 } });
   });
   await page.goto('/inv/other-issues');
   await chooseLanguage(page, 'en');
@@ -355,5 +360,17 @@ test('INV-ISS-004 keeps the draft after insufficient stock on submit', async ({ 
       await chooseTheme(page, theme);
       await page.screenshot({ path: resolve(qaScreenshots, `5.6-delete${status}-${theme}-en.png`), fullPage: true, animations: 'disabled' });
     }
+  }
+  deleteStatus = 204;
+  await page.getByTestId('inv-issue-row-7').getByRole('button', { name: 'Delete' }).click();
+  await expect(page.getByText('Delete this draft?')).toBeVisible();
+  await page.getByRole('button', { name: 'Delete', exact: true }).last().click();
+  await expect.poll(() => deleteAttempts).toBe(3);
+  await expect(page.getByTestId('inv-issue-row-7')).toHaveCount(0);
+  await expect(page.locator('nz-alert')).toHaveCount(0);
+  await expect(page.getByText('No issues', { exact: true })).toBeVisible();
+  for (const theme of ['light', 'dark'] as const) {
+    await chooseTheme(page, theme);
+    await page.screenshot({ path: resolve(qaScreenshots, `5.6-delete-success-${theme}-en.png`), fullPage: true, animations: 'disabled' });
   }
 });
