@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component, effect, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, HostListener, effect, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
@@ -6,6 +6,8 @@ import { NzAlertModule } from 'ng-zorro-antd/alert';
 import { NzButtonModule } from 'ng-zorro-antd/button';
 import { NzInputModule } from 'ng-zorro-antd/input';
 import { CompanyContextService } from '../../core/company/company-context.service';
+import { apiErrorTraceId } from '../../core/http/api-error';
+import { HasUnsavedChanges } from '../../shared/document-page/unsaved-changes.guard';
 import { InventoryOption, InventorySavedReferences, InventorySelectionOptionsService } from './selection-options.service';
 import { OtherReceiptService, ReceiptDraft, ReceiptLineDraft, validReceiptLine } from './other-receipt.service';
 import { TrackingInput } from './tracking-input';
@@ -20,7 +22,7 @@ const blankLine = (): ReceiptLineDraft => ({ itemId: null, warehouseId: null, lo
   template: `
     <section class="receipt-form"><header><h1>{{ (id ? 'inv.receipt.edit' : 'inv.receipt.new') | translate }}</h1>
       <a routerLink="/inv/other-receipts">{{ 'inv.receipt.back' | translate }}</a></header>
-      @if (error()) { <nz-alert nzType="error" nzShowIcon data-testid="inv-receipt-error" [nzMessage]="error()! | translate" /> }
+      @if (error()) { <nz-alert nzType="error" nzShowIcon data-testid="inv-receipt-error" [nzMessage]="error()! | translate" [nzDescription]="errorTraceId()" /> }
       <div class="head"><label>{{ 'inv.receipt.date' | translate }} * <input nz-input type="date" [(ngModel)]="draft.businessDate" required [attr.aria-invalid]="fieldError('date') ? 'true' : null" data-testid="inv-receipt-date" />
         @if (fieldError('date')) { <span class="field-error" role="alert" data-testid="inv-receipt-date-error">{{ fieldError('date')! | translate }}</span> }</label>
         <label>{{ 'inv.receipt.remark' | translate }} <input nz-input [(ngModel)]="draft.remark" maxlength="500" data-testid="inv-receipt-remark" /></label></div>
@@ -49,27 +51,29 @@ const blankLine = (): ReceiptLineDraft => ({ itemId: null, warehouseId: null, lo
   `,
   styles: `.receipt-form{display:grid;gap:16px;color:var(--erp-color-text)}header,.head,.actions{display:flex;gap:16px;align-items:center;flex-wrap:wrap}header{justify-content:space-between}h1{margin:0;font-size:20px}h2{font-size:16px}.head label,.field{display:grid;gap:4px;min-width:0}.field-error{color:var(--erp-color-error);font-size:12px}.line,.line-head{display:grid;grid-template-columns:2fr 2fr 2fr 1fr 1fr 40px;gap:8px;align-items:start}.line button,.line input{min-width:0;width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.line .remove-line{padding:0;overflow:visible}.tracking{grid-column:1/-1}@media(max-width:900px){.line,.line-head{grid-template-columns:repeat(2,minmax(0,1fr))}}`,
 })
-export class OtherReceiptForm {
+export class OtherReceiptForm implements HasUnsavedChanges {
   private readonly route = inject(ActivatedRoute); private readonly router = inject(Router);
   private readonly api = inject(OtherReceiptService); private readonly selection = inject(InventorySelectionOptionsService);
   private readonly company = inject(CompanyContextService);
   private readonly cdr = inject(ChangeDetectorRef);
   private readonly translate = inject(TranslateService);
   readonly id = Number(this.route.snapshot.paramMap.get('id')) || null;
-  readonly error = signal<string | null>(null); readonly saving = signal(false);
+  readonly error = signal<string | null>(null); readonly errorTraceId = signal<string | null>(null); readonly saving = signal(false);
   readonly fieldErrors = signal<Record<string, string>>({});
   readonly items = signal<InventoryOption[]>([]); readonly warehouses = signal<InventoryOption[]>([]);
   readonly locations = signal<InventoryOption[]>([]);
   private contextRevision = 0;
   private version = 0;
+  private savedDraft = '';
+  private saveSucceeded = false;
   draft: ReceiptDraft = { businessDate: '', remark: '', lines: [blankLine()] };
-  constructor() { effect(() => { this.company.current(); const revision = ++this.contextRevision; this.items.set([]); this.warehouses.set([]); this.locations.set([]); if (this.id) this.load(revision); }); }
+  constructor() { this.savedDraft = JSON.stringify(this.draft); effect(() => { this.company.current(); const revision = ++this.contextRevision; this.items.set([]); this.warehouses.set([]); this.locations.set([]); if (this.id) this.load(revision); }); }
   private load(revision: number): void { this.loadSaved(revision); this.api.get(this.id!).subscribe({ next: d => { if (revision !== this.contextRevision) return;
     this.version = d.version; this.draft = { businessDate: d.businessDate, remark: d.remark ?? '', lines: d.lines.map(l => ({
       itemId: l.itemId, warehouseId: l.warehouseId, locationId: l.locationId,
       quantity: String(l.quantity), unitCost: String(l.unitCost), tracking: l.tracking?.map(t => ({
         lotNo: t.lotNo, serialNo: t.serialNo, quantity: String(t.quantity), manufactureDate: t.manufactureDate, expiryDate: t.expiryDate })) ?? [],
-    })) }; this.cdr.markForCheck();
+    })) }; this.savedDraft = JSON.stringify(this.draft); this.cdr.markForCheck();
   }, error: e => { if (revision === this.contextRevision) this.error.set(this.api.errorKey(e)); } }); }
   private loadSaved(revision: number): void { this.selection.saved('other-receipts', this.id!).subscribe({
     next: (refs: InventorySavedReferences) => { if (revision !== this.contextRevision) return;
@@ -100,6 +104,10 @@ export class OtherReceiptForm {
   removeLine(index: number): void { this.draft.lines.splice(index, 1); }
   mode(line: ReceiptLineDraft): 'None' | 'Lot' | 'Serial' { return this.items().find(x => x.id === line.itemId)?.trackingMode ?? 'None'; }
   fieldError(key: string): string | null { return this.fieldErrors()[key] ?? null; }
+  hasUnsavedChanges(): boolean { return !this.saveSucceeded && JSON.stringify(this.draft) !== this.savedDraft; }
+  @HostListener('window:beforeunload', ['$event']) beforeUnload(event: BeforeUnloadEvent): void {
+    if (this.hasUnsavedChanges()) event.preventDefault();
+  }
   save(): void {
     if (this.saving()) return;
     const errors: Record<string, string> = {};
@@ -121,9 +129,9 @@ export class OtherReceiptForm {
     const trackingIssue = this.draft.lines.map(line => trackingError(this.mode(line), line.quantity, line.tracking ?? [], true)).find(Boolean);
     if (trackingIssue) { this.error.set(trackingIssue); return; }
     if (duplicateSerialAcrossLines(this.draft.lines)) { this.error.set('inv.tracking.duplicate'); return; }
-    this.error.set(null); this.saving.set(true);
+    this.error.set(null); this.errorTraceId.set(null); this.saving.set(true);
     const action = this.id ? this.api.update(this.id, this.version, this.draft) : this.api.create(this.draft);
-    action.subscribe({ next: () => { this.saving.set(false); void this.router.navigateByUrl('/inv/other-receipts'); },
-      error: e => { this.saving.set(false); this.error.set(this.api.errorKey(e)); } });
+    action.subscribe({ next: () => { this.saving.set(false); this.saveSucceeded = true; void this.router.navigateByUrl('/inv/other-receipts'); },
+      error: e => { this.saving.set(false); this.error.set(this.api.errorKey(e)); this.errorTraceId.set(apiErrorTraceId(e)); } });
   }
 }

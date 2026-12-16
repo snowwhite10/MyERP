@@ -26,6 +26,18 @@ test('INV-REC-017 identifies missing receipt fields and keeps invalid drafts uns
   await page.screenshot({ path: resolve(qaScreenshots, '5.2-validation-light-zh-Hant.png'), fullPage: true });
   await chooseTheme(page, 'dark');
   await page.screenshot({ path: resolve(qaScreenshots, '5.2-validation-dark-zh-Hant.png'), fullPage: true });
+  await page.getByTestId('inv-receipt-remark').fill('Unsaved receipt');
+  await chooseLanguage(page, 'en');
+  await page.getByRole('link', { name: 'Back to receipts' }).click();
+  await expect(page.getByText('Leave without saving?')).toBeVisible();
+  await page.screenshot({ path: resolve(qaScreenshots, '5.2-unsaved-dark-en.png'), fullPage: true, animations: 'disabled' });
+  await page.getByRole('button', { name: 'Keep editing' }).click();
+  await expect(page.getByTestId('inv-receipt-date-error')).toBeVisible();
+  await chooseTheme(page, 'light');
+  await page.getByRole('link', { name: 'Back to receipts' }).click();
+  await expect(page.getByText('Leave without saving?')).toBeVisible();
+  await page.screenshot({ path: resolve(qaScreenshots, '5.2-unsaved-light-en.png'), fullPage: true, animations: 'disabled' });
+  await page.getByRole('button', { name: 'Keep editing' }).click();
 });
 test('INV-REC-017 rejects an invalid edit before PUT and preserves the saved line', async ({ page }) => {
   let writes = 0;
@@ -49,6 +61,17 @@ test('INV-REC-017 rejects an invalid edit before PUT and preserves the saved lin
   await page.screenshot({ path: resolve(qaScreenshots, '5.4-validation-light-zh-Hant.png'), fullPage: true });
   await chooseTheme(page, 'dark');
   await page.screenshot({ path: resolve(qaScreenshots, '5.4-validation-dark-zh-Hant.png'), fullPage: true });
+  await chooseLanguage(page, 'en');
+  await page.getByRole('link', { name: 'Back to receipts' }).click();
+  await expect(page.getByText('Leave without saving?')).toBeVisible();
+  await page.screenshot({ path: resolve(qaScreenshots, '5.4-unsaved-dark-en.png'), fullPage: true, animations: 'disabled' });
+  await page.getByRole('button', { name: 'Keep editing' }).click();
+  await expect(page.getByTestId('inv-receipt-line-0').locator('input[aria-label="Quantity"]')).toHaveValue('0');
+  await chooseTheme(page, 'light');
+  await page.getByRole('link', { name: 'Back to receipts' }).click();
+  await expect(page.getByText('Leave without saving?')).toBeVisible();
+  await page.screenshot({ path: resolve(qaScreenshots, '5.4-unsaved-light-en.png'), fullPage: true, animations: 'disabled' });
+  await page.getByRole('button', { name: 'Keep editing' }).click();
 });
 async function captureSelection(page: import('@playwright/test').Page, name: string): Promise<void> {
   await mkdir(qaScreenshots, { recursive: true });
