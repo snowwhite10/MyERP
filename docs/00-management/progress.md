@@ -1,5 +1,7 @@
 # 進度總覽
 
+- 2026-12-17T04:57:42+08:00 WU-INV-018 其他入庫 5.2 建立錯誤與唯讀 QA 檢查點，仍 IN_PROGRESS（第一期次序 7，`feature/fi-purchase-payment-draft`）：既有 `INV-REC-006` 加 422 停用物料、500 traceId、逾時及唯讀建立直連英文亮暗 8 圖，逐張目視；失敗保留草稿且無保存，故障解除後才建立並送審。定向 2/2、入庫全檔 9/9，均含 production build；累計 296/296 圖已審，8 個介面無圖。下輪續 5.4 唯讀編輯及 5.3 送審／刪除，再查 5.26 建立／刪除與角色流程。真實 API／SQL 同資料、011c、預設埠 smoke、DocGen 33 FI／BI Error 未結，不 tag、不合併 main；FI_STMT_024 維持 deferred。
+
 - 2026-12-17T04:48:36+08:00 WU-INV-018 其他入庫 5.4 保存錯誤 QA 檢查點，仍 IN_PROGRESS（第一期次序 7，`feature/fi-purchase-payment-draft`）：既有 INV-REC-006 編輯情境加入 409／422／500／網絡逾時亮暗英文截圖及草稿數量保留檢查；定向 1/1、入庫全檔 9/9，均含 production build。8 張新增圖逐張目視，原因、500 traceId、重試提示及暗色可讀；累計 288/288 既有圖已審，8 個介面無圖。5.2 建立錯誤／唯讀、5.4 唯讀編輯、5.3 送審／刪除、5.26 建立／刪除與角色流程仍待補；真實 API／SQL 同資料、011c、預設埠 smoke、DocGen 33 FI／BI Error 未結，不 tag、不合併 main；FI_STMT_024 維持 deferred。
 
 - 2026-12-17T04:41:28+08:00 WU-INV-018 進出存 5.27 驗證 QA 檢查點，仍 IN_PROGRESS（第一期次序 7，`feature/fi-purchase-payment-draft`）：日期倒置亮暗 E2E 先紅（截止日缺 `aria-invalid`）後綠；補欄旁三語原因、首錯焦點、`aria-describedby`，並使本地驗證空表提示保持「選擇日期並查詢」，不誤稱伺服器查詢失敗。進出存全檔 14/14（含 production build），修正後亮暗截圖逐張目視，欄位對齊與暗色對比可讀；Web Interface Guidelines 表單項及 ui-conventions 無衝突。仍有 8 個介面無圖，5.2／5.4 保存錯誤、5.3 操作、5.26 建立／刪除、真實 API／SQL 同資料、011c、預設埠 smoke、DocGen 33 FI／BI Error 未結；不 tag、不合併 main，FI_STMT_024 維持 deferred。

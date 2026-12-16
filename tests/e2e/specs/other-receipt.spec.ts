@@ -78,7 +78,11 @@ async function captureSelection(page: import('@playwright/test').Page, name: str
   await page.screenshot({ path: resolve(qaScreenshots, `5.20-${name}.png`), fullPage: true, animations: 'disabled' });
 }
 
-test('INV-REC-006 creates a draft from MD selections and submits the saved row', async ({ page }) => {
+test('INV-REC-006 creates a draft from MD selections and submits the saved row', async ({ page, pageErrors }) => {
+  test.setTimeout(60_000);
+  pageErrors.allow(/Failed to load resource: the server responded with a status of (422|500)/);
+  pageErrors.allow(/Failed to load resource: net::ERR_TIMED_OUT/);
+  pageErrors.allowApi5xx(/\/api\/v1\/inv\/other-receipts$/, 500);
   await page.route('**/api/v1/md/items?**', route => route.fulfill({ json: { items: [
     { id: 3, code: 'ITEM', name: 'Bolt', isActive: true }], totalCount: 1 } }));
   await page.route('**/api/v1/md/warehouses?**', route => route.fulfill({ json: { items: [
@@ -88,12 +92,20 @@ test('INV-REC-006 creates a draft from MD selections and submits the saved row',
   await mockInventoryOptions(page, { items: [{ id: 3, code: 'ITEM', name: 'Bolt' }], warehouses: [{ id: 4, code: 'WH', name: 'Main' }], locations: [{ id: 5, code: 'A1', name: 'Shelf A1' }] });
   let saved: Record<string, unknown> | null = null;
   let submitted: Record<string, unknown> | null = null;
+  let createError: 422 | 500 | null = null;
+  let createTimeout = false;
   await page.route('**/api/v1/inv/other-receipts**', route => {
     const request = route.request(); const path = new URL(request.url()).pathname;
     if (request.method() === 'POST' && path.endsWith('/submit')) {
       submitted = request.postDataJSON() as Record<string, unknown>; return route.fulfill({ json: { ...row, status: 'PendingApproval' } });
     }
-    if (request.method() === 'POST') { saved = request.postDataJSON() as Record<string, unknown>;
+    if (request.method() === 'POST') {
+      if (createTimeout) return route.abort('timedout');
+      if (createError) return route.fulfill({ status: createError, json: {
+        errorCode: createError === 422 ? 'MD.ITEM.INACTIVE' : 'COMMON.SERVER_ERROR',
+        ...(createError === 500 ? { traceId: 'REC-CREATE-QA-500' } : {}),
+      } });
+      saved = request.postDataJSON() as Record<string, unknown>;
       return route.fulfill({ status: 201, json: { ...row, lines: [] } }); }
     if (path.endsWith('/7')) return route.fulfill({ json: { ...row, lines: [] } });
     return route.fulfill({ json: { items: [row], totalCount: 1, page: 1, pageSize: 20 } });
@@ -126,6 +138,31 @@ test('INV-REC-006 creates a draft from MD selections and submits the saved row',
   await chooseLanguage(page, 'zh-Hant');
   await chooseTheme(page, 'dark');
   await page.screenshot({ path: resolve(qaScreenshots, '5.2-normal-dark-zh-Hant.png'), fullPage: true });
+  await chooseLanguage(page, 'en');
+  for (const status of [422, 500] as const) {
+    createError = status;
+    for (const theme of ['dark', 'light'] as const) {
+      await chooseTheme(page, theme);
+      await page.getByTestId('inv-receipt-save').click();
+      await expect(page.getByTestId('inv-receipt-error')).toBeVisible();
+      if (status === 500) await expect(page.getByTestId('inv-receipt-error')).toContainText('REC-CREATE-QA-500');
+      await expect(line.getByRole('textbox', { name: 'Quantity' })).toHaveValue('1.000001');
+      expect(saved).toBeNull();
+      await page.screenshot({ path: resolve(qaScreenshots, `5.2-error${status}-${theme}-en.png`), fullPage: true, animations: 'disabled' });
+    }
+  }
+  createError = null;
+  createTimeout = true;
+  for (const theme of ['light', 'dark'] as const) {
+    await chooseTheme(page, theme);
+    await page.getByTestId('inv-receipt-save').click();
+    await expect(page.getByTestId('inv-receipt-error')).toContainText('Please check your network and try again.');
+    await expect(line.getByRole('textbox', { name: 'Quantity' })).toHaveValue('1.000001');
+    expect(saved).toBeNull();
+    await page.screenshot({ path: resolve(qaScreenshots, `5.2-timeout-${theme}-en.png`), fullPage: true, animations: 'disabled' });
+  }
+  createTimeout = false;
+  await chooseLanguage(page, 'zh-Hant');
   await page.getByTestId('inv-receipt-save').click();
   await expect.poll(() => saved).toMatchObject({ businessDate: '2026-10-13',
     lines: [{ itemId: 3, warehouseId: 4, locationId: 5, quantity: '1.000001', unitCost: '2.500001' }] });
@@ -146,6 +183,10 @@ test.describe('INV-REC-006 read only access', () => {
     await expect(page.getByTestId('inv-receipt-row-7').getByRole('button', { name: '送審' })).toHaveCount(0);
     await page.goto('/inv/other-receipts/new');
     await expect(page.getByTestId('error-page-403')).toBeVisible();
+    await chooseLanguage(page, 'en');
+    await page.screenshot({ path: resolve(qaScreenshots, '5.2-forbidden-light-en.png'), fullPage: true, animations: 'disabled' });
+    await chooseTheme(page, 'dark');
+    await page.screenshot({ path: resolve(qaScreenshots, '5.2-forbidden-dark-en.png'), fullPage: true, animations: 'disabled' });
   });
 });
 
