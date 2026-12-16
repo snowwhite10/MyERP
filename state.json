@@ -6,7 +6,7 @@
     "currentModule":  "INV",
     "currentWorkUnit":  "WU-INV-018",
     "lastCompletedWorkUnit":  "WU-BI-SD-GROUPBY-P1",
-    "nextAction":  "第一期衝刺：按 backlog 收窄表次序 7，續 WU-INV-018 模組收尾（feature/fi-purchase-payment-draft）。累計 147/220 張已逐張目視，73 張待審、8 個介面無圖。5.5 出庫建立必填、欄旁原因、首錯焦點、未存離開已修，亮暗驗證／離開圖已檢；下輪先補 5.7 有效正常引用、驗證與未存離開亮暗圖，及 5.5／5.7 的 409／422／500／權限狀態；已存停用引用圖不得當正常圖。5.6 補唯讀、409／422、網絡、提交／刪除與詳情錯誤；5.2–5.4 補其餘錯誤／權限／未存離開，P1/P2 先修。再續 5.15–5.18、5.21–5.22、5.24–5.25。管理員／一般／唯讀與真實 API／SQL 同資料、WU-INV-011c 及 P0-015／016 預設埠 smoke 未通過不得結案／tag。DocGen 33 個 FI／BI Error 留次序 8–9。FI_STMT_024 維持 deferred，不單獨挑驗；後端全量未全過不合併 main。",
+    "nextAction":  "第一期衝刺：按 backlog 收窄表次序 7，續 WU-INV-018 模組收尾（feature/fi-purchase-payment-draft）。累計 153/226 張已逐張目視，73 張待審、8 個介面無圖。5.7 有效啟用引用正常、驗證及未存離開亮暗圖已補；下輪先補 5.5／5.7 的 409／422／500／權限狀態，再查 5.6 唯讀、網絡、提交／刪除與詳情錯誤，5.2–5.4 剩餘狀態。再續 5.15–5.18、5.21–5.22、5.24–5.25。管理員／一般／唯讀與真實 API／SQL 同資料、WU-INV-011c 及 P0-015／016 預設埠 smoke 未通過不得結案／tag。DocGen 33 個 FI／BI Error 留次序 8–9。FI_STMT_024 維持 deferred，不單獨挑驗；後端全量未全過不合併 main。",
     "modules":  {
                     "SYS":  "DONE",
                     "MD":  "DONE",
@@ -439,5 +439,5 @@
                      "consecutiveRoundsWithoutIdea":  0
                  },
     "lastSuccessfulPush":  "2026-12-16T18:38:23+08:00",
-    "updatedAt":  "2026-12-16T18:56:56+08:00"
+    "updatedAt":  "2026-12-16T19:05:12+08:00"
 }

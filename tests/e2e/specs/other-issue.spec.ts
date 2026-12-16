@@ -110,11 +110,13 @@ test('INV-ISS-004 edits a rejected issue and exports the filtered register', asy
     { id: 4, code: 'WH', name: 'Main', isActive: true }], totalCount: 1 } }));
   await page.route('**/api/v1/md/warehouses/4/locations?**', route => route.fulfill({ json: { items: [], totalCount: 0 } }));
   let updated: Record<string, unknown> | null = null;
+  let activeReferences = false;
   const rejected = { ...row, status: 'Rejected', version: 4 };
   await page.route('**/api/v1/inv/other-issues**', route => {
     const request = route.request(); const path = new URL(request.url()).pathname;
-    if (path.endsWith('/saved-references')) return route.fulfill({ json: { items: [{ id: 3, code: 'ITEM', name: 'Bolt', trackingMode: 'None', isActive: false }], warehouses: [{ id: 4, code: 'WH', name: 'Main', isActive: false }], locations: [] } });
+    if (path.endsWith('/saved-references')) return route.fulfill({ json: { items: [{ id: 3, code: 'ITEM', name: 'Bolt', trackingMode: 'None', isActive: activeReferences }], warehouses: [{ id: 4, code: 'WH', name: 'Main', isActive: activeReferences }], locations: [] } });
     if (request.method() === 'PUT') { updated = request.postDataJSON() as Record<string, unknown>;
+      activeReferences = true;
       return route.fulfill({ json: { ...rejected, status: 'Draft', version: 5, lines: [] } }); }
     if (path.endsWith('/7')) return route.fulfill({ json: { ...rejected,
       lines: [{ id: 9, lineNo: 1, itemId: 3, warehouseId: 4, locationId: null, quantity: 1, unitCost: 2, amount: 2 }] } });
@@ -142,6 +144,36 @@ test('INV-ISS-004 edits a rejected issue and exports the filtered register', asy
   await chooseLanguage(page, 'zh-Hant');
   await page.getByTestId('inv-issue-save').click();
   await expect.poll(() => updated).toMatchObject({ version: 4, lines: [{ quantity: '3', itemId: 3, warehouseId: 4 }] });
+  await expect(page.getByTestId('inv-issue-row-7')).toBeVisible();
+  await page.getByTestId('inv-issue-row-7').getByRole('link', { name: '編輯出庫單' }).click();
+  await expect(page.getByTestId('inv-issue-line-0')).toContainText('ITEM');
+  await chooseLanguage(page, 'en');
+  await page.screenshot({ path: resolve(qaScreenshots, '5.7-normal-light-en.png'), fullPage: true, animations: 'disabled' });
+  await chooseTheme(page, 'dark');
+  await page.screenshot({ path: resolve(qaScreenshots, '5.7-normal-dark-en.png'), fullPage: true, animations: 'disabled' });
+  await chooseTheme(page, 'light');
+  await page.getByTestId('inv-issue-date').fill('');
+  await page.getByTestId('inv-issue-line-0').getByRole('textbox', { name: 'Quantity' }).fill('');
+  await page.getByTestId('inv-issue-save').click();
+  await expect(page.getByTestId('inv-issue-error')).toBeVisible();
+  await page.screenshot({ path: resolve(qaScreenshots, '5.7-validation-light-en.png'), fullPage: true, animations: 'disabled' });
+  await chooseTheme(page, 'dark');
+  await page.screenshot({ path: resolve(qaScreenshots, '5.7-validation-dark-en.png'), fullPage: true, animations: 'disabled' });
+  await page.getByTestId('inv-issue-date').fill('2026-10-13');
+  await page.getByTestId('inv-issue-line-0').getByRole('textbox', { name: 'Quantity' }).fill('3');
+  await chooseTheme(page, 'light');
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.getByRole('link', { name: 'Back to issues' }).click();
+  await expect(page.getByText('Leave without saving?')).toBeVisible();
+  await page.screenshot({ path: resolve(qaScreenshots, '5.7-unsaved-light-en.png'), animations: 'disabled' });
+  await page.getByRole('button', { name: 'Keep editing' }).click();
+  await chooseTheme(page, 'dark');
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.getByRole('link', { name: 'Back to issues' }).click();
+  await expect(page.getByText('Leave without saving?')).toBeVisible();
+  await page.screenshot({ path: resolve(qaScreenshots, '5.7-unsaved-dark-en.png'), animations: 'disabled' });
+  await page.getByRole('button', { name: 'Keep editing' }).click();
+  await expect(page.getByTestId('inv-issue-line-0').getByRole('textbox', { name: 'Quantity' })).toHaveValue('3');
 });
 
 test('INV-ISS-004 keeps labels readable in three languages and dark mode', async ({ page, pageErrors }) => {
