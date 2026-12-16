@@ -6,7 +6,7 @@
     "currentModule":  "INV",
     "currentWorkUnit":  "WU-INV-018",
     "lastCompletedWorkUnit":  "WU-BI-SD-GROUPBY-P1",
-    "nextAction":  "第一期衝刺：按 backlog 收窄表次序 7，續 WU-INV-018 模組收尾（feature/fi-purchase-payment-draft）。累計 167/240 張逐張目視，73 張待審、8 個介面無圖。5.5／5.7 建立與編輯 409／422／500、5.5 無權限及 5.6 唯讀亮暗圖已補，保存 500 traceId 已修；下輪先查 5.6 網絡、提交／刪除與詳情錯誤，以及 5.5／5.7 網絡逾時、編輯權限，再續 5.2–5.4 剩餘狀態及 5.15–5.18、5.21–5.22、5.24–5.25。管理員／一般／唯讀與真實 API／SQL 同資料、WU-INV-011c 及 P0-015／016 預設埠 smoke 未通過不得結案／tag。DocGen 33 個 FI／BI Error 留次序 8–9。FI_STMT_024 維持 deferred，不單獨挑驗；後端全量未全過不合併 main。",
+    "nextAction":  "第一期衝刺：按 backlog 收窄表次序 7，續 WU-INV-018 模組收尾（feature/fi-purchase-payment-draft）。累計 171/244 張逐張目視，73 張待審、8 個介面無圖。5.6 網絡中斷及明細 500 亮暗圖已補，成功重試清除舊錯誤；下輪先查 5.6 送審／刪除錯誤及 409／422，5.5／5.7 網絡逾時與編輯權限，再續 5.2–5.4 剩餘狀態及 5.15–5.18、5.21–5.22、5.24–5.25。管理員／一般／唯讀與真實 API／SQL 同資料、WU-INV-011c 及 P0-015／016 預設埠 smoke 未通過不得結案／tag。DocGen 33 個 FI／BI Error 留次序 8–9。FI_STMT_024 維持 deferred，不單獨挑驗；後端全量未全過不合併 main。",
     "modules":  {
                     "SYS":  "DONE",
                     "MD":  "DONE",
@@ -439,5 +439,5 @@
                      "consecutiveRoundsWithoutIdea":  0
                  },
     "lastSuccessfulPush":  "2026-12-16T19:07:08+08:00",
-    "updatedAt":  "2026-12-16T19:15:53+08:00"
+    "updatedAt":  "2026-12-16T23:29:54+08:00"
 }

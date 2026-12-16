@@ -133,7 +133,8 @@ export class OtherIssuePage {
     }, error: e => { if (current === this.generation) { this.showError(e); this.requestFailed.set(true);
       this.rows.set([]); this.total.set(0); this.detail.set(null); this.loading.set(false); } } });
   }
-  view(row: IssueSummary): void { this.detail.set(null); this.api.get(row.id).subscribe({ next: d => { this.detail.set(d); this.loadNames(); this.loadLocations(d); }, error: e => this.showError(e) }); }
+  view(row: IssueSummary): void { this.detail.set(null); this.error.set(null); this.errorTraceId.set(null);
+    this.api.get(row.id).subscribe({ next: d => { this.detail.set(d); this.loadNames(); this.loadLocations(d); }, error: e => this.showError(e) }); }
   print(row: IssueSummary): void {
     this.api.get(row.id).subscribe({ next: d => {
       const warehouseIds = [...new Set(d.lines.map(x => x.warehouseId))];

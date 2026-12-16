@@ -9,8 +9,10 @@ const row = { id: 7, documentNo: 'II-0007', businessDate: '2026-10-13', status: 
 const qaScreenshots = resolve(fileURLToPath(new URL('.', import.meta.url)), '../../qa/INV/screenshots');
 
 test('INV-ISS-004 creates a draft from MD selections and submits the saved row', async ({ page, pageErrors }) => {
+  test.setTimeout(60_000);
   pageErrors.allow(/Failed to load resource: the server responded with a status of (422|500)/);
   pageErrors.allowApi5xx(/\/api\/v1\/inv\/other-issues$/, 500);
+  pageErrors.allowApi5xx(/\/api\/v1\/inv\/other-issues\/7$/, 500);
   await page.route('**/api/v1/md/items?**', route => route.fulfill({ json: { items: [
     { id: 3, code: 'ITEM', name: 'Bolt', isActive: true }], totalCount: 1 } }));
   await page.route('**/api/v1/md/warehouses?**', route => route.fulfill({ json: { items: [
@@ -21,6 +23,7 @@ test('INV-ISS-004 creates a draft from MD selections and submits the saved row',
   let saved: Record<string, unknown> | null = null;
   let submitted: Record<string, unknown> | null = null;
   let createError: 422 | 500 | null = null;
+  let detailError = false;
   await page.route('**/api/v1/inv/other-issues**', route => {
     const request = route.request(); const path = new URL(request.url()).pathname;
     if (request.method() === 'POST' && path.endsWith('/submit')) {
@@ -33,7 +36,9 @@ test('INV-ISS-004 creates a draft from MD selections and submits the saved row',
       } });
       saved = request.postDataJSON() as Record<string, unknown>;
       return route.fulfill({ status: 201, json: { ...row, lines: [] } }); }
-    if (path.endsWith('/7')) return route.fulfill({ json: { ...row, lines: [] } });
+    if (path.endsWith('/7')) return detailError
+      ? route.fulfill({ status: 500, json: { errorCode: 'COMMON.SERVER_ERROR', traceId: 'ISS-DETAIL-QA-500' } })
+      : route.fulfill({ json: { ...row, lines: [] } });
     return route.fulfill({ json: { items: [row], totalCount: 1, page: 1, pageSize: 20 } });
   });
   await page.goto('/inv/other-issues');
@@ -43,6 +48,19 @@ test('INV-ISS-004 creates a draft from MD selections and submits the saved row',
   await page.screenshot({ path: resolve(qaScreenshots, '5.6-normal-light-en.png'), fullPage: true, animations: 'disabled' });
   await chooseTheme(page, 'dark');
   await page.screenshot({ path: resolve(qaScreenshots, '5.6-normal-dark-en.png'), fullPage: true, animations: 'disabled' });
+  detailError = true;
+  for (const theme of ['dark', 'light'] as const) {
+    await chooseTheme(page, theme);
+    await page.getByTestId('inv-issue-row-7').getByRole('button', { name: 'II-0007' }).click();
+    await expect(page.locator('nz-alert')).toContainText('ISS-DETAIL-QA-500');
+    await expect(page.getByTestId('inv-issue-detail')).toHaveCount(0);
+    await page.screenshot({ path: resolve(qaScreenshots, `5.6-detail500-${theme}-en.png`), fullPage: true, animations: 'disabled' });
+  }
+  detailError = false;
+  await page.getByTestId('inv-issue-row-7').getByRole('button', { name: 'II-0007' }).click();
+  await expect(page.getByTestId('inv-issue-detail')).toBeVisible();
+  await expect(page.locator('nz-alert')).toHaveCount(0);
+  await page.getByTestId('inv-issue-detail').getByRole('button', { name: 'Close' }).click();
   await chooseTheme(page, 'light');
   await chooseLanguage(page, 'zh-Hant');
   await page.getByTestId('inv-issue-new').click();
@@ -225,10 +243,11 @@ test('INV-ISS-004 edits a rejected issue and exports the filtered register', asy
 
 test('INV-ISS-004 keeps labels readable in three languages and dark mode', async ({ page, pageErrors }) => {
   pageErrors.allow(/Failed to load resource: the server responded with a status of 500/);
+  pageErrors.allow(/Failed to load resource: net::ERR_FAILED/);
   pageErrors.allowApi5xx(/\/api\/v1\/inv\/other-issues(?:\?.*)?$/, 500);
-  let fail = false;
-  await page.route('**/api/v1/inv/other-issues**', route => fail
-    ? route.fulfill({ status: 500, json: { errorCode: 'COMMON.SERVER_ERROR', traceId: 'ISS-QA-500' } })
+  let fail: 'none' | 'server' | 'network' = 'none';
+  await page.route('**/api/v1/inv/other-issues**', route => fail === 'network' ? route.abort('failed')
+    : fail === 'server' ? route.fulfill({ status: 500, json: { errorCode: 'COMMON.SERVER_ERROR', traceId: 'ISS-QA-500' } })
     : route.fulfill({ json: { items: [], totalCount: 0 } }));
   await page.goto('/inv/other-issues');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('其他出庫');
@@ -258,12 +277,24 @@ test('INV-ISS-004 keeps labels readable in three languages and dark mode', async
   await chooseTheme(page, 'dark');
   await page.screenshot({ path: resolve(qaScreenshots, '5.6-validation-dark-en.png'), fullPage: true, animations: 'disabled' });
   await page.getByLabel('To').fill('2026-10-15');
-  fail = true;
+  fail = 'server';
   await page.getByRole('button', { name: 'Search' }).click();
   await expect(page.locator('nz-alert')).toContainText('ISS-QA-500');
   await page.screenshot({ path: resolve(qaScreenshots, '5.6-error500-dark-en.png'), fullPage: true, animations: 'disabled' });
   await chooseTheme(page, 'light');
   await page.screenshot({ path: resolve(qaScreenshots, '5.6-error500-light-en.png'), fullPage: true, animations: 'disabled' });
+  fail = 'network';
+  await page.getByRole('button', { name: 'Search' }).click();
+  await expect(page.locator('nz-alert')).toContainText('Unable to reach the server. Please check your network and try again.');
+  await expect(page.getByTestId('inv-issue-table')).toContainText('Could not load issues');
+  await expect(page.locator('nz-alert')).not.toContainText('ISS-QA-500');
+  await page.screenshot({ path: resolve(qaScreenshots, '5.6-network-light-en.png'), fullPage: true, animations: 'disabled' });
+  await chooseTheme(page, 'dark');
+  await page.screenshot({ path: resolve(qaScreenshots, '5.6-network-dark-en.png'), fullPage: true, animations: 'disabled' });
+  fail = 'none';
+  await page.getByRole('button', { name: 'Search' }).click();
+  await expect(page.locator('nz-alert')).toHaveCount(0);
+  await expect(page.getByTestId('inv-issue-table')).toContainText('No issues match these filters.');
 });
 
 test('INV-SEL-005 issue selection is readable in light and dark modes', async ({ page }) => {
