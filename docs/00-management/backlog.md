@@ -811,7 +811,7 @@
 | WU-SD-008b3c2a | SD | 銷退真實 API Playwright：2.17 建立草稿（改目的倉庫）→2.16 送審零步驟過帳；斷言 sal_return*、INV SALES_RETURN 入庫、FI Return 來源／信用沖減／總帳、應收餘額；同鍵重送 200、改內容 409；剩餘可退 | P1 | DONE | 008b3c1 | 2026-11-24T06:10:07+08:00：ADR-199；SD-RETURN-REAL-001～003（3/3）。 |
 | WU-SD-008b3c2b | SD | myerp-ux-review 2.16／2.17 報告寫入 qa-report.md（亮暗三語各狀態截圖；目的倉庫拒絕行訊息移到目的地欄） | P1 | DONE | 008b3c2a | 2026-11-24T06:22:22+08:00：修正 P2×2（目的地拒絕訊息移到目的地欄＋aria-describedby、改選後清除；1280px 下退貨數量欄被橫向捲動隱藏→表格最小寬 960）、P3×1（失敗行標示 token 未定義→左側錯誤色條）；新增 SD-RETURN-E2E-004／005、CREATE-UI-016；P3 轉 WU-SD-RET-UX-P3。 |
 | WU-SD-RET-UX-P3 | SD | 2.16 明細：同幣別時重複「含稅 (TWD)」欄（併 WU-SD-INV-SAME-CCY 做法）；404 找不到銷退單時「重試」改「重新載入列表」；財務信用票據只顯示 ID（改顯示票據號或連結）；列表／明細錯誤的「重試」按鈕滿版寬度 | P3 | TODO | 008b3c2b | qa-report 008b3c2b #4～#7。 |
-| WU-SD-QA | SD | 模組級角色／介面 QA、全部測試、真實 smoke、docgen、對照表與 tag | P1 | TODO | 001～008、P0-016 | 按 MASTER_PROMPT 20.4 六狀態、三語亮暗逐頁截圖與審查。 |
+| WU-SD-QA | SD | 模組級角色／介面 QA、全部測試、真實 smoke、docgen、對照表與 tag | P1 | TODO | 001～008、P0-016 | 按 MASTER_PROMPT 20.4 六狀態、三語亮暗逐頁截圖與審查。**2026-12-17 人手限縮（第一期衝刺，MASTER_PROMPT v1.15 第 14 節第 8 點）**：沿用 `tests/qa/SD/screenshots` 既有 700 張圖，不重拍、不重審；只為未有截圖的介面（例如 2.10）及本次修正過的畫面，補「正常」與「錯誤」兩種狀態的英文亮暗圖；截圖沿用既有 spec，不新增測試斷言；只修 P1／P2，P3 寫入 backlog。管理員／一般／唯讀角色流程、既有真實 API E2E、真實 smoke、帶 DB DocGen 各只跑一次：通過即更新對照表並打 tag；SD-001 或其他失敗寫入 blocked.md，不反覆重試，改做第一期衝刺下一項。 |
 
 ## Phase 1 — PUR 採購工作單元
 
@@ -1029,7 +1029,7 @@
 | WU-PUR-008c3c2 | PUR | 介面 4.19 匯出 CSV 按鈕（`PUR.INVOICE.EXPORT` 才顯示）：以目前篩選呼叫後端匯出、Accept-Language 跟隨、0 行警告、422 上限／400／403／5xx 三語原因、取消與重複點擊防護；Vitest＋模擬 Playwright 切換語言後斷言檔案內容 | P1 | DONE | 008c3c1 | 2026-11-26T23:37:15+08:00：Vitest PUR-INV-EXPORT-UI-U01／001～007（前端 1298/1298）、模擬 Playwright E01～E05；ADR-203 共用 `checkCsvExport`。 |
 | WU-PUR-008c3c3 | PUR | 真實 API Playwright：建立→MATCH→Disputed→RESOLVE（接受／拒絕）畫面與資料雙斷言、匯出檔案內容與列表一致；截圖 QA（需 SQL＋Redis，Invoke-RealApiE2E.ps1） | P1 | DONE | 008c3c2 | 2026-11-26T23:49:18+08:00：PUR-INV-REAL-001～005 真實 API 5/5；來源以 sqlcmd 安排（ADR-204，006/007 有 API 後改用 API）。 |
 | WU-P0-CSV-CELL | P0 | 抽出共用 CSV 儲存格（RFC 4180＋公式防護）與 BOM 串流寫入到 `MyERP.Shared`，SD 訂單與 PUR 發票改用 | P3 | DONE | 008c3c1 | 2026-12-03T11:54:47+08:00：Shared 412/412、Architecture 2436/2436 離線通過；真實 SQL／HTTP 與後端全量列 deferredVerifications。 |
-| WU-PUR-009 | PUR | 模組 QA、完整回歸、DocGen、真實啟動 smoke、審查與 tag | P1 | TODO | 001–008, P0-015/016 | 依 MASTER_PROMPT 20.4 建立 QA 報告，重試 BLOCKED。 |
+| WU-PUR-009 | PUR | 模組 QA、完整回歸、DocGen、真實啟動 smoke、審查與 tag | P1 | TODO | 001–008, P0-015/016 | 依 MASTER_PROMPT 20.4 建立 QA 報告，重試 BLOCKED。**2026-12-17 人手限縮（第一期衝刺，MASTER_PROMPT v1.15 第 14 節第 8 點）**：沿用 `tests/qa/PUR/screenshots` 既有 579 張圖，不重拍、不重審，`qa-report.md` 只按既有截圖簡要記錄；只為未有截圖的介面（例如 4.7）及本次修正過的畫面，補「正常」與「錯誤」兩種狀態的英文亮暗圖；截圖沿用既有 spec，不新增測試斷言；只修 P1／P2，P3 寫入 backlog。BLOCKED 的 PUR-005e4／006a 只重試一次（SQL 已恢復），仍失敗就保留 BLOCKED 並註明。角色流程、既有真實 API E2E、真實啟動 smoke、帶 DB DocGen 各只跑一次：通過即打 tag；失敗寫入 blocked.md，不反覆重試，改做 WU-SD-QA。 |
 
 ## Phase 1 — MD 主檔工作單元
 
