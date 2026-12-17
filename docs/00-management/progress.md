@@ -1,5 +1,7 @@
 # 進度總覽
 
+- 2026-12-17T19:06:14+08:00 WU-INV-018 模組 QA 收尾記 BLOCKED（第一期次序 7，`feature/fi-purchase-payment-draft`）：5.15–5.18、5.21–5.22、5.24–5.25 各補正常／錯誤英文亮暗圖，新增 32 張逐張目視，累計 25/25 介面、356/356 張已審；轉倉／盤點／期初列表空狀態、500 traceId、舊列與篩選標籤 P2 已修，期初預覽改資訊色。定向模擬 E2E 22/22、期初預覽 4/4，最終前端 production 建置成功；SQL 記憶體守衛 PASS。既有真實 API E2E 一次執行 78 passed／1 failed／1 did not run：FI-COLL-REAL-004 空選擇框文案斷言預期「暫無資料」、畫面實際「目前沒有可選項目。」；未改 FI 測試或重跑。依本輪明確規則，完整角色流程、WU-INV-011c 同資料與 P0-015／016 預設埠 smoke 未續跑，記 blocked.md，下一輪改 WU-PUR-009、後續 WU-SD-QA。INV 不 tag；DocGen 33 FI／BI Error 留次序 8–9，FI_STMT_024 維持 deferred，後端全量未全過不合併 main。
+
 - 2026-12-17T18:24:40+08:00 WU-INV-018 安全庫存 5.26 建立／刪除 QA 檢查點，仍 IN_PROGRESS（第一期次序 7，`feature/fi-purchase-payment-draft`）：沿既有流程補有效建立、停用物料 422、刪除確認及 409 衝突英文亮暗 8 圖，逐張目視；選項齊備後殘留「請選擇物料與倉庫」P2 已修。定向 Playwright 2/2 含 production 建置；累計 324/324 圖已審，5.15–5.18、5.21–5.22、5.24–5.25 共 8 介面無圖。下輪先補其正常／錯誤英文亮暗圖，再按人手限縮指示各跑角色流程、既有真實 API E2E、011c 同資料與 P0-015／016 預設埠 smoke 一次。DocGen 33 個 FI／BI Error 留次序 8–9；不 tag、不合併 main，FI_STMT_024 維持 deferred。
 
 - 2026-12-17T18:13:56+08:00 WU-INV-018 其他入庫 5.3 送審成功 QA 檢查點，仍 IN_PROGRESS（第一期次序 7，`feature/fi-purchase-payment-draft`）：既有 INV-REC-006 在獨立最後操作保存 PendingApproval，英文亮暗兩圖逐張目視；清單由 Draft 變 Pending approval，編輯／送審／刪除消失，只留 Print。定向 Playwright 1/1 含 production 建置；累計 316/316 圖已審，8 介面無圖。下一輪先補 5.26 建立／刪除與角色流程，再查 5.15–5.18、5.21–5.22、5.24–5.25；既有真實 API E2E、011c 同資料、P0-015／016 預設埠 smoke 各只跑一次。DocGen 33 個 FI／BI Error 留次序 8–9；不 tag、不合併 main，FI_STMT_024 維持 deferred。

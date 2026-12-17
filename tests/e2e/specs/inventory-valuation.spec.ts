@@ -1,4 +1,18 @@
+import { mkdir } from 'node:fs/promises';
+import { resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import type { Page } from '@playwright/test';
 import { E2E_AUTHORIZATION, chooseLanguage, chooseTheme, expect, test } from '../support/fixtures';
+
+const qaScreenshots = resolve(fileURLToPath(new URL('.', import.meta.url)), '../../qa/INV/screenshots');
+async function captureQaPair(page: Page, state: string): Promise<void> {
+  await mkdir(qaScreenshots, { recursive: true });
+  for (const theme of ['light', 'dark'] as const) {
+    await chooseTheme(page, theme);
+    await page.screenshot({ path: resolve(qaScreenshots, `5.25-${state}-${theme}-en.png`), fullPage: true, animations: 'disabled' });
+  }
+  await chooseTheme(page, 'light');
+}
 
 test('INV-VAL-006 shows provisional Unpriced value, cutoff, translations and dark theme', async ({ page }) => {
   const requests: URL[] = [];
@@ -41,9 +55,14 @@ test('INV-VAL-006 keeps explicit zero value and reports a valuation error', asyn
   await page.getByTestId('inv-valuation-search').click();
   await expect(page.getByTestId('inv-valuation-result')).toContainText('暫估金額: 0.0000');
   await expect(page.getByTestId('inv-valuation-unpriced')).toHaveCount(0);
+  await chooseLanguage(page, 'en');
+  await captureQaPair(page, 'normal');
+  await chooseLanguage(page, 'zh-Hant');
   await page.getByTestId('inv-valuation-search').click();
   await expect(page.getByText('估值數量池為負，請檢查異動。')).toBeVisible();
   await expect(page.getByTestId('inv-valuation-result')).toHaveCount(0);
+  await chooseLanguage(page, 'en');
+  await captureQaPair(page, 'error');
 });
 
 test.describe('INV-VAL-006 without valuation permission', () => {

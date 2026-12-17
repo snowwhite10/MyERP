@@ -2,7 +2,6 @@ import { ChangeDetectionStrategy, Component, effect, inject, signal, untracked }
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
-import { NzAlertModule } from 'ng-zorro-antd/alert';
 import { NzButtonModule } from 'ng-zorro-antd/button';
 import { NzTableModule, NzTableQueryParams } from 'ng-zorro-antd/table';
 import { NzTagModule } from 'ng-zorro-antd/tag';
@@ -10,6 +9,8 @@ import { forkJoin, from, map, mergeMap, Observable, of, toArray } from 'rxjs';
 import { HasPermissionDirective } from '../../core/auth/has-permission.directive';
 import { PermissionService } from '../../core/auth/permission.service';
 import { CompanyContextService } from '../../core/company/company-context.service';
+import { apiErrorTraceId } from '../../core/http/api-error';
+import { ApiErrorDisplay } from '../../shared/api-error-display';
 import { ErpDialogService } from '../../shared/dialogs/dialog.service';
 import { fetchAllPages, OPTION_PAGE_SIZE } from '../../shared/list-page/fetch-all-pages';
 import { Item, ItemService } from '../md/item.service';
@@ -20,27 +21,27 @@ import { trackingLabel } from './tracking';
 /** 介面 5.16：調撥列表、篩選、詳情、送審／刪除、列印與供 Excel 開啟的安全 UTF-8 CSV（ADR-056、ADR-061）。 */
 @Component({
   selector: 'erp-transfer-page',
-  imports: [FormsModule, RouterLink, TranslatePipe, NzAlertModule, NzButtonModule, NzTableModule, NzTagModule, HasPermissionDirective],
+  imports: [FormsModule, RouterLink, TranslatePipe, ApiErrorDisplay, NzButtonModule, NzTableModule, NzTagModule, HasPermissionDirective],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="transfers"><header><h1>{{ 'inv.transfer.title' | translate }}</h1>
       <a nz-button nzType="primary" routerLink="new" *erpHasPermission="'INV.TRANSFER.CREATE'" data-testid="inv-transfer-new">{{ 'inv.transfer.new' | translate }}</a></header>
       <div class="filters">
-        <input type="search" [(ngModel)]="keyword" [attr.aria-label]="'inv.transfer.keyword' | translate" data-testid="inv-transfer-search" (keyup.enter)="search()" />
-        <input type="date" [(ngModel)]="from" [attr.aria-label]="'inv.transfer.from' | translate" data-testid="inv-transfer-from" />
-        <input type="date" [(ngModel)]="to" [attr.aria-label]="'inv.transfer.to' | translate" data-testid="inv-transfer-to" />
-        <select [(ngModel)]="status" [attr.aria-label]="'inv.transfer.status' | translate" data-testid="inv-transfer-status">
+        <label>{{ 'inv.transfer.keyword' | translate }} <input type="search" name="transferKeyword" autocomplete="off" [(ngModel)]="keyword" data-testid="inv-transfer-search" (keyup.enter)="search()" /></label>
+        <label>{{ 'inv.transfer.from' | translate }} <input type="date" name="transferFrom" autocomplete="off" [(ngModel)]="from" data-testid="inv-transfer-from" /></label>
+        <label>{{ 'inv.transfer.to' | translate }} <input type="date" name="transferTo" autocomplete="off" [(ngModel)]="to" data-testid="inv-transfer-to" /></label>
+        <label>{{ 'inv.transfer.status' | translate }} <select name="transferStatus" [(ngModel)]="status" data-testid="inv-transfer-status">
           <option value="">{{ 'inv.transfer.all' | translate }}</option>
           <option value="Draft">{{ 'inv.transfer.draft' | translate }}</option><option value="PendingApproval">{{ 'inv.transfer.pending' | translate }}</option>
           <option value="Rejected">{{ 'inv.transfer.rejected' | translate }}</option><option value="Posted">{{ 'inv.transfer.posted' | translate }}</option>
-        </select>
+        </select></label>
         <button nz-button (click)="search()">{{ 'inv.transfer.search' | translate }}</button>
         <button nz-button (click)="exportCsv()" [disabled]="exporting()" data-testid="inv-transfer-export">{{ 'inv.transfer.export' | translate }}</button>
       </div>
-      @if (error()) { <nz-alert nzType="error" nzShowIcon [nzMessage]="error()! | translate" data-testid="inv-transfer-error" /> }
+      @if (error()) { <erp-api-error-display [messageKey]="error()!" [traceId]="errorTrace()" data-testid="inv-transfer-error" /> }
       <nz-table #table [nzData]="rows()" [nzLoading]="loading()" [nzFrontPagination]="false"
         [nzTotal]="total()" [nzPageIndex]="page()" [nzPageSize]="pageSize()" (nzQueryParams)="onQuery($event)"
-        [nzNoResult]="'inv.transfer.empty' | translate" data-testid="inv-transfer-table">
+        [nzNoResult]="(loadFailed() ? 'inv.transfer.loadFailed' : filtered() ? 'inv.transfer.noResults' : 'inv.transfer.empty') | translate" data-testid="inv-transfer-table">
         <thead><tr><th>{{ 'inv.transfer.number' | translate }}</th><th>{{ 'inv.transfer.date' | translate }}</th>
           <th>{{ 'inv.transfer.status' | translate }}</th><th>{{ 'inv.transfer.quantity' | translate }}</th>
           <th>{{ 'inv.transfer.lines' | translate }}</th><th>{{ 'inv.transfer.remark' | translate }}</th><th></th></tr></thead>
@@ -69,7 +70,7 @@ import { trackingLabel } from './tracking';
             <td>{{ line.quantity }}</td><td>{{ trackingLabel(line.tracking) }}</td></tr> }</tbody></table></section> }
     </section>
   `,
-  styles: `.transfers{display:grid;gap:16px;color:var(--erp-color-text)}header,.filters{display:flex;gap:8px;align-items:center;flex-wrap:wrap}header{justify-content:space-between}h1{font-size:20px;margin:0}.detail{padding:16px;border:1px solid var(--erp-color-border)}.detail table{width:100%}@media print{header,.filters,nz-table,.detail>button{display:none!important}.detail{border:0}}`,
+  styles: `.transfers{display:grid;gap:16px;color:var(--erp-color-text)}header,.filters{display:flex;gap:8px;align-items:center;flex-wrap:wrap}header{justify-content:space-between}.filters label{display:grid;gap:4px}h1{font-size:20px;margin:0}.detail{padding:16px;border:1px solid var(--erp-color-border)}.detail table{width:100%}@media print{header,.filters,nz-table,.detail>button{display:none!important}.detail{border:0}}`,
 })
 export class TransferPage {
   readonly trackingLabel = trackingLabel;
@@ -84,6 +85,8 @@ export class TransferPage {
   readonly total = signal(0); readonly page = signal(1); readonly pageSize = signal(20);
   readonly loading = signal(false); readonly busy = signal(false); readonly exporting = signal(false);
   readonly error = signal<string | null>(null);
+  readonly errorTrace = signal<string | null>(null);
+  readonly loadFailed = signal(false); readonly filtered = signal(false);
   readonly items = signal<Item[]>([]); readonly warehouses = signal<Warehouse[]>([]);
   readonly locationMap = signal<Record<number, StorageLocation[]>>({});
   keyword = ''; from = ''; to = ''; status = '';
@@ -100,16 +103,18 @@ export class TransferPage {
   statusColor(status: TransferStatus): string { return { Draft: 'default', PendingApproval: 'processing', Rejected: 'error', Posted: 'success' }[status] ?? 'default'; }
   onQuery(query: NzTableQueryParams): void { if (query.pageIndex !== this.page() || query.pageSize !== this.pageSize()) { this.page.set(query.pageIndex); this.pageSize.set(query.pageSize); this.load(); } }
   search(): void {
-    if (this.from && this.to && this.to < this.from) { this.error.set('inv.transfer.invalidDates'); return; }
+    if (this.from && this.to && this.to < this.from) { this.errorTrace.set(null); this.error.set('inv.transfer.invalidDates'); return; }
+    this.filtered.set(!!(this.keyword || this.from || this.to || this.status));
     this.page.set(1); this.load();
   }
   private query(page: number, pageSize: number) { return { page, pageSize, keyword: this.keyword, from: this.from, to: this.to, status: this.status }; }
   load(): void {
-    const current = ++this.generation; this.loading.set(true); this.error.set(null);
+    const current = ++this.generation; this.loading.set(true); this.error.set(null); this.errorTrace.set(null); this.loadFailed.set(false);
     this.api.list(this.query(this.page(), this.pageSize())).subscribe({ next: result => {
       if (current !== this.generation) return; this.rows.set(result.items); this.total.set(result.totalCount); this.loading.set(false);
-    }, error: e => { if (current === this.generation) { this.error.set(this.api.errorKey(e)); this.loading.set(false); } } });
+    }, error: e => { if (current === this.generation) { this.showError(e); this.rows.set([]); this.total.set(0); this.detail.set(null); this.loadFailed.set(true); this.loading.set(false); } } });
   }
+  private showError(error: unknown): void { this.error.set(this.api.errorKey(error)); this.errorTrace.set(apiErrorTraceId(error)); }
   /** 讀取物料、倉庫及詳情兩側有指定儲位的倉庫之儲位名稱；已載入的倉庫儲位不重抓。 */
   private names(detail: TransferDetail): Observable<void> {
     const warehouseIds = [...new Set(detail.lines.flatMap(x => [
@@ -127,27 +132,27 @@ export class TransferPage {
   view(row: TransferSummary, print = false): void {
     this.api.get(row.id).subscribe({ next: d => this.names(d).subscribe({
       next: () => { this.detail.set(d); if (print) setTimeout(() => window.print()); },
-      error: e => this.error.set(this.api.errorKey(e)),
-    }), error: e => this.error.set(this.api.errorKey(e)) });
+      error: e => this.showError(e),
+    }), error: e => this.showError(e) });
   }
   print(row: TransferSummary): void { this.view(row, true); }
   submit(row: TransferSummary): void { if (this.busy()) return; this.busy.set(true); this.api.submit(row.id, row.version).subscribe({
-    next: () => { this.busy.set(false); this.load(); }, error: e => { this.busy.set(false); this.load(); this.error.set(this.api.errorKey(e)); },
+    next: () => { this.busy.set(false); this.load(); }, error: e => { this.busy.set(false); this.load(); this.showError(e); },
   }); }
   remove(row: TransferSummary): void {
     if (this.busy()) return;
     this.dialogs.confirm({ titleKey: 'inv.transfer.confirmDelete', danger: true, okKey: 'inv.transfer.delete' }).subscribe(confirmed => {
       if (!confirmed) return;
       this.busy.set(true); this.api.remove(row.id, row.version).subscribe({
-        next: () => { this.busy.set(false); this.load(); }, error: e => { this.busy.set(false); this.load(); this.error.set(this.api.errorKey(e)); },
+        next: () => { this.busy.set(false); this.load(); }, error: e => { this.busy.set(false); this.load(); this.showError(e); },
       });
     });
   }
   exportCsv(): void {
     if (this.exporting() || !this.permissions.has('INV.TRANSFER.VIEW')) return;
-    if (this.from && this.to && this.to < this.from) { this.error.set('inv.transfer.invalidDates'); return; }
-    this.exporting.set(true); this.error.set(null);
-    const fail = (e: unknown) => { this.error.set(this.api.errorKey(e)); this.exporting.set(false); };
+    if (this.from && this.to && this.to < this.from) { this.errorTrace.set(null); this.error.set('inv.transfer.invalidDates'); return; }
+    this.exporting.set(true); this.error.set(null); this.errorTrace.set(null);
+    const fail = (e: unknown) => { this.showError(e); this.exporting.set(false); };
     fetchAllPages(page => this.api.list(this.query(page, OPTION_PAGE_SIZE))).subscribe({ next: rows => {
       from(rows.map((row, index) => ({ row, index }))).pipe(mergeMap(({ row, index }) =>
         this.api.get(row.id).pipe(map(detail => ({ index, detail }))), 4), toArray()).subscribe({ next: details => {

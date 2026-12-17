@@ -15,6 +15,14 @@ async function capture(page: Page, name: string): Promise<void> {
   await mkdir(screenshots, { recursive: true });
   await page.screenshot({ path: resolve(screenshots, `5.20-stocktake-${name}.png`), fullPage: true, animations: 'disabled' });
 }
+async function captureQaPair(page: Page, interfaceNo: string, state: string): Promise<void> {
+  await mkdir(screenshots, { recursive: true });
+  for (const theme of ['light', 'dark'] as const) {
+    await chooseTheme(page, theme);
+    await page.screenshot({ path: resolve(screenshots, `${interfaceNo}-${state}-${theme}-en.png`), fullPage: true, animations: 'disabled' });
+  }
+  await chooseTheme(page, 'light');
+}
 
 async function masterData(page: Page): Promise<void> {
   await mockInventoryOptions(page, { items: [
@@ -78,6 +86,9 @@ test('INV-STK-011 creates a scope and saves a zero count', async ({ page }) => {
   await page.getByRole('button', { name: '選擇倉庫' }).click();
   await page.getByTestId('erp-select-row-4').click();
   await page.getByTestId('erp-select-confirm').click();
+  await chooseLanguage(page, 'en');
+  await captureQaPair(page, '5.18', 'normal');
+  await chooseLanguage(page, 'zh-Hant');
   await page.getByTestId('inv-stocktake-create').click();
   await expect.poll(() => created).toMatchObject({ businessDate: '2026-10-14', scope: { warehouseIds: [4] } });
   await expect(page.getByTestId('inv-stocktake-line-0')).toBeVisible();
@@ -155,6 +166,8 @@ test('INV-STK-011 shows changed keys when submit detects a stale snapshot', asyn
   await page.getByTestId('inv-stocktake-submit').click();
   await expect(page.getByText('ITEM · Bolt · WH · Main')).toBeVisible();
   await expect(page.getByTestId('inv-stocktake-error')).toBeVisible();
+  await chooseLanguage(page, 'en');
+  await captureQaPair(page, '5.18', 'error');
 });
 
 test('INV-STK-011 saves local counts before refreshing the snapshot', async ({ page }) => {
@@ -239,7 +252,9 @@ test('INV-STK-011 saves lot and serial counts and preserves them across a snapsh
   await expect(lot).toContainText('3');
 });
 
-test('INV-STK-011 shows saved variance, tracked gains and losses, and exports every filtered page safely', async ({ page }) => {
+test('INV-STK-011 shows saved variance, tracked gains and losses, and exports every filtered page safely', async ({ page, pageErrors }) => {
+  pageErrors.allow(/status of 500|api5xx: 500/);
+  pageErrors.allowApi5xx(/^\/api\/v1\/inv\/stocktakes\?/, 500);
   await masterData(page);
   const summaries = [
     { id: 7, documentNo: '=ST-0007', businessDate: '2026-10-14', status: 'Draft', remark: '=HYPERLINK("x")', warehouseCount: 1, lineCount: 1, countedLineCount: 1, version: 1 },
@@ -276,6 +291,9 @@ test('INV-STK-011 shows saved variance, tracked gains and losses, and exports ev
   await expect(page.getByTestId('inv-stocktake-detail')).toContainText('盤盈: 1');
   await page.getByRole('checkbox', { name: '只列差異' }).check();
   await expect.poll(() => varianceQueries).toEqual(['false', 'true']);
+  await chooseLanguage(page, 'en');
+  await captureQaPair(page, '5.24', 'normal');
+  await chooseLanguage(page, 'zh-Hant');
   await chooseTheme(page, 'dark');
   await expect(page.getByTestId('inv-stocktake-detail')).toBeVisible();
   const download = page.waitForEvent('download');
@@ -283,6 +301,12 @@ test('INV-STK-011 shows saved variance, tracked gains and losses, and exports ev
   const file = await download; const contents = await readFile(await file.path(), 'utf8');
   expect(contents).toContain("'=ST-0007"); expect(contents).toContain("'=HYPERLINK");
   expect(contents).toContain('LOT-B'); expect(pages).toContain(2);
+  await page.route('**/api/v1/inv/stocktakes?**', route => route.fulfill({ status: 500,
+    json: { errorCode: 'COMMON.UNEXPECTED', traceId: 'inv-stk-qa-500' } }));
+  await chooseLanguage(page, 'en');
+  await page.getByRole('button', { name: 'Search' }).click();
+  await page.getByTestId('inv-stocktake-error').waitFor();
+  await captureQaPair(page, '5.24', 'error');
 });
 
 test.describe('INV-STK-011 read-only access', () => {

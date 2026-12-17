@@ -1,5 +1,7 @@
 # Blocked 項目
 
+2026-12-17T19:06:14+08:00 `WU-INV-018` 模組結案阻塞（第一期衝刺限縮規則）：補完 5.15–5.18、5.21–5.22、5.24–5.25 的正常／錯誤英文亮暗 32 圖，累計 356/356 圖逐張目視；P2 畫面問題已修，定向模擬 E2E 22/22、期初預覽 4/4、最終前端 production 建置通過。SQL 記憶體守衛 PASS（13.999／13.995／13.993 GiB）。既有真實 API E2E **一次**執行為 78 passed、1 failed、1 did not run：`FI-COLL-REAL-004` 在 `real-api-finance-collection.spec.ts:286` 預期空選擇框「暫無資料」，實際顯示「目前沒有可選項目。」；其相依 `FI-COLL-REAL-005` 未執行。這是 FI 案例與介面文案不一致，未改測試斷言或跨模組修正。依本輪明確規則，失敗後不在 INV 重跑；管理員／一般／唯讀完整角色流程、`WU-INV-011c` 真實瀏覽器／SQL 同資料驗收、`WU-P0-015/016` 預設埠 smoke 均未執行，不得宣稱通過或打 INV tag。DocGen 既有 33 個 FI／BI Error 仍待第一期次序 8–9；後端全量有 deferred `FI_STMT_024`，不合併 main。下一工作單元改 `WU-PUR-009`，之後 `WU-SD-QA`；FI 文案斷言失配留 FI 單元處理。
+
 2026-11-28T03:30:50+08:00 `WU-PUR-006a` 原 SQL 服務阻礙已解除並恢復進行中；本輪交付採購單草稿結構切片，真實 SQL 1/1、後端全量 4180/4180、正式 `myerp` migration 與帶 DB DocGen 0 Error。舊三次失敗記錄保留下方作歷史；人工交易 API 等剩餘工作見 `state.json.nextAction`，目前不再列為 BLOCKED。
 
 2026-11-28T03:05:49+08:00 WU-PUR-005f3d 全量模擬 Playwright 711 通過／54 略過／1 失敗：`FI-COLL-UI-101` 在共用 `chooseTheme` 點擊 `layout-theme-light` 後選項仍可見，與既有 `WU-P0-E2E-FLAKE-MENU` 症狀相同。該 FI 情境定向重跑 1/1 通過；PUR 比價轉單專項 17/17 通過。選單修復仍保留於既有 feature 分支，依原 BLOCKED 記錄驗收，不在本輪跨單元合併。

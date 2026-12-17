@@ -4,9 +4,9 @@
     "status":  "IN_PROGRESS",
     "phase":  "P1",
     "currentModule":  "INV",
-    "currentWorkUnit":  "WU-INV-018",
+    "currentWorkUnit":  "WU-PUR-009",
     "lastCompletedWorkUnit":  "WU-BI-SD-GROUPBY-P1",
-    "nextAction":  "第一期衝刺：按 backlog 收窄表次序 7，續 WU-INV-018 模組收尾（feature/fi-purchase-payment-draft）。已審 324 圖不再補拍或重審；下一輪依人手 2026-12-17 限縮指示，補 5.15–5.18、5.21–5.22、5.24–5.25 共 8 個無圖介面，每介面只截正常與錯誤英文亮暗圖（各 4 張），沿用既有 spec／QA 腳本，不新增測試斷言；只修 P1／P2，P3 入 backlog。截圖完成後，管理員／一般／唯讀角色流程、既有真實 API E2E、WU-INV-011c 同資料驗收與 P0-015／016 預設埠 smoke 各只跑一次：全部通過即結案並打 INV tag；任一失敗寫 blocked.md，不在 INV 反覆重試，改做 WU-PUR-009，再做 WU-SD-QA。DocGen 33 個 FI／BI Error 留次序 8–9。FI_STMT_024 維持 deferred，不單獨挑驗；後端全量未全過不合併 main。",
+    "nextAction":  "第一期衝刺按 backlog 收窄表次序 7：下一輪只做 WU-PUR-009 模組 QA（feature/fi-purchase-payment-draft），之後 WU-SD-QA。WU-INV-018 已補齊並審完 356 張圖，P2 修復已建置；既有真實 API E2E 一次跑出 FI-COLL-REAL-004 空選擇框文案斷言失敗（78 passed／1 failed／1 did not run），已記 blocked.md，按人手限縮指示不在 INV 重跑，未跑的完整角色流程、WU-INV-011c 同資料與 P0-015／016 預設埠 smoke 不得視為通過，也不打 INV tag。PUR 沿用既有 579 張圖，只補無圖介面與本次修正畫面之正常／錯誤英文亮暗圖；只修 P1／P2，P3 入 backlog。PUR-005e4／006a 只重試一次；角色、既有真實 API E2E、真實 smoke、帶 DB DocGen 各只跑一次。DocGen 33 FI／BI Error 留次序 8–9；FI_STMT_024 維持 deferred，不單獨挑驗；後端全量未全過不合併 main。",
     "modules":  {
                     "SYS":  "DONE",
                     "MD":  "DONE",
@@ -130,14 +130,16 @@
                              "WU-FI-003e1":  0,
                              "WU-FI-003e2":  0,
                              "WU-FI-003e3b":  3,
-                             "WU-BI-SD-GROUPBY-P1":  0
+                             "WU-BI-SD-GROUPBY-P1":  0,
+                             "WU-INV-018":  1
                          },
     "blockedWorkUnits":  [
                              "WU-P0-015",
                              "WU-SD-001",
                              "WU-P0-016",
                              "WU-P0-E2E-FLAKE-MENU",
-                             "WU-FI-003e3b"
+                             "WU-FI-003e3b",
+                             "WU-INV-018"
                          ],
     "deferredVerifications":  [
                                   {
@@ -439,5 +441,5 @@
                      "consecutiveRoundsWithoutIdea":  0
                  },
     "lastSuccessfulPush":  "2026-12-17T18:29:05+08:00",
-    "updatedAt":  "2026-12-17T18:29:05+08:00"
+    "updatedAt":  "2026-12-17T19:08:18+08:00"
 }

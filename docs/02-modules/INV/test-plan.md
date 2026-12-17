@@ -1,5 +1,9 @@
 # INV 測試計畫
 
+## 2026-12-17T19:08:00+08:00 WU-INV-018 QA 驗證記錄
+
+第一期衝刺不新增測試案例或斷言。沿用轉倉、盤點、期初、估值既有 Playwright spec 補 8 個介面共 32 張正常／錯誤英文亮暗圖，累計 25/25 介面、356/356 圖逐張目視；定向模擬 E2E 22/22、期初預覽 4/4，前後端 Debug／production 建置成功。SQL 記憶體守衛 PASS。既有真實 API E2E 一次執行 78 passed／1 failed／1 did not run：FI-COLL-REAL-004 的空選擇框舊斷言文案失配；依本輪限縮規則記 `blocked.md`、不在 INV 重跑。完整三角色流程、WU-INV-011c 同資料及 P0-015／016 預設埠 smoke 未執行，相關案例仍是待驗，不得標通過或打 tag。
+
 ## WU-INV-020d 已過帳異動快照 reader：WU-INV-020a 的紅燈清單
 
 依 `myerp-test-scenarios` 按正常、邊界、重複／衝突、部分結果、權限、狀態、關聯、錯誤與檔案逐類檢查。U＝單元，I＝真實 SQL／Application／必要時 HTTP，E＝未來如有 UI 的 Playwright。本輪只有需求與測試設計，以下均 **TODO，未執行**；020a 先寫會失敗的真實 SQL 測試，再建持久化及 reader。每個 E2E 如日後建立畫面，須同時核對畫面筆數／原因與固定 cursor 來源行及資料庫異動；目前沒有 UI，故本輪無 E2E。
