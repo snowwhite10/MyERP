@@ -4,9 +4,9 @@
     "status":  "IN_PROGRESS",
     "phase":  "P1",
     "currentModule":  "FI",
-    "currentWorkUnit":  "WU-FI-003e3b",
+    "currentWorkUnit":  "WU-FI-003e3c",
     "lastCompletedWorkUnit":  "WU-FI-003e3b",
-    "nextAction":  "第一期衝刺：按 backlog 收窄表次序 5，下一輪在 feature/fi-purchase-payment-draft 做 WU-FI-003e3c：先依 myerp-test-scenarios 補重放、雙貸項爭同一應付、來源／分配／稽核故障注入、直接修改已過帳證據及 GL 借貸精確斷言，真實 SQL 紅燈後修實作並跑定向與後端全量；驗收後結清 FI-003e3，再做 WU-BI-001a15c。此次 WU-FI-003e3b 18/18、全量 4958/4959；唯一失敗 FI_STMT_024 保持 deferred，不單獨挑驗、不合併 main。次序 5／6 結束後回第一期次序 7 的 WU-SD-QA；WU-PUR-009 仍 BLOCKED，帶 DB DocGen 33 個既有 FI／BI Error 留次序 8–9。",
+    "nextAction":  "第一期衝刺：按 backlog 收窄表次序 5，在 feature/fi-purchase-payment-draft 繼續 WU-FI-003e3c：依 test-plan 完成重放、兩貸項爭同一應付及來源／分配／稽核故障注入的真實 HTTP／SQL 驗收，確認 SYS／FI／GL／AP 同交易回滾；第一期第 14 節暫停新增自動測試，先用既有案例與手動驗收，永久自動斷言待規則恢復後補。已完成 Debug 0 錯誤、前端建置、既有定向 21/21、兩筆 GL 精確借貸與已過帳來源拒寫；不把此檢查點當成 003e3c 完成。結清 003e3 後做次序 5 的 WU-BI-001a15c；FI_STMT_024 維持 deferred，不單獨挑驗；後端全量未全綠不得合併 main。",
     "modules":  {
                     "SYS":  "DONE",
                     "MD":  "DONE",
@@ -442,5 +442,5 @@
                      "consecutiveRoundsWithoutIdea":  0
                  },
     "lastSuccessfulPush":  "2026-12-17T23:37:20+08:00",
-    "updatedAt":  "2026-12-17T23:37:20+08:00"
+    "updatedAt":  "2026-12-17T23:47:57+08:00"
 }

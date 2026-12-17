@@ -1,5 +1,7 @@
 # 進度總覽
 
+- 2026-12-17T23:47:34+08:00 WU-FI-003e3c 進行中檢查點（第一期次序 5，feature 分支）：SQL 記憶體守衛唯一一次 PASS（12.466／12.472／12.212 GiB）；Debug 解決方案建置 0 警告／錯誤、前端 production 建置成功，既有採購貸項真實 HTTP／SQL 類別 21/21。手動 SQL 核兩筆已過帳貸項各分配 25.0000、GL 借 2141／貸 5101 各 25.0000；來源／分配 UPDATE、DELETE 拒絕且資料未變。最終審批本位幣變更現在回明確 `BASE_CURRENCY_CHANGED` 原因。重放、雙貸項競態、來源／分配／稽核故障注入尚未驗收；第一期 §14 暫停新增測試，故 003e3c 與父項 003e3 仍未結清、不合併 main。後端全量仍以前輪 4958/4959 為最新，唯一失敗 `FI_STMT_024` 維持 deferred。下一輪續 003e3c 的剩餘驗收，完成後轉次序 5 的 WU-BI-001a15c。
+
 - 2026-12-17T23:34:45+08:00 WU-FI-003e3b 解除 BLOCKED 並完成（第一期次序 5，feature 分支）：切入分支後核對停滯；一般 `dotnet test` 建置階段無輸出，MSBuild 多節點存在但未進入測試；改用單節點、停用建置伺服器完成 Debug 建置（0 警告／錯誤），新 DLL 的 `FI_AP_CREDIT_018` 外幣拒絕及採購貸項類別 18/18 通過，含 029–031 零步與 SYS 最終核准回滾／過帳。後端全量 4958/4959，唯一失敗為已 deferred `FI_STMT_024` 夾具「posted FI collection receipt starts fully unapplied」約束，七項 SD GROUP BY 已通過；不合併 main。003e3c 仍待重放、競態、故障注入，為下一輪次序 5 工作；之後完成 BI 來源，再回次序 7 的 WU-SD-QA。
 
 - 2026-12-17T23:09:23+08:00 WU-PUR-009 模組 QA 收尾記 BLOCKED（第一期次序 7，`feature/fi-purchase-payment-draft`）：接手上一輪 39 項未提交變更，還原測試重拍的 29 張既有 PUR／FI 圖，保留新 4.7 正常／500 英文亮暗四圖及規格，逐張目視；原有 579 張 PUR 圖依人手指示沿用。上一輪定向模擬 E2E E09/E10/E13/E17、真實採購 API E2E 18/18、預設埠 smoke 1/1、PUR-005e4 7/7、PUR-006a 14/14、Debug 建置 0 錯誤；帶 DB DocGen 一次產出 33 個既有 FI／BI Error，PUR 無 Error。完整 21 介面三角色逐頁流程與後端全量未宣稱通過；FI_STMT_024 保持 deferred。依限縮規則不重跑、不打 PUR tag、不合併 main；下一輪 WU-SD-QA。

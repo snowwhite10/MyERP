@@ -52,7 +52,10 @@ public sealed class PurchaseCreditApprovalPosting(MyErpDbContext db, IGlJoinedPo
             lines.Select(x => new PurchaseCreditAllocation(x.PayableId, x.Amount)).ToArray(),
             payables.Select(x => new PurchaseCreditPayable(x.Id, x.CompanyId, x.SupplierId,
                 x.Currency, x.PostingDate, x.OriginalBaseAmount, x.OpenBaseAmount)).ToArray());
-        if (decision.Errors.Count > 0 || !string.Equals(document.Currency, currency, StringComparison.Ordinal))
+        if (!string.Equals(document.Currency, currency, StringComparison.Ordinal))
+            throw new BusinessRuleException("FI.PURCHASE_CREDIT.BASE_CURRENCY_CHANGED",
+                "Company base currency changed; edit and save the credit again.");
+        if (decision.Errors.Count > 0)
             throw new BusinessRuleException("FI.PURCHASE_CREDIT.TARGET_INVALID",
                 string.Join("; ", decision.Errors.Select(x => $"{x.Field}: {x.Reason}")));
 
