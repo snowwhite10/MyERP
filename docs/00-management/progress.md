@@ -1,5 +1,7 @@
 # 進度總覽
 
+- 2026-12-17T23:34:45+08:00 WU-FI-003e3b 解除 BLOCKED 並完成（第一期次序 5，feature 分支）：切入分支後核對停滯；一般 `dotnet test` 建置階段無輸出，MSBuild 多節點存在但未進入測試；改用單節點、停用建置伺服器完成 Debug 建置（0 警告／錯誤），新 DLL 的 `FI_AP_CREDIT_018` 外幣拒絕及採購貸項類別 18/18 通過，含 029–031 零步與 SYS 最終核准回滾／過帳。後端全量 4958/4959，唯一失敗為已 deferred `FI_STMT_024` 夾具「posted FI collection receipt starts fully unapplied」約束，七項 SD GROUP BY 已通過；不合併 main。003e3c 仍待重放、競態、故障注入，為下一輪次序 5 工作；之後完成 BI 來源，再回次序 7 的 WU-SD-QA。
+
 - 2026-12-17T23:09:23+08:00 WU-PUR-009 模組 QA 收尾記 BLOCKED（第一期次序 7，`feature/fi-purchase-payment-draft`）：接手上一輪 39 項未提交變更，還原測試重拍的 29 張既有 PUR／FI 圖，保留新 4.7 正常／500 英文亮暗四圖及規格，逐張目視；原有 579 張 PUR 圖依人手指示沿用。上一輪定向模擬 E2E E09/E10/E13/E17、真實採購 API E2E 18/18、預設埠 smoke 1/1、PUR-005e4 7/7、PUR-006a 14/14、Debug 建置 0 錯誤；帶 DB DocGen 一次產出 33 個既有 FI／BI Error，PUR 無 Error。完整 21 介面三角色逐頁流程與後端全量未宣稱通過；FI_STMT_024 保持 deferred。依限縮規則不重跑、不打 PUR tag、不合併 main；下一輪 WU-SD-QA。
 
 - 2026-12-17T19:06:14+08:00 WU-INV-018 模組 QA 收尾記 BLOCKED（第一期次序 7，`feature/fi-purchase-payment-draft`）：5.15–5.18、5.21–5.22、5.24–5.25 各補正常／錯誤英文亮暗圖，新增 32 張逐張目視，累計 25/25 介面、356/356 張已審；轉倉／盤點／期初列表空狀態、500 traceId、舊列與篩選標籤 P2 已修，期初預覽改資訊色。定向模擬 E2E 22/22、期初預覽 4/4，最終前端 production 建置成功；SQL 記憶體守衛 PASS。既有真實 API E2E 一次執行 78 passed／1 failed／1 did not run：FI-COLL-REAL-004 空選擇框文案斷言預期「暫無資料」、畫面實際「目前沒有可選項目。」；未改 FI 測試或重跑。依本輪明確規則，完整角色流程、WU-INV-011c 同資料與 P0-015／016 預設埠 smoke 未續跑，記 blocked.md，下一輪改 WU-PUR-009、後續 WU-SD-QA。INV 不 tag；DocGen 33 FI／BI Error 留次序 8–9，FI_STMT_024 維持 deferred，後端全量未全過不合併 main。
