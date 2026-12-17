@@ -429,7 +429,7 @@
                              "name":  "feature/fi-purchase-payment-draft",
                              "reason":  "第一期衝刺次序 5 的 FI 付款原子審批過帳與次序 6 的 BI/SD GROUP BY 修復已在 feature 分支；全量唯一失敗為 deferred FI_STMT_024，故尚未合併 main",
                              "remaining":  "WU-PUR-009 因帶 DB DocGen 33 個既有 FI／BI Error 記 BLOCKED，PUR 未打 tag；下一輪按第一期次序 7 做 WU-SD-QA。FI_STMT_024 維持 deferred，後端全量未全過不合併 main。",
-                             "commit":  "4ef2ca6a"
+                             "commit":  "dce3674c"
                          },
                          {
                              "name":  "feature/p0-e2e-menu-click",
@@ -441,6 +441,6 @@
                      "rounds":  0,
                      "consecutiveRoundsWithoutIdea":  0
                  },
-    "lastSuccessfulPush":  "2026-12-17T23:10:11+08:00",
-    "updatedAt":  "2026-12-17T23:36:08+08:00"
+    "lastSuccessfulPush":  "2026-12-17T23:37:20+08:00",
+    "updatedAt":  "2026-12-17T23:37:20+08:00"
 }
