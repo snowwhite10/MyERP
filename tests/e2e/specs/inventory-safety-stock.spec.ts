@@ -116,11 +116,12 @@ test.describe('INV-SAF-006 no VIEW permission', () => {
   }
 });
 
-test('INV-SAF-003/004/007 creates, rejects inactive reference, then removes without stock change', async ({ page, pageErrors }) => {
-  pageErrors.allow(/Failed to load resource: the server responded with a status of 422/);
+for (const theme of ['light', 'dark'] as const) {
+test(`INV-SAF-003/004/007 creates, rejects inactive reference, then removes without stock change ${theme}`, async ({ page, pageErrors }) => {
+  pageErrors.allow(/Failed to load resource: the server responded with a status of (409|422)/);
   await mockInventoryOptions(page, { items: [{ id: 11, code: 'BOLT', name: 'Bolt' }],
     warehouses: [{ id: 3, code: 'WH', name: 'Main' }] });
-  let rows: typeof sample[] = []; let inactive = true; let writes = 0;
+  let rows: typeof sample[] = []; let inactive = true; let deleteConflict = true; let writes = 0;
   await page.route('**/api/v1/inv/safety-stock-thresholds**', route => {
     const method = route.request().method();
     if (method === 'POST') {
@@ -128,11 +129,15 @@ test('INV-SAF-003/004/007 creates, rejects inactive reference, then removes with
       rows = [sample]; writes++;
       return route.fulfill({ status: 201, json: { id: 7, itemId: 11, warehouseId: 3, minimumQuantity: 5, version: 1 } });
     }
-    if (method === 'DELETE') { rows = []; writes++; return route.fulfill({ status: 204, body: '' }); }
+    if (method === 'DELETE') {
+      if (deleteConflict) return route.fulfill({ status: 409, json: { errorCode: 'COMMON.CONCURRENCY.CONFLICT' } });
+      rows = []; writes++; return route.fulfill({ status: 204, body: '' });
+    }
     return route.fulfill({ json: { items: rows, page: 1, pageSize: 20, totalCount: rows.length,
       queriedAt: '2026-10-16T20:00:00' } });
   });
   await page.goto('/inv/safety-stock');
+  if (theme === 'dark') await chooseTheme(page, 'dark');
   await page.getByTestId('inv-safety-new').click();
   await page.getByTestId('inv-safety-save').click();
   await expect(page.getByTestId('inv-safety-form-error')).toBeVisible();
@@ -144,9 +149,15 @@ test('INV-SAF-003/004/007 creates, rejects inactive reference, then removes with
   await page.getByTestId('erp-select-row-3').click();
   await page.getByTestId('erp-select-confirm').click();
   await page.getByTestId('inv-safety-quantity').fill('5');
+  await chooseLanguage(page, 'en');
+  await page.screenshot({ path: `${OUT}/5.26-create-normal-${theme}-en.png`, fullPage: true });
+  await chooseLanguage(page, 'zh-Hant');
   await page.getByTestId('inv-safety-save').click();
   await expect(page.getByTestId('inv-safety-form-error')).toContainText('物料已停用');
   expect(writes).toBe(0);
+  await chooseLanguage(page, 'en');
+  await page.screenshot({ path: `${OUT}/5.26-create-error-${theme}-en.png`, fullPage: true });
+  await chooseLanguage(page, 'zh-Hant');
   inactive = false;
   await page.getByTestId('inv-safety-save').click();
   await expect(page.getByTestId('inv-safety-row-7')).toContainText('BOLT');
@@ -154,12 +165,28 @@ test('INV-SAF-003/004/007 creates, rejects inactive reference, then removes with
   await page.getByTestId('inv-safety-row-7').getByRole('button', { name: '移除' }).click();
   await expect(page.getByTestId('erp-message-content')).toContainText('庫存不會變更');
   await page.getByTestId('erp-message-cancel').click();
+  await chooseLanguage(page, 'en');
+  await page.getByText('門檻已儲存。').waitFor({ state: 'hidden' });
+  await page.getByTestId('inv-safety-row-7').getByRole('button').last().click();
+  await page.getByTestId('erp-message-content').waitFor();
+  await page.waitForTimeout(250);
+  await page.locator('.erp-message-dialog-wrap').screenshot({ path: `${OUT}/5.26-delete-normal-${theme}-en.png` });
+  await page.getByTestId('erp-message-cancel').click();
+  await chooseLanguage(page, 'zh-Hant');
   expect(writes).toBe(1);
+  await page.getByTestId('inv-safety-row-7').getByRole('button', { name: '移除' }).click();
+  await page.getByTestId('erp-message-ok').click();
+  await page.getByTestId('inv-safety-error').waitFor();
+  await chooseLanguage(page, 'en');
+  await page.screenshot({ path: `${OUT}/5.26-delete-error-${theme}-en.png`, fullPage: true });
+  await chooseLanguage(page, 'zh-Hant');
+  deleteConflict = false;
   await page.getByTestId('inv-safety-row-7').getByRole('button', { name: '移除' }).click();
   await page.getByTestId('erp-message-ok').click();
   await expect(page.getByTestId('inv-safety-table')).toContainText('尚未設定安全庫存門檻');
   expect(writes).toBe(2);
 });
+}
 
 for (const theme of ['light', 'dark'] as const) {
 test(`INV-SAF-011 times out and retries without claiming an empty threshold set ${theme}`, async ({ page }) => {

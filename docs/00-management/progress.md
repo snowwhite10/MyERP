@@ -1,5 +1,7 @@
 # 進度總覽
 
+- 2026-12-17T18:24:40+08:00 WU-INV-018 安全庫存 5.26 建立／刪除 QA 檢查點，仍 IN_PROGRESS（第一期次序 7，`feature/fi-purchase-payment-draft`）：沿既有流程補有效建立、停用物料 422、刪除確認及 409 衝突英文亮暗 8 圖，逐張目視；選項齊備後殘留「請選擇物料與倉庫」P2 已修。定向 Playwright 2/2 含 production 建置；累計 324/324 圖已審，5.15–5.18、5.21–5.22、5.24–5.25 共 8 介面無圖。下輪先補其正常／錯誤英文亮暗圖，再按人手限縮指示各跑角色流程、既有真實 API E2E、011c 同資料與 P0-015／016 預設埠 smoke 一次。DocGen 33 個 FI／BI Error 留次序 8–9；不 tag、不合併 main，FI_STMT_024 維持 deferred。
+
 - 2026-12-17T18:13:56+08:00 WU-INV-018 其他入庫 5.3 送審成功 QA 檢查點，仍 IN_PROGRESS（第一期次序 7，`feature/fi-purchase-payment-draft`）：既有 INV-REC-006 在獨立最後操作保存 PendingApproval，英文亮暗兩圖逐張目視；清單由 Draft 變 Pending approval，編輯／送審／刪除消失，只留 Print。定向 Playwright 1/1 含 production 建置；累計 316/316 圖已審，8 介面無圖。下一輪先補 5.26 建立／刪除與角色流程，再查 5.15–5.18、5.21–5.22、5.24–5.25；既有真實 API E2E、011c 同資料、P0-015／016 預設埠 smoke 各只跑一次。DocGen 33 個 FI／BI Error 留次序 8–9；不 tag、不合併 main，FI_STMT_024 維持 deferred。
 
 - 2026-12-17T05:17:06+08:00 WU-INV-018 其他入庫 5.3 操作 QA 檢查點，仍 IN_PROGRESS（第一期次序 7，`feature/fi-purchase-payment-draft`）：既有 INV-REC-006 擴充送審／刪除 409、422、網絡逾時與成功 204，定向 1/1 含 production build。14 張英文亮暗圖逐張目視，拒絕與逾時 Draft 行保留，成功刪除後無原行及舊警示；累計 314/314 圖已審，8 介面無圖。下輪先補 5.3 送審成功後狀態與 5.26 建立／刪除及角色流程，再續 5.15–5.18、5.21–5.22、5.24–5.25。真實 API／SQL 同資料、011c、預設埠 smoke、DocGen 33 FI／BI Error 未結，不 tag、不合併 main；FI_STMT_024 維持 deferred。
