@@ -185,6 +185,7 @@ FI-RPT-001–015 covers FI's owner-side normal, boundary, duplicate/conflict, pa
 | ID | Class | Scenario and assertion | Level | Requirement | Status |
 |---|---|---|---|---|---|
 | BI-FIN-021 | Normal | AR/AP detail shows FI as-of saved original, credit, settled, open and source links; totals cover all pages, not the current page. | I,E | REQ_F4117.5.2–3 | TODO |
+
 | BI-FIN-022 | Normal | Other-source view separates FI positive income/expense and signed net; Excel matches frozen set and order. | I,E | REQ_F4117.5.6–7 | TODO |
 | BI-FIN-023 | Boundary | As-of midnight/leap/year boundary and 366-day other range are exact; empty and zero-open history have distinct labels and correct totals. | U,I,E | REQ_F4117.5.2–3,5.6 | TODO |
 | BI-FIN-024 | Duplicate/conflict | Backdated/out-of-order commit and duplicate replay do not change existing pages or export; fresh cutoff changes once. | I,E | REQ_F4117.5.2–3,5.6–7 | TODO |
@@ -197,6 +198,8 @@ FI-RPT-001–015 covers FI's owner-side normal, boundary, duplicate/conflict, pa
 | BI-FIN-031 | Read/audit | Repeated view, page and export leave FI/GL/workflow/business audit counts and versions unchanged. | I,E | REQ_F4117.5.2–3,5.6–7 | TODO |
 
 Traceability: BR-BI-009 → BI-FIN-021,023–28,030–31; BR-BI-010 → BI-FIN-022,024–31; BR-BI-011 → BI-FIN-024–31. All are planned product tests; the design unit has no runtime implementation.
+
+WU-BI-001a15c checkpoint (2026-12-18T04:32:35+08:00): the first-phase sprint pauses new automated tests. Existing `FiArDetailSourceTests` passed 20/20 after its model fixture registered the already migrated purchase-credit evidence model; the initial run's four AP failures were `PurchaseCreditSource` missing from that fixture model, not product schema errors. Existing cases cover AP as-of date, supplier filter, zero-open history, missing invoice source, grant revocation, saved manifest continuation/export and expiry. The new credit path is statically checked for all-company source/key/journal/version/date/currency and allocation-sum evidence, same-supplier Posted payable, credit key `2·id`, and rules-level negative-open rejection. A dedicated posted-credit-to-AP read remains untested under the sprint pause; BI-FIN-021 remains TODO for full automated acceptance. The Debug backend and frontend production builds passed; no migration, route or screen changed.
 
 ## WU-BI-002d operational report scenarios (design; product tests TODO)
 

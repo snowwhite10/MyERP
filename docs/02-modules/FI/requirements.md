@@ -395,7 +395,7 @@ FI owns the Posted accounting facts used by BI's AR/AP detail and Other Income &
 
 These reads support REQ_F4117.5.2–3 and 5.6–7. BI cannot widen FI/SYS scope or reconstruct saved facts. Implementation requires WU-BI-001a to be split by available FI source and proven with real SQL before publication. See BR-FI-124–132 and BI-FIN-021–032. No `REQ_DS43` or `REQ_IO_A` ID is allocated here.
 
-Implementation checkpoint (2026-12-14T19:17:13+08:00, ADR-272): REQ_F4116.19.2 now reads Posted purchase invoice principals and dated payment write-off allocations under a saved AP manifest. Unapplied payments are excluded. Its credit acceptance remains open: BR-FI-022 currently rejects invoiced purchase returns and FI has no Posted purchase credit-note source or allocation. This internal read has no public HTTP route yet.
+Implementation checkpoint (2026-12-18T04:28:25+08:00, WU-BI-001a15c): REQ_F4116.19.2 reads Posted purchase invoice principals, dated payment write-off allocations and FI Posted purchase credit allocations under a saved AP manifest. It verifies the entire company before a supplier filter and uses separate immutable allocation keys for credits and payments. Unapplied payments and Draft credits are excluded. Continuation and export read saved rows. This internal read has no public HTTP route yet.
 
 ## WU-FI-003e purchase credit against Posted payables
 

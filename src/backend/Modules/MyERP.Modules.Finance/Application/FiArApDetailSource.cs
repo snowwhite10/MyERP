@@ -14,8 +14,7 @@ namespace MyERP.Modules.Finance.Application;
 /// <summary>
 /// FI owner reads of AR and AP detail as-of reports (REQ_F4116.19.1–2, BR-FI-124～128). Each read uses a SQL
 /// Snapshot transaction to verify committed GL and FI facts; <see cref="ArApDetailAsOfRules"/> computes rows and
-/// full-set totals. Any evidence gap fails the entire read with a named 422. Reads change nothing. AP credits remain
-/// zero while BR-FI-022 forbids invoiced purchase returns and no FI purchase credit-note source exists.
+/// full-set totals. Any evidence gap fails the entire read with a named 422. Reads change nothing.
 /// </summary>
 public sealed class FiArApDetailSource(MyErpDbContext db, ICurrentCompany company,
     ICurrentAuthorization authorization, ICurrencyLookup currencies, ICustomerLabels customers, IClock clock,
@@ -137,6 +136,7 @@ public sealed class FiArApDetailSource(MyErpDbContext db, ICurrentCompany compan
         Dictionary<long, PostedPayable> payableById;
         Dictionary<long, PurchaseSource> sourceById;
         Dictionary<long, PurchasePaymentAllocation> allocationById;
+        List<CreditEvidence> credits;
         await using (var tx = await db.Database.BeginTransactionAsync(IsolationLevel.Snapshot, cancellationToken))
         {
             // A saved FI origin in another base currency cannot be silently omitted from this company report.
@@ -174,6 +174,7 @@ public sealed class FiArApDetailSource(MyErpDbContext db, ICurrentCompany compan
             allocationById = await db.Set<PurchasePaymentAllocation>().AsNoTracking()
                 .Where(x => x.CompanyId == actor.CompanyId && allocationIds.Contains(x.Id))
                 .ToDictionaryAsync(x => x.Id, cancellationToken);
+            credits = await ReadPurchaseCreditsAsync(actor.CompanyId, asOf, currency.Code, cancellationToken);
             await tx.CommitAsync(cancellationToken);
         }
 
@@ -221,6 +222,21 @@ public sealed class FiArApDetailSource(MyErpDbContext db, ICurrentCompany compan
             }
         }
         if (missing.Count > 0) throw PayableIncomplete("source evidence", missing);
+        foreach (var credit in credits)
+        {
+            // Validate every company credit before applying the optional supplier filter.
+            if (!payableById.TryGetValue(credit.PayableId, out var payable)
+                || payable.SupplierId != credit.SupplierId || payable.PostingDate > credit.BusinessDate)
+            {
+                missing.Add(credit.DocumentId);
+                continue;
+            }
+            if (supplierId is not null && credit.SupplierId != supplierId) continue;
+            allocations.Add(new ArApAllocationRecord(AllocationKey(ArApAllocationKind.Credit, credit.AllocationId),
+                actor.CompanyId, credit.PayableId, ArApAllocationKind.Credit, credit.BusinessDate,
+                ArApSourceState.Posted, SnapshotCutoffSequence, currency.Code, credit.Amount, credit.JournalId));
+        }
+        if (missing.Count > 0) throw PayableIncomplete("purchase credit evidence", missing);
         var result = ArApDetailAsOfRules.Read(new ArApDetailScope(actor.CompanyId, ArApDirection.Payable,
             supplierId, asOf, SnapshotCutoffSequence, currency.Code, currency.DecimalPlaces, includeZeroOpen),
             principals, allocations);
@@ -232,6 +248,56 @@ public sealed class FiArApDetailSource(MyErpDbContext db, ICurrentCompany compan
                 result.Incomplete.Select(x => x.SourceId ?? x.PrincipalId ?? 0).Where(x => x > 0)),
             _ => throw new InternalErrorException(PayableInvalidCode, "Committed payable evidence is invalid.")
         };
+    }
+
+    private sealed record CreditEvidence(long AllocationId, long DocumentId, long SupplierId, long PayableId,
+        DateOnly BusinessDate, decimal Amount, long JournalId);
+
+    private async Task<List<CreditEvidence>> ReadPurchaseCreditsAsync(long companyId, DateOnly asOf,
+        string baseCurrency, CancellationToken token)
+    {
+        var sources = await db.Set<PurchaseCreditSource>().AsNoTracking()
+            .Where(x => x.CompanyId == companyId && x.BusinessDate <= asOf).ToArrayAsync(token);
+        var sourceIds = sources.Select(x => x.Id).ToArray();
+        var lines = await db.Set<PurchaseCreditAllocationSource>().AsNoTracking()
+            .Where(x => x.CompanyId == companyId && sourceIds.Contains(x.SourceId)).ToArrayAsync(token);
+        var bySource = lines.GroupBy(x => x.SourceId).ToDictionary(x => x.Key, x => x.ToArray());
+        var keys = await db.Set<GlSourceKey>().AsNoTracking()
+            .Where(x => x.CompanyId == companyId && x.SourceModule == "FI" && x.SourceType == "PurchaseCredit")
+            .ToArrayAsync(token);
+        var keyIds = keys.Select(x => x.Id).ToArray();
+        var journals = await db.Set<GlJournal>().AsNoTracking()
+            .Where(x => x.CompanyId == companyId && keyIds.Contains(x.SourceKeyId)).ToArrayAsync(token);
+        var byKey = journals.GroupBy(x => x.SourceKeyId).ToDictionary(x => x.Key, x => x.ToArray());
+        var byDocument = sources.GroupBy(x => x.DocumentId).ToDictionary(x => x.Key, x => x.ToArray());
+        var seen = new HashSet<long>();
+        var result = new List<CreditEvidence>();
+        foreach (var key in keys)
+        {
+            if (!byKey.TryGetValue(key.Id, out var matches) || matches.Length != 1)
+            {
+                // A key without a journal is not a committed posting; a saved source is checked below.
+                continue;
+            }
+            var journal = matches[0];
+            if (journal.BusinessDate > asOf) continue;
+            if (!byDocument.TryGetValue(key.SourceId, out var sourceMatches) || sourceMatches.Length != 1)
+                throw PayableIncomplete("purchase credit source", [key.SourceId]);
+            var source = sourceMatches[0];
+            if (journal.Status != GlJournalStatus.Posted || journal.BaseCurrency != baseCurrency
+                || source.GlJournalId != journal.Id || source.DocumentVersion != key.SourceVersion
+                || source.Fingerprint != key.Fingerprint || source.BusinessDate != journal.BusinessDate
+                || source.Currency != baseCurrency || source.SupplierId <= 0 || source.TotalBaseAmount <= 0
+                || !bySource.TryGetValue(source.Id, out var allocations) || allocations.Length == 0
+                || allocations.Any(x => x.BaseAmount <= 0) || Sum(allocations.Select(x => x.BaseAmount)) != source.TotalBaseAmount)
+                throw PayableIncomplete("purchase credit source", [key.SourceId]);
+            seen.Add(source.Id);
+            result.AddRange(allocations.Select(x => new CreditEvidence(x.Id, source.DocumentId,
+                source.SupplierId, x.PayableId, source.BusinessDate, x.BaseAmount, journal.Id)));
+        }
+        var orphan = sources.Where(x => !seen.Contains(x.Id)).Select(x => x.DocumentId).ToArray();
+        if (orphan.Length > 0) throw PayableIncomplete("purchase credit source", orphan);
+        return result;
     }
 
     private static BusinessRuleException PayableIncomplete(string reason, IEnumerable<long> sourceIds)

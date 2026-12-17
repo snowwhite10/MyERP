@@ -201,7 +201,7 @@ public sealed partial class FiArDetailSourceTests(TestDatabase database)
             Db = new MyErpDbContext(new DbContextOptionsBuilder<MyErpDbContext>()
                     .UseMyErpSqlServer(database.ConnectionString).Options,
                 [new CustomerCreditDbModel(), new SalesSourceDbModel(), new CollectionDbModel(),
-                    new PurchaseSourceDbModel(), new PurchasePaymentDbModel(),
+                    new PurchaseSourceDbModel(), new PurchasePaymentDbModel(), new PurchaseCreditSourceDbModel(),
                     new GlPeriodDbModel(), new GlJournalDbModel(), new FiReportManifestDbModel()], current);
             currencies.Setup(x => x.GetBaseCurrencyAsync(It.IsAny<CancellationToken>()))
                 .ReturnsAsync(new CurrencyInfo("CNY", "Yuan", null, 2, true, true));
