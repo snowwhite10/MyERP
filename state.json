@@ -3,10 +3,10 @@
     "project":  "MyERP",
     "status":  "IN_PROGRESS",
     "phase":  "P1",
-    "currentModule":  "FI",
-    "currentWorkUnit":  "WU-FI-003e3c",
-    "lastCompletedWorkUnit":  "WU-FI-003e3b",
-    "nextAction":  "第一期衝刺：按 backlog 收窄表次序 5，在 feature/fi-purchase-payment-draft 繼續 WU-FI-003e3c。033 已用真實受權 HTTP 的 2100.0000 應付／兩筆 1575.0000 貸項證明一勝一拒、餘額 525.0000、來源／分配／GL 唯一，勝方舊版與現版重放 409／422 且零新增。下一輪完成 034：在來源、分配、稽核 INSERT 各自注入 SQL 錯誤；每次用受權 HTTP 送審並比較 SYS instance、FI 文件版本／來源／分配、GL journal／line、AP open balance、audit 行前後快照；移除每個注入物後重試同單並確認一次過帳。測試只在 Development 資料庫進行，清理注入物。第一期第 14 節暫停新增自動測試；未取得 034 真實證據前 003e3c 保持進行中。完成後做次序 5 的 WU-BI-001a15c；FI_STMT_024 保持 deferred，後端全量未全綠不得合併 main。",
+    "currentModule":  "BI",
+    "currentWorkUnit":  "WU-BI-001a15c",
+    "lastCompletedWorkUnit":  "WU-FI-003e3c",
+    "nextAction":  "第一期衝刺：按 backlog 收窄表次序 5，在 feature/fi-purchase-payment-draft 做 WU-BI-001a15c：把 FI 已過帳採購貸項來源及分配接入 AP as-of 讀取、manifest 續頁與匯出，沿用 ADR-270 的 credit key=2·id；核對日期、跨供應商、負餘額、缺來源、撤權、到期、空集與帳本不變。按 MASTER_PROMPT 第 14 節第一期規則不新增自動測試，驗後端 Debug 及前端 production 建置。FI_STMT_024 保持 deferred，後端全量未全綠不得合併 main。",
     "modules":  {
                     "SYS":  "DONE",
                     "MD":  "DONE",
@@ -428,7 +428,7 @@
                          {
                              "name":  "feature/fi-purchase-payment-draft",
                              "reason":  "第一期衝刺次序 5 的 FI 付款原子審批過帳與次序 6 的 BI/SD GROUP BY 修復已在 feature 分支；全量唯一失敗為 deferred FI_STMT_024，故尚未合併 main",
-                             "remaining":  "WU-FI-003e3c 已取得真實 HTTP 雙貸項爭額一勝一拒、勝方舊版／現版重放及 SQL 唯一證據 d59342ef；來源／分配／稽核三處故障注入和完整前後快照仍未驗收。先續次序 5，完成後做 WU-BI-001a15c。WU-PUR-009 與 WU-INV-018 仍 BLOCKED、未打 tag；FI_STMT_024 維持 deferred，後端全量未全過不合併 main。",
+                             "remaining":  "WU-FI-003e3c 已完成真實 HTTP 雙貸項競態／重放及來源／分配／稽核三處故障回滾；下一輪做次序 5 WU-BI-001a15c。WU-PUR-009 與 WU-INV-018 仍 BLOCKED、未打 tag；FI_STMT_024 維持 deferred，後端全量未全過不合併 main。",
                              "commit":  "9e5850b8"
                          },
                          {
@@ -442,5 +442,5 @@
                      "consecutiveRoundsWithoutIdea":  0
                  },
     "lastSuccessfulPush":  "2026-12-18T00:45:26+08:00",
-    "updatedAt":  "2026-12-18T00:45:26+08:00"
+    "updatedAt":  "2026-12-18T04:19:47+08:00"
 }

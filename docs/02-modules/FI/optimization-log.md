@@ -1,5 +1,9 @@
 # FI optimization log
 
+## 2026-12-18T04:19:47+08:00 — WU-FI-003e3c atomic rollback acceptance
+
+Three targeted SQL INSERT failures at the source, allocation and Posted audit write each produced an HTTP 500 and left the full-row SHA-256 snapshots of ten SYS/FI/GL/AP/audit tables unchanged. Removing each trigger and retrying the same credit posted once with a balanced 25.0000 journal. No product defect or optimization change was found. The temporary probes were removed. Debug build had zero warnings/errors; frontend production build passed. The first-phase rule paused new automated tests.
+
 ## 2026-12-18T00:43:31+08:00 — WU-FI-003e3c live race and replay checkpoint
 
 The live Development API race on one 2100.0000 payable produced one 1575.0000 Posted credit and one 422 rejected submit; locked balance reread left 525.0000. The winning credit's original and current version replays returned 409 and 422 respectively, with one source, allocation and balanced GL journal after both. No product change was indicated. The first Debug solution build overlapped the live API process and failed with file-lock MSB3027 errors; after stopping the API, the fresh single-node build passed with zero warnings/errors. SQL write-fault injection remains for the next continuation.

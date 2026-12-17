@@ -407,6 +407,8 @@ WU-FI-003e1 delivers the pure allocation preflight only. It does not create a cr
 
 WU-FI-003e3b acceptance: `AP.CREDIT.SUBMIT` submits a current-version Draft/Rejected credit to SYS; a Pending credit can be withdrawn to Draft. A zero-step workflow posts immediately. The final SYS approval saves a balanced base-currency journal, one immutable credit source, every allocation and the AP open-balance reduction in the same transaction. A failed posting leaves the SYS decision and FI/GL/AP unchanged. The purchase-invoice account map supplies AP control and purchase-adjustment accounts; the latter receives the gross credit reversal without a tax or stock adjustment. FI-AP-CREDIT-029–031 cover the authorised HTTP/SQL paths; concurrent replay and injected write faults remain WU-FI-003e3c.
 
+WU-FI-003e3c acceptance completed 2026-12-18T04:19:47+08:00: FI-AP-CREDIT-033 concurrent credits against one payable produced exactly one Posted credit and rejected the other at the locked balance; original/current version replay added no ledger effect. FI-AP-CREDIT-034 separately injected source, allocation and Posted audit INSERT failures. Each authorized HTTP failure left the complete SYS/FI/GL/AP/audit company snapshot unchanged, and the same draft posted exactly once after the temporary fault was removed. This closes the outstanding atomic posting acceptance without changing the functional requirement or its version.
+
 Change record: 2026-10-24T17:39:33+08:00 WU-BI-001d specifies missing FI report source acceptance without claiming product verification.
 
 ## WU-FI-015d month and year close (design only)
