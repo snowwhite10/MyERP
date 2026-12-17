@@ -1,5 +1,9 @@
 # FI optimization log
 
+## 2026-12-18T00:43:31+08:00 — WU-FI-003e3c live race and replay checkpoint
+
+The live Development API race on one 2100.0000 payable produced one 1575.0000 Posted credit and one 422 rejected submit; locked balance reread left 525.0000. The winning credit's original and current version replays returned 409 and 422 respectively, with one source, allocation and balanced GL journal after both. No product change was indicated. The first Debug solution build overlapped the live API process and failed with file-lock MSB3027 errors; after stopping the API, the fresh single-node build passed with zero warnings/errors. SQL write-fault injection remains for the next continuation.
+
 ## 2026-12-18T00:30:59+08:00 — WU-FI-003e3c static replay review
 
 The authorized submission path locks the current-company, nondeleted credit row before loading its EF-tracked document and checking version and Draft/Rejected status. The shared EF filters constrain that read by company and soft deletion. Final posting takes the supplier lock and ascending payable locks, then rereads open balances before GL/FI/AP writes. No code defect was established by this inspection. The SQL memory gate passed once; the Debug solution build passed with zero warnings/errors. These observations do not establish FI-AP-CREDIT-033 replay/concurrency or FI-AP-CREDIT-034 injected rollback behavior, which still require real HTTP/SQL probes. The first-phase rule pauses adding automated tests.
