@@ -6,7 +6,7 @@
     "currentModule":  "INV",
     "currentWorkUnit":  "WU-INV-018",
     "lastCompletedWorkUnit":  "WU-BI-SD-GROUPBY-P1",
-    "nextAction":  "第一期衝刺：按 backlog 收窄表次序 7，續 WU-INV-018 模組收尾（feature/fi-purchase-payment-draft）。人手 2026-12-17 指示限縮 QA 範圍：已審 314 圖不再補拍或重審；餘下 5.3 送審成功、5.26、5.15–5.18、5.21–5.22、5.24–5.25 及 8 個無圖介面，每介面只截「正常」與「錯誤」兩種狀態的英文亮暗圖（共 4 張），不再逐一補 409／422／逾時／權限／未存離開等狀態；截圖沿用既有 spec 與 QA 腳本，不新增測試斷言；只修 P1／P2，P3 寫入 backlog。截圖完成後，管理員／一般／唯讀角色流程、既有真實 API E2E、WU-INV-011c 同資料驗收與 P0-015／016 預設埠 smoke 各只跑一次：全部通過即結案並打 INV tag；任一失敗則寫入 blocked.md，不在 INV 反覆重試，改做 WU-PUR-009，再做 WU-SD-QA，兩者按同一限縮範圍。DocGen 33 個 FI／BI Error 留次序 8–9。FI_STMT_024 維持 deferred，不單獨挑驗；後端全量未全過不合併 main。",
+    "nextAction":  "第一期衝刺：按 backlog 收窄表次序 7，續 WU-INV-018 模組收尾（feature/fi-purchase-payment-draft）。人手 2026-12-17 指示限縮 QA 範圍：已審 316 圖不再補拍或重審；餘下 5.26 建立／刪除、5.15–5.18、5.21–5.22、5.24–5.25 共 8 個無圖介面，每介面只截「正常」與「錯誤」兩種狀態的英文亮暗圖（共 4 張），不再逐一補 409／422／逾時／權限／未存離開等狀態；截圖沿用既有 spec 與 QA 腳本，不新增測試斷言；只修 P1／P2，P3 寫入 backlog。截圖完成後，管理員／一般／唯讀角色流程、既有真實 API E2E、WU-INV-011c 同資料驗收與 P0-015／016 預設埠 smoke 各只跑一次：全部通過即結案並打 INV tag；任一失敗則寫入 blocked.md，不在 INV 反覆重試，改做 WU-PUR-009，再做 WU-SD-QA，兩者按同一限縮範圍。DocGen 33 個 FI／BI Error 留次序 8–9。FI_STMT_024 維持 deferred，不單獨挑驗；後端全量未全過不合併 main。",
     "modules":  {
                     "SYS":  "DONE",
                     "MD":  "DONE",
@@ -439,5 +439,5 @@
                      "consecutiveRoundsWithoutIdea":  0
                  },
     "lastSuccessfulPush":  "2026-12-17T05:10:04+08:00",
-    "updatedAt":  "2026-12-17T05:19:27+08:00"
+    "updatedAt":  "2026-12-17T18:14:48+08:00"
 }

@@ -106,6 +106,8 @@ test('INV-REC-006 creates a draft from MD selections and submits the saved row',
   let deleteError: 409 | 422 | null = null;
   let actionTimeout: 'submit' | 'delete' | null = null;
   let deleted = false;
+  let rowStatus = 'Draft';
+  let persistSubmit = false;
   let deleteAttempts = 0;
   await page.route('**/api/v1/inv/other-receipts**', route => {
     const request = route.request(); const path = new URL(request.url()).pathname;
@@ -113,7 +115,9 @@ test('INV-REC-006 creates a draft from MD selections and submits the saved row',
       if (actionTimeout === 'submit') return route.abort('timedout');
       if (submitError) return route.fulfill({ status: submitError, json: { errorCode: submitError === 409
         ? 'COMMON.CONCURRENCY.CONFLICT' : 'INV.OTHER_RECEIPT.NOT_DRAFT' } });
-      submitted = request.postDataJSON() as Record<string, unknown>; return route.fulfill({ json: { ...row, status: 'PendingApproval' } });
+      submitted = request.postDataJSON() as Record<string, unknown>;
+      if (persistSubmit) rowStatus = 'PendingApproval';
+      return route.fulfill({ json: { ...row, status: 'PendingApproval' } });
     }
     if (request.method() === 'DELETE') {
       deleteAttempts++;
@@ -130,8 +134,8 @@ test('INV-REC-006 creates a draft from MD selections and submits the saved row',
       } });
       saved = request.postDataJSON() as Record<string, unknown>;
       return route.fulfill({ status: 201, json: { ...row, lines: [] } }); }
-    if (path.endsWith('/7')) return route.fulfill({ json: { ...row, lines: [] } });
-    return route.fulfill({ json: { items: deleted ? [] : [row], totalCount: deleted ? 0 : 1, page: 1, pageSize: 20 } });
+    if (path.endsWith('/7')) return route.fulfill({ json: { ...row, status: rowStatus, lines: [] } });
+    return route.fulfill({ json: { items: deleted ? [] : [{ ...row, status: rowStatus }], totalCount: deleted ? 0 : 1, page: 1, pageSize: 20 } });
   });
   await page.goto('/inv/other-receipts');
   await expect(page.getByTestId('inv-receipt-row-7')).toBeVisible();
@@ -247,6 +251,18 @@ test('INV-REC-006 creates a draft from MD selections and submits the saved row',
   for (const theme of ['light', 'dark'] as const) {
     await chooseTheme(page, theme);
     await page.screenshot({ path: resolve(qaScreenshots, `5.3-delete-success-${theme}-en.png`), fullPage: true, animations: 'disabled' });
+  }
+  deleted = false;
+  rowStatus = 'Draft';
+  persistSubmit = true;
+  submitError = null;
+  await page.reload();
+  await expect(page.getByTestId('inv-receipt-row-7')).toContainText('Draft');
+  await page.getByTestId('inv-receipt-row-7').getByRole('button', { name: 'Submit' }).click();
+  await expect(page.getByTestId('inv-receipt-row-7')).toContainText('Pending approval');
+  for (const theme of ['light', 'dark'] as const) {
+    await chooseTheme(page, theme);
+    await page.screenshot({ path: resolve(qaScreenshots, `5.3-submit-success-${theme}-en.png`), fullPage: true, animations: 'disabled' });
   }
 });
 
