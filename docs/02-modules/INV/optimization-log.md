@@ -1,5 +1,12 @@
 # INV 優化記錄
 
+## WU-INV-018 入庫 QA 型別檢查修復（2026-12-17T05:19:27+08:00）
+
+| 問題／檢查 | 原因 | 修改與證據 | 效果／待驗 |
+|---|---|---|---|
+| E2E 全域 `tsc --noEmit` 報 `Promise<Disposable>` 無法指派給 `Promise<void>` | 既有進出存模擬參照函式直接返回 Playwright `page.route()` 的新回傳型別，函式簽名仍宣告 `Promise<void>`；`HEAD` 已有相同程式行 | 改 `mockReferenceOptions` 為 `async` 並 `await page.route()`；同一 TypeScript 指令先紅後綠，沒有改路由或斷言 | E2E 型別檢查通過；本輪入庫定向 Playwright 1/1 含 production 建置，其他介面真實 SQL 同資料仍待收尾 |
+
+
 ## WU-INV-018 進出存日期驗證 QA 檢查點（2026-12-17T04:41:28+08:00）
 
 | 問題／檢查 | 原因 | 修改與證據 | 效果／待驗 |

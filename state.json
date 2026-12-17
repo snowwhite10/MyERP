@@ -6,7 +6,7 @@
     "currentModule":  "INV",
     "currentWorkUnit":  "WU-INV-018",
     "lastCompletedWorkUnit":  "WU-BI-SD-GROUPBY-P1",
-    "nextAction":  "第一期衝刺：按 backlog 收窄表次序 7，續 WU-INV-018 模組收尾（feature/fi-purchase-payment-draft）。5.4 有效引用正常英文亮暗 2 圖已審，定向 E2E 1/1；累計 300/300 圖已審，8 個介面無圖。下輪先查 5.3 送審／刪除結果、5.26 建立／刪除和角色流程，續 5.15–5.18、5.21–5.22、5.24–5.25。管理員／一般／唯讀與真實 API／SQL 同資料、WU-INV-011c 及 P0-015／016 預設埠 smoke 未通過不得結案／tag。DocGen 33 個 FI／BI Error 留次序 8–9。FI_STMT_024 維持 deferred，不單獨挑驗；後端全量未全過不合併 main。",
+    "nextAction":  "第一期衝刺：按 backlog 收窄表次序 7，續 WU-INV-018 模組收尾（feature/fi-purchase-payment-draft）。5.3 送審／刪除拒絕、逾時與成功刪除英文亮暗 14 圖已審，定向 E2E 1/1；累計 314/314 圖已審，8 個介面無圖。下輪先查 5.3 送審成功後列表狀態、5.26 建立／刪除和角色流程，續 5.15–5.18、5.21–5.22、5.24–5.25。管理員／一般／唯讀與真實 API／SQL 同資料、WU-INV-011c 及 P0-015／016 預設埠 smoke 未通過不得結案／tag。DocGen 33 個 FI／BI Error 留次序 8–9。FI_STMT_024 維持 deferred，不單獨挑驗；後端全量未全過不合併 main。",
     "modules":  {
                     "SYS":  "DONE",
                     "MD":  "DONE",
@@ -439,5 +439,5 @@
                      "consecutiveRoundsWithoutIdea":  0
                  },
     "lastSuccessfulPush":  "2026-12-17T05:10:04+08:00",
-    "updatedAt":  "2026-12-17T05:10:04+08:00"
+    "updatedAt":  "2026-12-17T05:19:27+08:00"
 }

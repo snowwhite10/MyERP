@@ -1,5 +1,7 @@
 # 進度總覽
 
+- 2026-12-17T05:17:06+08:00 WU-INV-018 其他入庫 5.3 操作 QA 檢查點，仍 IN_PROGRESS（第一期次序 7，`feature/fi-purchase-payment-draft`）：既有 INV-REC-006 擴充送審／刪除 409、422、網絡逾時與成功 204，定向 1/1 含 production build。14 張英文亮暗圖逐張目視，拒絕與逾時 Draft 行保留，成功刪除後無原行及舊警示；累計 314/314 圖已審，8 介面無圖。下輪先補 5.3 送審成功後狀態與 5.26 建立／刪除及角色流程，再續 5.15–5.18、5.21–5.22、5.24–5.25。真實 API／SQL 同資料、011c、預設埠 smoke、DocGen 33 FI／BI Error 未結，不 tag、不合併 main；FI_STMT_024 維持 deferred。
+
 - 2026-12-17T05:08:13+08:00 WU-INV-018 其他入庫 5.4 有效引用正常 QA 檢查點，仍 IN_PROGRESS（第一期次序 7，`feature/fi-purchase-payment-draft`）：既有 INV-REC-017 有效物料／倉庫夾具補英文亮暗 2 圖，定向 1/1 含 production build；逐張目視，參照名稱、必填、數量／單價及深色對比可讀，與停用引用畫面分開。累計 300/300 圖已審，8 個介面無圖。下輪查 5.3 送審／刪除結果、5.26 建立／刪除和角色流程，續 5.15–5.18、5.21–5.22、5.24–5.25。真實 API／SQL 同資料、011c、預設埠 smoke、DocGen 33 FI／BI Error 未結，不 tag、不合併 main；FI_STMT_024 維持 deferred。
 
 - 2026-12-17T05:04:10+08:00 WU-INV-018 其他入庫 5.4 唯讀編輯 QA 檢查點，仍 IN_PROGRESS（第一期次序 7，`feature/fi-purchase-payment-draft`）：既有 INV-REC-006 唯讀情境補直連編輯 403、零保存按鈕及英文亮暗兩圖，定向 1/1 含 production build；兩圖逐張目視，原因與指引可讀。累計 298/298 圖已審，8 個介面無圖。下輪先補 5.4 有效引用正常圖，再查 5.3 送審／刪除、5.26 建立／刪除及角色流程。真實 API／SQL 同資料、011c、預設埠 smoke、DocGen 33 FI／BI Error 未結，不 tag、不合併 main；FI_STMT_024 維持 deferred。

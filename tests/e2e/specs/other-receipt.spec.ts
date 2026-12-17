@@ -88,7 +88,7 @@ async function captureSelection(page: import('@playwright/test').Page, name: str
 
 test('INV-REC-006 creates a draft from MD selections and submits the saved row', async ({ page, pageErrors }) => {
   test.setTimeout(60_000);
-  pageErrors.allow(/Failed to load resource: the server responded with a status of (422|500)/);
+  pageErrors.allow(/Failed to load resource: the server responded with a status of (409|422|500)/);
   pageErrors.allow(/Failed to load resource: net::ERR_TIMED_OUT/);
   pageErrors.allowApi5xx(/\/api\/v1\/inv\/other-receipts$/, 500);
   await page.route('**/api/v1/md/items?**', route => route.fulfill({ json: { items: [
@@ -102,10 +102,25 @@ test('INV-REC-006 creates a draft from MD selections and submits the saved row',
   let submitted: Record<string, unknown> | null = null;
   let createError: 422 | 500 | null = null;
   let createTimeout = false;
+  let submitError: 409 | 422 | null = null;
+  let deleteError: 409 | 422 | null = null;
+  let actionTimeout: 'submit' | 'delete' | null = null;
+  let deleted = false;
+  let deleteAttempts = 0;
   await page.route('**/api/v1/inv/other-receipts**', route => {
     const request = route.request(); const path = new URL(request.url()).pathname;
     if (request.method() === 'POST' && path.endsWith('/submit')) {
+      if (actionTimeout === 'submit') return route.abort('timedout');
+      if (submitError) return route.fulfill({ status: submitError, json: { errorCode: submitError === 409
+        ? 'COMMON.CONCURRENCY.CONFLICT' : 'INV.OTHER_RECEIPT.NOT_DRAFT' } });
       submitted = request.postDataJSON() as Record<string, unknown>; return route.fulfill({ json: { ...row, status: 'PendingApproval' } });
+    }
+    if (request.method() === 'DELETE') {
+      deleteAttempts++;
+      if (actionTimeout === 'delete') return route.abort('timedout');
+      if (deleteError) return route.fulfill({ status: deleteError, json: { errorCode: deleteError === 409
+        ? 'COMMON.CONCURRENCY.CONFLICT' : 'INV.OTHER_RECEIPT.NOT_DRAFT' } });
+      deleted = true; return route.fulfill({ status: 204 });
     }
     if (request.method() === 'POST') {
       if (createTimeout) return route.abort('timedout');
@@ -116,7 +131,7 @@ test('INV-REC-006 creates a draft from MD selections and submits the saved row',
       saved = request.postDataJSON() as Record<string, unknown>;
       return route.fulfill({ status: 201, json: { ...row, lines: [] } }); }
     if (path.endsWith('/7')) return route.fulfill({ json: { ...row, lines: [] } });
-    return route.fulfill({ json: { items: [row], totalCount: 1, page: 1, pageSize: 20 } });
+    return route.fulfill({ json: { items: deleted ? [] : [row], totalCount: deleted ? 0 : 1, page: 1, pageSize: 20 } });
   });
   await page.goto('/inv/other-receipts');
   await expect(page.getByTestId('inv-receipt-row-7')).toBeVisible();
@@ -177,6 +192,62 @@ test('INV-REC-006 creates a draft from MD selections and submits the saved row',
   await expect(page.getByTestId('inv-receipt-row-7')).toBeVisible();
   await page.getByTestId('inv-receipt-row-7').getByRole('button', { name: '送審' }).click();
   await expect.poll(() => submitted).toEqual({ version: 1 });
+  await chooseLanguage(page, 'en');
+  for (const status of [422, 409] as const) {
+    submitError = status;
+    await page.getByTestId('inv-receipt-row-7').getByRole('button', { name: 'Submit' }).click();
+    await expect(page.locator('nz-alert')).toContainText(status === 409
+      ? 'Someone else changed this record' : 'This receipt can no longer be changed as a draft');
+    await expect(page.getByTestId('inv-receipt-row-7')).toContainText('Draft');
+    for (const theme of ['light', 'dark'] as const) {
+      await chooseTheme(page, theme);
+      await page.screenshot({ path: resolve(qaScreenshots, `5.3-submit${status}-${theme}-en.png`), fullPage: true, animations: 'disabled' });
+    }
+  }
+  for (const status of [409, 422] as const) {
+    deleteError = status;
+    await page.getByTestId('inv-receipt-row-7').getByRole('button', { name: 'Delete' }).click();
+    await page.getByRole('button', { name: 'Delete', exact: true }).last().click();
+    await expect.poll(() => deleteAttempts).toBe(status === 409 ? 1 : 2);
+    await expect(page.locator('nz-alert')).toContainText(status === 409
+      ? 'Someone else changed this record' : 'This receipt can no longer be changed as a draft');
+    await expect(page.getByTestId('inv-receipt-row-7')).toContainText('Draft');
+    for (const theme of ['light', 'dark'] as const) {
+      await chooseTheme(page, theme);
+      await page.screenshot({ path: resolve(qaScreenshots, `5.3-delete${status}-${theme}-en.png`), fullPage: true, animations: 'disabled' });
+    }
+  }
+  actionTimeout = 'submit';
+  await page.getByTestId('inv-receipt-row-7').getByRole('button', { name: 'Submit' }).click();
+  await expect(page.locator('nz-alert')).toContainText('Please check your network and try again.');
+  await expect(page.getByTestId('inv-receipt-row-7')).toContainText('Draft');
+  for (const theme of ['light', 'dark'] as const) {
+    await chooseTheme(page, theme);
+    await page.screenshot({ path: resolve(qaScreenshots, `5.3-submit-timeout-${theme}-en.png`), fullPage: true, animations: 'disabled' });
+  }
+  actionTimeout = 'delete';
+  await page.getByTestId('inv-receipt-row-7').getByRole('button', { name: 'Delete' }).click();
+  await page.getByRole('button', { name: 'Delete', exact: true }).last().click();
+  await expect.poll(() => deleteAttempts).toBe(3);
+  await expect(page.locator('nz-alert')).toContainText('Please check your network and try again.');
+  await expect(page.getByTestId('inv-receipt-row-7')).toContainText('Draft');
+  for (const theme of ['dark', 'light'] as const) {
+    await chooseTheme(page, theme);
+    await page.screenshot({ path: resolve(qaScreenshots, `5.3-delete-timeout-${theme}-en.png`), fullPage: true, animations: 'disabled' });
+  }
+  actionTimeout = null;
+  deleteError = null;
+  await page.getByTestId('inv-receipt-row-7').getByRole('button', { name: 'Delete' }).click();
+  await expect(page.getByText('Delete this draft?')).toBeVisible();
+  await page.getByRole('button', { name: 'Delete', exact: true }).last().click();
+  await expect.poll(() => deleteAttempts).toBe(4);
+  await expect(page.getByTestId('inv-receipt-row-7')).toHaveCount(0);
+  await expect(page.locator('nz-alert')).toHaveCount(0);
+  await expect(page.getByText('No receipts yet.', { exact: true })).toBeVisible();
+  for (const theme of ['light', 'dark'] as const) {
+    await chooseTheme(page, theme);
+    await page.screenshot({ path: resolve(qaScreenshots, `5.3-delete-success-${theme}-en.png`), fullPage: true, animations: 'disabled' });
+  }
 });
 
 test.describe('INV-REC-006 read only access', () => {

@@ -5,8 +5,8 @@ const OUT = '../../tests/qa/INV/screenshots';
 const row = { itemId: 11, warehouseId: 3, locationId: null, openingQuantity: 10,
   inboundQuantity: 3, outboundQuantity: 4, closingQuantity: 9, negativeClosing: false };
 
-function mockReferenceOptions(page: import('@playwright/test').Page): Promise<void> {
-  return page.route('**/api/v1/inv/selection-options/**', route => {
+async function mockReferenceOptions(page: import('@playwright/test').Page): Promise<void> {
+  await page.route('**/api/v1/inv/selection-options/**', route => {
     const path = new URL(route.request().url()).pathname;
     const items = path.endsWith('/items') ? [{ id: 11, code: 'BOLT', name: 'Item' }]
       : path.endsWith('/warehouses') ? [{ id: 3, code: 'WH', name: 'Main' }] : [];
