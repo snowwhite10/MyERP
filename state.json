@@ -428,7 +428,7 @@
                          {
                              "name":  "feature/fi-purchase-payment-draft",
                              "reason":  "第一期衝刺次序 5 的 FI 付款原子審批過帳與次序 6 的 BI/SD GROUP BY 修復已在 feature 分支；全量唯一失敗為 deferred FI_STMT_024，故尚未合併 main",
-                             "remaining":  "WU-FI-003e3c 已完成資料庫文件／GL 唯一鍵重放檢查點 0a4c6a61；HTTP 同版／舊版重放、雙貸項爭額、來源／分配／稽核故障注入未驗收；先續次序 5，完成後做 WU-BI-001a15c。WU-PUR-009 與 WU-INV-018 仍 BLOCKED、未打 tag；FI_STMT_024 維持 deferred，後端全量未全過不合併 main。",
+                             "remaining":  "WU-FI-003e3c 已取得真實 HTTP 雙貸項爭額一勝一拒、勝方舊版／現版重放及 SQL 唯一證據 d59342ef；來源／分配／稽核三處故障注入和完整前後快照仍未驗收。先續次序 5，完成後做 WU-BI-001a15c。WU-PUR-009 與 WU-INV-018 仍 BLOCKED、未打 tag；FI_STMT_024 維持 deferred，後端全量未全過不合併 main。",
                              "commit":  "9e5850b8"
                          },
                          {
@@ -441,6 +441,6 @@
                      "rounds":  0,
                      "consecutiveRoundsWithoutIdea":  0
                  },
-    "lastSuccessfulPush":  "2026-12-18T00:32:25+08:00",
-    "updatedAt":  "2026-12-18T00:44:11+08:00"
+    "lastSuccessfulPush":  "2026-12-18T00:45:26+08:00",
+    "updatedAt":  "2026-12-18T00:45:26+08:00"
 }
