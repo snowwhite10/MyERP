@@ -6,7 +6,7 @@
     "currentModule":  "FI",
     "currentWorkUnit":  "WU-FI-003e3c",
     "lastCompletedWorkUnit":  "WU-FI-003e3b",
-    "nextAction":  "第一期衝刺：按 backlog 收窄表次序 5，在 feature/fi-purchase-payment-draft 繼續 WU-FI-003e3c：用真實 HTTP／SQL 分別驗收同版與舊版重放（只一份來源及 GL）、兩筆各 75.0000 貸項並行爭同一 100.0000 應付（一勝一拒、餘額 25.0000），再在來源／分配／稽核寫入點各注入一次 SQL 錯誤，核對 SYS 審批、FI 狀態、GL、AP 餘額與 audit 均原子回滾；注入物必須清理。第一期第 14 節暫停新增自動測試，永久斷言待規則恢復後補。已驗跨公司 FK 547、重複分配 2601 及前輪 21/21 定向結果；此檢查點不算 003e3c 完成。結清 003e3 後做次序 5 的 WU-BI-001a15c；FI_STMT_024 維持 deferred，不單獨挑驗；後端全量未全綠不得合併 main。",
+    "nextAction":  "第一期衝刺：按 backlog 收窄表次序 5，在 feature/fi-purchase-payment-draft 繼續 WU-FI-003e3c：用真實 HTTP／SQL 驗同版及舊版重放（只一份來源及 GL）、兩筆各 75.0000 貸項並行爭同一 100.0000 應付（一勝一拒、餘額 25.0000），再在來源／分配／稽核寫入點各注入 SQL 錯誤，核對 SYS、FI、GL、AP、audit 原子回滾並清理注入物。已驗資料庫來源文件及傳票唯一鍵均以 2601 拒絕重放，回滾後筆數不變；跨公司 FK 547、分配重複鍵 2601 亦已驗，但均不能代替 HTTP 驗收。第一期第 14 節暫停新增自動測試；本檢查點不算 003e3c 完成。結清後做次序 5 的 WU-BI-001a15c；FI_STMT_024 維持 deferred，後端全量未全綠不得合併 main。",
     "modules":  {
                     "SYS":  "DONE",
                     "MD":  "DONE",
@@ -442,5 +442,5 @@
                      "consecutiveRoundsWithoutIdea":  0
                  },
     "lastSuccessfulPush":  "2026-12-17T23:55:45+08:00",
-    "updatedAt":  "2026-12-17T23:55:45+08:00"
+    "updatedAt":  "2026-12-18T00:02:44+08:00"
 }
