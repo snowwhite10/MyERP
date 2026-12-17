@@ -6,7 +6,7 @@
     "currentModule":  "FI",
     "currentWorkUnit":  "WU-FI-003e3c",
     "lastCompletedWorkUnit":  "WU-FI-003e3b",
-    "nextAction":  "第一期衝刺：按 backlog 收窄表次序 5，在 feature/fi-purchase-payment-draft 繼續 WU-FI-003e3c。現有 FI_AP_CREDIT_030 真實 HTTP／SQL 1/1、後端 Debug 0 警告／錯誤、前端 ng build 成功；這只屬基線。下一輪先以受權 HTTP 對同一 100.0000 已過帳應付同步提交兩份各 75.0000 貸項，核對一勝一拒、餘額 25.0000 和唯一來源／GL；再以勝方舊版及當前版重放，核對無第二筆過帳。其後對來源、分配、稽核寫入各注入一次 SQL 錯誤，逐次核對 SYS／FI／GL／AP／audit 原子回滾，移除注入物並重試。第一期第 14 節暫停新增自動測試；未取得以上真實 HTTP／SQL 證據前 003e3c 不算完成。之後做次序 5 的 WU-BI-001a15c；FI_STMT_024 維持 deferred，後端全量未全綠不得合併 main。",
+    "nextAction":  "第一期衝刺：按 backlog 收窄表次序 5，在 feature/fi-purchase-payment-draft 繼續 WU-FI-003e3c。2026-12-18 定向既有 FI_AP_CREDIT_030、031 各 1/1 與後端 Debug 0 警告／錯誤只是基線，未結清 033／034。下一輪用受權 HTTP 建立同一 100.0000 已過帳應付上的兩份 75.0000 貸項，同步送審，核對一勝一拒、餘額 25.0000、來源／分配／GL 唯一；對勝方同版及舊版重放並核對零新增。其後分別在來源、分配、稽核寫入處注入 SQL 錯誤，每次比較 SYS／FI／GL／AP／audit 前後快照，移除注入物再重試。第一期第 14 節暫停新增自動測試；未取得真實 HTTP／SQL 證據前 003e3c 保持進行中。完成後做次序 5 的 WU-BI-001a15c；FI_STMT_024 保持 deferred，後端全量未全綠不得合併 main。",
     "modules":  {
                     "SYS":  "DONE",
                     "MD":  "DONE",
@@ -442,5 +442,5 @@
                      "consecutiveRoundsWithoutIdea":  0
                  },
     "lastSuccessfulPush":  "2026-12-18T00:04:12+08:00",
-    "updatedAt":  "2026-12-18T00:11:36+08:00"
+    "updatedAt":  "2026-12-18T00:21:32+08:00"
 }
