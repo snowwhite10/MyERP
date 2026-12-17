@@ -123,6 +123,7 @@ WU-PUR-SAVE-UNKNOWN-PO（2026-11-29T12:40:44+08:00，ADR-235）：4.2／4.3 儲�
 | 4.1 | Purchase Order View Interface | `/pur/purchase-orders` | REQ_F4114.1.1, REQ_F4114.1.4, REQ_F4114.1.5, REQ_F4114.1.6 | `PUR.ORDER.VIEW` |
 | 4.2 | Purchase Order Create Interface | `/pur/purchase-orders/new` | REQ_F4114.1.2 | `PUR.ORDER.CREATE` |
 | 4.3 | Purchase Order Edit Interface | `/pur/purchase-orders/:id/edit` | REQ_F4114.1.3 | `PUR.ORDER.EDIT` |
+| 4.7 | Select Supplier Interface | `/pur/purchase-orders/new` (shared select dialog) | REQ_F4114.1.2 | `PUR.ORDER.CREATE` or `PUR.ORDER.EDIT`; options use the caller's scope |
 
 | Requirement ID | Item | Description | Purpose | Format | Valid Range | Related I/O | Author | Related REQ_F |
 |---|---|---|---|---|---|---|---|---|
@@ -136,6 +137,9 @@ WU-PUR-SAVE-UNKNOWN-PO（2026-11-29T12:40:44+08:00，ADR-235）：4.2／4.3 儲�
 | REQ_IO_A4.2.3 | Save Draft (Button) | Save the whole draft and show actual order number and line count. | Confirm persisted creation. | Button | CREATE | REQ_IO_A4.2.2 | Developer | REQ_F4114.1.2 |
 | REQ_IO_A4.3.1 | Order Revision (Form) | Edit eligible manual lines with version; show award lines as immutable. | Prevent changing awarded evidence. | Form / rows | Draft or revised rejection | REQ_IO_A4.1.3 | Developer | REQ_F4114.1.3 |
 | REQ_IO_A4.3.2 | Save Revision (Button) | Show stale version, inactive reference and saved result distinctly. | Prevent lost updates. | Button | EDIT | REQ_IO_A4.3.1 | Developer | REQ_F4114.1.3 |
+| REQ_IO_A4.7.1 | Supplier Search (Input) | Search active, approved suppliers available to the current company and action scope; explain empty results and failed loads separately. | Find an eligible supplier. | Text | Current company and caller scope | None | Developer | REQ_F4114.1.2 |
+| REQ_IO_A4.7.2 | Supplier Results (Table) | Show supplier code and name with server paging; preserve the current draft if loading fails or the dialog is cancelled. | Review the supplier before selection. | Paged table | Eligible supplier options | REQ_IO_A4.7.1 | Developer | REQ_F4114.1.2 |
+| REQ_IO_A4.7.3 | Confirm / Cancel (Button) | Confirm only a selected eligible row; cancellation leaves the purchase order draft unchanged. | Apply a supplier choice deliberately. | Buttons | One selected row for confirm | REQ_IO_A4.7.2 | Developer | REQ_F4114.1.2 |
 
 WU-PUR-006f3（2026-11-28T11:30:57+08:00）交付 4.3：與 4.2 共用表單元件，路由帶 `:id` 即修訂模式，經 `GET /{id}/edit` 載入（只需 EDIT）。標題含單號；駁回單說明保存後回草稿需重送；含決標行時供應商停用、幣別唯讀，決標行以唯讀文字顯示物料／數量／單價／稅率並保留原行號，不可移除。非 Draft／Rejected 只顯示狀態原因、不提供輸入。409 保留輸入並經確認重新載入；422 `NOT_EDITABLE`／`AWARD_LINE_LOCKED` 說明後重讀；成功有 VIEW 時開保存詳情，否則留在本頁顯示結果並重讀。4.1 詳情在 Draft／Rejected 且有 EDIT 時顯示「修改」。供應商／物料沒有選項資料時顯示 `#ID`。
 

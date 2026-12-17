@@ -1,5 +1,7 @@
 # Blocked 項目
 
+2026-12-17T19:29:51+08:00 `WU-PUR-009` 模組 QA 收尾阻塞（第一期衝刺限縮規則）：既有 579 張 PUR 圖按指示沿用、不重審；原缺 4.7 Select Supplier 補正常／500 錯誤英文亮暗四圖，逐張目視，規格補 `REQ_IO_A4.7.1～3`。真實 API 採購 E2E 一次執行 18/18、預設埠真實 smoke 1/1、後端 Debug 建置 0 警告／錯誤；歷史 BLOCKED `WU-PUR-005e4` 的 RfqConversionTransactionTests 7/7、`WU-PUR-006a` 的 PurchaseOrderDraft 14/14 各重試一次通過。帶 DB DocGen **一次**產出仍有 33 Error／627 Warning，33 Error 全屬既有 FI／BI ui-spec（FI 6.34 缺介面、FI／BI 名稱衝突及縮寫範圍未解析），PUR 無 Error。依人手限縮規則不重跑、不跨模組修文案；FI／BI Error 留第一期次序 8–9，且後端全量 deferred `FI_STMT_024` 未結，故不打 PUR tag、不合併 main。完整 21 介面的三角色逐頁流程與後端全量本輪未宣稱通過。下一輪改 `WU-SD-QA`。
+
 2026-12-17T19:06:14+08:00 `WU-INV-018` 模組結案阻塞（第一期衝刺限縮規則）：補完 5.15–5.18、5.21–5.22、5.24–5.25 的正常／錯誤英文亮暗 32 圖，累計 356/356 圖逐張目視；P2 畫面問題已修，定向模擬 E2E 22/22、期初預覽 4/4、最終前端 production 建置通過。SQL 記憶體守衛 PASS（13.999／13.995／13.993 GiB）。既有真實 API E2E **一次**執行為 78 passed、1 failed、1 did not run：`FI-COLL-REAL-004` 在 `real-api-finance-collection.spec.ts:286` 預期空選擇框「暫無資料」，實際顯示「目前沒有可選項目。」；其相依 `FI-COLL-REAL-005` 未執行。這是 FI 案例與介面文案不一致，未改測試斷言或跨模組修正。依本輪明確規則，失敗後不在 INV 重跑；管理員／一般／唯讀完整角色流程、`WU-INV-011c` 真實瀏覽器／SQL 同資料驗收、`WU-P0-015/016` 預設埠 smoke 均未執行，不得宣稱通過或打 INV tag。DocGen 既有 33 個 FI／BI Error 仍待第一期次序 8–9；後端全量有 deferred `FI_STMT_024`，不合併 main。下一工作單元改 `WU-PUR-009`，之後 `WU-SD-QA`；FI 文案斷言失配留 FI 單元處理。
 
 2026-11-28T03:30:50+08:00 `WU-PUR-006a` 原 SQL 服務阻礙已解除並恢復進行中；本輪交付採購單草稿結構切片，真實 SQL 1/1、後端全量 4180/4180、正式 `myerp` migration 與帶 DB DocGen 0 Error。舊三次失敗記錄保留下方作歷史；人工交易 API 等剩餘工作見 `state.json.nextAction`，目前不再列為 BLOCKED。
