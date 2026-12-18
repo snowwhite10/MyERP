@@ -1,5 +1,6 @@
 # 進度總覽
 
+- 2026-12-18T23:39:26+08:00 WU-P0-016 重試完成（第一期 12/30–31 緩衝項）：預設埠 4200／7180／5180 空閒、SQL 記憶體守衛唯一一次 PASS（11.866／11.865／11.866 GiB）。`tests/smoke npm test` 前置檢查全過，README 同路徑預設埠啟動，真實驗證碼、admin＋萬用碼登入、首頁、登出 1/1 通過（約 2.5 分鐘），結束後三埠空閒。解除 BLOCKED，backlog 改 DONE；未改產品碼、未新增測試。第一期收窄表與緩衝項全部完成，下一輪按第 1 節重試 WU-SD-001。
 - 2026-12-18T23:34:28+08:00 WU-P0-015 重試完成（第一期 12/30–31 緩衝項）：預設埠 4200／7180／5180 空閒、SQL 記憶體守衛唯一一次 PASS（11.896／11.894／11.898 GiB）。按 README 執行 `Start-Dev.ps1`，前置檢查全過，約 154 秒退出碼 0；直連與 4200 代理 `/health/ready` 均 200 Healthy（非 Angular HTML），驗證碼兩路 200 JSON；經代理 admin＋萬用碼登入 200、`/me` admin、登出 204、登出後 refresh 401。驗收後停止啟動程序、三埠恢復空閒。解除 BLOCKED，backlog 改 DONE；本輪未改產品碼、未新增測試。下一輪緩衝項 WU-P0-016 結案。
 
 - 2026-12-18T23:27:45+08:00 WU-DOC-P1-SRS 完成（第一期次序 9）：正式帶 DB DocGen 0 Error／626 Warning，SRS／SDS／需求總表已於上一檢查點產出。後端全量在 --max-threads 2 重現 OtherReceipt 兩案 SQL 1205；system_health 兩張死鎖圖確認 INV 10 萬列種子與一般過帳在 inv_reference／inv_stock_movement 頁鎖反向等待。將高量測試類別排他執行，不改資料或斷言；Integration Debug 建置 0 警告／錯誤，原後端全量 4959/4959（含高量案例）通過。前端 production 建置與全量 1716/1716 沿用 21:35 同一產品碼結果；真實 API E2E 80/80、README 預設埠 smoke 1/1 沿用 20:52，產品碼未變。按 ADR-278 一次建立 INV／PUR／SD tag，三模組 QA 的 tag 條件結清。下一輪進緩衝重試 WU-P0-015。

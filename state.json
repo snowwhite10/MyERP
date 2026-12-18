@@ -4,9 +4,9 @@
     "status":  "IN_PROGRESS",
     "phase":  "P1",
     "currentModule":  "DOC",
-    "currentWorkUnit":  "WU-P0-015",
-    "lastCompletedWorkUnit":  "WU-P0-015",
-    "nextAction":  "第一期衝刺：按 backlog 收窄表次序 9 已完成；12/30–31 緩衝期 WU-P0-015 已於 2026-12-18T23:34 重試完成（Start-Dev.ps1 預設埠啟動、直連／代理健康、驗證碼、登入／登出均通過）。下一項 WU-P0-016：預設埠空閒且 SQL 守衛 PASS 時，執行一次 `\u0026 ./tools/scripts/Invoke-Frontend.ps1 tests/smoke npm test`（README 同路徑，驗證碼圖片、登入、首頁、登出），通過即解除 BLOCKED、更新 smoke-test-plan／backlog／blocked.md／state；若埠被佔用或環境阻礙，照 blocked.md 記錄並轉下一項。",
+    "currentWorkUnit":  "WU-P0-016",
+    "lastCompletedWorkUnit":  "WU-P0-016",
+    "nextAction":  "第一期衝刺：按 backlog 收窄表次序 9 已完成；12/30–31 緩衝期 WU-P0-015（2026-12-18T23:34）與 WU-P0-016（2026-12-18T23:39，tests/smoke 真實預設埠 1/1）均已重試完成，收窄表全部完成。下一項：按 MASTER_PROMPT 第 1 節回頭重試 BLOCKED 的 WU-SD-001（見 blocked.md 該列：先跑一次 SQL 記憶體守衛，PASS 才跑 `dotnet test --project` 的 SalesSelectionOptionsTests 真實 SQL，補有效期／停用／跨公司邊界與受權 SD 選項 HTTP 端點）；守衛 DEFER 照第 1 節 SKIP。之後再處理 WU-P0-E2E-FLAKE-MENU（P2，diagnosing-bugs）。",
     "modules":  {
                     "SYS":  "DONE",
                     "MD":  "DONE",
@@ -140,7 +140,6 @@
                          },
     "blockedWorkUnits":  [
                              "WU-SD-001",
-                             "WU-P0-016",
                              "WU-P0-E2E-FLAKE-MENU"
                          ],
     "deferredVerifications":  [
@@ -416,5 +415,5 @@
                      "consecutiveRoundsWithoutIdea":  0
                  },
     "lastSuccessfulPush":  "2026-12-18T23:35:34+08:00",
-    "updatedAt":  "2026-12-18T23:35:34+08:00"
+    "updatedAt":  "2026-12-18T23:39:26+08:00"
 }
