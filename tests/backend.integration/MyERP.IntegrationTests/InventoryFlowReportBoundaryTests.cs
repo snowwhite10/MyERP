@@ -26,12 +26,18 @@ using MyERP.Shared.Security;
 
 namespace MyERP.IntegrationTests;
 
+// The 100,000-row seed takes page locks on inv_reference and inv_stock_movement.
+// Running it beside normal inventory postings can deadlock despite distinct company ids.
+[CollectionDefinition("Inventory flow bulk seed", DisableParallelization = true)]
+public sealed class InventoryFlowBulkSeedGroup;
+
 /// <summary>
 /// WU-BI-002b3（REQ_F4117.4.1～2，BI-INV-FREEZE-002／004／006，BI-OPS-013 的 INV 部分，ADR-264）：
 /// 庫存三報表在真實 SQL／HTTP 下的高量界限、跨頁總額對帳、全排除空集合、保存來源錯誤注入與 MD 停用／刪除保留歷史 ID；
 /// 報表讀取不改 <c>inv_stock_movement</c>。高量資料以集合式 SQL 直接寫入專屬測試公司的參照與異動帳（不碰庫存彙總），
 /// 期後與超限列則走正式過帳服務。
 /// </summary>
+[Collection("Inventory flow bulk seed")]
 public sealed class InventoryFlowReportBoundaryTests(TestDatabase database) : IAsyncLifetime
 {
     private const string Detail = "/api/v1/inv/reports/inventory-flow-detail";

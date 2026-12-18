@@ -5,14 +5,14 @@
     "phase":  "P1",
     "currentModule":  "DOC",
     "currentWorkUnit":  "WU-DOC-P1-SRS",
-    "lastCompletedWorkUnit":  "WU-DOC-P1-MAP",
-    "nextAction":  "第一期衝刺：按 backlog 收窄表次序 9，續 WU-DOC-P1-SRS。正式帶 DB DocGen 已 0 Error／626 Warning，SRS／SDS／需求總表已產出；先按 diagnosing-bugs 以 OtherReceiptApiTests.ValuationEndpointEnforcesPermissionCompanyAndPostingCutoff 的並行 SQL 死鎖建立可重現回饋迴圈（本輪全量失敗一次、定向 1/1 通過），確認或修復後跑後端全量及前端全量、必要的 E2E；全部綠燈才按 ADR-278 建立 INV／PUR／SD tag。若下一輪無法取得穩定重現，記明證據與驗證限制，不得宣稱全綠或打 tag。",
+    "lastCompletedWorkUnit":  "WU-DOC-P1-SRS",
+    "nextAction":  "第一期衝刺：按 backlog 收窄表次序 9 已完成；進入 12/30–31 緩衝，先重試 WU-P0-015 的 README 預設埠一鍵啟動驗收，再接 WU-P0-016 真實 smoke（各只做一個工作單元）。若仍有環境阻礙，按 blocked.md 記錄並轉下一項。",
     "modules":  {
                     "SYS":  "DONE",
                     "MD":  "DONE",
-                    "INV":  "IN_PROGRESS",
-                    "PUR":  "IN_PROGRESS",
-                    "SD":  "IN_PROGRESS",
+                    "INV":  "DONE",
+                    "PUR":  "DONE",
+                    "SD":  "DONE",
                     "FI":  "IN_PROGRESS",
                     "CO":  "IN_PROGRESS",
                     "BI":  "IN_PROGRESS",
@@ -142,10 +142,7 @@
                              "WU-P0-015",
                              "WU-SD-001",
                              "WU-P0-016",
-                             "WU-P0-E2E-FLAKE-MENU",
-                             "WU-INV-018",
-                             "WU-PUR-009",
-                             "WU-SD-QA"
+                             "WU-P0-E2E-FLAKE-MENU"
                          ],
     "deferredVerifications":  [
                                   {
@@ -420,5 +417,5 @@
                      "consecutiveRoundsWithoutIdea":  0
                  },
     "lastSuccessfulPush":  "2026-12-18T21:37:37+08:00",
-    "updatedAt":  "2026-12-18T21:37:37+08:00"
+    "updatedAt":  "2026-12-18T23:28:56+08:00"
 }

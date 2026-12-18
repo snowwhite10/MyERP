@@ -1,5 +1,7 @@
 # Blocked 項目
 
+2026-12-18T23:27:45+08:00 `WU-INV-018`／`WU-PUR-009`／`WU-SD-QA` 的 tag 條件解除：WU-DOC-P1-SRS 正式帶 DB DocGen 0 Error／626 Warning；後端全量 4959/4959，前端全量 1716/1716、真實 API E2E 80/80、預設埠 smoke 1/1 為本次產品碼的既有成功證據。排他執行 INV 高量種子後 SQL 1205 不再出現。依 ADR-278 建立三個模組 tag，這三項自 state.blockedWorkUnits 移除；其餘 BLOCKED 項目不變。
+
 2026-12-18T20:58:00+08:00 `WU-SD-QA` 模組 QA 收尾阻塞（第一期衝刺限縮規則，只剩 tag 條件）：既有 700 張 SD 圖沿用、不重審；唯一缺圖的 2.10 Select Client 在既有 `sales-document-options.spec.ts` 補正常／500 英文亮暗四圖，3/3 通過並逐張目視，無 P1／P2，規格補 `REQ_IO_A2.10.1～3`；P3 版面問題記 WU-SD-ORDER-FORM-LAYOUT-P3。真實 API E2E 80/80 與預設埠 smoke 1/1 沿用 20:52 結果（SD 代碼未變，ADR-278）。DocGen 隔離（無 DB）56 Error 全在 FI／BI ui-spec，SD 0 Error。SD tag 待 WU-DOC-P1-SRS 0 Error 後與 INV／PUR 一起建立；三角色逐頁流程移第二期；WU-SD-001 照舊 BLOCKED。
 
 2026-12-18T20:52:07+08:00 `WU-INV-018` 重試：SQL 記憶體守衛唯一一次 PASS（11.700／11.702／11.704 GiB）。真實 API E2E 首次啟動在通過 37 項後被代理工具 10 分鐘上限中止（非測試失敗），改以 -NoBuild 完整執行一次 80/80 通過，原阻塞的 FI-COLL-REAL-004／005 均通過。README 預設埠真實 smoke 1/1 通過。仍阻塞：帶 DB DocGen 33 個 FI／BI Error 屬第一期次序 8–9，tag 條件未達；依 ADR-278，INV／PUR／SD tag 待 WU-DOC-P1-SRS 0 Error 後一次建立，`WU-INV-011c` 同資料驗收與 25 介面三角色逐頁流程需新增測試，移第二期。本輪未跑 DocGen。
