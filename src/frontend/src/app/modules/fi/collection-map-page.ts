@@ -1,17 +1,11 @@
 import { afterNextRender, ChangeDetectionStrategy, Component, DestroyRef, effect, ElementRef, HostListener, Injector, inject, signal, untracked } from '@angular/core';
-import { AbstractControl, FormControl, FormGroup, ReactiveFormsModule, ValidationErrors, Validators } from '@angular/forms';
-import { TranslatePipe } from '@ngx-translate/core';
-import { NzAlertModule } from 'ng-zorro-antd/alert';
-import { NzButtonModule } from 'ng-zorro-antd/button';
-import { NzInputModule } from 'ng-zorro-antd/input';
-import { NzTagModule } from 'ng-zorro-antd/tag';
-import { HasPermissionDirective } from '../../core/auth/has-permission.directive';
+import { AbstractControl, FormControl, FormGroup, ValidationErrors, Validators } from '@angular/forms';
 import { PermissionService } from '../../core/auth/permission.service';
 import { CompanyContextService } from '../../core/company/company-context.service';
 import { apiErrorTraceId, apiValidationDetails } from '../../core/http/api-error';
-import { ApiErrorDisplay } from '../../shared/api-error-display';
 import { displayTime } from '../../shared/date';
 import { HasUnsavedChanges } from '../../shared/document-page/unsaved-changes.guard';
+import { AccountMapView, AccountMapViewConfig } from './account-map-view';
 import {
   collectionAccountUnusable, collectionMapAccountErrors, collectionMappedAccount, CollectionMapCodes, CollectionMapField,
   CollectionMapService, COLLECTION_MAP_CODE_MAX, COLLECTION_MAP_FIELDS, COLLECTION_MAP_RECEIVABLE_DIFFERS, COLLECTION_MAP_SAME_ACCOUNT,
@@ -48,68 +42,9 @@ function distinctAccounts(group: AbstractControl): ValidationErrors | null {
  */
 @Component({
   selector: 'erp-collection-map-page',
-  imports: [ReactiveFormsModule, TranslatePipe, NzAlertModule, NzButtonModule, NzInputModule, NzTagModule,
-    HasPermissionDirective, ApiErrorDisplay],
+  imports: [AccountMapView],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `
-    <section class="map-page">
-      <header><h1>{{ 'fi.collectionMap.title' | translate }}</h1></header>
-      <p class="hint">{{ 'fi.collectionMap.intro' | translate }}</p>
-      @if (loading()) { <p class="muted" role="status" data-testid="fi-collection-map-loading">{{ 'fi.collectionMap.loading' | translate }}</p> }
-      @if (error()) {
-        <erp-api-error-display data-testid="fi-collection-map-error" [messageKey]="error()!" [traceId]="traceId()" />
-        <button nz-button type="button" class="retry" data-testid="fi-collection-map-retry" (click)="load()">{{ 'fi.collectionMap.retry' | translate }}</button>
-      }
-      <div class="live" role="status" aria-live="polite">@if (notice(); as message) { <nz-alert [nzType]="message.type" nzShowIcon nzCloseable
-        data-testid="fi-collection-map-notice" [attr.data-type]="message.type" [nzMessage]="message.key | translate: message.params" (nzOnClose)="notice.set(null)" /> }</div>
-      @if (map(); as saved) {
-        @if (!saved.configured) {
-          <nz-alert nzType="warning" nzShowIcon data-testid="fi-collection-map-unconfigured" [nzMessage]="'fi.collectionMap.unconfigured' | translate"
-            [nzDescription]="(canEdit() ? 'fi.collectionMap.unconfiguredEdit' : 'fi.collectionMap.unconfiguredView') | translate" />
-        } @else {
-          @if (unusable(saved)) { <nz-alert nzType="warning" nzShowIcon data-testid="fi-collection-map-unusable"
-            [nzMessage]="'fi.collectionMap.unusable' | translate" /> }
-          @if (receivableDiffers(saved)) { <nz-alert nzType="warning" nzShowIcon data-testid="fi-collection-map-receivable-differs"
-            [nzMessage]="receivableDiffersKey | translate: { collection: saved.receivableAccount?.code ?? '', sales: saved.salesInvoiceReceivableAccountCode ?? '' }" /> }
-          <dl class="accounts" data-testid="fi-collection-map-saved">
-            @for (field of fields; track field) { @if (account(saved, field); as item) {
-              <div class="account" [attr.data-testid]="'fi-collection-map-saved-' + field">
-                <dt>{{ label(field) | translate }}</dt>
-                <dd><span class="code" translate="no" [attr.data-testid]="'fi-collection-map-code-' + field">{{ item.code }}</span>
-                  @if (item.name !== null) { <span [attr.data-testid]="'fi-collection-map-name-' + field">{{ item.name }}</span> }
-                  @else { <nz-tag nzColor="error" [attr.data-testid]="'fi-collection-map-missing-' + field">{{ 'fi.collectionMap.missing' | translate }}</nz-tag> }
-                  @if (item.name !== null && !item.isActive) { <nz-tag nzColor="error" [attr.data-testid]="'fi-collection-map-inactive-' + field">{{ 'fi.collectionMap.inactive' | translate }}</nz-tag> }
-                  @else if (item.name !== null && !item.isPostable) { <nz-tag nzColor="warning" [attr.data-testid]="'fi-collection-map-not-postable-' + field">{{ 'fi.collectionMap.notPostable' | translate }}</nz-tag> }
-                  <span class="muted">{{ hint(field) | translate }}</span></dd>
-              </div>
-            } }
-          </dl>
-          <p class="muted" data-testid="fi-collection-map-version">{{ 'fi.collectionMap.versionInfo' | translate: { version: saved.version, time: changedAt(saved) } }}</p>
-        }
-        <form class="map-form" *erpHasPermission="'GL.COLLECTION_MAP.EDIT'" [formGroup]="form" (ngSubmit)="save()" data-testid="fi-collection-map-form" novalidate>
-          <h2>{{ (saved.configured ? 'fi.collectionMap.editTitle' : 'fi.collectionMap.createTitle') | translate }}</h2>
-          @if (saveError()) { <erp-api-error-display data-testid="fi-collection-map-save-error" [messageKey]="saveError()!"
-            [traceId]="saveTraceId()" [details]="saveDetails()" /> }
-          @for (field of fields; track field) {
-            <div class="form-field">
-              <label [for]="'fi-collection-map-input-' + field">{{ label(field) | translate }} <span class="required" aria-hidden="true">*</span></label>
-              <input nz-input [id]="'fi-collection-map-input-' + field" [attr.name]="field" [formControlName]="field" autocomplete="off" spellcheck="false"
-                [attr.maxlength]="maxLength" required [attr.data-testid]="'fi-collection-map-input-' + field"
-                [attr.aria-invalid]="!!fieldError(field)" [nzStatus]="fieldError(field) ? 'error' : ''" [attr.aria-describedby]="'fi-collection-map-help-' + field" />
-              <span class="muted" [id]="'fi-collection-map-help-' + field">{{ hint(field) | translate }}</span>
-              @if (fieldError(field); as reason) { <p class="field-error" role="alert" [attr.data-testid]="'fi-collection-map-field-error-' + field">{{ reason | translate: { max: maxLength } }}</p> }
-            </div>
-          }
-          <div class="form-actions">
-            <button nz-button nzType="primary" type="submit" data-testid="fi-collection-map-save" [nzLoading]="saving()">{{ 'fi.collectionMap.save' | translate }}</button>
-            <button nz-button type="button" data-testid="fi-collection-map-undo" [disabled]="saving() || !form.dirty"
-              [attr.title]="form.dirty ? null : ('fi.collectionMap.undoDisabled' | translate)" (click)="undo()">{{ 'fi.collectionMap.undo' | translate }}</button>
-          </div>
-          <p class="muted">{{ 'fi.collectionMap.saveHint' | translate }}</p>
-        </form>
-      }
-    </section>`,
-  styles: `.live{display:contents}.map-page{display:grid;gap:16px;color:var(--erp-color-text);min-width:0;max-width:880px}h1,h2{margin:0}h2{font-size:16px}.hint,.muted{margin:0;color:var(--erp-color-text-secondary)}.muted{font-size:12px}.retry{justify-self:start}.accounts{display:grid;gap:12px;margin:0;padding:16px;border:1px solid var(--erp-color-border);border-radius:8px;background:var(--erp-color-bg-container)}.account{display:grid;grid-template-columns:minmax(120px,180px) 1fr;gap:8px}.account dt{font-weight:600}.account dd{margin:0;display:flex;flex-wrap:wrap;gap:8px;align-items:center;min-width:0;overflow-wrap:anywhere}.account dd .muted{flex-basis:100%}.code{font-variant-numeric:tabular-nums;font-weight:600}.map-form{display:grid;gap:12px;padding:16px;border:1px solid var(--erp-color-border);border-radius:8px;background:var(--erp-color-bg-container)}.form-field{display:grid;gap:4px;max-width:420px}.form-actions{display:flex;gap:8px;flex-wrap:wrap}.required,.field-error{color:var(--erp-color-error-text)}.field-error{margin:0}button:focus-visible,input:focus-visible{outline:2px solid var(--erp-color-primary);outline-offset:2px}@media (max-width:600px){.account{grid-template-columns:1fr}}`,
+  template: `<erp-account-map-view [model]="this" [config]="viewConfig" />`,
 })
 export class CollectionMapPage implements HasUnsavedChanges {
   private readonly api = inject(CollectionMapService);
@@ -117,9 +52,20 @@ export class CollectionMapPage implements HasUnsavedChanges {
   private readonly company = inject(CompanyContextService);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly injector = inject(Injector);
+  readonly viewConfig: AccountMapViewConfig = {
+    testId: 'fi-collection-map', translation: 'fi.collectionMap', editPermission: 'GL.COLLECTION_MAP.EDIT',
+    fields: COLLECTION_MAP_FIELDS, maxLength: COLLECTION_MAP_CODE_MAX, crossFieldValidator: distinctAccounts,
+    warning: {
+      matches: map => receivableDiffersFromSalesMap(map as SalesCollectionAccountMap),
+      messageKey: `errors.${COLLECTION_MAP_RECEIVABLE_DIFFERS}`,
+      params: map => {
+        const saved = map as SalesCollectionAccountMap;
+        return { collection: saved.receivableAccount?.code ?? '', sales: saved.salesInvoiceReceivableAccountCode ?? '' };
+      },
+    },
+  };
   readonly fields = COLLECTION_MAP_FIELDS;
   readonly maxLength = COLLECTION_MAP_CODE_MAX;
-  readonly receivableDiffersKey = `errors.${COLLECTION_MAP_RECEIVABLE_DIFFERS}`;
   readonly map = signal<SalesCollectionAccountMap | null>(null);
   readonly loading = signal(false);
   readonly error = signal<string | null>(null);
@@ -135,7 +81,7 @@ export class CollectionMapPage implements HasUnsavedChanges {
   readonly form = new FormGroup({
     unappliedCashAccountCode: new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.maxLength(COLLECTION_MAP_CODE_MAX)] }),
     receivableAccountCode: new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.maxLength(COLLECTION_MAP_CODE_MAX)] }),
-  }, { validators: distinctAccounts });
+  }, { validators: this.viewConfig.crossFieldValidator });
   private readEpoch = 0;
   private writeEpoch = 0;
 
@@ -153,7 +99,6 @@ export class CollectionMapPage implements HasUnsavedChanges {
   canEdit(): boolean { return this.permissions.has('GL.COLLECTION_MAP.EDIT'); }
   account(map: SalesCollectionAccountMap, field: CollectionMapField) { return collectionMappedAccount(map, field); }
   unusable(map: SalesCollectionAccountMap): boolean { return COLLECTION_MAP_FIELDS.some(field => collectionAccountUnusable(collectionMappedAccount(map, field))); }
-  receivableDiffers(map: SalesCollectionAccountMap): boolean { return receivableDiffersFromSalesMap(map); }
   label(field: CollectionMapField): string { return `fi.collectionMap.${FIELD_KEYS[field]}`; }
   hint(field: CollectionMapField): string { return `fi.collectionMap.${FIELD_KEYS[field]}Hint`; }
   changedAt(map: SalesCollectionAccountMap): string { return displayTime(map.updatedAt ?? map.createdAt); }

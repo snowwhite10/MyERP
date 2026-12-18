@@ -1,17 +1,11 @@
 import { afterNextRender, ChangeDetectionStrategy, Component, DestroyRef, effect, ElementRef, HostListener, Injector, inject, signal, untracked } from '@angular/core';
-import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { TranslatePipe } from '@ngx-translate/core';
-import { NzAlertModule } from 'ng-zorro-antd/alert';
-import { NzButtonModule } from 'ng-zorro-antd/button';
-import { NzInputModule } from 'ng-zorro-antd/input';
-import { NzTagModule } from 'ng-zorro-antd/tag';
-import { HasPermissionDirective } from '../../core/auth/has-permission.directive';
+import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { PermissionService } from '../../core/auth/permission.service';
 import { CompanyContextService } from '../../core/company/company-context.service';
 import { apiErrorTraceId, apiValidationDetails } from '../../core/http/api-error';
-import { ApiErrorDisplay } from '../../shared/api-error-display';
 import { displayTime } from '../../shared/date';
 import { HasUnsavedChanges } from '../../shared/document-page/unsaved-changes.guard';
+import { AccountMapView, AccountMapViewConfig } from './account-map-view';
 import {
   purchaseAccountUnusable, purchaseMappedAccount, PURCHASE_MAP_CODE_MAX, PURCHASE_MAP_FIELDS, purchaseMapAccountErrors, PurchaseInvoiceAccountMap,
   PurchaseMapCodes, PurchaseMapField, PurchaseMapService,
@@ -40,66 +34,9 @@ function codesOf(map: PurchaseInvoiceAccountMap | null): PurchaseMapCodes {
  */
 @Component({
   selector: 'erp-purchase-map-page',
-  imports: [ReactiveFormsModule, TranslatePipe, NzAlertModule, NzButtonModule, NzInputModule, NzTagModule,
-    HasPermissionDirective, ApiErrorDisplay],
+  imports: [AccountMapView],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `
-    <section class="map-page">
-      <header><h1>{{ 'fi.purchaseMap.title' | translate }}</h1></header>
-      <p class="hint">{{ 'fi.purchaseMap.intro' | translate }}</p>
-      @if (loading()) { <p class="muted" role="status" data-testid="fi-purchase-map-loading">{{ 'fi.purchaseMap.loading' | translate }}</p> }
-      @if (error()) {
-        <erp-api-error-display data-testid="fi-purchase-map-error" [messageKey]="error()!" [traceId]="traceId()" />
-        <button nz-button type="button" class="retry" data-testid="fi-purchase-map-retry" (click)="load()">{{ 'fi.purchaseMap.retry' | translate }}</button>
-      }
-      <div class="live" role="status" aria-live="polite">@if (notice(); as message) { <nz-alert [nzType]="message.type" nzShowIcon nzCloseable
-        data-testid="fi-purchase-map-notice" [attr.data-type]="message.type" [nzMessage]="message.key | translate: message.params" (nzOnClose)="notice.set(null)" /> }</div>
-      @if (map(); as saved) {
-        @if (!saved.configured) {
-          <nz-alert nzType="warning" nzShowIcon data-testid="fi-purchase-map-unconfigured" [nzMessage]="'fi.purchaseMap.unconfigured' | translate"
-            [nzDescription]="(canEdit() ? 'fi.purchaseMap.unconfiguredEdit' : 'fi.purchaseMap.unconfiguredView') | translate" />
-        } @else {
-          @if (unusable(saved)) { <nz-alert nzType="warning" nzShowIcon data-testid="fi-purchase-map-unusable"
-            [nzMessage]="'fi.purchaseMap.unusable' | translate" /> }
-          <dl class="accounts" data-testid="fi-purchase-map-saved">
-            @for (field of fields; track field) { @if (account(saved, field); as item) {
-              <div class="account" [attr.data-testid]="'fi-purchase-map-saved-' + field">
-                <dt>{{ label(field) | translate }}</dt>
-                <dd><span class="code" translate="no" [attr.data-testid]="'fi-purchase-map-code-' + field">{{ item.code }}</span>
-                  @if (item.name !== null) { <span [attr.data-testid]="'fi-purchase-map-name-' + field">{{ item.name }}</span> }
-                  @else { <nz-tag nzColor="error" [attr.data-testid]="'fi-purchase-map-missing-' + field">{{ 'fi.purchaseMap.missing' | translate }}</nz-tag> }
-                  @if (item.name !== null && !item.isActive) { <nz-tag nzColor="error" [attr.data-testid]="'fi-purchase-map-inactive-' + field">{{ 'fi.purchaseMap.inactive' | translate }}</nz-tag> }
-                  @else if (item.name !== null && !item.isPostable) { <nz-tag nzColor="warning" [attr.data-testid]="'fi-purchase-map-not-postable-' + field">{{ 'fi.purchaseMap.notPostable' | translate }}</nz-tag> }
-                  <span class="muted">{{ hint(field) | translate }}</span></dd>
-              </div>
-            } }
-          </dl>
-          <p class="muted" data-testid="fi-purchase-map-version">{{ 'fi.purchaseMap.versionInfo' | translate: { version: saved.version, time: changedAt(saved) } }}</p>
-        }
-        <form class="map-form" *erpHasPermission="'GL.PURCHASE_MAP.EDIT'" [formGroup]="form" (ngSubmit)="save()" data-testid="fi-purchase-map-form" novalidate>
-          <h2>{{ (saved.configured ? 'fi.purchaseMap.editTitle' : 'fi.purchaseMap.createTitle') | translate }}</h2>
-          @if (saveError()) { <erp-api-error-display data-testid="fi-purchase-map-save-error" [messageKey]="saveError()!"
-            [traceId]="saveTraceId()" [details]="saveDetails()" /> }
-          @for (field of fields; track field) {
-            <div class="form-field">
-              <label [for]="'fi-purchase-map-input-' + field">{{ label(field) | translate }} <span class="required" aria-hidden="true">*</span></label>
-              <input nz-input [id]="'fi-purchase-map-input-' + field" [attr.name]="field" [formControlName]="field" autocomplete="off" spellcheck="false"
-                [attr.maxlength]="maxLength" required [attr.data-testid]="'fi-purchase-map-input-' + field"
-                [attr.aria-invalid]="!!fieldError(field)" [nzStatus]="fieldError(field) ? 'error' : ''" [attr.aria-describedby]="'fi-purchase-map-help-' + field" />
-              <span class="muted" [id]="'fi-purchase-map-help-' + field">{{ hint(field) | translate }}</span>
-              @if (fieldError(field); as reason) { <p class="field-error" role="alert" [attr.data-testid]="'fi-purchase-map-field-error-' + field">{{ reason | translate: { max: maxLength } }}</p> }
-            </div>
-          }
-          <div class="form-actions">
-            <button nz-button nzType="primary" type="submit" data-testid="fi-purchase-map-save" [nzLoading]="saving()">{{ 'fi.purchaseMap.save' | translate }}</button>
-            <button nz-button type="button" data-testid="fi-purchase-map-undo" [disabled]="saving() || !form.dirty"
-              [attr.title]="form.dirty ? null : ('fi.purchaseMap.undoDisabled' | translate)" (click)="undo()">{{ 'fi.purchaseMap.undo' | translate }}</button>
-          </div>
-          <p class="muted">{{ 'fi.purchaseMap.saveHint' | translate }}</p>
-        </form>
-      }
-    </section>`,
-  styles: `.live{display:contents}.map-page{display:grid;gap:16px;color:var(--erp-color-text);min-width:0;max-width:880px}h1,h2{margin:0}h2{font-size:16px}.hint,.muted{margin:0;color:var(--erp-color-text-secondary)}.muted{font-size:12px}.retry{justify-self:start}.accounts{display:grid;gap:12px;margin:0;padding:16px;border:1px solid var(--erp-color-border);border-radius:8px;background:var(--erp-color-bg-container)}.account{display:grid;grid-template-columns:minmax(120px,180px) 1fr;gap:8px}.account dt{font-weight:600}.account dd{margin:0;display:flex;flex-wrap:wrap;gap:8px;align-items:center;min-width:0;overflow-wrap:anywhere}.account dd .muted{flex-basis:100%}.code{font-variant-numeric:tabular-nums;font-weight:600}.map-form{display:grid;gap:12px;padding:16px;border:1px solid var(--erp-color-border);border-radius:8px;background:var(--erp-color-bg-container)}.form-field{display:grid;gap:4px;max-width:420px}.form-actions{display:flex;gap:8px;flex-wrap:wrap}.required,.field-error{color:var(--erp-color-error-text)}.field-error{margin:0}button:focus-visible,input:focus-visible{outline:2px solid var(--erp-color-primary);outline-offset:2px}@media (max-width:600px){.account{grid-template-columns:1fr}}`,
+  template: `<erp-account-map-view [model]="this" [config]="viewConfig" />`,
 })
 export class PurchaseMapPage implements HasUnsavedChanges {
   private readonly api = inject(PurchaseMapService);
@@ -107,6 +44,7 @@ export class PurchaseMapPage implements HasUnsavedChanges {
   private readonly company = inject(CompanyContextService);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly injector = inject(Injector);
+  readonly viewConfig: AccountMapViewConfig = { testId: 'fi-purchase-map', translation: 'fi.purchaseMap', editPermission: 'GL.PURCHASE_MAP.EDIT', fields: PURCHASE_MAP_FIELDS, maxLength: PURCHASE_MAP_CODE_MAX };
   readonly fields = PURCHASE_MAP_FIELDS;
   readonly maxLength = PURCHASE_MAP_CODE_MAX;
   readonly map = signal<PurchaseInvoiceAccountMap | null>(null);

@@ -4,9 +4,9 @@
     "status":  "IN_PROGRESS",
     "phase":  "P1",
     "currentModule":  "FI",
-    "currentWorkUnit":  "WU-FI-005c2b2-P3",
-    "lastCompletedWorkUnit":  "WU-FI-005c2b2-P3",
-    "nextAction":  "第一期衝刺：已完成 WU-FI-005c2b2-P3（核銷已保存行顯示來源與過帳日期；唯讀不顯示草稿保存提示），後端 Debug／前端 production 建置及既有 E2E 9/9 通過。下一輪只做一個工作單元：首選 backlog P3 WU-FI-MAP-UI-SHARED，將 FI 三個科目設定頁抽共用元件，保留 data-testid／i18n／既有行為；先檢查其範圍是否可在一輪完成，必要時按第一期規則拆分。deferredVerifications 仍含 WU-FI-009a2、WU-FI-006a／006a1、WU-BI-003a1、WU-P0-CLOCK-PRECISION，不得單獨挑選。",
+    "currentWorkUnit":  "WU-FI-MAP-UI-SHARED",
+    "lastCompletedWorkUnit":  "WU-FI-MAP-UI-SHARED",
+    "nextAction":  "第一期衝刺：按 backlog 收窄表次序（1～9 已完成）。下一輪只做一個工作單元：優先 WU-FI-SETTLE-PICKER-LABEL（P3），將收款核銷應收選擇框與行錯誤、付款核銷應付欄顯示發票單號；先核對 FI／PUR 既有來源 port 和範圍，一輪確實做不完才拆分。deferredVerifications 中 FI-009a2、FI-006a／006a1、BI-003a1、P0-CLOCK-PRECISION 不得單獨挑驗。",
     "modules":  {
                     "SYS":  "DONE",
                     "MD":  "DONE",
@@ -289,5 +289,5 @@
                      "consecutiveRoundsWithoutIdea":  0
                  },
     "lastSuccessfulPush":  "2026-12-19T02:15:53+08:00",
-    "updatedAt":  "2026-12-19T02:15:53+08:00"
+    "updatedAt":  "2026-12-19T02:24:58+08:00"
 }

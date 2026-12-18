@@ -77,6 +77,8 @@ Route `/gl/sales-invoice-account-map` (menu Finance → Sales invoice accounts, 
 
 Leaving with unsaved input asks for confirmation (route guard and browser unload). Screenshots: `tests/qa/FI/screenshots/6.23-*` (normal in three languages and both themes; unconfigured, validation, created, unusable, account-invalid, server error, network error, view-only and view-only-unconfigured in light zh-Hant; unchanged, account-invalid and stale in dark zh-Hant).
 
+Interfaces 6.23–6.25 use one `AccountMapView` presentation component. Each page supplies its field order, translations, edit permission and test ID prefix; 6.25 additionally supplies the distinct-account validator and the receivable mismatch warning. Company-scoped reads, writes and error mapping remain with each page controller.
+
 
 ## Purchase Invoice Account Map Interface (6.24, WU-FI-003a2d)
 
