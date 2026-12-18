@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, HostListener, effect, inject, signal, untracked } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, HostListener, Injector, afterNextRender, effect, inject, signal, untracked } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
@@ -105,6 +105,7 @@ export class SalesDeliveryCreatePage {
   private readonly translate = inject(TranslateService);
   private readonly destroy = inject(DestroyRef);
   private readonly host: ElementRef<HTMLElement> = inject(ElementRef);
+  private readonly injector = inject(Injector);
   draft = blank();
   readonly source = signal<DeliverySourceOrder | null>(null);
   readonly warehouseLabels = signal(new Map<number, string>()); readonly locationLabels = signal(new Map<number, string>());
@@ -249,8 +250,16 @@ export class SalesDeliveryCreatePage {
       },
     });
   }
+  /**
+   * After a refusal the inputs are re-enabled by the next render, and ngModel applies `[disabled]` in a microtask after
+   * that render; focusing earlier hits a still-disabled input and is ignored (same as the invoice issue page, SD-INV-E2E-004).
+   */
+  private focusSelector(selector: string): void {
+    afterNextRender(() => queueMicrotask(() =>
+      this.host.nativeElement.querySelector<HTMLElement>(selector)?.focus()), { injector: this.injector });
+  }
   private focusLine(lineNo: number): void {
-    queueMicrotask(() => this.host.nativeElement.querySelector<HTMLElement>(`[data-testid="sd-delivery-create-quantity-${lineNo}"]`)?.focus());
+    this.focusSelector(`[data-testid="sd-delivery-create-quantity-${lineNo}"]`);
   }
   private focusFirstIssue(field: string): void {
     const match = /^lines\[(\d+)\]\.(\w+)$/.exec(field);
@@ -258,7 +267,7 @@ export class SalesDeliveryCreatePage {
     const target = field === 'orderId' ? 'sd-delivery-create-order-pick' : field === 'businessDate' ? 'sd-delivery-create-date'
       : match && lineNo != null ? `sd-delivery-create-${match[2] === 'warehouseId' ? 'warehouse-pick' : 'quantity'}-${lineNo}`
         : 'sd-delivery-create-save';
-    queueMicrotask(() => this.host.nativeElement.querySelector<HTMLElement>(`[data-testid="${target}"]`)?.focus());
+    this.focusSelector(`[data-testid="${target}"]`);
   }
   /** Server field paths are shown with the user's own field names, never as raw English validator text. */
   private localisedDetails(failure: unknown): string[] {

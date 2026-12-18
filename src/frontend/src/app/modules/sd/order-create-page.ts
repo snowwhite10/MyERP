@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, HostListener, effect, inject, signal, untracked } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, HostListener, Injector, afterNextRender, effect, inject, signal, untracked } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
@@ -136,6 +136,7 @@ export class SalesOrderCreatePage {
   private readonly translate = inject(TranslateService);
   private readonly destroy = inject(DestroyRef);
   private readonly host: ElementRef<HTMLElement> = inject(ElementRef);
+  private readonly injector = inject(Injector);
   private readonly route = inject(ActivatedRoute);
   private readonly prices = inject(SalesPriceRuleService);
   readonly editId = this.route.snapshot.paramMap.has('id') ? (Number(this.route.snapshot.paramMap.get('id')) || -1) : 0;
@@ -406,18 +407,26 @@ export class SalesOrderCreatePage {
           numeric(line.discountRate) === numeric(wanted.discountRate);
       });
   }
+  /**
+   * After a refusal the inputs are re-enabled by the next render, and ngModel applies `[disabled]` in a microtask after
+   * that render; focusing earlier hits a still-disabled input and is ignored (same as the invoice issue page, SD-INV-E2E-004).
+   */
+  private focusSelector(selector: string): void {
+    afterNextRender(() => queueMicrotask(() =>
+      this.host.nativeElement.querySelector<HTMLElement>(selector)?.focus()), { injector: this.injector });
+  }
   private focusFirstIssue(field: string): void {
     const topLevel: Record<string, string> = { customerId: 'customer-pick', businessDate: 'date',
       currencyCode: 'currency', remark: 'remark', lines: 'add-line' };
     const match = /^lines\[(\d+)\]\.(\w+)$/.exec(field);
     if (match?.[2] === 'overrideReason') {
-      queueMicrotask(() => this.host.nativeElement.querySelector<HTMLElement>(`[data-testid="sd-order-reason-${match[1]}"]`)?.focus());
+      this.focusSelector(`[data-testid="sd-order-reason-${match[1]}"]`);
       return;
     }
     const lineControl: Record<string, string> = { itemId: 'item-pick', quantity: 'quantity', unitPrice: 'price',
       discountRate: 'discount', taxRateId: 'tax-pick', lineNo: 'item-pick' };
     const target = `sd-order-create-${match ? `${lineControl[match[2]] ?? 'item-pick'}-${match[1]}` : topLevel[field] ?? 'save'}`;
-    queueMicrotask(() => this.host.nativeElement.querySelector<HTMLElement>(`[data-testid="${target}"]`)?.focus());
+    this.focusSelector(`[data-testid="${target}"]`);
   }
   /** 403/409 pricing rejections name one line (ADR-160 `lineNo`); never an edit version conflict or a success. */
   private showPricingFailure(failure: DocumentPricingFailure): void {

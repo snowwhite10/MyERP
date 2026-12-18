@@ -434,8 +434,16 @@ export class SalesDeliveryEditPage {
       : status === 422 && key === UNKNOWN_ERROR_KEY ? (action === 'save' ? 'sd.deliveryEdit.rejected' : 'sd.deliveryEdit.deleteRejected')
         : status === 403 && key === 'errors.COMMON.PERMISSION.DENIED' ? (action === 'save' ? 'sd.deliveryEdit.forbidden' : 'sd.deliveryEdit.deleteForbidden') : key);
   }
+  /**
+   * After a refusal the inputs are re-enabled by the next render, and ngModel applies `[disabled]` in a microtask after
+   * that render; focusing earlier hits a still-disabled input and is ignored (same as the invoice issue page, SD-INV-E2E-004).
+   */
+  private focusSelector(selector: string): void {
+    afterNextRender(() => queueMicrotask(() =>
+      this.host.nativeElement.querySelector<HTMLElement>(selector)?.focus()), { injector: this.injector });
+  }
   private focusLine(lineNo: number): void {
-    queueMicrotask(() => this.host.nativeElement.querySelector<HTMLElement>(`[data-testid="sd-delivery-edit-quantity-${lineNo}"]`)?.focus());
+    this.focusSelector(`[data-testid="sd-delivery-edit-quantity-${lineNo}"]`);
   }
   private focusFirstIssue(field: string): void {
     const match = /^lines\[(\d+)\]\.(\w+)$/.exec(field);
@@ -444,7 +452,7 @@ export class SalesDeliveryEditPage {
       : match && lineNo != null ? `sd-delivery-edit-${match[2] === 'warehouseId' ? 'warehouse-pick' : match[2] === 'tracking' ? 'tracking' : 'quantity'}-${lineNo}`
         : 'sd-delivery-edit-save';
     const selector = match?.[2] === 'tracking' ? `[data-testid="${target}"] :is(input, textarea)` : `[data-testid="${target}"]`;
-    queueMicrotask(() => this.host.nativeElement.querySelector<HTMLElement>(selector)?.focus());
+    this.focusSelector(selector);
   }
   /** Server field paths (`draft.lines[0].quantity` or `lines[0].quantity`) in the user's own words. */
   private localisedDetails(failure: unknown): string[] {
