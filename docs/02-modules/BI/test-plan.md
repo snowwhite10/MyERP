@@ -203,6 +203,8 @@ WU-BI-001a15c checkpoint (2026-12-18T04:32:35+08:00): the first-phase sprint pau
 
 WU-BI-001a16 checkpoint (2026-12-18T18:05:28+08:00): FI now exposes an authorised one-request `IFinanceOtherIncomeExpenseSource` SQL Snapshot with Posted source/document/GL/account/category verification. Existing pure `OtherIncomeExpenseRulesTests` passed 44/44, backend Debug and frontend production builds passed, and the nullable historical category-label migration passed Up/Down/Up. BI-FIN-021–031 remain TODO for true SQL/HTTP, manifest, export and page acceptance; WU-BI-001a17 is required before BI routes or UI can offer frozen continuation.
 
+WU-BI-001a17 checkpoint (2026-12-18T18:15:09+08:00): FI `FiOtherIncomeExpenseReportService` saves the Other Snapshot in `ar_report_manifest` and serves signed continuation and frozen export through `FiReportContinuationRules.ReadOtherIncomeExpense／ExportOtherIncomeExpense` (ADR-274, kind-keyed members). Existing manifest, continuation and other income/expense unit tests passed 248/248; backend Debug 0 warnings/errors and frontend production build passed. No new tests under first-phase §14. BI-FIN-021–031 stay TODO for real SQL/HTTP; BI routes, EXPORT permission and audit are WU-BI-001b.
+
 ## WU-BI-002d operational report scenarios (design; product tests TODO)
 
 `myerp-test-scenarios` categories are all considered. U=unit, I=real SQL plus authorised HTTP, E=Playwright. Each E test must assert translated message, severity, cutoff, row count and visible values against an independent authorised owner-backed API read of the same frozen source set; check that reads do not mutate owner rows. Implementation units write failing product tests first. PP source tests remain pending until its module exists.

@@ -30,18 +30,43 @@ public static class FiReportManifestCodec
             || manifest.ArApTotals is null || manifest.OtherTotals is not null
             || manifest.MemberIds.Count != report.Rows.Count
             || !manifest.MemberIds.SequenceEqual(report.Rows.Select(r => r.PrincipalId))
-            || manifest.Binding.ActorScopeDigest is not { Length: 64 } digest || manifest.Binding.Currency is null)
+            || manifest.Binding.ActorScopeDigest is not { Length: 64 } || manifest.Binding.Currency is null)
             throw new InvalidOperationException("The AR／AP report manifest does not describe this report.");
 
-        var manifestJson = JsonSerializer.Serialize(new Payload(manifest.MemberIds, manifest.ArApTotals, null),
-            JsonOptions);
-        var reportJson = JsonSerializer.Serialize(report, JsonOptions);
+        return Record(manifest, JsonSerializer.Serialize(new Payload(manifest.MemberIds, manifest.ArApTotals, null),
+            JsonOptions), JsonSerializer.Serialize(report, JsonOptions), actorId);
+    }
+
+    /// <summary>
+    /// Other income／expense counterpart of <see cref="CreateArAp"/> (WU-BI-001a17, ADR-274): the manifest must be an
+    /// <see cref="FiReportKind.OtherIncomeExpense"/> one with signed totals and no AR／AP totals, and its member IDs
+    /// must equal the report rows' source IDs in order.
+    /// </summary>
+    public static FiReportManifestRecord CreateOther(FiReportManifest manifest, OtherIncomeExpenseReport report,
+        long actorId)
+    {
+        ArgumentNullException.ThrowIfNull(manifest);
+        ArgumentNullException.ThrowIfNull(report);
+        if (actorId <= 0 || manifest.Binding.Kind != FiReportKind.OtherIncomeExpense
+            || manifest.OtherTotals is null || manifest.ArApTotals is not null
+            || manifest.MemberIds.Count != report.Rows.Count
+            || !manifest.MemberIds.SequenceEqual(report.Rows.Select(r => r.SourceId))
+            || manifest.Binding.ActorScopeDigest is not { Length: 64 } || manifest.Binding.Currency is null)
+            throw new InvalidOperationException("The other income／expense manifest does not describe this report.");
+
+        return Record(manifest, JsonSerializer.Serialize(new Payload(manifest.MemberIds, null, manifest.OtherTotals),
+            JsonOptions), JsonSerializer.Serialize(report, JsonOptions), actorId);
+    }
+
+    private static FiReportManifestRecord Record(FiReportManifest manifest, string manifestJson, string reportJson,
+        long actorId)
+    {
         var b = manifest.Binding;
         return new FiReportManifestRecord
         {
             CompanyId = b.CompanyId, CreatedAt = manifest.CreatedAt.DateTime, CreatedBy = actorId,
-            ReportKind = b.Kind, ActorScopeDigest = digest, PartnerId = b.PartnerId, AsOfDate = b.AsOf,
-            FromDate = b.From, ThroughDate = b.Through, KindFilter = b.KindFilter, Currency = b.Currency,
+            ReportKind = b.Kind, ActorScopeDigest = b.ActorScopeDigest!, PartnerId = b.PartnerId, AsOfDate = b.AsOf,
+            FromDate = b.From, ThroughDate = b.Through, KindFilter = b.KindFilter, Currency = b.Currency!,
             PageSize = b.PageSize, CutoffSequence = manifest.CutoffSequence, ContentDigest = manifest.ContentDigest,
             ExpiresAt = manifest.ExpiresAt, MemberCount = manifest.MemberIds.Count,
             ManifestJson = manifestJson, ReportJson = reportJson, PayloadSha256 = Hash(manifestJson, reportJson)
@@ -74,6 +99,23 @@ public static class FiReportManifestCodec
         try
         {
             var report = JsonSerializer.Deserialize<ArApDetailReport>(record.ReportJson, JsonOptions);
+            return report?.Rows is null || report.Totals is null || report.Rows.Count != record.MemberCount
+                ? null
+                : report;
+        }
+        catch (JsonException) { return null; }
+    }
+
+    /// <summary>
+    /// The saved other income／expense rows, or null when the record is another kind, fails its integrity check, or
+    /// its rows or totals are missing or disagree with the saved member count.
+    /// </summary>
+    public static OtherIncomeExpenseReport? ReadOther(FiReportManifestRecord record)
+    {
+        if (record.ReportKind != FiReportKind.OtherIncomeExpense || !Intact(record)) return null;
+        try
+        {
+            var report = JsonSerializer.Deserialize<OtherIncomeExpenseReport>(record.ReportJson, JsonOptions);
             return report?.Rows is null || report.Totals is null || report.Rows.Count != record.MemberCount
                 ? null
                 : report;
