@@ -4,9 +4,9 @@
     "status":  "IN_PROGRESS",
     "phase":  "P1",
     "currentModule":  "SD",
-    "currentWorkUnit":  "WU-SD-RET-UX-P3",
-    "lastCompletedWorkUnit":  "WU-SD-RET-UX-P3",
-    "nextAction":  "第一期衝刺：按 backlog 收窄表次序（1～9 已完成，現為緩衝期）。下一輪只做 WU-SD-INV-SAME-CCY（P3）：2.14 銷售發票明細幣別＝本位幣時隱藏重複的本位幣合計列／「含稅 (本位幣)」欄、404 找不到發票時「重試」改「重新載入列表」（照 WU-SD-RET-UX-P3 在 return-page.ts 的 sameCurrency()／detailMissing 做法，改 invoice-page.ts）；按第一期 §14 建置、既有定向單元／E2E 與亮暗畫面審查，不新增測試（既有測試行為變更時更新斷言，不削弱）。deferredVerifications 不得單獨挑驗。",
+    "currentWorkUnit":  "WU-SD-INV-SAME-CCY",
+    "lastCompletedWorkUnit":  "WU-SD-INV-SAME-CCY",
+    "nextAction":  "第一期衝刺：按 backlog 收窄表次序（1～9 已完成，現為緩衝期；WU-P0-015／016 已 DONE）。下一輪只做 WU-BI-002c7d（P3）：三報表頁（採購／銷售／庫存）及兩追蹤頁抽共用基底（sourceSetToken／nextToken 協定、clear／rerun／switchView／上下頁、409／400／422 分類），保留各頁條件、匯出列數核對與用語；在既有 BI 頁單元測試保護下重構、不改行為，按第一期 §14 建置與既有定向單元／E2E 驗證，不新增測試。一輪做不完就先抽協定並只遷移一頁，其餘寫回 nextAction。deferredVerifications 不得單獨挑驗。",
     "modules":  {
                     "SYS":  "DONE",
                     "MD":  "DONE",
@@ -293,5 +293,5 @@
                      "consecutiveRoundsWithoutIdea":  0
                  },
     "lastSuccessfulPush":  "2026-12-19T04:48:46+08:00",
-    "updatedAt":  "2026-12-19T04:48:46+08:00"
+    "updatedAt":  "2026-12-19T04:54:15+08:00"
 }

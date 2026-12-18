@@ -54,7 +54,7 @@ function positiveId(value: string | null): number | undefined {
       @if (orderFilter()) { <p class="chip" data-testid="sd-invoice-order-filter">{{ 'sd.invoice.orderFilter' | translate: { id: orderFilter() } }}</p> }
       @if (validation()) { <p role="alert" data-testid="sd-invoice-validation">{{ validation()! | translate }}</p> }
       @if (error()) { <erp-api-error-display [messageKey]="error()!" [traceId]="traceId()" data-testid="sd-invoice-error" />
-        <button nz-button type="button" (click)="load()" data-testid="sd-invoice-retry">{{ 'sd.invoice.retry' | translate }}</button> }
+        <button nz-button type="button" class="retry" (click)="load()" data-testid="sd-invoice-retry">{{ 'sd.invoice.retry' | translate }}</button> }
       <div class="scroll"><nz-table #table [nzData]="rows()" [nzLoading]="loading()" [nzFrontPagination]="false"
         [nzTotal]="total()" [nzPageIndex]="page()" [nzPageSize]="pageSize()" nzShowSizeChanger
         [nzPageSizeOptions]="pageSizeOptions" (nzQueryParams)="onQuery($event)"
@@ -78,7 +78,8 @@ function positiveId(value: string | null): number | undefined {
       </nz-table></div>
       @if (detailLoading()) { <p role="status">{{ 'sd.invoice.loadingDetail' | translate }}</p> }
       @if (detailError()) { <erp-api-error-display [messageKey]="detailError()!" [traceId]="detailTraceId()" data-testid="sd-invoice-detail-error" />
-        <button nz-button type="button" (click)="retryDetail()" data-testid="sd-invoice-detail-retry">{{ 'sd.invoice.retry' | translate }}</button> }
+        @if (detailMissing()) { <button nz-button type="button" class="retry" (click)="reloadList()" data-testid="sd-invoice-detail-reload-list">{{ 'sd.invoice.reloadList' | translate }}</button> }
+        @else { <button nz-button type="button" class="retry" (click)="retryDetail()" data-testid="sd-invoice-detail-retry">{{ 'sd.invoice.retry' | translate }}</button> } }
       @if (detail(); as saved) { <section class="detail" data-testid="sd-invoice-detail">
         <header><h2 translate="no" tabindex="-1" data-testid="sd-invoice-detail-title">{{ saved.documentNo }}</h2>
           <button nz-button type="button" (click)="close()" data-testid="sd-invoice-close">{{ 'sd.invoice.close' | translate }}</button></header>
@@ -106,8 +107,8 @@ function positiveId(value: string | null): number | undefined {
           <th class="number">{{ 'sd.invoice.gross' | translate }}</th></tr></thead><tbody>
           <tr><th scope="row">{{ 'sd.invoice.original' | translate }} ({{ saved.currencyCode }})</th><td class="number">{{ money(saved.originalNet) }}</td>
             <td class="number">{{ money(saved.originalTax) }}</td><td class="number">{{ saved.currencyCode }} {{ money(saved.originalGross) }}</td></tr>
-          <tr><th scope="row">{{ 'sd.invoice.base' | translate }} ({{ saved.baseCurrencyCode }})</th><td class="number">{{ money(saved.baseNet) }}</td>
-            <td class="number">{{ money(saved.baseTax) }}</td><td class="number">{{ saved.baseCurrencyCode }} {{ money(saved.baseGross) }}</td></tr>
+          @if (!sameCurrency(saved)) { <tr data-testid="sd-invoice-totals-base"><th scope="row">{{ 'sd.invoice.base' | translate }} ({{ saved.baseCurrencyCode }})</th><td class="number">{{ money(saved.baseNet) }}</td>
+            <td class="number">{{ money(saved.baseTax) }}</td><td class="number">{{ saved.baseCurrencyCode }} {{ money(saved.baseGross) }}</td></tr> }
         </tbody></table></div>
         <h3>{{ 'sd.invoice.lines' | translate }}</h3>
         <div class="scroll"><table class="lines"><thead><tr><th>#</th><th>{{ 'sd.invoice.delivery' | translate }}</th>
@@ -115,16 +116,16 @@ function positiveId(value: string | null): number | undefined {
           <th class="number">{{ 'sd.invoice.quantity' | translate }}</th><th class="number">{{ 'sd.invoice.taxRate' | translate }}</th>
           <th class="number">{{ 'sd.invoice.net' | translate }}</th><th class="number">{{ 'sd.invoice.tax' | translate }}</th>
           <th class="number">{{ 'sd.invoice.gross' | translate }} ({{ saved.currencyCode }})</th>
-          <th class="number">{{ 'sd.invoice.gross' | translate }} ({{ saved.baseCurrencyCode }})</th></tr></thead><tbody>
+          @if (!sameCurrency(saved)) { <th class="number" data-testid="sd-invoice-base-gross-head">{{ 'sd.invoice.gross' | translate }} ({{ saved.baseCurrencyCode }})</th> }</tr></thead><tbody>
           @for (line of saved.lines; track line.id) { <tr [attr.data-testid]="'sd-invoice-line-' + line.id"><td>{{ line.lineNo }}</td>
             <td translate="no">{{ line.deliveryDocumentNo }}</td><td>{{ line.orderLineNo }}</td><td>{{ line.itemCode }} · {{ line.itemName }}</td>
             <td class="number">{{ decimal(line.quantity) }}</td><td class="number">{{ decimal(line.taxRatePercent) }}%</td>
             <td class="number">{{ money(line.originalNet) }}</td><td class="number">{{ money(line.originalTax) }}</td>
-            <td class="number">{{ money(line.originalGross) }}</td><td class="number">{{ money(line.baseGross) }}</td></tr> }
+            <td class="number">{{ money(line.originalGross) }}</td>@if (!sameCurrency(saved)) {<td class="number">{{ money(line.baseGross) }}</td>}</tr> }
         </tbody></table></div>
       </section> }
     </section>`,
-  styles: `.head{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}.invoice-page{display:grid;gap:16px;color:var(--erp-color-text);min-width:0}h1,h2,h3{margin:0}.filters,.detail header{display:flex;gap:12px;flex-wrap:wrap;align-items:end}.filters label{display:grid;gap:4px}.filters input[aria-invalid=true]{border-color:var(--erp-color-error-text)!important}.filters input{min-height:32px;padding:4px;background:var(--erp-color-bg-container);color:var(--erp-color-text);border:1px solid var(--erp-color-border);border-radius:4px}.chip{margin:0;display:flex;gap:8px;align-items:center;flex-wrap:wrap}.scroll{overflow-x:auto;min-width:0}.scroll nz-table{display:block;min-width:860px}.detail{border:1px solid var(--erp-color-border);padding:16px;display:grid;gap:12px;min-width:0}.detail p,.detail td{overflow-wrap:break-word}.facts{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px 16px;margin:0}.facts dt{color:var(--erp-color-text-secondary)}.facts dd{margin:0}.fi{display:grid;gap:8px}.detail table{width:100%;border-collapse:collapse}.detail table.lines{min-width:960px}.detail th,.detail td{padding:8px;border-bottom:1px solid var(--erp-color-border);text-align:left;vertical-align:top}.number{text-align:right!important;font-variant-numeric:tabular-nums}.hint{margin:0;color:var(--erp-color-text-secondary)}p[role=alert]{margin:0;color:var(--erp-color-error-text)}button:focus-visible,input:focus-visible{outline:2px solid var(--erp-color-primary);outline-offset:2px}`,
+  styles: `.head{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}.invoice-page{display:grid;gap:16px;color:var(--erp-color-text);min-width:0}h1,h2,h3{margin:0}.filters,.detail header{display:flex;gap:12px;flex-wrap:wrap;align-items:end}.filters label{display:grid;gap:4px}.filters input[aria-invalid=true]{border-color:var(--erp-color-error-text)!important}.filters input{min-height:32px;padding:4px;background:var(--erp-color-bg-container);color:var(--erp-color-text);border:1px solid var(--erp-color-border);border-radius:4px}.chip{margin:0;display:flex;gap:8px;align-items:center;flex-wrap:wrap}.scroll{overflow-x:auto;min-width:0}.scroll nz-table{display:block;min-width:860px}.detail{border:1px solid var(--erp-color-border);padding:16px;display:grid;gap:12px;min-width:0}.detail p,.detail td{overflow-wrap:break-word}.facts{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px 16px;margin:0}.facts dt{color:var(--erp-color-text-secondary)}.facts dd{margin:0}.fi{display:grid;gap:8px}.detail table{width:100%;border-collapse:collapse}.detail table.lines{min-width:960px}.detail th,.detail td{padding:8px;border-bottom:1px solid var(--erp-color-border);text-align:left;vertical-align:top}.number{text-align:right!important;font-variant-numeric:tabular-nums}.retry{justify-self:start}.hint{margin:0;color:var(--erp-color-text-secondary)}p[role=alert]{margin:0;color:var(--erp-color-error-text)}button:focus-visible,input:focus-visible{outline:2px solid var(--erp-color-primary);outline-offset:2px}`,
 })
 export class SalesInvoicePage {
   private readonly api = inject(SalesInvoiceService);
@@ -142,6 +143,8 @@ export class SalesInvoicePage {
   readonly validation = signal<string | null>(null); readonly error = signal<string | null>(null);
   readonly traceId = signal<string | null>(null); readonly detailError = signal<string | null>(null);
   readonly detailTraceId = signal<string | null>(null);
+  /** The opened invoice no longer exists or left the view scope (404): retrying it cannot help, so offer a list reload. */
+  readonly detailMissing = signal(false);
   /** Customer filter (customerId + display name); set from a list row or the URL, cleared on company switch. */
   readonly customer = signal<{ id: number; name: string } | null>(null);
   /** Source order filter accepted from the URL for links from an order; cleared by Reset or company switch. */
@@ -220,10 +223,14 @@ export class SalesInvoicePage {
   }
   open(id: number): void { this.fetch(id); }
   retryDetail(): void { if (this.selectedDetailId !== null) this.fetch(this.selectedDetailId); }
+  /** After a 404 detail: drop the missing invoice and re-read the current list page. */
+  reloadList(): void { this.load(); }
+  /** Document currency equals base currency: the base-currency gross column and totals row would only repeat the amounts. */
+  sameCurrency(saved: SalesInvoiceDetail): boolean { return saved.currencyCode === saved.baseCurrencyCode; }
   private fetch(id: number): void {
     const epoch = ++this.detailEpoch;
     this.selectedDetailId = id;
-    this.detail.set(null); this.detailError.set(null); this.detailTraceId.set(null); this.detailLoading.set(true);
+    this.detail.set(null); this.detailError.set(null); this.detailTraceId.set(null); this.detailMissing.set(false); this.detailLoading.set(true);
     this.api.get(id).subscribe({ next: saved => { if (epoch !== this.detailEpoch) return;
       this.detail.set(saved); this.detailLoading.set(false);
       // Move keyboard and screen-reader focus to the opened detail (web-design-guidelines finding from 007b1).
@@ -232,10 +239,11 @@ export class SalesInvoicePage {
     error: failure => { if (epoch !== this.detailEpoch) return;
       this.detailError.set(failure instanceof TimeoutError ? 'sd.invoice.timeout' :
         apiErrorKey(failure, ['SAL.INVOICE.NOT_FOUND']));
+      this.detailMissing.set((failure as { status?: number })?.status === 404);
       this.detailTraceId.set(apiErrorTraceId(failure)); this.detailLoading.set(false); } });
   }
   close(): void {
-    this.detailEpoch++; this.selectedDetailId = null; this.detail.set(null); this.detailError.set(null); this.detailLoading.set(false);
+    this.detailEpoch++; this.selectedDetailId = null; this.detail.set(null); this.detailError.set(null); this.detailMissing.set(false); this.detailLoading.set(false);
   }
   private updateUrl(): void {
     const customer = this.customer();

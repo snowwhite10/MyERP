@@ -173,6 +173,9 @@ test('SD-INV-E2E-002 separates empty, no-result, invalid dates, missing invoice 
   await page.getByTestId('sd-invoice-open-5').click();
   await expect(page.getByTestId('sd-invoice-detail-error')).toContainText('找不到發票');
   await expect(page.getByTestId('sd-invoice-detail')).toHaveCount(0);
+  // WU-SD-INV-SAME-CCY: re-reading a missing invoice cannot help, so the only action reloads the list.
+  await expect(page.getByTestId('sd-invoice-detail-retry')).toHaveCount(0);
+  await expect(page.getByTestId('sd-invoice-detail-reload-list')).toHaveText('重新載入列表');
   await capture(page, '2.14-detail-404-dark-zh-Hant');
 
   mode = 'failure';
