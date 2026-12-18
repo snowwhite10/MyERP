@@ -24,9 +24,9 @@ const blankLine = (): IssueLineDraft => ({ itemId: null, warehouseId: null, loca
       <a routerLink="/inv/other-issues">{{ 'inv.issue.back' | translate }}</a></header>
       @if (error()) { <nz-alert nzType="error" nzShowIcon data-testid="inv-issue-error" [nzMessage]="error()! | translate"
         [nzDescription]="errorTraceId() ? 'Trace ID: ' + errorTraceId() : null" /> }
-      <div class="head"><label>{{ 'inv.issue.date' | translate }} * <input nz-input type="date" [(ngModel)]="draft.businessDate" (ngModelChange)="onDraftChanged()" required [attr.aria-invalid]="fieldError('date') ? 'true' : null" data-testid="inv-issue-date" />
+      <div class="head"><label>{{ 'inv.issue.date' | translate }} * <input nz-input type="date" name="businessDate" autocomplete="off" [(ngModel)]="draft.businessDate" (ngModelChange)="onDraftChanged()" required [attr.aria-invalid]="fieldError('date') ? 'true' : null" data-testid="inv-issue-date" />
         @if (fieldError('date')) { <span class="field-error" role="alert">{{ fieldError('date')! | translate }}</span> }</label>
-        <label>{{ 'inv.issue.remark' | translate }} <input nz-input [(ngModel)]="draft.remark" (ngModelChange)="onDraftChanged()" maxlength="500" data-testid="inv-issue-remark" /></label></div>
+        <label>{{ 'inv.issue.remark' | translate }} <input nz-input name="remark" autocomplete="off" [(ngModel)]="draft.remark" (ngModelChange)="onDraftChanged()" maxlength="500" data-testid="inv-issue-remark" /></label></div>
       <h2>{{ 'inv.issue.lines' | translate }}</h2>
       <div class="line-head"><span>{{ 'inv.issue.item' | translate }} *</span><span>{{ 'inv.issue.warehouse' | translate }} *</span>
         <span>{{ 'inv.issue.location' | translate }}</span><span>{{ 'inv.issue.quantity' | translate }} *</span><span>{{ 'inv.issue.estimatedUnitCost' | translate }} *</span><span></span></div>
@@ -37,9 +37,9 @@ const blankLine = (): IssueLineDraft => ({ itemId: null, warehouseId: null, loca
           <div class="field"><button nz-button type="button" [attr.title]="label(warehouses(), line.warehouseId)" [attr.aria-label]="'inv.issue.warehouse' | translate" aria-required="true" [attr.aria-invalid]="fieldError(index + '-warehouse') ? 'true' : null" (click)="chooseWarehouse(line)">{{ label(warehouses(), line.warehouseId) }}</button>
             @if (fieldError(index + '-warehouse')) { <span class="field-error" role="alert">{{ fieldError(index + '-warehouse')! | translate }}</span> }</div>
           <button nz-button type="button" [disabled]="!line.warehouseId" [attr.title]="line.warehouseId ? label(locations(), line.locationId) : ('inv.selection.chooseWarehouseFirst' | translate)" [attr.aria-label]="'inv.issue.location' | translate" (click)="chooseLocation(line)">{{ label(locations(), line.locationId) }}</button>
-          <div class="field"><input nz-input type="text" inputmode="decimal" [(ngModel)]="line.quantity" (ngModelChange)="onDraftChanged()" [attr.aria-label]="'inv.issue.quantity' | translate" required [attr.aria-invalid]="fieldError(index + '-quantity') ? 'true' : null" />
+          <div class="field"><input nz-input type="text" inputmode="decimal" [attr.name]="'quantity-' + index" autocomplete="off" spellcheck="false" [(ngModel)]="line.quantity" (ngModelChange)="onDraftChanged()" [attr.aria-label]="'inv.issue.quantity' | translate" required [attr.aria-invalid]="fieldError(index + '-quantity') ? 'true' : null" />
             @if (fieldError(index + '-quantity')) { <span class="field-error" role="alert">{{ fieldError(index + '-quantity')! | translate }}</span> }</div>
-          <div class="field"><input nz-input type="text" inputmode="decimal" [(ngModel)]="line.unitCost" (ngModelChange)="onDraftChanged()" [attr.aria-label]="'inv.issue.estimatedUnitCost' | translate" required [attr.aria-invalid]="fieldError(index + '-unitCost') ? 'true' : null" />
+          <div class="field"><input nz-input type="text" inputmode="decimal" [attr.name]="'unitCost-' + index" autocomplete="off" spellcheck="false" [(ngModel)]="line.unitCost" (ngModelChange)="onDraftChanged()" [attr.aria-label]="'inv.issue.estimatedUnitCost' | translate" required [attr.aria-invalid]="fieldError(index + '-unitCost') ? 'true' : null" />
             @if (fieldError(index + '-unitCost')) { <span class="field-error" role="alert">{{ fieldError(index + '-unitCost')! | translate }}</span> }</div>
           <button nz-button class="remove-line" type="button" [attr.aria-label]="'inv.issue.removeLine' | translate" (click)="removeLine(index)">×</button>
           @if (mode(line) !== 'None') { <erp-tracking-input class="tracking" [mode]="mode(line)" [quantity]="line.quantity"

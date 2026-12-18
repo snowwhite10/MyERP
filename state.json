@@ -4,9 +4,9 @@
     "status":  "IN_PROGRESS",
     "phase":  "P1",
     "currentModule":  "FI",
-    "currentWorkUnit":  "WU-INV-SELECT-ATTR",
-    "lastCompletedWorkUnit":  "WU-INV-SELECT-ATTR",
-    "nextAction":  "第一期衝刺：按 backlog 收窄表次序——次序 1–9 與 12/30–31 緩衝項已全部完成，BLOCKED 清單已清空，第一期範圍內已無非第二期的 P1／P2 TODO。2026-12-19T01:42:48+08:00 完成 P3 WU-INV-SELECT-ATTR（共用選擇框搜尋欄 name／autocomplete=off／spellcheck=false，各選擇框 placeholder 三語補省略號；補測試記 WU-INV-SELECT-ATTR-T）。下一項取第一期模組 P3 TODO（未標第二期者）：首選 WU-INV-ISS-FORM-ATTR（其他出庫建立／編輯 src/frontend/src/app/modules/inv/other-issue-form.ts 文字與日期輸入補有意義的 name 與 autocomplete=off），其後 WU-INV-REC-FORM-ATTR（other-receipt-form.ts 同類）、WU-INV-FORM-REMOVE-P3 等 INV P3。deferredVerifications 只剩 WU-FI-009a2（測試稿撤回需重建）、WU-FI-006a／006a1 與 WU-BI-003a1（帶資料 Down／Up）、WU-P0-CLOCK-PRECISION（需新 100ns 夾具測試，第二期），不得單獨挑選。",
+    "currentWorkUnit":  "WU-INV-ISS-FORM-ATTR",
+    "lastCompletedWorkUnit":  "WU-INV-ISS-FORM-ATTR",
+    "nextAction":  "第一期衝刺：按 backlog 收窄表次序——次序 1–9 與 12/30–31 緩衝項已全部完成，BLOCKED 清單已清空，第一期範圍內已無非第二期的 P1／P2 TODO。2026-12-19T01:46:16+08:00 完成 P3 WU-INV-ISS-FORM-ATTR（其他出庫表單日期／備註／數量／估算單價輸入補 name 與 autocomplete=off；補測試記 WU-INV-ISS-FORM-ATTR-T）。下一項取第一期模組 P3 TODO（未標第二期者）：首選 WU-INV-REC-FORM-ATTR（src/frontend/src/app/modules/inv/other-receipt-form.ts 日期、備註、數量與單價輸入比照 other-issue-form 補 name（businessDate／remark／quantity-<列序>／unitCost-<列序>）、autocomplete=off，數字欄加 spellcheck=false，ui-spec 5.2／5.4 補一句），其後 WU-INV-FORM-REMOVE-P3 等 INV P3。deferredVerifications 只剩 WU-FI-009a2（測試稿撤回需重建）、WU-FI-006a／006a1 與 WU-BI-003a1（帶資料 Down／Up）、WU-P0-CLOCK-PRECISION（需新 100ns 夾具測試，第二期），不得單獨挑選。",
     "modules":  {
                     "SYS":  "DONE",
                     "MD":  "DONE",
@@ -289,5 +289,5 @@
                      "consecutiveRoundsWithoutIdea":  0
                  },
     "lastSuccessfulPush":  "2026-12-19T01:43:03+08:00",
-    "updatedAt":  "2026-12-19T01:43:03+08:00"
+    "updatedAt":  "2026-12-19T01:46:16+08:00"
 }

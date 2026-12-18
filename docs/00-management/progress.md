@@ -1,5 +1,6 @@
 # 進度總覽
 
+- 2026-12-19T01:46:16+08:00 WU-INV-ISS-FORM-ATTR 完成（P3）：其他出庫建立／編輯（5.5／5.7）日期與備註輸入加 name（businessDate、remark）與 autocomplete=off；明細數量、估算單價加 name（quantity-<列序>、unitCost-<列序>）、autocomplete=off、spellcheck=false。ui-spec 補規則。前端建置成功，既有 other-issue E2E 6/6；補測試記 WU-INV-ISS-FORM-ATTR-T（第二期）。下一項：WU-INV-REC-FORM-ATTR。
 - 2026-12-19T01:42:48+08:00 WU-INV-SELECT-ATTR 完成（P3）：共用選擇視窗 erp-select-dialog 搜尋欄加 name="erp-select-keyword"、autocomplete=off、spellcheck=false；預設 common.select.searchPlaceholder 與各模組選擇框提示（PUR 採購單／請購來源搜尋、SD 批號／序號關鍵字）三語結尾補省略號。ui-conventions 補規則。前端建置成功，shared-ui 21/21、i18n-keys 38/38；補測試記 WU-INV-SELECT-ATTR-T（第二期）。下一項：WU-INV-ISS-FORM-ATTR。
 - 2026-12-19T01:37:36+08:00 WU-INV-SAFETY-UX-P3 完成（P3）：安全庫存 5.26 搜尋框 placeholder 補省略號（新 key inv.safety.keywordPlaceholder，三語）；關鍵字、倉庫、只看低庫存、排序、頁碼與每頁筆數同步 URL，查詢／換頁新增瀏覽紀錄，上一頁還原並重新載入；無效值退回預設；深連結倉庫先顯示 #ID 再由選項 API 或查詢結果補上代碼名稱。ui-spec 補規則。前端建置成功，既有 safety-stock E2E 14/14，臨時深連結／上一頁檢查通過（未提交）；補測試記 WU-INV-SAFETY-UX-P3-T（第二期）。下一項：WU-INV-SELECT-ATTR。
 - 2026-12-19T01:32:05+08:00 WU-INV-QRY-URL 完成（P3）：庫存查詢 5.1 的頁籤、物料／倉庫／儲位、異動日期與方向、頁碼與每頁筆數同步 URL；查詢、切換頁籤、換頁新增瀏覽紀錄，上一頁還原並重新載入；無效值（ID、日期、反向日期、無權頁籤、未選倉庫的儲位）退回預設。切換公司照舊清除篩選。ui-spec 補規則。前端建置成功，既有 stock-query E2E 10/10，臨時深連結／上一頁檢查通過（未提交）；補測試記 WU-INV-QRY-URL-T（第二期）。下一項：WU-INV-SAFETY-UX-P3。
