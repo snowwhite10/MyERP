@@ -1,5 +1,7 @@
 # 進度總覽
 
+- 2026-12-19T00:13:43+08:00 WU-DOC-FIX-UISPEC 覆核完成：backlog 所列 9 項 DocGen Error（FI 6.34 缺介面、6.9 範圍式 REQ_F、6.16／7.20／7.21 名稱衝突）已於 WU-DOC-P1-SRS 一併修正；最新 main 隔離 DocGen 0 Error／627 Warning（含無連線 SCHEMA_NOT_CHECKED），未改來源與產品碼，改 DONE。下一項 P2 `WU-FI-SETTLE-BANNER`。
+
 - 2026-12-19T00:10:37+08:00 WU-P0-E2E-FLAKE-MENU 重試解除 BLOCKED（按第 1 節回頭重試）：根因早於第 3 次診斷以 trace 證實（Locator 自動捲動長表單後漏點選單項目），修正在 `feature/p0-e2e-menu-click`；原合併阻因（後端 OtherReceipt／SalesReturn SQL 逾時）已於 12-18 查明為 INV 高量種子頁鎖死鎖並修正，後端全量 4959/4959、前端單元 1716/1716（同一產品碼，本修正只改 E2E fixture）。分支併入最新 main（只解 SYS optimization-log 追加衝突），模擬 E2E 全量 4 workers 840 通過／80 略過／0 失敗（22.2 分鐘），被重寫的既有截圖已還原；合併 main、刪除本機與遠端分支。未改產品碼、未新增或放寬測試。BLOCKED 清單清空。
 
 - 2026-12-18T23:45:24+08:00 WU-SD-001 重試解除 BLOCKED（按第 1 節回頭重試）：SQL 記憶體守衛唯一一次 PASS（11.906 GiB×3），後端 Debug 建置 0 錯誤。阻塞列所需受權 SD 選項 HTTP 端點早已由 WU-SD-FORM-OPTIONS（ADR-167）交付；真實 SQL 定向跑既有 `SalesSelectionOptionsTests`（停用／未核准／刪除／跨公司、銷項方向與有效期含端點）與 `SalesDocumentOptionsHttpTests`（缺權 403、各寫入權限、搜尋分頁與無效請求）5/5 通過。整合全量 4959/4959 與帶 DB DocGen 0 Error 沿用 23:27 結果（其後產品碼未變）。backlog 改 DONE、blocked.md 改 RESOLVED；未改產品碼、未新增測試。剩餘 BLOCKED 只有 WU-P0-E2E-FLAKE-MENU，下一輪處理。
