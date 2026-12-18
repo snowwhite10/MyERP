@@ -1,5 +1,7 @@
 # 進度總覽
 
+- 2026-12-19T04:39:36+08:00 WU-SD-ORDER-FORM-LAYOUT-P3 完成（P3）：2.5 銷售訂單建立表單欄位改頂端對齊（折扣輸入與數量／單價同列）、稅率提示與一行下限提示字級對齊 2.2、儲存草稿鈕不再撐到半頁寬；只改 CSS。前端 production 建置成功，既有 E2E（sales-document-options、sales-order-qa）4/4，英文亮暗截圖目視無新問題，其他重寫截圖已還原。未新增測試。下一項：WU-SD-RET-UX-P3。
+
 - 2026-12-19T04:33:34+08:00 WU-BI-002c6d 完成（P3，ADR-281）：採購／銷售訂單追蹤 owner 首頁保存十分鐘集合並回 `sourceSetToken`；BI 兩條 CSV 匯出沿同一集合續讀，10,000 行／500 頁上限、三語、公式安全、先寫 SECURITY/EXPORT 稽核再傳檔；7.1／7.5 畫面接匯出及停用／錯誤／結果提示。後端 Debug 建置 0 警告／錯誤、前端 production 建置成功、既有 UI 單元 20/20、模擬 E2E 4/4，亮暗重拍圖目視無新 P1／P2。第一期 §14 暫停新增測試，真實 SQL／HTTP 與匯出專項列 WU-BI-002c6d-T（第二期），本輪未宣稱其通過。下一項：WU-SD-ORDER-FORM-LAYOUT-P3。
 
 - 2026-12-19T04:12:35+08:00 WU-UI-ENTERSUBMIT 完成（P3）：MD／SYS 15 個已有 (ngSubmit)、但缺原生提交鈕的 nz-modal 表單補隱藏 submit，單行按 Enter 沿既有驗證／保存 handler；多行 Enter 仍換行。前端 production 建置成功、後端 Debug 建置 0 警告／錯誤；既有 MD／SYS E2E 14/14，MD 8.30 亮暗 QA 2/2 並目視驗證畫面，無新 P1／P2。第一期 §14 未新增測試；第二期補 Enter 回歸列 WU-UI-ENTERSUBMIT-T。下一項：WU-BI-002c6d。

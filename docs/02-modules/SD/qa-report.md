@@ -229,9 +229,13 @@ P1: 0, P2: 0 open (two found and fixed). P3 items in backlog WU-SD-RET-UX-P3.
 | # | Screenshot | Checklist | Finding | Severity | Handling |
 |---|---|---|---|---|---|
 | 1 | 2.10-normal-* / 2.10-error-* | A / B2 / C2 / E1 | Description says only active, approved customers are listed; OK disabled until a row is chosen; 500 shows the localized error, trace ID and a separate "Options could not be loaded" table text; dark mode readable. No problem. | — | — |
-| 2 | 2.10-error-* (2.5 form behind the dialog) | E3 | On Sales Order Create the line-1 "Discount %" input sits lower than its label (the row is aligned to the taller tax-rate cell with its hint), the tax hint and "An order needs at least one line." use a smaller font than on 2.2, and "Save draft" stretches to half the page width. | P3 | WU-SD-ORDER-FORM-LAYOUT-P3 (phase 2) |
+| 2 | 2.10-error-* (2.5 form behind the dialog) | E3 | On Sales Order Create the line-1 "Discount %" input sits lower than its label (the row is aligned to the taller tax-rate cell with its hint), the tax hint and "An order needs at least one line." use a smaller font than on 2.2, and "Save draft" stretches to half the page width. | P3 | Fixed by WU-SD-ORDER-FORM-LAYOUT-P3 (see below) |
 | 3 | 2.10-* (full-page capture) | — | The modal backdrop covers only the first 720 px of the full-page image; this is the fixed overlay in a full-page screenshot, not a UI defect. | — | — |
 
 ### Not done and conclusion
 
 The three-role page-by-page walk-through of all 17 interfaces is not claimed; per ADR-278 phase 1 role coverage counts the existing mock E2E no-permission / read-only cases and the real API run with the sales, manager and viewer accounts, and the full walk-through moves to phase 2. P1: 0, P2: 0. The SD tag waits for DocGen 0 Error (WU-DOC-P1-SRS, order 9) and is created together with the INV and PUR tags (ADR-278); WU-SD-001 stays BLOCKED as recorded.
+
+## WU-SD-ORDER-FORM-LAYOUT-P3 (2026-12-19T04:39:36+08:00, phase 1 sprint scope)
+
+Fixes WU-SD-QA finding #2 on Sales Order Create 2.5 with CSS only. Form fields now align to the top of their grid cell (`align-content:start`, picker rows at least 32 px), so the line-1 "Discount %" input sits level with Quantity and Unit price. The tax-date hint and "An order needs at least one line." inherit the body font size, as on 2.2. "Save draft" has its own row but is only as wide as its label. Frontend production build passed. Existing specs `sales-document-options.spec.ts` and `sales-order-qa.spec.ts` passed 4/4 (no new assertions). Refreshed and inspected `2.10-error-{light,dark}-en`, `2.5-normal-dark-en` and `2.5-success-{light,dark}-en`; the other screenshots these specs rewrote were restored. No new P1/P2/P3.

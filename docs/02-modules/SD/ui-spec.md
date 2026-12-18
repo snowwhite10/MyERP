@@ -23,6 +23,8 @@ WU-SD-003c2 checkpoint (2026-11-18T15:29:35+08:00): Interface 2.4 has a read-onl
 
 ## Sales Order Create Interface 2.5
 
+Layout (WU-SD-ORDER-FORM-LAYOUT-P3, 2026-12-19T04:39:36+08:00): line fields align to the top of each grid cell, so inputs in one row stay level even when a neighbouring cell shows a hint; hints use the body font size; the Save draft button is only as wide as its label.
+
 The manual draft and quotation conversion paths require `SAL.ORDER.CREATE`. Success follows a creator-scoped saved receipt read; an uncertain POST result blocks repeat submission. The return link to the order list is shown only with `SAL.ORDER.VIEW`. Credit approval belongs to the later order approval flow, not Draft creation.
 
 | Requirement ID | Item | Description | Purpose | Format | Valid Range | Related I/O | Author | Related REQ_F |
