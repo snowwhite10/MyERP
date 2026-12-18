@@ -1785,3 +1785,9 @@ WU-BI-001b first-phase findings (2026-12-18T18:40:02+08:00, ADR-275):
 2. Real AP detail on `myerp` returns 500 `InvalidScale`: posted payables store 8.4000 TWD while TWD has 0 decimal places. Decide one scale policy (round on posting, or report at the stored 4 places) under WU-FI-AP-SCALE.
 3. Real other income／expense returns 422 `MissingCategorySnapshot` for documents posted before the 001a16 migration. Backfill the snapshots under WU-FI-OTHER-SNAPSHOT-BACKFILL.
 4. `SOURCE_INVALID` now logs the rule field errors, so the next diagnosis does not need a debugger. The 500 body is unchanged.
+
+WU-FI-STMT024-FIXTURE (first-phase order 6, 2026-12-18, diagnosing-bugs):
+1. Problem: `FI_STMT_024` failed while setting up test data (`FiStatementStoreTests.cs:88`) with SQL error 51029 "A posted FI collection receipt starts fully unapplied." It never reached the 2,205-line assertions, so the backend full suite was 4958/4959.
+2. Cause: the fixture inserted the receipt with `UnappliedAmount = 0`. The BR-FI-033/034 trigger `tr_ar_collection_receipt_origin` requires a newly posted receipt to have unapplied = amount, and only allows unapplied to go down later. The product rule is correct; the test data was wrong.
+3. Change: the fixture inserts the receipt fully unapplied (2,205.0000), adds the settlement and the 2,205 allocations, and then reduces unapplied to 0 in the same save. This matches the real posting order. No assertion was changed or removed.
+4. Effect: FI_STMT_024 targeted run 1/1 passes. Backend full suite is 4959/4959. The deferred FI-STMT-024 entry is cleared.
