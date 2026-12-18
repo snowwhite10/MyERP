@@ -124,9 +124,9 @@ Screenshots: 41 files `tests/qa/SD/screenshots/2.2-qa-*`, `2.5-qa-*`, `2.11-qa-*
 |---|---|---|---|---|---|
 | 1 | `2.2-qa-quote-server-*`, `2.5-qa-quote-server-*` (first run) | 20.1 errors | A quote answered with 500 showed only "unexpected error, try again later" on the line, without the server trace ID. | P2 | Fixed: `LinePricing.failed` carries the 5xx trace ID; both forms show `Trace ID: …` after the line message. SD-PRICE-QA-U01 and SD-PRICE-QA-001/002. |
 | 2 | `2.2-qa-number-rule-*`, `2.5-qa-number-rule-*` (from 005b3a) | 20.1 errors | 422 `SYS.NUMBER_RULE.NOT_CONFIGURED` was shown as "server rejected customer, item, currency or tax references" (quotation) or "server refused to create the order, check reasons below" (order, with no reasons below). | P2 | Fixed: both saves map the code to the existing three-language text "no number rule for this document type, nothing was saved, ask an administrator". SD-PRICE-QA-001/002 assert the text and one POST, no success. |
-| 3 | `2.2-qa-quote-denied-*`, `2.5-qa-quote-denied-*` | D3 | A 403 on the line quote says "You do not have permission for this action" without naming the price lookup. It is inside the line's pricing box, so it is understandable. | P3 | Backlog WU-SD-005b3c |
-| 4 | `2.11-qa-no-permission-*` | B3 | The list 403 offers "Retry", which cannot help. | P3 | Backlog WU-SD-005b3c |
-| 5 | (005b3a real API) order detail | D5 | Order detail line headers (quantity, delivered) wrap one character per line at 1280 px. | P3 | Backlog WU-SD-005b3c |
+| 3 | `2.2-qa-quote-denied-*`, `2.5-qa-quote-denied-*` | D3 | A 403 on the line quote says "You do not have permission for this action" without naming the price lookup. It is inside the line's pricing box, so it is understandable. | P3 | Fixed WU-SD-005b3c (2026-12-19T05:48:08+08:00) |
+| 4 | `2.11-qa-no-permission-*` | B3 | The list 403 offers "Retry", which cannot help. | P3 | Fixed WU-SD-005b3c (2026-12-19T05:48:08+08:00) |
+| 5 | (005b3a real API) order detail | D5 | Order detail line headers (quantity, delivered) wrap one character per line at 1280 px. | P3 | Fixed WU-SD-005b3c (2026-12-19T05:48:08+08:00) |
 
 Checked and fine: every failed quote clears the rule hint and keeps "look up price again" enabled; timeout and network on 2.12 lock Save with a stated reason and offer "back to list"; no success banner on any failure; dark mode readable; no untranslated keys; en and zh-Hans texts complete.
 

@@ -1,5 +1,7 @@
 # 進度總覽
 
+- 2026-12-19T05:48:08+08:00 WU-SD-005b3c 完成（P3）：報價／訂單行取價遇 403 改為「沒有取得價格的權限，請聯絡管理員開通價格查詢或單據編輯權限」，不再只顯示通用「沒有權限」；價格規則列表 403 改為「沒有查看價格規則的權限」並隱藏無效的「重試」，表格空白文字改為「沒有可顯示的價格規則」；訂單明細表頭不再在 1280 px 逐字換行（窄螢幕沿用橫向捲動）。三語 key 已補，SD ui-spec、qa-report、optimization-log、backlog 同步。ng build 成功，定向單元 84/84，E2E sales-pricing-qa＋sales-order 90/90，相關截圖已更新。
+
 - 2026-12-19T05:38:03+08:00 WU-SD-004c3a 完成（P3）：2.7 出貨動作逾時／離線／5xx 的「無法確認操作結果」改註明原因（逾時、網絡或伺服器錯誤，新 key `sd.delivery.action.unknownNetwork`；回覆不符仍用原句）；2.8 儲存、2.9 儲存／刪除遇 403 沒有權限時改說「你沒有儲存（刪除）此出貨單的權限，資料沒有儲存／變更」（三語新 key）。SD ui-spec REQ_IO_A2.7.12／2.8.7／2.9.6 與 qa-report 發現 2、3 更新。前端 production 建置成功、出貨單元＋i18n 124/124、出貨 E2E 18/18；offline／timeout／save-forbidden 截圖重拍並目視，其餘重寫截圖已還原。未新增測試（補測試列 WU-SD-004c3a-T）。下一項：緩衝期第一期模組 P3 小修。
 
 - 2026-12-19T05:31:15+08:00 WU-SYS-APPROVAL-FMT 完成（P3）：8.70 審批待辦的列表、核准對話框與明細金額改為千分位兩位小數（最多 4 位），信用超額與覆核成功提示同（例如 250.00 TWD，與 SD 畫面一致）；單據類型改顯示三語名稱（`documentTypeKey`，26 種已知類型如「銷售訂單」，滑鼠停留顯示代碼，未知類型照舊顯示代碼），明細標題同。既有斷言隨規格改為新格式（同等嚴格）：approvals 單元、approvals／sales-order-approval-override E2E、real-api-sales-credit-override（未執行）。SYS ui-spec、SD qa-report 更新。前端 production 建置成功、approvals＋i18n 單元 97/97、E2E 10/10；8.70 覆核截圖 14 張重拍（英文暗色目視）。未新增測試。下一項：緩衝期第一期模組 P3 小修。

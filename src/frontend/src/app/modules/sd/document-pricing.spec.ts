@@ -79,7 +79,7 @@ describe('SD-QPRICE-UI-U04 quote failure state', () => {
     expect(quoteFailureState(fail(500, { traceId: 'trace-q' })))
       .toEqual({ kind: 'failed', messageKey: 'errors.http.unknown', traceId: 'trace-q' });
     expect(quoteFailureState(fail(403, { errorCode: 'COMMON.PERMISSION.DENIED', traceId: 'trace-4xx' })))
-      .toEqual({ kind: 'failed', messageKey: 'errors.COMMON.PERMISSION.DENIED', traceId: null });
+      .toEqual({ kind: 'failed', messageKey: 'sd.pricing.denied', traceId: null });
   });
 });
 

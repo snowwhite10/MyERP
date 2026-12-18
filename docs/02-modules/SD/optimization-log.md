@@ -1599,3 +1599,9 @@ Ranked hypotheses and probes: (1) a matched but unanswered `HttpTestingControlle
 | Problem | Cause | Change | Effect |
 |---|---|---|---|
 | `approved_at` alone did not express a durable first-approval invariant for KPI reads. | The current approval handlers assign it whenever an approval succeeds; future workflow changes could overwrite it. | Add `first_approved_at`, set it only when null in both approval paths, and reject any later SQL mutation with a trigger. Existing `approved_at` values are backfilled during migration. | The SD-owned KPI read can use one persisted first date per order; status and timestamp commit together. Targeted SQL tests 11/11 cover zero-step, SYS final approval and mutation refusal; Debug build 0 warnings. Full suite stopped when free memory fell to 2.458 GiB; migration backfill and Down-Up remain unverified. |
+
+## WU-SD-005b3c pricing UX P3 fixes (2026-12-19T05:48:08+08:00)
+
+- Problem: line quote 403 showed the generic "no permission"; price rule list 403 offered Retry (and the empty table text said "Retry"); order detail line headers wrapped one character per line at 1280 px.
+- Change: `quoteFailureState` maps 403 to `sd.pricing.denied`; the rule list maps 403 to `sd.priceRule.listDenied`, hides Retry and shows `sd.priceRule.deniedEmpty` in the table; `.detail th` is `nowrap` inside the existing horizontal scroll.
+- Effect: build OK; targeted unit 84/84 (SD-PRICE-QA-U01 expects the named key); E2E sales-pricing-qa + sales-order 90/90; screenshots 2.2/2.5 quote-denied, 2.11 no-permission, 2.4 pricing-detail-source refreshed.

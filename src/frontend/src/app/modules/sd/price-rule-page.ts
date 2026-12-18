@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, effect, inject, signal, untracked } from '@angular/core';
+import { HttpErrorResponse } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
@@ -84,11 +85,11 @@ function positiveId(value: string | null): number | null {
           [nzMessage]="shown.key | translate: shown.params" [nzDescription]="shown.traceId ? 'Trace ID: ' + shown.traceId : null" /> }
       </div>
       @if (error()) { <erp-api-error-display [messageKey]="error()!" [traceId]="traceId()" data-testid="sd-price-rule-error" />
-        <button nz-button type="button" (click)="load()" data-testid="sd-price-rule-retry">{{ 'sd.priceRule.retry' | translate }}</button> }
+        @if (retryable()) { <button nz-button type="button" (click)="load()" data-testid="sd-price-rule-retry">{{ 'sd.priceRule.retry' | translate }}</button> } }
       <div class="scroll"><nz-table #table [nzData]="rows()" [nzLoading]="loading()" [nzFrontPagination]="false"
         [nzTotal]="total()" [nzPageIndex]="page()" [nzPageSize]="pageSize()" nzShowSizeChanger
         [nzPageSizeOptions]="pageSizeOptions" (nzQueryParams)="onQuery($event)"
-        [nzNoResult]="(error() ? 'sd.priceRule.loadFailed' : filtered() ? 'sd.priceRule.noResults' : 'sd.priceRule.empty') | translate"
+        [nzNoResult]="(error() ? (retryable() ? 'sd.priceRule.loadFailed' : 'sd.priceRule.deniedEmpty') : filtered() ? 'sd.priceRule.noResults' : 'sd.priceRule.empty') | translate"
         data-testid="sd-price-rule-table">
         <thead><tr>
           <th nzColumnKey="id" [nzSortFn]="true" [nzSortOrder]="sortOrderOf(sort(), 'id')">{{ 'sd.priceRule.id' | translate }}</th>
@@ -133,6 +134,8 @@ export class SalesPriceRulePage {
   readonly filtered = signal(false);
   readonly validation = signal<string | null>(null);
   readonly error = signal<string | null>(null); readonly traceId = signal<string | null>(null);
+  /** WU-SD-005b3c: retrying cannot cure a 403, so the list offers no Retry then. */
+  readonly retryable = signal(true);
   readonly notice = signal<Notice | null>(null);
   readonly busyId = signal<number | null>(null);
   readonly itemFilterLabel = signal(''); readonly customerFilterLabel = signal('');
@@ -208,7 +211,9 @@ export class SalesPriceRulePage {
         this.rows.set(result.items); this.total.set(result.totalCount); this.loading.set(false);
         this.adoptFilterLabels(result.items); },
       error: failure => { if (epoch !== this.listEpoch) return;
-        this.error.set(failure instanceof TimeoutError ? 'sd.priceRule.timeout' :
+        const denied = failure instanceof HttpErrorResponse && failure.status === 403;
+        this.retryable.set(!denied);
+        this.error.set(failure instanceof TimeoutError ? 'sd.priceRule.timeout' : denied ? 'sd.priceRule.listDenied' :
           apiErrorKey(failure, ['COMMON.REQUEST.VALIDATION_FAILED']));
         this.traceId.set(apiErrorTraceId(failure)); this.loading.set(false); },
     });

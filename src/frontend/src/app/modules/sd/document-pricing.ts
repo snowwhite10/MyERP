@@ -95,6 +95,8 @@ export function quoteFailureState(error: unknown): LinePricing {
     if (error.status === 409 && body?.errorCode === 'SAL.PRICING.DUPLICATE_ACTIVE_RULE')
       return { kind: 'duplicate', ruleIds: ids(body.conflictingRuleIds) };
   }
+  // WU-SD-005b3c: a 403 names the price lookup instead of the generic "no permission".
+  if (error instanceof HttpErrorResponse && error.status === 403) return { kind: 'failed', messageKey: 'sd.pricing.denied', traceId: null };
   if ((error as { name?: unknown } | null)?.name === 'TimeoutError')
     return { kind: 'failed', messageKey: 'sd.pricing.timeout', traceId: null };
   // MASTER_PROMPT 20.1 (WU-SD-005b3b): a 5xx line message also shows the server trace ID.
