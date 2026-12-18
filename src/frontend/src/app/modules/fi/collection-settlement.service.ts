@@ -24,14 +24,20 @@ export interface CollectionSettlementSummary {
   customerCode: string | null; customerName: string | null;
 }
 
-/** One saved line; `receivableOpenAmount` is the receivable's open amount when read (posting re-checks it). */
-export interface CollectionSettlementLine { lineNo: number; receivableId: number; amount: string; receivableOpenAmount: string }
+/**
+ * One saved line; `receivableOpenAmount` is the receivable's open amount when read (posting re-checks it);
+ * `sourceDocumentNo` is the SD invoice number of the receivable (display only, null when SD cannot label it, ADR-279). */
+export interface CollectionSettlementLine {
+  lineNo: number; receivableId: number; amount: string; receivableOpenAmount: string; sourceDocumentNo?: string | null;
+}
 
 /** Detail (`CollectionSettlementDocumentDetail`): receipt number and its current unapplied amount (null until the receipt is posted). */
 export interface CollectionSettlementDetail extends Omit<CollectionSettlementSummary, 'lineCount'> {
   receiptUnappliedAmount: string | null; remark: string | null;
   createdAt: string; createdBy: number; updatedAt: string | null; updatedBy: number | null;
   lines: CollectionSettlementLine[];
+  /** GL journal of the posted settlement; null until posted (ADR-279). */
+  journalId?: number | null;
 }
 
 export interface CollectionSettlementApproval { instanceId: number; status: string; currentStepNo: number | null; stepCount: number }

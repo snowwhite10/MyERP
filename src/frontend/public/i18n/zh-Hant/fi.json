@@ -464,6 +464,7 @@
     "linesCaption": "核銷明細",
     "lineNo": "行",
     "receivable": "應收",
+    "journal": "總帳傳票",
     "lineAmount": "核銷金額",
     "openNow": "目前未清",
     "openNowHint": "「目前未清」是應收現時的未清金額，過帳前可能變動；過帳時會再次檢查。",
@@ -539,6 +540,9 @@
       "updated": "核銷單 {{no}} 已保存為草稿：{{count}} 行共 {{amount}} {{currency}}。送審、核准並過帳前不會核銷任何應收。",
       "submitted": "核銷單 {{no}} 已送審，等待審批；尚未減少任何應收。",
       "posted": "核銷單 {{no}} 已核准並過帳：已核銷 {{count}} 筆應收共 {{amount}} {{currency}}。收款單 {{receipt}} 尚餘未核銷款 {{unapplied}} {{currency}}。",
+      "postedLater": "核銷單 {{no}} 已核准並過帳（傳票 #{{journal}}）：已核銷 {{amount}} {{currency}}。收款單 {{receipt}} 尚餘未核銷款 {{unapplied}} {{currency}}。",
+      "postedLaterNoJournal": "核銷單 {{no}} 已核准並過帳：已核銷 {{amount}} {{currency}}。收款單 {{receipt}} 尚餘未核銷款 {{unapplied}} {{currency}}。",
+      "rejectedLater": "核銷單 {{no}} 已被駁回，沒有核銷任何應收；可修改後再送審，或刪除。",
       "withdrawn": "核銷單 {{no}} 已撤回，回到草稿。",
       "deleted": "已刪除核銷單 {{no}}。"
     }

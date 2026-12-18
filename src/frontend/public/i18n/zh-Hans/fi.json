@@ -464,6 +464,7 @@
     "linesCaption": "核销明细",
     "lineNo": "行",
     "receivable": "应收",
+    "journal": "总账凭证",
     "lineAmount": "核销金额",
     "openNow": "当前未清",
     "openNowHint": "“当前未清”是应收现时的未清金额，过账前可能变动；过账时会再次检查。",
@@ -539,6 +540,9 @@
       "updated": "核销单 {{no}} 已保存为草稿：{{count}} 行共 {{amount}} {{currency}}。送审、核准并过账前不会核销任何应收。",
       "submitted": "核销单 {{no}} 已送审，等待审批；尚未减少任何应收。",
       "posted": "核销单 {{no}} 已核准并过账：已核销 {{count}} 笔应收共 {{amount}} {{currency}}。收款单 {{receipt}} 尚余未核销款 {{unapplied}} {{currency}}。",
+      "postedLater": "核销单 {{no}} 已核准并过账（凭证 #{{journal}}）：已核销 {{amount}} {{currency}}。收款单 {{receipt}} 尚余未核销款 {{unapplied}} {{currency}}。",
+      "postedLaterNoJournal": "核销单 {{no}} 已核准并过账：已核销 {{amount}} {{currency}}。收款单 {{receipt}} 尚余未核销款 {{unapplied}} {{currency}}。",
+      "rejectedLater": "核销单 {{no}} 已被驳回，没有核销任何应收；可修改后再送审，或删除。",
       "withdrawn": "核销单 {{no}} 已撤回，回到草稿。",
       "deleted": "已删除核销单 {{no}}。"
     }

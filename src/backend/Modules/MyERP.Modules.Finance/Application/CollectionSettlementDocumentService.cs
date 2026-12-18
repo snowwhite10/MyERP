@@ -2,6 +2,7 @@ using System.Data;
 using Microsoft.EntityFrameworkCore;
 using MyERP.Modules.Finance.Contracts;
 using MyERP.Modules.Finance.Domain;
+using MyERP.Modules.Finance.Infrastructure;
 using MyERP.Modules.MasterData.Contracts;
 using MyERP.Shared.Errors;
 using MyERP.Shared.Infrastructure.Persistence;
@@ -23,20 +24,22 @@ public sealed record CollectionSettlementDocumentInput(long ReceiptId, DateOnly 
 
 /// <summary>
 /// One saved line in receivable ID order. <see cref="ReceivableOpenAmount"/> is the receivable's current open amount when
-/// read (it may change before posting; posting re-checks).
+/// read (it may change before posting; posting re-checks). <see cref="SourceDocumentNo"/> is the SD invoice number of the
+/// receivable's source, for display only (null when SD cannot label it, ADR-279).
 /// </summary>
 public sealed record CollectionSettlementDocumentLineDetail(int LineNo, long ReceivableId, decimal Amount,
-    decimal ReceivableOpenAmount);
+    decimal ReceivableOpenAmount, string? SourceDocumentNo = null);
 
 /// <summary>
 /// Saved settlement document. <see cref="ReceiptDocumentNo"/> is the receipt document number when the FI receipt document
 /// exists; <see cref="ReceiptUnappliedAmount"/> is the posted receipt's current unapplied amount (null if not posted).
+/// <see cref="JournalId"/> is the GL journal of the posted settlement (null until posted, ADR-279).
 /// </summary>
 public sealed record CollectionSettlementDocumentDetail(long Id, string DocumentNo, long CustomerId,
     DateOnly BusinessDate, string Currency, long ReceiptId, string? ReceiptDocumentNo, decimal? ReceiptUnappliedAmount,
     decimal TotalAmount, string? Remark, FinanceCollectionWriteOffState Status, int Version, DateTime CreatedAt,
     long CreatedBy, DateTime? UpdatedAt, long? UpdatedBy, string? CustomerCode, string? CustomerName,
-    IReadOnlyList<CollectionSettlementDocumentLineDetail> Lines);
+    IReadOnlyList<CollectionSettlementDocumentLineDetail> Lines, long? JournalId = null);
 
 public static class CollectionSettlementDocumentErrors
 {
@@ -54,7 +57,7 @@ public static class CollectionSettlementDocumentErrors
 /// </summary>
 public sealed class CollectionSettlementDocumentService(MyErpDbContext db, ICurrentCompany currentCompany,
     ICurrentAuthorization authorization, INumberGenerator numbers, ICurrencyLookup currencies,
-    ICustomerLabels labels, IClock clock)
+    ICustomerLabels labels, IClock clock, IEnumerable<IFinanceSalesInvoiceNumberSource> invoiceNumbers)
 {
     public const string DocumentType = "AR.SETTLEMENT";
     public const string ViewPermission = "AR.SETTLEMENT.VIEW";
@@ -313,9 +316,23 @@ public sealed class CollectionSettlementDocumentService(MyErpDbContext db, ICurr
                     on new { line.CompanyId, Id = line.ReceivableId } equals new { receivable.CompanyId, receivable.Id }
                 where line.SettlementDocumentId == id
                 orderby line.LineNo
-                select new CollectionSettlementDocumentLineDetail(line.LineNo, line.ReceivableId, line.Amount,
-                    receivable.OpenBaseAmount))
+                select new { line.LineNo, line.ReceivableId, line.Amount, receivable.OpenBaseAmount,
+                    receivable.SourceType, receivable.SourceId })
             .ToListAsync(token);
+        // ADR-279: label each receivable by its SD invoice number through the FI-owned display port (no sal_ reads).
+        const string invoiceType = nameof(SalesSourceType.Invoice);
+        var invoiceIds = lines.Where(l => l.SourceType == invoiceType).Select(l => l.SourceId).Distinct().ToArray();
+        var numberSource = invoiceIds.Length == 0 ? null : PostingServiceSupport.SingleOrNull(invoiceNumbers);
+        var numbers = numberSource is null ? new Dictionary<long, string>()
+            : await numberSource.GetInvoiceNumbersAsync(x.CompanyId, invoiceIds, token);
+        var lineDetails = lines.Select(l => new CollectionSettlementDocumentLineDetail(l.LineNo, l.ReceivableId, l.Amount,
+                l.OpenBaseAmount, l.SourceType == invoiceType ? numbers.GetValueOrDefault(l.SourceId) : null))
+            .ToList();
+        var journalId = x.Status == CollectionSettlementDocumentStatus.Posted
+            ? await db.Set<CollectionSettlement>().AsNoTracking()
+                .Where(s => s.SourceType == CollectionSettlement.CollectionWriteOffType && s.SourceId == x.Id)
+                .Select(s => (long?)s.GlJournalId).SingleOrDefaultAsync(token)
+            : null;
         var receiptNo = await db.Set<CollectionReceiptDocument>().AsNoTracking().IgnoreQueryFilters()
             .Where(r => r.CompanyId == x.CompanyId && r.Id == x.ReceiptId).Select(r => r.DocumentNo)
             .SingleOrDefaultAsync(token);
@@ -325,7 +342,7 @@ public sealed class CollectionSettlementDocumentService(MyErpDbContext db, ICurr
         var customer = (await labels.GetLabelsAsync([x.CustomerId], token)).GetValueOrDefault(x.CustomerId);
         return new(x.Id, x.DocumentNo, x.CustomerId, x.BusinessDate, x.Currency, x.ReceiptId, receiptNo, unapplied,
             x.TotalAmount, x.Remark, ToState(x.Status), x.Version, x.CreatedAt, x.CreatedBy, x.UpdatedAt, x.UpdatedBy,
-            customer?.Code, customer?.Name, lines);
+            customer?.Code, customer?.Name, lineDetails, journalId);
     }
 
     /// <summary>Saved status → public state; a deleted row is never read here (query filter), see 005b3 source port.</summary>
