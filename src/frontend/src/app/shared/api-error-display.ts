@@ -8,7 +8,7 @@ import { NzAlertModule } from 'ng-zorro-antd/alert';
   imports: [TranslatePipe, NzAlertModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `<div aria-live="polite"><nz-alert nzType="error" nzShowIcon
-    [nzMessage]="messageKey() | translate" [nzDescription]="traceId() ? 'Trace ID: ' + traceId() : null" />
+    [nzMessage]="messageKey() | translate" [nzDescription]="traceId() ? ('common.state.traceId' | translate) + ': ' + traceId() : null" />
     @if (details().length) { <ul class="api-error-fields">@for (detail of details(); track $index) { <li>{{ detail }}</li> }</ul> }
   </div>`,
   styles: `.api-error-fields{margin:6px 0 0;padding-left:24px;color:var(--erp-color-error-text);overflow-wrap:anywhere}`,

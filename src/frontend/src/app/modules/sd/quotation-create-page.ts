@@ -50,7 +50,7 @@ function emptyDraft(): QuotationDraftForm {
         @if (!editId) { <button nz-button type="button" (click)="startAnother()" data-testid="sd-quote-create-another">{{ 'sd.quotationCreate.another' | translate }}</button> } }
       @if (uncertain()) { <nz-alert nzType="warning" nzShowIcon data-testid="sd-quote-create-uncertain"
         [nzMessage]="(editId ? 'sd.quotationEdit.outcomeUnknown' : 'sd.quotationCreate.outcomeUnknown') | translate"
-        [nzDescription]="traceId() ? 'Trace ID: ' + traceId() : null" /> }
+        [nzDescription]="traceId() ? ('common.state.traceId' | translate) + ': ' + traceId() : null" /> }
       @if (saveError()) { <erp-api-error-display data-testid="sd-quote-create-error" [messageKey]="saveError()!"
         [traceId]="traceId()" [details]="serverDetails()" /> }
       <form (ngSubmit)="save()" novalidate class="form" data-testid="sd-quote-create-form">
@@ -134,7 +134,7 @@ function emptyDraft(): QuotationDraftForm {
                 @case ('legacy') { <p>{{ 'sd.pricing.legacy' | translate }}</p> }
                 @case ('duplicate') { <p class="error">{{ 'sd.pricing.duplicate' | translate: { ids: duplicateIds(line) } }}</p> }
                 @case ('stale') { <p class="error">{{ 'sd.pricing.stale' | translate }}</p> }
-                @case ('failed') { <p class="error">{{ failedKey(line) | translate }}@if (failedTrace(line); as trace) { <span class="trace"> Trace ID: {{ trace }}</span> }</p> }
+                @case ('failed') { <p class="error">{{ failedKey(line) | translate }}@if (failedTrace(line); as trace) { <span class="trace"> {{ 'common.state.traceId' | translate }}: {{ trace }}</span> }</p> }
                 @default { <p class="hint">{{ 'sd.pricing.none' | translate }}</p> }
               }
               @if (needsOverride(i)) { <p class="warning" [attr.data-testid]="'sd-quote-override-needed-' + i">

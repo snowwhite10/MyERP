@@ -75,7 +75,7 @@ export interface SelectDialogOptions<T> {
       @if (options.notice?.(); as noticeKey) { <nz-alert nzType="warning" nzShowIcon role="status" data-testid="erp-select-notice" [nzMessage]="noticeKey | translate" /> }
       @if (loadError()) {
         <nz-alert nzType="error" nzShowIcon data-testid="erp-select-error" [nzMessage]="loadError()! | translate" />
-        @if (traceId()) { <span data-testid="erp-select-trace">Trace ID: {{ traceId() }}</span> }
+        @if (traceId()) { <span data-testid="erp-select-trace">{{ 'common.state.traceId' | translate }}: {{ traceId() }}</span> }
       }
       <nz-table #table data-testid="erp-select-table" nzSize="small" [nzData]="rows()" [nzLoading]="loading()"
         [nzFrontPagination]="false" [nzTotal]="total()" [nzPageIndex]="page()" [nzPageSize]="pageSize()"

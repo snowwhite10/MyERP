@@ -36,6 +36,7 @@ src/frontend/src/app/
 - 語言檔：`src/frontend/public/i18n/{lang}/{scope}.json`（網站路徑 `/i18n/...`），`scope` = `common`、`layout`、`errors`（啟動時載入）、各模組 prefix（模組路由加 `canActivate: [i18nScopeGuard('<prefix>')]` 延遲載入）。檔案內容不含範圍名稱，由 `ScopedTranslateLoader` 放在 `{scope}` 節點下（ADR-007）。新增範圍時要在 `src/testing/i18n-fixtures.ts` 登記三種語言，`i18n-keys.spec.ts` 會檢查 key 是否一致。
 - Key 格式：`{scope}.{page/resource}.{item}`，小駝峰，例如 `sal.order.docNo`、`common.action.save`、`errors.SAL.ORDER.CREDIT_LIMIT_EXCEEDED`。
 - **所有**可見文字（標籤、按鈕、提示、表頭、空狀態、驗證訊息、圖表標題與圖例）使用 key，不得寫死；前端單元測試檢查三語 key 完全一致（REQ_NF423.3）。
+- 錯誤追蹤碼標籤一律用 `common.state.traceId`（Trace ID／追蹤碼／追踪码），格式 `{{ 'common.state.traceId' | translate }}: <traceId>`；不得寫死 `Trace ID:`（共用 `ApiErrorDisplay`、選擇視窗與各頁同）。
 - ng-zorro 元件語系（`NZ_I18N`）與日期格式同步切換；用戶選擇儲存於個人設定（後端）與 localStorage。
 - 匯出檔欄名依目前語言。
 

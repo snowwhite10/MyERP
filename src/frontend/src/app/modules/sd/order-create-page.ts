@@ -90,7 +90,7 @@ function blank(): OrderDraftForm {
               @case ('legacy') { <p>{{ 'sd.pricing.legacy' | translate }}</p> }
               @case ('duplicate') { <p class="error">{{ 'sd.pricing.duplicate' | translate: { ids: duplicateIds(line) } }}</p> }
               @case ('stale') { <p class="error">{{ 'sd.pricing.stale' | translate }}</p> }
-              @case ('failed') { <p class="error">{{ failedKey(line) | translate }}@if (failedTrace(line); as trace) { <span class="trace"> Trace ID: {{ trace }}</span> }</p> }
+              @case ('failed') { <p class="error">{{ failedKey(line) | translate }}@if (failedTrace(line); as trace) { <span class="trace"> {{ 'common.state.traceId' | translate }}: {{ trace }}</span> }</p> }
               @default { <p class="muted">{{ 'sd.pricing.none' | translate }}</p> }
             }
             @if (needsOverride(i)) { <p class="warning" [attr.data-testid]="'sd-order-override-needed-' + i">

@@ -101,7 +101,7 @@ No P1. Layout, dark-mode contrast and the three languages showed no overlap, tru
 |---|---|---|
 | P2 | Dates and amounts wrapped inside narrow cells ("2026-" / "06-01"), hard to read. | Fixed: `white-space: nowrap` for date/number cells; SD-PRULE-UI-101 asserts a single line box. |
 | P3 | Item/customer filter pickers use MD lists, so a pricing user without `MD.ITEM.VIEW` / `MD.CUSTOMER.VIEW` sees a permission error in the picker (the list itself stays readable). | Deferred to WU-SD-005b1b (pricing-scoped options shared with the Create form), ADR-161. |
-| P3 | Trace ID label prefix "Trace ID:" is not translated (same as the shared `ApiErrorDisplay`). | Left consistent with existing pages; candidate for the module QA round. |
+| P3 | Trace ID label prefix "Trace ID:" is not translated (same as the shared `ApiErrorDisplay`). | Fixed 2026-12-19 (WU-UI-TRACE-I18N): the shared `ApiErrorDisplay`, select dialog and SD/INV pages use `common.state.traceId` (`追蹤碼: …` in Chinese). |
 
 Checked and fine: success appears only after the server reply; the 409 message says "not deactivated" and the list is reloaded with the newer version; deactivated rows lose the button; empty and no-result text differ; no untranslated keys; dark mode has no contrast or alignment faults; no horizontal overflow at 768 px.
 

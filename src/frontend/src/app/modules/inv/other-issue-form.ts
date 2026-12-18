@@ -23,7 +23,7 @@ const blankLine = (): IssueLineDraft => ({ itemId: null, warehouseId: null, loca
     <section class="issue-form"><header><h1>{{ (id ? 'inv.issue.edit' : 'inv.issue.new') | translate }}</h1>
       <a routerLink="/inv/other-issues">{{ 'inv.issue.back' | translate }}</a></header>
       @if (error()) { <nz-alert nzType="error" nzShowIcon data-testid="inv-issue-error" [nzMessage]="error()! | translate"
-        [nzDescription]="errorTraceId() ? 'Trace ID: ' + errorTraceId() : null" /> }
+        [nzDescription]="errorTraceId() ? ('common.state.traceId' | translate) + ': ' + errorTraceId() : null" /> }
       <div class="head"><label>{{ 'inv.issue.date' | translate }} * <input nz-input type="date" name="businessDate" autocomplete="off" [(ngModel)]="draft.businessDate" (ngModelChange)="onDraftChanged()" required [attr.aria-invalid]="fieldError('date') ? 'true' : null" data-testid="inv-issue-date" />
         @if (fieldError('date')) { <span class="field-error" role="alert">{{ fieldError('date')! | translate }}</span> }</label>
         <label>{{ 'inv.issue.remark' | translate }} <input nz-input name="remark" autocomplete="off" [(ngModel)]="draft.remark" (ngModelChange)="onDraftChanged()" maxlength="500" data-testid="inv-issue-remark" /></label></div>

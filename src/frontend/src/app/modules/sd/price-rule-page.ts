@@ -82,7 +82,7 @@ function positiveId(value: string | null): number | null {
       @if (validation()) { <p class="error" role="alert" data-testid="sd-price-rule-validation">{{ validation()! | translate }}</p> }
       <div aria-live="polite" class="notice">
         @if (notice(); as shown) { <nz-alert [nzType]="shown.type" nzShowIcon data-testid="sd-price-rule-notice"
-          [nzMessage]="shown.key | translate: shown.params" [nzDescription]="shown.traceId ? 'Trace ID: ' + shown.traceId : null" /> }
+          [nzMessage]="shown.key | translate: shown.params" [nzDescription]="shown.traceId ? ('common.state.traceId' | translate) + ': ' + shown.traceId : null" /> }
       </div>
       @if (error()) { <erp-api-error-display [messageKey]="error()!" [traceId]="traceId()" data-testid="sd-price-rule-error" />
         @if (retryable()) { <button nz-button type="button" (click)="load()" data-testid="sd-price-rule-retry">{{ 'sd.priceRule.retry' | translate }}</button> } }

@@ -57,7 +57,7 @@ type Outcome =
               [nzMessage]="'sd.priceRuleForm.missing' | translate" /> }
             @case ('uncertain') { <nz-alert nzType="warning" nzShowIcon data-testid="sd-price-rule-form-uncertain"
               [nzMessage]="(editId ? 'sd.priceRuleForm.updateUnknown' : 'sd.priceRuleForm.createUnknown') | translate"
-              [nzDescription]="traceId() ? 'Trace ID: ' + traceId() : null" /> }
+              [nzDescription]="traceId() ? ('common.state.traceId' | translate) + ': ' + traceId() : null" /> }
           }
         }
       </div>

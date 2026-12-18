@@ -151,7 +151,7 @@ for (const { status, texts } of exportErrorCases) {
       await expect(page.getByTestId('sd-order-export')).toBeEnabled();
     }
     if (status === 500) await expect(error).toContainText('trace-export-500');
-    else await expect(error).not.toContainText('Trace ID');
+    else await expect(error).not.toContainText('追踪码');
     if (status === 400) await expect(error).toContainText('to: To must be on or after From.');
     expect(downloads).toBe(0);
     await capture(page, `${status}-light-zh-Hans`);

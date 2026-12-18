@@ -71,8 +71,8 @@ async function walkQuoteFailures(page: Page, state: { mode: QuoteMode; quotes: n
     const before = state.quotes;
     await page.getByTestId(requote).click();
     await expect(page.getByTestId(pricing)).toContainText(text, { timeout: 12_000 });
-    if (trace) await expect(page.getByTestId(pricing)).toContainText(`Trace ID: ${trace}`);
-    else await expect(page.getByTestId(pricing)).not.toContainText('Trace ID');
+    if (trace) await expect(page.getByTestId(pricing)).toContainText(`追蹤碼: ${trace}`);
+    else await expect(page.getByTestId(pricing)).not.toContainText('追蹤碼');
     expect(state.quotes).toBe(before + 1);
     // A failed quote never leaves a rule hint behind and always offers a retry.
     await expect(page.getByTestId(requote)).toBeEnabled();
@@ -175,7 +175,7 @@ test('SD-PRICE-QA-003 rule list 2.11: timeout, network and no permission each ha
   mode = 'denied';
   await page.getByTestId('sd-price-rule-retry').click();
   await expect(error).toContainText('權限');
-  await expect(error).not.toContainText('Trace ID');
+  await expect(error).not.toContainText('追蹤碼');
   await bothThemes(page, '2.11-qa-no-permission');
   expect(lists).toBe(3);
   await chooseLanguage(page, 'en'); await capture(page, '2.11-qa-no-permission-light-en');
