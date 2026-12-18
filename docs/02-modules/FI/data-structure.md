@@ -9,6 +9,8 @@ WU-FI-003c2 adds no table or migration. Interface 6.33 reads existing `ap_purcha
 | REQ_DS43.233 | 1.1 | ar_statement_manifest | This table stores one immutable, actor-bound, company-bound and customer- or supplier-bound (`partner_kind` Customer/Supplier, ADR-260) statement source capture with an inclusive date range, base currency, exact FI movement JSON, SHA-256, line count and expiry. | Developer | REQ_F4116.11.1, REQ_F4116.11.2, REQ_F4116.11.3 |
 | REQ_DS43.234 | 1.0 | fi_cash_book_line | This table stores the original fund identity and same-posting GL source, journal and cash-side line of a future cash or bank book movement. | Developer | REQ_F4116.12.1, REQ_F4116.12.2 |
 | REQ_DS43.244 | 1.0 | ar_report_manifest | This table stores one immutable, actor-scope-bound and company-bound FI detail report manifest (ADR-271): report kind (ArDetail/ApDetail/OtherIncomeExpense), the repeated binding (partner, as-of or from/through, kind filter, base currency, page size), cutoff sequence, content digest, ordered member IDs and full-set totals (manifest JSON), the complete report rows (report JSON), payload SHA-256, member count (0–10,000) and expiry. | Developer | REQ_F4116.19.1, REQ_F4116.19.2, REQ_F4116.19.3 |
+
+Change record (2026-12-18T18:00:45+08:00, WU-BI-001a16): REQ_DS43.242 and REQ_DS43.220 v1.0 → v1.1 add nullable category-label snapshots through `Finance_OtherSourceCategorySnapshot`. New Posted sources save the label; pre-migration rows remain null and are reported as incomplete, never filled from mutable MD data. Mapped account code/name already come from immutable `gl_journal_line` snapshots.
 | REQ_DS43.245 | 1.0 | ap_purchase_credit_doc | This table stores a company-scoped FI purchase credit Draft header, permanent document number, supplier, date, base currency, total, status, version, remark and soft-delete audit. | Developer | REQ_F4116.9.7 |
 | REQ_DS43.246 | 1.0 | ap_purchase_credit_doc_line | This table stores ordered FI purchase credit Draft allocations, with company-scoped foreign keys to the credit header and FI Posted payable. | Developer | REQ_F4116.9.7 |
 | REQ_DS43.247 | 1.0 | ap_purchase_credit_source | This table stores one immutable FI Posted purchase credit source per saved document, with its company, document version, supplier, business date, base currency, gross reduction, fingerprint and balanced GL journal link. | Developer | REQ_F4116.9.7 |
@@ -686,7 +688,7 @@ erDiagram
 
 | Requirement ID | Version | Table Name | Description | Author | Related REQ_F |
 |---|---|---|---|---|---|
-| REQ_DS43.242 | 1.0 | ar_other_collection_source | This table stores the permanent Posted source of an other collection: source key, version and fingerprint, GL journal, business date, income category, mapped income account and mapping version snapshot, bank/deposit reference, base currency and amount. | Developer | REQ_F4116.2.1, REQ_F4116.2.4, REQ_F4116.2.6 |
+| REQ_DS43.242 | 1.1 | ar_other_collection_source | This table stores the permanent Posted source of an other collection: source key, version and fingerprint, GL journal, business date, income category ID and saved label, mapped income account and mapping version snapshot, bank/deposit reference, base currency and amount. Earlier rows without a saved label remain nullable and fail a complete detail report read. | Developer | REQ_F4116.2.1, REQ_F4116.2.4, REQ_F4116.2.6, REQ_F4116.19.3 |
 | REQ_DS43.243 | 1.0 | gl_other_collection_account_map | This table stores each company's FI mapping from an MD income category to the MD income account credited by other collections; the row version is the mapping version. | Developer | REQ_F4116.2.4 |
 
 ```mermaid
@@ -737,7 +739,7 @@ erDiagram
 
 | Requirement ID | Version | Table Name | Description | Author | Related REQ_F |
 |---|---|---|---|---|---|
-| REQ_DS43.220 | 1.0 | ap_other_payment_source | This table stores the permanent Posted source of an other payment: source key, version and fingerprint, GL journal, business date, expense category, mapped expense account and mapping version snapshot, bank/withdrawal reference, base currency and amount. | Developer | REQ_F4116.4.1, REQ_F4116.4.4, REQ_F4116.4.6 |
+| REQ_DS43.220 | 1.1 | ap_other_payment_source | This table stores the permanent Posted source of an other payment: source key, version and fingerprint, GL journal, business date, expense category ID and saved label, mapped expense account and mapping version snapshot, bank/withdrawal reference, base currency and amount. Earlier rows without a saved label remain nullable and fail a complete detail report read. | Developer | REQ_F4116.4.1, REQ_F4116.4.4, REQ_F4116.4.6, REQ_F4116.19.3 |
 | REQ_DS43.221 | 1.0 | gl_other_payment_account_map | This table stores each company's FI mapping from an MD expense category to the MD expense account debited by other payments; the row version is the mapping version. | Developer | REQ_F4116.4.4 |
 
 ```mermaid

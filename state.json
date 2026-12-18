@@ -4,9 +4,9 @@
     "status":  "IN_PROGRESS",
     "phase":  "P1",
     "currentModule":  "BI",
-    "currentWorkUnit":  "WU-BI-001a16",
-    "lastCompletedWorkUnit":  "WU-BI-001a15c",
-    "nextAction":  "第一期衝刺：按 backlog 收窄表次序 5，在 feature/fi-purchase-payment-draft 做 WU-BI-001a16：將 FI 已過帳 OtherCollection／OtherPayment 來源接入其他收支明細的 Snapshot 只讀契約，核對來源、類別／科目快照、GL 及日期範圍，保持公司權限、穩定排序、空集與帳本不變。按 MASTER_PROMPT 第 14 節第一期規則不新增自動測試，驗後端 Debug 及前端 production 建置。FI_STMT_024 保持 deferred，後端全量未全綠不得合併 main。",
+    "currentWorkUnit":  "WU-BI-001a17",
+    "lastCompletedWorkUnit":  "WU-BI-001a16",
+    "nextAction":  "第一期衝刺：按 backlog 收窄表次序 5，在 feature/fi-purchase-payment-draft 做 WU-BI-001a17：把 FI 其他收支單次 Snapshot 接入持久 ar_report_manifest，補 FiReportManifestCodec 的 Other 序列化及完整性讀取，串 FiReportContinuationRules.ReadOtherIncomeExpense／ExportOtherIncomeExpense；續頁與匯出每次重驗公司、角色、FI.OTHER_REPORT.VIEW、篩選、到期，舊集合不受倒填影響。按第 14 節第一期規則不新增自動測試，驗後端 Debug、前端 production；FI-RPT-SQL-016～023 保持 TODO，FI_STMT_024 保持 deferred，後端全量未全綠不得合併 main。",
     "modules":  {
                     "SYS":  "DONE",
                     "MD":  "DONE",
@@ -428,7 +428,7 @@
                          {
                              "name":  "feature/fi-purchase-payment-draft",
                              "reason":  "第一期衝刺次序 5 的 FI 付款原子審批過帳與次序 6 的 BI/SD GROUP BY 修復已在 feature 分支；全量唯一失敗為 deferred FI_STMT_024，故尚未合併 main",
-                             "remaining":  "WU-BI-001a15c 已接入 AP 已過帳採購貸項；下一輪做次序 5 WU-BI-001a16 其他收支來源。WU-PUR-009 與 WU-INV-018 仍 BLOCKED、未打 tag；FI_STMT_024 維持 deferred，後端全量未全過不合併 main。",
+                             "remaining":  "WU-BI-001a16 已接入 FI 其他收支單次 Snapshot 來源；下一輪做次序 5 WU-BI-001a17 持久 manifest／續頁／匯出。WU-PUR-009 與 WU-INV-018 仍 BLOCKED、未打 tag；FI_STMT_024 維持 deferred，後端全量未全過不合併 main。",
                              "commit":  "41f67a9e"
                          },
                          {
@@ -442,5 +442,5 @@
                      "consecutiveRoundsWithoutIdea":  0
                  },
     "lastSuccessfulPush":  "2026-12-18T04:34:49+08:00",
-    "updatedAt":  "2026-12-18T04:34:49+08:00"
+    "updatedAt":  "2026-12-18T18:05:28+08:00"
 }
