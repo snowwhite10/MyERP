@@ -3,10 +3,10 @@
     "project":  "MyERP",
     "status":  "IN_PROGRESS",
     "phase":  "P1",
-    "currentModule":  "INV",
-    "currentWorkUnit":  "WU-INV-018",
-    "lastCompletedWorkUnit":  "WU-INV-018",
-    "nextAction":  "第一期衝刺：按 backlog 收窄表次序 7，下一項 WU-SD-QA（之後次序 8 WU-DOC-P1-MAP、次序 9 WU-DOC-P1-SRS）。WU-INV-018 重試已完成：真實 API E2E 80/80、預設埠 smoke 1/1，只剩 DocGen 0 Error 的 tag 條件；WU-PUR-009 的 FI_STMT_024 阻塞已於次序 6 修好，同樣只剩 DocGen。依 ADR-278，INV／PUR／SD tag 待 WU-DOC-P1-SRS 0 Error 後一次建立，期間如 INV／PUR／SD 代碼有改動，tag 前再跑一次真實 E2E。WU-SD-QA 按 backlog 限縮規則：沿用 tests/qa/SD/screenshots，只補未有截圖介面（例如 2.10）正常／錯誤英文亮暗圖；真實 API E2E 與 smoke 已於 2026-12-18T20:52 通過、SD 代碼未變可沿用，不必重跑；只修 P1／P2。真實 E2E 全套約 15 分鐘，背景執行時 timeout 須設 ≥ 1800000。第一期 §14 不新增測試。",
+    "currentModule":  "SD",
+    "currentWorkUnit":  "WU-SD-QA",
+    "lastCompletedWorkUnit":  "WU-SD-QA",
+    "nextAction":  "第一期衝刺：按 backlog 收窄表次序 8，下一項 WU-DOC-P1-MAP（之後次序 9 WU-DOC-P1-SRS）。次序 7 三項（WU-INV-018、WU-PUR-009、WU-SD-QA）都只剩 DocGen 0 Error 的 tag 條件，保持 BLOCKED；依 ADR-278，INV／PUR／SD tag 待 WU-DOC-P1-SRS 0 Error 後一次建立，期間如 INV／PUR／SD 代碼有改動，tag 前再跑一次真實 E2E。WU-DOC-P1-MAP 已於 11-27 完成初版，本次按同一規則刷新 reference-notes.md 第 5 節 BlueWhale 對照表：按實際 Controller／前端頁面更新 PUR／FI 收付款／BI／SD（含 2.10 Select Client 已截圖、REQ_IO_A2.10.1～3）狀態與需求 ID，現金銀行報表標為第二期。之後次序 9 要清的 DocGen Error：隔離無 DB 跑出 56 個，全在 FI／BI ui-spec（6.34、7.18、7.19、7.22 介面未定義；7.20／7.21／6.16 與 BlueWhale 保留名稱衝突；REQ_F 以範圍寫法如 REQ_F4117.1.2–4 引用）。第一期 §14 不新增測試。",
     "modules":  {
                     "SYS":  "DONE",
                     "MD":  "DONE",
@@ -134,7 +134,8 @@
                              "WU-INV-018":  1,
                              "WU-PUR-009":  1,
                              "WU-FI-OTHER-SNAPSHOT-BACKFILL":  0,
-                             "WU-P1-ORDER6-REGRESSION":  0
+                             "WU-P1-ORDER6-REGRESSION":  0,
+                             "WU-SD-QA":  1
                          },
     "blockedWorkUnits":  [
                              "WU-P0-015",
@@ -142,7 +143,8 @@
                              "WU-P0-016",
                              "WU-P0-E2E-FLAKE-MENU",
                              "WU-INV-018",
-                             "WU-PUR-009"
+                             "WU-PUR-009",
+                             "WU-SD-QA"
                          ],
     "deferredVerifications":  [
                                   {
@@ -417,5 +419,5 @@
                      "consecutiveRoundsWithoutIdea":  0
                  },
     "lastSuccessfulPush":  "2026-12-18T20:53:11+08:00",
-    "updatedAt":  "2026-12-18T20:52:07+08:00"
+    "updatedAt":  "2026-12-18T20:58:00+08:00"
 }
