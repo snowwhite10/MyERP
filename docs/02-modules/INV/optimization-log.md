@@ -1,5 +1,71 @@
 # INV 優化記錄
 
+## 第一期次序 6 合併前回歸：其他出庫中文驗證 key（2026-12-18T19:47:15+08:00）
+
+| 問題／檢查 | 原因 | 修改與證據 | 效果／待驗 |
+|---|---|---|---|
+| 前端全量 1715/1716，`i18n-keys.spec.ts` inv：en 比 zh-Hant 多 5 個 `issue.validation.*` | 547cbfdd 把其他出庫的 `validation`（估算單價文字）誤放在 zh-Hans／zh-Hant 的 `receipt` 區塊，形成重複 key；JSON 取後者，入庫正常，但中文其他出庫表單會顯示原始 key | 兩個中文檔把該行移回 `issue` 區塊 `invalid` 之後，每檔只改一行；i18n 規格 38/38 | 中文其他出庫驗證訊息恢復翻譯；只影響 feature 分支，main 未受影響 |
+
+## WU-INV-018 入庫 QA 型別檢查修復（2026-12-17T05:19:27+08:00）
+
+| 問題／檢查 | 原因 | 修改與證據 | 效果／待驗 |
+|---|---|---|---|
+| E2E 全域 `tsc --noEmit` 報 `Promise<Disposable>` 無法指派給 `Promise<void>` | 既有進出存模擬參照函式直接返回 Playwright `page.route()` 的新回傳型別，函式簽名仍宣告 `Promise<void>`；`HEAD` 已有相同程式行 | 改 `mockReferenceOptions` 為 `async` 並 `await page.route()`；同一 TypeScript 指令先紅後綠，沒有改路由或斷言 | E2E 型別檢查通過；本輪入庫定向 Playwright 1/1 含 production 建置，其他介面真實 SQL 同資料仍待收尾 |
+
+
+## WU-INV-018 進出存日期驗證 QA 檢查點（2026-12-17T04:41:28+08:00）
+
+| 問題／檢查 | 原因 | 修改與證據 | 效果／待驗 |
+|---|---|---|---|
+| 5.27 日期倒置只有頁首錯誤，錯誤欄位不明 | 前端僅設定全域 `errorKey`；篩選列原用底部對齊，增加欄旁訊息會讓日期欄錯位 | Playwright 亮暗 2 案先紅；加入截止日欄旁原因、`aria-invalid`／`aria-describedby`、首錯聚焦，篩選列改頂部對齊並保留欄位高度；全檔 14/14、修正後亮暗圖逐張目視 | 用戶可定位錯誤；本地驗證空表提示不再誤稱伺服器失敗。其他 INV 介面及真實同資料流程仍待 WU-INV-018 收尾 |
+
+## WU-INV-018 出庫清單網絡與明細 QA 檢查點（2026-12-16T23:29:54+08:00）
+
+| 問題／檢查 | 原因 | 修改與證據 | 效果／待驗 |
+|---|---|---|---|
+| 5.6 明細 500 後成功重試仍顯示舊錯誤 | `view()` 清除舊明細但未清除 `error`／`errorTraceId` | 開啟明細時清除兩者；既有 E2E 先紅後綠、整檔 6/6；亮暗 500 與網絡圖共四張逐張目視 | 成功明細不再與紅色警示矛盾；真實 API 同資料待驗 |
+| 5.6 網絡中斷提示 | 列表已有共用網絡錯誤與失敗空狀態，欠本頁畫面證據 | 既有 E2E 增加網絡中斷／恢復斷言及亮暗截圖 | 原功能足夠；提交／刪除錯誤待續查 |
+
+## WU-INV-018 出庫錯誤與唯讀 QA 檢查點（2026-12-16T19:14:18+08:00）
+
+| 問題／檢查 | 原因 | 修改與證據 | 效果／待驗 |
+|---|---|---|---|
+| 5.5／5.7 保存 500 缺 traceId | 表單僅記 `apiErrorKey`，丟掉伺服器 traceId | 保存錯誤另取 `apiErrorTraceId`，警示框描述顯示；修改草稿清除舊值；亮暗四圖目視，既有出庫 E2E 6/6 | 可向支援人員提供識別碼；真實 API 同資料待驗 |
+| Web Interface Guidelines 表單欄位屬性 | 現有文字／日期輸入沒有 `name` 與 `autocomplete` | 列為 `WU-INV-ISS-FORM-ATTR` P3，第一期不影響 B1／B2／B5 錯誤修正 | 第二期補齊；與 `ui-conventions.md` 無衝突 |
+
+## WU-INV-018 組裝表單 QA 檢查點（2026-12-16T04:16:16+08:00）
+
+| 問題／檢查 | 原因 | 修改與證據 | 效果／待驗 |
+|---|---|---|---|
+| 5.10／5.11 必填欄位引導 | `validAssemblyDraft` 只回傳布林值，表單只顯示總錯誤 | `INV-ASM-018` E2E 先因缺 required 標記紅燈；共用 `AssemblyForm` 加欄旁三語原因、必填標示、首錯焦點與捲動，未通過不發請求；建立／編輯 2/2、組裝整檔 15/15、前端全量 1716/1716、E2E typecheck 通過 | 5.10／5.11 亮暗四圖已逐張檢；原子保存無 POST／PUT，既有版本不變。其餘模組 QA 仍待完成 |
+| Web Interface Guidelines／UI conventions | 檢查表單標籤、錯誤位置、焦點、暗色及預設輸入行為 | 欄旁錯誤與 `role=alert`、數量與日期名稱、自動完成設定、亮暗對比均已檢；未見與 `ui-conventions.md` 衝突 | 本輪修改範圍無其他 P1／P2；既有 5.9–5.12 以外介面未因此視為已審 |
+| 5.13–5.14 既有圖逐張審查 | 新增拆卸單共用另一表單，與本次組裝表單修正無關 | 檢視正常、驗證、無權及 409 的亮暗 10 張；無權提示及 409 保留輸入可辨 | 發現 5.13 缺必填、欄旁原因與首錯焦點 P2，留同一 WU 下輪先修；累計 QA 91/164 |
+
+## WU-INV-018 組裝／拆卸 QA 檢查點（2026-12-16T00:19:49+08:00）
+
+| 問題／檢查 | 原因 | 修改與證據 | 效果／待驗 |
+|---|---|---|---|
+| 5.12 深色三語詳情只有原始 ID | `INV-DIS-012/015` 的 saved-references 模擬資料為空，截圖與正常顯示規格不一致 | 改用已存物料與倉庫名稱，增加 `PART · Part` 斷言；定向 Playwright 1/1 通過，重新打開三張圖確認 | 截圖已顯示 `KIT · Kit`、`PART · Part`、`WH · Main`；未改產品碼 |
+| 5.10 新增組裝單驗證引導 | 頁首只有總錯誤，日期與明細必填欄位無標記、欄旁原因或首錯焦點 | 逐張檢查 5.10 亮暗三語與驗證圖；Web Interface Guidelines 表單規則與 `ui-conventions.md` 均要求欄位旁錯誤 | P2 留在同一 WU，下一輪先寫失敗 E2E、修共用 5.10／5.11 表單並重新截圖 |
+| QA 圖片覆蓋率 | 既有圖片不可代替實際目視 | 本輪逐張檢視 5.9–5.12 的 50 張，其中 3 張先前已抽查；依清單 A–E 核對 422／409／500、空／無結果、亮暗三語與保留資料 | 累計 79/162；餘 83 張及 15 個未截圖介面，模組不結案 |
+
+## WU-INV-018 追溯 QA 檢查點（2026-12-16T00:12:17+08:00）
+
+| 問題／檢查 | 原因 | 修改與證據 | 效果／待驗 |
+|---|---|---|---|
+| 追溯列表、選項及明細 500 缺 traceId | 頁面只在 CSV 匯出錯誤設定追蹤碼，其餘請求只設定錯誤 key | `INV-RPT-016` E2E 先於列表 traceId 斷言紅燈；集中 `showRequestError`，讀取 `apiErrorTraceId`，查詢及開明細清除舊值 | 追溯規格 9/9、前端 1716/1716、E2E typecheck 通過；四張 500 亮暗圖已逐張檢，錯誤與 traceId 同時可見 |
+| 5.23 既有畫面逐張審查 | 25 個介面 QA 還缺截圖與逐張查核 | 依 UX 清單 A–E 開啟 5.23 原 20 張及新增 4 張，核對無資料／無結果／無權限、500／網絡、匯出上限／取消、亮暗三語；按最新 Web Interface Guidelines 檢查 `tracking-page.ts` 的語義、標籤、焦點、錯誤播報 | 此 24 張未見其餘 P1／P2；原 8 張加本輪 24 張共 32/162，另 15 個介面未截圖，模組仍不得結案 |
+
+
+## WU-INV-018 模組 QA 檢查點（2026-12-15T23:58:24+08:00）
+
+| 問題／檢查 | 原因 | 修改與證據 | 效果／待驗 |
+|---|---|---|---|
+| 進出存匯出中按鈕停用卻沒有原因 | `title` 只在零列時給值，匯出中為空；停用按鈕的 tooltip 也不可靠 | INV-RPT-015 Playwright 先因空 title、後因缺可見提示各紅；補三語可見原因、`aria-live` 及亮暗截圖，兩案綠燈 | 使用者知道先取消目前匯出；取消下載 0，畫面總列數 1 與模擬 API 相符 |
+| INV 模組邊界與前端基本規則抽查 | 模組收尾需要確認沒有明顯跨模組直接存取和禁用 API | 在 `MyERP.Modules.Inventory` 掃描禁用時間／SqlClient／跨模組 `DbSet`／原始 SQL 使用，無命中；前端 INV 掃描 `TODO`、`FIXME`、`console.error`、`transition: all`、無替代 focus 的 outline 移除及可點擊 `div/span`，無命中 | 屬靜態抽查，不代替全部代碼審查或架構測試 |
+| 模組 QA 與文件一致性尚不能結案 | 25 個介面只有 10 個有截圖；真實瀏覽器與 SQL 同資料聯查依賴既有受阻預設啟動；FI／BI 文件追溯造成全域 DocGen Error | 建立 `qa-report.md` 明列 15 個未覆蓋介面；INV 模擬 E2E 87/87、INV 整合／架構篩選 66/66；正式 migration 後隔離 DocGen 33 Error，均非 INV | `WU-INV-018` 保持進行中，不打 tag、不合併 main；下輪補畫面與真實路徑 |
+
+
 ## WU-INV-020d reader 契約檢查（2026-10-24T22:53:04+08:00）
 
 | 發現 | 原因 | 本輪處理 | 效果／待驗 |
@@ -647,3 +713,66 @@ DocGen.Tests 設計契約測試先紅後綠；INV-ASM-001～013、015～016 仍�
 | 以 `usp_inv_value_item` 的 `@cutoff_posted_at` 求原出庫成本不精確 | cutoff 含等於，同一時間戳的出庫本身及後續入庫也被計入 | 新 SP 以 (posted_at,id) 嚴格先於目標重播；不改原 SP 與其 migration | INV-SRET-005 同時間戳 100 元入庫不影響成本 3 |
 | 銷退先取物料估值鎖、再由 StockPostingService 取來源鎖，與一般過帳「來源→物料」順序不同 | 估值 SP 的 HOLDLOCK 讀取須在物料鎖內，避免與並發入庫形成循環等待 | 審查後保留：各來源鎖鍵不同，同一銷退的並發呼叫皆先物料後來源，不形成循環；已在 ADR-188 第 3 點說明 | 沿用既有並發測試；008a5 協調器真實並發驗收 |
 | 每個原出庫各呼叫一次 SP | 每個出庫的池狀態不同 | 以去重後原出庫 ID 升冪逐一計算（典型銷退行數少） | 若大量行同物料成本計算變慢，可改單次重播多目標（未見需要） |
+
+## WU-PUR-007c1 採購退貨出庫（2026-11-28，ADR-223）
+
+| 問題 | 原因 | 修改 | 效果 |
+|---|---|---|---|
+| 銷退與採購退貨各寫一套相同的形狀驗證與行號拒絕 | 兩個契約行型別不同 | 抽出 `ReturnShape` 投影與共用 `ValidateReturnShape`、`Refuse(IEnumerable<int>)`；銷退保留原錯誤欄位與訊息 | 一處維護；INV-SRET 與 INV-PRET 形狀測試同時守住 |
+| 退貨要求「原成本出庫」但帳本禁止 Out 帶成本 | `ck_inv_stock_movement_unit_cost` 與兩支估值 SP 均假設出庫不定價 | 不改帳本：出庫按平均離池，回傳原入庫成本供 PUR 保存 | 避免牽動估值 SP 與所有讀者，並防止池價值變負；差額處理留待 INV↔GL 估值（ADR-223） |
+| 批序號來源檢查的額外查詢 | 須讀原入庫追蹤明細 | 只在本次有追蹤行時以原入庫 ID 一次查詢 | 無追蹤退貨零額外 SQL |
+
+## 2026-11-30 WU-INV-NRSEED 示範單號規則（ADR-238）
+
+| 問題 | 原因 | 修改 | 效果 |
+|---|---|---|---|
+| 種子單據類型字串可能與服務取號字串漂移 | 手寫字串常數重複 | 提供者直接引用六個服務的 `DocumentType` 常數 | 改名時編譯期連動；測試仍以字面值斷言防止意外改值 |
+| 六類取號斷言重複 | 逐行 `Assert.Matches` | 以（類型, 前綴）表格迴圈 | 新增 INV 單據時只加一列 |
+
+## 2026-11-30 WU-INV-015b 跨模組過帳結案審查
+
+| 問題 | 原因 | 修改 | 效果 |
+|---|---|---|---|
+| INV-XMOD-005 的 PUR 側沒有真實 HTTP 驗收（SD 側已有 SD-DEL-HTTP-006） | 收貨核准測試都在服務層直接呼叫 `ApprovalWorkflowService` | 新增 `PurchaseReceiptApprovalHttpTests`，經真實 JWT、角色與 `/api/v1/sys/approvals` 端點驗收 | 匿名／無權／他公司、自批、駁回、重複決定、竄改與物料停用全部以 HTTP＋SQL 雙斷言；實作一次通過，無服務變更 |
+| 物料停用後核准是否被拒未有來源單據測試 | 015a 只驗 INV 缺追蹤／位置 | 同上測試停用物料後核准 | 確認 MD 守衛 `MD.ITEM.INACTIVE` 經 SYS 端點回 422 且 SYS 仍 Pending |
+| 兩個測試類各自複製 ApiFactory／登入／授權輔助方法 | 既有 HTTP 測試慣例（PurchaseOrderSubmitHttpTests） | 未抽共用（跨多檔重構超出本單元，風險高於收益） | 記錄為後續可選重構，不影響正確性 |
+
+## 2026-12-16T04:25:26+08:00 WU-INV-018 拆卸表單 QA 檢查點
+
+| 問題 | 原因 | 修改 | 效果 |
+|---|---|---|---|
+| 建立與編輯拆卸單保存失敗只有頁首總錯誤 | 表單只用 `validDisassemblyDraft` 判斷，不把缺欄與無效十進位映射回欄位 | 先補 INV-DIS-017 失敗 E2E，再加必填標示、欄旁三語原因、首錯聚焦及零寫入守衛 | 5.13／5.14 驗證畫面可指出日期、物料、倉庫、數量與權重；拆卸 E2E 20/20 |
+| 權重錯誤文字與移除按鈕擠在同一行 | 原權重 label 沒有欄位布局 | label 改為 grid 並重截亮暗畫面 | 錯誤與按鈕分行、暗色仍可讀 |
+# 2026-12-16 WU-INV-018：5.1 庫存查詢 QA 檢查點
+
+- 問題：篩選無結果和原本沒有庫存都顯示同一句；查詢 500 缺 traceId，失敗時舊資料仍在表格，可能誤認為本次結果；倒置日期的本地驗證被空表格誤標成「讀取失敗」。
+- 原因：`stock-query-page.ts` 只用單一 `empty` key，`errorKey` 沒有保留伺服器追蹤碼，請求與本地驗證共用錯誤狀態。
+- 修改：依已套用篩選與請求失敗分開空狀態，500 顯示 traceId、清除失敗表格；本地驗證不標記請求失敗。儲位停用加原因。Playwright 模擬三語亮暗及拒絕狀態，截圖逐張審查。
+- 效果：`INV-QRY-QA-001/002` 及既有 `INV-QRY-004` 回歸；真實 API 與 SQL 同資料驗收仍待 WU-INV-011c／預設埠 smoke。
+
+## 2026-12-16T04:50:41+08:00 WU-INV-018：其他入庫表單 QA 檢查點
+
+| 問題 | 原因 | 修改 | 效果 |
+|---|---|---|---|
+| 建立及編輯無效單據只顯示頁首訊息 | 表單只用 `validReceiptLine` 作整體布林驗證，沒有欄位錯誤狀態 | `INV-REC-017` 紅燈後加入日期、物料、倉庫、數量、單價的三語欄旁原因、必填標示與首錯焦點 | 模擬 E2E 入庫 9/9，無效建立／編輯零寫入，亮暗畫面可辨原因 |
+| 移除明細按鈕顯示 `×...` | 40px 格寬與 ng-zorro 預設內距使文字溢出 | 單獨收窄內距，保留完整可及名稱 | 九張新增截圖逐張檢視，按鈕顯示完整 `×` |
+
+## 2026-12-17T18:54:18+08:00 WU-INV-018：8 個原無圖介面 QA 檢查點
+
+| 問題 | 原因 | 修改 | 效果 |
+|---|---|---|---|
+| 轉倉、盤點、期初列表載入失敗後仍留舊列，500 無 traceId，空列表原因不明 | 三頁共用單一空狀態，錯誤只保存翻譯 key，失敗時未清舊列及詳情 | 分開空資料／篩選無結果／載入失敗，保存 API 錯誤資訊並清失敗資料，補可見篩選標籤 | 32 張新增英文亮暗正常／錯誤圖逐張目視；定向模擬 E2E 22/22、production 建置成功 |
+| 期初預覽尚未保存卻用成功色 | 預覽通知沿用保存成功的樣式 | 改用資訊色 | 期初既有 E2E 4/4、亮暗畫面訊息與實際狀態一致 |
+| 截圖情境的預期 500 觸發共用 API 5xx 守衛，英文切換的定位與語系不符 | 既有 Playwright 全域守衛要求明確列出預期 500；定位器在切換語系後沿用中文 | 僅在該情境登記精確的 500 路由，改用實際英文定位；未放寬一般 5xx 守衛或斷言 | 定向規格重新通過；產品缺陷與 QA 夾具錯誤分開記錄 |
+| 轉倉／期初明細移除按鈕在新增圖顯示 `×…` 截斷 | 既有明細欄寬與 ng-zorro 內距相擠 | 留 P3 backlog，第一期不改 | 第二期逐頁調整後重拍對應圖 |
+| API 500 後輸入倒置日期，頁首本地驗證可能帶上前次 traceId | 本地驗證覆蓋錯誤 key，但未清追蹤碼 | 2026-12-17T18:58:37+08:00：三頁的日期驗證及匯出前驗證清除舊追蹤碼；匯出新請求也先清追蹤碼 | 本地原因只顯示當次驗證資訊；待前端建置確認 |
+
+### 2026-12-18T21:35:57+08:00 WU-DOC-P1-SRS tag-gate integration deadlock
+
+The Friday full backend run passed Shared, DocGen and Architecture but OtherReceiptApiTests.ValuationEndpointEnforcesPermissionCompanyAndPostingCutoff failed while StockPostingService saved an inventory posting: SQL Server 1205 chose its transaction as deadlock victim. The full run was stopped after continued integration activity; no full-suite pass is claimed. A no-build isolated run of the same test passed 1/1 in 46 seconds. The isolated test is a valid symptom probe but not a deterministic red loop for the parallel-suite deadlock. Per diagnosing-bugs, no cause or product fix is asserted without that loop. Next attempt should capture SQL deadlock graph and competing test identity during parallel execution, then minimise the pair before changing lock order or fixture scheduling. No test was deleted or weakened.
+
+### 2026-12-18T23:26:18+08:00 WU-DOC-P1-SRS parallel SQL deadlock resolved
+
+The tag-gate backend suite reproduced SQL Server 1205 twice with `--max-threads 2`: `OtherReceiptApiTests.ValuationEndpointEnforcesPermissionCompanyAndPostingCutoff` and `TransferApiEnforcesPermissionsAndCompanyScope` failed during normal stock posting. The `system_health` deadlock graphs at 15:01:59Z and 15:02:04Z identified the competing command as `InventoryFlowReportBoundaryTests.BI_INV_FREEZE_002` seeding 100,000 rows. Its bulk insert held an X page lock on `inv_stock_movement` and waited for an S page lock on `inv_reference`; the ordinary posting held an IX page lock on `inv_reference` and waited for an IX page lock on `inv_stock_movement`. Distinct company IDs did not isolate page locks. No product transaction or inventory summary data was changed.
+
+The two-method `--filter-method` attempt with `|` selected zero tests, so it supplied no evidence. The full suite and two deadlock graphs were the red-capable feedback loop. Added an xUnit collection with `DisableParallelization = true` to the high-volume test class, preserving its seed and every assertion. Integration Debug build: 0 warnings and 0 errors. The original full suite then passed 4959/4959, including the 100,000-row test, in 16m12s. No debug instrumentation remains. This is a test scheduling fix for the observed cross-class page-lock cycle; it does not assert that other SQL deadlock patterns are impossible.

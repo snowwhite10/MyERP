@@ -23,6 +23,7 @@ public sealed record QuotationContext(QuotationRfqContext Rfq,
 public sealed class RfqsController(RfqQueryService queries, RfqDraftService drafts,
     QuotationQueryService quotations, QuotationMutationService quotationMutations,
     QuotationComparisonService comparisons, RfqAwardService awards,
+    RfqConversionService conversions,
     IInventorySelectionOptions itemOptions, ISupplierSelectionOptions supplierOptions,
     IQuotationSelectionOptions quotationOptions, IClock clock) : ControllerBase
 {
@@ -38,7 +39,8 @@ public sealed class RfqsController(RfqQueryService queries, RfqDraftService draf
         CancellationToken token)
     {
         var rfq = await queries.GetForQuoteAsync(id, token);
-        if (quoteDate == default && quoteDate.HasValue)
+        // default(DateOnly?) 是 null，必須比較已提供的值本身，才會拒絕 0001-01-01。
+        if (quoteDate is { } requested && requested == DateOnly.MinValue)
             throw new MyERP.Shared.Errors.RequestValidationException("quoteDate", "Quote date is required.");
         var options = await quotationOptions.GetAsync(quoteDate ?? DateOnly.FromDateTime(clock.LocalNow), token);
         return new QuotationContext(new QuotationRfqContext(rfq.Id, rfq.Status.ToString(),
@@ -89,6 +91,15 @@ public sealed class RfqsController(RfqQueryService queries, RfqDraftService draf
     [ProducesResponseType<RfqDetail>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
     public Task<RfqDetail> GetForEdit(long id, CancellationToken token) => queries.GetForEditAsync(id, token);
+    /// <summary>REQ_F4114.6.2：讀取目前詢價版本及不可變決標快照，限比價可見範圍。</summary>
+    [HttpGet("{id:long}/award-context")]
+    [RequirePermission(PurchasingPermissions.RfqCompare)]
+    [ProducesResponseType<RfqAwardContext>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    public Task<RfqAwardContext> GetAwardContext(long id, CancellationToken token) =>
+        queries.GetAwardContextAsync(id, token);
     /// <summary>REQ_F4114.6.2：按詢價版本逐行決標，保存當日價格、稅率、匯率及理由快照。</summary>
     [HttpPost("{id:long}/awards")]
     [RequirePermission(PurchasingPermissions.RfqAward)]
@@ -102,6 +113,20 @@ public sealed class RfqsController(RfqQueryService queries, RfqDraftService draf
     public async Task<ActionResult<RfqAwardResult>> Award(long id, [FromBody] RfqAwardInput input,
         CancellationToken token) => StatusCode(StatusCodes.Status201Created,
             await awards.AwardAsync(id, input, token));
+
+    /// <summary>REQ_F4114.6.3：將指定決標行原子轉為一張採購單草稿。</summary>
+    [HttpPost("{id:long}/orders")]
+    [RequirePermission(PurchasingPermissions.RfqConvert)]
+    [ProducesResponseType<RfqConversionResult>(StatusCodes.Status201Created)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status422UnprocessableEntity)]
+    public async Task<ActionResult<RfqConversionResult>> Convert(long id,
+        [FromBody] RfqConversionInput input, CancellationToken token) =>
+        StatusCode(StatusCodes.Status201Created, await conversions.ConvertAsync(id, input, token));
 
     /// <summary>逐行按本位幣含稅成本排序；缺率、撤回及過期保留明確不可比原因。</summary>
     [HttpGet("{id:long}/comparison")]

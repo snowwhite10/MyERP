@@ -1,65 +1,418 @@
 {
-    "schemaVersion": 1,
-    "project": "MyERP",
-    "status": "IN_PROGRESS",
-    "phase": "P1",
-    "currentModule": "SD",
-    "currentWorkUnit": "WU-P0-E2E-FLAKE-MENU",
-    "lastCompletedWorkUnit": "WU-P0-FE-TIMEOUT-LEAK",
-    "nextAction": "續做 P2 WU-P0-E2E-FLAKE-MENU（累計 2 次診斷未重現，勿標 DONE）：先讀 docs/02-modules/SYS/optimization-log.md 2026-11-25 最後兩條及 logs/e2e-menu-capture-loop.txt、e2e-menu-full5.txt。原 locator.click() 與 toBeHidden() 已保留；失敗快照含 htmlLang、darkMode、optionSelected、triggerExpanded、overlayCount、animations。用 diagnosing-bugs 建立可穩定變紅且命中選單仍可見的原症狀重現，抓 Playwright trace；若語言／主題未切換，查點擊事件或 DOM 重建，若已切換而選單仍開，查 ng-zorro 關閉事件／動畫。證明根因後先紅後綠修共用 fixture，重跑全量。另有 P2 WU-P0-E2E-FLAKE-EXPORT 獨立待辦；WU-SD-QA 仍依賴 BLOCKED 的 P0-016；具名 stash 人手變更勿納入產品提交。",
-    "modules": {
-        "SYS": "DONE",
-        "MD": "DONE",
-        "INV": "IN_PROGRESS",
-        "PUR": "IN_PROGRESS",
-        "SD": "IN_PROGRESS",
-        "FI": "IN_PROGRESS",
-        "CO": "IN_PROGRESS",
-        "BI": "IN_PROGRESS",
-        "PP": "IN_PROGRESS",
-        "QM": "IN_PROGRESS",
-        "PM": "IN_PROGRESS",
-        "CRM": "IN_PROGRESS",
-        "HR": "IN_PROGRESS",
-        "PS": "IN_PROGRESS",
-        "SCM": "IN_PROGRESS"
-    },
-    "idCounters": {
-        "REQ_DS43": 210,
-        "ADR": 199,
-        "nextSrsModuleNo": 17
-    },
-    "workUnitAttempts": {
-        "WU-SD-001": 3,
-        "WU-P0-015": 3,
-        "WU-PUR-005e3": 3,
-        "WU-PUR-005e4": 3,
-        "WU-PUR-005f2a2": 3,
-        "WU-PUR-005f3e": 3,
-        "WU-PUR-006a": 3,
-        "WU-P0-016": 3,
-        "WU-SD-002a": 3,
-        "WU-FI-001a": 3,
-        "WU-FI-001d": 3,
-        "WU-FI-004a2k": 3,
-        "WU-SD-003a": 3,
-        "WU-P0-E2E-FLAKE-MENU": 2
-    },
-    "blockedWorkUnits": [
-        "WU-P0-015",
-        "WU-PUR-005e3",
-        "WU-PUR-005e4",
-        "WU-PUR-005f2a2",
-        "WU-PUR-005f3e",
-        "WU-PUR-006a",
-        "WU-SD-001",
-        "WU-P0-016"
-    ],
-    "openBranches": [],
-    "ideation": {
-        "rounds": 0,
-        "consecutiveRoundsWithoutIdea": 0
-    },
-    "lastSuccessfulPush": "2026-11-25T20:13:29+08:00",
-    "updatedAt": "2026-11-25T20:13:29+08:00"
+    "schemaVersion":  1,
+    "project":  "MyERP",
+    "status":  "IN_PROGRESS",
+    "phase":  "P1",
+    "currentModule":  "SD",
+    "currentWorkUnit":  "WU-SD-001",
+    "lastCompletedWorkUnit":  "WU-SD-001",
+    "nextAction":  "第一期衝刺：收窄表次序 1–9 與緩衝項 WU-P0-015／016 已完成；WU-SD-001 於 2026-12-18T23:45 重試解除 BLOCKED（真實 SQL 選項＋受權 HTTP 5/5）。下一項：處理唯一剩餘的 BLOCKED 項 WU-P0-E2E-FLAKE-MENU（P2）：按 diagnosing-bugs 診斷模擬 E2E 4 workers 下 `pickDropdownItem` 點語言選單項目後 `toBeHidden()` 逾時的根因（見 backlog 第 121 行與 blocked.md），只修共用 fixture、不得放寬斷言；重現需全量或高並行定向重跑（純模擬 E2E，不需 SQL），結束前須還原被重寫的既有截圖。",
+    "modules":  {
+                    "SYS":  "DONE",
+                    "MD":  "DONE",
+                    "INV":  "DONE",
+                    "PUR":  "DONE",
+                    "SD":  "DONE",
+                    "FI":  "IN_PROGRESS",
+                    "CO":  "IN_PROGRESS",
+                    "BI":  "IN_PROGRESS",
+                    "PP":  "IN_PROGRESS",
+                    "QM":  "IN_PROGRESS",
+                    "PM":  "IN_PROGRESS",
+                    "CRM":  "IN_PROGRESS",
+                    "HR":  "IN_PROGRESS",
+                    "PS":  "IN_PROGRESS",
+                    "SCM":  "IN_PROGRESS"
+                },
+    "idCounters":  {
+                       "REQ_DS43":  248,
+                       "ADR":  278,
+                       "nextSrsModuleNo":  17
+                   },
+    "workUnitAttempts":  {
+                             "WU-FI-006c3":  0,
+                             "WU-FI-006c4":  0,
+                             "WU-FI-006c5a":  0,
+                             "WU-SD-001":  3,
+                             "WU-P0-015":  3,
+                             "WU-PUR-005e3":  3,
+                             "WU-PUR-005e4":  0,
+                             "WU-PUR-006a":  0,
+                             "WU-PUR-006b1":  0,
+                             "WU-P0-016":  3,
+                             "WU-SD-002a":  3,
+                             "WU-FI-001a":  3,
+                             "WU-FI-001d":  3,
+                             "WU-FI-004a2k":  3,
+                             "WU-SD-003a":  3,
+                             "WU-P0-E2E-FLAKE-MENU":  3,
+                             "WU-PUR-006b2":  0,
+                             "WU-PUR-006b3":  0,
+                             "WU-PUR-006c1":  0,
+                             "WU-PUR-006c2":  0,
+                             "WU-PUR-006e1":  0,
+                             "WU-PUR-006e4":  0,
+                             "WU-PUR-006f1":  0,
+                             "WU-PUR-006f2a":  0,
+                             "WU-PUR-006f2b":  0,
+                             "WU-PUR-006f3":  0,
+                             "WU-PUR-007a10":  0,
+                             "WU-PUR-007c1":  0,
+                             "WU-PUR-007c2":  0,
+                             "WU-PUR-007c3":  0,
+                             "WU-PUR-007c4":  0,
+                             "WU-PUR-007c5":  0,
+                             "WU-PUR-007a11":  0,
+                             "WU-PUR-007e1":  0,
+                             "WU-PUR-007e2":  0,
+                             "WU-PUR-007e3a":  0,
+                             "WU-PUR-007e3b":  0,
+                             "WU-PUR-007e4":  0,
+                             "WU-PUR-007e5a":  0,
+                             "WU-PUR-007e5b":  0,
+                             "WU-PUR-007e6a":  0,
+                             "WU-PUR-007e7a":  0,
+                             "WU-PUR-007e7b":  0,
+                             "WU-PUR-007e6b":  0,
+                             "WU-PUR-008c2a":  0,
+                             "WU-PUR-008c2b":  0,
+                             "WU-PUR-SAVE-UNKNOWN-PO":  0,
+                             "WU-PUR-008c2c":  0,
+                             "WU-PUR-005f3e2":  0,
+                             "WU-PUR-PO-ROW-SYNC":  0,
+                             "WU-INV-NRSEED":  0,
+                             "WU-FI-003b":  0,
+                             "WU-INV-015b":  0,
+                             "WU-FI-003c1":  0,
+                             "WU-FI-003c2":  0,
+                             "WU-BI-002a1":  0,
+                             "WU-BI-002a2":  0,
+                             "WU-BI-002a3":  0,
+                             "WU-BI-002a4":  0,
+                             "WU-BI-002a5a":  0,
+                             "WU-BI-002a5b":  0,
+                             "WU-BI-002a5c":  0,
+                             "WU-BI-002a5d1":  0,
+                             "WU-BI-002a5d2":  0,
+                             "WU-BI-002a5d3":  0,
+                             "WU-BI-002b1":  0,
+                             "WU-BI-002c1":  0,
+                             "WU-BI-002c7a":  0,
+                             "WU-BI-002c7b":  0,
+                             "WU-BI-002c7c":  0,
+                             "WU-BI-002c2":  0,
+                             "WU-BI-003a1":  0,
+                             "WU-BI-002a4p1":  0,
+                             "WU-P0-E2E-FLAKE-ERRCOLOR":  1,
+                             "WU-FI-006a4a":  0,
+                             "WU-FI-006b1":  0,
+                             "WU-FI-006b2":  0,
+                             "WU-FI-007a2":  0,
+                             "WU-FI-007a3":  0,
+                             "WU-FI-007c1":  0,
+                             "WU-FI-007c5":  0,
+                             "WU-FI-008c7":  0,
+                             "WU-P0-INVALID-FOCUS":  0,
+                             "WU-P0-ALERT-LIGHT":  0,
+                             "WU-FI-009b2":  0,
+                             "WU-FI-009b4":  0,
+                             "WU-BI-002b2":  0,
+                             "WU-BI-002b3":  0,
+                             "WU-BI-002c4":  0,
+                             "WU-BI-002c5":  0,
+                             "WU-BI-002c6a":  0,
+                             "WU-BI-002c6b":  0,
+                             "WU-BI-002c6c":  0,
+                             "WU-BI-002c7e1":  0,
+                             "WU-BI-002c7e2":  0,
+                             "WU-BI-001a14":  0,
+                             "WU-BI-001a15":  0,
+                             "WU-FI-003e1":  0,
+                             "WU-FI-003e2":  0,
+                             "WU-FI-003e3b":  0,
+                             "WU-BI-SD-GROUPBY-P1":  0,
+                             "WU-INV-018":  1,
+                             "WU-PUR-009":  1,
+                             "WU-FI-OTHER-SNAPSHOT-BACKFILL":  0,
+                             "WU-P1-ORDER6-REGRESSION":  0,
+                             "WU-SD-QA":  1,
+                             "WU-DOC-P1-SRS":  1
+                         },
+    "blockedWorkUnits":  [
+                             "WU-P0-E2E-FLAKE-MENU"
+                         ],
+    "deferredVerifications":  [
+                                  {
+                                      "workUnit":  "WU-FI-009a2",
+                                      "reason":  "2026-12-04 FI-STMT-009 缺失 manifestId 離線 owner 測試啟動約一分鐘無建置或測試輸出，已中止並撤回未驗證草稿；未取得紅燈或產品修復。",
+                                      "commands":  [
+                                                       "dotnet test --project tests/backend.unit/MyERP.ArchitectureTests/MyERP.ArchitectureTests.csproj --filter-method \u0027*FI_STMT_009_MissingSavedManifestReturnsConflictAfterGrantAndCustomerWithoutSaving*\u0027 --max-threads 2"
+                                                   ],
+                                      "remaining":  "FI 模組收尾或人手指定且建置穩定時，依 test-plan 重建可替換 manifest reader 的 owner 離線案例：有效公司授權、可見客戶、正數但不存在 ID 應回 409 FI.STATEMENT.MANIFEST_INVALID，無保存或新擷取。測試稿與未驗證 seam 已撤回，不得單獨挑驗。",
+                                      "branch":  "main",
+                                      "deferredAt":  "2026-12-04T22:08:54+08:00"
+                                  },
+                                  {
+                                      "workUnit":  "WU-FI-009a2",
+                                      "reason":  "2026-12-04 FI-STMT-006 非 hex digest／到期溢位定向離線測試執行約一分鐘無建置或測試輸出，已中止並撤回未驗證草稿；未取得紅燈或產品修復。",
+                                      "commands":  [
+                                                       "dotnet test --project tests/backend.unit/MyERP.ArchitectureTests/MyERP.ArchitectureTests.csproj --filter-class \u0027*FiStatementManifestCodecTests*\u0027 --max-threads 2"
+                                                   ],
+                                      "remaining":  "FI 模組收尾或人手指定且建置穩定時，按 test-plan 重建兩個獨立紅燈案：64 字非十六進位 actorScopeDigest 與 DateTimeOffset.MaxValue capturedAt；皆要求 InvalidOperationException，修 codec 後跑定向與正常回歸。測試稿已撤回，不得單獨挑驗。",
+                                      "branch":  "main",
+                                      "deferredAt":  "2026-12-04T22:03:44+08:00"
+                                  },
+                                  {
+                                      "workUnit":  "WU-FI-009a2",
+                                      "reason":  "2026-12-04 FI-STMT-006 Create null 擷取輸入定向離線測試啟動後約一分鐘無建置或測試輸出，已中止並撤回測試稿；未取得紅燈或產品修復。",
+                                      "commands":  [
+                                                       "dotnet test --project tests/backend.unit/MyERP.ArchitectureTests/MyERP.ArchitectureTests.csproj --filter-method \u0027*FI_STMT_006_CreateRejectsMissingCaptureInputsWithNamedFailure*\u0027 --max-threads 2"
+                                                   ],
+                                      "remaining":  "FI 模組收尾或人手指定且建置穩定時，按 test-plan 重建 null actorScopeDigest 與 null verifiedMovements 兩案紅燈測試；各自要求 InvalidOperationException，再修 codec 並定向驗證。測試稿已撤回，不得單獨挑驗。",
+                                      "branch":  "main",
+                                      "deferredAt":  "2026-12-04T18:12:15+08:00"
+                                  },
+                                  {
+                                      "workUnit":  "WU-FI-009a2",
+                                      "reason":  "2026-12-04 GET 權限矩陣離線測試啟動後逾一分鐘沒有任何建置或測試輸出，已中止並撤回未驗證測試稿；未宣稱 PASS。",
+                                      "commands":  [
+                                                       "dotnet test --project tests/backend.unit/MyERP.ArchitectureTests/MyERP.ArchitectureTests.csproj --filter-class \u0027*FiCustomerStatementOwnerBoundaryTests*\u0027 --max-threads 2"
+                                                   ],
+                                      "remaining":  "FI 模組收尾或人手指定且本機可穩定建置時，按 test-plan 的 FI-STMT-012/017 GET 權限矩陣重建測試，覆蓋零／跨公司、零 actor、缺 grant、Branch／Department／Self scope 優先 403，及 GET 授權依賴故障不偽裝為業務錯誤。測試稿已撤回，不得單獨挑驗。",
+                                      "branch":  "main",
+                                      "deferredAt":  "2026-12-04T18:02:31+08:00"
+                                  },
+                                  {
+                                      "workUnit":  "WU-FI-009a2",
+                                      "reason":  "2026-12-04 FI-STMT-019 有效已存 manifest 極大正頁碼離線測試啟動後無建置結果，可用實體記憶體約 1.10 GiB；已中止並撤回測試稿，不宣稱 PASS。",
+                                      "commands":  [
+                                                       "dotnet test --project tests/backend.unit/MyERP.ArchitectureTests/MyERP.ArchitectureTests.csproj --filter-method \u0027*FI_STMT_019_SavedManifestExtremePositivePageIsEmptyWithoutChangingTotals*\u0027 --max-threads 2"
+                                                   ],
+                                      "remaining":  "FI 模組收尾或人手指定且資源穩定時，先加入 test-plan 所述兩行已驗 manifest 的極大正頁碼離線案例，再跑定向測試；驗空頁、總筆數、期初／期末及 manifest 原行不變。此測試稿已撤回，不得單獨挑為下一輪工作單元。",
+                                      "branch":  "main",
+                                      "deferredAt":  "2026-12-04T17:56:57+08:00"
+                                  },
+                                  {
+                                      "workUnit":  "WU-FI-009a2",
+                                      "reason":  "2026-12-04 FI-STMT-019 十五表摘要測試草稿兩次離線編譯未完成；第二次可用實體記憶體曾降至 2.056 GiB，已撤回草稿。唯一 SQL 守衛 PASS 5.330／5.336／5.322 GiB，未跑真實 SQL。",
+                                      "commands":  [
+                                                       "dotnet test --project tests/backend.unit/MyERP.ArchitectureTests/MyERP.ArchitectureTests.csproj --filter-method \u0027*FI_STMT_019*\u0027"
+                                                   ],
+                                      "remaining":  "在 FI 模組收尾或人手指定且資源穩定時重建 FI-STMT-019 真實 HTTP 測試：成功及拒絕已存頁 GET 前後逐表比較公司範圍行數與完整欄位摘要，涵蓋 FI、GL、workflow、audit 十五表；先確保測試專案可編譯。不得單獨挑驗。",
+                                      "branch":  "main",
+                                      "deferredAt":  "2026-12-04T17:26:36+08:00"
+                                  },
+                                  {
+                                      "workUnit":  "WU-FI-009a2",
+                                      "reason":  "2026-12-04 唯一 SQL 記憶體守衛 PASS（4.372／4.370／4.368 GiB）；FI-STMT-006 日期 HTTP 定向測試啟動後可用實體記憶體降至 1.707 GiB，依資源規則中止，撤回未驗證測試稿；無 HTTP 結果。",
+                                      "commands":  [
+                                                       "dotnet test --project tests/backend.integration/MyERP.IntegrationTests/MyERP.IntegrationTests.csproj --filter-method \u0027*FI_STMT_006_HTTP_MissingAndMalformedDatesReturnFieldErrorsWithoutSavingManifest*\u0027 --max-threads 2"
+                                                   ],
+                                      "remaining":  "FI 模組收尾或人手指定時重建八案：POST JSON 與 GET query 各驗缺失／畸形 from、through 回 400 且 errors 指明欄位，manifest 無新增；先寫測試再按資源守衛補驗。此 filter 的測試稿已撤回，補驗前須重新加入。不得單獨挑為下一輪工作單元。",
+                                      "branch":  "main",
+                                      "deferredAt":  "2026-12-04T17:20:58+08:00"
+                                  },
+                                  {
+                                      "workUnit":  "WU-FI-009a2",
+                                      "reason":  "2026-12-04 唯一 SQL 記憶體守衛 PASS（4.153／4.146／4.151 GiB）；FI-STMT-008 Posted 來源固定重讀真實 HTTP 測試啟動後可用實體記憶體降至 0.881 GiB，依資源規則中止。IntegrationTests 離線建置 0 警告／錯誤；測試未取得 SQL 結果。",
+                                      "commands":  [
+                                                       "dotnet test --project tests/backend.integration/MyERP.IntegrationTests/MyERP.IntegrationTests.csproj --filter-method \u0027*FI_STMT_008_HTTP_PostedSourceRemainsFixedAcrossReadsAndScopeChanges*\u0027 --max-threads 2"
+                                                   ],
+                                      "remaining":  "FI 模組收尾或人手指定時按資源規則補驗真實 Posted 發票先後擷取、舊頁不變、角色變更 409、scope 縮窄 403、manifest 無額外寫入；不得單獨選為下一輪工作單元。",
+                                      "branch":  "main",
+                                      "deferredAt":  "2026-12-04T17:03:51+08:00"
+                                  },
+                                  {
+                                      "workUnit":  "WU-FI-PSRC-URL",
+                                      "reason":  "2026-12-03 SQL 記憶體守衛唯一一次 PASS（3.239／3.204／3.347 GiB）；模擬 E2E 全量 842 案執行期間可用實體記憶體降至 2.251 GiB，依資源規則中止。6.33 定向模擬 E2E 5/5、前端全量 1484/1484、最終定向單元 11/11、E2E typecheck、DocGen 22/22 及隔離一致性 0 Error 通過。",
+                                      "commands":  [
+                                                       "\u0026 ./tools/scripts/Invoke-Frontend.ps1 tests/e2e npx playwright test"
+                                                   ],
+                                      "remaining":  "FI 模組收尾或人手指定時按資源規則補跑模擬 E2E 全量；不得單獨選為下一輪工作單元。",
+                                      "branch":  "main",
+                                      "deferredAt":  "2026-12-03T16:28:05+08:00"
+                                  },
+                                  {
+                                      "workUnit":  "WU-FI-SRC-URL",
+                                      "reason":  "2026-12-03 Runner 預檢最低 0.786 GiB，低於 2.5 GiB；FI 6.31 URL 同步已通過前端全量 1481/1481、定向模擬 E2E 1/1、E2E typecheck、DocGen 22/22 與 production 建置。本輪未跑 SQL 守衛、真實 SQL／HTTP、後端或 E2E 全量。",
+                                      "commands":  [
+                                                       "\u0026 ./tools/scripts/Invoke-Frontend.ps1 tests/e2e npx playwright test"
+                                                   ],
+                                      "remaining":  "FI 模組收尾或人手指定時按資源規則補跑模擬 E2E 全量；本項不得單獨選為下一輪工作單元。",
+                                      "branch":  "main",
+                                      "deferredAt":  "2026-12-03T15:52:07+08:00"
+                                  },
+                                  {
+                                      "workUnit":  "WU-P0-CSV-CELL",
+                                      "reason":  "2026-12-03 Runner 預檢最低 1.329 GiB，低於 2.5 GiB；共用 CSV 重構已以 Shared 412/412、Architecture 2436/2436 離線驗證。本輪未執行 SQL 守衛、真實 SQL／HTTP 或後端全量。",
+                                      "commands":  [
+                                                       "dotnet test --project tests/backend.integration/MyERP.IntegrationTests/MyERP.IntegrationTests.csproj --filter-class \u0027*SalesOrderExportHttpTests*\u0027 --max-threads 2",
+                                                       "dotnet test --project tests/backend.integration/MyERP.IntegrationTests/MyERP.IntegrationTests.csproj --filter-method \u0027*PurchaseInvoiceListAndDetailExposeSavedLinesAndDecisionHistory*\u0027 --max-threads 2",
+                                                       "dotnet test --solution src/backend/MyERP.sln -c Debug --max-threads 2"
+                                                   ],
+                                      "remaining":  "相關模組收尾或人手指定時先跑一次記憶體守衛；PASS 後核對 SD 訂單與 PUR 發票真實 HTTP CSV 的 BOM、CRLF、公式防護、列數及回應串流，確認測試 filter 類名後執行後端全量。此項不得單獨選為下一輪工作單元。",
+                                      "branch":  "main",
+                                      "commit":  "2e145faf",
+                                      "deferredAt":  "2026-12-03T11:54:47+08:00"
+                                  },
+                                  {
+                                      "workUnit":  "WU-P0-CLOCK-PRECISION",
+                                      "reason":  "2026-12-03 Runner 預檢最低 1.621 GiB，低於 2.5 GiB；正式 SystemClock.LocalNow 已統一向下取整至 datetime2(6) 精度，Shared 單元 398/398 通過。本輪未執行 SQL 守衛、真實 SQL／HTTP 或後端全量。",
+                                      "commands":  [
+                                                       "dotnet test --solution src/backend/MyERP.sln -c Debug --max-threads 2",
+                                                       "dotnet test --project tests/backend.integration/MyERP.IntegrationTests/MyERP.IntegrationTests.csproj --filter-method \u0027*PUR_POST_109*\u0027 --max-threads 2"
+                                                   ],
+                                      "remaining":  "相關模組收尾或人手指定時先跑一次記憶體守衛；PASS 後以 100ns 尾數的 IClock 夾具驗首次過帳回應與 SQL datetime2(6) 重讀一致，覆蓋 SD／INV／PUR 代表路徑；再跑後端全量。先檢查既有測試 filter 名稱，避免假綠。此項不得單獨選為下一輪工作單元。",
+                                      "branch":  "main",
+                                      "deferredAt":  "2026-12-03T11:47:41+08:00"
+                                  },
+                                  {
+                                      "workUnit":  "WU-BI-002a4p2c",
+                                      "reason":  "2026-12-03 Runner 預檢最低 0.987 GiB，低於 2.5 GiB；本輪未執行 SQL 守衛或 SQL／HTTP／後端全量測試。上一輪留下的三視圖 SQL 分頁、十萬行讀取與 HTTP 測試已整理；Sales 與 IntegrationTests 專案離線編譯 0 警告／錯誤。",
+                                      "commands":  [
+                                                       "dotnet test --project tests/backend.integration/MyERP.IntegrationTests/MyERP.IntegrationTests.csproj --filter-method \u0027*BI_SD_PERF_019*|*BI_SD_PERF_021*|*BI_SD_PERF_022*|*BI_SD_PERF_023*|*BI_SD_FREEZE_014*\u0027 --max-threads 2",
+                                                       "dotnet test --solution src/backend/MyERP.sln -c Debug --max-threads 2"
+                                                   ],
+                                      "remaining":  "2026-12-18T20:17:23+08:00 已補驗：記憶體守衛 PASS 後，後端全量 4959/4959（含 BI_SD_PERF_019／021／022／023、BI_SD_FREEZE_014）。只剩 DocGen 一致性，留第一期次序 9 一併處理。BI 模組收尾或人手指定時先跑一次記憶體守衛；PASS 後驗大小寫幣別分組、同 sourceSetToken 的三視圖獨立 nextToken、直接數字頁與舊 JSON 相容、十萬行端到端記憶體／耗時、跨公司／角色／scope、倒填後舊 token，跑後端全量及 DocGen 一致性。真實 SQL 通過後才結清 p2c。",
+                                      "branch":  "main",
+                                      "commit":  "b242c2cb",
+                                      "deferredAt":  "2026-12-03T11:42:01+08:00"
+                                  },
+                                  {
+                                      "workUnit":  "WU-BI-003a1",
+                                      "reason":  "2026-12-02 唯一 SQL 記憶體守衛 PASS（4.740／4.733／4.746 GiB）；定向真實 SQL 11/11、Debug 建置 0 警告／錯誤，DocGen／Shared／Architecture 全通過。後端全量整合測試期間可用實體記憶體降至 2.458 GiB，依資源規則停止。",
+                                      "commands":  [
+                                                       "dotnet test --solution src/backend/MyERP.sln -c Debug --no-build --max-threads 2",
+                                                       "dotnet ef database update -p src/backend/MyERP.Migrations -s src/backend/MyERP.Api"
+                                                   ],
+                                      "remaining":  "BI 模組收尾或人手指定時先跑一次守衛；PASS 後驗正式 myerp migration、帶舊 approved_at 資料的回填及 Down／Up、後端全量與 DocGen 一致性。不得單獨選為下一輪工作單元；通過後才結清 003a1。",
+                                      "branch":  "main",
+                                      "deferredAt":  "2026-12-02T16:06:34+08:00"
+                                  },
+                                  {
+                                      "workUnit":  "WU-BI-002c3",
+                                      "reason":  "2026-12-02 唯一 SQL 記憶體守衛 PASS（5.329／5.330／5.318 GiB）；定向真實 SQL／HTTP 測試啟動後可用實體記憶體降至 2.199 GiB，依資源規則停止。Debug 建置 0 警告／錯誤，Architecture 2427/2427 通過；BI 路由、雙權限、測試與文件已寫。",
+                                      "commands":  [
+                                                       "dotnet test --project tests/backend.integration/MyERP.IntegrationTests/MyERP.IntegrationTests.csproj --filter-method \u0027*BI_SD_FACADE_001*\u0027 --max-threads 2",
+                                                       "dotnet test --solution src/backend/MyERP.sln -c Debug --max-threads 2"
+                                                   ],
+                                      "remaining":  "BI 模組收尾或人手指定時先跑一次守衛；PASS 後驗真實 SQL／HTTP 的雙權限、固定跨頁、篩選及 scope，跑後端全量與 Swagger route。不得單獨選為下一輪工作單元；通過後才結清 002c3。",
+                                      "branch":  "main",
+                                      "deferredAt":  "2026-12-02T15:43:10+08:00"
+                                  },
+                                  {
+                                      "workUnit":  "WU-BI-002c2",
+                                      "reason":  "2026-12-02 唯一 SQL 記憶體守衛 PASS（4.785／4.777／4.766 GiB）；三視圖 BI facade 真實 SQL／受權 HTTP 1/1 通過，Shared／DocGen／Architecture 全通過。後端全量整合測試期間可用記憶體降至 2.320 GiB，依資源規則停止。",
+                                      "commands":  [
+                                                       "dotnet test --solution src/backend/MyERP.sln -c Debug --max-threads 2"
+                                                   ],
+                                      "remaining":  "BI 模組收尾或人手指定時先跑一次守衛；PASS 後補驗後端全量、Swagger route 與正式 myerp migration／DocGen 一致性。本項不得單獨選為下一輪工作單元；通過後才結清 002c2。",
+                                      "branch":  "main",
+                                      "deferredAt":  "2026-12-02T15:35:29+08:00"
+                                  },
+                                  {
+                                      "workUnit":  "WU-BI-002c1",
+                                      "reason":  "2026-12-01 唯一 SQL 記憶體守衛 PASS（3.744／3.667／3.675 GiB）；BI 受權 HTTP 真實 SQL 定向 1/1 先紅後綠、Debug 建置 0 警告、Architecture 2427/2427、DocGen 22/22。定向完成後可用記憶體降至 1.877 GiB，依資源規則不啟動全量。",
+                                      "commands":  [
+                                                       "dotnet test --solution src/backend/MyERP.sln -c Debug --max-threads 2",
+                                                       "dotnet test --project tests/backend.integration/MyERP.IntegrationTests/MyERP.IntegrationTests.csproj --filter-method \u0027*BI_PUR_FACADE_001*\u0027 --max-threads 2"
+                                                   ],
+                                      "remaining":  "BI 模組收尾或人手指定時先跑一次守衛；PASS 後執行後端全量，核對 BI route Swagger 文件、正式 myerp migration 狀態與 DocGen 一致性。此項不得單獨選為下一輪工作單元；通過後才將 002c1 結清。",
+                                      "branch":  "main",
+                                      "deferredAt":  "2026-12-01T10:53:39+08:00"
+                                  },
+                                  {
+                                      "workUnit":  "WU-BI-002a5d3",
+                                      "reason":  "2026-12-01 SQL 記憶體守衛 4.546／4.552／4.739 GiB PASS；核心真實 HTTP 先紅後綠 1/1、Debug 建置 0 警告。但後端全量執行中可用記憶體降至 2.022 GiB，依資源不足規則停止；其後新增的四來源、跨視圖、actor／範圍、過期／SHA 斷言未跑完。",
+                                      "commands":  [
+                                                       "dotnet test --project tests/backend.integration/MyERP.IntegrationTests/MyERP.IntegrationTests.csproj --filter-method \u0027*BI_SD_FREEZE_014*|*BI_SD_MOVE_002*\u0027 --max-threads 2",
+                                                       "dotnet test --solution src/backend/MyERP.sln -c Debug --max-threads 2"
+                                                   ],
+                                      "remaining":  "BI 模組收尾或人手指定時先跑一次記憶體守衛；PASS 後執行新增定向真實 SQL／受權 HTTP，修復可能的 400／409／SHA 斷言問題，再跑後端全量與 docs 一致性檢查。此項不得單獨選為下一輪工作單元；通過後才將 backlog 的 002a5d3 結清。",
+                                      "branch":  "main",
+                                      "commit":  "2963b769",
+                                      "deferredAt":  "2026-12-01T10:22:04+08:00"
+                                  },
+                                  {
+                                      "workUnit":  "WU-FI-005c3b2",
+                                      "reason":  "2026-11-27 唯一記憶體守衛 DEFER：1.944／1.891／1.881 GiB，低於 2.5 GiB。FI-COLL-REAL-005 已寫並通過定向 TypeScript 編譯；真實 API／SQL 和畫面截圖未執行。",
+                                      "commands":  [
+                                                       "\u0026 ./tools/scripts/Invoke-RealApiE2E.ps1 -Specs specs/real-api-finance-collection.spec.ts",
+                                                       "\u0026 ./tools/scripts/Invoke-Frontend.ps1 tests/e2e npm run typecheck"
+                                                   ],
+                                      "remaining":  "FI 模組收尾或人手指定時先跑一次記憶體守衛；PASS 後實跑 FI-COLL-REAL-001～005、確認核銷發票來源與 Draft／Pending／Posted 畫面及 SQL 餘額、檢視截圖並修復；全域 E2E typecheck 的四個既有錯誤另列範圍處理。此項不得單獨選為下一輪工作單元。",
+                                      "branch":  "main",
+                                      "commit":  "7ae2df63",
+                                      "deferredAt":  "2026-11-27T14:50:32+08:00"
+                                  },
+                                  {
+                                      "workUnit":  "WU-FI-006a1",
+                                      "reason":  "2026-11-27 唯一記憶體守衛 DEFER：0.904／0.795／0.876 GiB，低於 2.5 GiB。付款 Draft schema 與 migration 已產生，架構測試先紅後綠 1/1；真實 SQL 未執行。",
+                                      "commands":  [
+                                                       "dotnet test --project tests/backend.integration/MyERP.IntegrationTests/MyERP.IntegrationTests.csproj --filter-method \u0027*PaymentDraftHasCompanyScopedNumberAndLiveBankReference*\u0027 --max-threads 2",
+                                                       "dotnet test --solution src/backend/MyERP.sln -c Debug --max-threads 2",
+                                                       "dotnet ef database update -p src/backend/MyERP.Migrations -s src/backend/MyERP.Api"
+                                                   ],
+                                      "remaining":  "FI 模組收尾或人手指定時先跑一次記憶體守衛；PASS 後驗真實 SQL 表／索引／CHECK 與資料變更拒絕、帶資料 migration Down／Up、全量後端，並核對正式 myerp migration。此項不得單獨選為下一輪工作單元。",
+                                      "branch":  "main",
+                                      "deferredAt":  "2026-11-27T14:43:04+08:00"
+                                  },
+                                  {
+                                      "workUnit":  "WU-FI-006a",
+                                      "reason":  "2026-11-27 守衛起始 PASS，但後端全量整合測試執行時可用實體記憶體降至 1.289 GiB；停止全量以免造成 SQL 逾時。已完成資料結構定向真實 SQL 1/1、架構 5/5。",
+                                      "commands":  [
+                                                       "dotnet test --project tests/backend.integration/MyERP.IntegrationTests/MyERP.IntegrationTests.csproj --filter-method \u0027*FinancePaymentFoundationTests*\u0027 --max-threads 2",
+                                                       "dotnet test --solution src/backend/MyERP.sln -c Debug --max-threads 2",
+                                                       "dotnet ef database update -p src/backend/MyERP.Migrations -s src/backend/MyERP.Api"
+                                                   ],
+                                      "remaining":  "在 FI 模組完成或人手指定時先跑一次記憶體守衛；PASS 後補擴充後的 SQL CHECK／trigger 測試、完整後端全量及 migration Down／Up，並核對正式 myerp migration。此項不得單獨選為下一輪工作單元。",
+                                      "branch":  "main",
+                                      "commit":  "55b07bf6",
+                                      "deferredAt":  "2026-11-27T14:34:48+08:00"
+                                  },
+                                  {
+                                      "workUnit":  "WU-P0-E2E-FLAKE-EXPORT",
+                                      "reason":  "2026-12-03 SQL 守衛唯一一次 PASS 4.039／4.036／4.044 GiB；後端全量整合測試期間可用實體記憶體降至 2.426 GiB，依資源規則停止。模擬 E2E 全量 774 通過／66 略過、前端單元 1478/1478，DocGen／Shared／Architecture 通過。",
+                                      "commands":  [
+                                                       "dotnet test --solution src/backend/MyERP.sln -c Debug --max-threads 2"
+                                                   ],
+                                      "remaining":  "相關模組收尾或人手指定時先跑一次記憶體守衛；PASS 後補後端全量。此項不得單獨選為下一輪工作單元。",
+                                      "branch":  "main",
+                                      "deferredAt":  "2026-12-03T12:41:35+08:00",
+                                      "commit":  "783b16d8"
+                                  },
+                                  {
+                                      "workUnit":  "WU-PUR-INV-UX-P3b",
+                                      "reason":  "2026-12-03 唯一 SQL 記憶體守衛 PASS（3.847／3.823／3.831 GiB）；模擬 E2E 全量啟動後可用實體記憶體降至 2.411 GiB，依資源規則中止。定向 E2E 1/1、前端全量 1487/1487、定向單元 9/9、E2E typecheck、production 建置、DocGen 22/22 通過。",
+                                      "commands":  [
+                                                       "\u0026 ./tools/scripts/Invoke-Frontend.ps1 tests/e2e npx playwright test"
+                                                   ],
+                                      "remaining":  "PUR 模組收尾或人手指定時按資源規則補跑模擬 E2E 全量；不得單獨選為下一輪工作單元。",
+                                      "branch":  "main",
+                                      "deferredAt":  "2026-12-03T16:41:33+08:00"
+                                  },
+                                  {
+                                      "workUnit":  "WU-FI-009a2",
+                                      "reason":  "2026-12-04 FI-STMT-009 null movement 定向離線測試啟動逾一分鐘沒有任何建置或測試輸出，已中止並撤回測試稿；未宣稱 PASS 或產品修復。",
+                                      "commands":  [
+                                                       "dotnet test --project tests/backend.unit/MyERP.ArchitectureTests/MyERP.ArchitectureTests.csproj --filter-method \u0027*FI_STMT_009_ValidHashWithNullMovementFailsAsIncomplete*\u0027 --max-threads 2"
+                                                   ],
+                                      "remaining":  "在 FI 模組收尾或人手指定且建置穩定時按 test-plan 重建 null movement／null scope digest 的紅燈測試，修 codec/store 錯誤分類並驗證；此測試稿已撤回，不得單獨挑驗。",
+                                      "branch":  "main",
+                                      "deferredAt":  "2026-12-04T18:07:31+08:00"
+                                  }
+                              ],
+    "openBranches":  [
+                         {
+                             "name":  "feature/p0-e2e-menu-click",
+                             "reason":  "WU-P0-E2E-FLAKE-MENU 修正已通過模擬 E2E，但後端全量整合測試未通過，禁止合併 main",
+                             "remaining":  "隔離排查 2 個 SQL 逾時及 OtherReceiptApiTests 回應缺欄位；前後端全量、migration 與 E2E 全通過後合併並刪分支"
+                         }
+                     ],
+    "ideation":  {
+                     "rounds":  0,
+                     "consecutiveRoundsWithoutIdea":  0
+                 },
+    "lastSuccessfulPush":  "2026-12-18T23:46:13+08:00",
+    "updatedAt":  "2026-12-18T23:45:24+08:00"
 }

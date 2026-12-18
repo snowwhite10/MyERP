@@ -233,7 +233,7 @@ public static class OtherIncomeExpenseRules
         static OtherIncomeExpenseError? LengthError(string? value, int max) =>
             value is not null && value.Length > max ? OtherIncomeExpenseError.OutOfRange : null;
 
-        var byId = new Dictionary<long, OtherIncomeExpenseSourceRecord>();
+        var byId = new Dictionary<(OtherIncomeExpenseKind Kind, long Id), OtherIncomeExpenseSourceRecord>();
         var unique = new List<OtherIncomeExpenseSourceRecord>();
         var replayed = 0;
         for (var i = 0; i < (sources?.Count ?? 0); i++)
@@ -247,7 +247,7 @@ public static class OtherIncomeExpenseRules
             }
 
             if (s.SourceId <= 0) Fail("sourceId", OtherIncomeExpenseError.Required);
-            else if (byId.TryGetValue(s.SourceId, out var earlier))
+            else if (byId.TryGetValue((s.Kind, s.SourceId), out var earlier))
             {
                 // An identical replay adds no line (BR-FI-130); a different payload under one ID is a corrupt set.
                 if (earlier == s) replayed++;
@@ -279,7 +279,7 @@ public static class OtherIncomeExpenseRules
 
             if (s.SourceId > 0)
             {
-                byId[s.SourceId] = s;
+                byId[(s.Kind, s.SourceId)] = s;
                 unique.Add(s);
             }
         }

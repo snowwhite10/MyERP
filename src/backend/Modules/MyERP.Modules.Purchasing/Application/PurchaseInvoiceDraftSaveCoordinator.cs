@@ -33,18 +33,43 @@ public static class PurchaseInvoiceDraftSaveCoordinator
     public static async Task<long> SaveAsync(PurchaseInvoiceDraftSnapshot snapshot,
         long? invoiceId, int? expectedVersion, long provisionalId,
         IPurchaseInvoiceDraftSaveSession session, CancellationToken cancellationToken = default)
+        => await SaveCoreAsync(invoiceId, expectedVersion, provisionalId, session,
+            locked => snapshot, cancellationToken);
+
+    /// <summary>Assemble the HTTP command only after the authority rows are locked in this transaction.</summary>
+    public static Task<long> SaveAsync(PurchaseInvoiceDraftHttpIntent command,
+        IPurchaseInvoiceDraftSaveSession session, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(command);
+        return SaveCoreAsync(command.InvoiceId, command.ExpectedVersion, 1, session,
+            locked => PurchaseInvoiceDraftAssembly.Create(command, locked.Order,
+                locked.Receipts, locked.Prices), cancellationToken);
+    }
+
+    private static async Task<long> SaveCoreAsync(long? invoiceId, int? expectedVersion,
+        long provisionalId, IPurchaseInvoiceDraftSaveSession session,
+        Func<PurchaseInvoiceDraftSaveLockedState, PurchaseInvoiceDraftSnapshot> assemble,
+        CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(session);
         try
         {
             await session.BeginAsync(cancellationToken);
             var locked = await session.ReadLockedAsync(cancellationToken);
+            if (invoiceId.HasValue && locked.Saved is null)
+                throw new NotFoundException("PUR.INVOICE.NOT_FOUND", "Purchase invoice", invoiceId.Value);
+            var snapshot = assemble(locked);
             var intent = invoiceId.HasValue
                 ? PurchaseInvoiceDraftSaveIntent.CreateRevision(snapshot, locked.Saved,
                     expectedVersion ?? 0, locked.Order, locked.Receipts, locked.Prices, locked.Owners)
                 : PurchaseInvoiceDraftSaveIntent.Create(snapshot, null,
                     locked.Order, locked.Receipts, locked.Prices, locked.Owners);
-            var plan = intent.PlanDraftEntities(invoiceId ?? provisionalId, locked.Claims);
+            // A new SQL IDENTITY is not known yet. Its offline plan still needs a
+            // positive key that cannot be mistaken for an existing claim owner.
+            var planningId = invoiceId ?? (locked.Claims.Count == 0
+                ? provisionalId
+                : Math.Max(provisionalId, checked(locked.Claims.Max(x => x.InvoiceId) + 1)));
+            var plan = intent.PlanDraftEntities(planningId, locked.Claims);
             session.Prepare(plan, locked.TrackedSaved, locked.TrackedSavedLines);
             var changedRows = await session.SaveChangesAsync(cancellationToken);
             if (changedRows <= 0)

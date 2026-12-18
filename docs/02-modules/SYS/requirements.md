@@ -39,9 +39,11 @@ REQ_F4118.20–22 已全部通過驗收：API `/api/v1/sys/companies|branches|de
 |---|---|---|---|---|
 | REQ_F4111.1.2 | 1.2 | System should allow user to change password. | Developer | 已登入用戶須提供目前密碼與符合政策、不同於舊密碼的新密碼；目前密碼錯誤計入五次鎖定，並寫 `LOGIN_FAILED` 安全稽核（原因 `CURRENT_PASSWORD_INVALID`，不含密碼）。成功後重設到期日、寫不含密碼的安全稽核、撤銷先前簽發的全部 Refresh Token，回傳目前工作階段的新 Token，前端立即替換 Session。密碼到期不能登入時，登入頁提供入口，以帳號、舊密碼與一次性 Captcha 修改並登入；帳密錯誤維持相同 401。失敗後清空密碼並重新載入 Captcha。 |
 | REQ_F4111.1.4 | 1.0 | System should enable user to view the homepage. | Developer | 登入後首頁顯示帳號、目前公司與個人操作入口；業務圖表在 BI 完成前明確標為示範資料，不作真實業務指標。未登入導向登入頁。 |
-| REQ_F4111.1.5 | 1.0 | System should allow user to save language and theme preferences. | Developer | 用戶可在個人設定頁選三種語言及亮／暗／跟隨系統主題；變更後即時保存於此瀏覽器，重新整理仍保留。localStorage 不可用時沿用記憶體退路；此階段不宣稱跨裝置同步。 |
+| REQ_F4111.1.5 | 1.1 | System should allow user to save language and theme preferences. | Developer | 用戶可在個人設定頁選三種語言及亮／暗／跟隨系統主題；變更後即時保存於此瀏覽器，重新整理仍保留。localStorage 不可用時沿用記憶體退路；此階段不宣稱跨裝置同步。768 px 平板英文頂列仍須讓公司、語言、主題及本人操作入口可見且可操作，整頁不得橫向捲動；圖示入口有三語名稱與提示。 |
 
 2026-10-11：後端 API 與整合測試已完成（SYS-AUTH-018～022，ADR-029）。WU-SYS-011b 將 REQ_F4111.1.2 增至 1.1，補上介面工作階段替換、登入頁到期入口及失敗處理；新增首頁與本機偏好需求。介面追溯見 ui-spec.md 1.2–1.4，測試見 SYS-AUTH-023～025。
+
+2026-12-03T12:03:36+08:00：WU-P0-HEADER-EN-768 將 REQ_F4111.1.5 增至 1.1，補 768 px 英文平板頂列可用性驗收；介面規則見 ui-spec，測試見 SYS-LAYOUT-768-001。
 
 ## 用戶身分與密碼安全（WU-SYS-002）
 
@@ -90,7 +92,7 @@ REQ_F4118.20–22 已全部通過驗收：API `/api/v1/sys/companies|branches|de
 | REQ_F4118.25.2 | 1.0 | System should allow authorized users to create a role with permissions and a data scope. | Developer | 需 `SYS.ROLE.CREATE`；代碼 1–50 字元 ASCII 英文、數字、`-`、`_`，保存為大寫，全系統唯一（含已刪除），重複回 409 `SYS.ROLE.DUPLICATE_CODE`；權限代碼不分大小寫輸入，必須在權限目錄內，否則 400；資料範圍為 Self／Department／Branch／Company。 |
 | REQ_F4118.25.3 | 1.0 | System should allow authorized users to edit or deactivate a role. | Developer | 需 `SYS.ROLE.EDIT`；帶 `version`，不符回 409，且權限集合不變（同一交易）；停用角色立即不再授予權限。角色是全系統定義：操作者在角色已指派的每間公司都必須全權，否則 403 `SYS.AUTHORITY.FULL_ACCESS_REQUIRED`（ADR-033）。 |
 | REQ_F4118.25.4 | 1.0 | System should allow authorized users to delete an unused role. | Developer | 需 `SYS.ROLE.DELETE`；仍有用戶使用回 422 `SYS.ROLE.IN_USE`；軟刪除，代碼不可重用。 |
-| REQ_F4118.25.5 | 1.0 | System should enforce permission codes on every API with the backend as the authority. | Developer | 每個 API 動作標註 `模組.資源.動作` 權限（ArchitectureTests 檢查）；未登入 401；缺權限或沒有公司上下文 403 `COMMON.PERMISSION.DENIED`；已登入請求的 `X-Company-Id` 不可存取（未授權、用戶公司關聯停用、公司停用）一律 403 `COMMON.COMPANY.ACCESS_DENIED`。 |
+| REQ_F4118.25.5 | 1.1 | System should enforce permission codes on every API with the backend as the authority. | Developer | 每個 API 動作標註 `模組.資源.動作` 權限（ArchitectureTests 檢查）；未登入 401；缺權限或沒有公司上下文 403 `COMMON.PERMISSION.DENIED`；已登入請求的 `X-Company-Id` 不可存取（未授權、用戶公司關聯停用、公司停用）一律 403 `COMMON.COMPANY.ACCESS_DENIED`。池化 SQL 連線上的一般授權查詢在沒有外層交易時須使用 READ COMMITTED，不得繼承前一筆已結束的 Serializable 交易；明確開啟的 Serializable 業務交易仍保持其指定隔離等級。 |
 | REQ_F4118.25.6 | 1.1 | System should allow authorized users to grant a user access to a company with roles, organization and default company. | Developer | 需 `SYS.USER.EDIT`；公司必須啟用；分店／部門必須屬於該公司且啟用；角色必須存在且啟用；角色整組取代；每位用戶最多一間預設公司（設定新預設會取消舊預設）。用戶不存在或不屬於目前公司回 404 `SYS.USER.NOT_FOUND`；目標公司不是操作者獲授權的公司回 404 `SYS.COMPANY.NOT_FOUND`；不可停用自己的公司授權（422 `SYS.USER.SELF_DEACTIVATION`）（ADR-017）。操作者在目標公司亦須有 `SYS.USER.EDIT`（否則 403 `COMMON.PERMISSION.DENIED`）；新增或移除的角色須在操作者權限之內（全權角色只限全權操作者；一般角色的每個權限操作者都有且範圍不窄於角色），否則 403 `SYS.ROLE.BEYOND_AUTHORITY`；不可變更自己的角色（422 `SYS.USER.SELF_ROLE_CHANGE`），角色不變時可改組織與預設公司（ADR-032）。 |
 | REQ_F4118.25.7 | 1.0 | System should resolve the user's effective permissions and data scope per company and hide unauthorized UI. | Developer | 同一權限取各啟用角色最寬的資料範圍；全權角色視為全部權限、全公司範圍；分店／部門範圍但用戶無對應歸屬時退回本人。`GET /api/v1/sys/auth/authorization` 回傳可存取公司（預設在前）與目前公司權限；前端 `*erpHasPermission`、`permissionGuard` 與選單依此隱藏，切換公司重新載入；本機記住的公司不可存取時改用預設公司。 |
 | REQ_F4118.25.8 | 1.0 | System should allow authorized users to view a user's company access, organization and roles. | Developer | 需 `SYS.USER.VIEW`；用戶須屬於目前公司，否則 404；只列出操作者獲授權公司的指派（公司代碼／名稱、分店、部門、預設、啟用、角色 ID），依公司代碼排序（ADR-017）。 |
@@ -98,6 +100,8 @@ REQ_F4118.20–22 已全部通過驗收：API `/api/v1/sys/companies|branches|de
 2026-10-10：後端模型、migration、授權管線、角色／權限目錄／用戶公司授權 API、目前授權 API 與 7 個整合測試完成；前端 PermissionService、`*erpHasPermission`、`permissionGuard`、選單過濾與 3 個 E2E 完成（ADR-014）。角色維護頁面與用戶權限頁（BlueWhale User Permission Edit Interface）待後續工作單元。
 
 2026-10-11（WU-SYS-015）：授權指派加上範圍檢查，並新增指派查詢 API REQ_F4118.25.8（ADR-017）。完成角色維護頁（介面 8.64）與用戶權限對話框（介面 8.65），均支援三語，並有前端單元測試與 E2E。
+
+2026-12-07（WU-SYS-AUTH-ISOLATION）：REQ_F4118.25.5 升至 1.1，補足一般授權讀取的 SQL 連線隔離驗收條件；見 ADR-250 與 SYS-PERM-033。
 
 ## 安全中介層（WU-SYS-005）
 
@@ -158,6 +162,8 @@ REQ_F4118.20–22 已全部通過驗收：API `/api/v1/sys/companies|branches|de
 
 ## 單號規則（WU-SYS-008）
 
+變更記錄（2026-12-03T16:04:55+08:00）：REQ_F4118.28.5 由 1.0 升至 1.1，補明同鍵序列化與異公司首次取號互不阻擋的驗收條件（WU-SYS-NUMSEQ-LOCK、ADR-247）。
+
 | Sub-function No. | Sub-function |
 |---|---|
 | 8.28 | Document Number Rule |
@@ -168,7 +174,7 @@ REQ_F4118.20–22 已全部通過驗收：API `/api/v1/sys/companies|branches|de
 | REQ_F4118.28.2 | 1.0 | System should allow user to create a document number rule with prefix, date format, sequence length and reset period. | Developer | 需 `SYS.NUMBER_RULE.CREATE`。單據類型 `{PREFIX}.{DOCUMENT}`（保存為大寫，最多 50 字）在公司內唯一（重複 409 `SYS.NUMBER_RULE.DUPLICATE_TYPE`，不同公司可相同）；前綴 0–10 個英數字、`-`、`_`（保存為大寫）；日期格式 None／Year／YearMonth／YearMonthDay／ShortYearMonth／ShortYearMonthDay；流水號長度 3–10；重設週期 Never／Yearly／Monthly／Daily，且必須包含在日期格式內（否則 400 `resetPeriod`）。 |
 | REQ_F4118.28.3 | 1.0 | System should allow user to edit or deactivate a document number rule without breaking issued numbers. | Developer | 需 `SYS.NUMBER_RULE.EDIT`，帶 `version`（不符 409）。已發出單號的規則：日期格式與重設週期不可改、流水號長度不可縮短（422 `SYS.NUMBER_RULE.IN_USE`）；名稱、前綴、加長流水號、啟用狀態可改。沒有刪除，以停用代替。規則修改寫稽核記錄。 |
 | REQ_F4118.28.4 | 1.0 | System should allow user to preview the next document number for a business date. | Developer | `GET /api/v1/sys/number-rules/{id}/preview?date=yyyy-MM-dd`（預設今天）需 `SYS.NUMBER_RULE.VIEW`，回傳該日期的下一個單號，不佔用流水號。 |
-| REQ_F4118.28.5 | 1.0 | System should generate unique, gap-free document numbers for every module under concurrency. | Developer | 各模組經 `INumberGenerator.NextAsync(單據類型, 單據日期)` 取號：單號 = 前綴 + 單據日期格式化 + 補零流水號；流水號按公司、規則、重設週期（依單據日期）分開計數。100 次並行取號沒有重號、沒有跳號；在單據交易內取號而交易回滾時號碼退回。規則不存在回 422 `SYS.NUMBER_RULE.NOT_CONFIGURED`、停用回 422 `SYS.NUMBER_RULE.INACTIVE`、流水號用盡回 422 `SYS.NUMBER_RULE.SEQUENCE_EXHAUSTED`、沒有公司上下文回 403（ADR-021）。 |
+| REQ_F4118.28.5 | 1.1 | System should generate unique, gap-free document numbers for every module under concurrency. | Developer | 各模組經 `INumberGenerator.NextAsync(單據類型, 單據日期)` 取號：單號 = 前綴 + 單據日期格式化 + 補零流水號；流水號按公司、規則、重設週期（依單據日期）分開計數。100 次並行取號沒有重號、沒有跳號；在單據交易內取號而交易回滾時號碼退回。同鍵取號必須等待首交易完成，異公司首次取號不可被另一公司未提交序號列阻擋（SYS-NUM-LOCK-001～003，ADR-247）。規則不存在回 422 `SYS.NUMBER_RULE.NOT_CONFIGURED`、停用回 422 `SYS.NUMBER_RULE.INACTIVE`、流水號用盡回 422 `SYS.NUMBER_RULE.SEQUENCE_EXHAUSTED`、沒有公司上下文回 403（ADR-021）。 |
 | REQ_F4118.28.6 | 1.0 | System should provide a trilingual number rule maintenance page. | Developer | 三語 `/sys/number-rules` 頁（介面 8.67）：列表、新增／編輯對話框、即時樣式預覽、已發出單號時鎖定日期格式與重設週期、流水號長度不可縮短；重設週期不在日期格式內時即時提示且不可保存；依業務日期預覽下一號；權限按鈕（新增 CREATE、編輯 EDIT，預覽只需 VIEW）；無 VIEW 時選單不顯示、直接進入顯示 403；切換公司後重新查詢。 |
 
 2026-10-11（WU-SYS-008 第一段）：REQ_F4118.28.1–5 後端已通過驗收（ADR-021）；REQ_F4118.28.6 待第二段。

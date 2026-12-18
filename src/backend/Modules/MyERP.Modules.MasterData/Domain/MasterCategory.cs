@@ -18,3 +18,6 @@ public sealed class SupplierCategory : MasterCategory;
 
 /// <summary>公司內的物料品牌。</summary>
 public sealed class ItemBrand : MasterCategory;
+
+/// <summary>Fixed asset category owned by MD; FI stores only its scalar ID.</summary>
+public sealed class AssetClass : MasterCategory;

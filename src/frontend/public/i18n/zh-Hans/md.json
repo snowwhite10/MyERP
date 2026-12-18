@@ -71,6 +71,13 @@
     "calculator": "换算试算", "quantity": "数量", "convert": "换算",
     "invalidCalculation": "请输入数量（最多 12 位整数及 6 位小数）并选择来源与目标单位。"
   },
+  "assetClass": {
+    "title": "资产类别", "formTitle": "资产类别", "search": "搜索代码或名称",
+    "code": "代码", "name": "名称", "status": "状态", "actions": "操作",
+    "active": "启用", "inactive": "停用", "empty": "没有资产类别", "noResults": "没有符合搜索的资产类别",
+    "invalidCode": "请输入 1–30 位英数字、连字符或下划线。",
+    "invalidName": "请输入不超过 200 字的名称。"
+  },
   "customerCategory": {
     "title": "客户分类", "formTitle": "客户分类", "search": "搜索代码或名称",
     "code": "代码", "name": "名称", "status": "状态", "actions": "操作",

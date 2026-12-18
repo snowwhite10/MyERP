@@ -55,7 +55,8 @@ test('INV-QRY-004 rejects an inverted date range before calling the API', async 
   await page.getByLabel('起始日').fill('2026-10-13');
   await page.getByLabel('截止日').fill('2026-10-01');
   await page.getByTestId('inv-query-search').click();
-  await expect(page.getByText('截止日不可早於起始日。')).toBeVisible();
+  await expect(page.locator('#inv-query-date-error')).toHaveText('截止日不可早於起始日。');
+  await expect(page.getByLabel('截止日')).toBeFocused();
   expect(movementCalls).toBe(1);
 });
 

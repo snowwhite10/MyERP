@@ -30,6 +30,12 @@ public sealed class ItemBrandDbModel : IModuleDbModel
     }
 }
 
+public sealed class AssetClassDbModel : IModuleDbModel
+{
+    public void Configure(ModelBuilder modelBuilder) =>
+        MasterCategoryModel.Configure<AssetClass>(modelBuilder, "md_asset_class");
+}
+
 /// <summary>物料分類樹；上層以 (company_id, parent_id) 複合外鍵參照同公司分類，資料庫層阻止跨公司掛載。</summary>
 public sealed class ItemCategoryDbModel : IModuleDbModel
 {

@@ -11,8 +11,8 @@ using MyERP.Shared.Time;
 namespace MyERP.Modules.System.Application.Numbering;
 
 /// <summary>
-/// <see cref="INumberGenerator"/> 的 SYS 實作（REQ_F4118.28.5、ADR-021）。流水號以單一 <c>MERGE … WITH (HOLDLOCK)</c>
-/// 原子遞增或建立：同一規則同一週期的並行取號在計數列（或其鍵範圍）上排隊，不會讀到相同的值。
+/// <see cref="INumberGenerator"/> 的 SYS 實作（REQ_F4118.28.5、ADR-021）。
+/// 交易級應用鎖只序列化相同公司、規則與週期的取號；不同鍵不共用缺列範圍鎖。
 /// 語句在 DbContext 目前的交易內執行，交易回滾即退回流水號。
 /// </summary>
 public sealed class NumberGenerator(MyErpDbContext db, IClock clock, ICurrentUser user) : INumberGenerator
@@ -21,17 +21,37 @@ public sealed class NumberGenerator(MyErpDbContext db, IClock clock, ICurrentUse
     public const string Inactive = "SYS.NUMBER_RULE.INACTIVE";
 
     private const string NextValueSql = """
-        DECLARE @result TABLE (value BIGINT NOT NULL);
-        MERGE dbo.sys_number_sequence WITH (HOLDLOCK) AS t
-        USING (SELECT @company_id AS company_id, @rule_id AS rule_id, @period_key AS period_key) AS s
-            ON t.company_id = s.company_id AND t.rule_id = s.rule_id AND t.period_key = s.period_key
-        WHEN MATCHED THEN
-            UPDATE SET current_value = t.current_value + 1, updated_at = @now, updated_by = @user_id, version = t.version + 1
-        WHEN NOT MATCHED THEN
-            INSERT (company_id, rule_id, period_key, current_value, created_at, created_by, version)
-            VALUES (s.company_id, s.rule_id, s.period_key, 1, @now, @user_id, 1)
-        OUTPUT inserted.current_value INTO @result;
-        SELECT @next = value FROM @result;
+        DECLARE @local_transaction bit = CASE WHEN @@TRANCOUNT = 0 THEN 1 ELSE 0 END;
+        IF @local_transaction = 1 BEGIN TRANSACTION;
+        BEGIN TRY
+            DECLARE @lock_result int;
+            DECLARE @lock_key nvarchar(255) = CONCAT(N'SYS.NUMSEQ:', @company_id, N':', @rule_id, N':', @period_key);
+            DECLARE @lock_timeout int = @@LOCK_TIMEOUT;
+            EXEC @lock_result = sys.sp_getapplock
+                @Resource = @lock_key, @LockMode = 'Exclusive', @LockOwner = 'Transaction',
+                @LockTimeout = @lock_timeout, @DbPrincipal = 'public';
+            IF @lock_result < 0 THROW 51050, 'Number sequence lock could not be acquired.', 1;
+
+            DECLARE @result TABLE (value bigint NOT NULL);
+            UPDATE dbo.sys_number_sequence
+                SET current_value = current_value + 1, updated_at = @now,
+                    updated_by = @user_id, version = version + 1
+                OUTPUT inserted.current_value INTO @result
+                WHERE company_id = @company_id AND rule_id = @rule_id AND period_key = @period_key;
+            IF @@ROWCOUNT = 0
+            BEGIN
+                INSERT dbo.sys_number_sequence
+                    (company_id, rule_id, period_key, current_value, created_at, created_by, version)
+                VALUES (@company_id, @rule_id, @period_key, 1, @now, @user_id, 1);
+                SET @next = 1;
+            END
+            ELSE SELECT @next = value FROM @result;
+            IF @local_transaction = 1 COMMIT TRANSACTION;
+        END TRY
+        BEGIN CATCH
+            IF @local_transaction = 1 AND @@TRANCOUNT > 0 ROLLBACK TRANSACTION;
+            THROW;
+        END CATCH;
         """;
 
     public async Task<string> NextAsync(string documentType, DateOnly documentDate, CancellationToken cancellationToken = default)

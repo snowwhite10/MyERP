@@ -429,7 +429,7 @@ public sealed class SalesOrderCreateTransactionTests(TestDatabase database)
             try
             {
                 var error = await Assert.ThrowsAsync<SqlException>(() => secondNumbers.NextAsync("SAL.ORDER", Day, token));
-                Assert.Equal(1222, error.Number);
+                Assert.Equal(51050, error.Number); // SYS transaction-scoped sequence key lock timed out.
                 blocked = true;
             }
             finally

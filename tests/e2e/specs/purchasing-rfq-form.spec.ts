@@ -30,15 +30,15 @@ async function fillDraft(page: Page): Promise<void> {
 }
 
 test('PUR-RFQ-076 creates one complete draft and shows the saved record', async ({ page }) => {
-  let persisted: typeof saved | null = null; let body: any;
+  const persistence: { value: typeof saved | null } = { value: null }; let body: any;
   await page.route('**/api/v1/pur/rfqs**', route => {
     const path = new URL(route.request().url()).pathname;
     if (path.endsWith('/item-options')) return route.fulfill({ json: { items: [item], totalCount: 1 } });
     if (path.endsWith('/supplier-options')) return route.fulfill({ json: { items: [supplier], totalCount: 1 } });
-    if (route.request().method() === 'POST') { body = route.request().postDataJSON(); persisted = saved;
+    if (route.request().method() === 'POST') { body = route.request().postDataJSON(); persistence.value = saved;
       return route.fulfill({ status: 201, json: saved }); }
-    return route.fulfill({ json: { items: persisted ? [{ ...saved, lineCount: 1, invitationCount: 1 }] : [],
-      totalCount: persisted ? 1 : 0 } });
+    return route.fulfill({ json: { items: persistence.value ? [{ ...saved, lineCount: 1, invitationCount: 1 }] : [],
+      totalCount: persistence.value ? 1 : 0 } });
   });
   await page.goto('/pur/rfqs/new');
   await expect(page.getByTestId('pur-rfq-form')).toBeVisible();
@@ -53,7 +53,7 @@ test('PUR-RFQ-076 creates one complete draft and shows the saved record', async 
   await expect(page.getByTestId('pur-rfq-row-17')).toContainText('RFQ-0017');
   expect(body.lines[0].quantity).toBe('1.123456');
   expect(body.supplierIds).toEqual([7]);
-  expect(persisted?.lines[0].quantity).toBe(1.123456);
+  expect(persistence.value?.lines[0].quantity).toBe(1.123456);
   await capture(page, '4.12-success-light-zh-Hant');
 });
 
@@ -305,7 +305,7 @@ test('PUR-RFQ-081 shows an empty source choice and retains the draft', async ({ 
   });
   await page.goto('/pur/rfqs/new'); await fillDraft(page);
   await page.getByTestId('pur-rfq-source-0').click();
-  await expect(page.getByTestId('erp-select-table')).toContainText('暫無資料');
+  await expect(page.getByTestId('erp-select-table')).toContainText('目前沒有可選項目。');
   await expect(page.getByTestId('erp-select-confirm')).toBeDisabled();
   await page.waitForTimeout(350);
   await page.screenshot({ path: '../../tests/qa/PUR/screenshots/4.12-source-empty-light-zh-Hant.png', fullPage: true });

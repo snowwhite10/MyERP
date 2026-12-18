@@ -1,10 +1,11 @@
 import { mkdir } from 'node:fs/promises';
-import type { Page } from '@playwright/test';
+import type { Page, Route } from '@playwright/test';
 import { chooseLanguage, chooseTheme, expect, test } from '../support/fixtures';
 
 // WU-SD-FORM-OPTIONS (ADR-167): quotation and order pickers read the SD document-option endpoints (no MD view needed);
 // the tax picker is one dialog of rates effective on the document date and is disabled, with a reason, until a date
-// is entered. Screenshots: tests/qa/SD/screenshots/2.2-docopt-*, 2.5-docopt-*.
+// is entered. Screenshots: tests/qa/SD/screenshots/2.2-docopt-*, 2.5-docopt-*; the customer picker is Interface 2.10
+// Select Client (WU-SD-QA: 2.10-normal-*, 2.10-error-*, English light/dark).
 
 async function capture(page: Page, name: string): Promise<void> {
   const path = '../../tests/qa/SD/screenshots';
@@ -22,6 +23,21 @@ async function dialogInBothThemes(page: Page, open: () => Promise<void>, name: s
     await expect(page.getByTestId('erp-select-dialog')).toHaveCount(0);
   }
   await chooseTheme(page, 'light');
+}
+
+/** Interface 2.10 Select Client: open the customer picker in English light and dark, wait for `ready`, capture, cancel. */
+async function captureClientDialog(page: Page, open: () => Promise<unknown>, ready: string, name: string): Promise<void> {
+  await chooseLanguage(page, 'en');
+  for (const theme of ['light', 'dark'] as const) {
+    await chooseTheme(page, theme);
+    await open();
+    await page.getByTestId(ready).waitFor();
+    await capture(page, `2.10-${name}-${theme}-en`);
+    await page.getByTestId('erp-select-cancel').click();
+    await expect(page.getByTestId('erp-select-dialog')).toHaveCount(0);
+  }
+  await chooseTheme(page, 'light');
+  await chooseLanguage(page, 'zh-Hant');
 }
 
 /** Records every master-data request (none may happen) and every option request URL. */
@@ -55,6 +71,7 @@ test('SD-DOCOPT-UI-101 quotation: tax picker waits for the date, then lists the 
   await capture(page, '2.2-docopt-tax-needs-date-light-zh-Hant');
   await chooseTheme(page, 'dark'); await capture(page, '2.2-docopt-tax-needs-date-dark-zh-Hant');
   await chooseTheme(page, 'light');
+  await captureClientDialog(page, () => page.getByTestId('sd-quote-create-customer-pick').click(), 'erp-select-row-7', 'normal');
 
   await page.getByTestId('sd-quote-create-customer-pick').click();
   await expect(page.getByTestId('erp-select-description')).toHaveText('只列出已啟用且已核准的客戶。');
@@ -102,7 +119,7 @@ test('SD-DOCOPT-UI-102 order: no rate on the date is an empty list and nothing i
   await page.getByTestId('sd-order-create-date').fill('1999-01-01');
   await dialogInBothThemes(page, async () => {
     await page.getByTestId('sd-order-create-tax-pick-0').click();
-    await expect(page.getByTestId('erp-select-table')).toContainText('暫無資料');
+    await expect(page.getByTestId('erp-select-table')).toContainText('目前沒有可選項目。');
     await expect(page.getByTestId('erp-select-confirm')).toBeDisabled();
   }, '2.5-docopt-tax-empty');
   await expect(page.getByText('尚未選擇稅率').first()).toBeVisible();
@@ -112,8 +129,14 @@ test('SD-DOCOPT-UI-102 order: no rate on the date is an empty list and nothing i
 test('SD-DOCOPT-UI-103 order: the tax option list failing with 500 is explained with its trace ID', async ({ page, pageErrors }) => {
   pageErrors.allow(/status of 500/);
   pageErrors.allowApi5xx(/\/api\/v1\/sal\/document-options\/output-tax-rates/, 500);
+  pageErrors.allowApi5xx(/\/api\/v1\/sal\/document-options\/customers/, 500);
   await mockOptions(page, 500);
   await page.goto('/sal/orders/new');
+  const customer500 = (route: Route) => route.fulfill({ status: 500, json: { status: 500, title: 'Server error',
+    errorCode: 'COMMON.INTERNAL', traceId: 'trace-client-500' } });
+  await page.route('**/api/v1/sal/document-options/customers**', customer500);
+  await captureClientDialog(page, () => page.getByTestId('sd-order-create-customer-pick').click(), 'erp-select-error', 'error');
+  await page.unroute('**/api/v1/sal/document-options/customers**', customer500);
   await page.getByTestId('sd-order-create-date').fill('2028-02-29');
   await dialogInBothThemes(page, async () => {
     await page.getByTestId('sd-order-create-tax-pick-0').click();

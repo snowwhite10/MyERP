@@ -37,7 +37,8 @@ public sealed class UserAuthorizationStore(MyErpDbContext db, PermissionCatalog 
         var roles = db.Set<SystemUserRole>().AsNoTracking()
             .Where(ur => ur.UserId == userId && ur.CompanyId == companyId)
             .Join(db.Set<SystemRole>().Where(r => r.IsActive), ur => ur.RoleId, r => r.Id, (_, r) => r);
-        var isFullAccess = await roles.AnyAsync(r => r.IsFullAccess, cancellationToken);
+        var roleSummaries = await roles.Select(r => new { r.Id, r.IsFullAccess }).ToListAsync(cancellationToken);
+        var isFullAccess = roleSummaries.Any(r => r.IsFullAccess);
         var grants = await roles
             .Join(db.Set<SystemRoleGrant>(), r => r.Id, rp => rp.RoleId, (r, rp) => new { rp.PermissionCode, r.DataScope })
             .ToListAsync(cancellationToken);
@@ -46,7 +47,8 @@ public sealed class UserAuthorizationStore(MyErpDbContext db, PermissionCatalog 
             .Where(g => catalog.Contains(g.PermissionCode))
             .GroupBy(g => g.PermissionCode, StringComparer.Ordinal)
             .ToDictionary(g => g.Key, g => g.Max(x => x.DataScope), StringComparer.Ordinal);
-        return new UserCompanyAuthorization(userId, companyId, link.BranchId, link.DepartmentId, isFullAccess, permissions);
+        return new UserCompanyAuthorization(userId, companyId, link.BranchId, link.DepartmentId, isFullAccess,
+            permissions, roleSummaries.Select(r => r.Id).ToArray());
     }
 
     /// <summary>用戶可切換的公司，預設公司排第一，其餘依代碼。</summary>

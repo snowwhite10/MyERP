@@ -74,7 +74,7 @@ WU-INV-020d 只定義供 SCM 使用的內部唯讀 Application 契約，無新�
 | 5.10 | Product Assembly Create Interface | REQ_F4115.4.2, REQ_F4115.4.4 |
 | 5.11 | Product Assembly Edit Interface | REQ_F4115.4.3, REQ_F4115.4.4 |
 
-對應 BlueWhale 5.9 Create／5.10 View 的原始排序；MyERP 依 `reference-notes.md` 已保留的編號採 5.9 View／5.10 Create，5.11 Edit，三份生成文件共用此清單。介面三語、亮暗模式；唯讀權限只能查看，不顯示可操作按鈕。停用按鈕須提示缺權或狀態原因；API 拒絕顯示欄位／行原因，5xx 顯示 traceId。
+對應 BlueWhale 5.9 Create／5.10 View 的原始排序；MyERP 依 `reference-notes.md` 已保留的編號採 5.9 View／5.10 Create，5.11 Edit，三份生成文件共用此清單。介面三語、亮暗模式；唯讀權限只能查看，不顯示可操作按鈕。停用按鈕須提示缺權或狀態原因；5.10／5.11 日期及成品、耗料的物料／倉庫／數量有必填標示，保存驗證在欄旁顯示原因並聚焦首錯，不送無效資料；API 拒絕顯示欄位／行原因，5xx 顯示 traceId。
 
 | Requirement ID | Item | Description | Purpose | Format | Valid Range | Related I/O | Author | Related REQ_F |
 |---|---|---|---|---|---|---|---|---|
@@ -96,6 +96,8 @@ WU-INV-020d 只定義供 SCM 使用的內部唯讀 Application 契約，無新�
 ## WU-INV-016d Select Data Interface（設計；016b1 前端選項入口、016b2b1 停用引用顯示契約完成，016b2b2–b4 表單接入待實作）
 
 BlueWhale 4.4.1.5.20 的介面名固定為 `Select Data Interface`；MyERP 以共用彈窗在 INV 建立／編輯頁呈現物料、倉庫、儲位三種模式，不建立獨立導航路由。開啟按鈕由所在表單 CREATE／EDIT 權限保護，選項查詢亦由 INV 表單權限保護。彈窗沿用 `erp-select-dialog` 的搜尋、伺服器分頁、確認與取消；三語及暗色用共用 token。實際選擇只更新草稿，保存仍由服務端驗證。既有停用引用需在表單顯示但不進入新選項。
+
+WU-INV-018 QA 補充：選擇框分別提示沒有可選資料、搜尋無結果及載入失敗；失敗不顯示舊選項，500 顯示 traceId。選取後取消不改父表單，確認後才套用草稿。
 
 | Interface No. | Interface | Route | Related REQ_F | Access |
 |---|---|---|---|---|
@@ -195,6 +197,8 @@ MyERP 介面次序固定 4.4.1.5.15 建立、5.16 查看、5.17 編輯。路由 
 
 WU-INV-006a 無新介面；006b 完成 4.4.1.5.1 Inventory View Interface。API 回應使用 MD ID 及過帳時代碼快照，頁面按權限顯示結存／異動分頁。
 
+WU-INV-018 的 5.1 QA：無篩選零資料與套用篩選無結果使用不同空狀態；500 顯示可回報的 traceId 並清除舊表格，重試會清除錯誤；日期倒置顯示原因且不送查詢。未選倉庫時停用儲位選擇並說明原因。畫面僅唯讀，沒有成功、部分成功或略過提示。
+
 ## WU-INV-007b 物料期初庫存介面
 
 對應 BlueWhale 4.4.1.8.14 Product Initial Stock Interface。列表路由 `/inv/opening-stocks`（庫存選單「期初庫存」），批次輸入 `/inv/opening-stocks/new`。物料、倉庫、儲位以 MD API 選擇（只列啟用）並顯示「代碼 · 名稱」。每個批次進入頁面時以 `crypto.randomUUID()` 產生 `requestKey`；網絡失敗重試沿用同一鍵（伺服器 200 `replayed` 視為成功）；409 `REQUEST_CONFLICT` 換新鍵並要求重新預覽；422 `HAS_ERRORS` 自動重新預覽顯示逐行錯誤。任何修改都使預覽失效，只有預覽零錯誤且內容未變才可提交。列表列印單批明細，CSV 依目前篩選逐頁取得全部批次並防公式注入（ADR-056）。批次提交即過帳，無修改／刪除。
@@ -248,6 +252,8 @@ MyERP 介面次序固定為 4.4.1.5.2 建立、5.3 查看、5.4 編輯；BlueWha
 
 前端 lazy 路由為 `/inv/other-receipts`、`/new`、`/:id/edit`，各自以 VIEW／CREATE／EDIT 守衛。列表以 API 分頁，支援關鍵字、日期及狀態篩選；草稿列可送審與刪除，駁回列可修訂；查看明細和列印需 VIEW。物料、倉庫、儲位選項與名稱由 MD API 取得，表單按倉庫載入儲位。六位小數的數量與單價在提交前檢查。列印與匯出格式見 ADR-056。
 
+列表篩選欄顯示可見標籤；迄日早於起日時在欄旁提示並聚焦迄日，不送出查詢。空資料、篩選無結果與讀取失敗各有獨立提示；讀取失敗清空舊列與明細，伺服器錯誤顯示 traceId。詳情關閉按鈕提供可讀名稱。
+
 | Interface No. | Interface | Route | Related REQ_F | Access |
 |---|---|---|---|---|
 | 5.2 | Other Inbound Create Interface | `/inv/other-receipts/new` | REQ_F4115.2.2 | `INV.OTHER_RECEIPT.CREATE` |
@@ -271,6 +277,8 @@ MyERP 介面次序固定為 4.4.1.5.2 建立、5.3 查看、5.4 編輯；BlueWha
 | REQ_IO_A5.4.1 | Receipt Lines (Table) | Replace all draft lines and show validation. | Revise item, quantity and cost. | Table | Draft only | REQ_IO_A5.2.3 | Developer | REQ_F4115.2.3 |
 | REQ_IO_A5.4.2 | Save Changes (Button) | Save with version check. | Prevent lost updates. | Button | Draft only | REQ_IO_A5.4.1 | Developer | REQ_F4115.2.3 |
 
+5.2／5.4 已修改草稿時返回列表或關閉頁面須提示未存變更；取消離開要保留欄值。保存失敗保留草稿，5xx 錯誤提示包含 traceId。
+
 ## WU-INV-005b 其他出庫介面（已實作）
 
 介面次序固定為 5.5 建立、5.6 查看、5.7 編輯；路由 `/inv/other-issues/new`、`/inv/other-issues`、`/inv/other-issues/:id/edit`。三語、暗色模式、權限守衛、MD 名稱及列印／CSV 匯出沿用其他入庫模式；提交時後端可能因庫存不足回 422，須保留草稿內容並顯示本地化錯誤。單價顯示為「估算單價」，不可暗示已入帳成本。
@@ -283,20 +291,24 @@ MyERP 介面次序固定為 4.4.1.5.2 建立、5.3 查看、5.4 編輯；BlueWha
 
 | Requirement ID | Item | Description | Purpose | Format | Valid Range | Related I/O | Author | Related REQ_F |
 |---|---|---|---|---|---|---|---|---|
-| REQ_IO_A5.5.1 | Business Date (Date Picker) | Issue business date. | Set posting date. | Date | Valid business date | None | Developer | REQ_F4115.3.2 |
+| REQ_IO_A5.5.1 | Business Date (Date Picker) | Required issue business date; an invalid save shows a field-level reason and focuses the first invalid control. | Set posting date. | Date | Valid business date | None | Developer | REQ_F4115.3.2 |
 | REQ_IO_A5.5.2 | Warehouse (Dropdown) | Select company warehouse. | Identify source warehouse. | ID | Active warehouse | None | Developer | REQ_F4115.3.2 |
 | REQ_IO_A5.5.3 | Item (Dropdown) | Select company item. | Identify stock. | ID | Active item | None | Developer | REQ_F4115.3.2 |
 | REQ_IO_A5.5.4 | Location (Dropdown) | Select source location when required. | Identify stock bin. | ID | Active location | REQ_IO_A5.5.2 | Developer | REQ_F4115.3.2 |
 | REQ_IO_A5.5.5 | Quantity (Input) | Enter basic-unit issue quantity. | Decrease stock after approval. | Decimal (19,6) | > 0 | REQ_IO_A5.5.3 | Developer | REQ_F4115.3.2 |
 | REQ_IO_A5.5.6 | Estimated Unit Cost (Input) | Enter non-negative approval estimate. | Calculate approval threshold. | Decimal (19,6) | >= 0 | REQ_IO_A5.5.3 | Developer | REQ_F4115.3.2 |
-| REQ_IO_A5.5.7 | Save Draft (Button) | Save without posting stock. | Create issue draft. | Button | Authorized | REQ_IO_A5.5.1 | Developer | REQ_F4115.3.2 |
+| REQ_IO_A5.5.7 | Save Draft (Button) | Save without posting stock; invalid values stay on the form, and unsaved navigation requires confirmation. | Create issue draft. | Button | Authorized | REQ_IO_A5.5.1 | Developer | REQ_F4115.3.2 |
 | REQ_IO_A5.6.1 | Issue List (Table) | Company-scoped paged issues. | View records. | Table | Current company | None | Developer | REQ_F4115.3.1 |
 | REQ_IO_A5.6.2 | Submit (Button) | Submit draft to SYS. | Start approval. | Button | Draft only | REQ_IO_A5.6.1 | Developer | REQ_F4115.3.4 |
 | REQ_IO_A5.6.3 | Print (Button) | Print saved issue. | Produce document copy. | Button | Authorized | REQ_IO_A5.6.1 | Developer | REQ_F4115.3.1 |
 | REQ_IO_A5.6.4 | Export (Button) | Export filtered issues. | Share issue register. | Button | Authorized | REQ_IO_A5.6.1 | Developer | REQ_F4115.3.1 |
 | REQ_IO_A5.6.5 | Delete (Button) | Soft-delete draft. | Withdraw unused issue. | Button | Draft only | REQ_IO_A5.6.1 | Developer | REQ_F4115.3.6 |
 | REQ_IO_A5.7.1 | Issue Lines (Table) | Replace all draft lines. | Revise item and quantity. | Table | Draft or rejected | REQ_IO_A5.5.3 | Developer | REQ_F4115.3.3 |
-| REQ_IO_A5.7.2 | Save Changes (Button) | Save with version check. | Prevent lost updates. | Button | Draft or rejected | REQ_IO_A5.7.1 | Developer | REQ_F4115.3.3 |
+| REQ_IO_A5.7.2 | Save Changes (Button) | Save with version check; invalid values stay on the form, and unsaved navigation requires confirmation. | Prevent lost updates. | Button | Draft or rejected | REQ_IO_A5.7.1 | Developer | REQ_F4115.3.3 |
+
+WU-INV-018 的 5.6 QA：未篩選零資料、篩選無結果與讀取失敗分別提示；列表 500 顯示 traceId 並清除舊列及詳情。日期倒置在迄日欄旁顯示原因、聚焦並停止查詢。搜尋、起日、迄日及狀態有可見標籤，詳情關閉按鈕有可讀名稱。其餘提交、刪除、詳情及網絡錯誤狀態仍待 QA。
+
+WU-INV-018 的 5.7 QA：正常編輯圖使用啟用的已存物料與倉庫，停用的已存引用另列狀態；缺日期或數量時在欄旁顯示原因並聚焦首錯。改正後清除舊錯誤，未存離開先確認，取消後保留表單內容。亮暗圖已審；409／422／500、網絡與權限狀態仍待 QA。
 
 ## WU-INV-008c 批號／序號輸入及追溯
 
@@ -318,3 +330,5 @@ MyERP 介面次序固定為 4.4.1.5.2 建立、5.3 查看、5.4 編輯；BlueWha
 | REQ_IO_A5.23.5 | Tracking Results (Table) | Show paged lot or serial records. | Inspect on-hand status. | Table | Current company | REQ_IO_A5.23.1 | Developer | REQ_F4115.24.5 |
 | REQ_IO_A5.23.6 | Trace Detail (Table) | Show current locations and movement history with truncation warning. | Trace provenance. | Table | Most recent 1000 movements | REQ_IO_A5.23.5 | Developer | REQ_F4115.24.6 |
 | REQ_IO_A5.23.7 | Export Complete History (Button) | Download the authorized number's entire history from the server. | Export beyond the on-screen 1000-row preview. | Safe CSV | TRACKING.VIEW + TRACKING.EXPORT | REQ_IO_A5.23.6 | Developer | REQ_F4115.27.3 |
+
+5.23 的列表、選項與明細請求若回 500，畫面顯示本地化錯誤與 traceId；重新查詢成功時清除舊 traceId。列表讀取失敗不宣稱成功或改寫資料，明細讀取失敗仍保留已載入的列表供重試。

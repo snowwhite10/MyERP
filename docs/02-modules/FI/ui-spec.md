@@ -115,9 +115,9 @@ These are the BlueWhale Sales Collection View/Create/Edit interfaces (4.4.1.6.1�
 
 | Interface No. | Interface | Related REQ_F |
 |---|---|---|
-| 6.26 | Sales Collection View Interface | REQ_F4116.1.1, 1.4–1.6, 1.11–1.13 |
-| 6.27 | Sales Collection Create Interface | REQ_F4116.1.2, 1.13 |
-| 6.28 | Sales Collection Edit Interface | REQ_F4116.1.3, 1.13 |
+| 6.26 | Sales Collection View Interface | REQ_F4116.1.1, REQ_F4116.1.4, REQ_F4116.1.5, REQ_F4116.1.6, REQ_F4116.1.11, REQ_F4116.1.12, REQ_F4116.1.13 |
+| 6.27 | Sales Collection Create Interface | REQ_F4116.1.2, REQ_F4116.1.13 |
+| 6.28 | Sales Collection Edit Interface | REQ_F4116.1.3, REQ_F4116.1.13 |
 
 | Requirement ID | Item | Description | Purpose | Format | Valid Range | Related I/O | Author | Related REQ_F |
 |---|---|---|---|---|---|---|---|---|
@@ -133,7 +133,7 @@ These are the BlueWhale Sales Collection View/Create/Edit interfaces (4.4.1.6.1�
 | REQ_IO_A6.27.4 | Fund Account (Picker) | MD fund account picker (code · name · bank). | Account that received the money. | Picker | Active, base currency (server) | — | Developer | REQ_F4116.1.2 |
 | REQ_IO_A6.27.5 | Bank Reference (Text) | Trimmed; unique among live and posted collections. | Identify the bank slip. | Text | 1–50 characters, no control characters | — | Developer | REQ_F4116.1.2 |
 | REQ_IO_A6.27.6 | Remark (Text Area) | Optional; blank is saved as empty. | Note. | Text | ≤500 characters | — | Developer | REQ_F4116.1.2 |
-| REQ_IO_A6.27.7 | Save Draft (Button) | Validates every field, then saves a Draft and returns to the list with the document number. Errors appear under the fields and focus moves to the first one. | Save without posting. | Button | CREATE / EDIT | REQ_IO_A6.26.4 | Developer | REQ_F4116.1.2–1.3 |
+| REQ_IO_A6.27.7 | Save Draft (Button) | Validates every field, then saves a Draft and returns to the list with the document number. Errors appear under the fields and focus moves to the first one. | Save without posting. | Button | CREATE / EDIT | REQ_IO_A6.26.4 | Developer | REQ_F4116.1.2, REQ_F4116.1.3 |
 | REQ_IO_A6.28.1 | Edit State (Alert) | A Rejected collection shows that saving returns it to Draft. A Pending or Posted one opens read-only with the reason, and Save is disabled with that reason as tooltip. A 409 or status change offers "Reload the latest saved collection". | Prevent edits the API refuses. | Alert | — | REQ_IO_A6.27.7 | Developer | REQ_F4116.1.3 |
 
 Errors: field 400 → reason under the field. 409 `FI.COLLECTION.BANK_REFERENCE_DUPLICATE` → under Bank reference. 422 fund account codes → under Fund account. `MD.CUSTOMER.NOT_FOUND|NOT_APPROVED` → under Customer. 422 `FI.COLLECTION_POSTING.*` on submit → error banner and the row stays Draft. `SYS.NUMBER_RULE.NOT_CONFIGURED` → "No document number rule…". 5xx → trace ID. Network → message; Search retries. On company switch the list reloads, and the form returns to the list.
@@ -146,7 +146,7 @@ Route `/ar/collection-settlements`. Menu: Finance → Collection settlements. Pe
 
 | Interface No. | Interface | Related REQ_F |
 |---|---|---|
-| 6.29 | Collection Settlement View Interface | REQ_F4116.5.4–5.8, 5.10 |
+| 6.29 | Collection Settlement View Interface | REQ_F4116.5.4, REQ_F4116.5.5, REQ_F4116.5.6, REQ_F4116.5.7, REQ_F4116.5.8, REQ_F4116.5.10 |
 
 | Requirement ID | Item | Description | Purpose | Format | Valid Range | Related I/O | Author | Related REQ_F |
 |---|---|---|---|---|---|---|---|---|
@@ -169,7 +169,7 @@ Routes `/ar/collection-settlements/new` (`AR.SETTLEMENT.CREATE`) and `/ar/collec
 
 | Interface No. | Interface | Related REQ_F |
 |---|---|---|
-| 6.30 | Collection Settlement Create / Edit Interface | REQ_F4116.5.2–5.3, 5.8, 5.9, 5.11 |
+| 6.30 | Collection Settlement Create / Edit Interface | REQ_F4116.5.2, REQ_F4116.5.3, REQ_F4116.5.8, REQ_F4116.5.9, REQ_F4116.5.11 |
 
 | Requirement ID | Item | Description | Purpose | Format | Valid Range | Related I/O | Author | Related REQ_F |
 |---|---|---|---|---|---|---|---|---|
@@ -189,9 +189,47 @@ Screenshots: `tests/qa/FI/screenshots/6.30-*`: normal in three languages (light 
 
 WU-FI-000d creates no page and allocates no REQ_IO_A ID. WU-FI-001c defined the actual Credit Limit View/Create/Edit interfaces, fields, three-language strings, disabled reasons, empty/error states and light/dark screenshots after the API is working. A preview must display its evaluation date and advisory status without a save-success message. The BlueWhale Accounting interface numbers 4.4.1.6.1–16 remain reserved for their original collection and payment functions.
 
-WU-FI-002d adds no UI or REQ_IO_A ID. The future Sales Receivable Source View Interface will show immutable SD source identity, original/open receivable, base/document currency totals, journal reference and linked credit allocations with company scope. Zero-change replay is a warning, and missing FI posting is never displayed as Posted. Its actual interface number, fields, translations, permission states and screenshots belong to WU-FI-002c after the read API is available; SD invoice/return screens remain SD-owned.
+WU-FI-002d adds no UI or REQ_IO_A ID. Its FI trace is interface 6.31 below; SD invoice/return screens remain SD-owned.
 
-WU-FI-003d adds no UI or REQ_IO_A ID. A future Purchase Payable Source View Interface will display the immutable PUR invoice, supplier, saved original/base amount components, AP original/open balance and GL journal reference. It must distinguish missing, failed, committed and unchanged replay without a false success toast; access and empty/error states use three languages and light/dark themes. The actual interface number, fields, translations and screenshots belong to WU-FI-003c. The matching and POST screen remains PUR-owned.
+## Sales Receivable Source View Interface (6.31, WU-FI-002c2)
+
+Route `/ar/sales-sources`; Finance menu; `AR.SALES_SOURCE.VIEW` for route and every read. Applied filters, page, page size, sort and `source=<FI source ID>` are shareable URL parameters; reload restores them, invalid values use defaults, and a page past the result returns to page 1. Company switch clears filters, page and detail. Data is read-only, so no success or posting message is shown. REQ_F4116.8.3.
+
+URL restoration screenshots: `tests/qa/FI/screenshots/6.31-url-restored-light-zh-Hant.png` and `6.31-url-restored-dark-zh-Hant.png` (inspected 2026-12-03).
+
+| Interface No. | Interface | Related REQ_F |
+|---|---|---|
+| 6.31 | Sales Receivable Source View Interface | REQ_F4116.8.3 |
+
+| Requirement ID | Item | Description | Purpose | Format | Valid Range | Related I/O | Author | Related REQ_F |
+|---|---|---|---|---|---|---|---|---|
+| REQ_IO_A6.31.1 | Source Type (Dropdown) | All, invoice, return. | Limit history. | Dropdown | Invoice or Return | REQ_IO_A6.31.5 | Developer | REQ_F4116.8.3 |
+| REQ_IO_A6.31.2 | Customer ID (Input) | Positive whole ID; blank means all. | Limit history to a customer. | Number | 1–JavaScript safe integer max | REQ_IO_A6.31.5 | Developer | REQ_F4116.8.3 |
+| REQ_IO_A6.31.3 | From / To (Date Picker) | Inclusive business dates; reverse range is refused before a request. | Limit period. | yyyy-MM-dd | From ≤ To | REQ_IO_A6.31.5 | Developer | REQ_F4116.8.3 |
+| REQ_IO_A6.31.4 | Source Key (Input, Button) | Type and positive SD source ID lookup; missing committed FI source is explicit. | Resolve a posting after timeout. | Positive integer | Invoice or Return, 1–JavaScript safe integer max | REQ_IO_A6.31.6 | Developer | REQ_F4116.8.3 |
+
+## Purchase Payable Source View Interface (6.33, WU-FI-003c2)
+
+Route `/ap/purchase-sources`; Finance menu item "Purchase payable sources" shown only with `AP.PURCHASE_SOURCE.VIEW`, which also guards the route and every read (FINANCE, MANAGER, VIEWER). Company switch clears filters, page, detail and lookup before reloading. Submitted filters, page, size, sort and opened FI `source` are kept in the URL; an invalid value falls back to the default, and an out-of-range page reloads page 1. The source ID is a link that supports a new tab. The page is read-only: no write, toast or posting action; PUR screen 4.19 owns MATCH/POST. Amounts are exact decimal text with grouping (en-US), original currency beside base currency; the exchange rate drops trailing zeros. REQ_F4116.9.3.
+
+| Interface No. | Interface | Related REQ_F |
+|---|---|---|
+| 6.33 | Purchase Payable Source View Interface | REQ_F4116.9.3 |
+
+| Requirement ID | Item | Description | Purpose | Format | Valid Range | Related I/O | Author | Related REQ_F |
+|---|---|---|---|---|---|---|---|---|
+| REQ_IO_A6.33.1 | Supplier ID (Input) | Positive whole ID; blank means all. Invalid input is refused before a request. | Limit history to a supplier. | Number | 1–JavaScript safe integer max | REQ_IO_A6.33.5 | Developer | REQ_F4116.9.3 |
+| REQ_IO_A6.33.2 | Purchase Invoice ID (Input) | Positive whole PUR invoice ID (`sourceId`); blank means all. | Find one invoice's posting. | Number | 1–JavaScript safe integer max | REQ_IO_A6.33.5 | Developer | REQ_F4116.9.3 |
+| REQ_IO_A6.33.3 | From / To (Date Picker), Open Payables Only (Checkbox) | Inclusive business dates (reverse range refused locally); checkbox sends `openOnly=true` to keep payables with an open base amount. | Limit period and unpaid items. | yyyy-MM-dd; boolean | From ≤ To | REQ_IO_A6.33.5 | Developer | REQ_F4116.9.3 |
+| REQ_IO_A6.33.4 | Purchase Invoice Key (Input, Button) | Permanent key lookup `by-key/PurchaseInvoice/{id}` after a POST timeout; an unposted or other-company invoice says it may not be posted yet. | Recover a posting result. | Positive integer | 1–JavaScript safe integer max | REQ_IO_A6.33.6 | Developer | REQ_F4116.9.3 |
+| REQ_IO_A6.33.5 | Committed Sources (Table) | Server paging (10/20/50/100) and FI ID / business date sort (default date descending); FI ID, PUR invoice ID, supplier, date, gross + currency, base gross, payable ID, base open and journal ID. Submitted filters and paging are shareable via URL; invalid values use defaults and a page past the result returns to page 1. A row without payable shows "Payable missing" and "—", never 0. Empty, no-match and failed loads have distinct text. | Browse and share committed history. | Table | Current company | REQ_IO_A6.33.6 | Developer | REQ_F4116.9.3 |
+| REQ_IO_A6.33.6 | Source Detail (Panel) | Title "Purchase invoice #id", Unpaid / Fully paid tag (base open = 0), FI ID, version, supplier, date, net/tax/gross, rate, base net/tax/gross, GL journal; payable section with ID, posting date, original/open in document and base currency. Opening or closing updates the FI `source` URL parameter; a shared link restores that detail. 404, 500 `FI.PURCHASE_SOURCE.INCONSISTENT_STATE` (with trace ID), network and timeout give a translated reason and retry of the same read. | Trace and share what FI committed. | Panel | One committed source | — | Developer | REQ_F4116.9.3 |
+
+Screenshots: `tests/qa/FI/screenshots/6.33-*` (33): normal in three languages and both themes, fully paid, empty, no results, invalid, missing key, payable missing/inconsistent, 500, offline, timeout, forbidden, real SQL/API detail and missing key, plus four URL-restored query/detail captures.
+| REQ_IO_A6.31.5 | Committed Sources (Table) | Server paging and date/ID sort; type, SD source ID, FI ID, customer, date, original gross/base gross, open base and journal ID. Applied filters and page state are restored from the URL; invalid URL values use defaults, a page past the last result returns to page 1. Empty and failed loads have distinct text. | Browse and share committed history. | Table | Current company | REQ_IO_A6.31.6 | Developer | REQ_F4116.8.3 |
+| REQ_IO_A6.31.6 | Source Detail (Panel) | Exact net/tax/gross, exchange rate, receivable/open, GL journal and invoice/return credit allocations with the original SD invoice source key and invoice line. Opening or closing a detail updates the `source` URL parameter; a shared link restores the same FI source. Missing/failed detail gives an error and retry. | Trace and share what FI committed. | Panel | One committed source | — | Developer | REQ_F4116.8.3 |
+
+WU-FI-003d adds no UI or REQ_IO_A ID. A future Purchase Payable Source View Interface will display the immutable PUR invoice, supplier, saved original/base amount components, AP original/open balance and GL journal reference. It must distinguish missing, failed, committed and unchanged replay without a false success toast; access and empty/error states use three languages and light/dark themes. The actual interface is 6.33 above (WU-FI-003c2). The matching and POST screen remains PUR-owned.
 
 WU-FI-004d adds no page or REQ_IO_A ID. The planned Journal View Interface shows immutable source, period, account snapshots, debit and credit totals, with company and permission scope. The planned Accounting Period View/Edit Interface shows inclusive dates, Open/Closed state, version and why a period cannot be changed. Three-language light/dark states must cover normal, empty, search-empty, denied, validation, success, unchanged replay, server error and timeout. Actual interface numbers, fields, translations and screenshots belong to WU-FI-004c after the SQL/HTTP contract is working; upstream SD/PUR screens own their posting actions.
 
@@ -201,7 +239,174 @@ WU-FI-006d reserves Purchase Payment View/Create/Edit Interfaces (4.4.1.6.7–9)
 
 WU-FI-007d reserves Other Collection View/Create/Edit Interfaces (4.4.1.6.4–6). The planned list/detail shows income category, payer description, bank/reference, state, saved base amount and journal, with a visible “non-AR income” label. The form accepts only FI-owned Draft fields; it offers no invoice selector or client account override. Pending/Posted controls explain their disabled state. Successful final approval says income was posted; unchanged replay warns of zero change; timeout requests a fresh read before any claim of success. Empty, search-empty, denied, field validation, server error and traceId states require three languages and light/dark review. Actual field-level REQ_IO_A IDs, translations and screenshots belong to WU-FI-007c after SQL/HTTP implementation. No page is delivered here.
 
-WU-FI-008d reserves Other Payment View/Create/Edit Interfaces (4.4.1.6.10–12). The planned list/detail shows expense category, payee description, bank/reference, state, saved base amount and journal with a clear “non-AP expense” label. The form has no purchase-invoice selector or client account override. Pending/Posted actions explain their disabled state. Final approval says expense was posted and cash paid, without claiming an AP invoice was settled; unchanged replay warns of zero change, and timeout requires a fresh read. Empty, search-empty, denied, validation, server error and traceId states need three languages and light/dark review. Actual field-level REQ_IO_A IDs, translations and screenshots belong to WU-FI-008c after SQL/HTTP implementation. No page is delivered here.
+## Other Collection View Interface (6.4, WU-FI-007c1)
+
+Route `/ar/other-collections` is guarded by `AR.OTHER_COLLECTION.VIEW`; the Finance menu entry appears only with that permission. The page is a company-scoped read-only list at this stage and mirrors the Other Payment View Interface (6.10). It calls `/api/v1/ar/other-collections` for saved rows and, only for a user with `GL.OTHER_COLLECTION_MAP.VIEW`, `/api/v1/gl/other-collection-account-map` for current income-account mapping state. It never calls a write endpoint. The hint states the row is non-AR income: no sales invoice is settled, no receivable is created and no unapplied amount remains. A missing mapping, inactive income category or unusable (non-Revenue) account names the reason; a user without mapping permission sees an access explanation, never a false missing-mapping claim; a failed map read says the setup is unavailable. Base amount is parsed as exact decimal text. Search has keyword, status and inclusive date range; reversed dates are rejected before an API call. WU-FI-007c5: the submitted keyword, status, from, to, page, page size and sort, the open saved collection (`collection=<id>`) and the open income account panel (`map=1`, only with map VIEW) live in the URL (replaceUrl, defaults omitted) and are restored on reload, Back and shared links; invalid values fall back silently, a link past the last page re-reads page 1, and a company switch clears filters, page, the editor and the panel (sort and page size stay). Normal, empty, filtered empty, invalid range, 500 with traceId and retry were captured in three languages and both themes (`tests/qa/FI/screenshots/6.4-*`). Create/Edit interfaces 6.5–6 were delivered in WU-FI-007c2 and map maintenance 6.35 in WU-FI-007c3; URL state and the deep link were delivered in WU-FI-007c5 (`6.4-url-restored-*`, `6.4-collection-open-*`).
+
+| Interface No. | Interface | Related REQ_F |
+|---|---|---|
+| 6.4 | Other Collection View Interface | REQ_F4116.2.1, REQ_F4116.2.7 |
+
+| Requirement ID | Item | Description | Purpose | Format | Valid Range | Related I/O | Author | Related REQ_F |
+|---|---|---|---|---|---|---|---|---|
+| REQ_IO_A6.4.1 | Keyword (Input) | Filters by saved document number, payer or deposit reference. | Find a collection. | Text, max 50 | Current company | REQ_IO_A6.4.5 | Developer | REQ_F4116.2.1 |
+| REQ_IO_A6.4.2 | Status (Dropdown) | Filters Draft, Pending, Rejected or Posted. | Find a workflow state. | Enum | One or All | REQ_IO_A6.4.5 | Developer | REQ_F4116.2.1 |
+| REQ_IO_A6.4.3 | From (Date Picker) | Inclusive business start date. | Bound the list. | yyyy-MM-dd | Valid date | REQ_IO_A6.4.5 | Developer | REQ_F4116.2.1 |
+| REQ_IO_A6.4.4 | To (Date Picker) | Inclusive business end date; reversed range shows a field error without calling the API. | Bound the list. | yyyy-MM-dd | Valid date not before From | REQ_IO_A6.4.5 | Developer | REQ_F4116.2.1 |
+| REQ_IO_A6.4.5 | Search / Reset (Button) | Submits filters or clears them; server paging and single-field sort (document no., business date, amount) remain active. Submitted filters, page, page size, sort and the map panel state are kept in the URL and restored (WU-FI-007c5). Changing company resets filters and page. | Read saved rows. | Action | VIEW permission | REQ_IO_A6.4.1–4 | Developer | REQ_F4116.2.1 |
+| REQ_IO_A6.4.6 | Collection List (Table) | Shows document, date, payer, income category, fund account, deposit reference, exact base amount, saved state and journal. Explains horizontal scroll on narrow screens; pagination stays visible. The document number is a real link to `collection=<id>`: plain click opens the inline editor, modified or middle click uses browser navigation; the open saved collection survives reload and shared links (WU-FI-007c5). | Inspect company income without implying AR settlement. | Paged table | 1–100 per page | REQ_IO_A6.4.7 | Developer | REQ_F4116.2.1 |
+| REQ_IO_A6.4.7 | Income Account Setup (Label) | Shows ready, missing, inactive category, unusable account, unavailable or inaccessible state from FI/MD contracts. | Explain posting readiness without guessing. | Text | Mapping VIEW permission | REQ_IO_A6.4.6 | Developer | REQ_F4116.2.7 |
+| REQ_IO_A6.4.8 | Feedback (Label) | Distinguishes empty, filtered empty, invalid range and failed read; 500 shows traceId and retry. | Explain read result. | Text | Current query | REQ_IO_A6.4.5 | Developer | REQ_F4116.2.1 |
+
+## Other Collection Create / Edit Interfaces (6.5 / 6.6, WU-FI-007c2)
+
+Inline editor on `/ar/other-collections` (route also guarded by `unsavedChangesGuard`). "Add collection" needs `AR.OTHER_COLLECTION.CREATE`; the document number in each row opens the saved collection (a link to `collection=<id>` since WU-FI-007c5). Opening another row or Add with unsaved input asks first; a company switch closes the editor. Mirrors 6.11/6.12 with income wording; it never names a customer, invoice, receivable or unapplied amount (BR-FI-055).
+
+| Interface No. | Interface | Related REQ_F |
+|---|---|---|
+| 6.5 | Other Collection Create Interface | REQ_F4116.2.2 |
+| 6.6 | Other Collection Edit Interface | REQ_F4116.2.3, REQ_F4116.2.4, REQ_F4116.2.6 |
+
+| Requirement ID | Item | Description | Purpose | Format | Valid Range | Related I/O | Author | Related REQ_F |
+|---|---|---|---|---|---|---|---|---|
+| REQ_IO_A6.5.1 | Add Collection (Button) | Opens a blank editor above the list. | Start a Draft. | Button | CREATE permission | REQ_IO_A6.4.6 | Developer | REQ_F4116.2.2 |
+| REQ_IO_A6.5.2 | Payer / Income Category / Fund Account (Input, Dropdown) | Required payer (1–200, no control characters), active **Income** category (MD list filtered `direction=Income`) and active fund account; searchable, paged MD choices. | Identify income and receiving account. | Text and selectors | Active MD rows | REQ_IO_A6.5.5 | Developer | REQ_F4116.2.2 |
+| REQ_IO_A6.5.3 | Deposit Reference / Business Date / Base Amount (Input, Date Picker) | Required reference (1–50, unique per fund account), real date and exact positive decimal(19,4) base amount sent as decimal text; invalid values show errors next to the field. | Prevent double entry and rounding. | Text, yyyy-MM-dd, decimal text | ≤ 999,999,999,999,999.9999 | REQ_IO_A6.5.5 | Developer | REQ_F4116.2.2 |
+| REQ_IO_A6.5.4 | Remark (Input) | Optional, at most 500 characters. | Explain the income. | Text | 0–500 | REQ_IO_A6.5.5 | Developer | REQ_F4116.2.2 |
+| REQ_IO_A6.5.5 | Save (Button) | Creates one Draft. Client preflight blocks the request and focuses the first bad field; 400 marks the named fields; 409 duplicate reference marks the reference field; 409/422/500 keep the input and show a translated reason (500 with traceId). On success re-reads the saved detail and the list. | Save without losing precision. | Button | — | REQ_IO_A6.6.1 | Developer | REQ_F4116.2.2 |
+| REQ_IO_A6.6.1 | Detail / Status / Journal (Label) | Server-saved document number, status, exact amount, payer, category, fund account, reference, date, remark and Posted journal `#id`; Pending/Approved/Posted show a read-only hint. | Confirm committed state. | Read-only | — | — | Developer | REQ_F4116.2.3 |
+| REQ_IO_A6.6.2 | Edit / Save / Cancel (Button) | `AR.OTHER_COLLECTION.EDIT`, Draft/Rejected only, bound to the held version; cancel, close, reload and route leave warn before discarding input. Stale version 409 offers "Reload collection". | Revise without silent overwrite. | Button | Draft or Rejected | REQ_IO_A6.6.1 | Developer | REQ_F4116.2.3 |
+| REQ_IO_A6.6.3 | Submit / Withdraw (Button) | `AR.OTHER_COLLECTION.SUBMIT`; submit Draft/Rejected, withdraw Pending. The notice follows the returned status: Pending says nothing is posted yet; Posted/Approved (zero-step workflow) says approved and posted. A 422 (e.g. missing income mapping) never shows success and keeps the status. | Move through SYS approval. | Button | State and permission | REQ_IO_A6.6.1 | Developer | REQ_F4116.2.4 |
+| REQ_IO_A6.6.4 | Delete (Button) | `AR.OTHER_COLLECTION.DELETE`, Draft/Rejected only, after confirmation; the list then says the document number stays used and the deposit reference is free again. | Soft-delete an unposted collection. | Button | Draft or Rejected | REQ_IO_A6.4.6 | Developer | REQ_F4116.2.6 |
+
+## Other Collection Income Account Maintenance Interface (6.35, WU-FI-007c3)
+
+Panel on `/ar/other-collections`, opened by the header button "Income accounts" (`aria-expanded`), shown only with `GL.OTHER_COLLECTION_MAP.VIEW`; changes need `GL.OTHER_COLLECTION_MAP.EDIT` (without it the panel says it is view-only and shows no row action). It reuses the page's map read (`GET /api/v1/gl/other-collection-account-map`) and, after a committed save, a stale 409 or a deleted category 404, re-reads the list and the map so the 6.4 "Income account setup" column follows the saved account. A company switch closes the panel. Mirrors 6.32 with income wording and field-level reasons. Screenshots: `tests/qa/FI/screenshots/6.35-*` (17).
+
+| Interface No. | Interface | Related REQ_F |
+|---|---|---|
+| 6.35 | Other Collection Income Account Maintenance Interface | REQ_F4116.2.7 |
+
+| Requirement ID | Item | Description | Purpose | Format | Valid Range | Related I/O | Author | Related REQ_F |
+|---|---|---|---|---|---|---|---|---|
+| REQ_IO_A6.35.1 | Income Category Map List (Table) | One row per MD income category of the company (inactive and unconfigured included): category, mapped income account `code · name` or "—", readiness (ready, missing, inactive category, account unusable/not revenue). Loading, empty ("add income categories in master data") and failed read (with trace ID and retry) are distinct. | Find missing or invalid income setup. | Table | GL.OTHER_COLLECTION_MAP.VIEW | REQ_IO_A6.4.7 | Developer | REQ_F4116.2.7 |
+| REQ_IO_A6.35.2 | Set Up / Edit (Button) | "Set up" for an unconfigured row, "Edit" otherwise; accessible name adds the category. Opens a one-row form below the table with the row version and focuses the code. | Choose one category to change. | Button | GL.OTHER_COLLECTION_MAP.EDIT | REQ_IO_A6.35.3 | Developer | REQ_F4116.2.7 |
+| REQ_IO_A6.35.3 | Income Account Code (Input) | Trimmed, 1–30 characters (checked before the request). 400 on the code and 422 `ACCOUNT_INVALID` show the reason under the field (not found, inactive, has child accounts, not a revenue account, other) and keep the input; editing clears it. | Configure the posting credit account. | Text, max 30 | Lowest-level active Revenue account | REQ_IO_A6.35.4 | Developer | REQ_F4116.2.7 |
+| REQ_IO_A6.35.4 | Save / Cancel / Result (Button, Label) | Save is disabled with a spinner while sending (one request). `changed=true` → success naming category and saved account code; `changed=false` → warning "No change: … already uses …" (version kept). 409 closes the form, says another user changed the mapping and re-reads; 404 category deleted likewise; 403/500/network keep the input with a translated reason (500 with trace ID). Posted collections keep their posted account. | Report the actual write result. | Button and status | One row per request | REQ_IO_A6.35.1–3 | Developer | REQ_F4116.2.7 |
+
+WU-FI-008d reserved Other Payment View/Create/Edit Interfaces (4.4.1.6.10–12). WU-FI-008c1 delivered the list; WU-FI-008c2 delivered the inline create/edit/detail panel and 6.32 expense account mapping panel. The list/detail show expense category, payee description, bank/reference, state, exact base amount and journal with a clear non-AP expense label. The form has no purchase-invoice selector or client account override. Pending/Posted fields are read-only. Final approval and Posted journal are read from the server; the UI never claims AP settlement. An unchanged mapping uses warning feedback. Full true API/SQL assertion and module UX QA remain 008c3/008c4.
+
+## Purchase Payment View / Create / Edit Interfaces (6.7–6.9, WU-FI-006c1)
+
+Route `/ap/purchase-payments` (menu Finance → Purchase payments, `AP.PAYMENT.VIEW`; without it the menu is hidden and the route shows 403). The page reads `/api/v1/ap/purchase-payments`; a user with `GL.PAYMENT_MAP.VIEW` also reads `/api/v1/gl/purchase-payment-account-map` and sees a warning when the map is missing, unusable or unreadable (no guess without that permission). A fixed hint says posting records an unapplied payment and AP is reduced only when a payment write-off is approved. Amounts are exact decimal text. Create and Edit/Detail are inline under the list, like other payments (6.11/6.12). Screenshots: `tests/qa/FI/screenshots/6.7-*`, `6.8-*`, `6.9-*`.
+
+| Interface No. | Interface | Related REQ_F |
+|---|---|---|
+| 6.7 | Purchase Payment View Interface | REQ_F4116.3.1 |
+| 6.8 | Purchase Payment Create Interface | REQ_F4116.3.2 |
+| 6.9 | Purchase Payment Edit Interface | REQ_F4116.3.3, REQ_F4116.3.4, REQ_F4116.3.5, REQ_F4116.3.6 |
+
+| Requirement ID | Item | Description | Purpose | Format | Valid Range | Related I/O | Author | Related REQ_F |
+|---|---|---|---|---|---|---|---|---|
+| REQ_IO_A6.7.1 | Keyword / Status / From / To (Input, Dropdown, Date Picker) | Keyword matches document number or withdrawal reference; status Draft, Pending, Rejected or Posted; inclusive business dates, a reversed range is refused before a request. | Find a payment. | Text max 50, enum, yyyy-MM-dd | Current company | REQ_IO_A6.7.3 | Developer | REQ_F4116.3.1 |
+| REQ_IO_A6.7.2 | Unapplied Only (Checkbox) | Lists only Posted payments with a committed unapplied amount above zero. | Find payments that can still be applied. | Boolean | On/off | REQ_IO_A6.7.3 | Developer | REQ_F4116.3.1 |
+| REQ_IO_A6.7.3 | Search / Reset (Button) | Submits or clears filters; paging and single-field sort stay server-side. Applied filters, page, size, sort and the open payment are kept in the URL and restored on reload or a shared link; invalid values fall back to defaults; a company switch clears filters. | Read and share a query. | Action | VIEW permission | REQ_IO_A6.7.1–2 | Developer | REQ_F4116.3.1 |
+| REQ_IO_A6.7.4 | Payment List (Table) | Document number (link to the inline detail), date, supplier, fund account, withdrawal reference, payment amount, unapplied amount (Posted only; otherwise "Not posted"), status and GL journal. | Inspect payments without implying AP settlement. | Paged table | 1–100 per page | REQ_IO_A6.9.1 | Developer | REQ_F4116.3.1 |
+| REQ_IO_A6.7.5 | Payment Account Warning (Label) | Yellow warning when the payment account map is not set up, has an unusable account or cannot be read; link to Payment accounts (6.34). | Explain why approval would fail to post. | Text | GL.PAYMENT_MAP.VIEW | REQ_IO_A6.34.1 | Developer | REQ_F4116.3.8 |
+| REQ_IO_A6.7.6 | Feedback (Label) | Distinguishes empty, filtered empty, invalid range and failed read; 500 shows trace ID and Retry. | Explain the read result. | Text | Current query | REQ_IO_A6.7.3 | Developer | REQ_F4116.3.1 |
+| REQ_IO_A6.8.1 | Add Payment (Button) | Opens a blank inline editor while the list stays visible. | Start a Draft. | Button | AP.PAYMENT.CREATE | REQ_IO_A6.7.4 | Developer | REQ_F4116.3.2 |
+| REQ_IO_A6.8.2 | Supplier / Fund Account (Dropdown) | Searchable paged MD choices; only active Approved suppliers and active fund accounts are offered; the base-currency rule is stated above the form. | Identify payee and payment source. | Selectors | Current company | REQ_IO_A6.8.4 | Developer | REQ_F4116.3.2 |
+| REQ_IO_A6.8.3 | Withdrawal Reference / Business Date / Amount / Remark (Input, Date Picker) | Reference 1–50 without control characters; real date; positive amount up to 15 integer and 4 decimal digits kept as exact text; remark ≤ 500. Errors are shown next to each field. | Prevent duplicate withdrawals and amount loss. | Text, yyyy-MM-dd, decimal text | As stated | REQ_IO_A6.8.4 | Developer | REQ_F4116.3.2 |
+| REQ_IO_A6.8.4 | Save (Button) | Creates one Draft; 400 marks and focuses the field; 409 duplicate reference marks the reference; 422 supplier/fund/currency/number-rule reasons are named; input is kept. After success the saved detail and list are re-read. | Save a Draft. | Button | AP.PAYMENT.CREATE | REQ_IO_A6.8.2–3 | Developer | REQ_F4116.3.2 |
+| REQ_IO_A6.9.1 | Saved Detail (Label) | Server-saved document number, status, amount, supplier, fund account, reference, date and remark; Pending/Posted say fields cannot be edited or deleted. | Confirm committed state. | Read-only | AP.PAYMENT.VIEW | REQ_IO_A6.7.4 | Developer | REQ_F4116.3.1 |
+| REQ_IO_A6.9.2 | Edit / Save / Cancel (Button) | Version-bound replacement in Draft/Rejected only; warns before discarding changes and on route leave; 409 version conflict keeps input and offers Reload. | Revise without silent overwrite. | Button | AP.PAYMENT.EDIT | REQ_IO_A6.9.1 | Developer | REQ_F4116.3.3 |
+| REQ_IO_A6.9.3 | Submit / Withdraw (Button) | Submit Draft/Rejected, withdraw Pending, with the held version. Pending says nothing is posted yet; a zero-step Posted result says it was posted as an unapplied payment and AP is unchanged until a write-off is approved; a posting rejection (missing map, account, period) names the reason and nothing is saved. | Control SYS approval. | Button | AP.PAYMENT.SUBMIT | REQ_IO_A6.9.1 | Developer | REQ_F4116.3.4, REQ_F4116.3.5 |
+| REQ_IO_A6.9.4 | Delete (Button) | Draft/Rejected only, after a confirmation that the number stays used and the reference is released; the list then confirms the deleted number. | Soft-delete an unposted payment. | Button | AP.PAYMENT.DELETE | REQ_IO_A6.9.1 | Developer | REQ_F4116.3.6 |
+| REQ_IO_A6.9.5 | Unapplied Amount / GL Journal (Label) | Detail shows the committed unapplied amount (Posted; otherwise "Not posted") and the payment posting journal (#ID; otherwise "—") from the same posting source as the list, refreshed after submit and after a write-off. (WU-FI-006c4) | Know how much of the payment is still available for write-off without returning to the list. | Read-only | AP.PAYMENT.VIEW | REQ_IO_A6.7.4 | Developer | REQ_F4116.3.1 |
+
+## Purchase Payment Account Map Interface (6.34, WU-FI-006c1)
+
+| Interface No. | Interface | Related REQ_F |
+|---|---|---|
+| 6.34 | Purchase Payment Account Map Interface | REQ_F4116.3.8 |
+
+Route `/gl/purchase-payment-account-map` (menu Finance → Payment accounts, `GL.PAYMENT_MAP.VIEW`; the form needs `GL.PAYMENT_MAP.EDIT`). Same layout and behaviour as 6.25 (singleton per company, ADR-254) with the unapplied payment clearing account and the payable control account. An AP code that differs from Purchase invoice accounts is a yellow warning naming both codes (`FI.PAYMENT_MAP.PAYABLE_DIFFERS_FROM_PURCHASE_MAP`). Errors: `FI.PAYMENT_MAP.VERSION_CONFLICT` (409, re-read), `FI.PAYMENT_MAP.ACCOUNT_INVALID` (422 reason per field, including `FI.PAYMENT_MAP.SAME_ACCOUNT`). Screenshots: `tests/qa/FI/screenshots/6.34-*`.
+
+| Requirement ID | Item | Description | Purpose | Format | Valid Range | Related I/O | Author | Related REQ_F |
+|---|---|---|---|---|---|---|---|---|
+| REQ_IO_A6.34.1 | Saved Accounts (Label) | Code, MD name or "not found", inactive / child-account tags, posting-side hint, version and last change; unconfigured and unusable warnings. | Show which accounts payments post to. | Read-only | GL.PAYMENT_MAP.VIEW | REQ_IO_A6.34.2 | Developer | REQ_F4116.3.8 |
+| REQ_IO_A6.34.2 | Unapplied Payment Account (Input) | Required account code, trimmed, ≤ 30. | Debit side of a posted payment. | Text max 30 | MD postable account | REQ_IO_A6.34.4 | Developer | REQ_F4116.3.8 |
+| REQ_IO_A6.34.3 | Payable Control Account (Input) | Required account code, trimmed, ≤ 30, must differ from the unapplied payment account (checked on screen and by the server). | Debit side of a payment write-off. | Text max 30 | MD postable account | REQ_IO_A6.34.4 | Developer | REQ_F4116.3.8 |
+| REQ_IO_A6.34.4 | Save / Undo Changes (Button) | Version 0 creates, otherwise the saved version; changed=false is a warning; 409 re-reads; 422 reasons per field; 5xx trace ID. Undo is disabled with "Nothing to undo". | Maintain the map honestly. | Button | GL.PAYMENT_MAP.EDIT | REQ_IO_A6.34.2–3 | Developer | REQ_F4116.3.8 |
+
+## Payment Write-off View Interface (6.15, WU-FI-006c2)
+
+Route `/ap/payment-settlements`. Menu: Finance → Payment write-offs. Permission `AP.SETTLEMENT.VIEW`; New needs `AP.SETTLEMENT.CREATE`, Edit `AP.SETTLEMENT.EDIT`, Submit/Withdraw `AP.SETTLEMENT.SUBMIT`, Delete `AP.SETTLEMENT.DELETE` (ADR-257). Same layout as 6.29.
+
+| Interface No. | Interface | Related REQ_F |
+|---|---|---|
+| 6.15 | Payment Write-off View Interface | REQ_F4116.6.1, REQ_F4116.6.2 |
+
+| Requirement ID | Item | Description | Purpose | Format | Valid Range | Related I/O | Author | Related REQ_F |
+|---|---|---|---|---|---|---|---|---|
+| REQ_IO_A6.15.1 | Keyword / Status / From / To (Input, Dropdown, Date Picker) | Keyword matches the write-off or payment number; status Draft, Pending approval, Rejected, Posted or All; inclusive dates, a reversed range is refused without a request. Applied filters, page, size, sort and the open write-off (`settlement`) are kept in the URL and restored on reload or a shared link (same rules as 6.7, WU-FI-006c5b); invalid values fall back to defaults; a company switch clears filters and the open detail. | Find a write-off. | Text max 50, enum, yyyy-MM-dd | Current company | REQ_IO_A6.15.2 | Developer | REQ_F4116.6.1 |
+| REQ_IO_A6.15.2 | Write-off List (Table) | Server-paged number (a real link that opens the detail; headers do not wrap), date, supplier, payment number (`#id` when missing), line count, exact amount with base currency, status tag, journal (`#id` when Posted, otherwise "Not posted yet") and actions; empty, search-empty and failed read differ; 500 shows the trace ID. | Inspect write-offs without implying AP was reduced. | Paged table | 1–200 per page | REQ_IO_A6.15.3 | Developer | REQ_F4116.6.1 |
+| REQ_IO_A6.15.3 | Row Actions (Button) | Draft/Rejected: Edit, Submit, Delete (confirmation first); Pending: Withdraw; Posted: none. Pending result says no payable is reduced yet; a zero-step posting names the journal, total, payment unapplied left and lists each payable's reduction and open amount after it; 422 `lineErrors` list every line's reason; 409/422 status re-read the list. | Control the SYS workflow honestly. | Button | AP.SETTLEMENT.* | REQ_IO_A6.15.4 | Developer | REQ_F4116.6.2 |
+| REQ_IO_A6.15.4 | Write-off Detail (Panel) | Supplier, date, payment number, payment unapplied now (or "Payment not posted"), total, journal (from the list row; "—" for a Posted write-off opened by link that is not on the current page), remark, state hint and lines (line, payable #id, amount, open now). | Confirm the saved allocation. | Read-only | AP.SETTLEMENT.VIEW | REQ_IO_A6.15.2 | Developer | REQ_F4116.6.1 |
+
+Screenshots: `tests/qa/FI/screenshots/6.15-*` (normal in three languages and both themes; line errors, posted with reductions, created, empty, server error).
+
+## Payment Write-off Create Interface (6.16, WU-FI-006c2)
+
+Routes `/ap/payment-settlements/new` (`AP.SETTLEMENT.CREATE`) and `/ap/payment-settlements/:id/edit` (`AP.SETTLEMENT.EDIT`). Leaving with unsaved changes asks first; a company switch returns to the list. Same layout as 6.30 (ADR-257).
+
+| Interface No. | Interface | Related REQ_F |
+|---|---|---|
+| 6.16 | Payment Write-off Create Interface | REQ_F4116.6.2 |
+
+| Requirement ID | Item | Description | Purpose | Format | Valid Range | Related I/O | Author | Related REQ_F |
+|---|---|---|---|---|---|---|---|---|
+| REQ_IO_A6.16.1 | Payment (Select) | Picker of Posted payments with unapplied amount > 0 (`unappliedOnly`; number, supplier, date, unapplied). Choosing another supplier's payment removes the chosen lines. | Choose the money to apply. | Picker | Posted, unapplied > 0 | REQ_IO_A6.16.3 | Developer | REQ_F4116.6.2 |
+| REQ_IO_A6.16.2 | Write-off Date (Date Picker) | Defaults to today, moved to the payment date if earlier; earlier than the payment date is refused on screen. | Set the posting date. | yyyy-MM-dd | ≥ payment date | REQ_IO_A6.16.3 | Developer | REQ_F4116.6.2 |
+| REQ_IO_A6.16.3 | Add Payables (Button) | Multi-select picker of the supplier's open payables posted on or before the date (payable #, purchase invoice, posted on, open base amount), searchable by purchase invoice ID. Disabled with the reason until a payment is chosen or without `AP.PURCHASE_SOURCE.VIEW`. | Choose what the payment pays. | Picker | Same supplier | REQ_IO_A6.16.4 | Developer | REQ_F4116.6.2 |
+| REQ_IO_A6.16.4 | Allocation Lines (Table) | Payable #id with invoice, posted on, open now, amount (prefilled with the open amount capped by the unapplied left), Remove. Each line shows its own reason (screen, 400, 422); after a 422 "Open now" is re-read. Reopening a saved write-off shows each line's posting date and purchase invoice from the detail API (WU-FI-006c5a). | Type exact amounts. | Decimal text | > 0, ≤ open, 15+4 digits, 1–1000 lines | REQ_IO_A6.16.5 | Developer | REQ_F4116.6.2 |
+| REQ_IO_A6.16.5 | Totals / Remark / Save Draft | Total, payment unapplied now, unapplied left after posting (red when negative); remark ≤ 500; Save keeps a Draft (version-bound for edit; 409 offers Reload; Pending/Posted open read-only with the reason) and returns to the list with the saved number, total and line count. | Save without reserving anything. | Button | AP.SETTLEMENT.CREATE/EDIT | REQ_IO_A6.15.2 | Developer | REQ_F4116.6.2 |
+
+Screenshots: `tests/qa/FI/screenshots/6.16-*` (validation, line issues light/dark, edit en light/dark).
+
+## Other Payment View Interface (6.10, WU-FI-008c1)
+
+Route `/ap/other-payments` is guarded by `AP.OTHER_PAYMENT.VIEW`; Finance menu appears only with that permission. It calls `/api/v1/ap/other-payments` for saved rows and, only for a user with `GL.OTHER_PAYMENT_MAP.VIEW`, `/api/v1/gl/other-payment-account-map` for current mapping state. A missing or unusable mapping names the reason; a user without mapping permission sees a separate access explanation, never a false missing-mapping claim. Base amount is parsed as exact decimal text. Search has keyword, status and inclusive date range; reversed dates are rejected before an API call. Normal, empty, filtered empty, 500 with traceId and retry were captured in three languages and both themes (`tests/qa/FI/screenshots/6.10-*`). WU-FI-008c2 adds inline Create (6.11), Edit/Detail (6.12) and GL Mapping Maintenance (6.32) interfaces; the list refreshes after a committed change. True API/SQL screen assertions remain 008c3.
+
+| Interface No. | Interface | Related REQ_F |
+|---|---|---|
+| 6.10 | Other Payment View Interface | REQ_F4116.4.1, REQ_F4116.4.7 |
+| 6.11 | Other Payment Create Interface | REQ_F4116.4.2 |
+| 6.12 | Other Payment Edit Interface | REQ_F4116.4.3 |
+| 6.32 | Other Payment Expense Account Maintenance Interface | REQ_F4116.4.7 |
+
+| Requirement ID | Item | Description | Purpose | Format | Valid Range | Related I/O | Author | Related REQ_F |
+|---|---|---|---|---|---|---|---|---|
+| REQ_IO_A6.10.1 | Keyword (Input) | Filters by saved document number, payee or withdrawal reference. | Find a payment. | Text, max 50 | Current company | REQ_IO_A6.10.5 | Developer | REQ_F4116.4.1 |
+| REQ_IO_A6.10.2 | Status (Dropdown) | Filters Draft, Pending, Rejected or Posted. | Find a workflow state. | Enum | One or All | REQ_IO_A6.10.5 | Developer | REQ_F4116.4.1 |
+| REQ_IO_A6.10.3 | From (Date Picker) | Inclusive business start date. | Bound the list. | yyyy-MM-dd | Valid date | REQ_IO_A6.10.5 | Developer | REQ_F4116.4.1 |
+| REQ_IO_A6.10.4 | To (Date Picker) | Inclusive business end date; reversed range shows a field error. | Bound the list. | yyyy-MM-dd | Valid date not before From | REQ_IO_A6.10.5 | Developer | REQ_F4116.4.1 |
+| REQ_IO_A6.10.5 | Search / Reset (Button) | Submits filters or clears them; server paging and single-field sort remain active. Applied keyword, status, dates, page, page size and sort are written to the URL (replace, defaults omitted) and restored on reload, Back or a shared link; invalid, over-long or reversed URL values silently fall back to the default; a link past the last page re-reads page 1; a company switch clears filters and page. | Read saved rows; share and return to the same query. | Action | VIEW permission | REQ_IO_A6.10.1–4 | Developer | REQ_F4116.4.1 |
+| REQ_IO_A6.10.6 | Payment List (Table) | Shows document, date, payee, category, fund account, withdrawal reference, exact base amount, saved state and journal. The document number is a real link to `payment=<id>`: plain click opens the inline detail, modified or middle click opens the browser destination; the active saved payment survives reload and a shared link. Opening another row or Add replaces the open editor with a fresh one that reads only the chosen payment; unsaved input asks first, and refusing keeps the editor, its input and the URL. Closing it or switching company removes the ID. Explains horizontal scroll on narrow screens. | Inspect and share a company payment without implying AP settlement. | Paged table | 1–100 per page; positive safe payment ID | REQ_IO_A6.10.7 | Developer | REQ_F4116.4.1 |
+| REQ_IO_A6.10.7 | Expense Account Setup (Label) | Shows ready, missing, inactive category, unusable account, unavailable or inaccessible state from FI/MD contracts. | Explain posting readiness without guessing. | Text | Mapping VIEW permission | REQ_IO_A6.10.6 | Developer | REQ_F4116.4.7 |
+| REQ_IO_A6.10.8 | Feedback (Label) | Distinguishes empty, filtered empty, invalid range and failed read; 500 shows traceId and retry. | Explain read result. | Text | Current query | REQ_IO_A6.10.5 | Developer | REQ_F4116.4.1 |
+| REQ_IO_A6.11.1 | Add Payment (Button) | Opens a blank editor while the list remains visible. | Start a Draft. | Button | CREATE permission | REQ_IO_A6.10.6 | Developer | REQ_F4116.4.2 |
+| REQ_IO_A6.11.2 | Payee / Category / Fund Account (Input, Dropdown) | Required payee (1–200), active Expense category and active fund account; searchable paged MD choices. | Identify expense and payment source. | Text and selectors | Current company, valid MD records | REQ_IO_A6.11.5 | Developer | REQ_F4116.4.2 |
+| REQ_IO_A6.11.3 | Withdrawal Reference / Business Date / Base Amount (Input, Date Picker) | Required unique reference (1–50 per fund), real date and exact positive decimal(19,4) base amount; invalid values show adjacent errors. | Prevent duplicate withdrawal and amount loss. | Text, yyyy-MM-dd, decimal text | Up to 15 integer / 4 fractional digits | REQ_IO_A6.11.5 | Developer | REQ_F4116.4.2 |
+| REQ_IO_A6.11.4 | Remark (Input) | Optional 500-character remark. | Explain the non-invoice expense. | Text | 0–500 characters | REQ_IO_A6.11.5 | Developer | REQ_F4116.4.2 |
+| REQ_IO_A6.11.5 | Save (Button) | Creates one Draft; 400 focuses the first field, 409/422/500 retain input and show translated reason. Reads committed detail and list after success. | Save without losing decimal precision. | Button | CREATE permission | REQ_IO_A6.11.2–4 | Developer | REQ_F4116.4.2 |
+| REQ_IO_A6.12.1 | Document Detail / Status / Journal (Label) | Shows server-saved document number, exact amount, status, category, fund, reference and Posted journal. | Confirm committed state without implying AP allocation. | Read-only | VIEW permission | REQ_IO_A6.10.6 | Developer | REQ_F4116.4.1 |
+| REQ_IO_A6.12.2 | Save / Edit / Cancel (Button) | Version-bound replacement only in Draft/Rejected; warns before discarding changes and on route leave; 400/409/422/500 name reasons. | Revise without silent overwrite. | Button | EDIT permission; Draft or Rejected | REQ_IO_A6.12.1 | Developer | REQ_F4116.4.3 |
+| REQ_IO_A6.12.3 | Submit / Withdraw (Button) | SUBMIT permission; submit Draft/Rejected and withdraw Pending with held version. Re-reads detail and list; a 422 never claims success. The notice follows the returned status: Pending says it waits for approval and nothing is posted; a zero-step Posted result says approved and posted (WU-FI-008c4). Delete confirms the document number on the list. | Control SYS approval lifecycle. | Button | Status and permission gated | REQ_IO_A6.12.1 | Developer | REQ_F4116.4.4 |
+| REQ_IO_A6.12.4 | Delete (Button) | DELETE permission, Draft/Rejected only; confirms that the document number stays used while withdrawal reference is released. | Soft-delete an unposted expense. | Button | Draft or Rejected | REQ_IO_A6.12.1 | Developer | REQ_F4116.4.6 |
+| REQ_IO_A6.32.1 | Expense Category Map List (Table) | Shows every Expense category, including inactive/unconfigured, current account and posting readiness. | Find missing or invalid GL setup. | Table | GL.OTHER_PAYMENT_MAP.VIEW | REQ_IO_A6.10.7 | Developer | REQ_F4116.4.7 |
+| REQ_IO_A6.32.2 | Expense Account Code (Input) | Single category edit with saved version; accepts an active, postable Expense/Cost code, shows 400/409/422 reason. | Configure posting debit account. | Text, max 30 | GL.OTHER_PAYMENT_MAP.EDIT | REQ_IO_A6.32.3 | Developer | REQ_F4116.4.7 |
+| REQ_IO_A6.32.3 | Save Mapping / Result (Button, Label) | `changed=true` refreshes list; `changed=false` is a warning with no false success. Posted snapshots remain unchanged. | Report the actual write result. | Button and status | One row per request | REQ_IO_A6.32.1–2 | Developer | REQ_F4116.4.7 |
 
 WU-FI-009d adds no FI page or REQ_IO_A ID. BlueWhale Client/Supplier Statement Interfaces 4.4.1.7.20–21 remain BI-owned. They must show partner, company, base currency, inclusive date range, committed cutoff, opening, dated movement lines with immutable source link and running balance, closing and empty-period explanation. Page navigation, print and export retain the same cutoff; an expired cutoff asks for refresh, and a new backdated posting appears only after refresh. Three-language light/dark normal, empty, search-empty, denied, invalid range, 500 with traceId and timeout states belong to WU-FI-009b with BI interface IDs and screenshots. A read never shows a posting success message.
 

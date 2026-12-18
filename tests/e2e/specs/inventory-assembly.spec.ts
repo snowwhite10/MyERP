@@ -9,6 +9,59 @@ const detail = { ...row, remark: '=HYPERLINK("x")', postedAt: null, createdAt: '
     postedUnitCost: null, tracking: [] }, { id: 2, lineNo: 2, role: 'Component', itemId: 3, warehouseId: 2,
     locationId: null, quantity: 4, postedUnitCost: null, tracking: [] }] };
 
+test('INV-ASM-018 identifies required fields and focuses the first error without saving', async ({ page }) => {
+  let writes = 0;
+  await page.route('**/api/v1/inv/assemblies**', route => {
+    if (route.request().method() !== 'GET') writes++;
+    return route.fulfill({ json: { items: [], totalCount: 0 } });
+  });
+  await page.goto('/inv/assemblies/new');
+  await expect(page.getByTestId('inv-assembly-date')).toHaveAttribute('required', '');
+  await expect(page.getByTestId('inv-assembly-finished-item')).toHaveAttribute('aria-required', 'true');
+  await page.getByTestId('inv-assembly-save').click();
+  await expect(page.getByTestId('inv-assembly-date-error')).toContainText('請填業務日期');
+  await expect(page.getByTestId('inv-assembly-finished-item-error')).toContainText('請選擇物料');
+  await expect(page.getByTestId('inv-assembly-components-error')).toContainText('請填 1 至 999 個耗料行');
+  await expect(page.getByTestId('inv-assembly-date')).toBeFocused();
+  expect(writes).toBe(0);
+  await page.getByTestId('inv-assembly-date').fill('2026-10-16');
+  await page.getByTestId('inv-assembly-add').click();
+  await page.getByTestId('inv-assembly-save').click();
+  const component = page.getByTestId('inv-assembly-component-0');
+  await expect(component.getByTestId('inv-assembly-item-error')).toContainText('請選擇物料');
+  await expect(component.getByTestId('inv-assembly-warehouse-error')).toContainText('請選擇倉庫');
+  await expect(component.getByTestId('inv-assembly-quantity-error')).toContainText('數量須為正數');
+  await expect(page.getByTestId('inv-assembly-finished-item')).toBeFocused();
+  expect(writes).toBe(0);
+  await page.screenshot({ path: '../../tests/qa/INV/screenshots/5.10-validation-light-zh-Hant.png', fullPage: true });
+  await chooseTheme(page, 'dark');
+  await page.screenshot({ path: '../../tests/qa/INV/screenshots/5.10-validation-dark-zh-Hant.png', fullPage: true });
+});
+
+test('INV-ASM-018 preserves the saved revision when an edit has an invalid component', async ({ page }) => {
+  let writes = 0;
+  await page.route('**/api/v1/inv/assemblies**', route => {
+    const path = new URL(route.request().url()).pathname;
+    if (route.request().method() !== 'GET') writes++;
+    if (path.endsWith('/saved-references')) return route.fulfill({ json: {
+      items: [{ id: 1, code: 'KIT', name: 'Kit' }, { id: 3, code: 'PART', name: 'Part' }],
+      warehouses: [{ id: 2, code: 'WH', name: 'Main' }], locations: [] } });
+    if (path.endsWith('/7')) return route.fulfill({ json: detail });
+    return route.fulfill({ json: { items: [row], totalCount: 1 } });
+  });
+  await page.goto('/inv/assemblies/7/edit');
+  const component = page.getByTestId('inv-assembly-component-0');
+  await expect(component.getByRole('textbox', { name: '數量' })).toHaveValue('4');
+  await component.getByRole('textbox', { name: '數量' }).fill('0');
+  await page.getByTestId('inv-assembly-save').click();
+  await expect(component.getByTestId('inv-assembly-quantity-error')).toContainText('數量須為正數');
+  await expect(component.getByRole('textbox', { name: '數量' })).toBeFocused();
+  expect(writes).toBe(0);
+  await page.screenshot({ path: '../../tests/qa/INV/screenshots/5.11-validation-light-zh-Hant.png', fullPage: true });
+  await chooseTheme(page, 'dark');
+  await page.screenshot({ path: '../../tests/qa/INV/screenshots/5.11-validation-dark-zh-Hant.png', fullPage: true });
+});
+
 test('INV-ASM-015 shows rejection reason and all approval attempts on the saved document', async ({ page }) => {
   await page.route('**/api/v1/inv/assemblies**', route => {
     const path = new URL(route.request().url()).pathname;

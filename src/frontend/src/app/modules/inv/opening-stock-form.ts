@@ -25,7 +25,7 @@ const blankLine = (): OpeningLineDraft => ({ itemId: null, warehouseId: null, lo
       <p class="hint">{{ 'inv.opening.hint' | translate }}</p>
       @if (error()) { <nz-alert nzType="error" nzShowIcon [nzMessage]="error()! | translate" data-testid="inv-opening-error" /> }
       @if (preview(); as p) {
-        <nz-alert [nzType]="p.errorCount ? 'warning' : 'success'" nzShowIcon data-testid="inv-opening-preview"
+        <nz-alert [nzType]="p.errorCount ? 'warning' : 'info'" nzShowIcon data-testid="inv-opening-preview"
           [nzMessage]="(p.errorCount ? 'inv.opening.previewErrors' : 'inv.opening.previewOk') | translate: { count: p.errorCount, quantity: p.totalQuantity, amount: p.totalAmount }" />
       }
       <div class="head"><label>{{ 'inv.opening.date' | translate }} <input nz-input type="date" [(ngModel)]="draft.openingDate" (ngModelChange)="changed()" data-testid="inv-opening-date" /></label>

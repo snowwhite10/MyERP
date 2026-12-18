@@ -1,5 +1,57 @@
 # SD data structure
 
+WU-BI-002a4p2c read design (2026-12-03T07:22:45+08:00): no schema change. `sal_report_movement_row` retains the parent/company FK, immutable ordinal, grouping columns and original JSON/SHA. Grouping scans are restricted by `(company_id, manifest_id)` and use the existing currency, item/currency and customer/currency indexes; the first saved ordinal supplies each historical label. The reader verifies every row and header in the same read Snapshot used for SQL totals and pages.
+
+## WU-BI-002a4p2a movement row store (2026-12-03T02:36:36+08:00)
+
+| Requirement ID | Version | Table Name | Description | Author | Related REQ_F |
+|---|---|---|---|---|---|
+| REQ_DS43.232 | 1.0 | sal_report_movement_row | This table stores one company-bound, ordered sales report movement source row with grouping values, the complete saved row and an integrity digest. | Developer | REQ_F4117.2.2, REQ_F4117.2.3, REQ_F4117.2.4 |
+
+The row belongs to `sal_report_manifest` through a same-company composite FK. `(company_id, manifest_id, ordinal)` and `(company_id, manifest_id, source_type, source_line_id)` are unique. Currency, item and customer indexes prepare SQL grouping. Positive identities, nonnegative saved quantities and amounts, four allowed source kinds, valid JSON and initial audit state are checked in SQL. `row_sha256` is reserved for per-row integrity verification in WU-BI-002a4p2b. This schema does not change existing JSON manifest reads or token semantics.
+
+```mermaid
+erDiagram
+    sal_report_manifest ||--o{ sal_report_movement_row : contains
+    sal_report_movement_row {
+        bigint id PK
+        bigint company_id FK
+        bigint manifest_id FK
+        int ordinal
+        varchar source_type
+        bigint source_line_id
+        bigint item_id
+        bigint customer_id
+        varchar currency
+        decimal quantity
+        nvarchar row_json
+        varchar row_sha256
+    }
+```
+
+## WU-BI-002a5d1 owner report manifest
+
+| Requirement ID | Version | Table Name | Description | Author | Related REQ_F |
+|---|---|---|---|---|---|
+| REQ_DS43.227 | 1.0 | sal_report_manifest | This table stores one immutable, company-scoped, complete sales tracking or movement report source set with actor scope, filters, expiration, counts and an integrity digest. | Developer | REQ_F4117.2.1, REQ_F4117.2.2, REQ_F4117.2.3, REQ_F4117.2.4 |
+
+`sal_report_manifest` stores an identity, company and audit fields, actor-scope digest, report kind, inclusive dates, optional customer/item IDs, open-only flag, page size, expiry, complete row JSON, SHA-256 digest and full-set line/open/cancelled counts. The `(company_id, expires_at)` index supports company-scoped cleanup. Date, IDs, page, counts, kind and JSON have CHECK constraints. The migration is reversible. WU-BI-002a5d1 prepares storage; WU-BI-002a5d2 connects tracking; WU-BI-002a5d3 saves all four movement kinds under `SalesDetail` and derives both summaries from those same saved rows.
+
+```mermaid
+erDiagram
+    sal_report_manifest {
+        bigint id PK
+        bigint company_id
+        varchar actor_scope_digest
+        varchar report_kind
+        date from_date
+        date through_date
+        datetimeoffset expires_at
+        nvarchar rows_json
+        varchar rows_sha256
+    }
+```
+
 WU-SD-003c3 receipt checkpoint (2026-11-19T01:00:13+08:00): the creator-only receipt query uses existing `sal_order.created_by`, company, soft-delete and action-scope fields. No table, index or migration change is required.
 
 WU-SD-003a1 (2026-11-05T01:27:55+08:00): conversion preparation uses the existing `sal_order.source_quotation_id` and `sal_order_line.source_quotation_line_id` fields and their previously defined source uniqueness constraints. It adds no table or migration. The pure builder requires the saved quotation line count to be measured separately from loaded lines so a partial navigation load cannot silently create a partial order; the future SQL caller must perform both reads while holding the source lock.
@@ -28,7 +80,7 @@ Migration `20261027024542_Sales_OrderDraft` was applied to `myerp`. Real SQL tes
 
 | Requirement ID | Version | Table Name | Description | Author | Related REQ_F |
 |---|---|---|---|---|---|
-| REQ_DS43.172 | 1.0 | sal_order | This table stores sales order headers and their saved commercial totals. | Developer | REQ_F4112.2.1, REQ_F4112.2.2, REQ_F4112.2.3 |
+| REQ_DS43.172 | 1.1 | sal_order | This table stores sales order headers, saved commercial totals and the immutable first approval timestamp. | Developer | REQ_F4112.2.1, REQ_F4112.2.2, REQ_F4112.2.3, REQ_F4112.2.4, REQ_F4117.6.2 |
 | REQ_DS43.173 | 1.0 | sal_order_line | This table stores order quantities, source quotation lines and rounded commercial amounts. | Developer | REQ_F4112.2.2, REQ_F4112.2.3 |
 
 WU-SD-003a data-scope migration adds `branch_id`, `department_id` and `owner_user_id` to `sal_order`, plus a company/branch/department/owner index. The owner of an existing order is backfilled from `created_by`; new manual orders save the SYS CREATE action's owner and organization IDs. These are scalar authorization attributes, not cross-module foreign keys.
@@ -120,6 +172,8 @@ Required constraints: unique `(company_id,document_no)` and `(company_id,quotati
 ## WU-SD-003d order schema contract (migration checkpoint above)
 
 WU-SD-003a allocated `REQ_DS43.172–173` after verifying `sal_order` and `sal_order_line` in SQL Server. Header: company, permanent document number, customer ID/code/name snapshot, business date, currency/base currency, saved rate, Draft/Pending/Rejected/Approved/Cancelled status, nullable quotation source, original/base net/tax/gross totals, audit/approval stamps, version and soft deletion. Line: company, order parent, line number, item ID/code/name snapshot, nullable quotation line source, base-unit quantity decimal(19,6), unit price decimal(19,6), discount/tax rates with bounded CHECKs, original/base net/tax/gross decimal(19,4), and audit columns. Delivered quantity is derived from delivery documents, not a freely updated order column.
+
+WU-BI-003a1 revises REQ_DS43.172 to 1.1: nullable `first_approved_at datetime2(6)` is written in the same transaction as the first Approved transition, then immutable by `tr_sal_order_first_approval_immutable`. Migration `Sales_FirstApprovedAt` backfills existing non-null `approved_at` once. `approved_at` continues to describe the latest approval; later rounds cannot change `first_approved_at`. Rows without reliable historical approval evidence stay null and are unavailable to the KPI source until resolved; no date is inferred from `business_date`. Down removes the trigger and column.
 
 Require unique `(company_id,document_no)` and `(company_id,order_id,line_no)` across soft deletion; unique non-null `(company_id,source_quotation_id)` on headers and `(company_id,source_quotation_line_id)` on lines including soft-deleted rows. Check source line's quote matches header source in the conversion transaction and test constraint behavior under concurrency. Add same-company order header/line FK, explicit FK indexes, plus company/status/business-date/ID, customer/date and source lookup indexes. Cross-module MD/SYS/FI IDs have no FK/navigation. Migration rollback, constraints, indexes and actual SQL types are WU-SD-003a acceptance gates.
 

@@ -3,9 +3,12 @@ using System.Net;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text.Json;
+using System.Transactions;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Storage;
+using Microsoft.Data.SqlClient;
 using Microsoft.Extensions.DependencyInjection;
 using MyERP.IntegrationTests.Database;
 using MyERP.Modules.System.Application;
@@ -28,6 +31,137 @@ public sealed class AuthorizationApiTests(TestDatabase database) : IAsyncLifetim
     private ApiFactory factory = null!;
 
     private static CancellationToken Ct => TestContext.Current.CancellationToken;
+
+    [Fact]
+    public async Task PooledConnectionAfterSerializableTransactionResetsBeforeAuthorizationRead()
+    {
+        var builder = new SqlConnectionStringBuilder(database.ConnectionString)
+        {
+            ApplicationName = "sys-auth-isolation-" + Guid.NewGuid().ToString("N"),
+            MaxPoolSize = 1
+        };
+        var connectionString = builder.ConnectionString;
+        await using (var connection = new SqlConnection(connectionString))
+        {
+            await connection.OpenAsync(Ct);
+            await using var pooledTransaction = await connection.BeginTransactionAsync(System.Data.IsolationLevel.Serializable, Ct);
+            await pooledTransaction.CommitAsync(Ct);
+        }
+
+        var options = new DbContextOptionsBuilder<MyErpDbContext>().UseMyErpSqlServer(connectionString).Options;
+        await using var db = new MyErpDbContext(options, [], new FixedCompany(null));
+        await db.Database.OpenConnectionAsync(Ct);
+        await using var command = db.Database.GetDbConnection().CreateCommand();
+        command.CommandText = "SELECT COUNT_BIG(*) FROM dbo.sys_role_permission";
+        await command.ExecuteScalarAsync(Ct);
+        command.CommandText = "SELECT transaction_isolation_level FROM sys.dm_exec_sessions WHERE session_id = @@SPID";
+        var isolation = (short)(await command.ExecuteScalarAsync(Ct))!;
+        Assert.Equal(2, isolation); // READ COMMITTED
+
+        await using var transaction = await db.Database.BeginTransactionAsync(System.Data.IsolationLevel.Serializable, Ct);
+        command.Transaction = transaction.GetDbTransaction();
+        Assert.Equal(4, (short)(await command.ExecuteScalarAsync(Ct))!);
+        await transaction.CommitAsync(Ct);
+    }
+
+    [Fact]
+    public void SynchronousPooledConnectionAfterSerializableTransactionResetsBeforeAuthorizationRead()
+    {
+        var builder = new SqlConnectionStringBuilder(database.ConnectionString)
+        {
+            ApplicationName = "sys-auth-sync-isolation-" + Guid.NewGuid().ToString("N"),
+            MaxPoolSize = 1
+        };
+        int pooledSessionId;
+        using (var connection = new SqlConnection(builder.ConnectionString))
+        {
+            connection.Open();
+            using (var sessionCommand = new SqlCommand("SELECT @@SPID", connection))
+                pooledSessionId = Convert.ToInt32(sessionCommand.ExecuteScalar(), CultureInfo.InvariantCulture);
+            using var transaction = connection.BeginTransaction(System.Data.IsolationLevel.Serializable);
+            transaction.Commit();
+        }
+
+        var options = new DbContextOptionsBuilder<MyErpDbContext>().UseMyErpSqlServer(builder.ConnectionString).Options;
+        using var db = new MyErpDbContext(options, [], new FixedCompany(null));
+        db.Database.OpenConnection();
+        using var command = db.Database.GetDbConnection().CreateCommand();
+        command.CommandText = "SELECT COUNT_BIG(*) FROM dbo.sys_role_permission";
+        command.ExecuteScalar();
+        command.CommandText = "SELECT @@SPID";
+        Assert.Equal(pooledSessionId, Convert.ToInt32(command.ExecuteScalar(), CultureInfo.InvariantCulture));
+        command.CommandText = "SELECT transaction_isolation_level FROM sys.dm_exec_sessions WHERE session_id = @@SPID";
+        Assert.Equal(2, (short)command.ExecuteScalar()!);
+    }
+
+    [Fact]
+    public async Task AmbientSerializableTransactionRetainsRequestedIsolationDuringAuthorizationRead()
+    {
+        var builder = new SqlConnectionStringBuilder(database.ConnectionString)
+        {
+            ApplicationName = "sys-auth-ambient-isolation-" + Guid.NewGuid().ToString("N"),
+            MaxPoolSize = 1
+        };
+        var options = new DbContextOptionsBuilder<MyErpDbContext>().UseMyErpSqlServer(builder.ConnectionString).Options;
+        using var scope = new TransactionScope(TransactionScopeOption.Required,
+            new TransactionOptions { IsolationLevel = System.Transactions.IsolationLevel.Serializable },
+            TransactionScopeAsyncFlowOption.Enabled);
+        await using (var db = new MyErpDbContext(options, [], new FixedCompany(null)))
+        {
+            await db.Database.OpenConnectionAsync(Ct);
+            await using var command = db.Database.GetDbConnection().CreateCommand();
+            command.CommandText = "SELECT COUNT_BIG(*) FROM dbo.sys_role_permission";
+            await command.ExecuteScalarAsync(Ct);
+            command.CommandText = "SELECT transaction_isolation_level FROM sys.dm_exec_sessions WHERE session_id = @@SPID";
+            Assert.Equal(4, (short)(await command.ExecuteScalarAsync(Ct))!);
+        }
+        scope.Complete();
+    }
+
+    [Fact]
+    public async Task ConcurrentRoleGrantUpdatesAndAuthorizationReadsKeepExpectedHttpOutcomes()
+    {
+        var company = await CreateCompanyAsync();
+        var otherCompany = await CreateCompanyAsync();
+        var admin = await CreateRoleAsync(DataScope.Company, true);
+        var viewer = await CreateRoleAsync(DataScope.Company, false, SystemPermissions.RoleView);
+        var (_, adminToken) = await CreateOperatorAsync(company, admin);
+        var (_, viewerToken) = await CreateOperatorAsync(company, viewer);
+        using var writerClient = factory.CreateClient();
+        using var readerClient = factory.CreateClient();
+
+        var forbidden = await SendAsync(readerClient, HttpMethod.Post, "/api/v1/sys/roles", viewerToken, company, NewRoleBody());
+        Assert.Equal(HttpStatusCode.Forbidden, forbidden.StatusCode);
+        Assert.Equal("COMMON.PERMISSION.DENIED", await ErrorCodeAsync(forbidden));
+        var invalid = await SendAsync(writerClient, HttpMethod.Post, "/api/v1/sys/roles", adminToken, company,
+            new { code = "!", name = "Role", dataScope = "Company", isFullAccess = false, permissions = new[] { SystemPermissions.RoleView } });
+        Assert.Equal(HttpStatusCode.BadRequest, invalid.StatusCode);
+        var foreign = await SendAsync(readerClient, HttpMethod.Get, "/api/v1/sys/roles", viewerToken, otherCompany);
+        Assert.Equal(HttpStatusCode.Forbidden, foreign.StatusCode);
+        Assert.Equal("COMMON.COMPANY.ACCESS_DENIED", await ErrorCodeAsync(foreign));
+
+        var version = 1;
+        for (var round = 0; round < 12; round++)
+        {
+            var permissions = round % 2 == 0
+                ? new[] { SystemPermissions.RoleView, SystemPermissions.UserView }
+                : new[] { SystemPermissions.RoleView };
+            var updateTask = SendAsync(writerClient, HttpMethod.Put, $"/api/v1/sys/roles/{viewer}", adminToken, company,
+                new { name = "Reader role", dataScope = "Company", isFullAccess = false, isActive = true, permissions, version });
+            var readTasks = Enumerable.Range(0, 4)
+                .Select(_ => SendAsync(readerClient, HttpMethod.Get, "/api/v1/sys/roles", viewerToken, company))
+                .ToArray();
+            await Task.WhenAll(readTasks.Cast<Task>().Append(updateTask));
+            var updated = await updateTask;
+            Assert.Equal(HttpStatusCode.OK, updated.StatusCode);
+            version = (await updated.Content.ReadFromJsonAsync<JsonElement>(Ct)).GetProperty("version").GetInt32();
+            foreach (var readTask in readTasks)
+            {
+                var read = await readTask;
+                Assert.Equal(HttpStatusCode.OK, read.StatusCode);
+            }
+        }
+    }
 
     public ValueTask InitializeAsync()
     {

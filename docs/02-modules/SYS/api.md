@@ -127,6 +127,8 @@ SYS 模組宣告的權限代碼（`SystemPermissions`，ADR-014）：
 
 **進程內取號介面**（不開放 HTTP）：`MyERP.Shared.Numbering.INumberGenerator.NextAsync(documentType, documentDate)`，由 SYS 的 `NumberGenerator` 實作。錯誤：422 `SYS.NUMBER_RULE.NOT_CONFIGURED`、`SYS.NUMBER_RULE.INACTIVE`、`SYS.NUMBER_RULE.SEQUENCE_EXHAUSTED`；沒有公司上下文 403 `SYS.COMPANY.UNAVAILABLE`。
 
+WU-SYS-NUMSEQ-LOCK（ADR-247）：取號在相同公司／規則／週期的交易級鎖下更新或建立計數；SQL 鎖逾時拋 51050，供呼叫方的單據交易回滾。這是進程內服務，沒有新增 HTTP 路由或 Swagger 端點。
+
 ## 審批流程（WU-SYS-009，ADR-022）
 
 | 方法 | 路徑 | 權限 | 說明 |

@@ -65,6 +65,14 @@ public sealed class SalesOrderSubmissionTransactionTests(TestDatabase database)
         await using var verify = Context(companyId);
         var saved = await verify.Set<SalesOrder>().SingleAsync(x => x.Id == order.Id, Ct);
         Assert.Equal((SalesOrderStatus.Approved, (DateTime?)Now), (saved.Status, saved.ApprovedAt));
+        Assert.Equal(Now, saved.FirstApprovedAt);
+        await Assert.ThrowsAsync<SqlException>(() => verify.Database.ExecuteSqlRawAsync(
+            "UPDATE dbo.sal_order SET first_approved_at = NULL WHERE id = {0}", [order.Id], Ct));
+        await Assert.ThrowsAsync<SqlException>(() => verify.Database.ExecuteSqlRawAsync(
+            "UPDATE dbo.sal_order SET first_approved_at = DATEADD(day, 1, first_approved_at) WHERE id = {0}",
+            [order.Id], Ct));
+        Assert.Equal(Now, await verify.Set<SalesOrder>().AsNoTracking()
+            .Where(x => x.Id == order.Id).Select(x => x.FirstApprovedAt).SingleAsync(Ct));
     }
 
     [Fact]
@@ -110,9 +118,11 @@ public sealed class SalesOrderSubmissionTransactionTests(TestDatabase database)
 
         await using var verify = Context(companyId);
         var states = await verify.Set<SalesOrder>().Where(x => x.Id == first.Id || x.Id == second.Id)
-            .OrderBy(x => x.Id).Select(x => new { x.Status, x.ApprovedAt }).ToListAsync(Ct);
+            .OrderBy(x => x.Id).Select(x => new { x.Status, x.ApprovedAt, x.FirstApprovedAt }).ToListAsync(Ct);
         Assert.Equal((SalesOrderStatus.Approved, (DateTime?)Now), (states[0].Status, states[0].ApprovedAt));
         Assert.Equal((SalesOrderStatus.Rejected, (DateTime?)null), (states[1].Status, states[1].ApprovedAt));
+        Assert.Equal(Now, states[0].FirstApprovedAt);
+        Assert.Null(states[1].FirstApprovedAt);
     }
 
     [Fact]
@@ -145,6 +155,7 @@ public sealed class SalesOrderSubmissionTransactionTests(TestDatabase database)
         Assert.Equal((SalesOrderStatus.Approved, (DateTime?)Now, 0m),
             (zeroStep.Order.Status, zeroStep.Order.ApprovedAt, zeroStep.Credit.Headroom));
         Assert.Equal(ApprovalStatus.Approved, zeroStep.Approval.Status);
+        Assert.Equal(Now, zeroStep.Order.FirstApprovedAt);
 
         await using var verify = Context(companyId);
         var refused = await verify.Set<SalesOrder>().Where(x => x.Id == over.Id || x.Id == noLimit.Id)

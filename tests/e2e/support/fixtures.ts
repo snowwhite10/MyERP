@@ -24,7 +24,7 @@ export const E2E_SESSION = {
   username: 'admin',
 };
 
-/** 假授權回應：admin 全權，兩間公司（台北為預設）。靜態站台沒有 API，由 page.route 提供（ADR-013）。 */
+/** 假授權回應：admin 全權，兩間公司（台北為預設）。靜態站台沒有 API，由 context.route 提供（ADR-013）。 */
 export const E2E_AUTHORIZATION = {
   companies: [
     { id: 1, code: 'TW01', name: 'Taipei', isDefault: true },
@@ -39,11 +39,11 @@ export const test = base.extend<{ signedIn: boolean; session: void; authorizatio
   /** 預設以已登入狀態開啟頁面；登入流程測試用 `test.use({ signedIn: false })`。 */
   signedIn: [true, { option: true }],
 
-  // 每個分頁只在第一次載入前寫入 Session，登出後重新整理不會被重新寫入（ADR-013）
+  // 每個分頁只在第一次載入前寫入 Session；新分頁也會初始化，登出後重新整理不會重新寫入（ADR-013）
   session: [
     async ({ page, signedIn }, use) => {
       if (signedIn) {
-        await page.addInitScript(
+        await page.context().addInitScript(
           ({ key, value }) => {
             if (!sessionStorage.getItem('e2e.seeded')) {
               localStorage.setItem(key, value);
@@ -61,22 +61,22 @@ export const test = base.extend<{ signedIn: boolean; session: void; authorizatio
   /** 測試可用 `test.use({ authorization: {...} })` 換成受限權限。 */
   authorization: [E2E_AUTHORIZATION, { option: true }],
 
-  /** 模擬 GET /api/v1/sys/auth/authorization；回傳每次請求帶的 X-Company-Id（未帶為空字串）。 */
+  /** 整個瀏覽器 context 模擬授權 API；回傳每次請求帶的 X-Company-Id（未帶為空字串）。 */
   authorizationApi: [
     async ({ page, authorization }, use) => {
       const companyHeaders: string[] = [];
-      await page.route('**/api/v1/sys/notifications/unread-count', (route) => route.fulfill({ json: { count: 0 } }));
+      await page.context().route('**/api/v1/sys/notifications/unread-count', (route) => route.fulfill({ json: { count: 0 } }));
       // 客戶／供應商頁載入的付款條件與結算方式選項（ADR-047）預設為空；測試後註冊的 route 優先。
-      await page.route(/\/api\/v1\/md\/(payment-terms|settlement-methods)\?/, (route) => route.request().method() === 'GET'
+      await page.context().route(/\/api\/v1\/md\/(payment-terms|settlement-methods)\?/, (route) => route.request().method() === 'GET'
         ? route.fulfill({ json: { items: [], page: 1, pageSize: 100, totalCount: 0 } }) : route.fallback());
       // 訂單新增／修改保存後的唯讀信用預覽（ADR-174）預設額度內；需要其他結果的測試自行註冊 route。
-      await page.route(/\/api\/v1\/sal\/credit-checks\/\d+\?orderId=\d+$/, (route) => {
+      await page.context().route(/\/api\/v1\/sal\/credit-checks\/\d+\?orderId=\d+$/, (route) => {
         const url = new URL(route.request().url());
         return route.fulfill({ json: { customerId: Number(url.pathname.split('/').pop()), orderId: Number(url.searchParams.get('orderId')),
           status: 'WithinLimit', reasonCode: null, evaluationDate: '2028-02-29', baseCurrency: 'TWD', limit: 100000,
           postedOpenAr: 0, otherCommitments: 0, candidate: 0, headroom: 100000, excess: null, limitVersion: 1, requiresRecheck: true } });
       });
-      await page.route('**/api/v1/sys/auth/authorization', async (route) => {
+      await page.context().route('**/api/v1/sys/auth/authorization', async (route) => {
         const requested = route.request().headers()['x-company-id'] ?? '';
         companyHeaders.push(requested);
         const companyId = requested ? Number(requested) : authorization.companyId;

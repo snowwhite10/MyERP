@@ -1,5 +1,7 @@
 # SD API baseline (WU-SD-000; implementation in progress)
 
+WU-P0-CSV-CELL（2026-12-03T11:52:45+08:00）：`GET /api/v1/sal/orders/export` 的路由、授權、回應標頭和 CSV 契約維持既有設計；BOM／CRLF 寫入交由 Shared `CsvExportWriter`。
+
 WU-SD-005b3a (2026-11-22, ADR-166): every quotation response (list, detail, create, edit, submit, void) now returns `status` as the name (`Draft`, `Pending`, `Rejected`, `Approved`, `Voided`) instead of an integer; integers are rejected on input. The `?status=` query filter is unchanged. Development `--seed` creates number rules `SAL.QUOTATION` (SQ), `SAL.ORDER` (SO) and `SAL.DELIVERY` (DN) per company, so saves no longer fail with 422 `SYS.NUMBER_RULE.NOT_CONFIGURED` on a seeded database.
 
 WU-SD-003c5b (2026-11-20T19:52:55+08:00): CORS `Access-Control-Expose-Headers` now includes `X-Export-Row-Count` (shared, also used by INV exports). The client discards a file whose RFC 4180 data-row count differs from this header.
@@ -318,3 +320,10 @@ WU-SD-008b3b2b (2026-11-24, ADR-197): `GET /api/v1/sal/returns/source-orders/{or
 |---|---|---|---|---|
 | GET | `/api/v1/sal/returns/warehouse-options?page&pageSize&keyword&sort=code` | `SAL.RETURN.CREATE` or `SAL.RETURN.EDIT` | 200 `PagedResult<InventorySelectionOption>` (`id`, `code`, `name`; active warehouses of the current company, code then ID) | 400 (paging, sort ≠ `code`); 401; 403 |
 | GET | `/api/v1/sal/returns/warehouse-options/{warehouseId}/locations?page&pageSize&keyword&sort=code` | `SAL.RETURN.CREATE` or `SAL.RETURN.EDIT` | 200 `PagedResult<InventorySelectionOption>` (active locations of that warehouse) | 400; 401; 403; 404 `MD.WAREHOUSE.NOT_FOUND` (inactive, deleted, unknown or other-company warehouse) |
+
+## WU-BI-002a4 SD-owned sales report reads
+
+`GET /api/v1/sal/reports/sales-detail`, `/summary-by-product` and `/summary-by-client` expose `ISalesReportSource` under `SAL.REPORT.VIEW`. Required `from` and `through` are inclusive and limited to 366 days; optional positive `customerId` and `itemId`, `page` ≥ 1 and `pageSize` 1–200. `sort` is rejected. Scope follows the saved order owner, branch and department. Approved order lines and Posted delivery, return and invoice lines are separate source kinds, each filtered on its own business date. Delivery amounts are null; original-currency order, return and invoice amounts are separate. All counts, currency totals and rows use one SQL Snapshot. See BI/api.md for response shapes and future manifest/UI work.
+# WU-BI-003a1 first approval evidence
+
+The existing order submit and SYS approval APIs keep their request and response contracts. SD writes `first_approved_at` inside each first Approved transition. The internal KPI owner read, its cutoff and authorization contract are WU-BI-003a2; this slice adds no HTTP route.

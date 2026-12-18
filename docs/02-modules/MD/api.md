@@ -334,3 +334,9 @@ Named failures: `ItemNotFound` (including hidden other-company item), `SourceUom
 付款條件、結算方式被任何未刪除的客戶或供應商設為預設時，`DELETE /api/v1/md/payment-terms/{id}`、`/api/v1/md/settlement-methods/{id}` 回 409 `MD.PAYMENT_TERM.IN_USE`／`MD.SETTLEMENT_METHOD.IN_USE`。
 
 契約：`CustomerIdentity`、`SupplierIdentity` 追加可空 `DefaultPaymentTermCode`、`DefaultSettlementMethodCode`。使用方以代碼呼叫 `IPaymentTermLookup.CalculateDueDateAsync`、`ISettlementMethodLookup.RequireActiveAsync`；預設值已停用時由這兩個契約回 422。
+
+## WU-FI-012a2 asset class lookup checkpoint
+
+`IAssetClassLookup.FindByIdAsync(id)` is the MD public contract for FI. It returns `AssetClassInfo` (ID, company, version, code, name, active) for a live class in the current company, including inactive classes so FI can return a specific field error. Missing, soft-deleted, foreign-company and nonpositive IDs return null; missing company context raises `COMMON.COMPANY.ACCESS_DENIED`.
+
+`GET /api/v1/md/asset-classes` lists live classes (including inactive) with paging, keyword and code/name sort under `MD.ASSET_CLASS.VIEW`. `POST` creates a permanent company-scoped code under `MD.ASSET_CLASS.CREATE`; `PUT /{id}` changes only name and active state with expected version under `MD.ASSET_CLASS.EDIT`. Both return ID, code, name, active and version; duplicate code and stale version return 409. The route has no delete action because FI card references and concurrent delete protection are not yet implemented. The route is available to authorised API clients; a three-language maintenance page and FI Draft API remain outstanding in WU-FI-012a2.

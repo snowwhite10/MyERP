@@ -1,5 +1,369 @@
 # FI optimization log
 
+## 2026-12-18T04:19:47+08:00 — WU-FI-003e3c atomic rollback acceptance
+
+Three targeted SQL INSERT failures at the source, allocation and Posted audit write each produced an HTTP 500 and left the full-row SHA-256 snapshots of ten SYS/FI/GL/AP/audit tables unchanged. Removing each trigger and retrying the same credit posted once with a balanced 25.0000 journal. No product defect or optimization change was found. The temporary probes were removed. Debug build had zero warnings/errors; frontend production build passed. The first-phase rule paused new automated tests.
+
+## 2026-12-18T00:43:31+08:00 — WU-FI-003e3c live race and replay checkpoint
+
+The live Development API race on one 2100.0000 payable produced one 1575.0000 Posted credit and one 422 rejected submit; locked balance reread left 525.0000. The winning credit's original and current version replays returned 409 and 422 respectively, with one source, allocation and balanced GL journal after both. No product change was indicated. The first Debug solution build overlapped the live API process and failed with file-lock MSB3027 errors; after stopping the API, the fresh single-node build passed with zero warnings/errors. SQL write-fault injection remains for the next continuation.
+
+## 2026-12-18T00:30:59+08:00 — WU-FI-003e3c static replay review
+
+The authorized submission path locks the current-company, nondeleted credit row before loading its EF-tracked document and checking version and Draft/Rejected status. The shared EF filters constrain that read by company and soft deletion. Final posting takes the supplier lock and ascending payable locks, then rereads open balances before GL/FI/AP writes. No code defect was established by this inspection. The SQL memory gate passed once; the Debug solution build passed with zero warnings/errors. These observations do not establish FI-AP-CREDIT-033 replay/concurrency or FI-AP-CREDIT-034 injected rollback behavior, which still require real HTTP/SQL probes. The first-phase rule pauses adding automated tests.
+
+## 2026-12-17T23:46:08+08:00 — WU-FI-003e3c verification checkpoint
+
+The existing posting service locks the supplier and then payable IDs in ascending order inside the SYS transaction, checks current payable amounts, writes the GL journal, immutable FI source and allocations, reduces open AP, and commits with the SYS decision. Review found a missing actionable reason when a saved credit's currency differed from the current base currency at final approval. The final check now returns `FI.PURCHASE_CREDIT.BASE_CURRENCY_CHANGED` before the target-validation error, preserving rollback. A single SQL memory gate passed; the Debug solution build had zero warnings/errors and the existing purchase-credit HTTP/SQL class passed 21/21. Read-only SQL confirmed two posted sources each allocated 25.0000, with exact Dr 2141/Cr 5101 lines at 25.0000. Transaction-wrapped UPDATE/DELETE attempts against committed source/allocation rows were all rejected (51026/547), with original amounts unchanged. Concurrent claims, replay and injected source/allocation/audit failures were not exercised; WU-FI-003e3c remains open. MASTER_PROMPT §14's first-phase sprint rule pauses new automated tests. No migration was added.
+
+## 2026-12-17T23:34:45+08:00 — WU-FI-003e3b blocked retry and closure
+
+The targeted `FI_AP_CREDIT_018` process initially produced no output during build; process inspection found a `dotnet test` parent with seven MSBuild child nodes, before the test host started. Cancelling that attempt and running a single-node Debug build with disabled build servers completed in 43 seconds with zero warnings or errors. A fresh `--no-build` run of the purchase-credit HTTP/SQL class passed 18/18, including USD document currency with TWD base currency rejection and FI-AP-CREDIT-029–031. The earlier HTTP pre-controller stall did not recur on this branch, which includes the subsequent SYS approval-handler resolution fix; this run does not establish that the MSBuild node count caused the earlier HTTP stall. No product or test code was changed. Backend full suite completed 4,958/4,959; its only failure was the already deferred FI_STMT_024 fixture violating the posted-receipt unapplied-balance SQL rule. The seven formerly failing SD GROUP BY cases passed. The purchase-credit work unit is verified; 003e3c still owns replay, concurrent claims, fault injection and exact GL-line assertions. The feature branch cannot merge to main while the full suite fails.
+
+## 2026-12-15T18:29:39+08:00 — WU-FI-003e3b third integration diagnosis
+
+The `FI_AP_CREDIT_018` real HTTP/SQL fixture completed database rebuild, three payable origins, login and pre-request snapshot. A bounded POST to create a Draft with a disabled supplier timed out after 30 seconds. Tagged temporary probes showed the POST passing authentication, rate limiting, IP whitelist, company access and authorization middleware, but never entering `PurchaseCreditsController.Create`; therefore `ValidateTargetsAsync` and the supplier rule were not reached. There was no test PASS. The candidate of eager `PurchaseCreditSubmissionService` resolution was tested by resolving it only for submit/withdraw actions; the same POST still timed out, so this is not an established fix. MVC controller activation, model binding and endpoint dispatch remain to distinguish; obtain managed thread stacks, ThreadPool counters and SQL session/connection-pool state at the stall. The temporary middleware, controller, service, test probes, 30-second test wrapper and action-resolution change were all removed. The existing committed USD document-currency check and regression remain untouched and unverified. This is the third unsuccessful 003e3b attempt, recorded as BLOCKED; do not merge the branch or claim the approval-posting work unit complete.
+
+## 2026-12-15T06:17:51+08:00 — WU-FI-003e3b approval posting review and verification checkpoint
+
+Reviewed the SYS callback and zero-step path against the joined GL transaction: both use the same FI approval posting method, shared supplier then ascending payable locks, a locked-balance reread, current purchase-invoice account map, one permanent source and allocation set, and one commit. A failed map check in both paths returns 422 and leaves the SYS round, document version, GL and AP untouched. Three real HTTP/SQL tests (FI-AP-CREDIT-029–031) each passed when run individually before the subsequent test-host stall; Architecture 2,678/2,678, DocGen 22/22 and Debug build with zero warnings/errors passed. Full backend run showed the three unit projects passing, but integration execution stopped producing output; the process CPU remained flat and SQL DMV showed no active test request, so the run was interrupted without claiming an integration or full-suite result. Repeated targeted runs likewise stalled after test-host start. SQLCMD could query `myerp_test`; the stall has no established cause or tight repro yet, and no test was weakened.
+
+Code inspection found that Draft preflight supplied a payable's base currency to the pure rule, allowing a USD invoice with a TWD base currency to appear eligible for a TWD-only credit. Draft and final approval now supply the payable's document currency. A matching real SQL regression was added to FI-AP-CREDIT-018 but has not completed because of the test-host stall. The verified implementation remains on the feature branch; rerun that targeted regression and FI-AP-CREDIT-029–031 before closing this work unit, then the full Draft class and backend suite. The seven established SD currency GROUP BY failures and deferred FI_STMT_024 still prevent merging to main.
+
+## 2026-12-15T00:58:04+08:00 — WU-FI-003e2 final Draft boundary review
+
+Reviewed the 1,000-line validation and timeout recovery boundary. The new real SQL fixture creates 1,000 distinct Posted payable origins in four batches, avoiding 4,000 per-row SaveChanges calls; the HTTP assertion checks the permanent number, all 1,000 distinct returned and stored lines, exact total, unchanged payable open amounts and unchanged GL/AP snapshot. The lost-response test deliberately discards a successful post-commit HTTP response, looks up the committed permanent number and confirms the saved Draft via GET before deciding not to resubmit. Both targeted cases and the full Draft HTTP class (18/18) passed. No product-code change was needed. This is a deterministic transport simulation; the current API has no public lookup-by-number or request idempotency key, so a future interactive client needs a separate recovery contract before automatic retry is safe. Full backend verification on 2026-12-15T01:14:19+08:00 was 4,943 passed / 10 failed: the seven established SD currency GROUP BY cases, deferred FI_STMT_024 fixture, and two load-dependent OtherReceipt SQL deadlocks. No merge to main was attempted.
+
+## 2026-12-15T00:27:07+08:00 — WU-FI-003e2 Draft acceptance checkpoint
+
+Reviewed the four independent permission gates and editable status check. Added real HTTP/SQL cases for denied VIEW/CREATE/EDIT/DELETE, and Pending/Approved/Posted edit/delete refusal with unchanged AP balance. Added field-level 400 boundary cases for empty lines, zero/five-decimal/overflow amount, missing business date, total mismatch and 501-character remark, plus accepted 500-character remark. Both targeted cases and the whole settlement Draft class (12/12) passed; Debug solution build has zero warnings/errors. No product defect appeared in these paths. Negative and 1001-line HTTP boundaries, rejected-state edit, inactive/foreign-currency supplier, atomic line replacement failure, number reuse/races and injected rollback remain open; this work unit stays in progress.
+
+## 2026-12-14T19:57:27+08:00 — WU-FI-003e2 schema checkpoint
+
+Reviewed the new credit Draft model against the payment settlement model. EF migration scaffolding initially emitted an empty migration because the FI module had not registered the new `IModuleDbModel`; registration and regeneration fixed that. The generated migration's literal index arrays triggered CA1861, so the standard EF-generated-array suppression was added to that migration only. Real SQL schema test first failed for missing tables and then passed 1/1. Company ID participates in both line foreign keys and all uniqueness keys, while no cross-module supplier FK was introduced. API, permissions, number rule, input validation, audit transaction and rollback still need implementation and acceptance before 003e2 can close.
+
+## 2026-12-09T08:03:58+08:00 — WU-FI-012a2 closed GL period review
+
+Reviewed the SYS final approval transaction and FI joined GL rejection path. A real authorised HTTP/SQL test closes the acquisition period after submission, expects named 422 with traceId, and checks that the Pending card and SYS version, permanent source count, GL journal count and audit count remain unchanged. Reopening the period permits the same approval version to post one source and two GL lines. The path passed without product changes. Mapping changes, injected GL/audit faults, AP clearing and full-table summaries remain open.
+
+## 2026-12-09T07:32:08+08:00 — WU-FI-012a2 configured approval SQL review
+
+Reviewed the FI submission transaction, SYS final callback and joined GL write against BR-FI-094 and REQ_F4116.14.2. The existing handler uses the saved approval instance ID and caller transaction. Added real authorised HTTP/SQL regressions for a two-step flow, withdraw and resubmit, a stale cancelled round, final approval replay, rejection without a source, and an inactive MD class at final decision. The first step leaves GL untouched; final approval writes one permanent source and two journal lines. A final decision rejected for inactive class preserves the Pending SYS version, FI card, source, GL and audit count; reactivating the class permits the same decision version to succeed. The new cases passed without product changes. Review found no defect in these paths. Double-client final-decision races, closed period, mapping changes, AP source, injected GL/audit failures and full-table atomicity remain open.
+
+Full backend validation on 2026-12-09T07:46:24+08:00 was 4600 passed and 8 failed. Seven failures are the previously recorded SD movement report SQL `GROUP BY` defect. The eighth is the deferred `FI_STMT_024_SingleSettlementWithTwoThousandTwoHundredFiveReceivablesIsAtomicAndBounded`: its test data save at `FiStatementStoreTests.cs:88` raises `A posted FI collection receipt starts fully unapplied.` This run gives a red signal, but the 12m49s whole-suite command is not a tight diagnosis loop. Under `diagnosing-bugs`, no causal hypothesis or fix is claimed. That separate deferred verification remains for FI module closeout or explicit instruction; this asset acquisition unit did not change the statement or receipt code.
+
+## 2026-12-09T07:19:45+08:00 — WU-FI-012a2 SYS workflow caller checkpoint
+
+Review found that the asset card did not retain the SYS approval round, so a delayed callback could act on a later Pending submission. Added a positive persisted approval instance ID, a round guard, a scoped SYS result handler with deferred posting resolution to avoid the MD/workflow dependency cycle, and authorised submit/withdraw routes. A zero-step approval invokes posting before commit. The first guard test build was red (missing `VerifyDecision`); after implementation Architecture passes. Real HTTP/SQL confirms both zero-step capitalisation with one permanent source and two GL lines, and missing-map 422 rollback across the card and SYS round. The first rollback test expected a string status although the existing API serialises the enum as a number; corrected the assertion without changing product behaviour. Existing permission catalogue expectations were extended for the new submit grant. Configured multi-step SYS approval, withdrawal, concurrency, AP clearing and injected faults remain unverified; this work unit stays open.
+
+## 2026-12-09T07:06:05+08:00 — WU-FI-012a2 asset approval posting service checkpoint
+
+Review found the prior request factory and mapping-version source had no transaction owner invoking them. Added a caller-transaction service that rechecks the MD class and mapped accounts, fixes the Approved source version, posts through joined GL, and saves the immutable FI source and Posted card. Scope is cleared after the GL call; an Unchanged result is a source conflict. Rejection or fault raises an exception for caller rollback. Compile-red CS0103, targeted 4/4 and Architecture 2523/2523 pass; SDK 11 with analyzers disabled built Debug with zero warnings/errors. The service is not yet called by a SYS approval handler, and its SQL path has not been tested.
+
+## 2026-12-09T02:47:27+08:00 — WU-FI-012a2 SYS response identity boundary
+
+- Problem: a submission caller could change the wrong asset state if it trusted a SYS result for another document, asset, or withdrawal state.
+- Change: added a reusable guard for the instance ID, document type, asset ID and allowed states; an invalid result raises a named 409.
+- Effect: focused tests 6/6 passed. The guard is not yet connected to the submission service, so the transaction path is not claimed as protected. Review found no new database write or cross-module table access.
+
+## 2026-12-09T02:37:40+08:00 — WU-FI-012a2 acquisition source fingerprint checkpoint
+
+Reviewed the SYS final-decision transaction, FI joined GL posting path and saved asset/source schema before connecting capitalisation. A saved acquisition needs a deterministic digest that covers company, card identity, source version, dates, class, amounts, currency and reference. Added length-prefixed invariant UTF-8 SHA-256 encoding; this avoids delimiter ambiguity and produces the uppercase 64-character value required by the permanent source table. A unit test first failed at compilation, then passed for repeated input and changes to cost, reference and version. Architecture 2510/2510 and Debug build passed. The full integration run was stopped after the existing SD report GROUP BY SQL error appeared; no full-suite pass is claimed. The result does not itself post or approve an asset. Final approval must still lock and recheck the saved card, MD class/accounts, mapping, Open period and GL source in one transaction. The helper has no I/O or side effects.
+
+## 2026-12-09T02:24:42+08:00 — WU-FI-012a2 map state, race and fault review
+
+Reviewed the authorized mapping service against BR-FI-094a. Real SQL/HTTP checks found the existing MD account eligibility reasons, row-lock/version conflict and global 500 handler behaved as designed; no product change was needed. Added three regression cases, each passed 1/1, with unchanged company asset/GL/audit counts for rejected requests and exactly one audit increment for the winning edit. The failure response carries traceId without internal exception text. Final SYS approval still needs transaction-level source and account revalidation; no posting claim is made here.
+
+## 2026-12-09T02:11:23+08:00 — WU-FI-012a2 account map rejection checkpoint
+
+Reviewed the MD public account lookup and FI mapping write boundary. The real SQL/HTTP case first expected a foreign-company account reason, then showed that MD intentionally hides it as a missing account; the test now asserts the public result. Anonymous, split permissions, foreign class, inactive class and missing/foreign account rejections leave the map unconfigured and company asset/GL/audit counts unchanged. Targeted integration 1/1 passed after that correction; Debug integration build had zero warnings and errors. No product change was necessary. Input 400, injected 500, other account states, simultaneous map writers and final approval posting remain open.
+
+## 2026-12-09T02:04:37+08:00 — WU-FI-012a2 account map HTTP verification checkpoint
+
+Reviewed the saved mapping's version path against BR-FI-094a. The authorized real SQL/HTTP case confirmed version-zero creation, an identical PUT preserving the version, and stale PUT returning the named 409 with traceId. Reread and company GL count remained unchanged. No product change was needed for these paths. Build was zero-warning; targeted integration 1/1 passed. The direct xUnit executable was used because SDK 10.0.301 is unavailable and SDK 11 does not accept this project's MTP `dotnet test --project` arguments. Permissions, invalid related records, simultaneous writers and injected failure are still unverified.
+
+## 2026-12-09T01:59:10+08:00 — WU-FI-012a2 account map API checkpoint
+
+Added current-company GET/PUT for one permanent FI asset-class map. Review found that the new VIEW/EDIT permissions changed the exact FI permission catalogue, so the architecture seed-role expectations were extended: FINANCE has both actions, MANAGER/VIEWER only VIEW. The deterministic full ArchitectureTests run first failed on that mismatch and passed after correction. Input validation was compile-red before implementation, then 5/5 passed. Debug architecture project build had zero warnings/errors. No real SQL or HTTP map request has been run in this checkpoint; version races, error responses and posting remain open. SDK 10.0.301 is absent; SDK 11 built net10 with analyzers disabled.
+
+## 2026-12-09T01:52:21+08:00 — WU-FI-012a2 MD account read checkpoint
+
+Review found that the previous pure mapping rule had no caller reading the saved account IDs through MD's public contract. Added `FixedAssetAccountResolver` using sequential `IChartOfAccounts.FindByIdAsync` reads on the scoped DbContext, then applied the existing FI reason order. The resolver does not query `md_account` or write GL. Missing, inactive, foreign-company, non-postable and wrong-type cases now pass 11/11; ArchitectureTests pass 2504/2504. Final approval must still call the resolver inside its transaction and reject before any Posted write. SDK 10.0.301 remains absent; SDK 11 built net10 with analyzers disabled.
+
+## 2026-12-08T21:51:50+08:00 — WU-FI-012a2 account mapping SQL checkpoint
+
+Real SQL first failed because `fa_asset_account_map` was absent. The new FI table reserves one company/class pair without a cross-module MD foreign key. Review found that a simple unique index would allow delete/recreate and version reuse, so the migration adds a trigger rejecting deletion, identity changes and non-increasing versions. The SQL test covers same-company conflict, independent company rows, rollback rejection, valid version increment and deletion rejection. Targeted integration 1/1 and Architecture 2493/2493 pass; the `myerp` migration is applied with no pending model changes, and connected DocGen reports 0 Error/613 Warning. The table is not yet read by approval; MD account validation, authorised maintenance, AP clearing and atomic GL posting remain in this work unit. SDK 10.0.301 is absent; SDK 11 built net10 with analyzers disabled.
+
+## 2026-12-08T21:42:09+08:00 — WU-FI-012a2 FI account mapping rule checkpoint
+
+The FI class mapping requires two MD account snapshots, with asset debit restricted to an active postable Asset account and acquisition clearing credit to an active postable Liability account in the card company. A pure FI rule now emits distinct missing, foreign-company, inactive, non-postable and wrong-type reasons before posting. Red compile failed on missing types; targeted 8/8 and ArchitectureTests 2493/2493 passed after implementation. Review: the rule has no MD database dependency or write path, and checks the debit side first for deterministic errors. SQL mapping storage/version, approval wiring, AP settlement, transaction rollback and replay remain open; SDK 10.0.301 is absent, so SDK 11 with analyzers disabled supplied this checkpoint's build.
+
+## 2026-12-08T21:37:08+08:00 — WU-FI-012a2 acquisition posting read boundary review
+
+Reviewed the FI acquisition source query against three inconsistent GL source identities and an outside-company reader. All three mismatches return an empty posting link; the foreign reader gets 404. The first test attempted to update a committed GL source key and correctly hit its immutability trigger. The fixture now saves mismatched evidence before commit. Targeted real SQL test 1/1 and Debug build with SDK 11/analyzers disabled passed; production code did not need change. FI account mapping, SYS final approval, AP handling, rollback and replay remain open.
+
+## 2026-12-08T21:19:52+08:00 — WU-FI-012a2 Draft field boundary review
+
+Added authenticated real HTTP/SQL checks for seven invalid Draft fields. Every POST returns 400 with its own field name and traceId, without changing company asset, GL or audit counts. The existing validation rules already enforce the limits; no product code changed. Targeted test 1/1 and the Draft HTTP class 5/5 passed. SDK 10.0.301 remains unavailable; SDK 11 built the net10 tests with analyzers disabled. Mapping, acquisition source read, SYS approval and joined GL posting remain outstanding.
+
+## 2026-12-08T21:13:42+08:00 — WU-FI-012a2 concurrent Draft edit review
+
+Added authenticated real HTTP/SQL coverage using two clients that submit the same saved version. One PUT succeeds, one returns `409 COMMON.CONCURRENCY.CONFLICT` with traceId; reload matches the winner, version and audit increase exactly once, and GL stays unchanged. The existing `UPDLOCK, HOLDLOCK` and version check required no product change. The first test expectation used the wrong common error code, then the corrected test and all four Draft HTTP cases passed. SDK 10.0.301 is still missing; SDK 11 built net10 with analyzers disabled, so full pinned-SDK verification remains open. Mapping, source lookup, final SYS approval and atomic GL posting remain outstanding.
+
+## 2026-12-08T21:00:46+08:00 — WU-FI-012a2 deleted-code HTTP review
+
+Added a real authenticated HTTP regression for reusing an asset code after the Draft is soft deleted. The permanent SQL unique index and service conflict mapping already return `409 FI.ASSET.CODE_DUPLICATE` with a traceId; company asset, GL and audit counts remain unchanged. Targeted integration test 1/1 passed, so no product change was needed. The pinned SDK 10.0.301 remains unavailable; SDK 11 compiled the net10 test with analyzers disabled and `global.json` was restored. Concurrent edit, 500 injection, mapping and final approval posting remain open.
+
+## 2026-12-08T20:54:13+08:00 — WU-FI-012a2 Draft HTTP state and class review
+
+Added a real SQL/authenticated HTTP regression for inactive and soft-deleted MD classes, Posted card edit, and soft-deleted Draft read/edit. Each rejection leaves company asset, GL journal and audit counts unchanged. The existing class test now passes 2/2; the service needed no product change. The pinned .NET SDK 10.0.301 is unavailable in the current shell, so the integration project was compiled using SDK 11.0.100 with analyzers disabled to avoid SDK 11-only CA2026 errors in unchanged files; the net10 test executable then ran directly under .NET 10.0.15. This is a targeted verification, not a full SDK-10 solution build. Remaining boundaries include soft-deleted code reuse, traceId/500, concurrent edit, mapped accounts and final approval posting.
+
+## 2026-12-08T05:05:06+08:00 — WU-FI-012a2 Draft read and state boundary
+
+The real SQL service test first showed `GetAsync(0)` returning 404 instead of a named field error. The service now rejects nonpositive IDs after authorization with `RequestValidationException`, matching the edit boundary. Added Pending/Posted edit rejection and soft-deleted Draft read/edit rejection; all leave GL unchanged. The first deleted-row fixture failed `ck_fa_asset_deleted` because it omitted `deleted_at` and retained Posted status; corrected the fixture to use a deleted Draft with a fixed timestamp. Targeted integration test 1/1 and Debug solution build with zero warnings/errors pass. Authenticated HTTP 401/403/404/400/409/422/500, audit unchanged, mapping, final approval and capitalisation remain open.
+
+## 2026-12-08T04:22:29+08:00 — WU-FI-012a2 MD class error boundary review
+
+Added real HTTP/SQL regression coverage for blank, invalid and oversized class codes; blank and oversized names; invalid page, page size and sort; and an invalid update that must leave the saved name, active state and version intact. Two independent clients concurrently creating the same company/code yield exactly one Created row and one named duplicate conflict. The three targeted integration tests pass. Review found the existing service validation and SQL unique constraint already satisfy these cases, so no product code changed. A forced 500 with traceId and UI timeout handling remain to be tested; no FI Draft or GL effect is claimed.
+
+## 2026-12-08T04:16:48+08:00 — WU-FI-012a2 MD class HTTP checkpoint
+
+Review: The MD route has distinct VIEW, CREATE and EDIT grants; class code stays immutable, inactive rows remain searchable, and DELETE is unavailable while FI reference protection is absent. A real HTTP/SQL regression now covers anonymous, grant and company denial, normal create/edit, duplicate code, stale version and inactive list. The test fixture initially disposed its request before TestServer read the body; awaiting `SendAsync` within the request lifetime fixed that fixture error. The expected duplicate error code and unsupported DELETE status were aligned with the observed API contract (`MD.ASSET_CLASS.DUPLICATE_CODE`, 405). Targeted integration test 1/1 passed. No product code changed; invalid field HTTP, concurrent create, UI and FI Draft/posting remain.
+
+## 2026-12-08T04:06:37+08:00 — WU-FI-012a2 MD class maintenance API checkpoint
+
+The previous uncommitted `AssetClassService` and SQL test were completed with DI registration and a permission-gated list/create/update route. Review withheld delete because FI asset references lack a cross-module usage guard and delete/write lock. The first SQL test failed at update with a version conflict: its local DbContext lacked the production audit/version interceptor, so a newly inserted row retained version 0. The test now uses `AuditSaveChangesInterceptor` and saves the original version before update. The targeted SQL class is 3/3, Architecture 2485/2485 and Debug solution build has zero warnings/errors. HTTP permission/error cases, maintenance UI and FI Draft/posting are still outstanding; the existing BI/SD full-suite failure is not retested here.
+
+## 2026-12-08T00:12:17+08:00 — WU-FI-012a2 MD class read boundary review
+
+The existing FI Draft rule accepted a caller-supplied class snapshot but MD had no asset-class source or public lookup. Added MD-owned `md_asset_class`, unfiltered company/code uniqueness, and `IAssetClassLookup`; FI can now fetch a scoped, live class without reading MD tables. A foreign or deleted class returns null, an inactive class remains visible for a specific rejection, and missing company context fails closed. The integration tests first failed compilation because the model and service did not exist, then passed 2/2 after implementation. Review found the generated migration's inline index arrays triggered CA1861; replacing them with static fields restored the zero-warning build. No class maintenance endpoint, FI Draft command or GL posting was implemented, so no capitalisation success is claimed. Architecture 2485/2485, connected DocGen 0 Error/613 Warning, and formal `myerp` migration Up passed. Existing deferred BI/SD full-suite failures are not retried here.
+
+## 2026-12-08T00:02:27+08:00 — WU-FI-012a2 concurrent source identity review
+
+The first source schema checkpoint proved sequential uniqueness but did not prove behavior across two SQL sessions. A new real-SQL test commits its card and journal prerequisites, holds the first source insert uncommitted, then opens a second connection to insert the same source. The second session waits until the first commits, receives SQL unique-key error 2601/2627, and one source remains. Review found a scheduling false-positive risk in checking `Task.IsCompleted` before the second worker had started; the test now signals after opening its connection. Targeted 1/1 and source class 14/14 passed. This is storage protection only; authorised Draft entry, MD contracts, approval posting and product replay remain open.
+
+## 2026-12-07T23:55:30+08:00 — WU-FI-012a2 acquisition source rejection review
+
+| 問題 | 原因 | 修改 | 效果 |
+|---|---|---|---|
+| 來源 identity CHECK 與軟刪保留鍵只有結構證據，缺少實際拒絕斷言。 | 前一檢查點只驗指紋、類型、外公司 FK 和一般重複。 | 對公司、資產、來源、來源版本、傳票與行版本六種零值逐一插入，並在資產軟刪後重試相同來源鍵。 | 真實 SQL 來源類別 13/13；每個零值都命中 identity CHECK，軟刪後仍命中永久唯一索引。 |
+
+審查未發現需修改的產品碼；雙連線競態、受權入口及過帳服務仍屬此工作單元。
+
+## 2026-12-07T23:40:01+08:00 — WU-FI-012a2 acquisition source storage review
+
+| 問題 | 原因 | 修改 | 效果 |
+|---|---|---|---|
+| 同一交易內先驗 UPDATE 再驗 DELETE 可能只命中已被回滾的零筆資料。 | SQL trigger 的 THROW 可使該測試交易不再保留先前插入的來源。 | UPDATE 與 DELETE 各自從新交易建立有效來源；檢查命中一筆後再嘗試變更。 | 兩種不可變操作各有獨立真實 SQL 斷言，定向 3/3。 |
+| 產生的 migration 固定欄位陣列觸發 CA1861。 | EF 產生碼在此專案視分析規則為錯誤。 | 將欄位陣列提升為 `static readonly`。 | Debug 解決方案建置 0 警告／錯誤。 |
+
+本檢查點只交付永久來源結構；服務、SYS 最終審批、MD 驗證與 GL 資本化仍在同一工作單元待完成。
+
+## 2026-12-07T19:01:37+08:00 — WU-FI-010a2o1 other payment cash leg review
+
+| 問題 | 原因 | 修改 | 效果 |
+|---|---|---|---|
+| 已過帳其他付款有 GL 現金側貸方，FI 資金帳卻沒有可追溯分錄。 | 原過帳只保存 `ap_other_payment_source` 和 Posted 單據。 | 在原呼叫者交易讀已建立的 journal 與第 2 條 GL 行，核對日期、幣別、金額和貸方後，同次保存 fund ID、GL account/line、source key 及原過帳時間；異常回滾。 | FI-CASH-025 真實 SQL 先紅（預期 1、實際 0）後綠；付款相關整合 77/77、Architecture 2473/2473、DocGen 22/22、Debug 建置 0 警告／錯誤。 |
+| 重放與失敗路徑可能重複或留下孤立現金行。 | 現金投影需要跟永久來源鍵和原交易同生命週期。 | 補呼叫者回滾、來源衝突、外公司拒絕、併行重放、鎖逾時的現金行數斷言；AP 四表驗零新增。 | 同主張只保留 1 行，拒絕及回滾保留 0 行；沒有把其他付款當成 AP 核銷。 |
+
+Review found no additional product optimization that can be made without a new source contract. The known BI/SD GROUP BY full-suite failures remain in deferred verification; this work unit does not claim a full backend pass.
+
+## 2026-12-04T17:52:46+08:00 — WU-FI-009a2 pagination and validation order review
+
+The owner rejects negative page extremes and page-size extremes before MD or manifest access. Five cases with simultaneous invalid inputs fix the documented first-field order; the current grant still precedes field validation. No product change was needed. Targeted owner tests 25/25 and full ArchitectureTests 2473/2473 passed. A large positive page with an existing saved manifest, HTTP date binding and the fifteen-table read-only SQL comparison remain unverified; no completion claim is made.
+
+## 2026-12-04T17:47:20+08:00 — WU-FI-009a2 saved-page date boundary review
+
+The saved-page owner validates date fields before MD customer and manifest lookup. Four new offline cases cover missing start/end, reversed range and a range beyond 366 days, asserting the exact field error. The first method-name filter selected zero tests, so validation used the owner class filter (17/17) and the full Architecture suite (2465/2465). No product logic changed. Real HTTP model binding and the fifteen-table FI-STMT-019 no-mutation comparison remain deferred; neither is claimed as passed.
+
+## 2026-12-04T17:40:54+08:00 — WU-FI-009a2 saved-page read review
+
+| 問題 | 原因 | 修改 | 效果 |
+|---|---|---|---|
+| 已存頁 GET 驗證 manifest 後再次查詢同一列，比對日期使用第二次讀取。 | store 只回傳解碼結果，owner 為了日期再查一次；兩次讀取增加 SQL 往返及中途狀態差異的窗口。 | store 同時回傳已授權、已驗 SHA 的記錄與結果；owner 用該筆記錄比對日期及分頁。 | FI 與 ArchitectureTests 單工序建置 0 警告／錯誤，owner 邊界 13/13。真實 SQL 十五表不變性仍 deferred，未宣稱通過。 |
+
+
+## 2026-12-04T17:15:37+08:00 — WU-FI-009a2 year-end rule regression
+
+FI-STMT-005 now asserts that Dec 31 is opening, Jan 1 and Jan 31 are included in the period, and Feb 1 is excluded from both lines and totals. The first compile reported CA1861 for inline expected arrays; moving them to static readonly fields resolved the analyzer error without changing the assertion. Targeted FI-STMT-005 2/2, FI-STMT-006 12/12, and Architecture 2461/2461 passed. Review found that owner field validation is covered offline, while malformed or missing HTTP date text still requires model-binding verification; no product code changed. Existing Posted HTTP and 2,205-allocation SQL runs remain deferred.
+
+## 2026-12-04T12:49:03+08:00 — WU-FI-009a2 HTTP failure boundary checkpoint
+
+| 問題 | 原因 | 修改 | 效果 |
+|---|---|---|---|
+| FI 來源 HTTP 的範圍衝突、來源不完整和依賴故障只有 owner 層或路由 metadata 覆蓋。 | 真實授權與 ProblemDetails 管線尚未一起檢查；跨 host 測試廠各有臨時 JWT 金鑰。 | 新增已保存空 manifest 的 409、缺 FI 證據 422 和注入 MD 查詢故障 500 真實 HTTP 斷言，故障廠以其金鑰重新登入；共用斷言直接回傳已讀的問題本文。 | 定向 1/1 通過，三種錯誤均有 errorCode／traceId 且沒有額外 manifest；未改產品碼。 |
+
+## 2026-12-04T12:37:23+08:00 — WU-FI-009a2 HTTP boundary checkpoint
+
+| 問題 | 原因 | 修改 | 效果 |
+|---|---|---|---|
+| 新增的 FI 來源路由只有架構覆蓋，尚未證明真實授權管線的拒絕順序與無效請求不落庫。 | 路由先於 HTTP 整合驗收建立；授權、ProblemDetails、FI owner 需要一起驗證。 | 補真實 HTTP 401、BI-only 403、有效 FI grant 下 `customerId=0` 的 400、traceId、欄位錯誤與零 manifest 斷言。 | 定向測試 1/1 通過；初次測試預期碼拼寫不符，核對正式 `COMMON.REQUEST.VALIDATION_FAILED` 後修正。產品碼無須更動。 |
+
+409／422／500、超時與斷網尚待驗；FI-STMT-024 保持資源延後。
+
+## 2026-12-04T12:17:48+08:00 — WU-FI-009a2 source-state test checkpoint
+
+| 問題 | 原因 | 修改 | 效果 |
+|---|---|---|---|
+| FI-STMT-014 只以已過帳來源及未提交交易驗證，沒有用真實 SQL 證明保存的非過帳收款／核銷單據不會滲入客戶餘額。 | 對帳單來源讀取器只查 Posted GL/FI/AR 表，測試夾具此前沒有同時保存 Draft、Pending、Rejected 和軟刪除文件。 | 新增同客戶同日的三種收款及核銷文件與已過帳發票，斷言只出現已過帳發票來源和精確 100.0000 期末。 | 整合專案建置 0 警告／錯誤；記憶體守衛唯一一次 PASS（2.611／2.607／2.609 GiB）；定向真實 SQL 1/1。審查無須修改產品來源讀取邏輯。 |
+
+本次是既有隔離行為的補充測試，沒有產品路由或 UI；FI-STMT-017 與延後的 FI-STMT-024 仍待驗，009a2 未完成。
+
+## 2026-12-04T12:11:12+08:00 — WU-FI-009a2 field and grant checkpoint
+
+| 問題 | 原因 | 修改 | 效果 |
+|---|---|---|---|
+| 無效的 manifest ID、起始日或分頁大小未指向正確欄位，部分輸入還在 MD 查詢後才拒絕。 | owner 將日期與分頁錯誤合併到 `through` 或 `page`，且沒有驗 manifest ID。 | 保持 FI 授權先行，之後逐欄驗 `customerId/from/through/manifestId/page/pageSize`，再查 MD 客戶；補 BI-only grant 拒絕測試。 | 定向測試先紅 10/11，後 11/11；Architecture 2457/2457、Debug 建置 0 警告／錯誤。 |
+
+檢查限制：沒有新增 HTTP 路由或畫面；FI-STMT-014、017 與延後的 024 仍待驗，未聲稱整個 009a2 完成。
+
+## 2026-12-04T12:04:39+08:00 — WU-FI-009a2 FI Contracts checkpoint
+
+| 問題 | 原因 | 修改 | 效果 |
+|---|---|---|---|
+| BI 尚無可消費的客戶對帳單 FI 公開契約。 | FI owner 只在 Application 暴露內部頁面與 Domain 行型別。 | 加入只含已保存數值與來源識別的 FI Contracts DTO／介面；同一 scoped owner 實作並映射，不重做 SQL 查詢。 | 架構測試先因介面缺失編譯紅，後定向 1/1；Debug 解決方案建置 0 警告／錯誤。BI 可經契約擷取及重讀，授權仍由 FI owner 執行。 |
+
+審查限制：本次沒有對帳單 HTTP 路由、BI 畫面或新的 SQL 執行。FI-STMT-006/014/017 及延後的 FI-STMT-024 仍未完成，契約不得被當成整個 009a2 的驗收。
+
+## 2026-12-04T11:58:23+08:00 — WU-FI-009a2 large settlement verification checkpoint
+
+FI-STMT-024 adds a single 2,205-receivable Posted settlement fixture, command-parameter interception, sampled managed-heap peak and elapsed capture time. It also asserts exact closing and rejects an incomplete later company source without changing the saved statement. The fixture is compiled but its SQL assertions remain unverified: the one allowed memory gate passed at 5.437/5.456/5.469 GiB, then available memory fell to 2.29 GiB during the targeted run, so the run was stopped under the resource rule. The integration test project builds with zero warnings/errors. The 128 MiB bound is a regression threshold for this fixture; measured peak and elapsed time must be reviewed when SQL verification resumes. No product behavior is claimed from this checkpoint.
+
+## 2026-12-04T08:02:07+08:00 — WU-FI-009a2 bounded source read checkpoint
+
+| 問題 | 原因 | 修改 | 效果 |
+|---|---|---|---|
+| 公司來源讀取隨全公司交易數增加，且先前的 `Contains` ID 清單無固定上限。 | GL key、journal、FI source、AR、settlement 一次 `ToArray`，再建多份字典。 | 以 source key ID 做 100 筆 keyset 分頁，相關證據按每頁 journal/source 身分查詢；全公司來源與 AR 計數仍由 SQL 提供。 | 1,205 筆兩客戶真實 SQL 案例中，目標客戶 205 筆跨頁順序及餘額正確；末頁來源缺失時無新 manifest。定向 10/10、Architecture 2446/2446、Debug 建置 0 錯誤。 |
+
+審查限制：本次未記錄尖峰配置或 SQL 計畫。單一信用／核銷來源若有極大量分配行，`receivableIds` 仍可能增大；須補量測與分塊測試。既有 BI/SD `currency` GROUP BY 全量失敗屬 deferred 002a4p2c，未把本單元宣稱為全量通過。
+
+## 2026-12-04T07:52:20+08:00 — WU-FI-009a2 empty, rollback and paging review
+
+Real SQL `FiStatementStoreTests` 10/10 proves empty capture/read, transaction rollback exclusion, atomic rejection of incomplete committed evidence, and 205 Posted rows across the 200/5 page boundary. The rollback test initially failed because EF kept the rolled-back `CreditKey` tracked; clearing the test DbContext tracker between independent transactions fixed the fixture without changing product logic. The SQL reader currently materializes company-wide keys, journals and source arrays; the 205-row assertion verifies paging and a small saved payload, not a bounded-memory guarantee. A larger multi-customer profile and targeted projection/chunking remain required before 009a2 closes. Architecture 2446/2446; Debug solution build has zero warnings and errors. Existing BI/SD GROUP BY failure still prevents declaring full backend green.
+
+## 2026-12-04T07:44:02+08:00 — WU-FI-009a2 in-flight Snapshot review
+
+| 檢查 | 結果 |
+|---|---|
+| 未提交倒填過帳 | 第二 SQL 連線在交易中保存 Posted 發票，第一連線 Capture 只見已提交行；第二連線提交後舊 manifest 的第一頁、空第二頁與總額不變，新 Capture 才含新行。定向真實 SQL 7/7。 |
+| 續頁授權 | 角色指派 ID 改變使 digest 不符，回 409；權限收窄至本人 scope 時先回 403。沒有把舊授權當成續頁資格。 |
+| 架構／全量 | Architecture 2446/2446。全量重現既有 BI/SD `sal_report_movement_row.currency` 缺 `GROUP BY`，已歸入 deferred WU-BI-002a4p2c；此輪未更動 SD。 |
+
+仍需空集合、較大行集分頁／記憶體、失敗來源交易，以及其餘欄位／錯誤邊界，故 009a2 不結清。
+
+## 2026-12-04T07:30:02+08:00 — WU-FI-009a2 owner Snapshot checkpoint
+
+| 問題 | 原因 | 修改 | 效果 |
+|---|---|---|---|
+| Internal source reader and manifest store had no current authority boundary or one-transaction owner. | A caller could save fixture rows outside the verified SQL Snapshot, or reuse a saved digest after grant revocation. | Added `FiCustomerStatementOwner` with current SYS grant and Company scope, MD customer visibility, same-Snapshot read/save, and per-read authorization, range, expiry and digest checks. | Real SQL verifies two-connection Posted invoice capture, old-set stability and page running balance after later inserts; no public route is exposed. |
+
+Review: FI reads only FI-owned GL/AR tables and calls MD through `ICustomerLabels`. The internal service does not mutate GL/AR, and the manifest is immutable. Architecture tests initially failed 2/2446 because the fixed permission seed expectation omitted the new AR code; the expected catalogue and scoped DI assertion were updated, then 2446/2446 passed. Page offset arithmetic was widened to `long` so a very large page number cannot wrap to an earlier page. Remaining work is an actual in-flight out-of-order commit test, explicit narrower-scope and actor-role changes, export/BI contract, larger-source bounded memory review and full regression. Do not close 009a2 on this checkpoint.
+
+## 2026-12-04T07:23:19+08:00 — WU-FI-009a2 reader boundary checkpoint
+
+| Finding | Cause | Change | Effect |
+|---|---|---|---|
+| Existing SQL source coverage combined several business movements in one case and did not independently prove company or date isolation. | A combined fixture can conceal a source completeness error behind a later failure. | Added isolated real SQL cases for Feb 28/29/Mar 1, foreign-company incomplete Posted GL, missing FI source and missing Posted AR. | Five `FiStatementStoreTests` pass; through-date opening and closing use only eligible committed rows. |
+| The new date fixture initially failed before reaching the reader. | It inserted one unique customer credit key per invoice. | Reused the existing key when seeding additional invoices for the same customer. | Fixture now exercises the intended SQL reader path. |
+
+Review: this checkpoint changes tests and traceability only. The reader still scans company-wide keys and journals; owner authorization, bounded source access, same-Snapshot manifest save and two-connection posting remain before product acceptance. Debug solution build has zero warnings and errors.
+
+## 2026-12-04T02:58:51+08:00 — WU-FI-009a2 manifest codec checkpoint
+
+| Finding | Cause | Change | Effect |
+|---|---|---|---|
+| A durable manifest row alone does not prove that later reads use all the same FI movements. | JSON could be truncated or edited while leaving an apparently valid header. | Added a pure codec that saves all opening and period rows, SHA-256 and period count, then checks digest/count and recalculates balances on read. | Unit regressions reject changed JSON, a truncated set and duplicate evidence; the original running balance survives a round trip. |
+
+Review: the codec contains no database query, route or permission bypass and does not claim SQL source completeness. The FI owner still needs a single Snapshot transaction, Posted GL/AR evidence, MD customer access, per-read authorisation and two-connection cutoff tests. Architecture 2446/2446 passed; existing BI/SD full-suite failures remain separately tracked.
+
+## 2026-12-04T02:44:22+08:00 — WU-FI-009a2 schema checkpoint
+
+| Finding | Cause | Change | Effect |
+|---|---|---|---|
+| A maximum SQL identity cannot represent a committed cutoff under out-of-order transactions. | Identity is allocated before commit and later backdated rows can sort into an earlier page. | Added an FI-owned immutable JSON manifest keyed by company, customer, actor scope and bounded date interval. | The future owner can save the exact source set in one Snapshot transaction; no reader is exposed yet. |
+| A stored manifest could otherwise be edited after capture. | Table constraints alone permit valid UPDATE/DELETE statements. | Added an UPDATE/DELETE refusal trigger and a real SQL regression; invalid ranges are rejected by CHECK. | Saved rows cannot be rewritten or removed, and invalid interval storage fails. |
+
+Review: the schema has no cross-module foreign key, stores no credentials, and the current checkpoint creates no account mutation or public statement. Source completeness, actor reauthorisation, exact digest verification, two-connection ordering and paging remain in this work unit.
+
+Full-suite diagnosis: `ModuleOwnsCreditContractAndArTables` failed because its exact FI model registration list omitted the new manifest model. Adding the new type to that existing assertion preserved the inventory check; targeted 1/1 and Architecture 2443/2443 passed. The separate BI/SD currency GROUP BY and report HTTP 500 failures were already tracked under WU-BI-002a4p2c; they are outside this FI schema change.
+
+## 2026-12-03T20:59:16+08:00 — WU-FI-008c6
+
+| Finding | Cause | Change | Effect |
+|---|---|---|---|
+| Other Payment document numbers could not be copied or opened in a new tab. | The table used an action button and held the selected payment only in component memory. | Use a semantic link with a real `payment` URL; intercept only an ordinary primary click. | Native Ctrl/Cmd/middle click and copied links open the saved detail. |
+| Reload lost the opened payment; company switch risked retaining another company's ID. | URL restoration tracked list filters only. | Validate positive safe IDs, restore the editor, keep ID while filtering, clear it on dismissal and company switch. | Reload returns to the same company-scoped detail without a write. |
+| Initial deep link appeared closed in the first unit run. | Initial company effect cleared the restored editor before rendering. | Clear editor only on an actual company switch. | Regression now covers initial load and company change. |
+
+Fresh Web Interface Guidelines review of `other-payment-page.ts`: the document number is an anchor with a visible focus outline; form labels, URL state, translated content and native browser navigation pass. UX checklist A–E: inspected four new 6.10 screenshots (zh-Hant light/dark, zh-Hans dark, en dark); the saved document, state, action buttons and link remain readable. Existing empty, error and write feedback cases are unchanged. No P1/P2 issue observed. The first four-worker E2E run hit the previously tracked menu/dropdown flake while switching from dark back to light. This test now captures light before its single dark switch; it still covers both themes and three languages without redundant interaction.
+
+## 2026-12-03T16:51:37+08:00 — WU-P0-E2E-FLAKE-NEWTAB
+
+The FI-GL-JNL-UI-010 test only checked the new tab URL, so a Forbidden page passed. A saved-detail assertion made the exact symptom fail deterministically. The screenshot showed the new tab had no company and no permissions. The shared E2E session init script and authorization routes had been registered on the original `page` only; the new tab could not receive them. Registering them on the browser context gives each tab its own session bootstrap and authorization response. The journal mock store also uses context routes so the new tab can read the same saved data. The regression now asserts the second authorization request and saved source ID 9. Product route guards and access rules were unchanged. Targeted four-worker repeats 8/8, the complete GL journal spec 8/8, login spec 6/6 and E2E typecheck passed. A separate one-off MD account startup failure did not reproduce in eight four-worker repeats and remains a backlog item.
+
+## 2026-12-03T16:17:27+08:00 — WU-FI-PSRC-URL
+
+Interface 6.33 previously kept the list query and open detail only in component memory. The purchase source ID is now a real link whose URL includes submitted supplier/invoice/date/open-only filters, page, size, sort and the FI `source` ID. A normal click opens the panel in place; modified or middle click follows the link. The first ng-zorro table query is ignored so it cannot overwrite a restored page and detail. Paging uses the submitted filter snapshot, while typing alone does not alter requests. Empty out-of-range pages return to page 1; company switch clears the old query and invalidates late detail reads. No backend or schema change.
+
+Review: `myerp-ux-review` checklist A–E on four new URL-restored screenshots found no P1/P2 issue; read-only navigation produces no success toast. Fresh Web Interface Guidelines review of `purchase-source-page.ts` found that the new link needed an explicit focus-visible ring; added the same primary-colour outline used by inputs and buttons. Semantic link, labelled inputs, URL state, translated content and dark mode intact. Existing error/empty/permission states remain covered by FI-PSRC-UI cases. Targeted Angular tests 11/11, frontend full 1484/1484, mock E2E screen 5/5, E2E typecheck, DocGen 22/22 and isolated consistency 0 Error / 614 Warning pass. Full E2E started after one memory-gate PASS (3.239/3.204/3.347 GiB); free physical memory fell to 2.251 GiB during the 842-case run, so it was stopped and added to deferredVerifications.
+
+## WU-FI-SRC-URL — 2026-12-03T15:50:40+08:00
+
+| Finding | Cause | Change | Effect |
+|---|---|---|---|
+| A shared link opened page 1 without the selected detail. | The list and detail lived only in component state. | Restore validated query parameters and the FI source ID, and write submitted filters, paging, sort and opened detail to the URL. | Reload repeats the same read-only query and detail. |
+| Direct link initially lost its page and detail in the browser, though unit tests passed. | nz-table emitted its default page before applying the bound restored page. | Ignore its first initialization query; keep a browser regression assertion. | FI-SRC-URL-004 changed from red to green. |
+| Paging could use unsubmitted filter edits. | The form inputs were also the list request state. | Store applied filters separately; reset them on company switch. | Paging and shared links use only committed search conditions. |
+| FI source ID was an action button despite a shareable target. | The original screen had no link URL. | Use an anchor with a real href and intercept only an ordinary primary click. | New tab and copy link keep the current query and FI source. |
+
+Web Interface Guidelines review of `sales-source-page.ts`: labels, visible focus, semantic table, translated states, dark theme and URL state pass. The source ID is now a link for browser navigation. The two URL-restored light/dark screenshots were inspected; no new P1/P2 UX issue. Verification: frontend unit 1481/1481, targeted Playwright 1/1, E2E typecheck, production build, DocGen unit 22/22 and isolated source consistency 0 Error / 614 Warning (SQL schema not checked). Full E2E is deferred under the runner's low-memory precheck.
+
+## WU-P0-E2E-TYPECHECK — 2026-12-03T12:46:37+08:00
+
+| Finding | Cause | Change | Effect |
+|---|---|---|---|
+| Global E2E TypeScript check rejected the return source mock. | The detail helper accepted only the invoice shape, whose receivable fields are non-null. | Type the helper from the saved invoice/return collection. | Both committed source shapes remain valid, and the existing UI and API assertions are unchanged. |
+
+## WU-BI-003a3c open AR owner review — 2026-12-02T21:05:55+08:00
+
+- Finding: current `ar_posted_receivable.open_base_amount` is mutable and cannot answer an old as-of date. Change: calculate saved original base gross less credit and collection allocations dated at or before the requested day from one Snapshot, then persist the exact set. Effect: later backdated postings appear only in a new capture; the old manifest remains stable.
+- Finding: credit and collection allocation tables can both issue numeric ID 1, and decimal source subtotals may overflow. Change: pure rule deduplicates `(kind, id)` and FI owner performs checked source-total addition, failing the whole result as incomplete. Unit regression and real SQL fixture preserve both paths.
+- Finding: FI receivables lack a historical branch/department/owner dimension. Change: narrower effective scopes fail 403, documented in ADR-245; actor, roles and scope are rebound on every manifest read. A future scoped KPI needs a persisted ownership dimension.
+- The first SQL fixture was rejected by the receipt-origin trigger because it seeded a receipt as partially unapplied. The fixture now starts fully unapplied as production posting requires; no product constraint or test expectation was weakened. The targeted test went red on this setup error and green after correction.
+- Verification: Debug build 0 warnings/errors; FI owner targeted real SQL 3/3, pure unit 5/5, all integration 1548/1548, Shared/DocGen/Architecture projects passed; official `myerp` migration Up and `myerp_test` Down/Up passed. SQL-backed isolated DocGen reported 0 Error/613 Warning. A full-solution rerun collided with an orphaned integration child from an earlier failed Architecture run; terminating both children and running the integration project alone yielded 1548/1548 without weakening tests.
+
+## WU-FI-008c1 other payment list review — 2026-11-27T21:47:00+08:00
+
+- 首次截圖發現 1280px 視窗下欄名與缺對照原因逐字換行。改為表格內橫向捲動、固定日期與對照欄最小寬度，加入可見捲動提示；頁面本身不溢出，重截三語亮暗正常畫面檢查。
+- 對照 GET 與付款列表權限分開；無 GL 對照查看權或讀取失敗時顯示未知／無權，不猜測為缺設定。公司切換用 generation 避免舊回應覆蓋新列表；金額由原始 JSON 保留四位精度。
+- 故障注入 E2E 的第一次失敗來自共用守衛同時收集預期 500 的 API 及瀏覽器資源錯誤，測試明確白名單該次故障後 2/2 通過；沒有放寬產品錯誤守衛。Web Interface Guidelines 檢查表單標籤、焦點、語意、長字串與暗色對比；修正欄寬，沒有剩餘 P1/P2 發現。測試覆蓋範圍與後續 008c2–c4 見 test-plan。
+- 提交前帶 `myerp_test` 的 DocGen 曾有 6 Error：兩筆 FI 表定義表頭不符讀取器、兩張整合測試專用表被列為未記錄的產品表。修正 FI 兩筆表頭後以正式 `myerp` 唯讀 schema 重跑，0 Error／614 Warning；後端全量 4168/4168，前端全量 1311/1311，模擬 E2E 2/2。
+
+## WU-FI-005c3b2 real receivable E2E review — 2026-11-27T14:50:32+08:00
+
+- The fixture creates its receivable through MD, INV and SD APIs and the existing FI posting integration. It does not insert an AR row. The test checks Draft and Pending keep both balances, then compares Posted screen values with the immutable allocation and SQL balances.
+- Reused the approval-flow restoration path for collection, settlement, order and delivery; review caught that the open-receivable picker does not filter by document number, so the test selects the known receivable ID instead.
+- The memory gate returned DEFER at 1.944/1.891/1.881 GiB. The focused spec type-checks, but real API execution and screenshots remain unverified. The repository-wide E2E typecheck also reports four pre-existing errors in unrelated specs; the focused check has none.
+
+## WU-FI-006a payment foundation review — 2026-11-27T14:33:49+08:00
+
+- The first migration was empty because `PurchasePaymentDbModel` was not registered. Registered it before regenerating the migration; the real SQL table test changed from 0/3 to 3/3. The generated migration also needs the existing `ap_posted_payable` company alternate key for company-scoped allocation FKs.
+- Added database triggers to keep posted source identity immutable, start payments fully unapplied, prevent an unapplied increase, and prevent changes to posted settlements or allocations. Aggregate allocation limits still require the WU-FI-006a transaction service; the foundation alone does not post or settle money.
+- The first full suite exposed a stale explicit architecture model list. Added the new model to that list and reran focused `FinanceModuleTests` 5/5. During the full integration run, free physical memory fell to 1.289 GiB; the run was stopped and is deferred with the expanded SQL constraint test. No further full run was attempted.
+
+## WU-FI-002c1 sales source read API review — 2026-11-26T01:20:21+08:00
+
+- **Company and SYS scope.** FI's source and receivable entities use the current-company EF filters; no branch, department or owner column exists. Reused the same company-wide permission rule as GL journals, with a distinct `AR.SALES_SOURCE.VIEW` code. The real SQL HTTP test proves other-company IDs are 404 and an ungranted role gets 403.
+- **Query shape.** List reads only source summaries plus indexed invoice receivable lookups. Detail reads one source, at most one invoice receivable, and ordered credit lines; allocation joins stay within FI and carry the persisted original source ID. The stable key uses the unique source index and returns 404 until committed.
+- **Review fix.** The first detail query captured a full receivable entity in the allocation predicate. It now captures only its nullable ID. This keeps EF parameterisation simple and avoids retaining entity state in the query expression; the real SQL HTTP test covers invoice and return details.
+- **Test diagnosis.** The first full backend pass found two stale architecture permission arrays after the new permission was registered. Updated their expected FINANCE/MANAGER/VIEWER sets and asserted the read service is scoped; the focused architecture loop passed 5/5. No product permission was removed.
+
+## WU-FI-002b SD invoice and return integration review — 2026-11-26T01:00:19+08:00
+
+- **Persisted evidence.** The existing SD commands already call FI's public posting contracts in the caller's transaction. The new SQL assertion compares the saved return allocations with FI credit allocations and verifies the credit source's GL legs and original receivable link. It also identifies the invoice source saved by the real ISSUE command.
+- **Model boundary.** The SD test fixture does not register FI entities in its EF model. The test uses parameterised, read-only SQL projections to inspect persisted FI rows; product code still reaches FI only through its application contract. No extra posting path or product change was needed.
+- **Scope.** INV inbound is a recording contract in this integration test; its real SQL path is covered by INV-SRET-001–005 and the SD return real API E2E. FI source read API and screen remain WU-FI-002c.
+
 ## WU-FI-005a2a sales collection account map — 2026-11-14T15:19:02+08:00
 
 - **Bank account kept in MD, not duplicated.** Problem: the 005a2 plan listed "bank → GL" as a map column, but MD fund accounts already carry a ledger account (ADR-041); a second copy could disagree. Change: the FI map holds only unapplied-cash and AR control; 005a2b resolves the bank ledger through MD (ADR-120). Effect: one source of truth; gap recorded — the posted receipt stores a fund-account ID while the MD lookup is by code.
@@ -356,6 +720,12 @@ Review found three risks: using today's open AR/AP as an old opening balance, tr
 ## WU-FI-010d design review
 
 Review found that selecting GL bank lines by the current MD account mapping could silently move old transactions to a renamed or remapped fund account. BR-FI-075/076 require a saved fund identity on each cash leg. A second risk was deriving historical opening from today's balance or paging with a maximum identity despite out-of-order commits; BR-FI-078/079 require signed posted history and a proven committed cutoff. BR-FI-082 keeps external statement differences separate from the book and forbids an automatic balancing journal. FI-CASH-009/016/018 cover these boundaries. No product code, migration, UI or executable financial test was added; WU-FI-010a/b and WU-FI-011d retain their distinct acceptance work.
+
+## WU-FI-010a1 foundation review (2026-12-07T18:30:43+08:00)
+
+The initial separate company-scoped FKs could still combine a source key and GL line from different journals. The model now uses composite `(company, source, journal)` and `(company, journal, line, account)` references, so the saved cash leg must point to the same posting. A unique company/line key blocks duplicate projections, while balances remain derived. Real SQL schema test was red before migration and green after; this slice exposes no read API and does not claim cash posting coverage.
+
+Architecture regression initially failed because its fixed FI DbModel registration list still expected 19 models; adding the new projection made 20. The focused red signal was `FinanceModuleTests.ModuleOwnsCreditContractAndArTables`; its expected list now includes `FiCashBookDbModel`, and the full Architecture suite passes 2473/2473. No diagnostic instrumentation remains.
 
 ## WU-FI-011d design review
 
@@ -924,3 +1294,500 @@ Review found that applying today's MD rate to a Posted invoice would rewrite his
 
 - **Problem.** After a 500 or network error the collection list table said "No collections yet", which suggested the company had no collections. **Cause.** `nzNoResult` only chose between empty and search-empty. **Change.** A `listFailed` signal (set on a failed list read, cleared at the start of every read) switches the table to `fi.collectionReceipt.loadFailed` ("The list could not be loaded; see the message above.") in three languages; same pattern as the settlement list (005c2b1). **Effect.** Unit FI-COLL-UI-007 (500 and status 0) and E2E FI-COLL-UI-106 (500 and offline) assert the load-failed text and the absence of the empty text; recovery clears both.
 - **UX review.** Screenshots `6.26-server-error-light-zh-Hant` and `6.26-network-error-dark-zh-Hant` opened and checked: the alert gives the reason and next step, the table text points to it, readable in both themes. **web-design-guidelines.** No findings for this change (alert is `aria-live="polite"`; the table text names where the fix is).
+
+## WU-P0-043 source consistency review (2026-11-25T21:44:40+08:00)
+
+- **Problem.** The real-SQL DocGen report rejected 13 source references. **Cause.** PUR reused the FI source ID 189; FI interfaces used abbreviated or ranged REQ_F values that the traceability parser treats as separate undefined IDs; an INV test listed a business-rule ID in its functional-requirement column. **Change.** Allocate PUR ID 211, spell out FI references, and move the INV rule citation to the description. **Effect.** Final isolated real-SQL generation reaches 0 Error / 613 Warning; no schema, product behavior or generated output was hand-edited.
+- **Review.** `sal_delivery_line_tracking` already has REQ_DS43.203 on main, so the earlier backlog suspicion needed no edit. Existing ADR-106 keeps FI ID 189. The remaining warnings are visible and do not justify broad changes to unrelated modules in this unit.
+# WU-FI-002c2 review (2026-11-26T01:44:03+08:00)
+
+- **Problem:** A slow detail response could arrive after a company switch or filter/pagination change and render the old company's source. **Cause:** list and detail requests had separate generations. **Change:** invalidate the detail generation on each list context change, clear old detail when opening another source, and clear the permanent-key input when the company changes. **Effect:** stale responses cannot overwrite the new context; service/page tests and Playwright verify normal reads.
+- **Problem:** Source IDs are SQL `bigint` but a browser Number cannot represent every 64-bit integer. **Change:** customer and permanent-key inputs reject integers outside JavaScript's safe range before a request; the page never silently rounds a typed key. Existing IDs supplied by the API follow the repository's numeric-ID convention; a future migration to string IDs is a separate cross-module design decision.
+- **Problem:** A stalled read had no timeout, although timeout text was specified. **Change:** all three reads have a 15-second timeout and translated retry action. A failed list uses a failure empty state and never says there are no committed sources.
+- **web-design-guidelines / ui-conventions:** reviewed `sales-source-page.ts`: semantic forms, labels, button actions, visible focus, `aria-live` errors through the shared component, dark select colors and tabular aligned amounts. English headings wrap at 1280 px but amounts and IDs remain intact; no P1/P2 visual issue in the 12 inspected 6.31 captures. The existing project date convention (business date `yyyy-MM-dd`) follows `ui-conventions.md`.
+- **Document consistency (2026-11-26T01:54:34+08:00):** isolated DocGen first found six `ITEM_WITHOUT_INTERFACE` errors because the interface table used `No.` instead of the required `Interface No.` header. Corrected the header; regenerated SRS/SDS/workbook/prototypes with 0 Error, 614 existing/incomplete-source Warnings. No generated artifact was hand-edited.
+- **web-design-guidelines P3 (2026-11-26T01:57:46+08:00):** current filters, pagination and open detail are local state, so a shared URL loses them. Logged `WU-FI-SRC-URL` for URL state persistence; this does not affect the authorised read, exact values or present error messages.
+- **Unrelated full E2E menu flake (2026-11-26T02:14:45+08:00):** full simulated suite: 682 passed, 41 skipped, 1 failed (`FI-COLL-MAP-UI-001`, language dropdown item remained visible after click). This is the exact `WU-P0-E2E-FLAKE-MENU` main-branch symptom; its fix remains on the blocked feature branch. Using diagnosing-bugs, the full suite is a red-capable signal but takes 16.8 minutes, so it is not a tight loop for this FI unit. The failed spec plus all new 6.31 specs passed in a targeted 12/12 run. No menu code or test expectation was changed here; follow-up belongs to the existing BLOCKED work unit.
+# WU-FI-006a1 review (2026-11-27T14:41:46+08:00)
+
+- **Finding:** The generated migration omitted the repository's CA1861 suppression, causing a compile error on EF-generated constant index column arrays. Added the same scoped suppression used by the existing FI migrations; the architecture registration test then passed 1/1.
+- **Boundary:** The draft model does not post GL, reduce AP, or give a filtered live-reference index authority over Posted history. The future service must check `ap_payment_source` and serialize reference use. SQL constraints, company isolation, rollback and migration Down/Up remain unverified because the single memory gate deferred.
+# WU-FI-007a1 review (2026-11-27T18:46:51+08:00)
+
+- **Finding:** The previous round's uncommitted draft model omitted the document-header `custom_fields NVARCHAR(MAX)` + ISJSON check required by MASTER_PROMPT 6.4 (the sibling `ap_purchase_payment_doc` has it). Added the property/check, discarded the unverified migration and regenerated `Finance_OtherCollectionDocument`; added the repository CA1861 suppression for EF-generated arrays. Build 0 warnings/0 errors; architecture 1/1.
+- **Boundary:** The filtered live-reference index does not protect against reuse of a reference held by deleted Posted history; that check belongs to the 007a2 transaction service with the permanent source key. SQL constraints, rollback and Down/Up are unverified (memory gate DEFER).
+
+# WU-FI-008a1 review (2026-11-27T18:59:33+08:00)
+
+- **Finding:** Mirrored the reviewed 007a1 shape, so the `custom_fields` + ISJSON check and the CA1861 migration suppression were included from the start; the generated migration only creates `ap_other_payment_doc` (no drift in other tables). Added a reuse test the 007a1 sibling lacked: the same withdrawal reference on another bank or company is accepted and the maximum `decimal(19,4)` amount round-trips exactly.
+- **Boundary:** The descriptive supplier ID from the 008d design is intentionally not stored; payee is free text so the table cannot be mistaken for an AP payable or allocation source. The filtered live-reference index does not cover deleted Posted history; 008a2/008a3 must enforce that with the permanent source key under ordered locks.
+
+# WU-FI-008a2 review (2026-11-27T19:20:38+08:00)
+
+- **Finding:** The first green run failed five valid-insert cases: EF Core sent the interpolated `decimal` parameter as `decimal(18,2)`, so the Draft saved `123.46` and the new source trigger correctly rejected `123.4567`. The trigger was right; the test helper now casts an invariant literal to `decimal(19,4)`. Services must use typed EF properties (not raw interpolated decimals) when writing amounts.
+- **Finding:** Trigger THROW inside a caller transaction aborts it (XACT_ABORT is on in triggers), so each guard case is a separate Theory row ending with the guard statement, mirroring FinancePurchaseSourceSchemaTests.
+- **Design:** The 008a1 boundary (filtered live-reference index does not cover released Posted history) is closed at SQL level by `tr_ap_other_payment_doc_posted_reference` plus the unfiltered source reference index, instead of relying only on service-side locks. The source insert trigger compares the reference in binary so the posted snapshot equals the saved Draft byte for byte.
+- **Boundary:** Withdrawal-reference uniqueness across purchase payments (`ap_payment_source`) and other payments is not enforced; BR-FI-062 scopes keys per payment source table. Account category exclusions (AP control, clearing, prepaid) are 008a4 service checks via MD.
+# WU-FI-008a3 review (2026-11-27T19:41:01+08:00)
+
+- **Finding:** MD's `IIncomeExpenseCategoryLookup` only looked up by code, but the 008a1 Draft stores a scalar category ID. Added `FindByIdAsync` mirroring `IFundAccountLookup.FindByIdAsync` (ADR-121 pattern) and extracted a shared `ToInfoAsync`, so FI never reads `md_income_expense_category` directly.
+- **Finding:** The filtered live-reference index alone cannot see released Posted history; the friendly pre-check also queries `ap_other_payment_source`, and `Translate` maps both trigger 51039 and index 2601/2627 to the same named 409. Real SQL proved both SQL numbers with raw concurrent-style inserts.
+- **Design:** A trigger THROW dooms the transaction server-side; the service rollback ignores the `InvalidOperationException` from an already-completed transaction so the original (translated) error surfaces.
+- **Test fix:** The first targeted run had a wrong expected count (3 live instead of 2) in FI-OP-DOC-004; the assertion arithmetic was corrected, not weakened (deleted row still counted with `includeDeleted`).
+- **Boundary:** Validation constants are shared with the collection receipt rules (reference canonical form, max amount). Permissions are not registered in the role/permission list yet (008b with SUBMIT/APPROVE); no SYS numbering rule for `AP.OTHER_PAYMENT` is seeded yet — 008b must add it before HTTP acceptance. `IIncomeExpenseCategoryUsage` for FI other payments (MD delete guard) is still missing and is tracked for 008b.
+# WU-FI-008a4 review (2026-11-27T20:03:14+08:00)
+
+- **Finding:** The FI map stores an MD account ID but `IChartOfAccounts` only searched by code. Added `FindByIdAsync` and moved both lookups onto one private projection (`FindWhereAsync`) so the parent/children/postable logic is not duplicated.
+- **Finding:** The GL mapping-version contract is per company, the other payment map per company+category. Instead of widening the GL interface, a scoped `OtherPaymentPostingScope` tells `OtherPaymentMappingVersionSource` which category the scope is posting (ADR-211); with no category it returns 0 and GL rejects, so a stray FI/OtherPayment posting cannot pass.
+- **Design:** The unlocked first read only names the bank-reference key; after both applocks the document is re-read under UPDLOCK and a changed bank/reference counts as a stale claim (409), so the key that was locked is always the key that is posted.
+- **Design:** The Draft is reloaded tracked only in the write step (after GL), so the joined GL session sees no pending changes and the Posted status and source row are saved by one typed EF SaveChanges (no raw decimal parameters).
+- **Test note:** Implementation preceded the first run; a mutation check (always "new posting", no account-type rule) turned FI-OP-POST-002/004/007 red, proving the tests bite. ADR counter in `state.json` was stale (ADR-210 already existed); this unit uses ADR-211.
+- **Boundary:** Account-role exclusion relies on MD account type (Expense/Cost only); a prepaid expense booked under an Expense-type account is not detectable without an MD role flag. `InconsistentState` (GL key without FI row) is covered by the shared pattern, not by a dedicated test here.
+
+# WU-FI-008b1 review (2026-11-27T20:32:19+08:00)
+
+- **Finding:** MD asked category usage by code while FI stores category IDs (same gap as ADR-124 for fund accounts). Changed the contract to pass ID and code (ADR-212) instead of adding a code→ID lookup that could race a rename; the only other implementer was an MD test double.
+- **Finding:** `FinanceFundAccountUsage` only knew posted collection receipts; other payment Drafts and sources also hold bank account IDs, so MD could delete a bank still referenced by an unposted payment. Added both clauses.
+- **Test fix:** The first FI-OP-USAGE-002 draft removed the category map row to isolate the source clause; the SQL trigger forbids map deletes (by design), so the test now asserts the map alone marks usage and the committed posting keeps it. A version that disabled table triggers was discarded because it would race parallel tests on the shared table.
+- **Test note:** A duplicate `FundIdAsync` helper (already in the receipt partial) caused CS0111; reused the existing one. During the targeted class run `TwoReturnsRacingForTheLastLineRemainderCreditOnceAndTheWaiterIsRejectedWithTheLine` failed once and passed alone and in the full run (4146/4146) — a pre-existing timing-sensitive race test, not touched here.
+- **Boundary:** Other collection (WU-FI-007) income categories are not yet reported; added in 007a2 after the deferred 007a1 SQL verification.
+
+# WU-FI-008b2 review (2026-11-27T20:52:08+08:00)
+
+- **Review:** `OtherPaymentWorkflow.cs` mirrors the receipt workflow (ADR-128 pattern) instead of extracting a generic base: the two share ~60 lines of lock/version/status skeleton, but differ in status enum, allowed source states (other payment also resubmits Rejected), MD re-check and posting contract. A shared generic would need four type parameters and delegates for each difference; deferred until a third document (other collection 007b) adopts the same flow — logged as a candidate, not done.
+- **Finding:** `OtherPaymentDocumentService.PrepareAsync` was private; submission must re-check MD category / fund account / base currency exactly as a save does. Made it `internal` instead of duplicating the checks, so a later MD rule change applies to save and submit together.
+- **Finding:** the posting service already marks the tracked document Posted; the approval wrapper's own `Status = Posted` is a no-op kept for the Unchanged replay path (no write by the posting service), matching the receipt wrapper.
+- **Test note:** written before registration; first run red 2/2 (`No service for type OtherPaymentSubmissionService`); mutation (Rejected not resubmittable, rejection → Draft) turned FI-OP-WF-003 red, restored → green.
+- **Boundary:** the rejection reason lives only in SYS approval history (no FI column, same as receipts); 008b3 detail/UI should read it from SYS when showing a Rejected payment.
+
+## WU-FI-008b3a other payment HTTP (2026-11-27)
+
+- **Finding:** `OtherPaymentDocumentStatus` had no JSON converter, so the first green run of the new routes still returned `status` as a number (FI-OP-HTTP-003～007 failed on `GetString`). Added `JsonStringEnumConverter<OtherPaymentDocumentStatus>` on the enum (same as `GlJournalStatus`/`FinanceCollectionReceiptState`), which also makes the `?status=` filter and Swagger use names. EF storage is unchanged (enum-to-string convention).
+- **Review:** `OtherPaymentQueryService` mirrors `CollectionReceiptQueryService`: one count + one page query with a correlated sub-select for the Posted journal (no N+1 against FI tables); MD labels are fetched once per distinct category / fund account on the page (≤ page size lookups, usually 1–3). A batch MD label contract would only matter for very mixed pages; not added now (no evidence of slowness).
+- **Review:** the controller derives everything server-side; the update request carries only the editable input plus `version`, so journal, account, amount override or AP target cannot be supplied.
+- **Test note:** 8/8 red before the controller existed; mutation (keyword no longer matches payee) turned FI-OP-HTTP-004 red, restored → green.
+
+## WU-FI-008b3b other payment account map API
+
+The interrupted implementation initially reused the general sales-map postability check; a Liability account was accepted by the maintenance API although posting would reject it. The failing HTTP case exposed the mismatch. The save and list now share `OtherPaymentPostingRules.IsExpenseAccount` after the MD availability check, so AP control, clearing, prepaid, bank and Revenue accounts return a named 422 reason. The HTTP suite then passed 6/6. The mapping list reads MD categories/accounts only through their public contracts; FI persists only FI rows. `FinanceAccountUsage` maps the current MD code to its ID before checking the FI map, so MD deletion rejects a referenced account. The original other-payment fixture now writes its map through the public API.
+
+## WU-FI-008c2 other payment UI review (2026-11-27T22:34:11+08:00)
+
+- `other-payment-editor.ts`: required fields lacked visible markers; category/fund search, button and select were nested inside one label. Added visible required marks, separate `for` labels and search `aria-label`s. First invalid field receives focus; the route guard and browser unload warn for changed input.
+- `other-payment-map-editor.ts`: unchanged mapping initially used an undefined warning text token and looked like plain text in dark mode. Replaced it with the shared ng-zorro warning alert; mock E2E now asserts the warning and unchanged data, and light/dark screenshots show contrast.
+- `other-payment-editor.ts`: create/update initially copied the JSON response directly, which could round `decimal(19,4)` in JavaScript. It now re-reads the saved detail as decimal text before display; the browser sends decimal text and the backend DTO explicitly accepts that format. Real HTTP test proves an amount beyond binary64 integer precision survives create/update.
+- `other-payment-page.ts`: resetting filters initially closed the inline editor, losing unsaved input. Filter reset now preserves it; company switch clears cross-company context and route leave uses the shared unsaved guard. Unit test covers dirty editor and filter reset.
+- `ui-spec.md`: first DocGen run found 6.11/6.12 conflicted with BlueWhale's reserved Create/Edit interface names and rejected range-form requirement references. Corrected to Create 6.11, Edit 6.12, new mapping 6.32 with explicit requirement IDs; second SQL-backed DocGen run had 0 Error, 614 existing Warning.
+- Web Interface Guidelines review of the three changed UI files: form controls have labels, focus-visible rings, autocomplete hints, semantic actions and meaningful loading/errors; 1–100 row lists are paged. The pre-existing 6.10 filter query is local component state rather than URL state; this is a P3 navigation improvement for a later list refinement, not a blocker to the payment write flow.
+
+## WU-FI-008c3 other payment real API E2E (2026-11-28T00:33:43+08:00)
+
+- **Finding (UX, deferred to 008c4):** when SYS has no applicable step, submit approves and posts in the same request, but the editor notice is the generic「已送審，請查看下方最新狀態。」. The status below is correct (「已過帳」, journal shown), yet the message does not say the payment was posted. 008c4 should choose the notice from `OtherPaymentWorkflowResult.status` (Pending vs Posted), as the sales collection screen does (「已核准並過帳…」).
+- **Finding (UX, 008c4):** after a 409/422 the「重新載入付款」button stretches the full editor width; consider a normal-width button next to the error.
+- **Review:** the spec arranges data only through public APIs (MD fund account/categories, GL map PUT, SYS flow) and reads SQL only to assert; the AP.OTHER_PAYMENT flow is restored in `afterAll`. AP invariance is checked on `ap_posted_payable` count/open base sum, `ap_payment_allocation` and `ap_payment_source` counts before and after each posting.
+
+## WU-FI-008c4 other payment UX QA (2026-11-28T00:54:18+08:00)
+
+- **Problem:** zero-step submit notice did not say the payment was posted; delete gave no confirmation; validation messages sat in the wrong grid column; duplicate-reference 409 offered a reload that would discard input; reload button full width.
+- **Cause:** the editor used one fixed notice key regardless of `OtherPaymentWorkflowResult.status`; the list had no message slot for an editor that closes itself; `<small>` errors were direct children of a two-column grid; reload was rendered for every write error.
+- **Change:** notice key and `{{no}}` parameter from the returned status (Posted/Approved → posted text), `deleted` output to a list-level success alert, errors moved into their field containers, `reloadHelps()` limits reload to version/missing/status/server errors, duplicate reference marks the field and focuses it.
+- **Effect:** unit tests 12/12 for the two components (red first: `deleted` output missing, TS2339), frontend 1326/1326, mocked E2E 4/4, real API 6/6 with the new texts asserted against SQL status.
+
+## WU-FI-003b PUR POST ↔ FI integration gap review (2026-11-30T04:58:46+08:00)
+
+- **Problem:** the backlog still listed 003b as TODO although PUR-008b4／b6 had shipped the POST endpoint and the same-transaction FI call; the only HTTP test of the endpoint (PUR-POST-007) covered guards, and the success path was proved at service level or through Playwright only.
+- **Cause:** 003b and PUR-008b were split from different sides (FI vs PUR) of the same integration; 008b closed first and nobody reconciled 003b.
+- **Change:** added `FinancePostingServiceTests.PurchaseInvoicePostHttp.cs` (FI-PUR-HTTP-001／002) using a real `WebApplicationFactory` against the test database, with FI/MD seeded through the formal services and PUR driven entirely through its API (create → match → resolve → post). Updated FI-PUR-001/002/007/008/011/013/015/017/019 status to point at existing evidence. Both tests passed in the targeted run, but the full run failed FI-PUR-HTTP-001 once: the replay `postedAt` differed from the first response below one microsecond.
+- **Effect:** the PUR→FI path now has authorised HTTP evidence that (a) the FI amount equals the saved order baseline plus the saved accepted difference at the order rate snapshot, (b) FI refusal leaves PUR Matched with its reservation and the same version retryable, (c) saved evidence is re-read at POST time.
+- **Defect found and fixed:** `PurchaseInvoicePostService` set `PostedAt = clock.LocalNow` (100 ns ticks) while `pur_purchase_invoice.posted_at` is `datetime2(6)`, so the first POST response showed a time the database never held; replay/detail returned the rounded value. Service tests used a whole-second FixedClock and missed it. Added deterministic PUR-POST-109 (red: .1234567 vs .1234560), then rounded down to whole microseconds before saving; PUR-POST-* and FI-PUR-HTTP-* 13/13.
+- **Follow-up (not changed here):** 13 other `*At = clock.LocalNow` assignments in modules may show the same response/saved mismatch when returned directly. Logged as P3 WU-P0-CLOCK-PRECISION in the backlog.
+
+## WU-FI-003c1 purchase source read API review (2026-11-30)
+
+- **Problem:** the analogous sales source list (002c1) projects the receivable ID and open amount through two correlated subqueries per row; copying that shape to the purchase list would double the payable lookups, and a detail with a missing payable would silently show "no balance".
+- **Cause:** the sales read allows a null receivable because returns have none; purchase sources always have exactly one payable (BR-FI-019, unique `ux_ap_posted_payable_company_id_purchase_source_id`).
+- **Change:** the purchase list uses one LEFT JOIN to `ap_posted_payable` (filter `openOnly` on the joined row, count and page in the same query); the detail treats a missing payable as 500 `FI.PURCHASE_SOURCE.INCONSISTENT_STATE` instead of a partial success. The sales list was left unchanged (out of scope, no defect).
+- **Effect:** one SQL query per list page plus count; inconsistent data is surfaced with a traceId. FI-PUR-READ-001/002 cover both paths (8/8 in `GlReadHttpTests`).
+
+## WU-FI-003c2 purchase source screen review (2026-11-30T05:54:59+08:00)
+
+- **Problem:** `real-api-purchase-invoice.spec.ts` beforeAll failed before any test: `sqlcmd` INSERT into `pur_purchase_order` raised error 1934 (QUOTED_IDENTIFIER).
+- **Cause:** later PUR slices added `document_no` with filtered unique indexes; sqlcmd defaults QUOTED_IDENTIFIER OFF. The newer invoice-form spec already set it, this older spec was never updated.
+- **Change:** `arrangeSource` now starts with `SET QUOTED_IDENTIFIER ON` and writes per-run `document_no` / `business_date` for the order and receipt, matching the form spec.
+- **Effect:** PUR-INV-REAL-001～007 and the new FI-PSRC-REAL-001 run again (7/7) against SQL Server.
+- **Screen:** 6.33 reuses the 6.31 layout but has no source-type dropdown (only `PurchaseInvoice` exists) and routes both detail loaders through one `openDetail` helper with a shared generation counter, so a late response after a company switch or a newer lookup is dropped (unit-tested). A row whose payable is missing never displays 0.
+
+## WU-FI-009a1 statement arithmetic review (2026-12-04)
+
+- **Problem:** the existing open AR KPI returns one aggregate, so it cannot supply dated statement lines or running balances.
+- **Change:** an isolated pure ledger rule consumes already verified FI evidence, orders dated lines and calculates checked four-place balances. Invalid company, partner, currency, posting state, line identity, precision or range fails the whole calculation.
+- **Effect:** five tests first failed on the missing type and then passed; the Architecture suite passed 2443/2443. No SQL source, cutoff or public statement result is exposed by this slice.
+## 2026-12-04T03:07:27+08:00 — WU-FI-009a2 SQL store checkpoint
+
+- Problem: the offline codec and immutable SQL table had no application persistence path or two-connection readback regression.
+- Change: add a narrow FI store that accepts only codec-verified captures, reads by company/customer, and returns recalculated balances. The caller still owns Snapshot and actor authorisation.
+- Evidence: missing store produced CS0246 before implementation; real SQL two-connection saved-set test passed after implementation, including wrong partner/company and corrupt digest refusal. One malformed combined class filter ran zero tests and was replaced by the correct single-class filter.
+- Remaining risk: no Posted source gathering, concurrent source transaction, grant recheck or statement route exists. Do not treat this checkpoint as completed REQ_F4116.11.1/.11.3.
+
+## 2026-12-04T06:56:34+08:00 — WU-FI-009a2 manifest read guard
+
+- Problem: the internal SQL store accepted a company and customer match alone, leaving an earlier actor or scope able to replay a saved capture if a future caller omitted reauthorisation.
+- Change: require the current actor ID, scope digest and time on every store read; refuse an actor/scope mismatch or an expired manifest before recalculating balances. Keep the store internal; the future owner must obtain those values from a fresh `ICurrentAuthorization` and `IClock` read.
+- Evidence: the new seven-argument test first failed with CS1501, then real SQL 1/1 passed for matching, wrong actor, changed scope, expiry and wrong company/customer. Debug build had 0 warnings/errors; Architecture 2446/2446 passed.
+- Remaining risk: no `AR.STATEMENT.VIEW` permission, MD customer existence check, Posted source capture or user-facing paging yet; these must be completed before exposing a statement.
+# WU-FI-009a2 SQL reader checkpoint — 2026-12-04T07:07:15+08:00
+
+## 2026-12-04T17:26:36+08:00 — WU-FI-009a2 FI-STMT-019 evidence boundary
+
+Review: `FiCustomerStatementOwner.ReadAsync` resolves current authorisation, customer visibility and the immutable manifest, then maps a page; its direct path has no `SaveChanges`. Existing SQL tests prove manifest immutability and paging conservation, and HTTP rejection tests prove no extra manifest. These do not establish a full no-mutation result across FI, GL, workflow and audit tables. An offline boundary test draft and its single-project build both stalled without output on this VM; the unverified test draft was removed. The next checkpoint needs a successful saved-read before/after database comparison and a rejected-read comparison, with print/export deferred to WU-FI-009b. No product code changed.
+
+## 2026-12-04T07:15:11+08:00 — WU-FI-009a2 currency isolation
+
+- Problem: a valid USD Posted invoice in the same company/customer caused a CNY source read to fail with `FI.STATEMENT.SOURCE_INCOMPLETE`.
+- Cause: source completeness used company-wide rows while the requested statement has one base currency.
+- Change: filter FI source/AR/settlement rows by requested currency and skip other-currency journals before validating same-currency Posted identity. Added a real SQL regression containing invoice, credit, partial allocation, unapplied receipt, another currency and missing same-currency source.
+- Effect: regression failed before the change and passed after; missing CNY source still fails closed. Debug solution build passed with zero warnings/errors. Authorised owner and actual committed cutoff remain open.
+
+The first SQL test failed before reaching the reader because the fixture omitted the required `ar_credit_key` foreign-key target. Added the key and a separate Posted receipt GL source, then verified the invoice contributes one charge while the unapplied receipt contributes none. The reader rejects a dated Posted GL journal without matching FI source. Review found repeated scans of receivables in credit and settlement validation; an ID dictionary now gives constant-time lookups. The owner, current permission, customer scope and manifest write remain open, so this checkpoint does not claim a usable statement or fixed paging.
+
+## 2026-12-04T08:08:41+08:00 — WU-FI-009a2 allocation ID lookup bound
+
+- Problem: a single settlement can have more than 2,100 distinct receivable IDs, while the statement reader previously put every ID into one `Contains` SQL expression.
+- Change: de-duplicate allocation receivable IDs and query Posted AR in 100-ID batches inside the existing Snapshot; merge by AR identity before source verification. Invoice AR lookup remains bounded by the 100-key source page.
+- Evidence: FI-STMT-023 first failed to compile (CS0117), then passed for 2,205 IDs across 23 batches. The real SQL statement store suite passed 11/11 and the Debug solution build had zero warnings/errors. The SQL memory gate passed once at 12.075/12.073/12.076 GiB.
+- Remaining risk: the reader still materializes all allocation lines for a single settlement and all target movements before serializing the manifest. Measure a large single-settlement SQL fixture and peak managed memory, then bound allocation line handling while retaining whole-company completeness and atomic refusal. Product authorization and field/error contract remain open.
+
+## 2026-12-04T08:15:04+08:00 — WU-FI-009a2 allocation page review
+
+Problem: a single Posted credit or settlement could load all allocation rows despite bounded source-key pages. Cause: the reader materialized every allocation for the source page. Change: seek immutable allocation IDs in 100-row pages, validate referenced AR per page, and check the complete source amount before accepting capture. Existing FI statement real SQL 11/11 and Debug build with zero warnings/errors pass. Remaining: 2,205-line single-settlement real SQL, peak managed memory, SQL parameter count, elapsed time, and product boundaries.
+
+## 2026-12-04T12:22:26+08:00 — WU-FI-009a2 FI-STMT-017 offline error review
+
+Owner re-reads current SYS authorization on every call: an invalid manifest ID gives Validation while a later revoked grant gives Forbidden before validation. An unexpected authorization-store exception propagates for the global 500 handler; FI does not turn it into a business 422. Directed tests 2/2 and Architecture 2459/2459 passed. The HTTP ProblemDetails status/traceId contract and timeout/network UI remain unverified; no product route was changed.
+## 2026-12-04T12:29:08+08:00 — WU-FI-009a2 HTTP route checkpoint
+
+Problem: FI's verified customer statement owner had no product HTTP entry, so the planned 400/403/409/422/500 boundary could not be exercised through ASP.NET Core. Added POST capture and GET saved-page routes that call the existing scoped FI contract; permission attributes and OpenAPI status metadata are covered by a red-then-green architecture test. POST avoids creating a manifest on GET. Debug solution build has 0 warnings/errors and Architecture 2460/2460 passes. Review risk: authenticated HTTP status/traceId, client timeout/network and large-settlement SQL remain unverified; no frontend behavior is claimed.
+
+## 2026-12-04T12:55:57+08:00 — WU-FI-009a2 HTTP source review
+The new integration case initially expected 403 for another authorised actor; the manifest store intentionally returns 409 FI.STATEMENT.MANIFEST_INVALID for a binding mismatch. Corrected the assertion to the existing contract. OpenAPI enumerates both routes and eight response codes. No product code changed. Targeted real SQL/HTTP test passes 1/1; full backend remains subject to deferred BI-SD GROUP BY failure.
+
+2026-12-04T12:58:50+08:00 follow-up: the three FI-STMT-017 HTTP cases exposed a test-isolation defect: existing manifest-count assertions queried all test companies. Scoped the counts by company; targeted combined run now passes 3/3. Product code and assertions about unchanged data are intact.
+# WU-FI-009a2 Posted HTTP fixture review (2026-12-04T17:03:51+08:00)
+
+The existing HTTP suite checked saved empty sets but did not prove a nonzero Posted statement remained fixed when another posting arrived. Added a focused Posted invoice fixture and a read sequence that checks saved and fresh totals, role identity conflict and narrowed scope refusal. The test is company-isolated and checks manifest count after rejected reads. Review found no product-code change needed; offline IntegrationTests build passed with zero warnings. The real SQL run was stopped at 0.881 GiB available physical memory and is deferred, so no runtime result is asserted.
+# 2026-12-04T17:09:44+08:00 WU-FI-009a2 traceability review
+
+FI-STMT-006/012/013/019 rows in the scenario matrix still described authenticated HTTP and saved-page checks as TODO after those assertions had passed. Updated the matrix to distinguish proven empty-manifest HTTP cases from the deferred Posted HTTP regression. The year-end boundary remains a specific untested case. A new offline unit test was drafted, but the test process made no progress while free physical memory was 1.107 GiB; the unverified test edit was removed. No product code changed and no new PASS is claimed. The existing FI-STMT-008 and FI-STMT-024 SQL verifications stay deferred.
+## 2026-12-04T17:20:27+08:00 — WU-FI-009a2 HTTP date binding and read-only audit
+
+FI-STMT-006: inspected the controller's `DateOnly` JSON body and query parameters and the owner's default-date validation. Drafted eight real HTTP cases for missing/malformed `from` and `through` on POST and GET, each requiring 400 with its field key and zero new manifests. The sole memory gate passed at 4.372/4.370/4.368 GiB, but free physical memory fell to 1.707 GiB while the targeted test started; stopped it without a result and removed the unverified draft. No product code or passing test changed. The exact HTTP verification is deferred, with no PASS claim.
+
+FI-STMT-019: static review confirms capture has one intended `SaveVerifiedAsync` of the immutable manifest inside the Snapshot transaction, while `ReadAsync` uses the manifest store and `AsNoTracking` and contains no `SaveChanges` call. Existing real HTTP checks prove rejected reads do not increase manifest count; they do not yet prove all FI/GL/workflow/audit rows remain unchanged. Print and export are later BI work, so their no-mutation assertion remains TODO.
+
+## 2026-12-07T18:48:02+08:00 — WU-FI-010a2r receipt cash-leg review
+
+The initial real SQL assertion failed because approved receipt posting created the GL journal and receipt but no cash-book row. The adapter now loads only the just-posted journal and sequence-one GL line, verifies date/currency/debit shape, then saves the cash projection and receipt with one `SaveChanges` in the caller's transaction. The projection stores the validated source fund ID and GL's original IDs; no current MD account lookup is used to rewrite history. An inconsistent new GL line rolls back the caller transaction. Replays exit before the writer, and database uniqueness also prevents a second row for one journal line. Targeted real SQL commit/rollback, replay/conflict, foreign-company rejection and GL-fault tests passed 4/4; Debug build 0 warnings/errors, Architecture 2473/2473 and DocGen 22/22 passed. Other posting adapters and the read contract remain TODO. Existing unrelated BI/SD full-suite SQL failures stay deferred.
+## WU-FI-010a3a (2026-12-07T19:09:05+08:00)
+
+Review found two balance risks: silently treating absent opening history as zero and paginating after discarding earlier running lines. The rule requires `openingVerified`; the codec validates the entire saved digest and recalculates all lines before slicing a page. It also uses `long` for page offset so an extreme positive page returns empty with unchanged totals. Focused tests first failed to compile because `FiCashBookMovement` did not exist, then passed 6/6. This offline envelope is deliberately not a SQL cutoff or authenticated token; those remain WU-FI-010a3b.
+
+2026-12-07T23:01:31+08:00 review: FI-CASH-007 added a deterministic maximum UTC capture-time case. It failed because `DateTime.AddMinutes(10)` threw `ArgumentOutOfRangeException` before the codec could classify invalid capture metadata. The codec now rejects timestamps beyond the representable expiry boundary; the same focused class passes 6/6. No debug instrumentation was needed.
+# 2026-12-07T23:15:45+08:00 WU-FI-012a1 Draft asset foundation review
+
+The first real-SQL test failed because `fa_asset` was absent, then the generated migration introduced the card and permanent `(company_id, asset_code)` uniqueness. Review found the generated migration's three inline index arrays violated CA1861, so they were changed to static arrays; Debug build returned zero warnings/errors. The architecture model registration list was extended to assert the new model. A connected DocGen run initially reported one `UNKNOWN_REQ_F` because the new data row used a requirement range; listing the three IDs individually gave 0 Error/613 Warning. Additional real-SQL cases reject invalid code, MD scalar ID, acquisition/service date order, currency scale and amount, while a Draft insert leaves GL journal count unchanged. This foundation has no product API or posting source: WU-FI-012a2 must add final approval, source key, journal linkage, AP clearing and rollback/replay proof before a card can be capitalised. Existing BI/SD currency GROUP BY full-suite failures remain in deferred verification and are not evidence for this slice.
+## 2026-12-07T23:50:44+08:00 — WU-FI-012a2 source constraint review
+
+The initial duplicate test reused both asset and journal, so it could not prove journal identity was independently unique. Added a distinct-asset/same-journal rejection and asserted the named unique index. A foreign-company insert now proves the composite FK rejects references even when the IDs exist. Four malformed fingerprint/source-type inputs assert their named SQL CHECK constraint and leave zero acquisition sources. The real SQL source class passes 7/7, and the integration project builds without warnings. No production code changed. Two-connection, soft-delete, authorised API and joined GL posting remain open.
+# 2026-12-08T04:30:06+08:00 WU-FI-012a2 MD asset class HTTP failure boundary
+
+FI-FA-CLASS-009 review: the existing global exception handler returns a traceId and hides the unexpected SQL read exception. A test-only EF command interceptor injects the failure only for asset-class reads; normal HTTP reread proves the saved class is unchanged. The first fixture response was 401 because a second WebApplicationFactory has its own ephemeral JWT key; the test now signs in on that host before arming the interceptor. No product code changed. Targeted HTTP/SQL 1/1 and asset-class suite 4/4 pass. Timeout, UI and FI Draft/GL effects remain open.
+
+# 2026-12-08T04:36:40+08:00 WU-FI-012a2 asset class page checkpoint
+
+Reused the MD category list for paging, URL search/sort, form validation and stale version handling. Added a config flag so this class has no delete action while FI reference protection is absent. Focused unit 2/2 and simulated E2E 1/1 pass; four normal screenshots inspected in light/dark and three languages. The English row still contains Chinese fixture data, which is expected user data. Empty/error/modal states and timeout remain for the next checkpoint. Web Interface Guidelines review: labels, keyboard buttons, focus and URL state are inherited from CategoryList; no new P1/P2 finding in the four inspected screenshots. Source: https://raw.githubusercontent.com/vercel-labs/web-interface-guidelines/main/command.md
+
+# 2026-12-08T04:45:03+08:00 WU-FI-012a2 asset class state review
+
+Added six focused Playwright cases for empty/no-result lists, validation, 400/409/500, network failure with retry, edit form and VIEW-only authority in both themes. Twenty new state screenshots were opened individually; messages, trace IDs, retained form data and dark contrast match the saved mock rows. The first run failed twice because the test selected a nonexistent CSS class for Cancel; a role/name selector fixed only the test, and the focused rerun passed 2/2. Other four focused cases passed; E2E typecheck passes. No product code changed. Web Interface Guidelines review of `CategoryList` found labels, keyboard buttons, visible focus, stateful URL filters, retry and responsive alert text; no new P1/P2 finding. The read-only table retains an empty Actions column (P3, shared category layout), so a later shared UI polish may hide that column for VIEW-only users. FI Draft and posting remain open.
+# 2026-12-08T04:57:28+08:00 WU-FI-012a2 Draft entry checkpoint
+
+FI now registers a company-authorised acquisition Draft service and GET/POST/PUT routes. It validates MD class and company base currency only through public contracts, keeps the asset code permanent, uses a row lock and version for edits, and writes no GL source. The real SQL service case passes create, edit, inactive class, duplicate code, stale version and zero GL change. Review found that `DateOnly` default was accepted as a present date; a focused test failed first, then the rule rejects it as missing and passes. The permission catalogue changed by three entries, so its exact role tests were updated and the architecture suite passes 2485/2485. Authenticated HTTP 401/403/404/422/500, SYS final approval, mapping, GL capitalisation, AP, rollback and replay remain unverified and are not claimed by this checkpoint.
+
+# 2026-12-08T05:15:16+08:00 WU-FI-012a2 Draft HTTP boundary review
+
+The first real HTTP request returned named `baseCurrency` 400 because the fixture company had no MD base currency; the fixture now creates one, with no product change. The focused case passes 1/1 for Draft create/read/edit, separate grants, cross-company denial, zero ID, absent ID, duplicate/stale code, immutable code and Pending edit. It compares company-scoped asset, GL and audit counts after rejected calls, and checks an authorised edit adds audit without GL. Remaining HTTP cases include deleted/inactive class, Posted/deleted card, error trace IDs and forced 500. No production code changed.
+
+# 2026-12-08T21:06:19+08:00 WU-FI-012a2 Draft HTTP failure review
+
+Review found that the existing error-path tests asserted status and error fields but usually omitted traceId. Added assertions for 400/404/409/422 and a test-only EF reader fault on fa_asset. The fault host signs in with its own JWT key before arming the interceptor. Real HTTP/SQL 3/3 pass: 500 returns traceId without the injected exception text, asset/GL/audit counts stay unchanged, and the normal host rereads the saved card. No product code changed. Two-connection editing and final approval posting remain open.
+# 2026-12-08T21:28:52+08:00 WU-FI-012a2 取得來源唯讀查詢
+
+- 問題：已過帳資產的詳情原先只含卡片欄位，無法核對取得來源與 GL 傳票。
+- 修改：只對 Posted／Disposed 查詢公司範圍內的永久取得來源、Posted 傳票與 GL 來源鍵，核對模組、類型、資產 ID、版本及指紋後回傳保存的傳票日期與金額；Draft 不查詢或顯示連結。
+- 驗證：真實 SQL 案例先因缺 `Posting` 欄位編譯紅；第一次執行發現查詢誤放在建立方法，移至讀取方法後定向 1/1 通過。覆核時加上 GL 來源鍵身分核對，避免異常同公司傳票被當作取得傳票；再次定向 1/1 通過。來源鍵不一致負例仍待補。
+
+# 2026-12-09T02:16:38+08:00 WU-FI-012a2 映射輸入邊界審查
+
+審查 FixedAssetAccountMapInput.Validate 與受權 GET/PUT 路徑後，未發現產品缺陷。新增真實 SQL／HTTP 邊界回歸，確認四種無效 PUT 逐欄回 400 和 traceId，GET 零類別 ID 亦回 400；拒絕不變更資產、GL、audit 或映射。定向 1/1 通過。尚未驗證帳戶狀態、故障注入、同版本雙客戶端與最終審批過帳。
+
+# 2026-12-09T02:54:34+08:00 WU-FI-012a2 取得過帳請求建構檢查點
+
+問題：既有取得指紋與 MD 科目解析尚未轉成 GL 同交易可接受的來源身分與借貸兩行。修改：新增純請求建構器，要求已核准保存卡、同公司同類別正版本映射、MD Asset 借方及 Liability 清算貸方，建立取得日、本位幣、固定來源版本與指紋及平衡的成本借貸；錯狀態、錯映射或錯科目具名拒絕。測試先因缺型別編譯紅燈，後建置 0 警告／錯誤、定向 2/2、Architecture 2518/2518 通過。審查後補直接傳入錯類型科目與 Draft 的拒絕測試；因目前未有 SYS／GL 接線，此建構器尚不會執行，不能視為已資本化。下一步在 SYS 交易中重讀並鎖卡、MD 類別／映射／科目，接 IGlJoinedPostingService、永久來源及審批 handler，真實 SQL 驗回滾與重放。
+
+# 2026-12-09T06:59:54+08:00 WU-FI-012a2 GL 映射版本來源審查
+
+GL 版本來源介面只接受公司 ID，資產映射卻按公司與類別保存；審查後選擇與既有其他付款相同的 scoped hand-off，讓最終核准交易設定資產類別，GL 在同一 scope／交易重讀該類別版本。缺類別、跨公司或缺映射回 0，交由 GL 拒絕。先紅 CS0246，後 Debug 建置 0 警告／錯誤、架構定向 12/12 與全量通過、真實 SQL 1/1。已審查來源選取唯一性和公司隔離；下一步必須在 handler 鎖卡及重驗後設定 scope，且不可把此來源單獨視為完成資本化。
+# 2026-12-09T07:56:26+08:00 WU-FI-012a2 最終核准並行檢查
+
+問題：雙客戶端同版最終核准若都寫入，會重複資本化或留下 SYS、FI、GL 不一致。先加入真實受權 HTTP／SQL 回歸，兩個獨立客戶端同時送出版本 1；一份 200、一份具名 409 且含 traceId。審查後補卡片 Posted、審批 Approved v2、永久來源唯一、借貸科目各 1000 及重放後 audit／GL 計數不變。初版測試錯估單次過帳只新增兩筆 audit，實際 GL、SYS、FI 各有稽核；改驗拒絕重放不新增後，定向 1/1、資本化 HTTP 專項 5/5，Debug 整合建置 0 警告／錯誤。既有產品交易與鎖已滿足，無須修改產品碼。逐表完整摘要、期間關閉、映射變更、GL／audit 故障與 AP 清算仍待驗；SDK 10.0.301 不在本機，以 SDK 11 關閉分析器編譯 net10 測試。
+
+## WU-FI-006a2 Draft checkpoint (2026-12-09T18:16:41+08:00)
+
+- Review: Draft writes derive company, currency, number, status and actor on the server; MD supplier and fund are checked through public contracts. UPDLOCK protects versioned edit/delete, the live reference index remains the concurrent-write backstop, and posted sources are checked before reuse. No GL or AP write is made by the service.
+- Test finding: the first HTTP test expected a string status, while the API serialises the enum as a number. Corrected the test to assert the actual API contract; the product response was already 201.
+- Verification: five input tests, two real HTTP/SQL tests, one Draft schema SQL test and 2534 architecture tests passed. Full build with analyzers reports five existing fixed-asset test errors; disabling analyzers builds the full solution with zero warnings/errors. Remaining duplicate, relation, rollback and state cases stay open in test-plan.
+
+## WU-FI-006a2 Draft concurrency and state review (2026-12-09T18:29:37+08:00)
+
+- Finding: existing HTTP coverage proved only exact-reference duplicate and Pending state; it did not prove case-folded duplicate, parallel create or Approved/Posted immutability. The service's unique live-reference index, conflict translation and status guard were reviewed and needed no product change after the new real SQL tests passed.
+- Test correction: an initial loop interpolated a table name into `SqlQueryRaw`, which failed EF1002 at build time. Replaced it with fixed SQL text and parameterised company IDs; the Draft class then passed 4/4.
+- Effect and limit: Draft writes leave GL, posted payment, payable, settlement and cash-book tables empty for the new company. Audit contents, other bank/company, committed Posted source, MD status boundaries and fault rollback still need cases. The normal solution build remains blocked by five existing FI-012 test analyzer errors; no full-suite success is claimed.
+
+## WU-FI-006a2 Draft relation, scope, audit and rollback review (2026-12-09T18:41:18+08:00)
+
+- Review: the remaining Draft risks were posted-source reuse, cross-fund/company isolation, MD status at write time, audit atomicity and partial writes after number allocation. Added real HTTP/SQL cases: committed `ap_payment_source` blocks the same fund/reference on create and edit (case-folded) while another fund or company may reuse it; CREATE-only GET 403, foreign-company GET/PUT/DELETE 404, forged `X-Company-Id` 403; pending/inactive/foreign supplier and inactive/USD/foreign fund reject with named codes and no row or audit; Rejected delete keeps status and soft-deletes; CREATE/UPDATE/DELETE audit order; an inactive number rule and an injected insert-trigger failure leave no Draft, number or DATA audit, and the next create still gets sequence 0001; 500 responses carry traceId without SQL text.
+- Result: all new cases passed against the existing service on first run, so no product change was needed. The test setup helper was extracted so additional MD rows reuse one audited context.
+- Build gate: five pre-existing analyzer errors in fixed-asset unit tests (xUnit1051 missing `TestContext.Current.CancellationToken`, CA1305 culture-less `long.ToString()`) blocked the normal full build. Added the token and `CultureInfo.InvariantCulture` only; assertions and FI-012 product code are unchanged. Normal Debug build now 0 warnings/0 errors.
+
+## WU-FI-006a3 payment write-off Draft review (2026-12-09)
+
+- Review: the service mirrors the AR settlement Draft (ADR-127) but keeps AP rules as public pure functions (`Validate`, `CheckPayment`, `CheckLines`) so 006a4 posting can reuse the same codes and line reasons. Company, supplier (from the Posted payment), currency, total, number, status and actor are server-derived; the Draft row is locked with UPDLOCK before the version check; MD supplier labels are read through the public `ISupplierSelectionOptions` contract and PUR tables are not read.
+- Finding: the first migration build failed on CA1861 (EF-generated constant arrays). Added the same file-level suppression used by earlier FI migrations; no other change to generated code.
+- Finding: one helper in the new HTTP test needed `static` (CA1822). No product effect.
+- Line reason codes were aligned to the AR convention (`FI.PAYMENT_SETTLEMENT.LINE.*`) before the first test run, so clients get fully qualified codes in `lineErrors`.
+- Result: rules unit 5/5 and real HTTP/SQL 6/6 passed on the first green run; no product defect found. Drafts deliberately reserve no balance (BR-FI-043); concurrent over-allocation is prevented at final approval in 006a4.
+
+## WU-FI-006a4a purchase payment account map review — 2026-12-09
+
+- Problem: 006a4 assumed an "unapplied-payment clearing" account (BR-FI-042/046) but no FI map held it; posting would have had to hard-code an account or reuse the purchase invoice map, whose version belongs to `PUR/PurchaseInvoice`. Change: separate `gl_purchase_payment_account_map` with one row/one version for `FI/PurchasePayment` and `FI/PaymentWriteOff`, mirroring ADR-120 (ADR-251). Effect: both future postings are invalidated together by any map change (409 `MAPPING_CHANGED`), FI-AP-PAY-MAP-005.
+- Review: the distinct-code CHECK prevents a write-off that debits and credits the same account; `FinanceAccountUsage` now protects both codes so MD cannot delete or re-type them while mapped (FI-GL-USAGE-009). No caching, company scope fail-closed. No product defect found; tests first red (no migration) then 9/9 green.
+
+## WU-FI-006a4c purchase payment write-off posting review — 2026-12-09
+
+- Problem: `ap_posted_payable` keeps both document-currency and base open amounts under `ck_ap_posted_payable_amounts` (both zero or both positive), but write-off allocations are base currency only; decrementing only the base amount (as the AR service does, whose receivables are base-only) would break the CHECK when a foreign payable is fully settled. Change: `PurchasePaymentWriteOffPostingRules.NextOpenAmount` keeps the open ratio for foreign payables, closes both together, never reaches 0 early (ADR-253). Effect: FI-AP-PAY-WO-006 posts 1,000 then 2,000 on a USD 100 / 3,000 payable without a fault.
+- Review: the posting re-uses the 006a3 `CheckPayment`/`CheckLines` instead of copying them, so Draft and posting reject the same lines with the same reasons; tracked entities are loaded only after every check, so rejections leave no tracked rows; the settlement/allocation `payment_id` is the source row ID required by the existing FKs (the document ID is kept in the receipt). Payable rows are read with `Contains` (one query) — no N+1. No defect found; tests first red against a 501 stub.
+
+## WU-FI-006a4d purchase payment account map API review — 2026-12-09
+
+- Problem: the uncommitted rules test from the interrupted round expected `Normalize(" 1191", "1131\t")` to return payable `2101`, which contradicts trimming; corrected to `1131` (test fixed, not weakened: it still asserts trimming of both fields).
+- Review: `PurchasePaymentAccountMapService` mirrors `SalesCollectionAccountMapService` (ADR-123) line for line and reuses `SalesInvoiceAccountMapRules.VersionMatches/AccountReason`; the two-field map shape is now shared by two services. A generic two-account map base was considered but not extracted: the field names, error-code prefixes and warning source differ, and a generic would hide the per-map Swagger contract. Revisit if a third two-account map appears.
+- Permission prefix kept as `GL.PAYMENT_MAP.*` (ADR-254) instead of the backlog's `AP.PAYMENT_MAP.*` for consistency with the other four FI map permissions.
+- Result: rules 5 cases + HTTP 9 + seed tests pass on real SQL; no product defect found.
+
+## WU-FI-010a2p purchase payment cash leg review — 2026-12-10
+
+- Problem: a Posted purchase payment had its GL fund credit but no FI cash-book line, so the later cash report (P2) would need back-filling.
+- Change: `PurchasePaymentPostingService.WriteAsync` adds one `fi_cash_book_line` credit in the same `SaveChanges` as `ap_payment_source` and the Posted status, reusing the already verified journal and line 2 (same shape as 010a2o1). Faults still clear the change tracker and roll back the caller transaction, so no orphan cash line can survive.
+- Tests: FI-AP-PAY-POST-001 now asserts the full cash identity and zero rows after caller rollback; 002/008 assert one line after replay and race; 003/004 assert zero after every rejection and for the foreign company; FI-AP-PAY-WO-001 asserts write-offs add no cash leg.
+- Review: the cash-line construction is now duplicated in three posting services (receipt, other payment, purchase payment). A shared helper was considered; kept inline because each service validates its own side (debit vs credit) before building, and the block is 12 lines. Revisit when 010a2o2 adds the fourth copy.
+- Result: FinancePostingServiceTests 205/205 on real SQL; no product defect found.
+
+## WU-FI-006b1 purchase payment submit/withdraw and SYS final approval (2026-12-10T00:31:36+08:00)
+
+- Problem: no caller moved a purchase payment from Draft to Approved, so the posting service (006a4b) could not run outside tests. The status also serialized as a number (`0`), unlike other payments (`"Draft"`).
+- Change: `PurchasePaymentWorkflow.cs` (submission service, approval posting, SYS `AP.PAYMENT` result handler) follows the other payment workflow (008b2). Submit re-runs the Draft MD checks by reusing `PurchasePaymentDraftService.PrepareAsync` (now internal), not a copy. The status enum is serialized by name (ADR-255).
+- Review: the three submission services (collection receipt, other payment, purchase payment) are about 80% the same code: lock, version check, status check, SYS verify, rollback. A shared generic base was considered and rejected for now. The bodies differ in their MD re-check, their posting result types and their status enums, and the write-off workflow (006b2) adds a fourth case with line results. Revisit after 006b2, behind the existing HTTP tests. The race test (FI-AP-PAY-WF-005) confirmed that UPDLOCK on the document turns the second same-version submit into 409, with no extra SYS round.
+- Result: FI-AP-PAY-WF-001～005 5/5 on real HTTP/SQL/SYS; PurchasePayment* + FinancePostingServiceTests 235/235; Architecture 2557/2557. No product defect found.
+
+## WU-FI-006b2 payment write-off submit/withdraw and SYS final approval (2026-12-10T01:00:24+08:00)
+
+- Problem: no caller moved a payment write-off from Draft to Approved, so the write-off posting service (006a4c) could not run outside tests; the status serialized as a number.
+- Change: `PurchasePaymentSettlementWorkflow.cs` (submission service, approval posting, SYS `AP.SETTLEMENT` result handler) follows the collection settlement workflow (005b3b). Submit re-runs the Draft checks by reusing `PurchasePaymentSettlementDraftService.PrepareAsync` (now internal), so a stale Draft fails before a SYS round is created. Posting line errors travel as `lineErrors`, like collection settlements. Status serialized by name; the two Draft HTTP assertions now expect `"Draft"`.
+- Review: this is the fourth near-identical submission service (collection receipt, other payment, purchase payment, payment write-off). The shared part is lock → 404 → 409 → 422 → action → save/commit → rollback. A generic helper remains possible but the result, status and receipt types differ per document; deferred to a refactor slice behind the existing HTTP tests rather than mixed into an acceptance unit. FI-AP-SETTLE-WF-004 confirmed that a posting rejection inside the SYS approve call rolls back the SYS step as well (instance still Pending).
+- Result: FI-AP-SETTLE-WF-001～006 6/6 plus Draft 6/6 on real HTTP/SQL/SYS; Architecture 2557/2557. No product defect found.
+
+## WU-FI-006c2 payment write-off screens review (2026-12-10T04:48:44+08:00)
+
+- Problem: the AP write-off API had no screen, and AP has no open-payables endpoint like AR's `open-receivables`.
+- Change: `payment-settlement.service.ts`, `-page.ts`, `-form.ts` follow the AR 6.29/6.30 screens. The payable picker reuses the purchase source list (`openOnly`, ADR-257) instead of adding a backend endpoint. The exact-decimal helpers (`amountUnits`, `unitsText`) are imported from the AR service rather than copied.
+- Review: the AR and AP settlement services and forms are ~80% the same (draft issues, JSON writer, 400/422 mapping, refresh of open amounts), differing in field names (receivable/receipt vs payable/payment). A generic settlement form was not extracted this round: the two screens have different pickers and permissions, and a shared base would touch a tested AR screen. Noted for the FI module review.
+- UX review found two P3 (edit form shows "—" for saved lines' posting date and invoice; list filters not in the URL), both inherited from 6.29/6.30 → backlog WU-FI-006c5. English placeholder "no.…" fixed in this round.
+- Result: unit 25/25 first run, front-end full 1552/1552, mocked Playwright 2/2. Tests were written after the components in this round (following the AR test pattern); they passed on the first run, so there is no red/green record.
+
+# WU-FI-007a2 review (2026-12-10T05:20:55+08:00)
+
+- **Design:** Mirrors the 008a2 other payment source exactly (same column set, indexes, FKs and three triggers) with its own guard number SQL 51073, so 007a3/007a4 can translate collection errors without confusing them with other payment (51039). Kept as a separate pair of tables rather than a shared "other income/expense source" table: BR-FI-054/062 scope bank-reference keys per direction, and a shared table would need a direction column inside every unique key.
+- **Finding:** The 007a1 boundary (filtered live-reference index does not cover released Posted history) is now closed at SQL level by `tr_ar_other_collection_doc_posted_reference` plus the unfiltered source reference index.
+- **Added test:** direction scoping — an other payment Draft with the same bank/reference does not block an other collection Posted source.
+- **Boundary:** Income account category exclusions (AR control, unapplied cash clearing) are 007a4 service checks via MD, not SQL.
+
+# WU-FI-007a3 review (2026-12-10T05:43:22+08:00)
+
+- **Design:** `OtherCollectionDocumentService` mirrors the 008a3 `OtherPaymentDocumentService` (same lock → version → status order, same validation constants shared with collection receipts, same trigger-doomed rollback handling) so 007a4/007b can reuse the 008a4/008b patterns one-to-one. MD `IIncomeExpenseCategoryLookup.FindByIdAsync` already existed (008a3), so no MD contract change was needed.
+- **Finding:** The 008a3 friendly pre-check against the Posted source did not exclude the document's own source, while the SQL trigger does (`s.source_id <> i.id`). Collections exclude `SourceId == selfId` so the pre-check and trigger agree; unreachable today (Posted cannot be edited) but keeps the rule identical if a future flow re-saves a document that owns a source.
+- **Test fix:** The first draft of the no-ledger assertion named tables that do not exist (`ar_receivable`, `ar_unapplied_cash`); replaced with the real AR tables (`ar_posted_receivable`, `ar_collection_allocation`, `ar_collection_receipt`, `ar_credit_allocation`) before the first run, and EF1002/EF1003 forced FormattableString queries instead of concatenated table names.
+- **Boundary:** Permissions are not registered in the role/permission list, no SYS numbering rule for `AR.OTHER_COLLECTION` is seeded, and FI `IIncomeExpenseCategoryUsage`／`IFundAccountUsage` (FinanceIncomeExpenseCategoryUsage／FinanceFundAccountUsage) do not yet count other collection Drafts/sources/maps for the MD delete guards — all are 007b items, matching how 008b closed them for other payments.
+
+# WU-FI-007a4 review (2026-12-10T06:10:19+08:00)
+
+- **Design:** `OtherCollectionPostingService` mirrors the 008a4 `OtherPaymentPostingService` with the opposite journal sides (ADR-258), so 007b can copy the 008b approval/submission wiring. The cash-book debit (WU-FI-010a2o2) is in the same SaveChanges; the cash leg is line 1 (debit), so the post-GL consistency check reads sequence 1 and requires Credit = 0.
+- **Finding:** The Revenue-only account rule is stricter than the payment side (Expense or Cost): BR-FI-055 forbids AR control and unapplied clearing, and an Equity/Asset target would simulate a capital or advance receipt that needs its own contract. An invalid income account reports line 2 (the credit line) instead of copying the payment's line 1.
+- **Added tests:** a saved Draft whose category was switched to an Expense category bypassing the Draft service is rejected 422 CATEGORY_INVALID (the payment side has no equivalent test); the other payment withdrawal applock on the same bank/reference does not block a collection (direction-scoped keys).
+- **Boundary:** a sales collection receipt and an other collection on the same bank may share a deposit reference (separate key families, matching the 007a2 tables); recorded in ADR-258 for P2 reconciliation.
+
+# WU-FI-007b2a review (2026-12-10)
+
+- **Design:** `OtherCollectionsController`／`OtherCollectionQueryService` mirror the 008b3a other payment HTTP slice one-to-one (same filters, sort whitelist, MD label lookup per distinct ID, journal sub-select from the permanent source), so 007c can copy the 008c UI client. `OtherCollectionDocumentStatus` now serializes by name like the payment enum; the workflow result and detail already used it, so the SYS approval responses are unchanged.
+- **Split:** 007b2 was split into b2a (document API) and b2b (income map API) up front, following the 008b3 precedent and the nextAction 90-minute rule; the HTTP tests write the MISCINC→4101 map with SQL until b2b exists.
+- **Added coverage vs. 008b3a:** 400 responses now also assert `traceId` and that the failing filter name appears in `errors`; sort `-amount`／`businessDate` ascending; other-company DELETE 404; Draft withdraw 422; Posted PUT 422; the posted collection writes exactly one cash-book line and no AR receivable／receipt rows; reject and Draft create leave zero GL／cash／source rows.
+- **Finding:** none in product code — the 007a3／007b1 services already enforced every HTTP-level rule; the first green run had no failures.
+- **Mutation:** removing the payer match from the keyword filter turned FI-OC-HTTP-005 red (1 of 9); restored → 9/9 green. Full backend 4766/4774, the 8 failures are the existing baseline (BI SD currency GROUP BY ×7, FI_STMT_024).
+
+## WU-FI-007b2b other collection income account map API
+
+- **Approach:** mirrored `OtherPaymentAccountMapService`／Controller (008b3b) so the maintenance rule cannot drift from posting: `OtherCollectionAccountMapRules.AccountReason` = MD availability reason, then `OtherCollectionPostingRules.IsIncomeAccount` (Revenue, leaf). The 008b3b lesson (a generic postability check accepted a Liability account) was applied up front; FI-OC-MAP-HTTP-005 checks AR control, unapplied clearing, bank, cost and expense accounts.
+- **Finding:** `FinanceAccountUsage` did not consider `gl_other_collection_account_map`, so MD could delete or re-parent a revenue account that an other collection category still mapped to; posting would then fail with MAPPING account errors. Fixed by checking both ID-based maps after one MD code→ID lookup (no extra MD call). FI-GL-USAGE-010 and FI-OC-MAP-HTTP-006 cover it; a negated-ID mutation turned both red.
+- **Test fixture:** `OtherCollectionHttpTests` now creates its map through the public API rather than raw SQL, so the document suite also exercises the map contract.
+- **Not changed:** concurrency is still enforced by the unique index plus EF version token (409); an explicit two-client race test remains a future focused verification, as for 008b3b.
+
+## WU-FI-007c1 other collection list
+
+- **Approach:** mirrored the 008c1 other-payment list (service, page, mock E2E) with income-side names, so readiness rules and error states stay consistent between the two non-invoice documents; reused the later 008c5 sticky-pagination fix from the start.
+- **UX review (14 screenshots, `6.4-*`):** P3 retry button stretched full width inside the grid layout → `justify-self:start`; P3 income category column wrapped "MISCINC · Misc income" into three lines in zh → min-width 170px. Re-captured and re-viewed. No P1/P2.
+- **web-design-guidelines:** only finding is filter/page/sort not in the URL — deferred to WU-FI-007c5 (same as 008c5). Hardcoded `en-US` money format follows ui-conventions decimal rule shared with other FI lists.
+- **Not changed:** generic `OtherPayment`/`OtherCollection` list extraction was considered but rejected for now; the two pages diverge in c2 (different labels, reference semantics) and 008c pages already carry URL/deep-link features — revisit after 007c5 if duplication remains.
+
+## WU-FI-007c2 other collection create / edit
+
+- **Approach:** mirrored the current 008c2 + 008c3/c4 other-payment editor (including later UX fixes: status-true submit notice, delete confirmation on the list, field-adjacent duplicate reference, natural-width reload) with income-side names; categories filtered `direction=Income`.
+- **Found while implementing:** the payment page reuses one editor instance when another row is opened (`@if` keeps the view; the editor reads its id only in `ngOnInit`). The collection page keys the editor by a sequence (`@for … track seq`) so each open creates a fresh editor, and asks before replacing unsaved input (FI-OC-UI-022). Other payment keeps its URL-driven behaviour; checking it for the same stale-editor case is a candidate follow-up (no failing test written yet).
+- **UX review (28 screenshots, `6.5-*`, `6.6-*`):** P3 wording — new messages said 「存款參考」 while the list column says 「存入參考」; aligned zh-Hant/zh-Hans. No P1/P2.
+- **web-design-guidelines:** document number is a `<button>` (no URL yet) → WU-FI-007c5 deep link; `en-US` money format shared with other FI pages per ui-conventions. Otherwise pass (labels, inline errors focus first, ellipsis placeholders, focus-visible, touch-action, unsaved-change warning).
+- **Verification:** frontend 189 files / 1578 tests, production build, mock E2E 6/6 (collection list + editor, payment editor regression). Backend unchanged.
+
+
+## 2026-12-10T11:22:51+08:00 WU-FI-007c3 other collection income account maintenance panel (6.35)
+
+- **Approach:** mirrored the 6.32 other-payment map panel, but (a) account refusals (400 code, 422 `ACCOUNT_INVALID` with MD/FI `reason`) are shown under the field with the input kept, instead of a generic banner; (b) 409 and 404 use mapping-specific wording ("another user changed this account mapping") instead of the document's "changed this collection"; (c) the readiness rule is one exported function `otherCollectionMapStateKey` used by both the list column and the panel, so they cannot disagree.
+- **Test harness finding:** jsdom does not submit a detached form on button click, and NgModel inside a form registers in a microtask; specs submit the form element and `await whenStable()` before typing. Mutation (unchanged as success, field reasons dropped) turned 3 tests red; restored.
+- **UX review (17 screenshots, `6.35-*`):** P2 — a failed map read in the panel showed no trace ID (checklist B2); page now keeps the read's trace ID and the panel uses the shared `ApiErrorDisplay`; E2E asserts it. No P1. P3 none recorded.
+- **web-design-guidelines:** row action aria-label did not contain the visible text (label-in-name) → now "Edit/Set up + category"; save button now shows a spinner (`nzLoading`). Panel open state is not in the URL → WU-FI-007c5. Otherwise pass (label for input, autocomplete off, spellcheck off for codes, inline errors with focus, `translate="no"` on codes, loading text with …).
+- **Verification:** frontend 190 files / 1592 tests; mock E2E 6/6 (map 2 + list 2 + editor 2, production build). Backend unchanged, so backend full suite not rerun.
+
+## 2026-12-10T11:33:47+08:00 WU-FI-007c4 Other collection real-API / SQL E2E
+
+- **Scope:** `tests/e2e/specs/real-api-finance-other-collection.spec.ts` FI-OC-REAL-001–007, mirroring the other-payment spec (008c3) but arranging the income map on screen (6.35) instead of through the API, so the panel's 422 zero-write and changed=false paths are proven against SQL Server.
+- **Extra checks over 008c3:** the posted source records the fund account; `fi_cash_book_line` has exactly one debit line for the journal (fund account, ledger 1102, same amount); AR receivables / allocations / customer collections are unchanged; a duplicate deposit reference is refused beside the field with no extra row; viewer's map PUT is also 403.
+- **Result:** 7/7 on the first run (no product change needed). The UX three-language light/dark QA was split to WU-FI-007c4b (unit would exceed one round).
+- **Finding for 007c4b (P3):** the duplicate-reference 409 is shown twice (page-level error banner and field message, same text); 008c4 already reduced the other-payment form to the field message only.
+
+## 2026-12-10T14:53:34+08:00 WU-FI-007c5 other collection list URL state and deep link
+
+- **Approach:** ported 008c5/008c6 from the other-payment page (applied-filter snapshot, `nextTableState`, `sortOrderOf`-bound headers, page-size options, replaceUrl, link with modifier-click passthrough). Kept 007c2's seq-keyed editor and dirty confirm; the URL changes only after a switch is accepted. Added `map=1` for the income account panel (guideline: expanded panels in the URL), restored only with map VIEW.
+- **Fixed along the way:** the date header had a hard-coded `nzSortOrder="descend"`, so after sorting by amount both headers looked active; headers now follow the single sort signal (FI-OC-UI-030 asserts it). The page-size selector now uses the shared 10/20/50/100/200 options, matching the URL whitelist.
+- **UX review (10 screenshots `6.4-url-restored-*`, `6.4-collection-open-*`):** no P1/P2. Pre-existing P3 wording: zh-Hant column 「付款對象」 for the payer of a collection; left as is (shared with the 007c2 editor labels, out of scope).
+- **web-design-guidelines:** pass — number is an `<a href>` with a focus-visible ring, the panel button keeps aria-expanded, the URL holds filters, pagination and the panel.
+- **Verification:** page spec 31/31 (red first: TS2341/TS2339), frontend full 190 files / 1612 tests, mock E2E list 4/4 and editor + map 4/4. Backend unchanged, so the backend full suite was not rerun.
+- **Not changed:** a shared list-URL helper for the two near-identical pages — candidate refactor after WU-FI-008c7 settles the payment editor-instance question.
+
+## 2026-12-10T15:02:13+08:00 WU-FI-008c7 other payment editor replaced when another row opens
+
+- **Problem (confirmed):** with one payment open, opening another row kept the same `OtherPaymentEditor` instance (`@if` keeps the view; the editor reads `paymentId` only in `ngOnInit`), so payment 8 never loaded and the screen still showed payment 7 while the URL said `payment=8`. Opening another row or Add also discarded unsaved input without asking.
+- **Red first:** FI-OP-UI-011 (no request for /8), FI-OP-UI-012 ×2 (no confirm), FI-OP-UI-037 (URL changed after refusal) — 4 failed of 25.
+- **Change:** ported 007c2's pattern — `editor` carries a `seq`, rendered through `@for (… ; track seq)` so each open creates a fresh editor; `switchEditor` asks the editor's new `confirmDiscard()` when dirty and changes nothing (state or URL) on refusal. The editor's three inline `window.confirm` calls now share `confirmDiscard()`.
+- **Verification:** page spec 25/25, frontend full 190 files / 1616 tests, production build, mock E2E other payment list + editor 7/7 (new FI-OP-UI-109). Backend unchanged, so the backend full suite was not rerun.
+- **UX:** behaviour-only change (no new text, layout or colour); existing 6.10/6.11 screenshots still represent the screens. The confirm uses the existing `fi.otherPayment.discard` wording in all three languages.
+- **Still open:** a shared list-URL/editor-slot helper for the near-identical other collection and other payment pages (now behaviourally aligned) — low priority, not scheduled.
+
+## 2026-12-10T15:36:10+08:00 WU-FI-006c4 — payment detail unapplied amount and journal
+
+- **Problem:** 6.9 detail had no unapplied amount or journal (006c1 P3); the user had to return to the list to see how much remained for write-off.
+- **Change:** `PurchasePaymentDraftDetail` gains init-only `UnappliedAmount`/`JournalId`, read from `ap_payment_source` only when the payment is Posted (same source as the list; Create/Replace responses stay null). Editor summary shows both, "Not posted"/"—" otherwise; existing i18n keys reused.
+- **Red first:** FI-AP-LIST-004 (property missing), FI-PP-UI-015 (no field) — then green.
+- **Verification:** backend PurchasePayment* 44/44 (real SQL/HTTP), frontend full 190 files / 1617 tests, mock E2E finance-purchase-payment 3/3 (production build) with detail assertions; 6.8-created / 6.9-posted light zh-Hant and dark en re-captured, UX no P1/P2.
+- **Review:** extra query is one indexed lookup per detail read and skipped before Posted; no further change.
+
+## 2026-12-10T15:50:23+08:00 WU-FI-006c5a — write-off edit lines show posting date and purchase invoice
+
+- **Problem:** reopening a saved payment write-off (6.16) showed "—" for "Posted on" and no purchase invoice, because the detail API lines only had payable ID, amount and open amount; the picker had these fields but they were lost after saving.
+- **Change:** `PurchasePaymentSettlementLineDetail` adds `PostingDate` (ap_posted_payable) and `PurchaseInvoiceId` (ap_purchase_source.source_id, inner join on the composite company FK, so no line can drop); frontend maps them into the draft line; E2E mock detail carries them.
+- **Red first:** FI-AP-SETTLE-DRAFT-007 (KeyNotFound on `postingDate`), FI-PSET-UI-016 (row text "#10—100Remove") — then green.
+- **Verification:** backend PurchasePayment* integration 41/41 (real SQL/HTTP), frontend full 190 files / 1617 tests, mock E2E finance-payment-settlement 2/2 (production build) with new edit-row assertions; 6.16-edit light/dark en re-captured and viewed, UX no P1/P2.
+- **Review:** one extra join on the source table's unique key per detail read; no further change. 006c5 split: 6.15 URL state and narrow header wrap go to 006c5b.
+
+## 2026-12-10T16:23:31+08:00 WU-FI-009a3 — supplier statement source owner
+
+- **Risk found in design:** `ar_statement_manifest` was keyed only by company + `partner_id`; MD customer and supplier IDs are independent, so a supplier capture with ID 42 could have been reread by the customer owner for customer 42. Added `partner_kind` (CHECK, index before `partner_id`), every saved read filters on it, and AR/AP actor digests use different domain prefixes. FI-STMT-009/013 test proves both directions return 409. Migration Down deletes supplier captures instead of silently relabelling them.
+- **Duplication avoided:** grant check, field/page validation, base-currency check, paging and actor digest moved from `FiCustomerStatementOwner` to `FiStatementOwnerSupport`; the customer owner keeps its error order and digest bytes (customer statement regression 25/26, only the pre-existing FI_STMT_024 fixture failure).
+- **Not counted as zero:** a Posted PUR invoice GL journal without FI source/payable, a write-off without payment/allocations, or count mismatches reject the whole capture (FI-STMT-010/015). Unapplied payments are never read as AP movements (BR-FI-068).
+- **Red first:** `FiSupplierStatementTests` 6/6 failed on the pending model change (no migration), then 6/6 green; real HTTP 1/1; architecture 2559/2559 after adding `AP.STATEMENT.VIEW` to the expected FI read permissions (FINANCE/MANAGER/VIEWER, same as `AR.STATEMENT.VIEW`).
+- **Left as is:** allocation evidence is read per settlement in 100-row keyset pages, like the customer reader; a single settlement with thousands of lines costs one query per 100 lines (same bound as FI-STMT-023/024). Purchase returns have no FI source yet (BR-FI-022) and will need a `Credit` branch when introduced.
+
+## 2026-12-11T06:32:30+08:00 WU-BI-001a13 AR detail as-of SQL source review
+
+- **Issue found before coding:** `ArApDetailAsOfRules` rejects duplicate allocation IDs. Credit allocations (`ar_credit_allocation`) and collection allocations come from different identity columns, so they could collide in real data. That would fail the read with a 400-class input error. **Change:** report allocation key 2·id (credit) or 2·id+1 (settlement), with a decode helper (ADR-270 §5). **Effect:** IDs stay unique and the kind and FI row ID can be recovered. `FI_RPT_001` asserts both.
+- **Review finding:** the verified set must not shrink with the partner filter. Otherwise a gap for another customer would go unnoticed. All customers are verified first and the filter is applied afterwards. `FI_RPT_004` (missing GL source) relies on this.
+- **Review finding:** the 422 message lists at most 20 source IDs plus a count of the rest, so a badly broken ledger does not produce an unbounded message.
+- **Left as is:** the evidence chain overlaps `FinanceOpenArSource.CaptureAsync`. Extracting a shared reader would change the tested open-AR capture during a reporting slice. It is deferred to the FI module review. Whole-set loads use EF parameter collections, as open AR does. The size bound will be the 10,000-member manifest limit (001a14).
+- **Tests:** red CS0246, then 5/5. The review added the negative-open, credit-total and unlabelled cases, for 8/8. Architecture 2666/2666. FiOpenAr and FiStatement regression: 15/16, and the only failure is the known FI_STMT_024 (receipt fixture trigger).
+
+## WU-BI-001a14 AR detail manifest store and paging (2026-12-11, ADR-271)
+
+- **Review finding:** a continuation deserialised the saved `report_json` twice (once for the ADR-094 re-read and once to echo `IncludeZeroOpen`); with up to 10,000 rows that doubles the JSON cost of every page. **Change:** the re-read callback keeps its result and the echo reuses it. **Effect:** one deserialisation per page; tests unchanged (14/14).
+- **Review finding:** the manifest lookup must not use the token's manifest ID across companies. **Change:** the load filters by ID and the caller's company, so a foreign ID reads as gone, and the actor digest (company-bound) already rejects foreign tokens with 400. Covered by `FI_RPT_009`.
+- **Left as is:** the ADR-098 callbacks are synchronous, so save／load use synchronous EF on one row per request (ADR-271 §6). Making the coordinator async would change 113 tested rule cases; revisit only if profiling shows thread-pool pressure.
+- **Tests:** red CS0246, then 10/14 (four test-side counts were not filtered by company while tests share the table), fixed to 14/14. Architecture 2666/2666 (Finance module DbModel list and scoped service registration updated).
+
+## 2026-12-14T19:17:13+08:00 WU-BI-001a15 AP detail checkpoint (ADR-272)
+
+- **Issue found:** the initial real-SQL fixture inserted an already partly applied payment. `tr_ap_payment_source_origin` rejected it because a Posted payment must begin fully unapplied. **Change:** insert the full unapplied amount, then lower it in the same step as the Posted write-off allocation and payable open amount. **Effect:** the targeted AP as-of test moved from trigger failure to PASS; product trigger remains unchanged.
+- **Review finding:** reusing the supplier statement SQL verifier avoids a second GL/source/settlement implementation and verifies all suppliers before applying the AP report's supplier filter. `ReadAllVerifiedAsync` shares the existing verifier. A known GL key gap now includes its source ID in the error; AP maps the statement error to `FI.AP_DETAIL.SOURCE_INCOMPLETE`. A saved FI base-currency mismatch is checked explicitly before reading so it cannot disappear as an empty report.
+- **Review finding:** AR and AP manifest services are nearly identical except direction, partner field and permission. Keeping the AP service separate makes its binding visible during this checkpoint. Extract a shared coordinator only after the remaining credit source and AP regressions are tested.
+- **Remaining:** BR-FI-022 forbids invoiced stock returns and FI has no Posted purchase credit-note source. AP credit is therefore zero. The credit posting and allocation, plus inactive supplier/history and full table audit assertions, remain before 001a15 can close.
+- **Verification:** `FiArDetailSourceTests` real SQL 20/20; `FiSupplierStatementTests` real SQL 6/6; Architecture 2666/2666; solution Debug build 0 warnings/errors. Backend full 4921/4929; all eight failures are the existing SD currency GROUP BY seven and `FI_STMT_024` receipt-fixture trigger. No new AP regression failure; `main` merge remains gated.
+# WU-FI-003e1 purchase credit allocation preflight (2026-12-14T19:41:42+08:00)
+
+- **Review:** FI owns the eventual credit and Posted payable, so the pure preflight uses only FI snapshots. It does not cross into PUR tables or infer a credit from a stock return. The caller must lock and reread balances in the later posting transaction; this function cannot prevent a race by itself.
+- **Finding:** A line-level failure could otherwise leave a valid subset that a caller might post. `Check` returns an empty allocation plan whenever any header, line or target is invalid, with exact field paths for user feedback. Targets are sorted only after all checks pass.
+- **Additional tests:** Added 1000/1001-line and four-decimal limits, impossible saved balance and DECIMAL(19,4) upper bound. Final focused tests 9/9, Architecture 2675/2675 and Debug solution build zero warnings/errors. Real SQL belongs to WU-FI-003e2/e3; existing backend full-suite eight failures still block merging the feature branch.
+2026-12-15T00:16:12+08:00 WU-FI-003e2 Draft API review checkpoint: company and soft-delete EF filters guard GET/PUT/DELETE after explicit company permission checks; line replacement is one database transaction and revalidates saved payable evidence. Added cross-company, Pending-state, audit, whole-document rejection and unchanged GL/AP assertions. The first overlapping SQL test runs hit transient SQL login 18456 across unrelated tests; isolated sqlcmd SELECT 1 and number-rule tests passed, followed by targeted credit rejection 1/1. Serial class rerun remains the gate. Fault-injection rollback and complete status/permission matrix are still required before closing this unit.
+
+## 2026-12-15T00:47:33+08:00 WU-FI-003e2 concurrency and target validation checkpoint
+
+- Added two real HTTP/SQL scenarios: concurrent clients creating the same Draft input receive distinct reserved numbers, and a stale delete returns 409 without deleting the newer version; inactive suppliers and a non-base-currency payable each reject the entire request with 422. The first targeted tests passed 1/1 each; the Draft regression passed 11/11 and the Debug solution build had zero warnings/errors.
+- Test fixture diagnosis: direct UPDATE of a posted payable currency failed with `Posted FI payable origin is immutable.` This is the intended SQL guard. The fixture now creates the currency-mismatched source and payable at insertion, preserving immutability. No production code or existing assertion was weakened.
+- Review: Draft target validation reads the configured company base currency and approved supplier before allocation checks; version checking occurs under an update lock. Remaining acceptance is 1000 distinct valid payable lines and a response-timeout/read-before-retry scenario. Full backend regression still has the previously recorded SD GROUP BY and FI_STMT_024 failures, so this branch cannot merge to main.
+
+## 2026-12-15T00:37:58+08:00 WU-FI-003e2 Draft acceptance checkpoint
+
+- **Review:** `PurchaseCreditDraftService.CreateAsync` keeps number generation, header and lines in one transaction. A temporary SQL trigger on line insertion proved rollback after the header had been saved: no document, line, number advancement, audit, GL or AP effect; retry obtained sequence 0001. The 500 response carried a traceId without SQL exception text. No product code change was needed.
+- **Supplemental tests:** HTTP cases cover negative amount, 1001 lines, duplicate payable, deleted number reservation, mixed valid/invalid replacement preserving the saved Draft, and Rejected edit followed by delete. The real SQL class passed 14/14; Debug solution build had zero warnings/errors.
+- **Remaining:** concurrency, inactive supplier, foreign-currency target, 1000 distinct valid HTTP lines, stale delete and timeout simulation. Existing full-suite SD GROUP BY seven and `FI_STMT_024` failure continue to block merge to `main`.
+
+## 2026-12-15T05:17:47+08:00 WU-FI-003e3a committed evidence schema review
+
+- **Review:** The new source and allocation entities register with FI only. Composite company keys link the source to its Draft and GL journal and link allocations to FI Posted payables. Unique keys reserve one source per document and journal and one allocation per payable/source. The migration creates empty tables and reversible immutability triggers; no posting route or AP report reader sees Draft rows.
+- **Finding and supplemental test:** The inherited schema test checked catalog names but did not execute a rejection. Added a real SQL test for zero amount and missing company-scoped document/journal references; both return constraint error 547. Decimal columns alone may round excess input precision, so the posting service must reject it before insertion in WU-FI-003e3b. The same unit must exercise valid committed rows, duplicate keys and immutable-trigger refusal; catalog presence is not evidence those writes were tested.
+- **Verification:** Debug solution build had zero warnings/errors, the targeted real-SQL class passed 3/3 and EF reports no pending model changes. The full backend suite passed 4947/4955. The same seven SD currency GROUP BY cases and deferred FI_STMT_024 failed as the prior baseline; none points to the new credit tables. Diagnosis stays with the sprint's later full-suite repair unit, and the branch cannot merge to main.
+
+## 2026-12-15T18:15:36+08:00 WU-FI-003e3b integration host diagnosis checkpoint
+
+- **Reproduction:** `dotnet test --project tests/backend.integration/MyERP.IntegrationTests/MyERP.IntegrationTests.csproj --no-build --filter-method '*FI_AP_CREDIT_018_InactiveSupplierAndForeignCurrencyPayableRejectWholeDraft*' --max-threads 2` completed test database deletion, migration and fixture setup, then stopped making progress after the fixture disabled the supplier and before the POST returned. The same run had 13.3 GiB free physical memory. `sys.dm_exec_requests` showed no active request in `myerp_test`; the test process CPU stopped increasing. The previously passing `FI_AP_CREDIT_029` also failed to finish in an isolated run after fixture setup. Both runs were interrupted; neither is a test PASS or a product failure verdict.
+- **Candidate causes, in order:** (1) request dispatch or authorization waits before opening a SQL request; (2) a managed lock or exhausted thread pool in the in-memory host; (3) a connection-pool wait before SQL registers an active request; (4) an intermittent fixture lifecycle interaction. These remain hypotheses, not conclusions. Next run should use a bounded HTTP cancellation token and focused instrumentation at controller entry, authorization completion and `ValidateTargetsAsync` entry, then capture managed thread stacks if no boundary fires. Inspect SQL sessions and thread-pool counters at the exact stall.
+- **Cleanup and verification:** Removed the previous round's file-writing diagnostics from `TestDatabase` and the credit test class. The committed USD document currency/TWD base-currency check and FI-AP-CREDIT-036 assertion remain in source awaiting a valid green run. Debug solution build passed with zero warnings and errors. No new test result was claimed; do not merge this branch until 018, 029–031, the Draft class and the backend suite can execute and pass.
+
+WU-BI-001a16 first-phase review note: `FiOtherIncomeExpenseSource` currently materializes all company GL keys, Posted journals, journal lines and other documents to verify the bounded date-range sources. This is correct for a small company but can consume excessive memory as accounting history grows. In the second-phase optimization pass, query only relevant source keys/journal IDs and batch large ID sets below SQL Server parameter limits; preserve the full-company evidence check and Snapshot isolation. No performance claim is made from this build-only round.
+
+WU-BI-001a17 first-phase review note: `FiArDetailReportService`, `FiApDetailReportService` and `FiOtherIncomeExpenseReportService` repeat actor check, key derivation, manifest load and problem mapping (about 120 lines each). In the second phase, extract a shared internal FI report manifest coordinator once real SQL acceptance (BI-FIN-021～031) is green. The Other service also re-renders the verified export from decoded rows (ADR-274). A future manifest rule that accepts composite (kind, ID) members would remove that extra pass, but it needs a test update approved under the test rules.
+
+WU-BI-001b first-phase findings (2026-12-18T18:40:02+08:00, ADR-275):
+1. `FI.OTHER_REPORT.VIEW` broke the permission catalog at start-up (prefix not owned by FI). It is renamed to `GL.OTHER_REPORT.VIEW` and the architecture permission lists are extended.
+2. Real AP detail on `myerp` returns 500 `InvalidScale`: posted payables store 8.4000 TWD while TWD has 0 decimal places. Decide one scale policy (round on posting, or report at the stored 4 places) under WU-FI-AP-SCALE.
+3. Real other income／expense returns 422 `MissingCategorySnapshot` for documents posted before the 001a16 migration. Backfill the snapshots under WU-FI-OTHER-SNAPSHOT-BACKFILL.
+4. `SOURCE_INVALID` now logs the rule field errors, so the next diagnosis does not need a debugger. The 500 body is unchanged.
+
+WU-FI-STMT024-FIXTURE (first-phase order 6, 2026-12-18, diagnosing-bugs):
+1. Problem: `FI_STMT_024` failed while setting up test data (`FiStatementStoreTests.cs:88`) with SQL error 51029 "A posted FI collection receipt starts fully unapplied." It never reached the 2,205-line assertions, so the backend full suite was 4958/4959.
+2. Cause: the fixture inserted the receipt with `UnappliedAmount = 0`. The BR-FI-033/034 trigger `tr_ar_collection_receipt_origin` requires a newly posted receipt to have unapplied = amount, and only allows unapplied to go down later. The product rule is correct; the test data was wrong.
+3. Change: the fixture inserts the receipt fully unapplied (2,205.0000), adds the settlement and the 2,205 allocations, and then reduces unapplied to 0 in the same save. This matches the real posting order. No assertion was changed or removed.
+4. Effect: FI_STMT_024 targeted run 1/1 passes. Backend full suite is 4959/4959. The deferred FI-STMT-024 entry is cleared.

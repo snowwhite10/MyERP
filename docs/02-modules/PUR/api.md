@@ -1,5 +1,51 @@
 # PUR API
 
+WU-P0-CSV-CELL（2026-12-03T11:52:45+08:00）：`GET /api/v1/pur/invoices/export` 的路由、授權、回應標頭和 CSV 契約維持既有設計；BOM／CRLF 寫入交由 Shared `CsvExportWriter`。
+
+WU-PUR-INV-UX-P3（2026-11-29T13:09:56+08:00）：`GET /api/v1/pur/invoices` 每列與 `GET /api/v1/pur/invoices/{id}`（含 `/{id}/edit`）新增 `purchaseOrderDocumentNo`、`supplierCode`、`supplierName`（皆可為 null）。採購單號取自已保存採購單（含軟刪）；供應商代碼／名稱經 MD `ISupplierSelectionOptions.SavedAsync` 每頁一次批次讀取（目前公司、未刪、含停用；已刪或不存在為 null，畫面退回 `#ID`）。其餘欄位、權限與錯誤不變；CSV 匯出欄位不變。
+
+WU-PUR-008c2a（2026-11-29T12:01:11+08:00，ADR-236）：介面 4.20／4.21 發票表單選項，三者皆須**全公司範圍**的 `PUR.INVOICE.CREATE` 或 `PUR.INVOICE.EDIT`（`/{id}/edit` 只認 EDIT；不需 VIEW、ORDER／RECEIPT.VIEW、MD.VIEW），較窄範圍或他公司 403 `COMMON.PERMISSION.DENIED`。`GET /api/v1/pur/invoices/order-options?keyword&page&pageSize`：目前公司未刪、`Approved`、有單號且至少一個已過帳收貨行「已收 − 已退 − 待退 − 已開票 − 比對預留 > 0」的採購單，業務日降冪、ID 降冪固定排序（帶 `sort` 400）；回 PagedResult `{id,documentNo,businessDate,supplierId,supplierCode,supplierName,currency,invoiceableLineCount}`。`GET /order-options/{purchaseOrderId}/lines`：回 `{order:{同上},lines:[{receiptId,receiptDocumentNo,receiptDate,receiptLineId,receiptLineNumber,purchaseOrderLineId,orderLineNumber,materialId,materialCode,materialName,unitPrice,taxRatePercent,receivedQuantity,postedReturned,pendingReturnReserved,postedInvoiced,matchedReserved,invoiceableQuantity}]}`，含可開票 0 的行（修訂用），收貨日→收貨 ID→行號排序、上限 1000；`unitPrice`／`taxRatePercent` 為訂單保存價稅（MATCH 基準）；無已過帳收貨回空陣列；非 Approved／不存在／他公司／已刪 422 `PUR.INVOICE.INVALID_SOURCE_IDENTITY`；ID ≤ 0 400。`GET /api/v1/pur/invoices/{id}/edit`：與 `GET /{id}` 相同回應（任何狀態；PUT 仍只收 Draft／Rejected），不存在／已刪／他公司 404 `PUR.INVOICE.NOT_FOUND`。數值僅供參考，保存、MATCH、POST 仍鎖內重驗。
+
+WU-PUR-007e7a（2026-11-29T07:48:21+08:00，ADR-233）：收貨／退貨列表與詳情新增可為 null 的顯示欄位（既有欄位不變），只需原 VIEW（GET /{id}/edit 只需 EDIT），不需 MD.VIEW；代碼·名稱經 MD Contracts 取已保存引用（目前公司、未刪、含停用），軟刪或不存在回 null（前端退回 #ID）。`GET /api/v1/pur/purchase-receipts` 每列加 `supplierCode,supplierName`；`GET /purchase-receipts/{id}`、`/{id}/edit` 加 `purchaseOrderNo,supplierCode,supplierName`，行加 `purchaseOrderLineNumber,materialCode,materialName,warehouseCode,warehouseName`（採購單號／行號取 PUR 自身資料，採購單後來軟刪仍顯示）。`GET /api/v1/pur/purchase-returns` 每列加 `supplierCode,supplierName`（採購單供應商）；`GET /purchase-returns/{id}`、`/{id}/edit` 加 `supplierCode,supplierName`，行加 `materialCode,materialName,warehouseCode,warehouseName`。POST／PUT 回應這些欄位為 null（表單已有選項名稱，儲存後導回詳情重讀）；CSV 欄位不變。每頁一次供應商查詢、每份詳情一次供應商＋一次物料／倉庫查詢，無 N+1。
+
+WU-PUR-007e5a（2026-11-29T06:34:54+08:00，ADR-231）：介面 4.17／4.18 退貨表單選項，三者皆 `RequireAnyPermission(PUR.RETURN.CREATE, PUR.RETURN.EDIT)`（不需 ORDER／RECEIPT.VIEW、MD.VIEW），他公司 403。`GET /api/v1/pur/purchase-returns/order-options?keyword&page&pageSize`：目前公司未刪、有單號且至少一個已過帳收貨行「已收 − 已退 − 待退 > 0」的採購單（不限採購單狀態，同草稿保存），業務日降冪、ID 降冪固定排序（帶 `sort` 400）；回 PagedResult `{id,documentNo,businessDate,supplierId,supplierCode,supplierName,currency,returnableLineCount}`。`GET /order-options/{purchaseOrderId}/lines`：回 `{order:{同上},lines:[{receiptId,receiptDocumentNo,receiptDate,receiptLineId,receiptLineNumber,materialId,materialCode,materialName,trackingMode,warehouseId,warehouseCode,warehouseName,receivedQuantity,postedReturned,pendingReturnReserved,invoicedOrMatched,returnableQuantity,uninvoicedReturnable,unitCost,tracking:[{seqNo,lotNo,serialNo,quantity}]}]}`，含可退 0 的行（修訂用），收貨日→收貨 ID→行號排序、上限 1000；`returnableQuantity` 為草稿上限，`uninvoicedReturnable` 另扣已開票＋比對預留（送審上限，最低 0）；`unitCost` 為收貨本位幣單位成本（過帳改用原入庫成本）；無已過帳收貨回空陣列；不存在／他公司／已刪 422 `PUR.RETURN.INVALID_SOURCE`；ID ≤ 0 400。`GET /warehouse-options?keyword&page&pageSize&sort=code`：啟用倉庫（其他 sort 400）。007c3 的 `source-lines` 保留不變。數值僅供參考，保存與送審仍鎖內重驗。
+
+WU-PUR-007e3a（2026-11-29T01:41:13+08:00，ADR-229）：介面 4.5／4.6 收貨表單選項，三者皆 `RequireAnyPermission(PUR.RECEIPT.CREATE, PUR.RECEIPT.EDIT)`（不需 ORDER.VIEW／MD.VIEW），他公司 403。`GET /api/v1/pur/purchase-receipts/order-options?keyword&page&pageSize`：目前公司未刪、Approved、有單號且至少一行「核准量 − 已入庫 − 待審預留 > 0」的採購單，業務日降冪、ID 降冪固定排序（帶 `sort` 400），keyword 比對採購單號；回 PagedResult `{id,documentNo,businessDate,supplierId,supplierCode,supplierName,currency,receivableLineCount}`（供應商取 MD 已保存引用，停用仍顯示）。`GET /order-options/{purchaseOrderId}/lines`：回 `{order:{同上},lines:[{id,lineNo,materialId,materialCode,materialName,trackingMode(None／Lot／Serial),orderedQuantity,postedReceived,pendingReserved,availableQuantity,unitCost}]}`，含可收量 0 的行（供修訂表單顯示已保存行）；`unitCost` 為保存時採用的本位幣未稅單位成本（與草稿共用 `PurchaseReceiptCost`），缺成本為 null（保存仍 422 COST_UNAVAILABLE）；不存在／他公司／已刪／非 Approved 422 `PUR.RECEIPT.INVALID_SOURCE`；ID ≤ 0 400。`GET /warehouse-options?keyword&page&pageSize&sort=code`：啟用倉庫（代碼排序，其他 sort 400）。數值僅供參考，保存與送審仍鎖內重驗。
+
+WU-PUR-007c5（2026-11-28T21:34:33+08:00，ADR-226）：`GET /api/v1/pur/purchase-returns`（PUR.RETURN.VIEW 範圍）篩選 `keyword`（退貨或採購單號）、`from`／`to`、`purchaseOrderId`、`status`（Draft／PendingApproval／Rejected／Posted），單一排序 `documentNo`／`businessDate`（預設 `-businessDate`，ID 決勝）、分頁；回 `{id,documentNo,businessDate,purchaseOrderId,purchaseOrderDocumentNo,supplierId,currency,status,lineCount,totalQuantity,returnAmount,amountEstimated,version}`，`returnAmount` 為本位幣 Σ 逐行 round(量×成本,4)，Posted 用原入庫成本，否則用收貨單位成本且 `amountEstimated=true`。`GET /export`（PUR.RETURN.EXPORT∩VIEW）同篩選與排序、忽略分頁，每保存行一列（退貨單號、日期、狀態、採購單號、供應商、行號、收貨單號、收貨行號、物料、倉庫、數量、本位幣單位成本、金額、成本來源），UTF-8 BOM、CRLF、三語、公式防護，`X-Export-Row-Count`，檔名 purchase-returns.csv；超過 10000 行 422 `PUR.RETURN.EXPORT_LIMIT` 不輸出；不合法篩選 400。批序號不匯出。
+
+WU-PUR-007c4（2026-11-28T21:12:59+08:00，ADR-225）：`POST /api/v1/pur/purchase-returns/{id}/submit`（PUR.RETURN.SUBMIT，body `{version}`，200 `{id,documentNo,status,version,approval}`）。鎖內重驗後把本單量加到收貨行待審預留並送 SYS；零步驟直接過帳回 `Posted`。SYS 最終核准經 INV `PostPurchaseReturnAsync` 出庫並把原入庫單位成本寫入各行 `originalUnitCost`，預留轉已退；駁回釋回本單預留、狀態 Rejected（可 PUT 修訂回 Draft）。錯誤：舊版 409；非 Draft 422 NOT_SUBMITTABLE；422 INVALID_SOURCE／QUANTITY_EXCEEDED（`receiptLines`）／INVOICED_QUANTITY_EXCEEDED（`receiptLines[{receiptLineId,requested,returnable,invoicedOrMatched}]`）／TRACKING_REQUIRED，皆含 `lineNo`／`lineNos`；範圍外 404；決定時狀態已變 409 APPROVAL_STATE_CHANGED；INV 重放 409 POSTING_CONFLICT；INV 庫存／批序號拒絕原碼 422 並整筆回滾。
+WU-PUR-007c3（2026-11-28T20:32:39+08:00，ADR-224）：新增 `PurchaseReturnsController`（Swagger `/api/v1/pur/purchase-returns`）。`GET /source-lines?purchaseOrderId=`（PUR.RETURN.CREATE 或 EDIT；缺參數 400）列出該採購單 Posted 收貨行中可退量 > 0 者（≤ 1000，按收貨日、收貨、行號）：`{receiptId,receiptDocumentNo,receiptDate,receiptLineId,receiptLineNumber,materialId,warehouseId,receivedQuantity,postedReturned,pendingReturnReserved,returnableQuantity,unitCost,tracking[]}`，僅供參考，保存時鎖內重驗。`POST`（PUR.RETURN.CREATE，201）body `{purchaseOrderId,businessDate,lines:[{lineNumber,receiptLineId,quantity,warehouseId?,tracking?:[{lotNo|serialNo,quantity}]}]}`；`GET /{id}`（VIEW）、`GET /{id}/edit`（EDIT）、`PUT /{id}?version=`（EDIT，Draft／Rejected→Draft，採購單不可改）、`DELETE /{id}?version=`（DELETE，只軟刪 Draft，204）。回應 `{id,documentNo,status,version,purchaseOrderId,purchaseOrderNo,supplierId,currency,businessDate,lines:[{id,lineNumber,receiptId,receiptDocumentNo,receiptLineId,receiptLineNumber,originalMovementId,materialId,warehouseId,locationId,quantity,receiptUnitCost,originalUnitCost(null 至過帳),returnableQuantity,tracking[]}]}`。422（`extensions.lineNo/lineNos`）：INVALID_HEADER、INVALID_LINES、INVALID_SOURCE、QUANTITY_EXCEEDED（另附 `receiptLines[{receiptLineId,requested,returnable}]`）、SOURCE_EVIDENCE_MISSING、TRACKING_NOT_FROM_RECEIPT、SOURCE_LOCKED、STATUS_NOT_EDITABLE、NOT_DELETABLE；批序號格式 400 `lines[i].tracking[j].*`；範圍外／他公司／已刪 404 `PUR.RETURN.NOT_FOUND`；舊版 409。草稿不預留、不寫 INV。SUBMIT 屬 007c4，LIST／CSV 屬 007c5。
+WU-PUR-007a10（2026-11-28T16:53:25+08:00，ADR-222）：新增 `GET /api/v1/pur/purchase-receipts`（PUR.RECEIPT.VIEW 資料範圍；`keyword` 收貨或採購單號、`from`／`to`、`purchaseOrderId`、`status` Draft／PendingApproval／Rejected／Posted、`sort` documentNo／businessDate 擇一，預設 -businessDate、ID 決勝；回 PagedResult `{id,documentNo,businessDate,purchaseOrderId,purchaseOrderDocumentNo,supplierId,status,currency,lineCount,totalQuantity,version}`，不含舊發票專用來源列與軟刪單據）；`GET /export`（PUR.RECEIPT.EXPORT 且再驗 VIEW，範圍交集；篩選／排序同列表、忽略分頁；每保存行一列：收貨單號、業務日期、狀態（三語）、採購單號、供應商 ID、採購幣別、行號、物料 ID、收貨數量、倉庫 ID、本位幣單位成本、已入庫數量；BOM＋CRLF、公式防護、`X-Export-Row-Count`、`filename="purchase-receipts.csv"`；超過 10000 行 422 `PUR.RECEIPT.EXPORT_LIMIT` 且不輸出）；`DELETE /{id}?version=`（PUR.RECEIPT.DELETE，204，只軟刪 Draft；舊版／0 版 409、PendingApproval／Rejected／Posted 422 `PUR.RECEIPT.NOT_DELETABLE`、範圍外／他公司／已刪 404；單號、行、批序號與 SYS 歷史保留）。
+WU-PUR-007b2（2026-11-28T16:28:11+08:00，ADR-221）：路由不變。`POST`／`PUT /api/v1/pur/purchase-receipts` 行可帶 `tracking:[{lotNo|serialNo,quantity,manufactureDate?,expiryDate?}]`（≤ 1000 筆；批號或序號擇一、去頭尾空白、批號 ≤ 50／序號 ≤ 100 字、序號量 1、日期只限批號且有效期限 ≥ 生產日期、行內不混用不重複、合計 ≤ 行量；格式錯 400 欄位路徑 `lines[i].tracking[j].*`）；PUT 整組替換。READ 每行回 `tracking:[{seqNo,lotNo,serialNo,quantity,manufactureDate,expiryDate}]`。新增 422（`extensions.lineNo`）：`PUR.RECEIPT.TRACKING_MODE_MISMATCH`（與 MD 物料追蹤方式不符、序號物料非整數量）、`PUR.RECEIPT.SERIAL_DUPLICATE`（同物料同序號跨行）、SUBMIT 時 `PUR.RECEIPT.TRACKING_REQUIRED`（追蹤物料擷取合計 ≠ 行量，整筆回滾）。過帳把擷取傳給 INV；INV 拒絕（例如序號已存在）整筆回滾。
+
+WU-PUR-007b1（2026-11-28T16:04:47+08:00，ADR-220）：路由不變。`POST /api/v1/pur/purchase-receipts/{id}/submit` 在無有效審批流程（SYS 零步驟）時同交易入庫，回 `status: "Posted"`、`approval.status: Approved`；移除 422 APPROVAL_FLOW_REQUIRED。SYS 核准 `PUR.RECEIPT` 實例即入庫並設 Posted，移除 422 POSTING_NOT_AVAILABLE。新增錯誤：409 `PUR.RECEIPT.POSTING_CONFLICT`（INV 已有本收貨入庫）、INV 透傳 422（例如 `INV.TRACKING.REQUIRED`，批序號擷取留 007b2）。
+WU-PUR-007a9（2026-11-28T15:43:06+08:00，ADR-219）：新增 `POST /api/v1/pur/purchase-receipts/{id}/submit`（PUR.RECEIPT.SUBMIT，body `{version}`），回應 `{id,documentNo,status,version,approval}`。範圍外／他公司 404 `PUR.RECEIPT.NOT_FOUND`；舊版 409；422 代碼：NOT_SUBMITTABLE、QUANTITY_EXCEEDED、INVALID_SOURCE、APPROVAL_FLOW_REQUIRED（無有效審批流程，007b 前）。SYS 決策處理器 `PUR.RECEIPT`：駁回釋回、最終核准於 007b 前回 422 POSTING_NOT_AVAILABLE、重複決定 409 APPROVAL_STATE_CHANGED。
+WU-PUR-007a8（2026-11-28T15:19:42+08:00，ADR-218）：新增 `PurchaseReceiptsController`（Swagger `/api/v1/pur/purchase-receipts`）。`POST`（PUR.RECEIPT.CREATE，201）以 `{purchaseOrderId,businessDate,lines:[{lineNumber,purchaseOrderLineId,quantity,warehouseId}]}` 建 Draft；`GET /{id}`（PUR.RECEIPT.VIEW）與 `GET /{id}/edit`（PUR.RECEIPT.EDIT）各按該動作 SYS 資料範圍讀取，範圍外／他公司／舊發票專用來源列 404 `PUR.RECEIPT.NOT_FOUND`；`PUT /{id}?version=`（PUR.RECEIPT.EDIT）整組替換 Draft／Rejected 行，舊版 409。回應 `{id,documentNo,status,version,purchaseOrderId,supplierId,currency,businessDate,lines:[{id,lineNumber,purchaseOrderLineId,materialId,quantity,warehouseId,unitCost}]}`。422 代碼：INVALID_SOURCE、QUANTITY_EXCEEDED、COST_UNAVAILABLE、SOURCE_LOCKED、STATUS_NOT_EDITABLE、INVALID_LINES／INVALID_HEADER。LIST、CSV、DELETE、SUBMIT 未交付。
+
+WU-PUR-007a7（2026-11-28T13:01:04+08:00，ADR-218）只交付收貨草稿資料庫基礎，沒有新增路由或 Swagger；`/api/v1/pur/purchase-receipts` 的 CREATE／EDIT／READ 留 007a8，SUBMIT 留 007a9。前端 4.4～4.6 留 007e。
+
+WU-PUR-008b6（2026-11-27T05:30:01+08:00）：`GET /api/v1/pur/invoices/{id}` 新增 `postedAt`、`fiPurchaseSourceId`、`fiPayableId`、`fiJournalId`（只在 Posted 有值，其餘 null），供 4.19 明細顯示財務參照。
+
+WU-PUR-008b4（2026-11-27T04:36:46+08:00，ADR-208）：`POST /api/v1/pur/invoices/{id}/post?version=N`（`PUR.INVOICE.POST`，僅全公司資料範圍；無 body）。200 回 `{id, version, status:"Posted", replayed, fiPurchaseSourceId, fiPayableId, fiJournalId, postedAt}`；首次過帳 `replayed=false`、版本＝N+1；已 Posted 時以 N（過帳版本）或 N+1 重送回同一結果且 `replayed=true`。錯誤：400 版本／ID 非正數；401；403 無權限或範圍不足；404 `PUR.INVOICE.NOT_FOUND`（他公司、不存在、已刪）或 FI `SOURCE_NOT_FOUND`；409 舊版本、`PUR.INVOICE.DRAFT_LOCK_UNAVAILABLE`、FI `SOURCE_MISMATCH`／`SOURCE_CONFLICT`／`LOCK_TIMEOUT`；422 `PUR.INVOICE.INVALID_POST_STATUS`、`RATE_SNAPSHOT_MISSING`、`BASE_CURRENCY_NOT_SET`／`BASE_CURRENCY_CHANGED`、`INVALID_POSTING_SNAPSHOT`、`INVALID_POSTING_DIFFERENCE`、`INVALID_SOURCE_IDENTITY`、FI `MAPPING_MISSING`／`ACCOUNT_INVALID`（`journalLineNo`）／`INVALID_AMOUNTS`（`lineNo`）；500 `PUR.INVOICE.FI_RECEIPT_MISMATCH`、`PUR.INVOICE.FI_POSTING_FAILED` 或 FI 故障碼。任何錯誤都不保存。Swagger 摘要與狀態碼見 `PurchaseInvoicesController.Post`。
+
+WU-PUR-008c3c1（2026-11-26T23:22:11+08:00，ADR-202）：`GET /api/v1/pur/invoices/export`（`PUR.INVOICE.EXPORT`，僅全公司資料範圍）。參數同列表（`keyword`、`from`／`to`、`status`、`supplierId`、`purchaseOrderId`、`sort`；`page`／`pageSize` 只驗證、不分頁）。200 `text/csv; charset=utf-8`、`Content-Disposition: attachment; filename="purchase-invoices.csv"`、`Content-Language`（zh-Hant／zh-Hans／en，取自 `Accept-Language`，未知回 zh-Hant）、`X-Export-Row-Count`。內容為 UTF-8 BOM＋CRLF，欄位：供應商發票號、發票日期、狀態（三語）、供應商 ID、採購單 ID、幣別、行號、收貨行 ID、數量、單價、稅率(%)、未稅、稅額、含稅。400 參數非法；403 缺 EXPORT 或範圍較窄；422 `PUR.INVOICE.EXPORT_LIMIT`（超過 10,000 行，未輸出任何內容）。
+
+WU-PUR-008c3a（2026-11-26T22:48:06+08:00）：`GET /api/v1/pur/invoices/{id}` 的 `lines[]` 新增 `differences[]`（`{kind,baseline,invoice,difference}`，kind 為 UNIT_PRICE／TAX_RATE／NET／TAX／GROSS，四／六位 decimal）。只在 `status=Disputed` 時以保存的訂單單價／稅率即時計算（不鎖、不寫）；其他狀態為 `[]`。來源已失效或金額無效時亦回 `[]`，RESOLVE 仍在交易鎖內重算並回 422。前端 RESOLVE 表單（008c3b）只為 differences 非空的行要求決定，與 `PUR.INVOICE.INVALID_RESOLUTION` 規則一致。
+
+WU-PUR-008a55 已公開 `GET /api/v1/pur/invoices` 與 `GET /api/v1/pur/invoices/{id}`（`PUR.INVOICE.VIEW`，僅全公司資料範圍，較窄授權 403）。列表參數：`page`、`pageSize`（1～200）、`keyword`（供應商發票號包含）、`from`／`to`（業務日）、`status`（Draft／Matched／Disputed／Rejected／Posted）、`supplierId`、`purchaseOrderId`、`sort`（單一欄：`businessDate` 預設降冪、`supplierInvoiceNumber`、`totalGross`，同值以 ID 同向排序）。回 `PagedResult<{id,supplierId,purchaseOrderId,supplierInvoiceNumber,businessDate,currency,status,totalNet,totalTax,totalGross,lineCount,version}>`。明細回表頭（含 `createdAt`／`createdBy`／`updatedAt`／`version`）、`lines[{id,lineNo,receiptLineId,quantity,unitPrice,taxRatePercent,net,tax,gross}]` 與 `resolutions[{id,invoiceVersion,lineNo,action,reason,netDifference,taxDifference,grossDifference,decidedBy,decidedAt}]`（按決定時版本、行號排序）。`status` 以字串輸出。參數非法 400；不存在、已軟刪或他公司 404。來源名稱／可開票量與 FI 應付狀態待 008c／008b 補。
+
+WU-PUR-008a54 已公開 `POST /api/v1/pur/invoices/{id}/resolve?version=N`（`PUR.INVOICE.RESOLVE`，僅全公司資料範圍；ADR-201）。body `{lines:[{lineNo,action,reason}]}`：每個有價稅差異的行恰一筆 `Accept`／`Reject`，原因去空白後 1～500 字。服務在與 MATCH 相同的 Serializable 交易及供應商應用鎖內重驗來源身份與訂單價稅、重算差異；全部接受回 `Matched` 並在排除本單預留後重驗餘量（不足 422 `PUR.INVOICE.INSUFFICIENT_RECEIPT_QUANTITY`），任一拒絕回 `Draft` 並精確釋回本單預留；同交易寫入 `pur_purchase_invoice_resolution`。200 回 `{id,version,status,decisions}`。版本 0 或空 lines 回 400，缺權 403，不存在 404，舊版本 409，非 Disputed 回 `PUR.INVOICE.INVALID_RESOLVE_STATUS` 422，決定不完整／多餘行／空原因回 `PUR.INVOICE.INVALID_RESOLUTION` 422。
+
+WU-PUR-008a53 已公開 `POST /api/v1/pur/invoices/{id}/match?version=N`（`PUR.INVOICE.MATCH`，僅全公司資料範圍；空 body）。服務在 Serializable 交易及同一公司／供應商應用鎖內重讀已保存發票、Approved 訂單、Posted 收貨及保存價稅，執行 BR-PUR-037e，並把請求量加到收貨行 `matched_reserved`。200 回 `{id,version,status,amount}`，`status` 為 `Matched`（零差異）或 `Disputed`（有價稅差異，同樣預留）；版本 0 回 400，不存在或他公司 ID 回 404，舊版本回 409，鎖逾時回 `PUR.INVOICE.DRAFT_LOCK_UNAVAILABLE` 409，餘量不足回 `PUR.INVOICE.INSUFFICIENT_RECEIPT_QUANTITY` 422（不預留），來源失效回 422。POST／GET 仍未實作。
+
+WU-PUR-008a51 已公開 `POST /api/v1/pur/invoices`（`PUR.INVOICE.CREATE`，201 + Location + `{id,version}`）與 `PUT /api/v1/pur/invoices/{id}?version=N`（`PUR.INVOICE.EDIT`，200 + `{id,version}`），Swagger 標籤 `PUR - Invoices`。body 為 `PurchaseInvoiceDraftInput`，不收公司／狀態／FI ID；公司取自授權上下文。兩者僅接受全公司資料範圍，較窄授權回 403；其他公司或不存在的 EDIT ID 回 404，舊版本與重複供應商號碼回 409，失效來源回 422。完整來源在 Serializable 交易及供應商應用鎖內組裝，並同交易寫入表頭、明細、永久號碼持有列。沒有新增 GET；來源讀取頁面及三語 UI 留 008c。此路由尚欠 008a51 的完整真實 HTTP 邊界與後端全量驗收；已知定向真實 HTTP 1/1，最近 SQL 記憶體守衛 DEFER。
+
+WU-PUR-008a48 收緊內部 Draft 保存服務的建立／修訂參數與快照身份檢查；無效請求不建立 SQL session。此切片沒有新增 HTTP 端點或 Swagger；HTTP 驗收仍留 008a／008c。
+
+WU-PUR-008a49 將 Draft session 的交易應用鎖超時 SQL 51001 轉成 `PUR.INVOICE.DRAFT_LOCK_UNAVAILABLE` 409，先回滾交易。尚無公開 CREATE／EDIT 路由；Swagger、權限與真實 HTTP 錯誤驗收留 008a51。
+WU-PUR-008a49b 提供 `PurchaseInvoiceDraftHttpIntent.Create/Edit` 離線請求邊界，將服務端公司、路由發票 ID／期望版本與已驗證 Draft 內容組成單一命令。尚無公開路由；008a51 接入控制器時須由目前公司授權上下文供給公司 ID，不接受 body 指定公司。
+
 WU-PUR-008a46 註冊內部 `IPurchaseInvoiceDraftSourceReader`，在現行 Draft SQL 交易讀同模組來源；不新增公開端點或 Swagger。採購單、收貨及發票 HTTP 仍由後續產品單元處理。
 
 WU-PUR-008a44 提供 Draft SQL 交易 session 殼層，尚無 CREATE／EDIT HTTP 端點、Swagger 或權限接線；讀取器與端點留 008a。
@@ -18,21 +64,21 @@ WU-PUR-008a33 已提供 Draft 表頭及行的離線寫入值計畫；CREATE／ED
 
 ### WU-PUR-008d 三單比對 API 與 FI 契約（尚未實作）
 
-基址 `/api/v1/pur/purchase-invoices`，Swagger 標籤 `PUR - Purchase Invoices`。所有寫入要帶目前版本；只接受來源 ID、供應商發票號、發票業務日、行數量與原幣價稅值，不接受公司、狀態、FI ID、訂單基準或差額。服務按保存的採購單／收貨與公開 FI 契約重新驗算。
+本節原為後續完整發票流程設計；Draft CREATE／EDIT 實際基址現為 `/api/v1/pur/invoices`，Swagger 標籤 `PUR - Invoices`。下表的 GET、POST、DELETE 及較豐富回應仍是待實作契約（MATCH 由 008a53、RESOLVE 由 008a54 實作，見文首），不能視為現有端點。寫入只接受來源 ID、供應商發票號、發票業務日、行數量與原幣價稅值，不接受公司、狀態、FI ID、訂單基準或差額。服務按保存的採購單／收貨與公開 FI 契約重新驗算。
 
-CREATE／EDIT 的供應商發票號先套 BR-PUR-036a；號碼欄位非法回 400，同公司／供應商正規化鍵重複（包括已軟刪）回 409。此 API 行為待 008a 實作及真實 SQL 驗收。
-008a13 的 BR-PUR-036b 可供交易內重複判定，但不可代替 SQL 唯一約束；目前尚無發票 HTTP 實作。
+CREATE／EDIT 的供應商發票號先套 BR-PUR-036a；號碼欄位非法回 400，同公司／供應商正規化鍵重複（包括已軟刪）回 409。現有端點已接入持有列唯一約束，完整 HTTP 邊界及競態仍待 008a51／52 驗收。
+008a13 的 BR-PUR-036b 可供交易內重複判定，但不可代替 SQL 唯一約束；現有 Draft HTTP 已接入兩者。
 008a30 的改號離線計畫要求先停用舊活動鍵，再啟用本張歷史鍵或插入新活動鍵；交易內更新表頭及持有列仍待 008a。只把永久號碼索引的 2601／2627 衝突轉為 `PUR.INVOICE.NUMBER_EXISTS` 409，不將其他 SQL 唯一衝突誤報成重號。
-008a31 已將新建及修訂的已驗 Draft 保存意圖接到持有列離線寫入計畫；HTTP 端點尚未使用，008a 必須在同一 SQL 交易內讀完整持有列、執行計畫及更新發票表頭。
+008a31 已將新建及修訂的已驗 Draft 保存意圖接到持有列離線寫入計畫；008a51 的 HTTP 保存服務在同一 SQL 交易內讀完整持有列、執行計畫及更新發票表頭，競態驗收留 008a52。
 
 | Method | Path | Body／回應 | 權限 |
 |---|---|---|---|
-| GET | `/`, `/{id}` | 按單號／供應商／日期／狀態穩定分頁；保存行、來源、差異決定、FI 狀態 | `PUR.INVOICE.VIEW` |
-| GET | `/source-options`, `/{id}/edit` | CREATE／EDIT 動作範圍內 Approved 訂單及 Posted 收貨可開票量、保存草稿 | `PUR.INVOICE.CREATE` 或 `PUR.INVOICE.EDIT` |
+| GET | `/`, `/{id}` | 按單號／供應商／日期／狀態穩定分頁；保存行、來源、差異決定、FI 狀態（008a55 已實作列表／明細／決定歷史，見文首） | `PUR.INVOICE.VIEW` |
+| GET | `/order-options`, `/order-options/{purchaseOrderId}/lines`, `/{id}/edit` | 全公司 CREATE／EDIT：Approved 訂單及 Posted 收貨可開票量、保存草稿（008c2a 已實作，見文首；原 `/source-options` 草案改名） | `PUR.INVOICE.CREATE` 或 `PUR.INVOICE.EDIT` |
 | POST | `/` | 建 Draft；201 回 ID、單號、版本及行數 | `PUR.INVOICE.CREATE` |
 | PUT | `/{id}?version=` | 整組修訂 Draft／Rejected，200 回保存內容 | `PUR.INVOICE.EDIT` |
 | POST | `/{id}/match` | `{version}`；200 回 Matched／Disputed、各行比較和版本；整單預留 | `PUR.INVOICE.MATCH` |
-| POST | `/{id}/resolutions` | `{version,lineId,decision,reason}`；200 回差異決定與狀態／版本 | `PUR.INVOICE.RESOLVE` |
+| POST | `/{id}/resolve?version=` | `{lines:[{lineNo,action,reason}]}` 整單一次決定（ADR-201 取代原 `/resolutions` 逐行草案）；200 回狀態／版本／決定 | `PUR.INVOICE.RESOLVE` |
 | POST | `/{id}/post` | `{version}`；200 回 Posted、FI 應付 ID 與版本 | `PUR.INVOICE.POST` |
 | DELETE | `/{id}?version=` | 軟刪 Draft／Rejected；204 | `PUR.INVOICE.DELETE` |
 
@@ -41,6 +87,8 @@ MATCH 無差異回 Matched，仍須呼叫 POST；Disputed 各行接受後轉 Mat
 ### WU-PUR-007d 收貨／退貨 API 設計（端點尚未實作）
 
 基址 `/api/v1/pur/purchase-receipts`、`/api/v1/pur/purchase-returns`，Swagger 標籤 `PUR - Purchase Receipts`／`PUR - Purchase Returns`。兩者各有 VIEW／CREATE／EDIT／DELETE／SUBMIT 權限；LIST、詳情與編輯專用上下文分別套 SYS 動作資料範圍。只讀查詢支援 `keyword,from,to,purchaseOrderId,status,page,pageSize,sort` 白名單穩定分頁。另有 VIEW + EXPORT 的安全 CSV；已保存單據重新讀取後列印。無 VIEW 的 CREATE／EDIT 用戶由該動作權限的專用來源選項及 EDIT 詳情取得必要資料。
+
+WU-PUR-006e3（2026-11-28T08:33:59+08:00）：`GET /api/v1/pur/purchase-orders/export`，要求 `PUR.ORDER.EXPORT` 且再驗 `PUR.ORDER.VIEW`，結果取兩個動作資料範圍交集。篩選／排序與列表一致，`page`／`pageSize` 驗證但匯出全部；每個保存行一列，同單按行號。`200 text/csv; charset=utf-8`、`Content-Disposition: attachment; filename="purchase-orders.csv"`、`Content-Language`、`X-Export-Row-Count`。內容為 BOM＋CRLF、三語表頭與狀態、ISO 日期、invariant 數字、RFC 4180 引號與公式前導轉義；0 行只有表頭。超過 10000 行在輸出前回 422 `PUR.ORDER.EXPORT_LIMIT`；非法參數 400、缺任一權限 403。列印由前端每次重新請求 `GET /{id}`，沿原 VIEW／公司／資料範圍及 SYS 歷史契約，無列印寫入端點。
 
 | Method | Path（相對各基址） | Body／回應 | 權限 |
 |---|---|---|---|
@@ -59,22 +107,24 @@ WU-PUR-007a4 的 `PurchaseReceiptApprovalPlan` 是最終核准離線計畫；SYS
 
 WU-PUR-007a6 的 `PurchaseReceiptReservationAssembly.ForSubmit/ForReject` 只以請求公司／收貨單 ID 及呼叫端提供的保存快照組裝轉移計畫；SUBMIT／SYS 駁回端點必須在固定鎖序內取得權威行、本單預留及版本，重新組裝並同交易比對原值後提交。此離線切片沒有 HTTP 端點或權限驗收。
 
-### WU-PUR-006d 採購單 API 設計（以下端點尚未實作）
+### WU-PUR-006d 採購單 API 設計（006e1 列表、006e2 詳情；匯出與畫面待 006e3～e4）
 
 基址 `/api/v1/pur/purchase-orders`，Swagger 標籤 `PUR - Purchase Orders`。每個端點先驗目前公司、獨立 `PUR.ORDER.*` 權限及 SYS 動作資料範圍。人工 POST 不接受公司、單號、擁有人、金額合計或審計欄位；行使用 `itemId, requisitionLineId?, quantity, unitPrice, currencyCode, taxRateId`，數量／單價以十進位值或保真十進位字串傳遞。來源決標草稿仍由 005e4 的 `POST /rfqs/{id}/orders` 建立，訂單 POST 不接受 `awardId`。取得編輯詳情、MD 選項及請購來源需各自以 CREATE／EDIT 動作守衛，不能要求額外 MD.VIEW 或 ORDER.VIEW；先查訂單動作範圍再查保存引用，避免洩漏。
 
 | Method | Path | 用途／回應 | 權限 | 主要錯誤 |
 |---|---|---|---|---|
-| GET | `/` | `keyword,from,to,supplierId,status,requisitionLineId,page,pageSize,sort`；穩定分頁 | `PUR.ORDER.VIEW` | 400、403 |
-| GET | `/{id}` | 保存行、決標／請購來源、餘量、版本及 SYS 全輪次歷史 | `PUR.ORDER.VIEW` | 403、404 |
-| GET | `/create-options` | 目前公司有效供應商、物料、幣別及日期有效進項稅率的分頁選項 | `PUR.ORDER.CREATE` | 400、403 |
+| GET | `/` | `keyword,from,to,supplierId,status,requisitionLineId,page,pageSize,sort`；穩定分頁；同排序鍵以 ID 破同序，行數來自已保存行。006e1 已實作 | `PUR.ORDER.VIEW` | 400、401、403 |
+| GET | `/{id}` | 先查 VIEW 範圍訂單；保存行含 `awardId`、`requisitionLineId`、請購單 ID／單號／行號、`requisitionQuantity`／`requisitionOrderedQuantity`／`requisitionRemainingQuantity`；表頭含 `rfqId`／`rfqDocumentNo`、版本、`approvalHistory`（SYS 公開契約，最新輪次在前）。無來源欄位為 null，歷史軟刪來源仍可讀。006e2 已實作 | `PUR.ORDER.VIEW` | 400、401、403、404 |
+| GET | `/supplier-options`、`/item-options` | 目前公司已核准啟用供應商、啟用物料分頁選項（`page,pageSize,keyword,sort`）；沿用 MD 公開契約。已實作（006f2a，ADR-216） | `PUR.ORDER.CREATE` 或 `PUR.ORDER.EDIT` | 400、401、403 |
+| GET | `/create-context?businessDate=` | 目前公司啟用幣別及該業務日有效的非銷項稅率（`ratePercent` 精確十進位）；日期必填，缺漏／無效／0001-01-01 回 400。已實作（006f2a） | `PUR.ORDER.CREATE` 或 `PUR.ORDER.EDIT` | 400、401、403 |
 | GET | `/{id}/edit` | EDIT 動作範圍內可修訂詳情和保存引用狀態 | `PUR.ORDER.EDIT` | 403、404、422 |
-| GET | `/requisition-options` | 依物料／單號查同公司已核准且餘量大於零的請購行，並回原量／已轉量／餘量 | `PUR.ORDER.CREATE` 或 `PUR.ORDER.EDIT` | 400、403 |
-| POST | `/` | 原子建立人工 Draft，201 回 ID、單號、行數、版本 | `PUR.ORDER.CREATE` | 400、409、422 |
-| PUT | `/{id}?version=` | 整組修訂可編輯草稿，200 回保存詳情 | `PUR.ORDER.EDIT` | 400、404、409、422 |
-| DELETE | `/{id}?version=` | 軟刪未提交草稿，204 | `PUR.ORDER.DELETE` | 404、409、422 |
-| POST | `/{id}/submit` | `{version}`；同交易消耗請購量與建立 SYS 流程，200 回狀態／版本 | `PUR.ORDER.SUBMIT` | 400、404、409、422 |
-| POST | `/{id}/cancel` | `{version,reason}`；核准且無入庫引用才原子釋回，200 回狀態／版本 | `PUR.ORDER.CANCEL` | 400、404、409、422 |
+| GET | `/requisition-options` | `itemId?,keyword,page,pageSize`：同公司未刪除、已核准且原量大於已轉量的請購行，回 `id,requisitionId,documentNo,lineNo,itemId,requiredDate,quantity,orderedQuantity,remainingQuantity`，按單號／行號／ID 穩定分頁；非正 itemId 400。不需 REQUISITION.VIEW；送審時仍鎖內重算。已實作（006f2a） | `PUR.ORDER.CREATE` 或 `PUR.ORDER.EDIT` | 400、403 |
+| POST | `/` | 原子建立人工 Draft，201 回保存詳情（ID、單號、行、原幣／本位幣價稅、版本） | `PUR.ORDER.CREATE` | 400、409、422 |
+| PUT | `/{id}?version=` | 整組修訂 Draft／Rejected（保存後回 Draft），單號不變；行按行號比對，決標行保留 ID 與商業快照，200 回保存詳情（決標行原幣金額可為 null）。已實作（006a3） | `PUR.ORDER.EDIT` | 400、404、409（舊版本）、422（`PUR.ORDER.NOT_EDITABLE`、`PUR.ORDER.AWARD_LINE_LOCKED`、`PUR.ORDER.INVALID_REQUISITION_SOURCE`、`PUR.ORDER.AMOUNT_OVERFLOW`：決標行保存金額加人工行重算後表頭達 DECIMAL(19,4) 上限，006a4） |
+| DELETE | `/{id}?version=` | 軟刪未消耗的 Draft／Rejected（駁回已釋回），204；單號、保存行、決標來源與 SYS 歷史保留，請購已轉量不變，單號不重用。已實作（006c1，ADR-215） | `PUR.ORDER.DELETE`（EDIT 不含） | 400、401、403、404（他公司／範圍外／已刪）、409（舊版本）、422 `PUR.ORDER.NOT_DELETABLE`（待審／已核准／已取消；核准單改用 CANCEL） |
+| POST | `/{id}/submit` | `{version}`；只認已保存行，同交易聚合並消耗請購量、設消耗旗標、建立 SYS 流程（金額＝保存 `baseGross`），200 回 `{id,documentNo,status,version,approval}`；零步驟即 `Approved`。已實作（006b1，ADR-214） | `PUR.ORDER.SUBMIT` | 400、401、403、404、409（舊版本）、422（`PUR.ORDER.NOT_SUBMITTABLE`、`PUR.ORDER.EMPTY`、`PUR.ORDER.INVALID_REQUISITION_SOURCE`＋`lineNos`、`PUR.ORDER.REQUISITION_INSUFFICIENT`＋`shortages[{requisitionLineId,orderLineNos,requested,available}]`、MD 供應商未核准／停用 `MD.SUPPLIER.NOT_APPROVED`、物料停用 `MD.ITEM.INACTIVE`）；受權 HTTP 已驗收（006b3） |
+| — | SYS `POST /api/v1/sys/approvals/{id}/approve`／`reject`（`PUR.ORDER`） | PUR 不另開決定端點；最終核准→`Approved` 保留請購消耗；駁回→`Rejected`，同交易釋回本單請購量並清消耗旗標；中間核准不影響 PUR。已實作（006b2） | SYS 審批人 | 409（`PUR.ORDER.APPROVAL_STATE_CHANGED` 訂單已非待審或旗標不符；`PUR.ORDER.REQUISITION_RELEASE_INVALID` 已轉量不足扣回）、422 `SYS.APPROVAL.NOT_PENDING`，皆整筆回滾（SYS 實例仍 Pending）；真實 HTTP 已驗收（006b3） |
+| POST | `/{id}/cancel` | `{version,reason}`；原因去空白後 1～500 字，Approved 且無未軟刪收貨引用才按保存行原子釋回並清旗標，200 回 `{id,documentNo,status:"Cancelled",version}`；SYS 歷史與單號保留。已實作（006c2） | `PUR.ORDER.CANCEL`（DELETE／EDIT 不含） | 400 ID／原因、401、403、404 他公司／範圍外／已刪、409 舊版本／`PUR.ORDER.REQUISITION_RELEASE_INVALID`、422 `PUR.ORDER.NOT_CANCELLABLE`／`PUR.ORDER.HAS_RECEIPTS` |
 
 核准／駁回只走 SYS `/api/v1/sys/approvals/{id}/approve|reject`（`SYS.APPROVAL.PROCESS`）；PUR 結果處理器在 SYS 交易內更新訂單，駁回釋回已轉量。提交時以請購行更新鎖和訂單版本處理並發，聚合同一請購來源量後整單檢查；不足回 422 並列行號、請購單號與可用量。匿名 401、缺權 403、跨公司／範圍外 404、格式 400、舊版 409、狀態及失效引用 422、例外 500，均用含 `errorCode` 與 `traceId` 的 ProblemDetails。供應商／物料／稅率等只透過 MD 公開契約取得。INV 過帳不由本資源直接觸發。
 
@@ -82,11 +132,13 @@ WU-PUR-007a6 的 `PurchaseReceiptReservationAssembly.ForSubmit/ForReject` 只以
 
 `PUR.RFQ.EXPORT` 控制 4.11 的 CSV 按鈕；匯出及列印組合既有 `GET /api/v1/pur/rfqs`、`GET /api/v1/pur/rfqs/{id}`，沒有新寫入 API 或資料表。每個請求仍需 `PUR.RFQ.VIEW` 並套用公司與 SYS VIEW 資料範圍。匯出先核對所有分頁的總筆數、唯一 ID，再逐張核對保存版本與明細，任何 400／403／404／409／422／500、逾時或資料變動整檔取消。列印重新 GET 單張詳情後才呼叫瀏覽器列印；讀取失敗不列印。
 
-### WU-PUR-005e4 轉單草稿契約（待實作）
+### WU-PUR-005e4／005f3d 轉單草稿契約
 
 `POST /api/v1/pur/rfqs/{id}/orders` 使用 `PUR.RFQ.CONVERT`。Body：`version`（目前詢價版本）、`supplierId`、`awardIds`（1～1000 個不同的正數 ID）。不接受公司、單號、價格、數量或審計欄位。成功 201 回 `orderId`、`documentNo`、`status=Draft`、`lineCount`、`awardIds` 與新詢價版本；另以受權的訂單詳情讀取已保存行及決標快照。此端點只接受同一已發送詢價、同一供應商、同一原幣且尚未轉單的決標行。明確選擇行集合，不自行略過已轉行；空集合 400，混入無效 ID／重複 ID 400，來源錯配 404，已轉或詢價非 Sent 422，舊版本 409。
 
-服務以目前公司及 SYS CONVERT 動作資料範圍定位詢價，鎖表頭後驗版本、行集合與來源唯一性；在同一 SQL 交易內用 SYS 公開單號契約發號、建立表頭／行／來源連結並遞增詢價版本。持久化快照取決標保存值，不重新以今日 MD 匯率改價；轉單不改請購已轉量或 INV 庫存。任何一行衝突或保存故障整批回滾，成功回應只在提交後發出。重送同一版本回 409，使用新版本重送已轉行回 422，兩者都返回可辨識的衝突原因，不再建單。匿名 401、缺權 403、跨公司／資料範圍外 404；所有錯誤用含 `errorCode` 與 `traceId` 的 ProblemDetails。前端訊息與 E2E 由 005f 完成。
+服務以目前公司及 SYS CONVERT 動作資料範圍定位詢價，鎖表頭後驗版本、行集合與來源唯一性；在同一 SQL 交易內用 SYS 公開單號契約 `PUR.ORDER` 發號、建立表頭／行／來源連結並遞增詢價版本。持久化快照取決標保存值，不重新以今日 MD 匯率改價；按 ADR-210，同批各行若保存本位幣或匯率不同回 422 `PUR.RFQ.RATE_MISMATCH`／`PUR.RFQ.CURRENCY_MISMATCH`。轉單不改請購已轉量或 INV 庫存。任何一行衝突或保存故障整批回滾，成功回應只在提交後發出。重送同一版本回 409，使用新版本重送已轉行回 422，兩者都返回可辨識的衝突原因，不再建單。匿名 401、缺權 403、跨公司／資料範圍外 404；所有錯誤用含 `errorCode` 與 `traceId` 的 ProblemDetails。005e4 真實 SQL／HTTP 交易驗收已完成；005f3d 前端接入此端點。
+
+`GET /api/v1/pur/rfqs/{id}/award-context` 的每個決標快照包含可空 `purchaseOrderId`、`purchaseOrderNo`。已轉來源即使訂單軟刪仍須顯示原單號；查詢只解除訂單軟刪篩選，不解除公司篩選。前端 POST 201 後以這個 GET 逐行核對回傳單號、訂單 ID 與行集合；核對完成才顯示成功。任何核對失敗應提示用戶重新整理並查看採購單，不宣稱轉單成功。
 
 WU-PUR-005d1 建立報價持久化模型，005d2 提供受權列表與歷史詳情 GET，005d3 提供首版與不可變修訂 POST，005d4 提供撤回 POST 及即時過期旗標。005e2 提供唯讀逐行比價，005e3 提供逐行決標；轉單由 005e4 完成。報價版本、行及決標快照不可修改的 SQL 守衛已落地。
 
@@ -135,6 +187,7 @@ WU-PUR-005b 已落地詢價三表及同公司約束。005c1 已提供 `GET /api/
 | POST | `/{id}/quotations/{quotationId}/withdraw` | 撤回未決標報價 | `PUR.QUOTATION.QUOTE` |
 | GET | `/{id}/comparison` | 逐行原幣及本位幣含稅比較，標示全部不可比原因（已實作） | `PUR.RFQ.COMPARE` |
 | POST | `/{id}/awards` | 逐行決標並保存理由與價格快照 | `PUR.RFQ.AWARD` |
+| GET | `/{id}/award-context` | 依 COMPARE 資料範圍讀目前詢價單號、狀態、版本及不可變逐行決標快照；他公司或範圍外 404 | `PUR.RFQ.COMPARE` |
 | POST | `/{id}/orders` | 將同一供應商已決標且未轉行建立採購單草稿 | `PUR.RFQ.CONVERT` |
 
 建立／修訂 body 只接受業務欄位與行號，不接受公司、單號、擁有人或審計欄位；歸屬從 SYS 取得。送審、決標、轉單均帶版本；重試相同轉單請求須回已建立單的可辨識結果或明確衝突，不能重複建立。MD 物料、供應商、幣別、稅率及匯率經公開 Contracts 驗證。詢價發送目前不發外部 email；介面只回報系統內的發送狀態。
@@ -183,10 +236,14 @@ WU-PUR-005f2a2 已保存來源續輪：`GET /{id}/saved-options` 在 EDIT 詳情
 # WU-PUR-008a5：差異解決離線預檢
 
 `PurchaseInvoiceResolution.Check` 只回傳差異行逐行決定與目標 Draft／Matched 狀態，不新增 API、DTO、資料表或畫面。後續 008a 的 RESOLVE 端點須先守衛 `PUR.INVOICE.RESOLVE`、目前公司／資料範圍及版本，在 SQL 鎖內重算並保存原因、決定人／時間與差額；拒絕須於同交易釋回預留。此切片沒有 HTTP 驗收。
-CREATE／EDIT 在查詢來源前，以 BR-PUR-036d 驗表頭、供應商發票號及全部行；非法表頭回 `PUR.INVOICE.INVALID_HEADER`，號碼與行沿用各自錯誤代碼。三字母原幣只作格式預檢，實際貨幣與訂單原幣一致性須由 008a 在 SQL 權威來源驗證。此行為目前尚未接入 HTTP。
+CREATE／EDIT 在查詢來源前，以 BR-PUR-036d 驗表頭、供應商發票號及全部行；缺少整個 JSON body 回 400 `COMMON.REQUEST.VALIDATION_FAILED`，已提供 body 但表頭非法回 422 `PUR.INVOICE.INVALID_HEADER`，號碼與行沿用各自錯誤代碼。三字母原幣只作格式預檢，實際貨幣與訂單原幣一致性在 SQL 權威來源下驗證。CREATE／EDIT 已接入 HTTP；新增的空 body 分類與其餘邊界斷言待 WU-PUR-008a51 真實 SQL／HTTP 複驗。
 WU-PUR-008a20 提供離線 Draft 快照組裝，將服務端公司身份、重新驗證的請求行與總額對照權威訂單／收貨身份；CREATE／EDIT 端點須在 008a 的交易鎖內讀取來源後接入。此切片未新增端點。
 WU-PUR-008a21 要求 CREATE／EDIT 在同一鎖內為每個收貨來源載入已保存訂單行 ID、物料、原幣單價及稅率，交 Draft 組裝器一對一核對並保存逐行差異證據；合法差異仍是 Draft，不得在保存時改價或宣稱已 MATCH。此切片未新增端點。
 WU-PUR-008a22 要求 CREATE／EDIT 在寫入前以 `PurchaseInvoiceDraftRecheck.Check` 和鎖內重讀來源驗證待保存快照；來源或價稅證據變動回 `PUR.INVOICE.DRAFT_SNAPSHOT_CHANGED`，不寫部分行。此切片未新增端點、資料表或權限實作。
-WU-PUR-008a32 已建立 Draft 表頭與行的 EF 模型及 migration；CREATE／EDIT 路由、DTO、Swagger、授權及同交易保存仍須由 008a 接入。本切片沒有 HTTP 端點。
+WU-PUR-008a32 建立 Draft 表頭與行的 EF 模型及 migration；當時未提供 HTTP 端點，後續由 008a51 接入 CREATE／EDIT 路由、DTO、Swagger、授權及同交易保存。
 WU-PUR-008a40 將 Draft EF 計畫的持有列交接接入 DbContext 狀態準備；沒有新增 HTTP 端點或 Swagger 行為。008a 寫入者仍須以鎖內完整快照同交易保存並處理衝突。
-WU-PUR-008a47 註冊內部 `PurchaseInvoiceDraftSaveService` 與 session 工廠；服務由已驗 Draft 快照建立交易內讀取器和 SQL session，再呼叫保存協調器。尚無公開發票 CREATE／EDIT 端點或 Swagger，HTTP 權限與回應映射留 008a。
+WU-PUR-008a47 註冊內部 `PurchaseInvoiceDraftSaveService` 與 session 工廠；服務由已驗 Draft 快照建立交易內讀取器和 SQL session，再呼叫保存協調器。當時未提供公開端點；後續 008a51 已接入 HTTP 權限與回應映射。
+
+## WU-BI-002a1 owner report read (ADR-240)
+
+`GET /api/v1/pur/reports/order-tracking` — permission `PUR.REPORT.VIEW` with the role's data scope over order owner/branch/department. This is the PUR-owned read behind BI REQ_F4117.1.1 and is also exposed in-process as `IPurchaseReportSource` (PUR Contracts). Parameters, response and rules are listed in `docs/02-modules/BI/api.md`. WU-BI-002a5b adds `nextToken` when another page exists: the first response saves all eligible SQL Snapshot rows in an owner manifest, then signs a token after commit. Pass `continuationToken` with the same filters and page size; 400 denotes a changed/invalid token and 409 an expired/missing saved set. Every token page rechecks permission, company and role/data scope. Direct numeric `page` requests remain one-request snapshots. The read changes no PUR business row; it saves only the report manifest.

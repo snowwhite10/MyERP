@@ -33,6 +33,23 @@ public sealed class SystemClockTests
         clock.LocalNow.Kind.Should().Be(DateTimeKind.Unspecified);
     }
 
+    [Theory]
+    [InlineData(0)]
+    [InlineData(1)]
+    [InlineData(9)]
+    [InlineData(10)]
+    [InlineData(19)]
+    public void LocalNow_UsesDatetime2SixMicrosecondPrecision(int extraTicks)
+    {
+        var instant = new DateTimeOffset(2026, 10, 10, 3, 27, 0, TimeSpan.Zero).AddTicks(extraTicks);
+        var clock = new SystemClock(new FixedTimeProvider(instant), Utc8);
+
+        clock.LocalNow.Should().Be(new DateTime(2026, 10, 10, 11, 27, 0).AddTicks(extraTicks - extraTicks % 10));
+        clock.LocalNow.Ticks.Should().Be(new DateTime(2026, 10, 10, 11, 27, 0).Ticks + extraTicks - extraTicks % 10);
+        clock.LocalNow.Kind.Should().Be(DateTimeKind.Unspecified);
+        clock.Now.UtcTicks.Should().Be(instant.UtcTicks);
+    }
+
     [Fact]
     public void Offset_IsExposed()
     {

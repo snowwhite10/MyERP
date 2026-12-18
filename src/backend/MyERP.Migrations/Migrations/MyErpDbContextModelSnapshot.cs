@@ -947,6 +947,887 @@ namespace MyERP.Migrations.Migrations
                         });
                 });
 
+            modelBuilder.Entity("MyERP.Modules.Finance.Domain.FiCashBookLine", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("id");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<string>("BaseCurrency")
+                        .IsRequired()
+                        .HasMaxLength(3)
+                        .IsUnicode(false)
+                        .HasColumnType("char(3)")
+                        .HasColumnName("base_currency")
+                        .IsFixedLength();
+
+                    b.Property<DateOnly>("BusinessDate")
+                        .HasColumnType("date")
+                        .HasColumnName("business_date");
+
+                    b.Property<long>("CompanyId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("company_id");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2(6)")
+                        .HasColumnName("created_at");
+
+                    b.Property<long>("CreatedBy")
+                        .HasColumnType("bigint")
+                        .HasColumnName("created_by");
+
+                    b.Property<decimal>("Credit")
+                        .HasPrecision(19, 4)
+                        .HasColumnType("decimal(19,4)")
+                        .HasColumnName("credit");
+
+                    b.Property<decimal>("Debit")
+                        .HasPrecision(19, 4)
+                        .HasColumnType("decimal(19,4)")
+                        .HasColumnName("debit");
+
+                    b.Property<long>("FundAccountId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("fund_account_id");
+
+                    b.Property<long>("GlAccountId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("gl_account_id");
+
+                    b.Property<long>("JournalId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("journal_id");
+
+                    b.Property<long>("JournalLineId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("journal_line_id");
+
+                    b.Property<DateTime>("PostedAt")
+                        .HasPrecision(6)
+                        .HasColumnType("datetime2(6)")
+                        .HasColumnName("posted_at");
+
+                    b.Property<long>("SourceKeyId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("source_key_id");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2(6)")
+                        .HasColumnName("updated_at");
+
+                    b.Property<long?>("UpdatedBy")
+                        .HasColumnType("bigint")
+                        .HasColumnName("updated_by");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("int")
+                        .HasColumnName("version");
+
+                    b.HasKey("Id")
+                        .HasName("pk_fi_cash_book_line");
+
+                    b.HasIndex("CompanyId", "JournalId")
+                        .HasDatabaseName("ix_fi_cash_book_line_company_id_journal_id");
+
+                    b.HasIndex("CompanyId", "JournalLineId")
+                        .IsUnique()
+                        .HasDatabaseName("ux_fi_cash_book_line_company_journal_line");
+
+                    b.HasIndex("CompanyId", "SourceKeyId")
+                        .HasDatabaseName("ix_fi_cash_book_line_company_id_source_key_id");
+
+                    b.HasIndex("CompanyId", "SourceKeyId", "JournalId")
+                        .HasDatabaseName("ix_fi_cash_book_line_company_id_source_key_id_journal_id");
+
+                    b.HasIndex("CompanyId", "JournalId", "JournalLineId", "GlAccountId")
+                        .HasDatabaseName("ix_fi_cash_book_line_company_id_journal_id_journal_line_id_gl_account_id");
+
+                    b.HasIndex("CompanyId", "FundAccountId", "BusinessDate", "PostedAt", "JournalId", "JournalLineId")
+                        .HasDatabaseName("ix_fi_cash_book_line_company_fund_date_posted");
+
+                    b.ToTable("fi_cash_book_line", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_fi_cash_book_line_currency", "[base_currency] COLLATE Latin1_General_BIN LIKE '[A-Z][A-Z][A-Z]'");
+
+                            t.HasCheckConstraint("ck_fi_cash_book_line_refs", "[company_id] > 0 AND [fund_account_id] > 0 AND [gl_account_id] > 0 AND [journal_id] > 0 AND [journal_line_id] > 0 AND [source_key_id] > 0");
+
+                            t.HasCheckConstraint("ck_fi_cash_book_line_side", "([debit] > 0 AND [credit] = 0) OR ([debit] = 0 AND [credit] > 0)");
+                        });
+                });
+
+            modelBuilder.Entity("MyERP.Modules.Finance.Domain.FiOpenArManifestRecord", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("id");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<string>("ActorScopeDigest")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(64)")
+                        .HasColumnName("actor_scope_digest");
+
+                    b.Property<int>("AllocationCount")
+                        .HasColumnType("int")
+                        .HasColumnName("allocation_count");
+
+                    b.Property<DateOnly>("AsOfDate")
+                        .HasColumnType("date")
+                        .HasColumnName("as_of_date");
+
+                    b.Property<string>("BaseCurrency")
+                        .IsRequired()
+                        .HasMaxLength(3)
+                        .IsUnicode(false)
+                        .HasColumnType("char(3)")
+                        .HasColumnName("base_currency")
+                        .IsFixedLength();
+
+                    b.Property<long>("CompanyId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("company_id");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2(6)")
+                        .HasColumnName("created_at");
+
+                    b.Property<long>("CreatedBy")
+                        .HasColumnType("bigint")
+                        .HasColumnName("created_by");
+
+                    b.Property<DateTimeOffset>("ExpiresAt")
+                        .HasColumnType("datetimeoffset")
+                        .HasColumnName("expires_at");
+
+                    b.Property<int>("PrincipalCount")
+                        .HasColumnType("int")
+                        .HasColumnName("principal_count");
+
+                    b.Property<string>("RowsJson")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)")
+                        .HasColumnName("rows_json");
+
+                    b.Property<string>("RowsSha256")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(64)")
+                        .HasColumnName("rows_sha256");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2(6)")
+                        .HasColumnName("updated_at");
+
+                    b.Property<long?>("UpdatedBy")
+                        .HasColumnType("bigint")
+                        .HasColumnName("updated_by");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("int")
+                        .HasColumnName("version");
+
+                    b.HasKey("Id")
+                        .HasName("pk_ar_open_manifest");
+
+                    b.HasIndex("CompanyId", "ExpiresAt")
+                        .HasDatabaseName("ix_ar_open_manifest_company_id_expires_at");
+
+                    b.ToTable("ar_open_manifest", null, t =>
+                        {
+                            t.HasTrigger("tr_ar_open_manifest_immutable");
+
+                            t.HasCheckConstraint("ck_ar_open_manifest_audit", "[version] = 1 AND [updated_at] IS NULL AND [updated_by] IS NULL");
+
+                            t.HasCheckConstraint("ck_ar_open_manifest_currency", "[base_currency] COLLATE Latin1_General_BIN LIKE '[A-Z][A-Z][A-Z]'");
+
+                            t.HasCheckConstraint("ck_ar_open_manifest_owner", "[company_id] > 0 AND [created_by] > 0");
+
+                            t.HasCheckConstraint("ck_ar_open_manifest_rows", "ISJSON([rows_json]) = 1 AND [principal_count] >= 0 AND [allocation_count] >= 0");
+                        });
+
+                    b.HasAnnotation("SqlServer:UseSqlOutputClause", false);
+                });
+
+            modelBuilder.Entity("MyERP.Modules.Finance.Domain.FiReportManifestRecord", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("id");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<string>("ActorScopeDigest")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(64)")
+                        .HasColumnName("actor_scope_digest");
+
+                    b.Property<DateOnly?>("AsOfDate")
+                        .HasColumnType("date")
+                        .HasColumnName("as_of_date");
+
+                    b.Property<long>("CompanyId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("company_id");
+
+                    b.Property<string>("ContentDigest")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(64)")
+                        .HasColumnName("content_digest");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2(6)")
+                        .HasColumnName("created_at");
+
+                    b.Property<long>("CreatedBy")
+                        .HasColumnType("bigint")
+                        .HasColumnName("created_by");
+
+                    b.Property<string>("Currency")
+                        .IsRequired()
+                        .HasMaxLength(3)
+                        .IsUnicode(false)
+                        .HasColumnType("char(3)")
+                        .HasColumnName("currency")
+                        .IsFixedLength();
+
+                    b.Property<long>("CutoffSequence")
+                        .HasColumnType("bigint")
+                        .HasColumnName("cutoff_sequence");
+
+                    b.Property<DateTimeOffset>("ExpiresAt")
+                        .HasColumnType("datetimeoffset")
+                        .HasColumnName("expires_at");
+
+                    b.Property<DateOnly?>("FromDate")
+                        .HasColumnType("date")
+                        .HasColumnName("from_date");
+
+                    b.Property<string>("KindFilter")
+                        .HasMaxLength(30)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(30)")
+                        .HasColumnName("kind_filter");
+
+                    b.Property<string>("ManifestJson")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)")
+                        .HasColumnName("manifest_json");
+
+                    b.Property<int>("MemberCount")
+                        .HasColumnType("int")
+                        .HasColumnName("member_count");
+
+                    b.Property<int>("PageSize")
+                        .HasColumnType("int")
+                        .HasColumnName("page_size");
+
+                    b.Property<long?>("PartnerId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("partner_id");
+
+                    b.Property<string>("PayloadSha256")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(64)")
+                        .HasColumnName("payload_sha256");
+
+                    b.Property<string>("ReportJson")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)")
+                        .HasColumnName("report_json");
+
+                    b.Property<string>("ReportKind")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(30)")
+                        .HasColumnName("report_kind");
+
+                    b.Property<DateOnly?>("ThroughDate")
+                        .HasColumnType("date")
+                        .HasColumnName("through_date");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2(6)")
+                        .HasColumnName("updated_at");
+
+                    b.Property<long?>("UpdatedBy")
+                        .HasColumnType("bigint")
+                        .HasColumnName("updated_by");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("int")
+                        .HasColumnName("version");
+
+                    b.HasKey("Id")
+                        .HasName("pk_ar_report_manifest");
+
+                    b.HasIndex("CompanyId", "ExpiresAt")
+                        .HasDatabaseName("ix_ar_report_manifest_company_id_expires_at");
+
+                    b.ToTable("ar_report_manifest", null, t =>
+                        {
+                            t.HasTrigger("tr_ar_report_manifest_immutable");
+
+                            t.HasCheckConstraint("ck_ar_report_manifest_audit", "[version] = 1 AND [updated_at] IS NULL AND [updated_by] IS NULL");
+
+                            t.HasCheckConstraint("ck_ar_report_manifest_currency", "[currency] COLLATE Latin1_General_BIN LIKE '[A-Z][A-Z][A-Z]'");
+
+                            t.HasCheckConstraint("ck_ar_report_manifest_kind", "[report_kind] IN ('ArDetail', 'ApDetail', 'OtherIncomeExpense')");
+
+                            t.HasCheckConstraint("ck_ar_report_manifest_owner", "[company_id] > 0 AND [created_by] > 0");
+
+                            t.HasCheckConstraint("ck_ar_report_manifest_payload", "ISJSON([manifest_json]) = 1 AND ISJSON([report_json]) = 1");
+
+                            t.HasCheckConstraint("ck_ar_report_manifest_size", "[page_size] BETWEEN 1 AND 200 AND [member_count] BETWEEN 0 AND 10000 AND [cutoff_sequence] > 0");
+                        });
+
+                    b.HasAnnotation("SqlServer:UseSqlOutputClause", false);
+                });
+
+            modelBuilder.Entity("MyERP.Modules.Finance.Domain.FiRevenueManifestRecord", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("id");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<string>("ActorScopeDigest")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(64)")
+                        .HasColumnName("actor_scope_digest");
+
+                    b.Property<string>("BaseCurrency")
+                        .IsRequired()
+                        .HasMaxLength(3)
+                        .IsUnicode(false)
+                        .HasColumnType("char(3)")
+                        .HasColumnName("base_currency")
+                        .IsFixedLength();
+
+                    b.Property<long>("CompanyId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("company_id");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2(6)")
+                        .HasColumnName("created_at");
+
+                    b.Property<long>("CreatedBy")
+                        .HasColumnType("bigint")
+                        .HasColumnName("created_by");
+
+                    b.Property<DateTimeOffset>("ExpiresAt")
+                        .HasColumnType("datetimeoffset")
+                        .HasColumnName("expires_at");
+
+                    b.Property<DateOnly>("FromDate")
+                        .HasColumnType("date")
+                        .HasColumnName("from_date");
+
+                    b.Property<string>("RowsJson")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)")
+                        .HasColumnName("rows_json");
+
+                    b.Property<string>("RowsSha256")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(64)")
+                        .HasColumnName("rows_sha256");
+
+                    b.Property<DateOnly>("ThroughDate")
+                        .HasColumnType("date")
+                        .HasColumnName("through_date");
+
+                    b.Property<int>("TotalCount")
+                        .HasColumnType("int")
+                        .HasColumnName("total_count");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2(6)")
+                        .HasColumnName("updated_at");
+
+                    b.Property<long?>("UpdatedBy")
+                        .HasColumnType("bigint")
+                        .HasColumnName("updated_by");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("int")
+                        .HasColumnName("version");
+
+                    b.HasKey("Id")
+                        .HasName("pk_ar_revenue_manifest");
+
+                    b.HasIndex("CompanyId", "ExpiresAt")
+                        .HasDatabaseName("ix_ar_revenue_manifest_company_id_expires_at");
+
+                    b.ToTable("ar_revenue_manifest", null, t =>
+                        {
+                            t.HasTrigger("tr_ar_revenue_manifest_immutable");
+
+                            t.HasCheckConstraint("ck_ar_revenue_manifest_audit", "[version] = 1 AND [updated_at] IS NULL AND [updated_by] IS NULL");
+
+                            t.HasCheckConstraint("ck_ar_revenue_manifest_currency", "[base_currency] COLLATE Latin1_General_BIN LIKE '[A-Z][A-Z][A-Z]'");
+
+                            t.HasCheckConstraint("ck_ar_revenue_manifest_interval", "[through_date] >= [from_date] AND DATEDIFF(day, [from_date], [through_date]) < 366");
+
+                            t.HasCheckConstraint("ck_ar_revenue_manifest_owner", "[company_id] > 0 AND [created_by] > 0");
+
+                            t.HasCheckConstraint("ck_ar_revenue_manifest_rows", "ISJSON([rows_json]) = 1 AND [total_count] >= 0");
+                        });
+
+                    b.HasAnnotation("SqlServer:UseSqlOutputClause", false);
+                });
+
+            modelBuilder.Entity("MyERP.Modules.Finance.Domain.FiStatementManifestRecord", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("id");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<string>("ActorScopeDigest")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(64)")
+                        .HasColumnName("actor_scope_digest");
+
+                    b.Property<string>("BaseCurrency")
+                        .IsRequired()
+                        .HasMaxLength(3)
+                        .IsUnicode(false)
+                        .HasColumnType("char(3)")
+                        .HasColumnName("base_currency")
+                        .IsFixedLength();
+
+                    b.Property<long>("CompanyId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("company_id");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2(6)")
+                        .HasColumnName("created_at");
+
+                    b.Property<long>("CreatedBy")
+                        .HasColumnType("bigint")
+                        .HasColumnName("created_by");
+
+                    b.Property<DateTimeOffset>("ExpiresAt")
+                        .HasColumnType("datetimeoffset")
+                        .HasColumnName("expires_at");
+
+                    b.Property<DateOnly>("FromDate")
+                        .HasColumnType("date")
+                        .HasColumnName("from_date");
+
+                    b.Property<int>("LineCount")
+                        .HasColumnType("int")
+                        .HasColumnName("line_count");
+
+                    b.Property<long>("PartnerId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("partner_id");
+
+                    b.Property<string>("PartnerKind")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(10)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(10)")
+                        .HasDefaultValue("Customer")
+                        .HasColumnName("partner_kind");
+
+                    b.Property<string>("RowsJson")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)")
+                        .HasColumnName("rows_json");
+
+                    b.Property<string>("RowsSha256")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(64)")
+                        .HasColumnName("rows_sha256");
+
+                    b.Property<DateOnly>("ThroughDate")
+                        .HasColumnType("date")
+                        .HasColumnName("through_date");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2(6)")
+                        .HasColumnName("updated_at");
+
+                    b.Property<long?>("UpdatedBy")
+                        .HasColumnType("bigint")
+                        .HasColumnName("updated_by");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("int")
+                        .HasColumnName("version");
+
+                    b.HasKey("Id")
+                        .HasName("pk_ar_statement_manifest");
+
+                    b.HasIndex("CompanyId", "PartnerKind", "PartnerId", "ExpiresAt")
+                        .HasDatabaseName("ix_ar_statement_manifest_company_id_partner_kind_partner_id_expires_at");
+
+                    b.ToTable("ar_statement_manifest", null, t =>
+                        {
+                            t.HasTrigger("tr_ar_statement_manifest_immutable");
+
+                            t.HasCheckConstraint("ck_ar_statement_manifest_audit", "[version] = 1 AND [updated_at] IS NULL AND [updated_by] IS NULL");
+
+                            t.HasCheckConstraint("ck_ar_statement_manifest_currency", "[base_currency] COLLATE Latin1_General_BIN LIKE '[A-Z][A-Z][A-Z]'");
+
+                            t.HasCheckConstraint("ck_ar_statement_manifest_owner", "[company_id] > 0 AND [created_by] > 0 AND [partner_id] > 0");
+
+                            t.HasCheckConstraint("ck_ar_statement_manifest_partner_kind", "[partner_kind] IN ('Customer', 'Supplier')");
+
+                            t.HasCheckConstraint("ck_ar_statement_manifest_range", "[from_date] <= [through_date] AND DATEDIFF(day, [from_date], [through_date]) < 366");
+
+                            t.HasCheckConstraint("ck_ar_statement_manifest_rows", "ISJSON([rows_json]) = 1 AND [line_count] >= 0");
+                        });
+
+                    b.HasAnnotation("SqlServer:UseSqlOutputClause", false);
+                });
+
+            modelBuilder.Entity("MyERP.Modules.Finance.Domain.FixedAsset", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("id");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<DateOnly>("AcquisitionDate")
+                        .HasColumnType("date")
+                        .HasColumnName("acquisition_date");
+
+                    b.Property<long?>("ApprovalInstanceId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("approval_instance_id");
+
+                    b.Property<long>("AssetClassId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("asset_class_id");
+
+                    b.Property<string>("AssetCode")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(30)")
+                        .HasColumnName("asset_code");
+
+                    b.Property<long>("CompanyId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("company_id");
+
+                    b.Property<decimal>("Cost")
+                        .HasPrecision(19, 4)
+                        .HasColumnType("decimal(19,4)")
+                        .HasColumnName("cost");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2(6)")
+                        .HasColumnName("created_at");
+
+                    b.Property<long>("CreatedBy")
+                        .HasColumnType("bigint")
+                        .HasColumnName("created_by");
+
+                    b.Property<string>("Currency")
+                        .IsRequired()
+                        .HasMaxLength(3)
+                        .IsUnicode(false)
+                        .HasColumnType("char(3)")
+                        .HasColumnName("currency")
+                        .IsFixedLength();
+
+                    b.Property<int>("CurrencyDecimals")
+                        .HasColumnType("int")
+                        .HasColumnName("currency_decimals");
+
+                    b.Property<DateTime?>("DeletedAt")
+                        .HasColumnType("datetime2(6)")
+                        .HasColumnName("deleted_at");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)")
+                        .HasColumnName("description");
+
+                    b.Property<DateOnly>("InServiceDate")
+                        .HasColumnType("date")
+                        .HasColumnName("in_service_date");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit")
+                        .HasColumnName("is_deleted");
+
+                    b.Property<decimal>("Residual")
+                        .HasPrecision(19, 4)
+                        .HasColumnType("decimal(19,4)")
+                        .HasColumnName("residual");
+
+                    b.Property<string>("SourceReference")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)")
+                        .HasColumnName("source_reference");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(30)")
+                        .HasColumnName("status");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2(6)")
+                        .HasColumnName("updated_at");
+
+                    b.Property<long?>("UpdatedBy")
+                        .HasColumnType("bigint")
+                        .HasColumnName("updated_by");
+
+                    b.Property<int>("UsefulLifeMonths")
+                        .HasColumnType("int")
+                        .HasColumnName("useful_life_months");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("int")
+                        .HasColumnName("version");
+
+                    b.HasKey("Id")
+                        .HasName("pk_fa_asset");
+
+                    b.HasAlternateKey("CompanyId", "Id")
+                        .HasName("ak_fa_asset_company_id_id");
+
+                    b.HasIndex("CompanyId", "AssetClassId")
+                        .HasDatabaseName("ix_fa_asset_company_id_asset_class_id");
+
+                    b.HasIndex("CompanyId", "AssetCode")
+                        .IsUnique()
+                        .HasDatabaseName("ux_fa_asset_company_id_asset_code");
+
+                    b.HasIndex("CompanyId", "Status", "InServiceDate", "Id")
+                        .HasDatabaseName("ix_fa_asset_company_id_status_in_service_date_id");
+
+                    b.ToTable("fa_asset", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_fa_asset_amounts", "[cost] > 0 AND [residual] >= 0 AND [residual] < [cost] AND ROUND([cost], [currency_decimals]) = [cost] AND ROUND([residual], [currency_decimals]) = [residual]");
+
+                            t.HasCheckConstraint("ck_fa_asset_approval_instance", "[approval_instance_id] IS NULL OR [approval_instance_id] > 0");
+
+                            t.HasCheckConstraint("ck_fa_asset_class", "[asset_class_id] > 0");
+
+                            t.HasCheckConstraint("ck_fa_asset_code", "LEN([asset_code]) BETWEEN 1 AND 30 AND [asset_code] COLLATE Latin1_General_BIN2 NOT LIKE '%[^A-Z0-9_-]%'");
+
+                            t.HasCheckConstraint("ck_fa_asset_currency", "[currency] COLLATE Latin1_General_BIN2 LIKE '[A-Z][A-Z][A-Z]' AND [currency_decimals] BETWEEN 0 AND 4");
+
+                            t.HasCheckConstraint("ck_fa_asset_dates", "[in_service_date] >= [acquisition_date]");
+
+                            t.HasCheckConstraint("ck_fa_asset_deleted", "([is_deleted] = 0 AND [deleted_at] IS NULL) OR ([is_deleted] = 1 AND [deleted_at] IS NOT NULL AND [status] IN ('Draft','Rejected'))");
+
+                            t.HasCheckConstraint("ck_fa_asset_description", "LEN(TRIM([description])) BETWEEN 1 AND 200");
+
+                            t.HasCheckConstraint("ck_fa_asset_life", "[useful_life_months] BETWEEN 1 AND 600");
+
+                            t.HasCheckConstraint("ck_fa_asset_status", "[status] IN ('Draft','Pending','Rejected','Approved','Posted','Disposed')");
+                        });
+                });
+
+            modelBuilder.Entity("MyERP.Modules.Finance.Domain.FixedAssetAccountMapping", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("id");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<long>("AssetAccountId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("asset_account_id");
+
+                    b.Property<long>("AssetClassId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("asset_class_id");
+
+                    b.Property<long>("ClearingAccountId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("clearing_account_id");
+
+                    b.Property<long>("CompanyId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("company_id");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2(6)")
+                        .HasColumnName("created_at");
+
+                    b.Property<long>("CreatedBy")
+                        .HasColumnType("bigint")
+                        .HasColumnName("created_by");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2(6)")
+                        .HasColumnName("updated_at");
+
+                    b.Property<long?>("UpdatedBy")
+                        .HasColumnType("bigint")
+                        .HasColumnName("updated_by");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("int")
+                        .HasColumnName("version");
+
+                    b.HasKey("Id")
+                        .HasName("pk_fa_asset_account_map");
+
+                    b.HasIndex("CompanyId", "AssetClassId")
+                        .IsUnique()
+                        .HasDatabaseName("ux_fa_asset_account_map_company_id_asset_class_id");
+
+                    b.ToTable("fa_asset_account_map", null, t =>
+                        {
+                            t.HasTrigger("tr_fa_asset_account_map_guard");
+
+                            t.HasCheckConstraint("ck_fa_asset_account_map_ids", "[company_id] > 0 AND [asset_class_id] > 0 AND [asset_account_id] > 0 AND [clearing_account_id] > 0 AND [asset_account_id] <> [clearing_account_id] AND [version] > 0");
+                        });
+
+                    b.HasAnnotation("SqlServer:UseSqlOutputClause", false);
+                });
+
+            modelBuilder.Entity("MyERP.Modules.Finance.Domain.FixedAssetAcquisitionSource", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("id");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<long>("AssetId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("asset_id");
+
+                    b.Property<long>("CompanyId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("company_id");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2(6)")
+                        .HasColumnName("created_at");
+
+                    b.Property<long>("CreatedBy")
+                        .HasColumnType("bigint")
+                        .HasColumnName("created_by");
+
+                    b.Property<string>("Fingerprint")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(64)")
+                        .HasColumnName("fingerprint");
+
+                    b.Property<long>("GlJournalId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("gl_journal_id");
+
+                    b.Property<long>("SourceId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("source_id");
+
+                    b.Property<string>("SourceType")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(30)")
+                        .HasColumnName("source_type");
+
+                    b.Property<int>("SourceVersion")
+                        .HasColumnType("int")
+                        .HasColumnName("source_version");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2(6)")
+                        .HasColumnName("updated_at");
+
+                    b.Property<long?>("UpdatedBy")
+                        .HasColumnType("bigint")
+                        .HasColumnName("updated_by");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("int")
+                        .HasColumnName("version");
+
+                    b.HasKey("Id")
+                        .HasName("pk_fa_acquisition_source");
+
+                    b.HasIndex("GlJournalId")
+                        .IsUnique()
+                        .HasDatabaseName("ux_fa_acquisition_source_gl_journal_id");
+
+                    b.HasIndex("CompanyId", "AssetId")
+                        .IsUnique()
+                        .HasDatabaseName("ux_fa_acquisition_source_company_id_asset_id");
+
+                    b.HasIndex("CompanyId", "GlJournalId")
+                        .HasDatabaseName("ix_fa_acquisition_source_company_id_gl_journal_id");
+
+                    b.HasIndex("CompanyId", "SourceType", "SourceId")
+                        .IsUnique()
+                        .HasDatabaseName("ux_fa_acquisition_source_company_id_source_type_source_id");
+
+                    b.ToTable("fa_acquisition_source", null, t =>
+                        {
+                            t.HasTrigger("tr_fa_acquisition_source_immutable");
+
+                            t.HasCheckConstraint("ck_fa_acquisition_source_fingerprint", "LEN([fingerprint]) = 64 AND [fingerprint] COLLATE Latin1_General_BIN2 NOT LIKE '%[^0-9A-F]%' AND [fingerprint] COLLATE Latin1_General_BIN2 = UPPER([fingerprint]) COLLATE Latin1_General_BIN2");
+
+                            t.HasCheckConstraint("ck_fa_acquisition_source_identity", "[company_id] > 0 AND [asset_id] > 0 AND [source_id] = [asset_id] AND [source_version] > 0 AND [gl_journal_id] > 0 AND [version] > 0");
+
+                            t.HasCheckConstraint("ck_fa_acquisition_source_type", "[source_type] = 'FixedAssetAcquisition'");
+                        });
+
+                    b.HasAnnotation("SqlServer:UseSqlOutputClause", false);
+                });
+
             modelBuilder.Entity("MyERP.Modules.Finance.Domain.GlJournal", b =>
                 {
                     b.Property<long>("Id")
@@ -1024,12 +1905,12 @@ namespace MyERP.Migrations.Migrations
                     b.HasAlternateKey("CompanyId", "Id")
                         .HasName("ak_gl_journal_company_id_id");
 
+                    b.HasAlternateKey("CompanyId", "SourceKeyId", "Id")
+                        .HasName("ak_gl_journal_company_id_source_key_id_id");
+
                     b.HasIndex("SourceKeyId")
                         .IsUnique()
                         .HasDatabaseName("ux_gl_journal_source_key_id");
-
-                    b.HasIndex("CompanyId", "SourceKeyId")
-                        .HasDatabaseName("ix_gl_journal_company_id_source_key_id");
 
                     b.HasIndex("CompanyId", "PeriodId", "BusinessDate", "Status")
                         .HasDatabaseName("ix_gl_journal_company_period_business_date_status");
@@ -1125,6 +2006,9 @@ namespace MyERP.Migrations.Migrations
 
                     b.HasKey("Id")
                         .HasName("pk_gl_journal_line");
+
+                    b.HasAlternateKey("CompanyId", "JournalId", "Id", "AccountId")
+                        .HasName("ak_gl_journal_line_company_id_journal_id_id_account_id");
 
                     b.HasIndex("CompanyId", "AccountCode")
                         .HasDatabaseName("ix_gl_journal_line_company_id_account_code");
@@ -1295,6 +2179,712 @@ namespace MyERP.Migrations.Migrations
                         });
                 });
 
+            modelBuilder.Entity("MyERP.Modules.Finance.Domain.OtherCollectionAccountMapping", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("id");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<long>("CompanyId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("company_id");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2(6)")
+                        .HasColumnName("created_at");
+
+                    b.Property<long>("CreatedBy")
+                        .HasColumnType("bigint")
+                        .HasColumnName("created_by");
+
+                    b.Property<long>("IncomeAccountId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("income_account_id");
+
+                    b.Property<long>("IncomeCategoryId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("income_category_id");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2(6)")
+                        .HasColumnName("updated_at");
+
+                    b.Property<long?>("UpdatedBy")
+                        .HasColumnType("bigint")
+                        .HasColumnName("updated_by");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("int")
+                        .HasColumnName("version");
+
+                    b.HasKey("Id")
+                        .HasName("pk_gl_other_collection_account_map");
+
+                    b.HasIndex("CompanyId", "IncomeCategoryId")
+                        .IsUnique()
+                        .HasDatabaseName("ux_gl_other_collection_account_map_company_id_income_category_id");
+
+                    b.ToTable("gl_other_collection_account_map", null, t =>
+                        {
+                            t.HasTrigger("tr_gl_other_collection_account_map_guard");
+
+                            t.HasCheckConstraint("ck_gl_other_collection_account_map_identity", "[company_id] > 0 AND [income_category_id] > 0 AND [income_account_id] > 0 AND [version] > 0");
+                        });
+
+                    b.HasAnnotation("SqlServer:UseSqlOutputClause", false);
+                });
+
+            modelBuilder.Entity("MyERP.Modules.Finance.Domain.OtherCollectionDocument", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("id");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<decimal>("Amount")
+                        .HasPrecision(19, 4)
+                        .HasColumnType("decimal(19,4)")
+                        .HasColumnName("amount");
+
+                    b.Property<long>("BankAccountId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("bank_account_id");
+
+                    b.Property<string>("BankReference")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("bank_reference");
+
+                    b.Property<DateOnly>("BusinessDate")
+                        .HasColumnType("date")
+                        .HasColumnName("business_date");
+
+                    b.Property<long>("CompanyId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("company_id");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2(6)")
+                        .HasColumnName("created_at");
+
+                    b.Property<long>("CreatedBy")
+                        .HasColumnType("bigint")
+                        .HasColumnName("created_by");
+
+                    b.Property<string>("Currency")
+                        .IsRequired()
+                        .HasMaxLength(3)
+                        .IsUnicode(false)
+                        .HasColumnType("char(3)")
+                        .HasColumnName("currency")
+                        .IsFixedLength();
+
+                    b.Property<string>("CustomFields")
+                        .HasColumnType("nvarchar(max)")
+                        .HasColumnName("custom_fields");
+
+                    b.Property<DateTime?>("DeletedAt")
+                        .HasColumnType("datetime2(6)")
+                        .HasColumnName("deleted_at");
+
+                    b.Property<string>("DocumentNo")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(30)")
+                        .HasColumnName("document_no");
+
+                    b.Property<long>("IncomeCategoryId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("income_category_id");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit")
+                        .HasColumnName("is_deleted");
+
+                    b.Property<string>("PayerDescription")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)")
+                        .HasColumnName("payer_description");
+
+                    b.Property<string>("Remark")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)")
+                        .HasColumnName("remark");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(30)")
+                        .HasColumnName("status");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2(6)")
+                        .HasColumnName("updated_at");
+
+                    b.Property<long?>("UpdatedBy")
+                        .HasColumnType("bigint")
+                        .HasColumnName("updated_by");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("int")
+                        .HasColumnName("version");
+
+                    b.HasKey("Id")
+                        .HasName("pk_ar_other_collection_doc");
+
+                    b.HasAlternateKey("CompanyId", "Id")
+                        .HasName("ak_ar_other_collection_doc_company_id_id");
+
+                    b.HasIndex("CompanyId", "DocumentNo")
+                        .IsUnique()
+                        .HasDatabaseName("ux_ar_other_collection_doc_company_id_document_no");
+
+                    b.HasIndex("CompanyId", "BankAccountId", "BankReference")
+                        .IsUnique()
+                        .HasDatabaseName("ux_ar_other_collection_doc_company_id_bank_account_id_bank_reference")
+                        .HasFilter("[is_deleted] = 0");
+
+                    b.HasIndex("CompanyId", "IncomeCategoryId", "BusinessDate")
+                        .HasDatabaseName("ix_ar_other_collection_doc_company_id_income_category_id_business_date");
+
+                    b.HasIndex("CompanyId", "Status", "BusinessDate", "Id")
+                        .HasDatabaseName("ix_ar_other_collection_doc_company_id_status_business_date_id");
+
+                    b.ToTable("ar_other_collection_doc", null, t =>
+                        {
+                            t.HasTrigger("tr_ar_other_collection_doc_posted_reference");
+
+                            t.HasCheckConstraint("ck_ar_other_collection_doc_amount", "[amount] > 0");
+
+                            t.HasCheckConstraint("ck_ar_other_collection_doc_currency", "[currency] COLLATE Latin1_General_BIN LIKE '[A-Z][A-Z][A-Z]'");
+
+                            t.HasCheckConstraint("ck_ar_other_collection_doc_custom_fields_json", "[custom_fields] IS NULL OR ISJSON([custom_fields]) = 1");
+
+                            t.HasCheckConstraint("ck_ar_other_collection_doc_deleted", "([is_deleted] = 0 AND [deleted_at] IS NULL) OR ([is_deleted] = 1 AND [deleted_at] IS NOT NULL AND [status] IN ('Draft','Rejected'))");
+
+                            t.HasCheckConstraint("ck_ar_other_collection_doc_refs", "[income_category_id] > 0 AND [bank_account_id] > 0 AND LEN(TRIM([document_no])) > 0 AND LEN(TRIM([payer_description])) > 0 AND LEN(TRIM([bank_reference])) > 0");
+
+                            t.HasCheckConstraint("ck_ar_other_collection_doc_status", "[status] IN ('Draft','Pending','Rejected','Approved','Posted')");
+                        });
+
+                    b.HasAnnotation("SqlServer:UseSqlOutputClause", false);
+                });
+
+            modelBuilder.Entity("MyERP.Modules.Finance.Domain.OtherCollectionSource", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("id");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<decimal>("Amount")
+                        .HasPrecision(19, 4)
+                        .HasColumnType("decimal(19,4)")
+                        .HasColumnName("amount");
+
+                    b.Property<long>("BankAccountId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("bank_account_id");
+
+                    b.Property<string>("BankReference")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("bank_reference");
+
+                    b.Property<string>("BaseCurrency")
+                        .IsRequired()
+                        .HasMaxLength(3)
+                        .IsUnicode(false)
+                        .HasColumnType("char(3)")
+                        .HasColumnName("base_currency")
+                        .IsFixedLength();
+
+                    b.Property<DateOnly>("BusinessDate")
+                        .HasColumnType("date")
+                        .HasColumnName("business_date");
+
+                    b.Property<long>("CompanyId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("company_id");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2(6)")
+                        .HasColumnName("created_at");
+
+                    b.Property<long>("CreatedBy")
+                        .HasColumnType("bigint")
+                        .HasColumnName("created_by");
+
+                    b.Property<string>("Fingerprint")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(128)")
+                        .HasColumnName("fingerprint");
+
+                    b.Property<long>("GlJournalId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("gl_journal_id");
+
+                    b.Property<long>("IncomeAccountId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("income_account_id");
+
+                    b.Property<long>("IncomeCategoryId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("income_category_id");
+
+                    b.Property<string>("IncomeCategoryLabel")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)")
+                        .HasColumnName("income_category_label");
+
+                    b.Property<int>("MappingVersion")
+                        .HasColumnType("int")
+                        .HasColumnName("mapping_version");
+
+                    b.Property<long>("SourceId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("source_id");
+
+                    b.Property<string>("SourceType")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(30)")
+                        .HasColumnName("source_type");
+
+                    b.Property<int>("SourceVersion")
+                        .HasColumnType("int")
+                        .HasColumnName("source_version");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2(6)")
+                        .HasColumnName("updated_at");
+
+                    b.Property<long?>("UpdatedBy")
+                        .HasColumnType("bigint")
+                        .HasColumnName("updated_by");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("int")
+                        .HasColumnName("version");
+
+                    b.HasKey("Id")
+                        .HasName("pk_ar_other_collection_source");
+
+                    b.HasAlternateKey("CompanyId", "Id")
+                        .HasName("ak_ar_other_collection_source_company_id_id");
+
+                    b.HasIndex("GlJournalId")
+                        .IsUnique()
+                        .HasDatabaseName("ux_ar_other_collection_source_gl_journal_id");
+
+                    b.HasIndex("CompanyId", "GlJournalId")
+                        .HasDatabaseName("ix_ar_other_collection_source_company_id_gl_journal_id");
+
+                    b.HasIndex("CompanyId", "SourceId")
+                        .HasDatabaseName("ix_ar_other_collection_source_company_id_source_id");
+
+                    b.HasIndex("CompanyId", "BankAccountId", "BankReference")
+                        .IsUnique()
+                        .HasDatabaseName("ux_ar_other_collection_source_company_id_bank_account_id_bank_reference");
+
+                    b.HasIndex("CompanyId", "IncomeCategoryId", "BusinessDate")
+                        .HasDatabaseName("ix_ar_other_collection_source_company_id_income_category_id_business_date");
+
+                    SqlServerIndexBuilderExtensions.IncludeProperties(b.HasIndex("CompanyId", "IncomeCategoryId", "BusinessDate"), new[] { "Amount" });
+
+                    b.HasIndex("CompanyId", "SourceType", "SourceId")
+                        .IsUnique()
+                        .HasDatabaseName("ux_ar_other_collection_source_company_id_source_type_source_id");
+
+                    b.ToTable("ar_other_collection_source", null, t =>
+                        {
+                            t.HasTrigger("tr_ar_other_collection_source_immutable");
+
+                            t.HasCheckConstraint("ck_ar_other_collection_source_amount", "[amount] > 0");
+
+                            t.HasCheckConstraint("ck_ar_other_collection_source_currency", "[base_currency] COLLATE Latin1_General_BIN LIKE '[A-Z][A-Z][A-Z]'");
+
+                            t.HasCheckConstraint("ck_ar_other_collection_source_identity", "[company_id] > 0 AND [source_id] > 0 AND [source_version] > 0 AND [gl_journal_id] > 0 AND LEN(TRIM([fingerprint])) > 0");
+
+                            t.HasCheckConstraint("ck_ar_other_collection_source_refs", "[income_category_id] > 0 AND [income_account_id] > 0 AND [mapping_version] > 0 AND [bank_account_id] > 0 AND LEN(TRIM([bank_reference])) > 0");
+
+                            t.HasCheckConstraint("ck_ar_other_collection_source_type", "[source_type] = 'OtherCollection'");
+                        });
+
+                    b.HasAnnotation("SqlServer:UseSqlOutputClause", false);
+                });
+
+            modelBuilder.Entity("MyERP.Modules.Finance.Domain.OtherPaymentAccountMapping", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("id");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<long>("CompanyId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("company_id");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2(6)")
+                        .HasColumnName("created_at");
+
+                    b.Property<long>("CreatedBy")
+                        .HasColumnType("bigint")
+                        .HasColumnName("created_by");
+
+                    b.Property<long>("ExpenseAccountId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("expense_account_id");
+
+                    b.Property<long>("ExpenseCategoryId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("expense_category_id");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2(6)")
+                        .HasColumnName("updated_at");
+
+                    b.Property<long?>("UpdatedBy")
+                        .HasColumnType("bigint")
+                        .HasColumnName("updated_by");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("int")
+                        .HasColumnName("version");
+
+                    b.HasKey("Id")
+                        .HasName("pk_gl_other_payment_account_map");
+
+                    b.HasIndex("CompanyId", "ExpenseCategoryId")
+                        .IsUnique()
+                        .HasDatabaseName("ux_gl_other_payment_account_map_company_id_expense_category_id");
+
+                    b.ToTable("gl_other_payment_account_map", null, t =>
+                        {
+                            t.HasTrigger("tr_gl_other_payment_account_map_guard");
+
+                            t.HasCheckConstraint("ck_gl_other_payment_account_map_identity", "[company_id] > 0 AND [expense_category_id] > 0 AND [expense_account_id] > 0 AND [version] > 0");
+                        });
+
+                    b.HasAnnotation("SqlServer:UseSqlOutputClause", false);
+                });
+
+            modelBuilder.Entity("MyERP.Modules.Finance.Domain.OtherPaymentDocument", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("id");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<decimal>("Amount")
+                        .HasPrecision(19, 4)
+                        .HasColumnType("decimal(19,4)")
+                        .HasColumnName("amount");
+
+                    b.Property<long>("BankAccountId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("bank_account_id");
+
+                    b.Property<string>("BankReference")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("bank_reference");
+
+                    b.Property<DateOnly>("BusinessDate")
+                        .HasColumnType("date")
+                        .HasColumnName("business_date");
+
+                    b.Property<long>("CompanyId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("company_id");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2(6)")
+                        .HasColumnName("created_at");
+
+                    b.Property<long>("CreatedBy")
+                        .HasColumnType("bigint")
+                        .HasColumnName("created_by");
+
+                    b.Property<string>("Currency")
+                        .IsRequired()
+                        .HasMaxLength(3)
+                        .IsUnicode(false)
+                        .HasColumnType("char(3)")
+                        .HasColumnName("currency")
+                        .IsFixedLength();
+
+                    b.Property<string>("CustomFields")
+                        .HasColumnType("nvarchar(max)")
+                        .HasColumnName("custom_fields");
+
+                    b.Property<DateTime?>("DeletedAt")
+                        .HasColumnType("datetime2(6)")
+                        .HasColumnName("deleted_at");
+
+                    b.Property<string>("DocumentNo")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(30)")
+                        .HasColumnName("document_no");
+
+                    b.Property<long>("ExpenseCategoryId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("expense_category_id");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit")
+                        .HasColumnName("is_deleted");
+
+                    b.Property<string>("PayeeDescription")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)")
+                        .HasColumnName("payee_description");
+
+                    b.Property<string>("Remark")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)")
+                        .HasColumnName("remark");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(30)")
+                        .HasColumnName("status");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2(6)")
+                        .HasColumnName("updated_at");
+
+                    b.Property<long?>("UpdatedBy")
+                        .HasColumnType("bigint")
+                        .HasColumnName("updated_by");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("int")
+                        .HasColumnName("version");
+
+                    b.HasKey("Id")
+                        .HasName("pk_ap_other_payment_doc");
+
+                    b.HasAlternateKey("CompanyId", "Id")
+                        .HasName("ak_ap_other_payment_doc_company_id_id");
+
+                    b.HasIndex("CompanyId", "DocumentNo")
+                        .IsUnique()
+                        .HasDatabaseName("ux_ap_other_payment_doc_company_id_document_no");
+
+                    b.HasIndex("CompanyId", "BankAccountId", "BankReference")
+                        .IsUnique()
+                        .HasDatabaseName("ux_ap_other_payment_doc_company_id_bank_account_id_bank_reference")
+                        .HasFilter("[is_deleted] = 0");
+
+                    b.HasIndex("CompanyId", "ExpenseCategoryId", "BusinessDate")
+                        .HasDatabaseName("ix_ap_other_payment_doc_company_id_expense_category_id_business_date");
+
+                    b.HasIndex("CompanyId", "Status", "BusinessDate", "Id")
+                        .HasDatabaseName("ix_ap_other_payment_doc_company_id_status_business_date_id");
+
+                    b.ToTable("ap_other_payment_doc", null, t =>
+                        {
+                            t.HasTrigger("tr_ap_other_payment_doc_posted_reference");
+
+                            t.HasCheckConstraint("ck_ap_other_payment_doc_amount", "[amount] > 0");
+
+                            t.HasCheckConstraint("ck_ap_other_payment_doc_currency", "[currency] COLLATE Latin1_General_BIN LIKE '[A-Z][A-Z][A-Z]'");
+
+                            t.HasCheckConstraint("ck_ap_other_payment_doc_custom_fields_json", "[custom_fields] IS NULL OR ISJSON([custom_fields]) = 1");
+
+                            t.HasCheckConstraint("ck_ap_other_payment_doc_deleted", "([is_deleted] = 0 AND [deleted_at] IS NULL) OR ([is_deleted] = 1 AND [deleted_at] IS NOT NULL AND [status] IN ('Draft','Rejected'))");
+
+                            t.HasCheckConstraint("ck_ap_other_payment_doc_refs", "[expense_category_id] > 0 AND [bank_account_id] > 0 AND LEN(TRIM([document_no])) > 0 AND LEN(TRIM([payee_description])) > 0 AND LEN(TRIM([bank_reference])) > 0");
+
+                            t.HasCheckConstraint("ck_ap_other_payment_doc_status", "[status] IN ('Draft','Pending','Rejected','Approved','Posted')");
+                        });
+
+                    b.HasAnnotation("SqlServer:UseSqlOutputClause", false);
+                });
+
+            modelBuilder.Entity("MyERP.Modules.Finance.Domain.OtherPaymentSource", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("id");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<decimal>("Amount")
+                        .HasPrecision(19, 4)
+                        .HasColumnType("decimal(19,4)")
+                        .HasColumnName("amount");
+
+                    b.Property<long>("BankAccountId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("bank_account_id");
+
+                    b.Property<string>("BankReference")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("bank_reference");
+
+                    b.Property<string>("BaseCurrency")
+                        .IsRequired()
+                        .HasMaxLength(3)
+                        .IsUnicode(false)
+                        .HasColumnType("char(3)")
+                        .HasColumnName("base_currency")
+                        .IsFixedLength();
+
+                    b.Property<DateOnly>("BusinessDate")
+                        .HasColumnType("date")
+                        .HasColumnName("business_date");
+
+                    b.Property<long>("CompanyId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("company_id");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2(6)")
+                        .HasColumnName("created_at");
+
+                    b.Property<long>("CreatedBy")
+                        .HasColumnType("bigint")
+                        .HasColumnName("created_by");
+
+                    b.Property<long>("ExpenseAccountId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("expense_account_id");
+
+                    b.Property<long>("ExpenseCategoryId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("expense_category_id");
+
+                    b.Property<string>("ExpenseCategoryLabel")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)")
+                        .HasColumnName("expense_category_label");
+
+                    b.Property<string>("Fingerprint")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(128)")
+                        .HasColumnName("fingerprint");
+
+                    b.Property<long>("GlJournalId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("gl_journal_id");
+
+                    b.Property<int>("MappingVersion")
+                        .HasColumnType("int")
+                        .HasColumnName("mapping_version");
+
+                    b.Property<long>("SourceId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("source_id");
+
+                    b.Property<string>("SourceType")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(30)")
+                        .HasColumnName("source_type");
+
+                    b.Property<int>("SourceVersion")
+                        .HasColumnType("int")
+                        .HasColumnName("source_version");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2(6)")
+                        .HasColumnName("updated_at");
+
+                    b.Property<long?>("UpdatedBy")
+                        .HasColumnType("bigint")
+                        .HasColumnName("updated_by");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("int")
+                        .HasColumnName("version");
+
+                    b.HasKey("Id")
+                        .HasName("pk_ap_other_payment_source");
+
+                    b.HasAlternateKey("CompanyId", "Id")
+                        .HasName("ak_ap_other_payment_source_company_id_id");
+
+                    b.HasIndex("GlJournalId")
+                        .IsUnique()
+                        .HasDatabaseName("ux_ap_other_payment_source_gl_journal_id");
+
+                    b.HasIndex("CompanyId", "GlJournalId")
+                        .HasDatabaseName("ix_ap_other_payment_source_company_id_gl_journal_id");
+
+                    b.HasIndex("CompanyId", "SourceId")
+                        .HasDatabaseName("ix_ap_other_payment_source_company_id_source_id");
+
+                    b.HasIndex("CompanyId", "BankAccountId", "BankReference")
+                        .IsUnique()
+                        .HasDatabaseName("ux_ap_other_payment_source_company_id_bank_account_id_bank_reference");
+
+                    b.HasIndex("CompanyId", "ExpenseCategoryId", "BusinessDate")
+                        .HasDatabaseName("ix_ap_other_payment_source_company_id_expense_category_id_business_date");
+
+                    SqlServerIndexBuilderExtensions.IncludeProperties(b.HasIndex("CompanyId", "ExpenseCategoryId", "BusinessDate"), new[] { "Amount" });
+
+                    b.HasIndex("CompanyId", "SourceType", "SourceId")
+                        .IsUnique()
+                        .HasDatabaseName("ux_ap_other_payment_source_company_id_source_type_source_id");
+
+                    b.ToTable("ap_other_payment_source", null, t =>
+                        {
+                            t.HasTrigger("tr_ap_other_payment_source_immutable");
+
+                            t.HasCheckConstraint("ck_ap_other_payment_source_amount", "[amount] > 0");
+
+                            t.HasCheckConstraint("ck_ap_other_payment_source_currency", "[base_currency] COLLATE Latin1_General_BIN LIKE '[A-Z][A-Z][A-Z]'");
+
+                            t.HasCheckConstraint("ck_ap_other_payment_source_identity", "[company_id] > 0 AND [source_id] > 0 AND [source_version] > 0 AND [gl_journal_id] > 0 AND LEN(TRIM([fingerprint])) > 0");
+
+                            t.HasCheckConstraint("ck_ap_other_payment_source_refs", "[expense_category_id] > 0 AND [expense_account_id] > 0 AND [mapping_version] > 0 AND [bank_account_id] > 0 AND LEN(TRIM([bank_reference])) > 0");
+
+                            t.HasCheckConstraint("ck_ap_other_payment_source_type", "[source_type] = 'OtherPayment'");
+                        });
+
+                    b.HasAnnotation("SqlServer:UseSqlOutputClause", false);
+                });
+
             modelBuilder.Entity("MyERP.Modules.Finance.Domain.PostedPayable", b =>
                 {
                     b.Property<long>("Id")
@@ -1379,6 +2969,9 @@ namespace MyERP.Migrations.Migrations
 
                     b.HasKey("Id")
                         .HasName("pk_ap_posted_payable");
+
+                    b.HasAlternateKey("CompanyId", "Id")
+                        .HasName("ak_ap_posted_payable_company_id_id");
 
                     b.HasIndex("CompanyId", "PurchaseSourceId")
                         .IsUnique()
@@ -1499,6 +3092,362 @@ namespace MyERP.Migrations.Migrations
                         });
                 });
 
+            modelBuilder.Entity("MyERP.Modules.Finance.Domain.PurchaseCreditAllocationSource", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("id");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<decimal>("BaseAmount")
+                        .HasPrecision(19, 4)
+                        .HasColumnType("decimal(19,4)")
+                        .HasColumnName("base_amount");
+
+                    b.Property<long>("CompanyId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("company_id");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2(6)")
+                        .HasColumnName("created_at");
+
+                    b.Property<long>("CreatedBy")
+                        .HasColumnType("bigint")
+                        .HasColumnName("created_by");
+
+                    b.Property<long>("PayableId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("payable_id");
+
+                    b.Property<long>("SourceId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("source_id");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2(6)")
+                        .HasColumnName("updated_at");
+
+                    b.Property<long?>("UpdatedBy")
+                        .HasColumnType("bigint")
+                        .HasColumnName("updated_by");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("int")
+                        .HasColumnName("version");
+
+                    b.HasKey("Id")
+                        .HasName("pk_ap_purchase_credit_allocation");
+
+                    b.HasIndex("CompanyId", "PayableId")
+                        .HasDatabaseName("ix_ap_purchase_credit_allocation_company_id_payable_id");
+
+                    b.HasIndex("CompanyId", "SourceId", "PayableId")
+                        .IsUnique()
+                        .HasDatabaseName("ux_ap_purchase_credit_allocation_company_id_source_id_payable_id");
+
+                    b.ToTable("ap_purchase_credit_allocation", null, t =>
+                        {
+                            t.HasTrigger("tr_ap_purchase_credit_allocation_immutable");
+
+                            t.HasCheckConstraint("ck_ap_purchase_credit_allocation_amount", "[base_amount] > 0");
+
+                            t.HasCheckConstraint("ck_ap_purchase_credit_allocation_refs", "[company_id] > 0 AND [source_id] > 0 AND [payable_id] > 0");
+                        });
+
+                    b.HasAnnotation("SqlServer:UseSqlOutputClause", false);
+                });
+
+            modelBuilder.Entity("MyERP.Modules.Finance.Domain.PurchaseCreditDocument", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("id");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<DateOnly>("BusinessDate")
+                        .HasColumnType("date")
+                        .HasColumnName("business_date");
+
+                    b.Property<long>("CompanyId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("company_id");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2(6)")
+                        .HasColumnName("created_at");
+
+                    b.Property<long>("CreatedBy")
+                        .HasColumnType("bigint")
+                        .HasColumnName("created_by");
+
+                    b.Property<string>("Currency")
+                        .IsRequired()
+                        .HasMaxLength(3)
+                        .IsUnicode(false)
+                        .HasColumnType("char(3)")
+                        .HasColumnName("currency")
+                        .IsFixedLength();
+
+                    b.Property<DateTime?>("DeletedAt")
+                        .HasColumnType("datetime2(6)")
+                        .HasColumnName("deleted_at");
+
+                    b.Property<string>("DocumentNo")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(30)")
+                        .HasColumnName("document_no");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit")
+                        .HasColumnName("is_deleted");
+
+                    b.Property<string>("Remark")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)")
+                        .HasColumnName("remark");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(30)")
+                        .HasColumnName("status");
+
+                    b.Property<long>("SupplierId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("supplier_id");
+
+                    b.Property<decimal>("TotalAmount")
+                        .HasPrecision(19, 4)
+                        .HasColumnType("decimal(19,4)")
+                        .HasColumnName("total_amount");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2(6)")
+                        .HasColumnName("updated_at");
+
+                    b.Property<long?>("UpdatedBy")
+                        .HasColumnType("bigint")
+                        .HasColumnName("updated_by");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("int")
+                        .HasColumnName("version");
+
+                    b.HasKey("Id")
+                        .HasName("pk_ap_purchase_credit_doc");
+
+                    b.HasAlternateKey("CompanyId", "Id")
+                        .HasName("ak_ap_purchase_credit_doc_company_id_id");
+
+                    b.HasIndex("CompanyId", "DocumentNo")
+                        .IsUnique()
+                        .HasDatabaseName("ux_ap_purchase_credit_doc_company_id_document_no");
+
+                    b.HasIndex("CompanyId", "SupplierId", "BusinessDate")
+                        .HasDatabaseName("ix_ap_purchase_credit_doc_company_id_supplier_id_business_date");
+
+                    b.HasIndex("CompanyId", "Status", "BusinessDate", "Id")
+                        .HasDatabaseName("ix_ap_purchase_credit_doc_company_id_status_business_date_id");
+
+                    b.ToTable("ap_purchase_credit_doc", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_ap_purchase_credit_doc_currency", "[currency] COLLATE Latin1_General_BIN LIKE '[A-Z][A-Z][A-Z]'");
+
+                            t.HasCheckConstraint("ck_ap_purchase_credit_doc_deleted", "([is_deleted] = 0 AND [deleted_at] IS NULL) OR ([is_deleted] = 1 AND [deleted_at] IS NOT NULL AND [status] IN ('Draft','Rejected'))");
+
+                            t.HasCheckConstraint("ck_ap_purchase_credit_doc_status", "[status] IN ('Draft','Pending','Rejected','Approved','Posted')");
+
+                            t.HasCheckConstraint("ck_ap_purchase_credit_doc_supplier", "[supplier_id] > 0 AND LEN(TRIM([document_no])) > 0");
+
+                            t.HasCheckConstraint("ck_ap_purchase_credit_doc_total", "[total_amount] > 0");
+                        });
+                });
+
+            modelBuilder.Entity("MyERP.Modules.Finance.Domain.PurchaseCreditDocumentLine", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("id");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<decimal>("Amount")
+                        .HasPrecision(19, 4)
+                        .HasColumnType("decimal(19,4)")
+                        .HasColumnName("amount");
+
+                    b.Property<long>("CompanyId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("company_id");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2(6)")
+                        .HasColumnName("created_at");
+
+                    b.Property<long>("CreatedBy")
+                        .HasColumnType("bigint")
+                        .HasColumnName("created_by");
+
+                    b.Property<long>("CreditDocumentId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("credit_document_id");
+
+                    b.Property<int>("LineNo")
+                        .HasColumnType("int")
+                        .HasColumnName("line_no");
+
+                    b.Property<long>("PayableId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("payable_id");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2(6)")
+                        .HasColumnName("updated_at");
+
+                    b.Property<long?>("UpdatedBy")
+                        .HasColumnType("bigint")
+                        .HasColumnName("updated_by");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("int")
+                        .HasColumnName("version");
+
+                    b.HasKey("Id")
+                        .HasName("pk_ap_purchase_credit_doc_line");
+
+                    b.HasIndex("CompanyId", "PayableId")
+                        .HasDatabaseName("ix_ap_purchase_credit_doc_line_company_id_payable_id");
+
+                    b.HasIndex("CompanyId", "CreditDocumentId", "LineNo")
+                        .IsUnique()
+                        .HasDatabaseName("ux_ap_purchase_credit_doc_line_company_id_credit_doc_id_line_no");
+
+                    b.HasIndex("CompanyId", "CreditDocumentId", "PayableId")
+                        .IsUnique()
+                        .HasDatabaseName("ux_ap_purchase_credit_doc_line_company_id_credit_doc_id_payable_id");
+
+                    b.ToTable("ap_purchase_credit_doc_line", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_ap_purchase_credit_doc_line_amount", "[amount] > 0");
+
+                            t.HasCheckConstraint("ck_ap_purchase_credit_doc_line_line_no", "[line_no] BETWEEN 1 AND 1000");
+                        });
+                });
+
+            modelBuilder.Entity("MyERP.Modules.Finance.Domain.PurchaseCreditSource", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("id");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<DateOnly>("BusinessDate")
+                        .HasColumnType("date")
+                        .HasColumnName("business_date");
+
+                    b.Property<long>("CompanyId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("company_id");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2(6)")
+                        .HasColumnName("created_at");
+
+                    b.Property<long>("CreatedBy")
+                        .HasColumnType("bigint")
+                        .HasColumnName("created_by");
+
+                    b.Property<string>("Currency")
+                        .IsRequired()
+                        .HasMaxLength(3)
+                        .IsUnicode(false)
+                        .HasColumnType("char(3)")
+                        .HasColumnName("currency")
+                        .IsFixedLength();
+
+                    b.Property<long>("DocumentId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("document_id");
+
+                    b.Property<int>("DocumentVersion")
+                        .HasColumnType("int")
+                        .HasColumnName("document_version");
+
+                    b.Property<string>("Fingerprint")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(128)")
+                        .HasColumnName("fingerprint");
+
+                    b.Property<long>("GlJournalId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("gl_journal_id");
+
+                    b.Property<long>("SupplierId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("supplier_id");
+
+                    b.Property<decimal>("TotalBaseAmount")
+                        .HasPrecision(19, 4)
+                        .HasColumnType("decimal(19,4)")
+                        .HasColumnName("total_base_amount");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2(6)")
+                        .HasColumnName("updated_at");
+
+                    b.Property<long?>("UpdatedBy")
+                        .HasColumnType("bigint")
+                        .HasColumnName("updated_by");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("int")
+                        .HasColumnName("version");
+
+                    b.HasKey("Id")
+                        .HasName("pk_ap_purchase_credit_source");
+
+                    b.HasAlternateKey("CompanyId", "Id")
+                        .HasName("ak_ap_purchase_credit_source_company_id_id");
+
+                    b.HasIndex("CompanyId", "DocumentId")
+                        .IsUnique()
+                        .HasDatabaseName("ux_ap_purchase_credit_source_company_id_document_id");
+
+                    b.HasIndex("CompanyId", "GlJournalId")
+                        .IsUnique()
+                        .HasDatabaseName("ux_ap_purchase_credit_source_company_id_gl_journal_id");
+
+                    b.ToTable("ap_purchase_credit_source", null, t =>
+                        {
+                            t.HasTrigger("tr_ap_purchase_credit_source_immutable");
+
+                            t.HasCheckConstraint("ck_ap_purchase_credit_source_amount", "[total_base_amount] > 0");
+
+                            t.HasCheckConstraint("ck_ap_purchase_credit_source_currency", "[currency] COLLATE Latin1_General_BIN LIKE '[A-Z][A-Z][A-Z]'");
+
+                            t.HasCheckConstraint("ck_ap_purchase_credit_source_refs", "[company_id] > 0 AND [document_id] > 0 AND [document_version] > 0 AND [supplier_id] > 0 AND [gl_journal_id] > 0 AND LEN(TRIM([fingerprint])) > 0");
+                        });
+
+                    b.HasAnnotation("SqlServer:UseSqlOutputClause", false);
+                });
+
             modelBuilder.Entity("MyERP.Modules.Finance.Domain.PurchaseInvoiceAccountMapping", b =>
                 {
                     b.Property<long>("Id")
@@ -1568,6 +3517,750 @@ namespace MyERP.Migrations.Migrations
                             t.HasCheckConstraint("ck_gl_purchase_invoice_account_map_codes", "LEN(TRIM([payable_account_code])) > 0 AND LEN(TRIM([purchase_account_code])) > 0 AND LEN(TRIM([input_tax_account_code])) > 0");
 
                             t.HasCheckConstraint("ck_gl_purchase_invoice_account_map_identity", "[company_id] > 0 AND [version] > 0");
+                        });
+
+                    b.HasAnnotation("SqlServer:UseSqlOutputClause", false);
+                });
+
+            modelBuilder.Entity("MyERP.Modules.Finance.Domain.PurchasePaymentAccountMapping", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("id");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<long>("CompanyId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("company_id");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2(6)")
+                        .HasColumnName("created_at");
+
+                    b.Property<long>("CreatedBy")
+                        .HasColumnType("bigint")
+                        .HasColumnName("created_by");
+
+                    b.Property<string>("PayableAccountCode")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(30)")
+                        .HasColumnName("payable_account_code");
+
+                    b.Property<string>("UnappliedPaymentAccountCode")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(30)")
+                        .HasColumnName("unapplied_payment_account_code");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2(6)")
+                        .HasColumnName("updated_at");
+
+                    b.Property<long?>("UpdatedBy")
+                        .HasColumnType("bigint")
+                        .HasColumnName("updated_by");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("int")
+                        .HasColumnName("version");
+
+                    b.HasKey("Id")
+                        .HasName("pk_gl_purchase_payment_account_map");
+
+                    b.HasIndex("CompanyId")
+                        .IsUnique()
+                        .HasDatabaseName("ux_gl_purchase_payment_account_map_company_id");
+
+                    b.ToTable("gl_purchase_payment_account_map", null, t =>
+                        {
+                            t.HasTrigger("tr_gl_purchase_payment_account_map_guard");
+
+                            t.HasCheckConstraint("ck_gl_purchase_payment_account_map_codes", "LEN(TRIM([unapplied_payment_account_code])) > 0 AND LEN(TRIM([payable_account_code])) > 0");
+
+                            t.HasCheckConstraint("ck_gl_purchase_payment_account_map_distinct", "UPPER(TRIM([unapplied_payment_account_code])) <> UPPER(TRIM([payable_account_code]))");
+
+                            t.HasCheckConstraint("ck_gl_purchase_payment_account_map_identity", "[company_id] > 0 AND [version] > 0");
+                        });
+
+                    b.HasAnnotation("SqlServer:UseSqlOutputClause", false);
+                });
+
+            modelBuilder.Entity("MyERP.Modules.Finance.Domain.PurchasePaymentAllocation", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("id");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<decimal>("Amount")
+                        .HasPrecision(19, 4)
+                        .HasColumnType("decimal(19,4)")
+                        .HasColumnName("amount");
+
+                    b.Property<long>("CompanyId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("company_id");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2(6)")
+                        .HasColumnName("created_at");
+
+                    b.Property<long>("CreatedBy")
+                        .HasColumnType("bigint")
+                        .HasColumnName("created_by");
+
+                    b.Property<long>("PayableId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("payable_id");
+
+                    b.Property<long>("PaymentId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("payment_id");
+
+                    b.Property<long>("SettlementId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("settlement_id");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2(6)")
+                        .HasColumnName("updated_at");
+
+                    b.Property<long?>("UpdatedBy")
+                        .HasColumnType("bigint")
+                        .HasColumnName("updated_by");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("int")
+                        .HasColumnName("version");
+
+                    b.HasKey("Id")
+                        .HasName("pk_ap_payment_allocation");
+
+                    b.HasIndex("CompanyId", "PayableId")
+                        .HasDatabaseName("ix_ap_payment_allocation_company_id_payable_id");
+
+                    SqlServerIndexBuilderExtensions.IncludeProperties(b.HasIndex("CompanyId", "PayableId"), new[] { "Amount" });
+
+                    b.HasIndex("CompanyId", "PaymentId")
+                        .HasDatabaseName("ix_ap_payment_allocation_company_id_payment_id");
+
+                    SqlServerIndexBuilderExtensions.IncludeProperties(b.HasIndex("CompanyId", "PaymentId"), new[] { "Amount" });
+
+                    b.HasIndex("CompanyId", "SettlementId", "PayableId")
+                        .IsUnique()
+                        .HasDatabaseName("ux_ap_payment_allocation_company_id_settlement_id_payable_id");
+
+                    b.ToTable("ap_payment_allocation", null, t =>
+                        {
+                            t.HasTrigger("tr_ap_payment_allocation_immutable");
+
+                            t.HasCheckConstraint("ck_ap_payment_allocation_amount", "[amount] > 0");
+
+                            t.HasCheckConstraint("ck_ap_payment_allocation_refs", "[company_id] > 0 AND [settlement_id] > 0 AND [payment_id] > 0 AND [payable_id] > 0");
+                        });
+
+                    b.HasAnnotation("SqlServer:UseSqlOutputClause", false);
+                });
+
+            modelBuilder.Entity("MyERP.Modules.Finance.Domain.PurchasePaymentDocument", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("id");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<decimal>("Amount")
+                        .HasPrecision(19, 4)
+                        .HasColumnType("decimal(19,4)")
+                        .HasColumnName("amount");
+
+                    b.Property<long>("BankAccountId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("bank_account_id");
+
+                    b.Property<string>("BankReference")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("bank_reference");
+
+                    b.Property<DateOnly>("BusinessDate")
+                        .HasColumnType("date")
+                        .HasColumnName("business_date");
+
+                    b.Property<long>("CompanyId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("company_id");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2(6)")
+                        .HasColumnName("created_at");
+
+                    b.Property<long>("CreatedBy")
+                        .HasColumnType("bigint")
+                        .HasColumnName("created_by");
+
+                    b.Property<string>("Currency")
+                        .IsRequired()
+                        .HasMaxLength(3)
+                        .IsUnicode(false)
+                        .HasColumnType("char(3)")
+                        .HasColumnName("currency")
+                        .IsFixedLength();
+
+                    b.Property<string>("CustomFields")
+                        .HasColumnType("nvarchar(max)")
+                        .HasColumnName("custom_fields");
+
+                    b.Property<DateTime?>("DeletedAt")
+                        .HasColumnType("datetime2(6)")
+                        .HasColumnName("deleted_at");
+
+                    b.Property<string>("DocumentNo")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(30)")
+                        .HasColumnName("document_no");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit")
+                        .HasColumnName("is_deleted");
+
+                    b.Property<string>("Remark")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)")
+                        .HasColumnName("remark");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(30)")
+                        .HasColumnName("status");
+
+                    b.Property<long>("SupplierId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("supplier_id");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2(6)")
+                        .HasColumnName("updated_at");
+
+                    b.Property<long?>("UpdatedBy")
+                        .HasColumnType("bigint")
+                        .HasColumnName("updated_by");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("int")
+                        .HasColumnName("version");
+
+                    b.HasKey("Id")
+                        .HasName("pk_ap_purchase_payment_doc");
+
+                    b.HasAlternateKey("CompanyId", "Id")
+                        .HasName("ak_ap_purchase_payment_doc_company_id_id");
+
+                    b.HasIndex("CompanyId", "DocumentNo")
+                        .IsUnique()
+                        .HasDatabaseName("ux_ap_purchase_payment_doc_company_id_document_no");
+
+                    b.HasIndex("CompanyId", "BankAccountId", "BankReference")
+                        .IsUnique()
+                        .HasDatabaseName("ux_ap_purchase_payment_doc_company_id_bank_account_id_bank_reference")
+                        .HasFilter("[is_deleted] = 0");
+
+                    b.HasIndex("CompanyId", "SupplierId", "BusinessDate")
+                        .HasDatabaseName("ix_ap_purchase_payment_doc_company_id_supplier_id_business_date");
+
+                    b.HasIndex("CompanyId", "Status", "BusinessDate", "Id")
+                        .HasDatabaseName("ix_ap_purchase_payment_doc_company_id_status_business_date_id");
+
+                    b.ToTable("ap_purchase_payment_doc", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_ap_purchase_payment_doc_amount", "[amount] > 0");
+
+                            t.HasCheckConstraint("ck_ap_purchase_payment_doc_currency", "[currency] COLLATE Latin1_General_BIN LIKE '[A-Z][A-Z][A-Z]'");
+
+                            t.HasCheckConstraint("ck_ap_purchase_payment_doc_custom_fields_json", "[custom_fields] IS NULL OR ISJSON([custom_fields]) = 1");
+
+                            t.HasCheckConstraint("ck_ap_purchase_payment_doc_deleted", "([is_deleted] = 0 AND [deleted_at] IS NULL) OR ([is_deleted] = 1 AND [deleted_at] IS NOT NULL AND [status] IN ('Draft','Rejected'))");
+
+                            t.HasCheckConstraint("ck_ap_purchase_payment_doc_refs", "[supplier_id] > 0 AND [bank_account_id] > 0 AND LEN(TRIM([bank_reference])) > 0 AND LEN(TRIM([document_no])) > 0");
+
+                            t.HasCheckConstraint("ck_ap_purchase_payment_doc_status", "[status] IN ('Draft','Pending','Rejected','Approved','Posted')");
+                        });
+                });
+
+            modelBuilder.Entity("MyERP.Modules.Finance.Domain.PurchasePaymentSettlement", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("id");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<string>("BaseCurrency")
+                        .IsRequired()
+                        .HasMaxLength(3)
+                        .IsUnicode(false)
+                        .HasColumnType("char(3)")
+                        .HasColumnName("base_currency")
+                        .IsFixedLength();
+
+                    b.Property<DateOnly>("BusinessDate")
+                        .HasColumnType("date")
+                        .HasColumnName("business_date");
+
+                    b.Property<long>("CompanyId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("company_id");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2(6)")
+                        .HasColumnName("created_at");
+
+                    b.Property<long>("CreatedBy")
+                        .HasColumnType("bigint")
+                        .HasColumnName("created_by");
+
+                    b.Property<string>("Fingerprint")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(128)")
+                        .HasColumnName("fingerprint");
+
+                    b.Property<long>("GlJournalId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("gl_journal_id");
+
+                    b.Property<long>("PaymentId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("payment_id");
+
+                    b.Property<long>("SourceId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("source_id");
+
+                    b.Property<string>("SourceType")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(30)")
+                        .HasColumnName("source_type");
+
+                    b.Property<int>("SourceVersion")
+                        .HasColumnType("int")
+                        .HasColumnName("source_version");
+
+                    b.Property<long>("SupplierId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("supplier_id");
+
+                    b.Property<decimal>("TotalAmount")
+                        .HasPrecision(19, 4)
+                        .HasColumnType("decimal(19,4)")
+                        .HasColumnName("total_amount");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2(6)")
+                        .HasColumnName("updated_at");
+
+                    b.Property<long?>("UpdatedBy")
+                        .HasColumnType("bigint")
+                        .HasColumnName("updated_by");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("int")
+                        .HasColumnName("version");
+
+                    b.HasKey("Id")
+                        .HasName("pk_ap_payment_settlement");
+
+                    b.HasAlternateKey("CompanyId", "Id")
+                        .HasName("ak_ap_payment_settlement_company_id_id");
+
+                    b.HasIndex("GlJournalId")
+                        .IsUnique()
+                        .HasDatabaseName("ux_ap_payment_settlement_gl_journal_id");
+
+                    b.HasIndex("CompanyId", "GlJournalId")
+                        .HasDatabaseName("ix_ap_payment_settlement_company_id_gl_journal_id");
+
+                    b.HasIndex("CompanyId", "PaymentId")
+                        .HasDatabaseName("ix_ap_payment_settlement_company_id_payment_id");
+
+                    b.HasIndex("CompanyId", "SupplierId")
+                        .HasDatabaseName("ix_ap_payment_settlement_company_id_supplier_id");
+
+                    b.HasIndex("CompanyId", "SourceType", "SourceId")
+                        .IsUnique()
+                        .HasDatabaseName("ux_ap_payment_settlement_company_id_source_type_source_id");
+
+                    b.ToTable("ap_payment_settlement", null, t =>
+                        {
+                            t.HasTrigger("tr_ap_payment_settlement_immutable");
+
+                            t.HasCheckConstraint("ck_ap_payment_settlement_amount", "[total_amount] > 0");
+
+                            t.HasCheckConstraint("ck_ap_payment_settlement_currency", "[base_currency] COLLATE Latin1_General_BIN LIKE '[A-Z][A-Z][A-Z]'");
+
+                            t.HasCheckConstraint("ck_ap_payment_settlement_identity", "[company_id] > 0 AND [supplier_id] > 0 AND [source_id] > 0 AND [source_version] > 0 AND [gl_journal_id] > 0 AND LEN(TRIM([fingerprint])) > 0 AND [payment_id] > 0");
+
+                            t.HasCheckConstraint("ck_ap_payment_settlement_type", "[source_type] = 'PaymentWriteOff'");
+                        });
+
+                    b.HasAnnotation("SqlServer:UseSqlOutputClause", false);
+                });
+
+            modelBuilder.Entity("MyERP.Modules.Finance.Domain.PurchasePaymentSettlementDocument", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("id");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<DateOnly>("BusinessDate")
+                        .HasColumnType("date")
+                        .HasColumnName("business_date");
+
+                    b.Property<long>("CompanyId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("company_id");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2(6)")
+                        .HasColumnName("created_at");
+
+                    b.Property<long>("CreatedBy")
+                        .HasColumnType("bigint")
+                        .HasColumnName("created_by");
+
+                    b.Property<string>("Currency")
+                        .IsRequired()
+                        .HasMaxLength(3)
+                        .IsUnicode(false)
+                        .HasColumnType("char(3)")
+                        .HasColumnName("currency")
+                        .IsFixedLength();
+
+                    b.Property<string>("CustomFields")
+                        .HasColumnType("nvarchar(max)")
+                        .HasColumnName("custom_fields");
+
+                    b.Property<DateTime?>("DeletedAt")
+                        .HasColumnType("datetime2(6)")
+                        .HasColumnName("deleted_at");
+
+                    b.Property<string>("DocumentNo")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(30)")
+                        .HasColumnName("document_no");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit")
+                        .HasColumnName("is_deleted");
+
+                    b.Property<long>("PaymentId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("payment_id");
+
+                    b.Property<string>("Remark")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)")
+                        .HasColumnName("remark");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(30)")
+                        .HasColumnName("status");
+
+                    b.Property<long>("SupplierId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("supplier_id");
+
+                    b.Property<decimal>("TotalAmount")
+                        .HasPrecision(19, 4)
+                        .HasColumnType("decimal(19,4)")
+                        .HasColumnName("total_amount");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2(6)")
+                        .HasColumnName("updated_at");
+
+                    b.Property<long?>("UpdatedBy")
+                        .HasColumnType("bigint")
+                        .HasColumnName("updated_by");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("int")
+                        .HasColumnName("version");
+
+                    b.HasKey("Id")
+                        .HasName("pk_ap_payment_settlement_doc");
+
+                    b.HasAlternateKey("CompanyId", "Id")
+                        .HasName("ak_ap_payment_settlement_doc_company_id_id");
+
+                    b.HasIndex("CompanyId", "DocumentNo")
+                        .IsUnique()
+                        .HasDatabaseName("ux_ap_payment_settlement_doc_company_id_document_no");
+
+                    b.HasIndex("CompanyId", "PaymentId")
+                        .HasDatabaseName("ix_ap_payment_settlement_doc_company_id_payment_id");
+
+                    b.HasIndex("CompanyId", "SupplierId", "BusinessDate")
+                        .HasDatabaseName("ix_ap_payment_settlement_doc_company_id_supplier_id_business_date");
+
+                    b.HasIndex("CompanyId", "Status", "BusinessDate", "Id")
+                        .HasDatabaseName("ix_ap_payment_settlement_doc_company_id_status_business_date_id");
+
+                    b.ToTable("ap_payment_settlement_doc", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_ap_payment_settlement_doc_currency", "[currency] COLLATE Latin1_General_BIN LIKE '[A-Z][A-Z][A-Z]'");
+
+                            t.HasCheckConstraint("ck_ap_payment_settlement_doc_custom_fields_json", "[custom_fields] IS NULL OR ISJSON([custom_fields]) = 1");
+
+                            t.HasCheckConstraint("ck_ap_payment_settlement_doc_deleted", "([is_deleted] = 0 AND [deleted_at] IS NULL) OR ([is_deleted] = 1 AND [deleted_at] IS NOT NULL AND [status] IN ('Draft','Rejected'))");
+
+                            t.HasCheckConstraint("ck_ap_payment_settlement_doc_refs", "[supplier_id] > 0 AND [payment_id] > 0 AND LEN(TRIM([document_no])) > 0");
+
+                            t.HasCheckConstraint("ck_ap_payment_settlement_doc_status", "[status] IN ('Draft','Pending','Rejected','Approved','Posted')");
+
+                            t.HasCheckConstraint("ck_ap_payment_settlement_doc_total", "[total_amount] > 0");
+                        });
+                });
+
+            modelBuilder.Entity("MyERP.Modules.Finance.Domain.PurchasePaymentSettlementDocumentLine", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("id");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<decimal>("Amount")
+                        .HasPrecision(19, 4)
+                        .HasColumnType("decimal(19,4)")
+                        .HasColumnName("amount");
+
+                    b.Property<long>("CompanyId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("company_id");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2(6)")
+                        .HasColumnName("created_at");
+
+                    b.Property<long>("CreatedBy")
+                        .HasColumnType("bigint")
+                        .HasColumnName("created_by");
+
+                    b.Property<int>("LineNo")
+                        .HasColumnType("int")
+                        .HasColumnName("line_no");
+
+                    b.Property<long>("PayableId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("payable_id");
+
+                    b.Property<long>("SettlementDocumentId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("settlement_doc_id");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2(6)")
+                        .HasColumnName("updated_at");
+
+                    b.Property<long?>("UpdatedBy")
+                        .HasColumnType("bigint")
+                        .HasColumnName("updated_by");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("int")
+                        .HasColumnName("version");
+
+                    b.HasKey("Id")
+                        .HasName("pk_ap_payment_settlement_doc_line");
+
+                    b.HasIndex("CompanyId", "PayableId")
+                        .HasDatabaseName("ix_ap_payment_settlement_doc_line_company_id_payable_id");
+
+                    b.HasIndex("CompanyId", "SettlementDocumentId", "LineNo")
+                        .IsUnique()
+                        .HasDatabaseName("ux_ap_payment_settlement_doc_line_company_id_settlement_doc_id_line_no");
+
+                    b.HasIndex("CompanyId", "SettlementDocumentId", "PayableId")
+                        .IsUnique()
+                        .HasDatabaseName("ux_ap_payment_settlement_doc_line_company_id_settlement_doc_id_payable_id");
+
+                    b.ToTable("ap_payment_settlement_doc_line", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_ap_payment_settlement_doc_line_amount", "[amount] > 0");
+
+                            t.HasCheckConstraint("ck_ap_payment_settlement_doc_line_line_no", "[line_no] BETWEEN 1 AND 1000");
+                        });
+                });
+
+            modelBuilder.Entity("MyERP.Modules.Finance.Domain.PurchasePaymentSource", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("id");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<decimal>("Amount")
+                        .HasPrecision(19, 4)
+                        .HasColumnType("decimal(19,4)")
+                        .HasColumnName("amount");
+
+                    b.Property<long>("BankAccountId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("bank_account_id");
+
+                    b.Property<string>("BankReference")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("bank_reference");
+
+                    b.Property<string>("BaseCurrency")
+                        .IsRequired()
+                        .HasMaxLength(3)
+                        .IsUnicode(false)
+                        .HasColumnType("char(3)")
+                        .HasColumnName("base_currency")
+                        .IsFixedLength();
+
+                    b.Property<DateOnly>("BusinessDate")
+                        .HasColumnType("date")
+                        .HasColumnName("business_date");
+
+                    b.Property<long>("CompanyId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("company_id");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2(6)")
+                        .HasColumnName("created_at");
+
+                    b.Property<long>("CreatedBy")
+                        .HasColumnType("bigint")
+                        .HasColumnName("created_by");
+
+                    b.Property<string>("Fingerprint")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(128)")
+                        .HasColumnName("fingerprint");
+
+                    b.Property<long>("GlJournalId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("gl_journal_id");
+
+                    b.Property<long>("SourceId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("source_id");
+
+                    b.Property<string>("SourceType")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(30)")
+                        .HasColumnName("source_type");
+
+                    b.Property<int>("SourceVersion")
+                        .HasColumnType("int")
+                        .HasColumnName("source_version");
+
+                    b.Property<long>("SupplierId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("supplier_id");
+
+                    b.Property<decimal>("UnappliedAmount")
+                        .HasPrecision(19, 4)
+                        .HasColumnType("decimal(19,4)")
+                        .HasColumnName("unapplied_amount");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2(6)")
+                        .HasColumnName("updated_at");
+
+                    b.Property<long?>("UpdatedBy")
+                        .HasColumnType("bigint")
+                        .HasColumnName("updated_by");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("int")
+                        .HasColumnName("version");
+
+                    b.HasKey("Id")
+                        .HasName("pk_ap_payment_source");
+
+                    b.HasAlternateKey("CompanyId", "Id")
+                        .HasName("ak_ap_payment_source_company_id_id");
+
+                    b.HasIndex("GlJournalId")
+                        .IsUnique()
+                        .HasDatabaseName("ux_ap_payment_source_gl_journal_id");
+
+                    b.HasIndex("CompanyId", "GlJournalId")
+                        .HasDatabaseName("ix_ap_payment_source_company_id_gl_journal_id");
+
+                    b.HasIndex("CompanyId", "BankAccountId", "BankReference")
+                        .IsUnique()
+                        .HasDatabaseName("ux_ap_payment_source_company_id_bank_account_id_bank_reference");
+
+                    b.HasIndex("CompanyId", "SourceType", "SourceId")
+                        .IsUnique()
+                        .HasDatabaseName("ux_ap_payment_source_company_id_source_type_source_id");
+
+                    b.HasIndex("CompanyId", "SupplierId", "BusinessDate")
+                        .HasDatabaseName("ix_ap_payment_source_company_id_supplier_id_business_date");
+
+                    SqlServerIndexBuilderExtensions.IncludeProperties(b.HasIndex("CompanyId", "SupplierId", "BusinessDate"), new[] { "UnappliedAmount" });
+
+                    b.ToTable("ap_payment_source", null, t =>
+                        {
+                            t.HasTrigger("tr_ap_payment_source_origin");
+
+                            t.HasCheckConstraint("ck_ap_payment_source_amounts", "[amount] > 0 AND [unapplied_amount] >= 0 AND [unapplied_amount] <= [amount]");
+
+                            t.HasCheckConstraint("ck_ap_payment_source_bank", "[bank_account_id] > 0 AND LEN(TRIM([bank_reference])) > 0");
+
+                            t.HasCheckConstraint("ck_ap_payment_source_currency", "[base_currency] COLLATE Latin1_General_BIN LIKE '[A-Z][A-Z][A-Z]'");
+
+                            t.HasCheckConstraint("ck_ap_payment_source_identity", "[company_id] > 0 AND [supplier_id] > 0 AND [source_id] > 0 AND [source_version] > 0 AND [gl_journal_id] > 0 AND LEN(TRIM([fingerprint])) > 0");
+
+                            t.HasCheckConstraint("ck_ap_payment_source_type", "[source_type] = 'PurchasePayment'");
                         });
 
                     b.HasAnnotation("SqlServer:UseSqlOutputClause", false);
@@ -2607,6 +5300,105 @@ namespace MyERP.Migrations.Migrations
                         });
                 });
 
+            modelBuilder.Entity("MyERP.Modules.Inventory.Domain.InventoryLowStockManifestRecord", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("id");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<string>("ActorScopeDigest")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(64)")
+                        .HasColumnName("actor_scope_digest");
+
+                    b.Property<DateOnly>("AsOfDate")
+                        .HasColumnType("date")
+                        .HasColumnName("as_of_date");
+
+                    b.Property<long>("CompanyId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("company_id");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2(6)")
+                        .HasColumnName("created_at");
+
+                    b.Property<long>("CreatedBy")
+                        .HasColumnType("bigint")
+                        .HasColumnName("created_by");
+
+                    b.Property<DateTimeOffset>("ExpiresAt")
+                        .HasColumnType("datetimeoffset")
+                        .HasColumnName("expires_at");
+
+                    b.Property<int>("LowCount")
+                        .HasColumnType("int")
+                        .HasColumnName("low_count");
+
+                    b.Property<int>("MovementCount")
+                        .HasColumnType("int")
+                        .HasColumnName("movement_count");
+
+                    b.Property<string>("RowsJson")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)")
+                        .HasColumnName("rows_json");
+
+                    b.Property<string>("RowsSha256")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(64)")
+                        .HasColumnName("rows_sha256");
+
+                    b.Property<int>("ThresholdCount")
+                        .HasColumnType("int")
+                        .HasColumnName("threshold_count");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2(6)")
+                        .HasColumnName("updated_at");
+
+                    b.Property<long?>("UpdatedBy")
+                        .HasColumnType("bigint")
+                        .HasColumnName("updated_by");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("int")
+                        .HasColumnName("version");
+
+                    b.Property<long?>("WarehouseId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("warehouse_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_inv_low_stock_manifest");
+
+                    b.HasIndex("CompanyId", "ExpiresAt")
+                        .HasDatabaseName("ix_inv_low_stock_manifest_company_id_expires_at");
+
+                    b.ToTable("inv_low_stock_manifest", null, t =>
+                        {
+                            t.HasTrigger("tr_inv_low_stock_manifest_immutable");
+
+                            t.HasCheckConstraint("ck_inv_low_stock_manifest_audit", "[version] = 1 AND [updated_at] IS NULL AND [updated_by] IS NULL");
+
+                            t.HasCheckConstraint("ck_inv_low_stock_manifest_owner", "[company_id] > 0 AND [created_by] > 0");
+
+                            t.HasCheckConstraint("ck_inv_low_stock_manifest_rows", "ISJSON([rows_json]) = 1 AND [threshold_count] >= 0 AND [movement_count] >= 0 AND [low_count] BETWEEN 0 AND [threshold_count]");
+
+                            t.HasCheckConstraint("ck_inv_low_stock_manifest_warehouse", "[warehouse_id] IS NULL OR [warehouse_id] > 0");
+                        });
+
+                    b.HasAnnotation("SqlServer:UseSqlOutputClause", false);
+                });
+
             modelBuilder.Entity("MyERP.Modules.Inventory.Domain.InventoryReference", b =>
                 {
                     b.Property<long>("Id")
@@ -2708,6 +5500,113 @@ namespace MyERP.Migrations.Migrations
                     b.ToTable("inv_reference", null, t =>
                         {
                             t.HasCheckConstraint("ck_inv_reference_location", "([location_id] IS NULL AND [location_code] IS NULL) OR ([location_id] IS NOT NULL AND [location_code] IS NOT NULL)");
+                        });
+                });
+
+            modelBuilder.Entity("MyERP.Modules.Inventory.Domain.InventoryReportManifestRecord", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("id");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<string>("ActorScopeDigest")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(64)")
+                        .HasColumnName("actor_scope_digest");
+
+                    b.Property<long>("CompanyId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("company_id");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2(6)")
+                        .HasColumnName("created_at");
+
+                    b.Property<long>("CreatedBy")
+                        .HasColumnType("bigint")
+                        .HasColumnName("created_by");
+
+                    b.Property<DateTimeOffset>("ExpiresAt")
+                        .HasColumnType("datetimeoffset")
+                        .HasColumnName("expires_at");
+
+                    b.Property<DateOnly>("FromDate")
+                        .HasColumnType("date")
+                        .HasColumnName("from_date");
+
+                    b.Property<long?>("ItemId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("item_id");
+
+                    b.Property<long?>("LocationId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("location_id");
+
+                    b.Property<int>("PageSize")
+                        .HasColumnType("int")
+                        .HasColumnName("page_size");
+
+                    b.Property<string>("RowsJson")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)")
+                        .HasColumnName("rows_json");
+
+                    b.Property<string>("RowsSha256")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(64)")
+                        .HasColumnName("rows_sha256");
+
+                    b.Property<DateOnly>("ThroughDate")
+                        .HasColumnType("date")
+                        .HasColumnName("through_date");
+
+                    b.Property<int>("TotalCount")
+                        .HasColumnType("int")
+                        .HasColumnName("total_count");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2(6)")
+                        .HasColumnName("updated_at");
+
+                    b.Property<long?>("UpdatedBy")
+                        .HasColumnType("bigint")
+                        .HasColumnName("updated_by");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("int")
+                        .HasColumnName("version");
+
+                    b.Property<long?>("WarehouseId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("warehouse_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_inv_report_manifest");
+
+                    b.HasIndex("CompanyId", "ExpiresAt")
+                        .HasDatabaseName("ix_inv_report_manifest_company_id_expires_at");
+
+                    b.ToTable("inv_report_manifest", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_inv_report_manifest_audit", "[version] = 1 AND [updated_at] IS NULL AND [updated_by] IS NULL");
+
+                            t.HasCheckConstraint("ck_inv_report_manifest_company", "[company_id] > 0 AND [created_by] > 0");
+
+                            t.HasCheckConstraint("ck_inv_report_manifest_dates", "[through_date] >= [from_date] AND DATEDIFF(day, [from_date], [through_date]) < 366");
+
+                            t.HasCheckConstraint("ck_inv_report_manifest_ids", "([item_id] IS NULL OR [item_id] > 0) AND ([warehouse_id] IS NULL OR [warehouse_id] > 0) AND ([location_id] IS NULL OR [location_id] > 0)");
+
+                            t.HasCheckConstraint("ck_inv_report_manifest_page", "[page_size] BETWEEN 1 AND 200");
+
+                            t.HasCheckConstraint("ck_inv_report_manifest_rows", "ISJSON([rows_json]) = 1 AND [total_count] >= 0");
                         });
                 });
 
@@ -4632,6 +7531,81 @@ namespace MyERP.Migrations.Migrations
                             t.HasCheckConstraint("ck_md_account_custom_fields_json", "[custom_fields] IS NULL OR ISJSON([custom_fields]) = 1");
 
                             t.HasCheckConstraint("ck_md_account_parent", "[parent_id] <> [id]");
+                        });
+                });
+
+            modelBuilder.Entity("MyERP.Modules.MasterData.Domain.AssetClass", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("id");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(30)")
+                        .HasColumnName("code");
+
+                    b.Property<long>("CompanyId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("company_id");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2(6)")
+                        .HasColumnName("created_at");
+
+                    b.Property<long>("CreatedBy")
+                        .HasColumnType("bigint")
+                        .HasColumnName("created_by");
+
+                    b.Property<string>("CustomFields")
+                        .HasColumnType("nvarchar(max)")
+                        .HasColumnName("custom_fields");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit")
+                        .HasColumnName("is_active");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit")
+                        .HasColumnName("is_deleted");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)")
+                        .HasColumnName("name");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2(6)")
+                        .HasColumnName("updated_at");
+
+                    b.Property<long?>("UpdatedBy")
+                        .HasColumnType("bigint")
+                        .HasColumnName("updated_by");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("int")
+                        .HasColumnName("version");
+
+                    b.HasKey("Id")
+                        .HasName("pk_md_asset_class");
+
+                    b.HasIndex("CompanyId", "Code")
+                        .IsUnique()
+                        .HasDatabaseName("ux_md_asset_class_company_id_code");
+
+                    b.HasIndex("CompanyId", "Name")
+                        .HasDatabaseName("ix_md_asset_class_company_id_name");
+
+                    b.ToTable("md_asset_class", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_md_asset_class_custom_fields_json", "[custom_fields] IS NULL OR ISJSON([custom_fields]) = 1");
                         });
                 });
 
@@ -7153,6 +10127,18 @@ namespace MyERP.Migrations.Migrations
                         .HasColumnType("datetime2(6)")
                         .HasColumnName("deleted_at");
 
+                    b.Property<long?>("FiJournalId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("fi_journal_id");
+
+                    b.Property<long?>("FiPayableId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("fi_payable_id");
+
+                    b.Property<long?>("FiPurchaseSourceId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("fi_purchase_source_id");
+
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("bit")
                         .HasColumnName("is_deleted");
@@ -7163,6 +10149,14 @@ namespace MyERP.Migrations.Migrations
                         .HasColumnType("nvarchar(80)")
                         .HasColumnName("number_key")
                         .UseCollation("Latin1_General_100_BIN2");
+
+                    b.Property<DateTime?>("PostedAt")
+                        .HasColumnType("datetime2(6)")
+                        .HasColumnName("posted_at");
+
+                    b.Property<int?>("PostedFromVersion")
+                        .HasColumnType("int")
+                        .HasColumnName("posted_from_version");
 
                     b.Property<long>("PurchaseOrderId")
                         .HasColumnType("bigint")
@@ -7219,6 +10213,9 @@ namespace MyERP.Migrations.Migrations
                     b.HasAlternateKey("CompanyId", "Id")
                         .HasName("ak_pur_purchase_invoice_company_id_id");
 
+                    b.HasIndex("CompanyId", "BusinessDate", "Id")
+                        .HasDatabaseName("ix_pur_purchase_invoice_company_id_business_date_id");
+
                     b.HasIndex("CompanyId", "SupplierId", "Id")
                         .HasDatabaseName("ix_pur_purchase_invoice_company_id_supplier_id_id");
 
@@ -7232,6 +10229,8 @@ namespace MyERP.Migrations.Migrations
                             t.HasCheckConstraint("ck_pur_invoice_header_status", "[status] IN ('Draft', 'Matched', 'Disputed', 'Rejected', 'Posted')");
 
                             t.HasCheckConstraint("ck_pur_invoice_header_totals", "[total_net] >= 0 AND [total_tax] >= 0 AND [total_gross] = [total_net] + [total_tax]");
+
+                            t.HasCheckConstraint("ck_pur_invoice_posted", "([status] = 'Posted' AND [posted_at] IS NOT NULL AND ISNULL([posted_from_version], 0) > 0 AND ISNULL([fi_purchase_source_id], 0) > 0 AND ISNULL([fi_payable_id], 0) > 0 AND ISNULL([fi_journal_id], 0) > 0) OR ([status] <> 'Posted' AND [posted_at] IS NULL AND [posted_from_version] IS NULL AND [fi_purchase_source_id] IS NULL AND [fi_payable_id] IS NULL AND [fi_journal_id] IS NULL)");
                         });
                 });
 
@@ -7409,6 +10408,156 @@ namespace MyERP.Migrations.Migrations
                         });
                 });
 
+            modelBuilder.Entity("MyERP.Modules.Purchasing.Domain.PurchaseInvoiceResolutionRecord", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("id");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<string>("Action")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(10)")
+                        .HasColumnName("action");
+
+                    b.Property<long>("CompanyId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("company_id");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2(6)")
+                        .HasColumnName("created_at");
+
+                    b.Property<long>("CreatedBy")
+                        .HasColumnType("bigint")
+                        .HasColumnName("created_by");
+
+                    b.Property<decimal>("GrossDifference")
+                        .HasPrecision(19, 4)
+                        .HasColumnType("decimal(19,4)")
+                        .HasColumnName("gross_difference");
+
+                    b.Property<long>("InvoiceId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("invoice_id");
+
+                    b.Property<int>("InvoiceVersion")
+                        .HasColumnType("int")
+                        .HasColumnName("invoice_version");
+
+                    b.Property<int>("LineNo")
+                        .HasColumnType("int")
+                        .HasColumnName("line_no");
+
+                    b.Property<decimal>("NetDifference")
+                        .HasPrecision(19, 4)
+                        .HasColumnType("decimal(19,4)")
+                        .HasColumnName("net_difference");
+
+                    b.Property<string>("Reason")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)")
+                        .HasColumnName("reason");
+
+                    b.Property<decimal>("TaxDifference")
+                        .HasPrecision(19, 4)
+                        .HasColumnType("decimal(19,4)")
+                        .HasColumnName("tax_difference");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2(6)")
+                        .HasColumnName("updated_at");
+
+                    b.Property<long?>("UpdatedBy")
+                        .HasColumnType("bigint")
+                        .HasColumnName("updated_by");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("int")
+                        .HasColumnName("version");
+
+                    b.HasKey("Id")
+                        .HasName("pk_pur_purchase_invoice_resolution");
+
+                    b.HasIndex("CompanyId", "InvoiceId", "InvoiceVersion", "LineNo")
+                        .IsUnique()
+                        .HasDatabaseName("ux_pur_purchase_invoice_resolution_company_id_invoice_id_invoice_version_line_no");
+
+                    b.ToTable("pur_purchase_invoice_resolution", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_pur_invoice_resolution_action", "[action] IN ('Accept', 'Reject')");
+
+                            t.HasCheckConstraint("ck_pur_invoice_resolution_reason", "LEN([reason]) > 0");
+
+                            t.HasCheckConstraint("ck_pur_invoice_resolution_refs", "[invoice_id] > 0 AND [invoice_version] > 0 AND [line_no] > 0");
+                        });
+                });
+
+            modelBuilder.Entity("MyERP.Modules.Purchasing.Domain.PurchaseOrderAwardSource", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("id");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<long>("AwardId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("award_id");
+
+                    b.Property<long>("CompanyId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("company_id");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2(6)")
+                        .HasColumnName("created_at");
+
+                    b.Property<long>("CreatedBy")
+                        .HasColumnType("bigint")
+                        .HasColumnName("created_by");
+
+                    b.Property<long>("PurchaseOrderLineId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("purchase_order_line_id");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2(6)")
+                        .HasColumnName("updated_at");
+
+                    b.Property<long?>("UpdatedBy")
+                        .HasColumnType("bigint")
+                        .HasColumnName("updated_by");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("int")
+                        .HasColumnName("version");
+
+                    b.HasKey("Id")
+                        .HasName("pk_pur_order_source");
+
+                    b.HasIndex("CompanyId", "AwardId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_pur_order_source_company_id_award_id");
+
+                    b.HasIndex("CompanyId", "PurchaseOrderLineId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_pur_order_source_company_id_purchase_order_line_id");
+
+                    b.ToTable("pur_order_source", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_pur_order_source_refs", "[purchase_order_line_id] > 0 AND [award_id] > 0");
+                        });
+                });
+
             modelBuilder.Entity("MyERP.Modules.Purchasing.Domain.PurchaseOrderSource", b =>
                 {
                     b.Property<long>("Id")
@@ -7417,6 +10566,41 @@ namespace MyERP.Migrations.Migrations
                         .HasColumnName("id");
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<string>("BaseCurrencyCode")
+                        .HasMaxLength(3)
+                        .IsUnicode(false)
+                        .HasColumnType("char(3)")
+                        .HasColumnName("base_currency_code")
+                        .IsFixedLength();
+
+                    b.Property<decimal?>("BaseGross")
+                        .HasPrecision(19, 4)
+                        .HasColumnType("decimal(19,4)")
+                        .HasColumnName("base_gross");
+
+                    b.Property<decimal?>("BaseNet")
+                        .HasPrecision(19, 4)
+                        .HasColumnType("decimal(19,4)")
+                        .HasColumnName("base_net");
+
+                    b.Property<decimal?>("BaseTax")
+                        .HasPrecision(19, 4)
+                        .HasColumnType("decimal(19,4)")
+                        .HasColumnName("base_tax");
+
+                    b.Property<long?>("BranchId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("branch_id");
+
+                    b.Property<DateOnly?>("BusinessDate")
+                        .HasColumnType("date")
+                        .HasColumnName("business_date");
+
+                    b.Property<string>("CancelReason")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)")
+                        .HasColumnName("cancel_reason");
 
                     b.Property<long>("CompanyId")
                         .HasColumnType("bigint")
@@ -7442,9 +10626,41 @@ namespace MyERP.Migrations.Migrations
                         .HasColumnType("datetime2(6)")
                         .HasColumnName("deleted_at");
 
+                    b.Property<long?>("DepartmentId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("department_id");
+
+                    b.Property<string>("DocumentNo")
+                        .HasMaxLength(50)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(50)")
+                        .HasColumnName("document_no");
+
+                    b.Property<decimal?>("ExchangeRate")
+                        .HasPrecision(19, 8)
+                        .HasColumnType("decimal(19,8)")
+                        .HasColumnName("exchange_rate");
+
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("bit")
                         .HasColumnName("is_deleted");
+
+                    b.Property<long?>("OwnerId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("owner_id");
+
+                    b.Property<string>("Remark")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)")
+                        .HasColumnName("remark");
+
+                    b.Property<bool>("RequisitionConsumptionActive")
+                        .HasColumnType("bit")
+                        .HasColumnName("requisition_consumption_active");
+
+                    b.Property<long?>("RfqId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("rfq_id");
 
                     b.Property<string>("Status")
                         .IsRequired()
@@ -7476,11 +10692,30 @@ namespace MyERP.Migrations.Migrations
                     b.HasAlternateKey("CompanyId", "Id")
                         .HasName("ak_pur_purchase_order_company_id_id");
 
+                    b.HasIndex("CompanyId", "DocumentNo")
+                        .IsUnique()
+                        .HasDatabaseName("ix_pur_purchase_order_company_id_document_no")
+                        .HasFilter("[document_no] IS NOT NULL");
+
+                    b.HasIndex("CompanyId", "RfqId")
+                        .HasDatabaseName("ix_pur_purchase_order_company_id_rfq_id");
+
+                    b.HasIndex("CompanyId", "Status", "BusinessDate", "Id")
+                        .HasDatabaseName("ix_pur_purchase_order_company_id_status_business_date_id");
+
                     b.HasIndex("CompanyId", "SupplierId", "Status", "Id")
                         .HasDatabaseName("ix_pur_purchase_order_company_id_supplier_id_status_id");
 
                     b.ToTable("pur_purchase_order", null, t =>
                         {
+                            t.HasCheckConstraint("ck_pur_order_cancel_reason", "[cancel_reason] IS NULL OR [status] = 'Cancelled'");
+
+                            t.HasCheckConstraint("ck_pur_order_consumption_state", "[requisition_consumption_active] = 0 OR ([is_deleted] = 0 AND [status] IN ('PendingApproval','Approved'))");
+
+                            t.HasCheckConstraint("ck_pur_order_conversion_amount", "([base_net] IS NULL AND [base_tax] IS NULL AND [base_gross] IS NULL) OR ([base_net] >= 0 AND [base_tax] >= 0 AND [base_gross] = [base_net] + [base_tax])");
+
+                            t.HasCheckConstraint("ck_pur_order_rate_snapshot", "([base_currency_code] IS NULL AND [exchange_rate] IS NULL) OR ([base_currency_code] IS NOT NULL AND [exchange_rate] IS NOT NULL AND [exchange_rate] > 0 AND ([currency] <> [base_currency_code] OR [exchange_rate] = 1))");
+
                             t.HasCheckConstraint("ck_pur_order_status", "[status] IN ('Draft','PendingApproval','Approved','Rejected','Cancelled')");
 
                             t.HasCheckConstraint("ck_pur_order_supplier", "[supplier_id] > 0");
@@ -7496,6 +10731,21 @@ namespace MyERP.Migrations.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
 
+                    b.Property<decimal?>("BaseGross")
+                        .HasPrecision(19, 4)
+                        .HasColumnType("decimal(19,4)")
+                        .HasColumnName("base_gross");
+
+                    b.Property<decimal?>("BaseNet")
+                        .HasPrecision(19, 4)
+                        .HasColumnType("decimal(19,4)")
+                        .HasColumnName("base_net");
+
+                    b.Property<decimal?>("BaseTax")
+                        .HasPrecision(19, 4)
+                        .HasColumnType("decimal(19,4)")
+                        .HasColumnName("base_tax");
+
                     b.Property<long>("CompanyId")
                         .HasColumnType("bigint")
                         .HasColumnName("company_id");
@@ -7508,6 +10758,11 @@ namespace MyERP.Migrations.Migrations
                         .HasColumnType("bigint")
                         .HasColumnName("created_by");
 
+                    b.Property<decimal?>("ExchangeRate")
+                        .HasPrecision(19, 8)
+                        .HasColumnType("decimal(19,8)")
+                        .HasColumnName("exchange_rate");
+
                     b.Property<int>("LineNo")
                         .HasColumnType("int")
                         .HasColumnName("line_no");
@@ -7515,6 +10770,35 @@ namespace MyERP.Migrations.Migrations
                     b.Property<long>("MaterialId")
                         .HasColumnType("bigint")
                         .HasColumnName("material_id");
+
+                    b.Property<decimal?>("OriginalGross")
+                        .HasPrecision(19, 4)
+                        .HasColumnType("decimal(19,4)")
+                        .HasColumnName("original_gross");
+
+                    b.Property<decimal?>("OriginalNet")
+                        .HasPrecision(19, 4)
+                        .HasColumnType("decimal(19,4)")
+                        .HasColumnName("original_net");
+
+                    b.Property<decimal?>("OriginalTax")
+                        .HasPrecision(19, 4)
+                        .HasColumnType("decimal(19,4)")
+                        .HasColumnName("original_tax");
+
+                    b.Property<decimal>("PendingReceiptReserved")
+                        .ValueGeneratedOnAdd()
+                        .HasPrecision(19, 6)
+                        .HasColumnType("decimal(19,6)")
+                        .HasDefaultValue(0m)
+                        .HasColumnName("pending_receipt_reserved");
+
+                    b.Property<decimal>("PostedReceived")
+                        .ValueGeneratedOnAdd()
+                        .HasPrecision(19, 6)
+                        .HasColumnType("decimal(19,6)")
+                        .HasDefaultValue(0m)
+                        .HasColumnName("posted_received");
 
                     b.Property<long>("PurchaseOrderId")
                         .HasColumnType("bigint")
@@ -7524,6 +10808,14 @@ namespace MyERP.Migrations.Migrations
                         .HasPrecision(19, 6)
                         .HasColumnType("decimal(19,6)")
                         .HasColumnName("quantity");
+
+                    b.Property<long?>("RequisitionLineId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("requisition_line_id");
+
+                    b.Property<long?>("TaxRateId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("tax_rate_id");
 
                     b.Property<decimal>("TaxRatePercent")
                         .HasPrecision(9, 4)
@@ -7557,15 +10849,111 @@ namespace MyERP.Migrations.Migrations
                     b.HasIndex("CompanyId", "MaterialId")
                         .HasDatabaseName("ix_pur_purchase_order_line_company_id_material_id");
 
+                    b.HasIndex("CompanyId", "RequisitionLineId")
+                        .HasDatabaseName("ix_pur_purchase_order_line_company_id_requisition_line_id");
+
+                    b.HasIndex("CompanyId", "TaxRateId")
+                        .HasDatabaseName("ix_pur_purchase_order_line_company_id_tax_rate_id");
+
                     b.HasIndex("CompanyId", "PurchaseOrderId", "LineNo")
                         .IsUnique()
                         .HasDatabaseName("ix_pur_purchase_order_line_company_id_purchase_order_id_line_no");
 
                     b.ToTable("pur_purchase_order_line", null, t =>
                         {
+                            t.HasCheckConstraint("ck_pur_order_line_conversion_amount", "([base_net] IS NULL AND [base_tax] IS NULL AND [base_gross] IS NULL) OR ([base_net] >= 0 AND [base_tax] >= 0 AND [base_gross] = [base_net] + [base_tax])");
+
+                            t.HasCheckConstraint("ck_pur_order_line_original_amount", "([original_net] IS NULL AND [original_tax] IS NULL AND [original_gross] IS NULL) OR ([original_net] >= 0 AND [original_tax] >= 0 AND [original_gross] = [original_net] + [original_tax])");
+
+                            t.HasCheckConstraint("ck_pur_order_line_receipt_capacity", "[posted_received] >= 0 AND [pending_receipt_reserved] >= 0 AND [posted_received] + [pending_receipt_reserved] <= [quantity]");
+
                             t.HasCheckConstraint("ck_pur_order_line_refs", "[purchase_order_id] > 0 AND [line_no] > 0 AND [material_id] > 0");
 
                             t.HasCheckConstraint("ck_pur_order_line_values", "[quantity] > 0 AND [unit_price] >= 0 AND [tax_rate_percent] BETWEEN 0 AND 100");
+                        });
+                });
+
+            modelBuilder.Entity("MyERP.Modules.Purchasing.Domain.PurchaseReceiptLineTracking", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("id");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<long>("CompanyId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("company_id");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2(6)")
+                        .HasColumnName("created_at");
+
+                    b.Property<long>("CreatedBy")
+                        .HasColumnType("bigint")
+                        .HasColumnName("created_by");
+
+                    b.Property<DateOnly?>("ExpiryDate")
+                        .HasColumnType("date")
+                        .HasColumnName("expiry_date");
+
+                    b.Property<long>("LineId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("line_id");
+
+                    b.Property<string>("LotNo")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("lot_no");
+
+                    b.Property<DateOnly?>("ManufactureDate")
+                        .HasColumnType("date")
+                        .HasColumnName("manufacture_date");
+
+                    b.Property<decimal>("Quantity")
+                        .HasPrecision(19, 6)
+                        .HasColumnType("decimal(19,6)")
+                        .HasColumnName("quantity");
+
+                    b.Property<int>("SeqNo")
+                        .HasColumnType("int")
+                        .HasColumnName("seq_no");
+
+                    b.Property<string>("SerialNo")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)")
+                        .HasColumnName("serial_no");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2(6)")
+                        .HasColumnName("updated_at");
+
+                    b.Property<long?>("UpdatedBy")
+                        .HasColumnType("bigint")
+                        .HasColumnName("updated_by");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("int")
+                        .HasColumnName("version");
+
+                    b.HasKey("Id")
+                        .HasName("pk_pur_purchase_receipt_line_tracking");
+
+                    b.HasIndex("CompanyId", "LineId", "SeqNo")
+                        .IsUnique()
+                        .HasDatabaseName("ix_pur_purchase_receipt_line_tracking_company_id_line_id_seq_no");
+
+                    b.ToTable("pur_purchase_receipt_line_tracking", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_pur_receipt_line_tracking_dates", "[manufacture_date] IS NULL OR [expiry_date] IS NULL OR [expiry_date] >= [manufacture_date]");
+
+                            t.HasCheckConstraint("ck_pur_receipt_line_tracking_quantity", "[quantity] > 0");
+
+                            t.HasCheckConstraint("ck_pur_receipt_line_tracking_seq_no", "[seq_no] > 0");
+
+                            t.HasCheckConstraint("ck_pur_receipt_line_tracking_target", "([lot_no] IS NOT NULL AND [serial_no] IS NULL AND LEN([lot_no]) > 0) OR ([lot_no] IS NULL AND [serial_no] IS NOT NULL AND LEN([serial_no]) > 0 AND [quantity] = 1 AND [manufacture_date] IS NULL AND [expiry_date] IS NULL)");
                         });
                 });
 
@@ -7577,6 +10965,14 @@ namespace MyERP.Migrations.Migrations
                         .HasColumnName("id");
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<long?>("BranchId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("branch_id");
+
+                    b.Property<DateOnly?>("BusinessDate")
+                        .HasColumnType("date")
+                        .HasColumnName("business_date");
 
                     b.Property<long>("CompanyId")
                         .HasColumnType("bigint")
@@ -7602,9 +10998,22 @@ namespace MyERP.Migrations.Migrations
                         .HasColumnType("datetime2(6)")
                         .HasColumnName("deleted_at");
 
+                    b.Property<long?>("DepartmentId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("department_id");
+
+                    b.Property<string>("DocumentNo")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("document_no");
+
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("bit")
                         .HasColumnName("is_deleted");
+
+                    b.Property<long?>("OwnerId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("owner_id");
 
                     b.Property<long>("PurchaseOrderId")
                         .HasColumnType("bigint")
@@ -7639,6 +11048,14 @@ namespace MyERP.Migrations.Migrations
 
                     b.HasAlternateKey("CompanyId", "Id")
                         .HasName("ak_pur_purchase_receipt_company_id_id");
+
+                    b.HasIndex("CompanyId", "DocumentNo")
+                        .IsUnique()
+                        .HasDatabaseName("ix_pur_purchase_receipt_company_id_document_no")
+                        .HasFilter("[document_no] IS NOT NULL");
+
+                    b.HasIndex("CompanyId", "OwnerId", "Id")
+                        .HasDatabaseName("ix_pur_purchase_receipt_company_id_owner_id_id");
 
                     b.HasIndex("CompanyId", "PurchaseOrderId", "Status", "Id")
                         .HasDatabaseName("ix_pur_purchase_receipt_company_id_purchase_order_id_status_id");
@@ -7713,6 +11130,147 @@ namespace MyERP.Migrations.Migrations
                         .HasColumnType("bigint")
                         .HasColumnName("purchase_receipt_id");
 
+                    b.Property<decimal?>("Quantity")
+                        .HasPrecision(19, 6)
+                        .HasColumnType("decimal(19,6)")
+                        .HasColumnName("quantity");
+
+                    b.Property<decimal?>("UnitCost")
+                        .HasPrecision(19, 6)
+                        .HasColumnType("decimal(19,6)")
+                        .HasColumnName("unit_cost");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2(6)")
+                        .HasColumnName("updated_at");
+
+                    b.Property<long?>("UpdatedBy")
+                        .HasColumnType("bigint")
+                        .HasColumnName("updated_by");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("int")
+                        .HasColumnName("version");
+
+                    b.Property<long?>("WarehouseId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("warehouse_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_pur_purchase_receipt_line");
+
+                    b.HasAlternateKey("CompanyId", "Id")
+                        .HasName("ak_pur_purchase_receipt_line_company_id_id");
+
+                    b.HasIndex("CompanyId", "MaterialId")
+                        .HasDatabaseName("ix_pur_purchase_receipt_line_company_id_material_id");
+
+                    b.HasIndex("CompanyId", "PurchaseOrderLineId")
+                        .HasDatabaseName("ix_pur_purchase_receipt_line_company_id_purchase_order_line_id");
+
+                    b.HasIndex("CompanyId", "WarehouseId")
+                        .HasDatabaseName("ix_pur_purchase_receipt_line_company_id_warehouse_id");
+
+                    b.HasIndex("CompanyId", "PurchaseReceiptId", "LineNo")
+                        .IsUnique()
+                        .HasDatabaseName("ix_pur_purchase_receipt_line_company_id_purchase_receipt_id_line_no");
+
+                    b.ToTable("pur_purchase_receipt_line", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_pur_receipt_line_quantities", "((([quantity] IS NULL AND [posted_received] > 0) OR ([quantity] IS NOT NULL AND [quantity] > 0 AND [warehouse_id] IS NOT NULL AND [warehouse_id] > 0 AND [posted_received] >= 0 AND [posted_received] <= [quantity])) AND [posted_returned] >= 0 AND [pending_return_reserved] >= 0 AND [posted_invoiced] >= 0 AND [matched_reserved] >= 0 AND [posted_returned]+[pending_return_reserved]+[posted_invoiced]+[matched_reserved] <= [posted_received])");
+
+                            t.HasCheckConstraint("ck_pur_receipt_line_refs", "[purchase_receipt_id] > 0 AND [purchase_order_line_id] > 0 AND [line_no] > 0 AND [material_id] > 0");
+                        });
+                });
+
+            modelBuilder.Entity("MyERP.Modules.Purchasing.Domain.PurchaseReportManifestRecord", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("id");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<string>("ActorScopeDigest")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(64)")
+                        .HasColumnName("actor_scope_digest");
+
+                    b.Property<int>("CancelledCount")
+                        .HasColumnType("int")
+                        .HasColumnName("cancelled_count");
+
+                    b.Property<long>("CompanyId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("company_id");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2(6)")
+                        .HasColumnName("created_at");
+
+                    b.Property<long>("CreatedBy")
+                        .HasColumnType("bigint")
+                        .HasColumnName("created_by");
+
+                    b.Property<DateTimeOffset>("ExpiresAt")
+                        .HasColumnType("datetimeoffset")
+                        .HasColumnName("expires_at");
+
+                    b.Property<DateOnly>("FromDate")
+                        .HasColumnType("date")
+                        .HasColumnName("from_date");
+
+                    b.Property<long?>("ItemId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("item_id");
+
+                    b.Property<int>("OpenCount")
+                        .HasColumnType("int")
+                        .HasColumnName("open_count");
+
+                    b.Property<bool>("OpenOnly")
+                        .HasColumnType("bit")
+                        .HasColumnName("open_only");
+
+                    b.Property<int>("PageSize")
+                        .HasColumnType("int")
+                        .HasColumnName("page_size");
+
+                    b.Property<long?>("PartnerId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("partner_id");
+
+                    b.Property<string>("ReportKind")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(40)")
+                        .HasColumnName("report_kind");
+
+                    b.Property<string>("RowsJson")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)")
+                        .HasColumnName("rows_json");
+
+                    b.Property<string>("RowsSha256")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(64)")
+                        .HasColumnName("rows_sha256");
+
+                    b.Property<DateOnly>("ThroughDate")
+                        .HasColumnType("date")
+                        .HasColumnName("through_date");
+
+                    b.Property<int>("TotalCount")
+                        .HasColumnType("int")
+                        .HasColumnName("total_count");
+
                     b.Property<DateTime?>("UpdatedAt")
                         .HasColumnType("datetime2(6)")
                         .HasColumnName("updated_at");
@@ -7727,24 +11285,307 @@ namespace MyERP.Migrations.Migrations
                         .HasColumnName("version");
 
                     b.HasKey("Id")
-                        .HasName("pk_pur_purchase_receipt_line");
+                        .HasName("pk_pur_report_manifest");
 
-                    b.HasIndex("CompanyId", "MaterialId")
-                        .HasDatabaseName("ix_pur_purchase_receipt_line_company_id_material_id");
+                    b.HasIndex("CompanyId", "ExpiresAt")
+                        .HasDatabaseName("ix_pur_report_manifest_company_id_expires_at");
 
-                    b.HasIndex("CompanyId", "PurchaseOrderLineId")
-                        .HasDatabaseName("ix_pur_purchase_receipt_line_company_id_purchase_order_line_id");
-
-                    b.HasIndex("CompanyId", "PurchaseReceiptId", "LineNo")
-                        .IsUnique()
-                        .HasDatabaseName("ix_pur_purchase_receipt_line_company_id_purchase_receipt_id_line_no");
-
-                    b.ToTable("pur_purchase_receipt_line", null, t =>
+                    b.ToTable("pur_report_manifest", null, t =>
                         {
-                            t.HasCheckConstraint("ck_pur_receipt_line_quantities", "[posted_received] > 0 AND [posted_returned] >= 0 AND [pending_return_reserved] >= 0 AND [posted_invoiced] >= 0 AND [matched_reserved] >= 0 AND [posted_returned]+[pending_return_reserved]+[posted_invoiced]+[matched_reserved] <= [posted_received]");
+                            t.HasCheckConstraint("ck_pur_report_manifest_audit", "[created_by] > 0 AND [version] = 1 AND [updated_at] IS NULL AND [updated_by] IS NULL");
 
-                            t.HasCheckConstraint("ck_pur_receipt_line_refs", "[purchase_receipt_id] > 0 AND [purchase_order_line_id] > 0 AND [line_no] > 0 AND [material_id] > 0");
+                            t.HasCheckConstraint("ck_pur_report_manifest_company", "[company_id] > 0");
+
+                            t.HasCheckConstraint("ck_pur_report_manifest_counts", "[total_count] >= 0 AND [open_count] BETWEEN 0 AND [total_count] AND [cancelled_count] BETWEEN 0 AND [total_count]");
+
+                            t.HasCheckConstraint("ck_pur_report_manifest_dates", "[through_date] >= [from_date] AND DATEDIFF(day, [from_date], [through_date]) < 366");
+
+                            t.HasCheckConstraint("ck_pur_report_manifest_ids", "([partner_id] IS NULL OR [partner_id] > 0) AND ([item_id] IS NULL OR [item_id] > 0)");
+
+                            t.HasCheckConstraint("ck_pur_report_manifest_json", "ISJSON([rows_json]) = 1");
+
+                            t.HasCheckConstraint("ck_pur_report_manifest_kind", "[report_kind] IN ('PurchaseOrderTracking', 'PurchaseDetail', 'PurchaseByProduct', 'PurchaseBySupplier')");
+
+                            t.HasCheckConstraint("ck_pur_report_manifest_page", "[page_size] BETWEEN 1 AND 200");
                         });
+                });
+
+            modelBuilder.Entity("MyERP.Modules.Purchasing.Domain.PurchaseReturn", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("id");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<long?>("BranchId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("branch_id");
+
+                    b.Property<DateOnly>("BusinessDate")
+                        .HasColumnType("date")
+                        .HasColumnName("business_date");
+
+                    b.Property<long>("CompanyId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("company_id");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2(6)")
+                        .HasColumnName("created_at");
+
+                    b.Property<long>("CreatedBy")
+                        .HasColumnType("bigint")
+                        .HasColumnName("created_by");
+
+                    b.Property<string>("CustomFields")
+                        .HasColumnType("nvarchar(max)")
+                        .HasColumnName("custom_fields");
+
+                    b.Property<DateTime?>("DeletedAt")
+                        .HasColumnType("datetime2(6)")
+                        .HasColumnName("deleted_at");
+
+                    b.Property<long?>("DepartmentId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("department_id");
+
+                    b.Property<string>("DocumentNo")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("document_no");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit")
+                        .HasColumnName("is_deleted");
+
+                    b.Property<long?>("OwnerId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("owner_id");
+
+                    b.Property<long>("PurchaseOrderId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("purchase_order_id");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(30)")
+                        .HasColumnName("status");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2(6)")
+                        .HasColumnName("updated_at");
+
+                    b.Property<long?>("UpdatedBy")
+                        .HasColumnType("bigint")
+                        .HasColumnName("updated_by");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("int")
+                        .HasColumnName("version");
+
+                    b.HasKey("Id")
+                        .HasName("pk_pur_purchase_return");
+
+                    b.HasAlternateKey("CompanyId", "Id")
+                        .HasName("ak_pur_purchase_return_company_id_id");
+
+                    b.HasIndex("CompanyId", "DocumentNo")
+                        .IsUnique()
+                        .HasDatabaseName("ix_pur_purchase_return_company_id_document_no");
+
+                    b.HasIndex("CompanyId", "OwnerId", "Id")
+                        .HasDatabaseName("ix_pur_purchase_return_company_id_owner_id_id");
+
+                    b.HasIndex("CompanyId", "PurchaseOrderId", "Status", "Id")
+                        .HasDatabaseName("ix_pur_purchase_return_company_id_purchase_order_id_status_id");
+
+                    b.ToTable("pur_purchase_return", null, t =>
+                        {
+                            t.HasTrigger("trg_pur_purchase_return_posted_immutable");
+
+                            t.HasCheckConstraint("ck_pur_return_order", "[purchase_order_id] > 0");
+
+                            t.HasCheckConstraint("ck_pur_return_status", "[status] IN ('Draft','PendingApproval','Rejected','Posted')");
+                        });
+
+                    b.HasAnnotation("SqlServer:UseSqlOutputClause", false);
+                });
+
+            modelBuilder.Entity("MyERP.Modules.Purchasing.Domain.PurchaseReturnLine", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("id");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<long>("CompanyId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("company_id");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2(6)")
+                        .HasColumnName("created_at");
+
+                    b.Property<long>("CreatedBy")
+                        .HasColumnType("bigint")
+                        .HasColumnName("created_by");
+
+                    b.Property<int>("LineNo")
+                        .HasColumnType("int")
+                        .HasColumnName("line_no");
+
+                    b.Property<long?>("LocationId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("location_id");
+
+                    b.Property<long>("MaterialId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("material_id");
+
+                    b.Property<long>("OriginalMovementId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("original_movement_id");
+
+                    b.Property<decimal?>("OriginalUnitCost")
+                        .HasPrecision(19, 6)
+                        .HasColumnType("decimal(19,6)")
+                        .HasColumnName("original_unit_cost");
+
+                    b.Property<long>("PurchaseReturnId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("purchase_return_id");
+
+                    b.Property<decimal>("Quantity")
+                        .HasPrecision(19, 6)
+                        .HasColumnType("decimal(19,6)")
+                        .HasColumnName("quantity");
+
+                    b.Property<long>("ReceiptLineId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("receipt_line_id");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2(6)")
+                        .HasColumnName("updated_at");
+
+                    b.Property<long?>("UpdatedBy")
+                        .HasColumnType("bigint")
+                        .HasColumnName("updated_by");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("int")
+                        .HasColumnName("version");
+
+                    b.Property<long>("WarehouseId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("warehouse_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_pur_purchase_return_line");
+
+                    b.HasAlternateKey("CompanyId", "Id")
+                        .HasName("ak_pur_purchase_return_line_company_id_id");
+
+                    b.HasIndex("CompanyId", "ReceiptLineId")
+                        .HasDatabaseName("ix_pur_purchase_return_line_company_id_receipt_line_id");
+
+                    b.HasIndex("CompanyId", "PurchaseReturnId", "LineNo")
+                        .IsUnique()
+                        .HasDatabaseName("ix_pur_purchase_return_line_company_id_purchase_return_id_line_no");
+
+                    b.ToTable("pur_purchase_return_line", null, t =>
+                        {
+                            t.HasTrigger("trg_pur_purchase_return_line_posted_immutable");
+
+                            t.HasCheckConstraint("ck_pur_return_line_quantity", "[purchase_return_id] > 0 AND [receipt_line_id] > 0 AND [original_movement_id] > 0 AND [line_no] > 0 AND [material_id] > 0 AND [warehouse_id] > 0 AND [quantity] > 0 AND ([original_unit_cost] IS NULL OR [original_unit_cost] >= 0)");
+                        });
+
+                    b.HasAnnotation("SqlServer:UseSqlOutputClause", false);
+                });
+
+            modelBuilder.Entity("MyERP.Modules.Purchasing.Domain.PurchaseReturnLineTracking", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("id");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<long>("CompanyId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("company_id");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2(6)")
+                        .HasColumnName("created_at");
+
+                    b.Property<long>("CreatedBy")
+                        .HasColumnType("bigint")
+                        .HasColumnName("created_by");
+
+                    b.Property<long>("LineId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("line_id");
+
+                    b.Property<string>("LotNo")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("lot_no");
+
+                    b.Property<decimal>("Quantity")
+                        .HasPrecision(19, 6)
+                        .HasColumnType("decimal(19,6)")
+                        .HasColumnName("quantity");
+
+                    b.Property<int>("SeqNo")
+                        .HasColumnType("int")
+                        .HasColumnName("seq_no");
+
+                    b.Property<string>("SerialNo")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)")
+                        .HasColumnName("serial_no");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2(6)")
+                        .HasColumnName("updated_at");
+
+                    b.Property<long?>("UpdatedBy")
+                        .HasColumnType("bigint")
+                        .HasColumnName("updated_by");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("int")
+                        .HasColumnName("version");
+
+                    b.HasKey("Id")
+                        .HasName("pk_pur_purchase_return_line_tracking");
+
+                    b.HasIndex("CompanyId", "LineId", "SeqNo")
+                        .IsUnique()
+                        .HasDatabaseName("ix_pur_purchase_return_line_tracking_company_id_line_id_seq_no");
+
+                    b.ToTable("pur_purchase_return_line_tracking", null, t =>
+                        {
+                            t.HasTrigger("trg_pur_purchase_return_tracking_posted_immutable");
+
+                            t.HasCheckConstraint("ck_pur_return_tracking_seq", "[seq_no] > 0");
+
+                            t.HasCheckConstraint("ck_pur_return_tracking_target", "([lot_no] IS NOT NULL AND [serial_no] IS NULL AND LEN([lot_no]) > 0 AND [quantity] > 0) OR ([lot_no] IS NULL AND [serial_no] IS NOT NULL AND LEN([serial_no]) > 0 AND [quantity] = 1)");
+                        });
+
+                    b.HasAnnotation("SqlServer:UseSqlOutputClause", false);
                 });
 
             modelBuilder.Entity("MyERP.Modules.Purchasing.Domain.QuotationLine", b =>
@@ -8382,6 +12223,9 @@ namespace MyERP.Migrations.Migrations
 
                     b.HasKey("Id")
                         .HasName("pk_pur_rfq_award");
+
+                    b.HasAlternateKey("CompanyId", "Id")
+                        .HasName("ak_pur_rfq_award_company_id_id");
 
                     b.HasIndex("CompanyId", "ExchangeRateId")
                         .HasDatabaseName("ix_pur_rfq_award_company_id_exchange_rate_id");
@@ -9498,6 +13342,10 @@ namespace MyERP.Migrations.Migrations
                         .HasColumnType("decimal(19,8)")
                         .HasColumnName("exchange_rate");
 
+                    b.Property<DateTime?>("FirstApprovedAt")
+                        .HasColumnType("datetime2(6)")
+                        .HasColumnName("first_approved_at");
+
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("bit")
                         .HasColumnName("is_deleted");
@@ -10268,6 +14116,269 @@ namespace MyERP.Migrations.Migrations
                             t.HasCheckConstraint("ck_sal_quotation_line_quantity", "[quantity] > 0");
 
                             t.HasCheckConstraint("ck_sal_quotation_line_refs", "[item_id] > 0 AND [tax_rate_id] > 0");
+                        });
+                });
+
+            modelBuilder.Entity("MyERP.Modules.Sales.Domain.SalesReportManifestRecord", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("id");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<string>("ActorScopeDigest")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(64)")
+                        .HasColumnName("actor_scope_digest");
+
+                    b.Property<int>("CancelledCount")
+                        .HasColumnType("int")
+                        .HasColumnName("cancelled_count");
+
+                    b.Property<long>("CompanyId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("company_id");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2(6)")
+                        .HasColumnName("created_at");
+
+                    b.Property<long>("CreatedBy")
+                        .HasColumnType("bigint")
+                        .HasColumnName("created_by");
+
+                    b.Property<DateTimeOffset>("ExpiresAt")
+                        .HasColumnType("datetimeoffset")
+                        .HasColumnName("expires_at");
+
+                    b.Property<DateOnly>("FromDate")
+                        .HasColumnType("date")
+                        .HasColumnName("from_date");
+
+                    b.Property<long?>("ItemId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("item_id");
+
+                    b.Property<int>("OpenCount")
+                        .HasColumnType("int")
+                        .HasColumnName("open_count");
+
+                    b.Property<bool>("OpenOnly")
+                        .HasColumnType("bit")
+                        .HasColumnName("open_only");
+
+                    b.Property<int>("PageSize")
+                        .HasColumnType("int")
+                        .HasColumnName("page_size");
+
+                    b.Property<long?>("PartnerId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("partner_id");
+
+                    b.Property<string>("ReportKind")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(40)")
+                        .HasColumnName("report_kind");
+
+                    b.Property<string>("RowsJson")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)")
+                        .HasColumnName("rows_json");
+
+                    b.Property<string>("RowsSha256")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(64)")
+                        .HasColumnName("rows_sha256");
+
+                    b.Property<DateOnly>("ThroughDate")
+                        .HasColumnType("date")
+                        .HasColumnName("through_date");
+
+                    b.Property<int>("TotalCount")
+                        .HasColumnType("int")
+                        .HasColumnName("total_count");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2(6)")
+                        .HasColumnName("updated_at");
+
+                    b.Property<long?>("UpdatedBy")
+                        .HasColumnType("bigint")
+                        .HasColumnName("updated_by");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("int")
+                        .HasColumnName("version");
+
+                    b.HasKey("Id")
+                        .HasName("pk_sal_report_manifest");
+
+                    b.HasAlternateKey("CompanyId", "Id")
+                        .HasName("ak_sal_report_manifest_company_id_id");
+
+                    b.HasIndex("CompanyId", "ExpiresAt")
+                        .HasDatabaseName("ix_sal_report_manifest_company_id_expires_at");
+
+                    b.ToTable("sal_report_manifest", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_sal_report_manifest_audit", "[created_by] > 0 AND [version] = 1 AND [updated_at] IS NULL AND [updated_by] IS NULL");
+
+                            t.HasCheckConstraint("ck_sal_report_manifest_company", "[company_id] > 0");
+
+                            t.HasCheckConstraint("ck_sal_report_manifest_counts", "[total_count] >= 0 AND [open_count] BETWEEN 0 AND [total_count] AND [cancelled_count] BETWEEN 0 AND [total_count]");
+
+                            t.HasCheckConstraint("ck_sal_report_manifest_dates", "[through_date] >= [from_date] AND DATEDIFF(day, [from_date], [through_date]) < 366");
+
+                            t.HasCheckConstraint("ck_sal_report_manifest_ids", "([partner_id] IS NULL OR [partner_id] > 0) AND ([item_id] IS NULL OR [item_id] > 0)");
+
+                            t.HasCheckConstraint("ck_sal_report_manifest_json", "ISJSON([rows_json]) = 1");
+
+                            t.HasCheckConstraint("ck_sal_report_manifest_kind", "[report_kind] IN ('SalesOrderTracking', 'SalesDetail', 'SalesByProduct', 'SalesByClient')");
+
+                            t.HasCheckConstraint("ck_sal_report_manifest_page", "[page_size] BETWEEN 1 AND 200");
+                        });
+                });
+
+            modelBuilder.Entity("MyERP.Modules.Sales.Domain.SalesReportMovementRowRecord", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("id");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<long>("CompanyId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("company_id");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2(6)")
+                        .HasColumnName("created_at");
+
+                    b.Property<long>("CreatedBy")
+                        .HasColumnType("bigint")
+                        .HasColumnName("created_by");
+
+                    b.Property<string>("Currency")
+                        .IsRequired()
+                        .HasMaxLength(3)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(3)")
+                        .HasColumnName("currency");
+
+                    b.Property<long>("CustomerId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("customer_id");
+
+                    b.Property<long>("ItemId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("item_id");
+
+                    b.Property<long>("ManifestId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("manifest_id");
+
+                    b.Property<int>("Ordinal")
+                        .HasColumnType("int")
+                        .HasColumnName("ordinal");
+
+                    b.Property<decimal?>("OriginalGross")
+                        .HasPrecision(19, 4)
+                        .HasColumnType("decimal(19,4)")
+                        .HasColumnName("original_gross");
+
+                    b.Property<decimal?>("OriginalNet")
+                        .HasPrecision(19, 4)
+                        .HasColumnType("decimal(19,4)")
+                        .HasColumnName("original_net");
+
+                    b.Property<decimal?>("OriginalTax")
+                        .HasPrecision(19, 4)
+                        .HasColumnType("decimal(19,4)")
+                        .HasColumnName("original_tax");
+
+                    b.Property<decimal>("Quantity")
+                        .HasPrecision(19, 6)
+                        .HasColumnType("decimal(19,6)")
+                        .HasColumnName("quantity");
+
+                    b.Property<string>("RowJson")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)")
+                        .HasColumnName("row_json");
+
+                    b.Property<string>("RowSha256")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(64)")
+                        .HasColumnName("row_sha256");
+
+                    b.Property<long>("SourceLineId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("source_line_id");
+
+                    b.Property<string>("SourceType")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(16)")
+                        .HasColumnName("source_type");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2(6)")
+                        .HasColumnName("updated_at");
+
+                    b.Property<long?>("UpdatedBy")
+                        .HasColumnType("bigint")
+                        .HasColumnName("updated_by");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("int")
+                        .HasColumnName("version");
+
+                    b.HasKey("Id")
+                        .HasName("pk_sal_report_movement_row");
+
+                    b.HasIndex("CompanyId", "ManifestId", "Currency")
+                        .HasDatabaseName("ix_sal_report_movement_row_company_id_manifest_id_currency");
+
+                    b.HasIndex("CompanyId", "ManifestId", "Ordinal")
+                        .IsUnique()
+                        .HasDatabaseName("ux_sal_report_movement_row_company_manifest_ordinal");
+
+                    b.HasIndex("CompanyId", "ManifestId", "CustomerId", "Currency")
+                        .HasDatabaseName("ix_sal_report_movement_row_company_id_manifest_id_customer_id_currency");
+
+                    b.HasIndex("CompanyId", "ManifestId", "ItemId", "Currency")
+                        .HasDatabaseName("ix_sal_report_movement_row_company_id_manifest_id_item_id_currency");
+
+                    b.HasIndex("CompanyId", "ManifestId", "SourceType", "SourceLineId")
+                        .IsUnique()
+                        .HasDatabaseName("ux_sal_report_movement_row_company_manifest_source");
+
+                    b.ToTable("sal_report_movement_row", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_sal_report_movement_row_amount", "[quantity] >= 0 AND ([original_net] IS NULL OR [original_net] >= 0) AND ([original_tax] IS NULL OR [original_tax] >= 0) AND ([original_gross] IS NULL OR [original_gross] >= 0)");
+
+                            t.HasCheckConstraint("ck_sal_report_movement_row_audit", "[created_by] > 0 AND [version] = 1 AND [updated_at] IS NULL AND [updated_by] IS NULL");
+
+                            t.HasCheckConstraint("ck_sal_report_movement_row_identity", "[company_id] > 0 AND [manifest_id] > 0 AND [ordinal] > 0 AND [source_line_id] > 0 AND [item_id] > 0 AND [customer_id] > 0");
+
+                            t.HasCheckConstraint("ck_sal_report_movement_row_json", "ISJSON([row_json]) = 1");
+
+                            t.HasCheckConstraint("ck_sal_report_movement_row_kind", "[source_type] IN ('Order', 'Delivery', 'Return', 'Invoice')");
                         });
                 });
 
@@ -12493,6 +16604,52 @@ namespace MyERP.Migrations.Migrations
                         .HasConstraintName("fk_ar_credit_limit_ar_credit_key_company_id_customer_id");
                 });
 
+            modelBuilder.Entity("MyERP.Modules.Finance.Domain.FiCashBookLine", b =>
+                {
+                    b.HasOne("MyERP.Modules.Finance.Domain.GlSourceKey", null)
+                        .WithMany()
+                        .HasForeignKey("CompanyId", "SourceKeyId")
+                        .HasPrincipalKey("CompanyId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_fi_cash_book_line_gl_source_key_company_id_source_key_id");
+
+                    b.HasOne("MyERP.Modules.Finance.Domain.GlJournal", null)
+                        .WithMany()
+                        .HasForeignKey("CompanyId", "SourceKeyId", "JournalId")
+                        .HasPrincipalKey("CompanyId", "SourceKeyId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_fi_cash_book_line_gl_journal_company_id_source_key_id_journal_id");
+
+                    b.HasOne("MyERP.Modules.Finance.Domain.GlJournalLine", null)
+                        .WithMany()
+                        .HasForeignKey("CompanyId", "JournalId", "JournalLineId", "GlAccountId")
+                        .HasPrincipalKey("CompanyId", "JournalId", "Id", "AccountId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_fi_cash_book_line_gl_journal_line_company_id_journal_id_journal_line_id_gl_account_id");
+                });
+
+            modelBuilder.Entity("MyERP.Modules.Finance.Domain.FixedAssetAcquisitionSource", b =>
+                {
+                    b.HasOne("MyERP.Modules.Finance.Domain.FixedAsset", null)
+                        .WithMany()
+                        .HasForeignKey("CompanyId", "AssetId")
+                        .HasPrincipalKey("CompanyId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_fa_acquisition_source_fa_asset_company_id_asset_id");
+
+                    b.HasOne("MyERP.Modules.Finance.Domain.GlJournal", null)
+                        .WithMany()
+                        .HasForeignKey("CompanyId", "GlJournalId")
+                        .HasPrincipalKey("CompanyId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_fa_acquisition_source_gl_journal_company_id_gl_journal_id");
+                });
+
             modelBuilder.Entity("MyERP.Modules.Finance.Domain.GlJournal", b =>
                 {
                     b.HasOne("MyERP.Modules.Finance.Domain.GlPeriod", null)
@@ -12523,6 +16680,44 @@ namespace MyERP.Migrations.Migrations
                         .HasConstraintName("fk_gl_journal_line_gl_journal_company_id_journal_id");
                 });
 
+            modelBuilder.Entity("MyERP.Modules.Finance.Domain.OtherCollectionSource", b =>
+                {
+                    b.HasOne("MyERP.Modules.Finance.Domain.GlJournal", null)
+                        .WithMany()
+                        .HasForeignKey("CompanyId", "GlJournalId")
+                        .HasPrincipalKey("CompanyId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_ar_other_collection_source_gl_journal_company_id_gl_journal_id");
+
+                    b.HasOne("MyERP.Modules.Finance.Domain.OtherCollectionDocument", null)
+                        .WithMany()
+                        .HasForeignKey("CompanyId", "SourceId")
+                        .HasPrincipalKey("CompanyId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_ar_other_collection_source_ar_other_collection_doc_company_id_source_id");
+                });
+
+            modelBuilder.Entity("MyERP.Modules.Finance.Domain.OtherPaymentSource", b =>
+                {
+                    b.HasOne("MyERP.Modules.Finance.Domain.GlJournal", null)
+                        .WithMany()
+                        .HasForeignKey("CompanyId", "GlJournalId")
+                        .HasPrincipalKey("CompanyId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_ap_other_payment_source_gl_journal_company_id_gl_journal_id");
+
+                    b.HasOne("MyERP.Modules.Finance.Domain.OtherPaymentDocument", null)
+                        .WithMany()
+                        .HasForeignKey("CompanyId", "SourceId")
+                        .HasPrincipalKey("CompanyId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_ap_other_payment_source_ap_other_payment_doc_company_id_source_id");
+                });
+
             modelBuilder.Entity("MyERP.Modules.Finance.Domain.PostedPayable", b =>
                 {
                     b.HasOne("MyERP.Modules.Finance.Domain.PurchaseSource", null)
@@ -12543,6 +16738,139 @@ namespace MyERP.Migrations.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("fk_ar_posted_receivable_ar_credit_key_company_id_customer_id");
+                });
+
+            modelBuilder.Entity("MyERP.Modules.Finance.Domain.PurchaseCreditAllocationSource", b =>
+                {
+                    b.HasOne("MyERP.Modules.Finance.Domain.PostedPayable", null)
+                        .WithMany()
+                        .HasForeignKey("CompanyId", "PayableId")
+                        .HasPrincipalKey("CompanyId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_ap_purchase_credit_allocation_ap_posted_payable_company_id_payable_id");
+
+                    b.HasOne("MyERP.Modules.Finance.Domain.PurchaseCreditSource", null)
+                        .WithMany()
+                        .HasForeignKey("CompanyId", "SourceId")
+                        .HasPrincipalKey("CompanyId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_ap_purchase_credit_allocation_ap_purchase_credit_source_company_id_source_id");
+                });
+
+            modelBuilder.Entity("MyERP.Modules.Finance.Domain.PurchaseCreditDocumentLine", b =>
+                {
+                    b.HasOne("MyERP.Modules.Finance.Domain.PurchaseCreditDocument", null)
+                        .WithMany()
+                        .HasForeignKey("CompanyId", "CreditDocumentId")
+                        .HasPrincipalKey("CompanyId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_ap_purchase_credit_doc_line_ap_purchase_credit_doc_company_id_credit_document_id");
+
+                    b.HasOne("MyERP.Modules.Finance.Domain.PostedPayable", null)
+                        .WithMany()
+                        .HasForeignKey("CompanyId", "PayableId")
+                        .HasPrincipalKey("CompanyId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_ap_purchase_credit_doc_line_ap_posted_payable_company_id_payable_id");
+                });
+
+            modelBuilder.Entity("MyERP.Modules.Finance.Domain.PurchaseCreditSource", b =>
+                {
+                    b.HasOne("MyERP.Modules.Finance.Domain.PurchaseCreditDocument", null)
+                        .WithMany()
+                        .HasForeignKey("CompanyId", "DocumentId")
+                        .HasPrincipalKey("CompanyId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_ap_purchase_credit_source_ap_purchase_credit_doc_company_id_document_id");
+
+                    b.HasOne("MyERP.Modules.Finance.Domain.GlJournal", null)
+                        .WithMany()
+                        .HasForeignKey("CompanyId", "GlJournalId")
+                        .HasPrincipalKey("CompanyId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_ap_purchase_credit_source_gl_journal_company_id_gl_journal_id");
+                });
+
+            modelBuilder.Entity("MyERP.Modules.Finance.Domain.PurchasePaymentAllocation", b =>
+                {
+                    b.HasOne("MyERP.Modules.Finance.Domain.PostedPayable", null)
+                        .WithMany()
+                        .HasForeignKey("CompanyId", "PayableId")
+                        .HasPrincipalKey("CompanyId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_ap_payment_allocation_ap_posted_payable_company_id_payable_id");
+
+                    b.HasOne("MyERP.Modules.Finance.Domain.PurchasePaymentSource", null)
+                        .WithMany()
+                        .HasForeignKey("CompanyId", "PaymentId")
+                        .HasPrincipalKey("CompanyId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_ap_payment_allocation_ap_payment_source_company_id_payment_id");
+
+                    b.HasOne("MyERP.Modules.Finance.Domain.PurchasePaymentSettlement", null)
+                        .WithMany()
+                        .HasForeignKey("CompanyId", "SettlementId")
+                        .HasPrincipalKey("CompanyId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_ap_payment_allocation_ap_payment_settlement_company_id_settlement_id");
+                });
+
+            modelBuilder.Entity("MyERP.Modules.Finance.Domain.PurchasePaymentSettlement", b =>
+                {
+                    b.HasOne("MyERP.Modules.Finance.Domain.GlJournal", null)
+                        .WithMany()
+                        .HasForeignKey("CompanyId", "GlJournalId")
+                        .HasPrincipalKey("CompanyId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_ap_payment_settlement_gl_journal_company_id_gl_journal_id");
+
+                    b.HasOne("MyERP.Modules.Finance.Domain.PurchasePaymentSource", null)
+                        .WithMany()
+                        .HasForeignKey("CompanyId", "PaymentId")
+                        .HasPrincipalKey("CompanyId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_ap_payment_settlement_ap_payment_source_company_id_payment_id");
+                });
+
+            modelBuilder.Entity("MyERP.Modules.Finance.Domain.PurchasePaymentSettlementDocumentLine", b =>
+                {
+                    b.HasOne("MyERP.Modules.Finance.Domain.PostedPayable", null)
+                        .WithMany()
+                        .HasForeignKey("CompanyId", "PayableId")
+                        .HasPrincipalKey("CompanyId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_ap_payment_settlement_doc_line_ap_posted_payable_company_id_payable_id");
+
+                    b.HasOne("MyERP.Modules.Finance.Domain.PurchasePaymentSettlementDocument", null)
+                        .WithMany()
+                        .HasForeignKey("CompanyId", "SettlementDocumentId")
+                        .HasPrincipalKey("CompanyId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_ap_payment_settlement_doc_line_ap_payment_settlement_doc_company_id_settlement_doc_id");
+                });
+
+            modelBuilder.Entity("MyERP.Modules.Finance.Domain.PurchasePaymentSource", b =>
+                {
+                    b.HasOne("MyERP.Modules.Finance.Domain.GlJournal", null)
+                        .WithMany()
+                        .HasForeignKey("CompanyId", "GlJournalId")
+                        .HasPrincipalKey("CompanyId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_ap_payment_source_gl_journal_company_id_gl_journal_id");
                 });
 
             modelBuilder.Entity("MyERP.Modules.Finance.Domain.PurchaseSource", b =>
@@ -13075,6 +17403,17 @@ namespace MyERP.Migrations.Migrations
                     b.Navigation("ToUom");
                 });
 
+            modelBuilder.Entity("MyERP.Modules.Purchasing.Domain.PurchaseInvoice", b =>
+                {
+                    b.HasOne("MyERP.Modules.Purchasing.Domain.PurchaseOrderSource", null)
+                        .WithMany()
+                        .HasForeignKey("CompanyId", "PurchaseOrderId")
+                        .HasPrincipalKey("CompanyId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_pur_purchase_invoice_order");
+                });
+
             modelBuilder.Entity("MyERP.Modules.Purchasing.Domain.PurchaseInvoiceLine", b =>
                 {
                     b.HasOne("MyERP.Modules.Purchasing.Domain.PurchaseInvoice", null)
@@ -13084,6 +17423,14 @@ namespace MyERP.Migrations.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("fk_pur_purchase_invoice_line_pur_purchase_invoice_company_id_invoice_id");
+
+                    b.HasOne("MyERP.Modules.Purchasing.Domain.PurchaseReceiptSourceLine", null)
+                        .WithMany()
+                        .HasForeignKey("CompanyId", "ReceiptLineId")
+                        .HasPrincipalKey("CompanyId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_pur_purchase_invoice_line_receipt_line");
                 });
 
             modelBuilder.Entity("MyERP.Modules.Purchasing.Domain.PurchaseInvoiceNumberClaim", b =>
@@ -13099,6 +17446,36 @@ namespace MyERP.Migrations.Migrations
                     b.Navigation("Invoice");
                 });
 
+            modelBuilder.Entity("MyERP.Modules.Purchasing.Domain.PurchaseInvoiceResolutionRecord", b =>
+                {
+                    b.HasOne("MyERP.Modules.Purchasing.Domain.PurchaseInvoice", null)
+                        .WithMany()
+                        .HasForeignKey("CompanyId", "InvoiceId")
+                        .HasPrincipalKey("CompanyId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_pur_purchase_invoice_resolution_invoice");
+                });
+
+            modelBuilder.Entity("MyERP.Modules.Purchasing.Domain.PurchaseOrderAwardSource", b =>
+                {
+                    b.HasOne("MyERP.Modules.Purchasing.Domain.RfqAward", null)
+                        .WithMany()
+                        .HasForeignKey("CompanyId", "AwardId")
+                        .HasPrincipalKey("CompanyId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_pur_order_source_pur_rfq_award_company_id_award_id");
+
+                    b.HasOne("MyERP.Modules.Purchasing.Domain.PurchaseOrderSourceLine", null)
+                        .WithMany()
+                        .HasForeignKey("CompanyId", "PurchaseOrderLineId")
+                        .HasPrincipalKey("CompanyId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_pur_order_source_pur_purchase_order_line_company_id_purchase_order_line_id");
+                });
+
             modelBuilder.Entity("MyERP.Modules.Purchasing.Domain.PurchaseOrderSourceLine", b =>
                 {
                     b.HasOne("MyERP.Modules.Purchasing.Domain.PurchaseOrderSource", null)
@@ -13108,6 +17485,24 @@ namespace MyERP.Migrations.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("fk_pur_purchase_order_line_pur_purchase_order_company_id_purchase_order_id");
+
+                    b.HasOne("MyERP.Modules.Purchasing.Domain.RequisitionLine", null)
+                        .WithMany()
+                        .HasForeignKey("CompanyId", "RequisitionLineId")
+                        .HasPrincipalKey("CompanyId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_pur_purchase_order_line_pur_requisition_line_company_id_requisition_line_id");
+                });
+
+            modelBuilder.Entity("MyERP.Modules.Purchasing.Domain.PurchaseReceiptLineTracking", b =>
+                {
+                    b.HasOne("MyERP.Modules.Purchasing.Domain.PurchaseReceiptSourceLine", null)
+                        .WithMany()
+                        .HasForeignKey("CompanyId", "LineId")
+                        .HasPrincipalKey("CompanyId", "Id")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_pur_purchase_receipt_line_tracking_pur_purchase_receipt_line_company_id_line_id");
                 });
 
             modelBuilder.Entity("MyERP.Modules.Purchasing.Domain.PurchaseReceiptSource", b =>
@@ -13138,6 +17533,47 @@ namespace MyERP.Migrations.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("fk_pur_purchase_receipt_line_pur_purchase_receipt_company_id_purchase_receipt_id");
+                });
+
+            modelBuilder.Entity("MyERP.Modules.Purchasing.Domain.PurchaseReturn", b =>
+                {
+                    b.HasOne("MyERP.Modules.Purchasing.Domain.PurchaseOrderSource", null)
+                        .WithMany()
+                        .HasForeignKey("CompanyId", "PurchaseOrderId")
+                        .HasPrincipalKey("CompanyId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_pur_purchase_return_order");
+                });
+
+            modelBuilder.Entity("MyERP.Modules.Purchasing.Domain.PurchaseReturnLine", b =>
+                {
+                    b.HasOne("MyERP.Modules.Purchasing.Domain.PurchaseReturn", null)
+                        .WithMany()
+                        .HasForeignKey("CompanyId", "PurchaseReturnId")
+                        .HasPrincipalKey("CompanyId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_pur_purchase_return_line_return");
+
+                    b.HasOne("MyERP.Modules.Purchasing.Domain.PurchaseReceiptSourceLine", null)
+                        .WithMany()
+                        .HasForeignKey("CompanyId", "ReceiptLineId")
+                        .HasPrincipalKey("CompanyId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_pur_purchase_return_line_receipt_line");
+                });
+
+            modelBuilder.Entity("MyERP.Modules.Purchasing.Domain.PurchaseReturnLineTracking", b =>
+                {
+                    b.HasOne("MyERP.Modules.Purchasing.Domain.PurchaseReturnLine", null)
+                        .WithMany()
+                        .HasForeignKey("CompanyId", "LineId")
+                        .HasPrincipalKey("CompanyId", "Id")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_pur_purchase_return_tracking_line");
                 });
 
             modelBuilder.Entity("MyERP.Modules.Purchasing.Domain.QuotationLine", b =>
@@ -13353,6 +17789,17 @@ namespace MyERP.Migrations.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_sal_quotation_line_sal_quotation_company_id_quotation_id");
+                });
+
+            modelBuilder.Entity("MyERP.Modules.Sales.Domain.SalesReportMovementRowRecord", b =>
+                {
+                    b.HasOne("MyERP.Modules.Sales.Domain.SalesReportManifestRecord", null)
+                        .WithMany()
+                        .HasForeignKey("CompanyId", "ManifestId")
+                        .HasPrincipalKey("CompanyId", "Id")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_sal_report_movement_row_sal_report_manifest_company_id_manifest_id");
                 });
 
             modelBuilder.Entity("MyERP.Modules.Sales.Domain.SalesReturn", b =>

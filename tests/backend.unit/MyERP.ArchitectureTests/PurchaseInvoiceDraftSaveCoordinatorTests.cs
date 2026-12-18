@@ -1,5 +1,6 @@
 using MyERP.Modules.Purchasing.Application;
 using MyERP.Modules.Purchasing.Domain;
+using MyERP.Modules.Purchasing.Infrastructure;
 using MyERP.Shared.Errors;
 
 namespace MyERP.ArchitectureTests;
@@ -10,9 +11,15 @@ public sealed class PurchaseInvoiceDraftSaveCoordinatorTests
     {
         public List<string> Calls { get; } = [];
         public bool FailSave { get; set; }
+        public bool FailBegin { get; set; }
         public int SavedRows { get; set; } = 3;
         private PurchaseInvoiceDraftEntityPlan? plan;
-        public Task BeginAsync(CancellationToken ct) { Calls.Add("begin"); return Task.CompletedTask; }
+        public Task BeginAsync(CancellationToken ct)
+        {
+            Calls.Add("begin");
+            if (FailBegin) throw new ConflictException("PUR.INVOICE.DRAFT_LOCK_UNAVAILABLE", "Lock unavailable.");
+            return Task.CompletedTask;
+        }
         public Task<PurchaseInvoiceDraftSaveLockedState> ReadLockedAsync(CancellationToken ct)
         { Calls.Add("read"); return Task.FromResult(state); }
         public void Prepare(PurchaseInvoiceDraftEntityPlan plan, PurchaseInvoice? saved,
@@ -46,6 +53,36 @@ public sealed class PurchaseInvoiceDraftSaveCoordinatorTests
     }
 
     [Fact]
+    public async Task HttpCommandAssemblesFromLockedAuthorityBeforeSaving()
+    {
+        var (draft, state) = Valid();
+        var body = new PurchaseInvoiceDraftInput(draft.Identity.SupplierId,
+            draft.Identity.PurchaseOrderId, draft.Identity.Currency, draft.BusinessDate,
+            draft.Number.Display, draft.Lines);
+        var command = PurchaseInvoiceDraftHttpIntent.Create(draft.Identity.CompanyId, body);
+        var session = new Session(state);
+        var id = await PurchaseInvoiceDraftSaveCoordinator.SaveAsync(command, session,
+            TestContext.Current.CancellationToken);
+        id.Should().Be(77);
+        session.Calls.Should().Equal("begin", "read", "prepare", "save", "commit", "dispose");
+    }
+
+    [Fact]
+    public async Task HttpCommandRejectsMissingLockedAuthorityWithoutWriting()
+    {
+        var (draft, state) = Valid();
+        var body = new PurchaseInvoiceDraftInput(draft.Identity.SupplierId,
+            draft.Identity.PurchaseOrderId, draft.Identity.Currency, draft.BusinessDate,
+            draft.Number.Display, draft.Lines);
+        var session = new Session(state with { Receipts = [] });
+        Func<Task> act = () => PurchaseInvoiceDraftSaveCoordinator.SaveAsync(
+            PurchaseInvoiceDraftHttpIntent.Create(draft.Identity.CompanyId, body), session,
+            TestContext.Current.CancellationToken);
+        await act.Should().ThrowAsync<BusinessRuleException>();
+        session.Calls.Should().Equal("begin", "read", "rollback", "dispose");
+    }
+
+    [Fact]
     public async Task NewDraftLocksRechecksAndSavesOnceBeforeCommit()
     {
         var (draft, state) = Valid();
@@ -65,6 +102,27 @@ public sealed class PurchaseInvoiceDraftSaveCoordinatorTests
             TestContext.Current.CancellationToken);
         await act.Should().ThrowAsync<InvalidOperationException>();
         session.Calls.Should().Equal("begin", "read", "prepare", "save", "rollback", "dispose");
+    }
+
+    [Theory]
+    [InlineData(51001, true)]
+    [InlineData(1205, false)]
+    [InlineData(2601, false)]
+    public void OnlyDraftApplicationLockFailureIsRetryableConflict(int sqlError, bool expected)
+    {
+        PurchaseInvoiceDraftSqlSession.IsDraftLockUnavailable(sqlError).Should().Be(expected);
+    }
+
+    [Fact]
+    public async Task FailedBeginReturnsConflictAndDisposesWithoutCommit()
+    {
+        var (draft, state) = Valid();
+        var session = new Session(state) { FailBegin = true };
+        Func<Task> act = () => PurchaseInvoiceDraftSaveCoordinator.SaveAsync(draft, null, null, 30, session,
+            TestContext.Current.CancellationToken);
+        (await act.Should().ThrowAsync<ConflictException>()).Which.ErrorCode
+            .Should().Be("PUR.INVOICE.DRAFT_LOCK_UNAVAILABLE");
+        session.Calls.Should().Equal("begin", "rollback", "dispose");
     }
 
     [Fact]

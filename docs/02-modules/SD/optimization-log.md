@@ -1,5 +1,28 @@
 # SD optimization log
 
+## WU-P0-E2E-TYPECHECK — 2026-12-03T12:46:37+08:00
+
+| Finding | Cause | Change | Effect |
+|---|---|---|---|
+| The outbound edit mock required a forced cast when a Serial line replaced a Lot line. | The baseline literal inferred `lotNo` as always a string and `serialNo` as always null. | Model both tracking fields as nullable in the mock and add tracking modes to the two lines. | The Lot/Serial payload and exact PUT assertions are retained; global TypeScript check passes. |
+
+## WU-P0-E2E-FLAKE-EXPORT — 2026-12-03T12:14:54+08:00
+
+| Finding | Cause | Change | Effect |
+|---|---|---|---|
+| `SD-ORDER-EXPORT-UI-007` intermittently exceeded Playwright's 30 s test timeout in the full suite; prior 4-worker repetitions recorded 27.6–29.4 s and one 33.3 s timeout. | A single test performed four HTTP error cases, twelve language checks, eight theme changes and eight screenshots within one 30 s budget. Its usual run time left less than 3 s for host scheduling variation. | Split the four HTTP statuses into independent cases while retaining each status's three language assertions, button recovery, error detail, light/dark screenshots and 5xx guard; assert no download on errors. | Before: historical 3/4 repetition and full suite failures at the test timeout. After: 12/12 repeated targeted cases, each 7.6–9.1 s; complete export spec 10/10; simulated E2E full 774 passed / 66 skipped. |
+
+Diagnosis: the test command with `--grep 'shows translated 400' --repeat-each=16 --workers=4` remained red-capable but passed 16/16 on this run; historical logs contain the same command pattern failing 1/4 at 30 s. This is a test workload issue, not evidence of slower export API responses. No product code changed.
+
+Frontend unit tests passed 1478/1478. E2E global TypeScript typecheck still fails in pre-existing FI, PUR and SD delivery specs, with no diagnostic in this file. SQL memory gate passed once (4.039/4.036/4.044 GiB); backend full was stopped when available physical memory fell to 2.426 GiB and is deferred under the resource rule.
+
+## WU-P0-CSV-CELL review — 2026-12-03T11:52:45+08:00
+
+| Finding | Cause | Change | Effect |
+|---|---|---|---|
+| Order and invoice copied the same cell escaping and BOM/CRLF streaming code. | Both exporters were added independently. | Move cell encoding and stream framing to `MyERP.Shared.Export.CsvExportWriter`; retain SD's public `Cell` delegate for callers/tests. | One implementation covers both modules; SD export ordering, scope and count logic remain in its owner service. |
+
+
 ## 2026-11-18T14:49:20+08:00 — WU-SD-004a2b14 tracking review
 
 | Finding | Cause | Change | Effect |
@@ -1570,3 +1593,9 @@ Ranked hypotheses and probes: (1) a matched but unanswered `HttpTestingControlle
 | Problem | Cause | Change | Effect |
 |---|---|---|---|
 | Vitest reports two unhandled timeouts after otherwise passing tests. | `delivery-edit-page.spec.ts` had two `dialog.load` requests, and `delivery.service.spec.ts` had one `trackingOptions` request, matched with `expectOne` but never answered. | Flush each request and assert its returned options / service value; document the rule in `ci.md`. | Two full runs pass with exit 0; SD-DEL-TEST-LEAK-001 protects the response paths. |
+
+## 2026-12-02T15:55:15+08:00 WU-BI-003a1 review
+
+| Problem | Cause | Change | Effect |
+|---|---|---|---|
+| `approved_at` alone did not express a durable first-approval invariant for KPI reads. | The current approval handlers assign it whenever an approval succeeds; future workflow changes could overwrite it. | Add `first_approved_at`, set it only when null in both approval paths, and reject any later SQL mutation with a trigger. Existing `approved_at` values are backfilled during migration. | The SD-owned KPI read can use one persisted first date per order; status and timestamp commit together. Targeted SQL tests 11/11 cover zero-step, SYS final approval and mutation refusal; Debug build 0 warnings. Full suite stopped when free memory fell to 2.458 GiB; migration backfill and Down-Up remain unverified. |

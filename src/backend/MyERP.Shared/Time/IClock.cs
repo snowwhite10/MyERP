@@ -9,7 +9,7 @@ public interface IClock
     /// <summary>目前時間，偏移為設定的時區（appsettings <c>App:TimeZoneOffset</c>，預設 +08:00）。</summary>
     DateTimeOffset Now { get; }
 
-    /// <summary>目前牆上時間（不含偏移），用於 DATETIME2 時間戳欄位（created_at 等，存 UTC+8）。</summary>
+    /// <summary>目前牆上時間（不含偏移），用於 DATETIME2(6) 時間戳欄位（created_at 等，存 UTC+8）；正式實作向下取至整微秒。</summary>
     DateTime LocalNow { get; }
 
     /// <summary>今天的業務日期（依設定時區，不是 UTC 日期）。</summary>

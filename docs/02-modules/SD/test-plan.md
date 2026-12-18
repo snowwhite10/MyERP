@@ -1,5 +1,36 @@
 # SD test plan — WU-SD-000 baseline
 
+## WU-P0-E2E-TYPECHECK（2026-12-03T12:46:37+08:00）
+
+Existing `SD-DEL-ED-030～035` normal, boundary, conflict, permission, state and error cases remain in force; batch partial results and file input do not apply to this edit form. The Lot/Serial mock now models nullable tracking values without a forced cast. Global E2E TypeScript check and the affected simulated E2E cases passed with their screen and saved data assertions intact.
+
+## WU-P0-E2E-FLAKE-EXPORT（2026-12-03T12:14:54+08:00）
+
+需求 REQ_F4112.2.1；設計沿用 ADR-141 與 SD-ORDER-EXPORT-UI-007，僅調整 E2E 案例邊界。四個錯誤各有獨立 30 秒時限，仍在三語、亮暗模式驗畫面訊息及樣式，並確認未下載、可重試。其他正常／邊界／權限／狀態／檔案情境保留於 SD-ORDER-EXPORT-001～010 與 UI-001～009，不新增產品行為。
+
+| ID | 類別 | 情境與預期 | 層級 | 結果 |
+|---|---|---|---|---|
+| SD-ORDER-EXPORT-UI-007-422 | 錯誤／邊界／檔案 | 超過 10,000 行回 422，三語顯示上限原因、按鈕恢復，無成功下載；亮暗截圖。 | E | Pass |
+| SD-ORDER-EXPORT-UI-007-403 | 權限／錯誤 | 無 EXPORT 權限回 403，三語顯示權限原因、按鈕恢復，無成功下載；亮暗截圖。 | E | Pass |
+| SD-ORDER-EXPORT-UI-007-400 | 錯誤／邊界 | 錯誤日期範圍回 400，三語顯示條件錯誤及 `to` 欄位原因，無成功下載；亮暗截圖。 | E | Pass |
+| SD-ORDER-EXPORT-UI-007-500 | 錯誤 | 500 三語顯示匯出失敗及 traceId，按鈕恢復，無成功下載；亮暗截圖。 | E | Pass |
+| SD-ORDER-EXPORT-UI-007-TIMEOUT | 錯誤 | 逾時顯示原因且重試成功，後續下載與頁面提示一致；原案例保留。 | E | Pass |
+| SD-ORDER-EXPORT-UI-007-NA | 重複／衝突、部分結果、狀態、關聯 | 匯出為唯讀，無代碼重複、軟刪除寫入、併發修改、批次部分寫入或關聯刪除；已保存狀態及零列警告由 UI-004／006 與伺服器 009 驗證。 | U,I,E | 不適用於本次拆分 |
+
+回歸命令：`Invoke-Frontend.ps1 tests/e2e npx playwright test specs/sales-order-export.spec.ts --grep 'shows translated' --repeat-each=3 --workers=4`，12/12；整檔 10/10。全量 E2E 結果見 `progress.md`。
+
+## WU-P0-CSV-CELL 共用匯出格式（2026-12-03T11:52:45+08:00）
+
+需求 REQ_F4112.2.1；設計：Shared `CsvExportWriter`、SD `SalesOrderCsv` 與 `SalesOrderQueryService`。下列皆為離線 U；現有 SD-ORDER-EXPORT-001～010 保留 API 權限、Scope、SQL Snapshot 與 10000 行驗證。
+
+| ID | 類別 | 情境與預期 | 層級 | 結果 |
+|---|---|---|---|---|
+| P0-CSV-001 | 正常 | 純文字、逗號、引號及換行按 RFC 4180 正確編碼；表頭和資料列共用規則。 | U | PASS |
+| P0-CSV-002 | 邊界／檔案 | null／空值保持空儲存格；0 行仍有一個 BOM、表頭及 CRLF；串流可由呼叫者續用。 | U | PASS |
+| P0-CSV-003 | 錯誤／檔案 | `= + - @`、Tab、CR 前導（含空格）加前置 apostrophe；引號內仍受保護。 | U | PASS |
+| P0-CSV-004 | 重複／衝突、部分結果、權限、狀態、關聯、API 400／409／422／500／逾時 | 本單元只抽取文字寫入，沒有持久化、批次決定、授權或 UI；原 SD-ORDER-EXPORT 系列驗收，不適用於共用 formatter 單元。 | - | 記錄 |
+
+
 WU-SD-003c5c order View/Create/Edit QA (2026-11-20T20:46:11+08:00): Traceability REQ_F4112.2.1/2.2/2.3 → ui-spec 4.4.1.2.4–2.6 → SD-ORDER-QA-001. Report: `docs/02-modules/SD/qa-report.md` (214 screenshots, P1 0 / P2 0 after fix, 3 P3 → WU-SD-003c7). Backend full 3666/3666 (`--max-threads 2`, SQL gate PASS 2.823/2.827/2.834 GiB); frontend 941/941; single-worker simulated E2E full 612 passed / 27 skipped (35.9 min).
 
 | ID | Category | Scenario | Level | Requirement | Result |
@@ -2014,3 +2045,11 @@ Result: 3/3 real (first run found the zero-step submit answers version 3, not 2 
 |---|---|---|---|---|
 | SD-DEL-TEST-LEAK-001 | 正常／邊界 | 出貨修改頁查詢指定批號及無儲位的批號，測試收到各 HTTP 請求後回應，斷言選項確實到達畫面；出貨服務查詢空白關鍵字／無儲位，斷言查詢參數與回應。全量 `ng test` 不能有未處理 `TimeoutError`，exit 0。 | U | REQ_F4112.3、既有 SD 出貨修改頁及服務測試；`delivery-edit-page.spec.ts`、`delivery.service.spec.ts` |
 | — | 其他情境不適用 | 重複／衝突、部分結果、權限、單據狀態、關聯、400／409／422／500 與檔案：本單元僅修測試 HTTP 請求收尾，產品行為與既有功能情境無變更；原功能測試仍由 SD 出貨各節覆蓋。 | — | — |
+
+### WU-BI-003a1 首次核准時間來源
+
+| ID | 類別 | 情境與斷言 | 層級 | 追溯 | 結果 |
+|---|---|---|---|---|---|
+| SD-KPI-APPROVAL-001 | 正常／狀態 | 零步驟及 SYS 最終核准在同一交易寫 `first_approved_at`；Pending／Rejected 保持 null。 | I | REQ_F4112.2.4, REQ_F4117.6.2 | PASS（SalesOrderSubmissionTransactionTests 11/11） |
+| SD-KPI-APPROVAL-002 | 重複／衝突 | 已有首次核准時間時，直接 SQL 清空或改寫由 trigger 拒絕；舊 `approved_at` 回填一次，不以單據業務日代替。 | I | REQ_F4117.6.2, REQ_DS43.172 | 清空／改寫拒絕 PASS；帶資料 migration 回填／Down-Up 因記憶體不足 SKIP，待 BI 收尾補驗 |
+| SD-KPI-APPROVAL-003 | 邊界／部分結果／權限／關聯／錯誤／檔案 | 本切片只有內部核准持久欄位，沒有批次、檔案、獨立 API 或 UI；日期區間、公司與 SYS 範圍、空集合、歷史證據缺失及 400／403／409／422 在 003a2 SD owner KPI 讀取單元逐項驗證。 | I | REQ_F4117.6.2 | N/A（本切片） |

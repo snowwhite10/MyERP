@@ -1,5 +1,19 @@
 # INV 資料結構
 
+## WU-BI-003a4 low-stock KPI fixed source
+
+| Requirement ID | Version | Table Name | Description | Author | Related REQ_F |
+|---|---|---|---|---|---|
+| REQ_DS43.231 | 1.0 | inv_low_stock_manifest | This table stores one immutable authorised as-of low-stock threshold and Posted movement source set with its digest and counts. | Developer | REQ_F4117.6.4 |
+
+The manifest has an identity primary key, company/actor/audit/version fields, actor scope digest, as-of date, optional warehouse filter, expiry, JSON source rows, SHA-256, threshold count, movement count and low count. CHECK constraints reject invalid owner, audit, warehouse, JSON and counts. An UPDATE/DELETE trigger prevents rewriting captured evidence. `(company_id, expires_at)` supports company-bound reads and expiry cleanup. The JSON includes every live positive threshold and each eligible Posted movement for those keys at the SQL Snapshot cutoff; no mutable balance table is stored. `inv_safety_stock_threshold` (REQ_DS43.157) and `inv_stock_movement` (REQ_DS43.135) remain INV-owned sources, with no cross-module foreign keys.
+
+```mermaid
+erDiagram
+    INV_SAFETY_STOCK_THRESHOLD }o..o{ INV_LOW_STOCK_MANIFEST : captured_as
+    INV_STOCK_MOVEMENT }o..o{ INV_LOW_STOCK_MANIFEST : captured_as
+```
+
 ## WU-INV-020d 未落地的證據持久化設計
 
 現有 `inv_stock_movement`（REQ_DS43.135）和追蹤表（REQ_DS43.144）是唯一已過帳數量來源；既有進出存 SNAPSHOT 只覆蓋一個 SQL 查詢／匯出，無法讓隔開的 HTTP／Application 頁面重放 90 天。WU-INV-020a 須以 migration 建 INV 擁有的不可變 cursor manifest 與逐行投影／沖回關聯，或證明等價的可持久化版本化方案；須有 `(company_id,cursor_id,ordinal)` 唯一鍵、到期索引、逐行來源鍵唯一約束及關聯原異動鍵，並可向下還原。`company_id`、movement FK／索引與最少 90 天保留規則由實作時定稿；跨模組只存 ID，不建 FK。此設計不先分配 REQ_DS43，因尚未決定實際資料表。
@@ -488,3 +502,35 @@ erDiagram
 ## SD 銷退入庫成本（WU-SD-008a3，migration `Inventory_SalesReturnIssueCost`，ADR-188）
 
 不新增資料表或欄位。`inv_stock_movement` 以 `source_type = 'SALES_RETURN'`、`source_id` = 銷退 ID、`source_line_no` = 銷退行號、`direction = 'In'` 保存，沿用唯一索引 `(company_id, source_type, source_id, source_line_no, direction)` 做冪等；`unit_cost` 為原出庫成本或 NULL。新增唯讀 SP `dbo.usp_inv_movement_issue_cost(@company_id, @movement_id)`：以 `ix_inv_stock_movement_valuation` 讀同公司同物料、(posted_at,id) 嚴格早於目標出庫的異動，重播與 `usp_inv_value_item` 相同的移動平均規則，回傳單位成本（未定價／空池為 NULL）；目標不存在、屬他公司或非出庫 THROW 51038。Down 刪除 SP。
+
+## BI 庫存報表固定來源（WU-BI-002b1）
+
+| Requirement ID | Version | Table Name | Description | Author | Related Function |
+|---|---|---|---|---|---|
+| REQ_DS43.228 | 1.0 | inv_report_manifest | This table stores a complete, time-limited inventory report source set with its filters and SHA-256 digest. | Developer | REQ_F4117.4.1, REQ_F4117.4.2, REQ_F4117.4.3 |
+
+`inv_report_manifest` 記錄公司、建立／更新審計與版本、actor／權限範圍摘要、含頭尾日期、物料／倉庫／儲位篩選、每頁筆數、到期、完整行 JSON、SHA-256 與行數。`(company_id,expires_at)` 索引支援讀取與後續清理；CHECK 驗證公司／actor、審計初始狀態、日期跨度、正 ID、頁長、JSON 與行數。來源行包含原異動 ID、來源鍵、方向、結存鍵、六位數量、業務日期與過帳時間；在單一 SQL Snapshot 依業務日期及異動 ID 排序擷取 `business_date <= through`，故期初仍可計算。不存在跨模組 FK。保留 10 分鐘；到期拒讀。此表是報表技術快照，不是庫存彙總，不能回寫 `inv_stock_movement`。正式續頁 token 與 owner 授權由 WU-BI-002b2 接入。
+
+```mermaid
+erDiagram
+    INV_STOCK_MOVEMENT ||--o{ INV_REPORT_MANIFEST : "captured source IDs in JSON"
+    INV_REPORT_MANIFEST {
+        bigint id PK
+        bigint company_id
+        bigint created_by
+        datetime updated_at
+        bigint updated_by
+        int version
+        varchar actor_scope_digest
+        date from_date
+        date through_date
+        bigint item_id
+        bigint warehouse_id
+        bigint location_id
+        int page_size
+        datetimeoffset expires_at
+        nvarchar rows_json
+        varchar rows_sha256
+        int total_count
+    }
+```

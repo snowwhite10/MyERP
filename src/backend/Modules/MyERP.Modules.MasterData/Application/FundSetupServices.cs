@@ -39,9 +39,10 @@ public sealed class IncomeExpenseCategoryService(MyErpDbContext db, IEnumerable<
 
     protected override async Task EnsureNotInUseAsync(long id, CancellationToken token)
     {
-        var code = (await FindAsync(id, token)).Code;
+        var category = await FindAsync(id, token);
         foreach (var usage in usages)
-            if (await usage.IsInUseAsync(code, token)) throw new ConflictException(ErrorPrefix + ".IN_USE", "Category is in use.");
+            if (await usage.IsInUseAsync(category.Id, category.Code, token))
+                throw new ConflictException(ErrorPrefix + ".IN_USE", "Category is in use.");
     }
 
     private async Task ValidateLedgerAsync(long? id, IncomeExpenseDirection direction, CancellationToken token)
@@ -181,7 +182,28 @@ public sealed class IncomeExpenseCategoryLookup(MyErpDbContext db) : IIncomeExpe
         MasterDataQueries.RequireCompany(db);
         var normalized = code?.Trim().ToUpperInvariant();
         var item = await db.Set<IncomeExpenseCategory>().AsNoTracking().SingleOrDefaultAsync(x => x.Code == normalized, token);
-        if (item is null) return null;
+        return item is null ? null : await ToInfoAsync(item, token);
+    }
+
+    public async Task<IncomeExpenseCategoryInfo?> FindByIdAsync(long id, CancellationToken token = default)
+    {
+        MasterDataQueries.RequireCompany(db);
+        if (id <= 0) return null;
+        var item = await db.Set<IncomeExpenseCategory>().AsNoTracking().SingleOrDefaultAsync(x => x.Id == id, token);
+        return item is null ? null : await ToInfoAsync(item, token);
+    }
+
+    public async Task<IReadOnlyList<IncomeExpenseCategoryItem>> ListAsync(IncomeExpenseDirection direction, CancellationToken token = default)
+    {
+        MasterDataQueries.RequireCompany(db);
+        var value = direction.ToString();
+        var items = await db.Set<IncomeExpenseCategory>().AsNoTracking().Where(x => x.Direction == value).OrderBy(x => x.Code)
+            .Select(x => new { x.Id, x.Code, x.Name, x.IsActive }).ToListAsync(token);
+        return [.. items.Select(x => new IncomeExpenseCategoryItem(x.Id, x.Code, x.Name, direction, x.IsActive))];
+    }
+
+    private async Task<IncomeExpenseCategoryInfo> ToInfoAsync(IncomeExpenseCategory item, CancellationToken token)
+    {
         var ledger = item.LedgerAccountId is null ? null : await db.Set<Account>().Where(x => x.Id == item.LedgerAccountId).Select(x => x.Code).SingleAsync(token);
         return new(item.Code, item.Name, Enum.Parse<IncomeExpenseDirection>(item.Direction), ledger, item.IsActive);
     }

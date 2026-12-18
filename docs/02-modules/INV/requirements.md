@@ -83,7 +83,7 @@
 | REQ_F4115.22.4 | 1.0 | System should enable approved purchase inbound documents to post inventory receipts exactly once. | Developer | PUR 已保存且經 SYS 最終核准的單據，於同一公司、同一交易以固定來源 `PURCHASE_INBOUND` 寫入全部 In 異動；數量為基本單位、批序號完整、單價為保存的成本快照；核准／過帳任一步失敗全數回滾；相同內容重送不重複入庫，內容改變回 409。 |
 | REQ_F4115.22.5 | 1.0 | System should enable approved sales outbound documents to post inventory issues exactly once. | Developer | SD 已保存且經 SYS 最終核准的單據，於同一公司、同一交易以固定來源 `SALES_OUTBOUND` 寫入全部 Out 異動；出庫成本為 null；逐結存鍵及批序號檢查可用量，並發不得超賣；失敗全數回滾；相同來源與內容重送不重複出庫，差異回 409。 |
 
-這兩項只定義 INV 的過帳結果與跨模組驗收；PUR／SD 單據 CRUD、權限和核准介面須由來源模組另列需求。追溯 `REQ_DS43.135`（異動帳）及 `REQ_DS43.142–144`（批序號）；測試 INV-XMOD-001～006。015a 已提供 `IExternalInventoryPostingService` 並驗證 INV 側真實 SQL；015b 待真實來源單據及 SYS／HTTP 驗收。
+這兩項只定義 INV 的過帳結果與跨模組驗收；PUR／SD 單據 CRUD、權限和核准介面須由來源模組另列需求。追溯 `REQ_DS43.135`（異動帳）及 `REQ_DS43.142–144`（批序號）；測試 INV-XMOD-001～006。015a 已提供 `IExternalInventoryPostingService` 並驗證 INV 側真實 SQL；015b（2026-11-30）已由 PUR 收貨／退貨與 SD 出貨的真實 SYS／HTTP／SQL 測試驗收（INV-XMOD-001～006 全部通過）。
 
 ## WU-INV-014d 庫存估值（設計；ADR-063）
 
@@ -261,3 +261,19 @@ BlueWhale REQ_F4115.7.1 原文誤寫為 inventory transfer，MyERP 改為 stockt
 | REQ_F4115.22.6 | 1.0 | System should enable approved sales returns to post inventory receipts at the original issue cost exactly once. | Developer | SD 銷退於呼叫端交易內以固定來源 `SALES_RETURN` 寫入全部 In 異動；每行引用同公司 `SALES_OUTBOUND` 出庫異動、物料相同、同一原出庫的本次合計不超過原數量，否則整單 422 並帶行號；單位成本為原出庫前移動平均（按 (posted_at,id) 排序，六位小數），原出庫成本不明時為 null；(公司, 來源, 銷退 ID, 行號) 冪等，相同快照重放回原異動，不同快照 409；呼叫端回滾則無異動。 |
 
 追溯 BR-SD-045、BR-INV-070；`REQ_DS43.135`（異動帳）不變，新增 SP `usp_inv_movement_issue_cost`。測試 INV-SRET-001～005。批序號物料銷退待後續工作單元（ADR-184 第 6 點）。
+
+## WU-PUR-007c1 PUR 採購退貨出庫（ADR-223）
+
+| Requirement ID | Version | Description | Author | Acceptance Criteria |
+|---|---|---|---|---|
+| REQ_F4115.22.7 | 1.0 | System should enable approved purchase returns to post inventory issues against the original purchase receipt exactly once. | Developer | PUR 退貨於呼叫端交易內以固定來源 `PURCHASE_RETURN` 寫入全部 Out 異動（不帶成本，按移動平均離池）；每行引用同公司 `PURCHASE_INBOUND` 入庫異動、物料相同，同一原入庫的本次合計及每個批號合計不超過原入庫，序號須曾在原入庫，否則整單 422 並帶行號；目前位置結存與批序號可用量不足 422；回傳每行原入庫單位成本作退貨成本；(公司, 來源, 退貨 ID, 行號) 冪等，相同快照重放回原異動，不同快照 409；呼叫端回滾則無異動。 |
+
+追溯 BR-PUR-030、BR-PUR-033、BR-INV-071；`REQ_DS43.135`（異動帳）與 SP 不變。測試 INV-PRET-001～007。
+
+## WU-INV-NRSEED INV 示範單號規則（ADR-238）
+
+| Requirement ID | Version | Description | Author | Acceptance Criteria |
+|---|---|---|---|---|
+| REQ_F4115.29.1 | 1.0 | System should provide demo number rules for inventory documents so a seeded Development database can create them without manual setup. | Developer | INV 經 SYS 種子契約宣告 `INV.TRANSFER` TF、`INV.STOCKTAKE` ST、`INV.ASSEMBLY` AS、`INV.DISASSEMBLY` DA、`INV.OTHER_RECEIPT` OR、`INV.OTHER_ISSUE` OI，年月＋4 位、每月重設；每間種子公司一條、啟用；可經單號產生服務取號（交易回滾不佔號）；重跑不新增、不覆蓋用戶已修改或停用的規則。 |
+
+追溯 BR-INV-073、ADR-135／238。測試 INV-NRSEED-001（`NumberRuleSeedTests`）。

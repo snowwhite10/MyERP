@@ -1,5 +1,7 @@
 PASS: U restore, fallback, page past end. |PASS: U 400/403/500/network; E 500 trace ID, network retry. |PASS: U/E Closed hint, no row write controls. |PASS: E menu hidden + 403 without read; view-only role reads; company switch re-reads and clears filters. |PASS: U and E empty vs search-empty. |PASS: U invalid/reversed/leap-day window, stale response; E one-day window and URL. |PASS: U 1/1, E three languages × light/dark with saved-row assertions. |# FI test plan
 
+WU-P0-E2E-TYPECHECK（2026-12-03T12:46:37+08:00）：`FI-SRC-UI-001～008` 既有正常、邊界、衝突、零結果、權限、狀態、錯誤與檔案不適用情境不變；發票／退貨 mock 的 nullable 應收欄位改用聯集型別。全域 E2E TypeScript 檢查與相關模擬 E2E 已通過，原有畫面／資料斷言保留。
+
 WU-FI-001d blocked retry (2026-11-12T16:54:08+08:00): SQL memory gate PASS (5.130/5.028/5.133 GiB). Previously timing-out SYS number generation passed alone 1/1; backend full suite passed 3121/3121 with `--max-threads 1`. FI-CREDIT-024 `CustomerLabelFailureRollsBackTheCreditWrite` passed alone 1/1 (no committed FI key/limit after MD label failure). The production `myerp` schema lacked seven previously committed PUR tables; after `dotnet ef database update`, SQL DocGen passed with 0 Error/579 Warning. FI-CREDIT-022–024 remain PASS; WU-FI-001d is unblocked and complete.
 
 WU-FI-001e (2026-11-05): `myerp-test-scenarios` applied to the UI-only form change. The existing FI-CREDIT-004–024 scenarios retain server validation, conflict, permission, state and network coverage. FI-CREDIT-025 checks visible required marks, dirty cancel stay/discard, route/browser leave protection and zero writes; no file or batch mode exists. The unit test was red because the required marks and unsaved methods were absent, then green. API and data structure are unchanged.
@@ -323,7 +325,7 @@ The `myerp-test-scenarios` checklist covers normal, boundary, duplicate/conflict
 | FI-SALES-011 | Duplicate/conflict | Two SQL connections posting same source or final creditable portion serialize; one wins, other replays or conflicts, never double-counts. | I | REQ_F4116.8.1–2 | Pass in FI service (invoice races FI-SALES-INV-009～011; credit last-portion and same-return races FI-SALES-CR-I08～I10); SD action integration in 002b |
 | FI-SALES-012 | Partial result | Failure after FI source, journal, AR, SD commitment, INV movement, SYS decision or audit rolls back whole command and number; zero-change result has no success toast. | I,E | REQ_F4116.8.1–2 | Partial (002a2b/002a2c/002a3c: GL fault and caller SD/audit failure roll back everything incl. credit allocations and open reduction, FI-SALES-INV-007/012, FI-SALES-CR-I11) |
 | FI-SALES-013 | Partial result | Partial success, all skipped and all failed batch outcomes are not offered for one atomic source; duplicate replay is explicitly unchanged. | I,E | REQ_F4116.8.1–2 | TODO |
-| FI-SALES-014 | Permission | Anonymous read 401, missing `AR.SALES_SOURCE.VIEW` 403; posting requires authorised SD ISSUE/final decision and approved internal caller. | I,E | REQ_F4116.8.1–3 | TODO |
+| FI-SALES-014 | Permission | Anonymous read 401, missing `AR.SALES_SOURCE.VIEW` 403; posting requires authorised SD ISSUE/final decision and approved internal caller. | I,E | REQ_F4116.8.1–3 | API I done (WU-FI-002c1); UI E pending 002c2 |
 | FI-SALES-015 | Permission | Other-company and SYS out-of-scope source/customer/invoice IDs give 404 without financial leakage; forged company/actor/time/amount is rejected. | I,E | REQ_F4116.8.1–3 | Partial (002a2b invoice service, FI-SALES-INV) |
 | FI-SALES-016 | State | Draft/Pending/Rejected/deleted SD source cannot post; issuing source in the same transaction may post before final Posted flag, but rollback leaves neither Posted nor FI rows. | I | REQ_F4116.8.1–2 | Partial (002a2b invoice service, FI-SALES-INV) |
 | FI-SALES-017 | State | Posted FI source and journal are immutable; later correction uses a new credit source and retains original trace/audit. | I,E | REQ_F4116.8.1–3 | TODO |
@@ -331,11 +333,43 @@ The `myerp-test-scenarios` checklist covers normal, boundary, duplicate/conflict
 | FI-SALES-019 | Relation | Prior receipts and credits constrain open AR; over-credit or credit after full settlement is rejected pending separate refund design, never negative AR. | I | REQ_F4116.8.2 | Partial (002a3a rules FI-SALES-CR-U; 002a3b service FI-SALES-CR-I; race 002a3c) |
 | FI-SALES-020 | Error | Missing MD account, journal mapping, FI/SD contract, lock timeout, mismatched FI result and balance residual return named 422/409, no Posted claim. | U,I,E | REQ_F4116.8.1–2 | Partial (002a2b/002a2c invoice service incl. credit lock timeout FI-SALES-INV-013) |
 | FI-SALES-021 | Error | HTTP 400/409/422/500 with traceId, timeout and network break show translated cause; key lookup distinguishes committed result from absent safe retry. | I,E | REQ_F4116.8.1–3 | TODO |
-| FI-SALES-022 | Read/UI | Source read filters company/customer/type/date, pages deterministically, hides uncommitted and inaccessible IDs, and displays saved original/open amount and credit links. | I,E | REQ_F4116.8.3 | TODO |
+| FI-SALES-022 | Read/UI | Source read filters company/customer/type/date, pages deterministically, hides uncommitted and inaccessible IDs, and displays saved original/open amount and credit links. | I,E | REQ_F4116.8.3 | API I done (WU-FI-002c1); UI E pending 002c2 |
 | FI-SALES-023 | UI | Three-language light/dark normal, empty/search-empty, permission, validation, success, replay and server-error states match fresh persisted SD/FI/GL reads. | E | REQ_F4116.8.1–3 | TODO |
 | FI-SALES-024 | File | No upload/import/export is specified for this source slice; empty, malformed, oversized, wrong-encoding and column cases are inapplicable until a separate file feature exists. | — | REQ_F4116.8.3 | N/A |
 
+### WU-FI-002c1 source read API scenarios
+
+| ID | Category | Expected result | Level | Requirement | Status |
+|---|---|---|---|---|---|
+| FI-SALES-READ-001 | Normal | Committed invoice and return read by ID and stable source key, with saved journal, invoice open amount and credit links. | I | REQ_F4116.8.3 | HTTP real SQL |
+| FI-SALES-READ-002 | Boundary | Empty result, page bounds, invalid customer/type/date/sort and missing key have stable 200/400/404 responses. | I | REQ_F4116.8.3 | HTTP real SQL |
+| FI-SALES-READ-003 | Conflict | Identical source replay resolves to the one permanent key; there is no read version conflict or deleted-code reuse for immutable rows. | I | REQ_F4116.8.3 | Stable key query; replay write covered by FI-SALES-010 |
+| FI-SALES-READ-004 | Partial result | No batch mutation exists; partial success, all skipped, all failed and zero changed are inapplicable. | — | REQ_F4116.8.3 | N/A |
+| FI-SALES-READ-005 | Permission | Anonymous 401, missing permission 403, other-company ID 404; company-wide SYS scope because source has no branch/owner. | I | REQ_F4116.8.3 | HTTP real SQL |
+| FI-SALES-READ-006 | State | Only committed FI source rows are visible; uncommitted transaction visibility follows SQL isolation. No draft FI source exists. | I | REQ_F4116.8.3 | Existing FI-SALES-INT-001 plus read path |
+| FI-SALES-READ-007 | Relation | Credit line points to the saved original invoice receivable and its current balance; cross-company links are forbidden by composite FK. | I | REQ_F4116.8.3 | HTTP real SQL; schema FI-SALES-017 |
+| FI-SALES-READ-008 | Error | 400/403/404 are named; 500/timeout UI messages are WU-FI-002c2. Read has no 409/422 business mutation. | I,E | REQ_F4116.8.3 | API here; UI pending |
+| FI-SALES-READ-009 | File | No file operation; empty, invalid, large, encoding and column cases are inapplicable. | — | REQ_F4116.8.3 | N/A |
+
 Traceability: REQ_F4116.8.1 → BR-FI-007–010,013–014 → FI-SALES-001–003,006–017,020–021,023; REQ_F4116.8.2 → BR-FI-007–008,011–014 → FI-SALES-004–013,015–021,023; REQ_F4116.8.3 → BR-FI-008,014 → FI-SALES-009,014–015,017,021–024. No executable product test or SQL acceptance is claimed by this design unit.
+
+## WU-FI-002b SD invoice and return FI transaction integration (2026-11-25T21:58:12+08:00)
+
+The existing SD and FI application contracts provide the implementation. This unit reconciles their saved results on real SQL and the authorised HTTP route. `FI-SALES-INT-001` extends `SalesReturnSubmissionTests.ZeroStepSubmitPostsInboundCreditAndReleasesUnbilledCommitmentInOneCommit`: the SD invoice is issued through the real command; the mixed return is submitted through SYS; FI source rows, each credit allocation, original receivable link, and all three GL legs are read independently from SQL and matched to the saved SD amounts. The test initially failed because the SD fixture does not register FI entities in its EF model; using read-only SQL queries kept the test at the public persistence boundary. No product model or service change was needed.
+
+| ID | Class | Scenario and assertion | Level | Requirement | Status |
+|---|---|---|---|---|---|
+| FI-SALES-INT-001 | Normal, relation | One mixed billed/unbilled return posts one FI source; the billed SD allocations equal FI allocations to the original invoice receivable, the FI source equals billed net/tax/gross, the three GL legs balance, and only the unbilled share releases SD commitment. | I | REQ_F4116.8.1–2 | Pass |
+| FI-SALES-INT-002 | Boundary, state | A wholly unbilled return posts without FI source or change to open AR; pending approval posts neither INV nor FI; stale draft recheck returns 409. | I | REQ_F4116.8.2 | Pass (`SalesReturnSubmissionTests`) |
+| FI-SALES-INT-003 | Duplicate, conflict | Same invoice request replays stable FI IDs and different payload returns 409; Posted return cannot submit twice; FI source and allocation remain permanent. | I | REQ_F4116.8.1–2 | Pass (`SalesInvoiceIssueServiceTests`, `SalesReturnSubmissionTests`) |
+| FI-SALES-INT-004 | Partial result, error | FI rejection, mismatched FI receipt, INV rejection and a faulty caller roll back SD, SYS, FI and AR in one transaction; no Posted claim survives. | I | REQ_F4116.8.1–2 | Pass (`SalesInvoiceIssueServiceTests`, `SalesReturnSubmissionTests`) |
+| FI-SALES-INT-005 | Permission, relation | SD ISSUE and SUBMIT require their grants; hidden, cross-scope, deleted or unknown SD sources cannot post and expose no FI row. | I, HTTP | REQ_F4116.8.1–2 | Pass (`SalesInvoiceHttpTests`, `SalesReturnHttpTests`, `SalesReturnSubmissionTests`) |
+| FI-SALES-INT-006 | Error, HTTP | Authorised invoice and return endpoints report named 400/409/422/500 with traceId; a committed replay returns the original result. | HTTP, E | REQ_F4116.8.1–2 | Covered by `SalesInvoiceHttpTests`, `SalesReturnHttpTests`, `real-api-sales-return.spec.ts`; FI source read by key remains WU-FI-002c |
+| FI-SALES-INT-007 | File | Invoice and return posting accept structured API commands, with no file input or batch operation. File encoding, empty file, partial success and all-skipped cases do not apply. | — | REQ_F4116.8.1–2 | N/A |
+
+The FI source read permission, filters and screen in FI-SALES-014/021–023 remain WU-FI-002c. The two-invoice credit and current account eligibility boundaries remain covered by FI service tests and mapping tests. This unit does not claim a separate FI source UI.
+
+Verification 2026-11-26T01:06:35+08:00: targeted real SQL FI-SALES-INT-001 passed 1/1; `dotnet test --solution src/backend/MyERP.sln --max-threads 2` passed 3917/3917 (0 skipped). The integration fixture records the INV public contract; it does not itself exercise a physical `inv_stock_movement` row.
 
 ## WU-FI-003d purchase payable source scenarios (design; all product tests TODO)
 
@@ -343,32 +377,50 @@ The `myerp-test-scenarios` checklist covers normal, boundary, duplicate/conflict
 
 | ID | Class | Scenario and assertion | Level | Requirement | Status |
 |---|---|---|---|---|---|
-| FI-PUR-001 | Normal | Matched saved invoice posts one FI source, payable and balanced purchase/input-tax/AP journal; PUR becomes Posted with identical gross. | I,E | REQ_F4116.9.1 | TODO |
-| FI-PUR-002 | Normal | Several receipt lines, accepted price/tax differences and zero-tax line preserve each saved component; zero tax emits no zero GL leg. | U,I | REQ_F4116.9.1 | TODO |
+| FI-PUR-001 | Normal | Matched saved invoice posts one FI source, payable and balanced purchase/input-tax/AP journal; PUR becomes Posted with identical gross. | I,E | REQ_F4116.9.1 | Pass (FI-PUR-HTTP-001 real API＋SQL, PUR-POST-001, E: PUR-INV-REAL-007; WU-FI-003b) |
+| FI-PUR-002 | Normal | Several receipt lines, accepted price/tax differences and zero-tax line preserve each saved component; zero tax emits no zero GL leg. | U,I | REQ_F4116.9.1 | Partial: single line with accepted price/tax difference (FI-PUR-HTTP-001, PUR-FISRC-007); zero-tax leg in FI-PUR-POST (003a2b); multi receipt line TODO |
 | FI-PUR-003 | Normal | One receipt is invoiced in portions; exact final remainder uses saved original/base values without a balancing plug or over-invoicing. | U,I | REQ_F4116.9.1 | TODO |
 | FI-PUR-004 | Boundary | Empty/zero source, zero lines, negative/zero quantity, seventh quantity decimal, fifth money decimal, maximum valid decimal and overflow give field/line-specific failure and zero writes. | U,I,E | REQ_F4116.9.1 | TODO |
 | FI-PUR-005 | Boundary | Month end, year end and leap day retain saved date/rate; later MD exchange or tax change cannot restate historical posting. | U,I | REQ_F4116.9.1,9.3 | TODO |
 | FI-PUR-006 | Boundary | Missing active account, disabled mapping, nonrecoverable tax without cost mapping, net+tax mismatch or base journal residual gives named 422, no suspense/rounding plug. | U,I | REQ_F4116.9.1 | TODO |
-| FI-PUR-007 | Duplicate/conflict | Same company/PUR/invoice key and identical fingerprint returns original payable/journal with changed=false and zero additional rows/audit. | I,E | REQ_F4116.9.2 | TODO |
-| FI-PUR-008 | Duplicate/conflict | Same key with changed fingerprint or stale source version returns 409; soft-deleted historical key remains reserved. | I | REQ_F4116.9.2 | TODO |
+| FI-PUR-007 | Duplicate/conflict | Same company/PUR/invoice key and identical fingerprint returns original payable/journal with changed=false and zero additional rows/audit. | I,E | REQ_F4116.9.2 | Pass (PUR-POST-001, PUR-POST-105, FI-PUR-HTTP-001 replay with request or Posted version; E: PUR-INV-REAL-007) |
+| FI-PUR-008 | Duplicate/conflict | Same key with changed fingerprint or stale source version returns 409; soft-deleted historical key remains reserved. | I | REQ_F4116.9.2 | Partial: stale version 409 (PUR-POST-001/106, FI-PUR-HTTP-001); changed fingerprint 409 FI-PUR-POST (003a2b) |
 | FI-PUR-009 | Duplicate/conflict | Two SQL connections post same key; one commits, other replays or conflicts, never two payables or a deadlock. | I | REQ_F4116.9.1–2 | Pass (FI-PUR-POST-009～011, 2026-11-14) |
 | FI-PUR-010 | Duplicate/conflict | Two invoices race for the final receipt quantity; PUR locks permit only one, FI has no orphan payable. | I | REQ_F4116.9.1 | TODO |
-| FI-PUR-011 | Partial result | Inject failure after source, journal, payable, PUR quantity/state or audit: all effects and number allocation roll back, original version remains retryable. | I,E | REQ_F4116.9.1 | Partial: FI side Pass (FI-PUR-POST-006, 012); PUR quantity/state/number side with PUR-008a／FI-003b |
+| FI-PUR-011 | Partial result | Inject failure after source, journal, payable, PUR quantity/state or audit: all effects and number allocation roll back, original version remains retryable. | I,E | REQ_F4116.9.1 | Pass: FI side FI-PUR-POST-006/012; PUR quantity/state side PUR-POST-004 and FI-PUR-HTTP-001 (FI refusal leaves Matched, reservation kept, same version then posts; WU-FI-003b) |
 | FI-PUR-012 | Partial result | One invalid line rejects the entire invoice; zero changed rows, no success toast. Partial success, all skipped and all failed batch outcomes are inapplicable because one source is atomic. | I,E | REQ_F4116.9.1 | TODO |
-| FI-PUR-013 | Permission | Anonymous read 401, absent `AP.PURCHASE_SOURCE.VIEW` 403; posting requires authorised PUR POST and authenticated internal caller. | I,E | REQ_F4116.9.1,9.3 | TODO |
+| FI-PUR-013 | Permission | Anonymous read 401, absent `AP.PURCHASE_SOURCE.VIEW` 403; posting requires authorised PUR POST and authenticated internal caller. | I,E | REQ_F4116.9.1,9.3 | Partial: posting side Pass (PUR-POST-002/007, FI-PUR-HTTP-002 403); AP read side Pass (FI-PUR-READ-002: 403 on list/ID/key, anonymous 401 in ReadRoutesRequireAuthenticationAndAppearInOpenApi; WU-FI-003c1) |
 | FI-PUR-014 | Permission | Cross-company or SYS out-of-scope supplier/source is 404; forged company, supplier, actor, time, source amount or account is rejected without leakage. | I,E | REQ_F4116.9.1,9.3 | TODO |
-| FI-PUR-015 | State | Draft, Disputed, Rejected, deleted and unsaved invoice cannot post; only Matched with all disputes accepted may call FI, then PUR marks Posted in one transaction. | I | REQ_F4116.9.1 | TODO |
+| FI-PUR-015 | State | Draft, Disputed, Rejected, deleted and unsaved invoice cannot post; only Matched with all disputes accepted may call FI, then PUR marks Posted in one transaction. | I | REQ_F4116.9.1 | Pass (PUR-POST-002, FI-PUR-HTTP-001 Disputed 422, PUR-POST-006 CHECK) |
 | FI-PUR-016 | State | Posted source, payable origin and journal cannot be edited/deleted or posted again; later correction requires a new specified compensating source. | I,E | REQ_F4116.9.1–3 | TODO |
-| FI-PUR-017 | Relation | Wrong supplier/company/currency, non-Posted receipt, cancelled order, expired dispute decision or returned receipt quantity fails before FI posting. | I | REQ_F4116.9.1 | TODO |
+| FI-PUR-017 | Relation | Wrong supplier/company/currency, non-Posted receipt, cancelled order, expired dispute decision or returned receipt quantity fails before FI posting. | I | REQ_F4116.9.1 | Partial: saved evidence revalidated before FI (PUR-POST-005, FI-PUR-HTTP-002), missing rate snapshot (PUR-POST-003); returned quantity PUR-RETLIM |
 | FI-PUR-018 | Relation | Invoiced receipt cannot be returned without separately specified FI credit/debit note flow; no negative payable or silent journal rewrite. | I | REQ_F4116.9.1 | TODO |
-| FI-PUR-019 | Error | FI/GL/MD/PUR contract unavailable, lock timeout and mismatched FI result yield named error and leave PUR not Posted. | U,I | REQ_F4116.9.1 | TODO |
+| FI-PUR-019 | Error | FI/GL/MD/PUR contract unavailable, lock timeout and mismatched FI result yield named error and leave PUR not Posted. | U,I | REQ_F4116.9.1 | Partial: FI refusal keeps FI code, PUR not Posted (PUR-POST-004, FI-PUR-HTTP-001); lock timeout FI-PUR-POST-013 |
 | FI-PUR-020 | Error | 400/409/422/500 with traceId, timeout and network break show translated reason; committed source lookup distinguishes success from safe retry. | I,E | REQ_F4116.9.1–3 | TODO |
-| FI-PUR-021 | Read/UI | Paged source read is stable and company/SYS scoped; list/detail show saved original/open payable and journal, never uncommitted data. | I,E | REQ_F4116.9.3 | TODO |
+| FI-PUR-021 | Read/UI | Paged source read is stable and company/SYS scoped; list/detail show saved original/open payable and journal, never uncommitted data. | I,E | REQ_F4116.9.3 | Partial: API I Pass (FI-PUR-READ-001/002, WU-FI-003c1); UI E pending 003c2 |
 | FI-PUR-022 | UI | Three-language light/dark normal, empty/search-empty, denied, validation, success, unchanged replay and server-error states match fresh PUR/FI/GL reads. | E | REQ_F4116.9.1–3 | TODO |
 | FI-PUR-023 | Audit/database | Source uniqueness survives soft deletion; FI FKs/indexes, immutable history, rollback audit and reversible migration are proved against SQL. | I | REQ_F4116.9.1–3 | TODO |
 | FI-PUR-024 | File | No upload/import/export exists in this FI source slice; empty, malformed, oversized, wrong-encoding and missing/extra-column files are inapplicable until specified. | — | REQ_F4116.9.3 | N/A |
 
 Traceability: REQ_F4116.9.1 → BR-FI-015,017–022 → FI-PUR-001–006,009–019,022–023; REQ_F4116.9.2 → BR-FI-016,020 → FI-PUR-007–011,020,023; REQ_F4116.9.3 → BR-FI-019,021–022 → FI-PUR-005,013–014,016,020–024. No executable FI payable test or real SQL acceptance is claimed here.
+
+### WU-FI-003c1 purchase source read API scenarios
+
+`myerp-test-scenarios` applied (ADR-239, REQ_F4116.9.3, BR-FI-165). Real SQL + authorised HTTP in `GlReadHttpTests.cs`; registration/permission catalogue in ArchitectureTests `FinanceModuleTests`. Red first: role creation rejected undeclared `AP.PURCHASE_SOURCE.VIEW` (2/2 failed); after implementation `GlReadHttpTests` 8/8, `FinanceModuleTests` 7/7.
+
+| ID | Category | Expected result | Level | Requirement | Status |
+|---|---|---|---|---|---|
+| FI-PUR-READ-001 | Normal | List (default `-businessDate`, `businessDate`, `-id`), filters supplier / PUR invoice ID / inclusive dates / `openOnly`, page 2; detail by ID and stable key shows saved net/tax/gross in original and base currency, rate, journal, version and payable original/open; settled payable open 0; source without payable lists null payable and detail returns 500 `FI.PURCHASE_SOURCE.INCONSISTENT_STATE` with traceId. | I | REQ_F4116.9.3 | Pass (real SQL HTTP) |
+| FI-PUR-READ-002 | Boundary / Error | page 0, pageSize 201, unknown or two sort fields, supplier 0, sourceId −1, reversed dates, keyword, non-boolean openOnly → 400; key with unknown type or ID 0 → 400; absent ID/key → 404 `FI.PURCHASE_SOURCE.NOT_FOUND`; date range with no rows → empty 200. Read has no 409/422. Timeout/network UI is 003c2. | I | REQ_F4116.9.3 | Pass (real SQL HTTP) |
+| FI-PUR-READ-003 | Duplicate/conflict | One permanent key resolves to one committed source (unique index); immutable rows have no optimistic version, soft delete or code reuse. | I | REQ_F4116.9.2–3 | Pass: key lookup in READ-001; uniqueness by schema test (003a1) |
+| FI-PUR-READ-004 | Partial result | No batch mutation; partial / all skipped / all failed / zero changed inapplicable. | — | REQ_F4116.9.3 | N/A |
+| FI-PUR-READ-005 | Permission | Anonymous 401 on list/ID/key; missing VIEW (holding other FI VIEW) 403 on all three; other company ID/key 404 and list empty; Self data scope still reads company-wide (no branch/owner dimension). | I | REQ_F4116.9.3 | Pass (READ-002 + `ReadRoutesRequireAuthenticationAndAppearInOpenApi`) |
+| FI-PUR-READ-006 | State | Only committed FI rows exist; PUR Draft/Matched invoices have no FI source and their key returns 404. | I | REQ_F4116.9.3 | Pass: absent key 404; committed path FI-PUR-HTTP-001 |
+| FI-PUR-READ-007 | Relation | Payable is joined by same-company composite FK; open amount reflects later settlement without restating saved source amounts. | I | REQ_F4116.9.3 | Pass (partial and settled payables in READ-001) |
+| FI-PUR-READ-008 | File | No file operation; empty, malformed, oversized, encoding, column cases inapplicable. | — | REQ_F4116.9.3 | N/A |
+| FI-PUR-READ-009 | Swagger | OpenAPI lists GET only (no POST/PUT/DELETE) for the three routes. | I | REQ_F4116.9.3 | Pass |
+
+Traceability: REQ_F4116.9.3 → BR-FI-165 / ADR-239 → `PurchaseSourcesController`, `PurchaseSourceReadService` → FI-PUR-READ-001–009, FI-PUR-013, FI-PUR-021 (API part).
 
 ## WU-FI-004d GL foundation scenarios (design; all product tests TODO)
 
@@ -857,7 +909,116 @@ The `myerp-test-scenarios` normal, boundary, duplicate/conflict, partial, permis
 | FI-AP-PAY-027 | File | No import/export exists in this slice; empty, malformed, oversized, wrong-encoding and missing/extra-column files are inapplicable. | — | REQ_F4116.3.1,6.1 | N/A |
 | FI-AP-PAY-028 | Scope | FX settlement, refund, bank reconciliation, prepayment reclassification, debt forgiveness and reversal fail closed pending separate authorised contracts. | I,E | REQ_F4116.3.4,6.4 | TODO |
 
+WU-FI-006a foundation checkpoint (2026-11-27T14:33:49+08:00): the real SQL table/index/FK/precision test went red (0/3 tables), then green (1/1) after `Finance_PaymentFoundation`; the expanded trigger/check assertions and full suite are pending after available physical memory fell to 1.289 GiB during the suite. FI-AP-PAY-026 remains TODO until data mutation, rollback, concurrent balance and Down/Up tests pass. API, UI and all other cases remain TODO.
+
+WU-FI-006a1 payment Draft schema checkpoint (2026-11-27T14:41:46+08:00): architecture registration test went red with CS0246, then green 1/1 after model registration and migration generation. `PaymentDraftHasCompanyScopedNumberAndLiveBankReference` covers table, number/reference indexes and amount/status/delete checks but remains unrun because the only memory gate was DEFER (0.795–0.904 GiB). FI-AP-PAY-001/005/008/016/026 still require SQL data mutation and application service tests. Permission, partial-result, relation, error, file N/A and UI cases remain tracked by FI-AP-PAY-012–025/027; this schema slice exposes no API, batch, file or UI operation. Migration Down/Up with data is deferred; no SQL success is claimed.
+
+### WU-FI-006a2 Draft commands (2026-12-09T18:08:13+08:00)
+
+| ID | Category | Scenario and expected result | Level | Requirement | Status |
+|---|---|---|---|---|---|
+| FI-AP-PAY-DRAFT-001 | Normal | POST saves company base-currency Draft with server number, supplier, active fund account, positive amount and audit version; GET returns saved data; GL, cash and open AP remain unchanged. | I | REQ_F4116.3.1–2 | HTTP create/read/version and company GL, cash, posted payment, payable and settlement zero-row checks passed; CREATE/UPDATE/DELETE audit rows per write verified by FI_AP_PAY_DRAFT_006 (2026-12-09); Passed |
+| FI-AP-PAY-DRAFT-002 | Boundary | Missing supplier/fund/reference/date, zero or negative ID/amount, fifth decimal, over-precision amount, 50-character reference and 500-character remark yield named field errors or accepted boundary. Month end, leap day and year end dates are saved exactly. | U,I | REQ_F4116.3.2 | Passed: U 5/5; I 50-char trimmed reference, 500-char remark, max 15+4 amount, leap day, month end and year end saved exactly; blank remark saved as null; ten invalid inputs return 400 with the named field and no row |
+| FI-AP-PAY-DRAFT-003 | Duplicate/conflict | Same-company fund/reference ignores case and rejects live Draft and committed Posted source with 409; another fund/company is independent; soft-deleted unposted Draft releases reference but retains number. Stale version returns 409; two concurrent creates retain only one live reference. | I | REQ_F4116.3.2–3,6 | Passed: exact and case-insensitive duplicate, concurrent single live row, stale version, deleted Draft reuse, committed Posted source 409 on create and edit (Draft unchanged), other fund and other company 201 |
+| FI-AP-PAY-DRAFT-004 | Partial result | No batch or file route exists. A failed single write or number generation rolls back document, number and audit together; there is no partial success, skipped row or zero-row success. | I | REQ_F4116.3.2–3,6 | Passed: inactive number rule 422 and injected insert-trigger failure 500 leave zero Draft rows and zero new company DATA audit rows; the next create receives sequence 0001 |
+| FI-AP-PAY-DRAFT-005 | Permission | Anonymous 401, VIEW-only write 403, CREATE-only GET 403; foreign-company or deleted ID 404; forged company or actor input cannot change scope. | I | REQ_F4116.3.1–3,6 | Passed: anonymous 401, VIEW-only write 403, CREATE-only GET 403, deleted and foreign-company GET/PUT/DELETE 404, forged X-Company-Id 403 COMMON.COMPANY.ACCESS_DENIED with saved row unchanged |
+| FI-AP-PAY-DRAFT-006 | State | Matching-version Draft/Rejected may be replaced or deleted; Rejected edit returns to Draft; Pending/Approved/Posted reject with 422 and no data change. | I | REQ_F4116.3.3,6 | Passed: Draft replace/delete, Rejected edit resets to Draft, Pending/Approved/Posted edit/delete 422 and saved amount/version unchanged passed, Rejected delete 204 with row soft-deleted and status kept; audit CREATE/UPDATE/DELETE order and changed amount passed |
+| FI-AP-PAY-DRAFT-007 | Relation | Missing, unapproved, inactive or foreign supplier and missing, inactive, foreign or non-base-currency fund reject before saving; existing saved details remain readable if MD label changes. | I | REQ_F4116.3.1–3 | Passed: pending/inactive supplier 422 NOT_APPROVED, foreign supplier 404, inactive/USD/foreign fund 422 named codes with zero rows and zero audit; edit to inactive fund 422; saved Draft readable after supplier rename and fund rename/deactivation |
+| FI-AP-PAY-DRAFT-008 | Error | HTTP 400/409/422 carry field or named reason; unexpected 500 carries traceId without internal detail. Timeout and network loss are reported by the shared frontend error handler when the UI slice is delivered. | I,E | REQ_F4116.3.1–3,6 | I passed: 400 field errors (input tests), 409/422 named codes, 500 carries traceId without trigger text or table name; E (timeout/network) moves to the UI slice |
+| FI-AP-PAY-DRAFT-009 | File | No import/export endpoint: empty, malformed, oversized, wrong-encoding and missing/extra-column files do not apply. | — | REQ_F4116.3.1–3 | N/A |
+
+2026-12-09T18:16:41+08:00 checkpoint: input validation tests 5/5, previously deferred Draft table/index/CHECK real-SQL test 1/1, and new real HTTP/SQL Draft tests 2/2 passed. Architecture 2534/2534 passed with analyzers disabled. Normal full build is blocked by five existing analyzer errors in fixed-asset tests; 006a2 stays IN_PROGRESS until remaining real SQL/HTTP cases, full build and whole-suite regression can pass.
+
+2026-12-09T18:29:37+08:00 checkpoint: real HTTP/SQL Draft class 4/4 passed. Added same-reference case-folding and parallel-create single-row assertions, Rejected/Approved/Posted edit/delete boundaries, and zero company rows in GL, posted payment, payable, settlement and cash-book tables after Draft writes. The first class build caught EF1002 in a test-only dynamic table query; replacing it with constant parameterised queries restored 4/4. Normal full build still reports the five existing fixed-asset test analyzer errors, so the remaining cases and full-suite gate stay open.
+
+2026-12-09T18:55:47+08:00 checkpoint: FI-AP-PAY-DRAFT-001～008 real HTTP/SQL class 10/10 passed (new: 002 boundaries, 003 Posted source/other fund/company, 004 number and storage rollback, 005 scope, 006 Rejected delete and audit, 007 MD relations). Normal Debug build 0 warnings/errors after the fixed-asset test analyzer fix. Backend full suite 4615/4624: the eight remaining failures are the known BI SD GROUP BY seven and deferred FI_STMT_024; the ninth (number-rule seed plan) was this branch's AP.PAYMENT seed and its expectation was updated, 7/7. Merge to main stays blocked by the known whole-suite failures.
+
+### WU-FI-006a3 payment write-off Draft (2026-12-09)
+
+| ID | Category | Scenario and expected result | Level | Requirement | Status |
+|---|---|---|---|---|---|
+| FI-AP-SETTLE-DRAFT-001 | Normal | POST with lines in descending payable order saves Draft `PS2026110001`, supplier from the Posted payment, base currency, total = line sum, lines 1..n in ascending payable order; GET shows payment number, unapplied and payable open; PUT replaces all lines with exact remainder (total = unapplied, line = open); DELETE soft-deletes keeping number and lines; GL, journal lines, payment unapplied, payable open, settlement, allocation and cash-book unchanged; audit CREATE/UPDATE/DELETE. | I | REQ_F4116.6.1–3,6.6 | Passed |
+| FI-AP-SETTLE-DRAFT-002 | Boundary | Empty/null lines, >1000 lines, zero ID, duplicate payable, zero/negative/fifth-decimal amount, total overflow and 501-char remark give named 400 fields with no row; 1000 lines, maximum amount and blank remark → null accepted. | U,I | REQ_F4116.6.2 | Passed: U 5/5; I six invalid bodies 400 named field, zero rows |
+| FI-AP-SETTLE-DRAFT-003 | Relation (payment) | Draft (unposted) payment and other-company payment 422 PAYMENT_NOT_POSTED; payment dated after write-off or other currency 422 PAYMENT_MISMATCH; total above unapplied 422 PAYMENT_INSUFFICIENT; exact unapplied on the payment date accepted; failures consume no number. | U,I | REQ_F4116.6.2 | Passed |
+| FI-AP-SETTLE-DRAFT-004 | Partial result / relation (lines) | One request with foreign-company, other-supplier, later-dated and over-open lines plus one valid line returns one 422 ALLOCATION_INVALID listing all four with line number (payable order) and reason; nothing saved, no partial or skipped success. | U,I | REQ_F4116.6.2, BR-FI-050 | Passed |
+| FI-AP-SETTLE-DRAFT-005 | Permission / state | Anonymous 401; VIEW-only and AP.PAYMENT-only writes 403; AP.PAYMENT-only GET 403; other-company GET/PUT/DELETE 404; stale version 409; Rejected edit returns to Draft; Pending/Approved/Posted edit/delete 422 INVALID_STATUS with saved total unchanged. | I | REQ_F4116.6.1,6.3,6.6 | Passed |
+| FI-AP-SETTLE-DRAFT-006 | Duplicate/conflict | Two Drafts may reference the same full unapplied balance (no reservation, BR-FI-043); two concurrent PUTs with the same version give one 200 and one 409, leaving one line set and version 2. | I | REQ_F4116.6.3 | Passed |
+| FI-AP-SETTLE-DRAFT-007 | Normal | Draft GET lines carry each payable's `postingDate` (Nov 10 / Nov 20) and `purchaseInvoiceId` equal to the FI purchase source ID, independent of line order (WU-FI-006c5a). | I | REQ_IO_A6.16.4 | Red then green |
+| FI-AP-SETTLE-DRAFT-007 | Error | 400/404/409/422 carry field or named code with lineErrors; 500/timeout handling is the shared error middleware (covered by FI-AP-PAY-DRAFT-008); UI messages move to 006c. | I,E | REQ_F4116.6.2–3 | I passed; E in 006c |
+| FI-AP-SETTLE-DRAFT-008 | File | No import/export route; file cases do not apply. | — | REQ_F4116.6.2 | N/A |
+
+2026-12-09 WU-FI-006a3: HTTP class first red 6/6 (pending model changes, no migration), then green 6/6 after `Finance_PaymentSettlementDraft`; rules unit tests 5/5 in Architecture 2539/2539; number-rule seed 7/7; formal `myerp` migration Up, Down to the previous migration and Up again (empty tables).
+
+### WU-FI-006a4a purchase payment account map (2026-12-09, ADR-251)
+
+| ID | Category | Scenario and expected result | Level | Requirement | Status |
+|---|---|---|---|---|---|
+| FI-AP-PAY-MAP-001 | Normal / boundary / duplicate | `gl_purchase_payment_account_map` has unique `company_id`, two `varchar(30)` NOT NULL code columns and the guard trigger; second row for the same company, blank code, equal codes (incl. case/space variants, on insert and update), 31-char code, zero company or version rejected; 30-char code and version-increasing update saved. | I | REQ_DS43.241, REQ_F4116.3.7 | Passed |
+| FI-AP-PAY-MAP-002 | State / conflict | DELETE, update without version increase, version rewind and company change each raise SQL 51030 and leave no row. | I | REQ_F4116.3.7 | Passed |
+| FI-AP-PAY-MAP-003 | Relation (composition) | FinanceModule registers exactly one `IPurchasePaymentAccountMapSource` and one GL version source each for `FI/PurchasePayment` and `FI/PaymentWriteOff`; existing collection and PUR invoice sources unchanged. | I,U | REQ_F4116.3.7 | Passed (Architecture registration pins 10 sources) |
+| FI-AP-PAY-MAP-004 | Permission (company) / normal | No row → null / 0 / 0; other-company row, same-company PUR invoice or collection map invisible; create → version 1, update → 2, all three interfaces agree; other or non-positive company ID → null / 0. | I | REQ_F4116.3.7 | Passed |
+| FI-AP-PAY-MAP-005 | Conflict (concurrency) | Inside an open caller transaction, after another connection updates the map to version 2 both GL version sources read 2 (no cache, so GL rejects `MAPPING_CHANGED`) and the transaction stays open. | I | REQ_F4116.3.4, BR-FI-042 | Passed |
+| FI-GL-USAGE-009 | Relation | Both mapped codes are reported to MD as in use for their company only; other-company codes, prefixes and parents are not. | I | REQ_F4116.3.7 | Passed |
+| — | Partial result / file / UI error | Not applicable: no batch, file, API or screen in this slice; maintenance API/screen and posting outcomes follow in 006a4 later slices. | — | — | N/A |
+
+2026-12-09 WU-FI-006a4a: new integration tests first red (pending model changes, no migration), then green 9/9 after `Finance_PurchasePaymentAccountMap`; Architecture 2539/2539 after updating the two registration inventories; formal `myerp` Up, Down to `Finance_PaymentSettlementDraft` and Up again.
+
+### WU-FI-006a4b purchase payment posting service (2026-12-09, ADR-252)
+
+| ID | Category | Scenario and expected result | Level | Requirement | Status |
+|---|---|---|---|---|---|
+| FI-AP-PAY-POST-001 | Normal | Approved payment 12,345.6789: caller rollback leaves no rows and Approved; commit → Posted, `changed=true`, journal Dr 1191 / Cr 1102 same amount with mapping version 1, GL key `FI/PurchasePayment` with version/fingerprint, `ap_payment_source` unapplied = amount; no payable, settlement, allocation or cash line. | I | REQ_F4116.3.4, BR-FI-166 | Passed |
+| FI-AP-PAY-POST-002 | Duplicate / conflict | Same claim replays Unchanged with the same receipt and no new GL; another version, fingerprint or supplier → 409 `SOURCE_CONFLICT`; counts stay 1/1/2/1. | I | BR-FI-167 | Passed |
+| FI-AP-PAY-POST-003 | State / conflict / permission / invalid input | Draft, Pending, Rejected → 422 `SOURCE_NOT_POSTABLE`; stale fingerprint, version or supplier → 409 `SOURCE_MISMATCH`; USD document → 422 `INVALID_SOURCE`; other company or missing ID → 404; null, zero payment/supplier, non-canonical fingerprint → 400; no rows, document stays Approved. | I | REQ_F4116.3.4, BR-FI-166 | Passed |
+| FI-AP-PAY-POST-004 | Relation (master data) / boundary | No map → 422 `MAPPING_MISSING` keeping the caller transaction (one open tran); clearing = fund ledger → 422 `ACCOUNT_INVALID` line 2; cash box without ledger → 422 `FUND_ACCOUNT_INVALID`; date without period → GL 422 `PERIOD_MISSING`; no rows; after fixing the map the payment posts. | I | REQ_F4116.3.7, BR-FI-166 | Passed |
+| FI-AP-PAY-POST-005 | Error (programming) | No caller transaction → `InvalidOperationException`, no rows. | I | BR-FI-167 | Passed |
+| FI-AP-PAY-POST-006 | Concurrency (lock order) | Key names `ap_supplier` / `ap_payment` / `ap_payment_bank` (upper-case reference); after posting, all three are held Exclusive by the caller transaction. | I | BR-FI-167 | Passed |
+| FI-AP-PAY-POST-007 | Concurrency (timeout) | Another connection holding the supplier key or the payment key → 409 `LOCK_TIMEOUT` (300 ms), no rows, caller transaction open; after release the payment posts. | I | BR-FI-167 | Passed |
+| FI-AP-PAY-POST-008 | Concurrency (two connections) | Two connections post the same claim at once → one Posted, one Unchanged with the same receipt; one source row, one journal. | I | BR-FI-167 | Passed |
+| — | Partial result / file / UI / audit | Not applicable: single-document service with no batch, file, API or screen; audit and approval caller follow in 006b; cash book leg delivered by 010a2p (FI-CASH-026). | — | — | N/A |
+
+2026-12-09 WU-FI-006a4b: tests first red against a stub service (3/3 run failed), then green 8/8 (25/25 with the other `*PurchasePayment*` methods); Architecture 2539/2539; Debug build 0 warnings.
+
+### WU-FI-006a4c purchase payment write-off posting service (2026-12-09, ADR-253)
+
+| ID | Category | Scenario and expected result | Level | Requirement | Status |
+|---|---|---|---|---|---|
+| FI-AP-PAY-WO-001 | Normal / boundary | Payment 1,000 posted by 006a4b; payables A 500, B 300; write-off A 200 + B 300 (exact remainder): caller rollback leaves no rows; commit → Posted, journal Dr 2141 / Cr 1191 500, GL key `FI/PaymentWriteOff`, settlement and allocations reference the payment source row, unapplied 500, A 300, B 0 (document-currency open too), document Posted; a second write-off 0.0001 over unapplied → 422 `PAYMENT_INSUFFICIENT`; exact 300 → Posted, unapplied 200. | I | BR-FI-043/046/168 | Passed |
+| FI-AP-PAY-WO-002 | Duplicate / conflict | Same claim replays Unchanged with the same IDs, balances and allocations, no new rows; other version, fingerprint or supplier → 409 `SOURCE_CONFLICT`. | I | BR-FI-047/169 | Passed |
+| FI-AP-PAY-WO-003 | State / conflict / invalid input / cross-company | Draft, Pending, Rejected, soft-deleted → 422 `SOURCE_NOT_POSTABLE`; stale fingerprint, supplier or version → 409 `SOURCE_MISMATCH`; USD document or total ≠ line sum → 422 `INVALID_SOURCE`; other-company command or unknown ID → 404; null, non-positive IDs or non-canonical fingerprint → 400; nothing written and the valid claim still posts. | I | BR-FI-048/169 | Passed |
+| FI-AP-PAY-WO-004 | Relation (payment) | Approved-but-unposted payment → 422 `PAYMENT_NOT_POSTED`; payment dated after the write-off or write-off of another supplier → 422 `PAYMENT_MISMATCH`; unapplied unchanged. | I | BR-FI-043/044/169 | Passed |
+| FI-AP-PAY-WO-005 | Partial result (line reasons) | Lines of another supplier, later payable and 0.0001 over open are each named (line no, payable, reason) with 422 `ALLOCATION_INVALID`; the valid line is not posted. Unknown payables cannot be saved (document-line FK); `PAYABLE_NOT_FOUND` stays covered by the Draft rule tests. | I | BR-FI-044/169 | Passed |
+| FI-AP-PAY-WO-006 | Boundary (foreign currency) | USD 100 / base 3,000 payable: write-off 1,000 → open 66.6667 / 2,000; exact 2,000 → 0 / 0; ratio helper never returns 0 while base remains. | I+U | ADR-253 | Passed |
+| FI-AP-PAY-WO-007 | Relation (master data) | AP account missing → 422 `ACCOUNT_INVALID` line 1 with the caller transaction still open; clearing account missing → line 2; date without period → GL 422 `PERIOD_MISSING`; nothing written, then posts. | I | BR-FI-168 | Passed |
+| FI-AP-PAY-WO-008 | Error / rollback | No caller transaction → `InvalidOperationException`; GL write failure → Fault, whole caller transaction rolled back (no settlement, allocation or journal; unapplied, payable open and Approved unchanged); then posts. | I | BR-FI-046/169 | Passed |
+| FI-AP-PAY-WO-009 | Concurrency (lock order) | Key names `ap_supplier` / `ap_payment` / `ap_payable` ×2 / `ap_payment_writeoff`; all held Exclusive by the caller transaction after posting. | I | BR-FI-045/169 | Passed |
+| FI-AP-PAY-WO-010 | Concurrency (timeout) | Another connection holding the supplier, payment or payable key → 409 `LOCK_TIMEOUT` (300 ms), no rows, caller transaction open; then posts. | I | BR-FI-169 | Passed |
+| FI-AP-PAY-WO-011 | Concurrency (two connections) | Same write-off twice → one Posted, one Unchanged; two different write-offs (500, 600) against 800 unapplied → one Posted, the other 422 `PAYMENT_INSUFFICIENT` after re-reading committed balances; payable open consistent. | I | BR-FI-045/169 | Passed |
+| FI-AP-PAY-WO-012 | Unit (pure rules) | Fingerprint covers header and lines but not status/remark/line order input; usable content; payment check code mapping and other-supplier mismatch; command shape. | U | ADR-253 | Passed |
+| — | File / UI / audit / permission | Not applicable: single-document service; SYS approval caller, audit, permissions, HTTP and screen follow in 006b/006c. | — | — | N/A |
+
+2026-12-09 WU-FI-006a4c: tests first red against a stub service (11/11 failed with 501), then green: `FinancePostingServiceTests` 205/205, Architecture 2543/2543 (4 new unit), `*PurchasePayment*` + payment foundation 18/18; Debug build 0 warnings.
+
 Traceability: REQ_F4116.3.1–6 → BR-FI-041–043,045,047–050 → FI-AP-PAY-001–002,005–006,008–010,012,014–017,019,021–028. REQ_F4116.6.1–6 → BR-FI-043–050 → FI-AP-PAY-003–007,009–018,020–028. All real SQL, HTTP and UI cases remain TODO.
+
+### WU-FI-006a4d purchase payment account map API (2026-12-09T23:47:00+08:00, ADR-254)
+
+| ID | Category | Scenario and expected result | Level | Requirement | Status |
+|---|---|---|---|---|---|
+| FI-PAY-MAP-U01～U05 | Unit (pure rules) | Trim; blank/31-char/negative version name every field; 30-char kept; equal codes case-insensitive; zero-change only when both codes ordinal-equal; payable warning only when the purchase invoice map names another code. | U | BR-FI-170 | Passed |
+| FI-PAY-MAP-HTTP-001 | Permission / contract | Anonymous GET/PUT 401; OpenAPI has GET and PUT only. | I | REQ_F4116.3.8 | Passed |
+| FI-PAY-MAP-HTTP-002 | Normal (empty) / permission | Unconfigured → configured=false, version 0, nulls, no warnings; VIEW cannot PUT, EDIT cannot GET; no row. | I | REQ_F4116.3.8 | Passed |
+| FI-PAY-MAP-HTTP-003 | Normal / duplicate / conflict | Create v1 (trimmed), zero change keeps v1, update v2; versions 1/0/3 → 409; SQL row and audit CREATE,UPDATE. | I | BR-FI-170 | Passed |
+| FI-PAY-MAP-HTTP-004 | Invalid input / relation | 400 per field; same code 422 SAME_ACCOUNT on AP; NOT_FOUND/NOT_POSTABLE/INACTIVE in one 422; invalid update keeps v1. | I | BR-FI-170 | Passed |
+| FI-PAY-MAP-HTTP-005 | Relation (warning) | AP differs from purchase invoice map payable → saved with warning; aligned clears it; later purchase map change shows warning without version change. | I | REQ_F4116.3.8 | Passed |
+| FI-PAY-MAP-HTTP-006 | Permission (company) | Other company sees unconfigured and saves its own v1; owner row unchanged. | I | REQ_F4116.3.8 | Passed |
+| FI-PAY-MAP-HTTP-007 | Relation (MD usage) | Mapped accounts cannot be deleted or get children; deactivation allowed and read as not postable. | I | BR-FI-170 | Passed |
+| FI-PAY-MAP-HTTP-008 | Concurrency | Two first saves → one 200, one 409, one row v1. | I | BR-FI-170 | Passed |
+| FI-PAY-MAP-HTTP-009 | Relation / permission | Payment and purchase invoice maps keep independent versions and permissions. | I | REQ_F4116.3.8 | Passed |
+| FI-PAY-MAP-SEED-001～002 | Normal / idempotent | Seed adds 1191 暫付款 (asset, debit, postable) and map 1191/2101 v1 per demo company; a user-changed map is kept and re-seed adds 0. | I | REQ_F4116.3.8 | Passed |
+| — | Partial / file / UI | Not applicable: single-row API; screen in 006c. | — | — | N/A |
+
+Traceability: REQ_F4116.3.8 → BR-FI-170 → FI-PAY-MAP-U01～U05, FI-PAY-MAP-HTTP-001～009, FI-PAY-MAP-SEED-001～002. Rules tests were left uncommitted by the interrupted previous round (U01 expectation corrected from 2101 to the trimmed input 1131); service, HTTP and seed tests were added with the implementation this round and pass against real SQL.
 
 ## WU-FI-007d other collection scenarios (design; product tests TODO)
 
@@ -888,6 +1049,74 @@ The myerp-test-scenarios normal, boundary, duplicate/conflict, partial, permissi
 
 Traceability: REQ_F4116.2.1–6 → BR-FI-051–058 → FI-AR-OTHER-001–020. Real SQL, HTTP and UI tests remain TODO.
 
+WU-FI-007a1 Draft schema checkpoint (2026-11-27T18:46:51+08:00): the architecture registration test was red in the previous partial round and is now green 1/1 after model registration. `FinanceOtherCollectionFoundationTests` adds SQL checks for the table, indexes, all CHECK constraints, `decimal(19,4)` and no cross-module FK (FI-AR-OTHER-019). It also adds six rejected-column inserts (zero amount, lowercase currency, blank payer, zero category, unknown status, invalid JSON; FI-AR-OTHER-004 storage layer). The last test covers live-reference duplicates, document-number reuse, Posted soft delete and reference release after a Draft soft delete (FI-AR-OTHER-006/013 storage layer). These tests compile but have not run because the only memory gate returned DEFER (1.327–1.973 GiB). No SQL success is claimed, and the FI-AR-OTHER statuses stay TODO. The service/API/UI cases and migration Down/Up with data remain open.
+
+WU-FI-007a2 Posted source and income-account map schema (2026-12-10T05:20:55+08:00): `myerp-test-scenarios` categories applied to the storage layer. The single memory gate PASSed (14.13 GiB); the deferred 007a1 `FinanceOtherCollectionFoundationTests` then ran against real SQL 8/8. The architecture registration test was red first (CS0246 `OtherCollectionPostingDbModel`) and `FinanceOtherCollectionSourceTests` was red against real SQL (24/34 failed, the other 10 only expected an exception) before the migration; after it, real SQL 34/34 (with 007a1 42/42):
+- Normal: a source matching its saved Draft stores the category, income account 4101, mapping version 2 and `123.4567` exactly; a Draft owning the source can still move to Posted (FI-AR-OTHER-002/019 storage layer).
+- Boundary: zero amount/account/mapping version/source version, blank fingerprint, lowercase currency and a non-`OtherCollection` type are rejected by CHECK (FI-AR-OTHER-004).
+- Duplicate/conflict: a second source for the same Draft is rejected; after the Draft row is released, a new or edited live Draft reusing the reference (also in different case) gets SQL 51073; another bank or company can reuse it; an other payment Draft with the same bank/reference does not block the deposit source (direction scoped, FI-AR-OTHER-006).
+- Partial result: not applicable — one row per statement, no batch.
+- Permission: storage layer only — a source cannot reference another company's journal (composite FK); HTTP permissions belong to 007b (FI-AR-OTHER-012).
+- State: every source update (amount, account, mapping version, audit column) and delete gets 51073 (FI-AR-OTHER-013/019).
+- Relation: amount, reference (binary), bank, category, date or currency differing from the saved Draft gets 51073; the map is unique per company/category, cannot be deleted, change company/category or keep/reduce its version (FI-AR-OTHER-015).
+- Error / File: not applicable to schema; HTTP/UI errors belong to 007b/007c.
+A real `myerp` Down to `Finance_PurchasePaymentAccountMap` with a map row, then Up, dropped and recreated both tables and all three triggers (the Down discards the new tables' rows by design). FI-AR-OTHER statuses stay TODO until service/HTTP acceptance.
+
+### WU-FI-007a3 other collection Draft service scenarios (2026-12-10T05:43:22+08:00)
+
+`myerp-test-scenarios` applied to `OtherCollectionDocumentService` (create, versioned replace, soft delete, detail). Real SQL `FinancePostingServiceTests.OtherCollectionDocument.cs`; MD income categories, fund accounts and accounts are real seeds read through MD public contracts, SYS numbering and authorization are test doubles. Red first: CS0246 `OtherCollectionDocumentInput`/`OtherCollectionDocumentService`.
+
+| ID | Class | Scenario and assertion | Level | Requirement | Status |
+|---|---|---|---|---|---|
+| FI-OC-DOC-001 | Normal | Draft version 1, SYS number (`AR.OTHER_COLLECTION`) in the transaction, MD base currency, trimmed payer/reference/remark (blank remark → null), MD category and fund labels; a category without ledger can still be saved; zero GL journal, `ar_posted_receivable`, `ar_collection_allocation`, `ar_collection_receipt`, `ar_credit_allocation` and `ar_other_collection_source` rows. | I | REQ_F4116.2.2 (FI-AR-OTHER-001/016) | Pass: 007a3 I |
+| FI-OC-DOC-002 | Boundary | All seven invalid fields reported together; negative, fifth-decimal, overflow amount, 201-char/null/control-char payer, 51-char/control/null reference each one field 400; no number taken, zero rows. Max `999999999999999.9999`, 200-char payer, 50-char reference and 500-char remark stored exactly. | I | REQ_F4116.2.2 (FI-AR-OTHER-004) | Pass: 007a3 I |
+| FI-OC-DOC-003 | Relation | Category missing / other company → 422 INCOME_CATEGORY_NOT_FOUND; Expense category → 422 INCOME_CATEGORY_NOT_INCOME; inactive → 422 INCOME_CATEGORY_INACTIVE; fund missing / other company → 422 FUND_ACCOUNT_NOT_FOUND; USD → 422 CURRENCY_MISMATCH; inactive → 422 FUND_ACCOUNT_INACTIVE; no number taken, zero rows. | I | REQ_F4116.2.2 (FI-AR-OTHER-015) | Pass: 007a3 I |
+| FI-OC-DOC-004 | Duplicate/deleted | Same company/bank live reference (other case) 409 BANK_REFERENCE_DUPLICATE on create and on edit; another bank or company may reuse it; self edit keeps its reference; after soft delete the reference is reusable. | I | REQ_F4116.2.2/2.3 (FI-AR-OTHER-006) | Pass: 007a3 I |
+| FI-OC-DOC-005 | Duplicate/deleted history | A Posted source keeps the reference after its Draft row is released: create and edit 409, another bank may still use it. Concurrent writes bypassing the pre-check get SQL 51073 (trigger) or 2601 (filtered index) and both translate to the same named 409; concurrency exception → plain 409; unrelated exceptions pass through unchanged. | I | REQ_F4116.2.2 (FI-AR-OTHER-006/019) | Pass: 007a3 I |
+| FI-OC-DOC-006 | State/conflict | Stale version 409 (edit/delete); Pending/Approved/Posted edit and delete 422 INVALID_STATUS; Rejected edit (including a category change) returns to Draft with version +1; zero-change save still increments version; Rejected soft delete; deleted read/edit/delete 404 while the row keeps `deleted_at`. | I | REQ_F4116.2.3/2.6 (FI-AR-OTHER-013) | Pass: 007a3 I |
+| FI-OC-DOC-007 | Permission | VIEW only → create/edit/delete 403; no VIEW → read 403; `AP.OTHER_PAYMENT.*` grants nothing here; another company's document is 404 for read/edit/delete. | I | REQ_F4116.2.1–6 (FI-AR-OTHER-011/012) | Pass: 007a3 I (service layer; HTTP 401 in 007b) |
+| FI-OC-DOC-008 | Partial / Error / File | Not applicable at service layer: one document per call, no batch or file; HTTP 400/500/timeout display belongs to 007b/007c. | — | REQ_F4116.2.2 (FI-AR-OTHER-010/017/020) | N/A |
+
+Result: guard PASS 14.31 GiB; targeted real SQL `*OtherCollection*` 47/47 (7 new + 007a1/007a2 storage tests). FI-AR-OTHER-* statuses stay TODO until HTTP/UI acceptance.
+
+### WU-FI-007a4 other collection atomic posting scenarios (2026-12-10T06:10:19+08:00)
+
+`myerp-test-scenarios` applied to `IOtherCollectionPostingService` (ADR-258; includes the WU-FI-010a2o2 cash-book debit). Real SQL `FinancePostingServiceTests.OtherCollectionPosting.cs`; MD category, fund account and accounts are real seeds, the map row is written with EF (maintenance API is 007b+).
+
+| ID | Class | Scenario and assertion | Level | Requirement | Status |
+|---|---|---|---|---|---|
+| FI-OC-POST-001 | Normal | Dr 1102 / Cr 4901 same base amount, GL source key `FI/OtherCollection`; source row snapshots category, income account ID, map version and reference; one `fi_cash_book_line` debit (fund, GL account/line, source key, date, posted time); Draft → Posted; caller rollback leaves zero rows; zero `ar_posted_receivable`, allocation, receipt and credit rows; detail `journalId` set. | I | REQ_F4116.2.4 (FI-AR-OTHER-007/016), REQ_DS43.242 | Pass: 007a4 I |
+| FI-OC-POST-002 | Replay/conflict | Same version+fingerprint → Unchanged with the original receipt, no new GL/cash row, no document write; other fingerprint or version 409 SOURCE_CONFLICT; Posted edit/delete 422 INVALID_STATUS. | I | BR-FI-054/056 (FI-AR-OTHER-008/013) | Pass: 007a4 I |
+| FI-OC-POST-003 | State/claim/identity | Stale version or fingerprint 409 SOURCE_MISMATCH; Rejected and soft-deleted 422 SOURCE_NOT_POSTABLE; missing, other-company document or command 404; malformed command 400; zero rows; Pending posts. | I | BR-FI-052/056/057 | Pass: 007a4 I |
+| FI-OC-POST-004 | Relation | No map 422 MAPPING_MISSING; map to AR control, unapplied clearing, parent revenue, inactive revenue or missing account 422 ACCOUNT_INVALID line 2; inactive category or saved Expense category 422 CATEGORY_INVALID; inactive fund 422 FUND_ACCOUNT_INVALID with the caller transaction still open; zero rows. | I | BR-FI-052/055 (FI-AR-OTHER-009/015) | Pass: 007a4 I |
+| FI-OC-POST-005 | Period/history | Date without period 422 PERIOD_MISSING; closed period 422 PERIOD_CLOSED; later map change does not rewrite source snapshot, cash line or journal; source UPDATE fails 51073. | I | BR-FI-053/056 (FI-AR-OTHER-014) | Pass: 007a4 I |
+| FI-OC-POST-006 | Error/rollback | No caller transaction → InvalidOperationException; caller failure after posting rolls back source, journal, key, cash line and status; same claim posts again. | I | BR-FI-053 (FI-AR-OTHER-019) | Pass: 007a4 I |
+| FI-OC-POST-007 | Concurrency | Two connections with the same claim wait on the case-insensitive deposit-reference key; one Posted, one Unchanged with the same receipt; one journal, source and cash line. | I | BR-FI-053/054 (FI-AR-OTHER-018) | Pass: 007a4 I |
+| FI-OC-POST-008 | Lock timeout | Held reference or source key → 409 LOCK_TIMEOUT, caller transaction open, zero rows; the other payment withdrawal key on the same bank/reference does not block. | I | BR-FI-053 | Pass: 007a4 I |
+| FI-OC-POST-009 | Partial / File / Permission | Not applicable: one document per call, no batch or file; permission and HTTP 401/403 belong to 007b. | — | BR-FI-057/058 | N/A |
+
+Result: guard PASS 14.78 GiB; red run 6/11 failed (service unresolved before DI registration), then green: `*OtherCollection*` 11/11 plus `*IncomeCategoryFundMapping*`／`*HeldDepositReference*`／`*OtherPayment*` 79/79.
+
+### WU-FI-007b1 other collection submission / SYS approval scenarios (2026-12-10T09:44:06+08:00)
+
+`myerp-test-scenarios` applied (mirrors FI-OP-WF / FI-OP-USAGE). Real SQL `FinancePostingServiceTests.OtherCollectionWorkflow.cs` / `.OtherCollectionUsage.cs`, `NumberRuleSeedTests`, architecture `FinanceModuleTests`.
+
+| ID | Class | Scenario and assertion | Level | Requirement | Status |
+|---|---|---|---|---|---|
+| FI-OC-WF-001/002 | Normal | Submit → Pending v2, SYS gets AR.OTHER_COLLECTION, number, amount, remark ≤200; final approval → Approved then Posted with the saved source version and fingerprint; one journal/source/cash line in the same transaction. | I | BR-FI-053/055/056 | Pass: 007b1 I |
+| FI-OC-WF-003 | Rejection | Rejected v3, zero GL/source/cash rows; edit returns to Draft; resubmission allowed. | I | BR-FI-056 | Pass: 007b1 I |
+| FI-OC-WF-004 | Zero-step | SYS approves immediately → posted during submit, result carries the posting receipt. | I | BR-FI-053 | Pass: 007b1 I |
+| FI-OC-WF-005 | Error/rollback | Missing income map → 422 MAPPING_MISSING from the handler; approval rolls back, document stays Pending, zero rows. | I | BR-FI-057 | Pass: 007b1 I |
+| FI-OC-WF-006 | Withdraw/state/version | Draft withdraw 422; stale version 409 without SYS call; Pending withdraw → SYS round Cancelled, Draft. | I | BR-FI-056 | Pass: 007b1 I |
+| FI-OC-WF-007 | Permission/company/relation | No SUBMIT 403 (submit and withdraw); other company 404; stale 409; Posted 422; inactive category/fund 422 without SYS round. | I | BR-FI-057 | Pass: 007b1 I |
+| FI-OC-WF-008 | Handler state | Non-Pending (Draft, Posted re-approve) 409 APPROVAL_STATE_CHANGED unchanged; missing 404; no transaction InvalidOperation; Cancelled status out of range. | I | BR-FI-056 | Pass: 007b1 I |
+| FI-OC-WF-009 | Registration/permissions | Exactly one scoped AR.OTHER_COLLECTION handler, scoped submission/posting; permission list and FINANCE/MANAGER/VIEWER grants. | U | BR-FI-057 | Pass: 007b1 U |
+| FI-OC-USAGE-001～003 | Relation/history/company | Draft, posted source (survives soft delete) and income map row keep category/fund in use; rolled-back posting leaves none; ID-only, other company false. | I | BR-FI-052 | Pass: 007b1 I |
+| FI-OC-NUM-001 | Seed | `AR.OTHER_COLLECTION` OC+yyyyMM+4 monthly in seed plan and generator (`NumberRuleSeedTests`). | I | REQ_F4116.2.4 | Pass: 007b1 I |
+| FI-OC-WF-010 | Partial / File / HTTP | Not applicable: one document per call. HTTP 401/400/traceId belong to 007b2. | — | BR-FI-057 | N/A |
+
+Result: guard PASS 12.63 GiB; `*OtherCollection*`+`*NumberRule*` 76/76, related suites (Permission/FundAccount/IncomeExpense/OtherPayment/Approval/Seed) 263/263, architecture 2558/2558. The red phase of the interrupted previous round was not recorded; a mutation (handler registration removed) turned 4 integration + 1 architecture tests red.
+
 ## WU-FI-008d other payment scenarios (design; product tests TODO)
 
 The `myerp-test-scenarios` normal, boundary, duplicate/conflict, partial, permission, state, relation, error and file categories are covered. U=unit, I=real SQL/authorised HTTP, E=Playwright. Every E case compares translated message, style and reason with fresh document, GL and open AP reads. WU-FI-008a/b/c first write failing product tests; this design unit delivers no executable financial product test.
@@ -917,65 +1146,208 @@ The `myerp-test-scenarios` normal, boundary, duplicate/conflict, partial, permis
 
 Traceability: REQ_F4116.4.1–6 → BR-FI-059–066 → FI-AP-OTHER-001–020. Real SQL, HTTP and UI tests remain TODO.
 
+WU-FI-008a1 Draft schema (2026-11-27T18:59:33+08:00): the architecture registration test was red first (CS0246 `OtherPaymentDocumentDbModel`) and is green 5/5 after registration. `FinanceOtherPaymentFoundationTests` ran against real SQL 9/9 after one memory gate PASS (9.869–9.878 GiB): table, indexes, six CHECK constraints, `decimal(19,4)` and zero foreign keys (FI-AP-OTHER-019 storage layer); six rejected inserts (zero amount, lowercase currency, blank payee, zero category, unknown status, invalid JSON; FI-AP-OTHER-004 storage layer); live-reference duplicate, company document-number reuse, Posted soft-delete rejection and release after Draft soft delete (FI-AP-OTHER-006/013 storage layer); and reuse of the same withdrawal reference on another bank or company with the maximum `999999999999999.9999` amount stored exactly (FI-AP-OTHER-004/006). A real `myerp` Down to `Finance_OtherCollectionDocument` with one row and Up again passed. FI-AP-OTHER statuses stay TODO until the service/API/UI slices. Deleted Posted history reuse belongs to 008a2/008a3.
+
+WU-FI-008a2 Posted source and expense-account map schema (2026-11-27T19:20:38+08:00): `myerp-test-scenarios` categories applied to the storage layer. The architecture registration test was red first (CS0246 `OtherPaymentPostingDbModel`). After one memory gate PASS (14.25 GiB), `FinanceOtherPaymentSourceTests` ran against real SQL 33/33 (with the 008a1 sibling 42/42):
+- Normal: a source matching its saved Draft stores the category, expense account 4101, mapping version 2 and `123.4567` exactly; a Draft owning the source can still move to Posted (FI-AP-OTHER-002/019 storage layer).
+- Boundary: zero amount/account/mapping version/source version, blank fingerprint, lowercase currency and a non-`OtherPayment` type are rejected by CHECK (FI-AP-OTHER-004).
+- Duplicate/conflict: a second source for the same Draft is rejected; after the Draft row is released, a new or edited live Draft reusing the reference (also in different case) gets SQL 51039; another bank or company can reuse it (FI-AP-OTHER-006).
+- Partial result: not applicable — one row per statement, no batch.
+- Permission: storage layer only — a source cannot reference another company's journal (composite FK); HTTP permissions belong to 008b (FI-AP-OTHER-012).
+- State: every source update (amount, account, mapping version, audit column) and delete gets 51039 (FI-AP-OTHER-013/019).
+- Relation: amount, reference (binary), bank, category, date or currency differing from the saved Draft gets 51039; the map is unique per company/category, cannot be deleted, change company/category or keep/reduce its version (FI-AP-OTHER-015).
+- Error / File: not applicable to schema; HTTP/UI errors belong to 008b/008c.
+A real `myerp` Down to `Finance_OtherPaymentDocument` with a Draft row and a map row, then Up, preserved the Draft amount `12.3456` and dropped/recreated all three triggers. Helper note: EF raw `decimal` parameters default to `decimal(18,2)`; tests cast literal strings to `decimal(19,4)`.
+
+### WU-FI-008a3 other payment Draft service scenarios (2026-11-27T19:41:01+08:00)
+
+`myerp-test-scenarios` applied to `OtherPaymentDocumentService` (create, versioned replace, soft delete, detail). Real SQL `FinancePostingServiceTests.OtherPaymentDocument.cs`; MD category, fund account and accounts are real seeds read through MD public contracts, SYS numbering and authorization are test doubles. Red first: CS0246 `OtherPaymentDocumentInput`/`OtherPaymentDocumentService`.
+
+| ID | Class | Scenario and assertion | Level | Requirement | Status |
+|---|---|---|---|---|---|
+| FI-OP-DOC-001 | Normal | Draft version 1, SYS number in the transaction, MD base currency, trimmed payee/reference/remark (blank remark → null), MD category and fund labels; a category without ledger can still be saved; zero GL key/journal/line and zero `ap_other_payment_source` rows. | I | REQ_F4116.4.2 (FI-AP-OTHER-001) | Pass: 008a3 I |
+| FI-OP-DOC-002 | Boundary | All seven invalid fields reported together; negative, fifth-decimal, overflow amount, 201-char/null payee, 51-char/control/null reference each one field 400; no number taken, zero rows. Max `999999999999999.9999`, 200-char payee and 50-char reference stored exactly. | I | REQ_F4116.4.2 (FI-AP-OTHER-004) | Pass: 008a3 I |
+| FI-OP-DOC-003 | Relation | Category missing / other company → 422 EXPENSE_CATEGORY_NOT_FOUND; Income category → 422 EXPENSE_CATEGORY_NOT_EXPENSE; inactive → 422 EXPENSE_CATEGORY_INACTIVE; fund missing / other company → 422 FUND_ACCOUNT_NOT_FOUND; USD → 422 CURRENCY_MISMATCH; inactive → 422 FUND_ACCOUNT_INACTIVE; zero rows. | I | REQ_F4116.4.2 (FI-AP-OTHER-015) | Pass: 008a3 I |
+| FI-OP-DOC-004 | Duplicate/deleted | Same company/bank live reference (other case) 409 BANK_REFERENCE_DUPLICATE on create and on edit; another bank or company may reuse it; self edit keeps its reference; after soft delete the reference is reusable. | I | REQ_F4116.4.2/4.3 (FI-AP-OTHER-006) | Pass: 008a3 I |
+| FI-OP-DOC-005 | Duplicate/deleted history | A Posted source keeps the reference after its Draft row is released: create and edit 409. Concurrent writes bypassing the pre-check get SQL 51039 (trigger) or 2601 (filtered index) and both translate to the same named 409; concurrency exception → plain 409. | I | REQ_F4116.4.2 (FI-AP-OTHER-006/019) | Pass: 008a3 I |
+| FI-OP-DOC-006 | State/conflict | Stale version 409 (edit/delete); Pending/Approved/Posted edit and delete 422 INVALID_STATUS; Rejected edit returns to Draft with version +1; zero-change save still increments version; Rejected soft delete; deleted read/edit 404 while the row keeps `deleted_at`. | I | REQ_F4116.4.3/4.6 (FI-AP-OTHER-008/013) | Pass: 008a3 I |
+| FI-OP-DOC-007 | Permission | VIEW only → create/edit/delete 403; no VIEW → read 403; another company's document is 404 for read/edit/delete. | I | REQ_F4116.4.1–6 (FI-AP-OTHER-011/012) | Pass: 008a3 I (service layer; HTTP 401 in 008b) |
+| FI-OP-DOC-008 | Partial / Error / File | Not applicable at service layer: one document per call, no batch or file; HTTP 400/500/timeout display belongs to 008b/008c. | — | REQ_F4116.4.2 (FI-AP-OTHER-010/017/020) | N/A |
+
+Result: guard PASS 15.58 GiB; targeted real SQL 16/16 (7 new + same-pattern siblings). FI-AP-OTHER-* statuses stay TODO until HTTP/UI acceptance.
+
+### WU-FI-008a4 other payment atomic GL posting scenarios (2026-11-27T20:03:14+08:00)
+
+`myerp-test-scenarios` categories applied to `IOtherPaymentPostingService` (ADR-211). Real SQL `FinancePostingServiceTests.OtherPaymentPosting.cs`; MD category, fund, accounts and GL period are real seeds, the map row is written through EF. The implementation was written before the first run, so red-first is replaced by a recorded mutation check: forcing "no replay row" and dropping the Expense/Cost account-type rule made FI-OP-POST-002/004/007 fail (3/3 red), restored → green.
+
+| ID | Class | Scenario and assertion | Level | Requirement | Status |
+|---|---|---|---|---|---|
+| FI-OP-POST-001 | Normal | Caller rollback leaves zero rows and Draft v1; commit writes Dr 6101 / Cr 1102 `12,345.6789`, GL key `FI/OtherPayment` with version+fingerprint, source snapshot (category, expense account ID, map version 1, bank, reference, TWD), Draft → Posted v2, detail shows journal; zero `ap_posted_payable`. | I | REQ_F4116.4.4 (FI-AP-OTHER-002/016) | Pass: 008a4 I |
+| FI-OP-POST-002 | Duplicate/conflict | Same claim replays Unchanged with the original IDs, document version unchanged, no extra GL; other fingerprint or version 409 SOURCE_CONFLICT; Posted document edit 422 INVALID_STATUS. | I | REQ_F4116.4.4 (FI-AP-OTHER-007/008/013) | Pass: 008a4 I |
+| FI-OP-POST-003 | State/permission/boundary | Stale version or fingerprint 409 SOURCE_MISMATCH; Rejected and soft-deleted 422 SOURCE_NOT_POSTABLE; missing, other-company document and other-company command 404; malformed fingerprint, version 0, null 400; Pending posts. | I | REQ_F4116.4.4 (FI-AP-OTHER-008/012/014) | Pass: 008a4 I |
+| FI-OP-POST-004 | Relation | Missing map 422 MAPPING_MISSING; map to AP control 2101, unapplied 2191 (liabilities), prepaid 1141 (asset), parent 6, inactive 6102, unknown ID → 422 ACCOUNT_INVALID line 1; inactive category 422 CATEGORY_INVALID; inactive fund 422 FUND_ACCOUNT_INVALID with the caller transaction still open; zero rows; after fixes posts with map version 7. | I | REQ_F4116.4.4 (FI-AP-OTHER-015/016) | Pass: 008a4 I |
+| FI-OP-POST-005 | Boundary/relation | Date outside any period 422 PERIOD_MISSING; Closed period 422 PERIOD_CLOSED, zero rows; after posting a map change (version 2) leaves source snapshot and journal unchanged; updating the source gets SQL 51039. | I | REQ_F4116.4.4 (FI-AP-OTHER-005/019) | Pass: 008a4 I |
+| FI-OP-POST-006 | Partial/error | No caller transaction → programming error; caller failure after posting rolls back source, journal, GL key and Posted state; the same claim then posts once. | I | REQ_F4116.4.4 (FI-AP-OTHER-009) | Pass: 008a4 I |
+| FI-OP-POST-007 | Concurrency | Two connections with the same claim wait on the bank-reference key (case-folded); after release one Posted, one Unchanged with the same receipt; one journal and one source row. | I | REQ_F4116.4.4 (FI-AP-OTHER-008) | Pass: 008a4 I |
+| FI-OP-POST-008 | Error/lock | Held bank-reference or source key → 409 LOCK_TIMEOUT with the caller transaction open, zero rows; after release posts. | I | REQ_F4116.4.4 (FI-AP-OTHER-017) | Pass: 008a4 I |
+
+Not applicable here: batch/partial-success and file (one document per call, FI-AP-OTHER-010/020); HTTP 401/403/500 display and UI messages belong to 008b/008c. Result: guard PASS 16.67 GiB; targeted real SQL 8/8 new, other-payment siblings 52/52.
+
+### WU-FI-008b1 other payment permissions, number rule and MD usage scenarios (2026-11-27T20:32:19+08:00, ADR-212)
+
+`myerp-test-scenarios` categories applied to the catalogue, seed and usage changes. Real SQL `FinancePostingServiceTests.OtherPaymentUsage.cs` and `NumberRuleSeedTests`; catalogue/role/DI checks in `FinanceModuleTests`. The architecture test was red first (CS0246 `FinanceIncomeExpenseCategoryUsage`); a mutation check (usage always false) turned FI-OP-USAGE-001～004 red 4/4, restored → green.
+
+| ID | Class | Scenario and assertion | Level | Requirement | Status |
+|---|---|---|---|---|---|
+| FI-OP-USAGE-001 | Normal/relation/deleted | Before a Draft, RENT and CASHBOX are unused; a Draft referencing them makes MD delete 409 `MD.INCOME_EXPENSE_CATEGORY.IN_USE` / `MD.FUND_ACCOUNT.IN_USE` with rows kept; deactivating the category is still allowed; unreferenced SALEINC deletes; after the Draft is soft deleted both are released and delete. | I | REQ_F4116.4.6 (BR-FI-064) | Pass: 008b1 I |
+| FI-OP-USAGE-002 | State/history | A category map row alone marks the category in use (map rows are undeletable); a caller-rolled-back posting leaves no source; committed posting keeps category and bank in use; delete 409. | I | REQ_F4116.4.4/4.6 (BR-FI-064) | Pass: 008b1 I |
+| FI-OP-USAGE-003 | Permission/boundary | Usage matches the ID only (renamed code still true; another category with the code false); 0 and negative IDs false; another company asking with the same IDs false. | I | REQ_F4116.4.6 | Pass: 008b1 I |
+| FI-OP-USAGE-004 | State | A Rejected document (still editable) keeps category and fund account in use. | I | REQ_F4116.4.6 (BR-FI-064) | Pass: 008b1 I |
+| FI-OP-USAGE-005 | Registration | FI registers exactly one scoped `IIncomeExpenseCategoryUsage`; catalogue holds `AP.OTHER_PAYMENT.VIEW/CREATE/EDIT/DELETE/SUBMIT` under FI; FINANCE gets all, MANAGER/VIEWER VIEW only, SALES none. | U | REQ_F4116.4.2 (FI-AP-OTHER-012) | Pass: 008b1 U |
+| FI-OP-NRSEED-001 | Normal/duplicate | SYS seed creates `AP.OTHER_PAYMENT` 其他付款 `OP` year-month 4-digit monthly per seed company, idempotent; generator issues `OP202611nnnn`; plan sorted with AR rules. | I | REQ_F4116.4.2 | Pass: 008b1 I |
+
+Not applicable: batch/partial/file (no new input surface); HTTP 401/403 belong to 008b3. Result: guard PASS 16.54 GiB; targeted real SQL 4/4 new + FI posting/number-rule/fund-setup siblings; backend full 4146/4146.
+
+### WU-FI-008b2 other payment submission and SYS final approval scenarios (2026-11-27T20:52:08+08:00)
+
+`myerp-test-scenarios` categories applied to submit/withdraw and the SYS result handler. Real SQL `FinancePostingServiceTests.OtherPaymentWorkflow.cs` with the shared SYS engine double (submission saved on the caller DbContext, one pending round per document; decisions delivered inside a transaction before SaveChanges); registration in `FinanceModuleTests`. Red first: `OtherPaymentSubmissionService` not registered (2/2 red); a mutation (Rejected not resubmittable, rejection → Draft) turned FI-OP-WF-003 red, restored → green.
+
+| ID | Class | Scenario and assertion | Level | Requirement | Status |
+|---|---|---|---|---|---|
+| FI-OP-WF-001 | Normal | Submit Draft v1 → Pending v2; SYS receives `AP.OTHER_PAYMENT`, number, amount and remark cut to 200; no source, journal or key. | I | REQ_F4116.4.3 (BR-FI-064) | Pass: 008b2 I |
+| FI-OP-WF-002 | Normal/relation | Final approval posts in the SYS transaction: Approved saved (v3 = source version), Dr 6101 / Cr 1102, source fingerprint `FI-OTHER-PAYMENT-v1:`, document Posted v4, detail shows journal. | I | REQ_F4116.4.4 (BR-FI-060/061) | Pass: 008b2 I |
+| FI-OP-WF-003 | State/rejection | Rejection → Rejected v3, no ledger rows; Rejected can be resubmitted directly (new round) or edited back to Draft then resubmitted with the new amount. | I | REQ_F4116.4.3/4.6 (BR-FI-064) | Pass: 008b2 I |
+| FI-OP-WF-004 | Boundary (zero-step) | SYS approves at submit → posted in the submit transaction; result Posted v4 with receipt (source version 3, category). | I | REQ_F4116.4.4 | Pass: 008b2 I |
+| FI-OP-WF-005 | Error/rollback | Missing category map → handler throws 422 `FI.OTHER_PAYMENT_POSTING.MAPPING_MISSING`; document stays Pending v2, no rows; zero-step failure leaves Draft v1; after adding the map the same round approves and posts. | I | REQ_F4116.4.4 (BR-FI-065) | Pass: 008b2 I |
+| FI-OP-WF-006 | State/version | Withdraw Draft 422; stale version 409 without SYS call; Pending withdraw cancels the round → Draft v3; edit and resubmit allowed. | I | REQ_F4116.4.3 | Pass: 008b2 I |
+| FI-OP-WF-007 | Permission/relation/deleted | Missing SUBMIT 403 (submit and withdraw); other company 404; stale 409; foreign SYS state 409 with rollback; inactive category 422 before SYS; Pending resubmit 422; soft-deleted 404; Posted submit/withdraw 422. | I | REQ_F4116.4.3 (BR-FI-065) | Pass: 008b2 I |
+| FI-OP-WF-008 | State | Handler acts only on Pending: Draft or already Posted → 409 `APPROVAL_STATE_CHANGED` unchanged; missing 404; no transaction InvalidOperation; non-final status ArgumentOutOfRange. | I | REQ_F4116.4.4 | Pass: 008b2 I |
+| FI-OP-WF-009 | Registration | Exactly one scoped `IApprovalResultHandler` for `AP.OTHER_PAYMENT`; submission and approval posting scoped. | U | REQ_F4116.4.3 | Pass: 008b2 U |
+
+Not applicable: batch/partial/file (single-document actions); duplicate reference at approval is covered by FI-OP-POST (posting service). HTTP 401/Swagger belong to 008b3.
+
+## WU-FI-007b2a other collection HTTP scenarios
+
+`myerp-test-scenarios` categories applied to the `/api/v1/ar/other-collections` routes (mirrors FI-OP-HTTP). Real SQL + real SYS authorization, number rule and approval engine (`OtherCollectionHttpTests`, WebApplicationFactory); the MISCINC→4101 income map is written with SQL because the map API is WU-FI-007b2b. Red first: 9/9 failed (routes missing), green 9/9 after the controller; mutation results are in the FI optimization log.
+
+| ID | Category | Scenario | Level | Trace | Result |
+|---|---|---|---|---|---|
+| FI-OC-HTTP-001 | Permission/Swagger | Anonymous list, create, submit and withdraw are 401; OpenAPI lists GET/POST collection, GET/PUT/DELETE item, submit and withdraw. | I | REQ_F4116.2.1 | Pass: 007b2a I |
+| FI-OC-HTTP-002 | Boundary | Exact decimal text `999999999999999.9999` saved on create and `…998.1234` on PUT without binary rounding. | I | REQ_F4116.2.2 | Pass: 007b2a I |
+| FI-OC-HTTP-003 | Permission | VIEW reads only; CREATE cannot read; no SUBMIT → withdraw 403; no DELETE → delete 403; AP.OTHER_PAYMENT / AR.COLLECTION permissions cannot list or create; refusals change nothing. | I | REQ_F4116.2.1 | Pass: 007b2a I |
+| FI-OC-HTTP-004 | Normal/boundary/conflict | 201 + Location, `OC202611` number, trimmed payer/reference/remark, MD category/fund labels, no journal; PUT v2; stale PUT/DELETE 409; 400 (with traceId) names payer (201 chars), category, bank, reference, amount (5 decimals), remark (501); USD fund 422 CURRENCY_MISMATCH; expense category 422 NOT_INCOME; reference duplicate (case-insensitive) 409; DELETE 204 → GET/DELETE 404, reference released; audit rows; zero GL/cash/source rows. | I | REQ_F4116.2.2/2.3/2.6 | Pass: 007b2a I |
+| FI-OC-HTTP-005 | Query/company | Default businessDate desc with ID tie-break; sort amount asc/desc, documentNo, businessDate; status, category, bank, date range and keyword (number, reference or payer) filters; page 2 total; Posted row shows labels and journal, Draft null; 400 names the field for unknown/multiple sort, `Deleted`, reversed dates, non-positive IDs, pageSize 201, 51-char keyword; other company sees 0 rows and gets 404 for GET/PUT/DELETE/submit, row unchanged. | I | REQ_F4116.2.1 | Pass: 007b2a I |
+| FI-OC-HTTP-006 | State/normal | One-step flow: submit → Pending v2; PUT/DELETE/submit 422 INVALID_STATUS; stale withdraw 409; withdraw → Draft + SYS Cancelled; Draft withdraw 422; resubmit; SYS approve → Posted, journal Dr 1102 750.25 / Cr 4101, one cash-book line, no AR receivable/receipt; Posted withdraw/PUT/delete 422. | I | REQ_F4116.2.3/2.4 | Pass: 007b2a I |
+| FI-OC-HTTP-007 | Rejection | SYS reject → Rejected, no source/journal/cash line; PUT returns Draft; resubmit Pending. | I | REQ_F4116.2.5 | Pass: 007b2a I |
+| FI-OC-HTTP-008 | Zero-step/error | No flow → submit returns Posted + Approved with posting (amount, income account, reference) and detail journal matches; RENTINC without map → 422 `FI.OTHER_COLLECTION_POSTING.MAPPING_MISSING`, Draft v1, no SYS round, no source; inactive fund → 422 FUND_ACCOUNT_INACTIVE, Draft v1. | I | REQ_F4116.2.4 (BR-FI-057) | Pass: 007b2a I |
+| FI-OC-HTTP-009 | Configuration | No `AR.OTHER_COLLECTION` number rule → 422 `SYS.NUMBER_RULE.NOT_CONFIGURED`, nothing saved. | I | REQ_F4116.2.2 | Pass: 007b2a I |
+
+Every ProblemDetails assertion also checks a non-empty `traceId`. Not applicable: batch/partial/file (single-document routes). 500 with traceId is the shared ProblemDetails path (`ProblemDetailsTests`). Income map maintenance API (`GL.OTHER_COLLECTION_MAP.*`, FI-OC-MAP-HTTP) is WU-FI-007b2b; UI and Playwright are WU-FI-007c.
+
+## WU-FI-008b3a other payment HTTP scenarios
+
+`myerp-test-scenarios` categories applied to the `/api/v1/ap/other-payments` routes. Real SQL + real SYS authorization, number rule and approval engine (`OtherPaymentHttpTests`, WebApplicationFactory); the COURIER→6101 category map is written with SQL because the map API is WU-FI-008b3b. Red first: 8/8 failed (routes missing); a mutation (keyword no longer matches payee) turned FI-OP-HTTP-004 red, restored → green.
+
+| ID | Category | Scenario | Level | Trace | Result |
+|---|---|---|---|---|---|
+| FI-OP-HTTP-001 | Permission/Swagger | Anonymous list, create and submit are 401; OpenAPI lists GET/POST collection, GET/PUT/DELETE item, submit and withdraw. | I | REQ_F4116.4.1–4.6 | Pass: 008b3a I |
+| FI-OP-HTTP-002 | Permission | VIEW reads only; CREATE cannot read; no SUBMIT → submit/withdraw 403; no DELETE → delete 403; AR.COLLECTION permissions cannot list or create; refusals change nothing. | I | REQ_F4116.4.1–4.6 | Pass: 008b3a I |
+| FI-OP-HTTP-003 | Normal/boundary/conflict | 201 + Location, `OP202611` number, trimmed payee/reference/remark, MD category/fund labels, no journal; PUT v2; stale PUT/DELETE 409; 400 names payee (201 chars), category, bank, reference, amount (5 decimals), remark (501); USD fund 422 CURRENCY_MISMATCH; income category 422 NOT_EXPENSE; reference duplicate (case-insensitive) 409; DELETE 204 → GET/DELETE 404, reference released; audit rows. | I | REQ_F4116.4.2/4.3/4.6 | Pass: 008b3a I |
+| FI-OP-HTTP-004 | Query/company | Default businessDate desc with ID tie-break; sort amount/documentNo; status, category, bank, date range and keyword (number, reference or payee) filters; page 2 total; Posted row shows journal, Draft null; 400 for unknown/multiple sort, `Deleted`, reversed dates, non-positive IDs, pageSize 201, 51-char keyword; other company sees 0 rows and gets 404 for GET/PUT/submit, row unchanged. | I | REQ_F4116.4.1 | Pass: 008b3a I |
+| FI-OP-HTTP-005 | State/normal | One-step flow: submit → Pending v2; PUT/DELETE/submit 422 INVALID_STATUS; stale withdraw 409; withdraw → Draft + SYS Cancelled; resubmit; SYS approve → Posted, journal Dr 6101 750.25 / Cr 1102; Posted withdraw/delete 422. | I | REQ_F4116.4.3/4.4 | Pass: 008b3a I |
+| FI-OP-HTTP-006 | Rejection | SYS reject → Rejected, no source/journal; PUT returns Draft; resubmit Pending. | I | REQ_F4116.4.3/4.5 | Pass: 008b3a I |
+| FI-OP-HTTP-007 | Zero-step/error | No flow → submit returns Posted + Approved with posting (amount, expense account, reference) and detail journal matches; RENT without map → 422 `FI.OTHER_PAYMENT_POSTING.MAPPING_MISSING`, Draft v1, no SYS round, no source; inactive fund → 422 FUND_ACCOUNT_INACTIVE, Draft v1. | I | REQ_F4116.4.4 (BR-FI-065) | Pass: 008b3a I |
+| FI-OP-HTTP-008 | Configuration | No `AP.OTHER_PAYMENT` number rule → 422 `SYS.NUMBER_RULE.NOT_CONFIGURED`, nothing saved. | I | REQ_F4116.4.2 | Pass: 008b3a I |
+
+Every ProblemDetails assertion also checks a non-empty `traceId`. Not applicable: batch/partial/file (single-document routes). 500 with traceId is the shared ProblemDetails path (`ProblemDetailsTests`), not repeated per route. Category map maintenance API (`GL.OTHER_PAYMENT_MAP.*`) is WU-FI-008b3b; UI and Playwright are WU-FI-008c.
+
 ## WU-FI-009d statement source scenarios (design; product tests TODO)
 
 The `myerp-test-scenarios` normal, boundary, duplicate/conflict, partial, permission, state, relation, error and file categories follow. U=unit, I=real SQL/authorised HTTP, E=Playwright. Each E case compares the translated screen and export with a fresh FI source read using the same cutoff. WU-FI-009a/b first write failing tests; this design unit has no executable financial product test.
 
 | ID | Class | Scenario and assertion | Level | Requirement | Status |
 |---|---|---|---|---|---|
-| FI-STMT-001 | Normal | Posted invoice then partial allocation: customer opening, positive charge, negative allocation and closing reconcile to saved FI movements. | I,E | REQ_F4116.11.1 | TODO |
-| FI-STMT-002 | Normal | Posted purchase payable then partial payment allocation reconciles supplier opening, movements and closing. | I,E | REQ_F4116.11.2 | TODO |
-| FI-STMT-003 | Normal | Posted credit source lowers customer balance once and retains immutable source and GL references. | I,E | REQ_F4116.11.1 | TODO |
-| FI-STMT-004 | Boundary | Empty period has zero lines and opening = closing; zero opening is explicit, not missing data. | U,I,E | REQ_F4116.11.3 | TODO |
-| FI-STMT-005 | Boundary | Inclusive same-day, month end, year end and leap-day ranges classify opening and period lines exactly. | U,I | REQ_F4116.11.1–3 | TODO |
-| FI-STMT-006 | Boundary | Missing IDs/dates, reversed or >366-day range, unsupported currency and amount overflow fail by field with no guessed total. | U,I,E | REQ_F4116.11.3 | TODO |
-| FI-STMT-007 | Duplicate/conflict | Replayed source/allocation and soft-deleted historical key produce no duplicate line or extra balance. | I | REQ_F4116.11.1–3 | TODO |
-| FI-STMT-008 | Duplicate/conflict | Two SQL connections post, including backdated posting, during paging; old cutoff pages/export stay identical; fresh cutoff includes new line. | I,E | REQ_F4116.11.3 | TODO |
-| FI-STMT-009 | Duplicate/conflict | Tampered/mismatched/expired token gives named error; no fallback to a mixed cutoff. | U,I,E | REQ_F4116.11.3 | TODO |
-| FI-STMT-010 | Partial result | A failed source transaction contributes zero lines; a read failure returns no partial statement or success count. | I,E | REQ_F4116.11.1–3 | TODO |
+| FI-STMT-001 | Normal | Posted invoice then partial allocation: customer opening, positive charge, negative allocation and closing reconcile to saved FI movements. | U,I,E | REQ_F4116.11.1 | U arithmetic and manifest round-trip PASS; Posted invoice SQL reader I PASS; allocation and owner manifest I,E TODO |
+| FI-STMT-002 | Normal | Posted purchase payable then partial payment allocation reconciles supplier opening, movements and closing. | I,E | REQ_F4116.11.2 | Owner real SQL I PASS (opening payable 100, period payable 50, partial write-off 30, closing 120; other supplier, after-range payable and unapplied payment excluded; 1-line page reread); real HTTP `/api/v1/ap/supplier-statement-sources` capture/reread I PASS; E TODO (WU-FI-009b) |
+| FI-STMT-003 | Normal | Posted credit source lowers customer balance once and retains immutable source and GL references. | I,E | REQ_F4116.11.1 | FI reader real SQL I PASS (30.0000 credit, source/GL identity); owner manifest and E TODO |
+| FI-STMT-004 | Boundary | Empty period has zero lines and opening = closing; zero opening is explicit, not missing data. | U,I,E | REQ_F4116.11.3 | U and owner real SQL empty capture/read I PASS; E TODO |
+| FI-STMT-005 | Boundary | Inclusive same-day, month end, year end and leap-day ranges classify opening and period lines exactly. | U,I | REQ_F4116.11.1–3 | U leap-day, deterministic tie order and Dec 31 opening / Jan 1 start / Jan 31 through / Feb 1 exclusion PASS; independent real SQL Feb 28/29/Mar 1 reader I PASS; year-end I TODO |
+| FI-STMT-006 | Boundary | Missing IDs/dates, reversed or >366-day range, unsupported currency and amount overflow fail by field with no guessed total. | U,I,E | REQ_F4116.11.3 | U range/currency/precision/overflow and manifest refusal PASS; owner capture/read field paths `customerId`, `from`, `through`, `manifestId`, `page`, `pageSize` U PASS. Saved-page GET additionally rejects default start/end, reversed dates and >366-day range before customer/manifest lookup (four new U cases; owner class 17/17 PASS). Real HTTP invalid `customerId` and `pageSize` 400 with named field I PASS. Missing/malformed `from` and `through` on both POST JSON and GET query need eight real HTTP 400 field-error assertions plus zero new manifests; 2026-12-04 attempt stopped below memory threshold before a result, deferred. Client E TODO. |
+| FI-STMT-007 | Duplicate/conflict | Replayed source/allocation and soft-deleted historical key produce no duplicate line or extra balance. | U,I | REQ_F4116.11.1–3 | U duplicate evidence rejects whole read; I historical key TODO |
+| FI-STMT-008 | Duplicate/conflict | Two SQL connections post, including backdated posting, during paging; old cutoff pages/export stay identical; fresh cutoff includes new line. | I,E | REQ_F4116.11.3 | Owner two-connection Posted invoice capture, in-flight uncommitted backdated source, later commit and saved-page isolation I PASS; new real HTTP Posted capture/read/role/scope regression compiles but execution SKIP for low memory; export and client E TODO |
+| FI-STMT-009 | Duplicate/conflict | Tampered/mismatched/expired token gives named error; no fallback to a mixed cutoff. | U,I,E | REQ_F4116.11.3 | U JSON hash and truncated-count refusal PASS; internal SQL store rejects corrupt hash, wrong company/partner/actor/scope and expiry I PASS; product token and E TODO |
+| FI-STMT-010 | Partial result | A failed source transaction contributes zero lines; a read failure returns no partial statement or success count. | I,E | REQ_F4116.11.1–3 | Real SQL rolled-back posting contributes zero; incomplete committed Posted evidence rejects capture without new manifest I PASS; E TODO |
 | FI-STMT-011 | Partial result | Partial-success, all-skipped, all-failed and zero-row batch outcomes are inapplicable: each request is one atomic read, no batch write route. | U | REQ_F4116.11.3 | N/A |
-| FI-STMT-012 | Permission | Anonymous 401; missing distinct AR/AP statement permission 403; a BI role alone cannot bypass FI authorization. | I,E | REQ_F4116.11.1–3 | TODO |
-| FI-STMT-013 | Permission | Foreign-company or SYS out-of-scope partner is 404; cross-company token cannot expose a line. | I,E | REQ_F4116.11.1–3 | TODO |
-| FI-STMT-014 | State | Draft, Pending, Rejected, deleted unposted and in-flight sources contribute no balance; committed Posted source does. | I | REQ_F4116.11.1–2 | TODO |
-| FI-STMT-015 | Relation | Unapplied receipt/payment and other collection/payment do not alter AR/AP; only committed allocations do. | I,E | REQ_F4116.11.1–2 | TODO |
+| FI-STMT-012 | Permission | Anonymous 401; missing distinct AR/AP statement permission 403; a BI role alone cannot bypass FI authorization. | U,I,E | REQ_F4116.11.1–3 | BI-only actor denied by FI owner U PASS; current-grant revocation, changed role digest 409 and narrowed scope 403 owner I PASS; scoped FI Contracts DI registration PASS; real HTTP anonymous 401, cross-company and revoked-grant 403 I PASS; Posted role/scope HTTP regression SKIP for low memory, client E TODO |
+| FI-STMT-013 | Permission | Foreign-company or SYS out-of-scope partner is 404; cross-company token cannot expose a line. | I,E | REQ_F4116.11.1–3 | Independent foreign-company incomplete Posted GL does not poison own-company SQL reader; owner absent-MD-customer 404 I PASS; real HTTP absent customer 404 and cross-company manifest 403 I PASS; partner scope visibility and client E TODO |
+| FI-STMT-014 | State | Draft, Pending, Rejected, deleted unposted and in-flight sources contribute no balance; committed Posted source does. | I | REQ_F4116.11.1–2 | Posted invoice and Draft/Pending/Rejected/deleted FI collection receipt and settlement documents real SQL I PASS; in-flight source I PASS in FI-STMT-008; supplier rolled-back write-off contributes nothing real SQL I PASS (009a3) |
+| FI-STMT-015 | Relation | Unapplied receipt/payment and other collection/payment do not alter AR/AP; only committed allocations do. | I,E | REQ_F4116.11.1–2 | Posted unapplied collection receipt excluded, committed partial allocation 10.0000 included, and independent missing FI source / missing Posted AR each reject in real SQL I PASS; supplier unapplied Posted payment excluded and Posted PUR GL without FI purchase source rejects without manifest real SQL I PASS (009a3); other source and E TODO |
+| FI-STMT-021 | Boundary | Another posted base currency in the same company/customer does not invalidate or enter the requested currency statement; missing evidence in the requested currency still rejects the read. | I | REQ_F4116.11.1 | Real SQL I red then green; owner capture TODO |
 | FI-STMT-016 | Relation | Inactive partner/account after posting does not recalculate historical saved labels or amounts; inaccessible partner remains hidden. | I | REQ_F4116.11.1–2 | TODO |
-| FI-STMT-017 | Error | 400/409/422/500 with traceId, timeout and network break show translated specific reason and no invented balance. | I,E | REQ_F4116.11.3 | TODO |
-| FI-STMT-018 | Read/UI | Deterministic order and running balance across page boundaries; light/dark, three languages, empty/search-empty/denied states and export match same cutoff. | I,E | REQ_F4116.11.3 | TODO |
-| FI-STMT-019 | Database/audit | Read, page, print and export cause no FI/GL/workflow mutation; indexed source reads and concurrent committed snapshot prove total conservation. | I | REQ_F4116.11.1–3 | TODO |
+| FI-STMT-017 | Error | 400/409/422/500 with traceId, timeout and network break show translated specific reason and no invented balance. | U,I,E | REQ_F4116.11.3 | U invalid query Validation, revoked grant Forbidden, unexpected dependency failure propagation 2/2 PASS; FI source HTTP route/permission/OpenAPI status metadata architecture 1/1 PASS; real authorised HTTP 401/403/400 with traceId, named `customerId` error and zero manifest I 1/1 PASS; saved empty manifest followed by changed-range GET 409, injected customer lookup failure 500, incomplete Posted GL evidence 422 all assert errorCode/traceId and unchanged manifest count I 1/1 PASS; customer UI timeout/network E belongs WU-FI-009b and remains TODO |
+| FI-STMT-018 | Read/UI | Deterministic order and running balance across page boundaries; light/dark, three languages, empty/search-empty/denied states and export match same cutoff. | U,I,E | REQ_F4116.11.3 | U manifest ordering; owner real SQL 1,205 Posted rows for two customers, including target 205 across 200+5 with conserved balance, I PASS; measured peak memory, UI/export/E TODO |
+| FI-STMT-022 | Boundary/error | After multiple source-key pages, incomplete Posted GL evidence for another customer rejects the whole capture and persists no new manifest. | I | REQ_F4116.11.1–3 | Real SQL I PASS with 1,205 complete invoices then an incomplete key/journal; large allocation-list parameter boundary TODO |
+| FI-STMT-023 | Boundary | One source page may contain more than 2,100 distinct allocation receivable IDs; FI divides the lookup into at most 100 IDs per SQL query, de-duplicates repeated IDs and preserves order. | U,I | REQ_F4116.11.1/.11.3 | U batch boundary 2,205 IDs PASS; 100-row allocation keyset reads and full total check pass existing real SQL 11/11; 2,205-line settlement, peak memory and elapsed-time measurement TODO |
+| FI-STMT-024 | Boundary/partial result | One Posted settlement allocates to 2,205 distinct Posted receivables; capture retains exact zero closing, each SQL command stays below 2,100 parameters, and peak managed growth stays under 128 MiB. A later incomplete company source rejects without a new manifest; the earlier saved set remains readable. | I | REQ_F4116.11.1/.11.3 | 2026-12-18 PASS 1/1 (real SQL). Earlier runs failed while setting up test data: the fixture inserted the receipt with unapplied 0, which the BR-FI-033 trigger `tr_ar_collection_receipt_origin` rejects. The fixture now inserts it fully unapplied and reduces it to 0 after the 2,205 allocations, the same order as real posting. No assertion changed. Capture duration is recorded for review, not a fixed pass threshold. |
+| FI-STMT-019 | Database/audit | Read, page, print and export cause no FI/GL/workflow mutation; indexed source reads and concurrent committed snapshot prove total conservation. | I | REQ_DS43.233 manifest schema/immutable trigger SQL PASS; owner 205-line paging and total conservation I PASS; real HTTP failed reads leave manifest count unchanged I PASS. Rejected owner reads stop before store access in existing offline boundary tests, but a positive saved read has no full row-count/hash no-mutation assertion. FI/GL/workflow/audit baseline comparison and print/export TODO. |
 | FI-STMT-020 | File | Import, malformed upload, oversize upload and wrong encoding are inapplicable; export is tested for exact row/order/total/cutoff agreement. | I,E | REQ_F4116.11.3 | TODO |
 
 Traceability: REQ_F4116.11.1 → BR-FI-067–074 → FI-STMT-001,003–019; REQ_F4116.11.2 → BR-FI-067–074 → FI-STMT-002,004–019; REQ_F4116.11.3 → BR-FI-069–074 → FI-STMT-004–020. BI REQ_F4117.5.4–5 and interface 7.20–21 consume this FI contract; all product tests remain TODO.
 
-## WU-FI-010d cash-book source scenarios (design; product tests TODO)
+FI-STMT-019 follow-up scope (2026-12-04T17:26:36+08:00): compare company-scoped row counts and stable content digests before and after a successful saved-page GET, then repeat after a rejected GET. Include `ar_statement_manifest`, Posted AR source/settlement/allocation, `gl_journal` and lines, approval workflow/task/history, and `sys_audit_log`; exclude authentication or request telemetry that is independently allowed to change. The GET must return the same saved line IDs, balances and totals. Print/export are WU-FI-009b routes and require their own before/after assertions after implementation. No such full comparison was executed in this checkpoint.
 
-The `myerp-test-scenarios` categories all apply below. U=unit, I=real SQL/authorised HTTP, E=Playwright. Every E test compares translated screen/export totals with committed FI data at the same cutoff. WU-FI-010a/b must write failing tests before implementation; this design unit has no executable financial product test.
+FI-STMT-019 execution design (2026-12-04): create a real Posted invoice and capture its manifest first, then take a company-scoped baseline. For each table compare row count and a stable digest of all columns ordered by primary key, not just the manifest count: `ar_statement_manifest`, `ar_sales_source`, `ar_posted_receivable`, `ar_credit_allocation`, `ar_collection_receipt`, `ar_collection_settlement`, `ar_collection_allocation`, `gl_source_key`, `gl_journal`, `gl_journal_line`, `sys_approval_flow`, `sys_approval_flow_step`, `sys_approval_instance`, `sys_approval_instance_step`, `sys_audit_log`. Successful GET must reproduce saved line identity and balances and preserve every digest. A rejected GET (invalid page size; add revoked-grant case separately) must return the documented status and preserve every digest. This covers normal, boundary/error, permission, state and relation classes; duplicate code, batch partial result and files do not apply to a read-only single manifest GET. The test draft was withdrawn before commit because its project did not finish compiling under local resource pressure; this paragraph is a design, not PASS evidence.
+
+FI-STMT-012/017 saved-page GET offline permission matrix (2026-12-04): before request-field validation or MD customer lookup, reject missing/zero current company, authorization for another company, zero actor ID, absent `AR.STATEMENT.VIEW`, and Branch/Department/Self effective scope with `COMMON.PERMISSION.DENIED` (403). Use deliberately invalid query fields and null MD/store dependencies to prove rejection order. An authorization dependency exception must remain an exception for the API-wide 500/traceId mapping, including GET as well as POST. These cases are single-read permission/error tests (U); duplicate code, partial batch, document state and files do not apply. The test draft was withdrawn after its targeted build produced no result; no PASS is claimed.
+
+FI-STMT-019 static read-path review (2026-12-04T17:40:54+08:00): the authorised GET checks current SYS grant and MD customer, then reads the saved FI manifest without `SaveChanges` or posting/workflow/audit commands. The manifest store now returns its validated record with the decoded result, so the owner no longer issues a second query for date comparison. FI module and ArchitectureTests projects build with 0 warnings/errors using single-process compilation; owner boundary tests pass 13/13. This review does not prove database-wide non-mutation: the existing deferred fifteen-table real HTTP/SQL comparison is still required. Print/export routes belong to WU-FI-009b. Normal saved-page and rejected-read cases, invalid field/page and revoked grant are applicable; duplicate codes, partial batch, draft actions and file input are inapplicable to a single read-only saved-page GET.
+
+FI-STMT-006 offline boundary continuation (2026-12-04T17:52:13+08:00): saved-page owner tests now reject `int.MinValue` page, `int.MinValue` and `int.MaxValue` page sizes, and five combinations of simultaneous invalid inputs. The first reported field follows `customerId` → `from` → `through` → `manifestId` → `page` → `pageSize`, after current grant validation and before MD/manifest lookup. Targeted owner class 25/25 PASS. Positive extreme page pagination still needs saved-manifest evidence; the real HTTP date-binding and FI-STMT-019 fifteen-table assertions remain deferred. Normal, boundary, permission and error classes apply; duplicate codes, batch partial outcomes, document state transitions, relation deletion and file upload do not apply to this single read endpoint.
+
+FI-STMT-019 extreme-page design (2026-12-04T17:56:57+08:00): build a verified two-line saved manifest with a nonzero opening balance; compare page 1, last valid page and `page=int.MaxValue&pageSize=200`. The extreme page must contain no lines but retain manifest identity, period, opening, charge, credit, allocation, closing and `totalLines=2`; a second codec read must still show both original lines. This is a boundary read, so duplicate codes, partial batch outcomes and file input do not apply. A test draft was stopped before compilation because free physical memory fell to about 1.10 GiB, then withdrawn. No new PASS claim is made; run this offline case when resources permit, together with the deferred fifteen-table real SQL read-only comparison at FI module closeout.
+
+FI-STMT-009 saved-read classification design (2026-12-04): normal saved manifest GET returns the saved balances (U/I already covered); missing ID, changed actor/scope and expiry return 409 `FI.STATEMENT.MANIFEST_INVALID` (existing real SQL I covers actor/scope/expiry, missing ID still needs an assertion). A matching SHA-256 over syntactically valid JSON containing a null movement must return 422 `FI.STATEMENT.SOURCE_INCOMPLETE`, with no balance and no mutation. A null or malformed persisted scope digest must also fail with a named business error instead of an unhandled null reference. This last pair is a corruption/error boundary, distinct from a bad request field; it needs a red codec/store test before a product fix. Duplicate code, batch partial outcome, document state transition and file upload do not apply to this single saved read. A null-movement test draft was withdrawn after its targeted build produced no output for over one minute; no PASS or product fix is claimed.
+
+FI-STMT-009 missing-manifest offline owner test design (2026-12-04): with a valid company-wide `AR.STATEMENT.VIEW` grant and a visible MD customer, request a positive absent manifest ID. Assert the owner checks the current grant and customer, returns 409 `FI.STATEMENT.MANIFEST_INVALID`, performs no save, and never substitutes a new capture. The proposed seam is an internal manifest reader interface used by the existing store and an injectable owner constructor for tests; production DI keeps the public constructor. A draft was withdrawn after the targeted test command produced no build or test output for about one minute. No red/green result or product fix is claimed; this test is deferred to the FI module closeout or explicit human instruction. Normal, boundary, conflict, permission, error and no-mutation classes apply; duplicate codes, partial batches, state transitions, relation deletion and files do not apply to a single saved read.
+
+FI-STMT-006 capture-input boundary design (2026-12-04T18:12:15+08:00): `FiStatementManifestCodec.Create` is the final pure guard before a saved FI manifest. Add two independent U red cases with otherwise valid one-line evidence: `actorScopeDigest = null` and `verifiedMovements = null`; each must reject with `InvalidOperationException` before any record is returned, then use the same assertions after the guard is fixed. Existing normal round-trip and duplicate/out-of-range source tests protect valid behavior. The current implementation dereferences both arguments before validation, so the intended named failure is unproven. This is a boundary/error case. Permission and company scope are checked by the owner, Posted state and relation integrity by the FI source reader, while duplicate source evidence is already tested; batch partial results and files do not apply to one atomic capture. The test draft was withdrawn after the only targeted build produced no output; no red result, product fix or PASS is claimed.
+
+FI-STMT-006 capture-metadata follow-up (2026-12-04T22:03:19+08:00): use two independent U cases with otherwise valid one-line Posted evidence. A 64-character scope digest containing `g` must fail before creating a manifest because the digest contract is lowercase SHA-256 hex; `capturedAt = DateTimeOffset.MaxValue` must fail with a named `InvalidOperationException` before TTL calculation overflows. The normal round-trip guards valid capture. The current length-only digest guard and unchecked `AddMinutes(10)` do not establish these outcomes. The targeted test command ran once for about a minute without build or test output and was interrupted; both unverified test methods were withdrawn. No red/green result or product fix is claimed. This is an input boundary/error case; actor/company permission, Posted relation checks, duplicate evidence, batch partial outcomes and files are covered elsewhere or inapplicable to one atomic capture. Rebuild these cases only at FI closeout or human direction when compilation is stable.
+
+## WU-FI-010 cash-book source scenarios
+
+The `myerp-test-scenarios` categories all apply below. U=unit, I=real SQL/authorised HTTP, E=Playwright. Every E test compares translated screen/export totals with committed FI data at the same cutoff. WU-FI-010a/b write failing tests before each implementation slice; 010a2r delivers the first real-SQL posting case.
 
 | ID | Class | Scenario and assertion | Level | Requirement | Status |
 |---|---|---|---|---|---|
-| FI-CASH-001 | Normal | Posted sales receipt makes one positive bank movement with saved fund/source/journal identity. | I,E | REQ_F4116.12.1 | TODO |
+| FI-CASH-001 | Normal | Posted sales receipt makes one positive bank movement with saved fund/source/journal identity. | I,E | REQ_F4116.12.1 | PARTIAL: 010a2r real SQL posting 1/1; BI/UI remains 010b |
 | FI-CASH-002 | Normal | Posted purchase payment makes one negative bank movement; later AP allocation adds no second cash leg. | I,E | REQ_F4116.12.1 | TODO |
-| FI-CASH-003 | Normal | Other collection/payment post signed cash legs; AR/AP balances remain governed by their own sources. | I,E | REQ_F4116.12.1 | TODO |
-| FI-CASH-004 | Normal | Opening plus period debits minus credits equals closing and last running balance, including a posted opening source. | U,I,E | REQ_F4116.12.2 | TODO |
-| FI-CASH-005 | Boundary | Empty period has zero lines and opening equals closing; zero balance is explicit, not omitted. | U,I,E | REQ_F4116.12.2 | TODO |
-| FI-CASH-006 | Boundary | Inclusive same-day, month/year end and leap-day boundaries place lines in opening or period exactly once. | U,I | REQ_F4116.12.2 | TODO |
-| FI-CASH-007 | Boundary | Missing account/dates, reversed or >366-day range, invalid ID, unsupported currency and decimal overflow give named error, no guessed total. | U,I,E | REQ_F4116.12.1–2 | TODO |
-| FI-CASH-008 | Duplicate/conflict | Identical source replay or soft-deleted Posted history yields one movement; changed fingerprint is 409. | I | REQ_F4116.12.1 | TODO |
-| FI-CASH-009 | Duplicate/conflict | Two SQL connections post during paging, including a backdated post; old pages/export remain identical, fresh cutoff includes it. | I,E | REQ_F4116.12.2 | TODO |
-| FI-CASH-010 | Duplicate/conflict | Tampered, filter-mismatched or expired page token fails; no mixed-cutoff fallback. | U,I,E | REQ_F4116.12.2 | TODO |
-| FI-CASH-011 | Partial result | A failed source transaction or one invalid cash leg rolls back journal, projection, workflow and audit together; failed read returns no partial balance. | I,E | REQ_F4116.12.1–2 | TODO |
+| FI-CASH-003 | Normal | Other collection/payment post signed cash legs; AR/AP balances remain governed by their own sources. | I,E | REQ_F4116.12.1 | PARTIAL: 010a2o1 other payment real SQL; other collection awaits 007a4 |
+| FI-CASH-004 | Normal | Opening plus period debits minus credits equals closing and last running balance, including a posted opening source. | U,I,E | REQ_F4116.12.2 | PARTIAL: offline decimal arithmetic 6/6 with verified-opening flag; actual posted opening source and SQL/E2E pending 010a3b |
+| FI-CASH-005 | Boundary | Empty period has zero lines and opening equals closing; zero balance is explicit, not omitted. | U,I,E | REQ_F4116.12.2 | PARTIAL: offline explicit zero and empty period; SQL/E2E pending |
+| FI-CASH-006 | Boundary | Inclusive same-day, month/year end and leap-day boundaries place lines in opening or period exactly once. | U,I | REQ_F4116.12.2 | PARTIAL: offline leap day, next-day exclusion and same-day tuple; SQL pending |
+| FI-CASH-007 | Boundary | Missing account/dates, reversed or >366-day range, invalid ID, unsupported currency, capture expiry overflow and decimal overflow give named error, no guessed total. | U,I,E | REQ_F4116.12.1–2 | PARTIAL: offline invalid range, unknown opening, malformed leg, precision, capture expiry and arithmetic overflow; SQL/E2E pending |
+| FI-CASH-008 | Duplicate/conflict | Identical source replay or soft-deleted Posted history yields one movement; changed fingerprint is 409. | I | REQ_F4116.12.1 | PARTIAL: receipt and other payment replay/conflict; purchase payment and other collection remain |
+| FI-CASH-009 | Duplicate/conflict | Two SQL connections post during paging, including a backdated post; old pages/export remain identical, fresh cutoff includes it. | U,I,E | REQ_F4116.12.2 | PARTIAL: offline saved-set page recomputation and empty extreme page; real committed cutoff/two-connection SQL and export pending 010a3b |
+| FI-CASH-010 | Duplicate/conflict | Tampered, filter-mismatched or expired page token fails; no mixed-cutoff fallback. | U,I,E | REQ_F4116.12.2 | PARTIAL: offline digest, filter, expiry and malformed page rejection; authenticated product token and SQL/E2E pending 010a3b |
+| FI-CASH-011 | Partial result | A failed source transaction or one invalid cash leg rolls back journal, projection, workflow and audit together; failed read returns no partial balance. | I,E | REQ_F4116.12.1–2 | PARTIAL: receipt and other payment caller rollback/GL rejection leave no cash line; other sources/read remain |
 | FI-CASH-012 | Partial result | Partial-success/all-skipped/all-failed/zero-row batch outcomes are inapplicable: this contract reads one account and has no batch write. | — | REQ_F4116.12.2 | N/A |
 | FI-CASH-013 | Permission | Anonymous 401, absent `CM.CASH_BOOK.VIEW` 403; BI role alone cannot bypass FI authority. | I,E | REQ_F4116.12.1 | TODO |
-| FI-CASH-014 | Permission | Foreign-company or SYS out-of-scope account/source is 404; cross-company token cannot reveal movements. | I,E | REQ_F4116.12.1–2 | TODO |
+| FI-CASH-014 | Permission | Foreign-company or SYS out-of-scope account/source is 404; cross-company token cannot reveal movements. | I,E | REQ_F4116.12.1–2 | PARTIAL: receipt and other payment foreign command 404 with no cash line; read remains |
 | FI-CASH-015 | State | Draft/Pending/Rejected/deleted unposted/in-flight source is absent; committed Posted source appears once. | I | REQ_F4116.12.1 | TODO |
-| FI-CASH-016 | Relation | MD account rename/deactivation cannot rewrite saved fund or GL mapping; missing/ambiguous mapping fails posting rather than entering an arbitrary book. | I | REQ_F4116.12.1 | TODO |
+| FI-CASH-016 | Relation | MD account rename/deactivation cannot rewrite saved fund or GL mapping; missing/ambiguous mapping fails posting rather than entering an arbitrary book. | I | REQ_F4116.12.1 | PARTIAL: other payment saved fund and GL identity under mapping change; other sources remain |
 | FI-CASH-017 | Relation | Two-leg fund transfer has opposite per-account changes and zero company net; no transfer is inferred from coincident references. | I | REQ_F4116.12.1–3 | DEFERRED: transfer source needs separate requirements; 010a must reject unsupported source |
 | FI-CASH-018 | Reconciliation boundary | Unmatched bank row or balance difference leaves FI/GL unchanged; only later approved adjustment source can create a new movement. | I,E | REQ_F4116.12.3 | DEFERRED: external rows/adjustments belong to 011d; 010a has no write route |
 | FI-CASH-019 | Error | 400/409/422/500 with traceId, timeout and network break show translated reason and no invented book/bank balance. | I,E | REQ_F4116.12.1–3 | TODO |
 | FI-CASH-020 | Read/UI | Deterministic running balance across pages; three languages, light/dark, empty/search-empty/denied and export match fresh FI data at one cutoff. | I,E | REQ_F4116.12.2–3 | TODO |
 | FI-CASH-021 | Database/audit | Read/page/print/export make no FI/GL/workflow changes; indexed cash-line read and two-connection cutoff proof conserve totals. | I | REQ_F4116.12.1–2 | TODO |
 | FI-CASH-022 | File | Import, empty/malformed/oversize/wrong-encoding upload is inapplicable to this read source; report export agrees on row order, totals and cutoff. | I,E | REQ_F4116.12.2–3 | TODO |
+| FI-CASH-023 | Database | FI cash leg persists saved fund/source/journal/line identity, single debit or credit, composite source/line FKs and permanent line uniqueness; no mutable balance column. | I | REQ_F4116.12.1–2 / REQ_DS43.234 | PASS: 010a1 real SQL red then green 1/1; posting behaviour remains 010a2 |
+| FI-CASH-024 | Posting | Receipt posting saves its original debit cash leg and fund ID in the same caller transaction; rollback/fault leaves zero, identical replay leaves one, changed claim is 409, foreign company 404. | I | REQ_F4116.12.1 / BR-FI-075–077 | PASS: 010a2r real SQL red then green; targeted receipt posting, replay and foreign-company tests |
+| FI-CASH-025 | Posting | Other payment saves its original GL credit line, fund ID and permanent source key in the caller transaction; rollback/rejection leaves zero, identical replay one, changed claim 409, foreign company 404. AP payable and allocation remain untouched. | I | REQ_F4116.12.1 / BR-FI-075–077 | PASS: 010a2o1 real SQL red then green; payment-related integration 77/77, AP zero-write and cash-line replay/rollback assertions |
+| FI-CASH-026 | Posting | Purchase payment posting saves one cash-side credit with the document fund ID, original GL line 2, journal, permanent source key, business date, posted time and base currency in the caller transaction; caller rollback and every rejection (state, mismatch, foreign currency, foreign company, mapping, fund ledger, period) leave zero; identical replay and two-connection race leave one; write-off posting adds no cash leg. | I | REQ_F4116.12.1 / REQ_F4116.3.4 / BR-FI-075–077 / BR-FI-166 | PASS: 010a2p real SQL red (FI-AP-PAY-POST-001/002 failed 2/29) then green; FinancePostingServiceTests 205/205 |
 
-Traceability: REQ_F4116.12.1–3 → BR-FI-075–082 → FI-CASH-001–022. BI REQ_F4117.5.1/interface 7.17 consume this FI contract. WU-FI-011d must design and test external statement import separately; all product tests remain TODO.
+Traceability: REQ_F4116.12.1–3 → BR-FI-075–082 → FI-CASH-001–026. BI REQ_F4117.5.1/interface 7.17 consume this FI contract. WU-FI-011d must design and test external statement import separately. Receipt, other payment and purchase payment posting persistence are delivered (010a2r, 010a2o1, 010a2p); other collection (010a2o2) and read/UI cases are outstanding.
 
 ## WU-FI-011d external bank reconciliation scenarios (design; product tests TODO)
 
@@ -1052,6 +1424,79 @@ Traceability: REQ_F4116.13.1–6 → BR-FI-083–092 → FI-RECON-001–030. Rea
 | FI-FA-029 | State | Preview, read, page, print and export do not mutate card, source, GL, workflow or audit. | I,E | REQ_F4116.14.3,15.1,15.3,16.3 | TODO |
 
 Traceability: REQ_F4116.14.1–3 → BR-FI-093–095,097–098,101–102 → FI-FA-001–2,005–6,009–10,016–21,023–27,029; REQ_F4116.15.1–3 → BR-FI-095–098,101–102 → FI-FA-003,006–7,011–15,016–20,023–29; REQ_F4116.16.1–3 → BR-FI-099–102 → FI-FA-004,008,012,016–19,022–27,029. All product tests remain TODO.
+
+### WU-FI-012a1 Draft storage verification
+
+| ID | Class | Scenario | Level | REQ_F | Result |
+|---|---|---|---|---|---|
+| FI-FA-SCHEMA-001 | Normal | Save a company Draft; no net book value column or GL source is created. | I | REQ_F4116.14.1 | PASS (schema / row); GL source remains 012a2 |
+| FI-FA-SCHEMA-002 | Boundary | Zero cost, residual equal to cost and life 0/601 are rejected by SQL. | I | REQ_F4116.14.1 | PASS |
+| FI-FA-SCHEMA-003 | Duplicate/conflict | Code remains reserved after Draft soft deletion; a different company may use it. Concurrent insertion is covered by the unfiltered unique index; two-connection proof remains 012a2. | I | REQ_F4116.14.1 | PASS (sequential); two-connection TODO |
+| FI-FA-SCHEMA-004 | Permission | SQL schema has company ID and later EF company filter; actor permissions and scope are 012a2/e. | I,E | REQ_F4116.14.1 | Schema PASS; API TODO |
+| FI-FA-SCHEMA-005 | State | Soft-deleted Posted card is rejected. Pending/Approved/Posted transition and source consistency require 012a2. | I | REQ_F4116.14.1–2 | PASS (delete check); transitions TODO |
+| FI-FA-SCHEMA-006 | Relation | MD class stays a positive scalar with no cross-module FK; active/scope lookup is 012a2. | I | REQ_F4116.14.1 | PASS (schema); lookup TODO |
+| FI-FA-SCHEMA-007 | Partial result | Not applicable to one Draft row; batch depreciation result is FI-FA-013–015. | — | REQ_F4116.14.1 | N/A |
+| FI-FA-SCHEMA-008 | Error | SQL constraint failures reject bad Draft rows; HTTP 400/409/422/500 and timeout mapping are 012a2/e. | I,E | REQ_F4116.14.1 | SQL PASS; HTTP TODO |
+| FI-FA-SCHEMA-009 | File | No file input exists for an acquisition Draft. | — | REQ_F4116.14.1 | N/A |
+
+Traceability: REQ_F4116.14.1–3 → BR-FI-093–095 → REQ_DS43.235 → FI-FA-SCHEMA-001–009 → `FinanceFixedAssetDraftFoundationTests`. This storage slice has no authorised product entry point or accounting effect.
+
+### WU-FI-012a2 acquisition source storage checkpoint
+
+#### FI asset-class account mapping checkpoint (2026-12-08)
+
+| ID | Category | Scenario | Level | Requirement | Result |
+|---|---|---|---|---|---|
+| FI-FA-MAP-001 | Normal | A same-company active asset account and acquisition clearing liability account are postable. | U,I | REQ_F4116.14.2 | Pure rule and MD contract resolver U PASS; FI mapping storage schema and authorized GET/PUT HTTP 1/1 PASS; posting pending |
+| FI-FA-MAP-002 | Boundary | Missing class mapping or either missing account blocks capitalisation before any GL write. | U,I | REQ_F4116.14.2 | Missing-account resolver U PASS; mapping absence SQL pending |
+| FI-FA-MAP-003 | Conflict | Stale mapping version and concurrent edit return 409; the saved source retains its original mapping version. | I | REQ_F4116.14.2 | SQL unique company/class and increasing-version guard PASS; stale and two-client HTTP 409 with traceId, winner-only version/audit change and GL unchanged PASS; source snapshot TODO |
+| FI-FA-MAP-004 | Permission | Missing grant returns 403; foreign class/account is hidden or rejected and never written to FI/GL. | U,I | REQ_F4116.14.2 | Foreign-account resolver U PASS; authenticated HTTP/real SQL 1/1 PASS for anonymous 401, split VIEW/EDIT 403, unauthorized company 403, foreign class 404, foreign or missing account 422, and unchanged FI map/GL; further posting boundary pending |
+| FI-FA-MAP-005 | State/relation | Inactive, non-postable or wrong-type accounts reject approval; a Posted source never re-reads a changed mapping. | U,I | REQ_F4116.14.2 | MD contract resolver U and mapping HTTP/SQL three named 422 reasons PASS; final approval and Posted source SQL pending |
+| FI-FA-MAP-006 | Error | Malformed version/account IDs are 400; inactive class or unusable account is 422; unexpected failure is 500 with traceId, timeout remains unknown until source lookup. | U,I,E | REQ_F4116.14.2 | Input U 5/5 PASS; HTTP 400 field errors, 422 class/account reasons and injected map-read 500 with traceId/no internal text/no writes PASS; timeout E2E pending |
+| FI-FA-MAP-007 | Partial result | Not applicable: one asset and one mapping are approved atomically; depreciation batch has its own cases. | — | REQ_F4116.14.2 | N/A |
+| FI-FA-MAP-008 | File | Not applicable: mapping and approval have no file input. | — | REQ_F4116.14.2 | N/A |
+
+Traceability: REQ_F4116.14.2 → BR-FI-094/094a → FI-FA-MAP-001–008 → `FixedAssetAccountMappingRulesTests` (pure boundary), `FixedAssetAccountResolverTests` (MD contract reads and rejection), `FixedAssetAccountMapInputTests` (request boundary); SQL/HTTP posting cases remain open.
+
+2026-12-09T02:24:42+08:00 checkpoint: `FixedAssetDraftApiTests` added three real SQL/authorized HTTP cases for inactive, non-postable and wrong-type MD accounts (named 422); two-client same-version edit (one 200, one 409 with traceId, one audit increment); and injected map-read failure (500 with traceId, no exception text). Each targeted case passed 1/1; company asset, GL and audit counts stayed unchanged on rejection. Final approval, source snapshot and timeout UI remain open.
+
+2026-12-09T02:04:37+08:00 checkpoint: `FixedAssetDraftApiTests.FI_FA_MAP_HTTP_CreateNoopAndStaleVersionKeepGlUnchanged` uses authorized real HTTP and SQL to verify unconfigured GET, version-zero creation, same-value no-op, stale-version 409 with traceId, reread, and GL count unchanged. Targeted test 1/1 PASS. The remaining FI-FA-MAP permission, inactive/foreign account, simultaneous edit, malformed input, and injected 500 cases remain open.
+
+`FixedAssetAccountMapSchemaTests` covers the SQL storage checkpoint: one permanent company/class mapping, same class in another company, duplicate rejection, version rollback rejection, legal version increment and delete rejection. MD eligibility and approval transaction tests remain open.
+
+2026-12-09 mapping input checkpoint: `FixedAssetDraftApiTests.FI_FA_MAP_HTTP_InvalidFieldsReturn400WithoutWritingMapGlOrAudit` uses authenticated real HTTP and SQL to verify zero class ID, negative version, zero asset/clearing account and identical account IDs. Each rejected PUT identifies its field and leaves asset, GL and audit counts unchanged; the mapping remains unconfigured. Targeted 1/1 PASS. This is a single-record API: batch partial success and file scenarios are inapplicable. Simultaneous edits, account states, injected 500, and posting remain open.
+
+#### MD asset class read boundary
+
+| ID | Category | Scenario | Level | Requirement | Result |
+|---|---|---|---|---|---|
+| FI-FA-CLASS-001 | Normal | MD returns a live same-company class snapshot and preserves the inactive flag for a specific FI validation error. | I | REQ_F4116.14.1 | PASS 2/2 class lookup tests; FI Draft use TODO |
+| FI-FA-CLASS-002 | Boundary/conflict | Zero ID returns null; deleted class is hidden but its code remains reserved by an unfiltered unique index. | I | REQ_F4116.14.1 | PASS |
+| FI-FA-CLASS-003 | Permission/relation | Foreign-company class returns null; missing company context fails closed. | I | REQ_F4116.14.1 | PASS |
+| FI-FA-CLASS-004 | State/error | FI must reject inactive/deleted class before Draft save and recheck on approval; 400/409/422/500, unknown timeout and audit belong to authorised API/posting. | I,E | REQ_F4116.14.1–2 | TODO |
+| FI-FA-CLASS-005 | Partial result/file | Read-only single-class lookup has no batch or upload; zero result is null, never a success claim. | — | REQ_F4116.14.1 | N/A |
+| FI-FA-CLASS-006 | Normal/boundary | Authorised MD API can list, create and edit a same-company class; code is normalised, immutable and searchable, and inactive classes remain listed. Blank/invalid code or name and invalid paging/sort are field errors. | I,E | REQ_F4116.14.1 | Real HTTP/SQL normal, search, inactive list and code/name/page/pageSize/sort field errors PASS 2/2; UI TODO |
+| FI-FA-CLASS-007 | Duplicate/conflict | A same-company existing or deleted code cannot be reused; a stale update version is 409. Concurrent creation must leave one class. | I | REQ_F4116.14.1 | Real HTTP duplicate, stale-version and concurrent creation PASS 2/2; deleted-code index PASS |
+| FI-FA-CLASS-008 | Permission/relation | Missing company or class authority is 403; foreign-company class is hidden. Delete remains unavailable until FI card usage and concurrent reference protection are implemented. | I,E | REQ_F4116.14.1 | Real HTTP anonymous 401, distinct VIEW/CREATE/EDIT 403, cross-company 403 and DELETE 405 PASS 1/1; UI TODO |
+| FI-FA-CLASS-009 | State/error | API 400/409/500/timeout gives a named outcome with traceId for 500; update affects no FI Draft/Posted card or GL. | I,E | REQ_F4116.14.1–2 | MD 400 field errors, 409 duplicate/version and forced class SQL read 500 with traceId PASS; the 500 response hides the internal exception and saved class remains unchanged. Timeout, UI and FI Draft/GL invariant TODO |
+| FI-FA-CLASS-010 | Partial result/file | Class maintenance is single-row; batch partial/skip and upload cases do not apply. | — | REQ_F4116.14.1 | N/A |
+
+Traceability: REQ_F4116.14.1–2 → BR-FI-093–095 → REQ_DS43.237 → FI-FA-CLASS-001–010. An authorised maintenance API exists; the three-language page and FI Draft/posting are not yet delivered.
+
+### WU-FI-012a2 Draft create/edit checkpoint (2026-12-08T04:55:05+08:00)
+
+`myerp-test-scenarios` categories: FI-FA-DRAFT-001 normal create/edit, no GL source; 002 boundary missing/default date, amount precision and all field errors; 003 duplicate live/deleted code and stale version; 004 anonymous/missing grant/other company; 005 Draft/Rejected editable, Pending/Posted not; 006 inactive/deleted/foreign MD class and missing base currency; 007 400/409/422/500/timeout with traceId; 008 batch partial/skip N/A because this route writes one card; 009 file N/A because there is no upload. Levels: U for pure field rules, I for real SQL and authenticated HTTP, E for future card UI. Current integration service tests cover 001, inactive class from 006, duplicate/stale from 003 and GL invariant; default date U is red-then-green. Remaining HTTP/role/state/errors and E2E are TODO. REQ_F4116.14.1 → BR-FI-093–095/101 → REQ_DS43.235 → FI-FA-DRAFT-001–009.
+
+| ID | Category | Scenario | Level | Requirement | Result |
+|---|---|---|---|---|---|
+| FI-FA-SOURCE-001 | Normal | A committed acquisition source links one company asset and one same-company GL journal, with a permanent source identity and fingerprint. | I | REQ_F4116.14.2 | PASS (storage only) |
+| FI-FA-SOURCE-002 | Boundary | Empty, malformed and lowercase fingerprint, zero IDs, and wrong source type are rejected. | I | REQ_F4116.14.2 | PASS: four fingerprint/type and six zero-ID/version SQL rejections |
+| FI-FA-SOURCE-003 | Duplicate/conflict | Reusing the asset or journal, including after a card is soft deleted, is rejected; concurrent insert is covered by unfiltered unique keys. | I | REQ_F4116.14.2 | PASS: same asset after soft deletion, distinct asset/same journal, and two committed-session contenders for one source key (one waits, one commits, loser gets SQL 2601/2627, final count one); product replay/409 TODO |
+| FI-FA-SOURCE-004 | Permission/relation | Cross-company asset or GL journal reference is rejected by composite foreign keys; actor permission and MD class checks belong to the service/API slice. | I | REQ_F4116.14.2 | PASS: composite FK schema and foreign-company insert rejection; actor and MD checks TODO |
+| FI-FA-SOURCE-005 | State/error | Committed source UPDATE/DELETE is rejected, while a failed transaction leaves no source; final SYS approval and GL rollback need the posting service slice. | I | REQ_F4116.14.2 | UPDATE/DELETE PASS; GL rollback and approval TODO |
+| FI-FA-SOURCE-006 | Partial result/file | No batch or file input exists in this single-source storage slice; batch depreciation and HTTP error handling are FI-FA-013–015/023. | — | REQ_F4116.14.2 | N/A |
+
+Traceability: REQ_F4116.14.2 → BR-FI-093–094/098 → REQ_DS43.236 → FI-FA-SOURCE-001–006. This checkpoint does not expose a posting entry point or claim capitalisation is complete.
 
 ### WU-FI-012f straight-line monthly depreciation schedule (offline)
 
@@ -1916,11 +2361,11 @@ Data assertion: the E2E mock store keeps saved rows; every displayed date, statu
 | FI-GL-JNL-UI-007 | Error | List 400/403/500 (trace ID)/network show distinct messages with retry; detail 404 (other company or missing) explains without retry; detail 500 shows trace ID and retry re-reads. | U,E | REQ_IO_A6.22.6–7 | PASS: U all codes; E list 500/network retry, detail 404 deep link. |
 | FI-GL-JNL-UI-008 | URL | Period, dates, source, account, page, pageSize, sort and the open journal are restored from and written to the URL; invalid values fall back; a page past the end re-reads page 1. | U,E | REQ_IO_A6.22.4–5 | PASS: U restore/fallback/page past end; E reload keeps filters and the open journal. |
 | FI-GL-JNL-UI-009 | File | N/A: no import; journal export is not part of interface 6.22. | — | — | N/A |
-| FI-GL-JNL-UI-010 | Navigation | The journal number is an `<a>` whose href is this page with the applied query plus `journal=<id>`; a plain click opens the detail in place, Ctrl/Cmd/Shift/Alt or middle click is left to the browser (new tab keeps the query, list page unchanged); the source module placeholder ends with an ellipsis in all three languages. | U,E | REQ_IO_A6.22.4–5 | PASS: U href, modified/plain clicks, placeholder in 3 languages; E Ctrl+click opens a new tab at the same query, plain click opens in place (WU-FI-004c3a). |
+| FI-GL-JNL-UI-010 | Navigation | The journal number is an `<a>` whose href is this page with the applied query plus `journal=<id>`; a plain click opens the detail in place, Ctrl/Cmd/Shift/Alt or middle click is left to the browser. A new tab must load its own authorization and the saved journal, keep the query, and leave the original list unchanged. The source module placeholder ends with an ellipsis in all three languages. | U,E | REQ_IO_A6.22.4–5 | PASS: U href, modified/plain clicks, placeholder in 3 languages; E Ctrl+click opens a new tab, makes a second authorization request, shows saved source ID 9 (rather than Forbidden), keeps the same query; plain click opens in place. WU-P0-E2E-FLAKE-NEWTAB: original new-tab assertion was red and passed after context-wide fixtures. |
 
 Data assertion: the E2E mock store keeps saved journals with lines; every row and detail value on screen is compared with what the API returned, including the exact decimal text. Real SQL dual assertion is WU-FI-004c4.
 
-Traceability: REQ_F4116.10.3 → BR-FI-024/026/027 → `GlJournalsController` (existing) → `GlJournalService` / `GlJournalPage` → FI-GL-JNL-UI-001–009.
+Traceability: REQ_F4116.10.3 → BR-FI-024/026/027 → `GlJournalsController` (existing) → `GlJournalService` / `GlJournalPage` → FI-GL-JNL-UI-001–010.
 
 ## WU-FI-004c4a GL demo seed (2026-11-13)
 
@@ -2074,7 +2519,7 @@ Real SQL tests in `tests/backend.integration/MyERP.IntegrationTests/Database/Fin
 | FI-COLL-POST-005 | Relation, error | No map 422; no document port 500; fund account missing / without ledger / USD → 422; ledger = unapplied cash → 422 line 2; missing unapplied account 422 line 2; inactive bank ledger 422 line 1; inactive fund account 422; no GL period 422 `PERIOD_MISSING` with the caller transaction still open; afterwards posts (FI-AR-COLL-006) | I | Pass |
 | FI-COLL-POST-006 | Error 500 | No caller transaction → `InvalidOperationException`; GL write fault rolls back the whole caller transaction including the credit key; then re-posts | I | Pass |
 | FI-COLL-POST-007 | Concurrency (lock order) | At document read the credit key and receipt source key are Exclusive in the caller transaction and the bank-reference key is not yet taken (BR-FI-036) | I | Pass |
-| FI-COLL-POST-008 | Relation | Map change after posting keeps the old journal's account and version; the next receipt uses the new account and version (BR-FI-151) | I | Pass |
+| FI-COLL-POST-008 | Relation | Map change after posting keeps the old journal's account and version; the next receipt uses the new account and version (BR-FI-165) | I | Pass |
 | MD-FUND-ID-001 | Normal, permission | `FindByIdAsync` equals `FindAsync` for the same account (inactive included); other company, 0, −1, unknown and soft-deleted → null; no company → 403 | I | Pass |
 
 Not applicable / deferred:
@@ -2471,7 +2916,7 @@ Test class: `tests/backend.integration/MyERP.IntegrationTests/Database/NumberRul
 
 | ID | Category | Scenario | Level | Status |
 |---|---|---|---|---|
-| FI-COLL-NRSEED-001 | Normal | Number-rule seeder registered after the SYS seed and before the FI seed; FI provider registered; first run adds exactly the missing rules, second run adds 0 | I | Pass |
+| FI-COLL-NRSEED-001 | Normal | Number-rule seeder registered after the SYS seed and before the FI seed; FI provider registered; first run adds exactly the missing FI and SD rules (including sales invoice and return), second run adds 0 | I | Pass（2026-11-27 重試，5/5） |
 | FI-COLL-NRSEED-002 | Normal (saved data) | TW01 and HK01 each have AR.COLLECTION 銷售收款 RC and AR.SETTLEMENT 收款核銷 RS, YearMonth, 4 digits, Monthly, active (read back by SQL) | I | Pass |
 | FI-COLL-NRSEED-003 | Normal (usable) | `INumberGenerator` in TW01 issues RC202611nnnn and RS202611nnnn for 2026-11-15; the transaction is rolled back so no number is used | I | Pass |
 | FI-COLL-NRSEED-004 | Duplicate / user data kept | User changes the TW01 RC prefix to TWRC and deactivates HK01 RS; reseed adds 0, prefix, active flag and version unchanged, still one rule per type; restored afterwards | I | Pass |
@@ -2499,11 +2944,624 @@ Spec: `tests/e2e/specs/real-api-finance-collection.spec.ts` (R = Playwright agai
 | FI-COLL-REAL-002 | Normal (zero-step posting) | No active AR.COLLECTION flow: Submit → "已核准並過帳：未核銷款 n TWD", "尚未核銷任何發票", 已過帳, unapplied = amount; SQL: Posted, `ar_collection_receipt` amount = unapplied, journal Dr 1102 / Cr seeded unapplied-cash account; detail journal link = SQL journal ID | R | Pass |
 | FI-COLL-REAL-003 | State (SYS approval) | One-step flow (manager, no self-approval): Submit → "已送審，等待審批；尚未過帳", 審批中, unapplied —; SQL Pending and no AR row; manager approves via SYS API → list re-read shows 已過帳 and unapplied = amount, SQL Posted | R | Pass |
 | FI-COLL-REAL-004 | Empty (screen = data) | Settlement form: pick the posted receipt by number → customer and unapplied shown; SQL has no open receivable for the fresh customer and the receivable picker shows 暫無資料 with Confirm disabled; cancel keeps "no lines" | R | Pass |
+| FI-COLL-REAL-005 | Normal, state, relation, data | Via MD, INV and SD APIs create an Approved customer, stock, Approved order, Posted delivery and Posted invoice. Verify FI has one open AR source. On screen allocate a Posted collection to that AR, save Draft, submit to a one-step SYS flow, then manager approves. Draft and Pending leave both balances unchanged; Posted reduces AR to zero and collection unapplied by exactly 420. Screen notice, state and detail must agree with SQL document, allocation and balances. | R | DEFER: memory gate 2026-11-27; test authored, real API not run |
 
 Not applicable / covered elsewhere:
 
 - Settling a real posted receivable (AR open and unapplied both reduced): WU-FI-005c3b2, waits for an AR source (SD-007a); ADR-136.
 - Validation, 409, 422, 5xx, network loss and three languages / dark mode: E (mocked) FI-COLL-UI-101～106 and FI-SETL-UI-*; real 5xx cannot be produced on demand.
 - Permission: AR.COLLECTION permissions are covered by FI-COLL-HTTP-*; files and batch results do not apply.
+- FI-COLL-REAL-005 boundary: one line of 420.0000 is below the collection balance; exact four-place arithmetic is checked in SQL. Max 1000 lines and date limits are covered by FI-SETL-UI-U05 and FI-AR-COLL integration tests.
+- FI-COLL-REAL-005 conflict, cross-company, invalid state, 400/409/422/500 and network: FI-COLL-SHTTP, FI-SETL-UI-007/008/009/014/016/018 and FI-SETL-UI-102/105 cover those paths. The real API spec covers the committed state transition and same-company link. A settlement is atomic; partial/all-skipped batch results do not apply (BR-FI-040). No file is involved.
 
 Traceability: REQ_F4116.1.13／1.14, REQ_F4116.5.11 → ADR-129／135／136 → `SalesCollectionsController`, `CollectionReceiptPage`, `CollectionSettlementForm` → FI-COLL-REAL-001～004.
+
+## WU-P0-043 DocGen source-reference consistency (2026-11-25T21:44:40+08:00)
+
+This is a source-document validation unit for the existing FI, PUR and INV requirements. The initial real-SQL isolated DocGen run was red with 13 errors and 614 warnings; after source corrections and traceability tests the final run was green with 0 errors and 613 warnings. The warnings are incomplete module documentation and remain visible in the generated report. No business endpoint or screen changed.
+
+| Test Case ID | Category | Description | Level | Related REQ_F | Status |
+|---|---|---|---|---|---|
+| FI-DOCGEN-001 | Normal and relationship | Real-SQL isolated output resolves each FI interface 6.26–6.30 and Save Draft reference to an explicit defined functional requirement; no `UNKNOWN_REQ_F`. | I | REQ_F4116.1.13, REQ_F4116.5.10, REQ_F4116.5.11 | Pass |
+| FI-DOCGEN-002 | Duplicate and boundary | Each SRS data-structure ID is unique; FI source keeps ADR-106 ID 189, PUR receipt line receives unused ID 211, and the ID counter advances to 211. | I | REQ_F4116.8.1, REQ_F4114.2.2 | Pass |
+| FI-DOCGEN-003 | Error and file | Invalid business-rule reference in INV test plan is kept as a rule citation outside the Related REQ_F column; generated consistency report returns 0 Error and process exit 0. | I | REQ_F4115.24.1 | Pass |
+
+Partial results, permissions, document states and client errors 400/409/422/500/timeout are not applicable to WU-P0-043: it edits only read-only Markdown references. SQL schema is checked through the normal Windows-integrated connection; no file import or business data mutation occurs. DocGen unit tests (22/22) cover source parsing and output behavior; the real-SQL run covers the repository's actual references.
+## WU-FI-002c2 sales source trace screen (interface 6.31)
+
+WU-FI-SRC-URL supplements this read-only interface. Scenarios follow `myerp-test-scenarios`:
+
+| ID | Category | Scenario / expected screen and saved data | Level | REQ_F | Result |
+|---|---|---|---|---|---|
+| FI-SRC-URL-001 | Normal | A direct link restores submitted type/customer/date filters, page, size, sort and FI source detail; reload repeats the same API query and saved detail, with no success toast. | U,E | REQ_F4116.8.3 | Pass: U and targeted E 1/1 |
+| FI-SRC-URL-002 | Boundary | Invalid type, unsafe ID, impossible date, unsupported sort/size and source ID use defaults; a linked page beyond results re-reads page 1. Draft input does not alter URL or paging query before Search. | U | REQ_F4116.8.3 | Pass |
+| FI-SRC-URL-003 | Permission/company | Route still requires VIEW; company switch drops prior filters, page and detail before re-reading, so stale company data cannot appear. | U; existing I,E | REQ_F4116.8.3 | Pass: U; existing FI-SRC-UI-005 |
+| FI-SRC-URL-004 | Error/state | Opened source is a read-only committed FI ID. Closing it removes `source`; a missing/failed detail still shows the existing translated reason and retry. URL state never claims posting succeeded. | U,E | REQ_F4116.8.3 | Pass: U and targeted E 1/1; existing FI-SRC-UI-007 error states |
+
+Duplicate/deleted code, 409 version conflicts, partial batch results, relation writes and files do not apply to this read-only URL change. Existing FI-SRC-UI-003/004/006/007/008 cover the relevant read and error states.
+
+| ID | Category | Scenario / expected screen and saved data | Level | REQ_F | Result |
+|---|---|---|---|---|---|
+| FI-SRC-UI-001 | Normal | Invoice and return rows show exact amounts; detail shows receivable, GL ID, credit allocation and original SD invoice source key matching GET detail and saved FI/SD/GL rows. | U,E | REQ_F4116.8.3 | Pass: page U + mock E + FI-SRC-REAL-001 SQL/E |
+| FI-SRC-UI-002 | Boundary | Empty list and filtered no match differ; customer ID must be positive safe integer, date range ordered, source key ID positive safe integer; 10/20/50/100 paging and ID/date sorting. | U,E | REQ_F4116.8.3 | Pass: page U + mock E; paging/sort from nz-table/API 002c1 |
+| FI-SRC-UI-003 | Duplicate/conflict | Read-only history has no duplicate code, deleted-code or optimistic write; same permanent key lookup returns the one committed source, absent key gives 404. | I,E | REQ_F4116.8.3 | Pass: 002c1 API I + mock E + FI-SRC-REAL-001 |
+| FI-SRC-UI-004 | Partial result | No batch write; zero matches is informational, never a success toast. | E | REQ_F4116.8.3 | Pass: mock E |
+| FI-SRC-UI-005 | Permission | Route and menu need VIEW; anonymous 401, missing VIEW 403, other-company source 404; scope is company-wide because FI source lacks branch/owner dimension. | I,E | REQ_F4116.8.3 | Pass: 002c1 API I + menu/route E |
+| FI-SRC-UI-006 | State/relation | Only committed FI sources appear. Draft/Pending SD rows have no FI record; linked invoice and return remain traceable after posting. No create, delete or disabled write action exists. | I,E | REQ_F4116.8.3 | Pass: 002c1 API I + FI-SRC-REAL-001 SQL/E |
+| FI-SRC-UI-007 | Error | 400 validation, 403 permission, 404 source, 500 with trace ID, timeout and network each show a translated reason and a retry path; failed read never claims empty. 409/422 write conflicts do not apply to GET. | U,E | REQ_F4116.8.3 | Pass: service/page U, mock E, 002c1 API I |
+| FI-SRC-UI-008 | File | Not applicable: page has no file input or export. | — | REQ_F4116.8.3 | N/A |
+
+## WU-FI-003c2 purchase payable source trace screen (interface 6.33)
+
+`myerp-test-scenarios` categories below; API-level permission/company/400 cases are covered by WU-FI-003c1 FI-PUR-READ-001～009.
+
+| ID | Category | Scenario / expected screen and saved data | Level | REQ_F | Result |
+|---|---|---|---|---|---|
+| FI-PSRC-UI-001 | Normal | Foreign-currency (USD 105 at 32 → TWD 3,360) and TWD rows show exact amounts; detail shows components, rate, journal and payable original/open matching GET detail; FI-PSRC-REAL-001 matches saved `pur_purchase_invoice`, `ap_purchase_source`, `ap_posted_payable` and `gl_journal` (Posted, debit = credit = 8.4). | U,E | REQ_F4116.9.3 | Pass: page U + mock E + real SQL/E |
+| FI-PSRC-UI-002 | Boundary | Empty and filtered no match differ; supplier and invoice IDs must be positive safe integers (0, 1.5, 2^53+1 refused without request); reversed dates refused; blank filters and unchecked open-only are not sent. | U,E | REQ_F4116.9.3 | Pass |
+| FI-PSRC-UI-003 | Duplicate/key | Permanent key lookup returns the one committed source (mock and real); a never-posted PUR invoice gives 404 "may not be posted yet" and SQL has no FI row. Read-only: no duplicate code or optimistic write applies. | U,E | REQ_F4116.9.3 | Pass |
+| FI-PSRC-UI-004 | Partial/state | Open-only filter removes the fully paid row; detail tag is Unpaid while base open > 0 and Fully paid at 0; a source whose payable is missing shows "Payable missing", never 0, and its detail shows the inconsistent-state error with trace ID. | U,E | REQ_F4116.9.3 | Pass |
+| FI-PSRC-UI-005 | Permission | Without `AP.PURCHASE_SOURCE.VIEW` the menu item is hidden while other AP items stay, and the direct route goes to /forbidden with zero source reads; real VIEWER can read. | E | REQ_F4116.9.3 | Pass |
+| FI-PSRC-UI-006 | Company | Company switch clears detail/lookup, reloads, and discards a late detail response from the previous company. | U | REQ_F4116.9.3 | Pass |
+| FI-PSRC-UI-007 | Error | 400/403 mapped to translated messages; 404, 500 with trace ID, inconsistent 500, network and 15 s timeout each show a reason and retry; failed list never claims empty. 409/422 do not apply to GET. | U,E | REQ_F4116.9.3 | Pass |
+| FI-PSRC-UI-008 | File | Not applicable: page has no file input or export. | — | REQ_F4116.9.3 | N/A |
+| FI-PSRC-UI-009 | i18n | All `fi.purchaseSource` keys and `errors.FI.PURCHASE_SOURCE` exist in en / zh-Hant / zh-Hans. | U | REQ_F4116.9.3 | Pass |
+
+### WU-FI-PSRC-URL shareable trace state
+
+| ID | Class | Scenario | Level | Requirement | Result |
+|---|---|---|---|---|---|
+| FI-PSRC-URL-001 | Normal | Direct link restores submitted supplier/invoice/date/open-only filters, page, size, sort and FI detail. Reload repeats the same saved list/detail API reads; closing detail removes only `source`. No success toast. | U,E | REQ_F4116.9.3 | Pass: U and targeted E 1/1 |
+| FI-PSRC-URL-002 | Boundary | Invalid or unsafe IDs, impossible/reversed dates, unknown open-only, unsupported size/sort/source fall back to defaults; a page beyond results re-reads page 1. Editing an unsubmitted filter leaves the URL and next-page request on the applied filter. | U | REQ_F4116.9.3 | Pass |
+| FI-PSRC-URL-003 | Permission/company | Existing VIEW route guard still controls direct links; company switch removes the former company's query and FI detail before another read. | U; existing E | REQ_F4116.9.3 | Pass: U; FI-PSRC-UI-005 |
+| FI-PSRC-URL-004 | Key/error/state | Permanent PUR invoice lookup writes the resolved FI ID to `source`; missing or failed detail retains the translated error and retry. Closing the read-only detail never claims a new posting. | U; existing E | REQ_F4116.9.3 | Pass: existing FI-PSRC-UI-003/007; URL guard |
+| FI-PSRC-URL-005 | File, duplicate, partial, relation | Not applicable: URL state is read-only, with no file, write, batch, delete or relationship mutation; 409/422 write conflict does not apply. | — | REQ_F4116.9.3 | N/A |
+
+Evidence 2026-12-03T16:17:27+08:00: targeted Angular unit 11/11 and mock Playwright screen 5/5; four URL-restored screenshots inspected in three languages and two themes. Existing FI-PSRC-UI cases cover empty, 400/403/404/500/network/timeout, payable state and permission.
+
+Evidence 2026-11-30T05:54:59+08:00: frontend 1478/1478; mock Playwright `finance-ap-purchase-source` 4/4 (with AR source and other-payment specs 13/13); real API `real-api-purchase-invoice` 7/7 including FI-PSRC-REAL-001.
+
+## WU-FI-008b3b other payment account map HTTP scenarios
+
+`myerp-test-scenarios` categories: normal (FI-OP-MAP-HTTP-003/004), boundary (005), duplicate/concurrency (004), permission/company (001/002/003/005), state and relation (003/005/006), errors (005), partial/batch/file (N/A: one mapping per request; no file endpoint). HTTP tests assert the returned row and persisted SQL; UI messages and timeout handling belong to WU-FI-008c.
+
+| ID | Category | Scenario | Level | Requirement | Result |
+|---|---|---|---|---|---|
+| FI-OP-MAP-HTTP-001 | Auth/API | Anonymous GET/PUT 401; OpenAPI publishes GET/PUT and no DELETE. | I | REQ_F4116.4.7 | Pass |
+| FI-OP-MAP-HTTP-002 | Permission | VIEW and EDIT are independent; unrelated AP/AR permissions denied; no write. | I | REQ_F4116.4.7 | Pass |
+| FI-OP-MAP-HTTP-003 | Normal/company/state | One current-company row per Expense category, including inactive/unconfigured, current labels, ordered; exclude Income and other company. | I | REQ_F4116.4.7 | Pass |
+| FI-OP-MAP-HTTP-004 | Version/audit | Create v1, identical save unchanged, update v2; stale/duplicate v0 409; inactive category allowed; CREATE/UPDATE audit. | I | REQ_F4116.4.7 | Pass |
+| FI-OP-MAP-HTTP-005 | Boundary/relation/error | Blank/31-char code and negative version 400 by field; foreign/deleted/unknown category 404; Income or missing/inactive/nonpostable/non-Expense/Cost account 422 with reason; zero writes. | I | REQ_F4116.4.7 | Pass |
+| FI-OP-MAP-HTTP-006 | Relation | MD rejects deletion of mapped account, allows unrelated account deletion. | I | REQ_F4116.4.7 | Pass |
+
+The shared ProblemDetails path covers 500 with traceId; there is no front-end page in this work unit. Concurrent race is protected by the unique index and EF version token; explicit two-client collision remains for future focused verification.
+## WU-FI-008c1 other payment list (REQ_F4116.4.1, REQ_F4116.4.7)
+
+| ID | 類別 | 情境與預期 | 層級 | 需求 | 結果 |
+|---|---|---|---|---|---|
+| FI-OP-UI-001 | 正常／邊界 | 公司授權列表傳送分頁、關鍵字、狀態、含端點日期、排序；19,4 金額保留完整精度。 | U | REQ_F4116.4.1 | 通過 |
+| FI-OP-UI-002 | 權限／關聯 | 有對照查看權才載入 GL 對照；無權者只見付款，不將未取得的對照當作未設定。 | U | REQ_F4116.4.1/.7 | 通過 |
+| FI-OP-UI-003 | 正常／狀態 | 列表列顯示非 AP 費用、Draft／Pending／Rejected／Posted、MD 標籤、已過帳傳票；未設定／不可用對照有原因。 | U/E | REQ_F4116.4.1/.7 | 部分通過：Draft／缺對照單元與模擬 E2E；其他狀態留 008c2/3 |
+| FI-OP-UI-004 | 邊界／錯誤 | 反向日期在欄位旁拒絕；空列表、搜尋無結果與載入失敗各有不同訊息；500 含 traceId，可重試。 | U/E | REQ_F4116.4.1 | 通過 |
+| FI-OP-UI-005 | 重複／部分／檔案 | 不適用：此切片只讀單據，沒有寫入、批次或匯入；409／422 與保存結果由 008c2 驗。 | — | REQ_F4116.4.1 | N/A |
+| FI-OP-UI-006 | 權限／跨公司／資料範圍 | 路由以 AP.OTHER_PAYMENT.VIEW 保護；API 由 008b3a 驗證公司隔離，畫面不繞過。 | U/I | REQ_F4116.4.1 | 通過：路由守衛與既有 HTTP；畫面權限截圖留 008c4 |
+
+Playwright 008c3 須同時斷言畫面內容與從同公司 API 重新讀取的資料；本切片的模擬畫面不宣稱真實 SQL 驗收。
+
+2026-11-27T21:47:00+08:00：定向前端 6/6、前端全量 1311/1311、模擬 Playwright 2/2；正常／空／搜尋無結果／反向日期／500 的亮暗截圖已審查。單據沒有寫入，E2E 確認請求皆為 GET；真實資料一致性屬 008c3。
+
+## WU-FI-008c2 其他付款編輯、明細與費用對照畫面
+
+| ID | 類別 | 情境與預期 | 層級 | 需求 | 結果 |
+|---|---|---|---|---|---|
+| FI-OP-UI-007 | 正常 | 新增 Draft、載入明細、Draft/Rejected 修改、送審（Pending 或零步驟 Posted）、Pending 撤回、Draft/Rejected 刪除；每次成功後重新讀取真實資料。 | U/E | REQ_F4116.4.1–4.3/.6 | 通過（模擬） |
+| FI-OP-UI-008 | 邊界 | 必填、真實日期、正數且最多 4 位小數、最大長度、未選類別/帳戶在欄位旁阻止請求；服務保留 19,4 原始金額文字。 | U/E | REQ_F4116.4.2 | 通過（模擬） |
+| FI-OP-UI-009 | 重複/衝突 | 重複提款參考 409 指明欄位；已軟刪除的參考由後端規則決定可重用，Posted 保留參考；版本衝突 409 不覆寫，提示重新載入。 | U/I/E | REQ_F4116.4.2/.3 | 通過（模擬） |
+| FI-OP-UI-010 | 權限/公司 | CREATE/EDIT/DELETE/SUBMIT 分權，無權無動作；GL 對照 VIEW/EDIT 獨立；切換公司關閉編輯並重載；跨公司 404 不顯示其他公司明細。 | U/I/E | REQ_F4116.4.1–4.7 | 通過（模擬） |
+| FI-OP-UI-011 | 狀態/關聯 | Pending/Approved/Posted 不可改刪，只有 Pending 可撤回；映射缺失、類別或科目不可用顯示原因，送審 422 不宣稱成功。 | U/E | REQ_F4116.4.3–4.7 | 通過（模擬） |
+| FI-OP-UI-012 | 錯誤 | 400 欄位訊息、409 重複/版本、422 業務拒絕、500 traceId、逾時和斷線都有三語可理解提示，保留輸入並可重試。 | U/E | REQ_F4116.4.2–4.7 | 通過（模擬） |
+| FI-OP-UI-013 | 對照 | GL 編輯者以費用科目代碼存單列對照；changed=false 用警告；版本衝突重讀；停用類別及無效科目有原因。 | U/E | REQ_F4116.4.7 | 通過（模擬） |
+| FI-OP-UI-014 | 部分/檔案 | 不適用：單筆寫入無批次部分結果、略過或檔案。 | — | REQ_F4116.4.2–4.7 | N/A |
+
+模擬 E2E 須同時核對畫面結果與模擬伺服器資料；真實 API／SQL 與 GL 借貸斷言屬 008c3。
+
+## WU-FI-008c3 其他付款 Playwright 真實 API／SQL 聯查
+
+`tests/e2e/specs/real-api-finance-other-payment.spec.ts`（`Invoke-RealApiE2E.ps1 -Specs`）：admin 經 MD API 建立本輪專用 TWD 銀行資金帳戶（總帳 1102）與兩個費用類別，finance 經 `PUT /api/v1/gl/other-payment-account-map/{id}`（版本 0）把其中一個對照到 6102；`AP.OTHER_PAYMENT` 審批流程測後還原。每個情境同時斷言畫面與 sqlcmd 讀回的資料（必要時再以 API 重讀）。
+
+| ID | 類別 | 情境與斷言 | 層級 | 相關需求 | 狀態 |
+|---|---|---|---|---|---|
+| FI-OP-REAL-001 | 正常／邊界 | 選單進入，畫面建立 Draft（收款對象與參考前後空白被修剪、中文收款對象）；SQL 欄位、OP+年月+4 位單號、版本 1；畫面修改金額與收款對象→版本 2；列表顯示「可供過帳」；無 source、AP 不變。 | E | REQ_F4116.4.1/4.2/4.7 | 通過 |
+| FI-OP-REAL-002 | 正常／狀態 | 零步驟送審即過帳：畫面「已過帳」、唯讀提示、無修改／送審／刪除；source 記錄 6102 與對照版本；傳票借 6102／貸 1102 同額；AP 應付、核銷、付款 source 不變；API 重讀一致。 | E | REQ_F4116.4.3/4.4/4.5 | 通過 |
+| FI-OP-REAL-003 | 狀態 | 一步 SYS 審批：送審只到待審批（可撤回、不可修改，無 GL），manager 經 SYS API 核准後列表與 SQL 為已過帳，借貸同額，AP 不變。 | E | REQ_F4116.4.3/4.4 | 通過 |
+| FI-OP-REAL-004 | 重複／衝突 | 畫面持有版本 1，他人經 API 存版本 2；畫面修改得 409「其他人已修改…」，保留輸入、無成功提示；SQL 保持他人版本；重新載入顯示新值。 | E | REQ_F4116.4.2 | 通過 |
+| FI-OP-REAL-005 | 關聯／錯誤 | 未對照類別：列表顯示缺對照原因；零步驟送審 422「缺少費用科目對照…」；仍為 Draft 原版本、無 source、無新傳票、無 SYS 審批實例、AP 不變。 | E | REQ_F4116.4.4/4.7 | 通過 |
+| FI-OP-REAL-006 | 權限 | viewer 無新增、修改、送審、撤回、刪除及對照編輯按鈕，可看列表、明細與對照；API 送審 403，SQL 不變。 | E | REQ_F4116.4.1/4.7 | 通過 |
+
+不適用：部分結果／批次／檔案（單筆單據）；跨公司 404 已由 FI-OP-HTTP 真實 HTTP 驗證。重複提款參考 409、刪除與撤回的真實畫面留 008c4 UX QA 截圖時一併覆蓋（後端已由 FI-OP-HTTP-002～006 驗證）。
+
+2026-11-28T00:33:43+08:00：記憶體守衛 PASS 16.99 GiB；真實 API E2E 6/6 首次通過（56 秒）；E2E typecheck 僅既有 4 個錯誤、新 spec 無錯誤；6 張亮色繁中截圖已檢視。
+
+## WU-FI-008c4 其他付款三語亮暗 UX QA（2026-11-28T00:54:18+08:00）
+
+| ID | 類別 | 情境 | 層 | 需求 | 結果 |
+|---|---|---|---|---|---|
+| FI-OP-UI-018 | 狀態 | 零步驟送審回傳 Posted：提示寫「付款 {單號} 已核准並過帳」，不得說等待審批。 | U/E/R | REQ_F4116.4.4 | 通過（單元、模擬、真實 API FI-OP-REAL-002） |
+| FI-OP-UI-019 | 狀態 | 一步審批送審回傳 Pending：提示寫單號、等待審批且尚未過帳。 | U/E/R | REQ_F4116.4.4 | 通過（單元、模擬、真實 API FI-OP-REAL-003） |
+| FI-OP-UI-020 | 正常 | 刪除 Draft 後編輯器把單號交給列表。 | U | REQ_F4116.4.3 | 通過 |
+| FI-OP-UI-021 | 錯誤 | 409 版本衝突後「重新載入付款」為正常寬度；重複提款參考 409 不顯示重新載入（重新載入會丟棄輸入且無助修正），原因顯示在提款參考欄位下並聚焦、aria-invalid。 | U/E | REQ_F4116.4.2/.3 | 通過 |
+| FI-OP-UI-022 | 正常 | 刪除後列表顯示「草稿付款 {單號} 已刪除，提款參考已釋出」，重新讀取的列表不再有該列。 | U/E | REQ_F4116.4.3 | 通過 |
+| FI-OP-UI-108 | 綜合 | 模擬 E2E：重複參考 409（保留輸入、只在欄位旁顯示原因，頁首無錯誤；WU-FI-007c4b）、版本 409、送審 500 traceId、Pending、撤回、零步驟 Posted、刪除；每步同時斷言畫面提示與模擬伺服器資料，並截三語亮暗圖。 | E | REQ_F4116.4.2–4.4 | 通過 |
+
+欄位驗證訊息改放在各欄位容器內（FI-OP-UI-107 斷言金額與資金帳戶原因在同一欄位內）；部分結果／檔案不適用（單筆寫入）。
+
+## WU-FI-008c5 其他付款列表 URL 狀態（REQ_IO_A6.10.5，REQ_F4116.4.1）
+
+依 myerp-test-scenarios 列出；只改列表前端讀取狀態，無新 API、寫入、批次或檔案。
+
+| ID | 類別 | 情境 | 層級 | 需求 | 結果 |
+|---|---|---|---|---|---|
+| FI-OP-UI-030 | 正常 | 分享連結的 keyword（去空白）、status、from、to、page、pageSize、sort 進入第一次列表請求，並還原到輸入框、下拉、日期與排序欄頭。 | U/E | REQ_IO_A6.10.5 | 通過 |
+| FI-OP-UI-031 | 邊界 | URL 關鍵字超過 50 字、未知狀態、2 月 30 日、反向日期、負頁碼、非選項筆數、非白名單排序都回預設；不顯示錯誤、不送無效請求。 | U/E | REQ_IO_A6.10.5 | 通過 |
+| FI-OP-UI-032 | 正常 | 搜尋寫入已提交條件並回第 1 頁；換頁、筆數、排序沿用已提交條件（不含未送出的輸入）並寫入 URL；預設值不寫入，使用 replaceUrl。 | U/E | REQ_IO_A6.10.5 | 通過 |
+| FI-OP-UI-033 | 邊界 | 畫面輸入反向日期不改 URL、不送請求；超出最後一頁的連結改讀第 1 頁並更正 URL；重新整理與返回後畫面請求等於 URL；1280px 下目前頁碼不需橫向捲動即可見。 | U/E | REQ_IO_A6.10.5 | 通過（頁碼可見先紅後綠） |
+| FI-OP-UI-034 | 權限／公司 | 切換公司清除已還原的篩選與頁碼，重讀第 1 頁並清 URL；排序與筆數保留。路由權限沿用 FI-OP-UI-006。 | U | REQ_IO_A6.10.5 | 通過 |
+| FI-OP-UI-103 | 綜合 | 模擬 E2E：深連結 → 搜尋 → 換頁 → 重新整理 → 離開後返回 → 手改無效連結，每步斷言 URL 與實際列表請求參數一致；三語亮暗 6 張 `6.10-url-restored-*` 截圖。 | E | REQ_IO_A6.10.5 | 通過 |
+
+不適用：重複與衝突、部分結果、檔案（唯讀查詢狀態，無寫入）；後端 400／500 錯誤提示沿用 FI-OP-UI-004／102，URL 還原不改變錯誤處理。
+
+## WU-FI-008c6 其他付款單號深連結（REQ_IO_A6.10.6，REQ_F4116.4.1）
+
+| ID | 類別 | 情境 | 層級 | 需求 | 結果 |
+|---|---|---|---|---|---|
+| FI-OP-UI-035 | 正常 | 有效正整數 `payment` 在首輪載入還原編輯器與原有列表篩選，正規化查詢時保留 ID。 | U | REQ_IO_A6.10.6 | 通過 |
+| FI-OP-UI-036 | 正常／無障礙 | 單號是可複製的語意連結；普通點擊只在頁內開啟並更新 URL；Ctrl／Cmd／中鍵保留原生分頁操作。 | U/E | REQ_IO_A6.10.6 | 通過 |
+| FI-OP-UI-037 | 邊界／權限 | 小數、零、負數及超安全整數 ID 不開編輯器；關閉清 ID；切公司清 ID 和舊公司篩選；路由仍須 VIEW 權限，跨公司／不存在付款仍由原明細 API 拒絕。 | U | REQ_IO_A6.10.6 | 通過 |
+| FI-OP-UI-104 | 正常／狀態／錯誤 | 瀏覽器點擊、重載、Ctrl 開新分頁顯示同一已保存付款，關閉清 URL；列表及詳情只發 GET，三語亮暗截圖供 UX 審查；原有 404／500 提示沿用 FI-OP-UI-107。 | E | REQ_IO_A6.10.6 | 通過（1/1） |
+
+不適用：重複代碼／版本 409、部分成功與全部略過、批次／檔案、狀態寫入限制（本工作單元只讀深連結，既有編輯動作按文件狀態／權限管控）。
+
+## WU-FI-003b PUR three-way-match POST with the FI public contract over real HTTP (2026-11-30T04:58:46+08:00)
+
+Scope check: PUR-008b1～b6 already implemented `POST /api/v1/pur/invoices/{id}/post` (`PUR.INVOICE.POST`), the PUR `IFinancePurchaseInvoiceSource` and the same-transaction call to FI `IPurchaseInvoicePostingService` (service-level real SQL PUR-POST-001～006／105～108, real API Playwright PUR-INV-REAL-007). The missing piece was an authorised HTTP success path that starts from a saved invoice and its saved RESOLVE decision, plus HTTP evidence that an FI refusal does not mark the invoice Posted. The first full run exposed one product defect (PUR-POST-109 below), fixed in `PurchaseInvoicePostService`.
+
+| ID | Class | Scenario and assertion | Level | Status |
+|---|---|---|---|---|
+| FI-PUR-HTTP-001 | Normal／state／partial／duplicate | Real API create (USD 5×2.1, order 5×2.0, rate snapshot 31.5) → MATCH Disputed v2 → POST 422 `PUR.INVOICE.INVALID_POST_STATUS` → RESOLVE Accept v3 → POST without FI map 422 `FI.PURCHASE_POSTING.MAPPING_MISSING`, invoice Matched v3, reservation 5, 0 FI rows → map saved → same version 200 Posted v4 with FI IDs; SQL: source USD 12.6／base 330.75＋66.15＝396.90 at 31.5, equal to order baseline 12＋saved accepted gross difference 0.6; payable original/open 12.6／396.90; journal debit＝credit 396.90; receipt reservation 0, invoiced 5; replay with v3 or v4 200 `replayed=true`, v2 409, counts unchanged; detail GET shows the same FI IDs. | I (HTTP＋SQL) | Pass |
+| FI-PUR-HTTP-002 | Permission／relation | MATCH-only user 403; saved receipt reservation changed outside PUR after MATCH (5→3, below invoice quantity 4) → POST re-reads saved evidence and returns 422 `PUR.INVOICE.INVALID_SOURCE_QUANTITY` before FI; invoice stays Matched v2, 0 FI rows. | I (HTTP＋SQL) | Pass |
+| PUR-POST-109 | Boundary (time precision) | Clock with 100 ns ticks (09:30:00.1234567): first POST response `postedAt` = saved `datetime2(6)` value 09:30:00.123456 = replay result. Red first (response kept .1234567, so FI-PUR-HTTP-001 replay comparison failed intermittently in the full run), then green after rounding down to microseconds. | I (SQL) | Pass |
+
+Not repeated here: anonymous 401／400 version／404 (PUR-POST-007), concurrent POST (PUR-POST-105～107), FI fault rollback after writes (FI-PUR-POST-012), UI (PUR-INV-UI-020～025, PUR-INV-REAL-007). File scenarios N/A. FI read API and trace screen remain with WU-FI-003c (FI-PUR-013 read side, FI-PUR-021／022).
+# WU-BI-003a3c FI open AR owner evidence (2026-12-02T21:05:55+08:00)
+
+| ID | Category | FI owner assertion | Level | Requirement | Status |
+|---|---|---|---|---|---|
+| BI-FI-AR-009 | Normal, boundary, permission, immutable | Empty complete Snapshot captures zero; saved row cannot UPDATE/DELETE; actor/date/permission/expiry are checked on read. | I | REQ_F4117.6.3, REQ_F4116.19.1 | PASS |
+| BI-FI-AR-010 | Normal, date, relation | Posted invoice, credit and settlement on three dates give 105/84/54 base AR; prior manifest remains fixed. | I | REQ_F4117.6.3 | PASS |
+| BI-FI-AR-011 | Incomplete, permission | Posted GL invoice without FI source returns 422 without manifest; effective Self scope is denied. | I | REQ_F4117.6.3 | PASS |
+
+Pure rule tests `FiOpenArKpiRulesTests` 5/5 cover exact gross arithmetic, empty/prior date, duplicates, missing journal, cross-company/currency, source state, zero exclusion and SQL-decimal overflow. No product HTTP, UI or file operation is delivered in this FI owner contract; BI-KPI-014/016 remain TODO for WU-BI-003b. The owner manifest uses REQ_DS43.230. See ADR-245 for the effective company-scope requirement.
+
+FI-STMT-017 checkpoint (2026-12-04T12:55:57+08:00): real OpenAPI POST/GET response declarations and authenticated saved-read isolation (401, 403 cross-company/revoked grant, 409 different actor, 400 pageSize, 404 customer) 1/1 PASS. Saved zero-line result is byte-equivalent on reread; rejected requests do not add a manifest. The three FI-STMT-017 HTTP cases pass together 3/3 after scoping manifest counts to the fixture company. Client timeout/network E2E is deferred to WU-FI-009b because its page does not exist. No batch, file, soft-delete, or partial-result operation applies to this read-only source; Posted/Draft source filtering is covered by FI-STMT-014.
+
+FI-STMT-008 checkpoint (2026-12-04T17:03:51+08:00): new real HTTP/SQL case covers normal Posted capture and reread, a later Posted source versus saved cutoff, fresh capture, same-permission role reassignment conflict (409), narrowed Self scope (403), and exactly two manifests. It compiles with 0 warnings/errors; execution was stopped when physical memory dropped to 0.881 GiB and is in deferredVerifications. Other scenario categories remain mapped above: FI-STMT-004–006 boundary, 007/009 conflict, 010–011 partial/not-applicable batch, 012–013 permission, 014 state, 015–016 relation, 017 error, 018–019 read/audit, 020 file/export. No SQL PASS is claimed for this case.
+
+### FI-FA-DRAFT-HTTP（WU-FI-012a2，2026-12-08T20:54:13+08:00）
+
+| ID | 類別 | 情境 | 層級 | 需求 | 結果 |
+|---|---|---|---|---|---|
+| FI-FA-DRAFT-HTTP-001 | 正常 | 受權建立、讀取與編輯 Draft；保存值與回應一致，GL 與 audit 以外寫入按規格核對。 | I | REQ_F4116.14.1 | 真實 HTTP 建立／讀取／編輯及資產、GL、audit 計數 1/1 PASS；其他欄位與來源仍待驗 |
+| FI-FA-DRAFT-HTTP-002 | 邊界 | GET 零 ID 回具名 400；建立／編輯空白、長度、金額精度及日期越界拒絕。 | U,I | REQ_F4116.14.1 | GET 零 ID、建立零成本及七種建立邊界真實 HTTP 400 含具名欄位，拒絕後資產／GL／audit 計數不變；代碼 31、描述 201、成本／殘值精度、服役日早於取得日、壽命 601、來源參照 101，整類 5/5 PASS；編輯及缺失／畸形日期 HTTP 待驗 |
+| FI-FA-DRAFT-HTTP-003 | 重複／衝突 | 重複或軟刪代碼、舊版本與雙連線修改只容許合規結果。 | I | REQ_F4116.14.1 | 真實 HTTP 重複及軟刪代碼均回具名 409（軟刪案含 traceId）、舊版本 409、改代碼 422；雙客戶端同版本 PUT 只一份 200，另一份 `409 COMMON.CONCURRENCY.CONFLICT` 含 traceId；重讀版本只增一次、內容等於勝出回應、audit 只增一筆、GL 不變。整類 4/4 PASS |
+| FI-FA-DRAFT-HTTP-004 | 部分結果／檔案 | 單筆 Draft API 無批次與檔案輸入。 | — | REQ_F4116.14.1 | 不適用 |
+| FI-FA-DRAFT-HTTP-005 | 權限／關聯 | 匿名、無 grant、跨公司、停用／已刪類別分別拒絕；拒絕後資料、GL、audit 不變。 | I | REQ_F4116.14.1 | 真實 HTTP 匿名 401、分權限與跨公司 403、缺卡 404；停用／已刪類別建立均回具名 `assetClassId` 400；拒絕後資產／GL／audit 計數不變，2/2 PASS |
+| FI-FA-DRAFT-HTTP-006 | 狀態 | Pending／Posted 不可編輯；軟刪 Draft 不可讀取／編輯，且無 GL 變更。 | I | REQ_F4116.14.1–2 | 真實 SQL 服務及真實 HTTP Pending／Posted 422、軟刪 Draft GET／PUT 404；拒絕後資產／GL／audit 計數不變，2/2 PASS |
+| FI-FA-DRAFT-HTTP-007 | 錯誤 | 400／409／422／500 含正確狀態、errorCode、traceId；前端逾時及斷網顯示可理解訊息。 | I,E | REQ_F4116.14.1 | 2026-12-08T21:06:19+08:00 真實 HTTP 400／404／409／422 均有 traceId；資產讀取故障注入 500 含 traceId、不洩漏內部例外，資產／GL／audit 計數不變，正常主機仍讀得原卡；定向整類 3/3 PASS。前端逾時／斷網待驗 |
+
+### FI-FA-CAPITALIZE（WU-FI-012a2）
+
+| ID | 類別 | 情境與斷言 | 層級 | 需求 | 狀態 |
+|---|---|---|---|---|---|
+| FI-FA-CAP-001 | 正常 | 最終核准在 SYS 同一交易內重讀卡、類別、映射、兩科目與 Open 期間；借資產、貸清算，保存 Posted 卡、永久來源及 audit；傳票借貸平衡。 | U,I | REQ_F4116.14.2 | 零步及配置兩步真實 HTTP／SQL PASS：第一步無 GL、最終 Posted、永久來源一份及 GL 兩行；逐表完整摘要與 audit 故障原子性 TODO |
+| FI-FA-CAP-002 | 邊界 | 最低及最高合法成本、幣別小數、跨年取得日與期間邊界；來源指紋在相同快照下穩定，任何會計欄位改變即變。 | U,I | REQ_F4116.14.2 | 指紋穩定／成本／參照／來源版本變更 U PASS；其餘 TODO |
+| FI-FA-CAP-003 | 重複／衝突 | 同一審批重放不再過帳；雙客戶端最終核准只一份 Posted，舊版、不同指紋與已保留來源鍵回 409；SYS 送審／撤回回應的實例、單據類型、資產 ID 或狀態錯誤時回具名 409，不可改卡。 | U,I | REQ_F4116.14.2 | 實例／狀態守衛 U、零步 409、兩步撤回後舊實例 422／新實例、最終回放 422 且 GL 不增 PASS；雙客戶端同版最終決定真實 HTTP／SQL PASS：一份 200、一份具名 409／traceId，Posted 卡、Approved 審批 v2、永久來源一份、借貸兩行各 1000，重放 422 且 audit 計數不變。直接舊回呼 409 TODO |
+| FI-FA-CAP-004 | 部分結果／檔案 | 單張資產取得為原子操作，無批次或檔案輸入。 | — | REQ_F4116.14.2 | 不適用 |
+| FI-FA-CAP-005 | 權限／關聯 | 無權限或跨公司不可送審／核准；MD 類別停用、映射缺失、科目缺失／停用／不可過帳／類型錯誤、AP 來源不合規均拒絕，FI/GL/SYS/audit 不變。 | U,I | REQ_F4116.14.2 | 錯類別、缺借方科目及錯類型借方在請求建構時 U PASS；受權交易與 AP TODO |
+| FI-FA-CAP-006 | 狀態 | 只有 Draft／Rejected 可送審、Pending 可撤回或最終決定；Posted、Disposed、軟刪及過期審批不可再資本化。 | U,I | REQ_F4116.14.2 | 請求建構拒絕 Draft U；配置兩步 Pending、撤回 Draft、重送 Pending、最終 Posted、駁回 Rejected 且無來源 PASS；Disposed／軟刪仍 TODO |
+| FI-FA-CAP-007 | 錯誤／回滾 | 400／403／404／409／422／500 含具名錯誤與 traceId；期間關閉、GL 寫入故障、審批或 audit 故障均回滾卡、來源、傳票與審批，未知結果重讀永久來源再決定。 | I,E | REQ_F4116.14.2 | 缺映射零步、MD 類別停用及期間關閉的最終核准真實 HTTP／SQL 422／traceId，卡、來源、GL、審批版本、audit 回滾，同版本重試成功 PASS；GL／audit 故障及未知結果 TODO |
+
+GL 映射版本來源（2026-12-09T06:59:54+08:00）：先在 DI 架構測試加入 `FixedAssetMappingVersionSource` 期待，編譯紅燈 CS0246；實作 scoped 資產類別來源後，架構定向 12/12、全量通過。真實 SQL 在同交易中驗兩個類別版本 3／7、缺類別 0、跨公司 0（1/1）。`FixedAssetPostingScope.AssetClassId` 必須由最終核准 handler 在呼叫 joined GL 前設定，尚未完成；本測試不代表過帳成功。
+
+最終核准過帳服務檢查點（2026-12-09T07:06:05+08:00）：`FixedAssetApprovalPosting` 在呼叫方交易內重驗公司類別、永久來源、映射及兩個 MD 科目；將 Pending 保存為 Approved 以固定來源版本，再設定類別 scope 呼叫 joined GL，成功後保存永久 FI 來源及 Posted 卡，故障拋出具名錯誤交由呼叫方回滾。錯誤狀態映射測試先編譯紅燈 CS0103，後定向 4/4、Architecture 2523/2523 通過。FI-FA-CAP-001/003/005/007 的 SYS handler、受權 HTTP 與真實 SQL 原子性仍 TODO；本檢查點沒有宣稱過帳端到端 PASS。
+
+SYS caller 檢查點（2026-12-09T07:22:04+08:00）：送審／撤回入口及最終回呼已接，`fa_asset.approval_instance_id` 綁定回呼實例；單元測試先因缺守衛編譯紅燈後綠燈。零步核准真實 SQL／受權 HTTP 兩案通過：缺映射 422、traceId 且卡／SYS 審批／GL 全回滾；有效映射與 Open 期間產生 Posted、永久 FI 來源、GL 兩行，舊版重放 409。固定資產 HTTP 整類回歸 exit 0；配置多步流程的 SYS 最終批准／駁回、撤回、並行與失敗注入仍 TODO。本案不包含批次或檔案，前端訊息情境待 UI 工作單元。
+
+### FI-FA-POSTING-READ（WU-FI-012a2，2026-12-08T21:28:52+08:00）
+
+| ID | 類別 | 情境與斷言 | 層級 | 需求 | 結果 |
+| --- | --- | --- | --- | --- | --- |
+| FI-FA-POSTING-READ-001 | 正常／狀態 | 同公司 Posted 卡只在 FI 取得來源、GL 來源鍵及已過帳傳票身分一致時回傳傳票 ID、日期、金額、來源版本；Draft 即使存在來源也不顯示。 | I | REQ_F4116.14.3 | 真實 SQL 定向 1/1 PASS |
+| FI-FA-POSTING-READ-002 | 邊界／重複 | 無來源的 Posted 卡回空 posting；重複來源由永久唯一鍵拒絕，屬 FI-FA-SOURCE-003。 | I | REQ_F4116.14.3 | TODO；重複來源已驗 |
+| FI-FA-POSTING-READ-003 | 權限／關聯 | 無 VIEW、外公司或已軟刪卡不能讀取；錯誤來源鍵、版本或指紋不能冒充已提交來源。 | I | REQ_F4116.14.3 | 真實 SQL 外公司 404，來源鍵 asset ID、版本、指紋三種不一致均不顯示 posting，定向 1/1 PASS；無 VIEW／軟刪的 Draft HTTP 已驗 |
+| FI-FA-POSTING-READ-004 | 錯誤 | 400/404/500 與 traceId、逾時及網絡中斷依共用錯誤規範；讀取不改資產、來源、GL 或 audit。 | I,E | REQ_F4116.14.3 | Draft HTTP 400/404/500 已驗；posting 專屬與 E2E TODO |
+| FI-FA-POSTING-READ-005 | 部分結果／檔案 | 單筆唯讀查詢沒有批次部分成功或檔案輸入。 | — | REQ_F4116.14.3 | 不適用 |
+
+### FI-FA-CLASS-UI（WU-FI-012a2，2026-12-08T04:36:40+08:00）
+
+| ID | 情境 | 層級 | 需求 | 結果 |
+|---|---|---|---|---|
+| FI-FA-CLASS-UI-001 | 正常：列表、新增、停用後重讀；畫面與儲存集合一致，三語亮暗可辨識 | U,E | REQ_F4116.14.1 | 定向 U 2/2、E 1/1；正常畫面四張已檢視 |
+| FI-FA-CLASS-UI-002 | 邊界：空列表、無結果、空白及最大長度欄位 | U,E | REQ_F4116.14.1 | 空列表／無結果／必填驗證亮暗截圖及 E2E 通過；最大長度由表單及 HTTP／SQL 覆蓋 |
+| FI-FA-CLASS-UI-003 | 重複／衝突：代碼已存在、軟刪代碼保留、舊版本及雙人並行 | I,E | REQ_F4116.14.1 | 重複代碼 409 保留表單與原資料，亮暗 E2E 通過；軟刪代碼／舊版本／並行 HTTP／SQL 已驗 |
+| FI-FA-CLASS-UI-004 | 部分結果與檔案：單筆維護，無批次與上傳 | — | REQ_F4116.14.1 | 不適用 |
+| FI-FA-CLASS-UI-005 | 權限／關聯：唯讀隱藏新增編輯；跨公司不可見；FI 引用前無刪除入口 | I,E | REQ_F4116.14.1 | API 權限已驗；唯讀亮暗 E2E 無新增／編輯，無刪除入口已驗 |
+| FI-FA-CLASS-UI-006 | 狀態：停用仍可搜尋，FI Draft 應具名拒絕停用類別 | I,E | REQ_F4116.14.1–2 | 頁面停用已驗；FI Draft 待做 |
+| FI-FA-CLASS-UI-007 | 錯誤：400／409／422／500 traceId／逾時保持表單與原資料 | I,E | REQ_F4116.14.1 | HTTP 400／409／500 已驗；列表 400／500、儲存 409／500、網絡中斷及重試亮暗 E2E 與截圖通過，表單內容及原資料不變；422 待 FI Draft 驗證 |
+
+### FI-AP-PAY-WF（WU-FI-006b1，ADR-255，2026-12-10T00:31:36+08:00）
+
+採購付款送審／撤回與 SYS 最終審批同交易過帳；`PurchasePaymentWorkflowHttpTests`，真實 HTTP＋真實 SQL＋真實 SYS 審批引擎與授權。
+
+| ID | 類別 | 情境與斷言 | 層級 | 需求 | 結果 |
+| --- | --- | --- | --- | --- | --- |
+| FI-AP-PAY-WF-001 | 正常／狀態 | 一步流程送審 → Pending v2、posting null、無來源列；Pending 修改／刪除／再送審 422 INVALID_STATUS；舊版本撤回 409；撤回 → Draft v3、SYS Cancelled；再送審後審批人核准 → Posted，傳票借 1191／貸 1102 750.25，`ap_payment_source` 金額＝未核銷，現金帳一筆；Posted 撤回／送審／刪除 422 | I | REQ_F4116.3.4 | 先紅（缺 AP.PAYMENT.SUBMIT）後綠 |
+| FI-AP-PAY-WF-002 | 狀態（駁回） | SYS 駁回 → Rejected v3、無來源列與傳票；修改回 Draft 後再送審 Pending，SYS 新輪次金額為新金額 480 | I | REQ_F4116.3.5 | 先紅後綠 |
+| FI-AP-PAY-WF-003 | 錯誤／零步驟／關聯 | 無映射時零步驟送審 422 `FI.PURCHASE_PAYMENT_POSTING.MAPPING_MISSING`，單據 Draft v1、無 SYS 輪次、無傳票；補映射後同單送審即 Posted 並回傳 posting（金額、未核銷、銀行參考、傳票）；資金帳戶停用 → 422 FUND_ACCOUNT_INACTIVE，不建 SYS 輪次 | I | REQ_F4116.3.4 | 先紅後綠 |
+| FI-AP-PAY-WF-004 | 權限 | 匿名 401；無 SUBMIT 送審／撤回 403；他公司 404；不存在 404；已軟刪 404；版本 0 409；均不改單據、不建輪次；OpenAPI 有 submit／withdraw | I | REQ_F4116.3.4 | 先紅後綠 |
+| FI-AP-PAY-WF-005 | 重複與衝突 | 零步驟下同版本兩個送審同時到達 → 一個 200、一個 409；只有一筆來源列、一張傳票、一個 SYS 輪次 | I | REQ_F4116.3.4 | 先紅後綠 |
+| FI-AP-PAY-WF-006 | 邊界 | 備註超過 200 字時 SYS 摘要截斷；金額與日期邊界已由 Draft（FI-AP-PAY-DRAFT）與過帳（FI-AP-PAY-POST）覆蓋 | U,I | REQ_F4116.3.4 | 截斷沿用其他付款同一實作（FI-OP-WF-001）；本單元未另測 |
+| FI-AP-PAY-WF-007 | 部分結果／檔案 | 單筆送審，無批次或檔案 | — | REQ_F4116.3.4 | 不適用 |
+| FI-AP-PAY-WF-008 | 錯誤（前端） | 400／409／422／500 的畫面提示 | E | REQ_F4116.3.4 | 006c |
+
+### FI-AP-SETTLE-WF（WU-FI-006b2，ADR-255，2026-12-10T01:00:24+08:00）
+
+付款核銷送審／撤回與 SYS 最終審批同交易過帳；`PurchasePaymentSettlementWorkflowHttpTests`，真實 HTTP＋真實 SQL＋真實 SYS 審批引擎與授權。付款經真實 API 零步驟過帳，應付以已過帳列直接寫入。
+
+| ID | 類別 | 情境與斷言 | 層級 | 需求 | 結果 |
+| --- | --- | --- | --- | --- | --- |
+| FI-AP-SETTLE-WF-001 | 正常／狀態／部分核銷 | 一步流程送審 → Pending v2、posting null、無核銷列；Pending 修改／刪除／再送審 422 INVALID_STATUS；舊版本撤回 409；撤回 → Draft v3、SYS Cancelled；再送審後核准 → Posted，傳票借 2141／貸 1191 350，付款未核銷 500→150，兩應付 300→100、200→50，分配兩列，現金帳不新增；Posted 撤回／送審／刪除 422 | I | REQ_F4116.6.4 | 先紅（缺 AP.SETTLEMENT.SUBMIT）後綠 |
+| FI-AP-SETTLE-WF-002 | 狀態（駁回） | SYS 駁回 → Rejected v3，GL／付款／應付／核銷／分配／現金帳快照不變；修改回 Draft 再送審 Pending，新輪次金額 80 | I | REQ_F4116.6.5 | 先紅後綠 |
+| FI-AP-SETTLE-WF-003 | 零步驟／送審重驗（逐行） | 無流程送審即 Posted 並回傳 posting（總額 200、付款未核銷 300、分配與應付餘額 0、傳票）；另一張同應付 Draft 送審 → 422 `FI.PAYMENT_SETTLEMENT.ALLOCATION_INVALID`，lineErrors 第 1 行 EXCEEDS_OPEN；Draft v1、無 SYS 輪次、快照不變 | I | REQ_F4116.6.4 | 先紅後綠 |
+| FI-AP-SETTLE-WF-004 | 超額（最終核准重驗）／回滾 | 兩張 Pending 各分配同應付 150（應付 200）；核准甲 Posted；核准乙 → 422 `FI.PAYMENT_WRITEOFF_POSTING.ALLOCATION_INVALID` lineErrors 第 1 行 EXCEEDS_OPEN；乙仍 Pending v2、SYS 輪次仍 Pending、快照不變；乙可撤回為 Draft v3 | I | REQ_F4116.6.4 | 先紅後綠 |
+| FI-AP-SETTLE-WF-005 | 權限 | 匿名 401；無 SUBMIT 送審／撤回 403；他公司送審／撤回 404；不存在 404；已軟刪 404；版本 0 409；Draft 撤回 422；均不改單據、不建輪次；OpenAPI 有 submit／withdraw | I | REQ_F4116.6.4 | 先紅後綠 |
+| FI-AP-SETTLE-WF-006 | 重複與衝突 | 零步驟下同版本兩個送審同時到達 → 一個 200、一個 409；只有一筆核銷、一筆分配、一個 SYS 輪次，付款未核銷只減一次（400） | I | REQ_F4116.6.4 | 先紅後綠 |
+| FI-AP-SETTLE-WF-007 | 邊界 | 金額、行數與日期邊界已由 Draft（FI-AP-SETTLE-DRAFT）與過帳服務（FI-AP-PAY-WO）覆蓋；備註截斷沿用付款同一實作 | U,I | REQ_F4116.6.4 | 本單元未另測 |
+| FI-AP-SETTLE-WF-008 | 錯誤（前端） | 400／409／422（lineErrors）／500 的畫面提示 | E | REQ_F4116.6.4 | 006c |
+
+### FI-AP-LIST（WU-FI-006b3，2026-12-10T01:33:06+08:00）
+
+採購付款與付款核銷列表 GET 及端到端讀回；`PurchasePaymentSettlementWorkflowHttpTests.List.cs`，真實 HTTP＋真實 SQL＋真實 SYS。
+
+| ID | 類別 | 情境與斷言 | 層級 | 需求 | 結果 |
+| --- | --- | --- | --- | --- | --- |
+| FI-AP-LIST-001 | 正常／端到端 | 付款甲 500 零步驟 Posted、付款乙 80 Draft；核銷 350（兩應付 300→100、200→50）一步流程核准 Posted；付款列表（supplierId、sort=amount）：甲未核銷 150、傳票＝`ap_payment_source`、S1／BANK1／銀行參考／TWD；乙未核銷與傳票 null；unappliedOnly 只回甲；核銷列表（paymentId）：Posted、付款單號、總額 350、2 行、傳票＝`ap_payment_settlement`；列表與明細的未核銷、單號一致；應付未清合計 150 | I | REQ_F4116.3.1、6.1 | 先紅（405）後綠 |
+| FI-AP-LIST-002 | 邊界／篩選／分頁／軟刪除 | 預設 businessDate 降冪；keyword（不分大小寫）、from/to 含當日、status＋bankAccountId；pageSize=1 第 2 頁（總數 3）；已軟刪付款與核銷不列出；核銷依 status＋keyword；400 逐欄 supplierId／bankAccountId／to／keyword（51 字）、核銷 paymentId／supplierId；未知 status 400；不支援排序 400 | I | REQ_F4116.3.1、6.1 | 先紅後綠 |
+| FI-AP-LIST-003 | 權限 | 匿名 401；無 AP.PAYMENT.VIEW 讀付款列表 403；無 AP.SETTLEMENT.VIEW 讀核銷列表 403；他公司使用者 0 筆；OpenAPI 公開兩個列表 GET | I | REQ_F4116.3.1、6.1 | 先紅後綠 |
+| FI-AP-LIST-004 | 正常／狀態 | 付款明細 GET：Draft 的 unappliedAmount／journalId 為 null；零步驟過帳後未核銷 500、傳票＝SQL ap_payment_source.gl_journal_id；核銷 200 過帳後明細未核銷 300＝列表＝SQL、傳票不變（WU-FI-006c4） | I | REQ_IO_A6.9.5 | 先紅後綠 |
+| FI-AP-LIST-004 | 重複與衝突／狀態 | 唯讀，無版本衝突；各狀態以 status 篩選覆蓋（Draft／Posted），Pending／Rejected 由 FI-AP-SETTLE-WF 狀態轉換覆蓋 | — | REQ_F4116.3.1 | 不適用（唯讀） |
+| FI-AP-LIST-005 | 部分結果／檔案 | 列表無批次或檔案；0 筆回空頁（他公司） | I | REQ_F4116.3.1 | 由 003 覆蓋 |
+| FI-AP-LIST-006 | 錯誤（前端） | 空狀態、400／403／500 畫面提示 | E | REQ_F4116.3.1、6.1 | 006c |
+
+## WU-FI-006c1 採購付款畫面與付款科目設定頁（2026-12-10T02:02:51+08:00，REQ_IO_A6.7–6.9、6.34）
+
+| ID | 類別 | 情境 | 層級 | 需求 | 結果 |
+|---|---|---|---|---|---|
+| FI-PP-UI-001 | 正常／邊界 | 列表參數修剪、unappliedOnly 只在勾選時送出；19,4 金額與未核銷保持精確文字 | U | REQ_F4116.3.1 | 通過 |
+| FI-PP-UI-002 | 正常 | 建立、修改（含版本）、送審、撤回、刪除的請求與十進位文字 | U | REQ_F4116.3.2–3.6 | 通過 |
+| FI-PP-UI-003 | 錯誤 | 參考重複、版本、不存在、狀態、MD 供應商、資金帳戶、本位幣、單號規則、映射缺失、科目、過帳、GL 期間碼對應具名訊息；未知碼走共用訊息 | U | REQ_F4116.3.2–3.4 | 通過 |
+| FI-PP-UI-004 | 邊界 | 前端預檢：金額 0／負／5 位小數／16 位整數／科學記號、最大值；參考 50/51 字與控制字元；2/30 與閏年日期；備註 500/501 | U | REQ_F4116.3.2 | 通過 |
+| FI-PP-UI-005 | 正常 | 列表顯示供應商、精確金額；未過帳顯示「尚未過帳」，已過帳顯示已提交未核銷與傳票；非 AP 清帳提示；無 CREATE 不顯示新增 | U | REQ_IO_A6.7.4 | 通過 |
+| FI-PP-UI-006 | 邊界 | 空、篩選後空（含 unappliedOnly）、反向日期不發請求、重設清除勾選 | U | REQ_IO_A6.7.1–3 | 通過 |
+| FI-PP-UI-007 | 錯誤 | 500 顯示 traceId 與重試，重試後恢復 | U | REQ_IO_A6.7.6 | 通過 |
+| FI-PP-UI-008／008b | 權限／關聯 | 付款科目未設定、不可用、讀取失敗分別警告並連到 6.34；無 GL.PAYMENT_MAP.VIEW 不讀不猜 | U | REQ_IO_A6.7.5 | 通過 |
+| FI-PP-UI-009 | 正常／邊界 | 建立：前端錯誤不送請求；只列已核准供應商；送出修剪後十進位文字，成功後重讀明細與列表 | U | REQ_IO_A6.8.2–4 | 通過 |
+| FI-PP-UI-010 | 狀態 | Pending 提示尚未過帳、隱藏送審；撤回回草稿；再送審帶新版本，422 狀態變更具名並重讀列表 | U | REQ_IO_A6.9.3 | 通過 |
+| FI-PP-UI-011 | 狀態／錯誤 | 零步驟 Posted 提示「過帳為未核銷付款、應付帳款不變」；映射缺失 422 不顯示成功；Posted 隱藏修改／撤回 | U | REQ_IO_A6.9.3 | 通過 |
+| FI-PP-UI-012 | 重複與衝突 | 參考重複 409 標在欄位、版本 409 保留輸入並提供重新載入、離開前提示未儲存 | U | REQ_IO_A6.9.2 | 通過 |
+| FI-PP-UI-013 | 錯誤 | 400 標記並聚焦欄位；MD.SUPPLIER 422 具名 | U | REQ_IO_A6.8.4 | 通過 |
+| FI-PP-UI-014 | 狀態 | 刪除確認後列表不再有該筆並以單號確認；Pending 隱藏修改與刪除並說明原因 | U | REQ_IO_A6.9.4 | 通過 |
+| FI-PP-UI-015 | 狀態 | 明細過帳前未核銷顯示「尚未過帳」、傳票「—」；送審零步驟過帳後重讀明細顯示精確未核銷 300.0001 TWD 與 #55（WU-FI-006c4） | U | REQ_IO_A6.9.5 | 先紅後綠 |
+| FI-PAY-MAP-UI-001～016 | 綜合 | 6.34 與 6.25 同一套情境：已保存科目、未設定、唯讀、不可用、建立／修改／未變更、空白／過長／相同科目、422 逐欄、409 重讀、400／500／403、讀取失敗、切換公司、還原、與採購發票應付科目不同警告、字眼不出現收款／應收 | U | REQ_F4116.3.8 | 通過 |
+| FI-PP-UI-101 | 正常／空／錯誤 | 模擬 E2E：列表精確金額、未核銷 vs 尚未過帳、付款科目警告、unappliedOnly 寫入 URL 與請求、空、500 traceId 與重試；三語亮暗截圖 | E | REQ_IO_A6.7.* | 通過 |
+| FI-PP-UI-102 | 正常／錯誤／狀態 | 模擬 E2E：驗證錯誤不寫入；建立後畫面金額＝模擬伺服器保存值；明細草稿未核銷「尚未過帳」、傳票「—」；送審 422 映射缺失狀態仍草稿；零步驟過帳提示與列表、明細的未核銷、傳票一致（006c4） | E | REQ_IO_A6.8–6.9 | 通過 |
+| FI-PAY-MAP-UI-101 | 正常 | 模擬 E2E：未設定、已保存與應付科目不同警告，三語亮暗截圖 | E | REQ_IO_A6.34.* | 通過 |
+
+部分結果／檔案：不適用（單筆寫入，無批次或匯入）。跨公司：切換公司清除篩選與明細（沿用 6.10 行為，FI-PAY-MAP-UI-012 覆蓋地圖頁）；伺服器端公司隔離由 FI-AP-LIST-003 覆蓋。真實 API／SQL 對帳屬 006c3。
+
+## WU-FI-006c2 付款核銷畫面（2026-12-10T04:48:44+08:00，REQ_IO_A6.15–6.16，ADR-257）
+
+| ID | 類別 | 情境 | 層級 | 需求 | 結果 |
+|---|---|---|---|---|---|
+| FI-PSET-UI-U01 | 錯誤 | 422 lineErrors 依行號排序、丟棄格式錯誤項；非 422 無行原因；未知原因用通用文字 | U | REQ_IO_A6.15.3 | 通過 |
+| FI-PSET-UI-U02 | 正常 | 白名單錯誤碼、行原因、選單、畫面文字三語齊全且鍵一致 | U | REQ_IO_A6.15.* | 通過 |
+| FI-PSET-UI-U03 | 權限 | 路由 VIEW／CREATE／EDIT 守衛、表單離開未儲存提示；選單需 AP.SETTLEMENT.VIEW | U | REQ_IO_A6.15–16 | 通過 |
+| FI-PSET-UI-U04 | 正常／邊界 | 列表參數修剪、未設不送；19,4 金額保持精確文字 | U | REQ_IO_A6.15.1 | 通過 |
+| FI-PSET-UI-U05 | 邊界 | 付款／日期／明細必填、早於付款日、閏日、0／5 位小數／16 位整數／科學記號、超過未清、合計超過未核銷、1000/1001 行、備註 500/501 | U | REQ_IO_A6.16.2–5 | 通過 |
+| FI-PSET-UI-U06 | 正常 | 請求 JSON 依畫面順序保留全部位數、含版本、空備註為 null、不送供應商 | U | REQ_IO_A6.16.5 | 通過 |
+| FI-PSET-UI-U07 | 錯誤 | 400 欄位對應表頭與行索引；其他狀態不對應 | U | REQ_IO_A6.16.4 | 通過 |
+| FI-PSET-UI-001 | 狀態 | 精確總額、付款單號或 #id、傳票或「尚未過帳」；各狀態只顯示允許的操作（Rejected 可送審） | U | REQ_IO_A6.15.2–3 | 通過 |
+| FI-PSET-UI-002 | 權限 | 只有 VIEW：無新增、無列操作；付款權限不授予核銷操作 | U | REQ_IO_A6.15.3 | 通過 |
+| FI-PSET-UI-003 | 邊界 | 篩選送伺服器；空與篩選後空不同；反向日期不送請求；重設 | U | REQ_IO_A6.15.1 | 通過 |
+| FI-PSET-UI-004 | 正常 | 零步驟過帳：傳票、合計、付款剩餘未核銷、每筆應付減少與目前未清；關閉提示一併關閉 | U | REQ_IO_A6.15.3 | 通過 |
+| FI-PSET-UI-005／006 | 狀態 | 待審提示應付尚未減少；撤回、刪除（先確認、取消不送）具名 | U | REQ_IO_A6.15.3 | 通過 |
+| FI-PSET-UI-007 | 部分結果／錯誤 | 送審 422 逐行原因、不顯示成功；過帳拒絕（ALLOCATION_INVALID、MAPPING_MISSING）具名「沒有減少任何應付」 | U | REQ_IO_A6.15.3 | 通過 |
+| FI-PSET-UI-008 | 重複與衝突 | 409 版本衝突與 422 狀態變更顯示原因並重讀列表 | U | REQ_IO_A6.15.3 | 通過 |
+| FI-PSET-UI-009／010 | 錯誤／狀態 | 500 traceId 與「無法載入」；已過帳明細行金額、目前未清、傳票、付款未核銷；草稿付款未過帳；切換公司清除明細 | U | REQ_IO_A6.15.4 | 通過 |
+| FI-PSET-UI-011 | 邊界 | 空表單：付款與明細必填、未選付款不能加應付且說明原因，不送請求 | U | REQ_IO_A6.16.1–3 | 通過 |
+| FI-PSET-UI-012 | 正常 | 付款選擇器 Posted＋unappliedOnly；應付選擇器供應商、截至日期、openOnly、最舊在前，無應付列不提供；以採購發票 ID 搜尋、其他文字不送請求；金額按剩餘未核銷預填；精確保存並帶回列表 | U | REQ_IO_A6.16.1–5 | 通過 |
+| FI-PSET-UI-013 | 邊界 | 行超過未清、合計超過未核銷、日期早於付款日在畫面拒絕且不送請求；修正後訊息即消失 | U | REQ_IO_A6.16.2–5 | 通過 |
+| FI-PSET-UI-014 | 關聯 | 換其他供應商的付款清除明細，同供應商保留 | U | REQ_IO_A6.16.1 | 通過 |
+| FI-PSET-UI-015 | 權限 | 無 AP.PURCHASE_SOURCE.VIEW：加入應付停用並說明 | U | REQ_IO_A6.16.3 | 通過 |
+| FI-PSET-UI-016 | 錯誤 | 修改：載入已存行顯示採購發票與過帳日期（不再「—」，WU-FI-006c5a 先紅後綠）；400 行欄位、422 lineErrors 標在對應行並重讀目前未清；422 付款不足標在付款欄 | U | REQ_IO_A6.16.4 | 通過 |
+| FI-PSET-UI-017 | 狀態／衝突 | 待審唯讀並說明；409 提供重新載入 | U | REQ_IO_A6.16.5 | 通過 |
+| FI-PSET-UI-018 | 錯誤／權限 | 讀取 500 traceId 不顯示表單；切換公司返回列表不詢問 | U | REQ_IO_A6.16.5 | 通過 |
+| FI-PSET-UI-101 | 正常／錯誤／空 | 模擬伺服器 E2E：送審 422 行原因且資料不變；零步驟過帳提示與每筆應付減少＝伺服器保存值，列表狀態與傳票更新；空、500 traceId；三語亮暗截圖 | E | REQ_IO_A6.15.* | 通過 |
+| FI-PSET-UI-102 | 正常／邊界 | 模擬伺服器 E2E：驗證錯誤不寫入；只列截至日期的應付；精確保存請求＝畫面；列表提示筆數金額＝保存值；草稿不保留餘額；修改頁載入並顯示各行採購發票與過帳日期（006c5a） | E | REQ_IO_A6.16.* | 通過 |
+| FI-PSET-UI-020 | 正常 | 6.15 由共享連結還原關鍵字、狀態、日期、頁、每頁筆數與排序到第一個請求，表頭排序指示一致（WU-FI-006c5b） | U | REQ_IO_A6.15.1–2 | 通過 |
+| FI-PSET-UI-021 | 邊界 | URL 無效值（超長關鍵字、Approved 暫態、非法日期、負頁、非選項筆數、非白名單排序）回預設且不報錯；URL 反向日期區間丟棄不阻擋列表 | U | REQ_IO_A6.15.1 | 通過 |
+| FI-PSET-UI-022 | 正常 | 搜尋把已送出條件寫入 URL（replaceUrl、省略預設、回第 1 頁） | U | REQ_IO_A6.15.1 | 通過 |
+| FI-PSET-UI-023 | 邊界 | 換頁與排序使用已送出條件而非未送出輸入，並寫入 URL | U | REQ_IO_A6.15.2 | 通過 |
+| FI-PSET-UI-024 | 邊界 | 輸入反向區間不改 URL 不送請求；連結頁碼超過最後一頁重讀第 1 頁並修正 URL | U | REQ_IO_A6.15.1–2 | 通過 |
+| FI-PSET-UI-025 | 關聯 | 切換公司清除還原條件與已開明細，讀第 1 頁並清 URL（排序保留） | U | REQ_IO_A6.15.2–4 | 通過 |
+| FI-PSET-UI-026 | 正常 | 連結 `settlement=<id>` 開啟明細並顯示列表列的傳票；關閉明細清除 ID、保留篩選 | U | REQ_IO_A6.15.4 | 通過 |
+| FI-PSET-UI-027 | 狀態 | 連結開啟的已過帳核銷不在本頁時，傳票顯示「—」而非「尚未過帳」 | U | REQ_IO_A6.15.4 | 通過 |
+| FI-PSET-UI-028 | 正常 | 單號是真實連結（href 含目前條件與 settlement）；修飾鍵點擊保留瀏覽器行為，一般點擊就地開啟並寫 URL | U | REQ_IO_A6.15.2 | 通過 |
+| FI-PSET-UI-029 | 錯誤 | 無效 ID（0、負、超過安全整數、小數、文字）不送請求並清 URL；連結的核銷已不存在（404）顯示原因、保留列表、清除 ID | U | REQ_IO_A6.15.4 | 通過 |
+| FI-PSET-UI-030 | 版面 | 表頭不換行（.table-scroll th nowrap）；E2E 斷言表頭單行、英文列操作不被裁切、重新載入保留明細與傳票 | U／E | REQ_IO_A6.15.2 | 通過 |
+
+檔案：不適用（無匯入匯出）。逾時：沿用共用錯誤處理（網絡錯誤訊息），未另寫。跨公司資料：伺服器端公司隔離由 FI-AP-LIST-001～003 與 FI-AP-SETTLE-DRAFT 真實 HTTP 覆蓋；畫面切換公司清除明細／返回列表。真實 API 與 SQL 對帳屬 006c3。
+
+## WU-FI-006c3 採購付款與付款核銷 Playwright 真實 API／SQL 聯查
+
+`tests/e2e/specs/real-api-finance-purchase-payment.spec.ts`（`Invoke-RealApiE2E.ps1 -Specs`）：兩筆未清應付來自真實 PUR 發票（訂單與收貨以 sqlcmd 佈置，同 ADR-204；發票經 PUR API 建立→MATCH→POST，應付 2,100／1,050 TWD）；admin 經 MD API 建立本輪 TWD 銀行資金帳戶（總帳 1102）；付款科目沿用種子（1191／2101，未設定時經 GL API 設定）；AP.PAYMENT／AP.SETTLEMENT 審批流程測後還原。每案同時斷言畫面與 sqlcmd 讀回的資料（2026-12-10 首次 5/5 通過）。
+
+| ID | 類別 | 情境與斷言 | 層級 | 相關需求 | 狀態 |
+|---|---|---|---|---|---|
+| FI-PP-REAL-001 | 正常／狀態 | 選單進入 6.7，畫面建立付款（參考前後空白修剪）；SQL Draft、PY+年月+4 位、版本 1、無 ap_payment_source；零步驟送審提示「已核准並過帳為未核銷付款…應付帳款要到付款核銷核准後才會減少」；SQL Posted、來源金額＝未核銷 3,500、傳票 Dr 1191／Cr 1102；應付筆數與未清不變；列表未核銷金額與傳票＝SQL；unappliedOnly 仍列出 | E | REQ_IO_A6.7.*、6.8.*、6.9.* | 通過 |
+| FI-PP-REAL-002 | 正常／邊界 | 6.16 以參考選付款、以發票 ID 加入兩筆應付；預設行金額（2,100、上限剩餘 1,050），改 900.25（4 位小數內）；SQL 草稿總額 3,000.25 與行＝畫面，草稿不保留任何餘額；送審零步驟過帳：ap_payment_settlement、兩筆 allocation、傳票 Dr 2101／Cr 1191 3,000.25；應付未清 0／149.75、付款未核銷 499.75；提示、逐筆減少、明細目前未清及 6.7 未核銷＝SQL | E | REQ_IO_A6.15.*、6.16.* | 通過 |
+| FI-PP-REAL-003 | 狀態 | AP.PAYMENT 一步 SYS 審批：送審只待審（Pending、無來源、列表尚未過帳）；manager 經 SYS API 核准後 Posted，來源與傳票＝畫面 | E | REQ_IO_A6.9.3 | 通過 |
+| FI-PP-REAL-004 | 重複與衝突／錯誤 | 兩張草稿各核銷應付 B 100，第一張先過帳；畫面送審第二張得 422 行原因「第 1 行（應付 #…）：金額超過此應付目前的未清金額（可能已被其他核銷沖抵）」；狀態仍草稿、版本不變，未清、未核銷、allocation、傳票與 SYS 輪次都不變 | E | REQ_IO_A6.15.3 | 通過 |
+| FI-PP-REAL-005 | 權限 | viewer 在 6.7／6.15 無新增、修改、送審、撤回、刪除；API 送審核銷與建立付款 403，SQL 不變 | E | REQ_IO_A6.7.*、6.15.* | 通過 |
+
+部分結果：不適用（單張單據，整張成功或整張拒絕，FI-PP-REAL-004 已驗拒絕時零寫入）。檔案：不適用。跨公司：伺服器端公司隔離由 FI-AP-LIST、FI-AP-SETTLE-DRAFT 真實 HTTP 覆蓋。500／逾時：模擬 E2E FI-PP-UI-101、FI-PSET-UI-101 覆蓋。
+
+## WU-FI-007b2b other collection income account map HTTP scenarios
+
+`myerp-test-scenarios` categories for `/api/v1/gl/other-collection-account-map` (`OtherCollectionAccountMapHttpTests`, real SQL + real API; mirrors FI-OP-MAP-HTTP). Normal: 003/004. Boundary: 005 (blank, 31-char code, negative version). Duplicate/concurrency: 004 (stale version and version 0 on an existing row → 409; the unique company+category index and EF version token turn a concurrent create/update into the same 409). Partial/batch: not applicable — one mapping per request, no batch route. Permission/company: 001/002/003/005. State: 003/004 (inactive category listed and still mappable; Posted sources keep their snapshot — covered by FI-OC-POST mapping-version cases). Relation: 006 and FI-GL-USAGE-010 (mapped account cannot be deleted in MD; another company's map with the same ID does not count). Errors: 005 (400/404/422, all with traceId); 500 is the shared ProblemDetails path. File: not applicable. Red first: 6/6 failed (route and permissions missing); after implementation 6/6 green. Mutation: comparing a negated account ID in `FinanceAccountUsage` turned FI-OC-MAP-HTTP-006 and FI-GL-USAGE-010 red; restored → green.
+
+| ID | Category | Scenario | Level | Requirement | Result |
+|---|---|---|---|---|---|
+| FI-OC-MAP-HTTP-001 | Auth/API | Anonymous GET/PUT 401; OpenAPI publishes GET and PUT `/{incomeCategoryId}`, no DELETE. | I | REQ_F4116.2.7 | Pass: 007b2b I |
+| FI-OC-MAP-HTTP-002 | Permission | VIEW and EDIT are independent; AR.OTHER_COLLECTION, GL.COLLECTION_MAP and GL.OTHER_PAYMENT_MAP permissions are denied 403; no row written. | I | REQ_F4116.2.7 | Pass: 007b2b I |
+| FI-OC-MAP-HTTP-003 | Normal/company/state | One row per current-company Income category (inactive and unconfigured included, Expense excluded), ordered by code, with MD category/account labels and `isUsable`; another company's map is not shown. | I | REQ_F4116.2.7 | Pass: 007b2b I |
+| FI-OC-MAP-HTTP-004 | Version/audit | Create v1 (trimmed code), identical save changed=false v1, update v2; stale or version 0 on an existing row 409 VERSION_CONFLICT; inactive category mappable; SQL row and audit CREATE,UPDATE,CREATE. | I | REQ_F4116.2.7 | Pass: 007b2b I |
+| FI-OC-MAP-HTTP-005 | Boundary/relation/error | Blank code + negative version 400 naming both fields; 31-char code 400; unknown/foreign category 404 CATEGORY_NOT_FOUND; Expense category 422 CATEGORY_INVALID; 422 ACCOUNT_INVALID with `field` and `reason` (MD.ACCOUNT.NOT_FOUND／INACTIVE／NOT_POSTABLE; NOT_REVENUE_ACCOUNT for AR control, unapplied collection, bank, expense, cost); zero rows. | I | REQ_F4116.2.7 | Pass: 007b2b I |
+| FI-OC-MAP-HTTP-006 | Relation | MD delete of a mapped revenue account 409 MD.ACCOUNT.IN_USE; an unmapped account deletes 204. | I | REQ_F4116.2.7 | Pass: 007b2b I |
+| FI-GL-USAGE-010 | Relation/company | `FinanceAccountUsage` reports the mapped account code in use for its company only (same ID in another company's map does not count; parent, prefix and unknown codes not in use); MD `DeleteAsync` throws IN_USE. | I | REQ_F4116.2.7 | Pass: 007b2b I |
+
+`OtherCollectionHttpTests` now creates its MISCINC→4101 map through this API instead of raw SQL. UI and Playwright for the map are WU-FI-007c.
+
+## WU-FI-007c1 other collection list (REQ_F4116.2.1, REQ_F4116.2.7)
+
+`myerp-test-scenarios` 各類別逐一檢查；仿 FI-OP-UI-001～006。
+
+| ID | 類別 | 情境與預期 | 層級 | 需求 | 結果 |
+|---|---|---|---|---|---|
+| FI-OC-UI-001 | 正常／邊界 | 公司授權列表傳送分頁、去空白關鍵字、狀態、含端點日期、排序；19,4 金額 999999999999999.9999 保留完整精度。 | U | REQ_F4116.2.1 | 通過 |
+| FI-OC-UI-002 | 權限／關聯 | 有 GL.OTHER_COLLECTION_MAP.VIEW 才載入收入對照；無權者不發請求，只顯示「請向有科目對照檢視權的人員查詢」，不當作未設定。 | U | REQ_F4116.2.1/.7 | 通過 |
+| FI-OC-UI-003 | 正常／狀態 | 列顯示非 AR 收入提示、MD 類別／資金帳戶標籤、Draft 無傳票（—）、Posted 傳票 #id；缺對照、類別停用、對照科目不可用（非收入科目）各有原因。 | U/E | REQ_F4116.2.1/.7 | 通過：單元＋模擬 E2E；真實資料留 007c4 |
+| FI-OC-UI-004 | 邊界／錯誤 | 反向日期在欄位旁拒絕且不發 API；空列表、搜尋無結果與載入失敗訊息不同；500 含 traceId，可重試；對照讀取失敗顯示「無法讀取」而非缺少。 | U/E | REQ_F4116.2.1 | 通過 |
+| FI-OC-UI-005 | 重複／部分／檔案 | 不適用：此切片只讀，沒有寫入、批次或匯入；409／422 與保存結果由 007c2／c4 驗。 | — | REQ_F4116.2.1 | N/A |
+| FI-OC-UI-006 | 權限／跨公司／資料範圍 | 路由以 AR.OTHER_COLLECTION.VIEW 保護；切換公司清除篩選並從第 1 頁重讀；API 公司隔離由 FI-OC-HTTP 驗證，畫面不繞過。 | U/I | REQ_F4116.2.1 | 通過：單元＋既有 HTTP；viewer 截圖留 007c4 |
+| FI-OC-UI-101 | E2E 正常／三語亮暗 | 模擬 API：列、精確金額、缺對照原因、非 AR 提示三語亮暗截圖；所有請求皆 GET；頁面無水平溢出。 | E | REQ_F4116.2.1/.7 | 通過 |
+| FI-OC-UI-102 | E2E 空／錯誤 | 空、搜尋無結果、反向日期（請求數不變）、500 traceId、重試恢復。 | E | REQ_F4116.2.1 | 通過 |
+
+狀態類（Pending／Rejected 標籤）沿用共用 StatusTag 映射，與 008c1 相同；真實畫面＋SQL 雙斷言屬 007c4。
+
+## WU-FI-007c2 other collection create / edit (REQ_F4116.2.2/.3/.4/.6)
+
+`myerp-test-scenarios` 各類別逐一檢查；仿 FI-OP-UI-007～021。後端寫入契約（含十進位文字金額）已由 FI-OC-HTTP 真實 HTTP 驗證，本切片無後端變更。
+
+| ID | 類別 | 情境與預期 | 層級 | 需求 | 結果 |
+|---|---|---|---|---|---|
+| FI-OC-UI-008 | 正常／邊界 | POST/PUT 送出十進位文字 999999999999999.9999；PUT/submit/withdraw/DELETE 帶持有版本；明細讀回不經 JS 數字捨入。 | U | REQ_F4116.2.2/.3 | 通過 |
+| FI-OC-UI-009 | 錯誤 | FI.OTHER_COLLECTION* 錯誤碼（重複參考、版本、不存在、狀態、缺對照、類別、資金帳戶、科目、本位幣、單號規則、過帳）對應收款專用文字。 | U | REQ_F4116.2.2～.6 | 通過 |
+| FI-OC-UI-010 | 邊界 | 付款對象 1～200、參考 1～50、備註 ≤500、真實日期（含閏日）、金額 >0 且 ≤15 位整數 4 位小數；0、負數、千分位、科學記號、控制字元皆拒絕並逐欄指出。 | U | REQ_F4116.2.2 | 通過 |
+| FI-OC-UI-011 | 邊界 | 空白表單儲存：欄位旁顯示原因，不發 POST。 | U/E | REQ_F4116.2.2 | 通過 |
+| FI-OC-UI-012 | 重複/衝突 | 409 重複存入參考：參考欄位標示 aria-invalid、原因在欄位旁、保留輸入；改參考後保存成功並讀回。軟刪除釋出參考、Posted 保留參考由後端規則與 FI-OC-HTTP 驗證。 | U/E | REQ_F4116.2.2 | 通過 |
+| FI-OC-UI-013 | 狀態 | 零步驟送審回 Posted：提示「已核准並過帳」，不說等待審批。 | U/E | REQ_F4116.2.4 | 通過 |
+| FI-OC-UI-014 | 狀態 | 送審回 Pending：提示等待審批、尚未過帳；Pending 只剩撤回。 | U/E | REQ_F4116.2.4 | 通過 |
+| FI-OC-UI-015 | 正常 | 刪除確認後回報單號給列表，列表提示單號保留、參考釋出且列消失。 | U/E | REQ_F4116.2.6 | 通過 |
+| FI-OC-UI-016 | 重複/衝突 | 版本衝突 409：保留輸入，出現自然寬度的「重新載入收款」，重新載入前確認捨棄。 | U/E | REQ_F4116.2.3 | 通過 |
+| FI-OC-UI-017 | 關聯 | 類別選項只向 MD 查詢 direction=Income；停用類別／帳戶不列為選項（已存的仍顯示）。 | U | REQ_F4116.2.2 | 通過 |
+| FI-OC-UI-018 | 狀態 | Posted 唯讀：顯示傳票 #id 與唯讀提示，無修改／送審／撤回／刪除按鈕。 | U/E | REQ_F4116.2.3 | 通過 |
+| FI-OC-UI-019 | 錯誤 | 400 欄位錯誤：對應欄位 aria-invalid，保留輸入。 | U | REQ_F4116.2.2 | 通過 |
+| FI-OC-UI-020 | 錯誤 | 送審 422 缺收入科目對照：顯示原因，無成功提示、無重新載入鈕，狀態仍為草稿。 | U/E | REQ_F4116.2.4 | 通過 |
+| FI-OC-UI-021 | 權限 | 無 CREATE 不顯示新增鈕；單號按鈕開啟已存明細；EDIT/SUBMIT/DELETE 各自控制按鈕（編輯器以 PermissionService 判斷）。 | U | REQ_F4116.2.1～.6 | 通過 |
+| FI-OC-UI-022 | 狀態 | 未儲存輸入：路由離開由 unsavedChangesGuard 攔截；改開其他列或新增先確認，取消則保留原編輯器且不讀取。 | U | REQ_F4116.2.3 | 通過 |
+| FI-OC-UI-023 | 正常 | 刪除後列表成功提示含單號與「存入參考已釋出」。 | U | REQ_F4116.2.6 | 通過 |
+
+WU-FI-007c3 其他收款收入科目對照畫面（6.35，REQ_IO_A6.35.1～4，2026-12-10）：
+
+| ID | 類別 | 情境 | 層級 | 需求 | 狀態 |
+|---|---|---|---|---|---|
+| FI-OC-MAP-UI-001 | 正常／關聯 | 列出所有收入類別（含停用、未設定）、對照科目與可用狀態（可過帳、缺少、類別停用、非收入科目）；列動作可及名稱含類別。 | U/E | REQ_IO_A6.35.1–2 | 通過 |
+| FI-OC-MAP-UI-002 | 權限 | 無 EDIT：顯示唯讀說明、沒有列動作，直接呼叫 begin 也不開表單。 | U | REQ_IO_A6.35.2 | 通過 |
+| FI-OC-MAP-UI-003 | 正常 | 未設定列以版本 0、去空白代碼建立；成功（綠）提示含類別與科目，表單關閉並通知頁面重讀。 | U/E | REQ_IO_A6.35.4 | 通過；E2E 斷言模擬伺服器列已改為 4101、版本 1，列表欄改「可供過帳」 |
+| FI-OC-MAP-UI-004 | 重複／部分 | 同科目再存 changed=false：警告樣式「沒有變更」，不出現成功樣式；版本保持。 | U/E | REQ_IO_A6.35.4 | 通過 |
+| FI-OC-MAP-UI-005 | 邊界 | 空白與 31 字在欄位旁拒絕（aria-invalid）且不送出；30 字可送出。 | U | REQ_IO_A6.35.3 | 通過 |
+| FI-OC-MAP-UI-006 | 錯誤 422 | 非收入科目／科目不存在：原因在欄位下、保留輸入、無成功提示、不重讀；修改代碼即清除原因。 | U/E | REQ_IO_A6.35.3 | 通過；E2E 斷言模擬列仍未設定 |
+| FI-OC-MAP-UI-007 | 錯誤 400／422 | 科目停用、有下層科目、未知原因與 400 incomeAccountCode 都是欄位訊息。 | U | REQ_IO_A6.35.3 | 通過 |
+| FI-OC-MAP-UI-008 | 衝突 409 | 版本過期：關閉表單、說明他人已修改並重讀，畫面顯示對方的科目。 | U/E | REQ_IO_A6.35.4 | 通過 |
+| FI-OC-MAP-UI-009 | 錯誤 404／500／斷線 | 類別已刪除 404 關閉並重讀；500 顯示 traceId 並保留輸入可重試；斷線有提示。 | U/E | REQ_IO_A6.35.4 | 通過 |
+| FI-OC-MAP-UI-010 | 狀態 | 儲存中按鈕停用並顯示儲存中，再按只送一次。 | U | REQ_IO_A6.35.4 | 通過 |
+| FI-OC-MAP-UI-011 | 邊界／錯誤 | 空、載入中、讀取失敗（含 traceId 與重試）文字不同。 | U/E | REQ_IO_A6.35.1 | 通過 |
+| FI-OC-MAP-UI-012 | 正常 | 取消不送出；關閉發出 dismissed。 | U | REQ_IO_A6.35.2 | 通過 |
+| FI-OC-MAP-UI-013 | 正常／關聯 | 頁首按鈕需 VIEW、aria-expanded 切換；存檔後重讀使列表「收入科目設定」欄與對照一致。 | U/E | REQ_IO_A6.35.1, REQ_IO_A6.4.7 | 通過 |
+| FI-OC-MAP-UI-014 | 權限／公司 | 無 VIEW 無按鈕；無 EDIT 唯讀；切換公司關閉面板。 | U | REQ_IO_A6.35.1–2 | 通過 |
+| FI-OC-MAP-UI-015 | 檔案／批次 | 不適用：單列寫入，無匯入、批次或部分成功。 | — | REQ_F4116.2.7 | N/A |
+| FI-OC-MAP-UI-016 | 真實 API／SQL | 對照存檔後 SQL 列版本、非收入科目 422 零寫入、viewer 403。 | R | REQ_F4116.2.7 | 通過（FI-OC-REAL-001、007） |
+| FI-OC-UI-103 | E2E 正常 | 模擬 API：新增（驗證失敗不寫入）→ 保存 → 修改 → 送審 422 缺對照 → 送審 Pending → 撤回 → 刪除；每步斷言畫面與模擬資料一致；6.5/6.6 三語亮暗截圖。 | E | REQ_F4116.2.2～.6 | 通過 |
+| FI-OC-UI-104 | E2E 錯誤／狀態 | 重複參考（焦點與欄位旁原因，頁首無錯誤；WU-FI-007c4b）、版本衝突、送審 500 traceId、Pending、撤回、零步驟 Posted（#501、三語）、刪除提示。 | E | REQ_F4116.2.2～.6 | 通過 |
+| FI-OC-UI-024 | 部分結果／檔案 | 不適用：單筆單據，無批次、匯入或匯出。 | — | — | N/A |
+| FI-OC-UI-025 | 跨公司／資料範圍 | 切換公司關閉編輯器並重讀；API 公司隔離與 viewer 403 由 FI-OC-HTTP 驗證，真實畫面＋SQL 於 007c4。 | U/I | REQ_F4116.2.1 | 通過（畫面）；真實 viewer 畫面＋SQL 見 FI-OC-REAL-007 |
+
+WU-FI-007c5 其他收款列表 URL 狀態、單號深連結與對照面板（REQ_IO_A6.4.5–6，REQ_F4116.2.1，2026-12-10T14:53:34+08:00）：依 myerp-test-scenarios 列出；只改列表前端讀取狀態，無新 API、寫入、批次或檔案。
+
+| ID | 類別 | 情境 | 層級 | 需求 | 狀態 |
+|---|---|---|---|---|---|
+| FI-OC-UI-030 | 正常 | 分享連結的 keyword（去空白）、status、from、to、page、pageSize、sort 進入第一次列表請求，並還原到輸入框、下拉、日期與排序欄頭（預設日期排序不再同時亮起）。 | U/E | REQ_IO_A6.4.5 | 通過（先紅 TS2341／TS2339 後綠） |
+| FI-OC-UI-031 | 邊界 | URL 關鍵字超過 50 字、未知狀態、2 月 30 日、反向日期、負頁碼、非選項筆數、非白名單排序都回預設；不顯示錯誤、不送無效請求。 | U/E | REQ_IO_A6.4.5 | 通過 |
+| FI-OC-UI-032 | 正常 | 搜尋寫入已提交條件並回第 1 頁；換頁、筆數、排序沿用已提交條件（不含未送出輸入）並寫入 URL；預設值不寫入，replaceUrl。 | U/E | REQ_IO_A6.4.5 | 通過 |
+| FI-OC-UI-033 | 邊界 | 畫面反向日期不改 URL、不送請求；超出最後一頁的連結改讀第 1 頁並更正 URL；重新整理、返回後請求等於 URL；還原頁碼不需橫向捲動即可見。 | U/E | REQ_IO_A6.4.5 | 通過 |
+| FI-OC-UI-034 | 權限／公司 | 切換公司清除已還原篩選、頁碼、編輯器與面板，重讀第 1 頁並清 URL；排序與筆數保留。 | U | REQ_IO_A6.4.5 | 通過 |
+| FI-OC-UI-035 | 正常 | 有效正整數 `collection` 首輪還原編輯器並保留列表篩選，正規化查詢時保留 ID。 | U | REQ_IO_A6.4.6 | 通過 |
+| FI-OC-UI-036 | 正常／無障礙 | 單號是語意連結；普通點擊頁內開啟並更新 URL；Ctrl／中鍵保留瀏覽器原生分頁。 | U/E | REQ_IO_A6.4.6 | 通過 |
+| FI-OC-UI-037 | 邊界／狀態 | 小數、零、負數、超安全整數及非數字 ID 不開編輯器；關閉、新增、切公司清 ID；有未存輸入且使用者取消切換時，URL 保留原 ID。跨公司／不存在 ID 仍由明細 API 拒絕（沿用既有錯誤提示）。 | U | REQ_IO_A6.4.6 | 通過 |
+| FI-OC-UI-038 | 權限／狀態 | `map=1` 只在有對照 VIEW 時還原面板；開關面板寫入／移除 `map`；其他值（0、true、空、yes）忽略。 | U/E | REQ_IO_A6.4.5 | 通過 |
+| FI-OC-UI-105 | E2E 綜合 | 模擬 API：深連結 → 搜尋 → 換頁 → 重新整理 → 離開後返回 → 手改無效連結（含 collection=0、map=yes），每步斷言 URL 與實際列表請求參數一致；三語亮暗 `6.4-url-restored-*` 6 張。 | E | REQ_IO_A6.4.5 | 通過 |
+| FI-OC-UI-106 | E2E 正常／狀態 | 點單號開明細、開對照面板 → URL 有 collection=7 與 map=1；重新整理還原兩者；Ctrl 點擊新分頁顯示同一收款；關面板／關明細只移除各自參數；全程只有 GET。`6.4-collection-open-*` 4 張。 | E | REQ_IO_A6.4.5–6 | 通過 |
+
+不適用：重複與衝突、部分結果、檔案（唯讀查詢狀態，無寫入）；400／500 錯誤提示沿用 FI-OC-UI-004／102。
+
+### 其他收款真實 API／SQL（WU-FI-007c4，`tests/e2e/specs/real-api-finance-other-collection.spec.ts`）
+
+安排：admin 經 MD API 建 TWD 銀行資金帳戶（總帳 1102）、兩個收入類別（一個於畫面對照 4101、一個不對照）；AR.OTHER_COLLECTION 審批流程測後還原。每步畫面與 sqlcmd 讀回雙斷言；共用守衛（console error、5xx、未翻譯 key）。
+
+| ID | 類別 | 情境 | 層 | 追溯 | 狀態 |
+|---|---|---|---|---|---|
+| FI-OC-REAL-001 | 正常／錯誤／重複 | 選單進入→「收入科目對照」：新類別顯示缺對照；輸入 6102（費用）→欄位下「這不是收入科目」，SQL 無對照列；改 4101→成功提示含類別與科目，SQL 版本 1，列顯示「可供過帳」；同科目再存→「沒有變更」警告，SQL 仍版本 1。 | E/R | REQ_IO_A6.35.1～4, REQ_F4116.2.7 | 通過 |
+| FI-OC-REAL-002 | 正常／邊界 | 畫面建立 Draft（付款對象與參考前後空白修剪、中文付款對象）；SQL 欄位、OC+年月+4 位單號、版本 1；畫面修改→版本 2；列表「可供過帳」；無 source、AR 不變。 | E/R | REQ_F4116.2.2/2.3 | 通過 |
+| FI-OC-REAL-003 | 正常／狀態 | 零步驟送審即過帳：提示「已核准並過帳」不說等待審批；唯讀、無修改／送審／刪除；source 記 4101、對照版本、資金帳戶；傳票借 1102／貸 4101 同額；`fi_cash_book_line` 一筆借方於該資金帳戶；AR 應收、核銷、銷售收款不變；API 重讀一致。 | E/R | REQ_F4116.2.4/2.5/2.7 | 通過 |
+| FI-OC-REAL-004 | 狀態 | 一步 SYS 審批：送審只到待審批（可撤回、不可修改、無 GL）；manager 經 SYS API 核准後列表與 SQL 已過帳，傳票與現金帳同上，AR 不變。 | E/R | REQ_F4116.2.4/2.5 | 通過 |
+| FI-OC-REAL-005 | 重複／衝突 | 同資金帳戶重用存入參考：409 只在欄位旁「存入參考已被使用」（頁首錯誤 0 個）、無重新載入按鈕、保留輸入；SQL 同參考仍只有 1 筆。 | E/R | REQ_F4116.2.2 | 通過 |
+| FI-OC-REAL-006 | 關聯／錯誤 | 未對照類別：列表顯示缺對照；送審 422「缺少收入科目對照…」；仍為 Draft 原版本、無 source、無新傳票、無 SYS 實例、AR 不變。 | E/R | REQ_F4116.2.4/2.7 | 通過 |
+| FI-OC-REAL-007 | 權限 | viewer 無新增、修改、送審、撤回、刪除及對照編輯按鈕，對照面板顯示唯讀提示；API 送審與對照 PUT 均 403，SQL 收款與對照不變。 | E/R | REQ_F4116.2.1/2.7 | 通過 |
+
+## WU-FI-008c7 其他付款列表切換另一列時重建編輯器（REQ_IO_A6.10.6，2026-12-10T15:02:13+08:00）
+
+| ID | 類別 | 情境 | 層級 | 需求 | 結果 |
+|---|---|---|---|---|---|
+| FI-OP-UI-011 | 狀態 | 已開付款 7 時改開 8：重新請求 `/api/v1/ap/other-payments/8`，編輯器只顯示 OP…0008、不殘留 0007，畫面只有一個編輯器。 | U | REQ_IO_A6.10.6 | 通過（先紅：未請求 8，舊實例沿用） |
+| FI-OP-UI-012 | 狀態／錯誤 | 新增中有未存輸入時改開 7 或按新增：先確認；取消保留同一編輯器與輸入、不發明細請求；確認後換成新實例並讀 7、無未存變更。 | U | REQ_IO_A6.10.6 | 通過（先紅） |
+| FI-OP-UI-037 | 邊界 | 有未存輸入且使用者取消切換時 URL 保留原 `payment` ID（不呼叫 navigate）。 | U | REQ_IO_A6.10.6 | 通過（先紅） |
+| FI-OP-UI-109 | 綜合 | 模擬 E2E：開 7→開 8 顯示 8 且只讀 7、8 各一次；新增輸入後點 7 取消對話框保留輸入與 URL，確認後 URL payment=7 並顯示 7；全程無寫入。 | E | REQ_IO_A6.10.6 | 通過 |
+
+不適用：重複與衝突、部分結果、權限、檔案（只改畫面切換行為，寫入與權限沿用 FI-OP-UI-010／107／108）。
+
+WU-FI-009a3 supplier statement owner (2026-12-10T16:23:31+08:00, ADR-260, BR-FI-174): `FiSupplierStatementTests` real SQL — first run red 6/6 (model change without migration), then green 6/6 after `Finance_SupplierStatementManifestKind`: FI-STMT-002/014/015 normal payable + partial allocation with unapplied payment, other supplier and after-range exclusion; FI-STMT-014 rolled-back write-off contributes zero; FI-STMT-010/015 Posted PUR GL without FI purchase source → 422, no manifest; FI-STMT-009/013 customer and supplier captures with the same partner ID are not readable through each other (409) and are saved with distinct `partner_kind`; FI-STMT-012/013 AR-only and Self-scope actors 403, absent supplier 404, reversed range/zero supplier 400 with field, zero manifests; FI-STMT-008 second connection commits a backdated write-off after capture — saved page unchanged, fresh capture includes it. Real HTTP `FI_STMT_002_012_017_HTTP_SupplierStatementSourceCapturesPostedPayableUnderApGrant` 1/1: 401 anonymous, 403 AR-only (POST and GET), 400 `supplierId`, 404 absent supplier, 200 capture/reread with one Charge line, one Supplier manifest. Architecture route test now covers both AR and AP routes (404 documented). Statement regression `FiStatement*`/`FiSupplierStatement*`/`DashboardFinanceHttpTests` 25/26 — the only failure is the pre-existing FI_STMT_024 fixture constraint (deferred, backlog order 6). Duplicate codes, batch partial results and file upload do not apply to a single read-only capture; deleted relation is covered by the rolled-back write-off case.
+
+Integration part (WU-BI-001a13, ADR-270, 2026-12-11T06:32:30+08:00): `FiArDetailSourceTests` (8 real-SQL tests) covers the I level of FI-RPT-001 (AR as-of invoice minus dated return credit and collection write-off, allocation keys, provenance, totals), FI-RPT-004 (empty earlier as-of, zero-open history versus outstanding only, partner filter totals, missing GL source, negative open, credit total mismatch and missing customer label are a whole-read 422 with source IDs), FI-RPT-005 (a backdated credit appears only in a fresh read; ordering by business date, posting time and principal ID) and FI-RPT-013 (missing permission or narrower scope 403, hidden customer 404, invalid as-of or customer 400, no open transaction or tracked entity after reading). Manifest, token, paging, export, AP and other income/expense remain TODO for WU-BI-001a14 to WU-BI-001a16.
+
+Integration part (WU-BI-001a14, ADR-271, 2026-12-11T06:59:45+08:00): `FiArDetailReportManifestTests` (partial of `FiArDetailSourceTests`, 6 real-SQL tests) covers the I level of FI-RPT-005 (backdated credit and new invoice after page 1: old continuation and export keep the saved set, a fresh first page sees them and saves a second manifest), FI-RPT-006 (5 rows × page size 2: pages 1–3 cover every principal once in order, same full-set totals, no token after the last page, export token only on page 1; tampered／blank token, changed as-of／page size and changed role IDs → 400 `continuationToken`; expired manifest → 409 `FI.REPORT.MANIFEST_EXPIRED` for paging and export), FI-RPT-009 (revoked `AR.DETAIL.VIEW`, Self scope or no role → 403 before loading; another company's token → 400), FI-RPT-013 (page size 0／201 → 400 before reading, hidden customer 404, export without token 400, nothing saved; empty as-of still saves a manifest and exports scope lines and headers with 0 rows), FI-RPT-014 (export through the export token or a continuation token yields the same whole-manifest CSV) and FI-RPT-015 (manifest UPDATE／DELETE rejected by trigger; reading and exporting leave `ar_posted_receivable` unchanged and track nothing). Too-large (> 10,000 rows) stays at U level (`FiReportManifestRulesTests`).
+
+Traceability: REQ_F4116.19.1 → BR-FI-130／131, ADR-271 → FI-RPT-005／006／009／013／014／015 (`FiArDetailReportManifestTests`).
+
+### WU-BI-001a15 AP detail SQL checkpoint (ADR-272, 2026-12-14T19:17:13+08:00)
+
+`FiApDetailSourceTests` (same partial `FiArDetailSourceTests` fixture) covers the currently Posted AP evidence. The accepted requirement's purchase-credit leg remains TODO because BR-FI-022 forbids invoiced PUR returns and there is no FI purchase credit-note source.
+
+| ID | Class | Scenario and expected result | Level | Requirement | Result |
+|---|---|---|---|---|---|
+| FI-RPT-AP-001 | Normal | Posted purchase invoice 100, payment allocation 35 effective on Day 2: Day 1 open 100, Day 3 open 65, credit 0; allocation key, supplier label and provenance retained. Unapplied payment 5 contributes no allocation. | I | REQ_F4116.19.2 | PASS |
+| FI-RPT-AP-002 | Boundary | Fully paid principal omitted in outstanding mode, included as zero-open history, with full-set original/settled/open totals. | I | REQ_F4116.19.2 | PASS |
+| FI-RPT-AP-003 | Duplicate/conflict | A saved two-page set and export remain unchanged after a backdated payment allocation; fresh first page reflects the new allocation. Changed date/token is 400, grant revoked before next page is 403. | I | REQ_F4116.19.2 | PASS |
+| FI-RPT-AP-004 | Partial result | A Posted PUR GL key without FI source fails the whole read as 422 with source ID; wrong saved base currency does the same. No partial AP row is returned. | I | REQ_F4116.19.2 | PASS |
+| FI-RPT-AP-005 | Permission | AR-only permission or AP Self scope is 403; a saved supplier outside the current company is 404. | I | REQ_F4116.19.2 | PASS |
+| FI-RPT-AP-006 | State | Draft/Pending/Rejected and unapplied payments are not AP allocations. Invoiced purchase returns are currently refused by BR-FI-022, so no valid Posted AP credit exists. | I | REQ_F4116.19.2 | PARTIAL: unapplied payment proven; credit source TODO |
+| FI-RPT-AP-007 | Relation | An inactive but saved MD supplier retains its historical label; a missing supplier label on committed evidence is 422. | I | REQ_F4116.19.2 | TODO |
+| FI-RPT-AP-008 | Error | Bad as-of/supplier 400, expired AP manifest 409, source gap/negative open 422, unexpected storage error 500; HTTP traceId and timeout message are deferred to WU-BI-001b/c. | I,E | REQ_F4116.19.2 | PARTIAL: token mismatch 400 and source gap 422 |
+| FI-RPT-AP-009 | File | Frozen AP CSV has the same rows and totals; empty/header/formula escaping and max 10,000 rows are covered by existing `ArApDetailExportRulesTests` for U. Upload is not applicable: the read accepts no file. | U,I | REQ_F4116.19.2 | PASS for frozen SQL export; remaining edge I TODO |
+| FI-RPT-AP-010 | Read/audit | AP read, paging and export change no FI/GL/business audit rows. No UI yet; E2E is not applicable until WU-BI-001c. | I,E | REQ_F4116.19.2 | PARTIAL: no tracked writes; full table digest TODO |
+
+Traceability: REQ_F4116.19.2 → BR-FI-124–128,130–132, ADR-272 → FI-RPT-AP-001–010 (`FiApDetailSourceTests` I; `ArApDetailAsOfRulesTests` and `ArApDetailExportRulesTests` U). Purchase credit requires a separate FI Posted credit-note origin and allocation before this work unit can close.
+
+### FI purchase credit allocation (WU-FI-003e1; REQ_F4116.9.7, BR-FI-175)
+
+| ID | Class | Scenario and expected result | Layer | Result |
+|---|---|---|---|---|
+| FI-AP-CREDIT-001 | Normal | Two Posted payables of one supplier; input order differs from payable order; exact open remainder is accepted and output is ordered by payable ID. | U | PASS |
+| FI-AP-CREDIT-002 | Boundary | Zero, negative, five-decimal or DECIMAL(19,4)-overflow total/line, no lines or over 1000 lines: named field error, no plan. Exact four decimals and 1000 lines: accepted. | U/I | U PASS; SQL pending 003e2/e3 |
+| FI-AP-CREDIT-003 | Duplicate/conflict | Duplicate payable ID, duplicate source key, stale document version, two simultaneous credits against the same open balance: one wins; loser 409/422, no duplicate journal. | U/I | U duplicate PASS; SQL pending 003e3 |
+| FI-AP-CREDIT-004 | Partial result | One invalid line rejects every line; no partial, all-skipped or zero-change success. Batch imports are inapplicable because there is no batch API. | U/I | U PASS; SQL pending 003e3 |
+| FI-AP-CREDIT-005 | Permission | Missing CREDIT permission 403; anonymous 401; other-company or out-of-scope target hidden; no state or audit change. | I | Pending 003e2/e3 |
+| FI-AP-CREDIT-006 | State | Only Posted payable targets with open balance; Draft/Pending/Rejected credit has no AP or GL effect; Posted credit immutable; credit date cannot precede target posting. | U/I | U date and missing target PASS; SQL pending 003e3 |
+| FI-AP-CREDIT-007 | Relation | Supplier, company, base currency and valid original/open evidence must match; foreign, deleted or inactive supplier history must not be silently relabelled. | U/I | U mismatch PASS; SQL pending 003e3 |
+| FI-AP-CREDIT-008 | Errors | Malformed request 400 field map; stale version/duplicate 409; ineligible target/over-allocation 422 per line; unexpected 500 has traceId; timeout resolves source key before retry. | I/E | Pending 003e2/e3 and UI slice |
+| FI-AP-CREDIT-009 | File | Not applicable: purchase credit has no import or file endpoint. | — | N/A |
+| FI-AP-CREDIT-010 | Accounting | Same transaction saves one FI credit source, allocations, balanced GL, payable reduction and audit; injected failure rolls all back. Original PUR invoice and posted payable original remain unchanged. | I | Pending 003e3 |
+| FI-AP-CREDIT-011 | Reporting | AP as-of excludes credits after cutoff and Draft credits; includes committed allocations by credit business date; missing source/journal or negative balance refuses whole report with source ID; frozen manifest stays fixed. | I | Pending WU-BI-001a15c |
+
+WU-FI-003e1 delivered the pure preflight. WU-FI-003e2 now has Draft API, permission and number-rule implementation on the feature branch; the remaining SQL/HTTP gates below must pass before closing it.
+
+### FI purchase credit Draft (WU-FI-003e2; REQ_F4116.9.7, REQ_DS43.245–246)
+
+| ID | Class | Scenario and expected result | Layer | Result |
+|---|---|---|---|---|
+| FI-AP-CREDIT-012 | Normal/schema | Migration creates company-keyed header and allocation line tables; unique number/payable/line indexes and positive amount, status and soft-delete CHECKs exist. | I | PASS, real SQL, red then green |
+| FI-AP-CREDIT-013 | Normal | Authorised create, read, replace entire line set and soft delete; Draft total equals line sum; no GL/AP balance change; audit and version advance. | I | PASS in targeted real HTTP/SQL; broader regression pending |
+| FI-AP-CREDIT-014 | Boundary | Empty/over 1000 lines, zero/negative/five-decimal/overflow amount, date default, long remark and total mismatch yield named 400; exact limits accepted. | U/I | U exact four decimals/1000 PASS; I empty/1001/zero/negative/five-decimal/overflow/default date/501-char remark/mismatched total 400 and 500-char remark success PASS; 1000 distinct valid Posted payables and HTTP lines persist with exact number, count and sum, unchanged AP/GL PASS |
+| FI-AP-CREDIT-015 | Duplicate/conflict | Duplicate payable in a Draft, reused deleted number, concurrent same-key create and stale edit/delete version reject with no partial write. | I | Duplicate payable 400, soft-deleted number remains reserved, stale edit PASS; two real HTTP clients creating the same input receive distinct permanent numbers and stale delete 409 leaves the newer Draft intact PASS |
+| FI-AP-CREDIT-016 | Partial result | One invalid allocation rejects the entire create/replace; no zero-change success. No batch or import endpoint is provided. | I | Mixed valid/invalid create and replace reject whole request; saved Draft/version, GL/AP remain unchanged PASS |
+| FI-AP-CREDIT-017 | Permission | Anonymous 401, missing VIEW/CREATE/EDIT/DELETE 403, other-company document 404, other-company payable hidden; no leak or audit change. | I | Anonymous, four separate grants, cross-company GET/PUT/DELETE and payable hiding PASS |
+| FI-AP-CREDIT-018 | State/relation | Only Draft or Rejected may edit/delete; Pending/Approved/Posted cannot. A payable must be Posted, same company/supplier/base currency, dated no later than credit and have sufficient open amount; inactive supplier decision is explicit. | I | Pending/Approved/Posted edit/delete, Rejected edit→Draft/delete, wrong supplier/date/company and overdraw PASS; inactive supplier and payable with non-base currency each return 422 with no Draft PASS |
+| FI-AP-CREDIT-019 | Errors | 400 field map, 409 stale version/number, 422 ineligible target with line reason, 500 traceId and injected fault rollback. Timeout retry must read permanent number before resubmission. | I/E | 400/409/422 PASS; injected line-save 500 has traceId, hides SQL detail, rolls back header/line/number/audit/GL/AP, retry uses 0001 PASS; deterministic post-commit lost-response simulation finds the permanent number in SQL, GET confirms saved content and no retry/duplicate PASS |
+| FI-AP-CREDIT-020 | File | Not applicable: Draft has no upload, import or attachment endpoint. | — | N/A |
+
+### FI purchase credit committed evidence mapping (WU-FI-003e3a; REQ_F4116.9.7, REQ_DS43.247–248)
+
+| ID | Class | Scenario and expected result | Layer | Result |
+|---|---|---|---|---|
+| FI-AP-CREDIT-021 | Normal/schema | The committed source has a company-scoped document key and unique journal; each allocation has a company-scoped source and payable FK, unique source/payable pair, positive four-decimal amount, and source/allocation immutability triggers. | I | PASS, real SQL metadata; actual committed rows pending 003e3b |
+| FI-AP-CREDIT-022 | Boundary | Zero/negative amount and missing IDs fail SQL constraints; valid four-decimal allocations and application-level over-precision rejection are verified with committed rows. | I | Source zero amount and missing company references reject with SQL 547 PASS; remaining writes pending 003e3b |
+| FI-AP-CREDIT-023 | Duplicate/conflict | Reusing a document, journal or payable within one source fails a unique key; a soft-deleted Draft number cannot be reused as a second committed source. | I | 2026-12-17T23:53:51+08:00 manual rollback-only SQL: inserting a second allocation for committed source 1/payable 2 returned 2601; source allocation count remained 1. Document/journal replay and deleted-number checks remain pending 003e3c. |
+| FI-AP-CREDIT-024 | Partial result | There is no batch endpoint; a transaction inserting a source then one invalid allocation rolls back both. | I | Pending 003e3b/003e3c |
+| FI-AP-CREDIT-025 | Permission | No read/write API exists for these tables; only the FI posting service may write after its own company, scope and grant checks. | I | Pending 003e3b |
+| FI-AP-CREDIT-026 | State/relation | Draft, Pending and Rejected documents must have no source; a Posted source stays immutable, including when its Draft header is later deleted or modified. | I | Pending 003e3b/003e3c |
+| FI-AP-CREDIT-027 | Errors | Foreign-company source, payable, document or journal fails FK validation; direct update/delete of source or allocation fails without changing committed rows. | I | Missing company-keyed document/journal FK insert rejects with SQL 547 PASS; 2026-12-17 manual SQL against two committed credits: source UPDATE 51026, source DELETE 547 (allocation FK), allocation UPDATE/DELETE 51026, both sources and allocations unchanged. 2026-12-17T23:53:51+08:00 rollback-only SQL inserted company 3/source 1 with company 13/payable 13 and received FK 547; allocation count remained 1. Other cross-company source/document/journal combinations remain pending 003e3c. |
+| FI-AP-CREDIT-028 | File | Not applicable: committed evidence has no file/import endpoint. | — | N/A |
+
+### FI purchase credit approval and joined posting (WU-FI-003e3b; REQ_F4116.9.7)
+
+| ID | Class | Scenario and expected result | Layer | Result |
+|---|---|---|---|---|
+| FI-AP-CREDIT-029 | Normal/error/partial result | Zero-step submission with no account map returns 422; Draft version, SYS instance, FI source, GL and payable balance remain unchanged. No partial success or skipped lines is reported. | I | PASS, real HTTP/SQL |
+| FI-AP-CREDIT-030 | Normal/accounting | With current map and valid Posted payable, zero-step submit returns Posted; the joined GL path writes Dr AP/Cr purchase adjustment, one committed source/allocation, and AP open decreases. | I | PASS, real HTTP/SQL; 2026-12-17 manual SQL on both committed sources confirmed exactly two GL lines: Dr 2141 25.0000, Cr 5101 25.0000; durable automated line assertion remains pending 003e3c. |
+| FI-AP-CREDIT-031 | Normal/conflict/rollback | One-step SYS flow returns Pending without ledger effect; withdraw cancels to Draft; resubmit and final approval with missing map returns 422 and keeps SYS Pending plus all ledgers unchanged; configure map and approve same round/version to post once. | I | PASS, real HTTP/SQL |
+| FI-AP-CREDIT-032 | Boundary/relation/permission/state | Empty or over 1000 lines, duplicate payable, amount precision, later posting date, inactive supplier and changed base currency are refused at Draft/submit/final read; four-decimal and 1000 valid lines accepted. Anonymous 401, no SUBMIT 403, cross-company 404, stale version 409, Posted resubmit 422. | U/I | Draft and pure-rule coverage PASS; final-read race and submit rights matrix pending 003e3c |
+| FI-AP-CREDIT-033 | Duplicate/conflict | Two credits race for one open payable, replay of identical or changed claim, journal/source unique keys and locked reread permit only one committed reduction. | I | Pending 003e3c |
+| FI-AP-CREDIT-034 | Error/immutability | Injected source/allocation/audit failure rolls back SYS, FI, GL and AP; direct UPDATE/DELETE of committed source/allocation fails; unexpected 500 includes traceId. | I | Pending 003e3c |
+| FI-AP-CREDIT-035 | File/E2E | No import, attachment or UI is introduced by this backend slice; file and visual E2E cases are inapplicable. | — | N/A |
+| FI-AP-CREDIT-036 | Relation/currency | A Posted payable whose document currency is USD but base currency is TWD is rejected by a TWD purchase credit before Draft save; committed AP and GL remain unchanged. | I | PASS, fresh single-node Debug build then real HTTP/SQL `FI_AP_CREDIT_018` and credit class 18/18 on 2026-12-17; no Draft, AP or GL change |
+
+WU-FI-003e3c checkpoint (2026-12-17T23:46:08+08:00): the SQL memory gate passed once (12.466/12.472/12.212 GiB); Debug solution build had zero warnings/errors; existing purchase-credit HTTP/SQL class passed 21/21. The first-phase sprint rule in MASTER_PROMPT §14 pauses new automated tests. FI-AP-CREDIT-033 concurrent credit claims/replay and FI-AP-CREDIT-034 injected source/allocation/audit faults therefore remain open; the manual immutable-evidence and exact-line checks above are evidence only for their stated rows, not a substitute for those scenarios.
+
+WU-FI-003e3c checkpoint (2026-12-17T23:53:51+08:00): the SQL memory gate passed once (12.618/12.609/12.597 GiB). On `myerp_test`, rollback-only inserts against an existing committed source proved a cross-company allocation FK rejection (547) and a duplicate source/payable rejection (2601); the source still has exactly one allocation. These checks do not exercise HTTP replay, concurrent approvals or injected source/allocation/audit failures. No new automated test was added under the first-phase rule, and 003e3c remains in progress.
+
+WU-FI-003e3c checkpoint (2026-12-18T00:02:44+08:00): the single SQL memory gate passed (12.808/12.797/12.798 GiB). In rollback-only transactions against committed source 1, replay of its company/document key failed on `ux_ap_purchase_credit_source_company_id_document_id` with SQL 2601; a temporary same-company draft with the committed journal ID failed on `ux_ap_purchase_credit_source_company_id_gl_journal_id` with SQL 2601. Source count remained 1 before and after each probe; the temporary draft count after rollback was 0. Debug solution build passed with zero warnings/errors. This is database uniqueness evidence for FI-AP-CREDIT-023/033, not an HTTP replay, concurrency or fault-injection acceptance result. The remaining FI-AP-CREDIT-033/034 cases stay open; no automated tests were added under the first-phase rule.
+
+> WU-FI-003e3c checkpoint (2026-12-18T00:11:00+08:00): the single SQL memory gate passed (12.734/12.733/12.722 GiB). Existing `FI_AP_CREDIT_030` authorized HTTP/SQL passed 1/1 and Debug solution build finished with zero warnings/errors. Code review confirmed supplier then ascending payable application locks in the SYS transaction, locked-balance reread, and GL/source/allocation/AP/status writes before commit. This is baseline evidence, not replay, two-credit concurrency or injected-fault acceptance. For FI-AP-CREDIT-033, submit two separate 75.0000 credits simultaneously against one 100.0000 Posted payable using authorized clients; require exactly one Posted, one rejected, one source/allocation/journal and 25.0000 open balance. Replay the winning submit with its original and current versions; require no second ledger effect. For FI-AP-CREDIT-034, inject SQL errors separately at source, allocation and audit insert; after each failed HTTP submit/final approval compare SYS instance, credit status/version, FI evidence, GL journal/lines, AP open amount and audit rows to pre-call snapshots. Remove every injection object and retry the document. These cases remain open until real HTTP/SQL evidence is recorded. No automated tests were added under the first-phase rule.
+
+> WU-FI-003e3c checkpoint (2026-12-18T00:21:32+08:00): the one SQL memory gate passed (12.256/12.249/12.266 GiB). Existing `FI_AP_CREDIT_030` and `FI_AP_CREDIT_031` were run separately and each passed 1/1; the initial combined filter selected zero tests and supplies no evidence. Debug solution build completed with zero warnings/errors. `031` confirms missing-map final approval leaves the payable and source unchanged and the same pending decision can post after configuration. It does not exercise failures after GL/source/allocation writes. FI-AP-CREDIT-033 and 034 remain open exactly as specified above; no new automated tests were added under the first-phase rule.
+
+> WU-FI-003e3c checkpoint (2026-12-18T00:30:59+08:00): the single SQL memory gate passed (12.649/12.652/12.653 GiB), and a single-node Debug solution build completed with zero warnings/errors. Code inspection located the replay boundary in `PurchaseCreditSubmissionService.RunAsync`: a current-company, live-document SQL update lock precedes the version and Draft/Rejected status checks; EF company and soft-delete filters apply to the tracked read. The final posting path still locks supplier then ascending payable IDs and rereads balances. This is static review only. No two-credit HTTP race, HTTP replay, or injected source/allocation/audit failure was executed this round; FI-AP-CREDIT-033/034 remain pending. No automated test was added under the first-phase rule.
+
+> WU-FI-003e3c checkpoint (2026-12-18T00:43:31+08:00): the SQL memory gate passed once (12.822/12.816/12.809 GiB). Against the Development API and `myerp` SQL database, two authorized clients submitted separate 1575.0000 Draft credits (document IDs 1/2) concurrently against the same Posted payable 4 with 2100.0000 open. One returned 200 Posted (document 2), the other 422 `TARGET_INVALID` because the locked current open balance was insufficient. SQL showed document 1 Draft v1, document 2 Posted v4, payable open 525.0000, one source (journal 119), one allocation and two journal lines (Dr 2101/Cr 5111, 1575.0000 each). Replaying document 2 with original v1 returned 409; replay with current v4 returned 422 `INVALID_STATUS`; SQL reread showed the same statuses, balance and row counts. This is an equivalent amount race for FI-AP-CREDIT-033, not the illustrative 100/75 fixture. FI-AP-CREDIT-034 source/allocation/audit fault injection and before/after snapshots remain pending. No automated test was added under the first-phase rule.
+
+> WU-FI-003e3c completion (2026-12-18T04:19:47+08:00): the single SQL memory gate passed (12.322/12.320/12.320 GiB). FI-AP-CREDIT-034 used the authorized Development HTTP API and three new Draft credits (IDs 3/4/5, each 25.0000 against payable 5). A targeted, temporary SQL AFTER INSERT trigger threw 51997 at the credit source, allocation and Posted document audit row respectively. Each failed submit returned 500; SHA-256 hashes of ordered, full-row JSON for company 1 in `sys_approval_instance`, `sys_approval_instance_step`, `ap_purchase_credit_doc`, `ap_purchase_credit_doc_line`, `ap_purchase_credit_source`, `ap_purchase_credit_allocation`, `gl_journal`, `gl_journal_line`, `ap_posted_payable` and `sys_audit_log` matched exactly before and after its call. Every trigger was removed in `finally`; no probe trigger remained. Retrying each same document and version returned 200 Posted, with one source, one allocation, two GL lines (Dr 2101/Cr 5111 at 25.0000 each), Approved SYS instance and one Posted document audit row per credit. Payable 5 moved from 1050.0000 to 975.0000 in three 25.0000 steps. The Debug solution build passed with zero warnings/errors and frontend production build passed. FI-AP-CREDIT-033 evidence is in the preceding checkpoint; 033/034 and WU-FI-003e3c are complete. The first-phase sprint rule paused new automated tests.
+
+WU-BI-001a16 source-capture scenarios for REQ_F4116.19.3 and BR-FI-124/129–132 (first-phase §14 pauses new automated tests; all I/E rows remain TODO):
+
+| ID | Category | Scenario and expected evidence | Level | Status |
+|---|---|---|---|---|
+| FI-RPT-SQL-016 | Normal | Posted collection and payment sharing a numeric source ID yield two ordered lines, opposite signed amounts and full-set totals; labels remain saved after MD rename. | I | TODO |
+| FI-RPT-SQL-017 | Boundary | Empty set returns zero; inclusive leap/day/year boundaries, 366 versus 367 days, 10,000 versus 10,001 rows, four-decimal amount and overflow are explicit. | I | TODO |
+| FI-RPT-SQL-018 | Duplicate/conflict | Replayed Posted source adds no row; duplicate GL key or journal rejects all; concurrent backdated post appears only in a fresh Snapshot. | I | TODO |
+| FI-RPT-SQL-019 | Partial result | One valid source beside a missing label, document, key, journal or mapped line rejects the entire capture with the bad source ID; all invalid also rejects. | I | TODO |
+| FI-RPT-SQL-020 | Permission | Missing FI grant, cross-company actor and narrower data scope return 403; a kind filter cannot hide broken evidence in the other kind. | I | TODO |
+| FI-RPT-SQL-021 | State | Draft, Pending, Rejected and Approved documents are absent; Posted without source returns 422; historical Posted label remains visible after MD inactivation. | I | TODO |
+| FI-RPT-SQL-022 | Relation | Later MD category/account inactivation does not alter saved label or GL account; wrong document, mapped account or mapping version returns 422. | I | TODO |
+| FI-RPT-SQL-023 | Error | Invalid date/kind 400, missing currency or evidence 422, SQL failure/timeout propagates; 409 expiry and UI 500 traceId belong to the later manifest/page unit. | I,E | TODO |
+| FI-RPT-SQL-024 | File | N/A: this DTO source has no file operation. Frozen export and file limits belong to the later manifest/export unit. | E | N/A |
+
+Existing `OtherIncomeExpenseRulesTests` cover the pure U layer. No new I/E test or assertion was added under the first-phase rule.

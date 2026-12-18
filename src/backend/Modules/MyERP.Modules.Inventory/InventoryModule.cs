@@ -19,10 +19,19 @@ public sealed class InventoryModule : IErpModule
     public void AddServices(IServiceCollection services, IConfiguration configuration)
     {
         services.AddSingleton<IPermissionDefinitionProvider, InventoryPermissions>();
+        // Demo number rules for INV.TRANSFER / STOCKTAKE / ASSEMBLY / DISASSEMBLY / OTHER_RECEIPT / OTHER_ISSUE,
+        // written by the SYS seeder (ADR-135, ADR-238).
+        services.AddSingleton<MyERP.Shared.Infrastructure.Seeding.ISeedNumberRuleProvider,
+            Infrastructure.Seeding.InventoryNumberRuleSeeds>();
         services.AddSingleton<IModuleDbModel, InventoryReferenceDbModel>();
         services.AddSingleton<IModuleDbModel, StockMovementDbModel>();
+        services.AddSingleton<IModuleDbModel, InventoryReportManifestDbModel>();
+        services.AddScoped<InventoryMovementManifestSource>();
+        services.AddScoped<IInventoryFlowReportSource, InventoryFlowReportService>();
         services.AddSingleton<IModuleDbModel, SafetyStockDbModel>();
         services.AddScoped<SafetyStockService>();
+        services.AddSingleton<IModuleDbModel, InventoryLowStockManifestDbModel>();
+        services.AddScoped<IInventoryLowStockSource, InventoryLowStockSource>();
         services.AddSingleton<IModuleDbModel, StockTrackingDbModel>();
         services.AddScoped<InventoryReferenceService>();
         services.AddScoped<IItemUsage>(sp => sp.GetRequiredService<InventoryReferenceService>());
@@ -33,6 +42,7 @@ public sealed class InventoryModule : IErpModule
         services.AddScoped<IStockBalanceQuery, StockBalanceQuery>();
         services.AddScoped<IInventoryValuationQuery, InventoryValuationQuery>();
         services.AddScoped<IStockTrackingAvailabilityQuery, StockTrackingAvailabilityQuery>();
+        services.AddScoped<IPurchaseInboundEvidenceQuery, PurchaseInboundEvidenceQuery>();
         services.AddScoped<AssemblyCostSnapshot>();
         services.AddScoped<StockQueryService>();
         services.AddScoped<StockFlowReportService>();

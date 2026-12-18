@@ -212,3 +212,24 @@ Checked without findings: the save toast only after a real 201/200 and a replay 
 ### Conclusion
 
 P1: 0, P2: 0 open (two found and fixed). P3 items in backlog WU-SD-RET-UX-P3.
+
+## Module round WU-SD-QA (2026-12-18T20:58:00+08:00, phase 1 sprint scope)
+
+### Scope and evidence
+
+- Phase 1 sprint rule (MASTER_PROMPT §14 sprint box point 8, backlog 2026-12-17 narrowing): the 700 existing screenshots in `tests/qa/SD/screenshots/` and the group reports above are reused, not re-captured or re-reviewed. Interfaces 2.1–2.9 and 2.11–2.17 already have reviewed screenshots.
+- The only interface without screenshots was **2.10 Select Client** (the shared select dialog opened by "Choose customer" on 2.2 and 2.5). The existing spec `sales-document-options.spec.ts` now also captures it (no new assertions): `2.10-normal-{light,dark}-en.png` in SD-DOCOPT-UI-101 (quotation create) and `2.10-error-{light,dark}-en.png` in SD-DOCOPT-UI-103 (order create, customers endpoint 500 with trace `trace-client-500`, marked as an intended 5xx). Spec run 3/3; the 10 existing `2.2-docopt-*` / `2.5-docopt-*` images it rewrote were restored. `ui-spec.md` gains `REQ_IO_A2.10.1–3`.
+- Real API E2E 80/80 and the README default-port smoke 1/1 passed at 2026-12-18T20:52 (WU-INV-018 retry, covering the sales, finance, purchase, manager and viewer accounts). SD product code has not changed since, so they are not re-run (ADR-278).
+- DocGen (isolated, no DB, `.tools/docgen-sdqa`): 56 Error, 627 Warning; every Error is in `FI/ui-spec.md` or `BI/ui-spec.md` (undefined interfaces 6.34 / 7.18 / 7.19 / 7.22, reserved-name conflicts, range-style REQ_F references). SD has 0 Error and no warning on 2.10.
+
+### Findings
+
+| # | Screenshot | Checklist | Finding | Severity | Handling |
+|---|---|---|---|---|---|
+| 1 | 2.10-normal-* / 2.10-error-* | A / B2 / C2 / E1 | Description says only active, approved customers are listed; OK disabled until a row is chosen; 500 shows the localized error, trace ID and a separate "Options could not be loaded" table text; dark mode readable. No problem. | — | — |
+| 2 | 2.10-error-* (2.5 form behind the dialog) | E3 | On Sales Order Create the line-1 "Discount %" input sits lower than its label (the row is aligned to the taller tax-rate cell with its hint), the tax hint and "An order needs at least one line." use a smaller font than on 2.2, and "Save draft" stretches to half the page width. | P3 | WU-SD-ORDER-FORM-LAYOUT-P3 (phase 2) |
+| 3 | 2.10-* (full-page capture) | — | The modal backdrop covers only the first 720 px of the full-page image; this is the fixed overlay in a full-page screenshot, not a UI defect. | — | — |
+
+### Not done and conclusion
+
+The three-role page-by-page walk-through of all 17 interfaces is not claimed; per ADR-278 phase 1 role coverage counts the existing mock E2E no-permission / read-only cases and the real API run with the sales, manager and viewer accounts, and the full walk-through moves to phase 2. P1: 0, P2: 0. The SD tag waits for DocGen 0 Error (WU-DOC-P1-SRS, order 9) and is created together with the INV and PUR tags (ADR-278); WU-SD-001 stays BLOCKED as recorded.

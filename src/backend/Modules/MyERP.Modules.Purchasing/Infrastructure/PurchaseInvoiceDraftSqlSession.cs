@@ -1,8 +1,10 @@
 using System.Data;
+using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Storage;
 using MyERP.Modules.Purchasing.Application;
 using MyERP.Modules.Purchasing.Domain;
+using MyERP.Shared.Errors;
 using MyERP.Shared.Infrastructure.Persistence;
 
 namespace MyERP.Modules.Purchasing.Infrastructure;
@@ -18,6 +20,8 @@ public sealed class PurchaseInvoiceDraftSqlSession(
     private bool read;
     private bool prepared;
     private bool saved;
+
+    public static bool IsDraftLockUnavailable(int sqlError) => sqlError == 51001;
 
     public static string LockResource(long companyId, long supplierId)
     {
@@ -41,6 +45,14 @@ public sealed class PurchaseInvoiceDraftSqlSession(
                 IF @result < 0 THROW 51001, 'Purchase invoice draft lock unavailable.', 1;
                 """, cancellationToken);
         }
+        catch (SqlException error) when (IsDraftLockUnavailable(error.Number))
+        {
+            await transaction.RollbackAsync(CancellationToken.None);
+            await transaction.DisposeAsync();
+            transaction = null;
+            throw new ConflictException("PUR.INVOICE.DRAFT_LOCK_UNAVAILABLE",
+                "Purchase invoice draft lock is unavailable; retry the save.");
+        }
         catch
         {
             await transaction.RollbackAsync(CancellationToken.None);
@@ -55,7 +67,11 @@ public sealed class PurchaseInvoiceDraftSqlSession(
         RequireTransaction();
         if (read) throw new InvalidOperationException("Draft sources already read.");
         var state = await lockedReader(cancellationToken);
-        if (state.Order.CompanyId != companyId || state.Order.SupplierId != supplierId)
+        // The source reader uses an empty identity for a missing order. Let the
+        // coordinator classify a missing EDIT target as 404 before source validation.
+        // CREATE still reaches the source identity guard and returns 422.
+        if (state.Order.PurchaseOrderId != 0 &&
+            (state.Order.CompanyId != companyId || state.Order.SupplierId != supplierId))
             throw new InvalidOperationException("Locked draft source has a different scope.");
         read = true;
         return state;

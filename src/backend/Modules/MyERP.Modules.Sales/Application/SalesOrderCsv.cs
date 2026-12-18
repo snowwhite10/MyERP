@@ -1,5 +1,6 @@
 using System.Globalization;
 using MyERP.Shared.Errors;
+using MyERP.Shared.Export;
 
 namespace MyERP.Modules.Sales.Application;
 
@@ -91,13 +92,7 @@ public static class SalesOrderCsv
     }
 
     /// <summary>RFC 4180 quoting plus a leading apostrophe on text that a spreadsheet would run as a formula.</summary>
-    public static string Cell(string? value)
-    {
-        if (string.IsNullOrEmpty(value)) return "";
-        var first = value.AsSpan().TrimStart(' ');
-        if (!first.IsEmpty && "=+-@\t\r".Contains(first[0])) value = "'" + value;
-        return value.ContainsAny([',', '"', '\r', '\n']) ? "\"" + value.Replace("\"", "\"\"") + "\"" : value;
-    }
+    public static string Cell(string? value) => CsvExportWriter.Cell(value);
 
     private static string Number(decimal value) => value.ToString(CultureInfo.InvariantCulture);
 }

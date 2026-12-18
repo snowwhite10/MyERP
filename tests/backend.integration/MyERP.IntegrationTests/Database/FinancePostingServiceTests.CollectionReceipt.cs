@@ -132,6 +132,12 @@ public sealed partial class FinancePostingServiceTests
         return (receipts, journals, lines, receivables);
     }
 
+    private async Task<int> CashLineCountAsync(long companyId, CancellationToken token)
+    {
+        await using var db = database.CreateRawContext();
+        return await db.Database.SqlQuery<int>($"SELECT COUNT(*) AS [Value] FROM dbo.fi_cash_book_line WHERE company_id={companyId}").SingleAsync(token);
+    }
+
     private static void AssertCollectionRejected(CollectionReceiptPostingResult result, int status, string code)
     {
         Assert.Equal((CollectionPostingOutcomeKind.Rejected, false, status, code),
@@ -142,7 +148,7 @@ public sealed partial class FinancePostingServiceTests
     [Fact]
     public async Task CollectionReceiptPostsBankDebitClearingCreditAndFullUnappliedOnlyWhenTheCallerCommits()
     {
-        // FI-COLL-POST-001（FI-AR-COLL-002、BR-FI-033／034：借銀行／貸暫收、未核銷＝金額、應收不變）＋呼叫者回滾不留列
+        // FI-COLL-POST-001 / FI-CASH-024 / FI-AR-COLL-002 / BR-FI-033–034: cash debit, unapplied credit and fund identity share commit/rollback.
         var token = TestContext.Current.CancellationToken;
         var companyId = NewCompany();
         var receipts = new FakeCollectionReceipts();
@@ -154,6 +160,8 @@ public sealed partial class FinancePostingServiceTests
         Assert.Equal((CollectionPostingOutcomeKind.Posted, true, 200),
             (rolledBack.Kind, rolledBack.Changed, rolledBack.HttpStatus));
         Assert.Equal((0, 0, 0, 0), await CollectionCountsAsync(companyId, token));
+        await using (var check = database.CreateRawContext())
+            Assert.Equal(0, await check.Database.SqlQuery<int>($"SELECT COUNT(*) AS [Value] FROM dbo.fi_cash_book_line WHERE company_id={companyId}").SingleAsync(token));
         Assert.Equal(0, await CreditKeysAsync(companyId, token));
 
         var posted = await PostCollectionAsync(provider, CollectionCommand(companyId, 1001), commit: true, token);
@@ -186,12 +194,17 @@ public sealed partial class FinancePostingServiceTests
         var journal = await db.Set<GlJournal>().AsNoTracking().SingleAsync(token);
         Assert.Equal(("TWD", 12_345.6789m, 12_345.6789m, BusinessDate),
             (journal.BaseCurrency, journal.TotalDebit, journal.TotalCredit, journal.BusinessDate));
+        var cash = await db.Set<FiCashBookLine>().AsNoTracking().SingleAsync(token);
+        Assert.Equal((setup.BankId, setup.BankLedgerId, journal.Id, lines[0].Id, key.Id,
+                BusinessDate, journal.CreatedAt, 12_345.6789m, 0m, "TWD"),
+            (cash.FundAccountId, cash.GlAccountId, cash.JournalId, cash.JournalLineId, cash.SourceKeyId,
+                cash.BusinessDate, cash.PostedAt, cash.Debit, cash.Credit, cash.BaseCurrency));
     }
 
     [Fact]
     public async Task SameCollectionClaimReplaysUnchangedWhileAnotherFingerprintVersionOrCustomerConflicts()
     {
-        // FI-COLL-POST-002（FI-AR-COLL-009、BR-FI-038：同指紋重放 changed=false、零新增列、不再讀單據；其他主張 409）
+        // FI-COLL-POST-002 / FI-CASH-024 / FI-AR-COLL-009 / BR-FI-038: identical replay adds no cash leg; changed claims return 409.
         var token = TestContext.Current.CancellationToken;
         var companyId = NewCompany();
         var receipts = new FakeCollectionReceipts();
@@ -218,12 +231,13 @@ public sealed partial class FinancePostingServiceTests
             409, CollectionPostingErrors.SourceConflict);
         Assert.Equal(reads, receipts.Reads);
         Assert.Equal((1, 1, 2, 0), await CollectionCountsAsync(companyId, token));
+        Assert.Equal(1, await CashLineCountAsync(companyId, token));
     }
 
     [Fact]
     public async Task UnpostableMismatchedInvalidForeignAndMalformedReceiptsAreRejectedWithoutRows()
     {
-        // FI-COLL-POST-003（FI-AR-COLL-001／005：非 Approved 422、主張不符 409、內容 422、跨公司 404、格式 400）
+        // FI-COLL-POST-003 / FI-CASH-024 / FI-AR-COLL-001,005: rejected states and foreign-company claims add no cash leg.
         var token = TestContext.Current.CancellationToken;
         var companyId = NewCompany();
         var receipts = new FakeCollectionReceipts();
@@ -275,6 +289,7 @@ public sealed partial class FinancePostingServiceTests
         AssertCollectionRejected(await PostCollectionAsync(provider, null!, true, token), 400, CollectionPostingErrors.InvalidInput);
 
         Assert.Equal((0, 0, 0, 0), await CollectionCountsAsync(companyId, token));
+        Assert.Equal(0, await CashLineCountAsync(companyId, token));
     }
 
     [Fact]
@@ -440,11 +455,13 @@ public sealed partial class FinancePostingServiceTests
             await transaction.DisposeAsync();
         }
         Assert.Equal((0, 0, 0, 0), await CollectionCountsAsync(companyId, token));
+        Assert.Equal(0, await CashLineCountAsync(companyId, token));
         Assert.Equal(0, await CreditKeysAsync(companyId, token));
 
         Assert.Equal(CollectionPostingOutcomeKind.Posted,
             (await PostCollectionAsync(provider, CollectionCommand(companyId, 1050), true, token)).Kind);
         Assert.Equal((1, 1, 2, 0), await CollectionCountsAsync(companyId, token));
+        Assert.Equal(1, await CashLineCountAsync(companyId, token));
     }
 
     [Fact]

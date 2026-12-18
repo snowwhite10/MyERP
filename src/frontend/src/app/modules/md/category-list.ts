@@ -63,9 +63,11 @@ import { CATEGORY_PAGE, MasterCategory } from './master-category.service';
             <td>
               <button nz-button nzType="link" *erpHasPermission="perm('EDIT')"
                 [attr.data-testid]="'md-category-edit-' + row.code" (click)="openEdit(row)">{{ 'common.action.edit' | translate }}</button>
+              @if (config.allowDelete !== false) {
               <button nz-button nzType="link" nzDanger *erpHasPermission="perm('DELETE')"
                 [attr.data-testid]="'md-category-delete-' + row.code" [disabled]="busyId() !== null"
                 (click)="confirmDelete(row)">{{ 'common.action.delete' | translate }}</button>
+              }
             </td>
           </tr>
         }</tbody>
@@ -104,7 +106,7 @@ import { CATEGORY_PAGE, MasterCategory } from './master-category.service';
 })
 export class CategoryList {
   readonly pageSizeOptions = [...PAGE_SIZE_OPTIONS];
-  private readonly config = inject(CATEGORY_PAGE);
+  readonly config = inject(CATEGORY_PAGE);
   private readonly api = inject(this.config.api);
   private readonly company = inject(CompanyContextService);
   private readonly dialogs = inject(ErpDialogService);

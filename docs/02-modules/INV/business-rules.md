@@ -1,5 +1,11 @@
 # INV 業務規則
 
+## WU-BI-003a4 low-stock KPI owner
+
+- BR-INV-069: INV captures all live positive item/warehouse thresholds and their Posted stock movements through an inclusive as-of business date in one SQL Snapshot. Thresholds are the values committed at capture; the editable threshold table cannot prove a historical threshold at the as-of date (ADR-246). Signed movement quantity is summed across locations; a threshold with no movements has zero on-hand. Equality is not low. A missing or soft-deleted threshold is excluded. Each key counts once regardless of movement count.
+- BR-INV-070: The complete fixed set is saved before the manifest ID is returned. A later backdated Posted movement or threshold edit only affects a new capture. Capture is limited to 100,000 threshold and 100,000 relevant movement rows; excess reports `INV.LOW_STOCK.SOURCE_LIMIT`, not zero.
+- BR-INV-071: Capture and read require current company `INV.SAFETY_STOCK.VIEW` and company-wide effective scope. Narrower scopes fail closed because INV threshold and movement rows do not hold branch/owner attribution. Read rechecks actor, role/scope digest, as-of, warehouse filter, expiry, JSON SHA and calculated counts; invalid binding is 409 and corrupt evidence is named incomplete. No business row is changed by read.
+
 ## WU-INV-020d Posted 異動與沖回 reader 設計
 
 - BR-INV-063：來源只能是 INV 同公司已提交 `inv_stock_movement`，以物料、倉庫與含頭尾業務日期篩選。異動 ID 只是排序／來源識別，不能充當提交高水位；交易內已分配 ID 可能晚於較大 ID 提交。不得用即時結存、暫估估值或 `posted_at` 單獨重建跨請求集合。完整的零行快照才可表示 0。
@@ -121,3 +127,9 @@
 ## SD 銷退入庫（WU-SD-008a3；ADR-188）
 
 - BR-INV-070：`SALES_RETURN` 只經 `IExternalInventoryPostingService.PostSalesReturnInboundAsync` 在呼叫端交易內過帳，方向固定 In，呼叫端不得傳成本。INV 先按物料 ID 升冪取估值鎖，再讀原出庫：不存在或屬他公司 `INV.SALES_RETURN.ORIGINAL_NOT_FOUND`、非 `SALES_OUTBOUND` 出庫 `ORIGINAL_NOT_ISSUE`、物料不同 `ITEM_MISMATCH`、同一原出庫的本次合計超過原數量 `QUANTITY_EXCEEDED`（皆 422，帶 `lineNo`／`lineNos`，零寫入）。單位成本＝原出庫之前（(posted_at,id) 嚴格先於）移動平均池的 `ROUND(價值/數量,6)`；池未定價或為空時為 null，入庫按一般未定價規則處理。跨多張銷退的累計可退量由 SD 控制；INV 只檢查單次請求。
+
+## PUR 採購退貨出庫（WU-PUR-007c1；ADR-223）
+
+- BR-INV-071：`PURCHASE_RETURN` 只經 `IExternalInventoryPostingService.PostPurchaseReturnAsync` 在呼叫端交易內過帳，方向固定 Out，呼叫端不得傳成本。INV 先按物料 ID 升冪取估值鎖，再讀原入庫：不存在或屬他公司 `INV.PURCHASE_RETURN.ORIGINAL_NOT_FOUND`、非 `PURCHASE_INBOUND` 已定價入庫 `ORIGINAL_NOT_RECEIPT`、物料不同 `ITEM_MISMATCH`、同一原入庫的本次合計超過原數量 `QUANTITY_EXCEEDED`、批號不在原入庫或同一原入庫同批號（不分大小寫）合計超過原入庫該批量、序號不在原入庫 `TRACKING_NOT_FROM_ORIGINAL`（皆 422，帶 `lineNo`／`lineNos`，零寫入）。倉庫／儲位可與原入庫不同；目前結存、批序號可用量與追蹤完整性按一般出庫規則（`INV.STOCK.INSUFFICIENT`、`INV.LOT.INSUFFICIENT`、`INV.SERIAL.NOT_AVAILABLE`、`INV.TRACKING.REQUIRED`）。出庫異動不帶成本、按移動平均離池（帳本不變式不改）；回傳原入庫保存的單位成本作退貨成本（BR-PUR-030），差額留在平均池，INV 目前無 GL 價差分錄。跨多張退貨的累計可退量由 PUR 控制；INV 只檢查單次請求。
+- BR-INV-072：`IPurchaseInboundEvidenceQuery`（ADR-224）只讀目前公司 `PURCHASE_INBOUND` In 異動並回原單位成本，供 PUR 退貨草稿保存原 movement ID；不鎖定、不寫入，過帳時由 BR-INV-071 重驗。
+- BR-INV-073：INV 不直接寫 SYS 表；調撥、盤點、組裝、拆卸、其他入庫、其他出庫的示範單號規則由 `InventoryNumberRuleSeeds` 經 `ISeedNumberRuleProvider` 宣告，SYS 種子只補缺少的規則（ADR-238）。正式環境仍由管理員在單號規則畫面維護。

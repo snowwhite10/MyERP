@@ -18,18 +18,47 @@ public sealed class PurchasingModule : IErpModule
     public void AddServices(IServiceCollection services, IConfiguration configuration)
     {
         services.AddSingleton<IPermissionDefinitionProvider, PurchasingPermissions>();
+        // Demo number rules for PUR.REQUISITION / RFQ / ORDER / RECEIPT / RETURN, written by the SYS seeder (ADR-135, ADR-232).
+        services.AddSingleton<MyERP.Shared.Infrastructure.Seeding.ISeedNumberRuleProvider,
+            Infrastructure.Seeding.PurchasingNumberRuleSeeds>();
         services.AddScoped<RequisitionCompanyAccess>();
         services.AddScoped<RequisitionQueryService>();
         services.AddScoped<RfqQueryService>();
         services.AddScoped<QuotationQueryService>();
         services.AddScoped<QuotationComparisonService>();
         services.AddScoped<RfqAwardService>();
+        services.AddScoped<RfqConversionService>();
+        services.AddScoped<PurchaseOrderDraftService>();
+        services.AddScoped<PurchaseOrderQueryService>();
+        services.AddScoped<PurchaseOrderOptionService>();
+        services.AddScoped<PurchaseOrderSubmissionService>();
+        services.AddScoped<PurchaseOrderLifecycleService>();
+        services.AddScoped<PurchaseReceiptDraftService>();
+        services.AddScoped<PurchaseReceiptOptionService>();
+        services.AddScoped<PurchaseReferenceNames>();
+        services.AddScoped<PurchaseReturnOptionService>();
+        services.AddScoped<PurchaseInvoiceOptionService>();
+        services.AddScoped<PurchaseReceiptSubmissionService>();
+        services.AddScoped<PurchaseReceiptQueryService>();
+        services.AddScoped<PurchaseReceiptLifecycleService>();
+        services.AddScoped<PurchaseReturnDraftService>();
+        services.AddScoped<PurchaseReturnSubmissionService>();
+        services.AddScoped<PurchaseReturnQueryService>();
+        services.AddScoped<PurchaseReturnPosting>();
         services.AddScoped<QuotationMutationService>();
         services.AddScoped<RfqDraftService>();
         services.AddScoped<RequisitionCreateService>();
         services.AddScoped<RequisitionMutationService>();
         services.AddScoped<RequisitionSubmissionService>();
         services.AddScoped<IApprovalResultHandler, RequisitionApprovalResultHandler>();
+        services.AddScoped<IApprovalResultHandler, PurchaseOrderApprovalResultHandler>();
+        services.AddScoped<PurchaseReceiptPosting>();
+        services.AddScoped<PurchaseReceiptTracking>();
+        // Deferred posting step (ADR-220): INV posting resolves MD services, which must not be built with the SYS workflow.
+        services.AddScoped<IApprovalResultHandler>(sp => new PurchaseReceiptApprovalResultHandler(
+            sp.GetRequiredService<MyErpDbContext>(), sp.GetRequiredService<PurchaseReceiptPosting>));
+        services.AddScoped<IApprovalResultHandler>(sp => new PurchaseReturnApprovalResultHandler(
+            sp.GetRequiredService<MyErpDbContext>(), sp.GetRequiredService<PurchaseReturnPosting>));
         services.AddSingleton<IModuleDbModel, RequisitionDbModel>();
         services.AddSingleton<IModuleDbModel, RfqDbModel>();
         services.AddSingleton<IModuleDbModel, QuotationDbModel>();
@@ -37,9 +66,26 @@ public sealed class PurchasingModule : IErpModule
         services.AddSingleton<IModuleDbModel, PurchaseInvoiceNumberDbModel>();
         services.AddSingleton<IModuleDbModel, PurchaseInvoiceDraftDbModel>();
         services.AddSingleton<IModuleDbModel, PurchaseInvoiceSourceDbModel>();
+        services.AddSingleton<IModuleDbModel, PurchaseReturnDbModel>();
+        services.AddSingleton<IModuleDbModel, PurchaseReportManifestDbModel>();
+        services.AddSingleton<IModuleDbModel, PurchaseInvoiceResolutionDbModel>();
         services.AddScoped<IPurchaseInvoiceDraftSourceReader, PurchaseInvoiceDraftSourceReader>();
+        services.AddScoped<IPurchaseInvoiceExchangeSource, PurchaseInvoiceExchangeSource>();
+        // FI 應付過帳來源埠（WU-PUR-008b3、ADR-207）：FI 在 PUR POST 交易內讀取保存發票。
+        services.AddScoped<MyERP.Modules.Finance.Contracts.IFinancePurchaseInvoiceSource, PurchaseInvoiceFinanceSource>();
         services.AddScoped<IPurchaseInvoiceDraftSessionFactory, PurchaseInvoiceDraftSessionFactory>();
         services.AddScoped<PurchaseInvoiceDraftSaveService>();
+        services.AddScoped<PurchaseInvoiceDraftMutationService>();
+        services.AddScoped<PurchaseInvoiceMatchService>();
+        services.AddScoped<PurchaseInvoiceResolveService>();
+        services.AddScoped<PurchaseInvoicePostService>();
+        services.AddScoped<PurchaseInvoiceQueryService>();
+        // WU-BI-002a1/a2 (ADR-240/241): owner report sources; BI reads PUR only through this Contracts interface.
+        services.AddScoped<PurchaseOrderTrackingReportService>();
+        services.AddScoped<PurchaseTrackingManifestStore>();
+        services.AddScoped<PurchaseMovementManifestStore>();
+        services.AddScoped<PurchaseMovementReportService>();
+        services.AddScoped<IPurchaseReportSource, PurchaseReportSource>();
     }
 }
 
@@ -62,6 +108,34 @@ public sealed class PurchasingPermissions : IPermissionDefinitionProvider
     public const string QuotationQuote = "PUR.QUOTATION.QUOTE";
     public const string RfqCompare = "PUR.RFQ.COMPARE";
     public const string RfqAward = "PUR.RFQ.AWARD";
+    public const string RfqConvert = "PUR.RFQ.CONVERT";
+    public const string OrderCreate = "PUR.ORDER.CREATE";
+    public const string OrderView = "PUR.ORDER.VIEW";
+    public const string OrderExport = "PUR.ORDER.EXPORT";
+    public const string OrderEdit = "PUR.ORDER.EDIT";
+    public const string OrderSubmit = "PUR.ORDER.SUBMIT";
+    public const string OrderDelete = "PUR.ORDER.DELETE";
+    public const string OrderCancel = "PUR.ORDER.CANCEL";
+    public const string ReceiptCreate = "PUR.RECEIPT.CREATE";
+    public const string ReceiptEdit = "PUR.RECEIPT.EDIT";
+    public const string ReceiptView = "PUR.RECEIPT.VIEW";
+    public const string ReceiptSubmit = "PUR.RECEIPT.SUBMIT";
+    public const string ReceiptDelete = "PUR.RECEIPT.DELETE";
+    public const string ReceiptExport = "PUR.RECEIPT.EXPORT";
+    public const string ReturnView = "PUR.RETURN.VIEW";
+    public const string ReturnCreate = "PUR.RETURN.CREATE";
+    public const string ReturnEdit = "PUR.RETURN.EDIT";
+    public const string ReturnDelete = "PUR.RETURN.DELETE";
+    public const string ReturnSubmit = "PUR.RETURN.SUBMIT";
+    public const string ReturnExport = "PUR.RETURN.EXPORT";
+    public const string InvoiceCreate = "PUR.INVOICE.CREATE";
+    public const string InvoiceEdit = "PUR.INVOICE.EDIT";
+    public const string InvoiceMatch = "PUR.INVOICE.MATCH";
+    public const string InvoiceResolve = "PUR.INVOICE.RESOLVE";
+    public const string InvoicePost = "PUR.INVOICE.POST";
+    public const string InvoiceView = "PUR.INVOICE.VIEW";
+    public const string InvoiceExport = "PUR.INVOICE.EXPORT";
+    public const string ReportView = "PUR.REPORT.VIEW";
 
     public IReadOnlyList<PermissionDefinition> Permissions { get; } =
     [
@@ -82,5 +156,33 @@ public sealed class PurchasingPermissions : IPermissionDefinitionProvider
         new(QuotationQuote, PurchasingModuleContracts.ModuleCode),
         new(RfqCompare, PurchasingModuleContracts.ModuleCode),
         new(RfqAward, PurchasingModuleContracts.ModuleCode),
+        new(RfqConvert, PurchasingModuleContracts.ModuleCode),
+        new(OrderCreate, PurchasingModuleContracts.ModuleCode),
+        new(OrderView, PurchasingModuleContracts.ModuleCode),
+        new(OrderExport, PurchasingModuleContracts.ModuleCode),
+        new(OrderEdit, PurchasingModuleContracts.ModuleCode),
+        new(OrderSubmit, PurchasingModuleContracts.ModuleCode),
+        new(OrderDelete, PurchasingModuleContracts.ModuleCode),
+        new(OrderCancel, PurchasingModuleContracts.ModuleCode),
+        new(ReceiptCreate, PurchasingModuleContracts.ModuleCode),
+        new(ReceiptEdit, PurchasingModuleContracts.ModuleCode),
+        new(ReceiptView, PurchasingModuleContracts.ModuleCode),
+        new(ReceiptSubmit, PurchasingModuleContracts.ModuleCode),
+        new(ReceiptDelete, PurchasingModuleContracts.ModuleCode),
+        new(ReceiptExport, PurchasingModuleContracts.ModuleCode),
+        new(ReturnView, PurchasingModuleContracts.ModuleCode),
+        new(ReturnCreate, PurchasingModuleContracts.ModuleCode),
+        new(ReturnEdit, PurchasingModuleContracts.ModuleCode),
+        new(ReturnDelete, PurchasingModuleContracts.ModuleCode),
+        new(ReturnSubmit, PurchasingModuleContracts.ModuleCode),
+        new(ReturnExport, PurchasingModuleContracts.ModuleCode),
+        new(InvoiceCreate, PurchasingModuleContracts.ModuleCode),
+        new(InvoiceEdit, PurchasingModuleContracts.ModuleCode),
+        new(InvoiceMatch, PurchasingModuleContracts.ModuleCode),
+        new(InvoiceResolve, PurchasingModuleContracts.ModuleCode),
+        new(InvoicePost, PurchasingModuleContracts.ModuleCode),
+        new(InvoiceView, PurchasingModuleContracts.ModuleCode),
+        new(InvoiceExport, PurchasingModuleContracts.ModuleCode),
+        new(ReportView, PurchasingModuleContracts.ModuleCode),
     ];
 }

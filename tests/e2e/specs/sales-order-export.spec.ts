@@ -123,39 +123,41 @@ test('SD-ORDER-EXPORT-UI-006 blocks a second export while one is running', async
   expect(exports).toHaveLength(1);
 });
 
-test('SD-ORDER-EXPORT-UI-007 shows translated 400, 403, 422 and 500 failures', async ({ page, pageErrors }) => {
-  let status = 422;
-  await mockOrders(page, route => {
-    const body = status === 422 ? { errorCode: 'SAL.ORDER.EXPORT_LIMIT' } : status === 403 ? { errorCode: 'COMMON.PERMISSION.DENIED' } :
-      status === 400 ? { errorCode: 'COMMON.REQUEST.VALIDATION_FAILED', errors: { to: ['To must be on or after From.'] } } :
-        { traceId: 'trace-export-500' };
-    return route.fulfill({ status, contentType: 'application/problem+json', body: JSON.stringify(body) });
-  });
-  pageErrors.allowApi5xx(/\/api\/v1\/sal\/orders\/export/, 500);
-  pageErrors.allow(/Failed to load resource: the server responded with a status of (400|403|422|500)/);
-  await page.goto('/sal/orders');
-  const error = page.getByTestId('sd-order-export-error');
-  const cases: [number, Record<string, string>][] = [
-    [422, { 'zh-Hant': '超過 10,000 行', en: 'exceeds 10,000 order lines', 'zh-Hans': '超过 10,000 行' }],
-    [403, { 'zh-Hant': '沒有匯出銷售訂單的權限', en: 'permission to export', 'zh-Hans': '没有导出销售订单的权限' }],
-    [400, { 'zh-Hant': '匯出條件無效', en: 'filters are invalid', 'zh-Hans': '导出条件无效' }],
-    [500, { 'zh-Hant': '匯出失敗', en: 'The export failed', 'zh-Hans': '导出失败' }],
-  ];
-  for (const [code, texts] of cases) {
-    status = code;
+const exportErrorCases = [
+  { status: 422, texts: { 'zh-Hant': '超過 10,000 行', en: 'exceeds 10,000 order lines', 'zh-Hans': '超过 10,000 行' } },
+  { status: 403, texts: { 'zh-Hant': '沒有匯出銷售訂單的權限', en: 'permission to export', 'zh-Hans': '没有导出销售订单的权限' } },
+  { status: 400, texts: { 'zh-Hant': '匯出條件無效', en: 'filters are invalid', 'zh-Hans': '导出条件无效' } },
+  { status: 500, texts: { 'zh-Hant': '匯出失敗', en: 'The export failed', 'zh-Hans': '导出失败' } },
+] as const;
+
+for (const { status, texts } of exportErrorCases) {
+  test(`SD-ORDER-EXPORT-UI-007 shows translated ${status} failure`, async ({ page, pageErrors }) => {
+    let downloads = 0;
+    page.on('download', () => ++downloads);
+    await mockOrders(page, route => {
+      const body = status === 422 ? { errorCode: 'SAL.ORDER.EXPORT_LIMIT' } : status === 403 ? { errorCode: 'COMMON.PERMISSION.DENIED' } :
+        status === 400 ? { errorCode: 'COMMON.REQUEST.VALIDATION_FAILED', errors: { to: ['To must be on or after From.'] } } :
+          { traceId: 'trace-export-500' };
+      return route.fulfill({ status, contentType: 'application/problem+json', body: JSON.stringify(body) });
+    });
+    pageErrors.allowApi5xx(/\/api\/v1\/sal\/orders\/export/, 500);
+    pageErrors.allow(/Failed to load resource: the server responded with a status of (400|403|422|500)/);
+    await page.goto('/sal/orders');
+    const error = page.getByTestId('sd-order-export-error');
     for (const language of ['zh-Hant', 'en', 'zh-Hans'] as const) {
       await chooseLanguage(page, language);
       await page.getByTestId('sd-order-export').click();
       await expect(error).toContainText(texts[language]);
       await expect(page.getByTestId('sd-order-export')).toBeEnabled();
     }
-    if (code === 500) await expect(error).toContainText('trace-export-500');
+    if (status === 500) await expect(error).toContainText('trace-export-500');
     else await expect(error).not.toContainText('Trace ID');
-    if (code === 400) await expect(error).toContainText('to: To must be on or after From.');
-    await capture(page, `${code}-light-zh-Hans`);
-    await chooseTheme(page, 'dark'); await capture(page, `${code}-dark-zh-Hans`); await chooseTheme(page, 'light');
-  }
-});
+    if (status === 400) await expect(error).toContainText('to: To must be on or after From.');
+    expect(downloads).toBe(0);
+    await capture(page, `${status}-light-zh-Hans`);
+    await chooseTheme(page, 'dark'); await capture(page, `${status}-dark-zh-Hans`); await chooseTheme(page, 'light');
+  });
+}
 
 test('SD-ORDER-EXPORT-UI-007 reports a stalled export as timed out and allows retry', async ({ page }) => {
   test.setTimeout(45000);

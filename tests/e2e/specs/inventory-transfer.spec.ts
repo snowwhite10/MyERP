@@ -1,4 +1,6 @@
-import { readFile } from 'node:fs/promises';
+import { mkdir, readFile } from 'node:fs/promises';
+import { resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import type { Page } from '@playwright/test';
 import { mockInventoryOptions, pickInventoryOption } from '../support/inventory-selection';
 import { E2E_AUTHORIZATION, chooseLanguage, chooseTheme, expect, test } from '../support/fixtures';
@@ -7,6 +9,15 @@ const row = { id: 7, documentNo: 'TR-0007', businessDate: '2026-10-14', status: 
   remark: '=HYPERLINK("x")', lineCount: 1, totalQuantity: 2, version: 1 };
 const line = { id: 9, lineNo: 1, itemId: 3, sourceWarehouseId: 4, sourceLocationId: 5, destinationWarehouseId: 6, destinationLocationId: null,
   quantity: 2, tracking: [{ lotNo: 'LOT-A', serialNo: null, quantity: 2, manufactureDate: null, expiryDate: null }] };
+const qaScreenshots = resolve(fileURLToPath(new URL('.', import.meta.url)), '../../qa/INV/screenshots');
+async function captureQaPair(page: Page, interfaceNo: string, state: string): Promise<void> {
+  await mkdir(qaScreenshots, { recursive: true });
+  for (const theme of ['light', 'dark'] as const) {
+    await chooseTheme(page, theme);
+    await page.screenshot({ path: resolve(qaScreenshots, `${interfaceNo}-${state}-${theme}-en.png`), fullPage: true, animations: 'disabled' });
+  }
+  await chooseTheme(page, 'light');
+}
 
 async function mockMasterData(page: Page): Promise<void> {
   await page.route('**/api/v1/md/items?**', route => route.fulfill({ json: { items: [
@@ -49,6 +60,12 @@ test('INV-TRF-009 creates a lot-tracked transfer between two balance keys and su
   await form.getByRole('button', { name: '新增批號' }).click();
   await form.getByRole('textbox', { name: '批號', exact: true }).fill('LOT-A');
   await form.getByRole('textbox', { name: '批號數量' }).fill('2.000001');
+  await chooseLanguage(page, 'en');
+  await form.getByRole('textbox', { name: 'Quantity', exact: true }).fill('0');
+  await captureQaPair(page, '5.15', 'error');
+  await form.getByRole('textbox', { name: 'Quantity', exact: true }).fill('2.000001');
+  await captureQaPair(page, '5.15', 'normal');
+  await chooseLanguage(page, 'zh-Hant');
   await page.getByTestId('inv-transfer-save').click();
   await expect.poll(() => saved).toMatchObject({ businessDate: '2026-10-14', lines: [{ lineNo: 1, itemId: 3,
     sourceWarehouseId: 4, sourceLocationId: 5, destinationWarehouseId: 4, destinationLocationId: null, quantity: '2.000001',
@@ -114,6 +131,11 @@ test('INV-TRF-009 prints, exports a filtered safe CSV and revises a rejected tra
   await page.getByTestId('inv-transfer-row-7').getByRole('link', { name: '編輯調撥單' }).click();
   const quantity = page.getByTestId('inv-transfer-line-0').getByRole('textbox', { name: '數量', exact: true });
   await expect(quantity).toHaveValue('2');
+  await chooseLanguage(page, 'en');
+  await captureQaPair(page, '5.17', 'normal');
+  await page.getByTestId('inv-transfer-line-0').getByRole('textbox', { name: 'Quantity', exact: true }).fill('0');
+  await captureQaPair(page, '5.17', 'error');
+  await chooseLanguage(page, 'zh-Hant');
   await quantity.fill('3');
   await page.getByTestId('inv-transfer-line-0').getByRole('textbox', { name: '批號數量' }).fill('3');
   await page.getByTestId('inv-transfer-save').click();
@@ -144,8 +166,14 @@ test('INV-TRF-009 keeps the draft after insufficient lot stock on submit', async
     return route.fulfill({ json: { items: [row], totalCount: 1 } });
   });
   await page.goto('/inv/transfers');
+  await chooseLanguage(page, 'en');
+  await captureQaPair(page, '5.16', 'normal');
+  await chooseLanguage(page, 'zh-Hant');
   await page.getByTestId('inv-transfer-row-7').getByRole('button', { name: '送審' }).click();
   await expect(page.getByTestId('inv-transfer-error')).toBeVisible();
+  await chooseLanguage(page, 'en');
+  await captureQaPair(page, '5.16', 'error');
+  await chooseLanguage(page, 'zh-Hant');
   await expect(page.getByTestId('inv-transfer-row-7')).toContainText('草稿');
   await expect(page.getByTestId('inv-transfer-row-7').getByRole('button', { name: '送審' })).toBeEnabled();
 });

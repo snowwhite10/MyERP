@@ -152,6 +152,15 @@ internal sealed class CollectionReceiptPostingService(
     private async Task<CollectionReceiptPostingResult> WriteAsync(CollectionReceiptPostingCommand command,
         FinanceCollectionReceiptSnapshot snapshot, long journalId, CancellationToken cancellationToken)
     {
+        var journal = await db.Set<GlJournal>().AsNoTracking()
+            .SingleOrDefaultAsync(x => x.CompanyId == command.CompanyId && x.Id == journalId, cancellationToken);
+        var cashLeg = await db.Set<GlJournalLine>().AsNoTracking()
+            .SingleOrDefaultAsync(x => x.CompanyId == command.CompanyId && x.JournalId == journalId
+                && x.Sequence == 1, cancellationToken);
+        if (journal is null || cashLeg is null || journal.BusinessDate != snapshot.BusinessDate
+            || journal.BaseCurrency != snapshot.BaseCurrency || cashLeg.Debit != snapshot.Amount
+            || cashLeg.Credit != 0m)
+            return await FaultAsync(CollectionPostingErrors.InconsistentState);
         var row = new CollectionReceipt
         {
             CustomerId = command.CustomerId,
@@ -169,6 +178,19 @@ internal sealed class CollectionReceiptPostingService(
         try
         {
             db.Set<CollectionReceipt>().Add(row);
+            db.Set<FiCashBookLine>().Add(new FiCashBookLine
+            {
+                FundAccountId = snapshot.BankAccountId,
+                GlAccountId = cashLeg.AccountId,
+                JournalId = journal.Id,
+                JournalLineId = cashLeg.Id,
+                SourceKeyId = journal.SourceKeyId,
+                BusinessDate = journal.BusinessDate,
+                PostedAt = journal.CreatedAt,
+                Debit = cashLeg.Debit,
+                Credit = 0m,
+                BaseCurrency = journal.BaseCurrency
+            });
             await db.SaveChangesAsync(cancellationToken);
         }
         catch (Exception ex) when (ex is DbUpdateException or DbException or OperationCanceledException)

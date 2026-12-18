@@ -187,6 +187,127 @@ public sealed class RequisitionAuthorizedHttpTests(TestDatabase database) : IAsy
     }
 
     [Fact]
+    public async Task QuotationContextHidesRetiredChoicesAndOtherCompanyRfqs()
+    {
+        // PUR-QUOTE-CTX-002～005：停用／軟刪幣別、稅別與稅率不可選；空選項 200；他公司詢價 404。
+        long company, emptyCompany;
+        await using (var scope = factory.Services.CreateAsyncScope())
+        {
+            var organizations = scope.ServiceProvider.GetRequiredService<OrganizationService>();
+            company = (await organizations.CreateCompanyAsync("P" + Guid.NewGuid().ToString("N")[..12],
+                "Quote choices", Ct)).Id;
+            emptyCompany = (await organizations.CreateCompanyAsync("P" + Guid.NewGuid().ToString("N")[..12],
+                "Quote empty", Ct)).Id;
+        }
+        using var http = factory.CreateClient();
+        var (userId, token) = await CreateUserAsync(http);
+        long draftId, closedId;
+        var fixedCompany = new FixedCompany(company);
+        var stamp = new AuditStamper(new FixedClock(new DateTime(2026, 10, 21)),
+            new FixedUser(userId), fixedCompany);
+        await using (var db = new MyErpDbContext(new DbContextOptionsBuilder<MyErpDbContext>()
+            .UseMyErpSqlServer(database.ConnectionString)
+            .AddInterceptors(new AuditSaveChangesInterceptor(stamp)).Options,
+            [new RfqDbModel(), new CurrencyDbModel(), new TaxDbModel()], fixedCompany))
+        {
+            var deletedCurrency = new Currency { CompanyId = company, Code = "EUR", Name = "Euro",
+                IsDeleted = true };
+            var inputCode = new TaxCode { CompanyId = company, Code = "IN", Name = "Input", TaxType = "Input" };
+            var bothCode = new TaxCode { CompanyId = company, Code = "BOTH", Name = "Both" };
+            var inactiveCode = new TaxCode { CompanyId = company, Code = "OFF", Name = "Off",
+                TaxType = "Input", IsActive = false };
+            var deletedCode = new TaxCode { CompanyId = company, Code = "GONE", Name = "Gone",
+                TaxType = "Input", IsDeleted = true };
+            db.AddRange(new Currency { CompanyId = company, Code = "JPY", Name = "Yen" },
+                deletedCurrency, inputCode, bothCode, inactiveCode, deletedCode);
+            await db.SaveChangesAsync(Ct);
+            var from = new DateOnly(2028, 1, 1);
+            db.AddRange(
+                new TaxRate { CompanyId = company, TaxCodeId = inputCode.Id, EffectiveFrom = from, RatePercent = 5m },
+                new TaxRate { CompanyId = company, TaxCodeId = inputCode.Id, EffectiveFrom = from, RatePercent = 6m,
+                    IsDeleted = true },
+                new TaxRate { CompanyId = company, TaxCodeId = inputCode.Id,
+                    EffectiveFrom = new DateOnly(2028, 3, 1), RatePercent = 7m },
+                new TaxRate { CompanyId = company, TaxCodeId = bothCode.Id, EffectiveFrom = from, RatePercent = 0m },
+                new TaxRate { CompanyId = company, TaxCodeId = inactiveCode.Id, EffectiveFrom = from, RatePercent = 8m },
+                new TaxRate { CompanyId = company, TaxCodeId = deletedCode.Id, EffectiveFrom = from, RatePercent = 9m });
+            Rfq NewRfq(string suffix, RfqStatus status)
+            {
+                var rfq = new Rfq { CompanyId = company, DocumentNo = $"Q-CH-{company}-{suffix}",
+                    BusinessDate = new DateOnly(2028, 2, 29), ReplyDeadline = new DateOnly(2028, 3, 1),
+                    OwnerId = userId, Status = status,
+                    SentAt = status == RfqStatus.Draft ? null : new DateTime(2026, 10, 21) };
+                rfq.Lines.Add(new RfqLine { CompanyId = company, LineNo = 1, ItemId = 11,
+                    RequiredDate = new DateOnly(2028, 3, 2), Quantity = 2m });
+                return rfq;
+            }
+            var draft = NewRfq("D", RfqStatus.Draft);
+            var closed = NewRfq("C", RfqStatus.Closed);
+            db.AddRange(draft, closed);
+            await db.SaveChangesAsync(Ct);
+            (draftId, closedId) = (draft.Id, closed.Id);
+        }
+        await using (var scope = factory.Services.CreateAsyncScope())
+        {
+            var roles = scope.ServiceProvider.GetRequiredService<RoleService>();
+            foreach (var target in new[] { company, emptyCompany })
+            {
+                var role = (await roles.CreateAsync(new RoleInput("P" + Guid.NewGuid().ToString("N")[..12],
+                    "Quote company", null, DataScope.Company, false,
+                    [PurchasingPermissions.QuotationQuote]), Ct)).Id;
+                await roles.AssignAsync(userId, target,
+                    new UserCompanyAssignment(null, null, false, true, [role]), Ct);
+            }
+        }
+        var draftResponse = await SendAsync(http,
+            $"/api/v1/pur/rfqs/{draftId}/quotation-context?quoteDate=2028-02-29", token, company);
+        Assert.Equal(HttpStatusCode.OK, draftResponse.StatusCode);
+        var body = await draftResponse.Content.ReadFromJsonAsync<JsonElement>(Ct);
+        Assert.Equal("Draft", body.GetProperty("rfq").GetProperty("status").GetString());
+        Assert.Equal(["JPY"], body.GetProperty("currencies").EnumerateArray()
+            .Select(x => x.GetProperty("code").GetString()));
+        Assert.Equal([("BOTH", 0m), ("IN", 5m)], body.GetProperty("taxRates").EnumerateArray()
+            .Select(x => (x.GetProperty("code").GetString(), x.GetProperty("ratePercent").GetDecimal())));
+        var closedResponse = await SendAsync(http,
+            $"/api/v1/pur/rfqs/{closedId}/quotation-context?quoteDate=2028-03-01", token, company);
+        Assert.Equal(HttpStatusCode.OK, closedResponse.StatusCode);
+        var closedBody = await closedResponse.Content.ReadFromJsonAsync<JsonElement>(Ct);
+        Assert.Equal("Closed", closedBody.GetProperty("rfq").GetProperty("status").GetString());
+        Assert.Equal([("BOTH", 0m), ("IN", 5m), ("IN", 7m)], closedBody.GetProperty("taxRates").EnumerateArray()
+            .Select(x => (x.GetProperty("code").GetString(), x.GetProperty("ratePercent").GetDecimal())));
+        // 他公司：可讀自己的詢價但選項為空陣列；不可經他公司標頭讀到本公司詢價或選項。
+        long emptyRfqId;
+        var emptyFixed = new FixedCompany(emptyCompany);
+        await using (var db = new MyErpDbContext(new DbContextOptionsBuilder<MyErpDbContext>()
+            .UseMyErpSqlServer(database.ConnectionString)
+            .AddInterceptors(new AuditSaveChangesInterceptor(new AuditStamper(
+                new FixedClock(new DateTime(2026, 10, 21)), new FixedUser(userId), emptyFixed))).Options,
+            [new RfqDbModel()], emptyFixed))
+        {
+            var rfq = new Rfq { CompanyId = emptyCompany, DocumentNo = $"Q-CH-{emptyCompany}-E",
+                BusinessDate = new DateOnly(2028, 2, 29), ReplyDeadline = new DateOnly(2028, 3, 1),
+                OwnerId = userId, Status = RfqStatus.Sent, SentAt = new DateTime(2026, 10, 21) };
+            rfq.Lines.Add(new RfqLine { CompanyId = emptyCompany, LineNo = 1, ItemId = 11,
+                RequiredDate = new DateOnly(2028, 3, 2), Quantity = 1m });
+            db.Add(rfq);
+            await db.SaveChangesAsync(Ct);
+            emptyRfqId = rfq.Id;
+        }
+        var emptyResponse = await SendAsync(http,
+            $"/api/v1/pur/rfqs/{emptyRfqId}/quotation-context?quoteDate=2028-02-29", token, emptyCompany);
+        Assert.Equal(HttpStatusCode.OK, emptyResponse.StatusCode);
+        var emptyBody = await emptyResponse.Content.ReadFromJsonAsync<JsonElement>(Ct);
+        Assert.Equal(0, emptyBody.GetProperty("currencies").GetArrayLength());
+        Assert.Equal(0, emptyBody.GetProperty("taxRates").GetArrayLength());
+        Assert.Equal(HttpStatusCode.NotFound, (await SendAsync(http,
+            $"/api/v1/pur/rfqs/{draftId}/quotation-context?quoteDate=2028-02-29", token, emptyCompany)).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await SendAsync(http,
+            $"/api/v1/pur/rfqs/{emptyRfqId}/quotation-context?quoteDate=2028-02-29", token, company)).StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, (await SendAsync(http,
+            $"/api/v1/pur/rfqs/{draftId}/quotation-context?quoteDate=0001-01-01", token, company)).StatusCode);
+    }
+
+    [Fact]
     public async Task QuotationReadEndpointsRequireOwnPermissionAndReturnSavedHistory()
     {
         long company;
@@ -311,6 +432,30 @@ public sealed class RequisitionAuthorizedHttpTests(TestDatabase database) : IAsy
         Assert.Equal(HttpStatusCode.BadRequest,
             (await MutationAsync(http, HttpMethod.Post, path,
                 new { version = 1, rfqLineId = lineId, quotationId = 1, reason = " " }, token, company)).StatusCode);
+
+        var convertPath = $"/api/v1/pur/rfqs/{rfqId}/orders";
+        var convertBody = new { version = 1, supplierId = 101, awardIds = new[] { 1L } };
+        Assert.Equal(HttpStatusCode.Unauthorized,
+            (await http.PostAsJsonAsync(convertPath, convertBody, Ct)).StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden,
+            (await MutationAsync(http, HttpMethod.Post, convertPath, convertBody, token, company)).StatusCode);
+        await using (var scope = factory.Services.CreateAsyncScope())
+        {
+            var roles = scope.ServiceProvider.GetRequiredService<RoleService>();
+            var role = (await roles.CreateAsync(new RoleInput("P" + Guid.NewGuid().ToString("N")[..12],
+                "Convert user", null, DataScope.Self, false, [PurchasingPermissions.RfqConvert]), Ct)).Id;
+            await roles.AssignAsync(userId, company,
+                new UserCompanyAssignment(null, null, false, true, [role]), Ct);
+        }
+        Assert.Equal(HttpStatusCode.NotFound,
+            (await MutationAsync(http, HttpMethod.Post, $"/api/v1/pur/rfqs/{outsiderId}/orders",
+                convertBody, token, company)).StatusCode);
+        Assert.Equal(HttpStatusCode.UnprocessableEntity,
+            (await MutationAsync(http, HttpMethod.Post, convertPath, convertBody, token, company)).StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest,
+            (await MutationAsync(http, HttpMethod.Post, convertPath,
+                new { version = 1, supplierId = 101, awardIds = Array.Empty<long>() },
+                token, company)).StatusCode);
     }
 
     [Fact]
@@ -907,6 +1052,248 @@ public sealed class RequisitionAuthorizedHttpTests(TestDatabase database) : IAsy
     }
 
     [Fact]
+    public async Task InvoiceDraftConcurrentNumberClaimsAndSourceRecheckAreAtomic()
+    {
+        long company;
+        await using (var scope = factory.Services.CreateAsyncScope())
+            company = (await scope.ServiceProvider.GetRequiredService<OrganizationService>()
+                .CreateCompanyAsync("P" + Guid.NewGuid().ToString("N")[..12], "Invoice race", Ct)).Id;
+        long orderId, orderLineId, receiptLineId;
+        await using (var db = database.CreateRawContext())
+        {
+            await db.Database.ExecuteSqlAsync($"INSERT dbo.pur_purchase_order(company_id,supplier_id,currency,status,is_deleted,created_at,created_by,version) VALUES ({company},7,'TWD','Approved',0,'2026-01-01',1,1)", Ct);
+            orderId = await db.Database.SqlQuery<long>($"SELECT id AS [Value] FROM dbo.pur_purchase_order WHERE company_id={company}").SingleAsync(Ct);
+            await db.Database.ExecuteSqlAsync($"INSERT dbo.pur_purchase_order_line(company_id,purchase_order_id,line_no,material_id,quantity,unit_price,tax_rate_percent,created_at,created_by,version) VALUES ({company},{orderId},1,51,5,2,20,'2026-01-01',1,1)", Ct);
+            orderLineId = await db.Database.SqlQuery<long>($"SELECT id AS [Value] FROM dbo.pur_purchase_order_line WHERE company_id={company}").SingleAsync(Ct);
+            await db.Database.ExecuteSqlAsync($"INSERT dbo.pur_purchase_receipt(company_id,purchase_order_id,supplier_id,currency,status,is_deleted,created_at,created_by,version) VALUES ({company},{orderId},7,'TWD','Posted',0,'2026-01-01',1,1)", Ct);
+            var receiptId = await db.Database.SqlQuery<long>($"SELECT id AS [Value] FROM dbo.pur_purchase_receipt WHERE company_id={company}").SingleAsync(Ct);
+            await db.Database.ExecuteSqlAsync($"INSERT dbo.pur_purchase_receipt_line(company_id,purchase_receipt_id,purchase_order_line_id,line_no,material_id,posted_received,posted_returned,pending_return_reserved,posted_invoiced,matched_reserved,created_at,created_by,version) VALUES ({company},{receiptId},{orderLineId},1,51,5,0,0,0,0,'2026-01-01',1,1)", Ct);
+            receiptLineId = await db.Database.SqlQuery<long>($"SELECT id AS [Value] FROM dbo.pur_purchase_receipt_line WHERE company_id={company}").SingleAsync(Ct);
+        }
+
+        using var http = factory.CreateClient();
+        var (userId, token) = await CreateUserAsync(http);
+        await using (var scope = factory.Services.CreateAsyncScope())
+        {
+            var roles = scope.ServiceProvider.GetRequiredService<RoleService>();
+            var role = (await roles.CreateAsync(new RoleInput("P" + Guid.NewGuid().ToString("N")[..12],
+                "Invoice race editor", null, DataScope.Company, false,
+                [PurchasingPermissions.InvoiceCreate, PurchasingPermissions.InvoiceEdit]), Ct)).Id;
+            await roles.AssignAsync(userId, company,
+                new UserCompanyAssignment(null, null, false, true, [role]), Ct);
+        }
+
+        object Body(string number) => new
+        {
+            supplierId = 7, purchaseOrderId = orderId, currency = "TWD",
+            businessDate = "2028-02-29", supplierInvoiceNumber = number,
+            lines = new[] { new { lineNumber = 1, receiptLineId, quantity = 1m,
+                unitPrice = 2m, taxRatePercent = 20m, net = 2m, tax = .4m, gross = 2.4m } }
+        };
+        var firstNumber = "RACE-" + company;
+        var requests = new[]
+        {
+            PostAsync(http, "/api/v1/pur/invoices", Body(firstNumber), token, company),
+            PostAsync(http, "/api/v1/pur/invoices", Body(firstNumber.ToLowerInvariant()), token, company)
+        };
+        var results = await Task.WhenAll(requests);
+        Assert.Single(results, x => x.StatusCode == HttpStatusCode.Created);
+        Assert.Single(results, x => x.StatusCode == HttpStatusCode.Conflict);
+        var winner = results.Single(x => x.StatusCode == HttpStatusCode.Created);
+        var invoiceId = (await winner.Content.ReadFromJsonAsync<JsonElement>(Ct)).GetProperty("id").GetInt64();
+        var loser = results.Single(x => x.StatusCode == HttpStatusCode.Conflict);
+        Assert.Equal("PUR.INVOICE.NUMBER_EXISTS",
+            (await loser.Content.ReadFromJsonAsync<JsonElement>(Ct)).GetProperty("errorCode").GetString());
+
+        var secondNumber = "NEXT-" + company;
+        var changed = await MutationAsync(http, HttpMethod.Put,
+            $"/api/v1/pur/invoices/{invoiceId}?version=1", Body(secondNumber), token, company);
+        Assert.Equal(HttpStatusCode.OK, changed.StatusCode);
+        Assert.Equal(2, (await changed.Content.ReadFromJsonAsync<JsonElement>(Ct)).GetProperty("version").GetInt32());
+        var oldKeyReuse = await PostAsync(http, "/api/v1/pur/invoices", Body(firstNumber), token, company);
+        Assert.Equal(HttpStatusCode.Conflict, oldKeyReuse.StatusCode);
+        Assert.Equal("PUR.INVOICE.NUMBER_EXISTS",
+            (await oldKeyReuse.Content.ReadFromJsonAsync<JsonElement>(Ct)).GetProperty("errorCode").GetString());
+        var restored = await MutationAsync(http, HttpMethod.Put,
+            $"/api/v1/pur/invoices/{invoiceId}?version=2", Body(firstNumber), token, company);
+        Assert.Equal(HttpStatusCode.OK, restored.StatusCode);
+        Assert.Equal(3, (await restored.Content.ReadFromJsonAsync<JsonElement>(Ct)).GetProperty("version").GetInt32());
+        Assert.Equal(HttpStatusCode.Conflict,
+            (await PostAsync(http, "/api/v1/pur/invoices", Body(secondNumber), token, company)).StatusCode);
+
+        await using (var db = database.CreateRawContext())
+            await db.Database.ExecuteSqlAsync($"UPDATE dbo.pur_purchase_order_line SET material_id=52 WHERE id={orderLineId} AND company_id={company}", Ct);
+        var retryNumber = "RETRY-" + company;
+        var invalid = await PostAsync(http, "/api/v1/pur/invoices", Body(retryNumber), token, company);
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, invalid.StatusCode);
+        Assert.Equal("PUR.INVOICE.INVALID_SOURCE_IDENTITY",
+            (await invalid.Content.ReadFromJsonAsync<JsonElement>(Ct)).GetProperty("errorCode").GetString());
+        await using (var db = database.CreateRawContext())
+        {
+            Assert.Equal(1, await db.Database.SqlQuery<int>($"SELECT COUNT(*) AS [Value] FROM dbo.pur_purchase_invoice WHERE company_id={company}").SingleAsync(Ct));
+            Assert.Equal(1, await db.Database.SqlQuery<int>($"SELECT COUNT(*) AS [Value] FROM dbo.pur_purchase_invoice_line WHERE company_id={company}").SingleAsync(Ct));
+            Assert.Equal(2, await db.Database.SqlQuery<int>($"SELECT COUNT(*) AS [Value] FROM dbo.pur_purchase_invoice_number_claim WHERE company_id={company}").SingleAsync(Ct));
+            Assert.Equal(1, await db.Database.SqlQuery<int>($"SELECT COUNT(*) AS [Value] FROM dbo.pur_purchase_invoice_number_claim WHERE company_id={company} AND is_active=1").SingleAsync(Ct));
+            Assert.Equal(3, await db.Database.SqlQuery<int>($"SELECT version AS [Value] FROM dbo.pur_purchase_invoice WHERE company_id={company} AND id={invoiceId}").SingleAsync(Ct));
+            await db.Database.ExecuteSqlAsync($"UPDATE dbo.pur_purchase_order_line SET material_id=51 WHERE id={orderLineId} AND company_id={company}", Ct);
+        }
+        Assert.Equal(HttpStatusCode.Created,
+            (await PostAsync(http, "/api/v1/pur/invoices", Body(retryNumber), token, company)).StatusCode);
+    }
+
+    [Fact]
+    public async Task InvoiceDraftHttpUsesLockedSourcesAndPersistsIdentityAndVersion()
+    {
+        long company;
+        await using (var scope = factory.Services.CreateAsyncScope())
+            company = (await scope.ServiceProvider.GetRequiredService<OrganizationService>()
+                .CreateCompanyAsync("P" + Guid.NewGuid().ToString("N")[..12], "Invoice draft", Ct)).Id;
+        long orderId, receiptLineId;
+        await using (var db = database.CreateRawContext())
+        {
+            await db.Database.ExecuteSqlAsync($"INSERT dbo.pur_purchase_order(company_id,supplier_id,currency,status,is_deleted,created_at,created_by,version) VALUES ({company},7,'TWD','Approved',0,'2026-01-01',1,1)", Ct);
+            orderId = await db.Database.SqlQuery<long>($"SELECT id AS [Value] FROM dbo.pur_purchase_order WHERE company_id={company}").SingleAsync(Ct);
+            await db.Database.ExecuteSqlAsync($"INSERT dbo.pur_purchase_order_line(company_id,purchase_order_id,line_no,material_id,quantity,unit_price,tax_rate_percent,created_at,created_by,version) VALUES ({company},{orderId},1,51,5,2,20,'2026-01-01',1,1)", Ct);
+            var orderLineId = await db.Database.SqlQuery<long>($"SELECT id AS [Value] FROM dbo.pur_purchase_order_line WHERE company_id={company}").SingleAsync(Ct);
+            await db.Database.ExecuteSqlAsync($"INSERT dbo.pur_purchase_receipt(company_id,purchase_order_id,supplier_id,currency,status,is_deleted,created_at,created_by,version) VALUES ({company},{orderId},7,'TWD','Posted',0,'2026-01-01',1,1)", Ct);
+            var receiptId = await db.Database.SqlQuery<long>($"SELECT id AS [Value] FROM dbo.pur_purchase_receipt WHERE company_id={company}").SingleAsync(Ct);
+            await db.Database.ExecuteSqlAsync($"INSERT dbo.pur_purchase_receipt_line(company_id,purchase_receipt_id,purchase_order_line_id,line_no,material_id,posted_received,posted_returned,pending_return_reserved,posted_invoiced,matched_reserved,created_at,created_by,version) VALUES ({company},{receiptId},{orderLineId},1,51,5,0,0,0,0,'2026-01-01',1,1)", Ct);
+            receiptLineId = await db.Database.SqlQuery<long>($"SELECT id AS [Value] FROM dbo.pur_purchase_receipt_line WHERE company_id={company}").SingleAsync(Ct);
+        }
+        using var http = factory.CreateClient();
+        var (userId, token) = await CreateUserAsync(http);
+        var body = new { supplierId = 7, purchaseOrderId = orderId, currency = "TWD",
+            businessDate = "2028-02-29", supplierInvoiceNumber = "INV-HTTP-" + company,
+            lines = new[] { new { lineNumber = 1, receiptLineId, quantity = 1m,
+                unitPrice = 2m, taxRatePercent = 20m, net = 2m, tax = .4m, gross = 2.4m } } };
+        Assert.Equal(HttpStatusCode.Unauthorized,
+            (await http.PostAsJsonAsync("/api/v1/pur/invoices", body, Ct)).StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden,
+            (await PostAsync(http, "/api/v1/pur/invoices", body, token, company)).StatusCode);
+        await using (var scope = factory.Services.CreateAsyncScope())
+        {
+            var roles = scope.ServiceProvider.GetRequiredService<RoleService>();
+            var role = (await roles.CreateAsync(new RoleInput("P" + Guid.NewGuid().ToString("N")[..12],
+                "Invoice editor", null, DataScope.Company, false,
+                [PurchasingPermissions.InvoiceCreate, PurchasingPermissions.InvoiceEdit]), Ct)).Id;
+            await roles.AssignAsync(userId, company,
+                new UserCompanyAssignment(null, null, false, true, [role]), Ct);
+        }
+        var missingBody = await PostAsync(http, "/api/v1/pur/invoices", null!, token, company);
+        Assert.Equal(HttpStatusCode.BadRequest, missingBody.StatusCode);
+        Assert.Equal("COMMON.REQUEST.VALIDATION_FAILED",
+            (await missingBody.Content.ReadFromJsonAsync<JsonElement>(Ct)).GetProperty("errorCode").GetString());
+        var tooManyLines = Enumerable.Range(1, 1001).Select(lineNumber => new
+        {
+            lineNumber, receiptLineId, quantity = 1m, unitPrice = 2m,
+            taxRatePercent = 20m, net = 2m, tax = .4m, gross = 2.4m
+        }).ToArray();
+        Assert.Equal(HttpStatusCode.UnprocessableEntity,
+            (await PostAsync(http, "/api/v1/pur/invoices", new
+            {
+                body.supplierId, body.purchaseOrderId, body.currency, body.businessDate,
+                body.supplierInvoiceNumber, lines = tooManyLines
+            }, token, company)).StatusCode);
+        await using (var unchanged = database.CreateRawContext())
+            Assert.Equal(0, await unchanged.Database.SqlQuery<int>($"SELECT COUNT(*) AS [Value] FROM dbo.pur_purchase_invoice WHERE company_id={company}").SingleAsync(Ct));
+        var created = await PostAsync(http, "/api/v1/pur/invoices", body, token, company);
+        Assert.Equal(HttpStatusCode.Created, created.StatusCode);
+        var saved = await created.Content.ReadFromJsonAsync<JsonElement>(Ct);
+        var invoiceId = saved.GetProperty("id").GetInt64();
+        Assert.True(invoiceId > 0);
+        Assert.Equal(1, saved.GetProperty("version").GetInt32());
+        Assert.Equal(HttpStatusCode.Conflict,
+            (await PostAsync(http, "/api/v1/pur/invoices", body, token, company)).StatusCode);
+        var edited = await MutationAsync(http, HttpMethod.Put,
+            $"/api/v1/pur/invoices/{invoiceId}?version=1", body, token, company);
+        Assert.Equal(HttpStatusCode.OK, edited.StatusCode);
+        Assert.Equal(2, (await edited.Content.ReadFromJsonAsync<JsonElement>(Ct)).GetProperty("version").GetInt32());
+        var missingEditBody = await MutationAsync(http, HttpMethod.Put,
+            $"/api/v1/pur/invoices/{invoiceId}?version=2", null, token, company);
+        Assert.Equal(HttpStatusCode.BadRequest, missingEditBody.StatusCode);
+        Assert.Equal("COMMON.REQUEST.VALIDATION_FAILED",
+            (await missingEditBody.Content.ReadFromJsonAsync<JsonElement>(Ct)).GetProperty("errorCode").GetString());
+        Assert.Equal(HttpStatusCode.Conflict,
+            (await MutationAsync(http, HttpMethod.Put,
+                $"/api/v1/pur/invoices/{invoiceId}?version=1", body, token, company)).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound,
+            (await MutationAsync(http, HttpMethod.Put,
+                $"/api/v1/pur/invoices/{long.MaxValue}?version=1", body, token, company)).StatusCode);
+        long otherCompany;
+        await using (var scope = factory.Services.CreateAsyncScope())
+        {
+            var organizations = scope.ServiceProvider.GetRequiredService<OrganizationService>();
+            otherCompany = (await organizations.CreateCompanyAsync("P" + Guid.NewGuid().ToString("N")[..12],
+                "Other invoice company", Ct)).Id;
+            var roles = scope.ServiceProvider.GetRequiredService<RoleService>();
+            var role = (await roles.CreateAsync(new RoleInput("P" + Guid.NewGuid().ToString("N")[..12],
+                "Other invoice editor", null, DataScope.Company, false,
+                [PurchasingPermissions.InvoiceEdit]), Ct)).Id;
+            await roles.AssignAsync(userId, otherCompany,
+                new UserCompanyAssignment(null, null, false, true, [role]), Ct);
+        }
+        Assert.Equal(HttpStatusCode.NotFound,
+            (await MutationAsync(http, HttpMethod.Put,
+                $"/api/v1/pur/invoices/{invoiceId}?version=2", body, token, otherCompany)).StatusCode);
+        Assert.Equal(HttpStatusCode.UnprocessableEntity,
+            (await PostAsync(http, "/api/v1/pur/invoices", new { body.supplierId,
+                body.purchaseOrderId, body.currency, body.businessDate,
+                supplierInvoiceNumber = "BAD-" + company,
+                lines = new[] { new { lineNumber = 1, receiptLineId = long.MaxValue,
+                    quantity = 1m, unitPrice = 2m, taxRatePercent = 20m,
+                    net = 2m, tax = .4m, gross = 2.4m } } }, token, company)).StatusCode);
+        var (narrowUser, narrowToken) = await CreateUserAsync(http);
+        await using (var scope = factory.Services.CreateAsyncScope())
+        {
+            var roles = scope.ServiceProvider.GetRequiredService<RoleService>();
+            var role = (await roles.CreateAsync(new RoleInput("P" + Guid.NewGuid().ToString("N")[..12],
+                "Invoice self", null, DataScope.Self, false,
+                [PurchasingPermissions.InvoiceCreate, PurchasingPermissions.InvoiceEdit]), Ct)).Id;
+            await roles.AssignAsync(narrowUser, company,
+                new UserCompanyAssignment(null, null, false, true, [role]), Ct);
+        }
+        Assert.Equal(HttpStatusCode.Forbidden,
+            (await PostAsync(http, "/api/v1/pur/invoices", body, narrowToken, company)).StatusCode);
+        await using (var db = database.CreateRawContext())
+            await db.Database.ExecuteSqlAsync($"UPDATE dbo.pur_purchase_invoice SET status='Matched' WHERE company_id={company} AND id={invoiceId}", Ct);
+        Assert.Equal(HttpStatusCode.UnprocessableEntity,
+            (await MutationAsync(http, HttpMethod.Put,
+                $"/api/v1/pur/invoices/{invoiceId}?version=2", body, token, company)).StatusCode);
+        await using (var db = database.CreateRawContext())
+            await db.Database.ExecuteSqlAsync($"UPDATE dbo.pur_purchase_order_line SET material_id=52 WHERE company_id={company} AND purchase_order_id={orderId}", Ct);
+        var changedSourceIdentity = await PostAsync(http, "/api/v1/pur/invoices", new
+            {
+                body.supplierId, body.purchaseOrderId, body.currency, body.businessDate,
+                supplierInvoiceNumber = "BAD-PRICE-SOURCE-" + company, body.lines
+            }, token, company);
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, changedSourceIdentity.StatusCode);
+        Assert.Equal("PUR.INVOICE.INVALID_SOURCE_IDENTITY",
+            (await changedSourceIdentity.Content.ReadFromJsonAsync<JsonElement>(Ct))
+                .GetProperty("errorCode").GetString());
+        await using (var db = database.CreateRawContext())
+        {
+            Assert.Equal(1, await db.Database.SqlQuery<int>($"SELECT COUNT(*) AS [Value] FROM dbo.pur_purchase_invoice WHERE company_id={company}").SingleAsync(Ct));
+            await db.Database.ExecuteSqlAsync($"UPDATE dbo.pur_purchase_order_line SET material_id=51 WHERE company_id={company} AND purchase_order_id={orderId}", Ct);
+        }
+        await using (var db = database.CreateRawContext())
+            await db.Database.ExecuteSqlAsync($"UPDATE dbo.pur_purchase_receipt SET is_deleted=1 WHERE company_id={company}", Ct);
+        Assert.Equal(HttpStatusCode.UnprocessableEntity,
+            (await PostAsync(http, "/api/v1/pur/invoices", new
+            {
+                body.supplierId, body.purchaseOrderId, body.currency, body.businessDate,
+                supplierInvoiceNumber = "DELETED-" + company, body.lines
+            }, token, company)).StatusCode);
+        await using var check = database.CreateRawContext();
+        Assert.Equal(1, await check.Database.SqlQuery<int>($"SELECT COUNT(*) AS [Value] FROM dbo.pur_purchase_invoice WHERE company_id={company} AND id={invoiceId}").SingleAsync(Ct));
+        Assert.Equal(1, await check.Database.SqlQuery<int>($"SELECT COUNT(*) AS [Value] FROM dbo.pur_purchase_invoice_line WHERE company_id={company} AND invoice_id={invoiceId}").SingleAsync(Ct));
+        Assert.Equal(1, await check.Database.SqlQuery<int>($"SELECT COUNT(*) AS [Value] FROM dbo.pur_purchase_invoice_number_claim WHERE company_id={company} AND invoice_id={invoiceId}").SingleAsync(Ct));
+        Assert.Equal(1, await check.Database.SqlQuery<int>($"SELECT COUNT(*) AS [Value] FROM dbo.pur_purchase_invoice WHERE company_id={company}").SingleAsync(Ct));
+        Assert.Equal(2, await check.Database.SqlQuery<int>($"SELECT version AS [Value] FROM dbo.pur_purchase_invoice WHERE company_id={company} AND id={invoiceId}").SingleAsync(Ct));
+        Assert.Equal(receiptLineId, await check.Database.SqlQuery<long>($"SELECT receipt_line_id AS [Value] FROM dbo.pur_purchase_invoice_line WHERE company_id={company} AND invoice_id={invoiceId}").SingleAsync(Ct));
+        Assert.Equal(2.4m, await check.Database.SqlQuery<decimal>($"SELECT gross AS [Value] FROM dbo.pur_purchase_invoice_line WHERE company_id={company} AND invoice_id={invoiceId}").SingleAsync(Ct));
+    }
+
+    [Fact]
     public async Task LoggedInViewerCanReadWhileMissingPermissionAndOtherCompanyCannot()
     {
         long company;
@@ -957,6 +1344,157 @@ public sealed class RequisitionAuthorizedHttpTests(TestDatabase database) : IAsy
         Assert.Equal(HttpStatusCode.NotFound, (await SendAsync(http, $"{path}/{otherDocumentId}", viewerToken, company)).StatusCode);
     }
 
+    /// <summary>PUR-RFQ-080／081：RFQ 表單選項與修訂讀取的真實 HTTP／SQL 授權、公司及資料範圍（WU-PUR-005f2a2 重試）。</summary>
+    [Fact]
+    public async Task RfqFormOptionsEnforceCreateEditPermissionScopeAndSourceAvailability()
+    {
+        long company, otherCompany;
+        await using (var scope = factory.Services.CreateAsyncScope())
+        {
+            var organizations = scope.ServiceProvider.GetRequiredService<OrganizationService>();
+            company = (await organizations.CreateCompanyAsync("P" + Guid.NewGuid().ToString("N")[..12], "RFQ options", Ct)).Id;
+            otherCompany = (await organizations.CreateCompanyAsync("P" + Guid.NewGuid().ToString("N")[..12], "RFQ other", Ct)).Id;
+        }
+        using var http = factory.CreateClient();
+        var (editorId, editorToken) = await CreateUserAsync(http);
+        var (creatorId, creatorToken) = await CreateUserAsync(http);
+        var (viewerId, viewerToken) = await CreateUserAsync(http);
+        await using (var scope = factory.Services.CreateAsyncScope())
+        {
+            var roles = scope.ServiceProvider.GetRequiredService<RoleService>();
+            async Task AssignAsync(long userId, DataScope dataScope, string permission)
+            {
+                var role = (await roles.CreateAsync(new RoleInput("P" + Guid.NewGuid().ToString("N")[..12], "RFQ form",
+                    null, dataScope, false, [permission]), Ct)).Id;
+                await roles.AssignAsync(userId, company, new UserCompanyAssignment(null, null, false, true, [role]), Ct);
+            }
+            await AssignAsync(editorId, DataScope.Self, PurchasingPermissions.RfqEdit);
+            await AssignAsync(creatorId, DataScope.Company, PurchasingPermissions.RfqCreate);
+            await AssignAsync(viewerId, DataScope.Company, PurchasingPermissions.RfqView);
+        }
+        long itemId, supplierId, openLineId, usedUpLineId, ownRfqId, outsiderRfqId, otherCompanyRfqId;
+        string openDocumentNo;
+        await using (var db = FullContext(company))
+        {
+            var uom = new UnitOfMeasure { CompanyId = company, Code = "EA", Name = "Each", DecimalPlaces = 6 };
+            db.Add(uom);
+            await db.SaveChangesAsync(Ct);
+            var item = new Item { CompanyId = company, Code = "I" + Guid.NewGuid().ToString("N")[..8],
+                Name = "RFQ option part", BaseUomId = uom.Id };
+            var supplier = new Supplier { CompanyId = company, Code = "S" + Guid.NewGuid().ToString("N")[..8],
+                Name = "RFQ approved supplier", ReviewStatus = PartnerReviewStatus.Approved };
+            var pending = new Supplier { CompanyId = company, Code = "S" + Guid.NewGuid().ToString("N")[..8],
+                Name = "RFQ pending supplier", ReviewStatus = PartnerReviewStatus.Pending };
+            db.AddRange(item, supplier, pending);
+            await db.SaveChangesAsync(Ct);
+            Requisition NewRequisition(string prefix, RequisitionStatus status, decimal quantity, decimal ordered)
+            {
+                var requisition = new Requisition { CompanyId = company,
+                    DocumentNo = prefix + Guid.NewGuid().ToString("N")[..8], BusinessDate = new DateOnly(2028, 2, 29),
+                    RequesterId = 7, Status = status };
+                requisition.Lines.Add(new RequisitionLine { CompanyId = company, LineNo = 1, ItemId = item.Id,
+                    RequiredDate = new DateOnly(2028, 3, 2), Quantity = quantity, OrderedQuantity = ordered });
+                return requisition;
+            }
+            var open = NewRequisition("RQA-", RequisitionStatus.Approved, 5.123456m, 2m);
+            var usedUp = NewRequisition("RQZ-", RequisitionStatus.Approved, 4m, 4m);
+            var draft = NewRequisition("RQD-", RequisitionStatus.Draft, 5m, 0m);
+            db.AddRange(open, usedUp, draft);
+            await db.SaveChangesAsync(Ct);
+            Rfq NewRfq(long ownerId)
+            {
+                var rfq = new Rfq { CompanyId = company, DocumentNo = "RFQ-OPT-" + Guid.NewGuid().ToString("N")[..8],
+                    BusinessDate = new DateOnly(2028, 2, 29), ReplyDeadline = new DateOnly(2028, 3, 1), OwnerId = ownerId };
+                rfq.Lines.Add(new RfqLine { CompanyId = company, LineNo = 1, ItemId = item.Id,
+                    RequisitionLineId = open.Lines[0].Id, RequiredDate = new DateOnly(2028, 3, 2), Quantity = 1m });
+                rfq.Lines.Add(new RfqLine { CompanyId = company, LineNo = 2, ItemId = item.Id,
+                    RequisitionLineId = usedUp.Lines[0].Id, RequiredDate = new DateOnly(2028, 3, 2), Quantity = 1m });
+                rfq.Invitations.Add(new RfqInvitation { CompanyId = company, SupplierId = supplier.Id });
+                rfq.Invitations.Add(new RfqInvitation { CompanyId = company, SupplierId = pending.Id });
+                return rfq;
+            }
+            var own = NewRfq(editorId);
+            var outsider = NewRfq(long.MaxValue);
+            db.AddRange(own, outsider);
+            await db.SaveChangesAsync(Ct);
+            (itemId, supplierId, openLineId, usedUpLineId, ownRfqId, outsiderRfqId, openDocumentNo) =
+                (item.Id, supplier.Id, open.Lines[0].Id, usedUp.Lines[0].Id, own.Id, outsider.Id, open.DocumentNo);
+        }
+        await using (var db = FullContext(otherCompany))
+        {
+            var requisition = new Requisition { CompanyId = otherCompany, DocumentNo = "RQX-" + Guid.NewGuid().ToString("N")[..8],
+                BusinessDate = new DateOnly(2028, 2, 29), RequesterId = 7, Status = RequisitionStatus.Approved };
+            requisition.Lines.Add(new RequisitionLine { CompanyId = otherCompany, LineNo = 1, ItemId = 11,
+                RequiredDate = new DateOnly(2028, 3, 2), Quantity = 9m });
+            var rfq = new Rfq { CompanyId = otherCompany, DocumentNo = "RFQ-X-" + Guid.NewGuid().ToString("N")[..8],
+                BusinessDate = new DateOnly(2028, 2, 29), ReplyDeadline = new DateOnly(2028, 3, 1), OwnerId = editorId };
+            db.AddRange(requisition, rfq);
+            await db.SaveChangesAsync(Ct);
+            otherCompanyRfqId = rfq.Id;
+        }
+        const string path = "/api/v1/pur/rfqs";
+        foreach (var option in new[] { $"{path}/item-options", $"{path}/supplier-options", $"{path}/source-options" })
+        {
+            Assert.Equal(HttpStatusCode.Unauthorized, (await http.GetAsync(option, Ct)).StatusCode);
+            Assert.Equal(HttpStatusCode.Forbidden, (await SendAsync(http, option, viewerToken, company)).StatusCode);
+        }
+        Assert.Equal(HttpStatusCode.Forbidden, (await SendAsync(http, $"{path}/{ownRfqId}/edit", viewerToken, company)).StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden,
+            (await SendAsync(http, $"{path}/{ownRfqId}/saved-options", viewerToken, company)).StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden,
+            (await SendAsync(http, $"{path}/{ownRfqId}/saved-options", creatorToken, company)).StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, (await SendAsync(http, path, editorToken, company)).StatusCode);
+
+        foreach (var token in new[] { creatorToken, editorToken })
+        {
+            var sources = await SendAsync(http, $"{path}/source-options?pageSize=20&page=1", token, company);
+            Assert.Equal(HttpStatusCode.OK, sources.StatusCode);
+            var sourceBody = await sources.Content.ReadFromJsonAsync<JsonElement>(Ct);
+            Assert.Equal(1, sourceBody.GetProperty("totalCount").GetInt64());
+            var only = sourceBody.GetProperty("items")[0];
+            Assert.Equal(openLineId, only.GetProperty("id").GetInt64());
+            Assert.Equal(openDocumentNo, only.GetProperty("documentNo").GetString());
+            Assert.Equal(3.123456m, only.GetProperty("remainingQuantity").GetDecimal());
+            var filtered = await SendAsync(http, $"{path}/source-options?itemId={itemId + 100000}", token, company);
+            Assert.Equal(HttpStatusCode.OK, filtered.StatusCode);
+            Assert.Equal(0, (await filtered.Content.ReadFromJsonAsync<JsonElement>(Ct)).GetProperty("totalCount").GetInt64());
+            Assert.Equal(HttpStatusCode.BadRequest,
+                (await SendAsync(http, $"{path}/source-options?itemId=0", token, company)).StatusCode);
+            var suppliers = await SendAsync(http, $"{path}/supplier-options?pageSize=20", token, company);
+            Assert.Equal(HttpStatusCode.OK, suppliers.StatusCode);
+            Assert.Equal([supplierId], (await suppliers.Content.ReadFromJsonAsync<JsonElement>(Ct)).GetProperty("items")
+                .EnumerateArray().Select(x => x.GetProperty("id").GetInt64()));
+            var items = await SendAsync(http, $"{path}/item-options?pageSize=20", token, company);
+            Assert.Equal(HttpStatusCode.OK, items.StatusCode);
+            Assert.Equal([itemId], (await items.Content.ReadFromJsonAsync<JsonElement>(Ct)).GetProperty("items")
+                .EnumerateArray().Select(x => x.GetProperty("id").GetInt64()));
+        }
+
+        Assert.Equal(HttpStatusCode.OK, (await SendAsync(http, $"{path}/{ownRfqId}/edit", editorToken, company)).StatusCode);
+        var saved = await SendAsync(http, $"{path}/{ownRfqId}/saved-options", editorToken, company);
+        Assert.Equal(HttpStatusCode.OK, saved.StatusCode);
+        var savedBody = await saved.Content.ReadFromJsonAsync<JsonElement>(Ct);
+        Assert.Equal([itemId], savedBody.GetProperty("items").EnumerateArray().Select(x => x.GetProperty("id").GetInt64()));
+        var savedSuppliers = savedBody.GetProperty("suppliers").EnumerateArray()
+            .ToDictionary(x => x.GetProperty("id").GetInt64(), x => x.GetProperty("isApproved").GetBoolean());
+        Assert.Equal(2, savedSuppliers.Count);
+        Assert.True(savedSuppliers[supplierId]);
+        Assert.Single(savedSuppliers, x => !x.Value);
+        var savedSources = savedBody.GetProperty("sources").EnumerateArray()
+            .ToDictionary(x => x.GetProperty("id").GetInt64(), x => x.GetProperty("isAvailable").GetBoolean());
+        Assert.Equal(2, savedSources.Count);
+        Assert.True(savedSources[openLineId]);
+        Assert.False(savedSources[usedUpLineId]);
+
+        foreach (var hidden in new[] { $"{path}/{outsiderRfqId}", $"{path}/{otherCompanyRfqId}", $"{path}/{long.MaxValue}" })
+        {
+            Assert.Equal(HttpStatusCode.NotFound, (await SendAsync(http, $"{hidden}/edit", editorToken, company)).StatusCode);
+            Assert.Equal(HttpStatusCode.NotFound, (await SendAsync(http, $"{hidden}/saved-options", editorToken, company)).StatusCode);
+        }
+        Assert.Equal(HttpStatusCode.Forbidden,
+            (await SendAsync(http, $"{path}/source-options", editorToken, otherCompany)).StatusCode);
+    }
+
     private async Task<(long Id, string Token)> CreateUserAsync(HttpClient client)
     {
         const string password = "Strong pass 2026!";
@@ -990,6 +1528,424 @@ public sealed class RequisitionAuthorizedHttpTests(TestDatabase database) : IAsy
             [new RequisitionDbModel(), new RfqDbModel(), new QuotationDbModel(), new CurrencyDbModel(),
                 new TaxDbModel(), new ItemDbModel(), new UomDbModel(), new SupplierDbModel(),
                 new PaymentSetupDbModel(), new SystemOrganizationDbModel()], company);
+    }
+
+    [Fact]
+    public async Task PurchaseInvoiceMatchReservesReceiptOnceAndRejectsStaleVersion()
+    {
+        long company;
+        await using (var scope = factory.Services.CreateAsyncScope())
+            company = (await scope.ServiceProvider.GetRequiredService<OrganizationService>()
+                .CreateCompanyAsync("P" + Guid.NewGuid().ToString("N")[..12], "Invoice match", Ct)).Id;
+        long orderId, receiptLineId;
+        await using (var db = database.CreateRawContext())
+        {
+            await db.Database.ExecuteSqlAsync($"INSERT dbo.pur_purchase_order(company_id,supplier_id,currency,status,is_deleted,created_at,created_by,version) VALUES ({company},7,'TWD','Approved',0,'2026-01-01',1,1)", Ct);
+            orderId = await db.Database.SqlQuery<long>($"SELECT id AS [Value] FROM dbo.pur_purchase_order WHERE company_id={company}").SingleAsync(Ct);
+            await db.Database.ExecuteSqlAsync($"INSERT dbo.pur_purchase_order_line(company_id,purchase_order_id,line_no,material_id,quantity,unit_price,tax_rate_percent,created_at,created_by,version) VALUES ({company},{orderId},1,51,5,2,20,'2026-01-01',1,1)", Ct);
+            var orderLineId = await db.Database.SqlQuery<long>($"SELECT id AS [Value] FROM dbo.pur_purchase_order_line WHERE company_id={company}").SingleAsync(Ct);
+            await db.Database.ExecuteSqlAsync($"INSERT dbo.pur_purchase_receipt(company_id,purchase_order_id,supplier_id,currency,status,is_deleted,created_at,created_by,version) VALUES ({company},{orderId},7,'TWD','Posted',0,'2026-01-01',1,1)", Ct);
+            var receiptId = await db.Database.SqlQuery<long>($"SELECT id AS [Value] FROM dbo.pur_purchase_receipt WHERE company_id={company}").SingleAsync(Ct);
+            await db.Database.ExecuteSqlAsync($"INSERT dbo.pur_purchase_receipt_line(company_id,purchase_receipt_id,purchase_order_line_id,line_no,material_id,posted_received,posted_returned,pending_return_reserved,posted_invoiced,matched_reserved,created_at,created_by,version) VALUES ({company},{receiptId},{orderLineId},1,51,5,0,0,0,0,'2026-01-01',1,1)", Ct);
+            receiptLineId = await db.Database.SqlQuery<long>($"SELECT id AS [Value] FROM dbo.pur_purchase_receipt_line WHERE company_id={company}").SingleAsync(Ct);
+        }
+        using var http = factory.CreateClient();
+        var (userId, token) = await CreateUserAsync(http);
+        await using (var scope = factory.Services.CreateAsyncScope())
+        {
+            var roles = scope.ServiceProvider.GetRequiredService<RoleService>();
+            var role = (await roles.CreateAsync(new RoleInput("P" + Guid.NewGuid().ToString("N")[..12],
+                "Invoice matcher", null, DataScope.Company, false,
+                [PurchasingPermissions.InvoiceCreate, PurchasingPermissions.InvoiceEdit,
+                    PurchasingPermissions.InvoiceMatch]), Ct)).Id;
+            await roles.AssignAsync(userId, company, new UserCompanyAssignment(null, null, false, true, [role]), Ct);
+        }
+        var body = new { supplierId = 7, purchaseOrderId = orderId, currency = "TWD",
+            businessDate = "2028-02-29", supplierInvoiceNumber = "MATCH-" + company,
+            lines = new[] { new { lineNumber = 1, receiptLineId, quantity = 1m,
+                unitPrice = 2m, taxRatePercent = 20m, net = 2m, tax = .4m, gross = 2.4m } } };
+        var created = await PostAsync(http, "/api/v1/pur/invoices", body, token, company);
+        Assert.Equal(HttpStatusCode.Created, created.StatusCode);
+        var invoiceId = (await created.Content.ReadFromJsonAsync<JsonElement>(Ct)).GetProperty("id").GetInt64();
+        Assert.Equal(HttpStatusCode.BadRequest,
+            (await PostAsync(http, $"/api/v1/pur/invoices/{invoiceId}/match?version=0", new { }, token, company)).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound,
+            (await PostAsync(http, $"/api/v1/pur/invoices/{long.MaxValue}/match?version=1", new { }, token, company)).StatusCode);
+        var match = await PostAsync(http, $"/api/v1/pur/invoices/{invoiceId}/match?version=1", new { }, token, company);
+        Assert.Equal(HttpStatusCode.OK, match.StatusCode);
+        Assert.Equal("Matched", (await match.Content.ReadFromJsonAsync<JsonElement>(Ct)).GetProperty("status").GetString());
+        Assert.Equal(HttpStatusCode.Conflict,
+            (await PostAsync(http, $"/api/v1/pur/invoices/{invoiceId}/match?version=1", new { }, token, company)).StatusCode);
+        var disputedBody = new { body.supplierId, body.purchaseOrderId, body.currency,
+            body.businessDate, supplierInvoiceNumber = "DISPUTE-" + company,
+            lines = new[] { new { lineNumber = 1, receiptLineId, quantity = 5m,
+                unitPrice = 3m, taxRatePercent = 20m, net = 15m, tax = 3m, gross = 18m } } };
+        var second = await PostAsync(http, "/api/v1/pur/invoices", disputedBody, token, company);
+        Assert.Equal(HttpStatusCode.Created, second.StatusCode);
+        var secondId = (await second.Content.ReadFromJsonAsync<JsonElement>(Ct)).GetProperty("id").GetInt64();
+        Assert.Equal(HttpStatusCode.UnprocessableEntity,
+            (await PostAsync(http, $"/api/v1/pur/invoices/{secondId}/match?version=1", new { }, token, company)).StatusCode);
+        var reducedBody = new { body.supplierId, body.purchaseOrderId, body.currency,
+            body.businessDate, disputedBody.supplierInvoiceNumber,
+            lines = new[] { new { lineNumber = 1, receiptLineId, quantity = 4m,
+                unitPrice = 3m, taxRatePercent = 20m, net = 12m, tax = 2.4m, gross = 14.4m } } };
+        Assert.Equal(HttpStatusCode.OK, (await MutationAsync(http, HttpMethod.Put,
+            $"/api/v1/pur/invoices/{secondId}?version=1", reducedBody, token, company)).StatusCode);
+        var dispute = await PostAsync(http, $"/api/v1/pur/invoices/{secondId}/match?version=2", new { }, token, company);
+        Assert.Equal(HttpStatusCode.OK, dispute.StatusCode);
+        Assert.Equal("Disputed", (await dispute.Content.ReadFromJsonAsync<JsonElement>(Ct)).GetProperty("status").GetString());
+        await using var check = database.CreateRawContext();
+        Assert.Equal(5m, await check.Database.SqlQuery<decimal>($"SELECT matched_reserved AS [Value] FROM dbo.pur_purchase_receipt_line WHERE id={receiptLineId}").SingleAsync(Ct));
+        Assert.Equal("Matched", await check.Database.SqlQuery<string>($"SELECT status AS [Value] FROM dbo.pur_purchase_invoice WHERE id={invoiceId}").SingleAsync(Ct));
+    }
+
+    [Fact]
+    public async Task PurchaseInvoiceResolveRejectReleasesAndAcceptKeepsReservation()
+    {
+        long company;
+        await using (var scope = factory.Services.CreateAsyncScope())
+            company = (await scope.ServiceProvider.GetRequiredService<OrganizationService>()
+                .CreateCompanyAsync("P" + Guid.NewGuid().ToString("N")[..12], "Invoice resolve", Ct)).Id;
+        long orderId, receiptLineId;
+        await using (var db = database.CreateRawContext())
+        {
+            await db.Database.ExecuteSqlAsync($"INSERT dbo.pur_purchase_order(company_id,supplier_id,currency,status,is_deleted,created_at,created_by,version) VALUES ({company},7,'TWD','Approved',0,'2026-01-01',1,1)", Ct);
+            orderId = await db.Database.SqlQuery<long>($"SELECT id AS [Value] FROM dbo.pur_purchase_order WHERE company_id={company}").SingleAsync(Ct);
+            await db.Database.ExecuteSqlAsync($"INSERT dbo.pur_purchase_order_line(company_id,purchase_order_id,line_no,material_id,quantity,unit_price,tax_rate_percent,created_at,created_by,version) VALUES ({company},{orderId},1,51,10,2,20,'2026-01-01',1,1)", Ct);
+            var orderLineId = await db.Database.SqlQuery<long>($"SELECT id AS [Value] FROM dbo.pur_purchase_order_line WHERE company_id={company}").SingleAsync(Ct);
+            await db.Database.ExecuteSqlAsync($"INSERT dbo.pur_purchase_receipt(company_id,purchase_order_id,supplier_id,currency,status,is_deleted,created_at,created_by,version) VALUES ({company},{orderId},7,'TWD','Posted',0,'2026-01-01',1,1)", Ct);
+            var receiptId = await db.Database.SqlQuery<long>($"SELECT id AS [Value] FROM dbo.pur_purchase_receipt WHERE company_id={company}").SingleAsync(Ct);
+            await db.Database.ExecuteSqlAsync($"INSERT dbo.pur_purchase_receipt_line(company_id,purchase_receipt_id,purchase_order_line_id,line_no,material_id,posted_received,posted_returned,pending_return_reserved,posted_invoiced,matched_reserved,created_at,created_by,version) VALUES ({company},{receiptId},{orderLineId},1,51,10,0,0,0,0,'2026-01-01',1,1)", Ct);
+            receiptLineId = await db.Database.SqlQuery<long>($"SELECT id AS [Value] FROM dbo.pur_purchase_receipt_line WHERE company_id={company}").SingleAsync(Ct);
+        }
+        using var http = factory.CreateClient();
+        var (userId, token) = await CreateUserAsync(http);
+        var (matcherId, matcherToken) = await CreateUserAsync(http);
+        await using (var scope = factory.Services.CreateAsyncScope())
+        {
+            var roles = scope.ServiceProvider.GetRequiredService<RoleService>();
+            var role = (await roles.CreateAsync(new RoleInput("P" + Guid.NewGuid().ToString("N")[..12],
+                "Invoice resolver", null, DataScope.Company, false,
+                [PurchasingPermissions.InvoiceCreate, PurchasingPermissions.InvoiceMatch,
+                    PurchasingPermissions.InvoiceResolve, PurchasingPermissions.InvoiceView]), Ct)).Id;
+            await roles.AssignAsync(userId, company, new UserCompanyAssignment(null, null, false, true, [role]), Ct);
+            var matchOnly = (await roles.CreateAsync(new RoleInput("P" + Guid.NewGuid().ToString("N")[..12],
+                "Invoice matcher only", null, DataScope.Company, false,
+                [PurchasingPermissions.InvoiceMatch]), Ct)).Id;
+            await roles.AssignAsync(matcherId, company, new UserCompanyAssignment(null, null, false, true, [matchOnly]), Ct);
+        }
+        var body = new { supplierId = 7, purchaseOrderId = orderId, currency = "TWD",
+            businessDate = "2028-02-29", supplierInvoiceNumber = "RESOLVE-" + company,
+            lines = new[] { new { lineNumber = 1, receiptLineId, quantity = 4m,
+                unitPrice = 3m, taxRatePercent = 20m, net = 12m, tax = 2.4m, gross = 14.4m } } };
+        var created = await PostAsync(http, "/api/v1/pur/invoices", body, token, company);
+        Assert.Equal(HttpStatusCode.Created, created.StatusCode);
+        var invoiceId = (await created.Content.ReadFromJsonAsync<JsonElement>(Ct)).GetProperty("id").GetInt64();
+        var path = $"/api/v1/pur/invoices/{invoiceId}";
+        object Decide(string action, string reason) => new { lines = new[] { new { lineNo = 1, action, reason } } };
+
+        // Draft cannot be resolved; MATCH makes it Disputed at version 2.
+        Assert.Equal(HttpStatusCode.UnprocessableEntity,
+            (await PostAsync(http, $"{path}/resolve?version=1", Decide("Accept", "ok"), token, company)).StatusCode);
+        var match = await PostAsync(http, $"{path}/match?version=1", new { }, token, company);
+        Assert.Equal("Disputed", (await match.Content.ReadFromJsonAsync<JsonElement>(Ct)).GetProperty("status").GetString());
+
+        // WU-PUR-008c3a: a reopened Disputed invoice lists the current per-line differences RESOLVE must decide.
+        string DifferenceText(JsonElement line) => string.Join("|", line.GetProperty("differences").EnumerateArray()
+            .Select(x => $"{x.GetProperty("kind").GetString()}:{x.GetProperty("baseline").GetDecimal():0.####}:{x.GetProperty("invoice").GetDecimal():0.####}:{x.GetProperty("difference").GetDecimal():0.####}"));
+        async Task<JsonElement> FirstLineAsync()
+        {
+            var response = await SendAsync(http, path, token, company);
+            Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+            return (await response.Content.ReadFromJsonAsync<JsonElement>(Ct)).GetProperty("lines")[0];
+        }
+        Assert.Equal("UNIT_PRICE:2:3:1|NET:8:12:4|TAX:1.6:2.4:0.8|GROSS:9.6:14.4:4.8", DifferenceText(await FirstLineAsync()));
+
+        Assert.Equal(HttpStatusCode.Forbidden,
+            (await PostAsync(http, $"{path}/resolve?version=2", Decide("Accept", "ok"), matcherToken, company)).StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest,
+            (await PostAsync(http, $"{path}/resolve?version=0", Decide("Accept", "ok"), token, company)).StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest,
+            (await PostAsync(http, $"{path}/resolve?version=2", new { lines = Array.Empty<object>() }, token, company)).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound,
+            (await PostAsync(http, $"/api/v1/pur/invoices/{long.MaxValue}/resolve?version=2", Decide("Accept", "ok"), token, company)).StatusCode);
+        Assert.Equal(HttpStatusCode.UnprocessableEntity,
+            (await PostAsync(http, $"{path}/resolve?version=2", Decide("Accept", "   "), token, company)).StatusCode);
+        Assert.Equal(HttpStatusCode.UnprocessableEntity,
+            (await PostAsync(http, $"{path}/resolve?version=2", new { lines = new[] { new { lineNo = 2, action = "Accept", reason = "x" } } }, token, company)).StatusCode);
+
+        var rejected = await PostAsync(http, $"{path}/resolve?version=2", Decide("Reject", " Supplier overcharged "), token, company);
+        Assert.Equal(HttpStatusCode.OK, rejected.StatusCode);
+        var rejectedBody = await rejected.Content.ReadFromJsonAsync<JsonElement>(Ct);
+        Assert.Equal("Draft", rejectedBody.GetProperty("status").GetString());
+        Assert.Equal(3, rejectedBody.GetProperty("version").GetInt32());
+        // Outside Disputed nothing waits for a decision, so no differences are reported.
+        Assert.Equal("", DifferenceText(await FirstLineAsync()));
+        Assert.Equal(HttpStatusCode.Conflict,
+            (await PostAsync(http, $"{path}/resolve?version=2", Decide("Accept", "late"), token, company)).StatusCode);
+        await using (var check = database.CreateRawContext())
+            Assert.Equal(0m, await check.Database.SqlQuery<decimal>($"SELECT matched_reserved AS [Value] FROM dbo.pur_purchase_receipt_line WHERE id={receiptLineId}").SingleAsync(Ct));
+
+        Assert.Equal(HttpStatusCode.OK,
+            (await PostAsync(http, $"{path}/match?version=3", new { }, token, company)).StatusCode);
+        var accepted = await PostAsync(http, $"{path}/resolve?version=4", Decide("Accept", "Price increase agreed"), token, company);
+        Assert.Equal(HttpStatusCode.OK, accepted.StatusCode);
+        var acceptedBody = await accepted.Content.ReadFromJsonAsync<JsonElement>(Ct);
+        Assert.Equal("Matched", acceptedBody.GetProperty("status").GetString());
+        Assert.Equal(5, acceptedBody.GetProperty("version").GetInt32());
+
+        await using var final = database.CreateRawContext();
+        Assert.Equal(4m, await final.Database.SqlQuery<decimal>($"SELECT matched_reserved AS [Value] FROM dbo.pur_purchase_receipt_line WHERE id={receiptLineId}").SingleAsync(Ct));
+        Assert.Equal("Matched", await final.Database.SqlQuery<string>($"SELECT status AS [Value] FROM dbo.pur_purchase_invoice WHERE id={invoiceId}").SingleAsync(Ct));
+        var history = await final.Database.SqlQuery<string>($"SELECT CONCAT(invoice_version,':',action,':',reason,':',gross_difference) AS [Value] FROM dbo.pur_purchase_invoice_resolution WHERE company_id={company} AND invoice_id={invoiceId} ORDER BY invoice_version").ToListAsync(Ct);
+        Assert.Equal(["2:Reject:Supplier overcharged:4.8000", "4:Accept:Price increase agreed:4.8000"], history);
+    }
+
+    /// <summary>
+    /// PUR-POST-007（WU-PUR-008b4）：POST 端點的路由、驗證與權限；成功過帳的 FI 組合由 FinancePostingServiceTests
+    /// PUR-POST-001～006 以真實 SQL 覆蓋（本主機未設定 FI 科目映射，故 Matched 以外狀態先被 PUR 拒絕）。
+    /// </summary>
+    [Fact]
+    public async Task PurchaseInvoicePostEndpointEnforcesPermissionVersionAndStatus()
+    {
+        long company;
+        await using (var scope = factory.Services.CreateAsyncScope())
+            company = (await scope.ServiceProvider.GetRequiredService<OrganizationService>()
+                .CreateCompanyAsync("P" + Guid.NewGuid().ToString("N")[..12], "Invoice post", Ct)).Id;
+        long orderId, receiptLineId;
+        await using (var db = database.CreateRawContext())
+        {
+            await db.Database.ExecuteSqlAsync($"INSERT dbo.pur_purchase_order(company_id,supplier_id,currency,status,is_deleted,created_at,created_by,version) VALUES ({company},7,'TWD','Approved',0,'2026-01-01',1,1)", Ct);
+            orderId = await db.Database.SqlQuery<long>($"SELECT id AS [Value] FROM dbo.pur_purchase_order WHERE company_id={company}").SingleAsync(Ct);
+            await db.Database.ExecuteSqlAsync($"INSERT dbo.pur_purchase_order_line(company_id,purchase_order_id,line_no,material_id,quantity,unit_price,tax_rate_percent,created_at,created_by,version) VALUES ({company},{orderId},1,51,5,2,20,'2026-01-01',1,1)", Ct);
+            var orderLineId = await db.Database.SqlQuery<long>($"SELECT id AS [Value] FROM dbo.pur_purchase_order_line WHERE company_id={company}").SingleAsync(Ct);
+            await db.Database.ExecuteSqlAsync($"INSERT dbo.pur_purchase_receipt(company_id,purchase_order_id,supplier_id,currency,status,is_deleted,created_at,created_by,version) VALUES ({company},{orderId},7,'TWD','Posted',0,'2026-01-01',1,1)", Ct);
+            var receiptId = await db.Database.SqlQuery<long>($"SELECT id AS [Value] FROM dbo.pur_purchase_receipt WHERE company_id={company}").SingleAsync(Ct);
+            await db.Database.ExecuteSqlAsync($"INSERT dbo.pur_purchase_receipt_line(company_id,purchase_receipt_id,purchase_order_line_id,line_no,material_id,posted_received,posted_returned,pending_return_reserved,posted_invoiced,matched_reserved,created_at,created_by,version) VALUES ({company},{receiptId},{orderLineId},1,51,5,0,0,0,0,'2026-01-01',1,1)", Ct);
+            receiptLineId = await db.Database.SqlQuery<long>($"SELECT id AS [Value] FROM dbo.pur_purchase_receipt_line WHERE company_id={company}").SingleAsync(Ct);
+        }
+        using var http = factory.CreateClient();
+        var (userId, token) = await CreateUserAsync(http);
+        var (matcherId, matcherToken) = await CreateUserAsync(http);
+        await using (var scope = factory.Services.CreateAsyncScope())
+        {
+            var roles = scope.ServiceProvider.GetRequiredService<RoleService>();
+            var poster = (await roles.CreateAsync(new RoleInput("P" + Guid.NewGuid().ToString("N")[..12],
+                "Invoice poster", null, DataScope.Company, false,
+                [PurchasingPermissions.InvoiceCreate, PurchasingPermissions.InvoicePost]), Ct)).Id;
+            await roles.AssignAsync(userId, company, new UserCompanyAssignment(null, null, false, true, [poster]), Ct);
+            var matchOnly = (await roles.CreateAsync(new RoleInput("P" + Guid.NewGuid().ToString("N")[..12],
+                "Invoice matcher no post", null, DataScope.Company, false,
+                [PurchasingPermissions.InvoiceMatch]), Ct)).Id;
+            await roles.AssignAsync(matcherId, company, new UserCompanyAssignment(null, null, false, true, [matchOnly]), Ct);
+        }
+        var body = new { supplierId = 7, purchaseOrderId = orderId, currency = "TWD",
+            businessDate = "2028-02-29", supplierInvoiceNumber = "POST-" + company,
+            lines = new[] { new { lineNumber = 1, receiptLineId, quantity = 1m,
+                unitPrice = 2m, taxRatePercent = 20m, net = 2m, tax = .4m, gross = 2.4m } } };
+        var created = await PostAsync(http, "/api/v1/pur/invoices", body, token, company);
+        Assert.Equal(HttpStatusCode.Created, created.StatusCode);
+        var invoiceId = (await created.Content.ReadFromJsonAsync<JsonElement>(Ct)).GetProperty("id").GetInt64();
+        var path = $"/api/v1/pur/invoices/{invoiceId}/post";
+
+        Assert.Equal(HttpStatusCode.Unauthorized,
+            (await http.PostAsJsonAsync($"{path}?version=1", new { }, Ct)).StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden,
+            (await PostAsync(http, $"{path}?version=1", new { }, matcherToken, company)).StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest,
+            (await PostAsync(http, $"{path}?version=0", new { }, token, company)).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound,
+            (await PostAsync(http, $"/api/v1/pur/invoices/{long.MaxValue}/post?version=1", new { }, token, company)).StatusCode);
+        Assert.Equal(HttpStatusCode.Conflict,
+            (await PostAsync(http, $"{path}?version=2", new { }, token, company)).StatusCode);
+        var draft = await PostAsync(http, $"{path}?version=1", new { }, token, company);
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, draft.StatusCode);
+        Assert.Equal("PUR.INVOICE.INVALID_POST_STATUS",
+            (await draft.Content.ReadFromJsonAsync<JsonElement>(Ct)).GetProperty("errorCode").GetString());
+
+        await using var check = database.CreateRawContext();
+        Assert.Equal("Draft:1", await check.Database.SqlQuery<string>($"SELECT CONCAT(status,':',version) AS [Value] FROM dbo.pur_purchase_invoice WHERE id={invoiceId}").SingleAsync(Ct));
+    }
+
+    [Fact]
+    public async Task PurchaseInvoiceListAndDetailExposeSavedLinesAndDecisionHistory()
+    {
+        long company;
+        await using (var scope = factory.Services.CreateAsyncScope())
+            company = (await scope.ServiceProvider.GetRequiredService<OrganizationService>()
+                .CreateCompanyAsync("P" + Guid.NewGuid().ToString("N")[..12], "Invoice view", Ct)).Id;
+        long orderId, receiptLineId;
+        await using (var db = database.CreateRawContext())
+        {
+            await db.Database.ExecuteSqlAsync($"INSERT dbo.pur_purchase_order(company_id,supplier_id,currency,status,is_deleted,created_at,created_by,version) VALUES ({company},7,'TWD','Approved',0,'2026-01-01',1,1)", Ct);
+            orderId = await db.Database.SqlQuery<long>($"SELECT id AS [Value] FROM dbo.pur_purchase_order WHERE company_id={company}").SingleAsync(Ct);
+            await db.Database.ExecuteSqlAsync($"INSERT dbo.pur_purchase_order_line(company_id,purchase_order_id,line_no,material_id,quantity,unit_price,tax_rate_percent,created_at,created_by,version) VALUES ({company},{orderId},1,51,10,2,20,'2026-01-01',1,1)", Ct);
+            var orderLineId = await db.Database.SqlQuery<long>($"SELECT id AS [Value] FROM dbo.pur_purchase_order_line WHERE company_id={company}").SingleAsync(Ct);
+            await db.Database.ExecuteSqlAsync($"INSERT dbo.pur_purchase_receipt(company_id,purchase_order_id,supplier_id,currency,status,is_deleted,created_at,created_by,version) VALUES ({company},{orderId},7,'TWD','Posted',0,'2026-01-01',1,1)", Ct);
+            var receiptId = await db.Database.SqlQuery<long>($"SELECT id AS [Value] FROM dbo.pur_purchase_receipt WHERE company_id={company}").SingleAsync(Ct);
+            await db.Database.ExecuteSqlAsync($"INSERT dbo.pur_purchase_receipt_line(company_id,purchase_receipt_id,purchase_order_line_id,line_no,material_id,posted_received,posted_returned,pending_return_reserved,posted_invoiced,matched_reserved,created_at,created_by,version) VALUES ({company},{receiptId},{orderLineId},1,51,10,0,0,0,0,'2026-01-01',1,1)", Ct);
+            receiptLineId = await db.Database.SqlQuery<long>($"SELECT id AS [Value] FROM dbo.pur_purchase_receipt_line WHERE company_id={company}").SingleAsync(Ct);
+        }
+        using var http = factory.CreateClient();
+        var (userId, token) = await CreateUserAsync(http);
+        var (writerId, writerToken) = await CreateUserAsync(http);
+        await using (var scope = factory.Services.CreateAsyncScope())
+        {
+            var roles = scope.ServiceProvider.GetRequiredService<RoleService>();
+            var role = (await roles.CreateAsync(new RoleInput("P" + Guid.NewGuid().ToString("N")[..12],
+                "Invoice viewer", null, DataScope.Company, false,
+                [PurchasingPermissions.InvoiceCreate, PurchasingPermissions.InvoiceMatch,
+                    PurchasingPermissions.InvoiceResolve, PurchasingPermissions.InvoiceView,
+                    PurchasingPermissions.InvoiceExport]), Ct)).Id;
+            await roles.AssignAsync(userId, company, new UserCompanyAssignment(null, null, false, true, [role]), Ct);
+            var writeOnly = (await roles.CreateAsync(new RoleInput("P" + Guid.NewGuid().ToString("N")[..12],
+                "Invoice writer only", null, DataScope.Company, false,
+                [PurchasingPermissions.InvoiceCreate, PurchasingPermissions.InvoiceMatch]), Ct)).Id;
+            await roles.AssignAsync(writerId, company, new UserCompanyAssignment(null, null, false, true, [writeOnly]), Ct);
+        }
+        var (viewerId, viewerToken) = await CreateUserAsync(http);
+        await using (var scope = factory.Services.CreateAsyncScope())
+        {
+            var roles = scope.ServiceProvider.GetRequiredService<RoleService>();
+            var viewOnly = (await roles.CreateAsync(new RoleInput("P" + Guid.NewGuid().ToString("N")[..12],
+                "Invoice viewer only", null, DataScope.Company, false, [PurchasingPermissions.InvoiceView]), Ct)).Id;
+            await roles.AssignAsync(viewerId, company, new UserCompanyAssignment(null, null, false, true, [viewOnly]), Ct);
+        }
+        async Task<long> CreateInvoiceAsync(string number, string date, decimal quantity, decimal price)
+        {
+            var net = quantity * price;
+            var body = new { supplierId = 7, purchaseOrderId = orderId, currency = "TWD", businessDate = date,
+                supplierInvoiceNumber = number, lines = new[] { new { lineNumber = 1, receiptLineId, quantity,
+                    unitPrice = price, taxRatePercent = 20m, net, tax = net * 0.2m, gross = net * 1.2m } } };
+            var created = await PostAsync(http, "/api/v1/pur/invoices", body, token, company);
+            Assert.Equal(HttpStatusCode.Created, created.StatusCode);
+            return (await created.Content.ReadFromJsonAsync<JsonElement>(Ct)).GetProperty("id").GetInt64();
+        }
+        // Disputed (price 3 vs order 2) then rejected → Draft v3 with one history row; second invoice Matched.
+        var disputed = await CreateInvoiceAsync("VIEW-A-" + company, "2028-02-29", 4m, 3m);
+        var matched = await CreateInvoiceAsync("VIEW-B-" + company, "2028-01-15", 1m, 2m);
+        Assert.Equal(HttpStatusCode.OK, (await PostAsync(http, $"/api/v1/pur/invoices/{disputed}/match?version=1", new { }, token, company)).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await PostAsync(http, $"/api/v1/pur/invoices/{disputed}/resolve?version=2",
+            new { lines = new[] { new { lineNo = 1, action = "Reject", reason = "Supplier overcharged" } } }, token, company)).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await PostAsync(http, $"/api/v1/pur/invoices/{matched}/match?version=1", new { }, token, company)).StatusCode);
+
+        async Task<JsonElement> ListAsync(string query)
+        {
+            var response = await SendAsync(http, "/api/v1/pur/invoices" + query, token, company);
+            Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+            return await response.Content.ReadFromJsonAsync<JsonElement>(Ct);
+        }
+        long[] Ids(JsonElement page) => [.. page.GetProperty("items").EnumerateArray().Select(x => x.GetProperty("id").GetInt64())];
+
+        // Default newest business date first; only this company's invoices are listed.
+        var all = await ListAsync("");
+        Assert.Equal(2, all.GetProperty("totalCount").GetInt64());
+        Assert.Equal([disputed, matched], Ids(all));
+        var first = all.GetProperty("items")[0];
+        Assert.Equal("Draft", first.GetProperty("status").GetString());
+        Assert.Equal(3, first.GetProperty("version").GetInt32());
+        Assert.Equal(1, first.GetProperty("lineCount").GetInt32());
+        Assert.Equal(14.4m, first.GetProperty("totalGross").GetDecimal());
+        Assert.Equal("2028-02-29", first.GetProperty("businessDate").GetString());
+        Assert.Equal([matched, disputed], Ids(await ListAsync("?sort=totalGross")));
+        var secondPage = await ListAsync("?page=2&pageSize=1");
+        Assert.Equal(2, secondPage.GetProperty("totalCount").GetInt64());
+        Assert.Equal([matched], Ids(secondPage));
+        Assert.Equal([matched], Ids(await ListAsync("?status=Matched")));
+        Assert.Equal([disputed], Ids(await ListAsync("?keyword=VIEW-A")));
+        Assert.Equal([disputed], Ids(await ListAsync("?from=2028-02-01&to=2028-02-29")));
+        Assert.Equal([disputed, matched], Ids(await ListAsync($"?supplierId=7&purchaseOrderId={orderId}")));
+        Assert.Empty(Ids(await ListAsync("?supplierId=8")));
+
+        foreach (var bad in new[] { "?from=2028-03-01&to=2028-02-01", "?sort=createdBy", "?pageSize=0",
+                     "?supplierId=0", "?purchaseOrderId=-1", "?sort=totalGross,businessDate" })
+            Assert.Equal(HttpStatusCode.BadRequest, (await SendAsync(http, "/api/v1/pur/invoices" + bad, token, company)).StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, (await SendAsync(http, "/api/v1/pur/invoices", writerToken, company)).StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, (await SendAsync(http, $"/api/v1/pur/invoices/{disputed}", writerToken, company)).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await SendAsync(http, $"/api/v1/pur/invoices/{long.MaxValue}", token, company)).StatusCode);
+
+        var detailResponse = await SendAsync(http, $"/api/v1/pur/invoices/{disputed}", token, company);
+        Assert.Equal(HttpStatusCode.OK, detailResponse.StatusCode);
+        var detail = await detailResponse.Content.ReadFromJsonAsync<JsonElement>(Ct);
+        Assert.Equal("Draft", detail.GetProperty("status").GetString());
+        Assert.Equal(3, detail.GetProperty("version").GetInt32());
+        Assert.Equal("VIEW-A-" + company, detail.GetProperty("supplierInvoiceNumber").GetString());
+        Assert.Equal(orderId, detail.GetProperty("purchaseOrderId").GetInt64());
+        Assert.Equal(userId, detail.GetProperty("createdBy").GetInt64());
+        var line = Assert.Single(detail.GetProperty("lines").EnumerateArray());
+        Assert.Equal(receiptLineId, line.GetProperty("receiptLineId").GetInt64());
+        Assert.Equal(4m, line.GetProperty("quantity").GetDecimal());
+        Assert.Equal(3m, line.GetProperty("unitPrice").GetDecimal());
+        Assert.Equal(14.4m, line.GetProperty("gross").GetDecimal());
+        var decision = Assert.Single(detail.GetProperty("resolutions").EnumerateArray());
+        Assert.Equal(2, decision.GetProperty("invoiceVersion").GetInt32());
+        Assert.Equal("Reject", decision.GetProperty("action").GetString());
+        Assert.Equal("Supplier overcharged", decision.GetProperty("reason").GetString());
+        Assert.Equal(4.8m, decision.GetProperty("grossDifference").GetDecimal());
+        Assert.Equal(userId, decision.GetProperty("decidedBy").GetInt64());
+
+        // Another company sees neither the list rows nor the detail (404, not 403).
+        long other;
+        await using (var scope = factory.Services.CreateAsyncScope())
+        {
+            other = (await scope.ServiceProvider.GetRequiredService<OrganizationService>()
+                .CreateCompanyAsync("P" + Guid.NewGuid().ToString("N")[..12], "Invoice view other", Ct)).Id;
+            var roles = scope.ServiceProvider.GetRequiredService<RoleService>();
+            var role = (await roles.CreateAsync(new RoleInput("P" + Guid.NewGuid().ToString("N")[..12],
+                "Other viewer", null, DataScope.Company, false, [PurchasingPermissions.InvoiceView]), Ct)).Id;
+            await roles.AssignAsync(userId, other, new UserCompanyAssignment(null, null, false, true, [role]), Ct);
+        }
+        Assert.Equal(HttpStatusCode.NotFound, (await SendAsync(http, $"/api/v1/pur/invoices/{disputed}", token, other)).StatusCode);
+        var otherList = await SendAsync(http, "/api/v1/pur/invoices", token, other);
+        Assert.Equal(HttpStatusCode.OK, otherList.StatusCode);
+        Assert.Equal(0, (await otherList.Content.ReadFromJsonAsync<JsonElement>(Ct)).GetProperty("totalCount").GetInt64());
+
+        // PUR-INV-EXPORT-I71..I74: CSV export of every saved line under the list filters, language-following.
+        async Task<(HttpResponseMessage Response, string[] Lines)> ExportAsync(string query, string? language,
+            string bearer, long companyId)
+        {
+            var request = new HttpRequestMessage(HttpMethod.Get, "/api/v1/pur/invoices/export" + query);
+            request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", bearer);
+            request.Headers.Add("X-Company-Id", companyId.ToString(CultureInfo.InvariantCulture));
+            if (language is not null) request.Headers.AcceptLanguage.ParseAdd(language);
+            var response = await http.SendAsync(request, Ct);
+            if (response.StatusCode != HttpStatusCode.OK) return (response, []);
+            var bytes = await response.Content.ReadAsByteArrayAsync(Ct);
+            Assert.Equal([0xEF, 0xBB, 0xBF], bytes[..3]);
+            var text = System.Text.Encoding.UTF8.GetString(bytes, 3, bytes.Length - 3);
+            Assert.EndsWith("\r\n", text);
+            return (response, text[..^2].Split("\r\n"));
+        }
+        var (en, enLines) = await ExportAsync("?page=2&pageSize=1", "en", token, company);
+        Assert.Equal("text/csv; charset=utf-8", en.Content.Headers.ContentType!.ToString());
+        Assert.Equal("attachment; filename=\"purchase-invoices.csv\"", en.Content.Headers.ContentDisposition!.ToString());
+        Assert.Equal("2", Assert.Single(en.Headers.GetValues("X-Export-Row-Count")));
+        Assert.Equal("en", Assert.Single(en.Content.Headers.ContentLanguage));
+        // Paging is ignored; default order is newest business date first, then line number.
+        Assert.Equal([
+            "Supplier invoice no.,Invoice date,Status,Supplier ID,Purchase order ID,Currency,Line no.,Receipt line ID,"
+                + "Quantity,Unit price,Tax rate (%),Net,Tax,Gross",
+            $"VIEW-A-{company},2028-02-29,Draft,7,{orderId},TWD,1,{receiptLineId},4.000000,3.000000,20.0000,12.0000,2.4000,14.4000",
+            $"VIEW-B-{company},2028-01-15,Matched,7,{orderId},TWD,1,{receiptLineId},1.000000,2.000000,20.0000,2.0000,0.4000,2.4000"
+        ], enLines);
+        var (hans, hansLines) = await ExportAsync("?status=Matched", "zh-Hans", token, company);
+        Assert.Equal("1", Assert.Single(hans.Headers.GetValues("X-Export-Row-Count")));
+        Assert.StartsWith("供应商发票号,发票日期,状态,", hansLines[0]);
+        Assert.Contains(",已比对,", Assert.Single(hansLines[1..]));
+        var (_, hantLines) = await ExportAsync("?sort=totalGross", "zh-Hant", token, company);
+        Assert.StartsWith("供應商發票號,發票日期,狀態,", hantLines[0]);
+        Assert.Equal([$"VIEW-B-{company}", $"VIEW-A-{company}"], hantLines[1..].Select(x => x.Split(',')[0]));
+        Assert.Contains(",草稿,", hantLines[2]);
+        var (empty, emptyLines) = await ExportAsync("?supplierId=8", "en", token, company);
+        Assert.Equal("0", Assert.Single(empty.Headers.GetValues("X-Export-Row-Count")));
+        Assert.Single(emptyLines);
+        foreach (var bad in new[] { "?from=2028-03-01&to=2028-02-01", "?sort=createdBy", "?supplierId=0",
+                     "?sort=totalGross,businessDate", "?status=Unknown" })
+            Assert.Equal(HttpStatusCode.BadRequest, (await ExportAsync(bad, "en", token, company)).Response.StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, (await ExportAsync("", "en", viewerToken, company)).Response.StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, (await ExportAsync("", "en", writerToken, company)).Response.StatusCode);
+        // userId holds only VIEW in the other company → EXPORT is forbidden there, never another company's rows.
+        Assert.Equal(HttpStatusCode.Forbidden, (await ExportAsync("", "en", token, other)).Response.StatusCode);
     }
 
     private static Task<HttpResponseMessage> PostAsync(HttpClient client, string path, object body, string token, long companyId)

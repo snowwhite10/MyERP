@@ -1,5 +1,9 @@
 # INV API
 
+## WU-BI-003a4 internal low-stock KPI owner
+
+`IInventoryLowStockSource` in INV Contracts exposes `CaptureAsync(asOf, warehouseId)` and `ReadAsync(manifestId, asOf, warehouseId)` to BI Application. This is an internal owner contract, with no new INV HTTP route. INV requires current-company `INV.SAFETY_STOCK.VIEW` at company scope for each call; a narrower SYS scope is denied until persisted warehouse ownership can be proven. The response contains manifest ID, as-of, optional warehouse, capture and expiry times, low count and threshold count. Invalid date/filter returns 400, changed/expired manifest returns 409, incomplete/corrupt source has a named business error. WU-BI-003b owns the BI HTTP route, Swagger and product card.
+
 ## WU-INV-020d 擬定 Application reader 契約
 
 `IPostedMovementSnapshotReader.ReadAsync(PostedMovementReadRequest, CancellationToken)` 由 INV 擁有、SCM 只經 Application／Contracts 呼叫。這是 WU-INV-020a 的實作規格，**目前沒有此介面或 HTTP 路由**，不作 Swagger 已交付宣稱。不得讓 SCM 讀 `inv_` 表、使用 `IStockBalanceQuery` 或暫估估值代替。第一請求 `cursor=null,pageToken=null` 建立已提交快照；後續請求必須帶原 `cursor`、完全相同的 company/item/warehouse/date filter、pageSize 和原 owner 發的 `pageToken`。`pageSize` 為 1–500，預設 100；要重讀首頁須使用同一 cursor、空 pageToken，不能藉此取得最新資料。
@@ -67,11 +71,11 @@
 
 審批歷史由 `IApprovalHistoryReader` 經 SYS Application 契約查詢，INV 不直接讀 `sys_` 表；INV 端先驗證單據 VIEW 權限與公司歸屬，再回傳該單據所有送審輪次。VIEW 角色可看本單據的駁回原因，毋須 SYS 審批管理權限。選項端點另需 INV 單據 CREATE／EDIT 權限，只有組裝 VIEW 的角色取得 403。
 
-## WU-INV-015a 跨模組 Application 契約（ADR-064；015b 待 PUR／SD）
+## WU-INV-015a 跨模組 Application 契約（ADR-064；015b 已驗收）
 
 PUR／SD 應從已保存單據明細呼叫 `IExternalInventoryPostingService.PostPurchaseInboundAsync`／`PostSalesOutboundAsync`，使用 `PurchaseInboundLine`／`SalesOutboundLine`；INV 固定來源 `PURCHASE_INBOUND`／`SALES_OUTBOUND`、方向 In／Out，銷售成本固定 null。呼叫前必須建立包含 SYS 核准決定與來源狀態的交易，否則回 `INV.POSTING.TRANSACTION_REQUIRED`。`SourceId` 是來源模組單據 ID；`BusinessDate`、行號、基本單位數量、倉儲位置與批序號一律取已保存快照。既有通用 `IInventoryPostingService` 仍供 INV 自有單據使用；PUR／SD 不應引用它。相同快照重放回原異動 ID，差異回 409 `INV.POSTING.CONFLICT`。015b 由 PUR／SD 回呼處理器驗證目前公司、待審狀態及版本，與 SYS 決定、來源狀態及 INV 異動共用交易；駁回不呼叫過帳。INV 不查 PUR／SD 表，也不接受用戶端直接宣稱核准。
 
-BlueWhale 的 Inventory 5.8 Sales Outbound (Approval)／5.19 Purchase Inbound (Approval) 只作介面對照；MyERP 操作介面由 SD／PUR 頁或 SYS 待審任務承載，不另開 INV 寫入 API。INV 側真實 SQL 驗收見 INV-XMOD-001～004／006；實際單據與 HTTP 驗收留 015b。
+BlueWhale 的 Inventory 5.8 Sales Outbound (Approval)／5.19 Purchase Inbound (Approval) 只作介面對照；MyERP 操作介面由 SD／PUR 頁或 SYS 待審任務承載，不另開 INV 寫入 API。INV 側真實 SQL 驗收見 INV-XMOD-001～004／006；實際單據與 HTTP 驗收已於 015b 完成（INV-XMOD-005）。
 
 ## WU-INV-014d／014a 估值查詢契約（014b 公開 API 待實作）
 
@@ -258,3 +262,13 @@ WU-SD-004c2b2d（ADR-154）：`IInventoryPostingService.PostAsync`／`IExternalI
 ## WU-SD-008a3 銷退入庫 Application 契約（ADR-188）
 
 `IExternalInventoryPostingService.PostSalesReturnInboundAsync(long sourceId, DateOnly businessDate, IReadOnlyList<SalesReturnInboundLine> lines)`：行為 `SalesReturnInboundLine(LineNo, OriginalMovementId, ItemId, WarehouseId, LocationId?, Quantity)`；回傳 `SalesReturnInboundResult(Replayed, Movements)`，每行 `SalesReturnInboundMovement(LineNo, MovementId, OriginalMovementId, UnitCost?)` 按行號升冪。無呼叫端交易 `INV.POSTING.TRANSACTION_REQUIRED`；形狀錯誤 400（`sourceId`、`lines`、`lines[i].originalMovementId` 等）；原出庫拒絕 422（BR-INV-070）；不同快照 409 `INV.POSTING.CONFLICT`。不提供 HTTP 端點。
+
+## WU-PUR-007c1 採購退貨出庫 Application 契約（ADR-223）
+
+`IExternalInventoryPostingService.PostPurchaseReturnAsync(long sourceId, DateOnly businessDate, IReadOnlyList<PurchaseReturnOutboundLine> lines)`：行為 `PurchaseReturnOutboundLine(LineNo, OriginalMovementId, ItemId, WarehouseId, LocationId?, Quantity, Tracking?)`；回傳 `PurchaseReturnOutboundResult(Replayed, Movements)`，每行 `PurchaseReturnOutboundMovement(LineNo, MovementId, OriginalMovementId, OriginalUnitCost)` 按行號升冪。無呼叫端交易 `INV.POSTING.TRANSACTION_REQUIRED`；形狀錯誤 400（`sourceId`、`lines`、`lines[i].originalMovementId`、`itemId`、`warehouseId`、`quantity`）；原入庫與批序號來源拒絕 422（BR-INV-071）；不同快照 409 `INV.POSTING.CONFLICT`。不提供 HTTP 端點。
+
+`IPurchaseInboundEvidenceQuery.FindAsync(IReadOnlyCollection<long> receiptIds)`（WU-PUR-007c3，ADR-224）：唯讀，回目前公司 `PURCHASE_INBOUND` In 異動 `PurchaseInboundEvidence(ReceiptId, LineNo, MovementId, ItemId, WarehouseId, LocationId?, Quantity, UnitCost?)`，按收貨 ID、行號升冪；IDs 須為正數且 ≤ 1000（否則 400 `receiptIds`），空集合回空；他公司或不存在者不回傳。不提供 HTTP 端點。
+
+## WU-BI-002b2 進出存三報表擁有者路由（ADR-263）
+
+`GET /api/v1/inv/reports/inventory-flow-detail`、`/inventory-balance`、`/inventory-flow-summary`：需目前公司 `INV.REPORT.VIEW` 且資料範圍為公司（窄範圍 403）。三視圖都取自 WU-BI-002b1 保存的同一 Posted 流水集合（含期初）：明細為期內每筆異動（調撥兩腿各一列），結存為物料＋倉庫＋儲位的期初／入／出／期末與負數標記，匯總為期內按鍵與方向分組。首頁保存新集合並回 `nextToken`／`sourceSetToken`；token 綁定公司、actor 權限、視圖、日期、物料、倉庫、儲位與頁大小，每頁重驗權限。錯誤：400 篩選或 token 無效、403、409 `INV.REPORT.MANIFEST_EXPIRED`、422 `INV.REPORT.SOURCE_LIMIT`／`INV.REPORT.SOURCE_INCOMPLETE`。Contracts 介面 `IInventoryFlowReportSource` 供 BI 外觀（WU-BI-002c）使用。既有 `stock-flow` 即時報表不變。

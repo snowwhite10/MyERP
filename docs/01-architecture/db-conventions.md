@@ -73,6 +73,8 @@
 
 常用長度：代碼 `VARCHAR(30)`、單號 `VARCHAR(30)`、名稱 `NVARCHAR(200)`、備註 `NVARCHAR(500)`、地址 `NVARCHAR(500)`、電話 `VARCHAR(30)`、電郵 `VARCHAR(254)`。
 
+正式 `SystemClock.LocalNow` 將牆上時間向下取整至整微秒（10 個 .NET ticks），使首次回應、保存值與重讀的 `DATETIME2(6)` 時間戳一致；`Now` 仍保留原精度，供非資料庫時間用途。測試替身若模擬時間戳重放，也應提供整微秒時間。
+
 **禁止**：`float` / `real`（C# `float` / `double`）用於業務數值；`DATETIME`、`SMALLDATETIME`、`MONEY`、`TEXT`、`NTEXT`；`DateTime.Now` / `DateTime.UtcNow`（用 `IClock`）。業務日期不做時區轉換。
 
 ## 5. 必備欄位

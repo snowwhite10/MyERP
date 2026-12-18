@@ -15,6 +15,7 @@ using MyERP.Modules.System.Application.Numbering;
 using MyERP.Modules.System.Application.Notifications;
 using MyERP.Modules.System.Application.Parameters;
 using MyERP.Shared.Settings;
+using MyERP.Shared.Reporting;
 using MyERP.Modules.System.Application.Seeding;
 using MyERP.Modules.System.Application.Security;
 using MyERP.Shared.Infrastructure.Seeding;
@@ -71,7 +72,12 @@ public sealed class SystemModule : IErpModule
         // 審批流程引擎（WU-SYS-009、ADR-022）
         services.AddScoped<ApprovalFlowService>();
         services.AddScoped<ApprovalDelegationService>();
-        services.AddScoped<ApprovalWorkflowService>();
+        services.AddScoped(sp => new ApprovalWorkflowService(
+            sp.GetRequiredService<MyErpDbContext>(),
+            sp.GetRequiredService<MyERP.Shared.Time.IClock>(),
+            sp.GetRequiredService<MyERP.Shared.Security.ICurrentUser>(),
+            sp.GetRequiredService<MyERP.Shared.Auditing.IAuditTrail>(),
+            new DeferredApprovalResultHandlers(sp)));
         services.AddScoped<IApprovalWorkflowService>(sp => sp.GetRequiredService<ApprovalWorkflowService>());
         services.AddScoped<IApprovalHistoryReader>(sp => sp.GetRequiredService<ApprovalWorkflowService>());
 
@@ -114,6 +120,7 @@ public sealed class SystemModule : IErpModule
         services.AddOptions<CaptchaOptions>().Bind(configuration.GetSection(CaptchaOptions.SectionName)).ValidateOnStart();
         services.AddSingleton<IValidateOptions<CaptchaOptions>, CaptchaOptionsValidator>();
         services.AddOptions<JwtOptions>().Bind(configuration.GetSection(JwtOptions.SectionName)).ValidateOnStart();
+        services.AddSingleton<IOperationalReportCursorKey, OperationalReportCursorKey>();
         services.AddSingleton<IPostConfigureOptions<JwtOptions>, DevelopmentJwtKeySetup>();
         services.AddSingleton<IValidateOptions<JwtOptions>, JwtOptionsValidator>();
         services.AddScoped<CaptchaService>();
@@ -137,4 +144,14 @@ public sealed class SystemModule : IErpModule
             });
         services.AddAuthorization();
     }
+}
+
+// SYS must construct the workflow before resolving document handlers: some posting handlers
+// need partner lookups, and partner lookups use the workflow for submission operations.
+internal sealed class DeferredApprovalResultHandlers(IServiceProvider services) : IEnumerable<IApprovalResultHandler>
+{
+    public IEnumerator<IApprovalResultHandler> GetEnumerator() =>
+        services.GetServices<IApprovalResultHandler>().GetEnumerator();
+
+    global::System.Collections.IEnumerator global::System.Collections.IEnumerable.GetEnumerator() => GetEnumerator();
 }

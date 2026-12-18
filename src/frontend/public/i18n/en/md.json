@@ -71,6 +71,13 @@
     "calculator": "Conversion calculator", "quantity": "Quantity", "convert": "Convert",
     "invalidCalculation": "Enter a quantity (up to 12 integer and 6 decimal digits) and choose both units."
   },
+  "assetClass": {
+    "title": "Asset classes", "formTitle": "Asset class", "search": "Search code or name",
+    "code": "Code", "name": "Name", "status": "Status", "actions": "Actions",
+    "active": "Active", "inactive": "Inactive", "empty": "No asset classes", "noResults": "No asset classes match this search",
+    "invalidCode": "Use 1–30 letters, digits, hyphens or underscores.",
+    "invalidName": "Enter a name of up to 200 characters."
+  },
   "customerCategory": {
     "title": "Customer categories", "formTitle": "Customer category", "search": "Search code or name",
     "code": "Code", "name": "Name", "status": "Status", "actions": "Actions",

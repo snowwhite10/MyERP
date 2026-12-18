@@ -68,7 +68,7 @@ public sealed class GlPostingTransactionPortTests
                 && x.Lifetime == ServiceLifetime.Scoped);
         // Mapping sources: the Development demo seed (ADR-105, version 0 outside Development so it fails closed) and
         // the SD invoice account map (ADR-109, one row per company). SD/Return (ADR-113) reuses that row through its own source.
-        // PUR/PurchaseInvoice reads its own FI purchase invoice account map (ADR-116); FI/SalesCollection and FI/CollectionWriteOff share the collection map (ADR-120). Each source type has exactly one implementation.
+        // PUR/PurchaseInvoice reads its own FI purchase invoice account map (ADR-116); FI/SalesCollection and FI/CollectionWriteOff share the collection map (ADR-120); FI/PurchasePayment and FI/PaymentWriteOff share the purchase payment map (ADR-251); FI/OtherPayment and FI/OtherCollection read the per-category map row of the scope's category (ADR-211/258). Each source type has exactly one implementation.
         services.Where(x => x.ServiceType == typeof(IGlPostingMappingVersionSource))
             .Select(x => (x.ImplementationType, x.Lifetime)).Should().BeEquivalentTo(new[]
             {
@@ -76,14 +76,34 @@ public sealed class GlPostingTransactionPortTests
                 (typeof(SalesInvoiceAccountMapStore), ServiceLifetime.Scoped),
                 (typeof(SalesReturnMappingVersionSource), ServiceLifetime.Scoped),
                 (typeof(PurchaseInvoiceAccountMapStore), ServiceLifetime.Scoped),
+                (typeof(PurchaseCreditMappingVersionSource), ServiceLifetime.Scoped),
                 (typeof(SalesCollectionAccountMapStore), ServiceLifetime.Scoped),
                 (typeof(CollectionWriteOffMappingVersionSource), ServiceLifetime.Scoped),
+                (typeof(PurchasePaymentAccountMapStore), ServiceLifetime.Scoped),
+                (typeof(PaymentWriteOffMappingVersionSource), ServiceLifetime.Scoped),
+                (typeof(OtherPaymentMappingVersionSource), ServiceLifetime.Scoped),
+                (typeof(OtherCollectionMappingVersionSource), ServiceLifetime.Scoped),
+                (typeof(FixedAssetMappingVersionSource), ServiceLifetime.Scoped),
             });
 
         await using var provider = Provider(3);
         await using var scope = provider.CreateAsyncScope();
         scope.ServiceProvider.GetRequiredService<IGlPostingService>().Should().BeOfType<GlPostingService>();
         scope.ServiceProvider.GetRequiredService<IGlPostingTransactionPort>().Should().BeOfType<GlPostingTransactionPort>();
+    }
+
+    [Fact]
+    public async Task AssetMappingVersionRequiresAnExplicitCurrentCompanyAssetClass()
+    {
+        await using var provider = Provider(3);
+        await using var scope = provider.CreateAsyncScope();
+        var versions = scope.ServiceProvider.GetRequiredService<IEnumerable<IGlPostingMappingVersionSource>>();
+        var source = versions.Single(x => x is FixedAssetMappingVersionSource);
+        var identity = new GlPostingSource(3, "FI", FixedAssetAcquisitionSource.AcquisitionType, 51, 4, new string('A', 64));
+        GlPostingMappingVersionRules.Select(versions, identity).Should().BeSameAs(source);
+        (await source.ReadCurrentVersionAsync(3, TestContext.Current.CancellationToken)).Should().Be(0);
+        scope.ServiceProvider.GetRequiredService<FixedAssetPostingScope>().AssetClassId = 7;
+        (await source.ReadCurrentVersionAsync(4, TestContext.Current.CancellationToken)).Should().Be(0);
     }
 
     [Theory]

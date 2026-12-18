@@ -1,6 +1,6 @@
 {
   "flow": {
-    "title": "進出存報表", "scope": "依業務日期統計已過帳基本單位數量；此報表不是估值金額。", "from": "起始日", "to": "截止日", "item": "物料", "warehouse": "倉庫", "location": "儲位", "all": "全部", "chooseWarehouse": "請先選擇倉庫", "run": "查詢", "export": "匯出完整 CSV", "cancel": "取消匯出", "noExport": "查詢有資料後才可匯出", "snapshot": "查詢時間（UTC+8）", "total": "共 {{count}} 列", "opening": "期初", "inbound": "期間入", "outbound": "期間出", "closing": "期末", "negative": "負結存", "prompt": "請選擇日期並查詢。", "empty": "目前條件沒有已過帳異動。", "invalidDates": "請填寫有效的起始日及截止日，且起始日不得晚於截止日。", "limit": "本次匯出快照超過 10,000 列；畫面是先前的查詢快照，請縮小條件並重新查詢。", "denied": "您沒有匯出權限。", "failed": "查詢或匯出失敗，請重試。", "trace": "追蹤碼", "invalidExport": "伺服器沒有回傳有效的匯出筆數，請重試。", "zeroExport": "匯出結果為 0 列，沒有下載檔案。", "exported": "已下載 {{count}} 列 CSV。", "cancelled": "已取消匯出，沒有下載檔案。"
+    "title": "進出存報表", "scope": "依業務日期統計已過帳基本單位數量；此報表不是估值金額。", "from": "起始日", "to": "截止日", "item": "物料", "warehouse": "倉庫", "location": "儲位", "all": "全部", "chooseWarehouse": "請先選擇倉庫", "run": "查詢", "export": "匯出完整 CSV", "cancel": "取消匯出", "noExport": "查詢有資料後才可匯出", "exportBusy": "匯出進行中；請先取消目前匯出。", "snapshot": "查詢時間（UTC+8）", "total": "共 {{count}} 列", "opening": "期初", "inbound": "期間入", "outbound": "期間出", "closing": "期末", "negative": "負結存", "prompt": "請選擇日期並查詢。", "empty": "目前條件沒有已過帳異動。", "invalidDates": "請填寫有效的起始日及截止日，且起始日不得晚於截止日。", "limit": "本次匯出快照超過 10,000 列；畫面是先前的查詢快照，請縮小條件並重新查詢。", "denied": "您沒有匯出權限。", "failed": "查詢或匯出失敗，請重試。", "trace": "追蹤碼", "invalidExport": "伺服器沒有回傳有效的匯出筆數，請重試。", "zeroExport": "匯出結果為 0 列，沒有下載檔案。", "exported": "已下載 {{count}} 列 CSV。", "cancelled": "已取消匯出，沒有下載檔案。"
   },
   "selection": { "item": "選擇物料", "warehouse": "選擇倉庫", "location": "選擇儲位", "code": "代碼", "name": "名稱", "inactive": "已停用", "chooseWarehouseFirst": "請先選擇倉庫" },
   "safety": {
@@ -29,6 +29,7 @@
     "direction": "方向", "allDirections": "全部方向", "in": "入庫", "out": "出庫",
     "date": "業務日期", "source": "來源", "quantity": "數量", "unitCost": "單位成本",
     "search": "查詢", "print": "列印", "export": "匯出供 Excel 開啟", "empty": "沒有庫存記錄",
+    "noResults": "沒有符合條件的庫存記錄。", "loadFailed": "讀取庫存失敗，請重試。", "chooseWarehouse": "請先選擇倉庫。",
     "invalidDates": "截止日不可早於起始日。"
   },
   "opening": {
@@ -37,7 +38,7 @@
     "amount": "金額", "postedAt": "過帳時間", "addLine": "新增明細", "removeLine": "刪除明細", "lineNo": "第 {{no}} 行",
     "preview": "預覽檢查", "submit": "提交並過帳", "print": "列印", "export": "匯出供 Excel 開啟", "search": "查詢",
     "from": "啟用起日", "to": "啟用迄日", "allItems": "全部物料", "allWarehouses": "全部倉庫", "keyword": "備註或請求鍵",
-    "close": "關閉", "empty": "沒有期初庫存", "invalidDates": "迄日不可早於起日。",
+    "close": "關閉", "empty": "沒有期初庫存", "noResults": "沒有符合篩選條件的期初批次。", "loadFailed": "期初庫存載入失敗，請重新查詢。", "invalidDates": "迄日不可早於起日。",
     "hint": "數量以物料基本單位輸入。提交後立即入庫過帳，不可修改；如有錯誤請以其他入庫或出庫調整。",
     "invalid": "請填啟用日期及至少一筆有效明細；數量須大於 0，數量與單價最多六位小數。",
     "previewOk": "預覽通過：合計數量 {{quantity}}、金額 {{amount}}，可以提交。",
@@ -54,7 +55,8 @@
     "delete": "刪除", "print": "列印", "export": "匯出供 Excel 使用", "search": "搜尋", "from": "起日", "to": "迄日",
     "all": "全部", "draft": "草稿", "pending": "待審", "rejected": "已駁回", "posted": "已過帳",
     "invalid": "請填日期及至少一筆有效明細；數量與單價最多六位小數。",
-    "empty": "沒有入庫單", "loading": "載入中", "back": "返回入庫列表", "confirmDelete": "刪除此草稿？"
+    "validation": { "dateRequired": "請填業務日期。", "itemRequired": "請選擇物料。", "warehouseRequired": "請選擇倉庫。", "quantityInvalid": "數量須為正數，且最多六位小數。", "unitCostInvalid": "單價不可為負數，且最多六位小數。" },
+    "empty": "尚無入庫單。", "noResults": "沒有符合篩選條件的入庫單。", "loadFailed": "讀取入庫單失敗，請重試。", "invalidDates": "迄日不可早於起日。", "exportBusy": "匯出進行中，請稍候。", "close": "關閉詳情", "loading": "載入中", "back": "返回入庫列表", "confirmDelete": "刪除此草稿？"
   },
   "issue": {
     "title": "其他出庫", "new": "新增出庫單", "edit": "編輯出庫單", "number": "單號",
@@ -64,7 +66,8 @@
     "delete": "刪除", "print": "列印", "export": "匯出供 Excel 使用", "search": "搜尋", "from": "起日", "to": "迄日",
     "all": "全部", "draft": "草稿", "pending": "待審", "rejected": "已駁回", "posted": "已過帳",
     "invalid": "請填日期及至少一筆有效明細；數量與單價最多六位小數。",
-    "empty": "沒有出庫單", "loading": "載入中", "back": "返回出庫列表", "confirmDelete": "刪除此草稿？"
+    "validation": { "dateRequired": "請填寫業務日期。", "itemRequired": "請選擇物料。", "warehouseRequired": "請選擇倉庫。", "quantityInvalid": "數量須大於 0，且最多六位小數。", "unitCostInvalid": "估算單價須為非負數，且最多六位小數。" },
+    "empty": "沒有出庫單", "noResults": "沒有符合篩選條件的出庫單。", "loadFailed": "讀取出庫單失敗，請重試。", "invalidDates": "迄日不可早於起日。", "exportBusy": "匯出進行中，請稍候。", "close": "關閉詳情", "loading": "載入中", "back": "返回出庫列表", "confirmDelete": "刪除此草稿？"
   },
   "stocktake": {
     "title": "庫存盤點", "new": "新增盤點", "count": "輸入實盤", "back": "返回盤點", "date": "業務日期", "remark": "備註",
@@ -75,7 +78,7 @@
     "fillUncounted": "未盤填帳面", "save": "保存實盤", "refresh": "重新快照", "submit": "送審",
     "recount": "帳面數量有變化，請重新盤點此行。", "staleKeys": "快照後庫存有異動，請檢查這些項目並重新快照。",
     "invalidScope": "請選擇業務日期及至少一個倉庫。", "invalidCount": "請檢查實地行，數量須為非負數且最多六位小數。",
-      "missing": "送審前必須完成每行及每個批序號的實盤。", "empty": "沒有盤點單",
+      "missing": "送審前必須完成每行及每個批序號的實盤。", "empty": "沒有盤點單", "noResults": "沒有符合篩選條件的盤點單。", "loadFailed": "盤點單載入失敗，請重新搜尋。",
       "numberLabel": "單號", "keyword": "單號或備註", "from": "起日", "to": "迄日", "statusLabel": "狀態", "all": "全部", "filter": "搜尋", "lines": "明細行",
       "export": "匯出供 Excel 使用", "delete": "刪除", "print": "列印", "close": "關閉", "approval": "審批", "differenceOnly": "只列差異", "gain": "盤盈", "loss": "盤虧", "match": "相符", "uncounted": "未盤", "type": "類型",
       "confirmDelete": "刪除此草稿？", "invalidDates": "迄日不可早於起日。",
@@ -123,6 +126,6 @@
     "invalid": "請填日期及至少一筆有效明細：物料、調出與調入倉庫必填，數量須大於 0 且最多六位小數。",
     "sameKey": "調出與調入的倉庫及儲位不可完全相同。", "invalidDates": "迄日不可早於起日。",
     "hint": "數量以物料基本單位輸入。批號／序號取自調出位置並原樣轉入；草稿可暫缺，送審前必須完整。",
-    "empty": "沒有調撥單", "back": "返回調撥列表", "confirmDelete": "刪除此草稿？"
+    "empty": "沒有調撥單", "noResults": "沒有符合篩選條件的調撥單。", "loadFailed": "調撥單載入失敗，請重新搜尋。", "back": "返回調撥列表", "confirmDelete": "刪除此草稿？"
   }
 }

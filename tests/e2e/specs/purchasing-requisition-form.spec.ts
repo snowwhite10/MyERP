@@ -17,14 +17,14 @@ async function capture(page: Page, name: string): Promise<void> {
 }
 
 test('PUR-UI-002/005 creates with an authorized MD item and exact quantity', async ({ page }) => {
-  let persisted: typeof saved | null = null; let requestBody: any;
+  const persistence: { value: typeof saved | null } = { value: null }; let requestBody: any;
   await page.route('**/api/v1/pur/requisitions**', route => {
     const url = new URL(route.request().url());
     if (url.pathname.endsWith('/item-options')) return route.fulfill({ json: { items: [
       { id: 11, code: 'ITEM11', name: 'Bolt', isActive: true }], totalCount: 1 } });
-    if (route.request().method() === 'POST') { requestBody = route.request().postDataJSON(); persisted = saved;
+    if (route.request().method() === 'POST') { requestBody = route.request().postDataJSON(); persistence.value = saved;
       return route.fulfill({ status: 201, json: saved }); }
-    return route.fulfill({ json: { items: persisted ? [persisted] : [], totalCount: persisted ? 1 : 0 } });
+    return route.fulfill({ json: { items: persistence.value ? [persistence.value] : [], totalCount: persistence.value ? 1 : 0 } });
   });
   await page.goto('/pur/requisitions/new');
   const form = page.getByTestId('pur-requisition-form');
@@ -42,7 +42,7 @@ test('PUR-UI-002/005 creates with an authorized MD item and exact quantity', asy
   await expect(page.getByTestId('pur-requisition-row-7')).toContainText('REQ-0007');
   expect(requestBody.lines[0].quantity).toBe('1.123456');
   expect(requestBody).not.toHaveProperty('requesterId');
-  expect(persisted?.lines[0].quantity).toBe(1.123456);
+  expect(persistence.value?.lines[0].quantity).toBe(1.123456);
   await capture(page, '4.9-success-light-zh-Hant');
   await chooseTheme(page, 'dark'); await capture(page, '4.9-success-dark-zh-Hant');
 });
