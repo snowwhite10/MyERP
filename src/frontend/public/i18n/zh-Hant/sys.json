@@ -222,6 +222,7 @@
     "updated": "已更新 {{delegator}} 的審批代理。"
   },
   "approval": {
+    "documentTypeNames": { "AP_CREDIT": "採購折讓單", "AP_OTHER_PAYMENT": "其他付款單", "AP_PAYMENT": "採購付款單", "AP_SETTLEMENT": "應付沖帳單", "AR_COLLECTION": "收款單", "AR_OTHER_COLLECTION": "其他收款單", "AR_SETTLEMENT": "應收沖帳單", "FA_ASSET": "固定資產", "INV_ASSEMBLY": "組裝單", "INV_DISASSEMBLY": "拆卸單", "INV_OTHER_ISSUE": "其他出庫單", "INV_OTHER_RECEIPT": "其他入庫單", "INV_STOCKTAKE": "盤點單", "INV_TRANSFER": "調撥單", "MD_CUSTOMER": "客戶", "MD_SUPPLIER": "供應商", "PUR_ORDER": "採購訂單", "PUR_RECEIPT": "採購收貨單", "PUR_REQUISITION": "請購單", "PUR_RETURN": "採購退貨單", "PUR_RFQ": "詢價單", "SAL_DELIVERY": "出貨單", "SAL_INVOICE": "銷售發票", "SAL_ORDER": "銷售訂單", "SAL_QUOTATION": "報價單", "SAL_RETURN": "銷售退貨單" },
     "approverValue": "{{type}}：{{approver}}",
     "title": "審批待辦",
     "tasks": "我的待辦",

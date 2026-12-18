@@ -222,6 +222,7 @@
     "updated": "已更新 {{delegator}} 的审批代理。"
   },
   "approval": {
+    "documentTypeNames": { "AP_CREDIT": "采购折让单", "AP_OTHER_PAYMENT": "其他付款单", "AP_PAYMENT": "采购付款单", "AP_SETTLEMENT": "应付冲账单", "AR_COLLECTION": "收款单", "AR_OTHER_COLLECTION": "其他收款单", "AR_SETTLEMENT": "应收冲账单", "FA_ASSET": "固定资产", "INV_ASSEMBLY": "组装单", "INV_DISASSEMBLY": "拆卸单", "INV_OTHER_ISSUE": "其他出库单", "INV_OTHER_RECEIPT": "其他入库单", "INV_STOCKTAKE": "盘点单", "INV_TRANSFER": "调拨单", "MD_CUSTOMER": "客户", "MD_SUPPLIER": "供应商", "PUR_ORDER": "采购订单", "PUR_RECEIPT": "采购收货单", "PUR_REQUISITION": "请购单", "PUR_RETURN": "采购退货单", "PUR_RFQ": "询价单", "SAL_DELIVERY": "出货单", "SAL_INVOICE": "销售发票", "SAL_ORDER": "销售订单", "SAL_QUOTATION": "报价单", "SAL_RETURN": "销售退货单" },
     "approverValue": "{{type}}：{{approver}}",
     "title": "审批待办",
     "tasks": "我的待办",

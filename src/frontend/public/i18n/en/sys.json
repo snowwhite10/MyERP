@@ -222,6 +222,7 @@
     "updated": "The delegate of {{delegator}} was updated."
   },
   "approval": {
+    "documentTypeNames": { "AP_CREDIT": "Purchase credit note", "AP_OTHER_PAYMENT": "Other payment", "AP_PAYMENT": "Purchase payment", "AP_SETTLEMENT": "Payable settlement", "AR_COLLECTION": "Collection receipt", "AR_OTHER_COLLECTION": "Other collection", "AR_SETTLEMENT": "Receivable settlement", "FA_ASSET": "Fixed asset", "INV_ASSEMBLY": "Assembly", "INV_DISASSEMBLY": "Disassembly", "INV_OTHER_ISSUE": "Other issue", "INV_OTHER_RECEIPT": "Other receipt", "INV_STOCKTAKE": "Stocktake", "INV_TRANSFER": "Stock transfer", "MD_CUSTOMER": "Customer", "MD_SUPPLIER": "Supplier", "PUR_ORDER": "Purchase order", "PUR_RECEIPT": "Purchase receipt", "PUR_REQUISITION": "Purchase requisition", "PUR_RETURN": "Purchase return", "PUR_RFQ": "Request for quotation", "SAL_DELIVERY": "Sales delivery", "SAL_INVOICE": "Sales invoice", "SAL_ORDER": "Sales order", "SAL_QUOTATION": "Sales quotation", "SAL_RETURN": "Sales return" },
     "approverValue": "{{type}}: {{approver}}",
     "title": "Approvals",
     "tasks": "My tasks",

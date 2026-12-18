@@ -153,7 +153,7 @@ Real API and SQL Server (no mocks): Sales Order Create 2.5 saved-credit panel (o
 | 1 | all | 20.1 result matches data | Every figure and message (limit, this order, remaining, excess 180, saved version 2, reason, Pending/Approved) equals the SQL rows asserted in the same test. | OK | SD-CREDIT-REAL-001～003 |
 | 2 | (setup) | Permission | Seeded `manager` could not final-approve an over-limit order (no SAL.CREDIT.OVERRIDE; 8.70 disabled approve). | P1 (demo flow impossible) | Fixed: ADR-175 seed grant, SystemSeedTests + SQL precondition in the spec |
 | 3 | real-credit-2.4-submit-reason-light | Validation | After typing the reason, the earlier "請輸入覆核信用額度的理由" error and red border stay until the next submit click. | P3 | Fixed by WU-SD-006c4a (2026-12-19): typing a non-blank reason clears the required error and red border; a server 400 error clears on any edit. Visually checked in English light/dark with a temporary spec (removed). |
-| 4 | real-credit-8.70-* | Wording / format | Excess "180 TWD" and amount "1,680" without two decimals (SD screens show 180.00); header shows the code "SAL.ORDER". | P3 | WU-SYS-APPROVAL-FMT |
+| 4 | real-credit-8.70-* | Wording / format | Excess "180 TWD" and amount "1,680" without two decimals (SD screens show 180.00); header shows the code "SAL.ORDER". | P3 | Fixed in WU-SYS-APPROVAL-FMT (2026-12-19): two decimals and document type names |
 | 5 | real-credit-2.4-submitted-* | Traceability | The saved override is shown only in the submit notice; reopening the order shows no override record. | P3 | WU-SD-006c4b |
 
 Dark mode: all text readable, warning and success alerts keep contrast. No untranslated keys (also asserted by the spec).

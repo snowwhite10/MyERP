@@ -275,7 +275,7 @@ test.describe('真實 API 信用覆核：超額訂單 → 送審覆核 → 最�
     await page.getByTestId('sys-approval-comment').fill('同意出貨');
     await page.locator('.ant-modal-footer .ant-btn-primary').click();
     // The first approve is refused by SD (422): nothing is saved and the reason field appears.
-    await expect(page.getByTestId('sys-approval-credit-excess')).toContainText(`超出客戶可用信用額度 ${EXCESS} TWD，您的核准尚未保存`);
+    await expect(page.getByTestId('sys-approval-credit-excess')).toContainText(`超出客戶可用信用額度 ${money(EXCESS)} TWD，您的核准尚未保存`);
     await expect(page.getByTestId('sys-approval-override-reason')).toBeFocused();
     expect(savedOrders(tw01, customer.id)[0], 'refused approve leaves the order pending').toMatchObject({ status: 'Pending', version: order!.version });
     expect(approvalInstance(order!.approvalInstanceId!)?.status).toBe('Pending');
@@ -287,7 +287,7 @@ test.describe('真實 API 信用覆核：超額訂單 → 送審覆核 → 最�
 
     await page.getByTestId('sys-approval-override-reason').fill(`  ${approvalReason} `);
     await page.locator('.ant-modal-footer .ant-btn-primary').click();
-    await expect(page.getByTestId('sys-approval-notice')).toContainText(`已核准 ${no}，並以您的理由覆核超出信用額度 ${EXCESS} TWD`);
+    await expect(page.getByTestId('sys-approval-notice')).toContainText(`已核准 ${no}，並以您的理由覆核超出信用額度 ${money(EXCESS)} TWD`);
     await expect(page.getByTestId(`sys-approval-task-${no}`)).toHaveCount(0);
 
     const final = savedOrders(tw01, customer.id)[0]!;

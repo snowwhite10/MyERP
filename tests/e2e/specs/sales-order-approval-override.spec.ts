@@ -73,7 +73,7 @@ test('SD-APPROVAL-OVR-E2E-001 over-limit final approval asks for a reason, sends
   await page.getByTestId('sys-approval-approve-SO-0081').click();
   await page.getByTestId('sys-approval-comment').fill('同意出貨');
   await confirm(page);
-  await expect(page.getByTestId('sys-approval-credit-excess')).toContainText('超出客戶可用信用額度 250 TWD，您的核准尚未保存');
+  await expect(page.getByTestId('sys-approval-credit-excess')).toContainText('超出客戶可用信用額度 250.00 TWD，您的核准尚未保存');
   await expect(page.getByTestId('sys-approval-override-reason')).toBeFocused();
   await expect(page.getByTestId('sys-approval-decision-error')).toHaveCount(0);
   expect(calls).toHaveLength(1);
@@ -97,7 +97,7 @@ test('SD-APPROVAL-OVR-E2E-001 over-limit final approval asks for a reason, sends
   expect(calls).toHaveLength(2);
 
   await confirm(page);
-  await expect(page.getByTestId('sys-approval-notice')).toContainText('已核准 SO-0081，並以您的理由覆核超出信用額度 250 TWD');
+  await expect(page.getByTestId('sys-approval-notice')).toContainText('已核准 SO-0081，並以您的理由覆核超出信用額度 250.00 TWD');
   // 畫面與資料一致：送出的理由已去除前後空白、待辦已移除
   expect(calls).toHaveLength(3);
   expect(calls[2]).toEqual({ path: '/api/v1/sys/approvals/52/approve',
@@ -145,8 +145,8 @@ test('SD-APPROVAL-OVR-E2E-004 the over-limit refusal and reason field in English
   await mockInbox(page, () => limitExceeded);
   await page.goto('/sys/approvals');
   const cases = [
-    { lang: 'en', excess: 'exceeds the customer\'s available credit by 250 TWD. Your approval was not saved.', label: 'Credit override reason' },
-    { lang: 'zh-Hans', excess: '超出客户可用信用额度 250 TWD，您的核准尚未保存', label: '信用复核理由' },
+    { lang: 'en', excess: 'exceeds the customer\'s available credit by 250.00 TWD. Your approval was not saved.', label: 'Credit override reason' },
+    { lang: 'zh-Hans', excess: '超出客户可用信用额度 250.00 TWD，您的核准尚未保存', label: '信用复核理由' },
   ] as const;
   for (const c of cases) {
     await chooseLanguage(page, c.lang);

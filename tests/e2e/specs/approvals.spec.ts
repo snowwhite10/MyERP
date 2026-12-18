@@ -363,7 +363,7 @@ test.describe('審批（全權限）', () => {
     await page.getByTestId('layout-menu-sys').click();
     await page.getByTestId('layout-menu-sys-approvals').click();
     await expect(page.getByTestId('sys-approval-task-PO-0001')).toContainText('第 1 / 2 步');
-    await expect(page.getByTestId('sys-approval-task-PO-0001')).toContainText('250,000.5');
+    await expect(page.getByTestId('sys-approval-task-PO-0001')).toContainText('250,000.50');
     await expect(page.getByTestId('sys-approval-on-behalf-PO-0002')).toContainText('代 gm.wang');
 
     await page.getByTestId('sys-approval-approve-PO-0001').click();
@@ -389,7 +389,7 @@ test.describe('審批（全權限）', () => {
     expect(calls.filter((c) => c.method === 'GET').at(-1)?.query).toContain('status=Rejected');
 
     await page.getByTestId('sys-approval-history-detail-31').click();
-    await expect(page.locator('.ant-modal-title', { hasText: 'PUR.ORDER PO-0001 的審批記錄' })).toBeVisible();
+    await expect(page.locator('.ant-modal-title', { hasText: '採購訂單 PO-0001 的審批記錄' })).toBeVisible();
     await expect(page.getByTestId('sys-approval-detail-step-1')).toContainText('deputy.chen');
     await expect(page.getByTestId('sys-approval-detail-step-1')).toContainText('代 gm.wang');
     await expect(page.getByTestId('sys-approval-detail-step-2')).toContainText('價格太高');

@@ -660,7 +660,7 @@ describe('SYS approvals', () => {
       first.flush(page([task(), task({ instanceId: 32, documentNo: 'PO-0002', onBehalfOfUserId: 21, onBehalfOfUsername: 'gm', stepNo: 2, stepName: 'GM' })]));
       await render();
       const row = fixture.nativeElement.querySelector('[data-testid="sys-approval-task-PO-0001"]').textContent as string;
-      expect(row).toContain('250,000.5');
+      expect(row).toContain('250,000.50');
       expect(row).toContain('Step 1 of 3');
       expect(row).toContain('2026-10-11 09:15');
       expect(fixture.nativeElement.querySelector('[data-testid="sys-approval-on-behalf-PO-0002"]').textContent).toContain('On behalf of gm');
@@ -762,7 +762,7 @@ describe('SYS approvals', () => {
       expect(inbox.creditOverride()).toEqual({ excess: 1234.5, currency: 'TWD', permission: 'SAL.CREDIT.OVERRIDE' });
       expect(inbox.decisionError()).toBeNull();
       await render();
-      expect(dialogElement('sys-approval-credit-excess')!.textContent).toContain('1,234.5 TWD');
+      expect(dialogElement('sys-approval-credit-excess')!.textContent).toContain('1,234.50 TWD');
       expect(dialogElement('sys-approval-credit-excess')!.textContent).toContain('not saved');
       expect(dialogElement('sys-approval-override-reason')).not.toBeNull();
       expect(dialogElement('sys-approval-decision-error')).toBeNull();
@@ -786,12 +786,12 @@ describe('SYS approvals', () => {
       expect(second.request.body).toEqual({ comment: 'ok', version: 4, overrideReason: 'Long-standing customer, CFO agreed' });
       second.flush(detail({ documentType: 'SAL.ORDER', documentNo: 'SO-0007', status: 'Approved' }));
       expect(inbox.notice()).toBe('sys.approval.approvedWithOverride');
-      expect(inbox.noticeParams()).toEqual({ no: 'SO-0007', amount: '1,234.5', currency: 'TWD' });
+      expect(inbox.noticeParams()).toEqual({ no: 'SO-0007', amount: '1,234.50', currency: 'TWD' });
       expect(inbox.decision()).toBeNull();
       expectTasks().flush(page([]));
       await render();
       expect(fixture.nativeElement.querySelector('[data-testid="sys-approval-notice"]').textContent)
-        .toContain('Approved SO-0007 and overrode the credit limit by 1,234.5 TWD');
+        .toContain('Approved SO-0007 and overrode the credit limit by 1,234.50 TWD');
     });
 
     it('SYS-APPROVAL-OVR-UI-002 without SAL.CREDIT.OVERRIDE approve is disabled with the reason; reject still works', async () => {

@@ -25,6 +25,7 @@ import {
   ApprovalService,
   ApprovalStatus,
   approvalStatusKey,
+  documentTypeKey,
   ApprovalTask,
   approverTypeKey,
   COMMENT_MAX_LENGTH,
@@ -135,9 +136,9 @@ export interface ApprovalDecisionDialog {
           <tbody>
             @for (row of tasksTable.data; track row.instanceId) {
               <tr [attr.data-testid]="'sys-approval-task-' + row.documentNo">
-                <td>{{ row.documentType }}<br /><strong>{{ row.documentNo }}</strong></td>
+                <td><span [title]="row.documentType">{{ documentTypeKey(row.documentType) | translate }}</span><br /><strong>{{ row.documentNo }}</strong></td>
                 <td>{{ row.summary }}</td>
-                <td class="erp-approval-inbox__amount">{{ row.amount | number: '1.0-4' }}</td>
+                <td class="erp-approval-inbox__amount">{{ row.amount | number: '1.2-4' }}</td>
                 <td>{{ row.submittedByUsername }}</td>
                 <td>{{ displayTime(row.submittedAt) }}</td>
                 <td>
@@ -185,9 +186,9 @@ export interface ApprovalDecisionDialog {
           <tbody>
             @for (row of historyTable.data; track row.id) {
               <tr [attr.data-testid]="'sys-approval-history-' + row.id">
-                <td>{{ row.documentType }}<br /><strong>{{ row.documentNo }}</strong></td>
+                <td><span [title]="row.documentType">{{ documentTypeKey(row.documentType) | translate }}</span><br /><strong>{{ row.documentNo }}</strong></td>
                 <td>{{ row.summary }}</td>
-                <td class="erp-approval-inbox__amount">{{ row.amount | number: '1.0-4' }}</td>
+                <td class="erp-approval-inbox__amount">{{ row.amount | number: '1.2-4' }}</td>
                 <td>
                   <nz-tag [nzColor]="statusColor(row.status)">{{ approvalStatusKey(row.status) | translate }}</nz-tag>
                   @if (row.currentStepNo) {
@@ -219,13 +220,13 @@ export interface ApprovalDecisionDialog {
         }
         @if (decision(); as current) {
           <p data-testid="sys-approval-decision-summary">
-            {{ current.task.documentType }} {{ current.task.documentNo }} · {{ current.task.amount | number: '1.0-4' }}
+            {{ documentTypeKey(current.task.documentType) | translate }} {{ current.task.documentNo }} · {{ current.task.amount | number: '1.2-4' }}
             · {{ 'sys.approval.stepOf' | translate: { no: current.task.stepNo, count: current.task.stepCount } }} {{ current.task.stepName }}
           </p>
         }
         @if (creditOverride(); as over) {
           <nz-alert nzType="warning" nzShowIcon data-testid="sys-approval-credit-excess"
-            [nzMessage]="(decisionUncertain() ? 'sys.approval.credit.excessUncertain' : 'sys.approval.credit.excess') | translate: { amount: (over.excess | number: '1.0-4'), currency: over.currency ?? '' }"
+            [nzMessage]="(decisionUncertain() ? 'sys.approval.credit.excessUncertain' : 'sys.approval.credit.excess') | translate: { amount: (over.excess | number: '1.2-4'), currency: over.currency ?? '' }"
             [nzDescription]="(overrideBlocked() ? 'sys.approval.credit.needOverride' : 'sys.approval.credit.overrideHint') | translate" />
           @if (!overrideBlocked()) {
             <div class="erp-approval-inbox__field">
@@ -258,7 +259,7 @@ export interface ApprovalDecisionDialog {
       </ng-container>
     </nz-modal>
 
-    <nz-modal [nzVisible]="detailOpen()" [nzTitle]="'sys.approval.detailTitle' | translate: detailParams()" nzWidth="900px"
+    <nz-modal [nzVisible]="detailOpen()" [nzTitle]="'sys.approval.detailTitle' | translate: { type: (documentTypeKey(detailParams().type) | translate), no: detailParams().no }" nzWidth="900px"
       [nzFooter]="null" (nzOnCancel)="closeDetail()">
       <ng-container *nzModalContent>
         @if (detailError()) {
@@ -269,7 +270,7 @@ export interface ApprovalDecisionDialog {
             <dt>{{ 'sys.approval.status' | translate }}</dt>
             <dd><nz-tag [nzColor]="statusColor(d.status)">{{ approvalStatusKey(d.status) | translate }}</nz-tag></dd>
             <dt>{{ 'sys.approval.amount' | translate }}</dt>
-            <dd>{{ d.amount | number: '1.0-4' }}</dd>
+            <dd>{{ d.amount | number: '1.2-4' }}</dd>
             <dt>{{ 'sys.approval.summary' | translate }}</dt>
             <dd>{{ d.summary }}</dd>
             <dt>{{ 'sys.approval.submittedBy' | translate }}</dt>
@@ -294,7 +295,7 @@ export interface ApprovalDecisionDialog {
                   <td>
                     {{ step.name }}
                     @if (step.minAmount !== null) {
-                      <small>≥ {{ step.minAmount | number: '1.0-4' }}</small>
+                      <small>≥ {{ step.minAmount | number: '1.2-4' }}</small>
                     }
                   </td>
                   <td>
@@ -347,6 +348,7 @@ export class ApprovalInbox {
 
   readonly statuses = APPROVAL_STATUSES;
   readonly approvalStatusKey = approvalStatusKey;
+  readonly documentTypeKey = documentTypeKey;
   readonly stepStatusKey = stepStatusKey;
   readonly approverTypeKey = approverTypeKey;
   readonly statusColor = statusColor;
@@ -562,7 +564,7 @@ export class ApprovalInbox {
         this.deciding.set(false);
         // 有送出理由且單據已最終核准 → 說明已覆核的超額；其他情況照一般提示
         if (over && result.status === 'Approved') {
-          this.noticeParams.set({ no: task.documentNo, amount: formatNumber(over.excess, this.locale, '1.0-4'), currency: over.currency ?? '' });
+          this.noticeParams.set({ no: task.documentNo, amount: formatNumber(over.excess, this.locale, '1.2-4'), currency: over.currency ?? '' });
           this.notice.set('sys.approval.approvedWithOverride');
         } else {
           this.noticeParams.set({ no: task.documentNo });

@@ -243,6 +243,19 @@ export function approvalErrorKey(error: unknown): string {
   return apiErrorKey(error, APPROVAL_ERROR_CODES);
 }
 
+/** 已知審批單據類型（各模組 `DocumentType` 常數）；有三語名稱，未列出者直接顯示代碼。 */
+const KNOWN_DOCUMENT_TYPES: ReadonlySet<string> = new Set([
+  'AP.CREDIT', 'AP.OTHER_PAYMENT', 'AP.PAYMENT', 'AP.SETTLEMENT', 'AR.COLLECTION', 'AR.OTHER_COLLECTION', 'AR.SETTLEMENT', 'FA.ASSET',
+  'INV.ASSEMBLY', 'INV.DISASSEMBLY', 'INV.OTHER_ISSUE', 'INV.OTHER_RECEIPT', 'INV.STOCKTAKE', 'INV.TRANSFER', 'MD.CUSTOMER', 'MD.SUPPLIER',
+  'PUR.ORDER', 'PUR.RECEIPT', 'PUR.REQUISITION', 'PUR.RETURN', 'PUR.RFQ',
+  'SAL.DELIVERY', 'SAL.INVOICE', 'SAL.ORDER', 'SAL.QUOTATION', 'SAL.RETURN',
+]);
+
+/** 單據類型顯示名稱的 i18n key（例如 `SAL.ORDER` → 銷售訂單）；未知類型回傳代碼本身（translate 找不到 key 時原樣顯示）。 */
+export function documentTypeKey(code: string): string {
+  return KNOWN_DOCUMENT_TYPES.has(code) ? `sys.approval.documentTypeNames.${code.replace('.', '_')}` : code;
+}
+
 /** 列舉值的 i18n key（i18n key 段落一律 camelCase）。 */
 export function approvalStatusKey(status: ApprovalStatus): string {
   return `sys.approval.statuses.${camel(status)}`;
