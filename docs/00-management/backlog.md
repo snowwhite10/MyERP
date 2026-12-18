@@ -272,7 +272,7 @@
 | WU-FI-004c | FI/GL | 會計期間及傳票三語亮暗畫面、Playwright 截圖 QA | P1 | SPLIT | 004b | 2026-11-13 拆為 004c1 期間列表、004c2 期間寫入對話框、004c3 傳票列表／詳情、004c4 真實 API 雙斷言與 QA 報告；父項不計。 |
 | WU-FI-004c1 | FI/GL | 會計期間查看介面 6.20：受權選單／路由、篩選、URL、分頁排序、三語亮暗、錯誤與空狀態、Playwright 截圖 | P1 | DONE | 004b1 | 2026-11-13T18:56:07+08:00：REQ_IO_A6.20.1–4 唯讀頁；前端單元 766/766（GL 10）、E2E 全量 481 passed／5 skipped、GL 6/6、截圖 14 張已檢視；P3 重試鈕寬度已修。真實 API 雙斷言在 004c4。 |
 | WU-FI-004c2 | FI/GL | 期間建立／日期修改／關閉／重開／刪除對話框：分動作權限、版本 409、Posted 422、changed=false 警告、截圖 | P1 | DONE | 004c1、004b2 | 2026-11-13T19:12:35+08:00：REQ_IO_A6.21.1–4；前端單元 782/782（GL 期間 26）、GL E2E 9/9、截圖 13 張已檢視，P2 錯誤未指明期間已修；P3 列 WU-FI-004c2a。 |
-| WU-FI-004c2a | FI/GL | 期間列按鈕 aria-label 帶期間日期；共用版本衝突訊息在列表已自動重讀時改為「列表已更新，請再試」 | P3 | TODO | 004c2 | UX 審查 P3（optimization-log 2026-11-13）。 |
+| WU-FI-004c2a | FI/GL | 期間列按鈕 aria-label 帶期間日期；共用版本衝突訊息在列表已自動重讀時改為「列表已更新，請再試」 | P3 | DONE | 004c2 | 2026-12-19T02:02:24+08:00：四個列按鈕 aria-label 帶期間日期（三語）；版本衝突改用共用 CONFLICT_RELOADED（新 isConcurrencyConflict）；建置成功、GL 期間單元 20/20、E2E 9/9，stale 亮暗圖重拍已檢視。 |
 | WU-FI-004c3 | FI/GL | 已過帳傳票查看介面：列表篩選（期間、日期、來源、科目）、詳情分錄、保存快照、三語亮暗截圖 | P1 | DONE | 004c1 | 2026-11-13T19:46:53+08:00：REQ_IO_A6.22.1–7；共用 decimal-text 精確金額；前端單元 802/802（傳票 16＋decimal 4）、GL 傳票 E2E 7/7、截圖 19 張已檢視，P3 日期換行已修；P3 列 WU-FI-004c3a。 |
 | WU-FI-004c3a | FI/GL | 傳票編號改為支援 Ctrl＋點擊的連結（`?journal=<id>`）；篩選 placeholder 省略號統一 | P3 | DONE | 004c3 | web-design-guidelines 審查 P3（optimization-log 2026-11-13）。 2026-11-14T09:17:14+08:00：FI-GL-JNL-UI-010；前端單元 824/824、GL 傳票 E2E 8/8。 |
 | WU-FI-004c4 | FI/GL | 期間與傳票真實 API E2E（SQL 保存資料雙斷言）、種子、FI GL qa-report | P1 | SPLIT | 004c2、004c3 | 2026-11-13 拆為 004c4a 示範種子、004c4b 真實 API E2E 與 qa-report；父項不計。 |

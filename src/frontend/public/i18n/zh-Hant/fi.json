@@ -174,7 +174,11 @@
     "unchangedDates": "沒有儲存任何變更：期間日期本來就是 {{start}} – {{end}}（第 {{version}} 版）。",
     "unchangedClosed": "沒有儲存任何變更：期間 {{start}} – {{end}} 本來就已關閉（第 {{version}} 版）。",
     "unchangedOpen": "沒有儲存任何變更：期間 {{start}} – {{end}} 本來就是開啟（第 {{version}} 版）。",
-    "actionTarget": "期間 {{start}} – {{end}}："
+    "actionTarget": "期間 {{start}} – {{end}}：",
+    "editAria": "修改期間 {{start}} – {{end}} 的日期",
+    "closeAria": "關閉期間 {{start}} – {{end}}",
+    "reopenAria": "重開期間 {{start}} – {{end}}",
+    "deleteAria": "刪除期間 {{start}} – {{end}}"
   },
   "glJournal": {
     "title": "已過帳傳票",

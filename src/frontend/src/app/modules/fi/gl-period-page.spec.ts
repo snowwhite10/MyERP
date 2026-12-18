@@ -272,7 +272,7 @@ describe('FI-GL-UI accounting period page', () => {
       http.expectOne(isList).flush(page([{ ...open, version: 2 }]));
       fixture.detectChanges();
       expect(view.dialogOpen()).toBe(false);
-      expect(text('fi-gl-period-action-error')).toContain('Someone else changed this record');
+      expect(text('fi-gl-period-action-error')).toContain('The latest data has been reloaded');
       expect(text('fi-gl-period-version-21')).toBe('2');
     });
 

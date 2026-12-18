@@ -11,12 +11,12 @@ import { NzTagModule } from 'ng-zorro-antd/tag';
 import { Observable } from 'rxjs';
 import { HasPermissionDirective } from '../../core/auth/has-permission.directive';
 import { CompanyContextService } from '../../core/company/company-context.service';
-import { apiErrorTraceId } from '../../core/http/api-error';
+import { apiErrorTraceId, CONFLICT_RELOADED_ERROR_KEY } from '../../core/http/api-error';
 import { ApiErrorDisplay } from '../../shared/api-error-display';
 import { displayTime, validIsoDate } from '../../shared/date';
 import { ErpDialogService } from '../../shared/dialogs/dialog.service';
 import { HasUnsavedChanges } from '../../shared/document-page/unsaved-changes.guard';
-import { isMissingRowError, isStaleRowError } from '../../shared/list-page/stale-row';
+import { isConcurrencyConflict, isMissingRowError, isStaleRowError } from '../../shared/list-page/stale-row';
 import { nextTableState, PAGE_SIZE_OPTIONS, sortOrderOf } from '../../shared/list-page/table-query';
 import {
   DEFAULT_GL_PERIOD_SORT, GL_PERIOD_SORTS, GL_PERIOD_STATUSES, GlPeriod, GlPeriodDates, GlPeriodService, GlPeriodStatus,
@@ -89,16 +89,16 @@ type RowAction = 'close' | 'reopen' | 'delete';
           <td [attr.data-testid]="'fi-gl-period-changed-' + row.id">{{ changedAt(row) }}</td>
           <td class="actions" *erpHasPermission="writePermissions">
             <button nz-button nzType="link" type="button" *erpHasPermission="'GL.PERIOD.EDIT'" [disabled]="busy()"
-              [attr.data-testid]="'fi-gl-period-edit-' + row.id" (click)="openEdit(row)">{{ 'fi.glPeriod.edit' | translate }}</button>
+              [attr.data-testid]="'fi-gl-period-edit-' + row.id" [attr.aria-label]="'fi.glPeriod.editAria' | translate: { start: row.startDate, end: row.endDate }" (click)="openEdit(row)">{{ 'fi.glPeriod.edit' | translate }}</button>
             @if (row.status === 'Open') {
               <button nz-button nzType="link" type="button" *erpHasPermission="'GL.PERIOD.CLOSE'" [disabled]="busy()"
-                [attr.data-testid]="'fi-gl-period-close-' + row.id" (click)="confirmClose(row)">{{ 'fi.glPeriod.close' | translate }}</button>
+                [attr.data-testid]="'fi-gl-period-close-' + row.id" [attr.aria-label]="'fi.glPeriod.closeAria' | translate: { start: row.startDate, end: row.endDate }" (click)="confirmClose(row)">{{ 'fi.glPeriod.close' | translate }}</button>
             } @else {
               <button nz-button nzType="link" type="button" *erpHasPermission="'GL.PERIOD.REOPEN'" [disabled]="busy()"
-                [attr.data-testid]="'fi-gl-period-reopen-' + row.id" (click)="confirmReopen(row)">{{ 'fi.glPeriod.reopen' | translate }}</button>
+                [attr.data-testid]="'fi-gl-period-reopen-' + row.id" [attr.aria-label]="'fi.glPeriod.reopenAria' | translate: { start: row.startDate, end: row.endDate }" (click)="confirmReopen(row)">{{ 'fi.glPeriod.reopen' | translate }}</button>
             }
             <button nz-button nzType="link" nzDanger type="button" *erpHasPermission="'GL.PERIOD.DELETE'" [disabled]="busy()"
-              [attr.data-testid]="'fi-gl-period-delete-' + row.id" (click)="confirmDelete(row)">{{ 'fi.glPeriod.delete' | translate }}</button>
+              [attr.data-testid]="'fi-gl-period-delete-' + row.id" [attr.aria-label]="'fi.glPeriod.deleteAria' | translate: { start: row.startDate, end: row.endDate }" (click)="confirmDelete(row)">{{ 'fi.glPeriod.delete' | translate }}</button>
           </td>
         </tr> }</tbody>
       </nz-table>
@@ -335,7 +335,9 @@ export class GlPeriodPage implements HasUnsavedChanges {
 
   private fail(failure: unknown, row: GlPeriod): void {
     this.actionTarget.set({ start: row.startDate, end: row.endDate });
-    this.actionError.set(this.api.errorKey(failure)); this.actionTraceId.set(apiErrorTraceId(failure));
+    // A version conflict always re-reads the list (save and row actions), so say so instead of "reload and retry".
+    this.actionError.set(isConcurrencyConflict(failure) ? CONFLICT_RELOADED_ERROR_KEY : this.api.errorKey(failure));
+    this.actionTraceId.set(apiErrorTraceId(failure));
   }
 
   private openDialog(): void {

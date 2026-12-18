@@ -348,7 +348,7 @@ test('FI-GL-UI-013/016/017/018 overlap, stale version, Posted protection and mis
   await page.getByTestId('fi-gl-period-edit-22').click();
   await page.getByTestId('fi-gl-period-form-end').fill('2026-12-30');
   await page.getByRole('dialog').getByRole('button', { name: '儲存' }).click();
-  await expect(page.getByTestId('fi-gl-period-action-error')).toContainText('重新載入');
+  await expect(page.getByTestId('fi-gl-period-action-error')).toContainText('已重新載入最新資料');
   await expect(page.getByTestId('fi-gl-period-action-target')).toHaveText('期間 2026-12-01 – 2026-12-31：');
   await expect(page.getByRole('dialog')).toHaveCount(0);
   await expect(page.getByTestId('fi-gl-period-version-22')).toHaveText('5');

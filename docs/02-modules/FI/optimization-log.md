@@ -1791,3 +1791,8 @@ WU-FI-STMT024-FIXTURE (first-phase order 6, 2026-12-18, diagnosing-bugs):
 2. Cause: the fixture inserted the receipt with `UnappliedAmount = 0`. The BR-FI-033/034 trigger `tr_ar_collection_receipt_origin` requires a newly posted receipt to have unapplied = amount, and only allows unapplied to go down later. The product rule is correct; the test data was wrong.
 3. Change: the fixture inserts the receipt fully unapplied (2,205.0000), adds the settlement and the 2,205 allocations, and then reduces unapplied to 0 in the same save. This matches the real posting order. No assertion was changed or removed.
 4. Effect: FI_STMT_024 targeted run 1/1 passes. Backend full suite is 4959/4959. The deferred FI-STMT-024 entry is cleared.
+
+WU-FI-004c2a (P3 from WU-FI-004c2 UX review, 2026-12-19T02:02:24+08:00):
+1. Problem: on `/gl/periods` the row buttons ("Change dates", "Close", "Reopen", "Delete") repeat on every row, so a screen reader hears the same label without knowing which period; a stale-version refusal said "Reload and try again" although the page had already re-read the list.
+2. Change: each row button has an aria-label with the period dates (`fi.glPeriod.editAria/closeAria/reopenAria/deleteAria`, three languages). A 409 `COMMON.CONCURRENCY.CONFLICT` now shows the shared `errors.COMMON.CONCURRENCY.CONFLICT_RELOADED` text; the check was split out of `isStaleRowError` as `isConcurrencyConflict` (shared/list-page/stale-row.ts) without changing `isStaleRowError`.
+3. Effect: build succeeds; GL period unit 20/20 and E2E 9/9 with the stale assertions tightened to the reloaded wording; `6.21-stale-*` light/dark retaken and reviewed.

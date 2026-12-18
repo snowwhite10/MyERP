@@ -174,7 +174,11 @@
     "unchangedDates": "没有保存任何变更：期间日期本来就是 {{start}} – {{end}}（第 {{version}} 版）。",
     "unchangedClosed": "没有保存任何变更：期间 {{start}} – {{end}} 本来就已关闭（第 {{version}} 版）。",
     "unchangedOpen": "没有保存任何变更：期间 {{start}} – {{end}} 本来就是开启（第 {{version}} 版）。",
-    "actionTarget": "期间 {{start}} – {{end}}："
+    "actionTarget": "期间 {{start}} – {{end}}：",
+    "editAria": "修改期间 {{start}} – {{end}} 的日期",
+    "closeAria": "关闭期间 {{start}} – {{end}}",
+    "reopenAria": "重开期间 {{start}} – {{end}}",
+    "deleteAria": "删除期间 {{start}} – {{end}}"
   },
   "glJournal": {
     "title": "已过账凭证",

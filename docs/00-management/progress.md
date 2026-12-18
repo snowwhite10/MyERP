@@ -1,5 +1,6 @@
 # 進度總覽
 
+- 2026-12-19T02:02:24+08:00 WU-FI-004c2a 完成（P3）：會計期間列的修改日期／關閉／重開／刪除按鈕加上帶期間日期的 aria-label（三語）；版本衝突 409 時因列表已自動重讀，改顯示共用「已重新載入最新資料，請檢查後再試」（新 isConcurrencyConflict）。前端建置成功、GL 期間單元 20/20、E2E 9/9，stale 亮暗圖重拍並目視確認。下一項：WU-FI-005c1-AMTWRAP。
 - 2026-12-19T01:57:36+08:00 WU-MD-CATEGORY-READONLY-COLUMN 完成（P3）：共用分類頁（CategoryList）的「操作」欄頭與儲存格改以 EDIT／DELETE 任一權限控制，只有 VIEW 時整欄隱藏，不再留空白欄。資產類別唯讀 E2E 加欄數斷言，重拍唯讀亮暗圖並目視確認；前端建置成功，分類相關 E2E 22/22。ui-spec 補說明。下一項：WU-FI-004c2a。
 - 2026-12-19T01:53:57+08:00 WU-INV-FORM-REMOVE-P3 完成（P3）：轉倉建立／編輯（5.15／5.17）與期初批次（5.22）明細移除按鈕加 remove-line 類別（padding:0、overflow:visible，對照其他出庫），× 不再顯示為「×…」。ui-spec 補說明。前端建置成功，既有轉倉／期初 E2E 9/9，重拍 5.15／5.17／5.22 英文亮暗圖並目視確認；補測試記 WU-INV-FORM-REMOVE-P3-T（第二期）。下一項：WU-MD-CATEGORY-READONLY-COLUMN。
 - 2026-12-19T01:50:00+08:00 WU-INV-REC-FORM-ATTR 完成（P3）：其他入庫建立／編輯（5.2／5.4）日期與備註輸入加 name（businessDate、remark）與 autocomplete=off；明細數量、單價加 name（quantity-<列序>、unitCost-<列序>）、autocomplete=off、spellcheck=false。ui-spec 補規則。前端建置成功，既有 other-receipt E2E 9/9；補測試記 WU-INV-REC-FORM-ATTR-T（第二期）。下一項：WU-INV-FORM-REMOVE-P3。

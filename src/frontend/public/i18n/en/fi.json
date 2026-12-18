@@ -174,7 +174,11 @@
     "unchangedDates": "No change was saved: the period already has the dates {{start}} – {{end}} (version {{version}}).",
     "unchangedClosed": "No change was saved: period {{start}} – {{end}} was already Closed (version {{version}}).",
     "unchangedOpen": "No change was saved: period {{start}} – {{end}} was already Open (version {{version}}).",
-    "actionTarget": "Period {{start}} – {{end}}:"
+    "actionTarget": "Period {{start}} – {{end}}:",
+    "editAria": "Change dates of period {{start}} – {{end}}",
+    "closeAria": "Close period {{start}} – {{end}}",
+    "reopenAria": "Reopen period {{start}} – {{end}}",
+    "deleteAria": "Delete period {{start}} – {{end}}"
   },
   "glJournal": {
     "title": "Posted journals",
