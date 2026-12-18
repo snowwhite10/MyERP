@@ -60,7 +60,7 @@
 
 | ID | 模組 | 工作單元 | 優先級 | 狀態 | 依賴 | 備註 |
 |---|---|---|---|---|---|---|
-| WU-DOC-P1-MAP | - | 逐項核對 `reference-notes.md` 第 5 節 BlueWhale 功能對照表，按實際代碼（Controller／前端頁面）更新狀態與 MyERP 需求 ID；未做的列出對應工作單元 | P1 | DONE | 第一期衝刺次序 1–18 | 人手 2026-11-26 發現對照表狀態過時。2026-11-27T18:52:50+08:00 完成核對：完成 134、進行中 31、未開始 56、WONT_DO 1；每列括號註明交付或待做工作單元。PUR／FI 收付款／BI 仍在開發，WU-DOC-P1-SRS 開始前須按同一規則再刷新一次 |
+| WU-DOC-P1-MAP | - | 逐項核對 `reference-notes.md` 第 5 節 BlueWhale 功能對照表，按實際代碼（Controller／前端頁面）更新狀態與 MyERP 需求 ID；未做的列出對應工作單元 | P1 | DONE | 第一期衝刺次序 1–18 | 人手 2026-11-26 發現對照表狀態過時。2026-11-27T18:52:50+08:00 完成核對：完成 134、進行中 31、未開始 56、WONT_DO 1；每列括號註明交付或待做工作單元。2026-12-18T21:07:46+08:00 依同一規則刷新 222 筆功能與 150 筆介面，PUR／FI 收付款／BI／SD 對照已核，現金銀行報表列第二期；後續 DocGen 介面一致性由 WU-DOC-P1-SRS 處理 |
 | WU-DOC-P1-SRS | - | 第一期模組（SYS、MD、INV、PUR、SD、FI、BI 報表）SRS／SDS／需求總表重新產生，DocGen 0 Error | P1 | TODO | WU-DOC-P1-MAP、各模組收尾 | 第一期交付文件 |
 | WU-BI-SD-GROUPBY-P1 | BI/SD | 修正銷售報表 SQL 的 currency GROUP BY 缺漏，令既有七個真實 SQL／HTTP 回歸通過，補 BI-SD-EXP-012 真實匯總匯出驗收 | P1 | DONE | 第一期次序 6；不依賴 WU-FI-003e3b | 2026-12-15T23:35:52+08:00 GROUP BY 與真實匯出已修；後端全量 4958/4959，七個 SD 舊失敗及高量 019／022 均過，唯一失敗為既有 deferred FI_STMT_024 測試資料約束。修復 SYS 審批結果處理器的延遲解析，原停住的 PUR／FI HTTP 案各 1/1。FI deferred 未清、全量未全過，分支不得合併 main。 |
 | WU-P1-ORDER6-REGRESSION | FI/INV/E2E | 第一期次序 6 收尾：修 deferred FI_STMT_024 測試資料，跑合併前全部測試，修回歸後合併 main | P1 | DONE | WU-BI-SD-GROUPBY-P1 | 2026-12-18T20:17:23+08:00 原因是夾具以未核銷 0 新增收款，違反 BR-FI-033 trigger；改為全額未核銷再於分配後減為 0，斷言不變，定向 1/1。後端全量 4959/4959。前端全量先 1715/1716：中文 inv.json 其他出庫 validation 誤放在 receipt，已移回（i18n 38/38、全量 1716/1716）。模擬 E2E 全量 836 通過／4 失敗／80 略過：3 項 PUR／SD 及 1 項真實 API FI 仍預期舊空選擇框文案「暫無資料」，改為 e19a3af4 的「目前沒有可選項目。」；INV-SEL-B3 為負載偶發。定向重跑 4/4，E2E typecheck 0。合併 main 並刪 feature 分支。 |
