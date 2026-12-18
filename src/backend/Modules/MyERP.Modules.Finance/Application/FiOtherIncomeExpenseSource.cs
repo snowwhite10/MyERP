@@ -18,6 +18,9 @@ public sealed class FiOtherIncomeExpenseSource(MyErpDbContext db, ICurrentCompan
     public const string IncompleteCode = "FI.OTHER_REPORT.SOURCE_INCOMPLETE";
     public const long SnapshotCutoffSequence = 1;
 
+    /// <summary>Saved-amount scale for the read (ADR-276): DECIMAL(19,4) storage, not current display decimals.</summary>
+    private const int SavedAmountDecimals = OtherIncomeExpenseRules.MaxCurrencyDecimals;
+
     public async Task<FinanceOtherSourceSnapshot> ReadSnapshotAsync(DateOnly from, DateOnly through,
         string? kindFilter = null, CancellationToken cancellationToken = default)
     {
@@ -119,7 +122,7 @@ public sealed class FiOtherIncomeExpenseSource(MyErpDbContext db, ICurrentCompan
 
         var selected = kindFilter is null ? rows : rows.Where(x => x!.Kind == kindFilter).ToList();
         var result = OtherIncomeExpenseRules.Read(new OtherIncomeExpenseScope(companyId, from, through,
-            SnapshotCutoffSequence, currency.Code, currency.DecimalPlaces, kindFilter), selected);
+            SnapshotCutoffSequence, currency.Code, SavedAmountDecimals, kindFilter), selected);
         if (result.Status == OtherIncomeExpenseStatus.Complete) return result.Report!;
         var detail = result.Status == OtherIncomeExpenseStatus.Incomplete
             ? string.Join(", ", result.Incomplete.Select(x => $"{x.SourceId}:{x.Reason}"))

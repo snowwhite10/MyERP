@@ -4,9 +4,9 @@
     "status":  "IN_PROGRESS",
     "phase":  "P1",
     "currentModule":  "BI",
-    "currentWorkUnit":  "WU-FI-AP-SCALE",
-    "lastCompletedWorkUnit":  "WU-BI-001b",
-    "nextAction":  "第一期衝刺：按 backlog 收窄表次序 5，在 feature/fi-purchase-payment-draft 做 WU-FI-AP-SCALE：WU-BI-001b 真實 HTTP smoke 發現 myerp 公司 1 有 5/13 筆已過帳應付（ap_posted_payable.original_base_amount 8.4000）與 3 筆分配以 4 位小數保存，而 TWD md_currency.decimal_places=0，ArApDetailAsOfRules 判 InvalidScale，GET /api/v1/fi/reports/ap-details 回 500 FI.AP_DETAIL.SOURCE_INVALID（log 已列欄位錯誤）。先查 PUR 發票→FI 應付過帳與 AR 側是否按本位幣小數捨入，寫 ADR 決定單一政策（過帳捨入或報表接受保存 4 位），修正後真實重驗 ap-details 首頁／續頁／匯出與稽核。之後做 WU-FI-OTHER-SNAPSHOT-BACKFILL（001a16 前其他收付款缺類別快照 → 422），再做 WU-BI-001c 頁面。第一期 §14 不新增測試；BI-FIN-021～031、FI-RPT-SQL-016～023 保持 TODO，FI_STMT_024 保持 deferred，後端全量未全綠不得合併 main。",
+    "currentWorkUnit":  "WU-FI-OTHER-SNAPSHOT-BACKFILL",
+    "lastCompletedWorkUnit":  "WU-FI-AP-SCALE",
+    "nextAction":  "第一期衝刺：按 backlog 收窄表次序 5，在 feature/fi-purchase-payment-draft 做 WU-FI-OTHER-SNAPSHOT-BACKFILL：WU-BI-001b 真實 HTTP smoke 顯示 GET /api/v1/fi/reports/other-income-expenses 對 myerp 公司 1 回 422 FI.OTHER_REPORT.SOURCE_INCOMPLETE（來源 1、2、3… MissingCategorySnapshot），因 001a16（Finance_OtherSourceCategorySnapshot）前已過帳的其他收款／付款來源缺類別快照。先查 ar_other_collection_source／ap_other_payment_source 缺哪些快照欄位及可否由已過帳文件、GL 傳票科目與 mapping_version 唯一推得；寫 ADR 決定回填方式（migration 資料回填，不改已過帳傳票；無法唯一推得的列明確保留 422），Up／Down 可逆，套用 myerp 後真實重驗 other-income-expenses 首頁／續頁／匯出與 SECURITY/EXPORT 稽核。之後做 WU-BI-001c 頁面。WU-FI-AP-SCALE 已完成（ADR-276：報表以 decimal(19,4) 保存精度驗證），輸入端捨入留 WU-FI-ENTRY-SCALE 第二期。第一期 §14 不新增測試；BI-FIN-021～031、FI-RPT-SQL-016～023 保持 TODO，FI_STMT_024 保持 deferred，後端全量未全綠不合併 main。",
     "modules":  {
                     "SYS":  "DONE",
                     "MD":  "DONE",
@@ -26,7 +26,7 @@
                 },
     "idCounters":  {
                        "REQ_DS43":  248,
-                       "ADR":  275,
+                       "ADR":  276,
                        "nextSrsModuleNo":  17
                    },
     "workUnitAttempts":  {
@@ -428,7 +428,7 @@
                          {
                              "name":  "feature/fi-purchase-payment-draft",
                              "reason":  "第一期衝刺次序 5 的 FI 付款原子審批過帳與次序 6 的 BI/SD GROUP BY 修復已在 feature 分支；全量唯一失敗為 deferred FI_STMT_024，故尚未合併 main",
-                             "remaining":  "WU-BI-001a17 已將 FI 其他收支接入持久 manifest／續頁／匯出（ADR-274），001a 父項結清；下一輪做次序 5 WU-BI-001b 財務報表受權 HTTP。WU-PUR-009 與 WU-INV-018 仍 BLOCKED、未打 tag；FI_STMT_024 維持 deferred，後端全量未全過不合併 main。",
+                             "remaining":  "WU-FI-AP-SCALE 完成（ADR-276），AP 明細真實 HTTP 200；下一輪次序 5 WU-FI-OTHER-SNAPSHOT-BACKFILL，之後 WU-BI-001c。WU-PUR-009 與 WU-INV-018 仍 BLOCKED、未打 tag；FI_STMT_024 維持 deferred，後端全量未全過不合併 main。",
                              "commit":  "5696007a"
                          },
                          {
@@ -442,5 +442,5 @@
                      "consecutiveRoundsWithoutIdea":  0
                  },
     "lastSuccessfulPush":  "2026-12-18T18:16:49+08:00",
-    "updatedAt":  "2026-12-18T18:40:58+08:00"
+    "updatedAt":  "2026-12-18T18:52:33+08:00"
 }

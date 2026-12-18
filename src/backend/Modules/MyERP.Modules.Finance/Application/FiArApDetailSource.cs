@@ -39,6 +39,13 @@ public sealed class FiArApDetailSource(MyErpDbContext db, ICurrentCompany compan
     private const int MaxListedIds = 20;
 
     /// <summary>
+    /// Scale the as-of read validates saved amounts against (ADR-276): the DECIMAL(19,4) storage scale of posted FI
+    /// and GL amounts, not the base currency's current display decimals, which may be edited after posting and never
+    /// make immutable posted history unreadable.
+    /// </summary>
+    private const int SavedAmountDecimals = ArApDetailAsOfRules.MaxCurrencyDecimals;
+
+    /// <summary>
     /// Report allocation key: FI credit and settlement allocations live in different tables, so their row IDs may
     /// coincide. The key keeps both kind and immutable FI row ID (credit = 2·id, settlement = 2·id + 1).
     /// </summary>
@@ -98,7 +105,7 @@ public sealed class FiArApDetailSource(MyErpDbContext db, ICurrentCompany compan
 
         var result = ArApDetailAsOfRules.Read(
             new ArApDetailScope(companyId, ArApDirection.Receivable, customerId, asOf, SnapshotCutoffSequence,
-                currency.Code, currency.DecimalPlaces, includeZeroOpen),
+                currency.Code, SavedAmountDecimals, includeZeroOpen),
             principals, allocations);
         return result.Status switch
         {
@@ -238,7 +245,7 @@ public sealed class FiArApDetailSource(MyErpDbContext db, ICurrentCompany compan
         }
         if (missing.Count > 0) throw PayableIncomplete("purchase credit evidence", missing);
         var result = ArApDetailAsOfRules.Read(new ArApDetailScope(actor.CompanyId, ArApDirection.Payable,
-            supplierId, asOf, SnapshotCutoffSequence, currency.Code, currency.DecimalPlaces, includeZeroOpen),
+            supplierId, asOf, SnapshotCutoffSequence, currency.Code, SavedAmountDecimals, includeZeroOpen),
             principals, allocations);
         return result.Status switch
         {
