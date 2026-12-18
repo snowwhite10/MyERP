@@ -2,7 +2,7 @@ import { HttpClient, HttpErrorResponse, HttpParams, HttpResponse } from '@angula
 import { inject, Injectable } from '@angular/core';
 import { catchError, map, Observable, throwError, timeout, TimeoutError } from 'rxjs';
 import { apiErrorKey, apiErrorTraceId, apiValidationDetails, blobJsonErrors, jsonTextErrors, NETWORK_ERROR_KEY,
-  RATE_LIMITED_ERROR_KEY } from '../../core/http/api-error';
+  CONFLICT_RELOADED_ERROR_KEY, RATE_LIMITED_ERROR_KEY } from '../../core/http/api-error';
 import { parseJsonWithDecimalText } from '../../shared/decimal-text';
 import { validIsoDate } from '../../shared/date';
 import { PagedResult } from '../../shared/list-page/table-query';
@@ -146,7 +146,8 @@ export function purchaseOrderActionFailure(error: unknown): PurchaseOrderActionF
   const lineNos = Array.isArray(body?.lineNos) ? body.lineNos : [];
   const reload = error instanceof HttpErrorResponse && error.status === 404 ? 'list'
     : RELOAD_DETAIL_CODES.includes(code as string) ? 'detail' : 'none';
-  return { key: apiErrorKey(error, PURCHASE_ORDER_ERROR_CODES), traceId: apiErrorTraceId(error),
+  return { key: reload === 'detail' && code === 'COMMON.CONCURRENCY.CONFLICT' ? CONFLICT_RELOADED_ERROR_KEY
+    : apiErrorKey(error, PURCHASE_ORDER_ERROR_CODES), traceId: apiErrorTraceId(error),
     shortages: shortages.every(x => x !== null) ? shortages : [],
     lineNos: lineNos.every(lineNo) ? [...lineNos].sort((a, b) => a - b) : [], fields: apiValidationDetails(error), reload };
 }

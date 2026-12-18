@@ -19,7 +19,8 @@
       "IP_NOT_ALLOWED": "Requests from this IP address are not allowed."
     },
     "CONCURRENCY": {
-      "CONFLICT": "Someone else changed this record. Reload and try again."
+      "CONFLICT": "Someone else changed this record. Reload and try again.",
+      "CONFLICT_RELOADED": "Someone else changed this record. The latest data has been reloaded; review it and try again."
     },
     "PERMISSION": {
       "DENIED": "You do not have permission for this action."

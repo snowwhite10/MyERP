@@ -33,7 +33,7 @@ describe('PUR-RET-ACT rules', () => {
 
   it('PUR-RET-UI-010 action failures name the reason, the return lines and receipt-line shortages, keep trace IDs and say what to reload', () => {
     expect(purchaseReturnActionFailure(http(409, { errorCode: 'COMMON.CONCURRENCY.CONFLICT' })))
-      .toEqual({ key: 'errors.COMMON.CONCURRENCY.CONFLICT', traceId: null, lineNos: [], shortages: [], fields: [], reload: 'detail' });
+      .toEqual({ key: 'errors.COMMON.CONCURRENCY.CONFLICT_RELOADED', traceId: null, lineNos: [], shortages: [], fields: [], reload: 'detail' });
     for (const code of ['NOT_SUBMITTABLE', 'NOT_DELETABLE', 'APPROVAL_STATE_CHANGED'])
       expect(purchaseReturnActionFailure(http(422, { errorCode: `PUR.RETURN.${code}` })))
         .toMatchObject({ key: `errors.PUR.RETURN.${code}`, reload: 'detail' });

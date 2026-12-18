@@ -19,7 +19,8 @@
       "IP_NOT_ALLOWED": "此 IP 地址不允许访问。"
     },
     "CONCURRENCY": {
-      "CONFLICT": "数据已被他人修改，请重新加载后再试。"
+      "CONFLICT": "数据已被他人修改，请重新加载后再试。",
+      "CONFLICT_RELOADED": "数据已被他人修改，已重新加载最新数据，请检查后再试。"
     },
     "PERMISSION": {
       "DENIED": "您没有执行此操作的权限。"

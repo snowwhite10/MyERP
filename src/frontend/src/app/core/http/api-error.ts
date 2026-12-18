@@ -6,6 +6,8 @@ export const UNKNOWN_ERROR_KEY = 'errors.http.unknown';
 export const VALIDATION_ERROR_KEY = 'errors.COMMON.REQUEST.VALIDATION_FAILED';
 export const RATE_LIMITED_ERROR_KEY = 'errors.COMMON.REQUEST.RATE_LIMITED';
 export const PERMISSION_DENIED_ERROR_KEY = 'errors.COMMON.PERMISSION.DENIED';
+/** 409 on a screen that has already re-read the saved record (WU-SYS-CONFLICT-MSG): says so instead of asking for a reload. */
+export const CONFLICT_RELOADED_ERROR_KEY = 'errors.COMMON.CONCURRENCY.CONFLICT_RELOADED';
 
 /** 只向用戶顯示伺服器提供的 5xx 追蹤碼，方便支援人員查詢同一筆請求。 */
 export function apiErrorTraceId(error: unknown): string | null {

@@ -23,7 +23,8 @@
       "IP_NOT_ALLOWED": "此 IP 位址不允許存取。"
     },
     "CONCURRENCY": {
-      "CONFLICT": "資料已被他人修改，請重新載入後再試。"
+      "CONFLICT": "資料已被他人修改，請重新載入後再試。",
+      "CONFLICT_RELOADED": "資料已被他人修改，已重新載入最新資料，請檢查後再試。"
     },
     "PERMISSION": {
       "DENIED": "您沒有執行此操作的權限。"

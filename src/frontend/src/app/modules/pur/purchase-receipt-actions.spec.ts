@@ -29,7 +29,7 @@ describe('PUR-RECV-ACT rules', () => {
 
   it('PUR-RECV-UI-010 action failures name the reason, keep the lot / serial line, field reasons and trace IDs, and say what to reload', () => {
     expect(purchaseReceiptActionFailure(http(409, { errorCode: 'COMMON.CONCURRENCY.CONFLICT' })))
-      .toEqual({ key: 'errors.COMMON.CONCURRENCY.CONFLICT', traceId: null, lineNo: null, fields: [], reload: 'detail' });
+      .toEqual({ key: 'errors.COMMON.CONCURRENCY.CONFLICT_RELOADED', traceId: null, lineNo: null, fields: [], reload: 'detail' });
     for (const code of ['NOT_SUBMITTABLE', 'NOT_DELETABLE', 'APPROVAL_STATE_CHANGED'])
       expect(purchaseReceiptActionFailure(http(422, { errorCode: `PUR.RECEIPT.${code}` })))
         .toMatchObject({ key: `errors.PUR.RECEIPT.${code}`, reload: 'detail' });

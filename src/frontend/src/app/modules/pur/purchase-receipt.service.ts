@@ -2,7 +2,7 @@ import { HttpClient, HttpErrorResponse, HttpParams, HttpResponse } from '@angula
 import { inject, Injectable } from '@angular/core';
 import { map, Observable, timeout, TimeoutError } from 'rxjs';
 import { apiErrorKey, apiErrorTraceId, apiValidationDetails, blobJsonErrors, jsonTextErrors, NETWORK_ERROR_KEY,
-  RATE_LIMITED_ERROR_KEY } from '../../core/http/api-error';
+  CONFLICT_RELOADED_ERROR_KEY, RATE_LIMITED_ERROR_KEY } from '../../core/http/api-error';
 import { parseJsonWithDecimalText } from '../../shared/decimal-text';
 import { validIsoDate } from '../../shared/date';
 import { SelectDialogQuery } from '../../shared/dialogs/select-dialog';
@@ -133,7 +133,8 @@ export function purchaseReceiptActionFailure(error: unknown): PurchaseReceiptAct
   const lineNo = body?.lineNo;
   const reload = error instanceof HttpErrorResponse && error.status === 404 ? 'list'
     : RELOAD_DETAIL_CODES.includes(body?.errorCode as string) ? 'detail' : 'none';
-  return { key: apiErrorKey(error, PURCHASE_RECEIPT_ERROR_CODES), traceId: apiErrorTraceId(error),
+  return { key: reload === 'detail' && body?.errorCode === 'COMMON.CONCURRENCY.CONFLICT' ? CONFLICT_RELOADED_ERROR_KEY
+    : apiErrorKey(error, PURCHASE_RECEIPT_ERROR_CODES), traceId: apiErrorTraceId(error),
     lineNo: Number.isSafeInteger(lineNo) && (lineNo as number) > 0 ? lineNo as number : null, fields: apiValidationDetails(error), reload };
 }
 

@@ -2,7 +2,7 @@ import { HttpClient, HttpErrorResponse, HttpParams, HttpResponse } from '@angula
 import { inject, Injectable } from '@angular/core';
 import { catchError, map, Observable, throwError, timeout, TimeoutError } from 'rxjs';
 import { apiErrorKey, apiErrorTraceId, apiValidationDetails, blobJsonErrors, jsonTextErrors, NETWORK_ERROR_KEY,
-  RATE_LIMITED_ERROR_KEY } from '../../core/http/api-error';
+  CONFLICT_RELOADED_ERROR_KEY, RATE_LIMITED_ERROR_KEY } from '../../core/http/api-error';
 import { parseJsonWithDecimalText } from '../../shared/decimal-text';
 import { validIsoDate } from '../../shared/date';
 import { SelectDialogQuery } from '../../shared/dialogs/select-dialog';
@@ -142,7 +142,8 @@ export function purchaseReturnActionFailure(error: unknown): PurchaseReturnActio
       return Number.isSafeInteger(id) && requested !== null && returnable !== null
         ? [{ receiptLineId: id as number, requested, returnable, invoicedOrMatched: decimalText(s['invoicedOrMatched']) }] : [];
     });
-  return { key: apiErrorKey(error, PURCHASE_RETURN_ERROR_CODES), traceId: apiErrorTraceId(error), lineNos, shortages,
+  return { key: reload === 'detail' && body?.errorCode === 'COMMON.CONCURRENCY.CONFLICT' ? CONFLICT_RELOADED_ERROR_KEY
+    : apiErrorKey(error, PURCHASE_RETURN_ERROR_CODES), traceId: apiErrorTraceId(error), lineNos, shortages,
     fields: apiValidationDetails(error), reload };
 }
 

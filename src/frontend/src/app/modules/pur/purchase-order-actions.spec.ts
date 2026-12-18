@@ -40,7 +40,7 @@ describe('PUR-PO-ACT rules', () => {
     expect(purchaseOrderActionFailure(http(422, { errorCode: 'PUR.ORDER.INVALID_REQUISITION_SOURCE', lineNos: [3, 1] })))
       .toMatchObject({ key: 'errors.PUR.ORDER.INVALID_REQUISITION_SOURCE', lineNos: [1, 3], reload: 'none' });
     expect(purchaseOrderActionFailure(http(409, { errorCode: 'COMMON.CONCURRENCY.CONFLICT' })))
-      .toMatchObject({ key: 'errors.COMMON.CONCURRENCY.CONFLICT', reload: 'detail' });
+      .toMatchObject({ key: 'errors.COMMON.CONCURRENCY.CONFLICT_RELOADED', reload: 'detail' });
     for (const code of ['NOT_SUBMITTABLE', 'NOT_DELETABLE', 'NOT_CANCELLABLE', 'HAS_RECEIPTS', 'EMPTY'])
       expect(purchaseOrderActionFailure(http(422, { errorCode: `PUR.ORDER.${code}` }))).toMatchObject({ key: `errors.PUR.ORDER.${code}`, reload: 'detail' });
     expect(purchaseOrderActionFailure(http(404, { errorCode: 'PUR.ORDER.NOT_FOUND' }))).toMatchObject({ key: 'errors.PUR.ORDER.NOT_FOUND', reload: 'list' });

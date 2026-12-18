@@ -111,7 +111,7 @@ src/frontend/src/app/
 2. **表頭表單**：桌面 3 欄 / 平板 1–2 欄；必填欄位標示 `*`；選擇主檔一律用**選擇視窗**（`erp-select-dialog`，對應 BlueWhale *Select Client Interface* 等）或可搜尋下拉。
 3. **明細表格**：可編輯表格（新增行、刪除行、複製行、鍵盤 Tab / Enter 移動）；行金額即時預覽，儲存後以後端計算為準；表尾合計列。
 4. **頁籤區**：審批記錄、附件、稽核歷史（欄位級新舊值，來自 `sys_audit_log`）、關聯單據。
-5. 未儲存離開時提示確認；409（版本衝突）提示重新載入。
+5. 未儲存離開時提示確認；409（版本衝突）提示重新載入。保留輸入的表單用 `errors.COMMON.CONCURRENCY.CONFLICT`（請重新載入後再試）並提供確認重載；已自動重新讀取保存資料的畫面（如 PUR 採購單／收貨／退貨詳情動作）改用 `CONFLICT_RELOADED_ERROR_KEY`＝`errors.COMMON.CONCURRENCY.CONFLICT_RELOADED`（已重新載入最新資料，請檢查後再試），不再叫用戶自行重新載入（WU-SYS-CONFLICT-MSG）。
 
 實作（WU-SYS-014）：`erp-document-page`（`titleKey`、`testId`、`docNo`、`status`、`navigable`／`hasPrevious`／`hasNext`、`dirty`、`errorKey`、`conflict`；輸出 `back`、`previous`、`next`、`reload`、`errorClose`；插槽 `[erpDocumentActions]`、預設內容、`[erpDocumentTabs]`）。前後筆以 `adjacentIds(列表 ID 順序, 目前 ID)` 計算。頁面實作 `HasUnsavedChanges`，路由加 `canDeactivate: [unsavedChangesGuard]`。狀態標籤用 `erp-status-tag`（`DocumentStatus`：Draft、Submitted、Approved、Posted、Rejected、Voided、Closed；模組自有狀態可傳 `labelKey`）。
 
