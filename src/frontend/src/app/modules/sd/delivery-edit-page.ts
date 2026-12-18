@@ -431,7 +431,8 @@ export class SalesDeliveryEditPage {
     this.balanceExceeded.set(key === 'errors.SAL.DELIVERY.ORDER_BALANCE_EXCEEDED');
     this.failure = failure; this.errorDetails.set(this.localisedDetails(failure));
     this.error.set(lineNo != null ? 'sd.deliveryEdit.lineRejected'
-      : status === 422 && key === UNKNOWN_ERROR_KEY ? (action === 'save' ? 'sd.deliveryEdit.rejected' : 'sd.deliveryEdit.deleteRejected') : key);
+      : status === 422 && key === UNKNOWN_ERROR_KEY ? (action === 'save' ? 'sd.deliveryEdit.rejected' : 'sd.deliveryEdit.deleteRejected')
+        : status === 403 && key === 'errors.COMMON.PERMISSION.DENIED' ? (action === 'save' ? 'sd.deliveryEdit.forbidden' : 'sd.deliveryEdit.deleteForbidden') : key);
   }
   private focusLine(lineNo: number): void {
     queueMicrotask(() => this.host.nativeElement.querySelector<HTMLElement>(`[data-testid="sd-delivery-edit-quantity-${lineNo}"]`)?.focus());

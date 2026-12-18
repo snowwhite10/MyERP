@@ -292,7 +292,7 @@ export class SalesDeliveryPage {
     const status = (failure as { status?: number })?.status;
     this.actionTraceId.set(apiErrorTraceId(failure));
     if (failure instanceof TimeoutError || status === 0 || (status != null && status >= 500)) {
-      this.pause('sd.delivery.action.unknown');
+      this.pause('sd.delivery.action.unknownNetwork');
       if (status != null && status >= 500) this.actionError.set('sd.delivery.action.serverError');
       return;
     }

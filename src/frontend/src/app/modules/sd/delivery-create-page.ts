@@ -244,7 +244,8 @@ export class SalesDeliveryCreatePage {
         this.balanceExceeded.set(key === 'errors.SAL.DELIVERY.ORDER_BALANCE_EXCEEDED');
         this.failure = failure; this.errorDetails.set(this.localisedDetails(failure));
         this.error.set(lineNo != null ? 'sd.deliveryCreate.lineRejected'
-          : status === 422 && key === UNKNOWN_ERROR_KEY ? 'sd.deliveryCreate.rejected' : key);
+          : status === 422 && key === UNKNOWN_ERROR_KEY ? 'sd.deliveryCreate.rejected'
+            : status === 403 && key === 'errors.COMMON.PERMISSION.DENIED' ? 'sd.deliveryCreate.forbidden' : key);
       },
     });
   }

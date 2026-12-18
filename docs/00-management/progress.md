@@ -1,5 +1,7 @@
 # 進度總覽
 
+- 2026-12-19T05:38:03+08:00 WU-SD-004c3a 完成（P3）：2.7 出貨動作逾時／離線／5xx 的「無法確認操作結果」改註明原因（逾時、網絡或伺服器錯誤，新 key `sd.delivery.action.unknownNetwork`；回覆不符仍用原句）；2.8 儲存、2.9 儲存／刪除遇 403 沒有權限時改說「你沒有儲存（刪除）此出貨單的權限，資料沒有儲存／變更」（三語新 key）。SD ui-spec REQ_IO_A2.7.12／2.8.7／2.9.6 與 qa-report 發現 2、3 更新。前端 production 建置成功、出貨單元＋i18n 124/124、出貨 E2E 18/18；offline／timeout／save-forbidden 截圖重拍並目視，其餘重寫截圖已還原。未新增測試（補測試列 WU-SD-004c3a-T）。下一項：緩衝期第一期模組 P3 小修。
+
 - 2026-12-19T05:31:15+08:00 WU-SYS-APPROVAL-FMT 完成（P3）：8.70 審批待辦的列表、核准對話框與明細金額改為千分位兩位小數（最多 4 位），信用超額與覆核成功提示同（例如 250.00 TWD，與 SD 畫面一致）；單據類型改顯示三語名稱（`documentTypeKey`，26 種已知類型如「銷售訂單」，滑鼠停留顯示代碼，未知類型照舊顯示代碼），明細標題同。既有斷言隨規格改為新格式（同等嚴格）：approvals 單元、approvals／sales-order-approval-override E2E、real-api-sales-credit-override（未執行）。SYS ui-spec、SD qa-report 更新。前端 production 建置成功、approvals＋i18n 單元 97/97、E2E 10/10；8.70 覆核截圖 14 張重拍（英文暗色目視）。未新增測試。下一項：緩衝期第一期模組 P3 小修。
 
 - 2026-12-19T05:24:38+08:00 WU-SD-DETAIL-COLON-EN 完成（P3）：2.4 訂單明細「儲存狀態」標籤與狀態值之間原本因 Angular 去除元素間空白而黏在一起（英文 `Saved status:Draft`），改以 `&ngsp;` 保留空格，英文為 `Saved status: Draft`，中文與其他明細行一致。ui-spec REQ_IO_A2.4.6 補說明。前端 production 建置成功、sales-order-submit E2E 2/2；臨時 spec 核對中英文字並目視英文暗色後刪除。未新增測試。下一項：緩衝期第一期模組 P3 小修。

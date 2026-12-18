@@ -78,8 +78,8 @@ SD-DEL-QA-001 is the data-consistency test. A stateful simulated server receives
 | # | Screenshot | Checklist | Issue | Severity | Handling |
 |---|---|---|---|---|---|
 | 1 | `2.7-qa-forbidden-*` (first run) | 20.1 errors | A server 403 on the 2.7 list (and detail) showed "發生未預期的錯誤，請稍後再試" ("unexpected error, try again later"). This is misleading: retrying cannot help. 2.8/2.9 already said "no permission". | P2 | Fixed in the shared `apiErrorKey`: any 403 whose code the page did not list maps to `errors.COMMON.PERMISSION.DENIED` (ADR-156). Asserted by the apiErrorKey unit test and by E2E SD-DEL-QA-002 (list and detail). Screenshots re-captured. |
-| 2 | `2.7-qa-action-offline-*`, `2.7-qa-action-timeout-*` | 20.1 errors | The action outcome for offline/timeout says "could not confirm the result, refresh first", which is correct and not misleading, but it does not say the cause was the network or a timeout. 2.8 and 2.9 name "timeout, network or server error". | P3 | Backlog WU-SD-004c3a |
-| 3 | `2.8-qa-save-forbidden-*`, `2.9-qa-save-forbidden-*` | 20.1 result | A save refused with 403 shows "no permission" but not "nothing was saved". The 422 path shows that sentence. | P3 | Backlog WU-SD-004c3a |
+| 2 | `2.7-qa-action-offline-*`, `2.7-qa-action-timeout-*` | 20.1 errors | The action outcome for offline/timeout says "could not confirm the result, refresh first", which is correct and not misleading, but it does not say the cause was the network or a timeout. 2.8 and 2.9 name "timeout, network or server error". | P3 | Fixed 2026-12-19 (WU-SD-004c3a): new `sd.delivery.action.unknownNetwork` names the cause; offline/timeout screenshots re-captured. |
+| 3 | `2.8-qa-save-forbidden-*`, `2.9-qa-save-forbidden-*` | 20.1 result | A save refused with 403 shows "no permission" but not "nothing was saved". The 422 path shows that sentence. | P3 | Fixed 2026-12-19 (WU-SD-004c3a): 403 save shows "no permission to save this outbound; nothing was saved/changed" (edit delete likewise); screenshots re-captured. |
 
 No P1. Layout, dark-mode contrast and the three languages showed no overlap, truncation or missing translation.
 
