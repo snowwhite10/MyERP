@@ -167,7 +167,7 @@ internal sealed class OtherCollectionPostingService(
                 return await FaultAsync(OtherCollectionPostingErrors.InconsistentState);
         }
 
-        return await WriteAsync(command, document, income.Id, map.Version, baseCurrency!, posted.JournalId.Value,
+        return await WriteAsync(command, document, category.Name, income.Id, map.Version, baseCurrency!, posted.JournalId.Value,
             cancellationToken);
     }
 
@@ -201,7 +201,7 @@ internal sealed class OtherCollectionPostingService(
     }
 
     private async Task<OtherCollectionPostingResult> WriteAsync(OtherCollectionPostingCommand command,
-        OtherCollectionDocument snapshot, long incomeAccountId, int mappingVersion, string baseCurrency, long journalId,
+        OtherCollectionDocument snapshot, string categoryLabel, long incomeAccountId, int mappingVersion, string baseCurrency, long journalId,
         CancellationToken cancellationToken)
     {
         var journal = await db.Set<GlJournal>().AsNoTracking()
@@ -221,6 +221,7 @@ internal sealed class OtherCollectionPostingService(
             GlJournalId = journalId,
             BusinessDate = snapshot.BusinessDate,
             IncomeCategoryId = snapshot.IncomeCategoryId,
+            IncomeCategoryLabel = categoryLabel,
             IncomeAccountId = incomeAccountId,
             MappingVersion = mappingVersion,
             BankAccountId = snapshot.BankAccountId,

@@ -18,6 +18,7 @@ public sealed class OtherPaymentSource : BusinessEntity
     public long GlJournalId { get; set; }
     public DateOnly BusinessDate { get; set; }
     public long ExpenseCategoryId { get; set; }
+    public string? ExpenseCategoryLabel { get; set; }
     public long ExpenseAccountId { get; set; }
     public int MappingVersion { get; set; }
     public long BankAccountId { get; set; }

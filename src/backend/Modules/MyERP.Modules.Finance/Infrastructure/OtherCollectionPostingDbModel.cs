@@ -32,6 +32,7 @@ public sealed class OtherCollectionPostingDbModel : IModuleDbModel
             e.Property(x => x.SourceType).HasMaxLength(30).IsUnicode(false);
             e.Property(x => x.Fingerprint).HasMaxLength(128).IsUnicode(false);
             e.Property(x => x.BankReference).HasMaxLength(50);
+            e.Property(x => x.IncomeCategoryLabel).HasMaxLength(200);
             e.Property(x => x.BaseCurrency).HasMaxLength(3).IsUnicode(false).IsFixedLength();
             e.Property(x => x.Amount).HasPrecision(19, 4);
             e.HasIndex(x => new { x.CompanyId, x.SourceType, x.SourceId }).IsUnique()

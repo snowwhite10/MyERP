@@ -18,6 +18,7 @@ public sealed class OtherCollectionSource : BusinessEntity
     public long GlJournalId { get; set; }
     public DateOnly BusinessDate { get; set; }
     public long IncomeCategoryId { get; set; }
+    public string? IncomeCategoryLabel { get; set; }
     public long IncomeAccountId { get; set; }
     public int MappingVersion { get; set; }
     public long BankAccountId { get; set; }

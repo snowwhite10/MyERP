@@ -2448,6 +2448,11 @@ namespace MyERP.Migrations.Migrations
                         .HasColumnType("bigint")
                         .HasColumnName("income_category_id");
 
+                    b.Property<string>("IncomeCategoryLabel")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)")
+                        .HasColumnName("income_category_label");
+
                     b.Property<int>("MappingVersion")
                         .HasColumnType("int")
                         .HasColumnName("mapping_version");
@@ -2784,6 +2789,11 @@ namespace MyERP.Migrations.Migrations
                     b.Property<long>("ExpenseCategoryId")
                         .HasColumnType("bigint")
                         .HasColumnName("expense_category_id");
+
+                    b.Property<string>("ExpenseCategoryLabel")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)")
+                        .HasColumnName("expense_category_label");
 
                     b.Property<string>("Fingerprint")
                         .IsRequired()
