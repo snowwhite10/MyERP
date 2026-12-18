@@ -1205,4 +1205,5 @@
 | WU-INV-SAFETY-UX-P3 | INV | 安全庫存 5.26 搜尋提示補省略號、篩選與分頁同步 URL，使分享連結能重現查詢 | P3 | TODO | WU-INV-018 後；第一期次序 7–9 不依賴 | 2026-12-17T04:22:41+08:00 Web Interface Guidelines 代碼審查發現；依第一期 QA 規則延至第二期。 |
 | WU-INV-SELECT-ATTR | INV | 共用選擇框搜尋欄補有意義的 `name`、`autocomplete`，placeholder 依介面指引加省略號 | P3 | TODO | WU-INV-018 後；第一期次序 7–9 不依賴 | 2026-12-17T00:17:26+08:00 5.20 Web Interface Guidelines 審查發現；依第一期 QA 規則延至第二期。 |
 | WU-INV-ISS-FORM-ATTR | INV | 其他出庫建立／編輯文字與日期輸入補 `name`、`autocomplete`，改善瀏覽器及輔助技術辨識 | P3 | TODO | WU-INV-018 後；第一期次序 7–9 不依賴 | 2026-12-16T19:14:18+08:00 Web Interface Guidelines 審查發現；依第一期 QA 規則延至第二期。 |
-| WU-INV-QRY-URL | INV | 庫存查詢 5.1 將篩選、分頁與結存／異動分頁籤同步 URL，分享連結可重現查詢狀態 | P3 | TODO | WU-INV-018 後；第一期次序 7–9 不依賴 | 2026-12-16T04:37:51+08:00 5.1 Web Interface Guidelines 審查發現；屬深連結便利性，依第一期收窄次序延後。 |
+| WU-INV-QRY-URL | INV | 庫存查詢 5.1 將篩選、分頁與結存／異動分頁籤同步 URL，分享連結可重現查詢狀態 | P3 | DONE | WU-INV-018 後；第一期次序 7–9 不依賴 | 2026-12-16T04:37:51+08:00 5.1 Web Interface Guidelines 審查發現；屬深連結便利性，依第一期收窄次序延後。；2026-12-19T01:32:05+08:00 完成：tab／itemId／warehouseId／locationId／from／to／direction／page／pageSize 同步 URL，無效值退回預設；前端建置成功、既有 stock-query E2E 10/10，臨時深連結／上一頁檢查通過（未提交，第一期不新增測試；補測試記 WU-INV-QRY-URL-T）。 |
+| WU-INV-QRY-URL-T | INV | 補 WU-INV-QRY-URL 測試：深連結套用篩選、無效值退回預設、換頁籤／上一頁還原的 Vitest 與 E2E 斷言 | P3 | TODO | 第二期可新增測試後 | 2026-12-19 依第一期 §14 未新增測試。 |

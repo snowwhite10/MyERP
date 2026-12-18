@@ -1,5 +1,7 @@
 # 進度總覽
 
+- 2026-12-19T01:32:05+08:00 WU-INV-QRY-URL 完成（P3）：庫存查詢 5.1 的頁籤、物料／倉庫／儲位、異動日期與方向、頁碼與每頁筆數同步 URL；查詢、切換頁籤、換頁新增瀏覽紀錄，上一頁還原並重新載入；無效值（ID、日期、反向日期、無權頁籤、未選倉庫的儲位）退回預設。切換公司照舊清除篩選。ui-spec 補規則。前端建置成功，既有 stock-query E2E 10/10，臨時深連結／上一頁檢查通過（未提交）；補測試記 WU-INV-QRY-URL-T（第二期）。下一項：WU-INV-SAFETY-UX-P3。
+
 - 2026-12-19T01:26:36+08:00 WU-SYS-CONFLICT-MSG 完成（P3）：PUR 4.1 採購單／4.4 收貨／4.16 退貨詳情動作遇 409 並已自動重讀保存資料時，改顯示共用新鍵 `errors.COMMON.CONCURRENCY.CONFLICT_RELOADED`（已重新載入最新資料，請檢查後再試；en／zh-Hans／zh-Hant），保留輸入的修訂表單仍用原「請重新載入後再試」。ui-conventions §6 第 5 點補規則。前端建置成功，相關 spec 242 測試通過。下一項：WU-INV-QRY-URL。
 - 2026-12-19T01:22:27+08:00 WU-ARCH-SOFTDEL-AUDIT 完成（P2，只改文件與狀態，ADR-280）：按 ADR-226／227 規則逐一審查 SD、FI、MD、INV、SYS 全部非種子 `IgnoreQueryFilters` 使用點——皆為單一實體讀取（歷史標籤、重複代碼保留、過帳／owner 來源重讀並明確以 IsDeleted 回具名 409／422），SD 發票開立與銷退草稿的出貨行 join 出貨頭只解除頭的軟刪篩選，而主實體 `SalesDeliveryLine` 不可軟刪且公司篩選仍在、`IsDeleted` 有投影並拒絕；FI 收款核銷列表刻意不解除篩選。無洩漏，未改產品碼；同時結清父項 WU-BI-002b（子項 b1～b3 皆 DONE）。下一項：第一期模組 P3，首選 WU-SYS-CONFLICT-MSG。
 

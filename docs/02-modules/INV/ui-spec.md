@@ -226,6 +226,8 @@ WU-INV-018 的 5.1 QA：無篩選零資料與套用篩選無結果使用不同�
 
 路由 `/inv/stock-query`；任一查看權限可進入，結存與異動分頁各按自己的權限顯示。物料、倉庫、儲位名稱由 MD API 取得；同公司篩選、分頁與日期／方向查詢由 INV API 執行。列印及供 Excel 開啟的 UTF-8 CSV 按目前分頁以外的完整篩選結果逐頁擷取，CSV 文字欄位防公式注入（ADR-056）。
 
+查詢狀態同步 URL（WU-INV-QRY-URL，2026-12-19）：頁籤 `tab=movements`（結存為預設不寫入）、`itemId`、`warehouseId`、`locationId`、異動頁籤專用的 `from`／`to`／`direction`，以及 `page`、`pageSize`（預設 1／20 不寫入）。按查詢、切換頁籤或換頁時新增瀏覽紀錄，上一頁／下一頁還原查詢並重新載入；首次載入與切換公司以取代方式正規化 URL。無效值（非正整數 ID、非清單內每頁筆數、無權限頁籤、非 YYYY-MM-DD 日期、起始日晚於截止日、未選倉庫的儲位）退回預設，不呼叫錯誤查詢。切換公司仍清除物料／倉庫／儲位篩選並回第 1 頁。
+
 | Interface No. | Interface | Route | Related REQ_F | Access |
 |---|---|---|---|---|
 | 5.1 | Inventory View Interface | `/inv/stock-query` | REQ_F4115.1.1, REQ_F4115.1.2 | `INV.INVENTORY.VIEW` 或 `INV.MOVEMENT.VIEW`；分頁各自授權 |

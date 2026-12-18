@@ -1,15 +1,17 @@
 import { ChangeDetectionStrategy, Component, ElementRef, effect, inject, signal, untracked, viewChild } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
+import { ActivatedRoute, ParamMap, Router } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { NzAlertModule } from 'ng-zorro-antd/alert';
 import { NzButtonModule } from 'ng-zorro-antd/button';
 import { NzTableModule, NzTableQueryParams } from 'ng-zorro-antd/table';
-import { forkJoin, map, Observable, of, switchMap } from 'rxjs';
+import { forkJoin, map, Observable, of, skip, switchMap } from 'rxjs';
 import { PermissionService } from '../../core/auth/permission.service';
 import { CompanyContextService } from '../../core/company/company-context.service';
 import { apiErrorTraceId } from '../../core/http/api-error';
 import { fetchAllPages, OPTION_PAGE_SIZE } from '../../shared/list-page/fetch-all-pages';
-import { PagedResult } from '../../shared/list-page/table-query';
+import { PAGE_SIZE_OPTIONS, PagedResult } from '../../shared/list-page/table-query';
 import { Item, ItemService } from '../md/item.service';
 import { StorageLocation, Warehouse, WarehouseService } from '../md/warehouse.service';
 import { BalanceRow, MovementRow, StockFilters, StockQueryService, stockCsvCell } from './stock-query.service';
@@ -64,6 +66,8 @@ export class StockQueryPage {
   private readonly warehouseApi = inject(WarehouseService);
   private readonly permissions = inject(PermissionService);
   private readonly company = inject(CompanyContextService);
+  private readonly route = inject(ActivatedRoute, { optional: true });
+  private readonly router = inject(Router, { optional: true });
   private readonly toInput = viewChild<ElementRef<HTMLInputElement>>('toInput');
   readonly canBalances = () => this.permissions.has('INV.INVENTORY.VIEW');
   readonly canMovements = () => this.permissions.has('INV.MOVEMENT.VIEW');
@@ -85,8 +89,58 @@ export class StockQueryPage {
   private generation = 0;
 
   constructor() {
-    effect(() => { this.company.current(); untracked(() => { this.itemId = null; this.warehouseId = null; this.locationId = null;
-      this.items.set([]); this.warehouses.set([]); this.locations.set([]); this.locationMap.set({}); this.page.set(1); this.loadNames(); this.load(); }); });
+    // 5.1 篩選、分頁與頁籤同步 URL（WU-INV-QRY-URL）：分享連結或上一頁可重現查詢狀態。
+    if (this.route && this.router) {
+      this.applyUrl(this.route.snapshot.queryParamMap);
+      this.route.queryParamMap.pipe(skip(1), takeUntilDestroyed()).subscribe(params => { if (this.applyUrl(params)) this.load(true); });
+    }
+    let companyInitialized = false;
+    effect(() => { this.company.current(); untracked(() => {
+      if (companyInitialized) { this.itemId = null; this.warehouseId = null; this.locationId = null; this.page.set(1); }
+      this.items.set([]); this.warehouses.set([]); this.locations.set([]); this.locationMap.set({}); this.loadNames();
+      if (this.warehouseId) this.loadLocations(this.warehouseId);
+      companyInitialized = true; this.load(true); }); });
+  }
+  /** 由 URL 套用查詢狀態；無效值退回預設。回傳是否與目前狀態不同。 */
+  private applyUrl(params: ParamMap): boolean {
+    const id = (value: string | null): number | null => value && /^[1-9]\d*$/.test(value) && Number.isSafeInteger(Number(value)) ? Number(value) : null;
+    const date = (value: string | null): string => value && /^\d{4}-\d{2}-\d{2}$/.test(value) && !Number.isNaN(Date.parse(value)) ? value : '';
+    const requested = params.get('tab');
+    const tab: Tab = requested === 'movements' && this.canMovements() || requested === 'balances' && this.canBalances()
+      ? requested : this.canBalances() ? 'balances' : 'movements';
+    const size = id(params.get('pageSize')) ?? 20;
+    const pageSize = PAGE_SIZE_OPTIONS.some(option => option === size) ? size : 20;
+    const page = id(params.get('page')) ?? 1;
+    const itemId = id(params.get('itemId')); const warehouseId = id(params.get('warehouseId'));
+    const locationId = warehouseId ? id(params.get('locationId')) : null;
+    let from = tab === 'movements' ? date(params.get('from')) : ''; let to = tab === 'movements' ? date(params.get('to')) : '';
+    if (from && to && from > to) { from = ''; to = ''; }
+    const requestedDirection = params.get('direction');
+    const direction = tab === 'movements' && (requestedDirection === 'In' || requestedDirection === 'Out') ? requestedDirection : '';
+    const state = this.urlState();
+    const changed = tab !== this.tab() || page !== this.page() || pageSize !== this.pageSize() || itemId !== this.itemId || warehouseId !== this.warehouseId
+      || locationId !== this.locationId || from !== state.from || to !== state.to || direction !== state.direction;
+    const warehouseChanged = warehouseId !== this.warehouseId;
+    this.tab.set(tab); this.page.set(page); this.pageSize.set(pageSize);
+    this.itemId = itemId; this.warehouseId = warehouseId; this.locationId = locationId; this.from = from; this.to = to; this.direction = direction;
+    if (warehouseChanged) { this.locations.set([]); if (warehouseId) this.loadLocations(warehouseId); }
+    if (changed) this.printRows.set(null);
+    return changed;
+  }
+  /** 目前生效的查詢狀態；日期與方向只屬異動頁籤。 */
+  private urlState(): { from: string; to: string; direction: string } {
+    return this.tab() === 'movements' ? { from: this.from, to: this.to, direction: this.direction } : { from: '', to: '', direction: '' };
+  }
+  private syncUrl(replaceUrl: boolean): void {
+    if (!this.route || !this.router) return;
+    const state = this.urlState();
+    const queryParams: Record<string, string | number | null> = { tab: this.tab() === 'balances' ? null : this.tab(),
+      itemId: this.itemId, warehouseId: this.warehouseId, locationId: this.warehouseId ? this.locationId : null,
+      from: state.from || null, to: state.to || null, direction: state.direction || null,
+      page: this.page() === 1 ? null : this.page(), pageSize: this.pageSize() === 20 ? null : this.pageSize() };
+    const current = this.route.snapshot.queryParamMap;
+    if (Object.entries(queryParams).every(([key, value]) => current.get(key) === (value === null ? null : String(value)))) return;
+    void this.router.navigate([], { relativeTo: this.route, queryParams, queryParamsHandling: 'merge', replaceUrl });
   }
   titleKey(): string { return this.tab() === 'balances' ? 'inv.query.balances' : 'inv.query.movements'; }
   emptyKey(): string { return this.requestFailed() ? 'inv.query.loadFailed' : this.hasFilters() ? 'inv.query.noResults' : 'inv.query.empty'; }
@@ -131,7 +185,8 @@ export class StockQueryPage {
   private request(tab: Tab, page: number, size: number): Observable<PagedResult<BalanceRow | MovementRow>> {
     return tab === 'balances' ? this.api.balances(this.filters(page, size)) : this.api.movements(this.filters(page, size));
   }
-  load(): void { const generation = ++this.generation; const tab = this.tab(); this.loading.set(true); this.error.set(null); this.errorTraceId.set(null); this.requestFailed.set(false); this.invalidDates.set(false);
+  /** 以目前篩選載入並同步 URL；replaceUrl=false 時新增瀏覽紀錄，讓上一頁回到前一個查詢。 */
+  load(replaceUrl = false): void { this.syncUrl(replaceUrl); const generation = ++this.generation; const tab = this.tab(); this.loading.set(true); this.error.set(null); this.errorTraceId.set(null); this.requestFailed.set(false); this.invalidDates.set(false);
     this.hasFilters.set(!!(this.itemId || this.warehouseId || this.locationId || tab === 'movements' && (this.from || this.to || this.direction)));
     this.request(tab, this.page(), this.pageSize()).subscribe({ next: result => {
       if (generation !== this.generation) return; this.rows.set(result.items); this.total.set(result.totalCount); this.loading.set(false); this.loadRowLocations(result.items);
