@@ -106,6 +106,7 @@ export const FUND_SETUP_KIND = new InjectionToken<'fund' | 'category'>('FUND_SET
             @for (account of ledgerOptions(); track account.id) { <option [ngValue]="account.id">{{ account.code }} — {{ account.name }}</option> }
           </select>
           @if (editing()) { <label><input type="checkbox" formControlName="isActive" />{{ key('active') | translate }}</label> }
+          <button type="submit" hidden></button>
         </form>
       </ng-container>
     </nz-modal>

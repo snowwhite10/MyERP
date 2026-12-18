@@ -100,3 +100,5 @@
 | PUR 採購單／收貨／退貨詳情的送審、刪除、作廢遇 409 時已自動重新讀取保存資料並同步列表列，但仍顯示「請重新載入後再試」。 | 三個 ActionFailure 函式直接沿用共用 `errors.COMMON.CONCURRENCY.CONFLICT`，字句假設畫面未重讀。 | `core/http/api-error.ts` 新增 `CONFLICT_RELOADED_ERROR_KEY`；`purchaseOrder／Receipt／ReturnActionFailure` 在 `reload === 'detail'` 且代碼為 CONFLICT 時改用此鍵；三語 errors.json 新增「已重新載入最新資料，請檢查後再試」。保留輸入的修訂表單（確認後才重載）仍用原字句。 | 訊息如實描述畫面狀態，不再要求多餘動作。前端建置成功；PUR 三個 actions spec 與 core spec 20 檔 242 測試通過（3 個鍵斷言改為新鍵，嚴格度不變）。 |
 
 審查（2026-12-19T01:26:36+08:00）：只改前端字句選擇，無後端、資料表、權限或稽核變動。其他模組（FI／INV／MD）409 多為保留輸入或確認重載，沿用原字句適當；若日後發現其他自動重讀畫面，可直接改用同一鍵。UX：字句變更只影響錯誤橫幅文字，版面不變，第一期衝刺不重拍截圖（既有 E2E 斷言只檢查錯誤橫幅可見與狀態同步）。
+
+- 2026-12-19T04:11:47+08:00 WU-UI-ENTERSUBMIT：第一期 §14 暫停代碼檢查與優化；發現 nz-modal 頁尾保存鈕不屬於 form，雙文字欄位按 Enter 無原生提交。已依既有角色表單慣例在缺失表單加入隱藏原生 submit 鈕；下一階段可集中檢查可見按鈕與 form 的關聯及各表單 Enter 回歸。

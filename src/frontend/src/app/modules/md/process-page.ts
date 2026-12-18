@@ -112,6 +112,7 @@ const I18N_SCOPES: Record<SortedMasterKind, string> = { category: 'processCatego
           <input nz-input id="process-sort" type="number" formControlName="sortOrder" min="0" [max]="maxSortOrder" data-testid="md-process-sort" />
           @if (form.controls.sortOrder.touched && form.controls.sortOrder.invalid) { <p role="alert">{{ key('invalidSortOrder') | translate }}</p> }
           @if (editing()) { <label><input type="checkbox" formControlName="isActive" data-testid="md-process-active" />{{ key('active') | translate }}</label> }
+          <button type="submit" hidden></button>
         </form>
       </ng-container>
     </nz-modal>

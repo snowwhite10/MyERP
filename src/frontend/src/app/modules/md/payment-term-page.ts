@@ -92,6 +92,7 @@ import { DueType, PaymentTerm, PaymentTermService, validPaymentRule } from './pa
           }
           @if (ruleInvalid()) { <p role="alert">{{ 'md.paymentTerm.invalidRule' | translate }}</p> }
           @if (editing()) { <label><input type="checkbox" formControlName="isActive" />{{ 'md.paymentTerm.active' | translate }}</label> }
+          <button type="submit" hidden></button>
         </form>
       </ng-container>
     </nz-modal>

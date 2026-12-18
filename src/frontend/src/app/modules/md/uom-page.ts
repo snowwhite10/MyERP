@@ -131,6 +131,7 @@ import { FACTOR_PATTERN, QUANTITY_PATTERN, Uom, UomConversion, UomService } from
           </select>
           @if (editing()) { <label><input type="checkbox" formControlName="isActive" data-testid="md-uom-active" />
             {{ 'md.uom.active' | translate }}</label> }
+          <button type="submit" hidden></button>
         </form>
       </ng-container>
     </nz-modal>
@@ -161,6 +162,7 @@ import { FACTOR_PATTERN, QUANTITY_PATTERN, Uom, UomConversion, UomService } from
           @if (conversionForm.controls.factor.touched && conversionForm.controls.factor.invalid) {
             <p role="alert">{{ 'md.uom.invalidFactor' | translate }}</p>
           }
+          <button type="submit" hidden></button>
         </form>
       </ng-container>
     </nz-modal>

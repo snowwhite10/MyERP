@@ -103,6 +103,7 @@ import {
           </select>
           @if (editing()) { <label><input type="checkbox" formControlName="isActive" data-testid="md-item-category-active" />
             {{ 'md.itemCategory.active' | translate }}</label> }
+          <button type="submit" hidden></button>
         </form>
       </ng-container>
     </nz-modal>

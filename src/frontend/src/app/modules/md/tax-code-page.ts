@@ -89,6 +89,7 @@ export const TAX_TYPES: readonly TaxType[] = ['Output', 'Input', 'Both'];
             @for (type of taxTypes; track type) { <option [value]="type">{{ 'md.taxCode.type' + type | translate }}</option> }
           </select>
           @if (editing()) { <label><input type="checkbox" formControlName="isActive" data-testid="md-tax-code-active" />{{ 'md.taxCode.active' | translate }}</label> }
+          <button type="submit" hidden></button>
         </form>
       </ng-container>
     </nz-modal>

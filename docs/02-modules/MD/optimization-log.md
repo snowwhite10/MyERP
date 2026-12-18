@@ -126,3 +126,5 @@ WU-MD-029d：倉庫／幣別／稅別的分享連結及返回導覽丟失搜尋�
 - 問題：模擬 E2E 套件啟動時 `MD-ACCOUNT-UI-ERRCOLOR` 曾有一次失敗，但原 trace 已被覆蓋，本機 22 份含該案例的日誌沒有該次斷言內容。
 - 重現：既有單例四 worker 12/12、`account.spec.ts` 四 worker 15/15；本輪執行 `& ./tools/scripts/Invoke-Frontend.ps1 tests/e2e npx playwright test specs/account.spec.ts specs/approvals.spec.ts --workers=4 --repeat-each=10 --max-failures=1`，結果 90/90，目標案例 10/10。Playwright 設定 `trace: retain-on-failure`；此次無失敗 trace。
 - 結論：無同症狀紅燈，無法進入最小重現及根因驗證。保留深色可讀、欄位標紅、焦點、無寫入的全部斷言；未改程式碼。新失敗若有相同斷言與 trace，再重開並縮小重現。
+
+- 2026-12-19T04:11:47+08:00 WU-UI-ENTERSUBMIT：第一期 §14 暫停代碼檢查與優化；發現 nz-modal 頁尾保存鈕不屬於 form，雙文字欄位按 Enter 無原生提交。已依既有角色表單慣例在缺失表單加入隱藏原生 submit 鈕；下一階段可集中檢查可見按鈕與 form 的關聯及各表單 Enter 回歸。

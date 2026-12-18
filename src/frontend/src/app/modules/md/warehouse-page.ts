@@ -86,6 +86,7 @@ import { Warehouse, WarehouseService } from './warehouse.service';
           <input nz-input id="warehouse-phone" data-testid="md-warehouse-phone" formControlName="phone" maxlength="50" />
           @if (detailsInvalid()) { <p role="alert">{{ 'md.warehouse.invalidText' | translate }}</p> }
           @if (editing()) { <label><input type="checkbox" formControlName="isActive" data-testid="md-warehouse-active" />{{ 'md.warehouse.active' | translate }}</label> }
+          <button type="submit" hidden></button>
         </form>
       </ng-container>
     </nz-modal>

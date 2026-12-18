@@ -130,6 +130,7 @@ import { filterCategoryRows } from './item-category.service';
           </select>
           @if (editing()) { <label><input type="checkbox" formControlName="isActive" data-testid="md-account-active" />
             {{ 'md.account.active' | translate }}</label> }
+          <button type="submit" hidden></button>
         </form>
       </ng-container>
     </nz-modal>

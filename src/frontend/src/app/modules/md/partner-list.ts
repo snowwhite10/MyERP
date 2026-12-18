@@ -124,6 +124,7 @@ import { SettlementMethodService } from './settlement-method.service';
           </select>
           @if (editing()) { <label><input type="checkbox" formControlName="isActive" [attr.data-testid]="id('active')" />
             {{ t('active') | translate }}</label> }
+          <button type="submit" hidden></button>
         </form>
       </ng-container>
     </nz-modal>

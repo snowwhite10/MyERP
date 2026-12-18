@@ -1,5 +1,7 @@
 # SYS 組織介面規格
 
+WU-UI-ENTERSUBMIT（2026-12-19T04:08:46+08:00）：本模組有 `(ngSubmit)` 的 nz-modal 主檔／系統設定表單，單行文字欄按 Enter 與頁尾保存鈕走相同驗證及保存流程；多行文字欄按 Enter 保留換行。無障礙隱藏原生 `submit` 鈕不改可見版面、權限與 API。
+
 ## User Portal（WU-SYS-011b）
 
 對照 BlueWhale 4.4.1.1.2 Homepage Interface 與 4.4.1.1.3 Change Password Interface；原參考清單沒有個人設定頁，MyERP 追加 1.4。首頁 `/` 維持現有圖表元件，但所有指標都標示示範，並顯示登入帳號、目前公司、修改密碼及個人設定入口。修改密碼 `/change-password` 在主框架外；一般路徑須登入，到期路徑 `?expired=1&username=…` 容許匿名並顯示 Captcha。個人設定 `/personal-settings` 須登入，語言及主題即時儲存於本機瀏覽器。

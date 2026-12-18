@@ -70,6 +70,7 @@ const FIELD_KEY = /^attributes\[(\d+)\]\.(attributeId|value)$/;
               <button nz-button type="button" data-testid="md-item-attribute-add" [disabled]="rows.length >= maxAttributes"
                 (click)="addRow()">{{ 'md.itemAttributeValue.add' | translate }}</button>
               @if (!canViewDefinitions()) { <p class="muted" data-testid="md-item-attribute-no-definitions">{{ 'md.itemAttributeValue.noDefinitions' | translate }}</p> }
+              <button type="submit" hidden></button>
             </form>
           }
         </div>

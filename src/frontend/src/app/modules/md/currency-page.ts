@@ -87,6 +87,7 @@ import { ExchangeRateDialog } from './exchange-rate-dialog';
           <label><input type="checkbox" formControlName="isBase" data-testid="md-currency-is-base" />{{ 'md.currency.setBase' | translate }}</label>
           @if (editing()?.isBase) { <small data-testid="md-currency-base-locked">{{ 'md.currency.baseHint' | translate }}</small> }
           @if (editing()) { <label><input type="checkbox" formControlName="isActive" data-testid="md-currency-active" />{{ 'md.currency.active' | translate }}</label> }
+          <button type="submit" hidden></button>
         </form>
       </ng-container>
     </nz-modal>

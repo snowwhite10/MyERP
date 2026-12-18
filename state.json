@@ -3,10 +3,10 @@
     "project":  "MyERP",
     "status":  "IN_PROGRESS",
     "phase":  "P1",
-    "currentModule":  "SD",
-    "currentWorkUnit":  "WU-SD-003c7",
-    "lastCompletedWorkUnit":  "WU-SD-003c7",
-    "nextAction":  "第一期衝刺：按 backlog 收窄表次序（1～9 已完成）。下一輪只做 WU-UI-ENTERSUBMIT（P3）：核對 MD／SYS 多文字欄位對話框按 Enter 的提交行為，沿共用表單方式修正並驗前端建置、既有定向測試與亮暗畫面；第一期 §14 不新增測試。deferredVerifications 不得單獨挑驗。",
+    "currentModule":  "MD/SYS",
+    "currentWorkUnit":  "WU-UI-ENTERSUBMIT",
+    "lastCompletedWorkUnit":  "WU-UI-ENTERSUBMIT",
+    "nextAction":  "第一期衝刺：按 backlog 收窄表次序（1～9 已完成）。下一輪只做 WU-BI-002c6d（P3）：決定採購／銷售訂單追蹤匯出的凍結集合與 continuation 契約，先寫 ADR 再實作；第一期 §14 不新增測試。deferredVerifications 不得單獨挑驗。",
     "modules":  {
                     "SYS":  "DONE",
                     "MD":  "DONE",
@@ -290,5 +290,5 @@
                      "consecutiveRoundsWithoutIdea":  0
                  },
     "lastSuccessfulPush":  "2026-12-19T04:05:32+08:00",
-    "updatedAt":  "2026-12-19T04:05:32+08:00"
+    "updatedAt":  "2026-12-19T04:12:35+08:00"
 }

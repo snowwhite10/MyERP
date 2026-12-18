@@ -65,6 +65,7 @@ const CODE_PATTERN = /^[A-Za-z0-9_-]{1,30}$/;
           {{ 'sys.organization.active' | translate }}
         </label>
       }
+      <button type="submit" hidden></button>
     </form>
   `,
   styles: `

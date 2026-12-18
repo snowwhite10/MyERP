@@ -123,6 +123,7 @@ import { PartnerImportDialog } from './partner-import-dialog';
           </select>
           <small id="item-tracking-hint" class="hint">{{ 'md.item.trackingHint' | translate }}</small>
           @if (editing()) { <label><input type="checkbox" formControlName="isActive" data-testid="md-item-active" />{{ 'md.item.active' | translate }}</label> }
+          <button type="submit" hidden></button>
         </form>
       </ng-container>
     </nz-modal>

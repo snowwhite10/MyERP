@@ -95,6 +95,7 @@ import { CATEGORY_PAGE, MasterCategory } from './master-category.service';
           @if (form.controls.name.touched && form.controls.name.invalid) { <p role="alert">{{ t('invalidName') | translate }}</p> }
           @if (editing()) { <label><input type="checkbox" formControlName="isActive" data-testid="md-category-active" />
             {{ t('active') | translate }}</label> }
+          <button type="submit" hidden></button>
         </form>
       </ng-container>
     </nz-modal>

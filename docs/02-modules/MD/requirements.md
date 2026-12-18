@@ -1,5 +1,7 @@
 # MD 主檔需求
 
+WU-UI-ENTERSUBMIT（2026-12-19T04:11:47+08:00）驗收補充：本模組既有可編輯對話框的單行欄位按 Enter，須與頁尾保存動作觸發相同的表單驗證、權限與保存；多行欄位按 Enter 應插入換行。此項沿用既有功能需求 ID，不新增功能或 API。
+
 ## WU-MD-001 共用入口
 
 | Sub-function No. | Sub-function |
