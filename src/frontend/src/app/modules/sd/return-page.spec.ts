@@ -177,16 +177,29 @@ describe('SD-RETURN-UI sales return view page', () => {
     expect(by('sd-return-state')!.querySelector('.ant-alert-warning')).not.toBeNull();
   });
 
-  it('SD-RETURN-UI-008 shows a hidden return as a specific 404 and a server error with trace ID and retry', () => {
+  it('SD-RETURN-UI-008 shows a hidden return as a specific 404 with a list reload, and a server error with trace ID and retry', () => {
     const { by, text, http, fixture } = create();
     by('sd-return-open-5')!.click();
     http.expectOne(`${API}/5`).flush('{"errorCode":"SAL.RETURN.NOT_FOUND"}', { status: 404, statusText: 'Not Found' });
     fixture.detectChanges();
     expect(text('sd-return-detail-error')).toContain('Sales return not found');
-    by('sd-return-detail-retry')!.click();
+    // Re-reading a missing return cannot help (WU-SD-RET-UX-P3): the only action reloads the list.
+    expect(by('sd-return-detail-retry')).toBeNull();
+    expect(text('sd-return-detail-reload-list')).toBe('Reload list');
+    by('sd-return-detail-reload-list')!.click();
+    http.expectOne(isList).flush(page([row]));
+    fixture.detectChanges();
+    expect(by('sd-return-detail-error')).toBeNull();
+    by('sd-return-open-5')!.click();
+    http.expectOne(`${API}/5`).flush('{"errorCode":"SAL.RETURN.NOT_FOUND"}', { status: 404, statusText: 'Not Found' });
+    fixture.detectChanges();
+    expect(by('sd-return-detail-reload-list')).not.toBeNull();
+    fixture.componentInstance.retryDetail();
     http.expectOne(`${API}/5`).flush('{"traceId":"trace-500"}', { status: 500, statusText: 'Server Error' });
     fixture.detectChanges();
     expect(text('sd-return-detail-error')).toContain('trace-500');
+    expect(by('sd-return-detail-reload-list')).toBeNull();
+    expect(text('sd-return-detail-retry')).toBe('Retry');
     expect(by('sd-return-detail')).toBeNull();
   });
 

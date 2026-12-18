@@ -1,5 +1,7 @@
 # 進度總覽
 
+- 2026-12-19T04:47:41+08:00 WU-SD-RET-UX-P3 完成（P3）：2.16 銷退明細同幣別時去掉重複本位幣合計列與「含稅 (TWD)」欄；404 找不到銷退單時改為「重新載入列表」；財務信用票據 ID 在有 AR.SALES_SOURCE.VIEW 時連到銷售應收來源明細；列表／明細「重試」不再滿版。前端 production 建置成功，return-page 單元 19/19（UI-008 隨行為更新）、sales-return-flow E2E 5/5，亮暗截圖目視無新問題，其餘重寫截圖已還原。未新增測試。下一項：WU-SD-INV-SAME-CCY。
+
 - 2026-12-19T04:39:36+08:00 WU-SD-ORDER-FORM-LAYOUT-P3 完成（P3）：2.5 銷售訂單建立表單欄位改頂端對齊（折扣輸入與數量／單價同列）、稅率提示與一行下限提示字級對齊 2.2、儲存草稿鈕不再撐到半頁寬；只改 CSS。前端 production 建置成功，既有 E2E（sales-document-options、sales-order-qa）4/4，英文亮暗截圖目視無新問題，其他重寫截圖已還原。未新增測試。下一項：WU-SD-RET-UX-P3。
 
 - 2026-12-19T04:33:34+08:00 WU-BI-002c6d 完成（P3，ADR-281）：採購／銷售訂單追蹤 owner 首頁保存十分鐘集合並回 `sourceSetToken`；BI 兩條 CSV 匯出沿同一集合續讀，10,000 行／500 頁上限、三語、公式安全、先寫 SECURITY/EXPORT 稽核再傳檔；7.1／7.5 畫面接匯出及停用／錯誤／結果提示。後端 Debug 建置 0 警告／錯誤、前端 production 建置成功、既有 UI 單元 20/20、模擬 E2E 4/4，亮暗重拍圖目視無新 P1／P2。第一期 §14 暫停新增測試，真實 SQL／HTTP 與匯出專項列 WU-BI-002c6d-T（第二期），本輪未宣稱其通過。下一項：WU-SD-ORDER-FORM-LAYOUT-P3。

@@ -82,7 +82,7 @@ function positiveId(value: string | null): number | undefined {
         <button nz-button nzType="link" type="button" (click)="clearOrder()" data-testid="sd-return-order-clear">{{ 'sd.return.clearOrder' | translate }}</button></p> }
       @if (validation()) { <p role="alert" data-testid="sd-return-validation">{{ validation()! | translate }}</p> }
       @if (error()) { <erp-api-error-display [messageKey]="error()!" [traceId]="traceId()" data-testid="sd-return-error" />
-        <button nz-button type="button" (click)="load()" data-testid="sd-return-retry">{{ 'sd.return.retry' | translate }}</button> }
+        <button nz-button type="button" class="retry" (click)="load()" data-testid="sd-return-retry">{{ 'sd.return.retry' | translate }}</button> }
       <div class="scroll"><nz-table #table [nzData]="rows()" [nzLoading]="loading()" [nzFrontPagination]="false"
         [nzTotal]="total()" [nzPageIndex]="page()" [nzPageSize]="pageSize()" nzShowSizeChanger
         [nzPageSizeOptions]="pageSizeOptions" (nzQueryParams)="onQuery($event)"
@@ -115,7 +115,8 @@ function positiveId(value: string | null): number | undefined {
       @if (actionUnchanged()) { <p class="hint" role="status" data-testid="sd-return-action-unchanged">{{ actionUnchanged()! | translate }}</p> }
       @if (detailLoading()) { <p role="status">{{ 'sd.return.loadingDetail' | translate }}</p> }
       @if (detailError()) { <erp-api-error-display [messageKey]="detailError()!" [traceId]="detailTraceId()" data-testid="sd-return-detail-error" />
-        <button nz-button type="button" (click)="retryDetail()" data-testid="sd-return-detail-retry">{{ 'sd.return.retry' | translate }}</button> }
+        @if (detailMissing()) { <button nz-button type="button" class="retry" (click)="reloadList()" data-testid="sd-return-detail-reload-list">{{ 'sd.return.reloadList' | translate }}</button> }
+        @else { <button nz-button type="button" class="retry" (click)="retryDetail()" data-testid="sd-return-detail-retry">{{ 'sd.return.retry' | translate }}</button> } }
       @if (detail(); as saved) { <section class="detail" data-testid="sd-return-detail">
         <header><h2 translate="no" tabindex="-1" data-testid="sd-return-detail-title">{{ saved.documentNo }}</h2>
           <erp-status-tag [status]="tagStatus(saved.status)" [labelKey]="statusKey(saved.status)" testId="sd-return-detail-status" />
@@ -139,7 +140,11 @@ function positiveId(value: string | null): number | undefined {
           <h3>{{ 'sd.return.effectsTitle' | translate }}</h3>
           <p class="hint">{{ (saved.status === 'Posted' ? 'sd.return.effectsPosted' : 'sd.return.effectsPending') | translate }}</p>
           <dl class="facts">
-            <div><dt>{{ 'sd.return.fiCreditNote' | translate }}</dt><dd data-testid="sd-return-fi-credit">{{ saved.fiCreditNoteId ?? ((billed(saved) ? 'sd.return.notRecorded' : 'sd.return.noCreditNeeded') | translate) }}</dd></div>
+            <div><dt>{{ 'sd.return.fiCreditNote' | translate }}</dt><dd data-testid="sd-return-fi-credit">@if (saved.fiCreditNoteId != null) {
+              @if (permissions.has('AR.SALES_SOURCE.VIEW')) {<a [routerLink]="['/ar/sales-sources']" [queryParams]="{ type: 'Return', source: saved.fiCreditNoteId }"
+                [attr.aria-label]="'sd.return.openCreditNote' | translate: { id: saved.fiCreditNoteId }" data-testid="sd-return-fi-credit-link">{{ saved.fiCreditNoteId }}</a>}
+              @else {<span>{{ saved.fiCreditNoteId }}</span>} }
+              @else {<span>{{ (billed(saved) ? 'sd.return.notRecorded' : 'sd.return.noCreditNeeded') | translate }}</span>}</dd></div>
           </dl>
         </section>
         <div class="scroll"><table class="totals" data-testid="sd-return-totals"><thead><tr><th></th>
@@ -147,8 +152,8 @@ function positiveId(value: string | null): number | undefined {
           <th class="number">{{ 'sd.return.gross' | translate }}</th></tr></thead><tbody>
           <tr><th scope="row">{{ 'sd.return.original' | translate }} ({{ saved.currencyCode }})</th><td class="number">{{ money(saved.originalNet) }}</td>
             <td class="number">{{ money(saved.originalTax) }}</td><td class="number">{{ saved.currencyCode }} {{ money(saved.originalGross) }}</td></tr>
-          <tr><th scope="row">{{ 'sd.return.base' | translate }} ({{ saved.baseCurrencyCode }})</th><td class="number">{{ money(saved.baseNet) }}</td>
-            <td class="number">{{ money(saved.baseTax) }}</td><td class="number">{{ saved.baseCurrencyCode }} {{ money(saved.baseGross) }}</td></tr>
+          @if (!sameCurrency(saved)) { <tr data-testid="sd-return-totals-base"><th scope="row">{{ 'sd.return.base' | translate }} ({{ saved.baseCurrencyCode }})</th><td class="number">{{ money(saved.baseNet) }}</td>
+            <td class="number">{{ money(saved.baseTax) }}</td><td class="number">{{ saved.baseCurrencyCode }} {{ money(saved.baseGross) }}</td></tr> }
         </tbody></table></div>
         <h3>{{ 'sd.return.lines' | translate }}</h3>
         <div class="scroll"><table class="lines"><thead><tr><th>#</th><th>{{ 'sd.return.delivery' | translate }}</th>
@@ -157,7 +162,7 @@ function positiveId(value: string | null): number | undefined {
           <th class="number">{{ 'sd.return.quantity' | translate }}</th><th class="number">{{ 'sd.return.unbilled' | translate }}</th>
           <th class="number">{{ 'sd.return.billed' | translate }}</th>
           <th class="number">{{ 'sd.return.gross' | translate }} ({{ saved.currencyCode }})</th>
-          <th class="number">{{ 'sd.return.gross' | translate }} ({{ saved.baseCurrencyCode }})</th>
+          @if (!sameCurrency(saved)) { <th class="number" data-testid="sd-return-base-gross-head">{{ 'sd.return.gross' | translate }} ({{ saved.baseCurrencyCode }})</th> }
           <th>{{ 'sd.return.invMovement' | translate }}</th></tr></thead><tbody>
           @for (line of saved.lines; track line.id) { <tr [class.failed]="failedLine(line.lineNo)" [attr.data-testid]="'sd-return-line-' + line.id"><td>{{ line.lineNo }}</td>
             <td translate="no" class="nowrap">{{ line.deliveryDocumentNo }}</td><td>{{ line.orderLineNo }}</td><td>{{ line.itemCode }} · {{ line.itemName }}</td>
@@ -166,13 +171,13 @@ function positiveId(value: string | null): number | undefined {
             <td class="number">{{ decimal(line.quantity) }}</td><td class="number">{{ decimal(line.unbilledQuantity) }}</td>
             <td class="number" [attr.data-testid]="'sd-return-billed-' + line.id">{{ decimal(line.billedQuantity) }}
               @for (portion of line.allocations; track portion.id) { <span class="pick allocation" [attr.data-testid]="'sd-return-allocation-' + portion.id">{{ 'sd.return.allocation' | translate: { invoice: portion.invoiceDocumentNo, quantity: decimal(portion.quantity), amount: money(portion.originalGross) } }}</span> }</td>
-            <td class="number nowrap">{{ money(line.originalGross) }}</td><td class="number nowrap">{{ money(line.baseGross) }}</td>
+            <td class="number nowrap">{{ money(line.originalGross) }}</td>@if (!sameCurrency(saved)) {<td class="number nowrap">{{ money(line.baseGross) }}</td>}
             <td [attr.data-testid]="'sd-return-inv-' + line.id">{{ line.invMovementId ?? ('sd.return.notReceived' | translate) }}</td></tr>
-            @if (failedLine(line.lineNo)) { <tr class="failed"><td colspan="11" class="line-error" [attr.data-testid]="'sd-return-line-error-' + line.id">{{ actionLine()!.key | translate }}</td></tr> } }
+            @if (failedLine(line.lineNo)) { <tr class="failed"><td [attr.colspan]="sameCurrency(saved) ? 10 : 11" class="line-error" [attr.data-testid]="'sd-return-line-error-' + line.id">{{ actionLine()!.key | translate }}</td></tr> } }
         </tbody></table></div>
       </section> }
     </section>`,
-  styles: `.head{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}.return-page{display:grid;gap:16px;color:var(--erp-color-text);min-width:0}h1,h2,h3{margin:0}.filters,.detail header{display:flex;gap:12px;flex-wrap:wrap;align-items:end}.detail header{align-items:center}.filters label{display:grid;gap:4px}.filters input[aria-invalid=true]{border-color:var(--erp-color-error-text)!important}.filters input,.filters select{min-height:32px;padding:4px;background:var(--erp-color-bg-container);color:var(--erp-color-text);border:1px solid var(--erp-color-border);border-radius:4px}.chip{margin:0;display:flex;gap:8px;align-items:center;flex-wrap:wrap}.scroll{overflow-x:auto;min-width:0}.scroll nz-table{display:block;min-width:900px}.detail{border:1px solid var(--erp-color-border);padding:16px;display:grid;gap:12px;min-width:0}.detail p,.detail td{overflow-wrap:break-word}.facts{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px 16px;margin:0}.facts .wide{grid-column:1/-1}.facts dt{color:var(--erp-color-text-secondary)}.facts dd{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}.effects{display:grid;gap:8px}.detail table{width:100%;border-collapse:collapse}.detail table.lines{min-width:1080px}.detail th,.detail td{padding:8px;border-bottom:1px solid var(--erp-color-border);text-align:left;vertical-align:top}.detail thead th{white-space:nowrap}.pick{display:block}.allocation{color:var(--erp-color-text-secondary);white-space:nowrap}.inactive{color:var(--erp-color-text-secondary)}.nowrap{white-space:nowrap}.number{text-align:right!important;font-variant-numeric:tabular-nums}.hint{margin:0;color:var(--erp-color-text-secondary)}.actions{display:flex;gap:8px}.action-error,.line-error{margin:0;color:var(--erp-color-error-text)}.detail tr.failed td{border-bottom-color:var(--erp-color-error-text)}.detail tr.failed td:first-child{box-shadow:inset 3px 0 0 var(--erp-color-error-text)}p[role=alert]{margin:0;color:var(--erp-color-error-text)}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--erp-color-primary);outline-offset:2px}`,
+  styles: `.head{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}.return-page{display:grid;gap:16px;color:var(--erp-color-text);min-width:0}h1,h2,h3{margin:0}.filters,.detail header{display:flex;gap:12px;flex-wrap:wrap;align-items:end}.detail header{align-items:center}.filters label{display:grid;gap:4px}.filters input[aria-invalid=true]{border-color:var(--erp-color-error-text)!important}.filters input,.filters select{min-height:32px;padding:4px;background:var(--erp-color-bg-container);color:var(--erp-color-text);border:1px solid var(--erp-color-border);border-radius:4px}.chip{margin:0;display:flex;gap:8px;align-items:center;flex-wrap:wrap}.scroll{overflow-x:auto;min-width:0}.scroll nz-table{display:block;min-width:900px}.detail{border:1px solid var(--erp-color-border);padding:16px;display:grid;gap:12px;min-width:0}.detail p,.detail td{overflow-wrap:break-word}.facts{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px 16px;margin:0}.facts .wide{grid-column:1/-1}.facts dt{color:var(--erp-color-text-secondary)}.facts dd{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}.effects{display:grid;gap:8px}.detail table{width:100%;border-collapse:collapse}.detail table.lines{min-width:1080px}.detail th,.detail td{padding:8px;border-bottom:1px solid var(--erp-color-border);text-align:left;vertical-align:top}.detail thead th{white-space:nowrap}.pick{display:block}.allocation{color:var(--erp-color-text-secondary);white-space:nowrap}.inactive{color:var(--erp-color-text-secondary)}.nowrap{white-space:nowrap}.number{text-align:right!important;font-variant-numeric:tabular-nums}.hint{margin:0;color:var(--erp-color-text-secondary)}.actions{display:flex;gap:8px}.retry{justify-self:start}.action-error,.line-error{margin:0;color:var(--erp-color-error-text)}.detail tr.failed td{border-bottom-color:var(--erp-color-error-text)}.detail tr.failed td:first-child{box-shadow:inset 3px 0 0 var(--erp-color-error-text)}p[role=alert]{margin:0;color:var(--erp-color-error-text)}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--erp-color-primary);outline-offset:2px}`,
 })
 export class SalesReturnPage {
   private readonly api = inject(SalesReturnService);
@@ -196,6 +201,8 @@ export class SalesReturnPage {
   readonly validation = signal<string | null>(null); readonly error = signal<string | null>(null);
   readonly traceId = signal<string | null>(null); readonly detailError = signal<string | null>(null);
   readonly detailTraceId = signal<string | null>(null);
+  /** The opened return no longer exists or left the view scope (404): retrying it cannot help, so offer a list reload. */
+  readonly detailMissing = signal(false);
   /** Customer filter (customerId + display name); from a list row or the URL, cleared on company switch. */
   readonly customer = signal<{ id: number; name: string } | null>(null);
   /** Source order filter (orderId + number); from a list row or the URL (links from an order), cleared on company switch. */
@@ -245,6 +252,8 @@ export class SalesReturnPage {
   statusKey(status: SalesReturnStatus): string { return `sd.return.state.${status.toLowerCase()}`; }
   stateKey(status: SalesReturnStatus): string { return `sd.return.stateHint.${status.toLowerCase()}`; }
   /** True when part of the return credits invoiced quantity, so FI must issue a credit note on posting. */
+  /** Document currency equals base currency: the base-currency gross column and totals row would only repeat the amounts. */
+  sameCurrency(saved: SalesReturnDetail): boolean { return saved.currencyCode === saved.baseCurrencyCode; }
   billed(saved: SalesReturnDetail): boolean { return saved.lines.some(line => line.allocations.length > 0); }
   /** Quantities and rates: digit grouping on the exact text, trailing zeros dropped, never rounded. */
   decimal(value: string): string { return formatDecimalText(String(value)); }
@@ -296,8 +305,10 @@ export class SalesReturnPage {
   /** Reload the saved return after a stale or uncertain action outcome. */
   refreshDetail(): void { if (this.selectedDetailId === null) return; this.clearAction(); this.fetch(this.selectedDetailId); }
   retryDetail(): void { if (this.selectedDetailId !== null) this.fetch(this.selectedDetailId); }
+  /** After a 404 detail: drop the missing return and re-read the current list page. */
+  reloadList(): void { this.actionNotice.set(null); this.load(); }
   close(): void {
-    this.clearAction(); this.detailEpoch++; this.selectedDetailId = null; this.detail.set(null); this.detailError.set(null); this.detailLoading.set(false);
+    this.clearAction(); this.detailEpoch++; this.selectedDetailId = null; this.detail.set(null); this.detailError.set(null); this.detailMissing.set(false); this.detailLoading.set(false);
   }
 
   actionLocked(): boolean { return this.acting() !== null || !!this.actionStale() || this.detailLoading(); }
@@ -386,7 +397,7 @@ export class SalesReturnPage {
   private fetch(id: number): void {
     const epoch = ++this.detailEpoch;
     this.selectedDetailId = id;
-    this.detail.set(null); this.detailError.set(null); this.detailTraceId.set(null); this.detailLoading.set(true);
+    this.detail.set(null); this.detailError.set(null); this.detailTraceId.set(null); this.detailMissing.set(false); this.detailLoading.set(true);
     this.api.get(id).subscribe({ next: saved => { if (epoch !== this.detailEpoch) return;
       this.detail.set(saved); this.detailLoading.set(false);
       // Move keyboard and screen-reader focus to the opened detail.
@@ -395,6 +406,7 @@ export class SalesReturnPage {
     error: failure => { if (epoch !== this.detailEpoch) return;
       this.detailError.set(failure instanceof TimeoutError ? 'sd.return.timeout' :
         apiErrorKey(failure, ['SAL.RETURN.NOT_FOUND']));
+      this.detailMissing.set((failure as { status?: number })?.status === 404);
       this.detailTraceId.set(apiErrorTraceId(failure)); this.detailLoading.set(false); } });
   }
   private updateUrl(): void {
