@@ -1,5 +1,7 @@
 # 進度總覽
 
+- 2026-12-18T23:34:28+08:00 WU-P0-015 重試完成（第一期 12/30–31 緩衝項）：預設埠 4200／7180／5180 空閒、SQL 記憶體守衛唯一一次 PASS（11.896／11.894／11.898 GiB）。按 README 執行 `Start-Dev.ps1`，前置檢查全過，約 154 秒退出碼 0；直連與 4200 代理 `/health/ready` 均 200 Healthy（非 Angular HTML），驗證碼兩路 200 JSON；經代理 admin＋萬用碼登入 200、`/me` admin、登出 204、登出後 refresh 401。驗收後停止啟動程序、三埠恢復空閒。解除 BLOCKED，backlog 改 DONE；本輪未改產品碼、未新增測試。下一輪緩衝項 WU-P0-016 結案。
+
 - 2026-12-18T23:27:45+08:00 WU-DOC-P1-SRS 完成（第一期次序 9）：正式帶 DB DocGen 0 Error／626 Warning，SRS／SDS／需求總表已於上一檢查點產出。後端全量在 --max-threads 2 重現 OtherReceipt 兩案 SQL 1205；system_health 兩張死鎖圖確認 INV 10 萬列種子與一般過帳在 inv_reference／inv_stock_movement 頁鎖反向等待。將高量測試類別排他執行，不改資料或斷言；Integration Debug 建置 0 警告／錯誤，原後端全量 4959/4959（含高量案例）通過。前端 production 建置與全量 1716/1716 沿用 21:35 同一產品碼結果；真實 API E2E 80/80、README 預設埠 smoke 1/1 沿用 20:52，產品碼未變。按 ADR-278 一次建立 INV／PUR／SD tag，三模組 QA 的 tag 條件結清。下一輪進緩衝重試 WU-P0-015。
 
 - 2026-12-18T21:35:57+08:00 WU-DOC-P1-SRS 檢查點（第一期次序 9，仍 IN_PROGRESS）：修 FI／BI 介面表頭、展開 REQ_F 範圍、對齊保留介面名稱，並把 FI 採購貸項四個既有 REQ_DS43 行移回資料結構表格。隔離 DocGen 53→0 Error；正式帶 myerp DB 4→0 Error／626 Warning，重新產生 SRS、SDS、需求總表及原型。SQL 記憶體守衛唯一一次 PASS（11.138／11.137／11.157 GiB）；後端 Debug 建置 0 警告／錯誤、前端 production 建置與全量單元 1716/1716 通過。週五後端全量 Shared／DocGen／Architecture 通過，Integration 的 OtherReceiptApiTests.ValuationEndpointEnforcesPermissionCompanyAndPostingCutoff 遇 SQL 1205 死鎖；全量在其後仍長時間運算，已停止，不宣稱全綠。該案定向 1/1 通過，未形成穩定紅燈，沒有改產品或測試。依 ADR-278 不打 INV／PUR／SD tag；下一輪同單元先診斷並重跑標記前驗證。

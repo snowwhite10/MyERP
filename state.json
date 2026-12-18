@@ -4,9 +4,9 @@
     "status":  "IN_PROGRESS",
     "phase":  "P1",
     "currentModule":  "DOC",
-    "currentWorkUnit":  "WU-DOC-P1-SRS",
-    "lastCompletedWorkUnit":  "WU-DOC-P1-SRS",
-    "nextAction":  "第一期衝刺：按 backlog 收窄表次序 9 已完成；進入 12/30–31 緩衝，先重試 WU-P0-015 的 README 預設埠一鍵啟動驗收，再接 WU-P0-016 真實 smoke（各只做一個工作單元）。若仍有環境阻礙，按 blocked.md 記錄並轉下一項。",
+    "currentWorkUnit":  "WU-P0-015",
+    "lastCompletedWorkUnit":  "WU-P0-015",
+    "nextAction":  "第一期衝刺：按 backlog 收窄表次序 9 已完成；12/30–31 緩衝期 WU-P0-015 已於 2026-12-18T23:34 重試完成（Start-Dev.ps1 預設埠啟動、直連／代理健康、驗證碼、登入／登出均通過）。下一項 WU-P0-016：預設埠空閒且 SQL 守衛 PASS 時，執行一次 `\u0026 ./tools/scripts/Invoke-Frontend.ps1 tests/smoke npm test`（README 同路徑，驗證碼圖片、登入、首頁、登出），通過即解除 BLOCKED、更新 smoke-test-plan／backlog／blocked.md／state；若埠被佔用或環境阻礙，照 blocked.md 記錄並轉下一項。",
     "modules":  {
                     "SYS":  "DONE",
                     "MD":  "DONE",
@@ -139,7 +139,6 @@
                              "WU-DOC-P1-SRS":  1
                          },
     "blockedWorkUnits":  [
-                             "WU-P0-015",
                              "WU-SD-001",
                              "WU-P0-016",
                              "WU-P0-E2E-FLAKE-MENU"
@@ -417,5 +416,5 @@
                      "consecutiveRoundsWithoutIdea":  0
                  },
     "lastSuccessfulPush":  "2026-12-18T23:29:36+08:00",
-    "updatedAt":  "2026-12-18T23:29:36+08:00"
+    "updatedAt":  "2026-12-18T23:35:15+08:00"
 }

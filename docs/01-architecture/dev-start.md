@@ -1,6 +1,6 @@
 # 本機預設啟動路徑
 
-- 工作單元：WU-P0-015（BLOCKED，待預設埠空閒重試）
+- 工作單元：WU-P0-015（DONE，2026-12-18T23:34:28+08:00 重試驗收通過）
 - 記錄時間：2026-10-16T05:40:35+08:00
 
 ## 契約與驗收
@@ -24,3 +24,18 @@ SQL Server 的 44 個 migration 原始檔與 `__EFMigrationsHistory` 44 筆一�
 ## 2026-10-16T05:46:55+08:00 第三次嘗試
 
 再次執行 `Start-Dev.ps1`，仍回報 4200 被 node PID 7504 佔用並以代碼 1 退出；7180／5180 仍被既有 Visual Studio API PID 8100 佔用。同一阻礙連續三輪，依總指令第 1 節標記 WU-P0-015 為 BLOCKED，詳見 blocked.md。下一輪先處理獨立的 WU-P0-017；預設埠空閒後再按上述驗收步驟重試本單元。
+
+## 2026-12-18T23:34:28+08:00 緩衝期重試（驗收通過）
+
+開始前 4200／7180／5180 均無監聽，`MSSQL$MSSQLSERVER2022` Running，SQL 記憶體守衛唯一一次 PASS（11.896／11.894／11.898 GiB）。按 README 在 repo 根目錄執行 `& ./tools/dev/Start-Dev.ps1`：埠、SQL、migration、種子、Redis、HTTPS 憑證及前端套件前置檢查全過，API 先就緒、前端後就緒，約 154 秒以退出碼 0 結束，輸出前端 `http://localhost:4200`、後端 `https://localhost:7180`、測試帳號及驗證碼萬用碼。
+
+| 檢查 | 結果 |
+|---|---|
+| `https://localhost:7180/health/ready`（直連） | 200 `text/plain` Healthy |
+| `http://localhost:4200/health/ready`（Angular proxy） | 200 `text/plain` Healthy，非 Angular HTML |
+| `/api/v1/sys/auth/captcha` 直連／代理 | 均 200 JSON，含 `captchaId` 與 SVG 圖片 |
+| 經代理 `POST /api/v1/sys/auth/login`（admin＋萬用碼） | 200，回 access／refresh token |
+| 經代理 `GET /api/v1/sys/auth/me` | 200，用戶 admin |
+| 經代理 `POST /api/v1/sys/auth/logout` | 204；之後同一 refresh token 換發回 401 |
+
+驗收後停止腳本啟動的 API 與前端程序樹，三埠恢復空閒，不留背景程序。瀏覽器層面的驗證碼圖片、登入、首頁與登出由 WU-P0-016 的 `tests/smoke` 負責（2026-12-18T20:52:07+08:00 已有 1/1 通過紀錄）。
