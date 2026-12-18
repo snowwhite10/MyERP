@@ -1,5 +1,7 @@
 # 進度總覽
 
+- 2026-12-19T05:05:13+08:00 WU-BI-002c7d 完成（P3 重構）：新增 `pages/bi/bi-report-page.base.ts`——`BiReportPageBase`（訊號狀態、日期驗證、clear、下一頁、請求世代、公司／權限變更重設、金額／缺值／MD 名稱／錯誤訊息與選擇框欄位）與 `classifyBiReportFailure`（409／400 丟棄集合並可重新查詢、403、422 過大／來源不一致（可重查）／owner 代碼如 INV.REPORT.SOURCE_LIMIT／不完整）；兩種協定子類 `BiSavedSetReportPageBase`（sourceSetToken 重開、切換視圖、上一頁用頁 token）與 `BiTrackingPageBase`（保留第一頁、回第一頁不重抓）。採購／銷售／庫存報表與採購／銷售訂單追蹤五頁改繼承，模板、篩選、用語與匯出列數核對不變（五頁 −728／+96 行）。前端 production 建置成功、既有 BI 頁單元 62/62、模擬 E2E 10/10，重寫截圖抽看後已還原。未新增測試。下一項：緩衝期第一期模組 P3 小修。
+
 - 2026-12-19T04:54:15+08:00 WU-SD-INV-SAME-CCY 完成（P3）：2.14 銷售發票明細同幣別時去掉重複本位幣合計列與「含稅 (TWD)」欄；404 找不到發票時改為「重新載入列表」（三語新 key）；列表／明細「重試」不再滿版。前端 production 建置成功，invoice-page 單元 16/16（UI-007 隨行為更新）、sales-invoice E2E 7/7，404 暗色圖重拍、TWD→TWD 明細亮暗以臨時 spec 目視無新問題，其餘重寫截圖已還原。未新增測試。下一項：WU-BI-002c7d（緩衝期 P3 重構）。
 
 - 2026-12-19T04:47:41+08:00 WU-SD-RET-UX-P3 完成（P3）：2.16 銷退明細同幣別時去掉重複本位幣合計列與「含稅 (TWD)」欄；404 找不到銷退單時改為「重新載入列表」；財務信用票據 ID 在有 AR.SALES_SOURCE.VIEW 時連到銷售應收來源明細；列表／明細「重試」不再滿版。前端 production 建置成功，return-page 單元 19/19（UI-008 隨行為更新）、sales-return-flow E2E 5/5，亮暗截圖目視無新問題，其餘重寫截圖已還原。未新增測試。下一項：WU-SD-INV-SAME-CCY。

@@ -1,31 +1,22 @@
-import { HttpErrorResponse } from '@angular/common/http';
-import { ChangeDetectionStrategy, Component, computed, effect, inject, signal, untracked } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { TranslatePipe, TranslateService } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { NzAlertModule } from 'ng-zorro-antd/alert';
 import { NzButtonModule } from 'ng-zorro-antd/button';
 import { NzTableModule } from 'ng-zorro-antd/table';
-import { forkJoin, Subscription } from 'rxjs';
-import { PermissionService } from '../../core/auth/permission.service';
-import { CompanyContextService } from '../../core/company/company-context.service';
-import { apiErrorKey, apiErrorTraceId, PERMISSION_DENIED_ERROR_KEY } from '../../core/http/api-error';
-import { LanguageService } from '../../core/i18n/language.service';
-import { displayTime } from '../../shared/date';
-import { formatDecimalText } from '../../shared/decimal-text';
-import { ErpDialogService } from '../../shared/dialogs/dialog.service';
+import { forkJoin } from 'rxjs';
 import { SelectDialogQuery } from '../../shared/dialogs/select-dialog';
 import { saveBlob } from '../../shared/export/csv-export';
 import { fetchAllPages, OPTION_PAGE_SIZE } from '../../shared/list-page/fetch-all-pages';
 import { InventoryOption, InventorySelectionOptionsService } from '../../modules/inv/selection-options.service';
-import { statementRangeDays } from './statement-page.base';
+import { BiPicked, BiSavedSetReportPageBase } from './bi-report-page.base';
 import {
   checkInventoryExport, INVENTORY_REPORT_PAGE_SIZE, INVENTORY_REPORT_VIEWS, InventoryBalanceRow, InventoryDetailRow,
   inventoryExportFileName, InventoryReportCriteria, InventoryReportCursor, InventoryReportResult, InventoryReportRow,
   InventoryReportService, InventoryReportView, InventorySummaryRow,
 } from './inventory-report.service';
 
-type Picked = { id: number; code: string; name: string };
-type Failure = { key: string; trace: string | null; rerun: boolean };
+type Picked = BiPicked;
 
 const K = 'layout.inventoryReport';
 export const INVENTORY_REPORT_VIEW_PERMISSIONS = ['BI.INVENTORY_REPORT.VIEW', 'INV.REPORT.VIEW'] as const;
@@ -181,15 +172,16 @@ const DIRECTIONS: Readonly<Record<string, string>> = { In: `${K}.directions.in`,
     .rerun { justify-self: start; }
   `,
 })
-export class InventoryReportPage {
+export class InventoryReportPage extends BiSavedSetReportPageBase<InventoryReportView, InventoryReportCriteria, InventoryReportResult,
+  { count: number }> {
   private readonly api = inject(InventoryReportService);
   private readonly options = inject(InventorySelectionOptionsService);
-  private readonly dialogs = inject(ErpDialogService);
-  private readonly company = inject(CompanyContextService);
-  private readonly language = inject(LanguageService);
-  private readonly translate = inject(TranslateService);
-  private readonly permissions = inject(PermissionService);
-  protected readonly displayTime = displayTime;
+  protected readonly pageSize = INVENTORY_REPORT_PAGE_SIZE;
+  protected readonly keyPrefix = K;
+  protected readonly failureKeys = { expired: `${K}.expired`, stale: `${K}.stale`, tooLarge: `${K}.tooLarge`,
+    inconsistent: `${K}.inconsistent`, incomplete: `${K}.incomplete`, codes: { 'INV.REPORT.SOURCE_LIMIT': `${K}.sourceLimit` } };
+  protected readonly watchedPermissions = INVENTORY_REPORT_VIEW_PERMISSIONS;
+  protected readonly exportPermission = INVENTORY_REPORT_EXPORT_PERMISSION;
   readonly views = INVENTORY_REPORT_VIEWS;
   readonly viewKeys: Readonly<Record<InventoryReportView, string>> = { 'inventory-balance': `${K}.views.balance`,
     'inventory-flow-detail': `${K}.views.detail`, 'inventory-flow-summary': `${K}.views.summary` };
@@ -202,58 +194,35 @@ export class InventoryReportPage {
   readonly item = signal<Picked | null>(null);
   readonly warehouse = signal<Picked | null>(null);
   readonly location = signal<Picked | null>(null);
-  readonly report = signal<InventoryReportResult | null>(null);
-  readonly loading = signal(false);
-  readonly exporting = signal(false);
-  readonly inputKey = signal<string | null>(null);
-  readonly failure = signal<Failure | null>(null);
-  readonly notice = signal<{ count: number } | null>(null);
   readonly namesUnavailable = signal(false);
-  readonly rows = computed(() => this.report()?.items ?? []);
   readonly balanceRows = computed(() => this.rows() as InventoryBalanceRow[]);
   readonly detailRows = computed(() => this.rows() as InventoryDetailRow[]);
   readonly summaryRows = computed(() => this.rows() as InventorySummaryRow[]);
-  readonly pages = computed(() => Math.max(1, Math.ceil((this.report()?.totalCount ?? 0) / INVENTORY_REPORT_PAGE_SIZE)));
   readonly rowCountKey = computed(() => ({ 'inventory-balance': `${K}.balanceRows`, 'inventory-flow-detail': `${K}.detailRows`,
     'inventory-flow-summary': `${K}.groupRows` })[this.view()]);
   readonly emptyKey = computed(() => this.view() === 'inventory-balance' ? `${K}.emptyBalance` : `${K}.emptyMovements`);
   /** Active MD names for the current company; inactive or deleted references are absent and show `#id`. */
   private readonly names = signal({ items: new Map<number, Picked>(), warehouses: new Map<number, Picked>(),
     locations: new Map<number, Picked>() });
-  from = '';
-  through = '';
-  private applied: InventoryReportCriteria | null = null;
-  /** The saved INV set shared by all three views (page 1 of any view). */
-  private sourceSetToken: string | null = null;
-  /** Continuation token of each page > 1 of the current view, so earlier pages reread the same set. */
-  private pageTokens = new Map<number, string>();
-  private request?: Subscription;
-  private generation = 0;
   private nameGeneration = 0;
   private namesRequested = false;
   private readonly locationWarehouses = new Set<number>();
 
-  constructor() {
-    // A company or grant change invalidates the saved set binding and the name cache; never keep showing them.
-    effect(() => {
-      this.company.current();
-      for (const code of INVENTORY_REPORT_VIEW_PERMISSIONS) this.permissions.has(code);
-      untracked(() => {
-        this.item.set(null); this.warehouse.set(null); this.location.set(null); this.clear();
-        this.nameGeneration++; this.namesRequested = false; this.locationWarehouses.clear(); this.namesUnavailable.set(false);
-        this.names.set({ items: new Map(), warehouses: new Map(), locations: new Map() });
-      });
-    });
+  /** A company or grant change also invalidates the name cache; never keep showing it. */
+  protected reset(): void {
+    this.item.set(null); this.warehouse.set(null); this.location.set(null); this.clear();
+    this.nameGeneration++; this.namesRequested = false; this.locationWarehouses.clear(); this.namesUnavailable.set(false);
+    this.names.set({ items: new Map(), warehouses: new Map(), locations: new Map() });
   }
 
-  canExport(): boolean { return this.permissions.has(INVENTORY_REPORT_EXPORT_PERMISSION); }
-
-  /** Criteria changed: the shown report no longer matches them. */
-  clear(): void {
-    this.generation++; this.request?.unsubscribe(); this.loading.set(false); this.exporting.set(false);
-    this.report.set(null); this.applied = null; this.sourceSetToken = null; this.pageTokens.clear();
-    this.failure.set(null); this.notice.set(null); this.inputKey.set(null);
+  protected criteria(): InventoryReportCriteria {
+    return { from: this.from, through: this.through, itemId: this.item()?.id ?? null,
+      warehouseId: this.warehouse()?.id ?? null, locationId: this.location()?.id ?? null };
   }
+
+  protected read(criteria: InventoryReportCriteria, cursor: InventoryReportCursor) { return this.api.read(this.view(), criteria, cursor); }
+
+  protected override loaded(result: InventoryReportResult): void { this.loadNames(result.items); }
 
   picked(kind: 'item' | 'warehouse' | 'location'): Picked | null {
     return kind === 'item' ? this.item() : kind === 'warehouse' ? this.warehouse() : this.location();
@@ -287,48 +256,6 @@ export class InventoryReportPage {
     this.clear();
   }
 
-  /** Captures a new committed INV set for the entered criteria, shown in the current view. */
-  load(): void {
-    const days = statementRangeDays(this.from, this.through);
-    if (!Number.isFinite(days) || days < 1 || days > 366) { this.clear(); this.inputKey.set(`${K}.invalidDates`); return; }
-    this.clear();
-    this.applied = { from: this.from, through: this.through, itemId: this.item()?.id ?? null,
-      warehouseId: this.warehouse()?.id ?? null, locationId: this.location()?.id ?? null };
-    this.fetch({ kind: 'fresh' });
-  }
-
-  /** After 409 or a rejected token the old set is unusable; capture again with the same criteria. */
-  rerun(): void {
-    if (!this.applied) return;
-    this.sourceSetToken = null; this.pageTokens.clear();
-    this.failure.set(null); this.notice.set(null); this.report.set(null);
-    this.fetch({ kind: 'fresh' });
-  }
-
-  /** Another view of the same saved set; before any read only the selection changes. */
-  switchView(view: InventoryReportView): void {
-    if (view === this.view()) return;
-    this.view.set(view); this.pageTokens.clear(); this.notice.set(null);
-    if (!this.applied) return;
-    this.report.set(null);
-    this.fetch(this.sourceSetToken ? { kind: 'set', token: this.sourceSetToken } : { kind: 'fresh' });
-  }
-
-  next(): void {
-    const shown = this.report();
-    if (!shown?.nextToken || !this.applied) return;
-    this.pageTokens.set(shown.page + 1, shown.nextToken);
-    this.fetch({ kind: 'next', token: shown.nextToken, page: shown.page + 1 });
-  }
-
-  previous(): void {
-    const shown = this.report();
-    if (!shown || shown.page <= 1 || !this.applied || !this.sourceSetToken) return;
-    const page = shown.page - 1;
-    const token = this.pageTokens.get(page);
-    this.fetch(page === 1 || !token ? { kind: 'set', token: this.sourceSetToken } : { kind: 'next', token, page });
-  }
-
   exportCsv(): void {
     const shown = this.report();
     if (!shown || shown.totalCount === 0 || !this.applied || !this.sourceSetToken || !this.canExport()) return;
@@ -349,7 +276,7 @@ export class InventoryReportPage {
   }
 
   /** Base-unit quantity as exact decimal text, grouped per the UI language. */
-  qty(value: string): string { return formatDecimalText(value, this.language.current()); }
+  qty(value: string): string { return this.amount(value); }
 
   key(row: { itemId: number; warehouseId: number; locationId: number | null }): string {
     return `${row.itemId}-${row.warehouseId}-${row.locationId ?? 0}`;
@@ -371,26 +298,7 @@ export class InventoryReportPage {
     return key ? this.translate.instant(key) as string : value;
   }
 
-  message(failure: Failure): string {
-    const text = this.translate.instant(failure.key) as string;
-    return failure.trace ? `${text} (${this.translate.instant(`${K}.trace`)}: ${failure.trace})` : text;
-  }
-
   private named(found: Picked | undefined, id: number): string { return found ? `${found.code} · ${found.name}` : `#${id}`; }
-
-  private fetch(cursor: InventoryReportCursor): void {
-    const criteria = this.applied!;
-    const generation = ++this.generation;
-    this.request?.unsubscribe();
-    this.loading.set(true); this.failure.set(null);
-    this.request = this.api.read(this.view(), criteria, cursor).subscribe({
-      next: result => { if (generation !== this.generation) return;
-        if (result.sourceSetToken) this.sourceSetToken = result.sourceSetToken;
-        this.report.set(result); this.loading.set(false); this.loadNames(result.items); },
-      error: (error: unknown) => { if (generation !== this.generation) return;
-        this.loading.set(false); this.fail(error); },
-    });
-  }
 
   /**
    * Item and warehouse names load once per company; locations load per warehouse that appears with a location. A name
@@ -423,23 +331,5 @@ export class InventoryReportPage {
 
   private byId(rows: InventoryOption[]): Map<number, Picked> {
     return new Map(rows.map(r => [r.id, { id: r.id, code: r.code, name: r.name }]));
-  }
-
-  private fail(error: unknown): void {
-    const trace = apiErrorTraceId(error);
-    if (!(error instanceof HttpErrorResponse)) { this.failure.set({ key: apiErrorKey(error, []), trace, rerun: false }); return; }
-    const code = (error.error as { errorCode?: unknown } | null)?.errorCode;
-    // An expired set or a rejected token must not leave an older page looking current.
-    if (error.status === 409 || error.status === 400) { this.report.set(null); this.sourceSetToken = null; this.pageTokens.clear(); }
-    switch (error.status) {
-      case 409: this.failure.set({ key: `${K}.expired`, trace, rerun: true }); return;
-      case 400: this.failure.set({ key: `${K}.stale`, trace, rerun: true }); return;
-      case 403: this.failure.set({ key: PERMISSION_DENIED_ERROR_KEY, trace, rerun: false }); return;
-      case 422: this.failure.set({ key: code === 'BI.REPORT.EXPORT_TOO_LARGE' ? `${K}.tooLarge`
-        : code === 'BI.REPORT.SOURCE_INCONSISTENT' ? `${K}.inconsistent`
-          : code === 'INV.REPORT.SOURCE_LIMIT' ? `${K}.sourceLimit` : `${K}.incomplete`, trace,
-      rerun: code === 'BI.REPORT.SOURCE_INCONSISTENT' }); return;
-      default: this.failure.set({ key: apiErrorKey(error, []), trace, rerun: false });
-    }
   }
 }

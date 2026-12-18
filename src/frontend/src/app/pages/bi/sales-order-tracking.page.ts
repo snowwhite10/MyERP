@@ -1,30 +1,18 @@
-import { HttpErrorResponse } from '@angular/common/http';
-import { ChangeDetectionStrategy, Component, computed, effect, inject, signal, untracked } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { TranslatePipe, TranslateService } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { NzAlertModule } from 'ng-zorro-antd/alert';
 import { NzButtonModule } from 'ng-zorro-antd/button';
 import { NzTableModule } from 'ng-zorro-antd/table';
-import { Subscription } from 'rxjs';
-import { PermissionService } from '../../core/auth/permission.service';
-import { CompanyContextService } from '../../core/company/company-context.service';
-import { apiErrorKey, apiErrorTraceId, PERMISSION_DENIED_ERROR_KEY } from '../../core/http/api-error';
-import { LanguageService } from '../../core/i18n/language.service';
-import { displayTime } from '../../shared/date';
-import { formatDecimalText } from '../../shared/decimal-text';
 import { checkCsvExport, saveBlob } from '../../shared/export/csv-export';
-import { ErpDialogService } from '../../shared/dialogs/dialog.service';
 import { Item, ItemService } from '../../modules/md/item.service';
 import { BusinessPartner } from '../../modules/md/business-partner.service';
 import { CustomerService } from '../../modules/md/customer.service';
-import { statementRangeDays } from './statement-page.base';
+import { BiPicked, BiTrackingPageBase } from './bi-report-page.base';
 import {
   SALES_ORDER_TRACKING_PAGE_SIZE, SalesOrderTrackingCriteria, SalesOrderTrackingCursor,
   SalesOrderTrackingResult, SalesOrderTrackingService,
 } from './sales-order-tracking.service';
-
-type Picked = { id: number; code: string; name: string };
-type Failure = { key: string; trace: string | null; rerun: boolean };
 
 const K = 'layout.salesOrderTracking';
 export const SALES_ORDER_TRACKING_VIEW_PERMISSIONS = ['BI.SALES_REPORT.VIEW', 'SAL.REPORT.VIEW'] as const;
@@ -139,57 +127,28 @@ const STATUSES: Readonly<Record<string, string>> = { Approved: `${K}.statuses.ap
     .rerun { justify-self: start; }
   `,
 })
-export class SalesOrderTrackingPage {
+export class SalesOrderTrackingPage extends BiTrackingPageBase<SalesOrderTrackingCriteria, SalesOrderTrackingResult, number> {
   private readonly api = inject(SalesOrderTrackingService);
   private readonly customers = inject(CustomerService);
   private readonly items = inject(ItemService);
-  private readonly dialogs = inject(ErpDialogService);
-  private readonly company = inject(CompanyContextService);
-  private readonly language = inject(LanguageService);
-  private readonly translate = inject(TranslateService);
-  private readonly permissions = inject(PermissionService);
-  protected readonly displayTime = displayTime;
-  readonly customer = signal<Picked | null>(null);
-  readonly item = signal<Picked | null>(null);
-  readonly report = signal<SalesOrderTrackingResult | null>(null);
-  readonly loading = signal(false);
-  readonly exporting = signal(false);
-  readonly notice = signal<number | null>(null);
-  readonly inputKey = signal<string | null>(null);
-  readonly failure = signal<Failure | null>(null);
-  readonly rows = computed(() => this.report()?.items ?? []);
-  readonly pages = computed(() => Math.max(1, Math.ceil((this.report()?.totalCount ?? 0) / SALES_ORDER_TRACKING_PAGE_SIZE)));
-  from = '';
-  through = '';
+  protected readonly pageSize = SALES_ORDER_TRACKING_PAGE_SIZE;
+  protected readonly keyPrefix = K;
+  protected readonly failureKeys = { expired: `${K}.expired`, stale: `${K}.stale`, tooLarge: 'layout.salesReport.tooLarge',
+    inconsistent: 'layout.salesReport.inconsistent', incomplete: 'layout.salesReport.incomplete' };
+  protected readonly watchedPermissions = [...SALES_ORDER_TRACKING_VIEW_PERMISSIONS, 'BI.SALES_REPORT.EXPORT'];
+  protected readonly exportPermission = 'BI.SALES_REPORT.EXPORT';
+  readonly customer = signal<BiPicked | null>(null);
+  readonly item = signal<BiPicked | null>(null);
   openOnly = false;
-  /** Criteria of the shown set; the template reads it for the open-only empty message. */
-  applied: SalesOrderTrackingCriteria | null = null;
-  /** Page 1 of the captured set: it has no token, so it is kept rather than recaptured. */
-  firstPage: SalesOrderTrackingResult | null = null;
-  /** Continuation token of each page > 1, so earlier pages reread the same saved set. */
-  private pageTokens = new Map<number, string>();
-  private request?: Subscription;
-  private exportRequest?: Subscription;
-  private generation = 0;
 
-  canExport(): boolean { return this.permissions.has('BI.SALES_REPORT.EXPORT'); }
+  protected reset(): void { this.customer.set(null); this.item.set(null); this.clear(); }
 
-  constructor() {
-    // A company or grant change invalidates the saved set binding; never keep showing it.
-    effect(() => {
-      this.company.current();
-      for (const code of SALES_ORDER_TRACKING_VIEW_PERMISSIONS) this.permissions.has(code);
-      this.permissions.has('BI.SALES_REPORT.EXPORT');
-      untracked(() => { this.customer.set(null); this.item.set(null); this.clear(); });
-    });
+  protected criteria(): SalesOrderTrackingCriteria {
+    return { from: this.from, through: this.through, customerId: this.customer()?.id ?? null,
+      itemId: this.item()?.id ?? null, openOnly: this.openOnly };
   }
 
-  /** Criteria changed: the shown report no longer matches them. */
-  clear(): void {
-    this.generation++; this.request?.unsubscribe(); this.exportRequest?.unsubscribe(); this.loading.set(false);
-    this.report.set(null); this.applied = null; this.firstPage = null; this.pageTokens.clear();
-    this.failure.set(null); this.inputKey.set(null); this.exporting.set(false); this.notice.set(null);
-  }
+  protected read(criteria: SalesOrderTrackingCriteria, cursor: SalesOrderTrackingCursor) { return this.api.read(criteria, cursor); }
 
   pickCustomer(): void {
     this.dialogs.select<BusinessPartner>({ titleKey: `${K}.chooseCustomer`, columns: this.columns<BusinessPartner>(),
@@ -207,45 +166,6 @@ export class SalesOrderTrackingPage {
       const picked = rows?.[0];
       if (picked) { this.item.set({ id: picked.id, code: picked.code, name: picked.name }); this.clear(); }
     });
-  }
-
-  /** Captures a new committed SD tracking set for the entered criteria. */
-  load(): void {
-    const days = statementRangeDays(this.from, this.through);
-    if (!Number.isFinite(days) || days < 1 || days > 366) { this.clear(); this.inputKey.set(`${K}.invalidDates`); return; }
-    this.clear();
-    this.applied = { from: this.from, through: this.through, customerId: this.customer()?.id ?? null,
-      itemId: this.item()?.id ?? null, openOnly: this.openOnly };
-    this.fetch({ kind: 'fresh' });
-  }
-
-  /** After 409 or a rejected token the old set is unusable; capture again with the same criteria. */
-  rerun(): void {
-    if (!this.applied) return;
-    this.firstPage = null; this.pageTokens.clear(); this.failure.set(null); this.report.set(null);
-    this.fetch({ kind: 'fresh' });
-  }
-
-  next(): void {
-    const shown = this.report();
-    if (!shown?.nextToken || !this.applied) return;
-    this.pageTokens.set(shown.page + 1, shown.nextToken);
-    this.fetch({ kind: 'next', token: shown.nextToken, page: shown.page + 1 });
-  }
-
-  previous(): void {
-    const shown = this.report();
-    if (!shown || shown.page <= 1 || !this.applied) return;
-    const page = shown.page - 1;
-    if (page === 1) {
-      // Page 1 cannot be reread without a new capture; show the kept page of the same set.
-      if (!this.firstPage) return;
-      this.generation++; this.request?.unsubscribe(); this.loading.set(false); this.failure.set(null);
-      this.report.set(this.firstPage);
-      return;
-    }
-    const token = this.pageTokens.get(page);
-    if (token) this.fetch({ kind: 'next', token, page });
   }
 
   exportCsv(): void {
@@ -270,62 +190,11 @@ export class SalesOrderTrackingPage {
     });
   }
 
-  amount(value: string): string { return formatDecimalText(value, this.language.current()); }
-
-  /** A line saved without a gross amount shows a dash rather than a fabricated zero. */
-  optional(value: string | null): string { return value === null ? '—' : this.amount(value); }
-
   isOpen(value: string): boolean { return /[1-9]/.test(value) && !value.trim().startsWith('-'); }
-
-  /** Saved MD code · name; a deleted reference (null) still shows its immutable ID. */
-  party(code: string | null, name: string | null, id: number): string {
-    return code || name ? [code, name].filter(Boolean).join(' · ') : `#${id}`;
-  }
 
   /** Known SD statuses are translated; an unknown value is shown as sent rather than hidden. */
   label(value: string): string {
     const key = STATUSES[value];
     return key ? this.translate.instant(key) as string : value;
-  }
-
-  message(failure: Failure): string {
-    const text = this.translate.instant(failure.key) as string;
-    return failure.trace ? `${text} (${this.translate.instant(`${K}.trace`)}: ${failure.trace})` : text;
-  }
-
-  private columns<T extends { code: string; name: string }>() {
-    return [{ key: 'code', labelKey: `${K}.code`, value: (row: T) => row.code },
-      { key: 'name', labelKey: `${K}.name`, value: (row: T) => row.name }];
-  }
-
-  private fetch(cursor: SalesOrderTrackingCursor): void {
-    const criteria = this.applied!;
-    const generation = ++this.generation;
-    this.request?.unsubscribe();
-    this.loading.set(true); this.failure.set(null);
-    this.request = this.api.read(criteria, cursor).subscribe({
-      next: result => { if (generation !== this.generation) return;
-        if (cursor.kind === 'fresh') this.firstPage = result;
-        this.report.set(result); this.loading.set(false); },
-      error: (error: unknown) => { if (generation !== this.generation) return;
-        this.loading.set(false); this.fail(error); },
-    });
-  }
-
-  private fail(error: unknown): void {
-    const trace = apiErrorTraceId(error);
-    if (!(error instanceof HttpErrorResponse)) { this.failure.set({ key: apiErrorKey(error, []), trace, rerun: false }); return; }
-    const code = (error.error as { errorCode?: unknown } | null)?.errorCode;
-    // An expired set or a rejected token must not leave an older page looking current.
-    if (error.status === 409 || error.status === 400) { this.report.set(null); this.firstPage = null; this.pageTokens.clear(); }
-    switch (error.status) {
-      case 409: this.failure.set({ key: `${K}.expired`, trace, rerun: true }); return;
-      case 400: this.failure.set({ key: `${K}.stale`, trace, rerun: true }); return;
-      case 403: this.failure.set({ key: PERMISSION_DENIED_ERROR_KEY, trace, rerun: false }); return;
-      case 422: this.failure.set({ key: code === 'BI.REPORT.EXPORT_TOO_LARGE' ? 'layout.salesReport.tooLarge'
-        : code === 'BI.REPORT.SOURCE_INCONSISTENT' ? 'layout.salesReport.inconsistent'
-          : 'layout.salesReport.incomplete', trace, rerun: code === 'BI.REPORT.SOURCE_INCONSISTENT' }); return;
-      default: this.failure.set({ key: apiErrorKey(error, []), trace, rerun: false });
-    }
   }
 }
