@@ -1,5 +1,7 @@
 # 進度總覽
 
+- 2026-12-19T01:22:27+08:00 WU-ARCH-SOFTDEL-AUDIT 完成（P2，只改文件與狀態，ADR-280）：按 ADR-226／227 規則逐一審查 SD、FI、MD、INV、SYS 全部非種子 `IgnoreQueryFilters` 使用點——皆為單一實體讀取（歷史標籤、重複代碼保留、過帳／owner 來源重讀並明確以 IsDeleted 回具名 409／422），SD 發票開立與銷退草稿的出貨行 join 出貨頭只解除頭的軟刪篩選，而主實體 `SalesDeliveryLine` 不可軟刪且公司篩選仍在、`IsDeleted` 有投影並拒絕；FI 收款核銷列表刻意不解除篩選。無洩漏，未改產品碼；同時結清父項 WU-BI-002b（子項 b1～b3 皆 DONE）。下一項：第一期模組 P3，首選 WU-SYS-CONFLICT-MSG。
+
 - 2026-12-19T01:19:28+08:00 WU-P1-DEFERRED-RECONCILE 完成（INV／PUR／SD tag 後按第 1 節補驗延後清單，只改文件與狀態）：SQL 記憶體守衛唯一一次 PASS（11.673／11.668／11.670 GiB）；後端 Debug 建置 0 警告／錯誤；以 Development 啟動 API 取 `/openapi/v1.json` 200，含 26 條 BI 路由（採購／銷售追蹤、三視圖、匯出）及說明與 200/400/401/403/409 回應；`dotnet ef migrations list` 正式 myerp 無 Pending。據此與既有全量結果（後端 4959/4959、模擬 E2E 840 通過／80 略過、帶 DB DocGen 0 Error）移除 10 筆 deferredVerifications（FI-PSRC-URL、FI-SRC-URL、P0-CSV-CELL、BI-002a4p2c、002a5d3、002c1～c3、P0-E2E-FLAKE-EXPORT、PUR-INV-UX-P3b），backlog 對應狀態改 DONE；WU-SYS-NUMSEQ-LOCK（跨公司取號鎖）改 DONE。保留 13 筆：FI-009a2 八項（測試稿已撤回需重建）、FI-006a／006a1 與 BI-003a1（帶資料 Down／Up）、P0-CLOCK-PRECISION（需新 100ns 夾具測試，第一期不新增測試）。未改產品碼、未新增測試。下一項結清父項 WU-BI-002b，再選第一期範圍內 TODO。
 
 - 2026-12-19T01:10:45+08:00 結清第一期收窄表殘留 P1 IN_PROGRESS（只改文件與狀態）：WU-FI-005c3b2 改 DONE——FI-COLL-REAL-005 已在真實 API E2E 全量 80/80（12-18T20:52）及 finance-collection 10/10（WU-FI-SETTLE-BANNER）通過，SD 發票→AR→SYS 最終核准同時減少應收與收款未核銷，畫面與 SQL 一致，6.26-real-settlement-posted 已目視；E2E typecheck 舊錯誤早由 WU-P0-E2E-TYPECHECK 修復；deferredVerifications 對應項移除。WU-SYS-AUTH-ISOLATION 改 DONE——結清條件 BI／SD GROUP BY 修復與全量回歸已滿足（後端全量 4959/4959，12-18T20:17 與 23:27）。未改產品碼、未跑新測試。

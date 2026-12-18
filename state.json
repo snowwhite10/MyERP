@@ -4,9 +4,9 @@
     "status":  "IN_PROGRESS",
     "phase":  "P1",
     "currentModule":  "FI",
-    "currentWorkUnit":  "WU-P1-DEFERRED-RECONCILE",
-    "lastCompletedWorkUnit":  "WU-P1-DEFERRED-RECONCILE",
-    "nextAction":  "第一期衝刺：按 backlog 收窄表次序——次序 1–9 與 12/30–31 緩衝項已全部完成，BLOCKED 清單已清空。2026-12-19T01:19 WU-P1-DEFERRED-RECONCILE 已結清 WU-SYS-NUMSEQ-LOCK 並移除 10 筆延後項。下一項：結清父項 WU-BI-002b（子項 002b1～b3 已 DONE，核對後改 DONE），再從 backlog 選第一期範圍內（INV／PUR／SD／FI 收付款與對帳、BI 報表，非第二期）的最高優先級 TODO。deferredVerifications 只剩 WU-FI-009a2（測試稿撤回需重建）、WU-FI-006a／006a1 與 WU-BI-003a1（帶資料 Down／Up）、WU-P0-CLOCK-PRECISION（需新 100ns 夾具測試，第二期），不得單獨挑選。",
+    "currentWorkUnit":  "WU-ARCH-SOFTDEL-AUDIT",
+    "lastCompletedWorkUnit":  "WU-ARCH-SOFTDEL-AUDIT",
+    "nextAction":  "第一期衝刺：按 backlog 收窄表次序——次序 1–9 與 12/30–31 緩衝項已全部完成，BLOCKED 清單已清空。2026-12-19T01:22 已結清父項 WU-BI-002b，並完成 P2 WU-ARCH-SOFTDEL-AUDIT（ADR-280，SD／FI／MD／INV／SYS 無軟刪洩漏，未改產品碼）。第一期範圍內已無非第二期的 P1／P2 TODO；下一項取第一期模組的 P3 TODO（未標第二期者），首選 WU-SYS-CONFLICT-MSG（PUR 已自動重讀畫面的並行衝突訊息改為「已重新載入最新資料，請檢查後再試」），其後 WU-INV-QRY-URL、WU-INV-SAFETY-UX-P3 等 INV P3。deferredVerifications 只剩 WU-FI-009a2（測試稿撤回需重建）、WU-FI-006a／006a1 與 WU-BI-003a1（帶資料 Down／Up）、WU-P0-CLOCK-PRECISION（需新 100ns 夾具測試，第二期），不得單獨挑選。",
     "modules":  {
                     "SYS":  "DONE",
                     "MD":  "DONE",
@@ -26,7 +26,7 @@
                 },
     "idCounters":  {
                        "REQ_DS43":  248,
-                       "ADR":  278,
+                       "ADR":  280,
                        "nextSrsModuleNo":  17
                    },
     "workUnitAttempts":  {
@@ -288,5 +288,5 @@
                      "consecutiveRoundsWithoutIdea":  0
                  },
     "lastSuccessfulPush":  "2026-12-19T01:19:54+08:00",
-    "updatedAt":  "2026-12-19T01:19:54+08:00"
+    "updatedAt":  "2026-12-19T01:22:27+08:00"
 }
