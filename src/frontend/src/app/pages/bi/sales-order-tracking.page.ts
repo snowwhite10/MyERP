@@ -67,7 +67,7 @@ const STATUSES: Readonly<Record<string, string>> = { Approved: `${K}.statuses.ap
           <div><dt>{{ '${K}.cancelledLineCount' | translate }}</dt><dd data-testid="bi-sot-cancelled-lines">{{ r.totals.cancelledLineCount }}</dd></div>
         </dl>
         <p class="muted" data-testid="bi-sot-qty-note">{{ '${K}.qtyNote' | translate }}</p>
-        @if (r.totalCount === 0) { <p role="status" data-testid="bi-sot-empty">{{ (applied?.openOnly ? '${K}.emptyOpen' : '${K}.empty') | translate }}</p> }
+        @if (r.totalCount === 0) { <p role="status" class="erp-sr-only" data-testid="bi-sot-empty">{{ (applied?.openOnly ? '${K}.emptyOpen' : '${K}.empty') | translate }}</p> }
       }
       <nz-table [nzData]="rows()" [nzLoading]="loading()" [nzFrontPagination]="false" [nzShowPagination]="false"
         [nzNoResult]="(report() ? (applied?.openOnly ? '${K}.emptyOpen' : '${K}.empty') : failure() ? '${K}.unavailable' : '${K}.prompt') | translate"

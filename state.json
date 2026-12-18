@@ -3,10 +3,10 @@
     "project":  "MyERP",
     "status":  "IN_PROGRESS",
     "phase":  "P1",
-    "currentModule":  "SD",
-    "currentWorkUnit":  "WU-BI-002c7d",
-    "lastCompletedWorkUnit":  "WU-BI-002c7d",
-    "nextAction":  "第一期衝刺：按 backlog 收窄表次序（1～9 已完成，現為緩衝期；WU-P0-015／016、WU-BI-002c7d 已 DONE）。下一輪從第一期模組（SYS／MD／INV／PUR／SD／BI）各 optimization-log.md 與 QA 報告中挑一項尚未處理、未標第二期的 P3 介面／用語修正（先寫入 backlog 再做），只做前端或文件小切片；按第一期 §14 只要求建置與既有定向單元／E2E 通過，不新增測試。若無可做項目，改做 WU-DOC 一致性覆核（DocGen 0 Error）。deferredVerifications 不得單獨挑驗。",
+    "currentModule":  "BI",
+    "currentWorkUnit":  "WU-BI-EMPTY-DUP",
+    "lastCompletedWorkUnit":  "WU-BI-EMPTY-DUP",
+    "nextAction":  "第一期衝刺：按 backlog 收窄表次序（1～9 已完成，現為緩衝期；WU-P0-015／016、WU-BI-002c7d、WU-BI-EMPTY-DUP 已 DONE）。下一輪從第一期模組（SYS／MD／INV／PUR／SD／BI）各 optimization-log.md 與 QA 報告中挑一項尚未處理、未標第二期的 P3 介面／用語修正（先寫入 backlog 再做），只做前端或文件小切片；按第一期 §14 只要求建置與既有定向單元／E2E 通過，不新增測試。若無可做項目，改做 WU-DOC 一致性覆核（DocGen 0 Error）。deferredVerifications 不得單獨挑驗。",
     "modules":  {
                     "SYS":  "DONE",
                     "MD":  "DONE",
@@ -141,7 +141,8 @@
                              "WU-SYS-CONFLICT-MSG":  0,
                              "WU-FI-SETTLE-PICKER-LABEL":  0,
                              "WU-SD-ORDER-FORM-LAYOUT-P3":  0,
-                             "WU-SD-RET-UX-P3":  0
+                             "WU-SD-RET-UX-P3":  0,
+                             "WU-BI-EMPTY-DUP":  0
                          },
     "blockedWorkUnits":  [
 
@@ -293,5 +294,5 @@
                      "consecutiveRoundsWithoutIdea":  0
                  },
     "lastSuccessfulPush":  "2026-12-19T05:05:47+08:00",
-    "updatedAt":  "2026-12-19T05:05:47+08:00"
+    "updatedAt":  "2026-12-19T05:12:45+08:00"
 }

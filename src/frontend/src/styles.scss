@@ -103,6 +103,19 @@ html body .ant-table-placeholder .ant-table-cell {
   color: var(--erp-color-text-secondary);
 }
 
+// 只給螢幕閱讀器的文字（例如 BI 報表空結果的 role=status；畫面上已由表格空狀態顯示同一句，避免重複）。
+html body .erp-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
 @media print {
   html body {
     background: #fff !important;

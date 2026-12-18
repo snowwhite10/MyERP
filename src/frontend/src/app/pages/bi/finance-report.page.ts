@@ -120,7 +120,7 @@ const OTHER_KINDS: Readonly<Record<string, string>> = {
             </div>
           }
         </dl>
-        @if (totalRows() === 0) { <p role="status" data-testid="bi-fin-empty">{{ (isOther ? '${K}.emptyOther' : '${K}.emptyArAp') | translate }}</p> }
+        @if (totalRows() === 0) { <p role="status" class="erp-sr-only" data-testid="bi-fin-empty">{{ (isOther ? '${K}.emptyOther' : '${K}.emptyArAp') | translate }}</p> }
       }
       @if (isOther) {
         <nz-table [nzData]="otherRows()" [nzLoading]="loading()" [nzFrontPagination]="false" [nzShowPagination]="false"

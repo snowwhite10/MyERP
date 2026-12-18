@@ -106,7 +106,7 @@ export const STATEMENT_TEMPLATE = `
           <div><dt>{{ 'layout.statement.closing' | translate }}</dt><dd class="number strong" data-testid="bi-stmt-closing">{{ money(s.closing) }}</dd></div>
           <div><dt>{{ 'layout.statement.totalLines' | translate }}</dt><dd data-testid="bi-stmt-total">{{ s.totalLines }}</dd></div>
         </dl>
-        @if (s.totalLines === 0) { <p role="status" data-testid="bi-stmt-empty">{{ 'layout.statement.empty' | translate }}</p> }
+        @if (s.totalLines === 0) { <p role="status" class="erp-sr-only" data-testid="bi-stmt-empty">{{ 'layout.statement.empty' | translate }}</p> }
       }
       <nz-table #table [nzData]="statement()?.lines ?? []" [nzLoading]="loading()" [nzFrontPagination]="false"
         [nzTotal]="statement()?.totalLines ?? 0" [nzPageIndex]="statement()?.page ?? 1" [nzPageSize]="pageSize"

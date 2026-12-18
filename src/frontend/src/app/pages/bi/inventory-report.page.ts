@@ -87,7 +87,7 @@ const DIRECTIONS: Readonly<Record<string, string>> = { In: `${K}.directions.in`,
           <div class="wide"><dt>{{ '${K}.quantityNote' | translate }}</dt><dd>{{ '${K}.quantityNoteText' | translate }}</dd></div>
         </dl>
         @if (namesUnavailable()) { <p class="muted" role="status" data-testid="bi-inv-names-unavailable">{{ '${K}.namesUnavailable' | translate }}</p> }
-        @if (r.totalCount === 0) { <p role="status" data-testid="bi-inv-empty">{{ emptyKey() | translate }}</p> }
+        @if (r.totalCount === 0) { <p role="status" class="erp-sr-only" data-testid="bi-inv-empty">{{ emptyKey() | translate }}</p> }
       }
       <nz-table #table [nzData]="rows()" [nzLoading]="loading()" [nzFrontPagination]="false" [nzShowPagination]="false"
         [nzNoResult]="(report() ? emptyKey() : failure() ? '${K}.unavailable' : '${K}.prompt') | translate"

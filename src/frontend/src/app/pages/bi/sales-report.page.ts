@@ -94,7 +94,7 @@ const AMOUNT_GROUPS = [
             } @empty { <dd data-testid="bi-sal-currency-none">{{ '${K}.noAmounts' | translate }}</dd> }
           </div>
         </dl>
-        @if (r.totalCount === 0) { <p role="status" data-testid="bi-sal-empty">{{ '${K}.empty' | translate }}</p> }
+        @if (r.totalCount === 0) { <p role="status" class="erp-sr-only" data-testid="bi-sal-empty">{{ '${K}.empty' | translate }}</p> }
       }
       <nz-table #table [nzData]="rows()" [nzLoading]="loading()" [nzFrontPagination]="false" [nzShowPagination]="false"
         [nzNoResult]="(report() ? '${K}.empty' : failure() ? '${K}.unavailable' : '${K}.prompt') | translate"
