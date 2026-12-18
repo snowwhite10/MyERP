@@ -3,10 +3,10 @@
     "project":  "MyERP",
     "status":  "IN_PROGRESS",
     "phase":  "P1",
-    "currentModule":  "FI",
-    "currentWorkUnit":  "WU-P1-ORDER6-REGRESSION",
-    "lastCompletedWorkUnit":  "WU-P1-ORDER6-REGRESSION",
-    "nextAction":  "第一期衝刺：按 backlog 收窄表次序 7（WU-INV-018、WU-PUR-009、WU-SD-QA）。次序 6 已完成並合併 main：後端全量 4959/4959、前端 1716/1716、模擬 E2E 全量 836 通過＋4 項修正後定向 4/4。先重試 BLOCKED 的 WU-INV-018：原阻塞的 FI-COLL-REAL-004 空選擇框文案斷言已改為「目前沒有可選項目。」（本輪未跑真實 API E2E），FI_STMT_024 已修；先跑一次 Test-SqlMemoryGate.ps1，PASS 才跑 Invoke-RealApiE2E.ps1 一次，DocGen 33 個 FI／BI Error 仍屬次序 8–9。之後 WU-PUR-009、WU-SD-QA。第一期 §14 不新增測試。",
+    "currentModule":  "INV",
+    "currentWorkUnit":  "WU-INV-018",
+    "lastCompletedWorkUnit":  "WU-INV-018",
+    "nextAction":  "第一期衝刺：按 backlog 收窄表次序 7，下一項 WU-SD-QA（之後次序 8 WU-DOC-P1-MAP、次序 9 WU-DOC-P1-SRS）。WU-INV-018 重試已完成：真實 API E2E 80/80、預設埠 smoke 1/1，只剩 DocGen 0 Error 的 tag 條件；WU-PUR-009 的 FI_STMT_024 阻塞已於次序 6 修好，同樣只剩 DocGen。依 ADR-278，INV／PUR／SD tag 待 WU-DOC-P1-SRS 0 Error 後一次建立，期間如 INV／PUR／SD 代碼有改動，tag 前再跑一次真實 E2E。WU-SD-QA 按 backlog 限縮規則：沿用 tests/qa/SD/screenshots，只補未有截圖介面（例如 2.10）正常／錯誤英文亮暗圖；真實 API E2E 與 smoke 已於 2026-12-18T20:52 通過、SD 代碼未變可沿用，不必重跑；只修 P1／P2。真實 E2E 全套約 15 分鐘，背景執行時 timeout 須設 ≥ 1800000。第一期 §14 不新增測試。",
     "modules":  {
                     "SYS":  "DONE",
                     "MD":  "DONE",
@@ -26,7 +26,7 @@
                 },
     "idCounters":  {
                        "REQ_DS43":  248,
-                       "ADR":  277,
+                       "ADR":  278,
                        "nextSrsModuleNo":  17
                    },
     "workUnitAttempts":  {
@@ -417,5 +417,5 @@
                      "consecutiveRoundsWithoutIdea":  0
                  },
     "lastSuccessfulPush":  "2026-12-18T20:18:39+08:00",
-    "updatedAt":  "2026-12-18T20:18:39+08:00"
+    "updatedAt":  "2026-12-18T20:52:07+08:00"
 }

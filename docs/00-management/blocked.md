@@ -1,5 +1,7 @@
 # Blocked 項目
 
+2026-12-18T20:52:07+08:00 `WU-INV-018` 重試：SQL 記憶體守衛唯一一次 PASS（11.700／11.702／11.704 GiB）。真實 API E2E 首次啟動在通過 37 項後被代理工具 10 分鐘上限中止（非測試失敗），改以 -NoBuild 完整執行一次 80/80 通過，原阻塞的 FI-COLL-REAL-004／005 均通過。README 預設埠真實 smoke 1/1 通過。仍阻塞：帶 DB DocGen 33 個 FI／BI Error 屬第一期次序 8–9，tag 條件未達；依 ADR-278，INV／PUR／SD tag 待 WU-DOC-P1-SRS 0 Error 後一次建立，`WU-INV-011c` 同資料驗收與 25 介面三角色逐頁流程需新增測試，移第二期。本輪未跑 DocGen。
+
 2026-12-17T23:34:45+08:00 `WU-FI-003e3b` 重試解除 BLOCKED：在 `feature/fi-purchase-payment-draft` 以單節點 Debug 建置取得新 DLL（0 警告／錯誤），`FI_AP_CREDIT_018` 含 USD 原幣／TWD 本位幣拒絕及 029–031 所在類別真實 HTTP／SQL 18/18 通過。全量 4958/4959，唯一失敗是原已延後 `FI_STMT_024` 夾具違反「posted FI collection receipt starts fully unapplied」SQL 約束；七項 SD GROUP BY 通過。先前 HTTP 停滯未重現，不能以本輪證據推定原根因；本單元驗收已達成，後續 003e3c 與全量阻擋仍保留，不合併 main。
 
 2026-12-17T19:29:51+08:00 `WU-PUR-009` 模組 QA 收尾阻塞（第一期衝刺限縮規則）：既有 579 張 PUR 圖按指示沿用、不重審；原缺 4.7 Select Supplier 補正常／500 錯誤英文亮暗四圖，逐張目視，規格補 `REQ_IO_A4.7.1～3`。真實 API 採購 E2E 一次執行 18/18、預設埠真實 smoke 1/1、後端 Debug 建置 0 警告／錯誤；歷史 BLOCKED `WU-PUR-005e4` 的 RfqConversionTransactionTests 7/7、`WU-PUR-006a` 的 PurchaseOrderDraft 14/14 各重試一次通過。帶 DB DocGen **一次**產出仍有 33 Error／627 Warning，33 Error 全屬既有 FI／BI ui-spec（FI 6.34 缺介面、FI／BI 名稱衝突及縮寫範圍未解析），PUR 無 Error。依人手限縮規則不重跑、不跨模組修文案；FI／BI Error 留第一期次序 8–9，且後端全量 deferred `FI_STMT_024` 未結，故不打 PUR tag、不合併 main。完整 21 介面的三角色逐頁流程與後端全量本輪未宣稱通過。下一輪改 `WU-SD-QA`。
