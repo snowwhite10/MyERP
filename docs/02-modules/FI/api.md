@@ -461,3 +461,39 @@ WU-FI-003e3b: `POST /api/v1/ap/purchase-credits/{id}/submit` and `/withdraw`, bo
 WU-FI-003e3c checkpoint: a base-currency change detected at final SYS approval returns 422 `FI.PURCHASE_CREDIT.BASE_CURRENCY_CHANGED` with an edit-and-save reason; the SYS approval remains Pending and no credit posting is committed.
 
 WU-FI-009a3 supplier statement source (2026-12-10T16:23:31+08:00, ADR-260, BR-FI-174): `POST /api/v1/ap/supplier-statement-sources` (body `supplierId`, `from`, `through`, inclusive 1–366 days) captures one verified Posted AP movement set in a SQL Snapshot and returns page 1 (50 lines); `GET /api/v1/ap/supplier-statement-sources/{manifestId}?supplierId=&from=&through=&page=&pageSize=` (pageSize 1–200) rereads the saved capture. Both require company-wide `AP.STATEMENT.VIEW` and document 200/400/401/403/404/409/422/500. Response: `manifestId`, `from`, `through`, `baseCurrency`, `capturedAt`, `expiresAt`, `opening`, `charges` (Posted payables), `allocations` (payment write-off allocations), `closing`, `totalLines`, `page`, `pageSize`, `lines[]` (`lineId`, `businessDate`, `postingTime`, `postingSequence`, `movementKind` Charge/Allocation, `sourceModule` PUR/FI, `sourceId`, `journalId`, `signedAmount`, `runningBalance`). Errors: 400 named field (`supplierId`, `from`, `through`, `manifestId`, `page`, `pageSize`), 403 `COMMON.PERMISSION.DENIED`, 404 `FI.STATEMENT.SUPPLIER_NOT_FOUND`, 409 `FI.STATEMENT.MANIFEST_INVALID` / `FI.STATEMENT.BASE_CURRENCY_INVALID`, 422 `FI.STATEMENT.SOURCE_INCOMPLETE`. BI consumes `IFinanceSupplierStatementSource`; presentation and export are WU-FI-009b.
+
+## WU-BI-001b FI report HTTP routes (2026-12-18T18:40:02+08:00, ADR-275)
+
+**Implemented** by `FinanceReportsController` (Swagger tag "FI - Reports"). Every route is a GET under `/api/v1/fi/reports`.
+
+| Route | Grants | Query |
+|---|---|---|
+| `ar-details` | `AR.DETAIL.VIEW` | `asOf`, `customerId?`, `includeZeroOpen=false`, `pageSize=50` (1–200), `continuationToken?` |
+| `ar-details/export` | `AR.DETAIL.VIEW` + `AR.DETAIL.EXPORT` | same, `continuationToken` = exportToken or nextToken (required) |
+| `ap-details` | `AP.DETAIL.VIEW` | `asOf`, `supplierId?`, `includeZeroOpen`, `pageSize`, `continuationToken?` |
+| `ap-details/export` | `AP.DETAIL.VIEW` + `AP.DETAIL.EXPORT` | same, token required |
+| `other-income-expenses` | `GL.OTHER_REPORT.VIEW` | `from`, `through` (≤366 days), `kind?` (`OtherCollection`／`OtherPayment`), `pageSize`, `continuationToken?` |
+| `other-income-expenses/export` | `GL.OTHER_REPORT.VIEW` + `GL.OTHER_REPORT.EXPORT` | same, token required |
+
+**Paging.** A page returns `{ page, includeZeroOpen (AR/AP), nextToken, exportToken }`. Omit `continuationToken` to start a new saved set (10-minute TTL). Repeat the same filters and page size with `nextToken` to read the same frozen set.
+
+**Export.** An export returns `text/csv; charset=utf-8` with a UTF-8 BOM. The response sets:
+- `Content-Disposition: attachment; filename=ar-detail-yyyyMMdd.csv` (other: `other-income-expense-from-through.csv`)
+- `Content-Language`
+- `X-Export-Row-Count`
+
+Header titles follow Accept-Language (zh-Hant default, zh-Hans, en). The file is complete before any byte is sent. Each successful export writes one `SECURITY`/`EXPORT` audit row with the report code, filters and row count, never the token.
+
+**Errors.** Every problem body carries `errorCode` and `traceId`.
+
+| Status | Meaning |
+|---|---|
+| 401 | Anonymous request |
+| 403 | Missing grant or non-company scope (`COMMON.PERMISSION.DENIED`) |
+| 400 | `COMMON.REQUEST.VALIDATION_FAILED` on `continuationToken` (changed filters, page size or roles, a tampered token, an export token used for paging, or a missing export token) or on `pageSize`／dates |
+| 404 | `FI.AR_DETAIL.CUSTOMER_NOT_FOUND`／`FI.AP_DETAIL.SUPPLIER_NOT_FOUND` |
+| 409 | Expired or gone manifest |
+| 422 | `*.SOURCE_INCOMPLETE`, `FI.OTHER_REPORT.RANGE_TOO_LONG`, base currency missing, or too many rows |
+| 500 | `FI.REPORT.MANIFEST_INCONSISTENT` or `*.SOURCE_INVALID` |
+
+The other-report grant prefix changed from `FI.` to `GL.` because FI owns only the GL/AR/AP/FA/CM/TAX prefixes. Seed: FINANCE holds all six grants; MANAGER／VIEWER hold the three VIEW grants.

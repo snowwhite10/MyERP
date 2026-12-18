@@ -106,7 +106,7 @@ public sealed class FiArApDetailSource(MyErpDbContext db, ICurrentCompany compan
             ArApDetailStatus.Incomplete => throw Incomplete(
                 string.Join(',', result.Incomplete.Select(x => x.Reason).Distinct()),
                 result.Incomplete.Select(x => x.SourceId ?? x.PrincipalId ?? 0).Where(x => x > 0)),
-            _ => throw new InternalErrorException(InvalidCode, "Committed receivable evidence is invalid.")
+            _ => throw new InternalErrorException(InvalidCode, "Committed receivable evidence is invalid: " + Describe(result.Errors))
         };
     }
 
@@ -246,9 +246,13 @@ public sealed class FiArApDetailSource(MyErpDbContext db, ICurrentCompany compan
             ArApDetailStatus.Incomplete => throw PayableIncomplete(
                 string.Join(',', result.Incomplete.Select(x => x.Reason).Distinct()),
                 result.Incomplete.Select(x => x.SourceId ?? x.PrincipalId ?? 0).Where(x => x > 0)),
-            _ => throw new InternalErrorException(PayableInvalidCode, "Committed payable evidence is invalid.")
+            _ => throw new InternalErrorException(PayableInvalidCode, "Committed payable evidence is invalid: " + Describe(result.Errors))
         };
     }
+
+    /// <summary>Log-only diagnosis of an invalid read (the 500 body never carries this message).</summary>
+    private static string Describe(IReadOnlyList<ArApDetailFieldError> errors) =>
+        string.Join("; ", errors.Take(20).Select(e => $"{e.Collection}[{e.Index}].{e.Field}={e.Error}"));
 
     private sealed record CreditEvidence(long AllocationId, long DocumentId, long SupplierId, long PayableId,
         DateOnly BusinessDate, decimal Amount, long JournalId);

@@ -4,9 +4,9 @@
     "status":  "IN_PROGRESS",
     "phase":  "P1",
     "currentModule":  "BI",
-    "currentWorkUnit":  "WU-BI-001b",
-    "lastCompletedWorkUnit":  "WU-BI-001a17",
-    "nextAction":  "第一期衝刺：按 backlog 收窄表次序 5，在 feature/fi-purchase-payment-draft 做 WU-BI-001b：財務報表受權 HTTP 與 Swagger。為 FI 應收明細（FiArDetailReportService）、應付明細（FiApDetailReportService）、其他收支（FiOtherIncomeExpenseReportService，ADR-274）加 /api/v1 首頁／續頁 GET 與凍結匯出路由，分開 VIEW／EXPORT 權限並寫匯出稽核，401／403／404／409／422／500 映射與 Swagger 說明；按第 14 節第一期規則不新增自動測試，驗後端 Debug、前端 production。BI-FIN-021～031、FI-RPT-SQL-016～023 保持 TODO，FI_STMT_024 保持 deferred，後端全量未全綠不得合併 main。",
+    "currentWorkUnit":  "WU-FI-AP-SCALE",
+    "lastCompletedWorkUnit":  "WU-BI-001b",
+    "nextAction":  "第一期衝刺：按 backlog 收窄表次序 5，在 feature/fi-purchase-payment-draft 做 WU-FI-AP-SCALE：WU-BI-001b 真實 HTTP smoke 發現 myerp 公司 1 有 5/13 筆已過帳應付（ap_posted_payable.original_base_amount 8.4000）與 3 筆分配以 4 位小數保存，而 TWD md_currency.decimal_places=0，ArApDetailAsOfRules 判 InvalidScale，GET /api/v1/fi/reports/ap-details 回 500 FI.AP_DETAIL.SOURCE_INVALID（log 已列欄位錯誤）。先查 PUR 發票→FI 應付過帳與 AR 側是否按本位幣小數捨入，寫 ADR 決定單一政策（過帳捨入或報表接受保存 4 位），修正後真實重驗 ap-details 首頁／續頁／匯出與稽核。之後做 WU-FI-OTHER-SNAPSHOT-BACKFILL（001a16 前其他收付款缺類別快照 → 422），再做 WU-BI-001c 頁面。第一期 §14 不新增測試；BI-FIN-021～031、FI-RPT-SQL-016～023 保持 TODO，FI_STMT_024 保持 deferred，後端全量未全綠不得合併 main。",
     "modules":  {
                     "SYS":  "DONE",
                     "MD":  "DONE",
@@ -26,7 +26,7 @@
                 },
     "idCounters":  {
                        "REQ_DS43":  248,
-                       "ADR":  274,
+                       "ADR":  275,
                        "nextSrsModuleNo":  17
                    },
     "workUnitAttempts":  {
@@ -442,5 +442,5 @@
                      "consecutiveRoundsWithoutIdea":  0
                  },
     "lastSuccessfulPush":  "2026-12-18T18:16:49+08:00",
-    "updatedAt":  "2026-12-18T18:16:49+08:00"
+    "updatedAt":  "2026-12-18T18:40:58+08:00"
 }

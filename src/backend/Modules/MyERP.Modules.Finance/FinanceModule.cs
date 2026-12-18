@@ -107,6 +107,7 @@ public sealed class FinanceModule : IErpModule
         services.AddScoped<FiApDetailReportService>();
         services.AddScoped<FiOtherIncomeExpenseSource>();
         services.AddScoped<FiOtherIncomeExpenseReportService>();
+        services.AddScoped<FiReportExportAudit>();
         services.AddScoped<IFinanceOtherIncomeExpenseSource>(sp => sp.GetRequiredService<FiOtherIncomeExpenseSource>());
         services.AddScoped<FiCustomerStatementOwner>();
         services.AddScoped<IFinanceCustomerStatementSource>(sp => sp.GetRequiredService<FiCustomerStatementOwner>());
@@ -197,6 +198,11 @@ public sealed class FinancePermissions : IPermissionDefinitionProvider
         new PermissionDefinition(FiCustomerStatementOwner.ViewPermission, FinanceModuleContracts.ModuleCode),
         new PermissionDefinition(FiSupplierStatementOwner.ViewPermission, FinanceModuleContracts.ModuleCode),
         new PermissionDefinition(FiOtherIncomeExpenseSource.ViewPermission, FinanceModuleContracts.ModuleCode),
+        // FI 報表受權 HTTP（WU-BI-001b、ADR-275）：VIEW 與 EXPORT 分開；FINANCE 全部，MANAGER／VIEWER 只有 VIEW
+        .. new[] { FiArApDetailSource.ReceivableViewPermission, Api.FinanceReportsController.ArDetailExportPermission,
+            FiArApDetailSource.PayableViewPermission, Api.FinanceReportsController.ApDetailExportPermission,
+            Api.FinanceReportsController.OtherReportExportPermission }
+            .Select(code => new PermissionDefinition(code, FinanceModuleContracts.ModuleCode)),
         new PermissionDefinition(PurchaseSourceReadService.ViewPermission, FinanceModuleContracts.ModuleCode),
         new PermissionDefinition(SalesInvoiceAccountMapService.ViewPermission, FinanceModuleContracts.ModuleCode),
         new PermissionDefinition(SalesInvoiceAccountMapService.EditPermission, FinanceModuleContracts.ModuleCode),

@@ -14,7 +14,7 @@ namespace MyERP.Modules.Finance.Application;
 public sealed class FiOtherIncomeExpenseSource(MyErpDbContext db, ICurrentCompany company,
     ICurrentAuthorization authorization, ICurrencyLookup currencies, IClock clock) : IFinanceOtherIncomeExpenseSource
 {
-    public const string ViewPermission = "FI.OTHER_REPORT.VIEW";
+    public const string ViewPermission = "GL.OTHER_REPORT.VIEW";
     public const string IncompleteCode = "FI.OTHER_REPORT.SOURCE_INCOMPLETE";
     public const long SnapshotCutoffSequence = 1;
 

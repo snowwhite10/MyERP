@@ -19,7 +19,7 @@
 | 2 | 12/13 | WU-FI-007a2、007a3、007a4、WU-FI-010a2o2、007b、007c | **其他收款**（010a2o2 已併入 007a4 完成；007b 父項結清；007c 拆 c1～c5，c1 列表、c2 建立／修改已完成） |
 | 3 | 12/15 | WU-FI-009a3、009b（b1～b3） | **客戶／供應商對帳單**，FI 第一期部分完成 |
 | 4 | 12/18 | WU-BI-002b、002b1、002b2、002b3、002c（c4、c5、c6a、c6b、c6c、c7a、c7b、c7c、c7e1、c7e2 已完成；次序 4 頁面完成） | **採購、銷售、倉存報表** |
-| 5 | 12/21 | WU-BI-001a、001b、001c | **應收／應付明細、其他收支明細** |
+| 5 | 12/21 | WU-BI-001a、001b、001c、WU-FI-AP-SCALE、WU-FI-OTHER-SNAPSHOT-BACKFILL | **應收／應付明細、其他收支明細** |
 | 6 | 12/22 | 後端全量 4600/4608 的 7 個 SD GROUP BY 失敗與 deferred FI_STMT_024 | 修正，令全量全部通過（修好後補 BI-SD-EXP-012 銷售匯總匯出真實 SQL 驗收） |
 | 7 | 12/25 | WU-INV-018、WU-PUR-009、WU-SD-QA（SD-001 受阻就照記錄，不阻擋 tag 以外工作） | 模組收尾與 tag |
 | 8 | 12/27 | WU-DOC-P1-MAP | 更新 BlueWhale 對照表狀態（現金銀行報表標為第二期） |
@@ -476,7 +476,9 @@
 | WU-BI-001a16 | BI/FI | FI 其他收支 Posted 來源真實 SQL 讀取（OtherCollection／OtherPayment，類別／科目快照、傳票）＋ `OtherIncomeExpenseRules`；`FI.OTHER_REPORT.VIEW` | P1 | DONE（分支待合併；SQL 專項待驗） | BI-001a1、FI-007a、008a | FI CategoryLabel 永久快照 migration 已在 `myerp` Up／Down／Up；FI Contracts 的單次 SQL Snapshot 讀取核對 Posted 文件、GL source key／journal／兩行及保存分類／科目。第一期 §14 暫停新增測試；FI-RPT-SQL-016～023 仍 TODO，跨頁交 001a17。 |
 | WU-BI-001a17 | BI/FI | 將 FI 其他收支 Snapshot 接入持久 `ar_report_manifest`、簽名續頁與固定全集匯出；每頁重驗公司／角色／權限／篩選，舊集合不受倒填影響 | P1 | DONE（分支待合併；SQL 專項待驗） | BI-001a16、BI-001a14 | 001a16 只有單次 Snapshot，無 durable cutoff；沿用 `FiReportContinuationRules.ReadOtherIncomeExpense／ExportOtherIncomeExpense`，補 `FiReportManifestCodec` 的 Other 序列化與完整性讀取。第一期 §14 暫停新自動測試，待 BI-FIN-021～031 真實驗收。 2026-12-18T18:15:09+08:00：ADR-274 `FiOtherIncomeExpenseReportService`＋`FiReportManifestCodec.CreateOther／ReadOther`；成員鍵按種類分開（收款 2·id、付款 2·id+1），頁面與 CSV 顯示原 ID。既有 manifest／續頁／其他收支單元測試 248/248，後端 Debug 0／0、前端 production 成功；無 migration／路由。 |
 | WU-BI-001a | BI/FI | 真實 SQL 紅燈後實作 FI 財務報表來源唯讀契約與穩定截止點 | P1 | DONE（分支待合併；SQL 專項待驗） | BI-001d、FI-004a、005a、006a、007a、008a、009a、010a、SQL 服務 | 一次交付範圍須依已落地 FI 來源再拆小；跨頁／倒填來源／權限與總額必驗。2026-12-18 拆至 001a17：001a16 單次 Snapshot 已交付，Other durable cutoff 尚待 001a17；完成後父項才可 DONE。2026-12-18T18:15:09+08:00 001a17 完成，父項結清；真實 SQL／HTTP 驗收在 001b 與 BI-FIN-021～031。 |
-| WU-BI-001b | BI | 財務報表受權 HTTP、Swagger、凍結匯出與真實 SQL／HTTP 驗收 | P1 | TODO | BI-001a | 分開 VIEW／EXPORT 權限；401／403／404／409／422／500 與檔案安全必驗。 |
+| WU-BI-001b | BI | 財務報表受權 HTTP、Swagger、凍結匯出與真實 SQL／HTTP 驗收 | P1 | DONE | BI-001a | 分開 VIEW／EXPORT 權限；401／403／404／409／422／500 與檔案安全必驗。2026-12-18T18:40:02+08:00 完成（ADR-275）：FI 擁有 `/api/v1/fi/reports/{ar-details,ap-details,other-income-expenses}[/export]` 六條 GET 與 Swagger；`AR.DETAIL`／`AP.DETAIL`／`GL.OTHER_REPORT` 的 VIEW／EXPORT 分開，原 `FI.OTHER_REPORT.VIEW` 前綴違規改名；匯出先建好整份 CSV、寫 SECURITY/EXPORT 稽核再送 BOM 檔。真實 HTTP smoke：AR 401／200／400／403／404 與匯出全通過，AP 500 InvalidScale、其他收支 422 MissingCategorySnapshot 屬既有資料問題，另開兩項；409 到期未實跑。 |
+| WU-FI-AP-SCALE | FI | AP 明細真實資料 InvalidScale：已過帳應付 8.4000 TWD 而 TWD 小數 0 位；決定過帳四捨五入或報表按保存 4 位的單一政策並修正 | P1 | TODO | BI-001b | 2026-12-18 WU-BI-001b smoke 發現；`myerp` 公司 1 共 13 筆應付中 5 筆、分配 3 筆；修正後重驗 `ap-details` 與匯出。 |
+| WU-FI-OTHER-SNAPSHOT-BACKFILL | FI | 001a16 前已過帳其他收款／付款補類別快照，令其他收支報表不再 422 MissingCategorySnapshot | P1 | TODO | BI-001b | 2026-12-18 WU-BI-001b smoke 發現；補完重驗 `other-income-expenses` 與匯出、稽核。 |
 | WU-BI-001c | BI | 財務報表三語亮暗頁面、六狀態 Playwright 截圖 QA 與保存 FI 來源對帳 | P1 | TODO | BI-001b | 實作時分配 REQ_IO_A7；報表畫面與凍結匯出同一截點。 |
 | WU-BI-002d | BI | 拆分 BlueWhale 採購／銷售／生產／庫存報表的來源、截止、權限與完整測試情境 | P1 | DONE | BI-000d、PUR／SD／INV 設計基線 | REQ_F4117.1.1～4.3、BR-BI-012～019、BI-OPS-001～021；純設計，PP 來源缺失須明示 unavailable，無產品驗收。 |
 | WU-BI-002a | BI/PUR/SD | 真實 SQL 紅燈後實作 PUR／SD 營運報表唯讀來源契約與固定已提交來源集合 | P1 | 拆分（002a1～002a5；父項不計） | BI-002d、PUR／SD Posted 單據、SQL 服務 | 2026-11-30 ADR-240 拆為 a1 PUR 訂單追蹤、a2 PUR 明細／匯總、a3 SD 訂單追蹤、a4 SD 明細／匯總、a5 跨頁固定來源 manifest。 |

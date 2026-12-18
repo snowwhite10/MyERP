@@ -37,6 +37,10 @@ public sealed class FinanceModuleTests
         "GL.OTHER_COLLECTION_MAP.VIEW"];
     private static readonly string[] SalesReadPermissions = ["AR.SALES_SOURCE.VIEW", "AP.PURCHASE_SOURCE.VIEW",
         "AR.REVENUE.VIEW", "AR.OPEN_REPORT.VIEW", "AR.STATEMENT.VIEW", "AP.STATEMENT.VIEW"];
+    // FI report HTTP (WU-BI-001b, ADR-275): VIEW and EXPORT are separate grants.
+    private static readonly string[] ReportViewPermissions = ["AR.DETAIL.VIEW", "AP.DETAIL.VIEW", "GL.OTHER_REPORT.VIEW"];
+    private static readonly string[] ReportPermissions = [.. ReportViewPermissions, "AR.DETAIL.EXPORT", "AP.DETAIL.EXPORT",
+        "GL.OTHER_REPORT.EXPORT"];
     private static readonly string[] GlWritePermissions = ["GL.PERIOD.CREATE", "GL.PERIOD.EDIT",
         "GL.PERIOD.CLOSE", "GL.PERIOD.REOPEN", "GL.PERIOD.DELETE", "GL.SALES_MAP.EDIT", "GL.PURCHASE_MAP.EDIT",
         "GL.COLLECTION_MAP.EDIT", "GL.OTHER_PAYMENT_MAP.EDIT", "GL.PAYMENT_MAP.EDIT",
@@ -224,7 +228,7 @@ public sealed class FinanceModuleTests
         permissions.Select(x => x.Code).Should().BeEquivalentTo([.. CreditPermissions, .. SalesReadPermissions, .. GlReadPermissions,
             .. GlWritePermissions, .. CollectionPermissions, .. SettlementPermissions, .. OtherPaymentPermissions,
             .. OtherCollectionPermissions, .. PurchasePaymentPermissions, .. PurchaseCreditPermissions,
-            .. FixedAssetDraftPermissions, .. FixedAssetMapPermissions]);
+            .. FixedAssetDraftPermissions, .. FixedAssetMapPermissions, .. ReportPermissions]);
         permissions.Should().OnlyContain(x => PermissionCode.IsValid(x.Code));
     }
 
@@ -238,9 +242,9 @@ public sealed class FinanceModuleTests
         Granted("FINANCE").Should().BeEquivalentTo([.. CreditPermissions, .. SalesReadPermissions, .. GlReadPermissions,
             .. GlWritePermissions, .. CollectionPermissions, .. SettlementPermissions, .. OtherPaymentPermissions,
             .. OtherCollectionPermissions, .. PurchasePaymentPermissions, .. PurchaseCreditPermissions,
-            .. FixedAssetDraftPermissions, .. FixedAssetMapPermissions]);
-        Granted("MANAGER").Should().BeEquivalentTo(["AR.CREDIT.VIEW", "AR.COLLECTION.VIEW", "AR.SETTLEMENT.VIEW", "AP.OTHER_PAYMENT.VIEW", "AR.OTHER_COLLECTION.VIEW","AP.PAYMENT.VIEW", "AP.SETTLEMENT.VIEW", "AP.CREDIT.VIEW", "FA.ASSET.VIEW", "FA.ACCOUNT_MAP.VIEW", .. SalesReadPermissions, .. GlReadPermissions]);
-        Granted("VIEWER").Should().BeEquivalentTo(["AR.CREDIT.VIEW", "AR.COLLECTION.VIEW", "AR.SETTLEMENT.VIEW", "AP.OTHER_PAYMENT.VIEW", "AR.OTHER_COLLECTION.VIEW","AP.PAYMENT.VIEW", "AP.SETTLEMENT.VIEW", "AP.CREDIT.VIEW", "FA.ASSET.VIEW", "FA.ACCOUNT_MAP.VIEW", .. SalesReadPermissions, .. GlReadPermissions]);
+            .. FixedAssetDraftPermissions, .. FixedAssetMapPermissions, .. ReportPermissions]);
+        Granted("MANAGER").Should().BeEquivalentTo(["AR.CREDIT.VIEW", "AR.COLLECTION.VIEW", "AR.SETTLEMENT.VIEW", "AP.OTHER_PAYMENT.VIEW", "AR.OTHER_COLLECTION.VIEW","AP.PAYMENT.VIEW", "AP.SETTLEMENT.VIEW", "AP.CREDIT.VIEW", "FA.ASSET.VIEW", "FA.ACCOUNT_MAP.VIEW", .. SalesReadPermissions, .. GlReadPermissions, .. ReportViewPermissions]);
+        Granted("VIEWER").Should().BeEquivalentTo(["AR.CREDIT.VIEW", "AR.COLLECTION.VIEW", "AR.SETTLEMENT.VIEW", "AP.OTHER_PAYMENT.VIEW", "AR.OTHER_COLLECTION.VIEW","AP.PAYMENT.VIEW", "AP.SETTLEMENT.VIEW", "AP.CREDIT.VIEW", "FA.ASSET.VIEW", "FA.ACCOUNT_MAP.VIEW", .. SalesReadPermissions, .. GlReadPermissions, .. ReportViewPermissions]);
         Granted("SALES").Should().BeEmpty();
     }
 }

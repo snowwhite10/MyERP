@@ -28,7 +28,7 @@ public sealed record FiOtherIncomeExpenseReportExport(string Content, int RowCou
 
 /// <summary>
 /// FI other income／expense first／continuation pages and frozen export over a saved <c>ar_report_manifest</c>
-/// (WU-BI-001a17, ADR-274). Every call re-checks <c>FI.OTHER_REPORT.VIEW</c> with company scope and recomputes the
+/// (WU-BI-001a17, ADR-274). Every call re-checks <c>GL.OTHER_REPORT.VIEW</c> with company scope and recomputes the
 /// actor scope digest, then delegates to <see cref="FiReportContinuationRules.ReadOtherIncomeExpense"/>／
 /// <see cref="FiReportContinuationRules.ExportOtherIncomeExpense"/> (ADR-093～102). A first page reads committed
 /// evidence through the single SQL Snapshot of <see cref="FiOtherIncomeExpenseSource"/> and saves the manifest with its
