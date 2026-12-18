@@ -4,9 +4,9 @@
     "status":  "IN_PROGRESS",
     "phase":  "P1",
     "currentModule":  "BI",
-    "currentWorkUnit":  "WU-BI-TRACK-NOWRAP",
-    "lastCompletedWorkUnit":  "WU-BI-TRACK-NOWRAP",
-    "nextAction":  "第一期衝刺：按 backlog 收窄表次序（1～9 已完成，現為緩衝期；WU-P0-015／016、WU-BI-002c7d、WU-BI-EMPTY-DUP、WU-BI-TRACK-NOWRAP 已 DONE）。下一輪從第一期模組（SYS／MD／INV／PUR／SD／BI）各 optimization-log.md 與 QA 報告中挑一項尚未處理、未標第二期的 P3 介面／用語修正（先寫入 backlog 再做），只做前端或文件小切片；按第一期 §14 只要求建置與既有定向單元／E2E 通過，不新增測試。若無可做項目，改做 WU-DOC 一致性覆核（DocGen 0 Error）。deferredVerifications 不得單獨挑驗。",
+    "currentWorkUnit":  "WU-SD-006c4a",
+    "lastCompletedWorkUnit":  "WU-SD-006c4a",
+    "nextAction":  "第一期衝刺：按 backlog 收窄表次序（1～9 已完成，現為緩衝期；WU-P0-015／016、WU-BI-002c7d、WU-BI-EMPTY-DUP、WU-BI-TRACK-NOWRAP、WU-SD-006c4a 已 DONE）。下一輪從第一期模組（SYS／MD／INV／PUR／SD／BI）各 optimization-log.md 與 QA 報告中挑一項尚未處理、未標第二期的 P3 介面／用語修正（先寫入 backlog 再做；可選如 WU-SD-DETAIL-COLON-EN、WU-SD-004c3a、WU-SD-005b3c、WU-SYS-APPROVAL-FMT），只做前端或文件小切片；按第一期 §14 只要求建置與既有定向單元／E2E 通過，不新增測試。若無可做項目，改做 WU-DOC 一致性覆核（DocGen 0 Error）。deferredVerifications 不得單獨挑驗。",
     "modules":  {
                     "SYS":  "DONE",
                     "MD":  "DONE",
@@ -295,5 +295,5 @@
                      "consecutiveRoundsWithoutIdea":  0
                  },
     "lastSuccessfulPush":  "2026-12-19T05:17:27+08:00",
-    "updatedAt":  "2026-12-19T05:17:27+08:00"
+    "updatedAt":  "2026-12-19T05:20:53+08:00"
 }

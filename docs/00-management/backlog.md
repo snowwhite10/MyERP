@@ -768,7 +768,9 @@
 | WU-SD-006c3 | SD | 訂單 Create/Edit 唯讀信用面板與 006c 整體信用畫面 QA（含真實 API E2E） | P1 | 已拆分 | 006c2 | 2026-11-23 依 ADR-174 拆為 006c3a 保存後信用面板、006c3b 真實 API E2E 與整體 QA，父項不計。 |
 | WU-SD-006c3a | SD | 訂單 Create 2.5／Edit 2.6 保存後唯讀信用面板（REQ_IO_A2.5.21、A2.6.18），共用信用數字元件 | P1 | DONE | 006c2 | 2026-11-23T05:48:19+08:00：ADR-174；SD-ORDER-CREDIT-UI-001～005（含 004b）、E2E-001／002；UX 無 P1/P2，修 P3（失敗時不重複顯示預覽說明）。 |
 | WU-SD-006c3b | SD/SYS | 006c 信用畫面真實 API E2E：sales 建超額訂單→2.4 送審填覆核理由→manager 在 8.70 以理由最終核准；SQL 驗 sal_credit_override Submit／FinalApproval 兩列與畫面一致；整體 006c 截圖 QA | P1 | DONE-11-23T06:02:27+08:00：ADR-175（seed MANAGER 加 SAL.CREDIT.OVERRIDE）；SD-CREDIT-REAL-001～003 真實 API 3/3（SQL 讀回 sal_order、sal_credit_override Submit／FinalApproval、sys_approval_instance）；真實截圖 9 張 UX 無 P1/P2，P3 三項列 006c4a／006c4b／SYS-APPROVAL-FMT。
-| WU-SD-006c4a | SD | 2.4 送審區：輸入覆核理由後即清除「請輸入覆核信用額度的理由」舊錯誤與紅框（目前要再按確認送審才清） | P3 | TODO | 006c3b | 006c3b 真實截圖 real-credit-2.4-submit-reason 發現；不誤導資料，只是舊提示殘留。 |
+| WU-SD-006c4a | SD | 2.4 送審區：輸入覆核理由後即清除「請輸入覆核信用額度的理由」舊錯誤與紅框（目前要再按確認送審才清） | P3 | DONE | 006c3b | 006c3b 真實截圖 real-credit-2.4-submit-reason 發現；不誤導資料，只是舊提示殘留。；2026-12-19T05:20:53+08:00 完成：order-submit-panel 加 reasonEdited，輸入非空白理由即清除必填錯誤與紅框，伺服器 400 錯誤任何修改即清除；ui-spec REQ_IO_A2.4.12 補說明；前端建置、submit-panel 單元 16/16、sales-order-submit E2E 2/2，臨時 spec 英文亮暗目視後刪除。補測試列 WU-SD-006c4a-T。 |
+| WU-SD-006c4a-T | SD | 補 WU-SD-006c4a 測試：submit-panel 單元／E2E 斷言輸入空白不清除、輸入理由即清除必填錯誤與 aria-invalid、400 錯誤任何修改即清除 | P3 | TODO | 第二期可新增測試後 | 2026-12-19T05:20:53+08:00 依第一期 §14 未新增測試。 |
+| WU-SD-DETAIL-COLON-EN | SD | 2.4 訂單明細英文標籤冒號後缺空格（`Saved status:Draft`），按語言應為 `: ` | P3 | TODO | WU-SD-003c7 | 2026-12-19T05:20:53+08:00 WU-SD-006c4a 英文暗色截圖發現。 |
 | WU-SD-006c4b | SD | 訂單明細 2.4 顯示已保存信用覆核記錄（階段、超額、理由、覆核人、時間），離開頁面後仍可追溯 | P3 | TODO | 006c3b | 目前只在送審成功當下顯示；sal_credit_override 需唯讀查詢 API。 |
 | WU-SYS-APPROVAL-FMT | SYS | 8.70 核准對話框：金額與超額用千分位兩位小數（與 SD 畫面一致）、單據類型顯示名稱而非 SAL.ORDER 代碼 | P3 | TODO | 006c3b | 真實截圖 real-credit-8.70-* 顯示「180 TWD」「SAL.ORDER … 1,680」。 |
 | WU-SD-007 | SD/FI | 已過帳出貨開票與 FI 應收事件，數量／稅額／冪等驗收 | P1 | DONE | 004b、FI/AR 基礎 | 007d 設計、007a SD/FI 交易後端、007b 前端；全部驗收（2026-11-23T15:11:11+08:00，007b3c 完成）。 |

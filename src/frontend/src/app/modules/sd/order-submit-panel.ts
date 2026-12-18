@@ -58,7 +58,7 @@ function refusedExcess(failure: unknown): { excess: number; currency: string | n
       </div>
       @if (excess()) { @if (canOverride()) {
         <label class="reason" for="sd-order-override-reason">{{ 'sd.order.submit.reason' | translate }} <span class="required">*</span></label>
-        <textarea id="sd-order-override-reason" rows="3" [maxlength]="reasonMax" [(ngModel)]="reason" name="creditOverrideReason" autocomplete="off"
+        <textarea id="sd-order-override-reason" rows="3" [maxlength]="reasonMax" [(ngModel)]="reason" (ngModelChange)="reasonEdited($event)" name="creditOverrideReason" autocomplete="off"
           [attr.aria-invalid]="!!reasonError()" aria-describedby="sd-order-override-hint" data-testid="sd-order-override-reason"></textarea>
         <p id="sd-order-override-hint" class="hint">{{ 'sd.order.submit.reasonHint' | translate: { count: reason.length, max: reasonMax } }}</p>
         @if (reasonError()) { <p class="field-error" role="alert" data-testid="sd-order-override-error">{{ reasonError()! | translate }}</p> }
@@ -123,6 +123,11 @@ export class SalesOrderSubmitPanel {
     this.previewRequest?.unsubscribe(); this.opened.set(false); this.preview.set(null); this.previewLoading.set(false);
     this.previewError.set(null); this.blockedKey.set(null); this.refusal.set(null); this.error.set(null);
     this.reasonError.set(null); this.reason = '';
+  }
+  /** Drops a stale reason error once the user types a usable reason (required) or changes a server-rejected one. */
+  reasonEdited(value: string): void {
+    const key = this.reasonError();
+    if (key && (key !== 'sd.order.submit.reasonRequired' || value.trim())) this.reasonError.set(null);
   }
   /** Advisory preview with this saved order as candidate; the refusal excess is dropped in favour of fresh figures. */
   check(): void {
