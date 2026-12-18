@@ -1,5 +1,7 @@
 # 進度總覽
 
+- 2026-12-19T05:24:38+08:00 WU-SD-DETAIL-COLON-EN 完成（P3）：2.4 訂單明細「儲存狀態」標籤與狀態值之間原本因 Angular 去除元素間空白而黏在一起（英文 `Saved status:Draft`），改以 `&ngsp;` 保留空格，英文為 `Saved status: Draft`，中文與其他明細行一致。ui-spec REQ_IO_A2.4.6 補說明。前端 production 建置成功、sales-order-submit E2E 2/2；臨時 spec 核對中英文字並目視英文暗色後刪除。未新增測試。下一項：緩衝期第一期模組 P3 小修。
+
 - 2026-12-19T05:20:53+08:00 WU-SD-006c4a 完成（P3）：2.4 訂單送審區輸入非空白覆核理由後，立即清除「請輸入覆核信用額度的理由」舊錯誤與紅框（只輸入空白不清）；伺服器 400 理由錯誤則任何修改即清除。ui-spec REQ_IO_A2.4.12 與 SD qa-report 更新。前端 production 建置成功、submit-panel 單元 16/16、sales-order-submit E2E 2/2；以臨時 spec 英文亮暗目視後刪除，重寫截圖已還原。未新增測試（補測試列 WU-SD-006c4a-T）；另記 WU-SD-DETAIL-COLON-EN。下一項：緩衝期第一期模組 P3 小修。
 
 - 2026-12-19T05:17:00+08:00 WU-BI-TRACK-NOWRAP 完成（P3）：採購／銷售訂單追蹤（7.1／7.5）數字欄（欄頭與儲存格）改不換行，中文「訂單行含稅金額」與數量欄頭不再斷成兩行；表格原本已橫向捲動。只改 CSS，ui-spec 補說明。前端 production 建置成功、既有追蹤 E2E 4/4；第一頁 zh-Hant 亮／zh-Hans 暗／en 暗共 8 圖重拍並目視，其餘重寫截圖已還原。未新增測試。下一項：緩衝期第一期模組 P3 小修。

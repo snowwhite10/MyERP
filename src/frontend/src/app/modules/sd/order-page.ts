@@ -93,7 +93,7 @@ function validDate(value: string): boolean {
         <button nz-button type="button" (click)="retryDetail()" data-testid="sd-order-detail-retry">{{ 'sd.order.retry' | translate }}</button> }
       @if (detail(); as saved) { <section class="detail" data-testid="sd-order-detail">
         <header><h2>{{ saved.documentNo }}</h2><button nz-button type="button" (click)="close()">{{ 'sd.order.close' | translate }}</button></header>
-        <p><strong>{{ 'sd.order.status' | translate }}{{ 'sd.order.labelSeparator' | translate }}</strong> <span data-testid="sd-order-detail-status">{{ statusKey(saved.status) | translate }}</span></p>
+        <p><strong>{{ 'sd.order.status' | translate }}{{ 'sd.order.labelSeparator' | translate }}</strong>&ngsp;<span data-testid="sd-order-detail-status">{{ statusKey(saved.status) | translate }}</span></p>
         @if (saved.status === 'Draft' && permissions.has('SAL.ORDER.SUBMIT')) { <erp-sales-order-submit-panel [order]="saved"
           (submitted)="onSubmitted($event)" (refreshRequested)="retryDetail()" /> }
         @if (saved.status === 'Rejected' && permissions.has('SAL.ORDER.SUBMIT')) { <p class="hint" role="status" data-testid="sd-order-rejected-hint">{{ 'sd.order.submit.rejectedHint' | translate }}</p> }
