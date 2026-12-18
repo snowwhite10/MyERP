@@ -4,9 +4,9 @@
     "status":  "IN_PROGRESS",
     "phase":  "P1",
     "currentModule":  "BI",
-    "currentWorkUnit":  "WU-FI-OTHER-SNAPSHOT-BACKFILL",
-    "lastCompletedWorkUnit":  "WU-FI-AP-SCALE",
-    "nextAction":  "第一期衝刺：按 backlog 收窄表次序 5，在 feature/fi-purchase-payment-draft 做 WU-FI-OTHER-SNAPSHOT-BACKFILL：WU-BI-001b 真實 HTTP smoke 顯示 GET /api/v1/fi/reports/other-income-expenses 對 myerp 公司 1 回 422 FI.OTHER_REPORT.SOURCE_INCOMPLETE（來源 1、2、3… MissingCategorySnapshot），因 001a16（Finance_OtherSourceCategorySnapshot）前已過帳的其他收款／付款來源缺類別快照。先查 ar_other_collection_source／ap_other_payment_source 缺哪些快照欄位及可否由已過帳文件、GL 傳票科目與 mapping_version 唯一推得；寫 ADR 決定回填方式（migration 資料回填，不改已過帳傳票；無法唯一推得的列明確保留 422），Up／Down 可逆，套用 myerp 後真實重驗 other-income-expenses 首頁／續頁／匯出與 SECURITY/EXPORT 稽核。之後做 WU-BI-001c 頁面。WU-FI-AP-SCALE 已完成（ADR-276：報表以 decimal(19,4) 保存精度驗證），輸入端捨入留 WU-FI-ENTRY-SCALE 第二期。第一期 §14 不新增測試；BI-FIN-021～031、FI-RPT-SQL-016～023 保持 TODO，FI_STMT_024 保持 deferred，後端全量未全綠不合併 main。",
+    "currentWorkUnit":  "WU-BI-001c",
+    "lastCompletedWorkUnit":  "WU-FI-OTHER-SNAPSHOT-BACKFILL",
+    "nextAction":  "第一期衝刺：按 backlog 收窄表次序 5，在 feature/fi-purchase-payment-draft 做 WU-BI-001c：財務報表（應收明細、應付明細、其他收支明細）三語亮暗頁面，呼叫 /api/v1/fi/reports/{ar-details,ap-details,other-income-expenses} 首頁／續頁與 /export（X-Company-Id 標頭；GL.OTHER_REPORT／AR.DETAIL／AP.DETAIL 的 VIEW／EXPORT 分開顯示），實作時分配 REQ_IO_A7，按 myerp-ux-review 做英文亮暗截圖 QA（第一期只修 P1／P2）。三條報表在 myerp 公司 1 真實 HTTP 已全 200（AR、AP ADR-276、其他收支 ADR-277 回填後 14 行）。第一期 §14 不新增測試；BI-FIN-021～031、FI-RPT-SQL-016～023 保持 TODO，FI_STMT_024 保持 deferred，後端全量未全綠不合併 main。",
     "modules":  {
                     "SYS":  "DONE",
                     "MD":  "DONE",
@@ -26,7 +26,7 @@
                 },
     "idCounters":  {
                        "REQ_DS43":  248,
-                       "ADR":  276,
+                       "ADR":  277,
                        "nextSrsModuleNo":  17
                    },
     "workUnitAttempts":  {
@@ -132,7 +132,8 @@
                              "WU-FI-003e3b":  0,
                              "WU-BI-SD-GROUPBY-P1":  0,
                              "WU-INV-018":  1,
-                             "WU-PUR-009":  1
+                             "WU-PUR-009":  1,
+                             "WU-FI-OTHER-SNAPSHOT-BACKFILL":  0
                          },
     "blockedWorkUnits":  [
                              "WU-P0-015",
@@ -442,5 +443,5 @@
                      "consecutiveRoundsWithoutIdea":  0
                  },
     "lastSuccessfulPush":  "2026-12-18T18:52:52+08:00",
-    "updatedAt":  "2026-12-18T18:52:52+08:00"
+    "updatedAt":  "2026-12-18T19:01:03+08:00"
 }
