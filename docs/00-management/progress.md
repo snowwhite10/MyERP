@@ -1,5 +1,7 @@
 # 進度總覽
 
+- 2026-12-18T23:45:24+08:00 WU-SD-001 重試解除 BLOCKED（按第 1 節回頭重試）：SQL 記憶體守衛唯一一次 PASS（11.906 GiB×3），後端 Debug 建置 0 錯誤。阻塞列所需受權 SD 選項 HTTP 端點早已由 WU-SD-FORM-OPTIONS（ADR-167）交付；真實 SQL 定向跑既有 `SalesSelectionOptionsTests`（停用／未核准／刪除／跨公司、銷項方向與有效期含端點）與 `SalesDocumentOptionsHttpTests`（缺權 403、各寫入權限、搜尋分頁與無效請求）5/5 通過。整合全量 4959/4959 與帶 DB DocGen 0 Error 沿用 23:27 結果（其後產品碼未變）。backlog 改 DONE、blocked.md 改 RESOLVED；未改產品碼、未新增測試。剩餘 BLOCKED 只有 WU-P0-E2E-FLAKE-MENU，下一輪處理。
+
 - 2026-12-18T23:39:26+08:00 WU-P0-016 重試完成（第一期 12/30–31 緩衝項）：預設埠 4200／7180／5180 空閒、SQL 記憶體守衛唯一一次 PASS（11.866／11.865／11.866 GiB）。`tests/smoke npm test` 前置檢查全過，README 同路徑預設埠啟動，真實驗證碼、admin＋萬用碼登入、首頁、登出 1/1 通過（約 2.5 分鐘），結束後三埠空閒。解除 BLOCKED，backlog 改 DONE；未改產品碼、未新增測試。第一期收窄表與緩衝項全部完成，下一輪按第 1 節重試 WU-SD-001。
 - 2026-12-18T23:34:28+08:00 WU-P0-015 重試完成（第一期 12/30–31 緩衝項）：預設埠 4200／7180／5180 空閒、SQL 記憶體守衛唯一一次 PASS（11.896／11.894／11.898 GiB）。按 README 執行 `Start-Dev.ps1`，前置檢查全過，約 154 秒退出碼 0；直連與 4200 代理 `/health/ready` 均 200 Healthy（非 Angular HTML），驗證碼兩路 200 JSON；經代理 admin＋萬用碼登入 200、`/me` admin、登出 204、登出後 refresh 401。驗收後停止啟動程序、三埠恢復空閒。解除 BLOCKED，backlog 改 DONE；本輪未改產品碼、未新增測試。下一輪緩衝項 WU-P0-016 結案。
 

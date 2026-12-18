@@ -641,7 +641,7 @@
 | ID | 模組 | 工作單元 | 優先級 | 狀態 | 依賴 | 備註 |
 |---|---|---|---|---|---|---|
 | WU-SD-000 | SD | 拆分 EP-SD，固定銷售需求、模組邊界與完整測試情境 | P1 | DONE | INV 異動契約 | 需求 2.1～2.7、BR-SD-001～010、SD-BASE-001～020；設計單元未改程式或 DB。 |
-| WU-SD-001 | SD | SD 模組骨架、權限目錄、公司／資料範圍與 MD 客戶／物料／幣別／銷項稅選項；測試先行真實 SQL／HTTP | P1 | BLOCKED | 000、SQL 服務 | 三輪完成模組、動作範圍與 MD 選項可編譯切片；SQL 服務停止且無權啟動，選項真實 SQL／受權 HTTP、整合全量未驗。見 blocked.md。 |
+| WU-SD-001 | SD | SD 模組骨架、權限目錄、公司／資料範圍與 MD 客戶／物料／幣別／銷項稅選項；測試先行真實 SQL／HTTP | P1 | DONE | 000、SQL 服務 | 2026-12-18T23:45:24+08:00 重試完成：SQL 守衛 PASS；受權選項端點已由 WU-SD-FORM-OPTIONS 交付，`SalesSelectionOptionsTests`＋`SalesDocumentOptionsHttpTests` 真實 SQL 5/5；整合全量 4959/4959 與帶 DB DocGen 0 Error 沿用 23:27 結果。見 blocked.md。 |
 | WU-SD-002d | SD | 報價狀態、來源唯一性、金額及審批詳細設計與 feature 級情境 | P1 | DONE | 001 設計基線；SQL 驗收仍 BLOCKED | BR-SD-011～015、SD-QUOTE-001～020；REQ_DS43 於 002a migration、REQ_IO 於 002b 畫面實作分配；未建表或端點。 |
 | WU-SD-002a | SD | 報價 migration、後端草稿 CRUD／SYS 審批與真實 SQL/HTTP | P1 | DONE | 002d、SQL 服務 | 2026-11-04T09:35:51+08:00 解除 BLOCKED 並結案：記憶體守衛 PASS，報價相關 95/95、後端全量 `--max-threads 1` 1337/1337，`Sales_QuotationDraft` 已套用。（原記錄）2026-10-29T13:08:15+08:00 再查可用記憶體 1.80 GB，關閉建置伺服器後 1.85 GB；先前 10:53、12:20、12:50 三次全量因記憶體耗盡或 SQL 逾時中止，依三次失敗規則標記 BLOCKED。報價專項最近 29/29；待記憶體穩定至少 2.5 GB，重跑整合及後端全量並取得完整成功摘要。 |
 | WU-SD-002b0 | SD | 報價唯讀前端 API 契約：保存摘要／詳情型別、伺服器篩選與查詢測試 | P1 | DONE | 002a 的已驗 GET 專項 | 2026-10-29T17:02:40+08:00：SQL 全量受記憶體守衛 DEFER；已驗 GET 專項 29/29 可供此唯讀契約。先紅後綠定向前端測試 2/2；無畫面、寫入或 SQL 驗收宣稱。 |

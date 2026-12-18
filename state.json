@@ -3,10 +3,10 @@
     "project":  "MyERP",
     "status":  "IN_PROGRESS",
     "phase":  "P1",
-    "currentModule":  "DOC",
-    "currentWorkUnit":  "WU-P0-016",
-    "lastCompletedWorkUnit":  "WU-P0-016",
-    "nextAction":  "第一期衝刺：按 backlog 收窄表次序 9 已完成；12/30–31 緩衝期 WU-P0-015（2026-12-18T23:34）與 WU-P0-016（2026-12-18T23:39，tests/smoke 真實預設埠 1/1）均已重試完成，收窄表全部完成。下一項：按 MASTER_PROMPT 第 1 節回頭重試 BLOCKED 的 WU-SD-001（見 blocked.md 該列：先跑一次 SQL 記憶體守衛，PASS 才跑 `dotnet test --project` 的 SalesSelectionOptionsTests 真實 SQL，補有效期／停用／跨公司邊界與受權 SD 選項 HTTP 端點）；守衛 DEFER 照第 1 節 SKIP。之後再處理 WU-P0-E2E-FLAKE-MENU（P2，diagnosing-bugs）。",
+    "currentModule":  "SD",
+    "currentWorkUnit":  "WU-SD-001",
+    "lastCompletedWorkUnit":  "WU-SD-001",
+    "nextAction":  "第一期衝刺：收窄表次序 1–9 與緩衝項 WU-P0-015／016 已完成；WU-SD-001 於 2026-12-18T23:45 重試解除 BLOCKED（真實 SQL 選項＋受權 HTTP 5/5）。下一項：處理唯一剩餘的 BLOCKED 項 WU-P0-E2E-FLAKE-MENU（P2）：按 diagnosing-bugs 診斷模擬 E2E 4 workers 下 `pickDropdownItem` 點語言選單項目後 `toBeHidden()` 逾時的根因（見 backlog 第 121 行與 blocked.md），只修共用 fixture、不得放寬斷言；重現需全量或高並行定向重跑（純模擬 E2E，不需 SQL），結束前須還原被重寫的既有截圖。",
     "modules":  {
                     "SYS":  "DONE",
                     "MD":  "DONE",
@@ -139,7 +139,6 @@
                              "WU-DOC-P1-SRS":  1
                          },
     "blockedWorkUnits":  [
-                             "WU-SD-001",
                              "WU-P0-E2E-FLAKE-MENU"
                          ],
     "deferredVerifications":  [
@@ -415,5 +414,5 @@
                      "consecutiveRoundsWithoutIdea":  0
                  },
     "lastSuccessfulPush":  "2026-12-18T23:40:44+08:00",
-    "updatedAt":  "2026-12-18T23:40:44+08:00"
+    "updatedAt":  "2026-12-18T23:45:24+08:00"
 }
