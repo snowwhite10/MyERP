@@ -13,6 +13,7 @@
     "salesQuotations": "销售报价单",
     "salesOrders": "销售订单",
     "salesDeliveries": "销售出库",
+    "salesDeliveryCreate": "新增销售出库",
     "salesInvoices": "销售发票",
     "salesReturns": "销售退货",
     "salesPriceRules": "价格规则",

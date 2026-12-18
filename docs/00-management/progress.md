@@ -1,5 +1,7 @@
 # 進度總覽
 
+- 2026-12-19T05:59:56+08:00 WU-SD-004c4a 完成（P3）：只有 SAL.DELIVERY.CREATE、沒有 VIEW 的用戶原本側邊選單只有首頁，只能用網址進入 2.8 新增出貨單；銷售管理群組新增「新增銷售出庫」（三語 `layout.menu.salesDeliveryCreate`，導向 /sal/deliveries/new），有 VIEW 時隱藏（改用列表的新增按鈕），選單項目加可選 `hiddenWith`。SD ui-spec 與 backlog 同步。前端 production 建置成功、定向單元 63/63、sales-delivery-create E2E 3/3；create-only 亮暗兩圖重拍並目視（側邊出現銷售管理），其餘重寫截圖已還原；Web Interface Guidelines 無新發現（Title Case 依 ui-conventions 用句首大寫）。未新增測試（WU-SD-004c4a-T 第二期）。下一項：緩衝期第一期模組 P3 小修。
+
 - 2026-12-19T05:55:31+08:00 WU-UI-TRACE-I18N 完成（P3）：錯誤追蹤碼標籤原本寫死英文「Trace ID:」，中文畫面也顯示英文；共用 ApiErrorDisplay、選擇視窗、SD 報價／訂單行取價、價格規則列表／表單、INV 其他出庫表單共 9 處改用既有 common.state.traceId（追蹤碼／追踪码／Trace ID）。ui-conventions 第 3 節補規則，SD qa-report 發現更新。前端 production 建置成功、定向單元 131/131、E2E 34/34；2.2／2.5 取價 500 繁中亮暗圖重拍並目視，其餘重寫截圖已還原。既有中文 E2E 斷言隨規格改為「追蹤碼」。未新增測試。下一項：緩衝期第一期模組 P3 小修。
 
 - 2026-12-19T05:48:08+08:00 WU-SD-005b3c 完成（P3）：報價／訂單行取價遇 403 改為「沒有取得價格的權限，請聯絡管理員開通價格查詢或單據編輯權限」，不再只顯示通用「沒有權限」；價格規則列表 403 改為「沒有查看價格規則的權限」並隱藏無效的「重試」，表格空白文字改為「沒有可顯示的價格規則」；訂單明細表頭不再在 1280 px 逐字換行（窄螢幕沿用橫向捲動）。三語 key 已補，SD ui-spec、qa-report、optimization-log、backlog 同步。ng build 成功，定向單元 84/84，E2E sales-pricing-qa＋sales-order 90/90，相關截圖已更新。

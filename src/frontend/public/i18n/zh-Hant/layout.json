@@ -13,6 +13,7 @@
     "salesQuotations": "銷售報價單",
     "salesOrders": "銷售訂單",
     "salesDeliveries": "銷售出庫",
+    "salesDeliveryCreate": "新增銷售出庫",
     "salesInvoices": "銷售發票",
     "salesReturns": "銷售退貨",
     "salesPriceRules": "價格規則",

@@ -10,6 +10,8 @@ export interface MenuItem {
   route?: string;
   /** 需要的權限；陣列表示擁有任一即可 */
   permission?: string | readonly string[];
+  /** 擁有其中任一權限時隱藏（例如只在有新增、沒有列表權限時才顯示的直達「新增」入口） */
+  hiddenWith?: string | readonly string[];
   children?: readonly MenuItem[];
   /** data-testid（Playwright 定位） */
   testId: string;
@@ -46,6 +48,9 @@ export const MAIN_MENU: readonly MenuItem[] = [
       permission: 'SAL.ORDER.VIEW', testId: 'layout-menu-sal-orders' },
     { labelKey: 'layout.menu.salesDeliveries', route: '/sal/deliveries',
       permission: 'SAL.DELIVERY.VIEW', testId: 'layout-menu-sal-deliveries' },
+    // WU-SD-004c4a：只有 SAL.DELIVERY.CREATE（沒有 VIEW）時沒有列表入口，改顯示直達建立頁；有 VIEW 時由列表的「新增」按鈕進入。
+    { labelKey: 'layout.menu.salesDeliveryCreate', route: '/sal/deliveries/new', permission: 'SAL.DELIVERY.CREATE',
+      hiddenWith: 'SAL.DELIVERY.VIEW', testId: 'layout-menu-sal-delivery-create' },
     { labelKey: 'layout.menu.salesInvoices', route: '/sal/invoices',
       permission: 'SAL.INVOICE.VIEW', testId: 'layout-menu-sal-invoices' },
     { labelKey: 'layout.menu.salesReturns', route: '/sal/returns',
@@ -203,6 +208,9 @@ export function filterMenu(
 ): MenuItem[] {
   return items.flatMap((item) => {
     if (item.permission && !(typeof item.permission === 'string' ? [item.permission] : item.permission).some(hasPermission)) {
+      return [];
+    }
+    if (item.hiddenWith && (typeof item.hiddenWith === 'string' ? [item.hiddenWith] : item.hiddenWith).some(hasPermission)) {
       return [];
     }
     if (item.children) {

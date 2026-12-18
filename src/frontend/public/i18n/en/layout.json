@@ -13,6 +13,7 @@
     "salesQuotations": "Sales quotations",
     "salesOrders": "Sales orders",
     "salesDeliveries": "Sales outbound",
+    "salesDeliveryCreate": "New sales outbound",
     "salesInvoices": "Sales invoices",
     "salesReturns": "Sales returns",
     "salesPriceRules": "Price rules",
