@@ -1,5 +1,7 @@
 # 進度總覽
 
+- 2026-12-18T21:35:57+08:00 WU-DOC-P1-SRS 檢查點（第一期次序 9，仍 IN_PROGRESS）：修 FI／BI 介面表頭、展開 REQ_F 範圍、對齊保留介面名稱，並把 FI 採購貸項四個既有 REQ_DS43 行移回資料結構表格。隔離 DocGen 53→0 Error；正式帶 myerp DB 4→0 Error／626 Warning，重新產生 SRS、SDS、需求總表及原型。SQL 記憶體守衛唯一一次 PASS（11.138／11.137／11.157 GiB）；後端 Debug 建置 0 警告／錯誤、前端 production 建置與全量單元 1716/1716 通過。週五後端全量 Shared／DocGen／Architecture 通過，Integration 的 OtherReceiptApiTests.ValuationEndpointEnforcesPermissionCompanyAndPostingCutoff 遇 SQL 1205 死鎖；全量在其後仍長時間運算，已停止，不宣稱全綠。該案定向 1/1 通過，未形成穩定紅燈，沒有改產品或測試。依 ADR-278 不打 INV／PUR／SD tag；下一輪同單元先診斷並重跑標記前驗證。
+
 - 2026-12-18T21:07:46+08:00 WU-DOC-P1-MAP 完成（第一期次序 8）：接手上一輪未提交的 reference-notes.md 對照表草稿，逐項核對功能需求 ID、PUR／FI／BI／SD 交付狀態、前端路由與共用選擇／訊息對話框。功能 222 項：完成 187、未開始 33、第二期 1、WONT_DO 1；介面 150 項：完成 129、未開始 20、第二期 1。現金銀行報表明確列第二期；SD 2.10 Select Client 對應 REQ_IO_A2.10.1～3。後端 Debug 建置 0 警告／錯誤、前端 production 建置成功、git diff --check 通過；本輪未改產品碼、未新增測試。下一輪次序 9 WU-DOC-P1-SRS 處理 FI／BI DocGen 56 Error、產出第一期文件並於 0 Error 後按 ADR-278 打 INV／PUR／SD tag。
 
 - 2026-12-18T20:58:00+08:00 WU-SD-QA（第一期次序 7 最後一項）：按 12-17 人手限縮，既有 700 張 SD 截圖沿用；唯一缺圖的 2.10 Select Client（報價／訂單建立的「選擇客戶」共用選擇視窗）在既有 `sales-document-options.spec.ts` 補正常與 500（trace ID）英文亮暗四圖，不新增斷言，定向 3/3，被重寫的 10 張既有圖已還原；逐張目視無 P1／P2，`ui-spec.md` 補 `REQ_IO_A2.10.1～3`；背景 2.5 表單版面 P3 記 WU-SD-ORDER-FORM-LAYOUT-P3。真實 API E2E 80/80 與 smoke 1/1 沿用 20:52 結果（SD 代碼未變）。DocGen 隔離（無 DB）56 Error 全在 FI／BI，SD 0 Error。依 ADR-278，WU-SD-QA 只剩 tag 條件，記 BLOCKED，SD tag 與 INV／PUR 在次序 9 DocGen 0 Error 後一起建立。本輪未改產品碼。下一步次序 8 WU-DOC-P1-MAP。

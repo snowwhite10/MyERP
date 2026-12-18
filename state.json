@@ -4,9 +4,9 @@
     "status":  "IN_PROGRESS",
     "phase":  "P1",
     "currentModule":  "DOC",
-    "currentWorkUnit":  "WU-DOC-P1-MAP",
+    "currentWorkUnit":  "WU-DOC-P1-SRS",
     "lastCompletedWorkUnit":  "WU-DOC-P1-MAP",
-    "nextAction":  "第一期衝刺：按 backlog 收窄表次序 9，下一項 WU-DOC-P1-SRS。先以現有 DocGen 隔離檢查定位 FI／BI ui-spec 的 56 個 Error：補齊 6.34、7.18、7.19、7.22 介面定義，解決 6.16、7.20、7.21 與 BlueWhale 保留名稱衝突，展開 REQ_F 範圍引用；再跑帶 DB DocGen 至 0 Error，重新產生第一期 SRS／SDS／需求總表並檢查一致性。0 Error 後依 ADR-278 建立 INV／PUR／SD tag；期間三模組代碼若有改動，tag 前重跑真實 API E2E。第一期 §14 不新增測試。",
+    "nextAction":  "第一期衝刺：按 backlog 收窄表次序 9，續 WU-DOC-P1-SRS。正式帶 DB DocGen 已 0 Error／626 Warning，SRS／SDS／需求總表已產出；先按 diagnosing-bugs 以 OtherReceiptApiTests.ValuationEndpointEnforcesPermissionCompanyAndPostingCutoff 的並行 SQL 死鎖建立可重現回饋迴圈（本輪全量失敗一次、定向 1/1 通過），確認或修復後跑後端全量及前端全量、必要的 E2E；全部綠燈才按 ADR-278 建立 INV／PUR／SD tag。若下一輪無法取得穩定重現，記明證據與驗證限制，不得宣稱全綠或打 tag。",
     "modules":  {
                     "SYS":  "DONE",
                     "MD":  "DONE",
@@ -135,7 +135,8 @@
                              "WU-PUR-009":  1,
                              "WU-FI-OTHER-SNAPSHOT-BACKFILL":  0,
                              "WU-P1-ORDER6-REGRESSION":  0,
-                             "WU-SD-QA":  1
+                             "WU-SD-QA":  1,
+                             "WU-DOC-P1-SRS":  1
                          },
     "blockedWorkUnits":  [
                              "WU-P0-015",
@@ -419,5 +420,5 @@
                      "consecutiveRoundsWithoutIdea":  0
                  },
     "lastSuccessfulPush":  "2026-12-18T21:08:53+08:00",
-    "updatedAt":  "2026-12-18T21:08:53+08:00"
+    "updatedAt":  "2026-12-18T21:36:34+08:00"
 }

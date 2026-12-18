@@ -766,3 +766,7 @@ DocGen.Tests 設計契約測試先紅後綠；INV-ASM-001～013、015～016 仍�
 | 截圖情境的預期 500 觸發共用 API 5xx 守衛，英文切換的定位與語系不符 | 既有 Playwright 全域守衛要求明確列出預期 500；定位器在切換語系後沿用中文 | 僅在該情境登記精確的 500 路由，改用實際英文定位；未放寬一般 5xx 守衛或斷言 | 定向規格重新通過；產品缺陷與 QA 夾具錯誤分開記錄 |
 | 轉倉／期初明細移除按鈕在新增圖顯示 `×…` 截斷 | 既有明細欄寬與 ng-zorro 內距相擠 | 留 P3 backlog，第一期不改 | 第二期逐頁調整後重拍對應圖 |
 | API 500 後輸入倒置日期，頁首本地驗證可能帶上前次 traceId | 本地驗證覆蓋錯誤 key，但未清追蹤碼 | 2026-12-17T18:58:37+08:00：三頁的日期驗證及匯出前驗證清除舊追蹤碼；匯出新請求也先清追蹤碼 | 本地原因只顯示當次驗證資訊；待前端建置確認 |
+
+### 2026-12-18T21:35:57+08:00 WU-DOC-P1-SRS tag-gate integration deadlock
+
+The Friday full backend run passed Shared, DocGen and Architecture but OtherReceiptApiTests.ValuationEndpointEnforcesPermissionCompanyAndPostingCutoff failed while StockPostingService saved an inventory posting: SQL Server 1205 chose its transaction as deadlock victim. The full run was stopped after continued integration activity; no full-suite pass is claimed. A no-build isolated run of the same test passed 1/1 in 46 seconds. The isolated test is a valid symptom probe but not a deterministic red loop for the parallel-suite deadlock. Per diagnosing-bugs, no cause or product fix is asserted without that loop. Next attempt should capture SQL deadlock graph and competing test identity during parallel execution, then minimise the pair before changing lock order or fixture scheduling. No test was deleted or weakened.

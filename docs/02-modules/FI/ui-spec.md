@@ -304,7 +304,7 @@ Route `/ap/purchase-payments` (menu Finance → Purchase payments, `AP.PAYMENT.V
 |---|---|---|
 | 6.7 | Purchase Payment View Interface | REQ_F4116.3.1 |
 | 6.8 | Purchase Payment Create Interface | REQ_F4116.3.2 |
-| 6.9 | Purchase Payment Edit Interface | REQ_F4116.3.3–3.6 |
+| 6.9 | Purchase Payment Edit Interface | REQ_F4116.3.3, REQ_F4116.3.4, REQ_F4116.3.5, REQ_F4116.3.6 |
 
 | Requirement ID | Item | Description | Purpose | Format | Valid Range | Related I/O | Author | Related REQ_F |
 |---|---|---|---|---|---|---|---|---|
@@ -320,11 +320,15 @@ Route `/ap/purchase-payments` (menu Finance → Purchase payments, `AP.PAYMENT.V
 | REQ_IO_A6.8.4 | Save (Button) | Creates one Draft; 400 marks and focuses the field; 409 duplicate reference marks the reference; 422 supplier/fund/currency/number-rule reasons are named; input is kept. After success the saved detail and list are re-read. | Save a Draft. | Button | AP.PAYMENT.CREATE | REQ_IO_A6.8.2–3 | Developer | REQ_F4116.3.2 |
 | REQ_IO_A6.9.1 | Saved Detail (Label) | Server-saved document number, status, amount, supplier, fund account, reference, date and remark; Pending/Posted say fields cannot be edited or deleted. | Confirm committed state. | Read-only | AP.PAYMENT.VIEW | REQ_IO_A6.7.4 | Developer | REQ_F4116.3.1 |
 | REQ_IO_A6.9.2 | Edit / Save / Cancel (Button) | Version-bound replacement in Draft/Rejected only; warns before discarding changes and on route leave; 409 version conflict keeps input and offers Reload. | Revise without silent overwrite. | Button | AP.PAYMENT.EDIT | REQ_IO_A6.9.1 | Developer | REQ_F4116.3.3 |
-| REQ_IO_A6.9.3 | Submit / Withdraw (Button) | Submit Draft/Rejected, withdraw Pending, with the held version. Pending says nothing is posted yet; a zero-step Posted result says it was posted as an unapplied payment and AP is unchanged until a write-off is approved; a posting rejection (missing map, account, period) names the reason and nothing is saved. | Control SYS approval. | Button | AP.PAYMENT.SUBMIT | REQ_IO_A6.9.1 | Developer | REQ_F4116.3.4–3.5 |
+| REQ_IO_A6.9.3 | Submit / Withdraw (Button) | Submit Draft/Rejected, withdraw Pending, with the held version. Pending says nothing is posted yet; a zero-step Posted result says it was posted as an unapplied payment and AP is unchanged until a write-off is approved; a posting rejection (missing map, account, period) names the reason and nothing is saved. | Control SYS approval. | Button | AP.PAYMENT.SUBMIT | REQ_IO_A6.9.1 | Developer | REQ_F4116.3.4, REQ_F4116.3.5 |
 | REQ_IO_A6.9.4 | Delete (Button) | Draft/Rejected only, after a confirmation that the number stays used and the reference is released; the list then confirms the deleted number. | Soft-delete an unposted payment. | Button | AP.PAYMENT.DELETE | REQ_IO_A6.9.1 | Developer | REQ_F4116.3.6 |
 | REQ_IO_A6.9.5 | Unapplied Amount / GL Journal (Label) | Detail shows the committed unapplied amount (Posted; otherwise "Not posted") and the payment posting journal (#ID; otherwise "—") from the same posting source as the list, refreshed after submit and after a write-off. (WU-FI-006c4) | Know how much of the payment is still available for write-off without returning to the list. | Read-only | AP.PAYMENT.VIEW | REQ_IO_A6.7.4 | Developer | REQ_F4116.3.1 |
 
 ## Purchase Payment Account Map Interface (6.34, WU-FI-006c1)
+
+| Interface No. | Interface | Related REQ_F |
+|---|---|---|
+| 6.34 | Purchase Payment Account Map Interface | REQ_F4116.3.8 |
 
 Route `/gl/purchase-payment-account-map` (menu Finance → Payment accounts, `GL.PAYMENT_MAP.VIEW`; the form needs `GL.PAYMENT_MAP.EDIT`). Same layout and behaviour as 6.25 (singleton per company, ADR-254) with the unapplied payment clearing account and the payable control account. An AP code that differs from Purchase invoice accounts is a yellow warning naming both codes (`FI.PAYMENT_MAP.PAYABLE_DIFFERS_FROM_PURCHASE_MAP`). Errors: `FI.PAYMENT_MAP.VERSION_CONFLICT` (409, re-read), `FI.PAYMENT_MAP.ACCOUNT_INVALID` (422 reason per field, including `FI.PAYMENT_MAP.SAME_ACCOUNT`). Screenshots: `tests/qa/FI/screenshots/6.34-*`.
 
@@ -352,13 +356,13 @@ Route `/ap/payment-settlements`. Menu: Finance → Payment write-offs. Permissio
 
 Screenshots: `tests/qa/FI/screenshots/6.15-*` (normal in three languages and both themes; line errors, posted with reductions, created, empty, server error).
 
-## Payment Write-off Create / Edit Interface (6.16, WU-FI-006c2)
+## Payment Write-off Create Interface (6.16, WU-FI-006c2)
 
 Routes `/ap/payment-settlements/new` (`AP.SETTLEMENT.CREATE`) and `/ap/payment-settlements/:id/edit` (`AP.SETTLEMENT.EDIT`). Leaving with unsaved changes asks first; a company switch returns to the list. Same layout as 6.30 (ADR-257).
 
 | Interface No. | Interface | Related REQ_F |
 |---|---|---|
-| 6.16 | Payment Write-off Create / Edit Interface | REQ_F4116.6.2 |
+| 6.16 | Payment Write-off Create Interface | REQ_F4116.6.2 |
 
 | Requirement ID | Item | Description | Purpose | Format | Valid Range | Related I/O | Author | Related REQ_F |
 |---|---|---|---|---|---|---|---|---|
