@@ -5,8 +5,8 @@
     "phase":  "P1",
     "currentModule":  "BI",
     "currentWorkUnit":  "WU-BI-001c",
-    "lastCompletedWorkUnit":  "WU-FI-OTHER-SNAPSHOT-BACKFILL",
-    "nextAction":  "第一期衝刺：按 backlog 收窄表次序 5，在 feature/fi-purchase-payment-draft 做 WU-BI-001c：財務報表（應收明細、應付明細、其他收支明細）三語亮暗頁面，呼叫 /api/v1/fi/reports/{ar-details,ap-details,other-income-expenses} 首頁／續頁與 /export（X-Company-Id 標頭；GL.OTHER_REPORT／AR.DETAIL／AP.DETAIL 的 VIEW／EXPORT 分開顯示），實作時分配 REQ_IO_A7，按 myerp-ux-review 做英文亮暗截圖 QA（第一期只修 P1／P2）。三條報表在 myerp 公司 1 真實 HTTP 已全 200（AR、AP ADR-276、其他收支 ADR-277 回填後 14 行）。第一期 §14 不新增測試；BI-FIN-021～031、FI-RPT-SQL-016～023 保持 TODO，FI_STMT_024 保持 deferred，後端全量未全綠不合併 main。",
+    "lastCompletedWorkUnit":  "WU-BI-001c",
+    "nextAction":  "第一期衝刺：按 backlog 收窄表次序 6，在 feature/fi-purchase-payment-draft 修正後端全量 4600/4608 的 7 個 SD GROUP BY 失敗（銷售匯總按幣別分組）與 deferred FI_STMT_024，令後端全量全部通過；先跑一次 tools/scripts/Test-SqlMemoryGate.ps1，DEFER 則按 §1 SKIP。修好後補 BI-SD-EXP-012 銷售匯總匯出真實 SQL 驗收，再合併 main。次序 5（WU-BI-001a／b／c、FI-AP-SCALE、FI-OTHER-SNAPSHOT-BACKFILL）已全部完成。第一期 §14 不新增測試。",
     "modules":  {
                     "SYS":  "DONE",
                     "MD":  "DONE",
@@ -429,7 +429,7 @@
                          {
                              "name":  "feature/fi-purchase-payment-draft",
                              "reason":  "第一期衝刺次序 5 的 FI 付款原子審批過帳與次序 6 的 BI/SD GROUP BY 修復已在 feature 分支；全量唯一失敗為 deferred FI_STMT_024，故尚未合併 main",
-                             "remaining":  "WU-FI-AP-SCALE 完成（ADR-276），AP 明細真實 HTTP 200；下一輪次序 5 WU-FI-OTHER-SNAPSHOT-BACKFILL，之後 WU-BI-001c。WU-PUR-009 與 WU-INV-018 仍 BLOCKED、未打 tag；FI_STMT_024 維持 deferred，後端全量未全過不合併 main。",
+                             "remaining":  "次序 5 全部完成（WU-BI-001c 財務報表頁面已交付）；下一輪次序 6 修 SD GROUP BY 7 個失敗與 FI_STMT_024，後端全量全過後合併 main。WU-PUR-009 與 WU-INV-018 仍 BLOCKED、未打 tag。",
                              "commit":  "5696007a"
                          },
                          {
@@ -443,5 +443,5 @@
                      "consecutiveRoundsWithoutIdea":  0
                  },
     "lastSuccessfulPush":  "2026-12-18T19:01:44+08:00",
-    "updatedAt":  "2026-12-18T19:01:44+08:00"
+    "updatedAt":  "2026-12-18T19:10:45+08:00"
 }

@@ -33,6 +33,12 @@ export const MAIN_MENU: readonly MenuItem[] = [
     permission: 'BI.SALES_REPORT.VIEW', testId: 'layout-menu-bi-sales-order-tracking' },
   { labelKey: 'layout.menu.inventoryReport', icon: 'account-book', route: '/bi/inventory-report',
     permission: 'BI.INVENTORY_REPORT.VIEW', testId: 'layout-menu-bi-inventory-report' },
+  { labelKey: 'layout.menu.arDetail', icon: 'account-book', route: '/bi/ar-detail',
+    permission: 'AR.DETAIL.VIEW', testId: 'layout-menu-bi-ar-detail' },
+  { labelKey: 'layout.menu.apDetail', icon: 'account-book', route: '/bi/ap-detail',
+    permission: 'AP.DETAIL.VIEW', testId: 'layout-menu-bi-ap-detail' },
+  { labelKey: 'layout.menu.otherIncomeExpense', icon: 'account-book', route: '/bi/other-income-expense',
+    permission: 'GL.OTHER_REPORT.VIEW', testId: 'layout-menu-bi-other-income-expense' },
   { labelKey: 'layout.menu.sales', icon: 'shopping-cart', testId: 'layout-menu-sal', children: [
     { labelKey: 'layout.menu.salesQuotations', route: '/sal/quotations',
       permission: 'SAL.QUOTATION.VIEW', testId: 'layout-menu-sal-quotations' },

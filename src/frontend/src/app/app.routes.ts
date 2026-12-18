@@ -95,6 +95,30 @@ export const routes: Routes = [
         loadComponent: () => import('./pages/bi/inventory-report.page').then((m) => m.InventoryReportPage),
       },
       {
+        // WU-BI-001c：應收明細（後端每頁重查 VIEW；匯出另需 EXPORT）
+        path: 'bi/ar-detail',
+        title: 'MyERP',
+        canActivate: [permissionGuard('AR.DETAIL.VIEW')],
+        data: { report: 'ar-details' },
+        loadComponent: () => import('./pages/bi/finance-report.page').then((m) => m.FinanceReportPage),
+      },
+      {
+        // WU-BI-001c：應付明細（後端每頁重查 VIEW；匯出另需 EXPORT）
+        path: 'bi/ap-detail',
+        title: 'MyERP',
+        canActivate: [permissionGuard('AP.DETAIL.VIEW')],
+        data: { report: 'ap-details' },
+        loadComponent: () => import('./pages/bi/finance-report.page').then((m) => m.FinanceReportPage),
+      },
+      {
+        // WU-BI-001c：其他收支明細（後端每頁重查 VIEW；匯出另需 EXPORT）
+        path: 'bi/other-income-expense',
+        title: 'MyERP',
+        canActivate: [permissionGuard('GL.OTHER_REPORT.VIEW')],
+        data: { report: 'other-income-expenses' },
+        loadComponent: () => import('./pages/bi/finance-report.page').then((m) => m.FinanceReportPage),
+      },
+      {
         path: 'sys',
         canActivate: [i18nScopeGuard('sys')],
         loadChildren: () => import('./modules/sys/sys.routes'),
