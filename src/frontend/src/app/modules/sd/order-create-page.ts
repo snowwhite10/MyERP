@@ -302,7 +302,9 @@ export class SalesOrderCreatePage {
     this.customerLabel.set(`${saved.customerCode} · ${saved.customerName}`);
     this.itemLabels.set(new Map(saved.lines.map((line, i) => [i, `${line.itemCode} · ${line.itemName}`])));
     this.taxLabels.set(new Map(saved.lines.map((line, i) => [i,
-      Number.isFinite(line.taxRatePercent) ? `${line.taxRatePercent}%` : `#${line.taxRateId}`])));
+      Number.isFinite(line.taxRatePercent)
+        ? `${line.taxRateCode ? `${line.taxRateCode} · ` : ''}${line.taxRatePercent}%`
+        : `#${line.taxRateId}`])));
     this.issues.set({}); this.submitted.set(false);
   }
   private savedPricing(line: SalesOrderEditableDetail['lines'][number]): LinePricing {

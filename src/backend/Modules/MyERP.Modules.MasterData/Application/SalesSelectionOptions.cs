@@ -9,6 +9,18 @@ namespace MyERP.Modules.MasterData.Application;
 
 public sealed class SalesSelectionOptions(MyErpDbContext db) : ISalesSelectionOptions
 {
+    public async Task<IReadOnlyDictionary<long, string>> TaxRateCodesAsync(IReadOnlyCollection<long> ids,
+        CancellationToken token = default)
+    {
+        RequireCompany();
+        if (ids.Count == 0) return new Dictionary<long, string>();
+        var companyId = db.CurrentCompanyId!.Value;
+        return await db.Set<TaxRate>().IgnoreQueryFilters().AsNoTracking()
+            .Where(x => x.CompanyId == companyId && ids.Contains(x.Id))
+            .Select(x => new { x.Id, Code = x.TaxCode!.Code })
+            .ToDictionaryAsync(x => x.Id, x => x.Code, token);
+    }
+
     public Task<PagedResult<SalesSelectionOption>> CustomersAsync(PagedRequest request, CancellationToken token = default) =>
         PageAsync(db.Set<Customer>().AsNoTracking().Where(x => x.IsActive && x.ReviewStatus == PartnerReviewStatus.Approved), request,
             x => new SalesSelectionOption(x.Id, x.Code, x.Name), token);

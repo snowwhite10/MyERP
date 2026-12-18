@@ -93,15 +93,15 @@ function validDate(value: string): boolean {
         <button nz-button type="button" (click)="retryDetail()" data-testid="sd-order-detail-retry">{{ 'sd.order.retry' | translate }}</button> }
       @if (detail(); as saved) { <section class="detail" data-testid="sd-order-detail">
         <header><h2>{{ saved.documentNo }}</h2><button nz-button type="button" (click)="close()">{{ 'sd.order.close' | translate }}</button></header>
-        <p><strong>{{ 'sd.order.status' | translate }}:</strong> <span data-testid="sd-order-detail-status">{{ statusKey(saved.status) | translate }}</span></p>
+        <p><strong>{{ 'sd.order.status' | translate }}{{ 'sd.order.labelSeparator' | translate }}</strong> <span data-testid="sd-order-detail-status">{{ statusKey(saved.status) | translate }}</span></p>
         @if (saved.status === 'Draft' && permissions.has('SAL.ORDER.SUBMIT')) { <erp-sales-order-submit-panel [order]="saved"
           (submitted)="onSubmitted($event)" (refreshRequested)="retryDetail()" /> }
         @if (saved.status === 'Rejected' && permissions.has('SAL.ORDER.SUBMIT')) { <p class="hint" role="status" data-testid="sd-order-rejected-hint">{{ 'sd.order.submit.rejectedHint' | translate }}</p> }
-        <p>{{ 'sd.order.customer' | translate }}: {{ saved.customerCode }} · {{ saved.customerName }}</p>
-        <p>{{ 'sd.order.date' | translate }}: {{ saved.businessDate }} · {{ 'sd.order.currency' | translate }}: {{ saved.currencyCode }}</p>
-        <p>{{ 'sd.order.amount' | translate }}: {{ amount(saved.originalGross) }} · {{ 'sd.order.version' | translate }}: {{ saved.version }}</p>
-        @if (saved.sourceQuotationId) { <p>{{ 'sd.order.sourceQuotation' | translate }}: {{ saved.sourceQuotationId }}</p> }
-        @if (saved.remark) { <p>{{ 'sd.order.remark' | translate }}: {{ saved.remark }}</p> }
+        <p>{{ 'sd.order.customer' | translate }}{{ 'sd.order.labelSeparator' | translate }} {{ saved.customerCode }} · {{ saved.customerName }}</p>
+        <p>{{ 'sd.order.date' | translate }}{{ 'sd.order.labelSeparator' | translate }} {{ saved.businessDate }} · {{ 'sd.order.currency' | translate }}{{ 'sd.order.labelSeparator' | translate }} {{ saved.currencyCode }}</p>
+        <p>{{ 'sd.order.amount' | translate }}{{ 'sd.order.labelSeparator' | translate }} {{ amount(saved.originalGross) }} · {{ 'sd.order.version' | translate }}{{ 'sd.order.labelSeparator' | translate }} {{ saved.version }}</p>
+        @if (saved.sourceQuotationId) { <p>{{ 'sd.order.sourceQuotation' | translate }}{{ 'sd.order.labelSeparator' | translate }} {{ saved.sourceQuotationId }}</p> }
+        @if (saved.remark) { <p>{{ 'sd.order.remark' | translate }}{{ 'sd.order.labelSeparator' | translate }} {{ saved.remark }}</p> }
         <h3>{{ 'sd.order.lines' | translate }}</h3>
         <div class="scroll"><table><thead><tr><th>#</th><th>{{ 'sd.order.item' | translate }}</th>
           <th>{{ 'sd.order.quantity' | translate }}</th><th>{{ 'sd.order.deliveredQuantity' | translate }}</th>

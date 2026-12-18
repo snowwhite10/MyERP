@@ -1,5 +1,7 @@
 # SD API baseline (WU-SD-000; implementation in progress)
 
+WU-SD-003c7 (2026-12-19): Authorised saved order detail and creator receipt GET include nullable `lines[].taxRateCode`, resolved by the MD-owned current-company tax-rate display contract after order scope checks. The saved `taxRateId` and `taxRatePercent` remain unchanged; no new route or migration. A missing historical code leaves `taxRateCode` null and the Edit UI shows the saved percent.
+
 WU-P0-CSV-CELL（2026-12-03T11:52:45+08:00）：`GET /api/v1/sal/orders/export` 的路由、授權、回應標頭和 CSV 契約維持既有設計；BOM／CRLF 寫入交由 Shared `CsvExportWriter`。
 
 WU-SD-005b3a (2026-11-22, ADR-166): every quotation response (list, detail, create, edit, submit, void) now returns `status` as the name (`Draft`, `Pending`, `Rejected`, `Approved`, `Voided`) instead of an integer; integers are rejected on input. The `?status=` query filter is unchanged. Development `--seed` creates number rules `SAL.QUOTATION` (SQ), `SAL.ORDER` (SO) and `SAL.DELIVERY` (DN) per company, so saves no longer fail with 422 `SYS.NUMBER_RULE.NOT_CONFIGURED` on a seeded database.

@@ -15,6 +15,7 @@ export interface SalesOrderSummary {
 export interface SalesOrderLine {
   id: number; lineNo: number; itemId: number; itemCode: string; itemName: string;
   quantity: number; taxRateId: number; deliveredQuantity: number; pendingQuantity: number;
+  taxRateCode?: string | null;
   remainingQuantity: number; unitPrice: number; discountRate: number; taxRatePercent: number;
   originalNet: number; originalTax: number; originalGross: number;
   /** ADR-160 saved provenance (converted lines copy the quotation's); absent from older mocks = Legacy. */

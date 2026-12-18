@@ -21,9 +21,11 @@ This round adds a cross-screen data-consistency test, `SD-ORDER-QA-001`. The bro
 | # | Screenshot | Checklist | Issue | Severity | Handling |
 |---|---|---|---|---|---|
 | 1 | `2.4-qa-detail-*` | D4 / A5 | The detail header and line amounts were raw numbers (`1312.5`) while the list showed `1,312.50`. Quantity and unit price had no digit grouping. | P2 | Fixed in this unit. The list and detail now use one amount format: grouping and 2–4 decimals. Quantities and prices show exact grouped digits with trailing zeros removed. Asserted by SD-ORDER-QA-001. |
-| 2 | `2.4-qa-detail-*-zh-Hans` | D2 | Chinese detail labels use a half-width colon (`保存状态: 草稿`). | P3 | Backlog WU-SD-003c7 |
-| 3 | `2.6-normal-*`, `2.6-success-*` | D3 | The Edit form shows the saved tax rate as `5%`, while Create shows `OUT · 5%` for the same rate. | P3 | Backlog WU-SD-003c7 |
-| 4 | `2.5-success-light-*`, `2.6-success-light-*` | E1 | The light-mode success banner on the order form is a greyish green. It is readable but paler than other success banners. | P3 | Backlog WU-SD-003c7 |
+| 2 | `2.4-qa-detail-*-zh-Hans` | D2 | Chinese detail labels use a half-width colon (`保存状态: 草稿`). | P3 | Fixed in WU-SD-003c7; Chinese labels now use `：`. |
+| 3 | `2.6-normal-*`, `2.6-success-*` | D3 | The Edit form shows the saved tax rate as `5%`, while Create shows `OUT · 5%` for the same rate. | P3 | Fixed in WU-SD-003c7; saved detail supplies the company-scoped tax code. |
+| 4 | `2.5-success-light-*`, `2.6-success-light-*` | E1 | The light-mode success banner on the order form is a greyish green. It is readable but paler than other success banners. | P3 | Already fixed by WU-P0-ALERT-LIGHT; WU-SD-003c7 recaptured both forms and confirmed the pale green background and green border. |
+
+WU-SD-003c7 review (2026-12-19): Existing `SD-ORDER-QA-001` passed 1/1. Refreshed and inspected `2.4-qa-detail-{light,dark}-zh-Hans`, `2.5-success-{light,dark}-en`, and `2.6-success-{light,dark}-en`; the Chinese colon, saved `OUT · 5%`, and success palette are visible. Other existing screenshots from the same run were refreshed. The modified View/Edit markup and light alert styles were reviewed against Web Interface Guidelines and `ui-conventions.md`; no new P1/P2 findings. The simulated server verifies saved order values and one POST/PUT; no real SQL browser pass was run in this first-phase unit.
 
 ### Not reviewed and why
 

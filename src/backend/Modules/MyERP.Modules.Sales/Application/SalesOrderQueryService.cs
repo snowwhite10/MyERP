@@ -1,5 +1,6 @@
 using System.Data;
 using Microsoft.EntityFrameworkCore;
+using MyERP.Modules.MasterData.Contracts;
 using MyERP.Shared.Approvals;
 using MyERP.Shared.Errors;
 using MyERP.Shared.Export;
@@ -16,7 +17,8 @@ public sealed record SalesOrderLineDetail(long Id, int LineNo, long ItemId, stri
     decimal DeliveredQuantity, decimal PendingQuantity, decimal RemainingQuantity,
     SalesLinePricingMode PricingMode = SalesLinePricingMode.Legacy, long? PricingRuleId = null,
     int? PricingRuleVersion = null, decimal? RuleUnitPrice = null, decimal? RuleDiscountCeiling = null,
-    string? OverrideReason = null, long? OverrideBy = null, DateTime? OverrideAt = null);
+    string? OverrideReason = null, long? OverrideBy = null, DateTime? OverrideAt = null,
+    string? TaxRateCode = null);
 
 public sealed record SalesOrderDetail(long Id, string DocumentNo, long CustomerId,
     string CustomerCode, string CustomerName, DateOnly BusinessDate, string CurrencyCode,
@@ -41,7 +43,7 @@ public sealed record SalesOrderSummary(long Id, string DocumentNo, long Customer
 
 /// <summary>Reads saved orders only after the exact VIEW action and its SYS data scope are applied.</summary>
 public sealed class SalesOrderQueryService(MyErpDbContext db, SalesActionAccess access,
-    SalesCompanyAccess company, IApprovalHistoryReader history)
+    SalesCompanyAccess company, IApprovalHistoryReader history, ISalesSelectionOptions selections)
 {
     public async Task<PagedResult<SalesOrderSummary>> ListAsync(SalesOrderQuery request,
         CancellationToken token = default)
@@ -161,13 +163,15 @@ public sealed class SalesOrderQueryService(MyErpDbContext db, SalesActionAccess 
             ?? throw new NotFoundException("SAL.ORDER.NOT_FOUND", "Sales order", id);
         var balances = await DeliveryBalancesAsync(db, order.Id, token);
         var detail = Map(order);
+        var taxCodes = await selections.TaxRateCodesAsync(detail.Lines.Select(x => x.TaxRateId).Distinct().ToArray(), token);
         return detail with
         {
             Lines = [.. detail.Lines.Select(line => balances.TryGetValue(line.Id, out var balance)
                 ? line with { DeliveredQuantity = balance.Delivered,
                     PendingQuantity = balance.Pending,
-                    RemainingQuantity = line.Quantity - balance.Delivered - balance.Pending }
-                : line)],
+                    RemainingQuantity = line.Quantity - balance.Delivered - balance.Pending,
+                    TaxRateCode = taxCodes.GetValueOrDefault(line.TaxRateId) }
+                : line with { TaxRateCode = taxCodes.GetValueOrDefault(line.TaxRateId) })],
             ApprovalHistory = await history.GetHistoryAsync("SAL.ORDER", order.Id, token)
         };
     }

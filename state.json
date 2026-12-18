@@ -3,10 +3,10 @@
     "project":  "MyERP",
     "status":  "IN_PROGRESS",
     "phase":  "P1",
-    "currentModule":  "FI",
-    "currentWorkUnit":  "WU-FI-SETTLE-PICKER-LABEL",
-    "lastCompletedWorkUnit":  "WU-FI-SETTLE-PICKER-LABEL",
-    "nextAction":  "第一期衝刺：按 backlog 收窄表次序（1～9 已完成）。下一輪只做 WU-SD-003c7（P3）：按 SD qa-report 核對訂單明細中文冒號、Edit 稅碼標籤與淺色成功提示，更新對應介面規格並以現有定向 E2E／亮暗截圖驗證；第一期 §14 不新增測試。deferredVerifications 的 FI-009a2、FI-006a／006a1、BI-003a1、P0-CLOCK-PRECISION 不得單獨挑驗。",
+    "currentModule":  "SD",
+    "currentWorkUnit":  "WU-SD-003c7",
+    "lastCompletedWorkUnit":  "WU-SD-003c7",
+    "nextAction":  "第一期衝刺：按 backlog 收窄表次序（1～9 已完成）。下一輪只做 WU-UI-ENTERSUBMIT（P3）：核對 MD／SYS 多文字欄位對話框按 Enter 的提交行為，沿共用表單方式修正並驗前端建置、既有定向測試與亮暗畫面；第一期 §14 不新增測試。deferredVerifications 不得單獨挑驗。",
     "modules":  {
                     "SYS":  "DONE",
                     "MD":  "DONE",
@@ -290,5 +290,5 @@
                      "consecutiveRoundsWithoutIdea":  0
                  },
     "lastSuccessfulPush":  "2026-12-19T02:43:51+08:00",
-    "updatedAt":  "2026-12-19T02:43:51+08:00"
+    "updatedAt":  "2026-12-19T04:04:17+08:00"
 }

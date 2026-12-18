@@ -33,6 +33,8 @@ Existing `SD-DEL-ED-030～035` normal, boundary, conflict, permission, state and
 
 WU-SD-003c5c order View/Create/Edit QA (2026-11-20T20:46:11+08:00): Traceability REQ_F4112.2.1/2.2/2.3 → ui-spec 4.4.1.2.4–2.6 → SD-ORDER-QA-001. Report: `docs/02-modules/SD/qa-report.md` (214 screenshots, P1 0 / P2 0 after fix, 3 P3 → WU-SD-003c7). Backend full 3666/3666 (`--max-threads 2`, SQL gate PASS 2.823/2.827/2.834 GiB); frontend 941/941; single-worker simulated E2E full 612 passed / 27 skipped (35.9 min).
 
+WU-SD-003c7 (2026-12-19): Reused SD-ORDER-QA-001 (1/1) and its light/dark screenshots to verify the saved Edit tax code, Chinese detail punctuation and previously corrected light success palette. First-phase §14 paused new tests; no existing assertion was removed or weakened. The MD tax display query has Debug build verification only; a real SQL company/soft-delete regression belongs to the second phase.
+
 | ID | Category | Scenario | Level | Requirement | Result |
 |---|---|---|---|---|---|
 | SD-ORDER-QA-001 | Normal / data consistency | Create draft (100 × 12.5, 5%) then Edit (120) against a stateful server: list row, detail header, detail line and Edit form all show the stored values (1,312.50 → 1,575.00, quantity, unit price, remark, version 1 → 2); exactly one POST and one PUT v1; en / zh-Hans light/dark success and normal screens captured without raw keys. | E | REQ_F4112.2.1, REQ_F4112.2.2, REQ_F4112.2.3 | Pass |

@@ -34,7 +34,7 @@ test('SD-ORDER-QA-001 created and edited order shows the same saved values on li
     const lines = order.lines.map(line => {
       const net = Math.round(line.quantity * line.unitPrice * 100) / 100;
       const tax = Math.round(net * 5) / 100;
-      return { ...line, itemCode: 'I-9', itemName: 'Item Nine', taxRatePercent: 5,
+      return { ...line, itemCode: 'I-9', itemName: 'Item Nine', taxRateCode: 'OUT', taxRatePercent: 5,
         deliveredQuantity: 0, pendingQuantity: 0, remainingQuantity: line.quantity,
         originalNet: net, originalTax: tax, originalGross: net + tax };
     });

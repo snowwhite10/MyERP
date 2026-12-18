@@ -179,7 +179,7 @@ public sealed class SalesOrderCreateTransactionTests(TestDatabase database)
                 new UserCompanyAuthorization(8, companyId, branchId, null, false,
                     new Dictionary<string, DataScope> { ["SAL.ORDER.VIEW"] = DataScope.Branch }));
             var company = new SalesCompanyAccess(new FixedCompany(companyId));
-            return new SalesOrderQueryService(read, new SalesActionAccess(company, auth.Object), company, EmptyHistory());
+            return new SalesOrderQueryService(read, new SalesActionAccess(company, auth.Object), company, EmptyHistory(), new SalesSelectionOptions(read));
         }
         var page1 = await Query(55).ListAsync(new SalesOrderQuery { PageSize = 1 }, Ct);
         var page2 = await Query(55).ListAsync(new SalesOrderQuery { Page = 2, PageSize = 1 }, Ct);
@@ -322,7 +322,7 @@ public sealed class SalesOrderCreateTransactionTests(TestDatabase database)
                 new UserCompanyAuthorization(userId, companyId, branchId, departmentId, false,
                     new Dictionary<string, DataScope> { ["SAL.ORDER.VIEW"] = scope }));
             var company = new SalesCompanyAccess(new FixedCompany(companyId));
-            return new SalesOrderQueryService(read, new SalesActionAccess(company, auth.Object), company, EmptyHistory());
+            return new SalesOrderQueryService(read, new SalesActionAccess(company, auth.Object), company, EmptyHistory(), new SalesSelectionOptions(read));
         }
         Assert.Single((await Query(DataScope.Branch, 8, 55, null).GetAsync(saved.Id, Ct)).Lines);
         await Assert.ThrowsAsync<MyERP.Shared.Errors.NotFoundException>(() =>
