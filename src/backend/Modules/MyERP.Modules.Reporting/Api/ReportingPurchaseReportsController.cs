@@ -36,6 +36,49 @@ public sealed class ReportingPurchaseReportsController(IPurchaseReportSource sou
     public Task<PurchaseOrderTrackingReport> PurchaseOrderTracking([FromQuery] PurchaseOrderTrackingQuery query,
         CancellationToken token) => source.ReadOrderTrackingAsync(query, token);
 
+    /// <summary>Export the viewed, saved purchase order tracking set as a complete CSV.</summary>
+    /// <remarks>Requires BI VIEW/EXPORT and PUR VIEW. Pass the first page's sourceSetToken with unchanged filters
+    /// and pageSize; page must be 1 and continuationToken absent. The entire set is checked before writing.
+    /// Limits: 10,000 rows and 500 pages. UTF-8 BOM, formula-safe cells, Accept-Language headings.</remarks>
+    [HttpGet("purchase-order-tracking/export")]
+    [RequirePermission(ReportingPermissions.PurchaseReportView)]
+    [RequirePermission(ReportingPermissions.PurchaseReportExport)]
+    [RequirePermission("PUR.REPORT.VIEW")]
+    [Produces("text/csv")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status422UnprocessableEntity)]
+    public async Task PurchaseOrderTrackingExport([FromQuery] PurchaseOrderTrackingQuery query,
+        [FromServices] ReportingExportAudit audit, CancellationToken token)
+    {
+        FrozenReportExport.ValidateRequest(query.SourceSetToken, query.ContinuationToken, query.Page);
+        PurchaseOrderTrackingReport? first = null;
+        var (_, rows) = await FrozenReportExport.CollectAsync(query.PageSize, async next =>
+        {
+            var page = await source.ReadOrderTrackingAsync(next is null ? query : query with
+                { SourceSetToken = null, ContinuationToken = next }, token);
+            first ??= page;
+            var totals = page.Totals;
+            return new FrozenExportPage<PurchaseOrderTrackingRow>(page.Page, page.TotalCount,
+                $"{page.From:yyyy-MM-dd}|{page.Through:yyyy-MM-dd}|{totals.LineCount}|{totals.OpenLineCount}|{totals.CancelledLineCount}",
+                page.SourceSetToken, page.NextToken, page.Items);
+        });
+        var language = ErpProblemDetailsFactory.ResolveLanguage(Request.Headers.AcceptLanguage);
+        await audit.RecordAsync("purchase-order-tracking", rows.Count, first!.From, first.Through, token);
+        Response.ContentType = "text/csv; charset=utf-8";
+        Response.Headers.ContentDisposition = $"attachment; filename=purchase-order-tracking-{first!.From:yyyyMMdd}-{first.Through:yyyyMMdd}.csv";
+        Response.Headers.ContentLanguage = language;
+        Response.Headers["X-Export-Row-Count"] = rows.Count.ToString(CultureInfo.InvariantCulture);
+        await using var writer = await CsvExportWriter.OpenAsync(Response.Body, token);
+        await CsvExportWriter.WriteLineAsync(writer, TrackingReportCsv.Header(false, language), token);
+        foreach (var row in rows)
+            await CsvExportWriter.WriteLineAsync(writer, TrackingReportCsv.Purchase(row, language), token);
+        await writer.FlushAsync(token);
+    }
+
     /// <summary>Purchase detail (REQ_F4117.1.2): Approved order and Posted receipt/return lines from PUR.</summary>
     /// <remarks>Both BI.PURCHASE_REPORT.VIEW and PUR.REPORT.VIEW are checked on every page. Required inclusive
     /// from/through span at most 366 days; optional positive supplierId/materialId; pageSize 1–200 and fixed sort.

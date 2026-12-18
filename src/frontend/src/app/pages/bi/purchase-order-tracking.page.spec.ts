@@ -183,7 +183,7 @@ describe('BI-POT-UI purchase order tracking page (WU-BI-002c7e1)', () => {
     const button = element.querySelector('[data-testid="bi-pot-export"]') as HTMLButtonElement;
     expect(button.disabled).toBe(true);
     expect(button.getAttribute('aria-describedby')).toBe('bi-pot-export-reason');
-    expect(text('bi-pot-export-reason')).toContain('not available yet');
+    expect(text('bi-pot-export-reason')).toContain('Export permission');
   });
 
   it('BI-POT-UI-010 Traditional Chinese labels; unknown status shown as sent; decimal text parsing', () => {

@@ -15,7 +15,7 @@ const LINES = [line(1, 'SO-2611-001', 'Approved', '100', '60', '5', '10', '55', 
 const body = (items: string[], pageNo = 1, next: string | null = null, total = items.length) =>
   `{"from":"2026-11-01","through":"2026-11-30","generatedAt":"2026-12-11T06:10:00","totalCount":${total},"page":${pageNo},`
   + `"pageSize":50,"totals":{"lineCount":${total},"openLineCount":${items.length ? 1 : 0},"cancelledLineCount":${items.length ? 1 : 0}},`
-  + `"items":[${items.join(',')}],"nextToken":${next ? `"${next}"` : 'null'}}`;
+  + `"items":[${items.join(',')}],"nextToken":${next ? `"${next}"` : 'null'},"sourceSetToken":"S1"}`;
 
 async function both(page: Page, state: string): Promise<void> {
   await page.screenshot({ path: `${SHOTS}-${state}-light-zh-Hant.png`, fullPage: true, animations: 'disabled' });
@@ -44,7 +44,7 @@ test('BI-SOT-UI-E2E-001 capture, continuation pages, kept first page, export rea
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('銷售訂單追蹤');
   await expect(page.getByTestId('bi-sot-table')).toContainText('請輸入日期範圍');
   await expect(page.getByTestId('bi-sot-export')).toBeDisabled();
-  await expect(page.getByTestId('bi-sot-export-reason')).toContainText('暫不提供匯出');
+  await expect(page.getByTestId('bi-sot-export-reason')).toContainText('請先查詢有資料');
   await both(page, 'prompt');
   await dates(page);
   await page.getByTestId('bi-sot-load').click();

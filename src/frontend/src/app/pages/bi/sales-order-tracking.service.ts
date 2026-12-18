@@ -1,7 +1,7 @@
-import { HttpClient, HttpParams } from '@angular/common/http';
+import { HttpClient, HttpParams, HttpResponse } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { map, Observable } from 'rxjs';
-import { jsonTextErrors } from '../../core/http/api-error';
+import { blobJsonErrors, jsonTextErrors } from '../../core/http/api-error';
 import { parseJsonWithDecimalText } from '../../shared/decimal-text';
 
 /** BI sales order tracking over SD's saved tracking set (REQ_F4117.2.1, WU-BI-002a5d2, WU-BI-002c3). */
@@ -28,7 +28,7 @@ export interface SalesOrderTrackingTotals { lineCount: number; openLineCount: nu
 
 export interface SalesOrderTrackingResult {
   from: string; through: string; generatedAt: string; totalCount: number; page: number; pageSize: number;
-  totals: SalesOrderTrackingTotals; items: SalesOrderTrackingRow[]; nextToken: string | null;
+  totals: SalesOrderTrackingTotals; items: SalesOrderTrackingRow[]; nextToken: string | null; sourceSetToken: string | null;
 }
 
 export interface SalesOrderTrackingCriteria {
@@ -36,14 +36,13 @@ export interface SalesOrderTrackingCriteria {
 }
 
 /**
- * Tracking has no shareable source-set token: page 1 is always a fresh capture, and a later page is read only with the
- * `nextToken` the previous page of the same set returned.
+ * Fresh reads capture a source set; the first page's sourceSetToken can reopen it for export.
  */
 export type SalesOrderTrackingCursor = { kind: 'fresh' } | { kind: 'next'; token: string; page: number };
 
 export function parseSalesOrderTrackingPage(text: string): SalesOrderTrackingResult {
   const result = parseJsonWithDecimalText<SalesOrderTrackingResult>(text, DECIMAL_KEYS);
-  return { ...result, nextToken: result.nextToken ?? null };
+  return { ...result, nextToken: result.nextToken ?? null, sourceSetToken: result.sourceSetToken ?? null };
 }
 
 @Injectable({ providedIn: 'root' })
@@ -58,5 +57,14 @@ export class SalesOrderTrackingService {
     params = params.set('pageSize', SALES_ORDER_TRACKING_PAGE_SIZE).set('page', cursor.kind === 'next' ? cursor.page : 1);
     if (cursor.kind === 'next') params = params.set('continuationToken', cursor.token);
     return this.http.get(API, { params, responseType: 'text' }).pipe(jsonTextErrors(), map(parseSalesOrderTrackingPage));
+  }
+
+  export(criteria: SalesOrderTrackingCriteria, sourceSetToken: string): Observable<HttpResponse<Blob>> {
+    let params = new HttpParams().set('from', criteria.from).set('through', criteria.through)
+      .set('pageSize', SALES_ORDER_TRACKING_PAGE_SIZE).set('page', 1).set('sourceSetToken', sourceSetToken);
+    if (criteria.customerId) params = params.set('customerId', criteria.customerId);
+    if (criteria.itemId) params = params.set('itemId', criteria.itemId);
+    if (criteria.openOnly) params = params.set('openOnly', true);
+    return this.http.get(`${API}/export`, { params, observe: 'response', responseType: 'blob' }).pipe(blobJsonErrors());
   }
 }

@@ -183,7 +183,7 @@ describe('BI-SOT-UI sales order tracking page (WU-BI-002c7e2)', () => {
     const button = element.querySelector('[data-testid="bi-sot-export"]') as HTMLButtonElement;
     expect(button.disabled).toBe(true);
     expect(button.getAttribute('aria-describedby')).toBe('bi-sot-export-reason');
-    expect(text('bi-sot-export-reason')).toContain('not available yet');
+    expect(text('bi-sot-export-reason')).toContain('Export permission');
   });
 
   it('BI-SOT-UI-010 Traditional Chinese labels; unknown status shown as sent; decimal text parsing', () => {

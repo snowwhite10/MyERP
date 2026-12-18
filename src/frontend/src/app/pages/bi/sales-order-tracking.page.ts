@@ -12,6 +12,7 @@ import { apiErrorKey, apiErrorTraceId, PERMISSION_DENIED_ERROR_KEY } from '../..
 import { LanguageService } from '../../core/i18n/language.service';
 import { displayTime } from '../../shared/date';
 import { formatDecimalText } from '../../shared/decimal-text';
+import { checkCsvExport, saveBlob } from '../../shared/export/csv-export';
 import { ErpDialogService } from '../../shared/dialogs/dialog.service';
 import { Item, ItemService } from '../../modules/md/item.service';
 import { BusinessPartner } from '../../modules/md/business-partner.service';
@@ -31,8 +32,7 @@ const STATUSES: Readonly<Record<string, string>> = { Approved: `${K}.statuses.ap
 
 /**
  * BI Sales Order Tracking (interface 4.4.1.7.5, REQ_F4117.2.1, WU-BI-002c7e2). "Run report" captures one SD saved
- * tracking set; later pages follow its `nextToken`. The set has no shareable token, so page 1 is kept from the capture
- * and Previous never makes a new capture. Export is not offered until WU-BI-002c6d. Read-only.
+ * tracking set; later pages follow its `nextToken`. Export reopens the same saved set with its sourceSetToken.
  */
 @Component({
   selector: 'erp-sales-order-tracking',
@@ -61,14 +61,15 @@ const STATUSES: Readonly<Record<string, string>> = { Approved: `${K}.statuses.ap
         </div>
         <label class="check"><input type="checkbox" name="openOnly" [(ngModel)]="openOnly" (ngModelChange)="clear()" data-testid="bi-sot-open-only" />{{ '${K}.openOnly' | translate }}</label>
         <button nz-button nzType="primary" type="button" [disabled]="loading()" (click)="load()" data-testid="bi-sot-load">{{ (loading() ? '${K}.loading' : '${K}.load') | translate }}</button>
-        <button nz-button type="button" disabled aria-describedby="bi-sot-export-reason" data-testid="bi-sot-export">{{ '${K}.export' | translate }}</button>
-        <span id="bi-sot-export-reason" class="muted" data-testid="bi-sot-export-reason">{{ '${K}.exportUnavailable' | translate }}</span>
+        <button nz-button type="button" [disabled]="!canExport() || !report()?.totalCount || !firstPage?.sourceSetToken || loading() || exporting()" aria-describedby="bi-sot-export-reason" (click)="exportCsv()" data-testid="bi-sot-export">{{ (exporting() ? '${K}.exporting' : '${K}.export') | translate }}</button>
+        @if (!canExport() || !report()?.totalCount || !firstPage?.sourceSetToken) { <span id="bi-sot-export-reason" class="muted" data-testid="bi-sot-export-reason">{{ (!canExport() ? '${K}.exportDenied' : !report()?.totalCount ? '${K}.exportEmpty' : '${K}.exportUnavailable') | translate }}</span> }
       </div>
       @if (inputKey()) { <p class="field-error" role="alert" data-testid="bi-sot-input-error">{{ inputKey()! | translate }}</p> }
       @if (failure(); as f) {
         <nz-alert nzType="error" nzShowIcon aria-live="polite" [nzMessage]="message(f)" data-testid="bi-sot-error" />
         @if (f.rerun) { <button nz-button type="button" (click)="rerun()" [disabled]="loading()" class="rerun" data-testid="bi-sot-rerun">{{ '${K}.rerun' | translate }}</button> }
       }
+      @if (notice(); as count) { <nz-alert nzType="info" nzShowIcon aria-live="polite" [nzMessage]="'${K}.exported' | translate: { count }" data-testid="bi-sot-exported" /> }
       @if (report(); as r) {
         <dl class="summary" data-testid="bi-sot-summary">
           <div><dt>{{ '${K}.period' | translate }}</dt><dd data-testid="bi-sot-period">{{ r.from }} – {{ r.through }}</dd></div>
@@ -152,6 +153,8 @@ export class SalesOrderTrackingPage {
   readonly item = signal<Picked | null>(null);
   readonly report = signal<SalesOrderTrackingResult | null>(null);
   readonly loading = signal(false);
+  readonly exporting = signal(false);
+  readonly notice = signal<number | null>(null);
   readonly inputKey = signal<string | null>(null);
   readonly failure = signal<Failure | null>(null);
   readonly rows = computed(() => this.report()?.items ?? []);
@@ -162,26 +165,30 @@ export class SalesOrderTrackingPage {
   /** Criteria of the shown set; the template reads it for the open-only empty message. */
   applied: SalesOrderTrackingCriteria | null = null;
   /** Page 1 of the captured set: it has no token, so it is kept rather than recaptured. */
-  private firstPage: SalesOrderTrackingResult | null = null;
+  firstPage: SalesOrderTrackingResult | null = null;
   /** Continuation token of each page > 1, so earlier pages reread the same saved set. */
   private pageTokens = new Map<number, string>();
   private request?: Subscription;
+  private exportRequest?: Subscription;
   private generation = 0;
+
+  canExport(): boolean { return this.permissions.has('BI.SALES_REPORT.EXPORT'); }
 
   constructor() {
     // A company or grant change invalidates the saved set binding; never keep showing it.
     effect(() => {
       this.company.current();
       for (const code of SALES_ORDER_TRACKING_VIEW_PERMISSIONS) this.permissions.has(code);
+      this.permissions.has('BI.SALES_REPORT.EXPORT');
       untracked(() => { this.customer.set(null); this.item.set(null); this.clear(); });
     });
   }
 
   /** Criteria changed: the shown report no longer matches them. */
   clear(): void {
-    this.generation++; this.request?.unsubscribe(); this.loading.set(false);
+    this.generation++; this.request?.unsubscribe(); this.exportRequest?.unsubscribe(); this.loading.set(false);
     this.report.set(null); this.applied = null; this.firstPage = null; this.pageTokens.clear();
-    this.failure.set(null); this.inputKey.set(null);
+    this.failure.set(null); this.inputKey.set(null); this.exporting.set(false); this.notice.set(null);
   }
 
   pickCustomer(): void {
@@ -241,6 +248,28 @@ export class SalesOrderTrackingPage {
     if (token) this.fetch({ kind: 'next', token, page });
   }
 
+  exportCsv(): void {
+    const shown = this.report();
+    const sourceSetToken = this.firstPage?.sourceSetToken;
+    if (!shown?.totalCount || !this.applied || !sourceSetToken || !this.canExport() || this.exporting()) return;
+    const generation = this.generation;
+    const criteria = this.applied;
+    this.exporting.set(true); this.notice.set(null); this.failure.set(null);
+    this.exportRequest = this.api.export(criteria, sourceSetToken).subscribe({
+      next: response => void checkCsvExport(response).then(outcome => {
+        if (generation !== this.generation) return;
+        this.exporting.set(false);
+        if (outcome.kind !== 'saved' || outcome.count !== shown.totalCount) {
+          this.failure.set({ key: `${K}.exportInvalid`, trace: null, rerun: false }); return;
+        }
+        saveBlob(outcome.blob, `sales-order-tracking-${criteria.from.replaceAll('-', '')}-${criteria.through.replaceAll('-', '')}.csv`);
+        this.notice.set(outcome.count);
+      }),
+      error: (error: unknown) => { if (generation !== this.generation) return;
+        this.exporting.set(false); this.fail(error); },
+    });
+  }
+
   amount(value: string): string { return formatDecimalText(value, this.language.current()); }
 
   /** A line saved without a gross amount shows a dash rather than a fabricated zero. */
@@ -286,12 +315,16 @@ export class SalesOrderTrackingPage {
   private fail(error: unknown): void {
     const trace = apiErrorTraceId(error);
     if (!(error instanceof HttpErrorResponse)) { this.failure.set({ key: apiErrorKey(error, []), trace, rerun: false }); return; }
+    const code = (error.error as { errorCode?: unknown } | null)?.errorCode;
     // An expired set or a rejected token must not leave an older page looking current.
     if (error.status === 409 || error.status === 400) { this.report.set(null); this.firstPage = null; this.pageTokens.clear(); }
     switch (error.status) {
       case 409: this.failure.set({ key: `${K}.expired`, trace, rerun: true }); return;
       case 400: this.failure.set({ key: `${K}.stale`, trace, rerun: true }); return;
       case 403: this.failure.set({ key: PERMISSION_DENIED_ERROR_KEY, trace, rerun: false }); return;
+      case 422: this.failure.set({ key: code === 'BI.REPORT.EXPORT_TOO_LARGE' ? 'layout.salesReport.tooLarge'
+        : code === 'BI.REPORT.SOURCE_INCONSISTENT' ? 'layout.salesReport.inconsistent'
+          : 'layout.salesReport.incomplete', trace, rerun: code === 'BI.REPORT.SOURCE_INCONSISTENT' }); return;
       default: this.failure.set({ key: apiErrorKey(error, []), trace, rerun: false });
     }
   }

@@ -665,7 +665,7 @@ Scenario categories (myerp-test-scenarios): normal, boundary, conflict, partial,
 | BI-POT-UI-006 | Conflict | 409 `PUR.REPORT.MANIFEST_EXPIRED` on a continuation hides the old page; "Run again" captures fresh with the same criteria. | U,E | DONE |
 | BI-POT-UI-007 | Error | 400 rejected token → stale + rerun; 403 denied, no rerun; 500 shows trace ID. | U | DONE |
 | BI-POT-UI-008 | Permission | Route guard needs `BI.PURCHASE_REPORT.VIEW` and `PUR.REPORT.VIEW`; menu entry needs BI VIEW (company/grant change clears the report via the same effect as c7a). | U | DONE |
-| BI-POT-UI-009 | File | Export not offered (order-tracking export is WU-BI-002c6d): button disabled with a visible reason, no request. | U,E | DONE |
+| BI-POT-UI-009 | File | Before a report is loaded, export is disabled with a visible empty-data reason; without BI EXPORT it is disabled with a permission reason. The same-set export contract is BI-TRACK-EXP-001～008. | U,E | DONE (existing UI gate; export scenarios TODO) |
 | BI-POT-UI-010 | State | zh-Hant / zh-Hans / en labels; unknown status shown as sent; cancelled rows de-emphasised; light/dark screenshots. | U,E | DONE |
 | BI-POT-UI-011 | State | Not applicable: read-only report has no draft/approve/post actions. | - | N/A |
 | BI-POT-UI-012 | Relation | Not applicable: no write, nothing is referenced or deleted; deleted MD references covered by 001. | - | N/A |
@@ -687,10 +687,27 @@ Scenario categories (myerp-test-scenarios): normal, boundary, conflict, partial,
 | BI-SOT-UI-006 | Conflict | 409 `SAL.REPORT.MANIFEST_EXPIRED` on a continuation hides the old page; "Run again" captures fresh with the same criteria. | U,E | DONE |
 | BI-SOT-UI-007 | Error | 400 rejected token → stale + rerun; 403 denied, no rerun; 500 shows trace ID. | U | DONE |
 | BI-SOT-UI-008 | Permission | Route guard needs `BI.SALES_REPORT.VIEW` and `SAL.REPORT.VIEW`; menu entry needs BI VIEW; company/grant change clears the report. | U | DONE |
-| BI-SOT-UI-009 | File | Export not offered (WU-BI-002c6d): disabled with visible reason, no request. | U,E | DONE |
+| BI-SOT-UI-009 | File | Before a report is loaded, export is disabled with a visible empty-data reason; without BI EXPORT it is disabled with a permission reason. The same-set export contract is BI-TRACK-EXP-001～008. | U,E | DONE (existing UI gate; export scenarios TODO) |
 | BI-SOT-UI-010 | State | zh-Hant / zh-Hans / en; unknown status shown as sent; cancelled rows de-emphasised; light/dark screenshots. | U,E | DONE |
 | BI-SOT-UI-011 | State | Not applicable: read-only report has no draft/approve/post actions. | - | N/A |
 | BI-SOT-UI-012 | Relation | Not applicable: no write; deleted MD references covered by 001. | - | N/A |
 | BI-SOT-UI-013 | Real data | Real-API Playwright (screen ↔ saved SD rows) runs with the BI real-API E2E (BI-SD-UI-016, BI-POT-UI-013); owner/facade data asserted by WU-BI-002a5d2 and WU-BI-002c3 real SQL/HTTP. | E | TODO |
 
 Traceability: REQ_F4117.2.1 → REQ_IO_A7.5.1–7 → BI-SOT-UI-001～013.
+
+## WU-BI-002c6d Tracking frozen CSV (ADR-281)
+
+First-phase §14 pauses new automated tests. The existing view/continuation and CSV helpers remain regression gates. The following new cases are deferred to the second phase; no PASS is claimed from build alone. Both owner routes and both BI routes must be covered.
+
+| ID | Category | Scenario and acceptance | Level | Status |
+|---|---|---|---|---|
+| BI-TRACK-EXP-001 | Normal | Page 1 returns a first-page sourceSetToken; a later Posted movement does not alter the exported old set. CSV rows, saved totals and UI row count agree. | I,E | TODO |
+| BI-TRACK-EXP-002 | Boundary | Empty and one-page sets still have a token; UI disables empty export with a reason; 10,000 rows and 500 pages are accepted, the next row/page is 422 before bytes. Date span 366 days including leap day is accepted; 367 and malformed dates are 400. | U,I,E | TODO |
+| BI-TRACK-EXP-003 | Duplicate/conflict | Repeating one export returns the same rows; mismatched actor/filter/pageSize or both source and continuation tokens returns 400. Expired or corrupt owner manifest returns 409. Changed totals, row count, page sequence or set token returns 422 without a file. | U,I | TODO |
+| BI-TRACK-EXP-004 | Partial result | Export is atomic: partial page failure, all failed and zero-row cases never report a successful download. Partial success/skip does not apply because this read-only export does not mutate individual rows. | U,E | TODO |
+| BI-TRACK-EXP-005 | Permission | Missing BI VIEW, BI EXPORT or owner VIEW is 403; anonymous 401. Cross-company or out-of-scope token cannot reveal rows, and each page rechecks current SYS scope. | I,E | TODO |
+| BI-TRACK-EXP-006 | State/relation | Only Approved/Cancelled order lines appear; Draft/Pending/Rejected are excluded by owner. Soft-deleted historical MD references use saved identity; no business row is modified. Deletion/stop actions are not applicable to a read-only export. | I | TODO |
+| BI-TRACK-EXP-007 | Error | UI names 400, 409, 422 size/inconsistency, 500 with trace ID, network timeout and permission loss; failure has no success notice or downloaded file. | U,E | TODO |
+| BI-TRACK-EXP-008 | File | Three languages have distinct headings; dates ISO, exact decimal text and formula-safe codes/names; UTF-8 BOM, row-count header and actual CSV rows agree, including quoted commas/newlines. Upload format, excess columns and invalid input encoding are not applicable: no upload endpoint. | U,I,E | TODO |
+
+Traceability: REQ_F4117.1.5 / REQ_F4117.2.5 → BR-BI-040 → BI-TRACK-EXP-001～008. E2E must assert both the notice/file rows and the saved owner data, with no business mutations.

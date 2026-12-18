@@ -37,18 +37,27 @@ public sealed class PurchaseOrderTrackingReportService(MyErpDbContext db, Requis
         var binding = new OperationalReportBinding(companyId, PurchaseReportActorDigest.Compute(actor),
             OperationalReportKind.PurchaseOrderTracking, from, through, query.SupplierId, query.MaterialId,
             query.OpenOnly, query.PageSize);
-        if (query.ContinuationToken is not null)
+        if (query.ContinuationToken is not null && query.SourceSetToken is not null)
+            throw new RequestValidationException("sourceSetToken", "Use either a saved source set or a continuation.");
+        if (query.SourceSetToken is not null && query.Page != 1)
+            throw new RequestValidationException("page", "A saved source set starts at page 1.");
+        if (query.ContinuationToken is not null || query.SourceSetToken is not null)
         {
-            var checkedToken = OperationalReportCursor.Validate(query.ContinuationToken, binding, cursorKey.Key,
+            var savedToken = query.SourceSetToken ?? query.ContinuationToken!;
+            var checkedToken = OperationalReportCursor.Validate(savedToken, binding, cursorKey.Key,
                 clock.Now, DateTimeOffset.MaxValue);
             if (checkedToken.Status != OperationalCursorStatus.Ok || checkedToken.Position is not { } position
                 || position.CutoffSequence != position.ManifestId ||
+                query.SourceSetToken is not null && position.PageNumber != 2 ||
                 query.Page != 1 && query.Page != position.PageNumber)
-                throw new RequestValidationException("continuationToken", "The report continuation is invalid or its filters changed.");
+                throw new RequestValidationException(query.SourceSetToken is null ? "continuationToken" : "sourceSetToken",
+                    "The report token is invalid or its filters changed.");
             var savedManifest = await manifests.LoadAsync(binding, position.ManifestId, clock.Now, token)
                 ?? throw new ConflictException("PUR.REPORT.MANIFEST_EXPIRED", "The saved report has expired. Start a new report.");
-            return Report(savedManifest, position.PageNumber, from, through,
-                NextToken(binding, position.ManifestId, position.PageNumber, savedManifest.Count), query.PageSize);
+            var pageNumber = query.SourceSetToken is null ? position.PageNumber : 1;
+            return Report(savedManifest, pageNumber, from, through,
+                NextToken(binding, position.ManifestId, pageNumber, savedManifest.Count), query.PageSize,
+                SourceToken(binding, position.ManifestId));
         }
 
         var orders = ApplyScope(db.Set<PurchaseOrderSource>().AsNoTracking(), scope)
@@ -89,21 +98,27 @@ public sealed class PurchaseOrderTrackingReportService(MyErpDbContext db, Requis
         }).ToArray();
         var manifest = PurchaseTrackingManifest.Create(rows);
         long manifestId = 0;
-        if (query.Page == 1 && manifest.Count > query.PageSize)
+        if (query.Page == 1)
             manifestId = await manifests.SaveAsync(binding, manifest, actor.UserId, clock.Now,
                 clock.Now.AddMinutes(10), token);
         await tx.CommitAsync(token);
         return Report(manifest, query.Page, from, through,
-            manifestId == 0 ? null : NextToken(binding, manifestId, 1, manifest.Count), query.PageSize);
+            manifestId == 0 ? null : NextToken(binding, manifestId, 1, manifest.Count), query.PageSize,
+            manifestId == 0 ? null : SourceToken(binding, manifestId));
     }
 
     private PurchaseOrderTrackingReport Report(PurchaseTrackingManifest manifest, int page, DateOnly from,
-        DateOnly through, string? nextToken, int pageSize)
+        DateOnly through, string? nextToken, int pageSize, string? sourceSetToken)
     {
         var slice = manifest.Page(page, pageSize);
         return new PurchaseOrderTrackingReport(from, through, clock.LocalNow, slice.TotalCount, page,
-            pageSize, slice.Totals, slice.Items, nextToken);
+            pageSize, slice.Totals, slice.Items, nextToken, sourceSetToken);
     }
+
+    private string SourceToken(OperationalReportBinding binding, long manifestId) =>
+        OperationalReportCursor.Issue(binding,
+            new OperationalReportPosition(manifestId, manifestId, 2), cursorKey.Key).Token
+        ?? throw new InvalidOperationException("Could not sign the purchase report source set.");
 
     private string? NextToken(OperationalReportBinding binding, long manifestId, int page, int count)
     {

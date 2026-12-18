@@ -3,10 +3,10 @@
     "project":  "MyERP",
     "status":  "IN_PROGRESS",
     "phase":  "P1",
-    "currentModule":  "MD/SYS",
-    "currentWorkUnit":  "WU-UI-ENTERSUBMIT",
-    "lastCompletedWorkUnit":  "WU-UI-ENTERSUBMIT",
-    "nextAction":  "第一期衝刺：按 backlog 收窄表次序（1～9 已完成）。下一輪只做 WU-BI-002c6d（P3）：決定採購／銷售訂單追蹤匯出的凍結集合與 continuation 契約，先寫 ADR 再實作；第一期 §14 不新增測試。deferredVerifications 不得單獨挑驗。",
+    "currentModule":  "BI",
+    "currentWorkUnit":  "WU-BI-002c6d",
+    "lastCompletedWorkUnit":  "WU-BI-002c6d",
+    "nextAction":  "第一期衝刺：按 backlog 收窄表次序（1～9 已完成）。下一輪只做 WU-SD-ORDER-FORM-LAYOUT-P3（P3）：修 2.5 銷售訂單建立表單折扣欄對齊、提示字級和過寬保存鈕；按第一期 §14 建置、既有定向驗證與英文亮暗畫面審查，不新增測試。deferredVerifications 不得單獨挑驗。",
     "modules":  {
                     "SYS":  "DONE",
                     "MD":  "DONE",
@@ -26,7 +26,7 @@
                 },
     "idCounters":  {
                        "REQ_DS43":  248,
-                       "ADR":  280,
+                       "ADR":  281,
                        "nextSrsModuleNo":  17
                    },
     "workUnitAttempts":  {
@@ -123,6 +123,7 @@
                              "WU-BI-002c6a":  0,
                              "WU-BI-002c6b":  0,
                              "WU-BI-002c6c":  0,
+                             "WU-BI-002c6d":  0,
                              "WU-BI-002c7e1":  0,
                              "WU-BI-002c7e2":  0,
                              "WU-BI-001a14":  0,
@@ -290,5 +291,5 @@
                      "consecutiveRoundsWithoutIdea":  0
                  },
     "lastSuccessfulPush":  "2026-12-19T04:14:27+08:00",
-    "updatedAt":  "2026-12-19T04:14:27+08:00"
+    "updatedAt":  "2026-12-19T04:33:34+08:00"
 }

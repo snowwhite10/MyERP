@@ -51,18 +51,26 @@ public sealed class SalesOrderTrackingReportService(MyErpDbContext db, SalesComp
         var binding = new OperationalReportBinding(companyId, SalesReportActorDigest.Compute(actor),
             OperationalReportKind.SalesOrderTracking, query.From!.Value, query.Through!.Value,
             query.CustomerId, query.ItemId, query.OpenOnly, query.PageSize);
-        if (query.ContinuationToken is not null)
+        if (query.ContinuationToken is not null && query.SourceSetToken is not null)
+            throw new RequestValidationException("sourceSetToken", "Use either a saved source set or a continuation.");
+        if (query.SourceSetToken is not null && query.Page != 1)
+            throw new RequestValidationException("page", "A saved source set starts at page 1.");
+        if (query.ContinuationToken is not null || query.SourceSetToken is not null)
         {
-            var checkedToken = OperationalReportCursor.Validate(query.ContinuationToken, binding, cursorKey.Key,
+            var savedToken = query.SourceSetToken ?? query.ContinuationToken!;
+            var checkedToken = OperationalReportCursor.Validate(savedToken, binding, cursorKey.Key,
                 clock.Now, DateTimeOffset.MaxValue);
             if (checkedToken.Status != OperationalCursorStatus.Ok || checkedToken.Position is not { } position
                 || position.CutoffSequence != position.ManifestId ||
+                query.SourceSetToken is not null && position.PageNumber != 2 ||
                 query.Page != 1 && query.Page != position.PageNumber)
-                throw new RequestValidationException("continuationToken", "The report continuation is invalid or its filters changed.");
+                throw new RequestValidationException(query.SourceSetToken is null ? "continuationToken" : "sourceSetToken",
+                    "The report token is invalid or its filters changed.");
             var saved = await manifests.LoadAsync(binding, position.ManifestId, clock.Now, token)
                 ?? throw new ConflictException("SAL.REPORT.MANIFEST_EXPIRED", "The saved report has expired. Start a new report.");
-            return Report(saved, position.PageNumber, query, NextToken(binding, position.ManifestId,
-                position.PageNumber, saved.Count));
+            var pageNumber = query.SourceSetToken is null ? position.PageNumber : 1;
+            return Report(saved, pageNumber, query, NextToken(binding, position.ManifestId,
+                pageNumber, saved.Count), SourceToken(binding, position.ManifestId));
         }
         IQueryable<SalesOrder> orders = db.Set<SalesOrder>().AsNoTracking()
             .Where(x => x.CompanyId == companyId && (x.Status == SalesOrderStatus.Approved ||
@@ -129,21 +137,27 @@ public sealed class SalesOrderTrackingReportService(MyErpDbContext db, SalesComp
             x.OriginalGross)).ToArray();
         var manifest = SalesTrackingManifest.Create(rows);
         long manifestId = 0;
-        if (query.Page == 1 && manifest.Count > query.PageSize)
+        if (query.Page == 1)
             manifestId = await manifests.SaveAsync(binding, manifest, actor.UserId, clock.Now,
                 clock.Now.AddMinutes(10), token);
         await tx.CommitAsync(token);
         return Report(manifest, query.Page, query,
-            manifestId == 0 ? null : NextToken(binding, manifestId, query.Page, manifest.Count));
+            manifestId == 0 ? null : NextToken(binding, manifestId, query.Page, manifest.Count),
+            manifestId == 0 ? null : SourceToken(binding, manifestId));
     }
 
     private SalesOrderTrackingReport Report(SalesTrackingManifest manifest, int page,
-        SalesOrderTrackingQuery query, string? nextToken)
+        SalesOrderTrackingQuery query, string? nextToken, string? sourceSetToken)
     {
         var slice = manifest.Page(page, query.PageSize);
         return new SalesOrderTrackingReport(query.From!.Value, query.Through!.Value, clock.LocalNow,
-            slice.TotalCount, page, query.PageSize, slice.Totals, slice.Items, nextToken);
+            slice.TotalCount, page, query.PageSize, slice.Totals, slice.Items, nextToken, sourceSetToken);
     }
+
+    private string SourceToken(OperationalReportBinding binding, long manifestId) =>
+        OperationalReportCursor.Issue(binding,
+            new OperationalReportPosition(manifestId, manifestId, 2), cursorKey.Key).Token
+        ?? throw new InvalidOperationException("Could not sign the sales report source set.");
 
     private string? NextToken(OperationalReportBinding binding, long manifestId, int page, int count)
     {

@@ -1,6 +1,7 @@
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using MyERP.Modules.Reporting.Contracts;
+using MyERP.Modules.Reporting.Application;
 using MyERP.Shared.Infrastructure.Modules;
 using MyERP.Shared.Security;
 
@@ -11,8 +12,11 @@ public sealed class ReportingModule : IErpModule
 {
     public string Code => ReportingModuleContracts.ModuleCode;
 
-    public void AddServices(IServiceCollection services, IConfiguration configuration) =>
+    public void AddServices(IServiceCollection services, IConfiguration configuration)
+    {
         services.AddSingleton<IPermissionDefinitionProvider, ReportingPermissions>();
+        services.AddScoped<ReportingExportAudit>();
+    }
 }
 
 public sealed class ReportingPermissions : IPermissionDefinitionProvider
