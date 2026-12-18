@@ -30,6 +30,8 @@ public sealed class SalesModule : IErpModule
         services.AddScoped<MyERP.Modules.Finance.Contracts.IFinanceSalesInvoiceSource, SalesInvoiceSource>();
         // WU-SD-008a4 (ADR-189): SD answers FI's return-source port with the billed portions of sal_return.
         services.AddScoped<MyERP.Modules.Finance.Contracts.IFinanceSalesReturnSource, SalesReturnSource>();
+        // WU-FI-SETTLE-BANNER (ADR-279): invoice numbers for FI settlement lines (display only).
+        services.AddScoped<MyERP.Modules.Finance.Contracts.IFinanceSalesInvoiceNumberSource, SalesInvoiceNumberSource>();
         services.AddScoped<SalesPriceRuleService>();
         services.AddScoped<SalesPriceQuoteService>();
         services.AddScoped<SalesPriceRuleLabels>();

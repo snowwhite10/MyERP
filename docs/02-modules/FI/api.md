@@ -393,7 +393,7 @@ Implements the settlement half of the WU-FI-005d plan. Approve and reject are SY
 | Method | Route | Permission | Contract |
 |---|---|---|---|
 | GET | `/api/v1/ar/collection-settlements` | `AR.SETTLEMENT.VIEW` | `PagedResult<CollectionSettlementSummary>` `{id, documentNo, customerId, businessDate, currency, receiptId, receiptDocumentNo, totalAmount, lineCount, status, version, customerCode, customerName}`; filters `customerId`, `receiptId`, `status`, `from`, `to`, `keyword` (document number); sort `businessDate` (default `-businessDate`), `documentNo`, `totalAmount`. |
-| GET | `/api/v1/ar/collection-settlements/{id}` | `AR.SETTLEMENT.VIEW` | `CollectionSettlementDocumentDetail` incl. receipt number and current unapplied amount, audit fields, lines `{lineNo, receivableId, amount, receivableOpenAmount}`. |
+| GET | `/api/v1/ar/collection-settlements/{id}` | `AR.SETTLEMENT.VIEW` | `CollectionSettlementDocumentDetail` incl. receipt number and current unapplied amount, audit fields, lines `{lineNo, receivableId, amount, receivableOpenAmount, sourceDocumentNo}` (`sourceDocumentNo` = SD invoice number via the FI-owned `IFinanceSalesInvoiceNumberSource`, null when unknown) and `journalId` (GL journal once Posted, else null; ADR-279). |
 | POST | `/api/v1/ar/collection-settlements` | `AR.SETTLEMENT.CREATE` | Body `{receiptId, businessDate, lines:[{receivableId, amount}], remark}` → 201 + Location, Draft. Customer comes from the receipt; total is the line sum. |
 | PUT | `/api/v1/ar/collection-settlements/{id}` | `AR.SETTLEMENT.EDIT` | Same body plus `version`; Draft/Rejected only, lines replaced, Rejected returns to Draft. |
 | DELETE | `/api/v1/ar/collection-settlements/{id}?version=` | `AR.SETTLEMENT.DELETE` | 204; soft delete Draft/Rejected. |

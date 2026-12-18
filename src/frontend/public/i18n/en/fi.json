@@ -464,6 +464,7 @@
     "linesCaption": "Allocation lines",
     "lineNo": "Line",
     "receivable": "Receivable",
+    "journal": "GL journal",
     "lineAmount": "Amount applied",
     "openNow": "Open now",
     "openNowHint": "Open now is the receivable's current open amount. It can change before posting; posting checks it again.",
@@ -539,6 +540,9 @@
       "updated": "Settlement {{no}} was saved as a draft: {{amount}} {{currency}} on {{count}} line(s). Nothing is applied until it is submitted, approved and posted.",
       "submitted": "Settlement {{no}} was submitted and is waiting for approval. No receivable has been reduced yet.",
       "posted": "Settlement {{no}} was approved and posted: {{amount}} {{currency}} applied to {{count}} receivable(s). Collection {{receipt}} has {{unapplied}} {{currency}} unapplied left.",
+      "postedLater": "Settlement {{no}} has now been approved and posted (journal #{{journal}}): {{amount}} {{currency}} applied. Collection {{receipt}} has {{unapplied}} {{currency}} unapplied left.",
+      "postedLaterNoJournal": "Settlement {{no}} has now been approved and posted: {{amount}} {{currency}} applied. Collection {{receipt}} has {{unapplied}} {{currency}} unapplied left.",
+      "rejectedLater": "Settlement {{no}} was rejected: nothing was applied. Edit it and submit again, or delete it.",
       "withdrawn": "Settlement {{no}} was withdrawn and is a draft again.",
       "deleted": "Settlement {{no}} was deleted."
     }

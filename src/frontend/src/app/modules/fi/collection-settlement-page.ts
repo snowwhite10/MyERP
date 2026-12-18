@@ -16,7 +16,8 @@ import { formatDecimalText } from '../../shared/decimal-text';
 import { ErpDialogService } from '../../shared/dialogs/dialog.service';
 import { DocumentStatus, StatusTag } from '../../shared/status-tag/status-tag';
 import {
-  COLLECTION_SETTLEMENT_STATUSES, CollectionSettlementDetail, CollectionSettlementService, CollectionSettlementStatus,
+  COLLECTION_SETTLEMENT_STATUSES, CollectionSettlementDetail, CollectionSettlementLine, CollectionSettlementService,
+  CollectionSettlementStatus,
   CollectionSettlementSummary, SettlementLineError, settlementLineErrors, settlementLineReasonKey,
 } from './collection-settlement.service';
 
@@ -119,6 +120,7 @@ const TAG_STATUS: Record<CollectionSettlementStatus, DocumentStatus> = {
             <dt>{{ 'fi.collectionSettlement.businessDate' | translate }}</dt><dd>{{ d.businessDate }}</dd>
             <dt>{{ 'fi.collectionSettlement.receipt' | translate }}</dt><dd class="ref">{{ d.receiptDocumentNo ?? '#' + d.receiptId }}</dd>
             <dt>{{ 'fi.collectionSettlement.receiptUnapplied' | translate }}</dt><dd data-testid="fi-settle-detail-unapplied">{{ d.receiptUnappliedAmount !== null ? money(d.receiptUnappliedAmount) + ' ' + d.currency : ('fi.collectionSettlement.receiptNotPosted' | translate) }}</dd>
+            @if (d.journalId) { <dt>{{ 'fi.collectionSettlement.journal' | translate }}</dt><dd data-testid="fi-settle-detail-journal">#{{ d.journalId }}</dd> }
             <dt>{{ 'fi.collectionSettlement.totalAmount' | translate }}</dt><dd data-testid="fi-settle-detail-total">{{ money(d.totalAmount) }} {{ d.currency }}</dd>
             <dt>{{ 'fi.collectionSettlement.remark' | translate }}</dt><dd class="ref">{{ d.remark || '—' }}</dd>
             <dt>{{ 'fi.collectionSettlement.lastChanged' | translate }}</dt><dd>{{ time(d.updatedAt ?? d.createdAt) }}</dd>
@@ -135,7 +137,7 @@ const TAG_STATUS: Record<CollectionSettlementStatus, DocumentStatus> = {
               <tbody>@for (line of d.lines; track line.lineNo) {
                 <tr [attr.data-testid]="'fi-settle-line-' + line.lineNo">
                   <td class="count">{{ line.lineNo }}</td>
-                  <td>#{{ line.receivableId }}</td>
+                  <td class="ref" [attr.data-testid]="'fi-settle-line-receivable-' + line.lineNo">{{ receivableLabel(line) }}</td>
                   <td class="num" [attr.data-testid]="'fi-settle-line-amount-' + line.lineNo">{{ money(line.amount) }}</td>
                   <td class="num" [attr.data-testid]="'fi-settle-line-open-' + line.lineNo">{{ money(line.receivableOpenAmount) }}</td>
                 </tr>
@@ -166,6 +168,11 @@ export class CollectionSettlementPage {
   keyword = ''; status = ''; from = ''; to = '';
   private sort = '';
   private generation = 0;
+  /**
+   * The settlement this page last submitted that went to Pending (WU-FI-SETTLE-BANNER). Its "waiting for approval" notice
+   * is replaced as soon as a later list or detail read shows SYS has decided it, so the banner never contradicts the row.
+   */
+  private awaiting: { id: number; no: string; receipt: string } | null = null;
 
   constructor() {
     // The form returns here with what it saved (a Draft: nothing applied yet); shown once, cleared by a company switch.
@@ -176,7 +183,7 @@ export class CollectionSettlementPage {
         currency: saved.currency, count: String(saved.count) } } : null;
     effect(() => {
       this.company.current();
-      untracked(() => { this.detail.set(null); this.notice.set(arrival); arrival = null; this.reset(); });
+      untracked(() => { this.detail.set(null); this.awaiting = null; this.notice.set(arrival); arrival = null; this.reset(); });
     });
   }
 
@@ -185,6 +192,8 @@ export class CollectionSettlementPage {
   stateHint(status: CollectionSettlementStatus): string { return `fi.collectionSettlement.stateHint.${status.toLowerCase()}`; }
   lineReason(reason: string): string { return settlementLineReasonKey(reason); }
   partyLabel(code: string | null, name: string | null, id: number): string { return code ? `${code} · ${name ?? ''}` : `#${id}`; }
+  /** Invoice number from SD when known; the internal receivable ID only as a fallback (ADR-279). */
+  receivableLabel(line: CollectionSettlementLine): string { return line.sourceDocumentNo || `#${line.receivableId}`; }
   money(value: string): string { return formatDecimalText(value, 'en-US'); }
   time(value: string | null): string { return displayTime(value); }
 
@@ -205,22 +214,58 @@ export class CollectionSettlementPage {
     const current = ++this.generation; this.loading.set(true); this.clearError(); this.listFailed.set(false);
     this.api.list({ page: this.page(), pageSize: this.pageSize(), keyword: this.keyword, status: this.status, from: this.from,
       to: this.to, sort: this.sort }).subscribe({
-      next: result => { if (current !== this.generation) return; this.rows.set(result.items); this.total.set(result.totalCount); this.loading.set(false); },
+      next: result => {
+        if (current !== this.generation) return;
+        this.rows.set(result.items); this.total.set(result.totalCount); this.loading.set(false);
+        const watched = this.awaiting && result.items.find(r => r.id === this.awaiting!.id);
+        if (watched && watched.status !== 'Pending') this.settleAwaiting(watched.id, watched.status);
+      },
       error: e => { if (current !== this.generation) return; this.fail(e); this.listFailed.set(true); this.rows.set([]); this.total.set(0); this.loading.set(false); },
     });
   }
   view(row: CollectionSettlementSummary): void {
     const current = this.generation;
-    this.api.get(row.id).subscribe({ next: d => { if (current === this.generation) this.detail.set(d); },
+    this.api.get(row.id).subscribe({ next: d => {
+        if (current !== this.generation) return;
+        this.detail.set(d);
+        if (this.awaiting?.id === d.id && d.status !== 'Pending') this.settleAwaiting(d.id, d.status, d);
+      },
       error: e => { this.load(); this.fail(e); } });
   }
   submit(row: CollectionSettlementSummary): void {
-    this.act(row, this.api.submit(row.id, row.version), (result): Notice => result.status === 'Posted' && result.posting
-      ? { type: 'success', key: 'fi.collectionSettlement.notice.posted', params: { no: result.documentNo,
-        amount: this.money(result.posting.totalAmount), currency: result.posting.baseCurrency || row.currency,
-        count: String(result.posting.allocations.length), receipt: row.receiptDocumentNo ?? `#${row.receiptId}`,
-        unapplied: this.money(result.posting.receiptUnappliedAmount) } }
-      : { type: 'success', key: 'fi.collectionSettlement.notice.submitted', params: { no: result.documentNo } });
+    const receipt = row.receiptDocumentNo ?? `#${row.receiptId}`;
+    this.act(row, this.api.submit(row.id, row.version), (result): Notice => {
+      this.awaiting = result.status === 'Pending' ? { id: result.id, no: result.documentNo, receipt } : null;
+      return result.status === 'Posted' && result.posting
+        ? { type: 'success', key: 'fi.collectionSettlement.notice.posted', params: { no: result.documentNo,
+          amount: this.money(result.posting.totalAmount), currency: result.posting.baseCurrency || row.currency,
+          count: String(result.posting.allocations.length), receipt,
+          unapplied: this.money(result.posting.receiptUnappliedAmount), journal: String(result.posting.journalId) } }
+        : { type: 'info', key: 'fi.collectionSettlement.notice.submitted', params: { no: result.documentNo } };
+    });
+  }
+
+  /**
+   * A later read shows the awaited settlement left Pending: replace the "waiting for approval" notice with what actually
+   * happened. Posted re-reads the detail (unless given) for the journal and the collection's remaining unapplied amount.
+   */
+  private settleAwaiting(id: number, status: CollectionSettlementStatus, detail?: CollectionSettlementDetail): void {
+    const awaited = this.awaiting;
+    if (!awaited || awaited.id !== id) return;
+    this.awaiting = null;
+    const params = { no: awaited.no, receipt: awaited.receipt };
+    if (status === 'Rejected') { this.notice.set({ type: 'warning', key: 'fi.collectionSettlement.notice.rejectedLater', params }); return; }
+    if (status === 'Draft') { this.notice.set({ type: 'info', key: 'fi.collectionSettlement.notice.withdrawn', params }); return; }
+    if (status !== 'Posted') { this.notice.set(null); return; }
+    const show = (d: CollectionSettlementDetail): void => this.notice.set({ type: 'success',
+      key: d.journalId ? 'fi.collectionSettlement.notice.postedLater' : 'fi.collectionSettlement.notice.postedLaterNoJournal',
+      params: { ...params, journal: String(d.journalId ?? ''), amount: this.money(d.totalAmount), currency: d.currency,
+        unapplied: d.receiptUnappliedAmount !== null ? this.money(d.receiptUnappliedAmount) : '0' } });
+    if (detail) { show(detail); return; }
+    const current = this.generation;
+    // The pending notice must not stay: drop it at once and fill in the posting details when the detail read returns.
+    this.notice.set(null);
+    this.api.get(id).subscribe({ next: d => { if (current === this.generation && !this.notice()) show(d); }, error: () => undefined });
   }
   withdraw(row: CollectionSettlementSummary): void {
     this.act(row, this.api.withdraw(row.id, row.version),
@@ -238,7 +283,7 @@ export class CollectionSettlementPage {
 
   private act<T>(row: CollectionSettlementSummary, request: Observable<T>, notice: (result: T) => Notice): void {
     if (this.busy()) return;
-    this.busy.set(true); this.notice.set(null); this.clearError();
+    this.busy.set(true); this.notice.set(null); this.clearError(); this.awaiting = null;
     const current = this.generation;
     request.subscribe({
       next: result => {
