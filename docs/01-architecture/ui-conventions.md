@@ -131,7 +131,7 @@ src/frontend/src/app/
 - 對話框一律經 `ErpDialogService`（`shared/dialogs/dialog.service.ts`，不直接用 NzModalService／popconfirm）：
   - 確認框 `confirm({ titleKey, contentKey?, params?, okKey?, danger? })` → `Observable<boolean>`；刪除用 `okKey: 'common.action.delete'`、`danger: true`、內容 `common.confirm.irreversible`；
   - 提示框 `alert('info' | 'success' | 'warning' | 'error', { titleKey, contentKey?, params? })`；成功提示 `success(key, params)`（3 秒）；
-  - 選擇視窗 `select({ titleKey, columns, load, rowKey, multiple?, selected? })` → `Observable<T[] | null>`；`load` 傳 `*.api.ts` 的查詢方法。
+  - 選擇視窗 `select({ titleKey, columns, load, rowKey, multiple?, selected? })` → `Observable<T[] | null>`；`load` 傳 `*.api.ts` 的查詢方法。搜尋欄固定 `name="erp-select-keyword"`、`autocomplete="off"`、`spellcheck="false"`；`searchPlaceholderKey`（及預設 `common.select.searchPlaceholder`）的譯文是提示示例，結尾加省略號「…」（WU-INV-SELECT-ATTR）。
   - E2E 以 `erp-message-ok`／`erp-message-cancel`、`erp-select-row-{key}`／`erp-select-confirm` 操作；元件單元測試提供 `{ provide: ANIMATION_MODULE_TYPE, useValue: 'NoopAnimations' }` 與 `provideNzIcons(APP_ICONS)`（ADR-024）。
 
 ## 8. 權限

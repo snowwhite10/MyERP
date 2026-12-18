@@ -64,7 +64,8 @@ export interface SelectDialogOptions<T> {
       <h2 class="erp-select__title" data-testid="erp-select-title">{{ options.titleKey | translate: options.titleParams }}</h2>
       @if (options.descriptionKey) { <p class="erp-select__description" data-testid="erp-select-description">{{ options.descriptionKey | translate }}</p> }
       <div class="erp-select__search">
-        <input nz-input type="search" data-testid="erp-select-keyword" [attr.aria-label]="searchKey | translate"
+        <input nz-input type="search" name="erp-select-keyword" autocomplete="off" spellcheck="false"
+          data-testid="erp-select-keyword" [attr.aria-label]="searchKey | translate"
           [placeholder]="searchKey | translate" [ngModel]="keyword()" (ngModelChange)="keyword.set($event)"
           (keyup.enter)="search()" />
         <button nz-button type="button" data-testid="erp-select-search" (click)="search()">

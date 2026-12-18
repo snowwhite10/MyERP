@@ -50,7 +50,7 @@
   "select": {
     "select": "選取",
     "selectedCount": "已選 {{count}} 筆",
-    "searchPlaceholder": "輸入代碼或名稱搜尋",
+    "searchPlaceholder": "輸入代碼或名稱搜尋…",
     "empty": "目前沒有可選項目。",
     "noResults": "找不到符合搜尋的項目，請改用其他代碼或名稱。",
     "loadFailed": "無法載入選項，請重新搜尋。"

@@ -50,7 +50,7 @@
   "select": {
     "select": "Select",
     "selectedCount": "{{count}} selected",
-    "searchPlaceholder": "Search by code or name",
+    "searchPlaceholder": "Search by code or name…",
     "empty": "No selectable options are available.",
     "noResults": "No options match this search. Try another code or name.",
     "loadFailed": "Options could not be loaded. Try searching again."
