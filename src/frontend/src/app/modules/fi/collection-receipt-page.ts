@@ -59,7 +59,7 @@ const TAG_STATUS: Record<CollectionReceiptStatus, DocumentStatus> = {
       <div class="live" role="status" aria-live="polite">@if (notice(); as message) { <nz-alert [nzType]="message.type" nzShowIcon nzCloseable
         data-testid="fi-receipt-notice" [attr.data-type]="message.type" [nzMessage]="message.key | translate: message.params" (nzOnClose)="notice.set(null)" /> }</div>
       @if (error()) { <erp-api-error-display data-testid="fi-receipt-error" [messageKey]="error()!" [traceId]="traceId()" /> }
-      <nz-table #table [nzData]="rows()" [nzLoading]="loading()" [nzFrontPagination]="false" [nzTotal]="total()"
+      <div class="table-scroll" data-testid="fi-receipt-table-scroll"><nz-table #table [nzData]="rows()" [nzLoading]="loading()" [nzFrontPagination]="false" [nzTotal]="total()"
         [nzPageIndex]="page()" [nzPageSize]="pageSize()" [nzShowSizeChanger]="true" (nzQueryParams)="onQuery($event)"
         [nzNoResult]="(listFailed() ? 'fi.collectionReceipt.loadFailed' : filtered() ? 'fi.collectionReceipt.searchEmpty' : 'fi.collectionReceipt.empty') | translate"
         data-testid="fi-receipt-table">
@@ -100,7 +100,7 @@ const TAG_STATUS: Record<CollectionReceiptStatus, DocumentStatus> = {
             </td>
           </tr>
         }</tbody>
-      </nz-table>
+      </nz-table></div>
       @if (detail(); as d) {
         <section class="detail" data-testid="fi-receipt-detail" [attr.aria-label]="d.documentNo">
           <header><h2>{{ d.documentNo }} <erp-status-tag [status]="tagStatus(d.status)" [labelKey]="statusLabel(d.status)" testId="fi-receipt-detail-status" /></h2>
@@ -120,7 +120,7 @@ const TAG_STATUS: Record<CollectionReceiptStatus, DocumentStatus> = {
         </section>
       }
     </section>`,
-  styles: `:host{display:block;min-width:0}.live{display:contents}.receipts{display:grid;gap:16px;color:var(--erp-color-text);min-width:0}header{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}h1,h2{margin:0}h1{font-size:20px}h2{font-size:16px;display:flex;gap:8px;align-items:center}.hint,.muted,.state-hint{margin:0;color:var(--erp-color-text-secondary)}.filters{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.filters input[type=search]{max-width:260px}.filters label{display:flex;gap:4px;align-items:center}.filters select,.filters input[type=date]{background-color:var(--erp-color-bg-container);color:var(--erp-color-text);border:1px solid var(--erp-color-border);border-radius:4px}.field-error{margin:0;color:var(--erp-color-error-text)}.num{text-align:right;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;min-width:96px}.ref{overflow-wrap:anywhere}.ref-col,td.ref{min-width:10em;overflow-wrap:break-word}.date{white-space:nowrap}.actions{min-width:120px}.actions a,.actions button{padding:0 4px}.doc-link{padding:0}.detail{display:grid;gap:12px;padding:16px;border:1px solid var(--erp-color-border);border-radius:8px;background:var(--erp-color-bg-container)}.detail dl{display:grid;grid-template-columns:minmax(120px,180px) 1fr;gap:8px;margin:0}.detail dt{font-weight:600}.detail dd{margin:0;min-width:0}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--erp-color-primary);outline-offset:2px}@media (max-width:600px){.detail dl{grid-template-columns:1fr}}`,
+  styles: `:host{display:block;min-width:0}.live{display:contents}.receipts{display:grid;gap:16px;color:var(--erp-color-text);min-width:0}header{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}h1,h2{margin:0}h1{font-size:20px}h2{font-size:16px;display:flex;gap:8px;align-items:center}.hint,.muted,.state-hint{margin:0;color:var(--erp-color-text-secondary)}.filters{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.filters input[type=search]{max-width:260px}.filters label{display:flex;gap:4px;align-items:center}.filters select,.filters input[type=date]{background-color:var(--erp-color-bg-container);color:var(--erp-color-text);border:1px solid var(--erp-color-border);border-radius:4px}.field-error{margin:0;color:var(--erp-color-error-text)}.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;min-width:96px}.table-scroll{min-width:0;overflow-x:auto;overscroll-behavior-inline:contain}.table-scroll ::ng-deep .ant-table-pagination.ant-pagination{position:sticky;left:0;width:fit-content;max-width:100%;justify-content:flex-start}.ref{overflow-wrap:anywhere}.ref-col,td.ref{min-width:10em;overflow-wrap:break-word}.date{white-space:nowrap}.actions{min-width:120px}.actions a,.actions button{padding:0 4px}.doc-link{padding:0}.detail{display:grid;gap:12px;padding:16px;border:1px solid var(--erp-color-border);border-radius:8px;background:var(--erp-color-bg-container)}.detail dl{display:grid;grid-template-columns:minmax(120px,180px) 1fr;gap:8px;margin:0}.detail dt{font-weight:600}.detail dd{margin:0;min-width:0}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--erp-color-primary);outline-offset:2px}@media (max-width:600px){.detail dl{grid-template-columns:1fr}}`,
 })
 export class CollectionReceiptPage {
   private readonly api = inject(CollectionReceiptService);
