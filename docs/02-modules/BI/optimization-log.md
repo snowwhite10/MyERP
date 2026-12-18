@@ -505,3 +505,9 @@ The web interface review found no new P1/P2 issue in the reviewed states. The da
 | Finding | Cause | Change | Effect |
 |---|---|---|---|
 | UX P3 (c7a–c7e2, statements): an empty result showed the same sentence above the table (`role="status"`) and inside it (`nzNoResult`). | The status paragraph was added for screen readers but was also visible. | New global `.erp-sr-only` in `styles.scss`; the seven status paragraphs (7.1, 7.2, 7.5, 7.6, 7.14, 7.20/7.21, 7.23 and the finance detail page) use it. Text, test ids and keys unchanged. | One visible message in the table; screen readers still get the status. ng build OK, BI unit 82/82, BI mock E2E 29/29; 18 empty-state screenshots re-shot and checked light/dark, others restored. No new tests (phase 1 §14). |
+
+## WU-BI-TRACK-NOWRAP tracking numeric headers wrap (2026-12-19T05:16:37+08:00)
+
+| Finding | Cause | Change | Effect |
+|---|---|---|---|
+| UX P3 (c7e1): on 7.1 / 7.5 the "訂單行含稅金額" / "订单行含税金额" header and some quantity headers broke onto two lines in Chinese. | Numeric columns had no `white-space` rule, so the auto table layout squeezed headers even though the table already scrolls horizontally (`nzScroll x 1400px`). | `.number` on both tracking pages adds `white-space: nowrap` (headers and cells). CSS only. | zh-Hant light / zh-Hans dark / en dark page-1 screenshots re-shot and viewed: every header on one line, amounts unbroken. Existing tracking E2E 4/4. |

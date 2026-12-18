@@ -120,7 +120,7 @@ const STATUSES: Readonly<Record<string, string>> = { Approved: `${K}.statuses.ap
     .summary div { display: grid; gap: 2px; align-content: start; }
     dt { color: var(--erp-color-text-secondary); }
     dd { margin: 0; overflow-wrap: anywhere; }
-    .number { font-variant-numeric: tabular-nums; text-align: end; }
+    .number { font-variant-numeric: tabular-nums; text-align: end; white-space: nowrap; }
     td.open { font-weight: 600; }
     .nowrap { white-space: nowrap; }
     tr.cancelled td { color: var(--erp-color-text-secondary); }
