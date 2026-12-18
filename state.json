@@ -430,7 +430,7 @@
                              "name":  "feature/fi-purchase-payment-draft",
                              "reason":  "第一期衝刺次序 5 的 FI 付款原子審批過帳與次序 6 的 BI/SD GROUP BY 修復已在 feature 分支；全量唯一失敗為 deferred FI_STMT_024，故尚未合併 main",
                              "remaining":  "次序 5 全部完成（WU-BI-001c 財務報表頁面已交付）；下一輪次序 6 修 SD GROUP BY 7 個失敗與 FI_STMT_024，後端全量全過後合併 main。WU-PUR-009 與 WU-INV-018 仍 BLOCKED、未打 tag。",
-                             "commit":  "5696007a"
+                             "commit":  "15d95590"
                          },
                          {
                              "name":  "feature/p0-e2e-menu-click",
@@ -442,6 +442,6 @@
                      "rounds":  0,
                      "consecutiveRoundsWithoutIdea":  0
                  },
-    "lastSuccessfulPush":  "2026-12-18T19:01:44+08:00",
-    "updatedAt":  "2026-12-18T19:10:45+08:00"
+    "lastSuccessfulPush":  "2026-12-18T19:12:01+08:00",
+    "updatedAt":  "2026-12-18T19:12:01+08:00"
 }
