@@ -1,5 +1,7 @@
 # 進度總覽
 
+- 2026-12-19T01:08:55+08:00 WU-FI-SETTLE-BANNER 完成（P2，已合併 main，ADR-279）：收款核銷 6.29（截圖檔名 6.26-real-*）送審待審後經 SYS 最終審批過帳，頁面原本仍顯示「已送審，等待審批」。現在頁面記住待審單據，下一次列表或明細讀到已過帳／駁回／撤回時即替換提示；過帳提示列出傳票、核銷金額與收款餘額，待審提示改為 info。FI 擁有、SD 實作的 `IFinanceSalesInvoiceNumberSource`（只限當前公司，FI 不讀 sal_ 表）提供發票單號：明細行顯示 SI 單號（無單號才顯示 #id），已過帳明細顯示總帳傳票。三語 i18n 新增 journal、postedLater、postedLaterNoJournal、rejectedLater；更新 FI api.md 與 ui-spec 6.29.5／6.29.6。驗證：後端 Debug 0 警告／錯誤；ng build 成功；SQL 守衛 PASS（10.260／10.178／10.179 GiB）；真實 API finance-collection 10/10，重拍 6.26-real-settlement-posted 並目視（提示「已核准並過帳（傳票 #161）」、明細 SI2026120007）；合併前全量後端 4959/4959、前端 1716/1716、模擬 E2E 840 通過／80 略過，被重寫的既有截圖已還原。Web Interface Guidelines 審查無 P1／P2。第一期不新增測試：測試列 WU-FI-SETTLE-BANNER-T（P2），選擇框／付款核銷發票標籤列 WU-FI-SETTLE-PICKER-LABEL（P3）。下一步結清 WU-FI-005c3b2 與 WU-SYS-AUTH-ISOLATION 的狀態記錄。
+
 - 2026-12-19T00:13:43+08:00 WU-DOC-FIX-UISPEC 覆核完成：backlog 所列 9 項 DocGen Error（FI 6.34 缺介面、6.9 範圍式 REQ_F、6.16／7.20／7.21 名稱衝突）已於 WU-DOC-P1-SRS 一併修正；最新 main 隔離 DocGen 0 Error／627 Warning（含無連線 SCHEMA_NOT_CHECKED），未改來源與產品碼，改 DONE。下一項 P2 `WU-FI-SETTLE-BANNER`。
 
 - 2026-12-19T00:10:37+08:00 WU-P0-E2E-FLAKE-MENU 重試解除 BLOCKED（按第 1 節回頭重試）：根因早於第 3 次診斷以 trace 證實（Locator 自動捲動長表單後漏點選單項目），修正在 `feature/p0-e2e-menu-click`；原合併阻因（後端 OtherReceipt／SalesReturn SQL 逾時）已於 12-18 查明為 INV 高量種子頁鎖死鎖並修正，後端全量 4959/4959、前端單元 1716/1716（同一產品碼，本修正只改 E2E fixture）。分支併入最新 main（只解 SYS optimization-log 追加衝突），模擬 E2E 全量 4 workers 840 通過／80 略過／0 失敗（22.2 分鐘），被重寫的既有截圖已還原；合併 main、刪除本機與遠端分支。未改產品碼、未新增或放寬測試。BLOCKED 清單清空。

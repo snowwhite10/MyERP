@@ -4,9 +4,9 @@
     "status":  "IN_PROGRESS",
     "phase":  "P1",
     "currentModule":  "FI",
-    "currentWorkUnit":  "WU-DOC-FIX-UISPEC",
-    "lastCompletedWorkUnit":  "WU-DOC-FIX-UISPEC",
-    "nextAction":  "第一期衝刺：收窄表次序 1–9、緩衝項 WU-P0-015／016、WU-DOC-FIX-UISPEC（2026-12-19T00:13 覆核：9 項已於 WU-DOC-P1-SRS 修正，最新 main 隔離 DocGen 0 Error）均已完成，BLOCKED 清單為空。下一項：backlog P2 `WU-FI-SETTLE-BANNER`（第 1199 行）——收款核銷 6.26 送審經 SYS 最終審批變已過帳後，頁面仍顯示「已送審，等待審批；尚未減少任何應收」綠色提示：送審回應後重讀單據狀態，已過帳時改顯示過帳結果（傳票號）；核銷明細應收欄改顯示發票單號而非內部 ID（#15）。修後更新 FI ui-spec 6.26 與截圖，前端 ng build 成功。",
+    "currentWorkUnit":  "WU-FI-SETTLE-BANNER",
+    "lastCompletedWorkUnit":  "WU-FI-SETTLE-BANNER",
+    "nextAction":  "第一期衝刺：按 backlog 收窄表次序——表內次序 1–9、緩衝項與 WU-FI-SETTLE-BANNER（2026-12-19T01:08 已合併 main，ADR-279）均已完成，BLOCKED 清單為空。下一項：結清收窄表殘留的 P1 IN_PROGRESS 記錄——(1) `WU-FI-005c3b2`（backlog 第 316 行）：FI-COLL-REAL-005 已於 2026-12-19 真實 API finance-collection 10/10 通過（SD 發票→AR→SYS 最終審批同時減少應收與收款未核銷，畫面與 SQL 一致），核對 deferredVerifications 中 005c3b2 項後移除並改 DONE；(2) `WU-SYS-AUTH-ISOLATION`（第 131 行）：結清條件「BI／SD GROUP BY 修復與全量回歸」已滿足（後端全量 4959/4959），核對後改 DONE。只改文件與狀態，不需重跑測試。之後再按 backlog 選下一個 P1／P2。",
     "modules":  {
                     "SYS":  "DONE",
                     "MD":  "DONE",
@@ -410,5 +410,5 @@
                      "consecutiveRoundsWithoutIdea":  0
                  },
     "lastSuccessfulPush":  "2026-12-19T00:14:27+08:00",
-    "updatedAt":  "2026-12-19T00:13:43+08:00"
+    "updatedAt":  "2026-12-19T01:08:55+08:00"
 }
