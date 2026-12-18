@@ -197,6 +197,8 @@ MyERP 介面次序固定 4.4.1.5.15 建立、5.16 查看、5.17 編輯。路由 
 | REQ_IO_A5.17.3 | Quantity / Tracking (Input) | Revise quantity and matching lot or serial list. | Correct moved units. | Decimal(19,6) / text | Tracking total equals quantity at submit | REQ_IO_A5.17.2 | Developer | REQ_F4115.6.3 |
 | REQ_IO_A5.17.4 | Save Revision (Button) | Replace draft lines with version check. | Persist correction. | Button | EDIT | REQ_IO_A5.17.1 | Developer | REQ_F4115.6.3 |
 
+WU-INV-FORM-REMOVE-P3：5.15／5.17 轉倉與 5.22 期初明細的移除按鈕加 `remove-line` 類別，取消內距與省略號截斷，`×` 在 40px 欄內完整顯示（與 5.5／5.7 其他出庫一致）。
+
 WU-INV-006a 無新介面；006b 完成 4.4.1.5.1 Inventory View Interface。API 回應使用 MD ID 及過帳時代碼快照，頁面按權限顯示結存／異動分頁。
 
 WU-INV-018 的 5.1 QA：無篩選零資料與套用篩選無結果使用不同空狀態；500 顯示可回報的 traceId 並清除舊表格，重試會清除錯誤；日期倒置顯示原因且不送查詢。未選倉庫時停用儲位選擇並說明原因。畫面僅唯讀，沒有成功、部分成功或略過提示。

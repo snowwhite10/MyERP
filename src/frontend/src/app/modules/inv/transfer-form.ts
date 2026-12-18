@@ -37,7 +37,7 @@ const blankLine = (): TransferLineDraft => ({ itemId: null, sourceWarehouseId: n
           <button nz-button type="button" [attr.title]="label(warehouses(), line.destinationWarehouseId)" [attr.aria-label]="'inv.transfer.destinationWarehouse' | translate" (click)="chooseDestinationWarehouse(line)">{{ label(warehouses(), line.destinationWarehouseId) }}</button>
           <button nz-button type="button" [disabled]="!line.destinationWarehouseId" [attr.title]="line.destinationWarehouseId ? label(locations(), line.destinationLocationId) : ('inv.selection.chooseWarehouseFirst' | translate)" [attr.aria-label]="'inv.transfer.destinationLocation' | translate" (click)="chooseDestinationLocation(line)">{{ label(locations(), line.destinationLocationId) }}</button>
           <input nz-input type="text" inputmode="decimal" [(ngModel)]="line.quantity" [attr.aria-label]="'inv.transfer.quantity' | translate" />
-          <button nz-button type="button" [attr.aria-label]="'inv.transfer.removeLine' | translate" (click)="removeLine(index)">×</button>
+          <button nz-button class="remove-line" type="button" [attr.aria-label]="'inv.transfer.removeLine' | translate" (click)="removeLine(index)">×</button>
           @if (line.sourceWarehouseId && sameKey(line)) { <p class="warn">{{ 'inv.transfer.sameKey' | translate }}</p> }
           @if (mode(line) !== 'None') { <erp-tracking-input class="tracking" [mode]="mode(line)" [quantity]="line.quantity"
             [rows]="line.tracking ?? []" [incoming]="false" (rowsChange)="line.tracking = $event" /> }
@@ -48,7 +48,7 @@ const blankLine = (): TransferLineDraft => ({ itemId: null, sourceWarehouseId: n
         <button nz-button nzType="primary" type="button" data-testid="inv-transfer-save" [disabled]="saving()" (click)="save()">{{ 'inv.transfer.save' | translate }}</button></div>
     </section>
   `,
-  styles: `.transfer-form{display:grid;gap:16px;color:var(--erp-color-text)}header,.head,.actions{display:flex;gap:16px;align-items:center;flex-wrap:wrap}header{justify-content:space-between}h1{margin:0;font-size:20px}h2{font-size:16px}.head label{display:grid;gap:4px}.line,.line-head{display:grid;grid-template-columns:2fr 2fr 2fr 2fr 2fr 1fr 40px;gap:8px;align-items:center}.line button,.line input{min-width:0;width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tracking,.warn{grid-column:1/-1}.warn{color:var(--erp-color-error-text);margin:0}.hint{color:var(--erp-color-text-secondary);margin:0}@media(max-width:1100px){.line,.line-head{grid-template-columns:repeat(2,minmax(0,1fr))}}`,
+  styles: `.transfer-form{display:grid;gap:16px;color:var(--erp-color-text)}header,.head,.actions{display:flex;gap:16px;align-items:center;flex-wrap:wrap}header{justify-content:space-between}h1{margin:0;font-size:20px}h2{font-size:16px}.head label{display:grid;gap:4px}.line,.line-head{display:grid;grid-template-columns:2fr 2fr 2fr 2fr 2fr 1fr 40px;gap:8px;align-items:center}.line button,.line input{min-width:0;width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.line .remove-line{padding:0;overflow:visible}.tracking,.warn{grid-column:1/-1}.warn{color:var(--erp-color-error-text);margin:0}.hint{color:var(--erp-color-text-secondary);margin:0}@media(max-width:1100px){.line,.line-head{grid-template-columns:repeat(2,minmax(0,1fr))}}`,
 })
 export class TransferForm {
   private readonly route = inject(ActivatedRoute); private readonly router = inject(Router);

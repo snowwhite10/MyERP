@@ -1,5 +1,6 @@
 # 進度總覽
 
+- 2026-12-19T01:53:57+08:00 WU-INV-FORM-REMOVE-P3 完成（P3）：轉倉建立／編輯（5.15／5.17）與期初批次（5.22）明細移除按鈕加 remove-line 類別（padding:0、overflow:visible，對照其他出庫），× 不再顯示為「×…」。ui-spec 補說明。前端建置成功，既有轉倉／期初 E2E 9/9，重拍 5.15／5.17／5.22 英文亮暗圖並目視確認；補測試記 WU-INV-FORM-REMOVE-P3-T（第二期）。下一項：WU-MD-CATEGORY-READONLY-COLUMN。
 - 2026-12-19T01:50:00+08:00 WU-INV-REC-FORM-ATTR 完成（P3）：其他入庫建立／編輯（5.2／5.4）日期與備註輸入加 name（businessDate、remark）與 autocomplete=off；明細數量、單價加 name（quantity-<列序>、unitCost-<列序>）、autocomplete=off、spellcheck=false。ui-spec 補規則。前端建置成功，既有 other-receipt E2E 9/9；補測試記 WU-INV-REC-FORM-ATTR-T（第二期）。下一項：WU-INV-FORM-REMOVE-P3。
 - 2026-12-19T01:46:16+08:00 WU-INV-ISS-FORM-ATTR 完成（P3）：其他出庫建立／編輯（5.5／5.7）日期與備註輸入加 name（businessDate、remark）與 autocomplete=off；明細數量、估算單價加 name（quantity-<列序>、unitCost-<列序>）、autocomplete=off、spellcheck=false。ui-spec 補規則。前端建置成功，既有 other-issue E2E 6/6；補測試記 WU-INV-ISS-FORM-ATTR-T（第二期）。下一項：WU-INV-REC-FORM-ATTR。
 - 2026-12-19T01:42:48+08:00 WU-INV-SELECT-ATTR 完成（P3）：共用選擇視窗 erp-select-dialog 搜尋欄加 name="erp-select-keyword"、autocomplete=off、spellcheck=false；預設 common.select.searchPlaceholder 與各模組選擇框提示（PUR 採購單／請購來源搜尋、SD 批號／序號關鍵字）三語結尾補省略號。ui-conventions 補規則。前端建置成功，shared-ui 21/21、i18n-keys 38/38；補測試記 WU-INV-SELECT-ATTR-T（第二期）。下一項：WU-INV-ISS-FORM-ATTR。

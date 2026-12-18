@@ -40,7 +40,7 @@ const blankLine = (): OpeningLineDraft => ({ itemId: null, warehouseId: null, lo
           <button nz-button type="button" [disabled]="!line.warehouseId" [attr.title]="line.warehouseId ? label(locations(), line.locationId) : ('inv.selection.chooseWarehouseFirst' | translate)" [attr.aria-label]="'inv.opening.location' | translate" (click)="chooseLocation(line)">{{ label(locations(), line.locationId) }}</button>
           <input nz-input type="text" inputmode="decimal" [(ngModel)]="line.quantity" (ngModelChange)="changed()" [attr.aria-label]="'inv.opening.quantity' | translate" />
           <input nz-input type="text" inputmode="decimal" [(ngModel)]="line.unitCost" (ngModelChange)="changed()" [attr.aria-label]="'inv.opening.unitCost' | translate" />
-          <button nz-button type="button" [attr.aria-label]="'inv.opening.removeLine' | translate" (click)="removeLine(index)">×</button>
+          <button nz-button class="remove-line" type="button" [attr.aria-label]="'inv.opening.removeLine' | translate" (click)="removeLine(index)">×</button>
           @if (mode(line) !== 'None') { <erp-tracking-input class="tracking" [mode]="mode(line)" [quantity]="line.quantity"
             [rows]="line.tracking ?? []" (rowsChange)="line.tracking = $event; changed()" /> }
           @if (lineErrors(index).length) { <ul class="line-errors" [attr.data-testid]="'inv-opening-line-errors-' + index">
@@ -52,7 +52,7 @@ const blankLine = (): OpeningLineDraft => ({ itemId: null, warehouseId: null, lo
         <button nz-button nzType="primary" type="button" data-testid="inv-opening-submit" [disabled]="busy() || !canSubmit()" (click)="submit()">{{ 'inv.opening.submit' | translate }}</button></div>
     </section>
   `,
-  styles: `.opening-form{display:grid;gap:16px;color:var(--erp-color-text)}header,.head,.actions{display:flex;gap:16px;align-items:center;flex-wrap:wrap}header{justify-content:space-between}h1{margin:0;font-size:20px}h2{font-size:16px}.hint{margin:0;color:var(--erp-color-text-secondary)}.head label{display:grid;gap:4px}.line,.line-head{display:grid;grid-template-columns:2fr 2fr 2fr 1fr 1fr 40px;gap:8px;align-items:center}.line button,.line input{min-width:0;width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tracking{grid-column:1/-1}.line.has-error{outline:1px solid var(--erp-color-error-text);outline-offset:4px}.line-errors{grid-column:1/-1;margin:0;padding-left:20px;color:var(--erp-color-error-text)}@media(max-width:900px){.line,.line-head{grid-template-columns:repeat(2,minmax(0,1fr))}}`,
+  styles: `.opening-form{display:grid;gap:16px;color:var(--erp-color-text)}header,.head,.actions{display:flex;gap:16px;align-items:center;flex-wrap:wrap}header{justify-content:space-between}h1{margin:0;font-size:20px}h2{font-size:16px}.hint{margin:0;color:var(--erp-color-text-secondary)}.head label{display:grid;gap:4px}.line,.line-head{display:grid;grid-template-columns:2fr 2fr 2fr 1fr 1fr 40px;gap:8px;align-items:center}.line button,.line input{min-width:0;width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.line .remove-line{padding:0;overflow:visible}.tracking{grid-column:1/-1}.line.has-error{outline:1px solid var(--erp-color-error-text);outline-offset:4px}.line-errors{grid-column:1/-1;margin:0;padding-left:20px;color:var(--erp-color-error-text)}@media(max-width:900px){.line,.line-head{grid-template-columns:repeat(2,minmax(0,1fr))}}`,
 })
 export class OpeningStockForm {
   private readonly router = inject(Router);
