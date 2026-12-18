@@ -4,9 +4,9 @@
     "status":  "IN_PROGRESS",
     "phase":  "P1",
     "currentModule":  "FI",
-    "currentWorkUnit":  "WU-FI-SETTLE-BANNER",
-    "lastCompletedWorkUnit":  "WU-FI-SETTLE-BANNER",
-    "nextAction":  "第一期衝刺：按 backlog 收窄表次序——表內次序 1–9、緩衝項與 WU-FI-SETTLE-BANNER（2026-12-19T01:08 已合併 main，ADR-279）均已完成，BLOCKED 清單為空。下一項：結清收窄表殘留的 P1 IN_PROGRESS 記錄——(1) `WU-FI-005c3b2`（backlog 第 316 行）：FI-COLL-REAL-005 已於 2026-12-19 真實 API finance-collection 10/10 通過（SD 發票→AR→SYS 最終審批同時減少應收與收款未核銷，畫面與 SQL 一致），核對 deferredVerifications 中 005c3b2 項後移除並改 DONE；(2) `WU-SYS-AUTH-ISOLATION`（第 131 行）：結清條件「BI／SD GROUP BY 修復與全量回歸」已滿足（後端全量 4959/4959），核對後改 DONE。只改文件與狀態，不需重跑測試。之後再按 backlog 選下一個 P1／P2。",
+    "currentWorkUnit":  "WU-FI-005c3b2",
+    "lastCompletedWorkUnit":  "WU-FI-005c3b2",
+    "nextAction":  "第一期收窄表殘留 P1 IN_PROGRESS 已結清（2026-12-19T01:10 WU-FI-005c3b2、WU-SYS-AUTH-ISOLATION 改 DONE，005c3b2 已移出 deferredVerifications）。下一項：按 backlog 選下一個 P1／P2——先查 backlog 其餘 P1 IN_PROGRESS（如 WU-SYS-NUMSEQ-LOCK 為 P2「後端全量延後」，後端全量 4959/4959 已於 2026-12-18 通過，可核對後結清），再按優先級選 TODO 項。",
     "modules":  {
                     "SYS":  "DONE",
                     "MD":  "DONE",
@@ -334,18 +334,6 @@
                                       "deferredAt":  "2026-12-01T10:22:04+08:00"
                                   },
                                   {
-                                      "workUnit":  "WU-FI-005c3b2",
-                                      "reason":  "2026-11-27 唯一記憶體守衛 DEFER：1.944／1.891／1.881 GiB，低於 2.5 GiB。FI-COLL-REAL-005 已寫並通過定向 TypeScript 編譯；真實 API／SQL 和畫面截圖未執行。",
-                                      "commands":  [
-                                                       "\u0026 ./tools/scripts/Invoke-RealApiE2E.ps1 -Specs specs/real-api-finance-collection.spec.ts",
-                                                       "\u0026 ./tools/scripts/Invoke-Frontend.ps1 tests/e2e npm run typecheck"
-                                                   ],
-                                      "remaining":  "FI 模組收尾或人手指定時先跑一次記憶體守衛；PASS 後實跑 FI-COLL-REAL-001～005、確認核銷發票來源與 Draft／Pending／Posted 畫面及 SQL 餘額、檢視截圖並修復；全域 E2E typecheck 的四個既有錯誤另列範圍處理。此項不得單獨選為下一輪工作單元。",
-                                      "branch":  "main",
-                                      "commit":  "7ae2df63",
-                                      "deferredAt":  "2026-11-27T14:50:32+08:00"
-                                  },
-                                  {
                                       "workUnit":  "WU-FI-006a1",
                                       "reason":  "2026-11-27 唯一記憶體守衛 DEFER：0.904／0.795／0.876 GiB，低於 2.5 GiB。付款 Draft schema 與 migration 已產生，架構測試先紅後綠 1/1；真實 SQL 未執行。",
                                       "commands":  [
@@ -410,5 +398,5 @@
                      "consecutiveRoundsWithoutIdea":  0
                  },
     "lastSuccessfulPush":  "2026-12-19T01:09:33+08:00",
-    "updatedAt":  "2026-12-19T01:08:55+08:00"
+    "updatedAt":  "2026-12-19T01:10:45+08:00"
 }
