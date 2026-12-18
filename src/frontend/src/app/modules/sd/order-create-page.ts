@@ -103,9 +103,9 @@ function blank(): OrderDraftForm {
               @if (canRequote(i)) { <button nz-button type="button" [disabled]="locked() || pricingOf(line).kind === 'loading'"
                 [attr.data-testid]="'sd-order-requote-' + i" (click)="requote(i)">{{ 'sd.pricing.requote' | translate }}</button> }
             </div> }
-            @if (showReason(i)) { <label class="field">{{ 'sd.pricing.reason' | translate }}
+            @if (showReason(i)) { <label class="field"><span>{{ 'sd.pricing.reason' | translate }}@if (reasonRequired(i)) { <span aria-hidden="true"> *</span> }</span>
               <textarea [name]="'reason-' + i" autocomplete="off" rows="2" [(ngModel)]="line.overrideReason" (ngModelChange)="revalidate()"
-                [disabled]="locked()" [attr.data-testid]="'sd-order-reason-' + i" [attr.aria-invalid]="issue(field(i, 'overrideReason')) ? 'true' : null"></textarea>
+                [disabled]="locked()" [attr.aria-required]="reasonRequired(i) ? 'true' : null" [attr.data-testid]="'sd-order-reason-' + i" [attr.aria-invalid]="issue(field(i, 'overrideReason')) ? 'true' : null"></textarea>
               @if (issue(field(i, 'overrideReason')); as problem) { <small role="alert">{{ (problem === 'tooLong' ? 'sd.pricing.reasonTooLong' : 'sd.pricing.reasonRequired') | translate }}</small> }
             </label> }
           </div><button nz-button type="button" (click)="removeLine(i)" [disabled]="locked() || draft.lines.length === 1">{{ 'sd.quotationCreate.removeLine' | translate }}</button>
@@ -184,6 +184,11 @@ export class SalesOrderCreatePage {
     const line = this.draft.lines[index];
     return !!line && linePricingNeedsOverride(this.pricingOf(line), line.unitPrice, line.discountRate);
   }
+  /** The reason is required while the price deviates from the rule (or no rule applies) or the server demanded one; legacy lines keep it optional. */
+  reasonRequired(index: number): boolean {
+    const line = this.draft.lines[index];
+    return !!line && (this.needsOverride(index) || this.reasonDemanded.has(line));
+  }
   showReason(index: number): boolean {
     const line = this.draft.lines[index];
     return !!line && (this.needsOverride(index) || this.pricingOf(line).kind === 'legacy' || this.reasonDemanded.has(line) ||
@@ -213,7 +218,7 @@ export class SalesOrderCreatePage {
     return state.kind === 'failed' ? state.traceId : null;
   }
   private overrideFlags(): boolean[] {
-    return this.draft.lines.map((line, i) => this.needsOverride(i) || this.reasonDemanded.has(line));
+    return this.draft.lines.map((_, i) => this.reasonRequired(i));
   }
   private setPricing(line: OrderDraftLineForm, state: LinePricing): void {
     this.pricing.update(old => new Map(old).set(line, state));
