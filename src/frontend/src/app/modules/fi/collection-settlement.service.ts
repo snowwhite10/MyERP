@@ -29,6 +29,7 @@ export interface CollectionSettlementSummary {
  * `sourceDocumentNo` is the SD invoice number of the receivable (display only, null when SD cannot label it, ADR-279). */
 export interface CollectionSettlementLine {
   lineNo: number; receivableId: number; amount: string; receivableOpenAmount: string; sourceDocumentNo?: string | null;
+  sourceType?: string | null; sourceId?: number | null; postingDate?: string | null;
 }
 
 /** Detail (`CollectionSettlementDocumentDetail`): receipt number and its current unapplied amount (null until the receipt is posted). */
@@ -70,7 +71,7 @@ export interface SettlementDraftLine {
   receivableId: number; amount: string;
   /** Open amount when read (exact text); null when unknown. Posting re-checks it. */
   openAmount: string | null;
-  sourceType: string | null; sourceId: number | null; postingDate: string | null;
+  sourceType: string | null; sourceId: number | null; postingDate: string | null; sourceDocumentNo?: string | null;
 }
 /** Form values (WU-FI-005c2b2). The customer follows the chosen collection and is not sent (the server derives it). */
 export interface SettlementDraft {

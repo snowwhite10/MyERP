@@ -90,7 +90,8 @@ const STALE_CODES = ['COMMON.CONCURRENCY.CONFLICT', 'FI.COLLECTION.SETTLEMENT_IN
                 @for (line of draft.lines; track line.receivableId; let i = $index) {
                   <tr [attr.data-testid]="'fi-settle-form-line-' + line.receivableId" [class.bad]="!!lineIssue(i)">
                     <td><span class="doc" translate="no">#{{ line.receivableId }}</span>
-                      @if (line.sourceType) { <span class="muted source"> {{ sourceLabel(line) | translate: { id: line.sourceId } }}</span> }</td>
+                      @if (line.sourceDocumentNo) { <span class="muted source" translate="no"> {{ line.sourceDocumentNo }}</span> }
+                      @else if (line.sourceType) { <span class="muted source"> {{ sourceLabel(line) | translate: { id: line.sourceId } }}</span> }</td>
                     <td class="date">{{ line.postingDate ?? '—' }}</td>
                     <td class="num" [attr.data-testid]="'fi-settle-form-open-' + line.receivableId">{{ line.openAmount !== null ? money(line.openAmount) : '—' }}</td>
                     <td class="amount-cell">
@@ -126,7 +127,7 @@ const STALE_CODES = ['COMMON.CONCURRENCY.CONFLICT', 'FI.COLLECTION.SETTLEMENT_IN
               [attr.title]="lockedKey() ? (lockedKey()! | translate) : null">{{ 'fi.collectionSettlement.save' | translate }}</button>
             <a nz-button [routerLink]="list">{{ 'fi.collectionSettlement.cancel' | translate }}</a>
           </div>
-          <p class="muted">{{ 'fi.collectionSettlement.saveHint' | translate }}</p>
+          @if (!lockedKey()) { <p class="muted">{{ 'fi.collectionSettlement.saveHint' | translate }}</p> }
         </form>
       }
     </section>`,
@@ -210,7 +211,8 @@ export class CollectionSettlementForm implements HasUnsavedChanges {
     this.documentNo.set(detail.documentNo);
     this.draft = { receiptId: detail.receiptId, customerId: detail.customerId, businessDate: detail.businessDate,
       remark: detail.remark ?? '', lines: detail.lines.map(line => ({ receivableId: line.receivableId, amount: line.amount,
-        openAmount: line.receivableOpenAmount, sourceType: null, sourceId: null, postingDate: null })) };
+        openAmount: line.receivableOpenAmount, sourceType: line.sourceType ?? null, sourceId: line.sourceId ?? null,
+        postingDate: line.postingDate ?? null, sourceDocumentNo: line.sourceDocumentNo ?? null })) };
     this.saved = JSON.stringify(this.draft);
     this.receiptLabel.set(detail.receiptDocumentNo ?? `#${detail.receiptId}`);
     this.customerLabel.set(detail.customerCode ? `${detail.customerCode} · ${detail.customerName ?? ''}` : `#${detail.customerId}`);

@@ -1,5 +1,6 @@
 # 進度總覽
 
+- 2026-12-19T02:14:55+08:00 WU-FI-005c2b2-P3 完成（P3）：核銷明細 API 每行增加來源類型／ID／過帳日期，編輯表單重開保存行時顯示發票單號（若無則來源類型與 ID）及日期；審批中唯讀表單不再顯示草稿保存提示。同步更新 FI api.md／ui-spec.md 與模擬 E2E fixture；後端 Debug 建置 0 警告／錯誤、前端 production 建置成功、既有核銷 E2E 9/9。重拍並目視核對 6.30 編輯錯誤暗色與審批中亮色截圖，Web Interface Guidelines 無新增 P1／P2。依第一期 §14 不新增測試。下一項：WU-FI-MAP-UI-SHARED。
 - 2026-12-19T02:07:03+08:00 WU-FI-005c1-AMTWRAP 完成（P3）：收款列表（6.26）金額／未核銷欄改為 white-space:nowrap（金額與幣別同一行，不再在 15 位數字中間斷行），表格包進 table-scroll 容器（overflow-x:auto，分頁 sticky 靠左），欄位超寬時表格內橫向捲動、頁面不溢出。web-design-guidelines 審查：建議金額與幣別用不換行空格，因既有測試精確比對一般空格，改以 nowrap 達到同效果。ui-spec 6.26.4 補說明。前端建置成功，收款 E2E 6/6（含無橫向溢出守衛），重拍 en 亮暗圖並目視確認。下一項：WU-FI-005c2b2-P3。
 - 2026-12-19T02:02:24+08:00 WU-FI-004c2a 完成（P3）：會計期間列的修改日期／關閉／重開／刪除按鈕加上帶期間日期的 aria-label（三語）；版本衝突 409 時因列表已自動重讀，改顯示共用「已重新載入最新資料，請檢查後再試」（新 isConcurrencyConflict）。前端建置成功、GL 期間單元 20/20、E2E 9/9，stale 亮暗圖重拍並目視確認。下一項：WU-FI-005c1-AMTWRAP。
 - 2026-12-19T01:57:36+08:00 WU-MD-CATEGORY-READONLY-COLUMN 完成（P3）：共用分類頁（CategoryList）的「操作」欄頭與儲存格改以 EDIT／DELETE 任一權限控制，只有 VIEW 時整欄隱藏，不再留空白欄。資產類別唯讀 E2E 加欄數斷言，重拍唯讀亮暗圖並目視確認；前端建置成功，分類相關 E2E 22/22。ui-spec 補說明。下一項：WU-FI-004c2a。

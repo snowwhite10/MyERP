@@ -47,7 +47,9 @@ function summary(s: Settlement): string {
     status: s.status, version: s.version, customerCode: c.code, customerName: c.name }).replace('"TOTAL"', total(s));
 }
 function detail(s: Settlement, server: Server): string {
-  const lines = s.lines.map((l, i) => `{"lineNo":${i + 1},"receivableId":${l.receivableId},"amount":${l.amount},"receivableOpenAmount":${server.open[l.receivableId]}}`);
+  const lines = s.lines.map((l, i) => `{"lineNo":${i + 1},"receivableId":${l.receivableId},"amount":${l.amount},"receivableOpenAmount":${server.open[l.receivableId]},`
+    + `"sourceType":"Invoice","sourceId":${900 + l.receivableId},"sourceDocumentNo":"SI202611${l.receivableId}",`
+    + `"postingDate":"${server.receivables?.[l.receivableId]?.postingDate ?? s.businessDate}"}`);
   return summary(s).replace(/,"lineCount":\d+/, '').replace(/}$/, `,"receiptUnappliedAmount":${server.unapplied[s.receiptId] ?? 'null'},`
     + `"remark":${JSON.stringify(s.remark)},"createdAt":"2026-11-14T09:00:00","createdBy":1,"updatedAt":null,"updatedBy":null,"lines":[${lines.join(',')}]}`);
 }

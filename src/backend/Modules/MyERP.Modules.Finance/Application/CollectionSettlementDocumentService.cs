@@ -28,7 +28,8 @@ public sealed record CollectionSettlementDocumentInput(long ReceiptId, DateOnly 
 /// receivable's source, for display only (null when SD cannot label it, ADR-279).
 /// </summary>
 public sealed record CollectionSettlementDocumentLineDetail(int LineNo, long ReceivableId, decimal Amount,
-    decimal ReceivableOpenAmount, string? SourceDocumentNo = null);
+    decimal ReceivableOpenAmount, string? SourceDocumentNo = null, string? SourceType = null,
+    long? SourceId = null, DateOnly? PostingDate = null);
 
 /// <summary>
 /// Saved settlement document. <see cref="ReceiptDocumentNo"/> is the receipt document number when the FI receipt document
@@ -317,7 +318,7 @@ public sealed class CollectionSettlementDocumentService(MyErpDbContext db, ICurr
                 where line.SettlementDocumentId == id
                 orderby line.LineNo
                 select new { line.LineNo, line.ReceivableId, line.Amount, receivable.OpenBaseAmount,
-                    receivable.SourceType, receivable.SourceId })
+                    receivable.SourceType, receivable.SourceId, receivable.PostingDate })
             .ToListAsync(token);
         // ADR-279: label each receivable by its SD invoice number through the FI-owned display port (no sal_ reads).
         const string invoiceType = nameof(SalesSourceType.Invoice);
@@ -326,7 +327,8 @@ public sealed class CollectionSettlementDocumentService(MyErpDbContext db, ICurr
         var numbers = numberSource is null ? new Dictionary<long, string>()
             : await numberSource.GetInvoiceNumbersAsync(x.CompanyId, invoiceIds, token);
         var lineDetails = lines.Select(l => new CollectionSettlementDocumentLineDetail(l.LineNo, l.ReceivableId, l.Amount,
-                l.OpenBaseAmount, l.SourceType == invoiceType ? numbers.GetValueOrDefault(l.SourceId) : null))
+                l.OpenBaseAmount, l.SourceType == invoiceType ? numbers.GetValueOrDefault(l.SourceId) : null,
+                l.SourceType, l.SourceId, l.PostingDate))
             .ToList();
         var journalId = x.Status == CollectionSettlementDocumentStatus.Posted
             ? await db.Set<CollectionSettlement>().AsNoTracking()
