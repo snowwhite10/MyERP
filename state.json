@@ -4,9 +4,9 @@
     "status":  "IN_PROGRESS",
     "phase":  "P1",
     "currentModule":  "FI",
-    "currentWorkUnit":  "WU-INV-FORM-REMOVE-P3",
-    "lastCompletedWorkUnit":  "WU-INV-FORM-REMOVE-P3",
-    "nextAction":  "第一期衝刺：按 backlog 收窄表次序——次序 1–9 與 12/30–31 緩衝項已全部完成，BLOCKED 清單已清空，第一期範圍內已無非第二期的 P1／P2 TODO；INV 非測試 P3 TODO 已清空（只剩 -T 補測試項，第二期）。2026-12-19T01:53:57+08:00 完成 P3 WU-INV-FORM-REMOVE-P3（轉倉 5.15／5.17 與期初 5.22 移除按鈕加 remove-line，× 不再截斷；補測試記 WU-INV-FORM-REMOVE-P3-T）。下一項取第一期模組 P3 TODO（未標第二期者）：首選 WU-MD-CATEGORY-READONLY-COLUMN（共用分類頁只有 VIEW 權限時隱藏空白「操作」欄；重拍 FI 資產類別等唯讀英文亮暗圖），其後 WU-FI-004c2a、WU-FI-005c1-AMTWRAP。deferredVerifications 只剩 WU-FI-009a2（測試稿撤回需重建）、WU-FI-006a／006a1 與 WU-BI-003a1（帶資料 Down／Up）、WU-P0-CLOCK-PRECISION（需新 100ns 夾具測試，第二期），不得單獨挑選。",
+    "currentWorkUnit":  "WU-MD-CATEGORY-READONLY-COLUMN",
+    "lastCompletedWorkUnit":  "WU-MD-CATEGORY-READONLY-COLUMN",
+    "nextAction":  "第一期衝刺：按 backlog 收窄表次序——次序 1–9 與 12/30–31 緩衝項已全部完成，BLOCKED 清單已清空，第一期範圍內已無非第二期的 P1／P2 TODO。2026-12-19T01:57:55+08:00 完成 P3 WU-MD-CATEGORY-READONLY-COLUMN（共用分類頁只有 VIEW 時隱藏操作欄，資產類別唯讀亮暗圖已重拍）。下一項取第一期模組 P3 TODO（未標第二期者）：首選 WU-FI-004c2a（期間列按鈕 aria-label 帶期間日期；版本衝突在列表已自動重讀時改為「列表已更新，請再試」），其後 WU-FI-005c1-AMTWRAP。deferredVerifications 只剩 WU-FI-009a2（測試稿撤回需重建）、WU-FI-006a／006a1 與 WU-BI-003a1（帶資料 Down／Up）、WU-P0-CLOCK-PRECISION（需新 100ns 夾具測試，第二期），不得單獨挑選。",
     "modules":  {
                     "SYS":  "DONE",
                     "MD":  "DONE",
@@ -289,5 +289,5 @@
                      "consecutiveRoundsWithoutIdea":  0
                  },
     "lastSuccessfulPush":  "2026-12-19T01:54:23+08:00",
-    "updatedAt":  "2026-12-19T01:53:57+08:00"
+    "updatedAt":  "2026-12-19T01:57:55+08:00"
 }

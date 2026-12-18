@@ -52,7 +52,8 @@ import { CATEGORY_PAGE, MasterCategory } from './master-category.service';
         <thead><tr>
           <th nzColumnKey="code" [nzSortFn]="true" [nzSortOrder]="sortOrder('code')">{{ t('code') | translate }}</th>
           <th nzColumnKey="name" [nzSortFn]="true" [nzSortOrder]="sortOrder('name')">{{ t('name') | translate }}</th>
-          <th>{{ t('status') | translate }}</th><th>{{ t('actions') | translate }}</th>
+          <th>{{ t('status') | translate }}</th>
+          <th *erpHasPermission="rowActionPerms" data-testid="md-category-actions-header">{{ t('actions') | translate }}</th>
         </tr></thead>
         <tbody>@for (row of table.data; track row.id) {
           <tr [attr.data-testid]="'md-category-row-' + row.code">
@@ -60,7 +61,7 @@ import { CATEGORY_PAGE, MasterCategory } from './master-category.service';
             <td><nz-tag [nzColor]="row.isActive ? 'success' : 'default'">
               {{ t(row.isActive ? 'active' : 'inactive') | translate }}
             </nz-tag></td>
-            <td>
+            <td *erpHasPermission="rowActionPerms">
               <button nz-button nzType="link" *erpHasPermission="perm('EDIT')"
                 [attr.data-testid]="'md-category-edit-' + row.code" (click)="openEdit(row)">{{ 'common.action.edit' | translate }}</button>
               @if (config.allowDelete !== false) {
@@ -193,6 +194,10 @@ export class CategoryList {
     if (Object.entries(queryParams).every(([key, value]) => current.get(key) === (value === null ? null : String(value)))) return;
     void this.router.navigate([], { relativeTo: this.route, queryParams, queryParamsHandling: 'merge', replaceUrl });
   }
+
+  /** 「操作」欄需要的權限（任一符合才顯示；只有 VIEW 時整欄隱藏，避免空白欄）。 */
+  readonly rowActionPerms: readonly string[] = this.config.allowDelete === false
+    ? [this.perm('EDIT')] : [this.perm('EDIT'), this.perm('DELETE')];
 
   /** 此頁的 i18n key。 */
   t(key: string): string { return `${this.config.i18n}.${key}`; }

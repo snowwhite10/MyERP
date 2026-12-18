@@ -47,6 +47,8 @@ test.describe('FI-FA-CLASS-UI read only', () => {
       await expect(page.getByTestId('md-category-row-MACHINE')).toBeVisible();
       await expect(page.getByTestId('md-category-create')).toHaveCount(0);
       await expect(page.getByTestId('md-category-edit-MACHINE')).toHaveCount(0);
+      await expect(page.getByTestId('md-category-actions-header')).toHaveCount(0);
+      await expect(page.getByTestId('md-category-row-MACHINE').locator('td')).toHaveCount(3);
       await capture(page, 'read-only', theme);
     });
   }
