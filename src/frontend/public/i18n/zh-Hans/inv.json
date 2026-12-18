@@ -6,7 +6,7 @@
   "safety": {
     "title": "安全库存", "new": "新增阈值", "edit": "修改阈值", "delete": "移除", "save": "保存", "cancel": "取消",
     "disclaimer": "低量与建议补足量按查询时已过账库存计算；不会创建采购单或更改库存。",
-    "keyword": "搜索物料代码或名称", "allWarehouses": "全部仓库", "clearWarehouse": "清除仓库筛选", "lowOnly": "只看低量", "sort": "排序",
+    "keyword": "搜索物料代码或名称", "keywordPlaceholder": "搜索物料代码或名称…", "allWarehouses": "全部仓库", "clearWarehouse": "清除仓库筛选", "lowOnly": "只看低量", "sort": "排序",
     "itemAscending": "物料代码升序", "itemDescending": "物料代码降序", "shortageAscending": "缺量升序", "shortageDescending": "缺量降序",
     "search": "查询", "item": "物料", "warehouse": "仓库", "minimum": "安全阈值（基本单位）", "onHand": "已过账现存", "status": "状态", "suggested": "建议补足",
     "low": "低量", "normal": "未低量", "hint": "仅供参考，尚未创建采购单。", "itemInactive": "物料已停用", "warehouseInactive": "仓库已停用",

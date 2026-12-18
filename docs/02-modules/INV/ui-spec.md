@@ -49,6 +49,8 @@ WU-INV-020d 只定義供 SCM 使用的內部唯讀 Application 契約，無新�
 
 ## WU-INV-013 安全庫存介面（013b 已實作及審查）
 
+查詢狀態同步 URL（WU-INV-SAFETY-UX-P3，2026-12-19）：`keyword`（去空白、最多 100 字）、`warehouseId`、`lowOnly=true`、`sort`（`itemCode` 預設不寫入，另有 `-itemCode`／`shortage`／`-shortage`）、`page`、`pageSize`（預設 1／20 不寫入）。按查詢、改篩選或換頁新增瀏覽紀錄，上一頁／下一頁還原並重新載入；首次載入以取代方式正規化 URL。無效值（非正整數 ID、非清單內每頁筆數、未知排序）退回預設。深連結只有倉庫 ID 時先顯示 `#ID`，再由庫存選項 API 或查詢結果補上代碼與名稱。切換公司照舊清除篩選並回第 1 頁。搜尋框 placeholder 以省略號結尾（`inv.safety.keywordPlaceholder`），aria-label 不變。
+
 | Interface No. | Interface | Route | Related REQ_F | Access |
 |---|---|---|---|---|
 | 5.26 | Safety Stock View Interface | `/inv/safety-stock` | REQ_F4115.26.1, REQ_F4115.26.2, REQ_F4115.26.3 | `INV.SAFETY_STOCK.VIEW`；編輯操作另需 EDIT |

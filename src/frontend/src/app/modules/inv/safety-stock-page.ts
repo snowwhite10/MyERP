@@ -1,13 +1,18 @@
 import { ChangeDetectionStrategy, Component, ElementRef, effect, inject, signal, untracked, viewChild } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
+import { ActivatedRoute, ParamMap, Router } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { NzAlertModule } from 'ng-zorro-antd/alert';
 import { NzButtonModule } from 'ng-zorro-antd/button';
 import { NzTableModule, NzTableQueryParams } from 'ng-zorro-antd/table';
+import { skip } from 'rxjs';
 import { apiErrorTraceId, apiValidationDetails } from '../../core/http/api-error';
 import { PermissionService } from '../../core/auth/permission.service';
 import { CompanyContextService } from '../../core/company/company-context.service';
 import { ErpDialogService } from '../../shared/dialogs/dialog.service';
+import { fetchAllPages, OPTION_PAGE_SIZE } from '../../shared/list-page/fetch-all-pages';
+import { PAGE_SIZE_OPTIONS } from '../../shared/list-page/table-query';
 import { InventoryOption, InventorySelectionOptionsService } from './selection-options.service';
 import { SafetyStockRow, SafetyStockService, validSafetyQuantity } from './safety-stock.service';
 
@@ -22,8 +27,8 @@ import { SafetyStockRow, SafetyStockService, validSafetyQuantity } from './safet
       </header>
       <nz-alert nzType="info" nzShowIcon [nzMessage]="'inv.safety.disclaimer' | translate" />
       <div class="filters">
-        <input type="search" name="keyword" autocomplete="off" [(ngModel)]="keyword" [attr.aria-label]="'inv.safety.keyword' | translate" [placeholder]="'inv.safety.keyword' | translate" (keyup.enter)="search()" data-testid="inv-safety-keyword" />
-        <button nz-button (click)="chooseWarehouse()" data-testid="inv-safety-warehouse">{{ warehouseFilter() ? warehouseFilter()!.code + ' · ' + warehouseFilter()!.name : ('inv.safety.allWarehouses' | translate) }}</button>
+        <input type="search" name="keyword" autocomplete="off" [(ngModel)]="keyword" [attr.aria-label]="'inv.safety.keyword' | translate" [placeholder]="'inv.safety.keywordPlaceholder' | translate" (keyup.enter)="search()" data-testid="inv-safety-keyword" />
+        <button nz-button (click)="chooseWarehouse()" data-testid="inv-safety-warehouse">{{ warehouseFilter() ? warehouseLabel(warehouseFilter()!) : ('inv.safety.allWarehouses' | translate) }}</button>
         @if (warehouseFilter()) { <button nz-button (click)="warehouseFilter.set(null); search()" [attr.aria-label]="'inv.safety.clearWarehouse' | translate">×</button> }
         <label><input type="checkbox" [(ngModel)]="lowOnly" (ngModelChange)="search()" data-testid="inv-safety-low-only" />{{ 'inv.safety.lowOnly' | translate }}</label>
         <select [(ngModel)]="sort" (ngModelChange)="search()" [attr.aria-label]="'inv.safety.sort' | translate" data-testid="inv-safety-sort">
@@ -91,20 +96,77 @@ export class SafetyStockPage {
   readonly formWarehouse = signal<InventoryOption | null>(null);
   readonly warehouseFilter = signal<InventoryOption | null>(null);
   keyword = ''; lowOnly = false; sort: 'itemCode' | '-itemCode' | 'shortage' | '-shortage' = 'itemCode'; quantity = '';
+  private readonly route = inject(ActivatedRoute, { optional: true });
+  private readonly router = inject(Router, { optional: true });
   private generation = 0;
-  constructor() { effect(() => { this.company.current(); untracked(() => {
-    this.keyword = ''; this.lowOnly = false; this.warehouseFilter.set(null); this.editing.set(null);
-    this.page.set(1); this.rows.set([]); this.total.set(0); this.load();
-  }); }); }
+  private warehouseGeneration = 0;
+  constructor() {
+    // 5.26 篩選、排序與分頁同步 URL（WU-INV-SAFETY-UX-P3）：分享連結或上一頁可重現查詢。
+    if (this.route && this.router) {
+      this.applyUrl(this.route.snapshot.queryParamMap);
+      this.route.queryParamMap.pipe(skip(1), takeUntilDestroyed()).subscribe(params => { if (this.applyUrl(params)) this.load(true); });
+    }
+    let companyInitialized = false;
+    effect(() => { this.company.current(); untracked(() => {
+      if (companyInitialized) { this.keyword = ''; this.lowOnly = false; this.warehouseFilter.set(null); this.page.set(1); }
+      this.editing.set(null); this.rows.set([]); this.total.set(0);
+      companyInitialized = true; this.load(true);
+    }); });
+  }
+  /** 倉庫篩選顯示；深連結只有 ID 時先顯示 #ID，待名稱解析後補上代碼與名稱。 */
+  warehouseLabel(warehouse: InventoryOption): string { return warehouse.code ? `${warehouse.code} · ${warehouse.name}` : `#${warehouse.id}`; }
+  /** 由 URL 套用查詢狀態；無效值退回預設。回傳是否與目前狀態不同。 */
+  private applyUrl(params: ParamMap): boolean {
+    const id = (value: string | null): number | null => value && /^[1-9]\d*$/.test(value) && Number.isSafeInteger(Number(value)) ? Number(value) : null;
+    const keyword = (params.get('keyword') ?? '').trim().slice(0, 100);
+    const warehouseId = id(params.get('warehouseId'));
+    const lowOnly = params.get('lowOnly') === 'true';
+    const requestedSort = params.get('sort');
+    const sort = requestedSort === '-itemCode' || requestedSort === 'shortage' || requestedSort === '-shortage' ? requestedSort : 'itemCode';
+    const size = id(params.get('pageSize')) ?? 20;
+    const pageSize = PAGE_SIZE_OPTIONS.some(option => option === size) ? size : 20;
+    const page = id(params.get('page')) ?? 1;
+    const warehouseChanged = warehouseId !== (this.warehouseFilter()?.id ?? null);
+    const changed = warehouseChanged || keyword !== this.keyword.trim() || lowOnly !== this.lowOnly || sort !== this.sort
+      || page !== this.page() || pageSize !== this.pageSize();
+    this.keyword = keyword; this.lowOnly = lowOnly; this.sort = sort; this.page.set(page); this.pageSize.set(pageSize);
+    if (warehouseChanged) {
+      this.warehouseFilter.set(warehouseId ? { id: warehouseId, code: '', name: '' } : null);
+      if (warehouseId) this.resolveWarehouse(warehouseId); else this.warehouseGeneration++;
+    }
+    return changed;
+  }
+  /** 以庫存選項 API 取回深連結倉庫的代碼與名稱；停用或找不到時由查詢結果補上，仍找不到則保留 #ID。 */
+  private resolveWarehouse(id: number): void {
+    const generation = ++this.warehouseGeneration;
+    fetchAllPages(page => this.selection.warehouses({ page, pageSize: OPTION_PAGE_SIZE, keyword: '' })).subscribe({
+      next: options => { const found = options.find(option => option.id === id);
+        if (found && generation === this.warehouseGeneration && this.warehouseFilter()?.id === id) this.warehouseFilter.set(found); },
+      error: () => undefined,
+    });
+  }
+  private syncUrl(replaceUrl: boolean): void {
+    if (!this.route || !this.router) return;
+    const keyword = this.keyword.trim();
+    const queryParams: Record<string, string | number | null> = { keyword: keyword || null, warehouseId: this.warehouseFilter()?.id ?? null,
+      lowOnly: this.lowOnly ? 'true' : null, sort: this.sort === 'itemCode' ? null : this.sort,
+      page: this.page() === 1 ? null : this.page(), pageSize: this.pageSize() === 20 ? null : this.pageSize() };
+    const current = this.route.snapshot.queryParamMap;
+    if (Object.entries(queryParams).every(([key, value]) => current.get(key) === (value === null ? null : String(value)))) return;
+    void this.router.navigate([], { relativeTo: this.route, queryParams, queryParamsHandling: 'merge', replaceUrl });
+  }
   search(): void { this.page.set(1); this.load(); }
   onQuery(query: NzTableQueryParams): void { if (query.pageIndex !== this.page() || query.pageSize !== this.pageSize()) {
     this.page.set(query.pageIndex); this.pageSize.set(query.pageSize); this.load();
   } }
-  load(): void { const generation = ++this.generation; this.loading.set(true); this.error.set(null); this.details.set([]); this.traceId.set(null);
+  /** 以目前篩選載入並同步 URL；replaceUrl=false 時新增瀏覽紀錄，讓上一頁回到前一個查詢。 */
+  load(replaceUrl = false): void { this.syncUrl(replaceUrl); const generation = ++this.generation; this.loading.set(true); this.error.set(null); this.details.set([]); this.traceId.set(null);
     this.api.list({ page: this.page(), pageSize: this.pageSize(), keyword: this.keyword,
       warehouseId: this.warehouseFilter()?.id, lowOnly: this.lowOnly, sort: this.sort }).subscribe({
       next: result => { if (generation !== this.generation) return; this.rows.set(result.items); this.total.set(result.totalCount);
-        this.queriedAt.set(result.queriedAt); this.loading.set(false); },
+        this.queriedAt.set(result.queriedAt); this.loading.set(false);
+        const warehouse = this.warehouseFilter(); const match = warehouse && !warehouse.code ? result.items.find(row => row.warehouseId === warehouse.id && row.warehouseCode) : undefined;
+        if (match && warehouse) this.warehouseFilter.set({ id: warehouse.id, code: match.warehouseCode!, name: match.warehouseName ?? '' }); },
       error: err => { if (generation !== this.generation) return; this.rows.set([]); this.total.set(0); this.queriedAt.set('');
         this.showError(err); this.loading.set(false); },
     });

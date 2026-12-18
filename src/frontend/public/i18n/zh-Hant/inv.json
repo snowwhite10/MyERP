@@ -6,7 +6,7 @@
   "safety": {
     "title": "安全庫存", "new": "新增門檻", "edit": "修改門檻", "delete": "移除", "save": "儲存", "cancel": "取消",
     "disclaimer": "低量與建議補足量依查詢時已過帳庫存計算；不會建立採購單或變更庫存。",
-    "keyword": "搜尋物料代碼或名稱", "allWarehouses": "全部倉庫", "clearWarehouse": "清除倉庫篩選", "lowOnly": "只看低量", "sort": "排序",
+    "keyword": "搜尋物料代碼或名稱", "keywordPlaceholder": "搜尋物料代碼或名稱…", "allWarehouses": "全部倉庫", "clearWarehouse": "清除倉庫篩選", "lowOnly": "只看低量", "sort": "排序",
     "itemAscending": "物料代碼升冪", "itemDescending": "物料代碼降冪", "shortageAscending": "缺量升冪", "shortageDescending": "缺量降冪",
     "search": "查詢", "item": "物料", "warehouse": "倉庫", "minimum": "安全門檻（基本單位）", "onHand": "已過帳現存", "status": "狀態", "suggested": "建議補足",
     "low": "低量", "normal": "未低量", "hint": "僅供參考，尚未建立採購單。", "itemInactive": "物料已停用", "warehouseInactive": "倉庫已停用",

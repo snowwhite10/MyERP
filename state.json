@@ -4,9 +4,9 @@
     "status":  "IN_PROGRESS",
     "phase":  "P1",
     "currentModule":  "FI",
-    "currentWorkUnit":  "WU-INV-QRY-URL",
-    "lastCompletedWorkUnit":  "WU-INV-QRY-URL",
-    "nextAction":  "第一期衝刺：按 backlog 收窄表次序——次序 1–9 與 12/30–31 緩衝項已全部完成，BLOCKED 清單已清空，第一期範圍內已無非第二期的 P1／P2 TODO。2026-12-19T01:32 完成 P3 WU-INV-QRY-URL（庫存查詢 5.1 篩選、分頁與頁籤同步 URL，可沿用其 applyUrl/syncUrl 寫法）。下一項取第一期模組 P3 TODO（未標第二期者）：首選 WU-INV-SAFETY-UX-P3（安全庫存 5.26 搜尋提示補省略號、篩選與分頁同步 URL，參考 stock-query-page.ts），其後 WU-INV-SELECT-ATTR、WU-INV-ISS-FORM-ATTR、WU-INV-REC-FORM-ATTR 等 INV P3。deferredVerifications 只剩 WU-FI-009a2（測試稿撤回需重建）、WU-FI-006a／006a1 與 WU-BI-003a1（帶資料 Down／Up）、WU-P0-CLOCK-PRECISION（需新 100ns 夾具測試，第二期），不得單獨挑選。",
+    "currentWorkUnit":  "WU-INV-SAFETY-UX-P3",
+    "lastCompletedWorkUnit":  "WU-INV-SAFETY-UX-P3",
+    "nextAction":  "第一期衝刺：按 backlog 收窄表次序——次序 1–9 與 12/30–31 緩衝項已全部完成，BLOCKED 清單已清空，第一期範圍內已無非第二期的 P1／P2 TODO。2026-12-19T01:37 完成 P3 WU-INV-SAFETY-UX-P3（安全庫存 5.26 placeholder 省略號與篩選／排序／分頁同步 URL，補測試記 WU-INV-SAFETY-UX-P3-T）。下一項取第一期模組 P3 TODO（未標第二期者）：首選 WU-INV-SELECT-ATTR（共用選擇框 select-dialog 搜尋欄補有意義的 name、autocomplete=off，placeholder 加省略號；改 src/frontend/src/app/shared/dialogs/select-dialog.ts 與 i18n），其後 WU-INV-ISS-FORM-ATTR、WU-INV-REC-FORM-ATTR 等 INV P3。deferredVerifications 只剩 WU-FI-009a2（測試稿撤回需重建）、WU-FI-006a／006a1 與 WU-BI-003a1（帶資料 Down／Up）、WU-P0-CLOCK-PRECISION（需新 100ns 夾具測試，第二期），不得單獨挑選。",
     "modules":  {
                     "SYS":  "DONE",
                     "MD":  "DONE",
@@ -289,5 +289,5 @@
                      "consecutiveRoundsWithoutIdea":  0
                  },
     "lastSuccessfulPush":  "2026-12-19T01:32:37+08:00",
-    "updatedAt":  "2026-12-19T01:32:05+08:00"
+    "updatedAt":  "2026-12-19T01:37:36+08:00"
 }

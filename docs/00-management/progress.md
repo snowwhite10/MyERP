@@ -1,5 +1,6 @@
 # 進度總覽
 
+- 2026-12-19T01:37:36+08:00 WU-INV-SAFETY-UX-P3 完成（P3）：安全庫存 5.26 搜尋框 placeholder 補省略號（新 key inv.safety.keywordPlaceholder，三語）；關鍵字、倉庫、只看低庫存、排序、頁碼與每頁筆數同步 URL，查詢／換頁新增瀏覽紀錄，上一頁還原並重新載入；無效值退回預設；深連結倉庫先顯示 #ID 再由選項 API 或查詢結果補上代碼名稱。ui-spec 補規則。前端建置成功，既有 safety-stock E2E 14/14，臨時深連結／上一頁檢查通過（未提交）；補測試記 WU-INV-SAFETY-UX-P3-T（第二期）。下一項：WU-INV-SELECT-ATTR。
 - 2026-12-19T01:32:05+08:00 WU-INV-QRY-URL 完成（P3）：庫存查詢 5.1 的頁籤、物料／倉庫／儲位、異動日期與方向、頁碼與每頁筆數同步 URL；查詢、切換頁籤、換頁新增瀏覽紀錄，上一頁還原並重新載入；無效值（ID、日期、反向日期、無權頁籤、未選倉庫的儲位）退回預設。切換公司照舊清除篩選。ui-spec 補規則。前端建置成功，既有 stock-query E2E 10/10，臨時深連結／上一頁檢查通過（未提交）；補測試記 WU-INV-QRY-URL-T（第二期）。下一項：WU-INV-SAFETY-UX-P3。
 
 - 2026-12-19T01:26:36+08:00 WU-SYS-CONFLICT-MSG 完成（P3）：PUR 4.1 採購單／4.4 收貨／4.16 退貨詳情動作遇 409 並已自動重讀保存資料時，改顯示共用新鍵 `errors.COMMON.CONCURRENCY.CONFLICT_RELOADED`（已重新載入最新資料，請檢查後再試；en／zh-Hans／zh-Hant），保留輸入的修訂表單仍用原「請重新載入後再試」。ui-conventions §6 第 5 點補規則。前端建置成功，相關 spec 242 測試通過。下一項：WU-INV-QRY-URL。
