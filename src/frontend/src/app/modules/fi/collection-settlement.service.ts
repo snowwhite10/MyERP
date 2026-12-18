@@ -63,7 +63,7 @@ export interface CollectionSettlementQuery {
 /** One posted receivable that still has an open amount (`OpenReceivableSummary`, WU-FI-005c2a); amounts are exact text. */
 export interface OpenReceivable {
   receivableId: number; sourceType: string; sourceId: number; postingDate: string; currency: string;
-  originalAmount: string; openAmount: string;
+  originalAmount: string; openAmount: string; sourceDocumentNo?: string | null;
 }
 
 /** Form line as typed: the amount keeps the user's text; open amount and source come from the picker or the saved detail. */

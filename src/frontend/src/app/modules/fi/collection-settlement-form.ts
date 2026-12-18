@@ -89,19 +89,18 @@ const STALE_CODES = ['COMMON.CONCURRENCY.CONFLICT', 'FI.COLLECTION.SETTLEMENT_IN
               <tbody>
                 @for (line of draft.lines; track line.receivableId; let i = $index) {
                   <tr [attr.data-testid]="'fi-settle-form-line-' + line.receivableId" [class.bad]="!!lineIssue(i)">
-                    <td><span class="doc" translate="no">#{{ line.receivableId }}</span>
-                      @if (line.sourceDocumentNo) { <span class="muted source" translate="no"> {{ line.sourceDocumentNo }}</span> }
-                      @else if (line.sourceType) { <span class="muted source"> {{ sourceLabel(line) | translate: { id: line.sourceId } }}</span> }</td>
+                    <td><span class="doc" translate="no">{{ receivableRef(line) }}</span>
+                      @if (!line.sourceDocumentNo && line.sourceType) { <span class="muted source"> {{ sourceLabel(line) | translate: { id: line.sourceId } }}</span> }</td>
                     <td class="date">{{ line.postingDate ?? '—' }}</td>
                     <td class="num" [attr.data-testid]="'fi-settle-form-open-' + line.receivableId">{{ line.openAmount !== null ? money(line.openAmount) : '—' }}</td>
                     <td class="amount-cell">
                       <input nz-input type="text" inputmode="decimal" autocomplete="off" [name]="'amount-' + line.receivableId" [ngModel]="line.amount" (ngModelChange)="amountChanged(i, $event)"
                         [disabled]="!editable()" [attr.data-testid]="'fi-settle-form-amount-' + line.receivableId" [nzStatus]="lineIssue(i) ? 'error' : ''"
-                        [attr.aria-invalid]="!!lineIssue(i)" [attr.aria-label]="'fi.collectionSettlement.lineAmountFor' | translate: { receivable: line.receivableId }" />
+                        [attr.aria-invalid]="!!lineIssue(i)" [attr.aria-label]="'fi.collectionSettlement.lineAmountFor' | translate: { receivable: receivableRef(line) }" />
                       @if (lineIssue(i); as key) { <p class="field-error" role="alert" [attr.data-testid]="'fi-settle-line-issue-' + line.receivableId">{{ key | translate }}</p> }
                     </td>
                     <td><button nz-button nzType="link" nzDanger type="button" [disabled]="!editable()" [attr.data-testid]="'fi-settle-form-remove-' + line.receivableId"
-                      [attr.aria-label]="'fi.collectionSettlement.removeLineFor' | translate: { receivable: line.receivableId }" (click)="removeLine(i)">{{ 'fi.collectionSettlement.removeLine' | translate }}</button></td>
+                      [attr.aria-label]="'fi.collectionSettlement.removeLineFor' | translate: { receivable: receivableRef(line) }" (click)="removeLine(i)">{{ 'fi.collectionSettlement.removeLine' | translate }}</button></td>
                   </tr>
                 } @empty {
                   <tr><td colspan="5" class="muted empty" data-testid="fi-settle-form-no-lines">{{ 'fi.collectionSettlement.noLines' | translate }}</td></tr>
@@ -134,6 +133,7 @@ const STALE_CODES = ['COMMON.CONCURRENCY.CONFLICT', 'FI.COLLECTION.SETTLEMENT_IN
   styles: `.settle-form{display:grid;gap:16px;color:var(--erp-color-text);min-width:0;max-width:960px}header{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}h1{margin:0;font-size:20px;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}h2{margin:0;font-size:16px}.doc-no{font-size:14px;color:var(--erp-color-text-secondary);white-space:nowrap}.hint,.muted{margin:0;color:var(--erp-color-text-secondary)}.muted{font-size:12px}.fields{display:grid;gap:12px;padding:16px;border:1px solid var(--erp-color-border);border-radius:8px;background:var(--erp-color-bg-container);min-width:0}.field{display:grid;gap:4px;max-width:520px}.picker{display:flex;gap:8px;align-items:center;flex-wrap:wrap;min-width:0}.picker span{overflow-wrap:anywhere}.required,.field-error{color:var(--erp-color-error-text)}.field-error{margin:0}.lines-head{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}.lines-wrap{overflow-x:auto;min-width:0}.lines{width:100%;border-collapse:collapse}.lines th,.lines td{padding:6px 8px;border-bottom:1px solid var(--erp-color-border);vertical-align:top}.lines th{font-weight:600;text-align:left}.lines th.num,.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}.amount-cell{min-width:180px}.amount-cell input{text-align:right;font-variant-numeric:tabular-nums}.doc,.date{white-space:nowrap}.empty{text-align:center;padding:16px}.totals{display:grid;grid-template-columns:auto minmax(140px,max-content);gap:4px 16px;margin:0;justify-content:end}.totals dt{font-weight:600}.totals dd{margin:0}.over{color:var(--erp-color-error-text)}.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}.form-actions{display:flex;gap:8px;flex-wrap:wrap}.reload{justify-self:start}button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--erp-color-primary);outline-offset:2px}`,
 })
 export class CollectionSettlementForm implements HasUnsavedChanges {
+  receivableRef(line: SettlementDraftLine): string { return line.sourceDocumentNo || `#${line.receivableId}`; }
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly api = inject(CollectionSettlementService);
@@ -252,7 +252,7 @@ export class CollectionSettlementForm implements HasUnsavedChanges {
     const epoch = this.epoch;
     const postedOnOrBefore = /^\d{4}-\d{2}-\d{2}$/.test(this.draft.businessDate) ? this.draft.businessDate : '';
     this.dialogs.select<OpenReceivable>({ titleKey: 'fi.collectionSettlement.chooseReceivables', multiple: true,
-      columns: [{ key: 'receivableId', labelKey: 'fi.collectionSettlement.receivable', value: row => `#${row.receivableId}` },
+      columns: [{ key: 'receivableId', labelKey: 'fi.collectionSettlement.receivable', value: row => row.sourceDocumentNo || `#${row.receivableId}` },
         { key: 'source', labelKey: 'fi.collectionSettlement.source', value: row => `${row.sourceType} #${row.sourceId}` },
         { key: 'postingDate', labelKey: 'fi.collectionSettlement.postingDate', value: row => row.postingDate },
         { key: 'openAmount', labelKey: 'fi.collectionSettlement.openNow', value: row => `${this.money(row.openAmount)} ${row.currency}` }],
@@ -267,7 +267,8 @@ export class CollectionSettlementForm implements HasUnsavedChanges {
         const amount = left === null ? open : (left > 0n ? (open < left ? open : left) : 0n);
         if (left !== null) left -= amount;
         this.draft.lines.push({ receivableId: row.receivableId, amount: amount > 0n ? unitsText(amount) : '', openAmount: row.openAmount,
-          sourceType: row.sourceType, sourceId: row.sourceId, postingDate: row.postingDate });
+          sourceType: row.sourceType, sourceId: row.sourceId, postingDate: row.postingDate,
+          sourceDocumentNo: row.sourceDocumentNo ?? null });
       }
       this.issues.update(current => ({ header: { ...current.header, lines: undefined }, lines: {} }));
       this.cdr.markForCheck();

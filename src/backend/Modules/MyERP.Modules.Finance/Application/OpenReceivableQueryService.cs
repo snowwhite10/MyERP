@@ -1,4 +1,6 @@
 using Microsoft.EntityFrameworkCore;
+using MyERP.Modules.Finance.Contracts;
+using MyERP.Modules.Finance.Infrastructure;
 using MyERP.Modules.Finance.Domain;
 using MyERP.Shared.Errors;
 using MyERP.Shared.Infrastructure.Persistence;
@@ -23,7 +25,7 @@ public sealed record OpenReceivableQuery : PagedRequest
 /// invoice ID). Amounts are in company base currency.
 /// </summary>
 public sealed record OpenReceivableSummary(long ReceivableId, string SourceType, long SourceId, DateOnly PostingDate,
-    string Currency, decimal OriginalAmount, decimal OpenAmount);
+    string Currency, decimal OriginalAmount, decimal OpenAmount, string? SourceDocumentNo = null);
 
 /// <summary>
 /// REQ_F4116.5.9 (WU-FI-005c2a, ADR-132): the current company's posted receivables of one customer that still have an
@@ -31,7 +33,7 @@ public sealed record OpenReceivableSummary(long ReceivableId, string SourceType,
 /// (BR-FI-157), so the open amount is the committed balance; final posting re-checks it.
 /// </summary>
 public sealed class OpenReceivableQueryService(MyErpDbContext db, ICurrentCompany currentCompany,
-    ICurrentAuthorization authorization)
+    ICurrentAuthorization authorization, IEnumerable<IFinanceSalesInvoiceNumberSource> invoiceNumbers)
 {
     private static readonly string[] SortFields = ["postingDate", "openAmount"];
 
@@ -63,6 +65,14 @@ public sealed class OpenReceivableQueryService(MyErpDbContext db, ICurrentCompan
             .Select(x => new OpenReceivableSummary(x.Id, x.SourceType, x.SourceId, x.PostingDate, x.BaseCurrency,
                 x.OriginalBaseAmount, x.OpenBaseAmount))
             .ToListAsync(token);
+        var invoiceIds = items.Where(x => x.SourceType == nameof(SalesSourceType.Invoice))
+            .Select(x => x.SourceId).Distinct().ToArray();
+        if (invoiceIds.Length > 0 && PostingServiceSupport.SingleOrNull(invoiceNumbers) is { } numberSource)
+        {
+            var labels = await numberSource.GetInvoiceNumbersAsync(db.CurrentCompanyId ?? 0, invoiceIds, token);
+            items = items.Select(x => x.SourceType == nameof(SalesSourceType.Invoice)
+                ? x with { SourceDocumentNo = labels.GetValueOrDefault(x.SourceId) } : x).ToList();
+        }
         return PagedResult.Create(items, request, count);
     }
 }

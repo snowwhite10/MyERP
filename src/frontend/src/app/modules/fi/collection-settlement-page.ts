@@ -65,7 +65,7 @@ const TAG_STATUS: Record<CollectionSettlementStatus, DocumentStatus> = {
         @if (lineErrors().length) {
           <ul class="line-errors" role="alert" data-testid="fi-settle-line-errors" [attr.aria-label]="'fi.collectionSettlement.lineErrorsTitle' | translate">
             @for (e of lineErrors(); track $index) {
-              <li [attr.data-testid]="'fi-settle-line-error-' + e.line">{{ 'fi.collectionSettlement.lineError' | translate: { line: e.line, receivable: e.receivableId } }}{{ lineReason(e.reason) | translate }}</li>
+              <li [attr.data-testid]="'fi-settle-line-error-' + e.line">{{ 'fi.collectionSettlement.lineError' | translate: { line: e.line, receivable: receivableErrorRef(e.receivableId) } }}{{ lineReason(e.reason) | translate }}</li>
             }
           </ul>
         }
@@ -161,6 +161,7 @@ export class CollectionSettlementPage {
   readonly loading = signal(false); readonly busy = signal(false);
   readonly error = signal<string | null>(null); readonly traceId = signal<string | null>(null);
   readonly lineErrors = signal<SettlementLineError[]>([]);
+  readonly errorLineLabels = signal<Record<number, string>>({});
   readonly notice = signal<Notice | null>(null);
   readonly filtered = signal(false); readonly rangeInvalid = signal(false);
   /** The last list read failed: the table says so instead of claiming there are no settlements. */
@@ -194,6 +195,10 @@ export class CollectionSettlementPage {
   partyLabel(code: string | null, name: string | null, id: number): string { return code ? `${code} · ${name ?? ''}` : `#${id}`; }
   /** Invoice number from SD when known; the internal receivable ID only as a fallback (ADR-279). */
   receivableLabel(line: CollectionSettlementLine): string { return line.sourceDocumentNo || `#${line.receivableId}`; }
+  receivableErrorRef(receivableId: number): string {
+    const line = this.detail()?.lines.find(item => item.receivableId === receivableId);
+    return line ? this.receivableLabel(line) : this.errorLineLabels()[receivableId] || `#${receivableId}`;
+  }
   money(value: string): string { return formatDecimalText(value, 'en-US'); }
   time(value: string | null): string { return displayTime(value); }
 
@@ -299,10 +304,20 @@ export class CollectionSettlementPage {
         // The row may be stale (409 / 422 / 404): show the reason (and every refused line), then the current saved state.
         this.load(); this.fail(e);
         if (this.detail()?.id === row.id) this.detail.set(null);
+        if (this.lineErrors().length) {
+          const labelGeneration = this.generation;
+          this.api.get(row.id).subscribe({
+            next: detail => {
+              if (labelGeneration !== this.generation) return;
+              this.errorLineLabels.set(Object.fromEntries(detail.lines
+                .filter(line => !!line.sourceDocumentNo).map(line => [line.receivableId, line.sourceDocumentNo!])));
+            }, error: () => undefined,
+          });
+        }
       },
     });
   }
-  private clearError(): void { this.error.set(null); this.traceId.set(null); this.lineErrors.set([]); }
+  private clearError(): void { this.error.set(null); this.traceId.set(null); this.lineErrors.set([]); this.errorLineLabels.set({}); }
   private fail(error: unknown): void {
     this.error.set(this.api.errorKey(error)); this.traceId.set(apiErrorTraceId(error)); this.lineErrors.set(settlementLineErrors(error));
   }

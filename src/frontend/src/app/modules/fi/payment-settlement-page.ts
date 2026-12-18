@@ -18,7 +18,7 @@ import { ErpDialogService } from '../../shared/dialogs/dialog.service';
 import { nextTableState, PAGE_SIZE_OPTIONS, sortOrderOf } from '../../shared/list-page/table-query';
 import { DocumentStatus, StatusTag } from '../../shared/status-tag/status-tag';
 import {
-  PAYMENT_SETTLEMENT_STATUSES, PaymentSettlementDetail, PaymentSettlementLineError, paymentSettlementLineErrors,
+  PAYMENT_SETTLEMENT_STATUSES, PaymentSettlementDetail, PaymentSettlementLine, PaymentSettlementLineError, paymentSettlementLineErrors,
   paymentSettlementLineReasonKey, PaymentSettlementService, PaymentSettlementStatus, PaymentSettlementSummary,
 } from './payment-settlement.service';
 
@@ -89,7 +89,7 @@ const NO_FILTERS: Filters = { keyword: '', status: '', from: '', to: '' };
         @if (lineErrors().length) {
           <ul class="line-errors" role="alert" data-testid="fi-pset-line-errors" [attr.aria-label]="'fi.paymentSettlement.lineErrorsTitle' | translate">
             @for (e of lineErrors(); track $index) {
-              <li [attr.data-testid]="'fi-pset-line-error-' + e.line">{{ 'fi.paymentSettlement.lineError' | translate: { line: e.line, payable: e.payableId } }}{{ lineReason(e.reason) | translate }}</li>
+              <li [attr.data-testid]="'fi-pset-line-error-' + e.line">{{ 'fi.paymentSettlement.lineError' | translate: { line: e.line, payable: payableErrorRef(e.payableId) } }}{{ lineReason(e.reason) | translate }}</li>
             }
           </ul>
         }
@@ -162,7 +162,7 @@ const NO_FILTERS: Filters = { keyword: '', status: '', from: '', to: '' };
               <tbody>@for (line of d.lines; track line.lineNo) {
                 <tr [attr.data-testid]="'fi-pset-line-' + line.lineNo">
                   <td class="count">{{ line.lineNo }}</td>
-                  <td>#{{ line.payableId }}</td>
+                  <td translate="no">{{ payableLabel(line) }}</td>
                   <td class="num" [attr.data-testid]="'fi-pset-line-amount-' + line.lineNo">{{ money(line.amount) }}</td>
                   <td class="num" [attr.data-testid]="'fi-pset-line-open-' + line.lineNo">{{ money(line.payableOpenAmount) }}</td>
                 </tr>
@@ -176,6 +176,11 @@ const NO_FILTERS: Filters = { keyword: '', status: '', from: '', to: '' };
   styles: `:host{display:block;min-width:0}.live{display:contents}.settlements{display:grid;gap:16px;color:var(--erp-color-text);min-width:0}header{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}h1,h2{margin:0}h1{font-size:20px}h2{font-size:16px;display:flex;gap:8px;align-items:center}.hint,.muted,.state-hint{margin:0;color:var(--erp-color-text-secondary)}.muted{font-size:12px}.filters{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.filters input[type=search]{max-width:260px}.filters label{display:flex;gap:4px;align-items:center}.filters select,.filters input[type=date]{background-color:var(--erp-color-bg-container);color:var(--erp-color-text);border:1px solid var(--erp-color-border);border-radius:4px}.field-error{margin:0;color:var(--erp-color-error-text)}.line-errors{margin:0;padding-left:20px;color:var(--erp-color-error-text)}.reductions{margin:0;padding-left:20px;font-variant-numeric:tabular-nums}.num{text-align:right;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;min-width:96px}.count{text-align:right;font-variant-numeric:tabular-nums}.ref{overflow-wrap:anywhere}.date,.doc,.amt{white-space:nowrap}.actions{min-width:160px}.actions button,.actions a{padding:0 4px}.table-scroll{min-width:0;overflow-x:auto;overscroll-behavior-inline:contain}.table-scroll th{white-space:nowrap}.doc-link{color:var(--erp-color-primary);text-decoration:underline;cursor:pointer;white-space:nowrap}.doc-link:hover{filter:brightness(.8)}.detail{display:grid;gap:12px;padding:16px;border:1px solid var(--erp-color-border);border-radius:8px;background:var(--erp-color-bg-container);min-width:0}.detail dl{display:grid;grid-template-columns:minmax(120px,180px) 1fr;gap:8px;margin:0}.detail dt{font-weight:600}.detail dd{margin:0;min-width:0}.lines-wrap{overflow-x:auto;min-width:0}.lines{width:100%;border-collapse:collapse}.lines caption{caption-side:top;text-align:left;font-weight:600;padding-bottom:4px;color:var(--erp-color-text)}.lines th,.lines td{padding:6px 8px;border-bottom:1px solid var(--erp-color-border)}.lines th{font-weight:600;text-align:left}.lines th.num{text-align:right}a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--erp-color-primary);outline-offset:2px}@media (max-width:600px){.detail dl{grid-template-columns:1fr}}`,
 })
 export class PaymentSettlementPage {
+  payableLabel(line: PaymentSettlementLine): string { return line.sourceDocumentNo || `#${line.payableId}`; }
+  payableErrorRef(payableId: number): string {
+    const line = this.detail()?.lines.find(item => item.payableId === payableId);
+    return line ? this.payableLabel(line) : this.errorLineLabels()[payableId] || `#${payableId}`;
+  }
   private readonly api = inject(PaymentSettlementService);
   private readonly company = inject(CompanyContextService);
   private readonly dialogs = inject(ErpDialogService);
@@ -201,6 +206,7 @@ export class PaymentSettlementPage {
   readonly loading = signal(false); readonly busy = signal(false);
   readonly error = signal<string | null>(null); readonly traceId = signal<string | null>(null);
   readonly lineErrors = signal<PaymentSettlementLineError[]>([]);
+  readonly errorLineLabels = signal<Record<number, string>>({});
   readonly notice = signal<Notice | null>(null);
   readonly reductions = signal<Reduction[]>([]);
   readonly filtered = signal(false); readonly rangeInvalid = signal(false);
@@ -339,6 +345,16 @@ export class PaymentSettlementPage {
         // The row may be stale (409 / 422 / 404): show the reason (and every refused line), then the current saved state.
         this.load(); this.fail(e);
         if (this.openId() === row.id) this.closeDetail();
+        if (this.lineErrors().length) {
+          const labelGeneration = this.generation;
+          this.api.get(row.id).subscribe({
+            next: detail => {
+              if (labelGeneration !== this.generation) return;
+              this.errorLineLabels.set(Object.fromEntries(detail.lines
+                .filter(line => !!line.sourceDocumentNo).map(line => [line.payableId, line.sourceDocumentNo!])));
+            }, error: () => undefined,
+          });
+        }
       },
     });
   }
@@ -377,7 +393,7 @@ export class PaymentSettlementPage {
       sort: this.sort() !== DEFAULT_SORT ? this.sort() : null, settlement,
     };
   }
-  private clearError(): void { this.error.set(null); this.traceId.set(null); this.lineErrors.set([]); }
+  private clearError(): void { this.error.set(null); this.traceId.set(null); this.lineErrors.set([]); this.errorLineLabels.set({}); }
   private fail(error: unknown): void {
     this.error.set(this.api.errorKey(error)); this.traceId.set(apiErrorTraceId(error)); this.lineErrors.set(paymentSettlementLineErrors(error));
   }

@@ -65,7 +65,7 @@ No endpoint or C# interface is implemented here. Proposed FI Contracts operation
 
 | Method | Read route (WU-FI-003c1) | Permission | Purpose |
 |---|---|---|---|
-| GET | `/api/v1/ap/purchase-sources` | `AP.PURCHASE_SOURCE.VIEW` | Stable paged company list; `supplierId`, `sourceId` (PUR invoice ID), inclusive `from`/`to` business date, `openOnly`; one sort `businessDate` (default descending) or `id`; keyword 400. Rows carry payable ID and open amounts (null when the payable row is missing). |
+| GET | `/api/v1/ap/purchase-sources` | `AP.PURCHASE_SOURCE.VIEW` | Stable paged company list; `supplierId`, `sourceId` (PUR invoice ID), inclusive `from`/`to` business date, `openOnly`; one sort `businessDate` (default descending) or `id`; keyword 400. Rows carry payable ID and open amounts (null when the payable row is missing), plus display-only `sourceDocumentNo` from PUR's company-scoped supplier invoice number port (null when unavailable). |
 | GET | `/api/v1/ap/purchase-sources/{id}` | `AP.PURCHASE_SOURCE.VIEW` | Immutable source, saved amount components, rate, journal ID and payable original/open; absent or other-company 404 `FI.PURCHASE_SOURCE.NOT_FOUND`; source without payable 500 `FI.PURCHASE_SOURCE.INCONSISTENT_STATE`. |
 | GET | `/api/v1/ap/purchase-sources/by-key/{sourceType}/{sourceId}` | `AP.PURCHASE_SOURCE.VIEW` | Permanent key lookup (`PurchaseInvoice`, PUR invoice ID) after timeout; uncommitted key 404, invalid type or ID 400. |
 
@@ -131,7 +131,7 @@ No route or C# interface is implemented here. Proposed FI Contracts operations `
 | POST | `/api/v1/ap/purchase-payments/{id}/withdraw` | `AP.PAYMENT.SUBMIT` | Body `{version}`. Pending → SYS round Cancelled, payment Draft. Other status 422 `FI.PURCHASE_PAYMENT.INVALID_STATUS`. (WU-FI-006b1) |
 | DELETE | `/api/v1/ap/purchase-payments/{id}` | `AP.PAYMENT.DELETE` | Soft delete unposted Draft/Rejected only. |
 | GET | `/api/v1/ap/payment-settlements` | `AP.SETTLEMENT.VIEW` | Paged current-company list (deleted excluded). Filters `status`, `supplierId`, `paymentId`, `from`/`to`, `keyword` (≤50; write-off or payment number); sort one of `businessDate` (default desc), `documentNo`, `totalAmount`. Rows carry supplier labels, `paymentDocumentNo`, `totalAmount`, `lineCount` and `journalId` (null until Posted). BR-FI-173. (WU-FI-006b3) |
-| GET | `/api/v1/ap/payment-settlements/{id}` | `AP.SETTLEMENT.VIEW` | Ordered allocations and saved balances. Each line: `lineNo`, `payableId`, `amount`, `payableOpenAmount` (current open base), `postingDate` (payable posting date) and `purchaseInvoiceId` (PUR invoice ID from the FI purchase source; WU-FI-006c5a). Create/replace responses carry the same lines. |
+| GET | `/api/v1/ap/payment-settlements/{id}` | `AP.SETTLEMENT.VIEW` | Ordered allocations and saved balances. Each line: `lineNo`, `payableId`, `amount`, `payableOpenAmount` (current open base), `postingDate` (payable posting date), `purchaseInvoiceId` (PUR invoice ID from the FI purchase source) and display-only `sourceDocumentNo` (PUR supplier invoice number via `IFinancePurchaseInvoiceNumberSource`, null when unavailable). Create/replace responses carry the same lines. |
 | POST | `/api/v1/ap/payment-settlements` | `AP.SETTLEMENT.CREATE` | Save Draft one-payment allocation. |
 | PUT | `/api/v1/ap/payment-settlements/{id}` | `AP.SETTLEMENT.EDIT` | Versioned Draft/Rejected edit. |
 | POST | `/api/v1/ap/payment-settlements/{id}/submit` | `AP.SETTLEMENT.SUBMIT` | Body `{version}`. Draft/Rejected → Draft checks re-run (422 with `lineErrors`) → SYS `AP.SETTLEMENT`; returns `{id, documentNo, status, version, approval, posting}`: Pending with `posting=null`, or Posted with the write-off receipt (journal, total, paymentUnappliedAmount, allocations with payableOpenBaseAmount) on a zero-step workflow. Posting rejections keep `FI.PAYMENT_WRITEOFF_POSTING.*`. BR-FI-172. (WU-FI-006b2) |
@@ -406,7 +406,7 @@ Errors: 401; 403 `COMMON.PERMISSION.DENIED`; 400 field errors (`lines[i].receiva
 
 | Method | Route | Permission | Contract |
 |---|---|---|---|
-| GET | `/api/v1/ar/collection-settlements/open-receivables` | `AR.SETTLEMENT.VIEW` | `PagedResult<OpenReceivableSummary>` `{receivableId, sourceType, sourceId, postingDate, currency, originalAmount, openAmount}`; `customerId` required; filter `postedOnOrBefore` (inclusive); sort `postingDate` (default ascending) or `openAmount`, one field; paging. Only current-company receivables with open amount > 0. |
+| GET | `/api/v1/ar/collection-settlements/open-receivables` | `AR.SETTLEMENT.VIEW` | `PagedResult<OpenReceivableSummary>` `{receivableId, sourceType, sourceId, postingDate, currency, originalAmount, openAmount, sourceDocumentNo}`; `sourceDocumentNo` is the display-only SD invoice number from a company-scoped port (null when unavailable). `customerId` required; filter `postedOnOrBefore` (inclusive); sort `postingDate` (default ascending) or `openAmount`, one field; paging. Only current-company receivables with open amount > 0. |
 
 Errors: 401; 403 `COMMON.PERMISSION.DENIED`; 400 field errors (`customerId`, `sort`, `pageSize`).
 

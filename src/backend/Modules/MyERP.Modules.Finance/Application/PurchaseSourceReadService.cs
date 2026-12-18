@@ -1,4 +1,6 @@
 using Microsoft.EntityFrameworkCore;
+using MyERP.Modules.Finance.Contracts;
+using MyERP.Modules.Finance.Infrastructure;
 using MyERP.Modules.Finance.Domain;
 using MyERP.Shared.Errors;
 using MyERP.Shared.Infrastructure.Persistence;
@@ -20,7 +22,8 @@ public sealed record PurchaseSourceQuery : PagedRequest
 
 public sealed record PurchaseSourceSummary(long Id, long SupplierId, PurchaseSourceType SourceType, long SourceId,
     int SourceVersion, DateOnly BusinessDate, string Currency, string BaseCurrency, decimal GrossAmount,
-    decimal BaseGrossAmount, long GlJournalId, long? PayableId, decimal? OpenAmount, decimal? OpenBaseAmount);
+    decimal BaseGrossAmount, long GlJournalId, long? PayableId, decimal? OpenAmount, decimal? OpenBaseAmount,
+    string? SourceDocumentNo = null);
 
 public sealed record PurchasePayableRead(long Id, DateOnly PostingDate, decimal OriginalAmount, decimal OpenAmount,
     decimal OriginalBaseAmount, decimal OpenBaseAmount);
@@ -31,7 +34,7 @@ public sealed record PurchaseSourceDetail(PurchaseSourceSummary Source, decimal 
 /// <summary>Committed FI purchase payable sources (WU-FI-003c1, ADR-239). Source and payable have no branch,
 /// department or owner dimension, so the granted SYS scope permits a company-wide read, as for GL journals.</summary>
 public sealed class PurchaseSourceReadService(MyErpDbContext db, ICurrentCompany company,
-    ICurrentAuthorization authorization)
+    ICurrentAuthorization authorization, IEnumerable<IFinancePurchaseInvoiceNumberSource> invoiceNumbers)
 {
     public const string ViewPermission = "AP.PURCHASE_SOURCE.VIEW";
     public const string NotFound = "FI.PURCHASE_SOURCE.NOT_FOUND";
@@ -75,6 +78,14 @@ public sealed class PurchaseSourceReadService(MyErpDbContext db, ICurrentCompany
                 x.payable == null ? null : x.payable.OpenAmount,
                 x.payable == null ? null : x.payable.OpenBaseAmount))
             .ToListAsync(token);
+        var invoiceIds = items.Where(x => x.SourceType == PurchaseSourceType.PurchaseInvoice)
+            .Select(x => x.SourceId).Distinct().ToArray();
+        if (invoiceIds.Length > 0 && PostingServiceSupport.SingleOrNull(invoiceNumbers) is { } numberSource)
+        {
+            var labels = await numberSource.GetInvoiceNumbersAsync(db.CurrentCompanyId ?? 0, invoiceIds, token);
+            items = items.Select(x => x.SourceType == PurchaseSourceType.PurchaseInvoice
+                ? x with { SourceDocumentNo = labels.GetValueOrDefault(x.SourceId) } : x).ToList();
+        }
         return PagedResult.Create(items, request, count);
     }
 

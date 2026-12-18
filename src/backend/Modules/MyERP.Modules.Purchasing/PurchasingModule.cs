@@ -73,6 +73,7 @@ public sealed class PurchasingModule : IErpModule
         services.AddScoped<IPurchaseInvoiceExchangeSource, PurchaseInvoiceExchangeSource>();
         // FI 應付過帳來源埠（WU-PUR-008b3、ADR-207）：FI 在 PUR POST 交易內讀取保存發票。
         services.AddScoped<MyERP.Modules.Finance.Contracts.IFinancePurchaseInvoiceSource, PurchaseInvoiceFinanceSource>();
+        services.AddScoped<MyERP.Modules.Finance.Contracts.IFinancePurchaseInvoiceNumberSource, PurchaseInvoiceNumberSource>();
         services.AddScoped<IPurchaseInvoiceDraftSessionFactory, PurchaseInvoiceDraftSessionFactory>();
         services.AddScoped<PurchaseInvoiceDraftSaveService>();
         services.AddScoped<PurchaseInvoiceDraftMutationService>();

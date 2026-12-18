@@ -1,5 +1,7 @@
 using System.Data;
 using Microsoft.EntityFrameworkCore;
+using MyERP.Modules.Finance.Contracts;
+using MyERP.Modules.Finance.Infrastructure;
 using MyERP.Modules.Finance.Domain;
 using MyERP.Modules.MasterData.Contracts;
 using MyERP.Shared.Errors;
@@ -28,7 +30,7 @@ public sealed record PurchasePaymentSettlementDraftInput(long PaymentId, DateOnl
 /// it came from (FI source snapshot, WU-FI-006c5).
 /// </summary>
 public sealed record PurchasePaymentSettlementLineDetail(int LineNo, long PayableId, decimal Amount,
-    decimal PayableOpenAmount, DateOnly PostingDate, long PurchaseInvoiceId);
+    decimal PayableOpenAmount, DateOnly PostingDate, long PurchaseInvoiceId, string? SourceDocumentNo = null);
 
 /// <summary>Saved write-off Draft with the referenced payment's number and current unapplied amount.</summary>
 public sealed record PurchasePaymentSettlementDraftDetail(long Id, string DocumentNo, long SupplierId,
@@ -74,7 +76,8 @@ public static class PurchasePaymentSettlementLineReasons
 /// </summary>
 public sealed class PurchasePaymentSettlementDraftService(MyErpDbContext db, ICurrentCompany currentCompany,
     ICurrentAuthorization authorization, INumberGenerator numbers, ICurrencyLookup currencies,
-    ISupplierSelectionOptions supplierOptions, IClock clock)
+    ISupplierSelectionOptions supplierOptions, IClock clock,
+    IEnumerable<IFinancePurchaseInvoiceNumberSource> invoiceNumbers)
 {
     public const string DocumentType = "AP.SETTLEMENT";
     public const string ViewPermission = "AP.SETTLEMENT.VIEW";
@@ -370,6 +373,13 @@ public sealed class PurchasePaymentSettlementDraftService(MyErpDbContext db, ICu
                 select new PurchasePaymentSettlementLineDetail(line.LineNo, line.PayableId, line.Amount,
                     payable.OpenBaseAmount, payable.PostingDate, source.SourceId))
             .ToListAsync(token);
+        var invoiceIds = lines.Select(line => line.PurchaseInvoiceId).Distinct().ToArray();
+        if (invoiceIds.Length > 0 && PostingServiceSupport.SingleOrNull(invoiceNumbers) is { } numberSource)
+        {
+            var labels = await numberSource.GetInvoiceNumbersAsync(x.CompanyId, invoiceIds, token);
+            lines = lines.Select(line => line with { SourceDocumentNo = labels.GetValueOrDefault(line.PurchaseInvoiceId) })
+                .ToList();
+        }
         var paymentNo = await db.Set<PurchasePaymentDocument>().AsNoTracking().IgnoreQueryFilters()
             .Where(p => p.CompanyId == x.CompanyId && p.Id == x.PaymentId).Select(p => p.DocumentNo)
             .SingleOrDefaultAsync(token);

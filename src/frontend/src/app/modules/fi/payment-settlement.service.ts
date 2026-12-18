@@ -32,6 +32,7 @@ export interface PaymentSettlementSummary {
  */
 export interface PaymentSettlementLine {
   lineNo: number; payableId: number; amount: string; payableOpenAmount: string; postingDate: string; purchaseInvoiceId: number;
+  sourceDocumentNo?: string | null;
 }
 
 /** Detail (`PurchasePaymentSettlementDraftDetail`): the payment's current unapplied amount (null when not posted). */
@@ -67,7 +68,7 @@ export interface PaymentSettlementDraftLine {
   /** Open base amount when read (exact text); null when unknown. Posting re-checks it. */
   openAmount: string | null;
   /** PUR purchase invoice ID of the payable (from the picker or the saved detail). */
-  invoiceId: number | null; postingDate: string | null;
+  invoiceId: number | null; postingDate: string | null; sourceDocumentNo?: string | null;
 }
 /** Form values (WU-FI-006c2). The supplier follows the chosen payment and is not sent (the server derives it). */
 export interface PaymentSettlementDraft {

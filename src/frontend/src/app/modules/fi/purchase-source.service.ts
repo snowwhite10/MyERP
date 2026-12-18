@@ -14,6 +14,7 @@ export interface PurchaseSourceSummary {
   id: number; supplierId: number; sourceType: PurchaseSourceType; sourceId: number; sourceVersion: number;
   businessDate: string; currency: string; baseCurrency: string; grossAmount: string; baseGrossAmount: string;
   glJournalId: number; payableId: number | null; openAmount: string | null; openBaseAmount: string | null;
+  sourceDocumentNo?: string | null;
 }
 export interface PurchasePayableRead {
   id: number; postingDate: string; originalAmount: string; openAmount: string;

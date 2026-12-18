@@ -3565,3 +3565,19 @@ WU-BI-001a16 source-capture scenarios for REQ_F4116.19.3 and BR-FI-124/129–132
 | FI-RPT-SQL-024 | File | N/A: this DTO source has no file operation. Frozen export and file limits belong to the later manifest/export unit. | E | N/A |
 
 Existing `OtherIncomeExpenseRulesTests` cover the pure U layer. No new I/E test or assertion was added under the first-phase rule.
+
+WU-FI-SETTLE-PICKER-LABEL scenarios (2026-12-19T02:35:00+08:00; REQ_F4116.5.9/.5.11/.6.1/.6.2; first-phase §14 pauses new automated tests):
+
+| ID | Category | Scenario and expected evidence | Level | Status |
+|---|---|---|---|---|
+| FI-SETLBL-001 | Normal | Authorised AR picker and saved line show SD invoice number; AP picker, saved line and detail show PUR supplier invoice number. UI label identifies the same FI allocation ID and amount returned by API. | I,E | Existing simulated E2E fixture updated; owner SQL pending |
+| FI-SETLBL-002 | Boundary | Empty page and missing owner number return null label; UI uses `#` plus FI ID. At page size 200 and 1000 saved lines, batching keeps order and all amounts. | I,E | TODO, second phase |
+| FI-SETLBL-003 | Duplicate/conflict | Duplicate invoice ID in requested lines is looked up once; a stale version remains 409 and the label cannot change allocation identity. | U,I | TODO, second phase |
+| FI-SETLBL-004 | Partial result | A page with labelled and unlabelled sources shows numbers only for matches; no row or amount is skipped because one label is missing. | I,E | TODO, second phase |
+| FI-SETLBL-005 | Permission | FI read grant and current-company filter run before the owner port; foreign invoice IDs never return labels; switching company clears former labels. | I,E | TODO, second phase |
+| FI-SETLBL-006 | State | Draft/Rejected/Pending/Posted saved lines use the same display lookup; labels never authorize edit or imply posting. | I,E | TODO, second phase |
+| FI-SETLBL-007 | Relation | A soft-deleted owner invoice or absent historical owner row gives the FI ID fallback; saved FI line and posting evidence remain unchanged. | I | TODO, second phase |
+| FI-SETLBL-008 | Error | FI 400/409/422/500/timeout retains existing translated field/line messages and trace ID; a known invoice label appears in the line refusal, unknown ID falls back. | E | Existing simulated line refusal updated; other cases TODO |
+| FI-SETLBL-009 | File | N/A: these read responses and forms do not import or upload files. | E | N/A |
+
+No new automated test was added in this work unit under first-phase §14. Existing mocked E2E keeps checking screen messages against its saved FI balances; new owner-port SQL assertions are reserved for the second phase.

@@ -71,7 +71,7 @@ async function mockServer(page: Page, server: Server) {
         && (!before || r.postingDate <= before) && units(server.open[Number(rid)] ?? '0') > 0n)
         .sort(([a, x], [b, y]) => x.postingDate.localeCompare(y.postingDate) || Number(a) - Number(b))
         .map(([rid, r]) => `{"receivableId":${rid},"sourceType":"Invoice","sourceId":${900 + Number(rid)},"postingDate":"${r.postingDate}",`
-          + `"currency":"TWD","originalAmount":${server.open[Number(rid)]},"openAmount":${server.open[Number(rid)]}}`);
+          + `"currency":"TWD","originalAmount":${server.open[Number(rid)]},"openAmount":${server.open[Number(rid)]},"sourceDocumentNo":"SI202611${rid}"}`);
       return text(200, `{"items":[${rows.join(',')}],"totalCount":${rows.length},"page":1,"pageSize":10}`);
     }
     const match = /collection-settlements(?:\/(\d+))?(?:\/(submit|withdraw))?$/.exec(url.pathname)!;
@@ -205,7 +205,7 @@ test('FI-SETL-UI-102/103 a refused submit names each bad line and changes nothin
   await page.goto(PAGE);
   await page.getByTestId('fi-settle-submit-1').click();
   await expect(page.getByTestId('fi-settle-error')).toContainText('部分明細無法核銷，沒有核銷任何應收');
-  await expect(page.getByTestId('fi-settle-line-error-2')).toHaveText('第 2 行（應收 #11）：金額超過此應收目前的未清金額（可能已被折讓或核銷）。');
+  await expect(page.getByTestId('fi-settle-line-error-2')).toHaveText('第 2 行（應收 SI20261111）：金額超過此應收目前的未清金額（可能已被折讓或核銷）。');
   await expect(page.getByTestId('fi-settle-line-error-1')).toHaveCount(0);
   await expect(page.getByTestId('fi-settle-notice')).toHaveCount(0);
   await expect(page.getByTestId('fi-settle-status-1')).toHaveText('草稿');

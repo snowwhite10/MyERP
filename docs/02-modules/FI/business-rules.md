@@ -449,6 +449,8 @@ BR-FI-162 (WU-FI-005c2a, 2026-11-15T05:19:06+08:00, ADR-132): Open receivables f
 
 BR-FI-163 (WU-FI-005c2b2, 2026-11-15T06:28:29+08:00, ADR-134): Settlement allocation form (interface 6.30):
 
+- WU-FI-SETTLE-PICKER-LABEL (2026-12-19T02:35:00+08:00): FI may request only company-scoped invoice number labels from SD/PUR through FI-owned read ports, after its own read permission and company filters. Missing labels fall back to internal receivable/payable IDs. Picker and saved detail labels are display-only; amount validation and posting continue to use FI IDs and saved source evidence.
+
 - Only Draft and Rejected settlements are editable; saving a Rejected one returns it to Draft. Saving never applies or reserves anything.
 - The chosen posted collection decides the customer. Choosing a collection of another customer removes the chosen lines.
 - Receivables offered are the customer's open ones posted on or before the settlement date; one receivable appears at most once.

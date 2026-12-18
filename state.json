@@ -4,9 +4,9 @@
     "status":  "IN_PROGRESS",
     "phase":  "P1",
     "currentModule":  "FI",
-    "currentWorkUnit":  "WU-FI-MAP-UI-SHARED",
-    "lastCompletedWorkUnit":  "WU-FI-MAP-UI-SHARED",
-    "nextAction":  "第一期衝刺：按 backlog 收窄表次序（1～9 已完成）。下一輪只做一個工作單元：優先 WU-FI-SETTLE-PICKER-LABEL（P3），將收款核銷應收選擇框與行錯誤、付款核銷應付欄顯示發票單號；先核對 FI／PUR 既有來源 port 和範圍，一輪確實做不完才拆分。deferredVerifications 中 FI-009a2、FI-006a／006a1、BI-003a1、P0-CLOCK-PRECISION 不得單獨挑驗。",
+    "currentWorkUnit":  "WU-FI-SETTLE-PICKER-LABEL",
+    "lastCompletedWorkUnit":  "WU-FI-SETTLE-PICKER-LABEL",
+    "nextAction":  "第一期衝刺：按 backlog 收窄表次序（1～9 已完成）。下一輪只做 WU-SD-003c7（P3）：按 SD qa-report 核對訂單明細中文冒號、Edit 稅碼標籤與淺色成功提示，更新對應介面規格並以現有定向 E2E／亮暗截圖驗證；第一期 §14 不新增測試。deferredVerifications 的 FI-009a2、FI-006a／006a1、BI-003a1、P0-CLOCK-PRECISION 不得單獨挑驗。",
     "modules":  {
                     "SYS":  "DONE",
                     "MD":  "DONE",
@@ -137,7 +137,8 @@
                              "WU-P1-ORDER6-REGRESSION":  0,
                              "WU-SD-QA":  1,
                              "WU-DOC-P1-SRS":  1,
-                             "WU-SYS-CONFLICT-MSG":  0
+                             "WU-SYS-CONFLICT-MSG":  0,
+                             "WU-FI-SETTLE-PICKER-LABEL":  0
                          },
     "blockedWorkUnits":  [
 
@@ -288,6 +289,6 @@
                      "rounds":  0,
                      "consecutiveRoundsWithoutIdea":  0
                  },
-    "lastSuccessfulPush":  "2026-12-19T02:25:40+08:00",
-    "updatedAt":  "2026-12-19T02:25:40+08:00"
+    "lastSuccessfulPush":  "2026-12-19T02:43:51+08:00",
+    "updatedAt":  "2026-12-19T02:43:51+08:00"
 }

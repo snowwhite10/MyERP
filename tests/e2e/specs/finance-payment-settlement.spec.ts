@@ -27,10 +27,12 @@ const summary = (d: Doc) => ({ id: d.id, documentNo: d.documentNo, supplierId: 3
 const POSTED: Record<number, string> = { 10: '2026-12-01', 11: '2026-12-02', 12: '2026-12-20' };
 const detail = (s: Server, d: Doc) => ({ ...summary(d), paymentUnappliedAmount: s.unapplied, remark: d.remark,
   lines: d.lines.map((l, i) => ({ lineNo: i + 1, payableId: l.payableId, amount: l.amount, payableOpenAmount: s.open[l.payableId] ?? '0',
-    postingDate: POSTED[l.payableId], purchaseInvoiceId: 900 + l.payableId })) });
+    postingDate: POSTED[l.payableId], purchaseInvoiceId: 900 + l.payableId,
+    sourceDocumentNo: `INV-2026-${900 + l.payableId}` })) });
 const source = (payableId: number, open: string, businessDate: string) => ({ id: 500 + payableId, supplierId: 3,
   sourceType: 'PurchaseInvoice', sourceId: 900 + payableId, sourceVersion: 1, businessDate, currency: 'TWD', baseCurrency: 'TWD',
-  grossAmount: open, baseGrossAmount: open, glJournalId: 1, payableId, openAmount: open, openBaseAmount: open });
+  grossAmount: open, baseGrossAmount: open, glJournalId: 1, payableId, openAmount: open, openBaseAmount: open,
+  sourceDocumentNo: `INV-2026-${900 + payableId}` });
 
 function seeded(): Server {
   return { unapplied: '600.5', open: { 10: '400', 11: '300.25', 12: '50' }, writes: [], failList: false, refuseNext: false,
@@ -119,7 +121,7 @@ test('FI-PSET-UI-101 list: refused submit names the line, posting shows each pay
 
   await page.getByTestId('fi-pset-submit-1').click();
   await expect(page.getByTestId('fi-pset-error')).toContainText('部分明細無法核銷');
-  await expect(page.getByTestId('fi-pset-line-error-2')).toHaveText('第 2 行（應付 #11）：金額超過此應付目前的未清金額（可能已被其他核銷沖抵）。');
+  await expect(page.getByTestId('fi-pset-line-error-2')).toHaveText('第 2 行（應付 INV-2026-911）：金額超過此應付目前的未清金額（可能已被其他核銷沖抵）。');
   await expect(page.getByTestId('fi-pset-notice')).toHaveCount(0);
   expect(s.docs[0].status).toBe('Draft');
   expect(s.open[11]).toBe('300.25');
@@ -218,9 +220,9 @@ test('FI-PSET-UI-102 create: payment, payables as of the date, screen checks, ex
   await expect(page.getByTestId('fi-pset-form-no')).toHaveText('PS2026120002');
   await expect(page.getByTestId('fi-pset-form-total')).toHaveText('600.1234');
   // Saved lines keep their posting date and purchase invoice after reopening (WU-FI-006c5).
-  await expect(page.getByTestId('fi-pset-form-line-10')).toContainText('Purchase invoice #910');
+  await expect(page.getByTestId('fi-pset-form-line-10')).toContainText('INV-2026-910');
   await expect(page.getByTestId('fi-pset-form-line-10')).toContainText('2026-12-01');
-  await expect(page.getByTestId('fi-pset-form-line-11')).toContainText('Purchase invoice #911');
+  await expect(page.getByTestId('fi-pset-form-line-11')).toContainText('INV-2026-911');
   await expect(page.getByTestId('fi-pset-form-line-11')).toContainText('2026-12-02');
   await capture(page, '6.16-edit-light-en');
   await chooseTheme(page, 'dark'); await capture(page, '6.16-edit-dark-en');
