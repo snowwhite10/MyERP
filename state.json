@@ -3,10 +3,10 @@
     "project":  "MyERP",
     "status":  "IN_PROGRESS",
     "phase":  "P1",
-    "currentModule":  "SD",
-    "currentWorkUnit":  "WU-SD-PRICING-REQUIRED-MARK",
-    "lastCompletedWorkUnit":  "WU-SD-PRICING-REQUIRED-MARK",
-    "nextAction":  "第一期衝刺：按 backlog 收窄表次序（1～9 已完成，現為緩衝期；WU-SD-PRICING-REQUIRED-MARK 已 DONE）。下一輪從第一期模組（SYS／MD／INV／PUR／SD／BI）optimization-log.md 或 QA 報告挑一項尚未處理、未標第二期的 P3 介面／用語修正，先寫入 backlog 再做；只做前端或文件小切片，按第一期 §14 建置及跑既有定向單元／E2E，不新增測試。若無可做項目，改做 WU-DOC 一致性覆核（DocGen 0 Error）。deferredVerifications 不得單獨挑驗。",
+    "currentModule":  "BI",
+    "currentWorkUnit":  "WU-DOC-P1-CHECK",
+    "lastCompletedWorkUnit":  "WU-DOC-P1-CHECK",
+    "nextAction":  "第一期衝刺：按 backlog 收窄表次序（1～9 已完成，現為緩衝期）。下一輪做 WU-DOC-BI-SHARED-INTERFACES：核對 BI ui-spec 7.3／7.4、7.7／7.8、7.15／7.16 與三個共用報表頁，為六個檢視補獨立介面項目 ID 與追溯；隔離 DocGen 確認 0 Error、INTERFACE_WITHOUT_ITEMS 減少六項。按第一期 §14 不新增測試；deferredVerifications 不得單獨挑驗。",
     "modules":  {
                     "SYS":  "DONE",
                     "MD":  "DONE",
@@ -296,5 +296,5 @@
                      "consecutiveRoundsWithoutIdea":  0
                  },
     "lastSuccessfulPush":  "2026-12-19T06:21:36+08:00",
-    "updatedAt":  "2026-12-19T06:21:36+08:00"
+    "updatedAt":  "2026-12-19T06:27:32+08:00"
 }

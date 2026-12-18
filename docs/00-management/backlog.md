@@ -26,6 +26,13 @@
 | 9 | 12/29 | WU-DOC-P1-SRS | 第一期 SRS／SDS／需求總表，DocGen 0 Error |
 | - | 12/30–31 | 緩衝 | 延誤補做；仍有空檔才做 WU-P0-015、WU-P0-016 真實啟動 smoke |
 
+緩衝期文件覆核：
+
+| ID | 模組 | 工作單元 | 優先級 | 狀態 | 依賴 | 備註 |
+|---|---|---|---|---|---|---|
+| WU-DOC-P1-CHECK | - | 以最新來源隔離重產 SRS／SDS／需求總表，覆核 DocGen 一致性報告為 0 Error，記錄警告範圍與下一步 | P3 | DONE | WU-DOC-P1-SRS | 2026-12-19T06:27:32+08:00：隔離重產 0 Error／629 Warning；後端 Debug 建置 0 警告／錯誤，DocGen 測試 22/22。Warning：TRACE_GAP 375、MISSING_SUBFUNCTION 237、INTERFACE_WITHOUT_ITEMS 13、PARITY_OPEN 3、SCHEMA_NOT_CHECKED 1；本輪無 SQL 連線，未宣稱 schema 重新驗證。 |
+| WU-DOC-BI-SHARED-INTERFACES | BI | 補 7.3／7.4、7.7／7.8、7.15／7.16 共用報表檢視的介面項目追溯，使 DocGen 不再報這六個 INTERFACE_WITHOUT_ITEMS | P3 | TODO | WU-DOC-P1-CHECK | 2026-12-19T06:27:32+08:00：六個檢視已有共用頁面項目，但只有 7.2／7.6／7.14 項目 ID；下一輪核對 ui-spec 與實際頁面後，為各檢視配置獨立介面項目，避免 SRS 原型出現空頁。 |
+
 ### 原次序表（2026-11-26，已被上表取代，只作記錄）
 
 > 人手於 2026-11-26 指示：一個月內完成第一期的模組與文件。**選工作單元時先按本節次序**，本節全部完成或受阻後，才做本節以外的項目。

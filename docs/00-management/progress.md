@@ -1,5 +1,7 @@
 # 進度總覽
 
+- 2026-12-19T06:27:32+08:00 WU-DOC-P1-CHECK 完成（P3，第一期緩衝期）：最新來源隔離重產 SRS、SDS、需求總表、原型與一致性報告，DocGen 0 Error／629 Warning；後端 Debug 建置 0 警告／錯誤，DocGen 既有測試 22/22 通過。Warning 分為 TRACE_GAP 375、MISSING_SUBFUNCTION 237、INTERFACE_WITHOUT_ITEMS 13、PARITY_OPEN 3、SCHEMA_NOT_CHECKED 1；本輪未連 SQL，故沒有重新驗證資料庫 schema，正式產出未改。發現 BI 六個共用報表檢視有頁面但缺獨立介面項目，列 WU-DOC-BI-SHARED-INTERFACES P3 為下一輪。第一期 §14 未新增測試。
+
 - 2026-12-19T06:20:30+08:00 WU-SD-PRICING-REQUIRED-MARK 完成（P3）：接手上一輪 31 項未提交變更，報價 2.2／訂單 2.5 的覆核理由在偏離定價規則或伺服器要求時顯示必填星號並設定 `aria-required`，Legacy 可選理由保持可選。SD ui-spec 同步；前端 production 建置成功、定向單元 21/21、定向 E2E 8/8。亮暗代表截圖已目視，無新增 P1／P2；定向 E2E 重拍既有 QA 截圖。第一期 §14 未新增測試，第二期補測試列入 backlog。下一輪按緩衝期規則選下一項第一期模組 P3 小修，若無則 DocGen 一致性覆核。
 
 - 2026-12-19T06:09:00+08:00 WU-SD-FOCUS-AFTER-REFUSAL 完成（P3）：2.8 新增出貨單、2.9 編輯出貨單遇伺服器拒絕某一行（422 lineNo）時，原本在表單仍停用時就聚焦，數量欄實際沒有取得焦點；改用與發票開票頁相同的 afterNextRender＋微任務（focusSelector），2.5 訂單表單一併改為同一寫法。臨時 Playwright 斷言證實舊碼兩頁失焦、新碼通過，斷言已撤回。SD ui-spec REQ_IO_A2.8.7／2.9.6 補說明。前端 production 建置成功、三頁單元 48/48、SD 訂單／出貨 E2E 43/43，重寫截圖已還原。未新增測試（補測試列 WU-SD-FOCUS-AFTER-REFUSAL-T）。下一項：緩衝期第一期模組 P3 小修。
