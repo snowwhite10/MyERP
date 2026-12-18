@@ -146,16 +146,17 @@ export class OtherPaymentEditor implements OnInit {
   hasCategory(id: number): boolean { return this.categories().some(x => x.id === id && x.isActive); }
   hasFund(id: number): boolean { return this.funds().some(x => x.id === id && x.isActive); }
   dirty(): boolean { return this.editing() && JSON.stringify(this.draft) !== this.original; }
+  confirmDiscard(): boolean { return window.confirm(this.translate.instant('fi.otherPayment.discard')); }
   close(): void {
-    if (this.dirty() && !window.confirm(this.translate.instant('fi.otherPayment.discard'))) return;
+    if (this.dirty() && !this.confirmDiscard()) return;
     this.dismissed.emit();
   }
   cancelEdit(): void {
-    if (this.dirty() && !window.confirm(this.translate.instant('fi.otherPayment.discard'))) return;
+    if (this.dirty() && !this.confirmDiscard()) return;
     this.editing.set(false); this.error.set(null); this.issues.set({});
   }
   reload(): void {
-    if (this.dirty() && !window.confirm(this.translate.instant('fi.otherPayment.discard'))) return;
+    if (this.dirty() && !this.confirmDiscard()) return;
     this.loadDetail();
   }
   loadCategories(more = false): void {
@@ -229,6 +230,8 @@ export class OtherPaymentEditor implements OnInit {
   private handleError(error: unknown): void {
     this.error.set(this.api.errorKey(error)); this.traceId.set(apiErrorTraceId(error));
     if (this.error() === 'fi.otherPayment.error.reference') {
+      // The reason is shown once, beside the reference field; repeating it in the header adds noise (WU-FI-007c4b).
+      this.error.set(null); this.traceId.set(null);
       const issues: OtherPaymentIssues = { bankReference: 'duplicate' }; this.issues.set(issues); this.focusFirstIssue(issues); return;
     }
     if (error instanceof HttpErrorResponse && error.status === 400) {

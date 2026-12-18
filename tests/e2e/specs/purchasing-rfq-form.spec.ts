@@ -305,7 +305,7 @@ test('PUR-RFQ-081 shows an empty source choice and retains the draft', async ({ 
   });
   await page.goto('/pur/rfqs/new'); await fillDraft(page);
   await page.getByTestId('pur-rfq-source-0').click();
-  await expect(page.getByTestId('erp-select-table')).toContainText('暫無資料');
+  await expect(page.getByTestId('erp-select-table')).toContainText('目前沒有可選項目。');
   await expect(page.getByTestId('erp-select-confirm')).toBeDisabled();
   await page.waitForTimeout(350);
   await page.screenshot({ path: '../../tests/qa/PUR/screenshots/4.12-source-empty-light-zh-Hant.png', fullPage: true });

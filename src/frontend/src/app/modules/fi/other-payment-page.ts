@@ -1,5 +1,5 @@
 import { LocationStrategy } from '@angular/common';
-import { ChangeDetectionStrategy, Component, DestroyRef, effect, inject, signal, untracked, ViewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, DestroyRef, effect, inject, signal, untracked, ViewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
@@ -55,7 +55,7 @@ const TAG: Record<OtherPaymentStatus, DocumentStatus> = {
         (changed)="load()" (dismissed)="showMapEditor.set(false)" /> }
       @if (deletedNo(); as no) { <nz-alert nzType="success" [nzMessage]="'fi.otherPayment.deleted' | translate: { no }" nzShowIcon
         role="status" aria-live="polite" data-testid="fi-op-deleted" /> }
-      @if (editor(); as selection) { <erp-other-payment-editor [paymentId]="selection.id" (changed)="load()"
+      @for (selection of editorSlot(); track selection.seq) { <erp-other-payment-editor [paymentId]="selection.id" (changed)="load()"
         (deleted)="deletedNo.set($event)" (dismissed)="closeDetail()" /> }
       <form class="filters" (ngSubmit)="search()" data-testid="fi-op-filters">
         <input nz-input type="search" name="keyword" autocomplete="off" spellcheck="false" maxlength="50" [(ngModel)]="keyword"
@@ -119,7 +119,10 @@ export class OtherPaymentPage implements HasUnsavedChanges {
   readonly canViewMaps = inject(PermissionService).has('GL.OTHER_PAYMENT_MAP.VIEW');
   readonly statuses = OTHER_PAYMENT_STATUSES;
   readonly rows = signal<OtherPaymentSummary[]>([]);
-  readonly editor = signal<{ id: number | null } | null>(null);
+  /** Open editor: `id: null` creates a Draft; a number shows that saved payment (`payment=<id>` in the URL). */
+  readonly editor = signal<{ id: number | null; seq: number } | null>(null);
+  /** Keyed by `seq` so opening another row recreates the editor instead of reusing a stale one (WU-FI-008c7). */
+  readonly editorSlot = computed(() => { const open = this.editor(); return open ? [open] : []; });
   readonly showMapEditor = signal(false);
   /** Document number of the draft just deleted from the editor; cleared when another editor opens. */
   readonly deletedNo = signal<string | null>(null);
@@ -132,7 +135,7 @@ export class OtherPaymentPage implements HasUnsavedChanges {
   keyword = ''; status = ''; from = ''; to = '';
   /** Filters of the last accepted search: paging, sorting, retry and the URL use these, not unsent typing. */
   private applied: Filters = NO_FILTERS;
-  private generation = 0; private first = true;
+  private generation = 0; private first = true; private editorSeq = 0;
 
   constructor() {
     this.restoreFromUrl();
@@ -158,7 +161,7 @@ export class OtherPaymentPage implements HasUnsavedChanges {
     if (!map.expenseAccount?.isUsable) return 'fi.otherPayment.map.accountInvalid';
     return 'fi.otherPayment.map.ready';
   }
-  openCreate(): void { if (this.canCreate) { this.deletedNo.set(null); this.editor.set({ id: null }); this.updateUrl(); } }
+  openCreate(): void { if (this.canCreate) this.switchEditor(null); }
   paymentHref(id: number): string {
     if (!this.route || !this.router) return `?payment=${id}`;
     const tree = this.router.createUrlTree([], { relativeTo: this.route, queryParams: this.urlParams(id) });
@@ -169,8 +172,13 @@ export class OtherPaymentPage implements HasUnsavedChanges {
     if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
     event.preventDefault(); this.openDetail(id);
   }
-  openDetail(id: number): void { this.deletedNo.set(null); this.editor.set({ id }); this.updateUrl(); }
+  openDetail(id: number): void { this.switchEditor(id); }
   closeDetail(): void { this.editor.set(null); this.updateUrl(); }
+  /** Replacing an editor with unsaved input asks first, like closing it does; refusing keeps the editor and the URL. */
+  private switchEditor(id: number | null): void {
+    if (this.editorComponent?.dirty() && !this.editorComponent.confirmDiscard()) return;
+    this.deletedNo.set(null); this.editor.set({ id, seq: ++this.editorSeq }); this.updateUrl();
+  }
   reset(): void { this.keyword = ''; this.status = ''; this.from = ''; this.to = ''; this.search(); }
   search(resetPage = true): void {
     this.rangeInvalid.set(!!this.from && !!this.to && this.from > this.to);
@@ -224,7 +232,7 @@ export class OtherPaymentPage implements HasUnsavedChanges {
     const sort = params.get('sort') ?? '';
     if ((SORTS as readonly string[]).includes(sort.replace(/^-/, ''))) this.sort.set(sort);
     const id = paymentId(params.get('payment'));
-    if (id !== null) this.editor.set({ id });
+    if (id !== null) this.editor.set({ id, seq: ++this.editorSeq });
   }
 
   /** Replaces the URL query with the applied filters, page and sort; defaults are omitted. */

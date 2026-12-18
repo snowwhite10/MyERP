@@ -415,12 +415,12 @@ test('SD-ORDER-UI-016 empty approved-quotation selector explains disabled conver
   await expect(page.getByTestId('sd-order-create-convert-reason')).toContainText('請先選擇已核准報價');
   await page.getByRole('button', { name: '選擇報價' }).click();
   await expect(page.getByTestId('erp-select-confirm')).toBeDisabled();
-  await expect(page.getByRole('dialog')).toContainText('暫無資料');
+  await expect(page.getByRole('dialog')).toContainText('目前沒有可選項目。');
   await capture(page, 'empty-quotation-light-zh-Hant');
   await page.getByTestId('erp-select-cancel').click();
   await chooseTheme(page, 'dark');
   await page.getByRole('button', { name: '選擇報價' }).click();
-  await expect(page.getByRole('dialog')).toContainText('暫無資料');
+  await expect(page.getByRole('dialog')).toContainText('目前沒有可選項目。');
   await capture(page, 'empty-quotation-dark-zh-Hant');
   expect(writes).toBe(0);
 });

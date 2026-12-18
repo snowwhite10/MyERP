@@ -45,6 +45,8 @@ describe('FI-OP-UI-007 editor actions', () => {
     expect(fixture.componentInstance.draft.bankReference).toBe('WD-1');
     expect(fixture.nativeElement.querySelector('[data-testid="fi-op-reference-error"]')?.textContent).toContain('already used');
     expect(fixture.nativeElement.querySelector('[data-testid="fi-op-reference"]').getAttribute('aria-invalid')).toBe('true');
+    expect(fixture.nativeElement.querySelector('[data-testid="fi-op-write-error"]'),
+      'the duplicate reason is shown once, beside the field, not repeated in the header').toBeNull();
     fixture.componentInstance.draft.bankReference = 'WD-2';
     fixture.componentInstance.save();
     http.expectOne(r => r.method === 'POST' && r.url === '/api/v1/ap/other-payments').flush({ id: 7 });

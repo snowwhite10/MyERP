@@ -110,8 +110,15 @@ export class SafetyStockPage {
     });
   }
   chooseWarehouse(): void { this.selection.choose('warehouse').subscribe(rows => { if (rows?.[0]) { this.warehouseFilter.set(rows[0]); this.search(); } }); }
-  chooseItem(): void { this.selection.choose('item').subscribe(rows => { if (rows?.[0]) this.item.set(rows[0]); }); }
-  chooseFormWarehouse(): void { this.selection.choose('warehouse').subscribe(rows => { if (rows?.[0]) this.formWarehouse.set(rows[0]); }); }
+  chooseItem(): void { this.selection.choose('item').subscribe(rows => { if (rows?.[0]) {
+    this.item.set(rows[0]); this.clearMissingReferenceError();
+  } }); }
+  chooseFormWarehouse(): void { this.selection.choose('warehouse').subscribe(rows => { if (rows?.[0]) {
+    this.formWarehouse.set(rows[0]); this.clearMissingReferenceError();
+  } }); }
+  private clearMissingReferenceError(): void {
+    if (this.item() && this.formWarehouse() && this.formError() === 'inv.safety.missingReference') this.formError.set(null);
+  }
   newThreshold(): void { if (!this.canEdit() || this.busy()) return; this.item.set(null); this.formWarehouse.set(null); this.quantity = ''; this.formError.set(null);
     this.editing.set({ id: 0, itemId: 0, warehouseId: 0, itemCode: null, itemName: null, itemActive: true,
       warehouseCode: null, warehouseName: null, warehouseActive: true, minimumQuantity: 0, onHand: 0,

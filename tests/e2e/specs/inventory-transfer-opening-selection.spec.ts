@@ -40,7 +40,10 @@ test('INV-SEL-B3 transfer keeps cancelled choices, shows inactive history and MD
   await capture(page, 'transfer-inactive-error-light-zh-Hant');
 });
 
-test('INV-SEL-B3 transfer and opening selection stays legible in three languages and dark mode', async ({ page }) => {
+test('INV-SEL-B3 transfer and opening selection stays legible in three languages and dark mode', async ({ page, pageErrors }) => {
+  pageErrors.allow(/Failed to load resource: the server responded with a status of 500/);
+  pageErrors.allow(/Failed to load resource: net::ERR_TIMED_OUT/);
+  pageErrors.allowApi5xx(/\/api\/v1\/inv\/selection-options\/items/, 500);
   await mockInventoryOptions(page, { items: [{ id: 3, code: 'ITEM', name: 'Bolt', trackingMode: 'None' }],
     warehouses: [{ id: 4, code: 'WH', name: 'Main' }], locations: [] });
   for (const [path, name] of [['/inv/transfers/new', 'transfer'], ['/inv/opening-stocks/new', 'opening']] as const) {
@@ -67,5 +70,52 @@ test('INV-SEL-B3 transfer and opening selection stays legible in three languages
     await page.getByTestId('erp-select-cancel').click();
     await chooseLanguage(page, 'zh-Hant');
     await chooseTheme(page, 'light');
+  }
+
+  await chooseLanguage(page, 'en');
+  for (const theme of ['light', 'dark'] as const) {
+    await chooseTheme(page, theme);
+    await page.goto('/inv/opening-stocks/new');
+    const line = page.getByTestId('inv-opening-line-0');
+    const itemButton = line.getByRole('button', { name: 'Item', exact: true });
+    await itemButton.click();
+    await page.getByTestId('erp-select-keyword').fill('NO_MATCH');
+    const emptyOptions = (route: import('@playwright/test').Route) => route.fulfill({ json: { items: [], totalCount: 0 } });
+    await page.route('**/api/v1/inv/selection-options/items?**', emptyOptions);
+    await page.getByTestId('erp-select-search').click();
+    await expect(page.getByTestId('erp-select-row-3')).toHaveCount(0);
+    await expect(page.getByTestId('erp-select-table')).toContainText('No options match this search');
+    await capture(page, `opening-empty-${theme}-en`);
+    await page.unroute('**/api/v1/inv/selection-options/items?**', emptyOptions);
+
+    const serverError = (route: import('@playwright/test').Route) => route.fulfill({ status: 500,
+      json: { errorCode: 'COMMON.INTERNAL', traceId: 'inv-select-qa-trace' } });
+    await page.route('**/api/v1/inv/selection-options/items?**', serverError);
+    await page.getByTestId('erp-select-search').click();
+    await expect(page.getByTestId('erp-select-error')).toBeVisible();
+    await expect(page.getByTestId('erp-select-trace')).toContainText('inv-select-qa-trace');
+    await expect(page.getByTestId('erp-select-table')).toContainText('Options could not be loaded');
+    await capture(page, `opening-error500-${theme}-en`);
+    await page.unroute('**/api/v1/inv/selection-options/items?**', serverError);
+    const timedOut = (route: import('@playwright/test').Route) => route.abort('timedout');
+    await page.route('**/api/v1/inv/selection-options/items?**', timedOut);
+    await page.getByTestId('erp-select-search').click();
+    await expect(page.getByTestId('erp-select-error')).toContainText('Unable to reach the server');
+    await expect(page.getByTestId('erp-select-table')).toContainText('Options could not be loaded');
+    await capture(page, `opening-timeout-${theme}-en`);
+    await page.unroute('**/api/v1/inv/selection-options/items?**', timedOut);
+    await page.getByTestId('erp-select-keyword').fill('');
+    await page.getByTestId('erp-select-search').click();
+    await expect(page.getByTestId('erp-select-row-3')).toBeVisible();
+    await page.getByTestId('erp-select-row-3').click();
+    await capture(page, `opening-selected-${theme}-en`);
+    await page.getByTestId('erp-select-cancel').click();
+    await expect(itemButton).not.toContainText('ITEM · Bolt');
+    await capture(page, `opening-cancelled-${theme}-en`);
+    await itemButton.click();
+    await page.getByTestId('erp-select-row-3').click();
+    await page.getByTestId('erp-select-confirm').click();
+    await expect(itemButton).toContainText('ITEM · Bolt');
+    await capture(page, `opening-confirmed-${theme}-en`);
   }
 });

@@ -102,7 +102,7 @@ test('SD-DOCOPT-UI-102 order: no rate on the date is an empty list and nothing i
   await page.getByTestId('sd-order-create-date').fill('1999-01-01');
   await dialogInBothThemes(page, async () => {
     await page.getByTestId('sd-order-create-tax-pick-0').click();
-    await expect(page.getByTestId('erp-select-table')).toContainText('暫無資料');
+    await expect(page.getByTestId('erp-select-table')).toContainText('目前沒有可選項目。');
     await expect(page.getByTestId('erp-select-confirm')).toBeDisabled();
   }, '2.5-docopt-tax-empty');
   await expect(page.getByText('尚未選擇稅率').first()).toBeVisible();

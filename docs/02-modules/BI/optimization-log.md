@@ -334,3 +334,158 @@ Full backend validation was started but `SalesInvoiceAccountMapHttpTests.Invalid
 | Failure and late-response presentation had thin regression coverage. | Only ready and incomplete mock states were captured. | Add 400/409/500 with trace, network timeout retry, company/date stale reply and denied state E2E. | Seven dashboard E2E cases pass; reviewed ready, partial, server-error and denied screenshots in both themes. A live grant/scope switch and explicit empty-state capture remain. |
 
 The web interface review found no new P1/P2 issue in the reviewed states. The date controls are labelled, FI values preserve decimal strings, errors identify the source, the 500 trace is visible, and the forbidden page gives a recovery action. The existing BI/SD currency grouping regression prevents a clean backend full-suite claim for this unit; it is tracked under WU-BI-002a4p2c.
+
+## 2026-12-10T19:49:14+08:00 — WU-FI-009b1 BI statement facade review
+
+| Problem | Cause | Change | Result and remaining work |
+|---|---|---|---|
+| A first request with `pageSize=201` returned 400 but left an unused FI statement manifest (real SQL count 2 instead of 1). | BI captured first and only FI's later `ReadAsync` validated paging. | BI validates `page`/`pageSize` with FI's bounds and field names before `CaptureAsync`; unit tests prove no FI call for three invalid inputs. | `BI_STMT_HTTP_001` asserts one manifest after the whole flow; passes. |
+| Export could emit a truncated or mixed file if a later page failed or came from another set. | Streaming while paging would commit headers before later reads. | Collect every page (≤10,000 lines) and check manifest, total, opening, closing, currency and line count before writing; otherwise 422 with empty body. | Unit tests for oversize, changed manifest and short page pass. Each FI page read reloads the manifest (O(n²/200)); acceptable under the cap, revisit if FI adds a bulk read. |
+
+## 2026-12-10T20:08:08+08:00 WU-FI-009b2 client statement page review
+
+| Problem | Cause | Change | Effect |
+|---|---|---|---|
+| Export notice stayed in the previous language after switching (UX P2, screenshot 7.20-ready-dark-en). | The page stored an already translated string. | Store only the line count; translate in the template. | E2E asserts English text after switch. |
+| After a 409/500 the empty table still said "choose a customer and dates" (UX P2, 7.20-expired/server-error). | No-result text only distinguished loaded vs not loaded. | Failure shows "No statement is shown. See the message above." | E2E asserts the text in both states. |
+| "Load again" button stretched full width (P3). | Grid child stretch. | `justify-self: start`. | Screenshot re-checked. |
+| Server CSV export counts lines only, but file has Opening/Closing rows, so the shared `checkCsvExport` would always reject. | Different row contract (ADR-261). | Statement-specific `checkStatementExport`: manifest header must match and rows = count + 2. | U 009/012. |
+| Web guidelines: identifiers (currency, source, journal) could be machine-translated. | — | `translate="no"`. | — |
+| Open: server CSV headers/row types are English invariant, MASTER_PROMPT 9.1 asks export to follow the user language. | b1 backend writes fixed headers. | Not changed here (backend); added to backlog as WU-FI-009b4. | — |
+
+## 2026-12-10T20:30:53+08:00 WU-FI-009b3 supplier statement page review
+
+| Problem | Cause | Change | Effect |
+|---|---|---|---|
+| Client page could not serve the supplier statement without copying 270 lines. | Kind, grants, picker service and wording were hard-coded in ClientStatementPage. | Extracted `StatementPageBase` + shared template/styles; each page passes a `StatementPageConfig` (kind, grants, MD partner service, credits row, i18n keys, movement kind map). Picker test IDs renamed to `bi-stmt-partner*`. | Supplier page is a 30-line config; client tests unchanged apart from test IDs. |
+| UX P2 (real-API screenshot 7.21-real-exported): summary showed "Payments applied 6,100.5" positive while lines were negative; opening + payables + 6,100.5 ≠ closing. Same on the client page. | FI totals credits/allocations as positive magnitudes (FiStatementRules); 009b2 mocks wrongly assumed negative totals. | `statementReduction` exact text negation; credits/allocations shown signed and red; mocks corrected to positive totals; real-API asserts shown components sum to closing. | Screen arithmetic matches closing and the lines. |
+| web-design-guidelines: partner code · name could be machine-translated. | Identifiers without translate="no". | translate="no" on picker value (when chosen) and summary partner. | — |
+| P3 not fixed: a very long partner name wraps the export button to a second filter row. | Flex wrap. | Acceptable; no backlog item. | — |
+
+## 2026-12-10T21:08:04+08:00 WU-BI-002b1 deferred verification
+
+- Problem: the final audit-schema SQL run, Down/Up and full regression had been deferred since 2026-12-01 because memory dropped.
+- Action: one guard PASS at 13.37 GiB. Ran BI_INV_FREEZE_001 on the final schema (1/1). Checked the migration's own Up/Down scripts on a scratch DB with a valid row and four invalid writes. Ran the full backend suite.
+- Result: the CHECK constraints reject version/updated_* drift and non-JSON rows after every Up. Full suite 4808/4816; the 8 failures are pre-existing (SD GROUP BY ×7, FI_STMT_024) and outside INV. No code change was needed.
+
+## 2026-12-10T21:21:01+08:00 WU-BI-002b2 INV owner flow report views
+
+| Finding | Cause | Change | Effect |
+|---|---|---|---|
+| The shared cursor binding has no warehouse/location slots. | ADR-243 binding was designed for PUR/SD partner + item filters. | Warehouse goes into `PartnerId`; location is hashed with the INV actor digest into the binding digest (ADR-263). Cursor format unchanged. | Changing location or warehouse on a continuation is 400; PUR/SD tokens unaffected. |
+| Red test asserted a 2027-01-01 → 2028-01-01 span is rejected. | 2027 is not a leap year, so that span is 365 days and valid. | Test data corrected to 2028-01-02 (367 days); the 365-day leap-day span stays as the accepted case. | Boundary covered on both sides; no assertion weakened. |
+| Every call builds all three views from the saved set. | One `Build` keeps detail, balance, summary and totals in one place. | Kept: totals need the balance grouping anyway and the set is capped at 100,000 rows; revisit in 002b3 high-volume run if latency shows. | Simple single derivation; reconciliation by construction. |
+## WU-BI-002b3 INV flow report high volume and error injection (2026-12-11, ADR-264)
+
+| Finding | Cause | Change | Effect |
+|---|---|---|---|
+| A saved source rewritten with a matching SHA could include rows outside the saved item/warehouse/location filter, or rows with no source reference, and still paged with 200. | The loader checked only SHA, JSON, count, order, ID, quantity and end date. | `InventoryMovementManifestSource.LoadAsync` checks every row's reference fields, direction and saved filters before building any view. One bad row → 422 `INV.REPORT.SOURCE_INCOMPLETE`. | No partial or out-of-filter report from a damaged set. Red before the fix (`other-item` 200), green after. |
+| Loading a 100,000-row `rows_json` (about 40 MB) on continuation was slow. | A normal async read of a large nvarchar(max) is reassembled packet by packet in SqlClient. | Header columns are read first; `rows_json` is read only after the binding matches, through `SequentialAccess` + `GetTextReader`. | Capture + first page about 4 s, two continuations about 2 s for 100,000 rows. The single `Build` per call (002b2 note) is fast enough, so it stays as is. |
+| The 100k test deadlocked a parallel test class's posting. | A single 100,000-row INSERT escalates to a table lock on `inv_reference`/`inv_stock_movement`. | The test seed inserts in 4,000-row batches, below the 5,000-lock escalation threshold. | Targeted run 5/5 with the HTTP tests in parallel. Test-only, no product change. |
+| Every backend build failed on 2026-12-11 with NU1903 (treated as error) for `Microsoft.Bcl.Cryptography` 10.0.2. | GHSA-jhxf-6qff-p2jg (CVE-2026-128145, published 2026-12-10) covers 10.0.0–10.0.15; JWT bearer pulls 10.0.2 transitively through `Microsoft.IdentityModel.Tokens` 8.19.2. | Pin 10.0.16 in `Directory.Packages.props` and reference it directly from `MyERP.Shared.Infrastructure`, the same pattern as the earlier Pkcs pin (ADR-265). No suppression. | Solution Debug build 0 warnings/errors; restore resolves 10.0.16. |
+| Before the facade there was no BI route for inventory reports (`/api/v1/bi/reports/inventory-*` returned 404). | WU-BI-002c covered three sources in one unit. | WU-BI-002c4 adds a thin controller that only delegates to `IInventoryFlowReportSource`. It requires both VIEW grants and reuses INV tokens instead of issuing BI tokens, so the sets cannot diverge. | Real SQL/HTTP 1/1: BI rows equal INV rows for the same saved set. |
+
+## 2026-12-11T01:20:33+08:00 WU-BI-002c5 sales movement facade (ADR-266)
+
+| Finding | Cause | Change | Effect |
+|---|---|---|---|
+| `/api/v1/bi/reports/sales-detail`, `sales-by-product` and `sales-by-client` returned 404, so BI could not show SD detail or summaries. | 002c3 only exposed SD tracking. | Thin actions in `ReportingSalesReportsController` that require BI and SAL VIEW and pass the whole query to `ISalesReportSource`. | Real SQL/HTTP `BI_SD_FACADE_002` red (404) → green; unit 6/6. |
+| Review: an HTTP test asserting summary rows would fail for an SD owner defect, not a facade defect. | SD summary SQL selects `currency` but groups by `currency COLLATE ...` (sprint order 6). | The test checks that the BI status equals the SD route status for the same request, plus permission gates on all routes; summary content stays with `BI_SD_MOVE_001`. | The facade test proves delegation now and keeps passing after order 6 fixes SD. No product change needed; review found no other issue in the four-line delegates. |
+
+## 2026-12-11T01:35:34+08:00 WU-BI-002c6a purchase report frozen export (ADR-267)
+
+| Finding | Cause | Change | Effect |
+|---|---|---|---|
+| Design: reading pages of 200 like the statement export would fail. | PUR source-set tokens bind the viewed page size. | The export repeats the viewed page size and follows `nextToken`. | The real HTTP test shows that a changed page size with the token gives 400 and the viewed size exports. |
+| Review: pageSize 1 with 10,000 rows would make 10,000 owner manifest loads in one request. | The page count was bounded only by the row limit. | Added a 500-read cap (`MaxPages`, so 10,000 rows need pageSize ≥ 20) that returns the same 422 before writing. | New unit theory: 3 rows; pageSize 20 × 10,000 is still allowed. |
+| Test: the first real run expected `10` but got `10.0000`. | PUR keeps saved decimal(19,4) scale through the manifest JSON. | Kept the saved scale (same as the JSON report) and documented it in ADR-267. | The file matches the report values exactly. |
+
+## 2026-12-11T01:47:15+08:00 WU-BI-002c6b sales report frozen export (ADR-268)
+
+| Finding | Cause | Change | Effect |
+|---|---|---|---|
+| Design: SD totals have three amount triples but detail has one amount column set. | SD reports ordered, returned and invoiced totals per currency. | Detail writes three labelled total rows per currency; summaries one nine-amount row. Zero rows are kept so every currency shows all three. | Every owner total appears once; BI does no arithmetic (unit 001/002). |
+| Review: fingerprint first drafted with only ordered amounts would miss a changed return or invoice total. | Copying the PUR fingerprint shape. | Fingerprint includes all four line counts and all nine amounts per currency. | Unit cases "changed invoiced total" and "changed delivery count" give 422. |
+| Review: Swagger 409 text did not name the SD error codes. | Generic wording. | Named `SAL.REPORT.MANIFEST_EXPIRED` / `MANIFEST_CORRUPT`. | API docs match the owner's codes. |
+
+## 2026-12-11T01:58:53+08:00 WU-BI-002c6c inventory report frozen export (ADR-269)
+
+| Finding | Cause | Change | Effect |
+|---|---|---|---|
+| Design: INV full-set totals are counts only. | Items have different base units, so INV does not sum quantities. | No total row; all seven counts go into the page fingerprint instead. | BI does no arithmetic; a changed count on any page gives 422 (unit 005). |
+| Review: the c6b controller built an `ExportHead` record from each page; INV pages already carry dates and totals. | Copied shape. | INV `CollectAsync` keeps the first owner page as head and derives the fingerprint from it. | Less code; same consistency checks. |
+| Test: real SQL quantities come back with scale 6 (`2.000000`). | `decimal(19,6)` round-trip keeps scale. | Real HTTP test compares quantity cells by value; file keeps the owner's value text. | No false failure; no BI rounding. |
+| Test: INV posting rejects `=` in a source type. | Owner validation. | Real test uses an unknown plain code; formula-safe unknown type is covered by unit 001/008. | Both paths covered. |
+
+## WU-BI-002c7a purchase report page (2026-12-11T02:14:25+08:00)
+
+| Finding | Cause | Change | Effect |
+|---|---|---|---|
+| UX P2: export stayed enabled on an empty set and would save a header + nothing file. | Button only checked that a report existed. | Disabled when `totalCount === 0`; `exportCsv()` also refuses. | No empty download (consistent with ADR-141); unit 012 and E2E-002 assert it. |
+| UX P3: screenshots caught nz-button colour transition after a view switch. | 0.3 s CSS transition. | Screenshots use `animations: 'disabled'`. | Screens show the settled state. |
+| i18n key check rejected kebab-case view keys. | Key segments must be camelCase. | `views.detail/byProduct/bySupplier` mapped per view. | Key consistency test green. |
+| Name clash: response interface and component both `PurchaseReportPage`. | Angular page naming. | Response type renamed `PurchaseReportResult`. | Compiles. |
+| P3 (not fixed): empty state message appears both above and inside the table, same as the statement pages. | Shared pattern. | Left as is. | — |
+
+## WU-BI-002c7b sales report page (2026-12-11T05:39:55+08:00)
+
+| Finding | Cause | Change | Effect |
+|---|---|---|---|
+| Previous round stopped (quota) with page, service, spec and i18n written but no route/menu/E2E/docs. | Interrupted run. | Reviewed against `ReportingSalesReportsController` and `SalesReportContracts` (field names, nine amount keys, detail 3 / summary 1 total rows per currency), then added route, menu, E2E and docs. | Unit 14/14, E2E 2/2, frontend full 1682/1682. |
+| UX P3 (not fixed): by-product/by-client tables are wide (22 numeric columns); full-page screenshots widen with the horizontal scroll area. | Nine amounts + counts per row is the SD contract. | Kept horizontal scroll with grouped two-row headers. | Same as purchase page; readable in light/dark. |
+| P3 (not fixed): empty state message appears both above and inside the table. | Shared pattern with c7a and statement pages. | Left as is. | — |
+| Possible shared base with c7a not extracted. | Two pages differ in amount model (one triple vs. three triples) and source counts. | Deferred until c7c, when three instances show the real common part. | No premature abstraction. |
+
+## WU-BI-002c7c inventory report page (2026-12-11T05:53:50+08:00)
+
+| Finding | Cause | Change | Effect |
+|---|---|---|---|
+| INV rows carry only item/warehouse/location IDs. | INV owner contract (ADR-263) has no names. | Display-only lookup from INV selection options (INV.REPORT.VIEW is allowed there): items/warehouses once per company, locations only for warehouses that appear with a location; failure keeps `#id` and shows a note. | No extra BI/INV API; quantities never depend on names. |
+| `InventorySelectionOptionsService.choose()` uses `inv.selection.*` titles, which are not loaded on BI routes (inv i18n scope). | Scope guard loads inv.json only under /inv. | Page opens `ErpDialogService.select` with `layout.inventoryReport.chooseTitle.*` keys and the INV loaders. | Picker titles translated on /bi. |
+| UX P3: detail table wrapped item names and the quantity header at 1100px. | 9 columns. | Detail view scroll width 1400px. | One line per row in the refreshed screenshots. |
+| UX P3 (not fixed): empty message above and inside the table. | Shared pattern with c7a/c7b. | Left for consistency. | — |
+| web-design-guidelines (rules as applied in c7a/c7b; no fetch tool in this unattended run): labelled inputs, aria-pressed views, aria-live alerts, `translate="no"` on codes/names, tabular-nums, "…" in loading labels, disabled location picker with aria-describedby reason. | — | No findings. | — |
+| Shared base for the three report pages not extracted. | The token protocol (clear/load/rerun/switch/next/previous/fail) is now repeated in three pages, but criteria, export check and 422 codes differ. | Recorded as backlog WU-BI-002c7d (P3 refactor under the 42 existing unit tests). | Keeps this unit to one page; no change to c7a/c7b. |
+
+## WU-BI-002c7e1 purchase order tracking page (2026-12-11T06:05:17+08:00)
+
+| Finding | Cause | Change | Effect |
+|---|---|---|---|
+| c7e covered two pages (7.1 PUR, 7.5 SD) with different contracts. | One round fits one page with tests, E2E and UX. | Split into c7e1 (PUR, this unit) and c7e2 (SD). | Each page fully verified. |
+| Tracking facade returns only `nextToken`, no `sourceSetToken`; page 1 cannot be reread without a new capture. | PUR owner tracking manifest (ADR-240/002a5b) binds continuation only. | Page keeps the captured page-1 result; Previous to page 1 shows it without a request; pages > 1 reread stored (stateless, reusable) tokens; 409/400 drop the kept page. | Previous never silently swaps in a newer capture (unit BI-POT-UI-004, E2E-001 asserts only two reads). |
+| Order-tracking export does not exist (c6d). | Backend export not built. | Disabled button with a visible reason pointing to Purchase reports. | No dead control without explanation. |
+| UX P3: order/line wrapped at "PO-… /" in screenshots. | Narrow column. | `white-space: nowrap` on that cell. | One line per order/line. |
+| UX P3 (not fixed): empty message above and inside the table. | Shared pattern with c7a–c7c. | Left for consistency (c7d). | — |
+| web-design-guidelines (rules as applied in c7a–c7c; no fetch tool in this unattended run): labelled inputs incl. wrapped checkbox, aria-live alerts, `translate="no"` on codes, tabular-nums, "…" loading label, disabled export with aria-describedby reason. | — | No findings. | — |
+
+## WU-BI-002c7e2 sales order tracking page (2026-12-11T06:11:44+08:00)
+
+| Finding | Cause | Change | Effect |
+|---|---|---|---|
+| SD tracking row adds Posted invoiced and uses customer/item instead of supplier/material. | SD contract (SalesOrderTrackingRow). | Ported the c7e1 page with renamed criteria and one extra exact-decimal column; quantity note says invoiced is reference only (open = ordered − Posted delivered for Approved). | Same protocol and states as 7.1 (unit 10/10, E2E 2/2). |
+| UX P3 (not fixed): "Order line gross" header wraps in zh at 1,644 px; empty message above and inside the table. | Narrow column; shared pattern with c7a–c7e1. | Left for c7d shared base. | — |
+| web-design-guidelines (rules as applied in c7a–c7e1; no fetch tool in this unattended run). | — | No findings. | — |
+| Four report pages now repeat the token protocol. | No shared base yet. | WU-BI-002c7d scope extended to include both tracking pages. | — |
+
+## WU-BI-SD-GROUPBY-P1 saved sales summary (2026-12-15T18:40:33+08:00)
+
+| Finding | Cause | Change | Effect |
+|---|---|---|---|
+| Product/client summary SQL rejected `currency` as an ungrouped column. | `GROUP BY currency COLLATE Latin1_General_100_BIN2` differed from bare `SELECT currency` under SQL Server's aggregation rules. | Select the same BIN2 expression used for grouping; leave the existing grouped counts, sums and parameters intact. | `BI_SD_PERF_021/023` real SQL now passes, including `TWD` and `twd` as distinct groups. |
+| BI summary export had only status parity with SD. | Earlier SQL failure prevented content assertions. | Extend `BI_SD_EXP_009` with BI-SD-EXP-012 assertions for two original currencies, frozen row count, gross totals and export permission. | Real HTTP/SQL 1/1; a later order is absent from the viewed set. |
+
+## WU-BI-SD-GROUPBY-P1 full-suite host diagnosis (2026-12-15T19:10:36+08:00)
+
+| Finding | Cause / prediction | Probe | Result |
+|---|---|---|---|
+| All-suite output alone looked idle. | MTP summary hides per-case progress. | Run integration executable with `-maxThreads 2 -longRunning 30 -reporter verbose`. | Located two long-running non-BI POST cases; Shared, DocGen and Architecture passed. |
+| PUR case hangs in isolation after fixture setup. | Ranked: (1) route/model-binding/controller activation waits after authorization; (2) permission or company middleware awaits a lock; (3) test host HTTP scheduler waits. Each predicts a different last reached boundary marker. | Single `-method '*UnprocessableSubmitsAreWholeOrderAndCarryExtensions'` with temporary tagged markers, then remove markers. | User, grant, master, requisitions and draft complete; first submit POST waits >2 min, no SQL request. Cause not yet proven. |
+| BI/SD currency fix. | Earlier SQL grouping mismatch. | Six non-deferred cases in one host, including export 009/012. | 6/6 passed; 019/022 remain deferred. |
+
+## WU-BI-SD-GROUPBY-P1 approval service resolution (2026-12-15T23:20:05+08:00)
+
+| Finding | Cause | Change | Effect |
+|---|---|---|---|
+| Authorized PUR submit stopped before the controller action. | Resolving `ISupplierLookup` constructs `SupplierService`, which requests `IApprovalWorkflowService`. Eagerly constructing all approval result handlers then constructs purchase-credit posting, which requests `ISupplierLookup` again. The scoped factory dependencies made this cycle wait during service activation. | Register the SYS workflow with a deferred enumerable of result handlers; enumerate it only at final decision. Existing direct constructor callers retain their supplied handlers. Remove all temporary `[DEBUG-7b31]` probes. | The previously stalled PUR HTTP case passed 1/1 in 5.8 seconds; FI zero-step payment HTTP passed 1/1 in 7.0 seconds. |
+
+2026-12-15T23:35:52+08:00: Debug integration build passed with zero warnings/errors. SQL memory gate passed at 12.228/12.219/12.217 GiB. Full backend suite completed 4,958/4,959 in 15m 07s; the sole failure was the already deferred `FI_STMT_024` fixture insert at `FiStatementStoreTests.cs:88` (`A posted FI collection receipt starts fully unapplied`). Every BI/SD case, including the seven prior GROUP BY failures and the 100k row cases, passed. The branch is not merged into main until the deferred FI failure is repaired and the suite passes.

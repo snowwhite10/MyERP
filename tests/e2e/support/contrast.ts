@@ -50,3 +50,54 @@ export async function expectErrorBorder(input: Locator, invalid = true): Promise
     return r - Math.max(g, b) > 60;
   }), `${invalid ? 'red' : 'normal'} border`).toBe(invalid);
 }
+
+/**
+ * Asserts a focused invalid field keeps its red border and shows a red (not the primary blue) focus ring
+ * (WU-P0-INVALID-FOCUS): border, any visible outline and every box-shadow color must be red-dominant, and some
+ * focus indicator (outline or box-shadow) must be present.
+ */
+export async function expectErrorFocus(input: Locator): Promise<void> {
+  await expect.poll(() => input.evaluate((element) => {
+    const box = element.closest('.ant-input-affix-wrapper') ?? element;
+    const style = getComputedStyle(box);
+    const own = getComputedStyle(element);
+    const red = (color: string) => {
+      const [r, g, b] = (/rgba?\(([^)]+)\)/.exec(color)?.[1] ?? '0,0,0').split(/[\s,/]+/).filter(Boolean).map(Number);
+      return r - Math.max(g, b) > 60;
+    };
+    const problems: string[] = [];
+    if (document.activeElement !== element) problems.push('not focused');
+    if (!red(style.borderTopColor)) problems.push(`border ${style.borderTopColor}`);
+    const outline = own.outlineStyle !== 'none' && parseFloat(own.outlineWidth) > 0;
+    if (outline && !red(own.outlineColor)) problems.push(`outline ${own.outlineColor}`);
+    const shadows = style.boxShadow === 'none' ? [] : style.boxShadow.match(/rgba?\([^)]+\)/g) ?? [];
+    for (const shadow of shadows) if (!red(shadow)) problems.push(`shadow ${shadow}`);
+    if (!outline && !shadows.length) problems.push('no focus indicator');
+    return problems.join('; ');
+  }), 'focused invalid field keeps a red border and red focus ring').toBe('');
+}
+
+/**
+ * Asserts an ng-zorro alert in the light theme has a clearly tinted light background in its own hue, a tinted border and
+ * readable text (WU-P0-ALERT-LIGHT): the derived `colorPalette(@success-color, 1)` of the dark macaron green was a grey
+ * green (#afbab1) that read as a disabled panel. "Light" means every channel is at least 225; "tinted" means the expected
+ * channel leads (success: green, info: blue, warning: red over blue, error: red) by a visible margin.
+ */
+export async function expectClearLightAlert(alert: Locator, type: 'success' | 'info' | 'warning' | 'error'): Promise<void> {
+  await expect.poll(() => alert.evaluate((element, kind) => {
+    const box = element.classList.contains('ant-alert') ? element : element.querySelector('.ant-alert');
+    if (!box) return 'no .ant-alert';
+    const channels = (color: string) => (/rgba?\(([^)]+)\)/.exec(color)?.[1] ?? '0,0,0').split(/[\s,/]+/).filter(Boolean).map(Number);
+    const leads = ([r, g, b]: number[], margin: number) => kind === 'success' ? g - Math.max(r, b) >= margin
+      : kind === 'info' ? b - Math.max(r, g) >= margin : kind === 'warning' ? r - b >= margin * 2 : r - Math.max(g, b) >= margin;
+    const style = getComputedStyle(box);
+    const background = channels(style.backgroundColor);
+    const border = channels(style.borderTopColor);
+    const problems: string[] = [];
+    if (Math.min(...background) < 225) problems.push(`background not light ${style.backgroundColor}`);
+    if (!leads(background, 6)) problems.push(`background not ${kind} tinted ${style.backgroundColor}`);
+    if (!leads(border, 20)) problems.push(`border not ${kind} tinted ${style.borderTopColor}`);
+    return problems.join('; ');
+  }, type), `${type} alert has a clear light ${type} background`).toBe('');
+  await expectReadableText(alert.locator('.ant-alert-message'));
+}

@@ -141,7 +141,7 @@ public sealed class SalesMovementManifestStore(MyErpDbContext db)
         var groupColumn = byProduct ? "item_id" : "customer_id";
         var sql = $"""
             WITH grouped AS (
-                SELECT {groupColumn} AS GroupId, currency AS Currency,
+                SELECT {groupColumn} AS GroupId, currency COLLATE Latin1_General_100_BIN2 AS Currency,
                     MIN(ordinal) AS FirstOrdinal,
                     COUNT(CASE WHEN source_type = 'Order' THEN 1 END) AS OrderCount,
                     COUNT(CASE WHEN source_type = 'Delivery' THEN 1 END) AS DeliveryCount,

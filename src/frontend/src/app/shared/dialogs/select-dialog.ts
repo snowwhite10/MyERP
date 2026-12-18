@@ -78,7 +78,8 @@ export interface SelectDialogOptions<T> {
       }
       <nz-table #table data-testid="erp-select-table" nzSize="small" [nzData]="rows()" [nzLoading]="loading()"
         [nzFrontPagination]="false" [nzTotal]="total()" [nzPageIndex]="page()" [nzPageSize]="pageSize()"
-        [nzNoResult]="'common.state.empty' | translate" (nzQueryParams)="onQueryParams($event)">
+        [nzNoResult]="(loadError() ? 'common.select.loadFailed' : keyword().trim() ? 'common.select.noResults' : 'common.select.empty') | translate"
+        (nzQueryParams)="onQueryParams($event)">
         <thead>
           <tr>
             <th nzWidth="48px">

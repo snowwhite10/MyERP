@@ -174,3 +174,42 @@ test('FI-OP-UI-104 payment link opens in place or a new tab and restores saved d
   expect(reads).toBeGreaterThanOrEqual(3);
   expect(writes).toBe(0);
 });
+
+test('FI-OP-UI-109 opening another row replaces the editor; unsaved input asks first and refusing keeps it', async ({ page }) => {
+  const second = JSON.stringify({ ...payment, id: 8, documentNo: 'OP2026110008', bankReference: 'WD-8' }).replace('"AMOUNT"', '12.5');
+  const reads: string[] = [];
+  let writes = 0;
+  await page.route('**/api/v1/md/income-expense-categories**', route => route.fulfill({ json: { items: [], totalCount: 0 } }));
+  await page.route('**/api/v1/md/fund-accounts**', route => route.fulfill({ json: { items: [], totalCount: 0 } }));
+  await page.route('**/api/v1/gl/other-payment-account-map**', route => route.fulfill({ json: { items: [map] } }));
+  await page.route('**/api/v1/ap/other-payments**', route => {
+    if (route.request().method() !== 'GET') { writes++; return route.abort(); }
+    const path = new URL(route.request().url()).pathname;
+    if (path.endsWith('/7')) { reads.push('7'); return route.fulfill({ contentType: 'application/json', body: rowJson }); }
+    if (path.endsWith('/8')) { reads.push('8'); return route.fulfill({ contentType: 'application/json', body: second }); }
+    return route.fulfill({ contentType: 'application/json', body: `{"items":[${rowJson},${second}],"totalCount":2,"page":1,"pageSize":20}` });
+  });
+  await page.goto(PATH);
+  await page.getByTestId('fi-op-open-7').click();
+  await expect(page.getByTestId('fi-op-editor')).toContainText('OP2026110007');
+  await page.getByTestId('fi-op-open-8').click();
+  await expect(page).toHaveURL(/payment=8/);
+  await expect(page.getByTestId('fi-op-editor')).toContainText('OP2026110008');
+  await expect(page.getByTestId('fi-op-editor')).not.toContainText('OP2026110007');
+  await expect(page.getByTestId('fi-op-editor')).toHaveCount(1);
+  expect(reads).toEqual(['7', '8']);
+
+  await page.getByTestId('fi-op-create').click();
+  await expect(page).not.toHaveURL(/payment=/);
+  await page.getByTestId('fi-op-payee').fill('Unsaved payee');
+  page.once('dialog', dialog => dialog.dismiss());
+  await page.getByTestId('fi-op-open-7').click();
+  await expect(page.getByTestId('fi-op-payee')).toHaveValue('Unsaved payee');
+  await expect(page).not.toHaveURL(/payment=/);
+  expect(reads).toEqual(['7', '8']);
+  page.once('dialog', dialog => dialog.accept());
+  await page.getByTestId('fi-op-open-7').click();
+  await expect(page).toHaveURL(/payment=7/);
+  await expect(page.getByTestId('fi-op-editor')).toContainText('OP2026110007');
+  expect(writes).toBe(0);
+});

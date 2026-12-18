@@ -486,6 +486,307 @@ public sealed class DashboardFinanceHttpTests(TestDatabase database) : IAsyncLif
         }
     }
 
+    [Fact]
+    public async Task FI_STMT_002_012_017_HTTP_SupplierStatementSourceCapturesPostedPayableUnderApGrant()
+    {
+        using var http = factory.CreateClient();
+        var company = await NewCompanyAsync();
+        var (apId, apToken) = await CreateUserAsync(http);
+        await GrantAsync(apId, company, "AP.STATEMENT.VIEW");
+        var (arId, arToken) = await CreateUserAsync(http);
+        await GrantAsync(arId, company, "AR.STATEMENT.VIEW");
+        long supplierId;
+        await using (var db = new MyErpDbContext(
+            new DbContextOptionsBuilder<MyErpDbContext>().UseMyErpSqlServer(database.ConnectionString).Options,
+            [new SupplierDbModel()], new FixedCompany(company)))
+        {
+            var supplier = new Supplier { CompanyId = company,
+                Code = "S" + Guid.NewGuid().ToString("N")[..12].ToUpperInvariant(),
+                Name = "Statement supplier", ReviewStatus = PartnerReviewStatus.Approved };
+            db.Add(supplier);
+            await db.SaveChangesAsync(Ct);
+            supplierId = supplier.Id;
+        }
+        await using (var evidence = new MyErpDbContext(
+            new DbContextOptionsBuilder<MyErpDbContext>().UseMyErpSqlServer(database.ConnectionString).Options,
+            [new PurchaseSourceDbModel(), new GlPeriodDbModel(), new GlJournalDbModel()], new FixedCompany(company)))
+        {
+            var day = new DateOnly(2026, 12, 1);
+            var now = day.ToDateTime(new TimeOnly(12, 0));
+            var period = new GlPeriod { CompanyId = company, StartDate = day, EndDate = day,
+                CreatedAt = now, CreatedBy = apId, Version = 1 };
+            evidence.Add(period);
+            var key = new GlSourceKey { CompanyId = company, SourceModule = "PUR", SourceType = "PurchaseInvoice",
+                SourceId = 9101, SourceVersion = 1, Fingerprint = "ap-statement-9101",
+                CreatedAt = now, CreatedBy = apId, Version = 1 };
+            evidence.Add(key);
+            await evidence.SaveChangesAsync(Ct);
+            var journal = new GlJournal { CompanyId = company, PeriodId = period.Id, SourceKeyId = key.Id,
+                BusinessDate = day, BaseCurrency = "TWD", TotalDebit = 100m, TotalCredit = 100m,
+                CreatedAt = now, CreatedBy = apId, Version = 1 };
+            evidence.Add(journal);
+            await evidence.SaveChangesAsync(Ct);
+            var source = new PurchaseSource { CompanyId = company, SupplierId = supplierId,
+                SourceType = PurchaseSourceType.PurchaseInvoice, SourceId = 9101, SourceVersion = 1,
+                Fingerprint = key.Fingerprint, GlJournalId = journal.Id, BusinessDate = day,
+                Currency = "TWD", BaseCurrency = "TWD", ExchangeRate = 1m, NetAmount = 100m,
+                GrossAmount = 100m, BaseNetAmount = 100m, BaseGrossAmount = 100m,
+                CreatedAt = now, CreatedBy = apId, Version = 1 };
+            evidence.Add(source);
+            await evidence.SaveChangesAsync(Ct);
+            evidence.Add(new PostedPayable { CompanyId = company, SupplierId = supplierId,
+                PurchaseSourceId = source.Id, PostingDate = day, Currency = "TWD", BaseCurrency = "TWD",
+                OriginalAmount = 100m, OpenAmount = 100m, OriginalBaseAmount = 100m, OpenBaseAmount = 100m,
+                CreatedAt = now, CreatedBy = apId, Version = 1 });
+            await evidence.SaveChangesAsync(Ct);
+        }
+        const string path = "/api/v1/ap/supplier-statement-sources";
+        var body = new { supplierId, from = "2026-12-01", through = "2026-12-31" };
+
+        Assert.Equal(HttpStatusCode.Unauthorized, (await http.PostAsJsonAsync(path, body, Ct)).StatusCode);
+        var denied = await AssertProblemAsync(await PostStatementAsync(http, path, body, arToken, company),
+            HttpStatusCode.Forbidden);
+        Assert.Equal("COMMON.PERMISSION.DENIED", denied.GetProperty("errorCode").GetString());
+        var invalid = await AssertProblemAsync(await PostStatementAsync(http, path,
+            new { supplierId = 0, from = "2026-12-01", through = "2026-12-31" }, apToken, company),
+            HttpStatusCode.BadRequest);
+        Assert.True(invalid.GetProperty("errors").TryGetProperty("supplierId", out _));
+        var missing = await AssertProblemAsync(await PostStatementAsync(http, path,
+            new { supplierId = supplierId + 100000, from = "2026-12-01", through = "2026-12-31" }, apToken, company),
+            HttpStatusCode.NotFound);
+        Assert.Equal("FI.STATEMENT.SUPPLIER_NOT_FOUND", missing.GetProperty("errorCode").GetString());
+
+        var captured = await PostStatementAsync(http, path, body, apToken, company);
+        Assert.Equal(HttpStatusCode.OK, captured.StatusCode);
+        var page = await captured.Content.ReadFromJsonAsync<JsonElement>(Ct);
+        var id = page.GetProperty("manifestId").GetInt64();
+        Assert.Equal(100m, page.GetProperty("closing").GetDecimal());
+        Assert.Equal(100m, page.GetProperty("charges").GetDecimal());
+        Assert.Equal(0m, page.GetProperty("allocations").GetDecimal());
+        var line = Assert.Single(page.GetProperty("lines").EnumerateArray());
+        Assert.Equal("Charge", line.GetProperty("movementKind").GetString());
+        Assert.Equal("PUR", line.GetProperty("sourceModule").GetString());
+        Assert.Equal(9101, line.GetProperty("sourceId").GetInt64());
+
+        var reread = await ReadAsync(http,
+            $"{path}/{id}?supplierId={supplierId}&from=2026-12-01&through=2026-12-31", apToken, company);
+        Assert.Equal(100m, reread.GetProperty("closing").GetDecimal());
+        Assert.Equal(1, reread.GetProperty("totalLines").GetInt32());
+        var otherActor = await AssertProblemAsync(await SendAsync(http,
+            $"{path}/{id}?supplierId={supplierId}&from=2026-12-01&through=2026-12-31", arToken, company),
+            HttpStatusCode.Forbidden);
+        Assert.Equal("COMMON.PERMISSION.DENIED", otherActor.GetProperty("errorCode").GetString());
+        await using var verify = new MyErpDbContext(
+            new DbContextOptionsBuilder<MyErpDbContext>().UseMyErpSqlServer(database.ConnectionString).Options,
+            [new FiStatementManifestDbModel()], new FixedCompany(company));
+        var saved = await verify.Set<FiStatementManifestRecord>().AsNoTracking()
+            .Where(x => x.CompanyId == company).ToArrayAsync(Ct);
+        Assert.Equal(FiStatementPartnerKind.Supplier, Assert.Single(saved).PartnerKind);
+    }
+
+    [Fact]
+    public async Task BI_STMT_HTTP_001_ClientStatementRequiresBiAndFiGrantsAndExportsTheViewedManifest()
+    {
+        using var http = factory.CreateClient();
+        var company = await NewCompanyAsync();
+        var other = await NewCompanyAsync();
+        var (viewerId, token) = await CreateUserAsync(http);
+        await GrantAsync(viewerId, company, "BI.CLIENT_STATEMENT.VIEW", "BI.CLIENT_STATEMENT.EXPORT",
+            "AR.STATEMENT.VIEW");
+        var (biOnlyId, biOnlyToken) = await CreateUserAsync(http);
+        await GrantAsync(biOnlyId, company, "BI.CLIENT_STATEMENT.VIEW", "BI.CLIENT_STATEMENT.EXPORT");
+        var (fiOnlyId, fiOnlyToken) = await CreateUserAsync(http);
+        await GrantAsync(fiOnlyId, company, "AR.STATEMENT.VIEW");
+        var (noExportId, noExportToken) = await CreateUserAsync(http);
+        await GrantAsync(noExportId, company, "BI.CLIENT_STATEMENT.VIEW", "AR.STATEMENT.VIEW");
+        long customerId;
+        await using (var db = new MyErpDbContext(
+            new DbContextOptionsBuilder<MyErpDbContext>().UseMyErpSqlServer(database.ConnectionString).Options,
+            [new CustomerDbModel()], new FixedCompany(company)))
+        {
+            var customer = new Customer { CompanyId = company,
+                Code = "C" + Guid.NewGuid().ToString("N")[..12].ToUpperInvariant(),
+                Name = "BI statement customer", ReviewStatus = PartnerReviewStatus.Approved };
+            db.Add(customer);
+            await db.SaveChangesAsync(Ct);
+            customerId = customer.Id;
+        }
+        await AddPostedStatementInvoiceAsync(company, customerId, 9301, 25m, viewerId);
+        var path = $"/api/v1/bi/reports/client-statement?customerId={customerId}&from=2026-12-01&through=2026-12-31";
+
+        Assert.Equal(HttpStatusCode.Unauthorized, (await http.GetAsync(path, Ct)).StatusCode);
+        await AssertProblemAsync(await SendAsync(http, path, biOnlyToken, company), HttpStatusCode.Forbidden);
+        await AssertProblemAsync(await SendAsync(http, path, fiOnlyToken, company), HttpStatusCode.Forbidden);
+        await AssertProblemAsync(await SendAsync(http, path, token, other), HttpStatusCode.Forbidden);
+        var invalid = await AssertProblemAsync(await SendAsync(http, path + "&pageSize=201", token, company),
+            HttpStatusCode.BadRequest);
+        Assert.Equal("COMMON.REQUEST.VALIDATION_FAILED", invalid.GetProperty("errorCode").GetString());
+
+        var page = await ReadAsync(http, path, token, company);
+        var id = page.GetProperty("manifestId").GetInt64();
+        Assert.Equal(25m, page.GetProperty("closing").GetDecimal());
+        var line = Assert.Single(page.GetProperty("lines").EnumerateArray());
+        Assert.Equal(9301, line.GetProperty("sourceId").GetInt64());
+        Assert.Equal(page.GetRawText(), (await ReadAsync(http, path + $"&manifestId={id}", token, company)).GetRawText());
+        var changed = await AssertProblemAsync(await SendAsync(http,
+            path.Replace("through=2026-12-31", "through=2026-12-30") + $"&manifestId={id}", token, company),
+            HttpStatusCode.Conflict);
+        Assert.Equal("FI.STATEMENT.MANIFEST_INVALID", changed.GetProperty("errorCode").GetString());
+
+        var export = path.Replace("client-statement?", "client-statement/export?") + $"&manifestId={id}";
+        await AssertProblemAsync(await SendAsync(http, export, noExportToken, company), HttpStatusCode.Forbidden);
+        await AssertProblemAsync(await SendAsync(http, export.Replace($"&manifestId={id}", ""), token, company),
+            HttpStatusCode.BadRequest);
+        using var stale = await SendAsync(http, export.Replace("through=2026-12-31", "through=2026-12-30"),
+            token, company);
+        var staleProblem = await AssertProblemAsync(stale, HttpStatusCode.Conflict);
+        Assert.Equal("FI.STATEMENT.MANIFEST_INVALID", staleProblem.GetProperty("errorCode").GetString());
+        Assert.NotEqual("text/csv", stale.Content.Headers.ContentType?.MediaType);
+        using var file = await SendAsync(http, export, token, company);
+        Assert.Equal(HttpStatusCode.OK, file.StatusCode);
+        Assert.Equal("text/csv", file.Content.Headers.ContentType?.MediaType);
+        Assert.Equal(id.ToString(CultureInfo.InvariantCulture),
+            Assert.Single(file.Headers.GetValues("X-Statement-Manifest-Id")));
+        var rows = (await file.Content.ReadAsStringAsync(Ct)).TrimStart('﻿')
+            .Split("\r\n", StringSplitOptions.RemoveEmptyEntries);
+        Assert.Equal(4, rows.Length);
+        // No Accept-Language: zh-Hant (MASTER_PROMPT 9.1, ADR-262).
+        Assert.Equal("zh-Hant", Assert.Single(file.Content.Headers.ContentLanguage));
+        Assert.StartsWith("列類型,日期,", rows[0]);
+        Assert.StartsWith("期初餘額,2026-12-01,", rows[1]);
+        Assert.StartsWith("異動,2026-12-01,", rows[2]);
+        Assert.Contains(",應收,SD,9301,", rows[2]);
+        Assert.StartsWith("期末餘額,2026-12-31,", rows[3]);
+        Assert.Equal(25m, decimal.Parse(rows[3].Split(',')[9], CultureInfo.InvariantCulture));
+        foreach (var (accept, header, opening, movement, closing) in new[]
+                 {
+                     ("zh-CN", "行类型,日期,", "期初余额,", "变动,2026-12-01,", "期末余额,"),
+                     ("en-US,en;q=0.9", "Row type,Date,", "Opening balance,", "Movement,2026-12-01,", "Closing balance,"),
+                 })
+        {
+            using var localized = await SendAsync(http, export, token, company, accept);
+            Assert.Equal(HttpStatusCode.OK, localized.StatusCode);
+            var localizedRows = (await localized.Content.ReadAsStringAsync(Ct)).TrimStart('﻿')
+                .Split("\r\n", StringSplitOptions.RemoveEmptyEntries);
+            Assert.Equal(4, localizedRows.Length);
+            Assert.StartsWith(header, localizedRows[0]);
+            Assert.StartsWith(opening, localizedRows[1]);
+            Assert.StartsWith(movement, localizedRows[2]);
+            Assert.Contains(accept.StartsWith("en", StringComparison.Ordinal) ? ",Charge,SD,9301," : ",应收,SD,9301,",
+                localizedRows[2]);
+            Assert.StartsWith(closing, localizedRows[3]);
+            // Same saved set: values after the row type are identical in every language.
+            Assert.Equal(rows[1..].Select(r => r[r.IndexOf(',', StringComparison.Ordinal)..]).Where((_, i) => i != 1),
+                localizedRows[1..].Select(r => r[r.IndexOf(',', StringComparison.Ordinal)..]).Where((_, i) => i != 1));
+            Assert.Equal("1", Assert.Single(localized.Headers.GetValues("X-Export-Row-Count")));
+        }
+        await using var verify = new MyErpDbContext(
+            new DbContextOptionsBuilder<MyErpDbContext>().UseMyErpSqlServer(database.ConnectionString).Options,
+            [new FiStatementManifestDbModel()], new FixedCompany(company));
+        Assert.Equal(1, await verify.Set<FiStatementManifestRecord>().CountAsync(x => x.CompanyId == company, Ct));
+    }
+
+    [Fact]
+    public async Task BI_STMT_HTTP_002_SupplierStatementPassesFiPostedPayableAndSwaggerListsAllRoutes()
+    {
+        using var http = factory.CreateClient();
+        using var openApi = await http.GetAsync("/openapi/v1.json", Ct);
+        var routes = (await openApi.Content.ReadFromJsonAsync<JsonElement>(Ct)).GetProperty("paths");
+        foreach (var route in new[] { "client-statement", "client-statement/export", "supplier-statement",
+                     "supplier-statement/export" })
+        {
+            var responses = routes.GetProperty("/api/v1/bi/reports/" + route).GetProperty("get")
+                .GetProperty("responses");
+            foreach (var status in new[] { "200", "400", "401", "403", "404", "409", "422", "500" })
+                Assert.True(responses.TryGetProperty(status, out _), $"Missing {status} on {route}");
+        }
+
+        var company = await NewCompanyAsync();
+        var (viewerId, token) = await CreateUserAsync(http);
+        await GrantAsync(viewerId, company, "BI.SUPPLIER_STATEMENT.VIEW", "BI.SUPPLIER_STATEMENT.EXPORT",
+            "AP.STATEMENT.VIEW");
+        var (arId, arToken) = await CreateUserAsync(http);
+        await GrantAsync(arId, company, "BI.SUPPLIER_STATEMENT.VIEW", "AR.STATEMENT.VIEW");
+        long supplierId;
+        await using (var db = new MyErpDbContext(
+            new DbContextOptionsBuilder<MyErpDbContext>().UseMyErpSqlServer(database.ConnectionString).Options,
+            [new SupplierDbModel()], new FixedCompany(company)))
+        {
+            var supplier = new Supplier { CompanyId = company,
+                Code = "S" + Guid.NewGuid().ToString("N")[..12].ToUpperInvariant(),
+                Name = "BI statement supplier", ReviewStatus = PartnerReviewStatus.Approved };
+            db.Add(supplier);
+            await db.SaveChangesAsync(Ct);
+            supplierId = supplier.Id;
+        }
+        await using (var evidence = new MyErpDbContext(
+            new DbContextOptionsBuilder<MyErpDbContext>().UseMyErpSqlServer(database.ConnectionString).Options,
+            [new PurchaseSourceDbModel(), new GlPeriodDbModel(), new GlJournalDbModel()], new FixedCompany(company)))
+        {
+            var day = new DateOnly(2026, 12, 1);
+            var now = day.ToDateTime(new TimeOnly(12, 0));
+            var period = new GlPeriod { CompanyId = company, StartDate = day, EndDate = day,
+                CreatedAt = now, CreatedBy = viewerId, Version = 1 };
+            evidence.Add(period);
+            var key = new GlSourceKey { CompanyId = company, SourceModule = "PUR", SourceType = "PurchaseInvoice",
+                SourceId = 9401, SourceVersion = 1, Fingerprint = "bi-ap-statement-9401",
+                CreatedAt = now, CreatedBy = viewerId, Version = 1 };
+            evidence.Add(key);
+            await evidence.SaveChangesAsync(Ct);
+            var journal = new GlJournal { CompanyId = company, PeriodId = period.Id, SourceKeyId = key.Id,
+                BusinessDate = day, BaseCurrency = "TWD", TotalDebit = 100m, TotalCredit = 100m,
+                CreatedAt = now, CreatedBy = viewerId, Version = 1 };
+            evidence.Add(journal);
+            await evidence.SaveChangesAsync(Ct);
+            var source = new PurchaseSource { CompanyId = company, SupplierId = supplierId,
+                SourceType = PurchaseSourceType.PurchaseInvoice, SourceId = 9401, SourceVersion = 1,
+                Fingerprint = key.Fingerprint, GlJournalId = journal.Id, BusinessDate = day,
+                Currency = "TWD", BaseCurrency = "TWD", ExchangeRate = 1m, NetAmount = 100m,
+                GrossAmount = 100m, BaseNetAmount = 100m, BaseGrossAmount = 100m,
+                CreatedAt = now, CreatedBy = viewerId, Version = 1 };
+            evidence.Add(source);
+            await evidence.SaveChangesAsync(Ct);
+            evidence.Add(new PostedPayable { CompanyId = company, SupplierId = supplierId,
+                PurchaseSourceId = source.Id, PostingDate = day, Currency = "TWD", BaseCurrency = "TWD",
+                OriginalAmount = 100m, OpenAmount = 100m, OriginalBaseAmount = 100m, OpenBaseAmount = 100m,
+                CreatedAt = now, CreatedBy = viewerId, Version = 1 });
+            await evidence.SaveChangesAsync(Ct);
+        }
+        var path = $"/api/v1/bi/reports/supplier-statement?supplierId={supplierId}&from=2026-12-01&through=2026-12-31";
+        await AssertProblemAsync(await SendAsync(http, path, arToken, company), HttpStatusCode.Forbidden);
+        var missing = await AssertProblemAsync(await SendAsync(http,
+            path.Replace($"supplierId={supplierId}", $"supplierId={supplierId + 100000}"), token, company),
+            HttpStatusCode.NotFound);
+        Assert.Equal("FI.STATEMENT.SUPPLIER_NOT_FOUND", missing.GetProperty("errorCode").GetString());
+
+        var page = await ReadAsync(http, path, token, company);
+        var id = page.GetProperty("manifestId").GetInt64();
+        Assert.Equal(100m, page.GetProperty("charges").GetDecimal());
+        Assert.Equal(100m, page.GetProperty("closing").GetDecimal());
+        Assert.Equal("Charge", Assert.Single(page.GetProperty("lines").EnumerateArray())
+            .GetProperty("movementKind").GetString());
+        using var file = await SendAsync(http,
+            path.Replace("supplier-statement?", "supplier-statement/export?") + $"&manifestId={id}", token, company,
+            "en");
+        Assert.Equal(HttpStatusCode.OK, file.StatusCode);
+        Assert.Equal("en", Assert.Single(file.Content.Headers.ContentLanguage));
+        var rows = (await file.Content.ReadAsStringAsync(Ct)).TrimStart('﻿')
+            .Split("\r\n", StringSplitOptions.RemoveEmptyEntries);
+        Assert.Equal(4, rows.Length);
+        Assert.Contains("Movement,2026-12-01,", rows[2]);
+        Assert.Contains(",Payable,PUR,9401,", rows[2]);
+        Assert.StartsWith("Closing balance,2026-12-31,", rows[3]);
+        using var hans = await SendAsync(http,
+            path.Replace("supplier-statement?", "supplier-statement/export?") + $"&manifestId={id}", token, company,
+            "zh-Hans");
+        var hansRows = (await hans.Content.ReadAsStringAsync(Ct)).TrimStart('﻿')
+            .Split("\r\n", StringSplitOptions.RemoveEmptyEntries);
+        Assert.StartsWith("行类型,", hansRows[0]);
+        Assert.Contains(",应付,PUR,9401,", hansRows[2]);
+        Assert.StartsWith("期末余额,2026-12-31,", hansRows[3]);
+        Assert.Equal(100m, decimal.Parse(rows[3].Split(',')[9], CultureInfo.InvariantCulture));
+    }
+
     private async Task<long> NewCompanyAsync()
     {
         await using var scope = factory.Services.CreateAsyncScope();
@@ -547,11 +848,13 @@ public sealed class DashboardFinanceHttpTests(TestDatabase database) : IAsyncLif
         return problem;
     }
 
-    private static Task<HttpResponseMessage> SendAsync(HttpClient client, string path, string token, long companyId)
+    private static Task<HttpResponseMessage> SendAsync(HttpClient client, string path, string token, long companyId,
+        string? acceptLanguage = null)
     {
         var request = new HttpRequestMessage(HttpMethod.Get, path);
         request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
         request.Headers.Add("X-Company-Id", companyId.ToString(CultureInfo.InvariantCulture));
+        if (acceptLanguage is not null) request.Headers.Add("Accept-Language", acceptLanguage);
         return client.SendAsync(request, Ct);
     }
 

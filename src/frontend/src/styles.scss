@@ -13,6 +13,7 @@
   --erp-color-up: #2f7a48;
   --erp-color-down: #c0504d;
   --erp-color-error-text: #a61b29;
+  --erp-color-error-focus-ring: rgba(166, 27, 41, 0.2);
 
   --erp-status-draft: #e4e7ec;
   --erp-status-pending: #f9e79f;
@@ -41,6 +42,7 @@ html.erp-dark {
   --erp-color-up: #8fd18a;
   --erp-color-down: #f0907a;
   --erp-color-error-text: #ff9c96;
+  --erp-color-error-focus-ring: rgba(255, 156, 150, 0.3);
 
   --erp-status-draft: #434343;
   --erp-status-pending: #6b5d1e;
@@ -70,9 +72,30 @@ html body .ant-input-number.ng-invalid.ng-touched,
 html body .ant-input-affix-wrapper:has(.ng-invalid.ng-touched),
 html body erp-captcha.ng-invalid.ng-touched .ant-input,
 html body nz-select.ng-invalid.ng-touched .ant-select-selector,
-html body input[aria-invalid='true'],
-html body textarea[aria-invalid='true'] {
-  border-color: var(--erp-color-error-text);
+html body :is(input, textarea, select)[aria-invalid='true'],
+html body .ant-input-affix-wrapper:has([aria-invalid='true']),
+html body .ant-input-number:has([aria-invalid='true']) {
+  // !important：元件內的中性邊框（如 `.form select{border:1px solid var(--erp-color-border)}`）與
+  // ng-zorro :hover／:focus／nz-select 聚焦的高權重藍框都不得蓋過無效狀態（WU-P0-INVALID-FOCUS）。
+  border-color: var(--erp-color-error-text) !important;
+}
+
+// 聚焦中的無效欄位：保留紅框，焦點陰影與 :focus-visible 外框也改為紅色，不顯示主色藍框（WU-P0-INVALID-FOCUS）。
+// 外層 affix wrapper／input-number 已畫框與陰影，內層輸入框不再重複。
+html body .ant-input.ng-invalid.ng-touched:focus:not(.ant-input-affix-wrapper *, .ant-input-number *),
+html body .ant-input-number.ng-invalid.ng-touched:focus-within,
+html body .ant-input-affix-wrapper:has(.ng-invalid.ng-touched):focus-within,
+html body .ant-input-affix-wrapper:has([aria-invalid='true']):focus-within,
+html body .ant-input-number:has([aria-invalid='true']):focus-within,
+html body erp-captcha.ng-invalid.ng-touched .ant-input:focus-within,
+html body nz-select.ng-invalid.ng-touched.ant-select-focused .ant-select-selector,
+html body :is(input, textarea, select)[aria-invalid='true']:focus:not(.ant-input-affix-wrapper *, .ant-input-number *) {
+  border-color: var(--erp-color-error-text) !important;
+  box-shadow: 0 0 0 2px var(--erp-color-error-focus-ring) !important;
+}
+
+html body :is(input, textarea, select)[aria-invalid='true']:focus-visible {
+  outline-color: var(--erp-color-error-text);
 }
 
 // ng-zorro's default empty-table text is too faint on the light theme.

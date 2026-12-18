@@ -18,13 +18,29 @@ public sealed class ReportingModule : IErpModule
 public sealed class ReportingPermissions : IPermissionDefinitionProvider
 {
     public const string PurchaseReportView = "BI.PURCHASE_REPORT.VIEW";
+    public const string PurchaseReportExport = "BI.PURCHASE_REPORT.EXPORT";
     public const string SalesReportView = "BI.SALES_REPORT.VIEW";
+    public const string SalesReportExport = "BI.SALES_REPORT.EXPORT";
+    public const string InventoryReportView = "BI.INVENTORY_REPORT.VIEW";
+    public const string InventoryReportExport = "BI.INVENTORY_REPORT.EXPORT";
     public const string DashboardView = "BI.DASHBOARD.VIEW";
+    public const string ClientStatementView = "BI.CLIENT_STATEMENT.VIEW";
+    public const string ClientStatementExport = "BI.CLIENT_STATEMENT.EXPORT";
+    public const string SupplierStatementView = "BI.SUPPLIER_STATEMENT.VIEW";
+    public const string SupplierStatementExport = "BI.SUPPLIER_STATEMENT.EXPORT";
 
     public IReadOnlyList<PermissionDefinition> Permissions { get; } =
     [
         new(PurchaseReportView, ReportingModuleContracts.ModuleCode),
+        new(PurchaseReportExport, ReportingModuleContracts.ModuleCode),
         new(SalesReportView, ReportingModuleContracts.ModuleCode),
-        new(DashboardView, ReportingModuleContracts.ModuleCode)
+        new(SalesReportExport, ReportingModuleContracts.ModuleCode),
+        new(InventoryReportView, ReportingModuleContracts.ModuleCode),
+        new(InventoryReportExport, ReportingModuleContracts.ModuleCode),
+        new(DashboardView, ReportingModuleContracts.ModuleCode),
+        new(ClientStatementView, ReportingModuleContracts.ModuleCode),
+        new(ClientStatementExport, ReportingModuleContracts.ModuleCode),
+        new(SupplierStatementView, ReportingModuleContracts.ModuleCode),
+        new(SupplierStatementExport, ReportingModuleContracts.ModuleCode)
     ];
 }

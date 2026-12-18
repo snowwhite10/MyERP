@@ -379,9 +379,9 @@ MyERP 一律照用以上格式（MASTER_PROMPT 15.3）；SDS 4.1 的 MyERP 版 S
 | 4.4.1.6.4 | Other Collection View Interface | FI | 4.4.1.6.4 | 未開始 |
 | 4.4.1.6.5 | Other Collection Create Interface | FI | 4.4.1.6.5 | 未開始 |
 | 4.4.1.6.6 | Other Collection Edit Interface | FI | 4.4.1.6.6 | 未開始 |
-| 4.4.1.6.7 | Purchase Payment View Interface | FI | 4.4.1.6.7 | 未開始 |
-| 4.4.1.6.8 | Purchase Payment Create Interface | FI | 4.4.1.6.8 | 未開始 |
-| 4.4.1.6.9 | Purchase Payment Edit Interface | FI | 4.4.1.6.9 | 未開始 |
+| 4.4.1.6.7 | Purchase Payment View Interface | FI | 4.4.1.6.7 | 完成（WU-FI-006c1，MyERP 6.7；真實 API E2E 待 006c3） |
+| 4.4.1.6.8 | Purchase Payment Create Interface | FI | 4.4.1.6.8 | 完成（WU-FI-006c1，MyERP 6.8；真實 API E2E 待 006c3） |
+| 4.4.1.6.9 | Purchase Payment Edit Interface | FI | 4.4.1.6.9 | 完成（WU-FI-006c1，MyERP 6.9；真實 API E2E 待 006c3） |
 | 4.4.1.6.10 | Other Payment View Interface | FI | 4.4.1.6.10 | 設計完成，待 FI-008a／b／c 實作 |
 | 4.4.1.6.11 | Other Payment Create Interface | FI | 4.4.1.6.11 | 設計完成，待 FI-008a／b／c 實作 |
 | 4.4.1.6.12 | Other Payment Edit Interface | FI | 4.4.1.6.12 | 設計完成，待 FI-008a／b／c 實作 |

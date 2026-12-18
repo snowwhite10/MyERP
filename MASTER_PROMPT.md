@@ -2,7 +2,7 @@
 
 > 本文件是 AI 開發代理的唯一總指令，放在 repo 根目錄。
 > **每次新 session 開始時，必須依序閱讀：本文件 → `state.json` → `docs/00-management/progress.md` → `docs/00-management/backlog.md`，然後從上次中斷處繼續。**
-> 版本：v1.2（2026-10-22）。變更記錄見 `docs/00-management/master-prompt-changelog.md`。
+> 版本：v1.15（2026-12-16）。變更記錄見 `docs/00-management/master-prompt-changelog.md`。
 > 執行代理可能是 **Claude Code**（入口 `CLAUDE.md`）或 **Codex**（入口 `AGENTS.md`），由 Runner 按額度自動切換；兩者遵守同一份本文件。
 > 本文件只可由人手修改。AI 如認為規則需要調整，寫入 `docs/00-management/change-requests.md`，不得自行改動本文件。
 
@@ -493,6 +493,18 @@ version         INT          NOT NULL DEFAULT 1 -- 樂觀鎖，設為 EF concurr
 ---
 
 ## 14. 每個工作單元的開發循環
+
+> **第一期衝刺模式（2026-12-16～2026-12-31，到期後刪除本段）**：本段與本節其他規則衝突時，以本段為準。
+> 1. 第 3 步「測試先行」與第 8 步「補充測試」暫停，不新增單元、整合或 E2E 測試。
+> 2. 第 5 步驗證只要求：後端 Debug 建置 0 錯誤、前端 `ng build` 成功、新 migration 可套用且 Up／Down 可逆。
+> 3. 現有測試不在每輪跑全量；只在每週五 checkpoint、模組打 tag 前、合併 `main` 前各跑一次全量。checkpoint 失敗時，下一輪先修正。
+> 4. 第 7 步「檢查與優化」略過；發現的問題寫入 `optimization-log.md`，留待第二期。
+> 5. 完成定義中的「測試全部通過」改為「建置成功；checkpoint 時現有測試全部通過」。
+> 6. 工作單元以一個功能（後端＋前端）為單位，只有一輪確實做不完才拆分。
+> 7. 文件照常更新（requirements、api、ui-spec、business-rules）；SRS／SDS 按 backlog「第一期衝刺」次序產生。
+> 8. 模組 QA 回合（第 20.4 節）只修 P1／P2 問題，P3 寫入 backlog 留待第二期；截圖只做亮色與暗色各一種語言（en-US），其餘語言在第二期補做。
+> 9. 第 18 節「不得刪除或削弱測試」照舊：現有測試不得刪除、跳過或放寬斷言。
+> 10. 選工作單元時，按 backlog「第一期衝刺」收窄表的次序。
 
 每個模組拆成多個工作單元，每個工作單元依序執行：
 

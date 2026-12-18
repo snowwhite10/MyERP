@@ -20,4 +20,5 @@ public sealed class OtherCollectionDocument : BusinessEntity, ISoftDeletable
     public DateTime? DeletedAt { get; set; }
 }
 
+[System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<OtherCollectionDocumentStatus>))]
 public enum OtherCollectionDocumentStatus { Draft, Pending, Rejected, Approved, Posted }

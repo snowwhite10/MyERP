@@ -1,3 +1,7 @@
+import { mkdir } from 'node:fs/promises';
+import { resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import type { Page } from '@playwright/test';
 import { E2E_AUTHORIZATION, chooseLanguage, chooseTheme, expect, test } from '../support/fixtures';
 import { mockInventoryOptions, pickInventoryOption } from '../support/inventory-selection';
 
@@ -5,6 +9,15 @@ const summary = { id: 11, requestKey: 'k-1', openingDate: '2026-10-01', remark: 
   totalQuantity: 5, totalAmount: 50, postedAt: '2026-10-13T20:00:00', createdAt: '2026-10-13T20:00:00' };
 const detail = { ...summary, replayed: false, lines: [
   { id: 1, lineNo: 1, itemId: 3, warehouseId: 4, locationId: 5, quantity: 5, unitCost: 10, amount: 50 }] };
+const qaScreenshots = resolve(fileURLToPath(new URL('.', import.meta.url)), '../../qa/INV/screenshots');
+async function captureQaPair(page: Page, interfaceNo: string, state: string): Promise<void> {
+  await mkdir(qaScreenshots, { recursive: true });
+  for (const theme of ['light', 'dark'] as const) {
+    await chooseTheme(page, theme);
+    await page.screenshot({ path: resolve(qaScreenshots, `${interfaceNo}-${state}-${theme}-en.png`), fullPage: true, animations: 'disabled' });
+  }
+  await chooseTheme(page, 'light');
+}
 
 async function mockMasterData(page: import('@playwright/test').Page): Promise<void> {
   await page.route('**/api/v1/md/items?**', route => route.fulfill({ json: { items: [
@@ -15,7 +28,9 @@ async function mockMasterData(page: import('@playwright/test').Page): Promise<vo
     { id: 5, code: 'A1', name: 'Shelf A1', isActive: true }], totalCount: 1 } }));
 }
 
-test('INV-OPN-007 lists filtered batches with MD names, detail, print and formula-safe CSV', async ({ page }) => {
+test('INV-OPN-007 lists filtered batches with MD names, detail, print and formula-safe CSV', async ({ page, pageErrors }) => {
+  pageErrors.allow(/status of 500|api5xx: 500/);
+  pageErrors.allowApi5xx(/^\/api\/v1\/inv\/opening-stocks\?/, 500);
   await page.addInitScript(() => { window.print = () => sessionStorage.setItem('opening-printed', 'yes'); });
   await mockMasterData(page);
   const queries: URLSearchParams[] = [];
@@ -38,6 +53,9 @@ test('INV-OPN-007 lists filtered batches with MD names, detail, print and formul
   const shown = page.getByTestId('inv-opening-detail');
   await expect(shown).toContainText('ITEM · Bolt');
   await expect(shown).toContainText('A1 · Shelf A1');
+  await chooseLanguage(page, 'en');
+  await captureQaPair(page, '5.21', 'normal');
+  await chooseLanguage(page, 'zh-Hant');
   const downloadPromise = page.waitForEvent('download');
   await page.getByTestId('inv-opening-export').click();
   const download = await downloadPromise;
@@ -49,6 +67,12 @@ test('INV-OPN-007 lists filtered batches with MD names, detail, print and formul
   expect(csv).toContain('"50"');
   await page.getByTestId('inv-opening-row-11').getByRole('button', { name: '列印' }).click();
   await expect.poll(() => page.evaluate(() => sessionStorage.getItem('opening-printed'))).toBe('yes');
+  await page.route('**/api/v1/inv/opening-stocks?**', route => route.fulfill({ status: 500,
+    json: { errorCode: 'COMMON.UNEXPECTED', traceId: 'inv-opening-qa-500' } }));
+  await chooseLanguage(page, 'en');
+  await page.getByTestId('inv-opening-search').click();
+  await page.locator('nz-alert').waitFor();
+  await captureQaPair(page, '5.21', 'error');
 });
 
 test('INV-OPN-007 previews line errors, then submits a clean batch once with a stable request key', async ({ page, pageErrors }) => {
@@ -80,10 +104,16 @@ test('INV-OPN-007 previews line errors, then submits a clean batch once with a s
   await expect(page.getByTestId('inv-opening-submit')).toBeDisabled();
   await page.getByTestId('inv-opening-preview-button').click();
   await expect(page.getByTestId('inv-opening-line-errors-0')).toContainText('啟用日期晚於此物料在該倉庫的既有異動');
+  await chooseLanguage(page, 'en');
+  await captureQaPair(page, '5.22', 'error');
+  await chooseLanguage(page, 'zh-Hant');
   await expect(page.getByTestId('inv-opening-submit')).toBeDisabled();
   await page.getByTestId('inv-opening-date').fill('2026-09-01');
   await page.getByTestId('inv-opening-preview-button').click();
   await expect(page.getByTestId('inv-opening-preview')).toContainText('預覽通過');
+  await chooseLanguage(page, 'en');
+  await captureQaPair(page, '5.22', 'normal');
+  await chooseLanguage(page, 'zh-Hant');
   await page.getByTestId('inv-opening-submit').click();
   await expect(page.getByTestId('inv-opening-error')).toContainText('無法連線');
   await page.getByTestId('inv-opening-submit').click();

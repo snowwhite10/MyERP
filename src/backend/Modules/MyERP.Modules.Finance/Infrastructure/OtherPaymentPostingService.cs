@@ -164,7 +164,7 @@ internal sealed class OtherPaymentPostingService(
                 return await FaultAsync(OtherPaymentPostingErrors.InconsistentState);
         }
 
-        return await WriteAsync(command, document, expense.Id, map.Version, baseCurrency!, posted.JournalId.Value,
+        return await WriteAsync(command, document, category.Name, expense.Id, map.Version, baseCurrency!, posted.JournalId.Value,
             cancellationToken);
     }
 
@@ -196,7 +196,7 @@ internal sealed class OtherPaymentPostingService(
     }
 
     private async Task<OtherPaymentPostingResult> WriteAsync(OtherPaymentPostingCommand command,
-        OtherPaymentDocument snapshot, long expenseAccountId, int mappingVersion, string baseCurrency, long journalId,
+        OtherPaymentDocument snapshot, string categoryLabel, long expenseAccountId, int mappingVersion, string baseCurrency, long journalId,
         CancellationToken cancellationToken)
     {
         var journal = await db.Set<GlJournal>().AsNoTracking()
@@ -216,6 +216,7 @@ internal sealed class OtherPaymentPostingService(
             GlJournalId = journalId,
             BusinessDate = snapshot.BusinessDate,
             ExpenseCategoryId = snapshot.ExpenseCategoryId,
+            ExpenseCategoryLabel = categoryLabel,
             ExpenseAccountId = expenseAccountId,
             MappingVersion = mappingVersion,
             BankAccountId = snapshot.BankAccountId,

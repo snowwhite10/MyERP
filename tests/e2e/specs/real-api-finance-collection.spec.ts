@@ -298,7 +298,7 @@ test.describe('真實 API 銷售收款（SQL 讀回雙斷言）', () => {
     expect(open!.n).toBe(0);
     await page.getByTestId('fi-settle-add-lines').click();
     await expect(page.getByTestId('erp-select-dialog')).toBeVisible();
-    await expect(page.getByTestId('erp-select-table')).toContainText('暫無資料');
+    await expect(page.getByTestId('erp-select-table')).toContainText('目前沒有可選項目。');
     await expect(page.getByTestId('erp-select-confirm')).toBeDisabled();
     await capture(page, 'settlement-no-open-light-zh-Hant');
     await page.getByTestId('erp-select-cancel').click();

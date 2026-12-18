@@ -102,6 +102,68 @@ describe('FI-OP-UI other payment list', () => {
     expect(view.hasUnsavedChanges()).toBe(true);
   });
 
+  const flushOptions = (http: HttpTestingController) => {
+    http.expectOne(r => r.url === '/api/v1/md/income-expense-categories').flush({ items: [], totalCount: 0 });
+    http.expectOne(r => r.url === '/api/v1/md/fund-accounts').flush({ items: [], totalCount: 0 });
+  };
+  const detail = (id: number, no: string) => ({ ...JSON.parse(list().match(/\[(.*)\]/)![1]), id, documentNo: no });
+
+  it('FI-OP-UI-011 opening another row while an editor is open reads and shows that payment, not the old one', () => {
+    const { fixture, http, view, element } = create();
+    view.openDetail(7); fixture.detectChanges();
+    flushOptions(http);
+    http.expectOne('/api/v1/ap/other-payments/7').flush(detail(7, 'OP2026110007'));
+    fixture.detectChanges();
+    expect(element.querySelector('[data-testid="fi-op-editor"]')?.textContent).toContain('OP2026110007');
+    view.openDetail(8); fixture.detectChanges();
+    flushOptions(http);
+    http.expectOne('/api/v1/ap/other-payments/8').flush(detail(8, 'OP2026110008'));
+    fixture.detectChanges();
+    const text = element.querySelector('[data-testid="fi-op-editor"]')?.textContent ?? '';
+    expect(text).toContain('OP2026110008');
+    expect(text).not.toContain('OP2026110007');
+    expect(element.querySelectorAll('[data-testid="fi-op-editor"]').length).toBe(1);
+  });
+
+  it('FI-OP-UI-012 an unsaved draft asks before another row replaces it; refusing keeps the draft, accepting opens the row', () => {
+    granted.add('AP.OTHER_PAYMENT.CREATE');
+    const { fixture, http, view } = create();
+    view.openCreate(); fixture.detectChanges();
+    flushOptions(http);
+    const child = () => fixture.debugElement.query(By.directive(OtherPaymentEditor)).componentInstance as OtherPaymentEditor;
+    const first = child();
+    first.draft.payeeDescription = 'Power'; fixture.detectChanges();
+    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false);
+    view.openDetail(7); fixture.detectChanges();
+    expect(confirm).toHaveBeenCalledTimes(1);
+    expect(view.editor()?.id).toBeNull();
+    expect(child()).toBe(first);
+    expect(view.hasUnsavedChanges()).toBe(true);
+    http.expectNone('/api/v1/ap/other-payments/7');
+    confirm.mockReturnValue(true);
+    view.openDetail(7); fixture.detectChanges();
+    flushOptions(http);
+    http.expectOne('/api/v1/ap/other-payments/7').flush(detail(7, 'OP2026110007'));
+    fixture.detectChanges();
+    expect(view.editor()?.id).toBe(7);
+    expect(child()).not.toBe(first);
+    expect(view.hasUnsavedChanges()).toBe(false);
+  });
+
+  it('FI-OP-UI-012 the add button also asks before replacing an unsaved draft', () => {
+    granted.add('AP.OTHER_PAYMENT.CREATE');
+    const { fixture, http, view } = create();
+    view.openDetail(7); fixture.detectChanges();
+    flushOptions(http);
+    http.expectOne('/api/v1/ap/other-payments/7').flush(detail(7, 'OP2026110007'));
+    fixture.detectChanges();
+    const editor = { dirty: () => true, confirmDiscard: vi.fn(() => false) };
+    (view as unknown as { editorComponent: unknown }).editorComponent = editor;
+    view.openCreate();
+    expect(editor.confirmDiscard).toHaveBeenCalledTimes(1);
+    expect(view.editor()?.id).toBe(7);
+  });
+
   it('FI-OP-UI-022 a deleted draft is confirmed by number and the refreshed list no longer has it', () => {
     granted.add('AP.OTHER_PAYMENT.DELETE');
     const { fixture, http, view, element } = create();
@@ -289,6 +351,18 @@ describe('FI-OP-UI other payment list URL state (WU-FI-008c5)', () => {
     http.expectOne(isList).flush(list());
     expect(view.editor()).toBeNull();
     expect(lastQuery()).toMatchObject({ status: null, payment: null });
+  });
+
+  it('FI-OP-UI-037 a dirty editor refused by the user keeps the old payment ID in the URL', () => {
+    const { first, view } = start();
+    first.flush(list());
+    view.openDetail(7);
+    const editor = { dirty: () => true, confirmDiscard: () => false };
+    (view as unknown as { editorComponent: unknown }).editorComponent = editor;
+    navigate.mockClear();
+    view.openDetail(8);
+    expect(view.editor()?.id).toBe(7);
+    expect(navigate).not.toHaveBeenCalled();
   });
 
   it.each(['0', '-1', '9007199254740992', 'abc'])('FI-OP-UI-037 rejects invalid payment ID %s', value => {

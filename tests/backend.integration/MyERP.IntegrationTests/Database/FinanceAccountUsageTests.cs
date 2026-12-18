@@ -21,8 +21,9 @@ public sealed class FinanceAccountUsageTests(TestDatabase database)
             new DbContextOptionsBuilder<MyErpDbContext>().UseMyErpSqlServer(database.ConnectionString)
                 .AddInterceptors(new AuditSaveChangesInterceptor(stamper)).Options,
             [new AccountDbModel(), new GlPeriodDbModel(), new GlJournalDbModel(), new SalesInvoiceAccountMapDbModel(),
-                new PurchaseInvoiceAccountMapDbModel(), new SalesCollectionAccountMapDbModel(),
-                new OtherPaymentDocumentDbModel(), new OtherPaymentPostingDbModel()], company);
+                new PurchaseInvoiceAccountMapDbModel(), new SalesCollectionAccountMapDbModel(), new PurchasePaymentAccountMapDbModel(),
+                new OtherPaymentDocumentDbModel(), new OtherPaymentPostingDbModel(), new OtherCollectionDocumentDbModel(),
+                new OtherCollectionPostingDbModel()], company);
     }
 
     private static long NewCompany() => Random.Shared.NextInt64(96000000, 97000000);
@@ -198,5 +199,71 @@ public sealed class FinanceAccountUsageTests(TestDatabase database)
             Assert.True(await usage.IsInUseAsync(code, token), code);
         foreach (var code in new[] { "2189", "1139", "21", "21811", "1132" })
             Assert.False(await usage.IsInUseAsync(code, token), code);
+    }
+
+    [Fact]
+    public async Task PurchasePaymentMapAccountsAreInUseOnlyForTheirCompany()
+    {
+        // FI-GL-USAGE-009（WU-FI-006a4a，ADR-251）：付款科目映射的兩個代碼對 MD 是使用中；他公司的映射不影響本公司。
+        var token = TestContext.Current.CancellationToken;
+        var companyId = NewCompany();
+        await using (var other = Context(companyId + 1000000))
+        {
+            other.Add(new PurchasePaymentAccountMapping
+            {
+                CompanyId = companyId + 1000000,
+                UnappliedPaymentAccountCode = "1199",
+                PayableAccountCode = "2149"
+            });
+            await other.SaveChangesAsync(token);
+        }
+
+        await using var db = Context(companyId);
+        var usage = new FinanceAccountUsage(db, new ChartOfAccounts(db));
+        Assert.False(await usage.IsInUseAsync("1191", token));
+        db.Add(new PurchasePaymentAccountMapping
+        {
+            CompanyId = companyId,
+            UnappliedPaymentAccountCode = "1191",
+            PayableAccountCode = "2141"
+        });
+        await db.SaveChangesAsync(token);
+
+        foreach (var code in new[] { "1191", "2141" })
+            Assert.True(await usage.IsInUseAsync(code, token), code);
+        foreach (var code in new[] { "1199", "2149", "11", "11911", "2142" })
+            Assert.False(await usage.IsInUseAsync(code, token), code);
+    }
+
+    [Fact]
+    public async Task OtherCollectionIncomeMapAccountsAreInUseOnlyForTheirCompany()
+    {
+        // FI-GL-USAGE-010（WU-FI-007b2b，BR-FI-052）：其他收款收入對照以 MD 科目 ID 儲存；本公司對照的科目代碼對 MD 是使用中，
+        // 他公司對照即使 ID 相同也不影響本公司；未對照或不存在的代碼不是使用中。
+        var token = TestContext.Current.CancellationToken;
+        var companyId = NewCompany();
+        await using var db = Context(companyId);
+        var usage = new FinanceAccountUsage(db, new ChartOfAccounts(db));
+        var service = new AccountService(db, [usage]);
+        var revenues = await service.CreateAsync("4", "Revenue", null, AccountType.Revenue, null, token);
+        var misc = await service.CreateAsync("4101", "Misc income", revenues.Id, null, null, token);
+        var rent = await service.CreateAsync("4102", "Rent income", revenues.Id, null, null, token);
+        await using (var other = Context(companyId + 1000000))
+        {
+            other.Add(new OtherCollectionAccountMapping
+            {
+                CompanyId = companyId + 1000000, IncomeCategoryId = 1, IncomeAccountId = rent.Id
+            });
+            await other.SaveChangesAsync(token);
+        }
+
+        Assert.False(await usage.IsInUseAsync("4101", token));
+        db.Add(new OtherCollectionAccountMapping { CompanyId = companyId, IncomeCategoryId = 1, IncomeAccountId = misc.Id });
+        await db.SaveChangesAsync(token);
+
+        Assert.True(await usage.IsInUseAsync("4101", token));
+        foreach (var code in new[] { "4102", "4", "41011", "9999" })
+            Assert.False(await usage.IsInUseAsync(code, token), code);
+        await Assert.ThrowsAsync<ConflictException>(() => service.DeleteAsync(misc.Id, misc.Version, token));
     }
 }

@@ -97,6 +97,188 @@ public sealed class SalesOrderTrackingReportHttpTests(TestDatabase database) : I
             "&continuationToken=" + Uri.EscapeDataString(cursor), bothToken, company)).StatusCode);
     }
 
+    /// <summary>
+    /// WU-BI-002c5（ADR-266）：BI 銷售明細／依產品／依客戶三路由要求 BI.SALES_REPORT.VIEW＋SAL.REPORT.VIEW，
+    /// 只委派 SD owner；明細按 SD 保存集合分頁與續頁。匯總受次序 6 既有 currency GROUP BY 缺陷影響，
+    /// 這裏只斷言 BI 與 SD 直連回應狀態一致（委派而非自行計算），修正後由 BI_SD_MOVE_001 驗證內容。
+    /// </summary>
+    [Fact]
+    public async Task BI_SD_FACADE_002_MovementViewsRequireBothPermissionsAndDelegateToSd()
+    {
+        var company = await NewCompanyAsync();
+        var foreign = await NewCompanyAsync();
+        using var http = factory.CreateClient();
+        var (bothId, bothToken) = await CreateUserAsync(http);
+        var (biId, biToken) = await CreateUserAsync(http);
+        var (ownerId, ownerToken) = await CreateUserAsync(http);
+        await GrantAsync(bothId, company, DataScope.Company, "BI.SALES_REPORT.VIEW", "SAL.REPORT.VIEW");
+        await GrantAsync(biId, company, DataScope.Company, "BI.SALES_REPORT.VIEW");
+        await GrantAsync(ownerId, company, DataScope.Company, "SAL.REPORT.VIEW");
+        var lineIds = new List<long>();
+        await using (var db = Context(company))
+        {
+            for (var i = 0; i < 2; i++)
+            {
+                var order = new SalesOrder { CompanyId = company,
+                    DocumentNo = "SO-" + Guid.NewGuid().ToString("N")[..16], CustomerId = 83,
+                    CustomerCode = "C83", CustomerName = "Saved client", BusinessDate = new DateOnly(2028, 2, 29),
+                    CurrencyCode = "USD", BaseCurrencyCode = "TWD", ExchangeRate = 31m, OwnerUserId = bothId };
+                db.Add(order);
+                await db.SaveChangesAsync(Ct);
+                var line = new SalesOrderLine { CompanyId = company, OrderId = order.Id, LineNo = 1, ItemId = 71,
+                    ItemCode = "I71", ItemName = "Saved item", Quantity = 3m, UnitPrice = 10m, TaxRateId = 1,
+                    OriginalNet = 30m, OriginalTax = 3m, OriginalGross = 33m,
+                    BaseNet = 930m, BaseTax = 93m, BaseGross = 1023m };
+                db.Add(line);
+                await db.SaveChangesAsync(Ct);
+                order.Status = SalesOrderStatus.Approved;
+                await db.SaveChangesAsync(Ct);
+                lineIds.Add(line.Id);
+            }
+        }
+        const string query = "?from=2028-02-29&through=2028-02-29&pageSize=1";
+        var routes = new Dictionary<string, string>
+        {
+            ["sales-detail"] = "sales-detail", ["sales-by-product"] = "summary-by-product",
+            ["sales-by-client"] = "summary-by-client"
+        };
+        foreach (var (biRoute, sdRoute) in routes)
+        {
+            var path = $"/api/v1/bi/reports/{biRoute}{query}";
+            Assert.Equal(HttpStatusCode.Unauthorized, (await http.GetAsync(path, Ct)).StatusCode);
+            Assert.Equal(HttpStatusCode.Forbidden, (await SendAsync(http, path, biToken, company)).StatusCode);
+            Assert.Equal(HttpStatusCode.Forbidden, (await SendAsync(http, path, ownerToken, company)).StatusCode);
+            Assert.Equal(HttpStatusCode.Forbidden, (await SendAsync(http, path, bothToken, foreign)).StatusCode);
+            Assert.Equal(HttpStatusCode.BadRequest,
+                (await SendAsync(http, path + "&sort=itemId", bothToken, company)).StatusCode);
+            var sd = await SendAsync(http, $"/api/v1/sal/reports/{sdRoute}{query}", bothToken, company);
+            var bi = await SendAsync(http, path, bothToken, company);
+            Assert.Equal(sd.StatusCode, bi.StatusCode);
+        }
+
+        var detailPath = "/api/v1/bi/reports/sales-detail" + query;
+        var first = await SendAsync(http, detailPath, bothToken, company);
+        Assert.Equal(HttpStatusCode.OK, first.StatusCode);
+        var page1 = await first.Content.ReadFromJsonAsync<JsonElement>(Ct);
+        Assert.Equal(2, page1.GetProperty("totalCount").GetInt64());
+        var row = Assert.Single(page1.GetProperty("items").EnumerateArray());
+        Assert.Equal(lineIds[0], row.GetProperty("lineId").GetInt64());
+        Assert.Equal(33m, row.GetProperty("originalGross").GetDecimal());
+        Assert.Equal(66m, Assert.Single(page1.GetProperty("totals").GetProperty("currencies").EnumerateArray())
+            .GetProperty("orderedGross").GetDecimal());
+        var cursor = page1.GetProperty("nextToken").GetString()!;
+        Assert.False(string.IsNullOrWhiteSpace(cursor));
+        var page2 = await (await SendAsync(http, detailPath + "&continuationToken=" + Uri.EscapeDataString(cursor),
+            bothToken, company)).Content.ReadFromJsonAsync<JsonElement>(Ct);
+        Assert.Equal(lineIds[1], Assert.Single(page2.GetProperty("items").EnumerateArray())
+            .GetProperty("lineId").GetInt64());
+        Assert.Equal(HttpStatusCode.BadRequest, (await SendAsync(http, detailPath + "&itemId=2&continuationToken=" +
+            Uri.EscapeDataString(cursor), bothToken, company)).StatusCode);
+    }
+
+    /// <summary>
+    /// BI-SD-EXP-009（WU-BI-002c6b，ADR-268）：銷售明細匯出以畫面 sourceSetToken 逐頁讀完同一 SD 保存集合，
+    /// 檢視後才提交的訂單不入檔；需 BI EXPORT。BI-SD-EXP-012 驗依商品／客戶匯總真實 SQL 與 CSV。
+    /// </summary>
+    [Fact]
+    public async Task BI_SD_EXP_009_DetailExportWritesTheViewedSourceSetWithBiExportGrant()
+    {
+        var company = await NewCompanyAsync();
+        using var http = factory.CreateClient();
+        var (fullId, fullToken) = await CreateUserAsync(http);
+        var (viewId, viewToken) = await CreateUserAsync(http);
+        var (otherId, otherToken) = await CreateUserAsync(http);
+        foreach (var (user, extra) in new[] { (fullId, true), (viewId, false), (otherId, true) })
+            await GrantAsync(user, company, DataScope.Company,
+                extra ? ["SAL.REPORT.VIEW", "BI.SALES_REPORT.VIEW", "BI.SALES_REPORT.EXPORT"]
+                    : ["SAL.REPORT.VIEW", "BI.SALES_REPORT.VIEW"]);
+        var day = new DateOnly(2028, 2, 29);
+        async Task<long> OrderAsync(string currency, decimal net)
+        {
+            await using var db = Context(company);
+            var order = new SalesOrder { CompanyId = company, DocumentNo = "SO-" + Guid.NewGuid().ToString("N")[..16],
+                CustomerId = 83, CustomerCode = "C83", CustomerName = "=Saved client", BusinessDate = day,
+                CurrencyCode = currency, BaseCurrencyCode = "TWD", ExchangeRate = 31m, OwnerUserId = fullId };
+            db.Add(order);
+            await db.SaveChangesAsync(Ct);
+            db.Add(new SalesOrderLine { CompanyId = company, OrderId = order.Id, LineNo = 1, ItemId = 71,
+                ItemCode = "I71", ItemName = "Saved item", Quantity = 3m, UnitPrice = net / 3m, TaxRateId = 1,
+                OriginalNet = net, OriginalTax = net / 10m, OriginalGross = net * 1.1m,
+                BaseNet = net * 31m, BaseTax = net * 3.1m, BaseGross = net * 34.1m });
+            await db.SaveChangesAsync(Ct);
+            order.Status = SalesOrderStatus.Approved;
+            await db.SaveChangesAsync(Ct);
+            return order.Id;
+        }
+        var usdOrder = await OrderAsync("USD", 30m);
+        await OrderAsync("EUR", 40m);
+        const string range = "from=2028-02-29&through=2028-02-29&pageSize=1";
+        var viewed = await SendAsync(http, $"/api/v1/bi/reports/sales-detail?{range}", fullToken, company);
+        Assert.Equal(HttpStatusCode.OK, viewed.StatusCode);
+        var set = Uri.EscapeDataString((await viewed.Content.ReadFromJsonAsync<JsonElement>(Ct))
+            .GetProperty("sourceSetToken").GetString()!);
+        await OrderAsync("USD", 50m);
+        var before = await SavedVersionsAsync(company, usdOrder);
+
+        var export = $"/api/v1/bi/reports/sales-detail/export?{range}&sourceSetToken={set}";
+        Assert.Equal(HttpStatusCode.Unauthorized, (await http.GetAsync(export, Ct)).StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, (await SendAsync(http, export, viewToken, company)).StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, (await SendAsync(http,
+            $"/api/v1/bi/reports/sales-detail/export?{range}", fullToken, company)).StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, (await SendAsync(http, export, otherToken, company)).StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, (await SendAsync(http,
+            $"/api/v1/bi/reports/sales-detail/export?from=2028-02-29&through=2028-02-29&pageSize=2&sourceSetToken={set}",
+            fullToken, company)).StatusCode);
+
+        var request = new HttpRequestMessage(HttpMethod.Get, export);
+        request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", fullToken);
+        request.Headers.Add("X-Company-Id", company.ToString(CultureInfo.InvariantCulture));
+        request.Headers.AcceptLanguage.ParseAdd("en");
+        var response = await http.SendAsync(request, Ct);
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Equal("text/csv", response.Content.Headers.ContentType!.MediaType);
+        Assert.Equal("en", Assert.Single(response.Content.Headers.ContentLanguage));
+        Assert.Equal("2", Assert.Single(response.Headers.GetValues("X-Export-Row-Count")));
+        var bytes = await response.Content.ReadAsByteArrayAsync(Ct);
+        Assert.Equal([0xEF, 0xBB, 0xBF], bytes[..3]);
+        var lines = System.Text.Encoding.UTF8.GetString(bytes[3..]).Split("\r\n", StringSplitOptions.RemoveEmptyEntries);
+        // header + the two viewed order lines (the later order is absent) + ordered/returned/invoiced per currency
+        Assert.Equal(1 + 2 + 2 * 3, lines.Length);
+        Assert.All(lines[1..3], l => Assert.StartsWith("Sales order,", l));
+        Assert.All(lines[1..3], l => Assert.Contains(",'=Saved client,", l));
+        var usdOrdered = lines[3..].Select(l => l.Split(',')).Single(c => c[0] == "Ordered total" && c[10] == "USD");
+        Assert.Equal(33m, decimal.Parse(usdOrdered[13], CultureInfo.InvariantCulture));
+        var eurOrdered = lines[3..].Select(l => l.Split(',')).Single(c => c[0] == "Ordered total" && c[10] == "EUR");
+        Assert.Equal(44m, decimal.Parse(eurOrdered[13], CultureInfo.InvariantCulture));
+        var chinese = await (await SendAsync(http, export, fullToken, company)).Content.ReadAsStringAsync(Ct);
+        Assert.StartsWith("來源類型,", chinese.TrimStart('﻿'));
+        Assert.Contains("訂購合計", chinese);
+        Assert.Equal(before, await SavedVersionsAsync(company, usdOrder));
+
+        // BI-SD-EXP-012: both summaries must export the original frozen two-currency set.
+        foreach (var (biRoute, sdRoute) in new[] { ("sales-by-product", "summary-by-product"),
+                     ("sales-by-client", "summary-by-client") })
+        {
+            var sd = await SendAsync(http, $"/api/v1/sal/reports/{sdRoute}?{range}&sourceSetToken={set}", fullToken,
+                company);
+            var bi = await SendAsync(http, $"/api/v1/bi/reports/{biRoute}/export?{range}&sourceSetToken={set}",
+                fullToken, company);
+            Assert.Equal(HttpStatusCode.OK, sd.StatusCode);
+            Assert.Equal(HttpStatusCode.OK, bi.StatusCode);
+            Assert.Equal("2", Assert.Single(bi.Headers.GetValues("X-Export-Row-Count")));
+            var summary = System.Text.Encoding.UTF8.GetString((await bi.Content.ReadAsByteArrayAsync(Ct))[3..])
+                .Split("\r\n", StringSplitOptions.RemoveEmptyEntries);
+            Assert.Equal(5, summary.Length); // header, two groups, two currency totals
+            var data = summary[1..3].Select(line => line.Split(',')).ToArray();
+            Assert.Equal("EUR,USD", string.Join(',', data.Select(columns => columns[2])));
+            Assert.Equal(44m, decimal.Parse(data[0][^7], CultureInfo.InvariantCulture));
+            Assert.Equal(33m, decimal.Parse(data[1][^7], CultureInfo.InvariantCulture));
+            Assert.DoesNotContain(summary, line => line.Contains("55", StringComparison.Ordinal));
+            Assert.Equal(HttpStatusCode.Forbidden, (await SendAsync(http,
+                $"/api/v1/bi/reports/{biRoute}/export?{range}&sourceSetToken={set}", viewToken, company)).StatusCode);
+        }
+    }
+
     [Fact]
     public async Task BI_SD_FREEZE_008_ContinuationKeepsSnapshotAndRejectsChangedBinding()
     {

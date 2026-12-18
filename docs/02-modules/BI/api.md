@@ -1,5 +1,16 @@
 # BI API design
 
+## WU-FI-009b1 implemented statement facades (2026-12-10T19:49:14+08:00, ADR-261)
+
+| Method | Route | Permissions (all checked every request) | Behaviour |
+|---|---|---|---|
+| GET | `/api/v1/bi/reports/client-statement` | `BI.CLIENT_STATEMENT.VIEW` + `AR.STATEMENT.VIEW` | `customerId`, `from`, `through`, optional `manifestId`, `page`=1, `pageSize`=50 (1–200). No manifest → FI `CaptureAsync` (then `ReadAsync` if another page is asked); manifest → FI `ReadAsync`. Returns `FinanceCustomerStatementPage` unchanged. |
+| GET | `/api/v1/bi/reports/client-statement/export` | above + `BI.CLIENT_STATEMENT.EXPORT` | Required `manifestId`; UTF-8 BOM CSV of eleven columns (row type, date, posted at, posting sequence, movement, source module, source ID, journal, amount, running balance, base currency) with opening, lines, closing; titles, row types and movement kinds follow `Accept-Language` (zh-Hant default / zh-Hans / en, ADR-262), echoed in `Content-Language`; dates ISO, amounts invariant; headers `X-Export-Row-Count`, `X-Statement-Manifest-Id`. |
+| GET | `/api/v1/bi/reports/supplier-statement` | `BI.SUPPLIER_STATEMENT.VIEW` + `AP.STATEMENT.VIEW` | `supplierId`, same paging and manifest rules; returns `FinanceSupplierStatementPage` unchanged. |
+| GET | `/api/v1/bi/reports/supplier-statement/export` | above + `BI.SUPPLIER_STATEMENT.EXPORT` | Same CSV and language rules as client export; movement kinds use payable wording (應付／Payable, 付款核銷／Payment applied). |
+
+Errors: 400 invalid partner/range/page/pageSize or export without `manifestId` (paging is rejected before any capture); 401 anonymous; 403 missing BI or FI grant, other company or non-company FI scope; 404 FI partner not found; 409 FI manifest expired, foreign actor or changed filter; 422 FI source incomplete, `BI.STATEMENT.EXPORT_TOO_LARGE` (>10,000 lines) or `BI.STATEMENT.SOURCE_INCONSISTENT` (pages not one set) — export errors write no file; 500 with traceId. Swagger documents all eight statuses. Pages are WU-FI-009b2/009b3.
+
 WU-BI-003a2a exposes no route or response. SD's authorised owner contract, fixed manifest and cutoff are 003a2b; BI's visible KPI facade is 003b2.
 
 WU-BI-002a4p2c (2026-12-03T07:22:45+08:00): The three SD sales movement routes and Swagger response types remain unchanged. For a row-backed manifest, SD verifies the complete stored set under one SQL Snapshot and queries saved-row full counts, per-currency amounts, one ordered detail page or one ordered item/client group page in SQL. The sourceSetToken still names the common saved set; each nextToken remains bound to its own view. Legacy JSON manifests remain readable until their existing expiry.
@@ -11,6 +22,33 @@ WU-BI-002a4p2a adds SD-owned row persistence structure only. No route, response,
 WU-BI-003a4 adds `IInventoryLowStockSource.CaptureAsync(asOf, warehouseId)` and `ReadAsync(manifestId, asOf, warehouseId)` to INV Contracts. INV requires current-company `INV.SAFETY_STOCK.VIEW` with company-wide SYS data scope, then freezes positive live thresholds and relevant Posted movements in one SQL Snapshot. The response gives integer low/threshold counts, manifest ID, as-of, filter, capture time and expiry. Read rechecks current grant, company, actor/role/scope, filter, expiry, SHA-256 and counts. There is no BI dashboard route in this unit; WU-BI-003b will add the BI authority and product card.
 
 WU-BI-003a3a adds FI domain calculation `FiRevenueKpiRules.Calculate`. WU-BI-003a3b now adds `IFinanceRevenueSource.CaptureAsync` and `ReadAsync` in FI Contracts. Each call requires `AR.REVENUE.VIEW` in the current company. Capture reads complete FI GL sales journal keys and FI AR sales sources under one SQL Snapshot, checks their identities and saved net amounts, then commits an immutable FI manifest. Read rechecks actor, company, role/scope digest, interval, expiry, row count and SHA-256 before using the pure rule. It returns amount, source count, currency, manifest ID, captured time and expiry. BI facade and product route remain outstanding; no revenue route is registered. Open AR remains WU-BI-003a3c.
+
+## WU-BI-002c5 implemented sales movement facades (2026-12-11T01:20:33+08:00, ADR-266)
+
+| Method | Route | Permissions (both, every page) | Owner call |
+|---|---|---|---|
+| GET | `/api/v1/bi/reports/sales-detail` | `BI.SALES_REPORT.VIEW` + `SAL.REPORT.VIEW` | `ISalesReportSource.ReadSalesDetailAsync` |
+| GET | `/api/v1/bi/reports/sales-by-product` | same | `ReadSummaryByProductAsync` |
+| GET | `/api/v1/bi/reports/sales-by-client` | same | `ReadSummaryByClientAsync` |
+
+These routes take the same query as the SD owner routes (`from`, `through`, `customerId`, `itemId`, `page`, `pageSize`, `continuationToken`, `sourceSetToken`; `sort` is rejected) and return `SalesDetailReport` / `SalesSummaryReport<T>` unchanged. SD rechecks actor, company and SYS scope; 400 and 409 ProblemDetails pass through. Tokens are SD tokens. The summaries share SD's current currency GROUP BY defect (sprint order 6) and return the same status as the SD routes until it is fixed. Export is WU-BI-002c6.
+
+## WU-BI-002c4 implemented inventory flow facades (2026-12-11T01:01:05+08:00, ADR-265)
+
+| Method | Route | Permissions (both, every page) | Owner call |
+|---|---|---|---|
+| GET | `/api/v1/bi/reports/inventory-flow-detail` | `BI.INVENTORY_REPORT.VIEW` + `INV.REPORT.VIEW` | `IInventoryFlowReportSource.ReadDetailAsync` |
+| GET | `/api/v1/bi/reports/inventory-balance` | same | `ReadBalanceAsync` |
+| GET | `/api/v1/bi/reports/inventory-flow-summary` | same | `ReadSummaryAsync` |
+
+These routes take the same query as the INV owner routes: `from`, `through`, `itemId`, `warehouseId`, `locationId`, `page`, `pageSize`, `continuationToken` and `sourceSetToken`. Each returns `InventoryFlowReport<T>` unchanged. INV also rechecks company data scope. Error codes are passed through unchanged:
+
+- 400 `COMMON.REQUEST.VALIDATION_FAILED`
+- 403 `COMMON.PERMISSION.DENIED`
+- 409 `INV.REPORT.MANIFEST_EXPIRED`
+- 422 `INV.REPORT.SOURCE_LIMIT` or `INV.REPORT.SOURCE_INCOMPLETE`
+
+Tokens are INV tokens, so a `sourceSetToken` issued through BI also opens the INV route for the same saved set, and the reverse also holds. BI reads no `inv_*` tables. Export is WU-BI-002c6.
 
 ## WU-BI-002c2 implemented purchase movement facades
 
@@ -40,7 +78,7 @@ Query accepts company context, inclusive `from`/`through`, report-specific accou
 
 ## WU-BI-001d FI source bindings
 
-The proposed `ap-details` and `ar-details` routes bind respectively to FI `GetPayableDetailsAsync` and `GetReceivableDetailsAsync` (REQ_F4116.19.1–2). Their filter is one company, optional scoped partner, inclusive `asOf` date and include-zero-open flag; FI returns all-page original/credit/settled/open base totals. They do not reuse today's open-balance query. The proposed `other-income-expenses` view and Excel export bind to `GetOtherIncomeExpensesAsync` (REQ_F4116.19.3); its inclusive range and optional OtherCollection/OtherPayment kind yield FI-saved positive income/expense and signed net totals. Export passes the view's same authenticated cutoff token and filters and needs both `BI.OTHER_INCOME_EXPENSE.EXPORT` and FI `FI.OTHER_REPORT.VIEW` authority. Each detail route needs its own BI VIEW and corresponding FI DETAIL.VIEW authority. FI rechecks current authority for every page; a once-valid cutoff never bypasses a revoked role. BI renders FI's named incomplete/expired reason and source IDs, and does not calculate a replacement balance. These are proposed bindings only; no route or Swagger change is claimed.
+The proposed `ap-details` and `ar-details` routes bind respectively to FI `GetPayableDetailsAsync` and `GetReceivableDetailsAsync` (REQ_F4116.19.1–2). Their filter is one company, optional scoped partner, inclusive `asOf` date and include-zero-open flag; FI returns all-page original/credit/settled/open base totals. They do not reuse today's open-balance query. FI now provides `IFinanceOtherIncomeExpenseSource.ReadSnapshotAsync` for one authorised SQL Snapshot of Posted collections and payments (REQ_F4116.19.3), including saved category/account evidence, signed lines and full-set totals. The proposed `other-income-expenses` view and Excel export bind to FI `FiOtherIncomeExpenseReportService` (WU-BI-001a17, ADR-274), whose saved manifest serves signed continuation and frozen export of the same source set. Export needs both `BI.OTHER_INCOME_EXPENSE.EXPORT` and FI `FI.OTHER_REPORT.VIEW` authority. Each detail route needs its own BI VIEW and corresponding FI DETAIL.VIEW authority. FI rechecks current authority for every page; a once-valid cutoff never bypasses a revoked role. BI renders FI's named incomplete/expired reason and source IDs, and does not calculate a replacement balance. No new route or Swagger change is claimed.
 
 ## WU-BI-002d proposed operational read contracts
 
@@ -53,9 +91,9 @@ Except for the implemented purchase and sales tracking routes above, the BI rout
 | Slugs | Owner read contract proposed | BI permission | Owner permission/dependency |
 |---|---|---|---|
 | `purchase-order-tracking`, `purchase-detail`, `purchase-by-product`, `purchase-by-supplier` | `IPurchaseReportSource` has four owner reads. Tracking uses its complete SQL Snapshot manifest. Detail and both summaries use the same saved movement detail-row shape, with view-specific `nextToken` and shareable `sourceSetToken`. | `BI.PURCHASE_REPORT.VIEW` | `PUR.REPORT.VIEW`; rechecked on every continuation and shared-source read. |
-| `sales-order-tracking`, `sales-detail`, `sales-by-product`, `sales-by-client` | `ISalesReportSource` has four owner reads for tracking, detail and two summaries; saved order/delivery/return/invoice lines and full-set totals are present. | `BI.SALES_REPORT.VIEW` | `SAL.REPORT.VIEW`; committed manifest remains WU-BI-002a5. |
+| `sales-order-tracking`, `sales-detail`, `sales-by-product`, `sales-by-client` | `ISalesReportSource` has four owner reads for tracking, detail and two summaries; saved order/delivery/return/invoice lines and full-set totals are present. All four BI routes implemented (002c3 tracking; 002c5 detail and summaries, ADR-266). | `BI.SALES_REPORT.VIEW` | `SAL.REPORT.VIEW` with SYS scope; rechecked every page. |
 | `production-plan-tracking`, `material-requisition-detail`, `material-requisition-summary`, `production-inbound-detail`, `production-inbound-summary` | `IProductionReportSource.ReadPlanAndPostedFlowAsync` returns saved PP lines and confirmed INV movement references. | `BI.PRODUCTION_REPORT.VIEW` | `PP.REPORT.VIEW`; PP is unimplemented, so all five must return named unavailable-source result until contract and INV confirmation exist. |
-| `inventory-balance`, `inventory-flow-detail`, `inventory-flow-summary` | `IInventoryReportSource.ReadPostedFlowAsync` returns opening and immutable Posted movement lines, direction, source, location and full-set totals. | `BI.INVENTORY_REPORT.VIEW` | `INV.REPORT.VIEW`; existing stock-flow query is a candidate, but needs stable cross-page manifest. |
+| `inventory-balance`, `inventory-flow-detail`, `inventory-flow-summary` | Implemented (WU-BI-002c4, ADR-265): `IInventoryFlowReportSource.ReadDetailAsync`/`ReadBalanceAsync`/`ReadSummaryAsync` (INV Contracts) over one saved Posted source set with opening, full-set totals, `nextToken` and shareable `sourceSetToken`. | `BI.INVENTORY_REPORT.VIEW` | `INV.REPORT.VIEW` with company data scope; rechecked on every page by both BI and INV. |
 
 Owner reports must return 401/403/404 according to authentication, report/source authority and scoped identity; 400 for invalid dates/filter/token, 409 for expired or changed manifest, 422 for unavailable/inconsistent source or overflow, 500 with traceId. A future `/export` requires both BI EXPORT and owner source VIEW, unchanged manifest and a complete safe file. No upload route applies.
 
@@ -99,8 +137,44 @@ Detail includes Approved order lines, Posted receipt lines and Posted return lin
 
 `InventoryMovementManifestSource.CaptureAsync` persists all matching Posted `inv_stock_movement` rows through the inclusive end date in one SQL Snapshot, including pre-period rows needed for opening. `LoadAsync` checks current company, actor ID, actor scope digest, every filter, page size, 10-minute expiry, SHA-256, count, unique movement IDs and row order. The owner allows at most 100,000 source rows and returns `INV.REPORT.SOURCE_LIMIT` above that limit. There is no public route or issued continuation in this unit; WU-BI-002b2 adds current authority checks and three report views over the saved set.
 
+## WU-BI-002b2 INV owner flow reports (ADR-263)
+
+`GET /api/v1/inv/reports/inventory-flow-detail`, `/inventory-balance` and `/inventory-flow-summary` are INV-owned Swagger routes behind `IInventoryFlowReportSource` (INV Contracts), all requiring `INV.REPORT.VIEW` with company data scope in the current company. Query: required `from`/`through` (inclusive, ≤ 366 days), optional positive `itemId`, `warehouseId`, `locationId`, `page` ≥ 1, `pageSize` 1–200, `continuationToken` or `sourceSetToken` (not both); `sort` → 400. Response: `from`, `through`, `queriedAt`, `expiresAt`, `totalCount`, `page`, `pageSize`, `totals` (`sourceRowCount`, `openingRowCount`, `movementCount`, `inboundCount`, `outboundCount`, `balanceRowCount`, `negativeClosingCount`), `items`, `nextToken` (null on the last page) and `sourceSetToken`. Detail rows: `movementId`, `sourceType`, `sourceId`, `sourceLineNo`, `direction` (`In`/`Out`), `itemId`, `warehouseId`, `locationId`, `quantity`, `businessDate`, `postedAt`. Balance rows: key + `openingQuantity`, `inboundQuantity`, `outboundQuantity`, `closingQuantity`, `negativeClosing`. Summary rows: key + `direction`, `movementCount`, `quantity`. Errors: 400 `COMMON.REQUEST.VALIDATION_FAILED` (filters, page, sort, token tampered or bound to other view/filter/actor/page); 401; 403 `COMMON.PERMISSION.DENIED` (missing permission, narrower scope, other company); 409 `INV.REPORT.MANIFEST_EXPIRED`; 422 `INV.REPORT.SOURCE_LIMIT` / `INV.REPORT.SOURCE_INCOMPLETE`; 500 with traceId. BI routes `inventory-balance`, `inventory-flow-detail`, `inventory-flow-summary` (BI VIEW + this contract) remain WU-BI-002c.
+
 ## WU-BI-002a4 implemented SD detail and summaries
 
 `GET /api/v1/sal/reports/sales-detail`, `/summary-by-product` and `/summary-by-client` are SD-owned Swagger routes and `ISalesReportSource` methods under `SAL.REPORT.VIEW`. Required inclusive `from`/`through` span at most 366 days; optional positive `customerId`/`itemId`, `page` ≥ 1, `pageSize` 1–200. `sort` is rejected with 400. The current company and SYS data scope apply through the saved order owner/branch/department. Anonymous gets 401; missing permission or company assignment gets 403. Page one persists the complete four-kind source set in `sal_report_manifest`; `sourceSetToken` starts either summary from the same rows and each view has a distinct `nextToken`. Tokens bind company, actor, effective role/scope, filters and page size; changed/tampered tokens return 400, expired/missing/corrupt manifests return 409. A direct numeric page starts a fresh Snapshot. Full-set currency totals are identical across views.
 
 Detail returns Approved order, Posted delivery, Posted return and Posted invoice source lines, with each source's own business date and line/document links. Order, return and invoice rows have their saved original currency net/tax/gross; delivery amounts are null. Product groups by saved item ID and currency, separating four quantities. Client groups by saved customer ID and currency, separating source counts and ordered/invoiced gross; quantities across item units are not summed. Full-set counts and ordered/invoiced currency totals accompany each page. One-request SQL Snapshot consistency is provided; a cross-page frozen set is WU-BI-002a5. BI routes, frozen export and UI are WU-BI-002c.
+
+## WU-BI-002c6a implemented purchase report frozen CSV export (2026-12-11T01:35:34+08:00, ADR-267)
+
+| Method | Route | Permissions (all, every owner read) | Owner calls |
+|---|---|---|---|
+| GET | `/api/v1/bi/reports/purchase-detail/export` | `BI.PURCHASE_REPORT.VIEW` + `BI.PURCHASE_REPORT.EXPORT` + `PUR.REPORT.VIEW` | `IPurchaseReportSource.ReadPurchaseDetailAsync` with `sourceSetToken`, then each `nextToken` |
+| GET | `/api/v1/bi/reports/purchase-by-product/export` | same | `ReadSummaryByProductAsync` |
+| GET | `/api/v1/bi/reports/purchase-by-supplier/export` | same | `ReadSummaryBySupplierAsync` |
+
+Query: the viewed `from`, `through`, `supplierId`, `materialId`, `pageSize` and the viewed `sourceSetToken` (required). `continuationToken` or `page` other than 1 returns 400. Response: `text/csv; charset=utf-8` with BOM, `Content-Disposition: attachment; filename=<view>-<yyyyMMdd>-<yyyyMMdd>.csv`, `Content-Language`, `X-Export-Row-Count` (data rows). Columns: detail 16 (source type, document no/ID, business date, status, line no, supplier code/name, material code/name, quantity, unit price, currency, original net/tax/gross; receipt/return amounts blank); by product 12; by supplier 9. Each file ends with one total row per currency from the owner totals. Errors: 400 validation or PUR token, 401, 403, 409 `PUR.REPORT.MANIFEST_EXPIRED`/`MANIFEST_CORRUPT`, 422 `BI.REPORT.EXPORT_TOO_LARGE` / `BI.REPORT.SOURCE_INCONSISTENT` (no file).
+
+## WU-BI-002c6b implemented sales report frozen CSV export (2026-12-11T01:47:15+08:00, ADR-268)
+
+| Method | Route | Permissions (all, every owner read) | Owner calls |
+|---|---|---|---|
+| GET | `/api/v1/bi/reports/sales-detail/export` | `BI.SALES_REPORT.VIEW` + `BI.SALES_REPORT.EXPORT` + `SAL.REPORT.VIEW` | `ISalesReportSource.ReadSalesDetailAsync` with `sourceSetToken`, then each `nextToken` |
+| GET | `/api/v1/bi/reports/sales-by-product/export` | same | `ReadSummaryByProductAsync` |
+| GET | `/api/v1/bi/reports/sales-by-client/export` | same | `ReadSummaryByClientAsync` |
+
+Query: the viewed `from`, `through`, `customerId`, `itemId`, `pageSize` and the viewed `sourceSetToken` (required); `continuationToken` or `page` other than 1 returns 400. Response headers as purchase export (BOM, `Content-Disposition` `<view>-<yyyyMMdd>-<yyyyMMdd>.csv`, `Content-Language`, `X-Export-Row-Count`). Columns: detail 14 (source type, document no/ID, business date, line no, customer code/name, item code/name, quantity, currency, original net/tax/gross; outbound amounts blank), then ordered/returned/invoiced total rows per currency; by product 20 (3 identity, 4 line counts, 4 quantities, 9 amounts); by client 16 (3 identity, 4 counts, 9 amounts), then one total row per currency. Errors: 400, 401, 403, 409 `SAL.REPORT.MANIFEST_EXPIRED`/`MANIFEST_CORRUPT`, 422 `BI.REPORT.EXPORT_TOO_LARGE` / `BI.REPORT.SOURCE_INCONSISTENT` (no file).
+
+## WU-BI-002c6c implemented inventory report frozen CSV export (2026-12-11T01:58:53+08:00, ADR-269)
+
+| Method | Route | Permissions (all, every owner read) | Owner calls |
+|---|---|---|---|
+| GET | `/api/v1/bi/reports/inventory-flow-detail/export` | `BI.INVENTORY_REPORT.VIEW` + `BI.INVENTORY_REPORT.EXPORT` + `INV.REPORT.VIEW` | `IInventoryFlowReportSource.ReadDetailAsync` with `sourceSetToken`, then each `nextToken` |
+| GET | `/api/v1/bi/reports/inventory-balance/export` | same | `ReadBalanceAsync` |
+| GET | `/api/v1/bi/reports/inventory-flow-summary/export` | same | `ReadSummaryAsync` |
+
+Query: the viewed `from`, `through`, `itemId`, `warehouseId`, `locationId`, `pageSize` and the viewed `sourceSetToken` (required); `continuationToken` or `page` other than 1 returns 400. Response headers as purchase export (BOM, `Content-Disposition` `<view>-<yyyyMMdd>-<yyyyMMdd>.csv`, `Content-Language`, `X-Export-Row-Count`). Columns: detail 11 (source type, movement ID, source ID, source line no, direction, item/warehouse/location ID, base-unit quantity, business date, posted at), balance 8 (three IDs, opening/inbound/outbound/closing quantity, negative closing), summary 6 (three IDs, direction, movement count, quantity). No total row. Errors: 400, 401, 403, 409 `INV.REPORT.MANIFEST_EXPIRED`, 422 `INV.REPORT.SOURCE_INCOMPLETE` / `BI.REPORT.EXPORT_TOO_LARGE` / `BI.REPORT.SOURCE_INCONSISTENT` (no file).
+
+WU-BI-001b (2026-12-18T18:40:02+08:00, ADR-275): the proposed `/api/v1/bi/reports/{ar-details,ap-details,other-income-expenses}` routes and `BI.AR_DETAIL／AP_DETAIL／OTHER_INCOME_EXPENSE.*` grants are **superseded**. The page and row types are FI Domain records, so FI owns the routes at `/api/v1/fi/reports/{ar-details,ap-details,other-income-expenses}[/export]`, with grants `AR.DETAIL.VIEW/EXPORT`, `AP.DETAIL.VIEW/EXPORT` and `GL.OTHER_REPORT.VIEW/EXPORT` (see FI `api.md`). The BI page (WU-BI-001c) calls those routes.

@@ -83,7 +83,8 @@ public sealed class FiStatementStoreTests(TestDatabase database)
             SourceId = 130001, SourceVersion = 1, Fingerprint = "bulk-receipt",
             GlJournalId = receiptJournal.Id, BusinessDate = day, BankAccountId = 1,
             BankReference = $"STMT-BULK-{companyId}", BaseCurrency = "CNY",
-            Amount = lineCount, UnappliedAmount = 0m, CreatedAt = now, CreatedBy = 7, Version = 1 };
+            // BR-FI-033: a posted receipt starts fully unapplied; settlement reduces it below.
+            Amount = lineCount, UnappliedAmount = lineCount, CreatedAt = now, CreatedBy = 7, Version = 1 };
         db.Set<CollectionReceipt>().Add(receipt);
         await db.SaveChangesAsync(token);
         var settlement = new CollectionSettlement { CompanyId = companyId, CustomerId = 42,
@@ -96,6 +97,7 @@ public sealed class FiStatementStoreTests(TestDatabase database)
         db.Set<CollectionAllocation>().AddRange(receivableIds.Select(id => new CollectionAllocation {
             CompanyId = companyId, SettlementId = settlement.Id, ReceiptId = receipt.Id,
             ReceivableId = id, Amount = 1m, CreatedAt = now, CreatedBy = 7, Version = 1 }));
+        receipt.UnappliedAmount = 0m;
         await db.SaveChangesAsync(token);
         db.ChangeTracker.Clear();
 

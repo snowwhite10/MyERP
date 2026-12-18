@@ -1,6 +1,9 @@
 namespace MyERP.Modules.Finance.Domain;
 
-/// <summary>Immutable FI-owned customer statement source set; lines are saved in RowsJson.</summary>
+/// <summary>Which MD partner a saved statement belongs to; customer and supplier IDs are independent (ADR-260).</summary>
+public enum FiStatementPartnerKind { Customer, Supplier }
+
+/// <summary>Immutable FI-owned customer or supplier statement source set; lines are saved in RowsJson.</summary>
 public sealed class FiStatementManifestRecord
 {
     public long Id { get; set; }
@@ -10,6 +13,7 @@ public sealed class FiStatementManifestRecord
     public DateTime? UpdatedAt { get; set; }
     public long? UpdatedBy { get; set; }
     public int Version { get; set; } = 1;
+    public FiStatementPartnerKind PartnerKind { get; set; } = FiStatementPartnerKind.Customer;
     public long PartnerId { get; set; }
     public DateOnly FromDate { get; set; }
     public DateOnly ThroughDate { get; set; }

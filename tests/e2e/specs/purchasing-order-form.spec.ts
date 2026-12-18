@@ -24,6 +24,13 @@ async function capture(page: Page, name: string): Promise<void> {
   await page.screenshot({ path: `${directory}/4.2-${name}.png`, fullPage: true, animations: 'disabled' });
 }
 
+async function captureSupplierDialog(page: Page, name: string): Promise<void> {
+  const directory = '../../tests/qa/PUR/screenshots';
+  await mkdir(directory, { recursive: true });
+  await page.getByTestId('erp-select-dialog').waitFor();
+  await page.screenshot({ path: `${directory}/4.7-${name}.png`, fullPage: true, animations: 'disabled' });
+}
+
 async function mockBackend(page: Page): Promise<Backend> {
   const backend: Backend = { posts: [], saved: [], next: null, contextDates: [] };
   const page1 = (items: object[]) => ({ items, totalCount: items.length, page: 1, pageSize: 10 });
@@ -96,6 +103,18 @@ test('PUR-PO-UI-E09 New from the list saves one exact draft and opens its saved 
   await capture(page, 'normal-light-zh-Hans');
   await chooseLanguage(page, 'zh-Hant');
 
+  await chooseLanguage(page, 'en');
+  await form.getByTestId('pur-po-form-supplier').click();
+  await page.getByTestId('erp-select-row-5').waitFor();
+  await captureSupplierDialog(page, 'normal-light-en');
+  await page.getByTestId('erp-select-cancel').click();
+  await chooseTheme(page, 'dark');
+  await form.getByTestId('pur-po-form-supplier').click();
+  await page.getByTestId('erp-select-row-5').waitFor();
+  await captureSupplierDialog(page, 'normal-dark-en');
+  await page.getByTestId('erp-select-cancel').click();
+  await chooseTheme(page, 'light'); await chooseLanguage(page, 'zh-Hant');
+
   await fillValid(page);
   expect(backend.contextDates).toEqual(['2028-02-29']);
   await expect(form.getByTestId('pur-po-form-source-detail-0')).toHaveText('PR-0004／第 2 行 · 請購 5.123456，已轉 2，餘量 3.123456');
@@ -120,6 +139,7 @@ test('PUR-PO-UI-E09 New from the list saves one exact draft and opens its saved 
 test('PUR-PO-UI-E10 validation, 422 and 500 explain why and save nothing', async ({ page, pageErrors }) => {
   pageErrors.allow(/Failed to load resource: the server responded with a status of (422|500)/);
   pageErrors.allowApi5xx(/\/api\/v1\/pur\/purchase-orders$/, 500);
+  pageErrors.allowApi5xx(/\/api\/v1\/pur\/purchase-orders\/supplier-options(?:\?|$)/, 500);
   const backend = await mockBackend(page);
   await page.goto('/pur/purchase-orders/new');
   const form = page.getByTestId('pur-po-form');
@@ -130,6 +150,21 @@ test('PUR-PO-UI-E10 validation, 422 and 500 explain why and save nothing', async
   expect(backend.posts).toHaveLength(0);
   await capture(page, 'validation-light-zh-Hant');
   await chooseTheme(page, 'dark'); await capture(page, 'validation-dark-zh-Hant'); await chooseTheme(page, 'light');
+
+  const supplierErrorRoute = async (route: import('@playwright/test').Route) => route.fulfill({ status: 500, json: { traceId: 'pur-supplier-500' } });
+  await page.route('**/supplier-options**', supplierErrorRoute);
+  await chooseLanguage(page, 'en');
+  await form.getByTestId('pur-po-form-supplier').click();
+  await page.getByTestId('erp-select-error').waitFor();
+  await captureSupplierDialog(page, 'error-light-en');
+  await page.getByTestId('erp-select-cancel').click();
+  await chooseTheme(page, 'dark');
+  await form.getByTestId('pur-po-form-supplier').click();
+  await page.getByTestId('erp-select-error').waitFor();
+  await captureSupplierDialog(page, 'error-dark-en');
+  await page.getByTestId('erp-select-cancel').click();
+  await page.unroute('**/supplier-options**', supplierErrorRoute);
+  await chooseTheme(page, 'light'); await chooseLanguage(page, 'zh-Hant');
 
   await fillValid(page);
   backend.next = { status: 422, body: { errorCode: 'MD.SUPPLIER.NOT_APPROVED', traceId: 't-422' } };

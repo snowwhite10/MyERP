@@ -33,6 +33,18 @@ Traceability: REQ_F4117.2.2–2.4 → SD `sal_report_manifest` / `sal_report_mov
 
 The source queries sort before projecting into detail DTOs because EF cannot translate sorting a projected record's properties. The four streams are merged in managed code while the writer flushes at most 200 rows at a time. The response still loads the saved set into memory; p2c must replace that with SQL-side totals and pages before claiming end-to-end bounded memory. No file, edit, soft-delete or batch partial-success path exists for this read-only report. Traceability: REQ_F4117.2.2–4 → BR-BI-014, 017–019 → BI-SD-PERF-010–020, BI_SD_MOVE_002 and BI_SD_FREEZE_014.
 
+## WU-BI-002c5 sales movement BI facade (REQ_F4117.2.2–4, ADR-266)
+
+| ID | Category | Scenario | Layer | Result |
+|---|---|---|---|---|
+| BI-SD-FACADE-002a | Normal | Detail, by-product and by-client pass the whole `SalesMovementQuery` to SD once and return the owner object unchanged; no other owner call. | U | PASS `BiSalesMovementReportFacadeTests` |
+| BI-SD-FACADE-002b | Permission | Anonymous 401; BI-only 403; SAL-only 403; foreign company 403 on all three routes. Every action carries both `RequirePermission` attributes. | U,I | PASS unit 4 theory rows; PASS `BI_SD_FACADE_002` real SQL/HTTP |
+| BI-SD-FACADE-002c | Boundary/conflict | Leap day, page size 1, two pages via `continuationToken` without duplicate; changed filter with old cursor 400; `sort` 400 on all routes. | I | PASS `BI_SD_FACADE_002` |
+| BI-SD-FACADE-002d | Error | Owner exception propagates without fallback rows; summaries return the same status as the SD routes (parity), currently affected by the order-6 GROUP BY defect. | U,I | PASS; summary content verified by `BI_SD_MOVE_001` after order 6 |
+| BI-SD-FACADE-002e | File/UI | No upload or UI here; export 002c6, page 002c7. | - | N/A |
+
+Traceability: REQ_F4117.2.2–4 → BR-BI-014, 017–019 → BI-SD-FACADE-002a–e.
+
 ## WU-BI-002c3 sales tracking BI facade (REQ_F4117.2.1)
 
 | ID | Category | Scenario | Layer | Result |
@@ -173,6 +185,7 @@ FI-RPT-001–015 covers FI's owner-side normal, boundary, duplicate/conflict, pa
 | ID | Class | Scenario and assertion | Level | Requirement | Status |
 |---|---|---|---|---|---|
 | BI-FIN-021 | Normal | AR/AP detail shows FI as-of saved original, credit, settled, open and source links; totals cover all pages, not the current page. | I,E | REQ_F4117.5.2–3 | TODO |
+
 | BI-FIN-022 | Normal | Other-source view separates FI positive income/expense and signed net; Excel matches frozen set and order. | I,E | REQ_F4117.5.6–7 | TODO |
 | BI-FIN-023 | Boundary | As-of midnight/leap/year boundary and 366-day other range are exact; empty and zero-open history have distinct labels and correct totals. | U,I,E | REQ_F4117.5.2–3,5.6 | TODO |
 | BI-FIN-024 | Duplicate/conflict | Backdated/out-of-order commit and duplicate replay do not change existing pages or export; fresh cutoff changes once. | I,E | REQ_F4117.5.2–3,5.6–7 | TODO |
@@ -186,6 +199,12 @@ FI-RPT-001–015 covers FI's owner-side normal, boundary, duplicate/conflict, pa
 
 Traceability: BR-BI-009 → BI-FIN-021,023–28,030–31; BR-BI-010 → BI-FIN-022,024–31; BR-BI-011 → BI-FIN-024–31. All are planned product tests; the design unit has no runtime implementation.
 
+WU-BI-001a15c checkpoint (2026-12-18T04:32:35+08:00): the first-phase sprint pauses new automated tests. Existing `FiArDetailSourceTests` passed 20/20 after its model fixture registered the already migrated purchase-credit evidence model; the initial run's four AP failures were `PurchaseCreditSource` missing from that fixture model, not product schema errors. Existing cases cover AP as-of date, supplier filter, zero-open history, missing invoice source, grant revocation, saved manifest continuation/export and expiry. The new credit path is statically checked for all-company source/key/journal/version/date/currency and allocation-sum evidence, same-supplier Posted payable, credit key `2·id`, and rules-level negative-open rejection. A dedicated posted-credit-to-AP read remains untested under the sprint pause; BI-FIN-021 remains TODO for full automated acceptance. The Debug backend and frontend production builds passed; no migration, route or screen changed.
+
+WU-BI-001a16 checkpoint (2026-12-18T18:05:28+08:00): FI now exposes an authorised one-request `IFinanceOtherIncomeExpenseSource` SQL Snapshot with Posted source/document/GL/account/category verification. Existing pure `OtherIncomeExpenseRulesTests` passed 44/44, backend Debug and frontend production builds passed, and the nullable historical category-label migration passed Up/Down/Up. BI-FIN-021–031 remain TODO for true SQL/HTTP, manifest, export and page acceptance; WU-BI-001a17 is required before BI routes or UI can offer frozen continuation.
+
+WU-BI-001a17 checkpoint (2026-12-18T18:15:09+08:00): FI `FiOtherIncomeExpenseReportService` saves the Other Snapshot in `ar_report_manifest` and serves signed continuation and frozen export through `FiReportContinuationRules.ReadOtherIncomeExpense／ExportOtherIncomeExpense` (ADR-274, kind-keyed members). Existing manifest, continuation and other income/expense unit tests passed 248/248; backend Debug 0 warnings/errors and frontend production build passed. No new tests under first-phase §14. BI-FIN-021–031 stay TODO for real SQL/HTTP; BI routes, EXPORT permission and audit are WU-BI-001b.
+
 ## WU-BI-002d operational report scenarios (design; product tests TODO)
 
 `myerp-test-scenarios` categories are all considered. U=unit, I=real SQL plus authorised HTTP, E=Playwright. Each E test must assert translated message, severity, cutoff, row count and visible values against an independent authorised owner-backed API read of the same frozen source set; check that reads do not mutate owner rows. Implementation units write failing product tests first. PP source tests remain pending until its module exists.
@@ -198,16 +217,16 @@ Traceability: BR-BI-009 → BI-FIN-021,023–28,030–31; BR-BI-010 → BI-FIN-0
 | BI-SD-TRACK-001 | Normal/boundary/permission/state/read | SD owner read returns Approved/Cancelled order lines, exact Posted delivery/return/invoice and Pending delivery quantities separately, open = approved ordered − Posted delivery; full-set counts, inclusive leap-day range, filters, paging and stable sort. Anonymous, missing SAL.REPORT.VIEW, other company and self scope deny/hide data; Draft/Pending/Rejected and deleted documents do not contribute; invalid dates/IDs/page/sort return field errors; repeated reads leave source versions unchanged. | I | REQ_F4117.2.1 | DONE at owner level: real SQL/authorised HTTP 2/2 covers Posted delivery 6, Posted return 1 versus Pending return 3, Posted invoice 2 versus Issuing invoice 2, Cancelled open 0, other company and Self/Branch/Department scope, `openOnly`/`itemId`, source versions unchanged, leap-day boundary, empty/filter/page and named 400 fields. A Pending-return aggregation mutation failed as expected. Cross-page manifest/UI/export remain 002a5/002c. |
 | BI-OPS-004 | Normal | SD product/client summaries reconcile with full detail, grouped by currency and base unit. | I,E | REQ_F4117.2.3–4 | I PARTIAL (BI-SD-MOVE-001/002; high-volume and all page boundaries TODO); E TODO |
 | BI-OPS-005 | Normal | PP planning, requisition and completion detail/summary match saved PP status and confirmed Posted INV references once implemented. | I,E | REQ_F4117.3.1–5 | TODO |
-| BI-OPS-006 | Normal | INV opening plus interval in minus out equals closing; transfer legs remain separately visible and summary matches every detail page. | I,E | REQ_F4117.4.1–3 | I PARTIAL: BI-INV-FREEZE-001 fixes both transfer legs and pre-period opening; owner calculations and E TODO. |
+| BI-OPS-006 | Normal | INV opening plus interval in minus out equals closing; transfer legs remain separately visible and summary matches every detail page. | I,E | REQ_F4117.4.1–3 | I DONE (INV owner) 2026-12-10 WU-BI-002b2: `BI_INV_FREEZE_005` real SQL/HTTP — balance opening 5 + in − out = closing per item/warehouse/location, both transfer legs as separate detail rows, summary In/Out quantities equal all detail pages and balance inbound. E TODO (002c). |
 | BI-OPS-007 | Boundary | Empty range and zero eligible rows show zero counts; opening may be nonzero. Month/year/leap boundary and 366-day maximum include both end dates; 367 days fails. | U,I,E | REQ_F4117.1.1–4.3 | TODO |
 | BI-OPS-008 | Boundary | Empty/invalid item, partner, warehouse, location, page and maximum page size fail specifically; six-decimal quantity and maximum saved monetary scale are exact, overflow fails. | U,I,E | REQ_F4117.1.1–4.3 | TODO |
 | BI-OPS-009 | Duplicate/conflict | Same source line replay and both transfer legs do not duplicate totals; repeated page/export is read-only. | I,E | REQ_F4117.1.1–4.3 | TODO |
-| BI-OPS-010 | Duplicate/conflict | Concurrent backdated commit cannot enter an old page/summary; fresh manifest includes it once. Tampered, expired or changed-filter continuation gets named 400/409. | I,E | REQ_F4117.1.1–4.3 | I PARTIAL: BI-INV-FREEZE-001 verifies committed old source set, actor/filter/expiry and saved SHA; token and E TODO. |
+| BI-OPS-010 | Duplicate/conflict | Concurrent backdated commit cannot enter an old page/summary; fresh manifest includes it once. Tampered, expired or changed-filter continuation gets named 400/409. | I,E | REQ_F4117.1.1–4.3 | I PARTIAL: BI-INV-FREEZE-001 owner set; 2026-12-10 WU-BI-002b2 `BI_INV_FREEZE_005` (INV): backdated commit after capture absent from every continued detail/balance/summary page, fresh request has it once; tampered, cross-view, other page, changed location/warehouse, both tokens and other actor → 400; edited saved JSON → 422 `INV.REPORT.SOURCE_INCOMPLETE`; expired → 409 `INV.REPORT.MANIFEST_EXPIRED`. PUR/SD per their units; E TODO. |
 
 | BI-OPS-011 | Partial result | One missing movement reference amid valid rows yields named incomplete source IDs/count, not a plausible partial total; all unavailable PP sources yield unavailable, not empty. | I,E | REQ_F4117.1.1–4.3 | TODO |
 | BI-OPS-012 | Partial result | All rows excluded by state/scope shows accurate zero eligible with exclusion reason where permitted; failed future export yields no partial file. | I,E | REQ_F4117.1.1–4.3 | TODO |
-| BI-OPS-013 | Permission | Anonymous 401, missing BI VIEW 403, missing owner source VIEW 403 and revoked authority between pages deny new reads. | I,E | REQ_F4117.1.1–4.3 | TODO |
-| BI-OPS-014 | Permission | Cross-company or out-of-scope partner/warehouse/source ID is hidden as 404; no cached prior page leaks after role/scope change. | I,E | REQ_F4117.1.1–4.3 | TODO |
+| BI-OPS-013 | Permission | Anonymous 401, missing BI VIEW 403, missing owner source VIEW 403 and revoked authority between pages deny new reads. | I,E | REQ_F4117.1.1–4.3 | I PARTIAL: INV owner 2026-12-10 WU-BI-002b2 — anonymous 401, `INV.MOVEMENT.VIEW` only 403, branch scope 403, scope narrowed between pages 403 on the next continuation. BI VIEW in 002c. |
+| BI-OPS-014 | Permission | Cross-company or out-of-scope partner/warehouse/source ID is hidden as 404; no cached prior page leaks after role/scope change. | I,E | REQ_F4117.1.1–4.3 | I PARTIAL: INV owner 2026-12-10 WU-BI-002b2 — other company 403, other actor's source set 400, role/scope change makes old tokens unusable (ADR-263: INV filters are not identity lookups, so no 404 applies). |
 | BI-OPS-015 | State | Draft/Pending/Rejected/Void receipts, deliveries and completions cannot become Posted flow; cancelled orders stay traceable without implying open authority. | I,E | REQ_F4117.1.1–4.3 | TODO |
 | BI-OPS-016 | Relation | Soft-deleted/inactive item, partner or warehouse keeps saved historical identity but is not selectable for new work; owner source links remain intact. | I,E | REQ_F4117.1.1–4.3 | TODO |
 | BI-OPS-017 | Error | 400/409/422/500 with traceId, timeout and network failure show translated named outcomes; retry preserves or explicitly refreshes manifest. | I,E | REQ_F4117.1.1–4.3 | TODO |
@@ -220,14 +239,14 @@ Traceability: BR-BI-009 → BI-FIN-021,023–28,030–31; BR-BI-010 → BI-FIN-0
 
 | ID | Category | Expected result | Level | Requirement | Status |
 |---|---|---|---|---|---|
-| BI-INV-FREEZE-001 | Normal/state | Snapshot captures pre-period opening and both Posted transfer legs, then excludes a later backdated commit; source IDs stay unique. | I | REQ_F4117.4.1, REQ_F4117.4.2 | Initial SQL pass; final audit-schema run DEFER |
-| BI-INV-FREEZE-002 | Boundary | Inclusive end, leap day, empty source, 366-day limit, 200-page limit and 100,000-source-row bound. | I | REQ_F4117.4.1, REQ_F4117.4.2 | TODO in 002b2/002b3 |
-| BI-INV-FREEZE-003 | Duplicate/conflict | Changed actor, digest, filter, company, expiry or saved SHA never replays old rows. | I | REQ_F4117.4.1, REQ_F4117.4.2 | Added to SQL test; final run DEFER |
-| BI-INV-FREEZE-004 | Partial result | All rows excluded yields an empty saved set; over-limit or malformed source rejects the whole request with a named reason. | I | REQ_F4117.4.1, REQ_F4117.4.2 | TODO in 002b3 |
-| BI-INV-FREEZE-005 | Permission | Current owner VIEW, BI VIEW, data scope and cross-company authority are checked before every HTTP page. | I,E | REQ_F4117.4.1, REQ_F4117.4.2, REQ_F4117.4.3 | TODO in 002b2 |
-| BI-INV-FREEZE-006 | Relation | Inactive or soft-deleted MD references retain historical IDs; missing original movement reference yields incomplete result. | I | REQ_F4117.4.1, REQ_F4117.4.2 | TODO in 002b3 |
-| BI-INV-FREEZE-007 | Error | 400/409/422/500 and timeout have named user-facing results and no false success. | I,E | REQ_F4117.4.1, REQ_F4117.4.2, REQ_F4117.4.3 | TODO in 002b2/002c |
-| BI-INV-FREEZE-008 | File | Export is not part of this internal source contract; frozen export and oversized output are tested in 002c. Import is not applicable because reports have no upload. | I,E | REQ_F4117.4.1, REQ_F4117.4.2, REQ_F4117.4.3 | Deferred to 002c / N/A import |
+| BI-INV-FREEZE-001 | Normal/state | Snapshot captures pre-period opening and both Posted transfer legs, then excludes a later backdated commit; source IDs stay unique. | I | REQ_F4117.4.1, REQ_F4117.4.2 | DONE 2026-12-10T20:53:49+08:00: SQL guard PASS 13.37 GiB; final real SQL 1/1 on the audit schema. Scratch-DB Up → data → Down → Up: valid row kept, 4 bad rows (version 2, set updated_at/by, UPDATE to version 2, non-JSON rows) rejected by `ck_inv_report_manifest_audit`/`_rows` both times; Down drops the table and history row. Official `myerp` has no pending migration. |
+| BI-INV-FREEZE-002 | Boundary | Inclusive end, leap day, empty source, 366-day limit, 200-page limit and 100,000-source-row bound. | I | REQ_F4117.4.1, REQ_F4117.4.2 | PARTIAL 2026-12-10 WU-BI-002b2 `BI_INV_FREEZE_002`/`005` HTTP: leap-day inclusive end, 365-day span to 2028-02-29 accepted, 367-day span, through < from, missing dates, pageSize 0/201, page 0, non-positive IDs, sort and bad token → 400 with no manifest saved; empty company → 0 rows, null next token, signed source set. DONE 2026-12-11 WU-BI-002b3 `InventoryFlowReportBoundaryTests.BI_INV_FREEZE_002_…` real SQL/HTTP (ADR-264): exactly 100,000 in-range rows (1,000 opening) captured in about 4 s; 3 detail pages (600 unique IDs in date/ID order), every 1-row summary and balance page reconcile to an independent SQL ledger oracle (counts, in/out quantities, opening + in − out = closing); a movement after the end date does not count; one more Posted row in range → 422 `INV.REPORT.SOURCE_LIMIT` on all three views, no manifest saved, while the earlier 100,000-row set keeps paging (page 4) and a narrower location filter still fits; ledger fingerprint unchanged by reads. |
+| BI-INV-FREEZE-003 | Duplicate/conflict | Changed actor, digest, filter, company, expiry or saved SHA never replays old rows. | I | REQ_F4117.4.1, REQ_F4117.4.2 | DONE 2026-12-10 in BI_INV_FREEZE_001 real SQL: other actor ID, other digest, extra warehouse filter, other company and 10-minute expiry return null; edited `rows_json` fails with InvalidDataException. |
+| BI-INV-FREEZE-004 | Partial result | All rows excluded yields an empty saved set; over-limit or malformed source rejects the whole request with a named reason. | I | REQ_F4117.4.1, REQ_F4117.4.2 | DONE 2026-12-11 WU-BI-002b3 `BI_INV_FREEZE_004_006` real SQL/HTTP (ADR-264): all-excluded period saves a signed `[]` set (0 rows, null next token); filter with no match → 0; opening-only period gives empty detail/summary and balance carrying the closing forward. Saved source rewritten with a matching SHA (duplicate, order, zero quantity, after end date, undefined direction, item/warehouse/location outside the saved filter, JSON object, count mismatch) → 422 `INV.REPORT.SOURCE_INCOMPLETE` with traceId, no partial page. Over-limit: see 002. |
+| BI-INV-FREEZE-005 | Permission | Current owner VIEW, BI VIEW, data scope and cross-company authority are checked before every HTTP page. | I,E | REQ_F4117.4.1, REQ_F4117.4.2, REQ_F4117.4.3 | I DONE (INV owner) 2026-12-10 WU-BI-002b2 `BI_INV_FREEZE_005`: every first, continued and source-set request rechecks `INV.REPORT.VIEW`, company data scope and company membership (ADR-263). BI VIEW belongs to the 002c facade. BI facade I DONE 2026-12-11 WU-BI-002c4 (ADR-265): `BiInventoryFlowReportHttpTests` real SQL/HTTP 1/1 (red 404 then green): three BI routes 401 anonymous, 403 BI-only / INV-only / Branch scope, 403 other company, 400 before capture with no manifest saved; BI rows equal INV rows from the BI-issued sourceSetToken; backdated commit excluded; BI revoked between pages 403 and cursor 400 at INV; unit `BiInventoryFlowReportFacadeTests` 5/5 (dual permission, whole query delegated, statuses documented). E (UI) pending 002c7. |
+| BI-INV-FREEZE-006 | Relation | Inactive or soft-deleted MD references retain historical IDs; missing original movement reference yields incomplete result. | I | REQ_F4117.4.1, REQ_F4117.4.2 | DONE 2026-12-11 WU-BI-002b3 `BI_INV_FREEZE_004_006` real SQL/HTTP (ADR-264): after deactivating item X and soft-deleting item Y, totals and item IDs are unchanged and the balance keeps Y's 3.5 closing. Saved rows without source type, source ID, line number, item, warehouse, valid location or movement ID → 422 `INV.REPORT.SOURCE_INCOMPLETE` (red before the fix: an out-of-filter row returned 200). |
+| BI-INV-FREEZE-007 | Error | 400/409/422/500 and timeout have named user-facing results and no false success. | I,E | REQ_F4117.4.1, REQ_F4117.4.2, REQ_F4117.4.3 | I PARTIAL 2026-12-10 WU-BI-002b2: named 400 `COMMON.REQUEST.VALIDATION_FAILED`, 403 `COMMON.PERMISSION.DENIED`, 409 `INV.REPORT.MANIFEST_EXPIRED`, 422 `INV.REPORT.SOURCE_INCOMPLETE`, all with traceId; Swagger lists 400/401/403/409/422/500. UI outcomes and timeout in 002c. BI facade I 2026-12-11 WU-BI-002c4: BI routes pass through owner 400 `COMMON.REQUEST.VALIDATION_FAILED` and 409 `INV.REPORT.MANIFEST_EXPIRED` with traceId; owner exception propagates with no fallback rows (unit). UI named states pending 002c7. |
+| BI-INV-FREEZE-008 | File | Export is not part of this internal source contract; frozen export and oversized output are tested in 002c. Import is not applicable because reports have no upload. | I,E | REQ_F4117.4.1, REQ_F4117.4.2, REQ_F4117.4.3 | API DONE 2026-12-11T01:58:53+08:00 WU-BI-002c6c (ADR-269, BI-INV-EXP-001–009: frozen set, no new capture, 10,000-row 422, inconsistent pages 422, three languages, formula-safe) / UI download 002c7 / N/A import |
 
 Traceability: 7.1.1–4 → BI-OPS-001–2,007–21; 7.2.1–4 → 003–4,007–21; 7.3.1–5 → 005,007–21; 7.4.1–3 → 006–21. Source-specific integration and E2E cases are split into later implementation work units; this design has no executable product test.
 
@@ -449,3 +468,229 @@ ADR-242 defines a pure token rule. U tests ran red (missing `MyERP.Shared.Report
 | BI-PUR-MOVE-FREEZE-003 | 權限／衝突 | 每次續頁重驗 PUR.REPORT.VIEW、公司、actor、有效角色／Self／Branch／Department 範圍、來源種類與全部篩選；換角色／範圍或混用三種視圖 token 拒絕。 | I | REQ_F4117.1.2–4 | PASS：原路由 401／403／公司及 Self、續頁換 actor／角色及混用 token 400；Branch／Department 由共用 `RequireScopeAsync` 既有測試覆蓋 |
 | BI-PUR-MOVE-FREEZE-004 | 部分結果／錯誤 | 倒填新提交只入新 manifest；舊頁及按幣別全集合計不變。篡改／篩選不符回 400、缺失／過期回 409；損壞 JSON／SHA 拒絕，保存失敗不發 token。 | I | REQ_F4117.1.2–4 | PASS：真實 SQL／HTTP 倒填、篡改、變篩選、過期及 SHA 損壞；保存失敗不發 token 由交易提交後簽發順序保證，未注入故障 |
 | BI-PUR-MOVE-FREEZE-005 | 檔案／畫面 | 本單元沒有批次操作或檔案；前端、三語錯誤呈現與凍結匯出屬 WU-BI-002c。 | E | REQ_F4117.1.2–4 | N/A |
+
+## WU-FI-009b1 BI statement facade scenarios
+
+Categories per `myerp-test-scenarios`. U=controller unit with mocked FI contract, I=real SQL and authorised HTTP. Pages and Playwright are WU-FI-009b2/009b3.
+
+| ID | Class | Scenario and assertion | Level | Requirement | Status |
+|---|---|---|---|---|---|
+| BI-STMT-001 | Normal | `client-statement` without `manifestId` captures through `IFinanceCustomerStatementSource` and returns FI's page unchanged; with `manifestId` rereads the same saved set (identical JSON, no new manifest). | U,I | REQ_F4117.5.4 | PASS：U `BI_STMT_001`；I `BI_STMT_HTTP_001`（同 JSON 重讀、manifest 只 1 筆） |
+| BI-STMT-002 | Normal | `supplier-statement` does the same through `IFinanceSupplierStatementSource`; Posted payable line, charges and closing equal FI. | U,I | REQ_F4117.5.5 | PASS：U `BI_STMT_002`；I `BI_STMT_HTTP_002`（Posted payable 100、404 透傳） |
+| BI-STMT-003 | Boundary | First request asking page ≠ 1 or pageSize ≠ FI first-page size captures once, then reads that page from the new manifest; page 0 / pageSize 201 and 0 partner / 367-day range return FI's 400 without BI fallback. | U,I | REQ_F4117.5.4–5 | PASS：U 首頁外頁 2 例、非法 page／pageSize 3 例於 capture 前拒絕；I pageSize=201 400 且不留 manifest |
+| BI-STMT-004 | Permission | Anonymous 401; BI VIEW only 403; FI STATEMENT.VIEW only 403; other company 403; export additionally needs BI EXPORT (VIEW+FI without EXPORT 403). Rechecked on every request. | U,I | REQ_F4117.5.4–5 | PASS：U 四個 action 權限及 8 狀態屬性；I 401、BI-only／FI-only／他公司 403、無 EXPORT 403、AR 授權讀 AP 403 |
+| BI-STMT-005 | Conflict | Saved manifest reread with changed range or by another actor returns FI's 409 `FI.STATEMENT.MANIFEST_INVALID`; export with that manifest also 409 and writes no CSV. | I | REQ_F4117.5.4–5 | PASS：I 換日期重讀及匯出均 409 `FI.STATEMENT.MANIFEST_INVALID`，匯出不回 CSV |
+| BI-STMT-006 | File | Export with `manifestId` streams UTF-8 BOM CSV (text localized since 009b4, see BI-STMT-009): header, opening, every saved line in FI order, `Closing`, base currency on each row; text cells formula-safe; `X-Export-Row-Count` and `X-Statement-Manifest-Id` headers. Empty statement yields Opening and Closing only. | U,I | REQ_F4117.5.4–5 | PASS：U 201 行兩頁、公式安全、空集合；I 客戶及供應商真實 CSV 4 行 |
+| BI-STMT-007 | File/Error | Export without `manifestId` 400; total lines above 10,000 422 `BI.STATEMENT.EXPORT_TOO_LARGE` before any byte; page reporting a different manifest/total or short line set 422 `BI.STATEMENT.SOURCE_INCONSISTENT` with no partial file. | U | REQ_F4117.5.4–5 | PASS：U 缺 manifest 400、10,001 行 422、換 manifest／短頁 422 均無輸出；I 缺 manifest 400 |
+| BI-STMT-008 | Partial/State/Relation | Not applicable: read-only, no batch; Posted-only, draft exclusion and partner existence (404) are FI owner rules covered by FI_STMT tests and passed through unchanged. | — | REQ_F4117.5.4–5 | N/A |
+| BI-STMT-009 | i18n/File | Export follows `Accept-Language`: none/zh-Hant → 列類型…／期初餘額／異動／期末餘額 and 應收／貸項／收款核銷; zh-CN/zh-Hans → simplified; en → Row type…／Opening balance／Movement／Closing balance and Charge／Credit／Collection applied; supplier → 應付／付款核銷 (Payable／Payment applied); unknown kind kept as formula-safe code; `Content-Language` echoed; row-count and manifest headers and all values identical across languages. Frontend export check accepts localized files by row count and still rejects a missing closing row. | U,I,F | REQ_F4117.5.4–5 | PASS：U `BI_STMT_009_*` 8 例（客戶四語言、供應商三語言、表頭唯一且公式安全）；I `BI_STMT_HTTP_001` 無標頭／zh-CN／en 同一 manifest 值相同、`BI_STMT_HTTP_002` en／zh-Hans；F Vitest BI-STMT-UI-013 |
+
+## WU-FI-009b2 client statement page scenarios (interface 7.20)
+
+Categories per `myerp-test-scenarios`. U = Vitest `src/app/pages/bi/client-statement.page.spec.ts`; E = mocked-API Playwright `tests/e2e/specs/bi-client-statement.spec.ts` (screenshots `tests/qa/BI/screenshots/7.20-*`). Real-API E2E for both statements belongs to WU-FI-009b3.
+
+| ID | Class | Scenario and assertion | Level | Requirement | Status |
+|---|---|---|---|---|---|
+| BI-STMT-UI-001 | Normal | First load sends customerId/from/through/page=1/pageSize=50 without manifestId; shows customer, currency, cutoff and expiry with server offset, exact 19,4 opening/closing (no double rounding), translated movement kinds in FI order. | U,E | REQ_F4117.5.4 | PASS：U 001、E E2E-001 |
+| BI-STMT-UI-002 | Normal | Page 2 rereads with the returned manifestId and unchanged criteria. | U | REQ_F4117.5.4 | PASS |
+| BI-STMT-UI-003 | Boundary/Validation | No customer, 367-day range, through < from, impossible date → inline reason, no request; 366 days (leap year) accepted. | U,E | REQ_F4117.5.4 | PASS：U 003、E E2E-002 validation |
+| BI-STMT-UI-004 | Conflict | 409 on reread or export hides the old summary/lines, table says no statement, "Load again" captures without manifestId and clears the error. | U,E | REQ_F4117.5.4 | PASS：U 004/010、E E2E-002 |
+| BI-STMT-UI-005 | Error | 404, 422 incomplete, 400, 403, 500 with trace, network: named error, no statement, no success notice. | U,E | REQ_F4117.5.4 | PASS：U 005、E E2E-003 |
+| BI-STMT-UI-006 | Boundary | Empty period shows "closing equals opening" explanation and zero lines. | U,E | REQ_F4117.5.4 | PASS |
+| BI-STMT-UI-007 | Conflict | Changing customer/dates/company/grant cancels the in-flight capture and clears the shown statement. | U | REQ_F4117.5.4 | PASS |
+| BI-STMT-UI-008 | Permission | Without BI EXPORT: export disabled with reason; BI VIEW without FI AR.STATEMENT.VIEW → /forbidden with no API call. | U,E | REQ_F4117.5.4 | PASS：U 008、E E2E-004/005 |
+| BI-STMT-UI-009 | File | Export uses the viewed manifestId; downloads client-statement-<id>.csv only when manifest header matches and rows = count + 2; mismatch → "incomplete, nothing downloaded". | U,E | REQ_F4117.5.4 | PASS：U 009/012、E E2E-001 |
+| BI-STMT-UI-010 | File/Error | Export 422 too large and 409 name the reason and download nothing. | U | REQ_F4117.5.4 | PASS |
+| BI-STMT-UI-011 | i18n/Theme | zh-Hant, zh-Hans, en labels and movement kinds; export notice follows a later language switch; light/dark screenshots reviewed. | U,E | REQ_F4117.5.4 | PASS |
+| BI-STMT-UI-012 | Partial/State/Relation | Not applicable: read-only, no batch or document status; customer existence is FI's 404 (covered in 005). | — | REQ_F4117.5.4 | N/A |
+
+## WU-FI-009b3 supplier statement page scenarios (interface 7.21)
+
+Categories per `myerp-test-scenarios`. U = Vitest `src/app/pages/bi/supplier-statement.page.spec.ts` (shared helpers also in client spec 012); E = mocked-API Playwright `tests/e2e/specs/bi-supplier-statement.spec.ts` (screenshots `7.21-*`); R = real API + SQL read-back `tests/e2e/specs/real-api-bi-statements.spec.ts`.
+
+| ID | Class | Scenario and assertion | Level | Requirement | Status |
+|---|---|---|---|---|---|
+| BI-SSTMT-UI-001 | Normal | First load sends supplierId (never customerId) without manifestId; shows supplier, payables, signed payments applied, closing, Payable/Payment applied lines, no credits row; picker titled "Choose supplier". | U,E | REQ_F4117.5.5 | PASS：U 001、E E2E-001 |
+| BI-SSTMT-UI-002 | Normal/File | Page 2 and export reuse manifestId with supplierId; downloads supplier-statement-<id>.csv only on header/row-count match. | U,E | REQ_F4117.5.5 | PASS：U 002、E E2E-001 |
+| BI-SSTMT-UI-003 | Validation/Error | No supplier → "Choose a supplier first." with no request; 404 says the supplier (not customer) was not found; no statement shown. | U,E | REQ_F4117.5.5 | PASS：U 003、E E2E-002 |
+| BI-SSTMT-UI-004 | Permission | Client export grant does not enable supplier export (disabled with supplier reason); supplier user sees no client menu; BI VIEW without FI AP.STATEMENT.VIEW (even with AR) → /forbidden, no API call. | U,E | REQ_F4117.5.5 | PASS：U 004、E E2E-003/004 |
+| BI-SSTMT-UI-005 | Boundary | Unknown movement kind is shown as sent (not hidden); same page is not refetched. Empty period explains closing = opening. | U,E | REQ_F4117.5.5 | PASS：U 005、E E2E-002 |
+| BI-SSTMT-UI-006 | Conflict | 409 on export hides the summary, "Load again" captures a new manifest and clears the error. | E | REQ_F4117.5.5 | PASS：E E2E-002 |
+| BI-SSTMT-UI-007 | i18n/Theme | zh-Hant, zh-Hans, en titles, prompt and movement kinds; light/dark screenshots reviewed (UX P2 summary sign fixed). | U,E | REQ_F4117.5.5 | PASS：U 006、E E2E-001 |
+| BI-SSTMT-UI-008 | Partial/State/Relation | Not applicable: read-only, no batch or document status; supplier existence is FI's 404 (003). | — | REQ_F4117.5.5 | N/A |
+| BI-SSTMT-REAL-001 | Normal (real) | manager opens client statement from the menu, loads the first customer 2026-01-01～2026-12-10; ar_statement_manifest row (kind Customer, partner, company TW01, dates) matches the screen currency and line count; shown opening + charges + credits + allocations = closing; export names the same manifest. | R | REQ_F4117.5.4 | PASS 2026-12-10 |
+| BI-SSTMT-REAL-002 | Normal (real) | Same for supplier statement (kind Supplier, no credits row); demo supplier with 14 Posted lines. | R | REQ_F4117.5.5 | PASS 2026-12-10 |
+
+## WU-BI-002c6a purchase report frozen CSV export (REQ_F4117.1.2–4, ADR-267)
+
+| ID | Category | Scenario | Layer | Result |
+|---|---|---|---|---|
+| BI-PUR-EXP-001 | Normal | Detail export reopens the viewed source set, follows nextToken across pages in owner order, writes 16 translated columns, formula-safe names, blank deleted MD names and blank receipt amounts, then one total row per currency; headers, filename and row count. | U | PASS `BiPurchaseReportExportTests` |
+| BI-PUR-EXP-002 | Normal | By-product and by-supplier exports: zh-Hant default and zh-Hans titles, quoted comma text, formula-safe names, per-currency total rows not summed across currencies. | U | PASS |
+| BI-PUR-EXP-003 | Boundary | Missing/blank sourceSetToken, a continuationToken, or page 2 → 400 on all three routes before any owner read. | U,I | PASS (U four rows; I missing token 400 with errorCode) |
+| BI-PUR-EXP-004 | Boundary | 10,001 rows → 422 `BI.REPORT.EXPORT_TOO_LARGE` after one read and no byte. Above 500 owner reads (pageSize 1 × 501, 19 × 9,501) → same 422. 20 × 10,000 is allowed. | U | PASS |
+| BI-PUR-EXP-005 | Duplicate/conflict | A second page with changed totals, total count, source set, dates or page number, a short page, an extra or a missing continuation → 422 `BI.REPORT.SOURCE_INCONSISTENT` and no partial file. | U | PASS (8 cases) |
+| BI-PUR-EXP-006 | Permission | Every export action carries BI VIEW, BI EXPORT and PUR VIEW and documents 200/400/401/403/409/422/500. Real HTTP: anonymous 401, BI VIEW + PUR VIEW without EXPORT 403, another actor's source set 400, changed page size with the token 400. | U,I | PASS |
+| BI-PUR-EXP-007 | Partial result | Empty source set: header only, row count 0, no total rows. | U | PASS |
+| BI-PUR-EXP-008 | File | All three languages have distinct, formula-safe titles for each view and distinct source-type/status/total wording; unknown codes are written formula-safe. | U | PASS |
+| BI-PUR-EXP-009 | Normal/read-only | Real SQL/HTTP: view detail at pageSize 1, commit a backdated order, export all three views in en → BOM, text/csv, Content-Language, 2 rows (not 3), TWD and USD totals with saved scale; default language zh-Hant wording; PUR rows/versions unchanged. | I | PASS `BI_PUR_EXP_009` (PurchaseMovementReportHttpTests 4/4) |
+| BI-PUR-EXP-010 | State/relation | Draft/Pending/Cancelled exclusion and saved MD identity are the owner's (BI-OPS-015/016 via BI-PUR-MOVE tests); the export only copies the saved rows. | - | N/A (owner-covered) |
+| BI-PUR-EXP-011 | Error/UI | 409 expiry, network failure and translated UI outcomes belong to the BI page. | U,E | DONE 2026-12-11T02:14:25+08:00 WU-BI-002c7a (BI-PUR-UI-008／009／010, E2E-002) |
+
+Traceability: REQ_F4117.1.2–4 → BR-BI-037 → BI-PUR-EXP-001–011; BI-OPS-018 PUR part done (SD c6b, INV c6c).
+
+## WU-BI-002c6b sales report frozen CSV export (REQ_F4117.2.2–4, ADR-268)
+
+| ID | Category | Scenario | Layer | Result |
+|---|---|---|---|---|
+| BI-SD-EXP-001 | Normal | Detail export follows nextToken across two pages; four source types translated; formula-safe and blank customer names; blank outbound amounts; ordered/returned/invoiced total rows per currency (zero rows kept); headers, filename, row count. | U | PASS `BiSalesReportExportTests` |
+| BI-SD-EXP-002 | Normal | By-product (zh-Hant default) and by-client (zh-CN → zh-Hans): 20/16 columns, quoted comma text, formula-safe names, one nine-amount total row per currency. | U | PASS |
+| BI-SD-EXP-003 | Boundary | Missing/blank sourceSetToken, continuationToken or page 3 → 400 on all three routes, no owner read. | U,I | PASS |
+| BI-SD-EXP-004 | Boundary | 10,001 rows → 422 `BI.REPORT.EXPORT_TOO_LARGE` after one read, no byte (500-read cap is shared code, BI-PUR-EXP-004). | U | PASS |
+| BI-SD-EXP-005 | Duplicate/conflict | Second page with changed invoiced total, delivery count, total count, source set, through date or page number, a short page or extra continuation → 422 `BI.REPORT.SOURCE_INCONSISTENT`; summary pages checked the same way. | U | PASS (9 cases) |
+| BI-SD-EXP-006 | Permission | Each action carries BI VIEW + BI EXPORT + SAL VIEW and documents 200/400/401/403/409/422/500; permission registered. Real HTTP: anonymous 401, no EXPORT 403 (all three routes), another actor's set 400, changed page size 400. | U,I | PASS |
+| BI-SD-EXP-007 | Partial result | Empty set in zh-TW: zh-Hant header only, row count 0, no total rows. | U | PASS |
+| BI-SD-EXP-008 | File | Three languages: distinct formula-safe titles per view, distinct source-type and total wording; unknown type formula-safe. | U | PASS |
+| BI-SD-EXP-009 | Normal/read-only | Real SQL/HTTP: view detail at pageSize 1, commit another order, export in en → BOM, text/csv, 2 rows (not 3), USD 33 and EUR 44 ordered totals, formula-safe customer; default zh-Hant wording; SD saved versions unchanged. Summary exports return the same status as SD's summary for the same set. | I | PASS `BI_SD_EXP_009` |
+| BI-SD-EXP-010 | State/relation | Status/date inclusion and saved MD identity are SD-owned (BI-SD-MOVE-001/002); export copies saved rows. | - | N/A (owner-covered) |
+| BI-SD-EXP-011 | Error/UI | 409 expiry, network failure, translated UI outcomes. | U,E | DONE 2026-12-11T05:39:55+08:00 WU-BI-002c7b (BI-SD-UI-008／009／010, E2E-002) |
+| BI-SD-EXP-012 | Normal (real) | Saved two-currency product and client summaries both export two rows plus two currency totals; original EUR 44 and USD 33 gross persist after a later USD order. BI CSV row counts, owner HTTP 200 and export permission agree. | I | PASS: `BI_SD_EXP_009` enhanced in WU-BI-SD-GROUPBY-P1, real SQL/HTTP 1/1. |
+
+WU-BI-SD-GROUPBY-P1 scenario inventory (REQ_F4117.2.3–4; myerp-test-scenarios): normal and full-set totals `BI_SD_PERF_021` (I); case-sensitive currency and per-view group counts `BI_SD_PERF_023` (I); numeric page boundaries and legacy JSON `BI_SD_PERF_017/021/022` (I); duplicate/conflict and frozen continuation `BI_SD_FREEZE_008/014` (I); partial result and source integrity `BI_SD_PERF_011` (I); permission, company and actor scope `BI_SD_EXP_009` and owner cases (I); state and relation (saved rows only, late order excluded) `BI_SD_EXP_009` (I); error 400/403/409/422/500 and UI feedback are covered by BI-SD-EXP-003–011 (U/E); file CSV data, totals and no partial output `BI_SD_EXP_009/012` (I). Import file cases do not apply to a read-only report.
+
+Traceability: REQ_F4117.2.2–4 → BR-BI-037, BR-BI-038 → BI-SD-EXP-001–012; BI-OPS-018 SD part done (INV c6c).
+
+## WU-BI-002c6c inventory report frozen CSV export (REQ_F4117.4.1–3, ADR-269)
+
+| ID | Category | Scenario | Layer | Result |
+|---|---|---|---|---|
+| BI-INV-EXP-001 | Normal | Detail export follows nextToken across two pages in owner order; source types translated (transfer both legs), unknown `=CMD` type formula-safe, blank location, local posted time; headers, filename, row count. | U | PASS `BiInventoryReportExportTests` |
+| BI-INV-EXP-002 | Normal | Balance (zh-Hant default, negative closing 是/否, blank location) and summary (zh-CN → zh-Hans, 入库/出库, 0.000001 quantity kept); no total row. | U | PASS |
+| BI-INV-EXP-003 | Boundary | Missing/blank sourceSetToken, continuationToken or page 3 → 400 on all three routes, no owner read. | U,I | PASS |
+| BI-INV-EXP-004 | Boundary | 10,001 rows → 422 `BI.REPORT.EXPORT_TOO_LARGE` after one read, no byte (500-read cap is shared code, BI-PUR-EXP-004). | U | PASS |
+| BI-INV-EXP-005 | Duplicate/conflict | Second page with changed source-row/opening/inbound/negative count, total count, source set, through date or page number, a short page or extra continuation → 422 `BI.REPORT.SOURCE_INCONSISTENT`; balance and summary pages checked the same way. | U | PASS (10 + 2 cases) |
+| BI-INV-EXP-006 | Permission | Each action carries BI VIEW + BI EXPORT + INV VIEW and documents 200/400/401/403/409/422/500; permission registered. Real HTTP: anonymous 401, no EXPORT 403 (all three routes), another actor's set 400, changed page size 400. | U,I | PASS |
+| BI-INV-EXP-007 | Partial result | Empty set in zh-TW: zh-Hant header only, row count 0. | U | PASS |
+| BI-INV-EXP-008 | File | Three languages: distinct formula-safe titles per view; eleven source types distinct and translated; directions and yes/no distinct; unknown codes formula-safe. | U | PASS |
+| BI-INV-EXP-009 | Normal/read-only | Real SQL/HTTP: view detail at pageSize 1, post another movement, export in en → BOM, text/csv, 3 rows (not 4), both transfer legs, unknown source code kept; balance zh-Hant 2 rows (A 5+1.25−2=4.25, B 2) with no total row; summary zh-Hans counts sum to 3; no new `inv_report_manifest` row. | I | PASS `BI_INV_EXP_009` |
+| BI-INV-EXP-010 | State/relation | Opening, status/date inclusion and historical MD IDs are INV-owned (BI-INV-FREEZE-001/004/006); export copies saved rows. | - | N/A (owner-covered) |
+| BI-INV-EXP-011 | Error/UI | 409 expiry, network failure, translated UI outcomes, ID → name display. | E | TODO 002c7c |
+
+BI-INV-FREEZE-008: API export DONE 2026-12-11T01:58:53+08:00 (BI-INV-EXP-001–009); import N/A; UI part in 002c7.
+
+Traceability: REQ_F4117.4.1–3 → BR-BI-037, BR-BI-039 → BI-INV-EXP-001–011; BI-OPS-018 PUR/SD/INV API parts done (UI 002c7).
+
+## WU-BI-002c7a Purchase report page (interfaces 7.2–7.4, 2026-12-11T02:14:25+08:00)
+
+Scenario categories (myerp-test-scenarios): normal, boundary, conflict, partial, permission, state, relation, error, file. Unit `src/frontend/src/app/pages/bi/purchase-report.page.spec.ts` 14/14; mocked Playwright `tests/e2e/specs/bi-purchase-report.spec.ts` 2/2 with screenshots `tests/qa/BI/screenshots/7.2-*`.
+
+| ID | Category | Scenario | Level | Status |
+|---|---|---|---|---|
+| BI-PUR-UI-001 | Normal | Fresh capture (no token) shows period, cutoff, order/receipt/return counts, per-currency order totals as exact decimal text, translated source type/status; receipt/return amounts show "—" (not 0); deleted MD reference shows `#id`. | U | DONE |
+| BI-PUR-UI-002 | Boundary | Empty dates, > 366 days, through < from: inline reason, no request. | U,E | DONE |
+| BI-PUR-UI-003 | Relation | Switching view reopens the same saved set with `sourceSetToken`, page 1; before any read no request. | U,E | DONE |
+| BI-PUR-UI-004 | Boundary | Next follows the view `nextToken` (page N); Previous rereads page N−1 with the stored token or page 1 with `sourceSetToken`; never a fresh capture. | U | DONE |
+| BI-PUR-UI-005 | File | Export sends the viewed `sourceSetToken` + same filters/page size; download only when data rows = `X-Export-Row-Count` + currency total rows; success names rows and currencies. | U,E | DONE |
+| BI-PUR-UI-006 | File | Short/unclosed file or missing header: no download, "incomplete" error. | U | DONE |
+| BI-PUR-UI-007 | Permission | Without `BI.PURCHASE_REPORT.EXPORT` the button is disabled with a visible reason; route guard needs BI and PUR VIEW. | U | DONE |
+| BI-PUR-UI-008 | Conflict | 409 expired set hides the old page and "Run again" captures fresh with the same criteria. | U,E | DONE |
+| BI-PUR-UI-009 | Error | 400 rejected token → stale message + rerun; 403 permission denied (no rerun); 500 shows trace ID. | U | DONE |
+| BI-PUR-UI-010 | Error | Export 422 EXPORT_TOO_LARGE / SOURCE_INCONSISTENT named, nothing downloaded; inconsistent offers rerun. | U | DONE |
+| BI-PUR-UI-011 | Normal | Optional supplier/material picker IDs sent; changing a filter clears the shown report. | U | DONE |
+| BI-PUR-UI-012 | Partial | Empty set: "no rows" and "no order amounts"; export disabled (no header-only file). | U,E | DONE |
+| BI-PUR-UI-013 | State | zh-Hant / zh-Hans / en labels; light/dark screenshots. | U,E | DONE |
+| BI-PUR-UI-014 | Boundary | Decimal text parsing beyond double precision, file name, export row check helpers. | U | DONE |
+| BI-PUR-UI-015 | State | Not applicable: read-only report has no draft/approve/post actions. | - | N/A |
+| BI-PUR-UI-016 | Real data | Real-API Playwright (screen ↔ saved PUR rows) not in this unit; owner/facade data already asserted by BI_PUR_EXP_009 real SQL/HTTP. | E | TODO (with 002c7b/c real-API run) |
+
+## WU-BI-002c7b Sales report page (interfaces 7.6–7.8, 2026-12-11T05:39:55+08:00)
+
+Scenario categories (myerp-test-scenarios): normal, boundary, conflict, partial, permission, state, relation, error, file. Unit `src/frontend/src/app/pages/bi/sales-report.page.spec.ts` 14/14; mocked Playwright `tests/e2e/specs/bi-sales-report.spec.ts` 2/2 (BI-SD-UI-E2E-001／002) with screenshots `tests/qa/BI/screenshots/7.6-*`.
+
+| ID | Category | Scenario | Level | Status |
+|---|---|---|---|---|
+| BI-SD-UI-001 | Normal | Fresh capture shows period, cutoff, order/outbound/return/invoice line counts, per-currency ordered/returned/invoiced net/tax/gross as exact decimal text, translated source type; outbound amounts show "—" (not 0); deleted MD reference shows `#id`. | U,E | DONE |
+| BI-SD-UI-002 | Boundary | Empty dates, > 366 days, through < from: inline reason, no request. | U,E | DONE |
+| BI-SD-UI-003 | Relation | Switching view reopens the same saved set with `sourceSetToken`, page 1; before any read no request. | U,E | DONE |
+| BI-SD-UI-004 | Boundary | Next follows the view `nextToken`; Previous rereads stored token or page 1 with `sourceSetToken`; never a fresh capture. | U | DONE |
+| BI-SD-UI-005 | File | Detail export downloads only when data rows = `X-Export-Row-Count` + 3 total rows per currency (ordered/returned/invoiced, ADR-268). | U | DONE |
+| BI-SD-UI-006 | File | Detail file with one total row per currency rejected; summaries need exactly one per currency (E2E by-client export). | U,E | DONE |
+| BI-SD-UI-007 | Permission | Without `BI.SALES_REPORT.EXPORT` the button is disabled with a visible reason; route guard needs BI and SAL VIEW. | U | DONE |
+| BI-SD-UI-008 | Conflict | 409 expired set hides the old page and "Run again" captures fresh with the same criteria. | U,E | DONE |
+| BI-SD-UI-009 | Error | 400 rejected token → stale + rerun; 403 permission denied; 500 shows trace ID. | U | DONE |
+| BI-SD-UI-010 | Error | Export 422 EXPORT_TOO_LARGE / SOURCE_INCONSISTENT named, nothing downloaded; inconsistent offers rerun. | U | DONE |
+| BI-SD-UI-011 | Normal | Optional customer/product picker IDs sent; changing a filter clears the shown report. | U | DONE |
+| BI-SD-UI-012 | Partial | Empty set: "no rows" and "no amounts"; export disabled. | U,E | DONE |
+| BI-SD-UI-013 | State | zh-Hant / zh-Hans / en labels; unknown source type shown as sent; light/dark screenshots. | U,E | DONE |
+| BI-SD-UI-014 | Boundary | Decimal text parsing beyond double precision, file name, total rows per view, export row check helpers. | U | DONE |
+| BI-SD-UI-015 | State | Not applicable: read-only report has no draft/approve/post actions. | - | N/A |
+| BI-SD-UI-016 | Real data | Real-API Playwright (screen ↔ saved SD rows); summary views blocked by SD currency GROUP BY defect (sprint order 6, with BI-SD-EXP-012). | E | TODO (order 6) |
+
+## WU-BI-002c7c Inventory report page (interfaces 7.14–7.16, 2026-12-11T05:53:50+08:00)
+
+Scenario categories (myerp-test-scenarios): normal, boundary, conflict, partial, permission, state, relation, error, file. Unit `src/frontend/src/app/pages/bi/inventory-report.page.spec.ts` 14/14; mocked Playwright `tests/e2e/specs/bi-inventory-report.spec.ts` 2/2 (BI-INV-UI-E2E-001／002) with screenshots `tests/qa/BI/screenshots/7.14-*` (16, viewed).
+
+| ID | Category | Scenario | Level | Status |
+|---|---|---|---|---|
+| BI-INV-UI-001 | Normal | Fresh capture (balance view) shows period, cutoff, opening/movement/in/out counts, keys with negative count; MD names; exact base-unit quantities beyond double precision; negative closing in error colour with label; no-location "—"; inactive/unknown item shows `#id`; locations loaded only for warehouses with a location row. | U,E | DONE |
+| BI-INV-UI-002 | Boundary | Empty dates, > 366 days, through < from: inline reason, no request. | U,E | DONE |
+| BI-INV-UI-003 | Relation | Switching view reopens the same saved set with `sourceSetToken`; transfer legs both shown; source type and direction translated; names load once per company. | U,E | DONE |
+| BI-INV-UI-004 | Boundary | Next follows the view `nextToken`; Previous rereads stored token or page 1 with `sourceSetToken`; never a fresh capture. | U | DONE |
+| BI-INV-UI-005 | File | Export downloads only when data rows = `X-Export-Row-Count` (no total row, ADR-269); file name `<view>-<from>-<through>.csv`. | U,E | DONE |
+| BI-INV-UI-006 | File | Extra (total) row or missing count header rejected; nothing downloaded. | U | DONE |
+| BI-INV-UI-007 | Permission | Without `BI.INVENTORY_REPORT.EXPORT` the button is disabled with a visible reason; route guard needs BI and INV VIEW. | U | DONE |
+| BI-INV-UI-008 | Conflict | 409 `INV.REPORT.MANIFEST_EXPIRED` hides the old page; "Run again" captures fresh with the same criteria. | U,E | DONE |
+| BI-INV-UI-009 | Error | 400 → stale + rerun; 403 denied, no rerun; 500 trace ID; 422 `INV.REPORT.SOURCE_LIMIT` and `SOURCE_INCOMPLETE` named. | U | DONE |
+| BI-INV-UI-010 | Error | Export 422 EXPORT_TOO_LARGE / SOURCE_INCONSISTENT named, nothing downloaded, viewed page kept; inconsistent offers rerun. | U | DONE |
+| BI-INV-UI-011 | Normal/state | Item, warehouse, location IDs sent; location disabled with a reason until a warehouse is chosen; clearing the warehouse clears the location and the shown report. | U,E | DONE |
+| BI-INV-UI-012 | Partial | Empty set: balance and movement views state their own reason; export disabled. | U,E | DONE |
+| BI-INV-UI-013 | State | zh-Hant / zh-Hans / en labels; unknown source type and direction shown as sent; name lookup failure keeps IDs with a note; light/dark screenshots. | U,E | DONE |
+| BI-INV-UI-014 | Boundary | Decimal text parsing (incl. negative), file name, export row check helpers. | U | DONE |
+| BI-INV-UI-015 | State | Not applicable: read-only report has no draft/approve/post actions. | - | N/A |
+| BI-INV-UI-016 | Real data | Real-API Playwright (screen ↔ saved INV rows) not in this unit; owner/facade data asserted by BI_INV_FREEZE_005 and BI_INV_EXP_009 real SQL/HTTP. Run with the BI real-API E2E (BI-PUR-UI-016, BI-SD-UI-016). | E | TODO |
+
+Traceability: REQ_F4117.4.1–3 → REQ_IO_A7.14.1–8 → BI-INV-UI-001～016; BI-INV-FREEZE-005/007/008 UI parts and BI-OPS-006 E (mocked) covered here.
+
+## WU-BI-002c7e1 Purchase order tracking page (interface 7.1, 2026-12-11T06:05:17+08:00)
+
+Scenario categories (myerp-test-scenarios): normal, boundary, conflict, partial, permission, state, relation, error, file. Unit `src/frontend/src/app/pages/bi/purchase-order-tracking.page.spec.ts` 10/10; mocked Playwright `tests/e2e/specs/bi-purchase-order-tracking.spec.ts` 2/2 with screenshots `tests/qa/BI/screenshots/7.1-*`. The PUR tracking set has no shareable `sourceSetToken`: page 1 is the capture, later pages follow `nextToken`.
+
+| ID | Category | Scenario | Level | Status |
+|---|---|---|---|---|
+| BI-POT-UI-001 | Normal | Fresh capture (no token) shows period, cutoff, full-set line/open/cancelled counts, translated status, exact base-unit quantities beyond double precision, separate Posted received / Posted returned / pending receipt / open; deleted MD reference shows `#id`; null gross shows "—". | U,E | DONE |
+| BI-POT-UI-002 | Boundary | Empty dates, > 366 days, through < from: inline reason, no request. | U,E | DONE |
+| BI-POT-UI-003 | Normal | Optional supplier/material IDs and `openOnly=true` sent only when chosen; changing any filter (incl. open only) clears the shown report. | U | DONE |
+| BI-POT-UI-004 | Boundary | Next sends `continuationToken` + page N with unchanged filters; Previous to page N−1 > 1 rereads its stored token; Previous to page 1 shows the kept capture page with no request (never a fresh capture). | U | DONE |
+| BI-POT-UI-005 | Partial | Empty set: "no lines" message; with open only, the open-only reason. | U,E | DONE |
+| BI-POT-UI-006 | Conflict | 409 `PUR.REPORT.MANIFEST_EXPIRED` on a continuation hides the old page; "Run again" captures fresh with the same criteria. | U,E | DONE |
+| BI-POT-UI-007 | Error | 400 rejected token → stale + rerun; 403 denied, no rerun; 500 shows trace ID. | U | DONE |
+| BI-POT-UI-008 | Permission | Route guard needs `BI.PURCHASE_REPORT.VIEW` and `PUR.REPORT.VIEW`; menu entry needs BI VIEW (company/grant change clears the report via the same effect as c7a). | U | DONE |
+| BI-POT-UI-009 | File | Export not offered (order-tracking export is WU-BI-002c6d): button disabled with a visible reason, no request. | U,E | DONE |
+| BI-POT-UI-010 | State | zh-Hant / zh-Hans / en labels; unknown status shown as sent; cancelled rows de-emphasised; light/dark screenshots. | U,E | DONE |
+| BI-POT-UI-011 | State | Not applicable: read-only report has no draft/approve/post actions. | - | N/A |
+| BI-POT-UI-012 | Relation | Not applicable: no write, nothing is referenced or deleted; deleted MD references covered by 001. | - | N/A |
+| BI-POT-UI-013 | Real data | Real-API Playwright (screen ↔ saved PUR rows) runs with the BI real-API E2E (BI-PUR-UI-016); owner/facade data asserted by BI-PUR-TRACK-001 and WU-BI-002c1 real SQL/HTTP. | E | TODO |
+
+Traceability: REQ_F4117.1.1 → REQ_IO_A7.1.1–7 → BI-POT-UI-001～013.
+
+## WU-BI-002c7e2 Sales order tracking page (interface 7.5, 2026-12-11T06:11:44+08:00)
+
+Scenario categories (myerp-test-scenarios): normal, boundary, conflict, partial, permission, state, relation, error, file. Unit `src/frontend/src/app/pages/bi/sales-order-tracking.page.spec.ts` 10/10; mocked Playwright `tests/e2e/specs/bi-sales-order-tracking.spec.ts` 2/2 with screenshots `tests/qa/BI/screenshots/7.5-*`. The SD tracking set has no shareable `sourceSetToken`: page 1 is the capture, later pages follow `nextToken`.
+
+| ID | Category | Scenario | Level | Status |
+|---|---|---|---|---|
+| BI-SOT-UI-001 | Normal | Fresh capture shows period, cutoff, full-set line/open/cancelled counts, translated status, exact base-unit quantities beyond double precision in separate columns (ordered, Posted delivered, Posted returned, pending delivery, Posted invoiced, open); deleted MD reference shows `#id`; null gross shows "—". | U,E | DONE |
+| BI-SOT-UI-002 | Boundary | Empty dates, > 366 days, through < from: inline reason, no request. | U,E | DONE |
+| BI-SOT-UI-003 | Normal | Optional customerId/itemId and `openOnly=true` sent only when chosen; changing a filter clears the shown report. | U | DONE |
+| BI-SOT-UI-004 | Boundary | Next sends `continuationToken` + page N; Previous to page N−1 > 1 rereads its stored token; Previous to page 1 shows the kept capture with no request. | U,E | DONE |
+| BI-SOT-UI-005 | Partial | Empty set message; open-only reason when filtered. | U,E | DONE |
+| BI-SOT-UI-006 | Conflict | 409 `SAL.REPORT.MANIFEST_EXPIRED` on a continuation hides the old page; "Run again" captures fresh with the same criteria. | U,E | DONE |
+| BI-SOT-UI-007 | Error | 400 rejected token → stale + rerun; 403 denied, no rerun; 500 shows trace ID. | U | DONE |
+| BI-SOT-UI-008 | Permission | Route guard needs `BI.SALES_REPORT.VIEW` and `SAL.REPORT.VIEW`; menu entry needs BI VIEW; company/grant change clears the report. | U | DONE |
+| BI-SOT-UI-009 | File | Export not offered (WU-BI-002c6d): disabled with visible reason, no request. | U,E | DONE |
+| BI-SOT-UI-010 | State | zh-Hant / zh-Hans / en; unknown status shown as sent; cancelled rows de-emphasised; light/dark screenshots. | U,E | DONE |
+| BI-SOT-UI-011 | State | Not applicable: read-only report has no draft/approve/post actions. | - | N/A |
+| BI-SOT-UI-012 | Relation | Not applicable: no write; deleted MD references covered by 001. | - | N/A |
+| BI-SOT-UI-013 | Real data | Real-API Playwright (screen ↔ saved SD rows) runs with the BI real-API E2E (BI-SD-UI-016, BI-POT-UI-013); owner/facade data asserted by WU-BI-002a5d2 and WU-BI-002c3 real SQL/HTTP. | E | TODO |
+
+Traceability: REQ_F4117.2.1 → REQ_IO_A7.5.1–7 → BI-SOT-UI-001～013.

@@ -1,12 +1,12 @@
-﻿{
+{
     "schemaVersion":  1,
     "project":  "MyERP",
     "status":  "IN_PROGRESS",
     "phase":  "P1",
     "currentModule":  "FI",
-    "currentWorkUnit":  "WU-FI-003e3b",
-    "lastCompletedWorkUnit":  "WU-FI-003e3a",
-    "nextAction":  "第一期衝刺：按 backlog 收窄表次序 5，先切到 feature/fi-purchase-payment-draft 再續做 WU-FI-003e3b。先診斷整合測試主機在啟動後無輸出且 CPU 停止前進的停點（SQLCMD 可查 myerp_test；不假定 SQL 失效），重跑 FI-AP-CREDIT-018 的 USD 原幣／TWD 本位幣新增案例與 029–031 三案、Draft HTTP 類別及後端全量。驗已過帳來源／GL 借貸／分配、鎖後重讀、權限與狀態；測試全部可執行後才結清 003e3b，再做 003e3c 重放競態與故障回滾。既有 SD GROUP BY 七項與 deferred FI_STMT_024 阻擋合併 main；不改 PUR 已過帳發票或存貨。",
+    "currentWorkUnit":  "WU-P1-ORDER6-REGRESSION",
+    "lastCompletedWorkUnit":  "WU-P1-ORDER6-REGRESSION",
+    "nextAction":  "第一期衝刺：按 backlog 收窄表次序 7（WU-INV-018、WU-PUR-009、WU-SD-QA）。次序 6 已完成並合併 main：後端全量 4959/4959、前端 1716/1716、模擬 E2E 全量 836 通過＋4 項修正後定向 4/4。先重試 BLOCKED 的 WU-INV-018：原阻塞的 FI-COLL-REAL-004 空選擇框文案斷言已改為「目前沒有可選項目。」（本輪未跑真實 API E2E），FI_STMT_024 已修；先跑一次 Test-SqlMemoryGate.ps1，PASS 才跑 Invoke-RealApiE2E.ps1 一次，DocGen 33 個 FI／BI Error 仍屬次序 8–9。之後 WU-PUR-009、WU-SD-QA。第一期 §14 不新增測試。",
     "modules":  {
                     "SYS":  "DONE",
                     "MD":  "DONE",
@@ -26,7 +26,7 @@
                 },
     "idCounters":  {
                        "REQ_DS43":  248,
-                       "ADR":  273,
+                       "ADR":  277,
                        "nextSrsModuleNo":  17
                    },
     "workUnitAttempts":  {
@@ -129,13 +129,20 @@
                              "WU-BI-001a15":  0,
                              "WU-FI-003e1":  0,
                              "WU-FI-003e2":  0,
-                             "WU-FI-003e3b":  1
+                             "WU-FI-003e3b":  0,
+                             "WU-BI-SD-GROUPBY-P1":  0,
+                             "WU-INV-018":  1,
+                             "WU-PUR-009":  1,
+                             "WU-FI-OTHER-SNAPSHOT-BACKFILL":  0,
+                             "WU-P1-ORDER6-REGRESSION":  0
                          },
     "blockedWorkUnits":  [
                              "WU-P0-015",
                              "WU-SD-001",
                              "WU-P0-016",
-                             "WU-P0-E2E-FLAKE-MENU"
+                             "WU-P0-E2E-FLAKE-MENU",
+                             "WU-INV-018",
+                             "WU-PUR-009"
                          ],
     "deferredVerifications":  [
                                   {
@@ -219,16 +226,6 @@
                                       "deferredAt":  "2026-12-04T17:03:51+08:00"
                                   },
                                   {
-                                      "workUnit":  "WU-FI-009a2",
-                                      "reason":  "2026-12-04 唯一 SQL 記憶體守衛 PASS（5.437／5.456／5.469 GiB）；FI-STMT-024 定向測試啟動後可用實體記憶體降至 2.29 GiB，依資源規則中止。IntegrationTests 離線建置 0 警告／錯誤；2,205 行真實 SQL、尖峰 managed memory、SQL 參數與耗時尚未取得結果。",
-                                      "commands":  [
-                                                       "dotnet test --project tests/backend.integration/MyERP.IntegrationTests/MyERP.IntegrationTests.csproj --filter-method \u0027*FI_STMT_024*\u0027 --max-threads 2"
-                                                   ],
-                                      "remaining":  "2026-12-09T07:47:48+08:00 全量回歸曾執行此案，但在 FiStatementStoreTests.cs:88 建立測試資料時因 posted FI collection receipt starts fully unapplied 約束而失敗，尚未到 2,205 行效能斷言。FI 模組收尾或人手指定時，先按 diagnosing-bugs 建立定向紅燈並修測試資料或產品缺陷，再核對 2,205 行、峰值、參數上限、耗時及原子性；不得單獨挑下一輪工作單元。",
-                                      "branch":  "main",
-                                      "deferredAt":  "2026-12-04T11:59:11+08:00"
-                                  },
-                                  {
                                       "workUnit":  "WU-FI-PSRC-URL",
                                       "reason":  "2026-12-03 SQL 記憶體守衛唯一一次 PASS（3.239／3.204／3.347 GiB）；模擬 E2E 全量 842 案執行期間可用實體記憶體降至 2.251 GiB，依資源規則中止。6.33 定向模擬 E2E 5/5、前端全量 1484/1484、最終定向單元 11/11、E2E typecheck、DocGen 22/22 及隔離一致性 0 Error 通過。",
                                       "commands":  [
@@ -279,7 +276,7 @@
                                                        "dotnet test --project tests/backend.integration/MyERP.IntegrationTests/MyERP.IntegrationTests.csproj --filter-method \u0027*BI_SD_PERF_019*|*BI_SD_PERF_021*|*BI_SD_PERF_022*|*BI_SD_PERF_023*|*BI_SD_FREEZE_014*\u0027 --max-threads 2",
                                                        "dotnet test --solution src/backend/MyERP.sln -c Debug --max-threads 2"
                                                    ],
-                                      "remaining":  "BI 模組收尾或人手指定時先跑一次記憶體守衛；PASS 後驗大小寫幣別分組、同 sourceSetToken 的三視圖獨立 nextToken、直接數字頁與舊 JSON 相容、十萬行端到端記憶體／耗時、跨公司／角色／scope、倒填後舊 token，跑後端全量及 DocGen 一致性。真實 SQL 通過後才結清 p2c。",
+                                      "remaining":  "2026-12-18T20:17:23+08:00 已補驗：記憶體守衛 PASS 後，後端全量 4959/4959（含 BI_SD_PERF_019／021／022／023、BI_SD_FREEZE_014）。只剩 DocGen 一致性，留第一期次序 9 一併處理。BI 模組收尾或人手指定時先跑一次記憶體守衛；PASS 後驗大小寫幣別分組、同 sourceSetToken 的三視圖獨立 nextToken、直接數字頁與舊 JSON 相容、十萬行端到端記憶體／耗時、跨公司／角色／scope、倒填後舊 token，跑後端全量及 DocGen 一致性。真實 SQL 通過後才結清 p2c。",
                                       "branch":  "main",
                                       "commit":  "b242c2cb",
                                       "deferredAt":  "2026-12-03T11:42:01+08:00"
@@ -388,17 +385,6 @@
                                       "commit":  "783b16d8"
                                   },
                                   {
-                                      "workUnit":  "WU-SYS-NUMSEQ-LOCK",
-                                      "reason":  "2026-12-03 唯一 SQL 記憶體守衛 PASS（4.887／4.904／4.860 GiB）；跨公司首次取號先紅後綠、SYS 9/9、SD 同鍵 1/1、Debug 建置 0 警告。後端全量 Shared／DocGen／Architecture 通過，但既有 BI-SD-PERF-019／021 因 sal_report_movement_row.currency 缺 GROUP BY 失敗；可用記憶體降到 2.508 GiB 停止。",
-                                      "commands":  [
-                                                       "dotnet test --solution src/backend/MyERP.sln -c Debug --no-build --max-threads 2"
-                                                   ],
-                                      "remaining":  "BI 既有 WU-BI-002a4p2c 的 GROUP BY SQL 修復並可補驗時，先跑一次資源守衛；PASS 後跑後端全量並結清 SYS 本單元。不得單獨選為下一輪工作單元。",
-                                      "branch":  "main",
-                                      "deferredAt":  "2026-12-03T16:11:18+08:00",
-                                      "commit":  "5ba9e859"
-                                  },
-                                  {
                                       "workUnit":  "WU-PUR-INV-UX-P3b",
                                       "reason":  "2026-12-03 唯一 SQL 記憶體守衛 PASS（3.847／3.823／3.831 GiB）；模擬 E2E 全量啟動後可用實體記憶體降至 2.411 GiB，依資源規則中止。定向 E2E 1/1、前端全量 1487/1487、定向單元 9/9、E2E typecheck、production 建置、DocGen 22/22 通過。",
                                       "commands":  [
@@ -421,12 +407,6 @@
                               ],
     "openBranches":  [
                          {
-                             "name":  "feature/fi-purchase-payment-draft",
-                             "reason":  "第一期衝刺次序 5 的 WU-FI-003e3b 原子審批過帳已在分支實作；整合測試主機停滯與既有 SD GROUP BY 七項及 FI_STMT_024 一項阻擋合併 main",
-                             "remaining":  "先定位整合測試主機停點並重驗 003e3b 的幣別／審批／過帳案例，再做 003e3c 與 BI-001a15c。修復 BI SD GROUP BY 與 FI_STMT_024，跑全量與 DocGen 一致性後才合併 main。",
-                             "commit":  "b754157d"
-                         },
-                         {
                              "name":  "feature/p0-e2e-menu-click",
                              "reason":  "WU-P0-E2E-FLAKE-MENU 修正已通過模擬 E2E，但後端全量整合測試未通過，禁止合併 main",
                              "remaining":  "隔離排查 2 個 SQL 逾時及 OtherReceiptApiTests 回應缺欄位；前後端全量、migration 與 E2E 全通過後合併並刪分支"
@@ -436,6 +416,6 @@
                      "rounds":  0,
                      "consecutiveRoundsWithoutIdea":  0
                  },
-    "lastSuccessfulPush":  "2026-12-15T06:21:46+08:00",
-    "updatedAt":  "2026-12-15T06:21:46+08:00"
+    "lastSuccessfulPush":  "2026-12-18T19:12:01+08:00",
+    "updatedAt":  "2026-12-18T20:17:23+08:00"
 }

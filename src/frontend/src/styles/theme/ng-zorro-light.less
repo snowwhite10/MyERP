@@ -10,3 +10,15 @@
 @layout-header-background: #ffffff;
 @layout-body-background: #f5f7fa;
 @layout-sider-background: #ffffff;
+
+// 提示（nz-alert）與 success／info 標籤底色（WU-P0-ALERT-LIGHT）：ng-zorro 由 colorPalette(@success-color, 1) 等
+// 衍生，馬卡龍主色偏深，衍生出灰綠 #afbab1、灰藍 #d5dee3，看似停用面板。改用清楚的同色相淺底與邊框；
+// warning（#f7f4e9／#dec790）與 error（#fff3f0／#e6ceca）衍生色本已清楚，維持不變。E2E expectClearLightAlert 守護。
+@success-color-deprecated-bg: #edf7ef;
+@success-color-deprecated-border: #a9d5b5;
+@info-color-deprecated-bg: #eef4fb;
+@info-color-deprecated-border: #b3cbe6;
+@alert-success-bg-color: @success-color-deprecated-bg;
+@alert-success-border-color: @success-color-deprecated-border;
+@alert-info-bg-color: @info-color-deprecated-bg;
+@alert-info-border-color: @info-color-deprecated-border;
