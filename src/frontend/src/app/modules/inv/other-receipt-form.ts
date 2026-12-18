@@ -23,9 +23,9 @@ const blankLine = (): ReceiptLineDraft => ({ itemId: null, warehouseId: null, lo
     <section class="receipt-form"><header><h1>{{ (id ? 'inv.receipt.edit' : 'inv.receipt.new') | translate }}</h1>
       <a routerLink="/inv/other-receipts">{{ 'inv.receipt.back' | translate }}</a></header>
       @if (error()) { <nz-alert nzType="error" nzShowIcon data-testid="inv-receipt-error" [nzMessage]="error()! | translate" [nzDescription]="errorTraceId()" /> }
-      <div class="head"><label>{{ 'inv.receipt.date' | translate }} * <input nz-input type="date" [(ngModel)]="draft.businessDate" required [attr.aria-invalid]="fieldError('date') ? 'true' : null" data-testid="inv-receipt-date" />
+      <div class="head"><label>{{ 'inv.receipt.date' | translate }} * <input nz-input type="date" name="businessDate" autocomplete="off" [(ngModel)]="draft.businessDate" required [attr.aria-invalid]="fieldError('date') ? 'true' : null" data-testid="inv-receipt-date" />
         @if (fieldError('date')) { <span class="field-error" role="alert" data-testid="inv-receipt-date-error">{{ fieldError('date')! | translate }}</span> }</label>
-        <label>{{ 'inv.receipt.remark' | translate }} <input nz-input [(ngModel)]="draft.remark" maxlength="500" data-testid="inv-receipt-remark" /></label></div>
+        <label>{{ 'inv.receipt.remark' | translate }} <input nz-input name="remark" autocomplete="off" [(ngModel)]="draft.remark" maxlength="500" data-testid="inv-receipt-remark" /></label></div>
       <h2>{{ 'inv.receipt.lines' | translate }}</h2>
       <div class="line-head"><span>{{ 'inv.receipt.item' | translate }} *</span><span>{{ 'inv.receipt.warehouse' | translate }} *</span>
         <span>{{ 'inv.receipt.location' | translate }}</span><span>{{ 'inv.receipt.quantity' | translate }} *</span><span>{{ 'inv.receipt.unitCost' | translate }} *</span><span></span></div>
@@ -36,9 +36,9 @@ const blankLine = (): ReceiptLineDraft => ({ itemId: null, warehouseId: null, lo
           <div class="field"><button nz-button type="button" [attr.title]="label(warehouses(), line.warehouseId)" [attr.aria-label]="'inv.receipt.warehouse' | translate" aria-required="true" [attr.aria-invalid]="fieldError(index + '-warehouse') ? 'true' : null" (click)="chooseWarehouse(line)">{{ label(warehouses(), line.warehouseId) }}</button>
             @if (fieldError(index + '-warehouse')) { <span class="field-error" role="alert" data-testid="inv-receipt-warehouse-error">{{ fieldError(index + '-warehouse')! | translate }}</span> }</div>
           <button nz-button type="button" [disabled]="!line.warehouseId" [attr.title]="line.warehouseId ? label(locations(), line.locationId) : ('inv.selection.chooseWarehouseFirst' | translate)" [attr.aria-label]="'inv.receipt.location' | translate" (click)="chooseLocation(line)">{{ label(locations(), line.locationId) }}</button>
-          <div class="field"><input nz-input type="text" inputmode="decimal" [(ngModel)]="line.quantity" [attr.aria-label]="'inv.receipt.quantity' | translate" required [attr.aria-invalid]="fieldError(index + '-quantity') ? 'true' : null" />
+          <div class="field"><input nz-input type="text" inputmode="decimal" [attr.name]="'quantity-' + index" autocomplete="off" spellcheck="false" [(ngModel)]="line.quantity" [attr.aria-label]="'inv.receipt.quantity' | translate" required [attr.aria-invalid]="fieldError(index + '-quantity') ? 'true' : null" />
             @if (fieldError(index + '-quantity')) { <span class="field-error" role="alert" data-testid="inv-receipt-quantity-error">{{ fieldError(index + '-quantity')! | translate }}</span> }</div>
-          <div class="field"><input nz-input type="text" inputmode="decimal" [(ngModel)]="line.unitCost" [attr.aria-label]="'inv.receipt.unitCost' | translate" required [attr.aria-invalid]="fieldError(index + '-unitCost') ? 'true' : null" />
+          <div class="field"><input nz-input type="text" inputmode="decimal" [attr.name]="'unitCost-' + index" autocomplete="off" spellcheck="false" [(ngModel)]="line.unitCost" [attr.aria-label]="'inv.receipt.unitCost' | translate" required [attr.aria-invalid]="fieldError(index + '-unitCost') ? 'true' : null" />
             @if (fieldError(index + '-unitCost')) { <span class="field-error" role="alert" data-testid="inv-receipt-unit-cost-error">{{ fieldError(index + '-unitCost')! | translate }}</span> }</div>
           <button nz-button type="button" class="remove-line" [attr.aria-label]="'inv.receipt.removeLine' | translate" (click)="removeLine(index)">×</button>
           @if (mode(line) !== 'None') { <erp-tracking-input class="tracking" [mode]="mode(line)" [quantity]="line.quantity"

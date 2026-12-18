@@ -283,6 +283,8 @@ MyERP 介面次序固定為 4.4.1.5.2 建立、5.3 查看、5.4 編輯；BlueWha
 
 5.2／5.4 已修改草稿時返回列表或關閉頁面須提示未存變更；取消離開要保留欄值。保存失敗保留草稿，5xx 錯誤提示包含 traceId。
 
+WU-INV-REC-FORM-ATTR：5.2／5.4 輸入欄固定 `name`（`businessDate`、`remark`、明細 `quantity-<列序>`、`unitCost-<列序>`）及 `autocomplete="off"`，避免瀏覽器以舊輸入自動填寫；數量與單價另加 `spellcheck="false"`。
+
 ## WU-INV-005b 其他出庫介面（已實作）
 
 介面次序固定為 5.5 建立、5.6 查看、5.7 編輯；路由 `/inv/other-issues/new`、`/inv/other-issues`、`/inv/other-issues/:id/edit`。三語、暗色模式、權限守衛、MD 名稱及列印／CSV 匯出沿用其他入庫模式；提交時後端可能因庫存不足回 422，須保留草稿內容並顯示本地化錯誤。單價顯示為「估算單價」，不可暗示已入帳成本。
