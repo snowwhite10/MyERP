@@ -60,6 +60,13 @@ export const routes: Routes = [
         loadComponent: () => import('./pages/bi/supplier-statement.page').then((m) => m.SupplierStatementPage),
       },
       {
+        // WU-FI-010b1：BI 現金銀行報表需 BI VIEW 與 FI CM.CASH_BOOK.VIEW 兩者（FI 每頁重查）
+        path: 'bi/cash-book',
+        title: 'MyERP',
+        canActivate: [permissionGuard('BI.CASH_BOOK.VIEW'), permissionGuard('CM.CASH_BOOK.VIEW')],
+        loadComponent: () => import('./pages/bi/cash-book.page').then((m) => m.CashBookPage),
+      },
+      {
         // WU-BI-002c7a：採購報表需 BI VIEW 與 PUR.REPORT.VIEW 兩者（後端每頁重查）
         path: 'bi/purchase-report',
         title: 'MyERP',

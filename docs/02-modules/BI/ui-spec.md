@@ -28,6 +28,25 @@ WU-BI-003d reserves a future Dashboard Interface after the existing BlueWhale re
 
 WU-BI-004d reserves Comparison View Interface, Report Drill View Interface, Report Schedule Edit Interface and Scheduled Run View Interface after the report and dashboard interfaces in SRS 4.4/4.5 and SDS 4.2, in that order. Comparison shows both periods, units and independent owner cutoffs; percentage is visibly undefined at zero denominator. Drill shows the selected group, source identity, sum reconciliation and the original cutoff. Schedule edit shows recipient, bounded filters, local time, time zone, cadence, next run and pause/edit reason. Run view distinguishes queued/running/completed/empty/skipped/failed/expired, includes per-occurrence reason and only enables download after fresh authority check. Zero or partial completion never uses a success message. Three languages, light/dark and actual `REQ_IO_A7` field IDs belong to implementation units; no screen is claimed here.
 
+### 7.17 Cash & Bank Report Interface (WU-FI-010b1, ADR-286)
+
+Route `/bi/cash-book` (menu "Cash & bank report"); guarded by `BI.CASH_BOOK.VIEW` and FI `CM.CASH_BOOK.VIEW`. Read-only: no posting, no success message for a read. Three languages (layout scope `layout.cashBook.*`, shared date/summary words from `layout.statement.*`) and light/dark. Export and Playwright screenshots `tests/qa/BI/screenshots/7.17-*` follow in WU-FI-010b2.
+
+| Interface No. | Interface | Related REQ_F |
+|---|---|---|
+| 7.17 | Cash & Bank Report Interface | REQ_F4117.5.1, REQ_F4116.12.2 |
+
+| Requirement ID | Item | Description | Purpose | Format | Valid Range | Related I/O | Author | Related REQ_F |
+|---|---|---|---|---|---|---|---|---|
+| REQ_IO_A7.17.1 | Fund Account (Select Dialog) | MD fund account picker (code, name, cash/bank type, active status); inactive accounts stay selectable for history; changing it clears the shown report. | Choose the fund account. | Code · Name | Required; MD.FUND_ACCOUNT.VIEW for the list | REQ_IO_A7.17.4 | Developer | REQ_F4117.5.1 |
+| REQ_IO_A7.17.2 | From (Date Picker) | Inclusive start; opening balance is the book balance before this date. | Select period. | yyyy-MM-dd | 1–366 days with Through; not before the opening effective date | REQ_IO_A7.17.3 | Developer | REQ_F4117.5.1 |
+| REQ_IO_A7.17.3 | Through (Date Picker) | Inclusive end; closing balance is at this date. | Select period. | yyyy-MM-dd | Through >= From | REQ_IO_A7.17.2 | Developer | REQ_F4117.5.1 |
+| REQ_IO_A7.17.4 | Load report (Button) | Freezes a new FI cutoff without a token; inline reason for missing account or invalid range, no request. | Request the authorised book. | Button | BI and FI VIEW grants | REQ_IO_A7.17.1–3 | Developer | REQ_F4117.5.1, REQ_F4116.12.2 |
+| REQ_IO_A7.17.5 | Report summary (Description List) | Account (inactive marked), period, base currency, opening effective date, frozen until (expiresAt with server offset), opening, receipts (debit), payments (credit), closing, row count for the whole range; note that balances are Finance book balances, not bank statement balances; empty period explains closing = opening. | View balances of one frozen set. | Exact decimal text + currency | FI values | REQ_IO_A7.17.4 | Developer | REQ_F4117.5.1, REQ_F4116.12.2 |
+| REQ_IO_A7.17.6 | Cash movements (Table) | Ordered FI lines: date, posted at, source module type #id, journal #id, ledger account, debit, credit (zero cells blank), running balance (negative red); 50 per page inside a horizontal scroll container. | Trace each movement. | Table | Frozen FI order | REQ_IO_A7.17.5 | Developer | REQ_F4117.5.1, REQ_F4116.12.2 |
+| REQ_IO_A7.17.7 | Previous / Next page (Buttons) | "Page n of m"; Next follows FI nextToken (or a page already read), Previous reshows pages already read from the same cutoff; never re-freezes. | Page one frozen set. | Buttons | Shown when more than one page | REQ_IO_A7.17.6 | Developer | REQ_F4117.5.1, REQ_F4116.12.2 |
+| REQ_IO_A7.17.8 | Status messages (Alert) | 409 expired frozen set hides every read page and offers "Load again" (new cutoff); 404 account not in company; 422 named FI reasons (opening missing, before opening, non-base currency, base currency missing, too many rows, overflow, incomplete source) with no amount shown; 400 validation; 403; 500 with trace ID; network. | Explain every non-normal outcome. | Alert | — | REQ_IO_A7.17.4, REQ_IO_A7.17.7 | Developer | REQ_F4117.5.1 |
+
 ### 7.20 Client Statement Interface (WU-FI-009b2)
 
 Route `/bi/client-statement` (menu "Client statement"); guarded by `BI.CLIENT_STATEMENT.VIEW` and FI `AR.STATEMENT.VIEW`. Read-only: no posting, no success message for a read. Three languages (layout scope `layout.statement.*`) and light/dark; screenshots `tests/qa/BI/screenshots/7.20-*`.

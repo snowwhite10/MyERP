@@ -1,5 +1,11 @@
 # BI API design
 
+## WU-FI-010b1 implemented cash book facade (2026-12-19T15:27:16+08:00, ADR-286)
+
+| Method | Route | Permissions (all checked every request) | Behaviour |
+|---|---|---|---|
+| GET | `/api/v1/bi/reports/cash-book` | `BI.CASH_BOOK.VIEW` + `CM.CASH_BOOK.VIEW` | `fundAccountId`, `from`, `through` (1–366 days), `pageSize`=50 (1–200), optional `continuationToken`. Calls FI `IFinanceCashBookSource.ReadPageAsync` only and returns `FinanceCashBookPage` unchanged (opening effective date, opening, debits, credits, closing and row count for the whole frozen range; ordered lines with running balance; `nextToken` null on the last page; `expiresAt`). 400 input/token, 401, 403, 404 account not in company, 409 frozen set expired, 422 named `FI.CASH_BOOK.*` reasons (unknown opening never zero), 500. No export yet (WU-FI-010b2). |
+
 ## WU-FI-009b1 implemented statement facades (2026-12-10T19:49:14+08:00, ADR-261)
 
 | Method | Route | Permissions (all checked every request) | Behaviour |
