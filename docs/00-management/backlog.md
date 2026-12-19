@@ -78,7 +78,8 @@
 | WU-FI-UX-SPOT-632 | FI | 緩衝期抽查其他付款費用科目維護 6.32 的正常、空類別、驗證、409／422／500、未變更及成功英文亮暗畫面；修 P1／P2，P3 記 backlog | P3 | DONE | WU-FI-UX-SPOT-634 | 2026-12-20T00:25:15+08:00：16 張英文亮暗狀態圖逐張目視；空白代碼原缺焦點與錯誤邊框，已修正。既有 E2E 2/2、臨時流程 1/1；前端 production 建置成功。P1 0／P2 1 已修／P3 1 列 WU-FI-MAP-632-STALE-HINT；臨時碼與既有重拍差異撤回。詳見 ux-spot-checks.md。 |
 | WU-FI-MAP-632-STALE-HINT | FI | 6.32 對照保存 409 後已自動重讀，但英文提示仍叫用戶重新載入；改為說明最新科目已顯示、先核對再保存，三語一致，重拍 409 英文亮暗圖 | P3 | DONE | WU-FI-UX-SPOT-632 | 2026-12-20T06:10:48+08:00：三語專屬訊息、英文亮暗 409 重拍目視；定向單元 2/2、既有 E2E 2/2、臨時重拍 1/1，前端 production 與後端 Debug 建置成功；臨時碼及其他重拍差異撤回。 |
 | WU-FI-OP-610-SEARCH-WIDTH | FI | 6.10 其他付款列表在 1280px 英文畫面搜尋 placeholder「Search document, payee or reference…」被截斷；調整搜尋欄寬或文案，使搜尋範圍完整可讀並保持篩選列不溢出 | P3 | DONE | WU-FI-MAP-632-STALE-HINT | 2026-12-20T06:19:02+08:00：搜尋欄 320px，英文亮暗代表圖完整可讀；既有 E2E 2/2、前後端建置成功，其他重拍差異還原。 |
-| WU-FI-UX-SPOT-610-RESPONSIVE | FI | 緩衝期覆核 6.10 搜尋欄擴至 320px 後 1024／768px 英文亮暗篩選列換行、Search／Reset 鍵盤可達與頁面無水平溢出；發現 P1／P2 當輪修，P3 記錄 | P3 | TODO | WU-FI-OP-610-SEARCH-WIDTH | 2026-12-20T06:19:02+08:00：1280px 已通過，本項專查較窄寬度的排版風險，沿用 6.10 既有 E2E 路由資料，不新增第一期正式測試。 |
+| WU-FI-UX-SPOT-610-RESPONSIVE | FI | 緩衝期覆核 6.10 搜尋欄擴至 320px 後 1024／768px 英文亮暗篩選列換行、Search／Reset 鍵盤可達與頁面無水平溢出；發現 P1／P2 當輪修，P3 記錄 | P3 | DONE | WU-FI-OP-610-SEARCH-WIDTH | 2026-12-20T06:27:02+08:00：1024／768px 英文亮暗四圖逐張目視，頁面無水平溢出、按鈕可 Tab 聚焦並 Enter 執行；臨時 E2E 1/1 後撤回，production 建置成功。P1／P2 0，P3 1：1024px Reset 孤立換行，列 WU-FI-OP-610-FILTER-ACTIONS。 |
+| WU-FI-OP-610-FILTER-ACTIONS | FI | 6.10 其他付款列表在 1024px 英文畫面 Search 留首列、Reset 獨自換到第二列；讓兩個操作按鈕作為一組換行，維持 768px 篩選列與鍵盤順序、頁面無水平溢出 | P3 | TODO | WU-FI-UX-SPOT-610-RESPONSIVE | 2026-12-20T06:27:02+08:00：見 ux-spot-checks.md 及 6.10-responsive-1024-{light,dark}-en.png。第一期 §14 不新增正式測試。 |
 
 ### 原次序表（2026-11-26，已被上表取代，只作記錄）
 

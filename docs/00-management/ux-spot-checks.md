@@ -1,5 +1,12 @@
 # 第一期緩衝期 UX 抽查
 
+## WU-FI-UX-SPOT-610-RESPONSIVE — 6.10 窄版篩選列（2026-12-20T06:27:02+08:00）
+
+- 依 FI `ui-spec.md` 6.10 覆核 320px 搜尋欄在 1024／768px 英文亮暗正常有資料畫面。空列表、搜尋無結果、500、日期驗證與重試沿用既有 FI-OP-UI-101／102 截圖與上一輪審查；本頁是唯讀列表，建立成功、409／422、批次部分結果與略過不適用。無權限、逾時與其他語言本輪未重拍。
+- 臨時 Playwright 1/1 通過（production 前端建置成功）：四種組合各量測搜尋、狀態、日期、Search、Reset 幾何位置，`documentElement.scrollWidth === clientWidth`；Tab 逐一到達兩個按鈕，Search／Reset 都以 Enter 執行並核對 URL、輸入和列表。原生日期欄位有內部分段 Tab 停點，臨時檢查流程依實際焦點前進後通過；臨時 spec 已撤回，沒有新增正式測試。
+- `tests/qa/FI/screenshots/6.10-responsive-{1024,768}-{light,dark}-en.png` 四圖逐張目視：768px 搜尋／狀態在第一行，日期／兩操作鈕在第二行，沒有遮蓋或裁切；1024px Search 在第一行末、Reset 獨自落第二行。亮暗文字、焦點框及表格內捲動可讀。清單 C2、D1～D2、E1～E3：**P1 0、P2 0、P3 1**；P3 排版列 `WU-FI-OP-610-FILTER-ACTIONS`。
+- Web Interface Guidelines 審查 `other-payment-page.ts:60–72,106`：使用原生 form／button、輸入有 `name`、`autocomplete` 和可讀標籤、焦點框可見，篩選狀態寫入 URL；兩個按鈕分開 flex item 導致 1024px 孤立換行，列上項。無產品碼或 migration 變更。
+
 ## WU-FI-OP-610-SEARCH-WIDTH — 6.10 英文搜尋欄（2026-12-20T06:19:02+08:00）
 
 - 6.10 搜尋欄原最多 260px，1280px 英文圖將「Search document, payee or reference…」截斷。欄寬改為 320px，保留 flex 縮小及篩選列換行；`aria-label` 仍提供完整搜尋範圍。唯讀列表沒有建立、409、422、部分成功或全部略過；其他錯誤／空態沿用既有審查。

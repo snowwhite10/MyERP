@@ -1,5 +1,7 @@
 # 進度總覽
 
+- 2026-12-20T06:27:52+08:00 WU-FI-UX-SPOT-610-RESPONSIVE 完成（P3，第一期緩衝期）：6.10 其他付款列表 1024／768px 英文亮暗四圖逐張目視；篩選欄不重疊、頁面無水平溢出，Search／Reset 可 Tab 聚焦並以 Enter 執行且結果與 URL 一致。臨時 Playwright 1/1，已撤回測試碼；前端 production 建置成功、後端 Debug 0 警告／錯誤，未改產品碼。P1／P2 0，P3 1：1024px Reset 孤立第二列，列 WU-FI-OP-610-FILTER-ACTIONS 為下輪單元；第一期 §14 未新增正式測試。
+
 - 2026-12-20T06:19:02+08:00 WU-FI-OP-610-SEARCH-WIDTH 完成（P3，第一期緩衝期）：6.10 搜尋欄 260→320px，1280px 英文 placeholder「Search document, payee or reference…」亮暗兩圖完整可讀，篩選列無重疊或頁面溢出。既有 FI-OP-UI-101／102 E2E 2/2，前端 production 建置成功、後端 Debug 0 警告／錯誤；其他重拍差異還原。依第一期 §14 未新增正式測試；ui-spec 與 UX 記錄已更新。下輪 WU-FI-UX-SPOT-610-RESPONSIVE，專查 1024／768px 篩選列換行與操作可達性。
 
 - 2026-12-20T06:10:48+08:00 WU-FI-MAP-632-STALE-HINT 完成（P3，第一期緩衝期）：6.32 對照保存 409 後使用三語專屬提示，說明最新科目已顯示、核對後再儲存；重拍英文亮暗兩圖並目視，臨時 Playwright 1/1 確認表內科目 `6101`→`6102`，臨時碼撤回。定向單元 2/2、既有 E2E 2/2，前端 production 建置成功、後端 Debug 0 警告／錯誤；其他重拍圖差異還原。6.10 搜尋 placeholder 截斷列下一輪 P3 `WU-FI-OP-610-SEARCH-WIDTH`。
