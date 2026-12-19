@@ -9,6 +9,8 @@ public sealed class FiCashOpening : BusinessEntity
     public DateOnly EffectiveDate { get; set; }
     public string BaseCurrency { get; set; } = "";
     public decimal Amount { get; set; }
+    /// <summary>MD equity account (scalar ID) credited/debited against the fund ledger; null only for a zero opening.</summary>
+    public long? OffsetAccountId { get; set; }
     public FiCashOpeningStatus Status { get; set; } = FiCashOpeningStatus.Draft;
     public long? ApprovalInstanceId { get; set; }
     public int? ApprovalInstanceVersion { get; set; }

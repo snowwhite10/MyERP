@@ -4,9 +4,9 @@
     "status":  "IN_PROGRESS",
     "phase":  "P1",
     "currentModule":  "FI",
-    "currentWorkUnit":  "WU-FI-010a3b1b1",
-    "lastCompletedWorkUnit":  "WU-FI-010a3b1b1",
-    "nextAction":  "第一期衝刺：按 backlog 收窄表次序（次序 1–9 與緩衝已完成）。下一輪續第二期 WU-FI-010a3b1b：草稿／查詢 API b1b1 已完成；先實作 SYS 送審／撤回與 b1c 最終核准的原子 GL／fi_cash_book_line 過帳（零步驟會即時核准，兩者不得分開交付），送審前重查 MD 帳戶／本位幣、歷史現金行及版本，Posted 禁改；之後再做三語亮暗期初頁。第一期 §14 仍暫停新增測試，FI-CASH-038～046 待第二期。deferredVerifications 不單獨挑驗。",
+    "currentWorkUnit":  "WU-FI-010a3b1c",
+    "lastCompletedWorkUnit":  "WU-FI-010a3b1c",
+    "nextAction":  "第一期衝刺：按 backlog 收窄表次序（次序 1–9 與緩衝已完成）。下一輪做第二期 WU-FI-010a3b1d 資金帳戶期初頁面：後端 GET/POST/PUT/submit/withdraw（/api/v1/cm/cash-openings，含 offsetAccountId 權益對方科目）已完成（ADR-283）；前端在 fi 模組新增期初頁（選資金帳戶→讀取或新建草稿、權益科目選擇、正負金額、基準日、狀態／審批歷程、送審／撤回、Posted 唯讀、FI.CASH_OPENING.* 與 GL 錯誤三語原因）、選單與路由以 CM.CASH_OPENING.VIEW 保護，ng build＋en 亮暗截圖目視。第一期 §14 仍暫停新增測試，FI-CASH-038～055 待第二期。deferredVerifications 不單獨挑驗。",
     "modules":  {
                     "SYS":  "DONE",
                     "MD":  "DONE",
@@ -26,7 +26,7 @@
                 },
     "idCounters":  {
                        "REQ_DS43":  249,
-                       "ADR":  282,
+                       "ADR":  283,
                        "nextSrsModuleNo":  17
                    },
     "workUnitAttempts":  {
@@ -297,5 +297,5 @@
                      "consecutiveRoundsWithoutIdea":  0
                  },
     "lastSuccessfulPush":  "2026-12-19T14:35:58+08:00",
-    "updatedAt":  "2026-12-19T14:35:58+08:00"
+    "updatedAt":  "2026-12-19T14:47:05+08:00"
 }

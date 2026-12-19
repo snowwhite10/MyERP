@@ -17,6 +17,8 @@ WU-FI-003c2 adds no table or migration. Interface 6.33 reads existing `ap_purcha
 
 WU-FI-010a3b1a (2026-12-19T14:22:00+08:00): `Finance_CashOpeningFoundation` creates empty `fi_cash_opening` with unique `(company_id, fund_account_id)` and optional company-scoped composite GL source/journal linkage. Draft has no approval or GL identity; Pending/Rejected carry a positive SYS approval ID/version but no GL identity; Posted carries approval evidence and either a nonzero amount with matching GL identity or an explicit zero amount without GL rows. The SYS approval and MD fund account remain scalar cross-module references. `fi_cash_book_line` remains the original cash-side projection. The table is not yet written by a command and does not make an account's history complete. Up/Down/Up succeeded on `myerp` with no existing opening rows.
 
+WU-FI-010a3b1c (2026-12-19T14:47:05+08:00, ADR-283): `Finance_CashOpeningOffsetAccount` adds nullable `offset_account_id BIGINT` (MD account scalar reference, no FK) and CHECK `ck_fi_cash_opening_offset`: positive when present, and required for any non-Draft nonzero opening. Up/Down/Up succeeded on `myerp`. Posting now writes `gl_journal`/`gl_journal_line` through the GL source key and one `fi_cash_book_line` for a nonzero Posted opening.
+
 ```mermaid
 erDiagram
     FI_CASH_OPENING }o--|| GL_SOURCE_KEY : nonzero_posting

@@ -32,6 +32,9 @@ public sealed class FinanceModuleTests
         "AP.CREDIT.EDIT", "AP.CREDIT.DELETE", "AP.CREDIT.SUBMIT"];
     private static readonly string[] FixedAssetDraftPermissions = ["FA.ASSET.VIEW", "FA.ASSET.CREATE", "FA.ASSET.EDIT", "FA.ASSET.SUBMIT"];
     private static readonly string[] FixedAssetMapPermissions = ["FA.ACCOUNT_MAP.VIEW", "FA.ACCOUNT_MAP.EDIT"];
+    // Fund-account opening (WU-FI-010a3b1b1/1c, ADR-283): VIEW/CREATE/EDIT/SUBMIT; MANAGER/VIEWER only VIEW.
+    private static readonly string[] CashOpeningPermissions = ["CM.CASH_OPENING.VIEW", "CM.CASH_OPENING.CREATE",
+        "CM.CASH_OPENING.EDIT", "CM.CASH_OPENING.SUBMIT"];
     private static readonly string[] GlReadPermissions = ["GL.PERIOD.VIEW", "GL.JOURNAL.VIEW", "GL.SALES_MAP.VIEW",
         "GL.PURCHASE_MAP.VIEW", "GL.COLLECTION_MAP.VIEW", "GL.OTHER_PAYMENT_MAP.VIEW", "GL.PAYMENT_MAP.VIEW",
         "GL.OTHER_COLLECTION_MAP.VIEW"];
@@ -60,7 +63,7 @@ public sealed class FinanceModuleTests
         services.Where(x => x.ServiceType == typeof(IModuleDbModel))
             .Select(x => x.ImplementationType)
             .Should().BeEquivalentTo([typeof(CustomerCreditDbModel), typeof(GlPeriodDbModel), typeof(GlJournalDbModel),
-                typeof(FiCashBookDbModel), typeof(FixedAssetDbModel), typeof(FixedAssetAccountMapDbModel),
+                typeof(FiCashBookDbModel), typeof(FiCashOpeningDbModel), typeof(FixedAssetDbModel), typeof(FixedAssetAccountMapDbModel),
                 typeof(SalesSourceDbModel), typeof(FiRevenueManifestDbModel), typeof(FiOpenArManifestDbModel),
                 typeof(FiStatementManifestDbModel), typeof(FiReportManifestDbModel), typeof(SalesInvoiceAccountMapDbModel), typeof(PurchaseSourceDbModel),
                 typeof(PurchasePaymentDbModel),
@@ -228,7 +231,7 @@ public sealed class FinanceModuleTests
         permissions.Select(x => x.Code).Should().BeEquivalentTo([.. CreditPermissions, .. SalesReadPermissions, .. GlReadPermissions,
             .. GlWritePermissions, .. CollectionPermissions, .. SettlementPermissions, .. OtherPaymentPermissions,
             .. OtherCollectionPermissions, .. PurchasePaymentPermissions, .. PurchaseCreditPermissions,
-            .. FixedAssetDraftPermissions, .. FixedAssetMapPermissions, .. ReportPermissions]);
+            .. FixedAssetDraftPermissions, .. FixedAssetMapPermissions, .. ReportPermissions, .. CashOpeningPermissions]);
         permissions.Should().OnlyContain(x => PermissionCode.IsValid(x.Code));
     }
 
@@ -242,9 +245,9 @@ public sealed class FinanceModuleTests
         Granted("FINANCE").Should().BeEquivalentTo([.. CreditPermissions, .. SalesReadPermissions, .. GlReadPermissions,
             .. GlWritePermissions, .. CollectionPermissions, .. SettlementPermissions, .. OtherPaymentPermissions,
             .. OtherCollectionPermissions, .. PurchasePaymentPermissions, .. PurchaseCreditPermissions,
-            .. FixedAssetDraftPermissions, .. FixedAssetMapPermissions, .. ReportPermissions]);
-        Granted("MANAGER").Should().BeEquivalentTo(["AR.CREDIT.VIEW", "AR.COLLECTION.VIEW", "AR.SETTLEMENT.VIEW", "AP.OTHER_PAYMENT.VIEW", "AR.OTHER_COLLECTION.VIEW","AP.PAYMENT.VIEW", "AP.SETTLEMENT.VIEW", "AP.CREDIT.VIEW", "FA.ASSET.VIEW", "FA.ACCOUNT_MAP.VIEW", .. SalesReadPermissions, .. GlReadPermissions, .. ReportViewPermissions]);
-        Granted("VIEWER").Should().BeEquivalentTo(["AR.CREDIT.VIEW", "AR.COLLECTION.VIEW", "AR.SETTLEMENT.VIEW", "AP.OTHER_PAYMENT.VIEW", "AR.OTHER_COLLECTION.VIEW","AP.PAYMENT.VIEW", "AP.SETTLEMENT.VIEW", "AP.CREDIT.VIEW", "FA.ASSET.VIEW", "FA.ACCOUNT_MAP.VIEW", .. SalesReadPermissions, .. GlReadPermissions, .. ReportViewPermissions]);
+            .. FixedAssetDraftPermissions, .. FixedAssetMapPermissions, .. ReportPermissions, .. CashOpeningPermissions]);
+        Granted("MANAGER").Should().BeEquivalentTo(["AR.CREDIT.VIEW", "AR.COLLECTION.VIEW", "AR.SETTLEMENT.VIEW", "AP.OTHER_PAYMENT.VIEW", "AR.OTHER_COLLECTION.VIEW","AP.PAYMENT.VIEW", "AP.SETTLEMENT.VIEW", "AP.CREDIT.VIEW", "FA.ASSET.VIEW", "FA.ACCOUNT_MAP.VIEW", "CM.CASH_OPENING.VIEW", .. SalesReadPermissions, .. GlReadPermissions, .. ReportViewPermissions]);
+        Granted("VIEWER").Should().BeEquivalentTo(["AR.CREDIT.VIEW", "AR.COLLECTION.VIEW", "AR.SETTLEMENT.VIEW", "AP.OTHER_PAYMENT.VIEW", "AR.OTHER_COLLECTION.VIEW","AP.PAYMENT.VIEW", "AP.SETTLEMENT.VIEW", "AP.CREDIT.VIEW", "FA.ASSET.VIEW", "FA.ACCOUNT_MAP.VIEW", "CM.CASH_OPENING.VIEW", .. SalesReadPermissions, .. GlReadPermissions, .. ReportViewPermissions]);
         Granted("SALES").Should().BeEmpty();
     }
 }

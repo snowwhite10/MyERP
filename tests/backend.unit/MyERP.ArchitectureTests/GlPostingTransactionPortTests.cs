@@ -84,6 +84,7 @@ public sealed class GlPostingTransactionPortTests
                 (typeof(OtherPaymentMappingVersionSource), ServiceLifetime.Scoped),
                 (typeof(OtherCollectionMappingVersionSource), ServiceLifetime.Scoped),
                 (typeof(FixedAssetMappingVersionSource), ServiceLifetime.Scoped),
+                (typeof(FiCashOpeningMappingVersionSource), ServiceLifetime.Scoped),
             });
 
         await using var provider = Provider(3);

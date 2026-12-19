@@ -18,6 +18,7 @@ public sealed class FiCashOpeningDbModel : IModuleDbModel
                 t.HasCheckConstraint("ck_fi_cash_opening_status", "[status] IN ('Draft','Pending','Rejected','Posted')");
                 t.HasCheckConstraint("ck_fi_cash_opening_approval", "([status] = 'Draft' AND [approval_instance_id] IS NULL AND [approval_instance_version] IS NULL) OR ([status] <> 'Draft' AND [approval_instance_id] > 0 AND [approval_instance_version] > 0)");
                 t.HasCheckConstraint("ck_fi_cash_opening_posting", "([status] <> 'Posted' AND [gl_source_key_id] IS NULL AND [gl_journal_id] IS NULL) OR ([status] = 'Posted' AND (([amount] = 0 AND [gl_source_key_id] IS NULL AND [gl_journal_id] IS NULL) OR ([amount] <> 0 AND [gl_source_key_id] > 0 AND [gl_journal_id] > 0)))");
+                t.HasCheckConstraint("ck_fi_cash_opening_offset", "([offset_account_id] IS NULL OR [offset_account_id] > 0) AND ([amount] = 0 OR [status] = 'Draft' OR [offset_account_id] IS NOT NULL)");
             });
             e.HasKey(x => x.Id);
             e.Property(x => x.Id).ValueGeneratedOnAdd();

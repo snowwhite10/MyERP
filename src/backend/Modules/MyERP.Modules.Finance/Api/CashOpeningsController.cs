@@ -7,13 +7,14 @@ namespace MyERP.Modules.Finance.Api;
 
 /// <summary>
 /// FI-owned opening claims (REQ_F4116.12.1–2). Draft and Rejected claims do not certify a
-/// balance. Submission and final SYS approval are delivered together with atomic GL posting.
+/// balance. Submission and final SYS approval post GL and the cash-book line atomically (ADR-283).
 /// </summary>
 [ApiController]
 [Route("api/v1/cm/cash-openings")]
 [Produces("application/json")]
 [Tags("FI - Cash openings")]
-public sealed class CashOpeningsController(FiCashOpeningDraftService drafts) : ControllerBase
+public sealed class CashOpeningsController(FiCashOpeningDraftService drafts, FiCashOpeningSubmissionService workflow)
+    : ControllerBase
 {
     /// <summary>Read one current-company opening claim by its MD fund-account ID.</summary>
     /// <remarks>Returns 404 when the account is missing, belongs to another company, or has no
@@ -61,4 +62,42 @@ public sealed class CashOpeningsController(FiCashOpeningDraftService drafts) : C
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status422UnprocessableEntity)]
     public Task<FiCashOpeningDetail> Update(long fundAccountId, FiCashOpeningUpdate request,
         CancellationToken token) => drafts.UpdateAsync(fundAccountId, request, token);
+
+    /// <summary>Submit a current-version Draft or Rejected opening to SYS approval.</summary>
+    /// <remarks>Returns Pending, or Posted when SYS approves at once (no applicable step): a nonzero opening then
+    /// posts its balanced GL journal and cash-book line in the same transaction; zero posts nothing. MD account, base
+    /// currency, equity offset account and cash history are re-checked first (422); stale version 409; any posting
+    /// rejection keeps its GL/FI code and nothing is saved.</remarks>
+    [HttpPost("{fundAccountId:long}/submit")]
+    [RequirePermission(FiCashOpeningSubmissionService.SubmitPermission)]
+    [ProducesResponseType<FiCashOpeningWorkflowResult>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status422UnprocessableEntity)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status500InternalServerError)]
+    public Task<FiCashOpeningWorkflowResult> Submit(long fundAccountId, FiCashOpeningVersionRequest request,
+        CancellationToken token)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        return workflow.SubmitAsync(fundAccountId, request.Version, token);
+    }
+
+    /// <summary>Withdraw a current-version Pending opening: SYS cancels the round and the opening returns to Draft.</summary>
+    /// <remarks>Any other status is 422 FI.CASH_OPENING.INVALID_STATUS; stale version 409.</remarks>
+    [HttpPost("{fundAccountId:long}/withdraw")]
+    [RequirePermission(FiCashOpeningSubmissionService.SubmitPermission)]
+    [ProducesResponseType<FiCashOpeningWorkflowResult>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status422UnprocessableEntity)]
+    public Task<FiCashOpeningWorkflowResult> Withdraw(long fundAccountId, FiCashOpeningVersionRequest request,
+        CancellationToken token)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        return workflow.WithdrawAsync(fundAccountId, request.Version, token);
+    }
 }

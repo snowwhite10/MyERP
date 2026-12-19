@@ -1381,6 +1381,20 @@ WU-FI-010a3b1b1 draft API scenario inventory (2026-12-19T14:31:26+08:00; first-p
 
 For E2E cases, assert both the visible message/count/balance and persisted FI/GL/SYS evidence or the absence of changes. This inventory does not change the existing FI-CASH-001–026 results.
 
+WU-FI-010a3b1c submit/withdraw and atomic posting scenario inventory (2026-12-19T14:47:05+08:00, ADR-283; first-phase §14 suspends new executable tests). Verified this round: backend Debug build 0 warnings/errors, migration Up/Down/Up on `myerp`, existing ArchitectureTests 2678/2678 (registration inventories extended with the cash-opening permissions, DbModel and mapping source), frontend production build. The assertions below remain TODO:
+
+| ID | Category | Scenario / expected evidence | Level | Related REQ_F | Status |
+|---|---|---|---|---|---|
+| FI-CASH-047 | Normal | Positive opening with a multi-step workflow: submit → Pending (SYS instance/version saved); final approve → Posted, one GL journal Dr fund ledger / Cr equity offset, one `fi_cash_book_line` debit, opening holds the GL source/journal IDs. Negative opening posts the reverse and a cash credit. | I,E | REQ_F4116.12.1, REQ_F4116.12.2 | TODO: second phase |
+| FI-CASH-048 | Normal | Zero-step workflow: submit answers Posted in one transaction for nonzero (GL + cash line) and zero (no GL/cash line, still Posted evidence). | I | REQ_F4116.12.2 | TODO: second phase |
+| FI-CASH-049 | Boundary | Nonzero without offset 400; offset non-Equity, inactive, parent (not postable), other company or equal to the fund ledger 422 OFFSET_ACCOUNT_INVALID; zero ignores/clears the offset. Maximum signed amount posts exactly. | U,I | REQ_F4116.12.2 | TODO: second phase |
+| FI-CASH-050 | Duplicate/conflict | Stale version 409 on submit/withdraw; second submit while Pending 422; replayed or concurrent approval of the same opening cannot create a second GL source or cash line; an old SYS round (instance ≠ saved) is 409 and changes nothing. | I | REQ_F4116.12.2 | TODO: second phase |
+| FI-CASH-051 | Partial result | GL rejection (closed/missing period, inactive account) or cash-line write failure rolls back the SYS decision, the opening status and all GL rows; a fresh read shows Pending (or Draft for submit) unchanged. | I | REQ_F4116.12.2 | TODO: second phase |
+| FI-CASH-052 | Permission | Missing CM.CASH_OPENING.SUBMIT 403 for submit/withdraw; foreign-company account 404; FINANCE has SUBMIT, MANAGER/VIEWER only VIEW; approvers act through SYS.APPROVAL.PROCESS. | I,E | REQ_F4116.12.1, REQ_F4116.12.2 | TODO: second phase |
+| FI-CASH-053 | State | Withdraw returns Pending → Draft and clears approval identity; reject → Rejected (editable, resubmittable with a new round); Posted cannot be edited, submitted or withdrawn (422). | I,E | REQ_F4116.12.2 | TODO: second phase |
+| FI-CASH-054 | Relation | A cash posting committed between draft and approval makes submit/approval fail with HISTORY_EXISTS; while the opening holds its key-range lock a concurrent cash posting on the same account waits; base-currency change after save gives BASE_CURRENCY_CHANGED. | I | REQ_F4116.12.2 | TODO: second phase (two SQL connections) |
+| FI-CASH-055 | Error | GL Unchanged without FI Posted evidence and journal/cash-leg mismatch return 500 with full rollback; lock timeout 409 retryable; UI shows translated reasons and never claims Posted without a fresh read. | I,E | REQ_F4116.12.2 | TODO: second phase / UI continuation |
+
 Traceability: REQ_F4116.12.1–3 → BR-FI-075–082 → FI-CASH-001–026. BI REQ_F4117.5.1/interface 7.17 consume this FI contract. WU-FI-011d must design and test external statement import separately. Receipt, other payment and purchase payment posting persistence are delivered (010a2r, 010a2o1, 010a2p); other collection (010a2o2) and read/UI cases are outstanding.
 
 ## WU-FI-011d external bank reconciliation scenarios (design; product tests TODO)
