@@ -10,7 +10,12 @@ public enum FiReportKind
 {
     ArDetail,
     ApDetail,
-    OtherIncomeExpense
+    OtherIncomeExpense,
+    /// <summary>
+    /// One fund account's cash book (WU-FI-010a3b2b, ADR-285): <see cref="FiReportCursorBinding.PartnerId"/> carries
+    /// the MD fund-account ID and the inclusive <c>From</c>..<c>Through</c> range is required.
+    /// </summary>
+    CashBook
 }
 
 /// <summary>
@@ -282,6 +287,29 @@ public static class FiReportCursorTokenRules
                     or OtherIncomeExpenseKind.OtherPayment))
             {
                 Add("kindFilter", FiReportCursorError.OutOfRange);
+            }
+        }
+        else if (b.Kind == FiReportKind.CashBook)
+        {
+            if (b.PartnerId is not > 0)
+            {
+                Add("partnerId", b.PartnerId is null ? FiReportCursorError.Required : FiReportCursorError.OutOfRange);
+            }
+
+            if (b.AsOf is not null)
+            {
+                Add("asOf", FiReportCursorError.NotAllowed);
+            }
+
+            if (b.KindFilter is not null)
+            {
+                Add("kindFilter", FiReportCursorError.NotAllowed);
+            }
+
+            var fromOk = RequireDate(b.From, "from", Add);
+            if (RequireDate(b.Through, "through", Add) && fromOk && b.Through < b.From)
+            {
+                Add("through", FiReportCursorError.OutOfRange);
             }
         }
         else

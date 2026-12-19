@@ -13,7 +13,7 @@ public sealed class FiReportManifestDbModel : IModuleDbModel
         {
             t.HasCheckConstraint("ck_ar_report_manifest_owner", "[company_id] > 0 AND [created_by] > 0");
             t.HasCheckConstraint("ck_ar_report_manifest_audit", "[version] = 1 AND [updated_at] IS NULL AND [updated_by] IS NULL");
-            t.HasCheckConstraint("ck_ar_report_manifest_kind", "[report_kind] IN ('ArDetail', 'ApDetail', 'OtherIncomeExpense')");
+            t.HasCheckConstraint("ck_ar_report_manifest_kind", "[report_kind] IN ('ArDetail', 'ApDetail', 'OtherIncomeExpense', 'CashBook')");
             t.HasCheckConstraint("ck_ar_report_manifest_currency", "[currency] COLLATE Latin1_General_BIN LIKE '[A-Z][A-Z][A-Z]'");
             t.HasCheckConstraint("ck_ar_report_manifest_size", "[page_size] BETWEEN 1 AND 200 AND [member_count] BETWEEN 0 AND 10000 AND [cutoff_sequence] > 0");
             t.HasCheckConstraint("ck_ar_report_manifest_payload", "ISJSON([manifest_json]) = 1 AND ISJSON([report_json]) = 1");

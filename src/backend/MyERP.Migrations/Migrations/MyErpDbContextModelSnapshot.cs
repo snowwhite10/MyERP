@@ -1407,7 +1407,7 @@ namespace MyERP.Migrations.Migrations
 
                             t.HasCheckConstraint("ck_ar_report_manifest_currency", "[currency] COLLATE Latin1_General_BIN LIKE '[A-Z][A-Z][A-Z]'");
 
-                            t.HasCheckConstraint("ck_ar_report_manifest_kind", "[report_kind] IN ('ArDetail', 'ApDetail', 'OtherIncomeExpense')");
+                            t.HasCheckConstraint("ck_ar_report_manifest_kind", "[report_kind] IN ('ArDetail', 'ApDetail', 'OtherIncomeExpense', 'CashBook')");
 
                             t.HasCheckConstraint("ck_ar_report_manifest_owner", "[company_id] > 0 AND [created_by] > 0");
 

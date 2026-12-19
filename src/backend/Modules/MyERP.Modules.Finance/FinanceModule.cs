@@ -101,6 +101,9 @@ public sealed class FinanceModule : IErpModule
         services.AddScoped<FiCashOpeningDraftService>();
         // 資金帳現金簿受權 Snapshot 讀取（WU-FI-010a3b2a、ADR-284）：已過帳期初證明完整才回餘額
         services.AddScoped<FiCashBookSource>();
+        // 現金簿固定集合 manifest／分頁 token／FI Contracts（WU-FI-010a3b2b、ADR-285）
+        services.AddScoped<FiCashBookReportService>();
+        services.AddScoped<IFinanceCashBookSource>(sp => sp.GetRequiredService<FiCashBookReportService>());
         // 資金帳期初送審／撤回與 SYS 最終核准同交易過帳（WU-FI-010a3b1c、ADR-283）：FI/CashOpening 映射版本＝期初列版本
         services.AddScoped<FiCashOpeningPostingScope>();
         services.AddScoped<IGlPostingMappingVersionSource, FiCashOpeningMappingVersionSource>();
