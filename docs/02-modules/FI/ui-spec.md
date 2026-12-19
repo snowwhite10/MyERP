@@ -413,7 +413,7 @@ Routes `/ap/payment-settlements/new` (`AP.SETTLEMENT.CREATE`) and `/ap/payment-s
 | REQ_IO_A6.16.4 | Allocation Lines (Table) | PUR supplier invoice number when available or payable #id, posted on, open now, amount (prefilled with the open amount capped by the unapplied left), Remove. Accessible controls use the same label. Each line shows its own reason (screen, 400, 422); after a 422 "Open now" is re-read. Reopening a saved write-off shows each line's posting date and invoice label from the detail API. | Type exact amounts. | Decimal text | > 0, ≤ open, 15+4 digits, 1–1000 lines | REQ_IO_A6.16.5 | Developer | REQ_F4116.6.2, REQ_F4116.6.3 |
 | REQ_IO_A6.16.5 | Totals / Remark / Save Draft | Total, payment unapplied now, unapplied left after posting (red when negative); remark ≤ 500; Save keeps a Draft (version-bound for edit; 409 offers Reload; Pending/Posted open read-only with the reason) and returns to the list with the saved number, total and line count. | Save without reserving anything. | Button | AP.SETTLEMENT.CREATE/EDIT | REQ_IO_A6.15.2 | Developer | REQ_F4116.6.2, REQ_F4116.6.3 |
 
-Screenshots: `tests/qa/FI/screenshots/6.16-*` (validation, line issues light/dark, edit en light/dark).
+Screenshots: `tests/qa/FI/screenshots/6.16-*` (validation, line issues light/dark, edit en light/dark, 409/422/500 save refusal en light/dark).
 
 ## Other Payment View Interface (6.10, WU-FI-008c1)
 
