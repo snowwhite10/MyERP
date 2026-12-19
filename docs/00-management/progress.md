@@ -1,5 +1,7 @@
 # 進度總覽
 
+- 2026-12-19T09:06:34+08:00 WU-DOC-PUR-SHARED-INTERFACES 完成（P3，第一期緩衝期）：核對既有發票與退貨頁，將 PUR 4.17～4.21 的 REQ_IO_A 整理為五個可解析的獨立介面表，補上編輯頁專屬項目與 REQ_F 追溯；4.19 過帳列補齊表格欄位。後端 Debug 建置 0 警告／錯誤；隔離 DocGen 0 Error／618 Warning，INTERFACE_WITHOUT_ITEMS 7→2（只剩 SD 2.8／2.9）。本輪無 SQL 連線，未重新驗證 schema；正式產出未改。第一期 §14 未新增測試。下一輪做 WU-DOC-SD-OUTBOUND-INTERFACES。
+
 - 2026-12-19T08:57:55+08:00 WU-DOC-BI-SHARED-INTERFACES 完成（P3，第一期緩衝期）：接手上一輪未提交的 BI `ui-spec.md` 草稿，對照採購、銷售、庫存三個共用報表頁，為 7.3／7.4、7.7／7.8、7.15／7.16 六個檢視各補 8 項獨立 REQ_IO_A 與 REQ_F 追溯。後端 Debug 建置 0 警告／錯誤；隔離 DocGen 0 Error／623 Warning，INTERFACE_WITHOUT_ITEMS 13→7（剩 PUR 五項、SD 兩項），未連 SQL，schema 未重新驗證；正式產出未改。第一期 §14 暫停新增測試。下一輪做 WU-DOC-PUR-SHARED-INTERFACES。
 
 - 2026-12-19T06:27:32+08:00 WU-DOC-P1-CHECK 完成（P3，第一期緩衝期）：最新來源隔離重產 SRS、SDS、需求總表、原型與一致性報告，DocGen 0 Error／629 Warning；後端 Debug 建置 0 警告／錯誤，DocGen 既有測試 22/22 通過。Warning 分為 TRACE_GAP 375、MISSING_SUBFUNCTION 237、INTERFACE_WITHOUT_ITEMS 13、PARITY_OPEN 3、SCHEMA_NOT_CHECKED 1；本輪未連 SQL，故沒有重新驗證資料庫 schema，正式產出未改。發現 BI 六個共用報表檢視有頁面但缺獨立介面項目，列 WU-DOC-BI-SHARED-INTERFACES P3 為下一輪。第一期 §14 未新增測試。
