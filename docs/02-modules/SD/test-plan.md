@@ -35,7 +35,7 @@ WU-SD-003c5c order View/Create/Edit QA (2026-11-20T20:46:11+08:00): Traceability
 
 WU-SD-003c7 (2026-12-19): Reused SD-ORDER-QA-001 (1/1) and its light/dark screenshots to verify the saved Edit tax code, Chinese detail punctuation and previously corrected light success palette. First-phase §14 paused new tests; no existing assertion was removed or weakened. The MD tax display query has Debug build verification only; a real SQL company/soft-delete regression belongs to the second phase.
 
-| ID | Category | Scenario | Level | Requirement | Result |
+| Test Case ID | Category | Scenario | Level | Related REQ_F | Result |
 |---|---|---|---|---|---|
 | SD-ORDER-QA-001 | Normal / data consistency | Create draft (100 × 12.5, 5%) then Edit (120) against a stateful server: list row, detail header, detail line and Edit form all show the stored values (1,312.50 → 1,575.00, quantity, unit price, remark, version 1 → 2); exactly one POST and one PUT v1; en / zh-Hans light/dark success and normal screens captured without raw keys. | E | REQ_F4112.2.1, REQ_F4112.2.2, REQ_F4112.2.3 | Pass |
 
@@ -102,22 +102,22 @@ Checkpoint 2026-11-19T11:31:31+08:00: Edit E2E 9/9 passed, including timed-out P
 
 Checkpoint 2026-11-19T11:32:42+08:00: Frontend full 922/922 passed. Edit E2E remains 9/9. WU-SD-003c4 stays IN_PROGRESS because real SQL/authorised HTTP and complete browser/full-suite regression have not passed this round.
 
-| ID | Class | Scenario and required assertion | Level | Result |
-|---|---|---|---|---|
-| SD-ORDER-EDIT-001 | Normal | Load a saved manual Draft/Rejected with version and exact decimal strings; preserve number and line identities. Rejected revision becomes Draft after one PUT and saved GET. | U,I,E | U passed; E Rejected → Draft passed; real SQL/HTTP recheck pending |
-| SD-ORDER-EDIT-002 | Boundary | Empty customer/date/currency/line, invalid leap day, 501-character remark, 0 or >1000 lines, duplicate line number, invalid six/four-place decimals prevent PUT with field reason. | U,E | Shared form U passed; E empty date/currency, incomplete added line, 501-character remark, seven-place quantity and 1000-line cap/no PUT passed; malformed saved leap day and duplicate line number hide the edit form. Empty customer and zero-line draft cannot be produced through the current picker/one-line-minimum UI and remain unit/API concerns. |
-| SD-ORDER-EDIT-003 | Boundary | GET decimal values near DECIMAL(19,6) limit retain text before JSON parsing; PUT emits unchanged numeric tokens without JS Number conversion. | U,E | U passed; E six-place quantity/price and near-limit 9999999999999.999999 GET/PUT/receipt passed |
-| SD-ORDER-EDIT-004 | Conflict | Stale version 409 leaves typed values visible, shows warning and disables repeat PUT until an explicit refresh; fresh GET replaces the baseline only after user action. | I,E | E passed; I prior server coverage, recheck pending |
-| SD-ORDER-EDIT-005 | Duplicate / deleted | A soft-deleted order or lost EDIT scope returns 404 without disclosing saved content or changing another order. No code uniqueness rule applies to editing an existing numbered order. | I,E | I prior server coverage; E hidden 404 and no PUT passed; SQL recheck pending |
-| SD-ORDER-EDIT-006 | Partial result | One atomic order PUT cannot partially succeed, skip rows or return a batch count. A zero-change/mismatched saved receipt must not show success. | I,E | E no-change and mismatched saved receipt passed |
-| SD-ORDER-EDIT-007 | Permission | Anonymous 401; no EDIT 403 and no Edit link/deep link; GET additionally requires VIEW, and current-company/action-scope exclusion returns 404. | I,E | E deep link without EDIT, EDIT-only without VIEW (route forbidden before GET), hidden 404, list link/status/VIEW-only, company switch and action-scope PUT 404 with no repeat write passed. Authorised HTTP class 5/5 passed in prior checkpoint. |
-| SD-ORDER-EDIT-008 | State | Pending, Approved, Cancelled, converted or delivered order shows a specific noneditable reason and sends no PUT; server remains authoritative if state changes after GET. | U,I,E | U passed; E all five states have no form or PUT; post-GET Pending 422 preserves input, names state, disables another PUT and refreshes into blocked view (17/17 Edit suite); real SQL recheck pending |
-| SD-ORDER-EDIT-009 | Related | Disabled/deleted customer, item, currency or tax rate and changed business date are rechecked by server; rejection names field/reference and saves nothing. | I,E | E inactive customer (field detail and real `MD.CUSTOMER.NOT_APPROVED` shape without details, zh-Hant/zh-Hans/en light/dark), item/tax/currency and changed business date 422 field reasons passed; U snapshot builder stops after a rejected customer before currency/item/tax lookups; real SQL recheck pending |
-| SD-ORDER-EDIT-010 | Error | 400 field validation, 409 conflict and 422 business refusal have localised messages and no success; 500 includes traceId and treats outcome as uncertain. | E,U | 400/409/422/500 and approved-status block passed in zh-Hant, zh-Hans and en, light and dark; field details re-translate on language switch and use a locale-appropriate colon; U zero-line Edit rejected before scope/DB access |
-| SD-ORDER-EDIT-011 | Timeout / network | GET timeout/network offers retry without PUT; PUT timeout/network preserves input and blocks another PUT until saved status is checked. | E | GET timeout/network retry, PUT timeout/network retained input and no repeat PUT, 500 uncertain path passed |
-| SD-ORDER-EDIT-012 | Success | After 200, fresh saved GET confirms same ID, number, version progression, edited customer/date/currency/line identity and text before success; server data and visible result agree. | E | Fresh GET success path passed for remark/date/currency/quantity/price/four-place discount and selected customer/item/tax IDs; mismatch rejects success |
-| SD-ORDER-EDIT-013 | File | No upload/import/export in Edit; empty, malformed, oversized, over-row and bad-encoding file cases do not apply. | — | N/A |
-| SD-ORDER-EDIT-014 | Visual | Capture zh-Hant normal, validation, 409, 422, 500, timeout, no permission, blocked status and success in light/dark; capture normal en/zh-Hans and inspect every screenshot. | E | 66 distinct screenshots captured and individually reviewed, including empty currency and incomplete added line in light/dark; changed commercial receipt screens regenerated and reviewed. Remaining three-language error states pending. |
+| Test Case ID | Class | Scenario and required assertion | Level | Result | Related REQ_F |
+|---|---|---|---|---|---|
+| SD-ORDER-EDIT-001 | Normal | Load a saved manual Draft/Rejected with version and exact decimal strings; preserve number and line identities. Rejected revision becomes Draft after one PUT and saved GET. | U,I,E | U passed; E Rejected → Draft passed; real SQL/HTTP recheck pending | REQ_F4112.2.3 |
+| SD-ORDER-EDIT-002 | Boundary | Empty customer/date/currency/line, invalid leap day, 501-character remark, 0 or >1000 lines, duplicate line number, invalid six/four-place decimals prevent PUT with field reason. | U,E | Shared form U passed; E empty date/currency, incomplete added line, 501-character remark, seven-place quantity and 1000-line cap/no PUT passed; malformed saved leap day and duplicate line number hide the edit form. Empty customer and zero-line draft cannot be produced through the current picker/one-line-minimum UI and remain unit/API concerns. | REQ_F4112.2.3 |
+| SD-ORDER-EDIT-003 | Boundary | GET decimal values near DECIMAL(19,6) limit retain text before JSON parsing; PUT emits unchanged numeric tokens without JS Number conversion. | U,E | U passed; E six-place quantity/price and near-limit 9999999999999.999999 GET/PUT/receipt passed | REQ_F4112.2.3 |
+| SD-ORDER-EDIT-004 | Conflict | Stale version 409 leaves typed values visible, shows warning and disables repeat PUT until an explicit refresh; fresh GET replaces the baseline only after user action. | I,E | E passed; I prior server coverage, recheck pending | REQ_F4112.2.3 |
+| SD-ORDER-EDIT-005 | Duplicate / deleted | A soft-deleted order or lost EDIT scope returns 404 without disclosing saved content or changing another order. No code uniqueness rule applies to editing an existing numbered order. | I,E | I prior server coverage; E hidden 404 and no PUT passed; SQL recheck pending | REQ_F4112.2.3 |
+| SD-ORDER-EDIT-006 | Partial result | One atomic order PUT cannot partially succeed, skip rows or return a batch count. A zero-change/mismatched saved receipt must not show success. | I,E | E no-change and mismatched saved receipt passed | REQ_F4112.2.3 |
+| SD-ORDER-EDIT-007 | Permission | Anonymous 401; no EDIT 403 and no Edit link/deep link; GET additionally requires VIEW, and current-company/action-scope exclusion returns 404. | I,E | E deep link without EDIT, EDIT-only without VIEW (route forbidden before GET), hidden 404, list link/status/VIEW-only, company switch and action-scope PUT 404 with no repeat write passed. Authorised HTTP class 5/5 passed in prior checkpoint. | REQ_F4112.2.3 |
+| SD-ORDER-EDIT-008 | State | Pending, Approved, Cancelled, converted or delivered order shows a specific noneditable reason and sends no PUT; server remains authoritative if state changes after GET. | U,I,E | U passed; E all five states have no form or PUT; post-GET Pending 422 preserves input, names state, disables another PUT and refreshes into blocked view (17/17 Edit suite); real SQL recheck pending | REQ_F4112.2.3 |
+| SD-ORDER-EDIT-009 | Related | Disabled/deleted customer, item, currency or tax rate and changed business date are rechecked by server; rejection names field/reference and saves nothing. | I,E | E inactive customer (field detail and real `MD.CUSTOMER.NOT_APPROVED` shape without details, zh-Hant/zh-Hans/en light/dark), item/tax/currency and changed business date 422 field reasons passed; U snapshot builder stops after a rejected customer before currency/item/tax lookups; real SQL recheck pending | REQ_F4112.2.3 |
+| SD-ORDER-EDIT-010 | Error | 400 field validation, 409 conflict and 422 business refusal have localised messages and no success; 500 includes traceId and treats outcome as uncertain. | E,U | 400/409/422/500 and approved-status block passed in zh-Hant, zh-Hans and en, light and dark; field details re-translate on language switch and use a locale-appropriate colon; U zero-line Edit rejected before scope/DB access | REQ_F4112.2.3 |
+| SD-ORDER-EDIT-011 | Timeout / network | GET timeout/network offers retry without PUT; PUT timeout/network preserves input and blocks another PUT until saved status is checked. | E | GET timeout/network retry, PUT timeout/network retained input and no repeat PUT, 500 uncertain path passed | REQ_F4112.2.3 |
+| SD-ORDER-EDIT-012 | Success | After 200, fresh saved GET confirms same ID, number, version progression, edited customer/date/currency/line identity and text before success; server data and visible result agree. | E | Fresh GET success path passed for remark/date/currency/quantity/price/four-place discount and selected customer/item/tax IDs; mismatch rejects success | REQ_F4112.2.3 |
+| SD-ORDER-EDIT-013 | File | No upload/import/export in Edit; empty, malformed, oversized, over-row and bad-encoding file cases do not apply. | — | N/A | REQ_F4112.2.3 |
+| SD-ORDER-EDIT-014 | Visual | Capture zh-Hant normal, validation, 409, 422, 500, timeout, no permission, blocked status and success in light/dark; capture normal en/zh-Hans and inspect every screenshot. | E | 66 distinct screenshots captured and individually reviewed, including empty currency and incomplete added line in light/dark; changed commercial receipt screens regenerated and reviewed. Remaining three-language error states pending. | REQ_F4112.2.3 |
 
 WU-SD-003c3 completed 2026-11-19T07:09:18+08:00: REQ_F4112.2.2 / REQ_IO_A2.5.1–16 trace to SD-ORDER-UI-008–016. The final Create spec passes 24/24; it covers 1000 rendered browser lines with a disabled add button and no invalid POST, current-company MD selection after a company switch, hidden/invalidated quotation 404, status-changed and expired quotation 422 with specific translated reasons, and the three-language 400/409/422/500 error matrix in light/dark. Saved manual identity and quotation source must match the CREATE-scoped receipt before success. The last full simulated E2E run passed 570 with 27 skipped; the two later language tests passed 2/2 and the full Create spec passed 24/24. Frontend 917/917, Release backend 3632/3632 and zero build warnings/errors. No upload or batch partial-result path exists. UX screenshots are under `tests/qa/SD/screenshots/2.5-*` and were individually inspected.
 
@@ -173,7 +173,7 @@ Traceability: REQ_F4112.2.2 → REQ_IO_A2.5.1–16 → SD-ORDER-UI-008–016. U 
 
 Traceability: REQ_F4112.2.1 → REQ_IO_A2.4.1–7 → SD-ORDER-UI-001–009, SD-ORDER-036–037 and SD-ORDER-VIEW-HIST-001–009. Credit projection is owned by WU-SD-006a–006c after a saved decision contract exists.
 
-| ID | Class | Scenario and applicability | Level | Requirement | Result |
+| Test Case ID | Class | Scenario and applicability | Level | Related REQ_F | Result |
 |---|---|---|---|---|---|
 | SD-ORDER-UI-001 | Normal / boundary | Client sends trimmed keyword, inclusive dates, named status, page/pageSize and sort; detail is a GET without mutation. | U | REQ_F4112.2.1 | 2/2 pass |
 | SD-ORDER-UI-002 | Normal / status | List and saved line detail reflect API values; all labels render in three languages and both themes. | E | REQ_F4112.2.1 | Pass |
@@ -230,7 +230,7 @@ TDD: focused tests first failed because the model did not exist, then passed 6/6
 
 Traceability: REQ_F4112.1.1 → REQ_IO_A2.1.1–5 → SD-QUOTE-UI-009–012. These are simulated GET-only Playwright checks. No SQL or write acceptance is claimed.
 
-| ID | Category | Scenario and expected result | Layer | REQ_F |
+| Test Case ID | Category | Scenario and expected result | Layer | Related REQ_F |
 |---|---|---|---|---|
 | SD-QUOTE-UI-009 | Permission, company, conflict | Switch company while an old-company GET is pending; old rows and detail disappear, the new company shows its own empty result, and a late old response cannot restore rows. | E | REQ_F4112.1.1 |
 | SD-QUOTE-UI-010 | Normal, boundary | A URL with page 3, pageSize 50 and Approved status sends those values to GET and shows page 3 selected. | E | REQ_F4112.1.1 |
@@ -272,7 +272,7 @@ WU-SD-002a submit checkpoint (2026-10-29T05:50:51+08:00): the new service test w
 
 WU-SD-002a submit scenarios (2026-10-29T05:46:06+08:00), REQ_F4112.1.3 / BR-SD-011,014:
 
-| ID | Category | Scenario and expected result | Layer | REQ_F |
+| Test Case ID | Category | Scenario and expected result | Layer | Related REQ_F |
 |---|---|---|---|---|
 | SD-QUOTE-021 | Normal | Draft submits through SYS in the same transaction; Pending saves instance and time, zero-step returns Approved with approval time; prior rounds remain in SYS. | I | REQ_F4112.1.3 |
 | SD-QUOTE-022 | Boundary | Expiry today is accepted; the previous day is rejected; an empty saved line set is rejected before SYS. | I | REQ_F4112.1.3 |
@@ -544,7 +544,7 @@ Not applicable: duplicate codes (no code input), file import, batch partial succ
 
 `SalesDeliveryAuthorizedHttpTests` (real API, SYS login/roles/data scope, MD UOM/item/warehouse services, real SQL). Before the controller existed all 4 failed (404 routes); after implementation 4/4 pass.
 
-| ID | Category | Assertion | Layer | REQ_F | Result |
+| Test Case ID | Category | Assertion | Layer | Related REQ_F | Result |
 |---|---|---|---|---|---|
 | SD-DEL-HTTP-001 | Permission/doc | Anonymous GET list/detail, POST, PUT, DELETE → 401; OpenAPI has `get`/`post` on the collection (POST documents 422) and `get`/`put`/`delete` on `{id}` (PUT documents 409). | I | REQ_F4112.3.1, REQ_F4112.3.2, REQ_F4112.3.3, REQ_F4112.3.6 | pass |
 | SD-DEL-HTTP-002 | Normal/permission/conflict | Writer with CREATE/EDIT/DELETE only: POST 201 + Location, number DH001, order number, customer, order-line number, item code, exact quantity; GET with that writer 403. Viewer: list filtered by orderId+status+keyword+sort → 1 row with lineCount/totalQuantity; status=Posted → 0; bad sort / from>to → 400; POST/PUT/DELETE → 403 `COMMON.PERMISSION.DENIED`. PUT version 1 → 200 version 2 with 2 lines (0.000001 exact); repeat → 409; DELETE version 1 → 409, version 2 → 204, again → 404; detail and list then 404/0; SQL row is soft-deleted with the edited date and lines. | I | REQ_F4112.3.1, REQ_F4112.3.2, REQ_F4112.3.3, REQ_F4112.3.6 | pass |
@@ -944,7 +944,7 @@ WU-SD-002a VOID/detail checkpoint (2026-10-29T10:53:26+08:00): focused real SQL 
 
 Traceability: REQ_F4112.1.1/3 → REQ_IO_A2.1.1–8 → SD-QUOTE-UI-001–008. `E` means simulated Playwright GET responses; no real SQL or mutation is claimed. Existing SD-QUOTE-001–020 still govern the later write-capable page.
 
-| ID | Category | Scenario and expected result | Layer | REQ_F |
+| Test Case ID | Category | Scenario and expected result | Layer | Related REQ_F |
 |---|---|---|---|---|
 | SD-QUOTE-UI-001 | Normal, state, related | List and detail show persisted summary, lines, status, separate derived expiry and translated approval rounds/steps in three languages and light/dark; GET requests make no data change. | E | REQ_F4112.1.1, REQ_F4112.1.3 |
 | SD-QUOTE-UI-002 | Boundary, validation, empty | Invalid or reversed date range sends no GET; saved URL filters reach GET; unfiltered empty and filtered no-results have distinct text. Maximum keyword is 100 characters. | E | REQ_F4112.1.1 |
@@ -959,7 +959,7 @@ Traceability: REQ_F4112.1.1/3 → REQ_IO_A2.1.1–8 → SD-QUOTE-UI-001–008. `
 
 Traceability: REQ_F4112.1.2 → Sales Quotation Create Interface 2.2 → SD-QUOTE-UI-014–023. Mocked E2E responses verify displayed results against the simulated API store; the existing real SQL tests remain the persistence authority. No edit, approval, batch, or file operation is in this slice.
 
-| ID | Category | Scenario and expected result | Layer | REQ_F |
+| Test Case ID | Category | Scenario and expected result | Layer | Related REQ_F |
 |---|---|---|---|---|
 | SD-QUOTE-UI-014 | Normal | User selects a current-company customer and item, enters one or more lines, saves once, and sees the server-issued number; POST contains all fields and exact decimal digits. | U,E | REQ_F4112.1.2 |
 | SD-QUOTE-UI-015 | Boundary | Missing references, empty lines, over 1000 lines, duplicate/invalid line numbers, impossible or reversed dates, 500-character remark, currency and six/four-place decimal bounds show translated field errors and send no POST. | U,E | REQ_F4112.1.2 |
@@ -978,7 +978,7 @@ Traceability: REQ_F4112.1.2 → Sales Quotation Create Interface 2.2 → SD-QUOT
 
 Trace: REQ_F4112.1.2 → REQ_IO_A2.3.1–15 → SD-QUOTE-EDIT-001–013. Browser routes use simulated HTTP; the earlier WU-SD-002a real SQL/HTTP tests remain the server persistence evidence.
 
-| ID | Category | Scenario and expected result | Layer | REQ_F |
+| Test Case ID | Category | Scenario and expected result | Layer | Related REQ_F |
 |---|---|---|---|---|
 | SD-QUOTE-EDIT-001 | Normal, boundary | PUT carries saved positive version and full validated draft, with six-place decimal JSON numbers unchanged. | U | REQ_F4112.1.2 |
 | SD-QUOTE-EDIT-002 | Normal | A Draft loads its saved customer, line and version; one PUT changes the persisted remark and a follow-up GET returns the new version before success appears. | E | REQ_F4112.1.2 |
@@ -1004,21 +1004,21 @@ TDD: the versioned transport test first failed because `replace` did not exist, 
 
 ### WU-SD-005a1 — read-only dated price quote (offline slice)
 
-| ID | 類別 | 情境與預期 | 層級 | 需求 | 結果 |
+| Test Case ID | 類別 | 情境與預期 | 層級 | Related REQ_F | 結果 |
 |---|---|---|---|---|---|
-| SD-PRICE-U15 | 正常 | 客戶規則勝出，唯讀回應含查詢業務日、規則 ID／版本、單價、折扣上限及有效截止日；不修改輸入。 | U | REQ_F4112.4.1、BR-SD-027 | PASS（U） |
-| SD-PRICE-U16 | 邊界／狀態 | 有效截止日當天仍可報價；隔日或停用／軟刪除規則回 `RULE_NOT_FOUND`，不返回過期價格。 | U | REQ_F4112.4.1、BR-SD-027 | PASS（U） |
-| SD-PRICE-U17 | 重複與衝突 | 決定層多規則時回 `DUPLICATE_ACTIVE_RULE`、排序衝突 ID，絕不任選價格。 | U | REQ_F4112.4.1、BR-SD-027 | PASS（U） |
-| SD-PRICE-U18 | 錯誤／權限／關聯 | 無效查詢欄位先回 400；跨公司、其他客戶、幣別及物料的規則不可出現在報價。此純函式無登入、HTTP 或持久化，受權 401／403／404、500／逾時、並行寫入留待 005a 真實 SQL／HTTP。 | U,I | REQ_F4112.4.1、BR-SD-026～027 | PASS（U），I 待驗 |
+| SD-PRICE-U15 | 正常 | 客戶規則勝出，唯讀回應含查詢業務日、規則 ID／版本、單價、折扣上限及有效截止日；不修改輸入。（追溯：BR-SD-027） | U | REQ_F4112.4.1 | PASS（U） |
+| SD-PRICE-U16 | 邊界／狀態 | 有效截止日當天仍可報價；隔日或停用／軟刪除規則回 `RULE_NOT_FOUND`，不返回過期價格。（追溯：BR-SD-027） | U | REQ_F4112.4.1 | PASS（U） |
+| SD-PRICE-U17 | 重複與衝突 | 決定層多規則時回 `DUPLICATE_ACTIVE_RULE`、排序衝突 ID，絕不任選價格。（追溯：BR-SD-027） | U | REQ_F4112.4.1 | PASS（U） |
+| SD-PRICE-U18 | 錯誤／權限／關聯 | 無效查詢欄位先回 400；跨公司、其他客戶、幣別及物料的規則不可出現在報價。此純函式無登入、HTTP 或持久化，受權 401／403／404、500／逾時、並行寫入留待 005a 真實 SQL／HTTP。（追溯：BR-SD-026～027） | U,I | REQ_F4112.4.1 | PASS（U），I 待驗 |
 
 部分結果／檔案不適用：單次唯讀報價沒有批次或上傳；0 筆匹配以 `RULE_NOT_FOUND` 表示。草稿／審批中／已核准文件狀態不參與報價選擇，保存重驗與不可變快照留待 005a。前端三語提示及畫面／資料雙斷言留待 005b。
 
 ### WU-SD-005a2 — quoted rule hint shape (offline slice)
 
-| ID | 類別 | 情境與預期 | 層級 | 需求 | 結果 |
+| Test Case ID | 類別 | 情境與預期 | 層級 | Related REQ_F | 結果 |
 |---|---|---|---|---|---|
-| SD-PRICE-U19 | 正常／邊界 | 無提示可進入手動定價；正數 ID／版本成對可用；0 與負數任一成員均按 `pricingRuleId`／`pricingRuleVersion` 回欄位 400。 | U | REQ_F4112.4.1、BR-SD-028 | PASS（U；正常／成對值由 U11／U12） |
-| SD-PRICE-U20 | 重複與衝突／權限／錯誤 | 無效成對提示在重複規則 409、過時報價 409 或缺覆核權限 403 前拒絕；兩欄同時無效均有欄位錯誤。有效但過時提示仍為 409。 | U | REQ_F4112.4.1、BR-SD-028～030 | PASS（U；有效過時由 U14） |
+| SD-PRICE-U19 | 正常／邊界 | 無提示可進入手動定價；正數 ID／版本成對可用；0 與負數任一成員均按 `pricingRuleId`／`pricingRuleVersion` 回欄位 400。（追溯：BR-SD-028） | U | REQ_F4112.4.1 | PASS（U；正常／成對值由 U11／U12） |
+| SD-PRICE-U20 | 重複與衝突／權限／錯誤 | 無效成對提示在重複規則 409、過時報價 409 或缺覆核權限 403 前拒絕；兩欄同時無效均有欄位錯誤。有效但過時提示仍為 409。（追溯：BR-SD-028～030） | U | REQ_F4112.4.1 | PASS（U；有效過時由 U14） |
 
 狀態／關聯：純函式只處理已選規則快照及提示形狀；停用／刪除規則選擇已由 U04 測，保存文件狀態與 MD 引用由 005a 的 SQL／HTTP 驗。部分結果不適用：單行原子決策，無批次或 0 筆寫入。檔案不適用：沒有匯入或上傳。HTTP 400／409／422／500／逾時、多語提示、跨公司及資料範圍由 005a／005b 的 I／E 情境驗，本切片不宣稱受權或持久化。
 
@@ -1026,10 +1026,10 @@ TDD: the versioned transport test first failed because `replace` did not exist, 
 
 ### WU-SD-005a3 — save-context pricing decision (offline slice)
 
-| ID | 類別 | 情境與預期 | 層級 | 需求／規則 | 結果 |
+| Test Case ID | 類別 | 情境與預期 | 層級 | Related REQ_F | 結果 |
 |---|---|---|---|---|---|
-| SD-PRICE-U21 | 正常／日期邊界／狀態／關聯 | 同一業務日有效的規則可存檔；隔日已到期的同 ID／版本提示回 409 `STALE_QUOTE`，不得沿用舊報價。 | U | REQ_F4112.4.1、BR-SD-027～030 | PASS（U） |
-| SD-PRICE-U22 | 公司／客戶／幣別範圍／權限 | 另一客戶或幣別的規則提示回 409；沒有提示時只在具覆核授權且有理由時形成無規則的手動定價快照。公司與物料隔離沿用 U02、U18。 | U | REQ_F4112.4.1、BR-SD-026～030 | PASS（U） |
+| SD-PRICE-U21 | 正常／日期邊界／狀態／關聯 | 同一業務日有效的規則可存檔；隔日已到期的同 ID／版本提示回 409 `STALE_QUOTE`，不得沿用舊報價。（追溯：BR-SD-027～030） | U | REQ_F4112.4.1 | PASS（U） |
+| SD-PRICE-U22 | 公司／客戶／幣別範圍／權限 | 另一客戶或幣別的規則提示回 409；沒有提示時只在具覆核授權且有理由時形成無規則的手動定價快照。公司與物料隔離沿用 U02、U18。（追溯：BR-SD-026～030） | U | REQ_F4112.4.1 | PASS（U） |
 
 ### WU-SD-005a4 — 存檔欄位驗證順序（離線）
 
@@ -1138,22 +1138,22 @@ WU-SD-003b1 evidence (2026-11-20T20:59:51+08:00, ADR-142): `tests/backend.integr
 
 ### WU-SD-003b2 order submit/cancel HTTP (2026-11-20T22:26:11+08:00, ADR-143)
 
-| ID | Category | Scenario | Level | Related |
+| Test Case ID | Category | Scenario | Level | Related REQ_F |
 |---|---|---|---|---|
 | SD-ORDER-HTTP-001 | Permission/error | Anonymous submit/cancel return 401; OpenAPI documents 200/403/404/409/422 for both routes. | I | REQ_F4112.2.4, REQ_F4112.2.6 |
-| SD-ORDER-HTTP-002 | Normal/permission/conflict/state/error | Submit without SUBMIT 403; missing, Self-scope hidden and other-company IDs 404; stale version 409; over limit by 0.0001 → 422 LIMIT_EXCEEDED with excess/currency/traceId and the order stays Draft v1 with no SYS round; no flow → 200 Approved with credit figures (limit 1000, candidate 400, headroom 600, limit version 3); resubmit 422 INVALID_STATUS; with a one-step flow → 200 Pending and the Approved 400 counted as commitment (headroom 0, exact boundary). | I | REQ_F4112.2.4, BR-SD-016, BR-SD-018 |
-| SD-ORDER-HTTP-003 | Normal/permission/state/relation/conflict | Cancel without CANCEL 403; Self-scope hidden 404; Draft and Pending 422 INVALID_STATUS; Pending or Posted delivery 422 HAS_DELIVERY; Draft, Rejected and soft-deleted deliveries do not block; stale 409; success 200 Cancelled v2 with lines and unchanged number; second cancel 422. Database confirms only the cancellable order changed. | I | REQ_F4112.2.6, BR-SD-016, BR-SD-019 |
-| SD-ORDER-HTTP-004 | Relation | An Approved 700 makes a 400 submit exceed the 1000 limit by 100; after cancelling it the same submit passes with zero other commitments. | I | BR-SD-018, BR-SD-019 |
+| SD-ORDER-HTTP-002 | Normal/permission/conflict/state/error | Submit without SUBMIT 403; missing, Self-scope hidden and other-company IDs 404; stale version 409; over limit by 0.0001 → 422 LIMIT_EXCEEDED with excess/currency/traceId and the order stays Draft v1 with no SYS round; no flow → 200 Approved with credit figures (limit 1000, candidate 400, headroom 600, limit version 3); resubmit 422 INVALID_STATUS; with a one-step flow → 200 Pending and the Approved 400 counted as commitment (headroom 0, exact boundary). Trace: BR-SD-016, BR-SD-018. | I | REQ_F4112.2.4 |
+| SD-ORDER-HTTP-003 | Normal/permission/state/relation/conflict | Cancel without CANCEL 403; Self-scope hidden 404; Draft and Pending 422 INVALID_STATUS; Pending or Posted delivery 422 HAS_DELIVERY; Draft, Rejected and soft-deleted deliveries do not block; stale 409; success 200 Cancelled v2 with lines and unchanged number; second cancel 422. Database confirms only the cancellable order changed. Trace: BR-SD-016, BR-SD-019. | I | REQ_F4112.2.6 |
+| SD-ORDER-HTTP-004 | Relation | An Approved 700 makes a 400 submit exceed the 1000 limit by 100; after cancelling it the same submit passes with zero other commitments. Trace: BR-SD-018, BR-SD-019. | I | REQ_F4112.2.4, REQ_F4112.2.6 |
 
 Not applicable: partial results (single-document commands), files, boundary dates (server evaluation date only). HTTP races (cancel vs. delivery submit, submit vs. SYS approve) are WU-SD-003b3. Evidence: tests written first; with the controller change stashed all 4 failed (404 routes / missing OpenAPI), with it 4/4 pass; Sales order/delivery integration classes 69/69, ArchitectureTests 2205/2205. Full backend run deferred: memory guard 1.79～1.96 GiB DEFER.
 
 ### WU-SD-003b3 order HTTP races and resubmission (planned before tests)
 
-| ID | Category | Scenario | Level | Related |
+| Test Case ID | Category | Scenario | Level | Related REQ_F |
 |---|---|---|---|---|
-| SD-ORDER-HTTP-005 | Conflict | Two concurrent `submit` calls with version 1 on the same Draft while a second connection holds the order row UPDLOCK: exactly one 200 Pending; the other 409 COMMON.CONCURRENCY.CONFLICT or 422 SAL.ORDER.INVALID_STATUS. Database: one SYS instance for the order, order Pending v2. | I | REQ_F4112.2.4, BR-SD-016 |
-| SD-ORDER-HTTP-006 | State/normal | One-step SYS flow via HTTP: submit → Pending; approver rejects (comment) → order Rejected, credit not reserved; submit on Rejected 422 INVALID_STATUS; PUT replacement with real MD references → Draft with new amounts; resubmit → Pending with a new SYS instance; concurrent approve and reject of that instance → exactly one 200, the loser 409/422 and the order follows the winner (Approved with approvedAt, or Rejected); when Approved, cancel → Cancelled. | I | REQ_F4112.2.3, REQ_F4112.2.4, REQ_F4112.2.5, REQ_F4112.2.6, BR-SD-016 |
-| SD-ORDER-HTTP-007 | Relation/conflict | Cancel of an Approved order and submit of its Draft delivery race while a second connection holds the order UPDLOCK: exactly one 200; loser is cancel 422 SAL.ORDER.HAS_DELIVERY or delivery 422 SAL.DELIVERY.ORDER_NOT_APPROVED. Database is consistent with the winner (Cancelled + Draft delivery, or Approved + Pending delivery); never Cancelled + Pending. | I | REQ_F4112.2.6, REQ_F4112.3.4, BR-SD-019, BR-SD-022 |
+| SD-ORDER-HTTP-005 | Conflict | Two concurrent `submit` calls with version 1 on the same Draft while a second connection holds the order row UPDLOCK: exactly one 200 Pending; the other 409 COMMON.CONCURRENCY.CONFLICT or 422 SAL.ORDER.INVALID_STATUS. Database: one SYS instance for the order, order Pending v2. Trace: BR-SD-016. | I | REQ_F4112.2.4 |
+| SD-ORDER-HTTP-006 | State/normal | One-step SYS flow via HTTP: submit → Pending; approver rejects (comment) → order Rejected, credit not reserved; submit on Rejected 422 INVALID_STATUS; PUT replacement with real MD references → Draft with new amounts; resubmit → Pending with a new SYS instance; concurrent approve and reject of that instance → exactly one 200, the loser 409/422 and the order follows the winner (Approved with approvedAt, or Rejected); when Approved, cancel → Cancelled. Trace: BR-SD-016. | I | REQ_F4112.2.3, REQ_F4112.2.4, REQ_F4112.2.5, REQ_F4112.2.6 |
+| SD-ORDER-HTTP-007 | Relation/conflict | Cancel of an Approved order and submit of its Draft delivery race while a second connection holds the order UPDLOCK: exactly one 200; loser is cancel 422 SAL.ORDER.HAS_DELIVERY or delivery 422 SAL.DELIVERY.ORDER_NOT_APPROVED. Database is consistent with the winner (Cancelled + Draft delivery, or Approved + Pending delivery); never Cancelled + Pending. Trace: BR-SD-019, BR-SD-022. | I | REQ_F4112.2.6, REQ_F4112.3.4 |
 
 Not applicable: permission/cross-company (SD-ORDER-HTTP-001–003), files, partial results (single-document commands), boundary amounts (SD-ORDER-HTTP-002/004). UI messages belong to WU-SD-006c.
 
@@ -1165,11 +1165,11 @@ The feature branch was merged with `main` after WU-SD-004b1. SD-DEL-TRACK-010 is
 
 ### WU-SD-004b2 movement-ID storage and SYS approval HTTP (2026-11-21, ADR-146)
 
-| ID | Category | Scenario | Level | Related |
+| Test Case ID | Category | Scenario | Level | Related REQ_F |
 |---|---|---|---|---|
-| SD-DEL-020 (movement part) | Traceability | Real INV zero-step posting of a two-line delivery stores each line's Out movement ID by line number; the refused delivery's lines stay null. | I | REQ_F4112.3.6, BR-SD-025 |
-| SD-DEL-MODEL-002 | Data | `inv_movement_id` nullable, positive CHECK, filtered unique `(company_id, inv_movement_id)`, no FK to INV. | U | REQ_DS43.171 |
-| SD-DEL-HTTP-006 | Error/normal/duplicate/conflict | One-step SYS flow over the real API: approve with stock 2 < 3 → 422 `INV.STOCK.INSUFFICIENT`, delivery Pending v2, `postedAt` and `invMovementId` null, no movement; after a receipt the same round approves → Posted with `postedAt` and the stored movement ID; a repeated approve is 409/422 with no new movement; concurrent approve and withdraw of another Pending delivery → exactly one 200, the loser 409/422, and the delivery is either Posted with its movement or Draft v3 with none. | I | REQ_F4112.3.4, REQ_F4112.3.5, REQ_F4112.3.6, BR-SD-024 |
+| SD-DEL-020 (movement part) | Traceability | Real INV zero-step posting of a two-line delivery stores each line's Out movement ID by line number; the refused delivery's lines stay null. Trace: BR-SD-025. | I | REQ_F4112.3.6 |
+| SD-DEL-MODEL-002 | Data | `inv_movement_id` nullable, positive CHECK, filtered unique `(company_id, inv_movement_id)`, no FK to INV. Trace: REQ_DS43.171. | U | REQ_F4112.3.4 |
+| SD-DEL-HTTP-006 | Error/normal/duplicate/conflict | One-step SYS flow over the real API: approve with stock 2 < 3 → 422 `INV.STOCK.INSUFFICIENT`, delivery Pending v2, `postedAt` and `invMovementId` null, no movement; after a receipt the same round approves → Posted with `postedAt` and the stored movement ID; a repeated approve is 409/422 with no new movement; concurrent approve and withdraw of another Pending delivery → exactly one 200, the loser 409/422, and the delivery is either Posted with its movement or Draft v3 with none. Trace: BR-SD-024. | I | REQ_F4112.3.4, REQ_F4112.3.5, REQ_F4112.3.6 |
 
 Not applicable: files, partial results (single-document transactions), permissions (unchanged from SD-DEL-HTTP-001～005). Evidence: `SalesDeliveryCreateTransactionTests.RealInventoryPostsTheOutbound…` and `SalesDeliveryAuthorizedHttpTests.SysApprovalEndpointPostsThroughInventory…` both red with the movement assignment disabled (collection differs / null `invMovementId`) and green with it; the HTTP race passed in four consecutive runs; `SalesDeliveryPersistenceModelTests` 2/2.
 
@@ -1546,24 +1546,24 @@ Requirements: REQ_F4112.6.1 v1.1; BR-SD-034, BR-SD-036; REQ_DS43.205. I = real S
 
 ## WU-SD-006b3 — read-only credit check (2026-11-22, ADR-170)
 
-| ID | Category | Scenario and expected result | Layer | Result |
-|---|---|---|---|---|
-| SD-CREDIT-U16 | Boundary | Candidate order ID 0 is a customer-level check: every commitment counts (150), candidate 0, headroom 550; ID −1 still throws. | U | PASS |
-| SD-CREDIT-CHECK-HTTP-001 | Permission + doc | Anonymous → 401; OpenAPI documents the GET with 200/400/403/404/409/422. | I | PASS |
-| SD-CREDIT-CHECK-HTTP-002 | Normal + no write | Limit 1000, other Approved 300: customer level, Draft 500 (within) and Draft 800 (over, `LIMIT_EXCEEDED`, excess) return the figures with `requiresRecheck=true`; an Approved order as candidate is counted once; orders, versions and audit rows are unchanged. | I | PASS |
-| SD-CREDIT-CHECK-HTTP-003 | Error + rollback | No limit → 422 `LIMIT_NOT_SET` and no `ar_credit_key` row survives; unapproved customer → 422 `CUSTOMER_INACTIVE`; unknown customer → 404 `MD.CUSTOMER.NOT_FOUND`. | I | PASS |
-| SD-CREDIT-CHECK-HTTP-004 | Permission + scope + related record | SUBMIT holder sees its order but gets 403 at customer level; Self-scope EDIT / CREDIT.VIEW on another owner's order → 404; ORDER.VIEW only → 403; other company's customer/order and another customer's order → 404; non-positive IDs → 400. | I | PASS |
+| Test Case ID | Category | Scenario and expected result | Layer | Result | Related REQ_F |
+|---|---|---|---|---|---|
+| SD-CREDIT-U16 | Boundary | Candidate order ID 0 is a customer-level check: every commitment counts (150), candidate 0, headroom 550; ID −1 still throws. | U | PASS | REQ_F4112.6.1 |
+| SD-CREDIT-CHECK-HTTP-001 | Permission + doc | Anonymous → 401; OpenAPI documents the GET with 200/400/403/404/409/422. | I | PASS | REQ_F4112.6.1 |
+| SD-CREDIT-CHECK-HTTP-002 | Normal + no write | Limit 1000, other Approved 300: customer level, Draft 500 (within) and Draft 800 (over, `LIMIT_EXCEEDED`, excess) return the figures with `requiresRecheck=true`; an Approved order as candidate is counted once; orders, versions and audit rows are unchanged. | I | PASS | REQ_F4112.6.1 |
+| SD-CREDIT-CHECK-HTTP-003 | Error + rollback | No limit → 422 `LIMIT_NOT_SET` and no `ar_credit_key` row survives; unapproved customer → 422 `CUSTOMER_INACTIVE`; unknown customer → 404 `MD.CUSTOMER.NOT_FOUND`. | I | PASS | REQ_F4112.6.1 |
+| SD-CREDIT-CHECK-HTTP-004 | Permission + scope + related record | SUBMIT holder sees its order but gets 403 at customer level; Self-scope EDIT / CREDIT.VIEW on another owner's order → 404; ORDER.VIEW only → 403; other company's customer/order and another customer's order → 404; non-positive IDs → 400. | I | PASS | REQ_F4112.6.1 |
 
 Partial result, file, batch and UI categories do not apply (single read, no write). The 409 `FI.CREDIT.LOCK_TIMEOUT` lock wait relies on the FI lock contract covered by FI credit tests. UI is WU-SD-006c.
 | — | Not applicable | Files, batch and partial success (single-order command); UI (WU-SD-006c); SYS final-decision override (WU-SD-006b2); read-only check endpoint (WU-SD-006b3). | — | ADR-169 |
 
 ## WU-SD-006b2 SYS final-approval credit override (2026-11-23, ADR-171)
 
-| ID | Category | Scenario | Level | Status |
-|---|---|---|---|---|
-| SYS-APPROVAL-OVR-001 | Normal + state (HTTP) | Two-step flow: `overrideReason` on step 1 is not forwarded (no handler call); the final approve forwards the raw untrimmed text in `ApprovalCompleted.OverrideReason`; a rejection carrying `overrideReason` forwards null. | I | PASS |
-| SD-CREDIT-OVR-004 | Normal + duplicate + related | Submit with an override (excess 50, Submit row). Another order is approved later, so the excess at the final decision is 80. The approver's approve without a reason → 422 `LIMIT_EXCEEDED` excess 80, and the order stays Pending. Approve with a padded reason → order Approved v3 `approvedAt`=IClock, and a second row with stage `FinalApproval`: order version 2, same SYS round, trimmed reason, IClock time, limit/AR/other/candidate/excess 500/100/30/450/80. A replay is refused by SYS with `NOT_PENDING`, and no row is added. | I | PASS |
-| SD-CREDIT-OVR-005 | Permission + boundary + error + state | Within limit with a reason and only `SYS.APPROVAL.PROCESS` → Approved, with no row. Over limit (excess 25): no reason → 422. A reason without OVERRIDE → 403 `OVERRIDE_FORBIDDEN`. OVERRIDE with Self scope on another owner's order → 403. `"   "` → 400 `overrideReason`. 201 characters → 400 `overrideReason`. Inactive customer with a reason and the grant → 422 `CUSTOMER_INACTIVE`. Rejection with a reason → Rejected, with no row. The over-limit order stays Pending in SD and SYS, and the company has no override rows. | I | PASS |
+| Test Case ID | Category | Scenario | Level | Status | Related REQ_F |
+|---|---|---|---|---|---|
+| SYS-APPROVAL-OVR-001 | Normal + state (HTTP) | Two-step flow: `overrideReason` on step 1 is not forwarded (no handler call); the final approve forwards the raw untrimmed text in `ApprovalCompleted.OverrideReason`; a rejection carrying `overrideReason` forwards null. | I | PASS | REQ_F4112.6.1 |
+| SD-CREDIT-OVR-004 | Normal + duplicate + related | Submit with an override (excess 50, Submit row). Another order is approved later, so the excess at the final decision is 80. The approver's approve without a reason → 422 `LIMIT_EXCEEDED` excess 80, and the order stays Pending. Approve with a padded reason → order Approved v3 `approvedAt`=IClock, and a second row with stage `FinalApproval`: order version 2, same SYS round, trimmed reason, IClock time, limit/AR/other/candidate/excess 500/100/30/450/80. A replay is refused by SYS with `NOT_PENDING`, and no row is added. | I | PASS | REQ_F4112.6.1 |
+| SD-CREDIT-OVR-005 | Permission + boundary + error + state | Within limit with a reason and only `SYS.APPROVAL.PROCESS` → Approved, with no row. Over limit (excess 25): no reason → 422. A reason without OVERRIDE → 403 `OVERRIDE_FORBIDDEN`. OVERRIDE with Self scope on another owner's order → 403. `"   "` → 400 `overrideReason`. 201 characters → 400 `overrideReason`. Inactive customer with a reason and the grant → 422 `CUSTOMER_INACTIVE`. Rejection with a reason → Rejected, with no row. The over-limit order stays Pending in SD and SYS, and the company has no override rows. | I | PASS | REQ_F4112.6.1 |
 
 Not applicable:
 
@@ -1652,37 +1652,37 @@ Requirements: REQ_F4112.5.1 v1.1; BR-SD-037～042; REQ_DS43.206/207. I = real SQ
 
 ## WU-SD-007a2 Invoice ISSUE service (2026-11-23T09:46:03+08:00, ADR-177)
 
-| ID | Type | Scenario | Level | Covers |
-|---|---|---|---|---|
-| SD-INVOICE-U01 | Normal + boundary | Three one-third invoices of a USD/TWD line: 33.33/33.34/33.33 net, base 1033/1034/1033; sums equal saved net/tax/gross in both currencies. | U | SD-INVOICE-007 |
-| SD-INVOICE-U02 | Normal | Two portions of one order line in one invoice accumulate in line order; second takes remainder. | U | SD-INVOICE-002 |
-| SD-INVOICE-U03 | Boundary | 0.000001-unit portion of a TWD zero-tax line allocates 0; the completing portion takes all. | U | SD-INVOICE-005 |
-| SD-INVOICE-U04 | Boundary | decimal(19,4)/(19,6) maxima allocate without overflow or drift. | U | SD-INVOICE-005/007 |
-| SD-INVOICE-U05 | Validation (7 shapes) | Gross ≠ net + tax, base gross mismatch, negative tax, zero ordered, above ordered (with/without prior), prior above saved → SOURCE_INVALID with lineNo. | U | SD-INVOICE-016 |
-| SD-INVOICE-U06 | Validation | Portion whose order line was not loaded → SOURCE_INVALID. | U | BR-SD-039 |
-| SD-INVOICE-U07 | Validation (17 shapes) | Key null/blank/oversize/bad char, no date, null/empty/>1000 lines, null line, line no 0, source 0, quantity 0/negative/7 decimals/≥10^13, duplicate line no, duplicate delivery line → 400 by field. | U | SD-INVOICE-004/010 |
-| SD-INVOICE-U08 | Duplicate | Fingerprint ignores scale, request order and key; changes with date, quantity or line mapping. | U | SD-INVOICE-008 |
-| SD-INVOICE-ISSUE-001 | Normal + snapshot | Two Posted deliveries, two partial invoices: Issuing, number IA001/IA002, customer/currency/rate/tax snapshot, per-line amounts, header = line sum; final invoice reconciles every order line exactly. | I | SD-INVOICE-001/002/006/007 |
-| SD-INVOICE-ISSUE-002 | Boundary | 0.4 then 0.600001 → BALANCE_EXCEEDED (lineNo, remaining 0.6); exact 0.6 succeeds; zero balance fails; only two numbers used. | I | SD-INVOICE-005 |
-| SD-INVOICE-ISSUE-003 | State + permission + company | Draft/Pending/Rejected/deleted delivery → DELIVERY_NOT_POSTED (lineNo); two orders → SOURCE_MIXED; date before delivery → DATE_BEFORE_DELIVERY; foreign company / unknown / Self scope → 404; no ISSUE → 403; zero quantity → 400; no invoice or number left. | I | SD-INVOICE-013/014/015/016 |
-| SD-INVOICE-ISSUE-004 | Duplicate/conflict | Same key + same payload (1 vs 1.000000) replays same invoice, no hook, no number; changed quantity/date/line no → 409; out-of-scope user → 409; new key → new invoice. | I | SD-INVOICE-008/020 |
-| SD-INVOICE-ISSUE-005 | Concurrency | First issuer holds its transaction: same delivery line is blocked (lock timeout), another order in the same company issues; after commit the loser gets BALANCE_EXCEEDED; billed quantity = 1. | I | SD-INVOICE-009 |
-| SD-INVOICE-ISSUE-006 | Rollback + lock order | No caller transaction → InvalidOperationException; hook receives customer 21 before SD locks (another connection can still lock the order); hook failure leaves no invoice or number. | I | SD-INVOICE-011, BR-SD-041 |
+| Test Case ID | Type | Scenario | Level | Covers | Related REQ_F |
+|---|---|---|---|---|---|
+| SD-INVOICE-U01 | Normal + boundary | Three one-third invoices of a USD/TWD line: 33.33/33.34/33.33 net, base 1033/1034/1033; sums equal saved net/tax/gross in both currencies. | U | SD-INVOICE-007 | REQ_F4112.5.1 |
+| SD-INVOICE-U02 | Normal | Two portions of one order line in one invoice accumulate in line order; second takes remainder. | U | SD-INVOICE-002 | REQ_F4112.5.1 |
+| SD-INVOICE-U03 | Boundary | 0.000001-unit portion of a TWD zero-tax line allocates 0; the completing portion takes all. | U | SD-INVOICE-005 | REQ_F4112.5.1 |
+| SD-INVOICE-U04 | Boundary | decimal(19,4)/(19,6) maxima allocate without overflow or drift. | U | SD-INVOICE-005/007 | REQ_F4112.5.1 |
+| SD-INVOICE-U05 | Validation (7 shapes) | Gross ≠ net + tax, base gross mismatch, negative tax, zero ordered, above ordered (with/without prior), prior above saved → SOURCE_INVALID with lineNo. | U | SD-INVOICE-016 | REQ_F4112.5.1 |
+| SD-INVOICE-U06 | Validation | Portion whose order line was not loaded → SOURCE_INVALID. | U | BR-SD-039 | REQ_F4112.5.1 |
+| SD-INVOICE-U07 | Validation (17 shapes) | Key null/blank/oversize/bad char, no date, null/empty/>1000 lines, null line, line no 0, source 0, quantity 0/negative/7 decimals/≥10^13, duplicate line no, duplicate delivery line → 400 by field. | U | SD-INVOICE-004/010 | REQ_F4112.5.1 |
+| SD-INVOICE-U08 | Duplicate | Fingerprint ignores scale, request order and key; changes with date, quantity or line mapping. | U | SD-INVOICE-008 | REQ_F4112.5.1 |
+| SD-INVOICE-ISSUE-001 | Normal + snapshot | Two Posted deliveries, two partial invoices: Issuing, number IA001/IA002, customer/currency/rate/tax snapshot, per-line amounts, header = line sum; final invoice reconciles every order line exactly. | I | SD-INVOICE-001/002/006/007 | REQ_F4112.5.1 |
+| SD-INVOICE-ISSUE-002 | Boundary | 0.4 then 0.600001 → BALANCE_EXCEEDED (lineNo, remaining 0.6); exact 0.6 succeeds; zero balance fails; only two numbers used. | I | SD-INVOICE-005 | REQ_F4112.5.1 |
+| SD-INVOICE-ISSUE-003 | State + permission + company | Draft/Pending/Rejected/deleted delivery → DELIVERY_NOT_POSTED (lineNo); two orders → SOURCE_MIXED; date before delivery → DATE_BEFORE_DELIVERY; foreign company / unknown / Self scope → 404; no ISSUE → 403; zero quantity → 400; no invoice or number left. | I | SD-INVOICE-013/014/015/016 | REQ_F4112.5.1 |
+| SD-INVOICE-ISSUE-004 | Duplicate/conflict | Same key + same payload (1 vs 1.000000) replays same invoice, no hook, no number; changed quantity/date/line no → 409; out-of-scope user → 409; new key → new invoice. | I | SD-INVOICE-008/020 | REQ_F4112.5.1 |
+| SD-INVOICE-ISSUE-005 | Concurrency | First issuer holds its transaction: same delivery line is blocked (lock timeout), another order in the same company issues; after commit the loser gets BALANCE_EXCEEDED; billed quantity = 1. | I | SD-INVOICE-009 | REQ_F4112.5.1 |
+| SD-INVOICE-ISSUE-006 | Rollback + lock order | No caller transaction → InvalidOperationException; hook receives customer 21 before SD locks (another connection can still lock the order); hook failure leaves no invoice or number. | I | SD-INVOICE-011, BR-SD-041 | REQ_F4112.5.1 |
 
 ## WU-SD-007a3a Invoice ISSUE command with FI posting (2026-11-23, ADR-178)
 
 Category check (myerp-test-scenarios): normal 001; boundary 001 (full invoicing releases the commitment to exactly 0); duplicate/conflict 002, 005; partial result — not applicable (one invoice is all-or-nothing, proven by 003/004); permission/company/scope — same pre-FI path as SD-INVOICE-ISSUE-003, HTTP 401/403 in 007a3b; state — Issuing never committed (003/004/006), Posted immutability in SD-INVOICE-SCHEMA; relation — held FI credit lock 005; errors 400/409/422/500/timeout — U10, 002, 003, 004, 005; file — not applicable. UI wording of each error belongs to 007a3b/007b.
 
-| ID | Type | Scenario | Level | Covers |
-|---|---|---|---|---|
-| SD-INVOICE-U09 | Validation (12 shapes) | FI receipt accepted only when company, invoice, customer, version, fingerprint, currency, original gross, base currency, base gross match and FI source/receivable/journal IDs are positive. | U | BR-SD-041, BR-FI-010 |
-| SD-INVOICE-U10 | Error mapping | Rejected 404/409/422 keep FI's code (422 with `journalLineNo`); Rejected 400/500, Rejected without code, Fault and Unchanged become `SalesInvoicePostingException` (500). | U | SD-INVOICE-011 |
-| SD-INVOICE-POST-001 | Normal + boundary | Real FI: invoice Posted, PostedAt = clock, FI source/receivable/journal IDs equal FI rows; AR gross USD 35.00, base 1,085 open; journal Dr 1131 1,085 / Cr 2171 52 / Cr 4101 1,033; credit commitment 3,743 → 2,658 while open AR 0 → 1,085 (total unchanged); invoicing the rest leaves commitment 0 and AR 3,743. | I | SD-INVOICE-010/012, FI-SALES-001/003 |
-| SD-INVOICE-POST-002 | Duplicate | Same key + payload replays the Posted invoice with the same FI journal and no new FI/AR/GL row; changed payload → 409 REQUEST_CONFLICT, still one invoice. | I | SD-INVOICE-008/020, BR-SD-040 |
-| SD-INVOICE-POST-003 | Error 422 | FI mapping missing → 422 `FI.SALES_POSTING.MAPPING_MISSING`; no invoice, line, FI source, receivable or journal. | I | SD-INVOICE-011 |
-| SD-INVOICE-POST-004 | Error 500 + rollback | FI wrote rows but receipt gross differs → `SAL.INVOICE.FI_RECEIPT_MISMATCH`, everything rolled back; FI Fault (transaction already rolled back) → `FI.SALES_POSTING.WRITE_FAILED`, nothing saved; the same key then succeeds. | I | BR-SD-041, BR-FI-010 |
-| SD-INVOICE-POST-005 | Concurrency/timeout | Another transaction holds the FI credit lock → 409 `FI.CREDIT.LOCK_TIMEOUT` before any SD lock (order row still lockable), no rows; succeeds after release. | I | BR-SD-041 |
-| SD-INVOICE-POST-006 | Guard | Outer transaction → InvalidOperationException; SD 422 BALANCE_EXCEEDED never calls FI; nothing saved. | I | SD-INVOICE-011 |
+| Test Case ID | Type | Scenario | Level | Covers | Related REQ_F |
+|---|---|---|---|---|---|
+| SD-INVOICE-U09 | Validation (12 shapes) | FI receipt accepted only when company, invoice, customer, version, fingerprint, currency, original gross, base currency, base gross match and FI source/receivable/journal IDs are positive. | U | BR-SD-041, BR-FI-010 | REQ_F4112.5.1 |
+| SD-INVOICE-U10 | Error mapping | Rejected 404/409/422 keep FI's code (422 with `journalLineNo`); Rejected 400/500, Rejected without code, Fault and Unchanged become `SalesInvoicePostingException` (500). | U | SD-INVOICE-011 | REQ_F4112.5.1 |
+| SD-INVOICE-POST-001 | Normal + boundary | Real FI: invoice Posted, PostedAt = clock, FI source/receivable/journal IDs equal FI rows; AR gross USD 35.00, base 1,085 open; journal Dr 1131 1,085 / Cr 2171 52 / Cr 4101 1,033; credit commitment 3,743 → 2,658 while open AR 0 → 1,085 (total unchanged); invoicing the rest leaves commitment 0 and AR 3,743. | I | SD-INVOICE-010/012, FI-SALES-001/003 | REQ_F4112.5.1 |
+| SD-INVOICE-POST-002 | Duplicate | Same key + payload replays the Posted invoice with the same FI journal and no new FI/AR/GL row; changed payload → 409 REQUEST_CONFLICT, still one invoice. | I | SD-INVOICE-008/020, BR-SD-040 | REQ_F4112.5.1 |
+| SD-INVOICE-POST-003 | Error 422 | FI mapping missing → 422 `FI.SALES_POSTING.MAPPING_MISSING`; no invoice, line, FI source, receivable or journal. | I | SD-INVOICE-011 | REQ_F4112.5.1 |
+| SD-INVOICE-POST-004 | Error 500 + rollback | FI wrote rows but receipt gross differs → `SAL.INVOICE.FI_RECEIPT_MISMATCH`, everything rolled back; FI Fault (transaction already rolled back) → `FI.SALES_POSTING.WRITE_FAILED`, nothing saved; the same key then succeeds. | I | BR-SD-041, BR-FI-010 | REQ_F4112.5.1 |
+| SD-INVOICE-POST-005 | Concurrency/timeout | Another transaction holds the FI credit lock → 409 `FI.CREDIT.LOCK_TIMEOUT` before any SD lock (order row still lockable), no rows; succeeds after release. | I | BR-SD-041 | REQ_F4112.5.1 |
+| SD-INVOICE-POST-006 | Guard | Outer transaction → InvalidOperationException; SD 422 BALANCE_EXCEEDED never calls FI; nothing saved. | I | SD-INVOICE-011 | REQ_F4112.5.1 |
 
 ## WU-SD-007a3b1 Invoice ISSUE/detail HTTP (2026-11-23, ADR-179)
 
@@ -1860,36 +1860,36 @@ Requirements: REQ_F4112.7.1 v1.1; BR-SD-043/044/046～049. U = unit (`Architectu
 
 ## WU-SD-008a5a Return SUBMIT and zero-step posting (2026-11-23T21:14:47+08:00, ADR-190)
 
-| ID | Category | Scenario | Level | Rule |
-|---|---|---|---|---|
-| SD-RETURN-POST-001 | Normal + state + duplicate | No SYS step: mixed billed+unbilled return goes Draft→Pending→Posted (v3, `IClock` time, SYS Approved, instance linked); INV gets return ID, date and lines (line no, original outbound, item, warehouse, quantity) and each line keeps its movement; FI credit note = FI `Return` source; open AR falls by billed base gross, SD commitment by unbilled base gross; resubmitting Posted → 422 `INVALID_STATUS`, stale version → 409, no second INV call. | I | BR-SD-043/045/046/047/057 |
-| SD-RETURN-POST-002 | State | Active SAL.RETURN flow with one step: Pending v2 with SYS link, no INV call, no FI rows, commitment unchanged; resubmitting Pending → 422 `INVALID_STATUS`. | I | BR-SD-043/057 |
-| SD-RETURN-POST-003 | Error + rollback | INV refusal (code kept), FI receipt mismatch (500 `FI_RECEIPT_MISMATCH` after real FI posted inside the transaction) and INV replay (409 `INV_POSTING_CONFLICT`) each leave Draft v1, no SYS instance, no line movement, FI counts and open AR unchanged; then the same Draft posts. | I | BR-SD-047/049/057 |
-| SD-RETURN-POST-004 | Conflict + boundary | Two Drafts of the same fully billed line: first posts, second → 422 `RETURN_EXCEEDED` remaining 0; two Drafts each unbilled half of the last uninvoiced unit: first posts without FI (credit note null, FI/AR unchanged, commitment − its base gross), second → 409 `SNAPSHOT_STALE` untouched; after edit it takes the exact remainder, posts and commitment reaches 0. | I | BR-SD-044/047/057 |
-| SD-RETURN-POST-005 | Permission + deleted | No `SAL.RETURN.SUBMIT` → 403; Self scope on another owner's order, unknown ID and soft-deleted Draft → 404 `NOT_FOUND`; nothing changes. | I | BR-SD-043/057 |
-| — | Partial results / files / frontend | Not applicable: one whole-document command (no batch or file); HTTP mapping is 008a6, UI 008b. Cross-company is the shared company filter (SD-RETURN-EDIT-003). SYS decision handler and Rejected revision are 008a5b. | — | — |
+| Test Case ID | Category | Scenario | Level | Rule | Related REQ_F |
+|---|---|---|---|---|---|
+| SD-RETURN-POST-001 | Normal + state + duplicate | No SYS step: mixed billed+unbilled return goes Draft→Pending→Posted (v3, `IClock` time, SYS Approved, instance linked); INV gets return ID, date and lines (line no, original outbound, item, warehouse, quantity) and each line keeps its movement; FI credit note = FI `Return` source; open AR falls by billed base gross, SD commitment by unbilled base gross; resubmitting Posted → 422 `INVALID_STATUS`, stale version → 409, no second INV call. | I | BR-SD-043/045/046/047/057 | REQ_F4112.7.1 |
+| SD-RETURN-POST-002 | State | Active SAL.RETURN flow with one step: Pending v2 with SYS link, no INV call, no FI rows, commitment unchanged; resubmitting Pending → 422 `INVALID_STATUS`. | I | BR-SD-043/057 | REQ_F4112.7.1 |
+| SD-RETURN-POST-003 | Error + rollback | INV refusal (code kept), FI receipt mismatch (500 `FI_RECEIPT_MISMATCH` after real FI posted inside the transaction) and INV replay (409 `INV_POSTING_CONFLICT`) each leave Draft v1, no SYS instance, no line movement, FI counts and open AR unchanged; then the same Draft posts. | I | BR-SD-047/049/057 | REQ_F4112.7.1 |
+| SD-RETURN-POST-004 | Conflict + boundary | Two Drafts of the same fully billed line: first posts, second → 422 `RETURN_EXCEEDED` remaining 0; two Drafts each unbilled half of the last uninvoiced unit: first posts without FI (credit note null, FI/AR unchanged, commitment − its base gross), second → 409 `SNAPSHOT_STALE` untouched; after edit it takes the exact remainder, posts and commitment reaches 0. | I | BR-SD-044/047/057 | REQ_F4112.7.1 |
+| SD-RETURN-POST-005 | Permission + deleted | No `SAL.RETURN.SUBMIT` → 403; Self scope on another owner's order, unknown ID and soft-deleted Draft → 404 `NOT_FOUND`; nothing changes. | I | BR-SD-043/057 | REQ_F4112.7.1 |
+|  | Partial results / files / frontend | Not applicable: one whole-document command (no batch or file); HTTP mapping is 008a6, UI 008b. Cross-company is the shared company filter (SD-RETURN-EDIT-003). SYS decision handler and Rejected revision are 008a5b. | — | — | - |
 
 ## WU-SD-008a5b Return SYS decision and Rejected revision (2026-11-23T21:34:07+08:00, ADR-191)
 
-| ID | Category | Scenario | Level | Rule |
-|---|---|---|---|---|
-| SD-RETURN-APPROVE-001 | Normal + duplicate | One-step flow: SUBMIT → Pending, no INV; approver's final approval (real SYS workflow, module-registered handlers) posts: Posted with `IClock` time and same SYS link, one INV call with the return date, line movements stamped, FI credit note set, open AR − billed base gross, commitment − unbilled base gross, SYS Approved; a second decision → 422 `SYS.APPROVAL.NOT_PENDING`, no second INV call. | I | BR-SD-058 |
-| SD-RETURN-APPROVE-002 | State + conflict | Rejection → Rejected v3, lines and SYS link kept, no INV/FI/commitment change, SYS Rejected; SUBMIT and DELETE of Rejected → 422 `INVALID_STATUS`; edit with old version → 409; changed request key → 422 `REQUEST_KEY_IMMUTABLE` and still Rejected v3; edit → Draft v5 with new quantity and old SYS link; SUBMIT → new SYS instance; decision on the old instance refused; new approval posts the revised quantity. | I | BR-SD-058 |
-| SD-RETURN-APPROVE-003 | Error + rollback + boundary | Two Pending returns of the same last unbilled unit: first approved, second → 409 `SNAPSHOT_STALE` and stays Pending v2 with SYS Pending; INV refusal (code kept) and FI receipt mismatch (500) on a billed Pending return leave it Pending, FI counts and AR unchanged; then the same decision posts; the stale one is rejected, revised to the exact remainder, resubmitted and approved; commitment reaches 0. | I | BR-SD-047/049/058 |
-| SD-RETURN-APPROVE-004 | Error + state | Handler direct: outside a transaction → InvalidOperation; wrong instance (approve/reject) → 409 `APPROVAL_STATE_CHANGED`; unknown return → 404 `NOT_FOUND`; non-final status → refused; exactly one `SAL.RETURN` handler registered; nothing changes. | I | BR-SD-058 |
-| — | Permission / partial results / files / relations / frontend | Permission: the approver acts through SYS authority (step approver checks are SYS's, ApprovalWorkflowTests); SD edit scope as SD-RETURN-EDIT-003. Not applicable: single-document command (no batch or file); no deactivation reference; HTTP 008a6, UI 008b. | — | — |
+| Test Case ID | Category | Scenario | Level | Rule | Related REQ_F |
+|---|---|---|---|---|---|
+| SD-RETURN-APPROVE-001 | Normal + duplicate | One-step flow: SUBMIT → Pending, no INV; approver's final approval (real SYS workflow, module-registered handlers) posts: Posted with `IClock` time and same SYS link, one INV call with the return date, line movements stamped, FI credit note set, open AR − billed base gross, commitment − unbilled base gross, SYS Approved; a second decision → 422 `SYS.APPROVAL.NOT_PENDING`, no second INV call. | I | BR-SD-058 | REQ_F4112.7.1 |
+| SD-RETURN-APPROVE-002 | State + conflict | Rejection → Rejected v3, lines and SYS link kept, no INV/FI/commitment change, SYS Rejected; SUBMIT and DELETE of Rejected → 422 `INVALID_STATUS`; edit with old version → 409; changed request key → 422 `REQUEST_KEY_IMMUTABLE` and still Rejected v3; edit → Draft v5 with new quantity and old SYS link; SUBMIT → new SYS instance; decision on the old instance refused; new approval posts the revised quantity. | I | BR-SD-058 | REQ_F4112.7.1 |
+| SD-RETURN-APPROVE-003 | Error + rollback + boundary | Two Pending returns of the same last unbilled unit: first approved, second → 409 `SNAPSHOT_STALE` and stays Pending v2 with SYS Pending; INV refusal (code kept) and FI receipt mismatch (500) on a billed Pending return leave it Pending, FI counts and AR unchanged; then the same decision posts; the stale one is rejected, revised to the exact remainder, resubmitted and approved; commitment reaches 0. | I | BR-SD-047/049/058 | REQ_F4112.7.1 |
+| SD-RETURN-APPROVE-004 | Error + state | Handler direct: outside a transaction → InvalidOperation; wrong instance (approve/reject) → 409 `APPROVAL_STATE_CHANGED`; unknown return → 404 `NOT_FOUND`; non-final status → refused; exactly one `SAL.RETURN` handler registered; nothing changes. | I | BR-SD-058 | REQ_F4112.7.1 |
+|  | Permission / partial results / files / relations / frontend | Permission: the approver acts through SYS authority (step approver checks are SYS's, ApprovalWorkflowTests); SD edit scope as SD-RETURN-EDIT-003. Not applicable: single-document command (no batch or file); no deactivation reference; HTTP 008a6, UI 008b. | — | — | - |
 
 ## WU-SD-008a6 Return HTTP routes (2026-11-24, ADR-192)
 
-| ID | Category | Scenario | Level | Rule |
-|---|---|---|---|---|
-| SD-RETURN-HTTP-001 | Permission + contract | Anonymous GET list/detail, POST, PUT, DELETE, SUBMIT → 401; OpenAPI documents POST 200/201/400/401/403/404/409/422, list 200/400/401/403 with keyword/from/to/orderId/customerId/status/sort/page/pageSize, detail 404, PUT 400/404/409/422, DELETE 204/409/422, SUBMIT 404/409/422/500. | I | REQ_F4112.7.1, ADR-192 |
-| SD-RETURN-HTTP-002 | Normal + duplicate + conflict + state | CREATE → 201 + Location (number from SYS rule, Draft v1, trimmed remark, order/customer/currency snapshot, base amounts); identical replay 200 same body, no second row; same key other content 409 `REQUEST_CONFLICT`; viewer GET equals the 201 body and list filters status/orderId; viewer POST 403; PUT v1 → v2 lines replaced, remark cleared; stale PUT 409; changed key 422 `REQUEST_KEY_IMMUTABLE`; stale SUBMIT 409 with no INV call; zero-step SUBMIT → Posted with INV movement on the line, no FI credit (unbilled); PUT/DELETE/SUBMIT of Posted → 422 `INVALID_STATUS`, INV called once. | I | BR-SD-043/044/048 |
-| SD-RETURN-HTTP-003 | Boundary + error + rollback + deleted | Bad request key and empty lines → 400 field errors; unknown delivery line → 404 `SOURCE_NOT_FOUND`; over-return → 422 with `lineNo`; date before delivery → 422 `DATE_BEFORE_DELIVERY`; no row saved; INV replay on SUBMIT → 409 `INV_POSTING_CONFLICT`, return stays Draft v1 without SYS link; DELETE stale 409, current 204; then GET/PUT/DELETE/SUBMIT → 404 `NOT_FOUND`. | I | BR-SD-044/047/049 |
-| SD-RETURN-HTTP-004 | Permission + company | CREATE-only user → 403 on list, detail, PUT, DELETE, SUBMIT; Self scope on another owner's order → CREATE 404 `SOURCE_NOT_FOUND`, every id route 404 `NOT_FOUND`, list total 0; another company's user → 404 and total 0; the return is unchanged. | I | BR-SD-043 |
-| SD-RETURN-HTTP-005 | State + approval | One-step SYS flow: SUBMIT → Pending v2, no INV; PUT Pending 422; SYS reject → Rejected v3; DELETE Rejected 422; PUT revises to Draft v5 with new quantity; SUBMIT opens a new SYS round; approver's approval posts it with the revised quantity to INV. | I | ADR-191 |
-| SD-RETURN-U01 | Error texts | All 22 `SAL.RETURN.*` codes have en/zh-Hant/zh-Hans texts under `SAL.RETURN`, no extra keys, Chinese not English copies; catalogue lists VIEW/CREATE/EDIT/DELETE/SUBMIT. | U | ADR-192 |
-| — | Partial results / files / relations / frontend | Partial results: not applicable — one document per request, all-or-nothing. Files: not applicable. Relations: source order/delivery/invoice references covered by SD-RETURN-CREATE/EDIT; deleted return covered above. 500 FI codes over HTTP: mapping proven by SD-RETURN-POST-003 and ErpExceptionHandler tests; pages and E2E in WU-SD-008b. | — | — |
+| Test Case ID | Category | Scenario | Level | Rule | Related REQ_F |
+|---|---|---|---|---|---|
+| SD-RETURN-HTTP-001 | Permission + contract | Anonymous GET list/detail, POST, PUT, DELETE, SUBMIT → 401; OpenAPI documents POST 200/201/400/401/403/404/409/422, list 200/400/401/403 with keyword/from/to/orderId/customerId/status/sort/page/pageSize, detail 404, PUT 400/404/409/422, DELETE 204/409/422, SUBMIT 404/409/422/500. | I | REQ_F4112.7.1, ADR-192 | REQ_F4112.7.1 |
+| SD-RETURN-HTTP-002 | Normal + duplicate + conflict + state | CREATE → 201 + Location (number from SYS rule, Draft v1, trimmed remark, order/customer/currency snapshot, base amounts); identical replay 200 same body, no second row; same key other content 409 `REQUEST_CONFLICT`; viewer GET equals the 201 body and list filters status/orderId; viewer POST 403; PUT v1 → v2 lines replaced, remark cleared; stale PUT 409; changed key 422 `REQUEST_KEY_IMMUTABLE`; stale SUBMIT 409 with no INV call; zero-step SUBMIT → Posted with INV movement on the line, no FI credit (unbilled); PUT/DELETE/SUBMIT of Posted → 422 `INVALID_STATUS`, INV called once. | I | BR-SD-043/044/048 | REQ_F4112.7.1 |
+| SD-RETURN-HTTP-003 | Boundary + error + rollback + deleted | Bad request key and empty lines → 400 field errors; unknown delivery line → 404 `SOURCE_NOT_FOUND`; over-return → 422 with `lineNo`; date before delivery → 422 `DATE_BEFORE_DELIVERY`; no row saved; INV replay on SUBMIT → 409 `INV_POSTING_CONFLICT`, return stays Draft v1 without SYS link; DELETE stale 409, current 204; then GET/PUT/DELETE/SUBMIT → 404 `NOT_FOUND`. | I | BR-SD-044/047/049 | REQ_F4112.7.1 |
+| SD-RETURN-HTTP-004 | Permission + company | CREATE-only user → 403 on list, detail, PUT, DELETE, SUBMIT; Self scope on another owner's order → CREATE 404 `SOURCE_NOT_FOUND`, every id route 404 `NOT_FOUND`, list total 0; another company's user → 404 and total 0; the return is unchanged. | I | BR-SD-043 | REQ_F4112.7.1 |
+| SD-RETURN-HTTP-005 | State + approval | One-step SYS flow: SUBMIT → Pending v2, no INV; PUT Pending 422; SYS reject → Rejected v3; DELETE Rejected 422; PUT revises to Draft v5 with new quantity; SUBMIT opens a new SYS round; approver's approval posts it with the revised quantity to INV. | I | ADR-191 | REQ_F4112.7.1 |
+| SD-RETURN-U01 | Error texts | All 22 `SAL.RETURN.*` codes have en/zh-Hant/zh-Hans texts under `SAL.RETURN`, no extra keys, Chinese not English copies; catalogue lists VIEW/CREATE/EDIT/DELETE/SUBMIT. | U | ADR-192 | REQ_F4112.7.1 |
+|  | Partial results / files / relations / frontend | Partial results: not applicable — one document per request, all-or-nothing. Files: not applicable. Relations: source order/delivery/invoice references covered by SD-RETURN-CREATE/EDIT; deleted return covered above. 500 FI codes over HTTP: mapping proven by SD-RETURN-POST-003 and ErpExceptionHandler tests; pages and E2E in WU-SD-008b. | — | — | - |
 
 ## WU-SD-008b1 Return source reads and frontend service (2026-11-24T01:08:42+08:00, ADR-193)
 

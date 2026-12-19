@@ -80,7 +80,7 @@ Migration `20261027024542_Sales_OrderDraft` was applied to `myerp`. Real SQL tes
 
 | Requirement ID | Version | Table Name | Description | Author | Related REQ_F |
 |---|---|---|---|---|---|
-| REQ_DS43.172 | 1.1 | sal_order | This table stores sales order headers, saved commercial totals and the immutable first approval timestamp. | Developer | REQ_F4112.2.1, REQ_F4112.2.2, REQ_F4112.2.3, REQ_F4112.2.4, REQ_F4117.6.2 |
+| REQ_DS43.172 | 1.1 | sal_order | This table stores sales order headers, saved commercial totals and the immutable first approval timestamp. | Developer | REQ_F4112.2.1, REQ_F4112.2.2, REQ_F4112.2.3, REQ_F4112.2.4, REQ_F4112.2.5, REQ_F4112.2.6, REQ_F4117.6.2 |
 | REQ_DS43.173 | 1.0 | sal_order_line | This table stores order quantities, source quotation lines and rounded commercial amounts. | Developer | REQ_F4112.2.2, REQ_F4112.2.3 |
 
 WU-SD-003a data-scope migration adds `branch_id`, `department_id` and `owner_user_id` to `sal_order`, plus a company/branch/department/owner index. The owner of an existing order is backfilled from `created_by`; new manual orders save the SYS CREATE action's owner and organization IDs. These are scalar authorization attributes, not cross-module foreign keys.

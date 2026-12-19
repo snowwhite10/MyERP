@@ -4,9 +4,9 @@
     "status":  "IN_PROGRESS",
     "phase":  "P1",
     "currentModule":  "DOC",
-    "currentWorkUnit":  "WU-DOC-P1-TRACE-PUR",
-    "lastCompletedWorkUnit":  "WU-DOC-P1-TRACE-PUR",
-    "nextAction":  "第一期衝刺：按 backlog 收窄表次序（1～9 已完成，現為緩衝期）。下一輪做 WU-DOC-P1-TRACE-SD：按最新隔離 DocGen 報告（0 Error／587 Warning）核實 SD 18 條 TRACE_GAP，逐條比對已交付程式碼的實際讀寫表、REQ_DS43／REQ_IO_A 與現有測試；PUR 經驗：缺口多為 test-plan 中文表頭（DocGen 只認 Test Case ID＋Related REQ_F）、data-structure 非標準欄名或～範圍、後續交付動作未補關聯，轉表頭時需求欄只能留合法 REQ_F（—改-、～展開），否則產生 UNKNOWN_REQ_F Error。結果寫 SD/trace-gap-audit.md，缺測試列第二期。deferredVerifications 不得單獨挑驗。",
+    "currentWorkUnit":  "WU-DOC-P1-TRACE-SD",
+    "lastCompletedWorkUnit":  "WU-DOC-P1-TRACE-SD",
+    "nextAction":  "第一期衝刺：按 backlog 收窄表次序（1～9 已完成，現為緩衝期）。下一輪做 WU-DOC-P1-TRACE-BI：按最新隔離 DocGen 報告（0 Error／569 Warning）核實 BI 34 條 TRACE_GAP，按已交付報表與第二期現金銀行報表（7.5 已移第二期）分開處理，逐條比對已交付程式碼的實際讀寫表、REQ_DS43／REQ_IO_A 與現有測試；不得虛構資料結構或測試。SD／PUR 經驗：缺口多為 test-plan 非標準表頭（DocGen 只認 Test Case ID＋Related REQ_F），轉表頭時需求欄只能留合法 REQ_F（範圍展開、BR／ADR 移到情境欄），轉換前先查測試 ID 是否在其他表重複（含「—」說明列），否則產生 DUPLICATE_ID／UNKNOWN_REQ_F Error。結果寫 BI/trace-gap-audit.md，缺測試列第二期。deferredVerifications 不得單獨挑驗。",
     "modules":  {
                     "SYS":  "DONE",
                     "MD":  "DONE",
@@ -296,5 +296,5 @@
                      "consecutiveRoundsWithoutIdea":  0
                  },
     "lastSuccessfulPush":  "2026-12-19T09:53:46+08:00",
-    "updatedAt":  "2026-12-19T09:53:46+08:00"
+    "updatedAt":  "2026-12-19T10:00:12+08:00"
 }
