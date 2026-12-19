@@ -4,9 +4,9 @@
     "status":  "IN_PROGRESS",
     "phase":  "P1",
     "currentModule":  "FI",
-    "currentWorkUnit":  "WU-FI-UX-SPOT-611",
-    "lastCompletedWorkUnit":  "WU-FI-UX-SPOT-611",
-    "nextAction":  "第一期衝刺：按 backlog 收窄表次序（次序 1–9、緩衝文件覆核、WU-P0-015／016 smoke 均已完成；表中無待做項）。緩衝期下一項：WU-FI-OP-610-PAYEE-WIDTH（依 6.11-submit-rejected 英文亮暗截圖，調整其他付款列表 6.10 收款對象欄寬及表格內橫向捲動；沿用既有 finance-other-payment-editor E2E，重拍 6.10／6.11 代表畫面，P1／P2 修正）。第一期 §14 暫停新增測試；deferredVerifications 不單獨挑驗。",
+    "currentWorkUnit":  "WU-FI-OP-610-PAYEE-WIDTH",
+    "lastCompletedWorkUnit":  "WU-FI-OP-610-PAYEE-WIDTH",
+    "nextAction":  "第一期衝刺：按 backlog 收窄表次序（次序 1–9、緩衝文件覆核、WU-P0-015／016 smoke 均已完成；表中無待做項）。緩衝期下一項：WU-FI-UX-SPOT-604（依 FI ui-spec 6.4 抽查其他收款列表正常、空列表、搜尋無結果、500、網絡錯誤及英文亮暗；沿用既有 E2E 與截圖，修 P1／P2、P3 記 backlog）。第一期 §14 暫停新增測試；deferredVerifications 不單獨挑驗。",
     "modules":  {
                     "SYS":  "DONE",
                     "MD":  "DONE",
@@ -303,5 +303,5 @@
                      "consecutiveRoundsWithoutIdea":  0
                  },
     "lastSuccessfulPush":  "2026-12-19T19:28:19+08:00",
-    "updatedAt":  "2026-12-19T19:28:19+08:00"
+    "updatedAt":  "2026-12-19T19:36:04+08:00"
 }
