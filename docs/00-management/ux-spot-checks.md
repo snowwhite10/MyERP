@@ -1,5 +1,12 @@
 # 第一期緩衝期 UX 抽查
 
+## WU-FI-UX-SPOT-605 — 其他收款建立／編輯 6.5／6.6（2026-12-19T20:06:58+08:00）
+
+- 依 FI `ui-spec.md` 6.5／6.6 審查必填驗證、草稿保存、送審 422（缺收入科目對照）、存入參考重複 409、版本衝突 409、送審 500、Pending／Posted 唯讀、撤回與刪除。單筆表單的部分成功、全部略過不適用；網絡中斷與無權限沒有本輪既有案例，未據此評分。
+- 既有 FI-OC-UI-103／104 加臨時英文亮暗截圖後執行：104 首跑通過；103 因多拍四圖超過預設 30 秒逾時（非產品失敗），臨時加長時限重跑 1/1。臨時截圖碼已撤回，重拍的既有圖還原；新增並逐張目視 `tests/qa/FI/screenshots/6.5-validation-{light,dark}-en.png`、`6.5-submit-rejected-{light,dark}-en.png`、`6.6-duplicate-reference-{light,dark}-en.png`、`6.6-stale-version-{light,dark}-en.png`、`6.6-submit-server-error-{light,dark}-en.png` 十圖。
+- 驗證錯誤逐欄顯示英文原因及紅框；422 說明缺收入科目對照並指示請 GL 對照維護者設定，草稿不變；重複參考只在欄位旁提示且保留輸入；409 說明另一用戶已修改並提供重載按鈕；500 顯示可重試訊息及 `oc-submit-500` 追蹤碼（亦提供重載，與其他付款一致）。英文亮暗文字、欄位、金額可讀，無原樣 i18n key。UX 清單 A1／A5／A6、B1／B2／B4／B5、C1／C5、D1／D4、E1～E4：**P1 0、P2 0、P3 1**。P3（E3）：英文列表付款人 `Insurance refund revised` 在 1280px 拆兩行（與已修的 6.10 收款對象相同），見 `6.5-submit-rejected-light/dark-en.png`，記 `WU-FI-OC-604-PAYER-WIDTH`。另 422 截圖列表「Income account setup」顯示 Ready for posting 是 E2E 夾具對照資料與 422 模擬不一致，非產品問題。
+- Web Interface Guidelines 審查 `other-collection-editor.ts`：欄位有 label、錯誤有 role=alert／aria-invalid、狀態訊息 live region、單號為連結、焦點可見；與 other-payment-editor 結構一致，本輪無其他發現。前端 production 建置由 Playwright webServer 完成；無產品碼、migration 或新增測試，未跑後端建置（無後端變更）。
+
 ## WU-FI-PP-EMPTY-HINT — 採購付款列表 6.7 空狀態提示修正（2026-12-19T20:01:17+08:00）
 
 - 修正與 6.4／6.10 相同的 P3：「Scroll the table sideways…」改為只在有資料列時顯示，空列表、搜尋無結果（含只看未核銷）、500 時不再出現；英文搜尋無結果改為「No purchase payments match these filters.」，與空列表「No purchase payments yet.」一致。繁簡中文不變。
