@@ -1,5 +1,7 @@
 # 進度總覽
 
+- 2026-12-20T06:52:50+08:00 WU-FI-PSET-615-RESPONSIVE 完成（P3，第一期緩衝期）：6.15 付款核銷列表 1024／768px 英文亮暗四圖逐張目視，供應商單行、金額完整、表格內捲動及 Search／Reset 鍵盤操作可達，頁面無水平溢出。發現 P2：右側金額／操作缺捲動提示，已補有資料時才顯示的三語提示並重拍；P1 0、P2 1 已修、P3 1（1024px Reset 孤立第二列）列 `WU-FI-PSET-615-FILTER-ACTIONS`。臨時 Playwright 1/1 與既有 FI-PSET-UI-101 1/1，前端 production 建置成功、後端 Debug 0 警告／錯誤；臨時 spec 撤回，第一期未新增正式測試。
+
 - 2026-12-20T06:42:18+08:00 WU-FI-PP-607-RESPONSIVE 完成（P3，第一期緩衝期）：6.7 採購付款列表 1024／768px 英文亮暗四圖逐張目視，篩選列與操作無重疊、頁面無水平溢出，表格內捲動及鍵盤 Search／Reset 可達；P1／P2／P3 0。臨時 Playwright 1/1 後撤回，既有 FI-PP-UI-101 1/1，前端 production 建置成功、後端 Debug 0 警告／錯誤。第一期未新增正式測試；下輪 `WU-FI-PSET-615-RESPONSIVE` 抽查 6.15 窄版。
 
 - 2026-12-20T06:35:25+08:00 WU-FI-OP-610-FILTER-ACTIONS 完成（P3，第一期緩衝期）：6.10 其他付款篩選 Search／Reset 成組換行，1024／768px 英文亮暗四圖重拍逐張目視，頁面無水平溢出；臨時 Playwright 1/1 驗同列、Tab／Enter 與 URL 後撤回。既有 E2E 2/2、前端 production 建置成功、後端 Debug 0 警告／錯誤。P1／P2／P3 0，第一期 §14 未新增正式測試；下輪 `WU-FI-PP-607-RESPONSIVE` 抽查 6.7 窄版。
