@@ -81,7 +81,7 @@ type Filters = Omit<GlJournalQuery, 'page' | 'pageSize' | 'sort'>;
         <erp-api-error-display data-testid="fi-gl-journal-error" [messageKey]="error()!" [traceId]="traceId()" />
         <button nz-button type="button" class="retry" data-testid="fi-gl-journal-retry" (click)="load()">{{ 'fi.glJournal.retry' | translate }}</button>
       }
-      <nz-table #table data-testid="fi-gl-journal-table" nzSize="middle" [nzData]="rows()" [nzLoading]="loading()" [nzFrontPagination]="false"
+      <div class="table-scroll"><nz-table #table data-testid="fi-gl-journal-table" nzSize="middle" [nzData]="rows()" [nzLoading]="loading()" [nzFrontPagination]="false"
         [nzTotal]="total()" [nzPageIndex]="page()" [nzPageSize]="pageSize()" nzShowSizeChanger [nzPageSizeOptions]="pageSizeOptions"
         [nzNoResult]="(error() ? 'fi.glJournal.loadFailed' : filtered() ? 'fi.glJournal.noResults' : 'fi.glJournal.empty') | translate"
         (nzQueryParams)="onQuery($event)">
@@ -89,7 +89,7 @@ type Filters = Omit<GlJournalQuery, 'page' | 'pageSize' | 'sort'>;
           <th class="nowrap" nzColumnKey="id" [nzSortFn]="true" [nzSortOrder]="sortOrderOf(sort(), 'id')">{{ 'fi.glJournal.journalNo' | translate }}</th>
           <th class="nowrap" nzColumnKey="businessDate" [nzSortFn]="true" [nzSortOrder]="sortOrderOf(sort(), 'businessDate')">{{ 'fi.glJournal.businessDate' | translate }}</th>
           <th>{{ 'fi.glJournal.period' | translate }}</th>
-          <th>{{ 'fi.glJournal.source' | translate }}</th>
+          <th class="source">{{ 'fi.glJournal.source' | translate }}</th>
           <th class="number">{{ 'fi.glJournal.totalDebit' | translate }}</th>
           <th class="number">{{ 'fi.glJournal.totalCredit' | translate }}</th>
           <th>{{ 'fi.glJournal.postedAt' | translate }}</th>
@@ -99,12 +99,12 @@ type Filters = Omit<GlJournalQuery, 'page' | 'pageSize' | 'sort'>;
             [attr.aria-label]="'fi.glJournal.openLabel' | translate: { id: row.id, date: row.businessDate }" (click)="onOpenClick($event, row.id)">#{{ row.id }}</a></td>
           <td class="nowrap" [attr.data-testid]="'fi-gl-journal-date-' + row.id">{{ row.businessDate }}</td>
           <td class="nowrap" [attr.data-testid]="'fi-gl-journal-period-' + row.id">{{ periodOf(row.periodId) }}</td>
-          <td [attr.data-testid]="'fi-gl-journal-source-' + row.id">{{ sourceLabel(row) }}</td>
+          <td class="source" [attr.data-testid]="'fi-gl-journal-source-' + row.id">{{ sourceLabel(row) }}</td>
           <td class="number" [attr.data-testid]="'fi-gl-journal-debit-' + row.id">{{ amount(row.totalDebit) }} {{ row.baseCurrency }}</td>
           <td class="number" [attr.data-testid]="'fi-gl-journal-credit-' + row.id">{{ amount(row.totalCredit) }} {{ row.baseCurrency }}</td>
           <td class="nowrap" [attr.data-testid]="'fi-gl-journal-posted-' + row.id">{{ time(row.createdAt) }}</td>
         </tr> }</tbody>
-      </nz-table>
+      </nz-table></div>
     </section>
     <nz-modal [nzVisible]="detailId() !== null" [nzTitle]="'fi.glJournal.detailTitle' | translate: { id: detailId() }" nzWidth="960px"
       [nzFooter]="footer" (nzOnCancel)="closeDetail()">
@@ -162,7 +162,7 @@ type Filters = Omit<GlJournalQuery, 'page' | 'pageSize' | 'sort'>;
       </ng-container>
     </nz-modal>
     <ng-template #footer><button nz-button type="button" data-testid="fi-gl-journal-detail-close" (click)="closeDetail()">{{ 'fi.glJournal.close' | translate }}</button></ng-template>`,
-  styles: `.journal-page{display:grid;gap:16px;color:var(--erp-color-text);min-width:0}h1{margin:0}.hint,.muted{margin:0;color:var(--erp-color-text-secondary)}.filters{display:flex;gap:12px;flex-wrap:wrap;align-items:end}.field{display:grid;gap:4px}.filters input,.filters select{min-height:32px;padding:4px;background:var(--erp-color-bg-container);color:var(--erp-color-text);border:1px solid var(--erp-color-border);border-radius:4px}.filters input:not([type=date]){width:140px}.filters select{max-width:260px}.filter-actions{display:flex;gap:8px}.retry{justify-self:start}.field-error{margin:0;color:var(--erp-color-error-text)}.number{text-align:right;white-space:nowrap}.nowrap{white-space:nowrap}td{font-variant-numeric:tabular-nums}.open{padding:0}.detail{display:grid;gap:12px}.header-grid{display:grid;grid-template-columns:max-content 1fr max-content 1fr;gap:6px 16px;margin:0}.header-grid dt{color:var(--erp-color-text-secondary)}.header-grid dd{margin:0;overflow-wrap:anywhere}.totals td{font-weight:600}@media (max-width:720px){.header-grid{grid-template-columns:max-content 1fr}}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--erp-color-primary);outline-offset:2px}`,
+  styles: `:host{display:block;min-width:0}.journal-page{display:grid;gap:16px;color:var(--erp-color-text);min-width:0}.table-scroll{min-width:0;overflow-x:auto;overscroll-behavior-inline:contain}.source{min-width:16em;overflow-wrap:anywhere}h1{margin:0}.hint,.muted{margin:0;color:var(--erp-color-text-secondary)}.filters{display:flex;gap:12px;flex-wrap:wrap;align-items:end}.field{display:grid;gap:4px}.filters input,.filters select{min-height:32px;padding:4px;background:var(--erp-color-bg-container);color:var(--erp-color-text);border:1px solid var(--erp-color-border);border-radius:4px}.filters input:not([type=date]){width:140px}.filters select{max-width:260px}.filter-actions{display:flex;gap:8px}.retry{justify-self:start}.field-error{margin:0;color:var(--erp-color-error-text)}.number{text-align:right;white-space:nowrap}.nowrap{white-space:nowrap}td{font-variant-numeric:tabular-nums}.open{padding:0}.detail{display:grid;gap:12px}.header-grid{display:grid;grid-template-columns:max-content 1fr max-content 1fr;gap:6px 16px;margin:0}.header-grid dt{color:var(--erp-color-text-secondary)}.header-grid dd{margin:0;overflow-wrap:anywhere}.totals td{font-weight:600}@media (max-width:720px){.header-grid{grid-template-columns:max-content 1fr}}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--erp-color-primary);outline-offset:2px}`,
 })
 export class GlJournalPage {
   private readonly api = inject(GlJournalService);

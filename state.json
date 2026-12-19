@@ -4,9 +4,9 @@
     "status":  "IN_PROGRESS",
     "phase":  "P1",
     "currentModule":  "FI",
-    "currentWorkUnit":  "WU-FI-UX-SPOT-622",
-    "lastCompletedWorkUnit":  "WU-FI-UX-SPOT-622",
-    "nextAction":  "第一期衝刺：按 backlog 收窄表次序（次序 1–9、緩衝文件覆核、WU-P0-015／016 smoke 均已完成；表中無待做項）。緩衝期下一項：WU-FI-GL-622-JOURNAL-WIDTH（gl-journal-page.ts 已過帳傳票列表：Source 欄設最小寬度、表格包內部橫向捲動容器，保持金額不換行、頁面無水平溢出；沿用 FI-GL-JNL-UI-001/006 重拍 6.22-normal 英文亮暗圖目視，其他重拍圖還原）；之後 WU-FI-GL-621-DIALOG-ALERT-GAP。第一期 §14 暫停新增測試；deferredVerifications 不單獨挑驗。",
+    "currentWorkUnit":  "WU-FI-GL-622-JOURNAL-WIDTH",
+    "lastCompletedWorkUnit":  "WU-FI-GL-622-JOURNAL-WIDTH",
+    "nextAction":  "第一期衝刺：按 backlog 收窄表次序（次序 1–9、緩衝文件覆核、WU-P0-015／016 smoke 均已完成；表中無待做項）。緩衝期下一項：WU-FI-GL-621-DIALOG-ALERT-GAP（gl-period 對話框 6.21：儲存 500 時錯誤框與下方「A new period is always Open…」說明之間加入與其他表單一致的間距；沿用既有 E2E 加臨時截圖重拍 6.21-save-500 英文亮暗圖目視，臨時碼撤回、其他重拍圖還原）。第一期 §14 暫停新增測試；deferredVerifications 不單獨挑驗。",
     "modules":  {
                     "SYS":  "DONE",
                     "MD":  "DONE",
@@ -304,5 +304,5 @@
                      "consecutiveRoundsWithoutIdea":  0
                  },
     "lastSuccessfulPush":  "2026-12-19T20:32:05+08:00",
-    "updatedAt":  "2026-12-19T20:32:05+08:00"
+    "updatedAt":  "2026-12-19T20:35:11+08:00"
 }
