@@ -1,5 +1,7 @@
 # 進度總覽
 
+- 2026-12-19T09:27:41+08:00 WU-DOC-P1-PARITY-STATUS 完成（P2，第一期緩衝期）：DocGen 三處對照狀態判讀統一，將「完成（說明）」與 WONT_DO 算完成，未開始／第二期／待 migration 保持 open。獨立統計來源第 5～7 節與隔離報告一致：功能 34/222、介面 21/150、資料表 56/88；隔離重產 0 Error／616 Warning，正式產出未改。後端 Debug 建置 0 警告／錯誤、既有 DocGen 測試 22/22。第一期 §14 暫停新增測試；下一輪 WU-DOC-P1-TRACE-SYS。
+
 - 2026-12-19T09:21:47+08:00 WU-DOC-P1-WARN-AUDIT 完成（P3，第一期緩衝期）：最新來源隔離 DocGen 0 Error／616 Warning；TRACE_GAP 375（第二階段八模組 122、第一階段核心六模組 139、FI 混合 114）、MISSING_SUBFUNCTION 237（第二階段 122、FI 混合 114、INV 1）、PARITY_OPEN 3、SCHEMA_NOT_CHECKED 1。逐類審計見 docgen-warning-audit.md；PARITY_OPEN 現把「完成（說明）」誤算 open，已列 P2 修復單元，其他第一階段追溯缺口列 P3 小單元，未交付需求保持 open。後端 Debug 建置 0 警告／錯誤；未連 SQL、未宣稱 schema 重新驗證，正式產出未改。下一輪 WU-DOC-P1-PARITY-STATUS。
 
 - 2026-12-19T09:12:24+08:00 WU-DOC-SD-OUTBOUND-INTERFACES 完成（P3，第一期緩衝期）：核對既有出貨建立／編輯頁，把 SD 2.8 七項、2.9 十四項 REQ_IO_A 分別整理成標準表頭的獨立介面表，修正舊權限描述與刪除按鈕的 REQ_F 追溯。後端 Debug 建置 0 警告／錯誤、DocGen 既有測試 22/22；隔離產出 SRS／SDS／需求總表 0 Error／616 Warning，INTERFACE_WITHOUT_ITEMS 2→0。剩餘警告尚有 TRACE_GAP、MISSING_SUBFUNCTION、PARITY_OPEN、SCHEMA_NOT_CHECKED；本輪未連 SQL，未重新驗證 schema，正式產出未改。第一期 §14 未新增測試。下一輪做 WU-DOC-P1-WARN-AUDIT。

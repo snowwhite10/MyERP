@@ -21,7 +21,8 @@ public sealed record ConsistencyInput(
 /// </summary>
 public static partial class ConsistencyChecker
 {
-    private static readonly string[] DoneStatuses = ["完成", "WONT_DO"];
+    private static bool IsParityDone(string status) =>
+        status == "完成" || status.StartsWith("完成（", StringComparison.Ordinal) || status == "WONT_DO";
 
     public static IReadOnlyList<SourceIssue> Check(ConsistencyInput input)
     {
@@ -213,7 +214,7 @@ public static partial class ConsistencyChecker
     {
         // A planned BlueWhale screen reserves its MyERP number even before that screen is implemented.
         foreach (var entry in set.Parity.Where(p => p.Kind == ParityKind.Interface &&
-            !p.Status.StartsWith("完成", StringComparison.Ordinal) && p.Status != "WONT_DO" &&
+            !IsParityDone(p.Status) &&
             (p.MyErpRef == p.BlueWhaleRef || p.BlueWhaleRef is "4.4.1.5.9" or "4.4.1.5.10")))
         {
             var parts = entry.MyErpRef.Split('.');
@@ -232,7 +233,7 @@ public static partial class ConsistencyChecker
 
         foreach (var kind in set.Parity.GroupBy(p => p.Kind))
         {
-            var open = kind.Count(p => !DoneStatuses.Contains(p.Status));
+            var open = kind.Count(p => !IsParityDone(p.Status));
             if (open > 0)
             {
                 issues.Add(new SourceIssue(IssueSeverity.Warning, "PARITY_OPEN", $"BlueWhale parity ({kind.Key}): {open} of {kind.Count()} entries are not done yet."));
@@ -240,7 +241,7 @@ public static partial class ConsistencyChecker
         }
 
         var functional = set.Functional.Select(f => f.Id).ToHashSet(StringComparer.Ordinal);
-        foreach (var entry in set.Parity.Where(p => p.Kind == ParityKind.Function && p.Status == "完成" && FunctionalId().IsMatch(p.MyErpRef) && !functional.Contains(p.MyErpRef)))
+        foreach (var entry in set.Parity.Where(p => p.Kind == ParityKind.Function && IsParityDone(p.Status) && p.Status != "WONT_DO" && FunctionalId().IsMatch(p.MyErpRef) && !functional.Contains(p.MyErpRef)))
         {
             issues.Add(new SourceIssue(IssueSeverity.Error, "PARITY_MISSING_REQ", $"Parity entry {entry.BlueWhaleRef} is marked done but '{entry.MyErpRef}' is not defined in any requirements.md.", entry.Location));
         }

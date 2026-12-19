@@ -3,10 +3,10 @@
     "project":  "MyERP",
     "status":  "IN_PROGRESS",
     "phase":  "P1",
-    "currentModule":  "SD",
-    "currentWorkUnit":  "WU-DOC-P1-WARN-AUDIT",
-    "lastCompletedWorkUnit":  "WU-DOC-P1-WARN-AUDIT",
-    "nextAction":  "第一期衝刺：按 backlog 收窄表次序（1～9 已完成，現為緩衝期）。下一輪做 WU-DOC-P1-PARITY-STATUS：修 DocGen 對「完成（說明）」狀態的判讀，測試完成／未開始／第二期／WONT_DO 邊界，隔離重產並核對真正未完成數；不改來源狀態。deferredVerifications 不得單獨挑驗。",
+    "currentModule":  "DOC",
+    "currentWorkUnit":  "WU-DOC-P1-PARITY-STATUS",
+    "lastCompletedWorkUnit":  "WU-DOC-P1-PARITY-STATUS",
+    "nextAction":  "第一期衝刺：按 backlog 收窄表次序（1～9 已完成，現為緩衝期）。下一輪做 WU-DOC-P1-TRACE-SYS：按最新隔離 DocGen 報告核實 SYS 39 條 TRACE_GAP，逐條比對已交付實作、REQ_DS43／REQ_IO_A 與現有測試；只補有證據的追溯，缺測試列第二期。deferredVerifications 不得單獨挑驗。",
     "modules":  {
                     "SYS":  "DONE",
                     "MD":  "DONE",
@@ -296,5 +296,5 @@
                      "consecutiveRoundsWithoutIdea":  0
                  },
     "lastSuccessfulPush":  "2026-12-19T09:22:30+08:00",
-    "updatedAt":  "2026-12-19T09:22:30+08:00"
+    "updatedAt":  "2026-12-19T09:27:41+08:00"
 }

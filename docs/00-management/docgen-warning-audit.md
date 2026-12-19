@@ -6,7 +6,7 @@
 |---|---:|---|
 | TRACE_GAP | 375 | 第一階段已交付模組 SYS 39、MD 10、INV 17、PUR 21、SD 18、BI 34，共 139；FI 114 含已交付與未交付需求，須逐需求核實；第二階段模組 CO 13、CRM 14、HR 16、PM 12、PP 34、PS 12、QM 12、SCM 9，共 122。缺資料結構／介面／測試是不同缺口，不能一律補虛構引用。 |
 | MISSING_SUBFUNCTION | 237 | FI 114（既有 6.1～6.20 需求的名稱表缺口，含未交付範圍）、INV 1（5.29）、第二階段八模組 122。僅按既有需求表補真實子功能名稱，不改需求完成狀態。 |
-| PARITY_OPEN | 3 | 這是三條彙總警告，並非三個未完成項。DocGen 現顯示 Function 170/222、Interface 108/150、Table 62/88；`ConsistencyChecker.DoneStatuses` 只比對精確「完成」，把來源的「完成（工作單元說明）」誤判為 open。來源表第 5 節實際為完成 187、未開始 33、第二期 1、WONT_DO 1；第 6 節為完成 129、未開始 20、第二期 1；第 7 節為完成 28、未開始 53、WONT_DO 4、設計完成但待 migration 3。須修判讀並核對第 7 節三條狀態，保留真正未交付項。 |
+| PARITY_OPEN | 3 | 這是三條彙總警告，並非三個未完成項。WU-DOC-P1-PARITY-STATUS 已統一判讀「完成」／「完成（說明）」／WONT_DO；隔離重產為 Function 34/222、Interface 21/150、Table 56/88。來源第 5 節為完成 187、未開始 33、第二期 1、WONT_DO 1；第 6 節為完成 129、未開始 20、第二期 1；第 7 節為完成 28、未開始 53、WONT_DO 4、設計完成但待 migration 3。真正未交付項保留 open。 |
 | SCHEMA_NOT_CHECKED | 1 | 本次離線產出沒有 `--connection`，屬驗證方式標記；12 月 18 日正式帶 DB 報告為 0 Error／626 Warning。日後重產時依資源守衛帶真實 SQL 連線核對，不將此警告當成 schema 已驗。 |
 
 ## 第一階段文件缺口
@@ -22,4 +22,4 @@ CO、CRM、HR、PM、PP、PS、QM、SCM 各 122 條 TRACE_GAP 及 122 條 MISSIN
 
 ## 後續小單元
 
-下一輪先做 `WU-DOC-P1-PARITY-STATUS`（P2）：修 DocGen 對「完成（說明）」的判讀，測試正確完成／未開始／第二期／WONT_DO 邊界，重產隔離報告，比對第 5～7 節實際計數；不改來源狀態。其後按 backlog 的 SYS、MD、INV、PUR、SD、BI 單模組小單元與 FI 6.1～6.10／6.11～6.20 兩組核實追溯及子功能，保留第二階段警告。
+2026-12-19T09:27:41+08:00：`WU-DOC-P1-PARITY-STATUS` 完成。共用判讀套用於未完成數、保留介面衝突與完成需求缺失檢查；未開始、第二期及設計完成待 migration 仍 open。後端 Debug 0 警告／錯誤、既有 DocGen 測試 22/22、最新來源隔離重產 0 Error／616 Warning。第一期 §14 暫停新增測試，以上邊界以來源第 5～7 節獨立統計及隔離報告核對；沒有改動來源狀態或正式產出。下一輪按 backlog 做 `WU-DOC-P1-TRACE-SYS`，之後依次 MD、INV、PUR、SD、BI 與 FI 兩組；第二階段警告保留。
