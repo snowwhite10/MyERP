@@ -224,7 +224,7 @@ Routes `/ar/collection-settlements/new` (`AR.SETTLEMENT.CREATE`) and `/ar/collec
 
 Errors: screen checks stop the save without a request and focus the first problem. 400 → reasons on the fields / lines named. 422 `ALLOCATION_INVALID` → banner, reason on each refused line, and "Open now" re-read. 422 `RECEIPT_*` → banner and reason under the collection. 409 / `SETTLEMENT_INVALID_STATUS` / `SETTLEMENT_NOT_FOUND` → banner and a reload button. 5xx → trace ID. Pending and Posted open read-only with the reason; the draft-saving hint is hidden in read-only mode.
 
-Screenshots: `tests/qa/FI/screenshots/6.30-*`: normal in three languages (light and dark for en and zh-Hans, light zh-Hant), validation, line issues (light and dark), server line errors (light and dark), conflict, locked and created (list notice), zh-Hant.
+Screenshots: `tests/qa/FI/screenshots/6.30-*`: normal in three languages (light and dark for en and zh-Hans, light zh-Hant), validation in zh-Hant light and en light/dark, line issues (light and dark), server line errors (light and dark), server 500 in en light/dark, conflict, locked and created (list notice), zh-Hant.
 
 ## Planned interfaces
 

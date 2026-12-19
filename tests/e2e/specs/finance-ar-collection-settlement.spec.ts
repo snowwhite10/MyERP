@@ -372,6 +372,9 @@ test('FI-SETL-UI-107 create: collection, receivables as of the date, exact amoun
   await expect(page.getByTestId('fi-settle-issue-receiptId')).toHaveText('請選擇已過帳的收款單。');
   await expect(page.getByTestId('fi-settle-issue-lines')).toHaveText('請至少加入一筆應收。');
   await captureForm(page, 'validation-light-zh-Hant');
+  await chooseLanguage(page, 'en'); await captureForm(page, 'validation-light-en');
+  await chooseTheme(page, 'dark'); await captureForm(page, 'validation-dark-en');
+  await chooseTheme(page, 'light'); await chooseLanguage(page, 'zh-Hant');
   await page.getByTestId('fi-settle-receipt-pick').click();
   await expect(page.getByTestId('erp-select-cell-31-unapplied')).toHaveText('1,200.5 TWD');
   await page.getByTestId('erp-select-row-31').click(); await page.getByTestId('erp-select-confirm').click();
@@ -430,6 +433,8 @@ test('FI-SETL-UI-107 create: collection, receivables as of the date, exact amoun
 
 test('FI-SETL-UI-108 edit: rejected becomes draft; a receivable reduced meanwhile is named on its line; stale save reloads; pending is read-only', async ({ page, pageErrors }) => {
   pageErrors.allow(/Failed to load resource: the server responded with a status of (409|422)/);
+  pageErrors.allow(/Failed to load resource: the server responded with a status of 500/);
+  pageErrors.allowApi5xx(/\/api\/v1\/ar\/collection-settlements\/4$/, 500);
   const server = seeded();
   await mockServer(page, server); await mockReceipts(page, server);
   await page.goto(PAGE);
@@ -443,6 +448,16 @@ test('FI-SETL-UI-108 edit: rejected becomes draft; a receivable reduced meanwhil
   await page.getByTestId('fi-settle-add-lines').click();
   await page.getByTestId('erp-select-row-10').click(); await page.getByTestId('erp-select-confirm').click();
   await expect(page.getByTestId('fi-settle-form-amount-10')).toHaveValue('800');
+  const unavailable = (route: Route) => route.request().method() === 'PUT'
+    ? route.fulfill({ status: 500, json: { status: 500, traceId: 'trace-settle-form-500' } }) : route.fallback();
+  await page.route(API, unavailable);
+  await chooseLanguage(page, 'en');
+  await page.getByTestId('fi-settle-save').click();
+  await expect(page.getByTestId('fi-settle-form-error')).toContainText('trace-settle-form-500');
+  await captureForm(page, 'server-error-light-en');
+  await chooseTheme(page, 'dark'); await captureForm(page, 'server-error-dark-en');
+  await chooseTheme(page, 'light'); await chooseLanguage(page, 'zh-Hant');
+  await page.unroute(API, unavailable);
   // Another settlement posted meanwhile: receivable #10 has only 300 open now.
   server.open[10] = '300';
   await page.getByTestId('fi-settle-save').click();

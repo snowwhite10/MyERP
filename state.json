@@ -4,9 +4,9 @@
     "status":  "IN_PROGRESS",
     "phase":  "P1",
     "currentModule":  "FI",
-    "currentWorkUnit":  "WU-FI-SETL-629-COLUMN-WIDTH",
-    "lastCompletedWorkUnit":  "WU-FI-SETL-629-COLUMN-WIDTH",
-    "nextAction":  "第一期衝刺：按 backlog 收窄表次序（次序 1–9 已完成，現為 12/30–31 緩衝期）。WU-FI-SETL-629-COLUMN-WIDTH 已完成。下一輪做 WU-FI-UX-SPOT-630：抽查 FI 6.30 核銷建立／編輯的正常、驗證拒絕、伺服器錯誤及英文亮暗畫面；沿用既有 E2E，P1／P2 修正，P3 記 backlog。deferredVerifications 不得單獨挑驗。",
+    "currentWorkUnit":  "WU-FI-UX-SPOT-630",
+    "lastCompletedWorkUnit":  "WU-FI-UX-SPOT-630",
+    "nextAction":  "第一期衝刺：按 backlog 收窄表次序（次序 1–9 與緩衝 WU-FI-UX-SPOT-630 已完成）。下一輪按第二期 backlog 先處理 WU-FI-010a3b：核實已核准期初來源依賴及 SQL 資源，必要時拆成 30–90 分鐘子單元；deferredVerifications 不得單獨挑驗。",
     "modules":  {
                     "SYS":  "DONE",
                     "MD":  "DONE",
@@ -297,5 +297,5 @@
                      "consecutiveRoundsWithoutIdea":  0
                  },
     "lastSuccessfulPush":  "2026-12-19T11:10:34+08:00",
-    "updatedAt":  "2026-12-19T11:10:34+08:00"
+    "updatedAt":  "2026-12-19T14:01:16+08:00"
 }

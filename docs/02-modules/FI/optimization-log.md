@@ -1,5 +1,9 @@
 # FI optimization log
 
+## 2026-12-19T14:02:34+08:00 — WU-FI-UX-SPOT-630 screenshot probe
+
+The first 500 screenshot probe failed because the rejected settlement initially contained a receivable with zero open balance. Local validation prevented the PUT, so the expected error banner never appeared. The existing E2E scenario reproduced the failure; moving the route mock and capture after the scenario selects a receivable with 800 open made the PUT and 500 banner observable. The targeted case then passed 1/1, including the later 422, successful save, 409 and read-only checks. No product defect or product-code change was found. First-phase rules paused new standalone tests.
+
 ## 2026-12-18T04:19:47+08:00 — WU-FI-003e3c atomic rollback acceptance
 
 Three targeted SQL INSERT failures at the source, allocation and Posted audit write each produced an HTTP 500 and left the full-row SHA-256 snapshots of ten SYS/FI/GL/AP/audit tables unchanged. Removing each trigger and retrying the same credit posted once with a balanced 25.0000 journal. No product defect or optimization change was found. The temporary probes were removed. Debug build had zero warnings/errors; frontend production build passed. The first-phase rule paused new automated tests.
