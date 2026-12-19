@@ -238,6 +238,8 @@ Route `/ar/sales-sources`; Finance menu; `AR.SALES_SOURCE.VIEW` for route and ev
 
 URL restoration screenshots: `tests/qa/FI/screenshots/6.31-url-restored-light-zh-Hant.png` and `6.31-url-restored-dark-zh-Hant.png` (inspected 2026-12-03).
 
+Read failure keeps the Retry read button at its content width with a visible keyboard focus outline (WU-FI-SRC-631-RETRY-WIDTH). English light/dark 500 and offline captures: `tests/qa/FI/screenshots/6.31-{server,offline}-{light,dark}-en.png`.
+
 | Interface No. | Interface | Related REQ_F |
 |---|---|---|
 | 6.31 | Sales Receivable Source View Interface | REQ_F4116.8.3 |
