@@ -1,5 +1,12 @@
 # 第一期緩衝期 UX 抽查
 
+## WU-FI-UX-SPOT-611 — 其他付款建立／編輯 6.11／6.12（2026-12-19T19:27:11+08:00）
+
+- 依 FI `ui-spec.md` REQ_IO_A6.11.1～5、6.12.1～4 審查建立、必填驗證、草稿保存、編輯 409、提款參考重複、送審 422、500、Pending／Posted 唯讀、撤回與刪除。單筆表單的部分成功、全部略過不適用；網絡中斷與無權限沒有本輪既有案例，未據此評分。
+- 既有 FI-OP-UI-107／108 2/2 通過，核對拒絕時模擬資料不變、成功時明細與列表同步、已過帳顯示傳票；首次 108 因長截圖流程超過預設 30 秒逾時，改 60 秒重跑通過，非產品失敗。既有 6.11／6.12 截圖重拍檢視後還原差異；新增並逐張目視 `tests/qa/FI/screenshots/6.11-submit-rejected-{light,dark}-en.png`、`6.12-stale-version-{light,dark}-en.png`、`6.12-submit-server-error-{light,dark}-en.png` 六圖。臨時 E2E 截圖碼已撤回。
+- 422 指明缺少費用科目對照，草稿及金額不變；409 說明另一用戶已修改並提供重載按鈕，編輯中的提款參考仍在；500 顯示可重試訊息與 `op-submit-500` 追蹤碼。英文亮暗訊息、欄位、金額可讀，沒有原樣 i18n key。UX 清單 A1／A5／A6、B1／B2／B4／B5、C1／C5、D1／D4、E1～E4：**P1 0、P2 0、P3 1**。P3（E3）：英文列表 `Electricity revised` 在 1280px 拆兩行，見 `6.11-submit-rejected-light/dark-en.png`，記 `WU-FI-OP-610-PAYEE-WIDTH`。
+- Web Interface Guidelines 審查 `other-payment-page.ts`、`other-payment-editor.ts`：表單欄位有 label／aria-label、錯誤與狀態有 live region、單號使用連結、數字欄等寬、表格內捲動及鍵盤焦點可見；本輪無其他發現。後端 Debug 建置、前端 Playwright webServer production 建置成功；無產品碼、migration 或新增測試。
+
 ## WU-FI-UX-SPOT-608 — 採購付款建立／編輯 6.8／6.9（2026-12-19T19:19:56+08:00）
 
 - 依 FI `ui-spec.md` 的 REQ_IO_A6.8.1～4、6.9.1～5 抽查必填驗證、草稿建立、編輯 409／422／500、送審拒絕、過帳成功及 Pending／Posted 唯讀。這是單筆表單，空列表、搜尋無結果、部分成功及批次略過不適用；網絡中斷、無權限沒有本輪既有畫面案例，未據此評分。
