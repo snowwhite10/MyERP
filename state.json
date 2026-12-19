@@ -4,9 +4,9 @@
     "status":  "IN_PROGRESS",
     "phase":  "P1",
     "currentModule":  "FI",
-    "currentWorkUnit":  "WU-FI-010b2",
-    "lastCompletedWorkUnit":  "WU-FI-010b2",
-    "nextAction":  "第一期衝刺：按 backlog 收窄表次序（次序 1–9 與緩衝文件覆核已完成）。WU-FI-010b 已結清（010b1 頁面、010b2 匯出 ADR-287）；7.17 Playwright 截圖與 UX 審查屬新 E2E，移到 WU-FI-010b3（第二期，2027-01 後）。下一輪：收窄表已無待做項，按緩衝期先確認 WU-P0-015／WU-P0-016 真實啟動 smoke 是否可重試（記憶體守衛 PASS 才跑，否則 SKIP）；不可重試就從 backlog 選下一個不需新增測試的 P2 FI 項目（候選 WU-FI-011a 銀行流水證據，先讀其依賴 011d 設計）。第一期 §14 仍暫停新增測試。deferredVerifications 不單獨挑驗。",
+    "currentWorkUnit":  "WU-FI-UX-SPOT-607",
+    "lastCompletedWorkUnit":  "WU-FI-UX-SPOT-607",
+    "nextAction":  "第一期衝刺：按 backlog 收窄表次序（次序 1–9、緩衝文件覆核、WU-P0-015／016 smoke（12-18 DONE）均已完成；表中無待做項）。緩衝期下一項：WU-FI-PP-607-COLUMN-WIDTH（6.7 採購付款列表 1280px 欄寬：供應商／資金帳戶欄最小寬度、使未核銷金額首屏可見；參照 626／629 欄寬修正，用既有 FI-PP-UI-101 重拍英文亮暗目視）。之後可續抽查 6.15 付款核銷列表（WU-FI-UX-SPOT-615，先在 backlog 加列）。第一期 §14 仍暫停新增測試。deferredVerifications 不單獨挑驗。",
     "modules":  {
                     "SYS":  "DONE",
                     "MD":  "DONE",
@@ -148,7 +148,8 @@
                              "WU-SD-006c4b":  0,
                              "WU-FI-010a3b2b":  0,
                              "WU-FI-010b1":  0,
-                             "WU-FI-010b2":  0
+                             "WU-FI-010b2":  0,
+                             "WU-FI-UX-SPOT-607":  0
                          },
     "blockedWorkUnits":  [
 
@@ -300,5 +301,5 @@
                      "consecutiveRoundsWithoutIdea":  0
                  },
     "lastSuccessfulPush":  "2026-12-19T15:39:20+08:00",
-    "updatedAt":  "2026-12-19T15:39:20+08:00"
+    "updatedAt":  "2026-12-19T15:41:49+08:00"
 }
