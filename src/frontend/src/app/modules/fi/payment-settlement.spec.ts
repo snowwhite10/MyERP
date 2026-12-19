@@ -234,6 +234,11 @@ describe('FI-PSET-UI payment write-off list', () => {
     expect(text('fi-pset-error')).toContain('Some lines cannot be written off. Nothing was saved or applied');
     expect(text('fi-pset-line-error-1')).toBe('Line 1 (payable #10): the payable was posted after the write-off date.');
     expect(text('fi-pset-line-error-2')).toContain("more than the payable's current open amount");
+    // A failed detail read for the invoice labels keeps the payable IDs and adds no error.
+    http.expectOne(r => r.url === `${API}/1` && r.method === 'GET').flush('gone', { status: 404, statusText: 'Not Found' });
+    fixture.detectChanges();
+    expect(text('fi-pset-line-error-1')).toContain('(payable #10)');
+    expect(text('fi-pset-error')).toContain('Some lines cannot be written off');
     // An immediate approval refused by posting (balances used meanwhile) keeps its posting code and line reasons.
     by('fi-pset-submit-1')!.click();
     http.expectOne(`${API}/1/submit`).flush(JSON.stringify({ status: 422, errorCode: 'FI.PAYMENT_WRITEOFF_POSTING.ALLOCATION_INVALID',
@@ -242,6 +247,10 @@ describe('FI-PSET-UI payment write-off list', () => {
     fixture.detectChanges();
     expect(text('fi-pset-error')).toContain('No payable was reduced');
     expect(by('fi-pset-line-error-2')).toBeNull();
+    http.expectOne(r => r.url === `${API}/1` && r.method === 'GET')
+      .flush(JSON.stringify({ lines: [{ payableId: 10, sourceDocumentNo: 'PI2026120010' }] }));
+    fixture.detectChanges();
+    expect(text('fi-pset-line-error-1')).toContain('(payable PI2026120010)');
     by('fi-pset-submit-1')!.click();
     http.expectOne(`${API}/1/submit`).flush(JSON.stringify({ status: 422, errorCode: 'FI.PAYMENT_WRITEOFF_POSTING.MAPPING_MISSING' }),
       { status: 422, statusText: 'Unprocessable' });

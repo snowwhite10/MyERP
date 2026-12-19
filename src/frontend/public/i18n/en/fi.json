@@ -6,7 +6,7 @@
     "keyword": "Document number, payer or deposit reference", "keywordHint": "Search document, payer or reference…",
     "status": "Status", "allStatuses": "All statuses", "from": "From", "to": "To", "search": "Search", "reset": "Reset",
     "rangeInvalid": "End date must be on or after start date.", "retry": "Try again", "scrollHint": "Scroll the table sideways to see the amount, status and journal.", "loadFailed": "Could not load other collections. Try again.",
-    "empty": "No other collections yet.", "searchEmpty": "No collections match these filters.",
+    "empty": "No other collections yet.", "searchEmpty": "No other collections match these filters.",
     "documentNo": "Document no.", "businessDate": "Business date", "payer": "Payer", "category": "Income category",
     "mapping": "Income account setup", "fundAccount": "Fund account", "bankReference": "Deposit reference", "amount": "Base amount", "journal": "GL journal",
     "state": { "draft": "Draft", "pending": "Pending approval", "rejected": "Rejected", "approved": "Approved", "posted": "Posted" },

@@ -192,6 +192,12 @@ describe('FI-SETL-UI collection settlement list', () => {
     expect(text('fi-settle-error')).toContain('Some lines cannot be settled. Nothing was settled');
     expect(text('fi-settle-line-error-1')).toBe('Line 1 (receivable #10): the receivable was posted after the settlement date.');
     expect(text('fi-settle-line-error-2')).toContain('more than the receivable\'s current open amount');
+    // The refused lines are then labelled by their invoice number from a detail read (receivable #id until it returns).
+    http.expectOne(r => r.url === `${API}/1` && r.method === 'GET')
+      .flush(JSON.stringify({ lines: [{ receivableId: 10, sourceDocumentNo: 'SI2026120010' }, { receivableId: 11, sourceDocumentNo: null }] }));
+    fixture.detectChanges();
+    expect(text('fi-settle-line-error-1')).toBe('Line 1 (receivable SI2026120010): the receivable was posted after the settlement date.');
+    expect(text('fi-settle-line-error-2')).toContain('#11');
     // The next action clears the old line reasons.
     by('fi-settle-submit-1')!.click();
     http.expectOne(`${API}/1/submit`).flush(JSON.stringify({ status: 422, errorCode: 'FI.COLLECTION_WRITEOFF.RECEIPT_INSUFFICIENT' }),

@@ -73,7 +73,7 @@ const TAG: Record<OtherCollectionStatus, DocumentStatus> = {
       @if (rangeInvalid()) { <p class="field-error" role="alert" data-testid="fi-oc-range-error">{{ 'fi.otherCollection.rangeInvalid' | translate }}</p> }
       @if (error()) { <erp-api-error-display [messageKey]="error()!" [traceId]="traceId()" data-testid="fi-oc-error" />
         <button nz-button type="button" (click)="load()" data-testid="fi-oc-retry">{{ 'fi.otherCollection.retry' | translate }}</button> }
-      <p class="scroll-hint">{{ 'fi.otherCollection.scrollHint' | translate }}</p>
+      @if (rows().length) { <p class="scroll-hint" data-testid="fi-oc-scroll-hint">{{ 'fi.otherCollection.scrollHint' | translate }}</p> }
       <div class="table-scroll"><nz-table #table [nzData]="rows()" [nzLoading]="loading()" [nzFrontPagination]="false" [nzTotal]="total()"
         [nzPageIndex]="page()" [nzPageSize]="pageSize()" [nzShowSizeChanger]="true" [nzPageSizeOptions]="pageSizeOptions" (nzQueryParams)="onQuery($event)"
         [nzNoResult]="(listFailed() ? 'fi.otherCollection.loadFailed' : filtered() ? 'fi.otherCollection.searchEmpty' : 'fi.otherCollection.empty') | translate"

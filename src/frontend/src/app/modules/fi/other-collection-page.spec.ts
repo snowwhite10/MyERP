@@ -53,6 +53,7 @@ describe('FI-OC-UI other collection list', () => {
     expect(element.querySelector('[data-testid="fi-oc-map-7"]')?.textContent).toContain('Missing income account');
     expect(element.textContent).toContain('Draft');
     expect(element.querySelector('[data-testid="fi-oc-row-7"]')?.textContent).toContain('—');
+    expect(element.querySelector('[data-testid="fi-oc-scroll-hint"]')?.textContent).toContain('Scroll the table sideways');
   });
 
   it('FI-OC-UI-003 shows a Posted journal and names an inactive category or unusable account', () => {
@@ -79,11 +80,13 @@ describe('FI-OC-UI other collection list', () => {
   it('FI-OC-UI-004 distinguishes empty, filtered empty and invalid date range', () => {
     const { fixture, http, element, view } = create(list([]));
     expect(element.textContent).toContain('No other collections yet.');
+    expect(element.querySelector('[data-testid="fi-oc-scroll-hint"]')).toBeNull();
     view.status = 'Posted'; view.search();
     http.expectOne(r => isList(r) && r.params.get('status') === 'Posted').flush(list([]));
     http.expectOne(MAP_URL).flush({ items: [] });
     fixture.detectChanges();
-    expect(element.textContent).toContain('No collections match these filters.');
+    expect(element.textContent).toContain('No other collections match these filters.');
+    expect(element.querySelector('[data-testid="fi-oc-scroll-hint"]')).toBeNull();
     view.from = '2026-12-31'; view.to = '2026-12-01'; view.search(); fixture.detectChanges();
     expect(element.querySelector('[data-testid="fi-oc-range-error"]')?.textContent).toContain('End date');
     http.expectNone(isList);
@@ -97,6 +100,7 @@ describe('FI-OC-UI other collection list', () => {
     fixture.detectChanges();
     expect(element.textContent).toContain('trace-77');
     expect(element.textContent).toContain('Could not load other collections');
+    expect(element.querySelector('[data-testid="fi-oc-scroll-hint"]')).toBeNull();
     element.querySelector<HTMLButtonElement>('[data-testid="fi-oc-retry"]')!.click();
     http.expectOne(isList).flush(list());
     http.expectOne(MAP_URL).flush('error', { status: 500, statusText: 'Server Error' });

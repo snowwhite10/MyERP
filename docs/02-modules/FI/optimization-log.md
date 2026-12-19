@@ -1,5 +1,9 @@
 # FI optimization log
 
+## 2026-12-19T19:53:26+08:00 — WU-FI-OC-604-EMPTY-HINT stale settlement unit tests
+
+The full frontend run failed 54–152 tests across 4–11 unrelated files, with a different set each run; each file alone passed. Baseline (changes stashed) reproduced it with collection-settlement.spec.ts and payment-settlement.spec.ts alone. Cause: commit 9cff310d made a refused submit with line errors read the settlement detail to label lines by invoice number, but FI-SETL-UI-007 and FI-PSET-UI-007 never handled that GET. `HttpTestingController.verify()` in afterEach threw, TestBed was not reset, and every later file in the same Vitest worker failed with "Cannot configure the test module…". Fix: both tests now expect the detail read — the collection test checks the receivable #id label before it returns and the invoice number after; the payment test checks that a 404 keeps the payable #id with no new error and that a later read shows the invoice number. No product code changed; full run 1716/1716.
+
 ## 2026-12-19T14:02:34+08:00 — WU-FI-UX-SPOT-630 screenshot probe
 
 The first 500 screenshot probe failed because the rejected settlement initially contained a receivable with zero open balance. Local validation prevented the PUT, so the expected error banner never appeared. The existing E2E scenario reproduced the failure; moving the route mock and capture after the scenario selects a receivable with 800 open made the PUT and 500 banner observable. The targeted case then passed 1/1, including the later 422, successful save, 409 and read-only checks. No product defect or product-code change was found. First-phase rules paused new standalone tests.
