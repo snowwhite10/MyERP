@@ -4,9 +4,9 @@
     "status":  "IN_PROGRESS",
     "phase":  "P1",
     "currentModule":  "FI",
-    "currentWorkUnit":  "WU-FI-UX-SPOT-615",
-    "lastCompletedWorkUnit":  "WU-FI-UX-SPOT-615",
-    "nextAction":  "第一期衝刺：按 backlog 收窄表次序（次序 1–9、緩衝文件覆核、WU-P0-015／016 smoke 均已完成；表中無待做項）。緩衝期下一項：WU-FI-PSET-615-COLUMN-WIDTH（6.15 付款核銷列表英文供應商欄在 1280px 拆三行；設定最小欄寬及表格內捲動，保持金額／動作可讀、頁面不溢出，重跑既有 FI-PSET-UI-101 並目視三語亮暗）。第一期 §14 暫停新增測試；deferredVerifications 不單獨挑驗。",
+    "currentWorkUnit":  "WU-FI-PSET-615-COLUMN-WIDTH",
+    "lastCompletedWorkUnit":  "WU-FI-PSET-615-COLUMN-WIDTH",
+    "nextAction":  "第一期衝刺：按 backlog 收窄表次序（次序 1–9、緩衝文件覆核、WU-P0-015／016 smoke 均已完成；表中無待做項）。緩衝期下一項：WU-FI-UX-SPOT-616（依 FI ui-spec 6.16 抽查付款核銷建立／編輯的正常、驗證拒絕、409、422、500、成功及英文亮暗畫面，沿用既有 E2E 截圖逐張目視；P1／P2 本單元修正，P3 記 backlog）。第一期 §14 暫停新增測試；deferredVerifications 不單獨挑驗。",
     "modules":  {
                     "SYS":  "DONE",
                     "MD":  "DONE",
@@ -300,6 +300,6 @@
                      "rounds":  0,
                      "consecutiveRoundsWithoutIdea":  0
                  },
-    "lastSuccessfulPush":  "2026-12-19T16:05:41+08:00",
-    "updatedAt":  "2026-12-19T16:05:41+08:00"
+    "lastSuccessfulPush":  "2026-12-19T16:14:32+08:00",
+    "updatedAt":  "2026-12-19T16:14:32+08:00"
 }

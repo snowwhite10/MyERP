@@ -101,25 +101,23 @@ const NO_FILTERS: Filters = { keyword: '', status: '', from: '', to: '' };
         <thead><tr>
           <th nzColumnKey="documentNo" [nzSortFn]="true" [nzSortOrder]="sortOrderOf(sort(), 'documentNo')">{{ 'fi.paymentSettlement.documentNo' | translate }}</th>
           <th nzColumnKey="businessDate" [nzSortFn]="true" [nzSortOrder]="sortOrderOf(sort(), 'businessDate')">{{ 'fi.paymentSettlement.businessDate' | translate }}</th>
-          <th>{{ 'fi.paymentSettlement.supplier' | translate }}</th>
+          <th class="supplier-col">{{ 'fi.paymentSettlement.supplier' | translate }}</th>
           <th>{{ 'fi.paymentSettlement.payment' | translate }}</th>
           <th nzAlign="right">{{ 'fi.paymentSettlement.lineCount' | translate }}</th>
           <th nzColumnKey="totalAmount" [nzSortFn]="true" [nzSortOrder]="sortOrderOf(sort(), 'totalAmount')" nzAlign="right">{{ 'fi.paymentSettlement.totalAmount' | translate }}</th>
+          <th>{{ 'fi.paymentSettlement.actions' | translate }}</th>
           <th>{{ 'fi.paymentSettlement.status' | translate }}</th>
           <th>{{ 'fi.paymentSettlement.journal' | translate }}</th>
-          <th>{{ 'fi.paymentSettlement.actions' | translate }}</th>
         </tr></thead>
         <tbody>@for (row of table.data; track row.id) {
           <tr [attr.data-testid]="'fi-pset-row-' + row.id">
             <td><a class="doc-link" [attr.href]="settlementHref(row.id)" (click)="onOpenClick($event, row.id)" translate="no"
               [attr.data-testid]="'fi-pset-view-' + row.id">{{ row.documentNo }}</a></td>
             <td class="date">{{ row.businessDate }}</td>
-            <td>{{ partyLabel(row.supplierCode, row.supplierName, row.supplierId) }}</td>
+            <td class="supplier-col">{{ partyLabel(row.supplierCode, row.supplierName, row.supplierId) }}</td>
             <td class="doc" [attr.data-testid]="'fi-pset-payment-' + row.id">{{ row.paymentDocumentNo ?? '#' + row.paymentId }}</td>
             <td class="count">{{ row.lineCount }}</td>
             <td class="num" [attr.data-testid]="'fi-pset-total-' + row.id"><span class="amt">{{ money(row.totalAmount) }}</span> {{ row.currency }}</td>
-            <td><erp-status-tag [status]="tagStatus(row.status)" [labelKey]="statusLabel(row.status)" [testId]="'fi-pset-status-' + row.id" /></td>
-            <td class="doc" [attr.data-testid]="'fi-pset-journal-' + row.id">{{ row.journalId !== null ? '#' + row.journalId : ('fi.paymentSettlement.notPosted' | translate) }}</td>
             <td class="actions">
               @if (row.status === 'Draft' || row.status === 'Rejected') {
                 <a nz-button nzType="link" *erpHasPermission="'AP.SETTLEMENT.EDIT'" [routerLink]="[row.id, 'edit']" [attr.data-testid]="'fi-pset-edit-' + row.id">{{ 'fi.paymentSettlement.edit' | translate }}</a>
@@ -132,6 +130,8 @@ const NO_FILTERS: Filters = { keyword: '', status: '', from: '', to: '' };
                 <button nz-button nzType="link" nzDanger type="button" *erpHasPermission="'AP.SETTLEMENT.DELETE'" [disabled]="busy()" [attr.data-testid]="'fi-pset-delete-' + row.id" (click)="remove(row)">{{ 'fi.paymentSettlement.delete' | translate }}</button>
               }
             </td>
+            <td><erp-status-tag [status]="tagStatus(row.status)" [labelKey]="statusLabel(row.status)" [testId]="'fi-pset-status-' + row.id" /></td>
+            <td class="doc" [attr.data-testid]="'fi-pset-journal-' + row.id">{{ row.journalId !== null ? '#' + row.journalId : ('fi.paymentSettlement.notPosted' | translate) }}</td>
           </tr>
         }</tbody>
       </nz-table></div>
@@ -173,7 +173,7 @@ const NO_FILTERS: Filters = { keyword: '', status: '', from: '', to: '' };
         </section>
       }
     </section>`,
-  styles: `:host{display:block;min-width:0}.live{display:contents}.settlements{display:grid;gap:16px;color:var(--erp-color-text);min-width:0}header{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}h1,h2{margin:0}h1{font-size:20px}h2{font-size:16px;display:flex;gap:8px;align-items:center}.hint,.muted,.state-hint{margin:0;color:var(--erp-color-text-secondary)}.muted{font-size:12px}.filters{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.filters input[type=search]{max-width:260px}.filters label{display:flex;gap:4px;align-items:center}.filters select,.filters input[type=date]{background-color:var(--erp-color-bg-container);color:var(--erp-color-text);border:1px solid var(--erp-color-border);border-radius:4px}.field-error{margin:0;color:var(--erp-color-error-text)}.line-errors{margin:0;padding-left:20px;color:var(--erp-color-error-text)}.reductions{margin:0;padding-left:20px;font-variant-numeric:tabular-nums}.num{text-align:right;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;min-width:96px}.count{text-align:right;font-variant-numeric:tabular-nums}.ref{overflow-wrap:anywhere}.date,.doc,.amt{white-space:nowrap}.actions{min-width:160px}.actions button,.actions a{padding:0 4px}.table-scroll{min-width:0;overflow-x:auto;overscroll-behavior-inline:contain}.table-scroll th{white-space:nowrap}.doc-link{color:var(--erp-color-primary);text-decoration:underline;cursor:pointer;white-space:nowrap}.doc-link:hover{filter:brightness(.8)}.detail{display:grid;gap:12px;padding:16px;border:1px solid var(--erp-color-border);border-radius:8px;background:var(--erp-color-bg-container);min-width:0}.detail dl{display:grid;grid-template-columns:minmax(120px,180px) 1fr;gap:8px;margin:0}.detail dt{font-weight:600}.detail dd{margin:0;min-width:0}.lines-wrap{overflow-x:auto;min-width:0}.lines{width:100%;border-collapse:collapse}.lines caption{caption-side:top;text-align:left;font-weight:600;padding-bottom:4px;color:var(--erp-color-text)}.lines th,.lines td{padding:6px 8px;border-bottom:1px solid var(--erp-color-border)}.lines th{font-weight:600;text-align:left}.lines th.num{text-align:right}a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--erp-color-primary);outline-offset:2px}@media (max-width:600px){.detail dl{grid-template-columns:1fr}}`,
+  styles: `:host{display:block;min-width:0}.live{display:contents}.settlements{display:grid;gap:16px;color:var(--erp-color-text);min-width:0}header{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}h1,h2{margin:0}h1{font-size:20px}h2{font-size:16px;display:flex;gap:8px;align-items:center}.hint,.muted,.state-hint{margin:0;color:var(--erp-color-text-secondary)}.muted{font-size:12px}.filters{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.filters input[type=search]{max-width:260px}.filters label{display:flex;gap:4px;align-items:center}.filters select,.filters input[type=date]{background-color:var(--erp-color-bg-container);color:var(--erp-color-text);border:1px solid var(--erp-color-border);border-radius:4px}.field-error{margin:0;color:var(--erp-color-error-text)}.line-errors{margin:0;padding-left:20px;color:var(--erp-color-error-text)}.reductions{margin:0;padding-left:20px;font-variant-numeric:tabular-nums}.num{text-align:right;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;min-width:96px}.count{text-align:right;font-variant-numeric:tabular-nums}.ref{overflow-wrap:anywhere}.date,.doc,.amt{white-space:nowrap}.actions{min-width:160px}.actions button,.actions a{padding:0 4px}.table-scroll{min-width:0;overflow-x:auto;overscroll-behavior-inline:contain}.table-scroll th,.table-scroll .num{white-space:nowrap}.table-scroll ::ng-deep .ant-table-pagination.ant-pagination{position:sticky;left:0;width:fit-content;max-width:100%;justify-content:flex-start}.supplier-col{min-width:15em;overflow-wrap:anywhere}.doc-link{color:var(--erp-color-primary);text-decoration:underline;cursor:pointer;white-space:nowrap}.doc-link:hover{filter:brightness(.8)}.detail{display:grid;gap:12px;padding:16px;border:1px solid var(--erp-color-border);border-radius:8px;background:var(--erp-color-bg-container);min-width:0}.detail dl{display:grid;grid-template-columns:minmax(120px,180px) 1fr;gap:8px;margin:0}.detail dt{font-weight:600}.detail dd{margin:0;min-width:0}.lines-wrap{overflow-x:auto;min-width:0}.lines{width:100%;border-collapse:collapse}.lines caption{caption-side:top;text-align:left;font-weight:600;padding-bottom:4px;color:var(--erp-color-text)}.lines th,.lines td{padding:6px 8px;border-bottom:1px solid var(--erp-color-border)}.lines th{font-weight:600;text-align:left}.lines th.num{text-align:right}a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--erp-color-primary);outline-offset:2px}@media (max-width:600px){.detail dl{grid-template-columns:1fr}}`,
 })
 export class PaymentSettlementPage {
   payableLabel(line: PaymentSettlementLine): string { return line.sourceDocumentNo || `#${line.payableId}`; }
