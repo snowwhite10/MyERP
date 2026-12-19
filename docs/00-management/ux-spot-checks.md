@@ -1,5 +1,14 @@
 # 第一期緩衝期 UX 抽查
 
+## WU-FI-UX-SPOT-617 — 客戶信用額度 6.17／6.18／6.19（2026-12-19T20:49:05+08:00）
+
+- 依 FI `ui-spec.md` 6.17（列表）、6.18（新增對話框）、6.19（編輯對話框）抽查列表空列表、搜尋無結果、500、網絡錯誤，對話框驗證、儲存 409 重疊／422 本位幣未設定／500，以及編輯開啟與版本衝突 409。正常列表、建立／停用成功、權限已有既有三語截圖，本輪不重拍；單筆對話框的部分成功、全部略過不適用。
+- 既有 finance-credit-limit.spec 9/9 加臨時英文截圖流程 2/2（首跑因編輯對話框開啟時無法切換主題而失敗，改為只拍暗色後通過，屬臨時碼問題）；臨時碼已撤回，重拍的既有圖還原，只保留受修正影響的 `6.17-overlap-light-zh-Hant.png`。新增並逐張目視 `tests/qa/FI/screenshots/6.17-{empty,no-results,server-error,network-error}-{light,dark}-en.png`、`6.18-{validation,save-409,save-422,save-500}-{light,dark}-en.png`、`6.19-edit-dark-en.png`、`6.19-stale-{light,dark}-en.png` 共 19 張；建立／修改成功圖因臨時 mock 不回寫列表而與提示不一致，沒有提交（成功狀態以既有 `6.17-created-*` 有狀態 mock 圖為準）。
+- **對話框間距（本單元重點）：** 修正前 `erp-api-error-display` 放在 form 外且無間距，與 6.21 修正前相同。同輪比照修正：`credit-limit-page.ts` 對話框內容包入 `.credit-dialog`（`display:grid;gap:12px`）；臨時 E2E 量測 409／422／500 亮暗錯誤框與表單間距皆 12px，`6.17-overlap-light-zh-Hant.png` 重拍後亦見間距。
+- A1～A6：409 重疊、422、500 都留在對話框並保留輸入，沒有誤報成功；422 說明「company base currency is not set…Master data > Currencies」可行動。B2／B3：列表與儲存 500 顯示 Trace ID；網絡中斷寫「Unable to reach the server…」並有 Retry，表格同時寫「could not be loaded」。C2：空列表與「No credit limits match these filters. Adjust the filters.」字句不同。驗證逐欄英文原因與紅框。D1／E1：英文無原樣 key，亮暗錯誤框、驗證紅字、狀態標籤可辨。對話框遮罩只到 720px 為 fullPage 截圖現象。
+- **P1 0、P2 0、P3 1：** B2 `6.19-stale-{light,dark}-en.png`：編輯版本衝突後對話框關閉並已自動重讀列表，但訊息仍寫「Reload and try again.」，與畫面已重讀不符（不誤導資料）；已有共用鍵 `errors.COMMON.CONCURRENCY.CONFLICT_RELOADED`，列 `WU-FI-CREDIT-619-STALE-RELOADED`。
+- Web Interface Guidelines 審查 `credit-limit-page.ts` 對話框：欄位有 label 與必填標記、錯誤 role=alert 貼近欄位、焦點可見、金額 inputmode=decimal；錯誤框無間距即本輪已修項目。前端 production 建置由 Playwright webServer 成功完成；無後端或 migration 變更，第一期 §14 未新增測試。
+
 ## WU-FI-UX-SPOT-622 — 會計期間 6.20／6.21 與已過帳傳票 6.22（2026-12-19T20:31:00+08:00）
 
 - 依 FI `ui-spec.md` 6.20（期間列表）、6.21（新增／改日期對話框）、6.22（已過帳傳票列表）抽查正常、空列表、搜尋無結果、500、網絡錯誤，6.21 另看驗證錯誤、儲存 500 與建立成功。重疊 409、Posted 422、版本衝突與刪除已由 FI-GL-UI-013/016/017/018 覆蓋並有繁中截圖，本輪不重拍；6.22 為唯讀查詢，驗證／409／422／批次結果不適用。

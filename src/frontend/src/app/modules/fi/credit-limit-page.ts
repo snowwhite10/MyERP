@@ -99,7 +99,7 @@ function validDate(value: string): boolean {
     <nz-modal [nzVisible]="dialogOpen()" [nzTitle]="(editing() ? 'fi.creditLimit.editTitle' : 'fi.creditLimit.createTitle') | translate"
       [nzOkText]="'fi.creditLimit.save' | translate" [nzCancelText]="'fi.creditLimit.cancel' | translate" [nzOkLoading]="saving()"
       (nzOnOk)="save()" (nzOnCancel)="requestCloseDialog()">
-      <ng-container *nzModalContent>
+      <ng-container *nzModalContent><div class="credit-dialog">
         @if (saveError()) { <erp-api-error-display data-testid="fi-credit-save-error" [messageKey]="saveError()!" [traceId]="saveTraceId()" /> }
         <form class="credit-form" [formGroup]="form" (ngSubmit)="save()" data-testid="fi-credit-form" novalidate>
           <span id="fi-credit-form-customer">{{ 'fi.creditLimit.customer' | translate }} <span class="required" aria-hidden="true" data-testid="fi-credit-required-customer">*</span></span>
@@ -123,9 +123,9 @@ function validDate(value: string): boolean {
           <p class="muted">{{ 'fi.creditLimit.amountHint' | translate }}</p>
           @if (invalid('amount')) { <p class="field-error" role="alert" data-testid="fi-credit-amount-error">{{ 'fi.creditLimit.amountInvalid' | translate }}</p> }
         </form>
-      </ng-container>
+      </div></ng-container>
     </nz-modal>`,
-  styles: `.live{display:contents}.credit-page{display:grid;gap:16px;color:var(--erp-color-text);min-width:0}h1{margin:0}.credit-head{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center}.hint,.muted{margin:0;color:var(--erp-color-text-secondary)}.filters{display:flex;gap:12px;flex-wrap:wrap;align-items:end}.field{display:grid;gap:4px}.picker{display:flex;gap:8px;align-items:center;flex-wrap:wrap;min-height:32px}.picker span{overflow-wrap:anywhere}.filters input,.filters select{min-height:32px;padding:4px;background:var(--erp-color-bg-container);color:var(--erp-color-text);border:1px solid var(--erp-color-border);border-radius:4px}.filter-actions{display:flex;gap:8px}.number{text-align:right!important;font-variant-numeric:tabular-nums;white-space:nowrap}.actions{white-space:nowrap}.credit-form{display:grid;gap:8px}.required,.field-error{color:var(--erp-color-error-text)}.field-error{margin:0}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--erp-color-primary);outline-offset:2px}`,
+  styles: `.live{display:contents}.credit-page{display:grid;gap:16px;color:var(--erp-color-text);min-width:0}h1{margin:0}.credit-head{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center}.hint,.muted{margin:0;color:var(--erp-color-text-secondary)}.filters{display:flex;gap:12px;flex-wrap:wrap;align-items:end}.field{display:grid;gap:4px}.picker{display:flex;gap:8px;align-items:center;flex-wrap:wrap;min-height:32px}.picker span{overflow-wrap:anywhere}.filters input,.filters select{min-height:32px;padding:4px;background:var(--erp-color-bg-container);color:var(--erp-color-text);border:1px solid var(--erp-color-border);border-radius:4px}.filter-actions{display:flex;gap:8px}.number{text-align:right!important;font-variant-numeric:tabular-nums;white-space:nowrap}.actions{white-space:nowrap}.credit-dialog{display:grid;gap:12px}.credit-form{display:grid;gap:8px}.required,.field-error{color:var(--erp-color-error-text)}.field-error{margin:0}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--erp-color-primary);outline-offset:2px}`,
 })
 export class CreditLimitPage implements HasUnsavedChanges {
   private readonly api = inject(CreditLimitService);
