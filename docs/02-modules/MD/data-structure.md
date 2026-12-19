@@ -62,7 +62,7 @@ erDiagram
 
 | Requirement ID | Version | Table Name | Description | Author | Related REQ_F |
 |---|---|---|---|---|---|
-| REQ_DS43.106 | 1.2 | md_customer | This table stores customer master records within a company. | Developer | REQ_F4118.1.1, REQ_F4118.1.2, REQ_F4118.1.3, REQ_F4118.1.4, REQ_F4118.1.5, REQ_F4118.1.6, REQ_F4118.1.8 |
+| REQ_DS43.106 | 1.2 | md_customer | This table stores customer master records within a company. | Developer | REQ_F4118.1.1, REQ_F4118.1.2, REQ_F4118.1.3, REQ_F4118.1.4, REQ_F4118.1.5, REQ_F4118.1.6, REQ_F4118.1.7, REQ_F4118.1.8 |
 
 `md_customer` 使用 `id` bigint identity 主鍵、`company_id` bigint、`code` varchar(30)、`name` nvarchar(200)、可空 `category_id`、`is_active`／`is_deleted`、`version`、審計欄位與可空且檢查 JSON 的 `custom_fields`。`review_status` varchar(16) 非空，值為 Pending／Approved／Rejected；新增預設 Pending，migration 將既有客戶設為 Approved。唯一索引 `(company_id, code)` 包含軟刪除資料；分類以 `(company_id, category_id)` 複合外鍵參照 `md_customer_category` 的 `(company_id, id)`，阻止跨公司及刪除已引用分類。SYS 審批只存客戶 ID，MD 不建跨模組 SYS FK。
 
@@ -111,7 +111,7 @@ erDiagram
 
 | Requirement ID | Version | Table Name | Description | Author | Related REQ_F |
 |---|---|---|---|---|---|
-| REQ_DS43.108 | 1.2 | md_supplier | This table stores supplier master records within a company. | Developer | REQ_F4118.2.1, REQ_F4118.2.2, REQ_F4118.2.3, REQ_F4118.2.4, REQ_F4118.2.5, REQ_F4118.2.6, REQ_F4118.2.8 |
+| REQ_DS43.108 | 1.2 | md_supplier | This table stores supplier master records within a company. | Developer | REQ_F4118.2.1, REQ_F4118.2.2, REQ_F4118.2.3, REQ_F4118.2.4, REQ_F4118.2.5, REQ_F4118.2.6, REQ_F4118.2.7, REQ_F4118.2.8 |
 
 欄位與 `md_customer` 相同（BlueWhale Vendor，REQ_DS43.72）：`id` bigint identity 主鍵、`company_id` bigint、`code` varchar(30)、`name` nvarchar(200)、可空 `category_id`、`is_active`／`is_deleted`、`version`、審計欄位與可空且檢查 JSON 的 `custom_fields`。唯一索引 `ux_md_supplier_company_id_code`（含軟刪除）、名稱索引 `ix_md_supplier_company_id_name`；分類以複合外鍵 `fk_md_supplier_md_supplier_category_company_id_category_id`（`(company_id, category_id)` → `ak_md_supplier_category_company_id_id`）參照，阻止跨公司及刪除已引用分類。客戶與供應商共用領域基底 `BusinessPartner<TCategory>` 及 EF 設定 `BusinessPartnerModel`；migration `MasterData_Supplier` 只新增此表，`md_customer` 結構不變。
 
@@ -505,8 +505,8 @@ erDiagram
 
 | Requirement ID | Version | Table Name | Description | Author | Related REQ_F |
 |---|---|---|---|---|---|
-| REQ_DS43.128 | 1.0 | md_customer_contact | This table stores the contact persons of clients. | Developer | REQ_F4118.41.1, REQ_F4118.41.2, REQ_F4118.41.3, REQ_F4118.41.4 |
-| REQ_DS43.129 | 1.0 | md_customer_address | This table stores the delivery addresses of clients. | Developer | REQ_F4118.42.1, REQ_F4118.42.2, REQ_F4118.42.3, REQ_F4118.42.4 |
+| REQ_DS43.128 | 1.0 | md_customer_contact | This table stores the contact persons of clients. | Developer | REQ_F4118.1.7, REQ_F4118.41.1, REQ_F4118.41.2, REQ_F4118.41.3, REQ_F4118.41.4 |
+| REQ_DS43.129 | 1.0 | md_customer_address | This table stores the delivery addresses of clients. | Developer | REQ_F4118.1.7, REQ_F4118.42.1, REQ_F4118.42.2, REQ_F4118.42.3, REQ_F4118.42.4 |
 
 兩表有主檔基底欄位（啟用、軟刪除、版本、審計）及 `customer_id`、`is_default`。`md_customer` 新增 `(company_id, id)` 唯一約束 `ak_md_customer_company_id_id`，子表以 `(company_id, customer_id)` 複合外鍵參照。每表有外鍵索引 `ix_*_company_id_customer_id`、篩選唯一索引 `ux_*_company_id_customer_id_default`（`[is_default] = 1`），以及 CHECK `ck_*_default_active`（`is_default = 0 OR (is_active = 1 AND is_deleted = 0)`）。聯絡人：`name` nvarchar(100) 必填、`position` nvarchar(100)、`mobile`／`phone` nvarchar(50)、`email` varchar(200)、`messaging_id` nvarchar(100)、`note` nvarchar(500)。地址：`address` nvarchar(300) 必填、`postal_code` varchar(20)、`recipient` nvarchar(100)、`phone` nvarchar(50)（ADR-043）。
 
@@ -542,7 +542,7 @@ erDiagram
 
 | Requirement ID | Version | Table Name | Description | Author | Related REQ_F |
 |---|---|---|---|---|---|
-| REQ_DS43.130 | 1.0 | md_supplier_contact | This table stores the contact persons of suppliers. | Developer | REQ_F4118.43.1, REQ_F4118.43.2, REQ_F4118.43.3, REQ_F4118.43.4 |
+| REQ_DS43.130 | 1.0 | md_supplier_contact | This table stores the contact persons of suppliers. | Developer | REQ_F4118.2.7, REQ_F4118.43.1, REQ_F4118.43.2, REQ_F4118.43.3, REQ_F4118.43.4 |
 
 欄位、索引與 CHECK 與 `md_customer_contact` 相同，只是外鍵欄位為 `supplier_id`。`md_supplier` 新增 `(company_id, id)` 唯一約束 `ak_md_supplier_company_id_id`，子表以 `(company_id, supplier_id)` 複合外鍵 `fk_md_supplier_contact_md_supplier_company_id_supplier_id` 參照；篩選唯一索引 `ux_md_supplier_contact_company_id_supplier_id_default`、CHECK `ck_md_supplier_contact_default_active`（ADR-043）。Migration：`MasterData_SupplierContact`。
 

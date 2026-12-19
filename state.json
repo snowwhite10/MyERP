@@ -4,9 +4,9 @@
     "status":  "IN_PROGRESS",
     "phase":  "P1",
     "currentModule":  "DOC",
-    "currentWorkUnit":  "WU-DOC-P1-TRACE-SYS",
-    "lastCompletedWorkUnit":  "WU-DOC-P1-TRACE-SYS",
-    "nextAction":  "第一期衝刺：按 backlog 收窄表次序（1～9 已完成，現為緩衝期）。下一輪做 WU-DOC-P1-TRACE-MD：按最新隔離 DocGen 報告核實 MD 10 條 TRACE_GAP，逐條比對已交付實作、REQ_DS43／REQ_IO_A 與現有測試；只補有證據的追溯，缺測試列第二期。deferredVerifications 不得單獨挑驗。",
+    "currentWorkUnit":  "WU-DOC-P1-TRACE-MD",
+    "lastCompletedWorkUnit":  "WU-DOC-P1-TRACE-MD",
+    "nextAction":  "第一期衝刺：按 backlog 收窄表次序（1～9 已完成，現為緩衝期）。下一輪做 WU-DOC-P1-TRACE-INV：按最新隔離 DocGen 報告（0 Error／610 Warning）核實 INV 17 條 TRACE_GAP 及 5.29 子功能名稱，逐條比對已交付實作、REQ_DS43／REQ_IO_A 與現有測試；只補有證據的追溯，歷史 reader 等設計需求保持 TODO，缺測試列第二期。deferredVerifications 不得單獨挑驗。",
     "modules":  {
                     "SYS":  "DONE",
                     "MD":  "DONE",
@@ -296,5 +296,5 @@
                      "consecutiveRoundsWithoutIdea":  0
                  },
     "lastSuccessfulPush":  "2026-12-19T09:36:58+08:00",
-    "updatedAt":  "2026-12-19T09:36:58+08:00"
+    "updatedAt":  "2026-12-19T09:40:42+08:00"
 }
