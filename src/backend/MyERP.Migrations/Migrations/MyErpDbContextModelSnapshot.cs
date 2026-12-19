@@ -1060,6 +1060,116 @@ namespace MyERP.Migrations.Migrations
                         });
                 });
 
+            modelBuilder.Entity("MyERP.Modules.Finance.Domain.FiCashOpening", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("id");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<decimal>("Amount")
+                        .HasPrecision(19, 4)
+                        .HasColumnType("decimal(19,4)")
+                        .HasColumnName("amount");
+
+                    b.Property<long?>("ApprovalInstanceId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("approval_instance_id");
+
+                    b.Property<int?>("ApprovalInstanceVersion")
+                        .HasColumnType("int")
+                        .HasColumnName("approval_instance_version");
+
+                    b.Property<string>("BaseCurrency")
+                        .IsRequired()
+                        .HasMaxLength(3)
+                        .IsUnicode(false)
+                        .HasColumnType("char(3)")
+                        .HasColumnName("base_currency")
+                        .IsFixedLength();
+
+                    b.Property<long>("CompanyId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("company_id");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2(6)")
+                        .HasColumnName("created_at");
+
+                    b.Property<long>("CreatedBy")
+                        .HasColumnType("bigint")
+                        .HasColumnName("created_by");
+
+                    b.Property<DateOnly>("EffectiveDate")
+                        .HasColumnType("date")
+                        .HasColumnName("effective_date");
+
+                    b.Property<long>("FundAccountId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("fund_account_id");
+
+                    b.Property<long?>("GlJournalId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("gl_journal_id");
+
+                    b.Property<long?>("GlSourceKeyId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("gl_source_key_id");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(30)")
+                        .HasColumnName("status");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2(6)")
+                        .HasColumnName("updated_at");
+
+                    b.Property<long?>("UpdatedBy")
+                        .HasColumnType("bigint")
+                        .HasColumnName("updated_by");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("int")
+                        .HasColumnName("version");
+
+                    b.HasKey("Id")
+                        .HasName("pk_fi_cash_opening");
+
+                    b.HasIndex("CompanyId", "ApprovalInstanceId")
+                        .IsUnique()
+                        .HasDatabaseName("ux_fi_cash_opening_company_approval")
+                        .HasFilter("[approval_instance_id] IS NOT NULL");
+
+                    b.HasIndex("CompanyId", "FundAccountId")
+                        .IsUnique()
+                        .HasDatabaseName("ux_fi_cash_opening_company_fund");
+
+                    b.HasIndex("CompanyId", "GlSourceKeyId", "GlJournalId")
+                        .HasDatabaseName("ix_fi_cash_opening_company_id_gl_source_key_id_gl_journal_id");
+
+                    b.HasIndex("CompanyId", "Status", "EffectiveDate")
+                        .HasDatabaseName("ix_fi_cash_opening_company_status_date");
+
+                    b.ToTable("fi_cash_opening", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_fi_cash_opening_approval", "([status] = 'Draft' AND [approval_instance_id] IS NULL AND [approval_instance_version] IS NULL) OR ([status] <> 'Draft' AND [approval_instance_id] > 0 AND [approval_instance_version] > 0)");
+
+                            t.HasCheckConstraint("ck_fi_cash_opening_currency", "[base_currency] COLLATE Latin1_General_BIN LIKE '[A-Z][A-Z][A-Z]'");
+
+                            t.HasCheckConstraint("ck_fi_cash_opening_posting", "([status] <> 'Posted' AND [gl_source_key_id] IS NULL AND [gl_journal_id] IS NULL) OR ([status] = 'Posted' AND (([amount] = 0 AND [gl_source_key_id] IS NULL AND [gl_journal_id] IS NULL) OR ([amount] <> 0 AND [gl_source_key_id] > 0 AND [gl_journal_id] > 0)))");
+
+                            t.HasCheckConstraint("ck_fi_cash_opening_refs", "[company_id] > 0 AND [fund_account_id] > 0 AND [version] > 0");
+
+                            t.HasCheckConstraint("ck_fi_cash_opening_status", "[status] IN ('Draft','Pending','Rejected','Posted')");
+                        });
+                });
+
             modelBuilder.Entity("MyERP.Modules.Finance.Domain.FiOpenArManifestRecord", b =>
                 {
                     b.Property<long>("Id")
@@ -16629,6 +16739,23 @@ namespace MyERP.Migrations.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("fk_fi_cash_book_line_gl_journal_line_company_id_journal_id_journal_line_id_gl_account_id");
+                });
+
+            modelBuilder.Entity("MyERP.Modules.Finance.Domain.FiCashOpening", b =>
+                {
+                    b.HasOne("MyERP.Modules.Finance.Domain.GlSourceKey", null)
+                        .WithMany()
+                        .HasForeignKey("CompanyId", "GlSourceKeyId")
+                        .HasPrincipalKey("CompanyId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_fi_cash_opening_gl_source_key_company_id_gl_source_key_id");
+
+                    b.HasOne("MyERP.Modules.Finance.Domain.GlJournal", null)
+                        .WithMany()
+                        .HasForeignKey("CompanyId", "GlSourceKeyId", "GlJournalId")
+                        .HasPrincipalKey("CompanyId", "SourceKeyId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_fi_cash_opening_gl_journal_company_id_gl_source_key_id_gl_journal_id");
                 });
 
             modelBuilder.Entity("MyERP.Modules.Finance.Domain.FixedAssetAcquisitionSource", b =>

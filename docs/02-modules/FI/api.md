@@ -204,6 +204,8 @@ Proposed FI Contracts operation `GetCashBookAsync(companyId, fundAccountId, from
 
 ADR-282 sequencing: WU-FI-010a3b1 will specify the FI opening Draft/submit/withdraw/approval operations and their Swagger statuses before implementation. WU-FI-010a3b2 will expose the cash book read only after it can distinguish a certified zero opening from missing history; missing, pre-baseline or mismatched opening evidence returns a named 422 incomplete-source response without totals or pages. This checkpoint introduces no route or contract.
 
+WU-FI-010a3b1a schema checkpoint (2026-12-19T14:22:00+08:00): no opening route, DTO, permission or Swagger operation is exposed. WU-FI-010a3b1b must define and implement Draft/get/update/submit/withdraw with versioned responses; 010a3b1c must connect SYS final approval to Posted evidence. Until then clients cannot claim an opening balance.
+
 WU-FI-010a3a implements only an internal offline rule and saved-set codec. There is no HTTP route, FI Contracts operation, Swagger change or client token. WU-FI-010a3b owns those product boundaries.
 
 ## WU-FI-011d planned bank reconciliation API

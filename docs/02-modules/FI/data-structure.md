@@ -13,6 +13,29 @@ WU-FI-003c2 adds no table or migration. Interface 6.33 reads existing `ap_purcha
 | REQ_DS43.246 | 1.0 | ap_purchase_credit_doc_line | This table stores ordered FI purchase credit Draft allocations, with company-scoped foreign keys to the credit header and FI Posted payable. | Developer | REQ_F4116.9.7 |
 | REQ_DS43.247 | 1.0 | ap_purchase_credit_source | This table stores one immutable FI Posted purchase credit source per saved document, with its company, document version, supplier, business date, base currency, gross reduction, fingerprint and balanced GL journal link. | Developer | REQ_F4116.9.7 |
 | REQ_DS43.248 | 1.0 | ap_purchase_credit_allocation | This table stores one immutable base-currency reduction of a FI Posted payable by a committed purchase credit source; company-scoped source and payable keys prevent cross-company linkage. | Developer | REQ_F4116.9.7 |
+| REQ_DS43.249 | 1.0 | fi_cash_opening | This table stores one permanent opening claim per company fund account, its effective date and base-currency amount, workflow evidence and optional matching GL source and journal; only Posted certifies history. | Developer | REQ_F4116.12.1, REQ_F4116.12.2 |
+
+WU-FI-010a3b1a (2026-12-19T14:22:00+08:00): `Finance_CashOpeningFoundation` creates empty `fi_cash_opening` with unique `(company_id, fund_account_id)` and optional company-scoped composite GL source/journal linkage. Draft has no approval or GL identity; Pending/Rejected carry a positive SYS approval ID/version but no GL identity; Posted carries approval evidence and either a nonzero amount with matching GL identity or an explicit zero amount without GL rows. The SYS approval and MD fund account remain scalar cross-module references. `fi_cash_book_line` remains the original cash-side projection. The table is not yet written by a command and does not make an account's history complete. Up/Down/Up succeeded on `myerp` with no existing opening rows.
+
+```mermaid
+erDiagram
+    FI_CASH_OPENING }o--|| GL_SOURCE_KEY : nonzero_posting
+    FI_CASH_OPENING }o--|| GL_JOURNAL : matching_source_and_journal
+    GL_JOURNAL ||--o{ FI_CASH_BOOK_LINE : cash_side
+    FI_CASH_OPENING {
+        bigint id PK
+        bigint company_id
+        bigint fund_account_id
+        date effective_date
+        char_3 base_currency
+        decimal_19_4 amount
+        varchar_30 status
+        bigint approval_instance_id
+        int approval_instance_version
+        bigint gl_source_key_id
+        bigint gl_journal_id
+    }
+```
 
 Change record (2026-12-18T18:00:45+08:00, WU-BI-001a16): REQ_DS43.242 and REQ_DS43.220 v1.0 → v1.1 add nullable category-label snapshots through `Finance_OtherSourceCategorySnapshot`. New Posted sources save the label; pre-migration rows remain null and are reported as incomplete, never filled from mutable MD data. Mapped account code/name already come from immutable `gl_journal_line` snapshots.
 

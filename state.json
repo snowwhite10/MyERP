@@ -4,9 +4,9 @@
     "status":  "IN_PROGRESS",
     "phase":  "P1",
     "currentModule":  "FI",
-    "currentWorkUnit":  "WU-FI-010a3b0",
-    "lastCompletedWorkUnit":  "WU-FI-010a3b0",
-    "nextAction":  "第一期衝刺：按 backlog 收窄表次序（次序 1–9 與緩衝已完成）。下一輪按第二期 backlog 做 WU-FI-010a3b1：先按 ADR-282 與 FI-CASH-027～034 細化已核准逐帳戶期初來源；若整個審批加過帳超過 90 分鐘，先在 backlog 拆成 schema、SYS 審批與 GL 接線子單元，再只完成第一片。SQL 資源守衛僅在真實 SQL 驗證前跑一次；deferredVerifications 不得單獨挑驗。",
+    "currentWorkUnit":  "WU-FI-010a3b1a",
+    "lastCompletedWorkUnit":  "WU-FI-010a3b1a",
+    "nextAction":  "第一期衝刺：按 backlog 收窄表次序（次序 1–9 與緩衝已完成）。下一輪做第二期 WU-FI-010a3b1b：在 FI 已套用的 REQ_DS43.249 期初表上，先定草稿／查詢／修改／送審／撤回 API 與 Swagger、權限及三語亮暗畫面；透過 MD 公開契約驗公司帳戶、本位幣，檢查歷史 fi_cash_book_line，不容有歷史交易直接補期初。仍按第一期 §14 暫停新增測試；審批最終 GL／現金行由 b1c 完成。deferredVerifications 不單獨挑驗。",
     "modules":  {
                     "SYS":  "DONE",
                     "MD":  "DONE",
@@ -25,7 +25,7 @@
                     "SCM":  "IN_PROGRESS"
                 },
     "idCounters":  {
-                       "REQ_DS43":  248,
+                       "REQ_DS43":  249,
                        "ADR":  282,
                        "nextSrsModuleNo":  17
                    },
@@ -297,5 +297,5 @@
                      "consecutiveRoundsWithoutIdea":  0
                  },
     "lastSuccessfulPush":  "2026-12-19T14:03:11+08:00",
-    "updatedAt":  "2026-12-19T14:09:11+08:00"
+    "updatedAt":  "2026-12-19T14:25:51+08:00"
 }

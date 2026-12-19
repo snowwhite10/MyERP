@@ -1349,6 +1349,8 @@ The `myerp-test-scenarios` categories all apply below. U=unit, I=real SQL/author
 
 ADR-282 / WU-FI-010a3b0 scenario inventory for 010a3b1–b2 (design only; no new tests in first-phase sprint mode):
 
+WU-FI-010a3b1a (2026-12-19T14:22:00+08:00): FI-CASH-027～034 remain TODO because this slice adds an empty schema only. The existing scenario inventory covers normal, boundary, duplicate/conflict, partial-result (single-account inapplicability), permission, state, relation, error and file (inapplicability). First-phase §14 suspends new tests; migration Up/Down/Up on development `myerp` and Debug build are the verification for this schema slice. b1b/b1c must turn the scenarios into executable tests after the sprint rule expires.
+
 | ID | Category | Scenario / expected evidence | Level | Related REQ_F | Status |
 |---|---|---|---|---|---|
 | FI-CASH-027 | Normal | Final SYS approval of a positive or negative base-currency opening creates exactly one balanced GL source and matching cash-side leg; read includes it once. | I,E | REQ_F4116.12.1, REQ_F4116.12.2 | TODO: 010a3b1–b2 |
