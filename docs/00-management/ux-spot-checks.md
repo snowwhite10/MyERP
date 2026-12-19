@@ -1,5 +1,13 @@
 # 第一期緩衝期 UX 抽查
 
+## WU-FI-UX-SPOT-622 — 會計期間 6.20／6.21 與已過帳傳票 6.22（2026-12-19T20:31:00+08:00）
+
+- 依 FI `ui-spec.md` 6.20（期間列表）、6.21（新增／改日期對話框）、6.22（已過帳傳票列表）抽查正常、空列表、搜尋無結果、500、網絡錯誤，6.21 另看驗證錯誤、儲存 500 與建立成功。重疊 409、Posted 422、版本衝突與刪除已由 FI-GL-UI-013/016/017/018 覆蓋並有繁中截圖，本輪不重拍；6.22 為唯讀查詢，驗證／409／422／批次結果不適用。
+- 既有 FI-GL-UI-001/006、004/007 與 FI-GL-JNL-UI-001/006、004/007 共 4/4 通過，另加臨時英文截圖流程 2/2（`TEMP 6.20/6.21 english states`、`TEMP 6.22 english states`；首跑因對話框開啟時無法切換主題而失敗，改為先關閉對話框再切主題後通過，屬臨時碼問題）。臨時碼已撤回，重拍的既有圖還原。新增並逐張目視 `tests/qa/FI/screenshots/6.20-{empty,no-results,server-error,network-error}-{light,dark}-en.png`、`6.21-{validation,save-500,created}-{light,dark}-en.png`、`6.22-{empty,no-results,server-error,network-error}-{light,dark}-en.png` 共 22 張，另看重拍的 6.20／6.22 英文正常圖。
+- A1～A6：建立成功為綠色並寫出日期、狀態與版本（`Period 2027-01-01 – 2027-01-31 was created as Open (version 1).`），列表即時出現該列；500 不關對話框、保留輸入，沒有誤報成功。B2／B3：列表與對話框 500 皆顯示「An unexpected error occurred…」及 Trace ID；網絡中斷寫「Unable to reach the server…」並提供 Retry，表格同時寫「could not be loaded」。C2：空列表（No accounting periods have been set up… / No journals have been posted…）與搜尋無結果（…match these filters. Change or reset the filters.）字句不同。D1／E1：英文無原樣 key，亮暗錯誤框、驗證紅字與狀態標籤可辨。對話框截圖的遮罩只到 720px 是 fullPage 截圖與固定遮罩的截圖現象，不是產品問題。
+- **P1 0、P2 0。** P3 2：(1) D2／E3 `6.22-normal-{light,dark}-en.png`：1280px 英文已過帳傳票表格的 Source 欄把 `PUR / SupplierInvoice #501 v1` 拆成三行，大額借貸欄撐寬後表格與分頁比內容區右緣多出約 9px（元件沒有表格內橫向捲動容器），列 `WU-FI-GL-622-JOURNAL-WIDTH`；(2) D2 `6.21-save-500-{light,dark}-en.png`：對話框內錯誤框與下方「A new period is always Open…」說明之間沒有間距，列 `WU-FI-GL-621-DIALOG-ALERT-GAP`。
+- Web Interface Guidelines 審查 `gl-journal-page.ts` 樣式：篩選欄有 label、數字 tabular-nums 不換行、焦點可見；缺少表格內橫向捲動容器即上列 P3(1)。本輪無產品碼、migration 或資料變更；前端 production 建置由 Playwright webServer 成功完成，第一期 §14 未新增測試。
+
 ## WU-FI-UX-SPOT-627 — 銷售收款建立／編輯 6.27／6.28（2026-12-19T20:17:44+08:00）
 
 - 依 FI `ui-spec.md` 6.27／6.28 審查必填與金額驗證、銀行參考重複 409、儲存成功（建立／編輯回列表）、編輯時狀態已變 422（`FI.COLLECTION.RECEIPT_INVALID_STATUS`）、儲存 500、版本衝突 409 及重載後成功。單筆表單的部分成功、全部略過不適用；無權限與網絡中斷已由既有 6.26 案例覆蓋，本輪不重評。

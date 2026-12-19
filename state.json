@@ -4,9 +4,9 @@
     "status":  "IN_PROGRESS",
     "phase":  "P1",
     "currentModule":  "FI",
-    "currentWorkUnit":  "WU-FI-COLL-628-STALE-STATUS-HINT",
-    "lastCompletedWorkUnit":  "WU-FI-COLL-628-STALE-STATUS-HINT",
-    "nextAction":  "第一期衝刺：按 backlog 收窄表次序（次序 1–9、緩衝文件覆核、WU-P0-015／016 smoke 均已完成；表中無待做項）。緩衝期下一項：WU-FI-UX-SPOT-622（依 FI ui-spec 抽查會計期間維護 6.21 與已過帳傳票查詢 6.22 的正常、空列表、搜尋無結果、500、網絡錯誤及英文亮暗畫面；沿用既有 E2E 加臨時截圖流程，臨時碼撤回、其他圖還原；修 P1／P2，P3 記 backlog）。第一期 §14 暫停新增測試；deferredVerifications 不單獨挑驗。",
+    "currentWorkUnit":  "WU-FI-UX-SPOT-622",
+    "lastCompletedWorkUnit":  "WU-FI-UX-SPOT-622",
+    "nextAction":  "第一期衝刺：按 backlog 收窄表次序（次序 1–9、緩衝文件覆核、WU-P0-015／016 smoke 均已完成；表中無待做項）。緩衝期下一項：WU-FI-GL-622-JOURNAL-WIDTH（gl-journal-page.ts 已過帳傳票列表：Source 欄設最小寬度、表格包內部橫向捲動容器，保持金額不換行、頁面無水平溢出；沿用 FI-GL-JNL-UI-001/006 重拍 6.22-normal 英文亮暗圖目視，其他重拍圖還原）；之後 WU-FI-GL-621-DIALOG-ALERT-GAP。第一期 §14 暫停新增測試；deferredVerifications 不單獨挑驗。",
     "modules":  {
                     "SYS":  "DONE",
                     "MD":  "DONE",
@@ -304,5 +304,5 @@
                      "consecutiveRoundsWithoutIdea":  0
                  },
     "lastSuccessfulPush":  "2026-12-19T20:24:58+08:00",
-    "updatedAt":  "2026-12-19T20:24:58+08:00"
+    "updatedAt":  "2026-12-19T20:31:00+08:00"
 }
