@@ -1,5 +1,11 @@
 # 第一期緩衝期 UX 抽查
 
+## WU-FI-PSET-615-FILTER-ACTIONS — 6.15 篩選操作成組換行（2026-12-20T07:01:44+08:00）
+
+- 依 `REQ_IO_A6.15.1` 修正 1024px 英文 Search 留首列、Reset 孤立第二列：兩鈕置於同一 flex 群組，1024px 一起換行，768px 同列位於 To 後；DOM 順序及原生 submit／button 語意保留。空列表、搜尋無結果、422、過帳成功、500 沿既有 FI-PSET-UI-101 覆核；唯讀篩選沒有部分成功／全部略過情境。無權限與逾時本輪未重拍。
+- 臨時 Playwright 1/1 量測 1024／768px 英文亮暗的兩鈕同列、群組範圍、頁面無水平溢出；核對 DOM 順序、Search→Reset 的 Tab 焦點及 Enter 對 URL 篩選／清除的結果。首次臨時測試從日期欄推算 Tab 路徑失敗，改為檢查 DOM 順序及操作鈕實際焦點後通過；臨時 spec 撤回，未新增正式測試。既有 FI-PSET-UI-101 1/1（含前端 production 建置），後端 Debug 0 警告／錯誤。
+- `tests/qa/FI/screenshots/6.15-filter-actions-{1024,768}-{light,dark}-en.png` 四圖逐張目視：亮暗可讀、篩選欄與操作無重疊、表格僅內部橫向捲動。依清單 C2、D1～D2、E1～E3：P1／P2／P3 0。Web Interface Guidelines 審查 `payment-settlement-page.ts:63–77,179`：原生 form／button、可見焦點、輸入標籤、URL 篩選狀態符合；本輪無新增問題。
+
 ## WU-FI-PSET-615-RESPONSIVE — 6.15 窄版付款核銷列表（2026-12-20T06:52:00+08:00）
 
 - 依 FI `ui-spec.md` 6.15 抽查 1024／768px 英文亮暗正常有資料。既有 FI-PSET-UI-101 涵蓋空列表、422 逐行拒絕、過帳成功、500 與資料一致；無權限、逾時及其他語言此輪未重拍。唯讀列表的驗證、409、部分成功、全部略過不適用。
