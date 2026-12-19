@@ -4,9 +4,9 @@
     "status":  "IN_PROGRESS",
     "phase":  "P1",
     "currentModule":  "SD",
-    "currentWorkUnit":  "WU-DOC-SD-OUTBOUND-INTERFACES",
-    "lastCompletedWorkUnit":  "WU-DOC-SD-OUTBOUND-INTERFACES",
-    "nextAction":  "第一期衝刺：按 backlog 收窄表次序（1～9 已完成，現為緩衝期）。下一輪做 WU-DOC-P1-WARN-AUDIT：分類隔離 DocGen 剩餘 616 個 Warning，區分第一期已交付功能的可修文件缺口與第二期未交付需求；產出有優先級的小型 backlog 工作單元，不把尚未完成的需求標為已完成。deferredVerifications 不得單獨挑驗。",
+    "currentWorkUnit":  "WU-DOC-P1-WARN-AUDIT",
+    "lastCompletedWorkUnit":  "WU-DOC-P1-WARN-AUDIT",
+    "nextAction":  "第一期衝刺：按 backlog 收窄表次序（1～9 已完成，現為緩衝期）。下一輪做 WU-DOC-P1-PARITY-STATUS：修 DocGen 對「完成（說明）」狀態的判讀，測試完成／未開始／第二期／WONT_DO 邊界，隔離重產並核對真正未完成數；不改來源狀態。deferredVerifications 不得單獨挑驗。",
     "modules":  {
                     "SYS":  "DONE",
                     "MD":  "DONE",
@@ -296,5 +296,5 @@
                      "consecutiveRoundsWithoutIdea":  0
                  },
     "lastSuccessfulPush":  "2026-12-19T09:13:38+08:00",
-    "updatedAt":  "2026-12-19T09:13:38+08:00"
+    "updatedAt":  "2026-12-19T09:21:47+08:00"
 }

@@ -34,7 +34,16 @@
 | WU-DOC-BI-SHARED-INTERFACES | BI | 補 7.3／7.4、7.7／7.8、7.15／7.16 共用報表檢視的介面項目追溯，使 DocGen 不再報這六個 INTERFACE_WITHOUT_ITEMS | P3 | DONE | WU-DOC-P1-CHECK | 2026-12-19T08:57:55+08:00：對照三個共用頁面，六個檢視各補 8 項獨立 REQ_IO_A 與對應 REQ_F；隔離 DocGen 0 Error／623 Warning，缺項警告 13→7；後端 Debug 建置 0 警告／錯誤。第一期 §14 未新增測試。 |
 | WU-DOC-PUR-SHARED-INTERFACES | PUR | 核對 PUR 發票檢視／建立／編輯（4.19～4.21）與退貨建立／編輯（4.17～4.18）的既有頁面，補各介面獨立項目與追溯，消除五個 INTERFACE_WITHOUT_ITEMS | P3 | DONE | WU-DOC-BI-SHARED-INTERFACES | 2026-12-19T09:06:34+08:00：修正 4.19／4.20 非標準表頭、4.17／4.18 無表頭的孤立列，補 4.21／4.18 編輯專屬項目；隔離 DocGen 0 Error／618 Warning，缺項 7→2（剩 SD 2.8／2.9）；後端 Debug 建置 0 警告／錯誤。第一期 §14 未新增測試。 |
 | WU-DOC-SD-OUTBOUND-INTERFACES | SD | 核對 SD 出貨建立／編輯（2.8／2.9）的既有頁面，補各介面獨立項目與追溯，消除兩個 INTERFACE_WITHOUT_ITEMS | P3 | DONE | WU-DOC-PUR-SHARED-INTERFACES | 2026-12-19T09:12:24+08:00：2.8 七項、2.9 十四項整理為標準表頭的獨立表，更新權限描述與刪除需求追溯；隔離 DocGen 0 Error／616 Warning，缺項 2→0；後端 Debug 建置 0 警告／錯誤，DocGen 測試 22/22。第一期 §14 未新增測試。 |
-| WU-DOC-P1-WARN-AUDIT | - | 逐類覆核隔離 DocGen 剩餘 616 個 Warning，將第一期已交付範圍的可修文件缺口與第二期未交付需求分開記錄，為可修部分列出小型工作單元與優先級 | P3 | TODO | WU-DOC-SD-OUTBOUND-INTERFACES | 緩衝期 2.8／2.9 缺項清零後仍有 TRACE_GAP、MISSING_SUBFUNCTION、PARITY_OPEN、SCHEMA_NOT_CHECKED；先查明警告對應的交付狀態，避免把尚未開發需求誤標完成。 |
+| WU-DOC-P1-WARN-AUDIT | - | 逐類覆核隔離 DocGen 剩餘 616 個 Warning，將第一期已交付範圍的可修文件缺口與第二期未交付需求分開記錄，為可修部分列出小型工作單元與優先級 | P3 | DONE | WU-DOC-SD-OUTBOUND-INTERFACES | 2026-12-19T09:16:57+08:00：隔離重產 0 Error／616 Warning；分類與逐模組數量見 docgen-warning-audit.md。發現 PARITY_OPEN 把「完成（說明）」錯算未完成；保留真實未交付狀態。 |
+| WU-DOC-P1-PARITY-STATUS | - | 修 DocGen 的對照狀態判讀與測試：完成（附說明）算完成，未開始／第二期／設計完成待 migration 保持 open；核對三類對照表與隔離報告 | P2 | TODO | WU-DOC-P1-WARN-AUDIT | 現有 PARITY_OPEN 顯示 170／108／62，與來源功能完成 187／介面完成 129 不符；聚合錯誤掩蓋真正待辦。先處理此項，才可可靠看剩餘對照缺口。 |
+| WU-DOC-P1-TRACE-SYS | SYS | 核實 SYS 39 條 TRACE_GAP，補已交付範圍可證的資料表／介面追溯，缺測試列第二期 | P3 | TODO | WU-DOC-P1-PARITY-STATUS | 按每條 REQ_F 核對實作與共用契約；禁止虛構連結。 |
+| WU-DOC-P1-TRACE-MD | MD | 核實 MD 10 條 TRACE_GAP，補已交付範圍可證的追溯 | P3 | TODO | WU-DOC-P1-TRACE-SYS | 缺測試列第二期，禁止虛構連結。 |
+| WU-DOC-P1-TRACE-INV | INV | 核實 INV 17 條 TRACE_GAP 及 5.29 子功能名稱，補已交付範圍可證的追溯 | P3 | TODO | WU-DOC-P1-TRACE-MD | 歷史 reader 等設計需求保持 TODO。 |
+| WU-DOC-P1-TRACE-PUR | PUR | 核實 PUR 21 條 TRACE_GAP，補已交付範圍可證的追溯 | P3 | TODO | WU-DOC-P1-TRACE-INV | 缺測試列第二期。 |
+| WU-DOC-P1-TRACE-SD | SD | 核實 SD 18 條 TRACE_GAP，補已交付範圍可證的追溯 | P3 | TODO | WU-DOC-P1-TRACE-PUR | 缺測試列第二期。 |
+| WU-DOC-P1-TRACE-BI | BI | 核實 BI 34 條 TRACE_GAP，按已交付報表與第二期現金銀行報表分開修追溯 | P3 | TODO | WU-DOC-P1-TRACE-SD | BI 7.5 已移第二期；不得虛構資料結構或測試。 |
+| WU-DOC-P1-FI-BOUNDARY-A | FI | 核實 FI 6.1～6.10 的 TRACE_GAP 與 MISSING_SUBFUNCTION，分交付狀態並補可證的名稱／追溯 | P3 | TODO | WU-DOC-P1-PARITY-STATUS | 這十組各 72 條警告；若一輪不足，先完成 6.1～6.5 並提交可驗部分。 |
+| WU-DOC-P1-FI-BOUNDARY-B | FI | 核實 FI 6.11～6.20 的 TRACE_GAP 與 MISSING_SUBFUNCTION，分交付狀態並補可證的名稱／追溯 | P3 | TODO | WU-DOC-P1-FI-BOUNDARY-A | 這十組各 42 條警告，未交付不標完成。 |
 
 ### 原次序表（2026-11-26，已被上表取代，只作記錄）
 
