@@ -38,6 +38,6 @@ describe('FI-OP-UI-013 account mapping editor', () => {
     fixture.detectChanges();
     expect(fixture.componentInstance.selected()).toBeNull();
     expect(refreshes).toBe(1);
-    expect(fixture.nativeElement.textContent).toContain('Another user changed');
+    expect(fixture.nativeElement.textContent).toContain('The latest accounts are shown; check them before saving again.');
   });
 });

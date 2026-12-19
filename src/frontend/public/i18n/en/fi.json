@@ -50,7 +50,7 @@
       "amountInvalid": "Enter a positive base amount up to 999,999,999,999,999.9999 with at most 4 decimals.", "remarkInvalid": "Keep the remark within 500 characters." },
     "mapEditor": { "open": "Manage expense accounts", "title": "Other payment expense accounts", "hint": "Choose an Expense or Cost ledger account for each expense category. Saved payments keep their original posting account.",
       "empty": "No expense categories found.", "account": "Mapped account", "state": "Readiness", "action": "Action", "accountCode": "Expense account code", "codeInvalid": "Enter an account code of 1–30 characters.",
-      "save": "Save account mapping", "saved": "Account mapping saved; payment readiness has been refreshed.", "unchanged": "No account mapping changed." },
+      "save": "Save account mapping", "saved": "Account mapping saved; payment readiness has been refreshed.", "unchanged": "No account mapping changed.", "versionReloaded": "Another user changed this account mapping. The latest accounts are shown; check them before saving again." },
     "error": { "reference": "This withdrawal reference is already used for the fund account. Choose another reference.",
       "version": "Another user changed this payment or mapping. Reload it before trying again.", "missing": "This payment or category was deleted or belongs to another company. Reload the list.",
       "status": "The payment status changed. Reload and check which actions are available.", "mapping": "The expense account mapping is missing. Ask a GL map editor to configure it before submission.",

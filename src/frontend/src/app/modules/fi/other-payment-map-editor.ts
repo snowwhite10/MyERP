@@ -63,7 +63,8 @@ export class OtherPaymentMapEditor {
     this.api.saveMap(row.expenseCategoryId, row.version, this.code).subscribe({ next: result => {
       this.busy.set(false); this.notice.set({ key: result.changed ? 'fi.otherPayment.mapEditor.saved' : 'fi.otherPayment.mapEditor.unchanged',
         warning: !result.changed }); this.selected.set(null); this.changed.emit();
-    }, error: e => { this.busy.set(false); this.error.set(this.api.errorKey(e)); this.traceId.set(apiErrorTraceId(e));
+    }, error: e => { this.busy.set(false); this.error.set(e?.status === 409
+      ? 'fi.otherPayment.mapEditor.versionReloaded' : this.api.errorKey(e)); this.traceId.set(apiErrorTraceId(e));
       if (e?.status === 409) { this.selected.set(null); this.changed.emit(); } } });
   }
 }
