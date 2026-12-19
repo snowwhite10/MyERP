@@ -1,5 +1,6 @@
 # 進度總覽
 
+- 2026-12-19T20:42:37+08:00 WU-FI-GL-621-DIALOG-ALERT-GAP 完成（P3，第一期緩衝期）：會計期間對話框 6.21 內容包入 12px grid 容器，儲存 500 錯誤框與下方「A new period is always Open…」說明不再緊貼。臨時 E2E 量測亮暗間距皆 12px，重拍 6.21-save-500 英文亮暗圖目視通過，臨時碼撤回；既有 finance-gl-period.spec 9/9（Playwright production 建置成功），其他重拍圖還原。ui-spec 6.21、ux-spot-checks 已更新；第一期未新增測試。新增 P3 WU-FI-UX-SPOT-617（信用額度 6.17～6.19 抽查）。
 - 2026-12-19T20:34:51+08:00 WU-FI-GL-622-JOURNAL-WIDTH 完成（P3，第一期緩衝期）：已過帳傳票列表 6.22 表格包入內部橫向捲動容器，Source 欄最小寬度 16em；FI-GL-JNL-UI-001/006 1/1（Playwright production 建置成功），重拍 6.22-normal 英文亮暗圖目視：Source 單行、金額不換行、頁面無水平溢出；其他重拍圖還原。ui-spec 6.22 與 ux-spot-checks 已更新；第一期未新增測試。
 - 2026-12-19T20:31:00+08:00 WU-FI-UX-SPOT-622 完成（P3，第一期緩衝期）：依 FI 6.20／6.21／6.22 ui-spec 抽查會計期間列表與對話框、已過帳傳票列表的空列表、搜尋無結果、500、網絡錯誤，及 6.21 驗證、儲存 500、建立成功英文亮暗畫面。既有 FI-GL-UI-001/006、004/007、FI-GL-JNL-UI-001/006、004/007 4/4，加臨時截圖流程 2/2（臨時碼撤回、既有圖還原）；新增 22 張英文圖逐張目視。P1／P2 0；P3 2 列 WU-FI-GL-622-JOURNAL-WIDTH（6.22 Source 欄拆行、表格超出內容區約 9px）與 WU-FI-GL-621-DIALOG-ALERT-GAP（對話框錯誤框無間距）。無產品碼，第一期未新增測試。
 
