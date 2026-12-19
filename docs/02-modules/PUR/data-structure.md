@@ -275,7 +275,7 @@ erDiagram
 | REQ_DS43.188 | 1.1 | pur_purchase_receipt | This table stores purchase receipt order, supplier, currency, optional draft document number and business date, and posting identity. | Developer | REQ_F4114.2.1, REQ_F4114.2.2, REQ_F4114.2.3, REQ_F4114.2.4, REQ_F4114.2.5, REQ_F4114.2.6, REQ_F4114.8.2 |
 | REQ_DS43.211 | 1.1 | pur_purchase_receipt_line | This table stores receipt line order references, optional draft quantity and warehouse, and committed quantity counters. | Developer | REQ_F4114.2.1, REQ_F4114.2.2, REQ_F4114.2.3, REQ_F4114.2.4, REQ_F4114.8.2, REQ_F4114.8.5 |
 | REQ_DS43.222 | 1.0 | pur_purchase_receipt_line_tracking | This table stores the lot or serial numbers (with optional lot manufacture and expiry dates) captured on a purchase receipt line; INV creates lots and serials from them when the receipt posts. | Developer | REQ_F4114.2.1, REQ_F4114.2.2, REQ_F4114.2.3, REQ_F4114.2.5 |
-| REQ_DS43.226 | 1.1 | pur_report_manifest | This table stores one immutable, company-scoped, complete purchase tracking or movement report source set with actor scope, filters, expiration, counts and an integrity digest. | Developer | REQ_F4117.1.1, REQ_F4117.1.2, REQ_F4117.1.3, REQ_F4117.1.4 |
+| REQ_DS43.226 | 1.1 | pur_report_manifest | This table stores one immutable, company-scoped, complete purchase tracking or movement report source set with actor scope, filters, expiration, counts and an integrity digest. | Developer | REQ_F4117.1.1, REQ_F4117.1.2, REQ_F4117.1.3, REQ_F4117.1.4, REQ_F4117.1.5 |
 
 ### WU-BI-002a5b — PUR owner tracking manifest (partial)
 

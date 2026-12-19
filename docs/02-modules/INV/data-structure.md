@@ -505,7 +505,7 @@ erDiagram
 
 ## BI 庫存報表固定來源（WU-BI-002b1）
 
-| Requirement ID | Version | Table Name | Description | Author | Related Function |
+| Requirement ID | Version | Table Name | Description | Author | Related REQ_F |
 |---|---|---|---|---|---|
 | REQ_DS43.228 | 1.0 | inv_report_manifest | This table stores a complete, time-limited inventory report source set with its filters and SHA-256 digest. | Developer | REQ_F4117.4.1, REQ_F4117.4.2, REQ_F4117.4.3 |
 
