@@ -4,9 +4,9 @@
     "status":  "IN_PROGRESS",
     "phase":  "P1",
     "currentModule":  "FI",
-    "currentWorkUnit":  "WU-FI-MAP-632-STALE-HINT",
-    "lastCompletedWorkUnit":  "WU-FI-MAP-632-STALE-HINT",
-    "nextAction":  "第一期衝刺：按 backlog 收窄表次序（次序 1–9 與緩衝文件覆核均已完成；表中無待做項）。緩衝期下一項：WU-FI-OP-610-SEARCH-WIDTH（6.10 其他付款列表英文搜尋 placeholder 在 1280px 截斷；調整搜尋欄寬或文案，確認篩選列不溢出，跑既有 E2E，重拍英文亮暗圖並撤回其他重拍差異）。第一期 §14 暫停新增正式測試；deferredVerifications 不單獨挑驗。",
+    "currentWorkUnit":  "WU-FI-OP-610-SEARCH-WIDTH",
+    "lastCompletedWorkUnit":  "WU-FI-OP-610-SEARCH-WIDTH",
+    "nextAction":  "第一期衝刺：按 backlog 收窄表次序（次序 1–9 與緩衝文件覆核均已完成）。緩衝期下一項：WU-FI-UX-SPOT-610-RESPONSIVE（以既有 6.10 E2E 路由資料檢查 1024／768px 英文亮暗的篩選列換行、Search／Reset 鍵盤可達及頁面水平溢出；修 P1／P2，P3 記錄；只保留需要的新圖）。第一期 §14 暫停新增正式測試；deferredVerifications 不單獨挑驗。",
     "modules":  {
                     "SYS":  "DONE",
                     "MD":  "DONE",
@@ -304,5 +304,5 @@
                      "consecutiveRoundsWithoutIdea":  0
                  },
     "lastSuccessfulPush":  "2026-12-20T06:12:46+08:00",
-    "updatedAt":  "2026-12-20T06:12:46+08:00"
+    "updatedAt":  "2026-12-20T06:19:02+08:00"
 }

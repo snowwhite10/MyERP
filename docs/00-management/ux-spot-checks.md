@@ -1,5 +1,11 @@
 # 第一期緩衝期 UX 抽查
 
+## WU-FI-OP-610-SEARCH-WIDTH — 6.10 英文搜尋欄（2026-12-20T06:19:02+08:00）
+
+- 6.10 搜尋欄原最多 260px，1280px 英文圖將「Search document, payee or reference…」截斷。欄寬改為 320px，保留 flex 縮小及篩選列換行；`aria-label` 仍提供完整搜尋範圍。唯讀列表沒有建立、409、422、部分成功或全部略過；其他錯誤／空態沿用既有審查。
+- 既有 FI-OP-UI-101／102 E2E 2/2（包含 production 前端建置、三語正常、空列表、搜尋無結果、500 與重試）；重拍並逐張目視 `tests/qa/FI/screenshots/6.10-normal-{light,dark}-en.png`。1280px 兩圖均完整顯示英文搜尋範圍，Search／Reset 仍在同一列，無頁面水平溢出。其他自動重拍圖片已還原。後端 Debug 建置 0 警告／錯誤；沒有 migration。
+- 清單 C2、D1～D3、E1～E3：搜尋範圍完整、亮暗文字可辨、空態與搜尋無結果用詞分明、篩選控制沒有重疊；P1／P2／P3 0。Web Interface Guidelines 審查 `other-payment-page.ts`：搜尋輸入具 `name`、`autocomplete`、`aria-label`，鍵盤 Enter 提交及焦點框保留，長列表在表格內橫向捲動；本輪無新增問題。第一期 §14 未新增正式測試。
+
 ## WU-FI-MAP-632-STALE-HINT — 6.32 保存衝突提示（2026-12-20T06:10:48+08:00）
 
 - 6.32 對照保存遇 409 時編輯框關閉，頁面自動重讀科目。原本沿用付款單據通用訊息「Reload it before trying again」，與畫面不符；改用三語專屬訊息，明確指出最新科目已顯示、核對後再儲存。付款單據其他錯誤文字保持原有行為。
