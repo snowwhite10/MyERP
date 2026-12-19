@@ -1,5 +1,7 @@
 # 進度總覽
 
+- 2026-12-19T14:34:57+08:00 WU-FI-010a3b1b1 完成（P2，第二期 b1b 草稿切片）：新增 FI 期初 `GET/POST/PUT /api/v1/cm/cash-openings`，依公司與 CM.CASH_OPENING.VIEW/CREATE/EDIT 授權，MD 公開契約驗帳戶、總帳映射及本位幣；逐公司／帳戶永久唯一，歷史現金分錄拒絕建立／修改，樂觀版本 409，僅 Draft/Rejected 可改，Rejected 編輯清除舊 SYS 證據。Swagger 定義 400/401/403/404/409/422；沒有送審、GL 過帳或前端頁面，草稿不宣稱期初已核准。SYS 零步驟可能在送審時立即核准，因此後續送審須與 b1c 原子過帳同時交付。後端 Debug 建置 0 警告／錯誤、前端 production 建置成功；沒有新 migration，依第一期 §14 暫停新增測試，FI-CASH-038～046 待補。下一輪續 b1b 送審／撤回及 b1c 原子過帳。
+
 - 2026-12-19T14:25:41+08:00 WU-FI-010a3b1a 完成（P2，第二期 schema 切片）：按 ADR-282 將 010a3b1 拆為 b1a 資料表、b1b 草稿／SYS 送審、b1c 最終審批原子過帳。本輪新增 REQ_DS43.249 `fi_cash_opening`，逐公司／帳戶唯一，保存基準日、本位幣金額、Draft／Pending／Rejected／Posted、SYS 審批實例與版本、匹配的 GL 來源鍵／傳票；明確零期初容許無 GL 行，非零 Posted 必有 GL 身分。MD／SYS 只用純量引用，未新增 API 或宣稱餘額完整。記憶體守衛一次 PASS（7.249／7.244／7.874 GiB）；migration 於 myerp Up／Down／Up 成功，後端 Debug 建置 0 警告／錯誤，前端 production 建置成功，帶 DB DocGen 正式重產 0 Error／374 Warning。第一期 §14 暫停新增測試，FI-CASH-027～034 待 b1b／b1c。下一輪 b1b。
 
 - 2026-12-19T14:09:11+08:00 WU-FI-010a3b0 完成（P2，第二期前置設計）：核對 FI 已保存四類資金帳現金側分錄、MD 公開帳戶查詢與 `FiCashBookRules`，確認沒有已核准過帳的逐帳戶期初來源；依 ADR-282 拆出期初來源 010a3b1 與固定集合分頁 010a3b2，補需求驗收、資料／API 邊界、業務規則及 FI-CASH-027～037 情境。零期初須明確核准、不得產生零金額 GL 行；不把未知期初回報為零。無產品碼、migration 或新測試（第一期 §14 暫停）。後端 Debug 建置 0 警告／錯誤、前端 production 建置通過；未連 SQL，未新增 migration。下一輪先做 010a3b1，必要時先拆細。

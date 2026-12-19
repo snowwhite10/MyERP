@@ -433,7 +433,8 @@
 | WU-FI-010a3b0 | FI/CM | 核對已核准期初依賴，確定來源／讀取邊界與後續情境 | P2 | DONE | 010a3a、010a2p、010a2o2 | 2026-12-19T14:05:37+08:00：現有 FI 無已核准過帳期初來源，MD 查詢只含帳戶定義；ADR-282、需求／規則／設計與情境清單已定，無產品碼或 SQL 改動。 |
 | WU-FI-010a3b1 | FI/CM | FI 逐帳戶期初草稿、SYS 最終核准與同交易 GL／現金帳過帳 | P2 | SPLIT | 010a3b0、GL／SYS 來源鍵 | 依 ADR-282 與本輪容量拆成 b1a schema、b1b 草稿／送審、b1c 最終核准原子過帳；子項全部完成才結清。 |
 | WU-FI-010a3b1a | FI/CM | 建立逐帳戶唯一的期初證據 schema，含狀態、核准版本、GL 關聯及可逆 migration | P2 | DONE | 010a3b0 | 2026-12-19T14:22:00+08:00：REQ_DS43.249；空表 Up／Down／Up 已在 myerp 驗證。沒有期初命令或授權讀取，FI-CASH-027～034 仍 TODO。 |
-| WU-FI-010a3b1b | FI/CM | 期初草稿與查詢、MD 帳戶／幣別核對、FI 權限、送審與撤回接 SYS | P2 | TODO | 010a3b1a | 先細化 API／Swagger 與 UI，實作唯一帳戶草稿與版本衝突；帳戶有歷史現金分錄時拒絕送審。完成三語亮暗頁面及錯誤提示。 |
+| WU-FI-010a3b1b | FI/CM | 期初草稿與查詢、MD 帳戶／幣別核對、FI 權限、送審與撤回接 SYS | P2 | IN_PROGRESS（b1b1 完成） | 010a3b1a | 2026-12-19T14:34:26+08:00：因 SYS 零步驟審批可能在送審當下核准，為避免無 GL 的核准狀態，先交付安全的草稿／查詢切片 b1b1；後續送審要與 b1c 最終過帳同交易實作，最後補三語亮暗頁。 |
+| WU-FI-010a3b1b1 | FI/CM | 逐帳戶永久唯一的期初 Draft 建立／查詢／修改 API，MD 公開契約核對與 FI 權限 | P2 | DONE | 010a3b1a | 2026-12-19T14:34:26+08:00：GET/POST/PUT、Swagger、三項權限；歷史現金行拒絕、版本 409、Draft/Rejected 可改、Pending/Posted 不可改。後端 Debug 0 警告／錯誤、前端建置成功；衝刺 §14 未新增測試。尚無畫面、SYS、GL。 |
 | WU-FI-010a3b1c | FI/CM | SYS 最終核准與 FI 同交易 GL 來源／現金行，含零期初核准證據 | P2 | TODO | 010a3b1b | 使用永久來源鍵；驗正負／零、回滾、重放、併發、舊審批輪次、GL 與現金行對應；Posted 不可變。 |
 | WU-FI-010a3b2 | FI/CM | FI 受權 SQL 擷取、MD 可見性、固定集合與分頁契約 | P2 | TODO | 010a3b1、010a3a | 以真實 SQL 兩連線驗先取號後提交、倒填、跨頁、失敗及重放；不可把 unknown opening 當零，BI 010b 依賴此項。 |
 | WU-FI-010b | BI/FI | 現金銀行報表受權 HTTP、Swagger、三語亮暗頁面、匯出與 Playwright QA | P2 | TODO | 010a | BlueWhale REQ_F4117.5.1／介面 7.17 屬 BI；BI 只能用 FI 公開契約，畫面與保存資料雙斷言。 |

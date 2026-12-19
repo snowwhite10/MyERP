@@ -1365,6 +1365,20 @@ WU-FI-010a3b1a (2026-12-19T14:22:00+08:00): FI-CASH-027～034 remain TODO becaus
 | FI-CASH-036 | File | No import or attachment belongs to this source: empty, malformed, oversized and wrong-encoding upload are inapplicable. CSV export belongs to BI-010b and must agree with saved FI pages. | I,E | REQ_F4116.12.2 | TODO: 010b |
 | FI-CASH-037 | Committed cutoff | Two SQL connections cover identity reserved before commit, later/backdated commit, rollback and replay; saved old pages and export stay fixed while a fresh capture sees the new committed set. | I,E | REQ_F4116.12.2 | TODO: 010a3b2 and 010b export |
 
+WU-FI-010a3b1b1 draft API scenario inventory (2026-12-19T14:31:26+08:00; first-phase §14 suspends new executable tests). The backend Debug build verifies compilation only; the following assertions remain TODO for second-phase SQL/HTTP and UI acceptance:
+
+| ID | Category | Scenario / expected evidence | Level | Related REQ_F | Status |
+|---|---|---|---|---|---|
+| FI-CASH-038 | Normal | Create a signed or explicit zero Draft and GET it by fund account; MD account labels, company base currency, version and no GL identity agree with saved row. Replace a matching-version Draft; Rejected edit returns to Draft and clears old approval identity. | I,E | REQ_F4116.12.1, REQ_F4116.12.2 | TODO: second phase |
+| FI-CASH-039 | Boundary | Reject zero/missing account ID, default/invalid date, fifth decimal and decimal(19,4) overflow with field-level 400; accept leap-day, year boundary, maximum signed amount and zero. No partial row is saved. | U,I,E | REQ_F4116.12.2 | TODO: second phase |
+| FI-CASH-040 | Duplicate/conflict | Second claim for the same company/account returns named 409 even after rejection; two concurrent creates yield one row. Stale/zero version on PUT returns 409 without changing row. No soft-delete path frees the key. | I,E | REQ_F4116.12.2 | TODO: second phase |
+| FI-CASH-041 | Partial result | Single-account create/update has no batch partial, all-skipped or all-failed outcome. SQL/audit failure rolls back the whole write; no success message appears and a fresh GET agrees with saved data. | I,E | REQ_F4116.12.2 | TODO: second phase |
+| FI-CASH-042 | Permission | Anonymous 401; missing VIEW/CREATE/EDIT 403 per action; foreign-company or deleted MD account 404, including when an FI claim ID exists; scope cannot reveal another company. | I,E | REQ_F4116.12.1, REQ_F4116.12.2 | TODO: second phase |
+| FI-CASH-043 | State | Pending/Posted edit returns 422; Draft and Rejected are not certified balances. A submit/withdraw control must remain absent until final approval posting is atomic. | I,E | REQ_F4116.12.2 | TODO: second phase |
+| FI-CASH-044 | Relation | Missing/inactive/unmapped account, non-base currency and missing company base currency return named 404/422; any existing Posted cash-book line rejects create/update with HISTORY_EXISTS, and FI never reads MD tables. | I,E | REQ_F4116.12.1, REQ_F4116.12.2 | TODO: second phase |
+| FI-CASH-045 | Error | 400/404/409/422/500 with traceId, timeout and network break have translated visible reasons; uncertain save prompts a fresh read, never a guessed success or balance. Screen message and persisted FI row must agree. | I,E | REQ_F4116.12.2 | TODO: UI continuation |
+| FI-CASH-046 | File | No upload, attachment or CSV exists on this draft endpoint; empty, malformed, oversized and wrong-encoding file scenarios are inapplicable. Export belongs to BI-010b. | — | REQ_F4116.12.2 | N/A |
+
 For E2E cases, assert both the visible message/count/balance and persisted FI/GL/SYS evidence or the absence of changes. This inventory does not change the existing FI-CASH-001–026 results.
 
 Traceability: REQ_F4116.12.1–3 → BR-FI-075–082 → FI-CASH-001–026. BI REQ_F4117.5.1/interface 7.17 consume this FI contract. WU-FI-011d must design and test external statement import separately. Receipt, other payment and purchase payment posting persistence are delivered (010a2r, 010a2o1, 010a2p); other collection (010a2o2) and read/UI cases are outstanding.

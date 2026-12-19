@@ -4,9 +4,9 @@
     "status":  "IN_PROGRESS",
     "phase":  "P1",
     "currentModule":  "FI",
-    "currentWorkUnit":  "WU-FI-010a3b1a",
-    "lastCompletedWorkUnit":  "WU-FI-010a3b1a",
-    "nextAction":  "第一期衝刺：按 backlog 收窄表次序（次序 1–9 與緩衝已完成）。下一輪做第二期 WU-FI-010a3b1b：在 FI 已套用的 REQ_DS43.249 期初表上，先定草稿／查詢／修改／送審／撤回 API 與 Swagger、權限及三語亮暗畫面；透過 MD 公開契約驗公司帳戶、本位幣，檢查歷史 fi_cash_book_line，不容有歷史交易直接補期初。仍按第一期 §14 暫停新增測試；審批最終 GL／現金行由 b1c 完成。deferredVerifications 不單獨挑驗。",
+    "currentWorkUnit":  "WU-FI-010a3b1b1",
+    "lastCompletedWorkUnit":  "WU-FI-010a3b1b1",
+    "nextAction":  "第一期衝刺：按 backlog 收窄表次序（次序 1–9 與緩衝已完成）。下一輪續第二期 WU-FI-010a3b1b：草稿／查詢 API b1b1 已完成；先實作 SYS 送審／撤回與 b1c 最終核准的原子 GL／fi_cash_book_line 過帳（零步驟會即時核准，兩者不得分開交付），送審前重查 MD 帳戶／本位幣、歷史現金行及版本，Posted 禁改；之後再做三語亮暗期初頁。第一期 §14 仍暫停新增測試，FI-CASH-038～046 待第二期。deferredVerifications 不單獨挑驗。",
     "modules":  {
                     "SYS":  "DONE",
                     "MD":  "DONE",
@@ -297,5 +297,5 @@
                      "consecutiveRoundsWithoutIdea":  0
                  },
     "lastSuccessfulPush":  "2026-12-19T14:26:28+08:00",
-    "updatedAt":  "2026-12-19T14:26:28+08:00"
+    "updatedAt":  "2026-12-19T14:34:57+08:00"
 }

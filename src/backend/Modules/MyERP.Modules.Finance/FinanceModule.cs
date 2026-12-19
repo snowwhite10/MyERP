@@ -98,6 +98,7 @@ public sealed class FinanceModule : IErpModule
         // 其他付款費用類別使用守衛（WU-FI-008b1、ADR-212）：MD 刪除收支類別前詢問
         services.AddScoped<IIncomeExpenseCategoryUsage, FinanceIncomeExpenseCategoryUsage>();
         services.AddScoped<CreditLimitCommandService>();
+        services.AddScoped<FiCashOpeningDraftService>();
         services.AddScoped<CreditLimitQueryService>();
         services.AddScoped<GlReadService>();
         services.AddScoped<SalesSourceReadService>();
@@ -199,6 +200,9 @@ public sealed class FinancePermissions : IPermissionDefinitionProvider
         new PermissionDefinition(FiCustomerStatementOwner.ViewPermission, FinanceModuleContracts.ModuleCode),
         new PermissionDefinition(FiSupplierStatementOwner.ViewPermission, FinanceModuleContracts.ModuleCode),
         new PermissionDefinition(FiOtherIncomeExpenseSource.ViewPermission, FinanceModuleContracts.ModuleCode),
+        .. new[] { FiCashOpeningDraftService.ViewPermission, FiCashOpeningDraftService.CreatePermission,
+            FiCashOpeningDraftService.EditPermission }
+            .Select(code => new PermissionDefinition(code, FinanceModuleContracts.ModuleCode)),
         // FI 報表受權 HTTP（WU-BI-001b、ADR-275）：VIEW 與 EXPORT 分開；FINANCE 全部，MANAGER／VIEWER 只有 VIEW
         .. new[] { FiArApDetailSource.ReceivableViewPermission, Api.FinanceReportsController.ArDetailExportPermission,
             FiArApDetailSource.PayableViewPermission, Api.FinanceReportsController.ApDetailExportPermission,
