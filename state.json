@@ -4,9 +4,9 @@
     "status":  "IN_PROGRESS",
     "phase":  "P1",
     "currentModule":  "FI",
-    "currentWorkUnit":  "WU-FI-UX-SPOT-610-RESPONSIVE",
-    "lastCompletedWorkUnit":  "WU-FI-UX-SPOT-610-RESPONSIVE",
-    "nextAction":  "第一期衝刺：按 backlog 收窄表次序（次序 1–9 與緩衝文件覆核均已完成）。緩衝期下一項：WU-FI-OP-610-FILTER-ACTIONS（6.10 其他付款列表 1024px 英文 Search 留首列、Reset 獨自換第二列；讓兩個按鈕成組換行，檢查 1024／768px 亮暗、Tab／Enter 順序、無頁面水平溢出，重拍受影響圖）。第一期 §14 暫停新增正式測試；deferredVerifications 不單獨挑驗。",
+    "currentWorkUnit":  "WU-FI-OP-610-FILTER-ACTIONS",
+    "lastCompletedWorkUnit":  "WU-FI-OP-610-FILTER-ACTIONS",
+    "nextAction":  "第一期衝刺：按 backlog 收窄表次序（次序 1–9 與既列緩衝工作均已完成）。緩衝期下一項：WU-FI-PP-607-RESPONSIVE（6.7 採購付款列表 1024／768px 英文亮暗篩選列、表格內捲動、操作與鍵盤可達性抽查；逐張目視並記錄 P1／P2／P3）。第一期 §14 暫停新增正式測試；deferredVerifications 不單獨挑驗。",
     "modules":  {
                     "SYS":  "DONE",
                     "MD":  "DONE",
@@ -304,5 +304,5 @@
                      "consecutiveRoundsWithoutIdea":  0
                  },
     "lastSuccessfulPush":  "2026-12-20T06:29:01+08:00",
-    "updatedAt":  "2026-12-20T06:29:01+08:00"
+    "updatedAt":  "2026-12-20T06:35:25+08:00"
 }
