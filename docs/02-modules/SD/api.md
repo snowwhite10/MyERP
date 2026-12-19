@@ -329,3 +329,7 @@ WU-SD-008b3b2b (2026-11-24, ADR-197): `GET /api/v1/sal/returns/source-orders/{or
 # WU-BI-003a1 first approval evidence
 
 The existing order submit and SYS approval APIs keep their request and response contracts. SD writes `first_approved_at` inside each first Approved transition. The internal KPI owner read, its cutoff and authorization contract are WU-BI-003a2; this slice adds no HTTP route.
+
+# WU-SD-006c4b saved credit overrides on order detail
+
+`GET /api/v1/sal/orders/{id}` (and `GET /{id}/created`) adds `creditOverrides`: the order's saved `sal_credit_override` rows, newest first, each `{ id, stage (Submit|FinalApproval), approvalInstanceId, orderVersion, excess, baseCurrency, reason, overrideBy, overrideByName, overrideAt }`. The rows are read only after the order passes company and action data scope; the FI credit limit, posted open AR and commitments stored with the evidence are not exposed. `overrideByName` is taken from the SYS approval history of the same order (round submitter or step actor), so SD does not read SYS user tables; it is null when SYS does not report the user. The shared `IApprovalHistoryReader` contract adds optional `submittedBy`, `submittedByName` per round and `actedByName` per step (resolved by SYS, including disabled users); existing fields are unchanged. No route, permission or migration changed.

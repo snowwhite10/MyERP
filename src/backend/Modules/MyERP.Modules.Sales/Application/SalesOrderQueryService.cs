@@ -27,7 +27,17 @@ public sealed record SalesOrderDetail(long Id, string DocumentNo, long CustomerI
     decimal BaseNet, decimal BaseTax, decimal BaseGross, string? Remark, int Version,
     IReadOnlyList<SalesOrderLineDetail> Lines,
     long? ApprovalInstanceId = null,
-    IReadOnlyList<ApprovalDocumentHistory>? ApprovalHistory = null);
+    IReadOnlyList<ApprovalDocumentHistory>? ApprovalHistory = null,
+    IReadOnlyList<SalesOrderCreditOverrideRecord>? CreditOverrides = null);
+
+/// <summary>
+/// WU-SD-006c4b: saved append-only credit override evidence shown on the order detail (newest first). Only the
+/// decision facts are exposed — stage, approval round, order version, excess, reason, actor and server time; the FI
+/// credit limit and open AR captured with it stay internal. <c>OverrideByName</c> comes from the SYS approval history
+/// of the same order (submitter or step actor) and is null when SYS no longer reports that user.
+/// </summary>
+public sealed record SalesOrderCreditOverrideRecord(long Id, string Stage, long ApprovalInstanceId, int OrderVersion,
+    decimal Excess, string BaseCurrency, string Reason, long OverrideBy, string? OverrideByName, DateTime OverrideAt);
 
 public sealed record SalesOrderQuery : PagedRequest
 {
@@ -164,6 +174,14 @@ public sealed class SalesOrderQueryService(MyErpDbContext db, SalesActionAccess 
         var balances = await DeliveryBalancesAsync(db, order.Id, token);
         var detail = Map(order);
         var taxCodes = await selections.TaxRateCodesAsync(detail.Lines.Select(x => x.TaxRateId).Distinct().ToArray(), token);
+        var approvals = await history.GetHistoryAsync("SAL.ORDER", order.Id, token);
+        var overrides = await db.Set<SalesCreditOverride>().AsNoTracking()
+            .Where(x => x.OrderId == order.Id)
+            .OrderByDescending(x => x.CreatedAt).ThenByDescending(x => x.Id).ToListAsync(token);
+        var names = approvals.SelectMany(round => round.Steps.Select(step => (Id: step.ActedBy, Name: step.ActedByName))
+                .Append((Id: round.SubmittedBy, Name: round.SubmittedByName)))
+            .Where(x => x.Id is > 0 && x.Name is not null)
+            .GroupBy(x => x.Id!.Value).ToDictionary(x => x.Key, x => x.First().Name!);
         return detail with
         {
             Lines = [.. detail.Lines.Select(line => balances.TryGetValue(line.Id, out var balance)
@@ -172,7 +190,10 @@ public sealed class SalesOrderQueryService(MyErpDbContext db, SalesActionAccess 
                     RemainingQuantity = line.Quantity - balance.Delivered - balance.Pending,
                     TaxRateCode = taxCodes.GetValueOrDefault(line.TaxRateId) }
                 : line with { TaxRateCode = taxCodes.GetValueOrDefault(line.TaxRateId) })],
-            ApprovalHistory = await history.GetHistoryAsync("SAL.ORDER", order.Id, token)
+            ApprovalHistory = approvals,
+            CreditOverrides = [.. overrides.Select(x => new SalesOrderCreditOverrideRecord(x.Id, x.Stage.ToString(),
+                x.ApprovalInstanceId, x.OrderVersion, x.Excess, x.BaseCurrencyCode, x.Reason, x.CreatedBy,
+                names.GetValueOrDefault(x.CreatedBy), x.CreatedAt))]
         };
     }
 

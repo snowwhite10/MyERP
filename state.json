@@ -3,10 +3,10 @@
     "project":  "MyERP",
     "status":  "IN_PROGRESS",
     "phase":  "P1",
-    "currentModule":  "DOC",
-    "currentWorkUnit":  "WU-DOC-P1-SRS-REFRESH",
-    "lastCompletedWorkUnit":  "WU-DOC-P1-SRS-REFRESH",
-    "nextAction":  "第一期緩衝期（12/30–31 前）：文件覆核單元已全部完成（WU-DOC-P1-SRS-REFRESH 正式帶 DB DocGen 0 Error／374 Warning，剩餘 Warning 皆有 trace-gap-audit 理由或屬第二期）。下一輪按 backlog 緩衝期規則選第一期模組（SYS、MD、INV、PUR、SD、FI、BI）中下一個不需新增測試的 P3 小修（例如 WU-MD-026 先評估是否可在一輪內完成且不改行為）；-T 結尾的補測試項目屬第二期，不挑。若無合適項目，做第一期 UX 抽查（myerp-ux-review）找 P1／P2。deferredVerifications 不得單獨挑驗。",
+    "currentModule":  "SD",
+    "currentWorkUnit":  "WU-SD-006c4b",
+    "lastCompletedWorkUnit":  "WU-SD-006c4b",
+    "nextAction":  "第一期衝刺：按 backlog 收窄表次序（次序 1–9 已完成，現為 12/30–31 緩衝期）。WU-SD-006c4b 已完成（2.4 信用覆核記錄）。下一輪按緩衝期規則選第一期模組（SYS、MD、INV、PUR、SD、FI、BI）中下一個可在一輪內完成、不改既有行為的 P3 小修；WU-MD-026 需新介面設計且備註要求等使用方，暫不挑；-T 結尾補測試項目屬第二期，不挑。若無合適項目，做第一期 UX 抽查（myerp-ux-review，只截 en-US 亮暗）找 P1／P2。deferredVerifications 不得單獨挑驗。",
     "modules":  {
                     "SYS":  "DONE",
                     "MD":  "DONE",
@@ -144,7 +144,8 @@
                              "WU-SD-RET-UX-P3":  0,
                              "WU-BI-EMPTY-DUP":  0,
                              "WU-BI-TRACK-NOWRAP":  0,
-                             "WU-SD-FOCUS-AFTER-REFUSAL":  0
+                             "WU-SD-FOCUS-AFTER-REFUSAL":  0,
+                             "WU-SD-006c4b":  0
                          },
     "blockedWorkUnits":  [
 
@@ -296,5 +297,5 @@
                      "consecutiveRoundsWithoutIdea":  0
                  },
     "lastSuccessfulPush":  "2026-12-19T10:35:34+08:00",
-    "updatedAt":  "2026-12-19T10:35:34+08:00"
+    "updatedAt":  "2026-12-19T10:44:00+08:00"
 }

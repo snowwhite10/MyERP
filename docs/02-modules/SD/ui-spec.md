@@ -423,3 +423,11 @@ WU-SD-QA (2026-12-18): Interface 2.10 is the shared select dialog opened by "Cho
 # WU-BI-003a1 first approval evidence
 
 This persistence slice adds no screen, field or `REQ_IO_A` item. The dashboard card and its three-language, light/dark states belong to WU-BI-003b.
+
+## WU-SD-006c4b Saved credit overrides on the order detail (Interface 2.4)
+
+WU-SD-006c4b (2026-12-19T10:43:32+08:00): the saved order detail lists every saved credit override of the order, newest first, so the decision stays traceable after leaving the submit result. The section is hidden when the order has none. Approval history steps also show the acting account when SYS reports it. Screenshots: `tests/qa/SD/screenshots/2.4-credit-overrides-{light,dark}-en.png` (first-phase sprint: en-US only; other languages in phase 2).
+
+| Requirement ID | Item | Description | Purpose | Format | Valid Range | Related I/O | Author | Related REQ_F |
+|---|---|---|---|---|---|---|---|---|
+| REQ_IO_A2.4.16 | Credit Overrides (List) | One block per saved override: stage (override at submit / override at final approval), approval round, order version it was decided on, excess with base currency, overriding account (or "User #id" when SYS no longer reports the name), server time to the minute and the reason. FI credit limit and open receivables captured with it are not shown. | Trace who exceeded the credit limit, when and why. | List | Selected visible order; hidden when empty | REQ_IO_A2.4.6, REQ_IO_A2.4.7 | Developer | REQ_F4112.6.1 |

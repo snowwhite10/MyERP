@@ -114,12 +114,23 @@ function validDate(value: string): boolean {
             <td class="number">{{ decimal(line.unitPrice) }}</td><td class="number">{{ amount(line.originalGross) }}</td>
             <td [attr.data-testid]="'sd-order-detail-pricing-' + line.lineNo">{{ pricingSource(line).key | translate: pricingSource(line).params }}</td></tr> }
         </tbody></table></div>
+        @if (saved.creditOverrides?.length) { <section class="history" data-testid="sd-order-credit-overrides">
+          <h3>{{ 'sd.order.overrides.title' | translate }}</h3>
+          @for (record of saved.creditOverrides; track record.id) { <section class="round" [attr.data-testid]="'sd-order-credit-override-' + record.id">
+            <h4>{{ overrideStageKey(record.stage) | translate }} · {{ 'sd.order.round' | translate }} {{ record.approvalInstanceId }}</h4>
+            <p>{{ 'sd.order.overrides.excess' | translate }}{{ 'sd.order.labelSeparator' | translate }} <span class="number">{{ amount(record.excess) }}</span> {{ record.baseCurrency }}
+              · {{ 'sd.order.version' | translate }}{{ 'sd.order.labelSeparator' | translate }} {{ record.orderVersion }}</p>
+            <p>{{ 'sd.order.overrides.by' | translate }}{{ 'sd.order.labelSeparator' | translate }} {{ record.overrideByName ?? ('sd.order.overrides.unknownUser' | translate: { id: record.overrideBy }) }}
+              · {{ 'sd.order.overrides.at' | translate }}{{ 'sd.order.labelSeparator' | translate }} {{ record.overrideAt.replace('T', ' ').slice(0, 16) }}</p>
+            <p>{{ 'sd.order.overrides.reason' | translate }}{{ 'sd.order.labelSeparator' | translate }} {{ record.reason }}</p>
+          </section> }
+        </section> }
         <section class="history" data-testid="sd-order-approval-history">
           <h3>{{ 'sd.order.history' | translate }}</h3>
           @for (round of saved.approvalHistory ?? []; track round.instanceId) { <section class="round">
             <h4>{{ 'sd.order.round' | translate }} {{ round.instanceId }} · {{ statusKey(round.status) | translate }}</h4>
             <p>{{ 'sd.order.submittedAt' | translate }}: {{ round.submittedAt.replace('T', ' ').slice(0, 16) }}</p>
-            @for (step of round.steps; track step.stepNo) { <p>{{ step.stepNo }}. {{ step.name }} · {{ statusKey(step.status) | translate }}
+            @for (step of round.steps; track step.stepNo) { <p>{{ step.stepNo }}. {{ step.name }} · {{ statusKey(step.status) | translate }}@if (step.actedByName) { · {{ step.actedByName }} }
               @if (step.comment) { — {{ step.comment }} }</p> }
           </section> } @empty { <p>{{ 'sd.order.noHistory' | translate }}</p> }
         </section>
@@ -178,6 +189,11 @@ export class SalesOrderPage {
     }); });
   }
   statusKey(status: string): string { return `sd.order.${status.toLowerCase()}`; }
+  /** Submit／FinalApproval 覆核階段標籤；未知階段顯示通用標籤，不顯示原始代碼。 */
+  overrideStageKey(stage: string): string {
+    return stage === 'Submit' ? 'sd.order.overrides.stageSubmit'
+      : stage === 'FinalApproval' ? 'sd.order.overrides.stageFinal' : 'sd.order.overrides.stageOther';
+  }
   /** 金額：千分位、2–4 位小數；列表與明細同一格式（ui-conventions 金額千分位）。 */
   amount(value: number): string { return value.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 4 }); }
   /** 數量／單價：千分位，保留伺服器小數位並去尾零，不經四捨五入。 */

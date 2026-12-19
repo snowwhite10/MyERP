@@ -38,11 +38,16 @@ public sealed record ApprovalCompleted(
     long InstanceId, string DocumentType, long DocumentId, ApprovalStatus Status, long ActedBy, string? Comment,
     string? OverrideReason = null);
 
-/// <summary>單據擁有模組可向讀者展示的歷次審批與逐步意見；由 SYS 查詢並套用目前公司隔離。</summary>
+/// <summary>
+/// 單據擁有模組可向讀者展示的歷次審批與逐步意見；由 SYS 查詢並套用目前公司隔離。
+/// <c>ActedByName</c>／<c>SubmittedByName</c>（WU-SD-006c4b）是 SYS 解析的帳號（含已停用用戶），
+/// 讓單據模組不必讀 SYS 用戶表即可顯示人名。
+/// </summary>
 public sealed record ApprovalDocumentStep(int StepNo, string Name, string Status,
-    long? ActedBy, DateTime? ActedAt, string? Comment);
+    long? ActedBy, DateTime? ActedAt, string? Comment, string? ActedByName = null);
 public sealed record ApprovalDocumentHistory(long InstanceId, ApprovalStatus Status,
-    DateTime SubmittedAt, IReadOnlyList<ApprovalDocumentStep> Steps);
+    DateTime SubmittedAt, IReadOnlyList<ApprovalDocumentStep> Steps,
+    long? SubmittedBy = null, string? SubmittedByName = null);
 
 /// <summary>
 /// 共用審批流程引擎（MASTER_PROMPT 第 5 節、REQ_F4118.29、ADR-022）。各模組送審時在進程內呼叫，

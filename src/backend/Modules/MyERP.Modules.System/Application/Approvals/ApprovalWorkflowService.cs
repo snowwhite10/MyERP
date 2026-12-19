@@ -182,9 +182,14 @@ public sealed class ApprovalWorkflowService(
         var instances = await db.Set<ApprovalInstance>().AsNoTracking().Include(x => x.Steps)
             .Where(x => x.DocumentType == type && x.DocumentId == documentId)
             .OrderByDescending(x => x.SubmittedAt).ThenByDescending(x => x.Id).ToListAsync(cancellationToken);
+        var names = await SystemQueries.UsernamesAsync(db, instances.Select(x => x.SubmittedBy)
+            .Concat(instances.SelectMany(x => x.Steps).Where(s => s.ActedBy != null).Select(s => s.ActedBy!.Value)),
+            cancellationToken);
         return instances.Select(x => new ApprovalDocumentHistory(x.Id, x.Status, x.SubmittedAt,
             x.Steps.OrderBy(s => s.StepNo).Select(s => new ApprovalDocumentStep(s.StepNo, s.Name,
-                s.Status.ToString(), s.ActedBy, s.ActedAt, s.Comment)).ToArray())).ToArray();
+                s.Status.ToString(), s.ActedBy, s.ActedAt, s.Comment,
+                s.ActedBy is { } actor ? names.GetValueOrDefault(actor) : null)).ToArray(),
+            x.SubmittedBy, names.GetValueOrDefault(x.SubmittedBy))).ToArray();
     }
 
     /// <summary>目前用戶的待辦（REQ_F4118.29.6）：本人或代理可處理、且不是自己送審（流程允許自審除外）的目前步驟，依送審時間排序。</summary>

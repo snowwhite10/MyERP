@@ -36,8 +36,16 @@ export interface SalesOrderDetail extends SalesOrderSummary {
   remark: string | null; lines: SalesOrderLine[];
   approvalInstanceId: number | null;
   approvalHistory?: { instanceId: number; status: string; submittedAt: string;
+    submittedBy?: number | null; submittedByName?: string | null;
     steps: { stepNo: number; name: string; status: string; actedBy: number | null;
-      actedAt: string | null; comment: string | null }[] }[];
+      actedAt: string | null; comment: string | null; actedByName?: string | null }[] }[];
+  /** WU-SD-006c4b: saved credit overrides of this order, newest first (no FI limit/AR figures). */
+  creditOverrides?: SalesOrderCreditOverrideRecord[] | null;
+}
+/** Saved credit override shown on the order detail 2.4 (REQ_IO_A2.4.6). */
+export interface SalesOrderCreditOverrideRecord {
+  id: number; stage: string; approvalInstanceId: number; orderVersion: number; excess: number;
+  baseCurrency: string; reason: string; overrideBy: number; overrideByName: string | null; overrideAt: string;
 }
 export interface SalesOrderQuery {
   page: number; pageSize: number; keyword?: string; from?: string; to?: string;
