@@ -1,5 +1,12 @@
 # 第一期緩衝期 UX 抽查
 
+## WU-FI-UX-SPOT-623 — 科目對照 6.23／6.24／6.25（2026-12-19T20:59:10+08:00）
+
+- 依 FI `ui-spec.md` 6.23～6.25 抽查銷售發票、採購發票、銷售收款三個科目對照頁。三頁共用 `AccountMapView`，既有 E2E 已有繁中全狀態與三語正常圖；本次補英文亮暗的未設定警告、空白驗證、422 科目不可用（主檔無此代碼／有子科目／已停用）、儲存 500、建立成功、未變更（changed=false）、409 版本衝突。讀取 500／網絡錯誤、無權限、唯讀與公司切換已由既有繁中案例覆蓋，本次未重拍英文。
+- 既有 `finance-gl-sales-map.spec.ts`、`finance-gl-purchase-map.spec.ts`、`finance-gl-collection-map.spec.ts` 22/22 通過，另加臨時英文截圖流程 3/3（儲存 500 以後註冊的 `page.route` 模擬），共 25/25；臨時碼已撤回，既有重拍圖還原。新增 `tests/qa/FI/screenshots/6.2{3,4,5}-{unconfigured,validation,account-invalid,save-error,created,unchanged,stale}-{light,dark}-en.png` 共 42 張並目視。
+- A1／A2：建立成功為綠色並寫版本 1 及「可以過帳」；未變更為黃色「Nothing changed … version 1 kept」，沒有誤報成功。B1／B2：422 頂部說「Nothing was saved」並在各欄寫原因；500 顯示重試訊息與 Trace ID，表單輸入保留；409 說明未保存並已顯示最新科目與版本。C1：表單未改時 Undo 停用。D1／E1：無原樣 i18n key，亮暗錯誤文字可辨；錯誤框在表單內與欄位有間距。科目名稱中文為主檔測試資料，不屬未翻譯。
+- **P1 0、P2 0、P3 0。** 6.24 摘要中「Purchases or expense account」標籤換兩行，仍與值對齊易讀，不列問題。Web Interface Guidelines：表單標籤、必填標示、錯誤提示與焦點移至首個錯誤欄均符合，無新增問題。本輪無產品碼、測試、資料結構或 migration 變更；前端 production 建置由 Playwright webServer 成功完成，第一期 §14 未新增測試。
+
 ## WU-FI-UX-SPOT-617 — 客戶信用額度 6.17／6.18／6.19（2026-12-19T20:49:05+08:00）
 
 - 依 FI `ui-spec.md` 6.17（列表）、6.18（新增對話框）、6.19（編輯對話框）抽查列表空列表、搜尋無結果、500、網絡錯誤，對話框驗證、儲存 409 重疊／422 本位幣未設定／500，以及編輯開啟與版本衝突 409。正常列表、建立／停用成功、權限已有既有三語截圖，本輪不重拍；單筆對話框的部分成功、全部略過不適用。
