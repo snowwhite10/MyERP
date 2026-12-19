@@ -84,3 +84,73 @@
 
 - 6.6：6.3、6.6 缺測試（006a3 的表內 ID 重複，要先決定怎樣處理，不能直接改 ID）；6.3～6.6 缺介面要核對 6.15／6.16。
 - 6.7～6.10：000d／001／002／003／004 系列測試表轉換；介面 6.23（8.4）、6.24（9.4）補 DocGen 表與項目；8.5、8.6、9.5、9.6 缺資料表要按程式核實。
+
+# 第二部分：6.6～6.10（2026-12-19T10:22:18+08:00）
+
+基準：上一輪結束時 6.6～6.10 有 23 條 `TRACE_GAP`。本輪只改文件，沒有改程式、資料表或測試。結果：隔離 DocGen 0 Error／380 Warning（395→380）；DocGen 測試 22/22。6.1～6.10 的 `TRACE_GAP` 由 27 條降到 12 條：6.1～6.5 的 4 條（見上文），加上 6.7～6.10 的 8 條，全部只缺介面。
+
+## 表內重複 ID（006a3、006b3）
+
+先按實際測試方法名稱查證，再決定處理方式：
+
+- `FI-AP-SETTLE-DRAFT-007`：`PurchasePaymentSettlementDraftHttpTests.FI_AP_SETTLE_DRAFT_007_DetailLinesCarryPayablePostingDateAndPurchaseInvoice` 對應「Normal」列（明細行的 postingDate／purchaseInvoiceId），所以這一列保留 ID。「Error」列沒有同名測試方法，它的錯誤碼斷言分散在 002～005，屬情境說明。
+- `FI-AP-LIST-004`：`PurchasePaymentSettlementWorkflowHttpTests.List.FI_AP_LIST_004_PaymentDetailShowsCommittedUnappliedAmountAndJournal` 對應「正常／狀態」列。「重複與衝突」列是「不適用（唯讀）」的說明。
+
+這兩條情境說明列的做法與「—」說明列相同：清空 ID 格，並在情境欄註明原來重用了哪個 ID、哪個測試方法擁有這個 ID。測試方法和有方法的列的 ID 都不變。處理後兩個表可以轉換，6.3、6.6 取得測試追溯。
+
+## 測試追溯：再轉換 71 個表
+
+規則與第一部分相同，用 `logs/tmp/fib/convert.js`（`convert2.js` 只把現成的 `Related REQ_F` 欄也視為需求欄，用來處理 004c4a／004c4b 兩表）。共 694 列，沒有新的重複 ID 或未知 REQ_F。
+
+- 有需求欄、按原欄展開的表：000d 信用（FI-CREDIT）；002d、002c1、002b 銷售來源；003d、003c1 採購來源；004 系列 GL 表（DATE、MOVE、OVERLAP、WRITE-001～031、SOURCE、SCHEMA（004a3b）、HEADER、BAL、ACCOUNT、DRAFT、CONSIST、NULL、REASON、RECHECK、AMOUNT、CREATE、MUTATE、RACE、GATE、DECIDE、SNAP、PLAN、OUT、TMO、FAIL、I18N、RETRY、ATTEMPT、AUTH、SVC、PORT、SQL、HTTP、SEED、REAL）；004c1／004c3 畫面表（REQ_IO_A6.20～6.22 按 ui-spec 換算為 10.1／10.3）；006a3、006b3。
+- 沒有需求欄、在最後加 `Related REQ_F` 的表：
+
+| 表 | 測試 | 加上 |
+|---|---|---|
+| 002a2b、002a2c 發票應收過帳與並行 | FI-SALES-INV-* | 8.1 |
+| 002a3a、002a3b 銷退貸項規則與服務 | FI-SALES-CR-* | 8.2 |
+| 002a4a 銷售發票科目對照 | FI-SALES-MAP-001～005 | 8.4 |
+| 002a4b 科目對照 API | FI-SALES-MAP-U／HTTP | 8.5 |
+| 002a4c1 介面 6.23 | FI-SALES-MAP-UI-* | 8.6 |
+| 002a4c2 種子與真實 API | FI-SALES-MAP-SEED／REAL | 8.5、8.6 |
+| 002a2a 共用交易 GL 過帳 | FI-GL-JOIN-* | 10.2 |
+| 003a2b 採購發票應付過帳 | FI-PUR-POST-U01～008 | 9.1 |
+| 003a3 並行、逾時與回滾（等候者回 Unchanged） | FI-PUR-POST-009～013 | 9.1、9.2 |
+| 003a2a 採購發票科目對照 | FI-PUR-MAP-001～005 | 9.4 |
+| 003a2c 科目對照 API | FI-PUR-MAP-U／HTTP | 9.5 |
+| 003a2d 介面 6.24 | FI-PUR-MAP-UI／REAL | 9.6 |
+| 003b PUR 過帳經 FI 契約（真實 HTTP） | FI-PUR-HTTP-*、PUR-POST-109 | 9.1 |
+| 003e1～003e3b 採購貸項 | FI-AP-CREDIT-001～036 | 9.7 |
+
+沒有轉換的表：
+
+- 004a2e（FI-GL-SCHEMA-001～009 與 004a3b 同 ID）、004a3w（FI-GL-WRITE-001～007 與 004a2c 同 ID）、004a3q（FI-GL-USAGE-007 與 003a2c 的列同 ID）：轉換會產生 `DUPLICATE_ID`。同一需求都已有其他表的測試，所以不影響追溯。
+- 「Remaining GL foundation product scenarios」：全是 TODO 的設計表。
+- 003a1、002a1：ID 欄是測試方法名稱。
+- 002c2、003c2、PSRC-URL：8.3／9.3 已有追溯，本輪不動。
+
+混合狀態的表（例如 FI-CREDIT 有 TODO 也有 PASS）照第一部分 005d 的做法轉換，狀態欄原文保留。7.1～7.3 都有已執行的列（7.3：FI-CREDIT-021 PASS）。
+
+## 介面追溯
+
+- 6.23（Sales Invoice Account Map）、6.24（Purchase Invoice Account Map）已交付，但只有敘述。現補介面表與 `REQ_IO_A6.23.1～4`、`REQ_IO_A6.24.1～4`，內容取自同節既有敘述，關聯 8.4～8.6、9.4～9.6。
+- 6.15（核銷列表）加 6.4、6.5、6.6；`REQ_IO_A6.15.3` 列操作有送審／撤回（零步驟過帳會列出傳票與各應付減少額）、Rejected 可再編輯送審、刪除。這與 6.9.3 採購付款把 3.4／3.5 關聯到 Submit／Withdraw 的做法一致；6.5 的驗收條件本身寫明「可改回 Draft 並重新送審」。2.5／4.5 的驗收條件沒有這一句，所以維持第一部分的決定，不關聯。
+- 6.16（核銷建立）加 6.3；同一介面的 `/:id/edit` 路由按版本修改 Draft／Rejected，`REQ_IO_A6.16.4／5` 同時加關聯。
+
+## 資料表追溯
+
+`SalesInvoiceAccountMapService`／`PurchaseInvoiceAccountMapService`（`/api/v1/gl/sales-invoice-account-map`、`purchase-invoice-account-map` 的 GET／PUT）直接讀寫 `gl_sales_invoice_account_map`（REQ_DS43.191）與 `gl_purchase_invoice_account_map`（.194）。所以 .191 加 8.5、8.6，.194 加 9.5、9.6。結構與版本不變。
+
+## 保留的 8 條（6.7～6.10，都只缺介面）
+
+| 需求 | 理由 |
+|---|---|
+| REQ_F4116.7.2、7.3 | FI 提供給 SD 訂單審批的信用曝險與鎖定契約，沒有 FI 畫面；信用額度畫面 6.17～6.19 只維護額度（7.1）。 |
+| REQ_F4116.8.1、8.2 | 由 SD 發票開立／銷退過帳在同一交易內呼叫；FI 只有唯讀追溯 6.31（8.3）。 |
+| REQ_F4116.9.1、9.2 | 由 PUR 發票 POST 呼叫；FI 只有唯讀追溯 6.33（9.3）。 |
+| REQ_F4116.9.7 | 採購貸項目前只交付後端，沒有畫面（FI-AP-CREDIT-035）。 |
+| REQ_F4116.10.2 | 共用過帳服務；已過帳傳票由 6.22 檢視（10.3）。 |
+
+## 下一輪
+
+WU-DOC-P1-FI-BOUNDARY-B：6.11～6.20（子功能名稱已在第一部分補齊，只剩 `TRACE_GAP`）。

@@ -288,7 +288,7 @@ Aggregate caps (allocations ≤ unapplied receipt, ≤ open receivable, sum = se
 
 | Requirement ID | Version | Table Name | Description | Author | Related REQ_F |
 |---|---|---|---|---|---|
-| REQ_DS43.194 | 1.0 | gl_purchase_invoice_account_map | This table stores each company's payable, purchases or expense and input tax account codes used to post PUR purchase invoices, with the row version as the mapping version. | Developer | REQ_F4116.9.1, REQ_F4116.9.4 |
+| REQ_DS43.194 | 1.0 | gl_purchase_invoice_account_map | This table stores each company's payable, purchases or expense and input tax account codes used to post PUR purchase invoices, with the row version as the mapping version. | Developer | REQ_F4116.9.1, REQ_F4116.9.4, REQ_F4116.9.5, REQ_F4116.9.6 |
 
 ```mermaid
 erDiagram
@@ -369,7 +369,7 @@ Migration `20261114021614_Finance_PurchaseSourceFoundation` is reversible. It ha
 
 | Requirement ID | Version | Table Name | Description | Author | Related REQ_F |
 |---|---|---|---|---|---|
-| REQ_DS43.191 | 1.0 | gl_sales_invoice_account_map | This table stores each company's receivable, sales revenue and output tax account codes used to post SD invoices, with the row version as the mapping version. | Developer | REQ_F4116.8.1, REQ_F4116.8.4 |
+| REQ_DS43.191 | 1.0 | gl_sales_invoice_account_map | This table stores each company's receivable, sales revenue and output tax account codes used to post SD invoices, with the row version as the mapping version. | Developer | REQ_F4116.8.1, REQ_F4116.8.4, REQ_F4116.8.5, REQ_F4116.8.6 |
 
 ```mermaid
 erDiagram

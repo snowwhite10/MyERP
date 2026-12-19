@@ -4,9 +4,9 @@
     "status":  "IN_PROGRESS",
     "phase":  "P1",
     "currentModule":  "DOC",
-    "currentWorkUnit":  "WU-DOC-P1-FI-BOUNDARY-A",
-    "lastCompletedWorkUnit":  "WU-DOC-P1-TRACE-BI",
-    "nextAction":  "第一期衝刺：按 backlog 收窄表次序（1～9 已完成，現為緩衝期）。下一輪續做 WU-DOC-P1-FI-BOUNDARY-A 第二部分：6.6～6.10 餘 23 條 TRACE_GAP（子功能名稱已全部補齊）。按 FI/trace-gap-audit.md「下一輪」：6.6 的 006a3 表內 FI-AP-SETTLE-DRAFT-007 重複、006b3 FI-AP-LIST-004 重複，先查實際測試名稱再決定，不得直接改 ID；6.3～6.6 介面核對 6.15／6.16；6.7～6.10 轉換 000d／001／002／003／004 系列已執行表（用 logs/tmp/fib/convert.js 的規則：範圍展開、BR／ADR 移情境欄、REQ_IO 按 ui-spec 換算、表內或跨表重複 ID 不轉），介面 6.23（8.4）、6.24（9.4）補 DocGen 介面表與項目，8.5／8.6／9.5／9.6 缺資料表按程式核實。完成後 BOUNDARY-A 標 DONE，再做 WU-DOC-P1-FI-BOUNDARY-B。未交付不標完成。deferredVerifications 不得單獨挑驗。",
+    "currentWorkUnit":  "WU-DOC-P1-FI-BOUNDARY-B",
+    "lastCompletedWorkUnit":  "WU-DOC-P1-FI-BOUNDARY-A",
+    "nextAction":  "第一期衝刺：按 backlog 收窄表次序（1～9 已完成，現為緩衝期）。下一輪做 WU-DOC-P1-FI-BOUNDARY-B：FI 6.11～6.20 共 42 條 TRACE_GAP（子功能名稱已齊）。先跑隔離 DocGen（dotnet tools/docgen/MyERP.DocGen/bin/Debug/net10.0/MyERP.DocGen.dll --root . --output .tools/docgen-isolated）取清單；沿用 logs/tmp/fib/convert2.js 規則（範圍展開、BR／ADR 移情境欄、REQ_IO 按 ui-spec 換算、表內或跨表重複 ID 先核對實際測試方法再決定，不轉全 TODO 設計表），只補有程式或已交付畫面依據的介面／資料表關聯；未交付（第二期）需求保持 open，理由寫入 FI/trace-gap-audit.md。未交付不標完成。deferredVerifications 不得單獨挑驗。",
     "modules":  {
                     "SYS":  "DONE",
                     "MD":  "DONE",
@@ -296,5 +296,5 @@
                      "consecutiveRoundsWithoutIdea":  0
                  },
     "lastSuccessfulPush":  "2026-12-19T10:16:58+08:00",
-    "updatedAt":  "2026-12-19T10:16:58+08:00"
+    "updatedAt":  "2026-12-19T10:23:09+08:00"
 }

@@ -79,6 +79,19 @@ Leaving with unsaved input asks for confirmation (route guard and browser unload
 
 Interfaces 6.23–6.25 use one `AccountMapView` presentation component. Each page supplies its field order, translations, edit permission and test ID prefix; 6.25 additionally supplies the distinct-account validator and the receivable mismatch warning. Company-scoped reads, writes and error mapping remain with each page controller.
 
+SRS interface and items (WU-DOC-P1-FI-BOUNDARY-A, 2026-12-19): restates the delivered behaviour above as DocGen rows; no screen or API changed. Tests FI-SALES-MAP-UI-001～FI-SALES-MAP-REAL-005.
+
+| Interface No. | Interface | Related REQ_F |
+|---|---|---|
+| 6.23 | Sales Invoice Account Map Interface | REQ_F4116.8.4, REQ_F4116.8.5, REQ_F4116.8.6 |
+
+| Requirement ID | Item | Description | Purpose | Format | Valid Range | Related I/O | Author | Related REQ_F |
+|---|---|---|---|---|---|---|---|---|
+| REQ_IO_A6.23.1 | Saved Accounts (Label) | Receivable, revenue and output tax code, MD name or "not found in master data", inactive / child-account tags, posting-side hint, version and last change; unconfigured ("sales invoices cannot be posted") and unusable warnings. | Show which accounts sales invoices post to. | Read-only | GL.SALES_MAP.VIEW | REQ_IO_A6.23.2 | Developer | REQ_F4116.8.4, REQ_F4116.8.5, REQ_F4116.8.6 |
+| REQ_IO_A6.23.2 | Receivable / Revenue / Output Tax Account (Input) | Three required account codes, trimmed, ≤ 30, spellcheck off. | Debit receivable, credit revenue and output tax. | Text max 30 | MD postable account | REQ_IO_A6.23.3 | Developer | REQ_F4116.8.4, REQ_F4116.8.6 |
+| REQ_IO_A6.23.3 | Save / Undo Changes (Button) | Version 0 creates, otherwise the saved version; changed=false is a warning; 409 re-reads; 422 reasons per field with focus on the first; 400 field details; 5xx trace ID; network message and Retry. Undo is disabled with "Nothing to undo". | Maintain the map honestly. | Button | GL.SALES_MAP.EDIT | REQ_IO_A6.23.2 | Developer | REQ_F4116.8.5, REQ_F4116.8.6 |
+| REQ_IO_A6.23.4 | Company Switch / Leave Guard | Switching company re-reads the new map and drops input, feedback and late save results; leaving with unsaved input asks first (route guard and browser unload). | Never show or save another company's map. | Behaviour | Current company | REQ_IO_A6.23.1 | Developer | REQ_F4116.8.6 |
+
 
 ## Purchase Invoice Account Map Interface (6.24, WU-FI-003a2d)
 
@@ -94,6 +107,19 @@ Route `/gl/purchase-invoice-account-map` (menu Finance → Purchase invoice acco
 | Company switch | Re-reads the new company's map; input, feedback and late save results are dropped. |
 
 Long sidebar labels carry a `title` so a truncated English label stays readable on hover. Screenshots: `tests/qa/FI/screenshots/6.24-*` (normal in three languages and both themes; unconfigured, validation, created, unusable, account-invalid, server error, network error, view-only and view-only-unconfigured in light zh-Hant; unchanged, account-invalid and stale in dark zh-Hant; `6.24-real-*` against the real API).
+
+SRS interface and items (WU-DOC-P1-FI-BOUNDARY-A, 2026-12-19): restates the delivered behaviour above as DocGen rows; no screen or API changed. Tests FI-PUR-MAP-UI-001～FI-PUR-MAP-REAL-004.
+
+| Interface No. | Interface | Related REQ_F |
+|---|---|---|
+| 6.24 | Purchase Invoice Account Map Interface | REQ_F4116.9.4, REQ_F4116.9.5, REQ_F4116.9.6 |
+
+| Requirement ID | Item | Description | Purpose | Format | Valid Range | Related I/O | Author | Related REQ_F |
+|---|---|---|---|---|---|---|---|---|
+| REQ_IO_A6.24.1 | Saved Accounts (Label) | Payable, purchases or expense and input tax code, MD name or "not found in master data", inactive / child-account tags, posting-side hint ("an invoice without tax posts no tax line"), version and last change; unconfigured ("purchase invoices cannot be posted") and unusable warnings. | Show which accounts purchase invoices post to. | Read-only | GL.PURCHASE_MAP.VIEW | REQ_IO_A6.24.2 | Developer | REQ_F4116.9.4, REQ_F4116.9.5, REQ_F4116.9.6 |
+| REQ_IO_A6.24.2 | Payable / Purchases or Expense / Input Tax Account (Input) | Three required account codes, trimmed, ≤ 30. | Credit payable, debit purchases or expense and input tax. | Text max 30 | MD postable account | REQ_IO_A6.24.3 | Developer | REQ_F4116.9.4, REQ_F4116.9.6 |
+| REQ_IO_A6.24.3 | Save / Undo Changes (Button) | Version 0 creates, otherwise the saved version; changed=false is a warning; 409 `FI.PURCHASE_MAP.VERSION_CONFLICT` re-reads; 422 `FI.PURCHASE_MAP.ACCOUNT_INVALID` reason per field; 5xx trace ID; network message and Retry. Undo is disabled with "Nothing to undo". | Maintain the map honestly. | Button | GL.PURCHASE_MAP.EDIT | REQ_IO_A6.24.2 | Developer | REQ_F4116.9.5, REQ_F4116.9.6 |
+| REQ_IO_A6.24.4 | Company Switch / Leave Guard | Switching company re-reads the new map and drops input, feedback and late save results; leaving with unsaved input asks first. | Never show or save another company's map. | Behaviour | Current company | REQ_IO_A6.24.1 | Developer | REQ_F4116.9.6 |
 
 ## Sales Collection Account Map Interface (6.25, WU-FI-005a2f)
 
@@ -360,13 +386,13 @@ Route `/ap/payment-settlements`. Menu: Finance → Payment write-offs. Permissio
 
 | Interface No. | Interface | Related REQ_F |
 |---|---|---|
-| 6.15 | Payment Write-off View Interface | REQ_F4116.6.1, REQ_F4116.6.2 |
+| 6.15 | Payment Write-off View Interface | REQ_F4116.6.1, REQ_F4116.6.2, REQ_F4116.6.4, REQ_F4116.6.5, REQ_F4116.6.6 |
 
 | Requirement ID | Item | Description | Purpose | Format | Valid Range | Related I/O | Author | Related REQ_F |
 |---|---|---|---|---|---|---|---|---|
 | REQ_IO_A6.15.1 | Keyword / Status / From / To (Input, Dropdown, Date Picker) | Keyword matches the write-off or payment number; status Draft, Pending approval, Rejected, Posted or All; inclusive dates, a reversed range is refused without a request. Applied filters, page, size, sort and the open write-off (`settlement`) are kept in the URL and restored on reload or a shared link (same rules as 6.7, WU-FI-006c5b); invalid values fall back to defaults; a company switch clears filters and the open detail. | Find a write-off. | Text max 50, enum, yyyy-MM-dd | Current company | REQ_IO_A6.15.2 | Developer | REQ_F4116.6.1 |
 | REQ_IO_A6.15.2 | Write-off List (Table) | Server-paged number (a real link that opens the detail; headers do not wrap), date, supplier, payment number (`#id` when missing), line count, exact amount with base currency, status tag, journal (`#id` when Posted, otherwise "Not posted yet") and actions; empty, search-empty and failed read differ; 500 shows the trace ID. | Inspect write-offs without implying AP was reduced. | Paged table | 1–200 per page | REQ_IO_A6.15.3 | Developer | REQ_F4116.6.1 |
-| REQ_IO_A6.15.3 | Row Actions (Button) | Draft/Rejected: Edit, Submit, Delete (confirmation first); Pending: Withdraw; Posted: none. Pending result says no payable is reduced yet; a zero-step posting names the journal, total, payment unapplied left and lists each payable's reduction and open amount after it; 422 `lineErrors` list every line's reason; 409/422 status re-read the list. | Control the SYS workflow honestly. | Button | AP.SETTLEMENT.* | REQ_IO_A6.15.4 | Developer | REQ_F4116.6.2 |
+| REQ_IO_A6.15.3 | Row Actions (Button) | Draft/Rejected: Edit, Submit, Delete (confirmation first); Pending: Withdraw; Posted: none. Pending result says no payable is reduced yet; a zero-step posting names the journal, total, payment unapplied left and lists each payable's reduction and open amount after it; 422 `lineErrors` list every line's reason; 409/422 status re-read the list. | Control the SYS workflow honestly. | Button | AP.SETTLEMENT.* | REQ_IO_A6.15.4 | Developer | REQ_F4116.6.2, REQ_F4116.6.4, REQ_F4116.6.5, REQ_F4116.6.6 |
 | REQ_IO_A6.15.4 | Write-off Detail (Panel) | Supplier, date, payment number, payment unapplied now (or "Payment not posted"), total, journal (from the list row; "—" for a Posted write-off opened by link that is not on the current page), remark, state hint and lines (line, PUR supplier invoice number when available or payable #id, amount, open now). Line refusals use the same label when detail is loaded. | Confirm the saved allocation. | Read-only | AP.SETTLEMENT.VIEW | REQ_IO_A6.15.2 | Developer | REQ_F4116.6.1 |
 
 Screenshots: `tests/qa/FI/screenshots/6.15-*` (normal in three languages and both themes; line errors, posted with reductions, created, empty, server error).
@@ -377,15 +403,15 @@ Routes `/ap/payment-settlements/new` (`AP.SETTLEMENT.CREATE`) and `/ap/payment-s
 
 | Interface No. | Interface | Related REQ_F |
 |---|---|---|
-| 6.16 | Payment Write-off Create Interface | REQ_F4116.6.2 |
+| 6.16 | Payment Write-off Create Interface | REQ_F4116.6.2, REQ_F4116.6.3 |
 
 | Requirement ID | Item | Description | Purpose | Format | Valid Range | Related I/O | Author | Related REQ_F |
 |---|---|---|---|---|---|---|---|---|
 | REQ_IO_A6.16.1 | Payment (Select) | Picker of Posted payments with unapplied amount > 0 (`unappliedOnly`; number, supplier, date, unapplied). Choosing another supplier's payment removes the chosen lines. | Choose the money to apply. | Picker | Posted, unapplied > 0 | REQ_IO_A6.16.3 | Developer | REQ_F4116.6.2 |
 | REQ_IO_A6.16.2 | Write-off Date (Date Picker) | Defaults to today, moved to the payment date if earlier; earlier than the payment date is refused on screen. | Set the posting date. | yyyy-MM-dd | ≥ payment date | REQ_IO_A6.16.3 | Developer | REQ_F4116.6.2 |
 | REQ_IO_A6.16.3 | Add Payables (Button) | Multi-select picker of the supplier's open payables posted on or before the date (PUR supplier invoice number when available or payable #, posted on, open base amount), searchable by purchase invoice ID. Disabled with the reason until a payment is chosen or without `AP.PURCHASE_SOURCE.VIEW`. | Choose what the payment pays. | Picker | Same supplier | REQ_IO_A6.16.4 | Developer | REQ_F4116.6.2 |
-| REQ_IO_A6.16.4 | Allocation Lines (Table) | PUR supplier invoice number when available or payable #id, posted on, open now, amount (prefilled with the open amount capped by the unapplied left), Remove. Accessible controls use the same label. Each line shows its own reason (screen, 400, 422); after a 422 "Open now" is re-read. Reopening a saved write-off shows each line's posting date and invoice label from the detail API. | Type exact amounts. | Decimal text | > 0, ≤ open, 15+4 digits, 1–1000 lines | REQ_IO_A6.16.5 | Developer | REQ_F4116.6.2 |
-| REQ_IO_A6.16.5 | Totals / Remark / Save Draft | Total, payment unapplied now, unapplied left after posting (red when negative); remark ≤ 500; Save keeps a Draft (version-bound for edit; 409 offers Reload; Pending/Posted open read-only with the reason) and returns to the list with the saved number, total and line count. | Save without reserving anything. | Button | AP.SETTLEMENT.CREATE/EDIT | REQ_IO_A6.15.2 | Developer | REQ_F4116.6.2 |
+| REQ_IO_A6.16.4 | Allocation Lines (Table) | PUR supplier invoice number when available or payable #id, posted on, open now, amount (prefilled with the open amount capped by the unapplied left), Remove. Accessible controls use the same label. Each line shows its own reason (screen, 400, 422); after a 422 "Open now" is re-read. Reopening a saved write-off shows each line's posting date and invoice label from the detail API. | Type exact amounts. | Decimal text | > 0, ≤ open, 15+4 digits, 1–1000 lines | REQ_IO_A6.16.5 | Developer | REQ_F4116.6.2, REQ_F4116.6.3 |
+| REQ_IO_A6.16.5 | Totals / Remark / Save Draft | Total, payment unapplied now, unapplied left after posting (red when negative); remark ≤ 500; Save keeps a Draft (version-bound for edit; 409 offers Reload; Pending/Posted open read-only with the reason) and returns to the list with the saved number, total and line count. | Save without reserving anything. | Button | AP.SETTLEMENT.CREATE/EDIT | REQ_IO_A6.15.2 | Developer | REQ_F4116.6.2, REQ_F4116.6.3 |
 
 Screenshots: `tests/qa/FI/screenshots/6.16-*` (validation, line issues light/dark, edit en light/dark).
 
