@@ -1,5 +1,13 @@
 # 第一期緩衝期 UX 抽查
 
+## WU-FI-UX-SPOT-632 — 其他付款費用科目維護 6.32（2026-12-20T00:25:15+08:00）
+
+- 依 FI `ui-spec.md` 6.32 抽查正常、無費用類別、空白科目代碼、保存 409／422／500、未變更及成功。單筆對照沒有部分成功或批次略過；無權限、網絡中斷、讀取失敗與其他語言既有 6.32 測試及 FI 共用錯誤流程覆蓋，本輪未重拍。
+- 臨時 Playwright 流程與既有 `finance-other-payment-editor.spec.ts` 合計 3/3 通過；前端 production 建置由 webServer 完成。`tests/qa/FI/screenshots/6.32-{normal,empty,validation,409,422,500,unchanged,success}-{light,dark}-en.png` 共 16 張逐張目視，其中 14 張為本輪新增，未變更兩圖沿用既有截圖；臨時 spec 已撤回，既有 6.11／6.12／6.32 重拍差異還原。Mock 422 初稿用了不受支援的錯誤碼，改用 `ACCOUNT_INVALID` 後重拍；最終顯示明確原因，初稿截圖未保留。
+- A1／A5／A6：未變更為黃色「No account mapping changed」，成功為綠色且表內科目由 `6101` 更新成 `6201`；測試流程分別回傳 `changed=false`／`true`，提示與資料一致。B1／B2／B5：422 指出要選啟用且可過帳的費用或成本科目，500 顯示 `fi-632-trace`，輸入保留。C2：無類別顯示「No expense categories found」。D1／E1～E3：英文無未翻譯 key，亮暗畫面文字及表格可讀，無重疊或頁面水平溢出。
+- **P1 0、P2 1 已修、P3 1。** B4：空白代碼原本只有紅字、無欄位錯誤邊框與焦點；`other-payment-map-editor.ts` 已補 `aria-invalid`、錯誤描述關聯、紅框與焦點，重拍亮暗圖可見。P3（B1）：409 後表單已關並自動重讀，但英文訊息仍要求「Reload it before trying again」，列 WU-FI-MAP-632-STALE-HINT；對照未寫入，表格仍顯示已存值。
+- Web Interface Guidelines 審查 `other-payment-map-editor.ts`：操作為 button、輸入有標籤與 name／autocomplete、成功／警告為 live region、表格內可捲動；缺少驗證聚焦與錯誤視覺提示已修。第一期 §14 未新增正式測試，沒有 migration 或後端碼變更。
+
 ## WU-FI-SRC-631-RETRY-WIDTH — 6.31 錯誤重試按鈕（2026-12-19T21:17:40+08:00）
 
 - `sales-source-page.ts` 的 Retry read 加 `.retry{justify-self:start}`，與 6.33 一致；不改重試讀取、資料或訊息。6.31 為唯讀查詢，建立成功、409／422、批次部分結果不適用；其餘狀態已有 WU-FI-UX-SPOT-631 審查。

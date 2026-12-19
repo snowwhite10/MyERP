@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject, input, output, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, inject, input, output, signal, viewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { TranslatePipe } from '@ngx-translate/core';
 import { NzButtonModule } from 'ng-zorro-antd/button';
@@ -34,19 +34,21 @@ import { OtherPaymentMapRow, OtherPaymentService } from './other-payment.service
       @if (selected(); as row) { <form (ngSubmit)="save()" class="edit" novalidate>
         <h3>{{ row.expenseCategoryCode }} · {{ row.expenseCategoryName }}</h3>
         <label>{{ 'fi.otherPayment.mapEditor.accountCode' | translate }}<input nz-input name="accountCode" autocomplete="off"
-          spellcheck="false" maxlength="30" [(ngModel)]="code" data-testid="fi-op-map-code" /></label>
-        @if (codeError()) { <small role="alert">{{ 'fi.otherPayment.mapEditor.codeInvalid' | translate }}</small> }
+          spellcheck="false" maxlength="30" [(ngModel)]="code" data-testid="fi-op-map-code" #codeInput
+          [class.invalid]="codeError()" [attr.aria-invalid]="codeError()" [attr.aria-describedby]="codeError() ? 'fi-op-map-code-error' : null" /></label>
+        @if (codeError()) { <small id="fi-op-map-code-error" role="alert">{{ 'fi.otherPayment.mapEditor.codeInvalid' | translate }}</small> }
         <div class="actions"><button nz-button nzType="primary" type="submit" [disabled]="busy()" data-testid="fi-op-map-save">
           {{ (busy() ? 'fi.otherPayment.saving' : 'fi.otherPayment.mapEditor.save') | translate }}</button>
           <button nz-button type="button" (click)="selected.set(null)">{{ 'fi.otherPayment.cancel' | translate }}</button></div>
       </form> }
     </section>`,
-  styles: `:host{display:block;min-width:0}.map-panel{display:grid;gap:16px;padding:24px;border:1px solid var(--erp-color-border);border-radius:8px;background:var(--erp-color-bg-container);min-width:0}header{display:flex;justify-content:space-between;align-items:center;gap:16px}h2{font-size:18px;margin:0;text-wrap:balance}h3{font-size:16px}.table-scroll{overflow-x:auto;overscroll-behavior-inline:contain}table{width:100%;min-width:650px;border-collapse:collapse}th,td{text-align:left;padding:8px;border-bottom:1px solid var(--erp-color-border);overflow-wrap:anywhere}.edit{display:grid;gap:8px;max-width:420px}.edit label{display:grid;gap:4px}.actions{display:flex;gap:8px}small{color:var(--erp-color-error-text)}input:focus-visible,button:focus-visible{outline:2px solid var(--erp-color-primary);outline-offset:2px}`,
+  styles: `:host{display:block;min-width:0}.map-panel{display:grid;gap:16px;padding:24px;border:1px solid var(--erp-color-border);border-radius:8px;background:var(--erp-color-bg-container);min-width:0}header{display:flex;justify-content:space-between;align-items:center;gap:16px}h2{font-size:18px;margin:0;text-wrap:balance}h3{font-size:16px}.table-scroll{overflow-x:auto;overscroll-behavior-inline:contain}table{width:100%;min-width:650px;border-collapse:collapse}th,td{text-align:left;padding:8px;border-bottom:1px solid var(--erp-color-border);overflow-wrap:anywhere}.edit{display:grid;gap:8px;max-width:420px}.edit label{display:grid;gap:4px}.actions{display:flex;gap:8px}small{color:var(--erp-color-error-text)}input.invalid{border-color:var(--erp-color-error-text)}input.invalid:focus{outline:2px solid var(--erp-color-error-text);outline-offset:2px}input:focus-visible,button:focus-visible{outline:2px solid var(--erp-color-primary);outline-offset:2px}`,
 })
 export class OtherPaymentMapEditor {
   readonly rows = input.required<OtherPaymentMapRow[]>(); readonly canEdit = input(false);
   readonly changed = output<void>(); readonly dismissed = output<void>();
   private readonly api = inject(OtherPaymentService);
+  private readonly codeInput = viewChild<ElementRef<HTMLInputElement>>('codeInput');
   readonly selected = signal<OtherPaymentMapRow | null>(null); readonly busy = signal(false);
   readonly error = signal<string | null>(null); readonly traceId = signal<string | null>(null);
   readonly codeError = signal(false); readonly notice = signal<{ key: string; warning: boolean } | null>(null);
@@ -56,7 +58,7 @@ export class OtherPaymentMapEditor {
   save(): void {
     const row = this.selected(); if (!row || !this.canEdit() || this.busy()) return;
     this.codeError.set(!this.code.trim() || this.code.trim().length > 30);
-    if (this.codeError()) return;
+    if (this.codeError()) { this.codeInput()?.nativeElement.focus(); return; }
     this.busy.set(true); this.error.set(null);
     this.api.saveMap(row.expenseCategoryId, row.version, this.code).subscribe({ next: result => {
       this.busy.set(false); this.notice.set({ key: result.changed ? 'fi.otherPayment.mapEditor.saved' : 'fi.otherPayment.mapEditor.unchanged',
