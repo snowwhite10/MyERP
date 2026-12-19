@@ -4,9 +4,9 @@
     "status":  "IN_PROGRESS",
     "phase":  "P1",
     "currentModule":  "FI",
-    "currentWorkUnit":  "WU-FI-SRC-631-RETRY-WIDTH",
-    "lastCompletedWorkUnit":  "WU-FI-SRC-631-RETRY-WIDTH",
-    "nextAction":  "第一期衝刺：按 backlog 收窄表次序（次序 1–9 與緩衝文件覆核均已完成；表中無待做項）。緩衝期下一項：WU-FI-UX-SPOT-634（按 FI ui-spec 抽查付款科目對照 6.34 與其他收款收入科目維護 6.35 的正常、未設定、驗證、409／422／500、未變更與成功英文亮暗畫面；沿用既有 E2E，臨時截圖碼撤回並還原其他重拍差異；P1／P2 修正、P3 記 backlog）。第一期 §14 暫停新增正式測試；deferredVerifications 不單獨挑驗。",
+    "currentWorkUnit":  "WU-FI-UX-SPOT-634",
+    "lastCompletedWorkUnit":  "WU-FI-UX-SPOT-634",
+    "nextAction":  "第一期衝刺：按 backlog 收窄表次序（次序 1–9 與緩衝文件覆核均已完成；表中無待做項）。緩衝期下一項：WU-FI-UX-SPOT-632（依 FI ui-spec 抽查其他付款費用科目維護 6.32 的正常、空類別、驗證、409／422／500、未變更與成功英文亮暗畫面；沿用既有 E2E，臨時截圖碼撤回並還原其他重拍差異；P1／P2 修正、P3 記 backlog）。第一期 §14 暫停新增正式測試；deferredVerifications 不單獨挑驗。",
     "modules":  {
                     "SYS":  "DONE",
                     "MD":  "DONE",
@@ -304,5 +304,5 @@
                      "consecutiveRoundsWithoutIdea":  0
                  },
     "lastSuccessfulPush":  "2026-12-19T21:18:55+08:00",
-    "updatedAt":  "2026-12-19T21:18:55+08:00"
+    "updatedAt":  "2026-12-20T00:13:35+08:00"
 }

@@ -324,7 +324,7 @@ Inline editor on `/ar/other-collections` (route also guarded by `unsavedChangesG
 
 ## Other Collection Income Account Maintenance Interface (6.35, WU-FI-007c3)
 
-Panel on `/ar/other-collections`, opened by the header button "Income accounts" (`aria-expanded`), shown only with `GL.OTHER_COLLECTION_MAP.VIEW`; changes need `GL.OTHER_COLLECTION_MAP.EDIT` (without it the panel says it is view-only and shows no row action). It reuses the page's map read (`GET /api/v1/gl/other-collection-account-map`) and, after a committed save, a stale 409 or a deleted category 404, re-reads the list and the map so the 6.4 "Income account setup" column follows the saved account. A company switch closes the panel. Mirrors 6.32 with income wording and field-level reasons. Screenshots: `tests/qa/FI/screenshots/6.35-*` (17).
+Panel on `/ar/other-collections`, opened by the header button "Income accounts" (`aria-expanded`), shown only with `GL.OTHER_COLLECTION_MAP.VIEW`; changes need `GL.OTHER_COLLECTION_MAP.EDIT` (without it the panel says it is view-only and shows no row action). It reuses the page's map read (`GET /api/v1/gl/other-collection-account-map`) and, after a committed save, a stale 409 or a deleted category 404, re-reads the list and the map so the 6.4 "Income account setup" column follows the saved account. A company switch closes the panel. Mirrors 6.32 with income wording and field-level reasons. Screenshots: `tests/qa/FI/screenshots/6.35-*` (34, including English light and dark state captures).
 
 | Interface No. | Interface | Related REQ_F |
 |---|---|---|

@@ -74,7 +74,8 @@
 | WU-FI-UX-SPOT-623 | FI | 緩衝期抽查銷售發票／採購發票／銷售收款科目對照 6.23～6.25 的正常、未設定警告、驗證拒絕、409、500、儲存成功及英文亮暗畫面；修 P1／P2，P3 記 backlog | P3 | DONE | WU-FI-CREDIT-619-STALE-RELOADED | 2026-12-19T20:59:10+08:00：既有 finance-gl-sales-map／purchase-map／collection-map 22/22，加臨時英文截圖流程 3/3（共用 AccountMapView；臨時碼撤回、既有重拍圖還原）；新增 6.23～6.25 未設定、驗證、422 科目不可用、儲存 500、建立成功、未變更、409 英文亮暗 42 圖並目視。P1／P2／P3 0；無產品碼，前端 production 建置由 Playwright webServer 完成，第一期未新增測試。見 ux-spot-checks.md。 |
 | WU-FI-UX-SPOT-631 | FI | 緩衝期抽查應收來源 6.31 與應付來源 6.33 檢視頁的正常、空列表、搜尋無結果、500、網絡錯誤及英文亮暗畫面；修 P1／P2，P3 記 backlog | P3 | DONE | WU-FI-UX-SPOT-623 | 2026-12-19T21:06:47+08:00：臨時英文亮暗截圖流程 2/2，20 張圖逐張目視；P1／P2 0，P3 1（6.31 Retry read 橫跨整列）列 WU-FI-SRC-631-RETRY-WIDTH。臨時碼撤回、三張既有重拍圖還原；前端 production 建置由 Playwright webServer 成功完成，第一期未新增正式測試。詳見 ux-spot-checks.md。 |
 | WU-FI-SRC-631-RETRY-WIDTH | FI | 6.31 應收來源列表的錯誤重試按鈕在 grid 容器被拉成整列，與 6.33 的一般按鈕不一致；加入 `justify-self:start` 並重拍 500／網絡錯誤英文亮暗圖，確認可讀與鍵盤焦點 | P3 | DONE | WU-FI-UX-SPOT-631 | 2026-12-19T21:17:40+08:00：與 6.33 同樣加 `.retry{justify-self:start}`；臨時 E2E 1/1 驗按鈕小於內容半寬及 Tab 焦點外框，英文亮暗 500／斷網四圖重拍目視；臨時 spec 與中文重拍差異已撤回。前端 production 建置成功，後端 Debug 0 警告／錯誤；第一期未新增正式測試。 |
-| WU-FI-UX-SPOT-634 | FI | 緩衝期抽查付款科目對照 6.34 與其他收款收入科目維護 6.35 的正常、未設定、驗證、409／422／500、未變更與成功英文亮暗畫面；修 P1／P2，P3 記 backlog | P3 | TODO | WU-FI-SRC-631-RETRY-WIDTH | 依 ui-spec 與既有 E2E，第一期不新增正式測試；臨時截圖碼撤回、其他重拍圖還原。 |
+| WU-FI-UX-SPOT-634 | FI | 緩衝期抽查付款科目對照 6.34 與其他收款收入科目維護 6.35 的正常、未設定、驗證、409／422／500、未變更與成功英文亮暗畫面；修 P1／P2，P3 記 backlog | P3 | DONE | WU-FI-SRC-631-RETRY-WIDTH | 2026-12-20T00:13:35+08:00：既有其他收款對照 E2E 2/2、付款對照臨時流程 1/1；新增英文亮暗狀態圖各 14 張，逐張目視。6.35 未變更首次截到載入遮罩，待網絡閒置重拍後正常；P1／P2／P3 0。臨時碼與其他重拍差異還原；Playwright production 建置成功、後端 Debug 0 警告／錯誤。見 ux-spot-checks.md。 |
+| WU-FI-UX-SPOT-632 | FI | 緩衝期抽查其他付款費用科目維護 6.32 的正常、空類別、驗證、409／422／500、未變更及成功英文亮暗畫面；修 P1／P2，P3 記 backlog | P3 | TODO | WU-FI-UX-SPOT-634 | 理由：6.32 是同類科目對照頁，尚缺本緩衝期英文各狀態抽查；沿用既有 E2E，臨時截圖碼撤回並還原其他重拍差異。 |
 
 ### 原次序表（2026-11-26，已被上表取代，只作記錄）
 
