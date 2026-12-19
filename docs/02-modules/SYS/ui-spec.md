@@ -72,7 +72,7 @@ WU-UI-ENTERSUBMIT（2026-12-19T04:08:46+08:00）：本模組有 `(ngSubmit)` 的
 | REQ_IO_A8.62.3 | Captcha Code (Input) | 驗證碼 | 防自動化登入 | 數字，`inputmode=numeric` | 4–6 位數字（非數字自動移除） | REQ_IO_A8.62.4 | Developer | REQ_F4118.24.1 |
 | REQ_IO_A8.62.4 | Captcha Image (Button) | 驗證碼圖片 | 顯示題目，點擊換圖 | SVG data URI | 每次送出失敗後自動換新 | None | Developer | REQ_F4118.24.1 |
 | REQ_IO_A8.62.5 | Sign In (Button) | 登入 | 送出 | Button | 送出中顯示載入狀態，不可重複送出 | None | Developer | REQ_F4118.24.5 |
-| REQ_IO_A8.62.6 | Error Message (Alert) | 錯誤訊息 | 顯示 `errors.<errorCode>` | Text | INVALID_CREDENTIALS／CAPTCHA_INVALID／PASSWORD_EXPIRED／VALIDATION_FAILED／網路／未知 | None | Developer | REQ_F4118.24.5 |
+| REQ_IO_A8.62.6 | Error Message (Alert) | 錯誤訊息 | 顯示 `errors.<errorCode>` | Text | INVALID_CREDENTIALS／CAPTCHA_INVALID／PASSWORD_EXPIRED／VALIDATION_FAILED／RATE_LIMITED／網路／未知 | None | Developer | REQ_F4118.24.5, REQ_F4118.26.7 |
 
 ## User Interfaces（WU-SYS-002）
 
@@ -89,7 +89,7 @@ WU-UI-ENTERSUBMIT（2026-12-19T04:08:46+08:00）：本模組有 `(ngSubmit)` 的
 | REQ_IO_A8.61.2 | Password (Input) | 初始密碼 | 依目前政策驗證，提交後清空 | Password，`autocomplete=new-password` | 必填，最多 128 字元；其餘依政策（預設 12 字元以上，含大小寫、數字、符號），不符時顯示政策說明 | REQ_IO_A8.61.3 | Developer | REQ_F4118.23.2 |
 | REQ_IO_A8.61.3 | Confirm Password (Input) | 確認密碼 | 防止輸入錯誤 | Password | 須與密碼相同 | REQ_IO_A8.61.2 | Developer | REQ_F4118.23.2 |
 | REQ_IO_A8.63.1 | Keyword (Input) | 搜尋帳號 | 篩選列表 | Text | 去除前後空白，不分大小寫 | None | Developer | REQ_F4118.23.5 |
-| REQ_IO_A8.63.2 | Status (Tag) | 狀態 | 顯示啟用、鎖定、密碼過期 | Tag | 啟用／停用；已鎖定；密碼已過期 | None | Developer | REQ_F4118.23.5 |
+| REQ_IO_A8.63.2 | Status (Tag) | 狀態 | 顯示啟用、鎖定、密碼過期 | Tag | 啟用／停用；已鎖定；密碼已過期 | None | Developer | REQ_F4118.23.3, REQ_F4118.23.4, REQ_F4118.23.5 |
 | REQ_IO_A8.63.3 | Activate / Deactivate (Button) | 啟用／停用 | 切換帳號狀態 | Button | 帶讀取時的 `version`；不可停用自己 | None | Developer | REQ_F4118.23.7 |
 | REQ_IO_A8.63.4 | Unlock (Button) | 解鎖 | 清除鎖定 | Button | 只在已鎖定時顯示 | None | Developer | REQ_F4118.23.8 |
 | REQ_IO_A8.63.5 | Reset Password (Button) | 重設密碼 | 開啟重設對話框 | Button | 新密碼依政策驗證，成功後清除鎖定並重新起算到期 | REQ_IO_A8.61.2 | Developer | REQ_F4118.23.8 |

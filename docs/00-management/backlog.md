@@ -36,7 +36,7 @@
 | WU-DOC-SD-OUTBOUND-INTERFACES | SD | 核對 SD 出貨建立／編輯（2.8／2.9）的既有頁面，補各介面獨立項目與追溯，消除兩個 INTERFACE_WITHOUT_ITEMS | P3 | DONE | WU-DOC-PUR-SHARED-INTERFACES | 2026-12-19T09:12:24+08:00：2.8 七項、2.9 十四項整理為標準表頭的獨立表，更新權限描述與刪除需求追溯；隔離 DocGen 0 Error／616 Warning，缺項 2→0；後端 Debug 建置 0 警告／錯誤，DocGen 測試 22/22。第一期 §14 未新增測試。 |
 | WU-DOC-P1-WARN-AUDIT | - | 逐類覆核隔離 DocGen 剩餘 616 個 Warning，將第一期已交付範圍的可修文件缺口與第二期未交付需求分開記錄，為可修部分列出小型工作單元與優先級 | P3 | DONE | WU-DOC-SD-OUTBOUND-INTERFACES | 2026-12-19T09:16:57+08:00：隔離重產 0 Error／616 Warning；分類與逐模組數量見 docgen-warning-audit.md。發現 PARITY_OPEN 把「完成（說明）」錯算未完成；保留真實未交付狀態。 |
 | WU-DOC-P1-PARITY-STATUS | - | 修 DocGen 的對照狀態判讀與測試：完成（附說明）算完成，未開始／第二期／設計完成待 migration 保持 open；核對三類對照表與隔離報告 | P2 | DONE | WU-DOC-P1-WARN-AUDIT | 2026-12-19T09:27:41+08:00：三處判讀統一；來源獨立統計與隔離 DocGen 一致，真正 open 為功能 34／222、介面 21／150、資料表 56／88。Debug 0 警告／錯誤、既有 DocGen 測試 22/22、隔離產出 0 Error／616 Warning。第一期 §14 暫停新增測試；來源狀態與正式產出未改。 |
-| WU-DOC-P1-TRACE-SYS | SYS | 核實 SYS 39 條 TRACE_GAP，補已交付範圍可證的資料表／介面追溯，缺測試列第二期 | P3 | TODO | WU-DOC-P1-PARITY-STATUS | 按每條 REQ_F 核對實作與共用契約；禁止虛構連結。 |
+| WU-DOC-P1-TRACE-SYS | SYS | 核實 SYS 39 條 TRACE_GAP，補已交付範圍可證的資料表／介面追溯，缺測試列第二期 | P3 | DONE | WU-DOC-P1-PARITY-STATUS | 2026-12-19T09:35:47+08:00：39 條逐項審計見 SYS/trace-gap-audit.md；4 條完全結清，2 條補部分證據，其餘為無 SQL 表／獨立介面的中介層、CLI、瀏覽器狀態、共用契約。全部已有 test-plan 案例。隔離 DocGen 0 Error／612 Warning，SYS 39→35；Debug 0 警告／錯誤，DocGen 22/22；未連 SQL。 |
 | WU-DOC-P1-TRACE-MD | MD | 核實 MD 10 條 TRACE_GAP，補已交付範圍可證的追溯 | P3 | TODO | WU-DOC-P1-TRACE-SYS | 缺測試列第二期，禁止虛構連結。 |
 | WU-DOC-P1-TRACE-INV | INV | 核實 INV 17 條 TRACE_GAP 及 5.29 子功能名稱，補已交付範圍可證的追溯 | P3 | TODO | WU-DOC-P1-TRACE-MD | 歷史 reader 等設計需求保持 TODO。 |
 | WU-DOC-P1-TRACE-PUR | PUR | 核實 PUR 21 條 TRACE_GAP，補已交付範圍可證的追溯 | P3 | TODO | WU-DOC-P1-TRACE-INV | 缺測試列第二期。 |
