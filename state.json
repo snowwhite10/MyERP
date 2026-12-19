@@ -4,9 +4,9 @@
     "status":  "IN_PROGRESS",
     "phase":  "P1",
     "currentModule":  "FI",
-    "currentWorkUnit":  "WU-FI-010b1",
-    "lastCompletedWorkUnit":  "WU-FI-010b1",
-    "nextAction":  "第一期衝刺：按 backlog 收窄表次序（次序 1–9 與緩衝已完成）。WU-FI-010b 依 ADR-286 拆 b1／b2；WU-FI-010b1 已完成（BI GET /api/v1/bi/reports/cash-book＋/bi/cash-book 7.17 三語亮暗頁面）。下一輪做 WU-FI-010b2：新增 BI.CASH_BOOK.EXPORT 與 GET /api/v1/bi/reports/cash-book/export（由 FI 第一頁 token 走完全部頁，比對合計／行數一致；三語表頭、公式安全、X-Export-Row-Count，超過上限 422 不寫位元組），前端匯出按鈕（無權限顯示原因），7.17 Playwright 模擬 API 截圖（en 亮暗：正常、空期間、OPENING_MISSING、409、500）並按 myerp-ux-review／web-design-guidelines 審查。第一期 §14 仍暫停新增測試。deferredVerifications 不單獨挑驗。",
+    "currentWorkUnit":  "WU-FI-010b2",
+    "lastCompletedWorkUnit":  "WU-FI-010b2",
+    "nextAction":  "第一期衝刺：按 backlog 收窄表次序（次序 1–9 與緩衝文件覆核已完成）。WU-FI-010b 已結清（010b1 頁面、010b2 匯出 ADR-287）；7.17 Playwright 截圖與 UX 審查屬新 E2E，移到 WU-FI-010b3（第二期，2027-01 後）。下一輪：收窄表已無待做項，按緩衝期先確認 WU-P0-015／WU-P0-016 真實啟動 smoke 是否可重試（記憶體守衛 PASS 才跑，否則 SKIP）；不可重試就從 backlog 選下一個不需新增測試的 P2 FI 項目（候選 WU-FI-011a 銀行流水證據，先讀其依賴 011d 設計）。第一期 §14 仍暫停新增測試。deferredVerifications 不單獨挑驗。",
     "modules":  {
                     "SYS":  "DONE",
                     "MD":  "DONE",
@@ -26,7 +26,7 @@
                 },
     "idCounters":  {
                        "REQ_DS43":  249,
-                       "ADR":  286,
+                       "ADR":  287,
                        "nextSrsModuleNo":  17
                    },
     "workUnitAttempts":  {
@@ -147,7 +147,8 @@
                              "WU-SD-FOCUS-AFTER-REFUSAL":  0,
                              "WU-SD-006c4b":  0,
                              "WU-FI-010a3b2b":  0,
-                             "WU-FI-010b1":  0
+                             "WU-FI-010b1":  0,
+                             "WU-FI-010b2":  0
                          },
     "blockedWorkUnits":  [
 
@@ -299,5 +300,5 @@
                      "consecutiveRoundsWithoutIdea":  0
                  },
     "lastSuccessfulPush":  "2026-12-19T15:29:03+08:00",
-    "updatedAt":  "2026-12-19T15:29:03+08:00"
+    "updatedAt":  "2026-12-19T15:38:38+08:00"
 }

@@ -156,7 +156,13 @@
     "baseCurrencyMissing": "The company base currency is not set up. Ask an administrator to set it.",
     "tooManyRows": "The period has too many movements to freeze in one report. Narrow the date range.",
     "overflow": "An amount is too large to total safely, so no report is shown. Ask an administrator to investigate.",
-    "incomplete": "Finance source data is incomplete or does not match the ledger, so no balance is shown. Ask an administrator to investigate."
+    "incomplete": "Finance source data is incomplete or does not match the ledger, so no balance is shown. Ask an administrator to investigate.",
+    "exportDenied": "Export needs the cash & bank report export permission.",
+    "exported": "Exported {{count}} movements with opening and closing rows.",
+    "exportedNewer": "Exported {{count}} movements. The file uses a newer cutoff than the screen, so its closing balance differs; load the report again to see the same figures.",
+    "exportTooLarge": "The period has more than 10,000 movements, so nothing was exported. Narrow the date range.",
+    "exportInconsistent": "Finance pages did not add up to one unchanged book, so nothing was exported. Try again.",
+    "exportInvalid": "The export file was incomplete, so nothing was downloaded. Try again."
   },
   "statement": {
     "clientTitle": "Client statement",

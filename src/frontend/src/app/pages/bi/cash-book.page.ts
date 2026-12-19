@@ -14,7 +14,8 @@ import { displayTime } from '../../shared/date';
 import { formatDecimalText } from '../../shared/decimal-text';
 import { ErpDialogService } from '../../shared/dialogs/dialog.service';
 import { FundAccount, FundAccountService } from '../../modules/md/fund-setup.service';
-import { CashBookCriteria, CashBookResult, CashBookService } from './cash-book.service';
+import { saveBlob } from '../../shared/export/csv-export';
+import { CashBookCriteria, CashBookResult, CashBookService, checkCashBookExport, sameDecimal } from './cash-book.service';
 import { statementCutoff, statementRangeDays } from './statement-page.base';
 
 type AccountLabel = Pick<FundAccount, 'id' | 'code' | 'name' | 'isActive'>;
@@ -29,6 +30,8 @@ const UNPROCESSABLE: Readonly<Record<string, string>> = {
   'FI.CASH_BOOK.TOO_MANY_ROWS': 'layout.cashBook.tooManyRows',
   'FI.CASH_BOOK.OVERFLOW': 'layout.cashBook.overflow',
   'FI.CASH_BOOK.SOURCE_INCOMPLETE': 'layout.cashBook.incomplete',
+  'BI.REPORT.EXPORT_TOO_LARGE': 'layout.cashBook.exportTooLarge',
+  'BI.REPORT.SOURCE_INCONSISTENT': 'layout.cashBook.exportInconsistent',
 };
 
 /** Maps an FI cash book failure to the message shown; 409 offers a fresh open, never a silent re-read. */
@@ -70,7 +73,17 @@ export function cashBookFailure(error: unknown): Failure {
         <label>{{ 'layout.statement.from' | translate }} *<input type="date" name="from" autocomplete="off" [(ngModel)]="from" (ngModelChange)="clear()" data-testid="bi-cb-from" /></label>
         <label>{{ 'layout.statement.through' | translate }} *<input type="date" name="through" autocomplete="off" [(ngModel)]="through" (ngModelChange)="clear()" data-testid="bi-cb-through" /></label>
         <button nz-button nzType="primary" type="button" [disabled]="loading()" (click)="load()" data-testid="bi-cb-load">{{ (loading() ? 'layout.statement.loading' : 'layout.cashBook.load') | translate }}</button>
+        @if (canExport()) {
+          <button nz-button type="button" [disabled]="!current() || exporting() || loading()" (click)="exportCsv()" data-testid="bi-cb-export">{{ (exporting() ? 'layout.statement.exporting' : 'layout.statement.export') | translate }}</button>
+        } @else {
+          <button nz-button type="button" disabled aria-describedby="bi-cb-export-reason" data-testid="bi-cb-export">{{ 'layout.statement.export' | translate }}</button>
+          <span id="bi-cb-export-reason" class="muted" data-testid="bi-cb-export-reason">{{ 'layout.cashBook.exportDenied' | translate }}</span>
+        }
       </div>
+      @if (notice(); as n) {
+        <nz-alert [nzType]="n.newer ? 'warning' : 'success'" nzShowIcon aria-live="polite"
+          [nzMessage]="(n.newer ? 'layout.cashBook.exportedNewer' : 'layout.cashBook.exported') | translate: { count: n.count }" data-testid="bi-cb-notice" />
+      }
       @if (inputKey()) { <p class="field-error" role="alert" data-testid="bi-cb-input-error">{{ inputKey()! | translate }}</p> }
       @if (failure(); as f) {
         <nz-alert nzType="error" nzShowIcon aria-live="polite" [nzMessage]="message(f)" data-testid="bi-cb-error" />
@@ -172,6 +185,9 @@ export class CashBookPage {
   readonly loading = signal(false);
   readonly inputKey = signal<string | null>(null);
   readonly failure = signal<Failure | null>(null);
+  readonly exporting = signal(false);
+  /** Result of the last verified download; `newer` when the file's closing differs from the screen's. */
+  readonly notice = signal<{ count: number; newer: boolean } | null>(null);
   from = '';
   through = '';
   private applied: CashBookCriteria | null = null;
@@ -186,11 +202,41 @@ export class CashBookPage {
     });
   }
 
+  canExport(): boolean { return this.permissions.has('BI.CASH_BOOK.EXPORT'); }
+
   /** Criteria changed: the shown book no longer matches them. */
   clear(): void {
-    this.generation++; this.request?.unsubscribe(); this.loading.set(false);
+    this.generation++; this.request?.unsubscribe(); this.loading.set(false); this.exporting.set(false);
     this.pages.set([]); this.index.set(0); this.applied = null;
-    this.failure.set(null); this.inputKey.set(null);
+    this.failure.set(null); this.inputKey.set(null); this.notice.set(null);
+  }
+
+  /**
+   * Downloads the whole range only after the file proves complete. The backend opens its own FI cutoff, so a
+   * different closing than the screen is shown as a warning instead of a plain success (ADR-287).
+   */
+  exportCsv(): void {
+    const shown = this.pages()[0];
+    const criteria = this.applied;
+    if (!shown || !criteria || !this.canExport() || this.exporting()) return;
+    const generation = this.generation;
+    this.exporting.set(true); this.failure.set(null); this.notice.set(null);
+    this.api.export(criteria).subscribe({
+      next: response => void checkCashBookExport(response, criteria).then(outcome => {
+        if (generation !== this.generation) return;
+        this.exporting.set(false);
+        if (outcome.kind === 'invalid') { this.failure.set({ key: 'layout.cashBook.exportInvalid', trace: null, expired: false }); return; }
+        saveBlob(outcome.blob, outcome.fileName);
+        this.notice.set({ count: outcome.count, newer: !sameDecimal(outcome.closing, shown.closing) });
+      }),
+      error: (error: unknown) => {
+        if (generation !== this.generation) return;
+        this.exporting.set(false);
+        const failure = cashBookFailure(error);
+        // The export's own cutoff expiring says nothing about the pages on screen; keep them and ask to retry.
+        this.failure.set(failure.expired ? { key: 'layout.cashBook.exportInconsistent', trace: failure.trace, expired: false } : failure);
+      },
+    });
   }
 
   pickAccount(): void {
@@ -224,7 +270,7 @@ export class CashBookPage {
   /** After 409 the frozen set is gone; open again explicitly (a new cutoff) with the same criteria. */
   reopen(): void {
     if (!this.applied) return;
-    this.pages.set([]); this.index.set(0);
+    this.pages.set([]); this.index.set(0); this.notice.set(null);
     this.fetch();
   }
 

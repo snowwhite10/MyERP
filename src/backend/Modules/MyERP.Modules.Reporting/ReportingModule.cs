@@ -33,6 +33,7 @@ public sealed class ReportingPermissions : IPermissionDefinitionProvider
     public const string SupplierStatementView = "BI.SUPPLIER_STATEMENT.VIEW";
     public const string SupplierStatementExport = "BI.SUPPLIER_STATEMENT.EXPORT";
     public const string CashBookView = "BI.CASH_BOOK.VIEW";
+    public const string CashBookExport = "BI.CASH_BOOK.EXPORT";
 
     public IReadOnlyList<PermissionDefinition> Permissions { get; } =
     [
@@ -47,6 +48,7 @@ public sealed class ReportingPermissions : IPermissionDefinitionProvider
         new(ClientStatementExport, ReportingModuleContracts.ModuleCode),
         new(SupplierStatementView, ReportingModuleContracts.ModuleCode),
         new(SupplierStatementExport, ReportingModuleContracts.ModuleCode),
-        new(CashBookView, ReportingModuleContracts.ModuleCode)
+        new(CashBookView, ReportingModuleContracts.ModuleCode),
+        new(CashBookExport, ReportingModuleContracts.ModuleCode)
     ];
 }

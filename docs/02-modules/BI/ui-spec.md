@@ -30,7 +30,7 @@ WU-BI-004d reserves Comparison View Interface, Report Drill View Interface, Repo
 
 ### 7.17 Cash & Bank Report Interface (WU-FI-010b1, ADR-286)
 
-Route `/bi/cash-book` (menu "Cash & bank report"); guarded by `BI.CASH_BOOK.VIEW` and FI `CM.CASH_BOOK.VIEW`. Read-only: no posting, no success message for a read. Three languages (layout scope `layout.cashBook.*`, shared date/summary words from `layout.statement.*`) and light/dark. Export and Playwright screenshots `tests/qa/BI/screenshots/7.17-*` follow in WU-FI-010b2.
+Route `/bi/cash-book` (menu "Cash & bank report"); guarded by `BI.CASH_BOOK.VIEW` and FI `CM.CASH_BOOK.VIEW`. Read-only: no posting, no success message for a read. Three languages (layout scope `layout.cashBook.*`, shared date/summary words from `layout.statement.*`) and light/dark. CSV export (REQ_IO_A7.17.9–10) added in WU-FI-010b2 (ADR-287); Playwright screenshots `tests/qa/BI/screenshots/7.17-*` deferred to the second phase (WU-FI-010b3, sprint rule: no new E2E).
 
 | Interface No. | Interface | Related REQ_F |
 |---|---|---|
@@ -46,6 +46,8 @@ Route `/bi/cash-book` (menu "Cash & bank report"); guarded by `BI.CASH_BOOK.VIEW
 | REQ_IO_A7.17.6 | Cash movements (Table) | Ordered FI lines: date, posted at, source module type #id, journal #id, ledger account, debit, credit (zero cells blank), running balance (negative red); 50 per page inside a horizontal scroll container. | Trace each movement. | Table | Frozen FI order | REQ_IO_A7.17.5 | Developer | REQ_F4117.5.1, REQ_F4116.12.2 |
 | REQ_IO_A7.17.7 | Previous / Next page (Buttons) | "Page n of m"; Next follows FI nextToken (or a page already read), Previous reshows pages already read from the same cutoff; never re-freezes. | Page one frozen set. | Buttons | Shown when more than one page | REQ_IO_A7.17.6 | Developer | REQ_F4117.5.1, REQ_F4116.12.2 |
 | REQ_IO_A7.17.8 | Status messages (Alert) | 409 expired frozen set hides every read page and offers "Load again" (new cutoff); 404 account not in company; 422 named FI reasons (opening missing, before opening, non-base currency, base currency missing, too many rows, overflow, incomplete source) with no amount shown; 400 validation; 403; 500 with trace ID; network. | Explain every non-normal outcome. | Alert | — | REQ_IO_A7.17.4, REQ_IO_A7.17.7 | Developer | REQ_F4117.5.1 |
+| REQ_IO_A7.17.9 | Export CSV (Button) | Enabled only while a report is shown and not loading/exporting; without `BI.CASH_BOOK.EXPORT` the button is disabled with the visible reason "Export needs the cash & bank report export permission." (`aria-describedby`). The server opens its own FI cutoff and writes the whole range: Opening, every movement, Closing. | Take the book to a spreadsheet. | Button → `cash-book-{accountId}-{yyyyMMdd}-{yyyyMMdd}.csv` | BI VIEW + EXPORT and FI VIEW grants; ≤ 10,000 movements | REQ_IO_A7.17.1–5 | Developer | REQ_F4117.5.1 |
+| REQ_IO_A7.17.10 | Export result (Alert) | Downloads only when `X-Export-Row-Count` is a non-negative integer and the file has exactly that many movement rows plus Opening and Closing; success "Exported n movements with opening and closing rows."; if the file's closing differs from the screen a warning says the file used a newer cutoff and suggests loading again; incomplete file, too large, inconsistent pages, 403/404/422 named reasons download nothing; an export 409 asks to retry and keeps the screen pages. | Report the export truthfully. | Alert | — | REQ_IO_A7.17.9 | Developer | REQ_F4117.5.1 |
 
 ### 7.20 Client Statement Interface (WU-FI-009b2)
 
