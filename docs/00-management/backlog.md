@@ -52,7 +52,8 @@
 | WU-FI-UX-SPOT-630 | FI | 緩衝期抽查收款核銷建立／編輯 6.30 的正常、驗證拒絕、伺服器錯誤與英文亮暗畫面；只修 P1／P2，P3 記 backlog | P3 | DONE | WU-FI-SETL-629-COLUMN-WIDTH | 2026-12-19T14:01:16+08:00：既有 FI-SETL-UI-107／108 各 1/1；英文驗證／500 亮暗補拍四張，其餘重拍圖目視後還原。500 顯示重試訊息與 Trace ID、保留表單，P1／P2／P3 均 0；後端 Debug 0 警告／錯誤，前端 production 建置成功。見 ux-spot-checks.md。 |
 | WU-FI-UX-SPOT-607 | FI | 緩衝期抽查採購付款列表 6.7 的正常、付款科目未設定警告、空列表、搜尋無結果、500 與三語亮暗畫面；只修 P1／P2，P3 記 backlog | P3 | DONE | WU-FI-UX-SPOT-630 | 2026-12-19T15:41:49+08:00：既有 FI-PP-UI-101 1/1，重拍 10 張逐張目視後還原；P1／P2 0。P3 1：1280px 英文供應商／資金帳戶欄拆兩行，未核銷金額、狀態、傳票欄需橫向捲動才可見（有捲動提示），列 WU-FI-PP-607-COLUMN-WIDTH。網絡中斷無既有案例，第一期不新增測試，未審。見 ux-spot-checks.md。 |
 | WU-FI-PP-607-COLUMN-WIDTH | FI | 6.7 採購付款列表 1280px：供應商／資金帳戶欄設最小寬度避免英文拆行，付款與未核銷金額首屏可見；提款參考改到表格後段；保持金額不換行、表格內橫向捲動與頁面無水平溢出 | P3 | DONE | WU-FI-UX-SPOT-607 | 2026-12-19T15:56:14+08:00：既有 FI-PP-UI-101 1/1；重拍三語亮暗及空態／500 共十張逐張目視，P1／P2 0；後端 Debug 0 警告／錯誤、前端 production 建置成功。第一期未新增測試，詳見 ux-spot-checks.md。 |
-| WU-FI-UX-SPOT-615 | FI | 緩衝期抽查付款核銷列表 6.15 的正常、空列表、搜尋無結果、500 與三語亮暗畫面；P1／P2 本單元修正，P3 記 backlog | P3 | TODO | WU-FI-PP-607-COLUMN-WIDTH | 按 FI ui-spec 6.15 與既有 FI-SETL-UI 案例重拍並逐張目視；第一期 §14 不新增測試。 |
+| WU-FI-UX-SPOT-615 | FI | 緩衝期抽查付款核銷列表 6.15 的正常、空列表、搜尋無結果、500 與三語亮暗畫面；P1／P2 本單元修正，P3 記 backlog | P3 | DONE | WU-FI-PP-607-COLUMN-WIDTH | 2026-12-19T16:04:04+08:00：既有 FI-PSET-UI-101 1/1；重拍三語亮暗、空列表、搜尋無結果、500 及已過帳共 13 張逐張目視。P1／P2 0；P3 1（英文供應商欄三行），列 WU-FI-PSET-615-COLUMN-WIDTH。後端 Debug 0 警告／錯誤，前端 production 建置由 Playwright webServer 成功完成；第一期未新增測試。詳見 ux-spot-checks.md。 |
+| WU-FI-PSET-615-COLUMN-WIDTH | FI | 6.15 付款核銷列表在 1280px 英文介面將供應商 `SUP1 · Acme Parts` 拆成三行；調整供應商欄最小寬度及表格內橫向捲動，保持金額與操作可讀、頁面不水平溢出 | P3 | TODO | WU-FI-UX-SPOT-615 | UX 抽查 `6.15-normal-light-en.png`／dark-en 發現；依 6.29 同類修正檢驗。 |
 
 ### 原次序表（2026-11-26，已被上表取代，只作記錄）
 
