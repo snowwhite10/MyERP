@@ -35,7 +35,7 @@
     "keyword": "Document number, payee or withdrawal reference", "keywordHint": "Search document, payee or reference…",
     "status": "Status", "allStatuses": "All statuses", "from": "From", "to": "To", "search": "Search", "reset": "Reset",
     "rangeInvalid": "End date must be on or after start date.", "retry": "Try again", "scrollHint": "Scroll the table sideways to see the amount, status and journal.", "loadFailed": "Payments could not be loaded. Try again.",
-    "empty": "No other payments yet.", "searchEmpty": "No payments match these filters.",
+    "empty": "No other payments yet.", "searchEmpty": "No other payments match these filters.",
     "documentNo": "Document no.", "businessDate": "Business date", "payee": "Payee", "category": "Expense category",
     "mapping": "Expense account setup", "fundAccount": "Fund account", "bankReference": "Withdrawal reference", "amount": "Base amount", "journal": "GL journal",
     "state": { "draft": "Draft", "pending": "Pending approval", "rejected": "Rejected", "approved": "Approved", "posted": "Posted" },

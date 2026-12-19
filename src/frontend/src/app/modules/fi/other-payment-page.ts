@@ -73,7 +73,7 @@ const TAG: Record<OtherPaymentStatus, DocumentStatus> = {
       @if (rangeInvalid()) { <p class="field-error" role="alert" data-testid="fi-op-range-error">{{ 'fi.otherPayment.rangeInvalid' | translate }}</p> }
       @if (error()) { <erp-api-error-display [messageKey]="error()!" [traceId]="traceId()" data-testid="fi-op-error" />
         <button nz-button type="button" (click)="load()" data-testid="fi-op-retry">{{ 'fi.otherPayment.retry' | translate }}</button> }
-      <p class="scroll-hint">{{ 'fi.otherPayment.scrollHint' | translate }}</p>
+      @if (rows().length) { <p class="scroll-hint" data-testid="fi-op-scroll-hint">{{ 'fi.otherPayment.scrollHint' | translate }}</p> }
       <div class="table-scroll"><nz-table #table [nzData]="rows()" [nzLoading]="loading()" [nzFrontPagination]="false" [nzTotal]="total()"
         [nzPageIndex]="page()" [nzPageSize]="pageSize()" [nzShowSizeChanger]="true" [nzPageSizeOptions]="pageSizeOptions" (nzQueryParams)="onQuery($event)"
         [nzNoResult]="(listFailed() ? 'fi.otherPayment.loadFailed' : filtered() ? 'fi.otherPayment.searchEmpty' : 'fi.otherPayment.empty') | translate"

@@ -4,9 +4,9 @@
     "status":  "IN_PROGRESS",
     "phase":  "P1",
     "currentModule":  "FI",
-    "currentWorkUnit":  "WU-FI-OC-604-EMPTY-HINT",
-    "lastCompletedWorkUnit":  "WU-FI-OC-604-EMPTY-HINT",
-    "nextAction":  "第一期衝刺：按 backlog 收窄表次序（次序 1–9、緩衝文件覆核、WU-P0-015／016 smoke 均已完成；表中無待做項）。緩衝期下一項：WU-FI-OP-610-EMPTY-HINT（其他付款列表 6.10 只在有資料列時顯示橫向捲動提示，英文搜尋無結果改用 other payments 用詞；改 other-payment-page.ts 與 en i18n，做法同 WU-FI-OC-604-EMPTY-HINT，沿用既有 FI-OP-UI-101／102 E2E 加斷言並重拍 6.10 英文空列表／搜尋無結果亮暗圖）。第一期 §14 暫停新增測試；deferredVerifications 不單獨挑驗。",
+    "currentWorkUnit":  "WU-FI-OP-610-EMPTY-HINT",
+    "lastCompletedWorkUnit":  "WU-FI-OP-610-EMPTY-HINT",
+    "nextAction":  "第一期衝刺：按 backlog 收窄表次序（次序 1–9、緩衝文件覆核、WU-P0-015／016 smoke 均已完成；表中無待做項）。緩衝期下一項：WU-FI-PP-EMPTY-HINT（採購付款列表 purchase-payment-page.ts 只在有資料列時顯示橫向捲動提示，英文 fi.purchasePayment.searchEmpty 改為 No purchase payments match these filters.；做法同 WU-FI-OP-610-EMPTY-HINT，既有 FI-PP-UI 單元測試與 E2E FI-PP-UI-101 加斷言並重拍相關空列表／500 圖，正常狀態圖還原）。第一期 §14 暫停新增測試；deferredVerifications 不單獨挑驗。",
     "modules":  {
                     "SYS":  "DONE",
                     "MD":  "DONE",
@@ -304,5 +304,5 @@
                      "consecutiveRoundsWithoutIdea":  0
                  },
     "lastSuccessfulPush":  "2026-12-19T19:54:16+08:00",
-    "updatedAt":  "2026-12-19T19:54:16+08:00"
+    "updatedAt":  "2026-12-19T19:57:20+08:00"
 }

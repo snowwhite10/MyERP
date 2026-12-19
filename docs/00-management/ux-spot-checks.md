@@ -1,5 +1,11 @@
 # 第一期緩衝期 UX 抽查
 
+## WU-FI-OP-610-EMPTY-HINT — 其他付款列表 6.10 空狀態提示修正（2026-12-19T19:57:20+08:00）
+
+- 修正與 6.4 相同的 P3：「Scroll the table sideways…」改為只在有資料列時顯示，空列表、搜尋無結果、日期反向後、500 時不再出現；英文搜尋無結果改為「No other payments match these filters.」，與空列表「No other payments yet.」一致。繁簡中文不變。
+- 單元 FI-OP-UI-003／004 加提示有無與新用詞斷言（25/25）；E2E FI-OP-UI-101（有資料列時提示可見）／102（空、搜尋無結果、500 時提示不存在，補拍英文空列表與搜尋無結果亮暗圖）2/2。逐張目視 `6.10-{empty,search-empty}-{light,dark}-en.png` 及重拍的中文空狀態／500 圖；正常狀態圖內容不變已還原。
+- Web Interface Guidelines 檢視改動行：空狀態不顯示與表格無關的提示（Handle empty states），✓ pass。採購付款列表 purchase-payment-page.ts 有相同問題，記 P3 `WU-FI-PP-EMPTY-HINT`。
+
 ## WU-FI-OC-604-EMPTY-HINT — 其他收款列表 6.4 空狀態提示修正（2026-12-19T19:53:26+08:00）
 
 - 修正 WU-FI-UX-SPOT-604 的 P3：「Scroll the table sideways…」改為只在有資料列時顯示，空列表、搜尋無結果、日期反向後、500／網絡錯誤時不再出現；英文搜尋無結果改為「No other collections match these filters.」，與空列表「No other collections yet.」用詞一致。繁簡中文不變。

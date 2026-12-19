@@ -51,6 +51,7 @@ describe('FI-OP-UI other payment list', () => {
     expect(element.textContent).toContain('999,999,999,999,999.9999 TWD');
     expect(element.querySelector('[data-testid="fi-op-map-7"]')?.textContent).toContain('Missing expense account');
     expect(element.textContent).toContain('Draft');
+    expect(element.querySelector('[data-testid="fi-op-scroll-hint"]')?.textContent).toContain('Scroll the table sideways');
   });
 
   it('FI-OP-UI-002 without GL map permission does not request or guess account setup', () => {
@@ -62,11 +63,13 @@ describe('FI-OP-UI other payment list', () => {
   it('FI-OP-UI-004 distinguishes empty, filtered empty and invalid date range', () => {
     const { fixture, http, element, view } = create(list([]));
     expect(element.textContent).toContain('No other payments yet.');
+    expect(element.querySelector('[data-testid="fi-op-scroll-hint"]')).toBeNull();
     view.status = 'Posted'; view.search();
     http.expectOne(r => isList(r) && r.params.get('status') === 'Posted').flush(list([]));
     http.expectOne('/api/v1/gl/other-payment-account-map').flush({ items: [] });
     fixture.detectChanges();
-    expect(element.textContent).toContain('No payments match these filters.');
+    expect(element.textContent).toContain('No other payments match these filters.');
+    expect(element.querySelector('[data-testid="fi-op-scroll-hint"]')).toBeNull();
     view.from = '2026-11-30'; view.to = '2026-11-01'; view.search(); fixture.detectChanges();
     expect(element.querySelector('[data-testid="fi-op-range-error"]')?.textContent).toContain('End date');
     http.expectNone(isList);
@@ -79,6 +82,7 @@ describe('FI-OP-UI other payment list', () => {
     http.expectOne('/api/v1/gl/other-payment-account-map').flush('error', { status: 500, statusText: 'Server Error' });
     fixture.detectChanges();
     expect(element.textContent).toContain('trace-77');
+    expect(element.querySelector('[data-testid="fi-op-scroll-hint"]')).toBeNull();
     element.querySelector<HTMLButtonElement>('[data-testid="fi-op-retry"]')!.click();
     http.expectOne(isList).flush(list());
     http.expectOne('/api/v1/gl/other-payment-account-map').flush('error', { status: 500, statusText: 'Server Error' });

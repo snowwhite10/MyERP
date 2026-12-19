@@ -28,6 +28,7 @@ test('FI-OP-UI-101 list, mapping reason and exact saved amount in three language
   await expect(page.getByTestId('fi-op-row-7')).toContainText('999,999,999,999,999.9999 TWD');
   await expect(page.getByTestId('fi-op-map-7')).toContainText('缺少費用科目對照');
   await expect(page.locator('erp-other-payment-page .hint')).toContainText('不核銷採購發票');
+  await expect(page.getByTestId('fi-op-scroll-hint')).toBeVisible();
   await capture(page, 'normal-light-zh-Hant');
   await chooseTheme(page, 'dark'); await capture(page, 'normal-dark-zh-Hant');
   await chooseLanguage(page, 'en');
@@ -55,9 +56,19 @@ test('FI-OP-UI-102 empty, search-empty, error and retry keep read feedback hones
   await page.route('**/api/v1/gl/other-payment-account-map', route => route.fulfill({ json: { items: [] } }));
   await page.goto(PATH);
   await expect(page.getByTestId('fi-op-table')).toContainText('尚無其他付款');
+  await expect(page.getByTestId('fi-op-scroll-hint')).toHaveCount(0);
   await capture(page, 'empty-light-zh-Hant');
   await chooseTheme(page, 'dark'); await capture(page, 'empty-dark-zh-Hant');
+  await chooseLanguage(page, 'en');
+  await expect(page.getByTestId('fi-op-table')).toContainText('No other payments yet.');
+  await capture(page, 'empty-dark-en');
+  await chooseTheme(page, 'light'); await capture(page, 'empty-light-en');
   await page.getByTestId('fi-op-keyword').fill('none'); await page.getByTestId('fi-op-search').click();
+  await expect(page.getByTestId('fi-op-table')).toContainText('No other payments match these filters.');
+  await expect(page.getByTestId('fi-op-scroll-hint')).toHaveCount(0);
+  await capture(page, 'search-empty-light-en');
+  await chooseTheme(page, 'dark'); await capture(page, 'search-empty-dark-en');
+  await chooseLanguage(page, 'zh-Hant');
   await expect(page.getByTestId('fi-op-table')).toContainText('沒有符合條件');
   await capture(page, 'search-empty-dark-zh-Hant');
   await chooseTheme(page, 'light'); await capture(page, 'search-empty-light-zh-Hant');
@@ -72,6 +83,7 @@ test('FI-OP-UI-102 empty, search-empty, error and retry keep read feedback hones
   fail = true;
   await page.getByTestId('fi-op-search').click();
   await expect(page.getByTestId('fi-op-error')).toContainText('op-trace-1');
+  await expect(page.getByTestId('fi-op-scroll-hint')).toHaveCount(0);
   await capture(page, 'server-error-dark-zh-Hant');
   await chooseTheme(page, 'light'); await capture(page, 'server-error-light-zh-Hant');
   fail = false;
