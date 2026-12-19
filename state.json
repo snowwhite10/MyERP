@@ -4,9 +4,9 @@
     "status":  "IN_PROGRESS",
     "phase":  "P1",
     "currentModule":  "FI",
-    "currentWorkUnit":  "WU-FI-UX-SPOT-616",
-    "lastCompletedWorkUnit":  "WU-FI-UX-SPOT-616",
-    "nextAction":  "第一期衝刺：按 backlog 收窄表次序（次序 1–9、緩衝文件覆核、WU-P0-015／016 smoke 均已完成；表中無待做項）。緩衝期下一項：WU-FI-UX-SPOT-608（依 FI ui-spec 6.8／6.9 抽查採購付款建立／編輯正常、驗證拒絕、409、422、500、成功及英文亮暗畫面，沿用既有 FI-PP E2E 截圖逐張目視；P1／P2 本單元修正，P3 記 backlog）。第一期 §14 暫停新增測試；deferredVerifications 不單獨挑驗。",
+    "currentWorkUnit":  "WU-FI-UX-SPOT-608",
+    "lastCompletedWorkUnit":  "WU-FI-UX-SPOT-608",
+    "nextAction":  "第一期衝刺：按 backlog 收窄表次序（次序 1–9、緩衝文件覆核、WU-P0-015／016 smoke 均已完成；表中無待做項）。緩衝期下一項：WU-FI-UX-SPOT-611（依 FI ui-spec 6.11／6.12 抽查其他付款建立／編輯正常、驗證拒絕、409、422、500、成功及英文亮暗畫面；沿用既有 finance-other-payment-editor E2E，P1／P2 本單元修正，P3 記 backlog）。第一期 §14 暫停新增測試；deferredVerifications 不單獨挑驗。",
     "modules":  {
                     "SYS":  "DONE",
                     "MD":  "DONE",
@@ -150,7 +150,8 @@
                              "WU-FI-010b1":  0,
                              "WU-FI-010b2":  0,
                              "WU-FI-UX-SPOT-607":  0,
-                             "WU-FI-UX-SPOT-616":  0
+                             "WU-FI-UX-SPOT-616":  0,
+                             "WU-FI-UX-SPOT-608":  0
                          },
     "blockedWorkUnits":  [
 
@@ -302,5 +303,5 @@
                      "consecutiveRoundsWithoutIdea":  0
                  },
     "lastSuccessfulPush":  "2026-12-19T19:11:49+08:00",
-    "updatedAt":  "2026-12-19T19:11:49+08:00"
+    "updatedAt":  "2026-12-19T19:20:37+08:00"
 }
