@@ -58,7 +58,8 @@
 | WU-FI-UX-SPOT-608 | FI | 緩衝期抽查採購付款建立／編輯 6.8／6.9 的正常、驗證拒絕、409、422、500、成功及英文亮暗畫面；修 P1／P2，P3 記 backlog | P3 | DONE | WU-FI-UX-SPOT-616 | 2026-12-19T19:19:56+08:00：既有 FI-PP-UI-102 1/1、臨時錯誤截圖流程 1/1；既有 6 張重拍後還原，新增英文亮暗 409／422／500 六圖，另檢視真實 API 三圖，P1／P2／P3 0。後端 Debug 0 警告／錯誤、前端 production 建置成功；第一期未新增測試。見 ux-spot-checks.md。 |
 | WU-FI-UX-SPOT-611 | FI | 緩衝期抽查其他付款建立／編輯 6.11／6.12 的正常、驗證拒絕、409、422、500、成功及英文亮暗畫面；修 P1／P2，P3 記 backlog | P3 | DONE | WU-FI-UX-SPOT-608 | 2026-12-19T19:27:11+08:00：既有 FI-OP-UI-107／108 2/2；首跑 108 因長截圖流程超過 30 秒逾時，60 秒重跑 2/2。重拍既有圖後還原差異，新增 409／422／500 英文亮暗六圖；P1／P2 0，P3 1 見 WU-FI-OP-610-PAYEE-WIDTH。後端 Debug 與前端 production 建置成功；第一期未新增測試。見 ux-spot-checks.md。 |
 | WU-FI-OP-610-PAYEE-WIDTH | FI | 其他付款列表 6.10 在 1280px 英文畫面把收款對象 `Electricity revised` 拆成兩行；調整欄寬及表格內橫向捲動，保留重要欄位可讀且頁面不水平溢出 | P3 | DONE | WU-FI-UX-SPOT-611 | 2026-12-19T19:34:45+08:00：收款對象 15em 最小欄寬，表格內捲動及長文字全文提示保留。既有 FI-OP-UI-101／107 2/2、後端 Debug 0 警告／錯誤、前端 production 建置成功；6.10／6.11 英文亮暗四圖重拍目視，P1／P2 0。第一期未新增測試；詳見 ux-spot-checks.md。 |
-| WU-FI-UX-SPOT-604 | FI | 緩衝期抽查其他收款列表 6.4 的正常、空列表、搜尋無結果、500、網絡錯誤與英文亮暗畫面；修 P1／P2，P3 記 backlog | P3 | TODO | WU-FI-OP-610-PAYEE-WIDTH | 下一個可獨立的 FI 列表 UX 抽查；沿用既有 E2E 與截圖，不新增測試。 |
+| WU-FI-UX-SPOT-604 | FI | 緩衝期抽查其他收款列表 6.4 的正常、空列表、搜尋無結果、500、網絡錯誤與英文亮暗畫面；修 P1／P2，P3 記 backlog | P3 | DONE | WU-FI-OP-610-PAYEE-WIDTH | 2026-12-19T19:40:56+08:00：既有 FI-OC-UI-101／102／105／106 4/4、臨時英文狀態截圖流程 1/1（已撤回）；新增空列表、搜尋無結果、500、網絡錯誤英文亮暗八圖逐張目視，既有重拍圖還原。P1／P2 0，P3 1 列 WU-FI-OC-604-EMPTY-HINT。後端 Debug 0 警告／錯誤、前端 production 建置由 Playwright webServer 完成；第一期未新增測試。見 ux-spot-checks.md。 |
+| WU-FI-OC-604-EMPTY-HINT | FI | 其他收款列表 6.4 在無資料、搜尋無結果及讀取失敗時仍顯示「Scroll the table sideways to see the amount, status and journal.」；改為只有資料列時顯示，並把英文搜尋無結果「No collections match these filters.」統一為 other collections 用詞（見 `6.4-empty-*-en.png`、`6.4-search-empty-*-en.png`） | P3 | TODO | WU-FI-UX-SPOT-604 | 第二期或緩衝期處理；第一期只修 P1／P2。 |
 
 ### 原次序表（2026-11-26，已被上表取代，只作記錄）
 

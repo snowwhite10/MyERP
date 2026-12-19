@@ -1,5 +1,12 @@
 # 第一期緩衝期 UX 抽查
 
+## WU-FI-UX-SPOT-604 — 其他收款列表 6.4（2026-12-19T19:40:56+08:00）
+
+- 依 FI `ui-spec.md` REQ_IO_A6.4.1～8 審查正常、空列表、搜尋無結果、日期反向、500（traceId 與重試）、網絡錯誤與重試。唯讀列表不適用 409／422、部分成功、全部略過；無權限由路由守衛處理，本輪未評分。
+- 既有 FI-OC-UI-101／102／105／106 4/4 通過（正常三語亮暗、空／搜尋無結果／範圍錯誤／500 中文亮暗、URL 狀態、深連結）。臨時英文狀態截圖流程 1/1 後撤回；既有重拍圖還原差異。新增並逐張目視 `tests/qa/FI/screenshots/6.4-{empty,search-empty,server-error,network-error}-{light,dark}-en.png` 八圖。
+- 空列表「No other collections yet.」與搜尋無結果「No collections match these filters.」可區分；500 顯示 Trace ID 與 Try again，網絡錯誤顯示檢查網絡提示與 Try again，表格同時寫明無法載入，不會誤顯示為空列表；重試成功後錯誤消失。英文亮暗文字、邊框、提示可讀，無原樣 i18n key、無水平溢出。UX 清單 A5、B2／B3、C2、D1／D2、E1～E3：**P1 0、P2 0、P3 1**。P3（D3／C2）：空、搜尋無結果與讀取失敗時仍顯示橫向捲動提示，且英文搜尋無結果用 collections 而非 other collections，記 `WU-FI-OC-604-EMPTY-HINT`。
+- Web Interface Guidelines 檢視 `other-collection-page.ts`：搜尋欄有 label、按鈕與連結有可見焦點、金額等寬不換行、表格內捲動並以 overscroll-behavior 限制、分頁固定左側；本輪無其他發現。後端 Debug 建置 0 警告／錯誤、前端 production 建置成功；無產品碼、migration 或新增測試。
+
 ## WU-FI-OP-610-PAYEE-WIDTH — 其他付款列表 6.10 欄寬修正（2026-12-19T19:34:45+08:00）
 
 - 依 REQ_IO_A6.10.6 修正收款對象欄：表頭與資料各保留 15em 最小寬度；長用戶文字仍可換行並以 title 提供全文。表格保留內部橫向捲動，金額不換行，沒有更動 API、權限、資料或單據流程。

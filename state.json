@@ -4,9 +4,9 @@
     "status":  "IN_PROGRESS",
     "phase":  "P1",
     "currentModule":  "FI",
-    "currentWorkUnit":  "WU-FI-OP-610-PAYEE-WIDTH",
-    "lastCompletedWorkUnit":  "WU-FI-OP-610-PAYEE-WIDTH",
-    "nextAction":  "第一期衝刺：按 backlog 收窄表次序（次序 1–9、緩衝文件覆核、WU-P0-015／016 smoke 均已完成；表中無待做項）。緩衝期下一項：WU-FI-UX-SPOT-604（依 FI ui-spec 6.4 抽查其他收款列表正常、空列表、搜尋無結果、500、網絡錯誤及英文亮暗；沿用既有 E2E 與截圖，修 P1／P2、P3 記 backlog）。第一期 §14 暫停新增測試；deferredVerifications 不單獨挑驗。",
+    "currentWorkUnit":  "WU-FI-UX-SPOT-604",
+    "lastCompletedWorkUnit":  "WU-FI-UX-SPOT-604",
+    "nextAction":  "第一期衝刺：按 backlog 收窄表次序（次序 1–9、緩衝文件覆核、WU-P0-015／016 smoke 均已完成；表中無待做項）。緩衝期下一項：WU-FI-OC-604-EMPTY-HINT（其他收款列表 6.4 只在有資料列時顯示橫向捲動提示，英文搜尋無結果改用 other collections 用詞；改 other-collection-page.ts 與 en i18n，沿用既有 FI-OC-UI-101／102 E2E 驗證並重拍 6.4 英文空列表／搜尋無結果亮暗圖）。第一期 §14 暫停新增測試；deferredVerifications 不單獨挑驗。",
     "modules":  {
                     "SYS":  "DONE",
                     "MD":  "DONE",
@@ -151,7 +151,8 @@
                              "WU-FI-010b2":  0,
                              "WU-FI-UX-SPOT-607":  0,
                              "WU-FI-UX-SPOT-616":  0,
-                             "WU-FI-UX-SPOT-608":  0
+                             "WU-FI-UX-SPOT-608":  0,
+                             "WU-FI-UX-SPOT-604":  0
                          },
     "blockedWorkUnits":  [
 
@@ -303,5 +304,5 @@
                      "consecutiveRoundsWithoutIdea":  0
                  },
     "lastSuccessfulPush":  "2026-12-19T19:37:00+08:00",
-    "updatedAt":  "2026-12-19T19:37:00+08:00"
+    "updatedAt":  "2026-12-19T19:40:56+08:00"
 }
