@@ -1265,31 +1265,31 @@ Every ProblemDetails assertion also checks a non-empty `traceId`. Not applicable
 
 The `myerp-test-scenarios` normal, boundary, duplicate/conflict, partial, permission, state, relation, error and file categories follow. U=unit, I=real SQL/authorised HTTP, E=Playwright. Each E case compares the translated screen and export with a fresh FI source read using the same cutoff. WU-FI-009a/b first write failing tests; this design unit has no executable financial product test.
 
-| ID | Class | Scenario and assertion | Level | Requirement | Status |
+| Test Case ID | Class | Scenario and assertion | Level | Related REQ_F | Status |
 |---|---|---|---|---|---|
 | FI-STMT-001 | Normal | Posted invoice then partial allocation: customer opening, positive charge, negative allocation and closing reconcile to saved FI movements. | U,I,E | REQ_F4116.11.1 | U arithmetic and manifest round-trip PASS; Posted invoice SQL reader I PASS; allocation and owner manifest I,E TODO |
 | FI-STMT-002 | Normal | Posted purchase payable then partial payment allocation reconciles supplier opening, movements and closing. | I,E | REQ_F4116.11.2 | Owner real SQL I PASS (opening payable 100, period payable 50, partial write-off 30, closing 120; other supplier, after-range payable and unapplied payment excluded; 1-line page reread); real HTTP `/api/v1/ap/supplier-statement-sources` capture/reread I PASS; E TODO (WU-FI-009b) |
 | FI-STMT-003 | Normal | Posted credit source lowers customer balance once and retains immutable source and GL references. | I,E | REQ_F4116.11.1 | FI reader real SQL I PASS (30.0000 credit, source/GL identity); owner manifest and E TODO |
 | FI-STMT-004 | Boundary | Empty period has zero lines and opening = closing; zero opening is explicit, not missing data. | U,I,E | REQ_F4116.11.3 | U and owner real SQL empty capture/read I PASS; E TODO |
-| FI-STMT-005 | Boundary | Inclusive same-day, month end, year end and leap-day ranges classify opening and period lines exactly. | U,I | REQ_F4116.11.1–3 | U leap-day, deterministic tie order and Dec 31 opening / Jan 1 start / Jan 31 through / Feb 1 exclusion PASS; independent real SQL Feb 28/29/Mar 1 reader I PASS; year-end I TODO |
+| FI-STMT-005 | Boundary | Inclusive same-day, month end, year end and leap-day ranges classify opening and period lines exactly. | U,I | REQ_F4116.11.1, REQ_F4116.11.2, REQ_F4116.11.3 | U leap-day, deterministic tie order and Dec 31 opening / Jan 1 start / Jan 31 through / Feb 1 exclusion PASS; independent real SQL Feb 28/29/Mar 1 reader I PASS; year-end I TODO |
 | FI-STMT-006 | Boundary | Missing IDs/dates, reversed or >366-day range, unsupported currency and amount overflow fail by field with no guessed total. | U,I,E | REQ_F4116.11.3 | U range/currency/precision/overflow and manifest refusal PASS; owner capture/read field paths `customerId`, `from`, `through`, `manifestId`, `page`, `pageSize` U PASS. Saved-page GET additionally rejects default start/end, reversed dates and >366-day range before customer/manifest lookup (four new U cases; owner class 17/17 PASS). Real HTTP invalid `customerId` and `pageSize` 400 with named field I PASS. Missing/malformed `from` and `through` on both POST JSON and GET query need eight real HTTP 400 field-error assertions plus zero new manifests; 2026-12-04 attempt stopped below memory threshold before a result, deferred. Client E TODO. |
-| FI-STMT-007 | Duplicate/conflict | Replayed source/allocation and soft-deleted historical key produce no duplicate line or extra balance. | U,I | REQ_F4116.11.1–3 | U duplicate evidence rejects whole read; I historical key TODO |
+| FI-STMT-007 | Duplicate/conflict | Replayed source/allocation and soft-deleted historical key produce no duplicate line or extra balance. | U,I | REQ_F4116.11.1, REQ_F4116.11.2, REQ_F4116.11.3 | U duplicate evidence rejects whole read; I historical key TODO |
 | FI-STMT-008 | Duplicate/conflict | Two SQL connections post, including backdated posting, during paging; old cutoff pages/export stay identical; fresh cutoff includes new line. | I,E | REQ_F4116.11.3 | Owner two-connection Posted invoice capture, in-flight uncommitted backdated source, later commit and saved-page isolation I PASS; new real HTTP Posted capture/read/role/scope regression compiles but execution SKIP for low memory; export and client E TODO |
 | FI-STMT-009 | Duplicate/conflict | Tampered/mismatched/expired token gives named error; no fallback to a mixed cutoff. | U,I,E | REQ_F4116.11.3 | U JSON hash and truncated-count refusal PASS; internal SQL store rejects corrupt hash, wrong company/partner/actor/scope and expiry I PASS; product token and E TODO |
-| FI-STMT-010 | Partial result | A failed source transaction contributes zero lines; a read failure returns no partial statement or success count. | I,E | REQ_F4116.11.1–3 | Real SQL rolled-back posting contributes zero; incomplete committed Posted evidence rejects capture without new manifest I PASS; E TODO |
+| FI-STMT-010 | Partial result | A failed source transaction contributes zero lines; a read failure returns no partial statement or success count. | I,E | REQ_F4116.11.1, REQ_F4116.11.2, REQ_F4116.11.3 | Real SQL rolled-back posting contributes zero; incomplete committed Posted evidence rejects capture without new manifest I PASS; E TODO |
 | FI-STMT-011 | Partial result | Partial-success, all-skipped, all-failed and zero-row batch outcomes are inapplicable: each request is one atomic read, no batch write route. | U | REQ_F4116.11.3 | N/A |
-| FI-STMT-012 | Permission | Anonymous 401; missing distinct AR/AP statement permission 403; a BI role alone cannot bypass FI authorization. | U,I,E | REQ_F4116.11.1–3 | BI-only actor denied by FI owner U PASS; current-grant revocation, changed role digest 409 and narrowed scope 403 owner I PASS; scoped FI Contracts DI registration PASS; real HTTP anonymous 401, cross-company and revoked-grant 403 I PASS; Posted role/scope HTTP regression SKIP for low memory, client E TODO |
-| FI-STMT-013 | Permission | Foreign-company or SYS out-of-scope partner is 404; cross-company token cannot expose a line. | I,E | REQ_F4116.11.1–3 | Independent foreign-company incomplete Posted GL does not poison own-company SQL reader; owner absent-MD-customer 404 I PASS; real HTTP absent customer 404 and cross-company manifest 403 I PASS; partner scope visibility and client E TODO |
-| FI-STMT-014 | State | Draft, Pending, Rejected, deleted unposted and in-flight sources contribute no balance; committed Posted source does. | I | REQ_F4116.11.1–2 | Posted invoice and Draft/Pending/Rejected/deleted FI collection receipt and settlement documents real SQL I PASS; in-flight source I PASS in FI-STMT-008; supplier rolled-back write-off contributes nothing real SQL I PASS (009a3) |
-| FI-STMT-015 | Relation | Unapplied receipt/payment and other collection/payment do not alter AR/AP; only committed allocations do. | I,E | REQ_F4116.11.1–2 | Posted unapplied collection receipt excluded, committed partial allocation 10.0000 included, and independent missing FI source / missing Posted AR each reject in real SQL I PASS; supplier unapplied Posted payment excluded and Posted PUR GL without FI purchase source rejects without manifest real SQL I PASS (009a3); other source and E TODO |
+| FI-STMT-012 | Permission | Anonymous 401; missing distinct AR/AP statement permission 403; a BI role alone cannot bypass FI authorization. | U,I,E | REQ_F4116.11.1, REQ_F4116.11.2, REQ_F4116.11.3 | BI-only actor denied by FI owner U PASS; current-grant revocation, changed role digest 409 and narrowed scope 403 owner I PASS; scoped FI Contracts DI registration PASS; real HTTP anonymous 401, cross-company and revoked-grant 403 I PASS; Posted role/scope HTTP regression SKIP for low memory, client E TODO |
+| FI-STMT-013 | Permission | Foreign-company or SYS out-of-scope partner is 404; cross-company token cannot expose a line. | I,E | REQ_F4116.11.1, REQ_F4116.11.2, REQ_F4116.11.3 | Independent foreign-company incomplete Posted GL does not poison own-company SQL reader; owner absent-MD-customer 404 I PASS; real HTTP absent customer 404 and cross-company manifest 403 I PASS; partner scope visibility and client E TODO |
+| FI-STMT-014 | State | Draft, Pending, Rejected, deleted unposted and in-flight sources contribute no balance; committed Posted source does. | I | REQ_F4116.11.1, REQ_F4116.11.2 | Posted invoice and Draft/Pending/Rejected/deleted FI collection receipt and settlement documents real SQL I PASS; in-flight source I PASS in FI-STMT-008; supplier rolled-back write-off contributes nothing real SQL I PASS (009a3) |
+| FI-STMT-015 | Relation | Unapplied receipt/payment and other collection/payment do not alter AR/AP; only committed allocations do. | I,E | REQ_F4116.11.1, REQ_F4116.11.2 | Posted unapplied collection receipt excluded, committed partial allocation 10.0000 included, and independent missing FI source / missing Posted AR each reject in real SQL I PASS; supplier unapplied Posted payment excluded and Posted PUR GL without FI purchase source rejects without manifest real SQL I PASS (009a3); other source and E TODO |
 | FI-STMT-021 | Boundary | Another posted base currency in the same company/customer does not invalidate or enter the requested currency statement; missing evidence in the requested currency still rejects the read. | I | REQ_F4116.11.1 | Real SQL I red then green; owner capture TODO |
-| FI-STMT-016 | Relation | Inactive partner/account after posting does not recalculate historical saved labels or amounts; inaccessible partner remains hidden. | I | REQ_F4116.11.1–2 | TODO |
+| FI-STMT-016 | Relation | Inactive partner/account after posting does not recalculate historical saved labels or amounts; inaccessible partner remains hidden. | I | REQ_F4116.11.1, REQ_F4116.11.2 | TODO |
 | FI-STMT-017 | Error | 400/409/422/500 with traceId, timeout and network break show translated specific reason and no invented balance. | U,I,E | REQ_F4116.11.3 | U invalid query Validation, revoked grant Forbidden, unexpected dependency failure propagation 2/2 PASS; FI source HTTP route/permission/OpenAPI status metadata architecture 1/1 PASS; real authorised HTTP 401/403/400 with traceId, named `customerId` error and zero manifest I 1/1 PASS; saved empty manifest followed by changed-range GET 409, injected customer lookup failure 500, incomplete Posted GL evidence 422 all assert errorCode/traceId and unchanged manifest count I 1/1 PASS; customer UI timeout/network E belongs WU-FI-009b and remains TODO |
 | FI-STMT-018 | Read/UI | Deterministic order and running balance across page boundaries; light/dark, three languages, empty/search-empty/denied states and export match same cutoff. | U,I,E | REQ_F4116.11.3 | U manifest ordering; owner real SQL 1,205 Posted rows for two customers, including target 205 across 200+5 with conserved balance, I PASS; measured peak memory, UI/export/E TODO |
-| FI-STMT-022 | Boundary/error | After multiple source-key pages, incomplete Posted GL evidence for another customer rejects the whole capture and persists no new manifest. | I | REQ_F4116.11.1–3 | Real SQL I PASS with 1,205 complete invoices then an incomplete key/journal; large allocation-list parameter boundary TODO |
-| FI-STMT-023 | Boundary | One source page may contain more than 2,100 distinct allocation receivable IDs; FI divides the lookup into at most 100 IDs per SQL query, de-duplicates repeated IDs and preserves order. | U,I | REQ_F4116.11.1/.11.3 | U batch boundary 2,205 IDs PASS; 100-row allocation keyset reads and full total check pass existing real SQL 11/11; 2,205-line settlement, peak memory and elapsed-time measurement TODO |
-| FI-STMT-024 | Boundary/partial result | One Posted settlement allocates to 2,205 distinct Posted receivables; capture retains exact zero closing, each SQL command stays below 2,100 parameters, and peak managed growth stays under 128 MiB. A later incomplete company source rejects without a new manifest; the earlier saved set remains readable. | I | REQ_F4116.11.1/.11.3 | 2026-12-18 PASS 1/1 (real SQL). Earlier runs failed while setting up test data: the fixture inserted the receipt with unapplied 0, which the BR-FI-033 trigger `tr_ar_collection_receipt_origin` rejects. The fixture now inserts it fully unapplied and reduces it to 0 after the 2,205 allocations, the same order as real posting. No assertion changed. Capture duration is recorded for review, not a fixed pass threshold. |
-| FI-STMT-019 | Database/audit | Read, page, print and export cause no FI/GL/workflow mutation; indexed source reads and concurrent committed snapshot prove total conservation. | I | REQ_DS43.233 manifest schema/immutable trigger SQL PASS; owner 205-line paging and total conservation I PASS; real HTTP failed reads leave manifest count unchanged I PASS. Rejected owner reads stop before store access in existing offline boundary tests, but a positive saved read has no full row-count/hash no-mutation assertion. FI/GL/workflow/audit baseline comparison and print/export TODO. |
+| FI-STMT-022 | Boundary/error | After multiple source-key pages, incomplete Posted GL evidence for another customer rejects the whole capture and persists no new manifest. | I | REQ_F4116.11.1, REQ_F4116.11.2, REQ_F4116.11.3 | Real SQL I PASS with 1,205 complete invoices then an incomplete key/journal; large allocation-list parameter boundary TODO |
+| FI-STMT-023 | Boundary | One source page may contain more than 2,100 distinct allocation receivable IDs; FI divides the lookup into at most 100 IDs per SQL query, de-duplicates repeated IDs and preserves order. | U,I | REQ_F4116.11.1, REQ_F4116.11.3 | U batch boundary 2,205 IDs PASS; 100-row allocation keyset reads and full total check pass existing real SQL 11/11; 2,205-line settlement, peak memory and elapsed-time measurement TODO |
+| FI-STMT-024 | Boundary/partial result | One Posted settlement allocates to 2,205 distinct Posted receivables; capture retains exact zero closing, each SQL command stays below 2,100 parameters, and peak managed growth stays under 128 MiB. A later incomplete company source rejects without a new manifest; the earlier saved set remains readable. | I | REQ_F4116.11.1, REQ_F4116.11.3 | 2026-12-18 PASS 1/1 (real SQL). Earlier runs failed while setting up test data: the fixture inserted the receipt with unapplied 0, which the BR-FI-033 trigger `tr_ar_collection_receipt_origin` rejects. The fixture now inserts it fully unapplied and reduces it to 0 after the 2,205 allocations, the same order as real posting. No assertion changed. Capture duration is recorded for review, not a fixed pass threshold. |
+| FI-STMT-019 | Database/audit | Read, page, print and export cause no FI/GL/workflow mutation; indexed source reads and concurrent committed snapshot prove total conservation. | I | REQ_F4116.11.1, REQ_F4116.11.2, REQ_F4116.11.3 | REQ_DS43.233 manifest schema/immutable trigger SQL PASS; owner 205-line paging and total conservation I PASS; real HTTP failed reads leave manifest count unchanged I PASS. Rejected owner reads stop before store access in existing offline boundary tests, but a positive saved read has no full row-count/hash no-mutation assertion. FI/GL/workflow/audit baseline comparison and print/export TODO. |
 | FI-STMT-020 | File | Import, malformed upload, oversize upload and wrong encoding are inapplicable; export is tested for exact row/order/total/cutoff agreement. | I,E | REQ_F4116.11.3 | TODO |
 
 Traceability: REQ_F4116.11.1 → BR-FI-067–074 → FI-STMT-001,003–019; REQ_F4116.11.2 → BR-FI-067–074 → FI-STMT-002,004–019; REQ_F4116.11.3 → BR-FI-069–074 → FI-STMT-004–020. BI REQ_F4117.5.4–5 and interface 7.20–21 consume this FI contract; all product tests remain TODO.
@@ -1318,7 +1318,7 @@ FI-STMT-006 capture-metadata follow-up (2026-12-04T22:03:19+08:00): use two inde
 
 The `myerp-test-scenarios` categories all apply below. U=unit, I=real SQL/authorised HTTP, E=Playwright. Every E test compares translated screen/export totals with committed FI data at the same cutoff. WU-FI-010a/b write failing tests before each implementation slice; 010a2r delivers the first real-SQL posting case.
 
-| ID | Class | Scenario and assertion | Level | Requirement | Status |
+| Test Case ID | Class | Scenario and assertion | Level | Related REQ_F | Status |
 |---|---|---|---|---|---|
 | FI-CASH-001 | Normal | Posted sales receipt makes one positive bank movement with saved fund/source/journal identity. | I,E | REQ_F4116.12.1 | PARTIAL: 010a2r real SQL posting 1/1; BI/UI remains 010b |
 | FI-CASH-002 | Normal | Posted purchase payment makes one negative bank movement; later AP allocation adds no second cash leg. | I,E | REQ_F4116.12.1 | TODO |
@@ -1326,26 +1326,26 @@ The `myerp-test-scenarios` categories all apply below. U=unit, I=real SQL/author
 | FI-CASH-004 | Normal | Opening plus period debits minus credits equals closing and last running balance, including a posted opening source. | U,I,E | REQ_F4116.12.2 | PARTIAL: offline decimal arithmetic 6/6 with verified-opening flag; actual posted opening source and SQL/E2E pending 010a3b |
 | FI-CASH-005 | Boundary | Empty period has zero lines and opening equals closing; zero balance is explicit, not omitted. | U,I,E | REQ_F4116.12.2 | PARTIAL: offline explicit zero and empty period; SQL/E2E pending |
 | FI-CASH-006 | Boundary | Inclusive same-day, month/year end and leap-day boundaries place lines in opening or period exactly once. | U,I | REQ_F4116.12.2 | PARTIAL: offline leap day, next-day exclusion and same-day tuple; SQL pending |
-| FI-CASH-007 | Boundary | Missing account/dates, reversed or >366-day range, invalid ID, unsupported currency, capture expiry overflow and decimal overflow give named error, no guessed total. | U,I,E | REQ_F4116.12.1–2 | PARTIAL: offline invalid range, unknown opening, malformed leg, precision, capture expiry and arithmetic overflow; SQL/E2E pending |
+| FI-CASH-007 | Boundary | Missing account/dates, reversed or >366-day range, invalid ID, unsupported currency, capture expiry overflow and decimal overflow give named error, no guessed total. | U,I,E | REQ_F4116.12.1, REQ_F4116.12.2 | PARTIAL: offline invalid range, unknown opening, malformed leg, precision, capture expiry and arithmetic overflow; SQL/E2E pending |
 | FI-CASH-008 | Duplicate/conflict | Identical source replay or soft-deleted Posted history yields one movement; changed fingerprint is 409. | I | REQ_F4116.12.1 | PARTIAL: receipt and other payment replay/conflict; purchase payment and other collection remain |
 | FI-CASH-009 | Duplicate/conflict | Two SQL connections post during paging, including a backdated post; old pages/export remain identical, fresh cutoff includes it. | U,I,E | REQ_F4116.12.2 | PARTIAL: offline saved-set page recomputation and empty extreme page; real committed cutoff/two-connection SQL and export pending 010a3b |
 | FI-CASH-010 | Duplicate/conflict | Tampered, filter-mismatched or expired page token fails; no mixed-cutoff fallback. | U,I,E | REQ_F4116.12.2 | PARTIAL: offline digest, filter, expiry and malformed page rejection; authenticated product token and SQL/E2E pending 010a3b |
-| FI-CASH-011 | Partial result | A failed source transaction or one invalid cash leg rolls back journal, projection, workflow and audit together; failed read returns no partial balance. | I,E | REQ_F4116.12.1–2 | PARTIAL: receipt and other payment caller rollback/GL rejection leave no cash line; other sources/read remain |
+| FI-CASH-011 | Partial result | A failed source transaction or one invalid cash leg rolls back journal, projection, workflow and audit together; failed read returns no partial balance. | I,E | REQ_F4116.12.1, REQ_F4116.12.2 | PARTIAL: receipt and other payment caller rollback/GL rejection leave no cash line; other sources/read remain |
 | FI-CASH-012 | Partial result | Partial-success/all-skipped/all-failed/zero-row batch outcomes are inapplicable: this contract reads one account and has no batch write. | — | REQ_F4116.12.2 | N/A |
 | FI-CASH-013 | Permission | Anonymous 401, absent `CM.CASH_BOOK.VIEW` 403; BI role alone cannot bypass FI authority. | I,E | REQ_F4116.12.1 | TODO |
-| FI-CASH-014 | Permission | Foreign-company or SYS out-of-scope account/source is 404; cross-company token cannot reveal movements. | I,E | REQ_F4116.12.1–2 | PARTIAL: receipt and other payment foreign command 404 with no cash line; read remains |
+| FI-CASH-014 | Permission | Foreign-company or SYS out-of-scope account/source is 404; cross-company token cannot reveal movements. | I,E | REQ_F4116.12.1, REQ_F4116.12.2 | PARTIAL: receipt and other payment foreign command 404 with no cash line; read remains |
 | FI-CASH-015 | State | Draft/Pending/Rejected/deleted unposted/in-flight source is absent; committed Posted source appears once. | I | REQ_F4116.12.1 | TODO |
 | FI-CASH-016 | Relation | MD account rename/deactivation cannot rewrite saved fund or GL mapping; missing/ambiguous mapping fails posting rather than entering an arbitrary book. | I | REQ_F4116.12.1 | PARTIAL: other payment saved fund and GL identity under mapping change; other sources remain |
-| FI-CASH-017 | Relation | Two-leg fund transfer has opposite per-account changes and zero company net; no transfer is inferred from coincident references. | I | REQ_F4116.12.1–3 | DEFERRED: transfer source needs separate requirements; 010a must reject unsupported source |
+| FI-CASH-017 | Relation | Two-leg fund transfer has opposite per-account changes and zero company net; no transfer is inferred from coincident references. | I | REQ_F4116.12.1, REQ_F4116.12.2, REQ_F4116.12.3 | DEFERRED: transfer source needs separate requirements; 010a must reject unsupported source |
 | FI-CASH-018 | Reconciliation boundary | Unmatched bank row or balance difference leaves FI/GL unchanged; only later approved adjustment source can create a new movement. | I,E | REQ_F4116.12.3 | DEFERRED: external rows/adjustments belong to 011d; 010a has no write route |
-| FI-CASH-019 | Error | 400/409/422/500 with traceId, timeout and network break show translated reason and no invented book/bank balance. | I,E | REQ_F4116.12.1–3 | TODO |
-| FI-CASH-020 | Read/UI | Deterministic running balance across pages; three languages, light/dark, empty/search-empty/denied and export match fresh FI data at one cutoff. | I,E | REQ_F4116.12.2–3 | TODO |
-| FI-CASH-021 | Database/audit | Read/page/print/export make no FI/GL/workflow changes; indexed cash-line read and two-connection cutoff proof conserve totals. | I | REQ_F4116.12.1–2 | TODO |
-| FI-CASH-022 | File | Import, empty/malformed/oversize/wrong-encoding upload is inapplicable to this read source; report export agrees on row order, totals and cutoff. | I,E | REQ_F4116.12.2–3 | TODO |
-| FI-CASH-023 | Database | FI cash leg persists saved fund/source/journal/line identity, single debit or credit, composite source/line FKs and permanent line uniqueness; no mutable balance column. | I | REQ_F4116.12.1–2 / REQ_DS43.234 | PASS: 010a1 real SQL red then green 1/1; posting behaviour remains 010a2 |
-| FI-CASH-024 | Posting | Receipt posting saves its original debit cash leg and fund ID in the same caller transaction; rollback/fault leaves zero, identical replay leaves one, changed claim is 409, foreign company 404. | I | REQ_F4116.12.1 / BR-FI-075–077 | PASS: 010a2r real SQL red then green; targeted receipt posting, replay and foreign-company tests |
-| FI-CASH-025 | Posting | Other payment saves its original GL credit line, fund ID and permanent source key in the caller transaction; rollback/rejection leaves zero, identical replay one, changed claim 409, foreign company 404. AP payable and allocation remain untouched. | I | REQ_F4116.12.1 / BR-FI-075–077 | PASS: 010a2o1 real SQL red then green; payment-related integration 77/77, AP zero-write and cash-line replay/rollback assertions |
-| FI-CASH-026 | Posting | Purchase payment posting saves one cash-side credit with the document fund ID, original GL line 2, journal, permanent source key, business date, posted time and base currency in the caller transaction; caller rollback and every rejection (state, mismatch, foreign currency, foreign company, mapping, fund ledger, period) leave zero; identical replay and two-connection race leave one; write-off posting adds no cash leg. | I | REQ_F4116.12.1 / REQ_F4116.3.4 / BR-FI-075–077 / BR-FI-166 | PASS: 010a2p real SQL red (FI-AP-PAY-POST-001/002 failed 2/29) then green; FinancePostingServiceTests 205/205 |
+| FI-CASH-019 | Error | 400/409/422/500 with traceId, timeout and network break show translated reason and no invented book/bank balance. | I,E | REQ_F4116.12.1, REQ_F4116.12.2, REQ_F4116.12.3 | TODO |
+| FI-CASH-020 | Read/UI | Deterministic running balance across pages; three languages, light/dark, empty/search-empty/denied and export match fresh FI data at one cutoff. | I,E | REQ_F4116.12.2, REQ_F4116.12.3 | TODO |
+| FI-CASH-021 | Database/audit | Read/page/print/export make no FI/GL/workflow changes; indexed cash-line read and two-connection cutoff proof conserve totals. | I | REQ_F4116.12.1, REQ_F4116.12.2 | TODO |
+| FI-CASH-022 | File | Import, empty/malformed/oversize/wrong-encoding upload is inapplicable to this read source; report export agrees on row order, totals and cutoff. | I,E | REQ_F4116.12.2, REQ_F4116.12.3 | TODO |
+| FI-CASH-023 | Database | FI cash leg persists saved fund/source/journal/line identity, single debit or credit, composite source/line FKs and permanent line uniqueness; no mutable balance column.（追溯：REQ_DS43.234） | I | REQ_F4116.12.1, REQ_F4116.12.2 | PASS: 010a1 real SQL red then green 1/1; posting behaviour remains 010a2 |
+| FI-CASH-024 | Posting | Receipt posting saves its original debit cash leg and fund ID in the same caller transaction; rollback/fault leaves zero, identical replay leaves one, changed claim is 409, foreign company 404.（追溯：BR-FI-075–077） | I | REQ_F4116.12.1 | PASS: 010a2r real SQL red then green; targeted receipt posting, replay and foreign-company tests |
+| FI-CASH-025 | Posting | Other payment saves its original GL credit line, fund ID and permanent source key in the caller transaction; rollback/rejection leaves zero, identical replay one, changed claim 409, foreign company 404. AP payable and allocation remain untouched.（追溯：BR-FI-075–077） | I | REQ_F4116.12.1 | PASS: 010a2o1 real SQL red then green; payment-related integration 77/77, AP zero-write and cash-line replay/rollback assertions |
+| FI-CASH-026 | Posting | Purchase payment posting saves one cash-side credit with the document fund ID, original GL line 2, journal, permanent source key, business date, posted time and base currency in the caller transaction; caller rollback and every rejection (state, mismatch, foreign currency, foreign company, mapping, fund ledger, period) leave zero; identical replay and two-connection race leave one; write-off posting adds no cash leg.（追溯：BR-FI-075–077 / BR-FI-166） | I | REQ_F4116.12.1, REQ_F4116.3.4 | PASS: 010a2p real SQL red (FI-AP-PAY-POST-001/002 failed 2/29) then green; FinancePostingServiceTests 205/205 |
 
 Traceability: REQ_F4116.12.1–3 → BR-FI-075–082 → FI-CASH-001–026. BI REQ_F4117.5.1/interface 7.17 consume this FI contract. WU-FI-011d must design and test external statement import separately. Receipt, other payment and purchase payment posting persistence are delivered (010a2r, 010a2o1, 010a2p); other collection (010a2o2) and read/UI cases are outstanding.
 
@@ -1427,13 +1427,13 @@ Traceability: REQ_F4116.14.1–3 → BR-FI-093–095,097–098,101–102 → FI-
 
 ### WU-FI-012a1 Draft storage verification
 
-| ID | Class | Scenario | Level | REQ_F | Result |
+| Test Case ID | Class | Scenario | Level | Related REQ_F | Result |
 |---|---|---|---|---|---|
 | FI-FA-SCHEMA-001 | Normal | Save a company Draft; no net book value column or GL source is created. | I | REQ_F4116.14.1 | PASS (schema / row); GL source remains 012a2 |
 | FI-FA-SCHEMA-002 | Boundary | Zero cost, residual equal to cost and life 0/601 are rejected by SQL. | I | REQ_F4116.14.1 | PASS |
 | FI-FA-SCHEMA-003 | Duplicate/conflict | Code remains reserved after Draft soft deletion; a different company may use it. Concurrent insertion is covered by the unfiltered unique index; two-connection proof remains 012a2. | I | REQ_F4116.14.1 | PASS (sequential); two-connection TODO |
 | FI-FA-SCHEMA-004 | Permission | SQL schema has company ID and later EF company filter; actor permissions and scope are 012a2/e. | I,E | REQ_F4116.14.1 | Schema PASS; API TODO |
-| FI-FA-SCHEMA-005 | State | Soft-deleted Posted card is rejected. Pending/Approved/Posted transition and source consistency require 012a2. | I | REQ_F4116.14.1–2 | PASS (delete check); transitions TODO |
+| FI-FA-SCHEMA-005 | State | Soft-deleted Posted card is rejected. Pending/Approved/Posted transition and source consistency require 012a2. | I | REQ_F4116.14.1, REQ_F4116.14.2 | PASS (delete check); transitions TODO |
 | FI-FA-SCHEMA-006 | Relation | MD class stays a positive scalar with no cross-module FK; active/scope lookup is 012a2. | I | REQ_F4116.14.1 | PASS (schema); lookup TODO |
 | FI-FA-SCHEMA-007 | Partial result | Not applicable to one Draft row; batch depreciation result is FI-FA-013–015. | — | REQ_F4116.14.1 | N/A |
 | FI-FA-SCHEMA-008 | Error | SQL constraint failures reject bad Draft rows; HTTP 400/409/422/500 and timeout mapping are 012a2/e. | I,E | REQ_F4116.14.1 | SQL PASS; HTTP TODO |
@@ -1445,7 +1445,7 @@ Traceability: REQ_F4116.14.1–3 → BR-FI-093–095 → REQ_DS43.235 → FI-FA-
 
 #### FI asset-class account mapping checkpoint (2026-12-08)
 
-| ID | Category | Scenario | Level | Requirement | Result |
+| Test Case ID | Category | Scenario | Level | Related REQ_F | Result |
 |---|---|---|---|---|---|
 | FI-FA-MAP-001 | Normal | A same-company active asset account and acquisition clearing liability account are postable. | U,I | REQ_F4116.14.2 | Pure rule and MD contract resolver U PASS; FI mapping storage schema and authorized GET/PUT HTTP 1/1 PASS; posting pending |
 | FI-FA-MAP-002 | Boundary | Missing class mapping or either missing account blocks capitalisation before any GL write. | U,I | REQ_F4116.14.2 | Missing-account resolver U PASS; mapping absence SQL pending |
@@ -1468,17 +1468,17 @@ Traceability: REQ_F4116.14.2 → BR-FI-094/094a → FI-FA-MAP-001–008 → `Fix
 
 #### MD asset class read boundary
 
-| ID | Category | Scenario | Level | Requirement | Result |
+| Test Case ID | Category | Scenario | Level | Related REQ_F | Result |
 |---|---|---|---|---|---|
 | FI-FA-CLASS-001 | Normal | MD returns a live same-company class snapshot and preserves the inactive flag for a specific FI validation error. | I | REQ_F4116.14.1 | PASS 2/2 class lookup tests; FI Draft use TODO |
 | FI-FA-CLASS-002 | Boundary/conflict | Zero ID returns null; deleted class is hidden but its code remains reserved by an unfiltered unique index. | I | REQ_F4116.14.1 | PASS |
 | FI-FA-CLASS-003 | Permission/relation | Foreign-company class returns null; missing company context fails closed. | I | REQ_F4116.14.1 | PASS |
-| FI-FA-CLASS-004 | State/error | FI must reject inactive/deleted class before Draft save and recheck on approval; 400/409/422/500, unknown timeout and audit belong to authorised API/posting. | I,E | REQ_F4116.14.1–2 | TODO |
+| FI-FA-CLASS-004 | State/error | FI must reject inactive/deleted class before Draft save and recheck on approval; 400/409/422/500, unknown timeout and audit belong to authorised API/posting. | I,E | REQ_F4116.14.1, REQ_F4116.14.2 | TODO |
 | FI-FA-CLASS-005 | Partial result/file | Read-only single-class lookup has no batch or upload; zero result is null, never a success claim. | — | REQ_F4116.14.1 | N/A |
 | FI-FA-CLASS-006 | Normal/boundary | Authorised MD API can list, create and edit a same-company class; code is normalised, immutable and searchable, and inactive classes remain listed. Blank/invalid code or name and invalid paging/sort are field errors. | I,E | REQ_F4116.14.1 | Real HTTP/SQL normal, search, inactive list and code/name/page/pageSize/sort field errors PASS 2/2; UI TODO |
 | FI-FA-CLASS-007 | Duplicate/conflict | A same-company existing or deleted code cannot be reused; a stale update version is 409. Concurrent creation must leave one class. | I | REQ_F4116.14.1 | Real HTTP duplicate, stale-version and concurrent creation PASS 2/2; deleted-code index PASS |
 | FI-FA-CLASS-008 | Permission/relation | Missing company or class authority is 403; foreign-company class is hidden. Delete remains unavailable until FI card usage and concurrent reference protection are implemented. | I,E | REQ_F4116.14.1 | Real HTTP anonymous 401, distinct VIEW/CREATE/EDIT 403, cross-company 403 and DELETE 405 PASS 1/1; UI TODO |
-| FI-FA-CLASS-009 | State/error | API 400/409/500/timeout gives a named outcome with traceId for 500; update affects no FI Draft/Posted card or GL. | I,E | REQ_F4116.14.1–2 | MD 400 field errors, 409 duplicate/version and forced class SQL read 500 with traceId PASS; the 500 response hides the internal exception and saved class remains unchanged. Timeout, UI and FI Draft/GL invariant TODO |
+| FI-FA-CLASS-009 | State/error | API 400/409/500/timeout gives a named outcome with traceId for 500; update affects no FI Draft/Posted card or GL. | I,E | REQ_F4116.14.1, REQ_F4116.14.2 | MD 400 field errors, 409 duplicate/version and forced class SQL read 500 with traceId PASS; the 500 response hides the internal exception and saved class remains unchanged. Timeout, UI and FI Draft/GL invariant TODO |
 | FI-FA-CLASS-010 | Partial result/file | Class maintenance is single-row; batch partial/skip and upload cases do not apply. | — | REQ_F4116.14.1 | N/A |
 
 Traceability: REQ_F4116.14.1–2 → BR-FI-093–095 → REQ_DS43.237 → FI-FA-CLASS-001–010. An authorised maintenance API exists; the three-language page and FI Draft/posting are not yet delivered.
@@ -1487,7 +1487,7 @@ Traceability: REQ_F4116.14.1–2 → BR-FI-093–095 → REQ_DS43.237 → FI-FA-
 
 `myerp-test-scenarios` categories: FI-FA-DRAFT-001 normal create/edit, no GL source; 002 boundary missing/default date, amount precision and all field errors; 003 duplicate live/deleted code and stale version; 004 anonymous/missing grant/other company; 005 Draft/Rejected editable, Pending/Posted not; 006 inactive/deleted/foreign MD class and missing base currency; 007 400/409/422/500/timeout with traceId; 008 batch partial/skip N/A because this route writes one card; 009 file N/A because there is no upload. Levels: U for pure field rules, I for real SQL and authenticated HTTP, E for future card UI. Current integration service tests cover 001, inactive class from 006, duplicate/stale from 003 and GL invariant; default date U is red-then-green. Remaining HTTP/role/state/errors and E2E are TODO. REQ_F4116.14.1 → BR-FI-093–095/101 → REQ_DS43.235 → FI-FA-DRAFT-001–009.
 
-| ID | Category | Scenario | Level | Requirement | Result |
+| Test Case ID | Category | Scenario | Level | Related REQ_F | Result |
 |---|---|---|---|---|---|
 | FI-FA-SOURCE-001 | Normal | A committed acquisition source links one company asset and one same-company GL journal, with a permanent source identity and fingerprint. | I | REQ_F4116.14.2 | PASS (storage only) |
 | FI-FA-SOURCE-002 | Boundary | Empty, malformed and lowercase fingerprint, zero IDs, and wrong source type are rejected. | I | REQ_F4116.14.2 | PASS: four fingerprint/type and six zero-ID/version SQL rejections |
@@ -1502,17 +1502,17 @@ Traceability: REQ_F4116.14.2 → BR-FI-093–094/098 → REQ_DS43.236 → FI-FA-
 
 Pure `FixedAssetDepreciationRules.CalculateMonth` from saved cost, residual, life, in-service date and base-currency decimals (ADR-078). U=unit only; the unit-level parts of FI-FA-003/005/006/007 pass here, while card persistence, period state, source keys, GL posting and HTTP/UI remain 012a/b/e.
 
-| ID | Category | Scenario | Level | Requirement | Result |
+| Test Case ID | Category | Scenario | Level | Related REQ_F | Result |
 |---|---|---|---|---|---|
 | FI-FA-DEPR-001 | Normal | Even 1,200/12 card yields 100 per month, period numbers 1–12, accumulated and remaining after each month. | U | REQ_F4116.15.1 | PASS |
-| FI-FA-DEPR-002 | Boundary | Non-even base rounds away from zero to currency decimals; last month absorbs the remainder; sum equals cost less residual exactly; nonzero residual is never crossed. | U | REQ_F4116.15.1–2 | PASS |
-| FI-FA-DEPR-003 | Boundary | Rounded-up base is capped: later months become `FullyDepreciated` with 0; base below one currency unit gives `ZeroAmount` months and the last month catches up. | U | REQ_F4116.15.1–2 | PASS |
-| FI-FA-DEPR-004 | Boundary | In-service on leap day, month end, year end or first day starts in that calendar month; next calendar month is period 2 without a phantom month. | U | REQ_F4116.14.1,15.1 | PASS |
+| FI-FA-DEPR-002 | Boundary | Non-even base rounds away from zero to currency decimals; last month absorbs the remainder; sum equals cost less residual exactly; nonzero residual is never crossed. | U | REQ_F4116.15.1, REQ_F4116.15.2 | PASS |
+| FI-FA-DEPR-003 | Boundary | Rounded-up base is capped: later months become `FullyDepreciated` with 0; base below one currency unit gives `ZeroAmount` months and the last month catches up. | U | REQ_F4116.15.1, REQ_F4116.15.2 | PASS |
+| FI-FA-DEPR-004 | Boundary | In-service on leap day, month end, year end or first day starts in that calendar month; next calendar month is period 2 without a phantom month. | U | REQ_F4116.14.1, REQ_F4116.15.1 | PASS |
 | FI-FA-DEPR-005 | Boundary | Life 1 and 600, SQL maximum cost at 4 decimals compute exactly without overflow; month before service and after life give `BeforeInService`/`LifeExhausted`. | U | REQ_F4116.15.1 | PASS |
-| FI-FA-DEPR-006 | Error | Null card, decimals outside 0–4, cost ≤0/over SQL maximum/excess scale, residual negative/≥cost/excess scale, life 0/601 and invalid year/month return a named status with no amount. | U | REQ_F4116.14.1,15.1 | PASS |
+| FI-FA-DEPR-006 | Error | Null card, decimals outside 0–4, cost ≤0/over SQL maximum/excess scale, residual negative/≥cost/excess scale, life 0/601 and invalid year/month return a named status with no amount. | U | REQ_F4116.14.1, REQ_F4116.15.1 | PASS |
 | FI-FA-DEPR-007 | Duplicate/conflict | Not applicable to a pure calculation; one Posted source per asset/period is FI-FA-011 (SQL). | — | REQ_F4116.15.2 | N/A |
-| FI-FA-DEPR-008 | Partial result | Not applicable to a single month; batch posted/skipped/failed counts are FI-FA-013/014. Skip reasons (`BeforeInService`, `LifeExhausted`, `FullyDepreciated`, `ZeroAmount`) are supplied for that batch. | U | REQ_F4116.15.2–3 | U PASS; batch rule U PASS (FI-FA-BATCH, 012g); SQL TODO |
-| FI-FA-DEPR-009 | Permission | Not applicable: no actor or company input; authority is FI-FA-016/017. | — | REQ_F4116.15.1–2 | N/A |
+| FI-FA-DEPR-008 | Partial result | Not applicable to a single month; batch posted/skipped/failed counts are FI-FA-013/014. Skip reasons (`BeforeInService`, `LifeExhausted`, `FullyDepreciated`, `ZeroAmount`) are supplied for that batch. | U | REQ_F4116.15.2, REQ_F4116.15.3 | U PASS; batch rule U PASS (FI-FA-BATCH, 012g); SQL TODO |
+| FI-FA-DEPR-009 | Permission | Not applicable: no actor or company input; authority is FI-FA-016/017. | — | REQ_F4116.15.1, REQ_F4116.15.2 | N/A |
 | FI-FA-DEPR-010 | State | Draft/Disposed card and closed periods are not inputs; preview and post must check them (FI-FA-018/019). Rule is side-effect free (FI-FA-029 unit part). | U,I | REQ_F4116.15.1 | U PASS; I TODO |
 | FI-FA-DEPR-011 | Relation | Currency decimals come from MD public currency contract; the rule never reads MD tables. | I | REQ_F4116.15.1 | TODO |
 | FI-FA-DEPR-012 | File | No file input exists. | — | REQ_F4116.15.1 | N/A |
@@ -1523,17 +1523,17 @@ Traceability: REQ_F4116.15.1–2 → BR-FI-095/096, ADR-078 → FI-FA-DEPR-001�
 
 Pure `FixedAssetDepreciationBatchRules.Plan` (post/skip/fail per asset, asset ID ascending) and `Summarize` (combine per-asset transaction attempts into requested/posted/skipped/failed counts and an outcome). U=unit only; the unit-level parts of FI-FA-013/014 pass here. Committed-source lookup, period state, per-asset SQL transactions, GL posting and HTTP/UI remain 012b/e. myerp-test-scenarios classes were reviewed.
 
-| ID | Category | Scenario | Level | Requirement | Result |
+| Test Case ID | Category | Scenario | Level | Related REQ_F | Result |
 |---|---|---|---|---|---|
 | FI-FA-BATCH-001 | Normal | All eligible assets committed → `Success`, changed=true, posted total equals the sum of planned amounts. | U | REQ_F4116.15.2 | PASS |
-| FI-FA-BATCH-002 | Partial result | Mixed Draft, Disposed, already-Posted, before-service, life-exhausted, invalid-residual and eligible assets give one specific reason each, ordered by asset ID; committed plus rolled-back attempts give `Partial` with exact 4/1/1/2 counts and the rolled-back errorCode. | U | REQ_F4116.15.2–3 | PASS |
-| FI-FA-BATCH-003 | Partial result | Empty request `NoEligibleAssets`; all skipped or skipped+failed `NoChange`; all failed `AllFailed`; none is success and changed=false. | U | REQ_F4116.15.2–3 | PASS |
-| FI-FA-BATCH-004 | Boundary | Closed period skips every asset with `PeriodNotOpen` without calculating (even an invalid card) and accepts no posting attempt. | U | REQ_F4116.15.1–2 | PASS |
+| FI-FA-BATCH-002 | Partial result | Mixed Draft, Disposed, already-Posted, before-service, life-exhausted, invalid-residual and eligible assets give one specific reason each, ordered by asset ID; committed plus rolled-back attempts give `Partial` with exact 4/1/1/2 counts and the rolled-back errorCode. | U | REQ_F4116.15.2, REQ_F4116.15.3 | PASS |
+| FI-FA-BATCH-003 | Partial result | Empty request `NoEligibleAssets`; all skipped or skipped+failed `NoChange`; all failed `AllFailed`; none is success and changed=false. | U | REQ_F4116.15.2, REQ_F4116.15.3 | PASS |
+| FI-FA-BATCH-004 | Boundary | Closed period skips every asset with `PeriodNotOpen` without calculating (even an invalid card) and accepts no posting attempt. | U | REQ_F4116.15.1, REQ_F4116.15.2 | PASS |
 | FI-FA-BATCH-005 | Boundary | Schedule `ZeroAmount`/`FullyDepreciated` become skips; invalid decimals/cost/useful life become failures with the same-named reason. | U | REQ_F4116.15.2 | PASS |
-| FI-FA-BATCH-006 | Duplicate/conflict | Duplicate asset in a request rejects the whole plan with the second index; duplicate, unexpected (skip/unknown asset) or missing attempt rejects the summary with the asset ID and no counts. Real double-worker posting stays FI-FA-011. | U | REQ_F4116.15.2–3 | PASS |
+| FI-FA-BATCH-006 | Duplicate/conflict | Duplicate asset in a request rejects the whole plan with the second index; duplicate, unexpected (skip/unknown asset) or missing attempt rejects the summary with the asset ID and no counts. Real double-worker posting stays FI-FA-011. | U | REQ_F4116.15.2, REQ_F4116.15.3 | PASS |
 | FI-FA-BATCH-007 | Error | Null list/item, undefined card state, asset ID ≤0, invalid year/month, null card on an Active asset (item fail only), committed attempt with errorCode, rolled-back attempt without errorCode. | U | REQ_F4116.15.2 | PASS |
 | FI-FA-BATCH-008 | Permission | Not applicable: no actor input; FI-FA-016/017. | — | REQ_F4116.15.2 | N/A |
-| FI-FA-BATCH-009 | State/Relation | Saved card state and committed-source flag are caller inputs; real reads, locks and rollback are FI-FA-011/013/015 (SQL). | I | REQ_F4116.15.2–3 | TODO |
+| FI-FA-BATCH-009 | State/Relation | Saved card state and committed-source flag are caller inputs; real reads, locks and rollback are FI-FA-011/013/015 (SQL). | I | REQ_F4116.15.2, REQ_F4116.15.3 | TODO |
 | FI-FA-BATCH-010 | File | No file input exists. | — | REQ_F4116.15.2 | N/A |
 
 Traceability: REQ_F4116.15.2–3 → BR-FI-096/098/102 → FI-FA-BATCH-001–010 → `FixedAssetDepreciationBatchRulesTests`.
@@ -1542,16 +1542,16 @@ Traceability: REQ_F4116.15.2–3 → BR-FI-096/098/102 → FI-FA-BATCH-001–010
 
 Pure `FixedAssetDisposalRules.Evaluate` from saved card state/values, disposal date, proceeds, the disposal-period Open flag and the asset's committed depreciation sources (ADR-079). U=unit only; the unit-level parts of FI-FA-004/008/022 pass here. Asset lock, source keys, cash-receipt proceeds relation, GL posting and HTTP/UI remain 012c/e. myerp-test-scenarios classes were reviewed.
 
-| ID | Category | Scenario | Level | Requirement | Result |
+| Test Case ID | Category | Scenario | Level | Related REQ_F | Result |
 |---|---|---|---|---|---|
 | FI-FA-DISP-001 | Normal | Disposal month not yet committed is caught up once; cost, accumulated depreciation, book value and gain are exact and the journal balances; proceeds equal to book value give neither gain nor loss; zero proceeds give a loss. | U | REQ_F4116.16.2 | PASS |
-| FI-FA-DISP-002 | Boundary | Disposal in the in-service month catches up period 1; after life end no catch-up and residual remains as book value; sub-unit (`ZeroAmount`) months are not required and the last month uses the remainder; disposal in 9999-12 still finds a gap inside the life. | U | REQ_F4116.16.1–2 | PASS |
+| FI-FA-DISP-002 | Boundary | Disposal in the in-service month catches up period 1; after life end no catch-up and residual remains as book value; sub-unit (`ZeroAmount`) months are not required and the last month uses the remainder; disposal in 9999-12 still finds a gap inside the life. | U | REQ_F4116.16.1, REQ_F4116.16.2 | PASS |
 | FI-FA-DISP-003 | Boundary | Disposal date before in-service date (same month or earlier year) rejected; proceeds negative, beyond currency scale or above the SQL maximum rejected; maximum proceeds accepted. | U | REQ_F4116.16.1 | PASS |
 | FI-FA-DISP-004 | Relation | Earliest missing earlier month blocks with `MissingDepreciation` and its period (FI-FA-022 unit part). | U | REQ_F4116.16.2 | PASS |
 | FI-FA-DISP-005 | Duplicate/conflict | Duplicate committed period, committed period after the disposal month, amount different from schedule, before in-service or in a `ZeroAmount` month are rejected with index/period; input order does not matter. Real concurrent disposal/depreciation stays FI-FA-012. | U | REQ_F4116.16.2 | PASS |
-| FI-FA-DISP-006 | State | Draft → `CardNotActive`; Disposed → `AlreadyDisposed`; undefined state invalid; closed disposal period → `PeriodNotOpen`. | U | REQ_F4116.16.1–2 | PASS |
+| FI-FA-DISP-006 | State | Draft → `CardNotActive`; Disposed → `AlreadyDisposed`; undefined state invalid; closed disposal period → `PeriodNotOpen`. | U | REQ_F4116.16.1, REQ_F4116.16.2 | PASS |
 | FI-FA-DISP-007 | Error | Null input/card/committed list, null or malformed committed entry (index), invalid cost/residual/life/decimals fail by field; every rejection returns zero amounts. | U | REQ_F4116.16.1 | PASS |
-| FI-FA-DISP-008 | Permission | Not applicable: no actor input; FI-FA-016/017. | — | REQ_F4116.16.1–2 | N/A |
+| FI-FA-DISP-008 | Permission | Not applicable: no actor input; FI-FA-016/017. | — | REQ_F4116.16.1, REQ_F4116.16.2 | N/A |
 | FI-FA-DISP-009 | Partial result | Not applicable: one asset, all-or-nothing result. | — | REQ_F4116.16.2 | N/A |
 | FI-FA-DISP-010 | File | No file input exists. | — | REQ_F4116.16.1 | N/A |
 
@@ -1561,7 +1561,7 @@ Traceability: REQ_F4116.16.1–2 → BR-FI-097/099/100, ADR-079 → FI-FA-DISP-0
 
 Pure `FixedAssetAcquisitionDraftRules.Validate` from raw Draft request fields plus caller MD class/base-currency snapshots (ADR-080). U=unit only; the unit-level parts of FI-FA-005/006 pass here. Code uniqueness (FI-FA-009), company scope, version, HTTP 400 mapping and form messages remain 012a/e. myerp-test-scenarios classes were reviewed.
 
-| ID | Category | Scenario | Level | Requirement | Result |
+| Test Case ID | Category | Scenario | Level | Related REQ_F | Result |
 |---|---|---|---|---|---|
 | FI-FA-DRAFT-001 | Normal | Valid Draft is trimmed/upper-cased and converts to a depreciation card whose first month is the in-service month; blank source reference is stored as null. | U | REQ_F4116.14.1 | PASS |
 | FI-FA-DRAFT-002 | Boundary | Code exactly 30 with `-`/`_` accepted, 31 rejected; description 200 (CJK, trimmed) accepted, 201 rejected; source reference 100/101; life 1/600 accepted, 0/601 rejected; residual just below cost accepted; maximum cost at scale 4 and whole cost at scale 0 accepted. | U | REQ_F4116.14.1 | PASS |
@@ -1579,17 +1579,17 @@ Traceability: REQ_F4116.14.1 → BR-FI-093/095, ADR-080 → FI-FA-DRAFT-001–00
 
 Pure `TaxDetailLineRules.Validate` from one saved SD/PUR line's tax components plus the caller's FI mapping and credit-remaining snapshots (ADR-081). U=unit only; the unit-level parts of FI-TAX-003/006/020/028 pass here. MD tax-code eligibility, permanent identity, fingerprints, SQL locking and GL posting remain 013a. myerp-test-scenarios classes were reviewed.
 
-| ID | Category | Scenario | Level | Requirement | Result |
+| Test Case ID | Category | Scenario | Level | Related REQ_F | Result |
 |---|---|---|---|---|---|
-| FI-TAX-LINE-001 | Normal | Output line is positive with upper-cased tax code and output-tax account; billed credit is signed negative; recoverable input is fully claimable on the input-tax account; nonrecoverable input posts to the cost account with zero claimable. | U | REQ_F4116.17.1–2 | PASS |
-| FI-TAX-LINE-002 | Boundary | Credit exactly equal to remaining accepted; one step above remaining on net/tax/base net/base tax rejected on that field; SQL maximum accepted, above rejected; fifth decimal and base-currency decimal rejected; decimals −1/5 rejected without blaming amounts. | U | REQ_F4116.17.1–2 | PASS |
-| FI-TAX-LINE-003 | Boundary | Zero tax on both sides has no GL leg or account for output, recoverable and nonrecoverable input; zero on one side only is `ZeroMismatch` (no implicit plug). | U | REQ_F4116.17.1–2,17.4 | PASS |
-| FI-TAX-LINE-004 | Error | Unbalanced original or base `net + tax = gross`; negative net/tax; zero gross; missing line ID/tax code; undefined role or treatment; null request. | U | REQ_F4116.17.1–2 | PASS |
-| FI-TAX-LINE-005 | Relation | Input without treatment, output with treatment, missing input-tax/output-tax/cost account, cost account on a non-nonrecoverable line, credit without or with negative remaining, remaining on other roles. | U | REQ_F4116.17.1–2 | PASS |
-| FI-TAX-LINE-006 | Error | Several wrong fields report each field once in contract order; balance and over-credit compare only valid components, and over-credit on a valid component is still reported. | U | REQ_F4116.17.1–2 | PASS |
-| FI-TAX-LINE-007 | Duplicate/conflict | Not applicable offline: replay/fingerprint and SQL races need 013a (FI-TAX-009/010). | — | REQ_F4116.17.1–2 | N/A |
-| FI-TAX-LINE-008 | Permission / State / Partial | Not applicable: no actor, source state or batch input; FI-TAX-013–017. | — | REQ_F4116.17.1–2 | N/A |
-| FI-TAX-LINE-009 | File | No file input exists. | — | REQ_F4116.17.1–2 | N/A |
+| FI-TAX-LINE-001 | Normal | Output line is positive with upper-cased tax code and output-tax account; billed credit is signed negative; recoverable input is fully claimable on the input-tax account; nonrecoverable input posts to the cost account with zero claimable. | U | REQ_F4116.17.1, REQ_F4116.17.2 | PASS |
+| FI-TAX-LINE-002 | Boundary | Credit exactly equal to remaining accepted; one step above remaining on net/tax/base net/base tax rejected on that field; SQL maximum accepted, above rejected; fifth decimal and base-currency decimal rejected; decimals −1/5 rejected without blaming amounts. | U | REQ_F4116.17.1, REQ_F4116.17.2 | PASS |
+| FI-TAX-LINE-003 | Boundary | Zero tax on both sides has no GL leg or account for output, recoverable and nonrecoverable input; zero on one side only is `ZeroMismatch` (no implicit plug). | U | REQ_F4116.17.1, REQ_F4116.17.2, REQ_F4116.17.4 | PASS |
+| FI-TAX-LINE-004 | Error | Unbalanced original or base `net + tax = gross`; negative net/tax; zero gross; missing line ID/tax code; undefined role or treatment; null request. | U | REQ_F4116.17.1, REQ_F4116.17.2 | PASS |
+| FI-TAX-LINE-005 | Relation | Input without treatment, output with treatment, missing input-tax/output-tax/cost account, cost account on a non-nonrecoverable line, credit without or with negative remaining, remaining on other roles. | U | REQ_F4116.17.1, REQ_F4116.17.2 | PASS |
+| FI-TAX-LINE-006 | Error | Several wrong fields report each field once in contract order; balance and over-credit compare only valid components, and over-credit on a valid component is still reported. | U | REQ_F4116.17.1, REQ_F4116.17.2 | PASS |
+| FI-TAX-LINE-007 | Duplicate/conflict | Not applicable offline: replay/fingerprint and SQL races need 013a (FI-TAX-009/010). | — | REQ_F4116.17.1, REQ_F4116.17.2 | N/A |
+| FI-TAX-LINE-008 | Permission / State / Partial | Not applicable: no actor, source state or batch input; FI-TAX-013–017. | — | REQ_F4116.17.1, REQ_F4116.17.2 | N/A |
+| FI-TAX-LINE-009 | File | No file input exists. | — | REQ_F4116.17.1, REQ_F4116.17.2 | N/A |
 
 Traceability: REQ_F4116.17.1–2 → BR-FI-104/105/106, ADR-081 → FI-TAX-LINE-001–009 → `TaxDetailLineRulesTests`.
 
@@ -1597,7 +1597,7 @@ Traceability: REQ_F4116.17.1–2 → BR-FI-104/105/106, ADR-081 → FI-TAX-LINE-
 
 Pure `TaxReturnPeriodRules` (ADR-082): policy calendar validation, explicit tax point assignment and period payable/credit from a frozen committed source set. U=unit only; the unit-level parts of FI-TAX-004/007 pass here. Durable cutoff, revisions, reconciliation, SQL and screens remain 013a/b/c. myerp-test-scenarios classes were reviewed.
 
-| ID | Category | Scenario | Level | Requirement | Result |
+| Test Case ID | Category | Scenario | Level | Related REQ_F | Result |
 |---|---|---|---|---|---|
 | FI-TAX-PERIOD-001 | Normal | Contiguous bimonthly calendar valid; output 1600 − credit 200 − claimable input 500 (nonrecoverable 300 contributes 0) + approved 50 = Payable 950; unapproved adjustment listed as pending, not added. | U | REQ_F4116.17.3 | PASS |
 | FI-TAX-PERIOD-002 | Boundary | Start/end/leap day 29 Feb inclusive in both assignment and calculation; one-day period and calendar gap allowed; shared boundary day is an overlap; net below zero is Credit with positive amount; nil and exactly offsetting returns are Zero; SQL maximum accepted, one step above rejected for an item, a total and the derived net. | U | REQ_F4116.17.3 | PASS |
@@ -1613,7 +1613,7 @@ Traceability: REQ_F4116.17.3 → BR-FI-107/108, ADR-082 → FI-TAX-PERIOD-001–
 
 Pure `TaxGlReconciliationRules` (ADR-083): per-detail comparison of signed base tax with tagged Posted GL legs at one cutoff. U=unit only; the unit part of FI-TAX-021 passes here. Cutoff, SQL reads, explanations, approval and screens remain 013a/b/c. myerp-test-scenarios classes were reviewed.
 
-| ID | Category | Scenario | Level | Requirement | Result |
+| Test Case ID | Category | Scenario | Level | Related REQ_F | Result |
 |---|---|---|---|---|---|
 | FI-TAX-REC-001 | Normal | Output, credit (debit leg), recoverable input and nonrecoverable input at cost account all match; report lists matched IDs, equal totals, approval not blocked; nonrecoverable line from `TaxDetailLineRules` reconciles. | U | REQ_F4116.17.4 | PASS |
 | FI-TAX-REC-002 | Normal / Partial | No-tax sources are excluded, not missing; empty period reconciles to zero; offsetting differences with equal totals still block approval. | U | REQ_F4116.17.4 | PASS |
@@ -1629,7 +1629,7 @@ Traceability: REQ_F4116.17.4 → BR-FI-109, ADR-083 → FI-TAX-REC-001–007 →
 
 Pure `FxDifferenceReconciliationRules` (ADR-090): scope with committed cutoff, saved settlement／valuation sources and Posted GL legs. U=unit only; the unit parts of FI-FX-019／023 (read/export reconciliation and labelling) pass here. SQL reads, cutoff token, permissions, API and screens remain 014b/c. myerp-test-scenarios classes were reviewed.
 
-| ID | Category | Scenario | Level | Requirement | Result |
+| Test Case ID | Category | Scenario | Level | Related REQ_F | Result |
 |---|---|---|---|---|---|
 | FI-FX-REC-001 | Normal | AR／AP settlements (loss −100 with overlay 30, gain 200 with AP overlay 50) and AR／AP valuations (750, −120) composed by the real `FxJournalCompositionRules` reconcile with no difference; rows in (exposure, source) order with category, both currencies, rate, journal and 5 GL lines; realised net 100, unrealised 630, overlay reversal 20 on both sides. | U | REQ_F4116.18.6 | PASS |
 | FI-FX-REC-002 | Boundary | Empty set valid; zero valuation without journal reconciles, with a leg is UnexpectedLeg; commit sequence equal to cutoff accepted, one beyond rejected for source and leg; `decimal(19,4)` maximum accepted, one step beyond, beyond base scale and rate with 9 decimals rejected; totals beyond `decimal(19,4)` rejected; exact-multiple last page has no next page and `int.MaxValue` page is empty without overflow. | U | REQ_F4116.18.6 | PASS |
@@ -1645,14 +1645,14 @@ Traceability: REQ_F4116.18.6 → BR-FI-123, ADR-090 → FI-FX-REC-001–007 → 
 
 Pure `FxValuationBatchRules` (ADR-088): eligibility result, per-exposure valuation + journal composition and per-source posting attempts. U=unit only; the unit parts of FI-FX-005/007/019 (run counts and row reasons) pass here. Manifest persistence, SQL, locks, permissions and screens remain 014b/c. myerp-test-scenarios classes were reviewed.
 
-| ID | Category | Scenario | Level | Requirement | Result |
+| Test Case ID | Category | Scenario | Level | Related REQ_F | Result |
 |---|---|---|---|---|---|
 | FI-FX-BAT-001 | Normal | All committed sources are Posted in exposure ID order with delta, signed difference, journal amount (= abs(delta)) and posted net 629.5; Success; results of the real `FxUnrealisedOverlayRules.Value` and `FxJournalCompositionRules.ComposeValuation` feed the summary directly (750). | U | REQ_F4116.18.4 | PASS |
-| FI-FX-BAT-002 | Boundary | Empty request is NoEligible; all-zero deltas are Zero with no attempts and NoChange; 0.0001 delta posts; 500 sources in reverse input order count exactly (posted／zero／failed) in ascending order. | U | REQ_F4116.18.4, 18.6 | PASS |
-| FI-FX-BAT-003 | Duplicate / conflict | Duplicate exposure, computation or attempt rejects the whole summary; a rolled-back attempt (e.g. `COMMON.CONCURRENCY.CONFLICT`) is Failed with that errorCode and zero amounts while others stay Posted. | U | REQ_F4116.18.4, 18.6 | PASS |
-| FI-FX-BAT-004 | Partial result | Mixed posted／zero／excluded（reasons kept in order）／valuation-invalid／journal-invalid is Partial with 1/1/1/2; all excluded is NoEligible; all failed is AllFailed; zero＋excluded and excluded＋failed are NoChange; posted＋zero is Partial, never Success. | U | REQ_F4116.18.4, 18.6 | PASS |
+| FI-FX-BAT-002 | Boundary | Empty request is NoEligible; all-zero deltas are Zero with no attempts and NoChange; 0.0001 delta posts; 500 sources in reverse input order count exactly (posted／zero／failed) in ascending order. | U | REQ_F4116.18.4, REQ_F4116.18.6 | PASS |
+| FI-FX-BAT-003 | Duplicate / conflict | Duplicate exposure, computation or attempt rejects the whole summary; a rolled-back attempt (e.g. `COMMON.CONCURRENCY.CONFLICT`) is Failed with that errorCode and zero amounts while others stay Posted. | U | REQ_F4116.18.4, REQ_F4116.18.6 | PASS |
+| FI-FX-BAT-004 | Partial result | Mixed posted／zero／excluded（reasons kept in order）／valuation-invalid／journal-invalid is Partial with 1/1/1/2; all excluded is NoEligible; all failed is AllFailed; zero＋excluded and excluded＋failed are NoChange; posted＋zero is Partial, never Success. | U | REQ_F4116.18.4, REQ_F4116.18.6 | PASS |
 | FI-FX-BAT-005 | State | Preview gives Previewed／Zero only, preview net, NoChange and Changed=false, never Posted; an attempt in Preview is UnexpectedAttempt; Preview all failed is AllFailed and all excluded NoEligible; a Preview claiming posting or Post denying posting is InvalidEligibility. | U | REQ_F4116.18.4 | PASS |
-| FI-FX-BAT-006 | Relation / error | Null inputs InvalidInput; undefined mode, null list／item, non-positive ID, excluded without reason, eligible without rate or with reasons, miscounted eligibility InvalidEligibility; computation for excluded／unknown exposure Unexpected, missing Missing, null／missing valuation or journal Invalid, journal for rejected valuation or entry／amount not matching delta Inconsistent; attempt null／inconsistent shape Invalid, for zero／excluded／unknown／failed source Unexpected, absent Missing. | U | REQ_F4116.18.4, 18.6 | PASS |
+| FI-FX-BAT-006 | Relation / error | Null inputs InvalidInput; undefined mode, null list／item, non-positive ID, excluded without reason, eligible without rate or with reasons, miscounted eligibility InvalidEligibility; computation for excluded／unknown exposure Unexpected, missing Missing, null／missing valuation or journal Invalid, journal for rejected valuation or entry／amount not matching delta Inconsistent; attempt null／inconsistent shape Invalid, for zero／excluded／unknown／failed source Unexpected, absent Missing. | U | REQ_F4116.18.4, REQ_F4116.18.6 | PASS |
 | FI-FX-BAT-007 | Permission / file | Not applicable offline: no actor, company scope or file (FI-FX-020/021/032 in 014b/014c). | — | REQ_F4116.18.6 | N/A |
 
 Traceability: REQ_F4116.18.4／18.6 → BR-FI-117／122, ADR-088 → FI-FX-BAT-001–007 → `FxValuationBatchRulesTests`.
@@ -1661,13 +1661,13 @@ Traceability: REQ_F4116.18.4／18.6 → BR-FI-117／122, ADR-088 → FI-FX-BAT-0
 
 Pure `FxJournalCompositionRules` (ADR-087): side, policy-resolved accounts and an `FxValuationResult` or `FxOverlayReleaseResult`. U=unit only; the unit parts of FI-FX-003/004/006/012 (journal shape) pass here. `IGlPostingService`, MD postability, period, keys, locks, SQL and screens remain 014a/b/c. myerp-test-scenarios classes were reviewed.
 
-| ID | Category | Scenario | Level | Requirement | Result |
+| Test Case ID | Category | Scenario | Level | Related REQ_F | Result |
 |---|---|---|---|---|---|
-| FI-FX-JNL-001 | Normal | AR valuation gain/loss and AP increase (loss)/decrease (gain) give control plus unrealised account on the correct sides; settlement for AR/AP gain and loss with positive/negative overlay gives clearing, control, realised and separate overlay reversal lines in fixed order; results of the real `FxUnrealisedOverlayRules.Value`／`Release` compose directly (net P&L −100 = cash 12,400 − carrying 12,500). | U | REQ_F4116.18.2–18.5 | PASS |
-| FI-FX-JNL-002 | Boundary | Zero valuation delta posts no lines with zero totals; zero difference/overlay leaves only clearing and control; zero historical base omits the control line; 0.0001 amounts and `decimal(19,4)` maximum accepted; 128-case settlement grid and ±max valuation grid always balance and move control by historical + overlay (or delta) and P&L by the signed difference. | U | REQ_F4116.18.2–18.5 | PASS |
-| FI-FX-JNL-003 | Duplicate / conflict | Control reused as clearing or as a gain/loss account and clearing reused as a gain/loss account are `Duplicate` (no plug); shared gain/loss account and identical realised/unrealised accounts are allowed; a difference contrary to the side formula or a result composed with the wrong side is `Inconsistent`. | U | REQ_F4116.18.2–18.5 | PASS |
+| FI-FX-JNL-001 | Normal | AR valuation gain/loss and AP increase (loss)/decrease (gain) give control plus unrealised account on the correct sides; settlement for AR/AP gain and loss with positive/negative overlay gives clearing, control, realised and separate overlay reversal lines in fixed order; results of the real `FxUnrealisedOverlayRules.Value`／`Release` compose directly (net P&L −100 = cash 12,400 − carrying 12,500). | U | REQ_F4116.18.2, REQ_F4116.18.3, REQ_F4116.18.4, REQ_F4116.18.5 | PASS |
+| FI-FX-JNL-002 | Boundary | Zero valuation delta posts no lines with zero totals; zero difference/overlay leaves only clearing and control; zero historical base omits the control line; 0.0001 amounts and `decimal(19,4)` maximum accepted; 128-case settlement grid and ±max valuation grid always balance and move control by historical + overlay (or delta) and P&L by the signed difference. | U | REQ_F4116.18.2, REQ_F4116.18.3, REQ_F4116.18.4, REQ_F4116.18.5 | PASS |
+| FI-FX-JNL-003 | Duplicate / conflict | Control reused as clearing or as a gain/loss account and clearing reused as a gain/loss account are `Duplicate` (no plug); shared gain/loss account and identical realised/unrealised accounts are allowed; a difference contrary to the side formula or a result composed with the wrong side is `Inconsistent`. | U | REQ_F4116.18.2, REQ_F4116.18.3, REQ_F4116.18.4, REQ_F4116.18.5 | PASS |
 | FI-FX-JNL-004 | Partial result | Each composition is per exposure/allocation: an invalid one returns no lines and does not affect another valid composition; run counts stay with 014b. | U | REQ_F4116.18.4 | PASS |
-| FI-FX-JNL-005 | Error | Null accounts/result/realised operands required in order; undefined side; non-positive account IDs listed in field order; delta beyond `decimal(19,4)` or with five decimals; negative historical, non-positive settlement and five-decimal overlay each reported once; journal debit total beyond `decimal(19,4)` is `Overflow`. | U | REQ_F4116.18.2–18.5 | PASS |
+| FI-FX-JNL-005 | Error | Null accounts/result/realised operands required in order; undefined side; non-positive account IDs listed in field order; delta beyond `decimal(19,4)` or with five decimals; negative historical, non-positive settlement and five-decimal overlay each reported once; journal debit total beyond `decimal(19,4)` is `Overflow`. | U | REQ_F4116.18.2, REQ_F4116.18.3, REQ_F4116.18.4, REQ_F4116.18.5 | PASS |
 | FI-FX-JNL-006 | State / relation | Not applicable offline: Posted/period state, MD postable or inactive accounts and control GL reconciliation are checked by 014a/014b in the posting transaction (FI-FX-011, 017). | — | REQ_F4116.18.4 | N/A |
 | FI-FX-JNL-007 | Permission / file | Not applicable offline: no actor, company scope or file input (FI-FX-020/021/032). | — | REQ_F4116.18.6 | N/A |
 
@@ -1677,12 +1677,12 @@ Traceability: REQ_F4116.18.2–18.5 → BR-FI-116/118, ADR-087 → FI-FX-JNL-001
 
 Pure `FxValuationEligibilityRules` (ADR-086): run request, policy versions, MD currency and rate snapshots, candidates. U=unit only; the unit parts of FI-FX-008/011/017/018/024/025 pass here. SQL reads, GL period, control GL reconciliation, cutoff, manifest and screens remain 014b/c. myerp-test-scenarios classes were reviewed.
 
-| ID | Category | Scenario | Level | Requirement | Result |
+| Test Case ID | Category | Scenario | Level | Related REQ_F | Result |
 |---|---|---|---|---|---|
 | FI-FX-POL-001 | Normal | Single approved policy and exact-date approved rate make the exposure eligible with closing rate and rate ID, feeding `FxUnrealisedOverlayRules.Value` (target 31,250, gain 750); payable mapping and per-pair rates; other company, draft, retired and out-of-range versions ignored; other source/type/pair/future rates ignored; SPOT supported. | U | REQ_F4116.18.4 | PASS |
 | FI-FX-POL-002 | Boundary | Inclusive effective range on both ends; leap-day period end needs the leap-day rate; rate decimals 0 and 8 valid; rate at policy precision accepted, one more decimal excluded; zero, negative and above `decimal(19,8)` rate is InvalidRate; 400 candidates × 240 rates resolve per pair. | U | REQ_F4116.18.4 | PASS |
 | FI-FX-POL-003 | Duplicate / conflict | Two applicable versions (same or different policy ID) are PolicyAmbiguous; two approved exact-date rates are AmbiguousRate even with the same value; approved rate wins over an unapproved one on the same date; duplicate policy ID+version, currency, rate and exposure IDs are input errors. | U | REQ_F4116.18.4 | PASS |
-| FI-FX-POL-004 | Partial result | Mixed eligible / base-currency / stale candidates keep order with exact 2/2 counts and posting allowed for the eligible ones; no policy excludes all with PolicyMissing; empty candidate set gives zero counts and no posting. | U | REQ_F4116.18.4, 18.6 | PASS |
+| FI-FX-POL-004 | Partial result | Mixed eligible / base-currency / stale candidates keep order with exact 2/2 counts and posting allowed for the eligible ones; no policy excludes all with PolicyMissing; empty candidate set gives zero counts and no posting. | U | REQ_F4116.18.4, REQ_F4116.18.6 | PASS |
 | FI-FX-POL-005 | State | Preview reports eligibility but never allows posting and does not accept a draft policy; stale (earlier) rate is never carried forward; unapproved exact-date rate is RateNotApproved. | U | REQ_F4116.18.4 | PASS |
 | FI-FX-POL-006 | Relation / error | Base-currency source, inactive or unknown document or base currency, unmapped or other-side account, other company and other base currency are excluded with all reasons in fixed order and no rate lookup; invalid policy content lists every field (invalid wins over unsupported rate type); AVERAGE/BUDGET rate type is UnsupportedRateType; null and malformed request/list/item fields and reversed effective range reject the call in collection order. | U | REQ_F4116.18.4 | PASS |
 | FI-FX-POL-007 | Permission / file | Not applicable offline: no actor, company scope or file; these need 014b/014c (FI-FX-020/021/032). | — | REQ_F4116.18.4 | N/A |
@@ -1693,14 +1693,14 @@ Traceability: REQ_F4116.18.4 → BR-FI-119, ADR-086 → FI-FX-POL-001–007 → 
 
 Pure `FxUnrealisedOverlayRules` (ADR-085): one exposure, committed discharge, committed overlay anchor, plus a closing rate (valuation) or ordered allocations (release). U=unit only; the unit parts of FI-FX-005/006/008/011/012 pass here. Policy/rate freshness, cutoff, manifest, keys, locks, GL, SQL and screens remain 014a/b/c. myerp-test-scenarios classes were reviewed.
 
-| ID | Category | Scenario | Level | Requirement | Result |
+| Test Case ID | Category | Scenario | Level | Related REQ_F | Result |
 |---|---|---|---|---|---|
-| FI-FX-VAL-001 | Normal | AR first valuation at a higher rate gains 500 and anchors (1,000, 500); AP sign reversed (loss, gain, none); zero delta is None and keeps the anchor; revaluation posts only the delta from the prior overlay; valuation after partial settlement values only the open 600 with the 300 still attached. | U | REQ_F4116.18.4–5 | PASS |
+| FI-FX-VAL-001 | Normal | AR first valuation at a higher rate gains 500 and anchors (1,000, 500); AP sign reversed (loss, gain, none); zero delta is None and keeps the anchor; revaluation posts only the delta from the prior overlay; valuation after partial settlement values only the open 600 with the 300 still attached. | U | REQ_F4116.18.4, REQ_F4116.18.5 | PASS |
 | FI-FX-VAL-002 | Normal / release | Settlement releases 200 then 300 of a 500 overlay while realised difference stays 200/400 against historical base; realised results equal `FxRealisedDifferenceRules` exactly (no double count); no overlay releases zero; release after revaluation uses the new anchor; empty list keeps state; value → same-rate revalue (zero) → full settlement round trip ends at zero overlay with carrying = target. | U | REQ_F4116.18.5 | PASS |
-| FI-FX-VAL-003 | Boundary / rounding | Target rounds once away from zero; thirds of 100 release 33/34/33; midpoint ±1 releases 0 then ±1 (never changes sign); 1,000 partials total 777 exactly; split across transactions equals one batch; product beyond decimal range still exact; `decimal(19,4)` overlay and `decimal(19,8)` closing rate maxima accepted, one step above rejected; scale errors per field; target or delta beyond `decimal(19,4)` is Overflow. | U | REQ_F4116.18.4–5 | PASS |
-| FI-FX-VAL-004 | State / partial | Fully settled exposure has nothing to value and anchor (0,0,0); residual overlay on a settled exposure, committed release not matching the formula, anchor below current open, overlay without anchor and release without anchor are Inconsistent; anchor beyond gross or negative is OutOfRange. | U | REQ_F4116.18.4–5 | PASS |
-| FI-FX-VAL-005 | Relation / error | Closing rate for another currency pair is CurrencyMismatch on both fields; malformed codes Required/InvalidFormat; base-currency exposure SameCurrency; null inputs Required in collection order; invalid exposure still reports overlay/rate field errors but skips dependent checks; release reports overlay before allocation errors (mismatch, over-allocation) and rejects the batch. | U | REQ_F4116.18.4–5 | PASS |
-| FI-FX-VAL-006 | Permission / duplicate / file | Not applicable offline: no actor, company scope, replay/revision key, cutoff race or file; these need 014a/014b (FI-FX-013/014/020/021). | — | REQ_F4116.18.4–5 | N/A |
+| FI-FX-VAL-003 | Boundary / rounding | Target rounds once away from zero; thirds of 100 release 33/34/33; midpoint ±1 releases 0 then ±1 (never changes sign); 1,000 partials total 777 exactly; split across transactions equals one batch; product beyond decimal range still exact; `decimal(19,4)` overlay and `decimal(19,8)` closing rate maxima accepted, one step above rejected; scale errors per field; target or delta beyond `decimal(19,4)` is Overflow. | U | REQ_F4116.18.4, REQ_F4116.18.5 | PASS |
+| FI-FX-VAL-004 | State / partial | Fully settled exposure has nothing to value and anchor (0,0,0); residual overlay on a settled exposure, committed release not matching the formula, anchor below current open, overlay without anchor and release without anchor are Inconsistent; anchor beyond gross or negative is OutOfRange. | U | REQ_F4116.18.4, REQ_F4116.18.5 | PASS |
+| FI-FX-VAL-005 | Relation / error | Closing rate for another currency pair is CurrencyMismatch on both fields; malformed codes Required/InvalidFormat; base-currency exposure SameCurrency; null inputs Required in collection order; invalid exposure still reports overlay/rate field errors but skips dependent checks; release reports overlay before allocation errors (mismatch, over-allocation) and rejects the batch. | U | REQ_F4116.18.4, REQ_F4116.18.5 | PASS |
+| FI-FX-VAL-006 | Permission / duplicate / file | Not applicable offline: no actor, company scope, replay/revision key, cutoff race or file; these need 014a/014b (FI-FX-013/014/020/021). | — | REQ_F4116.18.4, REQ_F4116.18.5 | N/A |
 
 Traceability: REQ_F4116.18.4–5 → BR-FI-117–118, ADR-085 → FI-FX-VAL-001–006 → `FxUnrealisedOverlayRulesTests`.
 
@@ -1708,15 +1708,15 @@ Traceability: REQ_F4116.18.4–5 → BR-FI-117–118, ADR-085 → FI-FX-VAL-001�
 
 Pure `FxRealisedDifferenceRules` (ADR-084): one exposure, committed discharge plus ordered allocations. U=unit only; the unit parts of FI-FX-003/004/007/009/010/026 pass here. Overlay release, permanent keys, locks, GL, SQL and screens remain 014a/b/c. myerp-test-scenarios classes were reviewed.
 
-| ID | Category | Scenario | Level | Requirement | Result |
+| Test Case ID | Category | Scenario | Level | Related REQ_F | Result |
 |---|---|---|---|---|---|
-| FI-FX-REAL-001 | Normal | AR collection above/below historical base is gain/loss; AP payment is historical − paid (loss, gain, none); equal amounts give None with zero gain/loss; empty allocation list keeps the committed balance. | U | REQ_F4116.18.2–3 | PASS |
-| FI-FX-REAL-002 | Boundary / rounding | 33.33/33.33/33.34 of 3,333 release 1,111 each and settle exactly; midpoint 0.005 releases 0.01/0/0.01/0 (never negative, total 0.02); 1,000 partials total exactly 30,123; split across transactions equals one batch; product beyond decimal range still exact. | U | REQ_F4116.18.2–3, 18.5 | PASS |
-| FI-FX-REAL-003 | Partial / state | Prior committed discharge continues and the final allocation takes the remainder; prior base not equal to the cumulative formula is Inconsistent; prior original/base beyond exposure is OutOfRange. | U | REQ_F4116.18.2–3 | PASS |
-| FI-FX-REAL-004 | Relation / conflict | Exactly-to-gross accepted; one cent over rejects the whole batch; every allocation beyond the gross is OverAllocated; fully settled exposure rejects any allocation; other currency is CurrencyMismatch; base-currency exposure is SameCurrency; historical base ≠ round(original × rate) is BaseMismatch. | U | REQ_F4116.18.1–3 | PASS |
-| FI-FX-REAL-005 | Boundary | `decimal(19,4)` maximum original/settlement accepted and one step above rejected; `decimal(19,8)` maximum rate accepted, one step above rejected; scale beyond document/base/rate precision rejected; zero or negative amounts OutOfRange. | U | REQ_F4116.18.1–3 | PASS |
-| FI-FX-REAL-006 | Error | Null exposure/discharge/list/entry; exposure and allocation field errors each once in field order; duplicate allocation ID; lowercase/short/blank currency; invalid exposure still reports item errors but skips dependent checks. | U | REQ_F4116.18.1–3 | PASS |
-| FI-FX-REAL-007 | Permission / duplicate / file | Not applicable offline: no actor, company scope, replay key or file; two-connection races need 014a (FI-FX-013/014/020/021). | — | REQ_F4116.18.2–3 | N/A |
+| FI-FX-REAL-001 | Normal | AR collection above/below historical base is gain/loss; AP payment is historical − paid (loss, gain, none); equal amounts give None with zero gain/loss; empty allocation list keeps the committed balance. | U | REQ_F4116.18.2, REQ_F4116.18.3 | PASS |
+| FI-FX-REAL-002 | Boundary / rounding | 33.33/33.33/33.34 of 3,333 release 1,111 each and settle exactly; midpoint 0.005 releases 0.01/0/0.01/0 (never negative, total 0.02); 1,000 partials total exactly 30,123; split across transactions equals one batch; product beyond decimal range still exact. | U | REQ_F4116.18.2, REQ_F4116.18.3, REQ_F4116.18.5 | PASS |
+| FI-FX-REAL-003 | Partial / state | Prior committed discharge continues and the final allocation takes the remainder; prior base not equal to the cumulative formula is Inconsistent; prior original/base beyond exposure is OutOfRange. | U | REQ_F4116.18.2, REQ_F4116.18.3 | PASS |
+| FI-FX-REAL-004 | Relation / conflict | Exactly-to-gross accepted; one cent over rejects the whole batch; every allocation beyond the gross is OverAllocated; fully settled exposure rejects any allocation; other currency is CurrencyMismatch; base-currency exposure is SameCurrency; historical base ≠ round(original × rate) is BaseMismatch. | U | REQ_F4116.18.1, REQ_F4116.18.2, REQ_F4116.18.3 | PASS |
+| FI-FX-REAL-005 | Boundary | `decimal(19,4)` maximum original/settlement accepted and one step above rejected; `decimal(19,8)` maximum rate accepted, one step above rejected; scale beyond document/base/rate precision rejected; zero or negative amounts OutOfRange. | U | REQ_F4116.18.1, REQ_F4116.18.2, REQ_F4116.18.3 | PASS |
+| FI-FX-REAL-006 | Error | Null exposure/discharge/list/entry; exposure and allocation field errors each once in field order; duplicate allocation ID; lowercase/short/blank currency; invalid exposure still reports item errors but skips dependent checks. | U | REQ_F4116.18.1, REQ_F4116.18.2, REQ_F4116.18.3 | PASS |
+| FI-FX-REAL-007 | Permission / duplicate / file | Not applicable offline: no actor, company scope, replay key or file; two-connection races need 014a (FI-FX-013/014/020/021). | — | REQ_F4116.18.2, REQ_F4116.18.3 | N/A |
 
 Traceability: REQ_F4116.18.2–3 → BR-FI-114–116, ADR-084 → FI-FX-REAL-001–007 → `FxRealisedDifferenceRulesTests`.
 
@@ -3134,7 +3134,7 @@ Scope check: PUR-008b1～b6 already implemented `POST /api/v1/pur/invoices/{id}/
 Not repeated here: anonymous 401／400 version／404 (PUR-POST-007), concurrent POST (PUR-POST-105～107), FI fault rollback after writes (FI-PUR-POST-012), UI (PUR-INV-UI-020～025, PUR-INV-REAL-007). File scenarios N/A. FI read API and trace screen remain with WU-FI-003c (FI-PUR-013 read side, FI-PUR-021／022).
 # WU-BI-003a3c FI open AR owner evidence (2026-12-02T21:05:55+08:00)
 
-| ID | Category | FI owner assertion | Level | Requirement | Status |
+| Test Case ID | Category | FI owner assertion | Level | Related REQ_F | Status |
 |---|---|---|---|---|---|
 | BI-FI-AR-009 | Normal, boundary, permission, immutable | Empty complete Snapshot captures zero; saved row cannot UPDATE/DELETE; actor/date/permission/expiry are checked on read. | I | REQ_F4117.6.3, REQ_F4116.19.1 | PASS |
 | BI-FI-AR-010 | Normal, date, relation | Posted invoice, credit and settlement on three dates give 105/84/54 base AR; prior manifest remains fixed. | I | REQ_F4117.6.3 | PASS |
@@ -3148,19 +3148,19 @@ FI-STMT-008 checkpoint (2026-12-04T17:03:51+08:00): new real HTTP/SQL case cover
 
 ### FI-FA-DRAFT-HTTP（WU-FI-012a2，2026-12-08T20:54:13+08:00）
 
-| ID | 類別 | 情境 | 層級 | 需求 | 結果 |
+| Test Case ID | 類別 | 情境 | 層級 | Related REQ_F | 結果 |
 |---|---|---|---|---|---|
 | FI-FA-DRAFT-HTTP-001 | 正常 | 受權建立、讀取與編輯 Draft；保存值與回應一致，GL 與 audit 以外寫入按規格核對。 | I | REQ_F4116.14.1 | 真實 HTTP 建立／讀取／編輯及資產、GL、audit 計數 1/1 PASS；其他欄位與來源仍待驗 |
 | FI-FA-DRAFT-HTTP-002 | 邊界 | GET 零 ID 回具名 400；建立／編輯空白、長度、金額精度及日期越界拒絕。 | U,I | REQ_F4116.14.1 | GET 零 ID、建立零成本及七種建立邊界真實 HTTP 400 含具名欄位，拒絕後資產／GL／audit 計數不變；代碼 31、描述 201、成本／殘值精度、服役日早於取得日、壽命 601、來源參照 101，整類 5/5 PASS；編輯及缺失／畸形日期 HTTP 待驗 |
 | FI-FA-DRAFT-HTTP-003 | 重複／衝突 | 重複或軟刪代碼、舊版本與雙連線修改只容許合規結果。 | I | REQ_F4116.14.1 | 真實 HTTP 重複及軟刪代碼均回具名 409（軟刪案含 traceId）、舊版本 409、改代碼 422；雙客戶端同版本 PUT 只一份 200，另一份 `409 COMMON.CONCURRENCY.CONFLICT` 含 traceId；重讀版本只增一次、內容等於勝出回應、audit 只增一筆、GL 不變。整類 4/4 PASS |
 | FI-FA-DRAFT-HTTP-004 | 部分結果／檔案 | 單筆 Draft API 無批次與檔案輸入。 | — | REQ_F4116.14.1 | 不適用 |
 | FI-FA-DRAFT-HTTP-005 | 權限／關聯 | 匿名、無 grant、跨公司、停用／已刪類別分別拒絕；拒絕後資料、GL、audit 不變。 | I | REQ_F4116.14.1 | 真實 HTTP 匿名 401、分權限與跨公司 403、缺卡 404；停用／已刪類別建立均回具名 `assetClassId` 400；拒絕後資產／GL／audit 計數不變，2/2 PASS |
-| FI-FA-DRAFT-HTTP-006 | 狀態 | Pending／Posted 不可編輯；軟刪 Draft 不可讀取／編輯，且無 GL 變更。 | I | REQ_F4116.14.1–2 | 真實 SQL 服務及真實 HTTP Pending／Posted 422、軟刪 Draft GET／PUT 404；拒絕後資產／GL／audit 計數不變，2/2 PASS |
+| FI-FA-DRAFT-HTTP-006 | 狀態 | Pending／Posted 不可編輯；軟刪 Draft 不可讀取／編輯，且無 GL 變更。 | I | REQ_F4116.14.1, REQ_F4116.14.2 | 真實 SQL 服務及真實 HTTP Pending／Posted 422、軟刪 Draft GET／PUT 404；拒絕後資產／GL／audit 計數不變，2/2 PASS |
 | FI-FA-DRAFT-HTTP-007 | 錯誤 | 400／409／422／500 含正確狀態、errorCode、traceId；前端逾時及斷網顯示可理解訊息。 | I,E | REQ_F4116.14.1 | 2026-12-08T21:06:19+08:00 真實 HTTP 400／404／409／422 均有 traceId；資產讀取故障注入 500 含 traceId、不洩漏內部例外，資產／GL／audit 計數不變，正常主機仍讀得原卡；定向整類 3/3 PASS。前端逾時／斷網待驗 |
 
 ### FI-FA-CAPITALIZE（WU-FI-012a2）
 
-| ID | 類別 | 情境與斷言 | 層級 | 需求 | 狀態 |
+| Test Case ID | 類別 | 情境與斷言 | 層級 | Related REQ_F | 狀態 |
 |---|---|---|---|---|---|
 | FI-FA-CAP-001 | 正常 | 最終核准在 SYS 同一交易內重讀卡、類別、映射、兩科目與 Open 期間；借資產、貸清算，保存 Posted 卡、永久來源及 audit；傳票借貸平衡。 | U,I | REQ_F4116.14.2 | 零步及配置兩步真實 HTTP／SQL PASS：第一步無 GL、最終 Posted、永久來源一份及 GL 兩行；逐表完整摘要與 audit 故障原子性 TODO |
 | FI-FA-CAP-002 | 邊界 | 最低及最高合法成本、幣別小數、跨年取得日與期間邊界；來源指紋在相同快照下穩定，任何會計欄位改變即變。 | U,I | REQ_F4116.14.2 | 指紋穩定／成本／參照／來源版本變更 U PASS；其餘 TODO |
@@ -3178,7 +3178,7 @@ SYS caller 檢查點（2026-12-09T07:22:04+08:00）：送審／撤回入口及�
 
 ### FI-FA-POSTING-READ（WU-FI-012a2，2026-12-08T21:28:52+08:00）
 
-| ID | 類別 | 情境與斷言 | 層級 | 需求 | 結果 |
+| Test Case ID | 類別 | 情境與斷言 | 層級 | Related REQ_F | 結果 |
 | --- | --- | --- | --- | --- | --- |
 | FI-FA-POSTING-READ-001 | 正常／狀態 | 同公司 Posted 卡只在 FI 取得來源、GL 來源鍵及已過帳傳票身分一致時回傳傳票 ID、日期、金額、來源版本；Draft 即使存在來源也不顯示。 | I | REQ_F4116.14.3 | 真實 SQL 定向 1/1 PASS |
 | FI-FA-POSTING-READ-002 | 邊界／重複 | 無來源的 Posted 卡回空 posting；重複來源由永久唯一鍵拒絕，屬 FI-FA-SOURCE-003。 | I | REQ_F4116.14.3 | TODO；重複來源已驗 |
@@ -3188,14 +3188,14 @@ SYS caller 檢查點（2026-12-09T07:22:04+08:00）：送審／撤回入口及�
 
 ### FI-FA-CLASS-UI（WU-FI-012a2，2026-12-08T04:36:40+08:00）
 
-| ID | 情境 | 層級 | 需求 | 結果 |
+| Test Case ID | 情境 | 層級 | Related REQ_F | 結果 |
 |---|---|---|---|---|
 | FI-FA-CLASS-UI-001 | 正常：列表、新增、停用後重讀；畫面與儲存集合一致，三語亮暗可辨識 | U,E | REQ_F4116.14.1 | 定向 U 2/2、E 1/1；正常畫面四張已檢視 |
 | FI-FA-CLASS-UI-002 | 邊界：空列表、無結果、空白及最大長度欄位 | U,E | REQ_F4116.14.1 | 空列表／無結果／必填驗證亮暗截圖及 E2E 通過；最大長度由表單及 HTTP／SQL 覆蓋 |
 | FI-FA-CLASS-UI-003 | 重複／衝突：代碼已存在、軟刪代碼保留、舊版本及雙人並行 | I,E | REQ_F4116.14.1 | 重複代碼 409 保留表單與原資料，亮暗 E2E 通過；軟刪代碼／舊版本／並行 HTTP／SQL 已驗 |
 | FI-FA-CLASS-UI-004 | 部分結果與檔案：單筆維護，無批次與上傳 | — | REQ_F4116.14.1 | 不適用 |
 | FI-FA-CLASS-UI-005 | 權限／關聯：唯讀隱藏新增編輯；跨公司不可見；FI 引用前無刪除入口 | I,E | REQ_F4116.14.1 | API 權限已驗；唯讀亮暗 E2E 無新增／編輯，無刪除入口已驗 |
-| FI-FA-CLASS-UI-006 | 狀態：停用仍可搜尋，FI Draft 應具名拒絕停用類別 | I,E | REQ_F4116.14.1–2 | 頁面停用已驗；FI Draft 待做 |
+| FI-FA-CLASS-UI-006 | 狀態：停用仍可搜尋，FI Draft 應具名拒絕停用類別 | I,E | REQ_F4116.14.1, REQ_F4116.14.2 | 頁面停用已驗；FI Draft 待做 |
 | FI-FA-CLASS-UI-007 | 錯誤：400／409／422／500 traceId／逾時保持表單與原資料 | I,E | REQ_F4116.14.1 | HTTP 400／409／500 已驗；列表 400／500、儲存 409／500、網絡中斷及重試亮暗 E2E 與截圖通過，表單內容及原資料不變；422 待 FI Draft 驗證 |
 
 ### FI-AP-PAY-WF（WU-FI-006b1，ADR-255，2026-12-10T00:31:36+08:00）
@@ -3461,7 +3461,7 @@ Traceability: REQ_F4116.19.1 → BR-FI-130／131, ADR-271 → FI-RPT-005／006�
 
 `FiApDetailSourceTests` (same partial `FiArDetailSourceTests` fixture) covers the currently Posted AP evidence. The accepted requirement's purchase-credit leg remains TODO because BR-FI-022 forbids invoiced PUR returns and there is no FI purchase credit-note source.
 
-| ID | Class | Scenario and expected result | Level | Requirement | Result |
+| Test Case ID | Class | Scenario and expected result | Level | Related REQ_F | Result |
 |---|---|---|---|---|---|
 | FI-RPT-AP-001 | Normal | Posted purchase invoice 100, payment allocation 35 effective on Day 2: Day 1 open 100, Day 3 open 65, credit 0; allocation key, supplier label and provenance retained. Unapplied payment 5 contributes no allocation. | I | REQ_F4116.19.2 | PASS |
 | FI-RPT-AP-002 | Boundary | Fully paid principal omitted in outstanding mode, included as zero-open history, with full-set original/settled/open totals. | I | REQ_F4116.19.2 | PASS |

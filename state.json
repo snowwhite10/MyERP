@@ -4,9 +4,9 @@
     "status":  "IN_PROGRESS",
     "phase":  "P1",
     "currentModule":  "DOC",
-    "currentWorkUnit":  "WU-DOC-P1-FI-BOUNDARY-B",
-    "lastCompletedWorkUnit":  "WU-DOC-P1-FI-BOUNDARY-A",
-    "nextAction":  "第一期衝刺：按 backlog 收窄表次序（1～9 已完成，現為緩衝期）。下一輪做 WU-DOC-P1-FI-BOUNDARY-B：FI 6.11～6.20 共 42 條 TRACE_GAP（子功能名稱已齊）。先跑隔離 DocGen（dotnet tools/docgen/MyERP.DocGen/bin/Debug/net10.0/MyERP.DocGen.dll --root . --output .tools/docgen-isolated）取清單；沿用 logs/tmp/fib/convert2.js 規則（範圍展開、BR／ADR 移情境欄、REQ_IO 按 ui-spec 換算、表內或跨表重複 ID 先核對實際測試方法再決定，不轉全 TODO 設計表），只補有程式或已交付畫面依據的介面／資料表關聯；未交付（第二期）需求保持 open，理由寫入 FI/trace-gap-audit.md。未交付不標完成。deferredVerifications 不得單獨挑驗。",
+    "currentWorkUnit":  "WU-DOC-P1-SRS-REFRESH",
+    "lastCompletedWorkUnit":  "WU-DOC-P1-FI-BOUNDARY-B",
+    "nextAction":  "第一期衝刺：按 backlog 收窄表次序（1～9 已完成，現為緩衝期）。FI 6.1～6.20 追溯核實已完成（WU-DOC-P1-FI-BOUNDARY-A／B）。下一輪做 WU-DOC-P1-SRS-REFRESH：以最新來源重產正式 docs/99-output（先看 tools/docgen/README.md 的正式參數），確認 0 Error；SQL 可用時加 --connection 消除 SCHEMA_NOT_CHECKED。剩餘 Warning（隔離版 375：TRACE_GAP 249、MISSING_SUBFUNCTION 122 全屬第二期模組、PARITY_OPEN 3、SCHEMA_NOT_CHECKED 1）按各模組 trace-gap-audit 抽查都有理由，結果寫入 progress。只改輸出與文件，不改程式。deferredVerifications 不得單獨挑驗。",
     "modules":  {
                     "SYS":  "DONE",
                     "MD":  "DONE",
@@ -296,5 +296,5 @@
                      "consecutiveRoundsWithoutIdea":  0
                  },
     "lastSuccessfulPush":  "2026-12-19T10:23:31+08:00",
-    "updatedAt":  "2026-12-19T10:23:31+08:00"
+    "updatedAt":  "2026-12-19T10:30:13+08:00"
 }
