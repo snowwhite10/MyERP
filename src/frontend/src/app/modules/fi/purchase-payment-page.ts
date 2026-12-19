@@ -90,29 +90,29 @@ const TAG: Record<PurchasePaymentStatus, DocumentStatus> = {
         <thead><tr>
           <th nzColumnKey="documentNo" [nzSortFn]="true" [nzSortOrder]="sortOrderOf(sort(), 'documentNo')">{{ 'fi.purchasePayment.documentNo' | translate }}</th>
           <th nzColumnKey="businessDate" [nzSortFn]="true" [nzSortOrder]="sortOrderOf(sort(), 'businessDate')">{{ 'fi.purchasePayment.businessDate' | translate }}</th>
-          <th>{{ 'fi.purchasePayment.supplier' | translate }}</th><th>{{ 'fi.purchasePayment.fundAccount' | translate }}</th>
-          <th>{{ 'fi.purchasePayment.bankReference' | translate }}</th>
+          <th class="party-col">{{ 'fi.purchasePayment.supplier' | translate }}</th><th class="party-col">{{ 'fi.purchasePayment.fundAccount' | translate }}</th>
           <th nzColumnKey="amount" [nzSortFn]="true" [nzSortOrder]="sortOrderOf(sort(), 'amount')" nzAlign="right">{{ 'fi.purchasePayment.amount' | translate }}</th>
           <th nzAlign="right">{{ 'fi.purchasePayment.unapplied' | translate }}</th>
           <th>{{ 'fi.purchasePayment.status' | translate }}</th><th>{{ 'fi.purchasePayment.journal' | translate }}</th>
+          <th>{{ 'fi.purchasePayment.bankReference' | translate }}</th>
         </tr></thead>
         <tbody>@for (row of table.data; track row.id) {
           <tr [attr.data-testid]="'fi-pp-row-' + row.id">
             <td><a class="doc-link" [attr.href]="paymentHref(row.id)" (click)="onOpenClick($event, row.id)" [attr.aria-label]="row.documentNo"
               [attr.data-testid]="'fi-pp-open-' + row.id" translate="no">{{ row.documentNo }}</a></td><td>{{ row.businessDate }}</td>
-            <td class="wrap">{{ label(row.supplierCode, row.supplierName, row.supplierId) }}</td>
-            <td class="wrap">{{ label(row.bankAccountCode, row.bankAccountName, row.bankAccountId) }}</td>
-            <td class="wrap" [title]="row.bankReference" translate="no">{{ row.bankReference }}</td>
+            <td class="wrap party-col">{{ label(row.supplierCode, row.supplierName, row.supplierId) }}</td>
+            <td class="wrap party-col">{{ label(row.bankAccountCode, row.bankAccountName, row.bankAccountId) }}</td>
             <td class="num">{{ money(row.amount) }} {{ row.currency }}</td>
             <td class="num" [attr.data-testid]="'fi-pp-unapplied-' + row.id">@if (row.unappliedAmount !== null) { {{ money(row.unappliedAmount) }} {{ row.currency }} }
               @else { <span class="muted">{{ 'fi.purchasePayment.notPosted' | translate }}</span> }</td>
             <td><erp-status-tag [status]="tag(row.status)" [labelKey]="statusKey(row.status)" /></td>
             <td translate="no">{{ row.journalId ? '#' + row.journalId : '—' }}</td>
+            <td class="wrap" [title]="row.bankReference" translate="no">{{ row.bankReference }}</td>
           </tr>
         }</tbody>
       </nz-table></div>
     </section>`,
-  styles: `:host{display:block;min-width:0}.payments{display:grid;gap:16px;min-width:0;color:var(--erp-color-text)}header{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}h1{font-size:20px;margin:0;text-wrap:balance}.head-actions{display:flex;flex-wrap:wrap;gap:8px}.hint,.scroll-hint,.muted{margin:0;color:var(--erp-color-text-secondary)}.scroll-hint{display:none}@media(max-width:1500px){.scroll-hint{display:block}}.filters{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.filters input[type=search]{max-width:260px}.filters label{display:flex;gap:4px;align-items:center}.filters select,.filters input[type=date]{background:var(--erp-color-bg-container);color:var(--erp-color-text);border:1px solid var(--erp-color-border);border-radius:4px}.field-error{margin:0;color:var(--erp-color-error-text)}.retry{justify-self:start}.table-scroll{min-width:0;overflow-x:auto;overscroll-behavior-inline:contain;scrollbar-gutter:stable}.table-scroll nz-table{display:block;min-width:1250px}.table-scroll th{white-space:nowrap}.table-scroll ::ng-deep .ant-table-pagination.ant-pagination{position:sticky;left:0;width:fit-content;max-width:100%;justify-content:flex-start}.table-scroll th:nth-child(2),.table-scroll td:nth-child(2){min-width:130px;white-space:nowrap}.wrap{overflow-wrap:anywhere;min-width:9em}.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}.doc-link{color:var(--erp-color-primary);text-decoration:underline;cursor:pointer}.doc-link:hover{filter:brightness(.8)}.doc-link:focus-visible,a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--erp-color-primary);outline-offset:2px}`,
+  styles: `:host{display:block;min-width:0}.payments{display:grid;gap:16px;min-width:0;color:var(--erp-color-text)}header{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}h1{font-size:20px;margin:0;text-wrap:balance}.head-actions{display:flex;flex-wrap:wrap;gap:8px}.hint,.scroll-hint,.muted{margin:0;color:var(--erp-color-text-secondary)}.scroll-hint{display:none}@media(max-width:1500px){.scroll-hint{display:block}}.filters{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.filters input[type=search]{max-width:260px}.filters label{display:flex;gap:4px;align-items:center}.filters select,.filters input[type=date]{background:var(--erp-color-bg-container);color:var(--erp-color-text);border:1px solid var(--erp-color-border);border-radius:4px}.field-error{margin:0;color:var(--erp-color-error-text)}.retry{justify-self:start}.table-scroll{min-width:0;overflow-x:auto;overscroll-behavior-inline:contain;scrollbar-gutter:stable}.table-scroll nz-table{display:block;min-width:1310px}.table-scroll th{white-space:nowrap}.table-scroll ::ng-deep .ant-table-pagination.ant-pagination{position:sticky;left:0;width:fit-content;max-width:100%;justify-content:flex-start}.table-scroll th:nth-child(2),.table-scroll td:nth-child(2){min-width:130px;white-space:nowrap}.wrap{overflow-wrap:anywhere;min-width:9em}.party-col{min-width:12em}.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}.doc-link{color:var(--erp-color-primary);text-decoration:underline;cursor:pointer}.doc-link:hover{filter:brightness(.8)}.doc-link:focus-visible,a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--erp-color-primary);outline-offset:2px}`,
 })
 export class PurchasePaymentPage implements HasUnsavedChanges {
   @ViewChild(PurchasePaymentEditor) private editorComponent?: PurchasePaymentEditor;

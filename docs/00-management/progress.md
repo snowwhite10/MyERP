@@ -1,5 +1,7 @@
 # 進度總覽
 
+- 2026-12-19T15:56:14+08:00 WU-FI-PP-607-COLUMN-WIDTH 完成（P3，第一期緩衝期）：採購付款列表 6.7 供應商與資金帳戶各 12em 最小寬度，提款參考移到末欄，付款與未核銷金額首屏可見；三語捲動提示已更新。後端 Debug 0 警告／錯誤、前端 production 建置成功、既有 FI-PP-UI-101 1/1；重拍三語亮暗及空態／500 十張逐張目視，P1／P2 0。第一期 §14 未新增測試；ui-spec 與 UX 記錄已更新。下一輪 WU-FI-UX-SPOT-615。
+
 - 2026-12-19T15:41:49+08:00 WU-FI-UX-SPOT-607 完成（P3，第一期緩衝期 UX 抽查）：既有 FI-PP-UI-101 1/1，重拍 6.7 採購付款列表 10 張（三語正常亮暗、繁中空列表／搜尋無結果／500 亮暗）逐張目視後還原；P1／P2 0，P3 1（1280px 英文供應商／資金帳戶欄拆行、未核銷金額欄需橫向捲動才可見）列 WU-FI-PP-607-COLUMN-WIDTH。網絡中斷無既有案例未審。無產品碼／migration 變更，前端 production 建置由 E2E webServer 成功；第一期 §14 未新增測試。詳見 ux-spot-checks.md。
 
 - 2026-12-19T15:38:38+08:00 WU-FI-010b2 完成（P2，第二期；WU-FI-010b 結清）：依 ADR-287 新增 `GET /api/v1/bi/reports/cash-book/export`（`BI.CASH_BOOK.VIEW`＋新權限 `BI.CASH_BOOK.EXPORT`＋FI `CM.CASH_BOOK.VIEW`，EXPORT 由種子規則授予 MANAGER）：以頁大小 200 自開 FI 凍結截點並沿 `nextToken` 讀完，沿用 `FrozenReportExport` 頁指紋／行數檢查，另核借貸合計與末結餘等於 FI 合計／期末，不符 422 `BI.REPORT.SOURCE_INCONSISTENT`、>10,000 行 422 `BI.REPORT.EXPORT_TOO_LARGE`，皆不寫位元組；CSV 三語表頭／列類型、公式安全、期初＋異動＋期末（含整段借貸合計），`X-Export-Row-Count`、`X-Cash-Book-Closing`，完成前寫 Export 稽核。前端 7.17 加匯出按鈕（無權限停用並顯示原因）、檔案列數＝筆數＋2 才下載、期末與畫面不同顯示「較新截點」警告、匯出錯誤具名不清畫面。文件：ADR-287、BI api／ui-spec（REQ_IO_A7.17.9～10）／business-rules（BR-BI-042）。驗證：後端 Debug 0 警告／錯誤、ng build 成功。第一期 §14 未新增測試、未跑全量；Playwright 截圖與 UX 審查移到 WU-FI-010b3（第二期）。
