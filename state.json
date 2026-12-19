@@ -4,9 +4,9 @@
     "status":  "IN_PROGRESS",
     "phase":  "P1",
     "currentModule":  "FI",
-    "currentWorkUnit":  "WU-FI-UX-SPOT-630",
-    "lastCompletedWorkUnit":  "WU-FI-UX-SPOT-630",
-    "nextAction":  "第一期衝刺：按 backlog 收窄表次序（次序 1–9 與緩衝 WU-FI-UX-SPOT-630 已完成）。下一輪按第二期 backlog 先處理 WU-FI-010a3b：核實已核准期初來源依賴及 SQL 資源，必要時拆成 30–90 分鐘子單元；deferredVerifications 不得單獨挑驗。",
+    "currentWorkUnit":  "WU-FI-010a3b0",
+    "lastCompletedWorkUnit":  "WU-FI-010a3b0",
+    "nextAction":  "第一期衝刺：按 backlog 收窄表次序（次序 1–9 與緩衝已完成）。下一輪按第二期 backlog 做 WU-FI-010a3b1：先按 ADR-282 與 FI-CASH-027～034 細化已核准逐帳戶期初來源；若整個審批加過帳超過 90 分鐘，先在 backlog 拆成 schema、SYS 審批與 GL 接線子單元，再只完成第一片。SQL 資源守衛僅在真實 SQL 驗證前跑一次；deferredVerifications 不得單獨挑驗。",
     "modules":  {
                     "SYS":  "DONE",
                     "MD":  "DONE",
@@ -26,7 +26,7 @@
                 },
     "idCounters":  {
                        "REQ_DS43":  248,
-                       "ADR":  281,
+                       "ADR":  282,
                        "nextSrsModuleNo":  17
                    },
     "workUnitAttempts":  {
@@ -297,5 +297,5 @@
                      "consecutiveRoundsWithoutIdea":  0
                  },
     "lastSuccessfulPush":  "2026-12-19T14:03:11+08:00",
-    "updatedAt":  "2026-12-19T14:03:11+08:00"
+    "updatedAt":  "2026-12-19T14:09:11+08:00"
 }

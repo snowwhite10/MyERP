@@ -1347,6 +1347,24 @@ The `myerp-test-scenarios` categories all apply below. U=unit, I=real SQL/author
 | FI-CASH-025 | Posting | Other payment saves its original GL credit line, fund ID and permanent source key in the caller transaction; rollback/rejection leaves zero, identical replay one, changed claim 409, foreign company 404. AP payable and allocation remain untouched.（追溯：BR-FI-075–077） | I | REQ_F4116.12.1 | PASS: 010a2o1 real SQL red then green; payment-related integration 77/77, AP zero-write and cash-line replay/rollback assertions |
 | FI-CASH-026 | Posting | Purchase payment posting saves one cash-side credit with the document fund ID, original GL line 2, journal, permanent source key, business date, posted time and base currency in the caller transaction; caller rollback and every rejection (state, mismatch, foreign currency, foreign company, mapping, fund ledger, period) leave zero; identical replay and two-connection race leave one; write-off posting adds no cash leg.（追溯：BR-FI-075–077 / BR-FI-166） | I | REQ_F4116.12.1, REQ_F4116.3.4 | PASS: 010a2p real SQL red (FI-AP-PAY-POST-001/002 failed 2/29) then green; FinancePostingServiceTests 205/205 |
 
+ADR-282 / WU-FI-010a3b0 scenario inventory for 010a3b1–b2 (design only; no new tests in first-phase sprint mode):
+
+| ID | Category | Scenario / expected evidence | Level | Related REQ_F | Status |
+|---|---|---|---|---|---|
+| FI-CASH-027 | Normal | Final SYS approval of a positive or negative base-currency opening creates exactly one balanced GL source and matching cash-side leg; read includes it once. | I,E | REQ_F4116.12.1, REQ_F4116.12.2 | TODO: 010a3b1–b2 |
+| FI-CASH-028 | Boundary | Explicitly approved zero opening has certification but no zero-amount GL/cash leg; empty period returns numeric zero. | I,E | REQ_F4116.12.2 | TODO: 010a3b1–b2 |
+| FI-CASH-029 | Boundary | Date before baseline, leap day, year boundary, maximum amount/precision and overflow cannot fabricate a complete balance; exact baseline date is inclusive. | U,I | REQ_F4116.12.2 | TODO: 010a3b1–b2 |
+| FI-CASH-030 | Duplicate/conflict | Same approved source replay is one opening; changed fingerprint or a second active baseline returns 409. Soft-deleted or deactivated account does not free the permanent identity. Two clients approving simultaneously cannot double-post. | I | REQ_F4116.12.1, REQ_F4116.12.2 | TODO: 010a3b1 |
+| FI-CASH-031 | Partial result | GL, SYS, audit or projection failure rolls back the entire final decision; zero committed source and no success response. No batch partial/all-skipped/all-failed result applies to this single-account command. | I,E | REQ_F4116.12.1 | TODO: 010a3b1 |
+| FI-CASH-032 | Permission | Anonymous 401, missing FI authority 403, foreign-company or out-of-scope MD account 404; BI role alone cannot bypass FI read authority. | I,E | REQ_F4116.12.1, REQ_F4116.12.2 | TODO: 010a3b1–b2 |
+| FI-CASH-033 | State | Draft/Pending/Rejected/withdrawn opening never certifies history; Posted source is immutable; a stale SYS approval round or version returns 409. | I,E | REQ_F4116.12.2 | TODO: 010a3b1–b2 |
+| FI-CASH-034 | Relation | Missing/inactive MD account, changed ledger mapping, foreign currency, existing overlapping transactions or mismatched GL projection prevents new certification or read; no direct MD table access. | I | REQ_F4116.12.1, REQ_F4116.12.2 | TODO: 010a3b1–b2 |
+| FI-CASH-035 | Error | Malformed body/date/token 400, duplicate/stale 409, incomplete or unsupported 422, unexpected 500 with traceId, timeout and network break all show translated reason and never a guessed balance. | I,E | REQ_F4116.12.2 | TODO: 010a3b1–b2 and 010b UI |
+| FI-CASH-036 | File | No import or attachment belongs to this source: empty, malformed, oversized and wrong-encoding upload are inapplicable. CSV export belongs to BI-010b and must agree with saved FI pages. | I,E | REQ_F4116.12.2 | TODO: 010b |
+| FI-CASH-037 | Committed cutoff | Two SQL connections cover identity reserved before commit, later/backdated commit, rollback and replay; saved old pages and export stay fixed while a fresh capture sees the new committed set. | I,E | REQ_F4116.12.2 | TODO: 010a3b2 and 010b export |
+
+For E2E cases, assert both the visible message/count/balance and persisted FI/GL/SYS evidence or the absence of changes. This inventory does not change the existing FI-CASH-001–026 results.
+
 Traceability: REQ_F4116.12.1–3 → BR-FI-075–082 → FI-CASH-001–026. BI REQ_F4117.5.1/interface 7.17 consume this FI contract. WU-FI-011d must design and test external statement import separately. Receipt, other payment and purchase payment posting persistence are delivered (010a2r, 010a2o1, 010a2p); other collection (010a2o2) and read/UI cases are outstanding.
 
 ## WU-FI-011d external bank reconciliation scenarios (design; product tests TODO)

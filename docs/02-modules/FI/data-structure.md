@@ -795,6 +795,8 @@ erDiagram
 
 `MD_FUND_ACCOUNT` is a conceptual cross-module reference: FI stores only its scalar ID and never adds an EF navigation or database FK to MD. The 010a1 projection schema saves the original GL account, source, journal and line plus business date, posting time and debit/credit; only 010a2 can begin writing it in the same posting transaction. FI-owned FK columns receive indexes and the permanent unique journal/line key prevents projection duplication. Opening balances and external bank rows are not placed in `md_fund_account`. WU-FI-010a3 must prove commit-order consistency before paging and may need separate durable cutoff storage. The current empty projection does not establish a usable book balance.
 
+ADR-282 design checkpoint: WU-FI-010a3b1 needs an FI-owned opening source with company, scalar MD fund-account ID, base currency, effective date, signed opening amount, Draft/Pending/Posted state, SYS approval instance/version and permanent GL source/journal identity. The exact table, `REQ_DS43` ID, indexes, same-module FKs and reversible migration are allocated only when the schema is implemented and verified against real SQL; this checkpoint adds no table or ER edge. The Posted cash-side leg must reuse `fi_cash_book_line` and its unique journal-line identity. WU-FI-010a3b2 may add a separate immutable capture manifest after proving the SQL snapshot boundary.
+
 ## WU-FI-011d bank reconciliation (conceptual)
 
 ```mermaid
