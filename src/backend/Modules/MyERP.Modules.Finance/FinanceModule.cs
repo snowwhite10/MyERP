@@ -99,6 +99,8 @@ public sealed class FinanceModule : IErpModule
         services.AddScoped<IIncomeExpenseCategoryUsage, FinanceIncomeExpenseCategoryUsage>();
         services.AddScoped<CreditLimitCommandService>();
         services.AddScoped<FiCashOpeningDraftService>();
+        // 資金帳現金簿受權 Snapshot 讀取（WU-FI-010a3b2a、ADR-284）：已過帳期初證明完整才回餘額
+        services.AddScoped<FiCashBookSource>();
         // 資金帳期初送審／撤回與 SYS 最終核准同交易過帳（WU-FI-010a3b1c、ADR-283）：FI/CashOpening 映射版本＝期初列版本
         services.AddScoped<FiCashOpeningPostingScope>();
         services.AddScoped<IGlPostingMappingVersionSource, FiCashOpeningMappingVersionSource>();
@@ -209,6 +211,8 @@ public sealed class FinancePermissions : IPermissionDefinitionProvider
         .. new[] { FiCashOpeningDraftService.ViewPermission, FiCashOpeningDraftService.CreatePermission,
             FiCashOpeningDraftService.EditPermission, FiCashOpeningSubmissionService.SubmitPermission }
             .Select(code => new PermissionDefinition(code, FinanceModuleContracts.ModuleCode)),
+        // 資金帳現金簿讀取（WU-FI-010a3b2a、ADR-284）：FINANCE 全部；MANAGER／VIEWER 只有 VIEW
+        new PermissionDefinition(FiCashBookSource.ViewPermission, FinanceModuleContracts.ModuleCode),
         // FI 報表受權 HTTP（WU-BI-001b、ADR-275）：VIEW 與 EXPORT 分開；FINANCE 全部，MANAGER／VIEWER 只有 VIEW
         .. new[] { FiArApDetailSource.ReceivableViewPermission, Api.FinanceReportsController.ArDetailExportPermission,
             FiArApDetailSource.PayableViewPermission, Api.FinanceReportsController.ApDetailExportPermission,

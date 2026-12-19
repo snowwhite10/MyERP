@@ -4,9 +4,9 @@
     "status":  "IN_PROGRESS",
     "phase":  "P1",
     "currentModule":  "FI",
-    "currentWorkUnit":  "WU-FI-010a3b1d",
-    "lastCompletedWorkUnit":  "WU-FI-010a3b1d",
-    "nextAction":  "第一期衝刺：按 backlog 收窄表次序（次序 1–9 與緩衝已完成）。WU-FI-010a3b1（期初來源：schema、草稿、送審／最終核准原子過帳、/cm/cash-openings 頁面）已全部完成。下一輪做第二期 WU-FI-010a3b2：FI 受權 SQL 擷取資金帳現金簿（以 Posted fi_cash_opening 為 openingVerified 證據、MD 可見性、固定集合與分頁契約）；先讀 ADR-282/283、FI business-rules 的 FI-CASH 規則與 FI-CASH-027～037 情境，必要時按 90 分鐘上限再拆小。不可把 unknown opening 當零。第一期 §14 仍暫停新增測試，FI-CASH-038～055 待第二期。deferredVerifications 不單獨挑驗。",
+    "currentWorkUnit":  "WU-FI-010a3b2a",
+    "lastCompletedWorkUnit":  "WU-FI-010a3b2a",
+    "nextAction":  "第一期衝刺：按 backlog 收窄表次序（次序 1–9 與緩衝已完成）。WU-FI-010a3b2 已依 ADR-284 拆 b2a／b2b，b2a（FiCashBookSource 受權 Snapshot 讀取、Posted 期初與 GL 核對、CM.CASH_BOOK.VIEW）已完成。下一輪做第二期 WU-FI-010a3b2b：把 FiCashBookSource 結果凍結為固定集合 manifest（摘要、10 分鐘 TTL；可沿用 FiReportManifest／FiReportCursorTokenRules 或 FiCashBookManifestCodec，需新表則寫 migration 並驗 Up／Down），每頁重新核權的分頁 token，GET /api/v1/cm/cash-book（Swagger、400/403/404/409/422），以及 FI Contracts 讀取介面給 BI-010b；不可把 unknown opening 當零。第一期 §14 仍暫停新增測試，FI-CASH-037、038～055 待第二期。deferredVerifications 不單獨挑驗。",
     "modules":  {
                     "SYS":  "DONE",
                     "MD":  "DONE",
@@ -26,7 +26,7 @@
                 },
     "idCounters":  {
                        "REQ_DS43":  249,
-                       "ADR":  283,
+                       "ADR":  284,
                        "nextSrsModuleNo":  17
                    },
     "workUnitAttempts":  {
@@ -297,5 +297,5 @@
                      "consecutiveRoundsWithoutIdea":  0
                  },
     "lastSuccessfulPush":  "2026-12-19T15:00:03+08:00",
-    "updatedAt":  "2026-12-19T15:00:03+08:00"
+    "updatedAt":  "2026-12-19T15:07:54+08:00"
 }

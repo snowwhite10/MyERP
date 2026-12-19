@@ -1365,6 +1365,8 @@ WU-FI-010a3b1a (2026-12-19T14:22:00+08:00): FI-CASH-027～034 remain TODO becaus
 | FI-CASH-036 | File | No import or attachment belongs to this source: empty, malformed, oversized and wrong-encoding upload are inapplicable. CSV export belongs to BI-010b and must agree with saved FI pages. | I,E | REQ_F4116.12.2 | TODO: 010b |
 | FI-CASH-037 | Committed cutoff | Two SQL connections cover identity reserved before commit, later/backdated commit, rollback and replay; saved old pages and export stay fixed while a fresh capture sees the new committed set. | I,E | REQ_F4116.12.2 | TODO: 010a3b2 and 010b export |
 
+WU-FI-010a3b2a (2026-12-19T15:07:02+08:00, ADR-284): `FiCashBookSource` implements the read side of FI-CASH-028/029 (zero opening and baseline boundary), FI-CASH-032 (403 company scope, 404 via MD contract), FI-CASH-033/034 (non-Posted opening, mismatched GL/cash projection, foreign currency → named 422) and FI-CASH-035 (400/422 codes). They stay TODO: first-phase §14 suspends new tests, and FI-CASH-037 two-connection cutoff belongs to WU-FI-010a3b2b with the manifest. Verification this round: Debug build 0 warnings/errors; existing ArchitectureTests 2678/2678 (permission inventory now includes CM.CASH_BOOK.VIEW).
+
 WU-FI-010a3b1b1 draft API scenario inventory (2026-12-19T14:31:26+08:00; first-phase §14 suspends new executable tests). The backend Debug build verifies compilation only; the following assertions remain TODO for second-phase SQL/HTTP and UI acceptance:
 
 | ID | Category | Scenario / expected evidence | Level | Related REQ_F | Status |

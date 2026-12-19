@@ -33,7 +33,8 @@ public sealed class FinanceModuleTests
     private static readonly string[] FixedAssetDraftPermissions = ["FA.ASSET.VIEW", "FA.ASSET.CREATE", "FA.ASSET.EDIT", "FA.ASSET.SUBMIT"];
     private static readonly string[] FixedAssetMapPermissions = ["FA.ACCOUNT_MAP.VIEW", "FA.ACCOUNT_MAP.EDIT"];
     // Fund-account opening (WU-FI-010a3b1b1/1c, ADR-283): VIEW/CREATE/EDIT/SUBMIT; MANAGER/VIEWER only VIEW.
-    private static readonly string[] CashOpeningPermissions = ["CM.CASH_OPENING.VIEW", "CM.CASH_OPENING.CREATE",
+    // Cash book read (WU-FI-010a3b2a, ADR-284): CM.CASH_BOOK.VIEW; MANAGER/VIEWER also receive it.
+    private static readonly string[] CashOpeningPermissions = ["CM.CASH_OPENING.VIEW", "CM.CASH_OPENING.CREATE", "CM.CASH_BOOK.VIEW",
         "CM.CASH_OPENING.EDIT", "CM.CASH_OPENING.SUBMIT"];
     private static readonly string[] GlReadPermissions = ["GL.PERIOD.VIEW", "GL.JOURNAL.VIEW", "GL.SALES_MAP.VIEW",
         "GL.PURCHASE_MAP.VIEW", "GL.COLLECTION_MAP.VIEW", "GL.OTHER_PAYMENT_MAP.VIEW", "GL.PAYMENT_MAP.VIEW",
@@ -246,8 +247,8 @@ public sealed class FinanceModuleTests
             .. GlWritePermissions, .. CollectionPermissions, .. SettlementPermissions, .. OtherPaymentPermissions,
             .. OtherCollectionPermissions, .. PurchasePaymentPermissions, .. PurchaseCreditPermissions,
             .. FixedAssetDraftPermissions, .. FixedAssetMapPermissions, .. ReportPermissions, .. CashOpeningPermissions]);
-        Granted("MANAGER").Should().BeEquivalentTo(["AR.CREDIT.VIEW", "AR.COLLECTION.VIEW", "AR.SETTLEMENT.VIEW", "AP.OTHER_PAYMENT.VIEW", "AR.OTHER_COLLECTION.VIEW","AP.PAYMENT.VIEW", "AP.SETTLEMENT.VIEW", "AP.CREDIT.VIEW", "FA.ASSET.VIEW", "FA.ACCOUNT_MAP.VIEW", "CM.CASH_OPENING.VIEW", .. SalesReadPermissions, .. GlReadPermissions, .. ReportViewPermissions]);
-        Granted("VIEWER").Should().BeEquivalentTo(["AR.CREDIT.VIEW", "AR.COLLECTION.VIEW", "AR.SETTLEMENT.VIEW", "AP.OTHER_PAYMENT.VIEW", "AR.OTHER_COLLECTION.VIEW","AP.PAYMENT.VIEW", "AP.SETTLEMENT.VIEW", "AP.CREDIT.VIEW", "FA.ASSET.VIEW", "FA.ACCOUNT_MAP.VIEW", "CM.CASH_OPENING.VIEW", .. SalesReadPermissions, .. GlReadPermissions, .. ReportViewPermissions]);
+        Granted("MANAGER").Should().BeEquivalentTo(["AR.CREDIT.VIEW", "AR.COLLECTION.VIEW", "AR.SETTLEMENT.VIEW", "AP.OTHER_PAYMENT.VIEW", "AR.OTHER_COLLECTION.VIEW","AP.PAYMENT.VIEW", "AP.SETTLEMENT.VIEW", "AP.CREDIT.VIEW", "FA.ASSET.VIEW", "FA.ACCOUNT_MAP.VIEW", "CM.CASH_OPENING.VIEW", "CM.CASH_BOOK.VIEW", .. SalesReadPermissions, .. GlReadPermissions, .. ReportViewPermissions]);
+        Granted("VIEWER").Should().BeEquivalentTo(["AR.CREDIT.VIEW", "AR.COLLECTION.VIEW", "AR.SETTLEMENT.VIEW", "AP.OTHER_PAYMENT.VIEW", "AR.OTHER_COLLECTION.VIEW","AP.PAYMENT.VIEW", "AP.SETTLEMENT.VIEW", "AP.CREDIT.VIEW", "FA.ASSET.VIEW", "FA.ACCOUNT_MAP.VIEW", "CM.CASH_OPENING.VIEW", "CM.CASH_BOOK.VIEW", .. SalesReadPermissions, .. GlReadPermissions, .. ReportViewPermissions]);
         Granted("SALES").Should().BeEmpty();
     }
 }
