@@ -1,5 +1,13 @@
 # 第一期緩衝期 UX 抽查
 
+## WU-FI-UX-SPOT-631 — 應收／應付來源檢視 6.31／6.33（2026-12-19T21:06:47+08:00）
+
+- 依 FI `ui-spec.md` 6.31／6.33 抽查正常已過帳來源、空列表、搜尋無結果、讀取 500 及網絡中斷；兩頁均為唯讀查詢，建立／修改成功、409、422、批次略過不適用。驗證錯誤、逾時、無權限、明細及 URL 恢復已有原 E2E 案例與截圖，本輪不重拍。
+- 用既有 `finance-ar-sales-source.spec.ts`／`finance-ap-purchase-source.spec.ts` 的路由資料編寫臨時英文亮暗截圖流程，兩頁 2/2 通過；Playwright webServer 完成前端 production 建置。20 張正常／空列表／搜尋無結果／500／斷網英文亮暗圖逐張目視；臨時 spec 已刪除、三張既有重拍圖還原，新圖在 `tests/qa/FI/screenshots/6.31-*` 與 `6.33-*`。首跑臨時斷言寫錯英文空態原文，修正夾具後 2/2；產品碼沒有改動。
+- A1／A5：正常列表金額、幣別、應收／應付未清數與模擬來源一致；唯讀頁無成功提示。B2／B3：500 有英文原因與 `fi-spot-631` Trace ID，網絡中斷有「Unable to reach the server」及 Retry read，表格明示讀取失敗。C2：兩頁的無資料與搜尋無結果用詞不同。D1／D4／E1～E3：沒有原樣 i18n key，亮暗文字及金額可讀，表格在內容區內。
+- **P1 0、P2 0、P3 1。** E2：`6.31-server-{light,dark}-en.png`、`6.31-offline-{light,dark}-en.png` 的 Retry read 按鈕在 `.trace` grid 容器橫跨整列；6.33 的 `.retry{justify-self:start}` 為一般寬度。列 WU-FI-SRC-631-RETRY-WIDTH。
+- Web Interface Guidelines 審查 `sales-source-page.ts` 與 `purchase-source-page.ts`：篩選有標籤、操作用 button、明細用真實連結、數字等寬、表格內部捲動及可見焦點；6.31 重試按鈕寬度見上列 P3，其餘無新發現。後端 Debug 建置 0 警告／錯誤；第一期 §14 未新增正式測試或 migration。
+
 ## WU-FI-UX-SPOT-623 — 科目對照 6.23／6.24／6.25（2026-12-19T20:59:10+08:00）
 
 - 依 FI `ui-spec.md` 6.23～6.25 抽查銷售發票、採購發票、銷售收款三個科目對照頁。三頁共用 `AccountMapView`，既有 E2E 已有繁中全狀態與三語正常圖；本次補英文亮暗的未設定警告、空白驗證、422 科目不可用（主檔無此代碼／有子科目／已停用）、儲存 500、建立成功、未變更（changed=false）、409 版本衝突。讀取 500／網絡錯誤、無權限、唯讀與公司切換已由既有繁中案例覆蓋，本次未重拍英文。

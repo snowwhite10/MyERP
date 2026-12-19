@@ -4,9 +4,9 @@
     "status":  "IN_PROGRESS",
     "phase":  "P1",
     "currentModule":  "FI",
-    "currentWorkUnit":  "WU-FI-UX-SPOT-623",
-    "lastCompletedWorkUnit":  "WU-FI-UX-SPOT-623",
-    "nextAction":  "第一期衝刺：按 backlog 收窄表次序（次序 1–9、緩衝文件覆核、WU-P0-015／016 smoke 均已完成；表中無待做項）。緩衝期下一項：WU-FI-UX-SPOT-631（依 ui-spec 6.31 應收來源、6.33 應付來源檢視頁抽查正常、空列表、搜尋無結果、500、網絡錯誤英文亮暗畫面；以既有 E2E spec 加臨時截圖流程，修 P1／P2，P3 記 backlog；臨時碼撤回、其他重拍圖還原，結果記入 ux-spot-checks.md）。第一期 §14 暫停新增測試；deferredVerifications 不單獨挑驗。",
+    "currentWorkUnit":  "WU-FI-UX-SPOT-631",
+    "lastCompletedWorkUnit":  "WU-FI-UX-SPOT-631",
+    "nextAction":  "第一期衝刺：按 backlog 收窄表次序（次序 1–9 與緩衝文件覆核均已完成；表中無待做項）。緩衝期下一項：WU-FI-SRC-631-RETRY-WIDTH（sales-source-page.ts 的 6.31 錯誤重試按鈕加 justify-self:start；沿用 finance-ar-sales-source.spec.ts 既有錯誤案例重拍 500／斷網英文亮暗圖並目視，還原其他重拍差異；完成後接 WU-FI-UX-SPOT-634 抽查 6.34／6.35）。第一期 §14 暫停新增正式測試；deferredVerifications 不單獨挑驗。",
     "modules":  {
                     "SYS":  "DONE",
                     "MD":  "DONE",
@@ -304,5 +304,5 @@
                      "consecutiveRoundsWithoutIdea":  0
                  },
     "lastSuccessfulPush":  "2026-12-19T21:00:27+08:00",
-    "updatedAt":  "2026-12-19T21:00:27+08:00"
+    "updatedAt":  "2026-12-19T21:06:47+08:00"
 }
