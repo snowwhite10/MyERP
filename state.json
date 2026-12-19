@@ -4,9 +4,9 @@
     "status":  "IN_PROGRESS",
     "phase":  "P1",
     "currentModule":  "FI",
-    "currentWorkUnit":  "WU-FI-COLL-626-COLUMN-WIDTH",
-    "lastCompletedWorkUnit":  "WU-FI-COLL-626-COLUMN-WIDTH",
-    "nextAction":  "第一期衝刺：按 backlog 收窄表次序（次序 1–9 已完成，現為 12/30–31 緩衝期）。WU-FI-COLL-626-COLUMN-WIDTH 已完成。下一輪做 WU-FI-UX-SPOT-629：按 FI ui-spec 6.29 抽查收款核銷列表正常、空列表、搜尋無結果、500／網絡錯誤及 en-US 亮暗圖，記錄 P1／P2，P3 列 backlog；第一期 §14 不新增測試，沿用既有 E2E。deferredVerifications 不得單獨挑驗。",
+    "currentWorkUnit":  "WU-FI-UX-SPOT-629",
+    "lastCompletedWorkUnit":  "WU-FI-UX-SPOT-629",
+    "nextAction":  "第一期衝刺：按 backlog 收窄表次序（次序 1–9 已完成，現為 12/30–31 緩衝期）。WU-FI-UX-SPOT-629 已完成。下一輪做 WU-FI-SETL-629-COLUMN-WIDTH：調整 FI 6.29 列表在 1280px 英文亮暗介面的客戶欄與大額幣別排版，保留數字完整、表格內橫向捲動和頁面不水平溢出；按第一期 §14 沿用既有 FI-SETL-UI-101 E2E，不新增測試。deferredVerifications 不得單獨挑驗。",
     "modules":  {
                     "SYS":  "DONE",
                     "MD":  "DONE",
@@ -297,5 +297,5 @@
                      "consecutiveRoundsWithoutIdea":  0
                  },
     "lastSuccessfulPush":  "2026-12-19T10:51:34+08:00",
-    "updatedAt":  "2026-12-19T10:58:15+08:00"
+    "updatedAt":  "2026-12-19T11:02:54+08:00"
 }
