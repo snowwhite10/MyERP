@@ -31,7 +31,9 @@
 | ID | 模組 | 工作單元 | 優先級 | 狀態 | 依賴 | 備註 |
 |---|---|---|---|---|---|---|
 | WU-DOC-P1-CHECK | - | 以最新來源隔離重產 SRS／SDS／需求總表，覆核 DocGen 一致性報告為 0 Error，記錄警告範圍與下一步 | P3 | DONE | WU-DOC-P1-SRS | 2026-12-19T06:27:32+08:00：隔離重產 0 Error／629 Warning；後端 Debug 建置 0 警告／錯誤，DocGen 測試 22/22。Warning：TRACE_GAP 375、MISSING_SUBFUNCTION 237、INTERFACE_WITHOUT_ITEMS 13、PARITY_OPEN 3、SCHEMA_NOT_CHECKED 1；本輪無 SQL 連線，未宣稱 schema 重新驗證。 |
-| WU-DOC-BI-SHARED-INTERFACES | BI | 補 7.3／7.4、7.7／7.8、7.15／7.16 共用報表檢視的介面項目追溯，使 DocGen 不再報這六個 INTERFACE_WITHOUT_ITEMS | P3 | TODO | WU-DOC-P1-CHECK | 2026-12-19T06:27:32+08:00：六個檢視已有共用頁面項目，但只有 7.2／7.6／7.14 項目 ID；下一輪核對 ui-spec 與實際頁面後，為各檢視配置獨立介面項目，避免 SRS 原型出現空頁。 |
+| WU-DOC-BI-SHARED-INTERFACES | BI | 補 7.3／7.4、7.7／7.8、7.15／7.16 共用報表檢視的介面項目追溯，使 DocGen 不再報這六個 INTERFACE_WITHOUT_ITEMS | P3 | DONE | WU-DOC-P1-CHECK | 2026-12-19T08:57:55+08:00：對照三個共用頁面，六個檢視各補 8 項獨立 REQ_IO_A 與對應 REQ_F；隔離 DocGen 0 Error／623 Warning，缺項警告 13→7；後端 Debug 建置 0 警告／錯誤。第一期 §14 未新增測試。 |
+| WU-DOC-PUR-SHARED-INTERFACES | PUR | 核對 PUR 發票檢視／建立／編輯（4.19～4.21）與退貨建立／編輯（4.17～4.18）的既有頁面，補各介面獨立項目與追溯，消除五個 INTERFACE_WITHOUT_ITEMS | P3 | TODO | WU-DOC-BI-SHARED-INTERFACES | 2026-12-19T08:57:55+08:00：DocGen 尚報 PUR 五個空介面；優先消除第一期已交付頁面的 SRS 原型空白。 |
+| WU-DOC-SD-OUTBOUND-INTERFACES | SD | 核對 SD 出貨建立／編輯（2.8／2.9）的既有頁面，補各介面獨立項目與追溯，消除兩個 INTERFACE_WITHOUT_ITEMS | P3 | TODO | WU-DOC-PUR-SHARED-INTERFACES | 2026-12-19T08:57:55+08:00：DocGen 尚報 SD 兩個空介面；在 PUR 五項後處理。 |
 
 ### 原次序表（2026-11-26，已被上表取代，只作記錄）
 

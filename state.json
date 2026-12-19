@@ -4,9 +4,9 @@
     "status":  "IN_PROGRESS",
     "phase":  "P1",
     "currentModule":  "BI",
-    "currentWorkUnit":  "WU-DOC-P1-CHECK",
-    "lastCompletedWorkUnit":  "WU-DOC-P1-CHECK",
-    "nextAction":  "第一期衝刺：按 backlog 收窄表次序（1～9 已完成，現為緩衝期）。下一輪做 WU-DOC-BI-SHARED-INTERFACES：核對 BI ui-spec 7.3／7.4、7.7／7.8、7.15／7.16 與三個共用報表頁，為六個檢視補獨立介面項目 ID 與追溯；隔離 DocGen 確認 0 Error、INTERFACE_WITHOUT_ITEMS 減少六項。按第一期 §14 不新增測試；deferredVerifications 不得單獨挑驗。",
+    "currentWorkUnit":  "WU-DOC-BI-SHARED-INTERFACES",
+    "lastCompletedWorkUnit":  "WU-DOC-BI-SHARED-INTERFACES",
+    "nextAction":  "第一期衝刺：按 backlog 收窄表次序（1～9 已完成，現為緩衝期）。下一輪做 WU-DOC-PUR-SHARED-INTERFACES：核對 PUR ui-spec 4.17～4.21 與既有退貨／發票頁，補五個介面各自的 REQ_IO_A 項目及 REQ_F 追溯；隔離 DocGen 確認 0 Error、INTERFACE_WITHOUT_ITEMS 由 7 降至 2。按第一期 §14 不新增測試；deferredVerifications 不得單獨挑驗。",
     "modules":  {
                     "SYS":  "DONE",
                     "MD":  "DONE",
@@ -296,5 +296,5 @@
                      "consecutiveRoundsWithoutIdea":  0
                  },
     "lastSuccessfulPush":  "2026-12-19T06:28:47+08:00",
-    "updatedAt":  "2026-12-19T06:28:47+08:00"
+    "updatedAt":  "2026-12-19T08:57:55+08:00"
 }
