@@ -10,11 +10,11 @@ import { NzTableModule, NzTableQueryParams } from 'ng-zorro-antd/table';
 import { NzTagModule } from 'ng-zorro-antd/tag';
 import { HasPermissionDirective } from '../../core/auth/has-permission.directive';
 import { CompanyContextService } from '../../core/company/company-context.service';
-import { apiErrorTraceId } from '../../core/http/api-error';
+import { apiErrorTraceId, CONFLICT_RELOADED_ERROR_KEY } from '../../core/http/api-error';
 import { ApiErrorDisplay } from '../../shared/api-error-display';
 import { ErpDialogService } from '../../shared/dialogs/dialog.service';
 import { HasUnsavedChanges } from '../../shared/document-page/unsaved-changes.guard';
-import { isMissingRowError, isStaleRowError } from '../../shared/list-page/stale-row';
+import { isConcurrencyConflict, isMissingRowError, isStaleRowError } from '../../shared/list-page/stale-row';
 import { nextTableState, PAGE_SIZE_OPTIONS, sortOrderOf } from '../../shared/list-page/table-query';
 import { Customer } from '../md/customer.service';
 import {
@@ -316,8 +316,10 @@ export class CreditLimitPage implements HasUnsavedChanges {
         this.saving.set(false);
         if (row && (isStaleRowError(failure) || isNotActive(failure))) {
           // The held version can never succeed again: close, explain above the list and show fresh saved data.
+          // A version conflict is resolved by the re-read below, so its message must not ask the user to reload.
           this.closeDialog();
-          this.actionError.set(this.api.errorKey(failure)); this.actionTraceId.set(apiErrorTraceId(failure));
+          this.actionError.set(isConcurrencyConflict(failure) ? CONFLICT_RELOADED_ERROR_KEY : this.api.errorKey(failure));
+          this.actionTraceId.set(apiErrorTraceId(failure));
           this.load(); return;
         }
         this.saveError.set(this.api.errorKey(failure)); this.saveTraceId.set(apiErrorTraceId(failure));

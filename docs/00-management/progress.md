@@ -1,5 +1,6 @@
 # 進度總覽
 
+- 2026-12-19T20:53:53+08:00 WU-FI-CREDIT-619-STALE-RELOADED 完成（P3，第一期緩衝期）：信用額度編輯 6.19 版本衝突 409 時對話框關閉並已重讀列表，訊息改用共用鍵 `errors.COMMON.CONCURRENCY.CONFLICT_RELOADED`（已重新載入最新資料，請檢查後再試），不再叫用戶重新載入；404 與 422 LIMIT_NOT_ACTIVE 維持原訊息。單元斷言改為新鍵（同等嚴格），E2E「資料已被他人修改」在新字句仍成立。ng build 成功、credit-limit-page.spec 10/10、finance-credit-limit.spec 9/9 加臨時截圖 1/1；重拍 6.19-stale 英文亮暗與 6.17-stale-dark-zh-Hant 並逐張目視，臨時碼撤回、其他重拍圖還原。第一期未新增測試。
 - 2026-12-19T20:49:05+08:00 WU-FI-UX-SPOT-617 完成（P3，第一期緩衝期）：依 FI 6.17～6.19 ui-spec 抽查信用額度列表空列表、搜尋無結果、500、網絡錯誤，及對話框驗證、儲存 409／422／500、編輯與版本衝突英文亮暗畫面。對話框錯誤框原與「Customer」標籤緊貼，同輪比照 6.21 包入 12px grid 容器修正，臨時 E2E 量測亮暗皆 12px。既有 finance-credit-limit.spec 9/9 加臨時截圖流程 2/2（Playwright production 建置成功），臨時碼撤回、其他重拍圖還原；新增 19 張英文圖逐張目視。P1／P2 0；P3 1 列 WU-FI-CREDIT-619-STALE-RELOADED（版本衝突已重讀仍叫用戶重新載入）。第一期未新增測試。
 
 - 2026-12-19T20:42:37+08:00 WU-FI-GL-621-DIALOG-ALERT-GAP 完成（P3，第一期緩衝期）：會計期間對話框 6.21 內容包入 12px grid 容器，儲存 500 錯誤框與下方「A new period is always Open…」說明不再緊貼。臨時 E2E 量測亮暗間距皆 12px，重拍 6.21-save-500 英文亮暗圖目視通過，臨時碼撤回；既有 finance-gl-period.spec 9/9（Playwright production 建置成功），其他重拍圖還原。ui-spec 6.21、ux-spot-checks 已更新；第一期未新增測試。新增 P3 WU-FI-UX-SPOT-617（信用額度 6.17～6.19 抽查）。

@@ -4,9 +4,9 @@
     "status":  "IN_PROGRESS",
     "phase":  "P1",
     "currentModule":  "FI",
-    "currentWorkUnit":  "WU-FI-UX-SPOT-617",
-    "lastCompletedWorkUnit":  "WU-FI-UX-SPOT-617",
-    "nextAction":  "第一期衝刺：按 backlog 收窄表次序（次序 1–9、緩衝文件覆核、WU-P0-015／016 smoke 均已完成；表中無待做項）。緩衝期下一項：WU-FI-CREDIT-619-STALE-RELOADED（credit-limit-page.ts save() 的編輯 stale 分支：isStaleRowError 時改用共用鍵 errors.COMMON.CONCURRENCY.CONFLICT_RELOADED，422 LIMIT_NOT_ACTIVE 維持原訊息；確認 FI-CREDIT-007/009 斷言「資料已被他人修改」在新字句下仍成立，不放寬斷言；ng build、相關單元測試、finance-credit-limit.spec；以臨時碼重拍 6.19-stale-{light,dark}-en.png 後撤回、其他重拍圖還原）。第一期 §14 暫停新增測試；deferredVerifications 不單獨挑驗。",
+    "currentWorkUnit":  "WU-FI-CREDIT-619-STALE-RELOADED",
+    "lastCompletedWorkUnit":  "WU-FI-CREDIT-619-STALE-RELOADED",
+    "nextAction":  "第一期衝刺：按 backlog 收窄表次序（次序 1–9、緩衝文件覆核、WU-P0-015／016 smoke 均已完成；表中無待做項）。緩衝期下一項：WU-FI-UX-SPOT-623（依 ui-spec 6.23～6.25 抽查銷售發票／採購發票／銷售收款科目對照頁的正常、未設定警告、驗證拒絕、409、500、儲存成功英文亮暗畫面；以既有 E2E spec 加臨時截圖流程，修 P1／P2，P3 記 backlog；臨時碼撤回、其他重拍圖還原，結果記入 ux-spot-checks.md）。第一期 §14 暫停新增測試；deferredVerifications 不單獨挑驗。",
     "modules":  {
                     "SYS":  "DONE",
                     "MD":  "DONE",
@@ -304,5 +304,5 @@
                      "consecutiveRoundsWithoutIdea":  0
                  },
     "lastSuccessfulPush":  "2026-12-19T20:50:12+08:00",
-    "updatedAt":  "2026-12-19T20:50:12+08:00"
+    "updatedAt":  "2026-12-19T20:54:45+08:00"
 }

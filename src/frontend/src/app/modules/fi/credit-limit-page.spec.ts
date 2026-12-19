@@ -144,7 +144,7 @@ describe('FI-CREDIT-019 credit limit page', () => {
     http.expectOne(`${API}/11`).flush('{"errorCode":"COMMON.CONCURRENCY.CONFLICT"}', { status: 409, statusText: 'Conflict' });
     // A held stale version can never succeed: the dialog closes and the reason stays above the re-read list.
     expect(view.dialogOpen()).toBe(false);
-    expect(view.actionError()).toBe('errors.COMMON.CONCURRENCY.CONFLICT');
+    expect(view.actionError()).toBe('errors.COMMON.CONCURRENCY.CONFLICT_RELOADED');
     http.expectOne(r => r.url === API && r.method === 'GET').flush(page(active.replace('"version":2', '"version":3')));
     expect(view.rows()[0].version).toBe(3);
     expect(view.notice()).toBeNull();
