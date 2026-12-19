@@ -4,9 +4,9 @@
     "status":  "IN_PROGRESS",
     "phase":  "P1",
     "currentModule":  "DOC",
-    "currentWorkUnit":  "WU-DOC-P1-TRACE-BI",
+    "currentWorkUnit":  "WU-DOC-P1-FI-BOUNDARY-A",
     "lastCompletedWorkUnit":  "WU-DOC-P1-TRACE-BI",
-    "nextAction":  "第一期衝刺：按 backlog 收窄表次序（1～9 已完成，現為緩衝期）。下一輪做 WU-DOC-P1-FI-BOUNDARY-A：按最新隔離 DocGen 報告（0 Error／554 Warning）核實 FI 6.1～6.10 的 TRACE_GAP 與 MISSING_SUBFUNCTION，按交付狀態分開，補可證的子功能名稱與追溯；一輪不足先做 6.1～6.5 並提交。前幾輪經驗：缺口多為 test-plan 非標準表頭（DocGen 只認 Test Case ID＋Related REQ_F）及 data-structure 表頭非 Related REQ_F；轉表頭時需求欄只留合法 REQ_F（範圍展開、BR／ADR 移到情境欄），先查測試 ID 是否在其他表重複，否則產生 DUPLICATE_ID Error；只轉已執行的切片表，全 TODO 的設計表不轉。FI-RPT-*／FI-RPT-AP-* 表若轉換可同時為 BI REQ_F4117.5.2／5.3／5.6／5.7 補負責模組測試追溯（見 BI/trace-gap-audit.md）。未交付不標完成。deferredVerifications 不得單獨挑驗。",
+    "nextAction":  "第一期衝刺：按 backlog 收窄表次序（1～9 已完成，現為緩衝期）。下一輪續做 WU-DOC-P1-FI-BOUNDARY-A 第二部分：6.6～6.10 餘 23 條 TRACE_GAP（子功能名稱已全部補齊）。按 FI/trace-gap-audit.md「下一輪」：6.6 的 006a3 表內 FI-AP-SETTLE-DRAFT-007 重複、006b3 FI-AP-LIST-004 重複，先查實際測試名稱再決定，不得直接改 ID；6.3～6.6 介面核對 6.15／6.16；6.7～6.10 轉換 000d／001／002／003／004 系列已執行表（用 logs/tmp/fib/convert.js 的規則：範圍展開、BR／ADR 移情境欄、REQ_IO 按 ui-spec 換算、表內或跨表重複 ID 不轉），介面 6.23（8.4）、6.24（9.4）補 DocGen 介面表與項目，8.5／8.6／9.5／9.6 缺資料表按程式核實。完成後 BOUNDARY-A 標 DONE，再做 WU-DOC-P1-FI-BOUNDARY-B。未交付不標完成。deferredVerifications 不得單獨挑驗。",
     "modules":  {
                     "SYS":  "DONE",
                     "MD":  "DONE",
@@ -296,5 +296,5 @@
                      "consecutiveRoundsWithoutIdea":  0
                  },
     "lastSuccessfulPush":  "2026-12-19T10:08:28+08:00",
-    "updatedAt":  "2026-12-19T10:08:28+08:00"
+    "updatedAt":  "2026-12-19T10:16:22+08:00"
 }

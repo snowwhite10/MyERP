@@ -1,5 +1,32 @@
 # FI Finance requirements
 
+## SRS sub-function index
+
+6.1–6.6 use BlueWhale Accounting sub-function names (reference-notes 5). 6.7–6.20 are MyERP FI additions; each name restates the scope of the design section that first defined that REQ_F group (WU-FI-000d–015d, WU-BI-001d). Added 2026-12-19T10:13:32+08:00 by WU-DOC-P1-FI-BOUNDARY-A; no requirement wording or version changed.
+
+| Sub-function No. | Sub-function |
+|---|---|
+| 6.1 | Sales Collection |
+| 6.2 | Other Collection |
+| 6.3 | Purchase Payment |
+| 6.4 | Other Payment |
+| 6.5 | Collection Write-off |
+| 6.6 | Payment Write-off |
+| 6.7 | Customer Credit Limit |
+| 6.8 | Sales Receivable Posting |
+| 6.9 | Purchase Payable Posting |
+| 6.10 | General Ledger Posting |
+| 6.11 | Customer and Supplier Statement Source |
+| 6.12 | Cash and Bank Book |
+| 6.13 | External Bank Reconciliation |
+| 6.14 | Fixed Asset Acquisition |
+| 6.15 | Fixed Asset Depreciation |
+| 6.16 | Fixed Asset Disposal |
+| 6.17 | Tax Source and Filing |
+| 6.18 | Foreign-Currency Exposure and Exchange Differences |
+| 6.19 | Financial Report Sources |
+| 6.20 | Month and Year Close |
+
 Change record (2026-12-19T02:42:16+08:00, WU-FI-SETTLE-PICKER-LABEL): REQ_F4116.5.9/.5.11 and REQ_F4116.6.1/.6.2 v1.0 → v1.1 specify company-scoped SD/PUR invoice number labels in settlement pickers, saved lines and refusal messages, with an internal FI ID fallback. Labels do not change posting identity or balances.
 
 Change record (2026-12-18T18:15:09+08:00, WU-BI-001a17): REQ_F4116.19.3 v1.1 → v1.2 replaces the pending durable-manifest note with saved-set continuation and export (ADR-274).

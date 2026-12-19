@@ -109,6 +109,19 @@ Route `/gl/sales-collection-account-map` (menu Finance → Collection accounts, 
 | Feedback / errors | As 6.23 with `FI.COLLECTION_MAP.VERSION_CONFLICT` (409 re-read) and `FI.COLLECTION_MAP.ACCOUNT_INVALID` (422 reason per field, including `FI.COLLECTION_MAP.SAME_ACCOUNT`); 5xx trace ID; network message and Retry. |
 | Company switch | Re-reads the new company's map; input, feedback and late save results are dropped. |
 
+SRS interface and items (WU-DOC-P1-FI-BOUNDARY-A, 2026-12-19T10:13:32+08:00): restates the delivered behaviour above as DocGen rows; no screen or API changed. Tests FI-COLL-MAP-UI-001～FI-COLL-MAP-REAL-005.
+
+| Interface No. | Interface | Related REQ_F |
+|---|---|---|
+| 6.25 | Sales Collection Account Map Interface | REQ_F4116.1.7, REQ_F4116.1.8, REQ_F4116.1.10 |
+
+| Requirement ID | Item | Description | Purpose | Format | Valid Range | Related I/O | Author | Related REQ_F |
+|---|---|---|---|---|---|---|---|---|
+| REQ_IO_A6.25.1 | Saved Accounts (Label) | Unapplied cash and receivable control code, MD name or "not found in master data", inactive / child-account tags, posting-side hint, version and last change; unconfigured and unusable warnings; a receivable code that differs from Sales invoice accounts is a yellow warning naming both codes. | Show which accounts collections post to. | Read-only | GL.COLLECTION_MAP.VIEW | REQ_IO_A6.25.2 | Developer | REQ_F4116.1.7, REQ_F4116.1.8, REQ_F4116.1.10 |
+| REQ_IO_A6.25.2 | Unapplied Cash Account (Input) | Required account code, trimmed, ≤ 30. | Credit side of a posted collection receipt. | Text max 30 | MD postable account | REQ_IO_A6.25.4 | Developer | REQ_F4116.1.7, REQ_F4116.1.10 |
+| REQ_IO_A6.25.3 | Receivable Control Account (Input) | Required account code, trimmed, ≤ 30, must differ from the unapplied cash account (trimmed, case-insensitive; refused on screen without a request and by the server). | Credit side of a collection write-off. | Text max 30 | MD postable account | REQ_IO_A6.25.4 | Developer | REQ_F4116.1.7, REQ_F4116.1.10 |
+| REQ_IO_A6.25.4 | Save / Undo Changes (Button) | Version 0 creates, otherwise the saved version; changed=false is a warning; 409 re-reads; 422 reasons per field; 5xx trace ID; network message and Retry. Undo is disabled with "Nothing to undo". | Maintain the map honestly. | Button | GL.COLLECTION_MAP.EDIT | REQ_IO_A6.25.2–3 | Developer | REQ_F4116.1.8, REQ_F4116.1.10 |
+
 Screenshots: `tests/qa/FI/screenshots/6.25-*` (normal in three languages and both themes; unconfigured, validation (same account), created, unusable, account-invalid, receivable-differs, server error, network error, view-only and view-only-unconfigured in light zh-Hant; unchanged, account-invalid and stale in dark zh-Hant; receivable-differs dark en; `6.25-real-*` against the real API).
 
 ## Sales Collection View / Create / Edit Interfaces (6.26–6.28, WU-FI-005c1)
@@ -148,7 +161,7 @@ Route `/ar/collection-settlements`. Menu: Finance → Collection settlements. Pe
 
 | Interface No. | Interface | Related REQ_F |
 |---|---|---|
-| 6.29 | Collection Settlement View Interface | REQ_F4116.5.4, REQ_F4116.5.5, REQ_F4116.5.6, REQ_F4116.5.7, REQ_F4116.5.8, REQ_F4116.5.10 |
+| 6.29 | Collection Settlement View Interface | REQ_F4116.5.1, REQ_F4116.5.4, REQ_F4116.5.5, REQ_F4116.5.6, REQ_F4116.5.7, REQ_F4116.5.8, REQ_F4116.5.10 |
 
 | Requirement ID | Item | Description | Purpose | Format | Valid Range | Related I/O | Author | Related REQ_F |
 |---|---|---|---|---|---|---|---|---|
@@ -157,7 +170,7 @@ Route `/ar/collection-settlements`. Menu: Finance → Collection settlements. Pe
 | REQ_IO_A6.29.3 | From / To (Date Picker) | Inclusive settlement-date range. A reversed range is refused on screen without a request. | Limit the period. | yyyy-MM-dd | From not after To | REQ_IO_A6.29.4 | Developer | REQ_F4116.5.10 |
 | REQ_IO_A6.29.4 | Settlement List (Table) | Server-paged number, date, customer, collection number (`#id` when missing), line count, exact amount applied with base currency, status tag and state actions. Sortable by number, date (newest first by default) and amount. Numbers and amounts never break mid-number. Empty, search-empty and load-failed each show their own text. | Review and act on settlements. | Table, 10/20/50/100 rows | Current company, live rows | REQ_IO_A6.29.5 | Developer | REQ_F4116.5.10 |
 | REQ_IO_A6.29.5 | Row Actions (Button) | Draft: Submit, Delete. Pending: Withdraw. Rejected: Delete. Posted: none. Delete asks for confirmation first. The result notice names the document. A submit that posts at once states the amount applied, the receivable count and the collection's unapplied cash left. A submit that leaves it Pending shows an info notice; the next list or detail read that finds it decided replaces that notice: Posted names the journal, the amount applied and the collection's unapplied cash left; Rejected is a warning; withdrawn says it is a draft again (ADR-279). A refused submit lists "Line n (receivable #id): reason" for every bad line under the error banner. | Move a settlement through approval. | Button | State and permission | REQ_IO_A6.29.6 | Developer | REQ_F4116.5.10 |
-| REQ_IO_A6.29.6 | Settlement Detail (Panel) | Customer, date, collection number, the collection's unapplied cash now (or "Collection not posted"), amount applied, remark, last change, a state hint, and the GL journal once Posted, an allocation-lines table (line, receivable shown by its sales invoice number — `#id` only when SD has no number —, amount applied, open now) with a note that the open amount is re-checked at posting. | Read one settlement. | Panel | — | — | Developer | REQ_F4116.5.4 |
+| REQ_IO_A6.29.6 | Settlement Detail (Panel) | Customer, date, collection number, the collection's unapplied cash now (or "Collection not posted"), amount applied, remark, last change, a state hint, and the GL journal once Posted, an allocation-lines table (line, receivable shown by its sales invoice number — `#id` only when SD has no number —, amount applied, open now) with a note that the open amount is re-checked at posting. | Read one settlement. | Panel | — | — | Developer | REQ_F4116.5.1, REQ_F4116.5.4 |
 
 Errors: 409 `COMMON.CONCURRENCY.CONFLICT` → banner, and the list is re-read. 422 `FI.COLLECTION.SETTLEMENT_INVALID_STATUS` → banner, and the current status is shown. 422 `FI.COLLECTION_WRITEOFF.*` → banner, plus line reasons when `lineErrors` is present; the row stays Draft. 404 `FI.COLLECTION.SETTLEMENT_NOT_FOUND` on detail → banner and list re-read. 5xx → trace ID, and the table says the list could not be loaded. Network → message; Search retries. A company switch reloads the list and closes the detail.
 
@@ -330,7 +343,7 @@ Route `/ap/purchase-payments` (menu Finance → Purchase payments, `AP.PAYMENT.V
 
 | Interface No. | Interface | Related REQ_F |
 |---|---|---|
-| 6.34 | Purchase Payment Account Map Interface | REQ_F4116.3.8 |
+| 6.34 | Purchase Payment Account Map Interface | REQ_F4116.3.7, REQ_F4116.3.8 |
 
 Route `/gl/purchase-payment-account-map` (menu Finance → Payment accounts, `GL.PAYMENT_MAP.VIEW`; the form needs `GL.PAYMENT_MAP.EDIT`). Same layout and behaviour as 6.25 (singleton per company, ADR-254) with the unapplied payment clearing account and the payable control account. An AP code that differs from Purchase invoice accounts is a yellow warning naming both codes (`FI.PAYMENT_MAP.PAYABLE_DIFFERS_FROM_PURCHASE_MAP`). Errors: `FI.PAYMENT_MAP.VERSION_CONFLICT` (409, re-read), `FI.PAYMENT_MAP.ACCOUNT_INVALID` (422 reason per field, including `FI.PAYMENT_MAP.SAME_ACCOUNT`). Screenshots: `tests/qa/FI/screenshots/6.34-*`.
 

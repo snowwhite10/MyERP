@@ -97,8 +97,8 @@ WU-FI-002c2 adds no table or migration. Interface 6.31 reads existing `ar_sales_
 
 | Requirement ID | Version | Table Name | Description | Author | Related REQ_F |
 |---|---|---|---|---|---|
-| REQ_DS43.200 | 1.0 | ar_collection_settlement_doc | This table stores FI collection settlement (write-off) documents. Each row holds the number, the customer taken from the posted receipt, the business date, the base currency, the receipt document ID, the total (sum of lines), a remark and the workflow status from Draft to Posted. Delete is soft, and the posted settlement names this row as its source. | Developer | REQ_F4116.5.1, REQ_F4116.5.2, REQ_F4116.5.3, REQ_F4116.5.6 |
-| REQ_DS43.201 | 1.0 | ar_collection_settlement_doc_line | This table stores the allocation lines of a settlement document: line number in receivable ID order, the posted receivable and the positive base amount. An edit replaces the lines as a whole. | Developer | REQ_F4116.5.2, REQ_F4116.5.3 |
+| REQ_DS43.200 | 1.0 | ar_collection_settlement_doc | This table stores FI collection settlement (write-off) documents. Each row holds the number, the customer taken from the posted receipt, the business date, the base currency, the receipt document ID, the total (sum of lines), a remark and the workflow status from Draft to Posted. Delete is soft, and the posted settlement names this row as its source. | Developer | REQ_F4116.5.1, REQ_F4116.5.2, REQ_F4116.5.3, REQ_F4116.5.6, REQ_F4116.5.4, REQ_F4116.5.5, REQ_F4116.5.7, REQ_F4116.5.8, REQ_F4116.5.10, REQ_F4116.5.11 |
+| REQ_DS43.201 | 1.0 | ar_collection_settlement_doc_line | This table stores the allocation lines of a settlement document: line number in receivable ID order, the posted receivable and the positive base amount. An edit replaces the lines as a whole. | Developer | REQ_F4116.5.2, REQ_F4116.5.3, REQ_F4116.5.8, REQ_F4116.5.11 |
 
 ```mermaid
 erDiagram
@@ -148,7 +148,7 @@ Migration `Finance_CollectionSettlementDocument` is reversible: Down drops both 
 
 | Requirement ID | Version | Table Name | Description | Author | Related REQ_F |
 |---|---|---|---|---|---|
-| REQ_DS43.199 | 1.0 | ar_collection_receipt_doc | This table stores FI sales collection receipt documents: their number, customer, business date, base-currency amount, fund account, bank reference, remark and workflow status from Draft to Posted. Delete is soft, and the posted receipt names this row as its source. | Developer | REQ_F4116.1.1, REQ_F4116.1.2, REQ_F4116.1.3 |
+| REQ_DS43.199 | 1.0 | ar_collection_receipt_doc | This table stores FI sales collection receipt documents: their number, customer, business date, base-currency amount, fund account, bank reference, remark and workflow status from Draft to Posted. Delete is soft, and the posted receipt names this row as its source. | Developer | REQ_F4116.1.1, REQ_F4116.1.2, REQ_F4116.1.3, REQ_F4116.1.4, REQ_F4116.1.5, REQ_F4116.1.6, REQ_F4116.1.11, REQ_F4116.1.12, REQ_F4116.1.13 |
 
 ```mermaid
 erDiagram
@@ -186,7 +186,7 @@ Migration `Finance_CollectionReceiptDocument` is reversible: Down drops the tabl
 
 | Requirement ID | Version | Table Name | Description | Author | Related REQ_F |
 |---|---|---|---|---|---|
-| REQ_DS43.198 | 1.0 | gl_sales_collection_account_map | This table stores each company's unapplied-cash clearing and AR control account codes used to post sales collections and collection write-offs, with the row version as the mapping version. | Developer | REQ_F4116.1.4, REQ_F4116.1.7, REQ_F4116.5.4 |
+| REQ_DS43.198 | 1.0 | gl_sales_collection_account_map | This table stores each company's unapplied-cash clearing and AR control account codes used to post sales collections and collection write-offs, with the row version as the mapping version. | Developer | REQ_F4116.1.4, REQ_F4116.1.7, REQ_F4116.5.4, REQ_F4116.1.8, REQ_F4116.1.10 |
 
 ```mermaid
 erDiagram
@@ -212,7 +212,7 @@ Migration `20261114071701_Finance_SalesCollectionAccountMap` is reversible (Down
 
 | Requirement ID | Version | Table Name | Description | Author | Related REQ_F |
 |---|---|---|---|---|---|
-| REQ_DS43.195 | 1.0 | ar_collection_receipt | This table stores each posted sales collection receipt with its source version, fingerprint, GL journal, bank account and reference, base amount and remaining unapplied amount. | Developer | REQ_F4116.1.1, REQ_F4116.1.2, REQ_F4116.1.4 |
+| REQ_DS43.195 | 1.0 | ar_collection_receipt | This table stores each posted sales collection receipt with its source version, fingerprint, GL journal, bank account and reference, base amount and remaining unapplied amount. | Developer | REQ_F4116.1.1, REQ_F4116.1.2, REQ_F4116.1.4, REQ_F4116.1.9, REQ_F4116.1.11 |
 | REQ_DS43.196 | 1.0 | ar_collection_settlement | This table stores each posted collection write-off that applies one posted receipt to invoice receivables, with its source version, fingerprint, GL journal and total base amount. | Developer | REQ_F4116.5.1, REQ_F4116.5.4 |
 | REQ_DS43.197 | 1.0 | ar_collection_allocation | This table stores each posted allocation of a collection settlement to one posted invoice receivable with its base amount. | Developer | REQ_F4116.5.1, REQ_F4116.5.2, REQ_F4116.5.4 |
 
@@ -496,7 +496,7 @@ Migration `20261104011440_Finance_CreditFoundation` (module project `MyERP.Modul
 |---|---|---|---|---|---|
 | REQ_DS43.176 | 1.0 | ar_credit_key | This table stores the permanent per-company customer credit lock key. | Developer | REQ_F4116.7.3 |
 | REQ_DS43.177 | 1.0 | ar_credit_limit | This table stores dated customer credit limits in the company base currency, including deactivated history. | Developer | REQ_F4116.7.1, REQ_F4116.7.2 |
-| REQ_DS43.178 | 1.0 | ar_posted_receivable | This table stores posted receivable sources and their open base-currency balance for credit exposure. | Developer | REQ_F4116.7.2 |
+| REQ_DS43.178 | 1.0 | ar_posted_receivable | This table stores posted receivable sources and their open base-currency balance for credit exposure. | Developer | REQ_F4116.7.2, REQ_F4116.5.9 |
 
 ```mermaid
 erDiagram
@@ -638,10 +638,10 @@ FI-owned payment and settlement hold permanent company/type/source ID, saved ver
 | REQ_DS43.214 | 1.0 | ap_payment_source | This table stores permanent posted purchase payments, their source version and fingerprint, GL journal, bank reference, original base amount and remaining unapplied amount. | Developer | REQ_F4116.3.1, REQ_F4116.3.4 |
 | REQ_DS43.215 | 1.0 | ap_payment_settlement | This table stores each permanent posted payment write-off source, payment link, saved version and fingerprint, GL journal and total base allocation. | Developer | REQ_F4116.6.1, REQ_F4116.6.4 |
 | REQ_DS43.216 | 1.0 | ap_payment_allocation | This table stores each immutable payment write-off allocation to one posted FI payable with its base amount. | Developer | REQ_F4116.6.1, REQ_F4116.6.2, REQ_F4116.6.4 |
-| REQ_DS43.217 | 1.0 | ap_purchase_payment_doc | This table stores a purchase payment Draft and workflow state, saved supplier, date, base-currency amount, fund account, bank reference and audit/version; only Draft or Rejected rows may be soft deleted. | Developer | REQ_F4116.3.1, REQ_F4116.3.2, REQ_F4116.3.3, REQ_F4116.3.6 |
-| REQ_DS43.239 | 1.0 | ap_payment_settlement_doc | This table stores a purchase payment write-off Draft and workflow state: permanent company number, Posted payment document ID, supplier derived from that payment, date, base currency, line total and audit/version; only Draft or Rejected rows may be soft deleted. | Developer | REQ_F4116.6.2, REQ_F4116.6.3, REQ_F4116.6.6 |
+| REQ_DS43.217 | 1.0 | ap_purchase_payment_doc | This table stores a purchase payment Draft and workflow state, saved supplier, date, base-currency amount, fund account, bank reference and audit/version; only Draft or Rejected rows may be soft deleted. | Developer | REQ_F4116.3.1, REQ_F4116.3.2, REQ_F4116.3.3, REQ_F4116.3.6, REQ_F4116.3.4, REQ_F4116.3.5 |
+| REQ_DS43.239 | 1.0 | ap_payment_settlement_doc | This table stores a purchase payment write-off Draft and workflow state: permanent company number, Posted payment document ID, supplier derived from that payment, date, base currency, line total and audit/version; only Draft or Rejected rows may be soft deleted. | Developer | REQ_F4116.6.2, REQ_F4116.6.3, REQ_F4116.6.6, REQ_F4116.6.4, REQ_F4116.6.5 |
 | REQ_DS43.240 | 1.0 | ap_payment_settlement_doc_line | This table stores each Draft write-off allocation line: line number in ascending payable ID order, one Posted FI payable per document and its positive base amount. | Developer | REQ_F4116.6.2, REQ_F4116.6.3 |
-| REQ_DS43.241 | 1.0 | gl_purchase_payment_account_map | This table stores each company's unapplied-payment clearing and AP control account codes used to post purchase payments and payment write-offs, with the row version as the mapping version. | Developer | REQ_F4116.3.4, REQ_F4116.3.7, REQ_F4116.6.4 |
+| REQ_DS43.241 | 1.0 | gl_purchase_payment_account_map | This table stores each company's unapplied-payment clearing and AP control account codes used to post purchase payments and payment write-offs, with the row version as the mapping version. | Developer | REQ_F4116.3.4, REQ_F4116.3.7, REQ_F4116.6.4, REQ_F4116.3.8 |
 
 ```mermaid
 erDiagram
@@ -675,7 +675,7 @@ WU-FI-007a1 Draft schema (2026-11-27T18:46:51+08:00, real SQL deferred):
 
 | Requirement ID | Version | Table Name | Description | Author | Related REQ_F |
 |---|---|---|---|---|---|
-| REQ_DS43.218 | 1.0 | ar_other_collection_doc | This table stores an other collection Draft and workflow state, payer description, income category, fund account, bank reference, business date, base-currency amount, custom fields and audit/version; only Draft or Rejected rows may be soft deleted. | Developer | REQ_F4116.2.1, REQ_F4116.2.2, REQ_F4116.2.3, REQ_F4116.2.6 |
+| REQ_DS43.218 | 1.0 | ar_other_collection_doc | This table stores an other collection Draft and workflow state, payer description, income category, fund account, bank reference, business date, base-currency amount, custom fields and audit/version; only Draft or Rejected rows may be soft deleted. | Developer | REQ_F4116.2.1, REQ_F4116.2.2, REQ_F4116.2.3, REQ_F4116.2.6, REQ_F4116.2.4, REQ_F4116.2.5 |
 
 ```mermaid
 erDiagram
@@ -690,7 +690,7 @@ erDiagram
 | Requirement ID | Version | Table Name | Description | Author | Related REQ_F |
 |---|---|---|---|---|---|
 | REQ_DS43.242 | 1.1 | ar_other_collection_source | This table stores the permanent Posted source of an other collection: source key, version and fingerprint, GL journal, business date, income category ID and saved label, mapped income account and mapping version snapshot, bank/deposit reference, base currency and amount. Earlier rows without a saved label remain nullable and fail a complete detail report read. | Developer | REQ_F4116.2.1, REQ_F4116.2.4, REQ_F4116.2.6, REQ_F4116.19.3 |
-| REQ_DS43.243 | 1.0 | gl_other_collection_account_map | This table stores each company's FI mapping from an MD income category to the MD income account credited by other collections; the row version is the mapping version. | Developer | REQ_F4116.2.4 |
+| REQ_DS43.243 | 1.0 | gl_other_collection_account_map | This table stores each company's FI mapping from an MD income category to the MD income account credited by other collections; the row version is the mapping version. | Developer | REQ_F4116.2.4, REQ_F4116.2.7 |
 
 ```mermaid
 erDiagram
@@ -727,7 +727,7 @@ WU-FI-008a1 Draft schema (2026-11-27T18:59:33+08:00, real SQL 9/9):
 
 | Requirement ID | Version | Table Name | Description | Author | Related REQ_F |
 |---|---|---|---|---|---|
-| REQ_DS43.219 | 1.0 | ap_other_payment_doc | This table stores an other payment Draft and workflow state, payee description, expense category, fund account, withdrawal bank reference, business date, base-currency amount, custom fields and audit/version; only Draft or Rejected rows may be soft deleted. | Developer | REQ_F4116.4.1, REQ_F4116.4.2, REQ_F4116.4.3, REQ_F4116.4.6 |
+| REQ_DS43.219 | 1.0 | ap_other_payment_doc | This table stores an other payment Draft and workflow state, payee description, expense category, fund account, withdrawal bank reference, business date, base-currency amount, custom fields and audit/version; only Draft or Rejected rows may be soft deleted. | Developer | REQ_F4116.4.1, REQ_F4116.4.2, REQ_F4116.4.3, REQ_F4116.4.6, REQ_F4116.4.4, REQ_F4116.4.5 |
 
 ```mermaid
 erDiagram
@@ -741,7 +741,7 @@ erDiagram
 | Requirement ID | Version | Table Name | Description | Author | Related REQ_F |
 |---|---|---|---|---|---|
 | REQ_DS43.220 | 1.1 | ap_other_payment_source | This table stores the permanent Posted source of an other payment: source key, version and fingerprint, GL journal, business date, expense category ID and saved label, mapped expense account and mapping version snapshot, bank/withdrawal reference, base currency and amount. Earlier rows without a saved label remain nullable and fail a complete detail report read. | Developer | REQ_F4116.4.1, REQ_F4116.4.4, REQ_F4116.4.6, REQ_F4116.19.3 |
-| REQ_DS43.221 | 1.0 | gl_other_payment_account_map | This table stores each company's FI mapping from an MD expense category to the MD expense account debited by other payments; the row version is the mapping version. | Developer | REQ_F4116.4.4 |
+| REQ_DS43.221 | 1.0 | gl_other_payment_account_map | This table stores each company's FI mapping from an MD expense category to the MD expense account debited by other payments; the row version is the mapping version. | Developer | REQ_F4116.4.4, REQ_F4116.4.7 |
 
 ```mermaid
 erDiagram
