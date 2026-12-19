@@ -3,10 +3,10 @@
     "project":  "MyERP",
     "status":  "IN_PROGRESS",
     "phase":  "P1",
-    "currentModule":  "SD",
-    "currentWorkUnit":  "WU-SD-006c4b",
-    "lastCompletedWorkUnit":  "WU-SD-006c4b",
-    "nextAction":  "第一期衝刺：按 backlog 收窄表次序（次序 1–9 已完成，現為 12/30–31 緩衝期）。WU-SD-006c4b 已完成（2.4 信用覆核記錄）。下一輪按緩衝期規則選第一期模組（SYS、MD、INV、PUR、SD、FI、BI）中下一個可在一輪內完成、不改既有行為的 P3 小修；WU-MD-026 需新介面設計且備註要求等使用方，暫不挑；-T 結尾補測試項目屬第二期，不挑。若無合適項目，做第一期 UX 抽查（myerp-ux-review，只截 en-US 亮暗）找 P1／P2。deferredVerifications 不得單獨挑驗。",
+    "currentModule":  "FI",
+    "currentWorkUnit":  "WU-FI-UX-SPOT-626",
+    "lastCompletedWorkUnit":  "WU-FI-UX-SPOT-626",
+    "nextAction":  "第一期衝刺：按 backlog 收窄表次序（次序 1–9 已完成，現為 12/30–31 緩衝期）。WU-FI-UX-SPOT-626 已完成。下一輪做 WU-FI-COLL-626-COLUMN-WIDTH：調整 6.26 收款列表中文客戶／資金帳戶欄，減少三行折字；保留銀行參考號與金額欄可讀、頁面無水平溢出。按第一期 §14 不新增測試；用既有 FI-COLL-UI-101 E2E 驗證及 en-US 亮暗截圖抽查。deferredVerifications 不得單獨挑驗。",
     "modules":  {
                     "SYS":  "DONE",
                     "MD":  "DONE",
@@ -297,5 +297,5 @@
                      "consecutiveRoundsWithoutIdea":  0
                  },
     "lastSuccessfulPush":  "2026-12-19T10:44:34+08:00",
-    "updatedAt":  "2026-12-19T10:44:34+08:00"
+    "updatedAt":  "2026-12-19T10:50:35+08:00"
 }

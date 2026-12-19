@@ -1,5 +1,7 @@
 # 進度總覽
 
+- 2026-12-19T10:50:35+08:00 WU-FI-UX-SPOT-626 完成（P3，第一期緩衝期）：依 FI 6.26 ui-spec 抽查銷售收款列表的正常、空列表、搜尋無結果、500 與網絡錯誤；既有 FI-COLL-UI-101／106 E2E 2/2，重拍 11 張亮暗／三語代表截圖並逐張目視，重拍造成的圖片差異已還原。P1／P2 0；1280px 中文客戶與資金帳戶名稱窄欄拆成三行，記 P3 `WU-FI-COLL-626-COLUMN-WIDTH`。後端 Debug 建置 0 警告／錯誤，前端 production 建置與 E2E webServer 成功；只改管理文件及狀態，未改產品碼或測試。詳見 ux-spot-checks.md。下一輪做欄寬小修。
+
 - 2026-12-19T10:44:00+08:00 WU-SD-006c4b 完成（P3，第一期緩衝期）：訂單明細 2.4 新增「信用覆核記錄」區塊（REQ_IO_A2.4.16），離開送審結果後仍可追溯每筆已保存覆核的階段（送審／最終審批）、審批輪次、決定時的訂單版本、超額與幣別、覆核人、時間與理由；不顯示 FI 額度與應收。後端 `GET /api/v1/sal/orders/{id}` 加 `creditOverrides`（同單 company／資料範圍後讀 sal_credit_override，新到舊）；覆核人帳號取自 SYS 審批歷史，共用 `IApprovalHistoryReader` 加可選 `submittedBy`／`submittedByName`／`actedByName`，SD 不讀 SYS 用戶表；審批歷史步驟一併顯示處理帳號。後端 Debug 0 警告／錯誤、ng build 成功、定向前端單元 91/91、既有 SD 訂單檢視與審批覆核 E2E 11/11；en 亮暗截圖目視無 P1／P2（臨時 spec 已撤回）。未新增測試（補測試列 WU-SD-006c4b-T）。
 
 - 2026-12-19T10:34:57+08:00 WU-DOC-P1-SRS-REFRESH 完成（P3，第一期緩衝期）：記憶體守衛 PASS（7.9 GiB），正式 myerp 無 Pending migration；以最新來源帶 DB 連線重產正式 docs/99-output（SRS、SDS、需求總表、一致性報告、原型，新增介面 6.23～6.25 原型），DocGen 0 Error／374 Warning，SCHEMA_NOT_CHECKED 消除（SRS 4.3 與實際資料庫一致）。剩餘 Warning：TRACE_GAP 249＝第一期 127（SYS 35、MD 8、INV 16、BI 19、FI 49；以腳本逐條核對 ID，全部在各模組 trace-gap-audit.md 寫有理由，含範圍寫法）＋第二期八模組（CO、CRM、HR、PM、PP、PS、QM、SCM）122；MISSING_SUBFUNCTION 122 全屬第二期八模組；PARITY_OPEN 3 為對照表未完成項（功能 34／222、介面 21／150、資料表 56／88）。後端 Debug 建置 0 警告／錯誤。只改產出與文件，不改程式。
