@@ -70,14 +70,14 @@ const TAG_STATUS: Record<CollectionSettlementStatus, DocumentStatus> = {
           </ul>
         }
       }
-      <nz-table #table [nzData]="rows()" [nzLoading]="loading()" [nzFrontPagination]="false" [nzTotal]="total()"
+      <div class="table-scroll" data-testid="fi-settle-table-scroll"><nz-table #table [nzData]="rows()" [nzLoading]="loading()" [nzFrontPagination]="false" [nzTotal]="total()"
         [nzPageIndex]="page()" [nzPageSize]="pageSize()" [nzShowSizeChanger]="true" (nzQueryParams)="onQuery($event)"
         [nzNoResult]="(listFailed() ? 'fi.collectionSettlement.loadFailed' : filtered() ? 'fi.collectionSettlement.searchEmpty' : 'fi.collectionSettlement.empty') | translate"
         data-testid="fi-settle-table">
         <thead><tr>
           <th nzColumnKey="documentNo" [nzSortFn]="true">{{ 'fi.collectionSettlement.documentNo' | translate }}</th>
           <th nzColumnKey="businessDate" [nzSortFn]="true" nzSortOrder="descend">{{ 'fi.collectionSettlement.businessDate' | translate }}</th>
-          <th>{{ 'fi.collectionSettlement.customer' | translate }}</th>
+          <th class="party-col">{{ 'fi.collectionSettlement.customer' | translate }}</th>
           <th>{{ 'fi.collectionSettlement.receipt' | translate }}</th>
           <th nzAlign="right">{{ 'fi.collectionSettlement.lineCount' | translate }}</th>
           <th nzColumnKey="totalAmount" [nzSortFn]="true" nzAlign="right">{{ 'fi.collectionSettlement.totalAmount' | translate }}</th>
@@ -88,7 +88,7 @@ const TAG_STATUS: Record<CollectionSettlementStatus, DocumentStatus> = {
           <tr [attr.data-testid]="'fi-settle-row-' + row.id">
             <td><button nz-button nzType="link" class="doc-link" type="button" [attr.data-testid]="'fi-settle-view-' + row.id" (click)="view(row)">{{ row.documentNo }}</button></td>
             <td class="date">{{ row.businessDate }}</td>
-            <td>{{ partyLabel(row.customerCode, row.customerName, row.customerId) }}</td>
+            <td class="party-col">{{ partyLabel(row.customerCode, row.customerName, row.customerId) }}</td>
             <td class="doc" [attr.data-testid]="'fi-settle-receipt-' + row.id">{{ row.receiptDocumentNo ?? '#' + row.receiptId }}</td>
             <td class="count">{{ row.lineCount }}</td>
             <td class="num" [attr.data-testid]="'fi-settle-total-' + row.id"><span class="amt">{{ money(row.totalAmount) }}</span> {{ row.currency }}</td>
@@ -109,7 +109,7 @@ const TAG_STATUS: Record<CollectionSettlementStatus, DocumentStatus> = {
             </td>
           </tr>
         }</tbody>
-      </nz-table>
+      </nz-table></div>
       @if (detail(); as d) {
         <section class="detail" data-testid="fi-settle-detail" [attr.aria-label]="d.documentNo">
           <header><h2>{{ d.documentNo }} <erp-status-tag [status]="tagStatus(d.status)" [labelKey]="statusLabel(d.status)" testId="fi-settle-detail-status" /></h2>
@@ -148,7 +148,7 @@ const TAG_STATUS: Record<CollectionSettlementStatus, DocumentStatus> = {
         </section>
       }
     </section>`,
-  styles: `:host{display:block;min-width:0}.live{display:contents}.settlements{display:grid;gap:16px;color:var(--erp-color-text);min-width:0}header{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}h1,h2{margin:0}h1{font-size:20px}h2{font-size:16px;display:flex;gap:8px;align-items:center}.hint,.muted,.state-hint{margin:0;color:var(--erp-color-text-secondary)}.muted{font-size:12px}.filters{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.filters input[type=search]{max-width:260px}.filters label{display:flex;gap:4px;align-items:center}.filters select,.filters input[type=date]{background-color:var(--erp-color-bg-container);color:var(--erp-color-text);border:1px solid var(--erp-color-border);border-radius:4px}.field-error{margin:0;color:var(--erp-color-error-text)}.line-errors{margin:0;padding-left:20px;color:var(--erp-color-error-text)}.num{text-align:right;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;min-width:96px}.count{text-align:right;font-variant-numeric:tabular-nums}.ref{overflow-wrap:anywhere}.date,.doc,.amt{white-space:nowrap}.actions{min-width:160px}.actions button,.actions a{padding:0 4px}.doc-link{padding:0}.detail{display:grid;gap:12px;padding:16px;border:1px solid var(--erp-color-border);border-radius:8px;background:var(--erp-color-bg-container);min-width:0}.detail dl{display:grid;grid-template-columns:minmax(120px,180px) 1fr;gap:8px;margin:0}.detail dt{font-weight:600}.detail dd{margin:0;min-width:0}.lines-wrap{overflow-x:auto;min-width:0}.lines{width:100%;border-collapse:collapse}.lines caption{caption-side:top;text-align:left;font-weight:600;padding-bottom:4px;color:var(--erp-color-text)}.lines th,.lines td{padding:6px 8px;border-bottom:1px solid var(--erp-color-border)}.lines th{font-weight:600;text-align:left}.lines th.num{text-align:right}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--erp-color-primary);outline-offset:2px}@media (max-width:600px){.detail dl{grid-template-columns:1fr}}`,
+  styles: `:host{display:block;min-width:0}.live{display:contents}.settlements{display:grid;gap:16px;color:var(--erp-color-text);min-width:0}header{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}h1,h2{margin:0}h1{font-size:20px}h2{font-size:16px;display:flex;gap:8px;align-items:center}.hint,.muted,.state-hint{margin:0;color:var(--erp-color-text-secondary)}.muted{font-size:12px}.filters{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.filters input[type=search]{max-width:260px}.filters label{display:flex;gap:4px;align-items:center}.filters select,.filters input[type=date]{background-color:var(--erp-color-bg-container);color:var(--erp-color-text);border:1px solid var(--erp-color-border);border-radius:4px}.field-error{margin:0;color:var(--erp-color-error-text)}.line-errors{margin:0;padding-left:20px;color:var(--erp-color-error-text)}.num{text-align:right;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;min-width:96px}.count{text-align:right;font-variant-numeric:tabular-nums}.ref{overflow-wrap:anywhere}.date,.doc,.amt{white-space:nowrap}.table-scroll{min-width:0;overflow-x:auto;overscroll-behavior-inline:contain}.table-scroll .num{white-space:nowrap}.table-scroll ::ng-deep .ant-table-pagination.ant-pagination{position:sticky;left:0;width:fit-content;max-width:100%;justify-content:flex-start}.party-col{min-width:15em;overflow-wrap:anywhere}.actions{min-width:160px}.actions button,.actions a{padding:0 4px}.doc-link{padding:0}.detail{display:grid;gap:12px;padding:16px;border:1px solid var(--erp-color-border);border-radius:8px;background:var(--erp-color-bg-container);min-width:0}.detail dl{display:grid;grid-template-columns:minmax(120px,180px) 1fr;gap:8px;margin:0}.detail dt{font-weight:600}.detail dd{margin:0;min-width:0}.lines-wrap{overflow-x:auto;min-width:0}.lines{width:100%;border-collapse:collapse}.lines caption{caption-side:top;text-align:left;font-weight:600;padding-bottom:4px;color:var(--erp-color-text)}.lines th,.lines td{padding:6px 8px;border-bottom:1px solid var(--erp-color-border)}.lines th{font-weight:600;text-align:left}.lines th.num{text-align:right}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--erp-color-primary);outline-offset:2px}@media (max-width:600px){.detail dl{grid-template-columns:1fr}}`,
 })
 export class CollectionSettlementPage {
   private readonly api = inject(CollectionSettlementService);
