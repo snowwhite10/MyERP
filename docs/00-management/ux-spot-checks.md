@@ -1,5 +1,11 @@
 # 第一期緩衝期 UX 抽查
 
+## WU-FI-OC-604-PAYER-WIDTH — 其他收款列表 6.4 付款人欄寬修正（2026-12-19T20:13:05+08:00）
+
+- 依 WU-FI-UX-SPOT-605 的 P3（E3）修正付款人欄：表頭與資料各保留 15em 最小寬度（`payee-col`，做法同 5e2557a4）；長用戶文字仍換行並以 title 提供全文。表格保留內部橫向捲動，金額不換行，沒有更動 API、權限、資料或單據流程。
+- 既有 FI-OC-UI-101／103 2/2；103 臨時加英文亮暗截圖及 90 秒時限，執行後撤回。重拍並逐張目視 `6.4-normal-{light,dark}-en.png` 與 `6.5-submit-rejected-{light,dark}-en.png`：`Insurance refund revised` 在列表單行，頁面無水平溢出。其他重寫的截圖已還原。
+- UX 清單 D1／E1／E2／E3：英文亮暗標籤與欄位可讀，無原樣 i18n key；原 P3 已修，P1 0、P2 0。Web Interface Guidelines 審查 `other-collection-page.ts`：長內容換行、表格語義、表格內捲動保留，無新增發現。後端 Debug 0 警告／錯誤、前端 production 建置由 Playwright webServer 完成。第一期 §14 未新增測試。
+
 ## WU-FI-UX-SPOT-605 — 其他收款建立／編輯 6.5／6.6（2026-12-19T20:06:58+08:00）
 
 - 依 FI `ui-spec.md` 6.5／6.6 審查必填驗證、草稿保存、送審 422（缺收入科目對照）、存入參考重複 409、版本衝突 409、送審 500、Pending／Posted 唯讀、撤回與刪除。單筆表單的部分成功、全部略過不適用；網絡中斷與無權限沒有本輪既有案例，未據此評分。

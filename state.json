@@ -4,9 +4,9 @@
     "status":  "IN_PROGRESS",
     "phase":  "P1",
     "currentModule":  "FI",
-    "currentWorkUnit":  "WU-FI-UX-SPOT-605",
-    "lastCompletedWorkUnit":  "WU-FI-UX-SPOT-605",
-    "nextAction":  "第一期衝刺：按 backlog 收窄表次序（次序 1–9、緩衝文件覆核、WU-P0-015／016 smoke 均已完成；表中無待做項）。緩衝期下一項：WU-FI-OC-604-PAYER-WIDTH（其他收款列表 6.4 付款人欄在 1280px 英文拆行；other-collection-page.ts 付款人欄加 payee-col 式 15em 最小欄寬，做法同 commit 5e2557a4；沿用 FI-OC-UI-103 E2E，重拍 6.4 英文正常圖及 6.5-submit-rejected 英文亮暗圖目視）。第一期 §14 暫停新增測試；deferredVerifications 不單獨挑驗。",
+    "currentWorkUnit":  "WU-FI-OC-604-PAYER-WIDTH",
+    "lastCompletedWorkUnit":  "WU-FI-OC-604-PAYER-WIDTH",
+    "nextAction":  "第一期衝刺：按 backlog 收窄表次序（次序 1–9、緩衝文件覆核、WU-P0-015／016 smoke 均已完成；表中無待做項）。緩衝期下一項：WU-FI-UX-SPOT-627（依 FI ui-spec 6.27／6.28 抽查銷售收款建立／編輯的正常、驗證拒絕、409、422、500、成功及英文亮暗畫面；沿用既有銷售收款 E2E 加臨時英文截圖並於完成後撤回，修 P1／P2、P3 記 backlog）。第一期 §14 暫停新增測試；deferredVerifications 不單獨挑驗。",
     "modules":  {
                     "SYS":  "DONE",
                     "MD":  "DONE",
@@ -304,5 +304,5 @@
                      "consecutiveRoundsWithoutIdea":  0
                  },
     "lastSuccessfulPush":  "2026-12-19T20:07:35+08:00",
-    "updatedAt":  "2026-12-19T20:07:35+08:00"
+    "updatedAt":  "2026-12-19T20:13:05+08:00"
 }
