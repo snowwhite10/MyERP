@@ -360,7 +360,7 @@
 
 ## WU-INV-NRSEED 示範單號規則（ADR-238）
 
-| 測試 ID | 需求 | 情境 | 預期 | 狀態 |
+| Test Case ID | Related REQ_F | Description | Expected Result | Status |
 |---|---|---|---|---|
 | INV-NRSEED-001 | REQ_F4115.29.1 | 註冊提供者後執行 SYS 單號規則種子；讀回 TW01／HK01 的六條 INV 規則；TW01 交易內逐類取號後回滾 | 每公司六條（名稱、前綴、年月、4 位、每月重設、啟用）；單號符合 `^<前綴>202611\d{4}$` | 通過（未註冊時紅，含共用缺漏計數測試 2 紅；註冊後 7/7） |
 

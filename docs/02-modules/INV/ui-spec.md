@@ -238,7 +238,7 @@ WU-INV-018 的 5.1 QA：無篩選零資料與套用篩選無結果使用不同�
 
 | Requirement ID | Item | Description | Purpose | Format | Valid Range | Related I/O | Author | Related REQ_F |
 |---|---|---|---|---|---|---|---|---|
-| REQ_IO_A5.1.1 | Balance Tab (Button) | Show current on-hand balance. | Inspect stock. | Button | INVENTORY.VIEW | None | Developer | REQ_F4115.1.1 |
+| REQ_IO_A5.1.1 | Balance Tab (Button) | Show current on-hand balance. | Inspect stock. | Button | INVENTORY.VIEW | None | Developer | REQ_F4115.1.1, REQ_F4115.22.3 |
 | REQ_IO_A5.1.2 | Movement Tab (Button) | Show posted movement history. | Trace stock changes. | Button | MOVEMENT.VIEW | None | Developer | REQ_F4115.1.2 |
 | REQ_IO_A5.1.3 | Item (Dropdown) | Filter by MD item. | Narrow results. | ID | Current company | None | Developer | REQ_F4115.1.1, REQ_F4115.1.2 |
 | REQ_IO_A5.1.4 | Warehouse (Dropdown) | Filter by MD warehouse. | Narrow results. | ID | Current company | None | Developer | REQ_F4115.1.1, REQ_F4115.1.2 |
@@ -246,7 +246,7 @@ WU-INV-018 的 5.1 QA：無篩選零資料與套用篩選無結果使用不同�
 | REQ_IO_A5.1.6 | Date Range (Date Picker) | Filter movement business dates inclusively. | Limit history. | Date | From ≤ To | REQ_IO_A5.1.2 | Developer | REQ_F4115.1.2 |
 | REQ_IO_A5.1.7 | Direction (Dropdown) | Filter inward or outward movements. | Limit history. | In / Out | Posted directions | REQ_IO_A5.1.2 | Developer | REQ_F4115.1.2 |
 | REQ_IO_A5.1.8 | Search (Button) | Apply selected filters. | Refresh result. | Button | Authorized | REQ_IO_A5.1.3 | Developer | REQ_F4115.1.1, REQ_F4115.1.2 |
-| REQ_IO_A5.1.9 | Stock Results (Table) | Show paged balances or movement details with MD names. | Inspect company stock. | Table | Authorized company | REQ_IO_A5.1.1, REQ_IO_A5.1.2 | Developer | REQ_F4115.1.1, REQ_F4115.1.2 |
+| REQ_IO_A5.1.9 | Stock Results (Table) | Show paged balances or movement details with MD names. | Inspect company stock. | Table | Authorized company | REQ_IO_A5.1.1, REQ_IO_A5.1.2 | Developer | REQ_F4115.1.1, REQ_F4115.1.2, REQ_F4115.22.3 |
 | REQ_IO_A5.1.10 | Print (Button) | Print all filtered rows. | Produce stock register. | Button | Authorized | REQ_IO_A5.1.9 | Developer | REQ_F4115.1.1, REQ_F4115.1.2 |
 | REQ_IO_A5.1.11 | Export (Button) | Download safe CSV for Excel. | Analyze filtered stock. | Button | Authorized | REQ_IO_A5.1.9 | Developer | REQ_F4115.1.1, REQ_F4115.1.2 |
 
