@@ -46,7 +46,8 @@
 | WU-DOC-P1-FI-BOUNDARY-B | FI | 核實 FI 6.11～6.20 的 TRACE_GAP 與 MISSING_SUBFUNCTION，分交付狀態並補可證的名稱／追溯 | P3 | DONE | WU-DOC-P1-FI-BOUNDARY-A | 這十組各 42 條警告，未交付不標完成。 2026-12-19T10:30:13+08:00：完成，見 FI/trace-gap-audit.md 第三部分。25 個已執行表（227 列）改標準表頭（FI-STMT-019 補漏欄）；BI 已交付頁 7.18～7.22 補 REQ_F4116.11.1～3、19.1～19.3；6.11～6.20 結清 5 條、餘 37 條逐條寫理由（未交付：12 介面、13、15～18 資料表／介面、20；14 無畫面；19.3 缺已執行測試）。隔離 DocGen 0 Error／375 Warning，DocGen 測試 22/22。 |
 | WU-DOC-P1-SRS-REFRESH | - | 以最新來源重產正式 docs/99-output（SRS／SDS／需求總表／一致性報告），確認 0 Error，並按 FI／BI／各模組 trace-gap-audit 核對剩餘 375 Warning 全為已寫理由或第二期 | P3 | DONE | WU-DOC-P1-FI-BOUNDARY-B | 正式輸出上次在 2026-12-18T21:37 產生，之後各 TRACE 單元只驗隔離輸出。若 SQL 可用，加 --connection 檢查 schema（SCHEMA_NOT_CHECKED）。 2026-12-19T10:34:57+08:00：記憶體守衛 PASS（7.9 GiB）、myerp 無 Pending migration；正式帶 DB 重產 0 Error／374 Warning（SCHEMA_NOT_CHECKED 消除）。TRACE_GAP 249＝第一期 127（SYS 35、MD 8、INV 16、BI 19、FI 49，逐條 ID 都在各模組 trace-gap-audit.md 有理由）＋第二期八模組 122；MISSING_SUBFUNCTION 122 全屬第二期；PARITY_OPEN 3 為未完成對照（功能 34／介面 21／資料表 56）。只改產出與文件。 |
 | WU-FI-UX-SPOT-626 | FI | 緩衝期抽查收款列表 6.26 的正常、空列表、搜尋無結果、500、網絡錯誤與亮暗畫面，記錄 P1／P2 及可延後 P3 | P3 | DONE | WU-DOC-P1-SRS-REFRESH | 2026-12-19T10:49:44+08:00：既有 E2E FI-COLL-UI-101／106 2/2，重拍 11 張並逐張檢視；P1／P2 0，中文客戶／資金帳戶欄窄而多行屬 P3，詳見 ux-spot-checks.md。後端 Debug 建置結果見本輪進度。 |
-| WU-FI-COLL-626-COLUMN-WIDTH | FI | 6.26 收款列表在 1280px 中文介面將客戶與資金帳戶名稱擠成 3 行；調整欄寬或表格內橫向捲動，使代碼與名稱易掃讀，保留金額不換行與頁面無橫向溢出 | P3 | TODO | WU-FI-UX-SPOT-626 | 緩衝期 UX 抽查 D2／E3 發現；不得壓縮銀行參考號或金額欄。 |
+| WU-FI-COLL-626-COLUMN-WIDTH | FI | 6.26 收款列表在 1280px 中文介面將客戶與資金帳戶名稱擠成 3 行；調整欄寬或表格內橫向捲動，使代碼與名稱易掃讀，保留金額不換行與頁面無橫向溢出 | P3 | DONE | WU-FI-UX-SPOT-626 | 2026-12-19T10:57:23+08:00：客戶／資金帳戶欄各設 15em 最小寬度，銀行參考號維持 10em，金額與頁面溢出保護不變；Debug 0 警告／錯誤、ng build 成功、既有 FI-COLL-UI-101 1/1，重拍繁中與英文亮暗圖目視。第一期未新增測試。 |
+| WU-FI-UX-SPOT-629 | FI | 緩衝期抽查收款核銷列表 6.29 的正常、空列表、錯誤與亮暗畫面，記錄 P1／P2 及可延後 P3 | P3 | TODO | WU-FI-COLL-626-COLUMN-WIDTH | 延續已交付 FI 介面抽查；只審 6.29，不重做已完成模組全量 QA。 |
 
 ### 原次序表（2026-11-26，已被上表取代，只作記錄）
 
