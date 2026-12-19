@@ -5,8 +5,8 @@
     "phase":  "P1",
     "currentModule":  "DOC",
     "currentWorkUnit":  "WU-DOC-P1-SRS-REFRESH",
-    "lastCompletedWorkUnit":  "WU-DOC-P1-FI-BOUNDARY-B",
-    "nextAction":  "第一期衝刺：按 backlog 收窄表次序（1～9 已完成，現為緩衝期）。FI 6.1～6.20 追溯核實已完成（WU-DOC-P1-FI-BOUNDARY-A／B）。下一輪做 WU-DOC-P1-SRS-REFRESH：以最新來源重產正式 docs/99-output（先看 tools/docgen/README.md 的正式參數），確認 0 Error；SQL 可用時加 --connection 消除 SCHEMA_NOT_CHECKED。剩餘 Warning（隔離版 375：TRACE_GAP 249、MISSING_SUBFUNCTION 122 全屬第二期模組、PARITY_OPEN 3、SCHEMA_NOT_CHECKED 1）按各模組 trace-gap-audit 抽查都有理由，結果寫入 progress。只改輸出與文件，不改程式。deferredVerifications 不得單獨挑驗。",
+    "lastCompletedWorkUnit":  "WU-DOC-P1-SRS-REFRESH",
+    "nextAction":  "第一期緩衝期（12/30–31 前）：文件覆核單元已全部完成（WU-DOC-P1-SRS-REFRESH 正式帶 DB DocGen 0 Error／374 Warning，剩餘 Warning 皆有 trace-gap-audit 理由或屬第二期）。下一輪按 backlog 緩衝期規則選第一期模組（SYS、MD、INV、PUR、SD、FI、BI）中下一個不需新增測試的 P3 小修（例如 WU-MD-026 先評估是否可在一輪內完成且不改行為）；-T 結尾的補測試項目屬第二期，不挑。若無合適項目，做第一期 UX 抽查（myerp-ux-review）找 P1／P2。deferredVerifications 不得單獨挑驗。",
     "modules":  {
                     "SYS":  "DONE",
                     "MD":  "DONE",
@@ -296,5 +296,5 @@
                      "consecutiveRoundsWithoutIdea":  0
                  },
     "lastSuccessfulPush":  "2026-12-19T10:30:57+08:00",
-    "updatedAt":  "2026-12-19T10:30:57+08:00"
+    "updatedAt":  "2026-12-19T10:34:57+08:00"
 }
