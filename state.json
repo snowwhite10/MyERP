@@ -4,9 +4,9 @@
     "status":  "IN_PROGRESS",
     "phase":  "P1",
     "currentModule":  "FI",
-    "currentWorkUnit":  "WU-FI-OP-610-EMPTY-HINT",
-    "lastCompletedWorkUnit":  "WU-FI-OP-610-EMPTY-HINT",
-    "nextAction":  "第一期衝刺：按 backlog 收窄表次序（次序 1–9、緩衝文件覆核、WU-P0-015／016 smoke 均已完成；表中無待做項）。緩衝期下一項：WU-FI-PP-EMPTY-HINT（採購付款列表 purchase-payment-page.ts 只在有資料列時顯示橫向捲動提示，英文 fi.purchasePayment.searchEmpty 改為 No purchase payments match these filters.；做法同 WU-FI-OP-610-EMPTY-HINT，既有 FI-PP-UI 單元測試與 E2E FI-PP-UI-101 加斷言並重拍相關空列表／500 圖，正常狀態圖還原）。第一期 §14 暫停新增測試；deferredVerifications 不單獨挑驗。",
+    "currentWorkUnit":  "WU-FI-PP-EMPTY-HINT",
+    "lastCompletedWorkUnit":  "WU-FI-PP-EMPTY-HINT",
+    "nextAction":  "第一期衝刺：按 backlog 收窄表次序（次序 1–9、緩衝文件覆核、WU-P0-015／016 smoke 均已完成；表中無待做項）。緩衝期下一項：WU-FI-UX-SPOT-605（抽查其他收款建立／編輯對話框 6.5／6.6：用既有 FI-OC-UI E2E 及臨時英文截圖流程拍驗證錯誤、409、422、儲存成功英文亮暗圖逐張目視，臨時流程撤回、既有圖還原；修 P1／P2，P3 記 backlog；做法同 WU-FI-UX-SPOT-611，結果寫 ux-spot-checks.md）。第一期 §14 暫停新增測試；deferredVerifications 不單獨挑驗。",
     "modules":  {
                     "SYS":  "DONE",
                     "MD":  "DONE",
@@ -304,5 +304,5 @@
                      "consecutiveRoundsWithoutIdea":  0
                  },
     "lastSuccessfulPush":  "2026-12-19T19:58:17+08:00",
-    "updatedAt":  "2026-12-19T19:58:17+08:00"
+    "updatedAt":  "2026-12-19T20:01:17+08:00"
 }

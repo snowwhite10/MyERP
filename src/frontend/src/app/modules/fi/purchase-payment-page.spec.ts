@@ -75,15 +75,18 @@ describe('FI-PP-UI purchase payment list and editor (6.7–6.9)', () => {
     expect(by('fi-pp-row-8')?.textContent).toContain('#55');
     expect(by('fi-pp-map-warning')).toBeNull();
     expect(by('fi-pp-create')).toBeNull();
+    expect(by('fi-pp-scroll-hint')?.textContent).toContain('Scroll the table sideways');
   });
 
   it('FI-PP-UI-006 distinguishes empty, filtered empty (incl. unapplied only) and a reversed range without a request', () => {
     const { fixture, http, element, view, by, refresh } = create(list([]));
     expect(element.textContent).toContain('No purchase payments yet.');
+    expect(by('fi-pp-scroll-hint')).toBeNull();
     view.unappliedOnly = true; view.search();
     http.expectOne(r => isList(r) && r.params.get('unappliedOnly') === 'true').flush(list([]));
     http.expectOne(MAP).flush(configuredMap); fixture.detectChanges();
-    expect(element.textContent).toContain('No payments match these filters.');
+    expect(element.textContent).toContain('No purchase payments match these filters.');
+    expect(by('fi-pp-scroll-hint')).toBeNull();
     view.from = '2026-12-31'; view.to = '2026-12-01'; view.search(); fixture.detectChanges();
     expect(by('fi-pp-range-error')?.textContent).toContain('End date');
     http.expectNone(isList);
@@ -98,6 +101,7 @@ describe('FI-PP-UI purchase payment list and editor (6.7–6.9)', () => {
     http.expectOne(MAP).flush(configuredMap); fixture.detectChanges();
     expect(element.textContent).toContain('trace-77');
     expect(element.textContent).toContain('Payments could not be loaded');
+    expect(by('fi-pp-scroll-hint')).toBeNull();
     by('fi-pp-retry')!.click();
     http.expectOne(isList).flush(list()); http.expectOne(MAP).flush(configuredMap); fixture.detectChanges();
     expect(by('fi-pp-row-7')).not.toBeNull();

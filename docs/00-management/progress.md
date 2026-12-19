@@ -1,5 +1,7 @@
 # 進度總覽
 
+- 2026-12-19T20:01:17+08:00 WU-FI-PP-EMPTY-HINT 完成（P3，第一期緩衝期）：採購付款列表 6.7 捲動提示只在有資料列時顯示，英文搜尋無結果改用 purchase payments 用詞。FI-PP-UI 單元 12/12、E2E FI-PP-UI-101 1/1；新增並目視 6.7 英文搜尋無結果圖。未改後端。新增 P3 WU-FI-UX-SPOT-605。
+
 - 2026-12-19T19:57:20+08:00 WU-FI-OP-610-EMPTY-HINT 完成（P3，第一期緩衝期）：其他付款列表 6.10 捲動提示只在有資料列時顯示，英文搜尋無結果改用 other payments 用詞。FI-OP-UI 單元 25/25、E2E FI-OP-UI-101／102 2/2；新增並目視 6.10 英文空列表／搜尋無結果亮暗四圖。未改後端。新增 P3 WU-FI-PP-EMPTY-HINT（採購付款列表同類問題）。
 
 - 2026-12-19T19:53:26+08:00 WU-FI-OC-604-EMPTY-HINT 完成（P3，第一期緩衝期）：其他收款列表 6.4 捲動提示只在有資料列時顯示，英文搜尋無結果改用 other collections 用詞。FI-OC-UI-101／102 2/2，重拍並目視 6.4 英文空列表／搜尋無結果亮暗圖；前端單元 1716/1716。順帶修正 FI-SETL-UI-007／FI-PSET-UI-007 未處理明細讀取導致的 worker 連鎖失敗（見 FI optimization-log）。新增 P3 WU-FI-OP-610-EMPTY-HINT。未改後端。

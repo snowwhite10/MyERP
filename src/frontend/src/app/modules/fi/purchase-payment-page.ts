@@ -82,7 +82,7 @@ const TAG: Record<PurchasePaymentStatus, DocumentStatus> = {
       @if (rangeInvalid()) { <p class="field-error" role="alert" data-testid="fi-pp-range-error">{{ 'fi.purchasePayment.rangeInvalid' | translate }}</p> }
       @if (error()) { <erp-api-error-display [messageKey]="error()!" [traceId]="traceId()" data-testid="fi-pp-error" />
         <button nz-button type="button" class="retry" (click)="load()" data-testid="fi-pp-retry">{{ 'fi.purchasePayment.retry' | translate }}</button> }
-      <p class="scroll-hint">{{ 'fi.purchasePayment.scrollHint' | translate }}</p>
+      @if (rows().length) { <p class="scroll-hint" data-testid="fi-pp-scroll-hint">{{ 'fi.purchasePayment.scrollHint' | translate }}</p> }
       <div class="table-scroll"><nz-table #table [nzData]="rows()" [nzLoading]="loading()" [nzFrontPagination]="false" [nzTotal]="total()"
         [nzPageIndex]="page()" [nzPageSize]="pageSize()" [nzShowSizeChanger]="true" [nzPageSizeOptions]="pageSizeOptions" (nzQueryParams)="onQuery($event)"
         [nzNoResult]="(listFailed() ? 'fi.purchasePayment.loadFailed' : filtered() ? 'fi.purchasePayment.searchEmpty' : 'fi.purchasePayment.empty') | translate"

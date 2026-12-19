@@ -41,6 +41,7 @@ test('FI-PP-UI-101 list: exact amounts, unapplied vs not posted, map warning, em
   await expect(page.getByTestId('fi-pp-unapplied-7')).toContainText('尚未過帳');
   await expect(page.getByTestId('fi-pp-map-warning')).toContainText('財務尚未設定付款科目');
   await expect(page.locator('erp-purchase-payment-page .hint')).toContainText('付款核銷核准後才會減少');
+  await expect(page.getByTestId('fi-pp-scroll-hint')).toBeVisible();
   await capture(page, '6.7-normal-light-zh-Hant');
   await chooseTheme(page, 'dark'); await capture(page, '6.7-normal-dark-zh-Hant');
   await chooseLanguage(page, 'en');
@@ -60,13 +61,20 @@ test('FI-PP-UI-101 list: exact amounts, unapplied vs not posted, map warning, em
   expect(reads.at(-1)!.get('unappliedOnly')).toBe('true');
   await expect(page).toHaveURL(/unappliedOnly=true/);
   await expect(page.getByTestId('fi-pp-map-warning')).toHaveCount(0);
+  await expect(page.getByTestId('fi-pp-scroll-hint')).toHaveCount(0);
   await capture(page, '6.7-search-empty-light-zh-Hant');
+  await chooseLanguage(page, 'en');
+  await expect(page.getByTestId('fi-pp-table')).toContainText('No purchase payments match these filters.');
+  await capture(page, '6.7-search-empty-light-en');
+  await chooseLanguage(page, 'zh-Hant');
   await page.getByTestId('fi-pp-reset').click();
   await expect(page.getByTestId('fi-pp-table')).toContainText('尚無採購付款');
+  await expect(page.getByTestId('fi-pp-scroll-hint')).toHaveCount(0);
   await capture(page, '6.7-empty-light-zh-Hant');
   mode = 'fail';
   await page.getByTestId('fi-pp-search').click();
   await expect(page.getByTestId('fi-pp-error')).toContainText('pp-trace-1');
+  await expect(page.getByTestId('fi-pp-scroll-hint')).toHaveCount(0);
   await capture(page, '6.7-server-error-light-zh-Hant');
   await chooseTheme(page, 'dark'); await capture(page, '6.7-server-error-dark-zh-Hant');
   mode = 'rows';
