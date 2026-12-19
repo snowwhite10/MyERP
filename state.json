@@ -4,9 +4,9 @@
     "status":  "IN_PROGRESS",
     "phase":  "P1",
     "currentModule":  "FI",
-    "currentWorkUnit":  "WU-FI-010a3b1c",
-    "lastCompletedWorkUnit":  "WU-FI-010a3b1c",
-    "nextAction":  "第一期衝刺：按 backlog 收窄表次序（次序 1–9 與緩衝已完成）。下一輪做第二期 WU-FI-010a3b1d 資金帳戶期初頁面：後端 GET/POST/PUT/submit/withdraw（/api/v1/cm/cash-openings，含 offsetAccountId 權益對方科目）已完成（ADR-283）；前端在 fi 模組新增期初頁（選資金帳戶→讀取或新建草稿、權益科目選擇、正負金額、基準日、狀態／審批歷程、送審／撤回、Posted 唯讀、FI.CASH_OPENING.* 與 GL 錯誤三語原因）、選單與路由以 CM.CASH_OPENING.VIEW 保護，ng build＋en 亮暗截圖目視。第一期 §14 仍暫停新增測試，FI-CASH-038～055 待第二期。deferredVerifications 不單獨挑驗。",
+    "currentWorkUnit":  "WU-FI-010a3b1d",
+    "lastCompletedWorkUnit":  "WU-FI-010a3b1d",
+    "nextAction":  "第一期衝刺：按 backlog 收窄表次序（次序 1–9 與緩衝已完成）。WU-FI-010a3b1（期初來源：schema、草稿、送審／最終核准原子過帳、/cm/cash-openings 頁面）已全部完成。下一輪做第二期 WU-FI-010a3b2：FI 受權 SQL 擷取資金帳現金簿（以 Posted fi_cash_opening 為 openingVerified 證據、MD 可見性、固定集合與分頁契約）；先讀 ADR-282/283、FI business-rules 的 FI-CASH 規則與 FI-CASH-027～037 情境，必要時按 90 分鐘上限再拆小。不可把 unknown opening 當零。第一期 §14 仍暫停新增測試，FI-CASH-038～055 待第二期。deferredVerifications 不單獨挑驗。",
     "modules":  {
                     "SYS":  "DONE",
                     "MD":  "DONE",
@@ -297,5 +297,5 @@
                      "consecutiveRoundsWithoutIdea":  0
                  },
     "lastSuccessfulPush":  "2026-12-19T14:48:56+08:00",
-    "updatedAt":  "2026-12-19T14:48:56+08:00"
+    "updatedAt":  "2026-12-19T14:59:07+08:00"
 }

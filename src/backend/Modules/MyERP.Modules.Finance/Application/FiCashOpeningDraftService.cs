@@ -22,7 +22,11 @@ public sealed record FiCashOpeningDetail(long Id, long FundAccountId, string? Fu
     string? FundAccountName, DateOnly EffectiveDate, string BaseCurrency, decimal Amount,
     long? OffsetAccountId, string? OffsetAccountCode, string? OffsetAccountName,
     FiCashOpeningStatus Status, int Version, long? ApprovalInstanceId, int? ApprovalInstanceVersion,
-    long? GlJournalId, DateTime CreatedAt, DateTime? UpdatedAt);
+    long? GlJournalId, DateTime CreatedAt, DateTime? UpdatedAt)
+{
+    /// <summary>SYS approval rounds, newest first; filled only by the GET read (WU-FI-010a3b1d).</summary>
+    public IReadOnlyList<MyERP.Shared.Approvals.ApprovalDocumentHistory> ApprovalHistory { get; init; } = [];
+}
 
 public static class FiCashOpeningErrors
 {

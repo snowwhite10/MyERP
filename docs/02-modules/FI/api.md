@@ -505,3 +505,5 @@ Header titles follow Accept-Language (zh-Hant default, zh-Hans, en). The file is
 | 500 | `FI.REPORT.MANIFEST_INCONSISTENT` or `*.SOURCE_INVALID` |
 
 The other-report grant prefix changed from `FI.` to `GL.` because FI owns only the GL/AR/AP/FA/CM/TAX prefixes. Seed: FINANCE holds all six grants; MANAGER／VIEWER hold the three VIEW grants.
+
+WU-FI-010a3b1d page checkpoint (2026-12-19T14:59:07+08:00): `GET /api/v1/cm/cash-openings/{fundAccountId}` now also returns `approvalHistory` (every SYS round of document type `CM.CASH_OPENING`, newest first: status, submittedAt/by, steps with status, actor, time, comment) through the shared `IApprovalHistoryReader`, same shape as PUR orders. POST/PUT/submit/withdraw responses leave it empty; the page re-reads after each write. No other contract change.

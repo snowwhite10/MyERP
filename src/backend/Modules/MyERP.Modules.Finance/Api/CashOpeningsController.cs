@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using MyERP.Modules.Finance.Application;
+using MyERP.Shared.Approvals;
 using MyERP.Shared.Infrastructure.Security;
 
 namespace MyERP.Modules.Finance.Api;
@@ -13,20 +14,26 @@ namespace MyERP.Modules.Finance.Api;
 [Route("api/v1/cm/cash-openings")]
 [Produces("application/json")]
 [Tags("FI - Cash openings")]
-public sealed class CashOpeningsController(FiCashOpeningDraftService drafts, FiCashOpeningSubmissionService workflow)
+public sealed class CashOpeningsController(FiCashOpeningDraftService drafts, FiCashOpeningSubmissionService workflow,
+    IApprovalHistoryReader history)
     : ControllerBase
 {
     /// <summary>Read one current-company opening claim by its MD fund-account ID.</summary>
     /// <remarks>Returns 404 when the account is missing, belongs to another company, or has no
-    /// claim. A Draft, Pending or Rejected result is not a certified balance.</remarks>
+    /// claim. A Draft, Pending or Rejected result is not a certified balance. Includes every SYS
+    /// approval round of the claim, newest first.</remarks>
     [HttpGet("{fundAccountId:long}")]
     [RequirePermission(FiCashOpeningDraftService.ViewPermission)]
     [ProducesResponseType<FiCashOpeningDetail>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
-    public Task<FiCashOpeningDetail> Get(long fundAccountId, CancellationToken token) =>
-        drafts.GetAsync(fundAccountId, token);
+    public async Task<FiCashOpeningDetail> Get(long fundAccountId, CancellationToken token)
+    {
+        var detail = await drafts.GetAsync(fundAccountId, token);
+        return detail with { ApprovalHistory = await history.GetHistoryAsync(
+            FiCashOpeningSubmissionService.DocumentType, detail.Id, token) };
+    }
 
     /// <summary>Create the one permanent Draft claim for a current-company fund account.</summary>
     /// <remarks>400 validates date/amount; 404 hides foreign-company or missing MD accounts;

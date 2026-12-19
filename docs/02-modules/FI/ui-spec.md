@@ -467,3 +467,20 @@ WU-FI-004a3v (2026-11-06T09:02:10+08:00) fixes the posting error messages for ev
 WU-FI-010a3b1b1 (2026-12-19T14:31:26+08:00) exposes only the fund-account Draft/get/update API; no FI opening page or REQ_IO_A item is delivered. The continuation must provide a three-language light/dark opening editor and account lookup. It must label Draft/Rejected/Pending as unposted, show exact signed amount, base currency, date, version and account, suppress success on zero change, explain duplicate/history/currency/mapping/version errors, and show a 500 trace ID. Submit/withdraw controls must wait for atomic SYS final approval posting. BI cash-book interface 7.17 remains separate and cannot treat a Draft as verified opening.
 
 WU-FI-010a3b1c (2026-12-19T14:47:05+08:00) adds the submit/withdraw API and SYS document type label `CM_CASH_OPENING` (三語) for the approval inbox; the opening page itself (account picker, offset equity account, signed amount, effective date, status/approval history, submit/withdraw, light/dark, three languages) is the next work unit.
+
+## Fund Account Opening Interface (WU-FI-010a3b1d)
+
+2026-12-19T14:59:07+08:00. Route `/cm/cash-openings` (lazy `CM_ROUTES`, `fi` i18n scope). Menu: Finance → Fund account openings (`layout-menu-fi-cash-openings`). Permission: `CM.CASH_OPENING.VIEW`; Edit/Save need `CREATE` (new) or `EDIT` (existing); Submit/Withdraw need `SUBMIT`; buttons without permission are hidden. The page uses the MD fund-account list and MD chart (Equity, active, postable) as option sources; without MD view rights the option error is shown in place. No REQ_IO_A number is allocated yet (opening is a FI extension of REQ_F4116.12, not a BlueWhale interface); the SRS chapter will assign one.
+
+| Element | Behaviour |
+|---|---|
+| Fund account (search + select) | Choosing an account reads its permanent claim. 404 = no claim: with CREATE an empty Draft form opens, otherwise an empty-state message. Switching with unsaved edits asks to discard; route leave uses `unsavedChangesGuard`. |
+| Effective date | Required date. |
+| Opening amount | Signed text, ≤15 integer and ≤4 fraction digits, base currency; 0 is an explicit zero opening. Sent as JSON text (no double rounding). |
+| Equity offset account | Required for nonzero; disabled with a hint for zero (sent as null). 422 `OFFSET_ACCOUNT_INVALID` shows under the field. |
+| Summary | Account, status tag (Draft/Pending/Rejected/Posted), date, amount + currency, offset, GL journal (`#id`; zero Posted says no journal). Non-Posted states say “not yet an approved balance”. |
+| Actions | Draft/Rejected: Edit, Submit. Pending: Withdraw (read-only hint). Posted: read-only hint, no actions. |
+| Approval history | Every SYS round with steps, actor, time and comment. |
+| Feedback | Save with no change sends nothing and shows a warning. Created/updated/submitted/withdrawn are success notices; submit says Pending, posted with journal number, or zero approved without journal according to the returned status. 400 field errors map to fields; FI.CASH_OPENING.* and FI.GL_POSTING.* show their three-language reason; 409 stale version reloads and says so; status changes and uncertain GL results reload; 5xx shows trace ID. |
+
+Screenshots (en, first-phase rule): `tests/qa/FI/screenshots/cash-opening-{validation,error,posted}-{light,dark}-en.png`, `cash-opening-pending-light-en.png` (mocked API, temporary script not committed; FI-CASH-047～055 executable tests remain for phase 2).

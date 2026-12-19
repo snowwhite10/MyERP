@@ -25,6 +25,7 @@
     "purchaseSources": "采购应付来源",
     "otherCollections": "其他收款",
     "otherPayments": "其他付款",
+    "cashOpenings": "资金账户期初",
     "purchasePayments": "采购付款",
     "paymentSettlements": "付款核销",
     "glPeriods": "会计期间",

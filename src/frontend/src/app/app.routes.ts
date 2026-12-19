@@ -159,6 +159,11 @@ export const routes: Routes = [
         loadChildren: () => import('./modules/fi/gl.routes').then(m => m.GL_ROUTES),
       },
       {
+        path: 'cm',
+        canActivate: [i18nScopeGuard('fi')],
+        loadChildren: () => import('./modules/fi/cm.routes').then(m => m.CM_ROUTES),
+      },
+      {
         path: 'forbidden',
         data: { status: 403 },
         loadComponent: () => import('./pages/errors/error-page').then((m) => m.ErrorPage),

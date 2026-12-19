@@ -25,6 +25,7 @@
     "purchaseSources": "Purchase payable sources",
     "otherCollections": "Other collections",
     "otherPayments": "Other payments",
+    "cashOpenings": "Fund account openings",
     "purchasePayments": "Purchase payments",
     "paymentSettlements": "Payment write-offs",
     "glPeriods": "Accounting periods",

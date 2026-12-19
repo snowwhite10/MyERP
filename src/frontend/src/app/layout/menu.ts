@@ -91,6 +91,8 @@ export const MAIN_MENU: readonly MenuItem[] = [
       permission: 'AP.SETTLEMENT.VIEW', testId: 'layout-menu-fi-payment-settlements' },
     { labelKey: 'layout.menu.otherPayments', route: '/ap/other-payments',
       permission: 'AP.OTHER_PAYMENT.VIEW', testId: 'layout-menu-fi-other-payments' },
+    { labelKey: 'layout.menu.cashOpenings', route: '/cm/cash-openings',
+      permission: 'CM.CASH_OPENING.VIEW', testId: 'layout-menu-fi-cash-openings' },
     { labelKey: 'layout.menu.glPeriods', route: '/gl/periods',
       permission: 'GL.PERIOD.VIEW', testId: 'layout-menu-fi-gl-periods' },
     { labelKey: 'layout.menu.glJournals', route: '/gl/journals',
