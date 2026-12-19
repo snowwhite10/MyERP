@@ -37,7 +37,7 @@
 
 依 `myerp-test-scenarios`：`U` 為 Vitest（`purchase-invoice-form.spec.ts`），`E` 為模擬後端 Playwright（`purchasing-invoice-form.spec.ts`，畫面訊息＋後端收到／保存資料雙斷言）。不適用：匯入／檔案／部分成功（單張表單，無批次）；跨公司 403 由 008c2a 真實 HTTP 覆蓋，畫面僅驗公司切換清空。
 
-| ID | 類別 | 情境與預期 | 層級 | 需求 | 結果 |
+| Test Case ID | Category | Description | Level | Related REQ_F | Status |
 |---|---|---|---|---|---|
 | PUR-INV-UI-020 | 正常／計算 | 四位金額半數遠離零：3×1.005×5% → 3.015／0.1508／3.1658；0.00005 → 0.0001；13+6 位最大值不經 double；body 只送有數量行、號碼去空白、保存行號保留、新行從最大行號＋1；選單→預填訂單價稅→即時金額與合計→POST→導向 `?id=`（截斷變異 3 紅） | U、E01 | REQ_F4114.8.2 | PASS |
 | PUR-INV-UI-021 | 邊界 | 號碼空白／81 字／零寬字元／孤立代理拒絕，80 字與 emoji 接受；數量 0、7 位小數、14 位整數；單價負數；稅率 100.0001、5 位小數；單行含稅 ≥10^15、合計 ≥10^15；全部留空提示 1～1000 行；無任何請求；超過可開票、稅率不同只警告 | U、E02 | REQ_F4114.8.2 | PASS |
@@ -70,7 +70,7 @@
 
 依 `myerp-test-scenarios`：`U` 為 Angular 單元（`purchase-return-form.spec.ts`、`purchase-return-actions.spec.ts`，以原始 JSON 文字驗證 13＋6 位精確小數），`E` 為模擬後端 Playwright（`tests/e2e/specs/purchasing-return-form.spec.ts`，畫面訊息與後端實際收到的 body／保存筆數雙斷言）。後端保存與選項由 007c3／007e5a 的真實 SQL 案例覆蓋。
 
-| ID | 類別 | 情境與預期 | 層級 | 需求 | 結果 |
+| Test Case ID | Category | Description | Level | Related REQ_F | Status |
 |---|---|---|---|---|---|
 | PUR-RET-UI-016 | 正常 | 列表「新增退貨」→ 選採購單（選項欄位、keyword／分頁參數）→ 每個尚可退的已過帳收貨行一列（全退行不列）、顯示收貨單號／日期／行號、已收／已退／待退／可退、已開票／未開票可退、收貨單位成本；改選出庫倉（選回收貨倉視為預設 null）；批號逐批輸入數量、序號勾選；body 只送有數量的行、行號連續、空白批號不送；成功提示並導回詳情、未儲存標記清除。 | U、E | REQ_F4114.7.2 | PASS（變異：送出空白批號 → 紅） |
 | PUR-RET-UI-017 | 邊界／驗證 | 無採購單、無效日期（2027-02-29）、0 行；數量 0／7 位小數／14 位整數、序號非整數、批號數量非法、批號超過收貨批量、批序號合計超過數量逐欄提示且不送出；13＋6 位上限、整批退、2028-02-29、批序號不足可存。超過可退量警告「儲存會被拒絕」；超過未開票可退警告「送審會被拒絕」；批序號不足警告。 | U、E | REQ_F4114.7.2 | PASS |
@@ -102,7 +102,7 @@
 
 依 `myerp-test-scenarios`：`U` 為 Angular 單元（`purchase-return.spec.ts`、`purchase-return-actions.spec.ts`，以原始 JSON 文字回應驗證精確小數），`E` 為模擬後端 Playwright（`tests/e2e/specs/purchasing-return.spec.ts`、`purchasing-return-actions.spec.ts`，畫面與攔截到的請求／下載檔／模擬保存狀態雙斷言）。後端 LIST／CSV／READ／SUBMIT／DELETE 已由 PUR-RET-LST、PUR-RET-DRF、PUR-RET-SUB 系列驗收。
 
-| ID | 類別 | 情境與預期 | 層級 | 需求 | 結果 |
+| Test Case ID | Category | Description | Level | Related REQ_F | Status |
 |---|---|---|---|---|---|
 | PUR-RET-UI-001 | 正常／邊界 | 列表顯示退貨單號、採購單號（缺號顯示「採購單 ID n」）、總量 12,345.123456、金額 1,234,567,890,123.1234；詳情逐行顯示來源收貨單／行、13＋6 位數量、0.000001 尚可退量、Posted 原入庫成本、批號、序號、無追蹤「—」。 | U、E | REQ_F4114.7.1 | PASS |
 | PUR-RET-UI-002 | 邊界／錯誤 | 尚未有資料、篩選無結果、列表 500（traceId）三種空狀態不同；無效日期、閏年邊界、起迄倒置、採購單 ID 負數／小數送出前提示且不發請求；無明細保存單顯示「此退貨單沒有明細」。 | U、E | REQ_F4114.7.1 | PASS |
@@ -119,7 +119,7 @@
 | PUR-RET-UI-013 | 422 整單拒絕 | QUANTITY_EXCEEDED／INVOICED_QUANTITY_EXCEEDED 列出受影響退貨行（表格標示）及各收貨行申請／尚可退（／已開票）精確數字；INV.STOCK.INSUFFICIENT；500 traceId；保存狀態不變。 | U、E | REQ_F4114.7.3 | PASS（變異：送審錯誤改用一般 JSON 解析 → 紅） |
 | PUR-RET-UI-014 | 409／404 | 版本衝突重讀並同步列表；已刪除單關閉詳情並重載列表。 | U、E | REQ_F4114.7.3 | PASS |
 | PUR-RET-UI-015 | 正常／危險操作 | 刪除為危險確認、送出版本、成功後關閉詳情並重載列表；NOT_DELETABLE 重讀。 | U、E | REQ_F4114.7.3 | PASS |
-| PUR-RET-UI-NA | 部分結果／檔案上傳 | 單筆動作無部分成功；無檔案上傳；表單（建立／修訂）屬 007e5。 | — | — | N/A |
+| PUR-RET-UI-NA | 部分結果／檔案上傳 | 單筆動作無部分成功；無檔案上傳；表單（建立／修訂）屬 007e5。 | — | - | N/A |
 
 ## WU-PUR-007e3b 介面 4.5／4.6 收貨建立／修訂表單（2026-11-29T02:04:00+08:00）
 
@@ -141,7 +141,7 @@
 
 依 `myerp-test-scenarios`：`I` 為真實 SQL＋受權 HTTP（`PurchaseReceiptOptionsHttpTests`，真實 MD 物料／供應商／倉庫與採購單來源列）。
 
-| ID | 類別 | 情境與預期 | 層級 | 需求 | 結果 |
+| Test Case ID | Category | Description | Level | Related REQ_F | Status |
 |---|---|---|---|---|---|
 | PUR-RECV-OPT-001 | 權限 | 三個選項路由：未登入 401；只有 RECEIPT.VIEW＋ORDER.VIEW／CREATE＋RETURN.CREATE 403 COMMON.PERMISSION.DENIED；CREATE 用戶切到他公司 403；只有 CREATE 或只有 EDIT（Self 範圍）皆 200。 | I | REQ_F4114.2.2, REQ_F4114.2.3 | PASS |
 | PUR-RECV-OPT-002 | 正常／狀態限制 | 採購單選項只列 Approved 且尚有可收行者（部分收貨＋待審仍有餘量的單、較舊單）；全數已收或待審佔滿、Draft、Cancelled、已刪、他公司單皆不列；業務日降冪排序、totalCount 2。 | I | REQ_F4114.2.2 | PASS（變異：移除可收行條件 → 紅） |
@@ -159,7 +159,7 @@
 
 依 `myerp-test-scenarios`：`U` 為 Angular 單元（`purchase-receipt-actions.spec.ts`，HttpTestingController 以原始 JSON 文字回應），`E` 為模擬後端 Playwright（`tests/e2e/specs/purchasing-receipt-actions.spec.ts` E06～E08，畫面與攔截到的請求雙斷言）。後端 SUBMIT／DELETE 規則已由 PUR-RECV-SUB、PUR-RECV-DEL、PurchaseReceiptTrackingTests 真實 SQL 驗收。
 
-| ID | 類別 | 情境與預期 | 層級 | 需求 | 結果 |
+| Test Case ID | Category | Description | Level | Related REQ_F | Status |
 |---|---|---|---|---|---|
 | PUR-RECV-UI-010 | 錯誤（規則） | 動作失敗解析：409 CONCURRENCY、422 NOT_SUBMITTABLE／NOT_DELETABLE／APPROVAL_STATE_CHANGED → 重新讀取詳情；404 → 重新載入列表；QUANTITY_EXCEEDED／INVALID_SOURCE／COST_UNAVAILABLE／409 POSTING_CONFLICT 只顯示原因不重讀；TRACKING_REQUIRED／TRACKING_MODE_MISMATCH／SERIAL_DUPLICATE 保留 `lineNo`；`lineNo` 為 0、字串時捨棄；400 逐欄；403；500 traceId；斷線。 | U | REQ_F4114.2.4, REQ_F4114.2.6 | PASS |
 | PUR-RECV-UI-011 | 狀態／權限 | Draft 顯示送審＋刪除；Draft 無明細停用送審並說明；Rejected 不顯示刪除（後端只刪 Draft）、停用送審並說明須先修訂；PendingApproval／Posted 無按鈕並以文字說明；缺 SUBMIT／DELETE 權限不顯示對應按鈕；處理中停用並顯示「儲存中」。 | U、E | REQ_F4114.2.4, REQ_F4114.2.6 | PASS（E08 Rejected） |
@@ -168,13 +168,13 @@
 | PUR-RECV-UI-014 | 衝突 | 409 版本衝突顯示「已被他人修改」並重新讀取保存詳情（新版本、新狀態、按鈕隨狀態改變）；刪除 404 關閉詳情、顯示找不到並重新載入列表。 | U、E | REQ_F4114.2.4, REQ_F4114.2.6 | PASS（UX 審查發現列表列未同步，先紅後綠；E07） |
 | PUR-RECV-UI-015 | 正常／錯誤 | 刪除為危險確認（說明單號保留不重用、庫存與採購單不變），送出 `?version=`，成功關閉詳情並重新載入列表；422 NOT_DELETABLE 顯示原因並重新讀取。 | U、E | REQ_F4114.2.6 | PASS（E08） |
 | PUR-RECV-UI-016 | i18n | 新增 pur.receipt 動作 key 與 errors.PUR.RECEIPT 動作錯誤三語一致；E2E 守衛檢查未翻譯 key。 | U、E | REQ_F4114.2.4 | PASS |
-| PUR-RECV-UI-NA2 | 邊界／部分結果／檔案 | 單張單據動作：無批次、無部分成功、無檔案、無輸入欄位；跨公司由切換公司清除詳情（PUR-RECV-UI-009）及後端 404 涵蓋。 | — | — | N/A |
+| PUR-RECV-UI-NA2 | 邊界／部分結果／檔案 | 單張單據動作：無批次、無部分成功、無檔案、無輸入欄位；跨公司由切換公司清除詳情（PUR-RECV-UI-009）及後端 404 涵蓋。 | — | - | N/A |
 
 ## WU-PUR-007e1 介面 4.4 採購收貨列表／詳情／CSV／列印（2026-11-28T21:57:23+08:00）
 
 依 `myerp-test-scenarios`：`U` 為 Angular 單元（`purchase-receipt.spec.ts`，HttpTestingController 以原始 JSON 文字回應以驗證精確小數），`E` 為模擬後端 Playwright（`tests/e2e/specs/purchasing-receipt.spec.ts`，畫面與攔截到的請求／下載檔雙斷言）。後端 LIST／CSV／READ 已由 PUR-RECV-LST-001～006、PUR-RECV-DRF 系列驗收。
 
-| ID | 類別 | 情境與預期 | 層級 | 需求 | 結果 |
+| Test Case ID | Category | Description | Level | Related REQ_F | Status |
 |---|---|---|---|---|---|
 | PUR-RECV-UI-001 | 正常／邊界 | 列表顯示收貨單號、採購單號（缺號時顯示「採購單 ID n」）、狀態、行數、總量 12,345.123456；詳情逐行顯示 13 位整數＋6 位小數數量、0.000001 成本、批號含生產／有效日期、無日期批號、序號、無追蹤「—」；Posted 說明已入庫。 | U、E | REQ_F4114.2.1 | PASS |
 | PUR-RECV-UI-002 | 邊界／錯誤 | 尚未有資料、篩選無結果、列表 500（含 traceId）三種空狀態文字不同；起迄日倒置、無效日期（2/30）、閏年 2/29 邊界、採購單 ID 0／小數在送出前逐欄提示且不發請求；無明細的保存單顯示「此收貨單沒有明細」。 | U、E | REQ_F4114.2.1 | PASS |
@@ -185,13 +185,13 @@
 | PUR-RECV-UI-007 | 錯誤／逾時 | 匯出 422 上限、403、500 traceId、400 逐欄、逾時、斷線、429 各有提示；匯出中按鈕停用並說明；新搜尋取消進行中的匯出；0 筆時停用並說明原因。 | U、E | REQ_F4114.2.1 | PASS |
 | PUR-RECV-UI-008 | i18n | pur.receipt 全部 key 與 errors.PUR.RECEIPT 三語一致；E2E 守衛檢查未翻譯 key。 | U、E | REQ_F4114.2.1 | PASS |
 | PUR-RECV-UI-009 | 權限（跨公司） | 切換公司重新讀取列表並清除舊詳情與舊列。 | U | REQ_F4114.2.1 | PASS |
-| PUR-RECV-UI-NA | 重複／部分結果／409／422 動作 | 本切片唯讀：無寫入、批次或版本衝突；送審／刪除的 409／422 與確認框屬 007e2，表單屬 007e3。 | — | — | N/A |
+| PUR-RECV-UI-NA | 重複／部分結果／409／422 動作 | 本切片唯讀：無寫入、批次或版本衝突；送審／刪除的 409／422 與確認框屬 007e2，表單屬 007e3。 | — | - | N/A |
 
 ## WU-PUR-007c5 退貨 LIST／CSV（2026-11-28T21:34:33+08:00）
 
 依 `myerp-test-scenarios`：`I` 為真實 SQL＋真實 SYS 核准＋真實 INV 過帳（取得 OriginalUnitCost），`H` 為受權 HTTP，`U` 為單元。測試類 `PurchaseReturnSubmissionTests`（partial `.Query.cs`）、`PurchaseOrderHttpTests.PurchaseReturnRoutes…`、`PurchaseReturnCsvTests`。種子：Draft d1（2＋1.5、收貨成本 4）、Posted d2（1、原入庫成本 4，過帳後收貨行成本改 5）、軟刪 Draft 一張。
 
-| ID | 類別 | 情境與預期 | 層級 | 需求 | 結果 |
+| Test Case ID | Category | Description | Level | Related REQ_F | Status |
 |---|---|---|---|---|---|
 | PUR-RET-LST-001 | 正常／邊界 | 預設 -businessDate、businessDate／documentNo 升降冪、第 2 頁、status（含 0 筆 Rejected）、purchaseOrderId、keyword（採購單號片段含前後空白、退貨單號）、from／to 同日邊界、無結果；摘要含採購單號、供應商、幣別、行數 2、總量 3.5、金額 14 暫估；Posted 金額 4（原成本，非收貨成本 5）不暫估；軟刪不出現。 | I | REQ_F4114.7.1 | PASS（變異：成本取收貨優先 → 紅） |
 | PUR-RET-LST-002 | 錯誤 | from > to、purchaseOrderId 0、未知狀態、非白名單排序、兩個排序、pageSize 0 皆 400；CSV 未知狀態 400。 | I | REQ_F4114.7.1 | PASS |
@@ -199,7 +199,7 @@
 | PUR-RET-LST-004 | 檔案 | CSV 每保存行一列、列表排序且同單按行號、忽略分頁、BOM、CRLF、繁中表頭／狀態／成本來源（入庫原成本 vs 收貨單位成本（暫估））、英文表頭；軟刪不匯出；0 行只有表頭；超上限 422 PUR.RETURN.EXPORT_LIMIT 零輸出且不呼叫標頭回呼。 | I | REQ_F4114.7.1 | PASS（變異：缺明確 !IsDeleted → 紅） |
 | PUR-RET-LST-005 | 權限／HTTP | 匿名 LIST 401；只有 EDIT＋EXPORT 時 LIST／CSV 403；VIEW 200 totalCount 0、未知狀態 400；VIEW 無 EXPORT CSV 403；VIEW＋EXPORT 200 text/csv、purchase-returns.csv、X-Export-Row-Count 0、BOM；purchaseOrderId=0 400。 | H | REQ_F4114.7.1 | PASS |
 | PUR-RET-LST-U01～U03 | 檔案 | CSV 行格式、公式防護（=、+、-）、三語狀態與成本來源、未知狀態例外、空值欄、表頭數 14；金額逐行四位 AwayFromZero；上限含 10000、10001 422。 | U | REQ_F4114.7.1 | PASS |
-| PUR-RET-LST-NA | 部分結果／重複／狀態／關聯 | 唯讀查詢無批次、無寫入：部分成功、重複代碼、409 不適用；所有狀態皆可列出（無禁止操作）；引用關聯只讀取保存號碼，採購單／收貨被停用不影響；500／逾時沿全域 ProblemDetails，畫面屬 007e。 | — | — | N/A |
+| PUR-RET-LST-NA | 部分結果／重複／狀態／關聯 | 唯讀查詢無批次、無寫入：部分成功、重複代碼、409 不適用；所有狀態皆可列出（無禁止操作）；引用關聯只讀取保存號碼，採購單／收貨被停用不影響；500／逾時沿全域 ProblemDetails，畫面屬 007e。 | — | - | N/A |
 
 ## WU-PUR-007c4 退貨 SUBMIT、SYS 核准過帳與駁回釋回（2026-11-28T21:12:59+08:00）
 
@@ -297,18 +297,18 @@
 
 依 `myerp-test-scenarios` 逐類檢查。I＝真實 SQL＋真實 SYS 審批引擎；H＝受權 HTTP。最終核准過帳 INV 留 007b；DELETE／LIST／CSV 另列；畫面留 007e。
 
-| ID | 類別 | 情境／預期 | 層級 | 需求 | 結果 |
+| Test Case ID | Category | Description | Level | Related REQ_F | Status |
 |---|---|---|---|---|---|
 | PUR-RECV-SUB-001 | 正常 | Draft 兩行同訂單行 1＋2 送審：PendingApproval、版本遞增、訂單行 pending_receipt_reserved 0→3、SYS 待審實例金額＝Σ 行量×單位成本（本位幣 4 位）；已收量仍 0，不寫 INV。 | I | REQ_F4114.2.4 | PASS |
 | PUR-RECV-SUB-002 | 邊界／部分結果 | 他單已待審 2、本單 3 恰等訂單量 5 成功；本單 3.000001 → 422 QUANTITY_EXCEEDED；多來源時後一來源不足整單零變更（狀態、版本、預留、SYS 實例皆不變）。整單原子，部分成功不適用。 | I | REQ_F4114.2.4 | PASS |
 | PUR-RECV-SUB-003 | 重複與衝突 | 舊版本／版本 0 → 409 零變更；兩連線各送 3 爭同一訂單行（量 5），最多一單成功，輸家仍 Draft、無 SYS 實例，預留恰 3。 | I | REQ_F4114.2.4 | PASS |
 | PUR-RECV-SUB-004 | 權限 | 無 SUBMIT → 403；本人範圍他人單、他公司 → 404；HTTP 匿名 401、只有 EDIT → 403、有 SUBMIT 不存在 → 404。 | I,H | REQ_F4114.2.4 | PASS |
-| PUR-RECV-SUB-005 | 狀態 | PendingApproval／Rejected／Posted 送審 → 422 NOT_SUBMITTABLE（Rejected 須先修訂回 Draft）；訂單已非 Approved（Cancelled）→ 422 INVALID_SOURCE；皆零變更。 | I | REQ_F4114.2.3～4 | PASS |
+| PUR-RECV-SUB-005 | 狀態 | PendingApproval／Rejected／Posted 送審 → 422 NOT_SUBMITTABLE（Rejected 須先修訂回 Draft）；訂單已非 Approved（Cancelled）→ 422 INVALID_SOURCE；皆零變更。 | I | REQ_F4114.2.3, REQ_F4114.2.4 | PASS |
 | PUR-RECV-SUB-006 | 關聯 | 無啟用審批流程（SYS 零步驟立即核准）時，因最終核准過帳 INV 尚未交付（007b），回 422 APPROVAL_FLOW_REQUIRED 並整筆回滾（ADR-219）。 | I | REQ_F4114.2.4 | PASS |
 | PUR-RECV-SUB-007 | 錯誤 | 注入 UPDATE 訂單行或 INSERT SYS 實例失敗 → 整筆回滾（預留、狀態、實例皆無），重試成功。 | I | REQ_F4114.2.4 | PASS |
-| PUR-RECV-SUB-008 | 狀態／關聯 | SYS 駁回：收貨 Rejected，只釋回本單 3、保留他單 2；重複駁回處理 → 409 不二次釋回；SYS 核准在 007a9 回 422 POSTING_NOT_AVAILABLE，審批動作整筆回滾、實例仍待審、預留不變。 | I | REQ_F4114.2.4～5 | PASS |
+| PUR-RECV-SUB-008 | 狀態／關聯 | SYS 駁回：收貨 Rejected，只釋回本單 3、保留他單 2；重複駁回處理 → 409 不二次釋回；SYS 核准在 007a9 回 422 POSTING_NOT_AVAILABLE，審批動作整筆回滾、實例仍待審、預留不變。 | I | REQ_F4114.2.4, REQ_F4114.2.5 | PASS |
 | PUR-RECV-SUB-009 | 錯誤 | 400／409／422 經既有例外中介軟體回 ProblemDetails；畫面提示與重讀留 007e。 | H | REQ_F4114.2.4 | PASS（403／404 ProblemDetails）；畫面 TODO（007e） |
-| PUR-RECV-SUB-010 | 檔案 | 送審與駁回無檔案輸入，不適用。 | — | — | N/A |
+| PUR-RECV-SUB-010 | 檔案 | 送審與駁回無檔案輸入，不適用。 | — | - | N/A |
 
 ## WU-PUR-007a8 授權收貨草稿 CREATE／EDIT／READ（2026-11-28T15:19:42+08:00）
 
@@ -358,7 +358,7 @@
 
 依 `myerp-test-scenarios` 逐類核對：正常（Draft 軟刪後單號／行／金額保留、請購已轉量不變）、邊界（版本 0 與 +1、ID 0）、重複衝突（重複刪除 404、舊版本 409、刪除後同單號不可再建）、部分結果（單筆整體動作，無批次；UPDATE 故障整筆回滾）、權限（匿名 401、未指派公司 403、EDIT 不含 DELETE 403、本人範圍他人／分店不符／他公司 404）、狀態（Draft／Rejected 可刪；PendingApproval／Approved／Cancelled 422）、關聯（駁回已釋回不再釋回、SYS 歷史保留）、錯誤（ProblemDetails 含 errorCode／traceId）；檔案不適用。略過狀態守衛的變異使 5 個案例轉紅。
 
-| ID | 類別 | 情境／預期 | 層級 | 需求 | 結果 |
+| Test Case ID | Category | Description | Level | Related REQ_F | Status |
 |---|---|---|---|---|---|
 | PUR-PO-DEL-001 | 正常／重複 | 已轉量 4 的請購行被 Draft 引用（未送審）：刪除後 query filter 不可見；忽略過濾讀到 is_deleted、deleted_at＝IClock、狀態 Draft、單號／金額／旗標 false 不變、2 行保留、已轉量 4、無 SYS 實例；再刪（任何版本）404；以同單號新建 DbUpdateException（單號不重用）。 | I | REQ_F4114.1.6 | PASS 1/1 |
 | PUR-PO-DEL-002 | 關聯／狀態 | 一步流程送審（已轉量 1→6）後 SYS 駁回釋回至 1；以目前版本刪除 Rejected 成功，已轉量仍 1（不二次釋回），SYS 駁回實例保留。 | I | REQ_F4114.1.5, REQ_F4114.1.6 | PASS 1/1 |
@@ -381,7 +381,7 @@
 
 依 `myerp-test-scenarios` 逐類核對：正常（多級核准、駁回釋回）、邊界（中間核准、人工行無來源不釋回、兩請購行聚合）、重複衝突（完成後再決定、訂單狀態／旗標不符 409）、部分結果（任何一行釋回不一致整筆 409、無部分釋回）、權限（審批人資格由 SYS 引擎守衛；受權 HTTP 留 006b3）、狀態（Draft／Approved／Rejected／旗標 false 均拒絕）、關聯（請購行讀取忽略軟刪過濾，釋回不受來源後續狀態影響）、錯誤交易（三種 UPDATE 故障整筆回滾）；檔案不適用（無匯入匯出）。`PurchaseOrderSubmissionTests`（含 `.Approval`）18/18，處理器經 `PurchasingModule` 註冊解析；未註冊時 6 案例紅，略過釋回的變異使 5 案例紅。
 
-| ID | 類別 | 情境／預期 | 層級 | 需求 | 結果 |
+| Test Case ID | Category | Description | Level | Related REQ_F | Status |
 |---|---|---|---|---|---|
 | PUR-PO-DEC-001 | 正常／邊界 | 兩步流程：中間核准後訂單仍 PendingApproval、已轉量 6 不變；最終核准 Approved、旗標保留 true、已轉量仍 6；完成後再駁回 422 `SYS.APPROVAL.NOT_PENDING`，訂單與請購量不變。 | I | REQ_F4114.1.4, REQ_F4114.1.5 | PASS 1/1（PUR-PO-004 核准部分、PUR-PO-015） |
 | PUR-PO-DEC-002 | 正常／關聯 | 兩條請購行（同行兩訂單行聚合 2＋3、另一行 5）加人工行：駁回帶意見後 Rejected、旗標 false、兩條請購行各釋回一次（6→1、5→0），意見保存於 SYS 步驟；他單取走餘量後修訂重送按當時餘量 422 `PUR.ORDER.REQUISITION_INSUFFICIENT`（本單 5、可用 2），不消耗。 | I | REQ_F4114.1.4, REQ_F4114.1.5 | PASS 1/1（PUR-PO-004 駁回部分） |
@@ -393,7 +393,7 @@
 
 依 `myerp-test-scenarios` 逐類核對：單張整單送審，無批次部分成功或檔案；正常／邊界／重複衝突／部分結果／權限／狀態／關聯／錯誤交易均有真實 SQL＋真實 SYS 引擎案例；受權 HTTP 與 ProblemDetails 擴充欄位留 006b3，SYS 決策處理器留 006b2，畫面留 006e／006f。`PurchaseOrderSubmissionTests` 12/12；停用餘量檢查的變異使 2 案例轉紅（證明測試有效）。
 
-| ID | 類別 | 情境／預期 | 層級 | 需求 | 結果 |
+| Test Case ID | Category | Description | Level | Related REQ_F | Status |
 |---|---|---|---|---|---|
 | PUR-PO-SUB-001 | 正常／重複 | 零步驟：同單兩行引用同一請購行（2＋3）加一人工行，送審即 Approved、SYS 實例 Approved（0 步、金額＝保存 baseGross、單號一致）；另一單再引用 4，已轉量 1→10 為兩單總和；消耗旗標 true；無 INV 異動。 | I | REQ_F4114.1.4, REQ_F4114.3.1 | PASS 1/1（PUR-PO-003） |
 | PUR-PO-SUB-002 | 邊界／狀態 | 一步流程：本單量剛好等於餘量（10−4＝6）成功，PendingApproval＋Pending 實例；以新版本重送 422 `PUR.ORDER.NOT_SUBMITTABLE`、舊版本 409，已轉量不再增加、實例仍一筆。 | I | REQ_F4114.1.4 | PASS 1/1（PUR-PO-007／014／015） |
@@ -420,14 +420,14 @@
 
 依 `myerp-test-scenarios` 逐類核對：單張整單修訂，無批次部分成功或檔案。受權 HTTP 缺 EDIT 403／跨公司、雙連線競態與 Down／Up 留 006a4；前端修訂頁留 006e。
 
-| ID | 類別 | 情境／預期 | 層級 | 需求 | 結果 |
+| Test Case ID | Category | Description | Level | Related REQ_F | Status |
 |---|---|---|---|---|---|
 | PUR-PO-EDIT-001 | 正常／關聯 | 改供應商、業務日、備註（去空白）；行 1 改量、刪行 2、加行 3；單號不變、版本 +1、行 1 保留 ID、表頭與行原幣／本位幣價稅重算，請購 `ordered_quantity` 不變。 | I | REQ_F4114.1.3 | PASS 1/1 |
 | PUR-PO-EDIT-002 | 重複／衝突／狀態 | 版本 +1 與 0 均 409；PendingApproval／Approved／Cancelled 422 `PUR.ORDER.NOT_EDITABLE`；保存行與備註零變更。 | I | REQ_F4114.1.3 | PASS 1/1 |
 | PUR-PO-EDIT-003 | 狀態 | Rejected 修訂後回 Draft、金額重算、版本 +1。 | I | REQ_F4114.1.3 | PASS 1/1 |
 | PUR-PO-EDIT-004 | 權限／資料範圍 | EDIT 本人範圍：他人 404；無 EDIT 403；他公司 404；版本不變。 | I | REQ_F4114.1.3 | PASS 1/1；HTTP 缺權 403 留 006a4 |
 | PUR-PO-EDIT-005 | 關聯／全部失敗 | 新增行引用不存在請購行整單 422，原行數量不變。 | I | REQ_F4114.1.3 | PASS 1/1 |
-| PUR-PO-EDIT-006 | 狀態／關聯 | 決標行改量、改價、改物料、改稅率、被刪除，或改供應商，各 422 `PUR.ORDER.AWARD_LINE_LOCKED`；保持決標行並加人工行可保存：決標行保留 6% 快照與保存金額、原幣金額仍 null、決標來源連結仍在，人工行按 MD 10% 計價，表頭 75。 | I | REQ_F4114.1.3、BR-PUR-022 | PASS 1/1 |
+| PUR-PO-EDIT-006 | 狀態／關聯 | 決標行改量、改價、改物料、改稅率、被刪除，或改供應商，各 422 `PUR.ORDER.AWARD_LINE_LOCKED`；保持決標行並加人工行可保存：決標行保留 6% 快照與保存金額、原幣金額仍 null、決標來源連結仍在，人工行按 MD 10% 計價，表頭 75（BR-PUR-022）。 | I | REQ_F4114.1.3 | PASS 1/1 |
 | PUR-PO-EDIT-007 | 權限 | 匿名 PUT 401。 | I | REQ_F4114.1.3 | 隨 RequisitionHttpTests 全量 |
 | PUR-PO-EDIT-NA | 部分結果／檔案 | PUT 整單原子保存，任何一行錯誤整單失敗；無上傳下載。 | I | REQ_F4114.1.3 | 按契約不適用 |
 
@@ -435,7 +435,7 @@
 
 依 `myerp-test-scenarios` 逐類核對 PUR-PO-001～024；本切片是單張整單保存，沒有批次部分成功或檔案上傳。無權限、跨公司、MD 停用／生效日、來源狀態、發號後故障、雙連線與 EDIT／VIEW 尚待 006a 後續真實 HTTP／SQL 驗收；前端錯誤顯示與 CSV 留 006e／006f。
 
-| ID | 類別 | 情境／預期 | 層級 | 需求 | 結果 |
+| Test Case ID | Category | Description | Level | Related REQ_F | Status |
 |---|---|---|---|---|---|
 | PUR-PO-CREATE-001 | 正常／關聯 | 兩行人工草稿在交易內保存，原幣／本位幣價稅逐行與表頭一致，來源請購 `ordered_quantity` 不變。 | I | REQ_F4114.1.2 | PASS 1/1 |
 | PUR-PO-CREATE-002 | 狀態／關聯／全部失敗 | 不存在請購來源整單 422；沒有表頭或行保存。 | I | REQ_F4114.1.2 | PASS 1/1 |
@@ -862,7 +862,7 @@
 
 ## WU-PUR-008a24 — Draft 修訂保存離線預檢
 
-| ID | 類別 | 情境／預期 | 層級 | 需求 | 結果 |
+| Test Case ID | Category | Description | Level | Related REQ_F | Status |
 |---|---|---|---|---|---|
 | PUR-MATCH-U97 | 正常／邊界 | 閏日 Draft 修訂沿用已保存發票 ID／版本；相同持有者可留原號，已驗身份與待寫入意圖相同。 | U | REQ_F4114.8.3 | PASS |
 | PUR-MATCH-U98 | 狀態／衝突 | 待審、已過帳、已刪拒絕；舊版本或零版本回 409，不回意圖。 | U | REQ_F4114.8.3 | PASS |
@@ -955,7 +955,7 @@
 
 ## WU-PUR-008a13 — 供應商發票號重複離線判定
 
-| ID | 類別 | 情境／預期 | 層級 | 需求 | 結果 |
+| Test Case ID | Category | Description | Level | Related REQ_F | Status |
 |---|---|---|---|---|---|
 | PUR-MATCH-U57 | 正常／衝突 | 同公司同供應商等價鍵已存在時 409；軟刪持有者仍佔號。 | U | REQ_F4114.8.2, REQ_F4114.8.6 | PASS |
 | PUR-MATCH-U58 | 邊界／重複 | 編輯本張發票可沿用原號，另一張 ID 不可；不同公司或供應商可用同號。 | U | REQ_F4114.8.2 | PASS |
@@ -1004,7 +1004,7 @@
 
 ## WU-PUR-008a9 — POST 離線整單預檢
 
-| ID | 類別 | 情境與預期 | 層級 | 需求 | 結果 |
+| Test Case ID | Category | Description | Level | Related REQ_F | Status |
 |---|---|---|---|---|---|
 | PUR-MATCH-U39 | 正常 | Matched 零差異重驗身份、價稅與量後，產生整單預留轉已開票量計畫。 | U | REQ_F4114.8.5 | PASS |
 | PUR-MATCH-U40 | 正常／關聯 | 差異行有相同種類、基準、值、差額的保存 Accept 決定及原因，才可 POST；訂單價稅變動後拒絕。 | U | REQ_F4114.8.5 | PASS |
@@ -1052,7 +1052,7 @@
 
 ## WU-PUR-008a5 — 價稅差異逐行決定離線預檢
 
-| ID | 類別 | 情境／預期 | 層級 | 需求 | 結果 |
+| Test Case ID | Category | Description | Level | Related REQ_F | Status |
 |---|---|---|---|---|---|
 | PUR-MATCH-U20 | 正常 | Disputed 的每個差異行各接受一次且附原因，結果 Matched；輸出保留原行差額與原因。 | U | REQ_F4114.8.4 | PASS |
 | PUR-MATCH-U21 | 正常／狀態 | 任一行拒絕使整單 Draft；全部決定保留為歷史，但不得作過帳授權。 | U | REQ_F4114.8.4 | PASS（純決策；保存待 008a） |

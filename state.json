@@ -4,9 +4,9 @@
     "status":  "IN_PROGRESS",
     "phase":  "P1",
     "currentModule":  "DOC",
-    "currentWorkUnit":  "WU-DOC-P1-TRACE-INV",
-    "lastCompletedWorkUnit":  "WU-DOC-P1-TRACE-INV",
-    "nextAction":  "第一期衝刺：按 backlog 收窄表次序（1～9 已完成，現為緩衝期）。下一輪做 WU-DOC-P1-TRACE-PUR：按最新隔離 DocGen 報告（0 Error／608 Warning）核實 PUR 21 條 TRACE_GAP，逐條比對已交付程式碼的實際讀寫表、REQ_DS43／REQ_IO_A 與現有測試（注意 test-plan 非標準表頭會令測試不被辨認）；只補有證據的追溯，結果寫 PUR/trace-gap-audit.md，缺測試列第二期。deferredVerifications 不得單獨挑驗。",
+    "currentWorkUnit":  "WU-DOC-P1-TRACE-PUR",
+    "lastCompletedWorkUnit":  "WU-DOC-P1-TRACE-PUR",
+    "nextAction":  "第一期衝刺：按 backlog 收窄表次序（1～9 已完成，現為緩衝期）。下一輪做 WU-DOC-P1-TRACE-SD：按最新隔離 DocGen 報告（0 Error／587 Warning）核實 SD 18 條 TRACE_GAP，逐條比對已交付程式碼的實際讀寫表、REQ_DS43／REQ_IO_A 與現有測試；PUR 經驗：缺口多為 test-plan 中文表頭（DocGen 只認 Test Case ID＋Related REQ_F）、data-structure 非標準欄名或～範圍、後續交付動作未補關聯，轉表頭時需求欄只能留合法 REQ_F（—改-、～展開），否則產生 UNKNOWN_REQ_F Error。結果寫 SD/trace-gap-audit.md，缺測試列第二期。deferredVerifications 不得單獨挑驗。",
     "modules":  {
                     "SYS":  "DONE",
                     "MD":  "DONE",
@@ -296,5 +296,5 @@
                      "consecutiveRoundsWithoutIdea":  0
                  },
     "lastSuccessfulPush":  "2026-12-19T09:46:06+08:00",
-    "updatedAt":  "2026-12-19T09:46:06+08:00"
+    "updatedAt":  "2026-12-19T09:53:08+08:00"
 }
