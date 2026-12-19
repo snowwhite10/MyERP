@@ -1,5 +1,13 @@
 # 第一期緩衝期 UX 抽查
 
+## WU-FI-UX-SPOT-627 — 銷售收款建立／編輯 6.27／6.28（2026-12-19T20:17:44+08:00）
+
+- 依 FI `ui-spec.md` 6.27／6.28 審查必填與金額驗證、銀行參考重複 409、儲存成功（建立／編輯回列表）、編輯時狀態已變 422（`FI.COLLECTION.RECEIPT_INVALID_STATUS`）、儲存 500、版本衝突 409 及重載後成功。單筆表單的部分成功、全部略過不適用；無權限與網絡中斷已由既有 6.26 案例覆蓋，本輪不重評。
+- 既有 FI-COLL-UI-102/103、104/105 加一個臨時英文亮暗截圖流程（`TEMP 6.27/6.28 english states`）執行 3/3（56.9 秒）；臨時碼已撤回，重拍的既有 6.26 圖還原。新增並逐張目視 `tests/qa/FI/screenshots/6.27-validation-{light,dark}-en.png`、`6.27-duplicate-reference-*`、`6.27-created-*`、`6.28-invalid-status-*`、`6.28-server-error-*`、`6.28-stale-version-*`、`6.28-saved-*` 共十四圖；流程同時斷言 422 後資料未變、重載後保存為 Draft 版本 10。
+- 驗證錯誤逐欄英文原因、紅框並聚焦第一欄；重複參考在頂部與欄位旁說明「Nothing was saved」並保留輸入；建立成功提示含單號與「Submit it for approval when ready」，金額 123,456,789,012,345.6789 TWD 全位數；500 顯示可重試訊息與 `rc-save-500` 追蹤碼並保留表單；409 說明他人已修改並提供「Reload the latest saved collection」。亮暗文字、欄位與金額可讀，無原樣 i18n key。UX 清單 A1／A5／A6、B1／B2／B4／B5、C1／C5、D1／D4、E1～E4：**P1 0、P2 0、P3 1**。
+- P3（B2）：編輯頁 422 共用訊息寫「The latest status is shown.」，但編輯頁沒有自動重載，表單仍顯示「This collection was rejected…」舊狀態提示，須按重載才看到最新狀態（`6.28-invalid-status-{light,dark}-en.png`）；沒有保存任何資料且重載按鈕就在下方，不致誤操作。收款／付款核銷表單（STALE_CODES）同一做法，記 `WU-FI-COLL-628-STALE-STATUS-HINT` 一併處理。另重複參考訊息同時出現在頂部與欄位旁（其他收款只在欄位旁），資訊一致不誤導，不列項。
+- Web Interface Guidelines 審查 `collection-receipt-form.ts`：欄位有 label、錯誤貼近欄位、`erp-api-error-display` 提供 alert、焦點可見、長文字 `overflow-wrap:anywhere`；無其他發現。前端 production 建置由 Playwright webServer 完成；無產品碼、migration 或新增測試，未跑後端建置（無後端變更）。
+
 ## WU-FI-OC-604-PAYER-WIDTH — 其他收款列表 6.4 付款人欄寬修正（2026-12-19T20:13:05+08:00）
 
 - 依 WU-FI-UX-SPOT-605 的 P3（E3）修正付款人欄：表頭與資料各保留 15em 最小寬度（`payee-col`，做法同 5e2557a4）；長用戶文字仍換行並以 title 提供全文。表格保留內部橫向捲動，金額不換行，沒有更動 API、權限、資料或單據流程。
