@@ -345,6 +345,8 @@ export class PaymentSettlementForm implements HasUnsavedChanges {
         if (paymentSettlementLineErrors(e).length) this.refreshOpenAmounts(epoch);
         const code = (e?.error as { errorCode?: string } | null)?.errorCode ?? '';
         this.stale.set(STALE_CODES.includes(code));
+        // The form does not reload by itself, so the shared "latest status is shown" wording would mislead here.
+        if (code === 'FI.PAYMENT_SETTLEMENT.INVALID_STATUS') this.error.set('fi.paymentSettlement.statusChanged');
         this.focusFirstIssue();
       },
     });

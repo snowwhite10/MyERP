@@ -235,6 +235,8 @@ export class CollectionReceiptForm implements HasUnsavedChanges {
         this.issues.set(next);
         this.stale.set(code === 'COMMON.CONCURRENCY.CONFLICT' || code === 'FI.COLLECTION.RECEIPT_INVALID_STATUS'
           || code === 'FI.COLLECTION.RECEIPT_NOT_FOUND');
+        // The form does not reload by itself, so the shared "latest status is shown" wording would mislead here.
+        if (code === 'FI.COLLECTION.RECEIPT_INVALID_STATUS') this.error.set('fi.collectionReceipt.statusChanged');
         if (Object.keys(next).length) this.focusFirstIssue();
       },
     });

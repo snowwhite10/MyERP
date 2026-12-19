@@ -1,5 +1,7 @@
 # 進度總覽
 
+- 2026-12-19T20:24:02+08:00 WU-FI-COLL-628-STALE-STATUS-HINT 完成（P3，第一期緩衝期）：銷售收款編輯 6.28、收款核銷 6.30、付款核銷 6.16 表單收到 *_INVALID_STATUS 時，改用表單專用三語訊息「修改未儲存，請按重新載入查看目前狀態」，不再誤稱已顯示最新狀態；不自動重載以免丟失輸入，列表頁共用訊息不變。ng build 成功；相關單元 39/39；E2E FI-COLL-UI-104/105、FI-SETL-UI-108、FI-PSET-UI-102 加臨時截圖流程 4/4（臨時碼撤回、其他圖還原）；重拍並目視 6.28-invalid-status 英文亮暗圖。下輪 WU-FI-UX-SPOT-622。
+
 - 2026-12-19T20:17:44+08:00 WU-FI-UX-SPOT-627 完成（P3，第一期緩衝期）：依 FI 6.27／6.28 ui-spec 抽查銷售收款建立／編輯驗證、重複參考 409、建立成功、422 狀態已變、500、版本衝突 409 及重載後保存英文亮暗畫面。既有 FI-COLL-UI-102/103、104/105 加臨時截圖流程 3/3，臨時碼撤回、既有圖還原；新增十四張圖逐張目視。P1／P2 0，P3 1（編輯頁 422 訊息稱已顯示最新狀態但未重載）列 WU-FI-COLL-628-STALE-STATUS-HINT。無產品碼、migration 或新測試。詳見 ux-spot-checks.md；下輪 WU-FI-COLL-628-STALE-STATUS-HINT。
 
 - 2026-12-19T20:13:05+08:00 WU-FI-OC-604-PAYER-WIDTH 完成（P3，第一期緩衝期）：6.4 其他收款列表付款人欄增至 15em，英文 `Insurance refund revised` 在 1280px 單行，長文字仍換行並見全文；表格內捲動與頁面無水平溢出保留。後端 Debug 0 警告／錯誤、前端 production 建置成功，既有 FI-OC-UI-101／103 2/2；重拍 6.4-normal、6.5-submit-rejected 英文亮暗四圖目視，P1／P2 0。第一期 §14 未新增測試；下輪 WU-FI-UX-SPOT-627。

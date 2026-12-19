@@ -327,6 +327,8 @@ export class CollectionSettlementForm implements HasUnsavedChanges {
         if (settlementLineErrors(e).length) this.refreshOpenAmounts(epoch);
         const code = (e?.error as { errorCode?: string } | null)?.errorCode ?? '';
         this.stale.set(STALE_CODES.includes(code));
+        // The form does not reload by itself, so the shared "latest status is shown" wording would mislead here.
+        if (code === 'FI.COLLECTION.SETTLEMENT_INVALID_STATUS') this.error.set('fi.collectionSettlement.statusChanged');
         this.focusFirstIssue();
       },
     });

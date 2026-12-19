@@ -4,9 +4,9 @@
     "status":  "IN_PROGRESS",
     "phase":  "P1",
     "currentModule":  "FI",
-    "currentWorkUnit":  "WU-FI-UX-SPOT-627",
-    "lastCompletedWorkUnit":  "WU-FI-UX-SPOT-627",
-    "nextAction":  "第一期衝刺：按 backlog 收窄表次序（次序 1–9、緩衝文件覆核、WU-P0-015／016 smoke 均已完成；表中無待做項）。緩衝期下一項：WU-FI-COLL-628-STALE-STATUS-HINT（collection-receipt-form.ts 及 collection-settlement-form.ts／payment-settlement-form.ts 收到 *_INVALID_STATUS 時，表單未重載卻顯示「The latest status is shown.」；改為自動重載最新狀態並保留錯誤說明，或改表單用字眼；沿用既有 FI-COLL-UI-104/105、FI-SETL-UI-108、FI-PSET-UI-102 驗證）。第一期 §14 暫停新增測試；deferredVerifications 不單獨挑驗。",
+    "currentWorkUnit":  "WU-FI-COLL-628-STALE-STATUS-HINT",
+    "lastCompletedWorkUnit":  "WU-FI-COLL-628-STALE-STATUS-HINT",
+    "nextAction":  "第一期衝刺：按 backlog 收窄表次序（次序 1–9、緩衝文件覆核、WU-P0-015／016 smoke 均已完成；表中無待做項）。緩衝期下一項：WU-FI-UX-SPOT-622（依 FI ui-spec 抽查會計期間維護 6.21 與已過帳傳票查詢 6.22 的正常、空列表、搜尋無結果、500、網絡錯誤及英文亮暗畫面；沿用既有 E2E 加臨時截圖流程，臨時碼撤回、其他圖還原；修 P1／P2，P3 記 backlog）。第一期 §14 暫停新增測試；deferredVerifications 不單獨挑驗。",
     "modules":  {
                     "SYS":  "DONE",
                     "MD":  "DONE",
@@ -304,5 +304,5 @@
                      "consecutiveRoundsWithoutIdea":  0
                  },
     "lastSuccessfulPush":  "2026-12-19T20:18:59+08:00",
-    "updatedAt":  "2026-12-19T20:18:59+08:00"
+    "updatedAt":  "2026-12-19T20:24:36+08:00"
 }
