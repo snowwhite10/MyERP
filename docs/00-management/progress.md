@@ -1,5 +1,7 @@
 # 進度總覽
 
+- 2026-12-20T16:29:40+08:00 WU-DOC-P1-SCOPE-CLOSE 後續覆核：第一期收窄表 62/62 工作列 DONE，無新增優先工作；正式 SRS、SDS、需求總表及一致性報告四檔存在，報告 0 Error／373 Warning。2026-12 按時段邊界記 SKIP；13 項 deferredVerifications 保留既定補驗時機，2027-01 後接 WU-FI-010b3。本輪未修改產品碼或重跑建置、測試。
+
 - 2026-12-20T16:26:41+08:00 WU-DOC-P1-SCOPE-CLOSE 後續唯讀覆核：工作目錄乾淨，第一期收窄表內無 TODO／IN_PROGRESS／BLOCKED；正式 SRS、SDS、需求總表及一致性報告四檔存在，報告 0 Error／373 Warning。無新增第一期優先工作，依 2026-12 時段邊界記 SKIP；13 項 deferredVerifications 保留既定補驗時機，2027-01 後接 WU-FI-010b3。本輪未修改產品碼或重跑建置、測試。
 
 - 2026-12-20T16:23:54+08:00 WU-DOC-P1-SCOPE-CLOSE 後續唯讀覆核：第一期工作列 62/62 DONE，無新增優先工作；正式 SRS、SDS、需求總表與一致性報告四檔齊全，報告 0 Error／373 Warning。13 項 deferredVerifications 保留既定補驗時機；2026-12 按時段邊界記 SKIP，2027-01 後接 WU-FI-010b3。未修改產品碼或重跑建置、測試。
