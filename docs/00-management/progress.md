@@ -1,5 +1,7 @@
 # 進度總覽
 
+- 2026-12-20T11:59:19+08:00 WU-DOC-P1-SCOPE-CLOSE 後續覆核：第一期收窄表與緩衝段無 TODO／IN_PROGRESS／BLOCKED，正式 SRS、SDS、需求總表、一致性報告四檔均存在；報告 0 Error／373 Warning。無可選的新第一期單元，本輪按既定邊界記錄 SKIP；第二期 WU-FI-010b3 仍待 2027-01 後，13 項 deferredVerifications 保留原排程。未改產品碼，未重跑建置或測試。
+
 - 2026-12-20T11:40:43+08:00 WU-DOC-P1-SCOPE-CLOSE 完成（P3，第一期緩衝期）：核對收窄表 1–9 與既有緩衝 57/57 項 DONE，正式 SRS、SDS、需求總表、一致性報告均存在，最近一次帶 myerp schema 報告 0 Error／373 Warning。13 項資源延後驗證維持原排程；2026-12 無新增優先工作，WU-FI-010b3 依 backlog 於 2027-01 後開始。本單元只核對文件與狀態，未重跑建置或測試。
 
 - 2026-12-20T11:37:06+08:00 WU-DOC-P1-LATEST-REFRESH 完成（P3，第一期緩衝期）：以最新 FI／BI 規格重產正式 SRS、SDS、需求總表與 7.17 原型；記憶體守衛一次 PASS（8.056／8.037／8.041 GiB），帶 myerp schema 一致性 0 Error／373 Warning，較前次少 1。警告分類：TRACE_GAP 248、MISSING_SUBFUNCTION 122、PARITY_OPEN 3；介面 200、欄位 1012。後端 Debug 0 警告／錯誤，DocGen 測試 22/22。收窄表與緩衝已列項目均完成；2026-12 不提前做第二期 WU-FI-010b3。
