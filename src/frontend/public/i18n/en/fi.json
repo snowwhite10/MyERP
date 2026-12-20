@@ -440,6 +440,7 @@
   },
   "collectionSettlement": {
     "title": "Collection settlements",
+    "scrollHint": "Scroll the table sideways to see the amount, status and actions.",
     "intro": "A settlement applies a posted collection's unapplied cash to the same customer's open receivables. Only an approved and posted settlement reduces the receivables and the unapplied cash; drafts and pending ones reserve nothing.",
     "keyword": "Search settlements",
     "keywordHint": "Document no.…",

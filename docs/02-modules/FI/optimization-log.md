@@ -1,5 +1,9 @@
 # FI optimization log
 
+## 2026-12-20T11:19:59+08:00 — WU-FI-SETL-629-RESPONSIVE navigation follow-up
+
+The 6.29 filter form sends keyword, status and dates to the list API, but its browser URL does not reflect the filters, page, sort or open detail. Reloading and sharing the page therefore lose the view state. This is a P3 navigation improvement recorded as `WU-FI-SETL-629-URL` for the second phase, when new tests are permitted. The present narrow-layout review fixed the missing sideways-scroll hint and split Search/Reset controls; temporary keyboard/API query checks and the existing list E2E passed. No additional optimization was attempted under the first-phase rule.
+
 ## 2026-12-19T19:53:26+08:00 — WU-FI-OC-604-EMPTY-HINT stale settlement unit tests
 
 The full frontend run failed 54–152 tests across 4–11 unrelated files, with a different set each run; each file alone passed. Baseline (changes stashed) reproduced it with collection-settlement.spec.ts and payment-settlement.spec.ts alone. Cause: commit 9cff310d made a refused submit with line errors read the settlement detail to label lines by invoice number, but FI-SETL-UI-007 and FI-PSET-UI-007 never handled that GET. `HttpTestingController.verify()` in afterEach threw, TestBed was not reset, and every later file in the same Vitest worker failed with "Cannot configure the test module…". Fix: both tests now expect the detail read — the collection test checks the receivable #id label before it returns and the invoice number after; the payment test checks that a 404 keeps the payable #id with no new error and that a later read shows the invoice number. No product code changed; full run 1716/1716.

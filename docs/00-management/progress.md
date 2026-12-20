@@ -1,5 +1,7 @@
 # 進度總覽
 
+- 2026-12-20T11:19:59+08:00 WU-FI-SETL-629-RESPONSIVE 完成（P3，第一期緩衝期）：6.29 收款核銷列表 1024／768px 英文亮暗四圖逐張目視，修正無捲動提示（P2）及 1024px Reset 孤立換行（P3）。表格內捲、210px 客戶欄、大額完整、Search／Reset 鍵盤與 API query 一致；臨時 E2E 1/1、既有 FI-SETL-UI-101 1/1、前端 production 建置成功、後端 Debug 0 警告／錯誤。臨時碼及既有重拍差異撤回；瀏覽器 URL 未同步篩選列第二期 P3，下一輪 WU-FI-OC-604-RESPONSIVE。
+
 - 2026-12-20T11:10:51+08:00 WU-FI-COLL-626-RESPONSIVE 完成（P3，第一期緩衝期）：接續上輪未提交的臨時 6.26 幾何檢查與四張圖，修復窄版右側金額／操作缺捲動提示（P2）及 1024px Reset 孤立換行（P3）。1024／768px 英文亮暗四圖重拍逐張目視；臨時檢查 1/1、既有 FI-COLL-UI-101 1/1、前端 production 建置成功、後端 Debug 0 警告／錯誤。臨時碼及既有截圖重拍差異撤回，第一期未新增正式測試；下一輪 WU-FI-SETL-629-RESPONSIVE。
 
 - 2026-12-20T07:01:44+08:00 WU-FI-PSET-615-FILTER-ACTIONS 完成（P3，第一期緩衝期）：6.15 付款核銷篩選 Search／Reset 成組換行，1024／768px 英文亮暗四圖逐張目視，頁面無水平溢出；臨時 Playwright 幾何／鍵盤／URL 1/1、既有 FI-PSET-UI-101 1/1、前端 production 建置成功、後端 Debug 0 警告／錯誤。P1／P2／P3 0，臨時碼撤回，第一期未新增正式測試；下一輪 WU-FI-COLL-626-RESPONSIVE。
