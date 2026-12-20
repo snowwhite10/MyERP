@@ -1,5 +1,11 @@
 # 第一期緩衝期 UX 抽查
 
+## WU-FI-COLL-626-RESPONSIVE — 6.26 窄版收款列表（2026-12-20T11:10:51+08:00）
+
+- 依 FI `ui-spec.md` 6.26 覆核 1024／768px 英文亮暗正常列表。接續前輪臨時截圖發現：右側金額、未核銷、狀態與操作需要表格內捲，但無引導（P2）；1024px Search 留首列而 Reset 孤立第二列（P3）。新增有資料時才出現的三語捲動提示，兩鈕以同一 flex 群組換行。空列表與搜尋無結果不顯示提示；唯讀篩選的 409、422、部分成功及略過不適用。本輪未重拍 500、逾時與無權限；既有 6.26 UX 圖及測試已涵蓋代表狀態。
+- 臨時 Playwright 1/1 量測四組均無頁面水平溢出，表格內可捲、客戶／資金帳戶最小 210px、金額格內不截斷、Search／Reset 同列且提示可見；以 Enter 觸發 Search／Reset，核對 API URL 篩選值與顯示行數。既有 FI-COLL-UI-101 1/1（含前端 production 建置），後端 Debug 0 警告／錯誤；臨時 spec 撤回，第一期未新增正式測試。
+- `tests/qa/FI/screenshots/6.26-responsive-{1024,768}-{light,dark}-en.png` 四圖逐張目視：篩選列不重疊、客戶與資金帳戶單行、捲動提示亮暗可讀，頁面無水平溢出。按清單 C2、D1～D2、E1～E3：P1 0、P2 1 已修、P3 1 已修。Web Interface Guidelines 覆核 `collection-receipt-page.ts:45–64,124`：原生 form／button、標籤、可見焦點、表格內捲與狀態提示均符合；無新增問題。
+
 ## WU-FI-PSET-615-FILTER-ACTIONS — 6.15 篩選操作成組換行（2026-12-20T07:01:44+08:00）
 
 - 依 `REQ_IO_A6.15.1` 修正 1024px 英文 Search 留首列、Reset 孤立第二列：兩鈕置於同一 flex 群組，1024px 一起換行，768px 同列位於 To 後；DOM 順序及原生 submit／button 語意保留。空列表、搜尋無結果、422、過帳成功、500 沿既有 FI-PSET-UI-101 覆核；唯讀篩選沒有部分成功／全部略過情境。無權限與逾時本輪未重拍。

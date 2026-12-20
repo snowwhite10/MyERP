@@ -83,7 +83,8 @@
 | WU-FI-PP-607-RESPONSIVE | FI | 緩衝期覆核 6.7 採購付款列表於 1024／768px 英文亮暗的篩選列、表格內捲動、操作及鍵盤可達性；發現 P1／P2 當輪修，P3 記錄 | P3 | DONE | WU-FI-PP-607-COLUMN-WIDTH | 2026-12-20T06:42:18+08:00：四圖逐張目視無重疊，頁面無水平溢出、表格內捲動可達、Search／Reset 鍵盤 Enter 與 URL／請求一致；臨時流程 1/1、既有 FI-PP-UI-101 1/1，前端 production 與後端 Debug 建置成功。P1／P2／P3 0，第一期未新增正式測試。 |
 | WU-FI-PSET-615-RESPONSIVE | FI | 緩衝期覆核 6.15 付款核銷列表於 1024／768px 英文亮暗的供應商欄、金額、表格內捲動及 Search／Reset 鍵盤可達性；記錄 P1／P2／P3 | P3 | DONE | WU-FI-PSET-615-COLUMN-WIDTH | 2026-12-20T06:52:00+08:00：四圖逐張目視，P2 表格右側金額／操作缺捲動提示已補三語有資料提示；臨時 Playwright 1/1、既有 FI-PSET-UI-101 1/1，前端 production 建置成功。P1 0、P2 1 已修、P3 1 為 1024px Reset 孤立第二列，列下項。 |
 | WU-FI-PSET-615-FILTER-ACTIONS | FI | 6.15 付款核銷列表 1024px 英文畫面 Search 留首列、Reset 單獨落第二列；讓兩操作成組換行，保留 768px 鍵盤順序及頁面無水平溢出 | P3 | DONE | WU-FI-PSET-615-RESPONSIVE | 2026-12-20T07:01:44+08:00：兩鈕同一 flex 群組；1024／768px 英文亮暗四圖逐張目視，頁面無水平溢出；臨時幾何／鍵盤／URL 流程 1/1、既有 FI-PSET-UI-101 1/1、前端 production 與後端 Debug 建置成功。P1／P2／P3 0，臨時碼撤回，第一期未新增正式測試。 |
-| WU-FI-COLL-626-RESPONSIVE | FI | 緩衝期覆核 6.26 收款列表在 1024／768px 英文亮暗下的篩選換行、客戶／資金帳戶欄、表格內捲動、Search／Reset 鍵盤與 URL；發現 P1／P2 當輪修，P3 記錄 | P3 | TODO | WU-FI-COLL-626-COLUMN-WIDTH | 2026-12-20T07:01:44+08:00 新增：6.26 已修 1280px 欄寬，窄版尚未覆核；沿緩衝期逐頁視覺檢查次序接續。 |
+| WU-FI-COLL-626-RESPONSIVE | FI | 緩衝期覆核 6.26 收款列表在 1024／768px 英文亮暗下的篩選換行、客戶／資金帳戶欄、表格內捲動、Search／Reset 鍵盤與 URL；發現 P1／P2 當輪修，P3 記錄 | P3 | DONE | WU-FI-COLL-626-COLUMN-WIDTH | 2026-12-20T11:10:51+08:00：接續前輪四圖與臨時檢查，修正右側金額／操作缺捲動提示（P2）及 1024px Reset 孤立下一列（P3）；1024／768px 英文亮暗四圖重拍逐張目視，臨時幾何／鍵盤／API URL 1/1、既有 FI-COLL-UI-101 1/1、前端 production 與後端 Debug 建置成功。臨時碼撤回，第一期未新增正式測試。 |
+| WU-FI-SETL-629-RESPONSIVE | FI | 緩衝期覆核 6.29 收款核銷列表在 1024／768px 英文亮暗下的篩選換行、客戶欄、金額、表格內捲動及 Search／Reset 鍵盤與 API URL；記錄 P1／P2／P3 | P3 | TODO | WU-FI-SETL-629-COLUMN-WIDTH | 2026-12-20T11:10:51+08:00 新增：6.29 已修 1280px 欄寬，窄版尚未覆核；接續緩衝期列表視覺檢查。 |
 
 ### 原次序表（2026-11-26，已被上表取代，只作記錄）
 

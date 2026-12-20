@@ -348,6 +348,7 @@
   },
   "collectionReceipt": {
     "title": "Sales collections",
+    "scrollHint": "Scroll the table sideways to see the amount, unapplied balance, status and actions.",
     "new": "New collection",
     "intro": "A collection records cash received from a customer into a fund account. Once approved it is posted as unapplied cash; it does not mark any invoice as paid until it is applied in a collection settlement.",
     "keyword": "Search collections",

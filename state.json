@@ -4,9 +4,9 @@
     "status":  "IN_PROGRESS",
     "phase":  "P1",
     "currentModule":  "FI",
-    "currentWorkUnit":  "WU-FI-PSET-615-FILTER-ACTIONS",
-    "lastCompletedWorkUnit":  "WU-FI-PSET-615-FILTER-ACTIONS",
-    "nextAction":  "第一期衝刺：按 backlog 收窄表次序（次序 1–9 已完成）。緩衝期下一項 WU-FI-COLL-626-RESPONSIVE：覆核 6.26 收款列表 1024／768px 英文亮暗篩選換行、客戶／資金帳戶欄、表格內捲動、Search／Reset 鍵盤與 URL；沿用既有 E2E，加臨時幾何檢查並逐張目視。第一期 §14 暫停新增正式測試；deferredVerifications 不單獨挑驗。",
+    "currentWorkUnit":  "WU-FI-COLL-626-RESPONSIVE",
+    "lastCompletedWorkUnit":  "WU-FI-COLL-626-RESPONSIVE",
+    "nextAction":  "第一期衝刺：按 backlog 收窄表次序（次序 1–9 已完成）。緩衝期下一項 WU-FI-SETL-629-RESPONSIVE：覆核 6.29 收款核銷列表 1024／768px 英文亮暗篩選換行、客戶欄、金額及表格內捲動；沿用既有 E2E，臨時量測 Search／Reset 鍵盤操作與 API URL、逐張目視。第一期 §14 暫停新增正式測試；deferredVerifications 不單獨挑驗。",
     "modules":  {
                     "SYS":  "DONE",
                     "MD":  "DONE",
@@ -304,5 +304,5 @@
                      "consecutiveRoundsWithoutIdea":  0
                  },
     "lastSuccessfulPush":  "2026-12-20T07:03:24+08:00",
-    "updatedAt":  "2026-12-20T07:03:24+08:00"
+    "updatedAt":  "2026-12-20T11:10:51+08:00"
 }
