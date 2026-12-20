@@ -1,5 +1,7 @@
 # 進度總覽
 
+- 2026-12-20T11:40:43+08:00 WU-DOC-P1-SCOPE-CLOSE 完成（P3，第一期緩衝期）：核對收窄表 1–9 與既有緩衝 57/57 項 DONE，正式 SRS、SDS、需求總表、一致性報告均存在，最近一次帶 myerp schema 報告 0 Error／373 Warning。13 項資源延後驗證維持原排程；2026-12 無新增優先工作，WU-FI-010b3 依 backlog 於 2027-01 後開始。本單元只核對文件與狀態，未重跑建置或測試。
+
 - 2026-12-20T11:37:06+08:00 WU-DOC-P1-LATEST-REFRESH 完成（P3，第一期緩衝期）：以最新 FI／BI 規格重產正式 SRS、SDS、需求總表與 7.17 原型；記憶體守衛一次 PASS（8.056／8.037／8.041 GiB），帶 myerp schema 一致性 0 Error／373 Warning，較前次少 1。警告分類：TRACE_GAP 248、MISSING_SUBFUNCTION 122、PARITY_OPEN 3；介面 200、欄位 1012。後端 Debug 0 警告／錯誤，DocGen 測試 22/22。收窄表與緩衝已列項目均完成；2026-12 不提前做第二期 WU-FI-010b3。
 
 - 2026-12-20T11:29:42+08:00 WU-FI-OC-604-RESPONSIVE 完成（P3，第一期緩衝期）：6.4 其他收款列表 1024／768px 英文亮暗四圖逐張目視，修正 1024px Reset 孤立換行與英文搜尋提示截斷；Search／Reset 成組、搜尋欄 320px。臨時 E2E 1/1 驗證頁面無水平溢出、表格內捲、付款人 210px、大額完整及鍵盤 Search／Reset 與瀏覽器 URL／API query 一致；既有 FI-OC-UI-101 1/1、前端 production 建置成功、後端 Debug 0 警告／錯誤。臨時碼與既有重拍差異撤回，第一期未新增正式測試；收窄表緩衝項已全完成。
