@@ -1,5 +1,7 @@
 # 進度總覽
 
+- 2026-12-21T02:55:23+08:00 第一期時段邊界覆核：工作樹乾淨；收窄表 1–9、緩衝項及 WU-DOC-P1-SCOPE-CLOSE 均 DONE。正式 SRS／SDS／需求總表／一致性報告存在，既有報告 0 Error／373 Warning。2026-12 無可執行工作單元，本輪記 SKIP；13 項 deferredVerifications 留待模組收尾或人手指定，2027-01 後接 WU-FI-010b3。只讀核對，未重跑建置或測試。
+
 - 2026-12-21T02:52:36+08:00 第一期交接覆核：`main` 工作樹乾淨；收窄表 1–9、緩衝項及 WU-DOC-P1-SCOPE-CLOSE 已完成。正式 DocGen 報告 0 Error／373 Warning；2026-12 無可執行新工作單元，本輪記 SKIP。13 項 deferredVerifications 留待模組收尾或人手指定，2027-01 後接 WU-FI-010b3；未重跑建置或測試。
 
 - 2026-12-21T02:50:35+08:00 第一期時段邊界覆核：`main` 工作目錄乾淨；收窄表 1–9、緩衝項及 WU-DOC-P1-SCOPE-CLOSE 均 DONE。正式 SRS、SDS、需求總表及一致性報告四檔存在，既有報告 0 Error／373 Warning。2026-12 無新可執行工作單元，本輪記 SKIP；13 項 deferredVerifications 保留至模組收尾或人手指定，2027-01 後接 WU-FI-010b3。只讀核對，未重跑建置或測試。
