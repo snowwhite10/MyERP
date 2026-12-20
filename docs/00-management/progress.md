@@ -1,5 +1,7 @@
 # 進度總覽
 
+- 2026-12-21T02:41:53+08:00 第一期交接邊界覆核：`main` 工作目錄乾淨，backlog 收窄表 1–9、緩衝項及 WU-DOC-P1-SCOPE-CLOSE 均 DONE；正式 SRS、SDS、需求總表及一致性報告四檔存在，既有報告 0 Error／373 Warning。2026-12 無可執行工作單元，本輪記 SKIP；13 項 deferredVerifications 保留既定補驗時機，2027-01 後接 WU-FI-010b3。僅核對既有狀態，未重跑建置或測試。
+
 - 2026-12-21T02:39:40+08:00 第一期交接邊界覆核：backlog 收窄表 1–9 及緩衝項全為 DONE；正式 SRS、SDS、需求總表、一致性報告四檔存在，既有報告 0 Error／373 Warning。12 月無新可執行工作單元，本輪記 SKIP；13 項 deferredVerifications 按既定時機保留，2027-01 後接 WU-FI-010b3。只讀核對，未重跑建置與測試。
 
 - 2026-12-21T02:36:51+08:00 第一期時段邊界覆核：收窄表 1–9、緩衝項及 WU-DOC-P1-SCOPE-CLOSE 均 DONE；正式 SRS、SDS、需求總表與一致性報告存在，報告 0 Error／373 Warning。2026-12 無新可執行單元，本輪記 SKIP；13 項 deferredVerifications 保留既定補驗時機，2027-01 後接 WU-FI-010b3。只讀核對，未修改產品碼或重跑建置、測試。
