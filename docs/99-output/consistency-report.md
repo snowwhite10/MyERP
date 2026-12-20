@@ -1,6 +1,6 @@
 # 一致性檢查報告
 
-> 由 `tools/docgen` 自動產生（MASTER_PROMPT 15.8），不得手動修改。產生日期：2026-12-19；資料庫：localhost\MSSQLSERVER2022/myerp。
+> 由 `tools/docgen` 自動產生（MASTER_PROMPT 15.8），不得手動修改。產生日期：2026-12-20；資料庫：localhost\MSSQLSERVER2022/myerp。
 
 ## 摘要
 
@@ -9,12 +9,12 @@
 | 功能需求 REQ_F | 619 |
 | 非功能需求 REQ_NF | 33 |
 | 資料結構 REQ_DS43 | 164 |
-| 介面 | 199 |
-| 介面欄位 REQ_IO_A | 1002 |
+| 介面 | 200 |
+| 介面欄位 REQ_IO_A | 1012 |
 | 測試案例 | 2682 |
 | BlueWhale 對照項目 | 460 |
 | Error | 0 |
-| Warning | 374 |
+| Warning | 373 |
 | Info | 0 |
 
 **結果：通過（沒有 Error）。**
@@ -23,7 +23,7 @@
 
 無。
 
-## Warning（374）
+## Warning（373）
 
 | 代碼 | 說明 | 位置 |
 |---|---|---|
@@ -158,7 +158,7 @@
 | TRACE_GAP | 'REQ_F4117.7.3' has no data structure, interface, test case. | docs/02-modules/BI/requirements.md:115 |
 | TRACE_GAP | 'REQ_F4117.7.4' has no data structure, interface, test case. | docs/02-modules/BI/requirements.md:116 |
 | TRACE_GAP | 'REQ_F4117.7.5' has no data structure, interface, test case. | docs/02-modules/BI/requirements.md:117 |
-| TRACE_GAP | 'REQ_F4117.5.1' has no data structure, interface, test case. | docs/02-modules/BI/requirements.md:49 |
+| TRACE_GAP | 'REQ_F4117.5.1' has no data structure, test case. | docs/02-modules/BI/requirements.md:49 |
 | TRACE_GAP | 'REQ_F4117.5.2' has no test case. | docs/02-modules/BI/requirements.md:50 |
 | TRACE_GAP | 'REQ_F4117.5.3' has no test case. | docs/02-modules/BI/requirements.md:51 |
 | TRACE_GAP | 'REQ_F4117.5.6' has no test case. | docs/02-modules/BI/requirements.md:54 |
@@ -203,45 +203,44 @@
 | TRACE_GAP | 'REQ_F4116.2.5' has no interface. | docs/02-modules/FI/requirements.md:246 |
 | TRACE_GAP | 'REQ_F4116.4.5' has no interface. | docs/02-modules/FI/requirements.md:268 |
 | TRACE_GAP | 'REQ_F4116.12.1' has no interface. | docs/02-modules/FI/requirements.md:335 |
-| TRACE_GAP | 'REQ_F4116.12.2' has no interface. | docs/02-modules/FI/requirements.md:336 |
 | TRACE_GAP | 'REQ_F4116.12.3' has no data structure, interface. | docs/02-modules/FI/requirements.md:337 |
-| TRACE_GAP | 'REQ_F4116.13.1' has no data structure, interface, test case. | docs/02-modules/FI/requirements.md:361 |
-| TRACE_GAP | 'REQ_F4116.13.2' has no data structure, interface, test case. | docs/02-modules/FI/requirements.md:362 |
-| TRACE_GAP | 'REQ_F4116.13.3' has no data structure, interface, test case. | docs/02-modules/FI/requirements.md:363 |
-| TRACE_GAP | 'REQ_F4116.13.4' has no data structure, interface, test case. | docs/02-modules/FI/requirements.md:364 |
-| TRACE_GAP | 'REQ_F4116.13.5' has no data structure, interface, test case. | docs/02-modules/FI/requirements.md:365 |
-| TRACE_GAP | 'REQ_F4116.13.6' has no data structure, interface, test case. | docs/02-modules/FI/requirements.md:366 |
-| TRACE_GAP | 'REQ_F4116.14.1' has no interface. | docs/02-modules/FI/requirements.md:377 |
-| TRACE_GAP | 'REQ_F4116.14.2' has no interface. | docs/02-modules/FI/requirements.md:378 |
-| TRACE_GAP | 'REQ_F4116.14.3' has no interface. | docs/02-modules/FI/requirements.md:379 |
-| TRACE_GAP | 'REQ_F4116.15.1' has no data structure, interface. | docs/02-modules/FI/requirements.md:380 |
-| TRACE_GAP | 'REQ_F4116.15.2' has no data structure, interface. | docs/02-modules/FI/requirements.md:381 |
-| TRACE_GAP | 'REQ_F4116.15.3' has no data structure, interface. | docs/02-modules/FI/requirements.md:382 |
-| TRACE_GAP | 'REQ_F4116.16.1' has no data structure, interface. | docs/02-modules/FI/requirements.md:383 |
-| TRACE_GAP | 'REQ_F4116.16.2' has no data structure, interface. | docs/02-modules/FI/requirements.md:384 |
-| TRACE_GAP | 'REQ_F4116.16.3' has no data structure, interface, test case. | docs/02-modules/FI/requirements.md:385 |
-| TRACE_GAP | 'REQ_F4116.17.1' has no data structure, interface. | docs/02-modules/FI/requirements.md:397 |
-| TRACE_GAP | 'REQ_F4116.17.2' has no data structure, interface. | docs/02-modules/FI/requirements.md:398 |
-| TRACE_GAP | 'REQ_F4116.17.3' has no data structure, interface. | docs/02-modules/FI/requirements.md:399 |
-| TRACE_GAP | 'REQ_F4116.17.4' has no data structure, interface. | docs/02-modules/FI/requirements.md:400 |
-| TRACE_GAP | 'REQ_F4116.17.5' has no data structure, interface, test case. | docs/02-modules/FI/requirements.md:401 |
-| TRACE_GAP | 'REQ_F4116.17.6' has no data structure, interface, test case. | docs/02-modules/FI/requirements.md:402 |
-| TRACE_GAP | 'REQ_F4116.18.1' has no data structure, interface. | docs/02-modules/FI/requirements.md:414 |
-| TRACE_GAP | 'REQ_F4116.18.2' has no data structure, interface. | docs/02-modules/FI/requirements.md:415 |
-| TRACE_GAP | 'REQ_F4116.18.3' has no data structure, interface. | docs/02-modules/FI/requirements.md:416 |
-| TRACE_GAP | 'REQ_F4116.18.4' has no data structure, interface. | docs/02-modules/FI/requirements.md:417 |
-| TRACE_GAP | 'REQ_F4116.18.5' has no data structure, interface. | docs/02-modules/FI/requirements.md:418 |
-| TRACE_GAP | 'REQ_F4116.18.6' has no data structure, interface. | docs/02-modules/FI/requirements.md:419 |
+| TRACE_GAP | 'REQ_F4116.13.1' has no data structure, interface, test case. | docs/02-modules/FI/requirements.md:369 |
+| TRACE_GAP | 'REQ_F4116.13.2' has no data structure, interface, test case. | docs/02-modules/FI/requirements.md:370 |
+| TRACE_GAP | 'REQ_F4116.13.3' has no data structure, interface, test case. | docs/02-modules/FI/requirements.md:371 |
+| TRACE_GAP | 'REQ_F4116.13.4' has no data structure, interface, test case. | docs/02-modules/FI/requirements.md:372 |
+| TRACE_GAP | 'REQ_F4116.13.5' has no data structure, interface, test case. | docs/02-modules/FI/requirements.md:373 |
+| TRACE_GAP | 'REQ_F4116.13.6' has no data structure, interface, test case. | docs/02-modules/FI/requirements.md:374 |
+| TRACE_GAP | 'REQ_F4116.14.1' has no interface. | docs/02-modules/FI/requirements.md:385 |
+| TRACE_GAP | 'REQ_F4116.14.2' has no interface. | docs/02-modules/FI/requirements.md:386 |
+| TRACE_GAP | 'REQ_F4116.14.3' has no interface. | docs/02-modules/FI/requirements.md:387 |
+| TRACE_GAP | 'REQ_F4116.15.1' has no data structure, interface. | docs/02-modules/FI/requirements.md:388 |
+| TRACE_GAP | 'REQ_F4116.15.2' has no data structure, interface. | docs/02-modules/FI/requirements.md:389 |
+| TRACE_GAP | 'REQ_F4116.15.3' has no data structure, interface. | docs/02-modules/FI/requirements.md:390 |
+| TRACE_GAP | 'REQ_F4116.16.1' has no data structure, interface. | docs/02-modules/FI/requirements.md:391 |
+| TRACE_GAP | 'REQ_F4116.16.2' has no data structure, interface. | docs/02-modules/FI/requirements.md:392 |
+| TRACE_GAP | 'REQ_F4116.16.3' has no data structure, interface, test case. | docs/02-modules/FI/requirements.md:393 |
+| TRACE_GAP | 'REQ_F4116.17.1' has no data structure, interface. | docs/02-modules/FI/requirements.md:405 |
+| TRACE_GAP | 'REQ_F4116.17.2' has no data structure, interface. | docs/02-modules/FI/requirements.md:406 |
+| TRACE_GAP | 'REQ_F4116.17.3' has no data structure, interface. | docs/02-modules/FI/requirements.md:407 |
+| TRACE_GAP | 'REQ_F4116.17.4' has no data structure, interface. | docs/02-modules/FI/requirements.md:408 |
+| TRACE_GAP | 'REQ_F4116.17.5' has no data structure, interface, test case. | docs/02-modules/FI/requirements.md:409 |
+| TRACE_GAP | 'REQ_F4116.17.6' has no data structure, interface, test case. | docs/02-modules/FI/requirements.md:410 |
+| TRACE_GAP | 'REQ_F4116.18.1' has no data structure, interface. | docs/02-modules/FI/requirements.md:422 |
+| TRACE_GAP | 'REQ_F4116.18.2' has no data structure, interface. | docs/02-modules/FI/requirements.md:423 |
+| TRACE_GAP | 'REQ_F4116.18.3' has no data structure, interface. | docs/02-modules/FI/requirements.md:424 |
+| TRACE_GAP | 'REQ_F4116.18.4' has no data structure, interface. | docs/02-modules/FI/requirements.md:425 |
+| TRACE_GAP | 'REQ_F4116.18.5' has no data structure, interface. | docs/02-modules/FI/requirements.md:426 |
+| TRACE_GAP | 'REQ_F4116.18.6' has no data structure, interface. | docs/02-modules/FI/requirements.md:427 |
 | TRACE_GAP | 'REQ_F4116.7.2' has no interface. | docs/02-modules/FI/requirements.md:43 |
-| TRACE_GAP | 'REQ_F4116.19.3' has no test case. | docs/02-modules/FI/requirements.md:431 |
+| TRACE_GAP | 'REQ_F4116.19.3' has no test case. | docs/02-modules/FI/requirements.md:439 |
 | TRACE_GAP | 'REQ_F4116.7.3' has no interface. | docs/02-modules/FI/requirements.md:44 |
-| TRACE_GAP | 'REQ_F4116.9.7' has no interface. | docs/02-modules/FI/requirements.md:441 |
-| TRACE_GAP | 'REQ_F4116.20.1' has no data structure, interface, test case. | docs/02-modules/FI/requirements.md:457 |
-| TRACE_GAP | 'REQ_F4116.20.2' has no data structure, interface, test case. | docs/02-modules/FI/requirements.md:458 |
-| TRACE_GAP | 'REQ_F4116.20.3' has no data structure, interface, test case. | docs/02-modules/FI/requirements.md:459 |
-| TRACE_GAP | 'REQ_F4116.20.4' has no data structure, interface, test case. | docs/02-modules/FI/requirements.md:460 |
-| TRACE_GAP | 'REQ_F4116.20.5' has no data structure, interface, test case. | docs/02-modules/FI/requirements.md:461 |
-| TRACE_GAP | 'REQ_F4116.20.6' has no data structure, interface, test case. | docs/02-modules/FI/requirements.md:462 |
+| TRACE_GAP | 'REQ_F4116.9.7' has no interface. | docs/02-modules/FI/requirements.md:449 |
+| TRACE_GAP | 'REQ_F4116.20.1' has no data structure, interface, test case. | docs/02-modules/FI/requirements.md:465 |
+| TRACE_GAP | 'REQ_F4116.20.2' has no data structure, interface, test case. | docs/02-modules/FI/requirements.md:466 |
+| TRACE_GAP | 'REQ_F4116.20.3' has no data structure, interface, test case. | docs/02-modules/FI/requirements.md:467 |
+| TRACE_GAP | 'REQ_F4116.20.4' has no data structure, interface, test case. | docs/02-modules/FI/requirements.md:468 |
+| TRACE_GAP | 'REQ_F4116.20.5' has no data structure, interface, test case. | docs/02-modules/FI/requirements.md:469 |
+| TRACE_GAP | 'REQ_F4116.20.6' has no data structure, interface, test case. | docs/02-modules/FI/requirements.md:470 |
 | TRACE_GAP | 'REQ_F4116.8.1' has no interface. | docs/02-modules/FI/requirements.md:54 |
 | TRACE_GAP | 'REQ_F4116.8.2' has no interface. | docs/02-modules/FI/requirements.md:55 |
 | TRACE_GAP | 'REQ_F4116.9.1' has no interface. | docs/02-modules/FI/requirements.md:84 |

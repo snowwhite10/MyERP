@@ -4,9 +4,9 @@
     "status":  "IN_PROGRESS",
     "phase":  "P1",
     "currentModule":  "FI",
-    "currentWorkUnit":  "WU-FI-OC-604-RESPONSIVE",
-    "lastCompletedWorkUnit":  "WU-FI-OC-604-RESPONSIVE",
-    "nextAction":  "第一期衝刺：按 backlog 收窄表次序（次序 1–9 及緩衝表項目已全部完成）。下一個具體單元 WU-FI-010b3：按 backlog 註記於 2027-01 後補 7.17 現金銀行報表 en 亮暗截圖 QA、Web Interface Guidelines 與頁面／匯出測試；若下一輪仍在 2026-12，先檢查收窄表是否有新增優先項，不得提前做 010b3 或單獨挑 deferredVerifications。",
+    "currentWorkUnit":  "WU-DOC-P1-LATEST-REFRESH",
+    "lastCompletedWorkUnit":  "WU-DOC-P1-LATEST-REFRESH",
+    "nextAction":  "第一期衝刺：按 backlog 收窄表次序（次序 1–9 與現有緩衝表項目均完成；正式文件已按最新來源重產）。下一個具體單元 WU-FI-010b3：依 backlog 註記於 2027-01 後完成 7.17 現金銀行報表 en 亮暗截圖 QA、Web Interface Guidelines 審查與頁面／匯出測試；若下一輪仍在 2026-12，先檢查收窄表有無新增優先項，不得提前做 010b3 或單獨挑 deferredVerifications。",
     "modules":  {
                     "SYS":  "DONE",
                     "MD":  "DONE",
@@ -304,5 +304,5 @@
                      "consecutiveRoundsWithoutIdea":  0
                  },
     "lastSuccessfulPush":  "2026-12-20T11:31:53+08:00",
-    "updatedAt":  "2026-12-20T11:31:53+08:00"
+    "updatedAt":  "2026-12-20T11:37:06+08:00"
 }
