@@ -4,9 +4,9 @@
     "status":  "IN_PROGRESS",
     "phase":  "P1",
     "currentModule":  "DOC",
-    "currentWorkUnit":  null,
+    "currentWorkUnit":  "WU-DOC-P1-DEMO-DATA",
     "lastCompletedWorkUnit":  "WU-DOC-P1-BRANCH-MERGE",
-    "nextAction":  "第一期衝刺：按 backlog 收窄表次序 1–15 及緩衝項均已完成，feature/doc-p1-srs-fixes 已全量驗證並合併 main（2026-12-21T20:39:18 再覆核 main 乾淨、無 openBranches）。2026-12 內無可執行新工作單元：下一輪只做時段邊界覆核並寫 SKIP；13 項 deferredVerifications 留待模組收尾或人手指定，不單獨挑驗。2027-01 起接 WU-FI-010b3；WU-DOC-NAME-CLEANUP、WU-PUR-RECEIPT-DETAIL-NULL 屬第二期；CR-009 已結案；空轉再現已寫 CR-012 待人手決定。",
+    "nextAction":  "第一期衝刺：按 backlog 收窄表次序 16，做 WU-DOC-P1-DEMO-DATA。人手 2026-12-21 晚第二次驗收 SRS／SDS：截圖含中文與 E2E 隨機資料、未實作介面線框圖近乎空白、4.1 Use Case 圖不是 UML 且線條交錯，新增次序 16–18 屬第一期、本週完成，不受「2027-01 後」時段限制，不得寫 SKIP。依序做 16 DEMO-DATA → 17 WIREFRAME → 18 USECASE-UML；每個單元範圍見 backlog 對應列。在 main 開 feature/doc-p1-srs-polish 分支工作，18 完成後全量驗證再合併 main。13 項 deferredVerifications 仍不單獨挑驗；WU-FI-010b3 仍屬 2027-01；CR-012 待人手決定。",
     "modules":  {
                     "SYS":  "DONE",
                     "MD":  "DONE",
