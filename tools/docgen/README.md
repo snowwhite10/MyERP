@@ -85,6 +85,10 @@ WU-P0-033b 截圖與嵌圖情境（基礎文件工具，沒有業務 REQ_F；對
 
 ## Markdown 來源
 
+### SRS 4.1 use case diagrams
+
+`docs/05-doc-sources/srs/usecases/general.md` supplies the general role-to-module Mermaid diagram. Each `module-NN.md` supplies a role-to-sub-function diagram directly below the corresponding 4.1.1 module heading; modules with more than 12 sub-functions use numbered `module-NN-part-XX.md` diagrams so their text remains legible in Word. DocGen renders these sources to PNG and embeds them with English figure captions. The sources are refreshed from the functional requirement IDs and sub-function tables with `powershell -NoProfile -ExecutionPolicy Bypass -File tools/docgen/New-UseCaseSources.ps1`; named fallbacks cover design-stage modules that have requirements but no sub-function table. When adding a sub-function, update the name mapping before refreshing diagrams. The diagrams describe intended access; server permissions and company scope remain authoritative.
+
 - 模組資料：`docs/02-modules/<module>/requirements.md`、`data-structure.md`、`ui-spec.md`、`test-plan.md`。解析器依表頭辨認資料，額外欄位可保留。
 - 敘述章節：`docs/05-doc-sources/srs/` 與 `sds/`。預期檔名由產出後的 `MISSING_SOURCE` 清單指出。這些檔案的 Markdown 標題當作普通段落，Word 章節編號由產生器控制。
 - 非功能指標：`docs/01-architecture/architecture.md` 或 `docs/05-doc-sources/srs/ch4-2-*.md` 中含 `REQ_NF` 的表。

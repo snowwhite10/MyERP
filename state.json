@@ -5,8 +5,8 @@
     "phase":  "P1",
     "currentModule":  "DOC",
     "currentWorkUnit":  "WU-DOC-P1-USECASE",
-    "lastCompletedWorkUnit":  "WU-DOC-P1-LANG-FIX",
-    "nextAction":  "第一期衝刺：按 backlog 收窄表次序 12，做 WU-DOC-P1-USECASE（在 feature/doc-p1-srs-fixes 分支繼續；LANG-CHECK、LANG-FIX 已提交於該分支）：SRS 4.1 引言後加 General Use Case 圖（角色 × 模組），4.1.1 各模組標題下加該模組 Use Case 圖（角色 × 子功能），圖源放 docs/05-doc-sources 或模組文件，由 DocGen 以 Mermaid 轉 PNG，圖說英文、不得含 CJK 或參考系統名稱。LANG-FIX 後帶 DB 產出 OUTPUT_CJK 0、OUTPUT_FORBIDDEN_NAME 0，餘 200 Error 全為 SDS 4.2 截圖佔位（次序 15 SDS-UI）。之後依序 13 UI-SHOTS → 14 PROTO → 15 SDS-UI；分支全部完成後跑全量再合併 main。13 項 deferredVerifications 仍不單獨挑驗；WU-FI-010b3、WU-DOC-NAME-CLEANUP 屬 2027-01。",
+    "lastCompletedWorkUnit":  "WU-DOC-P1-USECASE",
+    "nextAction":  "第一期衝刺：按 backlog 收窄表次序 13，做 WU-DOC-P1-UI-SHOTS（在 feature/doc-p1-srs-fixes 分支繼續）：以種子資料啟動真實系統，用 Playwright 在英文介面拍第一期已實作畫面的亮色截圖；登入、首頁與各模組主要列表／建立頁另拍暗色。檔名按 SRS 4.4 介面編號；先核對並沿用既有 tests/qa 截圖，缺少者補拍，畫面須有示範資料且無真實個資。接著次序 14 PROTO、15 SDS-UI，分支完成後全量驗證再合併 main。13 項 deferredVerifications 不單獨挑驗；WU-FI-010b3、WU-DOC-NAME-CLEANUP 屬 2027-01。",
     "modules":  {
                     "SYS":  "DONE",
                     "MD":  "DONE",
@@ -154,7 +154,8 @@
                              "WU-FI-UX-SPOT-608":  0,
                              "WU-FI-UX-SPOT-604":  0,
                              "WU-DOC-P1-LANG-CHECK":  0,
-                             "WU-DOC-P1-LANG-FIX":  0
+                             "WU-DOC-P1-LANG-FIX":  0,
+                             "WU-DOC-P1-USECASE":  0
                          },
     "blockedWorkUnits":  [
 
@@ -306,5 +307,5 @@
                      "consecutiveRoundsWithoutIdea":  0
                  },
     "lastSuccessfulPush":  "2026-12-21T10:35:57+08:00",
-    "updatedAt":  "2026-12-21T10:35:57+08:00"
+    "updatedAt":  "2026-12-21T18:31:44+08:00"
 }
