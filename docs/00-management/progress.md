@@ -1,5 +1,7 @@
 # 進度總覽
 
+- 2026-12-21T20:31:04+08:00 第一期時段邊界覆核（合併後）：main 工作樹乾淨、openBranches 為空；收窄表次序 1–15 及緩衝項均 DONE，P1 SRS/SDS 修正分支已合併。2026-12 無可執行新工作單元，依日期限制記 SKIP；13 項 deferredVerifications 留待模組收尾或人手指定。2027-01 後接 WU-FI-010b3；CR-009 待人手決定。本輪只讀核對，未重跑建置或測試。
+
 - 2026-12-21T20:29:19+08:00 WU-DOC-P1-BRANCH-MERGE 完成：feature/doc-p1-srs-fixes（第一期衝刺次序 10–15）全量驗證後合併 main。記憶體守衛 PASS；後端 Debug 建置 0 警告／錯誤；後端全量首次 3 個 FI 收款核銷單整合測試失敗（main d541e9cd 已存行新增來源與過帳日，測試期望未同步，與分支無關），改為比對完整行資料後重跑 4987/4987；前端 ng build 成功、單元 1716/1716；DocGen 帶 DB 0 Error／373 Warning。13 項 deferredVerifications 保留；WU-FI-010b3、WU-DOC-NAME-CLEANUP、WU-PUR-RECEIPT-DETAIL-NULL 屬 2027-01／第二期。
 
 - 2026-12-21T19:45:24+08:00 WU-DOC-P1-SDS-UI 完成（分支 feature/doc-p1-srs-fixes）：SDS 4.2 User Interface Design 按 SRS 4.4／4.5 同一次序，有實際亮色畫面的 80 介面嵌入實際系統截圖（Figure 4.2.1.x.y），其中 63 介面另附 Dark mode 圖；其餘 120 介面寫斜體「Planned: …」說明並指向 SRS 4.5 原型，不再有 [Pending]。帶 DB 重產 SRS、SDS、需求總表：0 Error／373 Warning（OUTPUT_PENDING_SCREENSHOT 200→0）；DocGen 測試 50/50、建置 0 警告／錯誤。收窄表次序 10–15 全部完成。下一步 WU-DOC-P1-BRANCH-MERGE：分支全量驗證後合併 main。
