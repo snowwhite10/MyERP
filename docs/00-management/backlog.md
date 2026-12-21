@@ -25,6 +25,12 @@
 | 8 | 12/27 | WU-DOC-P1-MAP | 更新 BlueWhale 對照表狀態（現金銀行報表標為第二期） |
 | 9 | 12/29 | WU-DOC-P1-SRS | 第一期 SRS／SDS／需求總表，DocGen 0 Error |
 | - | 12/30–31 | 緩衝 | 延誤補做；仍有空檔才做 WU-P0-015、WU-P0-016 真實啟動 smoke |
+| 10 | 12/22 | WU-DOC-P1-LANG-CHECK | **2026-12-21 人手驗收 SRS 發現問題，新增次序 10–15（屬第一期，不受「2027-01 後」限制）**：DocGen 加入 CJK 與禁用名稱 Error 檢查（CR-H10／CR-H14） |
+| 11 | 12/23 | WU-DOC-P1-LANG-FIX | 清除 SRS／SDS／需求總表的華語與禁用名稱，令新檢查 0 Error |
+| 12 | 12/24 | WU-DOC-P1-USECASE | SRS 4.1 加入 General Use Case 圖及各模組 Use Case 圖 |
+| 13 | 12/25 | WU-DOC-P1-UI-SHOTS | 為第一期已實作介面擷取實際系統英文截圖（亮色；重要頁面另加暗色），供 14、15 共用 |
+| 14 | 12/26 | WU-DOC-P1-PROTO | SRS 4.5 改為像介面的原型圖，取代目前只列欄位的清單 |
+| 15 | 12/27 | WU-DOC-P1-SDS-UI | SDS 4.2 嵌入實際系統截圖，取代 200 個 `[Pending]`；重產三份文件 0 Error |
 
 緩衝期文件覆核：
 
@@ -87,6 +93,12 @@
 | WU-FI-SETL-629-RESPONSIVE | FI | 緩衝期覆核 6.29 收款核銷列表在 1024／768px 英文亮暗下的篩選換行、客戶欄、金額、表格內捲動及 Search／Reset 鍵盤與 API URL；記錄 P1／P2／P3 | P3 | DONE | WU-FI-SETL-629-COLUMN-WIDTH | 2026-12-20T11:19:59+08:00：四圖逐張目視，修 P2 右側金額／狀態／操作缺捲動提示及 P3 Reset 孤立換行；表格內捲可達、客戶 210px、金額完整，頁面無水平溢出。臨時 E2E 1/1、既有 FI-SETL-UI-101 1/1、前端 production 與後端 Debug 建置成功；臨時碼撤回。另一 P3：篩選未同步瀏覽器 URL，列第二期 WU-FI-SETL-629-URL。 |
 | WU-FI-OC-604-RESPONSIVE | FI | 緩衝期覆核 6.4 其他收款列表 1024／768px 英文亮暗的篩選換行、付款人與金額、表格內捲動及 Search／Reset 鍵盤與 API URL；P1／P2 當輪修、P3 記錄 | P3 | DONE | WU-FI-OC-604-PAYER-WIDTH | 2026-12-20T11:29:42+08:00：四圖逐張目視；1024px Reset 孤立與英文搜尋提示截斷兩個 P3 已修，兩鈕成組、搜尋欄 320px。四組頁面溢出 0、表格內捲、付款人 210px、大額完整，鍵盤 Enter 與 API／瀏覽器 URL 一致。臨時 E2E 1/1、既有 FI-OC-UI-101 1/1、前端 production 與後端 Debug 建置成功；臨時碼及既有重拍差異撤回。第一期表內緩衝項全部完成。 |
 | WU-DOC-P1-LATEST-REFRESH | - | 緩衝期以最新 FI／BI 規格來源重產正式 SRS、SDS、需求總表與一致性報告；核對 0 Error、警告變化及 schema 驗證狀態 | P3 | DONE | WU-DOC-P1-SRS-REFRESH、WU-FI-OC-604-RESPONSIVE | 2026-12-20T11:37:06+08:00：後端 Debug 建置 0 警告／錯誤；SQL 記憶體守衛一次 PASS（8.056／8.037／8.041 GiB），正式 DocGen 帶 myerp schema 重產 0 Error／373 Warning（前次 374）；介面 199→200、欄位 1002→1012，新增 7.17 原型。警告為 TRACE_GAP 248、MISSING_SUBFUNCTION 122、PARITY_OPEN 3；DocGen 測試 22/22。正式產出由工具生成，未手改。 |
+| WU-DOC-P1-LANG-CHECK | - | DocGen 一致性檢查補上 MASTER_PROMPT 第 15 節兩項強制規則：(1) SRS、SDS、需求總表（Word 與 Excel 全部文字，含標題、表格、圖說）出現任何 CJK 字元（含全形標點如「（」「；」）即 Error；(2) 出現 BlueWhale、Blue Whale、藍微、蓝微、Lanwei（不分大小寫）即 Error；兩者均列出章節與位置。另加：SDS 4.2 或 SRS 4.5 出現 `[Pending]` 截圖為 Error | P1 | TODO | - | 2026-12-21 人手驗收 SRS 發現：DocGen 從未實作 CR-H10／CR-H14 檢查，所以報告 0 Error，但 SRS 實有約 1017 段含華語（4.4.1.8 Settings 約 884 段、4.4.1.1 User 25 段、4.3 Data Structure 6 段、4.1.1 標題全形括號）、21 處 BlueWhale（1.1、1.2、1.5、1.6、2.2、2.6、4.1、4.4、4.5、4.6 標題與敘述），SDS 有 150 個華語字元及 8 處 BlueWhale。本單元只加檢查與 DocGen 單元測試（檢查本身需測試，不屬「不寫新測試」範圍），預期產出大量 Error 由 LANG-FIX 清理。 |
+| WU-DOC-P1-LANG-FIX | - | 按 CR-H10／CR-H14 清除輸出中的華語與禁用名稱：來源文件提供英文版本（docs/02-modules/*/ui-spec.md、data-structure.md、requirements.md 標題等），DocGen 只取英文；刪除 SRS／SDS 標題中的 BlueWhale 對照編號與「擴充／無對應」註記；改寫 docs/05-doc-sources 敘述，不提及內部參考系統（1.5 References 只列 IEEE 830 等公開標準與 MyERP 自身文件）；對照關係只留 reference-notes.md | P1 | TODO | WU-DOC-P1-LANG-CHECK | 量大時按模組拆（MD+SYS 4.4 最多）。完成後帶 DB 重產，CJK／禁用名稱 0 Error，並把 CR-H10、CR-H14 的輸出部分標為已處理；src／tests／README 中的 BlueWhale 字樣清理另開 P2 單元。 |
+| WU-DOC-P1-USECASE | - | SRS 4.1 Functional Requirements 引言後加入「General Use Case」圖（全系統角色 × 模組），並在 4.1.1 每個模組標題下加該模組 Use Case 圖（角色 × 子功能）；圖來源放 docs/05-doc-sources 或模組文件，由 DocGen 轉 PNG 嵌入，圖說英文 | P1 | TODO | WU-DOC-P1-LANG-FIX | 參考格式要求 4.1 引言後有 General Use Case 圖（reference-notes.md 第 27 行）。工具不可用時寫 ADR 選替代（例如 Mermaid flowchart 繪 actor／use case）。第二期模組可只畫已有需求的子功能並標 Planned。 |
+| WU-DOC-P1-UI-SHOTS | - | 以種子資料啟動真實系統，用 Playwright 在英文介面擷取第一期已實作介面截圖（亮色；登入、首頁、各模組主要列表／建立頁另加暗色），檔名按 4.4 介面編號；可沿用 tests/qa/*/screenshots 既有英文亮色圖，缺的補拍 | P1 | TODO | WU-DOC-P1-LANG-FIX | 畫面須有示範資料、不可是空表或錯誤狀態；不含真實個人資料。未實作的第二期介面不擷取。 |
+| WU-DOC-P1-PROTO | - | SRS 4.5 User Interface Prototype 改為像介面的原型：已實作介面用 UI-SHOTS 的實際畫面；未實作介面由 DocGen 按 4.4 控件類型產生版面式線框（頁首、篩選列、表格、表單欄位、按鈕），不再是欄位清單 | P1 | TODO | WU-DOC-P1-UI-SHOTS | 2026-12-21 人手驗收：現行 4.5 PNG 只是欄位名稱與說明的清單，不像介面。偏離 MASTER_PROMPT 15.5「依 4.4 產生 HTML 原型」的部分寫 ADR。 |
+| WU-DOC-P1-SDS-UI | - | SDS 4.2 User Interface Design 每個已實作介面嵌入 UI-SHOTS 實際系統截圖（重要頁面附暗色），次序與 SRS 4.4／4.5 一致；未實作介面標「Planned」而非 `[Pending]`；帶 DB 重產 SRS、SDS、需求總表，0 Error | P1 | TODO | WU-DOC-P1-UI-SHOTS、WU-DOC-P1-PROTO | 2026-12-21 人手驗收：SDS 4.2 全部 200 個介面只有 `[Pending] System screenshot` 文字，沒有圖片。 |
 | WU-DOC-P1-SCOPE-CLOSE | - | 緩衝期核對收窄表與緩衝項狀態、正式文件存在及一致性結果，確認 2026-12 沒有新增優先工作；記錄第二期交接邊界 | P3 | DONE | WU-DOC-P1-LATEST-REFRESH | 2026-12-20T11:40:43+08:00：收窄表 1–9 與原緩衝 57/57 項均完成；正式 SRS／SDS／需求總表／一致性報告均存在，最後報告 0 Error／373 Warning（帶 myerp schema）。13 項 deferredVerifications 保留，按模組收尾或人手指定補驗；WU-FI-010b3 明定 2027-01 後執行，2026-12 不提前。只做文件與狀態核對，未重跑建置或測試。 2026-12-20T11:59:19+08:00 後續覆核：第一期範圍無新待辦，四份正式產出存在，報告仍 0 Error／373 Warning；按時段限制不開始第二期。 |
 
 ### 原次序表（2026-11-26，已被上表取代，只作記錄）
