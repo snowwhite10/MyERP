@@ -88,14 +88,14 @@ WU-P0-033b 截圖與嵌圖情境（基礎文件工具，沒有業務 REQ_F；對
 - 模組資料：`docs/02-modules/<module>/requirements.md`、`data-structure.md`、`ui-spec.md`、`test-plan.md`。解析器依表頭辨認資料，額外欄位可保留。
 - 敘述章節：`docs/05-doc-sources/srs/` 與 `sds/`。預期檔名由產出後的 `MISSING_SOURCE` 清單指出。這些檔案的 Markdown 標題當作普通段落，Word 章節編號由產生器控制。
 - 非功能指標：`docs/01-architecture/architecture.md` 或 `docs/05-doc-sources/srs/ch4-2-*.md` 中含 `REQ_NF` 的表。
-- BlueWhale 對照：`docs/00-management/reference-notes.md` 第 5–7 節；檔案只保留公開功能名稱與結構。
+- 參考對照：`docs/00-management/reference-notes.md` 第 5–7 節；只供一致性檢查，不輸出到 SRS、SDS 或需求總表（ADR-288）。
 
 主要表頭：
 
 | 用途 | 必要表頭 | 常用附加欄位 |
 |---|---|---|
 | 子功能 | `Sub-function No.`、`Sub-function` | |
-| 功能需求 | `Requirement ID`、`Description` | `Version`、`Author`、`Acceptance Criteria` |
+| 功能需求 | `Requirement ID`、`Description` | `Version`、`Author`、`Acceptance Criteria`（只供閱讀，不輸出，ADR-288） |
 | 資料結構 | `Requirement ID`、`Table Name` | `Description`、`Related REQ_F` |
 | 介面 | `Interface No.`、`Interface` | `Related REQ_F` |
 | 介面項目 | `Requirement ID`、`Item` | `Description`、`Purpose`、`Format`、`Valid Range`、`Related I/O`、`Related REQ_F` |

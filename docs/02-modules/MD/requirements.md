@@ -339,8 +339,8 @@ WU-MD-021b 前端驗收：兩頁由 VIEW 權限保護，新增／編輯／刪除
 
 | Sub-function No. | Sub-function |
 |---|---|
-| 8.41 | Client Contact（Client Contact Management Interface 8.4） |
-| 8.42 | Client Address（Client Contact Management Interface 8.4） |
+| 8.41 | Client Contact |
+| 8.42 | Client Address |
 
 | Requirement ID | Version | Description | Author | Acceptance Criteria |
 |---|---|---|---|---|
@@ -361,7 +361,7 @@ WU-MD-004b 前端驗收：客戶列表每列有「聯絡人」按鈕（VIEW 即�
 
 | Sub-function No. | Sub-function |
 |---|---|
-| 8.43 | Supplier Contact（Supplier Contact Management Interface 8.9） |
+| 8.43 | Supplier Contact |
 
 | Requirement ID | Version | Description | Author | Acceptance Criteria |
 |---|---|---|---|---|
@@ -388,7 +388,7 @@ BlueWhale 沒有物料圖片的 REQ_F，只有介面 Product Image Interface（4
 
 | Sub-function No. | Sub-function |
 |---|---|
-| 8.44 | Product Image（Product Image Interface 8.15） |
+| 8.44 | Product Image |
 
 | Requirement ID | Version | Description | Author | Acceptance Criteria |
 |---|---|---|---|---|
@@ -405,7 +405,7 @@ BlueWhale 沒有物料屬性的 REQ_F，只有介面 Product Details Interface�
 
 | Sub-function No. | Sub-function |
 |---|---|
-| 8.45 | Product Attribute（Product Details Interface 8.16） |
+| 8.45 | Product Attribute |
 
 | Requirement ID | Version | Description | Author | Acceptance Criteria |
 |---|---|---|---|---|

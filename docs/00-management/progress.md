@@ -1,5 +1,7 @@
 # 進度總覽
 
+- 2026-12-21T10:34:56+08:00 WU-DOC-P1-LANG-FIX 完成（分支 feature/doc-p1-srs-fixes）：SRS／SDS／需求總表的華語與內部參考系統名稱清為 0。需求總表移除內部對照分頁與華語驗收條件欄（ADR-288；15.7 分頁清單衝突寫 CR-010）；標題去掉對照編號與註記；SRS 1.1／1.2／1.5／1.6／2.2.7／2.6.1／4.6.5、SDS 1.5 改寫，References 只列 IEEE 830／1016 與 MyERP 文件；非功能指標、PUR 6 個資料表說明及 User／SD／PUR／BI／MD／SYS 共 321 行介面項目譯為英文。帶 DB 重產 docs/99-output：OUTPUT_CJK 0、OUTPUT_FORBIDDEN_NAME 0，餘 200 Error 全為 SDS 4.2 截圖佔位（次序 15）；DocGen 測試 50/50。未跑後端全量或 E2E（衝刺模式，只改文件與 DocGen）。下一步 WU-DOC-P1-USECASE。
+
 - 2026-12-21T10:21:23+08:00 WU-DOC-P1-LANG-CHECK 完成（分支 feature/doc-p1-srs-fixes）：DocGen 新增輸出文字檢查，SRS／SDS／需求總表出現 CJK、禁用參考系統名稱，或 SDS 4.2／SRS 4.5 有截圖 `[Pending]` 即 Error，按章節／工作表欄列出位置；DocGen 測試 50/50。現行來源隔離產出 349 Error（CJK 125、禁用名稱 24、截圖佔位 200），下一步 WU-DOC-P1-LANG-FIX。記憶體預檢 2.36 GiB，未跑 SQL、後端全量或 E2E。
 
 - 2026-12-21T08:23:25+08:00 第一期時段邊界覆核：main 工作樹乾淨；收窄表 1–9、緩衝項及 WU-DOC-P1-SCOPE-CLOSE 均 DONE。2026-12 無可執行新工作單元，依日期限制記 SKIP；13 項 deferredVerifications 留待模組收尾或人手指定，不單獨挑驗。2027-01 後接 WU-FI-010b3；CR-009 待人手決定。本輪只讀核對，未重跑建置或測試。

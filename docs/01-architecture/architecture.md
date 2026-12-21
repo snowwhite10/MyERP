@@ -181,58 +181,58 @@ ID 規則 `REQ_NF42{小節}.{序號}`（MASTER_PROMPT 15.2）。此表為 SRS 4.
 
 ### 8.1 Performance（4.2.1）
 
-| ID | 指標 | 量測方法 |
+| ID | Metric | Measurement |
 |---|---|---|
-| REQ_NF421.1 | 列表 API 在單表 10 萬筆資料下，分頁查詢 P95 回應 < 500 ms | 整合測試灌入資料後以計時測試量測 |
-| REQ_NF421.2 | 單筆讀取 / 儲存 API（不含 SP 批次）P95 < 300 ms | 同上 |
-| REQ_NF421.3 | 任一 API 超過 1 秒寫 Warning 日誌，正常負載下 Warning 比例 < 1% | Serilog 慢 API 日誌、log-analysis.md |
-| REQ_NF421.4 | 儀表板首屏（彙總 SP）< 2 秒；12 個月交易量報表 < 5 秒 | 種子資料下 Playwright 計時 |
-| REQ_NF421.5 | 前端首次載入（初始 bundle，gzip）< 500 KB；模組 lazy-load，路由切換 < 1 秒 | `ng build` 預算設定（budgets）、Playwright |
-| REQ_NF421.6 | 支援 200 個同時在線用戶，一般 API 錯誤率 < 0.1% | 本機負載測試（BI 階段前執行一次） |
-| REQ_NF421.7 | 列表查詢不得有 N+1：單次列表請求 SQL 指令數 ≤ 5 | 整合測試以 EF 指令攔截計數 |
+| REQ_NF421.1 | Paged list APIs on a table with 100,000 records respond with P95 < 500 ms | Timed integration test after loading the data volume |
+| REQ_NF421.2 | Single-record read / save APIs (excluding stored-procedure batch work) respond with P95 < 300 ms | Timed integration test after loading the data volume |
+| REQ_NF421.3 | Any API taking more than 1 second writes a Warning log entry; under normal load warnings are < 1% of requests | Serilog slow-request log and log analysis |
+| REQ_NF421.4 | First dashboard view (aggregate procedures) < 2 s; 12-month transaction volume report < 5 s | Playwright timing with seed data |
+| REQ_NF421.5 | Initial front-end bundle (gzip) < 500 KB; modules are lazy-loaded and route changes complete in < 1 s | Angular build budgets and Playwright |
+| REQ_NF421.6 | 200 concurrent online users with an ordinary API error rate < 0.1% | Local load test (run once before the BI phase acceptance) |
+| REQ_NF421.7 | No N+1 queries: a single list request issues ≤ 5 SQL commands | Integration test counting EF commands with an interceptor |
 
 ### 8.2 Security（4.2.2）
 
-| ID | 指標 | 量測方法 |
+| ID | Metric | Measurement |
 |---|---|---|
-| REQ_NF422.1 | 全部 API 只經 HTTPS；HTTP 一律導向，HSTS max-age ≥ 365 天（非 Development） | 整合測試檢查標頭 |
-| REQ_NF422.2 | Access Token 有效 15 分鐘；Refresh Token 7 天、使用後即輪替，登出後立即失效 | SYS 整合測試 |
-| REQ_NF422.3 | 連續 5 次登入失敗鎖定 15 分鐘 | SYS 單元 / 整合測試 |
-| REQ_NF422.4 | Rate limit：登入 / 註冊 / 忘記密碼每 IP 每分鐘 5 次；一般 API 每用戶每分鐘 300 次；匯出每用戶每分鐘 10 次；超出回 429 | 整合測試 |
-| REQ_NF422.5 | 100% 業務 API 有權限代碼檢查；無權限回 403 | ArchitectureTests 反射檢查 Controller 標註 |
-| REQ_NF422.6 | 100% 資料異動（新增 / 修改 / 刪除 / 作廢 / 審批 / 過帳）寫入 `sys_audit_log` | 整合測試 |
-| REQ_NF422.7 | 回應必含 CSP、X-Content-Type-Options、X-Frame-Options、Referrer-Policy | 整合測試 |
-| REQ_NF422.8 | 日誌與 API 回應不得含密碼、Token、完整身分證號、銀行帳號 | 單元測試（遮罩）、log-analysis 抽查 |
-| REQ_NF422.9 | 已知高 / 嚴重漏洞套件數 = 0（每 3 個模組檢查） | `dotnet list package --vulnerable`、`npm audit` |
+| REQ_NF422.1 | All APIs are served only over HTTPS; HTTP is redirected and HSTS max-age ≥ 365 days (non-Development) | Integration test checking headers |
+| REQ_NF422.2 | Access token valid for 15 minutes; refresh token valid for 7 days, rotated after use and invalid immediately after logout | SYS integration tests |
+| REQ_NF422.3 | Five consecutive failed logins lock the account for 15 minutes | SYS unit / integration tests |
+| REQ_NF422.4 | Rate limits: login / registration / forgotten password 5 per IP per minute; ordinary APIs 300 per user per minute; exports 10 per user per minute; excess requests return 429 | Integration tests |
+| REQ_NF422.5 | 100% of business APIs check a permission code; missing permission returns 403 | Architecture tests reflecting over controller attributes |
+| REQ_NF422.6 | 100% of data changes (create / update / delete / void / approval / posting) are written to `sys_audit_log` | Integration tests |
+| REQ_NF422.7 | Responses include CSP, X-Content-Type-Options, X-Frame-Options and Referrer-Policy headers | Integration tests |
+| REQ_NF422.8 | Logs and API responses never contain passwords, tokens, full identity numbers or bank account numbers | Masking unit tests and log analysis sampling |
+| REQ_NF422.9 | Number of packages with known high / critical vulnerabilities = 0 (checked every 3 modules) | `dotnet list package --vulnerable` and `npm audit` |
 
 ### 8.3 Quality（4.2.3）
 
-| ID | 指標 | 量測方法 |
+| ID | Metric | Measurement |
 |---|---|---|
-| REQ_NF423.1 | Domain 與 Application 層單元測試行覆蓋率 ≥ 80% | coverlet 報告 |
-| REQ_NF423.2 | 合併到 `main` 前全部測試通過率 100% | CI + 本機整合 / E2E |
-| REQ_NF423.3 | 所有介面文字有 zh-Hant / zh-Hans / en 三語，缺漏 key = 0 | 前端單元測試比對三份語言檔 key |
-| REQ_NF423.4 | 所有頁面支援亮 / 暗 / 跟隨系統；一般文字對比 ≥ 4.5:1（WCAG 2.1 AA） | Playwright 截圖 + 對比檢查 |
-| REQ_NF423.5 | 金額計算誤差 = 0：明細行 `Money.Round` 後表頭 = 明細加總；傳票借貸相等 | 單元測試 |
-| REQ_NF423.6 | 建置零警告（後端 `TreatWarningsAsErrors`，前端 strict 模式） | 建置 |
+| REQ_NF423.1 | Unit-test line coverage of the Domain and Application layers ≥ 80% | Coverlet report |
+| REQ_NF423.2 | 100% of tests pass before merging into `main` | CI plus local integration / E2E runs |
+| REQ_NF423.3 | All interface text is available in zh-Hant / zh-Hans / en with 0 missing keys | Front-end unit test comparing the three language files |
+| REQ_NF423.4 | All pages support light / dark / follow-system themes; ordinary text contrast ≥ 4.5:1 (WCAG 2.1 AA) | Playwright screenshots and contrast checks |
+| REQ_NF423.5 | Zero money calculation error: after `Money.Round` on lines the header equals the line total; journal debits equal credits | Unit tests |
+| REQ_NF423.6 | Zero build warnings (back end `TreatWarningsAsErrors`, front end strict mode) | Build |
 
 ### 8.4 Availability（4.2.4）
 
-| ID | 指標 | 量測方法 |
+| ID | Metric | Measurement |
 |---|---|---|
-| REQ_NF424.1 | 服務時間可用率 ≥ 99.5%（每月） | 正式部署後監控（Application Insights 可用性） |
-| REQ_NF424.2 | 提供 `/health/live` 與 `/health/ready`（檢查 SQL Server、Redis），回應 < 1 秒 | 整合測試 |
-| REQ_NF424.3 | 資料庫備份 RPO ≤ 24 小時（完整）/ ≤ 15 分鐘（交易記錄）；RTO ≤ 4 小時 | 部署文件、還原演練 |
-| REQ_NF424.4 | Redis 不可用時，已登入用戶的 Access Token 仍可使用至到期；系統寫 Error 日誌而不中止 | 整合測試（模擬 Redis 失敗） |
-| REQ_NF424.5 | 單一模組例外不影響其他模組 API（全域例外處理回 ProblemDetails 500，進程不中止） | 整合測試 |
+| REQ_NF424.1 | Service-time availability ≥ 99.5% per month | Production monitoring (Application Insights availability) |
+| REQ_NF424.2 | `/health/live` and `/health/ready` (checking SQL Server and Redis) respond in < 1 s | Integration tests |
+| REQ_NF424.3 | Database backup RPO ≤ 24 hours (full) / ≤ 15 minutes (transaction log); RTO ≤ 4 hours | Deployment documentation and restore drill |
+| REQ_NF424.4 | When Redis is unavailable, a signed-in user's access token remains usable until expiry; the system writes an Error log entry without stopping | Integration test simulating a Redis failure |
+| REQ_NF424.5 | An exception in one module does not affect other module APIs (global handler returns ProblemDetails 500 and the process keeps running) | Integration tests |
 
 ### 8.5 Testability（4.2.5）
 
-| ID | 指標 | 量測方法 |
+| ID | Metric | Measurement |
 |---|---|---|
-| REQ_NF425.1 | 每個 REQ_F 至少對應 1 個自動化測試案例（追溯矩陣覆蓋 100%） | docgen 一致性檢查 |
-| REQ_NF425.2 | 測試資料庫 `myerp_test` 每次整合測試前可自動重建，重建 < 60 秒 | 整合測試 fixture 計時 |
-| REQ_NF425.3 | 時間相關邏輯 100% 經 `IClock`，可在測試中固定時間 | ArchitectureTests 掃描禁用 API |
-| REQ_NF425.4 | 跨模組端到端流程（銷售、採購、生產三條，MASTER_PROMPT 第 10 節）各有 ≥ 1 個整合測試 | test-plan.md |
-| REQ_NF425.5 | 主要單據的建立 / 審批 / 查詢各有 Playwright E2E；全套 E2E < 15 分鐘 | Playwright 報告 |
-| REQ_NF425.6 | 每個可測元素有穩定的 `data-testid`（ui-conventions 第 10 節） | 程式碼審查 |
+| REQ_NF425.1 | Every REQ_F maps to at least 1 automated test case (100% traceability matrix coverage) | DocGen consistency check |
+| REQ_NF425.2 | The test database `myerp_test` is rebuilt automatically before each integration run in < 60 s | Timed integration test fixture |
+| REQ_NF425.3 | 100% of time-dependent logic goes through `IClock` so that tests can fix the time | Architecture tests scanning forbidden APIs |
+| REQ_NF425.4 | Each cross-module end-to-end flow (sales, purchasing, production) has ≥ 1 integration test | Module test plans |
+| REQ_NF425.5 | Creation / approval / query of each principal document has Playwright E2E coverage; the full E2E suite runs in < 15 minutes | Playwright report |
+| REQ_NF425.6 | Every testable element has a stable `data-testid` (UI conventions section 10) | Code review |

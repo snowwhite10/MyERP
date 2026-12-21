@@ -4,9 +4,9 @@
 
 | Requirement ID | Version | Table Name | Description | Author | Related REQ_F |
 |---|---|---|---|---|---|
-| REQ_DS43.223 | 1.0 | pur_purchase_return | 保存同公司採購單來源、永久唯一單號、業務日、Draft／PendingApproval／Rejected／Posted、資料範圍、軟刪、custom_fields 與審計。 | Developer | REQ_F4114.7.1, REQ_F4114.7.2, REQ_F4114.7.3 |
-| REQ_DS43.224 | 1.0 | pur_purchase_return_line | 保存同公司退貨表頭與原收貨行、原 INV movement ID、物料／倉儲／儲位、六位正數量及過帳時才寫入的 OriginalUnitCost 快照。 | Developer | REQ_F4114.7.1, REQ_F4114.7.2, REQ_F4114.7.3 |
-| REQ_DS43.225 | 1.0 | pur_purchase_return_line_tracking | 保存退貨行批號或單件序號及六位數量。 | Developer | REQ_F4114.7.1, REQ_F4114.7.2, REQ_F4114.7.3 |
+| REQ_DS43.223 | 1.0 | pur_purchase_return | This table stores the information of purchase returns, including the source purchase order in the same company, a permanently unique document number, business date, Draft / PendingApproval / Rejected / Posted status, data scope, soft deletion, custom fields and audit columns. | Developer | REQ_F4114.7.1, REQ_F4114.7.2, REQ_F4114.7.3 |
+| REQ_DS43.224 | 1.0 | pur_purchase_return_line | This table stores the lines of purchase returns, including the return header and original receipt line in the same company, the original inventory movement ID, item, warehouse and storage location, a positive quantity with six decimal places and the original unit cost snapshot written at posting. | Developer | REQ_F4114.7.1, REQ_F4114.7.2, REQ_F4114.7.3 |
+| REQ_DS43.225 | 1.0 | pur_purchase_return_line_tracking | This table stores the lot numbers or serial numbers of purchase return lines with quantities of six decimal places. | Developer | REQ_F4114.7.1, REQ_F4114.7.2, REQ_F4114.7.3 |
 
 三表均有 `id BIGINT IDENTITY`、`company_id`、建立／更新審計與 `version`；表頭單號 `NVARCHAR(50)` 在公司內永久唯一（軟刪亦不釋放），`custom_fields NVARCHAR(MAX)`。行的 `original_movement_id` 及物料／倉儲／儲位只存外部 ID，不建跨模組 FK。`(company_id,id)` alternate key 用於同公司 FK；表頭→採購單、行→表頭／收貨行、追蹤→行均有同公司 FK 與查詢索引；單內行號及行內追蹤序號唯一。CHECK 拒絕非正來源、數量或行號、負成本、無效狀態及不合法批序號。收貨行原有 `posted_returned`／`pending_return_reserved` 及 `ck_pur_receipt_line_quantities` 已防止兩者與開票／匹配量合計超過已收量，本切片不重建欄位。退貨服務在 007c3／c4 加鎖與重驗，資料庫 FK 只保證同公司存在，Posted 來源狀態與原 movement 一致性由應用／INV 契約驗。
 
@@ -44,8 +44,8 @@ WU-PUR-008a35 沿用 REQ_DS43.183 的持有列欄位與索引；離線組裝只�
 
 | Requirement ID | Version | Table Name | Description | Author | Related REQ_F |
 |---|---|---|---|---|---|
-| REQ_DS43.184 | 1.0 | pur_purchase_invoice | 保存採購發票 Draft 表頭、供應商號碼與原幣四位總額。 | Developer | REQ_F4114.8.1, REQ_F4114.8.2, REQ_F4114.8.5, REQ_F4114.8.6 |
-| REQ_DS43.185 | 1.0 | pur_purchase_invoice_line | 保存發票逐行收貨來源、六位數量與單價、四位原幣價稅。 | Developer | REQ_F4114.8.1, REQ_F4114.8.2, REQ_F4114.8.3, REQ_F4114.8.5 |
+| REQ_DS43.184 | 1.0 | pur_purchase_invoice | This table stores the headers of purchase invoices, including the supplier invoice number and document-currency totals with four decimal places. | Developer | REQ_F4114.8.1, REQ_F4114.8.2, REQ_F4114.8.5, REQ_F4114.8.6 |
+| REQ_DS43.185 | 1.0 | pur_purchase_invoice_line | This table stores the lines of purchase invoices, including the source receipt line, quantity and unit price with six decimal places, and document-currency net and tax amounts with four decimal places. | Developer | REQ_F4114.8.1, REQ_F4114.8.2, REQ_F4114.8.3, REQ_F4114.8.5 |
 
 表頭以 `id BIGINT IDENTITY` 為主鍵；公司、供應商、採購單為正數 ID，原幣 `CHAR(3)`，業務日 `DATE`，顯示號與 BIN2 正規鍵各 `NVARCHAR(80)`，狀態 `VARCHAR(30)`，三項總額 `DECIMAL(19,4)`，另有軟刪、審計與版本欄位。`(company_id,id)` 為行的同模組複合參照鍵；公司加供應商或採購單與狀態索引供查詢；WU-PUR-008a55i 加非唯一索引 `ix_pur_purchase_invoice_company_id_business_date_id`（`company_id,business_date,id`，migration `Purchasing_InvoiceListDateIndex`），讓列表預設 `-businessDate`（再按 id）及日期區間篩選可索引搜尋並反向掃描取首頁，無須整公司排序。號碼永久唯一性由 `pur_purchase_invoice_number_claim` 負責。
 
@@ -55,7 +55,7 @@ WU-PUR-008a35 沿用 REQ_DS43.183 的持有列欄位與索引；離線組裝只�
 
 | Requirement ID | Version | Table Name | Description | Author | Related REQ_F |
 |---|---|---|---|---|---|
-| REQ_DS43.183 | 1.0 | pur_purchase_invoice_number_claim | 保存發票活動與歷史正規化號碼鍵；改號及軟刪均不釋放舊鍵。 | Developer | REQ_F4114.8.2, REQ_F4114.8.6 |
+| REQ_DS43.183 | 1.0 | pur_purchase_invoice_number_claim | This table stores the normalized keys of active and historical supplier invoice numbers; renumbering or soft deletion never releases an old key. | Developer | REQ_F4114.8.2, REQ_F4114.8.6 |
 
 `id BIGINT IDENTITY` 主鍵；`company_id`、`supplier_id`、`invoice_id` 均為正數 BIGINT；`number_key NVARCHAR(80) COLLATE Latin1_General_100_BIN2` 不可空；`is_active BIT` 表示目前表頭號碼。另有標準建立／更新審計欄位及 `version`。`(company_id,supplier_id,number_key)` 不過濾軟刪的唯一索引保障永久佔用；`(company_id,invoice_id,number_key)` 唯一索引阻止同張重複鍵；`(company_id,invoice_id,is_active)` 只在 active 為 1 時唯一，確保每張發票最多一個活動鍵；`(company_id,supplier_id,invoice_id)` 用於持有者讀取。資料表沒有軟刪旗標或軟刪篩選。同一張可有多個歷史鍵。008a42 另以可逆 migration `Purchasing_InvoiceClaimIdentityLink` 補 `(company_id,invoice_id)` 至發票表頭的同模組 FK，讓 EF 暫存鍵在保存時傳播實際 ID；無跨模組 FK。真實 SQL Up／Down、同交易及競態驗收仍屬 008a。
 
