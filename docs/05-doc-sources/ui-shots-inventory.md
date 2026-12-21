@@ -9,64 +9,64 @@ Source: SRS 4.4 interface tables in `docs/02-modules/*/ui-spec.md`. `system/` im
 | 1.2 | Homepage Interface | docs/05-doc-sources/ui-shots/system/1.2-normal-light-en.png | docs/05-doc-sources/ui-shots/system/1.2-normal-dark-en.png | MISSING | MISSING | 0 |
 | 1.3 | Change Password Interface | docs/05-doc-sources/ui-shots/system/1.3-normal-light-en.png | docs/05-doc-sources/ui-shots/system/1.3-normal-dark-en.png | MISSING | MISSING | 0 |
 | 1.4 | Personal Settings Interface | docs/05-doc-sources/ui-shots/system/1.4-normal-light-en.png | docs/05-doc-sources/ui-shots/system/1.4-normal-dark-en.png | MISSING | MISSING | 0 |
-| 2.1 | Sales Quotation View Interface | MISSING | MISSING | tests/qa/SD/screenshots/2.1-normal-light-en.png | MISSING | 0 |
-| 2.2 | Sales Quotation Create Interface | MISSING | MISSING | MISSING | MISSING | 7 |
+| 2.1 | Sales Quotation View Interface | docs/05-doc-sources/ui-shots/system/2.1-normal-light-en.png | docs/05-doc-sources/ui-shots/system/2.1-normal-dark-en.png | tests/qa/SD/screenshots/2.1-normal-light-en.png | MISSING | 0 |
+| 2.2 | Sales Quotation Create Interface | docs/05-doc-sources/ui-shots/system/2.2-normal-light-en.png | docs/05-doc-sources/ui-shots/system/2.2-normal-dark-en.png | MISSING | MISSING | 7 |
 | 2.3 | Sales Quotation Edit Interface | MISSING | MISSING | MISSING | MISSING | 1 |
-| 2.4 | Sales Order View Interface | MISSING | MISSING | tests/qa/SD/screenshots/2.4-normal-light-en.png | tests/qa/SD/screenshots/2.4-normal-dark-en.png | 10 |
-| 2.5 | Sales Order Create Interface | MISSING | MISSING | tests/qa/SD/screenshots/2.5-normal-light-en.png | tests/qa/SD/screenshots/2.5-normal-dark-en.png | 14 |
-| 2.6 | Sales Order Edit Interface | MISSING | MISSING | tests/qa/SD/screenshots/2.6-normal-light-en.png | tests/qa/SD/screenshots/2.6-normal-dark-en.png | 16 |
-| 2.7 | Sales Outbound View Interface | MISSING | MISSING | tests/qa/SD/screenshots/2.7-normal-light-en.png | MISSING | 16 |
+| 2.4 | Sales Order View Interface | docs/05-doc-sources/ui-shots/system/2.4-normal-light-en.png | docs/05-doc-sources/ui-shots/system/2.4-normal-dark-en.png | tests/qa/SD/screenshots/2.4-normal-light-en.png | tests/qa/SD/screenshots/2.4-normal-dark-en.png | 10 |
+| 2.5 | Sales Order Create Interface | docs/05-doc-sources/ui-shots/system/2.5-normal-light-en.png | docs/05-doc-sources/ui-shots/system/2.5-normal-dark-en.png | tests/qa/SD/screenshots/2.5-normal-light-en.png | tests/qa/SD/screenshots/2.5-normal-dark-en.png | 14 |
+| 2.6 | Sales Order Edit Interface | docs/05-doc-sources/ui-shots/system/2.6-normal-light-en.png | MISSING | tests/qa/SD/screenshots/2.6-normal-light-en.png | tests/qa/SD/screenshots/2.6-normal-dark-en.png | 16 |
+| 2.7 | Sales Outbound View Interface | docs/05-doc-sources/ui-shots/system/2.7-normal-light-en.png | docs/05-doc-sources/ui-shots/system/2.7-normal-dark-en.png | tests/qa/SD/screenshots/2.7-normal-light-en.png | MISSING | 16 |
 | 2.8 | Sales Outbound Create Interface | MISSING | MISSING | tests/qa/SD/screenshots/2.8-normal-light-en.png | MISSING | 6 |
 | 2.9 | Sales Outbound Edit Interface | MISSING | MISSING | MISSING | MISSING | 9 |
 | 2.10 | Select Client Interface | MISSING | MISSING | tests/qa/SD/screenshots/2.10-normal-light-en.png | tests/qa/SD/screenshots/2.10-normal-dark-en.png | 2 |
-| 2.11 | Sales Price Rule View Interface | MISSING | MISSING | tests/qa/SD/screenshots/2.11-normal-light-en.png | MISSING | 1 |
-| 2.12 | Sales Price Rule Create Interface | MISSING | MISSING | MISSING | MISSING | 1 |
-| 2.13 | Sales Price Rule Edit Interface | MISSING | MISSING | tests/qa/SD/screenshots/2.13-normal-light-en.png | MISSING | 0 |
-| 2.14 | Sales Invoice View Interface | MISSING | MISSING | tests/qa/SD/screenshots/2.14-normal-light-en.png | MISSING | 1 |
+| 2.11 | Sales Price Rule View Interface | docs/05-doc-sources/ui-shots/system/2.11-normal-light-en.png | docs/05-doc-sources/ui-shots/system/2.11-normal-dark-en.png | tests/qa/SD/screenshots/2.11-normal-light-en.png | MISSING | 1 |
+| 2.12 | Sales Price Rule Create Interface | docs/05-doc-sources/ui-shots/system/2.12-normal-light-en.png | docs/05-doc-sources/ui-shots/system/2.12-normal-dark-en.png | MISSING | MISSING | 1 |
+| 2.13 | Sales Price Rule Edit Interface | docs/05-doc-sources/ui-shots/system/2.13-normal-light-en.png | MISSING | tests/qa/SD/screenshots/2.13-normal-light-en.png | MISSING | 0 |
+| 2.14 | Sales Invoice View Interface | docs/05-doc-sources/ui-shots/system/2.14-normal-light-en.png | docs/05-doc-sources/ui-shots/system/2.14-normal-dark-en.png | tests/qa/SD/screenshots/2.14-normal-light-en.png | MISSING | 1 |
 | 2.15 | Sales Invoice Issue Interface | MISSING | MISSING | tests/qa/SD/screenshots/2.15-normal-light-en.png | MISSING | 2 |
-| 2.16 | Sales Return View Interface | MISSING | MISSING | tests/qa/SD/screenshots/2.16-normal-light-en.png | MISSING | 0 |
+| 2.16 | Sales Return View Interface | docs/05-doc-sources/ui-shots/system/2.16-normal-light-en.png | docs/05-doc-sources/ui-shots/system/2.16-normal-dark-en.png | tests/qa/SD/screenshots/2.16-normal-light-en.png | MISSING | 0 |
 | 2.17 | Sales Return Create Interface | MISSING | MISSING | MISSING | MISSING | 4 |
 | 4.1 | Purchase Order View Interface | docs/05-doc-sources/ui-shots/system/4.1-normal-light-en.png | docs/05-doc-sources/ui-shots/system/4.1-normal-dark-en.png | MISSING | MISSING | 7 |
-| 4.2 | Purchase Order Create Interface | MISSING | MISSING | tests/qa/PUR/screenshots/4.2-normal-light-en.png | MISSING | 2 |
+| 4.2 | Purchase Order Create Interface | docs/05-doc-sources/ui-shots/system/4.2-normal-light-en.png | docs/05-doc-sources/ui-shots/system/4.2-normal-dark-en.png | tests/qa/PUR/screenshots/4.2-normal-light-en.png | MISSING | 2 |
 | 4.3 | Purchase Order Edit Interface | MISSING | MISSING | tests/qa/PUR/screenshots/4.3-normal-light-en.png | MISSING | 1 |
 | 4.4 | Purchase Inbound View Interface | docs/05-doc-sources/ui-shots/system/4.4-normal-light-en.png | docs/05-doc-sources/ui-shots/system/4.4-normal-dark-en.png | MISSING | MISSING | 12 |
-| 4.5 | Purchase Inbound Create Interface | MISSING | MISSING | MISSING | MISSING | 2 |
+| 4.5 | Purchase Inbound Create Interface | docs/05-doc-sources/ui-shots/system/4.5-normal-light-en.png | docs/05-doc-sources/ui-shots/system/4.5-normal-dark-en.png | MISSING | MISSING | 2 |
 | 4.6 | Purchase Inbound Edit Interface | MISSING | MISSING | MISSING | MISSING | 1 |
 | 4.7 | Select Supplier Interface | MISSING | MISSING | tests/qa/PUR/screenshots/4.7-normal-light-en.png | tests/qa/PUR/screenshots/4.7-normal-dark-en.png | 2 |
 | 4.8 | Purchase Requisition View Interface | MISSING | MISSING | tests/qa/PUR/screenshots/4.8-normal-light-en.png | MISSING | 1 |
-| 4.9 | Purchase Requisition Create Interface | MISSING | MISSING | MISSING | MISSING | 2 |
+| 4.9 | Purchase Requisition Create Interface | docs/05-doc-sources/ui-shots/system/4.9-normal-light-en.png | docs/05-doc-sources/ui-shots/system/4.9-normal-dark-en.png | MISSING | MISSING | 2 |
 | 4.10 | Purchase Requisition Edit Interface | MISSING | MISSING | MISSING | MISSING | 0 |
 | 4.11 | Request for Quotation View Interface | MISSING | MISSING | tests/qa/PUR/screenshots/4.11-normal-light-en.png | MISSING | 2 |
-| 4.12 | Request for Quotation Create Interface | MISSING | MISSING | tests/qa/PUR/screenshots/4.12-normal-light-en.png | MISSING | 0 |
+| 4.12 | Request for Quotation Create Interface | docs/05-doc-sources/ui-shots/system/4.12-normal-light-en.png | docs/05-doc-sources/ui-shots/system/4.12-normal-dark-en.png | tests/qa/PUR/screenshots/4.12-normal-light-en.png | MISSING | 0 |
 | 4.13 | Request for Quotation Edit Interface | MISSING | MISSING | MISSING | MISSING | 0 |
 | 4.14 | Supplier Quotation Edit Interface | MISSING | MISSING | tests/qa/PUR/screenshots/4.14-create-normal-light-en.png | MISSING | 2 |
 | 4.15 | Quotation Comparison Interface | MISSING | MISSING | tests/qa/PUR/screenshots/4.15-normal-light-en.png | MISSING | 1 |
 | 4.16 | Purchase Return View Interface | docs/05-doc-sources/ui-shots/system/4.16-normal-light-en.png | docs/05-doc-sources/ui-shots/system/4.16-normal-dark-en.png | MISSING | MISSING | 11 |
-| 4.17 | Purchase Return Create Interface | MISSING | MISSING | MISSING | MISSING | 2 |
+| 4.17 | Purchase Return Create Interface | docs/05-doc-sources/ui-shots/system/4.17-normal-light-en.png | docs/05-doc-sources/ui-shots/system/4.17-normal-dark-en.png | MISSING | MISSING | 2 |
 | 4.18 | Purchase Return Edit Interface | MISSING | MISSING | MISSING | MISSING | 1 |
 | 4.19 | Purchase Invoice View Interface | docs/05-doc-sources/ui-shots/system/4.19-normal-light-en.png | docs/05-doc-sources/ui-shots/system/4.19-normal-dark-en.png | tests/qa/PUR/screenshots/4.19-normal-light-en.png | MISSING | 6 |
-| 4.20 | Purchase Invoice Create Interface | MISSING | MISSING | MISSING | MISSING | 1 |
+| 4.20 | Purchase Invoice Create Interface | docs/05-doc-sources/ui-shots/system/4.20-normal-light-en.png | docs/05-doc-sources/ui-shots/system/4.20-normal-dark-en.png | MISSING | MISSING | 1 |
 | 4.21 | Purchase Invoice Edit Interface | MISSING | MISSING | MISSING | MISSING | 1 |
 | 5.1 | Inventory View Interface | docs/05-doc-sources/ui-shots/system/5.1-normal-light-en.png | docs/05-doc-sources/ui-shots/system/5.1-normal-dark-en.png | tests/qa/INV/screenshots/5.1-normal-light-en.png | MISSING | 0 |
-| 5.2 | Other Inbound Create Interface | MISSING | MISSING | tests/qa/INV/screenshots/5.2-normal-light-en.png | MISSING | 10 |
+| 5.2 | Other Inbound Create Interface | docs/05-doc-sources/ui-shots/system/5.2-normal-light-en.png | docs/05-doc-sources/ui-shots/system/5.2-normal-dark-en.png | tests/qa/INV/screenshots/5.2-normal-light-en.png | MISSING | 10 |
 | 5.3 | Other Inbound View Interface | MISSING | MISSING | tests/qa/INV/screenshots/5.3-normal-light-en.png | MISSING | 16 |
 | 5.4 | Other Inbound Edit Interface | MISSING | MISSING | tests/qa/INV/screenshots/5.4-normal-light-en.png | tests/qa/INV/screenshots/5.4-normal-dark-en.png | 12 |
-| 5.5 | Other Outbound Create Interface | MISSING | MISSING | tests/qa/INV/screenshots/5.5-normal-light-en.png | tests/qa/INV/screenshots/5.5-normal-dark-en.png | 12 |
+| 5.5 | Other Outbound Create Interface | docs/05-doc-sources/ui-shots/system/5.5-normal-light-en.png | docs/05-doc-sources/ui-shots/system/5.5-normal-dark-en.png | tests/qa/INV/screenshots/5.5-normal-light-en.png | tests/qa/INV/screenshots/5.5-normal-dark-en.png | 12 |
 | 5.6 | Other Outbound View Interface | MISSING | MISSING | tests/qa/INV/screenshots/5.6-normal-light-en.png | tests/qa/INV/screenshots/5.6-normal-dark-en.png | 28 |
 | 5.7 | Other Outbound Edit Interface | MISSING | MISSING | tests/qa/INV/screenshots/5.7-normal-light-en.png | tests/qa/INV/screenshots/5.7-normal-dark-en.png | 16 |
 | 5.9 | Product Assembly View Interface | MISSING | MISSING | tests/qa/INV/screenshots/5.9-normal-light-en.png | MISSING | 1 |
-| 5.10 | Product Assembly Create Interface | MISSING | MISSING | tests/qa/INV/screenshots/5.10-normal-light-en.png | MISSING | 0 |
+| 5.10 | Product Assembly Create Interface | docs/05-doc-sources/ui-shots/system/5.10-normal-light-en.png | docs/05-doc-sources/ui-shots/system/5.10-normal-dark-en.png | tests/qa/INV/screenshots/5.10-normal-light-en.png | MISSING | 0 |
 | 5.11 | Product Assembly Edit Interface | MISSING | MISSING | tests/qa/INV/screenshots/5.11-normal-light-en.png | MISSING | 0 |
 | 5.12 | Product Disassembly View Interface | MISSING | MISSING | MISSING | MISSING | 1 |
-| 5.13 | Product Disassembly Create Interface | MISSING | MISSING | MISSING | MISSING | 0 |
+| 5.13 | Product Disassembly Create Interface | docs/05-doc-sources/ui-shots/system/5.13-normal-light-en.png | docs/05-doc-sources/ui-shots/system/5.13-normal-dark-en.png | MISSING | MISSING | 0 |
 | 5.14 | Product Disassembly Edit Interface | MISSING | MISSING | MISSING | MISSING | 0 |
-| 5.15 | Inventory Transfer Create Interface | MISSING | MISSING | tests/qa/INV/screenshots/5.15-normal-light-en.png | tests/qa/INV/screenshots/5.15-normal-dark-en.png | 2 |
+| 5.15 | Inventory Transfer Create Interface | docs/05-doc-sources/ui-shots/system/5.15-normal-light-en.png | docs/05-doc-sources/ui-shots/system/5.15-normal-dark-en.png | tests/qa/INV/screenshots/5.15-normal-light-en.png | tests/qa/INV/screenshots/5.15-normal-dark-en.png | 2 |
 | 5.16 | Inventory Transfer View Interface | MISSING | MISSING | tests/qa/INV/screenshots/5.16-normal-light-en.png | tests/qa/INV/screenshots/5.16-normal-dark-en.png | 2 |
 | 5.17 | Inventory Transfer Edit Interface | MISSING | MISSING | tests/qa/INV/screenshots/5.17-normal-light-en.png | tests/qa/INV/screenshots/5.17-normal-dark-en.png | 2 |
 | 5.18 | Stocktake Create Interface | MISSING | MISSING | tests/qa/INV/screenshots/5.18-normal-light-en.png | tests/qa/INV/screenshots/5.18-normal-dark-en.png | 2 |
 | 5.20 | Select Data Interface | MISSING | MISSING | MISSING | tests/qa/INV/screenshots/5.20-opening-normal-dark-en.png | 15 |
 | 5.21 | Product Initial Stock View Interface | docs/05-doc-sources/ui-shots/system/5.21-normal-light-en.png | docs/05-doc-sources/ui-shots/system/5.21-normal-dark-en.png | tests/qa/INV/screenshots/5.21-normal-light-en.png | tests/qa/INV/screenshots/5.21-normal-dark-en.png | 2 |
-| 5.22 | Product Initial Stock Create Interface | MISSING | MISSING | tests/qa/INV/screenshots/5.22-normal-light-en.png | tests/qa/INV/screenshots/5.22-normal-dark-en.png | 2 |
+| 5.22 | Product Initial Stock Create Interface | docs/05-doc-sources/ui-shots/system/5.22-normal-light-en.png | docs/05-doc-sources/ui-shots/system/5.22-normal-dark-en.png | tests/qa/INV/screenshots/5.22-normal-light-en.png | tests/qa/INV/screenshots/5.22-normal-dark-en.png | 2 |
 | 5.23 | Lot and Serial Trace Interface | MISSING | MISSING | MISSING | tests/qa/INV/screenshots/5.23-export-normal-dark-en.png | 0 |
 | 5.24 | Stocktake View Interface | MISSING | MISSING | tests/qa/INV/screenshots/5.24-normal-light-en.png | tests/qa/INV/screenshots/5.24-normal-dark-en.png | 2 |
 | 5.25 | Inventory Valuation View Interface | MISSING | MISSING | tests/qa/INV/screenshots/5.25-normal-light-en.png | tests/qa/INV/screenshots/5.25-normal-dark-en.png | 2 |
@@ -207,4 +207,4 @@ Source: SRS 4.4 interface tables in `docs/02-modules/*/ui-spec.md`. `system/` im
 | 8.90 | Payment Term Create Interface | MISSING | MISSING | MISSING | MISSING | 0 |
 | 8.91 | Payment Term Edit Interface | MISSING | MISSING | MISSING | MISSING | 0 |
 
-Inventory: 200 interfaces; 57 seeded real light and 42 seeded real dark images; 79 exact normal English light QA candidates; 40 exact normal English dark QA candidates. QA candidates still need provenance and content review before use in SRS 4.5 or SDS 4.2.
+Inventory: 200 interfaces; 80 seeded real light and 63 seeded real dark images; 79 exact normal English light QA candidates; 40 exact normal English dark QA candidates. QA candidates still need provenance and content review before use in SRS 4.5 or SDS 4.2.

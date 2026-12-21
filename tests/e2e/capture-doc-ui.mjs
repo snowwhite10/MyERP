@@ -1,6 +1,6 @@
 // Seeded, real API screenshots for WU-DOC-P1-UI-SHOTS. This is an artifact
 // capture command, not an E2E test. The launcher supplies credentials in env.
-// Usage: node capture-doc-ui.mjs [all|sys|lists|fi|md|bi]
+// Usage: node capture-doc-ui.mjs [all|sys|lists|fi|md|bi|sd|forms]
 import { chromium } from 'playwright';
 import { mkdir } from 'node:fs/promises';
 import { resolve } from 'node:path';
@@ -212,12 +212,92 @@ try {
       ['7.23', '/bi/dashboard', 'revenue-value', both, { ready: 'css:input[name="from"]', prepare: dashboard }],
     ],
   };
+  // SD sales lists backed by real-API documents in the Development database.
+  batches.sd = [
+    ['2.1', '/sal/quotations', dataRow, both],
+    ['2.4', '/sal/orders', dataRow, both],
+    ['2.7', '/sal/deliveries', dataRow, both],
+    ['2.11', '/sal/price-rules', dataRow, both],
+    ['2.14', '/sal/invoices', dataRow, both],
+    ['2.16', '/sal/returns', dataRow, both],
+    // Create pages light and dark; edit pages light, opened from a row-level edit link (see findEditPath).
+    ['2.2', '/sal/quotations/new', 'sd-quote-create-save', both],
+    ['2.5', '/sal/orders/new', 'sd-order-create-save', both],
+    ['2.6', '/sal/orders', 'sd-order-create-save', ['light'], { edit: { list: '/sal/orders' } }],
+    ['2.8', '/sal/deliveries/new', 'sd-delivery-create-save', both],
+    ['2.12', '/sal/price-rules/new', 'sd-price-rule-form-save', both],
+    ['2.13', '/sal/price-rules', 'sd-price-rule-form-save', ['light'], { edit: { list: '/sal/price-rules' } }],
+    ['2.15', '/sal/invoices/new', 'sd-invoice-issue-form', both],
+    ['2.17', '/sal/returns/new', 'sd-return-create-form', both],
+  ];
+  // PUR / INV document forms: create pages light and dark; edit pages light, opened from the first editable
+  // list document (resolved below; a list without an editable document leaves the edit interface MISSING).
+  // Remaining PUR / INV list pages are light only (secondary lists).
+  const edit = (list, opener) => ({ edit: { list, opener } });
+  batches.forms = [
+    ['4.2', '/pur/purchase-orders/new', 'pur-po-form-save', both],
+    ['4.3', '/pur/purchase-orders', 'pur-po-form-save', ['light'], edit('/pur/purchase-orders', 'pur-order-edit')],
+    ['4.5', '/pur/purchase-receipts/new', 'pur-gr-form-save', both],
+    ['4.6', '/pur/purchase-receipts', 'pur-gr-form-save', ['light'], edit('/pur/purchase-receipts', 'pur-receipt-edit')],
+    ['4.8', '/pur/requisitions', dataRow, ['light']],
+    ['4.9', '/pur/requisitions/new', 'pur-form-save', both],
+    ['4.10', '/pur/requisitions', 'pur-form-save', ['light'], edit('/pur/requisitions')],
+    ['4.11', '/pur/rfqs', dataRow, ['light']],
+    ['4.12', '/pur/rfqs/new', 'pur-rfq-form', both],
+    ['4.13', '/pur/rfqs', 'pur-rfq-form', ['light'], edit('/pur/rfqs', 'pur-rfq-edit')],
+    ['4.17', '/pur/purchase-returns/new', 'pur-rt-form-save', both],
+    ['4.18', '/pur/purchase-returns', 'pur-rt-form-save', ['light'], edit('/pur/purchase-returns', 'pur-return-edit')],
+    ['4.20', '/pur/purchase-invoices/new', 'pur-iv-form-save', both],
+    ['4.21', '/pur/purchase-invoices', 'pur-iv-form-save', ['light'], edit('/pur/purchase-invoices', 'pur-invoice-edit')],
+    ['5.2', '/inv/other-receipts/new', 'inv-receipt-save', both],
+    ['5.3', '/inv/other-receipts', dataRow, ['light']],
+    ['5.4', '/inv/other-receipts', 'inv-receipt-save', ['light'], edit('/inv/other-receipts')],
+    ['5.5', '/inv/other-issues/new', 'inv-issue-save', both],
+    ['5.6', '/inv/other-issues', dataRow, ['light']],
+    ['5.7', '/inv/other-issues', 'inv-issue-save', ['light'], edit('/inv/other-issues')],
+    ['5.9', '/inv/assemblies', dataRow, ['light']],
+    ['5.10', '/inv/assemblies/new', 'inv-assembly-save', both],
+    ['5.11', '/inv/assemblies', 'inv-assembly-save', ['light'], edit('/inv/assemblies')],
+    ['5.12', '/inv/disassemblies', dataRow, ['light']],
+    ['5.13', '/inv/disassemblies/new', 'inv-disassembly-save', both],
+    ['5.14', '/inv/disassemblies', 'inv-disassembly-save', ['light'], edit('/inv/disassemblies')],
+    ['5.15', '/inv/transfers/new', 'inv-transfer-save', both],
+    ['5.16', '/inv/transfers', dataRow, ['light']],
+    ['5.17', '/inv/transfers', 'inv-transfer-save', ['light'], edit('/inv/transfers')],
+    ['5.18', '/inv/stocktakes/new', 'inv-stocktake-save', both],
+    ['5.22', '/inv/opening-stocks/new', 'inv-opening-submit', both],
+    ['5.24', '/inv/stocktakes', dataRow, ['light']],
+  ];
+  // Find the edit route of the first editable document: a row-level edit link, otherwise open rows one by one
+  // until the detail panel shows the edit link (testid `opener`). Returns null when no document is editable.
+  async function findEditPath(list, opener, tries = 10) {
+    await page.goto(`${base}${list}`);
+    const rows = page.locator('tbody > tr.ant-table-row');
+    try { await rows.first().waitFor({ state: 'visible', timeout: 15000 }); } catch { return null; }
+    const rowLink = page.locator('tbody a[href$="/edit"]').first();
+    if (await rowLink.count()) return await rowLink.getAttribute('href');
+    if (!opener) return null;
+    const count = Math.min(await rows.count(), tries);
+    for (let i = 0; i < count; i++) {
+      await rows.nth(i).locator('button').first().click();
+      const link = page.getByTestId(opener);
+      try { await link.waitFor({ state: 'visible', timeout: 3000 }); } catch { continue; }
+      return await link.getAttribute('href');
+    }
+    return null;
+  }
+
   // Optional comma-separated interface IDs (MYERP_DOC_SHOT_ONLY=7.17,7.23) to re-take part of a batch.
   const only = process.env.MYERP_DOC_SHOT_ONLY?.split(',').map(s => s.trim()).filter(Boolean);
   for (const [name, screens] of Object.entries(batches)) {
     if (batch !== 'all' && batch !== name) continue;
-    for (const [id, path, marker, themes, opts] of screens) {
+    for (let [id, path, marker, themes, opts] of screens) {
       if (only?.length && !only.includes(id)) continue;
+      if (opts?.edit) {
+        const found = await findEditPath(opts.edit.list, opts.edit.opener);
+        if (!found) { skipped.push(`${id} no editable document in ${opts.edit.list}`); continue; }
+        path = found.startsWith('http') ? new URL(found).pathname : found;
+      }
       if (name === 'sys') {
         for (const theme of themes) await capture(id, path, marker, theme, opts);
       } else {

@@ -1,5 +1,7 @@
 # 進度總覽
 
+- 2026-12-21T19:33:30+08:00 WU-DOC-P1-UI-SHOTS 完成（分支 feature/doc-p1-srs-fixes）：擷取腳本新增 sd、forms 兩批，並支援編輯頁從列表第一筆可編輯單據開啟（列內編輯連結，或逐列開詳情找編輯鈕；找不到保持 MISSING）。SD 列表 6 介面、建立頁 2.2/2.5/2.12 亮暗、編輯頁 2.6/2.13 亮色；PUR 建立頁 4.2/4.5/4.9/4.12/4.17/4.20 與 INV 建立頁 5.2/5.5/5.10/5.13/5.15/5.22 亮暗，抽看皆正常。清單 200 介面中 80 亮／63 暗。PUR／INV 編輯頁與 INV 次要列表因 myerp 無可編輯草稿或無資料、SD 2.8/2.15/2.17 與 5.18 需先選來源，保持 MISSING。forms 批發現 PUR 收貨詳情對 quantity 為 NULL 的已過帳明細回 500（52 列 E2E 夾具資料），記 backlog WU-PUR-RECEIPT-DETAIL-NULL（P2，第二期）。未跑測試（衝刺模式，只改擷取腳本與文件資產）。下一步次序 14 WU-DOC-P1-PROTO。
+
 - 2026-12-21T19:18:33+08:00 WU-DOC-P1-UI-SHOTS 第三部分（分支 feature/doc-p1-srs-fixes）：擷取腳本新增 bi 批（Capture-RealUiShots.ps1 -Batch bi）：capture 支援 ready 標記＋prepare（主題重載後填日期 2026-11-01～12-31 再按查詢；AR／AP 明細填 as-of；對帳單逐一試選客戶／供應商直到有資料列；報表其他檢視等待該檢視 API 回應），並加 MYERP_DOC_SHOT_ONLY 只重拍指定介面。BI 7.1–7.8、7.14–7.16、7.18–7.23 共 17 介面 27 張（主檢視亮暗、其他檢視亮色），逐張抽看皆有資料、無錯誤。7.17 現金銀行報表因 myerp 無已過帳資金期初（fi_cash_opening 0 列），保持 MISSING。清單 57 亮／42 暗。觀察（儀表板四位小數與原生按鈕、寬表令頁面橫向溢出）記 BI optimization-log。另發現 myerp 有 sal_order 37、sal_invoice 18 列，SD 2.x 列表可補拍。
 
 - 2026-12-21T19:07:27+08:00 WU-DOC-P1-UI-SHOTS 第二部分（分支 feature/doc-p1-srs-fixes）：擷取腳本新增 fi、md 兩批；FI 9 個列表亮暗共 18 張、SYS 審計日誌 8.66 亮色 1 張，皆為真實 API 有資料畫面。發現原資料列標記 tr.ant-table-row 也匹配 nz-table 表頭列，md 批首次把 6 個空表當有資料拍下；已改為 tbody > tr.ant-table-row、刪除空表圖並重拍，8.27/8.33/8.36/8.39/8.51/8.76 保持 MISSING。清單重產為 40 亮／31 暗。下一步：BI 7.x 報表批（需先按查詢），再做 PUR／INV 建立／編輯頁。
