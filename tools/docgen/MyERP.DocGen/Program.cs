@@ -81,7 +81,21 @@ internal static class Program
                 RequirementsWorkbook.Generate(context, stream);
             }
 
-            var issues = ConsistencyChecker.Check(new ConsistencyInput(requirements, schema, srs, sds));
+            var issues = ConsistencyChecker.Check(new ConsistencyInput(requirements, schema, srs, sds)).ToList();
+            using (var stream = File.OpenRead(srsPath))
+            {
+                issues.AddRange(OutputTextChecker.CheckWord(SrsGenerator.FileName, stream, screenshotSection: "4.5"));
+            }
+
+            using (var stream = File.OpenRead(sdsPath))
+            {
+                issues.AddRange(OutputTextChecker.CheckWord(SdsGenerator.FileName, stream, screenshotSection: "4.2"));
+            }
+
+            using (var stream = File.OpenRead(workbookPath))
+            {
+                issues.AddRange(OutputTextChecker.CheckWorkbook(RequirementsWorkbook.FileName, stream));
+            }
             var reportPath = Path.Combine(layout.OutputDirectory, ConsistencyReport.FileName);
             File.WriteAllText(reportPath, ConsistencyReport.Render(requirements, issues, clock.Today, schema.Source), new UTF8Encoding(false));
             Console.WriteLine($"Generated SRS, SDS, workbook, HTML prototypes, PNG screenshots and consistency report in {layout.Relative(layout.OutputDirectory)}; errors: {issues.Count(i => i.Severity == IssueSeverity.Error)}, warnings: {issues.Count(i => i.Severity == IssueSeverity.Warning)}.");

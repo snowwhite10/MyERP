@@ -4,9 +4,9 @@
     "status":  "IN_PROGRESS",
     "phase":  "P1",
     "currentModule":  "DOC",
-    "currentWorkUnit":  "WU-DOC-P1-LANG-CHECK",
-    "lastCompletedWorkUnit":  "WU-DOC-P1-SCOPE-CLOSE",
-    "nextAction":  "第一期衝刺：按 backlog 收窄表次序 10，做 WU-DOC-P1-LANG-CHECK。人手 2026-12-21 驗收 SRS／SDS 發現四項問題（含華語、提及內部參考系統、4.1 無 Use Case 圖、4.5 原型只是欄位清單、SDS 4.2 全部 [Pending] 無截圖），新增次序 10–15 屬第一期、本週完成，不受「2027-01 後」時段限制（CR-009 已由人手結案）。依序做 10 LANG-CHECK → 11 LANG-FIX → 12 USECASE → 13 UI-SHOTS → 14 PROTO → 15 SDS-UI；每個單元的範圍見 backlog 對應列。在 main 開 feature/doc-p1-srs-fixes 分支工作。13 項 deferredVerifications 仍不單獨挑驗；WU-FI-010b3 仍屬 2027-01。",
+    "currentWorkUnit":  "WU-DOC-P1-LANG-FIX",
+    "lastCompletedWorkUnit":  "WU-DOC-P1-LANG-CHECK",
+    "nextAction":  "第一期衝刺：按 backlog 收窄表次序 11，做 WU-DOC-P1-LANG-FIX（在 feature/doc-p1-srs-fixes 分支繼續；LANG-CHECK 已提交於該分支）。隔離產出 `dotnet tools/docgen/MyERP.DocGen/bin/Debug/net10.0/MyERP.DocGen.dll --root . --output .tools/docgen-isolated` 現報 349 Error：OUTPUT_CJK 125 項（SRS 107：4.4.1.x 介面項目 Description／Purpose／Format／Valid Range、4.3 Data Structure 6 段、4.1.1 及 SDS 4.2 標題的全形括號與對照註記；SDS 3；需求總表 15：Interface E–I 欄、Functional G 欄、Non-Functional C/D 欄、Data Structure D 欄、對照工作表）與 OUTPUT_FORBIDDEN_NAME 24 項須在 LANG-FIX 清為 0；OUTPUT_PENDING_SCREENSHOT 200 項（SDS 4.2）屬次序 15 SDS-UI，不在 LANG-FIX 範圍。量大時按模組拆（MD+SYS 4.4 最多）；需求總表的對照工作表應移除（對照只留 reference-notes.md）。之後依序 12 USECASE → 13 UI-SHOTS → 14 PROTO → 15 SDS-UI。13 項 deferredVerifications 仍不單獨挑驗；WU-FI-010b3 仍屬 2027-01。",
     "modules":  {
                     "SYS":  "DONE",
                     "MD":  "DONE",
@@ -152,7 +152,8 @@
                              "WU-FI-UX-SPOT-607":  0,
                              "WU-FI-UX-SPOT-616":  0,
                              "WU-FI-UX-SPOT-608":  0,
-                             "WU-FI-UX-SPOT-604":  0
+                             "WU-FI-UX-SPOT-604":  0,
+                             "WU-DOC-P1-LANG-CHECK":  0
                          },
     "blockedWorkUnits":  [
 
@@ -297,12 +298,12 @@
                                   }
                               ],
     "openBranches":  [
-
+                         "feature/doc-p1-srs-fixes"
                      ],
     "ideation":  {
                      "rounds":  0,
                      "consecutiveRoundsWithoutIdea":  0
                  },
     "lastSuccessfulPush":  "2026-12-21T08:21:46+08:00",
-    "updatedAt":  "2026-12-21T08:23:25+08:00"
+    "updatedAt":  "2026-12-21T10:21:23+08:00"
 }
