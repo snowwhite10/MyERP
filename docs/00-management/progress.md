@@ -1,5 +1,7 @@
 # 進度總覽
 
+- 2026-12-21T19:42:05+08:00 WU-DOC-P1-PROTO 完成（分支 feature/doc-p1-srs-fixes，ADR-289）：SRS 4.5 改為像介面的原型。已有實際亮色畫面（docs/05-doc-sources/ui-shots/system）的 80 介面直接嵌入實際畫面，不再產生線框；其餘 120 介面由新 DocGen WireframeLayout 按 4.4 Item 的控件類型畫出版面式線框（頁首、側欄、標題列與工具列、列表篩選列或雙欄表單、表格含操作欄與分頁、提示框、資訊面板、對話框、頁尾按鈕；Select … 介面畫成模態對話框），控件帶 4.4 項目序號、頁底圖例列 REQ_IO ID 與用途。抽看 2.10／2.17／8.27 版面正常。帶 DB 重產三份文件：200 Error 全為 SDS 4.2 截圖佔位（次序 15 處理），DocGen 測試 50/50、建置 0 警告。偏離 15.5 寫 ADR-289 與 CR-011。下一步次序 15 WU-DOC-P1-SDS-UI。
+
 - 2026-12-21T19:33:30+08:00 WU-DOC-P1-UI-SHOTS 完成（分支 feature/doc-p1-srs-fixes）：擷取腳本新增 sd、forms 兩批，並支援編輯頁從列表第一筆可編輯單據開啟（列內編輯連結，或逐列開詳情找編輯鈕；找不到保持 MISSING）。SD 列表 6 介面、建立頁 2.2/2.5/2.12 亮暗、編輯頁 2.6/2.13 亮色；PUR 建立頁 4.2/4.5/4.9/4.12/4.17/4.20 與 INV 建立頁 5.2/5.5/5.10/5.13/5.15/5.22 亮暗，抽看皆正常。清單 200 介面中 80 亮／63 暗。PUR／INV 編輯頁與 INV 次要列表因 myerp 無可編輯草稿或無資料、SD 2.8/2.15/2.17 與 5.18 需先選來源，保持 MISSING。forms 批發現 PUR 收貨詳情對 quantity 為 NULL 的已過帳明細回 500（52 列 E2E 夾具資料），記 backlog WU-PUR-RECEIPT-DETAIL-NULL（P2，第二期）。未跑測試（衝刺模式，只改擷取腳本與文件資產）。下一步次序 14 WU-DOC-P1-PROTO。
 
 - 2026-12-21T19:18:33+08:00 WU-DOC-P1-UI-SHOTS 第三部分（分支 feature/doc-p1-srs-fixes）：擷取腳本新增 bi 批（Capture-RealUiShots.ps1 -Batch bi）：capture 支援 ready 標記＋prepare（主題重載後填日期 2026-11-01～12-31 再按查詢；AR／AP 明細填 as-of；對帳單逐一試選客戶／供應商直到有資料列；報表其他檢視等待該檢視 API 回應），並加 MYERP_DOC_SHOT_ONLY 只重拍指定介面。BI 7.1–7.8、7.14–7.16、7.18–7.23 共 17 介面 27 張（主檢視亮暗、其他檢視亮色），逐張抽看皆有資料、無錯誤。7.17 現金銀行報表因 myerp 無已過帳資金期初（fi_cash_opening 0 列），保持 MISSING。清單 57 亮／42 暗。觀察（儀表板四位小數與原生按鈕、寬表令頁面橫向溢出）記 BI optimization-log。另發現 myerp 有 sal_order 37、sal_invoice 18 列，SD 2.x 列表可補拍。

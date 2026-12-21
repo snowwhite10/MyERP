@@ -40,6 +40,8 @@ WU-P0-035（2026-10-27）真實 SQL 驗證：舊查詢逐欄以相關 `INFORMATI
 
 `prototypes/index.html` 和 `4.5.1.<模組>.<介面>.html` 完全依 SRS 4.4 的 `OrderedInterfaces` 產生；每頁的規格項目按 `REQ_IO_A` 順序排列。檔名只用固定編號，來源文字經 HTML 轉義。無項目的介面保留明確空狀態；重新產出時清理已移除介面的舊 HTML／PNG。Playwright 以英文亮色、1280 像素寬及全頁截圖產生同名 PNG，SRS 4.5 按 4.4 同序內嵌並加 `Figure 4.5.1.<模組>.<介面>` 圖說；缺圖或截圖失敗即停止產出。這些是規格線框，並非實際系統畫面；SDS 4.2 的實際畫面仍須另行驗收。
 
+WU-DOC-P1-PROTO（2026-12-21，ADR-289）起：`docs/05-doc-sources/ui-shots/system/<模組>.<介面>-normal-light-en.png` 存在的介面，SRS 4.5 直接嵌入該實際畫面，`prototypes/` 不再產生該介面的 HTML／PNG（重產時自動刪除）。其餘介面的 HTML 為版面式線框（`Generation/WireframeLayout.cs`）：依 4.4 Item 的「(Type)」後綴畫出頁首、側欄、標題列、工具列、篩選列或雙欄表單、表格（操作欄、分頁）、提示框、面板、對話框與頁尾按鈕；`Select …` 介面畫成模態對話框。控件帶 4.4 項目序號，頁底圖例列出項目、REQ_IO ID 與用途。`index.html` 仍列出全部介面並註明「real screenshot」或「wireframe」。補拍實際畫面後重產即可改用實際畫面。
+
 | 類別 | 情境與驗證 | 層級 |
 |---|---|---|
 | 正常 | 亂序輸入時仍按 SRS 4.4 的模組／介面編號產生索引與頁面；頁內項目按編號排列 | U、隔離產出 |

@@ -26,6 +26,16 @@ public sealed class RepositoryLayout
 
     public string ReferenceDirectory => Combine("docs/reference");
 
+    /// <summary>Seeded real-system screenshots captured by tools/docgen/Capture-RealUiShots.ps1.</summary>
+    public string UiShotsDirectory => Combine("docs/05-doc-sources/ui-shots/system");
+
+    /// <summary>English light-theme real screenshot of an SRS 4.4 interface, or null when it has not been captured.</summary>
+    public string? ActualScreenshot(string interfaceKey)
+    {
+        var path = Path.Combine(UiShotsDirectory, $"{interfaceKey}-normal-light-en.png");
+        return File.Exists(path) ? path : null;
+    }
+
     public string Combine(string relative) => Path.GetFullPath(Path.Combine(Root, relative.Replace('/', Path.DirectorySeparatorChar)));
 
     /// <summary>repo 相對路徑（正斜線），用於報告與錯誤訊息。</summary>

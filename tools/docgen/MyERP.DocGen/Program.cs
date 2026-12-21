@@ -58,7 +58,8 @@ internal static class Program
             var context = new GenerationContext(layout, requirements, schema, clock.Today);
             Directory.CreateDirectory(layout.OutputDirectory);
             var prototypeDirectory = Path.Combine(layout.OutputDirectory, "prototypes");
-            var prototypePages = PrototypePages.Generate(requirements, prototypeDirectory);
+            var prototypePages = PrototypePages.Generate(requirements, prototypeDirectory,
+                definition => layout.ActualScreenshot(definition.Key) is not null);
             PrototypeScreenshots.Render(layout, prototypeDirectory, prototypePages.Count);
 
             var srsPath = Path.Combine(layout.OutputDirectory, SrsGenerator.FileName);

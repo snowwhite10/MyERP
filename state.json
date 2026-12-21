@@ -4,9 +4,9 @@
     "status":  "IN_PROGRESS",
     "phase":  "P1",
     "currentModule":  "DOC",
-    "currentWorkUnit":  "WU-DOC-P1-PROTO",
-    "lastCompletedWorkUnit":  "WU-DOC-P1-UI-SHOTS",
-    "nextAction":  "第一期衝刺：按 backlog 收窄表次序 14，做 WU-DOC-P1-PROTO（在 feature/doc-p1-srs-fixes 分支）：SRS 4.5 User Interface Prototype 改為像介面的原型：已有實際截圖的介面（docs/05-doc-sources/ui-shots/system，清單 docs/05-doc-sources/ui-shots-inventory.md，80 亮／63 暗）直接用亮色實際畫面；其餘（MISSING 或未實作）由 DocGen 按 4.4 控件類型產生版面式線框（頁首、篩選列、表格、表單欄位、按鈕），不再是欄位清單；偏離 MASTER_PROMPT 15.5「HTML 原型」的部分寫 ADR（下一號 ADR-289）。之後次序 15 WU-DOC-P1-SDS-UI，分支完成後全量驗證再合併 main。擷取腳本：tools/docgen/Capture-RealUiShots.ps1 -NoBuild -Batch all|sys|lists|fi|md|bi|sd|forms（forms 批會因 WU-PUR-RECEIPT-DETAIL-NULL 收貨詳情 500 而 exit 1，圖仍保存；重拍時用 MYERP_DOC_SHOT_ONLY 避開 4.6）。13 項 deferredVerifications 不單獨挑驗；WU-FI-010b3、WU-DOC-NAME-CLEANUP、WU-PUR-RECEIPT-DETAIL-NULL 屬 2027-01／第二期。",
+    "currentWorkUnit":  "WU-DOC-P1-SDS-UI",
+    "lastCompletedWorkUnit":  "WU-DOC-P1-PROTO",
+    "nextAction":  "第一期衝刺：按 backlog 收窄表次序 15，做 WU-DOC-P1-SDS-UI（在 feature/doc-p1-srs-fixes 分支）：SDS 4.2 User Interface Design 每個已擷取介面嵌入實際截圖（RepositoryLayout.ActualScreenshot 亮色；有 -normal-dark-en.png 的重要頁面另附暗色），次序與 SRS 4.4／4.5 一致；未擷取介面標「Planned」而非 [Pending]（OUTPUT_PENDING_SCREENSHOT 現有 200 Error 須歸零）；帶 DB 重產 SRS、SDS、需求總表 0 Error（DocGen：dotnet tools/docgen/MyERP.DocGen/bin/Debug/net10.0/MyERP.DocGen.dll --root . --connection \u003cmyerp\u003e）。SRS 4.5 已按 ADR-289 改用實際畫面＋WireframeLayout 線框（次序 14 完成）。之後分支全量驗證再合併 main。13 項 deferredVerifications 不單獨挑驗；WU-FI-010b3、WU-DOC-NAME-CLEANUP、WU-PUR-RECEIPT-DETAIL-NULL 屬 2027-01／第二期。",
     "modules":  {
                     "SYS":  "DONE",
                     "MD":  "DONE",
@@ -26,7 +26,7 @@
                 },
     "idCounters":  {
                        "REQ_DS43":  249,
-                       "ADR":  288,
+                       "ADR":  289,
                        "nextSrsModuleNo":  17
                    },
     "workUnitAttempts":  {
@@ -156,7 +156,8 @@
                              "WU-DOC-P1-LANG-CHECK":  0,
                              "WU-DOC-P1-LANG-FIX":  0,
                              "WU-DOC-P1-USECASE":  0,
-                             "WU-DOC-P1-UI-SHOTS":  0
+                             "WU-DOC-P1-UI-SHOTS":  0,
+                             "WU-DOC-P1-PROTO":  0
                          },
     "blockedWorkUnits":  [
 
@@ -308,5 +309,5 @@
                      "consecutiveRoundsWithoutIdea":  0
                  },
     "lastSuccessfulPush":  "2026-12-21T19:34:47+08:00",
-    "updatedAt":  "2026-12-21T19:34:47+08:00"
+    "updatedAt":  "2026-12-21T19:42:20+08:00"
 }
