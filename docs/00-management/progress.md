@@ -1,5 +1,7 @@
 # 進度總覽
 
+- 2026-12-21T18:59:49+08:00 WU-DOC-P1-UI-SHOTS 第一部分（分支 feature/doc-p1-srs-fixes）：先提交上一輪中斷留下的擷取工具與 SYS 批 9 介面；再為擷取腳本加 -Batch all|sys|lists 與無資料頁略過（保持 MISSING，不拍空表），修正 lists 批在 about:blank 存取 localStorage 的錯誤。SQL 記憶體守衛一次 PASS（11.742／11.737／11.711 GiB）；前後端建置成功後以種子＋真實 API 擷取 lists 批 21 介面（MD 13、PUR 4、INV 2、GL 2），無 5xx。清單現為 200 介面中 30 亮／22 暗。資料多為既有真實 API E2E 留下的 E2E 記錄（無個人資料，但不像正式示範資料），記入 optimization-log。未跑測試全量（衝刺模式，只加文件資產）。下一步續拍表單、BI 報表、FI 列表。
+
 - 2026-12-21T18:31:44+08:00 WU-DOC-P1-USECASE 完成（分支 feature/doc-p1-srs-fixes）：SRS 4.1 引言後新增總覽用例圖，4.1.1 各 15 個有功能需求的模組標題後新增角色與子功能圖；Settings 分 4 圖，Inventory、Accounting 各分 2 圖，合計 21 個英文圖說。圖源在 docs/05-doc-sources/srs/usecases，由需求表刷新並經 Mermaid 轉 PNG 嵌入。正式文件帶 myerp schema 重產，SRS 21 圖說／222 張內嵌圖；一致性報告 200 Error 均為後續 SDS 4.2 截圖佔位，373 Warning，CJK／禁用名稱 0。SQL 記憶體守衛一次 PASS（12.454／12.449／12.440 GiB）；DocGen 建置 0 警告／錯誤、既有測試 50/50。下一步 WU-DOC-P1-UI-SHOTS。
 
 - 2026-12-21T10:34:56+08:00 WU-DOC-P1-LANG-FIX 完成（分支 feature/doc-p1-srs-fixes）：SRS／SDS／需求總表的華語與內部參考系統名稱清為 0。需求總表移除內部對照分頁與華語驗收條件欄（ADR-288；15.7 分頁清單衝突寫 CR-010）；標題去掉對照編號與註記；SRS 1.1／1.2／1.5／1.6／2.2.7／2.6.1／4.6.5、SDS 1.5 改寫，References 只列 IEEE 830／1016 與 MyERP 文件；非功能指標、PUR 6 個資料表說明及 User／SD／PUR／BI／MD／SYS 共 321 行介面項目譯為英文。帶 DB 重產 docs/99-output：OUTPUT_CJK 0、OUTPUT_FORBIDDEN_NAME 0，餘 200 Error 全為 SDS 4.2 截圖佔位（次序 15）；DocGen 測試 50/50。未跑後端全量或 E2E（衝刺模式，只改文件與 DocGen）。下一步 WU-DOC-P1-USECASE。
