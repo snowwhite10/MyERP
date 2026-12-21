@@ -1,5 +1,7 @@
 # 進度總覽
 
+- 2026-12-21T20:29:19+08:00 WU-DOC-P1-BRANCH-MERGE 完成：feature/doc-p1-srs-fixes（第一期衝刺次序 10–15）全量驗證後合併 main。記憶體守衛 PASS；後端 Debug 建置 0 警告／錯誤；後端全量首次 3 個 FI 收款核銷單整合測試失敗（main d541e9cd 已存行新增來源與過帳日，測試期望未同步，與分支無關），改為比對完整行資料後重跑 4987/4987；前端 ng build 成功、單元 1716/1716；DocGen 帶 DB 0 Error／373 Warning。13 項 deferredVerifications 保留；WU-FI-010b3、WU-DOC-NAME-CLEANUP、WU-PUR-RECEIPT-DETAIL-NULL 屬 2027-01／第二期。
+
 - 2026-12-21T19:45:24+08:00 WU-DOC-P1-SDS-UI 完成（分支 feature/doc-p1-srs-fixes）：SDS 4.2 User Interface Design 按 SRS 4.4／4.5 同一次序，有實際亮色畫面的 80 介面嵌入實際系統截圖（Figure 4.2.1.x.y），其中 63 介面另附 Dark mode 圖；其餘 120 介面寫斜體「Planned: …」說明並指向 SRS 4.5 原型，不再有 [Pending]。帶 DB 重產 SRS、SDS、需求總表：0 Error／373 Warning（OUTPUT_PENDING_SCREENSHOT 200→0）；DocGen 測試 50/50、建置 0 警告／錯誤。收窄表次序 10–15 全部完成。下一步 WU-DOC-P1-BRANCH-MERGE：分支全量驗證後合併 main。
 
 - 2026-12-21T19:42:05+08:00 WU-DOC-P1-PROTO 完成（分支 feature/doc-p1-srs-fixes，ADR-289）：SRS 4.5 改為像介面的原型。已有實際亮色畫面（docs/05-doc-sources/ui-shots/system）的 80 介面直接嵌入實際畫面，不再產生線框；其餘 120 介面由新 DocGen WireframeLayout 按 4.4 Item 的控件類型畫出版面式線框（頁首、側欄、標題列與工具列、列表篩選列或雙欄表單、表格含操作欄與分頁、提示框、資訊面板、對話框、頁尾按鈕；Select … 介面畫成模態對話框），控件帶 4.4 項目序號、頁底圖例列 REQ_IO ID 與用途。抽看 2.10／2.17／8.27 版面正常。帶 DB 重產三份文件：200 Error 全為 SDS 4.2 截圖佔位（次序 15 處理），DocGen 測試 50/50、建置 0 警告。偏離 15.5 寫 ADR-289 與 CR-011。下一步次序 15 WU-DOC-P1-SDS-UI。

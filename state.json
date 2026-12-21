@@ -4,9 +4,9 @@
     "status":  "IN_PROGRESS",
     "phase":  "P1",
     "currentModule":  "DOC",
-    "currentWorkUnit":  "WU-DOC-P1-BRANCH-MERGE",
-    "lastCompletedWorkUnit":  "WU-DOC-P1-SDS-UI",
-    "nextAction":  "第一期衝刺：收窄表次序 10–15 已完成。做 WU-DOC-P1-BRANCH-MERGE（在 feature/doc-p1-srs-fixes 分支）：先跑記憶體守衛（tools/scripts/Test-SqlMemoryGate.ps1）；PASS 則後端 Debug 建置、後端全量 dotnet test --solution src/backend/MyERP.sln --no-build --max-threads 2、前端 ng build 與 ng test --watch=false、DocGen 帶 DB 重產 0 Error；全部通過後合併 main、push、刪分支並清 openBranches。DEFER 則按第 1 節延後並寫 SKIP。此分支只改 DocGen、擷取腳本與文件資產，不改 src。13 項 deferredVerifications 不單獨挑驗；WU-FI-010b3、WU-DOC-NAME-CLEANUP、WU-PUR-RECEIPT-DETAIL-NULL 屬 2027-01／第二期。",
+    "currentWorkUnit":  null,
+    "lastCompletedWorkUnit":  "WU-DOC-P1-BRANCH-MERGE",
+    "nextAction":  "第一期衝刺：按 backlog 收窄表次序 1–15 及緩衝項均已完成，feature/doc-p1-srs-fixes 已全量驗證（後端 4987/4987、前端 1716/1716、DocGen 帶 DB 0 Error）並合併 main。2026-12 內無可執行新工作單元：下一輪只做時段邊界覆核（確認 main 乾淨、無 openBranches）並寫 SKIP；13 項 deferredVerifications 留待模組收尾或人手指定，不單獨挑驗。2027-01 起接 WU-FI-010b3；WU-DOC-NAME-CLEANUP、WU-PUR-RECEIPT-DETAIL-NULL 屬第二期；CR-009 待人手決定。",
     "modules":  {
                     "SYS":  "DONE",
                     "MD":  "DONE",
@@ -303,12 +303,12 @@
                                   }
                               ],
     "openBranches":  [
-                         "feature/doc-p1-srs-fixes"
+
                      ],
     "ideation":  {
                      "rounds":  0,
                      "consecutiveRoundsWithoutIdea":  0
                  },
     "lastSuccessfulPush":  "2026-12-21T19:46:14+08:00",
-    "updatedAt":  "2026-12-21T19:46:14+08:00"
+    "updatedAt":  "2026-12-21T20:29:19+08:00"
 }
