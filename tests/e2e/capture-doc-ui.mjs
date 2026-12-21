@@ -1,6 +1,6 @@
 // Seeded, real API screenshots for WU-DOC-P1-UI-SHOTS. This is an artifact
 // capture command, not an E2E test. The launcher supplies credentials in env.
-// Usage: node capture-doc-ui.mjs [all|sys|lists]
+// Usage: node capture-doc-ui.mjs [all|sys|lists|fi|md]
 import { chromium } from 'playwright';
 import { mkdir } from 'node:fs/promises';
 import { resolve } from 'node:path';
@@ -72,7 +72,8 @@ try {
   await page.getByTestId('login-submit').click();
   await page.getByTestId('home-title').waitFor({ state: 'visible', timeout: 15000 });
 
-  const dataRow = 'css:tr.ant-table-row';
+  // nz-table also marks header rows (thead tr) as .ant-table-row, so only body rows prove data.
+  const dataRow = 'css:tbody > tr.ant-table-row';
   const both = ['light', 'dark'];
   const batches = {
     sys: [
@@ -109,6 +110,28 @@ try {
       ['5.21', '/inv/opening-stocks', dataRow, both],
       ['6.20', '/gl/periods', dataRow, both],
       ['6.22', '/gl/journals', dataRow, both],
+    ],
+    // FI receivable / payable list pages (light and dark: primary finance lists).
+    fi: [
+      ['6.4', '/ar/other-collections', dataRow, both],
+      ['6.7', '/ap/purchase-payments', dataRow, both],
+      ['6.10', '/ap/other-payments', dataRow, both],
+      ['6.15', '/ap/payment-settlements', dataRow, both],
+      ['6.17', '/ar/credit-limits', dataRow, both],
+      ['6.26', '/ar/sales-collections', dataRow, both],
+      ['6.29', '/ar/collection-settlements', dataRow, both],
+      ['6.31', '/ar/sales-sources', dataRow, both],
+      ['6.33', '/ap/purchase-sources', dataRow, both],
+    ],
+    // Remaining MD and SYS lists; secondary pages are light only.
+    md: [
+      ['8.27', '/md/processes', dataRow, ['light']],
+      ['8.33', '/md/supplier-categories', dataRow, ['light']],
+      ['8.36', '/md/item-categories', dataRow, ['light']],
+      ['8.39', '/md/item-brands', dataRow, ['light']],
+      ['8.51', '/md/process-categories', dataRow, ['light']],
+      ['8.66', '/sys/audit-logs', dataRow, ['light']],
+      ['8.76', '/sys/notifications', dataRow, ['light']],
     ],
   };
   for (const [name, screens] of Object.entries(batches)) {

@@ -72,18 +72,18 @@ Source: SRS 4.4 interface tables in `docs/02-modules/*/ui-spec.md`. `system/` im
 | 5.25 | Inventory Valuation View Interface | MISSING | MISSING | tests/qa/INV/screenshots/5.25-normal-light-en.png | tests/qa/INV/screenshots/5.25-normal-dark-en.png | 2 |
 | 5.26 | Safety Stock View Interface | MISSING | MISSING | tests/qa/INV/screenshots/5.26-create-normal-light-en.png | tests/qa/INV/screenshots/5.26-create-normal-dark-en.png | 7 |
 | 5.27 | Inventory Movement Report View Interface | MISSING | MISSING | tests/qa/INV/screenshots/5.27-normal-light-en.png | MISSING | 0 |
-| 6.4 | Other Collection View Interface | MISSING | MISSING | tests/qa/FI/screenshots/6.4-normal-light-en.png | tests/qa/FI/screenshots/6.4-normal-dark-en.png | 15 |
+| 6.4 | Other Collection View Interface | docs/05-doc-sources/ui-shots/system/6.4-normal-light-en.png | docs/05-doc-sources/ui-shots/system/6.4-normal-dark-en.png | tests/qa/FI/screenshots/6.4-normal-light-en.png | tests/qa/FI/screenshots/6.4-normal-dark-en.png | 15 |
 | 6.5 | Other Collection Create Interface | MISSING | MISSING | MISSING | MISSING | 6 |
 | 6.6 | Other Collection Edit Interface | MISSING | MISSING | MISSING | MISSING | 8 |
-| 6.7 | Purchase Payment View Interface | MISSING | MISSING | tests/qa/FI/screenshots/6.7-normal-light-en.png | tests/qa/FI/screenshots/6.7-normal-dark-en.png | 5 |
+| 6.7 | Purchase Payment View Interface | docs/05-doc-sources/ui-shots/system/6.7-normal-light-en.png | docs/05-doc-sources/ui-shots/system/6.7-normal-dark-en.png | tests/qa/FI/screenshots/6.7-normal-light-en.png | tests/qa/FI/screenshots/6.7-normal-dark-en.png | 5 |
 | 6.8 | Purchase Payment Create Interface | MISSING | MISSING | MISSING | MISSING | 0 |
 | 6.9 | Purchase Payment Edit Interface | MISSING | MISSING | MISSING | MISSING | 7 |
-| 6.10 | Other Payment View Interface | MISSING | MISSING | tests/qa/FI/screenshots/6.10-normal-light-en.png | tests/qa/FI/screenshots/6.10-normal-dark-en.png | 11 |
+| 6.10 | Other Payment View Interface | docs/05-doc-sources/ui-shots/system/6.10-normal-light-en.png | docs/05-doc-sources/ui-shots/system/6.10-normal-dark-en.png | tests/qa/FI/screenshots/6.10-normal-light-en.png | tests/qa/FI/screenshots/6.10-normal-dark-en.png | 11 |
 | 6.11 | Other Payment Create Interface | MISSING | MISSING | MISSING | MISSING | 3 |
 | 6.12 | Other Payment Edit Interface | MISSING | MISSING | MISSING | MISSING | 5 |
-| 6.15 | Payment Write-off View Interface | MISSING | MISSING | tests/qa/FI/screenshots/6.15-normal-light-en.png | tests/qa/FI/screenshots/6.15-normal-dark-en.png | 8 |
+| 6.15 | Payment Write-off View Interface | docs/05-doc-sources/ui-shots/system/6.15-normal-light-en.png | docs/05-doc-sources/ui-shots/system/6.15-normal-dark-en.png | tests/qa/FI/screenshots/6.15-normal-light-en.png | tests/qa/FI/screenshots/6.15-normal-dark-en.png | 8 |
 | 6.16 | Payment Write-off Create Interface | MISSING | MISSING | MISSING | MISSING | 8 |
-| 6.17 | Customer Credit Limit View Interface | MISSING | MISSING | tests/qa/FI/screenshots/6.17-normal-light-en.png | tests/qa/FI/screenshots/6.17-normal-dark-en.png | 10 |
+| 6.17 | Customer Credit Limit View Interface | docs/05-doc-sources/ui-shots/system/6.17-normal-light-en.png | docs/05-doc-sources/ui-shots/system/6.17-normal-dark-en.png | tests/qa/FI/screenshots/6.17-normal-light-en.png | tests/qa/FI/screenshots/6.17-normal-dark-en.png | 10 |
 | 6.18 | Customer Credit Limit Create Interface | MISSING | MISSING | MISSING | MISSING | 8 |
 | 6.19 | Customer Credit Limit Edit Interface | MISSING | MISSING | MISSING | MISSING | 3 |
 | 6.20 | Accounting Period View Interface | docs/05-doc-sources/ui-shots/system/6.20-normal-light-en.png | docs/05-doc-sources/ui-shots/system/6.20-normal-dark-en.png | tests/qa/FI/screenshots/6.20-normal-light-en.png | tests/qa/FI/screenshots/6.20-normal-dark-en.png | 8 |
@@ -92,14 +92,14 @@ Source: SRS 4.4 interface tables in `docs/02-modules/*/ui-spec.md`. `system/` im
 | 6.23 | Sales Invoice Account Map Interface | MISSING | MISSING | tests/qa/FI/screenshots/6.23-normal-light-en.png | tests/qa/FI/screenshots/6.23-normal-dark-en.png | 14 |
 | 6.24 | Purchase Invoice Account Map Interface | MISSING | MISSING | tests/qa/FI/screenshots/6.24-normal-light-en.png | tests/qa/FI/screenshots/6.24-normal-dark-en.png | 14 |
 | 6.25 | Sales Collection Account Map Interface | MISSING | MISSING | tests/qa/FI/screenshots/6.25-normal-light-en.png | tests/qa/FI/screenshots/6.25-normal-dark-en.png | 15 |
-| 6.26 | Sales Collection View Interface | MISSING | MISSING | tests/qa/FI/screenshots/6.26-normal-light-en.png | tests/qa/FI/screenshots/6.26-normal-dark-en.png | 5 |
+| 6.26 | Sales Collection View Interface | docs/05-doc-sources/ui-shots/system/6.26-normal-light-en.png | docs/05-doc-sources/ui-shots/system/6.26-normal-dark-en.png | tests/qa/FI/screenshots/6.26-normal-light-en.png | tests/qa/FI/screenshots/6.26-normal-dark-en.png | 5 |
 | 6.27 | Sales Collection Create Interface | MISSING | MISSING | MISSING | MISSING | 6 |
 | 6.28 | Sales Collection Edit Interface | MISSING | MISSING | MISSING | MISSING | 8 |
-| 6.29 | Collection Settlement View Interface | MISSING | MISSING | tests/qa/FI/screenshots/6.29-normal-light-en.png | tests/qa/FI/screenshots/6.29-normal-dark-en.png | 5 |
+| 6.29 | Collection Settlement View Interface | docs/05-doc-sources/ui-shots/system/6.29-normal-light-en.png | docs/05-doc-sources/ui-shots/system/6.29-normal-dark-en.png | tests/qa/FI/screenshots/6.29-normal-light-en.png | tests/qa/FI/screenshots/6.29-normal-dark-en.png | 5 |
 | 6.30 | Collection Settlement Create / Edit Interface | MISSING | MISSING | tests/qa/FI/screenshots/6.30-normal-light-en.png | tests/qa/FI/screenshots/6.30-normal-dark-en.png | 4 |
-| 6.31 | Sales Receivable Source View Interface | MISSING | MISSING | tests/qa/FI/screenshots/6.31-normal-light-en.png | tests/qa/FI/screenshots/6.31-normal-dark-en.png | 8 |
+| 6.31 | Sales Receivable Source View Interface | docs/05-doc-sources/ui-shots/system/6.31-normal-light-en.png | docs/05-doc-sources/ui-shots/system/6.31-normal-dark-en.png | tests/qa/FI/screenshots/6.31-normal-light-en.png | tests/qa/FI/screenshots/6.31-normal-dark-en.png | 8 |
 | 6.32 | Other Payment Expense Account Maintenance Interface | MISSING | MISSING | tests/qa/FI/screenshots/6.32-normal-light-en.png | tests/qa/FI/screenshots/6.32-normal-dark-en.png | 14 |
-| 6.33 | Purchase Payable Source View Interface | MISSING | MISSING | tests/qa/FI/screenshots/6.33-normal-light-en.png | tests/qa/FI/screenshots/6.33-normal-dark-en.png | 9 |
+| 6.33 | Purchase Payable Source View Interface | docs/05-doc-sources/ui-shots/system/6.33-normal-light-en.png | docs/05-doc-sources/ui-shots/system/6.33-normal-dark-en.png | tests/qa/FI/screenshots/6.33-normal-light-en.png | tests/qa/FI/screenshots/6.33-normal-dark-en.png | 9 |
 | 6.34 | Purchase Payment Account Map Interface | MISSING | MISSING | tests/qa/FI/screenshots/6.34-normal-light-en.png | tests/qa/FI/screenshots/6.34-normal-dark-en.png | 14 |
 | 6.35 | Other Collection Income Account Maintenance Interface | MISSING | MISSING | tests/qa/FI/screenshots/6.35-normal-light-en.png | tests/qa/FI/screenshots/6.35-normal-dark-en.png | 14 |
 | 7.1 | Purchase Order Tracking Report Interface | MISSING | MISSING | MISSING | MISSING | 1 |
@@ -180,7 +180,7 @@ Source: SRS 4.4 interface tables in `docs/02-modules/*/ui-spec.md`. `system/` im
 | 8.63 | User Maintenance Interface | MISSING | MISSING | MISSING | MISSING | 0 |
 | 8.64 | Role Maintenance Interface | docs/05-doc-sources/ui-shots/system/8.64-normal-light-en.png | docs/05-doc-sources/ui-shots/system/8.64-normal-dark-en.png | MISSING | MISSING | 0 |
 | 8.65 | User Permission Edit Interface | MISSING | MISSING | MISSING | MISSING | 0 |
-| 8.66 | Audit Log Query Interface | MISSING | MISSING | MISSING | MISSING | 0 |
+| 8.66 | Audit Log Query Interface | docs/05-doc-sources/ui-shots/system/8.66-normal-light-en.png | MISSING | MISSING | MISSING | 0 |
 | 8.67 | Document Number Rule Interface | docs/05-doc-sources/ui-shots/system/8.67-normal-light-en.png | docs/05-doc-sources/ui-shots/system/8.67-normal-dark-en.png | MISSING | MISSING | 0 |
 | 8.68 | Approval Flow Maintenance Interface | MISSING | MISSING | MISSING | MISSING | 0 |
 | 8.69 | Approval Delegation Interface | MISSING | MISSING | MISSING | MISSING | 0 |
@@ -207,4 +207,4 @@ Source: SRS 4.4 interface tables in `docs/02-modules/*/ui-spec.md`. `system/` im
 | 8.90 | Payment Term Create Interface | MISSING | MISSING | MISSING | MISSING | 0 |
 | 8.91 | Payment Term Edit Interface | MISSING | MISSING | MISSING | MISSING | 0 |
 
-Inventory: 200 interfaces; 30 seeded real light and 22 seeded real dark images; 79 exact normal English light QA candidates; 40 exact normal English dark QA candidates. QA candidates still need provenance and content review before use in SRS 4.5 or SDS 4.2.
+Inventory: 200 interfaces; 40 seeded real light and 31 seeded real dark images; 79 exact normal English light QA candidates; 40 exact normal English dark QA candidates. QA candidates still need provenance and content review before use in SRS 4.5 or SDS 4.2.
