@@ -1,6 +1,6 @@
 // Seeded, real API screenshots for WU-DOC-P1-UI-SHOTS. This is an artifact
 // capture command, not an E2E test. The launcher supplies credentials in env.
-// Usage: node capture-doc-ui.mjs [all|sys|lists|fi|md]
+// Usage: node capture-doc-ui.mjs [all|sys|lists|fi|md|bi]
 import { chromium } from 'playwright';
 import { mkdir } from 'node:fs/promises';
 import { resolve } from 'node:path';
@@ -24,8 +24,12 @@ try {
     }
   });
 
-  async function capture(id, path, marker, theme) {
-    const target = marker.startsWith('css:') ? page.locator(marker.slice(4)).first() : page.getByTestId(marker);
+  const locate = marker => marker.startsWith('css:') ? page.locator(marker.slice(4)).first() : page.getByTestId(marker);
+
+  // opts.ready: marker of the loaded page when the data marker only appears after opts.prepare (for example a
+  // report that shows rows only after Load). The theme switch reloads the page, so prepare runs after it.
+  async function capture(id, path, marker, theme, opts = {}) {
+    const target = locate(opts.ready ?? marker);
     await page.goto(`${base}${path}`);
     await target.waitFor({ state: 'visible', timeout: 15000 });
     await page.waitForFunction(() => document.documentElement.lang === 'en');
@@ -41,15 +45,19 @@ try {
       await target.waitFor({ state: 'visible', timeout: 15000 });
       await page.waitForFunction(() => !document.documentElement.classList.contains('erp-dark'));
     }
+    if (opts.prepare) {
+      await opts.prepare();
+      await locate(marker).waitFor({ state: 'visible', timeout: 15000 });
+    }
     await page.screenshot({ path: resolve(output, `${id}-normal-${theme}-en.png`), fullPage: true, animations: 'disabled' });
     console.log(`${id} ${theme}`);
   }
 
   const skipped = [];
-  async function captureOrSkip(id, path, marker, themes) {
+  async function captureOrSkip(id, path, marker, themes, opts) {
     for (const theme of themes) {
       try {
-        await capture(id, path, marker, theme);
+        await capture(id, path, marker, theme, opts);
       } catch (error) {
         // A page without data stays MISSING in the inventory rather than becoming an empty-table image.
         skipped.push(`${id} ${theme} ${path}: ${String(error.message).split('\n')[0]}`);
@@ -75,6 +83,55 @@ try {
   // nz-table also marks header rows (thead tr) as .ant-table-row, so only body rows prove data.
   const dataRow = 'css:tbody > tr.ant-table-row';
   const both = ['light', 'dark'];
+
+  // BI reports: the seeded TW01 documents fall within this range (business dates 2026-11-15 .. 2026-12-19).
+  const reportFrom = '2026-11-01';
+  const reportThrough = '2026-12-31';
+  const rowsOf = prefix => `[data-testid="${prefix}-table"] tbody > tr.ant-table-row`;
+  async function runReport(prefix) {
+    // AR / AP detail reports take one as-of date instead of a range.
+    if (await page.getByTestId(`${prefix}-as-of`).count()) {
+      await page.getByTestId(`${prefix}-as-of`).fill(reportThrough);
+    } else {
+      await page.getByTestId(`${prefix}-from`).fill(reportFrom);
+      await page.getByTestId(`${prefix}-through`).fill(reportThrough);
+    }
+    await page.getByTestId(`${prefix}-load`).click();
+    // Empty / error markers are screen-reader-only, so wait for attachment rather than visibility.
+    const outcome = ['empty', 'error', 'input-error'].map(s => `[data-testid="${prefix}-${s}"]`).join(', ');
+    await page.locator(`${rowsOf(prefix)}, ${outcome}`).first().waitFor({ state: 'attached', timeout: 15000 });
+  }
+  // Load the report, then optionally open another view of the same saved set and wait for its read.
+  const report = (prefix, view) => async () => {
+    await runReport(prefix);
+    if (!view) return;
+    const read = page.waitForResponse(r => r.url().includes(`/api/v1/bi/reports/${view}?`), { timeout: 15000 });
+    await page.getByTestId(`${prefix}-view-${view}`).click();
+    await read;
+  };
+  // Reports that need a picked partner / account: try the picker rows in order until one has report rows.
+  const pickedReport = (prefix, pickId, tries = 8) => async () => {
+    for (let i = 0; i < tries; i++) {
+      await page.getByTestId(pickId).click();
+      const rows = page.locator('[data-testid^="erp-select-row-"]');
+      await rows.first().waitFor({ state: 'visible', timeout: 15000 });
+      if (i >= await rows.count()) { await page.keyboard.press('Escape'); return; }
+      await rows.nth(i).click();
+      await page.getByTestId('erp-select-confirm').click();
+      await runReport(prefix);
+      if (await page.locator(rowsOf(prefix)).count()) return;
+      const why = await page.locator(`[data-testid="${prefix}-error"], [data-testid="${prefix}-input-error"]`).allInnerTexts();
+      console.log(`  ${prefix} picker row ${i}: no rows${why.length ? ` (${why.join(' / ')})` : ''}`);
+    }
+  };
+  async function dashboard() {
+    await page.locator('input[name="from"]').fill(reportFrom);
+    await page.locator('input[name="through"]').fill(reportThrough);
+    await page.locator('.filters button').click();
+  }
+  const reportRow = prefix => `css:${rowsOf(prefix)}`;
+  const loaded = (prefix, view) => ({ ready: `${prefix}-load`, prepare: report(prefix, view) });
+  const picked = (prefix, pickId) => ({ ready: `${prefix}-load`, prepare: pickedReport(prefix, pickId) });
   const batches = {
     sys: [
       ['1.2', '/', 'home-title', both],
@@ -133,14 +190,38 @@ try {
       ['8.66', '/sys/audit-logs', dataRow, ['light']],
       ['8.76', '/sys/notifications', dataRow, ['light']],
     ],
+    // BI 7.x reports after Load with the demo date range; extra views of one report are light only.
+    bi: [
+      ['7.1', '/bi/purchase-order-tracking', reportRow('bi-pot'), both, loaded('bi-pot')],
+      ['7.2', '/bi/purchase-report', reportRow('bi-pur'), both, loaded('bi-pur')],
+      ['7.3', '/bi/purchase-report', reportRow('bi-pur'), ['light'], loaded('bi-pur', 'purchase-by-product')],
+      ['7.4', '/bi/purchase-report', reportRow('bi-pur'), ['light'], loaded('bi-pur', 'purchase-by-supplier')],
+      ['7.5', '/bi/sales-order-tracking', reportRow('bi-sot'), both, loaded('bi-sot')],
+      ['7.6', '/bi/sales-report', reportRow('bi-sal'), both, loaded('bi-sal')],
+      ['7.7', '/bi/sales-report', reportRow('bi-sal'), ['light'], loaded('bi-sal', 'sales-by-product')],
+      ['7.8', '/bi/sales-report', reportRow('bi-sal'), ['light'], loaded('bi-sal', 'sales-by-client')],
+      ['7.14', '/bi/inventory-report', reportRow('bi-inv'), both, loaded('bi-inv')],
+      ['7.15', '/bi/inventory-report', reportRow('bi-inv'), ['light'], loaded('bi-inv', 'inventory-flow-detail')],
+      ['7.16', '/bi/inventory-report', reportRow('bi-inv'), ['light'], loaded('bi-inv', 'inventory-flow-summary')],
+      ['7.17', '/bi/cash-book', reportRow('bi-cb'), both, picked('bi-cb', 'bi-cb-account-pick')],
+      ['7.18', '/bi/ap-detail', reportRow('bi-fin'), both, loaded('bi-fin')],
+      ['7.19', '/bi/ar-detail', reportRow('bi-fin'), both, loaded('bi-fin')],
+      ['7.20', '/bi/client-statement', reportRow('bi-stmt'), both, picked('bi-stmt', 'bi-stmt-partner-pick')],
+      ['7.21', '/bi/supplier-statement', reportRow('bi-stmt'), both, picked('bi-stmt', 'bi-stmt-partner-pick')],
+      ['7.22', '/bi/other-income-expense', reportRow('bi-fin'), both, loaded('bi-fin')],
+      ['7.23', '/bi/dashboard', 'revenue-value', both, { ready: 'css:input[name="from"]', prepare: dashboard }],
+    ],
   };
+  // Optional comma-separated interface IDs (MYERP_DOC_SHOT_ONLY=7.17,7.23) to re-take part of a batch.
+  const only = process.env.MYERP_DOC_SHOT_ONLY?.split(',').map(s => s.trim()).filter(Boolean);
   for (const [name, screens] of Object.entries(batches)) {
     if (batch !== 'all' && batch !== name) continue;
-    for (const [id, path, marker, themes] of screens) {
+    for (const [id, path, marker, themes, opts] of screens) {
+      if (only?.length && !only.includes(id)) continue;
       if (name === 'sys') {
-        for (const theme of themes) await capture(id, path, marker, theme);
+        for (const theme of themes) await capture(id, path, marker, theme, opts);
       } else {
-        await captureOrSkip(id, path, marker, themes);
+        await captureOrSkip(id, path, marker, themes, opts);
       }
     }
   }

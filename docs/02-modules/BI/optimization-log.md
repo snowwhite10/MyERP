@@ -511,3 +511,11 @@ The web interface review found no new P1/P2 issue in the reviewed states. The da
 | Finding | Cause | Change | Effect |
 |---|---|---|---|
 | UX P3 (c7e1): on 7.1 / 7.5 the "訂單行含稅金額" / "订单行含税金额" header and some quantity headers broke onto two lines in Chinese. | Numeric columns had no `white-space` rule, so the auto table layout squeezed headers even though the table already scrolls horizontally (`nzScroll x 1400px`). | `.number` on both tracking pages adds `white-space: nowrap` (headers and cells). CSS only. | zh-Hant light / zh-Hans dark / en dark page-1 screenshots re-shot and viewed: every header on one line, amounts unbroken. Existing tracking E2E 4/4. |
+
+## WU-DOC-P1-UI-SHOTS BI capture observations (2026-12-21T19:18:33+08:00)
+
+| Finding | Cause | Change | Effect |
+|---|---|---|---|
+| 7.17 Cash & bank report cannot show any rows in the Development `myerp` database: every fund account returns "no Posted opening balance". | `fi_cash_opening` has 0 rows; the E2E fund accounts have cash-book lines but no Posted opening. | None (data gap, not a defect). 7.17 stays MISSING in the UI screenshot inventory. | Phase 2: demo seed should post one fund-account opening (with the SYS demo-seed item). |
+| UX P3: 7.23 Finance dashboard shows amounts with four decimals (`TWD 6,400.0000`) and its From/Through/Load controls are unstyled native inputs/button, unlike the other BI pages. | Dashboard page predates the shared BI filter layout and money formatting. | None this round (documentation sprint). | Candidate follow-up: reuse `formatDecimalText` currency scale and nz-button / filter layout. |
+| UX P3: wide BI tables (7.2–7.4 etc.) make the full-page screenshot wider than the 1280 px viewport; the header bar stops at 1280 px. | `nzScroll x` tables at 1200–1400 px plus the sidebar exceed the viewport, so the document overflows horizontally (not yet confirmed whether the table or the page should own the scroll). | None. | Check in the next BI UX pass at 1280 px; fix layout if the page itself scrolls. |

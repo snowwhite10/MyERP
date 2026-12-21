@@ -1,5 +1,7 @@
 # 進度總覽
 
+- 2026-12-21T19:18:33+08:00 WU-DOC-P1-UI-SHOTS 第三部分（分支 feature/doc-p1-srs-fixes）：擷取腳本新增 bi 批（Capture-RealUiShots.ps1 -Batch bi）：capture 支援 ready 標記＋prepare（主題重載後填日期 2026-11-01～12-31 再按查詢；AR／AP 明細填 as-of；對帳單逐一試選客戶／供應商直到有資料列；報表其他檢視等待該檢視 API 回應），並加 MYERP_DOC_SHOT_ONLY 只重拍指定介面。BI 7.1–7.8、7.14–7.16、7.18–7.23 共 17 介面 27 張（主檢視亮暗、其他檢視亮色），逐張抽看皆有資料、無錯誤。7.17 現金銀行報表因 myerp 無已過帳資金期初（fi_cash_opening 0 列），保持 MISSING。清單 57 亮／42 暗。觀察（儀表板四位小數與原生按鈕、寬表令頁面橫向溢出）記 BI optimization-log。另發現 myerp 有 sal_order 37、sal_invoice 18 列，SD 2.x 列表可補拍。
+
 - 2026-12-21T19:07:27+08:00 WU-DOC-P1-UI-SHOTS 第二部分（分支 feature/doc-p1-srs-fixes）：擷取腳本新增 fi、md 兩批；FI 9 個列表亮暗共 18 張、SYS 審計日誌 8.66 亮色 1 張，皆為真實 API 有資料畫面。發現原資料列標記 tr.ant-table-row 也匹配 nz-table 表頭列，md 批首次把 6 個空表當有資料拍下；已改為 tbody > tr.ant-table-row、刪除空表圖並重拍，8.27/8.33/8.36/8.39/8.51/8.76 保持 MISSING。清單重產為 40 亮／31 暗。下一步：BI 7.x 報表批（需先按查詢），再做 PUR／INV 建立／編輯頁。
 
 - 2026-12-21T18:59:49+08:00 WU-DOC-P1-UI-SHOTS 第一部分（分支 feature/doc-p1-srs-fixes）：先提交上一輪中斷留下的擷取工具與 SYS 批 9 介面；再為擷取腳本加 -Batch all|sys|lists 與無資料頁略過（保持 MISSING，不拍空表），修正 lists 批在 about:blank 存取 localStorage 的錯誤。SQL 記憶體守衛一次 PASS（11.742／11.737／11.711 GiB）；前後端建置成功後以種子＋真實 API 擷取 lists 批 21 介面（MD 13、PUR 4、INV 2、GL 2），無 5xx。清單現為 200 介面中 30 亮／22 暗。資料多為既有真實 API E2E 留下的 E2E 記錄（無個人資料，但不像正式示範資料），記入 optimization-log。未跑測試全量（衝刺模式，只加文件資產）。下一步續拍表單、BI 報表、FI 列表。

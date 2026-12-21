@@ -102,24 +102,24 @@ Source: SRS 4.4 interface tables in `docs/02-modules/*/ui-spec.md`. `system/` im
 | 6.33 | Purchase Payable Source View Interface | docs/05-doc-sources/ui-shots/system/6.33-normal-light-en.png | docs/05-doc-sources/ui-shots/system/6.33-normal-dark-en.png | tests/qa/FI/screenshots/6.33-normal-light-en.png | tests/qa/FI/screenshots/6.33-normal-dark-en.png | 9 |
 | 6.34 | Purchase Payment Account Map Interface | MISSING | MISSING | tests/qa/FI/screenshots/6.34-normal-light-en.png | tests/qa/FI/screenshots/6.34-normal-dark-en.png | 14 |
 | 6.35 | Other Collection Income Account Maintenance Interface | MISSING | MISSING | tests/qa/FI/screenshots/6.35-normal-light-en.png | tests/qa/FI/screenshots/6.35-normal-dark-en.png | 14 |
-| 7.1 | Purchase Order Tracking Report Interface | MISSING | MISSING | MISSING | MISSING | 1 |
-| 7.2 | Purchase Detail Report Interface | MISSING | MISSING | MISSING | MISSING | 1 |
-| 7.3 | Purchase Summary Report (By Product) Interface | MISSING | MISSING | MISSING | MISSING | 0 |
-| 7.4 | Purchase Summary Report (By Supplier) Interface | MISSING | MISSING | MISSING | MISSING | 0 |
-| 7.5 | Sales Order Tracking Report Interface | MISSING | MISSING | MISSING | MISSING | 1 |
-| 7.6 | Sales Detail Report Interface | MISSING | MISSING | MISSING | MISSING | 1 |
-| 7.7 | Sales Summary Report (By Product) Interface | MISSING | MISSING | MISSING | MISSING | 0 |
-| 7.8 | Sales Summary Report (By Client) Interface | MISSING | MISSING | MISSING | MISSING | 0 |
-| 7.14 | Product Inventory Balance Report Interface | MISSING | MISSING | MISSING | MISSING | 1 |
-| 7.15 | Product Inbound & Outbound Detail Report Interface | MISSING | MISSING | MISSING | MISSING | 0 |
-| 7.16 | Product Inbound & Outbound Summary Report Interface | MISSING | MISSING | MISSING | MISSING | 0 |
+| 7.1 | Purchase Order Tracking Report Interface | docs/05-doc-sources/ui-shots/system/7.1-normal-light-en.png | docs/05-doc-sources/ui-shots/system/7.1-normal-dark-en.png | MISSING | MISSING | 1 |
+| 7.2 | Purchase Detail Report Interface | docs/05-doc-sources/ui-shots/system/7.2-normal-light-en.png | docs/05-doc-sources/ui-shots/system/7.2-normal-dark-en.png | MISSING | MISSING | 1 |
+| 7.3 | Purchase Summary Report (By Product) Interface | docs/05-doc-sources/ui-shots/system/7.3-normal-light-en.png | MISSING | MISSING | MISSING | 0 |
+| 7.4 | Purchase Summary Report (By Supplier) Interface | docs/05-doc-sources/ui-shots/system/7.4-normal-light-en.png | MISSING | MISSING | MISSING | 0 |
+| 7.5 | Sales Order Tracking Report Interface | docs/05-doc-sources/ui-shots/system/7.5-normal-light-en.png | docs/05-doc-sources/ui-shots/system/7.5-normal-dark-en.png | MISSING | MISSING | 1 |
+| 7.6 | Sales Detail Report Interface | docs/05-doc-sources/ui-shots/system/7.6-normal-light-en.png | docs/05-doc-sources/ui-shots/system/7.6-normal-dark-en.png | MISSING | MISSING | 1 |
+| 7.7 | Sales Summary Report (By Product) Interface | docs/05-doc-sources/ui-shots/system/7.7-normal-light-en.png | MISSING | MISSING | MISSING | 0 |
+| 7.8 | Sales Summary Report (By Client) Interface | docs/05-doc-sources/ui-shots/system/7.8-normal-light-en.png | MISSING | MISSING | MISSING | 0 |
+| 7.14 | Product Inventory Balance Report Interface | docs/05-doc-sources/ui-shots/system/7.14-normal-light-en.png | docs/05-doc-sources/ui-shots/system/7.14-normal-dark-en.png | MISSING | MISSING | 1 |
+| 7.15 | Product Inbound & Outbound Detail Report Interface | docs/05-doc-sources/ui-shots/system/7.15-normal-light-en.png | MISSING | MISSING | MISSING | 0 |
+| 7.16 | Product Inbound & Outbound Summary Report Interface | docs/05-doc-sources/ui-shots/system/7.16-normal-light-en.png | MISSING | MISSING | MISSING | 0 |
 | 7.17 | Cash & Bank Report Interface | MISSING | MISSING | MISSING | MISSING | 0 |
-| 7.18 | Accounts Payable Detail Report Interface | MISSING | MISSING | MISSING | MISSING | 2 |
-| 7.19 | Accounts Receivable Detail Report Interface | MISSING | MISSING | tests/qa/BI/screenshots/7.19-normal-light-en.png | tests/qa/BI/screenshots/7.19-normal-dark-en.png | 14 |
-| 7.20 | Client Statement Interface | MISSING | MISSING | MISSING | MISSING | 1 |
-| 7.21 | Supplier Statement Interface | MISSING | MISSING | MISSING | MISSING | 1 |
-| 7.22 | Other Income & Expense Detail Report Interface | MISSING | MISSING | tests/qa/BI/screenshots/7.22-normal-light-en.png | tests/qa/BI/screenshots/7.22-normal-dark-en.png | 2 |
-| 7.23 | Finance Dashboard View Interface | MISSING | MISSING | MISSING | MISSING | 1 |
+| 7.18 | Accounts Payable Detail Report Interface | docs/05-doc-sources/ui-shots/system/7.18-normal-light-en.png | docs/05-doc-sources/ui-shots/system/7.18-normal-dark-en.png | MISSING | MISSING | 2 |
+| 7.19 | Accounts Receivable Detail Report Interface | docs/05-doc-sources/ui-shots/system/7.19-normal-light-en.png | docs/05-doc-sources/ui-shots/system/7.19-normal-dark-en.png | tests/qa/BI/screenshots/7.19-normal-light-en.png | tests/qa/BI/screenshots/7.19-normal-dark-en.png | 14 |
+| 7.20 | Client Statement Interface | docs/05-doc-sources/ui-shots/system/7.20-normal-light-en.png | docs/05-doc-sources/ui-shots/system/7.20-normal-dark-en.png | MISSING | MISSING | 1 |
+| 7.21 | Supplier Statement Interface | docs/05-doc-sources/ui-shots/system/7.21-normal-light-en.png | docs/05-doc-sources/ui-shots/system/7.21-normal-dark-en.png | MISSING | MISSING | 1 |
+| 7.22 | Other Income & Expense Detail Report Interface | docs/05-doc-sources/ui-shots/system/7.22-normal-light-en.png | docs/05-doc-sources/ui-shots/system/7.22-normal-dark-en.png | tests/qa/BI/screenshots/7.22-normal-light-en.png | tests/qa/BI/screenshots/7.22-normal-dark-en.png | 2 |
+| 7.23 | Finance Dashboard View Interface | docs/05-doc-sources/ui-shots/system/7.23-normal-light-en.png | docs/05-doc-sources/ui-shots/system/7.23-normal-dark-en.png | MISSING | MISSING | 1 |
 | 8.1 | Client View Interface | docs/05-doc-sources/ui-shots/system/8.1-normal-light-en.png | docs/05-doc-sources/ui-shots/system/8.1-normal-dark-en.png | tests/qa/MD/screenshots/8.1-normal-light-en.png | MISSING | 0 |
 | 8.2 | Client Create Interface | MISSING | MISSING | MISSING | MISSING | 0 |
 | 8.3 | Client Edit Interface | MISSING | MISSING | MISSING | MISSING | 0 |
@@ -207,4 +207,4 @@ Source: SRS 4.4 interface tables in `docs/02-modules/*/ui-spec.md`. `system/` im
 | 8.90 | Payment Term Create Interface | MISSING | MISSING | MISSING | MISSING | 0 |
 | 8.91 | Payment Term Edit Interface | MISSING | MISSING | MISSING | MISSING | 0 |
 
-Inventory: 200 interfaces; 40 seeded real light and 31 seeded real dark images; 79 exact normal English light QA candidates; 40 exact normal English dark QA candidates. QA candidates still need provenance and content review before use in SRS 4.5 or SDS 4.2.
+Inventory: 200 interfaces; 57 seeded real light and 42 seeded real dark images; 79 exact normal English light QA candidates; 40 exact normal English dark QA candidates. QA candidates still need provenance and content review before use in SRS 4.5 or SDS 4.2.

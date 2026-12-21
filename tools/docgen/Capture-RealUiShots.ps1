@@ -1,12 +1,12 @@
 <#
 .SYNOPSIS
-    Capture seeded real API screenshots for WU-DOC-P1-UI-SHOTS (-Batch all|sys|lists|fi|md).
+    Capture seeded real API screenshots for WU-DOC-P1-UI-SHOTS (-Batch all|sys|lists|fi|md|bi).
 .DESCRIPTION
     Builds both apps, applies migrations, runs the Development seeder, starts
     the real API and production frontend proxy, and runs Playwright capture.
     No credentials are stored in screenshots or source files.
 #>
-param([switch]$NoBuild, [ValidateSet('all','sys','lists','fi','md')][string]$Batch = 'all')
+param([switch]$NoBuild, [ValidateSet('all','sys','lists','fi','md','bi')][string]$Batch = 'all')
 
 $ErrorActionPreference = 'Stop'
 $repoRoot = (Resolve-Path (Join-Path $PSScriptRoot '../..')).Path

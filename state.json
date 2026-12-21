@@ -6,7 +6,7 @@
     "currentModule":  "DOC",
     "currentWorkUnit":  "WU-DOC-P1-UI-SHOTS",
     "lastCompletedWorkUnit":  "WU-DOC-P1-USECASE",
-    "nextAction":  "第一期衝刺：按 backlog 收窄表次序 13，續做 WU-DOC-P1-UI-SHOTS（在 feature/doc-p1-srs-fixes 分支）：已有 40 亮／31 暗（sys 9、lists 21、fi 9、md 1 介面，見 docs/05-doc-sources/ui-shots-inventory.md；資料列標記已改為 tbody > tr.ant-table-row）。下一步在 tests/e2e/capture-doc-ui.mjs 新增批次（同步 Capture-RealUiShots.ps1 的 ValidateSet）並以 tools/docgen/Capture-RealUiShots.ps1 -NoBuild -Batch 名稱 擷取：(1) bi 批：BI 7.x 報表（路由 /bi/purchase-report、sales-report、purchase-order-tracking、sales-order-tracking、inventory-report、cash-book、ar-detail、ap-detail、client-statement、supplier-statement、other-income-expense、dashboard），報表需先按查詢才有資料列，captureOrSkip 需支援查詢前動作；(2) PUR／INV 建立頁亮暗、編輯頁亮色（以列表第一筆開啟）。MD 8.27/8.33/8.36/8.39/8.51 與 SYS 8.76、SD 2.x 在 myerp 無資料，保持 MISSING（示範種子記 SYS optimization-log 第二期）。全部批次完成後把 UI-SHOTS 標 DONE，接次序 14 PROTO、15 SDS-UI，分支完成後全量驗證再合併 main。13 項 deferredVerifications 不單獨挑驗；WU-FI-010b3、WU-DOC-NAME-CLEANUP 屬 2027-01。",
+    "nextAction":  "第一期衝刺：按 backlog 收窄表次序 13，續做 WU-DOC-P1-UI-SHOTS（在 feature/doc-p1-srs-fixes 分支）：已有 57 亮／42 暗（sys 9、lists 21、fi 9、md 1、bi 17 介面，見 docs/05-doc-sources/ui-shots-inventory.md）。capture-doc-ui.mjs 的 capture 已支援 opts.ready＋opts.prepare（主題重載後執行查詢前動作），MYERP_DOC_SHOT_ONLY=逗號分隔介面 ID 可只重拍部分。下一步新增批次（同步 Capture-RealUiShots.ps1 的 ValidateSet）並以 tools/docgen/Capture-RealUiShots.ps1 -NoBuild -Batch 名稱 擷取：(1) sd 批：myerp 其實有 SD 資料（sal_order 37、sal_invoice 18 列），列表路由 /sal/quotations(2.1)、/sal/orders(2.4)、/sal/deliveries(2.7)、/sal/price-rules(2.11)、/sal/invoices(2.14)、/sal/returns(2.16)，主列表亮暗；(2) PUR／INV 建立頁亮暗、編輯頁亮色（以列表第一筆開啟）。7.17 現金銀行報表（無已過帳資金期初）、MD 8.27/8.33/8.36/8.39/8.51、SYS 8.76 無資料保持 MISSING。全部批次完成後把 UI-SHOTS 標 DONE，接次序 14 PROTO、15 SDS-UI，分支完成後全量驗證再合併 main。13 項 deferredVerifications 不單獨挑驗；WU-FI-010b3、WU-DOC-NAME-CLEANUP 屬 2027-01。",
     "modules":  {
                     "SYS":  "DONE",
                     "MD":  "DONE",
@@ -308,5 +308,5 @@
                      "consecutiveRoundsWithoutIdea":  0
                  },
     "lastSuccessfulPush":  "2026-12-21T19:08:13+08:00",
-    "updatedAt":  "2026-12-21T19:08:13+08:00"
+    "updatedAt":  "2026-12-21T19:19:14+08:00"
 }
