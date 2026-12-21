@@ -36,11 +36,31 @@ public static class InterfaceSections
         }
     }
 
-    /// <summary>截圖佔位（原型 / 實際系統截圖由之後的 Playwright 工作單元產生）。</summary>
-    public static void ScreenshotPlaceholder(WordDocumentWriter writer, InterfaceDefinition definition, string kind)
+    /// <summary>
+    /// SDS 4.2：嵌入實際系統截圖（亮色；有暗色者另附 Dark mode 圖）。未擷取的介面寫 Planned 說明並指向 SRS 4.5 原型，
+    /// 不留 [Pending]（OUTPUT_PENDING_SCREENSHOT）。
+    /// </summary>
+    /// <returns>true when the light-theme screenshot was embedded.</returns>
+    public static bool SystemScreenshots(WordDocumentWriter writer, InterfaceDefinition definition, string? lightPng, string? darkPng, string prefix)
     {
         ArgumentNullException.ThrowIfNull(writer);
         ArgumentNullException.ThrowIfNull(definition);
-        writer.Paragraph($"[Pending] {kind} screenshot of {definition.Name}.", italic: true, center: true);
+        if (lightPng is null)
+        {
+            writer.Paragraph(
+                $"Planned: the system screenshot of {definition.Name} will be added once the screen is captured with demonstration data. See the prototype in Figure 4.5.1.{definition.Key}.",
+                italic: true, center: true);
+            return false;
+        }
+
+        writer.Image(File.ReadAllBytes(lightPng));
+        writer.Caption($"Figure {prefix}.{definition.Key} {definition.Name}");
+        if (darkPng is not null)
+        {
+            writer.Image(File.ReadAllBytes(darkPng));
+            writer.Caption($"Figure {prefix}.{definition.Key} {definition.Name} (Dark mode)");
+        }
+
+        return true;
     }
 }

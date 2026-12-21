@@ -1005,7 +1005,7 @@ Traceability: REQ_F4116.3.1–6 → BR-FI-041–043,045,047–050 → FI-AP-PAY-
 
 | Test Case ID | Category | Scenario and expected result | Level | Related REQ_F | Status |
 |---|---|---|---|---|---|
-| FI-PAY-MAP-U01～U05 | Unit (pure rules) | Trim; blank/31-char/negative version name every field; 30-char kept; equal codes case-insensitive; zero-change only when both codes ordinal-equal; payable warning only when the purchase invoice map names another code.（追溯：BR-FI-170） | U | - | Passed |
+| FI-PAY-MAP-U01–U05 | Unit (pure rules) | Trim; blank/31-char/negative version name every field; 30-char kept; equal codes case-insensitive; zero-change only when both codes ordinal-equal; payable warning only when the purchase invoice map names another code.（追溯：BR-FI-170） | U | - | Passed |
 | FI-PAY-MAP-HTTP-001 | Permission / contract | Anonymous GET/PUT 401; OpenAPI has GET and PUT only. | I | REQ_F4116.3.8 | Passed |
 | FI-PAY-MAP-HTTP-002 | Normal (empty) / permission | Unconfigured → configured=false, version 0, nulls, no warnings; VIEW cannot PUT, EDIT cannot GET; no row. | I | REQ_F4116.3.8 | Passed |
 | FI-PAY-MAP-HTTP-003 | Normal / duplicate / conflict | Create v1 (trimmed), zero change keeps v1, update v2; versions 1/0/3 → 409; SQL row and audit CREATE,UPDATE.（追溯：BR-FI-170） | I | - | Passed |
@@ -1015,7 +1015,7 @@ Traceability: REQ_F4116.3.1–6 → BR-FI-041–043,045,047–050 → FI-AP-PAY-
 | FI-PAY-MAP-HTTP-007 | Relation (MD usage) | Mapped accounts cannot be deleted or get children; deactivation allowed and read as not postable.（追溯：BR-FI-170） | I | - | Passed |
 | FI-PAY-MAP-HTTP-008 | Concurrency | Two first saves → one 200, one 409, one row v1.（追溯：BR-FI-170） | I | - | Passed |
 | FI-PAY-MAP-HTTP-009 | Relation / permission | Payment and purchase invoice maps keep independent versions and permissions. | I | REQ_F4116.3.8 | Passed |
-| FI-PAY-MAP-SEED-001～002 | Normal / idempotent | Seed adds 1191 暫付款 (asset, debit, postable) and map 1191/2101 v1 per demo company; a user-changed map is kept and re-seed adds 0. | I | REQ_F4116.3.8 | Passed |
+| FI-PAY-MAP-SEED-001–002 | Normal / idempotent | Seed adds 1191 暫付款 (asset, debit, postable) and map 1191/2101 v1 per demo company; a user-changed map is kept and re-seed adds 0. | I | REQ_F4116.3.8 | Passed |
 |  | Partial / file / UI | Not applicable: single-row API; screen in 006c. | — | - | N/A |
 
 Traceability: REQ_F4116.3.8 → BR-FI-170 → FI-PAY-MAP-U01～U05, FI-PAY-MAP-HTTP-001～009, FI-PAY-MAP-SEED-001～002. Rules tests were left uncommitted by the interrupted previous round (U01 expectation corrected from 2101 to the trimmed input 1131); service, HTTP and seed tests were added with the implementation this round and pass against real SQL.
@@ -1111,7 +1111,7 @@ Result: guard PASS 14.78 GiB; red run 6/11 failed (service unresolved before DI 
 | FI-OC-WF-007 | Permission/company/relation | No SUBMIT 403 (submit and withdraw); other company 404; stale 409; Posted 422; inactive category/fund 422 without SYS round.（追溯：BR-FI-057） | I | - | Pass: 007b1 I |
 | FI-OC-WF-008 | Handler state | Non-Pending (Draft, Posted re-approve) 409 APPROVAL_STATE_CHANGED unchanged; missing 404; no transaction InvalidOperation; Cancelled status out of range.（追溯：BR-FI-056） | I | - | Pass: 007b1 I |
 | FI-OC-WF-009 | Registration/permissions | Exactly one scoped AR.OTHER_COLLECTION handler, scoped submission/posting; permission list and FINANCE/MANAGER/VIEWER grants.（追溯：BR-FI-057） | U | - | Pass: 007b1 U |
-| FI-OC-USAGE-001～003 | Relation/history/company | Draft, posted source (survives soft delete) and income map row keep category/fund in use; rolled-back posting leaves none; ID-only, other company false.（追溯：BR-FI-052） | I | - | Pass: 007b1 I |
+| FI-OC-USAGE-001–003 | Relation/history/company | Draft, posted source (survives soft delete) and income map row keep category/fund in use; rolled-back posting leaves none; ID-only, other company false.（追溯：BR-FI-052） | I | - | Pass: 007b1 I |
 | FI-OC-NUM-001 | Seed | `AR.OTHER_COLLECTION` OC+yyyyMM+4 monthly in seed plan and generator (`NumberRuleSeedTests`). | I | REQ_F4116.2.4 | Pass: 007b1 I |
 | FI-OC-WF-010 | Partial / File / HTTP | Not applicable: one document per call. HTTP 401/400/traceId belong to 007b2.（追溯：BR-FI-057） | — | - | N/A |
 
@@ -3303,7 +3303,7 @@ SYS caller 檢查點（2026-12-09T07:22:04+08:00）：送審／撤回入口及�
 | FI-PP-UI-005 | 正常 | 列表顯示供應商、精確金額；未過帳顯示「尚未過帳」，已過帳顯示已提交未核銷與傳票；非 AP 清帳提示；無 CREATE 不顯示新增（追溯：REQ_IO_A6.7.4） | U | REQ_F4116.3.1 | 通過 |
 | FI-PP-UI-006 | 邊界 | 空、篩選後空（含 unappliedOnly）、反向日期不發請求、重設清除勾選（追溯：REQ_IO_A6.7.1–3） | U | REQ_F4116.3.1 | 通過 |
 | FI-PP-UI-007 | 錯誤 | 500 顯示 traceId 與重試，重試後恢復（追溯：REQ_IO_A6.7.6） | U | REQ_F4116.3.1 | 通過 |
-| FI-PP-UI-008／008b | 權限／關聯 | 付款科目未設定、不可用、讀取失敗分別警告並連到 6.34；無 GL.PAYMENT_MAP.VIEW 不讀不猜（追溯：REQ_IO_A6.7.5） | U | REQ_F4116.3.8 | 通過 |
+| FI-PP-UI-008/008b | 權限／關聯 | 付款科目未設定、不可用、讀取失敗分別警告並連到 6.34；無 GL.PAYMENT_MAP.VIEW 不讀不猜（追溯：REQ_IO_A6.7.5） | U | REQ_F4116.3.8 | 通過 |
 | FI-PP-UI-009 | 正常／邊界 | 建立：前端錯誤不送請求；只列已核准供應商；送出修剪後十進位文字，成功後重讀明細與列表（追溯：REQ_IO_A6.8.2–4） | U | REQ_F4116.3.2 | 通過 |
 | FI-PP-UI-010 | 狀態 | Pending 提示尚未過帳、隱藏送審；撤回回草稿；再送審帶新版本，422 狀態變更具名並重讀列表（追溯：REQ_IO_A6.9.3） | U | REQ_F4116.3.4, REQ_F4116.3.5 | 通過 |
 | FI-PP-UI-011 | 狀態／錯誤 | 零步驟 Posted 提示「過帳為未核銷付款、應付帳款不變」；映射缺失 422 不顯示成功；Posted 隱藏修改／撤回（追溯：REQ_IO_A6.9.3） | U | REQ_F4116.3.4, REQ_F4116.3.5 | 通過 |
@@ -3311,7 +3311,7 @@ SYS caller 檢查點（2026-12-09T07:22:04+08:00）：送審／撤回入口及�
 | FI-PP-UI-013 | 錯誤 | 400 標記並聚焦欄位；MD.SUPPLIER 422 具名（追溯：REQ_IO_A6.8.4） | U | REQ_F4116.3.2 | 通過 |
 | FI-PP-UI-014 | 狀態 | 刪除確認後列表不再有該筆並以單號確認；Pending 隱藏修改與刪除並說明原因（追溯：REQ_IO_A6.9.4） | U | REQ_F4116.3.6 | 通過 |
 | FI-PP-UI-015 | 狀態 | 明細過帳前未核銷顯示「尚未過帳」、傳票「—」；送審零步驟過帳後重讀明細顯示精確未核銷 300.0001 TWD 與 #55（WU-FI-006c4）（追溯：REQ_IO_A6.9.5） | U | REQ_F4116.3.1 | 先紅後綠 |
-| FI-PAY-MAP-UI-001～016 | 綜合 | 6.34 與 6.25 同一套情境：已保存科目、未設定、唯讀、不可用、建立／修改／未變更、空白／過長／相同科目、422 逐欄、409 重讀、400／500／403、讀取失敗、切換公司、還原、與採購發票應付科目不同警告、字眼不出現收款／應收 | U | REQ_F4116.3.8 | 通過 |
+| FI-PAY-MAP-UI-001–016 | 綜合 | 6.34 與 6.25 同一套情境：已保存科目、未設定、唯讀、不可用、建立／修改／未變更、空白／過長／相同科目、422 逐欄、409 重讀、400／500／403、讀取失敗、切換公司、還原、與採購發票應付科目不同警告、字眼不出現收款／應收 | U | REQ_F4116.3.8 | 通過 |
 | FI-PP-UI-101 | 正常／空／錯誤 | 模擬 E2E：列表精確金額、未核銷 vs 尚未過帳、付款科目警告、unappliedOnly 寫入 URL 與請求、空、500 traceId 與重試；三語亮暗截圖（追溯：REQ_IO_A6.7.*） | E | REQ_F4116.3.1, REQ_F4116.3.8 | 通過 |
 | FI-PP-UI-102 | 正常／錯誤／狀態 | 模擬 E2E：驗證錯誤不寫入；建立後畫面金額＝模擬伺服器保存值；明細草稿未核銷「尚未過帳」、傳票「—」；送審 422 映射缺失狀態仍草稿；零步驟過帳提示與列表、明細的未核銷、傳票一致（006c4）（追溯：REQ_IO_A6.8–6.9） | E | REQ_F4116.3.2, REQ_F4116.3.1, REQ_F4116.3.3, REQ_F4116.3.4, REQ_F4116.3.5, REQ_F4116.3.6 | 通過 |
 | FI-PAY-MAP-UI-101 | 正常 | 模擬 E2E：未設定、已保存與應付科目不同警告，三語亮暗截圖（追溯：REQ_IO_A6.34.*） | E | REQ_F4116.3.8 | 通過 |
@@ -3333,10 +3333,10 @@ SYS caller 檢查點（2026-12-09T07:22:04+08:00）：送審／撤回入口及�
 | FI-PSET-UI-002 | 權限 | 只有 VIEW：無新增、無列操作；付款權限不授予核銷操作（追溯：REQ_IO_A6.15.3） | U | REQ_F4116.6.2 | 通過 |
 | FI-PSET-UI-003 | 邊界 | 篩選送伺服器；空與篩選後空不同；反向日期不送請求；重設（追溯：REQ_IO_A6.15.1） | U | REQ_F4116.6.1 | 通過 |
 | FI-PSET-UI-004 | 正常 | 零步驟過帳：傳票、合計、付款剩餘未核銷、每筆應付減少與目前未清；關閉提示一併關閉（追溯：REQ_IO_A6.15.3） | U | REQ_F4116.6.2 | 通過 |
-| FI-PSET-UI-005／006 | 狀態 | 待審提示應付尚未減少；撤回、刪除（先確認、取消不送）具名（追溯：REQ_IO_A6.15.3） | U | REQ_F4116.6.2 | 通過 |
+| FI-PSET-UI-005/006 | 狀態 | 待審提示應付尚未減少；撤回、刪除（先確認、取消不送）具名（追溯：REQ_IO_A6.15.3） | U | REQ_F4116.6.2 | 通過 |
 | FI-PSET-UI-007 | 部分結果／錯誤 | 送審 422 逐行原因、不顯示成功；過帳拒絕（ALLOCATION_INVALID、MAPPING_MISSING）具名「沒有減少任何應付」（追溯：REQ_IO_A6.15.3） | U | REQ_F4116.6.2 | 通過 |
 | FI-PSET-UI-008 | 重複與衝突 | 409 版本衝突與 422 狀態變更顯示原因並重讀列表（追溯：REQ_IO_A6.15.3） | U | REQ_F4116.6.2 | 通過 |
-| FI-PSET-UI-009／010 | 錯誤／狀態 | 500 traceId 與「無法載入」；已過帳明細行金額、目前未清、傳票、付款未核銷；草稿付款未過帳；切換公司清除明細（追溯：REQ_IO_A6.15.4） | U | REQ_F4116.6.1 | 通過 |
+| FI-PSET-UI-009/010 | 錯誤／狀態 | 500 traceId 與「無法載入」；已過帳明細行金額、目前未清、傳票、付款未核銷；草稿付款未過帳；切換公司清除明細（追溯：REQ_IO_A6.15.4） | U | REQ_F4116.6.1 | 通過 |
 | FI-PSET-UI-011 | 邊界 | 空表單：付款與明細必填、未選付款不能加應付且說明原因，不送請求（追溯：REQ_IO_A6.16.1–3） | U | REQ_F4116.6.2 | 通過 |
 | FI-PSET-UI-012 | 正常 | 付款選擇器 Posted＋unappliedOnly；應付選擇器供應商、截至日期、openOnly、最舊在前，無應付列不提供；以採購發票 ID 搜尋、其他文字不送請求；金額按剩餘未核銷預填；精確保存並帶回列表（追溯：REQ_IO_A6.16.1–5） | U | REQ_F4116.6.2 | 通過 |
 | FI-PSET-UI-013 | 邊界 | 行超過未清、合計超過未核銷、日期早於付款日在畫面拒絕且不送請求；修正後訊息即消失（追溯：REQ_IO_A6.16.2–5） | U | REQ_F4116.6.2 | 通過 |

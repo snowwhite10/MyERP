@@ -1,12 +1,12 @@
-{
+﻿{
     "schemaVersion":  1,
     "project":  "MyERP",
     "status":  "IN_PROGRESS",
     "phase":  "P1",
     "currentModule":  "DOC",
-    "currentWorkUnit":  "WU-DOC-P1-LANG-CHECK",
-    "lastCompletedWorkUnit":  "WU-DOC-P1-SCOPE-CLOSE",
-    "nextAction":  "第一期衝刺：按 backlog 收窄表次序 10，做 WU-DOC-P1-LANG-CHECK。人手 2026-12-21 驗收 SRS／SDS 發現四項問題（含華語、提及內部參考系統、4.1 無 Use Case 圖、4.5 原型只是欄位清單、SDS 4.2 全部 [Pending] 無截圖），新增次序 10–15 屬第一期、本週完成，不受「2027-01 後」時段限制（CR-009 已由人手結案）。依序做 10 LANG-CHECK → 11 LANG-FIX → 12 USECASE → 13 UI-SHOTS → 14 PROTO → 15 SDS-UI；每個單元的範圍見 backlog 對應列。在 main 開 feature/doc-p1-srs-fixes 分支工作。13 項 deferredVerifications 仍不單獨挑驗；WU-FI-010b3 仍屬 2027-01。",
+    "currentWorkUnit":  null,
+    "lastCompletedWorkUnit":  "WU-DOC-P1-BRANCH-MERGE",
+    "nextAction":  "第一期衝刺：按 backlog 收窄表次序 1–15 及緩衝項均已完成，feature/doc-p1-srs-fixes 已全量驗證（後端 4987/4987、前端 1716/1716、DocGen 帶 DB 0 Error）並合併 main。2026-12 內無可執行新工作單元：下一輪只做時段邊界覆核（確認 main 乾淨、無 openBranches）並寫 SKIP；13 項 deferredVerifications 留待模組收尾或人手指定，不單獨挑驗。2027-01 起接 WU-FI-010b3；WU-DOC-NAME-CLEANUP、WU-PUR-RECEIPT-DETAIL-NULL 屬第二期；CR-009 待人手決定。",
     "modules":  {
                     "SYS":  "DONE",
                     "MD":  "DONE",
@@ -26,7 +26,7 @@
                 },
     "idCounters":  {
                        "REQ_DS43":  249,
-                       "ADR":  287,
+                       "ADR":  289,
                        "nextSrsModuleNo":  17
                    },
     "workUnitAttempts":  {
@@ -152,7 +152,13 @@
                              "WU-FI-UX-SPOT-607":  0,
                              "WU-FI-UX-SPOT-616":  0,
                              "WU-FI-UX-SPOT-608":  0,
-                             "WU-FI-UX-SPOT-604":  0
+                             "WU-FI-UX-SPOT-604":  0,
+                             "WU-DOC-P1-LANG-CHECK":  0,
+                             "WU-DOC-P1-LANG-FIX":  0,
+                             "WU-DOC-P1-USECASE":  0,
+                             "WU-DOC-P1-UI-SHOTS":  0,
+                             "WU-DOC-P1-PROTO":  0,
+                             "WU-DOC-P1-SDS-UI":  0
                          },
     "blockedWorkUnits":  [
 
@@ -303,6 +309,6 @@
                      "rounds":  0,
                      "consecutiveRoundsWithoutIdea":  0
                  },
-    "lastSuccessfulPush":  "2026-12-21T08:21:46+08:00",
-    "updatedAt":  "2026-12-21T08:23:25+08:00"
+    "lastSuccessfulPush":  "2026-12-21T19:46:14+08:00",
+    "updatedAt":  "2026-12-21T20:29:19+08:00"
 }

@@ -138,7 +138,7 @@ BlueWhale REQ_F4115.7.1 原文誤寫為 inventory transfer，MyERP 改為 stockt
 
 | Sub-function No. | Sub-function |
 |---|---|
-| 5.24 | Lot and Serial Tracking（MyERP 擴充；BlueWhale 無對應介面） |
+| 5.24 | Lot and Serial Tracking |
 
 | Requirement ID | Version | Description | Author | Acceptance Criteria |
 |---|---|---|---|---|
@@ -155,7 +155,7 @@ BlueWhale REQ_F4115.7.1 原文誤寫為 inventory transfer，MyERP 改為 stockt
 
 | Sub-function No. | Sub-function |
 |---|---|
-| 5.23 | Product Initial Stock（BlueWhale 4.4.1.8.14 Product Initial Stock Interface） |
+| 5.23 | Product Initial Stock |
 
 | Requirement ID | Version | Description | Author | Acceptance Criteria |
 |---|---|---|---|---|

@@ -1,14 +1,11 @@
-No approved budget, currency, labor rate, payment schedule or contract value has been supplied. <Client> and <Contractor> will agree <Currency>, <Total Budget>, <Rate Card>, <Payment Due Dates> and tax treatment. The percentages below are an illustrative allocation model only; they total 100% of <Total Budget> and do not create a payment obligation. Replace the model after role effort, licensing, infrastructure and acceptance scope are estimated.
+The client has agreed to pay a total of RM1,100,000 for the completion of the project. The amount is paid in two equal installments: the first 50% is due within 31 days after the contract starts, and the remaining 50% is due within 31 days after the system is deployed.
 
-| Item | Allocation (%) | Payment Stage |
+| Installment | Amount (RM) | Due Date |
 |---|---|---|
-| Discovery, scope and architecture | 10 | Proposed M0 acceptance; subject to contract |
-| Platform, identity and shared services | 20 | Proposed M1 acceptance; subject to contract |
-| Core transactions and integration | 30 | Proposed M2 acceptance; subject to contract |
-| Finance, analytics and operations | 20 | Proposed M3 to M4 acceptance; subject to contract |
-| Extended business and final documents | 15 | Proposed M5 to M6 acceptance; subject to contract |
-| Contingency | 5 | Release only by agreed change control |
+| First installment (50%) | 550,000 | Within 31 days after the contract starts |
+| Second installment (50%) | 550,000 | Within 31 days after system deployment |
+| Total | 1,100,000 | |
 
-The estimate should separate one-time implementation from recurring operation. One-time costs include approved role effort, test environments, data preparation, training, security review and acceptance. Recurring costs include infrastructure, SQL Server and Redis support, monitoring, backups, incident response and software maintenance. The fixed technical stack must be priced according to the actual licenses and operating arrangement; this document asserts no license entitlement.
+If a payment is late, a late fee of RM15,000 or 10% of the overdue amount, whichever is greater, applies. The total late fee is capped at RM30,000.
 
-Any payment milestone must be linked to defined deliverables and signed acceptance evidence. Scope change requires an impact estimate and approval before allocation is revised. <Warranty Period>, <Support Hours>, <Response Targets>, <Maintenance Fee> and renewal or termination terms remain contract placeholders. Production deployment and legacy data migration are outside the current project charter unless separately approved.
+The client receives free support and maintenance for the first three months after release. After this period, support and maintenance are charged at RM350 per hour. Any additional services the client requests are provided at a rate agreed in advance and invoiced separately.

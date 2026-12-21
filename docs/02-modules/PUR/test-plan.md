@@ -198,7 +198,7 @@
 | PUR-RET-LST-003 | 權限 | Self 他人 0 筆、Self 本人 2 筆、他公司 0 筆、只有 EDIT 403；EXPORT（Self）窄於 VIEW（Company）時 CSV 0 行而 LIST 仍 2 筆；缺 VIEW 或缺 EXPORT 皆 403。 | I | REQ_F4114.7.1 | PASS |
 | PUR-RET-LST-004 | 檔案 | CSV 每保存行一列、列表排序且同單按行號、忽略分頁、BOM、CRLF、繁中表頭／狀態／成本來源（入庫原成本 vs 收貨單位成本（暫估））、英文表頭；軟刪不匯出；0 行只有表頭；超上限 422 PUR.RETURN.EXPORT_LIMIT 零輸出且不呼叫標頭回呼。 | I | REQ_F4114.7.1 | PASS（變異：缺明確 !IsDeleted → 紅） |
 | PUR-RET-LST-005 | 權限／HTTP | 匿名 LIST 401；只有 EDIT＋EXPORT 時 LIST／CSV 403；VIEW 200 totalCount 0、未知狀態 400；VIEW 無 EXPORT CSV 403；VIEW＋EXPORT 200 text/csv、purchase-returns.csv、X-Export-Row-Count 0、BOM；purchaseOrderId=0 400。 | H | REQ_F4114.7.1 | PASS |
-| PUR-RET-LST-U01～U03 | 檔案 | CSV 行格式、公式防護（=、+、-）、三語狀態與成本來源、未知狀態例外、空值欄、表頭數 14；金額逐行四位 AwayFromZero；上限含 10000、10001 422。 | U | REQ_F4114.7.1 | PASS |
+| PUR-RET-LST-U01–U03 | 檔案 | CSV 行格式、公式防護（=、+、-）、三語狀態與成本來源、未知狀態例外、空值欄、表頭數 14；金額逐行四位 AwayFromZero；上限含 10000、10001 422。 | U | REQ_F4114.7.1 | PASS |
 | PUR-RET-LST-NA | 部分結果／重複／狀態／關聯 | 唯讀查詢無批次、無寫入：部分成功、重複代碼、409 不適用；所有狀態皆可列出（無禁止操作）；引用關聯只讀取保存號碼，採購單／收貨被停用不影響；500／逾時沿全域 ProblemDetails，畫面屬 007e。 | — | - | N/A |
 
 ## WU-PUR-007c4 退貨 SUBMIT、SYS 核准過帳與駁回釋回（2026-11-28T21:12:59+08:00）
@@ -1265,7 +1265,7 @@ U=單元、I=真實 SQL／HTTP 整合、E=Playwright 畫面與保存資料雙斷
 | PUR-RECV-LST-004 | 檔案 | CSV 每保存行一列、列表排序且同單按行號、BOM、CRLF、繁中表頭與狀態、公式防護、忽略分頁、0 行只有表頭；超過上限 422 PUR.RECEIPT.EXPORT_LIMIT 且零輸出、不送標頭。 | I | REQ_F4114.2.1 | DONE |
 | PUR-RECV-LST-005 | 權限／HTTP | LIST 需 VIEW、400 未知狀態；EXPORT 需 EXPORT＋VIEW，200 text/csv、檔名、X-Export-Row-Count。 | I | REQ_F4114.2.1 | DONE（PurchaseOrderHttpTests） |
 | PUR-RECV-LST-006 | 已刪除記錄 | 軟刪 Draft 收貨在 LIST（無篩選、採購單號 keyword 去空白、purchaseOrderId）的 items、totalCount 與 CSV 皆不出現，以其單號 keyword 0 筆；同單未刪收貨照常出現並帶採購單號（WU-PUR-007a11，ADR-227；移除明確 !IsDeleted 即紅）。 | I | REQ_F4114.2.1 | DONE |
-| PUR-RECV-LST-U01～U02 | 檔案 | CSV 行格式、三語狀態、未知狀態拋例外、空值欄、表頭數；上限含 10000、10001 422。 | U | REQ_F4114.2.1 | DONE（PurchaseReceiptCsvTests） |
+| PUR-RECV-LST-U01–U02 | 檔案 | CSV 行格式、三語狀態、未知狀態拋例外、空值欄、表頭數；上限含 10000、10001 422。 | U | REQ_F4114.2.1 | DONE（PurchaseReceiptCsvTests） |
 | PUR-RECV-LST-NA | 部分結果／併發 | 列表與單筆刪除無批次，部分成功不適用；刪除與 SUBMIT 同取收貨 UPDLOCK 並以版本判定，先者勝、後者 409／404。 | - | REQ_F4114.2.6 | 不適用 |
 
 ## WU-PUR-006d 採購單設計情境（尚未執行）

@@ -79,8 +79,9 @@ public static class SrsGenerator
 
         writer.Heading(1, "4 Requirement Analysis");
         Section(2, "4.1 Functional Requirements", "ch4-1-intro.md");
+        narrative.Render(writer, "srs/usecases/general.md");
         writer.Heading(3, "4.1.1 General Functions data");
-        WriteFunctional(writer, requirements);
+        WriteFunctional(writer, requirements, narrative, context.Layout);
 
         writer.Heading(2, "4.2 Non-Functional Requirements");
         Section(3, "4.2.1 Performance", "ch4-2-1-performance.md");
@@ -107,7 +108,9 @@ public static class SrsGenerator
         writer.Heading(3, "4.5.1 User Portal");
         InterfaceSections.Write(writer, requirements, "4.5.1", definition =>
         {
-            var file = Path.Combine(context.Layout.OutputDirectory, "prototypes", $"4.5.1.{definition.Key}.png");
+            // ADR-289: a captured real light-theme screen is the prototype; otherwise the generated wireframe.
+            var file = context.Layout.ActualScreenshot(definition.Key)
+                ?? Path.Combine(context.Layout.OutputDirectory, "prototypes", $"4.5.1.{definition.Key}.png");
             if (!File.Exists(file)) throw new FileNotFoundException($"Prototype screenshot is missing: {file}", file);
             writer.Image(File.ReadAllBytes(file));
             writer.Caption($"Figure 4.5.1.{definition.Key} {definition.Name}");
@@ -124,7 +127,7 @@ public static class SrsGenerator
         return new DocumentResult(path, writer.Outline.ToList(), narrative.MissingSources.ToList());
     }
 
-    private static void WriteFunctional(WordDocumentWriter writer, RequirementSet requirements)
+    private static void WriteFunctional(WordDocumentWriter writer, RequirementSet requirements, NarrativeRenderer narrative, RepositoryLayout layout)
     {
         var functional = requirements.OrderedFunctional.ToList();
         if (functional.Count == 0)
@@ -136,6 +139,21 @@ public static class SrsGenerator
         foreach (var module in functional.GroupBy(f => f.Module))
         {
             writer.Heading(4, $"4.1.1.{module.Key} {ModuleCatalog.NameOf(module.Key)}");
+            var useCaseDirectory = Path.Combine(layout.DocSourcesDirectory, "srs", "usecases");
+            var parts = Directory.Exists(useCaseDirectory)
+                ? Directory.GetFiles(useCaseDirectory, $"module-{module.Key:00}-part-*.md").OrderBy(path => path, StringComparer.Ordinal).ToList()
+                : [];
+            if (parts.Count > 0)
+            {
+                foreach (var part in parts)
+                {
+                    narrative.Render(writer, "srs/usecases/" + Path.GetFileName(part));
+                }
+            }
+            else
+            {
+                narrative.Render(writer, $"srs/usecases/module-{module.Key:00}.md");
+            }
             foreach (var sub in module.GroupBy(f => f.SubFunction))
             {
                 writer.Heading(5, $"4.1.1.{module.Key}.{sub.Key} {requirements.SubFunctionName(module.Key, sub.Key)}");

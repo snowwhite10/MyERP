@@ -40,6 +40,10 @@ WU-P0-035（2026-10-27）真實 SQL 驗證：舊查詢逐欄以相關 `INFORMATI
 
 `prototypes/index.html` 和 `4.5.1.<模組>.<介面>.html` 完全依 SRS 4.4 的 `OrderedInterfaces` 產生；每頁的規格項目按 `REQ_IO_A` 順序排列。檔名只用固定編號，來源文字經 HTML 轉義。無項目的介面保留明確空狀態；重新產出時清理已移除介面的舊 HTML／PNG。Playwright 以英文亮色、1280 像素寬及全頁截圖產生同名 PNG，SRS 4.5 按 4.4 同序內嵌並加 `Figure 4.5.1.<模組>.<介面>` 圖說；缺圖或截圖失敗即停止產出。這些是規格線框，並非實際系統畫面；SDS 4.2 的實際畫面仍須另行驗收。
 
+WU-DOC-P1-PROTO（2026-12-21，ADR-289）起：`docs/05-doc-sources/ui-shots/system/<模組>.<介面>-normal-light-en.png` 存在的介面，SRS 4.5 直接嵌入該實際畫面，`prototypes/` 不再產生該介面的 HTML／PNG（重產時自動刪除）。其餘介面的 HTML 為版面式線框（`Generation/WireframeLayout.cs`）：依 4.4 Item 的「(Type)」後綴畫出頁首、側欄、標題列、工具列、篩選列或雙欄表單、表格（操作欄、分頁）、提示框、面板、對話框與頁尾按鈕；`Select …` 介面畫成模態對話框。控件帶 4.4 項目序號，頁底圖例列出項目、REQ_IO ID 與用途。`index.html` 仍列出全部介面並註明「real screenshot」或「wireframe」。補拍實際畫面後重產即可改用實際畫面。
+
+WU-DOC-P1-SDS-UI（2026-12-21）起：SDS 4.2 按同一 `OrderedInterfaces` 次序，對有實際亮色畫面的介面嵌入該圖（`Figure 4.2.1.<模組>.<介面> <名稱>`），同名 `-normal-dark-en.png` 存在時另附 `(Dark mode)` 圖；未擷取的介面寫斜體「Planned: …」說明並指向 SRS `Figure 4.5.1.<模組>.<介面>` 原型，不再留 `[Pending]`。2026-12-21 帶 DB 重產：80 介面嵌圖（63 附暗色）、120 介面 Planned，0 Error。
+
 | 類別 | 情境與驗證 | 層級 |
 |---|---|---|
 | 正常 | 亂序輸入時仍按 SRS 4.4 的模組／介面編號產生索引與頁面；頁內項目按編號排列 | U、隔離產出 |
@@ -60,19 +64,46 @@ WU-P0-033b 截圖與嵌圖情境（基礎文件工具，沒有業務 REQ_F；對
 | 權限、狀態、關聯 | 離線公開規格文件，無登入、公司範圍或業務狀態；4.4／4.5／SDS 4.2 次序由同一來源檢查 | 不適用、U |
 | 錯誤、檔案 | 缺瀏覽器、壞 PNG、不可寫目錄、錯誤頁數須明確失敗；SQL 未連線另標 schema 警告 | U、執行時檢查 |
 
+## 輸出語言、禁用名稱與截圖佔位檢查（WU-DOC-P1-LANG-CHECK）
+
+產出三份正式文件後，`OutputTextChecker` 重新開啟 DOCX／XLSX 掃描全部文字（DOCX：文件標題屬性、內文全部段落含表格儲存格與圖說、頁首頁尾；XLSX：工作表名稱與每個儲存格），以 Error 回報：
+
+| 代碼 | 規則 | 來源 |
+|---|---|---|
+| `OUTPUT_CJK` | 任何 CJK 字元：統一表意文字（含擴充、相容區）、部首、CJK 符號與標點、假名、注音、諺文、全形／半形字元（例如「（」「；」「、」「～」「／」） | CR-H10、MASTER_PROMPT 第 15 節 |
+| `OUTPUT_FORBIDDEN_NAME` | 內部參考系統名稱的各種寫法（英文名中間可有空白、`-`、`_`，含中文簡繁與拼音），不分大小寫 | CR-H14 |
+| `OUTPUT_PENDING_SCREENSHOT` | SRS 4.5 或 SDS 4.2（含子章）中以 `[Pending]` 開頭的段落 | 實際截圖／原型驗收 |
+
+同一章節（最近的 Word 標題）或同一工作表欄的命中合併為一項，訊息列出總數、前五個段落序號或儲存格位置及首個片段；位置欄為 `<檔名> § <章節或工作表欄>:<段落序號>`。圖片內文字（Mermaid、原型 PNG）不掃描，須由來源清理。
+
+| 類別 | 情境與驗證 | 層級 |
+|---|---|---|
+| 正常 | 純英文文件（含 em dash、省略號、項目符號、重音字母）無問題 | U |
+| 邊界 | 只有全形標點、半形片假名、擴充 B 表意文字仍報錯；標題前（封面）及文件標題屬性亦檢查；「4.21」不誤當「4.2」子章；超過五個位置只列五個並保留總數 | U |
+| 重複與衝突 | 同段同時有 CJK 與禁用名稱時兩個代碼各報一次；同章多段合併為一項 | U |
+| 部分結果 | 只有部分章節或部分工作表欄命中時只報該處，其他乾淨部分不報 | U |
+| 權限、狀態、關聯 | 離線唯讀文件檢查，無登入、公司或單據狀態；不適用 | 不適用 |
+| 錯誤、檔案 | null 串流拋 ArgumentNullException；任何 Error 令 DocGen 以非零碼結束；工作表名稱含 CJK 亦報錯 | U、隔離產出 |
+
+2026-12-21 對現行來源隔離產出：349 Error（`OUTPUT_CJK` 125 項、`OUTPUT_FORBIDDEN_NAME` 24 項、`OUTPUT_PENDING_SCREENSHOT` 200 項），由 WU-DOC-P1-LANG-FIX 及 WU-DOC-P1-SDS-UI 清理。
+
 ## Markdown 來源
+
+### SRS 4.1 use case diagrams
+
+`docs/05-doc-sources/srs/usecases/general.md` supplies the general role-to-module Mermaid diagram. Each `module-NN.md` supplies a role-to-sub-function diagram directly below the corresponding 4.1.1 module heading; modules with more than 12 sub-functions use numbered `module-NN-part-XX.md` diagrams so their text remains legible in Word. DocGen renders these sources to PNG and embeds them with English figure captions. The sources are refreshed from the functional requirement IDs and sub-function tables with `powershell -NoProfile -ExecutionPolicy Bypass -File tools/docgen/New-UseCaseSources.ps1`; named fallbacks cover design-stage modules that have requirements but no sub-function table. When adding a sub-function, update the name mapping before refreshing diagrams. The diagrams describe intended access; server permissions and company scope remain authoritative.
 
 - 模組資料：`docs/02-modules/<module>/requirements.md`、`data-structure.md`、`ui-spec.md`、`test-plan.md`。解析器依表頭辨認資料，額外欄位可保留。
 - 敘述章節：`docs/05-doc-sources/srs/` 與 `sds/`。預期檔名由產出後的 `MISSING_SOURCE` 清單指出。這些檔案的 Markdown 標題當作普通段落，Word 章節編號由產生器控制。
 - 非功能指標：`docs/01-architecture/architecture.md` 或 `docs/05-doc-sources/srs/ch4-2-*.md` 中含 `REQ_NF` 的表。
-- BlueWhale 對照：`docs/00-management/reference-notes.md` 第 5–7 節；檔案只保留公開功能名稱與結構。
+- 參考對照：`docs/00-management/reference-notes.md` 第 5–7 節；只供一致性檢查，不輸出到 SRS、SDS 或需求總表（ADR-288）。
 
 主要表頭：
 
 | 用途 | 必要表頭 | 常用附加欄位 |
 |---|---|---|
 | 子功能 | `Sub-function No.`、`Sub-function` | |
-| 功能需求 | `Requirement ID`、`Description` | `Version`、`Author`、`Acceptance Criteria` |
+| 功能需求 | `Requirement ID`、`Description` | `Version`、`Author`、`Acceptance Criteria`（只供閱讀，不輸出，ADR-288） |
 | 資料結構 | `Requirement ID`、`Table Name` | `Description`、`Related REQ_F` |
 | 介面 | `Interface No.`、`Interface` | `Related REQ_F` |
 | 介面項目 | `Requirement ID`、`Item` | `Description`、`Purpose`、`Format`、`Valid Range`、`Related I/O`、`Related REQ_F` |

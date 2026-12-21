@@ -4,7 +4,7 @@ The web interface should support the three project languages, light and dark the
 
 ## Functionality
 
-The functional baseline covers the BlueWhale reference capabilities mapped to MyERP requirements, with added enterprise modules and shared services in the project charter. Each function must have a stable requirement ID, an owner module, acceptance criteria and traceable tests. Cross-module operations use published application contracts and the shared posting and workflow services.
+The functional baseline covers the sales, purchasing, inventory, accounting, reporting and settings capabilities of a typical small and medium enterprise ERP, extended with the enterprise modules and shared services in the project charter. Each function must have a stable requirement ID, an owner module, acceptance criteria and traceable tests. Cross-module operations use published application contracts and the shared posting and workflow services.
 
 ## Target Customer
 

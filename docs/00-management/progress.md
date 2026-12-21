@@ -1,5 +1,25 @@
 # 進度總覽
 
+- 2026-12-21T20:29:19+08:00 WU-DOC-P1-BRANCH-MERGE 完成：feature/doc-p1-srs-fixes（第一期衝刺次序 10–15）全量驗證後合併 main。記憶體守衛 PASS；後端 Debug 建置 0 警告／錯誤；後端全量首次 3 個 FI 收款核銷單整合測試失敗（main d541e9cd 已存行新增來源與過帳日，測試期望未同步，與分支無關），改為比對完整行資料後重跑 4987/4987；前端 ng build 成功、單元 1716/1716；DocGen 帶 DB 0 Error／373 Warning。13 項 deferredVerifications 保留；WU-FI-010b3、WU-DOC-NAME-CLEANUP、WU-PUR-RECEIPT-DETAIL-NULL 屬 2027-01／第二期。
+
+- 2026-12-21T19:45:24+08:00 WU-DOC-P1-SDS-UI 完成（分支 feature/doc-p1-srs-fixes）：SDS 4.2 User Interface Design 按 SRS 4.4／4.5 同一次序，有實際亮色畫面的 80 介面嵌入實際系統截圖（Figure 4.2.1.x.y），其中 63 介面另附 Dark mode 圖；其餘 120 介面寫斜體「Planned: …」說明並指向 SRS 4.5 原型，不再有 [Pending]。帶 DB 重產 SRS、SDS、需求總表：0 Error／373 Warning（OUTPUT_PENDING_SCREENSHOT 200→0）；DocGen 測試 50/50、建置 0 警告／錯誤。收窄表次序 10–15 全部完成。下一步 WU-DOC-P1-BRANCH-MERGE：分支全量驗證後合併 main。
+
+- 2026-12-21T19:42:05+08:00 WU-DOC-P1-PROTO 完成（分支 feature/doc-p1-srs-fixes，ADR-289）：SRS 4.5 改為像介面的原型。已有實際亮色畫面（docs/05-doc-sources/ui-shots/system）的 80 介面直接嵌入實際畫面，不再產生線框；其餘 120 介面由新 DocGen WireframeLayout 按 4.4 Item 的控件類型畫出版面式線框（頁首、側欄、標題列與工具列、列表篩選列或雙欄表單、表格含操作欄與分頁、提示框、資訊面板、對話框、頁尾按鈕；Select … 介面畫成模態對話框），控件帶 4.4 項目序號、頁底圖例列 REQ_IO ID 與用途。抽看 2.10／2.17／8.27 版面正常。帶 DB 重產三份文件：200 Error 全為 SDS 4.2 截圖佔位（次序 15 處理），DocGen 測試 50/50、建置 0 警告。偏離 15.5 寫 ADR-289 與 CR-011。下一步次序 15 WU-DOC-P1-SDS-UI。
+
+- 2026-12-21T19:33:30+08:00 WU-DOC-P1-UI-SHOTS 完成（分支 feature/doc-p1-srs-fixes）：擷取腳本新增 sd、forms 兩批，並支援編輯頁從列表第一筆可編輯單據開啟（列內編輯連結，或逐列開詳情找編輯鈕；找不到保持 MISSING）。SD 列表 6 介面、建立頁 2.2/2.5/2.12 亮暗、編輯頁 2.6/2.13 亮色；PUR 建立頁 4.2/4.5/4.9/4.12/4.17/4.20 與 INV 建立頁 5.2/5.5/5.10/5.13/5.15/5.22 亮暗，抽看皆正常。清單 200 介面中 80 亮／63 暗。PUR／INV 編輯頁與 INV 次要列表因 myerp 無可編輯草稿或無資料、SD 2.8/2.15/2.17 與 5.18 需先選來源，保持 MISSING。forms 批發現 PUR 收貨詳情對 quantity 為 NULL 的已過帳明細回 500（52 列 E2E 夾具資料），記 backlog WU-PUR-RECEIPT-DETAIL-NULL（P2，第二期）。未跑測試（衝刺模式，只改擷取腳本與文件資產）。下一步次序 14 WU-DOC-P1-PROTO。
+
+- 2026-12-21T19:18:33+08:00 WU-DOC-P1-UI-SHOTS 第三部分（分支 feature/doc-p1-srs-fixes）：擷取腳本新增 bi 批（Capture-RealUiShots.ps1 -Batch bi）：capture 支援 ready 標記＋prepare（主題重載後填日期 2026-11-01～12-31 再按查詢；AR／AP 明細填 as-of；對帳單逐一試選客戶／供應商直到有資料列；報表其他檢視等待該檢視 API 回應），並加 MYERP_DOC_SHOT_ONLY 只重拍指定介面。BI 7.1–7.8、7.14–7.16、7.18–7.23 共 17 介面 27 張（主檢視亮暗、其他檢視亮色），逐張抽看皆有資料、無錯誤。7.17 現金銀行報表因 myerp 無已過帳資金期初（fi_cash_opening 0 列），保持 MISSING。清單 57 亮／42 暗。觀察（儀表板四位小數與原生按鈕、寬表令頁面橫向溢出）記 BI optimization-log。另發現 myerp 有 sal_order 37、sal_invoice 18 列，SD 2.x 列表可補拍。
+
+- 2026-12-21T19:07:27+08:00 WU-DOC-P1-UI-SHOTS 第二部分（分支 feature/doc-p1-srs-fixes）：擷取腳本新增 fi、md 兩批；FI 9 個列表亮暗共 18 張、SYS 審計日誌 8.66 亮色 1 張，皆為真實 API 有資料畫面。發現原資料列標記 tr.ant-table-row 也匹配 nz-table 表頭列，md 批首次把 6 個空表當有資料拍下；已改為 tbody > tr.ant-table-row、刪除空表圖並重拍，8.27/8.33/8.36/8.39/8.51/8.76 保持 MISSING。清單重產為 40 亮／31 暗。下一步：BI 7.x 報表批（需先按查詢），再做 PUR／INV 建立／編輯頁。
+
+- 2026-12-21T18:59:49+08:00 WU-DOC-P1-UI-SHOTS 第一部分（分支 feature/doc-p1-srs-fixes）：先提交上一輪中斷留下的擷取工具與 SYS 批 9 介面；再為擷取腳本加 -Batch all|sys|lists 與無資料頁略過（保持 MISSING，不拍空表），修正 lists 批在 about:blank 存取 localStorage 的錯誤。SQL 記憶體守衛一次 PASS（11.742／11.737／11.711 GiB）；前後端建置成功後以種子＋真實 API 擷取 lists 批 21 介面（MD 13、PUR 4、INV 2、GL 2），無 5xx。清單現為 200 介面中 30 亮／22 暗。資料多為既有真實 API E2E 留下的 E2E 記錄（無個人資料，但不像正式示範資料），記入 optimization-log。未跑測試全量（衝刺模式，只加文件資產）。下一步續拍表單、BI 報表、FI 列表。
+
+- 2026-12-21T18:31:44+08:00 WU-DOC-P1-USECASE 完成（分支 feature/doc-p1-srs-fixes）：SRS 4.1 引言後新增總覽用例圖，4.1.1 各 15 個有功能需求的模組標題後新增角色與子功能圖；Settings 分 4 圖，Inventory、Accounting 各分 2 圖，合計 21 個英文圖說。圖源在 docs/05-doc-sources/srs/usecases，由需求表刷新並經 Mermaid 轉 PNG 嵌入。正式文件帶 myerp schema 重產，SRS 21 圖說／222 張內嵌圖；一致性報告 200 Error 均為後續 SDS 4.2 截圖佔位，373 Warning，CJK／禁用名稱 0。SQL 記憶體守衛一次 PASS（12.454／12.449／12.440 GiB）；DocGen 建置 0 警告／錯誤、既有測試 50/50。下一步 WU-DOC-P1-UI-SHOTS。
+
+- 2026-12-21T10:34:56+08:00 WU-DOC-P1-LANG-FIX 完成（分支 feature/doc-p1-srs-fixes）：SRS／SDS／需求總表的華語與內部參考系統名稱清為 0。需求總表移除內部對照分頁與華語驗收條件欄（ADR-288；15.7 分頁清單衝突寫 CR-010）；標題去掉對照編號與註記；SRS 1.1／1.2／1.5／1.6／2.2.7／2.6.1／4.6.5、SDS 1.5 改寫，References 只列 IEEE 830／1016 與 MyERP 文件；非功能指標、PUR 6 個資料表說明及 User／SD／PUR／BI／MD／SYS 共 321 行介面項目譯為英文。帶 DB 重產 docs/99-output：OUTPUT_CJK 0、OUTPUT_FORBIDDEN_NAME 0，餘 200 Error 全為 SDS 4.2 截圖佔位（次序 15）；DocGen 測試 50/50。未跑後端全量或 E2E（衝刺模式，只改文件與 DocGen）。下一步 WU-DOC-P1-USECASE。
+
+- 2026-12-21T10:21:23+08:00 WU-DOC-P1-LANG-CHECK 完成（分支 feature/doc-p1-srs-fixes）：DocGen 新增輸出文字檢查，SRS／SDS／需求總表出現 CJK、禁用參考系統名稱，或 SDS 4.2／SRS 4.5 有截圖 `[Pending]` 即 Error，按章節／工作表欄列出位置；DocGen 測試 50/50。現行來源隔離產出 349 Error（CJK 125、禁用名稱 24、截圖佔位 200），下一步 WU-DOC-P1-LANG-FIX。記憶體預檢 2.36 GiB，未跑 SQL、後端全量或 E2E。
+
 - 2026-12-21T08:23:25+08:00 第一期時段邊界覆核：main 工作樹乾淨；收窄表 1–9、緩衝項及 WU-DOC-P1-SCOPE-CLOSE 均 DONE。2026-12 無可執行新工作單元，依日期限制記 SKIP；13 項 deferredVerifications 留待模組收尾或人手指定，不單獨挑驗。2027-01 後接 WU-FI-010b3；CR-009 待人手決定。本輪只讀核對，未重跑建置或測試。
 
 - 2026-12-21T08:20:57+08:00 第一期時段邊界覆核：main 工作樹乾淨；收窄表 1–9、緩衝項及 WU-DOC-P1-SCOPE-CLOSE 均 DONE。2026-12 無可執行新工作單元，依日期限制記 SKIP；13 項 deferredVerifications 留待模組收尾或人手指定，2027-01 後接 WU-FI-010b3；CR-009 待人手決定。本輪只讀核對，未重跑建置或測試。

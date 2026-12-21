@@ -5,7 +5,10 @@ using MyERP.DocGen.Sources;
 
 namespace MyERP.DocGen.Excel;
 
-/// <summary>MyERP_Requirements.xlsx 的分頁（MASTER_PROMPT 15.7）。</summary>
+/// <summary>
+/// MyERP_Requirements.xlsx 的分頁（MASTER_PROMPT 15.7）。內部參考系統對照表不輸出（第 15 節禁用名稱，ADR-288），
+/// 只在 reference-notes.md 維護並由一致性檢查使用；華語驗收條件只留在來源，不進入輸出。
+/// </summary>
 public static class RequirementsWorkbook
 {
     public const string FileName = "MyERP_Requirements.xlsx";
@@ -13,7 +16,7 @@ public static class RequirementsWorkbook
     public static readonly string[] SheetNames =
     [
         "Functional", "Non-Functional", "Data Structure", "Interface", "Traceability Matrix",
-        "BlueWhale Parity", "Timeline", "Human Resources", "Budget",
+        "Timeline", "Human Resources", "Budget",
     ];
 
     public static void Generate(GenerationContext context, Stream output)
@@ -29,10 +32,10 @@ public static class RequirementsWorkbook
         return
         [
             new("Functional",
-                ["Requirement ID", "Module", "Sub-function", "Version", "Description", "Author", "Acceptance Criteria", "Source"],
+                ["Requirement ID", "Module", "Sub-function", "Version", "Description", "Author", "Source"],
                 set.OrderedFunctional.Select(f => Row(
                     f.Id, ModuleCatalog.NameOf(f.Module), set.SubFunctionName(f.Module, f.SubFunction), f.Version,
-                    f.Description, f.Author, f.AcceptanceCriteria, f.Location.ToString())).ToList()),
+                    f.Description, f.Author, f.Location.ToString())).ToList()),
             new("Non-Functional",
                 ["Requirement ID", "Section", "Description", "Measurement", "Source"],
                 set.NonFunctional.OrderBy(n => n.Section).ThenBy(n => n.Sequence).Select(n => Row(
@@ -52,9 +55,6 @@ public static class RequirementsWorkbook
                     t.Requirement.Id, t.Requirement.Description, string.Join(", ", t.DataStructures),
                     string.Join(", ", t.Interfaces.Select(k => "4.4.1." + k)), string.Join(", ", t.InterfaceItems),
                     string.Join(", ", t.Tests), t.Coverage)).ToList()),
-            new("BlueWhale Parity",
-                ["Kind", "BlueWhale Ref", "Name", "MyERP Module", "MyERP Ref", "Status"],
-                set.Parity.Select(p => Row(p.Kind.ToString(), p.BlueWhaleRef, p.Name, p.MyErpModule, p.MyErpRef, p.Status)).ToList()),
             FromSource(context, "Timeline", "ch4-6-2-timeline.md", ["Phase", "Milestone", "Start", "End"]),
             FromSource(context, "Human Resources", "ch4-6-3-human-resources.md", ["No.", "Position", "Skill Requirement"]),
             FromSource(context, "Budget", "ch4-6-4-budget.md", ["Item", "Allocation (%)", "Payment Stage"]),

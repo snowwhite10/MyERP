@@ -45,14 +45,14 @@ WU-MD-012a 僅交付物料後端；`/md/items` 的列表、編輯表單與三語
 
 | Requirement ID | Item | Description | Purpose | Format | Valid Range | Related I/O | Author | Related REQ_F |
 |---|---|---|---|---|---|---|---|---|
-| REQ_IO_A8.30.1 | Search (Input) | 依代碼或名稱搜尋目前公司分類。 | 縮小列表。 | Text | 任意文字 | REQ_IO_A8.30.2 | Developer | REQ_F4118.8.1 |
-| REQ_IO_A8.30.2 | Category List (Table) | 代碼、名稱、啟用狀態，代碼及名稱可排序，伺服器分頁。 | 檢視分類。 | Table | 每頁 10／20／50／100／200 | REQ_IO_A8.31.1, REQ_IO_A8.32.1 | Developer | REQ_F4118.8.1 |
-| REQ_IO_A8.30.3 | Delete (Button) | 二次確認後按版本軟刪除。 | 移除未使用的分類。 | Button | DELETE 權限 | REQ_IO_A8.30.2 | Developer | REQ_F4118.8.4 |
-| REQ_IO_A8.31.1 | Code (Input) | 建立時填寫並轉大寫。 | 公司內唯一識別。 | Text | 1–30 位英數、`-`、`_` | REQ_IO_A8.30.2 | Developer | REQ_F4118.8.2 |
-| REQ_IO_A8.31.2 | Name (Input) | 分類名稱。 | 向用戶顯示。 | Text | 非空白，最多 200 字 | REQ_IO_A8.30.2 | Developer | REQ_F4118.8.2 |
-| REQ_IO_A8.32.1 | Code (Label) | 編輯時只讀。 | 防止歷史引用變更識別。 | Text | 最多 30 字 | REQ_IO_A8.30.2 | Developer | REQ_F4118.8.3 |
-| REQ_IO_A8.32.2 | Name (Input) | 編輯分類名稱。 | 更新顯示名稱。 | Text | 非空白，最多 200 字 | REQ_IO_A8.30.2 | Developer | REQ_F4118.8.3 |
-| REQ_IO_A8.32.3 | Active (Checkbox) | 控制是否可用於新客戶。 | 保留歷史並停用。 | Boolean | true／false | REQ_IO_A8.30.2 | Developer | REQ_F4118.8.3 |
+| REQ_IO_A8.30.1 | Search (Input) | Input box to search current-company categories by code or name. | Enable the user to narrow the list. | Text | Any text | REQ_IO_A8.30.2 | Developer | REQ_F4118.8.1 |
+| REQ_IO_A8.30.2 | Category List (Table) | Table listing code, name and active status, sortable by code and name, with server-side paging. | Enable the user to view categories. | Table | 10 / 20 / 50 / 100 / 200 rows per page | REQ_IO_A8.31.1, REQ_IO_A8.32.1 | Developer | REQ_F4118.8.1 |
+| REQ_IO_A8.30.3 | Delete (Button) | Button to soft-delete the selected category by version after a second confirmation. | Enable the user to remove unused categories. | Button | DELETE permission | REQ_IO_A8.30.2 | Developer | REQ_F4118.8.4 |
+| REQ_IO_A8.31.1 | Code (Input) | Input box for the code, entered on create and converted to upper case. | Enable the system to identify the category uniquely within the company. | Text | 1–30 alphanumeric characters, `-` or `_` | REQ_IO_A8.30.2 | Developer | REQ_F4118.8.2 |
+| REQ_IO_A8.31.2 | Name (Input) | Input box for the category name. | Enable the system to display the category to users. | Text | Non-blank, up to 200 characters | REQ_IO_A8.30.2 | Developer | REQ_F4118.8.2 |
+| REQ_IO_A8.32.1 | Code (Label) | Read-only label for the code when editing. | Enable the system to prevent identity changes for historical references. | Text | Up to 30 characters | REQ_IO_A8.30.2 | Developer | REQ_F4118.8.3 |
+| REQ_IO_A8.32.2 | Name (Input) | Input box to edit the category name. | Enable the user to update the display name. | Text | Non-blank, up to 200 characters | REQ_IO_A8.30.2 | Developer | REQ_F4118.8.3 |
+| REQ_IO_A8.32.3 | Active (Checkbox) | Checkbox controlling whether the category can be used for new customers. | Enable the user to deactivate the category while keeping history. | Boolean | true / false | REQ_IO_A8.30.2 | Developer | REQ_F4118.8.3 |
 
 ## WU-MD-003 客戶主檔
 
@@ -64,19 +64,19 @@ WU-MD-012a 僅交付物料後端；`/md/items` 的列表、編輯表單與三語
 
 | Requirement ID | Item | Description | Purpose | Format | Valid Range | Related I/O | Author | Related REQ_F |
 |---|---|---|---|---|---|---|---|---|
-| REQ_IO_A8.1.1 | Search (Input) | 代碼或名稱關鍵字。 | 縮小目前公司列表。 | Text | 任意文字 | REQ_IO_A8.1.2 | Developer | REQ_F4118.1.1 |
-| REQ_IO_A8.1.2 | Customer List (Table) | 代碼、名稱、分類、啟用及審核狀態、編輯／送審／刪除操作；代碼與名稱可排序，伺服器分頁。 | 查看客戶。 | Table | 每頁 10／20／50／100／200 | REQ_IO_A8.2.1, REQ_IO_A8.3.1, REQ_IO_A8.1.3, REQ_IO_A8.1.4 | Developer | REQ_F4118.1.1, REQ_F4118.1.4, REQ_F4118.1.5, REQ_F4118.1.6 |
-| REQ_IO_A8.1.3 | Submit (Button) | Pending／Rejected 客戶按版本送 SYS 審批；核准或駁回由 SYS 待辦頁處理。 | 控制交易使用資格。 | Button | APPROVE 權限且未核准 | REQ_IO_A8.1.2 | Developer | REQ_F4118.1.4, REQ_F4118.1.5 |
-| REQ_IO_A8.1.4 | Delete (Button) | 二次確認後按版本軟刪除。待審（Pending）也顯示，因為前端無法分辨「從未送審」與「審批中」：審批中由後端回 422 `MD.CUSTOMER.APPROVAL_PENDING` 並顯示訊息；已被單據引用顯示錯誤；資料已被刪除（404）或版本衝突時重新查詢列表（MD-B02、MD-F06）。 | 移除未使用客戶。 | Button | DELETE 權限 | REQ_IO_A8.1.2 | Developer | REQ_F4118.1.6 |
-| REQ_IO_A8.2.1 | Code (Input) | 建立時輸入並轉大寫。 | 公司內唯一識別。 | Text | 1–30 位英數、`-`、`_` | REQ_IO_A8.1.2 | Developer | REQ_F4118.1.2 |
-| REQ_IO_A8.2.2 | Name (Input) | 客戶名稱。 | 顯示客戶。 | Text | 非空白、最多 200 字 | REQ_IO_A8.1.2 | Developer | REQ_F4118.1.2 |
-| REQ_IO_A8.2.3 | Category (Dropdown) | 可空；列出本公司分類，停用分類不可新選。 | 客戶分類。 | Category ID | 本公司啟用分類或空值 | REQ_IO_A8.1.2 | Developer | REQ_F4118.1.2 |
-| REQ_IO_A8.3.1 | Code (Label) | 編輯時唯讀。 | 保持歷史識別。 | Text | 最多 30 字 | REQ_IO_A8.1.2 | Developer | REQ_F4118.1.3 |
-| REQ_IO_A8.3.2 | Name (Input) | 修改名稱。 | 顯示客戶。 | Text | 非空白、最多 200 字 | REQ_IO_A8.1.2 | Developer | REQ_F4118.1.3 |
-| REQ_IO_A8.3.3 | Active (Checkbox) | 啟用或停用客戶。 | 保留歷史並停用。 | Boolean | true／false | REQ_IO_A8.1.2 | Developer | REQ_F4118.1.3 |
-| REQ_IO_A8.2.4 | Default Payment Term (Dropdown) | 可空（「不設定」）；列出本公司付款條件，停用者不可新選，編輯時目前已選的停用值仍可保留；無 `MD.PAYMENT_TERM.VIEW` 時無選項。列表另顯示預設付款條件名稱（WU-MD-025）。 | SD 單據帶出預設付款條件。 | Payment Term ID | 本公司啟用付款條件或空值 | REQ_IO_A8.1.2 | Developer | REQ_F4118.1.8 |
-| REQ_IO_A8.2.5 | Default Settlement Method (Dropdown) | 可空；規則同上，選項需 `MD.SETTLEMENT_METHOD.VIEW`。 | SD／FI 單據帶出預設結算方式。 | Settlement Method ID | 本公司啟用結算方式或空值 | REQ_IO_A8.1.2 | Developer | REQ_F4118.1.8 |
-| REQ_IO_A8.3.4 | Default Payment Term / Settlement Method (Dropdown) | 編輯時同 REQ_IO_A8.2.4–5；選「不設定」即清除。 | 維護預設值。 | ID | 同建立 | REQ_IO_A8.1.2 | Developer | REQ_F4118.1.8 |
+| REQ_IO_A8.1.1 | Search (Input) | Input box for a code or name keyword. | Enable the user to narrow the current company's list. | Text | Any text | REQ_IO_A8.1.2 | Developer | REQ_F4118.1.1 |
+| REQ_IO_A8.1.2 | Customer List (Table) | Table listing code, name, category, active and approval status, and edit / submit / delete actions, sortable by code and name, with server-side paging. | Enable the user to view customers. | Table | 10 / 20 / 50 / 100 / 200 rows per page | REQ_IO_A8.2.1, REQ_IO_A8.3.1, REQ_IO_A8.1.3, REQ_IO_A8.1.4 | Developer | REQ_F4118.1.1, REQ_F4118.1.4, REQ_F4118.1.5, REQ_F4118.1.6 |
+| REQ_IO_A8.1.3 | Submit (Button) | Button to submit a Pending / Rejected customer by version for SYS approval; approval or rejection is handled on the SYS to-do page. | Enable the system to control whether the customer may be used in transactions. | Button | APPROVE permission and not yet approved | REQ_IO_A8.1.2 | Developer | REQ_F4118.1.4, REQ_F4118.1.5 |
+| REQ_IO_A8.1.4 | Delete (Button) | Button to soft-delete the customer by version after a second confirmation. It is also shown for Pending customers because the front end cannot tell "never submitted" from "under approval": under approval the back end returns 422 `MD.CUSTOMER.APPROVAL_PENDING` and a message is shown; a customer referenced by documents shows an error; if the record has already been deleted (404) or a version conflict occurs, the list is reloaded (MD-B02, MD-F06). | Enable the user to remove unused customers. | Button | DELETE permission | REQ_IO_A8.1.2 | Developer | REQ_F4118.1.6 |
+| REQ_IO_A8.2.1 | Code (Input) | Input box for the code, entered on create and converted to upper case. | Enable the system to identify the customer uniquely within the company. | Text | 1–30 alphanumeric characters, `-` or `_` | REQ_IO_A8.1.2 | Developer | REQ_F4118.1.2 |
+| REQ_IO_A8.2.2 | Name (Input) | Input box for the customer name. | Enable the system to display the customer. | Text | Non-blank, up to 200 characters | REQ_IO_A8.1.2 | Developer | REQ_F4118.1.2 |
+| REQ_IO_A8.2.3 | Category (Dropdown) | Optional dropdown listing the company's categories; inactive categories cannot be newly selected. | Enable the user to classify the customer. | Category ID | An active category of the company, or empty | REQ_IO_A8.1.2 | Developer | REQ_F4118.1.2 |
+| REQ_IO_A8.3.1 | Code (Label) | Read-only label for the code when editing. | Enable the system to keep the historical identity. | Text | Up to 30 characters | REQ_IO_A8.1.2 | Developer | REQ_F4118.1.3 |
+| REQ_IO_A8.3.2 | Name (Input) | Input box to change the name. | Enable the system to display the customer. | Text | Non-blank, up to 200 characters | REQ_IO_A8.1.2 | Developer | REQ_F4118.1.3 |
+| REQ_IO_A8.3.3 | Active (Checkbox) | Checkbox to activate or deactivate the customer. | Enable the user to deactivate the customer while keeping history. | Boolean | true / false | REQ_IO_A8.1.2 | Developer | REQ_F4118.1.3 |
+| REQ_IO_A8.2.4 | Default Payment Term (Dropdown) | Optional dropdown ("Not set") listing the company's payment terms; inactive terms cannot be newly selected, but a currently selected inactive value is kept when editing; there are no options without `MD.PAYMENT_TERM.VIEW`. The list also shows the default payment term name (WU-MD-025). | Enable the system to default the payment term on SD documents. | Payment Term ID | An active payment term of the company, or empty | REQ_IO_A8.1.2 | Developer | REQ_F4118.1.8 |
+| REQ_IO_A8.2.5 | Default Settlement Method (Dropdown) | Optional dropdown with the same rules as above; options require `MD.SETTLEMENT_METHOD.VIEW`. | Enable the system to default the settlement method on SD / FI documents. | Settlement Method ID | An active settlement method of the company, or empty | REQ_IO_A8.1.2 | Developer | REQ_F4118.1.8 |
+| REQ_IO_A8.3.4 | Default Payment Term / Settlement Method (Dropdown) | Dropdowns that behave as REQ_IO_A8.2.4–5 when editing; selecting "Not set" clears the value. | Enable the user to maintain default values. | ID | Same as create | REQ_IO_A8.1.2 | Developer | REQ_F4118.1.8 |
 
 WU-MD-027b1：8.1 Client View 與 8.6 Supplier View 共用 `erp-list-page`；搜尋框有三語可讀標籤，輸入時不立即改查詢，按查詢或 Enter 才套用。空列表與搜尋無結果使用不同提示；列表載入失敗時隱藏表格並顯示錯誤、追蹤碼與重試，操作錯誤不顯示列表重試。排序只接受代碼及名稱，分頁與排序保持原 API 參數及 `data-testid`。
 WU-MD-027b2：8.11 Item View 與 8.45 Unit of Measurement View 採相同共用列表契約。單位載入失敗時，8.45 換算列表和試算仍顯示；物料換算、圖片、屬性及匯入對話框保持既有入口。刪除執行中，停用鈕以三語顯示「處理中」。兩頁皆保留原 `data-testid`、三語、亮暗模式及權限動作。
@@ -91,13 +91,13 @@ WU-MD-027b2：8.11 Item View 與 8.45 Unit of Measurement View 採相同共用�
 
 | Requirement ID | Item | Description | Purpose | Format | Valid Range | Related I/O | Author | Related REQ_F |
 |---|---|---|---|---|---|---|---|---|
-| REQ_IO_A8.4.1 | Contact List (Table) | 姓名（預設標籤、備註）、職稱、手機、電話、電郵、通訊軟體帳號、狀態、編輯／刪除；預設排第一，不分頁。 | 查看客戶聯絡人。 | Table | 全部未刪除聯絡人 | REQ_IO_A8.1.2 | Developer | REQ_F4118.41.1 |
-| REQ_IO_A8.4.2 | Contact Form (Input) | 姓名必填；職稱、手機、電話、電郵、通訊軟體帳號、備註選填，去除前後空白，空白送 null；電郵須為單一合法地址。 | 新增或修改聯絡人。 | Text | 姓名／職稱 100、手機／電話 50、電郵 200、通訊帳號 100、備註 500 字 | REQ_IO_A8.4.1 | Developer | REQ_F4118.41.2, REQ_F4118.41.3 |
-| REQ_IO_A8.4.3 | Default / Active (Checkbox) | 設為預設會取消原預設；編輯時可停用；停用且勾預設時在前端提示並不送出。 | 指定單據帶出的聯絡人。 | Boolean | 預設必為啟用 | REQ_IO_A8.4.1 | Developer | REQ_F4118.41.2, REQ_F4118.41.3 |
-| REQ_IO_A8.4.4 | Delete Contact (Button) | 確認後帶版本刪除，刪除預設後客戶暫無預設。 | 移除聯絡人。 | Action | `MD.CUSTOMER.EDIT` | REQ_IO_A8.4.1 | Developer | REQ_F4118.41.4 |
-| REQ_IO_A8.4.5 | Address List (Table) | 地址（預設標籤）、郵遞區號、收件人、電話、狀態、編輯／刪除；預設排第一，不分頁。 | 查看送貨地址。 | Table | 全部未刪除地址 | REQ_IO_A8.1.2 | Developer | REQ_F4118.42.1 |
-| REQ_IO_A8.4.6 | Address Form (Input) | 地址必填；郵遞區號、收件人、電話選填；預設與啟用規則同聯絡人。 | 新增或修改地址。 | Text／Boolean | 地址 300、郵遞區號 20、收件人 100、電話 50 字 | REQ_IO_A8.4.5 | Developer | REQ_F4118.42.2, REQ_F4118.42.3 |
-| REQ_IO_A8.4.7 | Delete Address (Button) | 確認後帶版本刪除地址。 | 移除地址。 | Action | `MD.CUSTOMER.EDIT` | REQ_IO_A8.4.5 | Developer | REQ_F4118.42.4 |
+| REQ_IO_A8.4.1 | Contact List (Table) | Table listing name (with default tag and remarks), title, mobile, phone, email, messaging account, status and edit / delete actions; the default contact is listed first, without paging. | Enable the user to view customer contacts. | Table | All non-deleted contacts | REQ_IO_A8.1.2 | Developer | REQ_F4118.41.1 |
+| REQ_IO_A8.4.2 | Contact Form (Input) | Form inputs where the name is required; title, mobile, phone, email, messaging account and remarks are optional and trimmed, and blank values are sent as null; the email must be a single valid address. | Enable the user to add or edit a contact. | Text | Name / title 100, mobile / phone 50, email 200, messaging account 100, remarks 500 characters | REQ_IO_A8.4.1 | Developer | REQ_F4118.41.2, REQ_F4118.41.3 |
+| REQ_IO_A8.4.3 | Default / Active (Checkbox) | Checkboxes where setting a contact as default clears the previous default; the contact can be deactivated when editing; if it is inactive and marked as default, the front end shows a message and does not submit. | Enable the user to choose the contact filled in on documents. | Boolean | A default contact must be active | REQ_IO_A8.4.1 | Developer | REQ_F4118.41.2, REQ_F4118.41.3 |
+| REQ_IO_A8.4.4 | Delete Contact (Button) | Button to delete the contact by version after confirmation; after the default contact is deleted, the customer has no default contact. | Enable the user to remove a contact. | Action | `MD.CUSTOMER.EDIT` | REQ_IO_A8.4.1 | Developer | REQ_F4118.41.4 |
+| REQ_IO_A8.4.5 | Address List (Table) | Table listing address (with default tag), postal code, recipient, phone, status and edit / delete actions; the default address is listed first, without paging. | Enable the user to view delivery addresses. | Table | All non-deleted addresses | REQ_IO_A8.1.2 | Developer | REQ_F4118.42.1 |
+| REQ_IO_A8.4.6 | Address Form (Input) | Form inputs where the address is required and postal code, recipient and phone are optional; default and active rules are the same as for contacts. | Enable the user to add or edit an address. | Text / Boolean | Address 300, postal code 20, recipient 100, phone 50 characters | REQ_IO_A8.4.5 | Developer | REQ_F4118.42.2, REQ_F4118.42.3 |
+| REQ_IO_A8.4.7 | Delete Address (Button) | Button to delete the address by version after confirmation. | Enable the user to remove an address. | Action | `MD.CUSTOMER.EDIT` | REQ_IO_A8.4.5 | Developer | REQ_F4118.42.4 |
 
 ## WU-MD-005c 客戶匯入
 
@@ -109,10 +109,10 @@ WU-MD-027b2：8.11 Item View 與 8.45 Unit of Measurement View 採相同共用�
 
 | Requirement ID | Item | Description | Purpose | Format | Valid Range | Related I/O | Author | Related REQ_F |
 |---|---|---|---|---|---|---|---|---|
-| REQ_IO_A8.5.1 | Template (Button) | 下載 xlsx 或 CSV 表頭範本。 | 提供正確欄位。 | xlsx／UTF-8 CSV | 固定英文鍵表頭 | REQ_IO_A8.5.2 | Developer | REQ_F4118.1.7 |
-| REQ_IO_A8.5.2 | Import File (Input) | 選擇本機檔案；換檔清除舊預覽。副檔名不是 xlsx／csv 或超過 2 MB 時在前端即拒絕，顯示 `COMMON.IMPORT.UNSUPPORTED_FORMAT`／`TOO_LARGE`，不上傳（MD-F09）。 | 選擇匯入資料。 | xlsx／CSV | 最多 2 MB、1,000 資料列 | REQ_IO_A8.5.3 | Developer | REQ_F4118.1.7 |
-| REQ_IO_A8.5.3 | Preview (Button, Table) | 顯示實際列號、代碼、名稱、Create／Skip／Error 與欄位錯誤；欄位名以三語顯示（如「分類代碼: 找不到」），未知欄位原樣顯示（MD-F08）。 | 提交前驗證。 | Table | 每頁 20 列 | REQ_IO_A8.5.4 | Developer | REQ_F4118.1.7 |
-| REQ_IO_A8.5.4 | Import (Button) | 無錯誤時重新上傳同一檔案，成功後更新列表；衝突須重新預覽。 | 整批寫入。 | Action | IMPORT 權限、預覽 0 Error | REQ_IO_A8.1.2 | Developer | REQ_F4118.1.7 |
+| REQ_IO_A8.5.1 | Template (Button) | Button to download an xlsx or CSV header template. | Enable the user to obtain the correct columns. | xlsx / UTF-8 CSV | Fixed English-key headers | REQ_IO_A8.5.2 | Developer | REQ_F4118.1.7 |
+| REQ_IO_A8.5.2 | Import File (Input) | File input to choose a local file; changing the file clears the previous preview. A file that is not xlsx / csv or exceeds 2 MB is rejected in the front end with `COMMON.IMPORT.UNSUPPORTED_FORMAT` / `TOO_LARGE` and is not uploaded (MD-F09). | Enable the user to choose the data to import. | xlsx / CSV | Up to 2 MB and 1,000 data rows | REQ_IO_A8.5.3 | Developer | REQ_F4118.1.7 |
+| REQ_IO_A8.5.3 | Preview (Button, Table) | Button and table showing the actual row number, code, name, Create / Skip / Error and field errors; field names are shown in the three supported languages (e.g. "Category code: not found"), and unknown fields are shown as is (MD-F08). | Enable the user to validate the data before submission. | Table | 20 rows per page | REQ_IO_A8.5.4 | Developer | REQ_F4118.1.7 |
+| REQ_IO_A8.5.4 | Import (Button) | Button to re-upload the same file when there are no errors and refresh the list on success; a conflict requires a new preview. | Enable the user to write the whole batch. | Action | IMPORT permission and 0 Error rows in the preview | REQ_IO_A8.1.2 | Developer | REQ_F4118.1.7 |
 
 ## WU-MD-006 供應商分類
 
@@ -132,14 +132,14 @@ WU-MD-027b2：8.11 Item View 與 8.45 Unit of Measurement View 採相同共用�
 
 | Requirement ID | Item | Description | Purpose | Format | Valid Range | Related I/O | Author | Related REQ_F |
 |---|---|---|---|---|---|---|---|---|
-| REQ_IO_A8.33.1 | Search (Input) | 依代碼或名稱搜尋目前公司分類。 | 縮小列表。 | Text | 任意文字 | REQ_IO_A8.33.2 | Developer | REQ_F4118.9.1 |
-| REQ_IO_A8.33.2 | Category List (Table) | 代碼、名稱、啟用狀態，代碼及名稱可排序，伺服器分頁。 | 檢視分類。 | Table | 每頁 10／20／50／100／200 | REQ_IO_A8.34.1, REQ_IO_A8.35.1 | Developer | REQ_F4118.9.1 |
-| REQ_IO_A8.33.3 | Delete (Button) | 二次確認後按版本軟刪除；被引用時顯示錯誤。 | 移除未使用的分類。 | Button | DELETE 權限 | REQ_IO_A8.33.2 | Developer | REQ_F4118.9.4 |
-| REQ_IO_A8.34.1 | Code (Input) | 建立時填寫並轉大寫。 | 公司內唯一識別。 | Text | 1–30 位英數、`-`、`_` | REQ_IO_A8.33.2 | Developer | REQ_F4118.9.2 |
-| REQ_IO_A8.34.2 | Name (Input) | 分類名稱。 | 向用戶顯示。 | Text | 非空白，最多 200 字 | REQ_IO_A8.33.2 | Developer | REQ_F4118.9.2 |
-| REQ_IO_A8.35.1 | Code (Label) | 編輯時只讀。 | 防止歷史引用變更識別。 | Text | 最多 30 字 | REQ_IO_A8.33.2 | Developer | REQ_F4118.9.3 |
-| REQ_IO_A8.35.2 | Name (Input) | 編輯分類名稱。 | 更新顯示名稱。 | Text | 非空白，最多 200 字 | REQ_IO_A8.33.2 | Developer | REQ_F4118.9.3 |
-| REQ_IO_A8.35.3 | Active (Checkbox) | 控制是否可用於新供應商。 | 保留歷史並停用。 | Boolean | true／false | REQ_IO_A8.33.2 | Developer | REQ_F4118.9.3 |
+| REQ_IO_A8.33.1 | Search (Input) | Input box to search current-company categories by code or name. | Enable the user to narrow the list. | Text | Any text | REQ_IO_A8.33.2 | Developer | REQ_F4118.9.1 |
+| REQ_IO_A8.33.2 | Category List (Table) | Table listing code, name and active status, sortable by code and name, with server-side paging. | Enable the user to view categories. | Table | 10 / 20 / 50 / 100 / 200 rows per page | REQ_IO_A8.34.1, REQ_IO_A8.35.1 | Developer | REQ_F4118.9.1 |
+| REQ_IO_A8.33.3 | Delete (Button) | Button to soft-delete the selected category by version after a second confirmation; an error is shown when the category is referenced. | Enable the user to remove unused categories. | Button | DELETE permission | REQ_IO_A8.33.2 | Developer | REQ_F4118.9.4 |
+| REQ_IO_A8.34.1 | Code (Input) | Input box for the code, entered on create and converted to upper case. | Enable the system to identify the category uniquely within the company. | Text | 1–30 alphanumeric characters, `-` or `_` | REQ_IO_A8.33.2 | Developer | REQ_F4118.9.2 |
+| REQ_IO_A8.34.2 | Name (Input) | Input box for the category name. | Enable the system to display the category to users. | Text | Non-blank, up to 200 characters | REQ_IO_A8.33.2 | Developer | REQ_F4118.9.2 |
+| REQ_IO_A8.35.1 | Code (Label) | Read-only label for the code when editing. | Enable the system to prevent identity changes for historical references. | Text | Up to 30 characters | REQ_IO_A8.33.2 | Developer | REQ_F4118.9.3 |
+| REQ_IO_A8.35.2 | Name (Input) | Input box to edit the category name. | Enable the user to update the display name. | Text | Non-blank, up to 200 characters | REQ_IO_A8.33.2 | Developer | REQ_F4118.9.3 |
+| REQ_IO_A8.35.3 | Active (Checkbox) | Checkbox controlling whether the category can be used for new suppliers. | Enable the user to deactivate the category while keeping history. | Boolean | true / false | REQ_IO_A8.33.2 | Developer | REQ_F4118.9.3 |
 
 ## WU-MD-007 供應商主檔
 
@@ -153,19 +153,19 @@ WU-MD-027b2：8.11 Item View 與 8.45 Unit of Measurement View 採相同共用�
 
 | Requirement ID | Item | Description | Purpose | Format | Valid Range | Related I/O | Author | Related REQ_F |
 |---|---|---|---|---|---|---|---|---|
-| REQ_IO_A8.6.1 | Search (Input) | 代碼或名稱關鍵字。 | 縮小目前公司列表。 | Text | 任意文字 | REQ_IO_A8.6.2 | Developer | REQ_F4118.2.1 |
-| REQ_IO_A8.6.2 | Supplier List (Table) | 代碼、名稱、分類、啟用及審核狀態、編輯／送審／刪除操作；代碼與名稱可排序，伺服器分頁。 | 查看供應商。 | Table | 每頁 10／20／50／100／200 | REQ_IO_A8.7.1, REQ_IO_A8.8.1, REQ_IO_A8.6.3, REQ_IO_A8.6.4 | Developer | REQ_F4118.2.1, REQ_F4118.2.4, REQ_F4118.2.5, REQ_F4118.2.6 |
-| REQ_IO_A8.6.3 | Submit (Button) | Pending／Rejected 供應商按版本送 SYS 審批；核准或駁回由 SYS 待辦頁處理。 | 控制交易使用資格。 | Button | APPROVE 權限且未核准 | REQ_IO_A8.6.2 | Developer | REQ_F4118.2.4, REQ_F4118.2.5 |
-| REQ_IO_A8.6.4 | Delete (Button) | 二次確認後按版本軟刪除。待審（Pending）也顯示，審批中由後端回 422 `MD.SUPPLIER.APPROVAL_PENDING` 並顯示訊息；已被單據引用顯示錯誤；資料已被刪除（404）或版本衝突時重新查詢列表（MD-B02、MD-F06）。 | 移除未使用供應商。 | Button | DELETE 權限 | REQ_IO_A8.6.2 | Developer | REQ_F4118.2.6 |
-| REQ_IO_A8.7.1 | Code (Input) | 建立時輸入並轉大寫。 | 公司內唯一識別。 | Text | 1–30 位英數、`-`、`_` | REQ_IO_A8.6.2 | Developer | REQ_F4118.2.2 |
-| REQ_IO_A8.7.2 | Name (Input) | 供應商名稱。 | 顯示供應商。 | Text | 非空白、最多 200 字 | REQ_IO_A8.6.2 | Developer | REQ_F4118.2.2 |
-| REQ_IO_A8.7.3 | Category (Dropdown) | 可空；列出本公司供應商分類，停用分類不可新選。 | 供應商分類。 | Category ID | 本公司啟用分類或空值 | REQ_IO_A8.6.2 | Developer | REQ_F4118.2.2 |
-| REQ_IO_A8.8.1 | Code (Label) | 編輯時唯讀。 | 保持歷史識別。 | Text | 最多 30 字 | REQ_IO_A8.6.2 | Developer | REQ_F4118.2.3 |
-| REQ_IO_A8.8.2 | Name (Input) | 修改名稱。 | 顯示供應商。 | Text | 非空白、最多 200 字 | REQ_IO_A8.6.2 | Developer | REQ_F4118.2.3 |
-| REQ_IO_A8.8.3 | Active (Checkbox) | 啟用或停用供應商。 | 保留歷史並停用。 | Boolean | true／false | REQ_IO_A8.6.2 | Developer | REQ_F4118.2.3 |
-| REQ_IO_A8.7.4 | Default Payment Term (Dropdown) | 同 REQ_IO_A8.2.4，適用供應商；列表顯示預設付款條件名稱（WU-MD-025）。 | PUR 單據帶出預設付款條件。 | Payment Term ID | 本公司啟用付款條件或空值 | REQ_IO_A8.6.2 | Developer | REQ_F4118.2.8 |
-| REQ_IO_A8.7.5 | Default Settlement Method (Dropdown) | 同 REQ_IO_A8.2.5，適用供應商。 | PUR／FI 單據帶出預設結算方式。 | Settlement Method ID | 本公司啟用結算方式或空值 | REQ_IO_A8.6.2 | Developer | REQ_F4118.2.8 |
-| REQ_IO_A8.8.4 | Default Payment Term / Settlement Method (Dropdown) | 編輯時同 REQ_IO_A8.7.4–5；選「不設定」即清除。 | 維護預設值。 | ID | 同建立 | REQ_IO_A8.6.2 | Developer | REQ_F4118.2.8 |
+| REQ_IO_A8.6.1 | Search (Input) | Input box for a code or name keyword. | Enable the user to narrow the current company's list. | Text | Any text | REQ_IO_A8.6.2 | Developer | REQ_F4118.2.1 |
+| REQ_IO_A8.6.2 | Supplier List (Table) | Table listing code, name, category, active and approval status, and edit / submit / delete actions, sortable by code and name, with server-side paging. | Enable the user to view suppliers. | Table | 10 / 20 / 50 / 100 / 200 rows per page | REQ_IO_A8.7.1, REQ_IO_A8.8.1, REQ_IO_A8.6.3, REQ_IO_A8.6.4 | Developer | REQ_F4118.2.1, REQ_F4118.2.4, REQ_F4118.2.5, REQ_F4118.2.6 |
+| REQ_IO_A8.6.3 | Submit (Button) | Button to submit a Pending / Rejected supplier by version for SYS approval; approval or rejection is handled on the SYS to-do page. | Enable the system to control whether the supplier may be used in transactions. | Button | APPROVE permission and not yet approved | REQ_IO_A8.6.2 | Developer | REQ_F4118.2.4, REQ_F4118.2.5 |
+| REQ_IO_A8.6.4 | Delete (Button) | Button to soft-delete the supplier by version after a second confirmation. It is also shown for Pending suppliers; under approval the back end returns 422 `MD.SUPPLIER.APPROVAL_PENDING` and a message is shown; a supplier referenced by documents shows an error; if the record has already been deleted (404) or a version conflict occurs, the list is reloaded (MD-B02, MD-F06). | Enable the user to remove unused suppliers. | Button | DELETE permission | REQ_IO_A8.6.2 | Developer | REQ_F4118.2.6 |
+| REQ_IO_A8.7.1 | Code (Input) | Input box for the code, entered on create and converted to upper case. | Enable the system to identify the supplier uniquely within the company. | Text | 1–30 alphanumeric characters, `-` or `_` | REQ_IO_A8.6.2 | Developer | REQ_F4118.2.2 |
+| REQ_IO_A8.7.2 | Name (Input) | Input box for the supplier name. | Enable the system to display the supplier. | Text | Non-blank, up to 200 characters | REQ_IO_A8.6.2 | Developer | REQ_F4118.2.2 |
+| REQ_IO_A8.7.3 | Category (Dropdown) | Optional dropdown listing the company's supplier categories; inactive categories cannot be newly selected. | Enable the user to classify the supplier. | Category ID | An active category of the company, or empty | REQ_IO_A8.6.2 | Developer | REQ_F4118.2.2 |
+| REQ_IO_A8.8.1 | Code (Label) | Read-only label for the code when editing. | Enable the system to keep the historical identity. | Text | Up to 30 characters | REQ_IO_A8.6.2 | Developer | REQ_F4118.2.3 |
+| REQ_IO_A8.8.2 | Name (Input) | Input box to change the name. | Enable the system to display the supplier. | Text | Non-blank, up to 200 characters | REQ_IO_A8.6.2 | Developer | REQ_F4118.2.3 |
+| REQ_IO_A8.8.3 | Active (Checkbox) | Checkbox to activate or deactivate the supplier. | Enable the user to deactivate the supplier while keeping history. | Boolean | true / false | REQ_IO_A8.6.2 | Developer | REQ_F4118.2.3 |
+| REQ_IO_A8.7.4 | Default Payment Term (Dropdown) | Same as REQ_IO_A8.2.4, applied to suppliers; the list shows the default payment term name (WU-MD-025). | Enable the system to default the payment term on PUR documents. | Payment Term ID | An active payment term of the company, or empty | REQ_IO_A8.6.2 | Developer | REQ_F4118.2.8 |
+| REQ_IO_A8.7.5 | Default Settlement Method (Dropdown) | Same as REQ_IO_A8.2.5, applied to suppliers. | Enable the system to default the settlement method on PUR / FI documents. | Settlement Method ID | An active settlement method of the company, or empty | REQ_IO_A8.6.2 | Developer | REQ_F4118.2.8 |
+| REQ_IO_A8.8.4 | Default Payment Term / Settlement Method (Dropdown) | Dropdowns that behave as REQ_IO_A8.7.4–5 when editing; selecting "Not set" clears the value. | Enable the user to maintain default values. | ID | Same as create | REQ_IO_A8.6.2 | Developer | REQ_F4118.2.8 |
 
 ## WU-MD-010 計量單位與換算
 
@@ -179,19 +179,19 @@ WU-MD-027b2：8.11 Item View 與 8.45 Unit of Measurement View 採相同共用�
 
 | Requirement ID | Item | Description | Purpose | Format | Valid Range | Related I/O | Author | Related REQ_F |
 |---|---|---|---|---|---|---|---|---|
-| REQ_IO_A8.45.1 | Search (Input) | 代碼或名稱關鍵字。 | 縮小目前公司單位列表。 | Text | 任意文字 | REQ_IO_A8.45.2 | Developer | REQ_F4118.13.1 |
-| REQ_IO_A8.45.2 | Unit List (Table) | 代碼、名稱、小數位數、狀態及編輯／刪除操作；代碼與名稱可排序，伺服器分頁。 | 查看單位。 | Table | 每頁 10／20／50／100／200 | REQ_IO_A8.46.1, REQ_IO_A8.47.1 | Developer | REQ_F4118.13.1 |
-| REQ_IO_A8.45.3 | Conversion List (Table) | 來源、目標、換算規則及編輯／刪除操作。 | 查看換算。 | Table | 全部換算 | REQ_IO_A8.46.4 | Developer | REQ_F4118.13.1 |
-| REQ_IO_A8.45.4 | Calculator (Form) | 數量、來源單位、目標單位、換算按鈕與結果。 | 試算換算結果。 | Decimal | 數量最多 12 位整數及 6 位小數 | REQ_IO_A8.45.3 | Developer | REQ_F4118.13.1 |
-| REQ_IO_A8.46.1 | Code (Input) | 建立時輸入並轉大寫。 | 公司內唯一識別。 | Text | 1–30 位英數、`-`、`_` | REQ_IO_A8.45.2 | Developer | REQ_F4118.13.2 |
-| REQ_IO_A8.46.2 | Name (Input) | 單位名稱。 | 顯示單位。 | Text | 非空白、最多 200 字 | REQ_IO_A8.45.2 | Developer | REQ_F4118.13.2 |
-| REQ_IO_A8.46.3 | Decimal Places (Dropdown) | 數量小數位數。 | 換算結果捨入。 | Integer | 0–6 | REQ_IO_A8.45.2 | Developer | REQ_F4118.13.2 |
-| REQ_IO_A8.46.4 | From / To Unit (Dropdown) | 換算兩端單位；停用單位不可選，兩端不可相同。 | 定義換算。 | Unit ID | 本公司啟用單位 | REQ_IO_A8.45.3 | Developer | REQ_F4118.13.2 |
-| REQ_IO_A8.46.5 | Factor (Input) | 1 來源 = 係數 目標。 | 換算係數。 | Decimal | 大於 0，最多 9 位整數及 6 位小數 | REQ_IO_A8.45.3 | Developer | REQ_F4118.13.2 |
-| REQ_IO_A8.47.1 | Code (Label) | 編輯時唯讀。 | 保持歷史識別。 | Text | 最多 30 字 | REQ_IO_A8.45.2 | Developer | REQ_F4118.13.3 |
-| REQ_IO_A8.47.2 | Name / Decimal Places / Active | 修改名稱、小數位數、啟用狀態。 | 維護單位。 | Text／Integer／Boolean | 同建立 | REQ_IO_A8.45.2 | Developer | REQ_F4118.13.3 |
-| REQ_IO_A8.47.3 | Factor (Input) | 編輯換算時只可改係數。 | 修正換算。 | Decimal | 同建立 | REQ_IO_A8.45.3 | Developer | REQ_F4118.13.3 |
-| REQ_IO_A8.47.4 | Delete (Button) | 確認後帶版本刪除單位或換算；被引用單位顯示 IN_USE。 | 移除錯誤資料。 | Action | - | REQ_IO_A8.45.2, REQ_IO_A8.45.3 | Developer | REQ_F4118.13.4 |
+| REQ_IO_A8.45.1 | Search (Input) | Input box for a code or name keyword. | Enable the user to narrow the current company's unit list. | Text | Any text | REQ_IO_A8.45.2 | Developer | REQ_F4118.13.1 |
+| REQ_IO_A8.45.2 | Unit List (Table) | Table listing code, name, decimal places, status and edit / delete actions, sortable by code and name, with server-side paging. | Enable the user to view units. | Table | 10 / 20 / 50 / 100 / 200 rows per page | REQ_IO_A8.46.1, REQ_IO_A8.47.1 | Developer | REQ_F4118.13.1 |
+| REQ_IO_A8.45.3 | Conversion List (Table) | Table listing from unit, to unit, conversion rule and edit / delete actions. | Enable the user to view conversions. | Table | All conversions | REQ_IO_A8.46.4 | Developer | REQ_F4118.13.1 |
+| REQ_IO_A8.45.4 | Calculator (Form) | Form with quantity, from unit, to unit, a convert button and the result. | Enable the user to trial-calculate a conversion result. | Decimal | Quantity up to 12 integer digits and 6 decimal places | REQ_IO_A8.45.3 | Developer | REQ_F4118.13.1 |
+| REQ_IO_A8.46.1 | Code (Input) | Input box for the code, entered on create and converted to upper case. | Enable the system to identify the unit uniquely within the company. | Text | 1–30 alphanumeric characters, `-` or `_` | REQ_IO_A8.45.2 | Developer | REQ_F4118.13.2 |
+| REQ_IO_A8.46.2 | Name (Input) | Input box for the unit name. | Enable the system to display the unit. | Text | Non-blank, up to 200 characters | REQ_IO_A8.45.2 | Developer | REQ_F4118.13.2 |
+| REQ_IO_A8.46.3 | Decimal Places (Dropdown) | Dropdown for the number of quantity decimal places. | Enable the system to round conversion results. | Integer | 0–6 | REQ_IO_A8.45.2 | Developer | REQ_F4118.13.2 |
+| REQ_IO_A8.46.4 | From / To Unit (Dropdown) | Dropdowns for the units at both ends of the conversion; inactive units cannot be selected and the two units must differ. | Enable the user to define a conversion. | Unit ID | An active unit of the company | REQ_IO_A8.45.3 | Developer | REQ_F4118.13.2 |
+| REQ_IO_A8.46.5 | Factor (Input) | Input box for the factor: 1 from-unit = factor to-unit. | Enable the user to set the conversion factor. | Decimal | Greater than 0, up to 9 integer digits and 6 decimal places | REQ_IO_A8.45.3 | Developer | REQ_F4118.13.2 |
+| REQ_IO_A8.47.1 | Code (Label) | Read-only label for the code when editing. | Enable the system to keep the historical identity. | Text | Up to 30 characters | REQ_IO_A8.45.2 | Developer | REQ_F4118.13.3 |
+| REQ_IO_A8.47.2 | Name / Decimal Places / Active | Inputs to change the name, decimal places and active status. | Enable the user to maintain the unit. | Text / Integer / Boolean | Same as create | REQ_IO_A8.45.2 | Developer | REQ_F4118.13.3 |
+| REQ_IO_A8.47.3 | Factor (Input) | Input box where only the factor can be changed when editing a conversion. | Enable the user to correct a conversion. | Decimal | Same as create | REQ_IO_A8.45.3 | Developer | REQ_F4118.13.3 |
+| REQ_IO_A8.47.4 | Delete (Button) | Button to delete a unit or conversion by version after confirmation; a referenced unit shows IN_USE. | Enable the user to remove incorrect data. | Action | - | REQ_IO_A8.45.2, REQ_IO_A8.45.3 | Developer | REQ_F4118.13.4 |
 
 ## WU-MD-012b 物料主檔
 
@@ -206,22 +206,22 @@ WU-MD-027b2：8.11 Item View 與 8.45 Unit of Measurement View 採相同共用�
 
 | Requirement ID | Item | Description | Purpose | Format | Valid Range | Related I/O | Author | Related REQ_F |
 |---|---|---|---|---|---|---|---|---|
-| REQ_IO_A8.11.1 | Search (Input) | 搜尋代碼、名稱或規格。 | 找到目前公司物料。 | Text | 任意文字 | REQ_IO_A8.11.2 | Developer | REQ_F4118.3.1 |
-| REQ_IO_A8.11.2 | Item List (Table) | 代碼、名稱、規格、單位、品牌、分類、追蹤方式、狀態；代碼與名稱可排序，伺服器分頁；每列有「換算」開啟介面 8.77。 | 查看物料。 | Table | 每頁 10／20／50／100／200 | REQ_IO_A8.12.1, REQ_IO_A8.13.1, REQ_IO_A8.77.1 | Developer | REQ_F4118.3.1 |
-| REQ_IO_A8.11.3 | Delete (Button) | 列操作，`MD.ITEM.DELETE` 才顯示。確認對話框說明專屬換算、圖片、屬性一併刪除且代碼不可再使用；確認後按版本軟刪除，刪除中按鈕停用、不重複送出（MD-F05）。已有庫存、交易或單據時顯示 `MD.ITEM.IN_USE`，不重新查詢；資料已被刪除（404）或版本衝突時重新查詢列表（MD-F06）。 | 移除未使用物料。 | Button | DELETE 權限 | REQ_IO_A8.11.2 | Developer | REQ_F4118.3.4 |
-| REQ_IO_A8.12.1 | Code (Input) | 建立時轉大寫，公司內永久唯一。 | 識別物料。 | Text | 1–30 位英數、`-`、`_` | REQ_IO_A8.11.2 | Developer | REQ_F4118.3.2 |
-| REQ_IO_A8.12.2 | Name (Input) | 物料名稱。 | 顯示物料。 | Text | 非空白，最多 200 字 | REQ_IO_A8.11.2 | Developer | REQ_F4118.3.2 |
-| REQ_IO_A8.12.3 | Specification (Input) | 可空規格，去除前後空白。 | 區分型號。 | Text | 最多 500 字 | REQ_IO_A8.11.2 | Developer | REQ_F4118.3.2 |
-| REQ_IO_A8.12.4 | Base Unit (Dropdown) | 必選本公司啟用單位。 | 設定基本計量單位。 | Unit ID | `MD.UOM.VIEW` 可見的啟用單位 | REQ_IO_A8.11.2 | Developer | REQ_F4118.3.2 |
-| REQ_IO_A8.12.5 | Brand (Dropdown) | 可空品牌。 | 分類品牌。 | Brand ID | `MD.ITEM_BRAND.VIEW` 可見的啟用品牌 | REQ_IO_A8.11.2 | Developer | REQ_F4118.3.2 |
-| REQ_IO_A8.12.6 | Category (Dropdown) | 可空的階層分類，按樹縮排。 | 分類物料。 | Category ID | `MD.ITEM_CATEGORY.VIEW` 可見的啟用分類 | REQ_IO_A8.11.2 | Developer | REQ_F4118.3.2 |
-| REQ_IO_A8.13.1 | Code (Label) | 編輯時不可修改。 | 保留既有識別。 | Text | 最多 30 字 | REQ_IO_A8.11.2 | Developer | REQ_F4118.3.3 |
-| REQ_IO_A8.13.2 | Name / Specification / References (Form) | 編輯名稱、規格、單位、品牌、分類；原參照已停用仍可保留；有專屬換算時改基本單位顯示 BASE_UOM_LOCKED。 | 維護物料。 | Text／IDs | 同建立；帶 version | REQ_IO_A8.11.2 | Developer | REQ_F4118.3.3 |
-| REQ_IO_A8.13.3 | Active (Checkbox) | 啟用或停用物料。 | 控制可用狀態。 | Boolean | true／false | REQ_IO_A8.11.2 | Developer | REQ_F4118.3.3 |
-| REQ_IO_A8.12.7 | Tracking Mode (Dropdown) | 建立與編輯共用：只按數量／批號／序號，建立預設只按數量；下方提示已有庫存或單據使用後不可修改，改變被拒時顯示 `MD.ITEM.TRACKING_MODE_LOCKED` 並保留對話框。列表新增「追蹤方式」欄（WU-INV-008a）。 | 決定 INV 入出庫是否須輸入批號或序號。 | Code | `None`／`Lot`／`Serial` | REQ_IO_A8.11.2 | Developer | REQ_F4118.3.7 |
-| REQ_IO_A8.14.1 | Template (Button) | 下載 xlsx／CSV 英文鍵範本。 | 提供正確欄位。 | File | xlsx／UTF-8 CSV | REQ_IO_A8.14.2 | Developer | REQ_F4118.3.6 |
-| REQ_IO_A8.14.2 | Import File (Input) | 選擇檔案後預覽並顯示實際列號、建立／略過／錯誤及欄位錯誤。 | 提交前核對物料。 | File／Table | 2 MB、1,000 列 | REQ_IO_A8.14.3 | Developer | REQ_F4118.3.6 |
-| REQ_IO_A8.14.3 | Import (Button) | 沒有錯誤列才能提交；若提交時狀態變化，提示重新預覽。 | 冪等建立物料主檔。 | Action | `MD.ITEM.IMPORT` | REQ_IO_A8.11.2 | Developer | REQ_F4118.3.6 |
+| REQ_IO_A8.11.1 | Search (Input) | Input box to search by code, name or specification. | Enable the user to find items of the current company. | Text | Any text | REQ_IO_A8.11.2 | Developer | REQ_F4118.3.1 |
+| REQ_IO_A8.11.2 | Item List (Table) | Table listing code, name, specification, unit, brand, category, tracking mode and status, sortable by code and name, with server-side paging; each row has a "Conversions" action that opens interface 8.77. | Enable the user to view items. | Table | 10 / 20 / 50 / 100 / 200 rows per page | REQ_IO_A8.12.1, REQ_IO_A8.13.1, REQ_IO_A8.77.1 | Developer | REQ_F4118.3.1 |
+| REQ_IO_A8.11.3 | Delete (Button) | Row action shown only with `MD.ITEM.DELETE`. The confirmation dialog states that the item's own conversions, images and attributes are deleted as well and the code cannot be reused; after confirmation the item is soft-deleted by version, and the button is disabled while deleting to prevent duplicate submission (MD-F05). If the item has stock, transactions or documents, `MD.ITEM.IN_USE` is shown without reloading; if the record has already been deleted (404) or a version conflict occurs, the list is reloaded (MD-F06). | Enable the user to remove unused items. | Button | DELETE permission | REQ_IO_A8.11.2 | Developer | REQ_F4118.3.4 |
+| REQ_IO_A8.12.1 | Code (Input) | Input box for the code, converted to upper case on create and permanently unique within the company. | Enable the system to identify the item. | Text | 1–30 alphanumeric characters, `-` or `_` | REQ_IO_A8.11.2 | Developer | REQ_F4118.3.2 |
+| REQ_IO_A8.12.2 | Name (Input) | Input box for the item name. | Enable the system to display the item. | Text | Non-blank, up to 200 characters | REQ_IO_A8.11.2 | Developer | REQ_F4118.3.2 |
+| REQ_IO_A8.12.3 | Specification (Input) | Optional input box for the specification, trimmed of leading and trailing spaces. | Enable the user to distinguish models. | Text | Up to 500 characters | REQ_IO_A8.11.2 | Developer | REQ_F4118.3.2 |
+| REQ_IO_A8.12.4 | Base Unit (Dropdown) | Required dropdown of the company's active units. | Enable the user to set the base unit of measure. | Unit ID | Active units visible with `MD.UOM.VIEW` | REQ_IO_A8.11.2 | Developer | REQ_F4118.3.2 |
+| REQ_IO_A8.12.5 | Brand (Dropdown) | Optional dropdown for the brand. | Enable the user to classify the item by brand. | Brand ID | Active brands visible with `MD.ITEM_BRAND.VIEW` | REQ_IO_A8.11.2 | Developer | REQ_F4118.3.2 |
+| REQ_IO_A8.12.6 | Category (Dropdown) | Optional dropdown of hierarchical categories, indented by tree level. | Enable the user to classify the item. | Category ID | Active categories visible with `MD.ITEM_CATEGORY.VIEW` | REQ_IO_A8.11.2 | Developer | REQ_F4118.3.2 |
+| REQ_IO_A8.13.1 | Code (Label) | Label for the code, which cannot be changed when editing. | Enable the system to keep the existing identity. | Text | Up to 30 characters | REQ_IO_A8.11.2 | Developer | REQ_F4118.3.3 |
+| REQ_IO_A8.13.2 | Name / Specification / References (Form) | Form to edit the name, specification, unit, brand and category; existing references that are now inactive can be kept; changing the base unit while item-specific conversions exist shows BASE_UOM_LOCKED. | Enable the user to maintain the item. | Text / IDs | Same as create; sent with version | REQ_IO_A8.11.2 | Developer | REQ_F4118.3.3 |
+| REQ_IO_A8.13.3 | Active (Checkbox) | Checkbox to activate or deactivate the item. | Enable the user to control the item's availability. | Boolean | true / false | REQ_IO_A8.11.2 | Developer | REQ_F4118.3.3 |
+| REQ_IO_A8.12.7 | Tracking Mode (Dropdown) | Dropdown shared by create and edit: quantity only / lot / serial, defaulting to quantity only on create; a hint below states that it cannot be changed once stock or documents use the item, and a rejected change shows `MD.ITEM.TRACKING_MODE_LOCKED` and keeps the dialog open. The list adds a "Tracking Mode" column (WU-INV-008a). | Enable the system to decide whether INV receipts and issues require a lot or serial number. | Code | `None` / `Lot` / `Serial` | REQ_IO_A8.11.2 | Developer | REQ_F4118.3.7 |
+| REQ_IO_A8.14.1 | Template (Button) | Button to download an xlsx / CSV template with English keys. | Enable the user to obtain the correct columns. | File | xlsx / UTF-8 CSV | REQ_IO_A8.14.2 | Developer | REQ_F4118.3.6 |
+| REQ_IO_A8.14.2 | Import File (Input) | File input that previews the chosen file, showing the actual row number, create / skip / error and field errors. | Enable the user to check items before submission. | File / Table | 2 MB, 1,000 rows | REQ_IO_A8.14.3 | Developer | REQ_F4118.3.6 |
+| REQ_IO_A8.14.3 | Import (Button) | Button that submits only when there are no error rows; if the state has changed at submission, the user is prompted to preview again. | Enable the system to create item master data idempotently. | Action | `MD.ITEM.IMPORT` | REQ_IO_A8.11.2 | Developer | REQ_F4118.3.6 |
 
 ## WU-MD-012c 物料專屬換算
 
@@ -233,11 +233,11 @@ WU-MD-027b2：8.11 Item View 與 8.45 Unit of Measurement View 採相同共用�
 
 | Requirement ID | Item | Description | Purpose | Format | Valid Range | Related I/O | Author | Related REQ_F |
 |---|---|---|---|---|---|---|---|---|
-| REQ_IO_A8.77.1 | Conversion List (Table) | 單位、換算規則（1 單位 = 係數 基本單位）、編輯／刪除操作。 | 查看物料專屬換算。 | Table | 該物料全部換算 | REQ_IO_A8.11.2 | Developer | REQ_F4118.3.5 |
-| REQ_IO_A8.77.2 | Unit (Dropdown) | 換算單位；排除基本單位，停用單位不可新選，編輯時唯讀。 | 選擇包裝等單位。 | Unit ID | 本公司啟用單位 | REQ_IO_A8.77.1 | Developer | REQ_F4118.3.5 |
-| REQ_IO_A8.77.3 | Factor (Input) | 1 單位 = 係數 基本單位。 | 設定物料換算係數。 | Decimal | 大於 0，最多 9 位整數及 6 位小數 | REQ_IO_A8.77.1 | Developer | REQ_F4118.3.5 |
-| REQ_IO_A8.77.4 | Delete (Button) | 確認後帶版本刪除換算。 | 移除換算，以便修改基本單位。 | Action | `MD.ITEM.EDIT` | REQ_IO_A8.77.1 | Developer | REQ_F4118.3.5 |
-| REQ_IO_A8.77.5 | Calculator (Form) | 數量、來源與目標單位、換算按鈕及結果。 | 按物料試算數量。 | Decimal | 數量最多 12 位整數及 6 位小數 | REQ_IO_A8.77.1 | Developer | REQ_F4118.3.5 |
+| REQ_IO_A8.77.1 | Conversion List (Table) | Table listing unit, conversion rule (1 unit = factor base unit) and edit / delete actions. | Enable the user to view item-specific conversions. | Table | All conversions of the item | REQ_IO_A8.11.2 | Developer | REQ_F4118.3.5 |
+| REQ_IO_A8.77.2 | Unit (Dropdown) | Dropdown for the conversion unit; the base unit is excluded, inactive units cannot be newly selected, and it is read-only when editing. | Enable the user to choose a unit such as a package unit. | Unit ID | An active unit of the company | REQ_IO_A8.77.1 | Developer | REQ_F4118.3.5 |
+| REQ_IO_A8.77.3 | Factor (Input) | Input box for the factor: 1 unit = factor base unit. | Enable the user to set the item conversion factor. | Decimal | Greater than 0, up to 9 integer digits and 6 decimal places | REQ_IO_A8.77.1 | Developer | REQ_F4118.3.5 |
+| REQ_IO_A8.77.4 | Delete (Button) | Button to delete the conversion by version after confirmation. | Enable the user to remove a conversion so that the base unit can be changed. | Action | `MD.ITEM.EDIT` | REQ_IO_A8.77.1 | Developer | REQ_F4118.3.5 |
+| REQ_IO_A8.77.5 | Calculator (Form) | Form with quantity, from and to units, a convert button and the result. | Enable the user to trial-calculate quantities for the item. | Decimal | Quantity up to 12 integer digits and 6 decimal places | REQ_IO_A8.77.1 | Developer | REQ_F4118.3.5 |
 
 ## WU-MD-011 物料分類與品牌
 
@@ -254,22 +254,22 @@ WU-MD-027b2：8.11 Item View 與 8.45 Unit of Measurement View 採相同共用�
 
 | Requirement ID | Item | Description | Purpose | Format | Valid Range | Related I/O | Author | Related REQ_F |
 |---|---|---|---|---|---|---|---|---|
-| REQ_IO_A8.36.1 | Search (Input) | 依代碼或名稱過濾分類樹，保留命中節點的上層。 | 找到分類。 | Text | 任意文字 | REQ_IO_A8.36.2 | Developer | REQ_F4118.10.1 |
-| REQ_IO_A8.36.2 | Category Tree (Table) | 代碼（按層級縮排）、名稱、狀態及新增子分類／編輯／刪除操作。 | 檢視分類階層。 | Table | 全部未刪除分類，最多 5 層 | REQ_IO_A8.37.1, REQ_IO_A8.38.1 | Developer | REQ_F4118.10.1 |
-| REQ_IO_A8.36.3 | Delete (Button) | 二次確認後按版本軟刪除；有子分類時顯示錯誤。 | 移除未使用的分類。 | Button | DELETE 權限 | REQ_IO_A8.36.2 | Developer | REQ_F4118.10.4 |
-| REQ_IO_A8.37.1 | Code (Input) | 建立時填寫並轉大寫。 | 公司內唯一識別。 | Text | 1–30 位英數、`-`、`_` | REQ_IO_A8.36.2 | Developer | REQ_F4118.10.2 |
-| REQ_IO_A8.37.2 | Name (Input) | 分類名稱。 | 向用戶顯示。 | Text | 非空白，最多 200 字 | REQ_IO_A8.36.2 | Developer | REQ_F4118.10.2 |
-| REQ_IO_A8.37.3 | Parent (Dropdown) | 上層分類，可不選（最上層）；選項按層級縮排。 | 決定分類位置。 | Category ID | 本公司啟用分類，新節點不超過第 5 層 | REQ_IO_A8.36.2 | Developer | REQ_F4118.10.2 |
-| REQ_IO_A8.38.1 | Code (Label) | 編輯時只讀。 | 防止歷史引用變更識別。 | Text | 最多 30 字 | REQ_IO_A8.36.2 | Developer | REQ_F4118.10.3 |
-| REQ_IO_A8.38.2 | Name / Active | 修改名稱與啟用狀態。 | 維護分類。 | Text／Boolean | 同建立 | REQ_IO_A8.36.2 | Developer | REQ_F4118.10.3 |
-| REQ_IO_A8.38.3 | Parent (Dropdown) | 搬移整棵子樹；排除自己與子孫。 | 調整階層。 | Category ID | 啟用分類或目前上層，搬移後不超過 5 層 | REQ_IO_A8.36.2 | Developer | REQ_F4118.10.3 |
-| REQ_IO_A8.39.1 | Search (Input) | 依代碼或名稱搜尋目前公司品牌。 | 縮小列表。 | Text | 任意文字 | REQ_IO_A8.39.2 | Developer | REQ_F4118.11.1 |
-| REQ_IO_A8.39.2 | Brand List (Table) | 代碼、名稱、啟用狀態，代碼及名稱可排序，伺服器分頁。 | 檢視品牌。 | Table | 每頁 10／20／50／100／200 | REQ_IO_A8.40.1, REQ_IO_A8.41.1 | Developer | REQ_F4118.11.1 |
-| REQ_IO_A8.39.3 | Delete (Button) | 二次確認後按版本軟刪除。 | 移除未使用的品牌。 | Button | DELETE 權限 | REQ_IO_A8.39.2 | Developer | REQ_F4118.11.4 |
-| REQ_IO_A8.40.1 | Code (Input) | 建立時填寫並轉大寫。 | 公司內唯一識別。 | Text | 1–30 位英數、`-`、`_` | REQ_IO_A8.39.2 | Developer | REQ_F4118.11.2 |
-| REQ_IO_A8.40.2 | Name (Input) | 品牌名稱。 | 向用戶顯示。 | Text | 非空白，最多 200 字 | REQ_IO_A8.39.2 | Developer | REQ_F4118.11.2 |
-| REQ_IO_A8.41.1 | Code (Label) | 編輯時只讀。 | 防止歷史引用變更識別。 | Text | 最多 30 字 | REQ_IO_A8.39.2 | Developer | REQ_F4118.11.3 |
-| REQ_IO_A8.41.2 | Name / Active | 修改名稱與啟用狀態。 | 維護品牌。 | Text／Boolean | 同建立 | REQ_IO_A8.39.2 | Developer | REQ_F4118.11.3 |
+| REQ_IO_A8.36.1 | Search (Input) | Input box to filter the category tree by code or name, keeping the ancestors of matching nodes. | Enable the user to find a category. | Text | Any text | REQ_IO_A8.36.2 | Developer | REQ_F4118.10.1 |
+| REQ_IO_A8.36.2 | Category Tree (Table) | Table listing code (indented by level), name, status and add child / edit / delete actions. | Enable the user to view the category hierarchy. | Table | All non-deleted categories, up to 5 levels | REQ_IO_A8.37.1, REQ_IO_A8.38.1 | Developer | REQ_F4118.10.1 |
+| REQ_IO_A8.36.3 | Delete (Button) | Button to soft-delete the selected category by version after a second confirmation; an error is shown when it has child categories. | Enable the user to remove unused categories. | Button | DELETE permission | REQ_IO_A8.36.2 | Developer | REQ_F4118.10.4 |
+| REQ_IO_A8.37.1 | Code (Input) | Input box for the code, entered on create and converted to upper case. | Enable the system to identify the category uniquely within the company. | Text | 1–30 alphanumeric characters, `-` or `_` | REQ_IO_A8.36.2 | Developer | REQ_F4118.10.2 |
+| REQ_IO_A8.37.2 | Name (Input) | Input box for the category name. | Enable the system to display the category to users. | Text | Non-blank, up to 200 characters | REQ_IO_A8.36.2 | Developer | REQ_F4118.10.2 |
+| REQ_IO_A8.37.3 | Parent (Dropdown) | Optional dropdown for the parent category (none means top level); options are indented by level. | Enable the user to set the category's position. | Category ID | An active category of the company; a new node may not exceed level 5 | REQ_IO_A8.36.2 | Developer | REQ_F4118.10.2 |
+| REQ_IO_A8.38.1 | Code (Label) | Read-only label for the code when editing. | Enable the system to prevent identity changes for historical references. | Text | Up to 30 characters | REQ_IO_A8.36.2 | Developer | REQ_F4118.10.3 |
+| REQ_IO_A8.38.2 | Name / Active | Inputs to change the name and active status. | Enable the user to maintain the category. | Text / Boolean | Same as create | REQ_IO_A8.36.2 | Developer | REQ_F4118.10.3 |
+| REQ_IO_A8.38.3 | Parent (Dropdown) | Dropdown that moves the whole subtree; the category itself and its descendants are excluded. | Enable the user to adjust the hierarchy. | Category ID | An active category or the current parent; no more than 5 levels after the move | REQ_IO_A8.36.2 | Developer | REQ_F4118.10.3 |
+| REQ_IO_A8.39.1 | Search (Input) | Input box to search current-company brands by code or name. | Enable the user to narrow the list. | Text | Any text | REQ_IO_A8.39.2 | Developer | REQ_F4118.11.1 |
+| REQ_IO_A8.39.2 | Brand List (Table) | Table listing code, name and active status, sortable by code and name, with server-side paging. | Enable the user to view brands. | Table | 10 / 20 / 50 / 100 / 200 rows per page | REQ_IO_A8.40.1, REQ_IO_A8.41.1 | Developer | REQ_F4118.11.1 |
+| REQ_IO_A8.39.3 | Delete (Button) | Button to soft-delete the selected brand by version after a second confirmation. | Enable the user to remove unused brands. | Button | DELETE permission | REQ_IO_A8.39.2 | Developer | REQ_F4118.11.4 |
+| REQ_IO_A8.40.1 | Code (Input) | Input box for the code, entered on create and converted to upper case. | Enable the system to identify the brand uniquely within the company. | Text | 1–30 alphanumeric characters, `-` or `_` | REQ_IO_A8.39.2 | Developer | REQ_F4118.11.2 |
+| REQ_IO_A8.40.2 | Name (Input) | Input box for the brand name. | Enable the system to display the brand to users. | Text | Non-blank, up to 200 characters | REQ_IO_A8.39.2 | Developer | REQ_F4118.11.2 |
+| REQ_IO_A8.41.1 | Code (Label) | Read-only label for the code when editing. | Enable the system to prevent identity changes for historical references. | Text | Up to 30 characters | REQ_IO_A8.39.2 | Developer | REQ_F4118.11.3 |
+| REQ_IO_A8.41.2 | Name / Active | Inputs to change the name and active status. | Enable the user to maintain the brand. | Text / Boolean | Same as create | REQ_IO_A8.39.2 | Developer | REQ_F4118.11.3 |
 
 ## WU-MD-015 倉庫與儲位
 
@@ -284,18 +284,18 @@ WU-MD-027b2：8.11 Item View 與 8.45 Unit of Measurement View 採相同共用�
 
 | Requirement ID | Item | Description | Purpose | Format | Valid Range | Related I/O | Author | Related REQ_F |
 |---|---|---|---|---|---|---|---|---|
-| REQ_IO_A8.17.1 | Search (Input) | 搜尋代碼、名稱或地址。 | 找到目前公司倉庫。 | Text | 任意文字 | REQ_IO_A8.17.2 | Developer | REQ_F4118.4.1 |
-| REQ_IO_A8.17.2 | Warehouse List (Table) | 代碼、名稱、地址、聯絡人、電話、狀態；代碼與名稱可排序，伺服器分頁；每列有儲位／編輯／刪除。 | 查看倉庫。 | Table | 每頁 10／20／50／100／200 | REQ_IO_A8.18.1, REQ_IO_A8.19.1, REQ_IO_A8.78.1 | Developer | REQ_F4118.4.1 |
-| REQ_IO_A8.17.3 | Delete (Button) | 二次確認後帶版本軟刪除；仍有儲位時顯示錯誤。 | 移除未使用的倉庫。 | Button | DELETE 權限 | REQ_IO_A8.17.2 | Developer | REQ_F4118.4.4 |
-| REQ_IO_A8.18.1 | Code (Input) | 建立時轉大寫，公司內永久唯一。 | 識別倉庫。 | Text | 1–30 位英數、`-`、`_` | REQ_IO_A8.17.2 | Developer | REQ_F4118.4.2 |
-| REQ_IO_A8.18.2 | Name (Input) | 倉庫名稱。 | 顯示倉庫。 | Text | 非空白，最多 200 字 | REQ_IO_A8.17.2 | Developer | REQ_F4118.4.2 |
-| REQ_IO_A8.18.3 | Address / Contact / Phone (Input) | 可空，去除前後空白，空白送 null。 | 聯絡與收貨資訊。 | Text | 最多 300／100／50 字 | REQ_IO_A8.17.2 | Developer | REQ_F4118.4.2 |
-| REQ_IO_A8.19.1 | Code (Label) | 編輯時不可修改。 | 保留既有識別。 | Text | 最多 30 字 | REQ_IO_A8.17.2 | Developer | REQ_F4118.4.3 |
-| REQ_IO_A8.19.2 | Name / Details / Active (Form) | 修改名稱、地址、聯絡人、電話與啟用狀態；帶 version。 | 維護倉庫。 | Text／Boolean | 同建立 | REQ_IO_A8.17.2 | Developer | REQ_F4118.4.3 |
-| REQ_IO_A8.78.1 | Location List (Table) | 代碼、名稱、狀態、編輯／刪除；搜尋代碼或名稱，伺服器分頁。 | 查看倉庫儲位。 | Table | 每頁 10 | REQ_IO_A8.17.2 | Developer | REQ_F4118.4.5 |
-| REQ_IO_A8.78.2 | Code (Input) | 新增時轉大寫，同一倉庫內永久唯一；編輯時唯讀。 | 識別儲位（可含區／排／層）。 | Text | 1–30 位英數、`-`、`_` | REQ_IO_A8.78.1 | Developer | REQ_F4118.4.5 |
-| REQ_IO_A8.78.3 | Name / Active (Input) | 儲位名稱；編輯時可改啟用狀態。 | 維護儲位。 | Text／Boolean | 非空白，最多 200 字 | REQ_IO_A8.78.1 | Developer | REQ_F4118.4.5 |
-| REQ_IO_A8.78.4 | Delete (Button) | 確認後帶版本刪除儲位，代碼仍保留。 | 移除儲位，以便刪除倉庫。 | Action | `MD.WAREHOUSE.EDIT` | REQ_IO_A8.78.1 | Developer | REQ_F4118.4.5 |
+| REQ_IO_A8.17.1 | Search (Input) | Input box to search by code, name or address. | Enable the user to find warehouses of the current company. | Text | Any text | REQ_IO_A8.17.2 | Developer | REQ_F4118.4.1 |
+| REQ_IO_A8.17.2 | Warehouse List (Table) | Table listing code, name, address, contact, phone and status, sortable by code and name, with server-side paging; each row has locations / edit / delete actions. | Enable the user to view warehouses. | Table | 10 / 20 / 50 / 100 / 200 rows per page | REQ_IO_A8.18.1, REQ_IO_A8.19.1, REQ_IO_A8.78.1 | Developer | REQ_F4118.4.1 |
+| REQ_IO_A8.17.3 | Delete (Button) | Button to soft-delete the warehouse by version after a second confirmation; an error is shown while it still has locations. | Enable the user to remove unused warehouses. | Button | DELETE permission | REQ_IO_A8.17.2 | Developer | REQ_F4118.4.4 |
+| REQ_IO_A8.18.1 | Code (Input) | Input box for the code, converted to upper case on create and permanently unique within the company. | Enable the system to identify the warehouse. | Text | 1–30 alphanumeric characters, `-` or `_` | REQ_IO_A8.17.2 | Developer | REQ_F4118.4.2 |
+| REQ_IO_A8.18.2 | Name (Input) | Input box for the warehouse name. | Enable the system to display the warehouse. | Text | Non-blank, up to 200 characters | REQ_IO_A8.17.2 | Developer | REQ_F4118.4.2 |
+| REQ_IO_A8.18.3 | Address / Contact / Phone (Input) | Optional input boxes, trimmed of leading and trailing spaces; blank values are sent as null. | Enable the user to record contact and receiving information. | Text | Up to 300 / 100 / 50 characters | REQ_IO_A8.17.2 | Developer | REQ_F4118.4.2 |
+| REQ_IO_A8.19.1 | Code (Label) | Label for the code, which cannot be changed when editing. | Enable the system to keep the existing identity. | Text | Up to 30 characters | REQ_IO_A8.17.2 | Developer | REQ_F4118.4.3 |
+| REQ_IO_A8.19.2 | Name / Details / Active (Form) | Form to change the name, address, contact, phone and active status; sent with version. | Enable the user to maintain the warehouse. | Text / Boolean | Same as create | REQ_IO_A8.17.2 | Developer | REQ_F4118.4.3 |
+| REQ_IO_A8.78.1 | Location List (Table) | Table listing code, name, status and edit / delete actions, searchable by code or name, with server-side paging. | Enable the user to view warehouse locations. | Table | 10 rows per page | REQ_IO_A8.17.2 | Developer | REQ_F4118.4.5 |
+| REQ_IO_A8.78.2 | Code (Input) | Input box for the code, converted to upper case when adding and permanently unique within the same warehouse; read-only when editing. | Enable the system to identify the location (which may encode zone / row / level). | Text | 1–30 alphanumeric characters, `-` or `_` | REQ_IO_A8.78.1 | Developer | REQ_F4118.4.5 |
+| REQ_IO_A8.78.3 | Name / Active (Input) | Input box for the location name; the active status can be changed when editing. | Enable the user to maintain the location. | Text / Boolean | Non-blank, up to 200 characters | REQ_IO_A8.78.1 | Developer | REQ_F4118.4.5 |
+| REQ_IO_A8.78.4 | Delete (Button) | Button to delete the location by version after confirmation; its code remains reserved. | Enable the user to remove a location so that the warehouse can be deleted. | Action | `MD.WAREHOUSE.EDIT` | REQ_IO_A8.78.1 | Developer | REQ_F4118.4.5 |
 
 ## WU-MD-016 幣別與匯率
 
@@ -310,20 +310,20 @@ WU-MD-027b2：8.11 Item View 與 8.45 Unit of Measurement View 採相同共用�
 
 | Requirement ID | Item | Description | Purpose | Format | Valid Range | Related I/O | Author | Related REQ_F |
 |---|---|---|---|---|---|---|---|---|
-| REQ_IO_A8.79.1 | Search (Input) | 搜尋代碼或名稱。 | 找到目前公司幣別。 | Text | 任意文字 | REQ_IO_A8.79.2 | Developer | REQ_F4118.35.1 |
-| REQ_IO_A8.79.2 | Currency List (Table) | 代碼（本位幣加標籤）、名稱、符號、金額小數位、狀態；代碼與名稱可排序，伺服器分頁；外幣列有匯率／編輯／刪除，本位幣列只有編輯。 | 查看幣別與本位幣。 | Table | 每頁 10／20／50／100／200 | REQ_IO_A8.80.1, REQ_IO_A8.81.1, REQ_IO_A8.82.1 | Developer | REQ_F4118.35.1 |
-| REQ_IO_A8.79.3 | Delete (Button) | 二次確認後帶版本軟刪除；有匯率時顯示錯誤。 | 移除未使用的外幣。 | Button | DELETE 權限，本位幣不顯示 | REQ_IO_A8.79.2 | Developer | REQ_F4118.35.4 |
-| REQ_IO_A8.80.1 | Code (Input) | ISO 4217 代碼，送出時轉大寫，公司內永久唯一。 | 識別幣別。 | Text | 3 個英文字母 | REQ_IO_A8.79.2 | Developer | REQ_F4118.35.2 |
-| REQ_IO_A8.80.2 | Name / Symbol (Input) | 名稱必填；符號可空，空白送 null。 | 顯示幣別。 | Text | 名稱非空白最多 200 字；符號最多 10 字 | REQ_IO_A8.79.2 | Developer | REQ_F4118.35.2 |
-| REQ_IO_A8.80.3 | Amount Decimals (Input) | 金額小數位，供 `Money.Round` 按幣別捨入。 | 設定金額精度。 | Number | 0–4 的整數，預設 2 | REQ_IO_A8.79.2 | Developer | REQ_F4118.35.2 |
-| REQ_IO_A8.80.4 | Base Currency (Checkbox) | 設為本位幣；會取代原本位幣。 | 設定公司本位幣。 | Boolean | 已有匯率時後端回 BASE_LOCKED | REQ_IO_A8.79.2 | Developer | REQ_F4118.35.2 |
-| REQ_IO_A8.81.1 | Code (Label) | 編輯時不可修改。 | 保留既有識別。 | Text | 3 字 | REQ_IO_A8.79.2 | Developer | REQ_F4118.35.3 |
-| REQ_IO_A8.81.2 | Name / Symbol / Decimals / Base / Active (Form) | 修改名稱、符號、小數位、本位幣與啟用狀態；帶 version。本位幣的勾選鎖定並提示「把另一個幣別設為本位幣」。 | 維護幣別與更換本位幣。 | Text／Number／Boolean | 同建立 | REQ_IO_A8.79.2 | Developer | REQ_F4118.35.3 |
-| REQ_IO_A8.82.1 | Rate List (Table) | 生效日、到期日（空白顯示持續有效）、匯率、編輯／刪除；按生效日新到舊，伺服器分頁。 | 查看外幣匯率。 | Table | 每頁 10 | REQ_IO_A8.79.2 | Developer | REQ_F4118.36.1 |
-| REQ_IO_A8.82.2 | Effective On (Date Picker) | 只列出該日適用的匯率；「顯示全部」清除。 | 查單據日的匯率。 | Date | yyyy-MM-dd | REQ_IO_A8.82.1 | Developer | REQ_F4118.36.1 |
-| REQ_IO_A8.82.3 | From / To (Date Picker) | 生效日必填；到期日可空（持續有效），不可早於生效日。 | 設定匯率期間。 | Date | 期間含首尾，不可與同幣別重疊 | REQ_IO_A8.82.1 | Developer | REQ_F4118.36.2, REQ_F4118.36.3 |
-| REQ_IO_A8.82.4 | Rate (Input) | 1 外幣 = 匯率 × 本位幣。 | 設定記帳匯率。 | Decimal | 大於 0，最多 6 位整數及 8 位小數 | REQ_IO_A8.82.1 | Developer | REQ_F4118.36.2, REQ_F4118.36.3 |
-| REQ_IO_A8.82.5 | Delete (Button) | 確認後帶版本刪除匯率。 | 移除錯誤匯率，期間可重設。 | Action | `MD.CURRENCY.EDIT` | REQ_IO_A8.82.1 | Developer | REQ_F4118.36.4 |
+| REQ_IO_A8.79.1 | Search (Input) | Input box to search by code or name. | Enable the user to find currencies of the current company. | Text | Any text | REQ_IO_A8.79.2 | Developer | REQ_F4118.35.1 |
+| REQ_IO_A8.79.2 | Currency List (Table) | Table listing code (the base currency is tagged), name, symbol, amount decimal places and status, sortable by code and name, with server-side paging; foreign currency rows have rates / edit / delete actions, and the base currency row has edit only. | Enable the user to view currencies and the base currency. | Table | 10 / 20 / 50 / 100 / 200 rows per page | REQ_IO_A8.80.1, REQ_IO_A8.81.1, REQ_IO_A8.82.1 | Developer | REQ_F4118.35.1 |
+| REQ_IO_A8.79.3 | Delete (Button) | Button to soft-delete the currency by version after a second confirmation; an error is shown when rates exist. | Enable the user to remove unused foreign currencies. | Button | DELETE permission; not shown for the base currency | REQ_IO_A8.79.2 | Developer | REQ_F4118.35.4 |
+| REQ_IO_A8.80.1 | Code (Input) | Input box for the ISO 4217 code, converted to upper case on submit and permanently unique within the company. | Enable the system to identify the currency. | Text | 3 letters | REQ_IO_A8.79.2 | Developer | REQ_F4118.35.2 |
+| REQ_IO_A8.80.2 | Name / Symbol (Input) | Input boxes where the name is required and the symbol is optional; a blank symbol is sent as null. | Enable the system to display the currency. | Text | Name non-blank, up to 200 characters; symbol up to 10 characters | REQ_IO_A8.79.2 | Developer | REQ_F4118.35.2 |
+| REQ_IO_A8.80.3 | Amount Decimals (Input) | Input box for the amount decimal places, used by `Money.Round` to round by currency. | Enable the user to set the amount precision. | Number | Integer 0–4, default 2 | REQ_IO_A8.79.2 | Developer | REQ_F4118.35.2 |
+| REQ_IO_A8.80.4 | Base Currency (Checkbox) | Checkbox to set the currency as the base currency; it replaces the existing base currency. | Enable the user to set the company's base currency. | Boolean | The back end returns BASE_LOCKED when rates exist | REQ_IO_A8.79.2 | Developer | REQ_F4118.35.2 |
+| REQ_IO_A8.81.1 | Code (Label) | Label for the code, which cannot be changed when editing. | Enable the system to keep the existing identity. | Text | 3 characters | REQ_IO_A8.79.2 | Developer | REQ_F4118.35.3 |
+| REQ_IO_A8.81.2 | Name / Symbol / Decimals / Base / Active (Form) | Form to change the name, symbol, decimal places, base currency and active status; sent with version. The base currency checkbox is locked with the hint "Set another currency as the base currency". | Enable the user to maintain currencies and change the base currency. | Text / Number / Boolean | Same as create | REQ_IO_A8.79.2 | Developer | REQ_F4118.35.3 |
+| REQ_IO_A8.82.1 | Rate List (Table) | Table listing effective date, expiry date (blank shown as open-ended), rate and edit / delete actions, ordered by effective date from newest to oldest, with server-side paging. | Enable the user to view foreign currency rates. | Table | 10 rows per page | REQ_IO_A8.79.2 | Developer | REQ_F4118.36.1 |
+| REQ_IO_A8.82.2 | Effective On (Date Picker) | Date picker that lists only the rates applicable on that date; "Show all" clears it. | Enable the user to look up the rate for a document date. | Date | yyyy-MM-dd | REQ_IO_A8.82.1 | Developer | REQ_F4118.36.1 |
+| REQ_IO_A8.82.3 | From / To (Date Picker) | Date pickers where the effective date is required and the expiry date is optional (open-ended) and may not be earlier than the effective date. | Enable the user to set the rate period. | Date | Inclusive period; may not overlap another period of the same currency | REQ_IO_A8.82.1 | Developer | REQ_F4118.36.2, REQ_F4118.36.3 |
+| REQ_IO_A8.82.4 | Rate (Input) | Input box for the rate: 1 foreign currency unit = rate × base currency. | Enable the user to set the bookkeeping rate. | Decimal | Greater than 0, up to 6 integer digits and 8 decimal places | REQ_IO_A8.82.1 | Developer | REQ_F4118.36.2, REQ_F4118.36.3 |
+| REQ_IO_A8.82.5 | Delete (Button) | Button to delete the rate by version after confirmation. | Enable the user to remove an incorrect rate so that the period can be set again. | Action | `MD.CURRENCY.EDIT` | REQ_IO_A8.82.1 | Developer | REQ_F4118.36.4 |
 
 ## WU-MD-017 稅別與稅率
 
@@ -338,21 +338,21 @@ WU-MD-027b2：8.11 Item View 與 8.45 Unit of Measurement View 採相同共用�
 
 | Requirement ID | Item | Description | Purpose | Format | Valid Range | Related I/O | Author | Related REQ_F |
 |---|---|---|---|---|---|---|---|---|
-| REQ_IO_A8.83.1 | Search (Input) | 搜尋代碼或名稱。 | 找到目前公司稅別。 | Text | 任意文字 | REQ_IO_A8.83.2 | Developer | REQ_F4118.37.1 |
-| REQ_IO_A8.83.2 | Tax Code List (Table) | 代碼、名稱、適用類型、今日稅率、狀態；代碼與名稱可排序，伺服器分頁；每列有稅率／試算／編輯／刪除。 | 查看稅別與目前稅率。 | Table | 每頁 10／20／50／100／200 | REQ_IO_A8.84.1, REQ_IO_A8.85.1, REQ_IO_A8.86.1 | Developer | REQ_F4118.37.1 |
-| REQ_IO_A8.83.3 | Delete (Button) | 二次確認後帶版本軟刪除；有稅率時顯示 IN_USE。 | 移除未使用的稅別。 | Button | DELETE 權限 | REQ_IO_A8.83.2 | Developer | REQ_F4118.37.4 |
-| REQ_IO_A8.84.1 | Code (Input) | 建立時填寫並轉大寫，編輯時唯讀。 | 公司內永久唯一識別。 | Text | 1–30 位英數、`-`、`_` | REQ_IO_A8.83.2 | Developer | REQ_F4118.37.2, REQ_F4118.37.3 |
-| REQ_IO_A8.84.2 | Name (Input) | 名稱必填。 | 顯示稅別。 | Text | 非空白，最多 200 字 | REQ_IO_A8.83.2 | Developer | REQ_F4118.37.2, REQ_F4118.37.3 |
-| REQ_IO_A8.84.3 | Applies To (Select) | 銷項（Output）、進項（Input）或兩者（Both），預設兩者。 | 限制可用的單據方向。 | Enum | Output／Input／Both | REQ_IO_A8.83.2 | Developer | REQ_F4118.37.2, REQ_F4118.37.3 |
-| REQ_IO_A8.84.4 | Active (Checkbox) | 只在編輯時出現；帶 version 送出。 | 停用不再使用的稅別。 | Boolean | 啟用／停用 | REQ_IO_A8.83.2 | Developer | REQ_F4118.37.3 |
-| REQ_IO_A8.85.1 | Rate List (Table) | 生效日、到期日（空白顯示持續有效）、稅率百分比、編輯／刪除；按生效日新到舊，伺服器分頁。 | 查看稅率期間。 | Table | 每頁 10 | REQ_IO_A8.83.2 | Developer | REQ_F4118.38.1 |
-| REQ_IO_A8.85.2 | Effective On (Date Picker) | 只列出該日適用的稅率；「顯示全部」清除。 | 查單據日的稅率。 | Date | yyyy-MM-dd | REQ_IO_A8.85.1 | Developer | REQ_F4118.38.1 |
-| REQ_IO_A8.85.3 | From / To (Date Picker) | 生效日必填；到期日可空（持續有效），不可早於生效日。 | 設定稅率期間。 | Date | 期間含首尾，不可與同稅別重疊 | REQ_IO_A8.85.1 | Developer | REQ_F4118.38.2, REQ_F4118.38.3 |
-| REQ_IO_A8.85.4 | Rate % (Input) | 稅率百分比。 | 設定稅率。 | Decimal | 0–100，最多 4 位小數 | REQ_IO_A8.85.1 | Developer | REQ_F4118.38.2, REQ_F4118.38.3 |
-| REQ_IO_A8.85.5 | Delete (Button) | 確認後帶版本刪除稅率。 | 移除錯誤稅率，期間可重設。 | Action | `MD.TAX_CODE.EDIT` | REQ_IO_A8.85.1 | Developer | REQ_F4118.38.4 |
-| REQ_IO_A8.86.1 | Direction / Date (Select, Date Picker) | 方向依稅別類型限制；業務日期預設今日。 | 取得該日適用稅率。 | Enum／Date | Output／Input；yyyy-MM-dd | REQ_IO_A8.86.3 | Developer | REQ_F4118.38.5 |
-| REQ_IO_A8.86.2 | Currency / Amount / Includes Tax (Input, Checkbox) | 幣別代碼轉大寫；金額可為負數；勾選表示金額已含稅。 | 依幣別精度試算。 | Text／Decimal／Boolean | 3 個英文字母；最多 11 位整數及 4 位小數 | REQ_IO_A8.86.3 | Developer | REQ_F4118.38.6 |
-| REQ_IO_A8.86.3 | Result (Label) | 稅率、未稅、稅額、含稅；含稅 = 未稅 + 稅額；方向不符或無稅率顯示錯誤。 | 確認稅額計算。 | Decimal | 依幣別小數位捨入 | REQ_IO_A8.86.1, REQ_IO_A8.86.2 | Developer | REQ_F4118.38.5, REQ_F4118.38.6 |
+| REQ_IO_A8.83.1 | Search (Input) | Input box to search by code or name. | Enable the user to find tax codes of the current company. | Text | Any text | REQ_IO_A8.83.2 | Developer | REQ_F4118.37.1 |
+| REQ_IO_A8.83.2 | Tax Code List (Table) | Table listing code, name, applies-to type, today's rate and status, sortable by code and name, with server-side paging; each row has rates / calculator / edit / delete actions. | Enable the user to view tax codes and their current rates. | Table | 10 / 20 / 50 / 100 / 200 rows per page | REQ_IO_A8.84.1, REQ_IO_A8.85.1, REQ_IO_A8.86.1 | Developer | REQ_F4118.37.1 |
+| REQ_IO_A8.83.3 | Delete (Button) | Button to soft-delete the tax code by version after a second confirmation; IN_USE is shown when rates exist. | Enable the user to remove unused tax codes. | Button | DELETE permission | REQ_IO_A8.83.2 | Developer | REQ_F4118.37.4 |
+| REQ_IO_A8.84.1 | Code (Input) | Input box for the code, entered on create and converted to upper case; read-only when editing. | Enable the system to identify the tax code permanently and uniquely within the company. | Text | 1–30 alphanumeric characters, `-` or `_` | REQ_IO_A8.83.2 | Developer | REQ_F4118.37.2, REQ_F4118.37.3 |
+| REQ_IO_A8.84.2 | Name (Input) | Input box for the name, which is required. | Enable the system to display the tax code. | Text | Non-blank, up to 200 characters | REQ_IO_A8.83.2 | Developer | REQ_F4118.37.2, REQ_F4118.37.3 |
+| REQ_IO_A8.84.3 | Applies To (Select) | Select for Output, Input or Both, defaulting to Both. | Enable the user to restrict the document directions in which the tax code can be used. | Enum | Output / Input / Both | REQ_IO_A8.83.2 | Developer | REQ_F4118.37.2, REQ_F4118.37.3 |
+| REQ_IO_A8.84.4 | Active (Checkbox) | Checkbox shown only when editing; submitted with version. | Enable the user to deactivate tax codes that are no longer used. | Boolean | Active / Inactive | REQ_IO_A8.83.2 | Developer | REQ_F4118.37.3 |
+| REQ_IO_A8.85.1 | Rate List (Table) | Table listing effective date, expiry date (blank shown as open-ended), tax rate percentage and edit / delete actions, ordered by effective date from newest to oldest, with server-side paging. | Enable the user to view tax rate periods. | Table | 10 rows per page | REQ_IO_A8.83.2 | Developer | REQ_F4118.38.1 |
+| REQ_IO_A8.85.2 | Effective On (Date Picker) | Date picker that lists only the tax rates applicable on that date; "Show all" clears it. | Enable the user to look up the tax rate for a document date. | Date | yyyy-MM-dd | REQ_IO_A8.85.1 | Developer | REQ_F4118.38.1 |
+| REQ_IO_A8.85.3 | From / To (Date Picker) | Date pickers where the effective date is required and the expiry date is optional (open-ended) and may not be earlier than the effective date. | Enable the user to set the tax rate period. | Date | Inclusive period; may not overlap another period of the same tax code | REQ_IO_A8.85.1 | Developer | REQ_F4118.38.2, REQ_F4118.38.3 |
+| REQ_IO_A8.85.4 | Rate % (Input) | Input box for the tax rate percentage. | Enable the user to set the tax rate. | Decimal | 0–100, up to 4 decimal places | REQ_IO_A8.85.1 | Developer | REQ_F4118.38.2, REQ_F4118.38.3 |
+| REQ_IO_A8.85.5 | Delete (Button) | Button to delete the tax rate by version after confirmation. | Enable the user to remove an incorrect tax rate so that the period can be set again. | Action | `MD.TAX_CODE.EDIT` | REQ_IO_A8.85.1 | Developer | REQ_F4118.38.4 |
+| REQ_IO_A8.86.1 | Direction / Date (Select, Date Picker) | Select and date picker where the direction is restricted by the tax code type and the business date defaults to today. | Enable the user to obtain the tax rate applicable on that date. | Enum / Date | Output / Input; yyyy-MM-dd | REQ_IO_A8.86.3 | Developer | REQ_F4118.38.5 |
+| REQ_IO_A8.86.2 | Currency / Amount / Includes Tax (Input, Checkbox) | Inputs and checkbox where the currency code is converted to upper case, the amount may be negative, and checking the box means the amount already includes tax. | Enable the user to trial-calculate using the currency's precision. | Text / Decimal / Boolean | 3 letters; up to 11 integer digits and 4 decimal places | REQ_IO_A8.86.3 | Developer | REQ_F4118.38.6 |
+| REQ_IO_A8.86.3 | Result (Label) | Label showing the rate, net amount, tax amount and gross amount, where gross = net + tax; an error is shown when the direction does not match or no rate exists. | Enable the user to confirm the tax calculation. | Decimal | Rounded to the currency's decimal places | REQ_IO_A8.86.1, REQ_IO_A8.86.2 | Developer | REQ_F4118.38.5, REQ_F4118.38.6 |
 
 ### WU-MD-027b5 樹狀列表外框
 
@@ -369,14 +369,14 @@ WU-MD-027b2：8.11 Item View 與 8.45 Unit of Measurement View 採相同共用�
 
 | Requirement ID | Item | Description | Purpose | Format | Valid Range | Related I/O | Author | Related REQ_F |
 |---|---|---|---|---|---|---|---|---|
-| REQ_IO_A8.87.1 | Search (Input) | 搜尋代碼或名稱（不分大小寫），保留命中科目的上層。 | 在科目樹中找到科目。 | Text | 任意文字 | REQ_IO_A8.87.2 | Developer | REQ_F4118.39.1 |
-| REQ_IO_A8.87.2 | Account Tree (Table) | 代碼（按層縮排）、名稱、類別、餘額方向、過帳（可過帳／彙總）、狀態；每列有新增子科目（只限啟用科目）／編輯／刪除。 | 查看科目階層與可過帳科目。 | Tree Table | 不分頁，含停用 | REQ_IO_A8.88.1 | Developer | REQ_F4118.39.1 |
-| REQ_IO_A8.87.3 | Delete (Button) | 二次確認後帶版本軟刪除；有子科目顯示 HAS_CHILDREN，已被使用顯示 IN_USE。 | 移除未使用的末級科目。 | Button | DELETE 權限 | REQ_IO_A8.87.2 | Developer | REQ_F4118.39.4 |
-| REQ_IO_A8.88.1 | Code (Input) | 新增時填寫，子科目預填上層代碼；編輯時唯讀。 | 公司內永久唯一識別。 | Text | 1–30 位數字；子科目須以上層代碼開頭且較長 | REQ_IO_A8.87.2 | Developer | REQ_F4118.39.2 |
-| REQ_IO_A8.88.2 | Name (Input) | 名稱必填。 | 顯示科目。 | Text | 非空白，最多 200 字 | REQ_IO_A8.87.2 | Developer | REQ_F4118.39.2, REQ_F4118.39.3 |
-| REQ_IO_A8.88.3 | Type (Select) | 一級科目必選；子科目沿用上層並唯讀；編輯時唯讀。 | 決定科目在報表中的分類與預設方向。 | Enum | Asset／Liability／Equity／Cost／Revenue／Expense | REQ_IO_A8.88.4 | Developer | REQ_F4118.39.2 |
-| REQ_IO_A8.88.4 | Normal Balance (Select) | 按類別預設，可改；已被使用時改方向顯示 IN_USE。 | 決定餘額正負方向。 | Enum | Debit／Credit | REQ_IO_A8.88.3 | Developer | REQ_F4118.39.2, REQ_F4118.39.3 |
-| REQ_IO_A8.88.5 | Active (Checkbox) | 只在編輯時出現；有啟用子科目不可停用，上層停用時不可啟用。 | 停用不再使用的科目。 | Boolean | 啟用／停用 | REQ_IO_A8.87.2 | Developer | REQ_F4118.39.3 |
+| REQ_IO_A8.87.1 | Search (Input) | Input box to search by code or name (case-insensitive), keeping the ancestors of matching accounts. | Enable the user to find an account in the account tree. | Text | Any text | REQ_IO_A8.87.2 | Developer | REQ_F4118.39.1 |
+| REQ_IO_A8.87.2 | Account Tree (Table) | Tree table listing code (indented by level), name, type, normal balance, posting (postable / summary) and status; each row has add child (active accounts only) / edit / delete actions. | Enable the user to view the account hierarchy and postable accounts. | Tree Table | No paging; includes inactive accounts | REQ_IO_A8.88.1 | Developer | REQ_F4118.39.1 |
+| REQ_IO_A8.87.3 | Delete (Button) | Button to soft-delete the account by version after a second confirmation; an account with child accounts shows HAS_CHILDREN and an account already in use shows IN_USE. | Enable the user to remove unused leaf accounts. | Button | DELETE permission | REQ_IO_A8.87.2 | Developer | REQ_F4118.39.4 |
+| REQ_IO_A8.88.1 | Code (Input) | Input box for the code, entered when adding, with a child account prefilled with the parent code; read-only when editing. | Enable the system to identify the account permanently and uniquely within the company. | Text | 1–30 digits; a child code must start with the parent code and be longer | REQ_IO_A8.87.2 | Developer | REQ_F4118.39.2 |
+| REQ_IO_A8.88.2 | Name (Input) | Input box for the name, which is required. | Enable the system to display the account. | Text | Non-blank, up to 200 characters | REQ_IO_A8.87.2 | Developer | REQ_F4118.39.2, REQ_F4118.39.3 |
+| REQ_IO_A8.88.3 | Type (Select) | Select that is required for a top-level account; a child account inherits the parent's type as read-only; read-only when editing. | Enable the system to determine the account's report classification and default balance direction. | Enum | Asset / Liability / Equity / Cost / Revenue / Expense | REQ_IO_A8.88.4 | Developer | REQ_F4118.39.2 |
+| REQ_IO_A8.88.4 | Normal Balance (Select) | Select defaulted by type and changeable; changing the direction of an account already in use shows IN_USE. | Enable the system to determine the positive and negative direction of balances. | Enum | Debit / Credit | REQ_IO_A8.88.3 | Developer | REQ_F4118.39.2, REQ_F4118.39.3 |
+| REQ_IO_A8.88.5 | Active (Checkbox) | Checkbox shown only when editing; an account with active child accounts cannot be deactivated, and an account cannot be activated while its parent is inactive. | Enable the user to deactivate accounts that are no longer used. | Boolean | Active / Inactive | REQ_IO_A8.87.2 | Developer | REQ_F4118.39.3 |
 
 ## WU-MD-018 結算方式與付款條件
 
@@ -393,16 +393,16 @@ WU-MD-027b2：8.11 Item View 與 8.45 Unit of Measurement View 採相同共用�
 
 | Requirement ID | Item | Description | Purpose | Format | Valid Range | Related I/O | Author | Related REQ_F |
 |---|---|---|---|---|---|---|---|---|
-| REQ_IO_A8.48.1 | Search / List (Input, Table) | 搜尋並列出代碼、名稱、狀態與操作。 | 查看結算方式。 | Text／Table | 每頁 10／20／50／100／200 | REQ_IO_A8.49.1, REQ_IO_A8.50.1 | Developer | REQ_F4118.14.1 |
-| REQ_IO_A8.48.2 | Delete (Button) | 確認後帶版本軟刪除；被引用時提示 IN_USE。 | 移除未使用項。 | Action | DELETE 權限 | REQ_IO_A8.48.1 | Developer | REQ_F4118.14.4 |
-| REQ_IO_A8.49.1 | Code / Name (Input) | 公司內唯一代碼與名稱。 | 建立結算方式。 | Text | 代碼 1–30 位英數、`-`、`_`；名稱非空白最多 200 字 | REQ_IO_A8.48.1 | Developer | REQ_F4118.14.2 |
-| REQ_IO_A8.50.1 | Name / Active (Input, Checkbox) | 代碼唯讀；名稱與啟用狀態可改，帶版本。 | 維護結算方式。 | Text／Boolean | 同建立 | REQ_IO_A8.48.1 | Developer | REQ_F4118.14.3 |
-| REQ_IO_A8.89.1 | Search / List (Input, Table) | 搜尋並列出代碼、名稱、規則說明、狀態與操作。 | 查看付款條件。 | Text／Table | 每頁 10／20／50／100／200 | REQ_IO_A8.90.1, REQ_IO_A8.91.1 | Developer | REQ_F4118.40.1 |
-| REQ_IO_A8.89.2 | Due Date (Date Picker, Label) | 已存條件輸入單據日後從 API 顯示到期日；停用時顯示錯誤。 | 驗證付款期限。 | Date | yyyy-MM-dd | REQ_IO_A8.89.1 | Developer | REQ_F4118.40.5 |
-| REQ_IO_A8.89.3 | Delete (Button) | 確認後帶版本軟刪除；被引用時提示 IN_USE。 | 移除未使用條件。 | Action | DELETE 權限 | REQ_IO_A8.89.1 | Developer | REQ_F4118.40.4 |
-| REQ_IO_A8.90.1 | Code / Name (Input) | 新增時代碼轉大寫；編輯時唯讀。 | 識別付款條件。 | Text | 代碼 1–30 位英數、`-`、`_`；名稱非空白最多 200 字 | REQ_IO_A8.89.1 | Developer | REQ_F4118.40.2 |
-| REQ_IO_A8.90.2 | Due Type / Rule Fields (Select, Input) | 依類型切換欄位並清除不適用值。 | 設定到期規則。 | Enum／Integer | NetDays／ClosingDays／ClosingMonthDay；日數 0–365、日 1–31、月 0–12 | REQ_IO_A8.89.1 | Developer | REQ_F4118.40.2 |
-| REQ_IO_A8.91.1 | Name / Rule / Active (Form) | 修改名稱、規則與啟用狀態，帶版本。 | 維護付款條件。 | Text／Enum／Integer／Boolean | 同建立；同月付款日須晚於結帳日 | REQ_IO_A8.89.1 | Developer | REQ_F4118.40.3 |
+| REQ_IO_A8.48.1 | Search / List (Input, Table) | Input box and table to search and list code, name, status and actions. | Enable the user to view settlement methods. | Text / Table | 10 / 20 / 50 / 100 / 200 rows per page | REQ_IO_A8.49.1, REQ_IO_A8.50.1 | Developer | REQ_F4118.14.1 |
+| REQ_IO_A8.48.2 | Delete (Button) | Button to soft-delete the entry by version after confirmation; IN_USE is shown when it is referenced. | Enable the user to remove unused entries. | Action | DELETE permission | REQ_IO_A8.48.1 | Developer | REQ_F4118.14.4 |
+| REQ_IO_A8.49.1 | Code / Name (Input) | Input boxes for a code that is unique within the company and a name. | Enable the user to create a settlement method. | Text | Code 1–30 alphanumeric characters, `-` or `_`; name non-blank, up to 200 characters | REQ_IO_A8.48.1 | Developer | REQ_F4118.14.2 |
+| REQ_IO_A8.50.1 | Name / Active (Input, Checkbox) | Inputs where the code is read-only and the name and active status can be changed; sent with version. | Enable the user to maintain settlement methods. | Text / Boolean | Same as create | REQ_IO_A8.48.1 | Developer | REQ_F4118.14.3 |
+| REQ_IO_A8.89.1 | Search / List (Input, Table) | Input box and table to search and list code, name, rule description, status and actions. | Enable the user to view payment terms. | Text / Table | 10 / 20 / 50 / 100 / 200 rows per page | REQ_IO_A8.90.1, REQ_IO_A8.91.1 | Developer | REQ_F4118.40.1 |
+| REQ_IO_A8.89.2 | Due Date (Date Picker, Label) | Date picker and label: for a saved term, entering a document date shows the due date returned by the API; an error is shown for an inactive term. | Enable the user to verify the payment due date. | Date | yyyy-MM-dd | REQ_IO_A8.89.1 | Developer | REQ_F4118.40.5 |
+| REQ_IO_A8.89.3 | Delete (Button) | Button to soft-delete the term by version after confirmation; IN_USE is shown when it is referenced. | Enable the user to remove unused terms. | Action | DELETE permission | REQ_IO_A8.89.1 | Developer | REQ_F4118.40.4 |
+| REQ_IO_A8.90.1 | Code / Name (Input) | Input boxes where the code is converted to upper case when adding and is read-only when editing. | Enable the system to identify the payment term. | Text | Code 1–30 alphanumeric characters, `-` or `_`; name non-blank, up to 200 characters | REQ_IO_A8.89.1 | Developer | REQ_F4118.40.2 |
+| REQ_IO_A8.90.2 | Due Type / Rule Fields (Select, Input) | Select and inputs whose fields switch by due type, clearing values that do not apply. | Enable the user to set the due rule. | Enum / Integer | NetDays / ClosingDays / ClosingMonthDay; days 0–365, day 1–31, month 0–12 | REQ_IO_A8.89.1 | Developer | REQ_F4118.40.2 |
+| REQ_IO_A8.91.1 | Name / Rule / Active (Form) | Form to change the name, rule and active status; sent with version. | Enable the user to maintain payment terms. | Text / Enum / Integer / Boolean | Same as create; a same-month payment day must be later than the closing day | REQ_IO_A8.89.1 | Developer | REQ_F4118.40.3 |
 
 ## WU-MD-020b 收支類別與資金帳戶
 
@@ -419,15 +419,15 @@ WU-MD-027b2：8.11 Item View 與 8.45 Unit of Measurement View 採相同共用�
 
 | Requirement ID | Item | Description | Purpose | Format | Valid Range | Related I/O | Author | Related REQ_F |
 |---|---|---|---|---|---|---|---|---|
-| REQ_IO_A8.20.1 | Search / Type / List (Input, Select, Table) | 搜尋、Cash／Bank 篩選，列出帳戶及狀態。 | 查看資金帳戶。 | Text／Enum／Table | 每頁 10／20／50／100／200 | REQ_IO_A8.21.1, REQ_IO_A8.22.1 | Developer | REQ_F4118.5.1 |
-| REQ_IO_A8.20.2 | Delete (Button) | 確認後帶版本軟刪除；引用時顯示 IN_USE。 | 移除未使用帳戶。 | Action | DELETE 權限 | REQ_IO_A8.20.1 | Developer | REQ_F4118.5.4 |
-| REQ_IO_A8.21.1 | Code / Name / Currency / Type (Input, Select) | 建立代碼、名稱、幣別和類型。 | 定義資金帳戶。 | Text／Enum | 代碼 1–30 位；幣別須啟用 | REQ_IO_A8.20.1 | Developer | REQ_F4118.5.2 |
-| REQ_IO_A8.21.2 | Bank / Ledger Account (Input, Select) | Bank 時顯示銀行欄位；科目限資產類末級。 | 設定銀行資訊與對應科目。 | Text／Select | 銀行帳號 0–50 位英數、空格、連字號 | REQ_IO_A8.20.1 | Developer | REQ_F4118.5.2 |
-| REQ_IO_A8.22.1 | Name / Type / Bank / Ledger / Active (Form) | 修改時幣別與代碼唯讀，類型可改，帶版本。 | 維護帳戶。 | Text／Enum／Boolean | 同建立 | REQ_IO_A8.20.1 | Developer | REQ_F4118.5.3 |
-| REQ_IO_A8.42.1 | Search / Direction / List (Input, Select, Table) | 搜尋並依 Income／Expense 篩選。 | 查看收支類別。 | Text／Enum／Table | 每頁 10／20／50／100／200 | REQ_IO_A8.43.1, REQ_IO_A8.44.1 | Developer | REQ_F4118.12.1 |
-| REQ_IO_A8.42.2 | Delete (Button) | 確認後帶版本軟刪除；引用時顯示 IN_USE。 | 移除未使用類別。 | Action | DELETE 權限 | REQ_IO_A8.42.1 | Developer | REQ_F4118.12.4 |
-| REQ_IO_A8.43.1 | Code / Name / Direction / Ledger (Form) | 收入科目限 Revenue；支出限 Expense／Cost。 | 建立收支類別。 | Text／Enum／Select | 代碼 1–30 位；科目啟用且可過帳 | REQ_IO_A8.42.1 | Developer | REQ_F4118.12.2 |
-| REQ_IO_A8.44.1 | Name / Ledger / Active (Form) | 方向與代碼唯讀，帶版本。 | 維護收支類別。 | Text／Select／Boolean | 同建立 | REQ_IO_A8.42.1 | Developer | REQ_F4118.12.3 |
+| REQ_IO_A8.20.1 | Search / Type / List (Input, Select, Table) | Input, select and table to search, filter by Cash / Bank and list accounts with their status. | Enable the user to view fund accounts. | Text / Enum / Table | 10 / 20 / 50 / 100 / 200 rows per page | REQ_IO_A8.21.1, REQ_IO_A8.22.1 | Developer | REQ_F4118.5.1 |
+| REQ_IO_A8.20.2 | Delete (Button) | Button to soft-delete the account by version after confirmation; IN_USE is shown when it is referenced. | Enable the user to remove unused accounts. | Action | DELETE permission | REQ_IO_A8.20.1 | Developer | REQ_F4118.5.4 |
+| REQ_IO_A8.21.1 | Code / Name / Currency / Type (Input, Select) | Inputs and select to enter the code, name, currency and type on create. | Enable the user to define a fund account. | Text / Enum | Code 1–30 characters; currency must be active | REQ_IO_A8.20.1 | Developer | REQ_F4118.5.2 |
+| REQ_IO_A8.21.2 | Bank / Ledger Account (Input, Select) | Inputs where bank fields are shown for the Bank type; the ledger account is limited to leaf asset accounts. | Enable the user to set bank details and the mapped ledger account. | Text / Select | Bank account number 0–50 alphanumeric characters, spaces or hyphens | REQ_IO_A8.20.1 | Developer | REQ_F4118.5.2 |
+| REQ_IO_A8.22.1 | Name / Type / Bank / Ledger / Active (Form) | Form where the currency and code are read-only when editing and the type can be changed; sent with version. | Enable the user to maintain the account. | Text / Enum / Boolean | Same as create | REQ_IO_A8.20.1 | Developer | REQ_F4118.5.3 |
+| REQ_IO_A8.42.1 | Search / Direction / List (Input, Select, Table) | Input, select and table to search and filter by Income / Expense. | Enable the user to view income and expense categories. | Text / Enum / Table | 10 / 20 / 50 / 100 / 200 rows per page | REQ_IO_A8.43.1, REQ_IO_A8.44.1 | Developer | REQ_F4118.12.1 |
+| REQ_IO_A8.42.2 | Delete (Button) | Button to soft-delete the category by version after confirmation; IN_USE is shown when it is referenced. | Enable the user to remove unused categories. | Action | DELETE permission | REQ_IO_A8.42.1 | Developer | REQ_F4118.12.4 |
+| REQ_IO_A8.43.1 | Code / Name / Direction / Ledger (Form) | Form where the ledger account of an income category is limited to Revenue and that of an expense category to Expense / Cost. | Enable the user to create an income or expense category. | Text / Enum / Select | Code 1–30 characters; account must be active and postable | REQ_IO_A8.42.1 | Developer | REQ_F4118.12.2 |
+| REQ_IO_A8.44.1 | Name / Ledger / Active (Form) | Form where the direction and code are read-only; sent with version. | Enable the user to maintain income and expense categories. | Text / Select / Boolean | Same as create | REQ_IO_A8.42.1 | Developer | REQ_F4118.12.3 |
 
 ## WU-MD-021b 工序類別與工序
 
@@ -444,15 +444,15 @@ WU-MD-027b2：8.11 Item View 與 8.45 Unit of Measurement View 採相同共用�
 
 | Requirement ID | Item | Description | Purpose | Format | Valid Range | Related I/O | Author | Related REQ_F |
 |---|---|---|---|---|---|---|---|---|
-| REQ_IO_A8.51.1 | Search / List (Input, Table) | 搜尋代碼或名稱，列出代碼、名稱、排序號、工序數及狀態。 | 查看工序類別。 | Text／Table | 每頁 10／20／50／100／200 | REQ_IO_A8.52.1, REQ_IO_A8.53.1 | Developer | REQ_F4118.15.1 |
-| REQ_IO_A8.51.2 | Delete (Button) | 確認後帶版本軟刪除；仍有工序時顯示 HAS_PROCESSES。 | 移除未使用類別。 | Action | DELETE 權限 | REQ_IO_A8.51.1 | Developer | REQ_F4118.15.4 |
-| REQ_IO_A8.52.1 | Code / Name / Sort Order (Form) | 建立類別。 | 定義工序類別。 | Text／Integer | 代碼 1–30 位英數、`-`、`_`；名稱非空白最多 200 字；排序號 0–9999 | REQ_IO_A8.51.1 | Developer | REQ_F4118.15.2 |
-| REQ_IO_A8.53.1 | Name / Sort Order / Active (Form) | 代碼唯讀，帶版本修改。 | 維護工序類別。 | Text／Integer／Boolean | 同建立 | REQ_IO_A8.51.1 | Developer | REQ_F4118.15.3 |
-| REQ_IO_A8.27.1 | Search / Category / List (Input, Select, Table) | 搜尋並按類別篩選，列出類別、標準工價、計件單位、排序號及狀態。 | 查看工序。 | Text／Select／Table | 每頁 10／20／50／100／200 | REQ_IO_A8.28.1, REQ_IO_A8.29.1 | Developer | REQ_F4118.7.1 |
-| REQ_IO_A8.27.2 | Delete (Button) | 確認後帶版本軟刪除；已引用時顯示 IN_USE。 | 移除未使用工序。 | Action | DELETE 權限 | REQ_IO_A8.27.1 | Developer | REQ_F4118.7.4 |
-| REQ_IO_A8.28.1 | Code / Name / Category / Piece Unit (Form) | 類別與單位可不指定，只列啟用選項。 | 定義工序。 | Text／Select | 代碼 1–30 位；名稱最多 200 字 | REQ_IO_A8.27.1 | Developer | REQ_F4118.7.2 |
-| REQ_IO_A8.28.2 | Standard Rate / Sort Order (Input) | 輸入標準工價與排序號。 | 設定計件工價及顯示順序。 | Decimal／Integer | 工價 0–999999999.999999；排序號 0–9999 | REQ_IO_A8.27.1 | Developer | REQ_F4118.7.2 |
-| REQ_IO_A8.29.1 | Name / Category / Unit / Rate / Sort / Active (Form) | 代碼唯讀，保留原停用類別／單位，帶版本。 | 維護工序。 | Text／Select／Decimal／Boolean | 同建立 | REQ_IO_A8.27.1 | Developer | REQ_F4118.7.3 |
+| REQ_IO_A8.51.1 | Search / List (Input, Table) | Input box and table to search by code or name, listing code, name, sort order, process count and status. | Enable the user to view process categories. | Text / Table | 10 / 20 / 50 / 100 / 200 rows per page | REQ_IO_A8.52.1, REQ_IO_A8.53.1 | Developer | REQ_F4118.15.1 |
+| REQ_IO_A8.51.2 | Delete (Button) | Button to soft-delete the category by version after confirmation; HAS_PROCESSES is shown while it still has processes. | Enable the user to remove unused categories. | Action | DELETE permission | REQ_IO_A8.51.1 | Developer | REQ_F4118.15.4 |
+| REQ_IO_A8.52.1 | Code / Name / Sort Order (Form) | Form to create a category. | Enable the user to define a process category. | Text / Integer | Code 1–30 alphanumeric characters, `-` or `_`; name non-blank, up to 200 characters; sort order 0–9999 | REQ_IO_A8.51.1 | Developer | REQ_F4118.15.2 |
+| REQ_IO_A8.53.1 | Name / Sort Order / Active (Form) | Form where the code is read-only; changes are sent with version. | Enable the user to maintain process categories. | Text / Integer / Boolean | Same as create | REQ_IO_A8.51.1 | Developer | REQ_F4118.15.3 |
+| REQ_IO_A8.27.1 | Search / Category / List (Input, Select, Table) | Input, select and table to search and filter by category, listing category, standard rate, piece unit, sort order and status. | Enable the user to view processes. | Text / Select / Table | 10 / 20 / 50 / 100 / 200 rows per page | REQ_IO_A8.28.1, REQ_IO_A8.29.1 | Developer | REQ_F4118.7.1 |
+| REQ_IO_A8.27.2 | Delete (Button) | Button to soft-delete the process by version after confirmation; IN_USE is shown when it is referenced. | Enable the user to remove unused processes. | Action | DELETE permission | REQ_IO_A8.27.1 | Developer | REQ_F4118.7.4 |
+| REQ_IO_A8.28.1 | Code / Name / Category / Piece Unit (Form) | Form where the category and unit are optional and only active options are listed. | Enable the user to define a process. | Text / Select | Code 1–30 characters; name up to 200 characters | REQ_IO_A8.27.1 | Developer | REQ_F4118.7.2 |
+| REQ_IO_A8.28.2 | Standard Rate / Sort Order (Input) | Input boxes for the standard rate and sort order. | Enable the user to set the piece rate and display order. | Decimal / Integer | Rate 0–999999999.999999; sort order 0–9999 | REQ_IO_A8.27.1 | Developer | REQ_F4118.7.2 |
+| REQ_IO_A8.29.1 | Name / Category / Unit / Rate / Sort / Active (Form) | Form where the code is read-only and an existing inactive category / unit is kept; sent with version. | Enable the user to maintain processes. | Text / Select / Decimal / Boolean | Same as create | REQ_IO_A8.27.1 | Developer | REQ_F4118.7.3 |
 
 ## WU-MD-008 供應商聯絡人
 
@@ -464,10 +464,10 @@ WU-MD-027b2：8.11 Item View 與 8.45 Unit of Measurement View 採相同共用�
 
 | Requirement ID | Item | Description | Purpose | Format | Valid Range | Related I/O | Author | Related REQ_F |
 |---|---|---|---|---|---|---|---|---|
-| REQ_IO_A8.9.1 | Contact List (Table) | 姓名（預設標籤、備註）、職稱、手機、電話、電郵、通訊軟體帳號、狀態、編輯／刪除；預設排第一，不分頁。 | 查看供應商聯絡人。 | Table | 全部未刪除聯絡人 | REQ_IO_A8.6.2 | Developer | REQ_F4118.43.1 |
-| REQ_IO_A8.9.2 | Contact Form (Input) | 姓名必填；其他欄位選填，去除前後空白，空白送 null；電郵須為單一合法地址。 | 新增或修改聯絡人。 | Text | 姓名／職稱 100、手機／電話 50、電郵 200、通訊帳號 100、備註 500 字 | REQ_IO_A8.9.1 | Developer | REQ_F4118.43.2, REQ_F4118.43.3 |
-| REQ_IO_A8.9.3 | Default / Active (Checkbox) | 設為預設會取消原預設；編輯時可停用；停用且勾預設時在前端提示並不送出。 | 指定採購單據帶出的聯絡人。 | Boolean | 預設必為啟用 | REQ_IO_A8.9.1 | Developer | REQ_F4118.43.2, REQ_F4118.43.3 |
-| REQ_IO_A8.9.4 | Delete Contact (Button) | 確認後帶版本刪除，刪除預設後供應商暫無預設。 | 移除聯絡人。 | Action | `MD.SUPPLIER.EDIT` | REQ_IO_A8.9.1 | Developer | REQ_F4118.43.4 |
+| REQ_IO_A8.9.1 | Contact List (Table) | Table listing name (with default tag and remarks), title, mobile, phone, email, messaging account, status and edit / delete actions; the default contact is listed first, without paging. | Enable the user to view supplier contacts. | Table | All non-deleted contacts | REQ_IO_A8.6.2 | Developer | REQ_F4118.43.1 |
+| REQ_IO_A8.9.2 | Contact Form (Input) | Form inputs where the name is required and other fields are optional and trimmed, and blank values are sent as null; the email must be a single valid address. | Enable the user to add or edit a contact. | Text | Name / title 100, mobile / phone 50, email 200, messaging account 100, remarks 500 characters | REQ_IO_A8.9.1 | Developer | REQ_F4118.43.2, REQ_F4118.43.3 |
+| REQ_IO_A8.9.3 | Default / Active (Checkbox) | Checkboxes where setting a contact as default clears the previous default; the contact can be deactivated when editing; if it is inactive and marked as default, the front end shows a message and does not submit. | Enable the user to choose the contact filled in on purchasing documents. | Boolean | A default contact must be active | REQ_IO_A8.9.1 | Developer | REQ_F4118.43.2, REQ_F4118.43.3 |
+| REQ_IO_A8.9.4 | Delete Contact (Button) | Button to delete the contact by version after confirmation; after the default contact is deleted, the supplier has no default contact. | Enable the user to remove a contact. | Action | `MD.SUPPLIER.EDIT` | REQ_IO_A8.9.1 | Developer | REQ_F4118.43.4 |
 
 ## WU-MD-009 供應商匯入
 
@@ -479,10 +479,10 @@ WU-MD-027b2：8.11 Item View 與 8.45 Unit of Measurement View 採相同共用�
 
 | Requirement ID | Item | Description | Purpose | Format | Valid Range | Related I/O | Author | Related REQ_F |
 |---|---|---|---|---|---|---|---|---|
-| REQ_IO_A8.10.1 | Template (Button) | 下載 xlsx 或 CSV 表頭範本（代碼、名稱、分類代碼、聯絡人姓名／手機／電話／電郵）。 | 提供正確欄位。 | xlsx／UTF-8 CSV | 固定英文鍵表頭 | REQ_IO_A8.10.2 | Developer | REQ_F4118.2.7 |
-| REQ_IO_A8.10.2 | Import File (Input) | 選擇本機檔案；換檔清除舊預覽。 | 選擇匯入資料。 | xlsx／CSV | 最多 2 MB、1,000 資料列 | REQ_IO_A8.10.3 | Developer | REQ_F4118.2.7 |
-| REQ_IO_A8.10.3 | Preview (Button, Table) | 顯示實際列號、代碼、名稱、Create／Skip／Error 與欄位錯誤。 | 提交前驗證。 | Table | 每頁 20 列 | REQ_IO_A8.10.4 | Developer | REQ_F4118.2.7 |
-| REQ_IO_A8.10.4 | Import (Button) | 無錯誤時重新上傳同一檔案，成功後更新供應商列表；衝突須重新預覽。 | 整批寫入。 | Action | IMPORT 權限、預覽 0 Error | REQ_IO_A8.6.2 | Developer | REQ_F4118.2.7 |
+| REQ_IO_A8.10.1 | Template (Button) | Button to download an xlsx or CSV header template (code, name, category code, contact name / mobile / phone / email). | Enable the user to obtain the correct columns. | xlsx / UTF-8 CSV | Fixed English-key headers | REQ_IO_A8.10.2 | Developer | REQ_F4118.2.7 |
+| REQ_IO_A8.10.2 | Import File (Input) | File input to choose a local file; changing the file clears the previous preview. | Enable the user to choose the data to import. | xlsx / CSV | Up to 2 MB and 1,000 data rows | REQ_IO_A8.10.3 | Developer | REQ_F4118.2.7 |
+| REQ_IO_A8.10.3 | Preview (Button, Table) | Button and table showing the actual row number, code, name, Create / Skip / Error and field errors. | Enable the user to validate the data before submission. | Table | 20 rows per page | REQ_IO_A8.10.4 | Developer | REQ_F4118.2.7 |
+| REQ_IO_A8.10.4 | Import (Button) | Button to re-upload the same file when there are no errors and refresh the supplier list on success; a conflict requires a new preview. | Enable the user to write the whole batch. | Action | IMPORT permission and 0 Error rows in the preview | REQ_IO_A8.6.2 | Developer | REQ_F4118.2.7 |
 
 ## WU-MD-013c 物料圖片與屬性
 
@@ -497,13 +497,13 @@ WU-MD-027b2：8.11 Item View 與 8.45 Unit of Measurement View 採相同共用�
 
 | Requirement ID | Item | Description | Purpose | Format | Valid Range | Related I/O | Author | Related REQ_F |
 |---|---|---|---|---|---|---|---|---|
-| REQ_IO_A8.15.1 | Image List (Table) | 預覽、檔名、大小與寬高、排序號、主圖、刪除；不分頁。 | 查看物料圖片。 | Image／Table | 每物料最多 10 張 | REQ_IO_A8.11.2 | Developer | REQ_F4118.44.1 |
-| REQ_IO_A8.15.2 | Upload / Set as Primary (File, Checkbox) | 選擇檔案後立即上傳，可指定為主圖；同一檔案可再選。 | 新增物料圖片。 | PNG／JPEG | 1 B–2 MB、16–4096 像素 | REQ_IO_A8.15.1 | Developer | REQ_F4118.44.2 |
-| REQ_IO_A8.15.3 | Sort Order / Set Primary (Input, Button) | 改排序號或設為主圖，帶版本。 | 決定顯示順序與主圖。 | Integer／Action | 0–9999 | REQ_IO_A8.15.1 | Developer | REQ_F4118.44.3 |
-| REQ_IO_A8.15.4 | Delete (Button) | 確認後帶版本刪除；刪除主圖由排序最前者接任。 | 移除圖片。 | Action | `MD.ITEM.EDIT` | REQ_IO_A8.15.1 | Developer | REQ_F4118.44.4 |
-| REQ_IO_A8.16.1 | Attribute Definition List (Table) | 搜尋代碼或名稱，列出代碼、名稱、排序號、物料數及狀態；刪除使用中屬性顯示 IN_USE。 | 查看與刪除屬性定義。 | Text／Table | 每頁 10／20／50／100／200 | REQ_IO_A8.16.2 | Developer | REQ_F4118.45.1, REQ_F4118.45.4 |
-| REQ_IO_A8.16.2 | Code / Name / Sort Order / Active (Form) | 建立時代碼轉大寫，編輯時代碼唯讀並帶版本，可停用。 | 定義物料屬性。 | Text／Integer／Boolean | 代碼 1–30 位英數、`-`、`_`；名稱最多 200 字；排序號 0–9999 | REQ_IO_A8.16.1 | Developer | REQ_F4118.45.2, REQ_F4118.45.3 |
-| REQ_IO_A8.16.3 | Item Attributes (Select, Input) | 每列一個屬性與值，可新增、移除列，整批儲存。 | 描述物料規格。 | Select／Text | 最多 50 個屬性；值 1–200 字 | REQ_IO_A8.11.2, REQ_IO_A8.16.1 | Developer | REQ_F4118.45.5, REQ_F4118.45.6 |
+| REQ_IO_A8.15.1 | Image List (Table) | Table listing preview, file name, size and dimensions, sort order, primary flag and delete action, without paging. | Enable the user to view item images. | Image / Table | Up to 10 images per item | REQ_IO_A8.11.2 | Developer | REQ_F4118.44.1 |
+| REQ_IO_A8.15.2 | Upload / Set as Primary (File, Checkbox) | File input and checkbox: the chosen file is uploaded immediately and can be set as the primary image; the same file can be chosen again. | Enable the user to add item images. | PNG / JPEG | 1 B–2 MB, 16–4096 pixels | REQ_IO_A8.15.1 | Developer | REQ_F4118.44.2 |
+| REQ_IO_A8.15.3 | Sort Order / Set Primary (Input, Button) | Input and button to change the sort order or set the image as primary; sent with version. | Enable the user to set the display order and the primary image. | Integer / Action | 0–9999 | REQ_IO_A8.15.1 | Developer | REQ_F4118.44.3 |
+| REQ_IO_A8.15.4 | Delete (Button) | Button to delete the image by version after confirmation; when the primary image is deleted, the first image in sort order becomes primary. | Enable the user to remove an image. | Action | `MD.ITEM.EDIT` | REQ_IO_A8.15.1 | Developer | REQ_F4118.44.4 |
+| REQ_IO_A8.16.1 | Attribute Definition List (Table) | Table searchable by code or name, listing code, name, sort order, item count and status; deleting an attribute in use shows IN_USE. | Enable the user to view and delete attribute definitions. | Text / Table | 10 / 20 / 50 / 100 / 200 rows per page | REQ_IO_A8.16.2 | Developer | REQ_F4118.45.1, REQ_F4118.45.4 |
+| REQ_IO_A8.16.2 | Code / Name / Sort Order / Active (Form) | Form where the code is converted to upper case on create and is read-only when editing (sent with version); the attribute can be deactivated. | Enable the user to define item attributes. | Text / Integer / Boolean | Code 1–30 alphanumeric characters, `-` or `_`; name up to 200 characters; sort order 0–9999 | REQ_IO_A8.16.1 | Developer | REQ_F4118.45.2, REQ_F4118.45.3 |
+| REQ_IO_A8.16.3 | Item Attributes (Select, Input) | Select and input with one attribute and value per row; rows can be added and removed and are saved as a batch. | Enable the user to describe item specifications. | Select / Text | Up to 50 attributes; value 1–200 characters | REQ_IO_A8.11.2, REQ_IO_A8.16.1 | Developer | REQ_F4118.45.5, REQ_F4118.45.6 |
 
 ## WU-MD-027b3 列表顯示補充（沿用既有介面編號）
 
