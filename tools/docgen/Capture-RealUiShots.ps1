@@ -1,12 +1,16 @@
 <#
 .SYNOPSIS
-    Capture seeded real API screenshots for WU-DOC-P1-UI-SHOTS (-Batch all|sys|lists|fi|md|bi|sd|forms).
+    Capture seeded real API screenshots for WU-DOC-P1-UI-SHOTS / WU-DOC-P1-DEMO-DATA (-Batch all|sys|lists|fi|md|bi|sd|forms).
 .DESCRIPTION
-    Builds both apps, applies migrations, runs the Development seeder, starts
-    the real API and production frontend proxy, and runs Playwright capture.
+    Builds both apps, applies migrations to the isolated English demo database
+    (default myerp_demo, never the shared myerp development database), runs the
+    Development seeder with Seed:Language=en, starts the real API, loads the
+    English demo data through the API (tests/e2e/seed-demo-data.mjs), starts the
+    production frontend proxy, and runs Playwright capture (ADR-290).
     No credentials are stored in screenshots or source files.
 #>
-param([switch]$NoBuild, [ValidateSet('all','sys','lists','fi','md','bi','sd','forms')][string]$Batch = 'all')
+param([switch]$NoBuild, [ValidateSet('all','sys','lists','fi','md','bi','sd','forms','none')][string]$Batch = 'all',
+    [ValidatePattern('^myerp_demo[a-z0-9_]*$')][string]$Database = 'myerp_demo')
 
 $ErrorActionPreference = 'Stop'
 $repoRoot = (Resolve-Path (Join-Path $PSScriptRoot '../..')).Path
@@ -35,18 +39,26 @@ function WaitReady([string]$Url, [System.Diagnostics.Process]$Process) {
 if (-not (Test-Path -LiteralPath $node)) { throw 'Portable Node is missing; run Invoke-Frontend.ps1 npm ci first.' }
 $env:ASPNETCORE_ENVIRONMENT = 'Development'
 $env:DOTNET_ENVIRONMENT = 'Development'
+$config = Get-Content -LiteralPath (Join-Path $apiProject 'appsettings.Development.json') -Encoding UTF8 -Raw | ConvertFrom-Json
+# Screenshots use their own English demo database so E2E fixtures and Chinese seed names never appear (ADR-290).
+$demoConnection = $config.ConnectionStrings.MyErp -replace 'Database=[^;]+', "Database=$Database"
+if ($demoConnection -notmatch "Database=$Database;") { throw 'Development connection string has no Database= setting.' }
+$env:ConnectionStrings__MyErp = $demoConnection
+$env:Seed__Language = 'en'
+# Captcha / refresh-token keys of the demo API go to their own Redis database.
+$redis = if ($config.Redis.Configuration) { $config.Redis.Configuration } else { 'localhost:6379' }
+$env:Redis__Configuration = "$redis,defaultDatabase=1"
 if (-not $NoBuild) {
     dotnet build (Join-Path $repoRoot 'src/backend/MyERP.sln') -c Debug --nologo -v q
     CheckExit 'Backend build'
     & (Join-Path $repoRoot 'tools/scripts/Invoke-Frontend.ps1') npx ng build
     CheckExit 'Frontend build'
 }
-dotnet ef database update --no-build -p (Join-Path $repoRoot 'src/backend/MyERP.Migrations') -s $apiProject
+dotnet ef database update --no-build -p (Join-Path $repoRoot 'src/backend/MyERP.Migrations') -s $apiProject --connection $demoConnection
 CheckExit 'Migration'
 dotnet $apiDll --contentRoot $apiProject --seed
 CheckExit 'Seeder'
 
-$config = Get-Content -LiteralPath (Join-Path $apiProject 'appsettings.Development.json') -Encoding UTF8 -Raw | ConvertFrom-Json
 $admin = @($config.SeedUsers | Where-Object Username -eq 'admin')[0]
 if ($null -eq $admin) { throw 'Admin seed user is missing.' }
 $env:MYERP_DOC_SHOT_USER = $admin.Username
@@ -61,6 +73,10 @@ try {
         -ArgumentList @($apiDll, '--contentRoot', $apiProject, '--urls', $env:E2E_API_URL) `
         -RedirectStandardOutput (Join-Path $logs 'doc-ui-api.out') -RedirectStandardError (Join-Path $logs 'doc-ui-api.err')
     WaitReady "$($env:E2E_API_URL)/health/ready" $api
+
+    & $node (Join-Path $e2e 'seed-demo-data.mjs')
+    CheckExit 'Demo data'
+    if ($Batch -eq 'none') { return }
 
     $site = Start-Process -FilePath $node -PassThru -WindowStyle Hidden -WorkingDirectory $e2e `
         -ArgumentList @('serve-dist.mjs', '--port', '4301') `
@@ -79,4 +95,7 @@ try {
     Remove-Item Env:MYERP_DOC_SHOT_USER -ErrorAction SilentlyContinue
     Remove-Item Env:MYERP_DOC_SHOT_URL -ErrorAction SilentlyContinue
     Remove-Item Env:E2E_API_URL -ErrorAction SilentlyContinue
+    Remove-Item Env:ConnectionStrings__MyErp -ErrorAction SilentlyContinue
+    Remove-Item Env:Seed__Language -ErrorAction SilentlyContinue
+    Remove-Item Env:Redis__Configuration -ErrorAction SilentlyContinue
 }

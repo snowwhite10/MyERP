@@ -142,19 +142,19 @@ Source: SRS 4.4 interface tables in `docs/02-modules/*/ui-spec.md`. `system/` im
 | 8.20 | Fund Account View Interface | docs/05-doc-sources/ui-shots/system/8.20-normal-light-en.png | docs/05-doc-sources/ui-shots/system/8.20-normal-dark-en.png | tests/qa/MD/screenshots/8.20-normal-light-en.png | MISSING | 0 |
 | 8.21 | Fund Account Create Interface | MISSING | MISSING | MISSING | MISSING | 0 |
 | 8.22 | Fund Account Edit Interface | MISSING | MISSING | MISSING | MISSING | 0 |
-| 8.27 | Process View Interface | MISSING | MISSING | tests/qa/MD/screenshots/8.27-normal-light-en.png | MISSING | 0 |
+| 8.27 | Process View Interface | docs/05-doc-sources/ui-shots/system/8.27-normal-light-en.png | MISSING | tests/qa/MD/screenshots/8.27-normal-light-en.png | MISSING | 0 |
 | 8.28 | Process Create Interface | MISSING | MISSING | MISSING | MISSING | 0 |
 | 8.29 | Process Edit Interface | MISSING | MISSING | MISSING | MISSING | 0 |
 | 8.30 | Client Category View Interface | docs/05-doc-sources/ui-shots/system/8.30-normal-light-en.png | MISSING | tests/qa/MD/screenshots/8.30-normal-light-en.png | MISSING | 0 |
 | 8.31 | Client Category Create Interface | MISSING | MISSING | MISSING | MISSING | 0 |
 | 8.32 | Client Category Edit Interface | MISSING | MISSING | MISSING | MISSING | 0 |
-| 8.33 | Supplier Category View Interface | MISSING | MISSING | tests/qa/MD/screenshots/8.33-normal-light-en.png | MISSING | 0 |
+| 8.33 | Supplier Category View Interface | docs/05-doc-sources/ui-shots/system/8.33-normal-light-en.png | MISSING | tests/qa/MD/screenshots/8.33-normal-light-en.png | MISSING | 0 |
 | 8.34 | Supplier Category Create Interface | MISSING | MISSING | MISSING | MISSING | 0 |
 | 8.35 | Supplier Category Edit Interface | MISSING | MISSING | MISSING | MISSING | 0 |
-| 8.36 | Item Category View Interface | MISSING | MISSING | tests/qa/MD/screenshots/8.36-normal-light-en.png | MISSING | 0 |
+| 8.36 | Item Category View Interface | docs/05-doc-sources/ui-shots/system/8.36-normal-light-en.png | MISSING | tests/qa/MD/screenshots/8.36-normal-light-en.png | MISSING | 0 |
 | 8.37 | Item Category Create Interface | MISSING | MISSING | MISSING | MISSING | 0 |
 | 8.38 | Item Category Edit Interface | MISSING | MISSING | MISSING | MISSING | 0 |
-| 8.39 | Item Brand View Interface | MISSING | MISSING | tests/qa/MD/screenshots/8.39-normal-light-en.png | MISSING | 0 |
+| 8.39 | Item Brand View Interface | docs/05-doc-sources/ui-shots/system/8.39-normal-light-en.png | MISSING | tests/qa/MD/screenshots/8.39-normal-light-en.png | MISSING | 0 |
 | 8.40 | Item Brand Create Interface | MISSING | MISSING | MISSING | MISSING | 0 |
 | 8.41 | Item Brand Edit Interface | MISSING | MISSING | MISSING | MISSING | 0 |
 | 8.42 | Income Expense Category View Interface | docs/05-doc-sources/ui-shots/system/8.42-normal-light-en.png | MISSING | tests/qa/MD/screenshots/8.42-normal-light-en.png | MISSING | 0 |
@@ -166,7 +166,7 @@ Source: SRS 4.4 interface tables in `docs/02-modules/*/ui-spec.md`. `system/` im
 | 8.48 | Settlement Method View Interface | docs/05-doc-sources/ui-shots/system/8.48-normal-light-en.png | MISSING | MISSING | MISSING | 0 |
 | 8.49 | Settlement Method Create Interface | MISSING | MISSING | MISSING | MISSING | 0 |
 | 8.50 | Settlement Method Edit Interface | MISSING | MISSING | MISSING | MISSING | 0 |
-| 8.51 | Process Category View Interface | MISSING | MISSING | tests/qa/MD/screenshots/8.51-normal-light-en.png | MISSING | 0 |
+| 8.51 | Process Category View Interface | docs/05-doc-sources/ui-shots/system/8.51-normal-light-en.png | MISSING | tests/qa/MD/screenshots/8.51-normal-light-en.png | MISSING | 0 |
 | 8.52 | Process Category Create Interface | MISSING | MISSING | MISSING | MISSING | 0 |
 | 8.53 | Process Category Edit Interface | MISSING | MISSING | MISSING | MISSING | 0 |
 | 8.55 | Parameter Edit Interface | MISSING | MISSING | MISSING | MISSING | 0 |
@@ -207,4 +207,4 @@ Source: SRS 4.4 interface tables in `docs/02-modules/*/ui-spec.md`. `system/` im
 | 8.90 | Payment Term Create Interface | MISSING | MISSING | MISSING | MISSING | 0 |
 | 8.91 | Payment Term Edit Interface | MISSING | MISSING | MISSING | MISSING | 0 |
 
-Inventory: 200 interfaces; 80 seeded real light and 63 seeded real dark images; 79 exact normal English light QA candidates; 40 exact normal English dark QA candidates. QA candidates still need provenance and content review before use in SRS 4.5 or SDS 4.2.
+Inventory: 200 interfaces; 85 seeded real light and 63 seeded real dark images; 79 exact normal English light QA candidates; 40 exact normal English dark QA candidates. QA candidates still need provenance and content review before use in SRS 4.5 or SDS 4.2.

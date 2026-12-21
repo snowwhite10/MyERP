@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 using MyERP.Modules.System.Domain;
 using MyERP.Shared.Errors;
@@ -20,7 +21,8 @@ public sealed partial class NumberRuleDemoSeeder(
     MyErpDbContext db,
     ISeedCompanyDirectory companies,
     IEnumerable<ISeedNumberRuleProvider> providers,
-    ILogger<NumberRuleDemoSeeder> logger) : IDataSeeder
+    ILogger<NumberRuleDemoSeeder> logger,
+    IConfiguration? configuration = null) : IDataSeeder
 {
     public int Order => 150;
 
@@ -50,7 +52,7 @@ public sealed partial class NumberRuleDemoSeeder(
                 {
                     CompanyId = company.Id,
                     DocumentType = r.DocumentType,
-                    Name = r.Name,
+                    Name = SeedLanguage.Pick(configuration, r.Name, r.EnglishName),
                     Prefix = r.Prefix,
                     DateFormat = r.DateFormat,
                     SequenceLength = r.SequenceLength,
@@ -70,7 +72,7 @@ public sealed partial class NumberRuleDemoSeeder(
     /// <summary>已驗證、正規化的規則。</summary>
     public sealed record PlannedRule(
         string Module, string DocumentType, string Name, string Prefix, NumberDateFormat DateFormat, int SequenceLength,
-        NumberResetPeriod ResetPeriod);
+        NumberResetPeriod ResetPeriod, string? EnglishName = null);
 
     /// <summary>
     /// 驗證並正規化全部定義。任何定義不符單號規則的限制，或兩個定義宣告同一單據類型（不分大小寫），
@@ -125,7 +127,10 @@ public sealed partial class NumberRuleDemoSeeder(
                 _ => throw new RequestValidationException("resetPeriod", "Unknown reset period."),
             };
             NumberRule.ValidateSettings(dateFormat, definition.SequenceLength, reset);
-            return new PlannedRule(module, type, name, prefix, dateFormat, definition.SequenceLength, reset);
+            var englishName = string.IsNullOrWhiteSpace(definition.EnglishName) ? null : definition.EnglishName.Trim();
+            if (englishName is { Length: > 100 })
+                throw new RequestValidationException("name", "English name: maximum 100 characters.");
+            return new PlannedRule(module, type, name, prefix, dateFormat, definition.SequenceLength, reset, englishName);
         }
         catch (RequestValidationException ex)
         {

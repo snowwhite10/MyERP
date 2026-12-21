@@ -16,10 +16,10 @@ public sealed class SalesNumberRuleSeeds : ISeedNumberRuleProvider
 
     public IReadOnlyList<SeedNumberRuleDefinition> Rules { get; } =
     [
-        new(SalesQuotationCreateService.DocumentType, "銷售報價", "SQ"),
-        new(SalesOrderCreateService.DocumentType, "銷售訂單", "SO"),
-        new(SalesDeliveryCreateService.DocumentType, "銷售出庫", "DN"),
-        new(SalesInvoiceIssuing.DocumentType, "銷售發票", "SI"),
-        new(SalesReturnCreateService.DocumentType, "銷售退貨", "SR"),
+        new(SalesQuotationCreateService.DocumentType, "銷售報價", "SQ", EnglishName: "Sales Quotation"),
+        new(SalesOrderCreateService.DocumentType, "銷售訂單", "SO", EnglishName: "Sales Order"),
+        new(SalesDeliveryCreateService.DocumentType, "銷售出庫", "DN", EnglishName: "Sales Delivery"),
+        new(SalesInvoiceIssuing.DocumentType, "銷售發票", "SI", EnglishName: "Sales Invoice"),
+        new(SalesReturnCreateService.DocumentType, "銷售退貨", "SR", EnglishName: "Sales Return"),
     ];
 }

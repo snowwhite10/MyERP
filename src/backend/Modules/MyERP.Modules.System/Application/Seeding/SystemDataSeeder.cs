@@ -87,7 +87,7 @@ public sealed partial class SystemDataSeeder(
             .ToDictionaryAsync(c => c.Code, StringComparer.OrdinalIgnoreCase, cancellationToken);
         var added = SystemSeedData.Companies
             .Where(c => !existing.ContainsKey(c.Code))
-            .Select(c => new SystemCompany { Code = c.Code, Name = c.Name })
+            .Select(c => new SystemCompany { Code = c.Code, Name = SeedLanguage.Pick(configuration, c.Name, c.EnglishName) })
             .ToList();
         db.AddRange(added);
         await db.SaveChangesAsync(cancellationToken);
@@ -104,7 +104,11 @@ public sealed partial class SystemDataSeeder(
         var added = SystemSeedData.Companies
             .SelectMany(c => c.Branches.Select(b => (CompanyId: companies[c.Code], Branch: b)))
             .Where(x => !existing.Any(e => e.CompanyId == x.CompanyId && SameCode(e.Code, x.Branch.Code)))
-            .Select(x => new SystemBranch { CompanyId = x.CompanyId, Code = x.Branch.Code, Name = x.Branch.Name })
+            .Select(x => new SystemBranch
+            {
+                CompanyId = x.CompanyId, Code = x.Branch.Code,
+                Name = SeedLanguage.Pick(configuration, x.Branch.Name, x.Branch.EnglishName),
+            })
             .ToList();
         db.AddRange(added);
         await db.SaveChangesAsync(cancellationToken);
@@ -121,7 +125,11 @@ public sealed partial class SystemDataSeeder(
         var added = companyIds
             .SelectMany(companyId => SystemSeedData.Departments.Select(d => (CompanyId: companyId, Department: d)))
             .Where(x => !existing.Any(e => e.CompanyId == x.CompanyId && SameCode(e.Code, x.Department.Code)))
-            .Select(x => new SystemDepartment { CompanyId = x.CompanyId, Code = x.Department.Code, Name = x.Department.Name })
+            .Select(x => new SystemDepartment
+            {
+                CompanyId = x.CompanyId, Code = x.Department.Code,
+                Name = SeedLanguage.Pick(configuration, x.Department.Name, x.Department.EnglishName),
+            })
             .ToList();
         db.AddRange(added);
         await db.SaveChangesAsync(cancellationToken);
@@ -139,8 +147,8 @@ public sealed partial class SystemDataSeeder(
             .Select(r => new SystemRole
             {
                 Code = r.Code,
-                Name = r.Name,
-                Description = r.Description,
+                Name = SeedLanguage.Pick(configuration, r.Name, r.EnglishName),
+                Description = SeedLanguage.Pick(configuration, r.Description, r.EnglishDescription),
                 DataScope = DataScope.Company,
                 IsFullAccess = r.IsFullAccess,
             })

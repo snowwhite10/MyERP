@@ -15,9 +15,11 @@ public sealed class SeedUserOptions
     public string Role { get; set; } = "";
 }
 
-public sealed record SeedCompany(string Code, string Name, string BaseCurrency, IReadOnlyList<SeedOrganizationUnit> Branches);
+/// <summary>示範公司；<c>EnglishName</c> 供英文示範資料（<c>Seed:Language=en</c>，WU-DOC-P1-DEMO-DATA、ADR-290）使用。</summary>
+public sealed record SeedCompany(
+    string Code, string Name, string BaseCurrency, IReadOnlyList<SeedOrganizationUnit> Branches, string? EnglishName = null);
 
-public sealed record SeedOrganizationUnit(string Code, string Name);
+public sealed record SeedOrganizationUnit(string Code, string Name, string? EnglishName = null);
 
 /// <summary>
 /// 種子角色。權限以規則表示，在種子執行時對照權限目錄展開：之後新模組宣告的權限，重新執行種子即補上（ADR-023）。
@@ -28,7 +30,9 @@ public sealed record SeedRole(
     string Description,
     string DepartmentCode,
     bool IsFullAccess,
-    Func<PermissionDefinition, bool> Grants);
+    Func<PermissionDefinition, bool> Grants,
+    string? EnglishName = null,
+    string? EnglishDescription = null);
 
 /// <summary>示範組織與角色（MASTER_PROMPT 第 12 節）；帳號與密碼在設定檔。</summary>
 public static class SystemSeedData
@@ -38,47 +42,56 @@ public static class SystemSeedData
         // 本位幣待 MD 幣別主檔與公司財務設定建立後寫入（ADR-023）；目前只作為示範資料的說明
         new("TW01", "MyERP 台灣股份有限公司", "TWD",
         [
-            new("TPE", "台北總公司"),
-            new("TXG", "台中分公司"),
-            new("KHH", "高雄分公司"),
-        ]),
+            new("TPE", "台北總公司", "Taipei Head Office"),
+            new("TXG", "台中分公司", "Taichung Branch"),
+            new("KHH", "高雄分公司", "Kaohsiung Branch"),
+        ], "Acme Trading Co., Ltd."),
         new("HK01", "MyERP 香港有限公司", "HKD",
         [
-            new("HKG", "香港總公司"),
-            new("KLN", "九龍分公司"),
-        ]),
+            new("HKG", "香港總公司", "Hong Kong Head Office"),
+            new("KLN", "九龍分公司", "Kowloon Branch"),
+        ], "Acme Trading (HK) Limited"),
     ];
 
     /// <summary>每間公司都建立的部門；部門不指定分店（全公司共用）。</summary>
     public static IReadOnlyList<SeedOrganizationUnit> Departments { get; } =
     [
-        new("ADM", "管理部"),
-        new("FIN", "財務部"),
-        new("SAL", "業務部"),
-        new("PUR", "採購部"),
-        new("WH", "倉儲部"),
-        new("PRD", "生產部"),
-        new("HR", "人資部"),
+        new("ADM", "管理部", "Administration"),
+        new("FIN", "財務部", "Finance"),
+        new("SAL", "業務部", "Sales"),
+        new("PUR", "採購部", "Purchasing"),
+        new("WH", "倉儲部", "Warehouse"),
+        new("PRD", "生產部", "Production"),
+        new("HR", "人資部", "Human Resources"),
     ];
 
     public static IReadOnlyList<SeedRole> Roles { get; } =
     [
-        new("ADMIN", "系統管理員", "全部權限", "ADM", IsFullAccess: true, _ => false),
+        new("ADMIN", "系統管理員", "全部權限", "ADM", IsFullAccess: true, _ => false,
+            "System Administrator", "Full access"),
         new("FINANCE", "財務", "FI、CO 全部；其他唯讀", "FIN", false,
-            p => InModule(p, "FI", "CO") || IsView(p) || IsOwnApproval(p)),
+            p => InModule(p, "FI", "CO") || IsView(p) || IsOwnApproval(p),
+            "Finance", "FI and CO full access; read-only elsewhere"),
         new("SALES", "銷售", "SD、CRM 全部；庫存唯讀", "SAL", false,
-            p => InModule(p, "SD", "CRM") || (InModule(p, "INV") && IsView(p)) || IsOwnApproval(p)),
+            p => InModule(p, "SD", "CRM") || (InModule(p, "INV") && IsView(p)) || IsOwnApproval(p),
+            "Sales", "SD and CRM full access; inventory read-only"),
         new("PURCHASE", "採購", "PUR、供應商主檔", "PUR", false,
-            p => InModule(p, "PUR") || OnResource(p, "MD", "SUPPLIER") || IsOwnApproval(p)),
+            p => InModule(p, "PUR") || OnResource(p, "MD", "SUPPLIER") || IsOwnApproval(p),
+            "Purchasing", "PUR and supplier master data"),
         new("WAREHOUSE", "倉庫", "INV（含倉儲作業）", "WH", false,
-            p => InModule(p, "INV") || IsOwnApproval(p)),
+            p => InModule(p, "INV") || IsOwnApproval(p),
+            "Warehouse", "INV including warehouse operations"),
         new("PRODUCTION", "生產", "PP、QM、PM", "PRD", false,
-            p => InModule(p, "PP", "QM", "PM") || IsOwnApproval(p)),
+            p => InModule(p, "PP", "QM", "PM") || IsOwnApproval(p),
+            "Production", "PP, QM and PM"),
         new("HR", "人資", "HR", "HR", false,
-            p => InModule(p, "HR") || IsOwnApproval(p)),
+            p => InModule(p, "HR") || IsOwnApproval(p),
+            "Human Resources", "HR"),
         new("MANAGER", "主管", "各模組審批權限 + 全部報表（含各模組查詢）", "ADM", false,
-            p => IsOwnApproval(p) || HasAction(p, "APPROVE", "REJECT") || IsApproverOverride(p) || InModule(p, "BI") || IsView(p)),
-        new("VIEWER", "唯讀", "全系統唯讀；本人通知可標記已讀", "ADM", false, p => IsView(p) || IsOwnNotification(p)),
+            p => IsOwnApproval(p) || HasAction(p, "APPROVE", "REJECT") || IsApproverOverride(p) || InModule(p, "BI") || IsView(p),
+            "Manager", "Approvals in every module and all reports"),
+        new("VIEWER", "唯讀", "全系統唯讀；本人通知可標記已讀", "ADM", false, p => IsView(p) || IsOwnNotification(p),
+            "Viewer", "Read-only access; may mark own notifications as read"),
     ];
 
     private static bool InModule(PermissionDefinition p, params string[] modules) =>
