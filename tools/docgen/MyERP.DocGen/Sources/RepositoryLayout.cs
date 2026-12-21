@@ -36,6 +36,13 @@ public sealed class RepositoryLayout
         return File.Exists(path) ? path : null;
     }
 
+    /// <summary>English dark-theme real screenshot (captured for important screens only), or null.</summary>
+    public string? ActualDarkScreenshot(string interfaceKey)
+    {
+        var path = Path.Combine(UiShotsDirectory, $"{interfaceKey}-normal-dark-en.png");
+        return File.Exists(path) ? path : null;
+    }
+
     public string Combine(string relative) => Path.GetFullPath(Path.Combine(Root, relative.Replace('/', Path.DirectorySeparatorChar)));
 
     /// <summary>repo 相對路徑（正斜線），用於報告與錯誤訊息。</summary>

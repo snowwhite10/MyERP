@@ -4,9 +4,9 @@
     "status":  "IN_PROGRESS",
     "phase":  "P1",
     "currentModule":  "DOC",
-    "currentWorkUnit":  "WU-DOC-P1-SDS-UI",
-    "lastCompletedWorkUnit":  "WU-DOC-P1-PROTO",
-    "nextAction":  "第一期衝刺：按 backlog 收窄表次序 15，做 WU-DOC-P1-SDS-UI（在 feature/doc-p1-srs-fixes 分支）：SDS 4.2 User Interface Design 每個已擷取介面嵌入實際截圖（RepositoryLayout.ActualScreenshot 亮色；有 -normal-dark-en.png 的重要頁面另附暗色），次序與 SRS 4.4／4.5 一致；未擷取介面標「Planned」而非 [Pending]（OUTPUT_PENDING_SCREENSHOT 現有 200 Error 須歸零）；帶 DB 重產 SRS、SDS、需求總表 0 Error（DocGen：dotnet tools/docgen/MyERP.DocGen/bin/Debug/net10.0/MyERP.DocGen.dll --root . --connection \u003cmyerp\u003e）。SRS 4.5 已按 ADR-289 改用實際畫面＋WireframeLayout 線框（次序 14 完成）。之後分支全量驗證再合併 main。13 項 deferredVerifications 不單獨挑驗；WU-FI-010b3、WU-DOC-NAME-CLEANUP、WU-PUR-RECEIPT-DETAIL-NULL 屬 2027-01／第二期。",
+    "currentWorkUnit":  "WU-DOC-P1-BRANCH-MERGE",
+    "lastCompletedWorkUnit":  "WU-DOC-P1-SDS-UI",
+    "nextAction":  "第一期衝刺：收窄表次序 10–15 已完成。做 WU-DOC-P1-BRANCH-MERGE（在 feature/doc-p1-srs-fixes 分支）：先跑記憶體守衛（tools/scripts/Test-SqlMemoryGate.ps1）；PASS 則後端 Debug 建置、後端全量 dotnet test --solution src/backend/MyERP.sln --no-build --max-threads 2、前端 ng build 與 ng test --watch=false、DocGen 帶 DB 重產 0 Error；全部通過後合併 main、push、刪分支並清 openBranches。DEFER 則按第 1 節延後並寫 SKIP。此分支只改 DocGen、擷取腳本與文件資產，不改 src。13 項 deferredVerifications 不單獨挑驗；WU-FI-010b3、WU-DOC-NAME-CLEANUP、WU-PUR-RECEIPT-DETAIL-NULL 屬 2027-01／第二期。",
     "modules":  {
                     "SYS":  "DONE",
                     "MD":  "DONE",
@@ -157,7 +157,8 @@
                              "WU-DOC-P1-LANG-FIX":  0,
                              "WU-DOC-P1-USECASE":  0,
                              "WU-DOC-P1-UI-SHOTS":  0,
-                             "WU-DOC-P1-PROTO":  0
+                             "WU-DOC-P1-PROTO":  0,
+                             "WU-DOC-P1-SDS-UI":  0
                          },
     "blockedWorkUnits":  [
 
@@ -309,5 +310,5 @@
                      "consecutiveRoundsWithoutIdea":  0
                  },
     "lastSuccessfulPush":  "2026-12-21T19:42:43+08:00",
-    "updatedAt":  "2026-12-21T19:42:43+08:00"
+    "updatedAt":  "2026-12-21T19:45:53+08:00"
 }
