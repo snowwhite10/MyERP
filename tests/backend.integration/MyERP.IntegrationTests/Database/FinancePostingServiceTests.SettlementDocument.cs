@@ -86,6 +86,10 @@ public sealed partial class FinancePostingServiceTests
         Assert.Equal(1, await command.ExecuteNonQueryAsync(TestContext.Current.CancellationToken));
     }
 
+    // ADR-279: saved lines also carry the receivable source and posting date (SD invoice number is null without an SD label).
+    private static CollectionSettlementDocumentLineDetail SettledLine(int lineNo, long receivableId, decimal amount,
+        decimal open, long sourceId) => new(lineNo, receivableId, amount, open, null, "Invoice", sourceId, BusinessDate);
+
     [Fact]
     public async Task SettlementDraftTakesCustomerFromPostedReceiptSortsLinesAndChangesNoBalance()
     {
@@ -109,7 +113,7 @@ public sealed partial class FinancePostingServiceTests
         Assert.Equal((WriteOffReceiptId, (string?)null, (decimal?)1_000m, BusinessDate, 7L, (long?)null),
             (created.ReceiptId, created.ReceiptDocumentNo, created.ReceiptUnappliedAmount, created.BusinessDate,
                 created.CreatedBy, created.UpdatedBy));
-        Assert.Equal([new(1, a, 400m, 400m), new(2, b, 300.5m, 700m)], created.Lines);
+        Assert.Equal([SettledLine(1, a, 400m, 400m, 5101), SettledLine(2, b, 300.5m, 700m, 5102)], created.Lines);
         var read = await SettlementDocAsync(provider, s => s.GetAsync(created.Id, token));
         Assert.Equal(created.Lines, read.Lines);
         Assert.Equal(created with { Lines = read.Lines }, read);
@@ -228,7 +232,7 @@ public sealed partial class FinancePostingServiceTests
         Assert.Equal((0, (0, 0)), (actor.Numbers, await SettlementDocCountAsync(companyId, includeDeleted: true)));
 
         var exact = await SettlementDocAsync(provider, s => s.CreateAsync(SettlementInput((open, 300m)), token));
-        Assert.Equal([new(1, open, 300m, 300m)], exact.Lines);
+        Assert.Equal([SettledLine(1, open, 300m, 300m, 5301)], exact.Lines);
     }
 
     [Fact]
@@ -296,7 +300,7 @@ public sealed partial class FinancePostingServiceTests
             SettlementInput((b, 200m), (a, 50m)) with { Remark = "改分配" }, token));
         Assert.Equal((2, 250m, "改分配", (long?)7, created.DocumentNo),
             (updated.Version, updated.TotalAmount, updated.Remark, updated.UpdatedBy, updated.DocumentNo));
-        Assert.Equal([new(1, a, 50m, 300m), new(2, b, 200m, 300m)], updated.Lines);
+        Assert.Equal([SettledLine(1, a, 50m, 300m, 5501), SettledLine(2, b, 200m, 300m, 5502)], updated.Lines);
         Assert.Equal((1, 2), await SettlementDocCountAsync(companyId));
 
         var stale = await Assert.ThrowsAsync<ConflictException>(() => SettlementDocAsync(provider, s =>
@@ -321,7 +325,7 @@ public sealed partial class FinancePostingServiceTests
             var error = await Assert.ThrowsAsync<BusinessRuleException>(() => SettlementDocAsync(provider, s =>
                 s.ReplaceAsync(created.Id, version, SettlementInput((a, 5m)), token)));
             Assert.Equal(CollectionSettlementDocumentErrors.InvalidStatus, error.ErrorCode);
-            Assert.Equal([new(1, b, 10m, 300m)],
+            Assert.Equal([SettledLine(1, b, 10m, 300m, 5502)],
                 (await SettlementDocAsync(provider, s => s.GetAsync(created.Id, token))).Lines);
         }
     }
