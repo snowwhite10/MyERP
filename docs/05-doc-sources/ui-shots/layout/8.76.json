@@ -1,0 +1,16 @@
+{"frame":true,"width":1060,"active":"Notifications","items":[
+{"k":"box","x":-220,"y":-56,"w":1280,"h":800},
+{"k":"text","x":24,"y":27,"w":163,"h":37,"t":"Notifications","s":28},
+{"k":"button","x":24,"y":82,"w":107,"h":32,"t":"Unread only","s":14,"n":"sys notifications filter"},
+{"k":"button","x":139,"y":82,"w":130,"h":32,"t":"Mark all as read","s":14,"n":"sys notifications read all","d":1},
+{"k":"box","x":24,"y":126,"w":1012,"h":110},
+{"k":"table","x":24,"y":126,"w":1012,"h":110,"n":"sys notifications table"},
+{"k":"head","x":24,"y":126,"w":1012,"h":55},
+{"k":"text","x":40,"y":143,"w":58,"h":19,"t":"Category","s":14},
+{"k":"text","x":273,"y":143,"w":56,"h":19,"t":"Message","s":14},
+{"k":"text","x":500,"y":143,"w":31,"h":19,"t":"Time","s":14},
+{"k":"text","x":664,"y":143,"w":39,"h":19,"t":"Status","s":14},
+{"k":"text","x":847,"y":143,"w":47,"h":19,"t":"Actions","s":14},
+{"k":"rule","x":24,"y":235,"w":1012,"h":1},
+{"k":"text","x":481,"y":198,"w":98,"h":19,"t":"No notifications","s":14}
+]}

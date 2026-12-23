@@ -7,9 +7,10 @@
     Development seeder with Seed:Language=en, starts the real API, loads the
     English demo data through the API (tests/e2e/seed-demo-data.mjs), starts the
     production frontend proxy, and runs Playwright capture (ADR-290).
+    -Layout writes the screen layouts for the SRS 4.5 wireframes (ui-shots/layout) instead of screenshots (ADR-295).
     No credentials are stored in screenshots or source files.
 #>
-param([switch]$NoBuild, [switch]$Reset, [ValidateSet('all','sys','lists','fi','md','bi','sd','forms','dialogs','none')][string]$Batch = 'all',
+param([switch]$NoBuild, [switch]$Reset, [switch]$Layout, [ValidateSet('all','sys','lists','fi','md','bi','sd','forms','dialogs','none')][string]$Batch = 'all',
     [ValidatePattern('^myerp_demo[a-z0-9_]*$')][string]$Database = 'myerp_demo')
 
 $ErrorActionPreference = 'Stop'
@@ -76,6 +77,7 @@ if ($null -eq $admin) { throw 'Admin seed user is missing.' }
 $env:MYERP_DOC_SHOT_USER = $admin.Username
 $env:MYERP_DOC_SHOT_PASSWORD = $admin.Password
 $env:MYERP_DOC_SHOT_URL = 'http://127.0.0.1:4301'
+$env:MYERP_DOC_SHOT_MODE = if ($Layout) { 'layout' } else { 'screenshot' }
 $env:E2E_API_URL = 'http://127.0.0.1:5180'
 $env:PLAYWRIGHT_BROWSERS_PATH = Join-Path $repoRoot '.tools/ms-playwright'
 $api = $null
@@ -110,6 +112,7 @@ try {
     Remove-Item Env:MYERP_DOC_SHOT_PASSWORD -ErrorAction SilentlyContinue
     Remove-Item Env:MYERP_DOC_SHOT_USER -ErrorAction SilentlyContinue
     Remove-Item Env:MYERP_DOC_SHOT_URL -ErrorAction SilentlyContinue
+    Remove-Item Env:MYERP_DOC_SHOT_MODE -ErrorAction SilentlyContinue
     Remove-Item Env:E2E_API_URL -ErrorAction SilentlyContinue
     Remove-Item Env:ConnectionStrings__MyErp -ErrorAction SilentlyContinue
     Remove-Item Env:Seed__Language -ErrorAction SilentlyContinue

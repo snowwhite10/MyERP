@@ -38,7 +38,7 @@ public static class InterfaceSections
 
     /// <summary>
     /// SDS 4.2：每個介面都內嵌圖片（WU-DOC-P1-SDS-ALL-SHOTS）。有實際亮色截圖就用（有暗色者另附 Dark mode 圖）；
-    /// 未實作的介面（planned-interfaces.md）嵌入 SRS 4.5 線框圖，圖說註明「Wireframe – planned interface」；
+    /// 未實作的介面（planned-interfaces.md）嵌入另行渲染、標明未實作的線框圖（不與 SRS 4.5 同圖，ADR-295），圖說註明「Wireframe – planned interface」；
     /// 已實作但未擷取的介面只寫 Missing 說明、不放圖，由 OutputTextChecker 報 OUTPUT_UI_IMAGE_MISSING。
     /// </summary>
     /// <returns>The kind of image embedded.</returns>

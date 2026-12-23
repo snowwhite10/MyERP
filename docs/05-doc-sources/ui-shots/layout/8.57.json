@@ -1,0 +1,18 @@
+{"frame":true,"width":1060,"active":"Logo & stamp","items":[
+{"k":"box","x":-220,"y":-56,"w":1280,"h":800},
+{"k":"text","x":24,"y":26,"w":133,"h":28,"t":"Logo & stamp","s":21},
+{"k":"button","x":962,"y":25,"w":74,"h":32,"t":"Reload","s":14,"n":"image reload"},
+{"k":"text","x":24,"y":74,"w":643,"h":19,"t":"PNG or JPEG, up to 1 MB, 16–2048 pixels wide and high. Whether they are printed is set in Print settings.","s":14},
+{"k":"box","x":24,"y":111,"w":498,"h":331,"n":"image card Logo | image file Logo"},
+{"k":"rule","x":25,"y":169,"w":496,"h":1},
+{"k":"text","x":49,"y":130,"w":106,"h":21,"t":"Company logo","s":16},
+{"k":"box","x":49,"y":193,"w":448,"h":180},
+{"k":"text","x":230,"y":273,"w":86,"h":19,"t":"Not uploaded","s":14},
+{"k":"button","x":49,"y":385,"w":77,"h":32,"t":"Upload","s":14,"n":"image upload Logo","p":1},
+{"k":"box","x":538,"y":111,"w":498,"h":331,"n":"image card Stamp | image file Stamp"},
+{"k":"rule","x":539,"y":169,"w":496,"h":1},
+{"k":"text","x":563,"y":130,"w":118,"h":21,"t":"Company stamp","s":16},
+{"k":"box","x":563,"y":193,"w":448,"h":180},
+{"k":"text","x":744,"y":273,"w":86,"h":19,"t":"Not uploaded","s":14},
+{"k":"button","x":563,"y":385,"w":77,"h":32,"t":"Upload","s":14,"n":"image upload Stamp","p":1}
+]}

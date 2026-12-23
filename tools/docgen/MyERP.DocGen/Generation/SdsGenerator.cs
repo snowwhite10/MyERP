@@ -58,7 +58,7 @@ public static class SdsGenerator
         InterfaceSections.Write(writer, context.Requirements, "4.2.1", definition =>
             InterfaceSections.SystemScreenshots(writer, definition,
                 context.Layout.ActualScreenshot(definition.Key), context.Layout.ActualDarkScreenshot(definition.Key), "4.2.1",
-                planned.Contains(definition.Key) ? context.Layout.WireframeScreenshot(definition.Key) : null));
+                planned.Contains(definition.Key) ? context.Layout.PlannedScreenshot(definition.Key) : null));
 
         writer.Save();
         return new DocumentResult(path, writer.Outline.ToList(), narrative.MissingSources.ToList());

@@ -9,43 +9,46 @@ public sealed record PrototypePage(string InterfaceKey, string FileName);
 
 /// <summary>
 /// Standalone SRS 4.5 wireframes. The ordered SRS 4.4 interface list is the sole source.
-/// Interfaces that already have a real light-theme screenshot use that screen in SRS 4.5 and get no wireframe (ADR-289).
+/// Every interface gets a wireframe, whether or not it is implemented; real screenshots belong to SDS 4.2 only (ADR-295).
 /// </summary>
 public static class PrototypePages
 {
     private static readonly UTF8Encoding Utf8 = new(false);
 
-    public static IReadOnlyList<PrototypePage> Generate(RequirementSet requirements, string directory, Func<InterfaceDefinition, bool>? hasActualScreen = null, DatabaseSchema? schema = null)
+    public static IReadOnlyList<PrototypePage> Generate(RequirementSet requirements, string directory, DatabaseSchema? schema = null,
+        Func<string, ScreenLayout?>? screenOf = null, IReadOnlySet<string>? planned = null)
     {
         ArgumentNullException.ThrowIfNull(requirements);
         ArgumentException.ThrowIfNullOrWhiteSpace(directory);
         Directory.CreateDirectory(directory);
-        var actual = hasActualScreen ?? (_ => false);
         var pages = new List<PrototypePage>();
-        var entries = new List<(InterfaceDefinition Definition, string? FileName)>();
+        var entries = new List<(InterfaceDefinition Definition, string FileName)>();
         foreach (var definition in requirements.OrderedInterfaces)
         {
-            if (actual(definition))
+            var fileName = $"4.5.1.{definition.Module}.{definition.Number}.html";
+            var items = requirements.ItemsOf(definition).ToList();
+            var data = WireframeDataResolver.Resolve(definition, requirements, schema);
+            File.WriteAllText(Path.Combine(directory, fileName), RenderPage(definition, items, data, screenOf?.Invoke(definition.Key), planned: false), Utf8);
+            pages.Add(new PrototypePage(definition.Key, fileName));
+            if (planned?.Contains(definition.Key) == true)
             {
-                entries.Add((definition, null));
-                continue;
+                // SDS 4.2 shows its own marked image, never the SRS 4.5 one.
+                var plannedName = $"4.2.1.{definition.Key}.html";
+                File.WriteAllText(Path.Combine(directory, plannedName), RenderPage(definition, items, data, null, planned: true), Utf8);
+                pages.Add(new PrototypePage(definition.Key, plannedName));
             }
 
-            var fileName = $"4.5.1.{definition.Module}.{definition.Number}.html";
-            var html = RenderPage(definition, requirements.ItemsOf(definition).ToList(), WireframeDataResolver.Resolve(definition, requirements, schema));
-            File.WriteAllText(Path.Combine(directory, fileName), html, Utf8);
-            pages.Add(new PrototypePage(definition.Key, fileName));
             entries.Add((definition, fileName));
         }
 
         var currentFiles = pages.Select(page => page.FileName).ToHashSet(StringComparer.OrdinalIgnoreCase);
-        foreach (var oldFile in Directory.EnumerateFiles(directory, "4.5.1.*.html"))
+        foreach (var oldFile in Directory.EnumerateFiles(directory, "4.*.html"))
         {
             if (!currentFiles.Contains(Path.GetFileName(oldFile))) File.Delete(oldFile);
         }
         var currentScreenshots = pages.Select(page => Path.ChangeExtension(page.FileName, ".png"))
             .ToHashSet(StringComparer.OrdinalIgnoreCase);
-        foreach (var oldFile in Directory.EnumerateFiles(directory, "4.5.1.*.png"))
+        foreach (var oldFile in Directory.EnumerateFiles(directory, "4.*.png"))
         {
             if (!currentScreenshots.Contains(Path.GetFileName(oldFile))) File.Delete(oldFile);
         }
@@ -54,34 +57,25 @@ public static class PrototypePages
         return pages;
     }
 
-    private static string RenderPage(InterfaceDefinition definition, IReadOnlyList<InterfaceItem> items, WireframeData data)
+    private static string RenderPage(InterfaceDefinition definition, IReadOnlyList<InterfaceItem> items, WireframeData data, ScreenLayout? screen, bool planned)
     {
         var html = new StringBuilder();
         html.Append("<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>")
-            .Append(E($"4.5.1.{definition.Key} {definition.Name}")).Append("</title><style>").Append(WireframeLayout.Css).Append("</style></head><body>");
-        WireframeLayout.Render(html, definition, items, data);
+            .Append(E($"4.5.1.{definition.Key} {definition.Name}")).Append("</title><style>").Append(WireframeLayout.Css).Append(screen is null ? string.Empty : WireframeScreen.Css).Append("</style></head><body>");
+        WireframeLayout.Render(html, definition, items, data, screen, planned);
         html.Append("</body></html>");
         return html.ToString();
     }
 
-    private static string RenderIndex(IEnumerable<(InterfaceDefinition Definition, string? FileName)> entries)
+    private static string RenderIndex(IEnumerable<(InterfaceDefinition Definition, string FileName)> entries)
     {
         var html = new StringBuilder();
         Start(html, "SRS 4.5 User Interface Prototypes");
         html.Append("<a class=\"skip\" href=\"#main\">Skip to content</a><main id=\"main\" class=\"page\"><p class=\"eyebrow\">SRS 4.5 · User Portal</p><h1>Interface Prototypes</h1>")
-            .Append("<p class=\"note\">The list follows the SRS 4.4 interface sequence. Interfaces with a captured screen use the real system screenshot in SRS 4.5.</p><nav aria-label=\"Interface prototypes\"><ol>");
+            .Append("<p class=\"note\">The list follows the SRS 4.4 interface sequence. Every page is a requirement-stage wireframe; the implemented screens are shown in SDS 4.2.</p><nav aria-label=\"Interface prototypes\"><ol>");
         foreach (var (definition, fileName) in entries)
         {
-            html.Append("<li>");
-            if (fileName is null)
-            {
-                html.Append("4.5.1.").Append(E(definition.Key)).Append(' ').Append(E(definition.Name)).Append(" <small>(real screenshot)</small>");
-            }
-            else
-            {
-                html.Append("<a href=\"").Append(E(fileName)).Append("\">4.5.1.").Append(E(definition.Key)).Append(' ').Append(E(definition.Name)).Append("</a> <small>(wireframe)</small>");
-            }
-            html.Append("</li>");
+            html.Append("<li><a href=\"").Append(E(fileName)).Append("\">4.5.1.").Append(E(definition.Key)).Append(' ').Append(E(definition.Name)).Append("</a></li>");
         }
         html.Append("</ol></nav></main></body></html>");
         return html.ToString();

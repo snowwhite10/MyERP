@@ -42,6 +42,8 @@ WU-P0-035（2026-10-27）真實 SQL 驗證：舊查詢逐欄以相關 `INFORMATI
 
 WU-DOC-P1-PROTO（2026-12-21，ADR-289）起：`docs/05-doc-sources/ui-shots/system/<模組>.<介面>-normal-light-en.png` 存在的介面，SRS 4.5 直接嵌入該實際畫面，`prototypes/` 不再產生該介面的 HTML／PNG（重產時自動刪除）。其餘介面的 HTML 為版面式線框（`Generation/WireframeLayout.cs`）：依 4.4 Item 的「(Type)」後綴畫出頁首、側欄、標題列、工具列、篩選列或雙欄表單、表格（操作欄、分頁）、提示框、面板、對話框與頁尾按鈕；`Select …` 介面畫成模態對話框。控件帶 4.4 項目序號，頁底圖例列出項目、REQ_IO ID 與用途。`index.html` 仍列出全部介面並註明「real screenshot」或「wireframe」。補拍實際畫面後重產即可改用實際畫面。
 
+> 上段「直接嵌入實際畫面」已由 ADR-295 撤回，見下方「SRS 4.5 全部用灰階線框」。
+
 WU-DOC-P1-WIREFRAME（2026-12-23，ADR-291）起：線框按介面類型（`WireframeLayout.KindOf`：列表頁、建立／編輯頁、明細頁、對話框）畫完整版面，外觀對齊實際系統（白色側欄與頂部列）。`WireframeDataResolver` 以 REQ_F 重疊與名稱字詞選出 SRS 4.3 資料表，帶 `--connection` 時以實際欄位（略去技術與稽核欄）補足表單欄位、表格欄與明細行，`WireframeSamples` 產生固定英文示意值；無連線時只用標準版面。只有 4.4 項目帶編號，補足元素不編號並在圖例說明來源表。`n
 WU-DOC-P1-SDS-UI（2026-12-21）起：SDS 4.2 按同一 `OrderedInterfaces` 次序，對有實際亮色畫面的介面嵌入該圖（`Figure 4.2.1.<模組>.<介面> <名稱>`），同名 `-normal-dark-en.png` 存在時另附 `(Dark mode)` 圖；未擷取的介面寫斜體「Planned: …」說明並指向 SRS `Figure 4.5.1.<模組>.<介面>` 原型，不再留 `[Pending]`。2026-12-21 帶 DB 重產：80 介面嵌圖（63 附暗色）、120 介面 Planned，0 Error。
 
@@ -164,9 +166,18 @@ WU-P0-032 測試情境（`DocumentGenerationTests.SdsDatabaseDesign_EmbedsErDiag
 | 權限、狀態、關聯 | DocGen 是離線文件產生器，沒有用戶／公司授權或業務單據狀態；來源關聯由既有一致性檢查負責 | 不適用 |
 | 錯誤、檔案 | Mermaid 渲染錯誤應使產生失敗，不得把圖說當成成功；非 ER Mermaid 區塊不納入 | U、隔離產出 |
 
+## SRS 4.5 全部用灰階線框（WU-DOC-P1-SRS-PROTO-ONLY、ADR-295）
+
+SRS 4.5 是需求階段的原型，SDS 4.2 是實際系統畫面，兩者不得用同一張圖。SRS 4.5 全部介面使用 DocGen 線框圖，不讀取實際截圖。
+
+- 版面來源：`docs/05-doc-sources/ui-shots/layout/<模組>.<介面>.json`，由 `Capture-RealUiShots.ps1 -Layout [-Batch …]` 產生。它沿用截圖腳本的頁面與步驟，但不截圖、不改動 `ui-shots/system/`，只以 `tests/e2e/extract-ui-layout.mjs` 讀出可見元件（文字、輸入框、按鈕、表格、區塊、圖表）的種類、位置、標籤與示範值；表格最多 5 列；出現 CJK 文字即失敗。單一介面重取：設定 `MYERP_DOC_SHOT_ONLY=2.4,8.2` 並加 `-NoBuild`。前端畫面改版後要重取版面再重產文件。
+- 繪製：`Generation/WireframeScreen.cs` 按相同位置畫成灰階線框，圖表與圖片畫成交叉框，側欄簡化為模組群組。4.4 項目編號按控件類型與名稱字詞對應；對應不到的項目（多為其他狀態）在圖例註明「not marked in this view」。
+- 沒有版面資料的介面（planned-interfaces.md）用 ADR-291 標準版面。
+- 檢查：`InterfaceImageChecker` 以 SHA-256 比對 SRS 4.5 與 SDS 4.2 的全部內嵌圖片，相同即報 `OUTPUT_UI_IMAGE_SHARED`（Error）。
+
 ## 文件截圖示範資料（WU-DOC-P1-DEMO-DATA、ADR-290）
 
-`tools/docgen/Capture-RealUiShots.ps1 [-NoBuild] [-Reset] [-Batch all|sys|lists|fi|md|bi|sd|forms|dialogs|none]`（`-Reset` 先以 dry run 確認庫名後刪除並重建示範庫，ADR-294） 只使用獨立的英文示範資料庫 `myerp_demo`（`-Database` 只接受 `myerp_demo*`），不碰共用開發庫 `myerp`：套用 migration → 以 `Seed:Language=en` 執行種子（英文馬來西亞公司 MY01、本位幣 MYR、分店、部門、角色、單號規則、幣別、科目）→ 啟動 API（Redis database 1）→ `tests/e2e/seed-demo-data.mjs` 經 API 冪等載入英文示範資料 → 擷取。`-Batch none` 只建立／補齊示範資料。示範資料只可用英文虛構名稱，不得使用 E2E 隨機名稱或中文；DocGen 無法讀圖內文字，重拍後須逐張目視並在進度記錄張數。
+`tools/docgen/Capture-RealUiShots.ps1 [-NoBuild] [-Reset] [-Layout] [-Batch all|sys|lists|fi|md|bi|sd|forms|dialogs|none]`（`-Reset` 先以 dry run 確認庫名後刪除並重建示範庫，ADR-294） 只使用獨立的英文示範資料庫 `myerp_demo`（`-Database` 只接受 `myerp_demo*`），不碰共用開發庫 `myerp`：套用 migration → 以 `Seed:Language=en` 執行種子（英文馬來西亞公司 MY01、本位幣 MYR、分店、部門、角色、單號規則、幣別、科目）→ 啟動 API（Redis database 1）→ `tests/e2e/seed-demo-data.mjs` 經 API 冪等載入英文示範資料 → 擷取。`-Batch none` 只建立／補齊示範資料。示範資料只可用英文虛構名稱，不得使用 E2E 隨機名稱或中文；DocGen 無法讀圖內文字，重拍後須逐張目視並在進度記錄張數。
 
 示範單據（WU-DOC-P1-DEMO-DATA-b）：`seed-demo-data.mjs` 在主檔之後經 API 建立 2026-11～12 月的 PUR（請購 6、詢價 5、採購訂單 10、收貨 8、退貨 4、採購發票 5）、INV（期初 5 批、其他入庫／出庫／調撥各 6、組裝／拆卸各 5、盤點 5）與 SD（價格規則 13、信用額度 12、報價 8、訂單 10、出庫 7、發票 5、退貨 4）。大多數單據經正常送審／過帳規則（無審批流程時即核准；有流程時以種子用戶核准），每類保留 1–2 張草稿供編輯頁擷取。冪等方式：各模組在其第一個列表仍為空時才建立（期初→採購→庫存→銷售→盤點），重跑「Created: nothing new」。中途失敗時以 `dotnet ef database drop`（`ConnectionStrings__MyErp` 指向 `myerp_demo`，先 `--dry-run` 確認庫名）刪除示範庫後重跑 `-Batch none`。寫入受 API 限流時腳本按 `Retry-After` 等待後重試，不放寬限流設定。
 
@@ -174,4 +185,4 @@ WU-P0-032 測試情境（`DocumentGenerationTests.SdsDatabaseDesign_EmbedsErDiag
 
 `-Batch dialogs` 擷取從列表頁開啟的建立／編輯表單、對話框（選擇、聯絡人、匯入、匯率、稅率、權限等）與次要頁面：開啟頁面後依序點擊開啟按鈕，等表單或對話框出現、載入圖示消失後截圖，不保存、不確認（8.71 確認框拍完即離開）。對話框只截可視範圍（遮罩只蓋可視範圍，整頁截圖下方會露出未變暗的頁面）。
 
-SDS 4.2 每個介面都內嵌圖片：有實際亮色截圖就用；`docs/05-doc-sources/ui-shots/planned-interfaces.md` 表中列出的未實作介面嵌入 SRS 4.5 線框圖，圖說為「Figure 4.2.1.x.y 名稱 (Wireframe – planned interface)」；其他沒有截圖的介面只寫 Missing 說明，`OutputTextChecker` 報 `OUTPUT_UI_IMAGE_MISSING`（Error，SRS 4.5／SDS 4.2 第 5 級介面標題之後到下一標題之前沒有圖片）。介面實作並擷取後，從 planned 表刪除該列。
+SDS 4.2 每個介面都內嵌圖片：有實際亮色截圖就用；`docs/05-doc-sources/ui-shots/planned-interfaces.md` 表中列出的未實作介面嵌入另行渲染、頂部有「Planned interface」橫幅的線框圖（`prototypes/4.2.1.<模組>.<介面>.png`），圖說為「Figure 4.2.1.x.y 名稱 (Wireframe – planned interface)」；其他沒有截圖的介面只寫 Missing 說明，`OutputTextChecker` 報 `OUTPUT_UI_IMAGE_MISSING`（Error，SRS 4.5／SDS 4.2 第 5 級介面標題之後到下一標題之前沒有圖片）。介面實作並擷取後，從 planned 表刪除該列。

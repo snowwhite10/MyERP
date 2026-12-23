@@ -1,9 +1,12 @@
 // Seeded, real API screenshots for WU-DOC-P1-UI-SHOTS. This is an artifact
 // capture command, not an E2E test. The launcher supplies credentials in env.
 // Usage: node capture-doc-ui.mjs [all|sys|lists|fi|md|bi|sd|forms|dialogs]
+// MYERP_DOC_SHOT_MODE=layout writes the screen layout JSON of each interface (SRS 4.5 wireframes, ADR-295) and takes
+// no screenshot: light theme only, so the screenshots of SDS 4.2 stay untouched.
 import { chromium } from 'playwright';
-import { mkdir } from 'node:fs/promises';
+import { mkdir, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
+import { extractLayout } from './extract-ui-layout.mjs';
 
 const base = process.env.MYERP_DOC_SHOT_URL;
 const username = process.env.MYERP_DOC_SHOT_USER;
@@ -12,7 +15,9 @@ if (!base || !username || !password) throw new Error('Screenshot URL and seed cr
 
 const batch = process.argv[2] ?? 'all';
 const output = resolve('../../docs/05-doc-sources/ui-shots/system');
-await mkdir(output, { recursive: true });
+const layoutMode = process.env.MYERP_DOC_SHOT_MODE === 'layout';
+const layoutOutput = resolve('../../docs/05-doc-sources/ui-shots/layout');
+await mkdir(layoutMode ? layoutOutput : output, { recursive: true });
 const browser = await chromium.launch();
 try {
   const context = await browser.newContext({ locale: 'en-US', viewport: { width: 1280, height: 800 }, timezoneId: 'Asia/Kuala_Lumpur' });
@@ -29,6 +34,7 @@ try {
   // opts.ready: marker of the loaded page when the data marker only appears after opts.prepare (for example a
   // report that shows rows only after Load). The theme switch reloads the page, so prepare runs after it.
   async function capture(id, path, marker, theme, opts = {}) {
+    if (layoutMode && theme === 'dark') return;
     const target = locate(opts.ready ?? marker);
     await page.goto(`${base}${path}`);
     await target.waitFor({ state: 'visible', timeout: 15000 });
@@ -39,7 +45,7 @@ try {
       await target.waitFor({ state: 'visible', timeout: 15000 });
       await page.waitForFunction(() => document.documentElement.classList.contains('erp-dark') &&
         !!document.querySelector('link#erp-theme-dark')?.sheet);
-    } else {
+    } else if (!layoutMode) { // layout mode never leaves the light theme, so it needs no reload
       await page.evaluate(() => localStorage.setItem('myerp.theme', 'light'));
       await page.reload();
       await target.waitFor({ state: 'visible', timeout: 15000 });
@@ -53,6 +59,12 @@ try {
     try {
       await page.waitForFunction(() => !document.querySelector('.ant-select-arrow-loading, .ant-spin-spinning, .ant-btn-loading'), null, { timeout: 10000 });
     } catch { console.log(`  ${id} ${theme}: still loading after 10 s`); }
+    if (layoutMode) {
+      await page.waitForTimeout(400); // dialog and chart entry animations
+      await writeFile(resolve(layoutOutput, `${id}.json`), await extractLayout(page), 'utf8');
+      console.log(`${id} layout`);
+      return;
+    }
     // A modal's mask covers only the viewport, so a full-page shot would show an undimmed page below it.
     const modalOpen = await page.locator('.ant-modal-wrap:visible').count() > 0;
     await page.screenshot({ path: resolve(output, `${id}-normal-${theme}-en.png`), fullPage: !modalOpen, animations: 'disabled' });
@@ -344,7 +356,8 @@ try {
   const selectRows = 'css:[data-testid^="erp-select-row-"]';
   const modal = 'css:.ant-modal-content';
   batches.dialogs = [
-    ['2.10', '/sal/quotations/new', selectRows, ['light'], steps('sd-quote-create-save', click('sd-quote-create-customer-pick'))],
+    ['2.10', '/sal/quotations/new', selectRows, ['light'], steps('sd-quote-create-save',
+      () => page.getByLabel('Currency code').first().fill('MYR'), click('sd-quote-create-customer-pick'))],
     ['2.3', '/sal/quotations', 'sd-quote-create-form', ['light'], edit('/sal/quotations', 'sd-quote-edit-link')],
     ['2.9', '/sal/deliveries', 'sd-delivery-edit-form', ['light'], edit('/sal/deliveries', 'sd-delivery-edit-link')],
     ['4.7', '/pur/purchase-orders/new', selectRows, ['light'], steps('pur-po-form-save', click('pur-po-form-supplier'))],

@@ -44,13 +44,23 @@ public sealed partial class RepositoryLayout
     }
 
     /// <summary>
-    /// Interfaces that are not implemented in the system yet (WU-DOC-P1-SDS-ALL-SHOTS). SDS 4.2 embeds their SRS 4.5
+    /// Interfaces that are not implemented in the system yet (WU-DOC-P1-SDS-ALL-SHOTS). SDS 4.2 embeds a marked
     /// wireframe captioned "Wireframe – planned interface"; every other interface must have a real screenshot.
     /// </summary>
     public string PlannedInterfacesFile => Combine("docs/05-doc-sources/ui-shots/planned-interfaces.md");
 
     /// <summary>Generated SRS 4.5 wireframe PNG of an interface (docs/99-output/prototypes).</summary>
     public string WireframeScreenshot(string interfaceKey) => Path.Combine(OutputDirectory, "prototypes", $"4.5.1.{interfaceKey}.png");
+
+    /// <summary>Generated SDS 4.2 wireframe PNG of a planned interface; differs from the SRS 4.5 image by its planned mark.</summary>
+    public string PlannedScreenshot(string interfaceKey) => Path.Combine(OutputDirectory, "prototypes", $"4.2.1.{interfaceKey}.png");
+
+    /// <summary>Layout of an implemented screen (Capture-RealUiShots.ps1 -Layout), or null for the standard wireframe layout.</summary>
+    public string? ScreenLayoutFile(string interfaceKey)
+    {
+        var path = Combine($"docs/05-doc-sources/ui-shots/layout/{interfaceKey}.json");
+        return File.Exists(path) ? path : null;
+    }
 
     /// <summary>Interface keys in the first column of the planned-interface table (for example <c>8.71</c>).</summary>
     public IReadOnlySet<string> PlannedInterfaces()
