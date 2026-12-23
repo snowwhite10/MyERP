@@ -1,3 +1,5 @@
+using Microsoft.Extensions.Configuration;
+using MyERP.Shared.Infrastructure.Seeding;
 using MyERP.Shared.Security;
 
 namespace MyERP.Modules.System.Application.Seeding;
@@ -15,11 +17,15 @@ public sealed class SeedUserOptions
     public string Role { get; set; } = "";
 }
 
-/// <summary>示範公司；<c>EnglishName</c> 供英文示範資料（<c>Seed:Language=en</c>，WU-DOC-P1-DEMO-DATA、ADR-290）使用。</summary>
+/// <summary>
+/// 示範公司；<c>English*</c> 供英文示範資料（<c>Seed:Language=en</c>，WU-DOC-P1-DEMO-DATA、ADR-290）使用。
+/// 英文示範資料是馬來西亞公司（WU-DOC-P1-MYR、ADR-294）：<c>EnglishCode</c>／<c>EnglishBaseCurrency</c> 取代代碼與本位幣。
+/// </summary>
 public sealed record SeedCompany(
-    string Code, string Name, string BaseCurrency, IReadOnlyList<SeedOrganizationUnit> Branches, string? EnglishName = null);
+    string Code, string Name, string BaseCurrency, IReadOnlyList<SeedOrganizationUnit> Branches, string? EnglishName = null,
+    string? EnglishCode = null, string? EnglishBaseCurrency = null);
 
-public sealed record SeedOrganizationUnit(string Code, string Name, string? EnglishName = null);
+public sealed record SeedOrganizationUnit(string Code, string Name, string? EnglishName = null, string? EnglishCode = null);
 
 /// <summary>
 /// 種子角色。權限以規則表示，在種子執行時對照權限目錄展開：之後新模組宣告的權限，重新執行種子即補上（ADR-023）。
@@ -42,10 +48,10 @@ public static class SystemSeedData
         // 本位幣待 MD 幣別主檔與公司財務設定建立後寫入（ADR-023）；目前只作為示範資料的說明
         new("TW01", "MyERP 台灣股份有限公司", "TWD",
         [
-            new("TPE", "台北總公司", "Taipei Head Office"),
-            new("TXG", "台中分公司", "Taichung Branch"),
-            new("KHH", "高雄分公司", "Kaohsiung Branch"),
-        ], "Acme Trading Co., Ltd."),
+            new("TPE", "台北總公司", "Kuala Lumpur Head Office", "KUL"),
+            new("TXG", "台中分公司", "Penang Branch", "PEN"),
+            new("KHH", "高雄分公司", "Johor Bahru Branch", "JHB"),
+        ], "Acme Trading Sdn. Bhd.", "MY01", "MYR"),
         new("HK01", "MyERP 香港有限公司", "HKD",
         [
             new("HKG", "香港總公司", "Hong Kong Head Office"),
@@ -54,6 +60,21 @@ public static class SystemSeedData
     ];
 
     /// <summary>每間公司都建立的部門；部門不指定分店（全公司共用）。</summary>
+    /// <summary>
+    /// 依種子語言取得示範公司：英文模式改用英文代碼、本位幣與名稱（含分店，ADR-294）；
+    /// 其他模式原樣回傳 <see cref="Companies"/>，既有開發庫、測試與 E2E 不受影響。
+    /// </summary>
+    public static IReadOnlyList<SeedCompany> CompaniesFor(IConfiguration? configuration) =>
+        !SeedLanguage.IsEnglish(configuration)
+            ? Companies
+            : [.. Companies.Select(c => c with
+            {
+                Code = c.EnglishCode ?? c.Code,
+                Name = c.EnglishName ?? c.Name,
+                BaseCurrency = c.EnglishBaseCurrency ?? c.BaseCurrency,
+                Branches = [.. c.Branches.Select(b => b with { Code = b.EnglishCode ?? b.Code, Name = b.EnglishName ?? b.Name })],
+            })];
+
     public static IReadOnlyList<SeedOrganizationUnit> Departments { get; } =
     [
         new("ADM", "管理部", "Administration"),

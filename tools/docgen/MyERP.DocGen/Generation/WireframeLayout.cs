@@ -273,7 +273,7 @@ public static partial class WireframeLayout
 
         html.Append("</nav><div class=\"main\"><header class=\"topbar\"><span class=\"ham\">☰</span><span class=\"crumb\">")
             .Append(E(ModuleCatalog.NameOf(definition.Module))).Append(" / ").Append(E(definition.Name))
-            .Append("</span><span class=\"tb dot\"></span><span class=\"tb sel\">TW01 Acme Trading Co.</span><span class=\"tb\">en</span><span class=\"tb dot\"></span>")
+            .Append("</span><span class=\"tb dot\"></span><span class=\"tb sel\">MY01 Acme Trading Sdn. Bhd.</span><span class=\"tb\">en</span><span class=\"tb dot\"></span>")
             .Append("<span class=\"tb\">admin</span><span class=\"tb\">Change password</span><span class=\"tb\">Personal settings</span></header><main id=\"main\" class=\"content\">");
     }
 

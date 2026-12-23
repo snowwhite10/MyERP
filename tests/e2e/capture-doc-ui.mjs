@@ -15,7 +15,7 @@ const output = resolve('../../docs/05-doc-sources/ui-shots/system');
 await mkdir(output, { recursive: true });
 const browser = await chromium.launch();
 try {
-  const context = await browser.newContext({ locale: 'en-US', viewport: { width: 1280, height: 800 }, timezoneId: 'Asia/Taipei' });
+  const context = await browser.newContext({ locale: 'en-US', viewport: { width: 1280, height: 800 }, timezoneId: 'Asia/Kuala_Lumpur' });
   const page = await context.newPage();
   const serverErrors = [];
   page.on('response', response => {
@@ -84,7 +84,7 @@ try {
   const dataRow = 'css:tbody > tr.ant-table-row';
   const both = ['light', 'dark'];
 
-  // BI reports: the seeded TW01 documents fall within this range (business dates 2026-11-15 .. 2026-12-19).
+  // BI reports: the seeded MY01 documents fall within this range (business dates 2026-11-15 .. 2026-12-19).
   const reportFrom = '2026-11-01';
   const reportThrough = '2026-12-31';
   const rowsOf = prefix => `[data-testid="${prefix}-table"] tbody > tr.ant-table-row`;
@@ -159,8 +159,8 @@ try {
       ['1.2', '/', 'home-title', both],
       ['1.3', '/change-password', 'password-current', both],
       ['1.4', '/personal-settings', 'personal-settings-page', both],
-      ['8.58', '/sys/companies', 'sys-organization-row-TW01', both],
-      ['8.59', '/sys/branches', 'sys-organization-row-TPE', both],
+      ['8.58', '/sys/companies', 'sys-organization-row-MY01', both],
+      ['8.59', '/sys/branches', 'sys-organization-row-KUL', both],
       ['8.60', '/sys/departments', 'sys-organization-row-ADM', both],
       ['8.64', '/sys/roles', 'sys-role-row-ADMIN', both],
       ['8.67', '/sys/number-rules', 'css:tr[data-testid^="sys-number-rule-row-"]', both],
@@ -243,8 +243,9 @@ try {
     ['2.14', '/sal/invoices', dataRow, both],
     ['2.16', '/sal/returns', dataRow, both],
     // Create pages light and dark; edit pages light, opened from a row-level edit link (see findEditPath).
-    ['2.2', '/sal/quotations/new', 'sd-quote-create-save', both],
-    ['2.5', '/sal/orders/new', 'sd-order-create-save', both],
+    // The create pages start with a fixed TWD default (backlog WU-SD-DEFAULT-CURRENCY); the demo company is Malaysian (ADR-294).
+    ['2.2', '/sal/quotations/new', 'sd-quote-create-save', both, { prepare: () => page.getByLabel('Currency code').first().fill('MYR') }],
+    ['2.5', '/sal/orders/new', 'sd-order-create-save', both, { prepare: () => page.getByTestId('sd-order-create-currency').fill('MYR') }],
     ['2.6', '/sal/orders', 'sd-order-create-save', ['light'], { edit: { list: '/sal/orders' } }],
     ['2.8', '/sal/deliveries/new', 'sd-delivery-create-save', both, sourced('sd-delivery-create-order-pick', 'sd-delivery-create-save')],
     ['2.12', '/sal/price-rules/new', 'sd-price-rule-form-save', both],

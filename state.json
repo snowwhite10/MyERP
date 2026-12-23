@@ -5,8 +5,8 @@
     "phase":  "P1",
     "currentModule":  "DOC",
     "currentWorkUnit":  "",
-    "lastCompletedWorkUnit":  "WU-DOC-P1-LIST-NUMBER",
-    "nextAction":  "第一期衝刺：按 backlog 收窄表次序，下一項為次序 21 WU-DOC-P1-MYR（在分支 feature/doc-p1-accept3 繼續，次序 20 WU-DOC-P1-LIST-NUMBER 已在此分支完成、未合併 main）：示範資料 myerp_demo 本位幣及單據貨幣改 MYR、公司代碼 TW01→MY01（名稱維持英文），線框示範值貨幣改 MYR，重拍受影響截圖並逐張目視，SRS／SDS／需求總表無 TWD／TW01／NT$（貨幣代碼清單除外），0 Error。之後依次 22 WU-DOC-P1-SDS-ALL-SHOTS、23 WU-DOC-P1-SRS-PROTO-ONLY、25 WU-DOC-ADR-NAME-CLEANUP（同一分支，於 24 合併前完成）、24 WU-DOC-P1-ACCEPT3-MERGE（全量驗證後合併 main）、26 WU-RUNNER-PAUSE-1231（CR-012 人手已決定）。WU-P0-E2E-NEAR-LIMIT（P3）在 26 之前不做。需新增測試的項目（WU-FI-010b3、WU-UX-P2-SHOT-P3、各 -T 項）屬 2027-01；13 項 deferredVerifications 不單獨挑驗。注意：BI_SD_PERF_019／022 要在機器空閒時以 --max-threads 1 單獨跑；E2E 會重寫 tests/qa 與 docs/02-modules/SYS/screenshots 的截圖，提交前還原。",
+    "lastCompletedWorkUnit":  "WU-DOC-P1-MYR",
+    "nextAction":  "第一期衝刺：按 backlog 收窄表次序，下一項為次序 22 WU-DOC-P1-SDS-ALL-SHOTS（在分支 feature/doc-p1-accept3 繼續，次序 20、21 已在此分支完成、未合併 main）：SDS 4.2 每個介面都要內嵌圖片——已實作介面用示範資料（myerp_demo，MY01／MYR，ADR-294）擷取實際截圖（含編輯頁、選擇對話框），未實作介面嵌入線框 PNG 並註明「Wireframe – planned interface」；DocGen 加 Error 檢查 SDS 4.2 介面無內嵌圖片即報錯；逐張目視；0 Error。擷取用 tools/docgen/Capture-RealUiShots.ps1（示範庫結構或公司變更時加 -Reset；全量擷取常有約 5 張因 API 限流／逾時 SKIPPED，以環境變數 MYERP_DOC_SHOT_ONLY=\u003cID,…\u003e 加 -NoBuild 單獨重拍，並檢查圖中是否有 Too many attempts 錯誤）。之後依次 23 WU-DOC-P1-SRS-PROTO-ONLY、25 WU-DOC-ADR-NAME-CLEANUP（同一分支，於 24 合併前完成）、24 WU-DOC-P1-ACCEPT3-MERGE（全量驗證後合併 main）、26 WU-RUNNER-PAUSE-1231（CR-012 人手已決定）。WU-P0-E2E-NEAR-LIMIT（P3）在 26 之前不做。需新增測試的項目（WU-FI-010b3、WU-UX-P2-SHOT-P3、WU-SD-DEFAULT-CURRENCY、各 -T 項）屬 2027-01；13 項 deferredVerifications 不單獨挑驗。注意：BI_SD_PERF_019／022 要在機器空閒時以 --max-threads 1 單獨跑；E2E 會重寫 tests/qa 與 docs/02-modules/SYS/screenshots 的截圖，提交前還原。",
     "modules":  {
                     "SYS":  "DONE",
                     "MD":  "DONE",
@@ -26,7 +26,7 @@
                 },
     "idCounters":  {
                        "REQ_DS43":  249,
-                       "ADR":  293,
+                       "ADR":  294,
                        "nextSrsModuleNo":  17
                    },
     "workUnitAttempts":  {
@@ -161,7 +161,8 @@
                              "WU-DOC-P1-SDS-UI":  0,
                              "WU-DOC-P1-DEMO-DATA-a":  0,
                              "WU-DOC-P1-DEMO-DATA-b":  0,
-                             "WU-DOC-P1-DEMO-DATA-c1":  0
+                             "WU-DOC-P1-DEMO-DATA-c1":  0,
+                             "WU-DOC-P1-MYR":  0
                          },
     "blockedWorkUnits":  [
 
@@ -309,7 +310,7 @@
                          {
                              "branch":  "feature/doc-p1-accept3",
                              "reason":  "第一期次序 20–25 共用分支（人手第三次驗收）；次序 24 全量驗證後才合併 main",
-                             "pending":  "次序 21 WU-DOC-P1-MYR、22、23、25，然後 24 合併"
+                             "pending":  "次序 22 WU-DOC-P1-SDS-ALL-SHOTS、23、25，然後 24 合併（20、21 已完成）"
                          }
                      ],
     "ideation":  {
@@ -317,5 +318,5 @@
                      "consecutiveRoundsWithoutIdea":  0
                  },
     "lastSuccessfulPush":  "2026-12-24T00:51:24+08:00",
-    "updatedAt":  "2026-12-24T00:57:55+08:00"
+    "updatedAt":  "2026-12-24T01:39:35+08:00"
 }

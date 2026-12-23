@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-    Capture seeded real API screenshots for WU-DOC-P1-UI-SHOTS / WU-DOC-P1-DEMO-DATA (-Batch all|sys|lists|fi|md|bi|sd|forms).
+    Capture seeded real API screenshots for WU-DOC-P1-UI-SHOTS / WU-DOC-P1-DEMO-DATA (-Batch all|sys|lists|fi|md|bi|sd|forms; -Reset drops and rebuilds the demo database first).
 .DESCRIPTION
     Builds both apps, applies migrations to the isolated English demo database
     (default myerp_demo, never the shared myerp development database), runs the
@@ -9,7 +9,7 @@
     production frontend proxy, and runs Playwright capture (ADR-290).
     No credentials are stored in screenshots or source files.
 #>
-param([switch]$NoBuild, [ValidateSet('all','sys','lists','fi','md','bi','sd','forms','none')][string]$Batch = 'all',
+param([switch]$NoBuild, [switch]$Reset, [ValidateSet('all','sys','lists','fi','md','bi','sd','forms','none')][string]$Batch = 'all',
     [ValidatePattern('^myerp_demo[a-z0-9_]*$')][string]$Database = 'myerp_demo')
 
 $ErrorActionPreference = 'Stop'
@@ -53,6 +53,18 @@ if (-not $NoBuild) {
     CheckExit 'Backend build'
     & (Join-Path $repoRoot 'tools/scripts/Invoke-Frontend.ps1') npx ng build
     CheckExit 'Frontend build'
+}
+if ($Reset) {
+    # Rebuild the demo database from scratch (e.g. after the demo company changed, ADR-294). ConnectionStrings__MyErp
+    # already points at the validated myerp_demo* name; the dry run must name it before anything is dropped.
+    $efProject = @('-p', (Join-Path $repoRoot 'src/backend/MyERP.Migrations'), '-s', $apiProject)
+    $ErrorActionPreference = 'Continue'
+    $dryRun = (dotnet ef database drop --dry-run --no-build @efProject 2>&1 | Out-String)
+    $ErrorActionPreference = 'Stop'
+    CheckExit 'Drop demo database (dry run)'
+    if ($dryRun -notmatch "'$Database'") { throw "Refusing to drop: the dry run did not name $Database.`n$dryRun" }
+    dotnet ef database drop --force --no-build @efProject
+    CheckExit 'Drop demo database'
 }
 dotnet ef database update --no-build -p (Join-Path $repoRoot 'src/backend/MyERP.Migrations') -s $apiProject --connection $demoConnection
 CheckExit 'Migration'

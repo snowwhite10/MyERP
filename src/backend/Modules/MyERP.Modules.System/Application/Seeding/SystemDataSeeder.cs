@@ -81,11 +81,11 @@ public sealed partial class SystemDataSeeder(
 
     private async Task<(Dictionary<string, long> Ids, int Created)> EnsureCompaniesAsync(CancellationToken cancellationToken)
     {
-        var codes = SystemSeedData.Companies.Select(c => c.Code).ToList();
+        var codes = SystemSeedData.CompaniesFor(configuration).Select(c => c.Code).ToList();
         var existing = await db.Set<SystemCompany>().IgnoreQueryFilters()
             .Where(c => codes.Contains(c.Code))
             .ToDictionaryAsync(c => c.Code, StringComparer.OrdinalIgnoreCase, cancellationToken);
-        var added = SystemSeedData.Companies
+        var added = SystemSeedData.CompaniesFor(configuration)
             .Where(c => !existing.ContainsKey(c.Code))
             .Select(c => new SystemCompany { Code = c.Code, Name = SeedLanguage.Pick(configuration, c.Name, c.EnglishName) })
             .ToList();
@@ -101,7 +101,7 @@ public sealed partial class SystemDataSeeder(
         var existing = await db.Set<SystemBranch>().IgnoreQueryFilters()
             .Where(b => companyIds.Contains(b.CompanyId))
             .ToListAsync(cancellationToken);
-        var added = SystemSeedData.Companies
+        var added = SystemSeedData.CompaniesFor(configuration)
             .SelectMany(c => c.Branches.Select(b => (CompanyId: companies[c.Code], Branch: b)))
             .Where(x => !existing.Any(e => e.CompanyId == x.CompanyId && SameCode(e.Code, x.Branch.Code)))
             .Select(x => new SystemBranch
@@ -221,14 +221,14 @@ public sealed partial class SystemDataSeeder(
         var links = await db.Set<SystemUserCompany>()
             .Where(l => userIds.Contains(l.UserId))
             .ToListAsync(cancellationToken);
-        var defaultCompanyId = companies[SystemSeedData.Companies[0].Code];
+        var defaultCompanyId = companies[SystemSeedData.CompaniesFor(configuration)[0].Code];
 
         var addedLinks = new List<SystemUserCompany>();
         foreach (var (seed, user) in active)
         {
             var role = SystemSeedData.Roles.Single(r => r.Code == seed.Role);
             var hasDefault = links.Any(l => l.UserId == user.Id && l.IsDefault);
-            foreach (var company in SystemSeedData.Companies)
+            foreach (var company in SystemSeedData.CompaniesFor(configuration))
             {
                 var companyId = companies[company.Code];
                 if (links.Any(l => l.UserId == user.Id && l.CompanyId == companyId))
