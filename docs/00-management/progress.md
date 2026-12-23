@@ -1,5 +1,6 @@
 # 進度總覽
 
+- 2026-12-23T21:59:51+08:00 WU-DOC-NAME-CLEANUP 完成（CR-H14 第 (3) 點，ADR-293；分支 feature/doc-name-cleanup 合併 main）：收窄表 1～19 已全部完成，人手 CR-H14 又要求優先，故不再等 2027-01。src、tests、docs/02-modules、ui-conventions 的內部參考名稱、對照 ID 與舊表名改為直接描述功能（113 處、44 檔）；DocGen 兩個類別改名 ReferenceOutline／ReferenceStyles；禁用名稱測試資料改為字串串接，斷言不變；新增 tools/scripts/Test-ForbiddenNames.ps1（掃描 0 處，植入名稱時正確以 1 結束）。既有 ADR 依第 18 節保留原文，兩條規則的衝突列 CR-013 待人手決定。驗證：SQL 守衛 PASS（14.08 GiB）；後端 Debug 建置 0 警告／0 錯誤；架構 2678/2678、DocGen 50/50、Shared 412/412、整合 1845/1845，另 BI_SD_PERF_019／022 單獨執行 2/2；前端單元 1716/1716；模擬 API E2E 840 passed／80 skipped（真實 API 規格）；真實 API E2E 80/80；帶 DB 隔離重產 DocGen 0 Error／373 Warning，一致性報告與改動前相同，故不重產正式文件。src 差異只有註解；依第 14 節未新增測試。下一項 WU-PUR-RECEIPT-DETAIL-NULL。
 - 2026-12-23T21:03:37+08:00 第一期時段邊界覆核：與上一輪（20:58:58）相比沒有變化，收窄表沒有次序 20 以後項目，git fetch 後 main 與 origin/main 同步；無可執行新工作單元，記 SKIP。CR-012 待人手決定。未重跑建置或測試。
 - 2026-12-23T20:58:58+08:00 第一期時段邊界覆核：與上一輪（20:53:10）相比沒有變化，收窄表沒有次序 20 以後項目，git fetch 後 main 與 origin/main 同步；無可執行新工作單元，記 SKIP。CR-012 待人手決定。未重跑建置或測試。
 - 2026-12-23T20:53:10+08:00 第一期時段邊界覆核：與上一輪（20:52:10）相比沒有變化，收窄表沒有次序 20 以後項目，git fetch 後 main 與 origin/main 同步；無可執行新工作單元，記 SKIP。CR-012 待人手決定。未重跑建置或測試。
