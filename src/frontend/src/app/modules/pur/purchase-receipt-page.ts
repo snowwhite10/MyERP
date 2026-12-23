@@ -115,7 +115,7 @@ const EMPTY_FILTER: PurchaseReceiptFilter = { keyword: '', from: '', to: '', sta
           <erp-api-error-display data-testid="pur-receipt-action-error" [messageKey]="failure.key" [traceId]="failure.traceId" [details]="failure.fields" />
           @if (failure.lineNo) { <p class="action-line" data-testid="pur-receipt-action-line">{{ 'pur.receipt.actionLine' | translate: { line: failure.lineNo } }}</p> }
         </div> }
-        <p class="hint" data-testid="pur-receipt-stock-hint">{{ 'pur.receipt.stockHint.' + stateKey(d.status) | translate }}</p>
+        <p class="hint" data-testid="pur-receipt-stock-hint">{{ stockHint(d) | translate }}</p>
         <dl class="facts">
           <div><dt>{{ 'pur.receipt.businessDate' | translate }}</dt><dd>{{ d.businessDate }}</dd></div>
           <div><dt>{{ 'pur.receipt.purchaseOrder' | translate }}</dt><dd data-testid="pur-receipt-detail-order">{{ orderLabel(d) }}</dd></div>
@@ -213,6 +213,11 @@ export class PurchaseReceiptPage {
   }
 
   tag(status: PurchaseReceiptStatus): DocumentStatus { return TAG_STATUS[status] ?? 'Draft'; }
+  /** Stock effect of the receipt; a posted line without a saved warehouse or cost cannot claim "added at the saved unit cost". */
+  stockHint(d: PurchaseReceiptDetail): string {
+    const incomplete = d.status === 'Posted' && d.lines.some(line => line.warehouseId === null || line.unitCost === null);
+    return 'pur.receipt.stockHint.' + (incomplete ? 'postedIncomplete' : this.stateKey(d.status));
+  }
   stateKey(status: string): string { return status.charAt(0).toLowerCase() + status.slice(1); }
   statusLabel(status: string): string { return `pur.receipt.state.${this.stateKey(status)}`; }
   sortLabel(sort: string): string { return 'pur.receipt.sortBy.' + (sort.startsWith('-') ? sort.slice(1) + 'Desc' : sort + 'Asc'); }
