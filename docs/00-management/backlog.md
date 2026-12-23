@@ -34,7 +34,7 @@
 | 16 | 12/22 | WU-DOC-P1-DEMO-DATA（拆 a／b／c1／c2，全部完成 2026-12-23） | **2026-12-21 晚人手第二次驗收，新增次序 16–18（屬第一期，不受「2027-01 後」限制）**：截圖用的英文示範資料，再以它重拍全部 UI-SHOTS |
 | 17 | 12/23 | WU-DOC-P1-WIREFRAME（2026-12-23 完成） | SRS 4.5／SDS 4.2 未實作介面改為按介面類型畫完整版面的線框圖 |
 | 18 | 12/24 | WU-DOC-P1-USECASE-UML（2026-12-23 完成） | SRS 4.1 Use Case 圖改為 UML 樣式，總圖只含第一期模組 |
-| 19 | 12/25 | WU-DOC-P1-POLISH-MERGE | 分支 feature/doc-p1-srs-polish 合併前全量驗證（後端、前端單元、E2E），通過後合併 main 並刪除分支 |
+| 19 | 12/25 | WU-DOC-P1-POLISH-MERGE（2026-12-23 完成） | 分支 feature/doc-p1-srs-polish 合併前全量驗證（後端、前端單元、E2E），通過後合併 main 並刪除分支 |
 
 緩衝期文件覆核：
 
@@ -112,7 +112,7 @@
 | WU-UX-P2-SHOT-P3 | - | 全量重拍發現的 P3 介面小問題（第二期）：4.1／4.8／6.31／6.33 列表以 Supplier／Requester／Customer ID 數字欄顯示，改顯示代碼·名稱；7.1／7.5 追蹤報表 Order / line 欄與狀態欄重疊；BI 寬表在 1280px 右側截斷；7.23 金額 4 位小數；5.21 Posted at 顯示 ISO 原文 | P3 | TODO | - | 2026-12-23 DEMO-DATA-c2 逐張目視記錄，詳見 PUR optimization-log；第一期衝刺規則 P3 留第二期 |
 | WU-DOC-P1-WIREFRAME | - | SRS 4.5 及 SDS 4.2 未實作介面（約 120 個）的線框圖改按介面類型畫完整版面：列表頁（標題、篩選列、操作按鈕、含欄位標題與 3–5 列示意資料的表格、分頁）、建立／編輯頁（分組表單欄位、明細行表格、儲存／取消）、明細頁（表頭欄位、明細表、狀態與操作）、對話框（標題、內容、確認／取消）；欄位取自 SRS 4.4 該介面及同模組相關資料表，項目太少（少於 3 項）時以同類型已實作介面的版面補足並標示編號圖例；外觀與實際系統一致（側邊選單、頂部列）。完成條件：逐張抽查每種類型至少 5 張，沒有只剩一兩行的空白圖；帶 DB 重產 0 Error | P1 | DONE | WU-DOC-P1-DEMO-DATA | 2026-12-21 人手驗收：4.5.1.6.28 Sales Collection Edit Interface 線框圖只有一行「Edit State」，不像介面。2026-12-23T19:27:52+08:00 完成（ADR-291）：91 個線框按四類版面重產，欄位與示意值取自 4.4 及配對的資料表；逐類目視列表 14、建立／編輯 14、對話框 5（全部）、明細 2（全部，只有 2 個明細類介面）；帶 DB 重產 0 Error／373 Warning |
 | WU-DOC-P1-USECASE-UML | - | SRS 4.1 General Use Case 圖改為 UML 樣式：系統邊界方框、參與者以人形圖示表示、用例為橢圓，連線不交錯成團（可按參與者分組或分拆多張圖）；總圖只含第一期模組（SYS、MD、INV、PUR、SD、FI、BI），第二期模組另以一句文字說明；各模組 Use Case 圖同樣改樣式。Mermaid 無原生 Use Case 圖時，可用 DocGen 產生 SVG／PNG 或 PlantUML（須可離線、版本固定），並寫 ADR。完成條件：目視總圖與每張模組圖可讀；帶 DB 重產 0 Error | P1 | DONE | WU-DOC-P1-WIREFRAME | 2026-12-21 人手驗收：現時總圖用 flowchart 代替，五個參與者連到 16 個模組，線條交錯難讀，且包含第二期模組 2026-12-23T19:37:41+08:00 完成：ADR-292，22 張圖逐張目視，帶 DB 重產 0 Error／373 Warning。 |
-| WU-DOC-P1-POLISH-MERGE | - | 次序 16～18 的分支 feature/doc-p1-srs-polish 做合併前全量驗證（後端、前端單元、Playwright E2E），通過後合併 main、刪除分支；失敗先修正 | P1 | TODO | WU-DOC-P1-USECASE-UML | MASTER_PROMPT 第 14 節第一期規則 3：合併 main 前跑一次全量 |
+| WU-DOC-P1-POLISH-MERGE | - | 次序 16～18 的分支 feature/doc-p1-srs-polish 做合併前全量驗證（後端、前端單元、Playwright E2E），通過後合併 main、刪除分支；失敗先修正 | P1 | DONE | WU-DOC-P1-USECASE-UML | MASTER_PROMPT 第 14 節第一期規則 3：合併 main 前跑一次全量 |
 | WU-DOC-NAME-CLEANUP | - | 按 CR-H14 第 (3) 點清理 `src/`、`tests/`、`docs/01-architecture/`、`docs/02-modules/`、`README.md` 中的內部參考系統字樣（代碼註解、模組文件散文、test-plan；既有 ADR 不改寫，只在新 ADR 記錄），改為描述功能本身；可加 ArchitectureTests 或腳本掃描防止回歸 | P2 | TODO | WU-DOC-P1-LANG-FIX | 2026-12-21 LANG-FIX 只清輸出；MD data-structure、SYS business-rules、MD requirements 等散文仍有該字樣。第一期衝刺後（2027-01）再做。 |
 | WU-DOC-P1-SCOPE-CLOSE | - | 緩衝期核對收窄表與緩衝項狀態、正式文件存在及一致性結果，確認 2026-12 沒有新增優先工作；記錄第二期交接邊界 | P3 | DONE | WU-DOC-P1-LATEST-REFRESH | 2026-12-20T11:40:43+08:00：收窄表 1–9 與原緩衝 57/57 項均完成；正式 SRS／SDS／需求總表／一致性報告均存在，最後報告 0 Error／373 Warning（帶 myerp schema）。13 項 deferredVerifications 保留，按模組收尾或人手指定補驗；WU-FI-010b3 明定 2027-01 後執行，2026-12 不提前。只做文件與狀態核對，未重跑建置或測試。 2026-12-20T11:59:19+08:00 後續覆核：第一期範圍無新待辦，四份正式產出存在，報告仍 0 Error／373 Warning；按時段限制不開始第二期。 |
 

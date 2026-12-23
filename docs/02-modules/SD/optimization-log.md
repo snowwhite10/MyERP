@@ -1605,3 +1605,10 @@ Ranked hypotheses and probes: (1) a matched but unanswered `HttpTestingControlle
 - Problem: line quote 403 showed the generic "no permission"; price rule list 403 offered Retry (and the empty table text said "Retry"); order detail line headers wrapped one character per line at 1280 px.
 - Change: `quoteFailureState` maps 403 to `sd.pricing.denied`; the rule list maps 403 to `sd.priceRule.listDenied`, hides Retry and shows `sd.priceRule.deniedEmpty` in the table; `.detail th` is `nowrap` inside the existing horizontal scroll.
 - Effect: build OK; targeted unit 84/84 (SD-PRICE-QA-U01 expects the named key); E2E sales-pricing-qa + sales-order 90/90; screenshots 2.2/2.5 quote-denied, 2.11 no-permission, 2.4 pricing-detail-source refreshed.
+
+## 2026-12-23 WU-DOC-P1-POLISH-MERGE：真實 API 規格與 2.14 明細不同步
+
+- 問題：合併前全量驗證時 SD-INV-REAL-001 失敗，等不到明細行第 10 欄。
+- 原因：4038711a（2026-12-19）在原幣等於本位幣時隱藏本位幣欄，只更新了模擬 API 規格；真實 API 規格上次執行（2026-12-18）早於該修改。
+- 修改：真實 API 規格改為斷言恰好 9 欄且沒有本位幣欄頭；本位幣金額仍由同案 SQL 斷言核對。產品代碼不變。
+- 效果：該檔 3/3 通過。

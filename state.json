@@ -4,9 +4,9 @@
     "status":  "IN_PROGRESS",
     "phase":  "P1",
     "currentModule":  "DOC",
-    "currentWorkUnit":  "WU-DOC-P1-POLISH-MERGE",
-    "lastCompletedWorkUnit":  "WU-DOC-P1-USECASE-UML",
-    "nextAction":  "第一期衝刺：按 backlog 收窄表次序 19，做 WU-DOC-P1-POLISH-MERGE（在分支 feature/doc-p1-srs-polish）：次序 16～18 全部完成（USECASE-UML 見 ADR-292）。本輪跑合併前全量驗證：先跑一次 Test-SqlMemoryGate.ps1；後端 Debug 建置與全量測試（記憶體不足加 --max-threads 2）、前端 ng build 與全量單元測試、Playwright E2E 全量（會重寫已提交截圖，提交前還原）、必要時真實 API E2E（逾時設 30 分鐘以上）。全部通過後審查 diff、合併 main、push、刪除本機與遠端 feature 分支，並移除 openBranches 該項；有失敗則先修正，不合併。守衛 DEFER 時按 MASTER_PROMPT 第 1 節加入 deferredVerifications。13 項既有 deferredVerifications 仍不單獨挑驗；WU-FI-010b3 仍屬 2027-01；CR-012 待人手決定；P3 介面問題見 WU-UX-P2-SHOT-P3（第二期）。",
+    "currentWorkUnit":  "",
+    "lastCompletedWorkUnit":  "WU-DOC-P1-POLISH-MERGE",
+    "nextAction":  "第一期衝刺：按 backlog 收窄表次序，1～19 已全部完成並合併 main（WU-DOC-P1-POLISH-MERGE 於 2026-12-23 全量驗證通過），表中沒有下一項。下一輪先查 backlog 收窄表有沒有人手新增的次序 20 以後項目，有就由上而下做；沒有就只做時段邊界覆核並寫 SKIP，不重跑全量測試。第二期項目（WU-FI-010b3、WU-UX-P2-SHOT-P3 等）屬 2027-01；13 項 deferredVerifications 不單獨挑驗；CR-012 待人手決定。注意：BI_SD_PERF_019／022 量整個行程記憶體與時間，整合全量用 --max-threads 2，且不可與 E2E 同時跑。",
     "modules":  {
                     "SYS":  "DONE",
                     "MD":  "DONE",
@@ -306,17 +306,12 @@
                                   }
                               ],
     "openBranches":  [
-                         {
-                             "branch":  "feature/doc-p1-srs-polish",
-                             "reason":  "第一期 SRS／SDS 第二次驗收修正（次序 16–18）進行中；按 nextAction 在 18 完成後全量驗證再合併 main",
-                             "remaining":  "WU-DOC-P1-POLISH-MERGE：合併前全量驗證（後端、前端單元、E2E）後合併 main",
-                             "createdAt":  "2026-12-21T21:08:50+08:00"
-                         }
+
                      ],
     "ideation":  {
                      "rounds":  0,
                      "consecutiveRoundsWithoutIdea":  0
                  },
     "lastSuccessfulPush":  "2026-12-23T19:38:05+08:00",
-    "updatedAt":  "2026-12-23T19:38:05+08:00"
+    "updatedAt":  "2026-12-23T20:37:12+08:00"
 }
