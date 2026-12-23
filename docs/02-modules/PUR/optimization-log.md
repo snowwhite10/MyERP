@@ -1,5 +1,12 @@
 # PUR 檢查與優化記錄
 
+## 2026-12-23T18:31:07+08:00 — WU-DOC-P1-DEMO-DATA-b
+
+| 發現 | 原因 | 修改 | 效果 |
+|---|---|---|---|
+| 示範庫請購、詢價列表狀態顯示 undefined，草稿沒有「編輯」 | `RequisitionStatus`／`RfqStatus`／`SupplierQuotationStatus` 以數字序列化，前端以名稱比對 | 三個 enum 加 `JsonStringEnumConverter`；`RequisitionAuthorizedHttpTests` 列表／明細斷言狀態名稱，原數字斷言改名稱；相關 HTTP 測試 23/23 | 列表狀態與編輯按鈕正確，4.10／4.13 編輯頁可擷取 |
+| 4.5 採購訂單修訂頁供應商、物料欄位顯示 `#9`、`#12` | 修訂頁只有 ID，未取已儲存名稱（非資料問題） | 未修改，留待 PUR QA 或 DEMO-DATA-c 重拍時處理 | 待處理 |
+
 ## 2026-12-03T16:35:23+08:00 — WU-PUR-INV-UX-P3b
 
 | 發現 | 原因 | 修改 | 效果 |
@@ -1433,3 +1440,11 @@ SQL 守衛 DEFER；沒有執行真實 SQL Up／Down、交易、HTTP 或競態驗
 - 問題：介面 4.1 送審／刪除／取消遇 409 或狀態 422 時，詳情重新讀取為最新狀態，列表列仍顯示舊狀態與舊版本（與 007e2 收貨頁同模式）。原因：只有成功回應更新列。修改：`read()` 取得保存詳情後，若該列狀態或版本不同即同步（列印重讀同樣受惠）。效果：Vitest PUR-PO-UI-012 補斷言、027 新增，移除修正時 2 紅；E2E E18 通過（4.1 動作 4/4）。
 - UX 審查（myerp-ux-review）：檢視 4.1-actions-conflict-row-sync 亮／暗 zh-Hant、status-refused-row-sync 亮 en：列表與詳情一致，P1／P2 0。P3：共用 409 訊息仍說「請重新載入後再試」，但畫面已自動重讀，列入 backlog WU-SYS-CONFLICT-MSG。web-design-guidelines：本單元無範本、樣式或 ARIA 變更，只改訊號狀態邏輯，規則不適用。
 - 附註：重跑 E07 時全頁截圖在對話框開啟下出現捲動錯位（cancel-confirm），屬截圖時機問題、非畫面變更，保留原截圖未提交新檔。
+
+## 2026-12-23 WU-DOC-P1-DEMO-DATA-c2 採購單修訂頁供應商／物料顯示代碼·名稱
+
+- 問題：介面 4.3 修訂頁供應商與行物料只顯示「#9」「#12」，用戶無法辨認（人手驗收截圖發現，P2）。原因：`GET /purchase-orders/{id}`、`/{id}/edit` 只回 ID，表單只在用戶重新選擇時才有名稱。
+- 修改：`PurchaseOrderQueryService` 以既有 `PurchaseReferenceNames`（ADR-233，一次供應商與一次物料批次查詢）補 `supplierCode`／`supplierName` 與行 `itemCode`／`itemName`（選用建構參數，直接建構的整合測試不受影響）；前端 `fill()` 以之作標籤，MD 已刪除時仍退回 `#ID`。
+- 效果：重拍 4.3 顯示「S0009 · Alpine Plastics」「P4001 · Corrugated Carton…」。衝刺模式不新增測試；後端建置 0 警告、`ng build` 成功。
+- UX 審查（myerp-ux-review，單一畫面）：只影響正常狀態標籤文字；4.3 亮色 en 目視 P1／P2 0。暗色未拍（修訂頁按衝刺規則只拍亮色，本次無樣式變更）。
+- 全量重拍時記下的 P3（留第二期，已加 backlog WU-UX-P2-SHOT-P3）：4.1 採購單列表、4.8 請購列表與 6.31／6.33 來源列表仍以「Supplier ID／Requester ID／Customer ID」數字欄顯示；7.1／7.5 追蹤報表「Order / line」欄與狀態欄重疊；BI 報表寬表在 1280px 右側被截；7.23 金額顯示 4 位小數（TWD 124,922.0000）；5.21 期初列表「Posted at」為 ISO 原文（2026-12-23T18:39）。

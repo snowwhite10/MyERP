@@ -86,10 +86,12 @@ public sealed class RequisitionAuthorizedHttpTests(TestDatabase database) : IAsy
         var body = await detail.Content.ReadFromJsonAsync<JsonElement>(Ct);
         Assert.Equal(1.123456m, body.GetProperty("lines")[0].GetProperty("quantity").GetDecimal());
         Assert.Equal(21, body.GetProperty("invitations")[0].GetProperty("supplierId").GetInt64());
+        Assert.Equal("Sent", body.GetProperty("status").GetString());
         var list = await SendAsync(http, "/api/v1/pur/rfqs?sort=-documentNo&pageSize=1", token, company);
         Assert.Equal(HttpStatusCode.OK, list.StatusCode);
-        Assert.Equal(id, (await list.Content.ReadFromJsonAsync<JsonElement>(Ct))
-            .GetProperty("items")[0].GetProperty("id").GetInt64());
+        var listItem = (await list.Content.ReadFromJsonAsync<JsonElement>(Ct)).GetProperty("items")[0];
+        Assert.Equal(id, listItem.GetProperty("id").GetInt64());
+        Assert.Equal("Sent", listItem.GetProperty("status").GetString());
         Assert.Equal(HttpStatusCode.BadRequest,
             (await SendAsync(http, "/api/v1/pur/rfqs?sort=ownerId", token, company)).StatusCode);
         Assert.Equal(HttpStatusCode.NotFound,
@@ -363,9 +365,11 @@ public sealed class RequisitionAuthorizedHttpTests(TestDatabase database) : IAsy
         Assert.Equal(HttpStatusCode.OK, list.StatusCode);
         var listed = await list.Content.ReadFromJsonAsync<JsonElement>(Ct);
         Assert.Equal(quotationId, listed.GetProperty("items")[0].GetProperty("id").GetInt64());
+        Assert.Equal("Withdrawn", listed.GetProperty("items")[0].GetProperty("status").GetString());
         var detail = await SendAsync(http, detailPath, token, company);
         Assert.Equal(HttpStatusCode.OK, detail.StatusCode);
         var saved = await detail.Content.ReadFromJsonAsync<JsonElement>(Ct);
+        Assert.Equal("Withdrawn", saved.GetProperty("status").GetString());
         Assert.Equal(1.123456m, saved.GetProperty("revisions")[0].GetProperty("lines")[0]
             .GetProperty("unitPrice").GetDecimal());
         Assert.Equal(HttpStatusCode.BadRequest,
@@ -576,7 +580,7 @@ public sealed class RequisitionAuthorizedHttpTests(TestDatabase database) : IAsy
             withdrawPath + $"?version={saved.GetProperty("version").GetInt32()}", null, token, company);
         Assert.Equal(HttpStatusCode.OK, withdrawn.StatusCode);
         var history = await withdrawn.Content.ReadFromJsonAsync<JsonElement>(Ct);
-        Assert.Equal((int)SupplierQuotationStatus.Withdrawn, history.GetProperty("status").GetInt32());
+        Assert.Equal(nameof(SupplierQuotationStatus.Withdrawn), history.GetProperty("status").GetString());
         Assert.Equal(2, history.GetProperty("revisions").GetArrayLength());
         Assert.Equal(HttpStatusCode.UnprocessableEntity, (await MutationAsync(http, HttpMethod.Post,
             withdrawPath + $"?version={history.GetProperty("version").GetInt32()}", null, token, company)).StatusCode);
@@ -709,7 +713,7 @@ public sealed class RequisitionAuthorizedHttpTests(TestDatabase database) : IAsy
         var sent = await MutationAsync(http, HttpMethod.Post, $"{path}/{sentId}/send?version=1", null, token, company);
         Assert.Equal(HttpStatusCode.OK, sent.StatusCode);
         var sentBody = await sent.Content.ReadFromJsonAsync<JsonElement>(Ct);
-        Assert.Equal((int)RfqStatus.Sent, sentBody.GetProperty("status").GetInt32());
+        Assert.Equal(nameof(RfqStatus.Sent), sentBody.GetProperty("status").GetString());
         Assert.False(string.IsNullOrWhiteSpace(sentBody.GetProperty("invitations")[0]
             .GetProperty("supplierNameSnapshot").GetString()));
         Assert.Equal(HttpStatusCode.Conflict, (await MutationAsync(http, HttpMethod.Post,
@@ -719,8 +723,8 @@ public sealed class RequisitionAuthorizedHttpTests(TestDatabase database) : IAsy
         var closed = await MutationAsync(http, HttpMethod.Post,
             $"{path}/{sentId}/close?version={sentBody.GetProperty("version").GetInt32()}", null, token, company);
         Assert.Equal(HttpStatusCode.OK, closed.StatusCode);
-        Assert.Equal((int)RfqStatus.Closed, (await closed.Content.ReadFromJsonAsync<JsonElement>(Ct))
-            .GetProperty("status").GetInt32());
+        Assert.Equal(nameof(RfqStatus.Closed), (await closed.Content.ReadFromJsonAsync<JsonElement>(Ct))
+            .GetProperty("status").GetString());
         Assert.Equal(HttpStatusCode.UnprocessableEntity, (await MutationAsync(http, HttpMethod.Post,
             $"{path}/{sentId}/close?version={sentBody.GetProperty("version").GetInt32() + 1}", null, token, company)).StatusCode);
         await using var check = FullContext(company);
@@ -1339,8 +1343,13 @@ public sealed class RequisitionAuthorizedHttpTests(TestDatabase database) : IAsy
         Assert.Equal(HttpStatusCode.Forbidden, (await SendAsync(http, path, unrelatedToken, company)).StatusCode);
         var list = await SendAsync(http, path, viewerToken, company);
         Assert.Equal(HttpStatusCode.OK, list.StatusCode);
-        Assert.Equal(1, (await list.Content.ReadFromJsonAsync<JsonElement>(Ct)).GetProperty("totalCount").GetInt64());
-        Assert.Equal(HttpStatusCode.OK, (await SendAsync(http, $"{path}/{documentId}", viewerToken, company)).StatusCode);
+        var listBody = await list.Content.ReadFromJsonAsync<JsonElement>(Ct);
+        Assert.Equal(1, listBody.GetProperty("totalCount").GetInt64());
+        // The web client compares the status by name (WU-DOC-P1-DEMO-DATA-b: numbers showed "undefined" and hid Edit).
+        Assert.Equal("Draft", listBody.GetProperty("items")[0].GetProperty("status").GetString());
+        var detail = await SendAsync(http, $"{path}/{documentId}", viewerToken, company);
+        Assert.Equal(HttpStatusCode.OK, detail.StatusCode);
+        Assert.Equal("Draft", (await detail.Content.ReadFromJsonAsync<JsonElement>(Ct)).GetProperty("status").GetString());
         Assert.Equal(HttpStatusCode.NotFound, (await SendAsync(http, $"{path}/{otherDocumentId}", viewerToken, company)).StatusCode);
     }
 

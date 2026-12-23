@@ -109,12 +109,18 @@ try {
     await page.getByTestId(`${prefix}-view-${view}`).click();
     await read;
   };
-  // Reports that need a picked partner / account: try the picker rows in order until one has report rows.
-  const pickedReport = (prefix, pickId, tries = 8) => async () => {
+  // Reports that need a picked partner / account: optionally narrow the picker by keyword (a partner known to have
+  // posted activity), then try the picker rows in order until one has report rows.
+  const pickedReport = (prefix, pickId, keyword, tries = 8) => async () => {
     for (let i = 0; i < tries; i++) {
       await page.getByTestId(pickId).click();
       const rows = page.locator('[data-testid^="erp-select-row-"]');
       await rows.first().waitFor({ state: 'visible', timeout: 15000 });
+      if (keyword) {
+        await page.getByTestId('erp-select-keyword').fill(keyword);
+        await page.getByTestId('erp-select-search').click();
+        await page.getByTestId('erp-select-table').getByText(keyword).first().waitFor({ state: 'visible', timeout: 15000 });
+      }
       if (i >= await rows.count()) { await page.keyboard.press('Escape'); return; }
       await rows.nth(i).click();
       await page.getByTestId('erp-select-confirm').click();
@@ -124,6 +130,22 @@ try {
       console.log(`  ${prefix} picker row ${i}: no rows${why.length ? ` (${why.join(' / ')})` : ''}`);
     }
   };
+  // Create pages that show their form only after a source document is chosen (SD delivery／invoice／return from a
+  // sales order): pick the source rows in order until the form marker appears (an order without open balance shows
+  // a warning instead). Nothing is saved.
+  const sourced = (pickId, marker, tries = 8) => ({ ready: pickId, prepare: async () => {
+    for (let i = 0; i < tries; i++) {
+      await page.getByTestId(pickId).click();
+      const rows = page.locator('[data-testid^="erp-select-row-"]');
+      await rows.first().waitFor({ state: 'visible', timeout: 15000 });
+      if (i >= await rows.count()) { await page.keyboard.press('Escape'); return; }
+      await rows.nth(i).click();
+      await page.getByTestId('erp-select-confirm').click();
+      try { await page.getByTestId(marker).waitFor({ state: 'visible', timeout: 5000 }); return; } catch {
+        console.log(`  ${pickId} source row ${i}: no form`);
+      }
+    }
+  } });
   async function dashboard() {
     await page.locator('input[name="from"]').fill(reportFrom);
     await page.locator('input[name="through"]').fill(reportThrough);
@@ -131,7 +153,7 @@ try {
   }
   const reportRow = prefix => `css:${rowsOf(prefix)}`;
   const loaded = (prefix, view) => ({ ready: `${prefix}-load`, prepare: report(prefix, view) });
-  const picked = (prefix, pickId) => ({ ready: `${prefix}-load`, prepare: pickedReport(prefix, pickId) });
+  const picked = (prefix, pickId, keyword) => ({ ready: `${prefix}-load`, prepare: pickedReport(prefix, pickId, keyword) });
   const batches = {
     sys: [
       ['1.2', '/', 'home-title', both],
@@ -207,7 +229,7 @@ try {
       ['7.18', '/bi/ap-detail', reportRow('bi-fin'), both, loaded('bi-fin')],
       ['7.19', '/bi/ar-detail', reportRow('bi-fin'), both, loaded('bi-fin')],
       ['7.20', '/bi/client-statement', reportRow('bi-stmt'), both, picked('bi-stmt', 'bi-stmt-partner-pick')],
-      ['7.21', '/bi/supplier-statement', reportRow('bi-stmt'), both, picked('bi-stmt', 'bi-stmt-partner-pick')],
+      ['7.21', '/bi/supplier-statement', reportRow('bi-stmt'), both, picked('bi-stmt', 'bi-stmt-partner-pick', 'S0005')],
       ['7.22', '/bi/other-income-expense', reportRow('bi-fin'), both, loaded('bi-fin')],
       ['7.23', '/bi/dashboard', 'revenue-value', both, { ready: 'css:input[name="from"]', prepare: dashboard }],
     ],
@@ -224,11 +246,11 @@ try {
     ['2.2', '/sal/quotations/new', 'sd-quote-create-save', both],
     ['2.5', '/sal/orders/new', 'sd-order-create-save', both],
     ['2.6', '/sal/orders', 'sd-order-create-save', ['light'], { edit: { list: '/sal/orders' } }],
-    ['2.8', '/sal/deliveries/new', 'sd-delivery-create-save', both],
+    ['2.8', '/sal/deliveries/new', 'sd-delivery-create-save', both, sourced('sd-delivery-create-order-pick', 'sd-delivery-create-save')],
     ['2.12', '/sal/price-rules/new', 'sd-price-rule-form-save', both],
     ['2.13', '/sal/price-rules', 'sd-price-rule-form-save', ['light'], { edit: { list: '/sal/price-rules' } }],
-    ['2.15', '/sal/invoices/new', 'sd-invoice-issue-form', both],
-    ['2.17', '/sal/returns/new', 'sd-return-create-form', both],
+    ['2.15', '/sal/invoices/new', 'sd-invoice-issue-form', both, sourced('sd-invoice-issue-order-pick', 'sd-invoice-issue-form')],
+    ['2.17', '/sal/returns/new', 'sd-return-create-form', both, sourced('sd-return-create-order-pick', 'sd-return-create-form')],
   ];
   // PUR / INV document forms: create pages light and dark; edit pages light, opened from the first editable
   // list document (resolved below; a list without an editable document leaves the edit interface MISSING).
@@ -264,7 +286,8 @@ try {
     ['5.15', '/inv/transfers/new', 'inv-transfer-save', both],
     ['5.16', '/inv/transfers', dataRow, ['light']],
     ['5.17', '/inv/transfers', 'inv-transfer-save', ['light'], edit('/inv/transfers')],
-    ['5.18', '/inv/stocktakes/new', 'inv-stocktake-save', both],
+    // New stocktake: the scope step (Search creates the count snapshot, so it is not clicked).
+    ['5.18', '/inv/stocktakes/new', 'inv-stocktake-create', both],
     ['5.22', '/inv/opening-stocks/new', 'inv-opening-submit', both],
     ['5.24', '/inv/stocktakes', dataRow, ['light']],
   ];

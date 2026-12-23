@@ -1,8 +1,10 @@
+using System.Text.Json.Serialization;
 using MyERP.Shared.Domain;
 using MyERP.Shared.Security;
 
 namespace MyERP.Modules.Purchasing.Domain;
 
+[JsonConverter(typeof(JsonStringEnumConverter<RfqStatus>))]
 public enum RfqStatus { Draft, Sent, Closed }
 
 public sealed class Rfq : BusinessEntity, ISoftDeletable, IDataScopedEntity

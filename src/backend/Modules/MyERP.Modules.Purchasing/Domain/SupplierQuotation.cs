@@ -1,7 +1,9 @@
+using System.Text.Json.Serialization;
 using MyERP.Shared.Domain;
 
 namespace MyERP.Modules.Purchasing.Domain;
 
+[JsonConverter(typeof(JsonStringEnumConverter<SupplierQuotationStatus>))]
 public enum SupplierQuotationStatus { Active, Withdrawn, Awarded }
 
 public sealed class SupplierQuotation : BusinessEntity

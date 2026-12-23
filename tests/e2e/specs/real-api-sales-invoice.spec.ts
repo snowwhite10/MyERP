@@ -295,7 +295,9 @@ test.describe('真實 API 銷售發票：2.15 開票 → 2.14 明細與 SQL／�
     await expect(row.locator('td').nth(6)).toHaveText(`${NET}.00`);
     await expect(row.locator('td').nth(7)).toHaveText(`${TAX}.00`);
     await expect(row.locator('td').nth(8)).toHaveText(`${GROSS}.00`);
-    await expect(row.locator('td').nth(9)).toHaveText(`${GROSS}.00`);
+    // Same currency (TWD → TWD): the base-currency gross column is hidden; the SQL assertions above cover baseGross.
+    await expect(row.locator('td')).toHaveCount(9);
+    await expect(page.getByTestId('sd-invoice-base-gross-head')).toHaveCount(0);
     await capture(page, '2.14-detail-light-zh-Hant');
     await dark(page);
     await capture(page, '2.14-detail-dark-zh-Hant');

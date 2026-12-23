@@ -1,7 +1,9 @@
+using System.Text.Json.Serialization;
 using MyERP.Shared.Domain;
 
 namespace MyERP.Modules.Inventory.Domain;
 
+[JsonConverter(typeof(JsonStringEnumConverter<AssemblyLineRole>))]
 public enum AssemblyLineRole { Finished, Component }
 
 public sealed class Assembly : BusinessEntity, ISoftDeletable

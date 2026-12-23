@@ -114,10 +114,10 @@ WU-PUR-007a6 的 `PurchaseReceiptReservationAssembly.ForSubmit/ForReject` 只以
 | Method | Path | 用途／回應 | 權限 | 主要錯誤 |
 |---|---|---|---|---|
 | GET | `/` | `keyword,from,to,supplierId,status,requisitionLineId,page,pageSize,sort`；穩定分頁；同排序鍵以 ID 破同序，行數來自已保存行。006e1 已實作 | `PUR.ORDER.VIEW` | 400、401、403 |
-| GET | `/{id}` | 先查 VIEW 範圍訂單；保存行含 `awardId`、`requisitionLineId`、請購單 ID／單號／行號、`requisitionQuantity`／`requisitionOrderedQuantity`／`requisitionRemainingQuantity`；表頭含 `rfqId`／`rfqDocumentNo`、版本、`approvalHistory`（SYS 公開契約，最新輪次在前）。無來源欄位為 null，歷史軟刪來源仍可讀。006e2 已實作 | `PUR.ORDER.VIEW` | 400、401、403、404 |
+| GET | `/{id}` | 先查 VIEW 範圍訂單；保存行含 `awardId`、`requisitionLineId`、請購單 ID／單號／行號、`requisitionQuantity`／`requisitionOrderedQuantity`／`requisitionRemainingQuantity`；表頭含 `rfqId`／`rfqDocumentNo`、版本、`approvalHistory`（SYS 公開契約，最新輪次在前）。無來源欄位為 null，歷史軟刪來源仍可讀；表頭另含 `supplierCode`／`supplierName`、行含 `itemCode`／`itemName`（MD 已保存引用的代碼·名稱，已刪除時為 null，ADR-233；2026-12-23 DEMO-DATA-c2 加入供修訂頁顯示）。006e2 已實作 | `PUR.ORDER.VIEW` | 400、401、403、404 |
 | GET | `/supplier-options`、`/item-options` | 目前公司已核准啟用供應商、啟用物料分頁選項（`page,pageSize,keyword,sort`）；沿用 MD 公開契約。已實作（006f2a，ADR-216） | `PUR.ORDER.CREATE` 或 `PUR.ORDER.EDIT` | 400、401、403 |
 | GET | `/create-context?businessDate=` | 目前公司啟用幣別及該業務日有效的非銷項稅率（`ratePercent` 精確十進位）；日期必填，缺漏／無效／0001-01-01 回 400。已實作（006f2a） | `PUR.ORDER.CREATE` 或 `PUR.ORDER.EDIT` | 400、401、403 |
-| GET | `/{id}/edit` | EDIT 動作範圍內可修訂詳情和保存引用狀態 | `PUR.ORDER.EDIT` | 403、404、422 |
+| GET | `/{id}/edit` | EDIT 動作範圍內可修訂詳情和保存引用狀態；與 `GET /{id}` 相同含供應商／物料代碼·名稱，修訂頁（介面 4.3）以之顯示標籤，已刪除引用才顯示 `#ID` | `PUR.ORDER.EDIT` | 403、404、422 |
 | GET | `/requisition-options` | `itemId?,keyword,page,pageSize`：同公司未刪除、已核准且原量大於已轉量的請購行，回 `id,requisitionId,documentNo,lineNo,itemId,requiredDate,quantity,orderedQuantity,remainingQuantity`，按單號／行號／ID 穩定分頁；非正 itemId 400。不需 REQUISITION.VIEW；送審時仍鎖內重算。已實作（006f2a） | `PUR.ORDER.CREATE` 或 `PUR.ORDER.EDIT` | 400、403 |
 | POST | `/` | 原子建立人工 Draft，201 回保存詳情（ID、單號、行、原幣／本位幣價稅、版本） | `PUR.ORDER.CREATE` | 400、409、422 |
 | PUT | `/{id}?version=` | 整組修訂 Draft／Rejected（保存後回 Draft），單號不變；行按行號比對，決標行保留 ID 與商業快照，200 回保存詳情（決標行原幣金額可為 null）。已實作（006a3） | `PUR.ORDER.EDIT` | 400、404、409（舊版本）、422（`PUR.ORDER.NOT_EDITABLE`、`PUR.ORDER.AWARD_LINE_LOCKED`、`PUR.ORDER.INVALID_REQUISITION_SOURCE`、`PUR.ORDER.AMOUNT_OVERFLOW`：決標行保存金額加人工行重算後表頭達 DECIMAL(19,4) 上限，006a4） |

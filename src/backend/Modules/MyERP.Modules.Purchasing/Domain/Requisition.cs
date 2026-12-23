@@ -1,8 +1,10 @@
+using System.Text.Json.Serialization;
 using MyERP.Shared.Domain;
 using MyERP.Shared.Security;
 
 namespace MyERP.Modules.Purchasing.Domain;
 
+[JsonConverter(typeof(JsonStringEnumConverter<RequisitionStatus>))]
 public enum RequisitionStatus { Draft, PendingApproval, Rejected, Approved, Closed }
 
 public sealed class Requisition : BusinessEntity, ISoftDeletable, IDataScopedEntity

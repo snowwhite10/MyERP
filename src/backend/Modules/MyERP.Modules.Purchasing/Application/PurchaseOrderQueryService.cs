@@ -16,7 +16,7 @@ public sealed record PurchaseOrderReadLine(long Id, int LineNo, long ItemId, lon
     decimal? BaseNet, decimal? BaseTax, decimal? BaseGross,
     long? RequisitionId = null, string? RequisitionDocumentNo = null, int? RequisitionLineNo = null,
     decimal? RequisitionQuantity = null, decimal? RequisitionOrderedQuantity = null,
-    decimal? RequisitionRemainingQuantity = null);
+    decimal? RequisitionRemainingQuantity = null, string? ItemCode = null, string? ItemName = null);
 
 public sealed record PurchaseOrderReadDetail(long Id, string? DocumentNo, string Status, int Version,
     long SupplierId, long? RfqId, DateOnly? BusinessDate, string Currency, string? BaseCurrencyCode,
@@ -25,6 +25,9 @@ public sealed record PurchaseOrderReadDetail(long Id, string? DocumentNo, string
     IReadOnlyList<PurchaseOrderReadLine> Lines)
 {
     public string? RfqDocumentNo { get; init; }
+    /// <summary>GET-only display reference from saved MD (ADR-233); null when the supplier was deleted.</summary>
+    public string? SupplierCode { get; init; }
+    public string? SupplierName { get; init; }
     public IReadOnlyList<ApprovalDocumentHistory> ApprovalHistory { get; init; } = [];
 }
 
@@ -42,7 +45,7 @@ public sealed record PurchaseOrderSummary(long Id, string? DocumentNo, DateOnly?
 
 /// <summary>REQ_F4114.1.1：從已保存單據讀取人工與決標來源，先套公司及動作資料範圍。</summary>
 public sealed class PurchaseOrderQueryService(MyErpDbContext db, RequisitionCompanyAccess access,
-    ICurrentAuthorization authorization)
+    ICurrentAuthorization authorization, PurchaseReferenceNames? names = null)
 {
     public async Task<PagedResult<PurchaseOrderSummary>> ListAsync(PurchaseOrderQuery request,
         CancellationToken token = default)
@@ -205,10 +208,23 @@ public sealed class PurchaseOrderQueryService(MyErpDbContext db, RequisitionComp
                 .Where(x => x.Id == rfqId && x.CompanyId == companyId)
                 .Select(x => x.DocumentNo).SingleOrDefaultAsync(token)
             : null;
+        string? supplierCode = null, supplierName = null;
+        if (names is not null)
+        {
+            // Supplier／item code·name for the revise form labels (one batch each, ADR-233); deleted references stay null.
+            var saved = await names.LoadAsync([order.SupplierId], rows.Select(x => x.ItemId), [], token);
+            (supplierCode, supplierName) = saved.Supplier(order.SupplierId);
+            rows = rows.Select(x =>
+            {
+                var (itemCode, itemName) = saved.Item(x.ItemId);
+                return x with { ItemCode = itemCode, ItemName = itemName };
+            }).ToArray();
+        }
         return new PurchaseOrderReadDetail(order.Id, order.DocumentNo, order.Status, order.Version,
             order.SupplierId, order.RfqId, order.BusinessDate, order.Currency, order.BaseCurrencyCode,
             order.ExchangeRate, order.BaseNet, order.BaseTax, order.BaseGross, order.Remark,
-            order.OwnerId, order.BranchId, order.DepartmentId, rows) { RfqDocumentNo = rfqDocumentNo };
+            order.OwnerId, order.BranchId, order.DepartmentId, rows)
+        { RfqDocumentNo = rfqDocumentNo, SupplierCode = supplierCode, SupplierName = supplierName };
     }
 
     private async Task<DataScopeFilter> ScopeAsync(long companyId, string permission, CancellationToken token)

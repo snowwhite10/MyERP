@@ -16,10 +16,10 @@ public sealed class PurchasingNumberRuleSeeds : ISeedNumberRuleProvider
 
     public IReadOnlyList<SeedNumberRuleDefinition> Rules { get; } =
     [
-        new(RequisitionCreateService.DocumentType, "請購單", "PR"),
-        new(RfqDraftService.DocumentType, "詢價單", "RFQ"),
-        new(RfqConversionService.DocumentType, "採購訂單", "PO"),
-        new(PurchaseReceiptDraftService.DocumentType, "採購收貨", "GR"),
-        new(PurchaseReturnDraftService.DocumentType, "採購退貨", "PRT"),
+        new(RequisitionCreateService.DocumentType, "請購單", "PR", EnglishName: "Purchase Requisition"),
+        new(RfqDraftService.DocumentType, "詢價單", "RFQ", EnglishName: "Request for Quotation"),
+        new(RfqConversionService.DocumentType, "採購訂單", "PO", EnglishName: "Purchase Order"),
+        new(PurchaseReceiptDraftService.DocumentType, "採購收貨", "GR", EnglishName: "Purchase Receipt"),
+        new(PurchaseReturnDraftService.DocumentType, "採購退貨", "PRT", EnglishName: "Purchase Return"),
     ];
 }

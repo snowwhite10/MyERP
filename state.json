@@ -1,12 +1,12 @@
-﻿{
+{
     "schemaVersion":  1,
     "project":  "MyERP",
     "status":  "IN_PROGRESS",
     "phase":  "P1",
     "currentModule":  "DOC",
-    "currentWorkUnit":  "WU-DOC-P1-DEMO-DATA-b",
-    "lastCompletedWorkUnit":  "WU-DOC-P1-DEMO-DATA-a",
-    "nextAction":  "第一期衝刺：按 backlog 收窄表次序 16，續做 WU-DOC-P1-DEMO-DATA-b（在分支 feature/doc-p1-srs-polish）：DEMO-DATA-a 已完成（ADR-290：Seed:Language=en 英文種子、獨立 myerp_demo 資料庫、tests/e2e/seed-demo-data.mjs 英文主檔，sys／lists／md 批已重拍）。b：在 seed-demo-data.mjs 加入 PUR、INV、SD 英文示範單據（2026-11～12 月，每列表 5–15 筆，部分草稿供編輯頁），以 Capture-RealUiShots.ps1 -NoBuild -Batch none 驗資料，再重拍 lists／forms／sd 批並逐張目視；c：FI 示範資料、-Batch all 全部重拍、刪除無法重拍的舊 E2E 圖、帶 DB 重產 0 Error。之後次序 17 WIREFRAME → 18 USECASE-UML，18 完成後全量驗證再合併 main。13 項 deferredVerifications 仍不單獨挑驗；WU-FI-010b3 仍屬 2027-01；CR-012 待人手決定。",
+    "currentWorkUnit":  "",
+    "lastCompletedWorkUnit":  "WU-DOC-P1-POLISH-MERGE",
+    "nextAction":  "第一期衝刺：按 backlog 收窄表次序，1～19 已全部完成並合併 main（WU-DOC-P1-POLISH-MERGE 於 2026-12-23 全量驗證通過），表中沒有下一項。下一輪先查 backlog 收窄表有沒有人手新增的次序 20 以後項目，有就由上而下做；沒有就只做時段邊界覆核並寫 SKIP，不重跑全量測試。第二期項目（WU-FI-010b3、WU-UX-P2-SHOT-P3 等）屬 2027-01；13 項 deferredVerifications 不單獨挑驗；CR-012 待人手決定。注意：BI_SD_PERF_019／022 量整個行程記憶體與時間，整合全量用 --max-threads 2，且不可與 E2E 同時跑。",
     "modules":  {
                     "SYS":  "DONE",
                     "MD":  "DONE",
@@ -26,7 +26,7 @@
                 },
     "idCounters":  {
                        "REQ_DS43":  249,
-                       "ADR":  289,
+                       "ADR":  292,
                        "nextSrsModuleNo":  17
                    },
     "workUnitAttempts":  {
@@ -160,7 +160,8 @@
                              "WU-DOC-P1-PROTO":  0,
                              "WU-DOC-P1-SDS-UI":  0,
                              "WU-DOC-P1-DEMO-DATA-a":  0,
-                             "WU-DOC-P1-DEMO-DATA-b":  0
+                             "WU-DOC-P1-DEMO-DATA-b":  0,
+                             "WU-DOC-P1-DEMO-DATA-c1":  0
                          },
     "blockedWorkUnits":  [
 
@@ -305,17 +306,12 @@
                                   }
                               ],
     "openBranches":  [
-                         {
-                             "branch":  "feature/doc-p1-srs-polish",
-                             "reason":  "第一期 SRS／SDS 第二次驗收修正（次序 16–18）進行中；按 nextAction 在 18 完成後全量驗證再合併 main",
-                             "remaining":  "WU-DOC-P1-DEMO-DATA-b、-c、WU-DOC-P1-WIREFRAME、WU-DOC-P1-USECASE-UML、合併前全量驗證",
-                             "createdAt":  "2026-12-21T21:08:50+08:00"
-                         }
+
                      ],
     "ideation":  {
                      "rounds":  0,
                      "consecutiveRoundsWithoutIdea":  0
                  },
-    "lastSuccessfulPush":  "2026-12-21T21:09:25+08:00",
-    "updatedAt":  "2026-12-21T21:09:25+08:00"
+    "lastSuccessfulPush":  "2026-12-23T19:38:05+08:00",
+    "updatedAt":  "2026-12-23T20:37:12+08:00"
 }

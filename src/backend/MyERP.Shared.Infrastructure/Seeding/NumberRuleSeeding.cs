@@ -28,7 +28,8 @@ public sealed record SeedNumberRuleDefinition(
     string Prefix,
     SeedNumberDatePart DatePart = SeedNumberDatePart.YearMonth,
     int SequenceLength = 4,
-    SeedNumberReset Reset = SeedNumberReset.Monthly);
+    SeedNumberReset Reset = SeedNumberReset.Monthly,
+    string? EnglishName = null);
 
 /// <summary>
 /// 業務模組以 singleton 註冊，宣告自己單據的示範單號規則（ADR-135）。SYS 驗證全部定義（格式、跨模組重複）後才寫入；

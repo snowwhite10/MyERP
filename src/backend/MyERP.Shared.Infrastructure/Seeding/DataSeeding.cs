@@ -1,3 +1,4 @@
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
@@ -51,6 +52,23 @@ public sealed partial class DataSeedRunner(
 
     [LoggerMessage(Level = LogLevel.Information, Message = "Seeding {Seeder}")]
     private static partial void SeedStarting(ILogger logger, string seeder);
+}
+
+/// <summary>
+/// 種子名稱語言（WU-DOC-P1-DEMO-DATA、ADR-290）：設定 <c>Seed:Language=en</c> 時，各模組種子改用英文名稱，
+/// 供獨立的英文示範資料庫（文件截圖）使用；未設定時沿用原有名稱，既有開發資料庫與測試不受影響。
+/// 只影響新增的資料；已存在的資料不改名（種子冪等，不覆蓋用戶修改）。
+/// </summary>
+public static class SeedLanguage
+{
+    public const string ConfigurationKey = "Seed:Language";
+
+    public static bool IsEnglish(IConfiguration? configuration) =>
+        string.Equals(configuration?[ConfigurationKey]?.Trim(), "en", StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>英文模式且有英文名稱時回傳英文名稱，否則回傳原名稱。</summary>
+    public static string Pick(IConfiguration? configuration, string name, string? englishName) =>
+        IsEnglish(configuration) && !string.IsNullOrWhiteSpace(englishName) ? englishName : name;
 }
 
 public static class DataSeedingExtensions

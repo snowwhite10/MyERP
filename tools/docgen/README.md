@@ -42,6 +42,7 @@ WU-P0-035（2026-10-27）真實 SQL 驗證：舊查詢逐欄以相關 `INFORMATI
 
 WU-DOC-P1-PROTO（2026-12-21，ADR-289）起：`docs/05-doc-sources/ui-shots/system/<模組>.<介面>-normal-light-en.png` 存在的介面，SRS 4.5 直接嵌入該實際畫面，`prototypes/` 不再產生該介面的 HTML／PNG（重產時自動刪除）。其餘介面的 HTML 為版面式線框（`Generation/WireframeLayout.cs`）：依 4.4 Item 的「(Type)」後綴畫出頁首、側欄、標題列、工具列、篩選列或雙欄表單、表格（操作欄、分頁）、提示框、面板、對話框與頁尾按鈕；`Select …` 介面畫成模態對話框。控件帶 4.4 項目序號，頁底圖例列出項目、REQ_IO ID 與用途。`index.html` 仍列出全部介面並註明「real screenshot」或「wireframe」。補拍實際畫面後重產即可改用實際畫面。
 
+WU-DOC-P1-WIREFRAME（2026-12-23，ADR-291）起：線框按介面類型（`WireframeLayout.KindOf`：列表頁、建立／編輯頁、明細頁、對話框）畫完整版面，外觀對齊實際系統（白色側欄與頂部列）。`WireframeDataResolver` 以 REQ_F 重疊與名稱字詞選出 SRS 4.3 資料表，帶 `--connection` 時以實際欄位（略去技術與稽核欄）補足表單欄位、表格欄與明細行，`WireframeSamples` 產生固定英文示意值；無連線時只用標準版面。只有 4.4 項目帶編號，補足元素不編號並在圖例說明來源表。`n
 WU-DOC-P1-SDS-UI（2026-12-21）起：SDS 4.2 按同一 `OrderedInterfaces` 次序，對有實際亮色畫面的介面嵌入該圖（`Figure 4.2.1.<模組>.<介面> <名稱>`），同名 `-normal-dark-en.png` 存在時另附 `(Dark mode)` 圖；未擷取的介面寫斜體「Planned: …」說明並指向 SRS `Figure 4.5.1.<模組>.<介面>` 原型，不再留 `[Pending]`。2026-12-21 帶 DB 重產：80 介面嵌圖（63 附暗色）、120 介面 Planned，0 Error。
 
 | 類別 | 情境與驗證 | 層級 |
@@ -91,7 +92,19 @@ WU-P0-033b 截圖與嵌圖情境（基礎文件工具，沒有業務 REQ_F；對
 
 ### SRS 4.1 use case diagrams
 
-`docs/05-doc-sources/srs/usecases/general.md` supplies the general role-to-module Mermaid diagram. Each `module-NN.md` supplies a role-to-sub-function diagram directly below the corresponding 4.1.1 module heading; modules with more than 12 sub-functions use numbered `module-NN-part-XX.md` diagrams so their text remains legible in Word. DocGen renders these sources to PNG and embeds them with English figure captions. The sources are refreshed from the functional requirement IDs and sub-function tables with `powershell -NoProfile -ExecutionPolicy Bypass -File tools/docgen/New-UseCaseSources.ps1`; named fallbacks cover design-stage modules that have requirements but no sub-function table. When adding a sub-function, update the name mapping before refreshing diagrams. The diagrams describe intended access; server permissions and company scope remain authoritative.
+`docs/05-doc-sources/srs/usecases/general.md` supplies the general diagram (Phase 1 modules only; Phase 2 modules are named in one sentence). Each `module-NN.md` supplies the diagram directly below the corresponding 4.1.1 module heading; modules with more than 10 sub-functions, and Settings with its two primary actors, use numbered `module-NN-part-XX.md` diagrams. All of them are generated from the functional requirement tables with `powershell -NoProfile -ExecutionPolicy Bypass -File tools/docgen/New-UseCaseSources.ps1`; do not edit them by hand. Named fallbacks cover design-stage modules without a sub-function table. An approval use case is drawn only when a requirement description contains the verb "approve". The diagrams describe intended access; server permissions and company scope remain authoritative.
+
+Each source holds a fenced `usecase` block (ADR-292). `Word/UseCaseDiagram.cs` lays it out as UML (system boundary, stick-figure actors, ellipses, associations, dashed «extend» arrows) and `Word/UseCaseRenderer.cs` converts the SVG to PNG with the pinned offline Playwright Chromium through `tests/e2e/render-svg.mjs`; results share the diagram cache.
+
+| Line | Meaning |
+|---|---|
+| `system <name>` | Title of the system boundary |
+| `actor left\|right <id> <label>` | Actor outside the boundary, on that side |
+| `case left\|right <id> <label>[\|<note>]` | Use case in that column, top to bottom in source order; optional small second line |
+| `link <actor> <case>` | Association; both must be on the same side |
+| `extend <right case> <left case>` | The right use case extends the left one and is placed on its row |
+
+Unknown lines or IDs, duplicate IDs, an actor without a use case and labels that do not fit stop the generation. Keep actors in the same order as their use cases so that lines do not cross.
 
 - 模組資料：`docs/02-modules/<module>/requirements.md`、`data-structure.md`、`ui-spec.md`、`test-plan.md`。解析器依表頭辨認資料，額外欄位可保留。
 - 敘述章節：`docs/05-doc-sources/srs/` 與 `sds/`。預期檔名由產出後的 `MISSING_SOURCE` 清單指出。這些檔案的 Markdown 標題當作普通段落，Word 章節編號由產生器控制。
@@ -147,3 +160,9 @@ WU-P0-032 測試情境（`DocumentGenerationTests.SdsDatabaseDesign_EmbedsErDiag
 | 部分結果 | 缺少某模組 ER 圖時其餘圖照來源順序產生；批次資料變更不適用 | U |
 | 權限、狀態、關聯 | DocGen 是離線文件產生器，沒有用戶／公司授權或業務單據狀態；來源關聯由既有一致性檢查負責 | 不適用 |
 | 錯誤、檔案 | Mermaid 渲染錯誤應使產生失敗，不得把圖說當成成功；非 ER Mermaid 區塊不納入 | U、隔離產出 |
+
+## 文件截圖示範資料（WU-DOC-P1-DEMO-DATA、ADR-290）
+
+`tools/docgen/Capture-RealUiShots.ps1 [-NoBuild] [-Batch all|sys|lists|fi|md|bi|sd|forms|none]` 只使用獨立的英文示範資料庫 `myerp_demo`（`-Database` 只接受 `myerp_demo*`），不碰共用開發庫 `myerp`：套用 migration → 以 `Seed:Language=en` 執行種子（英文公司、分店、部門、角色、單號規則、幣別、科目）→ 啟動 API（Redis database 1）→ `tests/e2e/seed-demo-data.mjs` 經 API 冪等載入英文示範資料 → 擷取。`-Batch none` 只建立／補齊示範資料。示範資料只可用英文虛構名稱，不得使用 E2E 隨機名稱或中文；DocGen 無法讀圖內文字，重拍後須逐張目視並在進度記錄張數。
+
+示範單據（WU-DOC-P1-DEMO-DATA-b）：`seed-demo-data.mjs` 在主檔之後經 API 建立 2026-11～12 月的 PUR（請購 6、詢價 5、採購訂單 10、收貨 8、退貨 4、採購發票 5）、INV（期初 5 批、其他入庫／出庫／調撥各 6、組裝／拆卸各 5、盤點 5）與 SD（價格規則 13、信用額度 12、報價 8、訂單 10、出庫 7、發票 5、退貨 4）。大多數單據經正常送審／過帳規則（無審批流程時即核准；有流程時以種子用戶核准），每類保留 1–2 張草稿供編輯頁擷取。冪等方式：各模組在其第一個列表仍為空時才建立（期初→採購→庫存→銷售→盤點），重跑「Created: nothing new」。中途失敗時以 `dotnet ef database drop`（`ConnectionStrings__MyErp` 指向 `myerp_demo`，先 `--dry-run` 確認庫名）刪除示範庫後重跑 `-Batch none`。寫入受 API 限流時腳本按 `Retry-After` 等待後重試，不放寬限流設定。

@@ -1,5 +1,6 @@
 using System.Text;
 using System.Text.Encodings.Web;
+using MyERP.DocGen.Schema;
 using MyERP.DocGen.Sources;
 
 namespace MyERP.DocGen.Generation;
@@ -14,7 +15,7 @@ public static class PrototypePages
 {
     private static readonly UTF8Encoding Utf8 = new(false);
 
-    public static IReadOnlyList<PrototypePage> Generate(RequirementSet requirements, string directory, Func<InterfaceDefinition, bool>? hasActualScreen = null)
+    public static IReadOnlyList<PrototypePage> Generate(RequirementSet requirements, string directory, Func<InterfaceDefinition, bool>? hasActualScreen = null, DatabaseSchema? schema = null)
     {
         ArgumentNullException.ThrowIfNull(requirements);
         ArgumentException.ThrowIfNullOrWhiteSpace(directory);
@@ -31,7 +32,7 @@ public static class PrototypePages
             }
 
             var fileName = $"4.5.1.{definition.Module}.{definition.Number}.html";
-            var html = RenderPage(definition, requirements.ItemsOf(definition).ToList());
+            var html = RenderPage(definition, requirements.ItemsOf(definition).ToList(), WireframeDataResolver.Resolve(definition, requirements, schema));
             File.WriteAllText(Path.Combine(directory, fileName), html, Utf8);
             pages.Add(new PrototypePage(definition.Key, fileName));
             entries.Add((definition, fileName));
@@ -53,12 +54,12 @@ public static class PrototypePages
         return pages;
     }
 
-    private static string RenderPage(InterfaceDefinition definition, IReadOnlyList<InterfaceItem> items)
+    private static string RenderPage(InterfaceDefinition definition, IReadOnlyList<InterfaceItem> items, WireframeData data)
     {
         var html = new StringBuilder();
         html.Append("<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>")
             .Append(E($"4.5.1.{definition.Key} {definition.Name}")).Append("</title><style>").Append(WireframeLayout.Css).Append("</style></head><body>");
-        WireframeLayout.Render(html, definition, items);
+        WireframeLayout.Render(html, definition, items, data);
         html.Append("</body></html>");
         return html.ToString();
     }

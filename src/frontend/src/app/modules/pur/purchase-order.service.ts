@@ -38,13 +38,15 @@ export interface PurchaseOrderLine { id: number; lineNo: number; itemId: number;
   originalNet: string | null; originalTax: string | null; originalGross: string | null;
   baseNet: string | null; baseTax: string | null; baseGross: string | null;
   requisitionId: number | null; requisitionDocumentNo: string | null; requisitionLineNo: number | null;
-  requisitionQuantity: string | null; requisitionOrderedQuantity: string | null; requisitionRemainingQuantity: string | null }
+  requisitionQuantity: string | null; requisitionOrderedQuantity: string | null; requisitionRemainingQuantity: string | null;
+  /** Saved MD code·name (GET only; null when deleted). */ itemCode?: string | null; itemName?: string | null }
 export interface PurchaseOrderApprovalHistory { instanceId: number; status: string; submittedAt: string;
   steps: { stepNo: number; name: string; status: string; actedBy: number | null; actedAt: string | null; comment: string | null }[] }
 export interface PurchaseOrderDetail { id: number; documentNo: string | null; status: PurchaseOrderStatus; version: number;
   supplierId: number; rfqId: number | null; rfqDocumentNo: string | null; businessDate: string | null; currency: string;
   baseCurrencyCode: string | null; exchangeRate: string | null; baseNet: string | null; baseTax: string | null;
-  baseGross: string | null; remark: string | null; lines: PurchaseOrderLine[]; approvalHistory: PurchaseOrderApprovalHistory[] }
+  baseGross: string | null; remark: string | null; lines: PurchaseOrderLine[]; approvalHistory: PurchaseOrderApprovalHistory[];
+  supplierCode?: string | null; supplierName?: string | null }
 export interface PurchaseOrderFilter { keyword: string; from: string; to: string; status: string;
   supplierId: number | null; requisitionLineId: number | null }
 export interface PurchaseOrderQuery extends PurchaseOrderFilter { page: number; pageSize: number; sort: string }

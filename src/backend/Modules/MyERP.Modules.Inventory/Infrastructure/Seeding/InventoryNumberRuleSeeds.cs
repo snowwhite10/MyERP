@@ -17,11 +17,11 @@ public sealed class InventoryNumberRuleSeeds : ISeedNumberRuleProvider
 
     public IReadOnlyList<SeedNumberRuleDefinition> Rules { get; } =
     [
-        new(TransferService.DocumentType, "調撥單", "TF"),
-        new(StocktakeService.DocumentType, "盤點單", "ST"),
-        new(AssemblyService.DocumentType, "組裝單", "AS"),
-        new(DisassemblyService.DocumentType, "拆卸單", "DA"),
-        new(OtherReceiptService.DocumentType, "其他入庫", "OR"),
-        new(OtherIssueService.DocumentType, "其他出庫", "OI"),
+        new(TransferService.DocumentType, "調撥單", "TF", EnglishName: "Stock Transfer"),
+        new(StocktakeService.DocumentType, "盤點單", "ST", EnglishName: "Stocktake"),
+        new(AssemblyService.DocumentType, "組裝單", "AS", EnglishName: "Assembly"),
+        new(DisassemblyService.DocumentType, "拆卸單", "DA", EnglishName: "Disassembly"),
+        new(OtherReceiptService.DocumentType, "其他入庫", "OR", EnglishName: "Other Receipt"),
+        new(OtherIssueService.DocumentType, "其他出庫", "OI", EnglishName: "Other Issue"),
     ];
 }
