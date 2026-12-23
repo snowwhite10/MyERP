@@ -5,8 +5,8 @@
     "phase":  "P1",
     "currentModule":  "DOC",
     "currentWorkUnit":  "",
-    "lastCompletedWorkUnit":  "WU-DOC-P1-ACCEPT3-MERGE",
-    "nextAction":  "第一期衝刺：次序 20–25 已全部完成並合併 main。下一項為次序 26 WU-RUNNER-PAUSE-1231（CR-012 人手已決定）：確認 main 乾淨且已 push 後，建立 tools/runner/STOP（已在 .gitignore，不提交）、在 progress.md 與 AI 日誌記錄「暫停至 2026-12-31，2027-01-01 由人手重啟，下一項 WU-FI-010b3」，並把 nextAction 改為 2027-01 起接 WU-FI-010b3；不得改動 runner 程式或設定。WU-P0-E2E-NEAR-LIMIT（P3）及需新增測試的項目（WU-FI-010b3、WU-UX-P2-SHOT-P3、WU-UX-P2-SHOT-P3b、WU-SD-DEFAULT-CURRENCY、各 -T 項）屬 2027-01；13 項 deferredVerifications 不單獨挑驗。注意：BI_SD_PERF_019／022 要在機器空閒時以 --max-threads 1 單獨跑；E2E 會重寫 tests/qa 與 docs/02-modules/SYS/screenshots 的截圖，提交前還原。",
+    "lastCompletedWorkUnit":  "WU-RUNNER-PAUSE-1231",
+    "nextAction":  "Runner 按 CR-012 暫停至 2026-12-31（tools/runner/STOP 已建立，不入版控）；2027-01-01 起由人手刪除 STOP 並重新啟動（tools/runner/Start-Background.ps1 會自動刪除 STOP）。重啟後第一項：WU-FI-010b3（7.17 現金銀行報表 Playwright 模擬 API 截圖、myerp-ux-review／web-design-guidelines 審查、BI-FIN 頁面與匯出單元測試，範圍見 backlog）。如 2027-01-01 前被啟動，不要開始第二期項目，也不要再做時段邊界 SKIP 輪；確認 STOP 存在後結束。第一期衝刺模式於 2026-12-31 到期，之後按 MASTER_PROMPT 第 14 節完整循環（測試先行、全量驗證）。其他 2027-01 項目：WU-P0-E2E-NEAR-LIMIT、WU-UX-P2-SHOT-P3、WU-UX-P2-SHOT-P3b、WU-SD-DEFAULT-CURRENCY、各 -T 項；13 項 deferredVerifications 不單獨挑驗。注意：BI_SD_PERF_019／022 要在機器空閒時以 --max-threads 1 單獨跑；E2E 會重寫 tests/qa 與 docs/02-modules/SYS/screenshots 的截圖，提交前還原。",
     "modules":  {
                     "SYS":  "DONE",
                     "MD":  "DONE",
@@ -315,5 +315,5 @@
                      "consecutiveRoundsWithoutIdea":  0
                  },
     "lastSuccessfulPush":  "2026-12-24T03:44:44+08:00",
-    "updatedAt":  "2026-12-24T03:44:44+08:00"
+    "updatedAt":  "2026-12-24T03:46:07+08:00"
 }
