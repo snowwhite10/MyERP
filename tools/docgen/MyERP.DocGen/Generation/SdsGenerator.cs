@@ -5,7 +5,7 @@ using MyERP.DocGen.Markdown;
 namespace MyERP.DocGen.Generation;
 
 /// <summary>
-/// 產生 MyERP_SDS.docx，章節結構沿用 BlueWhale SDS（MASTER_PROMPT 15.6；標題清單見 <see cref="BlueWhaleOutline.Sds"/>）。
+/// 產生 MyERP_SDS.docx，章節結構沿用 BlueWhale SDS（MASTER_PROMPT 15.6；標題清單見 <see cref="ReferenceOutline.Sds"/>）。
 /// 4.1 欄位表一律由實際資料庫結構產生（MASTER_PROMPT 15.3），不手寫。
 /// </summary>
 public static class SdsGenerator

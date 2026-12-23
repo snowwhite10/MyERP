@@ -2,7 +2,7 @@
 
 ## WU-PP-000d design baseline
 
-This design maps the BlueWhale production baseline and extends it with routing, MPS, MRP and work orders. PP owns production intent, BOM/routing versions, planned demand, reservations and document state. MD owns item and unit identity; SYS owns approvals and document numbers; INV alone owns Posted stock movements. A PP approval or completion request is not itself a stock posting. This unit creates no runtime feature or product acceptance.
+This design covers BOM, production planning, material requisition and production inbound, together with routing, MPS, MRP and work orders. PP owns production intent, BOM/routing versions, planned demand, reservations and document state. MD owns item and unit identity; SYS owns approvals and document numbers; INV alone owns Posted stock movements. A PP approval or completion request is not itself a stock posting. This unit creates no runtime feature or product acceptance.
 
 | Requirement ID | Version | Description | Author | Acceptance Criteria |
 |---|---|---|---|---|
@@ -41,6 +41,6 @@ This design maps the BlueWhale production baseline and extends it with routing, 
 | REQ_F4113.9.1 | 1.0 | System should enable user to view capacity and shop-floor progress. | Developer | Capacity is scheduled load against versioned work-centre calendar; actual time and completion are audited independently of stock. |
 | REQ_F4113.2.7 | 1.0 | System should enable authorised planning consumers to retrieve a replayable snapshot of Released production-plan demand. | Developer | PP alone exposes committed Released plan-line revisions by company, item, site, saved business month and source UOM/quantity. Each request receives a fixed cursor after commit, stable pages/count/digest and an explicit Complete result for every requested month, including empty months. Pending, Approved but unreleased, rejected, cancelled and deleted lines contribute no active demand; later correction uses a new cursor. Current authorisation is checked on every page; an absent PP owner is named OwnerMissing, not zero demand. |
 
-BlueWhale REQ_F4113.1.1–4.6 retain their original IDs. New tables receive REQ_DS43 IDs only when their migrations are designed. Interface fields receive REQ_IO_A3 IDs with the screens.
+REQ_F4113.1.1–4.6 retain their IDs. New tables receive REQ_DS43 IDs only when their migrations are designed. Interface fields receive REQ_IO_A3 IDs with the screens.
 
 Change record: WU-PP-001d added REQ_F4113.2.7 as an internal owner-read requirement for SCM comparison. It does not assert that a PP backend, database table, endpoint or reader exists; WU-PP-001c owns implementation and true SQL acceptance.

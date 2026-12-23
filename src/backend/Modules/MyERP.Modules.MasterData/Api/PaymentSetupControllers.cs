@@ -12,7 +12,7 @@ public sealed record SettlementMethodResponse(long Id, string Code, string Name,
 public sealed record CreateSettlementMethodRequest(string Code, string Name);
 public sealed record UpdateSettlementMethodRequest(string Name, bool IsActive, int Version);
 
-/// <summary>結算方式（BlueWhale 4.1.1.8.14）；收付款明細另選資金帳戶，兩者不綁定（ADR-040）。</summary>
+/// <summary>結算方式；收付款明細另選資金帳戶，兩者不綁定（ADR-040）。</summary>
 [ApiController]
 [Route("api/v1/md/settlement-methods")]
 [Produces("application/json")]

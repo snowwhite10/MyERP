@@ -10,7 +10,7 @@ WU-INV-020d 只定義供 SCM 使用的內部唯讀 Application 契約，無新�
 | 5.13 | Product Disassembly Create Interface | `/inv/disassemblies/new` | REQ_F4115.5.2, REQ_F4115.5.4 | `INV.DISASSEMBLY.CREATE` |
 | 5.14 | Product Disassembly Edit Interface | `/inv/disassemblies/:id/edit` | REQ_F4115.5.3, REQ_F4115.5.4 | `INV.DISASSEMBLY.EDIT` |
 
-依 `reference-notes.md` 的 MyERP 保留號，5.12 View、5.13 Create、5.14 Edit；BlueWhale 原始 5.12 Create／5.13 View 對照保持於 reference-notes。三語、亮暗模式；禁用動作顯示缺權或狀態原因；成功提示只在實際保存／過帳後顯示，錯誤顯示欄位／行原因、5xx traceId。
+介面編號固定為 5.12 View、5.13 Create、5.14 Edit。三語、亮暗模式；禁用動作顯示缺權或狀態原因；成功提示只在實際保存／過帳後顯示，錯誤顯示欄位／行原因、5xx traceId。
 
 | Requirement ID | Item | Description | Purpose | Format | Valid Range | Related I/O | Author | Related REQ_F |
 |---|---|---|---|---|---|---|---|---|
@@ -76,7 +76,7 @@ WU-INV-020d 只定義供 SCM 使用的內部唯讀 Application 契約，無新�
 | 5.10 | Product Assembly Create Interface | REQ_F4115.4.2, REQ_F4115.4.4 |
 | 5.11 | Product Assembly Edit Interface | REQ_F4115.4.3, REQ_F4115.4.4 |
 
-對應 BlueWhale 5.9 Create／5.10 View 的原始排序；MyERP 依 `reference-notes.md` 已保留的編號採 5.9 View／5.10 Create，5.11 Edit，三份生成文件共用此清單。介面三語、亮暗模式；唯讀權限只能查看，不顯示可操作按鈕。停用按鈕須提示缺權或狀態原因；5.10／5.11 日期及成品、耗料的物料／倉庫／數量有必填標示，保存驗證在欄旁顯示原因並聚焦首錯，不送無效資料；API 拒絕顯示欄位／行原因，5xx 顯示 traceId。
+介面編號固定為 5.9 View、5.10 Create、5.11 Edit，三份生成文件共用此清單。介面三語、亮暗模式；唯讀權限只能查看，不顯示可操作按鈕。停用按鈕須提示缺權或狀態原因；5.10／5.11 日期及成品、耗料的物料／倉庫／數量有必填標示，保存驗證在欄旁顯示原因並聚焦首錯，不送無效資料；API 拒絕顯示欄位／行原因，5xx 顯示 traceId。
 
 | Requirement ID | Item | Description | Purpose | Format | Valid Range | Related I/O | Author | Related REQ_F |
 |---|---|---|---|---|---|---|---|---|
@@ -97,7 +97,7 @@ WU-INV-020d 只定義供 SCM 使用的內部唯讀 Application 契約，無新�
 
 ## WU-INV-016d Select Data Interface（設計；016b1 前端選項入口、016b2b1 停用引用顯示契約完成，016b2b2–b4 表單接入待實作）
 
-BlueWhale 4.4.1.5.20 的介面名固定為 `Select Data Interface`；MyERP 以共用彈窗在 INV 建立／編輯頁呈現物料、倉庫、儲位三種模式，不建立獨立導航路由。開啟按鈕由所在表單 CREATE／EDIT 權限保護，選項查詢亦由 INV 表單權限保護。彈窗沿用 `erp-select-dialog` 的搜尋、伺服器分頁、確認與取消；三語及暗色用共用 token。實際選擇只更新草稿，保存仍由服務端驗證。既有停用引用需在表單顯示但不進入新選項。
+介面 4.4.1.5.20 的名稱固定為 `Select Data Interface`；以共用彈窗在 INV 建立／編輯頁呈現物料、倉庫、儲位三種模式，不建立獨立導航路由。開啟按鈕由所在表單 CREATE／EDIT 權限保護，選項查詢亦由 INV 表單權限保護。彈窗沿用 `erp-select-dialog` 的搜尋、伺服器分頁、確認與取消；三語及暗色用共用 token。實際選擇只更新草稿，保存仍由服務端驗證。既有停用引用需在表單顯示但不進入新選項。
 
 WU-INV-018 QA 補充：選擇框分別提示沒有可選資料、搜尋無結果及載入失敗；失敗不顯示舊選項，500 顯示 traceId。選取後取消不改父表單，確認後才套用草稿。
 
@@ -116,7 +116,7 @@ WU-INV-018 QA 補充：選擇框分別提示沒有可選資料、搜尋無結果
 
 ## WU-INV-015d PUR／SD 核准介面邊界
 
-BlueWhale 的 5.8 Sales Outbound (Approval) 與 5.19 Purchase Inbound (Approval) 保留於基線對照，現階段不分配 INV `REQ_IO_A`：兩個操作畫面要由 SD／PUR 實際單據或 SYS 待審任務提供，使用來源模組權限，不建立可直接呼叫 INV 過帳的頁面。來源模組設計時須將對照表、畫面欄位與截圖追溯至這兩個基線介面；015b 完成前狀態維持未開始。
+5.8 Sales Outbound (Approval) 與 5.19 Purchase Inbound (Approval) 保留介面編號，現階段不分配 INV `REQ_IO_A`：兩個操作畫面要由 SD／PUR 實際單據或 SYS 待審任務提供，使用來源模組權限，不建立可直接呼叫 INV 過帳的頁面。來源模組設計時須將畫面欄位與截圖追溯至這兩個介面；015b 完成前狀態維持未開始。
 
 ## WU-INV-014d 估值介面設計（014b 實作）
 
@@ -135,7 +135,7 @@ BlueWhale 的 5.8 Sales Outbound (Approval) 與 5.19 Purchase Inbound (Approval)
 
 ## WU-INV-010b 盤點介面（已實作）
 
-4.4.1.5.18 Stocktake Create Interface 沿用 BlueWhale 的範圍查詢與實盤表格。
+4.4.1.5.18 Stocktake Create Interface 由範圍查詢與實盤表格組成。
 - 「查詢」按鈕建立快照草稿，網址改為 `/inv/stocktakes/:id/count`，同一元件繼續作為實盤頁；草稿與駁回修訂也用此頁。
 - 列表、詳情與盈虧差異報告是 MyERP 新增的 5.24 Stocktake View Interface（ADR-062；5.21–5.23 為期初及批序號擴充介面）。
 - 三語與暗色沿用 INV 單據頁；倉庫、類別、物料、儲位名稱由 MD API 取得。
@@ -205,7 +205,7 @@ WU-INV-018 的 5.1 QA：無篩選零資料與套用篩選無結果使用不同�
 
 ## WU-INV-007b 物料期初庫存介面
 
-對應 BlueWhale 4.4.1.8.14 Product Initial Stock Interface。列表路由 `/inv/opening-stocks`（庫存選單「期初庫存」），批次輸入 `/inv/opening-stocks/new`。物料、倉庫、儲位以 MD API 選擇（只列啟用）並顯示「代碼 · 名稱」。每個批次進入頁面時以 `crypto.randomUUID()` 產生 `requestKey`；網絡失敗重試沿用同一鍵（伺服器 200 `replayed` 視為成功）；409 `REQUEST_CONFLICT` 換新鍵並要求重新預覽；422 `HAS_ERRORS` 自動重新預覽顯示逐行錯誤。任何修改都使預覽失效，只有預覽零錯誤且內容未變才可提交。列表列印單批明細，CSV 依目前篩選逐頁取得全部批次並防公式注入（ADR-056）。批次提交即過帳，無修改／刪除。
+本節為 Product Initial Stock 介面。列表路由 `/inv/opening-stocks`（庫存選單「期初庫存」），批次輸入 `/inv/opening-stocks/new`。物料、倉庫、儲位以 MD API 選擇（只列啟用）並顯示「代碼 · 名稱」。每個批次進入頁面時以 `crypto.randomUUID()` 產生 `requestKey`；網絡失敗重試沿用同一鍵（伺服器 200 `replayed` 視為成功）；409 `REQUEST_CONFLICT` 換新鍵並要求重新預覽；422 `HAS_ERRORS` 自動重新預覽顯示逐行錯誤。任何修改都使預覽失效，只有預覽零錯誤且內容未變才可提交。列表列印單批明細，CSV 依目前篩選逐頁取得全部批次並防公式注入（ADR-056）。批次提交即過帳，無修改／刪除。
 
 | Interface No. | Interface | Route | Related REQ_F | Access |
 |---|---|---|---|---|
@@ -254,7 +254,7 @@ WU-INV-001 無使用者頁面；前端在 WU-INV-004 起隨業務單據加入三
 
 ## WU-INV-004 其他入庫介面（WU-INV-004b 實作）
 
-MyERP 介面次序固定為 4.4.1.5.2 建立、5.3 查看、5.4 編輯；BlueWhale 4.4／4.5 原次序不一致，採 `reference-notes.md` 已整理的 MyERP 次序。三頁均須三語、暗色模式與鍵盤可操作，無權限時隱藏操作。
+介面次序固定為 4.4.1.5.2 建立、5.3 查看、5.4 編輯。三頁均須三語、暗色模式與鍵盤可操作，無權限時隱藏操作。
 
 前端 lazy 路由為 `/inv/other-receipts`、`/new`、`/:id/edit`，各自以 VIEW／CREATE／EDIT 守衛。列表以 API 分頁，支援關鍵字、日期及狀態篩選；草稿列可送審與刪除，駁回列可修訂；查看明細和列印需 VIEW。物料、倉庫、儲位選項與名稱由 MD API 取得，表單按倉庫載入儲位。六位小數的數量與單價在提交前檢查。列印與匯出格式見 ADR-056。
 

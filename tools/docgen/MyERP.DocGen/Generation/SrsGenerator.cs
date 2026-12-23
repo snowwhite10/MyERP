@@ -4,7 +4,7 @@ using MyERP.DocGen.Word;
 namespace MyERP.DocGen.Generation;
 
 /// <summary>
-/// 產生 MyERP_SRS.docx，章節結構沿用 BlueWhale SRS（MASTER_PROMPT 15.5；標題清單見 <see cref="BlueWhaleOutline.Srs"/>）。
+/// 產生 MyERP_SRS.docx，章節結構沿用 BlueWhale SRS（MASTER_PROMPT 15.5；標題清單見 <see cref="ReferenceOutline.Srs"/>）。
 /// 敘述章節來自 docs/05-doc-sources/srs/，4.1 / 4.3 / 4.4 來自 docs/02-modules/。
 /// </summary>
 public static class SrsGenerator

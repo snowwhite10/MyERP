@@ -39,7 +39,7 @@ public sealed class WordDocumentWriter : IDisposable
         main.Document = new Document(_body);
 
         var styles = main.AddNewPart<StyleDefinitionsPart>();
-        styles.Styles = BlueWhaleStyles.Create();
+        styles.Styles = ReferenceStyles.Create();
 
         // 開啟時更新欄位（目錄、頁碼總數）。
         var settings = main.AddNewPart<DocumentSettingsPart>();
@@ -56,7 +56,7 @@ public sealed class WordDocumentWriter : IDisposable
     {
         _outline.Add(new OutlineEntry(level, text));
         _body.Append(new Paragraph(
-            new ParagraphProperties { ParagraphStyleId = new ParagraphStyleId { Val = BlueWhaleStyles.HeadingStyleId(level) } },
+            new ParagraphProperties { ParagraphStyleId = new ParagraphStyleId { Val = ReferenceStyles.HeadingStyleId(level) } },
             TextRun(text)));
     }
 
@@ -92,7 +92,7 @@ public sealed class WordDocumentWriter : IDisposable
         }
     }
 
-    public void Caption(string text) => Paragraph(text, styleId: BlueWhaleStyles.CaptionStyleId);
+    public void Caption(string text) => Paragraph(text, styleId: ReferenceStyles.CaptionStyleId);
 
     /// <summary>在頁面可用寬度內等比例放置 PNG，圖說由來源的下一段提供。</summary>
     public void Image(byte[] png)
@@ -219,15 +219,15 @@ public sealed class WordDocumentWriter : IDisposable
     {
         _body.Append(new SectionProperties(
             new FooterReference { Type = HeaderFooterValues.Default, Id = _footerId },
-            new PageSize { Width = BlueWhaleStyles.A4Width, Height = BlueWhaleStyles.A4Height },
+            new PageSize { Width = ReferenceStyles.A4Width, Height = ReferenceStyles.A4Height },
             new PageMargin
             {
-                Top = BlueWhaleStyles.Margin,
-                Right = (uint)BlueWhaleStyles.Margin,
-                Bottom = BlueWhaleStyles.Margin,
-                Left = (uint)BlueWhaleStyles.Margin,
-                Header = BlueWhaleStyles.HeaderFooterDistance,
-                Footer = BlueWhaleStyles.HeaderFooterDistance,
+                Top = ReferenceStyles.Margin,
+                Right = (uint)ReferenceStyles.Margin,
+                Bottom = ReferenceStyles.Margin,
+                Left = (uint)ReferenceStyles.Margin,
+                Header = ReferenceStyles.HeaderFooterDistance,
+                Footer = ReferenceStyles.HeaderFooterDistance,
                 Gutter = 0,
             }));
         _document.Save();

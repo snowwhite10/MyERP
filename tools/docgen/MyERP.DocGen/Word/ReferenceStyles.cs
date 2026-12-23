@@ -8,7 +8,7 @@ namespace MyERP.DocGen.Word;
 /// Arial 11pt、行距 1.5；Heading 1–5 = 20 / 17 / 14 / 12 / 11pt，皆非粗體，H3 灰色 #434343。
 /// MyERP 兩份文件統一 A4、邊界 1 inch、頁首頁尾距 0.5 inch。
 /// </summary>
-public static class BlueWhaleStyles
+public static class ReferenceStyles
 {
     public const string FontName = "Arial";
     public const int BodyHalfPoints = 22;

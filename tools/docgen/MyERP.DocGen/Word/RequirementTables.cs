@@ -111,7 +111,7 @@ public static class RequirementTables
         ArgumentNullException.ThrowIfNull(writer);
         ArgumentNullException.ThrowIfNull(table);
         var count = Math.Max(1, table.Header.Count);
-        var width = BlueWhaleStyles.TextWidth / count;
+        var width = ReferenceStyles.TextWidth / count;
         var widths = Enumerable.Repeat(width, count).ToArray();
         var rows = new List<IReadOnlyList<WordCell>>
         {

@@ -60,7 +60,7 @@ public static partial class OutputTextChecker
         var body = main?.Document?.Body;
         if (body is not null)
         {
-            var headingStyles = Enumerable.Range(1, 6).Select(BlueWhaleStyles.HeadingStyleId).ToHashSet(StringComparer.Ordinal);
+            var headingStyles = Enumerable.Range(1, 6).Select(ReferenceStyles.HeadingStyleId).ToHashSet(StringComparer.Ordinal);
             var section = "(cover)";
             var sectionNumber = "";
             var index = 0;

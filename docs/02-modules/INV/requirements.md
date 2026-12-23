@@ -29,7 +29,7 @@
 | REQ_F4115.5.5 | 1.0 | System should enable user to reject requests of product disassembly. | Developer | SYS 審批人可駁回待審拆卸單並保存意見及歷史；不寫異動，修訂後才能再送審。 |
 | REQ_F4115.5.6 | 1.0 | System should enable user to delete records of product disassembly. | Developer | `INV.DISASSEMBLY.DELETE` 僅依版本軟刪草稿；待審、未修訂駁回及已過帳不可刪，保留單號與稽核。 |
 
-來源為 BlueWhale Product Disassembly REQ_F4115.5.1–6。追溯 ADR-069、BR-INV-058～062、REQ_DS43.158–160、REQ_IO_A5.12.1–5.14.4、INV-DIS-001～016；真實啟動 smoke 仍依賴 WU-P0-015／016。
+本節為 Product Disassembly REQ_F4115.5.1–6。追溯 ADR-069、BR-INV-058～062、REQ_DS43.158–160、REQ_IO_A5.12.1–5.14.4、INV-DIS-001～016；真實啟動 smoke 仍依賴 WU-P0-015／016。
 
 ## WU-INV-017d 庫存報表設計（ADR-068；實作待 017a–c）
 
@@ -57,7 +57,7 @@
 | REQ_F4115.26.2 | 1.0 | System should enable user to view low stock against saved safety thresholds. | Developer | `INV.SAFETY_STOCK.VIEW` 只列目前公司有門檻的物料／倉庫，聚合所有儲位已過帳現存量；包含零結存；現存量小於門檻才標低量，等於門檻不標；可按關鍵字、倉庫、低量狀態篩選並穩定分頁，總數在篩選後計算；他公司資料不可見。 |
 | REQ_F4115.26.3 | 1.0 | System should enable user to review a suggested replenishment quantity without changing inventory. | Developer | 低量行顯示 `threshold - onHand` 的六位基本單位「建議補足」數量，非低量為 0；已停用物料／倉庫的歷史門檻仍可檢視並顯示停用原因，但不可再編輯至無效引用；查詢與提示不建立採購單、不寫異動或保證稍後仍有相同庫存。 |
 
-013d 固定設計與 INV-SAF-001～014 測試情境；013a 完成資料庫、受權 CRUD、低量查詢、MD 受權排序／搜尋契約及真實 SQL／HTTP 後端驗收；013b 完成三語亮暗頁、受權選擇、低量提示、錯誤與 Playwright 驗收。追溯 REQ_DS43.157、REQ_IO_A5.26.1–8、INV-SAF-001～015。此為 MyERP 擴充子功能，BlueWhale 沒有對應安全庫存介面。
+013d 固定設計與 INV-SAF-001～014 測試情境；013a 完成資料庫、受權 CRUD、低量查詢、MD 受權排序／搜尋契約及真實 SQL／HTTP 後端驗收；013b 完成三語亮暗頁、受權選擇、低量提示、錯誤與 Playwright 驗收。追溯 REQ_DS43.157、REQ_IO_A5.26.1–8、INV-SAF-001～015。此為追加的子功能。
 
 ## WU-INV-011d 組裝入庫設計（ADR-066；後端與前端待實作）
 
@@ -74,7 +74,7 @@
 | REQ_F4115.4.5 | 1.0 | System should enable user to reject requests of product assembly. | Developer | SYS 審批人可駁回待審組裝單，保存意見與歷史；無庫存異動，修訂後才可再送審。 |
 | REQ_F4115.4.6 | 1.0 | System should enable user to delete records of product assembly. | Developer | `INV.ASSEMBLY.DELETE` 僅依版本軟刪除草稿；待審、駁回未修訂及已過帳不能刪除，保留單號與稽核記錄。 |
 
-來源為 BlueWhale Product Assembly REQ_F4115.4.1–6。設計追溯：ADR-066、BR-INV-047～051、REQ_DS43.154–156、REQ_IO_A5.9.1–5.11.4、INV-ASM-001～017。011a 已完成草稿 CRUD、查詢、權限與批序號保存；011b1 已完成估值／過帳共用交易鎖；011b2 已完成送審、最終核准、成本轉移與真實 SQL／HTTP 驗收。011c 已接入三語亮暗列表、建立／編輯、已保存引用、列印／安全 CSV 及主要模擬 E2E；完整畫面／錯誤／人手啟動驗收仍按 test-plan 的部分通過項補齊後才結案。
+本節為 Product Assembly REQ_F4115.4.1–6。設計追溯：ADR-066、BR-INV-047～051、REQ_DS43.154–156、REQ_IO_A5.9.1–5.11.4、INV-ASM-001～017。011a 已完成草稿 CRUD、查詢、權限與批序號保存；011b1 已完成估值／過帳共用交易鎖；011b2 已完成送審、最終核准、成本轉移與真實 SQL／HTTP 驗收。011c 已接入三語亮暗列表、建立／編輯、已保存引用、列印／安全 CSV 及主要模擬 E2E；完整畫面／錯誤／人手啟動驗收仍按 test-plan 的部分通過項補齊後才結案。
 
 ## WU-INV-015d PUR／SD 過帳邊界（設計；ADR-064）
 
@@ -115,7 +115,7 @@
 | REQ_F4115.7.6 | 1.0 | System should enable user to reject requests of stocktake. | Developer | SYS 審批人可駁回待審盤點單，保留意見與歷史，單據轉 Rejected，無任何異動；修訂後才可再送審，範圍仍保持互斥。 |
 | REQ_F4115.7.7 | 1.0 | System should enable user to delete records of stocktake. | Developer | `INV.STOCKTAKE.DELETE` 僅可依版本軟刪除草稿，保留單號與稽核資訊，並釋放範圍互斥；待審、駁回未修訂或已過帳不能刪除。 |
 
-BlueWhale REQ_F4115.7.1 原文誤寫為 inventory transfer，MyERP 改為 stocktake；7.3–7.7 依 ADR-002 規則 3 追加。快照、過期偵測與盈虧過帳見 ADR-062。設計追溯：REQ_DS43.151–153、REQ_IO_A5.18.1–5.18.11、REQ_IO_A5.24.1–5.24.5、INV-STK-001～011。
+REQ_F4115.7.1 的對象是 stocktake（不是 inventory transfer）；7.3–7.7 依 ADR-002 規則 3 追加。快照、過期偵測與盈虧過帳見 ADR-062。設計追溯：REQ_DS43.151–153、REQ_IO_A5.18.1–5.18.11、REQ_IO_A5.24.1–5.24.5、INV-STK-001～011。
 
 ## WU-INV-009 庫存調撥（009d 設計；009a 後端；009b 介面）
 

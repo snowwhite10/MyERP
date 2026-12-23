@@ -17,7 +17,7 @@ public static class CoverPage
             writer.Blank();
         }
 
-        writer.Paragraph(title, styleId: BlueWhaleStyles.TitleStyleId);
+        writer.Paragraph(title, styleId: ReferenceStyles.TitleStyleId);
         writer.Blank();
         writer.Paragraph("Contact No.: <Contact No.>", center: true);
         writer.Paragraph("Project Name: MyERP", center: true);

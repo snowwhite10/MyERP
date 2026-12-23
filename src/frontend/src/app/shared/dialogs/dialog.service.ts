@@ -23,7 +23,7 @@ export type AlertOptions = Pick<ConfirmOptions, 'titleKey' | 'contentKey' | 'par
 export const TOAST_DURATION_MS = 3000;
 
 /**
- * 共用對話框（BlueWhale 4.4.1.9）：確認框、提示框、選擇視窗與成功提示。所有文字傳 i18n key，
+ * 共用對話框：確認框、提示框、選擇視窗與成功提示。所有文字傳 i18n key，
  * 由服務翻譯，頁面不得寫死文字；Esc 與右上角關閉等同取消。各模組一律經本服務開啟，不直接用 NzModalService。
  */
 @Injectable({ providedIn: 'root' })

@@ -4,7 +4,7 @@ WU-UI-ENTERSUBMIT（2026-12-19T04:08:46+08:00）：本模組有 `(ngSubmit)` 的
 
 ## User Portal（WU-SYS-011b）
 
-對照 BlueWhale 4.4.1.1.2 Homepage Interface 與 4.4.1.1.3 Change Password Interface；原參考清單沒有個人設定頁，MyERP 追加 1.4。首頁 `/` 維持現有圖表元件，但所有指標都標示示範，並顯示登入帳號、目前公司、修改密碼及個人設定入口。修改密碼 `/change-password` 在主框架外；一般路徑須登入，到期路徑 `?expired=1&username=…` 容許匿名並顯示 Captcha。個人設定 `/personal-settings` 須登入，語言及主題即時儲存於本機瀏覽器。
+介面為 4.4.1.1.2 Homepage Interface 與 4.4.1.1.3 Change Password Interface，個人設定頁追加為 1.4。首頁 `/` 維持現有圖表元件，但所有指標都標示示範，並顯示登入帳號、目前公司、修改密碼及個人設定入口。修改密碼 `/change-password` 在主框架外；一般路徑須登入，到期路徑 `?expired=1&username=…` 容許匿名並顯示 Captcha。個人設定 `/personal-settings` 須登入，語言及主題即時儲存於本機瀏覽器。
 
 | Interface No. | Interface | Related REQ_F |
 |---|---|---|

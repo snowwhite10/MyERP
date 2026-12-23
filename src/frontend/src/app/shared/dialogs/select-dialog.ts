@@ -51,7 +51,7 @@ export interface SelectDialogOptions<T> {
 }
 
 /**
- * 選擇視窗（`erp-select-dialog`，BlueWhale 4.4.1.9 Select Client / Supplier / Item Interface 等）：
+ * 選擇視窗（`erp-select-dialog`，例如 Select Client / Supplier / Item Interface）：
  * 關鍵字搜尋、伺服器端分頁；單選時按列即選取，按兩下直接確定；多選時以勾選框跨頁累積。
  * 確定回傳選取的資料陣列，取消或關閉回傳 null（由 `ErpDialogService.select()` 處理）。
  */

@@ -1,7 +1,7 @@
 namespace MyERP.Modules.MasterData.Domain;
 
 /// <summary>
-/// 公司內的資金帳戶（現金／銀行，BlueWhale Account）；幣別建立後固定，銀行欄位只有 <c>Bank</c> 才有值。
+/// 公司內的資金帳戶（現金／銀行）；幣別建立後固定，銀行欄位只有 <c>Bank</c> 才有值。
 /// 流水、餘額與期初餘額歸 FI（ADR-041）。類型以 Contracts 列舉名稱保存。
 /// </summary>
 public sealed class FundAccount : MasterCategory
@@ -19,7 +19,7 @@ public sealed class FundAccount : MasterCategory
     public long? LedgerAccountId { get; set; }
 }
 
-/// <summary>其他收入／支出的類別（BlueWhale Income &amp; Expense Category）；方向建立後固定（ADR-041）。</summary>
+/// <summary>其他收入／支出的類別；方向建立後固定（ADR-041）。</summary>
 public sealed class IncomeExpenseCategory : MasterCategory
 {
     /// <summary><c>Income</c>／<c>Expense</c>。</summary>

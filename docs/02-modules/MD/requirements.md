@@ -12,7 +12,7 @@ WU-UI-ENTERSUBMIT（2026-12-19T04:11:47+08:00）驗收補充：本模組既有�
 |---|---|---|---|---|
 | REQ_F4118.34.1 | 1.0 | System should allow authorized users to view the master data portal. | Developer | `/md` 僅向已登入且在目前公司有 `MD.MASTER.VIEW` 的用戶開放；無權限導向 403；三語標題與說明一致。 |
 
-後續客戶、供應商與物料等主檔沿用 BlueWhale 的功能編號，各工作單元再加入驗收條件。MD 主檔均以目前公司為隔離邊界，跨模組只透過 Contracts 或 Application 介面存取。
+後續客戶、供應商與物料等主檔使用 ADR-002 分配的功能編號，各工作單元再加入驗收條件。MD 主檔均以目前公司為隔離邊界，跨模組只透過 Contracts 或 Application 介面存取。
 
 變更記錄：2026-10-25 WU-MD-027b1 將 REQ_F4118.1.1、REQ_F4118.2.1 由 1.0 升至 1.1，補明列表搜尋提交、空狀態與載入錯誤的畫面驗收；資料及 API 契約未變。
 變更記錄：2026-10-25 WU-MD-027b2 將 REQ_F4118.3.1、REQ_F4118.13.1 由 1.0 升至 1.1，補明列表搜尋提交、空狀態與載入錯誤的畫面驗收；資料及 API 契約未變。
@@ -110,7 +110,7 @@ WU-MD-005a 完成共用檔案讀取與範本產生；005b 完成客戶服務、A
 
 ## WU-MD-025 往來對象預設付款條件與結算方式
 
-BlueWhale 客戶、供應商沒有帳期欄位；ADR-040 把預設值留到本工作單元，設計見 ADR-047。追加需求沿用客戶（1.x）與供應商（2.x）子功能編號。
+ADR-040 把客戶、供應商的付款條件預設值留到本工作單元，設計見 ADR-047。追加需求沿用客戶（1.x）與供應商（2.x）子功能編號。
 
 | Requirement ID | Version | Description | Author | Acceptance Criteria |
 |---|---|---|---|---|
@@ -163,7 +163,7 @@ BlueWhale 客戶、供應商沒有帳期欄位；ADR-040 把預設值留到本�
 | REQ_F4118.3.3 | 1.1 | System should enable user to edit product. | Developer | `MD.ITEM.EDIT` 可帶版本修改名稱、規格、基本單位、品牌、分類、啟用狀態，代碼不可改；原參照停用後可保留，重新選擇須啟用。舊版本 409、別公司物料 404。已被物料引用的單位、品牌、分類不可刪除，只可停用。物料有專屬換算（WU-MD-012c），或任何使用方 `IItemUsage` 回報已有庫存、交易或單據時，修改基本單位回 409 `MD.ITEM.BASE_UOM_LOCKED`（ADR-049）。 |
 | REQ_F4118.3.4 | 1.0 | System should enable user to delete product. | Developer | `MD.ITEM.DELETE` 可帶版本軟刪除目前公司的物料（含停用物料），刪除後不再出現於列表、不可修改，子資料 API 回 404 `MD.ITEM.NOT_FOUND`；代碼保留，建立或匯入同一代碼不可重用（409 `MD.ITEM.DUPLICATE_CODE`／匯入略過）。專屬換算一併軟刪除，圖片與屬性值一併刪除，全部在同一交易內（ADR-050）。任何使用方 `IItemUsage` 回報已有庫存、交易或單據時回 409 `MD.ITEM.IN_USE`，資料不變。舊版本或版本 < 1 回 409，別公司或不存在回 404。刪除持有物料、換算、圖片、屬性的公司排他鎖，新增圖片與取代屬性值在鎖內重新確認物料存在。物料頁刪除鈕（WU-MD-028）：確認對話框、刪除中不重複送出、409 版本衝突／404 後重新查詢、無權限不顯示。 |
 
-本段提供後端與 API；三語頁、E2E 及物料專屬換算由後續 WU-MD-012b／012c 補足。期初庫存歸 INV，不在物料主檔維護。物料原誤用 `REQ_F4118.12.x`（BlueWhale 4.1.1.8.12 為 Income & Expense Category），WU-MD-012c 改為 BlueWhale Product Management 的 `REQ_F4118.3.x`（ADR-035）；`REQ_F4118.3.4`（delete product）由 WU-MD-028 補上（022e 對照表核對發現的 BlueWhale 基線缺口）。
+本段提供後端與 API；三語頁、E2E 及物料專屬換算由後續 WU-MD-012b／012c 補足。期初庫存歸 INV，不在物料主檔維護。物料原誤用 `REQ_F4118.12.x`（該編號屬 Income & Expense Category），WU-MD-012c 改為 Product Management 的 `REQ_F4118.3.x`（ADR-035）；`REQ_F4118.3.4`（delete product）由 WU-MD-028 補上（022e 核對功能清單時發現的缺口）。
 
 ## WU-MD-012c 物料專屬換算
 
@@ -205,7 +205,7 @@ BlueWhale 客戶、供應商沒有帳期欄位；ADR-040 把預設值留到本�
 | REQ_F4118.4.4 | 1.1 | System should enable user to delete records of warehouse. | Developer | 具 `MD.WAREHOUSE.DELETE` 可帶版本軟刪除倉庫，代碼仍保留；仍有未刪除儲位時回 409 `MD.WAREHOUSE.HAS_LOCATIONS`；任何使用方 `IWarehouseUsage` 回報已被庫存或單據引用時回 409 `MD.WAREHOUSE.IN_USE`（ADR-049）。 |
 | REQ_F4118.4.5 | 1.1 | System should enable user to maintain storage locations of a warehouse. | Developer | `MD.WAREHOUSE.VIEW` 可按倉庫以代碼或名稱搜尋、排序及分頁儲位（含停用）；`MD.WAREHOUSE.EDIT` 可新增（代碼規則同倉庫，在同一倉庫內永久唯一，409 `MD.STORAGE_LOCATION.DUPLICATE_CODE`；不同倉庫可重複）、帶版本修改名稱及啟用狀態、軟刪除（使用方 `IStorageLocationUsage` 回報已被庫存或交易引用時 409 `MD.STORAGE_LOCATION.IN_USE`，ADR-049）。只能在啟用倉庫新增儲位（422 `MD.STORAGE_LOCATION.WAREHOUSE_INACTIVE`）；別公司或已刪除倉庫 404 `MD.WAREHOUSE.NOT_FOUND`；儲位不屬該倉庫 404 `MD.STORAGE_LOCATION.NOT_FOUND`；舊版本 409。 |
 
-模型決策見 ADR-036：儲位只有一層，區／排／層以代碼表達；MD 不保存任何庫存數量。儲位是 BlueWhale 沒有的追加需求（ADR-002）。
+模型決策見 ADR-036：儲位只有一層，區／排／層以代碼表達；MD 不保存任何庫存數量。儲位是追加需求（ADR-002）。
 
 ## WU-MD-016 幣別與匯率（Currency、Exchange Rate）
 
@@ -226,7 +226,7 @@ BlueWhale 客戶、供應商沒有帳期欄位；ADR-040 把預設值留到本�
 | REQ_F4118.36.4 | 1.0 | System should enable user to delete exchange rates. | Developer | `MD.CURRENCY.EDIT` 可帶版本軟刪除匯率，刪除後該期間可重新設定；不屬該幣別 404。 |
 | REQ_F4118.36.5 | 1.0 | System should enable other modules and users to look up the exchange rate of a business date. | Developer | `ICurrencyLookup.GetRateAsync` 與 `GET /api/v1/md/exchange-rates/lookup?currencyCode=&date=`（`MD.CURRENCY.VIEW`）回傳涵蓋該業務日期的匯率，代碼不分大小寫，本位幣回 1；停用幣別仍可查詢；幣別不存在 404 `MD.CURRENCY.NOT_FOUND`；沒有本位幣或沒有匯率 422 `MD.EXCHANGE_RATE.NO_BASE_CURRENCY`／`MD.EXCHANGE_RATE.NOT_FOUND`。`GetPrecisionAsync` 以主檔小數位提供 `Money.Round` 的捨入設定。 |
 
-模型決策見 ADR-037：本位幣是 MD 幣別旗標（不在 `sys_company`），匯率方向為 1 外幣 = rate 本位幣、`DECIMAL(19,8)`、人手維護。幣別與匯率是 BlueWhale 沒有的追加需求（ADR-002）。
+模型決策見 ADR-037：本位幣是 MD 幣別旗標（不在 `sys_company`），匯率方向為 1 外幣 = rate 本位幣、`DECIMAL(19,8)`、人手維護。幣別與匯率是追加需求（ADR-002）。
 
 ## WU-MD-017 稅別與稅率（Tax Code、Tax Rate）
 
@@ -248,7 +248,7 @@ BlueWhale 客戶、供應商沒有帳期欄位；ADR-040 把預設值留到本�
 | REQ_F4118.38.5 | 1.1 | System should enable other modules and users to look up the tax rate of a business date and direction. | Developer | `ITaxRateLookup.GetRatePercentAsync` 與 `GET /api/v1/md/tax-rates/lookup?taxCode=&direction=&date=`（`MD.TAX_CODE.VIEW`）回傳涵蓋該業務日期的稅率百分比，代碼不分大小寫；契約預設對停用稅別回 422 `MD.TAX_CODE.INACTIVE`，重算歷史單據時傳 `includeInactive`；API 是維護頁試算工具，停用稅別仍可查詢（ADR-049）；稅別不存在 404 `MD.TAX_CODE.NOT_FOUND`；銷項查進項專用稅別（或相反）422 `MD.TAX_RATE.DIRECTION_MISMATCH`；沒有稅率 422 `MD.TAX_RATE.NOT_FOUND`。 |
 | REQ_F4118.38.6 | 1.1 | System should calculate line tax amounts with decimal and currency rounding. | Developer | `Tax.Calculate` 與 `ITaxRateLookup.CalculateAsync`、`POST /api/v1/md/tax-rates/calculate`（`MD.TAX_CODE.VIEW`）：未稅金額 → 未稅 = 取整（金額）、稅額 = 取整（未稅 × 稅率 ÷ 100）、含稅 = 未稅 + 稅額；含稅金額 → 含稅 = 取整（金額）、未稅 = 取整（含稅 × 100 ÷（100 + 稅率））、稅額 = 含稅 − 未稅。取整用 `Money.Round` 與該幣別在幣別主檔的小數位（AwayFromZero，停用幣別仍可用），負數對稱；幣別代碼格式錯誤 400 `currencyCode`，不在幣別主檔 404 `MD.CURRENCY.NOT_FOUND`（ADR-049）；停用稅別規則同 REQ_F4118.38.5。 |
 
-模型決策見 ADR-038：稅別 + 稅率期間兩張表、百分比 `DECIMAL(7,4)`、含稅與否由單據決定、計算在明細行。稅別與稅率是 BlueWhale 沒有的追加需求（ADR-002）。
+模型決策見 ADR-038：稅別 + 稅率期間兩張表、百分比 `DECIMAL(7,4)`、含稅與否由單據決定、計算在明細行。稅別與稅率是追加需求（ADR-002）。
 
 ## WU-MD-019 會計科目（Chart of Accounts）
 
@@ -264,7 +264,7 @@ BlueWhale 客戶、供應商沒有帳期欄位；ADR-040 把預設值留到本�
 | REQ_F4118.39.4 | 1.0 | System should enable user to delete accounts. | Developer | 具 `MD.ACCOUNT.DELETE` 可帶版本軟刪除末級科目，代碼仍保留；有子科目 409 `MD.ACCOUNT.HAS_CHILDREN`；已被使用 409 `MD.ACCOUNT.IN_USE`。 |
 | REQ_F4118.39.5 | 1.0 | System should enable other modules to look up accounts and validate postable accounts. | Developer | `IChartOfAccounts.FindAsync(code)` 回傳科目資料（含停用，不存在回 null）；`RequirePostableAsync(code)` 不存在 404 `MD.ACCOUNT.NOT_FOUND`、停用 422 `MD.ACCOUNT.INACTIVE`、有子科目 422 `MD.ACCOUNT.NOT_POSTABLE`。使用檢查經使用方實作的 `IAccountUsage`，MD 不讀 FI 表。 |
 
-模型決策見 ADR-039：單表 `md_account`、數字代碼加前綴規則、上層與類別建立後固定、末級才可過帳、使用檢查由 FI 等模組實作 `IAccountUsage`。會計科目是 BlueWhale 沒有的追加需求（ADR-002；BlueWhale 的 Account 指資金帳戶）。
+模型決策見 ADR-039：單表 `md_account`、數字代碼加前綴規則、上層與類別建立後固定、末級才可過帳、使用檢查由 FI 等模組實作 `IAccountUsage`。會計科目是追加需求（ADR-002），與資金帳戶（Account Management）不同。
 
 ## WU-MD-018 結算方式與付款條件（Settlement Method、Payment Term）
 
@@ -286,7 +286,7 @@ BlueWhale 客戶、供應商沒有帳期欄位；ADR-040 把預設值留到本�
 | REQ_F4118.40.4 | 1.0 | System should enable the user to delete payment terms. | Developer | 具 DELETE 權限可帶版本軟刪除，代碼仍保留；使用方模組（`IPaymentTermUsage`）回報已被引用時 409 `MD.PAYMENT_TERM.IN_USE`。 |
 | REQ_F4118.40.5 | 1.0 | System should calculate due dates from payment terms. | Developer | `IPaymentTermLookup.CalculateDueDateAsync(code, documentDate)` 與 `GET /api/v1/md/payment-terms/due-date`（`MD.PAYMENT_TERM.VIEW`）：`NetDays` = 單據日 + 天數；`ClosingDays` = 結帳日 + 天數；`ClosingMonthDay` = 結帳日後第 M 個月的 D 日。單據日不晚於當月結帳日屬當期結帳日，否則屬下月結帳日；結帳日、付款日大於當月天數時取月底。不存在 404 `MD.PAYMENT_TERM.NOT_FOUND`，停用 422 `MD.PAYMENT_TERM.INACTIVE`，結果超出日期範圍 400 `documentDate`。`FindAsync(code)` 含停用，不存在回 null。 |
 
-模型決策見 ADR-040：結算方式為公司內代碼＋名稱清單（BlueWhale 4.1.1.8.14，不綁定資金帳戶）；付款條件是 BlueWhale 沒有的追加需求（ADR-002），三種到期規則、單據保存算出的到期日、使用檢查由引用方模組實作。
+模型決策見 ADR-040：結算方式為公司內代碼＋名稱清單（不綁定資金帳戶）；付款條件是追加需求（ADR-002），三種到期規則、單據保存算出的到期日、使用檢查由引用方模組實作。
 
 ## WU-MD-020a 收支類別與資金帳戶後端
 
@@ -374,7 +374,7 @@ WU-MD-004b 前端驗收：客戶列表每列有「聯絡人」按鈕（VIEW 即�
 
 ## WU-MD-009 供應商匯入（Supplier Import）
 
-沿用 8.2 Supplier Management 子功能編號；介面為 BlueWhale Supplier Import Interface（4.4.1.8.10）。
+沿用 8.2 Supplier Management 子功能編號；介面為 Supplier Import Interface（4.4.1.8.10）。
 
 | Requirement ID | Version | Description | Author | Acceptance Criteria |
 |---|---|---|---|---|
@@ -384,7 +384,7 @@ WU-MD-004b 前端驗收：客戶列表每列有「聯絡人」按鈕（VIEW 即�
 
 ## WU-MD-013a 物料圖片後端
 
-BlueWhale 沒有物料圖片的 REQ_F，只有介面 Product Image Interface（4.4.1.8.15）與資料表 `GoodsImages`（REQ_DS43.60），因此追加子功能 8.44（ADR-045）。
+物料圖片為追加子功能 8.44，介面為 Product Image Interface（4.4.1.8.15）（ADR-045）。
 
 | Sub-function No. | Sub-function |
 |---|---|
@@ -401,7 +401,7 @@ BlueWhale 沒有物料圖片的 REQ_F，只有介面 Product Image Interface（4
 
 ## WU-MD-013b 物料屬性後端
 
-BlueWhale 沒有物料屬性的 REQ_F，只有介面 Product Details Interface（4.4.1.8.16）與資料表 `GoodsAttribute`（REQ_DS43.32），SDS 另有連結表 `GoodsAttributeList`；舊系統的屬性只有名稱、沒有值。MyERP 改為屬性定義加物料屬性值，追加子功能 8.45（ADR-045 第 11–13 點）。
+物料屬性為追加子功能 8.45，由屬性定義加物料屬性值組成，介面為 Product Details Interface（4.4.1.8.16）（ADR-045 第 11–13 點）。
 
 | Sub-function No. | Sub-function |
 |---|---|

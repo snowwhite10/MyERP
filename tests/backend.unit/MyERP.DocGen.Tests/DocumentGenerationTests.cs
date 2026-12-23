@@ -185,8 +185,8 @@ public sealed class DocumentGenerationTests
         set.DataStructures.Add(new DataStructureRequirement("REQ_DS43.1", 1, "1.0", "sys_company", "Company", "Developer", [], location));
         set.DataStructures.Add(new DataStructureRequirement("REQ_DS43.1", 1, "1.0", "sys_branch", "Branch", "Developer", [], location));
         var schema = new DatabaseSchema(true, "test", []);
-        var outlineSrs = new DocumentResult("SRS.docx", BlueWhaleOutline.Srs, []);
-        var outlineSds = new DocumentResult("SDS.docx", BlueWhaleOutline.Sds, []);
+        var outlineSrs = new DocumentResult("SRS.docx", ReferenceOutline.Srs, []);
+        var outlineSds = new DocumentResult("SDS.docx", ReferenceOutline.Sds, []);
 
         var issues = ConsistencyChecker.Check(new ConsistencyInput(set, schema, outlineSrs, outlineSds));
 
@@ -195,14 +195,14 @@ public sealed class DocumentGenerationTests
     }
 
     [Fact]
-    public void ConsistencyChecker_RejectsInterfaceNumberReservedForDifferentBlueWhaleScreen()
+    public void ConsistencyChecker_RejectsInterfaceNumberReservedForDifferentPlannedScreen()
     {
         var location = new SourceLocation("ui-spec.md", 1);
         var set = new RequirementSet();
         set.Interfaces.Add(new InterfaceDefinition(5, 8, "Product Initial Stock View Interface", [], location));
         set.Parity.Add(new ParityEntry(ParityKind.Interface, "4.4.1.5.8", "Sales Outbound (Approval) Interface", "INV", "4.4.1.5.8", "未開始", location));
-        var srs = new DocumentResult("SRS.docx", BlueWhaleOutline.Srs, []);
-        var sds = new DocumentResult("SDS.docx", BlueWhaleOutline.Sds, []);
+        var srs = new DocumentResult("SRS.docx", ReferenceOutline.Srs, []);
+        var sds = new DocumentResult("SDS.docx", ReferenceOutline.Sds, []);
 
         var issues = ConsistencyChecker.Check(new ConsistencyInput(set, DatabaseSchema.Unavailable("test"), srs, sds));
 
@@ -220,8 +220,8 @@ public sealed class DocumentGenerationTests
         set.Parity.Add(new ParityEntry(ParityKind.Interface, "4.4.1.5.9", "Product Assembly Create Interface", "INV", "4.4.1.5.10", "未開始", location));
         set.Parity.Add(new ParityEntry(ParityKind.Interface, "4.4.1.5.10", "Product Assembly View Interface", "INV", "4.4.1.5.9", "未開始", location));
         set.Parity.Add(new ParityEntry(ParityKind.Interface, "4.4.1.8.11", "Product View Interface", "MD", "4.4.1.8.11", "完成（物料）", location));
-        var srs = new DocumentResult("SRS.docx", BlueWhaleOutline.Srs, []);
-        var sds = new DocumentResult("SDS.docx", BlueWhaleOutline.Sds, []);
+        var srs = new DocumentResult("SRS.docx", ReferenceOutline.Srs, []);
+        var sds = new DocumentResult("SDS.docx", ReferenceOutline.Sds, []);
 
         var issues = ConsistencyChecker.Check(new ConsistencyInput(set, DatabaseSchema.Unavailable("test"), srs, sds));
 
@@ -238,10 +238,10 @@ public sealed class DocumentGenerationTests
         var set = new RequirementSet();
         set.Interfaces.Add(new InterfaceDefinition(5, 21, "Opening View Interface", [], location));
         set.Interfaces.Add(new InterfaceDefinition(5, 21, "Other View Interface", [], location));
-        var srs = new DocumentResult("SRS.docx", [.. BlueWhaleOutline.Srs,
+        var srs = new DocumentResult("SRS.docx", [.. ReferenceOutline.Srs,
             new OutlineEntry(4, "4.4.1.5.21 Opening View Interface"),
             new OutlineEntry(4, "4.5.1.5.23 Trace Interface")], []);
-        var sds = new DocumentResult("SDS.docx", [.. BlueWhaleOutline.Sds,
+        var sds = new DocumentResult("SDS.docx", [.. ReferenceOutline.Sds,
             new OutlineEntry(4, "4.2.1.5.21 Opening View Interface")], []);
 
         var issues = ConsistencyChecker.Check(new ConsistencyInput(set, DatabaseSchema.Unavailable("test"), srs, sds));

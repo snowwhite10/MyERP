@@ -28,7 +28,7 @@ const ICONS: Record<MessageDialogKind, string> = {
 };
 
 /**
- * 確認框／提示框的內容（BlueWhale 4.4.1.9 Confirmation / Prompt Box），由 `ErpDialogService` 開啟。
+ * 確認框／提示框的內容（Confirmation / Prompt Box），由 `ErpDialogService` 開啟。
  * 標題放在內容內而非 `nzTitle`：nz-modal 開啟後不更新 nzTitle，放在內容內可隨語言即時切換。
  */
 @Component({

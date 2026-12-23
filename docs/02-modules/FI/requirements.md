@@ -2,7 +2,7 @@
 
 ## SRS sub-function index
 
-6.1–6.6 use BlueWhale Accounting sub-function names (reference-notes 5). 6.7–6.20 are MyERP FI additions; each name restates the scope of the design section that first defined that REQ_F group (WU-FI-000d–015d, WU-BI-001d). Added 2026-12-19T10:13:32+08:00 by WU-DOC-P1-FI-BOUNDARY-A; no requirement wording or version changed.
+6.1–6.6 are the core Accounting sub-functions. 6.7–6.20 are later FI additions; each name restates the scope of the design section that first defined that REQ_F group (WU-FI-000d–015d, WU-BI-001d). Added 2026-12-19T10:13:32+08:00 by WU-DOC-P1-FI-BOUNDARY-A; no requirement wording or version changed.
 
 | Sub-function No. | Sub-function |
 |---|---|
@@ -35,7 +35,7 @@ Change record (2026-12-18T18:00:45+08:00, WU-BI-001a16): REQ_F4116.19.3 v1.0 →
 
 ## WU-FI-000d customer credit contract (design only)
 
-BlueWhale Accounting sub-functions 6.1–6.6 retain their existing IDs for collections, payments and write-offs. New sub-function 6.7 is Customer Credit. This design unit defines the FI-owned contract required by REQ_F4112.6.1; it adds no database table, service, API or screen. WU-FI-001a/b must implement and verify it before SD order approval can use it.
+Accounting sub-functions 6.1–6.6 retain their existing IDs for collections, payments and write-offs. New sub-function 6.7 is Customer Credit. This design unit defines the FI-owned contract required by REQ_F4112.6.1; it adds no database table, service, API or screen. WU-FI-001a/b must implement and verify it before SD order approval can use it.
 
 | Requirement ID | Version | Description | Author | Acceptance Criteria |
 |---|---|---|---|---|
@@ -174,7 +174,7 @@ Change record: 2026-10-24T12:31:22+08:00 WU-FI-003d adds the planned purchase pa
 
 ## WU-FI-005d sales collection and AR settlement (design only)
 
-This slice specifies the existing BlueWhale Accounting sub-functions 6.1 Sales Collection and 6.5 Collection Write-off as receipt and settlement workflows. Here “write-off” means applying a posted receipt to an open invoice, not forgiving bad debt. No receipt, allocation, journal, endpoint or screen is implemented by this design unit.
+This slice specifies the existing Accounting sub-functions 6.1 Sales Collection and 6.5 Collection Write-off as receipt and settlement workflows. Here “write-off” means applying a posted receipt to an open invoice, not forgiving bad debt. No receipt, allocation, journal, endpoint or screen is implemented by this design unit.
 
 | Requirement ID | Version | Description | Author | Acceptance Criteria |
 |---|---|---|---|---|
@@ -210,7 +210,7 @@ Change record: 2026-10-24T12:38:48+08:00 WU-FI-005d defines the existing 6.1/6.5
 
 ## WU-FI-006d purchase payment and AP settlement (design only)
 
-This slice specifies BlueWhale Accounting 6.3 Purchase Payment and 6.6 Payment Write-off. “Write-off” here means applying a posted payment to an open supplier invoice, not forgiving debt. FI owns payment, settlement, payable and GL effects; the originating PUR invoice remains immutable. No table, endpoint, screen or executable product test is delivered here.
+This slice specifies Accounting 6.3 Purchase Payment and 6.6 Payment Write-off. “Write-off” here means applying a posted payment to an open supplier invoice, not forgiving debt. FI owns payment, settlement, payable and GL effects; the originating PUR invoice remains immutable. No table, endpoint, screen or executable product test is delivered here.
 
 | Requirement ID | Version | Description | Author | Acceptance Criteria |
 |---|---|---|---|---|
@@ -235,7 +235,7 @@ Change record: 2026-10-24T16:58:26+08:00 WU-FI-006d defines the existing 6.3/6.6
 
 ## WU-FI-007d other collection (design only)
 
-This slice specifies the existing BlueWhale Accounting 6.2 Other Collection. It records a receipt from a non-invoice income source, using an approved MD income category and a FI-owned GL mapping. It is distinct from Sales Collection (6.1): it cannot settle an SD invoice, create an AR receivable, release SD unbilled commitment or alter customer credit exposure. An unidentified advance or invoice payment belongs to a separately specified unapplied-cash flow. No table, endpoint, page or executable product test is delivered here.
+This slice specifies the existing Accounting 6.2 Other Collection. It records a receipt from a non-invoice income source, using an approved MD income category and a FI-owned GL mapping. It is distinct from Sales Collection (6.1): it cannot settle an SD invoice, create an AR receivable, release SD unbilled commitment or alter customer credit exposure. An unidentified advance or invoice payment belongs to a separately specified unapplied-cash flow. No table, endpoint, page or executable product test is delivered here.
 
 | Requirement ID | Version | Description | Author | Acceptance Criteria |
 |---|---|---|---|---|
@@ -257,7 +257,7 @@ Change record: 2026-10-24T17:00:28+08:00 WU-FI-007d defines the 6.2 baseline wit
 
 ## WU-FI-008d other payment (design only)
 
-This slice specifies BlueWhale Accounting 6.4 Other Payment: a payment for an already incurred, non-invoice expense using an active MD expense category and FI-owned account mapping. It is separate from Purchase Payment (6.3): it cannot settle a PUR invoice, create an AP allocation or reduce open AP. A supplier advance belongs to a separate liability contract. No table, endpoint, page or executable financial product test is delivered here.
+This slice specifies Accounting 6.4 Other Payment: a payment for an already incurred, non-invoice expense using an active MD expense category and FI-owned account mapping. It is separate from Purchase Payment (6.3): it cannot settle a PUR invoice, create an AP allocation or reduce open AP. A supplier advance belongs to a separate liability contract. No table, endpoint, page or executable financial product test is delivered here.
 
 | Requirement ID | Version | Description | Author | Acceptance Criteria |
 |---|---|---|---|---|
@@ -277,7 +277,7 @@ Change record: 2026-12-10T11:22:51+08:00 WU-FI-007c3 allocates `REQ_IO_A6.35.1�
 
 Change record: 2026-12-10T14:53:34+08:00 WU-FI-007c5 extends the acceptance of `REQ_F4116.2.1`, `REQ_IO_A6.4.5` and `REQ_IO_A6.4.6`: the other collection list keeps submitted filters, page, page size, sort, the open saved collection (`collection=<id>`) and the income account panel (`map=1`, map VIEW only) in the URL and restores them on reload, Back or a shared link; invalid values fall back to defaults without an error, and a company switch clears them. No API, data or permission change.
 
-Change record: 2026-11-27T22:22:10+08:00 WU-FI-008c2 allocates `REQ_IO_A6.11.1–5`, `REQ_IO_A6.12.1–4` and `REQ_IO_A6.32.1–3` for the inline Other Payment Create, Edit/Detail and GL expense account maintenance interfaces. BlueWhale's reserved 6.11/6.12 interface names remain unchanged. Existing REQ_F4116.4.1–4.7 wording and version remain unchanged. The browser sends decimal(19,4) as text, reads back committed detail after each write, gates actions by permission and status, and reports a mapping `changed=false` as a warning. True API/SQL screen assertions are WU-FI-008c3; full module UX QA is WU-FI-008c4.
+Change record: 2026-11-27T22:22:10+08:00 WU-FI-008c2 allocates `REQ_IO_A6.11.1–5`, `REQ_IO_A6.12.1–4` and `REQ_IO_A6.32.1–3` for the inline Other Payment Create, Edit/Detail and GL expense account maintenance interfaces. The reserved 6.11/6.12 interface names remain unchanged. Existing REQ_F4116.4.1–4.7 wording and version remain unchanged. The browser sends decimal(19,4) as text, reads back committed detail after each write, gates actions by permission and status, and reports a mapping `changed=false` as a warning. True API/SQL screen assertions are WU-FI-008c3; full module UX QA is WU-FI-008c4.
 
 Change record: 2026-12-03T20:58:18+08:00 WU-FI-008c6 extends the acceptance of `REQ_F4116.4.1` and `REQ_IO_A6.10.6`: a saved payment number is a browser link with a positive `payment` query ID. A plain click opens the inline editor, modifier or middle click uses native browser navigation, and reload/share restores the same company-scoped detail. Closing the editor or switching company removes the ID. No financial write, API, schema or requirement ID is added.
 Change record: 2026-12-10T15:02:13+08:00 WU-FI-008c7 extends the acceptance of `REQ_IO_A6.10.6`: opening another payment (or Add) while an editor is open shows only the newly chosen payment, read fresh from the detail API; unsaved input asks before it is replaced, and refusing keeps the input and the URL. No API, schema or requirement ID is added.
@@ -286,7 +286,7 @@ Change record: 2026-10-24T17:07:19+08:00 WU-FI-008d defines the 6.4 baseline wit
 
 ## WU-FI-009d statement source contract (design only)
 
-BlueWhale Client/Supplier Statement requirements REQ_F4117.5.4–5 and interfaces 4.4.1.7.20–21 remain BI-owned. These FI requirements define only the authorised accounting source that BI will consume. The statement is a read of committed history, not a new posting, settlement or persisted invoice balance. No table, endpoint, page or executable financial product test is delivered here.
+Client/Supplier Statement requirements REQ_F4117.5.4–5 and interfaces 4.4.1.7.20–21 remain BI-owned. These FI requirements define only the authorised accounting source that BI will consume. The statement is a read of committed history, not a new posting, settlement or persisted invoice balance. No table, endpoint, page or executable financial product test is delivered here.
 
 | Requirement ID | Version | Description | Author | Acceptance Criteria |
 |---|---|---|---|---|
@@ -328,7 +328,7 @@ WU-FI-009a2 field/grant checkpoint (2026-12-04T12:11:12+08:00): the FI owner now
 
 ## WU-FI-010d cash and bank book source (design only)
 
-BlueWhale Cash & Bank Report REQ_F4117.5.1 and interface 4.4.1.7.17 remain BI-owned. MD owns fund-account definitions (`REQ_DS43.125`), while FI owns posted cash movements and the accounting balance. This slice defines a read-only FI source contract and the boundary of a later external bank reconciliation. No table, endpoint, page or executable financial product test is delivered here.
+Cash & Bank Report REQ_F4117.5.1 and interface 4.4.1.7.17 remain BI-owned. MD owns fund-account definitions (`REQ_DS43.125`), while FI owns posted cash movements and the accounting balance. This slice defines a read-only FI source contract and the boundary of a later external bank reconciliation. No table, endpoint, page or executable financial product test is delivered here.
 
 | Requirement ID | Version | Description | Author | Acceptance Criteria |
 |---|---|---|---|---|

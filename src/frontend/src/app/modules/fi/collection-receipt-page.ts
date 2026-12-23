@@ -28,7 +28,7 @@ const TAG_STATUS: Record<CollectionReceiptStatus, DocumentStatus> = {
 };
 
 /**
- * Sales collection receipts (BlueWhale 4.4.1.6.1 view, WU-FI-005c1, REQ_F4116.1.13): list with keyword / status / date filters,
+ * Sales collection receipts (4.4.1.6.1 view, WU-FI-005c1, REQ_F4116.1.13): list with keyword / status / date filters,
  * paging and sorting, read-only detail and the Draft / Rejected / Pending actions allowed by the API (ADR-129). A posted receipt
  * only records unapplied cash; the screen never says an invoice was paid — applying cash to invoices is the settlement screen.
  */
