@@ -30,6 +30,7 @@ namespace MyERP.IntegrationTests.Auth;
 /// <summary>INV-REC-003、INV-REC-005：其他入庫 HTTP API 的權限、公司隔離、真實單號與 SYS 多級審批後過帳（myerp_test + 本機 Redis）。</summary>
 public sealed class OtherReceiptApiTests(TestDatabase database) : IAsyncLifetime
 {
+    private static readonly string[] LineRoleNames = ["Finished", "Component"];
     private const string Password = "Strong pass 2026!";
     private const string Path = "/api/v1/inv/other-receipts";
     private ApiFactory factory = null!;
@@ -292,8 +293,11 @@ public sealed class OtherReceiptApiTests(TestDatabase database) : IAsyncLifetime
             $"{path}?from=2028-03-01&to=2028-02-29", viewerToken, company)).StatusCode);
         Assert.Equal(HttpStatusCode.BadRequest, (await SendAsync(client, HttpMethod.Get,
             $"{path}?sort=unknown", viewerToken, company)).StatusCode);
-        Assert.Equal(HttpStatusCode.OK, (await SendAsync(client, HttpMethod.Get,
-            $"{path}/{id}", viewerToken, company)).StatusCode);
+        var disassemblyDetail = await SendAsync(client, HttpMethod.Get, $"{path}/{id}", viewerToken, company);
+        Assert.Equal(HttpStatusCode.OK, disassemblyDetail.StatusCode);
+        // The edit page finds the finished line by role name (WU-DOC-P1-DEMO-DATA-b: numeric roles left the form empty).
+        Assert.Equal(LineRoleNames, (await ReadAsync(disassemblyDetail)).GetProperty("lines")
+            .EnumerateArray().Select(x => x.GetProperty("role").GetString()).Distinct());
         Assert.Equal(HttpStatusCode.Conflict, (await SendAsync(client, HttpMethod.Put, $"{path}/{id}",
             adminToken, company, new { body.businessDate, body.remark, body.finished, body.components,
                 version = 999 })).StatusCode);
@@ -539,7 +543,10 @@ public sealed class OtherReceiptApiTests(TestDatabase database) : IAsyncLifetime
         Assert.Equal(master.Item, assemblyRow.GetProperty("finishedItemId").GetInt64());
         Assert.Equal("I" + company, assemblyRow.GetProperty("finishedItemCode").GetString());
         Assert.Equal("Item", assemblyRow.GetProperty("finishedItemName").GetString());
-        Assert.Equal(HttpStatusCode.OK, (await SendAsync(client, HttpMethod.Get, $"{path}/{id}", viewerToken, company)).StatusCode);
+        var assemblyDetail = await SendAsync(client, HttpMethod.Get, $"{path}/{id}", viewerToken, company);
+        Assert.Equal(HttpStatusCode.OK, assemblyDetail.StatusCode);
+        Assert.Equal(LineRoleNames, (await ReadAsync(assemblyDetail)).GetProperty("lines")
+            .EnumerateArray().Select(x => x.GetProperty("role").GetString()).Distinct());
         const string options = "/api/v1/inv/selection-options";
         Assert.Equal(HttpStatusCode.Forbidden, (await SendAsync(client, HttpMethod.Get,
             options + "/items", viewerToken, company)).StatusCode);

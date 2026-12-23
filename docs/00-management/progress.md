@@ -1,5 +1,7 @@
 # 進度總覽
 
+- 2026-12-23T18:31:46+08:00 WU-DOC-P1-DEMO-DATA-b 完成（分支 feature/doc-p1-srs-polish）：seed-demo-data.mjs 在主檔後經 API 冪等建立 2026-11～12 月英文示範單據，PUR 38（請購 6、詢價 5、採購訂單 10、收貨 8、退貨 4、採購發票 5）、INV 38（期初 5、其他入庫／出庫／調撥各 6、組裝／拆卸各 5、盤點 5）、SD 59（價格規則 13、信用額度 12、報價 8、訂單 10、出庫 7、發票 5、退貨 4），每類保留草稿供編輯頁；重跑「Created: nothing new」。擷取時發現兩類 enum 以數字序列化而前端以名稱比對：PUR 請購／詢價／供應商報價狀態（列表顯示 undefined、草稿無編輯）與 INV 組裝／拆卸行角色（編輯頁空白並報 invalid）；五個 enum 加 JsonStringEnumConverter（仍可讀數字），測試先紅後綠：RequisitionAuthorized 等 HTTP 23/23、OtherReceiptApiTests 19/19、ArchitectureTests 2678/2678，建置 0 警告。重拍 lists／forms／sd 批 79 張（亮 50／暗 29），以拼圖逐張目視：全部英文、無 E2E 或隨機數字名稱。2.8／2.15／2.17／5.18 新增頁擷取逾時（原本亦無圖），4.5 修訂頁供應商／物料只顯示 ID，留 DEMO-DATA-c。下一步 WU-DOC-P1-DEMO-DATA-c。
+
 - 2026-12-21T21:08:50+08:00 WU-DOC-P1-DEMO-DATA-a 完成（分支 feature/doc-p1-srs-polish，ADR-290）：原單元拆 a／b／c。新增 Seed:Language=en 英文種子模式（SYS 公司 TW01「Acme Trading Co., Ltd.」／HK01、分店、部門、角色、單號規則、MD 幣別與科目；未設定時名稱不變）；Capture-RealUiShots.ps1 改用獨立 myerp_demo 資料庫與 Redis db 1，API 就緒後執行 tests/e2e/seed-demo-data.mjs 經 API 冪等建立英文主檔（客戶 12、供應商 10、物料 13、倉庫 5 等，重跑 0 新增）。SQL 守衛一次 PASS（6.538／6.495／6.503 GiB）；後端建置 0 警告／錯誤；種子整合測試 19/19。重拍 sys／lists／md 批 41 張，目視抽查首頁、客戶、稽核日誌、傳票、角色（暗）、物料分類皆為英文、無 E2E 名稱；新增 8.27/8.33/8.36/8.39/8.51 實際畫面，清單 85 亮／63 暗。PUR／INV 列表與 8.76 在示範庫無資料而略過，舊 E2E 圖暫留，由 b／c 重拍或刪除。下一步 WU-DOC-P1-DEMO-DATA-b。
 
 - 2026-12-21T20:39:18+08:00 第一期時段邊界覆核：main 工作樹乾淨、openBranches 為空，狀態不變；2026-12 無可執行新工作單元，記 SKIP。空轉持續，CR-012 待人手決定（不重複新增）。WU-FI-010b3 待 2027-01；13 項 deferredVerifications 留待模組收尾或人手指定。只讀核對，未重跑建置或測試。

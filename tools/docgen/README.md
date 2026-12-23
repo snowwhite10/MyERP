@@ -151,3 +151,5 @@ WU-P0-032 測試情境（`DocumentGenerationTests.SdsDatabaseDesign_EmbedsErDiag
 ## 文件截圖示範資料（WU-DOC-P1-DEMO-DATA、ADR-290）
 
 `tools/docgen/Capture-RealUiShots.ps1 [-NoBuild] [-Batch all|sys|lists|fi|md|bi|sd|forms|none]` 只使用獨立的英文示範資料庫 `myerp_demo`（`-Database` 只接受 `myerp_demo*`），不碰共用開發庫 `myerp`：套用 migration → 以 `Seed:Language=en` 執行種子（英文公司、分店、部門、角色、單號規則、幣別、科目）→ 啟動 API（Redis database 1）→ `tests/e2e/seed-demo-data.mjs` 經 API 冪等載入英文示範資料 → 擷取。`-Batch none` 只建立／補齊示範資料。示範資料只可用英文虛構名稱，不得使用 E2E 隨機名稱或中文；DocGen 無法讀圖內文字，重拍後須逐張目視並在進度記錄張數。
+
+示範單據（WU-DOC-P1-DEMO-DATA-b）：`seed-demo-data.mjs` 在主檔之後經 API 建立 2026-11～12 月的 PUR（請購 6、詢價 5、採購訂單 10、收貨 8、退貨 4、採購發票 5）、INV（期初 5 批、其他入庫／出庫／調撥各 6、組裝／拆卸各 5、盤點 5）與 SD（價格規則 13、信用額度 12、報價 8、訂單 10、出庫 7、發票 5、退貨 4）。大多數單據經正常送審／過帳規則（無審批流程時即核准；有流程時以種子用戶核准），每類保留 1–2 張草稿供編輯頁擷取。冪等方式：各模組在其第一個列表仍為空時才建立（期初→採購→庫存→銷售→盤點），重跑「Created: nothing new」。中途失敗時以 `dotnet ef database drop`（`ConnectionStrings__MyErp` 指向 `myerp_demo`，先 `--dry-run` 確認庫名）刪除示範庫後重跑 `-Batch none`。寫入受 API 限流時腳本按 `Retry-After` 等待後重試，不放寬限流設定。

@@ -1,5 +1,12 @@
 # PUR 檢查與優化記錄
 
+## 2026-12-23T18:31:07+08:00 — WU-DOC-P1-DEMO-DATA-b
+
+| 發現 | 原因 | 修改 | 效果 |
+|---|---|---|---|
+| 示範庫請購、詢價列表狀態顯示 undefined，草稿沒有「編輯」 | `RequisitionStatus`／`RfqStatus`／`SupplierQuotationStatus` 以數字序列化，前端以名稱比對 | 三個 enum 加 `JsonStringEnumConverter`；`RequisitionAuthorizedHttpTests` 列表／明細斷言狀態名稱，原數字斷言改名稱；相關 HTTP 測試 23/23 | 列表狀態與編輯按鈕正確，4.10／4.13 編輯頁可擷取 |
+| 4.5 採購訂單修訂頁供應商、物料欄位顯示 `#9`、`#12` | 修訂頁只有 ID，未取已儲存名稱（非資料問題） | 未修改，留待 PUR QA 或 DEMO-DATA-c 重拍時處理 | 待處理 |
+
 ## 2026-12-03T16:35:23+08:00 — WU-PUR-INV-UX-P3b
 
 | 發現 | 原因 | 修改 | 效果 |

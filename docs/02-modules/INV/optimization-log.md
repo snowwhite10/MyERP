@@ -1,5 +1,11 @@
 # INV 優化記錄
 
+## WU-DOC-P1-DEMO-DATA-b：組裝／拆卸編輯頁空白（2026-12-23T18:31:07+08:00）
+
+| 問題／檢查 | 原因 | 修改與證據 | 效果／待驗 |
+|---|---|---|---|
+| 示範庫重拍 5.11 編輯組裝、5.14 編輯拆卸：表單全空並顯示「invalid」錯誤；明細頁每行都標為「組件」 | `AssemblyLineRole`／`DisassemblyLineRole` 沒有 `JsonStringEnumConverter`，API 回傳 `role: 0/1`，前端以 `'Finished'` 比對找不到成品行 | 兩個 enum 加 `JsonStringEnumConverter`（讀取仍接受數字）；`OtherReceiptApiTests` 組裝與拆卸 HTTP 測試新增 role 名稱斷言，先紅（Number）後綠，類別 19/19；ArchitectureTests 2678/2678 | 編輯頁正確載入草稿，5.11／5.14 已重拍並目視 |
+
 ## 第一期次序 6 合併前回歸：其他出庫中文驗證 key（2026-12-18T19:47:15+08:00）
 
 | 問題／檢查 | 原因 | 修改與證據 | 效果／待驗 |

@@ -13,7 +13,15 @@ const COMPANY = 'TW01';
 let headers = { 'Content-Type': 'application/json' };
 
 async function call(method, path, body, accept = [200, 201, 204]) {
-  const response = await fetch(`${root}${path}`, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) });
+  let response;
+  // The API rate-limits writes; wait for the Retry-After it sends instead of configuring the limit away.
+  for (let attempt = 1; ; attempt++) {
+    response = await fetch(`${root}${path}`, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) });
+    if (response.status !== 429 || attempt >= 6) break;
+    await response.text();
+    const seconds = Math.min(65, Math.max(1, Number(response.headers.get('retry-after')) || 10));
+    await new Promise(resolve => setTimeout(resolve, seconds * 1000 + 250));
+  }
   const text = await response.text();
   if (!accept.includes(response.status)) throw new Error(`${method} ${path} -> ${response.status}: ${text.slice(0, 600)}`);
   return text ? JSON.parse(text) : null;
@@ -193,6 +201,360 @@ const suppliers = await ensurePartner('/md/suppliers', [
   ['S0007', 'Tailspin Packaging', 'PKG', 'N15', 'TT'], ['S0008', 'Wide World Logistics', 'SVC', 'N30', 'DD'],
   ['S0009', 'Alpine Plastics', 'PKG', 'N45', 'TT'], ['S0010', 'Fourth Coffee Office Supply', 'SVC', 'COD', 'CASH'],
 ], supplierCategories);
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Demo business documents (WU-DOC-P1-DEMO-DATA-b): purchasing, inventory and sales, dated November–December 2026.
+// Each module is seeded only while its first document list is still empty, so re-runs add nothing. Most documents are
+// submitted (approved / posted through the normal rules); a few stay Draft so the edit pages have something to open.
+// ---------------------------------------------------------------------------------------------------------------------
+const isEmpty = async path => rowsOf(await get(`${path}?pageSize=1`)).length === 0;
+const date = (month, day) => `2026-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+const bump = key => { counts[key] = (counts[key] ?? 0) + 1; };
+const rateIdOf = async code => rowsOf(await get(`/md/tax-codes/${taxCodes[code].id}/rates?pageSize=200`))[0].id;
+const inputRate = await rateIdOf('INVAT5');
+const outputRate = await rateIdOf('VAT5');
+const statusOf = doc => doc?.status ?? doc?.order?.status ?? doc?.document?.status;
+/** Submits a document; an approval flow left active in the demo database is approved by the seed (admin) user. */
+async function submit(path, doc, extra = {}) {
+  await post(`${path}/${doc.id}/submit`, { version: doc.version, ...extra });
+  // Submit responses differ per module; the detail always carries the lines, status and approval.
+  let detail = await get(`${path}/${doc.id}`);
+  if (/pending/i.test(String(statusOf(detail)))) {
+    const instanceId = detail.approval?.instanceId;
+    if (!instanceId) throw new Error(`${path}/${doc.id} is pending approval and has no approval instance.`);
+    const tasks = rowsOf(await get('/sys/approvals/tasks?pageSize=200'));
+    const task = tasks.find(t => (t.instanceId ?? t.id) === instanceId);
+    if (!task) throw new Error(`${path}/${doc.id} is pending approval but the seed user has no task for it.`);
+    await post(`/sys/approvals/${instanceId}/approve`, { comment: 'Approved for demo data.', version: task.version });
+    detail = await get(`${path}/${doc.id}`);
+  }
+  return detail;
+}
+
+// Unit cost (purchase) and list price (sales) per item, in TWD.
+const prices = {
+  P1001: [2.8, 4.5], P1002: [0.9, 1.6], P1003: [0.5, 0.9], P1004: [4.2, 6.8], P1005: [180, 260], P2001: [1850, 2690],
+  P2002: [220, 349], P2003: [95, 159], P2004: [680, 990], P3001: [420, 650], P3002: [38, 65], P4001: [18, 29], K5001: [995, 1590],
+};
+const itemCode = id => Object.keys(items).find(code => items[code].id === id);
+const cost = code => prices[code][0];
+const price = code => prices[code][1];
+
+// Inventory: opening balances first (they must predate every movement), then the other stock documents.
+if (await isEmpty('/inv/opening-stocks')) {
+  const openings = [
+    ['MAIN', 'Opening balance - Main Warehouse', [['P1001', 12000], ['P1002', 15000], ['P1003', 18000], ['P1004', 6000],
+      ['P1005', 80], ['P2001', 25], ['P2002', 90], ['P2003', 140], ['P2004', 45], ['P3001', 60], ['P3002', 400], ['P4001', 2500],
+      ['K5001', 20]]],
+    ['CDC', 'Opening balance - Central Distribution Centre', [['P1001', 8000], ['P1002', 8000], ['P2002', 60], ['P2003', 80],
+      ['P3001', 30], ['P4001', 1500]]],
+    ['SDC', 'Opening balance - Southern Distribution Centre', [['P1001', 5000], ['P1004', 3000], ['P2001', 12], ['P3002', 200]]],
+    ['SPR', 'Opening balance - Spare Parts Store', [['P1003', 6000], ['P3002', 150]]],
+    ['RTN', 'Opening balance - Returns Holding Area', [['P2002', 4], ['P3001', 2]]],
+  ];
+  for (const [warehouse, remark, lines] of openings) {
+    await post('/inv/opening-stocks', { requestKey: `demo-opening-${warehouse}`, openingDate: date(11, 1), remark,
+      lines: lines.map(([item, quantity], i) => ({ lineNo: i + 1, itemId: items[item].id, warehouseId: warehouses[warehouse].id,
+        locationId: null, quantity, unitCost: cost(item) })) });
+    bump('openingStocks');
+  }
+}
+
+// Purchasing: requisitions, RFQs, orders, receipts, returns and invoices.
+if (await isEmpty('/pur/purchase-orders')) {
+  const requisitions = [
+    [date(11, 3), 'Fastener restock for Q4 contracts', [['P1001', 20000, date(11, 20)], ['P1002', 20000, date(11, 20)]], true],
+    [date(11, 6), 'Tool range replenishment', [['P2001', 40, date(11, 25)], ['P2002', 120, date(11, 25)]], true],
+    [date(11, 12), 'Packaging for December shipments', [['P4001', 3000, date(12, 1)]], true],
+    [date(11, 24), 'Electrical accessories', [['P3001', 80, date(12, 10)], ['P3002', 500, date(12, 10)]], true],
+    [date(12, 8), 'Toolbox stock for kit assembly', [['P2004', 60, date(12, 28)], ['P2003', 150, date(12, 28)]], false],
+    [date(12, 16), 'Spare washers for site orders', [['P1003', 10000, date(12, 30)]], false],
+  ];
+  for (const [businessDate, remark, lines, approve] of requisitions) {
+    const doc = await post('/pur/requisitions', { businessDate, remark, lines: lines.map(([item, quantity, requiredDate], i) =>
+      ({ lineNo: i + 1, itemId: items[item].id, requiredDate, quantity, remark: null })) });
+    bump('requisitions');
+    if (approve) await post(`/pur/requisitions/${doc.id}/submit`, { version: doc.version });
+  }
+
+  const rfqs = [
+    [date(11, 4), date(11, 11), 'Quarterly bolt pricing', [['P1001', 20000], ['P1004', 8000]], ['S0003', 'S0004'], true],
+    [date(11, 10), date(11, 17), 'Cordless drill sourcing', [['P2001', 40]], ['S0005', 'S0006'], true],
+    [date(11, 26), date(12, 3), 'LED work light tender', [['P3001', 80]], ['S0006', 'S0005'], true],
+    [date(12, 10), date(12, 17), 'Carton supply 2027', [['P4001', 5000]], ['S0007', 'S0009'], false],
+    [date(12, 17), date(12, 24), 'Toolbox alternative suppliers', [['P2004', 60]], ['S0005', 'S0001'], false],
+  ];
+  for (const [businessDate, replyDeadline, remark, lines, supplierCodes, send] of rfqs) {
+    let rfq = await post('/pur/rfqs', { businessDate, replyDeadline, remark, supplierIds: supplierCodes.map(c => suppliers[c].id),
+      lines: lines.map(([item, quantity], i) => ({ lineNo: i + 1, itemId: items[item].id, requisitionLineId: null,
+        requiredDate: replyDeadline, quantity })) });
+    bump('rfqs');
+    if (!send) continue;
+    await post(`/pur/rfqs/${rfq.id}/send?version=${rfq.version}`);
+    rfq = await get(`/pur/rfqs/${rfq.id}`);
+    for (const [index, supplier] of supplierCodes.entries()) {
+      await post(`/pur/rfqs/${rfq.id}/quotations`, { supplierId: suppliers[supplier].id, quoteDate: replyDeadline,
+        validUntil: date(12, 31), remark: index === 0 ? 'Price includes delivery to Main Warehouse.' : null,
+        lines: rfq.lines.map(line => ({ rfqLineId: line.id, unitPrice: Number((cost(itemCode(line.itemId)) * (index === 0 ? 1 : 1.06)).toFixed(2)),
+          currencyCode: 'TWD', taxRateId: inputRate })) });
+    }
+  }
+
+  // [supplier, date, remark, lines [item, qty], submit, receive (receipt date or null), receipt submitted]
+  const orders = [
+    ['S0003', date(11, 5), 'Bolts and nuts, Q4 contract', [['P1001', 20000], ['P1002', 20000]], date(11, 12)],
+    ['S0004', date(11, 6), 'Galvanized bolts', [['P1004', 8000], ['P1003', 15000]], date(11, 14)],
+    ['S0005', date(11, 13), 'Hand tools', [['P2002', 120], ['P2003', 200]], date(11, 20)],
+    ['S0006', date(11, 18), 'Cordless drills', [['P2001', 40]], date(11, 27)],
+    ['S0007', date(11, 20), 'Shipping cartons', [['P4001', 3000]], date(11, 26)],
+    ['S0005', date(11, 27), 'Steel toolboxes', [['P2004', 80]], date(12, 4)],
+    ['S0006', date(12, 2), 'LED work lights and cable ties', [['P3001', 80], ['P3002', 500]], date(12, 9)],
+    ['S0001', date(12, 9), 'Wood screws', [['P1005', 60]], 'draft'],
+    ['S0002', date(12, 15), 'Bolt restock (awaiting confirmation)', [['P1001', 10000]], null, false],
+    ['S0009', date(12, 18), 'Carton top-up', [['P4001', 1000]], null, false],
+  ];
+  const receipts = [];
+  const returned = {};
+  for (const [supplier, businessDate, remark, lines, receive, submitOrder = true] of orders) {
+    let order = await post('/pur/purchase-orders', { supplierId: suppliers[supplier].id, businessDate, remark,
+      lines: lines.map(([item, quantity], i) => ({ lineNo: i + 1, itemId: items[item].id, requisitionLineId: null, quantity,
+        unitPrice: cost(item), currencyCode: 'TWD', taxRateId: inputRate })) });
+    bump('purchaseOrders');
+    if (!submitOrder) continue;
+    order = await submit('/pur/purchase-orders', order);
+    if (!receive) continue;
+    const draftOnly = receive === 'draft';
+    const receiptDate = draftOnly ? date(12, 17) : receive;
+    let receipt = await post('/pur/purchase-receipts', { purchaseOrderId: order.id, businessDate: receiptDate,
+      lines: order.lines.map((line, i) => ({ lineNumber: i + 1, purchaseOrderLineId: line.id, quantity: Number(line.quantity),
+        warehouseId: warehouses[i % 2 === 0 ? 'MAIN' : 'CDC'].id, tracking: null })) });
+    bump('purchaseReceipts');
+    if (draftOnly) continue;
+    receipt = await submit('/pur/purchase-receipts', receipt);
+    receipts.push({ order, receipt, supplier, receiptDate });
+  }
+
+  // Returns: three posted and one draft, from different posted receipts.
+  for (const [index, [businessDate, ratio, submitReturn]] of [[date(11, 22), 0.02, true], [date(11, 28), 0.05, true],
+    [date(12, 6), 0.05, true], [date(12, 18), 0.02, false]].entries()) {
+    const { order } = receipts[index];
+    const source = rowsOf(await get(`/pur/purchase-returns/source-lines?purchaseOrderId=${order.id}`));
+    const line = source[0];
+    const quantity = Math.max(1, Math.round(Number(line.returnableQuantity ?? line.quantity) * ratio));
+    returned[line.receiptLineId ?? line.id] = quantity;
+    const doc = await post('/pur/purchase-returns', { purchaseOrderId: order.id, businessDate,
+      lines: [{ lineNumber: 1, receiptLineId: line.receiptLineId ?? line.id, quantity, warehouseId: null, tracking: null }] });
+    bump('purchaseReturns');
+    if (submitReturn) await submit('/pur/purchase-returns', doc);
+  }
+
+  // Invoices: posted for the first receipts, the last two left as drafts. Amounts follow the 4-decimal rounding rule.
+  const round4 = value => Math.round(value * 10000) / 10000;
+  for (const [index, { order, receipt, supplier, receiptDate }] of receipts.slice(1, 6).entries()) {
+    const detail = await get(`/pur/purchase-receipts/${receipt.id}`);
+    const orderLines = Object.fromEntries(order.lines.map(l => [l.id, l]));
+    const invoiceDate = date(Number(receiptDate.slice(5, 7)), Math.min(28, Number(receiptDate.slice(8)) + 2));
+    let invoice = await post('/pur/invoices', { supplierId: suppliers[supplier].id, purchaseOrderId: order.id, currency: 'TWD',
+      businessDate: invoiceDate, supplierInvoiceNumber: `${supplier}-INV-${2611 + index}`,
+      lines: detail.lines.map((line, i) => {
+        const quantity = Number(line.quantity) - (returned[line.id] ?? 0);
+        const unitPrice = Number(orderLines[line.purchaseOrderLineId].unitPrice);
+        const net = round4(quantity * unitPrice);
+        const tax = round4(net * 5 / 100);
+        return { lineNumber: i + 1, receiptLineId: line.id, quantity, unitPrice, taxRatePercent: 5, net, tax, gross: round4(net + tax) };
+      }) });
+    bump('purchaseInvoices');
+    if (index >= 3) continue;
+    invoice = await post(`/pur/invoices/${invoice.id}/match?version=${invoice.version}`);
+    await post(`/pur/invoices/${invoice.id}/post?version=${invoice.version}`);
+  }
+}
+
+const stockLine = (lineNo, item, warehouse, quantity) => ({ lineNo, itemId: items[item].id, warehouseId: warehouses[warehouse].id,
+  locationId: null, quantity, unitCost: cost(item), tracking: null });
+async function stockDocuments(path, rows, toBody) {
+  for (const [submitIt, ...row] of rows) {
+    const doc = await post(path, toBody(...row));
+    bump(path);
+    if (submitIt) await submit(path, doc);
+  }
+}
+if (await isEmpty('/inv/other-receipts')) {
+  await stockDocuments('/inv/other-receipts', [
+    [true, date(11, 9), 'Free samples received from Litware Tools', [['P2003', 'MAIN', 10]]],
+    [true, date(11, 16), 'Found during warehouse re-layout', [['P1002', 'CDC', 500], ['P1003', 'CDC', 800]]],
+    [true, date(11, 30), 'Customer returned packaging', [['P4001', 'RTN', 120]]],
+    [true, date(12, 7), 'Promotional stock from VoltLine', [['P3002', 'MAIN', 50]]],
+    [false, date(12, 16), 'Consignment stock to verify', [['P3001', 'SDC', 6]]],
+    [false, date(12, 18), 'Trade show returns', [['P2001', 'MAIN', 2], ['P2002', 'MAIN', 5]]],
+  ], (businessDate, remark, lines) => ({ businessDate, remark,
+    lines: lines.map(([item, warehouse, quantity], i) => stockLine(i + 1, item, warehouse, quantity)) }));
+}
+if (await isEmpty('/inv/other-issues')) {
+  await stockDocuments('/inv/other-issues', [
+    [true, date(11, 10), 'Samples for Summit Construction tender', [['P1004', 'MAIN', 50]]],
+    [true, date(11, 19), 'Damaged in transit - written off', [['P4001', 'CDC', 40]]],
+    [true, date(12, 3), 'Internal use - maintenance team', [['P2002', 'MAIN', 3], ['P2003', 'MAIN', 3]]],
+    [true, date(12, 11), 'Display units for showroom', [['P3001', 'MAIN', 4]]],
+    [false, date(12, 17), 'Scrap of rusted bolts', [['P1001', 'SDC', 200]]],
+    [false, date(12, 18), 'Charity donation - tool kits', [['K5001', 'MAIN', 2]]],
+  ], (businessDate, remark, lines) => ({ businessDate, remark,
+    lines: lines.map(([item, warehouse, quantity], i) => stockLine(i + 1, item, warehouse, quantity)) }));
+}
+if (await isEmpty('/inv/transfers')) {
+  await stockDocuments('/inv/transfers', [
+    [true, date(11, 8), 'Replenish Central DC fasteners', [['P1001', 'MAIN', 'CDC', 3000], ['P1002', 'MAIN', 'CDC', 3000]]],
+    [true, date(11, 17), 'Move drills to Kaohsiung', [['P2001', 'MAIN', 'SDC', 8]]],
+    [true, date(11, 25), 'Spare washers to parts store', [['P1003', 'MAIN', 'SPR', 2000]]],
+    [true, date(12, 5), 'Cartons to Southern DC', [['P4001', 'MAIN', 'SDC', 600]]],
+    [false, date(12, 15), 'Rebalance work lights', [['P3001', 'MAIN', 'CDC', 10]]],
+    [false, date(12, 18), 'Return repaired hammers', [['P2002', 'RTN', 'MAIN', 4]]],
+  ], (businessDate, remark, lines) => ({ businessDate, remark, lines: lines.map(([item, from, to, quantity], i) => ({ lineNo: i + 1,
+    itemId: items[item].id, sourceWarehouseId: warehouses[from].id, sourceLocationId: null,
+    destinationWarehouseId: warehouses[to].id, destinationLocationId: null, quantity })) }));
+}
+// Starter Tool Kit = hammer + measuring tape + steel toolbox.
+const kitParts = ['P2002', 'P2003', 'P2004'];
+if (await isEmpty('/inv/assemblies')) {
+  await stockDocuments('/inv/assemblies', [
+    [true, date(11, 14), 'Kit build for Metro DIY promotion', 15], [true, date(11, 28), 'Kit build for December catalogue', 10],
+    [true, date(12, 10), 'Kit build for ShopFast online orders', 8], [false, date(12, 17), 'Planned kit build', 12],
+    [false, date(12, 18), 'Holiday gift kit build', 6],
+  ], (businessDate, remark, quantity) => ({ businessDate, remark,
+    finished: { lineNo: 1, itemId: items.K5001.id, warehouseId: warehouses.MAIN.id, locationId: null, quantity },
+    components: kitParts.map((item, i) => ({ lineNo: i + 2, itemId: items[item].id, warehouseId: warehouses.MAIN.id,
+      locationId: null, quantity })) }));
+}
+if (await isEmpty('/inv/disassemblies')) {
+  await stockDocuments('/inv/disassemblies', [
+    [true, date(11, 21), 'Break kits for single tool orders', 3], [true, date(12, 4), 'Unpack damaged kit boxes', 2],
+    [true, date(12, 12), 'Toolboxes needed separately', 2], [false, date(12, 17), 'Planned kit breakdown', 2],
+    [false, date(12, 18), 'Inspection of returned kits', 1],
+  ], (businessDate, remark, quantity) => ({ businessDate, remark,
+    finished: { lineNo: 1, itemId: items.K5001.id, warehouseId: warehouses.MAIN.id, locationId: null, quantity, allocationWeight: null },
+    components: kitParts.map((item, i) => ({ lineNo: i + 2, itemId: items[item].id, warehouseId: warehouses.MAIN.id,
+      locationId: null, quantity, allocationWeight: [22, 10, 68][i] })) }));
+}
+
+// Sales: price rules, credit limits, quotations, orders, deliveries, invoices and returns.
+if (await isEmpty('/sal/price-rules')) {
+  for (const item of ['P1001', 'P1002', 'P1003', 'P1004', 'P1005', 'P2001', 'P2002', 'P2003', 'P2004', 'P3001', 'P3002', 'P4001', 'K5001']) {
+    await post('/sal/price-rules', { itemId: items[item].id, customerId: null, currencyCode: 'TWD', validFrom: date(1, 1),
+      validTo: date(12, 31), unitPrice: price(item), discountCeiling: item === 'K5001' ? 15 : 10 });
+    bump('priceRules');
+  }
+}
+for (const customer of Object.values(customers)) {
+  const limits = rowsOf(await get(`/ar/credit-limits?customerId=${customer.id}&pageSize=50`)).filter(l => l.customerId === customer.id);
+  if (limits.length) continue;
+  await post('/ar/credit-limits', { customerId: customer.id, effectiveFrom: date(1, 1), effectiveTo: date(12, 31),
+    amount: customer.code === 'C0011' ? 500000 : 3000000 });
+  bump('creditLimits');
+}
+if (await isEmpty('/sal/orders')) {
+  const salesLine = (lineNo, item, quantity, discountRate = 0) => ({ lineNo, itemId: items[item].id, quantity, unitPrice: price(item),
+    discountRate, taxRateId: outputRate });
+  const quotations = [
+    ['C0001', date(11, 4), 'Q4 replenishment proposal', [['P1001', 5000], ['P1002', 5000, 5]], true],
+    ['C0003', date(11, 7), 'Site fastener package', [['P1004', 2000, 8], ['P1003', 4000]], true],
+    ['C0008', date(11, 18), 'Holiday promotion kits', [['K5001', 20, 10], ['P2003', 40]], true],
+    ['C0005', date(11, 25), 'Distributor tool range', [['P2001', 10], ['P2002', 30, 5]], true],
+    ['C0012', date(12, 2), 'Facility maintenance supplies', [['P3001', 12], ['P3002', 60]], true],
+    ['C0006', date(12, 9), 'Engineering site lighting', [['P3001', 20, 5]], true],
+    ['C0010', date(12, 16), 'Packaging for furniture line', [['P4001', 400]], false],
+    ['C0002', date(12, 18), 'Retail shelf restock', [['P2002', 24], ['P2003', 36]], false],
+  ];
+  const approvedQuotes = [];
+  for (const [customer, businessDate, remark, lines, approve] of quotations) {
+    const doc = await post('/sal/quotations', { customerId: customers[customer].id, businessDate, expiryDate: date(12, 31), remark,
+      lines: lines.map(([item, quantity, discount], i) => ({ ...salesLine(i + 1, item, quantity, discount ?? 0), currencyCode: 'TWD' })) });
+    bump('quotations');
+    if (approve) approvedQuotes.push(await submit('/sal/quotations', doc));
+  }
+
+  // Orders: four converted from approved quotations, the rest entered directly; two stay Draft.
+  const orders = [];
+  for (const quote of approvedQuotes.slice(0, 4)) {
+    const order = await post(`/sal/orders/from-quotation/${quote.id}`);
+    bump('salesOrders');
+    orders.push(order);
+  }
+  for (const [customer, businessDate, remark, lines] of [
+    ['C0004', date(11, 12), 'Weekly store order', [['P2003', 30], ['P3002', 80]]],
+    ['C0007', date(11, 19), 'Cable ties for export batch', [['P3002', 120]]],
+    ['C0009', date(11, 26), 'Lakeside phase 2 fasteners', [['P1001', 4000], ['P1004', 1500]]],
+    ['C0011', date(12, 3), 'Online flash sale', [['P2002', 20], ['K5001', 6]]],
+    ['C0001', date(12, 15), 'Year-end top-up (pending customer PO)', [['P1005', 10]]],
+    ['C0003', date(12, 18), 'Site lighting (awaiting drawings)', [['P3001', 8]]],
+  ]) {
+    orders.push(await post('/sal/orders', { customerId: customers[customer].id, businessDate, currencyCode: 'TWD', remark,
+      lines: lines.map(([item, quantity], i) => salesLine(i + 1, item, quantity)) }));
+    bump('salesOrders');
+  }
+  const approvedOrders = [];
+  for (const order of orders.slice(0, 8)) {
+    const result = await submit('/sal/orders', order);
+    approvedOrders.push(result.order ?? result);
+  }
+
+  // Deliveries: six posted and one draft, shipped from the Main Warehouse.
+  const deliveries = [];
+  for (const [index, order] of approvedOrders.slice(0, 7).entries()) {
+    const detail = await get(`/sal/orders/${order.id}`);
+    const businessDate = date(Number(detail.businessDate.slice(5, 7)), Math.min(28, Number(detail.businessDate.slice(8)) + 3));
+    let delivery = await post('/sal/deliveries', { orderId: order.id, businessDate, lines: detail.lines.map((line, i) => ({ lineNo: i + 1,
+      orderLineId: line.id, warehouseId: warehouses.MAIN.id, locationId: null, quantity: Number(line.quantity), tracking: null })) });
+    bump('deliveries');
+    if (index === 6) continue;
+    delivery = await submit('/sal/deliveries', delivery);
+    deliveries.push({ delivery: await get(`/sal/deliveries/${delivery.id}`), businessDate });
+  }
+
+  // Invoices for the first five posted deliveries (issued and posted in one call).
+  const invoices = [];
+  for (const [index, { delivery, businessDate }] of deliveries.slice(0, 5).entries()) {
+    const invoice = await post('/sal/invoices', { requestKey: `demo-sales-invoice-${index + 1}`,
+      businessDate: date(Number(businessDate.slice(5, 7)), Math.min(28, Number(businessDate.slice(8)) + 1)),
+      lines: delivery.lines.map((line, i) => ({ lineNo: i + 1, deliveryLineId: line.id, quantity: Number(line.quantity) })) });
+    bump('salesInvoices');
+    invoices.push(invoice);
+  }
+
+  // Returns: billed returns against issued invoices and one unbilled return; the last stays Draft.
+  const returns = [
+    [deliveries[0], invoices[0], date(11, 20), 'Wrong thread size returned', 0.01, true],
+    [deliveries[2], invoices[2], date(12, 1), 'Damaged kit packaging', 0.1, true],
+    [deliveries[5], null, date(12, 12), 'Excess quantity shipped', 0.1, true],
+    [deliveries[3], invoices[3], date(12, 18), 'Customer reported faulty drill', 0.1, false],
+  ];
+  for (const [index, [{ delivery }, invoice, businessDate, remark, ratio, submitReturn]] of returns.entries()) {
+    const line = delivery.lines[0];
+    const quantity = Math.max(1, Math.round(Number(line.quantity) * ratio));
+    const invoiceLine = invoice?.lines.find(l => l.deliveryLineId === line.id);
+    const doc = await post('/sal/returns', { requestKey: `demo-sales-return-${index + 1}`, businessDate, remark,
+      lines: [{ lineNo: 1, deliveryLineId: line.id, warehouseId: warehouses.RTN.id, locationId: null,
+        unbilledQuantity: invoiceLine ? 0 : quantity, billed: invoiceLine ? [{ invoiceLineId: invoiceLine.id, quantity }] : [] }] });
+    bump('salesReturns');
+    if (submitReturn) await submit('/sal/returns', doc);
+  }
+}
+
+// Stocktakes last: a posted count needs a snapshot no later movement has made stale.
+if (await isEmpty('/inv/stocktakes')) {
+  for (const [warehouse, businessDate, remark, post_] of [
+    ['SPR', date(11, 29), 'Month-end count - spare parts', true], ['RTN', date(11, 30), 'Month-end count - returns area', true],
+    ['SDC', date(12, 14), 'Cycle count - Southern DC', true], ['CDC', date(12, 18), 'Year-end count - Central DC', false],
+    ['MAIN', date(12, 19), 'Year-end count - Main Warehouse', false],
+  ]) {
+    let doc = await post('/inv/stocktakes', { businessDate, remark, scope: { warehouseIds: [warehouses[warehouse].id],
+      categoryIds: null, itemIds: null } });
+    bump('stocktakes');
+    if (!post_) continue;
+    doc = await call('PUT', `/inv/stocktakes/${doc.id}`, { businessDate, remark, version: doc.version,
+      lines: doc.lines.map((line, i) => ({ lineId: line.id, countedQuantity: Math.max(0, Number(line.bookQuantity) - (i === 0 ? 2 : 0)) })) });
+    await submit('/inv/stocktakes', doc);
+  }
+}
 
 const summary = Object.entries(counts).map(([k, v]) => `${k}=${v}`).join(', ') || 'nothing new';
 console.log(`Demo master data ready (${Object.keys(customers).length} customers, ${Object.keys(suppliers).length} suppliers, ` +
