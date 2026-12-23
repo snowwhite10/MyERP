@@ -136,19 +136,35 @@ public static partial class WireframeLayout
         return WireKind.Label;
     }
 
-    private enum Shape
+
+    /// <summary>Wireframe interface type; each type has a complete standard layout (WU-DOC-P1-WIREFRAME).</summary>
+    public enum WireframeKind
     {
         List,
         Form,
+        Detail,
         Dialog,
     }
 
-    private static Shape ShapeOf(string interfaceName, IReadOnlyList<WireControl> controls)
+    [GeneratedRegex(@"\b(Create|Edit|Import|Account Map|Calculation|Document Page|Revise|Issue)\b")]
+    private static partial Regex FormName();
+
+    [GeneratedRegex(@"\b(Details|Detail|Image)\b")]
+    private static partial Regex DetailName();
+
+    [GeneratedRegex(@"\b(View|List|Report|Log|Inbox|Trace|Comparison|Maintenance|Management|Whitelist|Rate|Conversion|Location|Delegation)\b")]
+    private static partial Regex ListName();
+
+    public static WireframeKind KindOf(string interfaceName, IReadOnlyList<WireControl> controls)
     {
-        if (interfaceName.StartsWith("Select ", StringComparison.Ordinal) || interfaceName.Contains("Dialog", StringComparison.Ordinal)) return Shape.Dialog;
-        if (interfaceName.Contains(" View ", StringComparison.Ordinal) || interfaceName.Contains("List", StringComparison.Ordinal)
-            || interfaceName.Contains("Report", StringComparison.Ordinal) || interfaceName.Contains("Log", StringComparison.Ordinal)) return Shape.List;
-        return controls.Any(c => c.Kind == WireKind.Table) && !controls.Any(c => IsField(c.Kind)) ? Shape.List : Shape.Form;
+        ArgumentNullException.ThrowIfNull(interfaceName);
+        ArgumentNullException.ThrowIfNull(controls);
+        if (interfaceName.StartsWith("Select ", StringComparison.Ordinal) || interfaceName.Contains("Dialog", StringComparison.Ordinal)
+            || interfaceName.Contains("Prompt Box", StringComparison.Ordinal)) return WireframeKind.Dialog;
+        if (FormName().IsMatch(interfaceName)) return WireframeKind.Form;
+        if (DetailName().IsMatch(interfaceName)) return WireframeKind.Detail;
+        if (ListName().IsMatch(interfaceName)) return WireframeKind.List;
+        return controls.Any(c => IsField(c.Kind)) && !controls.Any(c => c.Kind == WireKind.Table) ? WireframeKind.Form : WireframeKind.List;
     }
 
     private static bool IsField(WireKind kind) =>
@@ -158,159 +174,654 @@ public static partial class WireframeLayout
         control.Kind == WireKind.Link
         || (control.Kind == WireKind.Button && Regex.IsMatch(control.Name, @"^(View|Edit|Delete|Detail|Details|Open|Copy|Void|Print|Remove|Row\b)", RegexOptions.IgnoreCase));
 
-    /// <summary>Renders the body of the wireframe page (inside &lt;body&gt;).</summary>
-    public static void Render(StringBuilder html, InterfaceDefinition definition, IReadOnlyList<InterfaceItem> items)
+    private sealed class Canvas(StringBuilder html, WireframeData data, string entity, bool editMode)
     {
+        public StringBuilder Html { get; } = html;
+
+        public WireframeData Data { get; } = data;
+
+        public string Entity { get; } = entity;
+
+        public bool EditMode { get; } = editMode;
+
+        /// <summary>True once an unnumbered standard-layout element was drawn.</summary>
+        public bool Filled { get; set; }
+    }
+
+    /// <summary>Renders the body of the wireframe page (inside &lt;body&gt;).</summary>
+    public static void Render(StringBuilder html, InterfaceDefinition definition, IReadOnlyList<InterfaceItem> items, WireframeData? data = null)
+    {
+        ArgumentNullException.ThrowIfNull(html);
+        ArgumentNullException.ThrowIfNull(definition);
+        ArgumentNullException.ThrowIfNull(items);
+        data ??= WireframeData.Empty;
         var controls = Parse(items);
-        var shape = ShapeOf(definition.Name, controls);
-        html.Append("<div class=\"app\"><header class=\"topbar\"><span class=\"logo\">MyERP</span><span class=\"crumb\">")
-            .Append(E(ModuleCatalog.NameOf(definition.Module))).Append(" / ").Append(E(definition.Name))
-            .Append("</span><span class=\"user\"><span class=\"avatar\"></span><span class=\"bar w60\"></span></span></header>")
-            .Append("<div class=\"frame\"><nav class=\"side\" aria-label=\"Navigation placeholder\">");
-        for (var i = 0; i < 9; i++)
+        var kind = KindOf(definition.Name, controls);
+        var entity = EntityOf(definition.Name);
+        var edit = kind == WireframeKind.Detail || Regex.IsMatch(definition.Name, @"\b(Edit|Maintenance|Revise|Account Map|Settings)\b");
+        var canvas = new Canvas(html, data, entity, edit);
+        Frame(html, definition, data, entity);
+        html.Append("<p class=\"wire\">Wireframe · SRS 4.5.1.").Append(E(definition.Key)).Append(" · ").Append(KindText(kind))
+            .Append(" layout; numbered markers refer to the SRS 4.4 items in the legend</p>");
+        switch (kind)
         {
-            html.Append("<span class=\"nav").Append(i == 2 ? " on" : string.Empty).Append("\"><span class=\"bar\" style=\"width:").Append(50 + (i * 7 % 40)).Append("%\"></span></span>");
+            case WireframeKind.Dialog:
+                DialogBody(canvas, definition, controls);
+                break;
+            case WireframeKind.Form:
+                FormBody(canvas, definition, controls);
+                break;
+            case WireframeKind.Detail:
+                DetailBody(canvas, definition, controls);
+                break;
+            default:
+                ListBody(canvas, definition, controls);
+                break;
         }
 
-        html.Append("</nav><main id=\"main\" class=\"content\"><p class=\"wire\">Wireframe · SRS 4.5.1.").Append(E(definition.Key))
-            .Append(" · layout derived from the SRS 4.4 items; numbers refer to the legend</p>");
-
-        if (shape == Shape.Dialog)
-        {
-            html.Append("<div class=\"backdrop\"><section class=\"modal\" aria-label=\"").Append(E(definition.Name)).Append("\"><div class=\"modal-head\"><h1>")
-                .Append(E(definition.Name)).Append("</h1><span class=\"close\" aria-hidden=\"true\">×</span></div>");
-            Body(html, controls, Shape.List, inModal: true);
-            html.Append("</section></div>");
-        }
-        else
-        {
-            html.Append("<div class=\"title-row\"><h1>").Append(E(definition.Name)).Append("</h1>");
-            if (shape == Shape.List)
-            {
-                html.Append("<div class=\"toolbar\">");
-                foreach (var button in controls.Where(c => c.Kind == WireKind.Button && !IsRowAction(c))) Button(html, button, primaryFirst: true);
-                html.Append("</div>");
-            }
-
-            html.Append("</div>");
-            Body(html, controls, shape, inModal: false);
-        }
-
-        Legend(html, items);
+        Legend(canvas, items, kind);
         html.Append("</main></div></div>");
     }
 
-    private static void Body(StringBuilder html, IReadOnlyList<WireControl> controls, Shape shape, bool inModal)
+    private static string KindText(WireframeKind kind) => kind switch
     {
-        foreach (var alert in controls.Where(c => c.Kind == WireKind.Alert))
+        WireframeKind.Form => "Create / edit page",
+        WireframeKind.Detail => "Detail page",
+        WireframeKind.Dialog => "Dialog",
+        _ => "List page",
+    };
+
+    internal static string EntityOf(string interfaceName)
+    {
+        var name = Regex.Replace(interfaceName, @"\b(Interface|View|Create|Edit|Maintenance|Management|Page|Template|Select|Import|Details|Issue|Revise)\b", " ");
+        name = Regex.Replace(name, @"\s*/\s*", " ");
+        return Regex.Replace(name, @"\s+", " ").Trim();
+    }
+
+    private static readonly (string Name, string Icon)[] Groups =
+    [
+        ("Sales", "▤"), ("Purchasing", "▤"), ("Finance", "▤"), ("Inventory", "▤"), ("Reports", "▤"), ("Master data", "▦"), ("System", "⚙"),
+    ];
+
+    private static string GroupOf(int module, WireframeData data) => module switch
+    {
+        2 => "Sales",
+        4 => "Purchasing",
+        5 => "Inventory",
+        6 => "Finance",
+        7 => "Reports",
+        8 => data.HeaderTable?.StartsWith("sys_", StringComparison.OrdinalIgnoreCase) == true ? "System" : "Master data",
+        _ => "System",
+    };
+
+    private static void Frame(StringBuilder html, InterfaceDefinition definition, WireframeData data, string entity)
+    {
+        var active = GroupOf(definition.Module, data);
+        html.Append("<div class=\"app\"><nav class=\"side\" aria-label=\"Navigation\"><div class=\"brand\"><span class=\"mark\">M</span>MyERP</div>")
+            .Append("<span class=\"nav\"><span class=\"ico\">⌂</span>Home</span>");
+        foreach (var (name, icon) in Groups)
         {
-            html.Append("<div class=\"alert\"").Append(Req(alert)).Append('>').Append(Badge(alert)).Append("<span class=\"icon\">!</span>")
-                .Append(E(alert.Name)).Append("</div>");
+            var open = name == active;
+            html.Append("<span class=\"nav").Append(open ? " open" : string.Empty).Append("\"><span class=\"ico\">").Append(icon).Append("</span>").Append(E(name))
+                .Append("<span class=\"chev\">").Append(open ? "▴" : "▾").Append("</span></span>");
+            if (open)
+            {
+                html.Append("<span class=\"sub\"><span class=\"bar w60\"></span></span><span class=\"sub on\">").Append(E(entity.Length > 0 ? entity : definition.Name))
+                    .Append("</span><span class=\"sub\"><span class=\"bar w40\"></span></span>");
+            }
         }
 
-        var fields = controls.Where(c => IsField(c.Kind)).ToList();
+        html.Append("</nav><div class=\"main\"><header class=\"topbar\"><span class=\"ham\">☰</span><span class=\"crumb\">")
+            .Append(E(ModuleCatalog.NameOf(definition.Module))).Append(" / ").Append(E(definition.Name))
+            .Append("</span><span class=\"tb dot\"></span><span class=\"tb sel\">TW01 Acme Trading Co.</span><span class=\"tb\">en</span><span class=\"tb dot\"></span>")
+            .Append("<span class=\"tb\">admin</span><span class=\"tb\">Change password</span><span class=\"tb\">Personal settings</span></header><main id=\"main\" class=\"content\">");
+    }
+
+    // ---------- List ----------
+    private static void ListBody(Canvas c, InterfaceDefinition definition, IReadOnlyList<WireControl> controls)
+    {
+        var html = c.Html;
+        var buttons = controls.Where(x => x.Kind == WireKind.Button && !IsRowAction(x)).ToList();
+        var report = Regex.IsMatch(definition.Name, @"\b(Report|Trace|Valuation|Comparison|Inbox|Log)\b");
+        html.Append("<div class=\"title-row\"><h1>").Append(E(Title(definition.Name))).Append("</h1><div class=\"toolbar\">");
+        foreach (var button in buttons) Button(html, button, primaryFirst: true);
+        if (buttons.Count == 0)
+        {
+            Filler(c, report ? "<span class=\"btn\">Export</span>" : $"<span class=\"btn primary\">New {E(Lower(c.Entity))}</span>");
+        }
+
+        html.Append("</div></div>");
+        Alerts(c, controls);
+        var allFields = controls.Where(x => IsField(x.Kind)).ToList();
+        var maintain = !report && allFields.Count > 3 && Regex.IsMatch(definition.Name, @"\b(Maintenance|Management|Rate|Conversion|Location|Whitelist|Delegation)\b");
+        var fields = maintain ? [] : allFields;
+        var editor = maintain ? allFields : [];
+        html.Append("<section class=\"filters\" aria-label=\"Filters\">");
+        foreach (var field in fields) Field(c, field, null, inFilter: true);
+        if (fields.Count < 2) FillerFilters(c, fields.Count);
+        html.Append("<span class=\"btn primary\">Search</span><span class=\"btn\">Reset</span></section>");
+        Panels(c, controls);
         var rowActions = controls.Where(IsRowAction).ToList();
-        var buttons = controls.Where(c => c.Kind == WireKind.Button && !IsRowAction(c)).ToList();
-        if (shape == Shape.List)
+        var tables = controls.Where(x => x.Kind == WireKind.Table).ToList();
+        var listColumns = ListColumns(c.Data.Header);
+        if (tables.Count == 0)
         {
-            if (fields.Count > 0)
-            {
-                html.Append("<section class=\"filters\" aria-label=\"Filters\">");
-                foreach (var field in fields) Field(html, field);
-                html.Append("<span class=\"btn\">Search</span><span class=\"btn ghost\">Reset</span></section>");
-            }
-        }
-        else if (fields.Count > 0)
-        {
-            html.Append("<section class=\"card form\" aria-label=\"Form\">");
-            foreach (var field in fields) Field(html, field);
-            html.Append("</section>");
+            c.Filled = true;
+            DataTable(c, null, null, listColumns.Count > 0 ? listColumns : GenericListColumns(c.Entity), report ? rowActions : ActionsOrDefault(c, rowActions), 5, pager: true, editable: false);
         }
 
-        foreach (var panel in controls.Where(c => c.Kind is WireKind.Panel or WireKind.Image or WireKind.Tag))
+        for (var i = 0; i < tables.Count; i++)
         {
-            html.Append("<section class=\"card panel\"").Append(Req(panel)).Append('>').Append(Badge(panel)).Append("<h2>").Append(E(panel.Name)).Append("</h2>");
-            if (panel.Kind == WireKind.Image)
-            {
-                html.Append("<div class=\"image\"></div>");
-            }
-            else if (panel.Kind == WireKind.Tag)
-            {
-                html.Append("<span class=\"tag\">").Append(E(panel.Name)).Append("</span>");
-            }
-            else
-            {
-                var terms = panel.Columns.Count > 0 ? panel.Columns : ["", "", "", ""];
-                html.Append("<dl>");
-                foreach (var term in terms)
-                {
-                    html.Append("<div><dt>").Append(term.Length > 0 ? E(term) : "<span class=\"bar w60\"></span>").Append("</dt><dd><span class=\"bar w80\"></span></dd></div>");
-                }
-
-                html.Append("</dl>");
-            }
-
-            html.Append("</section>");
+            var columns = ColumnsOf(c, tables[i], listColumns);
+            DataTable(c, tables[i], null, columns, i == 0 ? (report ? rowActions : ActionsOrDefault(c, rowActions)) : [], i == 0 ? 5 : 3, pager: i == 0, editable: false);
         }
 
-        var tables = controls.Where(c => c.Kind == WireKind.Table).ToList();
-        for (var i = 0; i < tables.Count; i++) Table(html, tables[i], i == 0 && shape == Shape.List ? rowActions : []);
-        if (rowActions.Count > 0 && (tables.Count == 0 || shape != Shape.List))
+        if (editor.Count > 0)
         {
-            html.Append("<div class=\"links\">");
-            foreach (var action in rowActions) Button(html, action, primaryFirst: false);
-            html.Append("</div>");
+            html.Append("<section class=\"card\" aria-label=\"Editor\"><h2>").Append(E(c.Entity.Length > 0 ? c.Entity : "Record")).Append(" details</h2><div class=\"form\">");
+            foreach (var field in editor) Field(c, field, SampleFor(c, field), inFilter: false);
+            html.Append("</div></section>");
         }
 
-        foreach (var dialog in controls.Where(c => c.Kind == WireKind.Dialog))
+        Dialogs(c, controls);
+        Notes(c, controls);
+    }
+
+    private static void FillerFilters(Canvas c, int existing)
+    {
+        var html = c.Html;
+        c.Filled = true;
+        html.Append("<label class=\"field\"><span class=\"lbl\">Keyword</span><span class=\"ctl\"><span class=\"ph\">Code or name…</span></span></label>");
+        if (existing == 0)
         {
-            html.Append("<section class=\"card dialog\"").Append(Req(dialog)).Append('>').Append(Badge(dialog)).Append("<div class=\"modal-head small\"><h2>")
-                .Append(E(dialog.Name)).Append("</h2><span class=\"close\" aria-hidden=\"true\">×</span></div><div class=\"filters\"><span class=\"ctl text\"><span class=\"ph\">Keyword</span></span><span class=\"btn\">Search</span></div>");
-            Grid(html, ["", "", "", ""], [], 3);
-            html.Append("<div class=\"foot\"><span class=\"btn ghost\">Cancel</span><span class=\"btn primary\">OK</span></div></section>");
+            var hasStatus = c.Data.Header.Any(x => x.Name.Contains("status", StringComparison.OrdinalIgnoreCase));
+            html.Append("<label class=\"field\"><span class=\"lbl\">").Append(hasStatus ? "Status" : "Category").Append("</span><span class=\"ctl\"><span>All</span><span class=\"caret\">▾</span></span></label>");
         }
 
-        var labels = controls.Where(c => c.Kind == WireKind.Label).ToList();
-        if (labels.Count > 0)
+        if (c.Data.Header.Any(x => x.DataType is "date" or "datetime2" && !x.Name.EndsWith("_at", StringComparison.Ordinal)) || existing == 0)
         {
-            html.Append("<section class=\"notes\" aria-label=\"Messages and labels\">");
-            foreach (var label in labels)
-            {
-                html.Append("<p").Append(Req(label)).Append('>').Append(Badge(label)).Append(E(label.Name)).Append("</p>");
-            }
-
-            html.Append("</section>");
-        }
-
-        if (buttons.Count > 0 && (shape != Shape.List || inModal))
-        {
-            html.Append("<footer class=\"foot\">");
-            foreach (var button in buttons) Button(html, button, primaryFirst: true);
-            html.Append("</footer>");
+            html.Append("<label class=\"field narrow\"><span class=\"lbl\">From</span><span class=\"ctl\"><span class=\"ph\">yyyy/mm/dd</span><span class=\"cal\"></span></span></label>")
+                .Append("<label class=\"field narrow\"><span class=\"lbl\">To</span><span class=\"ctl\"><span class=\"ph\">yyyy/mm/dd</span><span class=\"cal\"></span></span></label>");
         }
     }
 
-    private static void Field(StringBuilder html, WireControl field)
+    private static List<WireControl> ActionsOrDefault(Canvas c, List<WireControl> actions)
     {
-        var wide = field.Kind == WireKind.TextArea ? " wide" : string.Empty;
+        if (actions.Count > 0) return actions;
+        c.Filled = true;
+        return [new WireControl(WireKind.Link, "View", 0, string.Empty, []), new WireControl(WireKind.Link, "Edit", 0, string.Empty, [])];
+    }
+
+    // ---------- Form ----------
+    private static void FormBody(Canvas c, InterfaceDefinition definition, IReadOnlyList<WireControl> controls)
+    {
+        var html = c.Html;
+        var import = definition.Name.Contains("Import", StringComparison.Ordinal);
+        html.Append("<div class=\"title-row\"><h1>").Append(E(Title(definition.Name))).Append("</h1>");
+        var hasStatus = c.Data.Header.Any(x => x.Name.Equals("status", StringComparison.OrdinalIgnoreCase));
+        if (hasStatus)
+        {
+            Filler(c, $"<span class=\"tag\">{(c.EditMode ? "Rejected" : "Draft")}</span>");
+        }
+
+        html.Append("</div>");
+        Alerts(c, controls);
+        var fields = controls.Where(x => IsField(x.Kind)).ToList();
+        html.Append("<section class=\"card\" aria-label=\"Form\"><h2>").Append(import ? "Upload" : "Basic information").Append("</h2><div class=\"form\">");
+        foreach (var field in fields) Field(c, field, c.EditMode ? SampleFor(c, field) : null, inFilter: false);
+        if (!import) FillerFields(c, fields, target: 8);
+        else if (fields.Count == 0)
+        {
+            Filler(c, "<label class=\"field\"><span class=\"lbl\">Import file</span><span class=\"ctl\"><span class=\"ph\">Choose .xlsx file…</span><span class=\"more\">…</span></span></label>");
+        }
+
+        html.Append("</div></section>");
+        Panels(c, controls);
+        var tables = controls.Where(x => x.Kind == WireKind.Table).ToList();
+        var lineColumns = ListColumns(c.Data.Lines, 7);
+        foreach (var table in tables)
+        {
+            var fallback = import ? ListColumns(c.Data.Header, 7) : lineColumns;
+            DataTable(c, table, null, ColumnsOf(c, table, fallback.Count > 0 ? fallback : ListColumns(c.Data.Header, 6)), [], import ? 4 : 3, pager: import, editable: !import);
+        }
+
+        if (tables.Count == 0 && lineColumns.Count > 0)
+        {
+            c.Filled = true;
+            DataTable(c, null, "Lines", lineColumns, [], 3, pager: false, editable: true);
+        }
+        else if (tables.Count == 0 && definition.Name.Contains("Document", StringComparison.Ordinal))
+        {
+            c.Filled = true;
+            DataTable(c, null, "Lines", GenericLineColumns(), [], 3, pager: false, editable: true);
+        }
+        else if (tables.Count == 0 && import)
+        {
+            c.Filled = true;
+            var preview = ListColumns(c.Data.Header, 7);
+            DataTable(c, null, "Preview", preview.Count > 0 ? preview : GenericListColumns(c.Entity), [], 4, pager: true, editable: false);
+        }
+
+        Dialogs(c, controls);
+        Notes(c, controls);
+        var buttons = controls.Where(x => x.Kind == WireKind.Button && !IsRowAction(x)).ToList();
+        var rowActions = controls.Where(IsRowAction).ToList();
+        html.Append("<footer class=\"foot\">");
+        foreach (var action in rowActions) Button(html, action, primaryFirst: false);
+        if (!buttons.Any(b => Regex.IsMatch(b.Name, @"^(Cancel|Back|Close)", RegexOptions.IgnoreCase))) Filler(c, "<span class=\"btn\">Cancel</span>");
+        foreach (var button in buttons) Button(html, button, primaryFirst: true);
+        if (!buttons.Any(b => Regex.IsMatch(b.Name, @"^(Save|Submit|Import|OK|Confirm|Calculate|Apply)", RegexOptions.IgnoreCase)))
+        {
+            Filler(c, import ? "<span class=\"btn primary\">Import</span>" : "<span class=\"btn primary\">Save</span>");
+            if (hasStatus && !import) Filler(c, "<span class=\"btn\">Submit for approval</span>");
+        }
+
+        html.Append("</footer>");
+    }
+
+    private static void FillerFields(Canvas c, List<WireControl> fields, int target)
+    {
+        var taken = fields.Select(f => Norm(f.Name)).ToList();
+        var count = fields.Count;
+        var candidates = (c.Data.Header.Count > 0 ? ListColumns(c.Data.Header, 14) : GenericFormColumns(c.Entity)).Select(x => (Column: x, Generic: c.Data.Header.Count == 0)).ToList();
+        candidates.AddRange(GenericFormColumns(c.Entity).Select(x => (Column: x, Generic: true)));
+        foreach (var (column, generic) in candidates)
+        {
+            if (count >= Math.Max(target, fields.Count) || (generic && count >= 6)) break;
+            var key = Norm(column.Label);
+            if (taken.Any(t => t.Contains(key, StringComparison.Ordinal) || key.Contains(t, StringComparison.Ordinal))) continue;
+            taken.Add(key);
+            c.Filled = true;
+            DataField(c, column);
+            count++;
+        }
+    }
+
+    // ---------- Detail ----------
+    private static void DetailBody(Canvas c, InterfaceDefinition definition, IReadOnlyList<WireControl> controls)
+    {
+        var html = c.Html;
+        var buttons = controls.Where(x => x.Kind == WireKind.Button && !IsRowAction(x)).ToList();
+        html.Append("<div class=\"title-row\"><h1>").Append(E(Title(definition.Name))).Append(' ');
+        Filler(c, "<span class=\"tag\">Active</span>");
+        html.Append("</h1><div class=\"toolbar\">");
+        Filler(c, "<span class=\"btn\">Back</span>");
+        foreach (var button in buttons) Button(html, button, primaryFirst: true);
+        if (buttons.Count == 0) Filler(c, "<span class=\"btn primary\">Edit</span>");
+        html.Append("</div></div>");
+        Alerts(c, controls);
+        html.Append("<section class=\"card\" aria-label=\"Details\"><h2>Details</h2><dl>");
+        foreach (var field in controls.Where(x => IsField(x.Kind) || x.Kind == WireKind.Label))
+        {
+            html.Append("<div").Append(Req(field)).Append("><dt>").Append(Badge(field)).Append(E(field.Name)).Append("</dt><dd>").Append(E(SampleFor(c, field))).Append("</dd></div>");
+        }
+
+        var taken = controls.Where(x => IsField(x.Kind) || x.Kind == WireKind.Label).Select(x => Norm(x.Name)).ToList();
+        var header = c.Data.Header.Count > 0 ? ListColumns(c.Data.Header, 12) : GenericFormColumns(c.Entity);
+        var shown = 0;
+        foreach (var column in header)
+        {
+            var key = Norm(column.Label);
+            if (shown >= 10 || taken.Any(t => t.Contains(key, StringComparison.Ordinal) || key.Contains(t, StringComparison.Ordinal))) continue;
+            c.Filled = true;
+            shown++;
+            html.Append("<div><dt>").Append(E(column.Label)).Append("</dt><dd>").Append(E(WireframeSamples.Value(column, 0, c.Entity))).Append("</dd></div>");
+        }
+
+        html.Append("</dl></section>");
+        foreach (var image in controls.Where(x => x.Kind == WireKind.Image))
+        {
+            html.Append("<section class=\"card\"").Append(Req(image)).Append('>').Append(Badge(image)).Append("<h2>").Append(E(image.Name)).Append("</h2><div class=\"gallery\">");
+            for (var i = 0; i < 4; i++) html.Append("<span class=\"thumb\"><span class=\"image\"></span><span class=\"cap\">").Append(i == 0 ? "Main image" : $"Image {i + 1}").Append("</span></span>");
+            html.Append("</div></section>");
+        }
+
+        foreach (var panel in controls.Where(x => x.Kind is WireKind.Panel or WireKind.Tag)) Panel(c, panel);
+        var tables = controls.Where(x => x.Kind == WireKind.Table).ToList();
+        var lines = ListColumns(c.Data.Lines, 7);
+        foreach (var table in tables) DataTable(c, table, null, ColumnsOf(c, table, lines.Count > 0 ? lines : ListColumns(c.Data.Header, 6)), [], 3, pager: false, editable: false);
+        if (tables.Count == 0)
+        {
+            c.Filled = true;
+            DataTable(c, null, lines.Count > 0 ? "Lines" : "History", lines.Count > 0 ? lines : HistoryColumns(), [], 3, pager: false, editable: false);
+        }
+
+        var links = controls.Where(IsRowAction).ToList();
+        if (links.Count > 0)
+        {
+            html.Append("<div class=\"links\">");
+            foreach (var link in links) Button(html, link, primaryFirst: false);
+            html.Append("</div>");
+        }
+
+        Dialogs(c, controls);
+    }
+
+    // ---------- Dialog ----------
+    private static void DialogBody(Canvas c, InterfaceDefinition definition, IReadOnlyList<WireControl> controls)
+    {
+        var html = c.Html;
+        html.Append("<div class=\"page-under\" aria-hidden=\"true\"><span class=\"bar w40\"></span><span class=\"bar w80\"></span><span class=\"bar w60\"></span></div>")
+            .Append("<div class=\"backdrop\"><section class=\"modal\" aria-label=\"").Append(E(definition.Name)).Append("\"><div class=\"modal-head\"><h1>")
+            .Append(E(Title(definition.Name))).Append("</h1><span class=\"close\" aria-hidden=\"true\">×</span></div>");
+        Alerts(c, controls);
+        var tables = controls.Where(x => x.Kind == WireKind.Table).ToList();
+        var confirm = tables.Count == 0 && c.Data.Header.Count == 0 && Regex.IsMatch(definition.Name, @"Confirm|Prompt");
+        var fields = controls.Where(x => IsField(x.Kind)).ToList();
+        if (confirm)
+        {
+            Filler(c, "<p class=\"message\"><span class=\"icon\">?</span>Delete the selected record? This action cannot be undone.</p>");
+            foreach (var field in fields) Field(c, field, null, inFilter: false);
+        }
+        else
+        {
+            html.Append("<div class=\"filters flat\">");
+            foreach (var field in fields) Field(c, field, null, inFilter: true);
+            if (fields.Count == 0) FillerFilters(c, 1);
+            html.Append("<span class=\"btn primary\">Search</span></div>");
+            var columns = ListColumns(c.Data.Header, 5);
+            if (tables.Count == 0)
+            {
+                c.Filled = true;
+                DataTable(c, null, null, columns.Count > 0 ? columns : GenericListColumns(c.Entity), [], 5, pager: true, editable: false, select: true);
+            }
+
+            foreach (var table in tables) DataTable(c, table, null, ColumnsOf(c, table, columns), [], 5, pager: true, editable: false, select: true);
+        }
+
+        Panels(c, controls);
+        Notes(c, controls);
+        var buttons = controls.Where(x => x.Kind is WireKind.Button or WireKind.Link).ToList();
+        html.Append("<footer class=\"foot\">");
+        if (!buttons.Any(b => Regex.IsMatch(b.Name, @"^(Cancel|Close)", RegexOptions.IgnoreCase))) Filler(c, "<span class=\"btn\">Cancel</span>");
+        foreach (var button in buttons) Button(html, button, primaryFirst: true);
+        if (!buttons.Any(b => Regex.IsMatch(b.Name, @"^(OK|Confirm|Select|Choose)", RegexOptions.IgnoreCase))) Filler(c, $"<span class=\"btn primary\">{(confirm ? "Confirm" : "OK")}</span>");
+        html.Append("</footer></section></div>");
+    }
+
+    // ---------- Shared pieces ----------
+    private static void Filler(Canvas c, string markup)
+    {
+        c.Filled = true;
+        c.Html.Append(markup);
+    }
+
+    private static void Alerts(Canvas c, IReadOnlyList<WireControl> controls)
+    {
+        foreach (var alert in controls.Where(x => x.Kind == WireKind.Alert))
+        {
+            c.Html.Append("<div class=\"alert\"").Append(Req(alert)).Append('>').Append(Badge(alert)).Append("<span class=\"icon\">!</span>")
+                .Append(E(alert.Name)).Append("</div>");
+        }
+    }
+
+    private static void Panels(Canvas c, IReadOnlyList<WireControl> controls)
+    {
+        foreach (var panel in controls.Where(x => x.Kind is WireKind.Panel or WireKind.Image or WireKind.Tag)) Panel(c, panel);
+    }
+
+    private static void Panel(Canvas c, WireControl panel)
+    {
+        var html = c.Html;
+        html.Append("<section class=\"card panel\"").Append(Req(panel)).Append('>').Append(Badge(panel)).Append("<h2>").Append(E(panel.Name)).Append("</h2>");
+        if (panel.Kind == WireKind.Image)
+        {
+            html.Append("<div class=\"image\"></div>");
+        }
+        else if (panel.Kind == WireKind.Tag)
+        {
+            html.Append("<span class=\"tag\">").Append(E(panel.Name)).Append("</span>");
+        }
+        else
+        {
+            var terms = panel.Columns.Count > 0
+                ? panel.Columns.Select(t => new WireColumn(Snake(t), t, string.Empty)).ToList()
+                : (c.Data.Header.Count > 0 ? ListColumns(c.Data.Header, 4) : GenericFormColumns(c.Entity).Take(4).ToList());
+            if (panel.Columns.Count == 0) c.Filled = true;
+            html.Append("<dl>");
+            for (var i = 0; i < terms.Count; i++)
+            {
+                html.Append("<div><dt>").Append(E(terms[i].Label)).Append("</dt><dd>").Append(E(WireframeSamples.Value(terms[i], i, c.Entity))).Append("</dd></div>");
+            }
+
+            html.Append("</dl>");
+        }
+
+        html.Append("</section>");
+    }
+
+    private static void Dialogs(Canvas c, IReadOnlyList<WireControl> controls)
+    {
+        foreach (var dialog in controls.Where(x => x.Kind == WireKind.Dialog))
+        {
+            c.Html.Append("<section class=\"card dialog\"").Append(Req(dialog)).Append('>').Append(Badge(dialog)).Append("<div class=\"modal-head small\"><h2>")
+                .Append(E(dialog.Name)).Append("</h2><span class=\"close\" aria-hidden=\"true\">×</span></div><div class=\"filters flat\"><span class=\"ctl text\"><span class=\"ph\">Keyword</span></span><span class=\"btn primary\">Search</span></div>");
+            var columns = dialog.Columns.Count > 0 ? dialog.Columns.Select(t => new WireColumn(Snake(t), t, string.Empty)).ToList() : GenericListColumns(EntityOf(dialog.Name));
+            c.Filled = true;
+            Grid(c, columns, [], 3, editable: false, select: true, entity: EntityOf(dialog.Name));
+            c.Html.Append("<div class=\"foot\"><span class=\"btn\">Cancel</span><span class=\"btn primary\">OK</span></div></section>");
+        }
+    }
+
+    private static void Notes(Canvas c, IReadOnlyList<WireControl> controls)
+    {
+        var labels = controls.Where(x => x.Kind == WireKind.Label).ToList();
+        if (labels.Count == 0) return;
+        c.Html.Append("<section class=\"notes\" aria-label=\"Messages and labels\">");
+        foreach (var label in labels)
+        {
+            c.Html.Append("<p").Append(Req(label)).Append('>').Append(Badge(label)).Append(E(label.Name)).Append("</p>");
+        }
+
+        c.Html.Append("</section>");
+    }
+
+    private static void Field(Canvas c, WireControl field, string? value, bool inFilter)
+    {
+        var html = c.Html;
+        var wide = field.Kind == WireKind.TextArea && !inFilter ? " wide" : string.Empty;
         html.Append("<label class=\"field").Append(wide).Append('"').Append(Req(field)).Append('>');
         if (field.Kind is WireKind.Checkbox or WireKind.Switch)
         {
-            html.Append(Badge(field)).Append("<span class=\"").Append(field.Kind == WireKind.Checkbox ? "box" : "switch").Append("\"></span><span class=\"inline\">").Append(E(field.Name)).Append("</span></label>");
+            html.Append(Badge(field)).Append("<span class=\"").Append(field.Kind == WireKind.Checkbox ? "box on" : "switch on").Append("\"></span><span class=\"inline\">").Append(E(field.Name)).Append("</span></label>");
             return;
         }
 
         html.Append("<span class=\"lbl\">").Append(Badge(field)).Append(E(field.Name)).Append("</span>");
-        html.Append(field.Kind switch
-        {
-            WireKind.Select => "<span class=\"ctl\"><span class=\"ph\">Select</span><span class=\"caret\">▾</span></span>",
-            WireKind.Date => "<span class=\"ctl\"><span class=\"ph\">YYYY-MM-DD</span><span class=\"cal\"></span></span>",
-            WireKind.TextArea => "<span class=\"ctl area\"></span>",
-            WireKind.Picker => "<span class=\"ctl\"><span class=\"ph\">Choose…</span><span class=\"more\">…</span></span>",
-            _ => "<span class=\"ctl\"></span>",
-        });
+        Control(html, field.Kind, value);
         html.Append("</label>");
     }
+
+    private static void DataField(Canvas c, WireColumn column)
+    {
+        var kind = KindOfColumn(column);
+        var value = c.EditMode || column.Name.EndsWith("_no", StringComparison.OrdinalIgnoreCase) ? WireframeSamples.Value(column, 0, c.Entity) : null;
+        if (!c.EditMode && column.Name.EndsWith("_no", StringComparison.OrdinalIgnoreCase)) value = "Auto-generated";
+        if (!c.EditMode && column.Name.Equals("status", StringComparison.OrdinalIgnoreCase)) value = "Draft";
+        var wide = kind == WireKind.TextArea ? " wide" : string.Empty;
+        c.Html.Append("<label class=\"field").Append(wide).Append("\">");
+        if (kind is WireKind.Checkbox)
+        {
+            c.Html.Append("<span class=\"box on\"></span><span class=\"inline\">").Append(E(column.Label)).Append("</span></label>");
+            return;
+        }
+
+        c.Html.Append("<span class=\"lbl\">").Append(E(column.Label)).Append("</span>");
+        Control(c.Html, kind, value);
+        c.Html.Append("</label>");
+    }
+
+    private static void Control(StringBuilder html, WireKind kind, string? value)
+    {
+        var shown = value is null ? null : $"<span>{E(value)}</span>";
+        html.Append(kind switch
+        {
+            WireKind.Select => $"<span class=\"ctl\">{shown ?? "<span class=\"ph\">Select</span>"}<span class=\"caret\">▾</span></span>",
+            WireKind.Date => $"<span class=\"ctl\">{shown ?? "<span class=\"ph\">yyyy/mm/dd</span>"}<span class=\"cal\"></span></span>",
+            WireKind.TextArea => $"<span class=\"ctl area\">{shown ?? string.Empty}</span>",
+            WireKind.Picker => $"<span class=\"ctl\">{shown ?? "<span class=\"ph\">Choose…</span>"}<span class=\"more\">…</span></span>",
+            _ => $"<span class=\"ctl\">{shown ?? string.Empty}</span>",
+        });
+    }
+
+    private static WireKind KindOfColumn(WireColumn column)
+    {
+        var n = column.Name.ToLowerInvariant();
+        if (column.DataType == "bit" || n.StartsWith("is_", StringComparison.Ordinal)) return WireKind.Checkbox;
+        if (column.DataType is "date" or "datetime2" or "datetime" or "datetimeoffset") return WireKind.Date;
+        if (n.Contains("remark", StringComparison.Ordinal) || n.Contains("description", StringComparison.Ordinal) || n.Contains("note", StringComparison.Ordinal)
+            || n.Contains("address", StringComparison.Ordinal)) return WireKind.TextArea;
+        if (n.Contains("customer", StringComparison.Ordinal) || n.Contains("supplier", StringComparison.Ordinal) || n == "item_id") return WireKind.Picker;
+        if (n.EndsWith("_id", StringComparison.Ordinal) || n.Contains("status", StringComparison.Ordinal) || n.Contains("currency", StringComparison.Ordinal)
+            || n.Contains("type", StringComparison.Ordinal) || n.Contains("kind", StringComparison.Ordinal) || n.EndsWith("_code", StringComparison.Ordinal) && !n.StartsWith("code", StringComparison.Ordinal)) return WireKind.Select;
+        return WireKind.Input;
+    }
+
+    private static void DataTable(Canvas c, WireControl? control, string? title, IReadOnlyList<WireColumn> columns, IReadOnlyList<WireControl> actions,
+        int rows, bool pager, bool editable, bool select = false)
+    {
+        var html = c.Html;
+        html.Append("<section class=\"card table\"").Append(control is null ? string.Empty : Req(control)).Append('>');
+        if (control is not null) html.Append(Badge(control));
+        var heading = control?.Name ?? title;
+        if (heading is not null || editable)
+        {
+            html.Append("<div class=\"table-head\"><h2>").Append(E(heading ?? "Lines")).Append("</h2>");
+            if (editable)
+            {
+                Filler(c, "<span class=\"btn small\">+ Add line</span>");
+            }
+
+            html.Append("</div>");
+        }
+
+        Grid(c, columns, actions, rows, editable, select, c.Entity);
+        if (pager)
+        {
+            c.Filled = true;
+            html.Append("<div class=\"pager\"><span class=\"pg\">‹</span><span class=\"pg on\">1</span><span class=\"pg\">2</span><span class=\"pg\">›</span><span class=\"size\">20 / page ▾</span><span class=\"total\">Total 26 items</span></div>");
+        }
+
+        html.Append("</section>");
+    }
+
+    private static void Grid(Canvas c, IReadOnlyList<WireColumn> columns, IReadOnlyList<WireControl> actions, int rows, bool editable, bool select, string entity)
+    {
+        var html = c.Html;
+        html.Append("<table><thead><tr>");
+        if (select) html.Append("<th class=\"pick\"></th>");
+        foreach (var column in columns) html.Append("<th").Append(IsNumeric(column) ? " class=\"num\"" : string.Empty).Append('>').Append(E(column.Label)).Append("</th>");
+        if (actions.Count > 0 || editable) html.Append("<th>Actions</th>");
+        html.Append("</tr></thead><tbody>");
+        for (var row = 0; row < rows; row++)
+        {
+            html.Append("<tr").Append(select && row == 1 ? " class=\"picked\"" : string.Empty).Append('>');
+            if (select) html.Append("<td class=\"pick\"><span class=\"radio").Append(row == 1 ? " on" : string.Empty).Append("\"></span></td>");
+            for (var col = 0; col < columns.Count; col++)
+            {
+                var value = WireframeSamples.Value(columns[col], row, entity);
+                var first = col == 0 && !editable && actions.Count > 0;
+                html.Append("<td").Append(IsNumeric(columns[col]) ? " class=\"num\"" : string.Empty).Append('>');
+                if (editable) html.Append("<span class=\"cell\">").Append(E(value)).Append("</span>");
+                else if (first) html.Append("<span class=\"link\">").Append(E(value)).Append("</span>");
+                else html.Append(E(value));
+                html.Append("</td>");
+            }
+
+            if (actions.Count > 0)
+            {
+                html.Append("<td class=\"acts\">");
+                foreach (var action in actions)
+                {
+                    var marked = row == 0 && action.Number > 0;
+                    html.Append("<span class=\"link\"").Append(marked ? Req(action) : string.Empty).Append('>').Append(marked ? Badge(action) : string.Empty).Append(E(action.Name)).Append("</span>");
+                }
+
+                html.Append("</td>");
+            }
+            else if (editable)
+            {
+                html.Append("<td class=\"acts\"><span class=\"link\">Delete</span></td>");
+            }
+
+            html.Append("</tr>");
+        }
+
+        html.Append("</tbody></table>");
+    }
+
+    private static bool IsNumeric(WireColumn column) =>
+        column.DataType is "decimal" or "numeric" or "money" || Regex.IsMatch(column.Name, "(amount|price|total|qty|quantity|balance|cost|limit)", RegexOptions.IgnoreCase);
+
+    private static List<WireColumn> ColumnsOf(Canvas c, WireControl table, List<WireColumn> fallback)
+    {
+        if (table.Columns.Count > 0) return table.Columns.Select(t => new WireColumn(Snake(t), t, string.Empty)).ToList();
+        if (fallback.Count > 0) return fallback;
+        c.Filled = true;
+        return GenericListColumns(c.Entity);
+    }
+
+    /// <summary>Most informative columns first: number/code, name, date, references, amounts, status.</summary>
+    private static List<WireColumn> ListColumns(IReadOnlyList<WireColumn> columns, int max = 7)
+    {
+        static int Rank(WireColumn column)
+        {
+            var n = column.Name.ToLowerInvariant();
+            if (n.Contains("source", StringComparison.Ordinal) || n.Contains("parent", StringComparison.Ordinal)) return 8;
+            if (n.EndsWith("_no", StringComparison.Ordinal) || n is "code" or "line_no") return 0;
+            if (n.Contains("name", StringComparison.Ordinal) || n.Contains("title", StringComparison.Ordinal)) return 1;
+            if (n.Contains("date", StringComparison.Ordinal)) return 2;
+            if (n.EndsWith("_id", StringComparison.Ordinal) && !n.Contains("source", StringComparison.Ordinal) && !n.Contains("parent", StringComparison.Ordinal)) return 3;
+            if (Regex.IsMatch(n, "(amount|price|total|qty|quantity|balance|rate|limit)")) return 4;
+            if (n.Contains("status", StringComparison.Ordinal)) return 6;
+            if (n.EndsWith("_at", StringComparison.Ordinal) || n.Contains("source", StringComparison.Ordinal) || n.Contains("parent", StringComparison.Ordinal)) return 8;
+            return 5;
+        }
+
+        var ranked = columns.Select((column, index) => (column, index, rank: Rank(column))).Where(x => x.rank < 8).OrderBy(x => x.rank).ThenBy(x => x.index).Take(max).ToList();
+        var status = ranked.FirstOrDefault(x => x.rank == 6);
+        if (status.column is null)
+        {
+            var found = columns.FirstOrDefault(x => x.Name.Equals("status", StringComparison.OrdinalIgnoreCase));
+            if (found is not null && ranked.Count == max) ranked[^1] = (found, 0, 6);
+        }
+
+        return ranked.Select(x => x.column).ToList();
+    }
+
+    private static List<WireColumn> GenericListColumns(string entity) =>
+    [
+        new("code", "Code", "nvarchar"), new("name", "Name", "nvarchar"), new("category_id", "Category", "bigint"),
+        new("updated_on", "Last updated", "date"), new("status", "Status", "nvarchar"),
+    ];
+
+    private static List<WireColumn> GenericFormColumns(string entity) =>
+    [
+        new("code", "Code", "nvarchar"), new("name", "Name", "nvarchar"), new("category_id", "Category", "bigint"), new("effective_date", "Effective date", "date"),
+        new("is_active", "Active", "bit"), new("sort_order", "Sort order", "int"), new("remark", "Remark", "nvarchar"),
+    ];
+
+    private static List<WireColumn> GenericLineColumns() =>
+    [
+        new("line_no", "Line no.", "int"), new("item_id", "Item", "bigint"), new("uom_id", "UoM", "bigint"), new("quantity", "Quantity", "decimal"),
+        new("unit_price", "Unit price", "decimal"), new("line_amount", "Amount", "decimal"),
+    ];
+
+    private static List<WireColumn> HistoryColumns() =>
+    [
+        new("changed_on", "Date", "datetime2"), new("user_id", "User", "bigint"), new("action_type", "Action", "nvarchar"), new("remark", "Remark", "nvarchar"),
+    ];
+
+    private static string SampleFor(Canvas c, WireControl field) =>
+        WireframeSamples.Value(new WireColumn(Snake(field.Name), field.Name, field.Kind switch { WireKind.Date => "date", WireKind.Checkbox or WireKind.Switch => "bit", _ => string.Empty }), 0, c.Entity);
+
+    private static string Snake(string label) => Regex.Replace(label.Trim().ToLowerInvariant(), @"[^a-z0-9]+", "_").Trim('_');
+
+    private static string Norm(string label) => Regex.Replace(label.ToLowerInvariant().Replace(" id", string.Empty, StringComparison.Ordinal), "[^a-z0-9]", string.Empty);
+
+    private static string Title(string interfaceName) => Regex.Replace(interfaceName, @"\s+Interface$", string.Empty);
+
+    private static string Lower(string text) => text.Length == 0 ? "record" : char.ToLowerInvariant(text[0]) + text[1..];
 
     private static void Button(StringBuilder html, WireControl button, bool primaryFirst)
     {
@@ -321,44 +832,23 @@ public static partial class WireframeLayout
     private static bool IsPrimary(string name) =>
         Regex.IsMatch(name, @"^(New|Create|Add|Save|Submit|Login|Log in|Sign in|Confirm|Search|Query|Run|Post|Approve|OK|Issue|Import)\b", RegexOptions.IgnoreCase);
 
-    private static void Table(StringBuilder html, WireControl table, IReadOnlyList<WireControl> actions)
+    private static void Legend(Canvas c, IReadOnlyList<InterfaceItem> items, WireframeKind kind)
     {
-        html.Append("<section class=\"card table\"").Append(Req(table)).Append('>').Append(Badge(table)).Append("<h2>").Append(E(table.Name)).Append("</h2>");
-        var columns = table.Columns.Count > 0 ? table.Columns : ["", "", "", "", ""];
-        Grid(html, columns, actions, 4);
-        html.Append("<div class=\"pager\"><span class=\"bar w40\"></span><span class=\"pg\">‹</span><span class=\"pg on\">1</span><span class=\"pg\">2</span><span class=\"pg\">›</span></div></section>");
-    }
-
-    private static void Grid(StringBuilder html, IReadOnlyList<string> columns, IReadOnlyList<WireControl> actions, int rows)
-    {
-        html.Append("<table><thead><tr>");
-        foreach (var column in columns) html.Append("<th>").Append(column.Length > 0 ? E(column) : "<span class=\"bar w60\"></span>").Append("</th>");
-        if (actions.Count > 0) html.Append("<th>Actions</th>");
-        html.Append("</tr></thead><tbody>");
-        for (var row = 0; row < rows; row++)
+        var html = c.Html;
+        html.Append("<section class=\"legend\" aria-label=\"Interface items\"><h2>Interface items (SRS 4.4)</h2>");
+        if (c.Filled)
         {
-            html.Append("<tr>");
-            for (var col = 0; col < columns.Count; col++) html.Append("<td><span class=\"bar\" style=\"width:").Append(40 + ((row * 13 + col * 17) % 50)).Append("%\"></span></td>");
-            if (actions.Count > 0)
+            html.Append("<p class=\"std\">Unnumbered elements complete the standard ").Append(Lower(KindText(kind))).Append(" layout");
+            if (c.Data.HeaderTable is not null)
             {
-                html.Append("<td class=\"acts\">");
-                foreach (var action in actions)
-                {
-                    html.Append("<span class=\"link\"").Append(row == 0 ? Req(action) : string.Empty).Append('>').Append(row == 0 ? Badge(action) : string.Empty).Append(E(action.Name)).Append("</span>");
-                }
-
-                html.Append("</td>");
+                html.Append("; fields, columns and sample values are taken from table <code>").Append(E(c.Data.HeaderTable)).Append("</code>");
+                if (c.Data.LineTable is not null) html.Append(" and <code>").Append(E(c.Data.LineTable)).Append("</code>");
+                html.Append(" (SRS 4.3)");
             }
 
-            html.Append("</tr>");
+            html.Append(". Sample values are illustrative.</p>");
         }
 
-        html.Append("</tbody></table>");
-    }
-
-    private static void Legend(StringBuilder html, IReadOnlyList<InterfaceItem> items)
-    {
-        html.Append("<section class=\"legend\" aria-label=\"Interface items\"><h2>Interface items (SRS 4.4)</h2>");
         if (items.Count == 0)
         {
             html.Append("<p class=\"empty\">No interface items are specified in SRS 4.4.</p></section>");
@@ -376,9 +866,9 @@ public static partial class WireframeLayout
         html.Append("</ol></section>");
     }
 
-    private static string Badge(WireControl control) => $"<span class=\"badge\">{control.Number}</span>";
+    private static string Badge(WireControl control) => control.Number > 0 ? $"<span class=\"badge\">{control.Number}</span>" : string.Empty;
 
-    private static string Req(WireControl control) => $" data-ref=\"{E(control.RequirementId)}\"";
+    private static string Req(WireControl control) => control.RequirementId.Length > 0 ? $" data-ref=\"{E(control.RequirementId)}\"" : string.Empty;
 
     private static string E(string value) => HtmlEncoder.Default.Encode(value);
 
@@ -388,36 +878,44 @@ public static partial class WireframeLayout
             : value;
 
     public const string Css =
-        "*{box-sizing:border-box}body{margin:0;background:#eef1f5;color:#1f2937;font:14px/1.45 Arial,sans-serif}" +
-        ".app{min-height:100vh;display:flex;flex-direction:column}.topbar{display:flex;align-items:center;gap:24px;height:52px;padding:0 20px;background:#1f3a5a;color:#fff}" +
-        ".logo{font-weight:700;font-size:18px}.crumb{color:#c9d6e5;flex:1}.user{display:flex;align-items:center;gap:8px}.avatar{width:28px;height:28px;border-radius:50%;background:#8aa4c2}" +
-        ".frame{display:flex;flex:1}.side{width:190px;background:#fff;border-right:1px solid #d5dce5;padding:16px 12px;display:flex;flex-direction:column;gap:6px}" +
-        ".nav{display:block;padding:9px 10px;border-radius:4px}.nav.on{background:#e3ecf7}.nav.on .bar{background:#5b84b1}" +
-        ".content{flex:1;padding:16px 24px 32px;min-width:0}.wire{margin:0 0 10px;color:#6b7686;font-size:12px;letter-spacing:.02em}" +
-        ".title-row{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:14px}h1{font-size:22px;margin:0}h2{font-size:15px;margin:0 0 10px}" +
+        "*{box-sizing:border-box}body{margin:0;background:#f5f7fa;color:#1f2937;font:14px/1.45 'Segoe UI',Arial,sans-serif}" +
+        ".app{min-height:100vh;display:flex}.side{width:220px;flex:none;background:#fff;border-right:1px solid #e5e9ef;padding:12px 12px 24px;display:flex;flex-direction:column;gap:2px}" +
+        ".brand{display:flex;align-items:center;gap:10px;font-size:18px;font-weight:600;padding:4px 4px 14px}.mark{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:6px;background:#2f6fb2;color:#fff;font-weight:700}" +
+        ".nav{display:flex;align-items:center;gap:10px;padding:10px 10px;border-radius:4px;color:#1f2937}.nav.open{color:#2f6fb2}.ico{width:16px;color:#6b7686;text-align:center}.chev{margin-left:auto;color:#6b7686;font-size:11px}" +
+        ".sub{display:block;padding:9px 10px 9px 36px;border-radius:4px;color:#374151}.sub.on{background:#e6f0fb;color:#2f6fb2;border-right:3px solid #2f6fb2}" +
+        ".main{flex:1;min-width:0;display:flex;flex-direction:column}.topbar{display:flex;align-items:center;gap:18px;height:56px;padding:0 20px;background:#fff;border-bottom:1px solid #e5e9ef;color:#374151}" +
+        ".ham{font-size:16px;color:#4b5563}.crumb{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#6b7686;font-size:13px}.tb{flex:none;white-space:nowrap;font-size:13px}.tb.sel{border:1px solid #d5dce5;border-radius:4px;padding:5px 26px 5px 10px;position:relative}.tb.sel::after{content:'';position:absolute;right:10px;top:12px;border:4px solid transparent;border-top-color:#6b7686}.tb.dot{width:16px;height:16px;border:2px solid #6b7686;border-radius:50%}" +
+        ".content{flex:1;padding:18px 24px 32px;min-width:0}.wire{margin:0 0 10px;color:#8a94a3;font-size:12px;letter-spacing:.02em}" +
+        ".title-row{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:14px}h1{font-size:20px;font-weight:600;margin:0}h2{font-size:15px;font-weight:600;margin:0 0 12px}" +
         ".toolbar,.foot,.links{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.foot{justify-content:flex-end;margin-top:14px}.links{margin:10px 0}" +
-        ".btn{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 14px;border:1px solid #b8c3d1;border-radius:4px;background:#fff;color:#1f2937;white-space:nowrap}" +
-        ".btn.primary{background:#2f6fb2;border-color:#2f6fb2;color:#fff}.btn.ghost{color:#526176}.link{color:#2f6fb2;margin-right:10px;white-space:nowrap}" +
-        ".filters{display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px;background:#fff;border:1px solid #d5dce5;border-radius:6px;padding:12px 14px;margin-bottom:14px}" +
-        ".filters .field{width:200px}.card{background:#fff;border:1px solid #d5dce5;border-radius:6px;padding:14px 16px;margin-bottom:14px;position:relative}" +
-        ".form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 24px}.field{display:flex;flex-direction:column;gap:4px;position:relative}.field.wide{grid-column:1/-1}" +
-        ".lbl{display:flex;align-items:center;color:#374151;font-size:13px}.inline{display:inline-block;margin-left:8px}.field:has(.box),.field:has(.switch){flex-direction:row;align-items:center;padding-top:20px}" +
-        ".ctl{display:flex;align-items:center;justify-content:space-between;height:32px;padding:0 10px;border:1px solid #b8c3d1;border-radius:4px;background:#fff}" +
-        ".ctl.area{height:72px}.ph{color:#9aa5b4}.caret,.more{color:#6b7686}.cal{width:14px;height:14px;border:2px solid #9aa5b4;border-radius:2px}" +
-        ".box{width:16px;height:16px;border:1px solid #8b97a7;border-radius:3px;background:#fff}.switch{width:34px;height:18px;border-radius:9px;background:#b8c3d1}" +
-        "table{width:100%;border-collapse:collapse}th{background:#f3f5f8;text-align:left;font-weight:600;font-size:13px}th,td{padding:9px 10px;border-bottom:1px solid #e5e9ef}" +
-        ".acts{white-space:nowrap}.pager{display:flex;align-items:center;justify-content:flex-end;gap:6px;margin-top:10px}.pager .bar{margin-right:auto}" +
-        ".pg{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border:1px solid #d5dce5;border-radius:4px}.pg.on{border-color:#2f6fb2;color:#2f6fb2}" +
-        ".bar{display:inline-block;height:9px;border-radius:5px;background:#d9dfe7}.w40{width:40%}.w60{width:60%}.w80{width:80%}.user .bar{width:70px}" +
-        ".alert{display:flex;align-items:center;gap:8px;background:#fff7e6;border:1px solid #f0c36d;border-radius:6px;padding:9px 12px;margin-bottom:10px;position:relative}" +
-        ".icon{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:50%;background:#e6a23c;color:#fff;font-weight:700;font-size:12px}" +
-        "dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 24px;margin:0}dl div{display:grid;grid-template-columns:140px 1fr;gap:8px}dt{color:#526176}dd{margin:0}" +
-        ".image{height:160px;border-radius:4px;background:repeating-linear-gradient(45deg,#eef1f5,#eef1f5 10px,#e2e7ee 10px,#e2e7ee 20px)}.tag{display:inline-block;padding:2px 8px;border-radius:10px;background:#e3ecf7;color:#2f5d8c}" +
-        ".notes{margin:6px 0 0;color:#4b5563}.notes p{margin:4px 0;padding:6px 10px;border-left:3px solid #c3ccd8;background:#f8f9fb;position:relative}" +
-        ".backdrop{background:rgba(31,41,55,.35);padding:32px;border-radius:6px}.modal{max-width:880px;margin:0 auto;background:#fff;border-radius:8px;padding:0 18px 16px;box-shadow:0 8px 24px rgba(0,0,0,.2)}" +
+        ".btn{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 15px;border:1px solid #d0d7e1;border-radius:4px;background:#fff;color:#1f2937;white-space:nowrap}" +
+        ".btn.primary{background:#2f6fb2;border-color:#2f6fb2;color:#fff}.btn.small{height:26px;padding:0 10px;font-size:12.5px}.link{color:#2f6fb2;margin-right:12px;white-space:nowrap}" +
+        ".filters{display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px;margin-bottom:14px}.filters.flat{margin-bottom:12px}" +
+        ".filters .field{width:210px}.filters .field.narrow{width:150px}.card{background:#fff;border:1px solid #e5e9ef;border-radius:6px;padding:16px 18px;margin-bottom:14px;position:relative}" +
+        ".form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 28px}.field{display:flex;flex-direction:column;gap:5px;position:relative}.field.wide{grid-column:1/-1}" +
+        ".lbl{display:flex;align-items:center;color:#374151;font-size:13px}.inline{display:inline-block;margin-left:8px}.field:has(.box),.field:has(.switch){flex-direction:row;align-items:center;padding-top:22px}" +
+        ".ctl{display:flex;align-items:center;justify-content:space-between;gap:8px;height:32px;padding:0 10px;border:1px solid #d0d7e1;border-radius:4px;background:#fff;overflow:hidden;white-space:nowrap}" +
+        ".ctl.area{height:64px;align-items:flex-start;padding-top:6px}.ph{color:#a0a9b6}.caret,.more{color:#6b7686}.cal{flex:none;width:14px;height:14px;border:2px solid #9aa5b4;border-radius:2px}" +
+        ".box{width:16px;height:16px;border:1px solid #8b97a7;border-radius:3px;background:#fff}.box.on{background:#2f6fb2;border-color:#2f6fb2}.switch{width:34px;height:18px;border-radius:9px;background:#b8c3d1}.switch.on{background:#2f6fb2}" +
+        ".table-head{display:flex;align-items:center;justify-content:space-between}.table-head h2{margin-bottom:10px}" +
+        "table{width:100%;border-collapse:collapse}th{background:#fafbfc;text-align:left;font-weight:600;font-size:13px;color:#374151}th,td{padding:11px 12px;border-bottom:1px solid #edf0f4;vertical-align:middle}" +
+        "td{font-size:13px}.num{text-align:right}.acts{white-space:nowrap}.cell{display:block;border:1px solid #d0d7e1;border-radius:4px;padding:4px 8px;background:#fff}td.num .cell{text-align:right}" +
+        ".pick{width:34px}.radio{display:inline-block;width:14px;height:14px;border:1px solid #8b97a7;border-radius:50%}.radio.on{border:4px solid #2f6fb2}tr.picked td{background:#f0f6fd}" +
+        ".pager{display:flex;align-items:center;gap:6px;margin-top:12px}.size{margin-left:8px;border:1px solid #d5dce5;border-radius:4px;padding:3px 10px;font-size:12.5px}.total{margin-left:auto;color:#6b7686;font-size:12.5px}" +
+        ".pg{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border:1px solid #d5dce5;border-radius:4px}.pg.on{border-color:#2f6fb2;color:#2f6fb2}" +
+        ".bar{display:inline-block;height:9px;border-radius:5px;background:#d9dfe7}.w40{width:40%}.w60{width:60%}.w80{width:80%}" +
+        ".alert{display:flex;align-items:center;gap:8px;background:#fff7e6;border:1px solid #f0c36d;border-radius:6px;padding:9px 12px;margin-bottom:12px;position:relative}" +
+        ".icon{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:50%;background:#e6a23c;color:#fff;font-weight:700;font-size:12px;flex:none}" +
+        "dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 28px;margin:0}dl div{display:grid;grid-template-columns:160px 1fr;gap:8px}dt{color:#6b7686;display:flex;align-items:center}dd{margin:0}" +
+        ".image{height:150px;border-radius:4px;background:repeating-linear-gradient(45deg,#eef1f5,#eef1f5 10px,#e2e7ee 10px,#e2e7ee 20px)}.tag{display:inline-block;padding:1px 9px;border-radius:10px;background:#e6f0fb;color:#2f5d8c;font-size:12.5px;font-weight:400;vertical-align:middle}" +
+        ".gallery{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}.thumb{display:flex;flex-direction:column;gap:6px}.thumb .image{height:120px}.cap{color:#6b7686;font-size:12.5px}" +
+        ".notes{margin:6px 0 0;color:#4b5563}.notes p{margin:4px 0;padding:6px 10px;border-left:3px solid #c3ccd8;background:#fff;position:relative}" +
+        ".page-under{display:flex;flex-direction:column;gap:12px;padding:10px 0 18px}.page-under .bar{height:12px}" +
+        ".backdrop{background:rgba(31,41,55,.35);padding:28px;border-radius:6px}.modal{max-width:900px;margin:0 auto;background:#fff;border-radius:8px;padding:0 20px 16px;box-shadow:0 8px 24px rgba(0,0,0,.2)}" +
         ".modal-head{display:flex;align-items:center;justify-content:space-between;padding:14px 0;margin-bottom:12px;border-bottom:1px solid #e5e9ef}.modal-head.small{padding:0 0 8px}.close{color:#6b7686;font-size:20px}" +
-        ".dialog{max-width:760px;box-shadow:0 6px 18px rgba(0,0,0,.12)}.dialog .filters{border:0;padding:0}.dialog .ctl{width:260px}" +
+        ".message{display:flex;align-items:center;gap:10px;font-size:15px;margin:8px 0 16px}" +
+        ".dialog{max-width:760px;box-shadow:0 6px 18px rgba(0,0,0,.12)}.dialog .ctl{width:260px}" +
         ".badge{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;padding:0 4px;border-radius:9px;background:#d9480f;color:#fff;font-size:11px;font-weight:700;line-height:1;margin-right:6px;flex:none}" +
-        ".card>.badge{position:absolute;top:-8px;left:-8px}.legend{margin-top:22px;padding-top:12px;border-top:1px dashed #b8c3d1;color:#374151;font-size:12.5px}" +
+        ".card>.badge{position:absolute;top:-8px;left:-8px}.legend{margin-top:22px;padding-top:12px;border-top:1px dashed #b8c3d1;color:#374151;font-size:12.5px}.std{color:#526176;margin:0 0 8px}" +
         ".legend ol{list-style:none;margin:0;padding:0;columns:2;column-gap:28px}.legend li{break-inside:avoid;margin:0 0 6px}.legend small{color:#6b7686}.empty{color:#526176}";
 }

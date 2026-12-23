@@ -59,7 +59,7 @@ internal static class Program
             Directory.CreateDirectory(layout.OutputDirectory);
             var prototypeDirectory = Path.Combine(layout.OutputDirectory, "prototypes");
             var prototypePages = PrototypePages.Generate(requirements, prototypeDirectory,
-                definition => layout.ActualScreenshot(definition.Key) is not null);
+                definition => layout.ActualScreenshot(definition.Key) is not null, schema);
             PrototypeScreenshots.Render(layout, prototypeDirectory, prototypePages.Count);
 
             var srsPath = Path.Combine(layout.OutputDirectory, SrsGenerator.FileName);

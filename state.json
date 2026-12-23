@@ -1,12 +1,12 @@
-﻿{
+{
     "schemaVersion":  1,
     "project":  "MyERP",
     "status":  "IN_PROGRESS",
     "phase":  "P1",
     "currentModule":  "DOC",
-    "currentWorkUnit":  "WU-DOC-P1-WIREFRAME",
-    "lastCompletedWorkUnit":  "WU-DOC-P1-DEMO-DATA-c2",
-    "nextAction":  "第一期衝刺：按 backlog 收窄表次序 17，做 WU-DOC-P1-WIREFRAME（在分支 feature/doc-p1-srs-polish）：DEMO-DATA（a／b／c1／c2）已全部完成，實圖 109 亮／68 暗。WIREFRAME：SRS 4.5 及 SDS 4.2 未實作介面（約 90–120 個，見 ui-shots-inventory 的 MISSING）的線框圖改按介面類型（列表／建立編輯／明細／對話框）畫完整版面，欄位取自 SRS 4.4 及同模組資料表，外觀與實際系統一致（側邊選單、頂部列）；逐類抽查至少 5 張、帶 DB 重產 0 Error；工作量大時先拆 a（產生器與列表／表單類型）／b（其餘類型與抽查）。之後次序 18 USECASE-UML，18 完成後全量驗證再合併 main。13 項 deferredVerifications 仍不單獨挑驗；WU-FI-010b3 仍屬 2027-01；CR-012 待人手決定；P3 介面問題見 WU-UX-P2-SHOT-P3（第二期）。",
+    "currentWorkUnit":  "WU-DOC-P1-USECASE-UML",
+    "lastCompletedWorkUnit":  "WU-DOC-P1-WIREFRAME",
+    "nextAction":  "第一期衝刺：按 backlog 收窄表次序 18，做 WU-DOC-P1-USECASE-UML（在分支 feature/doc-p1-srs-polish）：WIREFRAME 已完成（ADR-291，91 個線框按列表／建立編輯／明細／對話框四類完整版面）。USECASE-UML：SRS 4.1 General Use Case 圖改 UML 樣式（系統邊界方框、人形參與者、橢圓用例，連線不交錯成團，可按參與者分組或分拆），總圖只含第一期模組 SYS、MD、INV、PUR、SD、FI、BI，第二期模組以一句文字說明；各模組 Use Case 圖同樣改樣式；Mermaid 無原生 Use Case 圖時可由 DocGen 產生 SVG／PNG（須離線、版本固定）並寫 ADR；完成條件目視總圖與每張模組圖可讀、帶 DB 重產 0 Error。18 完成後跑全量驗證（後端、前端單元、E2E）再合併 main。13 項 deferredVerifications 仍不單獨挑驗；WU-FI-010b3 仍屬 2027-01；CR-012 待人手決定；P3 介面問題見 WU-UX-P2-SHOT-P3（第二期）。",
     "modules":  {
                     "SYS":  "DONE",
                     "MD":  "DONE",
@@ -26,7 +26,7 @@
                 },
     "idCounters":  {
                        "REQ_DS43":  249,
-                       "ADR":  289,
+                       "ADR":  291,
                        "nextSrsModuleNo":  17
                    },
     "workUnitAttempts":  {
@@ -318,5 +318,5 @@
                      "consecutiveRoundsWithoutIdea":  0
                  },
     "lastSuccessfulPush":  "2026-12-23T19:07:50+08:00",
-    "updatedAt":  "2026-12-23T19:07:50+08:00"
+    "updatedAt":  "2026-12-23T19:27:52+08:00"
 }
