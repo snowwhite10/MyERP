@@ -6,7 +6,7 @@
 
 ## 背景
 
-BlueWhale 將 Product Assembly 列在 Inventory，BOM List 列在 Production。MyERP 的 PP 尚未開始；若組裝入庫必須先有 PP BOM，INV 的現場簡單組裝便無法獨立交付。舊系統 schema 也把 BOM 與生產單分開；此處只取業務分工，不複製表或程式。
+需求基線將 Product Assembly 列在 Inventory，BOM List 列在 Production。MyERP 的 PP 尚未開始；若組裝入庫必須先有 PP BOM，INV 的現場簡單組裝便無法獨立交付。舊系統 schema 也把 BOM 與生產單分開；此處只取業務分工，不複製表或程式。
 
 ## 決定
 

@@ -1,0 +1,19 @@
+{"frame":true,"width":1060,"active":"Inventory valuation","items":[
+{"k":"box","x":-220,"y":-56,"w":1280,"h":800},
+{"k":"text","x":24,"y":26,"w":176,"h":27,"t":"Inventory valuation","s":20},
+{"k":"alert","x":24,"y":71,"w":1012,"h":40},
+{"k":"icon","x":40,"y":84,"w":14,"h":14,"n":"info-circle"},
+{"k":"text","x":62,"y":81,"w":444,"h":19,"t":"Provisional moving-average value. This is not a posted financial balance.","s":14},
+{"k":"text","x":24,"y":131,"w":28,"h":19,"t":"Item","s":14},
+{"k":"select","x":24,"y":156,"w":276,"h":35,"t":"K5001 · Starter Tool Kit","n":"Item | inv valuation item"},
+{"k":"text","x":312,"y":128,"w":140,"h":19,"t":"Posting cutoff (UTC+8)","s":14},
+{"k":"date","x":312,"y":153,"w":190,"h":38,"t":"2026-12-31T23:59","n":"Posting cutoff (UTC+8) | inv valuation cutoff"},
+{"k":"button","x":514,"y":159,"w":88,"h":32,"t":"Calculate","s":14,"n":"inv valuation search","p":1},
+{"k":"box","x":24,"y":207,"w":1012,"h":194,"n":"inv valuation result"},
+{"k":"text","x":41,"y":229,"w":86,"h":19,"t":"Status: Valued","s":14},
+{"k":"text","x":41,"y":255,"w":124,"h":19,"t":"On hand: 28.000000","s":14},
+{"k":"text","x":41,"y":281,"w":167,"h":19,"t":"Estimated value: 3977.7434","s":14},
+{"k":"text","x":41,"y":307,"w":185,"h":19,"t":"Average unit cost: 142.062264","s":14},
+{"k":"text","x":41,"y":333,"w":87,"h":19,"t":"Movements: 9","s":14},
+{"k":"text","x":41,"y":359,"w":223,"h":19,"t":"Posting cutoff: 2026-12-31T23:59:00","s":14}
+]}

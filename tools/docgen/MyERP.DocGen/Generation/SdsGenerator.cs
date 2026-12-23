@@ -54,9 +54,11 @@ public static class SdsGenerator
 
         writer.Heading(2, "4.2 User Interface Design");
         writer.Heading(3, "4.2.1 User Portal");
+        var planned = context.Layout.PlannedInterfaces();
         InterfaceSections.Write(writer, context.Requirements, "4.2.1", definition =>
             InterfaceSections.SystemScreenshots(writer, definition,
-                context.Layout.ActualScreenshot(definition.Key), context.Layout.ActualDarkScreenshot(definition.Key), "4.2.1"));
+                context.Layout.ActualScreenshot(definition.Key), context.Layout.ActualDarkScreenshot(definition.Key), "4.2.1",
+                planned.Contains(definition.Key) ? context.Layout.PlannedScreenshot(definition.Key) : null));
 
         writer.Save();
         return new DocumentResult(path, writer.Outline.ToList(), narrative.MissingSources.ToList());

@@ -33,6 +33,16 @@ public sealed class MasterDataDemoSeeder(IServiceScopeFactory scopes, ISeedCompa
         ("JPY", "日圓", "JP¥", 0, "Japanese Yen"),
     ];
 
+    /// <summary>英文示範資料（馬來西亞公司，ADR-294）的幣別：MYR 取代 TWD，其餘相同。</summary>
+    internal static readonly (string Code, string Name, string Symbol, int Decimals, string EnglishName)[] EnglishCurrencies =
+    [
+        ("MYR", "馬來西亞令吉", "RM", 2, "Malaysian Ringgit"),
+        ("HKD", "港幣", "HK$", 2, "Hong Kong Dollar"),
+        ("USD", "美元", "US$", 2, "US Dollar"),
+        ("CNY", "人民幣", "¥", 2, "Chinese Yuan"),
+        ("JPY", "日圓", "JP¥", 0, "Japanese Yen"),
+    ];
+
     /// <summary>科目代碼、名稱、上層代碼；第一層帶類別，下層承繼上層類別。</summary>
     internal static readonly (string Code, string Name, string? Parent, AccountType? Type, string EnglishName)[] Accounts =
     [
@@ -87,7 +97,7 @@ public sealed class MasterDataDemoSeeder(IServiceScopeFactory scopes, ISeedCompa
         var service = services.GetRequiredService<CurrencyService>();
         var created = 0;
         var configuration = services.GetService<IConfiguration>();
-        foreach (var (code, name, symbol, decimals, englishName) in Currencies)
+        foreach (var (code, name, symbol, decimals, englishName) in SeedLanguage.IsEnglish(configuration) ? EnglishCurrencies : Currencies)
         {
             if (existing.Contains(code, StringComparer.OrdinalIgnoreCase)) continue;
             var isBase = !hasBase && string.Equals(code, company.BaseCurrency, StringComparison.Ordinal);

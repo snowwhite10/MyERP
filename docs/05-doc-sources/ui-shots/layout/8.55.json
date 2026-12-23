@@ -1,0 +1,21 @@
+{"frame":true,"width":1060,"active":"System parameters","items":[
+{"k":"box","x":-220,"y":-56,"w":1280,"h":800},
+{"k":"text","x":24,"y":26,"w":181,"h":28,"t":"System parameters","s":21},
+{"k":"button","x":753,"y":25,"w":74,"h":32,"t":"Reload","s":14,"n":"param reload"},
+{"k":"button","x":835,"y":25,"w":133,"h":32,"t":"Discard changes","s":14,"n":"param discard","d":1},
+{"k":"button","x":975,"y":25,"w":61,"h":32,"t":"Save","s":14,"n":"param save","d":1},
+{"k":"box","x":24,"y":73,"w":1012,"h":222,"n":"param group SYS precision | Quantity decimal places | param input SYS.QUANTITY DECIMALS"},
+{"k":"rule","x":25,"y":131,"w":1010,"h":1},
+{"k":"text","x":49,"y":92,"w":130,"h":21,"t":"System · Precision","s":16},
+{"k":"rule","x":49,"y":212,"w":962,"h":1},
+{"k":"text","x":49,"y":164,"w":147,"h":19,"t":"Quantity decimal places","s":14},
+{"k":"text","x":49,"y":187,"w":139,"h":14,"t":"SYS.QUANTITY_DECIMALS","s":12},
+{"k":"input","x":356,"y":168,"w":240,"h":32,"t":"2","n":"Quantity decimal places | param input SYS.QUANTITY DECIMALS"},
+{"k":"text","x":662,"y":174,"w":59,"h":19,"t":"Default: 2","s":14},
+{"k":"text","x":733,"y":174,"w":65,"h":19,"t":"Range 0–4","s":14},
+{"k":"text","x":49,"y":222,"w":154,"h":19,"t":"Unit price decimal places","s":14},
+{"k":"text","x":49,"y":245,"w":152,"h":14,"t":"SYS.UNIT_PRICE_DECIMALS","s":12},
+{"k":"input","x":356,"y":225,"w":240,"h":32,"t":"4","n":"Unit price decimal places | param input SYS.UNIT PRICE DECIMALS"},
+{"k":"text","x":662,"y":231,"w":59,"h":19,"t":"Default: 4","s":14},
+{"k":"text","x":733,"y":231,"w":65,"h":19,"t":"Range 0–6","s":14}
+]}

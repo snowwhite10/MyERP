@@ -8,7 +8,7 @@ const username = process.env.MYERP_DOC_SHOT_USER;
 const password = process.env.MYERP_DOC_SHOT_PASSWORD;
 if (!api || !username || !password) throw new Error('Demo API URL and seed credentials are required.');
 const root = `${api}/api/v1`;
-const COMPANY = 'TW01';
+const COMPANY = 'MY01';
 
 let headers = { 'Content-Type': 'application/json' };
 
@@ -73,7 +73,7 @@ for (const [code, name, parent] of [
 }
 
 const currencies = Object.fromEntries(rowsOf(await get('/md/currencies?pageSize=200')).map(c => [c.code, c]));
-for (const [code, rate] of [['USD', 32.15], ['HKD', 4.12], ['CNY', 4.45], ['JPY', 0.2125]]) {
+for (const [code, rate] of [['USD', 4.465], ['HKD', 0.574], ['CNY', 0.615], ['JPY', 0.0298]]) {
   const currency = currencies[code];
   if (!currency || currency.isBase) continue;
   const rates = rowsOf(await get(`/md/currencies/${currency.id}/rates?pageSize=200`));
@@ -124,19 +124,19 @@ const settlementMethods = await ensureAll('/md/settlement-methods', [
 ], ([, name]) => ({ name }));
 
 const warehouses = await ensureAll('/md/warehouses', [
-  ['MAIN', 'Main Warehouse', '88 Harbor Road, Taipei', 'Daniel Lee', '+886 2 2700 1001'],
-  ['CDC', 'Central Distribution Centre', '12 Industrial Park Avenue, Taichung', 'Grace Lin', '+886 4 2350 2002'],
-  ['SDC', 'Southern Distribution Centre', '5 Port Street, Kaohsiung', 'Kevin Wu', '+886 7 3310 3003'],
-  ['SPR', 'Spare Parts Store', '88 Harbor Road, Taipei', 'Amy Chen', '+886 2 2700 1004'],
-  ['RTN', 'Returns Holding Area', '88 Harbor Road, Taipei', 'Brian Huang', '+886 2 2700 1005'],
+  ['MAIN', 'Main Warehouse', '88 Jalan Pelabuhan, Port Klang', 'Daniel Lee', '+60 3 3168 1001'],
+  ['CDC', 'Central Distribution Centre', '12 Lorong Perindustrian, Bayan Lepas, Penang', 'Grace Lin', '+60 4 6430 2002'],
+  ['SDC', 'Southern Distribution Centre', '5 Jalan Pelabuhan Tanjung Pelepas, Johor', 'Kevin Wu', '+60 7 5071 3003'],
+  ['SPR', 'Spare Parts Store', '88 Jalan Pelabuhan, Port Klang', 'Amy Chen', '+60 3 3168 1004'],
+  ['RTN', 'Returns Holding Area', '88 Jalan Pelabuhan, Port Klang', 'Brian Huang', '+60 3 3168 1005'],
 ], ([, name, address, contactName, phone]) => ({ name, address, contactName, phone }));
 
 const fundAccounts = await ensureAll('/md/fund-accounts', [
-  ['CASH01', 'Petty Cash - Head Office', 'TWD', 'Cash', null, null, '1101'],
-  ['BANK01', 'Operating Account', 'TWD', 'Bank', 'Harbour Commercial Bank', '012-345-678901', '1102'],
-  ['BANK02', 'Payroll Account', 'TWD', 'Bank', 'Harbour Commercial Bank', '012-345-678902', '1102'],
+  ['CASH01', 'Petty Cash - Head Office', 'MYR', 'Cash', null, null, '1101'],
+  ['BANK01', 'Operating Account', 'MYR', 'Bank', 'Harbour Commercial Bank', '012-345-678901', '1102'],
+  ['BANK02', 'Payroll Account', 'MYR', 'Bank', 'Harbour Commercial Bank', '012-345-678902', '1102'],
   ['BANK03', 'USD Collection Account', 'USD', 'Bank', 'Pacific Trust Bank', '889-120-004455', '1102'],
-  ['CASH02', 'Petty Cash - Kaohsiung', 'TWD', 'Cash', null, null, '1101'],
+  ['CASH02', 'Petty Cash - Johor Bahru', 'MYR', 'Cash', null, null, '1101'],
 ], ([, name, currency, fundType, bankName, bankAccountNo, ledger]) => ({ name, currencyId: currencies[currency].id, fundType,
   bankName, bankAccountNo, ledgerAccountId: accounts[ledger].id }));
 
@@ -150,9 +150,9 @@ const processCategories = await ensureAll('/md/process-categories', [
   ['CUT', 'Cutting', 10], ['ASM', 'Assembly', 20], ['PKG', 'Packing', 30], ['QC', 'Quality Control', 40], ['FIN', 'Finishing', 50],
 ], ([, name, sortOrder]) => ({ name, sortOrder }));
 await ensureAll('/md/processes', [
-  ['CUT-01', 'Steel Rod Cutting', 'CUT', 'HR', 450, 10], ['ASM-01', 'Tool Kit Assembly', 'ASM', 'HR', 380, 20],
-  ['PKG-01', 'Carton Packing', 'PKG', 'HR', 260, 30], ['QC-01', 'Final Inspection', 'QC', 'HR', 420, 40],
-  ['FIN-01', 'Zinc Plating', 'FIN', 'KG', 35, 50],
+  ['CUT-01', 'Steel Rod Cutting', 'CUT', 'HR', 65, 10], ['ASM-01', 'Tool Kit Assembly', 'ASM', 'HR', 55, 20],
+  ['PKG-01', 'Carton Packing', 'PKG', 'HR', 38, 30], ['QC-01', 'Final Inspection', 'QC', 'HR', 60, 40],
+  ['FIN-01', 'Zinc Plating', 'FIN', 'KG', 5, 50],
 ], ([, name, category, uom, standardRate, sortOrder]) => ({ name, categoryId: processCategories[category].id, uomId: uoms[uom].id,
   standardRate, sortOrder }));
 
@@ -231,10 +231,10 @@ async function submit(path, doc, extra = {}) {
   return detail;
 }
 
-// Unit cost (purchase) and list price (sales) per item, in TWD.
+// Unit cost (purchase) and list price (sales) per item, in MYR (the demo company is Malaysian, ADR-294).
 const prices = {
-  P1001: [2.8, 4.5], P1002: [0.9, 1.6], P1003: [0.5, 0.9], P1004: [4.2, 6.8], P1005: [180, 260], P2001: [1850, 2690],
-  P2002: [220, 349], P2003: [95, 159], P2004: [680, 990], P3001: [420, 650], P3002: [38, 65], P4001: [18, 29], K5001: [995, 1590],
+  P1001: [0.4, 0.65], P1002: [0.13, 0.23], P1003: [0.07, 0.13], P1004: [0.6, 0.98], P1005: [25.9, 37.5], P2001: [265, 389],
+  P2002: [31.5, 49.9], P2003: [13.6, 22.9], P2004: [97, 142], P3001: [60, 93], P3002: [5.4, 9.3], P4001: [2.6, 4.15], K5001: [142, 229],
 };
 const itemCode = id => Object.keys(items).find(code => items[code].id === id);
 const cost = code => prices[code][0];
@@ -296,7 +296,7 @@ if (await isEmpty('/pur/purchase-orders')) {
       await post(`/pur/rfqs/${rfq.id}/quotations`, { supplierId: suppliers[supplier].id, quoteDate: replyDeadline,
         validUntil: date(12, 31), remark: index === 0 ? 'Price includes delivery to Main Warehouse.' : null,
         lines: rfq.lines.map(line => ({ rfqLineId: line.id, unitPrice: Number((cost(itemCode(line.itemId)) * (index === 0 ? 1 : 1.06)).toFixed(2)),
-          currencyCode: 'TWD', taxRateId: inputRate })) });
+          currencyCode: 'MYR', taxRateId: inputRate })) });
     }
   }
 
@@ -318,7 +318,7 @@ if (await isEmpty('/pur/purchase-orders')) {
   for (const [supplier, businessDate, remark, lines, receive, submitOrder = true] of orders) {
     let order = await post('/pur/purchase-orders', { supplierId: suppliers[supplier].id, businessDate, remark,
       lines: lines.map(([item, quantity], i) => ({ lineNo: i + 1, itemId: items[item].id, requisitionLineId: null, quantity,
-        unitPrice: cost(item), currencyCode: 'TWD', taxRateId: inputRate })) });
+        unitPrice: cost(item), currencyCode: 'MYR', taxRateId: inputRate })) });
     bump('purchaseOrders');
     if (!submitOrder) continue;
     order = await submit('/pur/purchase-orders', order);
@@ -354,7 +354,7 @@ if (await isEmpty('/pur/purchase-orders')) {
     const detail = await get(`/pur/purchase-receipts/${receipt.id}`);
     const orderLines = Object.fromEntries(order.lines.map(l => [l.id, l]));
     const invoiceDate = date(Number(receiptDate.slice(5, 7)), Math.min(28, Number(receiptDate.slice(8)) + 2));
-    let invoice = await post('/pur/invoices', { supplierId: suppliers[supplier].id, purchaseOrderId: order.id, currency: 'TWD',
+    let invoice = await post('/pur/invoices', { supplierId: suppliers[supplier].id, purchaseOrderId: order.id, currency: 'MYR',
       businessDate: invoiceDate, supplierInvoiceNumber: `${supplier}-INV-${2611 + index}`,
       lines: detail.lines.map((line, i) => {
         const quantity = Number(line.quantity) - (returned[line.id] ?? 0);
@@ -404,7 +404,7 @@ if (await isEmpty('/inv/other-issues')) {
 if (await isEmpty('/inv/transfers')) {
   await stockDocuments('/inv/transfers', [
     [true, date(11, 8), 'Replenish Central DC fasteners', [['P1001', 'MAIN', 'CDC', 3000], ['P1002', 'MAIN', 'CDC', 3000]]],
-    [true, date(11, 17), 'Move drills to Kaohsiung', [['P2001', 'MAIN', 'SDC', 8]]],
+    [true, date(11, 17), 'Move drills to Johor Bahru', [['P2001', 'MAIN', 'SDC', 8]]],
     [true, date(11, 25), 'Spare washers to parts store', [['P1003', 'MAIN', 'SPR', 2000]]],
     [true, date(12, 5), 'Cartons to Southern DC', [['P4001', 'MAIN', 'SDC', 600]]],
     [false, date(12, 15), 'Rebalance work lights', [['P3001', 'MAIN', 'CDC', 10]]],
@@ -439,7 +439,7 @@ if (await isEmpty('/inv/disassemblies')) {
 // Sales: price rules, credit limits, quotations, orders, deliveries, invoices and returns.
 if (await isEmpty('/sal/price-rules')) {
   for (const item of ['P1001', 'P1002', 'P1003', 'P1004', 'P1005', 'P2001', 'P2002', 'P2003', 'P2004', 'P3001', 'P3002', 'P4001', 'K5001']) {
-    await post('/sal/price-rules', { itemId: items[item].id, customerId: null, currencyCode: 'TWD', validFrom: date(1, 1),
+    await post('/sal/price-rules', { itemId: items[item].id, customerId: null, currencyCode: 'MYR', validFrom: date(1, 1),
       validTo: date(12, 31), unitPrice: price(item), discountCeiling: item === 'K5001' ? 15 : 10 });
     bump('priceRules');
   }
@@ -448,7 +448,7 @@ for (const customer of Object.values(customers)) {
   const limits = rowsOf(await get(`/ar/credit-limits?customerId=${customer.id}&pageSize=50`)).filter(l => l.customerId === customer.id);
   if (limits.length) continue;
   await post('/ar/credit-limits', { customerId: customer.id, effectiveFrom: date(1, 1), effectiveTo: date(12, 31),
-    amount: customer.code === 'C0011' ? 500000 : 3000000 });
+    amount: customer.code === 'C0011' ? 70000 : 420000 });
   bump('creditLimits');
 }
 if (await isEmpty('/sal/orders')) {
@@ -467,7 +467,7 @@ if (await isEmpty('/sal/orders')) {
   const approvedQuotes = [];
   for (const [customer, businessDate, remark, lines, approve] of quotations) {
     const doc = await post('/sal/quotations', { customerId: customers[customer].id, businessDate, expiryDate: date(12, 31), remark,
-      lines: lines.map(([item, quantity, discount], i) => ({ ...salesLine(i + 1, item, quantity, discount ?? 0), currencyCode: 'TWD' })) });
+      lines: lines.map(([item, quantity, discount], i) => ({ ...salesLine(i + 1, item, quantity, discount ?? 0), currencyCode: 'MYR' })) });
     bump('quotations');
     if (approve) approvedQuotes.push(await submit('/sal/quotations', doc));
   }
@@ -487,7 +487,7 @@ if (await isEmpty('/sal/orders')) {
     ['C0001', date(12, 15), 'Year-end top-up (pending customer PO)', [['P1005', 10]]],
     ['C0003', date(12, 18), 'Site lighting (awaiting drawings)', [['P3001', 8]]],
   ]) {
-    orders.push(await post('/sal/orders', { customerId: customers[customer].id, businessDate, currencyCode: 'TWD', remark,
+    orders.push(await post('/sal/orders', { customerId: customers[customer].id, businessDate, currencyCode: 'MYR', remark,
       lines: lines.map(([item, quantity], i) => salesLine(i + 1, item, quantity)) }));
     bump('salesOrders');
   }
@@ -575,8 +575,8 @@ const money = value => Number(Number(value).toFixed(2));
 
 // Cash openings come first: an opening cannot be added once the fund account has posted cash book lines.
 const equity = accounts['3101'] ?? rowsOf(await get('/md/accounts')).find(a => a.code === '3101');
-for (const [fund, amount, submitIt] of [['BANK01', 4850000, true], ['BANK02', 1260000, true], ['CASH01', 85000, true],
-  ['CASH02', 32000, false]]) {
+for (const [fund, amount, submitIt] of [['BANK01', 685000, true], ['BANK02', 178000, true], ['CASH01', 12000, true],
+  ['CASH02', 4500, false]]) {
   const fundAccountId = fundAccounts[fund].id;
   // The opening is dated on the first day of the first open GL period (2026-11), before every demo movement.
   const body = { effectiveDate: date(11, 1), amount, offsetAccountId: equity.id };
@@ -624,7 +624,7 @@ if (await isEmpty('/ar/sales-collections')) {
   // A receipt without an invoice yet: an advance payment that stays unapplied.
   if (customers.C0010) {
     const advance = await post('/ar/sales-collections', { customerId: customers.C0010.id, businessDate: date(12, 18),
-      amount: 25000, bankAccountId: fundAccounts.BANK01.id, bankReference: 'TT-261218-ADV', remark: 'Advance payment for January order' });
+      amount: 3500, bankAccountId: fundAccounts.BANK01.id, bankReference: 'TT-261218-ADV', remark: 'Advance payment for January order' });
     bump('salesCollections');
     await fiSubmit('/ar/sales-collections', advance);
   }
@@ -700,12 +700,12 @@ for (const [mapPath, field] of [['/gl/other-collection-account-map', 'incomeAcco
 
 if (await isEmpty('/ar/other-collections')) {
   for (const [month, day, payer, category, fund, amount, reference, remark, submitIt] of [
-    [11, 6, 'Harbour Commercial Bank', 'INTINC', 'BANK01', 3860, 'INT-202611', 'November deposit interest', true],
-    [11, 12, 'GreenCycle Metal Recycling', 'SCRAP', 'CASH01', 12400, 'RCPT-8812', 'Sale of steel offcuts', true],
-    [11, 20, 'Wide World Logistics', 'OTHINC', 'BANK01', 5500, 'CR-261120', 'Refund of overcharged freight', true],
-    [12, 4, 'Harbour Commercial Bank', 'INTINC', 'BANK02', 1240, 'INT-202612', 'December payroll account interest', true],
-    [12, 15, 'Metro DIY Stores', 'OTHINC', 'BANK01', 8000, 'TT-261215-SHELF', 'Shelf display fee', false],
-    [12, 18, 'GreenCycle Metal Recycling', 'SCRAP', 'CASH02', 3150, 'RCPT-8930', 'Scrap cartons and pallets', false],
+    [11, 6, 'Harbour Commercial Bank', 'INTINC', 'BANK01', 545.2, 'INT-202611', 'November deposit interest', true],
+    [11, 12, 'GreenCycle Metal Recycling', 'SCRAP', 'CASH01', 1750, 'RCPT-8812', 'Sale of steel offcuts', true],
+    [11, 20, 'Wide World Logistics', 'OTHINC', 'BANK01', 780, 'CR-261120', 'Refund of overcharged freight', true],
+    [12, 4, 'Harbour Commercial Bank', 'INTINC', 'BANK02', 175.35, 'INT-202612', 'December payroll account interest', true],
+    [12, 15, 'Metro DIY Stores', 'OTHINC', 'BANK01', 1150, 'TT-261215-SHELF', 'Shelf display fee', false],
+    [12, 18, 'GreenCycle Metal Recycling', 'SCRAP', 'CASH02', 445, 'RCPT-8930', 'Scrap cartons and pallets', false],
   ]) {
     const doc = await post('/ar/other-collections', { payerDescription: payer, incomeCategoryId: incomeExpense[category].id,
       bankAccountId: fundAccounts[fund].id, bankReference: reference, businessDate: date(month, day), amount, remark });
@@ -716,14 +716,14 @@ if (await isEmpty('/ar/other-collections')) {
 
 if (await isEmpty('/ap/other-payments')) {
   for (const [month, day, payee, category, fund, amount, reference, remark, submitIt] of [
-    [11, 5, 'Taipei Property Management', 'RENT', 'BANK01', 120000, 'TT-261105-RENT', 'November office rent', true],
-    [11, 15, 'Taiwan Power Company', 'UTIL', 'BANK01', 18650, 'DD-261115', 'Electricity - head office', true],
-    [11, 22, 'Wide World Logistics', 'FRT', 'BANK01', 9400, 'TT-261122-FRT', 'Inbound freight - Coho Steel', true],
-    [12, 1, 'Fourth Coffee Office Supply', 'OFFICE', 'CASH01', 3280, 'RCPT-0412', 'Printer paper and toner', true],
-    [12, 5, 'Taipei Property Management', 'RENT', 'BANK01', 120000, 'TT-261205-RENT', 'December office rent', true],
-    [12, 10, 'Harbour Commercial Bank', 'BANKFEE', 'BANK01', 450, 'FEE-202612', 'Remittance charges', true],
-    [12, 16, 'Taiwan Power Company', 'UTIL', 'BANK01', 19120, 'DD-261216', 'Electricity - head office', false],
-    [12, 18, 'Wide World Logistics', 'FRT', 'CASH02', 2600, 'RCPT-0587', 'Courier to Kaohsiung', false],
+    [11, 5, 'KL Sentral Property Management', 'RENT', 'BANK01', 17000, 'TT-261105-RENT', 'November office rent', true],
+    [11, 15, 'Tenaga Nasional Berhad', 'UTIL', 'BANK01', 2635.8, 'DD-261115', 'Electricity - head office', true],
+    [11, 22, 'Wide World Logistics', 'FRT', 'BANK01', 1330, 'TT-261122-FRT', 'Inbound freight - Coho Steel', true],
+    [12, 1, 'Fourth Coffee Office Supply', 'OFFICE', 'CASH01', 465.9, 'RCPT-0412', 'Printer paper and toner', true],
+    [12, 5, 'KL Sentral Property Management', 'RENT', 'BANK01', 17000, 'TT-261205-RENT', 'December office rent', true],
+    [12, 10, 'Harbour Commercial Bank', 'BANKFEE', 'BANK01', 64, 'FEE-202612', 'Remittance charges', true],
+    [12, 16, 'Tenaga Nasional Berhad', 'UTIL', 'BANK01', 2702.45, 'DD-261216', 'Electricity - head office', false],
+    [12, 18, 'Wide World Logistics', 'FRT', 'CASH02', 370, 'RCPT-0587', 'Courier to Johor Bahru', false],
   ]) {
     const doc = await post('/ap/other-payments', { payeeDescription: payee, expenseCategoryId: incomeExpense[category].id,
       bankAccountId: fundAccounts[fund].id, bankReference: reference, businessDate: date(month, day), amount, remark });

@@ -1,9 +1,12 @@
 // Seeded, real API screenshots for WU-DOC-P1-UI-SHOTS. This is an artifact
 // capture command, not an E2E test. The launcher supplies credentials in env.
-// Usage: node capture-doc-ui.mjs [all|sys|lists|fi|md|bi|sd|forms]
+// Usage: node capture-doc-ui.mjs [all|sys|lists|fi|md|bi|sd|forms|dialogs]
+// MYERP_DOC_SHOT_MODE=layout writes the screen layout JSON of each interface (SRS 4.5 wireframes, ADR-295) and takes
+// no screenshot: light theme only, so the screenshots of SDS 4.2 stay untouched.
 import { chromium } from 'playwright';
-import { mkdir } from 'node:fs/promises';
+import { mkdir, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
+import { extractLayout } from './extract-ui-layout.mjs';
 
 const base = process.env.MYERP_DOC_SHOT_URL;
 const username = process.env.MYERP_DOC_SHOT_USER;
@@ -12,10 +15,12 @@ if (!base || !username || !password) throw new Error('Screenshot URL and seed cr
 
 const batch = process.argv[2] ?? 'all';
 const output = resolve('../../docs/05-doc-sources/ui-shots/system');
-await mkdir(output, { recursive: true });
+const layoutMode = process.env.MYERP_DOC_SHOT_MODE === 'layout';
+const layoutOutput = resolve('../../docs/05-doc-sources/ui-shots/layout');
+await mkdir(layoutMode ? layoutOutput : output, { recursive: true });
 const browser = await chromium.launch();
 try {
-  const context = await browser.newContext({ locale: 'en-US', viewport: { width: 1280, height: 800 }, timezoneId: 'Asia/Taipei' });
+  const context = await browser.newContext({ locale: 'en-US', viewport: { width: 1280, height: 800 }, timezoneId: 'Asia/Kuala_Lumpur' });
   const page = await context.newPage();
   const serverErrors = [];
   page.on('response', response => {
@@ -29,6 +34,7 @@ try {
   // opts.ready: marker of the loaded page when the data marker only appears after opts.prepare (for example a
   // report that shows rows only after Load). The theme switch reloads the page, so prepare runs after it.
   async function capture(id, path, marker, theme, opts = {}) {
+    if (layoutMode && theme === 'dark') return;
     const target = locate(opts.ready ?? marker);
     await page.goto(`${base}${path}`);
     await target.waitFor({ state: 'visible', timeout: 15000 });
@@ -39,7 +45,7 @@ try {
       await target.waitFor({ state: 'visible', timeout: 15000 });
       await page.waitForFunction(() => document.documentElement.classList.contains('erp-dark') &&
         !!document.querySelector('link#erp-theme-dark')?.sheet);
-    } else {
+    } else if (!layoutMode) { // layout mode never leaves the light theme, so it needs no reload
       await page.evaluate(() => localStorage.setItem('myerp.theme', 'light'));
       await page.reload();
       await target.waitFor({ state: 'visible', timeout: 15000 });
@@ -49,7 +55,19 @@ try {
       await opts.prepare();
       await locate(marker).waitFor({ state: 'visible', timeout: 15000 });
     }
-    await page.screenshot({ path: resolve(output, `${id}-normal-${theme}-en.png`), fullPage: true, animations: 'disabled' });
+    // Dialogs load their options after opening (for example the company select of 8.65): wait until no spinner shows.
+    try {
+      await page.waitForFunction(() => !document.querySelector('.ant-select-arrow-loading, .ant-spin-spinning, .ant-btn-loading'), null, { timeout: 10000 });
+    } catch { console.log(`  ${id} ${theme}: still loading after 10 s`); }
+    if (layoutMode) {
+      await page.waitForTimeout(400); // dialog and chart entry animations
+      await writeFile(resolve(layoutOutput, `${id}.json`), await extractLayout(page), 'utf8');
+      console.log(`${id} layout`);
+      return;
+    }
+    // A modal's mask covers only the viewport, so a full-page shot would show an undimmed page below it.
+    const modalOpen = await page.locator('.ant-modal-wrap:visible').count() > 0;
+    await page.screenshot({ path: resolve(output, `${id}-normal-${theme}-en.png`), fullPage: !modalOpen, animations: 'disabled' });
     console.log(`${id} ${theme}`);
   }
 
@@ -84,7 +102,7 @@ try {
   const dataRow = 'css:tbody > tr.ant-table-row';
   const both = ['light', 'dark'];
 
-  // BI reports: the seeded TW01 documents fall within this range (business dates 2026-11-15 .. 2026-12-19).
+  // BI reports: the seeded MY01 documents fall within this range (business dates 2026-11-15 .. 2026-12-19).
   const reportFrom = '2026-11-01';
   const reportThrough = '2026-12-31';
   const rowsOf = prefix => `[data-testid="${prefix}-table"] tbody > tr.ant-table-row`;
@@ -159,8 +177,8 @@ try {
       ['1.2', '/', 'home-title', both],
       ['1.3', '/change-password', 'password-current', both],
       ['1.4', '/personal-settings', 'personal-settings-page', both],
-      ['8.58', '/sys/companies', 'sys-organization-row-TW01', both],
-      ['8.59', '/sys/branches', 'sys-organization-row-TPE', both],
+      ['8.58', '/sys/companies', 'sys-organization-row-MY01', both],
+      ['8.59', '/sys/branches', 'sys-organization-row-KUL', both],
       ['8.60', '/sys/departments', 'sys-organization-row-ADM', both],
       ['8.64', '/sys/roles', 'sys-role-row-ADMIN', both],
       ['8.67', '/sys/number-rules', 'css:tr[data-testid^="sys-number-rule-row-"]', both],
@@ -243,8 +261,9 @@ try {
     ['2.14', '/sal/invoices', dataRow, both],
     ['2.16', '/sal/returns', dataRow, both],
     // Create pages light and dark; edit pages light, opened from a row-level edit link (see findEditPath).
-    ['2.2', '/sal/quotations/new', 'sd-quote-create-save', both],
-    ['2.5', '/sal/orders/new', 'sd-order-create-save', both],
+    // The create pages start with a fixed TWD default (backlog WU-SD-DEFAULT-CURRENCY); the demo company is Malaysian (ADR-294).
+    ['2.2', '/sal/quotations/new', 'sd-quote-create-save', both, { prepare: () => page.getByLabel('Currency code').first().fill('MYR') }],
+    ['2.5', '/sal/orders/new', 'sd-order-create-save', both, { prepare: () => page.getByTestId('sd-order-create-currency').fill('MYR') }],
     ['2.6', '/sal/orders', 'sd-order-create-save', ['light'], { edit: { list: '/sal/orders' } }],
     ['2.8', '/sal/deliveries/new', 'sd-delivery-create-save', both, sourced('sd-delivery-create-order-pick', 'sd-delivery-create-save')],
     ['2.12', '/sal/price-rules/new', 'sd-price-rule-form-save', both],
@@ -310,6 +329,158 @@ try {
     return null;
   }
 
+  // WU-DOC-P1-SDS-ALL-SHOTS: create／edit forms, dialogs and secondary pages that open from a list page. Each step
+  // clicks an opener; nothing is saved or confirmed (the confirmation box of 8.71 is captured, then the page is left).
+  const click = selector => async () => {
+    const target = locate(selector);
+    await target.waitFor({ state: 'visible', timeout: 15000 });
+    await target.click();
+  };
+  // Row-level Edit button of shared setup pages that have no testid on it.
+  const rowEdit = rowPrefix => `css:[data-testid^="${rowPrefix}"] :is(button, a):has-text("Edit")`;
+  // Open documents one by one until the detail shows an enabled opener (only Draft documents can be edited), then click it.
+  const firstOpen = (openSelector, opener, tries = 10) => async () => {
+    const opens = page.locator(openSelector);
+    await opens.first().waitFor({ state: 'visible', timeout: 15000 });
+    const count = Math.min(await opens.count(), tries);
+    for (let i = 0; i < count; i++) {
+      await opens.nth(i).click();
+      const target = page.getByTestId(opener);
+      try { await target.waitFor({ state: 'visible', timeout: 3000 }); } catch { continue; }
+      await target.click();
+      return;
+    }
+    throw new Error(`no document offers ${opener}`);
+  };
+  const steps = (ready, ...actions) => ({ ready, prepare: async () => { for (const action of actions) await action(); } });
+  const selectRows = 'css:[data-testid^="erp-select-row-"]';
+  const modal = 'css:.ant-modal-content';
+  batches.dialogs = [
+    ['2.10', '/sal/quotations/new', selectRows, ['light'], steps('sd-quote-create-save',
+      () => page.getByLabel('Currency code').first().fill('MYR'), click('sd-quote-create-customer-pick'))],
+    ['2.3', '/sal/quotations', 'sd-quote-create-form', ['light'], edit('/sal/quotations', 'sd-quote-edit-link')],
+    ['2.9', '/sal/deliveries', 'sd-delivery-edit-form', ['light'], edit('/sal/deliveries', 'sd-delivery-edit-link')],
+    ['4.7', '/pur/purchase-orders/new', selectRows, ['light'], steps('pur-po-form-save', click('pur-po-form-supplier'))],
+    ['4.14', '/pur/rfqs', 'pur-quotation-editor', ['light'], { rfq: 'pur-rfq-quotations', ready: 'css:[data-testid^="pur-quotation-row-"]',
+      prepare: async () => {
+        const row = page.locator('[data-testid^="pur-quotation-row-"]').first();
+        const button = row.locator('button, a').first();
+        await (await button.count() ? button : row).click();
+        await click('pur-quotation-revise')();
+      } }],
+    ['4.15', '/pur/rfqs', 'pur-comparison', ['light'], { rfq: 'pur-rfq-comparison' }],
+    ['5.20', '/inv/safety-stock', selectRows, ['light'], steps('inv-safety-page', click('inv-safety-new'), click('inv-safety-pick-item'))],
+    ['5.23', '/inv/tracking', 'inv-tracking-page', ['light']],
+    ['5.25', '/inv/valuations', 'inv-valuation-result', ['light'], { ready: 'inv-valuation-page', prepare: async () => {
+      const item = page.getByTestId('inv-valuation-item');
+      await page.waitForFunction(() => document.querySelector('[data-testid="inv-valuation-item"]')?.querySelectorAll('option').length > 1);
+      await item.selectOption({ index: 1 });
+      await page.getByTestId('inv-valuation-cutoff').fill('2026-12-31T23:59');
+      await page.getByTestId('inv-valuation-search').click();
+    } }],
+    ['5.26', '/inv/safety-stock', 'inv-safety-table', ['light']],
+    ['5.27', '/inv/reports/stock-flow', dataRow, ['light'], { ready: 'inv-flow-table', prepare: async () => {
+      await page.getByTestId('inv-flow-from').fill(reportFrom);
+      await page.getByTestId('inv-flow-to').fill(reportThrough);
+      await page.getByTestId('inv-flow-search').click();
+    } }],
+    ['6.5', '/ar/other-collections', 'fi-oc-form', both, steps(dataRow, click('fi-oc-create'))],
+    ['6.6', '/ar/other-collections', 'fi-oc-form', ['light'], steps(dataRow, firstOpen('[data-testid^="fi-oc-open-"]', 'fi-oc-edit'))],
+    ['6.8', '/ap/purchase-payments', 'fi-pp-form', both, steps(dataRow, click('fi-pp-create'))],
+    ['6.9', '/ap/purchase-payments', 'fi-pp-form', ['light'], steps(dataRow, firstOpen('[data-testid^="fi-pp-open-"]', 'fi-pp-edit'))],
+    ['6.11', '/ap/other-payments', 'fi-op-form', both, steps(dataRow, click('fi-op-create'))],
+    ['6.12', '/ap/other-payments', 'fi-op-form', ['light'], steps(dataRow, firstOpen('[data-testid^="fi-op-open-"]', 'fi-op-edit'))],
+    ['6.16', '/ap/payment-settlements/new', 'fi-pset-form', both],
+    ['6.18', '/ar/credit-limits', 'fi-credit-form', ['light'], steps(dataRow, click('fi-credit-create'))],
+    ['6.19', '/ar/credit-limits', 'fi-credit-form', ['light'], steps(dataRow, click('css:[data-testid^="fi-credit-edit-"]'))],
+    ['6.21', '/gl/periods', 'fi-gl-period-form', ['light'], steps(dataRow, click('css:[data-testid^="fi-gl-period-edit-"]'))],
+    ['6.23', '/gl/sales-invoice-account-map', 'fi-sales-map-form', ['light']],
+    ['6.24', '/gl/purchase-invoice-account-map', 'fi-purchase-map-form', ['light']],
+    ['6.25', '/gl/sales-collection-account-map', 'fi-collection-map-form', ['light']],
+    ['6.27', '/ar/sales-collections/new', 'fi-receipt-form', both],
+    ['6.28', '/ar/sales-collections', 'fi-receipt-form', ['light'], steps(dataRow, click('css:[data-testid^="fi-receipt-edit-"]'))],
+    ['6.30', '/ar/collection-settlements/new', 'fi-settle-form', ['light']],
+    ['6.32', '/ap/other-payments', 'fi-op-map-panel', ['light'], steps(dataRow, click('fi-op-manage-map'))],
+    ['6.34', '/gl/purchase-payment-account-map', 'fi-payment-map-form', ['light']],
+    ['6.35', '/ar/other-collections', 'fi-oc-map-panel', ['light'], steps(dataRow, click('fi-oc-manage-map'))],
+    ['8.2', '/md/customers', 'md-customer-form', both, steps(dataRow, click('md-customer-create'))],
+    ['8.3', '/md/customers', 'md-customer-form', ['light'], steps(dataRow, click('css:[data-testid^="md-customer-edit-"]'))],
+    ['8.4', '/md/customers', 'md-customer-contact-dialog', ['light'], steps(dataRow, click('css:[data-testid^="md-customer-contacts-"]'))],
+    ['8.5', '/md/customers', modal, ['light'], steps(dataRow, click('md-customer-import-open'))],
+    ['8.7', '/md/suppliers', 'md-supplier-form', both, steps(dataRow, click('md-supplier-create'))],
+    ['8.8', '/md/suppliers', 'md-supplier-form', ['light'], steps(dataRow, click('css:[data-testid^="md-supplier-edit-"]'))],
+    ['8.9', '/md/suppliers', 'md-supplier-contact-dialog', ['light'], steps(dataRow, click('css:[data-testid^="md-supplier-contacts-"]'))],
+    ['8.10', '/md/suppliers', modal, ['light'], steps(dataRow, click('md-supplier-import-open'))],
+    ['8.12', '/md/items', 'md-item-form', both, steps(dataRow, click('md-item-create'))],
+    ['8.13', '/md/items', 'md-item-form', ['light'], steps(dataRow, click('css:[data-testid^="md-item-edit-"]'))],
+    ['8.14', '/md/items', modal, ['light'], steps(dataRow, click('md-item-import-open'))],
+    ['8.15', '/md/items', 'md-item-image-dialog', ['light'], steps(dataRow, click('css:[data-testid^="md-item-images-"]'))],
+    ['8.16', '/md/items', 'md-item-attribute-dialog', ['light'], steps(dataRow, click('css:[data-testid^="md-item-attributes-"]'))],
+    ['8.77', '/md/items', 'md-item-conversion-dialog', ['light'], steps(dataRow, click('css:[data-testid^="md-item-conversions-"]'))],
+    ['8.18', '/md/warehouses', 'md-warehouse-form', ['light'], steps(dataRow, click('md-warehouse-create'))],
+    ['8.19', '/md/warehouses', 'md-warehouse-form', ['light'], steps(dataRow, click('css:[data-testid^="md-warehouse-edit-"]'))],
+    ['8.78', '/md/warehouses', 'md-location-dialog', ['light'], steps(dataRow, click('css:[data-testid^="md-warehouse-locations-"]'))],
+    ['8.21', '/md/fund-accounts', 'md-fund-form', ['light'], steps(dataRow, click('md-fund-create'))],
+    ['8.22', '/md/fund-accounts', 'md-fund-form', ['light'], steps(dataRow, click(rowEdit('md-fund-row-')))],
+    ['8.28', '/md/processes', 'md-process-form', ['light'], steps(dataRow, click('md-process-create'))],
+    ['8.29', '/md/processes', 'md-process-form', ['light'], steps(dataRow, click(rowEdit('md-process-row-')))],
+    ['8.31', '/md/customer-categories', 'md-category-form', ['light'], steps(dataRow, click('md-category-create'))],
+    ['8.32', '/md/customer-categories', 'md-category-form', ['light'], steps(dataRow, click('css:[data-testid^="md-category-edit-"]'))],
+    ['8.34', '/md/supplier-categories', 'md-category-form', ['light'], steps(dataRow, click('md-category-create'))],
+    ['8.35', '/md/supplier-categories', 'md-category-form', ['light'], steps(dataRow, click('css:[data-testid^="md-category-edit-"]'))],
+    ['8.37', '/md/item-categories', 'md-item-category-form', ['light'], steps(dataRow, click('md-item-category-create'))],
+    ['8.38', '/md/item-categories', 'md-item-category-form', ['light'], steps(dataRow, click('css:[data-testid^="md-item-category-edit-"]'))],
+    ['8.40', '/md/item-brands', 'md-category-form', ['light'], steps(dataRow, click('md-category-create'))],
+    ['8.41', '/md/item-brands', 'md-category-form', ['light'], steps(dataRow, click('css:[data-testid^="md-category-edit-"]'))],
+    ['8.43', '/md/income-expense-categories', 'md-fund-form', ['light'], steps(dataRow, click('md-fund-create'))],
+    ['8.44', '/md/income-expense-categories', 'md-fund-form', ['light'], steps(dataRow, click(rowEdit('md-fund-row-')))],
+    ['8.46', '/md/uoms', 'md-uom-form', ['light'], steps(dataRow, click('md-uom-create'))],
+    ['8.47', '/md/uoms', 'md-uom-form', ['light'], steps(dataRow, click('css:[data-testid^="md-uom-edit-"]'))],
+    ['8.49', '/md/settlement-methods', 'md-category-form', ['light'], steps(dataRow, click('md-category-create'))],
+    ['8.50', '/md/settlement-methods', 'md-category-form', ['light'], steps(dataRow, click('css:[data-testid^="md-category-edit-"]'))],
+    ['8.52', '/md/process-categories', 'md-process-form', ['light'], steps(dataRow, click('md-process-create'))],
+    ['8.53', '/md/process-categories', 'md-process-form', ['light'], steps(dataRow, click(rowEdit('md-process-row-')))],
+    ['8.80', '/md/currencies', 'md-currency-form', ['light'], steps(dataRow, click('md-currency-create'))],
+    ['8.81', '/md/currencies', 'md-currency-form', ['light'], steps(dataRow, click('css:[data-testid^="md-currency-edit-"]'))],
+    ['8.82', '/md/currencies', 'md-rate-dialog', ['light'], steps(dataRow, click('css:[data-testid^="md-currency-rates-"]'))],
+    ['8.84', '/md/tax-codes', 'md-tax-code-form', ['light'], steps(dataRow, click('css:[data-testid^="md-tax-code-edit-"]'))],
+    ['8.85', '/md/tax-codes', 'md-tax-rate-dialog', ['light'], steps(dataRow, click('css:[data-testid^="md-tax-code-rates-"]'))],
+    ['8.86', '/md/tax-codes', 'md-tax-calc-form', ['light'], steps(dataRow, click('css:[data-testid^="md-tax-code-calc-"]'))],
+    ['8.88', '/md/accounts', 'md-account-form', ['light'], steps(dataRow, click('css:[data-testid^="md-account-edit-"]'))],
+    ['8.90', '/md/payment-terms', 'md-payment-term-form', ['light'], steps(dataRow, click('md-payment-term-create'))],
+    ['8.91', '/md/payment-terms', 'md-payment-term-form', ['light'], steps(dataRow, click(rowEdit('md-payment-term-row-')))],
+    ['8.55', '/sys/parameters', 'sys-parameters', ['light']],
+    ['8.56', '/sys/print-settings', 'print-preview', ['light']],
+    ['8.57', '/sys/logo-stamp', 'sys-company-images', ['light']],
+    ['8.61', '/sys/users', 'sys-user-form', ['light'], steps('sys-user-table', click('sys-user-create'))],
+    ['8.63', '/sys/users', 'sys-user-table', ['light']],
+    ['8.65', '/sys/users', 'sys-user-permission-form', ['light'], steps('sys-user-table', click('css:[data-testid^="sys-user-permissions-"]'))],
+    ['8.68', '/sys/approval-flows', 'sys-approval-flow-form', ['light'], steps('sys-approval-flow-create', click('sys-approval-flow-create'))],
+    ['8.69', '/sys/approval-delegations', 'sys-approval-delegation-form', ['light'], steps('sys-approval-delegation-create', click('sys-approval-delegation-create'))],
+    ['8.70', '/sys/approvals', 'sys-approval-task-table', ['light']],
+    // Shared building blocks shown on a representative real screen.
+    ['8.71', '/md/customer-categories', 'erp-message-dialog', ['light'], steps(dataRow, click('css:[data-testid^="md-category-delete-"]'))],
+    ['8.72', '/inv/safety-stock', selectRows, ['light'], steps('inv-safety-page', click('inv-safety-new'), click('inv-safety-pick-warehouse'))],
+    ['8.73', '/md/customers', dataRow, ['light']],
+    ['8.75', '/sys/ip-whitelist', 'ip-form', ['light'], steps('ip-table', click('ip-create'))],
+    ['8.76', '/sys/notifications', 'sys-notifications-table', ['light']],
+  ];
+  // Open a sent request for quotation (one with supplier quotations) and return the route behind its `opener` link.
+  async function findRfqPath(opener, tries = 10) {
+    await page.goto(`${base}/pur/rfqs`);
+    const rows = page.locator('tbody > tr.ant-table-row');
+    try { await rows.first().waitFor({ state: 'visible', timeout: 15000 }); } catch { return null; }
+    const count = Math.min(await rows.count(), tries);
+    for (let i = 0; i < count; i++) {
+      await rows.nth(i).locator('button').first().click();
+      const link = page.getByTestId(opener);
+      try { await link.waitFor({ state: 'visible', timeout: 3000 }); } catch { continue; }
+      if (await page.getByTestId('pur-rfq-edit').count()) continue; // Draft: not sent, no quotations yet
+      return await link.getAttribute('href');
+    }
+    return null;
+  }
+
   // Optional comma-separated interface IDs (MYERP_DOC_SHOT_ONLY=7.17,7.23) to re-take part of a batch.
   const only = process.env.MYERP_DOC_SHOT_ONLY?.split(',').map(s => s.trim()).filter(Boolean);
   for (const [name, screens] of Object.entries(batches)) {
@@ -319,6 +490,11 @@ try {
       if (opts?.edit) {
         const found = await findEditPath(opts.edit.list, opts.edit.opener);
         if (!found) { skipped.push(`${id} no editable document in ${opts.edit.list}`); continue; }
+        path = found.startsWith('http') ? new URL(found).pathname : found;
+      }
+      if (opts?.rfq) {
+        const found = await findRfqPath(opts.rfq);
+        if (!found) { skipped.push(`${id} no sent request for quotation in /pur/rfqs`); continue; }
         path = found.startsWith('http') ? new URL(found).pathname : found;
       }
       if (name === 'sys') {

@@ -188,19 +188,35 @@ public static partial class WireframeLayout
         public bool Filled { get; set; }
     }
 
-    /// <summary>Renders the body of the wireframe page (inside &lt;body&gt;).</summary>
-    public static void Render(StringBuilder html, InterfaceDefinition definition, IReadOnlyList<InterfaceItem> items, WireframeData? data = null)
+    /// <summary>
+    /// Renders the body of the wireframe page (inside &lt;body&gt;). With a <paramref name="screen"/> layout the wireframe
+    /// follows the implemented screen (ADR-295); without one it uses the standard layout of the interface type (ADR-291).
+    /// <paramref name="planned"/> marks the SDS 4.2 variant of an interface that is not implemented yet.
+    /// </summary>
+    public static void Render(StringBuilder html, InterfaceDefinition definition, IReadOnlyList<InterfaceItem> items, WireframeData? data = null,
+        ScreenLayout? screen = null, bool planned = false)
     {
         ArgumentNullException.ThrowIfNull(html);
         ArgumentNullException.ThrowIfNull(definition);
         ArgumentNullException.ThrowIfNull(items);
         data ??= WireframeData.Empty;
         var controls = Parse(items);
+        if (screen is not null)
+        {
+            ScreenBody(html, definition, items, data, controls, screen);
+            return;
+        }
+
         var kind = KindOf(definition.Name, controls);
         var entity = EntityOf(definition.Name);
         var edit = kind == WireframeKind.Detail || Regex.IsMatch(definition.Name, @"\b(Edit|Maintenance|Revise|Account Map|Settings)\b");
         var canvas = new Canvas(html, data, entity, edit);
         Frame(html, definition, data, entity);
+        if (planned)
+        {
+            html.Append("<p class=\"planned\">Planned interface – design wireframe, not implemented in the current release (SDS 4.2.1.").Append(E(definition.Key)).Append(")</p>");
+        }
+
         html.Append("<p class=\"wire\">Wireframe · SRS 4.5.1.").Append(E(definition.Key)).Append(" · ").Append(KindText(kind))
             .Append(" layout; numbered markers refer to the SRS 4.4 items in the legend</p>");
         switch (kind)
@@ -221,6 +237,26 @@ public static partial class WireframeLayout
 
         Legend(canvas, items, kind);
         html.Append("</main></div></div>");
+    }
+
+    private static void ScreenBody(StringBuilder html, InterfaceDefinition definition, IReadOnlyList<InterfaceItem> items, WireframeData data,
+        IReadOnlyList<WireControl> controls, ScreenLayout screen)
+    {
+        var note = $"<p class=\"wire\">Wireframe · SRS 4.5.1.{E(definition.Key)} · numbered markers refer to the SRS 4.4 items in the legend; sample values are illustrative</p>";
+        var markers = WireframeScreen.Match(screen, controls, definition.Name);
+        if (screen.Frame)
+        {
+            Frame(html, definition, data, string.IsNullOrEmpty(screen.Active) ? EntityOf(definition.Name) : screen.Active);
+        }
+        else
+        {
+            html.Append("<main id=\"main\" class=\"solo\">"); // sign-in and password pages have no navigation frame
+        }
+
+        html.Append(note);
+        WireframeScreen.Draw(html, screen, markers);
+        Legend(new Canvas(html, data, string.Empty, editMode: false), items, WireframeKind.List, markers.Where(m => m.Block is null).Select(m => m.Number).ToHashSet());
+        html.Append(screen.Frame ? "</main></div></div>" : "</main>");
     }
 
     private static string KindText(WireframeKind kind) => kind switch
@@ -256,9 +292,10 @@ public static partial class WireframeLayout
 
     private static void Frame(StringBuilder html, InterfaceDefinition definition, WireframeData data, string entity)
     {
-        var active = GroupOf(definition.Module, data);
+        var home = entity == "Home";
+        var active = home ? string.Empty : GroupOf(definition.Module, data);
         html.Append("<div class=\"app\"><nav class=\"side\" aria-label=\"Navigation\"><div class=\"brand\"><span class=\"mark\">M</span>MyERP</div>")
-            .Append("<span class=\"nav\"><span class=\"ico\">⌂</span>Home</span>");
+            .Append(home ? "<span class=\"nav on\">" : "<span class=\"nav\">").Append("<span class=\"ico\">⌂</span>Home</span>");
         foreach (var (name, icon) in Groups)
         {
             var open = name == active;
@@ -273,7 +310,7 @@ public static partial class WireframeLayout
 
         html.Append("</nav><div class=\"main\"><header class=\"topbar\"><span class=\"ham\">☰</span><span class=\"crumb\">")
             .Append(E(ModuleCatalog.NameOf(definition.Module))).Append(" / ").Append(E(definition.Name))
-            .Append("</span><span class=\"tb dot\"></span><span class=\"tb sel\">TW01 Acme Trading Co.</span><span class=\"tb\">en</span><span class=\"tb dot\"></span>")
+            .Append("</span><span class=\"tb dot\"></span><span class=\"tb sel\">MY01 Acme Trading Sdn. Bhd.</span><span class=\"tb\">en</span><span class=\"tb dot\"></span>")
             .Append("<span class=\"tb\">admin</span><span class=\"tb\">Change password</span><span class=\"tb\">Personal settings</span></header><main id=\"main\" class=\"content\">");
     }
 
@@ -832,7 +869,7 @@ public static partial class WireframeLayout
     private static bool IsPrimary(string name) =>
         Regex.IsMatch(name, @"^(New|Create|Add|Save|Submit|Login|Log in|Sign in|Confirm|Search|Query|Run|Post|Approve|OK|Issue|Import)\b", RegexOptions.IgnoreCase);
 
-    private static void Legend(Canvas c, IReadOnlyList<InterfaceItem> items, WireframeKind kind)
+    private static void Legend(Canvas c, IReadOnlyList<InterfaceItem> items, WireframeKind kind, HashSet<int>? otherState = null)
     {
         var html = c.Html;
         html.Append("<section class=\"legend\" aria-label=\"Interface items\"><h2>Interface items (SRS 4.4)</h2>");
@@ -860,7 +897,9 @@ public static partial class WireframeLayout
         {
             var item = items[i];
             html.Append("<li class=\"item\" data-requirement-id=\"").Append(E(item.Id)).Append("\"><span class=\"badge\">").Append(i + 1).Append("</span><strong>")
-                .Append(E(item.Item)).Append("</strong> <small>").Append(E(item.Id)).Append("</small> — ").Append(E(EnglishOrPending(item.Purpose, item.Id))).Append("</li>");
+                .Append(E(item.Item)).Append("</strong> <small>").Append(E(item.Id)).Append("</small> — ").Append(E(EnglishOrPending(item.Purpose, item.Id)));
+            if (otherState?.Contains(i + 1) == true) html.Append(" <em>(").Append(WireframeScreen.OtherState).Append(")</em>");
+            html.Append("</li>");
         }
 
         html.Append("</ol></section>");
@@ -877,45 +916,48 @@ public static partial class WireframeLayout
             ? $"English purpose is pending for {id}."
             : value;
 
+    /// <summary>Greyscale only: a prototype must not be mistaken for the real screens of SDS 4.2 (ADR-295).</summary>
     public const string Css =
-        "*{box-sizing:border-box}body{margin:0;background:#f5f7fa;color:#1f2937;font:14px/1.45 'Segoe UI',Arial,sans-serif}" +
-        ".app{min-height:100vh;display:flex}.side{width:220px;flex:none;background:#fff;border-right:1px solid #e5e9ef;padding:12px 12px 24px;display:flex;flex-direction:column;gap:2px}" +
-        ".brand{display:flex;align-items:center;gap:10px;font-size:18px;font-weight:600;padding:4px 4px 14px}.mark{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:6px;background:#2f6fb2;color:#fff;font-weight:700}" +
-        ".nav{display:flex;align-items:center;gap:10px;padding:10px 10px;border-radius:4px;color:#1f2937}.nav.open{color:#2f6fb2}.ico{width:16px;color:#6b7686;text-align:center}.chev{margin-left:auto;color:#6b7686;font-size:11px}" +
-        ".sub{display:block;padding:9px 10px 9px 36px;border-radius:4px;color:#374151}.sub.on{background:#e6f0fb;color:#2f6fb2;border-right:3px solid #2f6fb2}" +
-        ".main{flex:1;min-width:0;display:flex;flex-direction:column}.topbar{display:flex;align-items:center;gap:18px;height:56px;padding:0 20px;background:#fff;border-bottom:1px solid #e5e9ef;color:#374151}" +
-        ".ham{font-size:16px;color:#4b5563}.crumb{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#6b7686;font-size:13px}.tb{flex:none;white-space:nowrap;font-size:13px}.tb.sel{border:1px solid #d5dce5;border-radius:4px;padding:5px 26px 5px 10px;position:relative}.tb.sel::after{content:'';position:absolute;right:10px;top:12px;border:4px solid transparent;border-top-color:#6b7686}.tb.dot{width:16px;height:16px;border:2px solid #6b7686;border-radius:50%}" +
-        ".content{flex:1;padding:18px 24px 32px;min-width:0}.wire{margin:0 0 10px;color:#8a94a3;font-size:12px;letter-spacing:.02em}" +
+        ".planned{margin:0 0 10px;padding:8px 12px;border:2px dashed #444444;background:#e2e2e2;font-weight:600}" +
+        "*{box-sizing:border-box}body{margin:0;background:#f7f7f7;color:#282828;font:14px/1.45 'Segoe UI',Arial,sans-serif}" +
+        ".app{min-height:100vh;display:flex}.side{width:220px;flex:none;background:#ffffff;border-right:1px solid #e8e8e8;padding:12px 12px 24px;display:flex;flex-direction:column;gap:2px}" +
+        ".brand{display:flex;align-items:center;gap:10px;font-size:18px;font-weight:600;padding:4px 4px 14px}.mark{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:6px;background:#636363;color:#ffffff;font-weight:700}" +
+        ".nav{display:flex;align-items:center;gap:10px;padding:10px 10px;border-radius:4px;color:#282828}.nav.open{color:#636363}.ico{width:16px;color:#747474;text-align:center}.chev{margin-left:auto;color:#747474;font-size:11px}" +
+        ".nav.on{background:#ededed;font-weight:600}" +
+        ".sub{display:block;padding:9px 10px 9px 36px;border-radius:4px;color:#404040}.sub.on{background:#eeeeee;color:#636363;border-right:3px solid #636363}" +
+        ".main{flex:1;min-width:0;display:flex;flex-direction:column}.topbar{display:flex;align-items:center;gap:18px;height:56px;padding:0 20px;background:#ffffff;border-bottom:1px solid #e8e8e8;color:#404040}" +
+        ".ham{font-size:16px;color:#545454}.crumb{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#747474;font-size:13px}.tb{flex:none;white-space:nowrap;font-size:13px}.tb.sel{border:1px solid #dbdbdb;border-radius:4px;padding:5px 26px 5px 10px;position:relative}.tb.sel::after{content:'';position:absolute;right:10px;top:12px;border:4px solid transparent;border-top-color:#747474}.tb.dot{width:16px;height:16px;border:2px solid #747474;border-radius:50%}" +
+        ".content{flex:1;padding:18px 24px 32px;min-width:0}.wire{margin:0 0 10px;color:#939393;font-size:12px;letter-spacing:.02em}" +
         ".title-row{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:14px}h1{font-size:20px;font-weight:600;margin:0}h2{font-size:15px;font-weight:600;margin:0 0 12px}" +
         ".toolbar,.foot,.links{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.foot{justify-content:flex-end;margin-top:14px}.links{margin:10px 0}" +
-        ".btn{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 15px;border:1px solid #d0d7e1;border-radius:4px;background:#fff;color:#1f2937;white-space:nowrap}" +
-        ".btn.primary{background:#2f6fb2;border-color:#2f6fb2;color:#fff}.btn.small{height:26px;padding:0 10px;font-size:12.5px}.link{color:#2f6fb2;margin-right:12px;white-space:nowrap}" +
+        ".btn{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 15px;border:1px solid #d6d6d6;border-radius:4px;background:#ffffff;color:#282828;white-space:nowrap}" +
+        ".btn.primary{background:#636363;border-color:#636363;color:#ffffff}.btn.small{height:26px;padding:0 10px;font-size:12.5px}.link{color:#636363;margin-right:12px;white-space:nowrap}" +
         ".filters{display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px;margin-bottom:14px}.filters.flat{margin-bottom:12px}" +
-        ".filters .field{width:210px}.filters .field.narrow{width:150px}.card{background:#fff;border:1px solid #e5e9ef;border-radius:6px;padding:16px 18px;margin-bottom:14px;position:relative}" +
+        ".filters .field{width:210px}.filters .field.narrow{width:150px}.card{background:#ffffff;border:1px solid #e8e8e8;border-radius:6px;padding:16px 18px;margin-bottom:14px;position:relative}" +
         ".form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 28px}.field{display:flex;flex-direction:column;gap:5px;position:relative}.field.wide{grid-column:1/-1}" +
-        ".lbl{display:flex;align-items:center;color:#374151;font-size:13px}.inline{display:inline-block;margin-left:8px}.field:has(.box),.field:has(.switch){flex-direction:row;align-items:center;padding-top:22px}" +
-        ".ctl{display:flex;align-items:center;justify-content:space-between;gap:8px;height:32px;padding:0 10px;border:1px solid #d0d7e1;border-radius:4px;background:#fff;overflow:hidden;white-space:nowrap}" +
-        ".ctl.area{height:64px;align-items:flex-start;padding-top:6px}.ph{color:#a0a9b6}.caret,.more{color:#6b7686}.cal{flex:none;width:14px;height:14px;border:2px solid #9aa5b4;border-radius:2px}" +
-        ".box{width:16px;height:16px;border:1px solid #8b97a7;border-radius:3px;background:#fff}.box.on{background:#2f6fb2;border-color:#2f6fb2}.switch{width:34px;height:18px;border-radius:9px;background:#b8c3d1}.switch.on{background:#2f6fb2}" +
+        ".lbl{display:flex;align-items:center;color:#404040;font-size:13px}.inline{display:inline-block;margin-left:8px}.field:has(.box),.field:has(.switch){flex-direction:row;align-items:center;padding-top:22px}" +
+        ".ctl{display:flex;align-items:center;justify-content:space-between;gap:8px;height:32px;padding:0 10px;border:1px solid #d6d6d6;border-radius:4px;background:#ffffff;overflow:hidden;white-space:nowrap}" +
+        ".ctl.area{height:64px;align-items:flex-start;padding-top:6px}.ph{color:#a8a8a8}.caret,.more{color:#747474}.cal{flex:none;width:14px;height:14px;border:2px solid #a3a3a3;border-radius:2px}" +
+        ".box{width:16px;height:16px;border:1px solid #959595;border-radius:3px;background:#ffffff}.box.on{background:#636363;border-color:#636363}.switch{width:34px;height:18px;border-radius:9px;background:#c1c1c1}.switch.on{background:#636363}" +
         ".table-head{display:flex;align-items:center;justify-content:space-between}.table-head h2{margin-bottom:10px}" +
-        "table{width:100%;border-collapse:collapse}th{background:#fafbfc;text-align:left;font-weight:600;font-size:13px;color:#374151}th,td{padding:11px 12px;border-bottom:1px solid #edf0f4;vertical-align:middle}" +
-        "td{font-size:13px}.num{text-align:right}.acts{white-space:nowrap}.cell{display:block;border:1px solid #d0d7e1;border-radius:4px;padding:4px 8px;background:#fff}td.num .cell{text-align:right}" +
-        ".pick{width:34px}.radio{display:inline-block;width:14px;height:14px;border:1px solid #8b97a7;border-radius:50%}.radio.on{border:4px solid #2f6fb2}tr.picked td{background:#f0f6fd}" +
-        ".pager{display:flex;align-items:center;gap:6px;margin-top:12px}.size{margin-left:8px;border:1px solid #d5dce5;border-radius:4px;padding:3px 10px;font-size:12.5px}.total{margin-left:auto;color:#6b7686;font-size:12.5px}" +
-        ".pg{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border:1px solid #d5dce5;border-radius:4px}.pg.on{border-color:#2f6fb2;color:#2f6fb2}" +
-        ".bar{display:inline-block;height:9px;border-radius:5px;background:#d9dfe7}.w40{width:40%}.w60{width:60%}.w80{width:80%}" +
-        ".alert{display:flex;align-items:center;gap:8px;background:#fff7e6;border:1px solid #f0c36d;border-radius:6px;padding:9px 12px;margin-bottom:12px;position:relative}" +
-        ".icon{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:50%;background:#e6a23c;color:#fff;font-weight:700;font-size:12px;flex:none}" +
-        "dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 28px;margin:0}dl div{display:grid;grid-template-columns:160px 1fr;gap:8px}dt{color:#6b7686;display:flex;align-items:center}dd{margin:0}" +
-        ".image{height:150px;border-radius:4px;background:repeating-linear-gradient(45deg,#eef1f5,#eef1f5 10px,#e2e7ee 10px,#e2e7ee 20px)}.tag{display:inline-block;padding:1px 9px;border-radius:10px;background:#e6f0fb;color:#2f5d8c;font-size:12.5px;font-weight:400;vertical-align:middle}" +
-        ".gallery{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}.thumb{display:flex;flex-direction:column;gap:6px}.thumb .image{height:120px}.cap{color:#6b7686;font-size:12.5px}" +
-        ".notes{margin:6px 0 0;color:#4b5563}.notes p{margin:4px 0;padding:6px 10px;border-left:3px solid #c3ccd8;background:#fff;position:relative}" +
+        "table{width:100%;border-collapse:collapse}th{background:#fbfbfb;text-align:left;font-weight:600;font-size:13px;color:#404040}th,td{padding:11px 12px;border-bottom:1px solid #f0f0f0;vertical-align:middle}" +
+        "td{font-size:13px}.num{text-align:right}.acts{white-space:nowrap}.cell{display:block;border:1px solid #d6d6d6;border-radius:4px;padding:4px 8px;background:#ffffff}td.num .cell{text-align:right}" +
+        ".pick{width:34px}.radio{display:inline-block;width:14px;height:14px;border:1px solid #959595;border-radius:50%}.radio.on{border:4px solid #636363}tr.picked td{background:#f5f5f5}" +
+        ".pager{display:flex;align-items:center;gap:6px;margin-top:12px}.size{margin-left:8px;border:1px solid #dbdbdb;border-radius:4px;padding:3px 10px;font-size:12.5px}.total{margin-left:auto;color:#747474;font-size:12.5px}" +
+        ".pg{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border:1px solid #dbdbdb;border-radius:4px}.pg.on{border-color:#636363;color:#636363}" +
+        ".bar{display:inline-block;height:9px;border-radius:5px;background:#dedede}.w40{width:40%}.w60{width:60%}.w80{width:80%}" +
+        ".alert{display:flex;align-items:center;gap:8px;background:#f8f8f8;border:1px solid #c7c7c7;border-radius:6px;padding:9px 12px;margin-bottom:12px;position:relative}" +
+        ".icon{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:50%;background:#ababab;color:#ffffff;font-weight:700;font-size:12px;flex:none}" +
+        "dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 28px;margin:0}dl div{display:grid;grid-template-columns:160px 1fr;gap:8px}dt{color:#747474;display:flex;align-items:center}dd{margin:0}" +
+        ".image{height:150px;border-radius:4px;background:repeating-linear-gradient(45deg,#f1f1f1,#f1f1f1 10px,#e6e6e6 10px,#e6e6e6 20px)}.tag{display:inline-block;padding:1px 9px;border-radius:10px;background:#eeeeee;color:#545454;font-size:12.5px;font-weight:400;vertical-align:middle}" +
+        ".gallery{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}.thumb{display:flex;flex-direction:column;gap:6px}.thumb .image{height:120px}.cap{color:#747474;font-size:12.5px}" +
+        ".notes{margin:6px 0 0;color:#545454}.notes p{margin:4px 0;padding:6px 10px;border-left:3px solid #cbcbcb;background:#ffffff;position:relative}" +
         ".page-under{display:flex;flex-direction:column;gap:12px;padding:10px 0 18px}.page-under .bar{height:12px}" +
-        ".backdrop{background:rgba(31,41,55,.35);padding:28px;border-radius:6px}.modal{max-width:900px;margin:0 auto;background:#fff;border-radius:8px;padding:0 20px 16px;box-shadow:0 8px 24px rgba(0,0,0,.2)}" +
-        ".modal-head{display:flex;align-items:center;justify-content:space-between;padding:14px 0;margin-bottom:12px;border-bottom:1px solid #e5e9ef}.modal-head.small{padding:0 0 8px}.close{color:#6b7686;font-size:20px}" +
+        ".backdrop{background:rgba(0,0,0,.35);padding:28px;border-radius:6px}.modal{max-width:900px;margin:0 auto;background:#ffffff;border-radius:8px;padding:0 20px 16px;box-shadow:0 8px 24px rgba(0,0,0,.2)}" +
+        ".modal-head{display:flex;align-items:center;justify-content:space-between;padding:14px 0;margin-bottom:12px;border-bottom:1px solid #e8e8e8}.modal-head.small{padding:0 0 8px}.close{color:#747474;font-size:20px}" +
         ".message{display:flex;align-items:center;gap:10px;font-size:15px;margin:8px 0 16px}" +
         ".dialog{max-width:760px;box-shadow:0 6px 18px rgba(0,0,0,.12)}.dialog .ctl{width:260px}" +
-        ".badge{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;padding:0 4px;border-radius:9px;background:#d9480f;color:#fff;font-size:11px;font-weight:700;line-height:1;margin-right:6px;flex:none}" +
-        ".card>.badge{position:absolute;top:-8px;left:-8px}.legend{margin-top:22px;padding-top:12px;border-top:1px dashed #b8c3d1;color:#374151;font-size:12.5px}.std{color:#526176;margin:0 0 8px}" +
-        ".legend ol{list-style:none;margin:0;padding:0;columns:2;column-gap:28px}.legend li{break-inside:avoid;margin:0 0 6px}.legend small{color:#6b7686}.empty{color:#526176}";
+        ".badge{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;padding:0 4px;border-radius:9px;background:#111111;color:#ffffff;font-size:11px;font-weight:700;line-height:1;margin-right:6px;flex:none}" +
+        ".card>.badge{position:absolute;top:-8px;left:-8px}.legend{margin-top:22px;padding-top:12px;border-top:1px dashed #c1c1c1;color:#404040;font-size:12.5px}.std{color:#5f5f5f;margin:0 0 8px}" +
+        ".legend ol{list-style:none;margin:0;padding:0;columns:2;column-gap:28px}.legend li{break-inside:avoid;margin:0 0 6px}.legend small{color:#747474}.empty{color:#5f5f5f}";
 }

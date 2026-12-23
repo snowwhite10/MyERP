@@ -61,6 +61,7 @@ export function formatKpiValue(
   styles: `
     :host {
       display: block;
+      container-type: inline-size;
     }
     .erp-kpi-card {
       border-radius: var(--erp-radius-card);
@@ -71,7 +72,9 @@ export function formatKpiValue(
     }
     .erp-kpi-card__value {
       margin: var(--erp-space-1) 0;
-      font-size: 28px;
+      /* 窄卡片按卡片寬度縮小，避免長金額（例如 MYR 2,450,000.00）撐出卡片 */
+      font-size: clamp(16px, 9cqi, 28px);
+      overflow-wrap: anywhere;
       font-weight: 600;
       color: var(--erp-color-text);
       font-variant-numeric: tabular-nums;

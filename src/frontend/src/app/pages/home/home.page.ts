@@ -34,7 +34,7 @@ const PREVIOUS = [760000, 810000, 870000, 905000, 1010000, 1120000];
         <erp-kpi-card
           data-testid="home-kpi-revenue"
           titleKey="layout.home.kpiRevenue"
-          currency="TWD"
+          currency="MYR"
           [value]="1330000"
           [previous]="1290000"
           [trend]="current"
@@ -47,7 +47,7 @@ const PREVIOUS = [760000, 810000, 870000, 905000, 1010000, 1120000];
         <erp-kpi-card
           data-testid="home-kpi-receivable"
           titleKey="layout.home.kpiReceivable"
-          currency="TWD"
+          currency="MYR"
           [value]="2450000"
           [previous]="null"
         />

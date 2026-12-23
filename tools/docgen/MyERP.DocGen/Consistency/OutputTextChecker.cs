@@ -19,6 +19,10 @@ public static partial class OutputTextChecker
     public const string CjkCode = "OUTPUT_CJK";
     public const string ForbiddenNameCode = "OUTPUT_FORBIDDEN_NAME";
     public const string PendingScreenshotCode = "OUTPUT_PENDING_SCREENSHOT";
+    public const string ImageMissingCode = "OUTPUT_UI_IMAGE_MISSING";
+
+    /// <summary>Heading level of one interface inside the screenshot chapter (for example 4.2.1.8.2 Client Create Interface).</summary>
+    private const int InterfaceHeadingLevel = 5;
     private const int MaxPositions = 5;
     private const int SnippetLength = 40;
 
@@ -43,7 +47,8 @@ public static partial class OutputTextChecker
 
     /// <param name="fileName">報告中顯示的檔名。</param>
     /// <param name="docx">DOCX 內容。</param>
-    /// <param name="screenshotSection">截圖章節編號（SRS 為 4.5、SDS 為 4.2）；該章及其子章的 [Pending] 段落即 Error。</param>
+    /// <param name="screenshotSection">截圖章節編號（SRS 為 4.5、SDS 為 4.2）；該章及其子章的 [Pending] 段落即 Error；
+    /// 該章內每個介面標題（第 5 級）之後到下一個標題之前沒有內嵌圖片也是 Error（OUTPUT_UI_IMAGE_MISSING，WU-DOC-P1-SDS-ALL-SHOTS）。</param>
     public static IReadOnlyList<SourceIssue> CheckWord(string fileName, Stream docx, string? screenshotSection = null)
     {
         ArgumentNullException.ThrowIfNull(fileName);
@@ -64,27 +69,53 @@ public static partial class OutputTextChecker
             var section = "(cover)";
             var sectionNumber = "";
             var index = 0;
+            // Interface heading inside the screenshot chapter that has not yet been followed by an embedded image.
+            (string Section, string Position)? imageless = null;
+            void CloseInterface()
+            {
+                if (imageless is { } open)
+                {
+                    hits.Add(ImageMissingCode, open.Section, open.Position, Snippet(open.Section, 0), "interface heading(s) without an embedded image");
+                }
+
+                imageless = null;
+            }
+
             foreach (var paragraph in body.Descendants<W.Paragraph>())
             {
                 index++;
                 var text = paragraph.InnerText;
                 var style = paragraph.ParagraphProperties?.ParagraphStyleId?.Val?.Value;
+                var position = index.ToString(CultureInfo.InvariantCulture);
                 if (style is not null && headingStyles.Contains(style) && text.Length > 0)
                 {
+                    CloseInterface();
                     section = text;
                     var number = HeadingNumberPattern().Match(text);
                     sectionNumber = number.Success ? number.Groups[1].Value : "";
+                    if (screenshotSection is not null
+                        && style == ReferenceStyles.HeadingStyleId(InterfaceHeadingLevel)
+                        && sectionNumber.StartsWith(screenshotSection + ".", StringComparison.Ordinal))
+                    {
+                        imageless = (section, position);
+                    }
+                }
+                else if (imageless is not null && paragraph.Descendants<W.Drawing>().Any())
+                {
+                    imageless = null;
                 }
 
-                var position = index.ToString(CultureInfo.InvariantCulture);
                 hits.Inspect(section, position, text);
                 if (screenshotSection is not null
                     && text.StartsWith("[Pending]", StringComparison.Ordinal)
                     && (sectionNumber == screenshotSection || sectionNumber.StartsWith(screenshotSection + ".", StringComparison.Ordinal)))
                 {
                     hits.Add(PendingScreenshotCode, section, position, Snippet(text, 0), "placeholder(s) instead of an embedded screenshot");
+                    imageless = null; // already reported for this interface
                 }
             }
+
+            CloseInterface();
         }
 
         if (main is not null)

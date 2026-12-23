@@ -1,0 +1,23 @@
+{"frame":true,"width":1060,"active":"Approvals","items":[
+{"k":"box","x":-220,"y":-56,"w":1280,"h":800},
+{"k":"text","x":24,"y":26,"w":91,"h":27,"t":"Approvals","s":20},
+{"k":"button","x":866,"y":24,"w":86,"h":32,"t":"My tasks","s":14,"n":"sys approval view tasks","p":1},
+{"k":"button","x":960,"y":24,"w":76,"h":32,"t":"History","s":14,"n":"sys approval view history"},
+{"k":"input","x":24,"y":72,"w":240,"h":32,"n":"Document type | sys approval document type","ph":"Document type"},
+{"k":"input","x":272,"y":72,"w":240,"h":32,"n":"Search document number or summary | sys approval search","ph":"Search document number or summary"},
+{"k":"button","x":520,"y":72,"w":73,"h":32,"t":"Search","s":14,"n":"sys approval search button"},
+{"k":"box","x":24,"y":120,"w":1012,"h":94},
+{"k":"table","x":24,"y":120,"w":1012,"h":94,"n":"sys approval task table"},
+{"k":"head","x":24,"y":120,"w":1012,"h":47},
+{"k":"text","x":32,"y":133,"w":66,"h":19,"t":"Document","s":14},
+{"k":"text","x":184,"y":133,"w":61,"h":19,"t":"Summary","s":14},
+{"k":"text","x":382,"y":133,"w":52,"h":19,"t":"Amount","s":14,"a":"r"},
+{"k":"text","x":450,"y":133,"w":86,"h":19,"t":"Submitted by","s":14},
+{"k":"text","x":637,"y":133,"w":82,"h":19,"t":"Submitted at","s":14},
+{"k":"icon","x":819,"y":134,"w":11,"h":11,"n":"caret-up"},
+{"k":"icon","x":819,"y":141,"w":11,"h":11,"n":"caret-down"},
+{"k":"text","x":846,"y":133,"w":28,"h":19,"t":"Step","s":14},
+{"k":"text","x":927,"y":133,"w":47,"h":19,"t":"Actions","s":14},
+{"k":"rule","x":24,"y":213,"w":1012,"h":1},
+{"k":"text","x":429,"y":180,"w":202,"h":19,"t":"No approvals are waiting for you","s":14}
+]}

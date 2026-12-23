@@ -58,8 +58,8 @@ internal static class Program
             var context = new GenerationContext(layout, requirements, schema, clock.Today);
             Directory.CreateDirectory(layout.OutputDirectory);
             var prototypeDirectory = Path.Combine(layout.OutputDirectory, "prototypes");
-            var prototypePages = PrototypePages.Generate(requirements, prototypeDirectory,
-                definition => layout.ActualScreenshot(definition.Key) is not null, schema);
+            var prototypePages = PrototypePages.Generate(requirements, prototypeDirectory, schema,
+                key => layout.ScreenLayoutFile(key) is { } file ? ScreenLayout.Load(file) : null, layout.PlannedInterfaces());
             PrototypeScreenshots.Render(layout, prototypeDirectory, prototypePages.Count);
 
             var srsPath = Path.Combine(layout.OutputDirectory, SrsGenerator.FileName);
@@ -97,6 +97,12 @@ internal static class Program
             {
                 issues.AddRange(OutputTextChecker.CheckWorkbook(RequirementsWorkbook.FileName, stream));
             }
+            using (var srsStream = File.OpenRead(srsPath))
+            using (var sdsStream = File.OpenRead(sdsPath))
+            {
+                issues.AddRange(InterfaceImageChecker.CheckDistinct(srsStream, sdsStream));
+            }
+
             var reportPath = Path.Combine(layout.OutputDirectory, ConsistencyReport.FileName);
             File.WriteAllText(reportPath, ConsistencyReport.Render(requirements, issues, clock.Today, schema.Source), new UTF8Encoding(false));
             Console.WriteLine($"Generated SRS, SDS, workbook, HTML prototypes, PNG screenshots and consistency report in {layout.Relative(layout.OutputDirectory)}; errors: {issues.Count(i => i.Severity == IssueSeverity.Error)}, warnings: {issues.Count(i => i.Severity == IssueSeverity.Warning)}.");

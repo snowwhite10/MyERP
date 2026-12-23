@@ -10,7 +10,8 @@ public sealed record MarkdownHeading(int Line, int Level, string Text) : Markdow
 
 public sealed record MarkdownParagraph(int Line, string Text) : MarkdownBlock(Line);
 
-public sealed record MarkdownList(int Line, bool Ordered, IReadOnlyList<string> Items) : MarkdownBlock(Line);
+/// <summary>清單。<see cref="Start"/> 為編號清單第一項在來源的號碼（CommonMark：之後各項連續遞增）。</summary>
+public sealed record MarkdownList(int Line, bool Ordered, IReadOnlyList<string> Items, int Start = 1) : MarkdownBlock(Line);
 
 public sealed record MarkdownCode(int Line, string Language, string Text) : MarkdownBlock(Line);
 
@@ -140,6 +141,7 @@ public sealed partial class MarkdownDocument
             {
                 FlushParagraph();
                 var isOrdered = ordered.Success;
+                var start = isOrdered ? ParseStart(trimmed) : 1;
                 var items = new List<string>();
                 while (i < lines.Length)
                 {
@@ -147,14 +149,28 @@ public sealed partial class MarkdownDocument
                     var match = isOrdered ? OrderedPattern().Match(current) : BulletPattern().Match(current);
                     if (!match.Success)
                     {
-                        break;
+                        // 以空行分隔的同類項目仍屬同一清單（loose list）；否則每項各成一個清單，編號都由 1 起。
+                        var next = i;
+                        while (next < lines.Length && lines[next].Trim().Length == 0)
+                        {
+                            next++;
+                        }
+
+                        if (next == i || next >= lines.Length
+                            || !(isOrdered ? OrderedPattern() : BulletPattern()).IsMatch(lines[next].Trim()))
+                        {
+                            break;
+                        }
+
+                        i = next;
+                        continue;
                     }
 
                     items.Add(match.Groups[1].Value.Trim());
                     i++;
                 }
 
-                blocks.Add(new MarkdownList(lineNo, isOrdered, items));
+                blocks.Add(new MarkdownList(lineNo, isOrdered, items, start));
                 continue;
             }
 
@@ -169,6 +185,15 @@ public sealed partial class MarkdownDocument
 
         FlushParagraph();
         return new MarkdownDocument(path, blocks);
+    }
+
+    /// <summary>編號清單首項的號碼，例如 <c>3. x</c> → 3。</summary>
+    private static int ParseStart(string line)
+    {
+        var end = line.IndexOfAny(['.', ')']);
+        return int.TryParse(line.AsSpan(0, end), System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var value)
+            ? value
+            : 1;
     }
 
     /// <summary>拆開表格列；支援 <c>\|</c> 跳脫。</summary>

@@ -1,0 +1,21 @@
+{"frame":true,"width":1060,"active":"Lot and serial trace","items":[
+{"k":"box","x":-220,"y":-56,"w":1280,"h":800},
+{"k":"text","x":24,"y":26,"w":172,"h":27,"t":"Lot and serial trace","s":20},
+{"k":"button","x":24,"y":71,"w":57,"h":32,"t":"Lots","s":14,"n":"inv tracking lots","p":1},
+{"k":"button","x":89,"y":71,"w":71,"h":32,"t":"Serials","s":14,"n":"inv tracking serials"},
+{"k":"select","x":24,"y":120,"w":276,"h":35,"t":"All items","n":"Item"},
+{"k":"input","x":308,"y":119,"w":173,"h":36,"n":"Search number","ph":"Search number"},
+{"k":"check","x":489,"y":129,"w":13,"h":13,"n":"In stock only"},
+{"k":"text","x":502,"y":127,"w":82,"h":19,"t":"In stock only","s":14},
+{"k":"button","x":592,"y":121,"w":73,"h":32,"t":"Search","s":14,"n":"inv tracking search"},
+{"k":"box","x":24,"y":171,"w":1012,"h":110},
+{"k":"table","x":24,"y":171,"w":1012,"h":110,"n":"inv tracking table"},
+{"k":"head","x":24,"y":171,"w":1012,"h":55},
+{"k":"text","x":40,"y":188,"w":29,"h":19,"t":"Item","s":14},
+{"k":"text","x":149,"y":188,"w":74,"h":19,"t":"Lot number","s":14},
+{"k":"text","x":339,"y":188,"w":118,"h":19,"t":"On hand / In stock","s":14},
+{"k":"text","x":607,"y":188,"w":113,"h":19,"t":"Manufacture date","s":14},
+{"k":"text","x":867,"y":188,"w":71,"h":19,"t":"Expiry date","s":14},
+{"k":"rule","x":24,"y":280,"w":1012,"h":1},
+{"k":"text","x":496,"y":243,"w":68,"h":19,"t":"No records","s":14}
+]}

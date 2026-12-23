@@ -1,0 +1,18 @@
+{"frame":true,"width":1060,"active":"Purchase invoices","items":[
+{"k":"box","x":-220,"y":-56,"w":1280,"h":800},
+{"k":"text","x":24,"y":26,"w":198,"h":27,"t":"New purchase invoice","s":20},
+{"k":"link","x":878,"y":29,"w":158,"h":22,"t":"Back to purchase invoices","s":14,"n":"pur iv form back"},
+{"k":"text","x":24,"y":72,"w":920,"h":16,"t":"Saving keeps a draft only: no receipt quantity is reserved and nothing reaches payables. Matching checks the invoiceable quantity and compares prices and tax with the order.","s":12},
+{"k":"text","x":24,"y":107,"w":97,"h":19,"t":"Purchase order","s":14},
+{"k":"text","x":121,"y":107,"w":6,"h":19,"t":"*","s":14},
+{"k":"button","x":24,"y":132,"w":244,"h":32,"t":"Choose purchase order","s":14,"n":"Choose purchase order | pur iv form order"},
+{"k":"text","x":280,"y":107,"w":154,"h":19,"t":"Supplier invoice number","s":14},
+{"k":"text","x":434,"y":107,"w":6,"h":19,"t":"*","s":14},
+{"k":"input","x":280,"y":132,"w":244,"h":32,"n":"Supplier invoice number * | pur iv form number | ivNumber"},
+{"k":"text","x":280,"y":169,"w":212,"h":35,"t":"Up to 80 characters; unique per supplier (ignoring case and full-/half-width).","s":12},
+{"k":"text","x":536,"y":107,"w":79,"h":19,"t":"Invoice date","s":14},
+{"k":"text","x":615,"y":107,"w":6,"h":19,"t":"*","s":14},
+{"k":"date","x":536,"y":132,"w":244,"h":32,"n":"Invoice date * | pur iv form date | ivBusinessDate","ph":"yyyy/mm/dd"},
+{"k":"text","x":24,"y":223,"w":475,"h":16,"t":"Choose an approved purchase order with invoiceable receipts first to load its receipt lines.","s":12},
+{"k":"button","x":24,"y":257,"w":94,"h":32,"t":"Save draft","s":14,"n":"pur iv form save","d":1}
+]}

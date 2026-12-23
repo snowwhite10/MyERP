@@ -108,9 +108,8 @@ public static class SrsGenerator
         writer.Heading(3, "4.5.1 User Portal");
         InterfaceSections.Write(writer, requirements, "4.5.1", definition =>
         {
-            // ADR-289: a captured real light-theme screen is the prototype; otherwise the generated wireframe.
-            var file = context.Layout.ActualScreenshot(definition.Key)
-                ?? Path.Combine(context.Layout.OutputDirectory, "prototypes", $"4.5.1.{definition.Key}.png");
+            // ADR-295: always the generated wireframe; real screenshots belong to SDS 4.2.
+            var file = context.Layout.WireframeScreenshot(definition.Key);
             if (!File.Exists(file)) throw new FileNotFoundException($"Prototype screenshot is missing: {file}", file);
             writer.Image(File.ReadAllBytes(file));
             writer.Caption($"Figure 4.5.1.{definition.Key} {definition.Name}");

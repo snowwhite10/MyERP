@@ -81,7 +81,8 @@ public sealed class GlDemoSeeder(IServiceScopeFactory scopes, ISeedCompanyDirect
             var key = (today.Year * 100L + month) * 10;
             list.Add((key + 1, date, "1131", "4101", twd ? 100000m + month * 12345m : 25000.50m + month * 1234.25m));
             list.Add((key + 2, date, "6102", "1102", twd ? 45000m : 18000.75m));
-            if (!twd && month == today.Month)
+            // 長數字顯示用的精度傳票只放在 HKD 公司；英文示範的 MYR 公司（ADR-294）不放，避免文件截圖出現極大金額。
+            if (string.Equals(company.BaseCurrency, "HKD", StringComparison.Ordinal) && month == today.Month)
                 list.Add((key + 9, date, "1102", "3101", PrecisionAmount));
         }
         return list;
