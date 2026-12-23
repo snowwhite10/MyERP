@@ -5,8 +5,8 @@
     "phase":  "P1",
     "currentModule":  "DOC",
     "currentWorkUnit":  "",
-    "lastCompletedWorkUnit":  "WU-PUR-RECEIPT-NULL-HINT-P3",
-    "nextAction":  "第一期衝刺：按 backlog 收窄表次序，1～19 已全部完成並合併 main。先查收窄表有沒有人手新增的次序 20 以後項目，有就由上而下做。沒有就做 WU-P0-E2E-FLAKE-INVSEL（P3，拆分既有測試，不是新增）：tests/e2e/specs/inventory-transfer-opening-selection.spec.ts 第 43 行 INV-SEL-B3 一案需 26～29 秒，按頁面（transfer／opening）與狀態（空／500／逾時）拆為獨立案例，全部斷言與截圖保留、不放寬 30 秒時限；以 --repeat-each=3 驗證每案時長。合併 main 前仍要全量驗證。需新增測試的項目（WU-FI-010b3、WU-UX-P2-SHOT-P3、各 -T 項）屬 2027-01；13 項 deferredVerifications 不單獨挑驗；CR-012、CR-013 待人手決定。注意：BI_SD_PERF_019／022 要在機器空閒時以 --max-threads 1 單獨跑；其餘整合測試可用 --max-threads 3 與模擬 E2E 並行（約 30 分鐘，CPU 會滿載），真實 API E2E 等模擬 E2E 完成後才跑；E2E 會重寫 tests/qa 與 docs/02-modules/SYS/screenshots 的截圖，提交前還原。",
+    "lastCompletedWorkUnit":  "WU-P0-E2E-FLAKE-INVSEL",
+    "nextAction":  "第一期衝刺：按 backlog 收窄表次序，1～19 已全部完成並合併 main。先查收窄表有沒有人手新增的次序 20 以後項目，有就由上而下做。沒有就做 WU-P0-E2E-NEAR-LIMIT（P3，拆分既有測試，不是新增）：先在空閒時以 --repeat-each=3 量度 FI-OC-UI-104（finance-other-collection-editor）、SD-PRICE-QA-002（sales-pricing-qa）、PUR-INV-EXPORT-UI-E04（purchasing-invoice-export）、INV-ISS-004 edits a rejected issue（other-issue）、FI-OP-UI-107（finance-other-payment-editor）五案時長；空閒時仍超過約 15 秒的按狀態拆為獨立案例，全部斷言與截圖保留、不放寬 30 秒時限，其餘只記錄量度結果。做法參考 inventory-transfer-opening-selection.spec.ts。合併 main 前仍要全量驗證。需新增測試的項目（WU-FI-010b3、WU-UX-P2-SHOT-P3、各 -T 項）屬 2027-01；13 項 deferredVerifications 不單獨挑驗；CR-012、CR-013 待人手決定。注意：BI_SD_PERF_019／022 要在機器空閒時以 --max-threads 1 單獨跑；其餘整合測試可用 --max-threads 3 與模擬 E2E 並行（約 30 分鐘，CPU 會滿載；滿載時 PUR_POST_001 曾回 503，失敗案例先於空閒時單獨重跑），真實 API E2E 等模擬 E2E 完成後才跑；E2E 會重寫 tests/qa 與 docs/02-modules/SYS/screenshots 的截圖，提交前還原。",
     "modules":  {
                     "SYS":  "DONE",
                     "MD":  "DONE",
@@ -313,5 +313,5 @@
                      "consecutiveRoundsWithoutIdea":  0
                  },
     "lastSuccessfulPush":  "2026-12-23T23:50:52+08:00",
-    "updatedAt":  "2026-12-23T23:50:52+08:00"
+    "updatedAt":  "2026-12-24T00:51:18+08:00"
 }
