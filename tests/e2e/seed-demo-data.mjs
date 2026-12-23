@@ -556,6 +556,182 @@ if (await isEmpty('/inv/stocktakes')) {
   }
 }
 
+// ---------------------------------------------------------------------------------------------------------------------
+// Demo finance documents (WU-DOC-P1-DEMO-DATA-c1): cash openings, customer collections and their settlements, supplier
+// payments and their write-offs, other collections and other payments, dated November–December 2026. Each list is
+// seeded only while it is empty; a few documents stay Draft so the edit pages have something to open.
+// ---------------------------------------------------------------------------------------------------------------------
+/** Submits an FI document; when an approval flow leaves it Pending, the seed (admin) user approves its task. */
+async function fiSubmit(path, doc) {
+  const result = await post(`${path}/${doc.id}/submit`, { version: doc.version });
+  if (!/"Pending"/.test(JSON.stringify(result))) return result;
+  const task = rowsOf(await get('/sys/approvals/tasks?pageSize=200'))
+    .find(t => t.documentId === doc.id && (!doc.documentNo || t.documentNo === doc.documentNo));
+  if (!task) throw new Error(`${path}/${doc.id} is pending approval but the seed user has no task for it.`);
+  await post(`/sys/approvals/${task.instanceId}/approve`, { comment: 'Approved for demo data.', version: task.version });
+  return result;
+}
+const money = value => Number(Number(value).toFixed(2));
+
+// Cash openings come first: an opening cannot be added once the fund account has posted cash book lines.
+const equity = accounts['3101'] ?? rowsOf(await get('/md/accounts')).find(a => a.code === '3101');
+for (const [fund, amount, submitIt] of [['BANK01', 4850000, true], ['BANK02', 1260000, true], ['CASH01', 85000, true],
+  ['CASH02', 32000, false]]) {
+  const fundAccountId = fundAccounts[fund].id;
+  // The opening is dated on the first day of the first open GL period (2026-11), before every demo movement.
+  const body = { effectiveDate: date(11, 1), amount, offsetAccountId: equity.id };
+  const existing = await call('GET', `/cm/cash-openings/${fundAccountId}`, undefined, [200, 404]);
+  let opening;
+  if (existing?.fundAccountId === fundAccountId) {
+    // A Draft left by an interrupted run is brought up to date and submitted; anything further along is kept.
+    if (existing.status !== 'Draft' || !submitIt) continue;
+    opening = await call('PUT', `/cm/cash-openings/${fundAccountId}`, { version: existing.version, ...body });
+  } else {
+    opening = await post('/cm/cash-openings', { fundAccountId, ...body });
+    bump('cashOpenings');
+  }
+  if (!submitIt) continue;
+  const result = await post(`/cm/cash-openings/${fundAccountId}/submit`, { version: opening.version });
+  if (/"Pending"/.test(JSON.stringify(result))) {
+    const task = rowsOf(await get('/sys/approvals/tasks?pageSize=200')).find(t => t.documentId === opening.id);
+    if (!task) throw new Error(`Cash opening ${fund} is pending approval but the seed user has no task for it.`);
+    await post(`/sys/approvals/${task.instanceId}/approve`, { comment: 'Approved for demo data.', version: task.version });
+  }
+}
+
+// Customer collections: one receipt per customer with open receivables; most are settled in full, one partly, and
+// the last receipt and settlement stay Draft. Bank references look like real transfer slips.
+if (await isEmpty('/ar/sales-collections')) {
+  const open = [];
+  for (const code of Object.keys(customers)) {
+    const rows = rowsOf(await get(`/ar/collection-settlements/open-receivables?customerId=${customers[code].id}&pageSize=50`));
+    if (rows.length) open.push({ code, rows });
+  }
+  const days = [8, 11, 14, 17, 19];
+  const posted = [];
+  for (const [index, { code, rows }] of open.slice(0, 5).entries()) {
+    const total = rows.reduce((sum, row) => sum + Number(row.openAmount), 0);
+    // The fourth customer pays on account only part of what is due; the others pay the full balance.
+    const amount = index === 3 ? money(total * 0.6) : money(total);
+    const receipt = await post('/ar/sales-collections', { customerId: customers[code].id, businessDate: date(12, days[index]),
+      amount, bankAccountId: fundAccounts.BANK01.id,
+      bankReference: `TT-2612${String(days[index]).padStart(2, '0')}-${code}`, remark: `Payment received from ${customers[code].name}` });
+    bump('salesCollections');
+    if (index === 4) continue;
+    await fiSubmit('/ar/sales-collections', receipt);
+    posted.push({ receipt, rows, amount });
+  }
+  // A receipt without an invoice yet: an advance payment that stays unapplied.
+  if (customers.C0010) {
+    const advance = await post('/ar/sales-collections', { customerId: customers.C0010.id, businessDate: date(12, 18),
+      amount: 25000, bankAccountId: fundAccounts.BANK01.id, bankReference: 'TT-261218-ADV', remark: 'Advance payment for January order' });
+    bump('salesCollections');
+    await fiSubmit('/ar/sales-collections', advance);
+  }
+  for (const [index, { receipt, rows, amount }] of posted.entries()) {
+    let left = amount;
+    const lines = [];
+    for (const row of rows) {
+      if (left <= 0) break;
+      const applied = money(Math.min(left, Number(row.openAmount)));
+      lines.push({ receivableId: row.receivableId, amount: applied });
+      left = money(left - applied);
+    }
+    const settlement = await post('/ar/collection-settlements', { receiptId: receipt.id,
+      businessDate: receipt.businessDate, lines, remark: `Applied to invoices of ${receipt.customerName ?? 'customer'}` });
+    bump('collectionSettlements');
+    if (index < posted.length - 1) await fiSubmit('/ar/collection-settlements', settlement);
+  }
+}
+
+// Supplier payments against posted purchase invoices, then write-offs; the last of each stays Draft.
+if (await isEmpty('/ap/purchase-payments')) {
+  const open = [];
+  for (const code of Object.keys(suppliers)) {
+    const rows = rowsOf(await get(`/ap/purchase-sources?supplierId=${suppliers[code].id}&openOnly=true&pageSize=50`))
+      .filter(row => row.payableId && Number(row.openBaseAmount) > 0);
+    if (rows.length) open.push({ code, rows });
+  }
+  const days = [5, 10, 15, 18];
+  const posted = [];
+  for (const [index, { code, rows }] of open.slice(0, 4).entries()) {
+    const total = rows.reduce((sum, row) => sum + Number(row.openBaseAmount), 0);
+    const amount = index === 1 ? money(total * 0.5) : money(total);
+    const payment = await post('/ap/purchase-payments', { supplierId: suppliers[code].id, bankAccountId: fundAccounts.BANK01.id,
+      bankReference: `PAY-2612${String(days[index]).padStart(2, '0')}-${code}`, businessDate: date(12, days[index]), amount,
+      remark: `Settlement of ${suppliers[code].name} invoices` });
+    bump('purchasePayments');
+    // The last payment stays Draft (when there is more than one supplier to pay).
+    if (index > 0 && index === Math.min(open.length, 4) - 1) continue;
+    await fiSubmit('/ap/purchase-payments', payment);
+    posted.push({ payment, rows, amount });
+  }
+  for (const [index, { payment, rows, amount }] of posted.entries()) {
+    let left = amount;
+    const lines = [];
+    for (const row of rows) {
+      if (left <= 0) break;
+      const applied = money(Math.min(left, Number(row.openBaseAmount)));
+      lines.push({ payableId: row.payableId, amount: applied });
+      left = money(left - applied);
+    }
+    const settlement = await post('/ap/payment-settlements', { paymentId: payment.id, businessDate: payment.businessDate, lines,
+      remark: 'Payment applied to supplier invoices' });
+    bump('paymentSettlements');
+    if (index < posted.length - 1 || posted.length === 1) await fiSubmit('/ap/payment-settlements', settlement);
+  }
+}
+
+// Other collections / payments post to the GL account mapped to their category (interfaces 6.35 / 6.32); map each
+// demo category to the ledger account it was created with.
+const ledgerOf = Object.fromEntries([
+  ['OTHINC', '4201'], ['INTINC', '4202'], ['SCRAP', '4201'], ['FRT', '6201'], ['UTIL', '6202'], ['OFFICE', '6203'],
+  ['BANKFEE', '6204'], ['RENT', '6102'],
+].map(([code, account]) => [incomeExpense[code].id, account]));
+for (const [mapPath, field] of [['/gl/other-collection-account-map', 'incomeAccountCode'],
+  ['/gl/other-payment-account-map', 'expenseAccountCode']]) {
+  for (const row of rowsOf(await get(mapPath))) {
+    const categoryId = row.incomeCategoryId ?? row.expenseCategoryId;
+    if (row.configured || !ledgerOf[categoryId]) continue;
+    await call('PUT', `${mapPath}/${categoryId}`, { version: row.version, [field]: ledgerOf[categoryId] });
+    bump(mapPath);
+  }
+}
+
+if (await isEmpty('/ar/other-collections')) {
+  for (const [month, day, payer, category, fund, amount, reference, remark, submitIt] of [
+    [11, 6, 'Harbour Commercial Bank', 'INTINC', 'BANK01', 3860, 'INT-202611', 'November deposit interest', true],
+    [11, 12, 'GreenCycle Metal Recycling', 'SCRAP', 'CASH01', 12400, 'RCPT-8812', 'Sale of steel offcuts', true],
+    [11, 20, 'Wide World Logistics', 'OTHINC', 'BANK01', 5500, 'CR-261120', 'Refund of overcharged freight', true],
+    [12, 4, 'Harbour Commercial Bank', 'INTINC', 'BANK02', 1240, 'INT-202612', 'December payroll account interest', true],
+    [12, 15, 'Metro DIY Stores', 'OTHINC', 'BANK01', 8000, 'TT-261215-SHELF', 'Shelf display fee', false],
+    [12, 18, 'GreenCycle Metal Recycling', 'SCRAP', 'CASH02', 3150, 'RCPT-8930', 'Scrap cartons and pallets', false],
+  ]) {
+    const doc = await post('/ar/other-collections', { payerDescription: payer, incomeCategoryId: incomeExpense[category].id,
+      bankAccountId: fundAccounts[fund].id, bankReference: reference, businessDate: date(month, day), amount, remark });
+    bump('otherCollections');
+    if (submitIt) await fiSubmit('/ar/other-collections', doc);
+  }
+}
+
+if (await isEmpty('/ap/other-payments')) {
+  for (const [month, day, payee, category, fund, amount, reference, remark, submitIt] of [
+    [11, 5, 'Taipei Property Management', 'RENT', 'BANK01', 120000, 'TT-261105-RENT', 'November office rent', true],
+    [11, 15, 'Taiwan Power Company', 'UTIL', 'BANK01', 18650, 'DD-261115', 'Electricity - head office', true],
+    [11, 22, 'Wide World Logistics', 'FRT', 'BANK01', 9400, 'TT-261122-FRT', 'Inbound freight - Coho Steel', true],
+    [12, 1, 'Fourth Coffee Office Supply', 'OFFICE', 'CASH01', 3280, 'RCPT-0412', 'Printer paper and toner', true],
+    [12, 5, 'Taipei Property Management', 'RENT', 'BANK01', 120000, 'TT-261205-RENT', 'December office rent', true],
+    [12, 10, 'Harbour Commercial Bank', 'BANKFEE', 'BANK01', 450, 'FEE-202612', 'Remittance charges', true],
+    [12, 16, 'Taiwan Power Company', 'UTIL', 'BANK01', 19120, 'DD-261216', 'Electricity - head office', false],
+    [12, 18, 'Wide World Logistics', 'FRT', 'CASH02', 2600, 'RCPT-0587', 'Courier to Kaohsiung', false],
+  ]) {
+    const doc = await post('/ap/other-payments', { payeeDescription: payee, expenseCategoryId: incomeExpense[category].id,
+      bankAccountId: fundAccounts[fund].id, bankReference: reference, businessDate: date(month, day), amount, remark });
+    bump('otherPayments');
+    if (submitIt) await fiSubmit('/ap/other-payments', doc);
+  }
+}
+
 const summary = Object.entries(counts).map(([k, v]) => `${k}=${v}`).join(', ') || 'nothing new';
 console.log(`Demo master data ready (${Object.keys(customers).length} customers, ${Object.keys(suppliers).length} suppliers, ` +
   `${Object.keys(items).length} items, ${Object.keys(warehouses).length} warehouses, ${Object.keys(fundAccounts).length} fund accounts, ` +

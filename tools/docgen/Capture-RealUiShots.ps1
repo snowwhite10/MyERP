@@ -74,7 +74,11 @@ try {
         -RedirectStandardOutput (Join-Path $logs 'doc-ui-api.out') -RedirectStandardError (Join-Path $logs 'doc-ui-api.err')
     WaitReady "$($env:E2E_API_URL)/health/ready" $api
 
-    & $node (Join-Path $e2e 'seed-demo-data.mjs')
+    # Windows PowerShell turns the first stderr line of a native command into a terminating error under Stop,
+    # which hides the API response the seed reports; let node finish and judge it by its exit code.
+    $ErrorActionPreference = 'Continue'
+    & $node (Join-Path $e2e 'seed-demo-data.mjs') 2>&1 | ForEach-Object { "$_" }
+    $ErrorActionPreference = 'Stop'
     CheckExit 'Demo data'
     if ($Batch -eq 'none') { return }
 

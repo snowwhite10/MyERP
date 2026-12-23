@@ -4,9 +4,9 @@
     "status":  "IN_PROGRESS",
     "phase":  "P1",
     "currentModule":  "DOC",
-    "currentWorkUnit":  "WU-DOC-P1-DEMO-DATA-c",
-    "lastCompletedWorkUnit":  "WU-DOC-P1-DEMO-DATA-b",
-    "nextAction":  "第一期衝刺：按 backlog 收窄表次序 16，續做 WU-DOC-P1-DEMO-DATA-c（在分支 feature/doc-p1-srs-polish）：a（ADR-290 英文種子、myerp_demo）與 b（PUR／INV／SD 示範單據，lists／forms／sd 批 79 張已重拍目視）已完成。c：在 tests/e2e/seed-demo-data.mjs 加入 FI 示範資料（銷售收款、收款核銷、採購付款、付款核銷、其他收付款、資金期初以拍 7.17），以 Capture-RealUiShots.ps1 -NoBuild -Batch none 驗資料；處理 b 遺留的 2.8／2.15／2.17／5.18 新增頁擷取逾時（capture-doc-ui.mjs 的 marker 或頁面需先選來源單據）與 4.5 修訂頁只顯示供應商／物料 ID；然後 -Batch all 全部重拍、逐張目視、刪除無法重拍的舊 E2E 圖、帶 DB 重產三份文件 0 Error，完成後原 WU-DOC-P1-DEMO-DATA 改 DONE。之後次序 17 WIREFRAME → 18 USECASE-UML，18 完成後全量驗證再合併 main。13 項 deferredVerifications 仍不單獨挑驗；WU-FI-010b3 仍屬 2027-01；CR-012 待人手決定。",
+    "currentWorkUnit":  "WU-DOC-P1-DEMO-DATA-c2",
+    "lastCompletedWorkUnit":  "WU-DOC-P1-DEMO-DATA-c1",
+    "nextAction":  "第一期衝刺：按 backlog 收窄表次序 16，續做 WU-DOC-P1-DEMO-DATA-c2（在分支 feature/doc-p1-srs-polish）：a、b、c1（FI 示範資料，fi／bi 批已重拍，myerp_demo 已由零重建）已完成。c2：先處理 2.8／2.15／2.17／5.18 新增頁擷取逾時（capture-doc-ui.mjs 的 marker 或頁面需先選來源單據）與 4.5 修訂頁只顯示供應商／物料 ID；然後 Capture-RealUiShots.ps1 -NoBuild -Batch all 全部重拍、以 logs/montage 拼圖逐張目視（含 c1 只掃視的 BI 圖）、刪除無法重拍的舊 E2E 圖、New-UiShotInventory.ps1、帶 DB 重產三份文件 0 Error，完成後原 WU-DOC-P1-DEMO-DATA 改 DONE。之後次序 17 WIREFRAME → 18 USECASE-UML，18 完成後全量驗證再合併 main。13 項 deferredVerifications 仍不單獨挑驗；WU-FI-010b3 仍屬 2027-01；CR-012 待人手決定。",
     "modules":  {
                     "SYS":  "DONE",
                     "MD":  "DONE",
@@ -160,7 +160,8 @@
                              "WU-DOC-P1-PROTO":  0,
                              "WU-DOC-P1-SDS-UI":  0,
                              "WU-DOC-P1-DEMO-DATA-a":  0,
-                             "WU-DOC-P1-DEMO-DATA-b":  0
+                             "WU-DOC-P1-DEMO-DATA-b":  0,
+                             "WU-DOC-P1-DEMO-DATA-c1":  0
                          },
     "blockedWorkUnits":  [
 
@@ -308,7 +309,7 @@
                          {
                              "branch":  "feature/doc-p1-srs-polish",
                              "reason":  "第一期 SRS／SDS 第二次驗收修正（次序 16–18）進行中；按 nextAction 在 18 完成後全量驗證再合併 main",
-                             "remaining":  "WU-DOC-P1-DEMO-DATA-b、-c、WU-DOC-P1-WIREFRAME、WU-DOC-P1-USECASE-UML、合併前全量驗證",
+                             "remaining":  "WU-DOC-P1-DEMO-DATA-c2、WU-DOC-P1-WIREFRAME、WU-DOC-P1-USECASE-UML、合併前全量驗證",
                              "createdAt":  "2026-12-21T21:08:50+08:00"
                          }
                      ],
@@ -317,5 +318,5 @@
                      "consecutiveRoundsWithoutIdea":  0
                  },
     "lastSuccessfulPush":  "2026-12-23T18:32:08+08:00",
-    "updatedAt":  "2026-12-23T18:31:46+08:00"
+    "updatedAt":  "2026-12-23T18:47:09+08:00"
 }
