@@ -31,10 +31,11 @@ export interface PurchaseReceiptSummary { id: number; documentNo: string; busine
   status: PurchaseReceiptStatus; currency: string; lineCount: number; totalQuantity: string; version: number }
 export interface PurchaseReceiptTracking { seqNo: number; lotNo: string | null; serialNo: string | null; quantity: string;
   manufactureDate: string | null; expiryDate: string | null }
-/** Saved line; order line number and item / warehouse code · name come from GET (007e7a; null on POST / PUT or without MD label). */
+/** Saved line; order line number and item / warehouse code · name come from GET (007e7a; null on POST / PUT or without MD label).
+ * A posted line that recorded only its posted quantity has no warehouse or unit cost (null). */
 export interface PurchaseReceiptLine { id: number; lineNumber: number; purchaseOrderLineId: number;
   purchaseOrderLineNumber?: number | null; materialId: number; materialCode?: string | null; materialName?: string | null;
-  quantity: string; warehouseId: number; warehouseCode?: string | null; warehouseName?: string | null; unitCost: string;
+  quantity: string; warehouseId: number | null; warehouseCode?: string | null; warehouseName?: string | null; unitCost: string | null;
   tracking: PurchaseReceiptTracking[] }
 export interface PurchaseReceiptDetail { id: number; documentNo: string; status: PurchaseReceiptStatus; version: number;
   purchaseOrderId: number; purchaseOrderNo?: string | null; supplierId: number; supplierCode?: string | null;

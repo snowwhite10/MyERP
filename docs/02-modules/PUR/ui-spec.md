@@ -91,6 +91,8 @@ Purchase Inbound View／Create／Edit Interface 為 4.4～4.6；退貨介面按�
 
 WU-PUR-007e1（2026-11-28T21:57:23+08:00，ADR-228）：4.4 已實作 `/pur/purchase-receipts`（選單「採購收貨」，需 VIEW）。篩選與排序寫入 URL；列表顯示採購單號（摘要缺號時顯示「採購單 ID n」）；詳情面板依狀態說明庫存影響（草稿未變動、待審只預留、駁回已釋回、過帳已入庫），逐行顯示採購單行、物料、倉庫、數量、本位幣單位成本（註明不可修改）與批號（生產／有效日期）或序號。匯出僅 EXPORT 時顯示，停用原因以提示文字說明；成功／0 行警告／不完整／422 上限／403／400／逾時各自提示。列印先重新 GET 詳情。送審／刪除留 007e2，表單留 007e3。截圖：`tests/qa/PUR/screenshots/4.4-*.png`（21 張）。
 
+WU-PUR-RECEIPT-DETAIL-NULL（2026-12-23T22:08:21+08:00）：4.4 詳情明細行未記錄倉庫或單位成本時顯示「未提供」（zh-Hans「未提供」、en「Not provided」），數量顯示已入庫數量；亮暗色、繁中與英文已截圖目視。REQ_IO_A 欄位不變。
+
 WU-PUR-007e2（2026-11-29T01:28:37+08:00）：4.4 詳情加入送審／刪除（REQ_IO_A4.4.5）。Draft 顯示「送審」與「刪除」（各依 PUR.RECEIPT.SUBMIT／DELETE 權限）；無明細的 Draft 停用送審並說明；Rejected 只顯示停用的送審，說明須先修訂回草稿才可送審或刪除（後端只刪 Draft）；PendingApproval／Posted 不顯示按鈕並以文字說明。送審確認框說明數量即時預留、最終核准才入庫、追蹤物料須有足量批號／序號；成功提示依回應狀態（待審：核准前庫存不變；Posted：零步驟已入庫）。拒絕原因顯示在詳情，批序號錯誤另列「收貨行 n」；409 與狀態已變更的 422 重新讀取保存詳情並同步列表列；404 關閉詳情並重新載入列表。截圖：`tests/qa/PUR/screenshots/4.4-actions-*.png`（13 張）。
 
 WU-PUR-007e3b（2026-11-29T02:04:00+08:00）：4.5 `/pur/purchase-receipts/new`（CREATE）與 4.6 `/pur/purchase-receipts/:id/edit`（EDIT）已實作（REQ_IO_A4.5.1～3、4.6.1）。4.4 列表加「新增收貨」（CREATE），詳情 Draft／Rejected 加「修改」（EDIT）。表單只需 RECEIPT.CREATE／EDIT（007e3a 選項 API），不需採購單或主檔查看權；倉庫標籤在修訂時沿用已保存 ID（`#n`），選擇後顯示代碼與名稱。保存錯誤使用表單專用用語（pur.receipt.form.error，「未儲存」），與送審用語（errors.PUR.RECEIPT）分開。截圖：`tests/qa/PUR/screenshots/4.5-*.png`、`4.6-*.png`。

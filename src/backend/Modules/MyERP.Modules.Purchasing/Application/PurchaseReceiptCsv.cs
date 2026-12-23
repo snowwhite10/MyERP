@@ -3,10 +3,13 @@ using MyERP.Shared.Errors;
 
 namespace MyERP.Modules.Purchasing.Application;
 
-/// <summary>One saved receipt line with its saved header values (WU-PUR-007a10); unit cost is the base-currency snapshot.</summary>
+/// <summary>
+/// One saved receipt line with its saved header values (WU-PUR-007a10); unit cost is the base-currency snapshot.
+/// Warehouse and unit cost are null (an empty cell, never 0) when the posted line did not record them.
+/// </summary>
 public sealed record PurchaseReceiptCsvRow(string? DocumentNo, DateOnly? BusinessDate, string Status,
     string? PurchaseOrderDocumentNo, long SupplierId, string Currency, int LineNo, long ItemId,
-    decimal Quantity, long WarehouseId, decimal UnitCost, decimal PostedReceived);
+    decimal Quantity, long? WarehouseId, decimal? UnitCost, decimal PostedReceived);
 
 public static class PurchaseReceiptCsv
 {
@@ -37,7 +40,8 @@ public static class PurchaseReceiptCsv
             PurchaseInvoiceCsv.Cell(StatusText(row.Status, language)),
             PurchaseInvoiceCsv.Cell(row.PurchaseOrderDocumentNo), Number(row.SupplierId),
             PurchaseInvoiceCsv.Cell(row.Currency), Number(row.LineNo), Number(row.ItemId), Number(row.Quantity),
-            Number(row.WarehouseId), Number(row.UnitCost), Number(row.PostedReceived));
+            row.WarehouseId is { } warehouseId ? Number(warehouseId) : "",
+            row.UnitCost is { } unitCost ? Number(unitCost) : "", Number(row.PostedReceived));
     }
 
     public static void EnsureWithinLimit(long count, int maxRows = MaxRows)

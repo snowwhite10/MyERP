@@ -47,7 +47,7 @@ public sealed class PurchaseReceiptQueryService(MyErpDbContext db, RequisitionCo
                 x.SupplierId, x.Status, x.Currency,
                 db.Set<PurchaseReceiptSourceLine>().Count(l => l.CompanyId == companyId && l.PurchaseReceiptId == x.Id),
                 db.Set<PurchaseReceiptSourceLine>().Where(l => l.CompanyId == companyId && l.PurchaseReceiptId == x.Id)
-                    .Sum(l => l.Quantity) ?? 0m,
+                    .Sum(l => (decimal?)(l.Quantity ?? l.PostedReceived)) ?? 0m,
                 x.Version, null, null)).ToListAsync(token);
         var saved = await names.LoadAsync(page.Select(x => x.SupplierId), [], [], token);
         return PagedResult.Create(page.Select(x =>
@@ -95,7 +95,7 @@ public sealed class PurchaseReceiptQueryService(MyErpDbContext db, RequisitionCo
         foreach (var x in saved)
             csv.Append(PurchaseReceiptCsv.Line(new PurchaseReceiptCsvRow(x.DocumentNo, x.BusinessDate, x.Status,
                 orders.GetValueOrDefault(x.PurchaseOrderId), x.SupplierId, x.Currency, x.LineNo, x.MaterialId,
-                x.Quantity ?? 0m, x.WarehouseId ?? 0, x.UnitCost ?? 0m, x.PostedReceived), language)).Append("\r\n");
+                x.Quantity ?? x.PostedReceived, x.WarehouseId, x.UnitCost, x.PostedReceived), language)).Append("\r\n");
         await tx.CommitAsync(token);
         if (onReady is not null) await onReady(count);
         await output.WriteAsync(Encoding.UTF8.GetPreamble(), token);

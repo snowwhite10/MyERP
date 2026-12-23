@@ -14,8 +14,12 @@ public sealed record PurchaseReceiptSaveLine(int LineNumber, long PurchaseOrderL
     decimal Quantity, long WarehouseId, IReadOnlyList<PurchaseReceiptTrackingInput>? Tracking = null);
 public sealed record PurchaseReceiptSaveInput(long PurchaseOrderId, DateOnly BusinessDate,
     IReadOnlyList<PurchaseReceiptSaveLine>? Lines);
+/// <summary>
+/// Saved line. A posted line may hold only its posted quantity (ck_pur_receipt_line_quantities): <c>Quantity</c> is then the
+/// posted quantity, and <c>WarehouseId</c>／<c>UnitCost</c> are null when they were never recorded.
+/// </summary>
 public sealed record PurchaseReceiptReadLine(long Id, int LineNumber, long PurchaseOrderLineId,
-    long MaterialId, decimal Quantity, long WarehouseId, decimal UnitCost,
+    long MaterialId, decimal Quantity, long? WarehouseId, decimal? UnitCost,
     IReadOnlyList<PurchaseReceiptTrackingRead> Tracking, int? PurchaseOrderLineNumber = null,
     string? MaterialCode = null, string? MaterialName = null, string? WarehouseCode = null, string? WarehouseName = null);
 /// <summary>
@@ -158,7 +162,7 @@ public sealed class PurchaseReceiptDraftService(MyErpDbContext db, RequisitionCo
             .Where(x => x.CompanyId == companyId && orderLineIds.Contains(x.Id))
             .ToDictionaryAsync(x => x.Id, x => x.LineNo, token);
         var saved = await names.LoadAsync([detail.SupplierId], detail.Lines.Select(x => x.MaterialId),
-            detail.Lines.Select(x => x.WarehouseId), token);
+            detail.Lines.Select(x => x.WarehouseId).OfType<long>(), token);
         var (supplierCode, supplierName) = saved.Supplier(detail.SupplierId);
         return detail with
         {
@@ -166,7 +170,8 @@ public sealed class PurchaseReceiptDraftService(MyErpDbContext db, RequisitionCo
             Lines = detail.Lines.Select(x =>
             {
                 var (materialCode, materialName) = saved.Item(x.MaterialId);
-                var (warehouseCode, warehouseName) = saved.Warehouse(x.WarehouseId);
+                var (warehouseCode, warehouseName) = x.WarehouseId is { } warehouseId
+                    ? saved.Warehouse(warehouseId) : (null, null);
                 return x with
                 {
                     PurchaseOrderLineNumber = lineNumbers.TryGetValue(x.PurchaseOrderLineId, out var no) ? no : null,
@@ -259,7 +264,7 @@ public sealed class PurchaseReceiptDraftService(MyErpDbContext db, RequisitionCo
         receipt.Status, receipt.Version, receipt.PurchaseOrderId, receipt.SupplierId, receipt.Currency,
         receipt.BusinessDate!.Value, rows.OrderBy(x => x.LineNo)
             .Select(x => new PurchaseReceiptReadLine(x.Id, x.LineNo, x.PurchaseOrderLineId,
-                x.MaterialId, x.Quantity!.Value, x.WarehouseId!.Value, x.UnitCost!.Value,
+                x.MaterialId, x.Quantity ?? x.PostedReceived, x.WarehouseId, x.UnitCost,
                 PurchaseReceiptTracking.ToRead(captured.GetValueOrDefault(x.Id)))).ToArray());
 
     private static PurchaseReceiptValidatedInput Validate(PurchaseReceiptSaveInput input)
