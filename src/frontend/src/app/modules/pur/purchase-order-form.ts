@@ -242,6 +242,9 @@ export class PurchaseOrderForm implements HasUnsavedChanges {
   private lastServerError: unknown = null;
   private supplier: PurchaseOrderSupplierOption | null = null;
   private readonly items = new Map<number, PurchaseOrderItemOption>();
+  /** Saved supplier／item code·name from the edit read (null when deleted in MD; the label then shows #ID). */
+  private savedSupplier: { id: number; code: string; name: string } | null = null;
+  private readonly savedItems = new Map<number, { code: string; name: string }>();
   private readonly sources = new WeakMap<PurchaseOrderLineDraft, PurchaseOrderRequisitionOption>();
 
   constructor() {
@@ -252,7 +255,7 @@ export class PurchaseOrderForm implements HasUnsavedChanges {
   /** Clears everything (also on company switch): choices from another company must never be saved. */
   private reset(): void {
     ++this.revision; ++this.contextRevision;
-    this.draft = newDraft(); this.supplier = null; this.items.clear(); this.dropped.clear();
+    this.draft = newDraft(); this.supplier = null; this.items.clear(); this.dropped.clear(); this.savedSupplier = null; this.savedItems.clear();
     this.context.set(null); this.contextLoading.set(false); this.contextError.set(null);
     this.staleTaxLines.set(null); this.staleCurrency.set(false);
     this.clearErrors(); this.fieldErrors.set([]); this.saving.set(false);
@@ -269,7 +272,7 @@ export class PurchaseOrderForm implements HasUnsavedChanges {
   awardLocked(): boolean { return this.draft.lines.some(line => !!line.awardId); }
   lockedRate(line: PurchaseOrderLineDraft): string { return `${this.lockedRates.get(line) ?? '—'}%`; }
 
-  /** Reads the saved order through the EDIT-only endpoint; labels without a chosen option show the saved #ID. */
+  /** Reads the saved order through the EDIT-only endpoint; labels use the saved code·name (#ID only when deleted in MD). */
   private load(): void {
     const revision = this.revision;
     this.loading.set(true); this.loadError.set(null);
@@ -283,6 +286,9 @@ export class PurchaseOrderForm implements HasUnsavedChanges {
     ++this.contextRevision;
     this.version = detail.version; this.status.set(detail.status); this.documentNo.set(detail.documentNo);
     this.supplier = null; this.items.clear(); this.dropped.clear(); this.fieldErrors.set([]);
+    this.savedSupplier = detail.supplierCode && detail.supplierName ? { id: detail.supplierId, code: detail.supplierCode, name: detail.supplierName } : null;
+    this.savedItems.clear();
+    for (const saved of detail.lines) if (saved.itemCode && saved.itemName) this.savedItems.set(saved.itemId, { code: saved.itemCode, name: saved.itemName });
     this.context.set(null); this.contextError.set(null); this.staleTaxLines.set(null); this.staleCurrency.set(false);
     this.draft = { supplierId: detail.supplierId, businessDate: detail.businessDate ?? '', currencyCode: detail.currency,
       remark: detail.remark ?? '', lines: detail.lines.map(saved => {
@@ -312,9 +318,9 @@ export class PurchaseOrderForm implements HasUnsavedChanges {
     });
   }
 
-  supplierLabel(): string { const s = this.supplier; const id = this.draft.supplierId;
+  supplierLabel(): string { const s = this.supplier ?? this.savedSupplier; const id = this.draft.supplierId;
     return s && s.id === id ? `${s.code} · ${s.name}` : id ? `#${id}` : this.translate.instant('pur.order.form.chooseSupplier'); }
-  itemLabel(id: number | null): string { const item = id ? this.items.get(id) : null;
+  itemLabel(id: number | null): string { const item = id ? this.items.get(id) ?? this.savedItems.get(id) : null;
     return item ? `${item.code} · ${item.name}` : id ? `#${id}` : this.translate.instant('pur.order.form.chooseItem'); }
   sourceOf(line: PurchaseOrderLineDraft): PurchaseOrderRequisitionOption | null {
     const s = this.sources.get(line); return s && s.id === line.requisitionLineId ? s : null; }

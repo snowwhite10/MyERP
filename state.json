@@ -4,9 +4,9 @@
     "status":  "IN_PROGRESS",
     "phase":  "P1",
     "currentModule":  "DOC",
-    "currentWorkUnit":  "WU-DOC-P1-DEMO-DATA-c2",
-    "lastCompletedWorkUnit":  "WU-DOC-P1-DEMO-DATA-c1",
-    "nextAction":  "第一期衝刺：按 backlog 收窄表次序 16，續做 WU-DOC-P1-DEMO-DATA-c2（在分支 feature/doc-p1-srs-polish）：a、b、c1（FI 示範資料，fi／bi 批已重拍，myerp_demo 已由零重建）已完成。c2：先處理 2.8／2.15／2.17／5.18 新增頁擷取逾時（capture-doc-ui.mjs 的 marker 或頁面需先選來源單據）與 4.5 修訂頁只顯示供應商／物料 ID；然後 Capture-RealUiShots.ps1 -NoBuild -Batch all 全部重拍、以 logs/montage 拼圖逐張目視（含 c1 只掃視的 BI 圖）、刪除無法重拍的舊 E2E 圖、New-UiShotInventory.ps1、帶 DB 重產三份文件 0 Error，完成後原 WU-DOC-P1-DEMO-DATA 改 DONE。之後次序 17 WIREFRAME → 18 USECASE-UML，18 完成後全量驗證再合併 main。13 項 deferredVerifications 仍不單獨挑驗；WU-FI-010b3 仍屬 2027-01；CR-012 待人手決定。",
+    "currentWorkUnit":  "WU-DOC-P1-WIREFRAME",
+    "lastCompletedWorkUnit":  "WU-DOC-P1-DEMO-DATA-c2",
+    "nextAction":  "第一期衝刺：按 backlog 收窄表次序 17，做 WU-DOC-P1-WIREFRAME（在分支 feature/doc-p1-srs-polish）：DEMO-DATA（a／b／c1／c2）已全部完成，實圖 109 亮／68 暗。WIREFRAME：SRS 4.5 及 SDS 4.2 未實作介面（約 90–120 個，見 ui-shots-inventory 的 MISSING）的線框圖改按介面類型（列表／建立編輯／明細／對話框）畫完整版面，欄位取自 SRS 4.4 及同模組資料表，外觀與實際系統一致（側邊選單、頂部列）；逐類抽查至少 5 張、帶 DB 重產 0 Error；工作量大時先拆 a（產生器與列表／表單類型）／b（其餘類型與抽查）。之後次序 18 USECASE-UML，18 完成後全量驗證再合併 main。13 項 deferredVerifications 仍不單獨挑驗；WU-FI-010b3 仍屬 2027-01；CR-012 待人手決定；P3 介面問題見 WU-UX-P2-SHOT-P3（第二期）。",
     "modules":  {
                     "SYS":  "DONE",
                     "MD":  "DONE",
@@ -318,5 +318,5 @@
                      "consecutiveRoundsWithoutIdea":  0
                  },
     "lastSuccessfulPush":  "2026-12-23T18:32:08+08:00",
-    "updatedAt":  "2026-12-23T18:47:09+08:00"
+    "updatedAt":  "2026-12-23T19:07:19+08:00"
 }

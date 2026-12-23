@@ -16,16 +16,16 @@ Source: SRS 4.4 interface tables in `docs/02-modules/*/ui-spec.md`. `system/` im
 | 2.5 | Sales Order Create Interface | docs/05-doc-sources/ui-shots/system/2.5-normal-light-en.png | docs/05-doc-sources/ui-shots/system/2.5-normal-dark-en.png | tests/qa/SD/screenshots/2.5-normal-light-en.png | tests/qa/SD/screenshots/2.5-normal-dark-en.png | 14 |
 | 2.6 | Sales Order Edit Interface | docs/05-doc-sources/ui-shots/system/2.6-normal-light-en.png | MISSING | tests/qa/SD/screenshots/2.6-normal-light-en.png | tests/qa/SD/screenshots/2.6-normal-dark-en.png | 16 |
 | 2.7 | Sales Outbound View Interface | docs/05-doc-sources/ui-shots/system/2.7-normal-light-en.png | docs/05-doc-sources/ui-shots/system/2.7-normal-dark-en.png | tests/qa/SD/screenshots/2.7-normal-light-en.png | MISSING | 16 |
-| 2.8 | Sales Outbound Create Interface | MISSING | MISSING | tests/qa/SD/screenshots/2.8-normal-light-en.png | MISSING | 6 |
+| 2.8 | Sales Outbound Create Interface | docs/05-doc-sources/ui-shots/system/2.8-normal-light-en.png | docs/05-doc-sources/ui-shots/system/2.8-normal-dark-en.png | tests/qa/SD/screenshots/2.8-normal-light-en.png | MISSING | 6 |
 | 2.9 | Sales Outbound Edit Interface | MISSING | MISSING | MISSING | MISSING | 9 |
 | 2.10 | Select Client Interface | MISSING | MISSING | tests/qa/SD/screenshots/2.10-normal-light-en.png | tests/qa/SD/screenshots/2.10-normal-dark-en.png | 2 |
 | 2.11 | Sales Price Rule View Interface | docs/05-doc-sources/ui-shots/system/2.11-normal-light-en.png | docs/05-doc-sources/ui-shots/system/2.11-normal-dark-en.png | tests/qa/SD/screenshots/2.11-normal-light-en.png | MISSING | 1 |
 | 2.12 | Sales Price Rule Create Interface | docs/05-doc-sources/ui-shots/system/2.12-normal-light-en.png | docs/05-doc-sources/ui-shots/system/2.12-normal-dark-en.png | MISSING | MISSING | 1 |
 | 2.13 | Sales Price Rule Edit Interface | docs/05-doc-sources/ui-shots/system/2.13-normal-light-en.png | MISSING | tests/qa/SD/screenshots/2.13-normal-light-en.png | MISSING | 0 |
 | 2.14 | Sales Invoice View Interface | docs/05-doc-sources/ui-shots/system/2.14-normal-light-en.png | docs/05-doc-sources/ui-shots/system/2.14-normal-dark-en.png | tests/qa/SD/screenshots/2.14-normal-light-en.png | MISSING | 1 |
-| 2.15 | Sales Invoice Issue Interface | MISSING | MISSING | tests/qa/SD/screenshots/2.15-normal-light-en.png | MISSING | 2 |
+| 2.15 | Sales Invoice Issue Interface | docs/05-doc-sources/ui-shots/system/2.15-normal-light-en.png | docs/05-doc-sources/ui-shots/system/2.15-normal-dark-en.png | tests/qa/SD/screenshots/2.15-normal-light-en.png | MISSING | 2 |
 | 2.16 | Sales Return View Interface | docs/05-doc-sources/ui-shots/system/2.16-normal-light-en.png | docs/05-doc-sources/ui-shots/system/2.16-normal-dark-en.png | tests/qa/SD/screenshots/2.16-normal-light-en.png | MISSING | 0 |
-| 2.17 | Sales Return Create Interface | MISSING | MISSING | MISSING | MISSING | 4 |
+| 2.17 | Sales Return Create Interface | docs/05-doc-sources/ui-shots/system/2.17-normal-light-en.png | docs/05-doc-sources/ui-shots/system/2.17-normal-dark-en.png | MISSING | MISSING | 4 |
 | 4.1 | Purchase Order View Interface | docs/05-doc-sources/ui-shots/system/4.1-normal-light-en.png | docs/05-doc-sources/ui-shots/system/4.1-normal-dark-en.png | MISSING | MISSING | 7 |
 | 4.2 | Purchase Order Create Interface | docs/05-doc-sources/ui-shots/system/4.2-normal-light-en.png | docs/05-doc-sources/ui-shots/system/4.2-normal-dark-en.png | tests/qa/PUR/screenshots/4.2-normal-light-en.png | MISSING | 2 |
 | 4.3 | Purchase Order Edit Interface | docs/05-doc-sources/ui-shots/system/4.3-normal-light-en.png | MISSING | tests/qa/PUR/screenshots/4.3-normal-light-en.png | MISSING | 1 |
@@ -63,7 +63,7 @@ Source: SRS 4.4 interface tables in `docs/02-modules/*/ui-spec.md`. `system/` im
 | 5.15 | Inventory Transfer Create Interface | docs/05-doc-sources/ui-shots/system/5.15-normal-light-en.png | docs/05-doc-sources/ui-shots/system/5.15-normal-dark-en.png | tests/qa/INV/screenshots/5.15-normal-light-en.png | tests/qa/INV/screenshots/5.15-normal-dark-en.png | 2 |
 | 5.16 | Inventory Transfer View Interface | docs/05-doc-sources/ui-shots/system/5.16-normal-light-en.png | MISSING | tests/qa/INV/screenshots/5.16-normal-light-en.png | tests/qa/INV/screenshots/5.16-normal-dark-en.png | 2 |
 | 5.17 | Inventory Transfer Edit Interface | docs/05-doc-sources/ui-shots/system/5.17-normal-light-en.png | MISSING | tests/qa/INV/screenshots/5.17-normal-light-en.png | tests/qa/INV/screenshots/5.17-normal-dark-en.png | 2 |
-| 5.18 | Stocktake Create Interface | MISSING | MISSING | tests/qa/INV/screenshots/5.18-normal-light-en.png | tests/qa/INV/screenshots/5.18-normal-dark-en.png | 2 |
+| 5.18 | Stocktake Create Interface | docs/05-doc-sources/ui-shots/system/5.18-normal-light-en.png | docs/05-doc-sources/ui-shots/system/5.18-normal-dark-en.png | tests/qa/INV/screenshots/5.18-normal-light-en.png | tests/qa/INV/screenshots/5.18-normal-dark-en.png | 2 |
 | 5.20 | Select Data Interface | MISSING | MISSING | MISSING | tests/qa/INV/screenshots/5.20-opening-normal-dark-en.png | 15 |
 | 5.21 | Product Initial Stock View Interface | docs/05-doc-sources/ui-shots/system/5.21-normal-light-en.png | docs/05-doc-sources/ui-shots/system/5.21-normal-dark-en.png | tests/qa/INV/screenshots/5.21-normal-light-en.png | tests/qa/INV/screenshots/5.21-normal-dark-en.png | 2 |
 | 5.22 | Product Initial Stock Create Interface | docs/05-doc-sources/ui-shots/system/5.22-normal-light-en.png | docs/05-doc-sources/ui-shots/system/5.22-normal-dark-en.png | tests/qa/INV/screenshots/5.22-normal-light-en.png | tests/qa/INV/screenshots/5.22-normal-dark-en.png | 2 |
@@ -207,4 +207,4 @@ Source: SRS 4.4 interface tables in `docs/02-modules/*/ui-spec.md`. `system/` im
 | 8.90 | Payment Term Create Interface | MISSING | MISSING | MISSING | MISSING | 0 |
 | 8.91 | Payment Term Edit Interface | MISSING | MISSING | MISSING | MISSING | 0 |
 
-Inventory: 200 interfaces; 105 seeded real light and 64 seeded real dark images; 79 exact normal English light QA candidates; 40 exact normal English dark QA candidates. QA candidates still need provenance and content review before use in SRS 4.5 or SDS 4.2.
+Inventory: 200 interfaces; 109 seeded real light and 68 seeded real dark images; 79 exact normal English light QA candidates; 40 exact normal English dark QA candidates. QA candidates still need provenance and content review before use in SRS 4.5 or SDS 4.2.
