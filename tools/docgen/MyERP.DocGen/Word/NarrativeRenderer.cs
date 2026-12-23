@@ -28,10 +28,10 @@ public sealed class NarrativeRenderer(RepositoryLayout layout)
             return;
         }
 
-        RenderBlocks(writer, MarkdownDocument.Load(path).Blocks, new MermaidCliRenderer(layout));
+        RenderBlocks(writer, MarkdownDocument.Load(path).Blocks, new MermaidCliRenderer(layout), new UseCaseRenderer(layout));
     }
 
-    public static void RenderBlocks(WordDocumentWriter writer, IEnumerable<MarkdownBlock> blocks, IMermaidRenderer? mermaid = null)
+    public static void RenderBlocks(WordDocumentWriter writer, IEnumerable<MarkdownBlock> blocks, IMermaidRenderer? mermaid = null, IUseCaseRenderer? useCase = null)
     {
         ArgumentNullException.ThrowIfNull(writer);
         ArgumentNullException.ThrowIfNull(blocks);
@@ -60,6 +60,13 @@ public sealed class NarrativeRenderer(RepositoryLayout layout)
                         throw new InvalidDataException($"Mermaid diagram at line {code.Line} is empty.");
                     }
                     writer.Image((mermaid ?? throw new InvalidOperationException("Mermaid renderer is required.")).RenderPng(code.Text));
+                    break;
+                case MarkdownCode code when code.Language.Equals("usecase", StringComparison.OrdinalIgnoreCase):
+                    if (string.IsNullOrWhiteSpace(code.Text))
+                    {
+                        throw new InvalidDataException($"Use case diagram at line {code.Line} is empty.");
+                    }
+                    writer.Image((useCase ?? throw new InvalidOperationException("Use case renderer is required.")).RenderPng(code.Text));
                     break;
                 case MarkdownCode code:
                     writer.Paragraph(code.Text);
