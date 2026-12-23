@@ -5,8 +5,8 @@
     "phase":  "P1",
     "currentModule":  "DOC",
     "currentWorkUnit":  "",
-    "lastCompletedWorkUnit":  "WU-DOC-P1-SRS-PROTO-ONLY",
-    "nextAction":  "第一期衝刺：按 backlog 收窄表次序，下一項為次序 25 WU-DOC-ADR-NAME-CLEANUP（在分支 feature/doc-p1-accept3 繼續，須於 24 合併前完成；次序 20–23 已在此分支完成、未合併 main）：按 CR-013 清除 docs/01-architecture/ 既有 ADR 中的內部參考系統名稱及對照編號，只改名稱字樣，不改決定、理由、日期、狀態；寫新 ADR（ADR-296）記錄豁免並引用 CR-013；完成後 git grep -i 掃描 src、tests、docs/01-architecture、docs/02-modules、README.md 為 0。之後 24 WU-DOC-P1-ACCEPT3-MERGE（全量驗證後合併 main）、26 WU-RUNNER-PAUSE-1231（CR-012 人手已決定）。WU-P0-E2E-NEAR-LIMIT（P3）在 26 之前不做。需新增測試的項目（WU-FI-010b3、WU-UX-P2-SHOT-P3、WU-UX-P2-SHOT-P3b、WU-SD-DEFAULT-CURRENCY、各 -T 項）屬 2027-01；13 項 deferredVerifications 不單獨挑驗。SRS 4.5 線框的版面資料用 Capture-RealUiShots.ps1 -Layout 重取（ADR-295，約 8 分鐘）；擷取：-Batch dialogs 為對話框／表單批，限流逾時用 MYERP_DOC_SHOT_ONLY=\u003cID,…\u003e 加 -NoBuild 重拍。注意：BI_SD_PERF_019／022 要在機器空閒時以 --max-threads 1 單獨跑；E2E 會重寫 tests/qa 與 docs/02-modules/SYS/screenshots 的截圖，提交前還原。",
+    "lastCompletedWorkUnit":  "WU-DOC-ADR-NAME-CLEANUP",
+    "nextAction":  "第一期衝刺：按 backlog 收窄表次序，次序 20–23、25 已在分支 feature/doc-p1-accept3 完成、未合併 main。下一項為次序 24 WU-DOC-P1-ACCEPT3-MERGE（在該分支執行）：先跑一次 Test-SqlMemoryGate.ps1；PASS 後做後端 Debug 建置與全量測試（BI_SD_PERF_019／022 另行單獨跑）、前端 ng build 與單元測試、模擬 E2E、真實 API E2E，還原 E2E 重寫的截圖，帶 DB 重產 SRS／SDS／需求總表 0 Error，Test-ForbiddenNames.ps1 為 0；全部通過後合併 main、push、刪分支。再下一輪做 26 WU-RUNNER-PAUSE-1231（CR-012 人手已決定）。WU-P0-E2E-NEAR-LIMIT（P3）在 26 之前不做。需新增測試的項目（WU-FI-010b3、WU-UX-P2-SHOT-P3、WU-UX-P2-SHOT-P3b、WU-SD-DEFAULT-CURRENCY、各 -T 項）屬 2027-01；13 項 deferredVerifications 不單獨挑驗。SRS 4.5 線框的版面資料用 Capture-RealUiShots.ps1 -Layout 重取（ADR-295，約 8 分鐘）；擷取：-Batch dialogs 為對話框／表單批，限流逾時用 MYERP_DOC_SHOT_ONLY=\u003cID,…\u003e 加 -NoBuild 重拍。注意：BI_SD_PERF_019／022 要在機器空閒時以 --max-threads 1 單獨跑；E2E 會重寫 tests/qa 與 docs/02-modules/SYS/screenshots 的截圖，提交前還原。",
     "modules":  {
                     "SYS":  "DONE",
                     "MD":  "DONE",
@@ -26,7 +26,7 @@
                 },
     "idCounters":  {
                        "REQ_DS43":  249,
-                       "ADR":  295,
+                       "ADR":  296,
                        "nextSrsModuleNo":  17
                    },
     "workUnitAttempts":  {
@@ -311,7 +311,7 @@
                          {
                              "branch":  "feature/doc-p1-accept3",
                              "reason":  "第一期次序 20–25 共用分支（人手第三次驗收）；次序 24 全量驗證後才合併 main",
-                             "pending":  "次序 25，然後 24 合併（20–23 已完成）"
+                             "pending":  "次序 24 全量驗證及合併（20–23、25 已完成）"
                          }
                      ],
     "ideation":  {
@@ -319,5 +319,5 @@
                      "consecutiveRoundsWithoutIdea":  0
                  },
     "lastSuccessfulPush":  "2026-12-24T02:39:16+08:00",
-    "updatedAt":  "2026-12-24T02:39:16+08:00"
+    "updatedAt":  "2026-12-24T02:42:52+08:00"
 }
