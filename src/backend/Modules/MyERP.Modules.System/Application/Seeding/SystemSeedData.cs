@@ -59,7 +59,6 @@ public static class SystemSeedData
         ], "Acme Trading (HK) Limited"),
     ];
 
-    /// <summary>每間公司都建立的部門；部門不指定分店（全公司共用）。</summary>
     /// <summary>
     /// 依種子語言取得示範公司：英文模式改用英文代碼、本位幣與名稱（含分店，ADR-294）；
     /// 其他模式原樣回傳 <see cref="Companies"/>，既有開發庫、測試與 E2E 不受影響。
@@ -75,6 +74,7 @@ public static class SystemSeedData
                 Branches = [.. c.Branches.Select(b => b with { Code = b.EnglishCode ?? b.Code, Name = b.EnglishName ?? b.Name })],
             })];
 
+    /// <summary>每間公司都建立的部門；部門不指定分店（全公司共用）。</summary>
     public static IReadOnlyList<SeedOrganizationUnit> Departments { get; } =
     [
         new("ADM", "管理部", "Administration"),
