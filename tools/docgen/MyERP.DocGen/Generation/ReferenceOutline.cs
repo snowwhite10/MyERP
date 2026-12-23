@@ -9,7 +9,7 @@ namespace MyERP.DocGen.Generation;
 /// BlueWhale SRS / SDS 第 1–3 層標題（WU-P0-013 從參考 docx 抽出；參考檔不提交，所以內建於此）。
 /// 已套用 MyERP 修正：「4.1.1 General Functionsdata」補空格。SRS 2.2.x 依 MyERP 模組產生，不比對。
 /// </summary>
-public static partial class BlueWhaleOutline
+public static partial class ReferenceOutline
 {
     public static IReadOnlyList<OutlineEntry> Srs { get; } = Parse("""
         1|Non-Disclosure Agreement

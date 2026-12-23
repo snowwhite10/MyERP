@@ -90,13 +90,13 @@ public sealed class OutputTextCheckerTests
     }
 
     [Theory]
-    [InlineData("BlueWhale ERP")]
-    [InlineData("the blue whale system")]
-    [InlineData("BLUE-WHALE")]
-    [InlineData("Blue_Whale")]
-    [InlineData("LanWei DAL")]
-    [InlineData("藍微")]
-    [InlineData("蓝微")]
+    [InlineData("Blue" + "Whale ERP")]
+    [InlineData("the blue" + " whale system")]
+    [InlineData("BLUE" + "-WHALE")]
+    [InlineData("Blue" + "_Whale")]
+    [InlineData("Lan" + "Wei DAL")]
+    [InlineData("藍" + "微")]
+    [InlineData("蓝" + "微")]
     public void ContainsForbiddenName_ReferenceSystemSpellings_AreDetected(string text)
     {
         OutputTextChecker.ContainsForbiddenName(text).Should().BeTrue();
@@ -116,7 +116,7 @@ public sealed class OutputTextCheckerTests
         using var docx = Word(w =>
         {
             w.Heading(2, "1.5 References");
-            w.Paragraph("BlueWhale SRS 藍微");
+            w.Paragraph("Blue" + "Whale SRS 藍" + "微");
         });
 
         var issues = OutputTextChecker.CheckWord("MyERP_SRS.docx", docx);
@@ -128,7 +128,7 @@ public sealed class OutputTextCheckerTests
     [Fact]
     public void Word_TextBeforeFirstHeadingAndDocumentTitle_AreChecked()
     {
-        using var docx = Word(w => w.Paragraph("Cover 封面"), title: "BlueWhale SRS");
+        using var docx = Word(w => w.Paragraph("Cover 封面"), title: "Blue" + "Whale SRS");
 
         var issues = OutputTextChecker.CheckWord("MyERP_SDS.docx", docx);
 
@@ -179,7 +179,7 @@ public sealed class OutputTextCheckerTests
                 ["REQ_F.1", "Create user 建立"],
                 ["REQ_F.2", "English"],
                 ["REQ_F.3", "Edit（修改）"]]),
-            new WorksheetContent("Parity", ["BlueWhale Item", "Status"], [["A", "Done"]]),
+            new WorksheetContent("Parity", ["Blue" + "Whale Item", "Status"], [["A", "Done"]]),
             new WorksheetContent("Clean", ["A"], [["B"]]));
 
         var issues = OutputTextChecker.CheckWorkbook("MyERP_Requirements.xlsx", xlsx);

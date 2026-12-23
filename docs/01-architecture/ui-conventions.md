@@ -24,7 +24,7 @@ src/frontend/src/app/
 
 ## 2. 版面（Layout）
 
-- 左側選單（可收合，對應 BlueWhale *Navigation Menu Collapsed / Expanded*）＋頂列（公司切換、語言、主題、通知、用戶選單）＋內容區（麵包屑 + 頁面標題 + 內容）。
+- 左側選單（可收合，分 *Navigation Menu Collapsed / Expanded* 兩種狀態）＋頂列（公司切換、語言、主題、通知、用戶選單）＋內容區（麵包屑 + 頁面標題 + 內容）。
 - 選單依權限動態產生：無 `VIEW` 權限的模組 / 頁面不顯示。
 - 側邊選單第二層項目帶 `title`（翻譯後的完整名稱）：較長名稱（例如英文 “Purchase invoice accounts”）在側欄被截斷時，滑鼠停留可看到全文（WU-FI-003a2d）。
 - 間距使用 8 px 格線（8 / 16 / 24 / 32）；內容區左右留白 24 px；卡片圓角 8 px。
@@ -109,7 +109,7 @@ src/frontend/src/app/
 ## 6. 標準單據頁（`erp-document-page`）
 
 1. **表頭列**：單號、狀態標籤、**上一筆 / 下一筆**（依進入時的列表篩選與排序）、動作按鈕（依狀態與權限顯示：儲存、送審、核准、退回、作廢、過帳、列印、複製）。
-2. **表頭表單**：桌面 3 欄 / 平板 1–2 欄；必填欄位標示 `*`；選擇主檔一律用**選擇視窗**（`erp-select-dialog`，對應 BlueWhale *Select Client Interface* 等）或可搜尋下拉。
+2. **表頭表單**：桌面 3 欄 / 平板 1–2 欄；必填欄位標示 `*`；選擇主檔一律用**選擇視窗**（`erp-select-dialog`，例如 *Select Client Interface*）或可搜尋下拉。
 3. **明細表格**：可編輯表格（新增行、刪除行、複製行、鍵盤 Tab / Enter 移動）；行金額即時預覽，儲存後以後端計算為準；表尾合計列。
 4. **頁籤區**：審批記錄、附件、稽核歷史（欄位級新舊值，來自 `sys_audit_log`）、關聯單據。
 5. 未儲存離開時提示確認；409（版本衝突）提示重新載入。保留輸入的表單用 `errors.COMMON.CONCURRENCY.CONFLICT`（請重新載入後再試）並提供確認重載；已自動重新讀取保存資料的畫面（如 PUR 採購單／收貨／退貨詳情動作）改用 `CONFLICT_RELOADED_ERROR_KEY`＝`errors.COMMON.CONCURRENCY.CONFLICT_RELOADED`（已重新載入最新資料，請檢查後再試），不再叫用戶自行重新載入（WU-SYS-CONFLICT-MSG）。
@@ -125,7 +125,7 @@ src/frontend/src/app/
 - 無效欄位的紅框與聚焦（WU-P0-INVALID-FOCUS）：`input／textarea／select[aria-invalid=true]`（含外層 affix wrapper、input-number）的紅框以 `!important` 蓋過元件內中性邊框與 ng-zorro 的 hover／focus 藍框，元件不必再自行補 `border-color`；聚焦中的無效欄位（含已觸碰無效的 nz-input／nz-select）保留紅框並改用 `--erp-color-error-focus-ring` 紅色焦點陰影，`:focus-visible` 外框改為 `--erp-color-error-text`，不得出現主色藍框。E2E 以 `contrast.ts` 的 `expectErrorFocus()` 斷言（聚焦、紅框、外框與陰影皆紅色且有焦點指示）；切換主題的按鈕會取走焦點，深色斷言前先重新 `focus()`。
 - 淺色主題提示底色（WU-P0-ALERT-LIGHT）：ng-zorro 由 `colorPalette(@success-color, 1)` 等衍生的 success／info 提示底色在深色馬卡龍主色下變成灰綠 `#afbab1`、灰藍 `#d5dee3`，看似停用面板；`ng-zorro-light.less` 改設 success 底 `#edf7ef`／框 `#a9d5b5`、info 底 `#eef4fb`／框 `#b3cbe6`（同時覆蓋 `@*-color-deprecated-bg/border`，標籤一致）；warning、error 衍生色本已清楚，不變。E2E 以 `contrast.ts` 的 `expectClearLightAlert()` 斷言（底色每通道 ≥225 且帶同色相、邊框帶色、訊息文字 ≥4.5:1）。暗色主題獨立 bundle，不受影響。
 - 共用指令 `ErpFormErrors`（`shared/forms/form-errors.ts`，WU-UI-ERRFOCUS）：`<form [formGroup] erpFormErrors>` 每次繪製後替已觸碰且無效、或後面緊接 `role="alert"` 錯誤訊息的欄位設 `aria-invalid="true"`，錯誤訊息自動補 id 並以 `aria-describedby` 關聯（保留欄位原有描述 id）；儲存函式在 `markAllAsTouched()` 後若無效呼叫 `focusFirstInvalid(this.form)`，下一次繪製後聚焦第一個錯誤欄位（nz-select 等宿主不可聚焦時聚焦其內輸入框）。錯誤訊息須寫在欄位（或其包裝元素）之後、下一個欄位或 `<label>` 之前；表單層級錯誤（如密碼不一致）放在相關欄位之後即可被關聯。新表單一律套用，不再逐欄手寫 `[attr.aria-invalid]`。
-- 按鈕順序：主要動作在右（儲存 / 確定），取消在左；危險動作（刪除、作廢）用 `nzDanger` 並**必須**二次確認（`erp-confirm`，對應 BlueWhale 確認框）。
+- 按鈕順序：主要動作在右（儲存 / 確定），取消在左；危險動作（刪除、作廢）用 `nzDanger` 並**必須**二次確認（`erp-confirm` 確認框）。
 - 提示：成功操作用 `nz-message`（3 秒）；需要用戶注意的結果（匯入結果）用 `nz-modal` 提示框。
 - 防重複提交：送出後按鈕 loading 並停用。
 - 鍵盤：`Ctrl+S` 儲存、`Esc` 關閉對話框。MD／SYS 的 nz-modal 表單保留 `(ngSubmit)`，在表單內放隱藏的原生 `type="submit"` 按鈕，讓單行輸入按 Enter 觸發相同的保存與驗證流程；`textarea` 的 Enter 仍只換行。對話框頁尾保存鈕沿用同一個 handler。

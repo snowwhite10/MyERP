@@ -56,13 +56,13 @@ public abstract class PartnerContact : PartnerChild
     public string? Note { get; set; }
 }
 
-/// <summary>客戶聯絡人（BlueWhale ClientContact）。</summary>
+/// <summary>客戶聯絡人。</summary>
 public sealed class CustomerContact : PartnerContact;
 
-/// <summary>供應商聯絡人（BlueWhale VendorLinkman）；供應商不設地址子表（ADR-043）。</summary>
+/// <summary>供應商聯絡人；供應商不設地址子表（ADR-043）。</summary>
 public sealed class SupplierContact : PartnerContact;
 
-/// <summary>客戶送貨地址（BlueWhale ClientAddress）；銷售單據保存地址快照。</summary>
+/// <summary>客戶送貨地址；銷售單據保存地址快照。</summary>
 public sealed class CustomerAddress : PartnerChild
 {
     public const int RecipientMaxLength = 100;

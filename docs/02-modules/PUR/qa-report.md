@@ -12,7 +12,7 @@
 
 | # | 截圖／位置 | 清單 | 問題與程度 | 處理 |
 |---|---|---|---|---|
-| 1 | 原缺 `4.7-*` | D3 | PUR 介面規格遺漏 BlueWhale 4.7 Select Supplier，P2 | 在 `ui-spec.md` 補 4.7、REQ_IO_A4.7.1～3，並補正常／錯誤英文亮暗四圖。 |
+| 1 | 原缺 `4.7-*` | D3 | PUR 介面規格遺漏 4.7 Select Supplier，P2 | 在 `ui-spec.md` 補 4.7、REQ_IO_A4.7.1～3，並補正常／錯誤英文亮暗四圖。 |
 | 2 | `select-dialog.ts` 搜尋欄 | B／表單 | 共用選擇框缺 `name`／`autocomplete`，placeholder 未以省略號結尾，P3 | 既有 backlog `WU-INV-SELECT-ATTR` 已涵蓋，第二期處理。 |
 | 3 | DocGen consistency-report | D3 | FI／BI 既有 33 個介面來源 Error 阻止全域一致性與打 tag | 記 `blocked.md`，按第一期次序 8–9 處理；本輪不跨模組改來源。 |
 

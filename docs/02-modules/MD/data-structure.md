@@ -91,7 +91,7 @@ erDiagram
 |---|---|---|---|---|---|
 | REQ_DS43.107 | 1.0 | md_supplier_category | This table stores supplier categories within a company. | Developer | REQ_F4118.9.1, REQ_F4118.9.2, REQ_F4118.9.3, REQ_F4118.9.4 |
 
-欄位與 `md_customer_category` 相同（BlueWhale VendorType，REQ_DS43.69）：`id` bigint identity 主鍵；`company_id` bigint；`code` varchar(30)，公司內唯一（含軟刪除）；`name` nvarchar(200)；`is_active`、`is_deleted`；可空且檢查 JSON 的 `custom_fields`；審計欄位及 `version`。唯一索引 `ux_md_supplier_category_company_id_code`、名稱排序索引 `ix_md_supplier_category_company_id_name`。另建唯一約束 `ak_md_supplier_category_company_id_id`，供 WU-MD-007 的 `md_supplier` 以 `(company_id, category_id)` 複合外鍵參照，在資料庫層阻止跨公司分類。兩種分類共用 EF 設定 `MasterCategoryModel` 與領域基底 `MasterCategory`。
+欄位與 `md_customer_category` 相同：`id` bigint identity 主鍵；`company_id` bigint；`code` varchar(30)，公司內唯一（含軟刪除）；`name` nvarchar(200)；`is_active`、`is_deleted`；可空且檢查 JSON 的 `custom_fields`；審計欄位及 `version`。唯一索引 `ux_md_supplier_category_company_id_code`、名稱排序索引 `ix_md_supplier_category_company_id_name`。另建唯一約束 `ak_md_supplier_category_company_id_id`，供 WU-MD-007 的 `md_supplier` 以 `(company_id, category_id)` 複合外鍵參照，在資料庫層阻止跨公司分類。兩種分類共用 EF 設定 `MasterCategoryModel` 與領域基底 `MasterCategory`。
 
 ```mermaid
 erDiagram
@@ -113,7 +113,7 @@ erDiagram
 |---|---|---|---|---|---|
 | REQ_DS43.108 | 1.2 | md_supplier | This table stores supplier master records within a company. | Developer | REQ_F4118.2.1, REQ_F4118.2.2, REQ_F4118.2.3, REQ_F4118.2.4, REQ_F4118.2.5, REQ_F4118.2.6, REQ_F4118.2.7, REQ_F4118.2.8 |
 
-欄位與 `md_customer` 相同（BlueWhale Vendor，REQ_DS43.72）：`id` bigint identity 主鍵、`company_id` bigint、`code` varchar(30)、`name` nvarchar(200)、可空 `category_id`、`is_active`／`is_deleted`、`version`、審計欄位與可空且檢查 JSON 的 `custom_fields`。唯一索引 `ux_md_supplier_company_id_code`（含軟刪除）、名稱索引 `ix_md_supplier_company_id_name`；分類以複合外鍵 `fk_md_supplier_md_supplier_category_company_id_category_id`（`(company_id, category_id)` → `ak_md_supplier_category_company_id_id`）參照，阻止跨公司及刪除已引用分類。客戶與供應商共用領域基底 `BusinessPartner<TCategory>` 及 EF 設定 `BusinessPartnerModel`；migration `MasterData_Supplier` 只新增此表，`md_customer` 結構不變。
+欄位與 `md_customer` 相同：`id` bigint identity 主鍵、`company_id` bigint、`code` varchar(30)、`name` nvarchar(200)、可空 `category_id`、`is_active`／`is_deleted`、`version`、審計欄位與可空且檢查 JSON 的 `custom_fields`。唯一索引 `ux_md_supplier_company_id_code`（含軟刪除）、名稱索引 `ix_md_supplier_company_id_name`；分類以複合外鍵 `fk_md_supplier_md_supplier_category_company_id_category_id`（`(company_id, category_id)` → `ak_md_supplier_category_company_id_id`）參照，阻止跨公司及刪除已引用分類。客戶與供應商共用領域基底 `BusinessPartner<TCategory>` 及 EF 設定 `BusinessPartnerModel`；migration `MasterData_Supplier` 只新增此表，`md_customer` 結構不變。
 
 WU-MD-024 加 `review_status` varchar(16) 非空，值為 Pending／Approved／Rejected（CHECK `ck_md_supplier_review_status`），新增預設 Pending；migration `MasterData_SupplierReview` 將既有供應商設為 Approved。欄位、CHECK 與預設值改由共用 `BusinessPartnerModel` 設定，客戶與供應商一致（`md_customer` 無結構變更）。SYS 審批只存供應商 ID，MD 不建跨模組 SYS FK。
 
@@ -143,9 +143,9 @@ erDiagram
 | REQ_DS43.109 | 1.0 | md_uom | This table stores units of measurement within a company. | Developer | REQ_F4118.13.1, REQ_F4118.13.2, REQ_F4118.13.3, REQ_F4118.13.4 |
 | REQ_DS43.110 | 1.0 | md_uom_conversion | This table stores conversion factors between units of measurement within a company. | Developer | REQ_F4118.13.1, REQ_F4118.13.2, REQ_F4118.13.3, REQ_F4118.13.4 |
 
-`md_uom`（BlueWhale unit，REQ_DS43.85）沿用分類欄位（`id`、`company_id`、`code` varchar(30)、`name` nvarchar(200)、`is_active`／`is_deleted`、`version`、審計欄位、檢查 JSON 的 `custom_fields`），另加 `decimal_places` int（檢查 `ck_md_uom_decimal_places`：0–6）。唯一索引 `ux_md_uom_company_id_code`（含軟刪除）、名稱索引；備用鍵 `ak_md_uom_company_id_id` 供換算複合外鍵。
+`md_uom` 沿用分類欄位（`id`、`company_id`、`code` varchar(30)、`name` nvarchar(200)、`is_active`／`is_deleted`、`version`、審計欄位、檢查 JSON 的 `custom_fields`），另加 `decimal_places` int（檢查 `ck_md_uom_decimal_places`：0–6）。唯一索引 `ux_md_uom_company_id_code`（含軟刪除）、名稱索引；備用鍵 `ak_md_uom_company_id_id` 供換算複合外鍵。
 
-`md_uom_conversion`（MyERP 新增，BlueWhale 無對應）：`id` bigint identity、`company_id`、`from_uom_id`、`to_uom_id`、`factor` decimal(15,6)、`is_deleted`、`version`、審計欄位。檢查 `ck_md_uom_conversion_factor`（大於 0）與 `ck_md_uom_conversion_units`（兩端不同）；過濾唯一索引 `ux_md_uom_conversion_company_id_from_uom_id_to_uom_id`（`is_deleted = 0`）；兩條複合外鍵 `(company_id, from_uom_id)`／`(company_id, to_uom_id)` 參照 `ak_md_uom_company_id_id`，阻止跨公司單位。反向、循環換算由服務以換算圖及 applock 阻止（ADR-034）。migration `MasterData_Uom`。
+`md_uom_conversion`：`id` bigint identity、`company_id`、`from_uom_id`、`to_uom_id`、`factor` decimal(15,6)、`is_deleted`、`version`、審計欄位。檢查 `ck_md_uom_conversion_factor`（大於 0）與 `ck_md_uom_conversion_units`（兩端不同）；過濾唯一索引 `ux_md_uom_conversion_company_id_from_uom_id_to_uom_id`（`is_deleted = 0`）；兩條複合外鍵 `(company_id, from_uom_id)`／`(company_id, to_uom_id)` 參照 `ak_md_uom_company_id_id`，阻止跨公司單位。反向、循環換算由服務以換算圖及 applock 阻止（ADR-034）。migration `MasterData_Uom`。
 
 ```mermaid
 erDiagram
@@ -180,9 +180,9 @@ erDiagram
 | REQ_DS43.111 | 1.0 | md_item_brand | This table stores item brands within a company. | Developer | REQ_F4118.11.1, REQ_F4118.11.2, REQ_F4118.11.3, REQ_F4118.11.4 |
 | REQ_DS43.112 | 1.0 | md_item_category | This table stores the item category tree within a company. | Developer | REQ_F4118.10.1, REQ_F4118.10.2, REQ_F4118.10.3, REQ_F4118.10.4 |
 
-`md_item_brand`（BlueWhale Brand REQ_DS43.3／GoodsBrand REQ_DS43.52，兩表重複，合併為一張）沿用分類欄位（`id`、`company_id`、`code` varchar(30)、`name` nvarchar(200)、`is_active`／`is_deleted`、`version`、審計欄位、檢查 JSON 的 `custom_fields`）；唯一索引 `ux_md_item_brand_company_id_code`（含軟刪除）、名稱索引；備用鍵 `ak_md_item_brand_company_id_id` 供物料（WU-MD-012）複合外鍵。
+`md_item_brand` 沿用分類欄位（`id`、`company_id`、`code` varchar(30)、`name` nvarchar(200)、`is_active`／`is_deleted`、`version`、審計欄位、檢查 JSON 的 `custom_fields`）；唯一索引 `ux_md_item_brand_company_id_code`（含軟刪除）、名稱索引；備用鍵 `ak_md_item_brand_company_id_id` 供物料（WU-MD-012）複合外鍵。
 
-`md_item_category`（BlueWhale GoodsType，REQ_DS43.44）沿用分類欄位，另加 `parent_id` bigint null。複合外鍵 `(company_id, parent_id)` 參照自身備用鍵 `ak_md_item_category_company_id_id`（NO ACTION），資料庫層阻止跨公司掛載；檢查 `ck_md_item_category_parent`（`parent_id <> id`）；索引 `ix_md_item_category_company_id_parent_id`。不可成環、最多 5 層、上層須啟用、有子分類不可刪除由服務以公司級 applock（`md_item_category:{companyId}`）序列化檢查。分類圖片（REQ_DS43.39）留給 WU-MD-013。migration `MasterData_ItemBrandCategory`。
+`md_item_category` 沿用分類欄位，另加 `parent_id` bigint null。複合外鍵 `(company_id, parent_id)` 參照自身備用鍵 `ak_md_item_category_company_id_id`（NO ACTION），資料庫層阻止跨公司掛載；檢查 `ck_md_item_category_parent`（`parent_id <> id`）；索引 `ix_md_item_category_company_id_parent_id`。不可成環、最多 5 層、上層須啟用、有子分類不可刪除由服務以公司級 applock（`md_item_category:{companyId}`）序列化檢查。分類圖片留給 WU-MD-013。migration `MasterData_ItemBrandCategory`。
 
 ```mermaid
 erDiagram
@@ -405,7 +405,7 @@ erDiagram
 | REQ_DS43.122 | 1.0 | md_settlement_method | This table stores the settlement methods used by receipts and payments. | Developer | REQ_F4118.14.1, REQ_F4118.14.2, REQ_F4118.14.3, REQ_F4118.14.4, REQ_F4118.14.5 |
 | REQ_DS43.123 | 1.0 | md_payment_term | This table stores payment terms and the rules for calculating due dates. | Developer | REQ_F4118.40.1, REQ_F4118.40.2, REQ_F4118.40.3, REQ_F4118.40.4, REQ_F4118.40.5 |
 
-兩張表都沿用分類基底欄位（`code` varchar(30) 公司內唯一含軟刪除 `ux_{table}_company_id_code`、`name` nvarchar(200)、`custom_fields` JSON 檢查、啟用、軟刪除、版本、審計欄位）。`md_settlement_method` 對應 BlueWhale `PayType`（REQ_DS43.55），不參照資金帳戶。`md_payment_term` 另加 `due_type` varchar(20)（`NetDays`／`ClosingDays`／`ClosingMonthDay`，CHECK `ck_md_payment_term_due_type`）、可空 int `days`（0–365）、`closing_day`（1–31，31 = 月底）、`months`（0–12）、`payment_day`（1–31）。CHECK `ck_md_payment_term_rule` 規定各規則只填自己的欄位（`NetDays`：days；`ClosingDays`：closing_day、days；`ClosingMonthDay`：closing_day、months、payment_day），`ck_md_payment_term_ranges` 檢查範圍（ADR-040）。
+兩張表都沿用分類基底欄位（`code` varchar(30) 公司內唯一含軟刪除 `ux_{table}_company_id_code`、`name` nvarchar(200)、`custom_fields` JSON 檢查、啟用、軟刪除、版本、審計欄位）。`md_settlement_method` 不參照資金帳戶。`md_payment_term` 另加 `due_type` varchar(20)（`NetDays`／`ClosingDays`／`ClosingMonthDay`，CHECK `ck_md_payment_term_due_type`）、可空 int `days`（0–365）、`closing_day`（1–31，31 = 月底）、`months`（0–12）、`payment_day`（1–31）。CHECK `ck_md_payment_term_rule` 規定各規則只填自己的欄位（`NetDays`：days；`ClosingDays`：closing_day、days；`ClosingMonthDay`：closing_day、months、payment_day），`ck_md_payment_term_ranges` 檢查範圍（ADR-040）。
 
 ```mermaid
 erDiagram
@@ -569,7 +569,7 @@ erDiagram
 |---|---|---|---|---|---|
 | REQ_DS43.131 | 1.0 | md_item_image | This table stores the images of products. | Developer | REQ_F4118.44.1, REQ_F4118.44.2, REQ_F4118.44.3, REQ_F4118.44.4 |
 
-`md_item_image`（對應 BlueWhale REQ_DS43.60 GoodsImages）：`id` bigint identity；`company_id` bigint；`item_id` bigint；`content_type` varchar(30)（CHECK `ck_md_item_image_content_type` 只允許 `image/png`、`image/jpeg`）；`file_name` nvarchar(200)；`size_bytes`、`width`、`height` int（上傳時由檔案內容解析）；`content` varbinary(max)；`sort_order` int（CHECK `ck_md_item_image_sort_order` 0–9999）；`is_primary` bit；`version` 與審計欄位。沒有 `custom_fields`、`is_active`、`is_deleted`：圖片是物料的附屬內容，實體刪除（ADR-045）。索引 `ix_md_item_image_company_id_item_id_sort_order` 供列表排序與外鍵；篩選唯一索引 `ux_md_item_image_company_id_item_id_primary`（`[is_primary] = 1`）保證每物料最多一張主圖；以 `(company_id, item_id)` 複合外鍵 `fk_md_item_image_md_item_company_id_item_id` 參照 `md_item` 的 `ak_md_item_company_id_id`。Migration：`MasterData_ItemImage`。
+`md_item_image`：`id` bigint identity；`company_id` bigint；`item_id` bigint；`content_type` varchar(30)（CHECK `ck_md_item_image_content_type` 只允許 `image/png`、`image/jpeg`）；`file_name` nvarchar(200)；`size_bytes`、`width`、`height` int（上傳時由檔案內容解析）；`content` varbinary(max)；`sort_order` int（CHECK `ck_md_item_image_sort_order` 0–9999）；`is_primary` bit；`version` 與審計欄位。沒有 `custom_fields`、`is_active`、`is_deleted`：圖片是物料的附屬內容，實體刪除（ADR-045）。索引 `ix_md_item_image_company_id_item_id_sort_order` 供列表排序與外鍵；篩選唯一索引 `ux_md_item_image_company_id_item_id_primary`（`[is_primary] = 1`）保證每物料最多一張主圖；以 `(company_id, item_id)` 複合外鍵 `fk_md_item_image_md_item_company_id_item_id` 參照 `md_item` 的 `ak_md_item_company_id_id`。Migration：`MasterData_ItemImage`。
 
 ```mermaid
 erDiagram
@@ -596,7 +596,7 @@ erDiagram
 | REQ_DS43.132 | 1.0 | md_item_attribute | This table stores the attribute definitions of products. | Developer | REQ_F4118.45.1, REQ_F4118.45.2, REQ_F4118.45.3, REQ_F4118.45.4 |
 | REQ_DS43.133 | 1.0 | md_item_attribute_value | This table stores the attribute values of products. | Developer | REQ_F4118.45.5, REQ_F4118.45.6 |
 
-`md_item_attribute`（對應 BlueWhale REQ_DS43.32 GoodsAttribute）：沿用分類基底（`code` varchar(30)、`name` nvarchar(200)、`custom_fields`、`is_active`、`is_deleted` 與 6.4 節必備欄位），加 `sort_order` int（CHECK `ck_md_item_attribute_sort_order` 0–9999）；`ux_md_item_attribute_company_id_code`、`ix_md_item_attribute_company_id_name`；唯一約束 `ak_md_item_attribute_company_id_id` 供複合外鍵參照。實體類別為 `ItemAttributeDefinition`（CA1711 不允許以 Attribute 結尾）。
+`md_item_attribute`：沿用分類基底（`code` varchar(30)、`name` nvarchar(200)、`custom_fields`、`is_active`、`is_deleted` 與 6.4 節必備欄位），加 `sort_order` int（CHECK `ck_md_item_attribute_sort_order` 0–9999）；`ux_md_item_attribute_company_id_code`、`ix_md_item_attribute_company_id_name`；唯一約束 `ak_md_item_attribute_company_id_id` 供複合外鍵參照。實體類別為 `ItemAttributeDefinition`（CA1711 不允許以 Attribute 結尾）。
 
 `md_item_attribute_value`（對應 SDS 的 `GoodsAttributeList`，舊系統沒有值欄位）：`id` bigint identity；`company_id`、`item_id`、`attribute_id` bigint；`value` nvarchar(200)（CHECK `ck_md_item_attribute_value_value` `LEN([value]) > 0`）；`version` 與審計欄位。沒有 `custom_fields`、`is_active`、`is_deleted`：值是物料的附屬內容，整批取代時實體刪除，稽核記錄 DELETE（ADR-045）。唯一索引 `ux_md_item_attribute_value_company_id_item_id_attribute_id` 保證同一物料同一屬性只有一個值，也涵蓋物料外鍵；`ix_md_item_attribute_value_company_id_attribute_id` 供屬性外鍵、使用數與刪除檢查。複合外鍵 `fk_md_item_attribute_value_md_item_company_id_item_id`、`fk_md_item_attribute_value_md_item_attribute_company_id_attribute_id` 限同公司。Migration：`MasterData_ItemAttributes`。
 

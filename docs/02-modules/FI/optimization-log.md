@@ -727,7 +727,7 @@ The first other-payment concept could have treated any supplier transfer as sett
 
 ## WU-FI-009d design review
 
-Review found three risks: using today's open AR/AP as an old opening balance, treating an unapplied receipt/payment as an allocation, and paging by a maximum identity that could include a transaction committed later with a lower identity. BR-FI-068–070 use signed committed source movements, exclude unapplied cash and require a durable cutoff for the exact committed set. FI-STMT-008/009 require two-connection and token tests before BI exposes paging/export. BI retains ownership of BlueWhale statement reports and cannot read FI tables. No product code, migration, UI or executable financial test was added; SQL-dependent acceptance remains TODO.
+Review found three risks: using today's open AR/AP as an old opening balance, treating an unapplied receipt/payment as an allocation, and paging by a maximum identity that could include a transaction committed later with a lower identity. BR-FI-068–070 use signed committed source movements, exclude unapplied cash and require a durable cutoff for the exact committed set. FI-STMT-008/009 require two-connection and token tests before BI exposes paging/export. BI retains ownership of the statement reports and cannot read FI tables. No product code, migration, UI or executable financial test was added; SQL-dependent acceptance remains TODO.
 
 ## WU-FI-010d design review
 
@@ -1389,7 +1389,7 @@ The interrupted implementation initially reused the general sales-map postabilit
 - `other-payment-map-editor.ts`: unchanged mapping initially used an undefined warning text token and looked like plain text in dark mode. Replaced it with the shared ng-zorro warning alert; mock E2E now asserts the warning and unchanged data, and light/dark screenshots show contrast.
 - `other-payment-editor.ts`: create/update initially copied the JSON response directly, which could round `decimal(19,4)` in JavaScript. It now re-reads the saved detail as decimal text before display; the browser sends decimal text and the backend DTO explicitly accepts that format. Real HTTP test proves an amount beyond binary64 integer precision survives create/update.
 - `other-payment-page.ts`: resetting filters initially closed the inline editor, losing unsaved input. Filter reset now preserves it; company switch clears cross-company context and route leave uses the shared unsaved guard. Unit test covers dirty editor and filter reset.
-- `ui-spec.md`: first DocGen run found 6.11/6.12 conflicted with BlueWhale's reserved Create/Edit interface names and rejected range-form requirement references. Corrected to Create 6.11, Edit 6.12, new mapping 6.32 with explicit requirement IDs; second SQL-backed DocGen run had 0 Error, 614 existing Warning.
+- `ui-spec.md`: first DocGen run found 6.11/6.12 conflicted with the reserved Create/Edit interface names and rejected range-form requirement references. Corrected to Create 6.11, Edit 6.12, new mapping 6.32 with explicit requirement IDs; second SQL-backed DocGen run had 0 Error, 614 existing Warning.
 - Web Interface Guidelines review of the three changed UI files: form controls have labels, focus-visible rings, autocomplete hints, semantic actions and meaningful loading/errors; 1–100 row lists are paged. The pre-existing 6.10 filter query is local component state rather than URL state; this is a P3 navigation improvement for a later list refinement, not a blocker to the payment write flow.
 
 ## WU-FI-008c3 other payment real API E2E (2026-11-28T00:33:43+08:00)

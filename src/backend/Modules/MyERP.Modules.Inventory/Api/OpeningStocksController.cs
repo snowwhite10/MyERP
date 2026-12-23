@@ -21,7 +21,7 @@ public sealed record OpeningStockResponse(long Id, string RequestKey, DateOnly O
     DateTime PostedAt, DateTime CreatedAt, bool Replayed, IReadOnlyList<OpeningStockLineResponse> Lines);
 
 /// <summary>
-/// 物料期初庫存（REQ_F4115.23.1–4、ADR-059，對應 BlueWhale 4.4.1.8.14）。提交即以 <c>OPENING_STOCK</c> 入庫過帳，
+/// 物料期初庫存（REQ_F4115.23.1–4、ADR-059）。提交即以 <c>OPENING_STOCK</c> 入庫過帳，
 /// 不經 SYS 審批，亦不提供修改或刪除；錯誤以其他入庫／出庫調整。
 /// </summary>
 [ApiController]

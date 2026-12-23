@@ -75,7 +75,7 @@
 
 PUR／SD 應從已保存單據明細呼叫 `IExternalInventoryPostingService.PostPurchaseInboundAsync`／`PostSalesOutboundAsync`，使用 `PurchaseInboundLine`／`SalesOutboundLine`；INV 固定來源 `PURCHASE_INBOUND`／`SALES_OUTBOUND`、方向 In／Out，銷售成本固定 null。呼叫前必須建立包含 SYS 核准決定與來源狀態的交易，否則回 `INV.POSTING.TRANSACTION_REQUIRED`。`SourceId` 是來源模組單據 ID；`BusinessDate`、行號、基本單位數量、倉儲位置與批序號一律取已保存快照。既有通用 `IInventoryPostingService` 仍供 INV 自有單據使用；PUR／SD 不應引用它。相同快照重放回原異動 ID，差異回 409 `INV.POSTING.CONFLICT`。015b 由 PUR／SD 回呼處理器驗證目前公司、待審狀態及版本，與 SYS 決定、來源狀態及 INV 異動共用交易；駁回不呼叫過帳。INV 不查 PUR／SD 表，也不接受用戶端直接宣稱核准。
 
-BlueWhale 的 Inventory 5.8 Sales Outbound (Approval)／5.19 Purchase Inbound (Approval) 只作介面對照；MyERP 操作介面由 SD／PUR 頁或 SYS 待審任務承載，不另開 INV 寫入 API。INV 側真實 SQL 驗收見 INV-XMOD-001～004／006；實際單據與 HTTP 驗收已於 015b 完成（INV-XMOD-005）。
+Inventory 5.8 Sales Outbound (Approval)／5.19 Purchase Inbound (Approval) 只保留介面編號；操作介面由 SD／PUR 頁或 SYS 待審任務承載，不另開 INV 寫入 API。INV 側真實 SQL 驗收見 INV-XMOD-001～004／006；實際單據與 HTTP 驗收已於 015b 完成（INV-XMOD-005）。
 
 ## WU-INV-014d／014a 估值查詢契約（014b 公開 API 待實作）
 

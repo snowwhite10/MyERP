@@ -35,16 +35,16 @@ public static partial class ConsistencyChecker
         CheckReferences(issues, set);
         CheckCoverage(issues, set);
         CheckInterfaceOrder(issues, input.Srs.Outline, input.Sds.Outline);
-        CheckOutline(issues, "OUTLINE_SRS", BlueWhaleOutline.Srs, input.Srs.Outline, IssueSeverity.Error);
-        CheckOutline(issues, "OUTLINE_SDS", BlueWhaleOutline.Sds, input.Sds.Outline, IssueSeverity.Error);
+        CheckOutline(issues, "OUTLINE_SRS", ReferenceOutline.Srs, input.Srs.Outline, IssueSeverity.Error);
+        CheckOutline(issues, "OUTLINE_SDS", ReferenceOutline.Sds, input.Sds.Outline, IssueSeverity.Error);
         if (input.ReferenceSrs is not null)
         {
-            CheckOutline(issues, "REFERENCE_DRIFT_SRS", input.ReferenceSrs, BlueWhaleOutline.Srs, IssueSeverity.Warning);
+            CheckOutline(issues, "REFERENCE_DRIFT_SRS", input.ReferenceSrs, ReferenceOutline.Srs, IssueSeverity.Warning);
         }
 
         if (input.ReferenceSds is not null)
         {
-            CheckOutline(issues, "REFERENCE_DRIFT_SDS", input.ReferenceSds, BlueWhaleOutline.Sds, IssueSeverity.Warning);
+            CheckOutline(issues, "REFERENCE_DRIFT_SDS", input.ReferenceSds, ReferenceOutline.Sds, IssueSeverity.Warning);
         }
 
         CheckSchema(issues, set, input.Schema);
@@ -182,7 +182,7 @@ public static partial class ConsistencyChecker
 
     private static void CheckOutline(List<SourceIssue> issues, string code, IReadOnlyList<OutlineEntry> expected, IReadOnlyList<OutlineEntry> actual, IssueSeverity severity)
     {
-        foreach (var difference in BlueWhaleOutline.Compare(expected, actual))
+        foreach (var difference in ReferenceOutline.Compare(expected, actual))
         {
             issues.Add(new SourceIssue(severity, code, "Heading structure differs from BlueWhale: " + difference));
         }

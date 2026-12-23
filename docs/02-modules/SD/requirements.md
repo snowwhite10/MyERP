@@ -55,7 +55,7 @@ WU-SD-002a action-scope checkpoint (2026-10-29T01:36:07+08:00): REQ_F4112.1.1 no
 
 ## WU-SD-000 design baseline (planned, not implemented)
 
-BlueWhale Sales Order 2.1 maps to MyERP 2.2 and Sales Outbound 2.2 maps to 2.3. Sub-function 2.1 is reserved for quotation. Existing IDs are never reassigned. Acceptance criteria below define the delivery target; later implementation units must record any version change. Related design: BR-SD-001–010, API and UI specifications, SD-BASE-001–020.
+Sub-function 2.1 is reserved for quotation; Sales Order is 2.2 and Sales Outbound is 2.3. Existing IDs are never reassigned. Acceptance criteria below define the delivery target; later implementation units must record any version change. Related design: BR-SD-001–010, API and UI specifications, SD-BASE-001–020.
 
 | Sub-function No. | Sub-function |
 |---|---|

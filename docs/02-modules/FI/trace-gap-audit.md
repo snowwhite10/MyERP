@@ -6,7 +6,7 @@
 
 ## 子功能名稱（114 條全部結清）
 
-`requirements.md` 開頭新增 `SRS sub-function index`，列 6.1～6.20。6.1～6.6 沿用 BlueWhale Accounting 的名稱（reference-notes 第 5 節）。6.7～6.20 是 MyERP 新增的子功能，名稱取自最初定義該組 REQ_F 的設計節（WU-FI-000d～015d、WU-BI-001d）。需求文字與版本都不變。6.11～6.20 的名稱也在這次一併補上，下一輪（BOUNDARY-B）不用再補。
+`requirements.md` 開頭新增 `SRS sub-function index`，列 6.1～6.20。6.1～6.6 是 Accounting 的核心子功能。6.7～6.20 是後來追加的子功能，名稱取自最初定義該組 REQ_F 的設計節（WU-FI-000d～015d、WU-BI-001d）。需求文字與版本都不變。6.11～6.20 的名稱也在這次一併補上，下一輪（BOUNDARY-B）不用再補。
 
 ## 測試追溯：51 個表改為標準表頭
 

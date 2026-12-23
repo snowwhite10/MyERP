@@ -42,7 +42,7 @@ These names group the existing REQ_F4117 requirements in SRS 4.1.1.7. They do no
 
 ## WU-BI-000d financial read boundary (design only)
 
-This unit fixes the BI side of BlueWhale financial reports 4.1.1.7.5.1–7. BI owns presentation, filtering and export. FI owns Posted accounting facts and their authorised read contracts. No report endpoint, page, table or executable product behaviour is delivered here.
+This unit fixes the BI side of the financial reports REQ_F4117.5.1–7. BI owns presentation, filtering and export. FI owns Posted accounting facts and their authorised read contracts. No report endpoint, page, table or executable product behaviour is delivered here.
 
 | Requirement ID | Version | Description | Author | Acceptance Criteria |
 |---|---|---|---|---|
@@ -54,13 +54,13 @@ This unit fixes the BI side of BlueWhale financial reports 4.1.1.7.5.1–7. BI o
 | REQ_F4117.5.6 | 1.0 | System should enable user to view Other Income & Expenses Detail Report. | Developer | Only FI Posted other collections and other payments appear, signed and separately classified with saved category, business date, base amount and journal/source IDs. They do not affect AR/AP open balances. |
 | REQ_F4117.5.7 | 1.0 | System should allow user to export Other Income & Expenses Detail Report as Excel. | Developer | Export contains exactly the authorised frozen filtered set and totals seen in the report, escapes formula-leading text, names its cutoff and changes no accounting data. An expired cutoff fails explicitly instead of silently refreshing. |
 
-The BI read layer must not query another module's tables. FI source contracts for cash book and partner statements are specified in REQ_F4116.12.1–3 and REQ_F4116.11.1–3. FI now supplies a one-request, read-only Other Income & Expenses SQL Snapshot contract; FI also saves it as a durable manifest with signed continuation and frozen export (WU-BI-001a17, ADR-274); the BI route, EXPORT permission, audit and page remain pending. UI field IDs are allocated when pages exist. The other 15 BlueWhale report requirements remain in `reference-notes.md` and EP-BI1 for later slices.
+The BI read layer must not query another module's tables. FI source contracts for cash book and partner statements are specified in REQ_F4116.12.1–3 and REQ_F4116.11.1–3. FI now supplies a one-request, read-only Other Income & Expenses SQL Snapshot contract; FI also saves it as a durable manifest with signed continuation and frozen export (WU-BI-001a17, ADR-274); the BI route, EXPORT permission, audit and page remain pending. UI field IDs are allocated when pages exist. The other 15 report requirements remain in EP-BI1 for later slices.
 
 Change record: 2026-10-24T17:36:23+08:00 WU-BI-000d records the BI financial read boundary and acceptance criteria without claiming a working report.
 
 ## WU-BI-002d operational report baseline (design only)
 
-The following sixteen BlueWhale reports use owner-module authorised read contracts. PUR, SD and PP own their document status and quantities; INV owns Posted stock movements and balance. BI owns filters, grouping, presentation and frozen export only. A tracking row is a saved document state, never a stock or accounting balance. PP has no module implementation yet, so its five source contracts are proposals with an explicit dependency. No report route, UI, table or executable product test is delivered by this unit.
+The following sixteen reports use owner-module authorised read contracts. PUR, SD and PP own their document status and quantities; INV owns Posted stock movements and balance. BI owns filters, grouping, presentation and frozen export only. A tracking row is a saved document state, never a stock or accounting balance. PP has no module implementation yet, so its five source contracts are proposals with an explicit dependency. No report route, UI, table or executable product test is delivered by this unit.
 
 | Requirement ID | Version | Description | Author | Acceptance Criteria |
 |---|---|---|---|---|

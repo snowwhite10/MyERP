@@ -20,7 +20,7 @@ WU-MD-012a 僅交付物料後端；`/md/items` 的列表、編輯表單與三語
 |---|---|---|---|---|
 | Master Data Portal Interface | `/md` | REQ_F4118.34.1 | `MD.MASTER.VIEW` | Title (Label), Description (Label) |
 
-此頁採 lazy route、三語 `md.json` 與現有主框架的亮／暗模式。主檔維護頁由各後續工作單元依 BlueWhale 介面編號追加。
+此頁採 lazy route、三語 `md.json` 與現有主框架的亮／暗模式。主檔維護頁由各後續工作單元依介面編號追加。
 
 **MD 頁面共用行為（WU-MD-022c 審查修正）**
 - 下拉選項（分類、品牌、單位、付款條件、結算方式、幣別、屬性定義等）以 `fetchAllPages` 每頁 200 筆載齊，不只取第一頁；計量單位頁的選項只在切換公司及單位異動後重載，翻頁不重載（MD-F02、F03）。

@@ -121,7 +121,7 @@ erDiagram
 | REQ_DS43.155 | 1.0 | inv_assembly_line | This table stores one finished item or component per assembly line and its posted unit cost. | Developer | REQ_F4115.4.1, REQ_F4115.4.2, REQ_F4115.4.3, REQ_F4115.4.4 |
 | REQ_DS43.156 | 1.0 | inv_assembly_line_tracking | This table stores the lot or serial quantities selected for each assembly line. | Developer | REQ_F4115.4.1, REQ_F4115.4.2, REQ_F4115.4.3, REQ_F4115.4.4 |
 
-對照 BlueWhale GoodsAssembly／GoodsAssemblyDetails；MyERP 額外獨立保存批序號，沒有 PP 表外鍵。三表均有 `id bigint identity`、公司與審計／版本欄位；軟刪除欄位只在表頭，明細隨表頭複合外鍵級聯。組裝表頭另有 `document_no varchar(30)`、`business_date date`、`status varchar(30)`、`remark nvarchar(1000)`、`posted_at datetime2(6) NULL`。單號在 `(company_id, document_no)` 永久唯一；列表索引 `(company_id, business_date, id)`、`(company_id, status, id)`。
+組裝單由表頭、明細與獨立的批序號表組成，沒有 PP 表外鍵。三表均有 `id bigint identity`、公司與審計／版本欄位；軟刪除欄位只在表頭，明細隨表頭複合外鍵級聯。組裝表頭另有 `document_no varchar(30)`、`business_date date`、`status varchar(30)`、`remark nvarchar(1000)`、`posted_at datetime2(6) NULL`。單號在 `(company_id, document_no)` 永久唯一；列表索引 `(company_id, business_date, id)`、`(company_id, status, id)`。
 
 明細有 `assembly_id`、`line_no`、`role varchar(20)`（Finished／Component）、`item_id`、`warehouse_id`、`location_id NULL`、`quantity decimal(19,6)`、`posted_unit_cost decimal(19,6) NULL`。單據內 line_no 唯一，Finished 角色以篩選唯一索引保證至多一行，至少一行及至少一個 Component 由交易內應用驗證。`(company_id, assembly_id)` 複合 FK 指向表頭；`(company_id, item_id, warehouse_id)` 供查詢。MD ID 不建 FK。`posted_unit_cost` 在核准交易保存：耗料記錄鎖定移動平均，成品記錄按四位耗料行值求得的六位單價；出庫異動仍保留 null 單價供估值程序依原規則運作。成本保存後不可改。
 
@@ -165,7 +165,7 @@ erDiagram
 | REQ_DS43.152 | 1.0 | inv_stocktake_line | This table stores the snapshot book quantity and counted quantity of each item, warehouse and location stock key. | Developer | REQ_F4115.7.1, REQ_F4115.7.2, REQ_F4115.7.3, REQ_F4115.7.4, REQ_F4115.7.5 |
 | REQ_DS43.153 | 1.0 | inv_stocktake_line_tracking | This table stores the snapshot book quantity and counted quantity of each lot or serial number in a stocktake line. | Developer | REQ_F4115.7.1, REQ_F4115.7.2, REQ_F4115.7.3, REQ_F4115.7.4, REQ_F4115.7.5 |
 
-對應 BlueWhale REQ_DS43.42 Stocktake。舊系統 `pandianItem` 以 `decimal(18,2)` 存帳面、實盤與差異；MyERP 只存帳面與實盤，差異在查詢時計算，避免三欄不一致。
+盤點明細只存帳面與實盤數量，差異在查詢時計算，避免三欄不一致。
 
 `inv_stocktake` 沿用庫存單據的審計欄位：`company_id`、建立／修改人與時間、`version`、軟刪除欄位。其他欄位：
 - `document_no varchar(30)`、`business_date date`、`status varchar(30)`。
