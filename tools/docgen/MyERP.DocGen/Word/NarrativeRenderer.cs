@@ -48,7 +48,7 @@ public sealed class NarrativeRenderer(RepositoryLayout layout)
                     else writer.Paragraph(content);
                     break;
                 case MarkdownList list:
-                    writer.Bullets(list.Items.Select(MarkdownInline.ToPlainText), list.Ordered);
+                    writer.Bullets(list.Items.Select(MarkdownInline.ToPlainText), list.Ordered, list.Start);
                     break;
                 case MarkdownTable table:
                     RequirementTables.Markdown(writer, table);

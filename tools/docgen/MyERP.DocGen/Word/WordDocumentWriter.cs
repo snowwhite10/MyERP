@@ -79,9 +79,12 @@ public sealed class WordDocumentWriter : IDisposable
     /// <summary>空段落（BlueWhale 在表與表之間留一個空段）。</summary>
     public void Blank() => _body.Append(new Paragraph());
 
-    public void Bullets(IEnumerable<string> items, bool ordered = false)
+    /// <param name="items">Item texts.</param>
+    /// <param name="ordered">Numbered instead of bulleted.</param>
+    /// <param name="start">Number of the first item (taken from the source list).</param>
+    public void Bullets(IEnumerable<string> items, bool ordered = false, int start = 1)
     {
-        var number = 0;
+        var number = start - 1;
         foreach (var item in items)
         {
             number++;

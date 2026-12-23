@@ -108,6 +108,7 @@ Unknown lines or IDs, duplicate IDs, an actor without a use case and labels that
 
 - 模組資料：`docs/02-modules/<module>/requirements.md`、`data-structure.md`、`ui-spec.md`、`test-plan.md`。解析器依表頭辨認資料，額外欄位可保留。
 - 敘述章節：`docs/05-doc-sources/srs/` 與 `sds/`。預期檔名由產出後的 `MISSING_SOURCE` 清單指出。這些檔案的 Markdown 標題當作普通段落，Word 章節編號由產生器控制。
+- 敘述章節的清單（WU-DOC-P1-LIST-NUMBER，2026-12-24）：以空行分隔的同類項目（`1.`／`-`）仍視為同一清單，編號清單沿用來源首項號碼並連續遞增；中間夾段落、標題或改用另一類清單才結束。不支援巢狀清單與縮排續行。
 - 非功能指標：`docs/01-architecture/architecture.md` 或 `docs/05-doc-sources/srs/ch4-2-*.md` 中含 `REQ_NF` 的表。
 - 參考對照：`docs/00-management/reference-notes.md` 第 5–7 節；只供一致性檢查，不輸出到 SRS、SDS 或需求總表（ADR-288）。
 
@@ -125,6 +126,8 @@ Unknown lines or IDs, duplicate IDs, an actor without a use case and labels that
 所有 ID 使用 `MASTER_PROMPT.md` 第 15.2 節規則。正式來源逐步加入時，追溯矩陣會連結需求、資料表、介面、測試；一致性報告檢查重複 ID、未定義引用、介面次序、資料表差異及 BlueWhale 對照進度。
 
 測試：`dotnet test --project tests/backend.unit/MyERP.DocGen.Tests/MyERP.DocGen.Tests.csproj`。
+
+清單測試（`MarkdownListTests`，WU-DOC-P1-LIST-NUMBER）：DOCGEN-LIST-001 空行分隔的編號項目為同一清單；002 沿用來源首項號碼；003 段落或另一類清單結束清單；004 尾隨空行不吞掉後面的標題；005 Word 輸出連續編號 1.／2.／3.。
 
 ## Mermaid 圖
 
