@@ -37,20 +37,32 @@ public static class InterfaceSections
     }
 
     /// <summary>
-    /// SDS 4.2：嵌入實際系統截圖（亮色；有暗色者另附 Dark mode 圖）。未擷取的介面寫 Planned 說明並指向 SRS 4.5 原型，
-    /// 不留 [Pending]（OUTPUT_PENDING_SCREENSHOT）。
+    /// SDS 4.2：每個介面都內嵌圖片（WU-DOC-P1-SDS-ALL-SHOTS）。有實際亮色截圖就用（有暗色者另附 Dark mode 圖）；
+    /// 未實作的介面（planned-interfaces.md）嵌入 SRS 4.5 線框圖，圖說註明「Wireframe – planned interface」；
+    /// 已實作但未擷取的介面只寫 Missing 說明、不放圖，由 OutputTextChecker 報 OUTPUT_UI_IMAGE_MISSING。
     /// </summary>
-    /// <returns>true when the light-theme screenshot was embedded.</returns>
-    public static bool SystemScreenshots(WordDocumentWriter writer, InterfaceDefinition definition, string? lightPng, string? darkPng, string prefix)
+    /// <returns>The kind of image embedded.</returns>
+    public static InterfaceImage SystemScreenshots(WordDocumentWriter writer, InterfaceDefinition definition, string? lightPng, string? darkPng, string prefix,
+        string? plannedWireframePng = null)
     {
         ArgumentNullException.ThrowIfNull(writer);
         ArgumentNullException.ThrowIfNull(definition);
         if (lightPng is null)
         {
-            writer.Paragraph(
-                $"Planned: the system screenshot of {definition.Name} will be added once the screen is captured with demonstration data. See the prototype in Figure 4.5.1.{definition.Key}.",
-                italic: true, center: true);
-            return false;
+            if (plannedWireframePng is not null)
+            {
+                if (!File.Exists(plannedWireframePng))
+                {
+                    throw new FileNotFoundException($"Wireframe of planned interface {definition.Key} is missing: {plannedWireframePng}", plannedWireframePng);
+                }
+
+                writer.Image(File.ReadAllBytes(plannedWireframePng));
+                writer.Caption($"Figure {prefix}.{definition.Key} {definition.Name} ({PlannedCaption})");
+                return InterfaceImage.Wireframe;
+            }
+
+            writer.Paragraph($"Missing: the system screenshot of {definition.Name} has not been captured yet.", italic: true, center: true);
+            return InterfaceImage.None;
         }
 
         writer.Image(File.ReadAllBytes(lightPng));
@@ -61,6 +73,17 @@ public static class InterfaceSections
             writer.Caption($"Figure {prefix}.{definition.Key} {definition.Name} (Dark mode)");
         }
 
-        return true;
+        return InterfaceImage.Screenshot;
     }
+
+    /// <summary>Caption suffix of a planned (not implemented) interface in SDS 4.2.</summary>
+    public const string PlannedCaption = "Wireframe \u2013 planned interface";
+}
+
+/// <summary>Image embedded for one SDS 4.2 interface.</summary>
+public enum InterfaceImage
+{
+    None,
+    Screenshot,
+    Wireframe,
 }

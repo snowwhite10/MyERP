@@ -1,7 +1,7 @@
 namespace MyERP.DocGen.Sources;
 
 /// <summary>docgen 讀寫的 repo 路徑（MASTER_PROMPT 第 3 節）。</summary>
-public sealed class RepositoryLayout
+public sealed partial class RepositoryLayout
 {
     public RepositoryLayout(string root, string? outputDirectory = null)
     {
@@ -42,6 +42,32 @@ public sealed class RepositoryLayout
         var path = Path.Combine(UiShotsDirectory, $"{interfaceKey}-normal-dark-en.png");
         return File.Exists(path) ? path : null;
     }
+
+    /// <summary>
+    /// Interfaces that are not implemented in the system yet (WU-DOC-P1-SDS-ALL-SHOTS). SDS 4.2 embeds their SRS 4.5
+    /// wireframe captioned "Wireframe – planned interface"; every other interface must have a real screenshot.
+    /// </summary>
+    public string PlannedInterfacesFile => Combine("docs/05-doc-sources/ui-shots/planned-interfaces.md");
+
+    /// <summary>Generated SRS 4.5 wireframe PNG of an interface (docs/99-output/prototypes).</summary>
+    public string WireframeScreenshot(string interfaceKey) => Path.Combine(OutputDirectory, "prototypes", $"4.5.1.{interfaceKey}.png");
+
+    /// <summary>Interface keys in the first column of the planned-interface table (for example <c>8.71</c>).</summary>
+    public IReadOnlySet<string> PlannedInterfaces()
+    {
+        var keys = new HashSet<string>(StringComparer.Ordinal);
+        if (!File.Exists(PlannedInterfacesFile)) return keys;
+        foreach (var line in File.ReadLines(PlannedInterfacesFile))
+        {
+            var match = PlannedRow().Match(line);
+            if (match.Success) keys.Add(match.Groups[1].Value);
+        }
+
+        return keys;
+    }
+
+    [System.Text.RegularExpressions.GeneratedRegex(@"^\|\s*(\d+\.\d+)\s*\|", System.Text.RegularExpressions.RegexOptions.CultureInvariant)]
+    private static partial System.Text.RegularExpressions.Regex PlannedRow();
 
     public string Combine(string relative) => Path.GetFullPath(Path.Combine(Root, relative.Replace('/', Path.DirectorySeparatorChar)));
 

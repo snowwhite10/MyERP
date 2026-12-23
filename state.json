@@ -5,8 +5,8 @@
     "phase":  "P1",
     "currentModule":  "DOC",
     "currentWorkUnit":  "",
-    "lastCompletedWorkUnit":  "WU-DOC-P1-MYR",
-    "nextAction":  "第一期衝刺：按 backlog 收窄表次序，下一項為次序 22 WU-DOC-P1-SDS-ALL-SHOTS（在分支 feature/doc-p1-accept3 繼續，次序 20、21 已在此分支完成、未合併 main）：SDS 4.2 每個介面都要內嵌圖片——已實作介面用示範資料（myerp_demo，MY01／MYR，ADR-294）擷取實際截圖（含編輯頁、選擇對話框），未實作介面嵌入線框 PNG 並註明「Wireframe – planned interface」；DocGen 加 Error 檢查 SDS 4.2 介面無內嵌圖片即報錯；逐張目視；0 Error。擷取用 tools/docgen/Capture-RealUiShots.ps1（示範庫結構或公司變更時加 -Reset；全量擷取常有約 5 張因 API 限流／逾時 SKIPPED，以環境變數 MYERP_DOC_SHOT_ONLY=\u003cID,…\u003e 加 -NoBuild 單獨重拍，並檢查圖中是否有 Too many attempts 錯誤）。之後依次 23 WU-DOC-P1-SRS-PROTO-ONLY、25 WU-DOC-ADR-NAME-CLEANUP（同一分支，於 24 合併前完成）、24 WU-DOC-P1-ACCEPT3-MERGE（全量驗證後合併 main）、26 WU-RUNNER-PAUSE-1231（CR-012 人手已決定）。WU-P0-E2E-NEAR-LIMIT（P3）在 26 之前不做。需新增測試的項目（WU-FI-010b3、WU-UX-P2-SHOT-P3、WU-SD-DEFAULT-CURRENCY、各 -T 項）屬 2027-01；13 項 deferredVerifications 不單獨挑驗。注意：BI_SD_PERF_019／022 要在機器空閒時以 --max-threads 1 單獨跑；E2E 會重寫 tests/qa 與 docs/02-modules/SYS/screenshots 的截圖，提交前還原。",
+    "lastCompletedWorkUnit":  "WU-DOC-P1-SDS-ALL-SHOTS",
+    "nextAction":  "第一期衝刺：按 backlog 收窄表次序，下一項為次序 23 WU-DOC-P1-SRS-PROTO-ONLY（在分支 feature/doc-p1-accept3 繼續，次序 20、21、22 已在此分支完成、未合併 main）：SRS 4.5 全部 200 介面改用 DocGen 線框圖（PrototypePages 不再因有實際截圖而略過；SrsGenerator 4.5 只嵌 prototypes/4.5.1.*.png），已實作介面的線框版面與欄位次序參照實際畫面但呈原型風格（灰階、示意資料、編號圖例）；撤回 ADR-289 對 15.5 的偏離並寫新 ADR；DocGen 加 Error：SRS 4.5 圖片雜湊不得與 SDS 4.2 任何圖片相同；注意 SDS 4.2 的 8.74 planned 線框（ui-shots/planned-interfaces.md）會與 SRS 4.5 同圖，需令兩者不同（例如 SDS 版加 planned 標記或改用不同渲染）；每類抽查至少 5 張；0 Error。之後 25 WU-DOC-ADR-NAME-CLEANUP（同一分支，於 24 合併前完成）、24 WU-DOC-P1-ACCEPT3-MERGE（全量驗證後合併 main）、26 WU-RUNNER-PAUSE-1231（CR-012 人手已決定）。WU-P0-E2E-NEAR-LIMIT（P3）在 26 之前不做。需新增測試的項目（WU-FI-010b3、WU-UX-P2-SHOT-P3、WU-UX-P2-SHOT-P3b、WU-SD-DEFAULT-CURRENCY、各 -T 項）屬 2027-01；13 項 deferredVerifications 不單獨挑驗。擷取：tools/docgen/Capture-RealUiShots.ps1 -Batch dialogs 為對話框／表單批，限流逾時用 MYERP_DOC_SHOT_ONLY=\u003cID,…\u003e 加 -NoBuild 重拍。注意：BI_SD_PERF_019／022 要在機器空閒時以 --max-threads 1 單獨跑；E2E 會重寫 tests/qa 與 docs/02-modules/SYS/screenshots 的截圖，提交前還原。",
     "modules":  {
                     "SYS":  "DONE",
                     "MD":  "DONE",
@@ -162,7 +162,8 @@
                              "WU-DOC-P1-DEMO-DATA-a":  0,
                              "WU-DOC-P1-DEMO-DATA-b":  0,
                              "WU-DOC-P1-DEMO-DATA-c1":  0,
-                             "WU-DOC-P1-MYR":  0
+                             "WU-DOC-P1-MYR":  0,
+                             "WU-DOC-P1-SDS-ALL-SHOTS":  0
                          },
     "blockedWorkUnits":  [
 
@@ -310,7 +311,7 @@
                          {
                              "branch":  "feature/doc-p1-accept3",
                              "reason":  "第一期次序 20–25 共用分支（人手第三次驗收）；次序 24 全量驗證後才合併 main",
-                             "pending":  "次序 22 WU-DOC-P1-SDS-ALL-SHOTS、23、25，然後 24 合併（20、21 已完成）"
+                             "pending":  "次序 23、25，然後 24 合併（20、21、22 已完成）"
                          }
                      ],
     "ideation":  {
@@ -318,5 +319,5 @@
                      "consecutiveRoundsWithoutIdea":  0
                  },
     "lastSuccessfulPush":  "2026-12-24T01:40:45+08:00",
-    "updatedAt":  "2026-12-24T01:40:45+08:00"
+    "updatedAt":  "2026-12-24T02:10:21+08:00"
 }

@@ -166,6 +166,12 @@ WU-P0-032 測試情境（`DocumentGenerationTests.SdsDatabaseDesign_EmbedsErDiag
 
 ## 文件截圖示範資料（WU-DOC-P1-DEMO-DATA、ADR-290）
 
-`tools/docgen/Capture-RealUiShots.ps1 [-NoBuild] [-Reset] [-Batch all|sys|lists|fi|md|bi|sd|forms|none]`（`-Reset` 先以 dry run 確認庫名後刪除並重建示範庫，ADR-294） 只使用獨立的英文示範資料庫 `myerp_demo`（`-Database` 只接受 `myerp_demo*`），不碰共用開發庫 `myerp`：套用 migration → 以 `Seed:Language=en` 執行種子（英文馬來西亞公司 MY01、本位幣 MYR、分店、部門、角色、單號規則、幣別、科目）→ 啟動 API（Redis database 1）→ `tests/e2e/seed-demo-data.mjs` 經 API 冪等載入英文示範資料 → 擷取。`-Batch none` 只建立／補齊示範資料。示範資料只可用英文虛構名稱，不得使用 E2E 隨機名稱或中文；DocGen 無法讀圖內文字，重拍後須逐張目視並在進度記錄張數。
+`tools/docgen/Capture-RealUiShots.ps1 [-NoBuild] [-Reset] [-Batch all|sys|lists|fi|md|bi|sd|forms|dialogs|none]`（`-Reset` 先以 dry run 確認庫名後刪除並重建示範庫，ADR-294） 只使用獨立的英文示範資料庫 `myerp_demo`（`-Database` 只接受 `myerp_demo*`），不碰共用開發庫 `myerp`：套用 migration → 以 `Seed:Language=en` 執行種子（英文馬來西亞公司 MY01、本位幣 MYR、分店、部門、角色、單號規則、幣別、科目）→ 啟動 API（Redis database 1）→ `tests/e2e/seed-demo-data.mjs` 經 API 冪等載入英文示範資料 → 擷取。`-Batch none` 只建立／補齊示範資料。示範資料只可用英文虛構名稱，不得使用 E2E 隨機名稱或中文；DocGen 無法讀圖內文字，重拍後須逐張目視並在進度記錄張數。
 
 示範單據（WU-DOC-P1-DEMO-DATA-b）：`seed-demo-data.mjs` 在主檔之後經 API 建立 2026-11～12 月的 PUR（請購 6、詢價 5、採購訂單 10、收貨 8、退貨 4、採購發票 5）、INV（期初 5 批、其他入庫／出庫／調撥各 6、組裝／拆卸各 5、盤點 5）與 SD（價格規則 13、信用額度 12、報價 8、訂單 10、出庫 7、發票 5、退貨 4）。大多數單據經正常送審／過帳規則（無審批流程時即核准；有流程時以種子用戶核准），每類保留 1–2 張草稿供編輯頁擷取。冪等方式：各模組在其第一個列表仍為空時才建立（期初→採購→庫存→銷售→盤點），重跑「Created: nothing new」。中途失敗時以 `dotnet ef database drop`（`ConnectionStrings__MyErp` 指向 `myerp_demo`，先 `--dry-run` 確認庫名）刪除示範庫後重跑 `-Batch none`。寫入受 API 限流時腳本按 `Retry-After` 等待後重試，不放寬限流設定。
+
+## SDS 4.2 每個介面都有圖（WU-DOC-P1-SDS-ALL-SHOTS）
+
+`-Batch dialogs` 擷取從列表頁開啟的建立／編輯表單、對話框（選擇、聯絡人、匯入、匯率、稅率、權限等）與次要頁面：開啟頁面後依序點擊開啟按鈕，等表單或對話框出現、載入圖示消失後截圖，不保存、不確認（8.71 確認框拍完即離開）。對話框只截可視範圍（遮罩只蓋可視範圍，整頁截圖下方會露出未變暗的頁面）。
+
+SDS 4.2 每個介面都內嵌圖片：有實際亮色截圖就用；`docs/05-doc-sources/ui-shots/planned-interfaces.md` 表中列出的未實作介面嵌入 SRS 4.5 線框圖，圖說為「Figure 4.2.1.x.y 名稱 (Wireframe – planned interface)」；其他沒有截圖的介面只寫 Missing 說明，`OutputTextChecker` 報 `OUTPUT_UI_IMAGE_MISSING`（Error，SRS 4.5／SDS 4.2 第 5 級介面標題之後到下一標題之前沒有圖片）。介面實作並擷取後，從 planned 表刪除該列。

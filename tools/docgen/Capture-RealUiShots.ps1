@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-    Capture seeded real API screenshots for WU-DOC-P1-UI-SHOTS / WU-DOC-P1-DEMO-DATA (-Batch all|sys|lists|fi|md|bi|sd|forms; -Reset drops and rebuilds the demo database first).
+    Capture seeded real API screenshots for WU-DOC-P1-UI-SHOTS / WU-DOC-P1-DEMO-DATA (-Batch all|sys|lists|fi|md|bi|sd|forms|dialogs; -Reset drops and rebuilds the demo database first).
 .DESCRIPTION
     Builds both apps, applies migrations to the isolated English demo database
     (default myerp_demo, never the shared myerp development database), runs the
@@ -9,7 +9,7 @@
     production frontend proxy, and runs Playwright capture (ADR-290).
     No credentials are stored in screenshots or source files.
 #>
-param([switch]$NoBuild, [switch]$Reset, [ValidateSet('all','sys','lists','fi','md','bi','sd','forms','none')][string]$Batch = 'all',
+param([switch]$NoBuild, [switch]$Reset, [ValidateSet('all','sys','lists','fi','md','bi','sd','forms','dialogs','none')][string]$Batch = 'all',
     [ValidatePattern('^myerp_demo[a-z0-9_]*$')][string]$Database = 'myerp_demo')
 
 $ErrorActionPreference = 'Stop'
