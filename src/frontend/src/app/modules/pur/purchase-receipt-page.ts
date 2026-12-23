@@ -133,8 +133,8 @@ const EMPTY_FILTER: PurchaseReceiptFilter = { keyword: '', from: '', to: '', sta
           <tbody>@for (line of d.lines; track line.id) { <tr [attr.data-testid]="'pur-receipt-line-' + line.lineNumber">
             <td>{{ line.lineNumber }}</td>
             <td>{{ line.purchaseOrderLineNumber != null ? orderLabel(d) + ' #' + line.purchaseOrderLineNumber : ('pur.receipt.orderLineId' | translate: { id: line.purchaseOrderLineId }) }}</td>
-            <td>{{ item(line) }}</td><td>{{ warehouse(line) }}</td>
-            <td class="num">{{ qty(line.quantity) }}</td><td class="num">{{ qty(line.unitCost) }}</td>
+            <td>{{ item(line) }}</td><td>{{ warehouse(line) ?? ('pur.receipt.notProvided' | translate) }}</td>
+            <td class="num">{{ qty(line.quantity) }}</td><td class="num">{{ line.unitCost === null ? ('pur.receipt.notProvided' | translate) : qty(line.unitCost) }}</td>
             <td>@if (line.tracking.length === 0) { — } @else { <ul class="tracking">@for (t of line.tracking; track t.seqNo) {
               <li>{{ trackingLabel(t) | translate: trackingParams(t) }}</li> }</ul> }</td></tr> }</tbody></table></div>
           <p class="hint">{{ 'pur.receipt.costNote' | translate }}</p> }
@@ -223,7 +223,10 @@ export class PurchaseReceiptPage {
   }
   supplier(r: PurchaseReceiptSummary | PurchaseReceiptDetail): string { return savedReferenceLabel(r.supplierCode, r.supplierName, r.supplierId); }
   item(line: PurchaseReceiptLine): string { return savedReferenceLabel(line.materialCode, line.materialName, line.materialId); }
-  warehouse(line: PurchaseReceiptLine): string { return savedReferenceLabel(line.warehouseCode, line.warehouseName, line.warehouseId); }
+  /** Null when the posted line never recorded a warehouse. */
+  warehouse(line: PurchaseReceiptLine): string | null {
+    return line.warehouseId === null ? null : savedReferenceLabel(line.warehouseCode, line.warehouseName, line.warehouseId);
+  }
   /** Only users who may browse purchase orders get the chooser (ADR-234); others keep an order set by a link and may clear it. */
   canChooseOrder(): boolean { return this.permissions.has(PURCHASE_ORDER_FILTER_PERMISSION); }
   /** The chosen order's number, else a listed row's number for that order, else its ID; null = no order filter. */

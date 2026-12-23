@@ -1,5 +1,13 @@
 # PUR 檢查與優化記錄
 
+## 2026-12-23T22:08:21+08:00 — WU-PUR-RECEIPT-DETAIL-NULL
+
+| 發現 | 原因 | 修改 | 效果 |
+|---|---|---|---|
+| 部分已過帳收貨單開啟詳情回 500 | `Detail` 對 NULL 的 quantity／warehouse_id／unit_cost 取 `.Value`，但 CHECK 容許已過帳行只有 posted_received | DTO 倉庫／成本改可空，數量退回 posted_received；前端顯示「未提供」 | 真實 API 讀取 myerp 公司 1 全部 55 張已過帳收貨單皆 200（46 張含此類行） |
+| 同一批單據列表合計數量為 0，CSV 倉庫／成本為 0 | 查詢服務以 0 代替 NULL | 列表與 CSV 用同一數量規則，CSV 未記錄欄留空 | 55 張列表合計與詳情逐張一致 |
+| 含未記錄成本的已過帳單，庫存說明仍寫「已按保存的單位成本加入庫存」（P3） | 說明只按狀態選擇 | 未修改，列 backlog WU-PUR-RECEIPT-NULL-HINT-P3 | 待處理 |
+
 ## 2026-12-23T18:31:07+08:00 — WU-DOC-P1-DEMO-DATA-b
 
 | 發現 | 原因 | 修改 | 效果 |
