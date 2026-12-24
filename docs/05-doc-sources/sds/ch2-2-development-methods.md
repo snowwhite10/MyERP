@@ -1,5 +1,11 @@
-MyERP is developed in bounded backlog work units. A work unit records requirements and acceptance criteria, updates the module design and test plan, adds tests before implementation when software behavior changes, and verifies the resulting build and tests before completion. Module reviews also examine boundaries, security, user experience, application logs and documentation. Conventional commits and the progress record preserve the history of each completed increment.
+MyERP is developed iteratively in small, independently verified increments. Each increment states its requirements and acceptance criteria, updates the module design and test plan, adds tests before implementation when software behavior changes, and verifies the build and all tests before completion. The following process is applied to each module:
 
-The backend uses .NET 10, ASP.NET Core Web API, EF Core and SQL Server migrations. The frontend uses Angular and ng-zorro-antd, with separate language resources and light and dark themes. Unit, integration and browser tests cover their respective boundaries. Changes to startup, authentication or completed modules also require the real startup-path smoke test described in the project instructions. Test results in this SDS are interpreted through the current work-unit and progress records; planned cases do not imply a passing implementation.
+1. Project scope and requirements analysis
+2. Database and module boundary design
+3. Detailed design and test-first implementation
+4. Quality assurance, including boundary, security, user experience and logging reviews
+5. Continuous improvement and maintenance
 
-If SQL Server or Redis is unavailable, database-dependent implementation and acceptance remain incomplete and are recorded as blocked. Work that does not depend on the unavailable service may proceed as a separately scoped increment. If a generated document is open in another application, DocGen can write to an isolated output directory for consistency checks. That alternate output does not replace the required database schema comparison or a real application smoke test. Failed pushes are logged while local commits and their evidence are retained for a later retry.
+The backend uses .NET 10, ASP.NET Core Web API, EF Core and SQL Server migrations. The frontend uses Angular and ng-zorro-antd, with separate language resources and light and dark themes. Unit, integration and browser tests cover their respective boundaries. Changes to startup, authentication or completed modules are also verified by a smoke test that starts the real application against its database and cache.
+
+If SQL Server or Redis is unavailable, database-dependent implementation and acceptance remain incomplete until the service is restored. Work that does not depend on the unavailable service may continue as a separately scoped increment. Version control preserves each completed increment, so work can resume from the last verified state.

@@ -2,4 +2,4 @@ MyERP is a browser-based enterprise resource planning system for multiple compan
 
 The system replaces separate spreadsheets and isolated business applications with controlled master data and traceable transactions. Each module owns its records and publishes application contracts or events for other modules. General ledger postings and inventory movements are accepted only through their owning services. Users select a company and receive only the functions and data permitted by their roles and data scope.
 
-The interface provides Traditional Chinese, Simplified Chinese and English, with light and dark themes. Operational reports consume committed business data. The detailed behavior, interface items and measurable quality targets are specified in Chapter 4; actual delivery status is recorded separately in the project progress record.
+The interface provides Traditional Chinese, Simplified Chinese and English, with light and dark themes. Operational reports consume committed business data. The detailed behavior, interface items and measurable quality targets are specified in Chapter 4.
