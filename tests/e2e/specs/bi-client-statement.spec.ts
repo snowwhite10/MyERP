@@ -1,7 +1,7 @@
 import type { Page } from '@playwright/test';
 import { chooseLanguage, chooseTheme, E2E_AUTHORIZATION, expect, test } from '../support/fixtures';
 
-// WU-FI-009b2 interface 4.4.1.7.20 Client Statement; API responses are mocked (page.route), screenshots for UX review.
+// WU-FI-009b2 interface 4.4.1.7.15 Client Statement; API responses are mocked (page.route), screenshots for UX review.
 const SHOTS = '../qa/BI/screenshots/7.20';
 const CUSTOMERS = [{ id: 7, code: 'C007', name: 'Harbor Trading', categoryId: null, isActive: true, version: 1 }];
 const line = (seq: number, kind: string, amount: string, balance: string) =>

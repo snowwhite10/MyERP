@@ -3,7 +3,7 @@ using MyERP.Shared.Settings;
 
 namespace MyERP.Shared.Tests.Settings;
 
-/// <summary>SYS-PARAM-001：系統參數定義的鍵格式、預設值與輸入正規化（REQ_F4118.17.3）。</summary>
+/// <summary>SYS-PARAM-001：系統參數定義的鍵格式、預設值與輸入正規化（REQ_F4118.15.3）。</summary>
 public sealed class ParameterDefinitionTests
 {
     [Theory]

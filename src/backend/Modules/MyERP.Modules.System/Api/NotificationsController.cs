@@ -7,7 +7,7 @@ using MyERP.Shared.Paging;
 
 namespace MyERP.Modules.System.Api;
 
-/// <summary>目前登入用戶在目前公司的站內通知（REQ_F4118.33.2–3）。</summary>
+/// <summary>目前登入用戶在目前公司的站內通知（REQ_F4118.30.2–3）。</summary>
 [ApiController]
 [Route("api/v1/sys/notifications")]
 [Produces("application/json")]

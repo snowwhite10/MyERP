@@ -42,7 +42,7 @@ public sealed record OpeningStockSummary(long Id, string RequestKey, DateOnly Op
     decimal TotalQuantity, decimal TotalAmount, DateTime PostedAt, DateTime CreatedAt);
 
 /// <summary>
-/// 物料期初庫存（REQ_F4115.23、ADR-059）。預覽唯讀並逐行回報錯誤；提交在公司級排他鎖內重新驗證，
+/// 物料期初庫存（REQ_F4115.11、ADR-059）。預覽唯讀並逐行回報錯誤；提交在公司級排他鎖內重新驗證，
 /// 同一交易保存批次並以 <see cref="SourceType"/> 入庫過帳，不經 SYS 審批。
 /// </summary>
 public sealed partial class OpeningStockService(MyErpDbContext db, IInventoryReferenceGuard guard,

@@ -96,9 +96,9 @@ MyERP 一律照用以上格式（MASTER_PROMPT 15.3）；SDS 4.1 的 MyERP 版 S
 
 | BlueWhale 章節 | BlueWhale ID | 功能描述 | MyERP 模組 | MyERP 需求 ID | 狀態 |
 |---|---|---|---|---|---|
-| 4.1.1.1 User | REQ_F411.1.1 | System should allow user to login into the website | SYS | REQ_F4118.24.1 | 完成 |
-| 4.1.1.1 User | REQ_F411.1.2 | System should allow user to change password | SYS | REQ_F4111.1.2 | 完成 |
-| 4.1.1.1 User | REQ_F411.1.3 | System should allow user to logout | SYS | REQ_F4118.24.3 | 完成 |
+| 4.1.1.1 User | REQ_F411.1.1 | System should allow user to login into the website | SYS | REQ_F4118.22.1 | 完成 |
+| 4.1.1.1 User | REQ_F411.1.2 | System should allow user to change password | SYS | REQ_F4111.1.1 | 完成 |
+| 4.1.1.1 User | REQ_F411.1.3 | System should allow user to logout | SYS | REQ_F4118.22.3 | 完成 |
 | 4.1.1.2.1 Sales Order | REQ_F4112.1.1 | System should enable user to view sales order | SD | REQ_F4112.2.1 | 完成（WU-SD-003；核准／駁回經 SYS 審批） |
 | 4.1.1.2.1 Sales Order | REQ_F4112.1.2 | System should enable user to create sales order | SD | REQ_F4112.2.2 | 完成（WU-SD-003；核准／駁回經 SYS 審批） |
 | 4.1.1.2.1 Sales Order | REQ_F4112.1.3 | System should enable user to edit sales order | SD | REQ_F4112.2.3 | 完成（WU-SD-003；核准／駁回經 SYS 審批） |
@@ -152,7 +152,7 @@ MyERP 一律照用以上格式（MASTER_PROMPT 15.3）；SDS 4.1 的 MyERP 版 S
 | 4.1.1.4.2 Purchase Inbound | REQ_F4114.2.5 | System should enable user to reject purchase inbound | PUR | REQ_F4114.2.5 | 完成（WU-PUR-007a～007e，`/pur/purchase-receipts`；核准經 SYS 審批，同交易 INV 入庫 WU-INV-015b） |
 | 4.1.1.4.2 Purchase Inbound | REQ_F4114.2.6 | System should enable user to delete purchase inbound | PUR | REQ_F4114.2.6 | 完成（WU-PUR-007a～007e，`/pur/purchase-receipts`；核准經 SYS 審批，同交易 INV 入庫 WU-INV-015b） |
 | 4.1.1.5.1 Inventory | REQ_F4115.1.1 | System should enable user to view records of inventory | INV | REQ_F4115.1.1、REQ_F4115.1.2 | 完成（WU-INV-006） |
-| 4.1.1.5.1 Inventory | REQ_F4115.1.2 | System should enable user to export inventory records as excel spreadsheet | INV | REQ_F4115.1.1、REQ_F4115.1.2、REQ_F4115.27.2 | 完成（WU-INV-006b 篩選 CSV 匯出；WU-INV-017 庫存流水報表完整匯出；MyERP 以 UTF-8 CSV 取代 Excel） |
+| 4.1.1.5.1 Inventory | REQ_F4115.1.2 | System should enable user to export inventory records as excel spreadsheet | INV | REQ_F4115.1.1、REQ_F4115.1.2、REQ_F4115.15.2 | 完成（WU-INV-006b 篩選 CSV 匯出；WU-INV-017 庫存流水報表完整匯出；MyERP 以 UTF-8 CSV 取代 Excel） |
 | 4.1.1.5.2 Other Inbound | REQ_F4115.2.1 | System should enable user to view records of other inbound | INV | REQ_F4115.2.1 | 完成（WU-INV-004；核准／駁回經 SYS 審批） |
 | 4.1.1.5.2 Other Inbound | REQ_F4115.2.2 | System should enable user to create records of other inbound | INV | REQ_F4115.2.2 | 完成（WU-INV-004；核准／駁回經 SYS 審批） |
 | 4.1.1.5.2 Other Inbound | REQ_F4115.2.3 | System should enable user to edit records of other inbound | INV | REQ_F4115.2.3 | 完成（WU-INV-004；核准／駁回經 SYS 審批） |
@@ -270,54 +270,54 @@ MyERP 一律照用以上格式（MASTER_PROMPT 15.3）；SDS 4.1 的 MyERP 版 S
 | 4.1.1.8.5 Account Management | REQ_F4118.5.2 | System should enable users to create new accounts. | MD（資金帳戶主檔） | REQ_F4118.5.2 | 完成（WU-MD-020a／020b） |
 | 4.1.1.8.5 Account Management | REQ_F4118.5.3 | System should enable the user to edit existing accounts. | MD（資金帳戶主檔） | REQ_F4118.5.3 | 完成（WU-MD-020a／020b） |
 | 4.1.1.8.5 Account Management | REQ_F4118.5.4 | System should enable the user to delete accounts. | MD（資金帳戶主檔） | REQ_F4118.5.4 | 完成（WU-MD-020a／020b） |
-| 4.1.1.8.6 User Management | REQ_F411.8.1 | System should enable user to view users’ details | SYS | REQ_F4118.23.5 | 完成 |
-| 4.1.1.8.6 User Management | REQ_F411.8.2 | System should enable user to create new user | SYS | REQ_F4118.23.6 | 完成 |
-| 4.1.1.8.6 User Management | REQ_F411.8.3 | System should enable user to edit users’ details and permissions | SYS | REQ_F4118.25.6 | 完成 |
-| 4.1.1.8.6 User Management | REQ_F411.8.4 | System should enable user to delete users | SYS | REQ_F4118.23.7 | 完成 |
-| 4.1.1.8.7 Process Management | REQ_F4118.7.1 | System should enable user to view process | MD | REQ_F4118.7.1 | 完成（WU-MD-021a／021b） |
-| 4.1.1.8.7 Process Management | REQ_F4118.7.2 | System should enable user to create process | MD | REQ_F4118.7.2 | 完成（WU-MD-021a／021b） |
-| 4.1.1.8.7 Process Management | REQ_F4118.7.3 | System should enable user to edit process | MD | REQ_F4118.7.3 | 完成（WU-MD-021a／021b） |
-| 4.1.1.8.7 Process Management | REQ_F4118.7.4 | System should enable user to delete process | MD | REQ_F4118.7.4 | 完成（WU-MD-021a／021b） |
-| 4.1.1.8.8 Client Category | REQ_F4118.8.1 | System should enable user to view records of client categories | MD | REQ_F4118.8.1 | 完成 |
-| 4.1.1.8.8 Client Category | REQ_F4118.8.2 | System should enable user to create records of client categories | MD | REQ_F4118.8.2 | 完成 |
-| 4.1.1.8.8 Client Category | REQ_F4118.8.3 | System should enable user to edit records of client categories | MD | REQ_F4118.8.3 | 完成 |
-| 4.1.1.8.8 Client Category | REQ_F4118.8.4 | System should enable user to delete records of client categories | MD | REQ_F4118.8.4 | 完成 |
-| 4.1.1.8.9 Supplier Category | REQ_F4118.9.1 | System should enable user to view records of supplier categories | MD | REQ_F4118.9.1 | 完成 |
-| 4.1.1.8.9 Supplier Category | REQ_F4118.9.2 | System should enable user to create records of supplier categories | MD | REQ_F4118.9.2 | 完成 |
-| 4.1.1.8.9 Supplier Category | REQ_F4118.9.3 | System should enable user to edit records of supplier categories | MD | REQ_F4118.9.3 | 完成 |
-| 4.1.1.8.9 Supplier Category | REQ_F4118.9.4 | System should enable user to delete records of supplier categories | MD | REQ_F4118.9.4 | 完成 |
-| 4.1.1.8.10 Item Category | REQ_F4118.10.1 | System should enable user to view item category | MD | REQ_F4118.10.1 | 完成 |
-| 4.1.1.8.10 Item Category | REQ_F4118.10.2 | System should enable user to create item category | MD | REQ_F4118.10.2 | 完成 |
-| 4.1.1.8.10 Item Category | REQ_F4118.10.3 | System should enable user to edit item category | MD | REQ_F4118.10.3 | 完成 |
-| 4.1.1.8.10 Item Category | REQ_F4118.10.4 | System should enable user to delete item category | MD | REQ_F4118.10.4 | 完成 |
-| 4.1.1.8.11 Item Brand | REQ_F4118.11.1 | System should enable user to view item brand | MD | REQ_F4118.11.1 | 完成 |
-| 4.1.1.8.11 Item Brand | REQ_F4118.11.2 | System should enable user to create item brand | MD | REQ_F4118.11.2 | 完成 |
-| 4.1.1.8.11 Item Brand | REQ_F4118.11.3 | System should enable user to edit item brand | MD | REQ_F4118.11.3 | 完成 |
-| 4.1.1.8.11 Item Brand | REQ_F4118.11.4 | System should enable user to delete item brand | MD | REQ_F4118.11.4 | 完成 |
-| 4.1.1.8.12 Income & Expense Category | REQ_F4118.12.1 | System should enable the user to view income & expense categories. | MD | REQ_F4118.12.1 | 完成（WU-MD-020a／020b） |
-| 4.1.1.8.12 Income & Expense Category | REQ_F4118.12.2 | System should enable users to create income & expense categories. | MD | REQ_F4118.12.2 | 完成（WU-MD-020a／020b） |
-| 4.1.1.8.12 Income & Expense Category | REQ_F4118.12.3 | System should enable the user to edit income & expense categories. | MD | REQ_F4118.12.3 | 完成（WU-MD-020a／020b） |
-| 4.1.1.8.12 Income & Expense Category | REQ_F4118.12.4 | System should enable the user to delete income & expense categories | MD | REQ_F4118.12.4 | 完成（WU-MD-020a／020b） |
-| 4.1.1.8.13 Unit of Measurement | REQ_F4118.13.1 | System should enable user to view unit of measurement | MD | REQ_F4118.13.1 | 完成 |
-| 4.1.1.8.13 Unit of Measurement | REQ_F4118.13.2 | System should enable user to create unit of measurement | MD | REQ_F4118.13.2 | 完成 |
-| 4.1.1.8.13 Unit of Measurement | REQ_F4118.13.3 | System should enable user to edit unit of measurement | MD | REQ_F4118.13.3 | 完成 |
-| 4.1.1.8.13 Unit of Measurement | REQ_F4118.13.4 | System should enable user to delete unit of measurement | MD | REQ_F4118.13.4 | 完成 |
-| 4.1.1.8.14 Settlement Method | REQ_F4118.14.1 | System should enable the user to view settlement methods. | MD | REQ_F4118.14.1 | 完成 |
-| 4.1.1.8.14 Settlement Method | REQ_F4118.14.2 | System should enable users to create new settlement methods. | MD | REQ_F4118.14.2 | 完成 |
-| 4.1.1.8.14 Settlement Method | REQ_F4118.14.3 | System should enable the user to edit existing settlement methods. | MD | REQ_F4118.14.3 | 完成 |
-| 4.1.1.8.14 Settlement Method | REQ_F4118.14.4 | System should enable the user to delete existing settlement methods. | MD | REQ_F4118.14.4 | 完成 |
-| 4.1.1.8.15 Process Category | REQ_F4118.15.1 | System should enable user to view process category | MD | REQ_F4118.15.1 | 完成（WU-MD-021a／021b） |
-| 4.1.1.8.15 Process Category | REQ_F4118.15.2 | System should enable user to create process category | MD | REQ_F4118.15.2 | 完成（WU-MD-021a／021b） |
-| 4.1.1.8.15 Process Category | REQ_F4118.15.3 | System should enable user to edit process category | MD | REQ_F4118.15.3 | 完成（WU-MD-021a／021b） |
-| 4.1.1.8.15 Process Category | REQ_F4118.15.4 | System should enable user to delete process category | MD | REQ_F4118.15.4 | 完成（WU-MD-021a／021b） |
-| 4.1.1.8.16 Operation Log | REQ_F411.16.1 | System should enable user to view system operation logs | SYS | REQ_F4118.27.6 | 完成 |
+| 4.1.1.8.6 User Management | REQ_F411.8.1 | System should enable user to view users’ details | SYS | REQ_F4118.21.5 | 完成 |
+| 4.1.1.8.6 User Management | REQ_F411.8.2 | System should enable user to create new user | SYS | REQ_F4118.21.6 | 完成 |
+| 4.1.1.8.6 User Management | REQ_F411.8.3 | System should enable user to edit users’ details and permissions | SYS | REQ_F4118.23.6 | 完成 |
+| 4.1.1.8.6 User Management | REQ_F411.8.4 | System should enable user to delete users | SYS | REQ_F4118.21.7 | 完成 |
+| 4.1.1.8.7 Process Management | REQ_F4118.7.1 | System should enable user to view process | MD | REQ_F4118.6.1 | 完成（WU-MD-021a／021b） |
+| 4.1.1.8.7 Process Management | REQ_F4118.7.2 | System should enable user to create process | MD | REQ_F4118.6.2 | 完成（WU-MD-021a／021b） |
+| 4.1.1.8.7 Process Management | REQ_F4118.7.3 | System should enable user to edit process | MD | REQ_F4118.6.3 | 完成（WU-MD-021a／021b） |
+| 4.1.1.8.7 Process Management | REQ_F4118.7.4 | System should enable user to delete process | MD | REQ_F4118.6.4 | 完成（WU-MD-021a／021b） |
+| 4.1.1.8.8 Client Category | REQ_F4118.8.1 | System should enable user to view records of client categories | MD | REQ_F4118.7.1 | 完成 |
+| 4.1.1.8.8 Client Category | REQ_F4118.8.2 | System should enable user to create records of client categories | MD | REQ_F4118.7.2 | 完成 |
+| 4.1.1.8.8 Client Category | REQ_F4118.8.3 | System should enable user to edit records of client categories | MD | REQ_F4118.7.3 | 完成 |
+| 4.1.1.8.8 Client Category | REQ_F4118.8.4 | System should enable user to delete records of client categories | MD | REQ_F4118.7.4 | 完成 |
+| 4.1.1.8.9 Supplier Category | REQ_F4118.9.1 | System should enable user to view records of supplier categories | MD | REQ_F4118.8.1 | 完成 |
+| 4.1.1.8.9 Supplier Category | REQ_F4118.9.2 | System should enable user to create records of supplier categories | MD | REQ_F4118.8.2 | 完成 |
+| 4.1.1.8.9 Supplier Category | REQ_F4118.9.3 | System should enable user to edit records of supplier categories | MD | REQ_F4118.8.3 | 完成 |
+| 4.1.1.8.9 Supplier Category | REQ_F4118.9.4 | System should enable user to delete records of supplier categories | MD | REQ_F4118.8.4 | 完成 |
+| 4.1.1.8.10 Item Category | REQ_F4118.10.1 | System should enable user to view item category | MD | REQ_F4118.9.1 | 完成 |
+| 4.1.1.8.10 Item Category | REQ_F4118.10.2 | System should enable user to create item category | MD | REQ_F4118.9.2 | 完成 |
+| 4.1.1.8.10 Item Category | REQ_F4118.10.3 | System should enable user to edit item category | MD | REQ_F4118.9.3 | 完成 |
+| 4.1.1.8.10 Item Category | REQ_F4118.10.4 | System should enable user to delete item category | MD | REQ_F4118.9.4 | 完成 |
+| 4.1.1.8.11 Item Brand | REQ_F4118.11.1 | System should enable user to view item brand | MD | REQ_F4118.10.1 | 完成 |
+| 4.1.1.8.11 Item Brand | REQ_F4118.11.2 | System should enable user to create item brand | MD | REQ_F4118.10.2 | 完成 |
+| 4.1.1.8.11 Item Brand | REQ_F4118.11.3 | System should enable user to edit item brand | MD | REQ_F4118.10.3 | 完成 |
+| 4.1.1.8.11 Item Brand | REQ_F4118.11.4 | System should enable user to delete item brand | MD | REQ_F4118.10.4 | 完成 |
+| 4.1.1.8.12 Income & Expense Category | REQ_F4118.12.1 | System should enable the user to view income & expense categories. | MD | REQ_F4118.11.1 | 完成（WU-MD-020a／020b） |
+| 4.1.1.8.12 Income & Expense Category | REQ_F4118.12.2 | System should enable users to create income & expense categories. | MD | REQ_F4118.11.2 | 完成（WU-MD-020a／020b） |
+| 4.1.1.8.12 Income & Expense Category | REQ_F4118.12.3 | System should enable the user to edit income & expense categories. | MD | REQ_F4118.11.3 | 完成（WU-MD-020a／020b） |
+| 4.1.1.8.12 Income & Expense Category | REQ_F4118.12.4 | System should enable the user to delete income & expense categories | MD | REQ_F4118.11.4 | 完成（WU-MD-020a／020b） |
+| 4.1.1.8.13 Unit of Measurement | REQ_F4118.13.1 | System should enable user to view unit of measurement | MD | REQ_F4118.12.1 | 完成 |
+| 4.1.1.8.13 Unit of Measurement | REQ_F4118.13.2 | System should enable user to create unit of measurement | MD | REQ_F4118.12.2 | 完成 |
+| 4.1.1.8.13 Unit of Measurement | REQ_F4118.13.3 | System should enable user to edit unit of measurement | MD | REQ_F4118.12.3 | 完成 |
+| 4.1.1.8.13 Unit of Measurement | REQ_F4118.13.4 | System should enable user to delete unit of measurement | MD | REQ_F4118.12.4 | 完成 |
+| 4.1.1.8.14 Settlement Method | REQ_F4118.14.1 | System should enable the user to view settlement methods. | MD | REQ_F4118.13.1 | 完成 |
+| 4.1.1.8.14 Settlement Method | REQ_F4118.14.2 | System should enable users to create new settlement methods. | MD | REQ_F4118.13.2 | 完成 |
+| 4.1.1.8.14 Settlement Method | REQ_F4118.14.3 | System should enable the user to edit existing settlement methods. | MD | REQ_F4118.13.3 | 完成 |
+| 4.1.1.8.14 Settlement Method | REQ_F4118.14.4 | System should enable the user to delete existing settlement methods. | MD | REQ_F4118.13.4 | 完成 |
+| 4.1.1.8.15 Process Category | REQ_F4118.15.1 | System should enable user to view process category | MD | REQ_F4118.14.1 | 完成（WU-MD-021a／021b） |
+| 4.1.1.8.15 Process Category | REQ_F4118.15.2 | System should enable user to create process category | MD | REQ_F4118.14.2 | 完成（WU-MD-021a／021b） |
+| 4.1.1.8.15 Process Category | REQ_F4118.15.3 | System should enable user to edit process category | MD | REQ_F4118.14.3 | 完成（WU-MD-021a／021b） |
+| 4.1.1.8.15 Process Category | REQ_F4118.15.4 | System should enable user to delete process category | MD | REQ_F4118.14.4 | 完成（WU-MD-021a／021b） |
+| 4.1.1.8.16 Operation Log | REQ_F411.16.1 | System should enable user to view system operation logs | SYS | REQ_F4118.25.6 | 完成 |
 | 4.1.1.8.16 Operation Log | REQ_F411.16.2 | System should enable user to delete system operation logs | SYS | - | WONT_DO |
-| 4.1.1.8.17 Parameter Settings | REQ_F411.17.1 | System should enable user to view parameter settings | SYS | REQ_F4118.17.1 | 完成 |
-| 4.1.1.8.17 Parameter Settings | REQ_F411.17.2 | System should enable user to edit parameter settings | SYS | REQ_F4118.17.2 | 完成 |
-| 4.1.1.8.18 Print Settings | REQ_F411.18.1 | System should enable user to view print settings | SYS | REQ_F4118.18.1 | 完成 |
-| 4.1.1.8.18 Print Settings | REQ_F411.18.2 | System should enable user to edit print settings | SYS | REQ_F4118.18.2 | 完成 |
-| 4.1.1.8.19 Logo & Stamp | REQ_F411.19.1 | System should enable user to view the logo and stamp | SYS | REQ_F4118.19.1 | 完成 |
-| 4.1.1.8.19 Logo & Stamp | REQ_F411.19.2 | System should enable user to edit the logo and stamp | SYS | REQ_F4118.19.2 | 完成 |
+| 4.1.1.8.17 Parameter Settings | REQ_F411.17.1 | System should enable user to view parameter settings | SYS | REQ_F4118.15.1 | 完成 |
+| 4.1.1.8.17 Parameter Settings | REQ_F411.17.2 | System should enable user to edit parameter settings | SYS | REQ_F4118.15.2 | 完成 |
+| 4.1.1.8.18 Print Settings | REQ_F411.18.1 | System should enable user to view print settings | SYS | REQ_F4118.16.1 | 完成 |
+| 4.1.1.8.18 Print Settings | REQ_F411.18.2 | System should enable user to edit print settings | SYS | REQ_F4118.16.2 | 完成 |
+| 4.1.1.8.19 Logo & Stamp | REQ_F411.19.1 | System should enable user to view the logo and stamp | SYS | REQ_F4118.17.1 | 完成 |
+| 4.1.1.8.19 Logo & Stamp | REQ_F411.19.2 | System should enable user to edit the logo and stamp | SYS | REQ_F4118.17.2 | 完成 |
 
 ## 6. 介面對照表（SRS 4.4 / 4.5、SDS 4.2）
 
@@ -325,9 +325,9 @@ MyERP 一律照用以上格式（MASTER_PROMPT 15.3）；SDS 4.1 的 MyERP 版 S
 
 | BlueWhale 編號 | 介面名稱 | MyERP 模組 | MyERP 介面編號 | 狀態 |
 |---|---|---|---|---|
-| 4.4.1.1.1 | Login Interface | SYS | 4.4.1.8.62 | 完成 |
-| 4.4.1.1.2 | Homepage Interface | SYS | 4.4.1.1.2 | 完成 |
-| 4.4.1.1.3 | Change Password Interface | SYS | 4.4.1.1.3 | 完成 |
+| 4.4.1.1.1 | Login Interface | SYS | 4.4.1.8.57 | 完成 |
+| 4.4.1.1.2 | Homepage Interface | SYS | 4.4.1.1.1 | 完成 |
+| 4.4.1.1.3 | Change Password Interface | SYS | 4.4.1.1.2 | 完成 |
 | 4.4.1.2.1 | Sales Order Create Interface | SD | 4.4.1.2.5 | 完成（WU-SD-003，`/sal/sales-orders`；REQ_IO_A2.4～2.6） |
 | 4.4.1.2.2 | Sales Order View Interface | SD | 4.4.1.2.4 | 完成（WU-SD-003，`/sal/sales-orders`；REQ_IO_A2.4～2.6） |
 | 4.4.1.2.3 | Sales Order Edit Interface | SD | 4.4.1.2.6 | 完成（WU-SD-003，`/sal/sales-orders`；REQ_IO_A2.4～2.6） |
@@ -365,34 +365,34 @@ MyERP 一律照用以上格式（MASTER_PROMPT 15.3）；SDS 4.1 的 MyERP 版 S
 | 4.4.1.5.6 | Other Outbound View Interface | INV | 4.4.1.5.5 | 完成（INV 頁面與截圖已交付；見 INV ui-spec 對應 REQ_IO_A） |
 | 4.4.1.5.7 | Other Outbound Edit Interface | INV | 4.4.1.5.7 | 完成（INV 頁面與截圖已交付；見 INV ui-spec 對應 REQ_IO_A） |
 | 4.4.1.5.8 | Sales Outbound (Approval) Interface | INV | 4.4.1.5.8 | 完成（不設獨立 INV 頁：經 SD 出貨／PUR 入庫單據與 SYS 待審任務核准，同交易呼叫 INV，WU-INV-015b；不分配 INV REQ_IO_A） |
-| 4.4.1.5.9 | Product Assembly Create Interface | INV | 4.4.1.5.10 | 完成（INV 頁面與截圖已交付；見 INV ui-spec 對應 REQ_IO_A） |
-| 4.4.1.5.10 | Product Assembly View Interface | INV | 4.4.1.5.9 | 完成（INV 頁面與截圖已交付；見 INV ui-spec 對應 REQ_IO_A） |
-| 4.4.1.5.11 | Product Assembly Edit Interface | INV | 4.4.1.5.11 | 完成（INV 頁面與截圖已交付；見 INV ui-spec 對應 REQ_IO_A） |
-| 4.4.1.5.12 | Product Disassembly Create Interface | INV | 4.4.1.5.13 | 完成（INV 頁面與截圖已交付；見 INV ui-spec 對應 REQ_IO_A） |
-| 4.4.1.5.13 | Product Disassembly View Interface | INV | 4.4.1.5.12 | 完成（INV 頁面與截圖已交付；見 INV ui-spec 對應 REQ_IO_A） |
-| 4.4.1.5.14 | Product Disassembly Edit Interface | INV | 4.4.1.5.14 | 完成（INV 頁面與截圖已交付；見 INV ui-spec 對應 REQ_IO_A） |
-| 4.4.1.5.15 | Inventory Transfer Create Interface | INV | 4.4.1.5.16 | 完成（INV 頁面與截圖已交付；見 INV ui-spec 對應 REQ_IO_A） |
-| 4.4.1.5.16 | Inventory Transfer View Interface | INV | 4.4.1.5.15 | 完成（INV 頁面與截圖已交付；見 INV ui-spec 對應 REQ_IO_A） |
-| 4.4.1.5.17 | Inventory Transfer Edit Interface | INV | 4.4.1.5.17 | 完成（INV 頁面與截圖已交付；見 INV ui-spec 對應 REQ_IO_A） |
-| 4.4.1.5.18 | Stocktake Create Interface | INV | 4.4.1.5.18 | 完成（INV 頁面與截圖已交付；見 INV ui-spec 對應 REQ_IO_A） |
+| 4.4.1.5.9 | Product Assembly Create Interface | INV | 4.4.1.5.9 | 完成（INV 頁面與截圖已交付；見 INV ui-spec 對應 REQ_IO_A） |
+| 4.4.1.5.10 | Product Assembly View Interface | INV | 4.4.1.5.8 | 完成（INV 頁面與截圖已交付；見 INV ui-spec 對應 REQ_IO_A） |
+| 4.4.1.5.11 | Product Assembly Edit Interface | INV | 4.4.1.5.10 | 完成（INV 頁面與截圖已交付；見 INV ui-spec 對應 REQ_IO_A） |
+| 4.4.1.5.12 | Product Disassembly Create Interface | INV | 4.4.1.5.12 | 完成（INV 頁面與截圖已交付；見 INV ui-spec 對應 REQ_IO_A） |
+| 4.4.1.5.13 | Product Disassembly View Interface | INV | 4.4.1.5.11 | 完成（INV 頁面與截圖已交付；見 INV ui-spec 對應 REQ_IO_A） |
+| 4.4.1.5.14 | Product Disassembly Edit Interface | INV | 4.4.1.5.13 | 完成（INV 頁面與截圖已交付；見 INV ui-spec 對應 REQ_IO_A） |
+| 4.4.1.5.15 | Inventory Transfer Create Interface | INV | 4.4.1.5.15 | 完成（INV 頁面與截圖已交付；見 INV ui-spec 對應 REQ_IO_A） |
+| 4.4.1.5.16 | Inventory Transfer View Interface | INV | 4.4.1.5.14 | 完成（INV 頁面與截圖已交付；見 INV ui-spec 對應 REQ_IO_A） |
+| 4.4.1.5.17 | Inventory Transfer Edit Interface | INV | 4.4.1.5.16 | 完成（INV 頁面與截圖已交付；見 INV ui-spec 對應 REQ_IO_A） |
+| 4.4.1.5.18 | Stocktake Create Interface | INV | 4.4.1.5.17 | 完成（INV 頁面與截圖已交付；見 INV ui-spec 對應 REQ_IO_A） |
 | 4.4.1.5.19 | Purchase Inbound (Approval) Interface | INV | 4.4.1.5.19 | 完成（不設獨立 INV 頁：經 SD 出貨／PUR 入庫單據與 SYS 待審任務核准，同交易呼叫 INV，WU-INV-015b；不分配 INV REQ_IO_A） |
-| 4.4.1.5.20 | Select Data Interface | INV | 4.4.1.5.20 | 完成（INV 頁面與截圖已交付；見 INV ui-spec 對應 REQ_IO_A） |
-| 4.4.1.6.1 | Sales Collection View Interface | FI | 4.4.1.6.26 | 完成（WU-FI-005c1，`/ar/sales-collections`；MyERP 6.26～6.28） |
-| 4.4.1.6.2 | Sales Collection Create Interface | FI | 4.4.1.6.27 | 完成（WU-FI-005c1，`/ar/sales-collections`；MyERP 6.26～6.28） |
-| 4.4.1.6.3 | Sales Collection Edit Interface | FI | 4.4.1.6.28 | 完成（WU-FI-005c1，`/ar/sales-collections`；MyERP 6.26～6.28） |
-| 4.4.1.6.4 | Other Collection View Interface | FI | 4.4.1.6.4 | 完成（WU-FI-007c1～007c2，`/ar/other-collections`；REQ_IO_A6.4～6.6） |
-| 4.4.1.6.5 | Other Collection Create Interface | FI | 4.4.1.6.5 | 完成（WU-FI-007c1～007c2，`/ar/other-collections`；REQ_IO_A6.4～6.6） |
-| 4.4.1.6.6 | Other Collection Edit Interface | FI | 4.4.1.6.6 | 完成（WU-FI-007c1～007c2，`/ar/other-collections`；REQ_IO_A6.4～6.6） |
-| 4.4.1.6.7 | Purchase Payment View Interface | FI | 4.4.1.6.7 | 完成（WU-FI-006c1，`/ap/purchase-payments`；REQ_IO_A6.7～6.9；真實 API E2E WU-FI-006c3 已完成） |
-| 4.4.1.6.8 | Purchase Payment Create Interface | FI | 4.4.1.6.8 | 完成（WU-FI-006c1，`/ap/purchase-payments`；REQ_IO_A6.7～6.9；真實 API E2E WU-FI-006c3 已完成） |
-| 4.4.1.6.9 | Purchase Payment Edit Interface | FI | 4.4.1.6.9 | 完成（WU-FI-006c1，`/ap/purchase-payments`；REQ_IO_A6.7～6.9；真實 API E2E WU-FI-006c3 已完成） |
-| 4.4.1.6.10 | Other Payment View Interface | FI | 4.4.1.6.10 | 完成（WU-FI-008c，`/ap/other-payments`；REQ_IO_A6.10～6.12） |
-| 4.4.1.6.11 | Other Payment Create Interface | FI | 4.4.1.6.11 | 完成（WU-FI-008c，`/ap/other-payments`；REQ_IO_A6.10～6.12） |
-| 4.4.1.6.12 | Other Payment Edit Interface | FI | 4.4.1.6.12 | 完成（WU-FI-008c，`/ap/other-payments`；REQ_IO_A6.10～6.12） |
-| 4.4.1.6.13 | Collection Write-off View Interface | FI | 4.4.1.6.29 | 完成（WU-FI-005c2b1～b2，`/ar/collection-settlements`；MyERP 6.29～6.30） |
-| 4.4.1.6.14 | Collection Write-off Create Interface | FI | 4.4.1.6.30 | 完成（WU-FI-005c2b1～b2，`/ar/collection-settlements`；MyERP 6.29～6.30） |
-| 4.4.1.6.15 | Payment Write-off View Interface | FI | 4.4.1.6.15 | 完成（WU-FI-006c2，`/ap/payment-settlements`；REQ_IO_A6.15～6.16） |
-| 4.4.1.6.16 | Payment Write-off Create Interface | FI | 4.4.1.6.16 | 完成（WU-FI-006c2，`/ap/payment-settlements`；REQ_IO_A6.15～6.16） |
+| 4.4.1.5.20 | Select Data Interface | INV | 4.4.1.5.18 | 完成（INV 頁面與截圖已交付；見 INV ui-spec 對應 REQ_IO_A） |
+| 4.4.1.6.1 | Sales Collection View Interface | FI | 4.4.1.6.21 | 完成（WU-FI-005c1，`/ar/sales-collections`；MyERP 6.26～6.28） |
+| 4.4.1.6.2 | Sales Collection Create Interface | FI | 4.4.1.6.22 | 完成（WU-FI-005c1，`/ar/sales-collections`；MyERP 6.26～6.28） |
+| 4.4.1.6.3 | Sales Collection Edit Interface | FI | 4.4.1.6.23 | 完成（WU-FI-005c1，`/ar/sales-collections`；MyERP 6.26～6.28） |
+| 4.4.1.6.4 | Other Collection View Interface | FI | 4.4.1.6.1 | 完成（WU-FI-007c1～007c2，`/ar/other-collections`；REQ_IO_A6.4～6.6） |
+| 4.4.1.6.5 | Other Collection Create Interface | FI | 4.4.1.6.2 | 完成（WU-FI-007c1～007c2，`/ar/other-collections`；REQ_IO_A6.4～6.6） |
+| 4.4.1.6.6 | Other Collection Edit Interface | FI | 4.4.1.6.3 | 完成（WU-FI-007c1～007c2，`/ar/other-collections`；REQ_IO_A6.4～6.6） |
+| 4.4.1.6.7 | Purchase Payment View Interface | FI | 4.4.1.6.4 | 完成（WU-FI-006c1，`/ap/purchase-payments`；REQ_IO_A6.7～6.9；真實 API E2E WU-FI-006c3 已完成） |
+| 4.4.1.6.8 | Purchase Payment Create Interface | FI | 4.4.1.6.5 | 完成（WU-FI-006c1，`/ap/purchase-payments`；REQ_IO_A6.7～6.9；真實 API E2E WU-FI-006c3 已完成） |
+| 4.4.1.6.9 | Purchase Payment Edit Interface | FI | 4.4.1.6.6 | 完成（WU-FI-006c1，`/ap/purchase-payments`；REQ_IO_A6.7～6.9；真實 API E2E WU-FI-006c3 已完成） |
+| 4.4.1.6.10 | Other Payment View Interface | FI | 4.4.1.6.7 | 完成（WU-FI-008c，`/ap/other-payments`；REQ_IO_A6.10～6.12） |
+| 4.4.1.6.11 | Other Payment Create Interface | FI | 4.4.1.6.8 | 完成（WU-FI-008c，`/ap/other-payments`；REQ_IO_A6.10～6.12） |
+| 4.4.1.6.12 | Other Payment Edit Interface | FI | 4.4.1.6.9 | 完成（WU-FI-008c，`/ap/other-payments`；REQ_IO_A6.10～6.12） |
+| 4.4.1.6.13 | Collection Write-off View Interface | FI | 4.4.1.6.24 | 完成（WU-FI-005c2b1～b2，`/ar/collection-settlements`；MyERP 6.29～6.30） |
+| 4.4.1.6.14 | Collection Write-off Create Interface | FI | 4.4.1.6.25 | 完成（WU-FI-005c2b1～b2，`/ar/collection-settlements`；MyERP 6.29～6.30） |
+| 4.4.1.6.15 | Payment Write-off View Interface | FI | 4.4.1.6.10 | 完成（WU-FI-006c2，`/ap/payment-settlements`；REQ_IO_A6.15～6.16） |
+| 4.4.1.6.16 | Payment Write-off Create Interface | FI | 4.4.1.6.11 | 完成（WU-FI-006c2，`/ap/payment-settlements`；REQ_IO_A6.15～6.16） |
 | 4.4.1.7.1 | Purchase Order Tracking Report Interface | BI | 4.4.1.7.1 | 完成（WU-BI-002c7e1，`/bi/purchase-order-tracking`；REQ_IO_A7.1） |
 | 4.4.1.7.2 | Purchase Detail Report Interface | BI | 4.4.1.7.2 | 完成（WU-BI-002c7a，`/bi/purchase-report` 三個檢視；REQ_IO_A7.2.1～8） |
 | 4.4.1.7.3 | Purchase Summary Report (By Product) Interface | BI | 4.4.1.7.3 | 完成（WU-BI-002c7a，`/bi/purchase-report` 三個檢視；REQ_IO_A7.2.1～8） |
@@ -406,15 +406,15 @@ MyERP 一律照用以上格式（MASTER_PROMPT 15.3）；SDS 4.1 的 MyERP 版 S
 | 4.4.1.7.11 | Material Requisition Summary Report Interface | BI | 4.4.1.7.11 | 未開始（PP 生產報表，第二期；待 WU-PP-005a／WU-BI-002p） |
 | 4.4.1.7.12 | Production Inbound Detail Report Interface | BI | 4.4.1.7.12 | 未開始（PP 生產報表，第二期；待 WU-PP-005a／WU-BI-002p） |
 | 4.4.1.7.13 | Production Inbound Summary Report Interface | BI | 4.4.1.7.13 | 未開始（PP 生產報表，第二期；待 WU-PP-005a／WU-BI-002p） |
-| 4.4.1.7.14 | Product Inventory Balance Report Interface | BI | 4.4.1.7.14 | 完成（WU-BI-002c7c，`/bi/inventory-report` 三個檢視；REQ_IO_A7.14.1～8） |
-| 4.4.1.7.15 | Product Inbound & Outbound Detail Report Interface | BI | 4.4.1.7.15 | 完成（WU-BI-002c7c，`/bi/inventory-report` 三個檢視；REQ_IO_A7.14.1～8） |
-| 4.4.1.7.16 | Product Inbound & Outbound Summary Report Interface | BI | 4.4.1.7.16 | 完成（WU-BI-002c7c，`/bi/inventory-report` 三個檢視；REQ_IO_A7.14.1～8） |
-| 4.4.1.7.17 | Cash & Bank Report Interface | BI | 4.4.1.7.17 | 第二期（現金銀行報表，人手 2026-12-09 決定；待 WU-FI-010a3b／010b） |
-| 4.4.1.7.18 | Accounts Payable Detail Report Interface | BI | 4.4.1.7.18 | 完成（WU-BI-001c，`/bi/ap-detail`、`/bi/ar-detail`；REQ_IO_A7.18／7.19.1～8） |
-| 4.4.1.7.19 | Accounts Receivable Detail Report Interface | BI | 4.4.1.7.19 | 完成（WU-BI-001c，`/bi/ap-detail`、`/bi/ar-detail`；REQ_IO_A7.18／7.19.1～8） |
-| 4.4.1.7.20 | Client Statement Interface | BI | 4.4.1.7.20 | 完成（WU-FI-009b2／009b3，`/bi/client-statement`、`/bi/supplier-statement`；REQ_IO_A7.20／7.21.1～8） |
-| 4.4.1.7.21 | Supplier Statement Interface | BI | 4.4.1.7.21 | 完成（WU-FI-009b2／009b3，`/bi/client-statement`、`/bi/supplier-statement`；REQ_IO_A7.20／7.21.1～8） |
-| 4.4.1.7.22 | Other Income & Expense Detail Report Interface | BI | 4.4.1.7.22 | 完成（WU-BI-001c，`/bi/other-income-expense`；REQ_IO_A7.22.1～7） |
+| 4.4.1.7.14 | Product Inventory Balance Report Interface | BI | 4.4.1.7.9 | 完成（WU-BI-002c7c，`/bi/inventory-report` 三個檢視；REQ_IO_A7.14.1～8） |
+| 4.4.1.7.15 | Product Inbound & Outbound Detail Report Interface | BI | 4.4.1.7.10 | 完成（WU-BI-002c7c，`/bi/inventory-report` 三個檢視；REQ_IO_A7.14.1～8） |
+| 4.4.1.7.16 | Product Inbound & Outbound Summary Report Interface | BI | 4.4.1.7.11 | 完成（WU-BI-002c7c，`/bi/inventory-report` 三個檢視；REQ_IO_A7.14.1～8） |
+| 4.4.1.7.17 | Cash & Bank Report Interface | BI | 4.4.1.7.12 | 第二期（現金銀行報表，人手 2026-12-09 決定；待 WU-FI-010a3b／010b） |
+| 4.4.1.7.18 | Accounts Payable Detail Report Interface | BI | 4.4.1.7.13 | 完成（WU-BI-001c，`/bi/ap-detail`、`/bi/ar-detail`；REQ_IO_A7.18／7.19.1～8） |
+| 4.4.1.7.19 | Accounts Receivable Detail Report Interface | BI | 4.4.1.7.14 | 完成（WU-BI-001c，`/bi/ap-detail`、`/bi/ar-detail`；REQ_IO_A7.18／7.19.1～8） |
+| 4.4.1.7.20 | Client Statement Interface | BI | 4.4.1.7.15 | 完成（WU-FI-009b2／009b3，`/bi/client-statement`、`/bi/supplier-statement`；REQ_IO_A7.20／7.21.1～8） |
+| 4.4.1.7.21 | Supplier Statement Interface | BI | 4.4.1.7.16 | 完成（WU-FI-009b2／009b3，`/bi/client-statement`、`/bi/supplier-statement`；REQ_IO_A7.20／7.21.1～8） |
+| 4.4.1.7.22 | Other Income & Expense Detail Report Interface | BI | 4.4.1.7.17 | 完成（WU-BI-001c，`/bi/other-income-expense`；REQ_IO_A7.22.1～7） |
 | 4.4.1.8.1 | Client View Interface | MD | 4.4.1.8.1 | 完成 |
 | 4.4.1.8.2 | Client Create Interface | MD | 4.4.1.8.2 | 完成 |
 | 4.4.1.8.3 | Client Edit Interface | MD | 4.4.1.8.3 | 完成 |
@@ -428,7 +428,7 @@ MyERP 一律照用以上格式（MASTER_PROMPT 15.3）；SDS 4.1 的 MyERP 版 S
 | 4.4.1.8.11 | Product View Interface | MD | 4.4.1.8.11 | 完成 |
 | 4.4.1.8.12 | Product Create Interface | MD | 4.4.1.8.12 | 完成 |
 | 4.4.1.8.13 | Product Edit Interface | MD | 4.4.1.8.13 | 完成 |
-| 4.4.1.8.14 | Product Initial Stock Interface | INV | REQ_F4115.23.1–4 | 完成（WU-INV-007a API 經 `OPENING_STOCK` 寫庫存異動帳；007b 三語介面 5.21／5.22） |
+| 4.4.1.8.14 | Product Initial Stock Interface | INV | REQ_F4115.11.1–4 | 完成（WU-INV-007a API 經 `OPENING_STOCK` 寫庫存異動帳；007b 三語介面 5.21／5.22） |
 | 4.4.1.8.15 | Product Image Interface | MD | 4.4.1.8.15 | 完成（WU-MD-013a／013c） |
 | 4.4.1.8.16 | Product Details Interface | MD | 4.4.1.8.16 | 完成（WU-MD-013b／013c；含屬性定義頁 `/md/item-attributes`） |
 | 4.4.1.8.17 | Warehouse View Interface | MD | 4.4.1.8.17 | 完成 |
@@ -437,41 +437,41 @@ MyERP 一律照用以上格式（MASTER_PROMPT 15.3）；SDS 4.1 的 MyERP 版 S
 | 4.4.1.8.20 | Account View Interface | MD（資金帳戶主檔） | 4.4.1.8.20 | 完成（WU-MD-020b） |
 | 4.4.1.8.21 | Account Create Interface | MD（資金帳戶主檔） | 4.4.1.8.21 | 完成（WU-MD-020b） |
 | 4.4.1.8.22 | Account Edit Interface | MD（資金帳戶主檔） | 4.4.1.8.22 | 完成（WU-MD-020b） |
-| 4.4.1.8.23 | User View Interface | SYS | 4.4.1.8.63 | 完成 |
-| 4.4.1.8.24 | User Create Interface | SYS | 4.4.1.8.61 | 完成 |
-| 4.4.1.8.25 | User Edit Interface | SYS | 4.4.1.8.63 | 完成 |
-| 4.4.1.8.26 | User Permission Edit Interface | SYS | 4.4.1.8.65 | 完成 |
-| 4.4.1.8.27 | Process View Interface | MD | 4.4.1.8.27 | 完成（WU-MD-021b） |
-| 4.4.1.8.28 | Process Create Interface | MD | 4.4.1.8.28 | 完成（WU-MD-021b） |
-| 4.4.1.8.29 | Process Edit Interface | MD | 4.4.1.8.29 | 完成（WU-MD-021b） |
-| 4.4.1.8.30 | Client Category View Interface | MD | 4.4.1.8.30 | 完成 |
-| 4.4.1.8.31 | Client Category Create Interface | MD | 4.4.1.8.31 | 完成 |
-| 4.4.1.8.32 | Client Category Edit Interface | MD | 4.4.1.8.32 | 完成 |
-| 4.4.1.8.33 | Supplier Category View Interface | MD | 4.4.1.8.33 | 完成 |
-| 4.4.1.8.34 | Supplier Category Create Interface | MD | 4.4.1.8.34 | 完成 |
-| 4.4.1.8.35 | Supplier Category Edit Interface | MD | 4.4.1.8.35 | 完成 |
-| 4.4.1.8.36 | Item Category View Interface | MD | 4.4.1.8.36 | 完成 |
-| 4.4.1.8.37 | Item Category Create Interface | MD | 4.4.1.8.37 | 完成 |
-| 4.4.1.8.38 | Item Category Edit Interface | MD | 4.4.1.8.38 | 完成 |
-| 4.4.1.8.39 | Item Brand View Interface | MD | 4.4.1.8.39 | 完成 |
-| 4.4.1.8.40 | Item Brand Create Interface | MD | 4.4.1.8.40 | 完成 |
-| 4.4.1.8.41 | Item Brand Edit Interface | MD | 4.4.1.8.41 | 完成 |
-| 4.4.1.8.42 | Income & Expense Category View Interface | MD | 4.4.1.8.42 | 完成（WU-MD-020b） |
-| 4.4.1.8.43 | Income & Expense Category Create Interface | MD | 4.4.1.8.43 | 完成（WU-MD-020b） |
-| 4.4.1.8.44 | Income & Expense Category Edit Interface | MD | 4.4.1.8.44 | 完成（WU-MD-020b） |
-| 4.4.1.8.45 | Unit of Measurement View Interface | MD | 4.4.1.8.45 | 完成 |
-| 4.4.1.8.46 | Unit of Measurement Create Interface | MD | 4.4.1.8.46 | 完成 |
-| 4.4.1.8.47 | Unit of Measurement Edit Interface | MD | 4.4.1.8.47 | 完成 |
-| 4.4.1.8.48 | Settlement Method View Interface | MD | 4.4.1.8.48 | 完成 |
-| 4.4.1.8.49 | Settlement Method Create Interface | MD | 4.4.1.8.49 | 完成 |
-| 4.4.1.8.50 | Settlement Method Edit Interface | MD | 4.4.1.8.50 | 完成 |
-| 4.4.1.8.51 | Process Category View Interface | MD | 4.4.1.8.51 | 完成（WU-MD-021b） |
-| 4.4.1.8.52 | Process Category Create Interface | MD | 4.4.1.8.52 | 完成（WU-MD-021b） |
-| 4.4.1.8.53 | Process Category Edit Interface | MD | 4.4.1.8.53 | 完成（WU-MD-021b） |
-| 4.4.1.8.54 | Operation Log View Interface | SYS | 4.4.1.8.66 | 完成 |
-| 4.4.1.8.55 | Parameter Edit Interface | SYS | 4.4.1.8.55 | 完成 |
-| 4.4.1.8.56 | Print Settings Edit Interface | SYS | 4.4.1.8.56 | 完成 |
-| 4.4.1.8.57 | Logo & Stamps Edit Interface | SYS | 4.4.1.8.57 | 完成 |
+| 4.4.1.8.23 | User View Interface | SYS | 4.4.1.8.58 | 完成 |
+| 4.4.1.8.24 | User Create Interface | SYS | 4.4.1.8.56 | 完成 |
+| 4.4.1.8.25 | User Edit Interface | SYS | 4.4.1.8.58 | 完成 |
+| 4.4.1.8.26 | User Permission Edit Interface | SYS | 4.4.1.8.60 | 完成 |
+| 4.4.1.8.27 | Process View Interface | MD | 4.4.1.8.23 | 完成（WU-MD-021b） |
+| 4.4.1.8.28 | Process Create Interface | MD | 4.4.1.8.24 | 完成（WU-MD-021b） |
+| 4.4.1.8.29 | Process Edit Interface | MD | 4.4.1.8.25 | 完成（WU-MD-021b） |
+| 4.4.1.8.30 | Client Category View Interface | MD | 4.4.1.8.26 | 完成 |
+| 4.4.1.8.31 | Client Category Create Interface | MD | 4.4.1.8.27 | 完成 |
+| 4.4.1.8.32 | Client Category Edit Interface | MD | 4.4.1.8.28 | 完成 |
+| 4.4.1.8.33 | Supplier Category View Interface | MD | 4.4.1.8.29 | 完成 |
+| 4.4.1.8.34 | Supplier Category Create Interface | MD | 4.4.1.8.30 | 完成 |
+| 4.4.1.8.35 | Supplier Category Edit Interface | MD | 4.4.1.8.31 | 完成 |
+| 4.4.1.8.36 | Item Category View Interface | MD | 4.4.1.8.32 | 完成 |
+| 4.4.1.8.37 | Item Category Create Interface | MD | 4.4.1.8.33 | 完成 |
+| 4.4.1.8.38 | Item Category Edit Interface | MD | 4.4.1.8.34 | 完成 |
+| 4.4.1.8.39 | Item Brand View Interface | MD | 4.4.1.8.35 | 完成 |
+| 4.4.1.8.40 | Item Brand Create Interface | MD | 4.4.1.8.36 | 完成 |
+| 4.4.1.8.41 | Item Brand Edit Interface | MD | 4.4.1.8.37 | 完成 |
+| 4.4.1.8.42 | Income & Expense Category View Interface | MD | 4.4.1.8.38 | 完成（WU-MD-020b） |
+| 4.4.1.8.43 | Income & Expense Category Create Interface | MD | 4.4.1.8.39 | 完成（WU-MD-020b） |
+| 4.4.1.8.44 | Income & Expense Category Edit Interface | MD | 4.4.1.8.40 | 完成（WU-MD-020b） |
+| 4.4.1.8.45 | Unit of Measurement View Interface | MD | 4.4.1.8.41 | 完成 |
+| 4.4.1.8.46 | Unit of Measurement Create Interface | MD | 4.4.1.8.42 | 完成 |
+| 4.4.1.8.47 | Unit of Measurement Edit Interface | MD | 4.4.1.8.43 | 完成 |
+| 4.4.1.8.48 | Settlement Method View Interface | MD | 4.4.1.8.44 | 完成 |
+| 4.4.1.8.49 | Settlement Method Create Interface | MD | 4.4.1.8.45 | 完成 |
+| 4.4.1.8.50 | Settlement Method Edit Interface | MD | 4.4.1.8.46 | 完成 |
+| 4.4.1.8.51 | Process Category View Interface | MD | 4.4.1.8.47 | 完成（WU-MD-021b） |
+| 4.4.1.8.52 | Process Category Create Interface | MD | 4.4.1.8.48 | 完成（WU-MD-021b） |
+| 4.4.1.8.53 | Process Category Edit Interface | MD | 4.4.1.8.49 | 完成（WU-MD-021b） |
+| 4.4.1.8.54 | Operation Log View Interface | SYS | 4.4.1.8.61 | 完成 |
+| 4.4.1.8.55 | Parameter Edit Interface | SYS | 4.4.1.8.50 | 完成 |
+| 4.4.1.8.56 | Print Settings Edit Interface | SYS | 4.4.1.8.51 | 完成 |
+| 4.4.1.8.57 | Logo & Stamps Edit Interface | SYS | 4.4.1.8.52 | 完成 |
 | 4.4.1.9.1 | Confirmation Box Interface | 前端共用 | 4.4.1.9.1 | 完成（共用 `shared/dialogs` message-dialog 與 dialog.service；未分配 REQ_IO_A9，WU-DOC-P1-SRS 決定） |
 | 4.4.1.9.2 | Alert Box Interface | 前端共用 | 4.4.1.9.2 | 完成（共用 `shared/dialogs` message-dialog 與 dialog.service；未分配 REQ_IO_A9，WU-DOC-P1-SRS 決定） |
 | 4.4.1.9.3 | Select Item Interface | 前端共用 | 4.4.1.9.3 | 完成（共用 `shared/dialogs` select-dialog；未分配 REQ_IO_A9，WU-DOC-P1-SRS 決定） |
@@ -480,14 +480,14 @@ MyERP 一律照用以上格式（MASTER_PROMPT 15.3）；SDS 4.1 的 MyERP 版 S
 
 | BlueWhale ID | 表名 | 說明 | MyERP 表名 | MyERP REQ_DS43 | 狀態 |
 |---|---|---|---|---|---|
-| REQ_DS43.1 | Account | 原文誤寫 user accounts；實為現金／銀行資金帳戶 | md_fund_account | REQ_DS43.125 | 完成（WU-MD-020a／020b） |
+| REQ_DS43.1 | Account | 原文誤寫 user accounts；實為現金／銀行資金帳戶 | md_fund_account | REQ_DS43.41 | 完成（WU-MD-020a／020b） |
 | REQ_DS43.2 | Area | This table stores the information of areas in cities. | md_region | 待分配 | 未開始 |
-| REQ_DS43.3 | Brand | This table stores the information of item brands. | md_item_brand | REQ_DS43.111（與 REQ_DS43.52 合併為同一表） | 完成 |
-| REQ_DS43.4 | Inventory | This table stores the information of inventories. | md_warehouse | REQ_DS43.115（儲位另以 REQ_DS43.116 `md_storage_location` 追加，ADR-036） | 完成 |
+| REQ_DS43.3 | Brand | This table stores the information of item brands. | md_item_brand | REQ_DS43.27（與 REQ_DS43.52 合併為同一表） | 完成 |
+| REQ_DS43.4 | Inventory | This table stores the information of inventories. | md_warehouse | REQ_DS43.31（儲位另以 REQ_DS43.32 `md_storage_location` 追加，ADR-036） | 完成 |
 | REQ_DS43.5 | Client | This table stores the information of clients. | md_customer | 待分配 | 未開始 |
-| REQ_DS43.6 | ClientAddress | This table stores the information of client addresses. | md_customer_address | REQ_DS43.129 | 完成 |
-| REQ_DS43.7 | ClientContact | This table stores information about client contacts. | md_customer_contact | REQ_DS43.128 | 完成 |
-| REQ_DS43.8 | ClientType | This table stores the information about client types. | md_customer_category | REQ_DS43.105 | 完成 |
+| REQ_DS43.6 | ClientAddress | This table stores the information of client addresses. | md_customer_address | REQ_DS43.45 | 完成 |
+| REQ_DS43.7 | ClientContact | This table stores information about client contacts. | md_customer_contact | REQ_DS43.44 | 完成 |
+| REQ_DS43.8 | ClientType | This table stores the information about client types. | md_customer_category | REQ_DS43.21 | 完成 |
 | REQ_DS43.9 | CartList | This table stores the information of carts. | — | — | WONT_DO |
 | REQ_DS43.10 | CheckBill | This table stores the information of check bills. | ar_write_off / ap_write_off | 待分配 | 未開始 |
 | REQ_DS43.11 | CheckBillItemPayment | This table stores information about item payment of a check bill. | ap_write_off_payment | 待分配 | 未開始 |
@@ -499,10 +499,10 @@ MyERP 一律照用以上格式（MASTER_PROMPT 15.3）；SDS 4.1 的 MyERP 版 S
 | REQ_DS43.17 | CostChangeItem | This table stores detailed information about cost change of items. | inv_cost_adjustment_line | 待分配 | 未開始 |
 | REQ_DS43.18 | CheckBillItemReceivable | This table stores information about items receivable on check bills. | ar_write_off_receipt | 待分配 | 未開始 |
 | REQ_DS43.19 | InventoryTransfer | This table stores information about inventory transfers. | inv_transfer | 待分配 | 未開始 |
-| REQ_DS43.20 | Company | This table stores the information of companies. | sys_company | REQ_DS43.20 | 完成 |
+| REQ_DS43.20 | Company | This table stores the information of companies. | sys_company | REQ_DS43.1 | 完成 |
 | REQ_DS43.21 | DataBacklist | This table stores information about data backlists. | — | — | WONT_DO |
-| REQ_DS43.22 | Dept | This table stores information about departments. | sys_department | REQ_DS43.22 | 完成 |
-| REQ_DS43.23 | Logs | This table stores information about system logs. | sys_audit_log | REQ_DS43.94 | 完成 |
+| REQ_DS43.22 | Dept | This table stores information about departments. | sys_department | REQ_DS43.2 | 完成 |
+| REQ_DS43.23 | Logs | This table stores information about system logs. | sys_audit_log | REQ_DS43.10 | 完成 |
 | REQ_DS43.24 | InventoryTransferItem | This table stores information about items transferred by inventories. | inv_transfer_line | 待分配 | 未開始 |
 | REQ_DS43.25 | GoodsAssembly | This table stores information about goods assemblies. | inv_assembly | 待分配 | 未開始 |
 | REQ_DS43.26 | GoodsAssemblyDetails | This table stores detailed information about goods assemblies. | inv_assembly_line | 待分配 | 未開始 |
@@ -511,19 +511,19 @@ MyERP 一律照用以上格式（MASTER_PROMPT 15.3）；SDS 4.1 的 MyERP 版 S
 | REQ_DS43.29 | AttendanceList | This table stores information about attendance. | hr_attendance | 待分配 | 未開始 |
 | REQ_DS43.30 | GoodsInitialStock | This table stores information about initial stock of goods. | inv_opening_balance | 待分配 | 未開始 |
 | REQ_DS43.31 | GoodsPriceClientType | This table stores information about goods prices for client type. | sal_customer_category_price | 待分配 | 未開始 |
-| REQ_DS43.32 | GoodsAttribute | This table stores information about attributes of goods. | md_item_attribute | REQ_DS43.132（值表 `md_item_attribute_value` 為 REQ_DS43.133，對應 SDS GoodsAttributeList） | 完成（WU-MD-013b／013c） |
+| REQ_DS43.32 | GoodsAttribute | This table stores information about attributes of goods. | md_item_attribute | REQ_DS43.48（值表 `md_item_attribute_value` 為 REQ_DS43.49，對應 SDS GoodsAttributeList） | 完成（WU-MD-013b／013c） |
 | REQ_DS43.33 | GoodsBomListItem | This table stores information about BOM list details. | pp_bom_line | 待分配 | 未開始 |
 | REQ_DS43.34 | Goods | This table stores information about goods. | md_item | 待分配 | 未開始 |
-| REQ_DS43.35 | NoticeInfo | This table stores information about notices. | sys_notification | REQ_DS43.104 | 完成 |
+| REQ_DS43.35 | NoticeInfo | This table stores information about notices. | sys_notification | REQ_DS43.20 | 完成 |
 | REQ_DS43.36 | OtherGet | This table stores information on money collection bills of other types. | cm_other_receipt | 待分配 | 未開始 |
-| REQ_DS43.37 | PageList | This table stores information about page lists. | sys_role_permission | REQ_DS43.91 | 完成 |
+| REQ_DS43.37 | PageList | This table stores information about page lists. | sys_role_permission | REQ_DS43.7 | 完成 |
 | REQ_DS43.38 | ProduceGetList | This table stores information about material requisitions. | pp_material_issue | 待分配 | 未開始 |
 | REQ_DS43.39 | GoodsTypePicList | This table stores information about goods types images. | md_item_category_image | 待分配 | 未開始 |
-| REQ_DS43.40 | ProcessType | This table stores information about the process types. | md_process_category | REQ_DS43.126 | 完成（WU-MD-021a／021b） |
+| REQ_DS43.40 | ProcessType | This table stores information about the process types. | md_process_category | REQ_DS43.42 | 完成（WU-MD-021a／021b） |
 | REQ_DS43.41 | OtherGetItem | This table stores detailed information of money collection bills of other types. | cm_other_receipt_line | 待分配 | 未開始 |
-| REQ_DS43.42 | Stocktake | This table stores information about stocktake. | inv_stocktake | REQ_DS43.151（明細 152、批序號 153） | 設計完成，待 010a migration |
+| REQ_DS43.42 | Stocktake | This table stores information about stocktake. | inv_stocktake | REQ_DS43.67（明細 152、批序號 153） | 設計完成，待 010a migration |
 | REQ_DS43.43 | ProduceGetListItem | This table stores information of produce material requisition details. | pp_material_issue_line | 待分配 | 未開始 |
-| REQ_DS43.44 | GoodsType | This table stores information about goods types. | md_item_category | REQ_DS43.112 | 完成 |
+| REQ_DS43.44 | GoodsType | This table stores information about goods types. | md_item_category | REQ_DS43.28 | 完成 |
 | REQ_DS43.45 | OtherIn | This table stores information about other inbounds. | inv_other_receipt | 待分配 | 未開始 |
 | REQ_DS43.46 | PayGet | This table stores information about payment received. | md_income_expense_category | 待分配 | 未開始 |
 | REQ_DS43.47 | ProduceIn | This table stores information about produces inbounds. | pp_production_receipt | 待分配 | 未開始 |
@@ -531,40 +531,40 @@ MyERP 一律照用以上格式（MASTER_PROMPT 15.3）；SDS 4.1 的 MyERP 版 S
 | REQ_DS43.49 | Payment | This table stores information about payments. | ap_payment | 待分配 | 未開始 |
 | REQ_DS43.50 | ProduceInItem | This table stores detailed information about produce inbounds. | pp_production_receipt_line | 待分配 | 未開始 |
 | REQ_DS43.51 | GoodsBomListType | This table stores information about goods BOM list types. | pp_bom_group | 待分配 | 未開始 |
-| REQ_DS43.52 | GoodsBrand | This table stores information about goods brands. | md_item_brand | REQ_DS43.111 | 完成 |
+| REQ_DS43.52 | GoodsBrand | This table stores information about goods brands. | md_item_brand | REQ_DS43.27 | 完成 |
 | REQ_DS43.53 | OtherOutItem | This table stores information about other outbound details. | inv_other_issue_line | 待分配 | 未開始 |
 | REQ_DS43.54 | PaymentSourceBillItem | This table stores information about details of payment source bills. | ap_payment_source | 待分配 | 未開始 |
-| REQ_DS43.55 | PayType | This table stores information about payment types. | md_settlement_method | REQ_DS43.122 | 完成 |
-| REQ_DS43.56 | GoodsDisassemblyDetails | This table stores detailed information about goods disassembly. | inv_disassembly_line | REQ_DS43.159 | 設計完成；待 migration |
+| REQ_DS43.55 | PayType | This table stores information about payment types. | md_settlement_method | REQ_DS43.38 | 完成 |
+| REQ_DS43.56 | GoodsDisassemblyDetails | This table stores detailed information about goods disassembly. | inv_disassembly_line | REQ_DS43.75 | 設計完成；待 migration |
 | REQ_DS43.57 | OtherPay | This table stores information about other types of payments. | cm_other_payment | 待分配 | 未開始 |
 | REQ_DS43.58 | PayType | This table stores information about product processes. | pp_item_process | 待分配 | 未開始 |
-| REQ_DS43.59 | GoodsDisassembly | This table stores information about goods disassembly. | inv_disassembly | REQ_DS43.158 | 設計完成；待 migration |
-| REQ_DS43.60 | GoodsImages | This table stores information about goods images. | md_item_image | REQ_DS43.131 | 完成（WU-MD-013a／013c） |
+| REQ_DS43.59 | GoodsDisassembly | This table stores information about goods disassembly. | inv_disassembly | REQ_DS43.74 | 設計完成；待 migration |
+| REQ_DS43.60 | GoodsImages | This table stores information about goods images. | md_item_image | REQ_DS43.47 | 完成（WU-MD-013a／013c） |
 | REQ_DS43.61 | OtherPayItem | This table stores information about details of other type of payments. | cm_other_payment_line | 待分配 | 未開始 |
-| REQ_DS43.62 | ProcessList | This table stores information about processes. | md_process | REQ_DS43.127 | 完成（WU-MD-021a／021b） |
+| REQ_DS43.62 | ProcessList | This table stores information about processes. | md_process | REQ_DS43.43 | 完成（WU-MD-021a／021b） |
 | REQ_DS43.63 | PurOrder | This table stores information about purchase orders. | pur_order | 待分配 | 未開始 |
 | REQ_DS43.64 | PurOrder | This table stores information about purchase orders. | pur_order_line | 待分配 | 未開始 |
 | REQ_DS43.65 | SalesReceipt | This table stores information about sales receipts. | sal_delivery | 待分配 | 未開始 |
-| REQ_DS43.66 | UsersPageList | This table stores information about users' pages. | sys_user_role | REQ_DS43.93 | 完成 |
+| REQ_DS43.66 | UsersPageList | This table stores information about users' pages. | sys_user_role | REQ_DS43.9 | 完成 |
 | REQ_DS43.67 | PurReceipt | This table stores information about purchase receipts. | pur_receipt | 待分配 | 未開始 |
 | REQ_DS43.68 | SalesReceiptItem | This table stores information about details of sales receipts. | sal_delivery_line | 待分配 | 未開始 |
-| REQ_DS43.69 | VendorType | This table stores information about vendor types. | md_supplier_category | REQ_DS43.107 | 完成 |
+| REQ_DS43.69 | VendorType | This table stores information about vendor types. | md_supplier_category | REQ_DS43.23 | 完成 |
 | REQ_DS43.70 | PurReceiptItem | This table stores information about purchase receipt details. | pur_receipt_line | 待分配 | 未開始 |
-| REQ_DS43.71 | Shop | This table stores information about shops. | sys_branch | REQ_DS43.89 | 完成 |
-| REQ_DS43.72 | Vendor | This table stores information about vendors. | md_supplier | REQ_DS43.108 | 完成 |
-| REQ_DS43.73 | SystemSet | This table stores information about system settings. | sys_parameter | REQ_F4118.17.1–3 | 完成 |
-| REQ_DS43.74 | Roles | This table stores information about roles. | sys_role | REQ_DS43.90 | 完成 |
+| REQ_DS43.71 | Shop | This table stores information about shops. | sys_branch | REQ_DS43.5 | 完成 |
+| REQ_DS43.72 | Vendor | This table stores information about vendors. | md_supplier | REQ_DS43.24 | 完成 |
+| REQ_DS43.73 | SystemSet | This table stores information about system settings. | sys_parameter | REQ_F4118.15.1–3 | 完成 |
+| REQ_DS43.74 | Roles | This table stores information about roles. | sys_role | REQ_DS43.6 | 完成 |
 | REQ_DS43.75 | SalesOrderItem | This table stores detailed information about sales orders. | sal_order_line | 待分配 | 未開始 |
 | REQ_DS43.76 | SalesOrder | This table stores information about sales orders. | sal_order | 待分配 | 未開始 |
-| REQ_DS43.77 | VendorLinkman | This table stores information about vendors’ linkmen. | md_supplier_contact | REQ_DS43.130 | 完成（WU-MD-008） |
+| REQ_DS43.77 | VendorLinkman | This table stores information about vendors’ linkmen. | md_supplier_contact | REQ_DS43.46 | 完成（WU-MD-008） |
 | REQ_DS43.78 | ProduceListItem | This table stores information about details of products. | pp_production_plan_operation | 待分配 | 未開始 |
 | REQ_DS43.79 | ProduceListItemBom | This table stores information about produces list BOM details. | pp_production_plan_material | 待分配 | 未開始 |
 | REQ_DS43.80 | ReceivableSourceBillItem | This table stores information about receivable source details. | ar_receipt_source | 待分配 | 未開始 |
-| REQ_DS43.81 | PageList | This table stores information about pages. | sys_role_permission | REQ_DS43.91 | 完成 |
-| REQ_DS43.82 | Users | This table stores information about users. | sys_user | REQ_DS43.82 | 完成 |
+| REQ_DS43.81 | PageList | This table stores information about pages. | sys_role_permission | REQ_DS43.7 | 完成 |
+| REQ_DS43.82 | Users | This table stores information about users. | sys_user | REQ_DS43.4 | 完成 |
 | REQ_DS43.83 | ReceivableAccountItem | This table stores information about receivable account details. | ar_receipt_line | 待分配 | 未開始 |
 | REQ_DS43.84 | SalesQuote | This table stores information about sales quotes. | sal_quotation | 待分配 | 未開始 |
-| REQ_DS43.85 | Unit | This table stores information about units. | md_uom | REQ_DS43.109（換算表 md_uom_conversion 為 REQ_DS43.110） | 完成 |
+| REQ_DS43.85 | Unit | This table stores information about units. | md_uom | REQ_DS43.25（換算表 md_uom_conversion 為 REQ_DS43.26） | 完成 |
 | REQ_DS43.86 | Logistics | This table stores information about logistics. | md_carrier | 待分配 | 未開始 |
 | REQ_DS43.87 | Receivable | This table stores information about receivables. | ar_receipt | 待分配 | 未開始 |
 | REQ_DS43.88 | SalesQuoteItem | This table stores information about sales quote details. | sal_quotation_line | 待分配 | 未開始 |

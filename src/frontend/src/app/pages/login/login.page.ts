@@ -29,7 +29,7 @@ export function loginErrorKey(error: unknown): string {
   return apiErrorKey(error, LOGIN_ERROR_CODES);
 }
 
-/** 登入頁（介面 8.62，REQ_F4118.24.1）：帳號、密碼、數字驗證碼；成功後回到 returnUrl。 */
+/** 登入頁（介面 8.57，REQ_F4118.22.1）：帳號、密碼、數字驗證碼；成功後回到 returnUrl。 */
 @Component({
   selector: 'erp-login-page',
   imports: [ReactiveFormsModule, RouterLink, TranslatePipe, NzAlertModule, NzButtonModule, NzIconModule, NzInputModule, Captcha],

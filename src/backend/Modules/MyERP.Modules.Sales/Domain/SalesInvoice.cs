@@ -14,7 +14,7 @@ public sealed class SalesInvoiceStatusJsonConverter() : JsonStringEnumConverter<
     namingPolicy: null, allowIntegerValues: false);
 
 /// <summary>
-/// WU-SD-007a1 (REQ_DS43.206, BR-SD-037～042): one sales invoice issued from Posted deliveries of one order. Amounts
+/// WU-SD-007a1 (REQ_DS43.121, BR-SD-037～042): one sales invoice issued from Posted deliveries of one order. Amounts
 /// are saved snapshots allocated from the source order lines; FI/AR identities are scalar references returned by the
 /// FI public posting contract. SQL triggers make a Posted invoice immutable (51032) and its lines write-once (51033).
 /// Invoices have no Draft, so they are never deleted; every unique key therefore covers the full history.

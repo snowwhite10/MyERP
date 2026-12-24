@@ -24,7 +24,7 @@ export function itemImageFileError(file: File): string | null {
 
 const images = (itemId: number): string => `${ITEM_API}/${itemId}/images`;
 
-/** 物料圖片（介面 8.15，REQ_F4118.44.1–4）：查看需 `MD.ITEM.VIEW`，上傳／設定／刪除需 `MD.ITEM.EDIT`。 */
+/** 物料圖片（介面 8.15，REQ_F4118.41.1–4）：查看需 `MD.ITEM.VIEW`，上傳／設定／刪除需 `MD.ITEM.EDIT`。 */
 @Injectable({ providedIn: 'root' })
 export class ItemImageService {
   private readonly http = inject(HttpClient);

@@ -62,7 +62,7 @@ export function statementCutoff(value: string): string {
   return `${displayTime(value, true)}${offset ? ' ' + (offset === 'Z' ? 'UTC' : offset) : ''}`;
 }
 
-/** Shared template of the BI statement pages (interfaces 4.4.1.7.20 and 7.21). */
+/** Shared template of the BI statement pages (interfaces 4.4.1.7.15 and 7.16). */
 export const STATEMENT_TEMPLATE = `
     <section class="statement" [attr.data-testid]="cfg.testId">
       <h1>{{ cfg.keys.title | translate }}</h1>

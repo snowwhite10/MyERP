@@ -16,7 +16,7 @@ export interface ItemAttributeValue { attributeId: number; attributeCode: string
   sortOrder: number; isAttributeActive: boolean; value: string }
 export interface ItemAttributeValueInput { attributeId: number; value: string }
 
-/** 物料屬性定義（介面 8.16，REQ_F4118.45.1–4）。 */
+/** 物料屬性定義（介面 8.16，REQ_F4118.42.1–4）。 */
 @Injectable({ providedIn: 'root' })
 export class ItemAttributeService extends SortedMasterApi<ItemAttribute> {
   constructor() { super(ITEM_ATTRIBUTE_API, 'MD.ITEM_ATTRIBUTE', ['DUPLICATE_CODE', 'IN_USE', 'NOT_FOUND']); }
@@ -28,7 +28,7 @@ export class ItemAttributeService extends SortedMasterApi<ItemAttribute> {
   }
 }
 
-/** 物料屬性值（REQ_F4118.45.5–6）：整批取代，空陣列清除。 */
+/** 物料屬性值（REQ_F4118.42.5–6）：整批取代，空陣列清除。 */
 @Injectable({ providedIn: 'root' })
 export class ItemAttributeValueService {
   private readonly http = inject(HttpClient);

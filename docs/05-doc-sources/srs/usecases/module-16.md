@@ -18,4 +18,4 @@ link primary u16_3
 link reader view
 ```
 
-Figure 4.1.1.16 Supply Chain Use Case Diagram
+Figure 4.1.1.15 Supply Chain Use Case Diagram

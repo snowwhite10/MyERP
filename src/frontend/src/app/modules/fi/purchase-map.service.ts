@@ -62,7 +62,7 @@ export function purchaseMapAccountErrors(error: unknown): Partial<Record<Purchas
   return result;
 }
 
-/** PUR purchase invoice account map (REQ_F4116.9.6, interface 6.24); the server scopes the map to the current company. */
+/** PUR purchase invoice account map (REQ_F4116.9.6, interface 6.19); the server scopes the map to the current company. */
 @Injectable({ providedIn: 'root' })
 export class PurchaseMapService {
   private readonly http = inject(HttpClient);

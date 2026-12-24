@@ -1,4 +1,4 @@
-// 介面 8.66（REQ_F4118.27.6）：稽核查詢頁、API 服務、欄位差異展開、i18n 標籤與路由。
+// 介面 8.61（REQ_F4118.25.6）：稽核查詢頁、API 服務、欄位差異展開、i18n 標籤與路由。
 import { HttpErrorResponse, provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting, TestRequest } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';

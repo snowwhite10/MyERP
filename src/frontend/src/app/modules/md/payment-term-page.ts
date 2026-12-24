@@ -21,7 +21,7 @@ import { ListPage } from '../../shared/list-page/list-page';
 import { PAGE_SIZE_OPTIONS, nextTableState, sortOrderOf } from '../../shared/list-page/table-query';
 import { DueType, PaymentTerm, PaymentTermService, validPaymentRule } from './payment-term.service';
 
-/** 付款條件維護與已保存規則的到期日試算，介面 8.89–8.91。 */
+/** 付款條件維護與已保存規則的到期日試算，介面 8.84–8.86。 */
 @Component({
   selector: 'erp-payment-term-page',
   imports: [ErpFormErrors, ReactiveFormsModule, TranslatePipe, NzAlertModule, NzButtonModule, NzInputModule,

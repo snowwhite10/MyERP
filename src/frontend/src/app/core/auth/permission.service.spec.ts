@@ -1,4 +1,4 @@
-// REQ_F4118.25.7：前端權限服務、路由權限與公司同步（後端仍以權限代碼檢查）。
+// REQ_F4118.23.7：前端權限服務、路由權限與公司同步（後端仍以權限代碼檢查）。
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting, TestRequest } from '@angular/common/http/testing';
 import { Component } from '@angular/core';

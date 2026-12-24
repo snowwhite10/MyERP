@@ -8,7 +8,7 @@ using MyERP.Shared.Security;
 
 namespace MyERP.Modules.System.Api;
 
-/// <summary>稽核日誌查詢（REQ_F4118.27.4）。只讀：sys_audit_log 只增不改，沒有修改或刪除端點。</summary>
+/// <summary>稽核日誌查詢（REQ_F4118.25.4）。只讀：sys_audit_log 只增不改，沒有修改或刪除端點。</summary>
 [ApiController]
 [Route("api/v1/sys/audit-logs")]
 [Produces("application/json")]

@@ -19,7 +19,7 @@ import { InventorySavedReferences } from './selection-options.service';
 import { trackingLabel } from './tracking';
 import { csvCell } from './transfer-page';
 
-/** 介面 5.12：目前公司拆卸列表、已保存詳情、審批動作與跨頁安全 CSV。 */
+/** 介面 5.11：目前公司拆卸列表、已保存詳情、審批動作與跨頁安全 CSV。 */
 @Component({
   selector: 'erp-disassembly-page',
   imports: [FormsModule, RouterLink, TranslatePipe, DatePipe, ApiErrorDisplay, NzButtonModule, NzTableModule, NzTagModule, HasPermissionDirective],

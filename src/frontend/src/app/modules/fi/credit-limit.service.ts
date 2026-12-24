@@ -62,7 +62,7 @@ const KNOWN_CODES = ['FI.CREDIT.LIMIT_NOT_FOUND', 'FI.CREDIT.LIMIT_OVERLAP', 'FI
   'FI.CREDIT.BASE_CURRENCY_MISSING', 'FI.CREDIT.CURRENCY_MISMATCH', 'FI.CREDIT.LOCK_TIMEOUT',
   'MD.CUSTOMER.NOT_FOUND', 'MD.CUSTOMER.NOT_APPROVED', 'COMMON.CONCURRENCY.CONFLICT', 'COMMON.PERMISSION.DENIED'];
 
-/** FI 信用額度 API（REQ_F4116.7.1，介面 6.17–6.19）；公司與本位幣由伺服器決定。 */
+/** FI 信用額度 API（REQ_F4116.7.1，介面 6.12–6.14）；公司與本位幣由伺服器決定。 */
 @Injectable({ providedIn: 'root' })
 export class CreditLimitService {
   private readonly http = inject(HttpClient);

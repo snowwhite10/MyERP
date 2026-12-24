@@ -1,4 +1,4 @@
-// 介面 8.67（REQ_F4118.28.1–4、REQ_F4118.28.6）：單號規則頁、API 服務、樣式組合、週期檢查、錯誤代碼與路由。
+// 介面 8.62（REQ_F4118.26.1–4、REQ_F4118.26.6）：單號規則頁、API 服務、樣式組合、週期檢查、錯誤代碼與路由。
 import { HttpErrorResponse, provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting, TestRequest } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';

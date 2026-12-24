@@ -23,7 +23,7 @@ import {
   filterCategoryRows, flattenCategoryTree, ITEM_CATEGORY_MAX_DEPTH, ItemCategoryRow, ItemCategoryService, parentOptions,
 } from './item-category.service';
 
-/** 物料分類樹維護頁（介面 8.36–8.38）：樹狀列表、新增（可指定上層）、修改（含搬移）、刪除；權限 `MD.ITEM_CATEGORY.*`。 */
+/** 物料分類樹維護頁（介面 8.32–8.34）：樹狀列表、新增（可指定上層）、修改（含搬移）、刪除；權限 `MD.ITEM_CATEGORY.*`。 */
 @Component({
   selector: 'erp-item-category-page',
   imports: [ErpFormErrors, ReactiveFormsModule, TranslatePipe, NzAlertModule, NzButtonModule, NzInputModule,

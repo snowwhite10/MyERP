@@ -485,7 +485,7 @@ Categories per `myerp-test-scenarios`. U=controller unit with mocked FI contract
 | BI-STMT-008 | Partial/State/Relation | Not applicable: read-only, no batch; Posted-only, draft exclusion and partner existence (404) are FI owner rules covered by FI_STMT tests and passed through unchanged. | — | REQ_F4117.5.4, REQ_F4117.5.5 | N/A |
 | BI-STMT-009 | i18n/File | Export follows `Accept-Language`: none/zh-Hant → 列類型…／期初餘額／異動／期末餘額 and 應收／貸項／收款核銷; zh-CN/zh-Hans → simplified; en → Row type…／Opening balance／Movement／Closing balance and Charge／Credit／Collection applied; supplier → 應付／付款核銷 (Payable／Payment applied); unknown kind kept as formula-safe code; `Content-Language` echoed; row-count and manifest headers and all values identical across languages. Frontend export check accepts localized files by row count and still rejects a missing closing row. | U,I,F | REQ_F4117.5.4, REQ_F4117.5.5 | PASS：U `BI_STMT_009_*` 8 例（客戶四語言、供應商三語言、表頭唯一且公式安全）；I `BI_STMT_HTTP_001` 無標頭／zh-CN／en 同一 manifest 值相同、`BI_STMT_HTTP_002` en／zh-Hans；F Vitest BI-STMT-UI-013 |
 
-## WU-FI-009b2 client statement page scenarios (interface 7.20)
+## WU-FI-009b2 client statement page scenarios (interface 7.15)
 
 Categories per `myerp-test-scenarios`. U = Vitest `src/app/pages/bi/client-statement.page.spec.ts`; E = mocked-API Playwright `tests/e2e/specs/bi-client-statement.spec.ts` (screenshots `tests/qa/BI/screenshots/7.20-*`). Real-API E2E for both statements belongs to WU-FI-009b3.
 
@@ -504,7 +504,7 @@ Categories per `myerp-test-scenarios`. U = Vitest `src/app/pages/bi/client-state
 | BI-STMT-UI-011 | i18n/Theme | zh-Hant, zh-Hans, en labels and movement kinds; export notice follows a later language switch; light/dark screenshots reviewed. | U,E | REQ_F4117.5.4 | PASS |
 | BI-STMT-UI-012 | Partial/State/Relation | Not applicable: read-only, no batch or document status; customer existence is FI's 404 (covered in 005). | — | REQ_F4117.5.4 | N/A |
 
-## WU-FI-009b3 supplier statement page scenarios (interface 7.21)
+## WU-FI-009b3 supplier statement page scenarios (interface 7.16)
 
 Categories per `myerp-test-scenarios`. U = Vitest `src/app/pages/bi/supplier-statement.page.spec.ts` (shared helpers also in client spec 012); E = mocked-API Playwright `tests/e2e/specs/bi-supplier-statement.spec.ts` (screenshots `7.21-*`); R = real API + SQL read-back `tests/e2e/specs/real-api-bi-statements.spec.ts`.
 
@@ -626,7 +626,7 @@ Scenario categories (myerp-test-scenarios): normal, boundary, conflict, partial,
 | BI-SD-UI-015 | State | Not applicable: read-only report has no draft/approve/post actions. | - | N/A | REQ_F4117.2.2, REQ_F4117.2.3, REQ_F4117.2.4 |
 | BI-SD-UI-016 | Real data | Real-API Playwright (screen ↔ saved SD rows); summary views blocked by SD currency GROUP BY defect (sprint order 6, with BI-SD-EXP-012). | E | TODO (order 6) | REQ_F4117.2.2, REQ_F4117.2.3, REQ_F4117.2.4 |
 
-## WU-BI-002c7c Inventory report page (interfaces 7.14–7.16, 2026-12-11T05:53:50+08:00)
+## WU-BI-002c7c Inventory report page (interfaces 7.9–7.11, 2026-12-11T05:53:50+08:00)
 
 Scenario categories (myerp-test-scenarios): normal, boundary, conflict, partial, permission, state, relation, error, file. Unit `src/frontend/src/app/pages/bi/inventory-report.page.spec.ts` 14/14; mocked Playwright `tests/e2e/specs/bi-inventory-report.spec.ts` 2/2 (BI-INV-UI-E2E-001／002) with screenshots `tests/qa/BI/screenshots/7.14-*` (16, viewed).
 
@@ -649,7 +649,7 @@ Scenario categories (myerp-test-scenarios): normal, boundary, conflict, partial,
 | BI-INV-UI-015 | State | Not applicable: read-only report has no draft/approve/post actions. | - | N/A | REQ_F4117.4.1, REQ_F4117.4.2, REQ_F4117.4.3 |
 | BI-INV-UI-016 | Real data | Real-API Playwright (screen ↔ saved INV rows) not in this unit; owner/facade data asserted by BI_INV_FREEZE_005 and BI_INV_EXP_009 real SQL/HTTP. Run with the BI real-API E2E (BI-PUR-UI-016, BI-SD-UI-016). | E | TODO | REQ_F4117.4.1, REQ_F4117.4.2, REQ_F4117.4.3 |
 
-Traceability: REQ_F4117.4.1–3 → REQ_IO_A7.14.1–8 → BI-INV-UI-001～016; BI-INV-FREEZE-005/007/008 UI parts and BI-OPS-006 E (mocked) covered here.
+Traceability: REQ_F4117.4.1–3 → REQ_IO_A7.9.1–8 → BI-INV-UI-001～016; BI-INV-FREEZE-005/007/008 UI parts and BI-OPS-006 E (mocked) covered here.
 
 ## WU-BI-002c7e1 Purchase order tracking page (interface 7.1, 2026-12-11T06:05:17+08:00)
 

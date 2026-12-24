@@ -2,7 +2,7 @@ using System.Text.Json.Serialization;
 
 namespace MyERP.Modules.System.Contracts;
 
-/// <summary>公司圖片種類（Logo &amp; Stamp，REQ_F4118.19）。</summary>
+/// <summary>公司圖片種類（Logo &amp; Stamp，REQ_F4118.17）。</summary>
 [JsonConverter(typeof(JsonStringEnumConverter<CompanyImageKind>))]
 public enum CompanyImageKind
 {

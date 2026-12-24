@@ -9,4 +9,4 @@ Remove a row as soon as the interface is implemented and captured. Only the firs
 
 | Interface | Name | Why it is planned |
 |---|---|---|
-| 8.74 | Standard Document Page Template | The shared document page component exists (`shared/document-page`), but no module screen uses it yet; document screens build their own layout. |
+| 8.69 | Standard Document Page Template | The shared document page component exists (`shared/document-page`), but no module screen uses it yet; document screens build their own layout. |

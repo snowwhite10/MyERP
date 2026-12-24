@@ -30,7 +30,7 @@ using MyERP.Shared.Security;
 namespace MyERP.IntegrationTests;
 
 /// <summary>
-/// WU-INV-015b（REQ_F4115.22.4、INV-XMOD-005／006 的 PUR 側）：已保存收貨經真實 API 的 SUBMIT 與 SYS 核准／駁回端點，
+/// WU-INV-015b（REQ_F4115.10.4、INV-XMOD-005／006 的 PUR 側）：已保存收貨經真實 API 的 SUBMIT 與 SYS 核准／駁回端點，
 /// 同交易呼叫真實 INV 入庫。驗匿名 401、缺 SUBMIT 403、他公司 404、提交人不能自批、駁回零異動、核准只用已保存明細、
 /// 重複決定不新增異動、待審明細被竄改或物料停用時 SYS／PUR／INV 全部不提交。SD 側同等驗收見
 /// <see cref="SalesDeliveryAuthorizedHttpTests"/>（SD-DEL-HTTP-006）。

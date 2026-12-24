@@ -1,4 +1,4 @@
-// 介面 8.58–8.60（REQ_F4118.20–22）：公司／分店／部門維護頁、表單、API 服務、路由與選單權限。
+// 介面 8.53–8.55（REQ_F4118.18–20）：公司／分店／部門維護頁、表單、API 服務、路由與選單權限。
 import { HttpErrorResponse, provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting, TestRequest } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';

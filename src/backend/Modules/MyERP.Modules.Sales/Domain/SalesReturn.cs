@@ -11,7 +11,7 @@ public sealed class SalesReturnStatusJsonConverter() : JsonStringEnumConverter<S
     namingPolicy: null, allowIntegerValues: false);
 
 /// <summary>
-/// WU-SD-008a1 (ADR-184, REQ_DS43.208, BR-SD-043～049): one sales return of Posted delivery lines of one order and
+/// WU-SD-008a1 (ADR-184, REQ_DS43.123, BR-SD-043～049): one sales return of Posted delivery lines of one order and
 /// customer. Currency and rate are copied from the source order; header totals equal the line sums. FI/INV identities
 /// are scalar references. SQL trigger 51035 makes a Posted return immutable and checks the Posted invariants (every line
 /// has its INV inbound movement, billed portions plus unbilled quantity equal the line quantity, an FI credit exists
@@ -52,7 +52,7 @@ public sealed class SalesReturn : BusinessEntity, ISoftDeletable
 }
 
 /// <summary>
-/// Returned quantity of one Posted delivery line (REQ_DS43.209). <see cref="UnbilledQuantity"/> is the portion that
+/// Returned quantity of one Posted delivery line (REQ_DS43.124). <see cref="UnbilledQuantity"/> is the portion that
 /// releases SD commitment; the rest is split across <see cref="InvoiceAllocations"/>. Amounts are the saved snapshot of
 /// the whole line (billed portions from invoice lines, unbilled from the order line).
 /// </summary>
@@ -85,7 +85,7 @@ public sealed class SalesReturnLine : BusinessEntity
     public List<SalesReturnInvoiceAllocation> InvoiceAllocations { get; } = [];
 }
 
-/// <summary>Billed portion of a return line credited against one Posted invoice line (REQ_DS43.210).</summary>
+/// <summary>Billed portion of a return line credited against one Posted invoice line (REQ_DS43.125).</summary>
 public sealed class SalesReturnInvoiceAllocation : BusinessEntity
 {
     public long ReturnLineId { get; set; }

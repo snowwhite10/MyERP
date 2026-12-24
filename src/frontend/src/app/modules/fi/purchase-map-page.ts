@@ -27,7 +27,7 @@ function codesOf(map: PurchaseInvoiceAccountMap | null): PurchaseMapCodes {
 }
 
 /**
- * PUR purchase invoice account map (interface 6.24, WU-FI-003a2d, ADR-118/119): which payable, purchases-or-expense and
+ * PUR purchase invoice account map (interface 6.19, WU-FI-003a2d, ADR-118/119): which payable, purchases-or-expense and
  * input-tax accounts a purchase invoice posts to in the current company; same layout as the sales map (6.23, ADR-111).
  * View needs `GL.PURCHASE_MAP.VIEW`; the form needs `GL.PURCHASE_MAP.EDIT`.
  * `changed=false` is a warning, a stale version re-reads the saved map, and 422 reasons are shown under each field.

@@ -4,7 +4,7 @@ using MyERP.Shared.Infrastructure.Persistence;
 
 namespace MyERP.Modules.Finance.Infrastructure;
 
-/// <summary>銷售收款與核銷科目映射（WU-FI-005a2a；REQ_DS43.198；ADR-120）。</summary>
+/// <summary>銷售收款與核銷科目映射（WU-FI-005a2a；REQ_DS43.114；ADR-120）。</summary>
 public sealed class SalesCollectionAccountMapDbModel : IModuleDbModel
 {
     public void Configure(ModelBuilder modelBuilder)

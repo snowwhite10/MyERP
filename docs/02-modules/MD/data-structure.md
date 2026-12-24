@@ -4,7 +4,7 @@
 
 | Requirement ID | Version | Table Name | Description | Author | Related REQ_F |
 |---|---|---|---|---|---|
-| REQ_DS43.237 | 1.0 | md_asset_class | This table stores company-scoped fixed asset classes and preserves codes after soft deletion. | Developer | REQ_F4116.14.1, REQ_F4116.14.2 |
+| REQ_DS43.152 | 1.0 | md_asset_class | This table stores company-scoped fixed asset classes and preserves codes after soft deletion. | Developer | REQ_F4116.14.1, REQ_F4116.14.2 |
 
 `md_asset_class` uses the MD master-category fields: bigint identity `id`, `company_id`, varchar(30) `code`, nvarchar(200) `name`, active/deleted flags, optional JSON custom fields, audit fields and version. The unfiltered unique `(company_id, code)` index reserves deleted codes; the `(company_id, name)` index supports list queries. FI holds only the class ID and must call MD's public lookup in the same company context before saving or posting. Authorised MD list/create/update API now maintains classes; delete is withheld until FI reference protection exists. The FI Draft API remains in WU-FI-012a2.
 
@@ -40,7 +40,7 @@ erDiagram
 
 | Requirement ID | Version | Table Name | Description | Author | Related REQ_F |
 |---|---|---|---|---|---|
-| REQ_DS43.105 | 1.0 | md_customer_category | This table stores customer categories within a company. | Developer | REQ_F4118.8.1, REQ_F4118.8.2, REQ_F4118.8.3, REQ_F4118.8.4 |
+| REQ_DS43.21 | 1.0 | md_customer_category | This table stores customer categories within a company. | Developer | REQ_F4118.7.1, REQ_F4118.7.2, REQ_F4118.7.3, REQ_F4118.7.4 |
 
 `id` bigint identity 主鍵；`company_id` bigint 非空；`code` varchar(30) 非空、公司內唯一（含軟刪除）；`name` nvarchar(200) 非空；`is_active`、`is_deleted` bit；`custom_fields` nvarchar(max) 可空且須為 JSON；審計欄位及 `version` 遵循第 6 節。唯一索引 `(company_id, code)` 同時支援公司查詢；列表索引 `(company_id, name)` 支援名稱排序。`company_id` 是 SYS 公司 ID，但不跨模組建 navigation 或 FK，授權與存在性由應用層保證。
 
@@ -62,7 +62,7 @@ erDiagram
 
 | Requirement ID | Version | Table Name | Description | Author | Related REQ_F |
 |---|---|---|---|---|---|
-| REQ_DS43.106 | 1.2 | md_customer | This table stores customer master records within a company. | Developer | REQ_F4118.1.1, REQ_F4118.1.2, REQ_F4118.1.3, REQ_F4118.1.4, REQ_F4118.1.5, REQ_F4118.1.6, REQ_F4118.1.7, REQ_F4118.1.8 |
+| REQ_DS43.22 | 1.2 | md_customer | This table stores customer master records within a company. | Developer | REQ_F4118.1.1, REQ_F4118.1.2, REQ_F4118.1.3, REQ_F4118.1.4, REQ_F4118.1.5, REQ_F4118.1.6, REQ_F4118.1.7, REQ_F4118.1.8 |
 
 `md_customer` 使用 `id` bigint identity 主鍵、`company_id` bigint、`code` varchar(30)、`name` nvarchar(200)、可空 `category_id`、`is_active`／`is_deleted`、`version`、審計欄位與可空且檢查 JSON 的 `custom_fields`。`review_status` varchar(16) 非空，值為 Pending／Approved／Rejected；新增預設 Pending，migration 將既有客戶設為 Approved。唯一索引 `(company_id, code)` 包含軟刪除資料；分類以 `(company_id, category_id)` 複合外鍵參照 `md_customer_category` 的 `(company_id, id)`，阻止跨公司及刪除已引用分類。SYS 審批只存客戶 ID，MD 不建跨模組 SYS FK。
 
@@ -89,7 +89,7 @@ erDiagram
 
 | Requirement ID | Version | Table Name | Description | Author | Related REQ_F |
 |---|---|---|---|---|---|
-| REQ_DS43.107 | 1.0 | md_supplier_category | This table stores supplier categories within a company. | Developer | REQ_F4118.9.1, REQ_F4118.9.2, REQ_F4118.9.3, REQ_F4118.9.4 |
+| REQ_DS43.23 | 1.0 | md_supplier_category | This table stores supplier categories within a company. | Developer | REQ_F4118.8.1, REQ_F4118.8.2, REQ_F4118.8.3, REQ_F4118.8.4 |
 
 欄位與 `md_customer_category` 相同：`id` bigint identity 主鍵；`company_id` bigint；`code` varchar(30)，公司內唯一（含軟刪除）；`name` nvarchar(200)；`is_active`、`is_deleted`；可空且檢查 JSON 的 `custom_fields`；審計欄位及 `version`。唯一索引 `ux_md_supplier_category_company_id_code`、名稱排序索引 `ix_md_supplier_category_company_id_name`。另建唯一約束 `ak_md_supplier_category_company_id_id`，供 WU-MD-007 的 `md_supplier` 以 `(company_id, category_id)` 複合外鍵參照，在資料庫層阻止跨公司分類。兩種分類共用 EF 設定 `MasterCategoryModel` 與領域基底 `MasterCategory`。
 
@@ -111,7 +111,7 @@ erDiagram
 
 | Requirement ID | Version | Table Name | Description | Author | Related REQ_F |
 |---|---|---|---|---|---|
-| REQ_DS43.108 | 1.2 | md_supplier | This table stores supplier master records within a company. | Developer | REQ_F4118.2.1, REQ_F4118.2.2, REQ_F4118.2.3, REQ_F4118.2.4, REQ_F4118.2.5, REQ_F4118.2.6, REQ_F4118.2.7, REQ_F4118.2.8 |
+| REQ_DS43.24 | 1.2 | md_supplier | This table stores supplier master records within a company. | Developer | REQ_F4118.2.1, REQ_F4118.2.2, REQ_F4118.2.3, REQ_F4118.2.4, REQ_F4118.2.5, REQ_F4118.2.6, REQ_F4118.2.7, REQ_F4118.2.8 |
 
 欄位與 `md_customer` 相同：`id` bigint identity 主鍵、`company_id` bigint、`code` varchar(30)、`name` nvarchar(200)、可空 `category_id`、`is_active`／`is_deleted`、`version`、審計欄位與可空且檢查 JSON 的 `custom_fields`。唯一索引 `ux_md_supplier_company_id_code`（含軟刪除）、名稱索引 `ix_md_supplier_company_id_name`；分類以複合外鍵 `fk_md_supplier_md_supplier_category_company_id_category_id`（`(company_id, category_id)` → `ak_md_supplier_category_company_id_id`）參照，阻止跨公司及刪除已引用分類。客戶與供應商共用領域基底 `BusinessPartner<TCategory>` 及 EF 設定 `BusinessPartnerModel`；migration `MasterData_Supplier` 只新增此表，`md_customer` 結構不變。
 
@@ -140,8 +140,8 @@ erDiagram
 
 | Requirement ID | Version | Table Name | Description | Author | Related REQ_F |
 |---|---|---|---|---|---|
-| REQ_DS43.109 | 1.0 | md_uom | This table stores units of measurement within a company. | Developer | REQ_F4118.13.1, REQ_F4118.13.2, REQ_F4118.13.3, REQ_F4118.13.4 |
-| REQ_DS43.110 | 1.0 | md_uom_conversion | This table stores conversion factors between units of measurement within a company. | Developer | REQ_F4118.13.1, REQ_F4118.13.2, REQ_F4118.13.3, REQ_F4118.13.4 |
+| REQ_DS43.25 | 1.0 | md_uom | This table stores units of measurement within a company. | Developer | REQ_F4118.12.1, REQ_F4118.12.2, REQ_F4118.12.3, REQ_F4118.12.4 |
+| REQ_DS43.26 | 1.0 | md_uom_conversion | This table stores conversion factors between units of measurement within a company. | Developer | REQ_F4118.12.1, REQ_F4118.12.2, REQ_F4118.12.3, REQ_F4118.12.4 |
 
 `md_uom` 沿用分類欄位（`id`、`company_id`、`code` varchar(30)、`name` nvarchar(200)、`is_active`／`is_deleted`、`version`、審計欄位、檢查 JSON 的 `custom_fields`），另加 `decimal_places` int（檢查 `ck_md_uom_decimal_places`：0–6）。唯一索引 `ux_md_uom_company_id_code`（含軟刪除）、名稱索引；備用鍵 `ak_md_uom_company_id_id` 供換算複合外鍵。
 
@@ -177,8 +177,8 @@ erDiagram
 
 | Requirement ID | Version | Table Name | Description | Author | Related REQ_F |
 |---|---|---|---|---|---|
-| REQ_DS43.111 | 1.0 | md_item_brand | This table stores item brands within a company. | Developer | REQ_F4118.11.1, REQ_F4118.11.2, REQ_F4118.11.3, REQ_F4118.11.4 |
-| REQ_DS43.112 | 1.0 | md_item_category | This table stores the item category tree within a company. | Developer | REQ_F4118.10.1, REQ_F4118.10.2, REQ_F4118.10.3, REQ_F4118.10.4 |
+| REQ_DS43.27 | 1.0 | md_item_brand | This table stores item brands within a company. | Developer | REQ_F4118.10.1, REQ_F4118.10.2, REQ_F4118.10.3, REQ_F4118.10.4 |
+| REQ_DS43.28 | 1.0 | md_item_category | This table stores the item category tree within a company. | Developer | REQ_F4118.9.1, REQ_F4118.9.2, REQ_F4118.9.3, REQ_F4118.9.4 |
 
 `md_item_brand` 沿用分類欄位（`id`、`company_id`、`code` varchar(30)、`name` nvarchar(200)、`is_active`／`is_deleted`、`version`、審計欄位、檢查 JSON 的 `custom_fields`）；唯一索引 `ux_md_item_brand_company_id_code`（含軟刪除）、名稱索引；備用鍵 `ak_md_item_brand_company_id_id` 供物料（WU-MD-012）複合外鍵。
 
@@ -214,7 +214,7 @@ erDiagram
 
 | Requirement ID | Version | Table Name | Description | Author | Related REQ_F |
 |---|---|---|---|---|---|
-| REQ_DS43.113 | 1.2 | md_item | This table stores company item masters without inventory balances. | Developer | REQ_F4118.3.1, REQ_F4118.3.2, REQ_F4118.3.3, REQ_F4118.3.4, REQ_F4118.3.5, REQ_F4118.3.6, REQ_F4118.3.7 |
+| REQ_DS43.29 | 1.2 | md_item | This table stores company item masters without inventory balances. | Developer | REQ_F4118.3.1, REQ_F4118.3.2, REQ_F4118.3.3, REQ_F4118.3.4, REQ_F4118.3.5, REQ_F4118.3.6, REQ_F4118.3.7 |
 
 `md_item`：`id` bigint identity；`company_id` bigint；`code` varchar(30) 公司內永久唯一（含軟刪除）；`name` nvarchar(200)；`specification` nvarchar(500) 可空；`base_uom_id` bigint 必填；`brand_id`／`category_id` bigint 可空；`tracking_mode` varchar(30) 非空，預設 `None`，CHECK `ck_md_item_tracking_mode` 只允許 `None`／`Lot`／`Serial`（WU-INV-008a，migration `MasterData_ItemTrackingMode`，既有物料為 `None`，ADR-060）；`is_active`／`is_deleted`、`version` 與審計欄位。索引 `(company_id, code)` 唯一、`(company_id, name)` 供列表排序；基本單位、品牌、分類均以 `(company_id, id)` 複合外鍵參照，阻止跨公司參照。migration `MasterData_Item`。不存庫存數量、成本、批號或序號（由 INV 管理）。
 
@@ -244,7 +244,7 @@ erDiagram
 
 | Requirement ID | Version | Table Name | Description | Author | Related REQ_F |
 |---|---|---|---|---|---|
-| REQ_DS43.114 | 1.0 | md_item_uom_conversion | This table stores item-specific conversion factors from alternate units to the item base unit within a company. | Developer | REQ_F4118.3.5 |
+| REQ_DS43.30 | 1.0 | md_item_uom_conversion | This table stores item-specific conversion factors from alternate units to the item base unit within a company. | Developer | REQ_F4118.3.5 |
 
 `md_item_uom_conversion`：`id` bigint identity；`company_id` bigint；`item_id` bigint；`uom_id` bigint（換算單位，不可等於物料基本單位，由服務檢查）；`factor` decimal(15,6)（1 換算單位 = factor 基本單位，check `factor > 0`）；`is_deleted`、`version` 與審計欄位。過濾唯一索引 `ux_md_item_uom_conversion_company_id_item_id_uom_id`（`is_deleted = 0`），索引 `(company_id, uom_id)` 供單位刪除檢查；物料與單位均以 `(company_id, id)` 複合外鍵參照（`md_item` 新增唯一約束 `ak_md_item_company_id_id`），阻止跨公司。migration `MasterData_ItemUomConversion`。決策見 ADR-035。
 
@@ -267,8 +267,8 @@ erDiagram
 
 | Requirement ID | Version | Table Name | Description | Author | Related REQ_F |
 |---|---|---|---|---|---|
-| REQ_DS43.115 | 1.0 | md_warehouse | This table stores warehouses within a company. | Developer | REQ_F4118.4.1, REQ_F4118.4.2, REQ_F4118.4.3, REQ_F4118.4.4 |
-| REQ_DS43.116 | 1.0 | md_storage_location | This table stores storage locations (bins) within a warehouse. | Developer | REQ_F4118.4.5 |
+| REQ_DS43.31 | 1.0 | md_warehouse | This table stores warehouses within a company. | Developer | REQ_F4118.4.1, REQ_F4118.4.2, REQ_F4118.4.3, REQ_F4118.4.4 |
+| REQ_DS43.32 | 1.0 | md_storage_location | This table stores storage locations (bins) within a warehouse. | Developer | REQ_F4118.4.5 |
 
 `md_warehouse` 沿用分類基底欄位（`code` varchar(30) 公司內唯一含軟刪除、`name` nvarchar(200)、`custom_fields` JSON 檢查），另加可空 `address` nvarchar(300)、`contact_name` nvarchar(100)、`phone` nvarchar(50)；唯一約束 `ak_md_warehouse_company_id_id (company_id, id)` 供儲位複合外鍵。`md_storage_location` 有 `warehouse_id` bigint、`code` varchar(30)、`name` nvarchar(200)、啟用、軟刪除、版本與審計欄位；唯一索引 `(company_id, warehouse_id, code)` 包含軟刪除資料，同時支援按倉庫查詢；`(company_id, warehouse_id)` 複合外鍵 `fk_md_storage_location_md_warehouse_company_id_warehouse_id` 阻止跨公司掛載。兩表都沒有數量或金額欄位，庫存只由 INV 異動帳維護（ADR-036）。
 
@@ -304,8 +304,8 @@ erDiagram
 
 | Requirement ID | Version | Table Name | Description | Author | Related REQ_F |
 |---|---|---|---|---|---|
-| REQ_DS43.117 | 1.0 | md_currency | This table stores currencies and the base currency of a company. | Developer | REQ_F4118.35.1, REQ_F4118.35.2, REQ_F4118.35.3, REQ_F4118.35.4 |
-| REQ_DS43.118 | 1.0 | md_exchange_rate | This table stores exchange rates of foreign currencies against the base currency. | Developer | REQ_F4118.36.1, REQ_F4118.36.2, REQ_F4118.36.3, REQ_F4118.36.4, REQ_F4118.36.5 |
+| REQ_DS43.33 | 1.0 | md_currency | This table stores currencies and the base currency of a company. | Developer | REQ_F4118.32.1, REQ_F4118.32.2, REQ_F4118.32.3, REQ_F4118.32.4 |
+| REQ_DS43.34 | 1.0 | md_exchange_rate | This table stores exchange rates of foreign currencies against the base currency. | Developer | REQ_F4118.33.1, REQ_F4118.33.2, REQ_F4118.33.3, REQ_F4118.33.4, REQ_F4118.33.5 |
 
 `md_currency` 沿用分類基底欄位（`name` nvarchar(200)、`custom_fields` JSON 檢查、啟用、軟刪除），代碼改為 `code` char(3)（ISO 4217，公司內唯一含軟刪除）；另加可空 `symbol` nvarchar(10)、`decimal_places` int（CHECK 0–4）、`is_base` bit。篩選唯一索引 `ux_md_currency_company_id_base (company_id) WHERE is_base = 1 AND is_deleted = 0` 保證每間公司最多一個本位幣；唯一約束 `ak_md_currency_company_id_id` 供匯率複合外鍵。`md_exchange_rate` 有 `currency_id` bigint、`effective_from` date、可空 `effective_to` date（CHECK ≥ `effective_from`）、`rate` decimal(19,8)（CHECK > 0）、軟刪除、版本與審計欄位；篩選唯一索引 `(company_id, currency_id, effective_from) WHERE is_deleted = 0` 防止同日重複，期間重疊由服務在公司級 applock 內檢查；外鍵索引 `ix_md_exchange_rate_company_id_currency_id`（篩選索引不能支援外鍵檢查）；複合外鍵 `fk_md_exchange_rate_md_currency_company_id_currency_id` 阻止跨公司。匯率意義為 1 外幣 = `rate` 本位幣（ADR-037）。
 
@@ -341,8 +341,8 @@ erDiagram
 
 | Requirement ID | Version | Table Name | Description | Author | Related REQ_F |
 |---|---|---|---|---|---|
-| REQ_DS43.119 | 1.0 | md_tax_code | This table stores tax codes and whether they apply to output tax, input tax or both. | Developer | REQ_F4118.37.1, REQ_F4118.37.2, REQ_F4118.37.3, REQ_F4118.37.4 |
-| REQ_DS43.120 | 1.0 | md_tax_rate | This table stores the effective periods and percentages of tax codes. | Developer | REQ_F4118.38.1, REQ_F4118.38.2, REQ_F4118.38.3, REQ_F4118.38.4, REQ_F4118.38.5, REQ_F4118.38.6 |
+| REQ_DS43.35 | 1.0 | md_tax_code | This table stores tax codes and whether they apply to output tax, input tax or both. | Developer | REQ_F4118.34.1, REQ_F4118.34.2, REQ_F4118.34.3, REQ_F4118.34.4 |
+| REQ_DS43.36 | 1.0 | md_tax_rate | This table stores the effective periods and percentages of tax codes. | Developer | REQ_F4118.35.1, REQ_F4118.35.2, REQ_F4118.35.3, REQ_F4118.35.4, REQ_F4118.35.5, REQ_F4118.35.6 |
 
 `md_tax_code` 沿用分類基底欄位（`code` varchar(30) 公司內唯一含軟刪除、`name` nvarchar(200)、`custom_fields` JSON 檢查、啟用、軟刪除），另加 `tax_type` varchar(30)（`Output`／`Input`／`Both`，CHECK）；唯一約束 `ak_md_tax_code_company_id_id` 供稅率複合外鍵。`md_tax_rate` 有 `tax_code_id` bigint、`effective_from` date、可空 `effective_to` date（CHECK ≥ `effective_from`）、`rate_percent` decimal(7,4)（CHECK 0–100）、軟刪除、版本與審計欄位；篩選唯一索引 `(company_id, tax_code_id, effective_from) WHERE is_deleted = 0` 防止同日重複，期間重疊由服務在公司級 applock 內檢查；外鍵索引 `ix_md_tax_rate_company_id_tax_code_id`；複合外鍵 `fk_md_tax_rate_md_tax_code_company_id_tax_code_id` 阻止跨公司。稅率為百分比，例如 5% 存 5.0000（ADR-038）。
 
@@ -376,7 +376,7 @@ erDiagram
 
 | Requirement ID | Version | Table Name | Description | Author | Related REQ_F |
 |---|---|---|---|---|---|
-| REQ_DS43.121 | 1.0 | md_account | This table stores the chart of accounts with parent accounts, account types and normal balance directions. | Developer | REQ_F4118.39.1, REQ_F4118.39.2, REQ_F4118.39.3, REQ_F4118.39.4, REQ_F4118.39.5 |
+| REQ_DS43.37 | 1.0 | md_account | This table stores the chart of accounts with parent accounts, account types and normal balance directions. | Developer | REQ_F4118.36.1, REQ_F4118.36.2, REQ_F4118.36.3, REQ_F4118.36.4, REQ_F4118.36.5 |
 
 `md_account` 沿用分類基底欄位（`code` varchar(30) 公司內唯一含軟刪除、`name` nvarchar(200)、`custom_fields` JSON 檢查、啟用、軟刪除），另加可空 `parent_id` bigint、`account_type` varchar(30)（`Asset`／`Liability`／`Equity`／`Cost`／`Revenue`／`Expense`，CHECK `ck_md_account_account_type`）、`balance_direction` varchar(10)（`Debit`／`Credit`，CHECK `ck_md_account_balance_direction`）。`code` 只含數字（CHECK `ck_md_account_code_digits`），`parent_id <> id`（CHECK `ck_md_account_parent`）。唯一約束 `ak_md_account_company_id_id` 供上層複合外鍵 `fk_md_account_md_account_company_id_parent_id` 阻止跨公司；索引 `ix_md_account_company_id_parent_id`。是否可過帳不存欄位，由「啟用且沒有未刪除子科目」推算（ADR-039）。
 
@@ -402,8 +402,8 @@ erDiagram
 
 | Requirement ID | Version | Table Name | Description | Author | Related REQ_F |
 |---|---|---|---|---|---|
-| REQ_DS43.122 | 1.0 | md_settlement_method | This table stores the settlement methods used by receipts and payments. | Developer | REQ_F4118.14.1, REQ_F4118.14.2, REQ_F4118.14.3, REQ_F4118.14.4, REQ_F4118.14.5 |
-| REQ_DS43.123 | 1.0 | md_payment_term | This table stores payment terms and the rules for calculating due dates. | Developer | REQ_F4118.40.1, REQ_F4118.40.2, REQ_F4118.40.3, REQ_F4118.40.4, REQ_F4118.40.5 |
+| REQ_DS43.38 | 1.0 | md_settlement_method | This table stores the settlement methods used by receipts and payments. | Developer | REQ_F4118.13.1, REQ_F4118.13.2, REQ_F4118.13.3, REQ_F4118.13.4, REQ_F4118.13.5 |
+| REQ_DS43.39 | 1.0 | md_payment_term | This table stores payment terms and the rules for calculating due dates. | Developer | REQ_F4118.37.1, REQ_F4118.37.2, REQ_F4118.37.3, REQ_F4118.37.4, REQ_F4118.37.5 |
 
 兩張表都沿用分類基底欄位（`code` varchar(30) 公司內唯一含軟刪除 `ux_{table}_company_id_code`、`name` nvarchar(200)、`custom_fields` JSON 檢查、啟用、軟刪除、版本、審計欄位）。`md_settlement_method` 不參照資金帳戶。`md_payment_term` 另加 `due_type` varchar(20)（`NetDays`／`ClosingDays`／`ClosingMonthDay`，CHECK `ck_md_payment_term_due_type`）、可空 int `days`（0–365）、`closing_day`（1–31，31 = 月底）、`months`（0–12）、`payment_day`（1–31）。CHECK `ck_md_payment_term_rule` 規定各規則只填自己的欄位（`NetDays`：days；`ClosingDays`：closing_day、days；`ClosingMonthDay`：closing_day、months、payment_day），`ck_md_payment_term_ranges` 檢查範圍（ADR-040）。
 
@@ -440,8 +440,8 @@ erDiagram
 
 | Requirement ID | Version | Table Name | Description | Author | Related REQ_F |
 |---|---|---|---|---|---|
-| REQ_DS43.124 | 1.0 | md_income_expense_category | This table stores the income and expense categories used by other transactions. | Developer | REQ_F4118.12.1, REQ_F4118.12.2, REQ_F4118.12.3, REQ_F4118.12.4, REQ_F4118.12.5 |
-| REQ_DS43.125 | 1.0 | md_fund_account | This table stores the cash and bank fund account definitions. | Developer | REQ_F4118.5.1, REQ_F4118.5.2, REQ_F4118.5.3, REQ_F4118.5.4, REQ_F4118.5.5 |
+| REQ_DS43.40 | 1.0 | md_income_expense_category | This table stores the income and expense categories used by other transactions. | Developer | REQ_F4118.11.1, REQ_F4118.11.2, REQ_F4118.11.3, REQ_F4118.11.4, REQ_F4118.11.5 |
+| REQ_DS43.41 | 1.0 | md_fund_account | This table stores the cash and bank fund account definitions. | Developer | REQ_F4118.5.1, REQ_F4118.5.2, REQ_F4118.5.3, REQ_F4118.5.4, REQ_F4118.5.5 |
 
 兩表沿用 MD 分類基底與審計欄位。`md_income_expense_category` 加 `direction` varchar(10) CHECK Income／Expense、可空 `ledger_account_id`；`md_fund_account` 加 `fund_type` varchar(10) CHECK Cash／Bank、必填 `currency_id`、可空 `bank_name` nvarchar(200)、`bank_account_no` varchar(50)、`ledger_account_id`。Cash 的銀行欄位必為 null。幣別及科目均用 `(company_id, id)` 複合外鍵；代碼公司內永久唯一。交易、期初及餘額不在 MD 表（ADR-041）。
 
@@ -473,8 +473,8 @@ erDiagram
 
 | Requirement ID | Version | Table Name | Description | Author | Related REQ_F |
 |---|---|---|---|---|---|
-| REQ_DS43.126 | 1.0 | md_process_category | This table stores the process categories used to group production processes. | Developer | REQ_F4118.15.1, REQ_F4118.15.2, REQ_F4118.15.3, REQ_F4118.15.4 |
-| REQ_DS43.127 | 1.0 | md_process | This table stores the production processes with their standard piece rates. | Developer | REQ_F4118.7.1, REQ_F4118.7.2, REQ_F4118.7.3, REQ_F4118.7.4, REQ_F4118.7.5 |
+| REQ_DS43.42 | 1.0 | md_process_category | This table stores the process categories used to group production processes. | Developer | REQ_F4118.14.1, REQ_F4118.14.2, REQ_F4118.14.3, REQ_F4118.14.4 |
+| REQ_DS43.43 | 1.0 | md_process | This table stores the production processes with their standard piece rates. | Developer | REQ_F4118.6.1, REQ_F4118.6.2, REQ_F4118.6.3, REQ_F4118.6.4, REQ_F4118.6.5 |
 
 兩表沿用 MD 分類基底與審計欄位，另加 `sort_order` int（CHECK 0–9999）。`md_process_category` 有 `(company_id, id)` 唯一約束供複合外鍵。`md_process` 加可空 `category_id`（`(company_id, category_id)` 參照 `md_process_category`）、可空 `uom_id`（`(company_id, uom_id)` 參照 `md_uom`）、`standard_rate` decimal(19,6)（CHECK ≥ 0）。代碼公司內永久唯一；兩個外鍵都有索引。工藝路線、工單工序與計件記錄歸 PP（ADR-042）。
 
@@ -505,8 +505,8 @@ erDiagram
 
 | Requirement ID | Version | Table Name | Description | Author | Related REQ_F |
 |---|---|---|---|---|---|
-| REQ_DS43.128 | 1.0 | md_customer_contact | This table stores the contact persons of clients. | Developer | REQ_F4118.1.7, REQ_F4118.41.1, REQ_F4118.41.2, REQ_F4118.41.3, REQ_F4118.41.4 |
-| REQ_DS43.129 | 1.0 | md_customer_address | This table stores the delivery addresses of clients. | Developer | REQ_F4118.1.7, REQ_F4118.42.1, REQ_F4118.42.2, REQ_F4118.42.3, REQ_F4118.42.4 |
+| REQ_DS43.44 | 1.0 | md_customer_contact | This table stores the contact persons of clients. | Developer | REQ_F4118.1.7, REQ_F4118.38.1, REQ_F4118.38.2, REQ_F4118.38.3, REQ_F4118.38.4 |
+| REQ_DS43.45 | 1.0 | md_customer_address | This table stores the delivery addresses of clients. | Developer | REQ_F4118.1.7, REQ_F4118.39.1, REQ_F4118.39.2, REQ_F4118.39.3, REQ_F4118.39.4 |
 
 兩表有主檔基底欄位（啟用、軟刪除、版本、審計）及 `customer_id`、`is_default`。`md_customer` 新增 `(company_id, id)` 唯一約束 `ak_md_customer_company_id_id`，子表以 `(company_id, customer_id)` 複合外鍵參照。每表有外鍵索引 `ix_*_company_id_customer_id`、篩選唯一索引 `ux_*_company_id_customer_id_default`（`[is_default] = 1`），以及 CHECK `ck_*_default_active`（`is_default = 0 OR (is_active = 1 AND is_deleted = 0)`）。聯絡人：`name` nvarchar(100) 必填、`position` nvarchar(100)、`mobile`／`phone` nvarchar(50)、`email` varchar(200)、`messaging_id` nvarchar(100)、`note` nvarchar(500)。地址：`address` nvarchar(300) 必填、`postal_code` varchar(20)、`recipient` nvarchar(100)、`phone` nvarchar(50)（ADR-043）。
 
@@ -542,7 +542,7 @@ erDiagram
 
 | Requirement ID | Version | Table Name | Description | Author | Related REQ_F |
 |---|---|---|---|---|---|
-| REQ_DS43.130 | 1.0 | md_supplier_contact | This table stores the contact persons of suppliers. | Developer | REQ_F4118.2.7, REQ_F4118.43.1, REQ_F4118.43.2, REQ_F4118.43.3, REQ_F4118.43.4 |
+| REQ_DS43.46 | 1.0 | md_supplier_contact | This table stores the contact persons of suppliers. | Developer | REQ_F4118.2.7, REQ_F4118.40.1, REQ_F4118.40.2, REQ_F4118.40.3, REQ_F4118.40.4 |
 
 欄位、索引與 CHECK 與 `md_customer_contact` 相同，只是外鍵欄位為 `supplier_id`。`md_supplier` 新增 `(company_id, id)` 唯一約束 `ak_md_supplier_company_id_id`，子表以 `(company_id, supplier_id)` 複合外鍵 `fk_md_supplier_contact_md_supplier_company_id_supplier_id` 參照；篩選唯一索引 `ux_md_supplier_contact_company_id_supplier_id_default`、CHECK `ck_md_supplier_contact_default_active`（ADR-043）。Migration：`MasterData_SupplierContact`。
 
@@ -567,7 +567,7 @@ erDiagram
 
 | Requirement ID | Version | Table Name | Description | Author | Related REQ_F |
 |---|---|---|---|---|---|
-| REQ_DS43.131 | 1.0 | md_item_image | This table stores the images of products. | Developer | REQ_F4118.44.1, REQ_F4118.44.2, REQ_F4118.44.3, REQ_F4118.44.4 |
+| REQ_DS43.47 | 1.0 | md_item_image | This table stores the images of products. | Developer | REQ_F4118.41.1, REQ_F4118.41.2, REQ_F4118.41.3, REQ_F4118.41.4 |
 
 `md_item_image`：`id` bigint identity；`company_id` bigint；`item_id` bigint；`content_type` varchar(30)（CHECK `ck_md_item_image_content_type` 只允許 `image/png`、`image/jpeg`）；`file_name` nvarchar(200)；`size_bytes`、`width`、`height` int（上傳時由檔案內容解析）；`content` varbinary(max)；`sort_order` int（CHECK `ck_md_item_image_sort_order` 0–9999）；`is_primary` bit；`version` 與審計欄位。沒有 `custom_fields`、`is_active`、`is_deleted`：圖片是物料的附屬內容，實體刪除（ADR-045）。索引 `ix_md_item_image_company_id_item_id_sort_order` 供列表排序與外鍵；篩選唯一索引 `ux_md_item_image_company_id_item_id_primary`（`[is_primary] = 1`）保證每物料最多一張主圖；以 `(company_id, item_id)` 複合外鍵 `fk_md_item_image_md_item_company_id_item_id` 參照 `md_item` 的 `ak_md_item_company_id_id`。Migration：`MasterData_ItemImage`。
 
@@ -593,8 +593,8 @@ erDiagram
 
 | Requirement ID | Version | Table Name | Description | Author | Related REQ_F |
 |---|---|---|---|---|---|
-| REQ_DS43.132 | 1.0 | md_item_attribute | This table stores the attribute definitions of products. | Developer | REQ_F4118.45.1, REQ_F4118.45.2, REQ_F4118.45.3, REQ_F4118.45.4 |
-| REQ_DS43.133 | 1.0 | md_item_attribute_value | This table stores the attribute values of products. | Developer | REQ_F4118.45.5, REQ_F4118.45.6 |
+| REQ_DS43.48 | 1.0 | md_item_attribute | This table stores the attribute definitions of products. | Developer | REQ_F4118.42.1, REQ_F4118.42.2, REQ_F4118.42.3, REQ_F4118.42.4 |
+| REQ_DS43.49 | 1.0 | md_item_attribute_value | This table stores the attribute values of products. | Developer | REQ_F4118.42.5, REQ_F4118.42.6 |
 
 `md_item_attribute`：沿用分類基底（`code` varchar(30)、`name` nvarchar(200)、`custom_fields`、`is_active`、`is_deleted` 與 6.4 節必備欄位），加 `sort_order` int（CHECK `ck_md_item_attribute_sort_order` 0–9999）；`ux_md_item_attribute_company_id_code`、`ix_md_item_attribute_company_id_name`；唯一約束 `ak_md_item_attribute_company_id_id` 供複合外鍵參照。實體類別為 `ItemAttributeDefinition`（CA1711 不允許以 Attribute 結尾）。
 

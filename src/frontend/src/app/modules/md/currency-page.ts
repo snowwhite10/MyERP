@@ -22,7 +22,7 @@ import { PAGE_SIZE_OPTIONS, nextTableState, sortOrderOf } from '../../shared/lis
 import { Currency, CurrencyService } from './currency.service';
 import { ExchangeRateDialog } from './exchange-rate-dialog';
 
-/** 幣別維護（介面 8.79–8.81）與匯率（介面 8.82，ADR-037）；本位幣以旗標標示。 */
+/** 幣別維護（介面 8.74–8.76）與匯率（介面 8.77，ADR-037）；本位幣以旗標標示。 */
 @Component({
   selector: 'erp-currency-page',
   imports: [ErpFormErrors, ReactiveFormsModule, TranslatePipe, NzAlertModule, NzButtonModule, NzInputModule,

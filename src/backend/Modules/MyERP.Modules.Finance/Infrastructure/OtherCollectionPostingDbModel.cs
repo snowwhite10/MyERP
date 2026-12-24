@@ -5,7 +5,7 @@ using MyERP.Shared.Infrastructure.Persistence;
 namespace MyERP.Modules.Finance.Infrastructure;
 
 /// <summary>
-/// WU-FI-007a2: Posted other collection source (REQ_DS43.242) and category→income account map (REQ_DS43.243).
+/// WU-FI-007a2: Posted other collection source (REQ_DS43.157) and category→income account map (REQ_DS43.158).
 /// Triggers (SQL 51073): the source is immutable and must match its saved Draft; the map cannot be deleted,
 /// change company/category or keep its version; a Draft cannot reuse a reference held by a Posted source.
 /// </summary>

@@ -2,7 +2,7 @@ import { mkdir } from 'node:fs/promises';
 import { chooseLanguage, chooseTheme, expect, test } from '../support/fixtures';
 import type { Page } from '@playwright/test';
 
-// WU-FI-003c2: interface 6.33 purchase payable source trace against a mocked WU-FI-003c1 API.
+// WU-FI-003c2: interface 6.28 purchase payable source trace against a mocked WU-FI-003c1 API.
 const API = '**/api/v1/ap/purchase-sources**';
 const PAGE = '/ap/purchase-sources';
 const open = { id: 12, supplierId: 4, sourceType: 'PurchaseInvoice', sourceId: 9, sourceVersion: 3,

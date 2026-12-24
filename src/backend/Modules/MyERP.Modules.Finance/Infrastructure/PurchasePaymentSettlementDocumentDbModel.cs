@@ -4,7 +4,7 @@ using MyERP.Shared.Infrastructure.Persistence;
 
 namespace MyERP.Modules.Finance.Infrastructure;
 
-/// <summary>WU-FI-006a3: payment write-off Draft and allocation lines (REQ_DS43.239–240); no GL/AP balance changes.</summary>
+/// <summary>WU-FI-006a3: payment write-off Draft and allocation lines (REQ_DS43.154–155); no GL/AP balance changes.</summary>
 public sealed class PurchasePaymentSettlementDocumentDbModel : IModuleDbModel
 {
     public void Configure(ModelBuilder modelBuilder)

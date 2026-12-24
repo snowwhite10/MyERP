@@ -12,8 +12,8 @@ the INV `SALES_RETURN` source nor FI `PostSalesReturnCreditAsync` exists yet.
 ## Decision
 
 1. Split 008a into:
-   - **008a1** (this unit): migration `Sales_Return` with `sal_return` (REQ_DS43.208), `sal_return_line`
-     (REQ_DS43.209) and `sal_return_invoice_allocation` (REQ_DS43.210), entities/DbModel and SQL triggers; real SQL
+   - **008a1** (this unit): migration `Sales_Return` with `sal_return` (REQ_DS43.123), `sal_return_line`
+     (REQ_DS43.124) and `sal_return_invoice_allocation` (REQ_DS43.125), entities/DbModel and SQL triggers; real SQL
      tests only (SD-RETURN-SCHEMA-001～008).
    - **008a2**: Draft create/edit/delete/view service — load Posted delivery lines of one order/customer, returnable
      and billed/unbilled balances under ascending delivery-/invoice-line locks (BR-SD-044), money snapshots by

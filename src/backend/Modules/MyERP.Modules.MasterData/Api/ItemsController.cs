@@ -154,7 +154,7 @@ public sealed class ItemUomConversionsController(ItemUomConversionService conver
 public sealed record UpdateItemImageRequest(int SortOrder, bool IsPrimary, int Version);
 
 /// <summary>
-/// 物料圖片（REQ_F4118.44.1–4、介面 8.15、ADR-045）。只接受 PNG／JPEG（依內容判斷）、2 MB 以內、寬高 16–4096 像素，
+/// 物料圖片（REQ_F4118.41.1–4、介面 8.15、ADR-045）。只接受 PNG／JPEG（依內容判斷）、2 MB 以內、寬高 16–4096 像素，
 /// 每個物料最多 10 張；有圖片的物料恰好一張主圖。查看用 <c>MD.ITEM.VIEW</c>，維護用 <c>MD.ITEM.EDIT</c>。
 /// </summary>
 [ApiController]

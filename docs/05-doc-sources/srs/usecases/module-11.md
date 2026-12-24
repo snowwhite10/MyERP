@@ -23,4 +23,4 @@ link primary u11_4
 link reader view
 ```
 
-Figure 4.1.1.11 Quality Use Case Diagram
+Figure 4.1.1.10 Quality Use Case Diagram

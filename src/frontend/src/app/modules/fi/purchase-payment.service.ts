@@ -32,7 +32,7 @@ export interface PurchasePaymentWorkflowResult { id: number; documentNo: string;
 const API = '/api/v1/ap/purchase-payments';
 const DECIMALS = ['amount', 'unappliedAmount'];
 
-/** FI purchase payments (REQ_F4116.3.x, interfaces 6.7–6.9); the server scopes every call to the current company. */
+/** FI purchase payments (REQ_F4116.3.x, interfaces 6.4–6.6); the server scopes every call to the current company. */
 @Injectable({ providedIn: 'root' })
 export class PurchasePaymentService {
   private readonly http = inject(HttpClient);

@@ -1,4 +1,4 @@
-// REQ_F4118.24.1：三語登入頁、錯誤代碼訊息、失敗後換新驗證碼、成功後回到 returnUrl。
+// REQ_F4118.22.1：三語登入頁、錯誤代碼訊息、失敗後換新驗證碼、成功後回到 returnUrl。
 import { HttpErrorResponse, provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';

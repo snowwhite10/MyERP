@@ -4,7 +4,7 @@ using MyERP.Shared.Infrastructure.Persistence;
 
 namespace MyERP.Modules.Finance.Infrastructure;
 
-/// <summary>FI 採購發票應付來源與已過帳應付（WU-FI-003a1；REQ_DS43.192–193；ADR-115）。</summary>
+/// <summary>FI 採購發票應付來源與已過帳應付（WU-FI-003a1；REQ_DS43.108–109；ADR-115）。</summary>
 public sealed class PurchaseSourceDbModel : IModuleDbModel
 {
     private const string BinaryCurrencies =

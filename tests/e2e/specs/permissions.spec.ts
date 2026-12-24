@@ -1,6 +1,6 @@
 import { expect, openHome, test } from '../support/fixtures';
 
-// REQ_F4118.25.7：進入主框架先載入權限與可存取公司；切換公司以新公司重新載入權限（API 以 page.route 模擬，ADR-013）
+// REQ_F4118.23.7：進入主框架先載入權限與可存取公司；切換公司以新公司重新載入權限（API 以 page.route 模擬，ADR-013）
 test.describe('權限與公司切換', () => {
   test('載入可存取公司並預設選取預設公司', async ({ page, authorizationApi }) => {
     await openHome(page);

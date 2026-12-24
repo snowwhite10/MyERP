@@ -3,7 +3,7 @@ using MyERP.Shared.Domain;
 namespace MyERP.Modules.Inventory.Domain;
 
 /// <summary>
-/// 其他入庫單表頭（inv_other_receipt，REQ_DS43.136，ADR-054）。草稿與駁回後可修訂；送審後明細凍結，
+/// 其他入庫單表頭（inv_other_receipt，REQ_DS43.52，ADR-054）。草稿與駁回後可修訂；送審後明細凍結，
 /// 最終核准與 <c>OTHER_RECEIPT</c> 異動帳過帳同一交易完成，狀態直接成為 <see cref="InventoryDocumentStatus.Posted"/>。
 /// </summary>
 public sealed class OtherReceipt : BusinessEntity, ISoftDeletable
@@ -22,7 +22,7 @@ public sealed class OtherReceipt : BusinessEntity, ISoftDeletable
     public decimal TotalAmount => Lines.Sum(x => x.Amount);
 }
 
-/// <summary>其他入庫明細（inv_other_receipt_line，REQ_DS43.137）：數量為物料基本單位；物料、倉庫、儲位跨模組只存 ID。</summary>
+/// <summary>其他入庫明細（inv_other_receipt_line，REQ_DS43.53）：數量為物料基本單位；物料、倉庫、儲位跨模組只存 ID。</summary>
 public sealed class OtherReceiptLine : BusinessEntity
 {
     public long ReceiptId { get; set; }
@@ -44,7 +44,7 @@ public sealed class OtherReceiptLine : BusinessEntity
 }
 
 /// <summary>
-/// 其他入庫明細的批號或序號（inv_other_receipt_line_tracking，REQ_DS43.145）：擇一填寫；
+/// 其他入庫明細的批號或序號（inv_other_receipt_line_tracking，REQ_DS43.61）：擇一填寫；
 /// 生產日期與有效期限只用於批號，過帳時建立或核對 <c>inv_lot</c>。
 /// </summary>
 public sealed class OtherReceiptLineTracking : BusinessEntity

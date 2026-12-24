@@ -4,9 +4,9 @@
 
 | Requirement ID | Version | Table Name | Description | Author | Related REQ_F |
 |---|---|---|---|---|---|
-| REQ_DS43.231 | 1.0 | inv_low_stock_manifest | This table stores one immutable authorised as-of low-stock threshold and Posted movement source set with its digest and counts. | Developer | REQ_F4117.6.4 |
+| REQ_DS43.146 | 1.0 | inv_low_stock_manifest | This table stores one immutable authorised as-of low-stock threshold and Posted movement source set with its digest and counts. | Developer | REQ_F4117.6.4 |
 
-The manifest has an identity primary key, company/actor/audit/version fields, actor scope digest, as-of date, optional warehouse filter, expiry, JSON source rows, SHA-256, threshold count, movement count and low count. CHECK constraints reject invalid owner, audit, warehouse, JSON and counts. An UPDATE/DELETE trigger prevents rewriting captured evidence. `(company_id, expires_at)` supports company-bound reads and expiry cleanup. The JSON includes every live positive threshold and each eligible Posted movement for those keys at the SQL Snapshot cutoff; no mutable balance table is stored. `inv_safety_stock_threshold` (REQ_DS43.157) and `inv_stock_movement` (REQ_DS43.135) remain INV-owned sources, with no cross-module foreign keys.
+The manifest has an identity primary key, company/actor/audit/version fields, actor scope digest, as-of date, optional warehouse filter, expiry, JSON source rows, SHA-256, threshold count, movement count and low count. CHECK constraints reject invalid owner, audit, warehouse, JSON and counts. An UPDATE/DELETE trigger prevents rewriting captured evidence. `(company_id, expires_at)` supports company-bound reads and expiry cleanup. The JSON includes every live positive threshold and each eligible Posted movement for those keys at the SQL Snapshot cutoff; no mutable balance table is stored. `inv_safety_stock_threshold` (REQ_DS43.73) and `inv_stock_movement` (REQ_DS43.51) remain INV-owned sources, with no cross-module foreign keys.
 
 ```mermaid
 erDiagram
@@ -16,7 +16,7 @@ erDiagram
 
 ## WU-INV-020d 未落地的證據持久化設計
 
-現有 `inv_stock_movement`（REQ_DS43.135）和追蹤表（REQ_DS43.144）是唯一已過帳數量來源；既有進出存 SNAPSHOT 只覆蓋一個 SQL 查詢／匯出，無法讓隔開的 HTTP／Application 頁面重放 90 天。WU-INV-020a 須以 migration 建 INV 擁有的不可變 cursor manifest 與逐行投影／沖回關聯，或證明等價的可持久化版本化方案；須有 `(company_id,cursor_id,ordinal)` 唯一鍵、到期索引、逐行來源鍵唯一約束及關聯原異動鍵，並可向下還原。`company_id`、movement FK／索引與最少 90 天保留規則由實作時定稿；跨模組只存 ID，不建 FK。此設計不先分配 REQ_DS43，因尚未決定實際資料表。
+現有 `inv_stock_movement`（REQ_DS43.51）和追蹤表（REQ_DS43.60）是唯一已過帳數量來源；既有進出存 SNAPSHOT 只覆蓋一個 SQL 查詢／匯出，無法讓隔開的 HTTP／Application 頁面重放 90 天。WU-INV-020a 須以 migration 建 INV 擁有的不可變 cursor manifest 與逐行投影／沖回關聯，或證明等價的可持久化版本化方案；須有 `(company_id,cursor_id,ordinal)` 唯一鍵、到期索引、逐行來源鍵唯一約束及關聯原異動鍵，並可向下還原。`company_id`、movement FK／索引與最少 90 天保留規則由實作時定稿；跨模組只存 ID，不建 FK。此設計不先分配 REQ_DS43，因尚未決定實際資料表。
 
 ```mermaid
 erDiagram
@@ -33,15 +33,15 @@ erDiagram
 
 | Requirement ID | Version | Table Name | Description | Author | Related REQ_F |
 |---|---|---|---|---|---|
-| REQ_DS43.158 | 1.0 | inv_disassembly | This table stores company-scoped disassembly headers, document status and posting time. | Developer | REQ_F4115.5.1, REQ_F4115.5.2, REQ_F4115.5.3, REQ_F4115.5.4, REQ_F4115.5.5, REQ_F4115.5.6 |
-| REQ_DS43.159 | 1.0 | inv_disassembly_line | This table stores the finished source and component destinations with allocation weight and posted unit cost. | Developer | REQ_F4115.5.1, REQ_F4115.5.2, REQ_F4115.5.3, REQ_F4115.5.4 |
-| REQ_DS43.160 | 1.0 | inv_disassembly_line_tracking | This table stores selected lot or serial quantities for each disassembly line. | Developer | REQ_F4115.5.1, REQ_F4115.5.2, REQ_F4115.5.3, REQ_F4115.5.4 |
+| REQ_DS43.74 | 1.0 | inv_disassembly | This table stores company-scoped disassembly headers, document status and posting time. | Developer | REQ_F4115.5.1, REQ_F4115.5.2, REQ_F4115.5.3, REQ_F4115.5.4, REQ_F4115.5.5, REQ_F4115.5.6 |
+| REQ_DS43.75 | 1.0 | inv_disassembly_line | This table stores the finished source and component destinations with allocation weight and posted unit cost. | Developer | REQ_F4115.5.1, REQ_F4115.5.2, REQ_F4115.5.3, REQ_F4115.5.4 |
+| REQ_DS43.76 | 1.0 | inv_disassembly_line_tracking | This table stores selected lot or serial quantities for each disassembly line. | Developer | REQ_F4115.5.1, REQ_F4115.5.2, REQ_F4115.5.3, REQ_F4115.5.4 |
 
 三表均用 `id bigint identity`、`company_id`、建立／更新審計欄位與 `version`；只有表頭有軟刪欄位。表頭含 `document_no varchar(30)`、`business_date date`、`status varchar(30)`、`remark nvarchar(1000)`、`posted_at datetime2(6) NULL`；永久唯一 `(company_id,document_no)`，列表索引 `(company_id,business_date,id)` 及 `(company_id,status,id)`。單號由 SYS `INV.DISASSEMBLY` 規則在建立交易內取得。
 
 行含 `disassembly_id`、`line_no`、`role varchar(20)`（Finished／Component）、`item_id`、`warehouse_id`、`location_id NULL`、`quantity decimal(19,6)`、`allocation_weight decimal(19,6) NULL`、`posted_unit_cost decimal(19,6) NULL`。Finished 權重為 null；Component 權重正數。`(company_id,disassembly_id,line_no)` 唯一，Finished 角色有篩選唯一索引，至少一個 Component 在應用交易驗證；`(company_id,disassembly_id)` 複合 FK，`(company_id,item_id,warehouse_id)` 供引用查詢。MD ID 不建跨模組 FK。Component 的六位單價在核准交易內保存，出庫 Finished 鎖定平均單價只存單據行，異動帳出庫單價為 null。
 
-追蹤行含 `line_id`、`seq_no`、`lot_no nvarchar(50) NULL`、`serial_no nvarchar(100) NULL`、`quantity decimal(19,6)`，號碼擇一；`(company_id,line_id)` 複合 FK、`(company_id,line_id,seq_no)` 唯一，重複號碼由索引及應用檢查。過帳仍使用既有 `inv_stock_movement`（REQ_DS43.135）及批序號表（REQ_DS43.142–144），不存可修改結存。
+追蹤行含 `line_id`、`seq_no`、`lot_no nvarchar(50) NULL`、`serial_no nvarchar(100) NULL`、`quantity decimal(19,6)`，號碼擇一；`(company_id,line_id)` 複合 FK、`(company_id,line_id,seq_no)` 唯一，重複號碼由索引及應用檢查。過帳仍使用既有 `inv_stock_movement`（REQ_DS43.51）及批序號表（REQ_DS43.58–60），不存可修改結存。
 
 ```mermaid
 erDiagram
@@ -54,7 +54,7 @@ erDiagram
 
 ## WU-INV-017d 進出存與批序號報表資料來源（ADR-068）
 
-進出存讀取既有不可改寫 `inv_stock_movement`（REQ_DS43.135）；批序號完整歷史另讀 `inv_stock_movement_tracking`（REQ_DS43.144）。兩表均有 `company_id`，依既有異動／追蹤關聯取數；本設計不新增表、不可修改庫存彙總或跨模組 FK。進出存依業務日期分組數量，與 ADR-063 依過帳時間計算的估值口徑分開。017a 已用 migration 啟用 SQL Server SNAPSHOT 隔離並建立 `ix_inv_stock_movement_flow_report(company_id,business_date,item_id,warehouse_id,location_id) INCLUDE(direction,quantity)`；公司與業務日期用於範圍讀取，其餘鍵與包含欄位覆蓋分組加總，避免逐行回表。017c 量測後把既有 `ix_inv_stock_movement_tracking_company_id_movement_id(company_id,movement_id)` 改成 `INCLUDE(lot_id,serial_id,quantity)`，使追溯查詢由異動帳排序時可在索引上直接篩批序號；migration `Inventory_TrackingExportCoveringIndex` 可向下還原。
+進出存讀取既有不可改寫 `inv_stock_movement`（REQ_DS43.51）；批序號完整歷史另讀 `inv_stock_movement_tracking`（REQ_DS43.60）。兩表均有 `company_id`，依既有異動／追蹤關聯取數；本設計不新增表、不可修改庫存彙總或跨模組 FK。進出存依業務日期分組數量，與 ADR-063 依過帳時間計算的估值口徑分開。017a 已用 migration 啟用 SQL Server SNAPSHOT 隔離並建立 `ix_inv_stock_movement_flow_report(company_id,business_date,item_id,warehouse_id,location_id) INCLUDE(direction,quantity)`；公司與業務日期用於範圍讀取，其餘鍵與包含欄位覆蓋分組加總，避免逐行回表。017c 量測後把既有 `ix_inv_stock_movement_tracking_company_id_movement_id(company_id,movement_id)` 改成 `INCLUDE(lot_id,serial_id,quantity)`，使追溯查詢由異動帳排序時可在索引上直接篩批序號；migration `Inventory_TrackingExportCoveringIndex` 可向下還原。
 
 ```mermaid
 erDiagram
@@ -76,17 +76,17 @@ erDiagram
     }
 ```
 
-追溯 `REQ_F4115.27.1–3` 至現有 REQ_DS43.135／144；沒有新增 REQ_DS43 編號。匯出在同一查詢快照內完成，不持久化報表檔或結果表。
+追溯 `REQ_F4115.15.1–3` 至現有 REQ_DS43.51／144；沒有新增 REQ_DS43 編號。匯出在同一查詢快照內完成，不持久化報表檔或結果表。
 
-2026-10-18T05:08:55+08:00 追溯更新：REQ_DS43.135／144 的 Version 由 1.0 增至 1.1，僅追加 REQ_F4115.27.1–3 的關聯；表結構、欄位與既有關聯均未更動。
+2026-10-18T05:08:55+08:00 追溯更新：REQ_DS43.51／144 的 Version 由 1.0 增至 1.1，僅追加 REQ_F4115.15.1–3 的關聯；表結構、欄位與既有關聯均未更動。
 
 ## WU-INV-013d／013a 安全庫存門檻（migration 已建立）
 
 | Requirement ID | Version | Table Name | Description | Author | Related REQ_F |
 |---|---|---|---|---|---|
-| REQ_DS43.157 | 1.0 | inv_safety_stock_threshold | This table stores one company item and warehouse minimum stock quantity and its audit history. | Developer | REQ_F4115.26.1, REQ_F4115.26.2, REQ_F4115.26.3 |
+| REQ_DS43.73 | 1.0 | inv_safety_stock_threshold | This table stores one company item and warehouse minimum stock quantity and its audit history. | Developer | REQ_F4115.14.1, REQ_F4115.14.2, REQ_F4115.14.3 |
 
-`id bigint identity` 主鍵；`company_id`、`created_at/by`、`updated_at/by`、`version`、`is_deleted`、`deleted_at/by` 沿用業務表規範。`item_id bigint`、`warehouse_id bigint` 只存 MD ID，不建跨模組 FK；`minimum_quantity decimal(19,6)` 須大於零。永久唯一索引 `(company_id, item_id, warehouse_id)`，使軟刪鍵恢復同一筆；查詢索引 `(company_id, warehouse_id, item_id, id)` 供倉庫篩選；`(company_id, id)` INCLUDE `is_deleted, item_id, warehouse_id` 供代碼排序分批掃描。物料、倉庫索引同時滿足兩個跨模組 ID 的查詢需求。現存量由 `inv_stock_movement`（REQ_DS43.135）依公司、物料、倉庫加總所有儲位與方向，不持久化於門檻表。
+`id bigint identity` 主鍵；`company_id`、`created_at/by`、`updated_at/by`、`version`、`is_deleted`、`deleted_at/by` 沿用業務表規範。`item_id bigint`、`warehouse_id bigint` 只存 MD ID，不建跨模組 FK；`minimum_quantity decimal(19,6)` 須大於零。永久唯一索引 `(company_id, item_id, warehouse_id)`，使軟刪鍵恢復同一筆；查詢索引 `(company_id, warehouse_id, item_id, id)` 供倉庫篩選；`(company_id, id)` INCLUDE `is_deleted, item_id, warehouse_id` 供代碼排序分批掃描。物料、倉庫索引同時滿足兩個跨模組 ID 的查詢需求。現存量由 `inv_stock_movement`（REQ_DS43.51）依公司、物料、倉庫加總所有儲位與方向，不持久化於門檻表。
 
 `Inventory_SafetyStockThreshold` 與 `Inventory_SafetyStockPagingIndex` migration 已建立；保存含 `deleted_by`，並以 CHECK 約束限定軟刪時間及操作人一致。實際 SQL migration 與 EF snapshot 同步。
 
@@ -117,15 +117,15 @@ erDiagram
 
 | Requirement ID | Version | Table Name | Description | Author | Related REQ_F |
 |---|---|---|---|---|---|
-| REQ_DS43.154 | 1.0 | inv_assembly | This table stores company-scoped assembly headers, draft state, approval state and posting time. | Developer | REQ_F4115.4.1, REQ_F4115.4.2, REQ_F4115.4.3, REQ_F4115.4.4, REQ_F4115.4.5, REQ_F4115.4.6 |
-| REQ_DS43.155 | 1.0 | inv_assembly_line | This table stores one finished item or component per assembly line and its posted unit cost. | Developer | REQ_F4115.4.1, REQ_F4115.4.2, REQ_F4115.4.3, REQ_F4115.4.4 |
-| REQ_DS43.156 | 1.0 | inv_assembly_line_tracking | This table stores the lot or serial quantities selected for each assembly line. | Developer | REQ_F4115.4.1, REQ_F4115.4.2, REQ_F4115.4.3, REQ_F4115.4.4 |
+| REQ_DS43.70 | 1.0 | inv_assembly | This table stores company-scoped assembly headers, draft state, approval state and posting time. | Developer | REQ_F4115.4.1, REQ_F4115.4.2, REQ_F4115.4.3, REQ_F4115.4.4, REQ_F4115.4.5, REQ_F4115.4.6 |
+| REQ_DS43.71 | 1.0 | inv_assembly_line | This table stores one finished item or component per assembly line and its posted unit cost. | Developer | REQ_F4115.4.1, REQ_F4115.4.2, REQ_F4115.4.3, REQ_F4115.4.4 |
+| REQ_DS43.72 | 1.0 | inv_assembly_line_tracking | This table stores the lot or serial quantities selected for each assembly line. | Developer | REQ_F4115.4.1, REQ_F4115.4.2, REQ_F4115.4.3, REQ_F4115.4.4 |
 
 組裝單由表頭、明細與獨立的批序號表組成，沒有 PP 表外鍵。三表均有 `id bigint identity`、公司與審計／版本欄位；軟刪除欄位只在表頭，明細隨表頭複合外鍵級聯。組裝表頭另有 `document_no varchar(30)`、`business_date date`、`status varchar(30)`、`remark nvarchar(1000)`、`posted_at datetime2(6) NULL`。單號在 `(company_id, document_no)` 永久唯一；列表索引 `(company_id, business_date, id)`、`(company_id, status, id)`。
 
 明細有 `assembly_id`、`line_no`、`role varchar(20)`（Finished／Component）、`item_id`、`warehouse_id`、`location_id NULL`、`quantity decimal(19,6)`、`posted_unit_cost decimal(19,6) NULL`。單據內 line_no 唯一，Finished 角色以篩選唯一索引保證至多一行，至少一行及至少一個 Component 由交易內應用驗證。`(company_id, assembly_id)` 複合 FK 指向表頭；`(company_id, item_id, warehouse_id)` 供查詢。MD ID 不建 FK。`posted_unit_cost` 在核准交易保存：耗料記錄鎖定移動平均，成品記錄按四位耗料行值求得的六位單價；出庫異動仍保留 null 單價供估值程序依原規則運作。成本保存後不可改。
 
-批序號明細有 `line_id`、`seq_no`、`lot_no nvarchar(50) NULL`、`serial_no nvarchar(100) NULL`、`quantity decimal(19,6)`，擇一；`(company_id, line_id)` 複合 FK、`(company_id, line_id, seq_no)` 唯一，號碼的同一行重複由篩選唯一索引阻止。實際成本及過帳行以 `inv_stock_movement`（REQ_DS43.135）和追蹤明細（REQ_DS43.144）記錄，不維護可改寫的結存表。
+批序號明細有 `line_id`、`seq_no`、`lot_no nvarchar(50) NULL`、`serial_no nvarchar(100) NULL`、`quantity decimal(19,6)`，擇一；`(company_id, line_id)` 複合 FK、`(company_id, line_id, seq_no)` 唯一，號碼的同一行重複由篩選唯一索引阻止。實際成本及過帳行以 `inv_stock_movement`（REQ_DS43.51）和追蹤明細（REQ_DS43.60）記錄，不維護可改寫的結存表。
 
 ```mermaid
 erDiagram
@@ -136,11 +136,11 @@ erDiagram
 
 ## WU-INV-015d PUR／SD 過帳設計
 
-沿用 `inv_stock_movement`（REQ_DS43.135）及批序號表 REQ_DS43.142–144；不新增 INV 表。`source_type` 固定為 `PURCHASE_INBOUND` 或 `SALES_OUTBOUND`，`source_id` 只保存來源模組單據 ID，不建跨模組外鍵或 EF navigation。既有公司＋來源＋行號＋方向唯一約束和來源鎖用於防重放。PUR／SD 的單據表與 ER 圖由各自模組定義；本輪不推測欄位。
+沿用 `inv_stock_movement`（REQ_DS43.51）及批序號表 REQ_DS43.58–60；不新增 INV 表。`source_type` 固定為 `PURCHASE_INBOUND` 或 `SALES_OUTBOUND`，`source_id` 只保存來源模組單據 ID，不建跨模組外鍵或 EF navigation。既有公司＋來源＋行號＋方向唯一約束和來源鎖用於防重放。PUR／SD 的單據表與 ER 圖由各自模組定義；本輪不推測欄位。
 
 ## WU-INV-014d 估值讀取設計
 
-估值以現有 `inv_stock_movement`（REQ_DS43.135）的不可變異動為唯一來源，不新增持久化表。014a 已新增 `(company_id, item_id, posted_at, id)` 覆蓋索引，涵蓋 `direction, quantity, unit_cost, source_type, source_id, source_line_no`；只在同公司物料內作順序讀取，SQL 不 JOIN 其他模組表。估值結果是查詢資料，不是庫存彙總或 FI 憑證。
+估值以現有 `inv_stock_movement`（REQ_DS43.51）的不可變異動為唯一來源，不新增持久化表。014a 已新增 `(company_id, item_id, posted_at, id)` 覆蓋索引，涵蓋 `direction, quantity, unit_cost, source_type, source_id, source_line_no`；只在同公司物料內作順序讀取，SQL 不 JOIN 其他模組表。估值結果是查詢資料，不是庫存彙總或 FI 憑證。
 
 ```mermaid
 erDiagram
@@ -161,9 +161,9 @@ erDiagram
 
 | Requirement ID | Version | Table Name | Description | Author | Related REQ_F |
 |---|---|---|---|---|---|
-| REQ_DS43.151 | 1.0 | inv_stocktake | This table stores company-scoped stocktake headers, their count scope, snapshot marker and approval and posting state. | Developer | REQ_F4115.7.1, REQ_F4115.7.2, REQ_F4115.7.3, REQ_F4115.7.4, REQ_F4115.7.5, REQ_F4115.7.6, REQ_F4115.7.7 |
-| REQ_DS43.152 | 1.0 | inv_stocktake_line | This table stores the snapshot book quantity and counted quantity of each item, warehouse and location stock key. | Developer | REQ_F4115.7.1, REQ_F4115.7.2, REQ_F4115.7.3, REQ_F4115.7.4, REQ_F4115.7.5 |
-| REQ_DS43.153 | 1.0 | inv_stocktake_line_tracking | This table stores the snapshot book quantity and counted quantity of each lot or serial number in a stocktake line. | Developer | REQ_F4115.7.1, REQ_F4115.7.2, REQ_F4115.7.3, REQ_F4115.7.4, REQ_F4115.7.5 |
+| REQ_DS43.67 | 1.0 | inv_stocktake | This table stores company-scoped stocktake headers, their count scope, snapshot marker and approval and posting state. | Developer | REQ_F4115.7.1, REQ_F4115.7.2, REQ_F4115.7.3, REQ_F4115.7.4, REQ_F4115.7.5, REQ_F4115.7.6, REQ_F4115.7.7 |
+| REQ_DS43.68 | 1.0 | inv_stocktake_line | This table stores the snapshot book quantity and counted quantity of each item, warehouse and location stock key. | Developer | REQ_F4115.7.1, REQ_F4115.7.2, REQ_F4115.7.3, REQ_F4115.7.4, REQ_F4115.7.5 |
+| REQ_DS43.69 | 1.0 | inv_stocktake_line_tracking | This table stores the snapshot book quantity and counted quantity of each lot or serial number in a stocktake line. | Developer | REQ_F4115.7.1, REQ_F4115.7.2, REQ_F4115.7.3, REQ_F4115.7.4, REQ_F4115.7.5 |
 
 盤點明細只存帳面與實盤數量，差異在查詢時計算，避免三欄不一致。
 
@@ -236,9 +236,9 @@ erDiagram
 
 | Requirement ID | Version | Table Name | Description | Author | Related REQ_F |
 |---|---|---|---|---|---|
-| REQ_DS43.148 | 1.0 | inv_transfer | This table stores company-scoped inventory transfer headers and their approval and posting state. | Developer | REQ_F4115.6.1, REQ_F4115.6.2, REQ_F4115.6.3, REQ_F4115.6.4, REQ_F4115.6.5, REQ_F4115.6.6 |
-| REQ_DS43.149 | 1.0 | inv_transfer_line | This table stores one item, source and destination stock key and equal transfer quantity per line. | Developer | REQ_F4115.6.1, REQ_F4115.6.2, REQ_F4115.6.3, REQ_F4115.6.4 |
-| REQ_DS43.150 | 1.0 | inv_transfer_line_tracking | This table stores the lot or serial numbers carried unchanged from source to destination. | Developer | REQ_F4115.6.1, REQ_F4115.6.2, REQ_F4115.6.3, REQ_F4115.6.4 |
+| REQ_DS43.64 | 1.0 | inv_transfer | This table stores company-scoped inventory transfer headers and their approval and posting state. | Developer | REQ_F4115.6.1, REQ_F4115.6.2, REQ_F4115.6.3, REQ_F4115.6.4, REQ_F4115.6.5, REQ_F4115.6.6 |
+| REQ_DS43.65 | 1.0 | inv_transfer_line | This table stores one item, source and destination stock key and equal transfer quantity per line. | Developer | REQ_F4115.6.1, REQ_F4115.6.2, REQ_F4115.6.3, REQ_F4115.6.4 |
+| REQ_DS43.66 | 1.0 | inv_transfer_line_tracking | This table stores the lot or serial numbers carried unchanged from source to destination. | Developer | REQ_F4115.6.1, REQ_F4115.6.2, REQ_F4115.6.3, REQ_F4115.6.4 |
 
 `inv_transfer` 沿用庫存單據審計欄位：`company_id`、建立／修改人與時間、`version`、`document_no varchar(30)`、`business_date date`、`status varchar(30)`、`remark nvarchar(500)`、`custom_fields nvarchar(max)`、`posted_at datetime2(6)`、軟刪除欄位；CHECK 狀態與過帳時間、軟刪除的組合及 JSON。`(company_id, document_no)` 永久唯一；`(company_id, business_date, id)` 與 `(company_id, status, id)` 供列表篩選。
 
@@ -281,12 +281,12 @@ erDiagram
 
 | Requirement ID | Version | Table Name | Description | Author | Related REQ_F |
 |---|---|---|---|---|---|
-| REQ_DS43.142 | 1.0 | inv_lot | This table stores company-scoped lot numbers per item with optional manufacture and expiry dates. | Developer | REQ_F4115.24.1, REQ_F4115.24.3, REQ_F4115.24.5, REQ_F4115.24.6, REQ_F4115.22.4, REQ_F4115.22.5, REQ_F4115.22.7 |
-| REQ_DS43.143 | 1.0 | inv_serial | This table stores company-scoped serial numbers per item, each representing one base unit. | Developer | REQ_F4115.24.2, REQ_F4115.24.3, REQ_F4115.24.5, REQ_F4115.24.6, REQ_F4115.22.4, REQ_F4115.22.5, REQ_F4115.22.7 |
-| REQ_DS43.144 | 1.1 | inv_stock_movement_tracking | This table stores append-only lot or serial quantities of each stock movement. | Developer | REQ_F4115.24.1, REQ_F4115.24.2, REQ_F4115.24.3, REQ_F4115.24.4, REQ_F4115.24.5, REQ_F4115.24.6, REQ_F4115.22.4, REQ_F4115.22.5, REQ_F4115.22.7, REQ_F4115.27.3 |
-| REQ_DS43.145 | 1.0 | inv_other_receipt_line_tracking | This table stores the lot or serial numbers entered on other receipt lines. | Developer | REQ_F4115.24.1, REQ_F4115.24.2, REQ_F4115.24.4 |
-| REQ_DS43.146 | 1.0 | inv_other_issue_line_tracking | This table stores the lot or serial numbers selected on other issue lines. | Developer | REQ_F4115.24.3, REQ_F4115.24.4 |
-| REQ_DS43.147 | 1.0 | inv_opening_stock_line_tracking | This table stores the lot or serial numbers of product initial stock lines. | Developer | REQ_F4115.24.1, REQ_F4115.24.2, REQ_F4115.24.4 |
+| REQ_DS43.58 | 1.0 | inv_lot | This table stores company-scoped lot numbers per item with optional manufacture and expiry dates. | Developer | REQ_F4115.12.1, REQ_F4115.12.3, REQ_F4115.12.5, REQ_F4115.12.6, REQ_F4115.10.4, REQ_F4115.10.5, REQ_F4115.10.7 |
+| REQ_DS43.59 | 1.0 | inv_serial | This table stores company-scoped serial numbers per item, each representing one base unit. | Developer | REQ_F4115.12.2, REQ_F4115.12.3, REQ_F4115.12.5, REQ_F4115.12.6, REQ_F4115.10.4, REQ_F4115.10.5, REQ_F4115.10.7 |
+| REQ_DS43.60 | 1.1 | inv_stock_movement_tracking | This table stores append-only lot or serial quantities of each stock movement. | Developer | REQ_F4115.12.1, REQ_F4115.12.2, REQ_F4115.12.3, REQ_F4115.12.4, REQ_F4115.12.5, REQ_F4115.12.6, REQ_F4115.10.4, REQ_F4115.10.5, REQ_F4115.10.7, REQ_F4115.15.3 |
+| REQ_DS43.61 | 1.0 | inv_other_receipt_line_tracking | This table stores the lot or serial numbers entered on other receipt lines. | Developer | REQ_F4115.12.1, REQ_F4115.12.2, REQ_F4115.12.4 |
+| REQ_DS43.62 | 1.0 | inv_other_issue_line_tracking | This table stores the lot or serial numbers selected on other issue lines. | Developer | REQ_F4115.12.3, REQ_F4115.12.4 |
+| REQ_DS43.63 | 1.0 | inv_opening_stock_line_tracking | This table stores the lot or serial numbers of product initial stock lines. | Developer | REQ_F4115.12.1, REQ_F4115.12.2, REQ_F4115.12.4 |
 
 `inv_lot`：`lot_no nvarchar(50)`，`(company_id, item_id, lot_no)` 唯一（資料庫定序不分大小寫），可選 `manufacture_date`／`expiry_date date`，CHECK 有效期限不早於生產日期、批號非空；不存數量。`inv_serial`：`serial_no nvarchar(100)`，`(company_id, item_id, serial_no)` 唯一；不存在庫狀態。兩表的物料為 MD 跨模組 ID，不建 FK；另有 `(company_id, id)` 替代鍵供同公司複合 FK。
 
@@ -341,8 +341,8 @@ erDiagram
 
 | Requirement ID | Version | Table Name | Description | Author | Related REQ_F |
 |---|---|---|---|---|---|
-| REQ_DS43.140 | 1.0 | inv_opening_stock | This table stores immutable product initial stock batches with the idempotent request key, opening date and posting time. | Developer | REQ_F4115.23.1, REQ_F4115.23.3, REQ_F4115.23.4 |
-| REQ_DS43.141 | 1.0 | inv_opening_stock_line | This table stores one opening quantity and unit cost per item, warehouse and optional location. | Developer | REQ_F4115.23.1, REQ_F4115.23.2, REQ_F4115.23.3, REQ_F4115.23.4 |
+| REQ_DS43.56 | 1.0 | inv_opening_stock | This table stores immutable product initial stock batches with the idempotent request key, opening date and posting time. | Developer | REQ_F4115.11.1, REQ_F4115.11.3, REQ_F4115.11.4 |
+| REQ_DS43.57 | 1.0 | inv_opening_stock_line | This table stores one opening quantity and unit cost per item, warehouse and optional location. | Developer | REQ_F4115.11.1, REQ_F4115.11.2, REQ_F4115.11.3, REQ_F4115.11.4 |
 
 `inv_opening_stock` 含通用審計、版本與 `custom_fields`（ISJSON 檢查）；`(company_id, request_key)` 唯一，`request_key varchar(64)`；`(company_id, opening_date, id)` 支援列表排序。`inv_opening_stock_line` 以 `(company_id, opening_stock_id)` 複合 FK 指向表頭，`(company_id, opening_stock_id, line_no)` 唯一；`ux_inv_opening_stock_line_balance_key`（`company_id, item_id, warehouse_id, location_id`）不帶篩選條件的唯一索引，令每個結存鍵（含無儲位）只有一筆期初；另建公司／倉庫／儲位索引。`quantity`、`unit_cost decimal(19,6)`，`amount decimal(19,4)`；CHECK 保證數量為正、單價與金額非負、行號為正。物料、倉庫、儲位為跨模組 ID，不建 FK。批次以 `source_type = OPENING_STOCK`、`source_id = id` 寫入 `inv_stock_movement`，MD 不存數量。
 
@@ -372,18 +372,18 @@ erDiagram
     }
 ```
 
-WU-INV-006 查詢沿用 `inv_stock_movement`（REQ_DS43.135）與其公司／結存鍵、公司／業務日期索引，不新增資料表或可修改彙總。結存按物料、倉庫、儲位分組；明細按業務日期及 ID 穩定分頁。對應 REQ_F4115.1.1–2。
+WU-INV-006 查詢沿用 `inv_stock_movement`（REQ_DS43.51）與其公司／結存鍵、公司／業務日期索引，不新增資料表或可修改彙總。結存按物料、倉庫、儲位分組；明細按業務日期及 ID 穩定分頁。對應 REQ_F4115.1.1–2。
 
 WU-INV-002 新增 `inv_reference`；WU-INV-003 新增 `inv_stock_movement`。所有交易表含 `company_id`，異動帳只增不改，來源行唯一，數量 `decimal(19,6)`。詳細約束見 ADR-051、ADR-053。
 
 | Requirement ID | Version | Table Name | Description | Author | Related REQ_F |
 |---|---|---|---|---|---|
-| REQ_DS43.134 | 1.0 | inv_reference | This table stores immutable inventory source references to master items, warehouses and optional locations. | Developer | REQ_F4115.21.3 |
-| REQ_DS43.135 | 1.1 | inv_stock_movement | This table stores append-only inventory receipts and issues from approved source documents. | Developer | REQ_F4115.22.1, REQ_F4115.22.2, REQ_F4115.22.3, REQ_F4115.22.4, REQ_F4115.22.5, REQ_F4115.22.6, REQ_F4115.22.7, REQ_F4115.1.1, REQ_F4115.1.2, REQ_F4115.25.1, REQ_F4115.25.2, REQ_F4115.25.3, REQ_F4115.27.1, REQ_F4115.27.2, REQ_F4115.27.3 |
-| REQ_DS43.136 | 1.0 | inv_other_receipt | This table stores company-scoped other receipt headers, document numbers and approval state. | Developer | REQ_F4115.2.1, REQ_F4115.2.2, REQ_F4115.2.3, REQ_F4115.2.4, REQ_F4115.2.5, REQ_F4115.2.6 |
-| REQ_DS43.137 | 1.0 | inv_other_receipt_line | This table stores the ordered item, warehouse, optional location, quantity and cost snapshot of each other receipt. | Developer | REQ_F4115.2.1, REQ_F4115.2.2, REQ_F4115.2.3, REQ_F4115.2.4 |
-| REQ_DS43.138 | 1.0 | inv_other_issue | This table stores company-scoped other issue headers, document numbers and approval state. | Developer | REQ_F4115.3.1, REQ_F4115.3.2, REQ_F4115.3.3, REQ_F4115.3.4, REQ_F4115.3.5, REQ_F4115.3.6 |
-| REQ_DS43.139 | 1.0 | inv_other_issue_line | This table stores ordered stock issue lines with quantity and estimated approval amount. | Developer | REQ_F4115.3.1, REQ_F4115.3.2, REQ_F4115.3.3, REQ_F4115.3.4 |
+| REQ_DS43.50 | 1.0 | inv_reference | This table stores immutable inventory source references to master items, warehouses and optional locations. | Developer | REQ_F4115.9.3 |
+| REQ_DS43.51 | 1.1 | inv_stock_movement | This table stores append-only inventory receipts and issues from approved source documents. | Developer | REQ_F4115.10.1, REQ_F4115.10.2, REQ_F4115.10.3, REQ_F4115.10.4, REQ_F4115.10.5, REQ_F4115.10.6, REQ_F4115.10.7, REQ_F4115.1.1, REQ_F4115.1.2, REQ_F4115.13.1, REQ_F4115.13.2, REQ_F4115.13.3, REQ_F4115.15.1, REQ_F4115.15.2, REQ_F4115.15.3 |
+| REQ_DS43.52 | 1.0 | inv_other_receipt | This table stores company-scoped other receipt headers, document numbers and approval state. | Developer | REQ_F4115.2.1, REQ_F4115.2.2, REQ_F4115.2.3, REQ_F4115.2.4, REQ_F4115.2.5, REQ_F4115.2.6 |
+| REQ_DS43.53 | 1.0 | inv_other_receipt_line | This table stores the ordered item, warehouse, optional location, quantity and cost snapshot of each other receipt. | Developer | REQ_F4115.2.1, REQ_F4115.2.2, REQ_F4115.2.3, REQ_F4115.2.4 |
+| REQ_DS43.54 | 1.0 | inv_other_issue | This table stores company-scoped other issue headers, document numbers and approval state. | Developer | REQ_F4115.3.1, REQ_F4115.3.2, REQ_F4115.3.3, REQ_F4115.3.4, REQ_F4115.3.5, REQ_F4115.3.6 |
+| REQ_DS43.55 | 1.0 | inv_other_issue_line | This table stores ordered stock issue lines with quantity and estimated approval amount. | Developer | REQ_F4115.3.1, REQ_F4115.3.2, REQ_F4115.3.3, REQ_F4115.3.4 |
 
 `inv_reference` 的每個來源鍵在公司內唯一；物料、倉庫、儲位 ID 與代碼快照在 guard 保護下同時寫入。`company_id + item_code`、`company_id + warehouse_code + location_code` 索引用於 MD Usage 判斷；各引用 ID 亦有公司複合索引。跨模組不建 FK。引用保留歷史，即使來源單據作廢亦不可刪除。`location_id` 與 `location_code` 必須同時為空或同時有值。通用審計欄位由 interceptor 寫入。
 
@@ -507,7 +507,7 @@ erDiagram
 
 | Requirement ID | Version | Table Name | Description | Author | Related REQ_F |
 |---|---|---|---|---|---|
-| REQ_DS43.228 | 1.0 | inv_report_manifest | This table stores a complete, time-limited inventory report source set with its filters and SHA-256 digest. | Developer | REQ_F4117.4.1, REQ_F4117.4.2, REQ_F4117.4.3 |
+| REQ_DS43.143 | 1.0 | inv_report_manifest | This table stores a complete, time-limited inventory report source set with its filters and SHA-256 digest. | Developer | REQ_F4117.4.1, REQ_F4117.4.2, REQ_F4117.4.3 |
 
 `inv_report_manifest` 記錄公司、建立／更新審計與版本、actor／權限範圍摘要、含頭尾日期、物料／倉庫／儲位篩選、每頁筆數、到期、完整行 JSON、SHA-256 與行數。`(company_id,expires_at)` 索引支援讀取與後續清理；CHECK 驗證公司／actor、審計初始狀態、日期跨度、正 ID、頁長、JSON 與行數。來源行包含原異動 ID、來源鍵、方向、結存鍵、六位數量、業務日期與過帳時間；在單一 SQL Snapshot 依業務日期及異動 ID 排序擷取 `business_date <= through`，故期初仍可計算。不存在跨模組 FK。保留 10 分鐘；到期拒讀。此表是報表技術快照，不是庫存彙總，不能回寫 `inv_stock_movement`。正式續頁 token 與 owner 授權由 WU-BI-002b2 接入。
 

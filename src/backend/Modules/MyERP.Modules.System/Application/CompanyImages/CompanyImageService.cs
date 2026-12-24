@@ -16,7 +16,7 @@ public sealed record CompanyImageDetail(
 public sealed record CompanyImageContent(string ContentType, string FileName, byte[] Content, int Version);
 
 /// <summary>
-/// 公司 Logo／印章維護（REQ_F4118.19.1–3、ADR-028）。只處理目前公司；呼叫端以權限代碼保護。
+/// 公司 Logo／印章維護（REQ_F4118.17.1–3、ADR-028）。只處理目前公司；呼叫端以權限代碼保護。
 /// 上傳時以內容判斷類型並檢查大小與尺寸，新上傳帶 version 0，替換或刪除帶目前版本。
 /// </summary>
 public sealed class CompanyImageService(MyErpDbContext db)

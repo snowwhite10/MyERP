@@ -82,7 +82,7 @@ public sealed class SalesOrderDbModel : IModuleDbModel
                 .HasConstraintName("fk_sal_order_line_sal_price_rule");
         });
 
-        // WU-SD-006b1 (REQ_DS43.205): append-only; the migration adds the UPDATE/DELETE trigger (51031).
+        // WU-SD-006b1 (REQ_DS43.120): append-only; the migration adds the UPDATE/DELETE trigger (51031).
         modelBuilder.Entity<SalesCreditOverride>(e =>
         {
             e.ToTable("sal_credit_override", t =>

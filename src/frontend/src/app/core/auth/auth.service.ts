@@ -66,7 +66,7 @@ function isSession(value: unknown): value is AuthSession {
 }
 
 /**
- * 登入狀態（REQ_F4118.24.1–3）：保存 Token、刷新（同時只發一個 refresh 請求）、登出。
+ * 登入狀態（REQ_F4118.22.1–3）：保存 Token、刷新（同時只發一個 refresh 請求）、登出。
  * Token 存 localStorage，讓多分頁共用登入；決策見 ADR-013。
  */
 @Injectable({ providedIn: 'root' })

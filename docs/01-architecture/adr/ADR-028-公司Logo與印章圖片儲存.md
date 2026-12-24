@@ -14,7 +14,7 @@
 
 ## 決定
 
-1. **存在資料庫**：新增 `sys_company_image`（REQ_DS43.103），每間公司每種圖片（`Logo`／`Stamp`）一列，內容為 `varbinary(max)`，連同類型、原始檔名、大小、寬高與 6.4 節必備欄位。理由：
+1. **存在資料庫**：新增 `sys_company_image`（REQ_DS43.19），每間公司每種圖片（`Logo`／`Stamp`）一列，內容為 `varbinary(max)`，連同類型、原始檔名、大小、寬高與 6.4 節必備欄位。理由：
    - 每間公司只有兩張小圖（上限 1 MB），資料量很小；
    - 與其他資料一起備份、還原和隔離公司，部署時不必設定共用目錄、檔案權限或多台主機同步；
    - 不存在路徑穿越、覆蓋網站檔案或從網站目錄直接執行的問題。
@@ -28,7 +28,7 @@
 4. **下載**：`GET …/{kind}/content` 回傳已儲存的類型（`image/png`／`image/jpeg`），`Content-Disposition: inline` 並帶 ASCII 安全的檔名，沿用全域 `X-Content-Type-Options: nosniff` 與 API 的 CSP；`ETag` 為版本號，`Cache-Control: private, no-cache`。前端以 HttpClient 取得 Blob，再用 FileReader 轉成 `data:` URL 顯示，前端 CSP 不需加入 `blob:`。
 5. **權限沿用 `SYS.PARAMETER.VIEW`／`EDIT`**：Logo 與印章是列印版面設定的一部分，與 ADR-027 一致。上傳與刪除帶 `version`（新上傳為 0），版本不符回 409；同時新增造成唯一索引衝突也回 409。刪除為實體刪除（設定資料，不是主檔或單據），稽核日誌記錄 DELETE；內容欄位在稽核中只記為 `(binary N bytes)`。
 6. **其他模組經 Contracts 讀取**：`MyERP.Modules.System.Contracts.ICompanyImageReader.GetAsync(kind)` 回傳目前公司的 `CompanyImage`（類型、寬高、內容），沒有上傳時為 `null`。列印模組在 `ShowLogo`／`ShowStamp` 開啟且有圖片時才印出，沒有圖片時略過，不報錯。
-7. **畫面**：`/sys/logo-stamp`（介面 8.57）每種圖片一張卡片：預覽、檔名／大小／尺寸、上傳（或替換）、刪除（確認框）。用戶端先檢查類型與大小以便即時提示，伺服器仍作最終檢查。
+7. **畫面**：`/sys/logo-stamp`（介面 8.52）每種圖片一張卡片：預覽、檔名／大小／尺寸、上傳（或替換）、刪除（確認框）。用戶端先檢查類型與大小以便即時提示，伺服器仍作最終檢查。
 
 ## 後果
 

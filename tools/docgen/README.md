@@ -25,7 +25,7 @@ Mermaid PNG 依圖源、固定的 npm lockfile／CLI、Node 與 Chromium 版本�
 
 加入 `--connection '<SQL Server 連線字串>'` 後，SDS 4.1 欄位表會直接從資料庫 `INFORMATION_SCHEMA` 產生，一致性檢查也會比對 SRS 4.3 與實際資料表。不提供連線時仍產出文件空殼，但報告會有 `SCHEMA_NOT_CHECKED` 警告。SQL Server 連線錯誤或任何一致性 `Error` 會使程式以非零代碼結束；`Warning` 不阻擋骨架產出。不要把含機密的連線字串寫入 repo。
 
-WU-P0-035（2026-10-27）真實 SQL 驗證：舊查詢逐欄以相關 `INFORMATION_SCHEMA` 子查詢取 PK/FK，1211 欄的資料庫在 45 秒內仍逾時；改由 `sys.indexes`／`sys.index_columns`／`sys.foreign_key_columns` 取得實際鍵資訊，仍以 `INFORMATION_SCHEMA.COLUMNS` 輸出 SDS 欄位。相同資料庫查詢約 0.7 秒；帶 `--connection` 的完整隔離產出 0 Error／573 Warning。出貨表 `REQ_DS43.170–171` 與真實 `sal_delivery`／`sal_delivery_line` 一致；剩餘警告屬其他來源待補。回歸測試在設定 `MYERP_DOCGEN_TEST_CONNECTION` 時連真實 SQL，檢查兩表、PK/FK、`decimal(19,6)` 與排除 migration 表；不設定時讓無 SQL 的 CI 維持可執行。
+WU-P0-035（2026-10-27）真實 SQL 驗證：舊查詢逐欄以相關 `INFORMATION_SCHEMA` 子查詢取 PK/FK，1211 欄的資料庫在 45 秒內仍逾時；改由 `sys.indexes`／`sys.index_columns`／`sys.foreign_key_columns` 取得實際鍵資訊，仍以 `INFORMATION_SCHEMA.COLUMNS` 輸出 SDS 欄位。相同資料庫查詢約 0.7 秒；帶 `--connection` 的完整隔離產出 0 Error／573 Warning。出貨表 `REQ_DS43.86–87` 與真實 `sal_delivery`／`sal_delivery_line` 一致；剩餘警告屬其他來源待補。回歸測試在設定 `MYERP_DOCGEN_TEST_CONNECTION` 時連真實 SQL，檢查兩表、PK/FK、`decimal(19,6)` 與排除 migration 表；不設定時讓無 SQL 的 CI 維持可執行。
 
 | 類別 | WU-P0-035 情境與結果 | 層級 |
 |---|---|---|

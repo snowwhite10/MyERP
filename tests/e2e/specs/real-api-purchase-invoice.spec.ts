@@ -338,9 +338,9 @@ test.describe('真實 API 採購發票比對／差異決定／匯出（SQL 讀�
     await capture(page, 'posted-light-zh-Hant');
   });
 
-  // WU-FI-003c2: the posted invoice of REAL-007 traced on FI interface 6.33 by a read-only VIEWER; every screen value
+  // WU-FI-003c2: the posted invoice of REAL-007 traced on FI interface 6.28 by a read-only VIEWER; every screen value
   // is checked against the rows PUR, FI (AP) and GL saved.
-  test('FI-PSRC-REAL-001 interface 6.33 agrees with the saved PUR invoice, FI source, AP payable and GL journal', async ({ page }) => {
+  test('FI-PSRC-REAL-001 interface 6.28 agrees with the saved PUR invoice, FI source, AP payable and GL journal', async ({ page }) => {
     const invoice = invoices.exact;
     const pur = sql<{ status: string; sourceId: number; payableId: number; journalId: number; supplierId: number; businessDate: string }>(
       `SELECT status, fi_purchase_source_id AS sourceId, fi_payable_id AS payableId, fi_journal_id AS journalId,

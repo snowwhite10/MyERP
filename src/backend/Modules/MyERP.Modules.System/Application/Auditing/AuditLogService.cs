@@ -48,7 +48,7 @@ public sealed record AuditLogItem(
     string? TraceId);
 
 /// <summary>
-/// 稽核日誌查詢（REQ_F4118.27.4）。可見範圍（ADR-019）：屬於目前公司的記錄，以及沒有公司的安全事件中、用戶屬於目前公司者
+/// 稽核日誌查詢（REQ_F4118.25.4）。可見範圍（ADR-019）：屬於目前公司的記錄，以及沒有公司的安全事件中、用戶屬於目前公司者
 /// （例如該公司用戶的登入、登出）。帳號不存在的登入失敗只留在資料庫與應用程式日誌。
 /// </summary>
 public sealed class AuditLogService(MyErpDbContext db)

@@ -54,7 +54,7 @@ public sealed record ApprovalTaskQuery : PagedRequest
 }
 
 /// <summary>
-/// 審批流程引擎（REQ_F4118.29.4–8、ADR-022）：送審建立實例與步驟快照、審批人核准／駁回（含代理）、待辦清單與歷史查詢。
+/// 審批流程引擎（REQ_F4118.27.4–8、ADR-022）：送審建立實例與步驟快照、審批人核准／駁回（含代理）、待辦清單與歷史查詢。
 /// 最終結果在同一交易內分派給單據模組的 <see cref="IApprovalResultHandler"/>。
 /// </summary>
 public sealed class ApprovalWorkflowService(
@@ -192,7 +192,7 @@ public sealed class ApprovalWorkflowService(
             x.SubmittedBy, names.GetValueOrDefault(x.SubmittedBy))).ToArray();
     }
 
-    /// <summary>目前用戶的待辦（REQ_F4118.29.6）：本人或代理可處理、且不是自己送審（流程允許自審除外）的目前步驟，依送審時間排序。</summary>
+    /// <summary>目前用戶的待辦（REQ_F4118.27.6）：本人或代理可處理、且不是自己送審（流程允許自審除外）的目前步驟，依送審時間排序。</summary>
     public async Task<PagedResult<ApprovalTask>> ListTasksAsync(ApprovalTaskQuery request, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(request);
@@ -249,7 +249,7 @@ public sealed class ApprovalWorkflowService(
         return PagedResult.Create(items, request, count);
     }
 
-    /// <summary>審批歷史（REQ_F4118.29.7）：目前公司的實例，可依單據類型、單據 Id、狀態篩選，預設新到舊。</summary>
+    /// <summary>審批歷史（REQ_F4118.27.7）：目前公司的實例，可依單據類型、單據 Id、狀態篩選，預設新到舊。</summary>
     public async Task<PagedResult<ApprovalInstanceSummary>> ListAsync(ApprovalInstanceQuery request, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(request);
@@ -295,11 +295,11 @@ public sealed class ApprovalWorkflowService(
         return await ToDetailAsync(instance, cancellationToken);
     }
 
-    /// <summary>核准目前步驟；最後一步核准即完成並通知單據模組（REQ_F4118.29.5）。</summary>
+    /// <summary>核准目前步驟；最後一步核准即完成並通知單據模組（REQ_F4118.27.5）。</summary>
     public Task<ApprovalInstanceDetail> ApproveAsync(long id, ApprovalDecision decision, CancellationToken cancellationToken = default) =>
         DecideAsync(id, decision, approve: true, cancellationToken);
 
-    /// <summary>駁回目前步驟，實例即為駁回並通知單據模組（REQ_F4118.29.5）。</summary>
+    /// <summary>駁回目前步驟，實例即為駁回並通知單據模組（REQ_F4118.27.5）。</summary>
     public Task<ApprovalInstanceDetail> RejectAsync(long id, ApprovalDecision decision, CancellationToken cancellationToken = default) =>
         DecideAsync(id, decision, approve: false, cancellationToken);
 

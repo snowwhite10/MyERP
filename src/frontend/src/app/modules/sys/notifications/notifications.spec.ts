@@ -1,4 +1,4 @@
-// 介面 8.76（REQ_F4118.33.2–3）：通知 API 服務、未讀數與收件箱頁。
+// 介面 8.71（REQ_F4118.30.2–3）：通知 API 服務、未讀數與收件箱頁。
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting, TestRequest } from '@angular/common/http/testing';
 import { ANIMATION_MODULE_TYPE } from '@angular/core';

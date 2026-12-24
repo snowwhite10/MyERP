@@ -8,7 +8,7 @@ using MyERP.Shared.Paging;
 namespace MyERP.Modules.System.Api;
 
 /// <summary>
-/// 單號規則維護（REQ_F4118.28.1–4）。只處理目前公司的規則；沒有刪除端點，不再使用的規則以停用處理。
+/// 單號規則維護（REQ_F4118.26.1–4）。只處理目前公司的規則；沒有刪除端點，不再使用的規則以停用處理。
 /// 實際取號由各模組在進程內呼叫 <c>INumberGenerator</c>，不經 HTTP。
 /// </summary>
 [ApiController]

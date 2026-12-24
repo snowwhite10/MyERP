@@ -1168,7 +1168,7 @@ The feature branch was merged with `main` after WU-SD-004b1. SD-DEL-TRACK-010 is
 | Test Case ID | Category | Scenario | Level | Related REQ_F |
 |---|---|---|---|---|
 | SD-DEL-020 (movement part) | Traceability | Real INV zero-step posting of a two-line delivery stores each line's Out movement ID by line number; the refused delivery's lines stay null. Trace: BR-SD-025. | I | REQ_F4112.3.6 |
-| SD-DEL-MODEL-002 | Data | `inv_movement_id` nullable, positive CHECK, filtered unique `(company_id, inv_movement_id)`, no FK to INV. Trace: REQ_DS43.171. | U | REQ_F4112.3.4 |
+| SD-DEL-MODEL-002 | Data | `inv_movement_id` nullable, positive CHECK, filtered unique `(company_id, inv_movement_id)`, no FK to INV. Trace: REQ_DS43.87. | U | REQ_F4112.3.4 |
 | SD-DEL-HTTP-006 | Error/normal/duplicate/conflict | One-step SYS flow over the real API: approve with stock 2 < 3 → 422 `INV.STOCK.INSUFFICIENT`, delivery Pending v2, `postedAt` and `invMovementId` null, no movement; after a receipt the same round approves → Posted with `postedAt` and the stored movement ID; a repeated approve is 409/422 with no new movement; concurrent approve and withdraw of another Pending delivery → exactly one 200, the loser 409/422, and the delivery is either Posted with its movement or Draft v3 with none. Trace: BR-SD-024. | I | REQ_F4112.3.4, REQ_F4112.3.5, REQ_F4112.3.6 |
 
 Not applicable: files, partial results (single-document transactions), permissions (unchanged from SD-DEL-HTTP-001～005). Evidence: `SalesDeliveryCreateTransactionTests.RealInventoryPostsTheOutbound…` and `SalesDeliveryAuthorizedHttpTests.SysApprovalEndpointPostsThroughInventory…` both red with the movement assignment disabled (collection differs / null `invMovementId`) and green with it; the HTTP race passed in four consecutive runs; `SalesDeliveryPersistenceModelTests` 2/2.
@@ -1321,7 +1321,7 @@ Mutation check: without the `SavedAsync` labels SD-DEL-HTTP-010 failed (missing 
 | ID | Type | Scenario / expected | Level | Trace |
 |---|---|---|---|---|
 | SD-PRICE-HTTP-001 | Permission/docs | Anonymous 401 on list, detail and create; OpenAPI documents GET 400, POST 201/400/403/404/409/422, detail 404. | I | REQ_F4112.4.1 |
-| SD-PRICE-HTTP-002 | Normal | CREATE-only user saves a default rule (12.345678, ceiling 5.5), a customer rule and a USD rule; 201 + Location, version 1, active. SQL row matches, `created_by` is set. VIEW lists them by default sort (`-validFrom`, then ID), by `sort=id`, and with customer / defaultOnly / currency / asOf / item+asOf+active / active=false filters; page 2 of size 2 holds the last row, totalCount 3; detail returns the customer rule. | I | REQ_F4112.4.1, REQ_DS43.204 |
+| SD-PRICE-HTTP-002 | Normal | CREATE-only user saves a default rule (12.345678, ceiling 5.5), a customer rule and a USD rule; 201 + Location, version 1, active. SQL row matches, `created_by` is set. VIEW lists them by default sort (`-validFrom`, then ID), by `sort=id`, and with customer / defaultOnly / currency / asOf / item+asOf+active / active=false filters; page 2 of size 2 holds the last row, totalCount 3; detail returns the customer rule. | I | REQ_F4112.4.1, REQ_DS43.119 |
 | SD-PRICE-HTTP-002 | Permission | CREATE without VIEW gets 403 on the list; VIEW without CREATE gets 403 on create. Another company's viewer gets 404 `SAL.PRICE_RULE.NOT_FOUND` for a rule ID, as for an unknown ID; another company's item filter returns nothing. | I | ADR-157 |
 | SD-PRICE-HTTP-002 | Boundary/error | List 400: unknown sort, itemId 0, customerId −1, lowercase currency, customerId with defaultOnly, pageSize 201. | I | REQ_F4112.4.1 |
 | SD-PRICE-HTTP-003 | Duplicate/conflict | Inclusive dates: adjacent periods are allowed. Customer and default rules, other currencies and other items are separate keys. An overlap across two rules returns 409 `SAL.PRICING.RULE_OVERLAP` with `conflictingRuleIds` [first, second]; a customer key also conflicts. A rule that is inactive or soft-deleted no longer blocks the same dates. | I | BR-SD-026, BR-SD-028 |
@@ -1535,7 +1535,7 @@ Not applicable: partial / all-skipped / all-failed (no batch), files (no import)
 
 ## WU-SD-006b1 Credit override on order submit (2026-11-22, ADR-169)
 
-Requirements: REQ_F4112.6.1 v1.1; BR-SD-034, BR-SD-036; REQ_DS43.205. I = real SQL (`Database/SalesOrderSubmissionTransactionTests`, red on the pending-model check before the migration) and authorised HTTP (`SalesOrderCommandHttpTests`).
+Requirements: REQ_F4112.6.1 v1.1; BR-SD-034, BR-SD-036; REQ_DS43.120. I = real SQL (`Database/SalesOrderSubmissionTransactionTests`, red on the pending-model check before the migration) and authorised HTTP (`SalesOrderCommandHttpTests`).
 
 | ID | Kind | Scenario | Type | Trace |
 |---|---|---|---|---|
@@ -1638,7 +1638,7 @@ Results 2026-11-23: real API 3/3 (first run failed in the spec itself: a fresh i
 
 ## WU-SD-007a1 Invoice tables and FI source port (2026-11-23T09:12:38+08:00, ADR-176)
 
-Requirements: REQ_F4112.5.1 v1.1; BR-SD-037～042; REQ_DS43.206/207. I = real SQL (`Database/SalesInvoiceSchemaTests`, red on the pending-model check and missing types before the migration).
+Requirements: REQ_F4112.5.1 v1.1; BR-SD-037～042; REQ_DS43.121/207. I = real SQL (`Database/SalesInvoiceSchemaTests`, red on the pending-model check and missing types before the migration).
 
 | ID | Kind | Scenario | Type | Trace |
 |---|---|---|---|---|
@@ -1810,7 +1810,7 @@ Result: 3/3 real (first run: `LINENO` is a T-SQL reserved word — alias bracket
 
 ## WU-SD-008a1 Return tables and state triggers (2026-11-23T15:29:44+08:00, ADR-184)
 
-Requirements: REQ_F4112.7.1 v1.1; BR-SD-043～049; REQ_DS43.208/209/210. I = real SQL (`Database/SalesReturnSchemaTests`, written before the migration: red on missing types).
+Requirements: REQ_F4112.7.1 v1.1; BR-SD-043～049; REQ_DS43.123/209/210. I = real SQL (`Database/SalesReturnSchemaTests`, written before the migration: red on missing types).
 
 | ID | Kind | Scenario | Type | Trace |
 |---|---|---|---|---|
@@ -2053,5 +2053,5 @@ Result: 3/3 real (first run found the zero-step submit answers version 3, not 2 
 | ID | 類別 | 情境與斷言 | 層級 | 追溯 | 結果 |
 |---|---|---|---|---|---|
 | SD-KPI-APPROVAL-001 | 正常／狀態 | 零步驟及 SYS 最終核准在同一交易寫 `first_approved_at`；Pending／Rejected 保持 null。 | I | REQ_F4112.2.4, REQ_F4117.6.2 | PASS（SalesOrderSubmissionTransactionTests 11/11） |
-| SD-KPI-APPROVAL-002 | 重複／衝突 | 已有首次核准時間時，直接 SQL 清空或改寫由 trigger 拒絕；舊 `approved_at` 回填一次，不以單據業務日代替。 | I | REQ_F4117.6.2, REQ_DS43.172 | 清空／改寫拒絕 PASS；帶資料 migration 回填／Down-Up 因記憶體不足 SKIP，待 BI 收尾補驗 |
+| SD-KPI-APPROVAL-002 | 重複／衝突 | 已有首次核准時間時，直接 SQL 清空或改寫由 trigger 拒絕；舊 `approved_at` 回填一次，不以單據業務日代替。 | I | REQ_F4117.6.2, REQ_DS43.88 | 清空／改寫拒絕 PASS；帶資料 migration 回填／Down-Up 因記憶體不足 SKIP，待 BI 收尾補驗 |
 | SD-KPI-APPROVAL-003 | 邊界／部分結果／權限／關聯／錯誤／檔案 | 本切片只有內部核准持久欄位，沒有批次、檔案、獨立 API 或 UI；日期區間、公司與 SYS 範圍、空集合、歷史證據缺失及 400／403／409／422 在 003a2 SD owner KPI 讀取單元逐項驗證。 | I | REQ_F4117.6.2 | N/A（本切片） |

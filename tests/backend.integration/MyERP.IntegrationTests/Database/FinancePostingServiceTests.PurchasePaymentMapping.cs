@@ -71,7 +71,7 @@ public sealed partial class FinancePostingServiceTests
     [Fact]
     public async Task PaymentMapTableIsOneRowPerCompanyWithCheckedCodes()
     {
-        // FI-AP-PAY-MAP-001（REQ_DS43.241）：結構、唯一公司鍵、空白／超長科目、兩科目相同、非正公司或版本。
+        // FI-AP-PAY-MAP-001（REQ_DS43.156）：結構、唯一公司鍵、空白／超長科目、兩科目相同、非正公司或版本。
         var token = TestContext.Current.CancellationToken;
         await using var db = database.CreateRawContext();
         Assert.Equal(1, await db.Database.SqlQueryRaw<int>(

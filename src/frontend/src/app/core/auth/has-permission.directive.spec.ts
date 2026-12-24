@@ -1,4 +1,4 @@
-// REQ_F4118.25.7：無權限的按鈕不顯示；權限改變（例如切換公司）時畫面同步。
+// REQ_F4118.23.7：無權限的按鈕不顯示；權限改變（例如切換公司）時畫面同步。
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { Component, signal } from '@angular/core';

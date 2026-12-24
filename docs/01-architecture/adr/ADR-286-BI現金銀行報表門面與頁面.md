@@ -1,4 +1,4 @@
-# ADR-286：BI 現金銀行報表門面與頁面（介面 7.17）
+# ADR-286：BI 現金銀行報表門面與頁面（介面 7.12）
 
 日期：2026-12-19T15:27:16+08:00
 狀態：Accepted
@@ -6,7 +6,7 @@
 
 ## 背景
 
-WU-FI-010b（BI 現金銀行報表，REQ_F4117.5.1、介面 4.4.1.7.17）預估超過一輪，依 MASTER_PROMPT 第 1 節先在 backlog 拆為 010b1（BI HTTP＋三語亮暗頁面）與 010b2（匯出＋Playwright QA）。FI 已在 ADR-285 交付 `IFinanceCashBookSource.ReadPageAsync`：第一頁凍結一個 SQL Snapshot 截點 10 分鐘，續頁只能用順向 `nextToken`，每頁重查 `CM.CASH_BOOK.VIEW`、MD 帳戶可見性與本位幣。
+WU-FI-010b（BI 現金銀行報表，REQ_F4117.5.1、介面 4.4.1.7.12）預估超過一輪，依 MASTER_PROMPT 第 1 節先在 backlog 拆為 010b1（BI HTTP＋三語亮暗頁面）與 010b2（匯出＋Playwright QA）。FI 已在 ADR-285 交付 `IFinanceCashBookSource.ReadPageAsync`：第一頁凍結一個 SQL Snapshot 截點 10 分鐘，續頁只能用順向 `nextToken`，每頁重查 `CM.CASH_BOOK.VIEW`、MD 帳戶可見性與本位幣。
 
 ## 決定
 

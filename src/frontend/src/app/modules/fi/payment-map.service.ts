@@ -78,7 +78,7 @@ export function paymentMapAccountErrors(error: unknown): Partial<Record<PaymentM
   return result;
 }
 
-/** FI purchase payment account map (REQ_F4116.3.8, interface 6.34); the server scopes the map to the current company. */
+/** FI purchase payment account map (REQ_F4116.3.8, interface 6.29); the server scopes the map to the current company. */
 @Injectable({ providedIn: 'root' })
 export class PaymentMapService {
   private readonly http = inject(HttpClient);

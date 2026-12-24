@@ -95,7 +95,7 @@ public sealed class SystemSeedTests(TestDatabase database) : IAsyncLifetime
         Assert.Contains("SYS.NOTIFICATION.READ", finance);
         Assert.DoesNotContain("SYS.USER.CREATE", finance);
 
-        // 本人的審批待辦與站內通知：每個業務角色都需要（REQ_F4118.33.2–3）
+        // 本人的審批待辦與站內通知：每個業務角色都需要（REQ_F4118.30.2–3）
         var sales = await GrantsAsync(db, "SALES");
         var expectedSales = catalog.All.Where(p => p.Module is "SD" or "CRM" ||
             p.Module == "INV" && p.Code.EndsWith(".VIEW", StringComparison.Ordinal))

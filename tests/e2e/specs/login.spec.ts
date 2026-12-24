@@ -1,7 +1,7 @@
 import { AUTH_STORAGE_KEY, expect, test } from '../support/fixtures';
 import { LOGIN_LIMIT_PER_MINUTE, MASTER_CODE, mockAuthApi, VALID_USER } from '../support/mock-auth-api';
 
-// REQ_F4118.24.1–4：登入、錯誤訊息、returnUrl、登出（API 以 page.route 模擬，ADR-013）
+// REQ_F4118.22.1–4：登入、錯誤訊息、returnUrl、登出（API 以 page.route 模擬，ADR-013）
 test.describe('登入與登出', () => {
   test.use({ signedIn: false });
 

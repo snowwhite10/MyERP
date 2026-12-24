@@ -22,7 +22,7 @@ public sealed record ParameterValueUpdate(string Key, string? Value, int Version
 /// <summary>一次保存多個參數（同一交易，全部成功或全部失敗）。</summary>
 public sealed record ParameterBatchUpdate(IReadOnlyList<ParameterValueUpdate>? Items);
 
-/// <summary>系統參數維護（REQ_F4118.17.1–3）。只處理目前公司的值；呼叫端以權限代碼保護。</summary>
+/// <summary>系統參數維護（REQ_F4118.15.1–3）。只處理目前公司的值；呼叫端以權限代碼保護。</summary>
 public sealed class SystemParameterService(MyErpDbContext db, ParameterCatalog catalog)
 {
     public const int MaxBatchSize = 200;

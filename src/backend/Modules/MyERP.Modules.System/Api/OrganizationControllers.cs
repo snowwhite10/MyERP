@@ -10,10 +10,10 @@ using MyERP.Shared.Security;
 
 namespace MyERP.Modules.System.Api;
 
-/// <summary>公司或分店（REQ_F4118.20、REQ_F4118.21）。</summary>
+/// <summary>公司或分店（REQ_F4118.18、REQ_F4118.19）。</summary>
 public sealed record OrganizationResponse(long Id, string Code, string Name, bool IsActive, int Version);
 
-/// <summary>部門（REQ_F4118.22）。</summary>
+/// <summary>部門（REQ_F4118.20）。</summary>
 public sealed record DepartmentResponse(
     long Id, string Code, string Name, long? BranchId, long? ParentDepartmentId, bool IsActive, int Version);
 
@@ -27,7 +27,7 @@ public sealed record DepartmentCreateRequest(string Code, string Name, long? Bra
 
 public sealed record DepartmentUpdateRequest(string Name, long? BranchId, long? ParentDepartmentId, bool IsActive, int Version);
 
-/// <summary>公司維護（REQ_F4118.20）。只列出及可修改目前用戶獲授權的公司。</summary>
+/// <summary>公司維護（REQ_F4118.18）。只列出及可修改目前用戶獲授權的公司。</summary>
 [ApiController]
 [Route("api/v1/sys/companies")]
 [Produces("application/json")]
@@ -100,7 +100,7 @@ internal static class PagedResultMapping
         new([.. page.Items.Select(map)], page.Page, page.PageSize, page.TotalCount);
 }
 
-/// <summary>分店維護（REQ_F4118.21），範圍為 <c>X-Company-Id</c> 指定的公司。</summary>
+/// <summary>分店維護（REQ_F4118.19），範圍為 <c>X-Company-Id</c> 指定的公司。</summary>
 [ApiController]
 [Route("api/v1/sys/branches")]
 [Produces("application/json")]
@@ -145,7 +145,7 @@ public sealed class BranchesController(OrganizationService organization) : Contr
     private static OrganizationResponse ToResponse(SystemBranch b) => new(b.Id, b.Code, b.Name, b.IsActive, b.Version);
 }
 
-/// <summary>部門維護（REQ_F4118.22），範圍為 <c>X-Company-Id</c> 指定的公司。</summary>
+/// <summary>部門維護（REQ_F4118.20），範圍為 <c>X-Company-Id</c> 指定的公司。</summary>
 [ApiController]
 [Route("api/v1/sys/departments")]
 [Produces("application/json")]

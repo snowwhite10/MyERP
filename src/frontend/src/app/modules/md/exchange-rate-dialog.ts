@@ -22,7 +22,7 @@ function periodValidator(group: AbstractControl): ValidationErrors | null {
 }
 
 /**
- * 外幣匯率對話框（介面 8.82，ADR-037）：1 外幣 = 匯率 本位幣。查看需 `MD.CURRENCY.VIEW`，
+ * 外幣匯率對話框（介面 8.77，ADR-037）：1 外幣 = 匯率 本位幣。查看需 `MD.CURRENCY.VIEW`，
  * 新增／修改／刪除需 `MD.CURRENCY.EDIT`。停用幣別只隱藏新增表單，既有匯率仍可修改或刪除。
  */
 @Component({

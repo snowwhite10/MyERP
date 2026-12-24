@@ -1,4 +1,4 @@
-// 介面 8.57（REQ_F4118.19.1–2）：Logo 與印章頁、API 服務、用戶端檔案檢查、預覽、上傳／替換／刪除與錯誤處理（ADR-028）。
+// 介面 8.52（REQ_F4118.17.1–2）：Logo 與印章頁、API 服務、用戶端檔案檢查、預覽、上傳／替換／刪除與錯誤處理（ADR-028）。
 import { HttpErrorResponse, provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting, TestRequest } from '@angular/common/http/testing';
 import { ANIMATION_MODULE_TYPE } from '@angular/core';

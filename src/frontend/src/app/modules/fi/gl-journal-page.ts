@@ -34,7 +34,7 @@ function positiveId(value: string | null | undefined): number | null {
 type Filters = Omit<GlJournalQuery, 'page' | 'pageSize' | 'sort'>;
 
 /**
- * Posted journal view (interface 6.22, WU-FI-004c3): read-only list with period, business date, saved source and
+ * Posted journal view (interface 6.17, WU-FI-004c3): read-only list with period, business date, saved source and
  * account filters, and a detail dialog with the saved source and ordered account/amount snapshots. Amounts are the
  * server's exact decimal text with digit grouping; nothing on this page can change a journal (BR-FI-024).
  */

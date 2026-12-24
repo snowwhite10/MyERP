@@ -6,7 +6,7 @@ using MyERP.Shared.Infrastructure.Persistence;
 namespace MyERP.Modules.Sales.Infrastructure;
 
 /// <summary>
-/// WU-SD-008a1 (ADR-184, REQ_DS43.208/209/210): return header, lines and billed invoice allocations. Same-company FKs
+/// WU-SD-008a1 (ADR-184, REQ_DS43.123/209/210): return header, lines and billed invoice allocations. Same-company FKs
 /// to the SD order, order line, delivery, delivery line, invoice and invoice line; INV/FI/SYS identities are scalar
 /// values. The migration adds triggers 51035 (header), 51036 (line) and 51037 (allocation).
 /// </summary>

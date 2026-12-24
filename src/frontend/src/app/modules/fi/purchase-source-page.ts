@@ -19,7 +19,7 @@ function parseId(text: string): number | null {
   return POSITIVE_ID.test(value) && Number.isSafeInteger(Number(value)) ? Number(value) : null;
 }
 
-/** Interface 6.33: read-only FI purchase payable source trace (WU-FI-003c2). Draft or unmatched PUR invoices never
+/** Interface 6.28: read-only FI purchase payable source trace (WU-FI-003c2). Draft or unmatched PUR invoices never
  * appear: only sources FI committed with their journal and payable. */
 @Component({
   selector: 'erp-purchase-source-page',

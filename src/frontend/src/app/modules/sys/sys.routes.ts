@@ -78,7 +78,7 @@ export const SYS_ROUTES: Routes = [
     loadComponent: () => import('./parameters/parameter-settings').then((m) => m.ParameterSettings),
   },
   {
-    // 列印設定（介面 8.56，ADR-027）：同一參數頁元件，只顯示 print 分組
+    // 列印設定（介面 8.51，ADR-027）：同一參數頁元件，只顯示 print 分組
     path: 'print-settings',
     title: 'MyERP',
     data: { view: 'print' },
@@ -87,7 +87,7 @@ export const SYS_ROUTES: Routes = [
     loadComponent: () => import('./parameters/parameter-settings').then((m) => m.ParameterSettings),
   },
   {
-    // Logo 與印章（介面 8.57，ADR-028）：權限沿用系統參數
+    // Logo 與印章（介面 8.52，ADR-028）：權限沿用系統參數
     path: 'logo-stamp',
     title: 'MyERP',
     canActivate: [permissionGuard('SYS.PARAMETER.VIEW')],

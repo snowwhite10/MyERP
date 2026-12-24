@@ -11,7 +11,7 @@ public enum StatementPartner
 
 /// <summary>
 /// BI statement CSV text in zh-Hant / zh-Hans / en (MASTER_PROMPT 9.1, ADR-262, BR-BI-036). Column titles, row types
-/// and movement kinds use the 介面 4.4.1.7.20–21 wording (layout.statement.*); dates stay ISO and amounts invariant
+/// and movement kinds use the 介面 4.4.1.7.15–16 wording (layout.statement.*); dates stay ISO and amounts invariant
 /// so the file reads the same in every locale. Unknown FI movement kinds are written as their formula-safe code.
 /// </summary>
 public static class StatementCsv

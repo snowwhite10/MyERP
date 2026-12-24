@@ -7,7 +7,7 @@ using MyERP.Shared.Infrastructure.Security;
 namespace MyERP.Modules.System.Api;
 
 /// <summary>
-/// 系統參數（REQ_F4118.17.1–2）。參數由各模組宣告，值按公司保存；
+/// 系統參數（REQ_F4118.15.1–2）。參數由各模組宣告，值按公司保存；
 /// 沒有新增或刪除端點，未修改過的參數使用預設值。各模組在進程內經 <c>ISystemParameters</c> 讀取。
 /// </summary>
 [ApiController]

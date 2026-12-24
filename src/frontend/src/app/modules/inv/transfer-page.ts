@@ -18,7 +18,7 @@ import { StorageLocation, Warehouse, WarehouseService } from '../md/warehouse.se
 import { TransferDetail, TransferService, TransferStatus, TransferSummary } from './transfer.service';
 import { trackingLabel } from './tracking';
 
-/** 介面 5.16：調撥列表、篩選、詳情、送審／刪除、列印與供 Excel 開啟的安全 UTF-8 CSV（ADR-056、ADR-061）。 */
+/** 介面 5.15：調撥列表、篩選、詳情、送審／刪除、列印與供 Excel 開啟的安全 UTF-8 CSV（ADR-056、ADR-061）。 */
 @Component({
   selector: 'erp-transfer-page',
   imports: [FormsModule, RouterLink, TranslatePipe, ApiErrorDisplay, NzButtonModule, NzTableModule, NzTagModule, HasPermissionDirective],

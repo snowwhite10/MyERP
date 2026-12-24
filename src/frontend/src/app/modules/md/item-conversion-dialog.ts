@@ -15,7 +15,7 @@ import { Item, ItemService, ItemUomConversion } from './item.service';
 import { FACTOR_PATTERN, QUANTITY_PATTERN, Uom } from './uom.service';
 
 /**
- * 物料專屬換算對話框（介面 8.77，ADR-035）：1 個換算單位 = 係數 個基本單位，覆寫同一單位的公司換算。
+ * 物料專屬換算對話框（介面 8.72，ADR-035）：1 個換算單位 = 係數 個基本單位，覆寫同一單位的公司換算。
  * 查看與試算需 `MD.ITEM.VIEW`，新增／修改／刪除需 `MD.ITEM.EDIT`；數量運算一律交由後端。
  */
 @Component({

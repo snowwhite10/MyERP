@@ -10,7 +10,7 @@ public enum CompanyImageType
 }
 
 /// <summary>
-/// 公司的 Logo／印章圖片（sys_company_image，REQ_DS43.103）。每間公司每種最多一張，
+/// 公司的 Logo／印章圖片（sys_company_image，REQ_DS43.19）。每間公司每種最多一張，
 /// 內容存在資料庫（ADR-028）；類型與尺寸由上傳時解析檔案內容取得，不信任副檔名或宣告的 Content-Type。
 /// </summary>
 public sealed class CompanyImageRecord : BusinessEntity

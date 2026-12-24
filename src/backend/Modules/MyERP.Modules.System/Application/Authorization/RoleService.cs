@@ -25,7 +25,7 @@ public sealed record UserCompanyAssignment(long? BranchId, long? DepartmentId, b
 public sealed record UserCompanyAssignmentDetail(
     long CompanyId, string CompanyCode, string CompanyName, long? BranchId, long? DepartmentId, bool IsDefault, bool IsActive, IReadOnlyList<long> RoleIds);
 
-/// <summary>角色與用戶公司授權的應用服務（REQ_F4118.25）。呼叫端以 <see cref="RequirePermissionAttribute"/> 檢查權限。</summary>
+/// <summary>角色與用戶公司授權的應用服務（REQ_F4118.23）。呼叫端以 <see cref="RequirePermissionAttribute"/> 檢查權限。</summary>
 public sealed class RoleService(
     MyErpDbContext db,
     PermissionCatalog catalog,

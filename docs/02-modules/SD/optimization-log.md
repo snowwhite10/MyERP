@@ -66,7 +66,7 @@ Full regression risk: two-thread run timed out in unrelated PUR and INV tests, b
 
 ## WU-SD-003c4 consistency diagnosis — 2026-11-19T16:58:45+08:00
 
-- Feedback loop: the SQL-backed isolated DocGen command generated a report with 13 Error/614 Warning. The report names one duplicate `REQ_DS43.189` in FI/PUR, eleven undefined shorthand FI interface references, and one saved `sal_delivery_line_tracking` table absent from main's SD data-structure source. The source rows confirm the duplicate and shorthand; `git diff --name-only` confirms this Edit slice changed none of those files. The tracking table belongs to the blocked unmerged SD branch. These are source consistency defects, not a new Edit parser regression.
+- Feedback loop: the SQL-backed isolated DocGen command generated a report with 13 Error/614 Warning. The report names one duplicate `REQ_DS43.105` in FI/PUR, eleven undefined shorthand FI interface references, and one saved `sal_delivery_line_tracking` table absent from main's SD data-structure source. The source rows confirm the duplicate and shorthand; `git diff --name-only` confirms this Edit slice changed none of those files. The tracking table belongs to the blocked unmerged SD branch. These are source consistency defects, not a new Edit parser regression.
 - No out-of-scope FI/PUR/feature-branch source was changed in this work unit. WU-P0-043 records the independent repair and requires a fresh SQL-backed consistency run. The generated output remains isolated under ignored `.tools/`.
 - Full simulated E2E stopped around 407 passing tests when two workers left about 0.75 GiB free. Tracked FI/INV/MD/PUR screenshots regenerated during the partial run were restored; only the new Edit screenshots remain for commit.
 
@@ -656,7 +656,7 @@ The `sal_order` and `sal_order_line` tables now exist after the WU-SD-003a schem
 
 | Finding | Cause | Change | Effect |
 |---|---|---|---|
-| The interrupted delivery model and migration were present but had no verified SQL deployment or source document IDs. | The previous turn stopped after generating the migration. | Restored the unrelated protected Runner file, applied the migration, inspected the actual tables, constraints, indexes and quantity precision, then allocated REQ_DS43.170–171. | Schema changes are reviewable and traceable; draft CRUD, transaction locks and posting are still open. |
+| The interrupted delivery model and migration were present but had no verified SQL deployment or source document IDs. | The previous turn stopped after generating the migration. | Restored the unrelated protected Runner file, applied the migration, inspected the actual tables, constraints, indexes and quantity precision, then allocated REQ_DS43.86–87. | Schema changes are reviewable and traceable; draft CRUD, transaction locks and posting are still open. |
 
 The parent FK includes company ID; source order, MD, SYS and INV IDs have no cross-module FK. The current schema does not yet store tracking or posted INV movement identities, so those design requirements remain for the next implementation step. No claim of outbound command completion is made.
 
@@ -1153,7 +1153,7 @@ WU-SD-003c2 timeout review (2026-11-18T15:52:18+08:00): A stalled list GET had n
 | Finding | Cause | Change | Effect |
 |---|---|---|---|
 | After WU-SD-004b1, the branch's private lock, snapshot and line-loading methods in `SalesDeliverySubmissionService` duplicated the new shared `SalesDeliveryPosting`, and the branch would have posted without lots or serials. | The branch was written before ADR-144 moved posting into a shared class. | Kept main's shared class only. Moved the tracking load into `SalesDeliveryPosting.LoadLinesAsync` (index seek on this delivery's lines only). `PostAsync` maps the selections to `InventoryTrackingLine`. | One loading path serves zero-step submission and SYS final approval. INV now checks lot and serial availability at posting. There is no duplicate SQL. |
-| The branch ADR-140 collided with main's ADR-140 (order status JSON). | Numbers were allocated on separate lines of work. | Renumbered the branch ADR to ADR-145 in code comments, docs and the test plan. Kept REQ_DS43.203. | Every ADR has one meaning. |
+| The branch ADR-140 collided with main's ADR-140 (order status JSON). | Numbers were allocated on separate lines of work. | Renumbered the branch ADR to ADR-145 in code comments, docs and the test plan. Kept REQ_DS43.118. | Every ADR has one meaning. |
 
 ## 2026-11-21 — WU-SD-004b2 movement-ID storage review
 

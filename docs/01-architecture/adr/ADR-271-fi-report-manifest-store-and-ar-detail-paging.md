@@ -13,7 +13,7 @@ could be served.
 
 ## Decision
 
-1. **Table `ar_report_manifest`** (REQ_DS43.244, migration `Finance_ReportManifest`). One table serves all three FI
+1. **Table `ar_report_manifest`** (REQ_DS43.159, migration `Finance_ReportManifest`). One table serves all three FI
    detail reports through `report_kind` (ArDetail／ApDetail／OtherIncomeExpense). The `ar_` prefix follows the
    `ar_statement_manifest` precedent (ADR-260), which already holds supplier captures; no new prefix is introduced.
    It stores the ADR-093 binding columns, cutoff, content digest, member count, expiry, `manifest_json` (ordered member

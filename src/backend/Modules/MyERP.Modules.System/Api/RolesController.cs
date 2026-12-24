@@ -16,7 +16,7 @@ public sealed record PermissionGrant(string Code, DataScope DataScope);
 public sealed record CurrentAuthorizationResponse(
     IReadOnlyList<AuthorizedCompany> Companies, long? CompanyId, bool IsFullAccess, IReadOnlyList<PermissionGrant> Permissions);
 
-/// <summary>角色與權限維護（REQ_F4118.25.1–5）。</summary>
+/// <summary>角色與權限維護（REQ_F4118.23.1–5）。</summary>
 [ApiController]
 [Route("api/v1/sys/roles")]
 [Produces("application/json")]
@@ -95,7 +95,7 @@ public sealed class PermissionsController(PermissionCatalog catalog) : Controlle
 }
 
 /// <summary>
-/// 用戶的公司授權與角色指派（REQ_F4118.25.6、REQ_F4118.25.8）。用戶須屬於目前公司，目標公司須為操作者獲授權的公司（ADR-017）。
+/// 用戶的公司授權與角色指派（REQ_F4118.23.6、REQ_F4118.23.8）。用戶須屬於目前公司，目標公司須為操作者獲授權的公司（ADR-017）。
 /// </summary>
 [ApiController]
 [Route("api/v1/sys/users/{userId:long}/companies")]

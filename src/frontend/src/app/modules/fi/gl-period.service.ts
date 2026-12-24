@@ -45,7 +45,7 @@ export interface GlPeriodDates { startDate: string; endDate: string; }
 /** Write response: `changed=false` means the request was valid but nothing was saved. */
 export interface GlPeriodWriteResult { period: GlPeriod; changed: boolean; }
 
-/** GL accounting period API (REQ_F4116.10.1, interfaces 6.20–6.21); the server scopes rows to the current company. */
+/** GL accounting period API (REQ_F4116.10.1, interfaces 6.15–6.16); the server scopes rows to the current company. */
 @Injectable({ providedIn: 'root' })
 export class GlPeriodService {
   private readonly http = inject(HttpClient);

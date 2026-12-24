@@ -104,7 +104,7 @@ public static class AuthErrorCodes
 }
 
 /// <summary>
-/// 登入、刷新與登出（REQ_F4118.24.x）。Access Token 為無狀態 JWT；Refresh Token 只以 SHA-256 雜湊作 Redis 鍵，
+/// 登入、刷新與登出（REQ_F4118.22.x）。Access Token 為無狀態 JWT；Refresh Token 只以 SHA-256 雜湊作 Redis 鍵，
 /// 使用一次即輪替。帳密錯誤、帳號不存在、停用或鎖定一律回同一錯誤，不洩漏帳號狀態。
 /// Redis 值為 <c>{userId}:{簽發時間 Ticks}</c>；早於用戶 <c>password_changed_at</c> 簽發的 Refresh Token 視為已撤銷（ADR-029）。
 /// </summary>
@@ -146,7 +146,7 @@ public sealed class AuthService(
     }
 
     /// <summary>
-    /// 已登入用戶修改本人密碼（REQ_F4111.1.2）：目前密碼錯誤計入登入失敗次數（5 次鎖定）；成功後撤銷之前簽發的全部 Refresh Token，
+    /// 已登入用戶修改本人密碼（REQ_F4111.1.1）：目前密碼錯誤計入登入失敗次數（5 次鎖定）；成功後撤銷之前簽發的全部 Refresh Token，
     /// 並撤銷請求帶來的 Refresh Token，回傳新的一組 Token 讓目前工作階段繼續使用（ADR-029）。
     /// </summary>
     public async Task<AuthTokens> ChangePasswordAsync(long userId, ChangePasswordRequest request, string? remoteIp, CancellationToken cancellationToken = default)
@@ -170,7 +170,7 @@ public sealed class AuthService(
     }
 
     /// <summary>
-    /// 未登入時以帳密 + Captcha 修改密碼（密碼到期無法登入時使用，REQ_F4111.1.2）：帳密錯誤與登入相同回 401 並計入失敗次數；
+    /// 未登入時以帳密 + Captcha 修改密碼（密碼到期無法登入時使用，REQ_F4111.1.1）：帳密錯誤與登入相同回 401 並計入失敗次數；
     /// 成功即視為登入，經 IP 白名單檢查後發 Token。
     /// </summary>
     public async Task<AuthTokens> ChangeExpiredPasswordAsync(ChangeExpiredPasswordRequest request, string? remoteIp, CancellationToken cancellationToken = default)
@@ -223,7 +223,7 @@ public sealed class AuthService(
         var user = await db.Set<SystemUser>().AsNoTracking().SingleOrDefaultAsync(x => x.NormalizedUsername == normalized, cancellationToken);
         if (verification == CaptchaVerification.MasterCode)
         {
-            // 萬用碼登入一律寫稽核（帳號、IP、時間；REQ_F4118.24.4），不論之後帳密是否正確
+            // 萬用碼登入一律寫稽核（帳號、IP、時間；REQ_F4118.22.4），不論之後帳密是否正確
             audit.AddSecurityEvent(new SecurityAuditEvent(AuditActions.MasterCodeLogin, user?.Id, username));
         }
 

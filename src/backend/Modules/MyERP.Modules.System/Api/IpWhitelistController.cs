@@ -10,7 +10,7 @@ using MyERP.Shared.Security;
 namespace MyERP.Modules.System.Api;
 
 /// <summary>
-/// 全系統 IP 白名單（REQ_F4118.32.1–5）。關閉總開關只能修改伺服器設定。
+/// 全系統 IP 白名單（REQ_F4118.29.1–5）。關閉總開關只能修改伺服器設定。
 /// 新增或修改規則時，操作者在規則影響的每間公司都必須全權（ADR-033）：系統層級影響全部公司，
 /// 角色層級影響角色已指派的公司，用戶層級影響用戶所屬的公司；否則 403 <c>SYS.AUTHORITY.FULL_ACCESS_REQUIRED</c>。
 /// </summary>

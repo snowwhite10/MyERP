@@ -1,4 +1,4 @@
-// REQ_F4118.24.1：未登入不可進入主框架；登入後的 returnUrl 只接受站內路徑。
+// REQ_F4118.22.1：未登入不可進入主框架；登入後的 returnUrl 只接受站內路徑。
 import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { Component } from '@angular/core';

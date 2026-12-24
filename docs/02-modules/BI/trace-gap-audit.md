@@ -5,7 +5,7 @@
 ## 原因
 
 1. **測試**：BI test-plan 沒有一個表用 DocGen 標準表頭（`Test Case ID`＋`Related REQ_F`）。各表用 `ID`＋`Requirement`／`需求`，或根本沒有需求欄（需求只寫在節標題），所以 DocGen 不計入。
-2. **資料表（4.1～4.3）**：INV 的 `inv_report_manifest`（REQ_DS43.228）已列 4.1～4.3，但該表的表頭是 `Related Function`，DocGen 不認。
+2. **資料表（4.1～4.3）**：INV 的 `inv_report_manifest`（REQ_DS43.143）已列 4.1～4.3，但該表的表頭是 `Related Function`，DocGen 不認。
 3. **資料表（1.5、2.5、5.2～5.7）**：BI 沒有自己的資料表，報表固定來源由負責模組保存。追蹤報表 CSV（ADR-281）、FI 明細報表（ADR-271／274）、對帳單（ADR-261）用的 manifest 表都沒有列對應的 BI 需求。
 
 ## 測試追溯：改為標準表頭的 31 個已執行表
@@ -42,10 +42,10 @@
 | 需求 | 修改 | 程式碼證據 |
 |---|---|---|
 | 4.1～4.3 | INV `data-structure.md` BI 庫存報表節的表頭 `Related Function` 改為 `Related REQ_F`（內容不變） | WU-BI-002b1 `inv_report_manifest` 保存庫存報表固定來源。 |
-| 1.5 | PUR REQ_DS43.226 `pur_report_manifest` 加 1.5 | `ReportingPurchaseReportsController.PurchaseOrderTrackingExport` 以 sourceSetToken 經 `ReadOrderTrackingAsync` 逐頁讀 PUR 已保存的追蹤集（`PurchaseTrackingManifestStore`）。 |
-| 2.5 | SD REQ_DS43.227 `sal_report_manifest` 加 2.5 | `ReportingSalesReportsController` 的 `sales-order-tracking/export` 同樣逐頁讀 SD 已保存的追蹤集。 |
-| 5.2、5.3、5.6、5.7 | FI REQ_DS43.244 `ar_report_manifest` 加四條 | `FiApDetailReportService`、AR 明細與 `FiOtherIncomeExpenseReportService` 以 `FiReportKind.ArDetail/ApDetail/OtherIncomeExpense` 在同一表保存 manifest，供續頁與固定匯出使用。 |
-| 5.4、5.5 | FI REQ_DS43.233 `ar_statement_manifest` 加兩條 | `FiCustomerStatementOwner`／`FiSupplierStatementOwner` 保存對帳單 manifest，BI 對帳單路由與 CSV 都讀它（ADR-261）。 |
+| 1.5 | PUR REQ_DS43.141 `pur_report_manifest` 加 1.5 | `ReportingPurchaseReportsController.PurchaseOrderTrackingExport` 以 sourceSetToken 經 `ReadOrderTrackingAsync` 逐頁讀 PUR 已保存的追蹤集（`PurchaseTrackingManifestStore`）。 |
+| 2.5 | SD REQ_DS43.142 `sal_report_manifest` 加 2.5 | `ReportingSalesReportsController` 的 `sales-order-tracking/export` 同樣逐頁讀 SD 已保存的追蹤集。 |
+| 5.2、5.3、5.6、5.7 | FI REQ_DS43.159 `ar_report_manifest` 加四條 | `FiApDetailReportService`、AR 明細與 `FiOtherIncomeExpenseReportService` 以 `FiReportKind.ArDetail/ApDetail/OtherIncomeExpense` 在同一表保存 manifest，供續頁與固定匯出使用。 |
+| 5.4、5.5 | FI REQ_DS43.148 `ar_statement_manifest` 加兩條 | `FiCustomerStatementOwner`／`FiSupplierStatementOwner` 保存對帳單 manifest，BI 對帳單路由與 CSV 都讀它（ADR-261）。 |
 
 ## 保留的 19 條
 
@@ -54,9 +54,9 @@
 | 3.1～3.5 | 資料表、介面、測試 | PP 模組未實作，生產報表沒有負責模組的來源。 |
 | 5.1 | 資料表、介面、測試 | 現金銀行報表已移第二期（backlog 7.5）。 |
 | 7.1～7.5 | 資料表、介面、測試 | 比較、鑽取、排程只有設計（WU-BI-004d），未交付。 |
-| 5.2、5.3、5.6、5.7 | 測試 | WU-BI-001c 已交付頁面（介面 7.18、7.19、7.22），但第一期 §14 暫停新增測試，沒有 BI 頁面測試；FI 負責模組的測試（FI-RPT-*、FI-RPT-AP-*）追溯到 REQ_F4116.19.x，表頭也不是標準格式，留給 FI 追溯單元處理。BI-FIN-* 是 TODO 設計情境。 |
+| 5.2、5.3、5.6、5.7 | 測試 | WU-BI-001c 已交付頁面（介面 7.13、7.14、7.17），但第一期 §14 暫停新增測試，沒有 BI 頁面測試；FI 負責模組的測試（FI-RPT-*、FI-RPT-AP-*）追溯到 REQ_F4116.19.x，表頭也不是標準格式，留給 FI 追溯單元處理。BI-FIN-* 是 TODO 設計情境。 |
 | 1.5、2.5 | 測試 | 追蹤 CSV 已交付，但 BI-TRACK-EXP-001～008 全部 TODO（計劃在 WU-BI-002c6d-T）。 |
-| 6.2、6.4 | 介面 | SD／INV 只交付了負責模組的固定來源；儀表板（介面 7.23）目前只有 FI 的兩張卡，核准訂單數和低庫存兩張卡未交付。 |
+| 6.2、6.4 | 介面 | SD／INV 只交付了負責模組的固定來源；儀表板（介面 7.18）目前只有 FI 的兩張卡，核准訂單數和低庫存兩張卡未交付。 |
 
 ## 結果
 

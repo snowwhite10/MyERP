@@ -4,25 +4,25 @@ WU-UI-ENTERSUBMIT（2026-12-19T04:08:46+08:00）：本模組有 `(ngSubmit)` 的
 
 ## User Portal（WU-SYS-011b）
 
-介面為 4.4.1.1.2 Homepage Interface 與 4.4.1.1.3 Change Password Interface，個人設定頁追加為 1.4。首頁 `/` 維持現有圖表元件，但所有指標都標示示範，並顯示登入帳號、目前公司、修改密碼及個人設定入口。修改密碼 `/change-password` 在主框架外；一般路徑須登入，到期路徑 `?expired=1&username=…` 容許匿名並顯示 Captcha。個人設定 `/personal-settings` 須登入，語言及主題即時儲存於本機瀏覽器。
+介面為 4.4.1.1.1 Homepage Interface 與 4.4.1.1.2 Change Password Interface，個人設定頁追加為 1.4。首頁 `/` 維持現有圖表元件，但所有指標都標示示範，並顯示登入帳號、目前公司、修改密碼及個人設定入口。修改密碼 `/change-password` 在主框架外；一般路徑須登入，到期路徑 `?expired=1&username=…` 容許匿名並顯示 Captcha。個人設定 `/personal-settings` 須登入，語言及主題即時儲存於本機瀏覽器。
 
 | Interface No. | Interface | Related REQ_F |
 |---|---|---|
-| 1.2 | Homepage Interface | REQ_F4111.1.4 |
-| 1.3 | Change Password Interface | REQ_F4111.1.2 |
-| 1.4 | Personal Settings Interface | REQ_F4111.1.5 |
+| 1.1 | Homepage Interface | REQ_F4111.1.2 |
+| 1.2 | Change Password Interface | REQ_F4111.1.1 |
+| 1.3 | Personal Settings Interface | REQ_F4111.1.3 |
 
 | Requirement ID | Item | Description | Purpose | Format | Valid Range | Related I/O | Author | Related REQ_F |
 |---|---|---|---|---|---|---|---|---|
-| REQ_IO_A1.2.1 | User and Company (Label) | Signed-in account and current company. | Enable the user to confirm the working context. | Text | Current session and company access | None | Developer | REQ_F4111.1.4 |
-| REQ_IO_A1.2.2 | Change Password (Link) | Entry to change the password. | Enable the user to open the own change-password form. | Link | `/change-password` | REQ_IO_A1.3.1 | Developer | REQ_F4111.1.4, REQ_F4111.1.2 |
-| REQ_IO_A1.2.3 | Personal Settings (Link) | Entry to personal settings. | Enable the user to open the preference page. | Link | `/personal-settings` | REQ_IO_A1.4.1 | Developer | REQ_F4111.1.4, REQ_F4111.1.5 |
-| REQ_IO_A1.3.1 | Current Password (Input) | Input box for the current password. | Enable the system to verify the user. | Password | Required, at most 128 characters | None | Developer | REQ_F4111.1.2 |
-| REQ_IO_A1.3.2 | New Password (Input) | Input boxes for the new password and its confirmation. | Enable the user to set a password that meets the password policy without typing errors. | Password | Required; both entries identical; different from the old password | None | Developer | REQ_F4111.1.2 |
-| REQ_IO_A1.3.3 | Expired Password Recovery (Form) | Input boxes for the account and captcha. | Enable a user with an expired password to change it without signing in. | Text + SVG Captcha | Account required; captcha of 4–6 digits | None | Developer | REQ_F4111.1.2 |
-| REQ_IO_A1.3.4 | Submit (Button) | Button to submit the password change. | Enable the user to obtain new tokens and replace the session. | Button | Cannot be submitted again while submitting | None | Developer | REQ_F4111.1.2 |
-| REQ_IO_A1.4.1 | Language (Dropdown) | Dropdown for the interface language. | Enable the user to save the language preference. | Option | Traditional Chinese, Simplified Chinese, English | None | Developer | REQ_F4111.1.5 |
-| REQ_IO_A1.4.2 | Theme (Dropdown) | Dropdown for the theme. | Enable the user to save the theme preference. | Option | Light, dark, follow system | None | Developer | REQ_F4111.1.5 |
+| REQ_IO_A1.1.1 | User and Company (Label) | Signed-in account and current company. | Enable the user to confirm the working context. | Text | Current session and company access | None | Developer | REQ_F4111.1.2 |
+| REQ_IO_A1.1.2 | Change Password (Link) | Entry to change the password. | Enable the user to open the own change-password form. | Link | `/change-password` | REQ_IO_A1.2.1 | Developer | REQ_F4111.1.2, REQ_F4111.1.1 |
+| REQ_IO_A1.1.3 | Personal Settings (Link) | Entry to personal settings. | Enable the user to open the preference page. | Link | `/personal-settings` | REQ_IO_A1.3.1 | Developer | REQ_F4111.1.2, REQ_F4111.1.3 |
+| REQ_IO_A1.2.1 | Current Password (Input) | Input box for the current password. | Enable the system to verify the user. | Password | Required, at most 128 characters | None | Developer | REQ_F4111.1.1 |
+| REQ_IO_A1.2.2 | New Password (Input) | Input boxes for the new password and its confirmation. | Enable the user to set a password that meets the password policy without typing errors. | Password | Required; both entries identical; different from the old password | None | Developer | REQ_F4111.1.1 |
+| REQ_IO_A1.2.3 | Expired Password Recovery (Form) | Input boxes for the account and captcha. | Enable a user with an expired password to change it without signing in. | Text + SVG Captcha | Account required; captcha of 4–6 digits | None | Developer | REQ_F4111.1.1 |
+| REQ_IO_A1.2.4 | Submit (Button) | Button to submit the password change. | Enable the user to obtain new tokens and replace the session. | Button | Cannot be submitted again while submitting | None | Developer | REQ_F4111.1.1 |
+| REQ_IO_A1.3.1 | Language (Dropdown) | Dropdown for the interface language. | Enable the user to save the language preference. | Option | Traditional Chinese, Simplified Chinese, English | None | Developer | REQ_F4111.1.3 |
+| REQ_IO_A1.3.2 | Theme (Dropdown) | Dropdown for the theme. | Enable the user to save the theme preference. | Option | Light, dark, follow system | None | Developer | REQ_F4111.1.3 |
 
 > 已完成：組織（WU-SYS-001）、登入（WU-SYS-003）、用戶（WU-SYS-002）、角色與用戶權限（WU-SYS-015）、稽核查詢（WU-SYS-007）、單號規則（WU-SYS-008）、審批流程（WU-SYS-009）、共用對話框與頁面範本（WU-SYS-014）、IP 白名單（WU-SYS-006）、系統參數（WU-SYS-010b）。三語、明暗主題沿用共用設定；按鈕依權限顯示（`*erpHasPermission`），後端仍為準。
 
@@ -45,60 +45,60 @@ WU-UI-ENTERSUBMIT（2026-12-19T04:08:46+08:00）：本模組有 `(ngSubmit)` 的
 
 | Interface No. | Interface | Related REQ_F |
 |---|---|---|
-| 8.58 | Company View Interface | REQ_F4118.20.1, REQ_F4118.20.2, REQ_F4118.20.3, REQ_F4118.20.4 |
-| 8.59 | Branch View Interface | REQ_F4118.21.1, REQ_F4118.21.2, REQ_F4118.21.3 |
-| 8.60 | Department View Interface | REQ_F4118.22.1, REQ_F4118.22.2, REQ_F4118.22.3 |
+| 8.53 | Company View Interface | REQ_F4118.18.1, REQ_F4118.18.2, REQ_F4118.18.3, REQ_F4118.18.4 |
+| 8.54 | Branch View Interface | REQ_F4118.19.1, REQ_F4118.19.2, REQ_F4118.19.3 |
+| 8.55 | Department View Interface | REQ_F4118.20.1, REQ_F4118.20.2, REQ_F4118.20.3 |
 
 | Requirement ID | Item | Description | Purpose | Format | Valid Range | Related I/O | Author | Related REQ_F |
 |---|---|---|---|---|---|---|---|---|
-| REQ_IO_A8.58.1 | Company Code (Input) | Input box for the company code. | Enable the user to identify the company uniquely. | VARCHAR(30) | 1–30 characters; ASCII letters, digits, `-`, `_` | None | Developer | REQ_F4118.20.2 |
-| REQ_IO_A8.58.2 | Company Name (Input) | Input box for the company name. | Enable the user to set the displayed company name. | NVARCHAR(200) | 1–200 characters | None | Developer | REQ_F4118.20.2 |
-| REQ_IO_A8.59.1 | Branch Code (Input) | Input box for the branch code. | Enable the user to identify the branch uniquely within the company. | VARCHAR(30) | 1–30 characters; ASCII letters, digits, `-`, `_` | None | Developer | REQ_F4118.21.2 |
-| REQ_IO_A8.60.1 | Department Code (Input) | Input box for the department code. | Enable the user to identify the department uniquely within the company. | VARCHAR(30) | 1–30 characters; ASCII letters, digits, `-`, `_` | None | Developer | REQ_F4118.22.2 |
-| REQ_IO_A8.60.2 | Parent Department (Dropdown) | Dropdown for the parent department. | Enable the user to build the department hierarchy. | bigint ID | Active departments of the same company | None | Developer | REQ_F4118.22.2 |
+| REQ_IO_A8.53.1 | Company Code (Input) | Input box for the company code. | Enable the user to identify the company uniquely. | VARCHAR(30) | 1–30 characters; ASCII letters, digits, `-`, `_` | None | Developer | REQ_F4118.18.2 |
+| REQ_IO_A8.53.2 | Company Name (Input) | Input box for the company name. | Enable the user to set the displayed company name. | NVARCHAR(200) | 1–200 characters | None | Developer | REQ_F4118.18.2 |
+| REQ_IO_A8.54.1 | Branch Code (Input) | Input box for the branch code. | Enable the user to identify the branch uniquely within the company. | VARCHAR(30) | 1–30 characters; ASCII letters, digits, `-`, `_` | None | Developer | REQ_F4118.19.2 |
+| REQ_IO_A8.55.1 | Department Code (Input) | Input box for the department code. | Enable the user to identify the department uniquely within the company. | VARCHAR(30) | 1–30 characters; ASCII letters, digits, `-`, `_` | None | Developer | REQ_F4118.20.2 |
+| REQ_IO_A8.55.2 | Parent Department (Dropdown) | Dropdown for the parent department. | Enable the user to build the department hierarchy. | bigint ID | Active departments of the same company | None | Developer | REQ_F4118.20.2 |
 
 ## Login Interface（WU-SYS-003）
 
 | Interface No. | Interface | Related REQ_F |
 |---|---|---|
-| 8.62 | Login Interface | REQ_F4118.24.1, REQ_F4118.24.5 |
+| 8.57 | Login Interface | REQ_F4118.22.1, REQ_F4118.22.5 |
 
 路由 `/login`（主框架外，`guestGuard` + `i18nScopeGuard('sys')`），元件 `src/frontend/src/app/pages/login/login.page.ts`；共用 Captcha 元件 `src/frontend/src/app/shared/captcha/captcha.ts`（`erp-captcha`，ControlValueAccessor，值 `{ captchaId, code }`）。卡片置中，使用設計 token，亮／暗主題一致；頁底可切換三種語言。頂列顯示帳號與登出按鈕（`layout-username`、`layout-logout`）。768–900 px 時文字操作改顯示具翻譯名稱與提示的圖示，保留公司、語言、主題及本人操作；頂列不得造成橫向捲動（WU-P0-HEADER-EN-768）。
 
 | Requirement ID | Item | Description | Purpose | Format | Valid Range | Related I/O | Author | Related REQ_F |
 |---|---|---|---|---|---|---|---|---|
-| REQ_IO_A8.62.1 | Username (Input) | Input box for the user account. | Enable the user to identify the sign-in account. | Text, `autocomplete=username` | Required, not blank, at most 100 characters; leading and trailing spaces removed before submission | None | Developer | REQ_F4118.24.1 |
-| REQ_IO_A8.62.2 | Password (Input) | Input box for the password. | Enable the system to authenticate the user. | Password, `autocomplete=current-password` | Required, at most 128 characters; cleared after a failed attempt | None | Developer | REQ_F4118.24.1 |
-| REQ_IO_A8.62.3 | Captcha Code (Input) | Input box for the captcha code. | Enable the system to prevent automated sign-in. | Digits, `inputmode=numeric` | 4–6 digits (non-digit characters removed automatically) | REQ_IO_A8.62.4 | Developer | REQ_F4118.24.1 |
-| REQ_IO_A8.62.4 | Captcha Image (Button) | Captcha image button. | Enable the user to view the challenge and click to load a new image. | SVG data URI | Refreshed automatically after each failed submission | None | Developer | REQ_F4118.24.1 |
-| REQ_IO_A8.62.5 | Sign In (Button) | Button to sign in. | Enable the user to submit the sign-in request. | Button | Shows a loading state while submitting; cannot be submitted twice | None | Developer | REQ_F4118.24.5 |
-| REQ_IO_A8.62.6 | Error Message (Alert) | Alert showing the sign-in error. | Enable the user to see `errors.<errorCode>`. | Text | INVALID_CREDENTIALS / CAPTCHA_INVALID / PASSWORD_EXPIRED / VALIDATION_FAILED / RATE_LIMITED / network / unknown | None | Developer | REQ_F4118.24.5, REQ_F4118.26.7 |
+| REQ_IO_A8.57.1 | Username (Input) | Input box for the user account. | Enable the user to identify the sign-in account. | Text, `autocomplete=username` | Required, not blank, at most 100 characters; leading and trailing spaces removed before submission | None | Developer | REQ_F4118.22.1 |
+| REQ_IO_A8.57.2 | Password (Input) | Input box for the password. | Enable the system to authenticate the user. | Password, `autocomplete=current-password` | Required, at most 128 characters; cleared after a failed attempt | None | Developer | REQ_F4118.22.1 |
+| REQ_IO_A8.57.3 | Captcha Code (Input) | Input box for the captcha code. | Enable the system to prevent automated sign-in. | Digits, `inputmode=numeric` | 4–6 digits (non-digit characters removed automatically) | REQ_IO_A8.57.4 | Developer | REQ_F4118.22.1 |
+| REQ_IO_A8.57.4 | Captcha Image (Button) | Captcha image button. | Enable the user to view the challenge and click to load a new image. | SVG data URI | Refreshed automatically after each failed submission | None | Developer | REQ_F4118.22.1 |
+| REQ_IO_A8.57.5 | Sign In (Button) | Button to sign in. | Enable the user to submit the sign-in request. | Button | Shows a loading state while submitting; cannot be submitted twice | None | Developer | REQ_F4118.22.5 |
+| REQ_IO_A8.57.6 | Error Message (Alert) | Alert showing the sign-in error. | Enable the user to see `errors.<errorCode>`. | Text | INVALID_CREDENTIALS / CAPTCHA_INVALID / PASSWORD_EXPIRED / VALIDATION_FAILED / RATE_LIMITED / network / unknown | None | Developer | REQ_F4118.22.5, REQ_F4118.24.7 |
 
 ## User Interfaces（WU-SYS-002）
 
 | Interface No. | Interface | Related REQ_F |
 |---|---|---|
-| 8.61 | User Identity Create Interface | REQ_F4118.23.1, REQ_F4118.23.2, REQ_F4118.23.6 |
-| 8.63 | User Maintenance Interface | REQ_F4118.23.5, REQ_F4118.23.7, REQ_F4118.23.8 |
+| 8.56 | User Identity Create Interface | REQ_F4118.21.1, REQ_F4118.21.2, REQ_F4118.21.6 |
+| 8.58 | User Maintenance Interface | REQ_F4118.21.5, REQ_F4118.21.7, REQ_F4118.21.8 |
 
 路由 `/sys/users`（`permissionGuard('SYS.USER.VIEW')`，選單 `layout-menu-sys-users`），元件 `src/frontend/src/app/modules/sys/users/user-list.ts`（`UserList`）、`user.service.ts`（API 與錯誤代碼對應）。頁面配置：標題＋「新增」（`SYS.USER.CREATE`）；關鍵字搜尋帳號；nz-table 伺服器端分頁（每頁 20，可調）、帳號排序；欄位為帳號、狀態（啟用／停用標籤，另有「已鎖定」「密碼已過期」標籤）、密碼修改時間（顯示伺服器 UTC+8 時間 `yyyy-MM-dd HH:mm`）、操作。操作按鈕：停用／啟用與解鎖（`SYS.USER.EDIT`，解鎖只在已鎖定的列出現）、重設密碼（`SYS.USER.RESET_PASSWORD`）；同一時間只處理一個列操作。成功時頁面上方顯示三語提示並重新查詢；失敗（不可停用自己、版本衝突、找不到、權限、網絡）顯示可關閉的錯誤提示。新增（8.61）與重設密碼共用對話框：新增有帳號欄位，重設時標題顯示帳號、無帳號欄位；密碼與確認密碼須相同；API 失敗後清空兩個密碼欄位；Enter 可送出。切換公司後重新查詢（只列目前公司的用戶，ADR-016）。前端不顯示、也不會收到雜湊、失敗次數或鎖定期限。
 
 | Requirement ID | Item | Description | Purpose | Format | Valid Range | Related I/O | Author | Related REQ_F |
 |---|---|---|---|---|---|---|---|---|
-| REQ_IO_A8.61.1 | Username (Input) | Input box for the user account. | Enable the user to create the sign-in identity. | ASCII text | 3–100 characters after trimming; letters / digits / dot / underscore / hyphen; unique, case-insensitive | None | Developer | REQ_F4118.23.1 |
-| REQ_IO_A8.61.2 | Password (Input) | Input box for the initial password. | Enable the system to validate the password against the current policy; cleared after submission. | Password, `autocomplete=new-password` | Required, at most 128 characters; otherwise per policy (default 12 or more characters with upper case, lower case, digits and symbols); the policy is shown when not met | REQ_IO_A8.61.3 | Developer | REQ_F4118.23.2 |
-| REQ_IO_A8.61.3 | Confirm Password (Input) | Input box to confirm the password. | Enable the system to prevent typing errors. | Password | Must match the password | REQ_IO_A8.61.2 | Developer | REQ_F4118.23.2 |
-| REQ_IO_A8.63.1 | Keyword (Input) | Input box to search accounts. | Enable the user to filter the list. | Text | Trimmed; case-insensitive | None | Developer | REQ_F4118.23.5 |
-| REQ_IO_A8.63.2 | Status (Tag) | Tags showing the account status. | Enable the user to see active, locked and password-expired states. | Tag | Active / Inactive; Locked; Password expired | None | Developer | REQ_F4118.23.3, REQ_F4118.23.4, REQ_F4118.23.5 |
-| REQ_IO_A8.63.3 | Activate / Deactivate (Button) | Button to activate or deactivate the account. | Enable the user to switch the account status. | Button | Sends the `version` read earlier; the user cannot deactivate the own account | None | Developer | REQ_F4118.23.7 |
-| REQ_IO_A8.63.4 | Unlock (Button) | Button to unlock the account. | Enable the user to clear the lockout. | Button | Shown only when the account is locked | None | Developer | REQ_F4118.23.8 |
-| REQ_IO_A8.63.5 | Reset Password (Button) | Button to reset the password. | Enable the user to open the reset password dialog. | Button | New password validated per policy; on success the lockout is cleared and the expiry period restarts | REQ_IO_A8.61.2 | Developer | REQ_F4118.23.8 |
+| REQ_IO_A8.56.1 | Username (Input) | Input box for the user account. | Enable the user to create the sign-in identity. | ASCII text | 3–100 characters after trimming; letters / digits / dot / underscore / hyphen; unique, case-insensitive | None | Developer | REQ_F4118.21.1 |
+| REQ_IO_A8.56.2 | Password (Input) | Input box for the initial password. | Enable the system to validate the password against the current policy; cleared after submission. | Password, `autocomplete=new-password` | Required, at most 128 characters; otherwise per policy (default 12 or more characters with upper case, lower case, digits and symbols); the policy is shown when not met | REQ_IO_A8.56.3 | Developer | REQ_F4118.21.2 |
+| REQ_IO_A8.56.3 | Confirm Password (Input) | Input box to confirm the password. | Enable the system to prevent typing errors. | Password | Must match the password | REQ_IO_A8.56.2 | Developer | REQ_F4118.21.2 |
+| REQ_IO_A8.58.1 | Keyword (Input) | Input box to search accounts. | Enable the user to filter the list. | Text | Trimmed; case-insensitive | None | Developer | REQ_F4118.21.5 |
+| REQ_IO_A8.58.2 | Status (Tag) | Tags showing the account status. | Enable the user to see active, locked and password-expired states. | Tag | Active / Inactive; Locked; Password expired | None | Developer | REQ_F4118.21.3, REQ_F4118.21.4, REQ_F4118.21.5 |
+| REQ_IO_A8.58.3 | Activate / Deactivate (Button) | Button to activate or deactivate the account. | Enable the user to switch the account status. | Button | Sends the `version` read earlier; the user cannot deactivate the own account | None | Developer | REQ_F4118.21.7 |
+| REQ_IO_A8.58.4 | Unlock (Button) | Button to unlock the account. | Enable the user to clear the lockout. | Button | Shown only when the account is locked | None | Developer | REQ_F4118.21.8 |
+| REQ_IO_A8.58.5 | Reset Password (Button) | Button to reset the password. | Enable the user to open the reset password dialog. | Button | New password validated per policy; on success the lockout is cleared and the expiry period restarts | REQ_IO_A8.56.2 | Developer | REQ_F4118.21.8 |
 
 ## Role Interfaces（WU-SYS-015）
 
 | Interface No. | Interface | Related REQ_F |
 |---|---|---|
-| 8.64 | Role Maintenance Interface | REQ_F4118.25.1, REQ_F4118.25.2, REQ_F4118.25.3, REQ_F4118.25.4 |
+| 8.59 | Role Maintenance Interface | REQ_F4118.23.1, REQ_F4118.23.2, REQ_F4118.23.3, REQ_F4118.23.4 |
 
 路由 `/sys/roles`（`permissionGuard('SYS.ROLE.VIEW')`，選單 `layout-menu-sys-roles`）。元件是 `src/frontend/src/app/modules/sys/roles/role-list.ts`（`RoleList`），API、權限分組與錯誤代碼對應在 `role.service.ts`。
 
@@ -120,16 +120,16 @@ WU-UI-ENTERSUBMIT（2026-12-19T04:08:46+08:00）：本模組有 `(ngSubmit)` 的
 
 | Requirement ID | Item | Description | Purpose | Format | Valid Range | Related I/O | Author | Related REQ_F |
 |---|---|---|---|---|---|---|---|---|
-| REQ_IO_A8.64.1 | Role Code (Input) | Input box for the role code. | Enable the user to identify the role uniquely across the system. | VARCHAR(50) | 1–50 characters; ASCII letters, digits, `-`, `_`; saved in upper case; cannot be changed after creation | None | Developer | REQ_F4118.25.2 |
-| REQ_IO_A8.64.2 | Role Name (Input) | Input box for the role name. | Enable the user to set the displayed role name. | NVARCHAR(200) | 1–200 characters after trimming | None | Developer | REQ_F4118.25.2, REQ_F4118.25.3 |
-| REQ_IO_A8.64.3 | Data Scope (Dropdown) | Dropdown for the data scope. | Enable the user to decide which documents the role can see. | Self / Department / Branch / Company | Required; default Self | None | Developer | REQ_F4118.25.2 |
-| REQ_IO_A8.64.4 | Full Access (Checkbox) | Checkbox for full access. | Enable the user to grant all permissions. | Boolean | When checked, the permission list is disabled | REQ_IO_A8.64.5 | Developer | REQ_F4118.25.2 |
-| REQ_IO_A8.64.5 | Permissions (Checkbox group) | Checkbox group of permissions. | Enable the user to select permission codes by module. | `Module.Resource.Action` | Only codes in the permission catalog; a whole module can be selected | REQ_IO_A8.64.4 | Developer | REQ_F4118.25.2, REQ_F4118.25.3 |
-| REQ_IO_A8.64.6 | Delete (Button) | Button to delete the role. | Enable the user to soft-delete an unused role. | Button + popconfirm | Sends `version`; a role in use returns `SYS.ROLE.IN_USE` | None | Developer | REQ_F4118.25.4 |
+| REQ_IO_A8.59.1 | Role Code (Input) | Input box for the role code. | Enable the user to identify the role uniquely across the system. | VARCHAR(50) | 1–50 characters; ASCII letters, digits, `-`, `_`; saved in upper case; cannot be changed after creation | None | Developer | REQ_F4118.23.2 |
+| REQ_IO_A8.59.2 | Role Name (Input) | Input box for the role name. | Enable the user to set the displayed role name. | NVARCHAR(200) | 1–200 characters after trimming | None | Developer | REQ_F4118.23.2, REQ_F4118.23.3 |
+| REQ_IO_A8.59.3 | Data Scope (Dropdown) | Dropdown for the data scope. | Enable the user to decide which documents the role can see. | Self / Department / Branch / Company | Required; default Self | None | Developer | REQ_F4118.23.2 |
+| REQ_IO_A8.59.4 | Full Access (Checkbox) | Checkbox for full access. | Enable the user to grant all permissions. | Boolean | When checked, the permission list is disabled | REQ_IO_A8.59.5 | Developer | REQ_F4118.23.2 |
+| REQ_IO_A8.59.5 | Permissions (Checkbox group) | Checkbox group of permissions. | Enable the user to select permission codes by module. | `Module.Resource.Action` | Only codes in the permission catalog; a whole module can be selected | REQ_IO_A8.59.4 | Developer | REQ_F4118.23.2, REQ_F4118.23.3 |
+| REQ_IO_A8.59.6 | Delete (Button) | Button to delete the role. | Enable the user to soft-delete an unused role. | Button + popconfirm | Sends `version`; a role in use returns `SYS.ROLE.IN_USE` | None | Developer | REQ_F4118.23.4 |
 
 | Interface No. | Interface | Related REQ_F |
 |---|---|---|
-| 8.65 | User Permission Edit Interface | REQ_F4118.25.6, REQ_F4118.25.8 |
+| 8.60 | User Permission Edit Interface | REQ_F4118.23.6, REQ_F4118.23.8 |
 
 用戶列表每列有「權限」按鈕（`SYS.USER.EDIT`），點擊後開啟對話框（寬 640px）。元件是 `src/frontend/src/app/modules/sys/users/user-permission-dialog.ts`（`UserPermissionDialog`），API 在 `user.service.ts` 的 `assignments`、`assign`、`organizationOptions`。
 
@@ -154,17 +154,17 @@ WU-UI-ENTERSUBMIT（2026-12-19T04:08:46+08:00）：本模組有 `(ngSubmit)` 的
 
 | Requirement ID | Item | Description | Purpose | Format | Valid Range | Related I/O | Author | Related REQ_F |
 |---|---|---|---|---|---|---|---|---|
-| REQ_IO_A8.65.1 | Company (Dropdown) | Dropdown for the company. | Enable the user to select the company to configure. | bigint ID | Companies the operator can switch to | REQ_IO_A8.65.2 | Developer | REQ_F4118.25.6, REQ_F4118.25.8 |
-| REQ_IO_A8.65.2 | Branch / Department (Dropdown) | Dropdowns for the branch and department. | Enable the user to set the organizational assignment used by the data scope. | bigint ID, clearable | Active branches / departments of the selected company | REQ_IO_A8.65.1 | Developer | REQ_F4118.25.6 |
-| REQ_IO_A8.65.3 | Roles (Multi-select) | Multi-select for roles. | Enable the user to replace the whole set of roles for the company. | bigint ID array | Active roles; may be empty (no permissions) | None | Developer | REQ_F4118.25.6 |
-| REQ_IO_A8.65.4 | Default Company (Checkbox) | Checkbox for the default company. | Enable the user to set the default working company after sign-in. | Boolean | Setting it clears any other default | None | Developer | REQ_F4118.25.6 |
-| REQ_IO_A8.65.5 | Access Active (Checkbox) | Checkbox to activate company access. | Enable the user to revoke authorization for the company by deactivating it. | Boolean | The user cannot deactivate the own access | None | Developer | REQ_F4118.25.6 |
+| REQ_IO_A8.60.1 | Company (Dropdown) | Dropdown for the company. | Enable the user to select the company to configure. | bigint ID | Companies the operator can switch to | REQ_IO_A8.60.2 | Developer | REQ_F4118.23.6, REQ_F4118.23.8 |
+| REQ_IO_A8.60.2 | Branch / Department (Dropdown) | Dropdowns for the branch and department. | Enable the user to set the organizational assignment used by the data scope. | bigint ID, clearable | Active branches / departments of the selected company | REQ_IO_A8.60.1 | Developer | REQ_F4118.23.6 |
+| REQ_IO_A8.60.3 | Roles (Multi-select) | Multi-select for roles. | Enable the user to replace the whole set of roles for the company. | bigint ID array | Active roles; may be empty (no permissions) | None | Developer | REQ_F4118.23.6 |
+| REQ_IO_A8.60.4 | Default Company (Checkbox) | Checkbox for the default company. | Enable the user to set the default working company after sign-in. | Boolean | Setting it clears any other default | None | Developer | REQ_F4118.23.6 |
+| REQ_IO_A8.60.5 | Access Active (Checkbox) | Checkbox to activate company access. | Enable the user to revoke authorization for the company by deactivating it. | Boolean | The user cannot deactivate the own access | None | Developer | REQ_F4118.23.6 |
 
 ## Audit Log Interface（WU-SYS-007）
 
 | Interface No. | Interface | Related REQ_F |
 |---|---|---|
-| 8.66 | Audit Log Query Interface | REQ_F4118.27.4, REQ_F4118.27.6 |
+| 8.61 | Audit Log Query Interface | REQ_F4118.25.4, REQ_F4118.25.6 |
 
 路由 `/sys/audit-logs`（`permissionGuard('SYS.AUDIT.VIEW')`，選單 `layout-menu-sys-audit-logs`）。元件是 `src/frontend/src/app/modules/sys/audit/audit-log-list.ts`（`AuditLogList`），API、欄位差異轉換和操作／類別標籤在 `audit-log.service.ts`。頁面只能查詢，沒有修改或刪除。
 
@@ -181,16 +181,16 @@ WU-UI-ENTERSUBMIT（2026-12-19T04:08:46+08:00）：本模組有 `(ngSubmit)` 的
 
 | Requirement ID | Item | Description | Purpose | Format | Valid Range | Related I/O | Author | Related REQ_F |
 |---|---|---|---|---|---|---|---|---|
-| REQ_IO_A8.66.1 | Date Range (Date inputs + quick buttons) | Inputs for the start and end dates. | Enable the user to limit the query period. | `yyyy-MM-dd` | Inclusive; end date not earlier than start date; quick buttons for today, last 7 and 30 days | None | Developer | REQ_F4118.27.4, REQ_F4118.27.6 |
-| REQ_IO_A8.66.2 | Category (Dropdown) | Dropdown for the category. | Enable the user to distinguish data changes from security events. | `DATA` / `SECURITY` | Clearable | None | Developer | REQ_F4118.27.6 |
-| REQ_IO_A8.66.3 | Action (Dropdown) | Dropdown for the action. | Enable the user to filter by action type. | CREATE, UPDATE, DELETE, VOID, APPROVE, POST, LOGIN, LOGIN_FAILED, MASTER_CODE_LOGIN, LOGOUT, PERMISSION_CHANGE, EXPORT | Clearable | None | Developer | REQ_F4118.27.6 |
-| REQ_IO_A8.66.4 | Table / Record ID (Input) | Input boxes for the table name and record ID. | Enable the user to view the change history of a document. | Text | Table name at most 128 characters, record ID at most 100 characters; trimmed | REQ_IO_A8.66.6 | Developer | REQ_F4118.27.6 |
-| REQ_IO_A8.66.5 | Changes (Expandable row) | Expandable row of field differences. | Enable the user to see the values before and after the change. | Field / Before / After | Sensitive fields shown as `***`; empty values shown as "(empty)" | None | Developer | REQ_F4118.27.2, REQ_F4118.27.6 |
-| REQ_IO_A8.66.6 | Record History (Link / query string) | Link to the change history. | Enable the user to open the history of a single record from a document or row. | `?tableName=&recordId=` | Not available for security events, which have no record ID | REQ_IO_A8.66.4 | Developer | REQ_F4118.27.6 |
+| REQ_IO_A8.61.1 | Date Range (Date inputs + quick buttons) | Inputs for the start and end dates. | Enable the user to limit the query period. | `yyyy-MM-dd` | Inclusive; end date not earlier than start date; quick buttons for today, last 7 and 30 days | None | Developer | REQ_F4118.25.4, REQ_F4118.25.6 |
+| REQ_IO_A8.61.2 | Category (Dropdown) | Dropdown for the category. | Enable the user to distinguish data changes from security events. | `DATA` / `SECURITY` | Clearable | None | Developer | REQ_F4118.25.6 |
+| REQ_IO_A8.61.3 | Action (Dropdown) | Dropdown for the action. | Enable the user to filter by action type. | CREATE, UPDATE, DELETE, VOID, APPROVE, POST, LOGIN, LOGIN_FAILED, MASTER_CODE_LOGIN, LOGOUT, PERMISSION_CHANGE, EXPORT | Clearable | None | Developer | REQ_F4118.25.6 |
+| REQ_IO_A8.61.4 | Table / Record ID (Input) | Input boxes for the table name and record ID. | Enable the user to view the change history of a document. | Text | Table name at most 128 characters, record ID at most 100 characters; trimmed | REQ_IO_A8.61.6 | Developer | REQ_F4118.25.6 |
+| REQ_IO_A8.61.5 | Changes (Expandable row) | Expandable row of field differences. | Enable the user to see the values before and after the change. | Field / Before / After | Sensitive fields shown as `***`; empty values shown as "(empty)" | None | Developer | REQ_F4118.25.2, REQ_F4118.25.6 |
+| REQ_IO_A8.61.6 | Record History (Link / query string) | Link to the change history. | Enable the user to open the history of a single record from a document or row. | `?tableName=&recordId=` | Not available for security events, which have no record ID | REQ_IO_A8.61.4 | Developer | REQ_F4118.25.6 |
 
 | Interface No. | Interface | Related REQ_F |
 |---|---|---|
-| 8.67 | Document Number Rule Interface | REQ_F4118.28.1, REQ_F4118.28.2, REQ_F4118.28.3, REQ_F4118.28.4, REQ_F4118.28.6 |
+| 8.62 | Document Number Rule Interface | REQ_F4118.26.1, REQ_F4118.26.2, REQ_F4118.26.3, REQ_F4118.26.4, REQ_F4118.26.6 |
 
 路由 `/sys/number-rules`（`permissionGuard('SYS.NUMBER_RULE.VIEW')`，選單「單號規則」`layout-menu-sys-number-rules`）。元件是 `src/frontend/src/app/modules/sys/number-rules/number-rule-list.ts`（`NumberRuleList`），API、列舉、樣式組合（`formatNumber`，與後端 `NumberRule.Format` 相同）和週期檢查（`periodCovered`）在 `number-rule.service.ts`。規則不可刪除，以停用代替。
 
@@ -204,23 +204,23 @@ WU-UI-ENTERSUBMIT（2026-12-19T04:08:46+08:00）：本模組有 `(ngSubmit)` 的
 
 | Requirement ID | Item | Description | Purpose | Format | Valid Range | Related I/O | Author | Related REQ_F |
 |---|---|---|---|---|---|---|---|---|
-| REQ_IO_A8.67.1 | Document Type (Input) | Input box for the document type. | Enable the user to identify the document the rule belongs to. | `{PREFIX}.{DOCUMENT}`, e.g. `SD.ORDER` | Letters, digits and underscores, at most 50 characters; saved in upper case; unique within the company; cannot be changed after creation | None | Developer | REQ_F4118.28.2, REQ_F4118.28.6 |
-| REQ_IO_A8.67.2 | Name (Input) | Input box for the rule name. | Enable the user to describe the rule. | Text | 1–100 characters, trimmed | None | Developer | REQ_F4118.28.2, REQ_F4118.28.3 |
-| REQ_IO_A8.67.3 | Prefix (Input) | Input box for the prefix. | Enable the user to set the beginning of the document number. | Text | 0–10 letters, digits, `-`, `_`; saved in upper case | REQ_IO_A8.67.7 | Developer | REQ_F4118.28.2, REQ_F4118.28.3 |
-| REQ_IO_A8.67.4 | Date Format (Dropdown) | Dropdown for the date format. | Enable the user to set the date part of the document number. | None / yyyy / yyyyMM / yyyyMMdd / yyMM / yyMMdd | Cannot be changed once numbers have been issued | REQ_IO_A8.67.6 | Developer | REQ_F4118.28.2, REQ_F4118.28.3 |
-| REQ_IO_A8.67.5 | Sequence Length (Number) | Input box for the sequence length. | Enable the user to set the number of zero-padded digits. | Integer | 3–10; once numbers have been issued, cannot be less than the original length | REQ_IO_A8.67.7 | Developer | REQ_F4118.28.2, REQ_F4118.28.3 |
-| REQ_IO_A8.67.6 | Reset Period (Dropdown) | Dropdown for the reset period. | Enable the user to set when the sequence restarts at 1. | No reset / Yearly / Monthly / Daily | Must be contained in the date format; cannot be changed once numbers have been issued | REQ_IO_A8.67.4 | Developer | REQ_F4118.28.2, REQ_F4118.28.3 |
-| REQ_IO_A8.67.7 | Sample (Text) | Text showing a sample number. | Enable the user to see today's first number in real time. | Prefix + date + zero-padded sequence | Read-only | REQ_IO_A8.67.3 | Developer | REQ_F4118.28.6 |
-| REQ_IO_A8.67.8 | Active (Checkbox) | Checkbox to activate the rule. | Enable the user to stop modules from taking new numbers by deactivating it. | Boolean | Shown only when editing | None | Developer | REQ_F4118.28.3 |
-| REQ_IO_A8.67.9 | Preview Date (Date input) | Input for the document date. | Enable the user to preview the next document number for that date. | `yyyy-MM-dd` | Default today; clearable (the server uses today); does not consume a number | None | Developer | REQ_F4118.28.4 |
+| REQ_IO_A8.62.1 | Document Type (Input) | Input box for the document type. | Enable the user to identify the document the rule belongs to. | `{PREFIX}.{DOCUMENT}`, e.g. `SD.ORDER` | Letters, digits and underscores, at most 50 characters; saved in upper case; unique within the company; cannot be changed after creation | None | Developer | REQ_F4118.26.2, REQ_F4118.26.6 |
+| REQ_IO_A8.62.2 | Name (Input) | Input box for the rule name. | Enable the user to describe the rule. | Text | 1–100 characters, trimmed | None | Developer | REQ_F4118.26.2, REQ_F4118.26.3 |
+| REQ_IO_A8.62.3 | Prefix (Input) | Input box for the prefix. | Enable the user to set the beginning of the document number. | Text | 0–10 letters, digits, `-`, `_`; saved in upper case | REQ_IO_A8.62.7 | Developer | REQ_F4118.26.2, REQ_F4118.26.3 |
+| REQ_IO_A8.62.4 | Date Format (Dropdown) | Dropdown for the date format. | Enable the user to set the date part of the document number. | None / yyyy / yyyyMM / yyyyMMdd / yyMM / yyMMdd | Cannot be changed once numbers have been issued | REQ_IO_A8.62.6 | Developer | REQ_F4118.26.2, REQ_F4118.26.3 |
+| REQ_IO_A8.62.5 | Sequence Length (Number) | Input box for the sequence length. | Enable the user to set the number of zero-padded digits. | Integer | 3–10; once numbers have been issued, cannot be less than the original length | REQ_IO_A8.62.7 | Developer | REQ_F4118.26.2, REQ_F4118.26.3 |
+| REQ_IO_A8.62.6 | Reset Period (Dropdown) | Dropdown for the reset period. | Enable the user to set when the sequence restarts at 1. | No reset / Yearly / Monthly / Daily | Must be contained in the date format; cannot be changed once numbers have been issued | REQ_IO_A8.62.4 | Developer | REQ_F4118.26.2, REQ_F4118.26.3 |
+| REQ_IO_A8.62.7 | Sample (Text) | Text showing a sample number. | Enable the user to see today's first number in real time. | Prefix + date + zero-padded sequence | Read-only | REQ_IO_A8.62.3 | Developer | REQ_F4118.26.6 |
+| REQ_IO_A8.62.8 | Active (Checkbox) | Checkbox to activate the rule. | Enable the user to stop modules from taking new numbers by deactivating it. | Boolean | Shown only when editing | None | Developer | REQ_F4118.26.3 |
+| REQ_IO_A8.62.9 | Preview Date (Date input) | Input for the document date. | Enable the user to preview the next document number for that date. | `yyyy-MM-dd` | Default today; clearable (the server uses today); does not consume a number | None | Developer | REQ_F4118.26.4 |
 
 ## Approval Interfaces（WU-SYS-009）
 
 | Interface No. | Interface | Related REQ_F |
 |---|---|---|
-| 8.68 | Approval Flow Maintenance Interface | REQ_F4118.29.1, REQ_F4118.29.2, REQ_F4118.29.8 |
-| 8.69 | Approval Delegation Interface | REQ_F4118.29.3, REQ_F4118.29.8 |
-| 8.70 | Approval Inbox Interface | REQ_F4118.29.5, REQ_F4118.29.6, REQ_F4118.29.7, REQ_F4118.29.9 |
+| 8.63 | Approval Flow Maintenance Interface | REQ_F4118.27.1, REQ_F4118.27.2, REQ_F4118.27.8 |
+| 8.64 | Approval Delegation Interface | REQ_F4118.27.3, REQ_F4118.27.8 |
+| 8.65 | Approval Inbox Interface | REQ_F4118.27.5, REQ_F4118.27.6, REQ_F4118.27.7, REQ_F4118.27.9 |
 
 元件位於 `src/frontend/src/app/modules/sys/approvals/`：`approval-flow-list.ts`（`ApprovalFlowList`，8.68）、`approval-delegation-list.ts`（`ApprovalDelegationList`，8.69）、`approval-inbox.ts`（`ApprovalInbox`，8.70）；API、列舉、錯誤代碼與審批人選項在 `approval.service.ts`。選單項目可設多個權限代碼（任一即顯示），審批待辦用 `['SYS.APPROVAL.PROCESS', 'SYS.APPROVAL.VIEW']`。三頁的資料都屬於目前公司，切換公司後回到第一頁重新查詢並關閉對話框。
 
@@ -242,33 +242,33 @@ WU-UI-ENTERSUBMIT（2026-12-19T04:08:46+08:00）：本模組有 `(ngSubmit)` 的
 
 | Requirement ID | Item | Description | Purpose | Format | Valid Range | Related I/O | Author | Related REQ_F |
 |---|---|---|---|---|---|---|---|---|
-| REQ_IO_A8.68.1 | Document Type (Input) | Input box for the document type. | Enable the user to identify the document the flow belongs to. | `{PREFIX}.{DOCUMENT}`, e.g. `PUR.ORDER` | Letters, digits and underscores, at most 50 characters; saved in upper case; unique within the company; cannot be changed after creation | None | Developer | REQ_F4118.29.1, REQ_F4118.29.8 |
-| REQ_IO_A8.68.2 | Flow Name (Input) | Input box for the flow name. | Enable the user to describe the flow. | Text | 1–100 characters, trimmed | None | Developer | REQ_F4118.29.1, REQ_F4118.29.2 |
-| REQ_IO_A8.68.3 | Allow Self-approval (Checkbox) | Checkbox to allow self-approval. | Enable the user to decide whether the submitter may approve the own document. | Boolean | Default No | None | Developer | REQ_F4118.29.1, REQ_F4118.29.2 |
-| REQ_IO_A8.68.4 | Step Name (Input) | Input box for the step name. | Enable the user to name the step shown in to-do items and history. | Text | 1–100 characters | None | Developer | REQ_F4118.29.1, REQ_F4118.29.8 |
-| REQ_IO_A8.68.5 | Approver Type (Dropdown) | Dropdown for the approver type. | Enable the user to choose a role or a specific user. | Role / User | Required | REQ_IO_A8.68.6 | Developer | REQ_F4118.29.1, REQ_F4118.29.8 |
-| REQ_IO_A8.68.6 | Approver (Dropdown) | Dropdown for the approver. | Enable the user to select the role or user who handles the step. | bigint ID | Active roles or active users of the current company | REQ_IO_A8.68.5 | Developer | REQ_F4118.29.1, REQ_F4118.29.8 |
-| REQ_IO_A8.68.7 | Minimum Amount (Input) | Input box for the minimum amount. | Enable the user to set the amount threshold (base currency). | Number | Optional; ≥ 0, at most 11 integer digits and 4 decimal places | None | Developer | REQ_F4118.29.1, REQ_F4118.29.8 |
-| REQ_IO_A8.68.8 | Active (Checkbox) | Checkbox to activate the flow. | Enable the user to make submissions approve automatically by deactivating it. | Boolean | Shown only when editing | None | Developer | REQ_F4118.29.2 |
-| REQ_IO_A8.69.1 | Delegator (Dropdown) | Dropdown for the delegator. | Enable the user to select the user handing over approval work. | bigint ID | Active users of the current company; cannot be changed after creation | REQ_IO_A8.69.2 | Developer | REQ_F4118.29.3 |
-| REQ_IO_A8.69.2 | Delegate (Dropdown) | Dropdown for the delegate. | Enable the user to select the user who approves on behalf of the delegator. | bigint ID | Active users of the current company, different from the delegator; cannot be changed after creation | REQ_IO_A8.69.1 | Developer | REQ_F4118.29.3 |
-| REQ_IO_A8.69.3 | Start / End Date (Date input) | Inputs for the start and end dates. | Enable the user to set the delegation period (inclusive). | `yyyy-MM-dd` | End not earlier than start; active periods of the same delegator cannot overlap | None | Developer | REQ_F4118.29.3 |
-| REQ_IO_A8.69.4 | Remark (Textarea) | Text area for the remark. | Enable the user to record the reason for the delegation. | Text | 0–200 characters | None | Developer | REQ_F4118.29.3 |
-| REQ_IO_A8.70.1 | Comment (Textarea) | Text area for the comment. | Enable the user to explain the approval or rejection. | Text | 0–500 characters; required for rejection | None | Developer | REQ_F4118.29.5, REQ_F4118.29.9 |
-| REQ_IO_A8.70.2 | Status Filter (Dropdown) | Dropdown for the status. | Enable the user to filter the approval history. | Pending / Approved / Rejected / Withdrawn | Clearable | None | Developer | REQ_F4118.29.7, REQ_F4118.29.9 |
-| REQ_IO_A8.70.3 | Credit Override Reason (Textarea) | Required reason shown only after the final approval was refused as over the credit limit and the approver holds SAL.CREDIT.OVERRIDE; sent as overrideReason. | Enable the approver to approve an over-limit order with a recorded reason. | Text | 1–200 characters after trimming | REQ_IO_A8.70.4 | Developer | REQ_F4112.6.1, REQ_F4118.29.5 |
-| REQ_IO_A8.70.4 | Credit Excess (Alert) | Warning with the excess and base currency measured by the server; says the approval was not saved, or that the last result is uncertain after a server or network error; explains why Approve is disabled without override permission. | Show why the approval was refused and what the approver can do. | Alert | One per refusal | REQ_IO_A8.70.3 | Developer | REQ_F4112.6.1, REQ_F4118.29.5 |
+| REQ_IO_A8.63.1 | Document Type (Input) | Input box for the document type. | Enable the user to identify the document the flow belongs to. | `{PREFIX}.{DOCUMENT}`, e.g. `PUR.ORDER` | Letters, digits and underscores, at most 50 characters; saved in upper case; unique within the company; cannot be changed after creation | None | Developer | REQ_F4118.27.1, REQ_F4118.27.8 |
+| REQ_IO_A8.63.2 | Flow Name (Input) | Input box for the flow name. | Enable the user to describe the flow. | Text | 1–100 characters, trimmed | None | Developer | REQ_F4118.27.1, REQ_F4118.27.2 |
+| REQ_IO_A8.63.3 | Allow Self-approval (Checkbox) | Checkbox to allow self-approval. | Enable the user to decide whether the submitter may approve the own document. | Boolean | Default No | None | Developer | REQ_F4118.27.1, REQ_F4118.27.2 |
+| REQ_IO_A8.63.4 | Step Name (Input) | Input box for the step name. | Enable the user to name the step shown in to-do items and history. | Text | 1–100 characters | None | Developer | REQ_F4118.27.1, REQ_F4118.27.8 |
+| REQ_IO_A8.63.5 | Approver Type (Dropdown) | Dropdown for the approver type. | Enable the user to choose a role or a specific user. | Role / User | Required | REQ_IO_A8.63.6 | Developer | REQ_F4118.27.1, REQ_F4118.27.8 |
+| REQ_IO_A8.63.6 | Approver (Dropdown) | Dropdown for the approver. | Enable the user to select the role or user who handles the step. | bigint ID | Active roles or active users of the current company | REQ_IO_A8.63.5 | Developer | REQ_F4118.27.1, REQ_F4118.27.8 |
+| REQ_IO_A8.63.7 | Minimum Amount (Input) | Input box for the minimum amount. | Enable the user to set the amount threshold (base currency). | Number | Optional; ≥ 0, at most 11 integer digits and 4 decimal places | None | Developer | REQ_F4118.27.1, REQ_F4118.27.8 |
+| REQ_IO_A8.63.8 | Active (Checkbox) | Checkbox to activate the flow. | Enable the user to make submissions approve automatically by deactivating it. | Boolean | Shown only when editing | None | Developer | REQ_F4118.27.2 |
+| REQ_IO_A8.64.1 | Delegator (Dropdown) | Dropdown for the delegator. | Enable the user to select the user handing over approval work. | bigint ID | Active users of the current company; cannot be changed after creation | REQ_IO_A8.64.2 | Developer | REQ_F4118.27.3 |
+| REQ_IO_A8.64.2 | Delegate (Dropdown) | Dropdown for the delegate. | Enable the user to select the user who approves on behalf of the delegator. | bigint ID | Active users of the current company, different from the delegator; cannot be changed after creation | REQ_IO_A8.64.1 | Developer | REQ_F4118.27.3 |
+| REQ_IO_A8.64.3 | Start / End Date (Date input) | Inputs for the start and end dates. | Enable the user to set the delegation period (inclusive). | `yyyy-MM-dd` | End not earlier than start; active periods of the same delegator cannot overlap | None | Developer | REQ_F4118.27.3 |
+| REQ_IO_A8.64.4 | Remark (Textarea) | Text area for the remark. | Enable the user to record the reason for the delegation. | Text | 0–200 characters | None | Developer | REQ_F4118.27.3 |
+| REQ_IO_A8.65.1 | Comment (Textarea) | Text area for the comment. | Enable the user to explain the approval or rejection. | Text | 0–500 characters; required for rejection | None | Developer | REQ_F4118.27.5, REQ_F4118.27.9 |
+| REQ_IO_A8.65.2 | Status Filter (Dropdown) | Dropdown for the status. | Enable the user to filter the approval history. | Pending / Approved / Rejected / Withdrawn | Clearable | None | Developer | REQ_F4118.27.7, REQ_F4118.27.9 |
+| REQ_IO_A8.65.3 | Credit Override Reason (Textarea) | Required reason shown only after the final approval was refused as over the credit limit and the approver holds SAL.CREDIT.OVERRIDE; sent as overrideReason. | Enable the approver to approve an over-limit order with a recorded reason. | Text | 1–200 characters after trimming | REQ_IO_A8.65.4 | Developer | REQ_F4112.6.1, REQ_F4118.27.5 |
+| REQ_IO_A8.65.4 | Credit Excess (Alert) | Warning with the excess and base currency measured by the server; says the approval was not saved, or that the last result is uncertain after a server or network error; explains why Approve is disabled without override permission. | Show why the approval was refused and what the approver can do. | Alert | One per refusal | REQ_IO_A8.65.3 | Developer | REQ_F4112.6.1, REQ_F4118.27.5 |
 
 ## Shared Dialogs and Page Templates（WU-SYS-014）
 
 | Interface No. | Interface | Related REQ_F |
 |---|---|---|
-| 8.71 | Confirmation / Prompt Box Interface | REQ_F4118.31.1, REQ_F4118.31.2 |
-| 8.72 | Select Dialog Interface | REQ_F4118.31.3 |
-| 8.73 | Standard List Page Template | REQ_F4118.31.4, REQ_F4118.31.6 |
-| 8.74 | Standard Document Page Template | REQ_F4118.31.5, REQ_F4118.31.6 |
-| 8.75 | IP Whitelist Interface | REQ_F4118.32.1, REQ_F4118.32.2, REQ_F4118.32.3, REQ_F4118.32.6 |
-| 8.76 | Notification View Interface | REQ_F4118.33.2, REQ_F4118.33.3 |
+| 8.66 | Confirmation / Prompt Box Interface | REQ_F4118.28.1, REQ_F4118.28.2 |
+| 8.67 | Select Dialog Interface | REQ_F4118.28.3 |
+| 8.68 | Standard List Page Template | REQ_F4118.28.4, REQ_F4118.28.6 |
+| 8.69 | Standard Document Page Template | REQ_F4118.28.5, REQ_F4118.28.6 |
+| 8.70 | IP Whitelist Interface | REQ_F4118.29.1, REQ_F4118.29.2, REQ_F4118.29.3, REQ_F4118.29.6 |
+| 8.71 | Notification View Interface | REQ_F4118.30.2, REQ_F4118.30.3 |
 
 共用元件位於 `src/frontend/src/app/shared/`，用法見 ui-conventions 第 5–7 節，決策見 ADR-024：
 
@@ -289,12 +289,12 @@ WU-UI-ENTERSUBMIT（2026-12-19T04:08:46+08:00）：本模組有 `(ngSubmit)` 的
 
 | Requirement ID | Item | Description | Purpose | Format | Valid Range | Related I/O | Author | Related REQ_F |
 |---|---|---|---|---|---|---|---|---|
-| REQ_IO_A8.71.1 | OK / Cancel (Button) | OK and Cancel buttons. | Enable the user to confirm or abandon the action. | Button | Confirm dialogs have both buttons, message dialogs only OK; Esc equals Cancel | None | Developer | REQ_F4118.31.1, REQ_F4118.31.2 |
-| REQ_IO_A8.72.1 | Keyword (Input) | Input box for the keyword. | Enable the user to search master data. | Text | Trimmed; searching returns to page 1 | None | Developer | REQ_F4118.31.3 |
-| REQ_IO_A8.72.2 | Selection (Checkbox / Row) | Row selection control. | Enable the user to select master data records. | Row key | Single mode selects 1 record, multiple mode accumulates across pages; at least 1 record required to confirm | REQ_IO_A8.72.1 | Developer | REQ_F4118.31.3 |
-| REQ_IO_A8.73.1 | Date Range (Date inputs + quick buttons) | Inputs for the start and end dates. | Enable the user to limit the query period. | `yyyy-MM-dd` | Inclusive; quick buttons for today, this week, this month, last month, this quarter, this year; a warning is shown when start is later than end | None | Developer | REQ_F4118.31.6 |
-| REQ_IO_A8.73.2 | Page Size (Dropdown) | Dropdown for rows per page. | Enable the user to control paging. | Integer | 10 / 20 / 50 / 100 / 200 | None | Developer | REQ_F4118.31.4 |
-| REQ_IO_A8.74.1 | Previous / Next (Button) | Previous and Next buttons. | Enable the user to switch documents in list order. | Button | Previous disabled on the first record, Next disabled on the last record | None | Developer | REQ_F4118.31.5 |
+| REQ_IO_A8.66.1 | OK / Cancel (Button) | OK and Cancel buttons. | Enable the user to confirm or abandon the action. | Button | Confirm dialogs have both buttons, message dialogs only OK; Esc equals Cancel | None | Developer | REQ_F4118.28.1, REQ_F4118.28.2 |
+| REQ_IO_A8.67.1 | Keyword (Input) | Input box for the keyword. | Enable the user to search master data. | Text | Trimmed; searching returns to page 1 | None | Developer | REQ_F4118.28.3 |
+| REQ_IO_A8.67.2 | Selection (Checkbox / Row) | Row selection control. | Enable the user to select master data records. | Row key | Single mode selects 1 record, multiple mode accumulates across pages; at least 1 record required to confirm | REQ_IO_A8.67.1 | Developer | REQ_F4118.28.3 |
+| REQ_IO_A8.68.1 | Date Range (Date inputs + quick buttons) | Inputs for the start and end dates. | Enable the user to limit the query period. | `yyyy-MM-dd` | Inclusive; quick buttons for today, this week, this month, last month, this quarter, this year; a warning is shown when start is later than end | None | Developer | REQ_F4118.28.6 |
+| REQ_IO_A8.68.2 | Page Size (Dropdown) | Dropdown for rows per page. | Enable the user to control paging. | Integer | 10 / 20 / 50 / 100 / 200 | None | Developer | REQ_F4118.28.4 |
+| REQ_IO_A8.69.1 | Previous / Next (Button) | Previous and Next buttons. | Enable the user to switch documents in list order. | Button | Previous disabled on the first record, Next disabled on the last record | None | Developer | REQ_F4118.28.5 |
 
 ## 8.75 IP Whitelist Interface（WU-SYS-006）
 
@@ -302,19 +302,19 @@ WU-UI-ENTERSUBMIT（2026-12-19T04:08:46+08:00）：本模組有 `(ngSubmit)` 的
 
 | Requirement ID | Item | Description | Purpose | Format | Valid Range | Related I/O | Author | Related REQ_F |
 |---|---|---|---|---|---|---|---|---|
-| REQ_IO_A8.75.1 | Keyword (Input) | Input box for an address range or description keyword. | Enable the user to filter the list. | Text | Trimmed; searching returns to page 1 | None | Developer | REQ_F4118.32.1, REQ_F4118.32.6 |
-| REQ_IO_A8.75.2 | Scope (Dropdown) | Dropdown for System / Role / User scope. | Enable the user to set the matching level. | Enum | Selectable on creation; read-only when editing | REQ_IO_A8.75.3 | Developer | REQ_F4118.32.2, REQ_F4118.32.6 |
-| REQ_IO_A8.75.3 | Target ID (Input) | Input box for the role or user ID. | Enable the user to specify the target. | Positive integer | Empty for System scope; required for Role / User | REQ_IO_A8.75.2 | Developer | REQ_F4118.32.2, REQ_F4118.32.6 |
-| REQ_IO_A8.75.4 | IP Address / Range (Input) | Input box for the IP address or CIDR. | Enable the user to set the allowed source. | IPv4 / IPv6 / CIDR | Full address; a CIDR range starts at the network address; the server performs final validation | None | Developer | REQ_F4118.32.3, REQ_F4118.32.6 |
-| REQ_IO_A8.75.5 | Valid From / To (Date Picker) | Date pickers for the validity period. | Enable the user to control when the rule takes effect. | yyyy-MM-dd | May be empty; end not earlier than start | None | Developer | REQ_F4118.32.2, REQ_F4118.32.6 |
-| REQ_IO_A8.75.6 | Description (Input) | Input box for the description. | Enable the user to identify the purpose of the rule. | Text | At most 200 characters | None | Developer | REQ_F4118.32.2, REQ_F4118.32.6 |
-| REQ_IO_A8.75.7 | Disable (Button) | Button to disable the rule. | Enable the user to stop the rule while keeping the audit history. | Button | EDIT permission required; sends the version after confirmation | REQ_IO_A8.75.4 | Developer | REQ_F4118.32.2, REQ_F4118.32.6 |
+| REQ_IO_A8.70.1 | Keyword (Input) | Input box for an address range or description keyword. | Enable the user to filter the list. | Text | Trimmed; searching returns to page 1 | None | Developer | REQ_F4118.29.1, REQ_F4118.29.6 |
+| REQ_IO_A8.70.2 | Scope (Dropdown) | Dropdown for System / Role / User scope. | Enable the user to set the matching level. | Enum | Selectable on creation; read-only when editing | REQ_IO_A8.70.3 | Developer | REQ_F4118.29.2, REQ_F4118.29.6 |
+| REQ_IO_A8.70.3 | Target ID (Input) | Input box for the role or user ID. | Enable the user to specify the target. | Positive integer | Empty for System scope; required for Role / User | REQ_IO_A8.70.2 | Developer | REQ_F4118.29.2, REQ_F4118.29.6 |
+| REQ_IO_A8.70.4 | IP Address / Range (Input) | Input box for the IP address or CIDR. | Enable the user to set the allowed source. | IPv4 / IPv6 / CIDR | Full address; a CIDR range starts at the network address; the server performs final validation | None | Developer | REQ_F4118.29.3, REQ_F4118.29.6 |
+| REQ_IO_A8.70.5 | Valid From / To (Date Picker) | Date pickers for the validity period. | Enable the user to control when the rule takes effect. | yyyy-MM-dd | May be empty; end not earlier than start | None | Developer | REQ_F4118.29.2, REQ_F4118.29.6 |
+| REQ_IO_A8.70.6 | Description (Input) | Input box for the description. | Enable the user to identify the purpose of the rule. | Text | At most 200 characters | None | Developer | REQ_F4118.29.2, REQ_F4118.29.6 |
+| REQ_IO_A8.70.7 | Disable (Button) | Button to disable the rule. | Enable the user to stop the rule while keeping the audit history. | Button | EDIT permission required; sends the version after confirmation | REQ_IO_A8.70.4 | Developer | REQ_F4118.29.2, REQ_F4118.29.6 |
 
 ## 8.55 Parameter Edit Interface（WU-SYS-010b）
 
 | Interface No. | Interface | Related REQ_F |
 |---|---|---|
-| 8.55 | Parameter Edit Interface | REQ_F4118.17.1, REQ_F4118.17.2, REQ_F4118.17.4 |
+| 8.50 | Parameter Edit Interface | REQ_F4118.15.1, REQ_F4118.15.2, REQ_F4118.15.4 |
 
 路由 `/sys/parameters`（`permissionGuard('SYS.PARAMETER.VIEW')`、`canDeactivate: [unsavedChangesGuard]`，選單 `layout-menu-sys-parameters`）。元件 `src/frontend/src/app/modules/sys/parameters/parameter-settings.ts`（`ParameterSettings`），API、用戶端檢查與 400 欄位對應在 `parameter.service.ts`。
 
@@ -322,19 +322,19 @@ WU-UI-ENTERSUBMIT（2026-12-19T04:08:46+08:00）：本模組有 `(ngSubmit)` 的
 
 | Requirement ID | Item | Description | Purpose | Format | Valid Range | Related I/O | Author | Related REQ_F |
 |---|---|---|---|---|---|---|---|---|
-| REQ_IO_A8.55.1 | Boolean Parameter (Switch) | Switch for an on/off parameter. | Enable the user to enable or disable a feature. | `true` / `false` | — | None | Developer | REQ_F4118.17.2, REQ_F4118.17.4 |
-| REQ_IO_A8.55.2 | Whole Number Parameter (Input) | Input box for an integer parameter. | Enable the user to set values such as the number of decimal places. | Integer string | Declared minimum to maximum | None | Developer | REQ_F4118.17.2, REQ_F4118.17.4 |
-| REQ_IO_A8.55.3 | Number Parameter (Input) | Input box for a decimal parameter. | Enable the user to set numeric values. | Decimal string (no exponent) | Declared range; precision checked by the server | None | Developer | REQ_F4118.17.2, REQ_F4118.17.4 |
-| REQ_IO_A8.55.4 | Text Parameter (Input) | Input box for a text parameter. | Enable the user to set names, remarks and similar text. | Text | Declared maximum length | None | Developer | REQ_F4118.17.2, REQ_F4118.17.4 |
-| REQ_IO_A8.55.5 | Option Parameter (Dropdown) | Dropdown for an option parameter. | Enable the user to choose from fixed options. | Enum | Declared options | None | Developer | REQ_F4118.17.2, REQ_F4118.17.4 |
-| REQ_IO_A8.55.6 | Restore Default (Button) | Button to restore the default. | Enable the user to set the field back to its default value. | Button | EDIT required; takes effect only after saving | REQ_IO_A8.55.1, REQ_IO_A8.55.2, REQ_IO_A8.55.3, REQ_IO_A8.55.4, REQ_IO_A8.55.5 | Developer | REQ_F4118.17.4 |
-| REQ_IO_A8.55.7 | Save (Button) | Button to save the parameters. | Enable the user to save all changed parameters in one batch. | Button | EDIT required; sends only changed items with `version` | REQ_IO_A8.55.1, REQ_IO_A8.55.2, REQ_IO_A8.55.3, REQ_IO_A8.55.4, REQ_IO_A8.55.5 | Developer | REQ_F4118.17.2, REQ_F4118.17.4 |
+| REQ_IO_A8.50.1 | Boolean Parameter (Switch) | Switch for an on/off parameter. | Enable the user to enable or disable a feature. | `true` / `false` | — | None | Developer | REQ_F4118.15.2, REQ_F4118.15.4 |
+| REQ_IO_A8.50.2 | Whole Number Parameter (Input) | Input box for an integer parameter. | Enable the user to set values such as the number of decimal places. | Integer string | Declared minimum to maximum | None | Developer | REQ_F4118.15.2, REQ_F4118.15.4 |
+| REQ_IO_A8.50.3 | Number Parameter (Input) | Input box for a decimal parameter. | Enable the user to set numeric values. | Decimal string (no exponent) | Declared range; precision checked by the server | None | Developer | REQ_F4118.15.2, REQ_F4118.15.4 |
+| REQ_IO_A8.50.4 | Text Parameter (Input) | Input box for a text parameter. | Enable the user to set names, remarks and similar text. | Text | Declared maximum length | None | Developer | REQ_F4118.15.2, REQ_F4118.15.4 |
+| REQ_IO_A8.50.5 | Option Parameter (Dropdown) | Dropdown for an option parameter. | Enable the user to choose from fixed options. | Enum | Declared options | None | Developer | REQ_F4118.15.2, REQ_F4118.15.4 |
+| REQ_IO_A8.50.6 | Restore Default (Button) | Button to restore the default. | Enable the user to set the field back to its default value. | Button | EDIT required; takes effect only after saving | REQ_IO_A8.50.1, REQ_IO_A8.50.2, REQ_IO_A8.50.3, REQ_IO_A8.50.4, REQ_IO_A8.50.5 | Developer | REQ_F4118.15.4 |
+| REQ_IO_A8.50.7 | Save (Button) | Button to save the parameters. | Enable the user to save all changed parameters in one batch. | Button | EDIT required; sends only changed items with `version` | REQ_IO_A8.50.1, REQ_IO_A8.50.2, REQ_IO_A8.50.3, REQ_IO_A8.50.4, REQ_IO_A8.50.5 | Developer | REQ_F4118.15.2, REQ_F4118.15.4 |
 
 ## 8.56 Print Settings Edit Interface（WU-SYS-010c）
 
 | Interface No. | Interface | Related REQ_F |
 |---|---|---|
-| 8.56 | Print Settings Edit Interface | REQ_F4118.18.1, REQ_F4118.18.2 |
+| 8.51 | Print Settings Edit Interface | REQ_F4118.16.1, REQ_F4118.16.2 |
 
 路由 `/sys/print-settings`（`data: { view: 'print' }`、`permissionGuard('SYS.PARAMETER.VIEW')`、`canDeactivate: [unsavedChangesGuard]`，選單 `layout-menu-sys-print-settings`）。重用 8.55 的 `ParameterSettings` 元件（ADR-027）：`view` 輸入（路由資料綁定）為 `print` 時標題為「列印設定」，只顯示 `print` 分組；8.55 則排除此分組。
 
@@ -342,23 +342,23 @@ WU-UI-ENTERSUBMIT（2026-12-19T04:08:46+08:00）：本模組有 `(ngSubmit)` 的
 
 | Requirement ID | Item | Description | Purpose | Format | Valid Range | Related I/O | Author | Related REQ_F |
 |---|---|---|---|---|---|---|---|---|
-| REQ_IO_A8.56.1 | Company Name (Input) | Input box for the printed company name. | Enable the user to set the document header. | Text | At most 100 characters; when blank, the company master name is used | None | Developer | REQ_F4118.18.1, REQ_F4118.18.2 |
-| REQ_IO_A8.56.2 | Address (Input) | Input box for the address. | Enable the user to set the document header. | Text | At most 200 characters | None | Developer | REQ_F4118.18.1, REQ_F4118.18.2 |
-| REQ_IO_A8.56.3 | Postal Code (Input) | Input box for the postal code. | Enable the user to set the document header. | Text | At most 10 characters | None | Developer | REQ_F4118.18.1, REQ_F4118.18.2 |
-| REQ_IO_A8.56.4 | Phone (Input) | Input box for the phone number. | Enable the user to set the document header. | Text | At most 30 characters | None | Developer | REQ_F4118.18.1, REQ_F4118.18.2 |
-| REQ_IO_A8.56.5 | Fax (Input) | Input box for the fax number. | Enable the user to set the document header. | Text | At most 30 characters | None | Developer | REQ_F4118.18.1, REQ_F4118.18.2 |
-| REQ_IO_A8.56.6 | Purchase Order Footer (Textarea) | Text area for the purchase order footer remark. | Enable the user to print a remark at the bottom of the purchase order. | Text (multi-line) | At most 500 characters | None | Developer | REQ_F4118.18.1, REQ_F4118.18.2 |
-| REQ_IO_A8.56.7 | Sales Delivery Footer (Textarea) | Text area for the sales delivery footer remark. | Enable the user to print a remark at the bottom of the delivery note. | Text (multi-line) | At most 500 characters | None | Developer | REQ_F4118.18.1, REQ_F4118.18.2 |
-| REQ_IO_A8.56.8 | Print Logo (Switch) | Switch to print the logo. | Enable the user to control whether documents show the logo. | `true` / `false` | Default No | None | Developer | REQ_F4118.18.1, REQ_F4118.18.2 |
-| REQ_IO_A8.56.9 | Print Stamp (Switch) | Switch to print the stamp. | Enable the user to control whether documents show the company stamp. | `true` / `false` | Default No | None | Developer | REQ_F4118.18.1, REQ_F4118.18.2 |
-| REQ_IO_A8.56.10 | Header Preview (Panel) | Panel previewing the header. | Enable the user to check the layout before saving. | Read-only | Updated in real time from the draft | REQ_IO_A8.56.1, REQ_IO_A8.56.2, REQ_IO_A8.56.3, REQ_IO_A8.56.4, REQ_IO_A8.56.5, REQ_IO_A8.56.8, REQ_IO_A8.56.9 | Developer | REQ_F4118.18.1 |
-| REQ_IO_A8.56.11 | Save (Button) | Button to save the print settings. | Enable the user to save all changed print settings in one batch. | Button | EDIT required; sends only changed items with `version` | REQ_IO_A8.56.1, REQ_IO_A8.56.2, REQ_IO_A8.56.3, REQ_IO_A8.56.4, REQ_IO_A8.56.5, REQ_IO_A8.56.6, REQ_IO_A8.56.7, REQ_IO_A8.56.8, REQ_IO_A8.56.9 | Developer | REQ_F4118.18.2 |
+| REQ_IO_A8.51.1 | Company Name (Input) | Input box for the printed company name. | Enable the user to set the document header. | Text | At most 100 characters; when blank, the company master name is used | None | Developer | REQ_F4118.16.1, REQ_F4118.16.2 |
+| REQ_IO_A8.51.2 | Address (Input) | Input box for the address. | Enable the user to set the document header. | Text | At most 200 characters | None | Developer | REQ_F4118.16.1, REQ_F4118.16.2 |
+| REQ_IO_A8.51.3 | Postal Code (Input) | Input box for the postal code. | Enable the user to set the document header. | Text | At most 10 characters | None | Developer | REQ_F4118.16.1, REQ_F4118.16.2 |
+| REQ_IO_A8.51.4 | Phone (Input) | Input box for the phone number. | Enable the user to set the document header. | Text | At most 30 characters | None | Developer | REQ_F4118.16.1, REQ_F4118.16.2 |
+| REQ_IO_A8.51.5 | Fax (Input) | Input box for the fax number. | Enable the user to set the document header. | Text | At most 30 characters | None | Developer | REQ_F4118.16.1, REQ_F4118.16.2 |
+| REQ_IO_A8.51.6 | Purchase Order Footer (Textarea) | Text area for the purchase order footer remark. | Enable the user to print a remark at the bottom of the purchase order. | Text (multi-line) | At most 500 characters | None | Developer | REQ_F4118.16.1, REQ_F4118.16.2 |
+| REQ_IO_A8.51.7 | Sales Delivery Footer (Textarea) | Text area for the sales delivery footer remark. | Enable the user to print a remark at the bottom of the delivery note. | Text (multi-line) | At most 500 characters | None | Developer | REQ_F4118.16.1, REQ_F4118.16.2 |
+| REQ_IO_A8.51.8 | Print Logo (Switch) | Switch to print the logo. | Enable the user to control whether documents show the logo. | `true` / `false` | Default No | None | Developer | REQ_F4118.16.1, REQ_F4118.16.2 |
+| REQ_IO_A8.51.9 | Print Stamp (Switch) | Switch to print the stamp. | Enable the user to control whether documents show the company stamp. | `true` / `false` | Default No | None | Developer | REQ_F4118.16.1, REQ_F4118.16.2 |
+| REQ_IO_A8.51.10 | Header Preview (Panel) | Panel previewing the header. | Enable the user to check the layout before saving. | Read-only | Updated in real time from the draft | REQ_IO_A8.51.1, REQ_IO_A8.51.2, REQ_IO_A8.51.3, REQ_IO_A8.51.4, REQ_IO_A8.51.5, REQ_IO_A8.51.8, REQ_IO_A8.51.9 | Developer | REQ_F4118.16.1 |
+| REQ_IO_A8.51.11 | Save (Button) | Button to save the print settings. | Enable the user to save all changed print settings in one batch. | Button | EDIT required; sends only changed items with `version` | REQ_IO_A8.51.1, REQ_IO_A8.51.2, REQ_IO_A8.51.3, REQ_IO_A8.51.4, REQ_IO_A8.51.5, REQ_IO_A8.51.6, REQ_IO_A8.51.7, REQ_IO_A8.51.8, REQ_IO_A8.51.9 | Developer | REQ_F4118.16.2 |
 
 ## 8.57 Logo & Stamp Edit Interface（WU-SYS-010d）
 
 | Interface No. | Interface | Related REQ_F |
 |---|---|---|
-| 8.57 | Logo & Stamp Edit Interface | REQ_F4118.19.1, REQ_F4118.19.2 |
+| 8.52 | Logo & Stamp Edit Interface | REQ_F4118.17.1, REQ_F4118.17.2 |
 
 路由 `/sys/logo-stamp`（`permissionGuard('SYS.PARAMETER.VIEW')`，選單 `layout-menu-sys-logo-stamp`「Logo 與印章」），元件 `src/frontend/src/app/modules/sys/company-images/company-images.ts`。
 
@@ -366,21 +366,21 @@ WU-UI-ENTERSUBMIT（2026-12-19T04:08:46+08:00）：本模組有 `(ngSubmit)` 的
 
 | Requirement ID | Item | Description | Purpose | Format | Valid Range | Related I/O | Author | Related REQ_F |
 |---|---|---|---|---|---|---|---|---|
-| REQ_IO_A8.57.1 | Logo Preview (Image) | Image previewing the logo. | Enable the user to check the current logo. | Read-only image | PNG / JPEG | None | Developer | REQ_F4118.19.1 |
-| REQ_IO_A8.57.2 | Stamp Preview (Image) | Image previewing the stamp. | Enable the user to check the current stamp. | Read-only image | PNG / JPEG | None | Developer | REQ_F4118.19.1 |
-| REQ_IO_A8.57.3 | Image Details (Text) | Text showing the file details. | Enable the user to see the file name, size, width, height and upload time. | Read-only | - | REQ_IO_A8.57.1, REQ_IO_A8.57.2 | Developer | REQ_F4118.19.1 |
-| REQ_IO_A8.57.4 | Upload / Replace (Button) | Button to upload or replace the image. | Enable the user to select an image file and upload it. | File (`accept="image/png,image/jpeg"`) | EDIT required; PNG / JPEG, 1 MB, width and height 16–2048 pixels | REQ_IO_A8.57.1, REQ_IO_A8.57.2 | Developer | REQ_F4118.19.2 |
-| REQ_IO_A8.57.5 | Delete (Button) | Button to delete the image. | Enable the user to delete the image. | Button | EDIT required; deletes with `version` after confirmation | REQ_IO_A8.57.1, REQ_IO_A8.57.2 | Developer | REQ_F4118.19.2 |
+| REQ_IO_A8.52.1 | Logo Preview (Image) | Image previewing the logo. | Enable the user to check the current logo. | Read-only image | PNG / JPEG | None | Developer | REQ_F4118.17.1 |
+| REQ_IO_A8.52.2 | Stamp Preview (Image) | Image previewing the stamp. | Enable the user to check the current stamp. | Read-only image | PNG / JPEG | None | Developer | REQ_F4118.17.1 |
+| REQ_IO_A8.52.3 | Image Details (Text) | Text showing the file details. | Enable the user to see the file name, size, width, height and upload time. | Read-only | - | REQ_IO_A8.52.1, REQ_IO_A8.52.2 | Developer | REQ_F4118.17.1 |
+| REQ_IO_A8.52.4 | Upload / Replace (Button) | Button to upload or replace the image. | Enable the user to select an image file and upload it. | File (`accept="image/png,image/jpeg"`) | EDIT required; PNG / JPEG, 1 MB, width and height 16–2048 pixels | REQ_IO_A8.52.1, REQ_IO_A8.52.2 | Developer | REQ_F4118.17.2 |
+| REQ_IO_A8.52.5 | Delete (Button) | Button to delete the image. | Enable the user to delete the image. | Button | EDIT required; deletes with `version` after confirmation | REQ_IO_A8.52.1, REQ_IO_A8.52.2 | Developer | REQ_F4118.17.2 |
 
 ## 8.76 Notification View Interface（WU-SYS-012b）
 
-頂列未讀數與 `/sys/notifications` 收件箱使用目前公司的資料；切換公司重新載入。列表按建立時間新到舊，顯示類別、標題、內文、時間、已讀狀態與站內連結；三語與深色模式沿用共用版型。已讀操作限本人通知，過期資料不顯示（REQ_F4118.33.2–3）。
+頂列未讀數與 `/sys/notifications` 收件箱使用目前公司的資料；切換公司重新載入。列表按建立時間新到舊，顯示類別、標題、內文、時間、已讀狀態與站內連結；三語與深色模式沿用共用版型。已讀操作限本人通知，過期資料不顯示（REQ_F4118.30.2–3）。
 
 | Requirement ID | Item | Description | Purpose | Format | Valid Range | Related I/O | Author | Related REQ_F |
 |---|---|---|---|---|---|---|---|---|
-| REQ_IO_A8.76.1 | Unread Badge (Label) | Unread count in the top bar. | Enable the user to notice new notifications quickly. | Integer | Hidden at 0; shown as 99+ above 99 | REQ_IO_A8.76.3 | Developer | REQ_F4118.33.2 |
-| REQ_IO_A8.76.2 | Unread Only (Button) | Button for the unread filter. | Enable the user to switch between all and unread notifications. | Button | Returns to page 1 after switching | REQ_IO_A8.76.3 | Developer | REQ_F4118.33.2 |
-| REQ_IO_A8.76.3 | Notification List (Table) | Table listing category, title, content, time and status with server-side paging. | Enable the user to browse the own notifications. | Paged table | 20 rows per page, server-side paging | REQ_IO_A8.76.2 | Developer | REQ_F4118.33.2 |
-| REQ_IO_A8.76.4 | Mark Read (Button) | Button to mark a single notification as read. | Enable the user to clear the unread state of that notification. | Button | Shown only when unread and the user has READ permission | REQ_IO_A8.76.3 | Developer | REQ_F4118.33.3 |
-| REQ_IO_A8.76.5 | Mark All Read (Button) | Button to mark all notifications as read. | Enable the user to clear the unread state of the own notifications in the current company. | Button | Disabled when the unread count is 0 | REQ_IO_A8.76.3 | Developer | REQ_F4118.33.3 |
-| REQ_IO_A8.76.6 | Open (Link) | Link to the in-app target. | Enable the user to go to the page related to the notification. | Internal route | Hidden when there is no route | REQ_IO_A8.76.3 | Developer | REQ_F4118.33.2 |
+| REQ_IO_A8.71.1 | Unread Badge (Label) | Unread count in the top bar. | Enable the user to notice new notifications quickly. | Integer | Hidden at 0; shown as 99+ above 99 | REQ_IO_A8.71.3 | Developer | REQ_F4118.30.2 |
+| REQ_IO_A8.71.2 | Unread Only (Button) | Button for the unread filter. | Enable the user to switch between all and unread notifications. | Button | Returns to page 1 after switching | REQ_IO_A8.71.3 | Developer | REQ_F4118.30.2 |
+| REQ_IO_A8.71.3 | Notification List (Table) | Table listing category, title, content, time and status with server-side paging. | Enable the user to browse the own notifications. | Paged table | 20 rows per page, server-side paging | REQ_IO_A8.71.2 | Developer | REQ_F4118.30.2 |
+| REQ_IO_A8.71.4 | Mark Read (Button) | Button to mark a single notification as read. | Enable the user to clear the unread state of that notification. | Button | Shown only when unread and the user has READ permission | REQ_IO_A8.71.3 | Developer | REQ_F4118.30.3 |
+| REQ_IO_A8.71.5 | Mark All Read (Button) | Button to mark all notifications as read. | Enable the user to clear the unread state of the own notifications in the current company. | Button | Disabled when the unread count is 0 | REQ_IO_A8.71.3 | Developer | REQ_F4118.30.3 |
+| REQ_IO_A8.71.6 | Open (Link) | Link to the in-app target. | Enable the user to go to the page related to the notification. | Internal route | Hidden when there is no route | REQ_IO_A8.71.3 | Developer | REQ_F4118.30.2 |

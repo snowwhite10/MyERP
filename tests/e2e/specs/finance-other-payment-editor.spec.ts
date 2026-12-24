@@ -64,9 +64,9 @@ test('FI-OP-UI-107 creates, edits, submits, withdraws, deletes and reports uncha
   await page.goto(PATH);
   await page.getByTestId('fi-op-create').click();
   await mkdir(DIRECTORY, { recursive: true });
-  await page.screenshot({ path: `${DIRECTORY}/6.11-create-light-zh-Hant.png`, fullPage: true });
+  await page.screenshot({ path: `${DIRECTORY}/6.8-create-light-zh-Hant.png`, fullPage: true });
   await chooseTheme(page, 'dark');
-  await page.screenshot({ path: `${DIRECTORY}/6.11-create-dark-zh-Hant.png`, fullPage: true });
+  await page.screenshot({ path: `${DIRECTORY}/6.8-create-dark-zh-Hant.png`, fullPage: true });
   await chooseTheme(page, 'light');
   await page.getByTestId('fi-op-save').click();
   await expect(page.getByTestId('fi-op-editor')).toContainText('請選擇費用類別');
@@ -76,12 +76,12 @@ test('FI-OP-UI-107 creates, edits, submits, withdraws, deletes and reports uncha
   // WU-P0-INVALID-FOCUS: the focused first error keeps a red border and a red ring; native selects and dates are red too.
   await expectErrorFocus(page.getByTestId('fi-op-payee'));
   for (const id of ['fi-op-category', 'fi-op-fund', 'fi-op-amount']) await expectErrorBorder(page.getByTestId(id));
-  await page.screenshot({ path: `${DIRECTORY}/6.11-validation-light-zh-Hant.png`, fullPage: true });
+  await page.screenshot({ path: `${DIRECTORY}/6.8-validation-light-zh-Hant.png`, fullPage: true });
   await chooseTheme(page, 'dark');
   await page.getByTestId('fi-op-payee').focus(); // the theme button took focus
   await expectErrorFocus(page.getByTestId('fi-op-payee'));
   await expectErrorBorder(page.getByTestId('fi-op-category'));
-  await page.screenshot({ path: `${DIRECTORY}/6.11-validation-dark-zh-Hant.png`, fullPage: true });
+  await page.screenshot({ path: `${DIRECTORY}/6.8-validation-dark-zh-Hant.png`, fullPage: true });
   await chooseTheme(page, 'light');
   await page.getByTestId('fi-op-payee').fill('Electricity');
   await page.getByTestId('fi-op-category').selectOption({ label: 'UTIL · Utilities' });
@@ -94,18 +94,18 @@ test('FI-OP-UI-107 creates, edits, submits, withdraws, deletes and reports uncha
   await expect(page.getByTestId('fi-op-editor')).toContainText('Electricity');
   expect(saved?.['status']).toBe('Draft');
   await expectClearLightAlert(page.getByTestId('fi-op-notice'), 'success');
-  await page.screenshot({ path: `${DIRECTORY}/6.11-saved-light-zh-Hant.png`, fullPage: true });
+  await page.screenshot({ path: `${DIRECTORY}/6.8-saved-light-zh-Hant.png`, fullPage: true });
   await chooseTheme(page, 'dark');
-  await page.screenshot({ path: `${DIRECTORY}/6.11-saved-dark-zh-Hant.png`, fullPage: true });
+  await page.screenshot({ path: `${DIRECTORY}/6.8-saved-dark-zh-Hant.png`, fullPage: true });
   await chooseLanguage(page, 'zh-Hans');
-  await page.screenshot({ path: `${DIRECTORY}/6.11-saved-dark-zh-Hans.png`, fullPage: true });
+  await page.screenshot({ path: `${DIRECTORY}/6.8-saved-dark-zh-Hans.png`, fullPage: true });
   await chooseLanguage(page, 'en');
-  await page.screenshot({ path: `${DIRECTORY}/6.11-saved-dark-en.png`, fullPage: true });
+  await page.screenshot({ path: `${DIRECTORY}/6.8-saved-dark-en.png`, fullPage: true });
   await chooseLanguage(page, 'zh-Hant');
   await page.getByTestId('fi-op-edit').click();
-  await page.screenshot({ path: `${DIRECTORY}/6.12-edit-dark-zh-Hant.png`, fullPage: true });
+  await page.screenshot({ path: `${DIRECTORY}/6.9-edit-dark-zh-Hant.png`, fullPage: true });
   await chooseTheme(page, 'light');
-  await page.screenshot({ path: `${DIRECTORY}/6.12-edit-light-zh-Hant.png`, fullPage: true });
+  await page.screenshot({ path: `${DIRECTORY}/6.9-edit-light-zh-Hant.png`, fullPage: true });
   await chooseTheme(page, 'dark');
   await page.getByTestId('fi-op-payee').fill('Electricity revised');
   await page.getByTestId('fi-op-save').click();
@@ -114,9 +114,9 @@ test('FI-OP-UI-107 creates, edits, submits, withdraws, deletes and reports uncha
   await page.getByTestId('fi-op-submit').click();
   await expect(page.getByTestId('fi-op-write-error')).toContainText('缺少費用科目對照');
   expect(saved?.['status']).toBe('Draft');
-  await page.screenshot({ path: `${DIRECTORY}/6.11-submit-rejected-dark-zh-Hant.png`, fullPage: true });
+  await page.screenshot({ path: `${DIRECTORY}/6.8-submit-rejected-dark-zh-Hant.png`, fullPage: true });
   await chooseTheme(page, 'light');
-  await page.screenshot({ path: `${DIRECTORY}/6.11-submit-rejected-light-zh-Hant.png`, fullPage: true });
+  await page.screenshot({ path: `${DIRECTORY}/6.8-submit-rejected-light-zh-Hant.png`, fullPage: true });
   await chooseTheme(page, 'dark');
   await page.getByTestId('fi-op-submit').click();
   await expect(page.getByTestId('fi-op-editor')).toContainText('待審批');
@@ -128,24 +128,24 @@ test('FI-OP-UI-107 creates, edits, submits, withdraws, deletes and reports uncha
   await expect(page.getByTestId('fi-op-row-7')).toHaveCount(0);
   expect(saved).toBeNull();
   await page.getByTestId('fi-op-manage-map').click();
-  await page.screenshot({ path: `${DIRECTORY}/6.32-normal-dark-zh-Hant.png`, fullPage: true });
+  await page.screenshot({ path: `${DIRECTORY}/6.27-normal-dark-zh-Hant.png`, fullPage: true });
   await page.getByTestId('fi-op-map-edit-3').click();
   await page.getByTestId('fi-op-map-code').fill('6101');
   await page.getByTestId('fi-op-map-save').click();
   await expect(page.getByTestId('fi-op-map-error')).toContainText('op-map-trace');
-  await page.screenshot({ path: `${DIRECTORY}/6.32-server-error-dark-zh-Hant.png`, fullPage: true });
+  await page.screenshot({ path: `${DIRECTORY}/6.27-server-error-dark-zh-Hant.png`, fullPage: true });
   await chooseTheme(page, 'light');
-  await page.screenshot({ path: `${DIRECTORY}/6.32-server-error-light-zh-Hant.png`, fullPage: true });
+  await page.screenshot({ path: `${DIRECTORY}/6.27-server-error-light-zh-Hant.png`, fullPage: true });
   await chooseTheme(page, 'dark');
   await page.getByTestId('fi-op-map-save').click();
   await expect(page.getByTestId('fi-op-map-notice')).toContainText('科目對照沒有變更');
-  await page.screenshot({ path: `${DIRECTORY}/6.32-unchanged-dark-zh-Hant.png`, fullPage: true });
+  await page.screenshot({ path: `${DIRECTORY}/6.27-unchanged-dark-zh-Hant.png`, fullPage: true });
   await chooseLanguage(page, 'en');
   await expect(page.getByTestId('fi-op-map-notice')).toContainText('No account mapping changed');
-  await page.screenshot({ path: `${DIRECTORY}/6.32-unchanged-dark-en.png`, fullPage: true });
+  await page.screenshot({ path: `${DIRECTORY}/6.27-unchanged-dark-en.png`, fullPage: true });
   await chooseTheme(page, 'light');
   await expectClearLightAlert(page.getByTestId('fi-op-map-notice'), 'warning');
-  await page.screenshot({ path: `${DIRECTORY}/6.32-unchanged-light-en.png`, fullPage: true });
+  await page.screenshot({ path: `${DIRECTORY}/6.27-unchanged-light-en.png`, fullPage: true });
 });
 
 test('FI-OP-UI-108 notices follow the saved result: duplicate reference, stale version, pending, posted, withdrawn, deleted', async ({ page, pageErrors }) => {
@@ -249,10 +249,10 @@ test('FI-OP-UI-108 notices follow the saved result: duplicate reference, stale v
   await shot('6.12-submitted-posted');
   await chooseLanguage(page, 'en');
   await expect(page.getByTestId('fi-op-notice')).toContainText('Payment OP2026110008 was approved and posted');
-  await page.screenshot({ path: `${DIRECTORY}/6.12-submitted-posted-light-en.png`, fullPage: true });
+  await page.screenshot({ path: `${DIRECTORY}/6.9-submitted-posted-light-en.png`, fullPage: true });
   await chooseLanguage(page, 'zh-Hans');
   await expect(page.getByTestId('fi-op-notice')).toContainText('已核准并过账');
-  await page.screenshot({ path: `${DIRECTORY}/6.12-submitted-posted-light-zh-Hans.png`, fullPage: true });
+  await page.screenshot({ path: `${DIRECTORY}/6.9-submitted-posted-light-zh-Hans.png`, fullPage: true });
   await chooseLanguage(page, 'zh-Hant');
   saved['status'] = 'Draft'; journalId = null;
   await page.getByTestId('fi-op-close').click();

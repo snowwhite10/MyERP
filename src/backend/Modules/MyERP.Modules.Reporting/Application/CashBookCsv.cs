@@ -5,7 +5,7 @@ using MyERP.Shared.Export;
 namespace MyERP.Modules.Reporting.Application;
 
 /// <summary>
-/// BI Cash &amp; Bank Report CSV text (interface 4.4.1.7.17, WU-FI-010b2, ADR-287, BR-BI-042). Column titles and row
+/// BI Cash &amp; Bank Report CSV text (interface 4.4.1.7.12, WU-FI-010b2, ADR-287, BR-BI-042). Column titles and row
 /// types follow zh-Hant / zh-Hans / en (MASTER_PROMPT 9.1, same wording as layout.cashBook.*); dates stay ISO and
 /// amounts invariant so the file reads the same in every locale. Every text cell from FI or MD is formula-safe.
 /// Layout: header, one Opening row, every movement in FI order, one Closing row (period debit / credit totals).

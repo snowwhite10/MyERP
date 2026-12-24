@@ -18,4 +18,4 @@ REQ_F4117.5.4–5 need authorised BI client and supplier statements whose every 
 
 ## Consequences
 
-BI has no FI table access and no balance arithmetic. An expired manifest makes view and export return FI's 409; the UI (WU-FI-009b2/b3) must offer a fresh capture. Each export page read re-loads the FI manifest, so very large statements cost O(lines²/200) decoding; the 10,000-line cap bounds this. Pages and field IDs `REQ_IO_A7.20/21.*` remain WU-FI-009b2/009b3.
+BI has no FI table access and no balance arithmetic. An expired manifest makes view and export return FI's 409; the UI (WU-FI-009b2/b3) must offer a fresh capture. Each export page read re-loads the FI manifest, so very large statements cost O(lines²/200) decoding; the 10,000-line cap bounds this. Pages and field IDs `REQ_IO_A7.15/21.*` remain WU-FI-009b2/009b3.

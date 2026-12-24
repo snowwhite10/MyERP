@@ -18,7 +18,7 @@ public sealed record UserUpdateRequest(bool IsActive, int Version);
 public sealed record UserPasswordResetRequest(string Password);
 
 /// <summary>
-/// 用戶維護（REQ_F4118.23.5–8）。範圍為 <c>X-Company-Id</c> 指定的公司：只列出及可修改在該公司有用戶公司關聯的用戶，
+/// 用戶維護（REQ_F4118.21.5–8）。範圍為 <c>X-Company-Id</c> 指定的公司：只列出及可修改在該公司有用戶公司關聯的用戶，
 /// 其他用戶一律回 404（ADR-016）。回應不含密碼雜湊、失敗次數或鎖定時間。
 /// </summary>
 [ApiController]

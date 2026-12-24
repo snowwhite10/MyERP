@@ -15,7 +15,7 @@ import { TaxCalculation, TaxCode, TaxDirection, TaxService } from './tax.service
 export const TAX_AMOUNT_PATTERN = /^-?\d{1,11}(\.\d{1,4})?$/;
 
 /**
- * 單行稅額試算（介面 8.86，ADR-038）：按業務日期與方向取稅率，再依幣別小數位計算未稅、稅額與含稅金額。
+ * 單行稅額試算（介面 8.81，ADR-038）：按業務日期與方向取稅率，再依幣別小數位計算未稅、稅額與含稅金額。
  * 只需 `MD.TAX_CODE.VIEW`；方向選項依稅別類型限制。
  */
 @Component({

@@ -78,7 +78,7 @@ export function collectionMapAccountErrors(error: unknown): Partial<Record<Colle
   return result;
 }
 
-/** FI sales collection account map (REQ_F4116.1.10, interface 6.25); the server scopes the map to the current company. */
+/** FI sales collection account map (REQ_F4116.1.10, interface 6.20); the server scopes the map to the current company. */
 @Injectable({ providedIn: 'root' })
 export class CollectionMapService {
   private readonly http = inject(HttpClient);

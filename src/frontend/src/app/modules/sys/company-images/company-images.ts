@@ -14,7 +14,7 @@ import {
 interface ImageMessage { kind: CompanyImageKind; key: string; conflict?: boolean; }
 
 /**
- * Logo 與印章頁（介面 8.57，REQ_F4118.19.1–2）：目前公司的 Logo 和印章各一張卡片，預覽、上傳／替換、刪除。
+ * Logo 與印章頁（介面 8.52，REQ_F4118.17.1–2）：目前公司的 Logo 和印章各一張卡片，預覽、上傳／替換、刪除。
  * 權限沿用系統參數（ADR-028）；是否列印在列印設定頁設定。
  */
 @Component({

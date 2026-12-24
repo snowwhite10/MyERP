@@ -2,7 +2,7 @@ import type { Page } from '@playwright/test';
 import { chooseLanguage, chooseTheme, expect, test } from '../support/fixtures';
 import { mockInventoryOptions } from '../support/inventory-selection';
 
-// WU-BI-002c7c interfaces 4.4.1.7.14–7.16 Inventory reports; API responses are mocked (page.route), screenshots for UX review.
+// WU-BI-002c7c interfaces 4.4.1.7.9–7.11 Inventory reports; API responses are mocked (page.route), screenshots for UX review.
 const SHOTS = '../qa/BI/screenshots/7.14';
 const TOTALS = '{"sourceRowCount":6,"openingRowCount":2,"movementCount":4,"inboundCount":2,"outboundCount":2,"balanceRowCount":3,"negativeClosingCount":1}';
 const NONE = '{"sourceRowCount":0,"openingRowCount":0,"movementCount":0,"inboundCount":0,"outboundCount":0,"balanceRowCount":0,"negativeClosingCount":0}';

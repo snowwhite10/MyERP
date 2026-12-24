@@ -37,4 +37,4 @@ link primary u14_8
 link reader view
 ```
 
-Figure 4.1.1.14 Human Resources Use Case Diagram
+Figure 4.1.1.13 Human Resources Use Case Diagram

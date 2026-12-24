@@ -29,7 +29,7 @@ import { eligibleAccounts, FundAccount, FundAccountService, FundDraft, FundQuery
 type Row = FundAccount | IncomeExpenseCategory;
 export const FUND_SETUP_KIND = new InjectionToken<'fund' | 'category'>('FUND_SETUP_KIND');
 
-/** 介面 8.20–8.22、8.42–8.44：兩種設定共用列表及表單，依用途限制參照科目。 */
+/** 介面 8.20–8.22、8.38–8.40：兩種設定共用列表及表單，依用途限制參照科目。 */
 @Component({
   selector: 'erp-fund-setup-page',
   imports: [ErpFormErrors, ReactiveFormsModule, TranslatePipe, NzAlertModule, NzButtonModule, NzInputModule,

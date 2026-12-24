@@ -4,7 +4,7 @@ using MyERP.Shared.Infrastructure.Persistence;
 
 namespace MyERP.Modules.Finance.Infrastructure;
 
-/// <summary>FI 收款核銷單據草稿、分配行與審批狀態（WU-FI-005b2；REQ_DS43.200–201；ADR-127）。</summary>
+/// <summary>FI 收款核銷單據草稿、分配行與審批狀態（WU-FI-005b2；REQ_DS43.116–117；ADR-127）。</summary>
 public sealed class CollectionSettlementDocumentDbModel : IModuleDbModel
 {
     public void Configure(ModelBuilder modelBuilder)

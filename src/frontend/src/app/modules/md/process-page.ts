@@ -33,7 +33,7 @@ const PERMISSIONS: Record<SortedMasterKind, string> = { category: 'MD.PROCESS_CA
 const I18N_SCOPES: Record<SortedMasterKind, string> = { category: 'processCategory', process: 'process', attribute: 'itemAttribute' };
 
 /**
- * 介面 8.51–8.53（工序類別）、8.27–8.29（工序）與 8.16（物料屬性定義）：共用列表、排序號、使用數與對話框；
+ * 介面 8.47–8.49（工序類別）、8.27–8.29（工序）與 8.16（物料屬性定義）：共用列表、排序號、使用數與對話框；
  * 工序另選類別、計件單位與標準工價。
  */
 @Component({

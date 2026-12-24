@@ -21,7 +21,7 @@ export const SUPPLIER_STATEMENT: StatementPageConfig = {
     kinds: { Charge: 'layout.statement.supplier.kindCharge', Allocation: 'layout.statement.supplier.kindAllocation' } },
 };
 
-/** BI Supplier Statement (interface 4.4.1.7.21, REQ_F4117.5.4, WU-FI-009b3): FI's saved AP statement, read-only. */
+/** BI Supplier Statement (interface 4.4.1.7.16, REQ_F4117.5.4, WU-FI-009b3): FI's saved AP statement, read-only. */
 @Component({
   selector: 'erp-supplier-statement',
   imports: [FormsModule, TranslatePipe, NzAlertModule, NzButtonModule, NzTableModule],

@@ -30,8 +30,8 @@ type Notice = { type: 'success' | 'warning'; key: string; params: Record<string,
 type RowAction = 'close' | 'reopen' | 'delete';
 
 /**
- * Accounting periods: view (interface 6.20, WU-FI-004c1) and create / date edit / close / reopen / delete
- * (interface 6.21, WU-FI-004c2). Each write has its own permission; `changed=false` is a warning, never a success.
+ * Accounting periods: view (interface 6.15, WU-FI-004c1) and create / date edit / close / reopen / delete
+ * (interface 6.16, WU-FI-004c2). Each write has its own permission; `changed=false` is a warning, never a success.
  */
 @Component({
   selector: 'erp-gl-period-page',

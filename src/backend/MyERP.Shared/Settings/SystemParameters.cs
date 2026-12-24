@@ -37,7 +37,7 @@ public static partial class ParameterKey
 }
 
 /// <summary>
-/// 模組宣告的公司層級系統參數（REQ_F4118.17）。<see cref="Group"/> 為畫面分組代碼（前端 i18n 用）；
+/// 模組宣告的公司層級系統參數（REQ_F4118.15）。<see cref="Group"/> 為畫面分組代碼（前端 i18n 用）；
 /// 只有 <see cref="ParameterType.WholeNumber"/>／<see cref="ParameterType.Number"/> 使用 <see cref="Minimum"/>／<see cref="Maximum"/>，
 /// 只有 <see cref="ParameterType.Text"/> 使用 <see cref="MaxLength"/>，只有 <see cref="ParameterType.Option"/> 使用 <see cref="Options"/>。
 /// 以工廠方法建立，宣告錯誤（鍵格式、預設值不合規則）在啟動時拋出。

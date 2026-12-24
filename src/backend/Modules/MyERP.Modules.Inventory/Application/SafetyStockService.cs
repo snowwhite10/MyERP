@@ -21,7 +21,7 @@ public sealed record SafetyStockRow(long Id, long ItemId, long WarehouseId, deci
 public sealed record SafetyStockPage(IReadOnlyList<SafetyStockRow> Items, int Page, int PageSize,
     long TotalCount, DateTime QueriedAt);
 
-/// <summary>REQ_F4115.26.1–3：門檻寫入與依已過帳異動帳計算低量。</summary>
+/// <summary>REQ_F4115.14.1–3：門檻寫入與依已過帳異動帳計算低量。</summary>
 public sealed class SafetyStockService(MyErpDbContext db, IInventoryReferenceGuard guard,
     IInventorySelectionOptions references, IClock clock,
     ICurrentUser user)

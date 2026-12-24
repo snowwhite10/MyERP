@@ -1,7 +1,7 @@
 import type { Page } from '@playwright/test';
 import { E2E_AUTHORIZATION, expect, test } from '../support/fixtures';
 
-/** 介面 8.15／8.16（REQ_F4118.44.1–4、45.1–6，ADR-045）：物料圖片、物料屬性與屬性定義頁。 */
+/** 介面 8.15／8.16（REQ_F4118.41.1–4、42.1–6，ADR-045）：物料圖片、物料屬性與屬性定義頁。 */
 const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64');
 const BOLT = { id: 1, code: 'BOLT', name: '螺栓', specification: null, baseUomId: 1, brandId: null, categoryId: null, isActive: true, version: 1 };
 

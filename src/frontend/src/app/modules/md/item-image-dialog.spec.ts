@@ -1,4 +1,4 @@
-// 介面 8.15（REQ_F4118.44.1–4）：物料圖片對話框的列表與預覽、上傳、排序號、主圖、刪除及錯誤處理（ADR-045）。
+// 介面 8.15（REQ_F4118.41.1–4）：物料圖片對話框的列表與預覽、上傳、排序號、主圖、刪除及錯誤處理（ADR-045）。
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ANIMATION_MODULE_TYPE } from '@angular/core';

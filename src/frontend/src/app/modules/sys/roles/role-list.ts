@@ -47,7 +47,7 @@ function notBlank(control: AbstractControl<string>): ValidationErrors | null {
 const SORTABLE = ['code', 'name'] as const;
 
 /**
- * 角色維護頁（介面 8.64，REQ_F4118.25.1–4）：伺服器端分頁、代碼／名稱排序與搜尋；
+ * 角色維護頁（介面 8.59，REQ_F4118.23.1–4）：伺服器端分頁、代碼／名稱排序與搜尋；
  * 新增／編輯對話框含資料範圍、全權與依模組分組的權限勾選；刪除使用中角色顯示 `SYS.ROLE.IN_USE`。
  */
 @Component({

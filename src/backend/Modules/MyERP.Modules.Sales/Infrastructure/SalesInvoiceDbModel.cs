@@ -6,7 +6,7 @@ using MyERP.Shared.Infrastructure.Persistence;
 namespace MyERP.Modules.Sales.Infrastructure;
 
 /// <summary>
-/// WU-SD-007a1 (ADR-176, REQ_DS43.206/207): invoice header and lines. Same-company FKs to the SD order, order line,
+/// WU-SD-007a1 (ADR-176, REQ_DS43.121/207): invoice header and lines. Same-company FKs to the SD order, order line,
 /// delivery and delivery line; FI identities are scalar values. The migration adds triggers 51032/51033.
 /// </summary>
 public sealed class SalesInvoiceDbModel : IModuleDbModel

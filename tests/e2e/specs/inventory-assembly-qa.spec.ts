@@ -71,18 +71,18 @@ for (const theme of ['light', 'dark'] as const) {
     if (theme === 'light') {
       editStatus = 0; await page.goto('/inv/assemblies/7/edit');
       await expect(page.getByTestId('inv-assembly-remark')).toHaveValue('Kit assembly');
-      await chooseLanguage(page, 'en'); await page.screenshot({ path: `${OUT}/5.11-normal-light-en.png`, fullPage: true });
+      await chooseLanguage(page, 'en'); await page.screenshot({ path: `${OUT}/5.10-normal-light-en.png`, fullPage: true });
       await page.goto('/inv/assemblies/new'); await expect(page.getByRole('heading', { level: 1 })).toHaveText('New assembly');
-      await page.screenshot({ path: `${OUT}/5.10-normal-light-en.png`, fullPage: true });
+      await page.screenshot({ path: `${OUT}/5.9-normal-light-en.png`, fullPage: true });
       await chooseLanguage(page, 'zh-Hans'); await expect(page.getByRole('heading', { level: 1 })).toHaveText('新增组装单');
-      await page.screenshot({ path: `${OUT}/5.10-normal-light-zh-Hans.png`, fullPage: true });
+      await page.screenshot({ path: `${OUT}/5.9-normal-light-zh-Hans.png`, fullPage: true });
       listState = 'normal'; await page.goto('/inv/assemblies');
       await expect(page.getByTestId('inv-assembly-row-7')).toBeVisible();
-      await page.screenshot({ path: `${OUT}/5.9-normal-light-zh-Hans.png`, fullPage: true });
-      await chooseLanguage(page, 'en'); await page.screenshot({ path: `${OUT}/5.9-normal-light-en.png`, fullPage: true });
+      await page.screenshot({ path: `${OUT}/5.8-normal-light-zh-Hans.png`, fullPage: true });
+      await chooseLanguage(page, 'en'); await page.screenshot({ path: `${OUT}/5.8-normal-light-en.png`, fullPage: true });
       await chooseLanguage(page, 'zh-Hans'); await page.goto('/inv/assemblies/7/edit');
       await expect(page.getByTestId('inv-assembly-remark')).toHaveValue('Kit assembly');
-      await page.screenshot({ path: `${OUT}/5.11-normal-light-zh-Hans.png`, fullPage: true });
+      await page.screenshot({ path: `${OUT}/5.10-normal-light-zh-Hans.png`, fullPage: true });
     }
   });
 }

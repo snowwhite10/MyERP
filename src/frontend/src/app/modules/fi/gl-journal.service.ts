@@ -63,7 +63,7 @@ export interface GlJournalQuery {
 
 const KNOWN_CODES = ['FI.GL_JOURNAL.NOT_FOUND', 'COMMON.PERMISSION.DENIED'];
 
-/** Read-only Posted GL journal API (REQ_F4116.10.3, interface 6.22); the server scopes rows to the current company. */
+/** Read-only Posted GL journal API (REQ_F4116.10.3, interface 6.17); the server scopes rows to the current company. */
 @Injectable({ providedIn: 'root' })
 export class GlJournalService {
   private readonly http = inject(HttpClient);

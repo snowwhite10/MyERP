@@ -23,7 +23,7 @@ type ValueRow = FormGroup<{ attributeId: FormControl<number | null>; value: Form
 const FIELD_KEY = /^attributes\[(\d+)\]\.(attributeId|value)$/;
 
 /**
- * 物料屬性對話框（介面 8.16，REQ_F4118.45.5–6，ADR-045）：查看需 `MD.ITEM.VIEW`；有 `MD.ITEM.EDIT` 時可增刪屬性列並整批儲存。
+ * 物料屬性對話框（介面 8.16，REQ_F4118.42.5–6，ADR-045）：查看需 `MD.ITEM.VIEW`；有 `MD.ITEM.EDIT` 時可增刪屬性列並整批儲存。
  * 新增列只能選啟用的屬性，已有值的停用屬性保留；後端欄位錯誤按索引標在對應列。
  */
 @Component({

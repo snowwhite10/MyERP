@@ -11,6 +11,6 @@ This keeps Draft editing possible before all numbers are known, while preventing
 
 ## Renumbering and posting (2026-11-20, merge of WU-SD-004a2b14)
 
-This decision was written on `feature/sd-delivery-line-tracking` as ADR-140. While the branch waited for a full regression, `main` used ADR-140 for the sales-order status JSON contract, so the branch decision was renumbered ADR-145 when merged. The table keeps REQ_DS43.203.
+This decision was written on `feature/sd-delivery-line-tracking` as ADR-140. While the branch waited for a full regression, `main` used ADR-140 for the sales-order status JSON contract, so the branch decision was renumbered ADR-145 when merged. The table keeps REQ_DS43.118.
 
 WU-SD-004b1 (ADR-144) moved the delivery locks, snapshot and line loading into the shared `SalesDeliveryPosting`. On merge, `SalesDeliveryPosting.LoadLinesAsync` also loads this delivery's selections by index seek, and `PostAsync` maps them to INV `InventoryTrackingLine` in `seq_no` order: a lot keeps its quantity, a serial is one unit, and no manufacture or expiry date is sent for an outbound. An untracked line sends no tracking. Both the SYS final-approval handler and zero-step submission use this path, so INV checks lot balance and serial availability inside the same transaction. An INV refusal rolls back SYS and SD together, as ADR-144 describes.

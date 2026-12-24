@@ -11,7 +11,7 @@ public sealed record ItemAttributeResponse(long Id, string Code, string Name, in
 public sealed record CreateItemAttributeRequest(string Code, string Name, int SortOrder);
 public sealed record UpdateItemAttributeRequest(string Name, int SortOrder, bool IsActive, int Version);
 
-/// <summary>物料屬性定義（REQ_F4118.45.1–4、ADR-045），例如顏色、尺寸；單層清單，預設按排序號。</summary>
+/// <summary>物料屬性定義（REQ_F4118.42.1–4、ADR-045），例如顏色、尺寸；單層清單，預設按排序號。</summary>
 [ApiController]
 [Route("api/v1/md/item-attributes")]
 [Produces("application/json")]
@@ -75,7 +75,7 @@ public sealed class ItemAttributesController(ItemAttributeService service) : Con
 public sealed record ReplaceItemAttributesRequest(IReadOnlyList<ItemAttributeValueInput>? Attributes);
 
 /// <summary>
-/// 物料的屬性值（REQ_F4118.45.5–6、介面 8.16、ADR-045）。查看用 <c>MD.ITEM.VIEW</c>，整批取代用 <c>MD.ITEM.EDIT</c>。
+/// 物料的屬性值（REQ_F4118.42.5–6、介面 8.16、ADR-045）。查看用 <c>MD.ITEM.VIEW</c>，整批取代用 <c>MD.ITEM.EDIT</c>。
 /// </summary>
 [ApiController]
 [Route("api/v1/md/items/{itemId:long}/attributes")]

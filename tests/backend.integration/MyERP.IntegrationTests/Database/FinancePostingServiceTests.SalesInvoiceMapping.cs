@@ -75,7 +75,7 @@ public sealed partial class FinancePostingServiceTests
     [Fact]
     public async Task SalesInvoiceMapTableIsOneRowPerCompanyWithCheckedCodesAndNoDeleteOrVersionRewind()
     {
-        // FI-SALES-MAP-001（REQ_DS43.191）：結構、唯一公司鍵、檢查與觸發器。
+        // FI-SALES-MAP-001（REQ_DS43.107）：結構、唯一公司鍵、檢查與觸發器。
         var token = TestContext.Current.CancellationToken;
         await using var db = database.CreateRawContext();
         Assert.Equal(1, await db.Database.SqlQueryRaw<int>(

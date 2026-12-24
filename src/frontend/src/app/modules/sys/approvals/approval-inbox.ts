@@ -54,7 +54,7 @@ export interface ApprovalDecisionDialog {
 }
 
 /**
- * 審批待辦頁（介面 8.70，REQ_F4118.29.5–7、29.9）：「我的待辦」（`SYS.APPROVAL.PROCESS`）列出本人或代理可處理的步驟，
+ * 審批待辦頁（介面 8.65，REQ_F4118.27.5–7、27.9）：「我的待辦」（`SYS.APPROVAL.PROCESS`）列出本人或代理可處理的步驟，
  * 可核准或駁回（駁回必填意見）；最終核准被單據模組以可覆核的超額拒絕時（422 `SAL.CREDIT.LIMIT_EXCEEDED`），
  * 顯示超額並要求覆核理由後再送出（ADR-173）；「審批歷史」（`SYS.APPROVAL.VIEW`）依單據類型、狀態與關鍵字查詢；明細顯示各步驟的處理記錄。
  */

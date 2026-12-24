@@ -188,7 +188,7 @@ for (const language of ['zh-Hans', 'en'] as const) {
     await page.getByTestId('inv-flow-search').click();
     await expect(page.getByTestId('inv-flow-table')).toContainText('9.000000');
     await expect(page.getByTestId('inv-flow-snapshot')).toContainText(language === 'en' ? 'Rows: 1' : '共 1 行');
-    await page.screenshot({ path: `${OUT}/5.27-normal-light-${language}.png`, fullPage: true });
+    await page.screenshot({ path: `${OUT}/5.25-normal-light-${language}.png`, fullPage: true });
   });
 }
 

@@ -3,7 +3,7 @@ using MyERP.Shared.Domain;
 namespace MyERP.Modules.Inventory.Domain;
 
 /// <summary>
-/// 其他出庫單表頭（inv_other_issue，REQ_DS43.138，ADR-057）。草稿與駁回後可修訂；送審後明細凍結，
+/// 其他出庫單表頭（inv_other_issue，REQ_DS43.54，ADR-057）。草稿與駁回後可修訂；送審後明細凍結，
 /// 最終核准與 <c>OTHER_ISSUE</c> 異動帳過帳同一交易完成，狀態直接成為 <see cref="InventoryDocumentStatus.Posted"/>。
 /// </summary>
 public sealed class OtherIssue : BusinessEntity, ISoftDeletable
@@ -22,7 +22,7 @@ public sealed class OtherIssue : BusinessEntity, ISoftDeletable
     public decimal TotalAmount => Lines.Sum(x => x.Amount);
 }
 
-/// <summary>其他出庫明細（inv_other_issue_line，REQ_DS43.139）：數量為物料基本單位；物料、倉庫、儲位跨模組只存 ID。</summary>
+/// <summary>其他出庫明細（inv_other_issue_line，REQ_DS43.55）：數量為物料基本單位；物料、倉庫、儲位跨模組只存 ID。</summary>
 public sealed class OtherIssueLine : BusinessEntity
 {
     public long IssueId { get; set; }
@@ -43,7 +43,7 @@ public sealed class OtherIssueLine : BusinessEntity
     public List<OtherIssueLineTracking> Tracking { get; } = [];
 }
 
-/// <summary>其他出庫明細的批號或序號（inv_other_issue_line_tracking，REQ_DS43.146）：擇一填寫，過帳時核對該結存鍵的批序號結存。</summary>
+/// <summary>其他出庫明細的批號或序號（inv_other_issue_line_tracking，REQ_DS43.62）：擇一填寫，過帳時核對該結存鍵的批序號結存。</summary>
 public sealed class OtherIssueLineTracking : BusinessEntity
 {
     public long LineId { get; set; }

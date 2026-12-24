@@ -11,7 +11,7 @@ using MyERP.Shared.Time;
 namespace MyERP.Modules.System.Application.Numbering;
 
 /// <summary>
-/// <see cref="INumberGenerator"/> 的 SYS 實作（REQ_F4118.28.5、ADR-021）。
+/// <see cref="INumberGenerator"/> 的 SYS 實作（REQ_F4118.26.5、ADR-021）。
 /// 交易級應用鎖只序列化相同公司、規則與週期的取號；不同鍵不共用缺列範圍鎖。
 /// 語句在 DbContext 目前的交易內執行，交易回滾即退回流水號。
 /// </summary>

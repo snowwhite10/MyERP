@@ -20,4 +20,4 @@ link primary u10_4
 link reader view
 ```
 
-Figure 4.1.1.10 Controlling Use Case Diagram
+Figure 4.1.1.9 Controlling Use Case Diagram

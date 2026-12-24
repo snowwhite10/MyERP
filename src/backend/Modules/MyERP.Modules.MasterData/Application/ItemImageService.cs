@@ -14,7 +14,7 @@ public sealed record ItemImageView(long Id, long ItemId, string ContentType, str
 public sealed record ItemImageContent(string ContentType, string FileName, byte[] Content, int Version);
 
 /// <summary>
-/// 物料圖片維護（REQ_F4118.44.1–4、ADR-045）。上傳時以內容判斷類型並檢查大小、尺寸與張數；
+/// 物料圖片維護（REQ_F4118.41.1–4、ADR-045）。上傳時以內容判斷類型並檢查大小、尺寸與張數；
 /// 有圖片的物料恰好一張主圖。上傳、修改、刪除以公司級 applock 序列化，確保張數上限與主圖接任在併發下正確。
 /// </summary>
 public sealed class ItemImageService(MyErpDbContext db)

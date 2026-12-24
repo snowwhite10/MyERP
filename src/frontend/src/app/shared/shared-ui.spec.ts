@@ -1,4 +1,4 @@
-// WU-SYS-014 共用介面（REQ_F4118.31.1–6）：確認框、提示框、選擇視窗、列表頁／單據頁範本、日期快選、狀態標籤。
+// WU-SYS-014 共用介面（REQ_F4118.28.1–6）：確認框、提示框、選擇視窗、列表頁／單據頁範本、日期快選、狀態標籤。
 import { HttpErrorResponse } from '@angular/common/http';
 import { ANIMATION_MODULE_TYPE, Component, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';

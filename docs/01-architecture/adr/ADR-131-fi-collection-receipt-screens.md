@@ -8,7 +8,7 @@ WU-FI-005c covers the receipt screens, the settlement screens with per-line allo
 
 ## Decision
 
-- **Split.** 005c1 receipt list, detail and create/edit form (interface 6.26–6.28, mocked E2E and screenshot QA); 005c2 settlement list and per-line allocation form (6.29–6.30, `lineErrors` shown per row); 005c3 number-rule demo seed (through a SYS seed contract, FI does not write SYS tables) and real-API E2E for both screens. The parent 005c is not counted.
+- **Split.** 005c1 receipt list, detail and create/edit form (interface 6.21–6.23, mocked E2E and screenshot QA); 005c2 settlement list and per-line allocation form (6.29–6.30, `lineErrors` shown per row); 005c3 number-rule demo seed (through a SYS seed contract, FI does not write SYS tables) and real-API E2E for both screens. The parent 005c is not counted.
 - **Routes.** `/ar/sales-collections` (`AR.COLLECTION.VIEW`), `/ar/sales-collections/new` (`CREATE`) and `/ar/sales-collections/:id/edit` (`EDIT`), both with the unsaved-changes guard. Menu Finance → Sales collections, after Customer credit limits.
 - **Exact money.** Responses are read as text and `amount`/`unappliedAmount` are kept as exact decimal text (`parseJsonWithDecimalText`, same as the GL journal page). The request body is built as JSON text and the validated amount digits are written as a JSON number. A JavaScript `number` would round 15 integer digits plus 4 decimals.
 - **Actions follow the API.** Draft: edit, submit, delete. Rejected: edit, delete. Pending: withdraw. Posted: no action. Hidden actions are explained by a state hint in the detail panel and in the read-only form. There are no approve or reject buttons here: SYS owns them.
