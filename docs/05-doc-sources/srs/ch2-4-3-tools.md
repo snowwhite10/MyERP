@@ -10,4 +10,4 @@ The project uses the following development and verification tools. Package versi
 | Git and PowerShell | Version source and run development, verification and document generation scripts. |
 | xUnit, Angular tests and Playwright | Run backend, frontend and browser tests. |
 
-Serilog writes application logs; Application Insights is optional and requires an explicit connection string. Docker is not part of the development or delivery path.
+Serilog writes application logs to local files on the API host. Docker is not part of the development or delivery path.

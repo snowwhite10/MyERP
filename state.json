@@ -25,9 +25,9 @@
                     "SCM":  "IN_PROGRESS"
                 },
     "idCounters":  {
-                       "REQ_DS43":  249,
-                       "ADR":  296,
-                       "nextSrsModuleNo":  17
+                       "REQ_DS43":  164,
+                       "ADR":  297,
+                       "nextSrsModuleNo":  16
                    },
     "workUnitAttempts":  {
                              "WU-FI-006c3":  0,

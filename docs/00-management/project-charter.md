@@ -26,16 +26,16 @@ MyERP 是一套由 AI 代理（Claude Code / Codex，經 Runner 無人值守輪�
 | 4 | Purchase | PUR | P1 | 12 | 7 |
 | 2 | Sales | SD | P1 | 12 | 7 |
 | 6 | Accounting | FI | P2 | 36 | 16 |
-| 10 | Controlling | CO | P2 | 0（擴充） | 0 |
+| 9 | Controlling | CO | P2 | 0（擴充） | 0 |
 | 7 | Report | BI | P2 / P5 | 23 | 22 |
 | 3 | Production | PP | P3 | 28 | 15 |
-| 11 | Quality | QM | P3 | 0（擴充） | 0 |
-| 12 | Maintenance | PM | P3 | 0（擴充） | 0 |
-| 13 | CRM | CRM | P4 | 0（擴充） | 0 |
-| 14 | Human Resources | HR | P4 | 0（擴充） | 0 |
-| 15 | Project | PS | P4 | 0（擴充） | 0 |
-| 16 | Supply Chain | SCM | P4 | 0（擴充） | 0 |
-| 9 | General Interface（確認框、提示框、選擇視窗） | 前端共用 | P0 | — | 3 |
+| 10 | Quality | QM | P3 | 0（擴充） | 0 |
+| 11 | Maintenance | PM | P3 | 0（擴充） | 0 |
+| 12 | CRM | CRM | P4 | 0（擴充） | 0 |
+| 13 | Human Resources | HR | P4 | 0（擴充） | 0 |
+| 14 | Project | PS | P4 | 0（擴充） | 0 |
+| 15 | Supply Chain | SCM | P4 | 0（擴充） | 0 |
+| — | （共用元件歸入使用它們的模組；原第 9 號 General Interface 已取消，ADR-297） | 前端共用 | P0 | — | 3 |
 | **合計** | | | | **222** | **150** |
 
 另：BlueWhale 資料表 88 張（REQ_DS43），其中 3 張 WONT_DO（CartList、DataBacklist、Months，理由見 ADR-002 / reference-notes 4A），其餘映射到 MyERP 表（可合併）。
@@ -47,7 +47,7 @@ MyERP 是一套由 AI 代理（Claude Code / Codex，經 Runner 無人值守輪�
 - 共用服務：單號規則、審批流程引擎、過帳引擎（`IGlPostingService`）、站內通知。
 - 報表：儀表板、比較 / 鑽取 / 匯出 / 排程發送。
 - 文件：SRS / SDS（英文、BlueWhale 格式）、Excel 需求總表、原型與實際系統截圖。
-- Phase 5：創意擴充（MASTER_PROMPT 17）產生的新功能，SRS 模組編號 17 起追加。
+- Phase 5：創意擴充（MASTER_PROMPT 17）產生的新功能，SRS 模組編號 16 起追加。
 
 ### 2.3 不在範圍內
 

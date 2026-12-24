@@ -2,7 +2,7 @@
 
 ## WU-CO-000d scenarios (design only)
 
-`myerp-test-scenarios` categories are covered below. U = unit, I = integration with real SQL and owner contracts, E = authorised Playwright. Later implementation units first write failing product tests. Every E case asserts translated visible text, severity, counts/reasons and an independent read of persisted CO state plus owner FI/INV/PP source state. All product cases are TODO; this unit adds no executable CO test or product acceptance.
+`myerp-test-scenarios` categories are covered below. U = unit, I = integration with real SQL and owner contracts, E = authorized Playwright. Later implementation units first write failing product tests. Every E case asserts translated visible text, severity, counts/reasons and an independent read of persisted CO state plus owner FI/INV/PP source state. All product cases are TODO; this unit adds no executable CO test or product acceptance.
 
 | ID | Class | Scenario and assertion | Level | Requirements | Status |
 |---|---|---|---|---|---|

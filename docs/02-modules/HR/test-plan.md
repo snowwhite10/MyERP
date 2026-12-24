@@ -2,7 +2,7 @@
 
 ## WU-HR-000d scenarios (design only)
 
-`myerp-test-scenarios` categories apply. U = unit, I = real SQL integration with owner Application contracts, E = authorised Playwright. Implementation units first write failing product tests. All cases below are TODO; this design has no executable HR product acceptance. Every E case compares translated visible message, severity, counts and row reasons with independently read saved HR and SYS/FI/provider outcomes.
+`myerp-test-scenarios` categories apply. U = unit, I = real SQL integration with owner Application contracts, E = authorized Playwright. Implementation units first write failing product tests. All cases below are TODO; this design has no executable HR product acceptance. Every E case compares translated visible message, severity, counts and row reasons with independently read saved HR and SYS/FI/provider outcomes.
 
 | ID | Class | Scenario and assertion | Level | Requirements | Status |
 |---|---|---|---|---|---|

@@ -12,8 +12,7 @@ case left u5_4 5.4 Product Assembly
 case left u5_5 5.5 Product Disassembly
 case left u5_6 5.6 Inventory Transfer
 case left u5_7 5.7 Stocktake
-case left u5_20 5.20 Select Data
-case left u5_21 5.21 Inventory Foundation
+case left u5_8 5.8 Select Data
 case right au5_2 Approve or reject Other Inbound
 case right au5_3 Approve or reject Other Outbound
 case right au5_4 Approve or reject Product Assembly
@@ -40,8 +39,7 @@ link approver au5_6
 link primary u5_7
 extend au5_7 u5_7
 link approver au5_7
-link primary u5_20
-link primary u5_21
+link primary u5_8
 link reader view
 ```
 

@@ -272,11 +272,13 @@ REQ_F4115.7.1 的對象是 stocktake（不是 inventory transfer）；7.3–7.7 
 
 ## WU-INV-NRSEED INV 示範單號規則（ADR-238）
 
-| Sub-function No. | Sub-function |
+Development-only function: it supports the Development environment and is not part of the product requirement set, so it has no SRS number and is not published in the SRS, SDS or requirements workbook (ADR-297).
+
+| Internal function | Name |
 |---|---|
 | DEV-INVNUM | Inventory Demo Number Rules |
 
-| Requirement ID | Version | Description | Author | Acceptance Criteria |
+| Internal ID | Version | Description | Author | Acceptance Criteria |
 |---|---|---|---|---|
 | DEV-INVNUM-1 | 1.0 | System should provide demo number rules for inventory documents so a seeded Development database can create them without manual setup. | Developer | INV 經 SYS 種子契約宣告 `INV.TRANSFER` TF、`INV.STOCKTAKE` ST、`INV.ASSEMBLY` AS、`INV.DISASSEMBLY` DA、`INV.OTHER_RECEIPT` OR、`INV.OTHER_ISSUE` OI，年月＋4 位、每月重設；每間種子公司一條、啟用；可經單號產生服務取號（交易回滾不佔號）；重跑不新增、不覆蓋用戶已修改或停用的規則。 |
 

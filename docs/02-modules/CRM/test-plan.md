@@ -2,7 +2,7 @@
 
 ## WU-CRM-000d scenarios (design only)
 
-`myerp-test-scenarios` categories apply. U = unit, I = real SQL integration with owner Application contracts, E = authorised Playwright. Implementation units must first write failing product tests. All cases below are TODO; this design has no executable CRM product acceptance. Every E case must compare translated visible message, severity, counts and row reasons with independently read saved CRM and MD/SD/provider outcomes.
+`myerp-test-scenarios` categories apply. U = unit, I = real SQL integration with owner Application contracts, E = authorized Playwright. Implementation units must first write failing product tests. All cases below are TODO; this design has no executable CRM product acceptance. Every E case must compare translated visible message, severity, counts and row reasons with independently read saved CRM and MD/SD/provider outcomes.
 
 | ID | Class | Scenario and assertion | Level | Requirements | Status |
 |---|---|---|---|---|---|

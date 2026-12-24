@@ -9,10 +9,10 @@ case left u8_2 8.2 Supplier Management
 case left u8_3 8.3 Product Management
 case left u8_4 8.4 Warehouse Management
 case left u8_5 8.5 Account Management
-case left u8_7 8.7 Process Management
-case left u8_8 8.8 Client Category
-case left u8_9 8.9 Supplier Category
-case left u8_10 8.10 Item Category
+case left u8_6 8.6 Process Management
+case left u8_7 8.7 Client Category
+case left u8_8 8.8 Supplier Category
+case left u8_9 8.9 Item Category
 case right au8_1 Approve or reject Clients
 case right au8_2 Approve or reject Suppliers
 link primary u8_1
@@ -24,10 +24,10 @@ link approver au8_2
 link primary u8_3
 link primary u8_4
 link primary u8_5
+link primary u8_6
 link primary u8_7
 link primary u8_8
 link primary u8_9
-link primary u8_10
 ```
 
 Figure 4.1.1.8 Settings Use Case Diagram (Part 1 of 5)

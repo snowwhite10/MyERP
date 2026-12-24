@@ -2,7 +2,7 @@
 
 ## WU-QM-000d scenarios (design only)
 
-`myerp-test-scenarios` categories are applied below. U = unit, I = integration with real SQL and owner Application contracts, E = authorised Playwright. Later implementation units first write failing product tests. Every E case asserts translated visible message, severity, counts and reasons plus an independent persisted QM read and owner PUR/PP/INV read. All product cases are TODO: no executable QM test or product acceptance is claimed here.
+`myerp-test-scenarios` categories are applied below. U = unit, I = integration with real SQL and owner Application contracts, E = authorized Playwright. Later implementation units first write failing product tests. Every E case asserts translated visible message, severity, counts and reasons plus an independent persisted QM read and owner PUR/PP/INV read. All product cases are TODO: no executable QM test or product acceptance is claimed here.
 
 | ID | Class | Scenario and assertion | Level | Requirements | Status |
 |---|---|---|---|---|---|

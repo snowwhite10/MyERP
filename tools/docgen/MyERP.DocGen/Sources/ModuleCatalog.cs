@@ -1,9 +1,9 @@
 namespace MyERP.DocGen.Sources;
 
-/// <summary>SRS 模組（MASTER_PROMPT 15.1，編號固定不得重排）。</summary>
+/// <summary>SRS 模組（MASTER_PROMPT 15.1）。編號連續、不得跳號；每個模組在 SRS 4.1、4.4、4.5 與 SDS 4.2 都要有章節（ADR-297）。</summary>
 /// <param name="Number">SRS 模組編號，出現在需求 ID 中。</param>
 /// <param name="Name">英文名稱（4.1.1 / 4.4.1 小節標題用 "{Name} Module"）。</param>
-/// <param name="FeatureTitle">SRS 2.2 小節標題；null 表示 2.2 不設小節（User、General Interface）。</param>
+/// <param name="FeatureTitle">SRS 2.2 小節標題；null 表示 2.2 不設小節（User）。</param>
 /// <param name="Codes">對應的 MyERP 模組代碼。</param>
 public sealed record SrsModule(int Number, string Name, string? FeatureTitle, IReadOnlyList<string> Codes);
 
@@ -19,18 +19,17 @@ public static class ModuleCatalog
         new(6, "Accounting", "Accounting Management", ["FI"]),
         new(7, "Report", "Report Management", ["BI"]),
         new(8, "Settings", "Setting Management", ["MD", "SYS"]),
-        new(9, "General Interface", null, []),
-        new(10, "Controlling", "Controlling Management", ["CO"]),
-        new(11, "Quality", "Quality Management", ["QM"]),
-        new(12, "Maintenance", "Maintenance Management", ["PM"]),
-        new(13, "CRM", "Customer Relationship Management", ["CRM"]),
-        new(14, "Human Resources", "Human Resources Management", ["HR"]),
-        new(15, "Project", "Project Management", ["PS"]),
-        new(16, "Supply Chain", "Supply Chain Management", ["SCM"]),
+        new(9, "Controlling", "Controlling Management", ["CO"]),
+        new(10, "Quality", "Quality Management", ["QM"]),
+        new(11, "Maintenance", "Maintenance Management", ["PM"]),
+        new(12, "CRM", "Customer Relationship Management", ["CRM"]),
+        new(13, "Human Resources", "Human Resources Management", ["HR"]),
+        new(14, "Project", "Project Management", ["PS"]),
+        new(15, "Supply Chain", "Supply Chain Management", ["SCM"]),
     ];
 
     public static SrsModule? Find(int number) => All.FirstOrDefault(m => m.Number == number);
 
-    /// <summary>標題用名稱；未登錄的編號（17+ 創意擴充）以 "Module N" 代替，並由一致性檢查報錯。</summary>
+    /// <summary>標題用名稱；未登錄的編號（16+ 創意擴充）以 "Module N" 代替，並由一致性檢查報錯。</summary>
     public static string NameOf(int number) => Find(number)?.Name ?? $"Module {number}";
 }

@@ -18,4 +18,4 @@ erDiagram
     HR_EMPLOYEE ||--o{ HR_ENROLMENT : attends
 ```
 
-SYS identities, organisational units, approval and audit; FI journals and payment facts remain owner data. HR stores confirmed IDs, versions, command keys and source cutoffs only. Sensitive fields need explicit encryption, masking, retention and access design in their implementation unit.
+SYS identities, organizational units, approval and audit; FI journals and payment facts remain owner data. HR stores confirmed IDs, versions, command keys and source cutoffs only. Sensitive fields need explicit encryption, masking, retention and access design in their implementation unit.

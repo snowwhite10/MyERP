@@ -2,7 +2,7 @@
 
 ## WU-SCM-000d scenarios (design only)
 
-`myerp-test-scenarios` categories apply. U = unit, I = real SQL integration through owner Application contracts, E = authorised Playwright. All cases are TODO; implementation units first write failing product tests. Every E case compares translated visible message, severity, counts and row reasons with independently read saved SCM and owner outcomes.
+`myerp-test-scenarios` categories apply. U = unit, I = real SQL integration through owner Application contracts, E = authorized Playwright. All cases are TODO; implementation units first write failing product tests. Every E case compares translated visible message, severity, counts and row reasons with independently read saved SCM and owner outcomes.
 
 | ID | Class | Scenario and assertion | Level | Requirements | Status |
 |---|---|---|---|---|---|
@@ -29,7 +29,7 @@ Traceability: forecast 1.1–1.3 → BR-SCM-001–005,012–015 → SCM-BASE-001
 
 ## WU-SCM-001d source-contract scenarios (design only)
 
-`myerp-test-scenarios` checklist applied. These are executable acceptance cases for the future owner-reader and 001a slices; they remain TODO because this unit has no product code. Every E case must assert the translated severity, counts and per-source reason against a saved version and independent owner read. `U` tests the method/manifest validator; `I` uses real SQL and two connections; `E` uses the authorised UI.
+`myerp-test-scenarios` checklist applied. These are executable acceptance cases for the future owner-reader and 001a slices; they remain TODO because this unit has no product code. Every E case must assert the translated severity, counts and per-source reason against a saved version and independent owner read. `U` tests the method/manifest validator; `I` uses real SQL and two connections; `E` uses the authorized UI.
 
 | ID | Class | Scenario and assertion | Level | Requirements | Status |
 |---|---|---|---|---|---|

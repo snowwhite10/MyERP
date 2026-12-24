@@ -307,9 +307,14 @@ public sealed class RequirementSourceLoader(RepositoryLayout layout)
         return value.Length == 0 ? fallback : value;
     }
 
-    private static IReadOnlyList<string> Ids(MarkdownTable table, IReadOnlyList<string> row, string column)
+    private static List<string> Ids(MarkdownTable table, IReadOnlyList<string> row, string column)
     {
         var index = table.ColumnIndex(column);
-        return index < 0 ? [] : MarkdownInline.SplitIds(row[index]);
+        // DEV-SEED-1 等開發用功能的內部 ID 不屬需求集，不輸出也不追溯（ADR-297）
+        return index < 0 ? [] : [.. MarkdownInline.SplitIds(row[index])
+            .Where(id => !id.StartsWith(InternalIdPrefix, StringComparison.Ordinal))];
     }
+
+    /// <summary>只供開發使用的功能（不分配 SRS 編號）的內部 ID 前綴，例如 DEV-SEED-1。</summary>
+    public const string InternalIdPrefix = "DEV-";
 }

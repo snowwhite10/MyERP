@@ -4,11 +4,22 @@
 
 HR owns employment records, workforce structure, rosters, attendance, leave, payroll calculations, recruitment, performance and training. SYS owns login identities, permissions and audit; FI owns accounting periods and posted journals. An employee may have a linked SYS user, but neither identity implies the other. This unit supplies design only: no migration, endpoint, screen or product acceptance.
 
+| Sub-function No. | Sub-function |
+|---|---|
+| 13.1 | Employee Records |
+| 13.2 | Workforce Assignment |
+| 13.3 | Attendance |
+| 13.4 | Payroll |
+| 13.5 | Leave |
+| 13.6 | Recruitment |
+| 13.7 | Performance Reviews |
+| 13.8 | Training |
+
 | Requirement ID | Version | Description | Author | Acceptance Criteria |
 |---|---|---|---|---|
-| REQ_F41113.1.1 | 1.0 | System should allow user to register and revise an employee's employment record. | Developer | Company, unique employee code, legal identity reference, start/end dates, status, version and restricted personal fields are validated and audited; only authorised HR roles can see sensitive fields. |
+| REQ_F41113.1.1 | 1.0 | System should allow user to register and revise an employee's employment record. | Developer | Company, unique employee code, legal identity reference, start/end dates, status, version and restricted personal fields are validated and audited; only authorized HR roles can see sensitive fields. |
 | REQ_F41113.1.2 | 1.0 | System should enable user to transfer, suspend or end employment. | Developer | Effective dated changes preserve prior assignments, reject overlapping active employment and do not silently change a linked SYS login. |
-| REQ_F41113.2.1 | 1.0 | System should allow user to assign employees to a workforce unit and manager. | Developer | HR assignment has effective dates and a version; SYS company/branch/department identity is verified through its Application contract, without HR altering SYS organisation or access grants. |
+| REQ_F41113.2.1 | 1.0 | System should allow user to assign employees to a workforce unit and manager. | Developer | HR assignment has effective dates and a version; SYS company/branch/department identity is verified through its Application contract, without HR altering SYS organization or access grants. |
 | REQ_F41113.2.2 | 1.0 | System should enable user to view a historical workforce structure. | Developer | Reporting uses a declared as-of date, stable company scope and historical manager chain; inactive SYS units retain labelled history. |
 | REQ_F41113.3.1 | 1.0 | System should allow user to publish a shift roster and record attendance. | Developer | Roster version, timezone, shift boundaries, clock source and corrections are retained; overlapping shifts and duplicate clock events are resolved explicitly. |
 | REQ_F41113.3.2 | 1.0 | System should enable user to review and approve attendance exceptions. | Developer | Missing, late, overtime and disputed events show evidence and reason; approved corrections are immutable events and payroll consumes only a frozen approved cutoff. |
@@ -23,4 +34,4 @@ HR owns employment records, workforce structure, rosters, attendance, leave, pay
 | REQ_F41113.8.1 | 1.0 | System should allow user to plan and record training. | Developer | Course/session version, capacity, prerequisites, enrolment, completion evidence and cost currency are validated; waitlist and cancellation have reasons. |
 | REQ_F41113.8.2 | 1.0 | System should enable user to view training compliance and expiry. | Developer | Due/expired status uses a declared date and rule version; counts reconcile with committed employee enrolments and access scope. |
 
-`REQ_DS43` is allocated with real HR migrations and `REQ_IO_A13` with implemented screens. Labour law, tax, payslip delivery and payment provider details require jurisdiction and owner contracts in implementation ADRs; this baseline does not assert a statutory calculation.
+`REQ_DS43` is allocated with real HR migrations and `REQ_IO_A13` with implemented screens. Labor law, tax, payslip delivery and payment provider details require jurisdiction and owner contracts in implementation ADRs; this baseline does not assert a statutory calculation.

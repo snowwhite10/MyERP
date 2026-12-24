@@ -30,8 +30,8 @@ public sealed class PrototypePageTests
             using var document = WordprocessingDocument.Open(stream, false);
             document.MainDocumentPart!.ImageParts.Should().HaveCount(2);
             var body = document.MainDocumentPart.Document!.Body!.InnerText;
-            body.IndexOf("Figure 4.5.1.1.1 First Screen", StringComparison.Ordinal).Should().BeLessThan(
-                body.IndexOf("Figure 4.5.1.2.3 Third Screen", StringComparison.Ordinal));
+            body.IndexOf("Figure 4.5.1.1.1.1 First Screen", StringComparison.Ordinal).Should().BeLessThan(
+                body.IndexOf("Figure 4.5.1.2.3.1 Third Screen", StringComparison.Ordinal));
             body.Should().NotContain("[Pending] Prototype screenshot");
         }
         finally

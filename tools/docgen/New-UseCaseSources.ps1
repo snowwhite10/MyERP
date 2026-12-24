@@ -3,32 +3,20 @@ param([string]$Root = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path)
 $ErrorActionPreference = 'Stop'
 $names = @{
     1 = 'User'; 2 = 'Sales'; 3 = 'Production'; 4 = 'Purchase'; 5 = 'Inventory'
-    6 = 'Accounting'; 7 = 'Report'; 8 = 'Settings'; 10 = 'Controlling'
-    11 = 'Quality'; 12 = 'Maintenance'; 13 = 'CRM'; 14 = 'Human Resources'
-    15 = 'Project'; 16 = 'Supply Chain'
+    6 = 'Accounting'; 7 = 'Report'; 8 = 'Settings'; 9 = 'Controlling'
+    10 = 'Quality'; 11 = 'Maintenance'; 12 = 'CRM'; 13 = 'Human Resources'
+    14 = 'Project'; 15 = 'Supply Chain'
 }
 $primary = @{
     1 = 'Any signed-in user'; 2 = 'Operational user'; 3 = 'Operational user'
     4 = 'Operational user'; 5 = 'Operational user'; 6 = 'Finance user'
-    7 = 'Manager or analyst'; 8 = 'System administrator'; 10 = 'Finance user'
-    11 = 'Operational user'; 12 = 'Operational user'; 13 = 'Operational user'
-    14 = 'Operational user'; 15 = 'Operational user'; 16 = 'Operational user'
+    7 = 'Manager or analyst'; 8 = 'System administrator'; 9 = 'Finance user'
+    10 = 'Operational user'; 11 = 'Operational user'; 12 = 'Operational user'
+    13 = 'Operational user'; 14 = 'Operational user'; 15 = 'Operational user'
 }
-$fallback = @{
-    '3.1' = 'BOM and BOM Groups'; '3.2' = 'Production Plans'; '3.3' = 'Material Requisitions'
-    '3.4' = 'Production Inbound'; '3.5' = 'Production Routing'; '3.6' = 'Master Production Schedule'
-    '3.7' = 'Material Requirements Planning'; '3.8' = 'Work Orders'; '3.9' = 'Capacity and Shop Floor'
-    '10.1' = 'Cost Centers'; '10.2' = 'Profit Centers'; '10.3' = 'Product Costing'; '10.4' = 'Budgets and Variances'
-    '11.1' = 'Incoming Inspection'; '11.2' = 'In-process Inspection'; '11.3' = 'Nonconformance'; '11.4' = 'Quality Analysis'
-    '12.1' = 'Equipment'; '12.2' = 'Preventive Maintenance'; '12.3' = 'Maintenance Orders'; '12.4' = 'Spare Parts'
-    '13.1' = 'Sales Leads'; '13.2' = 'Sales Opportunities'; '13.3' = 'Customer Interactions'; '13.4' = 'Marketing Campaigns'; '13.5' = 'Service Tickets'
-    '14.1' = 'Employee Records'; '14.2' = 'Workforce Assignment'; '14.3' = 'Attendance'; '14.4' = 'Payroll'
-    '14.5' = 'Leave'; '14.6' = 'Recruitment'; '14.7' = 'Performance Reviews'; '14.8' = 'Training'
-    '15.1' = 'Projects'; '15.2' = 'Project Budgets'; '15.3' = 'Project Time'; '15.4' = 'Resource Reservations'; '15.5' = 'Milestones'; '15.6' = 'Project Billing'
-    '16.1' = 'Demand Forecasts'; '16.2' = 'Transport Planning'; '16.3' = 'Supplier Collaboration'
-}
+# Every sub-function needs a name in its module requirements.md (Sub-function No. | Sub-function); there is no fallback (ADR-297).
 # What the approver decides, where the sub-function name does not name it.
-$approvalNames = @{ '6.17' = 'Tax Filings'; '8.1' = 'Clients'; '8.2' = 'Suppliers'; '8.29' = 'Submitted Documents' }
+$approvalNames = @{ '6.17' = 'Tax Filings'; '8.1' = 'Clients'; '8.2' = 'Suppliers'; '8.27' = 'Submitted Documents' }
 $sourceDir = Join-Path $Root 'docs\05-doc-sources\srs\usecases'
 New-Item -ItemType Directory -Force -Path $sourceDir | Out-Null
 $utf8 = New-Object System.Text.UTF8Encoding($false)
@@ -129,7 +117,7 @@ foreach ($number in ($names.Keys | Sort-Object)) {
     # One primary actor per diagram keeps the associations free of crossings.
     $groups = @()
     if ($number -eq 8) {
-        $isSteward = { $sub = [int]($_.Split('.')[1]); $sub -le 16 -or $sub -ge 34 }
+        $isSteward = { $sub = [int]($_.Split('.')[1]); $sub -le 14 -or $sub -ge 31 }
         $groups += , @('Master data steward', @($keys | Where-Object $isSteward))
         $groups += , @('System administrator', @($keys | Where-Object { -not (& $isSteward) }))
     }
@@ -152,7 +140,7 @@ foreach ($number in ($names.Keys | Sort-Object)) {
         $cases = @(); $extensions = @(); $links = @(); $viewed = @()
         foreach ($key in $partKeys) {
             $id = 'u' + $key.Replace('.', '_')
-            $label = if ($subfunctions.ContainsKey($key)) { $subfunctions[$key] } elseif ($fallback.ContainsKey($key)) { $fallback[$key] } else { throw "Missing use case label: $key" }
+            $label = if ($subfunctions.ContainsKey($key)) { $subfunctions[$key] } else { throw "Missing use case label: $key" }
             $label = $label.Replace([char]0xFF08, '(').Replace([char]0xFF09, ')')
             if ($keys.Count -eq 1) {
                 # A module with one sub-function is shown by its individual requirements.

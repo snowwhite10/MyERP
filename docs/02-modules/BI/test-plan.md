@@ -27,7 +27,7 @@ Traceability: REQ_F4117.2.2–2.4 → SD `sal_report_manifest` / `sal_report_mov
 | BI-SD-PERF-011 | Boundary | Zero rows and leap-day date persist; 100,000 streamed rows stay within measured memory/time limits. | I | PASS isolated: 100,000 writer rows, 1m 51s, process managed peak 60.3 MiB. Regression checks persisted row counts at 200/10,000/50,000/99,800 boundaries before the next source row and caps writer time at 5m; process-wide heap is diagnostic, not a full-suite limit. End-to-end 100,000-row response remains p2c. | REQ_F4117.2.2, REQ_F4117.2.3, REQ_F4117.2.4 |
 | BI-SD-PERF-012 | Duplicate/conflict | Duplicate source key rejects a later batch and rolls back all rows and manifest; tampered row JSON rejects the saved set. | I | PASS | REQ_F4117.2.2, REQ_F4117.2.3, REQ_F4117.2.4 |
 | BI-SD-PERF-013 | Partial result | A write failure never exposes a partial manifest or token. | I | PASS: 018 throws after first 200-row flush and rolls back; 020 injects SQL row insert failure through HTTP, returns 500 with no token or saved rows. | REQ_F4117.2.2, REQ_F4117.2.3, REQ_F4117.2.4 |
-| BI-SD-PERF-014 | Permission | Changed company or actor/scope digest cannot load a saved set; narrowed scope and changed permission fail at authorised HTTP layer. | I | PASS: store binding and HTTP 014 reject other actor, foreign company, changed scope and role; permission removal returns 403. | REQ_F4117.2.2, REQ_F4117.2.3, REQ_F4117.2.4 |
+| BI-SD-PERF-014 | Permission | Changed company or actor/scope digest cannot load a saved set; narrowed scope and changed permission fail at authorized HTTP layer. | I | PASS: store binding and HTTP 014 reject other actor, foreign company, changed scope and role; permission removal returns 403. | REQ_F4117.2.2, REQ_F4117.2.3, REQ_F4117.2.4 |
 | BI-SD-PERF-015 | State/relation | Only approved orders and posted delivery, return and invoice rows join the same snapshot; backdated posting does not change saved rows. | I | PASS: four-source HTTP 002 and frozen source HTTP 014 retain old saved rows after a later posting; new first page sees the later row. | REQ_F4117.2.2, REQ_F4117.2.3, REQ_F4117.2.4 |
 | BI-SD-PERF-016 | Error/file/UI | Damaged header, ordinal, row count, row SHA and column mismatch reject; invalid token 400, expired/corrupt token 409. File/UI scenarios do not apply to this storage-only slice. | I | PASS: all five tamper variants and HTTP token/manifest outcomes. No file or UI in this slice. | REQ_F4117.2.2, REQ_F4117.2.3, REQ_F4117.2.4 |
 
@@ -102,7 +102,7 @@ Traceability: REQ_F4117.1.1 → BR-BI-012–13,017–19 → BI-PUR-BI-001–006.
 
 | Test Case ID | Class | Scenario and assertion | Level | Status | Related REQ_F |
 |---|---|---|---|---|---|
-| BI-SD-PERF-001 | Normal | Four source kinds retain their own dates, amounts, saved labels and stable sort; detail and both summary views reconcile. | I | PASS BI_SD_MOVE_002; existing behaviour regression | REQ_F4117.2.2, REQ_F4117.2.3, REQ_F4117.2.4 |
+| BI-SD-PERF-001 | Normal | Four source kinds retain their own dates, amounts, saved labels and stable sort; detail and both summary views reconcile. | I | PASS BI_SD_MOVE_002; existing behavior regression | REQ_F4117.2.2, REQ_F4117.2.3, REQ_F4117.2.4 |
 | BI-SD-PERF-002 | Boundary | Empty source set, leap-day inclusive range, one-page and max page size 200; 100,000 source rows measure SQL cost, managed peak memory and full-set reconciliation. | I | Leap day PASS BI_SD_MOVE_002; 100,000-row pressure and max page belong to 002a4p2 | REQ_F4117.2.2, REQ_F4117.2.3, REQ_F4117.2.4 |
 | BI-SD-PERF-003 | Duplicate/conflict | Backdated commit does not alter saved continuation; duplicate source identities and damaged manifest reject the whole result. | I | PASS BI_SD_FREEZE_014; 100,000-row continuation belongs to 002a4p2 | REQ_F4117.2.2, REQ_F4117.2.3, REQ_F4117.2.4 |
 | BI-SD-PERF-004 | Partial result | No batch writes or partial success exist; failed source query must return no partial page or totals. | I | Existing SQL transaction and API error path; pressure failure injection belongs to 002a4p2 | REQ_F4117.2.2, REQ_F4117.2.3, REQ_F4117.2.4 |
@@ -151,7 +151,7 @@ Traceability: REQ_F4117.2.1 → BR-BI-014,017,019 → BI-SD-FREEZE-008–013. SQ
 
 ## WU-BI-000d financial read scenarios (design; product tests TODO)
 
-The `myerp-test-scenarios` categories are covered below. U=unit, I=real SQL and authorised HTTP, E=Playwright. Every E test must assert translated text, severity, row count and cutoff against a fresh authorised API read of the same FI source. Implementation units write failing product tests first. No executable product test is claimed in this design unit.
+The `myerp-test-scenarios` categories are covered below. U=unit, I=real SQL and authorized HTTP, E=Playwright. Every E test must assert translated text, severity, row count and cutoff against a fresh authorized API read of the same FI source. Implementation units write failing product tests first. No executable product test is claimed in this design unit.
 
 | ID | Class | Scenario and assertion | Level | Requirement | Status |
 |---|---|---|---|---|---|
@@ -201,20 +201,20 @@ Traceability: BR-BI-009 → BI-FIN-021,023–28,030–31; BR-BI-010 → BI-FIN-0
 
 WU-BI-001a15c checkpoint (2026-12-18T04:32:35+08:00): the first-phase sprint pauses new automated tests. Existing `FiArDetailSourceTests` passed 20/20 after its model fixture registered the already migrated purchase-credit evidence model; the initial run's four AP failures were `PurchaseCreditSource` missing from that fixture model, not product schema errors. Existing cases cover AP as-of date, supplier filter, zero-open history, missing invoice source, grant revocation, saved manifest continuation/export and expiry. The new credit path is statically checked for all-company source/key/journal/version/date/currency and allocation-sum evidence, same-supplier Posted payable, credit key `2·id`, and rules-level negative-open rejection. A dedicated posted-credit-to-AP read remains untested under the sprint pause; BI-FIN-021 remains TODO for full automated acceptance. The Debug backend and frontend production builds passed; no migration, route or screen changed.
 
-WU-BI-001a16 checkpoint (2026-12-18T18:05:28+08:00): FI now exposes an authorised one-request `IFinanceOtherIncomeExpenseSource` SQL Snapshot with Posted source/document/GL/account/category verification. Existing pure `OtherIncomeExpenseRulesTests` passed 44/44, backend Debug and frontend production builds passed, and the nullable historical category-label migration passed Up/Down/Up. BI-FIN-021–031 remain TODO for true SQL/HTTP, manifest, export and page acceptance; WU-BI-001a17 is required before BI routes or UI can offer frozen continuation.
+WU-BI-001a16 checkpoint (2026-12-18T18:05:28+08:00): FI now exposes an authorized one-request `IFinanceOtherIncomeExpenseSource` SQL Snapshot with Posted source/document/GL/account/category verification. Existing pure `OtherIncomeExpenseRulesTests` passed 44/44, backend Debug and frontend production builds passed, and the nullable historical category-label migration passed Up/Down/Up. BI-FIN-021–031 remain TODO for true SQL/HTTP, manifest, export and page acceptance; WU-BI-001a17 is required before BI routes or UI can offer frozen continuation.
 
 WU-BI-001a17 checkpoint (2026-12-18T18:15:09+08:00): FI `FiOtherIncomeExpenseReportService` saves the Other Snapshot in `ar_report_manifest` and serves signed continuation and frozen export through `FiReportContinuationRules.ReadOtherIncomeExpense／ExportOtherIncomeExpense` (ADR-274, kind-keyed members). Existing manifest, continuation and other income/expense unit tests passed 248/248; backend Debug 0 warnings/errors and frontend production build passed. No new tests under first-phase §14. BI-FIN-021–031 stay TODO for real SQL/HTTP; BI routes, EXPORT permission and audit are WU-BI-001b.
 
 ## WU-BI-002d operational report scenarios (design; product tests TODO)
 
-`myerp-test-scenarios` categories are all considered. U=unit, I=real SQL plus authorised HTTP, E=Playwright. Each E test must assert translated message, severity, cutoff, row count and visible values against an independent authorised owner-backed API read of the same frozen source set; check that reads do not mutate owner rows. Implementation units write failing product tests first. PP source tests remain pending until its module exists.
+`myerp-test-scenarios` categories are all considered. U=unit, I=real SQL plus authorized HTTP, E=Playwright. Each E test must assert translated message, severity, cutoff, row count and visible values against an independent authorized owner-backed API read of the same frozen source set; check that reads do not mutate owner rows. Implementation units write failing product tests first. PP source tests remain pending until its module exists.
 
 | ID | Class | Scenario and assertion | Level | Requirement | Status |
 |---|---|---|---|---|---|
 | BI-OPS-001 | Normal | PUR order tracking shows ordered, Posted received, Posted returned and open separately; Pending receipt is labelled but not added. | I,E | REQ_F4117.1.1 | I DONE (BI-PUR-TRACK-001, WU-BI-002a1); E TODO |
 | BI-OPS-002 | Normal | PUR detail links each saved order/receipt/return once; product and supplier summaries reconcile by currency/base unit across all pages. | I,E | REQ_F4117.1.2–4 | I DONE (BI-PUR-MOVE-001, WU-BI-002a2); E TODO |
 | BI-OPS-003 | Normal | SD tracking separates order, Posted delivery, return and invoice; detail keeps delivery and invoice dates and saved prices distinct. | I,E | REQ_F4117.2.1–2 | I DONE (BI-SD-TRACK-001/002, BI-SD-MOVE-001/002); E TODO |
-| BI-SD-TRACK-001 | Normal/boundary/permission/state/read | SD owner read returns Approved/Cancelled order lines, exact Posted delivery/return/invoice and Pending delivery quantities separately, open = approved ordered − Posted delivery; full-set counts, inclusive leap-day range, filters, paging and stable sort. Anonymous, missing SAL.REPORT.VIEW, other company and self scope deny/hide data; Draft/Pending/Rejected and deleted documents do not contribute; invalid dates/IDs/page/sort return field errors; repeated reads leave source versions unchanged. | I | REQ_F4117.2.1 | DONE at owner level: real SQL/authorised HTTP 2/2 covers Posted delivery 6, Posted return 1 versus Pending return 3, Posted invoice 2 versus Issuing invoice 2, Cancelled open 0, other company and Self/Branch/Department scope, `openOnly`/`itemId`, source versions unchanged, leap-day boundary, empty/filter/page and named 400 fields. A Pending-return aggregation mutation failed as expected. Cross-page manifest/UI/export remain 002a5/002c. |
+| BI-SD-TRACK-001 | Normal/boundary/permission/state/read | SD owner read returns Approved/Cancelled order lines, exact Posted delivery/return/invoice and Pending delivery quantities separately, open = approved ordered − Posted delivery; full-set counts, inclusive leap-day range, filters, paging and stable sort. Anonymous, missing SAL.REPORT.VIEW, other company and self scope deny/hide data; Draft/Pending/Rejected and deleted documents do not contribute; invalid dates/IDs/page/sort return field errors; repeated reads leave source versions unchanged. | I | REQ_F4117.2.1 | DONE at owner level: real SQL/authorized HTTP 2/2 covers Posted delivery 6, Posted return 1 versus Pending return 3, Posted invoice 2 versus Issuing invoice 2, Cancelled open 0, other company and Self/Branch/Department scope, `openOnly`/`itemId`, source versions unchanged, leap-day boundary, empty/filter/page and named 400 fields. A Pending-return aggregation mutation failed as expected. Cross-page manifest/UI/export remain 002a5/002c. |
 | BI-OPS-004 | Normal | SD product/client summaries reconcile with full detail, grouped by currency and base unit. | I,E | REQ_F4117.2.3–4 | I PARTIAL (BI-SD-MOVE-001/002; high-volume and all page boundaries TODO); E TODO |
 | BI-OPS-005 | Normal | PP planning, requisition and completion detail/summary match saved PP status and confirmed Posted INV references once implemented. | I,E | REQ_F4117.3.1–5 | TODO |
 | BI-OPS-006 | Normal | INV opening plus interval in minus out equals closing; transfer legs remain separately visible and summary matches every detail page. | I,E | REQ_F4117.4.1–3 | I DONE (INV owner) 2026-12-10 WU-BI-002b2: `BI_INV_FREEZE_005` real SQL/HTTP — balance opening 5 + in − out = closing per item/warehouse/location, both transfer legs as separate detail rows, summary In/Out quantities equal all detail pages and balance inbound. E TODO (002c). |
@@ -252,7 +252,7 @@ Traceability: 7.1.1–4 → BI-OPS-001–2,007–21; 7.2.1–4 → 003–4,007�
 
 ### WU-BI-002a2 PUR owner evidence (BI-PUR-MOVE-001)
 
-`PurchaseMovementReportHttpTests.DetailListsEachMovementOnceAndSummariesReconcileByCurrency` uses real SQL and authorised HTTP for REQ_F4117.1.2–4. Its first compilation failed before implementation was complete; after implementation the test fixture initially failed the immutable Posted-return trigger, then passed after creating Draft lines before changing document status. This proves the SQL-backed report behavior, not a BI page.
+`PurchaseMovementReportHttpTests.DetailListsEachMovementOnceAndSummariesReconcileByCurrency` uses real SQL and authorized HTTP for REQ_F4117.1.2–4. Its first compilation failed before implementation was complete; after implementation the test fixture initially failed the immutable Posted-return trigger, then passed after creating Draft lines before changing document status. This proves the SQL-backed report behavior, not a BI page.
 
 | Class | Owner-level assertion | Level | Result |
 |---|---|---|---|
@@ -266,7 +266,7 @@ Traceability: 7.1.1–4 → BI-OPS-001–2,007–21; 7.2.1–4 → 003–4,007�
 | Error | Field-specific 400 checked; 409/422/500/timeout UI behavior belongs to manifest and BI page units. | I | PASS for 400 |
 | File | N/A: owner reads have neither upload nor export route. | - | N/A |
 
-The E2E and UI assertions in BI-OPS-002,007–21 remain TODO until WU-BI-002c. Each future E2E case must compare displayed values and message severity with an independent authorised owner read.
+The E2E and UI assertions in BI-OPS-002,007–21 remain TODO until WU-BI-002c. Each future E2E case must compare displayed values and message severity with an independent authorized owner read.
 
 ## WU-BI-003d dashboard scenarios (design; product tests TODO)
 
@@ -283,7 +283,7 @@ WU-BI-003b1 FI delivery scenario register (2026-12-03T21:16:42+08:00). The exist
 | BI-KPI-FI-UI-007 | Read/audit | Repeated manifest reads leave FI/GL/AR/business audit rows and versions unchanged. | I | REQ_F4117.6.1, REQ_F4117.6.3 | PASS: BI HTTP 002 saved amount and business versions, AR row count and sys_audit_log count unchanged |
 | BI-KPI-FI-UI-008 | File | No upload/export exists for these cards. | - | REQ_F4117.6.1, REQ_F4117.6.3 | N/A |
 
-`myerp-test-scenarios` normal, boundary, duplicate/conflict, partial, permission, state, relation, error and file categories are covered below. U=unit, I=real SQL plus authorised HTTP, E=Playwright. Each E test compares visible value, unit, severity and cutoff with an independently authorised owner read of the same manifest; reads must leave saved rows and business audit unchanged. Implementation writes failing product tests first.
+`myerp-test-scenarios` normal, boundary, duplicate/conflict, partial, permission, state, relation, error and file categories are covered below. U=unit, I=real SQL plus authorized HTTP, E=Playwright. Each E test compares visible value, unit, severity and cutoff with an independently authorized owner read of the same manifest; reads must leave saved rows and business audit unchanged. Implementation writes failing product tests first.
 
 | ID | Class | Scenario and assertion | Level | Requirement | Status |
 |---|---|---|---|---|---|
@@ -295,7 +295,7 @@ WU-BI-003b1 FI delivery scenario register (2026-12-03T21:16:42+08:00). The exist
 | BI-KPI-005 | Boundary | Empty eligible set yields genuine zero; leap day, year boundary, one-day and 366-day inclusive interval work; zero-day or 367-day interval fails 400. | U,I,E | REQ_F4117.6.1–4 | TODO |
 | BI-KPI-006 | Boundary | Decimal money and six-decimal stock are exact, counts are integers, overflow is named 422; previous zero or unavailable produces no percentage. | U,I,E | REQ_F4117.6.1–4 | TODO |
 | BI-KPI-007 | Duplicate/conflict | Concurrent backdated commit is absent from old manifest and present once in new; tampered, changed-filter and expired manifest fail explicitly. | I,E | REQ_F4117.6.1–4 | TODO |
-| BI-KPI-008 | Partial result | One owner unavailable/incomplete leaves authorised other cards valid with separate cutoff and reason; none unavailable is shown as fake zero. | I,E | REQ_F4117.6.1–4 | TODO |
+| BI-KPI-008 | Partial result | One owner unavailable/incomplete leaves authorized other cards valid with separate cutoff and reason; none unavailable is shown as fake zero. | I,E | REQ_F4117.6.1–4 | TODO |
 | BI-KPI-009 | Partial result | All owners unavailable shows four named reasons and no apparent successful dashboard; zero eligible with available source remains distinguishable. | I,E | REQ_F4117.6.1–4 | TODO |
 | BI-KPI-010 | Permission | Anonymous 401, missing BI VIEW 403, missing/revoked owner VIEW denied; role or company switch invalidates old visible values. | I,E | REQ_F4117.6.1–4 | TODO |
 | BI-KPI-011 | Permission | Cross-company and out-of-scope partner/warehouse IDs never leak values or existence; every owner applies current SYS scope. | I,E | REQ_F4117.6.1–4 | TODO |
@@ -380,7 +380,7 @@ Traceability: BR-BI-020–25 → BI-KPI-001–17; owner-specific assertions 001�
 
 ## WU-BI-004d comparison, drill and schedule scenarios (design; product tests TODO)
 
-`myerp-test-scenarios` normal, boundary, duplicate/conflict, partial, permission, state, relation, error and file categories are covered. U=unit, I=real SQL plus authorised HTTP and worker, E=Playwright. Every E case must compare translated message, severity, cutoffs, rows/counts and downloadable result with independently authorised owner-backed saved data from the same manifests. Implementation units write failing product tests first; none is executable in this design unit.
+`myerp-test-scenarios` normal, boundary, duplicate/conflict, partial, permission, state, relation, error and file categories are covered. U=unit, I=real SQL plus authorized HTTP and worker, E=Playwright. Every E case must compare translated message, severity, cutoffs, rows/counts and downloadable result with independently authorized owner-backed saved data from the same manifests. Implementation units write failing product tests first; none is executable in this design unit.
 
 | ID | Class | Scenario and assertion | Level | Requirement | Status |
 |---|---|---|---|---|---|
@@ -414,7 +414,7 @@ Traceability: 7.1 → BR-BI-026–27,029 and BI-ADV-001,005–6,010–11,014–1
 
 | Test Case ID | Class | Scenario and assertion | Level | Related REQ_F | Status |
 |---|---|---|---|---|---|
-| BI-PUR-TRACK-001 | Normal/boundary/permission/state/relation/read-only | `PurchaseOrderTrackingReportHttpTests`. Anonymous 401; order/receipt/return VIEW without `PUR.REPORT.VIEW` 403; unassigned company 403. Only Approved/Cancelled non-deleted current-company orders inside 2027-03-01..2028-02-29 (366 days including the leap day; 02-28 and 03-01 neighbours excluded). Draft/PendingApproval/Rejected/deleted/other company excluded. Ordered 10, Posted received 6, Posted returned 2 (two Posted receipts), pending 1.5, open 4. Cancelled line open 0. Six-decimal quantity exact. Full-set totals 4/2/1 on page 2. Supplier, material and openOnly filters work. Empty range returns zeros. Self scope sees only owned orders. Inactive supplier/material keep saved code/name. PUR row versions/quantities unchanged after reads. 400 field errors for missing from/through, reversed and 367-day ranges, non-positive IDs, pageSize 201 and sort. | I | REQ_F4117.1.1 | PASS 1/1 (red CS0117 first; mutation on cancelled open caught) |
+| BI-PUR-TRACK-001 | Normal/boundary/permission/state/relation/read-only | `PurchaseOrderTrackingReportHttpTests`. Anonymous 401; order/receipt/return VIEW without `PUR.REPORT.VIEW` 403; unassigned company 403. Only Approved/Cancelled non-deleted current-company orders inside 2027-03-01..2028-02-29 (366 days including the leap day; 02-28 and 03-01 neighbors excluded). Draft/PendingApproval/Rejected/deleted/other company excluded. Ordered 10, Posted received 6, Posted returned 2 (two Posted receipts), pending 1.5, open 4. Cancelled line open 0. Six-decimal quantity exact. Full-set totals 4/2/1 on page 2. Supplier, material and openOnly filters work. Empty range returns zeros. Self scope sees only owned orders. Inactive supplier/material keep saved code/name. PUR row versions/quantities unchanged after reads. 400 field errors for missing from/through, reversed and 367-day ranges, non-positive IDs, pageSize 201 and sort. | I | REQ_F4117.1.1 | PASS 1/1 (red CS0117 first; mutation on cancelled open caught) |
 
 Not covered here: E (WU-BI-002c), cross-page fixed set and backdated commits (WU-BI-002a5, BI-OPS-010), and export (BI-OPS-018).
 
@@ -434,7 +434,7 @@ Existing BI-OPS-003–004,007–21 remain the full acceptance matrix. The two ex
 
 ## WU-BI-002a5a shared owner cursor tests
 
-ADR-242 defines a pure token rule. U tests ran red (missing `MyERP.Shared.Reporting`) before implementation, then green. SQL and authorised HTTP acceptance remains with the owner manifest units.
+ADR-242 defines a pure token rule. U tests ran red (missing `MyERP.Shared.Reporting`) before implementation, then green. SQL and authorized HTTP acceptance remains with the owner manifest units.
 
 | Test Case ID | Class | Scenario and assertion | Level | Related REQ_F | Status |
 |---|---|---|---|---|---|
@@ -471,7 +471,7 @@ ADR-242 defines a pure token rule. U tests ran red (missing `MyERP.Shared.Report
 
 ## WU-FI-009b1 BI statement facade scenarios
 
-Categories per `myerp-test-scenarios`. U=controller unit with mocked FI contract, I=real SQL and authorised HTTP. Pages and Playwright are WU-FI-009b2/009b3.
+Categories per `myerp-test-scenarios`. U=controller unit with mocked FI contract, I=real SQL and authorized HTTP. Pages and Playwright are WU-FI-009b2/009b3.
 
 | Test Case ID | Class | Scenario and assertion | Level | Related REQ_F | Status |
 |---|---|---|---|---|---|
@@ -632,7 +632,7 @@ Scenario categories (myerp-test-scenarios): normal, boundary, conflict, partial,
 
 | Test Case ID | Category | Scenario | Level | Status | Related REQ_F |
 |---|---|---|---|---|---|
-| BI-INV-UI-001 | Normal | Fresh capture (balance view) shows period, cutoff, opening/movement/in/out counts, keys with negative count; MD names; exact base-unit quantities beyond double precision; negative closing in error colour with label; no-location "—"; inactive/unknown item shows `#id`; locations loaded only for warehouses with a location row. | U,E | DONE | REQ_F4117.4.1, REQ_F4117.4.2, REQ_F4117.4.3 |
+| BI-INV-UI-001 | Normal | Fresh capture (balance view) shows period, cutoff, opening/movement/in/out counts, keys with negative count; MD names; exact base-unit quantities beyond double precision; negative closing in error color with label; no-location "—"; inactive/unknown item shows `#id`; locations loaded only for warehouses with a location row. | U,E | DONE | REQ_F4117.4.1, REQ_F4117.4.2, REQ_F4117.4.3 |
 | BI-INV-UI-002 | Boundary | Empty dates, > 366 days, through < from: inline reason, no request. | U,E | DONE | REQ_F4117.4.1, REQ_F4117.4.2, REQ_F4117.4.3 |
 | BI-INV-UI-003 | Relation | Switching view reopens the same saved set with `sourceSetToken`; transfer legs both shown; source type and direction translated; names load once per company. | U,E | DONE | REQ_F4117.4.1, REQ_F4117.4.2, REQ_F4117.4.3 |
 | BI-INV-UI-004 | Boundary | Next follows the view `nextToken`; Previous rereads stored token or page 1 with `sourceSetToken`; never a fresh capture. | U | DONE | REQ_F4117.4.1, REQ_F4117.4.2, REQ_F4117.4.3 |
@@ -666,7 +666,7 @@ Scenario categories (myerp-test-scenarios): normal, boundary, conflict, partial,
 | BI-POT-UI-007 | Error | 400 rejected token → stale + rerun; 403 denied, no rerun; 500 shows trace ID. | U | DONE | REQ_F4117.1.1 |
 | BI-POT-UI-008 | Permission | Route guard needs `BI.PURCHASE_REPORT.VIEW` and `PUR.REPORT.VIEW`; menu entry needs BI VIEW (company/grant change clears the report via the same effect as c7a). | U | DONE | REQ_F4117.1.1 |
 | BI-POT-UI-009 | File | Before a report is loaded, export is disabled with a visible empty-data reason; without BI EXPORT it is disabled with a permission reason. The same-set export contract is BI-TRACK-EXP-001～008. | U,E | DONE (existing UI gate; export scenarios TODO) | REQ_F4117.1.1 |
-| BI-POT-UI-010 | State | zh-Hant / zh-Hans / en labels; unknown status shown as sent; cancelled rows de-emphasised; light/dark screenshots. | U,E | DONE | REQ_F4117.1.1 |
+| BI-POT-UI-010 | State | zh-Hant / zh-Hans / en labels; unknown status shown as sent; cancelled rows de-emphasized; light/dark screenshots. | U,E | DONE | REQ_F4117.1.1 |
 | BI-POT-UI-011 | State | Not applicable: read-only report has no draft/approve/post actions. | - | N/A | REQ_F4117.1.1 |
 | BI-POT-UI-012 | Relation | Not applicable: no write, nothing is referenced or deleted; deleted MD references covered by 001. | - | N/A | REQ_F4117.1.1 |
 | BI-POT-UI-013 | Real data | Real-API Playwright (screen ↔ saved PUR rows) runs with the BI real-API E2E (BI-PUR-UI-016); owner/facade data asserted by BI-PUR-TRACK-001 and WU-BI-002c1 real SQL/HTTP. | E | TODO | REQ_F4117.1.1 |
@@ -688,7 +688,7 @@ Scenario categories (myerp-test-scenarios): normal, boundary, conflict, partial,
 | BI-SOT-UI-007 | Error | 400 rejected token → stale + rerun; 403 denied, no rerun; 500 shows trace ID. | U | DONE | REQ_F4117.2.1 |
 | BI-SOT-UI-008 | Permission | Route guard needs `BI.SALES_REPORT.VIEW` and `SAL.REPORT.VIEW`; menu entry needs BI VIEW; company/grant change clears the report. | U | DONE | REQ_F4117.2.1 |
 | BI-SOT-UI-009 | File | Before a report is loaded, export is disabled with a visible empty-data reason; without BI EXPORT it is disabled with a permission reason. The same-set export contract is BI-TRACK-EXP-001～008. | U,E | DONE (existing UI gate; export scenarios TODO) | REQ_F4117.2.1 |
-| BI-SOT-UI-010 | State | zh-Hant / zh-Hans / en; unknown status shown as sent; cancelled rows de-emphasised; light/dark screenshots. | U,E | DONE | REQ_F4117.2.1 |
+| BI-SOT-UI-010 | State | zh-Hant / zh-Hans / en; unknown status shown as sent; cancelled rows de-emphasized; light/dark screenshots. | U,E | DONE | REQ_F4117.2.1 |
 | BI-SOT-UI-011 | State | Not applicable: read-only report has no draft/approve/post actions. | - | N/A | REQ_F4117.2.1 |
 | BI-SOT-UI-012 | Relation | Not applicable: no write; deleted MD references covered by 001. | - | N/A | REQ_F4117.2.1 |
 | BI-SOT-UI-013 | Real data | Real-API Playwright (screen ↔ saved SD rows) runs with the BI real-API E2E (BI-SD-UI-016, BI-POT-UI-013); owner/facade data asserted by WU-BI-002a5d2 and WU-BI-002c3 real SQL/HTTP. | E | TODO | REQ_F4117.2.1 |

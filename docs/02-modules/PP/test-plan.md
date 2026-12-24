@@ -2,7 +2,7 @@
 
 ## WU-PP-000d scenarios (design only)
 
-`myerp-test-scenarios` categories are covered below. U = unit, I = integration against real SQL and owner contracts, E = Playwright against authorised HTTP. The future implementation slices write failing product tests before code. Every E case must assert both the translated visible message/count/severity and the independently read persisted PP state plus confirmed INV movement. All cases are TODO; this design unit adds no executable PP product test.
+`myerp-test-scenarios` categories are covered below. U = unit, I = integration against real SQL and owner contracts, E = Playwright against authorized HTTP. The future implementation slices write failing product tests before code. Every E case must assert both the translated visible message/count/severity and the independently read persisted PP state plus confirmed INV movement. All cases are TODO; this design unit adds no executable PP product test.
 
 | ID | Class | Scenario and assertion | Level | Requirements | Status |
 |---|---|---|---|---|---|

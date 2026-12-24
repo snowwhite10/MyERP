@@ -2,7 +2,7 @@
 
 ## WU-PM-000d scenarios (design only)
 
-`myerp-test-scenarios` categories apply. U = unit, I = integration with real SQL and owner Application contracts, E = authorised Playwright. Later implementation units first write failing product tests. Every E case must check translated visible message, severity, counts and reasons and independently read saved PM and owner INV/FI data. All product cases are TODO; no executable PM product test or acceptance is claimed.
+`myerp-test-scenarios` categories apply. U = unit, I = integration with real SQL and owner Application contracts, E = authorized Playwright. Later implementation units first write failing product tests. Every E case must check translated visible message, severity, counts and reasons and independently read saved PM and owner INV/FI data. All product cases are TODO; no executable PM product test or acceptance is claimed.
 
 | ID | Class | Scenario and assertion | Level | Requirements | Status |
 |---|---|---|---|---|---|

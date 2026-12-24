@@ -335,21 +335,21 @@ MyERP 一律照用以上格式（MASTER_PROMPT 15.3）；SDS 4.1 的 MyERP 版 S
 | 4.4.1.2.5 | Sales Outbound View Interface | SD | 4.4.1.2.7 | 完成（WU-SD-004，`/sal/deliveries`；REQ_IO_A2.7～2.9） |
 | 4.4.1.2.6 | Sales Outbound Edit Interface | SD | 4.4.1.2.9 | 完成（WU-SD-004，`/sal/deliveries`；REQ_IO_A2.7～2.9） |
 | 4.4.1.2.7 | Select Client Interface | SD | 4.4.1.2.10 | 完成（WU-SD-QA 補截圖，報價／訂單共用選擇客戶視窗；REQ_IO_A2.10.1～3） |
-| 4.4.1.3.1 | BOM Grouping Interface | PP | 4.4.1.3.1 | 未開始（PP 第二期） |
-| 4.4.1.3.2 | BOM List View Interface | PP | 4.4.1.3.2 | 未開始（PP 第二期） |
-| 4.4.1.3.3 | BOM List Create Interface | PP | 4.4.1.3.3 | 未開始（PP 第二期） |
-| 4.4.1.3.4 | BOM List Edit Interface | PP | 4.4.1.3.4 | 未開始（PP 第二期） |
-| 4.4.1.3.5 | Production Planning View Interface | PP | 4.4.1.3.5 | 未開始（PP 第二期） |
-| 4.4.1.3.6 | Production Planning Create Interface | PP | 4.4.1.3.6 | 未開始（PP 第二期） |
-| 4.4.1.3.7 | Production Planning Edit Interface | PP | 4.4.1.3.7 | 未開始（PP 第二期） |
-| 4.4.1.3.8 | Material Requisition View Interface | PP | 4.4.1.3.8 | 未開始（PP 第二期） |
-| 4.4.1.3.9 | Material Requisition Create Interface | PP | 4.4.1.3.9 | 未開始（PP 第二期） |
-| 4.4.1.3.10 | Material Requisition Edit Interface | PP | 4.4.1.3.10 | 未開始（PP 第二期） |
-| 4.4.1.3.11 | Production Inbound View Interface | PP | 4.4.1.3.11 | 未開始（PP 第二期） |
-| 4.4.1.3.12 | Production Inbound Create Interface | PP | 4.4.1.3.12 | 未開始（PP 第二期） |
-| 4.4.1.3.13 | Production Inbound Edit Interface | PP | 4.4.1.3.13 | 未開始（PP 第二期） |
-| 4.4.1.3.14 | Select Order Interface | PP | 4.4.1.3.14 | 未開始（PP 第二期） |
-| 4.4.1.3.15 | Select Production Plan Interface | PP | 4.4.1.3.15 | 未開始（PP 第二期） |
+| 4.4.1.3.1 | BOM Grouping Interface | PP | 4.4.1.3.4 | 規劃中（PP 第二期規劃中介面，ADR-297） |
+| 4.4.1.3.2 | BOM List View Interface | PP | 4.4.1.3.1 | 規劃中（PP 第二期規劃中介面，ADR-297） |
+| 4.4.1.3.3 | BOM List Create Interface | PP | 4.4.1.3.2 | 規劃中（PP 第二期規劃中介面，ADR-297） |
+| 4.4.1.3.4 | BOM List Edit Interface | PP | 4.4.1.3.3 | 規劃中（PP 第二期規劃中介面，ADR-297） |
+| 4.4.1.3.5 | Production Planning View Interface | PP | 4.4.1.3.8 | 規劃中（PP 第二期規劃中介面，ADR-297） |
+| 4.4.1.3.6 | Production Planning Create Interface | PP | 4.4.1.3.9 | 規劃中（PP 第二期規劃中介面，ADR-297） |
+| 4.4.1.3.7 | Production Planning Edit Interface | PP | 4.4.1.3.10 | 規劃中（PP 第二期規劃中介面，ADR-297） |
+| 4.4.1.3.8 | Material Requisition View Interface | PP | 4.4.1.3.12 | 規劃中（PP 第二期規劃中介面，ADR-297） |
+| 4.4.1.3.9 | Material Requisition Create Interface | PP | 4.4.1.3.13 | 規劃中（PP 第二期規劃中介面，ADR-297） |
+| 4.4.1.3.10 | Material Requisition Edit Interface | PP | 4.4.1.3.14 | 規劃中（PP 第二期規劃中介面，ADR-297） |
+| 4.4.1.3.11 | Production Inbound View Interface | PP | 4.4.1.3.15 | 規劃中（PP 第二期規劃中介面，ADR-297） |
+| 4.4.1.3.12 | Production Inbound Create Interface | PP | 4.4.1.3.16 | 規劃中（PP 第二期規劃中介面，ADR-297） |
+| 4.4.1.3.13 | Production Inbound Edit Interface | PP | 4.4.1.3.17 | 規劃中（PP 第二期規劃中介面，ADR-297） |
+| 4.4.1.3.14 | Select Order Interface | PP | — | 未開始（PP 第二期；選單據對話框併入各表單，介面編號實作時於 PP 最後追加，ADR-297） |
+| 4.4.1.3.15 | Select Production Plan Interface | PP | 4.4.1.3.11 | 規劃中（PP 第二期規劃中介面，ADR-297） |
 | 4.4.1.4.1 | Purchase Order View Interface | PUR | 4.4.1.4.1 | 完成（WU-PUR-006e／006f，`/pur/purchase-orders`；REQ_IO_A4.1～4.3） |
 | 4.4.1.4.2 | Purchase Order Create Interface | PUR | 4.4.1.4.2 | 完成（WU-PUR-006e／006f，`/pur/purchase-orders`；REQ_IO_A4.1～4.3） |
 | 4.4.1.4.3 | Purchase Order Edit Interface | PUR | 4.4.1.4.3 | 完成（WU-PUR-006e／006f，`/pur/purchase-orders`；REQ_IO_A4.1～4.3） |
@@ -401,11 +401,11 @@ MyERP 一律照用以上格式（MASTER_PROMPT 15.3）；SDS 4.1 的 MyERP 版 S
 | 4.4.1.7.6 | Sales Detail Report Interface | BI | 4.4.1.7.6 | 完成（WU-BI-002c7b，`/bi/sales-report` 三個檢視；REQ_IO_A7.6.1～8） |
 | 4.4.1.7.7 | Sales Summary Report (By Product) Interface | BI | 4.4.1.7.7 | 完成（WU-BI-002c7b，`/bi/sales-report` 三個檢視；REQ_IO_A7.6.1～8） |
 | 4.4.1.7.8 | Sales Summary Report (By Client) Interface | BI | 4.4.1.7.8 | 完成（WU-BI-002c7b，`/bi/sales-report` 三個檢視；REQ_IO_A7.6.1～8） |
-| 4.4.1.7.9 | Production Planning Tracking Report Interface | BI | 4.4.1.7.9 | 未開始（PP 生產報表，第二期；待 WU-PP-005a／WU-BI-002p） |
-| 4.4.1.7.10 | Material Requisition Detail Report Interface | BI | 4.4.1.7.10 | 未開始（PP 生產報表，第二期；待 WU-PP-005a／WU-BI-002p） |
-| 4.4.1.7.11 | Material Requisition Summary Report Interface | BI | 4.4.1.7.11 | 未開始（PP 生產報表，第二期；待 WU-PP-005a／WU-BI-002p） |
-| 4.4.1.7.12 | Production Inbound Detail Report Interface | BI | 4.4.1.7.12 | 未開始（PP 生產報表，第二期；待 WU-PP-005a／WU-BI-002p） |
-| 4.4.1.7.13 | Production Inbound Summary Report Interface | BI | 4.4.1.7.13 | 未開始（PP 生產報表，第二期；待 WU-PP-005a／WU-BI-002p） |
+| 4.4.1.7.9 | Production Planning Tracking Report Interface | BI | — | 未開始（PP 生產報表，第二期；介面編號實作時於 BI 最後追加，ADR-297；待 WU-PP-005a／WU-BI-002p） |
+| 4.4.1.7.10 | Material Requisition Detail Report Interface | BI | — | 未開始（PP 生產報表，第二期；介面編號實作時於 BI 最後追加，ADR-297；待 WU-PP-005a／WU-BI-002p） |
+| 4.4.1.7.11 | Material Requisition Summary Report Interface | BI | — | 未開始（PP 生產報表，第二期；介面編號實作時於 BI 最後追加，ADR-297；待 WU-PP-005a／WU-BI-002p） |
+| 4.4.1.7.12 | Production Inbound Detail Report Interface | BI | — | 未開始（PP 生產報表，第二期；介面編號實作時於 BI 最後追加，ADR-297；待 WU-PP-005a／WU-BI-002p） |
+| 4.4.1.7.13 | Production Inbound Summary Report Interface | BI | — | 未開始（PP 生產報表，第二期；介面編號實作時於 BI 最後追加，ADR-297；待 WU-PP-005a／WU-BI-002p） |
 | 4.4.1.7.14 | Product Inventory Balance Report Interface | BI | 4.4.1.7.9 | 完成（WU-BI-002c7c，`/bi/inventory-report` 三個檢視；REQ_IO_A7.14.1～8） |
 | 4.4.1.7.15 | Product Inbound & Outbound Detail Report Interface | BI | 4.4.1.7.10 | 完成（WU-BI-002c7c，`/bi/inventory-report` 三個檢視；REQ_IO_A7.14.1～8） |
 | 4.4.1.7.16 | Product Inbound & Outbound Summary Report Interface | BI | 4.4.1.7.11 | 完成（WU-BI-002c7c，`/bi/inventory-report` 三個檢視；REQ_IO_A7.14.1～8） |

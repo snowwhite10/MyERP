@@ -4,7 +4,7 @@
 
 | Requirement ID | Version | Table Name | Description | Author | Related REQ_F |
 |---|---|---|---|---|---|
-| REQ_DS43.146 | 1.0 | inv_low_stock_manifest | This table stores one immutable authorised as-of low-stock threshold and Posted movement source set with its digest and counts. | Developer | REQ_F4117.6.4 |
+| REQ_DS43.146 | 1.0 | inv_low_stock_manifest | This table stores one immutable authorized as-of low-stock threshold and Posted movement source set with its digest and counts. | Developer | REQ_F4117.6.4 |
 
 The manifest has an identity primary key, company/actor/audit/version fields, actor scope digest, as-of date, optional warehouse filter, expiry, JSON source rows, SHA-256, threshold count, movement count and low count. CHECK constraints reject invalid owner, audit, warehouse, JSON and counts. An UPDATE/DELETE trigger prevents rewriting captured evidence. `(company_id, expires_at)` supports company-bound reads and expiry cleanup. The JSON includes every live positive threshold and each eligible Posted movement for those keys at the SQL Snapshot cutoff; no mutable balance table is stored. `inv_safety_stock_threshold` (REQ_DS43.73) and `inv_stock_movement` (REQ_DS43.51) remain INV-owned sources, with no cross-module foreign keys.
 

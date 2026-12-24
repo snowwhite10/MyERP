@@ -26,7 +26,8 @@
 | 種子資料 | `dotnet run --project src/backend/MyERP.Api -- --seed`（只限 Development、冪等；帳號在 appsettings.Development.json 的 `SeedUsers`，ADR-023） |
 | 真實 API E2E | PowerShell：`& ./tools/scripts/Invoke-RealApiE2E.ps1 [-NoBuild] *> logs/real-e2e.txt`（migration → 種子 → 啟動 API → `specs/real-api-*`；需 SQL Server 與 Redis） |
 | 寫 AI 日誌 | `powershell -NoProfile -ExecutionPolicy Bypass -File tools/runner/Write-AiLog.ps1 -Module SD -Stage 測試 -Status OK -Message "..."` |
-| 產生 SRS/SDS | 見 `tools/docgen/README.md`（Phase 0 建立） |
+| 產生 SRS/SDS | 見 `tools/docgen/README.md`；重產後 `consistency-report.md` 必須 0 Error，並逐項確認 MASTER_PROMPT 15.9 第三方審查清單 |
+| 需求重新編號 | 刪除／搬移需求、介面或資料表後：`& .tools/node-v24.21.0-win-x64/node.exe tools/scripts/renumber-requirements.mjs`（看 `.tools/renumber-plan.md` 後加 `--apply`；ADR-297） |
 
 > 上表路徑在 Phase 0 建立骨架後，如有不同，AI 必須同步更新本檔與 `CLAUDE.md`（這兩個入口檔可由 AI 維護）。
 
@@ -39,6 +40,8 @@
 - 全部測試通過才可 merge 到 `main`；不得刪除或削弱測試。
 - 不使用 `DateTime.Now/UtcNow`（用 `IClock`）、不使用 `float/double` 處理業務數值、不使用 `System.Data.SqlClient`。
 - 參考 `docs/reference/legacy-source/`（舊系統原始碼）只可理解業務規則，不得複製代碼。
+- 需求 ID、介面編號、模組與子功能編號必須連續不跳號；新 ID 接續最後編號，不得預留空號；子功能要有真實名稱；每個模組同時要有功能需求與介面（未實作的寫規劃中介面）。
+- SRS／SDS 來源（`docs/02-modules/*` 會輸出的表格、`docs/05-doc-sources/`）只寫美式英文；不得引用內部檔案、ADR、工作單元或文件產生器；不得描述雲端或外部網路存取（系統只限公司內網）；圖說只寫 `Figure <名稱>`，號碼由 DocGen 產生。
 
 ## Claude Code 補充
 

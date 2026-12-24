@@ -2,7 +2,7 @@
 
 ## WU-PS-000d scenarios (design only)
 
-`myerp-test-scenarios` categories apply. U = unit, I = real SQL integration using owner Application contracts, E = authorised Playwright. All cases are TODO; implementation units first write failing product tests. Every E case compares translated visible message, severity, counts and row reasons with independently read saved PS and owner outcomes.
+`myerp-test-scenarios` categories apply. U = unit, I = real SQL integration using owner Application contracts, E = authorized Playwright. All cases are TODO; implementation units first write failing product tests. Every E case compares translated visible message, severity, counts and row reasons with independently read saved PS and owner outcomes.
 
 | ID | Class | Scenario and assertion | Level | Requirements | Status |
 |---|---|---|---|---|---|
