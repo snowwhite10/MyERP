@@ -280,4 +280,29 @@ public sealed partial class FinancePostingServiceTests
         Assert.Equal(saved.PostedAt, (await PostRowAsync(arranged, token)).PostedAt);
         Assert.Equal(saved with { Replayed = true }, await PostInvoiceAsync(provider, arranged.InvoiceId, 3, token));
     }
+
+    /// <summary>P0-CLOCK-005：正式時鐘帶 100ns 尾數時，首次過帳回應、保存值與重放一致。</summary>
+    [Fact]
+    public async Task P0_CLOCK_005_FirstPostedInvoiceTimeEqualsTheSavedAndReplayedValue()
+    {
+        var token = TestContext.Current.CancellationToken;
+        var companyId = NewCompany();
+        var now = new DateTime(2026, 11, 6, 9, 30, 0);
+        await using var provider = Provider(companyId, mapping: null, services =>
+        {
+            new PurchasingModule().AddServices(services,
+                new Microsoft.Extensions.Configuration.ConfigurationBuilder().Build());
+            services.AddSingleton(new PostActor());
+            services.AddScoped<ICurrentAuthorization, PostAuthorization>();
+            services.AddSingleton(PreciseClock.At(now));
+        });
+        await SeedPurchaseAccountsAsync(provider, companyId, token);
+        var arranged = await ArrangePurchaseInvoiceAsync(companyId, "Matched", 2.1m, acceptedAtVersion: 1,
+            token: token);
+
+        var saved = await PostInvoiceAsync(provider, arranged.InvoiceId, 2, token);
+        Assert.Equal(PreciseClock.Saved(now), saved.PostedAt);
+        Assert.Equal(saved.PostedAt, (await PostRowAsync(arranged, token)).PostedAt);
+        Assert.Equal(saved with { Replayed = true }, await PostInvoiceAsync(provider, arranged.InvoiceId, 3, token));
+    }
 }

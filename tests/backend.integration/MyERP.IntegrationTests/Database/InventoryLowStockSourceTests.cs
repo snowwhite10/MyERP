@@ -11,6 +11,7 @@ using MyERP.Modules.MasterData.Infrastructure;
 using MyERP.Shared.Errors;
 using MyERP.Shared.Infrastructure.Persistence;
 using MyERP.Shared.Security;
+using MyERP.Shared.Time;
 
 namespace MyERP.IntegrationTests.Database;
 
@@ -33,11 +34,28 @@ public sealed class InventoryLowStockSourceTests(TestDatabase database)
 
     private static InventoryLowStockSource Owner(MyErpDbContext db, long companyId,
         DataScope? scope = DataScope.Company, long actor = 7, DateTime? now = null,
-        long[]? roles = null) =>
+        long[]? roles = null, IClock? clock = null) =>
         new(db, new FixedCompany(companyId), new FixedAuthorization(new UserCompanyAuthorization(
             actor, companyId, null, null, false, scope is null ? new Dictionary<string, DataScope>() :
                 new Dictionary<string, DataScope> { [InventoryLowStockSource.ViewPermission] = scope.Value }, roles)),
-            new FixedClock(now ?? Now));
+            clock ?? new FixedClock(now ?? Now));
+
+    /// <summary>P0-CLOCK-006：時間來源帶 100ns 尾數時，首次擷取的時間、到期時間與重讀結果一致。</summary>
+    [Fact]
+    public async Task P0_CLOCK_006_FirstCaptureTimeEqualsTheSavedAndRereadValue()
+    {
+        var token = TestContext.Current.CancellationToken;
+        var company = TestCompanies.Next();
+        InventoryLowStockSnapshot first;
+        await using (var db = Context(company))
+            first = await Owner(db, company, clock: PreciseClock.At(Now)).CaptureAsync(Day, null, token);
+
+        await using var fresh = Context(company);
+        Assert.Equal(first, await Owner(fresh, company, clock: PreciseClock.At(Now))
+            .ReadAsync(first.ManifestId, Day, null, token));
+        var captured = new DateTimeOffset(PreciseClock.Saved(Now), TimeSpan.FromHours(8));
+        Assert.Equal((captured, captured.AddMinutes(10)), (first.CapturedAt, first.ExpiresAt));
+    }
 
     [Fact]
     public async Task BI_INV_KPI_001_FixedPostedBalancesAndThresholdsAreReauthorised()

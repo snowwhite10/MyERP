@@ -105,6 +105,26 @@ public sealed class SalesInvoiceIssueServiceTests(TestDatabase database)
         Assert.Equal(1, await verify.Set<SalesInvoice>().CountAsync(Ct));
     }
 
+    /// <summary>
+    /// P0-CLOCK-004: ISSUE returns the tracked entity, so with a 100 ns time source its first posted time must already
+    /// equal the saved value and the replay.
+    /// </summary>
+    [Fact]
+    public async Task P0_CLOCK_004_FirstIssuedInvoiceTimeEqualsTheSavedAndReplayedValue()
+    {
+        var s = await SeedAsync(clock: PreciseClock.At(Now));
+        var d = await SeedDeliveryAsync(s, (s.LineA, 3m));
+
+        var first = await IssueAsync(s, Input("C-1", (1, d.Lines[0].Id, 1m)));
+        Assert.Equal((false, (DateTime?)PreciseClock.Saved(Now)), (first.Replayed, first.Invoice.PostedAt));
+        await using (var verify = s.Raw())
+            Assert.Equal(first.Invoice.PostedAt, await verify.Set<SalesInvoice>().AsNoTracking()
+                .Where(x => x.Id == first.Invoice.Id).Select(x => x.PostedAt).SingleAsync(Ct));
+
+        var replay = await IssueAsync(s, Input("C-1", (1, d.Lines[0].Id, 1m)));
+        Assert.Equal((true, first.Invoice.PostedAt), (replay.Replayed, replay.Invoice.PostedAt));
+    }
+
     [Fact]
     public async Task FiRejectionRollsBackTheIssuingInvoiceAndKeepsFiCode()
     {
@@ -301,7 +321,8 @@ public sealed class SalesInvoiceIssueServiceTests(TestDatabase database)
             "SELECT COUNT(*) AS [Value] FROM dbo.sal_invoice_line WHERE company_id = {0}", s.CompanyId).SingleAsync(Ct));
     }
 
-    private async Task<Seeded> SeedAsync(decimal? limit = null, bool withMap = true, int? creditLockTimeout = null)
+    private async Task<Seeded> SeedAsync(decimal? limit = null, bool withMap = true, int? creditLockTimeout = null,
+        IClock? clock = null)
     {
         long companyId;
         await using (var setup = Organization(null))
@@ -314,7 +335,7 @@ public sealed class SalesInvoiceIssueServiceTests(TestDatabase database)
         }
 
         var probe = new PostingProbe();
-        var provider = Provider(companyId, probe, withMap, creditLockTimeout);
+        var provider = Provider(companyId, probe, withMap, creditLockTimeout, clock);
         await using (var scope = provider.CreateAsyncScope())
         {
             var sp = scope.ServiceProvider;
@@ -387,7 +408,8 @@ public sealed class SalesInvoiceIssueServiceTests(TestDatabase database)
         return delivery;
     }
 
-    private ServiceProvider Provider(long companyId, PostingProbe probe, bool withMap, int? creditLockTimeout)
+    private ServiceProvider Provider(long companyId, PostingProbe probe, bool withMap, int? creditLockTimeout,
+        IClock? clock = null)
     {
         var services = new ServiceCollection();
         var configuration = new ConfigurationBuilder().Build();
@@ -397,7 +419,7 @@ public sealed class SalesInvoiceIssueServiceTests(TestDatabase database)
         var company = new FixedCompany(companyId);
         services.AddSingleton<ICurrentCompany>(company);
         services.AddSingleton<ICurrentUser>(new FixedUser(7));
-        services.AddSingleton<IClock>(new FixedClock(Now));
+        services.AddSingleton<IClock>(clock ?? new FixedClock(Now));
         services.AddSingleton<INumberGenerator>(new CountingNumbers());
         var auth = new Mock<ICurrentAuthorization>();
         auth.Setup(x => x.GetAsync(It.IsAny<CancellationToken>())).ReturnsAsync(

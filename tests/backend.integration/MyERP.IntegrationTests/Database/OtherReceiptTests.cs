@@ -11,6 +11,7 @@ using MyERP.Shared.Approvals;
 using MyERP.Shared.Errors;
 using MyERP.Shared.Infrastructure.Persistence;
 using MyERP.Shared.Numbering;
+using MyERP.Shared.Time;
 
 namespace MyERP.IntegrationTests.Database;
 
@@ -34,11 +35,12 @@ public sealed class OtherReceiptTests(TestDatabase database)
             company);
     }
 
-    private static StockPostingService Posting(MyErpDbContext db) =>
-        new(db, new InventoryReferenceService(db, new InventoryReferenceGuard(db)), new FixedClock(Now));
+    private static StockPostingService Posting(MyErpDbContext db, IClock? clock = null) =>
+        new(db, new InventoryReferenceService(db, new InventoryReferenceGuard(db)), clock ?? new FixedClock(Now));
 
-    private static OtherReceiptService Service(MyErpDbContext db, FakeWorkflow? workflow = null, FakeNumbers? numbers = null) =>
-        new(db, numbers ?? new FakeNumbers(), new InventoryReferenceGuard(db), workflow ?? new FakeWorkflow(), Posting(db), new FixedClock(Now));
+    private static OtherReceiptService Service(MyErpDbContext db, FakeWorkflow? workflow = null, FakeNumbers? numbers = null,
+        IClock? clock = null) =>
+        new(db, numbers ?? new FakeNumbers(), new InventoryReferenceGuard(db), workflow ?? new FakeWorkflow(), Posting(db, clock), clock ?? new FixedClock(Now));
 
     private static OtherReceiptApprovalResultHandler Handler(MyErpDbContext db) => new(db, Posting(db), new FixedClock(Now));
 
@@ -213,6 +215,30 @@ public sealed class OtherReceiptTests(TestDatabase database)
         Assert.Equal(OtherReceiptService.NotDraft, (await Assert.ThrowsAsync<BusinessRuleException>(() =>
             service.DeleteAsync(draft.Id, version, Ct))).ErrorCode);
         Assert.Single(workflow.Submissions);
+    }
+
+    /// <summary>P0-CLOCK-003：時間來源帶 100ns 尾數時，首次過帳回應、重讀單據與庫存異動的時間都等於保存值。</summary>
+    [Fact]
+    public async Task P0_CLOCK_003_FirstPostedReceiptTimeEqualsTheSavedAndRereadValue()
+    {
+        var companyId = TestCompanies.Next();
+        long id;
+        DateTime? first;
+        await using (var db = Context(companyId))
+        {
+            var m = await SetupAsync(db, companyId);
+            var service = Service(db, new FakeWorkflow { Next = ApprovalStatus.Approved }, clock: PreciseClock.At(Now));
+            var draft = await service.CreateAsync(Input(m), Ct);
+            id = draft.Id;
+            first = (await service.SubmitAsync(id, draft.Version, Ct)).Receipt.PostedAt;
+        }
+
+        Assert.Equal(PreciseClock.Saved(Now), first);
+        await using var fresh = Context(companyId);
+        Assert.Equal(first, (await Service(fresh).GetAsync(id, Ct)).Receipt.PostedAt);
+        var movements = await fresh.Set<StockMovement>().AsNoTracking().Where(x => x.SourceId == id)
+            .Select(x => x.PostedAt).ToListAsync(Ct);
+        Assert.Equal([first!.Value, first.Value], movements);
     }
 
     [Fact]

@@ -52,18 +52,19 @@ public sealed class InventoryLowStockSource(MyErpDbContext db, ICurrentCompany c
         if (thresholds.Length > MaxSourceRows || movements.Length > MaxSourceRows) throw SourceLimit();
         var lowCount = Calculate(actor.CompanyId, asOf, warehouseId, thresholds, movements);
         var json = JsonSerializer.Serialize(new Payload(thresholds, movements), JsonOptions);
-        var now = clock.Now;
+        // Use the persisted datetime2(6) value for both the initial response and later reads.
+        var capturedAt = new DateTimeOffset(clock.LocalNow, clock.Offset);
         var record = new InventoryLowStockManifestRecord
         {
-            CompanyId = actor.CompanyId, CreatedBy = actor.UserId, CreatedAt = clock.LocalNow,
+            CompanyId = actor.CompanyId, CreatedBy = actor.UserId, CreatedAt = capturedAt.DateTime,
             ActorScopeDigest = ActorDigest(actor), AsOfDate = asOf, WarehouseId = warehouseId,
-            ExpiresAt = now.AddMinutes(10), RowsJson = json, RowsSha256 = Digest(json),
+            ExpiresAt = capturedAt.AddMinutes(10), RowsJson = json, RowsSha256 = Digest(json),
             ThresholdCount = thresholds.Length, MovementCount = movements.Length, LowCount = lowCount
         };
         db.Set<InventoryLowStockManifestRecord>().Add(record);
         await db.SaveChangesAsync(cancellationToken);
         await tx.CommitAsync(cancellationToken);
-        return new InventoryLowStockSnapshot(record.Id, asOf, warehouseId, now,
+        return new InventoryLowStockSnapshot(record.Id, asOf, warehouseId, capturedAt,
             record.ExpiresAt, lowCount, thresholds.Length);
     }
 

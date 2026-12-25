@@ -70,6 +70,25 @@ public sealed class FixedClock(DateTime localNow) : IClock
     public TimeSpan Offset => TimeSpan.FromHours(8);
 }
 
+/// <summary>
+/// WU-P0-CLOCK-PRECISION：正式 <see cref="SystemClock"/> 配固定時間來源；來源帶 100ns 尾數（.1234567），
+/// 用來證明首次回應的時間等於 <c>datetime2(6)</c> 保存值，而不是只在測試替身的整秒時間下成立。
+/// </summary>
+public static class PreciseClock
+{
+    /// <summary>欄位 <c>datetime2(6)</c> 保存的值：不含最後一位 100ns。</summary>
+    public static DateTime Saved(DateTime wholeSecond) => wholeSecond.AddTicks(1234560);
+
+    public static IClock At(DateTime wholeSecond) => new SystemClock(
+        new FixedTimeProvider(new DateTimeOffset(wholeSecond.AddTicks(1234567), TimeSpan.FromHours(8))),
+        TimeSpan.FromHours(8));
+
+    private sealed class FixedTimeProvider(DateTimeOffset now) : TimeProvider
+    {
+        public override DateTimeOffset GetUtcNow() => now.ToUniversalTime();
+    }
+}
+
 /// <summary>每個測試用不同的公司 Id，令共用的 tst_* 表內資料互不干擾。</summary>
 public static class TestCompanies
 {

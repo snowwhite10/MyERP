@@ -1,5 +1,11 @@
 # INV 優化記錄
 
+## WU-P0-CLOCK-PRECISION：低庫存快照首次回應與重讀的時間不同（2026-12-25T18:12:10+08:00）
+
+| 問題 | 原因 | 修改 | 效果 |
+|---|---|---|---|
+| `IInventoryLowStockSource.CaptureAsync` 首次回傳的 `CapturedAt` 比 `ReadAsync` 多 100ns 尾數 | 首次回應用 `clock.Now`，重讀用 `datetime2(6)` 的 `created_at` | 擷取時間、`created_at` 與到期時間都由同一個 `clock.LocalNow` 產生，與 FI 應收、營收快照一致 | P0-CLOCK-006 先紅後綠 |
+
 ## WU-P0-E2E-FLAKE-INVSEL：INV-SEL-B3 案例貼近 30 秒時限（2026-12-24T00:26:07+08:00）
 
 | 問題／檢查 | 原因 | 修改與證據 | 效果／待驗 |
