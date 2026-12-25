@@ -27,6 +27,28 @@ describe('i18n language files', () => {
     }
   });
 
+  // WU-INV-SELECT-ATTR-T：選擇視窗搜尋欄的提示（`searchPlaceholderKey` 與預設值）；新增自訂提示時在此登記
+  const selectSearchHints = [
+    'common.select.searchPlaceholder',
+    'fi.paymentSettlement.payableSearchHint',
+    'pur.invoice.form.orderSearch',
+    'pur.order.form.sourceSearch',
+    'pur.receipt.form.orderSearch',
+    'pur.receipt.orderFilter.search',
+    'pur.return.form.orderSearch',
+    'pur.return.orderFilter.search',
+    'sd.deliveryEdit.stockLotSearch',
+    'sd.deliveryEdit.stockSerialSearch',
+  ];
+  for (const key of selectSearchHints) {
+    it(`select dialog hint ${key} ends with one ellipsis character in every language`, () => {
+      for (const lang of languages) {
+        const hint = key.split('.').reduce<unknown>((node, part) => (node as Record<string, unknown>)?.[part], I18N_FIXTURES[lang]);
+        expect(hint, lang).toMatch(/[^…\s]…$/);
+      }
+    });
+  }
+
   for (const scope of Object.keys(reference)) {
     describe(scope, () => {
       const expected = flattenKeys(reference[scope]);

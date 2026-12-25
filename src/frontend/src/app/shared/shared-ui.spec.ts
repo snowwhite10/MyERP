@@ -480,6 +480,68 @@ describe('shared UI', () => {
       expect(await closed).toBeNull();
     });
 
+    // WU-INV-SELECT-ATTR-T：搜尋欄屬性固定，不隨語言、單選／多選、自訂提示或查詢結果改變
+    function expectKeywordInput(hint: string): HTMLInputElement {
+      const inputs = [...document.querySelectorAll<HTMLInputElement>('.erp-select__search input')];
+      expect(inputs).toHaveLength(1);
+      const [input] = inputs;
+      expect(input.dataset['testid']).toBe('erp-select-keyword');
+      expect({
+        type: input.getAttribute('type'), name: input.getAttribute('name'), autocomplete: input.getAttribute('autocomplete'),
+        spellcheck: input.getAttribute('spellcheck'), label: input.getAttribute('aria-label'), placeholder: input.placeholder,
+      }).toEqual({ type: 'search', name: 'erp-select-keyword', autocomplete: 'off', spellcheck: 'false', label: hint, placeholder: hint });
+      return input;
+    }
+
+    it('keeps the search input attributes in every language, with the default and a page hint', async () => {
+      const dialogs = TestBed.inject(ErpDialogService);
+      const translate = TestBed.inject(TranslateService);
+      const cases = [
+        { extra: {}, hints: { 'zh-Hant': '輸入代碼或名稱搜尋…', 'zh-Hans': '输入代码或名称搜索…', en: 'Search by code or name…' } },
+        { extra: { multiple: true, searchPlaceholderKey: 'pur.order.form.sourceSearch' },
+          hints: { 'zh-Hant': '搜尋請購單號…', 'zh-Hans': '搜索请购单号…', en: 'Search requisition number…' } },
+      ];
+      for (const { extra, hints } of cases) {
+        const closed = firstValueFrom(dialogs.select(options(() => of(result(customers.slice(0, 3))), extra)));
+        await settle();
+        // 視窗開啟期間切換語言，提示與讀屏名稱一併更新
+        for (const [lang, hint] of Object.entries(hints)) {
+          translate.use(lang);
+          await settle();
+          expectKeywordInput(hint);
+        }
+        $('erp-select-cancel')!.click();
+        expect(await closed).toBeNull();
+        await vi.waitFor(() => expect($('erp-select-dialog')).toBeNull());
+      }
+    });
+
+    it('keeps the search input attributes and the typed keyword after no results and a failed search by Enter', async () => {
+      const queries: SelectDialogQuery[] = [];
+      const load = (q: SelectDialogQuery): Observable<PagedResult<Customer>> => {
+        queries.push(q);
+        return queries.length < 3 ? of(result([])) : throwError(() => new HttpErrorResponse({ status: 0 }));
+      };
+      const dialogs = TestBed.inject(ErpDialogService);
+      const closed = firstValueFrom(dialogs.select(options(load)));
+      await settle();
+      const input = expectKeywordInput('Search by code or name…');
+      input.value = ' bolt ';
+      input.dispatchEvent(new Event('input'));
+      const enter = () => input.dispatchEvent(new KeyboardEvent('keyup', { key: 'Enter', bubbles: true }));
+      enter();
+      await settle();
+      expect($('erp-select-table')?.textContent).toContain(TestBed.inject(TranslateService).instant('common.select.noResults'));
+      expect(expectKeywordInput('Search by code or name…').value).toBe(' bolt ');
+      enter();
+      await settle();
+      expect($('erp-select-error')).not.toBeNull();
+      expect(expectKeywordInput('Search by code or name…').value).toBe(' bolt ');
+      expect(queries.map((q) => q.keyword)).toEqual(['', 'bolt', 'bolt']);
+      dialogs.closeAll();
+      expect(await closed).toBeNull();
+    });
+
     it('without a timeout key a timeout shows the generic error', async () => {
       const dialogs = TestBed.inject(ErpDialogService);
       const closed = firstValueFrom(dialogs.select(options(() => throwError(() => new TimeoutError()))));

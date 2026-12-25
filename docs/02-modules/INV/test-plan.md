@@ -386,3 +386,14 @@
 | INV-REC-ATTR-003 | REQ_F4115.2.2, REQ_F4115.2.3 | 變異：移除表單的 `name`／`autocomplete`／`spellcheck` | 001、002 全部失敗，還原後通過 | 通過 |
 
 批號明細元件的輸入欄尚無 `name`，不在本項範圍，列 WU-INV-TRACKING-ATTR-P3。重複與衝突、部分結果、權限、狀態、關聯、伺服器錯誤、檔案：不適用（本項只驗輸入屬性；這些情境由 INV-REC-006、INV-REC-017、INV-SEL-004～006 驗收）。
+
+## WU-INV-SELECT-ATTR-T 共用選擇視窗搜尋欄屬性（2026-12-25T16:49:12+08:00，前端單元 `shared-ui.spec.ts`、`i18n-keys.spec.ts`）
+
+| Test Case ID | Related REQ_F | Description | Expected Result | Status |
+|---|---|---|---|---|
+| INV-SELECT-ATTR-001 | REQ_F4118.28.3 | 分別以單選＋預設提示、多選＋自訂提示開啟，視窗開啟期間切換三語 | 只有一個搜尋欄：`name=erp-select-keyword`、`autocomplete=off`、`spellcheck=false`；提示與 `aria-label` 同為該語言文字 | 通過 |
+| INV-SELECT-ATTR-002 | REQ_F4118.28.3 | 輸入前後有空白的關鍵字，按 Enter 查詢兩次：第一次查無結果，第二次連線失敗 | 顯示查無結果／錯誤；屬性不變，輸入內容保留；查詢關鍵字已去空白 | 通過 |
+| INV-SELECT-ATTR-003 | REQ_F4118.28.3 | 預設及 9 個自訂搜尋提示的三語譯文 | 都以一個「…」結尾 | 通過 |
+| INV-SELECT-ATTR-004 | REQ_F4118.28.3 | 變異：移除三個屬性、繁中預設提示及英文採購單篩選提示的省略號 | 001、002 及 003 對應的 3 個提示失敗，還原後通過 | 通過 |
+
+自訂提示清單在 `i18n-keys.spec.ts` 登記，新增 `searchPlaceholderKey` 時要同步加入。重複與衝突、部分結果、權限、狀態、關聯、檔案：不適用（本項只驗搜尋欄屬性與提示；選取流程由 SYS-UI-001 驗收）。
