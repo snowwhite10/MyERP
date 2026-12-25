@@ -54,4 +54,71 @@ public sealed class FiStatementManifestCodecTests
             1, 7, "TWD", From, Through, [Row(2, Through.AddDays(1), 1m)],
             11, CapturedAt, ActorDigest));
     }
+
+    public static TheoryData<string> MalformedDigests => new()
+    {
+        "g" + new string('a', 63),
+        new string('a', 63) + "g",
+        new string('A', 64),
+        new string('a', 63) + " ",
+        new string('a', 63) + "\uFF11",
+        new string('a', 63),
+        new string('a', 65),
+        ""
+    };
+
+    [Theory]
+    [MemberData(nameof(MalformedDigests))]
+    public void FI_STMT_006_CreateRejectsScopeDigestThatIsNotLowercaseSha256Hex(string digest)
+    {
+        var error = Assert.Throws<InvalidOperationException>(() => FiStatementManifestCodec.Create(
+            1, 7, "TWD", From, Through, [Row(1, From, 1m)], 11, CapturedAt, digest));
+        Assert.Equal("Invalid statement capture metadata.", error.Message);
+    }
+
+    [Fact]
+    public void FI_STMT_006_CreateAcceptsEveryLowercaseHexDigit()
+    {
+        var digest = string.Concat(Enumerable.Repeat("0123456789abcdef", 4));
+        var record = FiStatementManifestCodec.Create(1, 7, "TWD", From, Through,
+            [Row(1, From, 1m)], 11, CapturedAt, digest);
+        Assert.Equal(digest, record.ActorScopeDigest);
+    }
+
+    // The expiry can overflow in UTC (zero or negative offset) or only in local time (positive offset).
+    public static TheoryData<DateTimeOffset> OverflowingCaptureTimes => new()
+    {
+        DateTimeOffset.MaxValue,
+        DateTimeOffset.MaxValue.AddMinutes(-10).AddTicks(1),
+        new DateTimeOffset(DateTime.MaxValue, TimeSpan.FromHours(8)),
+        new DateTimeOffset(DateTime.MaxValue.AddMinutes(-10).AddTicks(1), TimeSpan.FromHours(8)),
+        DateTimeOffset.MaxValue.ToOffset(TimeSpan.FromHours(-8))
+    };
+
+    [Theory]
+    [MemberData(nameof(OverflowingCaptureTimes))]
+    public void FI_STMT_006_CreateRejectsCaptureTimeWhoseExpiryOverflows(DateTimeOffset capturedAt)
+    {
+        var error = Assert.Throws<InvalidOperationException>(() => FiStatementManifestCodec.Create(
+            1, 7, "TWD", From, Through, [Row(1, From, 1m)], 11, capturedAt, ActorDigest));
+        Assert.Equal("Invalid statement capture metadata.", error.Message);
+    }
+
+    public static TheoryData<DateTimeOffset, DateTimeOffset> LatestCaptureTimes => new()
+    {
+        { DateTimeOffset.MaxValue.AddMinutes(-10), DateTimeOffset.MaxValue },
+        { new DateTimeOffset(DateTime.MaxValue.AddMinutes(-10), TimeSpan.FromHours(8)),
+            new DateTimeOffset(DateTime.MaxValue, TimeSpan.FromHours(8)) }
+    };
+
+    [Theory]
+    [MemberData(nameof(LatestCaptureTimes))]
+    public void FI_STMT_006_CreateAcceptsLatestCaptureTimeWithRepresentableExpiry(
+        DateTimeOffset capturedAt, DateTimeOffset expiresAt)
+    {
+        var record = FiStatementManifestCodec.Create(1, 7, "TWD", From, Through,
+            [Row(1, From, 1m)], 11, capturedAt, ActorDigest);
+        Assert.Equal(expiresAt, record.ExpiresAt);
+        Assert.Equal(expiresAt.Offset, record.ExpiresAt.Offset);
+    }
 }

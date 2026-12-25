@@ -1833,3 +1833,10 @@ WU-FI-006a1 deferred verification (2026-12-25):
 
 1. No product defect was found in the payment Draft table, and no product code changed. Each refusal test also checks the constraint name, so a row stopped by a different rule does not count as a pass.
 2. Migration Down/Up on a temporary database with data kept every posted row and rebuilt an identical table. The temporary database was dropped.
+
+WU-FI-009a2 deferred verification, FI-STMT-006 capture metadata (2026-12-25):
+
+1. Problem: `FiStatementManifestCodec.Create` accepted any 64-character text as the scope digest, and a capture time in the last ten minutes of the supported range raised `ArgumentOutOfRangeException` instead of the named refusal.
+2. Cause: the guard checked only the digest length, and nothing checked the expiry before it was added.
+3. Change: the guard requires 64 lowercase hex digits and an expiry that fits in both local and UTC time. The ten-minute lifetime is now one named value.
+4. Effect: ten new cases failed before the change and pass after it. Both statement owners already create lowercase SHA-256 digests, so normal captures are unchanged.

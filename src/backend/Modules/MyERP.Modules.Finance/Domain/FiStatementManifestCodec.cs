@@ -8,13 +8,15 @@ namespace MyERP.Modules.Finance.Domain;
 public static class FiStatementManifestCodec
 {
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
+    private static readonly TimeSpan Lifetime = TimeSpan.FromMinutes(10);
 
     public static FiStatementManifestRecord Create(long companyId, long partnerId, string baseCurrency,
         DateOnly from, DateOnly through, IReadOnlyList<FiStatementMovement> verifiedMovements,
         long actorId, DateTimeOffset capturedAt, string actorScopeDigest,
         FiStatementPartnerKind partnerKind = FiStatementPartnerKind.Customer)
     {
-        if (actorId <= 0 || capturedAt == default || actorScopeDigest.Length != 64
+        if (actorId <= 0 || capturedAt == default || !CanExpire(capturedAt)
+            || !IsSha256Hex(actorScopeDigest)
             || !Enum.IsDefined(partnerKind)
             || verifiedMovements.Any(x => x.BusinessDate > through))
             throw new InvalidOperationException("Invalid statement capture metadata.");
@@ -29,7 +31,7 @@ public static class FiStatementManifestCodec
             CompanyId = companyId, PartnerKind = partnerKind, PartnerId = partnerId, BaseCurrency = baseCurrency,
             FromDate = from, ThroughDate = through, CreatedBy = actorId,
             CreatedAt = capturedAt.DateTime, ActorScopeDigest = actorScopeDigest,
-            ExpiresAt = capturedAt.AddMinutes(10),
+            ExpiresAt = capturedAt.Add(Lifetime),
             RowsJson = json, RowsSha256 = Hash(json), LineCount = result.Lines.Count
         };
     }
@@ -57,6 +59,14 @@ public static class FiStatementManifestCodec
 
     public static string Hash(string value) =>
         Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(value)));
+
+    private static bool IsSha256Hex(string value) =>
+        value.Length == 64 && value.All(char.IsAsciiHexDigitLower);
+
+    // Both the local and the UTC clock time of the expiry must stay within the supported range.
+    private static bool CanExpire(DateTimeOffset capturedAt) =>
+        capturedAt.DateTime <= DateTime.MaxValue - Lifetime
+        && capturedAt.UtcDateTime <= DateTime.MaxValue - Lifetime;
 
     private static FiStatementResult Incomplete() =>
         new(FiStatementStatus.Incomplete, null, null, null, null, null, []);
