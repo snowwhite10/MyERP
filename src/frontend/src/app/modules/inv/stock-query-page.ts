@@ -104,7 +104,9 @@ export class StockQueryPage {
   /** 由 URL 套用查詢狀態；無效值退回預設。回傳是否與目前狀態不同。 */
   private applyUrl(params: ParamMap): boolean {
     const id = (value: string | null): number | null => value && /^[1-9]\d*$/.test(value) && Number.isSafeInteger(Number(value)) ? Number(value) : null;
-    const date = (value: string | null): string => value && /^\d{4}-\d{2}-\d{2}$/.test(value) && !Number.isNaN(Date.parse(value)) ? value : '';
+    // Date.parse 會把 2026-02-30 進位成 3 月 2 日，須轉回比對才可排除不存在的日期。
+    const date = (value: string | null): string => value && /^\d{4}-\d{2}-\d{2}$/.test(value) && !Number.isNaN(Date.parse(value))
+      && new Date(value).toISOString().startsWith(value) ? value : '';
     const requested = params.get('tab');
     const tab: Tab = requested === 'movements' && this.canMovements() || requested === 'balances' && this.canBalances()
       ? requested : this.canBalances() ? 'balances' : 'movements';
@@ -172,11 +174,24 @@ export class StockQueryPage {
     for (const id of new Set(rows.filter(x => x.locationId).map(x => x.warehouseId))) this.loadLocations(id);
   }
   selectTab(tab: Tab): void { if (tab === 'balances' && !this.canBalances() || tab === 'movements' && !this.canMovements()) return;
+    if (tab === 'movements' && this.refuseInvertedDates()) return;
     this.tab.set(tab); this.page.set(1); this.printRows.set(null); this.load(); }
   onQuery(query: NzTableQueryParams): void { if (query.pageIndex !== this.page() || query.pageSize !== this.pageSize()) {
-    this.page.set(query.pageIndex); this.pageSize.set(query.pageSize); this.load(); } }
-  search(): void { if (this.from && this.to && this.from > this.to && this.tab() === 'movements') {
-      this.invalidDates.set(true); this.error.set('inv.query.invalidDates'); this.toInput()?.nativeElement.focus(); return; }
+    const previous = { page: this.page(), pageSize: this.pageSize() };
+    this.page.set(query.pageIndex); this.pageSize.set(query.pageSize);
+    if (this.tab() === 'movements' && this.refuseInvertedDates()) {
+      // 分頁器已自行換頁，等它收到新值後再還原，才會重新顯示原來的頁碼。
+      setTimeout(() => { this.page.set(previous.page); this.pageSize.set(previous.pageSize); });
+      return;
+    }
+    this.load(); } }
+  /** 起始日晚於截止日時提示並聚焦，不查詢也不寫入 URL。 */
+  private refuseInvertedDates(): boolean {
+    if (!this.from || !this.to || this.from <= this.to) return false;
+    this.invalidDates.set(true); this.error.set('inv.query.invalidDates'); this.errorTraceId.set(null); this.toInput()?.nativeElement.focus();
+    return true;
+  }
+  search(): void { if (this.tab() === 'movements' && this.refuseInvertedDates()) return;
     this.invalidDates.set(false);
     this.page.set(1); this.load(); }
   private filters(page: number, pageSize: number): StockFilters { return { page, pageSize,

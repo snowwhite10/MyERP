@@ -788,3 +788,12 @@ The Friday full backend run passed Shared, DocGen and Architecture but OtherRece
 The tag-gate backend suite reproduced SQL Server 1205 twice with `--max-threads 2`: `OtherReceiptApiTests.ValuationEndpointEnforcesPermissionCompanyAndPostingCutoff` and `TransferApiEnforcesPermissionsAndCompanyScope` failed during normal stock posting. The `system_health` deadlock graphs at 15:01:59Z and 15:02:04Z identified the competing command as `InventoryFlowReportBoundaryTests.BI_INV_FREEZE_002` seeding 100,000 rows. Its bulk insert held an X page lock on `inv_stock_movement` and waited for an S page lock on `inv_reference`; the ordinary posting held an IX page lock on `inv_reference` and waited for an IX page lock on `inv_stock_movement`. Distinct company IDs did not isolate page locks. No product transaction or inventory summary data was changed.
 
 The two-method `--filter-method` attempt with `|` selected zero tests, so it supplied no evidence. The full suite and two deadlock graphs were the red-capable feedback loop. Added an xUnit collection with `DisableParallelization = true` to the high-volume test class, preserving its seed and every assertion. Integration Debug build: 0 warnings and 0 errors. The original full suite then passed 4959/4959, including the 100,000-row test, in 16m12s. No debug instrumentation remains. This is a test scheduling fix for the observed cross-class page-lock cycle; it does not assert that other SQL deadlock patterns are impossible.
+## 2026-12-25T17:05:25+08:00 WU-INV-QRY-URL-T：5.1 URL 狀態測試揭露的缺陷
+
+| 問題 | 原因 | 修改 | 效果 |
+|---|---|---|---|
+| 連結帶不存在的日期（如 2026-02-30）仍送到 API | `Date.parse` 會把日期進位到下個月，不視為無效 | 轉回 ISO 日期比對，不相同即退回預設 | INV-QRY-URL-002 三個日期案例先紅後綠 |
+| 倒置日期未查詢就換頁或重按異動頁籤，先送出錯誤查詢，再靜默清掉日期重查 | 只有「查詢」按鈕檢查日期；倒置日期寫入 URL 後被當作無效值 | 三個動作共用同一檢查；拒絕換頁時還原分頁器頁碼 | INV-QRY-URL-010 先紅後綠；亮暗畫面已目視 |
+| 日期錯誤可能帶上前次 500 的 traceId | 本地驗證沒有清除追蹤碼 | 拒絕時一併清除 | INV-QRY-URL-010 |
+
+未修：列印與匯出未先檢查倒置日期；篩選欄沒有 `name`／`autocomplete`。兩項列 WU-INV-QRY-EXPORT-P3。
