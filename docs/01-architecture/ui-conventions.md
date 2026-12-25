@@ -128,7 +128,7 @@ src/frontend/src/app/
 - 按鈕順序：主要動作在右（儲存 / 確定），取消在左；危險動作（刪除、作廢）用 `nzDanger` 並**必須**二次確認（`erp-confirm` 確認框）。
 - 提示：成功操作用 `nz-message`（3 秒）；需要用戶注意的結果（匯入結果）用 `nz-modal` 提示框。
 - 防重複提交：送出後按鈕 loading 並停用。
-- 鍵盤：`Ctrl+S` 儲存、`Esc` 關閉對話框。MD／SYS 的 nz-modal 表單保留 `(ngSubmit)`，在表單內放隱藏的原生 `type="submit"` 按鈕，讓單行輸入按 Enter 觸發相同的保存與驗證流程；`textarea` 的 Enter 仍只換行。對話框頁尾保存鈕沿用同一個 handler。
+- 鍵盤：`Ctrl+S` 儲存、`Esc` 關閉對話框。MD／SYS 的 nz-modal 表單保留 `(ngSubmit)`，在表單內放隱藏的原生 `type="submit"` 按鈕，讓單行輸入按 Enter 觸發相同的保存與驗證流程；`textarea` 的 Enter 仍只換行。對話框頁尾保存鈕沿用同一個 handler。該 handler 必須先檢查「對話框仍開啟」及「不在保存中」才送出：頁尾按鈕的載入狀態擋不住 Enter，關閉動畫期間表單仍可收到按鍵（WU-UI-ENTERSUBMIT-T）。
 - 對話框一律經 `ErpDialogService`（`shared/dialogs/dialog.service.ts`，不直接用 NzModalService／popconfirm）：
   - 確認框 `confirm({ titleKey, contentKey?, params?, okKey?, danger? })` → `Observable<boolean>`；刪除用 `okKey: 'common.action.delete'`、`danger: true`、內容 `common.confirm.irreversible`；
   - 提示框 `alert('info' | 'success' | 'warning' | 'error', { titleKey, contentKey?, params? })`；成功提示 `success(key, params)`（3 秒）；

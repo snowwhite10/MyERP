@@ -264,7 +264,8 @@ export class CategoryList {
   closeDialog(): void { this.dialogOpen.set(false); this.saveError.set(null); this.saveTraceId.set(null); }
 
   save(): void {
-    if (this.saving()) return;
+    // 關閉動畫期間表單仍可收到 Enter（按住不放），已關閉就不再寫入
+    if (!this.dialogOpen() || this.saving()) return;
     this.form.markAllAsTouched();
     if (this.form.invalid) { focusFirstInvalid(this.form); return; }
     const draft = this.form.getRawValue();

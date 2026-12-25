@@ -541,3 +541,5 @@ SYS 公司圖片的內容檢查移到 `MyERP.Shared.Infrastructure.Imaging.Image
 | MD-URL-042 | REQ_F4118.9.1、REQ_F4118.36.1 | 部分成功、全部略過、全部失敗與檔案（不適用）：樹搜尋無批次寫入或上傳；0 筆由空列表與搜尋無結果 QA 驗證。 | 不適用 |
 
 - 2026-12-19T04:11:47+08:00 WU-UI-ENTERSUBMIT：第一期 §14 不新增測試；既有 MD／SYS 對話框定向 E2E（客戶分類、組織、角色、倉庫）14/14 通過，MD 8.30 亮暗 QA 2/2 通過。第二期補單行 Enter 提交、必填錯誤焦點、textarea Enter 換行的回歸斷言。
+
+- 2026-12-25T18:00:21+08:00 WU-UI-ENTERSUBMIT-T：MD 16 個對話框的單行 Enter 提交、錯誤焦點、重複提交回歸已補，全部通過；案例 UI-ENTER-E01～E06、U01 見 SYS `test-plan.md` 的「WU-UI-ENTERSUBMIT-T」一節。

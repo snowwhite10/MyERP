@@ -266,6 +266,8 @@ export class OrganizationList {
   }
 
   persist(draft: OrganizationDraft): void {
+    // 保存中或關閉動畫期間按 Enter 會再次提交，不重複寫入
+    if (!this.dialogOpen() || this.saving()) return;
     const kind = this.kind();
     const editing = this.editing();
     const references = kind === 'department' ? { branchId: draft.branchId, parentDepartmentId: draft.parentDepartmentId } : {};

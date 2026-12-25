@@ -55,6 +55,9 @@ describe('MD-SCAT-003 supplier category page', () => {
     expect(post.request.body).toEqual({ code: 'SVC', name: 'Services' });
     post.flush({ ...row, id: 5, code: 'SVC', name: 'Services' });
     expect(list.dialogOpen()).toBe(false);
+    // UI-ENTER-U01：關閉動畫期間仍收到 Enter 時不再寫入
+    list.save();
+    http.expectNone((r) => r.method === 'POST');
     http.expectOne(isList).flush(page([row]));
   });
 

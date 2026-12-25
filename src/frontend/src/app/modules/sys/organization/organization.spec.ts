@@ -209,9 +209,13 @@ describe('SYS organization', () => {
       expect(list.saveError()).toBe('errors.SYS.BRANCH.DUPLICATE_CODE');
       expect(list.dialogOpen()).toBe(true);
 
-      list.persist({ code: 'SOUTH', name: 'South', branchId: null, parentDepartmentId: null, isActive: true });
+      const south = { code: 'SOUTH', name: 'South', branchId: null, parentDepartmentId: null, isActive: true };
+      list.persist(south);
+      list.persist(south); // UI-ENTER-U02：保存中再按 Enter 不重複送出（expectOne 只容許一筆）
       controller.expectOne((r) => r.method === 'POST').flush({ id: 2, code: 'SOUTH', name: 'South', isActive: true, version: 1 });
       expect(list.dialogOpen()).toBe(false);
+      list.persist(south); // 關閉動畫期間亦不再寫入
+      controller.expectNone((r) => r.method === 'POST');
       expectList(ORGANIZATION_API.branch).flush(page([]));
 
       // 編輯帶回讀取時的 version

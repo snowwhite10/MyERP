@@ -1,6 +1,6 @@
 # SYS 組織介面規格
 
-WU-UI-ENTERSUBMIT（2026-12-19T04:08:46+08:00）：本模組有 `(ngSubmit)` 的 nz-modal 主檔／系統設定表單，單行文字欄按 Enter 與頁尾保存鈕走相同驗證及保存流程；多行文字欄按 Enter 保留換行。無障礙隱藏原生 `submit` 鈕不改可見版面、權限與 API。
+WU-UI-ENTERSUBMIT（2026-12-19T04:08:46+08:00）：本模組有 `(ngSubmit)` 的 nz-modal 主檔／系統設定表單，單行文字欄按 Enter 與頁尾保存鈕走相同驗證及保存流程；多行文字欄按 Enter 保留換行。無障礙隱藏原生 `submit` 鈕不改可見版面、權限與 API。保存中或對話框正在關閉時再按 Enter，不會重複寫入（2026-12-25）。
 
 ## User Portal（WU-SYS-011b）
 

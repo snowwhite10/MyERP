@@ -268,7 +268,8 @@ export class FundSetupPage {
   }
   closeDialog(): void { this.dialogOpen.set(false); this.saveError.set(null); }
   save(): void {
-    if (this.saving()) return;
+    // 關閉動畫期間表單仍可收到 Enter（按住不放），已關閉就不再寫入
+    if (!this.dialogOpen() || this.saving()) return;
     this.form.markAllAsTouched(); if (this.form.invalid) { focusFirstInvalid(this.form); return; }
     const value = this.form.getRawValue(), row = this.editing();
     const request: Observable<Row> = this.kind === 'fund' ? this.saveFund(value, row as FundAccount | null) :

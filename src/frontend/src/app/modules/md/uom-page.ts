@@ -346,7 +346,8 @@ export class UomPage {
   closeDialog(): void { this.dialogOpen.set(false); this.saveError.set(null); }
 
   save(): void {
-    if (this.saving()) return;
+    // 關閉動畫期間表單仍可收到 Enter（按住不放），已關閉就不再寫入
+    if (!this.dialogOpen() || this.saving()) return;
     this.form.markAllAsTouched();
     if (this.form.invalid) { focusFirstInvalid(this.form); return; }
     const draft = this.form.getRawValue();
@@ -397,7 +398,7 @@ export class UomPage {
   closeConversionDialog(): void { this.conversionDialogOpen.set(false); this.saveError.set(null); }
 
   saveConversion(): void {
-    if (this.saving()) return;
+    if (!this.conversionDialogOpen() || this.saving()) return;
     this.conversionForm.markAllAsTouched();
     if (this.conversionForm.invalid) { focusFirstInvalid(this.conversionForm); return; }
     const draft = this.conversionForm.getRawValue();
