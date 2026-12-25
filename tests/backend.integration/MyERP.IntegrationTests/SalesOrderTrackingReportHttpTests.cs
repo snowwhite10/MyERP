@@ -17,6 +17,7 @@ using MyERP.Modules.System.Application;
 using MyERP.Modules.System.Application.Auth;
 using MyERP.Modules.System.Application.Authorization;
 using MyERP.Modules.System.Infrastructure;
+using MyERP.Shared.Infrastructure.Auditing;
 using MyERP.Shared.Infrastructure.Persistence;
 using MyERP.Shared.Reporting;
 using MyERP.Shared.Security;
@@ -1019,6 +1020,152 @@ public sealed class SalesOrderTrackingReportHttpTests(TestDatabase database) : I
 #pragma warning restore EF1002, EF1003
     }
 
+    /// <summary>
+    /// WU-BI-002c6d-T（REQ_F4117.2.5，BR-BI-040，BI-TRACK-EXP-001／002／003／005／006／008）：BI 銷售訂單追蹤 CSV 經真實 HTTP＋SQL
+    /// 匯出畫面第一頁 sourceSetToken 指向的 SD 保存集合——之後新增的已核准訂單不進入檔案；只有 Approved／Cancelled；
+    /// 公式安全（含引號內逗號與換行）、UTF-8 BOM 與列數標頭一致；缺 BI VIEW／BI EXPORT／SD VIEW 403、匿名 401、
+    /// 跨公司 403、其他 actor／改篩選／縮窄 scope 400、過期 409，都不寫檔也不寫稽核；成功只寫 SECURITY/EXPORT 稽核。
+    /// </summary>
+    [Fact]
+    public async Task BI_TRACK_EXP_SalesExportWritesTheViewedFrozenSetOnlyWithPermissionsAndAudit()
+    {
+        const string biRoute = "/api/v1/bi/reports/sales-order-tracking";
+        var company = await NewCompanyAsync();
+        var foreign = await NewCompanyAsync();
+        using var http = factory.CreateClient();
+        var (fullId, fullToken) = await CreateUserAsync(http);
+        var (noExportId, noExportToken) = await CreateUserAsync(http);
+        var (noBiId, noBiToken) = await CreateUserAsync(http);
+        var (noOwnerId, noOwnerToken) = await CreateUserAsync(http);
+        var (otherId, otherToken) = await CreateUserAsync(http);
+        string[] all = ["SAL.REPORT.VIEW", "BI.SALES_REPORT.VIEW", "BI.SALES_REPORT.EXPORT"];
+        await GrantAsync(fullId, company, DataScope.Company, all);
+        await GrantAsync(otherId, company, DataScope.Company, all);
+        await GrantAsync(noExportId, company, DataScope.Company, "SAL.REPORT.VIEW", "BI.SALES_REPORT.VIEW");
+        await GrantAsync(noBiId, company, DataScope.Company, "SAL.REPORT.VIEW", "BI.SALES_REPORT.EXPORT");
+        await GrantAsync(noOwnerId, company, DataScope.Company, "BI.SALES_REPORT.VIEW", "BI.SALES_REPORT.EXPORT");
+
+        async Task<(long Order, string DocumentNo)> AddAsync(long companyId, SalesOrderStatus status, DateOnly date,
+            bool deleted = false)
+        {
+            await using var db = Context(companyId);
+            var order = new SalesOrder { CompanyId = companyId, DocumentNo = "SO-" + Guid.NewGuid().ToString("N")[..16],
+                CustomerId = 41, CustomerCode = "C41", CustomerName = "@Harbor, Retail", BusinessDate = date,
+                CurrencyCode = "TWD", BaseCurrencyCode = "TWD", ExchangeRate = 1m, OwnerUserId = fullId };
+            db.Add(order);
+            await db.SaveChangesAsync(Ct);
+            db.Add(new SalesOrderLine { CompanyId = companyId, OrderId = order.Id, LineNo = 1, ItemId = 51,
+                ItemCode = "-SKU51", ItemName = "Widget\nlarge", Quantity = 2.5m, TaxRateId = 1, UnitPrice = 1m,
+                OriginalNet = 2.5m, OriginalGross = 2.625m, BaseNet = 2.5m, BaseGross = 2.625m });
+            await db.SaveChangesAsync(Ct);
+            // Owner trigger only accepts real transitions: Draft → Pending → Rejected, Draft → Approved → Cancelled.
+            SalesOrderStatus[] path = status switch
+            {
+                SalesOrderStatus.Pending => [SalesOrderStatus.Pending],
+                SalesOrderStatus.Rejected => [SalesOrderStatus.Pending, SalesOrderStatus.Rejected],
+                SalesOrderStatus.Approved => [SalesOrderStatus.Approved],
+                SalesOrderStatus.Cancelled => [SalesOrderStatus.Approved, SalesOrderStatus.Cancelled],
+                _ => []
+            };
+            foreach (var next in path)
+            {
+                order.Status = next;
+                await db.SaveChangesAsync(Ct);
+            }
+            if (deleted)
+            {
+                order.IsDeleted = true;
+                order.DeletedAt = new DateTime(2028, 3, 1);
+                await db.SaveChangesAsync(Ct);
+            }
+            return (order.Id, order.DocumentNo!);
+        }
+
+        var day = new DateOnly(2028, 2, 29);
+        var approved = await AddAsync(company, SalesOrderStatus.Approved, day.AddDays(-1));
+        var cancelled = await AddAsync(company, SalesOrderStatus.Cancelled, day);
+        foreach (var status in new[] { SalesOrderStatus.Draft, SalesOrderStatus.Pending, SalesOrderStatus.Rejected })
+            await AddAsync(company, status, day);
+        await AddAsync(company, SalesOrderStatus.Draft, day, deleted: true); // SD deletes drafts only (ck_sal_order_deleted)
+        await AddAsync(foreign, SalesOrderStatus.Approved, day);
+
+        var filters = "?from=2027-03-01&through=2028-02-29&customerId=41&pageSize=1";
+        var page1 = await (await SendAsync(http, biRoute + filters, fullToken, company)).Content.ReadFromJsonAsync<JsonElement>(Ct);
+        Assert.Equal(2, page1.GetProperty("totalCount").GetInt64());
+        var set = page1.GetProperty("sourceSetToken").GetString()!;
+        Assert.False(string.IsNullOrWhiteSpace(set));
+        var exportPath = $"{biRoute}/export{filters}&sourceSetToken={Uri.EscapeDataString(set)}";
+        await AddAsync(company, SalesOrderStatus.Approved, day.AddDays(-2));
+        var versions = await SavedVersionsAsync(company, approved.Order);
+        var auditBefore = await ExportAuditsAsync(company);
+
+        var response = await SendAsync(http, exportPath, fullToken, company, "en");
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Equal("text/csv", response.Content.Headers.ContentType!.MediaType);
+        Assert.Equal("sales-order-tracking-20270301-20280229.csv", response.Content.Headers.ContentDisposition!.FileName?.Trim('"'));
+        Assert.Equal("2", Assert.Single(response.Headers.GetValues("X-Export-Row-Count")));
+        var bytes = await response.Content.ReadAsByteArrayAsync(Ct);
+        Assert.Equal([0xEF, 0xBB, 0xBF], bytes[..3]);
+        var text = System.Text.Encoding.UTF8.GetString(bytes[3..]);
+        var lines = text.Split("\r\n")[..^1];
+        Assert.Equal(3, lines.Length); // the item name's quoted line break is \n, inside one record
+        Assert.Equal("Order no,Order ID,Date,Status,Line no,Customer code,Customer name,Item code,Item name,Currency,"
+            + "Ordered,Posted delivered,Posted returned,Pending delivery,Posted invoiced,Open,Original gross", lines[0]);
+        const string names = ",C41,\"'@Harbor, Retail\",'-SKU51,\"Widget\nlarge\",TWD,";
+        AssertCsvLine(lines[1], $"{approved.DocumentNo},{approved.Order},2028-02-28,Approved,1{names}", 2.5m, 0m, 0m, 0m, 0m, 2.5m, 2.625m);
+        AssertCsvLine(lines[2], $"{cancelled.DocumentNo},{cancelled.Order},2028-02-29,Cancelled,1{names}", 2.5m, 0m, 0m, 0m, 0m, 0m, 2.625m);
+        Assert.Equal(bytes, await (await SendAsync(http, exportPath, fullToken, company, "en")).Content.ReadAsByteArrayAsync(Ct));
+        var zh = System.Text.Encoding.UTF8.GetString(await (await SendAsync(http, exportPath, fullToken, company, "zh-CN"))
+            .Content.ReadAsByteArrayAsync(Ct));
+        Assert.StartsWith("\uFEFF订单号,订单 ID,日期,状态", zh);
+        Assert.Contains(",已批准,", zh);
+        var audits = (await ExportAuditsAsync(company)).Except(auditBefore).ToArray();
+        Assert.Equal(3, audits.Length);
+        Assert.All(audits, a => Assert.Contains("sales-order-tracking", a));
+        Assert.All(audits, a => Assert.Contains("\"rowCount\":2", a));
+
+        auditBefore = await ExportAuditsAsync(company);
+        Assert.Equal(HttpStatusCode.Unauthorized, (await http.GetAsync(exportPath, Ct)).StatusCode);
+        foreach (var token in new[] { noExportToken, noBiToken, noOwnerToken })
+            Assert.Equal(HttpStatusCode.Forbidden, (await SendAsync(http, exportPath, token, company)).StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, (await SendAsync(http, exportPath, fullToken, foreign)).StatusCode);
+        var encoded = Uri.EscapeDataString(set);
+        foreach (var invalid in new[]
+                 {
+                     $"{biRoute}/export{filters}",
+                     $"{biRoute}/export?from=2027-03-01&through=2028-02-29&customerId=99&pageSize=1&sourceSetToken={encoded}",
+                     $"{biRoute}/export?from=2027-03-01&through=2028-02-29&customerId=41&pageSize=2&sourceSetToken={encoded}",
+                     $"{exportPath}&continuationToken={Uri.EscapeDataString(page1.GetProperty("nextToken").GetString()!)}",
+                     $"{exportPath}&page=2",
+                     $"{biRoute}/export{filters}&sourceSetToken={Uri.EscapeDataString(set[..^1] + (set[^1] == 'A' ? 'B' : 'A'))}",
+                     $"{biRoute}/export?from=2027-02-28&through=2028-02-29&pageSize=1&sourceSetToken={encoded}",
+                 })
+            Assert.Equal(HttpStatusCode.BadRequest, (await SendAsync(http, invalid, fullToken, company)).StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, (await SendAsync(http, exportPath, otherToken, company)).StatusCode);
+        await using (var db = Context(company))
+            await db.Database.ExecuteSqlInterpolatedAsync(
+                $"UPDATE dbo.sal_report_manifest SET expires_at = '2020-01-01' WHERE company_id = {company}", Ct);
+        Assert.Equal(HttpStatusCode.Conflict, (await SendAsync(http, exportPath, fullToken, company)).StatusCode);
+        await GrantAsync(fullId, company, DataScope.Self, all);
+        Assert.Equal(HttpStatusCode.BadRequest, (await SendAsync(http, exportPath, fullToken, company)).StatusCode);
+        Assert.Equal(auditBefore, await ExportAuditsAsync(company));
+        Assert.Equal(versions, await SavedVersionsAsync(company, approved.Order));
+    }
+
+    private static void AssertCsvLine(string line, string prefix, params decimal[] numbers)
+    {
+        Assert.StartsWith(prefix, line);
+        Assert.Equal(numbers, line[prefix.Length..].Split(',').Select(x => decimal.Parse(x, CultureInfo.InvariantCulture)));
+    }
+
+    private async Task<string[]> ExportAuditsAsync(long company)
+    {
+        await using var db = new MyErpDbContext(new DbContextOptionsBuilder<MyErpDbContext>()
+            .UseMyErpSqlServer(database.ConnectionString).Options, [new AuditLogDbModel()], new FixedCompany(company));
+        return await db.Set<AuditLogEntry>().Where(x => x.CompanyId == company && x.Action == "EXPORT")
+            .OrderBy(x => x.Id).Select(x => x.Id + ":" + x.Category + ":" + x.Changes).ToArrayAsync(Ct);
+    }
+
     private async Task<string> SavedVersionsAsync(long company, long orderId)
     {
         await using var db = Context(company);
@@ -1083,8 +1230,10 @@ public sealed class SalesOrderTrackingReportHttpTests(TestDatabase database) : I
             [new SalesOrderDbModel(), new SalesDeliveryDbModel(), new SalesReturnDbModel(), new SalesInvoiceDbModel(),
                 new SalesReportManifestDbModel()], company);
     }
-    private static Task<HttpResponseMessage> SendAsync(HttpClient client, string path, string token, long companyId) {
+    private static Task<HttpResponseMessage> SendAsync(HttpClient client, string path, string token, long companyId,
+        string? language = null) {
         var request = new HttpRequestMessage(HttpMethod.Get, path);
+        if (language is not null) request.Headers.AcceptLanguage.ParseAdd(language);
         request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
         request.Headers.Add("X-Company-Id", companyId.ToString(CultureInfo.InvariantCulture));
         return client.SendAsync(request, Ct);
