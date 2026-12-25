@@ -2053,8 +2053,14 @@ Result: 3/3 real (first run found the zero-step submit answers version 3, not 2 
 | ID | 類別 | 情境與斷言 | 層級 | 追溯 | 結果 |
 |---|---|---|---|---|---|
 | SD-KPI-APPROVAL-001 | 正常／狀態 | 零步驟及 SYS 最終核准在同一交易寫 `first_approved_at`；Pending／Rejected 保持 null。 | I | REQ_F4112.2.4, REQ_F4117.6.2 | PASS（SalesOrderSubmissionTransactionTests 11/11） |
-| SD-KPI-APPROVAL-002 | 重複／衝突 | 已有首次核准時間時，直接 SQL 清空或改寫由 trigger 拒絕；舊 `approved_at` 回填一次，不以單據業務日代替。 | I | REQ_F4117.6.2, REQ_DS43.88 | 清空／改寫拒絕 PASS；帶資料 migration 回填／Down-Up 因記憶體不足 SKIP，待 BI 收尾補驗 |
+| SD-KPI-APPROVAL-002 | 重複／衝突 | 已有首次核准時間時，直接 SQL 清空或改寫由 trigger 拒絕；舊 `approved_at` 回填一次，不以單據業務日代替。 | I | REQ_F4117.6.2, REQ_DS43.88 | PASS：清空／改寫拒絕（I）；帶資料 migration 回填與 Down／Up 於 2026-12-25 補驗，見 SD-KPI-APPROVAL-007 |
 | SD-KPI-APPROVAL-003 | 邊界／部分結果／權限／關聯／錯誤／檔案 | 本切片只有內部核准持久欄位，沒有批次、檔案、獨立 API 或 UI；日期區間、公司與 SYS 範圍、空集合、歷史證據缺失及 400／403／409／422 在 003a2 SD owner KPI 讀取單元逐項驗證。 | I | REQ_F4117.6.2 | N/A（本切片） |
+| SD-KPI-APPROVAL-004 | 邊界／衝突 | 已保存的首次核准時間（月底最後一微秒）不可清空、不可早一微秒、不可晚一微秒跨日；皆以 51043 拒絕，資料不變（3 案）。 | I | REQ_F4117.6.2, REQ_DS43.88 | PASS（SalesOrderFirstApprovalDataTests） |
+| SD-KPI-APPROVAL-005 | 正常／狀態 | 空值可寫入一次；之後同值保存、較晚的 `approved_at` 及取消訂單都成功，首次時間保留；取消後改寫仍拒絕。 | I | REQ_F4112.2.4, REQ_F4117.6.2 | PASS（同上） |
+| SD-KPI-APPROVAL-006 | 部分結果 | 一句 UPDATE 同時涉及無首次時間及已有首次時間的兩列：整句拒絕，兩列都不變。 | I | REQ_F4117.6.2 | PASS（同上） |
+| SD-KPI-APPROVAL-007 | Migration／跨公司 | 臨時資料庫停在 `Inventory_ReportManifest`，存入兩公司 10 張舊訂單（五種狀態、已刪除草稿、微秒尾數、跨年、閏日、已核准但無 `approved_at`）。Up：5 張有 `approved_at` 的訂單（含已取消）逐值回填，其餘 5 張保持空值；Down 只移除此欄及 trigger；再 Up 至最新：結構與回填相同；原有各欄逐列不變；重建後改寫回填值仍被拒絕。 | I（人手執行） | REQ_F4117.6.2, REQ_DS43.88 | PASS |
+
+注意：Down 會刪除首次核准時間；再 Up 時只能由 `approved_at` 回填。如某訂單的 `approved_at` 已晚於首次核准，原首次時間不能還原。現有狀態規則不容許已核准訂單再次核准，所以兩者目前相同。
 
 ### WU-SD-004c4a-T Side menu entry for new sales outbound (2026-12-25T15:49:50+08:00)
 
