@@ -285,3 +285,61 @@ test('SD-DEL-ED-035 lots and serials are picked from stock at the line location,
   expect(body).toContain('"locationId":null,"quantity":2,"tracking":[{"lotNo":"LOT-A","serialNo":null,"quantity":1.5},{"lotNo":"LOT-B","serialNo":null,"quantity":0.3},{"lotNo":"LOT-C","serialNo":null,"quantity":0.2}]');
   expect(body).toContain('"tracking":[{"lotNo":null,"serialNo":"SN-1","quantity":1},{"lotNo":null,"serialNo":"SN-2","quantity":1}]');
 });
+
+test('SD-DEL-FOCUS-003 each refused line on 2.9 gets the focus once the form is enabled again; only the accepted save changes data', async ({ page, pageErrors }) => {
+  pageErrors.allow(/Failed to load resource: the server responded with a status of 422/);
+  let current = saved();
+  const bodies: string[] = [];
+  const answers: (() => Promise<void>)[] = [];
+  await routeSources(page);
+  // Held replies: the inputs are really rendered as disabled before the refusal arrives.
+  await page.route('**/api/v1/sal/deliveries/61**', route => {
+    if (route.request().method() !== 'PUT') { void route.fulfill({ json: current }); return; }
+    bodies.push(route.request().postData() ?? '');
+    const lineNo = [2, 1][answers.length];
+    answers.push(() => {
+      if (lineNo) return route.fulfill({ status: 422,
+        json: { status: 422, errorCode: 'SAL.DELIVERY.ORDER_BALANCE_EXCEEDED', lineNo, traceId: 't-focus' } });
+      const accepted = saved('Draft', 4, 5);
+      accepted.lines[1].quantity = 1;
+      current = accepted;
+      return route.fulfill({ json: current });
+    });
+  });
+  await page.goto('/sal/deliveries/61/edit');
+  const first = page.getByTestId('sd-delivery-edit-quantity-1');
+  const second = page.getByTestId('sd-delivery-edit-quantity-2');
+  await first.fill('9');
+  await page.getByTestId('sd-delivery-edit-save').click();
+  await expect(second).toBeDisabled();
+  await expect.poll(() => answers.length).toBe(1);
+  await answers[0]();
+  await expect(page.getByTestId('sd-delivery-edit-line-error-2')).toBeVisible();
+  await expect(second).toBeEnabled();
+  await expect(second).toBeFocused();
+  await expect(first).toHaveValue('9');
+  await expect(page.getByTestId('sd-delivery-edit-success')).toHaveCount(0);
+  await page.keyboard.press('Control+A');
+  await page.keyboard.type('1');
+
+  // Enter submits from the focused input; the next refusal names the other line.
+  await page.keyboard.press('Enter');
+  await expect(first).toBeDisabled();
+  await expect.poll(() => answers.length).toBe(2);
+  await answers[1]();
+  await expect(page.getByTestId('sd-delivery-edit-line-error-1')).toBeVisible();
+  await expect(page.getByTestId('sd-delivery-edit-line-error-2')).toHaveCount(0);
+  await expect(first).toBeFocused();
+  expect(current.version).toBe(3);
+  await page.keyboard.press('Control+A');
+  await page.keyboard.type('5');
+  await page.keyboard.press('Enter');
+  await expect.poll(() => answers.length).toBe(3);
+  await answers[2]();
+  await expect(page.getByTestId('sd-delivery-edit-success')).toContainText('第 4 版');
+  expect(bodies.map(body => (JSON.parse(body) as { draft: { lines: { quantity: number }[] } }).draft.lines.map(line => line.quantity)))
+    .toEqual([[9, 2], [9, 1], [5, 1]]);
+  await page.reload();
+  await expect(first).toHaveValue('5');
+  await expect(second).toHaveValue('1');
+});

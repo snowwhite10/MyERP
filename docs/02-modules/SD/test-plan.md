@@ -2116,3 +2116,14 @@ Mutation check: with the clearing handler removed, 001 to 003 (5 unit cases) and
 | — | Not applicable | Partial results and files: a read-only list has none. Duplicates and append-only rows: SalesOrderSubmissionTransactionTests. Detail 404, 500 and timeout: SD-ORDER-UI-006, 008. | — | — | — |
 
 Mutation check: without the "User #id" fallback, the step actor and the general stage label, five unit cases and E2E-001 fail; without the order filter and with deleted accounts hidden, both integration tests fail. Restored, all pass.
+
+### WU-SD-FOCUS-AFTER-REFUSAL-T Focus after a refused outbound line (2026-12-25T16:21:39+08:00)
+
+| ID | Category | Scenario / expected | Level | Trace | Result |
+|---|---|---|---|---|---|
+| SD-DEL-FOCUS-001 | Error 422 / normal | 2.8: the save reply is held until the inputs are disabled; the 422 for line 2 marks that line and focuses its quantity once enabled. Typing replaces the value and Enter sends again; the next 422 for line 1 moves the mark and the focus. Data: three POSTs carry 5.500001 / 2, 5.500001 / 1 and 4 / 1; success shows only after the accepted one. | E | REQ_IO_A2.8.7 | PASS |
+| SD-DEL-FOCUS-002 | Error 422 / boundary | 2.8: a 422 without a line number shows the reload-balance message, marks and focuses no line, and keeps the typed quantity. One POST. | E | REQ_IO_A2.8.7 | PASS |
+| SD-DEL-FOCUS-003 | Error 422 / normal | 2.9: same two refusals and typing; the other line's edited quantity stays. Data: the saved outbound is still version 3 after both refusals, then version 4; a reload shows 5 and 1. | E | REQ_IO_A2.9.6 | PASS |
+| — | Not applicable | Duplicates, partial results, permission, document state, relations and files do not affect the focus; 403, 409, 500 and timeout name no line: SD-DEL-MSG-004 to 008, SD-DEL-ED-031, SD-DEL-QA-004 to 006. Unit level: jsdom does not reproduce the lost focus. Local validation focus: SD-DEL-CR-022, SD-DEL-ED-034. | — | — | — |
+
+Mutation check: with the earlier microtask-only focus in both pages, 001 and 003 fail because the quantity is not focused; 002 guards behaviour that change did not touch. Restored, all pass.

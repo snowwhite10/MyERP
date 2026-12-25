@@ -267,3 +267,73 @@ test.describe('SD-DEL-MENU side menu entry for new sales outbound (WU-SD-004c4a)
     });
   });
 });
+
+test.describe('SD-DEL-FOCUS focus after a refused save on 2.8 (WU-SD-FOCUS-AFTER-REFUSAL)', () => {
+  test('SD-DEL-FOCUS-001 each refused line gets the focus once the form is enabled again, ready to type and resend', async ({ page, pageErrors }) => {
+    pageErrors.allow(/Failed to load resource: the server responded with a status of 422/);
+    const bodies: string[] = [];
+    const answers: (() => Promise<void>)[] = [];
+    const replies = [
+      { status: 422, json: { status: 422, errorCode: 'SAL.DELIVERY.ORDER_BALANCE_EXCEEDED', lineNo: 2, traceId: 't-1' } },
+      { status: 422, json: { status: 422, errorCode: 'SAL.DELIVERY.ORDER_BALANCE_EXCEEDED', lineNo: 1, traceId: 't-2' } },
+      { status: 201, json: { ...savedDraft, lines: [{ ...savedDraft.lines[0], quantity: 4 }, { ...savedDraft.lines[1], quantity: 1 }] } }];
+    await routeSources(page);
+    // Held replies: the inputs are really rendered as disabled before the refusal arrives.
+    await page.route('**/api/v1/sal/deliveries', route => {
+      bodies.push(route.request().postData() ?? '');
+      const reply = replies.shift()!;
+      answers.push(() => route.fulfill(reply));
+    });
+    await page.goto('/sal/deliveries/new');
+    await chooseOrderAndWarehouses(page);
+    const first = page.getByTestId('sd-delivery-create-quantity-1');
+    const second = page.getByTestId('sd-delivery-create-quantity-2');
+
+    await page.getByTestId('sd-delivery-create-save').click();
+    await expect(second).toBeDisabled();
+    await expect.poll(() => answers.length).toBe(1);
+    await answers[0]();
+    await expect(page.getByTestId('sd-delivery-create-line-error-2')).toBeVisible();
+    await expect(second).toBeEnabled();
+    await expect(second).toBeFocused();
+    await expect(page.getByTestId('sd-delivery-create-success')).toHaveCount(0);
+    await page.keyboard.press('Control+A');
+    await page.keyboard.type('1');
+    await expect(second).toHaveValue('1');
+
+    // Enter submits from the focused input; the next refusal names the other line.
+    await page.keyboard.press('Enter');
+    await expect(first).toBeDisabled();
+    await expect.poll(() => answers.length).toBe(2);
+    await answers[1]();
+    await expect(page.getByTestId('sd-delivery-create-line-error-1')).toBeVisible();
+    await expect(page.getByTestId('sd-delivery-create-line-error-2')).toHaveCount(0);
+    await expect(first).toBeFocused();
+    await page.keyboard.press('Control+A');
+    await page.keyboard.type('4');
+    await page.keyboard.press('Enter');
+    await expect.poll(() => answers.length).toBe(3);
+    await answers[2]();
+    await expect(page.getByTestId('sd-delivery-create-success')).toContainText('DH-0061');
+    expect(bodies.map(body => (JSON.parse(body) as { lines: { quantity: number }[] }).lines.map(line => line.quantity)))
+      .toEqual([[5.500001, 2], [5.500001, 1], [4, 1]]);
+  });
+
+  test('SD-DEL-FOCUS-002 a refusal without a line number marks and focuses no line and keeps the input', async ({ page, pageErrors }) => {
+    pageErrors.allow(/Failed to load resource: the server responded with a status of 422/);
+    let writes = 0;
+    await routeSources(page);
+    await page.route('**/api/v1/sal/deliveries', route => { writes++; return route.fulfill({ status: 422,
+      json: { status: 422, errorCode: 'SAL.DELIVERY.ORDER_BALANCE_EXCEEDED', traceId: 't-3' } }); });
+    await page.goto('/sal/deliveries/new');
+    await chooseOrderAndWarehouses(page);
+    await page.getByTestId('sd-delivery-create-quantity-2').fill('1.5');
+    await page.getByTestId('sd-delivery-create-save').click();
+    await expect(page.getByTestId('sd-delivery-create-error')).toContainText('重新載入餘量');
+    await expect(page.getByTestId('sd-delivery-create-quantity-2')).toBeEnabled();
+    await expect(page.locator('[data-testid^="sd-delivery-create-line-error-"]')).toHaveCount(0);
+    await expect(page.locator('[data-testid^="sd-delivery-create-quantity-"]:focus')).toHaveCount(0);
+    await expect(page.getByTestId('sd-delivery-create-quantity-2')).toHaveValue('1.5');
+    expect(writes).toBe(1);
+  });
+});
