@@ -1872,3 +1872,9 @@ WU-FI-009a2 deferred verification, FI-STMT-019 extreme page (2026-12-25):
 1. Problem: reading a saved statement at a very large page number had no test, so an offset overflow could have returned the first page without notice.
 2. Change: tests only. Eleven unit cases read a two-line saved capture through the owner and the published contract.
 3. Effect: all cases pass. The 64-bit offset calculation was already correct; no product defect was found. `FiSupplierStatementOwner` uses the same paging function but was not tested separately.
+
+WU-FI-009a2 deferred verification, FI-STMT-019 fifteen-table comparison (2026-12-25):
+
+1. Problem: only the capture count was checked around saved statement reads. A write to another FI, GL, workflow or audit table would not have been noticed.
+2. Change: tests only. One real HTTP test compares row counts and full-column digests of fifteen tables after a full read, a paged read and seven kinds of rejected read.
+3. Effect: the test passes. The read path was already free of writes; no product defect was found. `FiSupplierStatementOwner`, print and export were not compared.

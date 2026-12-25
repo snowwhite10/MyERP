@@ -26,7 +26,7 @@ using MyERP.Shared.Security;
 namespace MyERP.IntegrationTests;
 
 /// <summary>BI-KPI-FI-UI-004/005/007: real SQL and authorised HTTP over FI-owned saved sets.</summary>
-public sealed class DashboardFinanceHttpTests(TestDatabase database) : IAsyncLifetime
+public sealed partial class DashboardFinanceHttpTests(TestDatabase database) : IAsyncLifetime
 {
     private static CancellationToken Ct => TestContext.Current.CancellationToken;
     private ApiFactory factory = null!;
