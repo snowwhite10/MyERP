@@ -1828,3 +1828,8 @@ WU-FI-006a deferred verification (2026-12-25):
 2. Problem: the first full run had one failure outside the new tests, P0_CLOCK_005 (`FI invoice posting failed (Fault, 503)`). Three repeat runs of the posting tests did not reproduce it. The SQL Server deadlock graph of 18:40:35 shows the cause: purchase invoice posting is serializable and holds `md_currency` before it reads `gl_period`, while the fixture of `PurchasePaymentSettlementDraftHttpTests` inserted the period and then the currency in one transaction.
 3. Change: the fixture saves the currency first, in its own transaction. No assertion changed. Product code does not write both tables in one transaction, and posting reports this case as 503 so the caller can retry.
 4. Not changed: the triggers of the payment, purchase and collection source tables do not protect `created_at` and `created_by`, unlike the other payment source (WU-FI-SOURCE-AUDIT-COLS-P3).
+
+WU-FI-006a1 deferred verification (2026-12-25):
+
+1. No product defect was found in the payment Draft table, and no product code changed. Each refusal test also checks the constraint name, so a row stopped by a different rule does not count as a pass.
+2. Migration Down/Up on a temporary database with data kept every posted row and rebuilt an identical table. The temporary database was dropped.

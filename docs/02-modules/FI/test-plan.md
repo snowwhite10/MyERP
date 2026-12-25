@@ -930,7 +930,23 @@ WU-FI-006a foundation checkpoint (2026-11-27T14:33:49+08:00): the real SQL table
 
 Down removes posted payment, settlement and allocation rows because it drops their tables; do not run it on a database whose payments must be kept. FI-AP-PAY-026 stays TODO only for the audit write failure rollback; its other parts are covered here and by FI-AP-PAY-POST-001 to 008 and FI-AP-PAY-WO-001 to 011.
 
-WU-FI-006a1 payment Draft schema checkpoint (2026-11-27T14:41:46+08:00): architecture registration test went red with CS0246, then green 1/1 after model registration and migration generation. `PaymentDraftHasCompanyScopedNumberAndLiveBankReference` covers table, number/reference indexes and amount/status/delete checks but remains unrun because the only memory gate was DEFER (0.795–0.904 GiB). FI-AP-PAY-001/005/008/016/026 still require SQL data mutation and application service tests. Permission, partial-result, relation, error, file N/A and UI cases remain tracked by FI-AP-PAY-012–025/027; this schema slice exposes no API, batch, file or UI operation. Migration Down/Up with data is deferred; no SQL success is claimed.
+WU-FI-006a1 payment Draft schema checkpoint (2026-11-27T14:41:46+08:00): architecture registration test went red with CS0246, then green 1/1 after model registration and migration generation. `PaymentDraftHasCompanyScopedNumberAndLiveBankReference` covers table, number/reference indexes and amount/status/delete checks but remains unrun because the only memory gate was DEFER (0.795–0.904 GiB). FI-AP-PAY-001/005/008/016/026 still require SQL data mutation and application service tests. Permission, partial-result, relation, error, file N/A and UI cases remain tracked by FI-AP-PAY-012–025/027; this schema slice exposes no API, batch, file or UI operation. Migration Down/Up with data is deferred; no SQL success is claimed. The SQL data tests and Down/Up were completed on 2026-12-25, see the next table.
+
+### WU-FI-006a1 payment Draft data contract (2026-12-25)
+
+| Test Case ID | Category | Scenario and expected result | Level | Related REQ_F | Status |
+|---|---|---|---|---|---|
+| FI-AP-PAY-DOC-001 | Boundary / invalid input | Zero, negative or rounded-to-zero amount, non-positive supplier or fund account, blank reference or number, currency that is not three upper-case letters, unknown status and malformed custom fields are each refused by the named CHECK (15 cases). | I | REQ_F4116.3.2 | Passed |
+| FI-AP-PAY-DOC-002 | Boundary / invalid input | A 51-character reference, 501-character remark, 31-character number, 16-digit amount, or missing date or reference is refused; nothing is cut silently (6 cases). | I | REQ_F4116.3.2 | Passed |
+| FI-AP-PAY-DOC-003 | Normal / boundary | The largest and smallest amounts, 50-character reference, 500-character remark, 30-character number, leap day and year end are saved exactly. | I | REQ_F4116.3.2 | Passed |
+| FI-AP-PAY-DOC-004 | State | All five statuses can be stored; only Draft and Rejected rows can be soft deleted; the deleted flag and time must agree; a deleted row cannot move to Pending (5 cases). | I | REQ_F4116.3.3,REQ_F4116.3.6 | Passed |
+| FI-AP-PAY-DOC-005 | Duplicate / cross-company | A document number stays unique in its company even after the Draft is deleted; another company may use it. | I | REQ_F4116.3.2,REQ_F4116.3.6 | Passed |
+| FI-AP-PAY-DOC-006 | Duplicate / cross-company | A live bank reference is unique per company and fund account, ignoring case; deletion releases it, and restoring the deleted row after reuse is refused. | I | REQ_F4116.3.2,REQ_F4116.3.6 | Passed |
+| FI-AP-PAY-DOC-007 | Partial result | One invalid row in a two-row insert saves no row. | I | REQ_F4116.3.2 | Passed |
+| FI-AP-PAY-DOC-008 | Migration | On a temporary database holding six payment documents (all five statuses and one deleted) and a posted invoice, payment and settlement: Down to `Finance_PaymentFoundation` removes only this table and the later migrations; Up rebuilds the same columns, checks, keys and indexes; every GL, purchase source, payable and payment row is unchanged; the document table is empty after Up and accepts the same rows again. | I (manual run) | REQ_F4116.3.2 | Passed |
+|  | Relation / permission / error / file / UI | Not applicable: the table has no foreign key, API, file or screen; FI-AP-PAY-DRAFT-001 to 008 cover the service. | — | - | N/A |
+
+Down removes every payment document, including Posted ones, because it drops the table; do not run it on a database whose payments must be kept.
 
 ### WU-FI-006a2 Draft commands (2026-12-09T18:08:13+08:00)
 
