@@ -1,5 +1,5 @@
 import { mkdir } from 'node:fs/promises';
-import { chooseLanguage, chooseTheme, expect, test } from '../support/fixtures';
+import { chooseLanguage, chooseTheme, expect, openHome, test } from '../support/fixtures';
 
 /** ADR-155: create/edit form options are delivery routes; generic delivery mocks fall back to the option mocks. */
 const FORM_OPTIONS = /\/sal\/deliveries\/(order|warehouse)-options/;
@@ -176,5 +176,94 @@ test.describe('SD-DEL-CR-025 CREATE-only delivery writer (ADR-155)', () => {
     await page.getByTestId('sd-delivery-create-save').click();
     await expect(page.getByTestId('sd-delivery-create-success')).toContainText('DH-0061');
     expect(foreign).toEqual([]);
+  });
+});
+
+test.describe('SD-DEL-MENU side menu entry for new sales outbound (WU-SD-004c4a)', () => {
+  const companies = [{ id: 1, code: 'TW01', name: 'Taipei', isDefault: true }, { id: 2, code: 'HK01', name: 'Hong Kong', isDefault: false }];
+  const grant = (...codes: string[]) => codes.map(code => ({ code, dataScope: 'Company' }));
+  const emptyList = { items: [], totalCount: 0, page: 1, pageSize: 20 };
+  const LIST = /\/api\/v1\/sal\/deliveries(\?|$)/;
+
+  test.describe('CREATE without VIEW', () => {
+    test.use({ authorization: { companies, companyId: 1, isFullAccess: false, permissions: grant('SAL.DELIVERY.CREATE') } });
+
+    test('SD-DEL-MENU-004 opens the create page from the side menu in three languages and saves a Draft', async ({ page }) => {
+      let writes = 0;
+      const listReads: string[] = [];
+      await routeSources(page);
+      await page.route(LIST, route => {
+        if (route.request().method() === 'POST') { writes++; return route.fulfill({ status: 201, json: savedDraft }); }
+        listReads.push(route.request().url());
+        return route.fulfill({ status: 403, json: { status: 403, errorCode: 'COMMON.PERMISSION.DENIED' } });
+      });
+      await openHome(page);
+      await page.getByTestId('layout-menu-sal').click();
+      const entry = page.getByTestId('layout-menu-sal-delivery-create');
+      await expect(entry).toHaveText('新增銷售出庫');
+      await expect(page.getByTestId('layout-menu-sal-deliveries')).toHaveCount(0);
+      await chooseLanguage(page, 'zh-Hans');
+      await expect(entry).toHaveText('新增销售出库');
+      await chooseLanguage(page, 'en');
+      await expect(entry).toHaveText('New sales outbound');
+      await chooseLanguage(page, 'zh-Hant');
+
+      await entry.click();
+      await expect(page).toHaveURL(/\/sal\/deliveries\/new$/);
+      await expect(entry).toHaveClass(/ant-menu-item-selected/);
+      await chooseOrderAndWarehouses(page);
+      await page.getByTestId('sd-delivery-create-save').click();
+      await expect(page.getByTestId('sd-delivery-create-success')).toContainText('DH-0061');
+      expect(writes).toBe(1);
+      expect(listReads).toEqual([]);
+    });
+
+    test('SD-DEL-MENU-005 switching to a company that also grants VIEW replaces the create entry with the list', async ({ page }) => {
+      await page.route('**/api/v1/sys/auth/authorization', route => {
+        const companyId = Number(route.request().headers()['x-company-id'] || 1);
+        return route.fulfill({ json: { companies, companyId, isFullAccess: false,
+          permissions: companyId === 2 ? grant('SAL.DELIVERY.CREATE', 'SAL.DELIVERY.VIEW') : grant('SAL.DELIVERY.CREATE') } });
+      });
+      await openHome(page);
+      await page.getByTestId('layout-menu-sal').click();
+      await expect(page.getByTestId('layout-menu-sal-delivery-create')).toBeVisible();
+      await page.getByTestId('layout-company-select').click();
+      await page.locator('nz-option-item', { hasText: 'Hong Kong' }).click();
+      await expect(page.getByTestId('layout-menu-sal-deliveries')).toBeVisible();
+      await expect(page.getByTestId('layout-menu-sal-delivery-create')).toHaveCount(0);
+    });
+  });
+
+  test.describe('CREATE with VIEW', () => {
+    test.use({ authorization: { companies, companyId: 1, isFullAccess: false,
+      permissions: grant('SAL.DELIVERY.CREATE', 'SAL.DELIVERY.VIEW') } });
+
+    test('SD-DEL-MENU-006 has no direct entry and reaches the create page from the list', async ({ page }) => {
+      await routeSources(page);
+      await page.route(LIST, route => route.fulfill({ json: emptyList }));
+      await openHome(page);
+      await page.getByTestId('layout-menu-sal').click();
+      await expect(page.getByTestId('layout-menu-sal-deliveries')).toBeVisible();
+      await expect(page.getByTestId('layout-menu-sal-delivery-create')).toHaveCount(0);
+      await page.getByTestId('layout-menu-sal-deliveries').click();
+      await expect(page).toHaveURL(/\/sal\/deliveries$/);
+      await page.getByTestId('sd-delivery-new').click();
+      await expect(page).toHaveURL(/\/sal\/deliveries\/new$/);
+      await expect(page.getByTestId('sd-delivery-create')).toBeVisible();
+    });
+  });
+
+  test.describe('VIEW without CREATE', () => {
+    test.use({ authorization: { companies, companyId: 1, isFullAccess: false, permissions: grant('SAL.DELIVERY.VIEW') } });
+
+    test('SD-DEL-MENU-007 shows only the list, without any way to create', async ({ page }) => {
+      await page.route(LIST, route => route.fulfill({ json: emptyList }));
+      await openHome(page);
+      await page.getByTestId('layout-menu-sal').click();
+      await expect(page.getByTestId('layout-menu-sal-delivery-create')).toHaveCount(0);
+      await page.getByTestId('layout-menu-sal-deliveries').click();
+      await expect(page.getByTestId('sd-delivery-table')).toBeVisible();
+      await expect(page.getByTestId('sd-delivery-new')).toHaveCount(0);
+    });
   });
 });

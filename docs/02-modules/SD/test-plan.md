@@ -2055,3 +2055,18 @@ Result: 3/3 real (first run found the zero-step submit answers version 3, not 2 
 | SD-KPI-APPROVAL-001 | 正常／狀態 | 零步驟及 SYS 最終核准在同一交易寫 `first_approved_at`；Pending／Rejected 保持 null。 | I | REQ_F4112.2.4, REQ_F4117.6.2 | PASS（SalesOrderSubmissionTransactionTests 11/11） |
 | SD-KPI-APPROVAL-002 | 重複／衝突 | 已有首次核准時間時，直接 SQL 清空或改寫由 trigger 拒絕；舊 `approved_at` 回填一次，不以單據業務日代替。 | I | REQ_F4117.6.2, REQ_DS43.88 | 清空／改寫拒絕 PASS；帶資料 migration 回填／Down-Up 因記憶體不足 SKIP，待 BI 收尾補驗 |
 | SD-KPI-APPROVAL-003 | 邊界／部分結果／權限／關聯／錯誤／檔案 | 本切片只有內部核准持久欄位，沒有批次、檔案、獨立 API 或 UI；日期區間、公司與 SYS 範圍、空集合、歷史證據缺失及 400／403／409／422 在 003a2 SD owner KPI 讀取單元逐項驗證。 | I | REQ_F4117.6.2 | N/A（本切片） |
+
+### WU-SD-004c4a-T Side menu entry for new sales outbound (2026-12-25T15:49:50+08:00)
+
+| ID | Category | Scenario / expected | Level | Trace | Result |
+|---|---|---|---|---|---|
+| SD-DEL-MENU-001 | Normal / permission | `hiddenWith` as one code or a list: the item shows with its own permission only, is hidden when any listed permission is held, and stays hidden without its own permission. | U | REQ_IO_A2.8.8 | PASS |
+| SD-DEL-MENU-002 | Boundary | `hiddenWith` on a group hides its children; a group whose only child is hidden disappears. | U | REQ_IO_A2.8.8 | PASS |
+| SD-DEL-MENU-003 | Permission | Real menu: CREATE only → `/sal/deliveries/new`; VIEW, VIEW + CREATE and full access → the list only; EDIT only → no Sales group; order VIEW only → neither entry. | U | REQ_IO_A2.8.8 | PASS |
+| SD-DEL-MENU-004 | Normal | CREATE only: the Sales group shows the entry in three languages and not the list; clicking it opens the create page with the entry selected; saving sends one POST, confirms DH-0061 and never reads the list. | E | REQ_IO_A2.8.8 | PASS |
+| SD-DEL-MENU-005 | Permission / company | Switching to a company that also grants VIEW replaces the entry with the list, without a page reload. | E | REQ_IO_A2.8.8 | PASS |
+| SD-DEL-MENU-006 | Permission | VIEW + CREATE: no direct entry; the list's New button opens the create page. | E | REQ_IO_A2.8.8 | PASS |
+| SD-DEL-MENU-007 | Permission | VIEW only: the list opens; there is no direct entry and no New button. | E | REQ_IO_A2.8.8 | PASS |
+| — | Not applicable | Duplicates, partial results, document state, relations and files: the menu holds no data. Save errors 403 / 422 / 500 / timeout: SD-DEL-CR-022 and SD-DEL-QA-004/005. Direct URL without permission: SD-DEL-QA-007. | — | — | — |
+
+Mutation check: with the `hiddenWith` rule disabled, 001–003, 005 and 006 fail; restored, all pass.

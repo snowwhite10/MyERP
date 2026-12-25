@@ -65,4 +65,39 @@ describe('menu', () => {
 
     expect(filterMenu(menu, () => false)).toEqual([]);
   });
+
+  it('SD-DEL-MENU-001 hiddenWith hides an item when any listed permission is held and never grants access by itself', () => {
+    const single: MenuItem[] = [{ labelKey: 'x', route: '/x/new', permission: 'X.CREATE', hiddenWith: 'X.VIEW', testId: 'x' }];
+    const several: MenuItem[] = [{ ...single[0], hiddenWith: ['X.VIEW', 'X.ADMIN'] }];
+    const shown = (menu: MenuItem[], ...granted: string[]) => filterMenu(menu, (code) => granted.includes(code)).length === 1;
+
+    expect(shown(single, 'X.CREATE')).toBe(true);
+    expect(shown(single, 'X.CREATE', 'X.VIEW')).toBe(false);
+    expect(shown(single, 'X.VIEW')).toBe(false);
+    expect(shown(single)).toBe(false);
+    expect(shown(several, 'X.CREATE')).toBe(true);
+    expect(shown(several, 'X.CREATE', 'X.ADMIN')).toBe(false);
+    expect(shown(several, 'X.CREATE', 'X.VIEW')).toBe(false);
+  });
+
+  it('SD-DEL-MENU-002 hiddenWith on a group hides its children, and a group left without children disappears', () => {
+    const child: MenuItem = { labelKey: 'y', route: '/y', testId: 'y' };
+
+    expect(filterMenu([{ labelKey: 'x', hiddenWith: 'X.VIEW', testId: 'x', children: [child] }], () => true)).toEqual([]);
+    expect(filterMenu([{ labelKey: 'x', testId: 'x', children: [{ ...child, hiddenWith: 'X.VIEW' }] }], () => true)).toEqual([]);
+  });
+
+  it('SD-DEL-MENU-003 the sales group offers either the outbound list or the direct create entry, never both', () => {
+    const sales = (granted: (code: string) => boolean) => filterMenu(MAIN_MENU, granted)
+      .find((item) => item.testId === 'layout-menu-sal')?.children?.map((item) => item.route)
+      .filter((route) => route?.startsWith('/sal/deliveries')) ?? null;
+    const only = (...codes: string[]) => sales((code) => codes.includes(code));
+
+    expect(only('SAL.DELIVERY.CREATE')).toEqual(['/sal/deliveries/new']);
+    expect(only('SAL.DELIVERY.VIEW')).toEqual(['/sal/deliveries']);
+    expect(only('SAL.DELIVERY.CREATE', 'SAL.DELIVERY.VIEW')).toEqual(['/sal/deliveries']);
+    expect(only('SAL.DELIVERY.EDIT')).toBeNull();
+    expect(only('SAL.ORDER.VIEW')).toEqual([]);
+    expect(sales(() => true)).toEqual(['/sal/deliveries']);
+  });
 });
