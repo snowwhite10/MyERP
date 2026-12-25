@@ -1878,3 +1878,10 @@ WU-FI-009a2 deferred verification, FI-STMT-019 fifteen-table comparison (2026-12
 1. Problem: only the capture count was checked around saved statement reads. A write to another FI, GL, workflow or audit table would not have been noticed.
 2. Change: tests only. One real HTTP test compares row counts and full-column digests of fifteen tables after a full read, a paged read and seven kinds of rejected read.
 3. Effect: the test passes. The read path was already free of writes; no product defect was found. `FiSupplierStatementOwner`, print and export were not compared.
+
+WU-FI-009a2 deferred verification, FI-STMT-006 HTTP dates (2026-12-25):
+
+1. Problem: missing and malformed statement dates were only checked below the HTTP layer.
+2. Change: tests only. Eight real HTTP cases cover both dates on the POST body and the GET query.
+3. Effect: all cases pass; no product defect was found.
+4. Observation, not changed: a 400 raised by request binding has no `errorCode`, and a JSON body error is keyed by its JSON path (`$.from`). This applies to every API. The first test draft expected an `errorCode` here and failed; the API conventions require one only for 422, so the test was corrected. Whether to align the format is left for phase 2.

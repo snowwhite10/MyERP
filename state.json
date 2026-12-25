@@ -5,8 +5,8 @@
     "phase":  "P1",
     "currentModule":  "BI",
     "currentWorkUnit":  "",
-    "lastCompletedWorkUnit":  "WU-FI-009a2 (FI-STMT-019 fifteen-table comparison)",
-    "nextAction":  "第一期衝刺：按 backlog 收窄表次序。2026-12-25 人手指示（MASTER_PROMPT v1.16，§14 規則 11）：不得開始新模組、第二期功能或 WU-FI-010b3。次序 27 的 18 個 -T 補測試項已全部完成（2026-12-25）。下一項：次序 28 WU-P1-DEFERRED-VERIFY，逐項補驗 deferredVerifications，一輪一項（WU-P0-CLOCK-PRECISION、WU-FI-006a、WU-FI-006a1、WU-BI-003a1 及 WU-FI-009a2 的 FI-STMT-006 非 hex digest／到期溢位、Create null 擷取輸入及 FI-STMT-009 已存 manifest null 資料、FI-STMT-009 缺失 manifestId owner 案例、FI-STMT-012／017 GET 權限矩陣、FI-STMT-019 極大正頁碼、FI-STMT-019 十五表摘要已於 2026-12-25 完成，餘 2 項，全部屬 WU-FI-009a2）。每輪先跑一次 tools/scripts/Test-SqlMemoryGate.ps1，PASS 才執行，DEFER 照第 1 節 SKIP；按該項 remaining 重建測試，通過後從清單移除，測試揭露的缺陷同項修正。餘下 2 項都要真實 SQL。下一輪做：WU-FI-009a2 的 FI-STMT-006 日期 HTTP（清單第一項）：八案，對 /api/v1/ar/customer-statement-sources 的 POST JSON 與 GET {manifestId} query 各驗缺失／畸形 from、through，回 400 且 errors 指明欄位，manifest 無新增；測試加在 tests/backend.integration/MyERP.IntegrationTests/DashboardFinanceHttpTests 的 partial 類別（可參考 DashboardFinanceHttpTests.StatementNoMutation.cs，已有 AddStatementCustomerAsync、StatementEvidenceAsync 等輔助）。再下一輪做最後一項 FI-STMT-008 Posted 來源：同類別已有 FI_STMT_008_HTTP_PostedSourceRemainsFixedAcrossReadsAndScopeChanges，且 2026-12-25 後端全量已包括它並通過，先核對是否涵蓋 remaining 各點再補。DocGen 可用 README 的隔離輸出驗證，須 0 Error。全部完成後確認 main 乾淨並已 push，建立 tools/runner/STOP 停止，等候人手。下次重產 SRS／SDS 時帶入 SD ui-spec REQ_IO_A2.2.16、REQ_IO_A2.5.19 及 BI ui-spec REQ_IO_A7.13.6、REQ_IO_A7.14.6 的新說明（2026-12-25 未重產）。注意：後端全量可用 --max-threads 4 並以 --filter-not-method 排除 BI_SD_PERF_019／022（2026-12-25 記憶體餘 8 GiB 時整合 1862 項約 10 分鐘），兩項之後在機器空閒時以 --max-threads 1 單獨跑；E2E 會重寫 tests/qa 與 docs/02-modules/SYS/screenshots 的截圖，並因 WU-E2E-SHOT-PATH-RENUMBER 在 tests/qa 寫出舊介面號的未追蹤截圖，提交前 git checkout 與 git clean 兩個目錄。",
+    "lastCompletedWorkUnit":  "WU-FI-009a2 (FI-STMT-006 HTTP dates)",
+    "nextAction":  "第一期衝刺：按 backlog 收窄表次序。2026-12-25 人手指示（MASTER_PROMPT v1.16，§14 規則 11）：不得開始新模組、第二期功能或 WU-FI-010b3。次序 27 的 18 個 -T 補測試項已全部完成（2026-12-25）。下一項：次序 28 WU-P1-DEFERRED-VERIFY，逐項補驗 deferredVerifications，一輪一項（WU-P0-CLOCK-PRECISION、WU-FI-006a、WU-FI-006a1、WU-BI-003a1 及 WU-FI-009a2 的 FI-STMT-006 非 hex digest／到期溢位、Create null 擷取輸入及 FI-STMT-009 已存 manifest null 資料、FI-STMT-009 缺失 manifestId owner 案例、FI-STMT-012／017 GET 權限矩陣、FI-STMT-019 極大正頁碼、FI-STMT-019 十五表摘要、FI-STMT-006 日期 HTTP 已於 2026-12-25 完成，餘 1 項，屬 WU-FI-009a2）。每輪先跑一次 tools/scripts/Test-SqlMemoryGate.ps1，PASS 才執行，DEFER 照第 1 節 SKIP；按該項 remaining 重建測試，通過後從清單移除，測試揭露的缺陷同項修正。餘下 1 項要真實 SQL。下一輪做最後一項 FI-STMT-008 Posted 來源：tests/backend.integration/MyERP.IntegrationTests/DashboardFinanceHttpTests.cs 已有 FI_STMT_008_HTTP_PostedSourceRemainsFixedAcrossReadsAndScopeChanges，且 2026-12-25 後端全量已包括它並通過；先核對是否涵蓋 remaining 各點（Posted 發票先後擷取、舊頁不變、角色變更 409、scope 縮窄 403、manifest 無額外寫入），不足才補，並更新 test-plan 的 FI-STMT-008 結果。DocGen 可用 README 的隔離輸出驗證，須 0 Error。全部完成後確認 main 乾淨並已 push，建立 tools/runner/STOP 停止，等候人手。下次重產 SRS／SDS 時帶入 SD ui-spec REQ_IO_A2.2.16、REQ_IO_A2.5.19 及 BI ui-spec REQ_IO_A7.13.6、REQ_IO_A7.14.6 的新說明（2026-12-25 未重產）。注意：後端全量可用 --max-threads 4 並以 --filter-not-method 排除 BI_SD_PERF_019／022（2026-12-25 記憶體餘 8 GiB 時整合 1862 項約 10 分鐘），兩項之後在機器空閒時以 --max-threads 1 單獨跑；E2E 會重寫 tests/qa 與 docs/02-modules/SYS/screenshots 的截圖，並因 WU-E2E-SHOT-PATH-RENUMBER 在 tests/qa 寫出舊介面號的未追蹤截圖，提交前 git checkout 與 git clean 兩個目錄。",
     "modules":  {
                     "SYS":  "DONE",
                     "MD":  "DONE",
@@ -173,16 +173,6 @@
     "deferredVerifications":  [
                                   {
                                       "workUnit":  "WU-FI-009a2",
-                                      "reason":  "2026-12-04 唯一 SQL 記憶體守衛 PASS（4.372／4.370／4.368 GiB）；FI-STMT-006 日期 HTTP 定向測試啟動後可用實體記憶體降至 1.707 GiB，依資源規則中止，撤回未驗證測試稿；無 HTTP 結果。",
-                                      "commands":  [
-                                                       "dotnet test --project tests/backend.integration/MyERP.IntegrationTests/MyERP.IntegrationTests.csproj --filter-method \u0027*FI_STMT_006_HTTP_MissingAndMalformedDatesReturnFieldErrorsWithoutSavingManifest*\u0027 --max-threads 2"
-                                                   ],
-                                      "remaining":  "FI 模組收尾或人手指定時重建八案：POST JSON 與 GET query 各驗缺失／畸形 from、through 回 400 且 errors 指明欄位，manifest 無新增；先寫測試再按資源守衛補驗。此 filter 的測試稿已撤回，補驗前須重新加入。不得單獨挑為下一輪工作單元。",
-                                      "branch":  "main",
-                                      "deferredAt":  "2026-12-04T17:20:58+08:00"
-                                  },
-                                  {
-                                      "workUnit":  "WU-FI-009a2",
                                       "reason":  "2026-12-04 唯一 SQL 記憶體守衛 PASS（4.153／4.146／4.151 GiB）；FI-STMT-008 Posted 來源固定重讀真實 HTTP 測試啟動後可用實體記憶體降至 0.881 GiB，依資源規則中止。IntegrationTests 離線建置 0 警告／錯誤；測試未取得 SQL 結果。",
                                       "commands":  [
                                                        "dotnet test --project tests/backend.integration/MyERP.IntegrationTests/MyERP.IntegrationTests.csproj --filter-method \u0027*FI_STMT_008_HTTP_PostedSourceRemainsFixedAcrossReadsAndScopeChanges*\u0027 --max-threads 2"
@@ -200,5 +190,5 @@
                      "consecutiveRoundsWithoutIdea":  0
                  },
     "lastSuccessfulPush":  "2026-12-25T22:39:15+08:00",
-    "updatedAt":  "2026-12-25T22:39:15+08:00"
+    "updatedAt":  "2026-12-25T23:07:41+08:00"
 }
