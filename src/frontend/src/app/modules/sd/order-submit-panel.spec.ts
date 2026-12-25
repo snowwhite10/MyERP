@@ -266,4 +266,89 @@ describe('SD-ORDER-SUBMIT-UI order submit and credit override', () => {
     by('sd-order-submit-cancel')!.click(); render();
     expect(by('sd-order-submit-panel')).toBeNull();
   });
+
+  /** WU-SD-006c4a-T: when a shown override reason error goes away (REQ_IO_A2.4.12). */
+  const REQUIRED = 'Enter the reason for overriding the credit limit.';
+  const invalid = (by: (id: string) => HTMLElement | null) => by('sd-order-override-reason')!.getAttribute('aria-invalid');
+
+  it('SD-ORDER-REASON-001 required error: blank input keeps it, the first non-blank character clears it without a submit', () => {
+    granted.add('SAL.CREDIT.OVERRIDE');
+    const { http, by, text, render, startWith, typeReason } = open();
+    startWith(credit('OverLimit', 30));
+    expect(invalid(by)).toBe('false');
+    by('sd-order-submit-confirm')!.click(); render();
+    expect(text('sd-order-override-error')).toBe(REQUIRED);
+    expect(invalid(by)).toBe('true');
+    for (const blank of [' ', '   ', '\n\t', '\u3000', '']) {
+      typeReason(blank);
+      expect(text('sd-order-override-error')).toBe(REQUIRED);
+      expect(invalid(by)).toBe('true');
+    }
+    typeReason('  K');
+    expect(by('sd-order-override-error')).toBeNull();
+    expect(invalid(by)).toBe('false');
+    // Typing never raises the error; only the next confirm does.
+    typeReason('');
+    expect(by('sd-order-override-error')).toBeNull();
+    by('sd-order-submit-confirm')!.click(); render();
+    expect(text('sd-order-override-error')).toBe(REQUIRED);
+    expect(invalid(by)).toBe('true');
+    http.expectNone(`${API}/5/submit`);
+  });
+
+  it.each([['a changed reason', 'Key account!'], ['blank text', '   '], ['an emptied input', '']])(
+    'SD-ORDER-REASON-002 server 400 reason error clears on any edit: %s', (_, edited) => {
+      granted.add('SAL.CREDIT.OVERRIDE');
+      const { http, by, text, render, startWith, typeReason } = open();
+      startWith(credit('OverLimit', 30));
+      typeReason('Key account');
+      by('sd-order-submit-confirm')!.click();
+      http.expectOne(`${API}/5/submit`).flush({ errors: { CreditOverrideReason: ['rejected'] } }, fail(400, {}));
+      render();
+      expect(text('sd-order-override-error')).toContain('1–200 characters');
+      expect(invalid(by)).toBe('true');
+      expect(by<HTMLTextAreaElement>('sd-order-override-reason')!.value).toBe('Key account');
+      expect(by('sd-order-submit-notice')).toBeNull();
+      typeReason(edited);
+      expect(by('sd-order-override-error')).toBeNull();
+      expect(invalid(by)).toBe('false');
+      by('sd-order-submit-confirm')!.click(); render();
+      if (edited.trim()) {
+        expect(JSON.parse(http.expectOne(`${API}/5/submit`).request.body as string))
+          .toEqual({ version: 2, creditOverrideReason: edited });
+      } else {
+        expect(text('sd-order-override-error')).toBe(REQUIRED);
+        http.expectNone(`${API}/5/submit`);
+      }
+    });
+
+  it('SD-ORDER-REASON-003 typing a reason clears only the reason error; a submit refusal stays until the next submit', () => {
+    granted.add('SAL.CREDIT.OVERRIDE');
+    const { http, by, text, render, startWith, typeReason } = open();
+    startWith(credit('OverLimit', 30));
+    typeReason('Key account');
+    by('sd-order-submit-confirm')!.click();
+    http.expectOne(`${API}/5/submit`).flush({ errorCode: 'SAL.CREDIT.OVERRIDE_FORBIDDEN' }, fail(403, {}));
+    render();
+    typeReason('');
+    by('sd-order-submit-confirm')!.click(); render();
+    expect(text('sd-order-override-error')).toBe(REQUIRED);
+    typeReason('CFO agreed');
+    expect(by('sd-order-override-error')).toBeNull();
+    expect(text('sd-order-submit-error')).toContain('do not have permission to override the credit limit');
+    expect(text('sd-order-submit-unchanged')).toContain('still Draft');
+  });
+
+  it('SD-ORDER-REASON-004 cancel and reopen starts with an empty reason and no error', () => {
+    granted.add('SAL.CREDIT.OVERRIDE');
+    const { by, render, startWith } = open();
+    startWith(credit('OverLimit', 30));
+    by('sd-order-submit-confirm')!.click(); render();
+    expect(invalid(by)).toBe('true');
+    by('sd-order-submit-cancel')!.click(); render();
+    startWith(credit('OverLimit', 30));
+    expect(by('sd-order-override-error')).toBeNull();
+    expect(invalid(by)).toBe('false');
+    expect(by<HTMLTextAreaElement>('sd-order-override-reason')!.value).toBe('');
+  });
 });

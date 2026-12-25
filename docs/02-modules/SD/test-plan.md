@@ -2086,3 +2086,16 @@ Mutation check: with the `hiddenWith` rule disabled, 001–003, 005 and 006 fail
 | — | Not applicable | Duplicates, partial results, relations and files: these messages have none. 409, 404, 422 and status changes: SD-DEL-ACT-014 to 016, SD-DEL-CR-014, SD-DEL-ED-016 to 018. 2.8 / 2.9 offline and timeout: SD-DEL-QA-004 to 006. | — | — | — |
 
 Mutation check: with the WU-SD-004c3a product lines undone, 001, 004, 005 (7 unit cases) and 006 to 008 fail; 002 and 003 guard behaviour that change did not touch. Restored, all pass.
+
+### WU-SD-006c4a-T When the credit override reason error clears (2026-12-25T16:02:38+08:00)
+
+| ID | Category | Scenario / expected | Level | Trace | Result |
+|---|---|---|---|---|---|
+| SD-ORDER-REASON-001 | Boundary | Required error: spaces, line break and tab, full-width space and an emptied input keep the text and `aria-invalid="true"`; the first non-blank character clears both. Typing never raises the error, only the next confirm does; no submit request. | U | REQ_IO_A2.4.12 | PASS |
+| SD-ORDER-REASON-002 | Error 400 | Server 400 on the reason (field name in any case): the typed text stays; a changed reason, blank text or an emptied input each clears the error. The next confirm sends the changed reason, or shows the required error when blank. | U | REQ_IO_A2.4.12 | PASS |
+| SD-ORDER-REASON-003 | Permission / error | After a 403 override refusal, typing a reason clears only the reason error; the refusal and "nothing was saved" stay. | U | REQ_IO_A2.4.12 | PASS |
+| SD-ORDER-REASON-004 | State | Cancel and reopen: empty reason, no error, `aria-invalid="false"`. | U | REQ_IO_A2.4.12 | PASS |
+| SD-ORDER-REASON-E2E-001 | Boundary / error 400 / normal | Both errors in three languages; spaces keep the required error and red frame, the first character removes them and restores the border; a blank edit removes the 400 error. Data: 0 submits while blank, the row is still Draft after the 400, then exactly two submits, and the row, detail and saved override show the accepted reason as Pending. | E | REQ_IO_A2.4.12 | PASS |
+| — | Not applicable | Duplicates, partial results, relations and files: one text input has none. Missing override permission: SD-ORDER-SUBMIT-UI-004. 409, 422, 500: SD-ORDER-SUBMIT-UI-005, 007 to 012, 016. 200 / 201 characters: SD-CREDIT-OVR-002. | — | — | — |
+
+Mutation check: with the clearing handler removed, 001 to 003 (5 unit cases) and E2E-001 fail; when blank text also clears the required error, 001 fails. Restored, all pass.

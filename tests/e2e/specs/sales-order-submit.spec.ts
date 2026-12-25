@@ -103,3 +103,75 @@ test('SD-ORDER-SUBMIT-E2E-002 blocked credit disables submit; a server error kee
   await expect(page.getByTestId('sd-order-detail-status')).toHaveText('草稿');
   await expect(page.getByTestId('sd-order-submit')).toBeVisible();
 });
+
+/** WU-SD-006c4a-T: a shown reason error goes away while typing, not only at the next submit (REQ_IO_A2.4.12). */
+test('SD-ORDER-REASON-E2E-001 required and server 400 reason errors clear on edit; only the accepted reason is saved', async ({ page, pageErrors }) => {
+  const texts = [
+    ['zh-Hans', '请输入覆核信用额度的理由。', '理由去除前后空白后须为 1–200 字。'],
+    ['en', 'Enter the reason for overriding the credit limit.', 'The reason must be 1–200 characters after removing leading and trailing spaces.'],
+    ['zh-Hant', '請輸入覆核信用額度的理由。', '理由去除前後空白後須為 1–200 字。']] as const;
+  let saved = detail('Draft', 2);
+  const bodies: unknown[] = [];
+  await page.route('**/api/v1/sal/credit-checks/**', route => route.fulfill({ json: overLimit }));
+  await page.route('**/api/v1/sal/orders**', route => {
+    const url = new URL(route.request().url());
+    if (url.pathname.endsWith('/81/submit')) {
+      const body = route.request().postDataJSON() as { creditOverrideReason: string };
+      bodies.push(body);
+      if (bodies.length === 1) return route.fulfill({ status: 400, json: { errors: { creditOverrideReason: ['rejected'] } } });
+      saved = detail('Pending', 3);
+      return route.fulfill({ json: { order: saved, credit: overLimit,
+        creditOverride: { id: 9, stage: 'Submit', approvalInstanceId: 52, orderVersion: 2, reason: body.creditOverrideReason,
+          excess: 250, baseCurrency: 'TWD', overrideBy: 1, overrideAt: '2026-11-23T05:10:00' } } });
+    }
+    if (url.pathname.endsWith('/81')) return route.fulfill({ json: saved });
+    return route.fulfill({ json: { items: [{ ...summary, status: saved.status, version: saved.version }], totalCount: 1, page: 1, pageSize: 20 } });
+  });
+  pageErrors.allow(/Failed to load resource: the server responded with a status of 400/);
+  await page.goto('/sal/orders');
+  await page.getByTestId('sd-order-open-81').click();
+  await page.getByTestId('sd-order-submit').click();
+  const reason = page.getByTestId('sd-order-override-reason');
+  const error = page.getByTestId('sd-order-override-error');
+  const confirm = page.getByTestId('sd-order-submit-confirm');
+  const border = () => reason.evaluate(element => getComputedStyle(element).borderTopColor);
+  await expect(reason).toHaveAttribute('aria-invalid', 'false');
+  const normalBorder = await border();
+
+  // Required: spaces keep the error and the red frame, the first real character removes both.
+  await confirm.click();
+  for (const [language, required] of texts) {
+    await chooseLanguage(page, language);
+    await expect(error).toHaveText(required);
+  }
+  await reason.pressSequentially('  ');
+  await expect(reason).toHaveValue('  ');
+  await expect(error).toBeVisible();
+  await expect(reason).toHaveAttribute('aria-invalid', 'true');
+  expect(await border()).not.toBe(normalBorder);
+  await reason.pressSequentially('K');
+  await expect(error).toHaveCount(0);
+  await expect(reason).toHaveAttribute('aria-invalid', 'false');
+  await expect.poll(border).toBe(normalBorder);
+  expect(bodies).toHaveLength(0);
+
+  // Server 400: the order stays Draft; any edit, even back to blank, removes the error.
+  await confirm.click();
+  for (const [language, , rejected] of texts) {
+    await chooseLanguage(page, language);
+    await expect(error).toHaveText(rejected);
+  }
+  await expect(reason).toHaveAttribute('aria-invalid', 'true');
+  await expect(page.getByTestId('sd-order-submit-notice')).toHaveCount(0);
+  await expect(page.getByTestId('sd-order-row-status-81')).toHaveText('草稿');
+  await reason.fill(' ');
+  await expect(error).toHaveCount(0);
+  await expect(reason).toHaveAttribute('aria-invalid', 'false');
+
+  await reason.fill('CFO agreed');
+  await confirm.click();
+  await expect(page.getByTestId('sd-order-submit-override')).toContainText('理由：CFO agreed');
+  await expect(page.getByTestId('sd-order-detail-status')).toHaveText('審批中');
+  await expect(page.getByTestId('sd-order-row-status-81')).toHaveText('審批中');
+  expect(bodies).toEqual([{ version: 2, creditOverrideReason: 'K' }, { version: 2, creditOverrideReason: 'CFO agreed' }]);
+});
