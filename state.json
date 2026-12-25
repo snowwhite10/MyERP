@@ -5,8 +5,8 @@
     "phase":  "P1",
     "currentModule":  "BI",
     "currentWorkUnit":  "",
-    "lastCompletedWorkUnit":  "WU-P0-CLOCK-PRECISION",
-    "nextAction":  "第一期衝刺：按 backlog 收窄表次序。2026-12-25 人手指示（MASTER_PROMPT v1.16，§14 規則 11）：不得開始新模組、第二期功能或 WU-FI-010b3。次序 27 的 18 個 -T 補測試項已全部完成（2026-12-25）。下一項：次序 28 WU-P1-DEFERRED-VERIFY，逐項補驗 deferredVerifications，一輪一項（WU-P0-CLOCK-PRECISION 已於 2026-12-25 完成，餘 12 項）。每輪先跑一次 tools/scripts/Test-SqlMemoryGate.ps1，PASS 才執行，DEFER 照第 1 節 SKIP；按該項 remaining 重建測試，通過後從清單移除，測試揭露的缺陷同項修正。下一輪做 WU-FI-006a，再做 WU-FI-006a1、WU-BI-003a1，最後 WU-FI-009a2 的 9 項。全部完成後確認 main 乾淨並已 push，建立 tools/runner/STOP 停止，等候人手。下次重產 SRS／SDS 時帶入 SD ui-spec REQ_IO_A2.2.16、REQ_IO_A2.5.19 及 BI ui-spec REQ_IO_A7.13.6、REQ_IO_A7.14.6 的新說明（2026-12-25 未重產）。注意：後端全量可用 --max-threads 4 並以 --filter-not-method 排除 BI_SD_PERF_019／022（2026-12-25 記憶體餘 8 GiB 時整合 1862 項約 10 分鐘），兩項之後在機器空閒時以 --max-threads 1 單獨跑；E2E 會重寫 tests/qa 與 docs/02-modules/SYS/screenshots 的截圖，並因 WU-E2E-SHOT-PATH-RENUMBER 在 tests/qa 寫出舊介面號的未追蹤截圖，提交前 git checkout 與 git clean 兩個目錄。",
+    "lastCompletedWorkUnit":  "WU-FI-006a",
+    "nextAction":  "第一期衝刺：按 backlog 收窄表次序。2026-12-25 人手指示（MASTER_PROMPT v1.16，§14 規則 11）：不得開始新模組、第二期功能或 WU-FI-010b3。次序 27 的 18 個 -T 補測試項已全部完成（2026-12-25）。下一項：次序 28 WU-P1-DEFERRED-VERIFY，逐項補驗 deferredVerifications，一輪一項（WU-P0-CLOCK-PRECISION、WU-FI-006a 已於 2026-12-25 完成，餘 11 項）。每輪先跑一次 tools/scripts/Test-SqlMemoryGate.ps1，PASS 才執行，DEFER 照第 1 節 SKIP；按該項 remaining 重建測試，通過後從清單移除，測試揭露的缺陷同項修正。下一輪做 WU-FI-006a1（付款 Draft 表：補 SQL CHECK／唯一鍵資料測試及帶資料 Down／Up；做法照 FinancePaymentSourceDataTests 與 FI test-plan 的 FI-AP-PAY-SCH-011，Down／Up 用臨時資料庫，用後刪除），再做 WU-BI-003a1，最後 WU-FI-009a2 的 9 項。全部完成後確認 main 乾淨並已 push，建立 tools/runner/STOP 停止，等候人手。下次重產 SRS／SDS 時帶入 SD ui-spec REQ_IO_A2.2.16、REQ_IO_A2.5.19 及 BI ui-spec REQ_IO_A7.13.6、REQ_IO_A7.14.6 的新說明（2026-12-25 未重產）。注意：後端全量可用 --max-threads 4 並以 --filter-not-method 排除 BI_SD_PERF_019／022（2026-12-25 記憶體餘 8 GiB 時整合 1862 項約 10 分鐘），兩項之後在機器空閒時以 --max-threads 1 單獨跑；E2E 會重寫 tests/qa 與 docs/02-modules/SYS/screenshots 的截圖，並因 WU-E2E-SHOT-PATH-RENUMBER 在 tests/qa 寫出舊介面號的未追蹤截圖，提交前 git checkout 與 git clean 兩個目錄。",
     "modules":  {
                     "SYS":  "DONE",
                     "MD":  "DONE",
@@ -275,19 +275,6 @@
                                       "deferredAt":  "2026-11-27T14:43:04+08:00"
                                   },
                                   {
-                                      "workUnit":  "WU-FI-006a",
-                                      "reason":  "2026-11-27 守衛起始 PASS，但後端全量整合測試執行時可用實體記憶體降至 1.289 GiB；停止全量以免造成 SQL 逾時。已完成資料結構定向真實 SQL 1/1、架構 5/5。",
-                                      "commands":  [
-                                                       "dotnet test --project tests/backend.integration/MyERP.IntegrationTests/MyERP.IntegrationTests.csproj --filter-method \u0027*FinancePaymentFoundationTests*\u0027 --max-threads 2",
-                                                       "dotnet test --solution src/backend/MyERP.sln -c Debug --max-threads 2",
-                                                       "dotnet ef database update -p src/backend/MyERP.Migrations -s src/backend/MyERP.Api"
-                                                   ],
-                                      "remaining":  "2026-12-19T01:19:28+08:00 已核對：後端全量 4959/4959（12-18T23:27）涵蓋相關真實 SQL 測試，正式 myerp 無 Pending migration；只剩帶資料 migration Down／Up。在 FI 模組完成或人手指定時先跑一次記憶體守衛；PASS 後補擴充後的 SQL CHECK／trigger 測試、完整後端全量及 migration Down／Up，並核對正式 myerp migration。此項不得單獨選為下一輪工作單元。",
-                                      "branch":  "main",
-                                      "commit":  "55b07bf6",
-                                      "deferredAt":  "2026-11-27T14:34:48+08:00"
-                                  },
-                                  {
                                       "workUnit":  "WU-FI-009a2",
                                       "reason":  "2026-12-04 FI-STMT-009 null movement 定向離線測試啟動逾一分鐘沒有任何建置或測試輸出，已中止並撤回測試稿；未宣稱 PASS 或產品修復。",
                                       "commands":  [
@@ -306,5 +293,5 @@
                      "consecutiveRoundsWithoutIdea":  0
                  },
     "lastSuccessfulPush":  "2026-12-25T18:27:06+08:00",
-    "updatedAt":  "2026-12-25T18:27:06+08:00"
+    "updatedAt":  "2026-12-25T19:09:06+08:00"
 }

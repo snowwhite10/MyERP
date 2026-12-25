@@ -911,6 +911,25 @@ The `myerp-test-scenarios` normal, boundary, duplicate/conflict, partial, permis
 
 WU-FI-006a foundation checkpoint (2026-11-27T14:33:49+08:00): the real SQL table/index/FK/precision test went red (0/3 tables), then green (1/1) after `Finance_PaymentFoundation`; the expanded trigger/check assertions and full suite are pending after available physical memory fell to 1.289 GiB during the suite. FI-AP-PAY-026 remains TODO until data mutation, rollback, concurrent balance and Down/Up tests pass. API, UI and all other cases remain TODO.
 
+### WU-FI-006a payment source data contract (2026-12-25)
+
+| Test Case ID | Category | Scenario and expected result | Level | Related REQ_F | Status |
+|---|---|---|---|---|---|
+| FI-AP-PAY-SCH-001 | Boundary / invalid input | Payment source with zero or negative amount, unapplied below 0 or above amount, blank bank reference or fingerprint, non-positive ID or version, lower-case or non-letter currency, or another source type is refused by a CHECK (13 cases). | I | REQ_F4116.3.4 | Passed |
+| FI-AP-PAY-SCH-002 | State | A new payment source that is not fully unapplied is refused by the origin trigger. | I | REQ_F4116.3.4 | Passed |
+| FI-AP-PAY-SCH-003 | Duplicate / cross-company | Same source, same bank reference (case-insensitive) or same journal is refused; another bank and another company are independent. | I | REQ_F4116.3.2,REQ_F4116.3.4 | Passed |
+| FI-AP-PAY-SCH-004 | State | Unapplied may fall from 100 to 60; a later increase or a change to any identity, bank, date, currency, journal or amount column is refused (12 cases). | I | REQ_F4116.3.4,REQ_F4116.6.4 | Passed |
+| FI-AP-PAY-SCH-005 | State | Posted settlement and allocation rows cannot be updated, and allocations cannot be deleted. | I | REQ_F4116.6.4 | Passed |
+| FI-AP-PAY-SCH-006 | State / relation | A payment or settlement without child rows still cannot be deleted. | I | REQ_F4116.3.4,REQ_F4116.6.4 | Passed |
+| FI-AP-PAY-SCH-007 | Relation / boundary | Settlement with an invalid column, another company's payment or journal, or a supplier or currency different from its payment is refused (9 cases). | I | REQ_F4116.6.4 | Passed |
+| FI-AP-PAY-SCH-008 | Relation / boundary | Allocation with a zero amount, another company's payable, a payment other than the settled one, or a payable of another supplier or base currency is refused (5 cases). | I | REQ_F4116.6.4 | Passed |
+| FI-AP-PAY-SCH-009 | Duplicate | A payable appears once per settlement; settlement source and journal are unique; a later settlement of the same payment may use the payable again. | I | REQ_F4116.6.4 | Passed |
+| FI-AP-PAY-SCH-010 | Error / rollback | A refused change after a balance update, settlement and allocation rolls back the whole transaction; a new connection reads the original balance and no settlement or allocation. | I | REQ_F4116.6.4 | Passed |
+| FI-AP-PAY-SCH-011 | Migration | On a temporary database holding invoices, payables, a payment, a settlement and two allocations: Down to the migration before `Finance_PaymentFoundation` and Up again keep every GL, purchase source and payable row; the rebuilt keys, checks, foreign keys, indexes and triggers equal the originals; the payment tables are empty after Up and accept the same rows again. | I (manual run) | REQ_F4116.3.4,REQ_F4116.6.4 | Passed |
+|  | Partial result / permission / file / UI | Not applicable: tables only, with no batch, API, file or screen; the posting and Draft cases cover them. | — | - | N/A |
+
+Down removes posted payment, settlement and allocation rows because it drops their tables; do not run it on a database whose payments must be kept. FI-AP-PAY-026 stays TODO only for the audit write failure rollback; its other parts are covered here and by FI-AP-PAY-POST-001 to 008 and FI-AP-PAY-WO-001 to 011.
+
 WU-FI-006a1 payment Draft schema checkpoint (2026-11-27T14:41:46+08:00): architecture registration test went red with CS0246, then green 1/1 after model registration and migration generation. `PaymentDraftHasCompanyScopedNumberAndLiveBankReference` covers table, number/reference indexes and amount/status/delete checks but remains unrun because the only memory gate was DEFER (0.795–0.904 GiB). FI-AP-PAY-001/005/008/016/026 still require SQL data mutation and application service tests. Permission, partial-result, relation, error, file N/A and UI cases remain tracked by FI-AP-PAY-012–025/027; this schema slice exposes no API, batch, file or UI operation. Migration Down/Up with data is deferred; no SQL success is claimed.
 
 ### WU-FI-006a2 Draft commands (2026-12-09T18:08:13+08:00)

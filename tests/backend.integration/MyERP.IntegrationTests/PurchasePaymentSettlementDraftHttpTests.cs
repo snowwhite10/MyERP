@@ -357,6 +357,8 @@ public sealed partial class PurchasePaymentSettlementDraftHttpTests(TestDatabase
         var currency = new Currency { CompanyId = companyId, Code = "TWD", Name = "Taiwan dollar", DecimalPlaces = 4,
             IsBase = true };
         db.Add(currency);
+        // 幣別與期間分開提交：過帳以 serializable 先讀幣別再讀期間，同一交易反序寫入會令並行測試死結。
+        await db.SaveChangesAsync(Ct);
         db.Add(new NumberRule { CompanyId = companyId, DocumentType = "AP.SETTLEMENT", Name = "Payment write-off",
             Prefix = "PS", DateFormat = NumberDateFormat.YearMonth, SequenceLength = 4,
             ResetPeriod = NumberResetPeriod.Monthly });

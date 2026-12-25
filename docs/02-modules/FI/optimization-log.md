@@ -1821,3 +1821,10 @@ WU-FI-SETTLE-PICKER-LABEL-T (2026-12-25T15:41:45+08:00):
 
 1. No defect in the invoice labels was found and no product behavior changed. The purchasing project now lets the integration test project see its internal types, as the finance, sales and system projects already do.
 2. Findings from the screenshot and code review, not changed here: the open-receivable picker shows a search box whose text is never sent, so searching has no effect (WU-FI-SETTLE-PICKER-SEARCH, P2); the receivable picker shows the raw source type, the payable picker searches by internal invoice ID although it shows the supplier invoice number, and the posted payable reductions still show the payable ID (WU-FI-SETTLE-LABEL-REST-P3).
+
+WU-FI-006a deferred verification (2026-12-25):
+
+1. No product defect was found in the payment source, settlement and allocation tables, and no product code changed.
+2. Problem: the first full run had one failure outside the new tests, P0_CLOCK_005 (`FI invoice posting failed (Fault, 503)`). Three repeat runs of the posting tests did not reproduce it. The SQL Server deadlock graph of 18:40:35 shows the cause: purchase invoice posting is serializable and holds `md_currency` before it reads `gl_period`, while the fixture of `PurchasePaymentSettlementDraftHttpTests` inserted the period and then the currency in one transaction.
+3. Change: the fixture saves the currency first, in its own transaction. No assertion changed. Product code does not write both tables in one transaction, and posting reports this case as 503 so the caller can retry.
+4. Not changed: the triggers of the payment, purchase and collection source tables do not protect `created_at` and `created_by`, unlike the other payment source (WU-FI-SOURCE-AUDIT-COLS-P3).
