@@ -26,8 +26,8 @@ export type ParameterView = 'parameters' | 'print';
 const MULTILINE_LENGTH = 100;
 
 /**
- * 系統參數頁（介面 8.55，REQ_F4118.17.4）：依模組／分組列出目前公司的參數，只保存有修改的項目。
- * 路由資料 `view: 'print'` 時為列印設定頁（介面 8.56，REQ_F4118.18.1–2）：只顯示 print 分組並加抬頭預覽。
+ * 系統參數頁（介面 8.50，REQ_F4118.15.4）：依模組／分組列出目前公司的參數，只保存有修改的項目。
+ * 路由資料 `view: 'print'` 時為列印設定頁（介面 8.51，REQ_F4118.16.1–2）：只顯示 print 分組並加抬頭預覽。
  */
 @Component({
   selector: 'erp-parameter-settings',

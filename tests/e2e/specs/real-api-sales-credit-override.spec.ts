@@ -280,9 +280,9 @@ test.describe('真實 API 信用覆核：超額訂單 → 送審覆核 → 最�
     expect(savedOrders(tw01, customer.id)[0], 'refused approve leaves the order pending').toMatchObject({ status: 'Pending', version: order!.version });
     expect(approvalInstance(order!.approvalInstanceId!)?.status).toBe('Pending');
     expect(savedOverrides(tw01, order!.id)).toHaveLength(1);
-    await capture(page, '8.70-reason-light-zh-Hant');
+    await capture(page, '8.65-reason-light-zh-Hant');
     await dark(page);
-    await capture(page, '8.70-reason-dark-zh-Hant');
+    await capture(page, '8.65-reason-dark-zh-Hant');
     await page.emulateMedia({ colorScheme: 'light' });
 
     await page.getByTestId('sys-approval-override-reason').fill(`  ${approvalReason} `);
@@ -301,8 +301,8 @@ test.describe('真實 API 信用覆核：超額訂單 → 送審覆核 → 最�
       reason: approvalReason, createdBy: userIds.manager, evaluationDate: today() }));
     expect(overrides[0]).toMatchObject({ stage: 'Submit', reason: submitReason, createdBy: userIds.sales });
     expect(overrides[1]!.creditLimitVersion).toBe(overrides[0]!.creditLimitVersion);
-    await capture(page, '8.70-approved-light-zh-Hant');
+    await capture(page, '8.65-approved-light-zh-Hant');
     await dark(page);
-    await capture(page, '8.70-approved-dark-zh-Hant');
+    await capture(page, '8.65-approved-dark-zh-Hant');
   });
 });

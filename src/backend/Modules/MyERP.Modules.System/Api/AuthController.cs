@@ -66,7 +66,7 @@ public sealed class AuthController(AuthService auth, CaptchaService captcha, ICu
     }
 
     /// <summary>
-    /// 修改本人密碼（介面 4.4.1.1.3）：須輸入目前密碼；成功後之前簽發的 Refresh Token 全部失效，回傳新的一組 Token。
+    /// 修改本人密碼（介面 4.4.1.1.2）：須輸入目前密碼；成功後之前簽發的 Refresh Token 全部失效，回傳新的一組 Token。
     /// 目前密碼錯誤回 400 <c>SYS.AUTH.CURRENT_PASSWORD_INVALID</c> 並計入失敗次數（5 次鎖定 15 分鐘）。
     /// </summary>
     [HttpPost("change-password")]

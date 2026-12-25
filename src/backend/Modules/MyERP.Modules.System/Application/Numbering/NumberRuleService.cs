@@ -26,7 +26,7 @@ public sealed record NumberRuleDetail(
 /// <summary>下一個單號預覽（不佔用流水號）。</summary>
 public sealed record NumberPreview(string DocumentType, DateOnly DocumentDate, string NextNumber);
 
-/// <summary>單號規則維護（REQ_F4118.28.1–4）。只處理目前公司的規則；呼叫端以權限代碼保護。</summary>
+/// <summary>單號規則維護（REQ_F4118.26.1–4）。只處理目前公司的規則；呼叫端以權限代碼保護。</summary>
 public sealed class NumberRuleService(MyErpDbContext db, IClock clock)
 {
     public const string NotFound = "SYS.NUMBER_RULE.NOT_FOUND";

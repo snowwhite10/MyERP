@@ -25,7 +25,7 @@ import {
 import { filterCategoryRows } from './item-category.service';
 
 /**
- * 會計科目樹維護頁（介面 8.87–8.88）：樹狀列表、新增根科目／子科目、修改名稱／方向／啟用、刪除；權限 `MD.ACCOUNT.*`。
+ * 會計科目樹維護頁（介面 8.82–8.83）：樹狀列表、新增根科目／子科目、修改名稱／方向／啟用、刪除；權限 `MD.ACCOUNT.*`。
  * 代碼、上層與類別建立後不可修改（ADR-039）。
  */
 @Component({

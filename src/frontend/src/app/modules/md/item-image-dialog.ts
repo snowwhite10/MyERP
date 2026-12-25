@@ -15,7 +15,7 @@ import { Item } from './item.service';
 import { MAX_SORT_ORDER } from './process.service';
 
 /**
- * 物料圖片對話框（介面 8.15，REQ_F4118.44.1–4，ADR-045）：列出圖片並以 data: URL 預覽；
+ * 物料圖片對話框（介面 8.15，REQ_F4118.41.1–4，ADR-045）：列出圖片並以 data: URL 預覽；
  * 有 `MD.ITEM.EDIT` 才可上傳、改排序號、設主圖與刪除。主圖只能由另一張設為主圖來取代。
  */
 @Component({

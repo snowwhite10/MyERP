@@ -22,7 +22,7 @@ function periodValidator(group: AbstractControl): ValidationErrors | null {
 }
 
 /**
- * 稅率期間對話框（介面 8.85，ADR-038）。查看需 `MD.TAX_CODE.VIEW`，新增／修改／刪除需 `MD.TAX_CODE.EDIT`。
+ * 稅率期間對話框（介面 8.80，ADR-038）。查看需 `MD.TAX_CODE.VIEW`，新增／修改／刪除需 `MD.TAX_CODE.EDIT`。
  * 停用稅別只隱藏新增表單，既有稅率仍可修改或刪除。
  */
 @Component({

@@ -85,7 +85,7 @@ public static class SdsGenerator
                               && block.Text.TrimStart().StartsWith("erDiagram", StringComparison.OrdinalIgnoreCase)))
             {
                 writer.Image(mermaid.RenderPng(diagram.Text));
-                writer.Caption($"Figure 4.1.{++part} Entity Relationship Diagram (Part {part}: {name} / {code})");
+                writer.Caption($"Figure Entity Relationship Diagram (Part {++part}: {name} / {code})");
             }
         }
 

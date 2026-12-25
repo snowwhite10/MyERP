@@ -4,7 +4,7 @@ Date: 2026-11-15. Status: Accepted (WU-FI-005c2b2).
 
 ## Context
 
-WU-FI-005c2b2 adds the create / edit form for collection settlements (interface 6.30): choose a posted collection, choose the same customer's open receivables (ADR-132 API), type an exact amount per line. The server already checks everything (BR-FI-157) and returns 400 `lines[i].*` or 422 with `lineErrors`. Choices were needed on how the screen picks, totals and reports.
+WU-FI-005c2b2 adds the create / edit form for collection settlements (interface 6.25): choose a posted collection, choose the same customer's open receivables (ADR-132 API), type an exact amount per line. The server already checks everything (BR-FI-157) and returns 400 `lines[i].*` or 422 with `lineErrors`. Choices were needed on how the screen picks, totals and reports.
 
 ## Decision
 

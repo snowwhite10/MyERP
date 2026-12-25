@@ -6,7 +6,7 @@ using MyERP.Shared.Infrastructure.Persistence;
 namespace MyERP.Modules.MasterData.Application;
 
 /// <summary>
-/// 物料屬性定義 CRUD（REQ_F4118.45.1–4、ADR-045）；列表預設按排序號。被物料使用的屬性不可刪除，只可停用；
+/// 物料屬性定義 CRUD（REQ_F4118.42.1–4、ADR-045）；列表預設按排序號。被物料使用的屬性不可刪除，只可停用；
 /// 刪除與物料屬性整批取代共用公司級 applock，避免物料剛設定的屬性被刪除。
 /// </summary>
 public sealed class ItemAttributeService(MyErpDbContext db)
@@ -78,7 +78,7 @@ public sealed record ItemAttributeValueView(long AttributeId, string AttributeCo
     bool IsAttributeActive, string Value);
 
 /// <summary>
-/// 物料屬性值（REQ_F4118.45.5–6、ADR-045）：以完整集合整批取代，每物料最多 <see cref="MaxAttributesPerItem"/> 個；
+/// 物料屬性值（REQ_F4118.42.5–6、ADR-045）：以完整集合整批取代，每物料最多 <see cref="MaxAttributesPerItem"/> 個；
 /// 新設定的屬性必須啟用，原有值的屬性停用後仍可保留。取代在公司級 applock 內進行，與屬性刪除互斥。
 /// </summary>
 public sealed class ItemAttributeValueService(MyErpDbContext db)

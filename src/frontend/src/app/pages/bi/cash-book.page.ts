@@ -51,7 +51,7 @@ export function cashBookFailure(error: unknown): Failure {
 }
 
 /**
- * BI Cash & Bank Report (interface 4.4.1.7.17, REQ_F4117.5.1, WU-FI-010b1, ADR-286). Read-only view of FI's frozen
+ * BI Cash & Bank Report (interface 4.4.1.7.12, REQ_F4117.5.1, WU-FI-010b1, ADR-286). Read-only view of FI's frozen
  * fund-account book: a load freezes one cutoff, "Next" follows FI's continuation token, "Previous" reshows pages
  * already read from the same cutoff. Unknown openings are named reasons, never zero.
  */

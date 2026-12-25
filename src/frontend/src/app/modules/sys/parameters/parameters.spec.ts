@@ -1,4 +1,4 @@
-// 介面 8.55（REQ_F4118.17.4）：系統參數頁、API 服務、用戶端檢查、批次保存與錯誤處理。
+// 介面 8.50（REQ_F4118.15.4）：系統參數頁、API 服務、用戶端檢查、批次保存與錯誤處理。
 import { HttpErrorResponse, provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting, TestRequest } from '@angular/common/http/testing';
 import { ANIMATION_MODULE_TYPE } from '@angular/core';
@@ -239,7 +239,7 @@ describe('SYS parameters', () => {
     });
   });
 
-  // 介面 8.56（REQ_F4118.18.1–2，ADR-027）：同一元件以 view=print 顯示列印設定分組與抬頭預覽。
+  // 介面 8.51（REQ_F4118.16.1–2，ADR-027）：同一元件以 view=print 顯示列印設定分組與抬頭預覽。
   describe('print settings view', () => {
     let fixture: ComponentFixture<ParameterSettings>;
     const el = (testId: string): HTMLElement | null => fixture.nativeElement.querySelector(`[data-testid="${testId}"]`);

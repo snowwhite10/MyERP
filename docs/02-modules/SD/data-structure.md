@@ -6,7 +6,7 @@ WU-BI-002a4p2c read design (2026-12-03T07:22:45+08:00): no schema change. `sal_r
 
 | Requirement ID | Version | Table Name | Description | Author | Related REQ_F |
 |---|---|---|---|---|---|
-| REQ_DS43.232 | 1.0 | sal_report_movement_row | This table stores one company-bound, ordered sales report movement source row with grouping values, the complete saved row and an integrity digest. | Developer | REQ_F4117.2.2, REQ_F4117.2.3, REQ_F4117.2.4 |
+| REQ_DS43.147 | 1.0 | sal_report_movement_row | This table stores one company-bound, ordered sales report movement source row with grouping values, the complete saved row and an integrity digest. | Developer | REQ_F4117.2.2, REQ_F4117.2.3, REQ_F4117.2.4 |
 
 The row belongs to `sal_report_manifest` through a same-company composite FK. `(company_id, manifest_id, ordinal)` and `(company_id, manifest_id, source_type, source_line_id)` are unique. Currency, item and customer indexes prepare SQL grouping. Positive identities, nonnegative saved quantities and amounts, four allowed source kinds, valid JSON and initial audit state are checked in SQL. `row_sha256` is reserved for per-row integrity verification in WU-BI-002a4p2b. This schema does not change existing JSON manifest reads or token semantics.
 
@@ -33,7 +33,7 @@ erDiagram
 
 | Requirement ID | Version | Table Name | Description | Author | Related REQ_F |
 |---|---|---|---|---|---|
-| REQ_DS43.227 | 1.0 | sal_report_manifest | This table stores one immutable, company-scoped, complete sales tracking or movement report source set with actor scope, filters, expiration, counts and an integrity digest. | Developer | REQ_F4117.2.1, REQ_F4117.2.2, REQ_F4117.2.3, REQ_F4117.2.4, REQ_F4117.2.5 |
+| REQ_DS43.142 | 1.0 | sal_report_manifest | This table stores one immutable, company-scoped, complete sales tracking or movement report source set with actor scope, filters, expiration, counts and an integrity digest. | Developer | REQ_F4117.2.1, REQ_F4117.2.2, REQ_F4117.2.3, REQ_F4117.2.4, REQ_F4117.2.5 |
 
 `sal_report_manifest` stores an identity, company and audit fields, actor-scope digest, report kind, inclusive dates, optional customer/item IDs, open-only flag, page size, expiry, complete row JSON, SHA-256 digest and full-set line/open/cancelled counts. The `(company_id, expires_at)` index supports company-scoped cleanup. Date, IDs, page, counts, kind and JSON have CHECK constraints. The migration is reversible. WU-BI-002a5d1 prepares storage; WU-BI-002a5d2 connects tracking; WU-BI-002a5d3 saves all four movement kinds under `SalesDetail` and derives both summaries from those same saved rows.
 
@@ -60,14 +60,14 @@ WU-SD-003a2 (2026-11-05T01:36:37+08:00): the create-store source guard reuses th
 
 ## WU-SD-002a quotation schema checkpoint (2026-10-29T00:51:18+08:00)
 
-Migration `20261028164921_Sales_QuotationDraft` creates the two SD quotation tables and has been applied to `myerp`. A real SQL integration test verifies both tables, permanent-number and ordered-line unique indexes, the same-company parent FK, and date, deletion and positive-quantity checks. This checkpoint contains schema only; quotation commands, SYS approval and authorised HTTP remain open.
+Migration `20261028164921_Sales_QuotationDraft` creates the two SD quotation tables and has been applied to `myerp`. A real SQL integration test verifies both tables, permanent-number and ordered-line unique indexes, the same-company parent FK, and date, deletion and positive-quantity checks. This checkpoint contains schema only; quotation commands, SYS approval and authorized HTTP remain open.
 
 | Requirement ID | Version | Table Name | Description | Author | Related REQ_F |
 |---|---|---|---|---|---|
-| REQ_DS43.174 | 1.0 | sal_quotation | This table stores sales quotation headers, approval state and saved commercial totals. | Developer | REQ_F4112.1.1, REQ_F4112.1.2, REQ_F4112.1.3 |
-| REQ_DS43.175 | 1.0 | sal_quotation_line | This table stores ordered quotation item, tax and rounded amount snapshots. | Developer | REQ_F4112.1.2, REQ_F4112.1.3 |
+| REQ_DS43.90 | 1.0 | sal_quotation | This table stores sales quotation headers, approval state and saved commercial totals. | Developer | REQ_F4112.1.1, REQ_F4112.1.2, REQ_F4112.1.3 |
+| REQ_DS43.91 | 1.0 | sal_quotation_line | This table stores ordered quotation item, tax and rounded amount snapshots. | Developer | REQ_F4112.1.2, REQ_F4112.1.3 |
 
-The header has permanent unique `(company_id, document_no)`, business and expiry dates, positive exchange rate, status, approval timestamps, audit/version and Draft-only soft deletion. Lines have same-company parent FK, unique `(company_id, quotation_id, line_no)`, positive `decimal(19,6)` quantity, bounded price/discount/tax rate and six rounded `decimal(19,4)` amounts. Company/customer, company/status/date, company/expiry/status, company/branch/department/owner and line item/tax indexes support authorised lookup. MD and SYS identities remain scalar.
+The header has permanent unique `(company_id, document_no)`, business and expiry dates, positive exchange rate, status, approval timestamps, audit/version and Draft-only soft deletion. Lines have same-company parent FK, unique `(company_id, quotation_id, line_no)`, positive `decimal(19,6)` quantity, bounded price/discount/tax rate and six rounded `decimal(19,4)` amounts. Company/customer, company/status/date, company/expiry/status, company/branch/department/owner and line item/tax indexes support authorized lookup. MD and SYS identities remain scalar.
 
 ```mermaid
 erDiagram
@@ -80,8 +80,8 @@ Migration `20261027024542_Sales_OrderDraft` was applied to `myerp`. Real SQL tes
 
 | Requirement ID | Version | Table Name | Description | Author | Related REQ_F |
 |---|---|---|---|---|---|
-| REQ_DS43.172 | 1.1 | sal_order | This table stores sales order headers, saved commercial totals and the immutable first approval timestamp. | Developer | REQ_F4112.2.1, REQ_F4112.2.2, REQ_F4112.2.3, REQ_F4112.2.4, REQ_F4112.2.5, REQ_F4112.2.6, REQ_F4117.6.2 |
-| REQ_DS43.173 | 1.0 | sal_order_line | This table stores order quantities, source quotation lines and rounded commercial amounts. | Developer | REQ_F4112.2.2, REQ_F4112.2.3 |
+| REQ_DS43.88 | 1.1 | sal_order | This table stores sales order headers, saved commercial totals and the immutable first approval timestamp. | Developer | REQ_F4112.2.1, REQ_F4112.2.2, REQ_F4112.2.3, REQ_F4112.2.4, REQ_F4112.2.5, REQ_F4112.2.6, REQ_F4117.6.2 |
+| REQ_DS43.89 | 1.0 | sal_order_line | This table stores order quantities, source quotation lines and rounded commercial amounts. | Developer | REQ_F4112.2.2, REQ_F4112.2.3 |
 
 WU-SD-003a data-scope migration adds `branch_id`, `department_id` and `owner_user_id` to `sal_order`, plus a company/branch/department/owner index. The owner of an existing order is backfilled from `created_by`; new manual orders save the SYS CREATE action's owner and organization IDs. These are scalar authorization attributes, not cross-module foreign keys.
 
@@ -98,9 +98,9 @@ Migration `20261026220435_Sales_DeliveryDraft` creates the header and line table
 
 | Requirement ID | Version | Table Name | Description | Author | Related REQ_F |
 |---|---|---|---|---|---|
-| REQ_DS43.170 | 1.0 | sal_delivery | This table stores sales delivery headers and their lifecycle state. | Developer | REQ_F4112.3.1, REQ_F4112.3.2, REQ_F4112.3.3, REQ_F4112.3.4, REQ_F4112.3.5, REQ_F4112.3.6 |
-| REQ_DS43.171 | 1.1 | sal_delivery_line | This table stores saved delivery quantities, source order line identities and, once Posted, the INV outbound movement ID of each line. | Developer | REQ_F4112.3.2, REQ_F4112.3.3, REQ_F4112.3.4 |
-| REQ_DS43.203 | 1.0 | sal_delivery_line_tracking | This table stores ordered lot or serial selections and base-unit quantities for delivery lines. | Developer | REQ_F4112.3.1, REQ_F4112.3.2, REQ_F4112.3.3, REQ_F4112.3.4 |
+| REQ_DS43.86 | 1.0 | sal_delivery | This table stores sales delivery headers and their lifecycle state. | Developer | REQ_F4112.3.1, REQ_F4112.3.2, REQ_F4112.3.3, REQ_F4112.3.4, REQ_F4112.3.5, REQ_F4112.3.6 |
+| REQ_DS43.87 | 1.1 | sal_delivery_line | This table stores saved delivery quantities, source order line identities and, once Posted, the INV outbound movement ID of each line. | Developer | REQ_F4112.3.2, REQ_F4112.3.3, REQ_F4112.3.4 |
+| REQ_DS43.118 | 1.0 | sal_delivery_line_tracking | This table stores ordered lot or serial selections and base-unit quantities for delivery lines. | Developer | REQ_F4112.3.1, REQ_F4112.3.2, REQ_F4112.3.3, REQ_F4112.3.4 |
 
 `sal_delivery` has a permanent unique `(company_id, document_no)`, positive source order ID, Draft/Pending/Rejected/Posted status, business date, soft deletion and audit/version fields. `sal_delivery_line` has a same-company `(company_id, delivery_id)` parent FK, unique `(company_id, delivery_id, line_no)`, positive source/item/warehouse IDs, positive quantity `decimal(19,6)` and audit/version fields. The migration creates lookup indexes for status/date, source order, source order line, item and warehouse/location. Source order, item, warehouse, SYS and INV identities remain scalar cross-module references.
 
@@ -118,7 +118,7 @@ Migration `20261121061620_Sales_PriceRule` creates `sal_price_rule` (ADR-157). R
 
 | Requirement ID | Version | Table Name | Description | Author | Related REQ_F |
 |---|---|---|---|---|---|
-| REQ_DS43.204 | 1.0 | sal_price_rule | This table stores dated selling prices and ordinary discount ceilings per item, currency and optional customer. | Developer | REQ_F4112.4.1 |
+| REQ_DS43.119 | 1.0 | sal_price_rule | This table stores dated selling prices and ordinary discount ceilings per item, currency and optional customer. | Developer | REQ_F4112.4.1 |
 
 `sal_price_rule` has `id bigint identity`, `company_id`, scalar MD `item_id` (positive) and nullable `customer_id` (positive when present; null is the company default key), `currency_code char(3)` (CHECK binary `[A-Z]{3}`), inclusive `valid_from`/`valid_to date` (CHECK `valid_to >= valid_from`), `unit_price decimal(19,6)` (CHECK `>= 0`), `discount_ceiling decimal(7,4)` (CHECK 0–100), `is_active`, `is_deleted`, `version` and audit stamps. Indexes: `(company_id,item_id,currency_code,customer_id,valid_from,id)` for dated selection and the overlap check (it also serves company/item lookups), `(company_id,customer_id)` and `(company_id,valid_from,id)` for the default list sort. No FK points to MD. Same-key writers take a transaction-owned `sp_getapplock` on `sal_price_rule:{company}:{item}:{currency}:{customer|default}` and re-check active inclusive overlaps inside the transaction, so a null customer has one explicit logical key.
 
@@ -141,7 +141,7 @@ WU-SD-004a1 introduces no table or migration. Its balance input is a transient p
 
 WU-SD-004a2a also introduces no table or migration. Its Draft input is transient; WU-SD-004a2b owns the durable delivery schema and SQL verification.
 
-Other proposed tables remain without `REQ_DS43` IDs until their migrations create and verify them. WU-SD-001's module foundation adds no entity, table or migration. Proposed SD-owned tables are `sal_invoice`, `sal_invoice_line`, `sal_return`, and `sal_return_line` (`sal_credit_override` was created in WU-SD-006b1 as REQ_DS43.205). The implementation work unit may split or revise these after tests prove the needed constraints.
+Other proposed tables remain without `REQ_DS43` IDs until their migrations create and verify them. WU-SD-001's module foundation adds no entity, table or migration. Proposed SD-owned tables are `sal_invoice`, `sal_invoice_line`, `sal_return`, and `sal_return_line` (`sal_credit_override` was created in WU-SD-006b1 as REQ_DS43.120). The implementation work unit may split or revise these after tests prove the needed constraints.
 
 Each table needs `id bigint identity`, `company_id`, UTC+8 audit stamps through `IClock`, actor IDs and optimistic `version`; commercial document headers need permanent unique `(company_id,document_no)`. Lines need `(company_id,header_id,line_no)` uniqueness, decimal(19,6) quantity/unit price, decimal(19,4) amounts and dates as SQL `date`. SD internal relations use same-company foreign keys and manually indexed FK columns. MD/SYS/FI/INV references store IDs only, without cross-module FK or EF navigation. Proposed lookup indexes begin with company and common status/date, order, customer, source and delivery references. Exact columns, constraints, indexes and REQ_DS43 IDs are fixed in each migration unit.
 
@@ -163,7 +163,7 @@ The arrows show SD-owned logical relations. No database relation is proposed bet
 
 ## WU-SD-002d quotation schema contract (implemented schema checkpoint above)
 
-WU-SD-002a allocated `REQ_DS43.174–175` after verifying `sal_quotation` and `sal_quotation_line` in SQL Server. This section preserves the original design contract; the actual schema is described above.
+WU-SD-002a allocated `REQ_DS43.90–91` after verifying `sal_quotation` and `sal_quotation_line` in SQL Server. This section preserves the original design contract; the actual schema is described above.
 
 `sal_quotation` needs company, permanent document number, customer ID and code/name snapshot, business and inclusive expiry dates, currency and base currency, saved exchange rate, Draft/Pending/Rejected/Approved/Voided status, submit/approve/void stamps, version, soft deletion and standard audit columns. `sal_quotation_line` needs company, parent ID, ordered line number, MD item ID and code/name snapshot, base-unit quantity, unit price, discount percentage, output-tax ID/rate, rounded original/base currency net/tax/gross amounts and standard audit columns. Exact SQL types follow section 6: ID bigint, dates date, money decimal(19,4), quantity and unit price decimal(19,6), exchange rate decimal(19,8); discount/tax rates need explicit precision and CHECK bounds in the migration. Conversion IDs belong to the later order tables; the quotation itself is not rewritten as the source of truth for conversion.
 
@@ -171,15 +171,15 @@ Required constraints: unique `(company_id,document_no)` and `(company_id,quotati
 
 ## WU-SD-003d order schema contract (migration checkpoint above)
 
-WU-SD-003a allocated `REQ_DS43.172–173` after verifying `sal_order` and `sal_order_line` in SQL Server. Header: company, permanent document number, customer ID/code/name snapshot, business date, currency/base currency, saved rate, Draft/Pending/Rejected/Approved/Cancelled status, nullable quotation source, original/base net/tax/gross totals, audit/approval stamps, version and soft deletion. Line: company, order parent, line number, item ID/code/name snapshot, nullable quotation line source, base-unit quantity decimal(19,6), unit price decimal(19,6), discount/tax rates with bounded CHECKs, original/base net/tax/gross decimal(19,4), and audit columns. Delivered quantity is derived from delivery documents, not a freely updated order column.
+WU-SD-003a allocated `REQ_DS43.88–89` after verifying `sal_order` and `sal_order_line` in SQL Server. Header: company, permanent document number, customer ID/code/name snapshot, business date, currency/base currency, saved rate, Draft/Pending/Rejected/Approved/Cancelled status, nullable quotation source, original/base net/tax/gross totals, audit/approval stamps, version and soft deletion. Line: company, order parent, line number, item ID/code/name snapshot, nullable quotation line source, base-unit quantity decimal(19,6), unit price decimal(19,6), discount/tax rates with bounded CHECKs, original/base net/tax/gross decimal(19,4), and audit columns. Delivered quantity is derived from delivery documents, not a freely updated order column.
 
-WU-BI-003a1 revises REQ_DS43.172 to 1.1: nullable `first_approved_at datetime2(6)` is written in the same transaction as the first Approved transition, then immutable by `tr_sal_order_first_approval_immutable`. Migration `Sales_FirstApprovedAt` backfills existing non-null `approved_at` once. `approved_at` continues to describe the latest approval; later rounds cannot change `first_approved_at`. Rows without reliable historical approval evidence stay null and are unavailable to the KPI source until resolved; no date is inferred from `business_date`. Down removes the trigger and column.
+WU-BI-003a1 revises REQ_DS43.88 to 1.1: nullable `first_approved_at datetime2(6)` is written in the same transaction as the first Approved transition, then immutable by `tr_sal_order_first_approval_immutable`. Migration `Sales_FirstApprovedAt` backfills existing non-null `approved_at` once. `approved_at` continues to describe the latest approval; later rounds cannot change `first_approved_at`. Rows without reliable historical approval evidence stay null and are unavailable to the KPI source until resolved; no date is inferred from `business_date`. Down removes the trigger and column.
 
 Require unique `(company_id,document_no)` and `(company_id,order_id,line_no)` across soft deletion; unique non-null `(company_id,source_quotation_id)` on headers and `(company_id,source_quotation_line_id)` on lines including soft-deleted rows. Check source line's quote matches header source in the conversion transaction and test constraint behavior under concurrency. Add same-company order header/line FK, explicit FK indexes, plus company/status/business-date/ID, customer/date and source lookup indexes. Cross-module MD/SYS/FI IDs have no FK/navigation. Migration rollback, constraints, indexes and actual SQL types are WU-SD-003a acceptance gates.
 
 ## WU-SD-004d outbound schema contract (no migration yet)
 
-WU-SD-004a2b has allocated REQ_DS43.170–171 to `sal_delivery` and `sal_delivery_line`. The current migration has company, permanent number, order ID, business date, Draft/Pending/Rejected/Posted status, version, soft deletion and SYS instance ID on the header. The line has company, delivery/order line IDs, line number, item ID, warehouse/location IDs and positive base-unit quantity `decimal(19,6)`. Saved INV movement references and lot/serial tracking remain to be designed and migrated before posting; allocate another ID if a normalized SD-owned tracking table is needed. No cross-module FK points to SYS, MD or INV.
+WU-SD-004a2b has allocated REQ_DS43.86–87 to `sal_delivery` and `sal_delivery_line`. The current migration has company, permanent number, order ID, business date, Draft/Pending/Rejected/Posted status, version, soft deletion and SYS instance ID on the header. The line has company, delivery/order line IDs, line number, item ID, warehouse/location IDs and positive base-unit quantity `decimal(19,6)`. Saved INV movement references and lot/serial tracking remain to be designed and migrated before posting; allocate another ID if a normalized SD-owned tracking table is needed. No cross-module FK points to SYS, MD or INV.
 
 Require permanent unique `(company_id,document_no)` and `(company_id,delivery_id,line_no)` including soft-deleted rows, same-company SD parent relation, explicit FK indexes and company/order/status/date/ID lookup indexes. Order-line identity is a scalar until the order table is implemented. A reservation is derived from active Pending SD lines, not stored as an editable order quantity. Posted quantity is derived from Posted SD lines whose INV posting completed in the same transaction. A document-level posting reference must retain the returned INV movement IDs for audit; it is not a license to rewrite INV rows. Test six-place precision, duplicate line numbers, cross-company sources, deleted rows, concurrency, rollback and down migration in 004a/b. The current migration creates only the two Draft tables; later migrations must finish tracking and posting audit storage.
 
@@ -245,11 +245,11 @@ erDiagram
     SAL_INVOICE_LINE ||--o{ SAL_RETURN_INVOICE_ALLOCATION : credited_from
 ```
 
-WU-SD-004b2 (ADR-146, 2026-11-21): migration `20261120161001_Sales_DeliveryInventoryMovement` adds nullable `sal_delivery_line.inv_movement_id bigint` (REQ_DS43.171 v1.1; no new table, REQ_DS43.204 not allocated). `CHECK (inv_movement_id IS NULL OR inv_movement_id > 0)` and filtered unique index `ix_sal_delivery_line_company_id_inv_movement_id (company_id, inv_movement_id) WHERE inv_movement_id IS NOT NULL` keep one INV movement on at most one delivery line. It is a scalar reference with no FK to INV. The posting step fills it in the Posted transaction; Draft/Pending/Rejected lines keep null. Deliveries posted before this migration are not backfilled and stay linked through the INV ledger key (`SALES_OUTBOUND`, delivery ID, line number). Down migration drops the index, check and column.
+WU-SD-004b2 (ADR-146, 2026-11-21): migration `20261120161001_Sales_DeliveryInventoryMovement` adds nullable `sal_delivery_line.inv_movement_id bigint` (REQ_DS43.87 v1.1; no new table, REQ_DS43.119 not allocated). `CHECK (inv_movement_id IS NULL OR inv_movement_id > 0)` and filtered unique index `ix_sal_delivery_line_company_id_inv_movement_id (company_id, inv_movement_id) WHERE inv_movement_id IS NOT NULL` keep one INV movement on at most one delivery line. It is a scalar reference with no FK to INV. The posting step fills it in the Posted transaction; Draft/Pending/Rejected lines keep null. Deliveries posted before this migration are not backfilled and stay linked through the INV ledger key (`SALES_OUTBOUND`, delivery ID, line number). Down migration drops the index, check and column.
 
 ## WU-SD-005a11a quotation line pricing provenance (2026-11-21T15:15:49+08:00, ADR-160)
 
-Migration `20261121071354_Sales_QuotationLinePricing` (applied to `myerp`) revises REQ_DS43.175 `sal_quotation_line` to Version 1.1; no new table, so REQ_DS43.205 stays unallocated.
+Migration `20261121071354_Sales_QuotationLinePricing` (applied to `myerp`) revises REQ_DS43.91 `sal_quotation_line` to Version 1.1; no new table, so REQ_DS43.120 stays unallocated.
 
 | Column | Type | Rule |
 |---|---|---|
@@ -270,7 +270,7 @@ erDiagram
     SAL_QUOTATION ||--|{ SAL_QUOTATION_LINE : contains
 ```
 
-Migration `20261121072227_Sales_OrderLinePricing` (applied to `myerp`) adds the same eight columns, default `'Legacy'`, the same CHECK text (`ck_sal_order_line_pricing`), index `ix_sal_order_line_company_id_pricing_rule_id` and same-company FK `fk_sal_order_line_sal_price_rule` to `sal_order_line` (REQ_DS43.173 revised to Version 1.1). Converted lines copy the quotation line values; manual order lines stay `Legacy` until WU-SD-005a11b decides them.
+Migration `20261121072227_Sales_OrderLinePricing` (applied to `myerp`) adds the same eight columns, default `'Legacy'`, the same CHECK text (`ck_sal_order_line_pricing`), index `ix_sal_order_line_company_id_pricing_rule_id` and same-company FK `fk_sal_order_line_sal_price_rule` to `sal_order_line` (REQ_DS43.89 revised to Version 1.1). Converted lines copy the quotation line values; manual order lines stay `Legacy` until WU-SD-005a11b decides them.
 
 ## WU-SD-006b1 credit override evidence (2026-11-22, ADR-169)
 
@@ -278,7 +278,7 @@ Migration `20261121174302_Sales_CreditOverride` creates `sal_credit_override`.
 
 | Requirement ID | Version | Table Name | Description | Author | Related REQ_F |
 |---|---|---|---|---|---|
-| REQ_DS43.205 | 1.0 | sal_credit_override | This table stores the append-only evidence of each reasoned credit-limit override of a sales order, bound to the order version and SYS approval round. | Developer | REQ_F4112.6.1 |
+| REQ_DS43.120 | 1.0 | sal_credit_override | This table stores the append-only evidence of each reasoned credit-limit override of a sales order, bound to the order version and SYS approval round. | Developer | REQ_F4112.6.1 |
 
 | Column | Type | Rule |
 |---|---|---|
@@ -319,8 +319,8 @@ Migration `20261122221834_Sales_Invoice` creates `sal_invoice` and `sal_invoice_
 
 | Requirement ID | Version | Table Name | Description | Author | Related REQ_F |
 |---|---|---|---|---|---|
-| REQ_DS43.206 | 1.0 | sal_invoice | This table stores each permanent sales invoice issued from Posted deliveries of one order, with saved currency, rate, original/base totals and the FI/AR posting references. | Developer | REQ_F4112.5.1 |
-| REQ_DS43.207 | 1.0 | sal_invoice_line | This table stores the write-once invoiced portion of each Posted delivery line with its item, tax rate and allocated original/base amounts. | Developer | REQ_F4112.5.1 |
+| REQ_DS43.121 | 1.0 | sal_invoice | This table stores each permanent sales invoice issued from Posted deliveries of one order, with saved currency, rate, original/base totals and the FI/AR posting references. | Developer | REQ_F4112.5.1 |
+| REQ_DS43.122 | 1.0 | sal_invoice_line | This table stores the write-once invoiced portion of each Posted delivery line with its item, tax rate and allocated original/base amounts. | Developer | REQ_F4112.5.1 |
 
 `sal_invoice`
 
@@ -365,9 +365,9 @@ Migration `20261123072050_Sales_Return` creates `sal_return`, `sal_return_line` 
 
 | Requirement ID | Version | Table Name | Description | Author | Related REQ_F |
 |---|---|---|---|---|---|
-| REQ_DS43.208 | 1.0 | sal_return | This table stores each sales return of Posted delivery lines of one order and customer, with its permanent number, request key/fingerprint, state, SYS round, saved currency/rate, original/base totals and the FI credit-note reference. | Developer | REQ_F4112.7.1 |
-| REQ_DS43.209 | 1.0 | sal_return_line | This table stores the returned base-unit quantity of one Posted delivery line, its unbilled portion, original outbound and new inbound INV movement references, destination warehouse/location and the original/base money snapshot. | Developer | REQ_F4112.7.1 |
-| REQ_DS43.210 | 1.0 | sal_return_invoice_allocation | This table stores each billed portion of a return line credited against one Posted invoice line, with quantity and allocated original/base net/tax/gross. | Developer | REQ_F4112.7.1 |
+| REQ_DS43.123 | 1.0 | sal_return | This table stores each sales return of Posted delivery lines of one order and customer, with its permanent number, request key/fingerprint, state, SYS round, saved currency/rate, original/base totals and the FI credit-note reference. | Developer | REQ_F4112.7.1 |
+| REQ_DS43.124 | 1.0 | sal_return_line | This table stores the returned base-unit quantity of one Posted delivery line, its unbilled portion, original outbound and new inbound INV movement references, destination warehouse/location and the original/base money snapshot. | Developer | REQ_F4112.7.1 |
+| REQ_DS43.125 | 1.0 | sal_return_invoice_allocation | This table stores each billed portion of a return line credited against one Posted invoice line, with quantity and allocated original/base net/tax/gross. | Developer | REQ_F4112.7.1 |
 
 `sal_return`
 

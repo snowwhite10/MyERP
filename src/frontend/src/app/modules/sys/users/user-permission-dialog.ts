@@ -17,7 +17,7 @@ import { UserCompanyAssignment, userErrorKey, UserService, UserSummary } from '.
 export const ROLE_OPTION_LIMIT = 200;
 
 /**
- * 用戶權限對話框（介面 8.65，REQ_F4118.25.6、REQ_F4118.25.8）：
+ * 用戶權限對話框（介面 8.60，REQ_F4118.23.6、REQ_F4118.23.8）：
  * 選擇操作者可管理的公司，設定分店／部門、預設公司、啟用與角色（整組取代）。`user` 非 null 時開啟。
  */
 @Component({

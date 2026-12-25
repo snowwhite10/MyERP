@@ -13,7 +13,7 @@ the decision runs, which scope proves override authority, and how errors name th
 
 ## Decision
 
-- **Columns on `sal_quotation_line`** (REQ_DS43.175 v1.1, migration `Sales_QuotationLinePricing`):
+- **Columns on `sal_quotation_line`** (REQ_DS43.91 v1.1, migration `Sales_QuotationLinePricing`):
   `pricing_mode varchar(30) NOT NULL DEFAULT 'Legacy'` (`Legacy` / `Rule` / `Override`), `pricing_rule_id bigint`,
   `pricing_rule_version int`, `rule_unit_price decimal(19,6)`, `rule_discount_ceiling decimal(7,4)`,
   `override_reason nvarchar(200)`, `override_by bigint` (SYS user, no FK), `override_at datetime2(6)`.

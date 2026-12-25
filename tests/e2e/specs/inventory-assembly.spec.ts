@@ -33,9 +33,9 @@ test('INV-ASM-018 identifies required fields and focuses the first error without
   await expect(component.getByTestId('inv-assembly-quantity-error')).toContainText('數量須為正數');
   await expect(page.getByTestId('inv-assembly-finished-item')).toBeFocused();
   expect(writes).toBe(0);
-  await page.screenshot({ path: '../../tests/qa/INV/screenshots/5.10-validation-light-zh-Hant.png', fullPage: true });
+  await page.screenshot({ path: '../../tests/qa/INV/screenshots/5.9-validation-light-zh-Hant.png', fullPage: true });
   await chooseTheme(page, 'dark');
-  await page.screenshot({ path: '../../tests/qa/INV/screenshots/5.10-validation-dark-zh-Hant.png', fullPage: true });
+  await page.screenshot({ path: '../../tests/qa/INV/screenshots/5.9-validation-dark-zh-Hant.png', fullPage: true });
 });
 
 test('INV-ASM-018 preserves the saved revision when an edit has an invalid component', async ({ page }) => {
@@ -57,9 +57,9 @@ test('INV-ASM-018 preserves the saved revision when an edit has an invalid compo
   await expect(component.getByTestId('inv-assembly-quantity-error')).toContainText('數量須為正數');
   await expect(component.getByRole('textbox', { name: '數量' })).toBeFocused();
   expect(writes).toBe(0);
-  await page.screenshot({ path: '../../tests/qa/INV/screenshots/5.11-validation-light-zh-Hant.png', fullPage: true });
+  await page.screenshot({ path: '../../tests/qa/INV/screenshots/5.10-validation-light-zh-Hant.png', fullPage: true });
   await chooseTheme(page, 'dark');
-  await page.screenshot({ path: '../../tests/qa/INV/screenshots/5.11-validation-dark-zh-Hant.png', fullPage: true });
+  await page.screenshot({ path: '../../tests/qa/INV/screenshots/5.10-validation-dark-zh-Hant.png', fullPage: true });
 });
 
 test('INV-ASM-015 shows rejection reason and all approval attempts on the saved document', async ({ page }) => {
@@ -86,15 +86,15 @@ test('INV-ASM-015 shows rejection reason and all approval attempts on the saved 
   await expect(history).toContainText('已駁回');
   await expect(history).toContainText('已撤回');
   await expect(page.getByTestId('inv-assembly-row-7')).toContainText('已駁回');
-  await page.screenshot({ path: '../../tests/qa/INV/screenshots/5.9-approval-history-light-zh-Hant.png', fullPage: true });
+  await page.screenshot({ path: '../../tests/qa/INV/screenshots/5.8-approval-history-light-zh-Hant.png', fullPage: true });
   await chooseTheme(page, 'dark');
-  await page.screenshot({ path: '../../tests/qa/INV/screenshots/5.9-approval-history-dark-zh-Hant.png', fullPage: true });
+  await page.screenshot({ path: '../../tests/qa/INV/screenshots/5.8-approval-history-dark-zh-Hant.png', fullPage: true });
   await chooseLanguage(page, 'en');
   await expect(history).toContainText('Approval history');
-  await page.screenshot({ path: '../../tests/qa/INV/screenshots/5.9-approval-history-dark-en.png', fullPage: true });
+  await page.screenshot({ path: '../../tests/qa/INV/screenshots/5.8-approval-history-dark-en.png', fullPage: true });
   await chooseLanguage(page, 'zh-Hans');
   await expect(history).toContainText('审批历史');
-  await page.screenshot({ path: '../../tests/qa/INV/screenshots/5.9-approval-history-dark-zh-Hans.png', fullPage: true });
+  await page.screenshot({ path: '../../tests/qa/INV/screenshots/5.8-approval-history-dark-zh-Hans.png', fullPage: true });
 });
 
 test('INV-ASM-010 filters saved assemblies and exports formula-safe CSV', async ({ page }) => {

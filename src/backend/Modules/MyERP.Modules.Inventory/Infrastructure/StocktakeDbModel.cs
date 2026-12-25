@@ -4,7 +4,7 @@ using MyERP.Shared.Infrastructure.Persistence;
 
 namespace MyERP.Modules.Inventory.Infrastructure;
 
-/// <summary>REQ_DS43.151–153：盤點表頭、結存鍵明細與批序號明細。</summary>
+/// <summary>REQ_DS43.67–69：盤點表頭、結存鍵明細與批序號明細。</summary>
 public sealed class StocktakeDbModel : IModuleDbModel
 {
     public void Configure(ModelBuilder modelBuilder)

@@ -3,7 +3,7 @@ using MyERP.Shared.Domain;
 namespace MyERP.Modules.Finance.Domain;
 
 /// <summary>
-/// Permanent Posted source of an other (non-AP) payment (WU-FI-008a2, REQ_DS43.220, BR-FI-062/064).
+/// Permanent Posted source of an other (non-AP) payment (WU-FI-008a2, REQ_DS43.135, BR-FI-062/064).
 /// The row snapshots the saved Draft (category, bank/reference, date, amount) and the FI mapping used at posting
 /// (expense account ID and mapping version). It is never updated or deleted and keeps the withdrawal reference
 /// reserved even when the Draft row is later soft deleted. It creates no AP payable, allocation or unapplied amount.
@@ -29,7 +29,7 @@ public sealed class OtherPaymentSource : BusinessEntity
 
 /// <summary>
 /// FI-owned map from an MD expense category to the MD expense account debited by an other payment
-/// (WU-FI-008a2, REQ_DS43.221, BR-FI-060). One row per company/category; the row version is the mapping version.
+/// (WU-FI-008a2, REQ_DS43.136, BR-FI-060). One row per company/category; the row version is the mapping version.
 /// MD category and account are scalar IDs (no cross-module FK); the posting service validates the account
 /// through the MD public contract and rejects AP control, unapplied clearing and prepaid asset accounts.
 /// </summary>

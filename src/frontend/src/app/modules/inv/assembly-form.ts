@@ -17,7 +17,7 @@ import { TrackingInput } from './tracking-input';
 
 const blankLine = (): AssemblyLineDraft => ({ itemId: null, warehouseId: null, locationId: null, quantity: '' });
 
-/** 介面 5.10／5.11：恰一成品與多個耗料，保存整組草稿；成本由核准過帳時決定。 */
+/** 介面 5.9／5.10：恰一成品與多個耗料，保存整組草稿；成本由核准過帳時決定。 */
 @Component({
   selector: 'erp-assembly-form',
   imports: [NgTemplateOutlet, FormsModule, RouterLink, TranslatePipe, ApiErrorDisplay, NzButtonModule, NzInputModule, TrackingInput],

@@ -71,7 +71,7 @@ public sealed partial class FinancePostingServiceTests
     [Fact]
     public async Task PurchaseInvoiceMapTableIsOneRowPerCompanyWithCheckedCodes()
     {
-        // FI-PUR-MAP-001（REQ_DS43.194）：結構、唯一公司鍵、空白／超長科目、非正公司或版本。
+        // FI-PUR-MAP-001（REQ_DS43.110）：結構、唯一公司鍵、空白／超長科目、非正公司或版本。
         var token = TestContext.Current.CancellationToken;
         await using var db = database.CreateRawContext();
         Assert.Equal(1, await db.Database.SqlQueryRaw<int>(

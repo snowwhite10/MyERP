@@ -4,7 +4,7 @@ using MyERP.Shared.Infrastructure.Persistence;
 
 namespace MyERP.Modules.Finance.Infrastructure;
 
-/// <summary>採購付款與付款核銷科目映射（WU-FI-006a4a；REQ_DS43.241；ADR-251）。</summary>
+/// <summary>採購付款與付款核銷科目映射（WU-FI-006a4a；REQ_DS43.156；ADR-251）。</summary>
 public sealed class PurchasePaymentAccountMapDbModel : IModuleDbModel
 {
     public void Configure(ModelBuilder modelBuilder)

@@ -22,7 +22,7 @@ import { ListPage } from '../../shared/list-page/list-page';
 import { PAGE_SIZE_OPTIONS, nextTableState, sortOrderOf } from '../../shared/list-page/table-query';
 import { FACTOR_PATTERN, QUANTITY_PATTERN, Uom, UomConversion, UomService } from './uom.service';
 
-/** 計量單位維護頁：單位列表（介面 8.45–8.47）、單位換算及換算試算；權限 `MD.UOM.*`。 */
+/** 計量單位維護頁：單位列表（介面 8.41–8.43）、單位換算及換算試算；權限 `MD.UOM.*`。 */
 @Component({
   selector: 'erp-uom-page',
   imports: [ErpFormErrors, ReactiveFormsModule, TranslatePipe, NzAlertModule, NzButtonModule, NzInputModule,

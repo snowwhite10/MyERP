@@ -505,6 +505,7 @@ version         INT          NOT NULL DEFAULT 1 -- 樂觀鎖，設為 EF concurr
 > 8. 模組 QA 回合（第 20.4 節）只修 P1／P2 問題，P3 寫入 backlog 留待第二期；截圖只做亮色與暗色各一種語言（en-US），其餘語言在第二期補做。
 > 9. 第 18 節「不得刪除或削弱測試」照舊：現有測試不得刪除、跳過或放寬斷言。
 > 10. 選工作單元時，按 backlog「第一期衝刺」收窄表的次序。
+> 11. **2026-12-25 人手指示（v1.16）**：backlog「第一期衝刺」次序 27、28 的補測試項目不受規則 1 限制，可新增單元、整合與 E2E 測試（按第 14 節第 3 步測試先行）；這些項目只補測試，以及修正測試揭露的產品缺陷，不得開始新模組、第二期功能或 WU-FI-010b3。
 
 每個模組拆成多個工作單元，每個工作單元依序執行：
 
@@ -553,9 +554,9 @@ version         INT          NOT NULL DEFAULT 1 -- 樂觀鎖，設為 EF concurr
 - 對照關係只可記錄在 `docs/00-management/reference-notes.md`（不會公開）。
 - docgen 的檢查必須包含禁用名稱（不分大小寫），出現即為 **Error**。
 
-### 15.1 模組編號（固定，不得重排）
+### 15.1 模組編號（連續，不得跳號）
 
-需求 ID 會包含模組編號，所以編號一經分配永不改變；新模組只能在最後追加。前 9 個與 BlueWhale 對應：
+模組編號由 1 開始連續，**不得跳號**（第三方審查要求，ADR-297）。新模組在最後追加；如刪除或合併模組，必須用 `tools/scripts/renumber-requirements.mjs` 一次過重新編號（連同所有需求 ID、介面編號、截圖檔名與文件內的引用）。前 8 個與 BlueWhale 對應：
 
 | 編號 | 模組 | 對應 MyERP 代碼 |
 |---|---|---|
@@ -567,17 +568,19 @@ version         INT          NOT NULL DEFAULT 1 -- 樂觀鎖，設為 EF concurr
 | 6 | Accounting | FI |
 | 7 | Report | BI |
 | 8 | Settings（主檔、用戶權限、系統參數、IP 白名單、列印設定等） | MD + SYS |
-| 9 | General Interface（確認框、提示框、選擇視窗等共用元件，只出現在 4.4 / 4.5 / SDS 4.2） | 前端共用 |
-| 10 | Controlling | CO |
-| 11 | Quality | QM |
-| 12 | Maintenance | PM |
-| 13 | CRM | CRM |
-| 14 | Human Resources | HR |
-| 15 | Project | PS |
-| 16 | Supply Chain | SCM |
-| 17+ | 創意擴充產生的新模組，按建立次序追加 | — |
+| 9 | Controlling | CO |
+| 10 | Quality | QM |
+| 11 | Maintenance | PM |
+| 12 | CRM | CRM |
+| 13 | Human Resources | HR |
+| 14 | Project | PS |
+| 15 | Supply Chain | SCM |
+| 16+ | 創意擴充產生的新模組，按建立次序追加 | — |
 
-每個模組內的子功能（例如 Sales 下的 1 Sales Quotation、2 Sales Order、3 Sales Outbound……）同樣按建立次序編號，固定不變。
+- 確認框、提示框、選擇視窗等共用元件不另設模組，歸入使用它們的模組（共用頁面範本歸 8 Settings）。
+- 每個模組必須同時有功能需求（SRS 4.1.1）與介面（SRS 4.4 / 4.5、SDS 4.2），四個章節列出相同的模組、相同次序；尚未實作的模組以「規劃中介面」定義介面與 REQ_IO 項目，並登記在 `docs/05-doc-sources/ui-shots/planned-interfaces.md`（SRS 4.5 用灰階線框圖，SDS 4.2 用標示 planned 的線框圖）。
+- 每個模組內的子功能（例如 Sales 下的 1 Sales Quotation、2 Sales Order、3 Sales Outbound……）由 1 開始連續編號，並在 `requirements.md` 的 `| Sub-function No. | Sub-function |` 表寫上真實名稱（不得用 `Function N` 之類的佔位名稱）。
+- 只供開發使用的功能（例如開發種子資料、示範編號規則）不分配 SRS 編號，以 `DEV-` 內部 ID 記錄在模組文件，不輸出到 SRS、SDS 與需求總表。
 
 ### 15.2 Requirement ID 規則
 
@@ -589,7 +592,8 @@ version         INT          NOT NULL DEFAULT 1 -- 樂觀鎖，設為 EF concurr
 | 介面欄位（SRS 4.4） | `REQ_IO_A{模組}.{介面}.{項目}` | `REQ_IO_A1.1.3` = User → Login Interface → Captcha | `A` 代表 4.4.1 User Portal |
 
 - BlueWhale 原文有部分 ID 漏了模組編號（例如 User 的 `REQ_F411.1.x`、Settings 的 `REQ_F411.19.x`），**不要照抄**；MyERP 一律使用完整格式，User 為 `REQ_F4111.{子功能}.{序號}`。
-- 已分配的 ID 永不重用。功能取消時，Version 遞增並在 Description 前加 `[Deprecated]`，不刪除。
+- 每一層編號（模組、子功能、REQ_F 序號、介面、REQ_IO 項目、REQ_DS43、REQ_NF）都必須由 1 開始連續，**不得跳號**；docgen 以 `NUMBERING_GAP` 報 Error。新 ID 一律接續最後一個編號。
+- 功能取消時，Version 遞增並在 Description 前加 `[Deprecated]`；如要真正刪除或搬移需求、介面或資料表，刪除後執行 `node tools/scripts/renumber-requirements.mjs`（先看 `.tools/renumber-plan.md`，確認後加 `--apply`），由工具同步改寫所有 ID、引用、截圖檔名與 `state.json` 以外的文件，不得人手逐個改。BlueWhale 對照表只可改 MyERP 欄。
 - 修改內容時 Version 遞增（1.0 → 1.1），並在 `docs/02-modules/<模組>/requirements.md` 的變更記錄說明原因。
 - Author 欄位一律填 `Developer`（與 BlueWhale 一致）。
 - 追溯關係：每個 `REQ_DS43` 與 `REQ_IO_A` 項目在來源 Markdown 中註明對應的 `REQ_F` ID，並與測試案例對應；追溯關係只放在 xlsx 的追溯矩陣分頁，不放進 Word 表格（保持與 BlueWhale 表格格式一致）。
@@ -650,7 +654,7 @@ Item 標明元件類型：`(Input)`、`(Dropdown)`、`(Date Picker)`、`(Button)
 | 1 Introduction | 1.1 Purpose、1.2 Scope、1.3 Definitions, acronyms, and abbreviations、1.4 Intended Audience and Reading Suggestions、1.5 References（含 IEEE Std 830-1998）、1.6 Roles and Responsibilities、1.7 Overview | `05-doc-sources/srs/ch1-*.md` |
 | 2 Overall Description | 2.1 Product Perspective、2.2 Product Features（每模組一小節）、2.3 User Classes and Characteristics、2.4 Operating Environment（2.4.1 OS、2.4.2 Minimum Hardware、2.4.3 Tools）、2.5 Design and Implementation Constraints、2.6 Assumptions and Dependencies | `05-doc-sources/srs/ch2-*.md` |
 | 3 System Analysis | 3.1 Interview（模擬持份者訪談，6–10 題問答，受訪者姓名、職位、地點用佔位符）、3.2 Feasibility Analysis（3.2.1 Economic and Financial、3.2.2 Operational、3.2.3 Technical） | `05-doc-sources/srs/ch3-*.md` |
-| 4.1 Functional Requirements | 4.1.1 General Functions data：4.1.1.{模組}.{子功能}，每項需求一張表 | `02-modules/*/requirements.md` |
+| 4.1 Functional Requirements | 4.1.1 General Functions：4.1.1.{模組}.{子功能}，每項需求一張表 | `02-modules/*/requirements.md` |
 | 4.2 Non-Functional Requirements | 4.2.1 Performance、4.2.2 Security、4.2.3 Quality、4.2.4 Availability、4.2.5 Testability。沿用 BlueWhale 的敘述式寫法，但每節必須包含可量化指標（例如「列表 API 在 10 萬筆資料下 P95 回應 < 500ms」） | `05-doc-sources/srs/ch4-2-*.md` |
 | 4.3 Data Structure | 一段引言 + 每張表一張需求表 | `02-modules/*/data-structure.md` |
 | 4.4 User Interface Requirements | 4.4.1 User Portal → 4.4.1.{模組} → 4.4.1.{模組}.{介面} → 每個欄位一張表 | `02-modules/*/ui-spec.md` |
@@ -669,7 +673,7 @@ Item 標明元件類型：`(Input)`、`(Dropdown)`、`(Date Picker)`、`(Button)
 | 4.1 Database Design | ER 圖按模組分拆為多張（Figure 4.1.1 Entity Relationship Diagram (Part 1)…），之後每張表的欄位表 | Mermaid ER 圖 + `INFORMATION_SCHEMA` |
 | 4.2 User Interface Design | 4.2.1 User Portal → 4.2.1.{模組} → 4.2.1.{模組}.{介面}，與 SRS 4.4 / 4.5 介面清單一致，放**實際系統**截圖；重要頁面另附 Dark mode 截圖 | Playwright 對實際系統截圖 |
 
-SDS 的內容必須反映 MyERP 的實際技術棧（Angular、ASP.NET Core Web API、EF Core、SQL Server 2022、Redis、Serilog / Application Insights 等），不得照抄 BlueWhale 的技術描述（BlueWhale 使用 .NET Framework 4.5、Web Forms、ADO.NET、Azure SQL）。兩者同樣使用 SQL Server，SQL Server 相關的寫法可以參考。
+SDS 的內容必須反映 MyERP 的實際技術棧（Angular、ASP.NET Core Web API、EF Core、SQL Server 2022、Redis、Serilog 等；系統只部署於公司內網，不描述雲端服務），不得照抄 BlueWhale 的技術描述（BlueWhale 使用 .NET Framework 4.5、Web Forms、ADO.NET、Azure SQL）。兩者同樣使用 SQL Server，SQL Server 相關的寫法可以參考。
 
 ### 15.7 Excel 需求總表
 
@@ -691,6 +695,25 @@ SDS 的內容必須反映 MyERP 的實際技術棧（Angular、ASP.NET Core Web 
   - BlueWhale 功能基線對照表沒有未處理項目；
   - 章節結構與 BlueWhale 一致（逐一比對標題）。
 - 全部模組完成後，做最終完整檢查，列出 SRS / SDS 需要補充的地方並補齊。
+
+### 15.9 第三方文件審查驗收標準（強制，ADR-297）
+
+每次重新產生 SRS / SDS 後，必須逐項確認以下各點；docgen 能自動檢查的項目以 Error 報告，`consistency-report.md` 有任何 Error 不得提交輸出文件：
+
+| # | 要求 | 檢查方式 |
+|---|---|---|
+| 1 | 行距、段落間距與字型全文一致，不在個別段落覆寫 | docgen 只用範本樣式；人手抽查 |
+| 2 | 功能描述必須與 ERP 實際功能一致；只供開發的功能（`DEV-`）不輸出；標題不得用 `Function N`、`Module N` 等佔位名稱 | `HEADING_PLACEHOLDER`、`MISSING_SUBFUNCTION` |
+| 3 | 架構與安全章節不得提及外部連結、雲端服務或公開網路存取；必須寫明系統只在公司內網、以內部 IP / 主機名稱存取，並受 IP 白名單限制 | `OUTPUT_EXTERNAL_ACCESS` |
+| 4 | 不得引用內部檔案與流程（MASTER_PROMPT、CLAUDE.md、`docs/` 路徑、`.md` 檔、ADR、工作單元、進度記錄、ai-runner、文件產生器等）；參考文獻只列正式出版物與標準 | `OUTPUT_INTERNAL_REFERENCE`、`Test-ForbiddenNames.ps1` |
+| 5 | 各層標題連續、不跳號，標題層級與編號深度一致，目錄可正常產生（使用 Heading 1–5 樣式） | `HEADING_SEQUENCE`、`HEADING_LEVEL` |
+| 6 | 需求 ID 與介面編號連續、不跳號 | `NUMBERING_GAP` |
+| 7 | 圖號跟隨所在章節：章節 4.1.1 下第 n 張圖為 `Figure 4.1.1.n`；圖說只寫 `Figure` 加名稱，由 docgen 自動編號，不得人手寫號碼 | `OUTPUT_FIGURE_NUMBER` |
+| 8 | 截圖乾淨：無游標、焦點框、測試資料殘留、錯誤提示（除非該圖就是說明錯誤狀態）、未翻譯文字 | `myerp-ux-review` skill；人手抽查 |
+| 9 | SRS 4.5 原型與 SDS 4.2 設計圖風格統一：SRS 4.5 一律用灰階線框圖；SDS 4.2 用實際系統截圖，未實作介面用標示 planned 的線框圖 | `OUTPUT_UI_IMAGE_MISSING`、`OUTPUT_PENDING_SCREENSHOT` |
+| 10 | SRS 4.1.1、4.4.1、4.5.1 與 SDS 4.2.1 的模組數目、名稱與次序相同；SRS 4.4、4.5 與 SDS 4.2 的介面清單與次序相同 | `MODULE_SECTION_MISMATCH`、`INTERFACE_ORDER` |
+| 11 | 無拼寫與文法錯誤；全文使用美式英文（authorized、behavior、color、organization…） | `OUTPUT_SPELLING_VARIANT`；以 Word 拼字檢查抽查 |
+| 12 | 封面依合約要求（目前不加「Internal Use」字樣，如客戶另有要求再改） | 人手確認 |
 
 ---
 

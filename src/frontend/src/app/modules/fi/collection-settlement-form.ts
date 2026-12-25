@@ -29,7 +29,7 @@ const RECEIPT_CODES = ['FI.COLLECTION_WRITEOFF.RECEIPT_NOT_POSTED', 'FI.COLLECTI
 const STALE_CODES = ['COMMON.CONCURRENCY.CONFLICT', 'FI.COLLECTION.SETTLEMENT_INVALID_STATUS', 'FI.COLLECTION.SETTLEMENT_NOT_FOUND'];
 
 /**
- * Collection settlement create / edit (interface 6.30, WU-FI-005c2b2, REQ_F4116.5.11). The user chooses a posted collection
+ * Collection settlement create / edit (interface 6.25, WU-FI-005c2b2, REQ_F4116.5.11). The user chooses a posted collection
  * (its customer decides which receivables may be chosen), then adds that customer's open receivables posted on or before the
  * settlement date and types an exact amount per line. The total is the sum of the lines and may not exceed the collection's
  * unapplied cash. Saving keeps a Draft without reserving anything (BR-FI-157); only Draft / Rejected settlements are editable.

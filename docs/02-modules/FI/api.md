@@ -24,9 +24,9 @@ WU-FI-004a3g (2026-11-05T16:52:27+08:00) adds `SnapshotConflict` to the internal
 
 WU-FI-001a checkpoint: `MyERP.Modules.Finance.Contracts` now defines `ICustomerCreditService` with explicit `DbTransaction` arguments for lock acquisition and snapshot reads. `CreditSnapshot` distinguishes available zero from unavailable reasons and validates nonnegative `decimal(19,4)` values, identity and base-currency code. No implementation is registered, and no SQL table or HTTP route exists yet. Callers must not interpret this type alone as a working FI provider.
 
-WU-FI-001b1 (2026-11-04): FI Application `CreditLimitCommandService` implements the write side behind the routes below, without HTTP yet: `CreateAsync(input)`, `UpdateAsync(id, version, input)` and `DeactivateAsync(id, version)`, with `CreditLimitInput(customerId, effectiveFrom, effectiveTo, amount)` and `CreditLimitDetail` (id, customer, server base currency, dates, amount, status, version, audit stamps). Errors: 400 `COMMON.REQUEST.VALIDATION_FAILED` per field (`customerId`, `effectiveFrom`, `effectiveTo`, `amount`; customer cannot change on edit), 403 `COMMON.PERMISSION.DENIED`, 404 `FI.CREDIT.LIMIT_NOT_FOUND` (also other company), 409 `COMMON.CONCURRENCY.CONFLICT` stale version, 409 `FI.CREDIT.LIMIT_OVERLAP`, 409 `FI.CREDIT.LOCK_TIMEOUT`, 422 `FI.CREDIT.LIMIT_NOT_ACTIVE`, `FI.CREDIT.BASE_CURRENCY_MISSING`, `FI.CREDIT.CURRENCY_MISMATCH` and MD customer errors (ADR-074). WU-FI-001b2 adds the controller, permission catalogue, list/detail query and Swagger.
+WU-FI-001b1 (2026-11-04): FI Application `CreditLimitCommandService` implements the write side behind the routes below, without HTTP yet: `CreateAsync(input)`, `UpdateAsync(id, version, input)` and `DeactivateAsync(id, version)`, with `CreditLimitInput(customerId, effectiveFrom, effectiveTo, amount)` and `CreditLimitDetail` (id, customer, server base currency, dates, amount, status, version, audit stamps). Errors: 400 `COMMON.REQUEST.VALIDATION_FAILED` per field (`customerId`, `effectiveFrom`, `effectiveTo`, `amount`; customer cannot change on edit), 403 `COMMON.PERMISSION.DENIED`, 404 `FI.CREDIT.LIMIT_NOT_FOUND` (also other company), 409 `COMMON.CONCURRENCY.CONFLICT` stale version, 409 `FI.CREDIT.LIMIT_OVERLAP`, 409 `FI.CREDIT.LOCK_TIMEOUT`, 422 `FI.CREDIT.LIMIT_NOT_ACTIVE`, `FI.CREDIT.BASE_CURRENCY_MISSING`, `FI.CREDIT.CURRENCY_MISMATCH` and MD customer errors (ADR-074). WU-FI-001b2 adds the controller, permission catalog, list/detail query and Swagger.
 
-WU-FI-001b2 (2026-11-04): **implemented** by `CreditLimitsController` (Swagger tag "FI - Credit limits"); `AR.CREDIT.*` is in the SYS permission catalogue through `FinancePermissions` (seed FINANCE all four, MANAGER/VIEWER VIEW only; ADR-075). Details:
+WU-FI-001b2 (2026-11-04): **implemented** by `CreditLimitsController` (Swagger tag "FI - Credit limits"); `AR.CREDIT.*` is in the SYS permission catalog through `FinancePermissions` (seed FINANCE all four, MANAGER/VIEWER VIEW only; ADR-075). Details:
 
 WU-FI-001d (2026-11-04, ADR-077): all five credit-limit responses now add nullable `customerCode` and `customerName`. FI obtains them from MD `ICustomerLabels`: one read-only batch per list page, one lookup for detail or command result before commit. Inactive and soft-deleted customers remain labelled; foreign-company or unknown IDs return null. A label lookup failure rolls back the command, so no post-commit 500 can mislead the user. No new route or permission is introduced.
 
@@ -57,7 +57,7 @@ No endpoint or C# interface is implemented by this design unit. `IFinancialSales
 | GET | `/api/v1/ar/sales-sources/{id}` | `AR.SALES_SOURCE.VIEW` | Immutable source, journal reference, original/open amounts and linked credit allocations; hidden IDs return 404. |
 | GET | `/api/v1/ar/sales-sources/by-key/{sourceType}/{sourceId}` | `AR.SALES_SOURCE.VIEW` | Permanent source-key lookup after timeout; absent key returns 404. |
 
-FI does not expose a public posting HTTP route: only SD's authorised ISSUE or final return decision calls the internal transaction contract. WU-FI-002c1 implements the read routes with Swagger and real SQL/HTTP tests. Read validation returns 400, inaccessible or absent ID 404, and missing permission 403. Posting errors remain on the internal transaction contract. A timeout can resolve a committed result by the stable key before retry.
+FI does not expose a public posting HTTP route: only SD's authorized ISSUE or final return decision calls the internal transaction contract. WU-FI-002c1 implements the read routes with Swagger and real SQL/HTTP tests. Read validation returns 400, inaccessible or absent ID 404, and missing permission 403. Posting errors remain on the internal transaction contract. A timeout can resolve a committed result by the stable key before retry.
 
 ## WU-FI-003d planned purchase source contract and read API
 
@@ -69,7 +69,7 @@ No endpoint or C# interface is implemented here. Proposed FI Contracts operation
 | GET | `/api/v1/ap/purchase-sources/{id}` | `AP.PURCHASE_SOURCE.VIEW` | Immutable source, saved amount components, rate, journal ID and payable original/open; absent or other-company 404 `FI.PURCHASE_SOURCE.NOT_FOUND`; source without payable 500 `FI.PURCHASE_SOURCE.INCONSISTENT_STATE`. |
 | GET | `/api/v1/ap/purchase-sources/by-key/{sourceType}/{sourceId}` | `AP.PURCHASE_SOURCE.VIEW` | Permanent key lookup (`PurchaseInvoice`, PUR invoice ID) after timeout; uncommitted key 404, invalid type or ID 400. |
 
-There is no public FI posting HTTP route. Only the authorised PUR POST action calls this internal contract. WU-FI-003c1 (ADR-239) implements the three read routes with Swagger and real SQL/HTTP tests (FI-PUR-READ-001～009); scope is company-wide for any granted SYS data scope because source and payable have no branch/owner dimension. A source read after timeout distinguishes committed, absent and still in-flight outcomes; only committed identical data can be displayed as Posted. Invalid format 400, absent/hidden 404, missing authority 403, version/fingerprint conflict 409, unavailable mapping or source 422, unexpected 500 with traceId.
+There is no public FI posting HTTP route. Only the authorized PUR POST action calls this internal contract. WU-FI-003c1 (ADR-239) implements the three read routes with Swagger and real SQL/HTTP tests (FI-PUR-READ-001～009); scope is company-wide for any granted SYS data scope because source and payable have no branch/owner dimension. A source read after timeout distinguishes committed, absent and still in-flight outcomes; only committed identical data can be displayed as Posted. Invalid format 400, absent/hidden 404, missing authority 403, version/fingerprint conflict 409, unavailable mapping or source 422, unexpected 500 with traceId.
 
 ## WU-FI-004d planned GL posting contract and read API
 
@@ -103,17 +103,17 @@ These routes and FI Contracts signatures are proposed, not implemented. `Approve
 | POST | `/api/v1/ar/sales-collections` | `AR.COLLECTION.CREATE` | Save Draft; no GL or AR exposure change. |
 | PUT | `/api/v1/ar/sales-collections/{id}` | `AR.COLLECTION.EDIT` | Versioned Draft/Rejected edit. |
 | POST | `/api/v1/ar/sales-collections/{id}/submit` | `AR.COLLECTION.SUBMIT` | Enter SYS workflow; final approval invokes FI contract. |
-| POST | `/api/v1/ar/sales-collections/{id}/reject` | `AR.COLLECTION.APPROVE` | Authorised SYS rejection with reason. |
+| POST | `/api/v1/ar/sales-collections/{id}/reject` | `AR.COLLECTION.APPROVE` | Authorized SYS rejection with reason. |
 | DELETE | `/api/v1/ar/sales-collections/{id}` | `AR.COLLECTION.DELETE` | Soft delete unposted Draft/Rejected only. |
 | GET | `/api/v1/ar/collection-settlements` | `AR.SETTLEMENT.VIEW` | Paged settlement list with receipt/invoice filters. |
 | GET | `/api/v1/ar/collection-settlements/{id}` | `AR.SETTLEMENT.VIEW` | Ordered allocations and saved receipt/AR balances. |
 | POST | `/api/v1/ar/collection-settlements` | `AR.SETTLEMENT.CREATE` | Save Draft one-receipt allocation. |
 | PUT | `/api/v1/ar/collection-settlements/{id}` | `AR.SETTLEMENT.EDIT` | Versioned Draft/Rejected edit. |
 | POST | `/api/v1/ar/collection-settlements/{id}/submit` | `AR.SETTLEMENT.SUBMIT` | SYS final approval atomically posts GL and reduces AR. |
-| POST | `/api/v1/ar/collection-settlements/{id}/reject` | `AR.SETTLEMENT.APPROVE` | Authorised SYS rejection with reason. |
+| POST | `/api/v1/ar/collection-settlements/{id}/reject` | `AR.SETTLEMENT.APPROVE` | Authorized SYS rejection with reason. |
 | DELETE | `/api/v1/ar/collection-settlements/{id}` | `AR.SETTLEMENT.DELETE` | Soft delete unposted Draft/Rejected only. |
 
-Final approval is a SYS workflow callback guarded by the corresponding APPROVE authority, never an arbitrary posting body. WU-FI-005b settles exact route and workflow shape, Swagger, error codes and authorised SQL/HTTP tests; 005c handles the UI. No API exists in this design unit.
+Final approval is a SYS workflow callback guarded by the corresponding APPROVE authority, never an arbitrary posting body. WU-FI-005b settles exact route and workflow shape, Swagger, error codes and authorized SQL/HTTP tests; 005c handles the UI. No API exists in this design unit.
 
 ## WU-FI-006d planned purchase payment and AP settlement API
 
@@ -175,7 +175,7 @@ WU-FI-008a3 adds the in-process `OtherPaymentDocumentService` (no HTTP route yet
 
 WU-FI-008a4 (ADR-211) adds the in-process `IOtherPaymentPostingService.PostInCurrentTransactionAsync(OtherPaymentPostingCommand(companyId, paymentId, sourceVersion, fingerprint))` (no HTTP route; 008b's SYS final approval calls it inside its transaction). The fingerprint is `OtherPaymentFingerprint.Create(document)` (`FI-OTHER-PAYMENT-v1:` + SHA-256). Result `OtherPaymentPostingResult(kind Posted|Unchanged|Rejected|Fault, changed, httpStatus, errorCode, invalidLine, receipt)`; receipt carries source row, journal, category, expense account ID, map version, bank, reference, base currency and amount. Codes `FI.OTHER_PAYMENT_POSTING.*`: 400 INVALID_INPUT; 404 SOURCE_NOT_FOUND; 409 SOURCE_MISMATCH, SOURCE_CONFLICT, BANK_REFERENCE_DUPLICATE, LOCK_TIMEOUT; 422 SOURCE_NOT_POSTABLE, INVALID_SOURCE, CATEGORY_INVALID, FUND_ACCOUNT_INVALID, MAPPING_MISSING, ACCOUNT_INVALID (+line); GL 422 `FI.GL_POSTING.PERIOD_*` passed through; 500 INCONSISTENT_STATE, WRITE_FAILED (transaction rolled back). MD contract `IChartOfAccounts.FindByIdAsync(id)` was added (current company, includes inactive; null for missing/deleted/foreign).
 
-WU-FI-008b1 (ADR-212) registers `AP.OTHER_PAYMENT.VIEW/CREATE/EDIT/DELETE/SUBMIT` in the FI permission catalogue (FINANCE all; MANAGER/VIEWER VIEW) and seeds the Development number rule `AP.OTHER_PAYMENT` (`OP`+yyyyMM+4, monthly). MD contract change: `IIncomeExpenseCategoryUsage.IsInUseAsync(long categoryId, string categoryCode)`; FI implements it for other payment documents, sources and category maps, and `IFundAccountUsage` also covers other payment documents and sources. Still no HTTP route (008b3).
+WU-FI-008b1 (ADR-212) registers `AP.OTHER_PAYMENT.VIEW/CREATE/EDIT/DELETE/SUBMIT` in the FI permission catalog (FINANCE all; MANAGER/VIEWER VIEW) and seeds the Development number rule `AP.OTHER_PAYMENT` (`OP`+yyyyMM+4, monthly). MD contract change: `IIncomeExpenseCategoryUsage.IsInUseAsync(long categoryId, string categoryCode)`; FI implements it for other payment documents, sources and category maps, and `IFundAccountUsage` also covers other payment documents and sources. Still no HTTP route (008b3).
 
 WU-FI-008b2 adds the in-process `OtherPaymentSubmissionService` (HTTP route in 008b3): `SubmitAsync(id, version)` (Draft or Rejected → Pending; MD category/fund account/base currency re-checked first; SYS `ApprovalSubmission("AP.OTHER_PAYMENT", id, documentNo, amount, remark≤200)`; a zero-step workflow approves and posts in the same transaction) and `WithdrawAsync(id, version)` (Pending → Draft, SYS round cancelled). Both need `AP.OTHER_PAYMENT.SUBMIT`. Result `OtherPaymentWorkflowResult(id, documentNo, status, version, approval, posting?)`. `OtherPaymentApprovalResultHandler` (`IApprovalResultHandler`, document type `AP.OTHER_PAYMENT`) runs inside SYS's approval transaction: Approved → save Approved, post with the saved version + `OtherPaymentFingerprint` → Posted; Rejected → Rejected (reason stays in SYS history). Errors: 403 `COMMON.PERMISSION.DENIED`; 404 `FI.OTHER_PAYMENT.NOT_FOUND`; 409 stale version, `FI.OTHER_PAYMENT.APPROVAL_RESULT_INVALID`, `FI.OTHER_PAYMENT.APPROVAL_STATE_CHANGED`; 422 `FI.OTHER_PAYMENT.INVALID_STATUS`, `BASE_CURRENCY_CHANGED`, the 008a3 MD codes; on final approval every posting rejection keeps its `FI.OTHER_PAYMENT_POSTING.*` code and status (404/409/422, other → 500) and rolls the whole SYS decision back.
 
@@ -228,7 +228,7 @@ No route or C# interface is implemented here. Proposed FI Contracts `ImportBankS
 | POST | `/api/v1/cm/reconciliations/{id}/reject` | `CM.RECON.APPROVE` | Record reason and versioned return to Draft. |
 | GET | `/api/v1/cm/reconciliations/{id}/export` | `CM.RECON.EXPORT` | Export approved frozen cutoff and row dispositions. |
 
-WU-FI-011b finalises Swagger, SYS workflow route shape and 400/401/403/404/409/422/500 examples with real SQL/HTTP tests. There is no adjustment POST in this slice; it requires a separately specified approved FI source.
+WU-FI-011b finalizes Swagger, SYS workflow route shape and 400/401/403/404/409/422/500 examples with real SQL/HTTP tests. There is no adjustment POST in this slice; it requires a separately specified approved FI source.
 ## WU-FI-012d planned fixed asset contracts
 
 No route or C# interface is implemented in this design unit. Proposed internal `CapitaliseAssetAsync`, `PostDepreciationAsync` and `DisposeAssetAsync` accept saved FI document IDs, expected versions and the caller's SQL transaction; they re-read saved data and call `IGlPostingService` with permanent typed sources. `FindCommittedAssetSourceAsync` resolves unknown outcomes by company, source type and source ID in a fresh transaction. The contract returns changed, card/source/journal IDs, saved base amounts and state; callers cannot supply GL lines or override the accounting date.
@@ -243,7 +243,7 @@ MD now exposes `IAssetClassLookup.FindByIdAsync` and already exposes `ICurrencyL
 | GET | `/api/v1/fa/assets/{id}` | `FA.ASSET.VIEW` | Card, calculated book value and immutable posting links. |
 | POST | `/api/v1/fa/assets` | `FA.ASSET.CREATE` | Save unposted acquisition Draft. |
 | PUT | `/api/v1/fa/assets/{id}` | `FA.ASSET.EDIT` | Versioned Draft/Rejected edit only. |
-| POST | `/api/v1/fa/assets/{id}/submit` | `FA.ASSET.SUBMIT` | Submit to SYS; a zero-step approval capitalises in the same transaction. |
+| POST | `/api/v1/fa/assets/{id}/submit` | `FA.ASSET.SUBMIT` | Submit to SYS; a zero-step approval capitalizes in the same transaction. |
 | POST | `/api/v1/fa/depreciation/preview` | `FA.DEPRECIATION.PREVIEW` | Read-only asset/period schedule and reasons. |
 | POST | `/api/v1/fa/depreciation/runs` | `FA.DEPRECIATION.POST` | Per-asset idempotent posting with exact result counts. |
 | GET | `/api/v1/fa/depreciation/runs/{id}` | `FA.DEPRECIATION.VIEW` | Committed results and per-asset reasons. |
@@ -268,7 +268,7 @@ No route or C# interface is implemented here. Internal RecordOutputTaxAsync and 
 | POST | `/api/v1/tax/returns/{id}/filing-evidence` | `TAX.RETURN.FILE` | Save external acknowledgement and evidence. |
 | GET | `/api/v1/tax/returns/{id}/export` | `TAX.RETURN.EXPORT` | Export exact frozen revision. |
 
-WU-FI-013b defines Swagger and 400/401/403/404/409/422/500 behaviour with real SQL/HTTP tests. Filing evidence does not call a government endpoint or create a payment journal; those need separate requirements.
+WU-FI-013b defines Swagger and 400/401/403/404/409/422/500 behavior with real SQL/HTTP tests. Filing evidence does not call a government endpoint or create a payment journal; those need separate requirements.
 
 ## WU-FI-014d planned exchange-difference contracts
 
@@ -277,16 +277,16 @@ No route or C# interface is implemented here. FI's planned internal `PostCollect
 | Method | Proposed route | Permission | Purpose |
 |---|---|---|---|
 | GET | `/api/v1/fx/exposures` | `FX.EXPOSURE.VIEW` | Scoped, paged open original/historical/valued base exposure and saved rates. |
-| GET | `/api/v1/fx/differences` | `FX.DIFFERENCE.VIEW` | Paged realised/unrealised source and Posted GL reconciliation. |
+| GET | `/api/v1/fx/differences` | `FX.DIFFERENCE.VIEW` | Paged realized/unrealized source and Posted GL reconciliation. |
 | POST | `/api/v1/fx/valuations/preview` | `FX.VALUATION.PREVIEW` | Read-only eligible, excluded and delta figures with per-source reasons. |
 | POST | `/api/v1/fx/valuations` | `FX.VALUATION.POST` | Versioned SYS approval request and atomic period valuation; exact result counts. |
 | GET | `/api/v1/fx/valuations/{id}` | `FX.DIFFERENCE.VIEW` | Saved revision, cutoff, rate, source manifest and GL status. |
-| GET | `/api/v1/fx/differences/export` | `FX.DIFFERENCE.EXPORT` | Export one frozen authorised cutoff without mutation. |
+| GET | `/api/v1/fx/differences/export` | `FX.DIFFERENCE.EXPORT` | Export one frozen authorized cutoff without mutation. |
 
 WU-FI-014b/c must specify Swagger request/response and 400/401/403/404/409/422/500 outcomes with real SQL/HTTP and browser tests. Existing AR/AP collection and payment routes retain their ownership; they expose FX result links only after their settlement source exists.
 ## WU-BI-001d proposed financial report source Contracts
 
-No public C# Contracts interface or HTTP route exists yet. FI Application now has AR/AP owner methods; BI will call through an authorised boundary added in WU-BI-001b. FI checks its own permissions and SYS scope on every call. A client cannot supply posting state, balance, rate, GL account or cutoff contents.
+No public C# Contracts interface or HTTP route exists yet. FI Application now has AR/AP owner methods; BI will call through an authorized boundary added in WU-BI-001b. FI checks its own permissions and SYS scope on every call. A client cannot supply posting state, balance, rate, GL account or cutoff contents.
 
 | Operation | Input | FI authority | Output |
 |---|---|---|---|
@@ -424,11 +424,11 @@ Errors: 401; 403 `COMMON.PERMISSION.DENIED`; 400 field errors (`customerId`, `so
 
 WU-FI-008c1 client reads the existing `/api/v1/ap/other-payments` list and this map GET separately, respecting each permission. It parses `amount` from JSON text to preserve `decimal(19,4)` digits. No backend route changes in this slice.
 
-WU-FI-008c2 browser uses the same authorised endpoints for one Draft create, versioned edit/delete, submit/withdraw and one category mapping PUT. The browser sends `amount` as an exact JSON decimal string; create/update HTTP DTOs accept decimal strings without binary64 conversion. A successful document write triggers a fresh detail GET and list GET. The mapping PUT uses the row's held version and the `changed` flag to choose success versus warning feedback. No migration or new route is introduced.
+WU-FI-008c2 browser uses the same authorized endpoints for one Draft create, versioned edit/delete, submit/withdraw and one category mapping PUT. The browser sends `amount` as an exact JSON decimal string; create/update HTTP DTOs accept decimal strings without binary64 conversion. A successful document write triggers a fresh detail GET and list GET. The mapping PUT uses the row's held version and the `changed` flag to choose success versus warning feedback. No migration or new route is introduced.
 
-WU-FI-009a2 checkpoint: `ar_statement_manifest` is internal FI storage. No statement endpoint is exposed until source verification, `AR.STATEMENT.VIEW` authorisation and cross-page fixed-set tests pass. BI presentation routes remain WU-FI-009b.
+WU-FI-009a2 checkpoint: `ar_statement_manifest` is internal FI storage. No statement endpoint is exposed until source verification, `AR.STATEMENT.VIEW` authorization and cross-page fixed-set tests pass. BI presentation routes remain WU-FI-009b.
 
-The internal `FiStatementManifestCodec` is available to the FI owner for verified movement JSON and SHA-256 round trips. It is not an API or a permission boundary; callers must reauthorise actor/company/customer and enforce expiry before `Read`.
+The internal `FiStatementManifestCodec` is available to the FI owner for verified movement JSON and SHA-256 round trips. It is not an API or a permission boundary; callers must reauthorize actor/company/customer and enforce expiry before `Read`.
 
 `FiCustomerStatementSourceReader` is an internal SQL Snapshot-only FI source verifier. It is not registered as a route or public contract. The FI owner must supply current company, base currency and customer authority, then save its verified rows in the same Snapshot transaction before exposing a paged result.
 
@@ -452,7 +452,7 @@ WU-FI-009a2 Posted HTTP acceptance (2026-12-04T17:03:51+08:00): FI-STMT-008 exer
 | GET | `/api/v1/fa/asset-account-maps/{assetClassId}` | `FA.ACCOUNT_MAP.VIEW` | Current-company MD class mapping; an unconfigured class returns version 0 and null account IDs. Missing, deleted or foreign class returns 404. |
 | PUT | `/api/v1/fa/asset-account-maps/{assetClassId}` | `FA.ACCOUNT_MAP.EDIT` | `{version,assetAccountId,clearingAccountId}` creates at version 0 or updates the saved version. MD Asset debit and Liability clearing credit must be active and postable; stale version 409, invalid class/account 422, malformed input 400. No GL write. |
 
-Field validation returns 400 with individual field names; duplicate code and stale version return 409; noneditable state or changed asset code returns 422. Anonymous, missing permission and other-company IDs return 401/403/404 respectively. MD class and base currency are read only via their public contracts. The submit route capitalises only a zero-step SYS approval; a configured final approval is handled in the SYS decision transaction. Pending flow, rejection, withdrawal and fault paths still need end-to-end verification before this work unit is complete.
+Field validation returns 400 with individual field names; duplicate code and stale version return 409; noneditable state or changed asset code returns 422. Anonymous, missing permission and other-company IDs return 401/403/404 respectively. MD class and base currency are read only via their public contracts. The submit route capitalizes only a zero-step SYS approval; a configured final approval is handled in the SYS decision transaction. Pending flow, rejection, withdrawal and fault paths still need end-to-end verification before this work unit is complete.
 
 ## WU-FI-007b2b other collection income account map API
 

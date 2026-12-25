@@ -5,7 +5,7 @@ using MyERP.Shared.Infrastructure.Persistence;
 
 namespace MyERP.Modules.Finance.Infrastructure;
 
-/// <summary>FI 銷售應收來源與信用分配（WU-FI-002a1；REQ_DS43.189–190）。</summary>
+/// <summary>FI 銷售應收來源與信用分配（WU-FI-002a1；REQ_DS43.105–106）。</summary>
 public sealed class SalesSourceDbModel : IModuleDbModel
 {
     private const string Reconciled =

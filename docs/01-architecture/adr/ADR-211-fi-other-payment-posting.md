@@ -8,9 +8,9 @@ Status: Accepted
 
 BR-FI-060/061/062 require FI to post a saved other payment (non-AP expense) inside the SYS final-approval transaction:
 re-read the saved Draft/Pending document, check MD category and fund account, use FI's versioned category→expense
-account map (`gl_other_payment_account_map`, REQ_DS43.221), lock company/bank/reference, payment source and GL keys in
+account map (`gl_other_payment_account_map`, REQ_DS43.136), lock company/bank/reference, payment source and GL keys in
 a fixed order, debit expense and credit bank, and write the permanent source `ap_other_payment_source`
-(REQ_DS43.220). Three gaps existed:
+(REQ_DS43.135). Three gaps existed:
 
 1. The map stores an MD account **ID**, but `IChartOfAccounts` only looked accounts up by code.
 2. The GL mapping-version contract `IGlPostingMappingVersionSource.ReadCurrentVersionAsync(companyId)` is per

@@ -87,7 +87,7 @@ for (const language of ['zh-Hans', 'en'] as const) {
     await page.goto('/md/customer-categories');
     await chooseLanguage(page, language);
     await expect(page.getByTestId('md-category-row-RETAIL')).toBeVisible();
-    await captureCategory(page, `${out}/8.30-normal-light-${language}.png`);
+    await captureCategory(page, `${out}/8.26-normal-light-${language}.png`);
   });
 }
 

@@ -150,14 +150,14 @@ public sealed class DocumentGenerationTests
         var set = new RequirementSourceLoader(RepositoryLayout.Discover(Directory.GetCurrentDirectory())).Load();
 
         set.Functional.Select(r => r.Id).Should().Contain([
-            "REQ_F4115.26.1", "REQ_F4115.26.2", "REQ_F4115.26.3"]);
-        set.DataStructures.Should().ContainSingle(r => r.Id == "REQ_DS43.157" &&
+            "REQ_F4115.14.1", "REQ_F4115.14.2", "REQ_F4115.14.3"]);
+        set.DataStructures.Should().ContainSingle(r => r.Id == "REQ_DS43.73" &&
             r.TableName == "inv_safety_stock_threshold");
-        set.Interfaces.Should().ContainSingle(i => i.Module == 5 && i.Number == 26 &&
+        set.Interfaces.Should().ContainSingle(i => i.Module == 5 && i.Number == 24 &&
             i.Name == "Safety Stock View Interface");
-        set.InterfaceItems.Where(i => i.Module == 5 && i.Interface == 26)
+        set.InterfaceItems.Where(i => i.Module == 5 && i.Interface == 24)
             .Select(i => i.Id).Should().Contain([
-                "REQ_IO_A5.26.1", "REQ_IO_A5.26.2", "REQ_IO_A5.26.8"]);
+                "REQ_IO_A5.24.1", "REQ_IO_A5.24.2", "REQ_IO_A5.24.8"]);
     }
 
     [Fact]
@@ -168,13 +168,13 @@ public sealed class DocumentGenerationTests
         set.Functional.Select(r => r.Id).Should().Contain([
             "REQ_F4115.4.1", "REQ_F4115.4.2", "REQ_F4115.4.3",
             "REQ_F4115.4.4", "REQ_F4115.4.5", "REQ_F4115.4.6"]);
-        set.Interfaces.Where(i => i.Module == 5 && i.Number is >= 9 and <= 11).OrderBy(i => i.Number)
+        set.Interfaces.Where(i => i.Module == 5 && i.Number is >= 8 and <= 10).OrderBy(i => i.Number)
             .Select(i => i.Name).Should().Equal(
                 "Product Assembly View Interface",
                 "Product Assembly Create Interface",
                 "Product Assembly Edit Interface");
-        set.InterfaceItems.Where(i => i.Module == 5 && i.Interface is >= 9 and <= 11)
-            .Select(i => i.Id).Should().Contain(["REQ_IO_A5.9.1", "REQ_IO_A5.10.1", "REQ_IO_A5.11.1"]);
+        set.InterfaceItems.Where(i => i.Module == 5 && i.Interface is >= 8 and <= 10)
+            .Select(i => i.Id).Should().Contain(["REQ_IO_A5.8.1", "REQ_IO_A5.9.1", "REQ_IO_A5.10.1"]);
     }
 
     [Fact]
@@ -264,7 +264,7 @@ public sealed class DocumentGenerationTests
         using (var document = WordprocessingDocument.Open(srsStream, false))
         {
             var paragraphs = document.MainDocumentPart!.Document!.Body!.Descendants<Paragraph>();
-            paragraphs.Select(p => p.InnerText).Should().Contain("4.1.1 General Functions data");
+            paragraphs.Select(p => p.InnerText).Should().Contain("4.1.1 General Functions");
         }
 
         using var sdsStream = new MemoryStream();

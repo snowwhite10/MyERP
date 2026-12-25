@@ -29,15 +29,15 @@ test('BI-KPI-FI-UI-001 two FI cards show saved source values and independent cut
     '/api/v1/bi/dashboard/open-ar?asOf=2026-12-03',
     '/api/v1/bi/dashboard/open-ar?asOf=2026-11-30',
   ]));
-  await page.screenshot({ path: '../qa/BI/screenshots/7.23-ready-light-zh-Hant.png', fullPage: true });
+  await page.screenshot({ path: '../qa/BI/screenshots/7.18-ready-light-zh-Hant.png', fullPage: true });
   await chooseTheme(page, 'dark');
-  await page.screenshot({ path: '../qa/BI/screenshots/7.23-ready-dark-zh-Hant.png', fullPage: true });
+  await page.screenshot({ path: '../qa/BI/screenshots/7.18-ready-dark-zh-Hant.png', fullPage: true });
   await chooseLanguage(page, 'zh-Hans');
   await expect(page.getByTestId('dashboard-revenue')).toContainText('已过账销售收入');
-  await page.screenshot({ path: '../qa/BI/screenshots/7.23-ready-dark-zh-Hans.png', fullPage: true });
+  await page.screenshot({ path: '../qa/BI/screenshots/7.18-ready-dark-zh-Hans.png', fullPage: true });
   await chooseLanguage(page, 'en');
   await expect(page.getByTestId('dashboard-revenue')).toContainText('Posted sales revenue');
-  await page.screenshot({ path: '../qa/BI/screenshots/7.23-ready-dark-en.png', fullPage: true });
+  await page.screenshot({ path: '../qa/BI/screenshots/7.18-ready-dark-en.png', fullPage: true });
 });
 
 test('BI-KPI-FI-UI-002 one source failure does not erase the other saved card', async ({ page, pageErrors }) => {
@@ -52,9 +52,9 @@ test('BI-KPI-FI-UI-002 one source failure does not erase the other saved card', 
   await page.getByRole('button', { name: '查詢指標' }).click();
   await expect(page.getByTestId('dashboard-revenue')).toContainText('已過帳來源資料不完整');
   await expect(page.getByTestId('open-ar-value')).toHaveText('TWD 0');
-  await page.screenshot({ path: '../qa/BI/screenshots/7.23-partial-light-zh-Hant.png', fullPage: true });
+  await page.screenshot({ path: '../qa/BI/screenshots/7.18-partial-light-zh-Hant.png', fullPage: true });
   await chooseTheme(page, 'dark');
-  await page.screenshot({ path: '../qa/BI/screenshots/7.23-partial-dark-zh-Hant.png', fullPage: true });
+  await page.screenshot({ path: '../qa/BI/screenshots/7.18-partial-dark-zh-Hant.png', fullPage: true });
 });
 
 test('BI-KPI-FI-UI-006 HTTP errors keep the other card and show a server trace', async ({ page, pageErrors }) => {
@@ -76,9 +76,9 @@ test('BI-KPI-FI-UI-006 HTTP errors keep the other card and show a server trace',
     await expect(page.getByTestId('dashboard-revenue').getByRole('alert').first()).toContainText(expected);
     await expect(page.getByTestId('open-ar-value')).toHaveText('TWD 10.25');
   }
-  await page.screenshot({ path: '../qa/BI/screenshots/7.23-server-error-light-zh-Hant.png', fullPage: true });
+  await page.screenshot({ path: '../qa/BI/screenshots/7.18-server-error-light-zh-Hant.png', fullPage: true });
   await chooseTheme(page, 'dark');
-  await page.screenshot({ path: '../qa/BI/screenshots/7.23-server-error-dark-zh-Hant.png', fullPage: true });
+  await page.screenshot({ path: '../qa/BI/screenshots/7.18-server-error-dark-zh-Hant.png', fullPage: true });
 });
 
 test('BI-KPI-FI-UI-005 date change discards late replies and invalid ranges make no request', async ({ page }) => {
@@ -187,9 +187,9 @@ test('BI-KPI-FI-UI-002 two genuine empty FI manifests show zero and independent 
   await expect(page.getByTestId('dashboard-revenue')).toContainText('來源筆數: 0');
   await expect(page.getByTestId('dashboard-open-ar')).toContainText('來源筆數: 0');
   expect(reads).toHaveLength(4);
-  await page.screenshot({ path: '../qa/BI/screenshots/7.23-empty-light-zh-Hant.png', fullPage: true });
+  await page.screenshot({ path: '../qa/BI/screenshots/7.18-empty-light-zh-Hant.png', fullPage: true });
   await chooseTheme(page, 'dark');
-  await page.screenshot({ path: '../qa/BI/screenshots/7.23-empty-dark-zh-Hant.png', fullPage: true });
+  await page.screenshot({ path: '../qa/BI/screenshots/7.18-empty-dark-zh-Hant.png', fullPage: true });
 });
 
 test('BI-KPI-FI-UI-003 leap and year boundaries preserve saved negative decimals', async ({ page }) => {
@@ -226,9 +226,9 @@ test('BI-KPI-FI-UI-003 leap and year boundaries preserve saved negative decimals
   await expect(page.getByTestId('dashboard-revenue')).toContainText('-TWD 0.0001');
   await expect(page.getByTestId('dashboard-open-ar')).toContainText('TWD 8.0000');
   await expect(page.getByTestId('dashboard-revenue')).toContainText('來源筆數: 2');
-  await page.screenshot({ path: '../qa/BI/screenshots/7.23-negative-leap-light-zh-Hant.png', fullPage: true });
+  await page.screenshot({ path: '../qa/BI/screenshots/7.18-negative-leap-light-zh-Hant.png', fullPage: true });
   await chooseTheme(page, 'dark');
-  await page.screenshot({ path: '../qa/BI/screenshots/7.23-negative-leap-dark-zh-Hant.png', fullPage: true });
+  await page.screenshot({ path: '../qa/BI/screenshots/7.18-negative-leap-dark-zh-Hant.png', fullPage: true });
 
   await page.locator('input[name="from"]').fill('2024-12-31');
   await page.locator('input[name="through"]').fill('2025-01-02');
@@ -267,8 +267,8 @@ test.describe('BI-KPI-FI-UI-005 denied dashboard', () => {
     await page.goto('/bi/dashboard');
     await expect(page).toHaveURL(/\/forbidden/);
     expect(reads).toBe(0);
-    await page.screenshot({ path: '../qa/BI/screenshots/7.23-denied-light-zh-Hant.png', fullPage: true });
+    await page.screenshot({ path: '../qa/BI/screenshots/7.18-denied-light-zh-Hant.png', fullPage: true });
     await chooseTheme(page, 'dark');
-    await page.screenshot({ path: '../qa/BI/screenshots/7.23-denied-dark-zh-Hant.png', fullPage: true });
+    await page.screenshot({ path: '../qa/BI/screenshots/7.18-denied-dark-zh-Hant.png', fullPage: true });
   });
 });

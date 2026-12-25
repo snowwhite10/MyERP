@@ -32,7 +32,7 @@ function usernameFormat(control: AbstractControl<string>): ValidationErrors | nu
 }
 
 /**
- * 用戶維護頁（介面 8.63，REQ_F4118.23.5–8）：伺服器端分頁、帳號排序與搜尋；
+ * 用戶維護頁（介面 8.58，REQ_F4118.21.5–8）：伺服器端分頁、帳號排序與搜尋；
  * 新增、停用／啟用、重設密碼、解鎖按鈕依權限顯示。切換公司後重新載入（只列目前公司的用戶）。
  */
 @Component({
@@ -210,7 +210,7 @@ export class UserList {
   readonly noticeParams = signal<Record<string, string>>({});
 
   readonly dialog = signal<UserDialog | null>(null);
-  /** 開啟用戶權限對話框的用戶（介面 8.65）。 */
+  /** 開啟用戶權限對話框的用戶（介面 8.60）。 */
   readonly permissionUser = signal<UserSummary | null>(null);
   readonly saving = signal(false);
   readonly saveError = signal<string | null>(null);

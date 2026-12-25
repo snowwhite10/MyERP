@@ -85,7 +85,7 @@ public sealed class IpWhitelistCache(IClock clock)
 }
 
 /// <summary>
-/// IP 白名單判斷（REQ_F4118.32.3–5，ADR-025）。總開關 <c>Security:IpWhitelist:Enabled</c> 關閉時一律允許；
+/// IP 白名單判斷（REQ_F4118.29.3–5，ADR-025）。總開關 <c>Security:IpWhitelist:Enabled</c> 關閉時一律允許；
 /// 角色層級套用用戶在任何啟用公司擁有的啟用角色（Token 可切換公司，故不以目前公司為限）。
 /// 拒絕時寫 Warning 日誌與 <c>IP_DENIED</c> 安全稽核（IP、帳號、路徑、層級）。
 /// </summary>

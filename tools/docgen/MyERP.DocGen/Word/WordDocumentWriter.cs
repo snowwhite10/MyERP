@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Text.RegularExpressions;
 using DocumentFormat.OpenXml;
 using DocumentFormat.OpenXml.Packaging;
 using DocumentFormat.OpenXml.Wordprocessing;
@@ -18,12 +19,22 @@ public sealed record WordCell(string Text, bool Bold = false, int Span = 1, bool
 /// 以 BlueWhale 版面寫 Word 文件的低階工具（OpenXML SDK）。
 /// 只負責版面；章節內容由 SrsGenerator / SdsGenerator 決定。
 /// </summary>
-public sealed class WordDocumentWriter : IDisposable
+public sealed partial class WordDocumentWriter : IDisposable
 {
     private readonly WordprocessingDocument _document;
     private readonly Body _body;
     private readonly string _footerId;
     private readonly List<OutlineEntry> _outline = [];
+
+    // Figure numbers follow the section they appear in: the n-th figure under heading 4.1.1.1 is Figure 4.1.1.1.n.
+    private string _figureSection = "";
+    private int _figureCount;
+
+    [GeneratedRegex(@"^(\d+(?:\.\d+)*)\s", RegexOptions.CultureInvariant)]
+    private static partial Regex HeadingNumber();
+
+    [GeneratedRegex(@"^Figure\s+(?:\d+(?:\.\d+)*\s+)?", RegexOptions.CultureInvariant)]
+    private static partial Regex FigurePrefix();
     private bool _disposed;
     private uint _imageId;
 
@@ -55,6 +66,9 @@ public sealed class WordDocumentWriter : IDisposable
     public void Heading(int level, string text)
     {
         _outline.Add(new OutlineEntry(level, text));
+        var number = HeadingNumber().Match(text);
+        _figureSection = number.Success ? number.Groups[1].Value : "";
+        _figureCount = 0;
         _body.Append(new Paragraph(
             new ParagraphProperties { ParagraphStyleId = new ParagraphStyleId { Val = ReferenceStyles.HeadingStyleId(level) } },
             TextRun(text)));
@@ -95,7 +109,21 @@ public sealed class WordDocumentWriter : IDisposable
         }
     }
 
-    public void Caption(string text) => Paragraph(text, styleId: ReferenceStyles.CaptionStyleId);
+    /// <summary>
+    /// Figure caption. A caption starting with "Figure" is renumbered as Figure {section}.{n}: section is the number of the
+    /// latest numbered heading and n counts the figures under it, so any number passed in is replaced.
+    /// </summary>
+    public void Caption(string text)
+    {
+        ArgumentNullException.ThrowIfNull(text);
+        var prefix = FigurePrefix().Match(text);
+        if (prefix.Success && _figureSection.Length > 0)
+        {
+            text = string.Create(CultureInfo.InvariantCulture, $"Figure {_figureSection}.{++_figureCount} {text[prefix.Length..]}");
+        }
+
+        Paragraph(text, styleId: ReferenceStyles.CaptionStyleId);
+    }
 
     /// <summary>在頁面可用寬度內等比例放置 PNG，圖說由來源的下一段提供。</summary>
     public void Image(byte[] png)

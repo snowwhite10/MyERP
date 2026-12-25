@@ -44,11 +44,11 @@ interface Filters { keyword: string; status: string; from: string; to: string }
 const NO_FILTERS: Filters = { keyword: '', status: '', from: '', to: '' };
 
 /**
- * Purchase payment write-offs (interface 6.15, WU-FI-006c2, REQ_F4116.6.1): list with keyword / status / date filters,
+ * Purchase payment write-offs (interface 6.10, WU-FI-006c2, REQ_F4116.6.1): list with keyword / status / date filters,
  * paging and sorting, read-only detail with the allocation lines and the Draft / Rejected / Pending actions the API allows.
  * Only a posted write-off reduces payables and the payment's unapplied amount: an immediate approval lists each payable's
  * actual reduction and open amount after it; a refused submit names every bad line and its reason. Draft / Rejected rows
- * link to the allocation form (interface 6.16), which returns here with what it saved. Filters, page, size, sort and the open
+ * link to the allocation form (interface 6.11), which returns here with what it saved. Filters, page, size, sort and the open
  * detail live in the URL (WU-FI-006c5b, same rules as 6.7) so a link restores the same view.
  */
 @Component({

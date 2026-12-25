@@ -18,7 +18,7 @@ import { TrackingInput } from './tracking-input';
 const blankLine = (): DisassemblyLineDraft => ({ itemId: null, warehouseId: null, locationId: null, quantity: '' });
 const blankComponent = (): DisassemblyLineDraft => ({ ...blankLine(), allocationWeight: '1' });
 
-/** 介面 5.13／5.14：恰一成品來源與多個組件產出，保存整組草稿；成本由核准過帳時決定。 */
+/** 介面 5.12／5.13：恰一成品來源與多個組件產出，保存整組草稿；成本由核准過帳時決定。 */
 @Component({
   selector: 'erp-disassembly-form',
   imports: [NgTemplateOutlet, FormsModule, RouterLink, TranslatePipe, ApiErrorDisplay, NzButtonModule, NzInputModule, TrackingInput],

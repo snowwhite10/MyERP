@@ -204,6 +204,7 @@ ID 規則 `REQ_NF42{小節}.{序號}`（MASTER_PROMPT 15.2）。此表為 SRS 4.
 | REQ_NF422.7 | Responses include CSP, X-Content-Type-Options, X-Frame-Options and Referrer-Policy headers | Integration tests |
 | REQ_NF422.8 | Logs and API responses never contain passwords, tokens, full identity numbers or bank account numbers | Masking unit tests and log analysis sampling |
 | REQ_NF422.9 | Number of packages with known high / critical vulnerabilities = 0 (checked every 3 modules) | `dotnet list package --vulnerable` and `npm audit` |
+| REQ_NF422.10 | Intranet-only access: client and API addressed by internal IP / host name, not published to external networks; production enables the IP whitelist and non-whitelisted addresses receive 403 with a security audit record | SYS IP whitelist integration tests and deployment checklist |
 
 ### 8.3 Quality（4.2.3）
 
@@ -230,7 +231,7 @@ ID 規則 `REQ_NF42{小節}.{序號}`（MASTER_PROMPT 15.2）。此表為 SRS 4.
 
 | ID | Metric | Measurement |
 |---|---|---|
-| REQ_NF425.1 | Every REQ_F maps to at least 1 automated test case (100% traceability matrix coverage) | DocGen consistency check |
+| REQ_NF425.1 | Every REQ_F maps to at least 1 automated test case (100% traceability matrix coverage) | Automated traceability consistency check |
 | REQ_NF425.2 | The test database `myerp_test` is rebuilt automatically before each integration run in < 60 s | Timed integration test fixture |
 | REQ_NF425.3 | 100% of time-dependent logic goes through `IClock` so that tests can fix the time | Architecture tests scanning forbidden APIs |
 | REQ_NF425.4 | Each cross-module end-to-end flow (sales, purchasing, production) has ≥ 1 integration test | Module test plans |

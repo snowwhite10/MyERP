@@ -5,7 +5,7 @@ using MyERP.Shared.Infrastructure.Persistence;
 namespace MyERP.Modules.Finance.Infrastructure;
 
 /// <summary>
-/// WU-FI-008a2: Posted other payment source (REQ_DS43.220) and category→expense account map (REQ_DS43.221).
+/// WU-FI-008a2: Posted other payment source (REQ_DS43.135) and category→expense account map (REQ_DS43.136).
 /// Triggers (SQL 51039): the source is immutable and must match its saved Draft; the map cannot be deleted,
 /// change company/category or keep its version; a Draft cannot reuse a reference held by a Posted source.
 /// </summary>

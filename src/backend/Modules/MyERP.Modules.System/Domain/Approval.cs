@@ -30,7 +30,7 @@ public enum ApprovalStepStatus
 }
 
 /// <summary>
-/// 審批流程定義（sys_approval_flow，REQ_DS43.97）：每間公司每個單據類型一條，步驟依序執行。
+/// 審批流程定義（sys_approval_flow，REQ_DS43.13）：每間公司每個單據類型一條，步驟依序執行。
 /// 沒有刪除，以停用代替；停用或沒有流程的單據類型送審即自動核准。
 /// </summary>
 public sealed class ApprovalFlow : BusinessEntity
@@ -47,7 +47,7 @@ public sealed class ApprovalFlow : BusinessEntity
 }
 
 /// <summary>
-/// 審批流程步驟（sys_approval_flow_step，REQ_DS43.98）。<see cref="MinAmount"/> 為金額門檻：
+/// 審批流程步驟（sys_approval_flow_step，REQ_DS43.14）。<see cref="MinAmount"/> 為金額門檻：
 /// 送審金額 ≥ 門檻才需經過此步驟，null 表示一律需要。
 /// </summary>
 public sealed class ApprovalFlowStep : BusinessEntity
@@ -64,7 +64,7 @@ public sealed class ApprovalFlowStep : BusinessEntity
 }
 
 /// <summary>
-/// 審批代理（sys_approval_delegation，REQ_DS43.99）：在起訖日期內（含頭尾，以業務日期判斷），
+/// 審批代理（sys_approval_delegation，REQ_DS43.15）：在起訖日期內（含頭尾，以業務日期判斷），
 /// 代理人可代被代理人處理其用戶步驟與其角色步驟。不連鎖代理。
 /// </summary>
 public sealed class ApprovalDelegation : BusinessEntity
@@ -78,7 +78,7 @@ public sealed class ApprovalDelegation : BusinessEntity
 }
 
 /// <summary>
-/// 審批實例（sys_approval_instance，REQ_DS43.100）：一次送審。步驟於送審時依金額複製到
+/// 審批實例（sys_approval_instance，REQ_DS43.16）：一次送審。步驟於送審時依金額複製到
 /// <see cref="ApprovalInstanceStep"/>，之後修改流程不影響審批中的實例。
 /// </summary>
 public sealed class ApprovalInstance : BusinessEntity
@@ -100,7 +100,7 @@ public sealed class ApprovalInstance : BusinessEntity
 }
 
 /// <summary>
-/// 審批實例步驟（sys_approval_instance_step，REQ_DS43.101）：送審時的步驟快照與處理結果。
+/// 審批實例步驟（sys_approval_instance_step，REQ_DS43.17）：送審時的步驟快照與處理結果。
 /// <see cref="OnBehalfOfUserId"/> 為代理審批時的被代理人。
 /// </summary>
 public sealed class ApprovalInstanceStep : BusinessEntity

@@ -1,7 +1,7 @@
 import { Page } from '@playwright/test';
 import { chooseLanguage, E2E_AUTHORIZATION, expect, openHome, test } from '../support/fixtures';
 
-// 介面 8.67（REQ_F4118.28.1–4、REQ_F4118.28.6）：單號規則頁。API 以 page.route 模擬（ADR-013）。
+// 介面 8.62（REQ_F4118.26.1–4、REQ_F4118.26.6）：單號規則頁。API 以 page.route 模擬（ADR-013）。
 
 interface NumberRule {
   id: number;

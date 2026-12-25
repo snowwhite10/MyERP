@@ -32,7 +32,7 @@ function validDate(value: string): boolean {
   return !Number.isNaN(parsed.getTime()) && parsed.toISOString().slice(0, 10) === value;
 }
 
-/** 客戶信用額度查看／新增／修改（介面 6.17–6.19，REQ_F4116.7.1，WU-FI-001c）。 */
+/** 客戶信用額度查看／新增／修改（介面 6.12–6.14，REQ_F4116.7.1，WU-FI-001c）。 */
 @Component({
   selector: 'erp-credit-limit-page',
   imports: [FormsModule, ReactiveFormsModule, TranslatePipe, NzAlertModule, NzButtonModule, NzInputModule,

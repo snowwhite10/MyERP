@@ -1,7 +1,7 @@
 namespace MyERP.Shared.Numbering;
 
 /// <summary>
-/// 共用單號產生服務（MASTER_PROMPT 第 5 節「單號規則」、REQ_F4118.28）。各模組建立單據時呼叫，
+/// 共用單號產生服務（MASTER_PROMPT 第 5 節「單號規則」、REQ_F4118.26）。各模組建立單據時呼叫，
 /// 依目前公司的單據類型規則（前綴、日期格式、流水號長度、重設週期）產生單號，併發下不重號。
 /// </summary>
 /// <remarks>

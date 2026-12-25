@@ -22,7 +22,7 @@ import { PAGE_SIZE_OPTIONS, nextTableState, sortOrderOf } from '../../shared/lis
 import { StorageLocationDialog } from './storage-location-dialog';
 import { Warehouse, WarehouseService } from './warehouse.service';
 
-/** 倉庫維護（介面 8.17–8.19）與儲位（介面 8.78，ADR-036）；庫存數量不在此頁。 */
+/** 倉庫維護（介面 8.17–8.19）與儲位（介面 8.73，ADR-036）；庫存數量不在此頁。 */
 @Component({
   selector: 'erp-warehouse-page',
   imports: [ErpFormErrors, ReactiveFormsModule, TranslatePipe, NzAlertModule, NzButtonModule, NzInputModule,

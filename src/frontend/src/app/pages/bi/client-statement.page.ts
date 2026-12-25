@@ -23,7 +23,7 @@ export const CLIENT_STATEMENT: StatementPageConfig = {
       Allocation: 'layout.statement.kind.allocation' } },
 };
 
-/** BI Client Statement (interface 4.4.1.7.20, REQ_F4117.5.4, WU-FI-009b2): FI's saved statement, read-only. */
+/** BI Client Statement (interface 4.4.1.7.15, REQ_F4117.5.4, WU-FI-009b2): FI's saved statement, read-only. */
 @Component({
   selector: 'erp-client-statement',
   imports: [FormsModule, TranslatePipe, NzAlertModule, NzButtonModule, NzTableModule],

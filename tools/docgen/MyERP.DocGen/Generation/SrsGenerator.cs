@@ -80,7 +80,7 @@ public static class SrsGenerator
         writer.Heading(1, "4 Requirement Analysis");
         Section(2, "4.1 Functional Requirements", "ch4-1-intro.md");
         narrative.Render(writer, "srs/usecases/general.md");
-        writer.Heading(3, "4.1.1 General Functions data");
+        writer.Heading(3, "4.1.1 General Functions");
         WriteFunctional(writer, requirements, narrative, context.Layout);
 
         writer.Heading(2, "4.2 Non-Functional Requirements");
@@ -112,7 +112,7 @@ public static class SrsGenerator
             var file = context.Layout.WireframeScreenshot(definition.Key);
             if (!File.Exists(file)) throw new FileNotFoundException($"Prototype screenshot is missing: {file}", file);
             writer.Image(File.ReadAllBytes(file));
-            writer.Caption($"Figure 4.5.1.{definition.Key} {definition.Name}");
+            writer.Caption($"Figure {definition.Name}");
         });
 
         writer.Heading(2, "4.6 Project Planning");

@@ -265,7 +265,7 @@ test.describe('真實 API 其他收款（SQL 讀回雙斷言）', () => {
     await expect(page.getByTestId('fi-oc-map-code-error')).toContainText('這不是收入科目');
     await expect(page.getByTestId('fi-oc-map-notice')).toHaveCount(0);
     expect(savedMap(tw01, mapped.id), '422 writes no map row').toBeUndefined();
-    await capture(page, '6.35-real-not-revenue-light-zh-Hant');
+    await capture(page, '6.30-real-not-revenue-light-zh-Hant');
 
     await page.getByTestId('fi-oc-map-code').fill(INCOME_ACCOUNT);
     await page.getByTestId('fi-oc-map-save').click();
@@ -278,7 +278,7 @@ test.describe('真實 API 其他收款（SQL 讀回雙斷言）', () => {
     await expect(row).toContainText('可供過帳');
     await expect(page.getByTestId(`fi-oc-map-row-${unmapped.id}`)).toContainText('缺少收入科目對照，請聯絡科目設定人員');
     await expect(panel).toBeVisible();
-    await capture(page, '6.35-real-saved-light-zh-Hant');
+    await capture(page, '6.30-real-saved-light-zh-Hant');
 
     // Saving the same account again changes nothing: a warning and the same SQL version.
     await page.getByTestId(`fi-oc-map-edit-${mapped.id}`).click();
@@ -330,7 +330,7 @@ test.describe('真實 API 其他收款（SQL 讀回雙斷言）', () => {
     await expect(page.getByTestId(`fi-oc-map-${saved!.id}`)).toHaveText('可供過帳');
     expect(savedSource(tw01, saved!.id), 'a draft has no GL effect').toBeUndefined();
     expect(arBalance(tw01), 'a draft does not touch AR').toEqual(ar);
-    await capture(page, '6.4-real-draft-light-zh-Hant');
+    await capture(page, '6.1-real-draft-light-zh-Hant');
     draftReference = reference;
   });
 
@@ -364,7 +364,7 @@ test.describe('真實 API 其他收款（SQL 讀回雙斷言）', () => {
     await expect(editor).toContainText(`#${source!.journalId}`);
     await expect(page.getByTestId(`fi-oc-row-${draft.id}`)).toContainText(`#${source!.journalId}`);
     await expect(page.getByTestId(`fi-oc-row-${draft.id}`)).toContainText('已過帳');
-    await capture(page, '6.4-real-posted-light-zh-Hant');
+    await capture(page, '6.1-real-posted-light-zh-Hant');
 
     // The API re-read agrees with the screen and SQL.
     const detail = await json(apis.finance!.get(`${root}/ar/other-collections/${draft.id}`));
@@ -389,7 +389,7 @@ test.describe('真實 API 其他收款（SQL 讀回雙斷言）', () => {
     expect(savedCollection(tw01, reference)).toMatchObject({ status: 'Pending', amount: exact(amount) });
     expect(savedSource(tw01, draft.id), 'pending approval has no GL effect').toBeUndefined();
     await expect(page.getByTestId(`fi-oc-row-${draft.id}`)).toContainText('待審批');
-    await capture(page, '6.4-real-pending-light-zh-Hant');
+    await capture(page, '6.1-real-pending-light-zh-Hant');
 
     const [instance] = sql<{ id: number }>(`SELECT TOP 1 id FROM sys_approval_instance WHERE company_id = ${tw01}
       AND document_type = '${DOCUMENT_TYPE}' AND document_id = ${draft.id} ORDER BY id DESC`);
@@ -423,7 +423,7 @@ test.describe('真實 API 其他收款（SQL 讀回雙斷言）', () => {
     await expect(page.getByTestId('fi-oc-reload'), 'a duplicate reference is fixed in place, not by reloading').toHaveCount(0);
     await expect(page.getByTestId('fi-oc-amount'), 'the typed value is kept for retry').toHaveValue('1234');
     expect(referenceCount(tw01, draftReference!), 'the refused create adds no row').toBe(1);
-    await capture(page, '6.5-real-duplicate-reference-light-zh-Hant');
+    await capture(page, '6.2-real-duplicate-reference-light-zh-Hant');
   });
 
   test('FI-OC-REAL-006 an unmapped category is refused at submit with 422; the draft stays unposted', async ({ page }) => {
@@ -449,7 +449,7 @@ test.describe('真實 API 其他收款（SQL 讀回雙斷言）', () => {
     expect(sql<{ n: number }>(`SELECT COUNT(*) AS n FROM sys_approval_instance WHERE company_id = ${tw01}
       AND document_type = '${DOCUMENT_TYPE}' AND document_id = ${draft.id}`)[0]!.n, 'the SYS round is rolled back').toBe(0);
     expect(arBalance(tw01)).toEqual(ar);
-    await capture(page, '6.6-real-mapping-missing-light-zh-Hant');
+    await capture(page, '6.3-real-mapping-missing-light-zh-Hant');
   });
 
   test('FI-OC-REAL-007 viewer reads collections and maps without any write action; the API refuses writes with 403', async ({ page }) => {
@@ -479,6 +479,6 @@ test.describe('真實 API 其他收款（SQL 讀回雙斷言）', () => {
     expect(savedCollection(tw01, reference)).toMatchObject({ status: 'Draft', version: saved!.version });
     expect(savedMap(tw01, mapped.id)).toEqual(map);
     expect(savedMap(tw01, unmapped.id)).toBeUndefined();
-    await capture(page, '6.4-real-viewer-light-zh-Hant');
+    await capture(page, '6.1-real-viewer-light-zh-Hant');
   });
 });

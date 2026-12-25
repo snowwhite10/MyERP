@@ -77,10 +77,10 @@ for (const theme of ['light', 'dark'] as const) {
       failure = 0; rows = [sample]; await page.getByRole('button', { name: '重試' }).click();
       await chooseLanguage(page, 'en');
       await expect(page.getByRole('heading', { level: 1 })).toHaveText('Safety stock');
-      await page.screenshot({ path: `${OUT}/5.26-normal-light-en.png`, fullPage: true });
+      await page.screenshot({ path: `${OUT}/5.24-normal-light-en.png`, fullPage: true });
       await chooseLanguage(page, 'zh-Hans');
       await expect(page.getByRole('heading', { level: 1 })).toHaveText('安全库存');
-      await page.screenshot({ path: `${OUT}/5.26-normal-light-zh-Hans.png`, fullPage: true });
+      await page.screenshot({ path: `${OUT}/5.24-normal-light-zh-Hans.png`, fullPage: true });
     }
   });
 }

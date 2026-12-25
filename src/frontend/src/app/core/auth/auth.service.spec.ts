@@ -1,4 +1,4 @@
-// REQ_F4118.24.1–3：前端 Session 保存、刷新（單一請求、失敗清除）與登出。
+// REQ_F4118.22.1–3：前端 Session 保存、刷新（單一請求、失敗清除）與登出。
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';

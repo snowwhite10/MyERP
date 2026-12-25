@@ -16,7 +16,7 @@
 | BR-PS-010 | SD invoice and FI receivable confirmation use permanent source keys and owner status lookup. Timeout is PendingOwner until confirmed; PS never claims Posted based on HTTP dispatch. |
 | BR-PS-011 | Batch allocation and billing return changed, skipped, failed and pending counts with per-row reasons. Zero change and all skipped are warnings, never success. |
 | BR-PS-012 | Every read and command checks action permission, company and data scope; other-company IDs return 404 without counts. Approval, invoice submission, export and download have separate rights. |
-| BR-PS-013 | Lists, utilisation, actuals and billing previews use a stable committed membership/cutoff across pages and export; changed owner source produces explicit refresh or version conflict. |
+| BR-PS-013 | Lists, utilization, actuals and billing previews use a stable committed membership/cutoff across pages and export; changed owner source produces explicit refresh or version conflict. |
 | BR-PS-014 | Invalid shape returns 400, duplicate/version conflict 409, invalid business state 422; 500 includes traceId. Network timeout gives unknown outcome and source-key status lookup, not speculative success. |
 | BR-PS-015 | Audit records actor, company, action, version, source key, reason and confirmed outcome. Sensitive employee rates and contract prices are masked in logs and restricted exports. |
 

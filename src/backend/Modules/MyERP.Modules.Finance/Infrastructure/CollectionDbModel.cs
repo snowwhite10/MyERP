@@ -4,7 +4,7 @@ using MyERP.Shared.Infrastructure.Persistence;
 
 namespace MyERP.Modules.Finance.Infrastructure;
 
-/// <summary>FI 銷售收款、收款核銷與核銷分配的已過帳來源（WU-FI-005a1；REQ_DS43.195–197；ADR-119）。</summary>
+/// <summary>FI 銷售收款、收款核銷與核銷分配的已過帳來源（WU-FI-005a1；REQ_DS43.111–113；ADR-119）。</summary>
 public sealed class CollectionDbModel : IModuleDbModel
 {
     private const string Identity =

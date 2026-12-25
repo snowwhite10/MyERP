@@ -40,7 +40,7 @@ type OpenPayableRow = PurchaseSourceSummary & { payableId: number; openBaseAmoun
 const isOpenPayable = (row: PurchaseSourceSummary): row is OpenPayableRow => row.payableId !== null && row.openBaseAmount !== null;
 
 /**
- * Purchase payment write-off create / edit (interface 6.16, WU-FI-006c2, REQ_F4116.6.2). The user chooses a posted payment
+ * Purchase payment write-off create / edit (interface 6.11, WU-FI-006c2, REQ_F4116.6.2). The user chooses a posted payment
  * that still has an unapplied amount (`unappliedOnly`; its supplier decides which payables may be chosen), then adds that
  * supplier's open payables posted on or before the write-off date and types an exact amount per line. The total may not
  * exceed the payment's unapplied amount. Saving keeps a Draft without reserving anything (BR-FI-044); only Draft / Rejected

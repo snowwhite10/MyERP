@@ -5,7 +5,7 @@ using MyERP.Shared.Infrastructure.Persistence;
 namespace MyERP.Shared.Infrastructure.Auditing;
 
 /// <summary>
-/// 稽核日誌（sys_audit_log，REQ_DS43.94）：只增不改、長期保留。資料變更由 <see cref="AuditTrailInterceptor"/> 與業務資料同一交易寫入；
+/// 稽核日誌（sys_audit_log，REQ_DS43.10）：只增不改、長期保留。資料變更由 <see cref="AuditTrailInterceptor"/> 與業務資料同一交易寫入；
 /// 安全事件由 <see cref="IAuditTrail.AddSecurityEvent"/> 寫入。不實作 <c>ICompanyOwned</c>：安全事件可沒有公司，查詢端自行篩選公司。
 /// </summary>
 [NotAudited]

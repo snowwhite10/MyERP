@@ -13,7 +13,7 @@ WU-FI-006a4 (atomic payment and write-off posting) needs versioned accounts for 
 
 ## Decision
 
-- New FI table `gl_purchase_payment_account_map` (REQ_DS43.241), same shape and guards as `gl_sales_collection_account_map`: one row per company, `varchar(30)` MD codes `unapplied_payment_account_code` and `payable_account_code`, audit columns, positive company/version, non-blank and distinct codes (trimmed, case-insensitive). Equal codes would make the write-off debit and credit one account so AP never decreases in GL.
+- New FI table `gl_purchase_payment_account_map` (REQ_DS43.156), same shape and guards as `gl_sales_collection_account_map`: one row per company, `varchar(30)` MD codes `unapplied_payment_account_code` and `payable_account_code`, audit columns, positive company/version, non-blank and distinct codes (trimmed, case-insensitive). Equal codes would make the write-off debit and credit one account so AP never decreases in GL.
 - The bank credit account is the MD fund account ledger account (ADR-041), not a column here.
 - AP control is separate from the purchase invoice map's payable code (normally equal); like ADR-120 the difference is not blocked in SQL, and the maintenance API should warn.
 - One row, two GL source types, one version: `PurchasePaymentAccountMapStore` implements `IPurchasePaymentAccountMapSource` and the `FI/PurchasePayment` version source; `PaymentWriteOffMappingVersionSource` delegates for `FI/PaymentWriteOff`.

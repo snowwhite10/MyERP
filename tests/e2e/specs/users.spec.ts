@@ -1,7 +1,7 @@
 import { Page, Route } from '@playwright/test';
 import { chooseLanguage, E2E_AUTHORIZATION, expect, openHome, test } from '../support/fixtures';
 
-// 介面 8.63（REQ_F4118.23.5–8）：用戶維護頁。API 以 page.route 模擬（ADR-013）。
+// 介面 8.58（REQ_F4118.21.5–8）：用戶維護頁。API 以 page.route 模擬（ADR-013）。
 
 interface User {
   id: number;
@@ -253,7 +253,7 @@ interface Assignment {
 const COMPANY_NAMES: Record<number, [string, string]> = { 1: ['TW01', 'Taipei'], 2: ['HK01', 'Hong Kong'] };
 
 /**
- * 介面 8.65（REQ_F4118.25.6、REQ_F4118.25.8）：模擬用戶公司授權、角色與各公司分店／部門。
+ * 介面 8.60（REQ_F4118.23.6、REQ_F4118.23.8）：模擬用戶公司授權、角色與各公司分店／部門。
  * 須在 mockUserApi 之後註冊（後註冊的路由優先）。停用自己（admin，id 1）回 422。
  */
 async function mockPermissionApi(page: Page, assignments: Record<string, Assignment[]>): Promise<Call[]> {

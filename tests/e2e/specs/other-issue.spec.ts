@@ -336,12 +336,12 @@ test('INV-SEL-005 issue selection is readable in light and dark modes', async ({
   const item = page.getByTestId('inv-issue-line-0').locator('button').first();
   await item.click();
   await expect(page.getByTestId('erp-select-title')).toHaveText('選擇物料');
-  await page.screenshot({ path: resolve(qaScreenshots, '5.20-issue-normal-light-zh-Hant.png'), fullPage: true, animations: 'disabled' });
+  await page.screenshot({ path: resolve(qaScreenshots, '5.18-issue-normal-light-zh-Hant.png'), fullPage: true, animations: 'disabled' });
   await page.getByTestId('erp-select-cancel').click();
   await chooseTheme(page, 'dark');
   await item.click();
   await expect.poll(() => page.getByTestId('erp-select-dialog').evaluate(el => getComputedStyle(el).color)).toBe('rgb(230, 230, 230)');
-  await page.screenshot({ path: resolve(qaScreenshots, '5.20-issue-normal-dark-zh-Hant.png'), fullPage: true, animations: 'disabled' });
+  await page.screenshot({ path: resolve(qaScreenshots, '5.18-issue-normal-dark-zh-Hant.png'), fullPage: true, animations: 'disabled' });
 });
 
 test('INV-ISS-004 keeps the draft after insufficient stock on submit', async ({ page, pageErrors }) => {

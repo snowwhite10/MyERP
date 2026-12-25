@@ -241,13 +241,13 @@
 
 | ID | 類別 | 情境與預期 | 層級 | 需求 | 結果 |
 |---|---|---|---|---|---|
-| PUR-RET-SCH-001 | 正常 | 三表、同公司 FK、FK 索引、唯一單號與 CHECK 存在；有效 Draft 表頭、行、批號可寫。 | I | REQ_F4114.7.2、REQ_DS43.223～225 | PASS |
-| PUR-RET-SCH-002 | 邊界 | 量 0、行號 0、原 movement ID 0、負成本、空批號及序號量≠1 被 CHECK 拒絕；六位量允許。 | I | REQ_DS43.224～225 | PASS |
-| PUR-RET-SCH-003 | 重複與衝突 | 同公司重複單號、已軟刪單號、同單重複行號／追蹤序號拒絕；不同公司單號可重用。版本 409 屬 007c3。 | I | REQ_DS43.223～225 | PASS |
-| PUR-RET-SCH-004 | 權限／關聯 | 跨公司採購單、退貨表頭、收貨行或追蹤行 FK 拒絕；MD／INV 外部 ID 無跨模組 FK。API 權限與資料範圍屬 007c3。 | I | REQ_DS43.223～225 | PASS |
-| PUR-RET-SCH-005 | 狀態 | 無效狀態拒絕；Posted 表頭及行不可修改／刪除，Draft 可修改；狀態轉換由 007c4 驗收。 | I | REQ_DS43.223～225 | PASS |
+| PUR-RET-SCH-001 | 正常 | 三表、同公司 FK、FK 索引、唯一單號與 CHECK 存在；有效 Draft 表頭、行、批號可寫。 | I | REQ_F4114.7.2、REQ_DS43.138～140 | PASS |
+| PUR-RET-SCH-002 | 邊界 | 量 0、行號 0、原 movement ID 0、負成本、空批號及序號量≠1 被 CHECK 拒絕；六位量允許。 | I | REQ_DS43.139～140 | PASS |
+| PUR-RET-SCH-003 | 重複與衝突 | 同公司重複單號、已軟刪單號、同單重複行號／追蹤序號拒絕；不同公司單號可重用。版本 409 屬 007c3。 | I | REQ_DS43.138～140 | PASS |
+| PUR-RET-SCH-004 | 權限／關聯 | 跨公司採購單、退貨表頭、收貨行或追蹤行 FK 拒絕；MD／INV 外部 ID 無跨模組 FK。API 權限與資料範圍屬 007c3。 | I | REQ_DS43.138～140 | PASS |
+| PUR-RET-SCH-005 | 狀態 | 無效狀態拒絕；Posted 表頭及行不可修改／刪除，Draft 可修改；狀態轉換由 007c4 驗收。 | I | REQ_DS43.138～140 | PASS |
 | PUR-RET-SCH-006 | 容量 | 收貨行預留／已退各非負，兩者與已開票、匹配量總和不得超已收量。 | I | REQ_F4114.7.3 | PASS（既有 CHECK） |
-| PUR-RET-SCH-007 | migration | 帶舊收貨資料 Down／Up 後資料、既有 CHECK 及三表結構正確。 | I | REQ_DS43.223～225 | PASS（正式 myerp 16 行保留） |
+| PUR-RET-SCH-007 | migration | 帶舊收貨資料 Down／Up 後資料、既有 CHECK 及三表結構正確。 | I | REQ_DS43.138～140 | PASS（正式 myerp 16 行保留） |
 | PUR-RET-SCH-NA | 部分結果／錯誤／檔案／E2E | schema 寫入是單交易，無批次部分成功；HTTP 400／409／422／500、逾時與畫面訊息屬 007c3～007e；本切片無檔案。 | — | REQ_F4114.7.2～3 | N/A |
 
 結果（2026-11-28T18:38:52+08:00）：真實 SQL 4/4、後端全量 4317/4317；正式 myerp migration Up／Down／Up 後原收貨 16 行保留、三表與三個 Posted 保護 trigger 存在。DocGen 帶資料庫一致性 0 Error／615 Warning。
@@ -267,7 +267,7 @@
 | PUR-RECV-TRK-007 | 正常 | 一步流程：SUBMIT PendingApproval → SYS 核准由處理器傳遞擷取，結果同 006。 | I | REQ_F4114.2.5 | PASS |
 | PUR-RECV-TRK-008 | 邊界 | 格式 400（欄位路徑）：兩者皆空／皆有、空白、50/51 與 100/101 字、量 0／負／7 位小數、序號量 2、序號帶日期、有效期限早於生產、混用、重複（大小寫）、合計超行量、1001 筆、null 項；合法批號／序號／未帶擷取通過。 | U | BR-PUR-030 | PASS |
 | PUR-RECV-TRK-009 | 重複與衝突 | 序號 SN-1 已入庫後另一收貨帶 "sn-1" SUBMIT → INV 拒絕，整筆回滾（Draft、預留不變、無異動）。 | I | BR-PUR-030 | PASS |
-| PUR-RECV-TRK-010 | 邊界 | 資料表 CHECK 拒絕：無號、雙號、空批號、序號量 2、序號帶日期、量 0、seq 0、有效期限早於生產、重複 seq；刪除收貨行串聯刪除擷取；migration Down／Up（正式 myerp）。 | I | REQ_DS43.222 | PASS |
+| PUR-RECV-TRK-010 | 邊界 | 資料表 CHECK 拒絕：無號、雙號、空批號、序號量 2、序號帶日期、量 0、seq 0、有效期限早於生產、重複 seq；刪除收貨行串聯刪除擷取；migration Down／Up（正式 myerp）。 | I | REQ_DS43.137 | PASS |
 | PUR-RECV-TRK-011 | 邊界／關聯 | 改寫 PUR-RECV-POST-006：批號物料無擷取 SUBMIT → PUR 422 TRACKING_REQUIRED（先於 INV），整筆回滾。 | I | REQ_F4114.2.4 | PASS |
 | PUR-RECV-TRK-012 | 權限 | 不新增端點或權限；CREATE／EDIT／VIEW／SUBMIT 權限與範圍沿用 007a8／007a9 測試。 | — | — | N/A |
 | PUR-RECV-TRK-013 | 部分結果 | 整單原子，任一行擷取或 INV 拒絕整單回滾；部分成功不適用。 | — | — | N/A（005／009 覆蓋） |
@@ -286,8 +286,8 @@
 | PUR-RECV-POST-004 | 重複與衝突／狀態 | Posted 後再送核准或駁回決定 → 409 APPROVAL_STATE_CHANGED，不二次過帳、不釋回。 | I | REQ_F4114.2.5 | PASS |
 | PUR-RECV-POST-005 | 重複與衝突 | INV 已有本收貨相同內容的 PURCHASE_INBOUND（重放）→ 409 PUR.RECEIPT.POSTING_CONFLICT，SUBMIT 整筆回滾（Draft、無預留、無 SYS 實例），異動仍只有原 1 筆。 | I | BR-PUR-030 | PASS |
 | PUR-RECV-POST-006 | 邊界／關聯 | 批號追蹤物料無擷取 → 007b2 起由 SUBMIT 422 PUR.RECEIPT.TRACKING_REQUIRED 整筆回滾（原 INV.TRACKING.REQUIRED，見 PUR-RECV-TRK-011）。 | I | REQ_F4114.2.5 | PASS（007b2 改寫） |
-| PUR-RECV-HTTP-001 | 權限／隔離 | WU-INV-015b：真實 API 收貨 SUBMIT 匿名 401、只有 VIEW 403 COMMON.PERMISSION.DENIED、他公司 404；收貨仍 Draft、訂單行無預留、無 SYS 實例、無 INV 異動。 | I | REQ_F4114.2.4、REQ_F4115.22.4 | PASS |
-| PUR-RECV-HTTP-002 | 審批／關聯 | WU-INV-015b：經 `/api/v1/sys/approvals` 真實端點——提交人自批 403；駁回釋回預留且零異動、重複駁回 422 SYS.APPROVAL.NOT_PENDING；核准按保存成本／倉庫寫 PURCHASE_INBOUND、詳情 Posted、重複核准 409／422 不新增異動；待審明細被改超過預留或物料停用（422 MD.ITEM.INACTIVE）時 SYS 仍 Pending、PUR／INV 零變更。 | I | REQ_F4114.2.5、REQ_F4115.22.4 | PASS |
+| PUR-RECV-HTTP-001 | 權限／隔離 | WU-INV-015b：真實 API 收貨 SUBMIT 匿名 401、只有 VIEW 403 COMMON.PERMISSION.DENIED、他公司 404；收貨仍 Draft、訂單行無預留、無 SYS 實例、無 INV 異動。 | I | REQ_F4114.2.4、REQ_F4115.10.4 | PASS |
+| PUR-RECV-HTTP-002 | 審批／關聯 | WU-INV-015b：經 `/api/v1/sys/approvals` 真實端點——提交人自批 403；駁回釋回預留且零異動、重複駁回 422 SYS.APPROVAL.NOT_PENDING；核准按保存成本／倉庫寫 PURCHASE_INBOUND、詳情 Posted、重複核准 409／422 不新增異動；待審明細被改超過預留或物料停用（422 MD.ITEM.INACTIVE）時 SYS 仍 Pending、PUR／INV 零變更。 | I | REQ_F4114.2.5、REQ_F4115.10.4 | PASS |
 | PUR-RECV-POST-007 | 錯誤 | INV 拒絕（替身）時零步驟 SUBMIT 與 SYS 核准皆整筆回滾；INV 收到保存行（收貨 ID、業務日、行號、物料、倉庫、量、成本）。改寫 PUR-RECV-SUB-006／008 的 007a9 拒絕斷言。 | S | REQ_F4114.2.4～5 | PASS |
 | PUR-RECV-POST-008 | 權限 | 不新增端點或權限；SUBMIT 權限／範圍沿用 SUB-004，SYS 核准權限由 SYS 引擎負責。不適用新測。 | — | — | N/A |
 | PUR-RECV-POST-009 | 部分結果 | 整單原子，任一行 INV 拒絕整單回滾；部分成功不適用。 | — | — | N/A（由 003／006 覆蓋） |
@@ -451,9 +451,9 @@
 
 | ID | 類別 | 情境／預期 | 層級 | 需求 | 結果 |
 |---|---|---|---|---|---|
-| PUR-PO-SCHEMA-001 | 正常／升級／狀態 | 既有採購來源列升級後保留；新增消耗旗標預設 false、備註預設 null；原幣三金額欄存在，草稿不得把消耗旗標改 true。 | I | REQ_F4114.1.2、REQ_DS43.186～187 | PASS（先紅後綠，1/1） |
-| PUR-PO-SCHEMA-002 | 關聯／權限 | 訂單行的請購來源受同公司複合 FK 限制；不存在或他公司 ID 整列拒絕，沒有部分行保存。 | I | REQ_F4114.1.2、REQ_DS43.187 | PASS（同一真實 SQL 測試） |
-| PUR-PO-SCHEMA-003 | 邊界／錯誤 | 原幣淨額、稅額、含稅額須一致；不一致的 SQL 寫入被 CHECK 拒絕，保存行數不變。 | I | REQ_F4114.1.2、REQ_DS43.187 | PASS（同一真實 SQL 測試） |
+| PUR-PO-SCHEMA-001 | 正常／升級／狀態 | 既有採購來源列升級後保留；新增消耗旗標預設 false、備註預設 null；原幣三金額欄存在，草稿不得把消耗旗標改 true。 | I | REQ_F4114.1.2、REQ_DS43.102～103 | PASS（先紅後綠，1/1） |
+| PUR-PO-SCHEMA-002 | 關聯／權限 | 訂單行的請購來源受同公司複合 FK 限制；不存在或他公司 ID 整列拒絕，沒有部分行保存。 | I | REQ_F4114.1.2、REQ_DS43.103 | PASS（同一真實 SQL 測試） |
+| PUR-PO-SCHEMA-003 | 邊界／錯誤 | 原幣淨額、稅額、含稅額須一致；不一致的 SQL 寫入被 CHECK 拒絕，保存行數不變。 | I | REQ_F4114.1.2、REQ_DS43.103 | PASS（同一真實 SQL 測試） |
 | PUR-PO-SCHEMA-NA | 重複／衝突／部分結果／狀態／檔案 | 此切片無 API、批次或上傳；永久單號唯一已由 005e4 驗，版本 409、訂單狀態、部分失敗回滾、CSV 與畫面由 PUR-PO-001～024 後續案例驗收。 | I,E | REQ_F4114.1.1～6 | 待 006a～f |
 
 
@@ -557,7 +557,7 @@
 | PUR-INV-VIEW-I65 | 邊界／分頁 | `sort=totalGross` 反轉次序；`page=2&pageSize=1` 回第二筆且總數 2；狀態、關鍵字（供應商發票號）、日期範圍、供應商＋訂單篩選各命中正確；不存在供應商回空頁。 | I | REQ_F4114.8.1 | PASS |
 | PUR-INV-VIEW-I66 | 錯誤 | 起日晚於迄日、未知排序欄、多欄排序、`pageSize=0`、`supplierId=0`、`purchaseOrderId=-1` 回 400；不存在 ID 回 404。 | I | REQ_F4114.8.1 | PASS |
 | PUR-INV-VIEW-I67 | 權限 | 只有 CREATE／MATCH 的使用者列表與明細均 403；另一公司（具 VIEW）讀本公司發票 404、列表 0 筆。 | I | REQ_F4114.8.1 | PASS（真實 HTTP／SQL） |
-| PUR-INV-VIEW-I68 | 正常／歷史 | 明細回保存行（收貨行 ID、數量 4、單價 3、含稅 14.4）、建立人、版本 3，及決定歷史（決定時版本 2、Reject、原因、GROSS 差額 4.8、決定人）。 | I | REQ_F4114.8.1, REQ_DS43.212 | PASS（真實 HTTP／SQL） |
+| PUR-INV-VIEW-I68 | 正常／歷史 | 明細回保存行（收貨行 ID、數量 4、單價 3、含稅 14.4）、建立人、版本 3，及決定歷史（決定時版本 2、Reject、原因、GROSS 差額 4.8、決定人）。 | I | REQ_F4114.8.1, REQ_DS43.127 | PASS（真實 HTTP／SQL） |
 
 2026-11-26T22:30+08:00：守衛 10.69 GiB PASS；先寫 I64～I68 真實 HTTP 測試（紅燈 GET 405），補 `PurchaseInvoiceQueryService`、`PUR.INVOICE.VIEW`、控制器 GET 後定向 1/1。
 
@@ -567,12 +567,12 @@
 
 | ID | 類別 | 情境／預期 | 層級 | 需求 | 結果 |
 |---|---|---|---|---|---|
-| PUR-RESOLVE-I58 | 正常 | Disputed（version=4）全部接受回 200 `Matched`、version 5；`matched_reserved` 保持 4；決定列保存原因與 GROSS 差額 4.8。 | I | REQ_F4114.8.4, REQ_DS43.212 | PASS（真實 HTTP／SQL） |
+| PUR-RESOLVE-I58 | 正常 | Disputed（version=4）全部接受回 200 `Matched`、version 5；`matched_reserved` 保持 4；決定列保存原因與 GROSS 差額 4.8。 | I | REQ_F4114.8.4, REQ_DS43.127 | PASS（真實 HTTP／SQL） |
 | PUR-RESOLVE-I59 | 狀態／回滾 | Disputed（version=2）拒絕回 200 `Draft`、version 3，本單預留 4 精確釋回為 0；原因去頭尾空白保存；之後可重新 MATCH。Draft 直接 RESOLVE 回 422。 | I | REQ_F4114.8.4 | PASS（真實 HTTP／SQL） |
 | PUR-RESOLVE-I60 | 邊界／錯誤 | version=0、空 lines 回 400；不存在 ID 回 404；空白原因、憑空行號回 422 且零寫入（之後同版本仍可決定）。 | I | REQ_F4114.8.4 | PASS |
 | PUR-RESOLVE-I61 | 衝突 | 已決定後以舊 version=2 重送回 409，不新增決定列；兩輪決定按版本各一列（2:Reject、4:Accept）。 | I | REQ_F4114.8.4 | PASS（真實 HTTP／SQL） |
 | PUR-RESOLVE-I62 | 權限 | 只有 `PUR.INVOICE.MATCH` 的使用者 RESOLVE 回 403。 | I | REQ_F4114.8.4 | PASS |
-| PUR-RESOLVE-I63 | 關聯／migration | `Purchasing_InvoiceResolution` 在 `myerp_test` Down 後表 0、發票列保留；Up 後表恢復。同公司複合 FK 限制刪除。 | I | REQ_DS43.212 | PASS，測試庫實測 |
+| PUR-RESOLVE-I63 | 關聯／migration | `Purchasing_InvoiceResolution` 在 `myerp_test` Down 後表 0、發票列保留；Up 後表恢復。同公司複合 FK 限制刪除。 | I | REQ_DS43.127 | PASS，測試庫實測 |
 
 2026-11-26T22:16:58+08:00：先寫 I58～I62 真實 HTTP 測試（建置紅燈 CS0712 名稱衝突、缺表時 PendingModelChanges），補實體、migration 後定向真實 HTTP／SQL 1/1；Debug 建置 0 警告／錯誤；後端全量 3949/3949（含 Architecture 權限清單加 `PUR.INVOICE.RESOLVE`）。新 migration 不屬第 19.5 節冒煙觸發條件。
 
@@ -682,9 +682,9 @@
 
 | ID | 類別 | 情境／預期 | 層級 | 需求 | 結果 |
 |---|---|---|---|---|---|
-| PUR-INV-SCHEMA-001 | 正常／關聯 | 四張來源表、Draft 表頭／行與號碼持有表均由 migration 建立；同公司訂單／收貨／發票關聯與來源查詢索引存在；008a55i 起含列表日期索引 `ix_pur_purchase_invoice_company_id_business_date_id`。 | I | REQ_F4114.8.2～3；REQ_DS43.183～188、211 | PASS |
-| PUR-INV-VIEW-U71 | 效能／邊界 | 008a55i：發票表頭 EF 模型有且只有一個非唯一 `(CompanyId,BusinessDate,Id)` 索引，對應列表預設排序。 | U | REQ_F4114.8.1；REQ_DS43.184 | PASS |
-| PUR-INV-VIEW-U72 | 部分結果／回滾 | 008a55i：`Purchasing_InvoiceListDateIndex` Up 只建立該索引、Down 只刪除該索引，不動資料。 | U | REQ_DS43.184 | PASS |
+| PUR-INV-SCHEMA-001 | 正常／關聯 | 四張來源表、Draft 表頭／行與號碼持有表均由 migration 建立；同公司訂單／收貨／發票關聯與來源查詢索引存在；008a55i 起含列表日期索引 `ix_pur_purchase_invoice_company_id_business_date_id`。 | I | REQ_F4114.8.2～3；REQ_DS43.99～104、211 | PASS |
+| PUR-INV-VIEW-U71 | 效能／邊界 | 008a55i：發票表頭 EF 模型有且只有一個非唯一 `(CompanyId,BusinessDate,Id)` 索引，對應列表預設排序。 | U | REQ_F4114.8.1；REQ_DS43.100 | PASS |
+| PUR-INV-VIEW-U72 | 部分結果／回滾 | 008a55i：`Purchasing_InvoiceListDateIndex` Up 只建立該索引、Down 只刪除該索引，不動資料。 | U | REQ_DS43.100 | PASS |
 | PUR-INV-SCHEMA-002 | 邊界 | 同公司複合鍵與唯一行號索引保留；空值、六位量／價、日期邊界由既有模型及輸入規則測試覆蓋。 | U,I | REQ_F4114.8.2～3 | 索引 PASS；輸入沿用既有測試 |
 | PUR-INV-SCHEMA-003 | 重複／衝突 | 發票軟刪後同公司／供應商仍不得重用號碼；唯一索引 2601／2627。併發與版本 409 留 008a52。 | I | REQ_F4114.8.2～3 | 軟刪佔號 PASS；競態待續 |
 | PUR-INV-SCHEMA-004 | 部分結果 | migration Down／Up 往返後訂單、發票、持有列各保留一筆，關聯恢復；單張 Draft 原子保存與全部略過不屬於 schema 切片。 | I | REQ_F4114.8.2～3 | PASS，測試庫實測 |
@@ -810,8 +810,8 @@
 
 | ID | 類別 | 情境／預期 | 層級 | 需求 | 結果 |
 |---|---|---|---|---|---|
-| PUR-MATCH-U126 | 正常／邊界 | 表頭與行欄位具正確長度、小數精度、BIN2 號碼鍵；行對同公司表頭有複合 FK，行號唯一，同來源可多行。 | U | REQ_F4114.8.2～3, REQ_DS43.184～185 | PASS（模型） |
-| PUR-MATCH-U127 | 關聯／錯誤／回滾 | migration 建表順序為表頭再行；Down 先行後表頭；行來源只存 ID、無跨模組 FK。 | U,I | REQ_F4114.8.2～3, REQ_DS43.184～185 | U PASS；I 待 008a |
+| PUR-MATCH-U126 | 正常／邊界 | 表頭與行欄位具正確長度、小數精度、BIN2 號碼鍵；行對同公司表頭有複合 FK，行號唯一，同來源可多行。 | U | REQ_F4114.8.2～3, REQ_DS43.100～101 | PASS（模型） |
+| PUR-MATCH-U127 | 關聯／錯誤／回滾 | migration 建表順序為表頭再行；Down 先行後表頭；行來源只存 ID、無跨模組 FK。 | U,I | REQ_F4114.8.2～3, REQ_DS43.100～101 | U PASS；I 待 008a |
 | PUR-MATCH-020 | 重複／衝突／狀態／權限／部分結果／檔案 | 唯一行號、軟刪仍佔號、版本及狀態、跨公司、400／409／422／500／逾時、原子整單回滾及畫面／資料雙斷言由 008a／008c 驗；單張非批次且無檔案。 | I,E | REQ_F4114.8.2～3, REQ_F4114.8.6 | TODO（部分結果、檔案 N/A） |
 
 執行記錄：2026-11-12T07:07:30+08:00，SQL 守衛 1.732／1.723／1.718 GiB DEFER；缺型別 CS0246 紅燈，定向 2/2、Architecture 1876/1876、PUR 與 migration Debug 零警告。真實 SQL／HTTP 未驗。
@@ -2010,7 +2010,7 @@ WU-PUR-005f2a2 阻擋核對（2026-10-23T11:17:26+08:00）：按 `myerp-test-sce
 | PUR-FXSRC-005 | 衝突 | 快照本位幣與公司目前本位幣不同 → 422 `PUR.INVOICE.BASE_CURRENCY_CHANGED`，不換算。 | U | BR-PUR-043b | PASS |
 | PUR-FXSRC-006 | 錯誤 | 發票原幣與採購單原幣不同、只有一半快照、匯率 ≤0／超過八位小數、同幣別匯率非 1、幣別非大寫三碼 → `PUR.INVOICE.INVALID_POSTING_SNAPSHOT`（資料錯誤）。 | U | BR-PUR-043 | PASS |
 | PUR-FXSRC-007 | 邊界 | 八位小數匯率原樣帶出；公司本位幣大小寫不同（`twd`）視為同一幣別並以大寫輸出。 | U | BR-PUR-043b | PASS |
-| PUR-FXSRC-008 | 整合 | 真實 SQL：`pur_purchase_order.base_currency_code char(3) NULL`、`exchange_rate decimal(19,8) NULL`；CHECK `ck_pur_order_rate_snapshot` 接受兩者皆空、外幣正匯率、同幣別 1；拒絕只填一個、匯率 0／負、同幣別非 1。 | I | REQ_DS43.186、MASTER_PROMPT 6.3 | PASS |
+| PUR-FXSRC-008 | 整合 | 真實 SQL：`pur_purchase_order.base_currency_code char(3) NULL`、`exchange_rate decimal(19,8) NULL`；CHECK `ck_pur_order_rate_snapshot` 接受兩者皆空、外幣正匯率、同幣別 1；拒絕只填一個、匯率 0／負、同幣別非 1。 | I | REQ_DS43.102、MASTER_PROMPT 6.3 | PASS |
 | PUR-FXSRC-009 | 整合 | 真實 SQL 讀取：交易內按公司＋採購單讀快照並經 ICurrencyLookup 驗證；他公司／不存在回 null；沒有交易拋 InvalidOperationException；未遷移舊列回 RATE_SNAPSHOT_MISSING。 | I | BR-PUR-043b | PASS |
 | PUR-FXSRC-010 | 整合 | Migration `Purchasing_OrderRateSnapshot` 在測試庫 Down／Up 可逆（欄位 2→0→2、約束重建）；新欄可空，既有列不需回填（測試庫當時 0 列，未能實測保留）。 | I | — | PASS |
 | PUR-FXSRC-NA | 不適用 | 權限：內部埠，無 HTTP（PUR.INVOICE.POST 屬 008b4）；部分結果：單一採購單整體成功或拒絕；檔案：無；採購單狀態（Approved／Cancelled）與發票狀態由 008a9 預檢及 FI 判定，不在本來源重複。 | — | — | N/A |
@@ -2047,7 +2047,7 @@ WU-PUR-005f2a2 阻擋核對（2026-10-23T11:17:26+08:00）：按 `myerp-test-sce
 | PUR-POST-003 | 錯誤 | 採購單無匯率快照 → PUR 422 `RATE_SNAPSHOT_MISSING`（呼叫 FI 前），預留與狀態不變。 | I（真實 SQL） | BR-PUR-043b | PASS |
 | PUR-POST-004 | FI 拒絕 | 未設定 FI 採購發票科目映射 → 422 保留 FI `MAPPING_MISSING`，全部回滾；設定映射後同一版本可成功過帳（沒有殘留鎖或半套資料）。 | I（真實 SQL） | BR-PUR-043d | PASS |
 | PUR-POST-005 | 證據失效 | 已比對但價差沒有 RESOLVE 接受列 → PUR 422（`PUR.INVOICE.*`），FI 不寫入、發票仍 Matched。 | I（真實 SQL） | BR-PUR-043c | PASS |
-| PUR-POST-006 | 約束 | 只把 status 改 Posted、或非 Posted 時只填 FI ID → CHECK `ck_pur_invoice_posted` 拒絕；五欄齊全的 Posted 可保存。 | I（真實 SQL） | REQ_DS43.184 | PASS |
+| PUR-POST-006 | 約束 | 只把 status 改 Posted、或非 Posted 時只填 FI ID → CHECK `ck_pur_invoice_posted` 拒絕；五欄齊全的 Posted 可保存。 | I（真實 SQL） | REQ_DS43.100 | PASS |
 | PUR-POST-007 | HTTP | 未登入 401；只有 MATCH 的用戶 403；版本 0 → 400；不存在 404；舊版本 409；Draft → 422 `errorCode=PUR.INVOICE.INVALID_POST_STATUS`；發票仍 Draft 版本 1。 | I（HTTP） | REQ_F4114.8.5 | PASS |
 | PUR-POST-101 | 收據比對 | 公司、發票、供應商、版本、指紋（區分大小寫）、原幣／本位幣與含稅金額、FI ID 任一不符即不接受。 | U | BR-FI-019 | PASS |
 | PUR-POST-102 | FI 結果映射 | Rejected 404／409／422 保留 FI 碼與狀態，422 帶 `journalLineNo` 或 `lineNo`；Fault、Unchanged、Rejected 400、缺碼 → 500 `PurchaseInvoicePostingException`。 | U | ADR-208 | PASS |

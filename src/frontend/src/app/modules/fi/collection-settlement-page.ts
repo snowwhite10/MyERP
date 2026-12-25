@@ -29,10 +29,10 @@ const TAG_STATUS: Record<CollectionSettlementStatus, DocumentStatus> = {
 };
 
 /**
- * Collection settlements (interface 6.29, WU-FI-005c2b1, REQ_F4116.5.10): list with keyword / status / date filters,
+ * Collection settlements (interface 6.24, WU-FI-005c2b1, REQ_F4116.5.10): list with keyword / status / date filters,
  * paging and sorting, read-only detail with the allocation lines and the Draft / Rejected / Pending actions allowed by the API
  * (ADR-130). Only a posted settlement reduces receivables; a refused submit names every bad line and its reason (BR-FI-040).
- * Draft / Rejected rows link to the allocation form (interface 6.30, WU-FI-005c2b2), which returns here with what it saved.
+ * Draft / Rejected rows link to the allocation form (interface 6.25, WU-FI-005c2b2), which returns here with what it saved.
  */
 @Component({
   selector: 'erp-collection-settlement-page',

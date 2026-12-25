@@ -6,7 +6,7 @@ using MyERP.Shared.Paging;
 
 namespace MyERP.Modules.Inventory.Api;
 
-/// <summary>批號／序號追溯（REQ_F4115.24.5–6、ADR-060 第 9 點）：現存位置與完整異動歷史，皆由不可改寫的批序號明細推導。</summary>
+/// <summary>批號／序號追溯（REQ_F4115.12.5–6、ADR-060 第 9 點）：現存位置與完整異動歷史，皆由不可改寫的批序號明細推導。</summary>
 [ApiController]
 [Route("api/v1/inv/tracking")]
 [Produces("application/json")]

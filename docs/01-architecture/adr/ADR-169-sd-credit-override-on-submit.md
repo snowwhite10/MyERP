@@ -33,7 +33,7 @@ TODO, but its whole scope was delivered by WU-FI-001a (`ar_credit_key`, `ar_cred
     overridden order only becomes Approved through a zero-step workflow. With approval steps, it stays Pending until
     the approver rejects it, or until 006b2.
   - **006b3**: the read-only `GET /api/v1/sal/credit-checks/{customerId}?orderId=` (SD-CREDIT-003/013/014).
-- `sal_credit_override` (REQ_DS43.205) is a standard SD business table with company, `created_at`/`created_by`
+- `sal_credit_override` (REQ_DS43.120) is a standard SD business table with company, `created_at`/`created_by`
   (the override actor and `IClock` time), `version` and update stamps, which are never used because the table is
   append-only. It stores:
   - `order_id`, the order version the decision was made on, the SYS `approval_instance_id` (the round), and `stage`

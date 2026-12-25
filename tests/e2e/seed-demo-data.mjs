@@ -682,7 +682,7 @@ if (await isEmpty('/ap/purchase-payments')) {
   }
 }
 
-// Other collections / payments post to the GL account mapped to their category (interfaces 6.35 / 6.32); map each
+// Other collections / payments post to the GL account mapped to their category (interfaces 6.30 / 6.27); map each
 // demo category to the ledger account it was created with.
 const ledgerOf = Object.fromEntries([
   ['OTHINC', '4201'], ['INTINC', '4202'], ['SCRAP', '4201'], ['FRT', '6201'], ['UTIL', '6202'], ['OFFICE', '6203'],

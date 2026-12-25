@@ -40,7 +40,7 @@ public enum NumberResetPeriod
 }
 
 /// <summary>
-/// 單號規則（sys_number_rule，REQ_DS43.95）：每間公司每個單據類型一條。單號 = 前綴 + 日期 + 補零流水號，
+/// 單號規則（sys_number_rule，REQ_DS43.11）：每間公司每個單據類型一條。單號 = 前綴 + 日期 + 補零流水號，
 /// 例如 <c>SO</c> + <c>202610</c> + <c>0001</c>。流水號存於 <see cref="NumberSequence"/>，按重設週期分開計數。
 /// </summary>
 public sealed partial class NumberRule : BusinessEntity
@@ -149,7 +149,7 @@ public sealed partial class NumberRule : BusinessEntity
 }
 
 /// <summary>
-/// 流水號計數（sys_number_sequence，REQ_DS43.96）：每條規則每個週期一列，只由單號產生服務以單一 MERGE 原子更新
+/// 流水號計數（sys_number_sequence，REQ_DS43.12）：每條規則每個週期一列，只由單號產生服務以單一 MERGE 原子更新
 /// （不經 EF 追蹤，故不寫稽核記錄）。
 /// </summary>
 public sealed class NumberSequence : BusinessEntity

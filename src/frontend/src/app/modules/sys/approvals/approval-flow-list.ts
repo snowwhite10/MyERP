@@ -78,7 +78,7 @@ function newStep(step?: Partial<ApprovalStep>): StepForm {
 const SORTABLE = ['documentType', 'name'] as const;
 
 /**
- * 審批流程維護頁（介面 8.68，REQ_F4118.29.1、29.2、29.8）：伺服器端分頁、單據類型／名稱排序與搜尋；
+ * 審批流程維護頁（介面 8.63，REQ_F4118.27.1、27.2、27.8）：伺服器端分頁、單據類型／名稱排序與搜尋；
  * 新增／編輯對話框可增刪與排序 1–10 個步驟，每步選擇角色或用戶審批人並可設金額門檻。流程不可刪除，以停用代替。
  */
 @Component({

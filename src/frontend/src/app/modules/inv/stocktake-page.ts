@@ -17,7 +17,7 @@ import { StorageLocation, Warehouse, WarehouseService } from '../md/warehouse.se
 import { csvCell } from './transfer-page';
 import { StocktakeDetail, StocktakeService, StocktakeSummary, StocktakeVariance } from './stocktake.service';
 
-/** 介面 5.24：盤點列表與已保存的差異報告。 */
+/** 介面 5.22：盤點列表與已保存的差異報告。 */
 @Component({ selector: 'erp-stocktake-page',
   imports: [FormsModule, RouterLink, TranslatePipe, ApiErrorDisplay, NzButtonModule, NzTableModule, HasPermissionDirective],
   changeDetection: ChangeDetectionStrategy.OnPush,

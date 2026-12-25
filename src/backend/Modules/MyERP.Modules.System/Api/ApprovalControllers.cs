@@ -8,7 +8,7 @@ using MyERP.Shared.Paging;
 namespace MyERP.Modules.System.Api;
 
 /// <summary>
-/// 審批流程定義（REQ_F4118.29.1–2）：每個單據類型一條多級流程，步驟可設角色或用戶審批人與金額門檻。
+/// 審批流程定義（REQ_F4118.27.1–2）：每個單據類型一條多級流程，步驟可設角色或用戶審批人與金額門檻。
 /// 沒有刪除端點，不再使用的流程以停用處理（停用後送審即自動核准）。
 /// </summary>
 [ApiController]
@@ -59,7 +59,7 @@ public sealed class ApprovalFlowsController(ApprovalFlowService flows) : Control
         flows.UpdateAsync(id, input, cancellationToken);
 }
 
-/// <summary>審批代理（REQ_F4118.29.3）：被代理人在期間內的審批工作可由代理人處理。</summary>
+/// <summary>審批代理（REQ_F4118.27.3）：被代理人在期間內的審批工作可由代理人處理。</summary>
 [ApiController]
 [Route("api/v1/sys/approval-delegations")]
 [Produces("application/json")]
@@ -98,7 +98,7 @@ public sealed class ApprovalDelegationsController(ApprovalDelegationService dele
 }
 
 /// <summary>
-/// 審批實例（REQ_F4118.29.5–7）：我的待辦、核准、駁回與審批歷史。
+/// 審批實例（REQ_F4118.27.5–7）：我的待辦、核准、駁回與審批歷史。
 /// 送審與撤回由各模組在進程內經 <c>IApprovalWorkflowService</c> 呼叫，不經 HTTP。
 /// </summary>
 [ApiController]

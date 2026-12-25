@@ -40,7 +40,7 @@ const TAG: Record<PurchasePaymentStatus, DocumentStatus> = {
 };
 
 /**
- * Company-scoped purchase payment list (interface 6.7, WU-FI-006c1, BR-FI-173); the inline editor owns document writes and
+ * Company-scoped purchase payment list (interface 6.4, WU-FI-006c1, BR-FI-173); the inline editor owns document writes and
  * workflow actions. A posted payment shows its committed unapplied amount; the page states that AP changes only through a
  * payment write-off. Users with `GL.PAYMENT_MAP.VIEW` see a warning when the payment accounts would make posting fail.
  */

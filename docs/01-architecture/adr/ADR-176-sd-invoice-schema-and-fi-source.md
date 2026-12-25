@@ -15,8 +15,8 @@ posts, but a committed invoice must never exist without its FI receivable (BR-SD
 ## Decision
 
 1. Split 007a into:
-   - **007a1** (this unit): migration `Sales_Invoice` with `sal_invoice` (REQ_DS43.206) and `sal_invoice_line`
-     (REQ_DS43.207), entity/DbModel, SQL triggers, and `SalesInvoiceSource` implementing `IFinanceSalesInvoiceSource`;
+   - **007a1** (this unit): migration `Sales_Invoice` with `sal_invoice` (REQ_DS43.121) and `sal_invoice_line`
+     (REQ_DS43.122), entity/DbModel, SQL triggers, and `SalesInvoiceSource` implementing `IFinanceSalesInvoiceSource`;
      real SQL tests only.
    - **007a2**: ISSUE service — lock order/delivery sources, invoiceable remaining quantity per Posted delivery line,
      allocation of order-line snapshot amounts (last-portion remainder), request-key replay; real SQL red first.

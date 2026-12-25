@@ -24,7 +24,7 @@ public sealed record ApprovalDelegationQuery : PagedRequest
     public DateOnly? ActiveOn { get; init; }
 }
 
-/// <summary>審批代理維護（REQ_F4118.29.3）。只處理目前公司的代理；呼叫端以權限代碼保護。</summary>
+/// <summary>審批代理維護（REQ_F4118.27.3）。只處理目前公司的代理；呼叫端以權限代碼保護。</summary>
 public sealed class ApprovalDelegationService(MyErpDbContext db)
 {
     public const string NotFound = "SYS.APPROVAL_DELEGATION.NOT_FOUND";

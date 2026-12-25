@@ -48,7 +48,7 @@ const OTHER_KINDS: Readonly<Record<string, string>> = {
 };
 
 /**
- * BI finance reports (interfaces 4.4.1.7.18 AP, 7.19 AR, 7.22 other income／expense; REQ_F4117.5.2, 5.3, 5.6–5.7; WU-BI-001c): AR detail, AP detail and other
+ * BI finance reports (interfaces 4.4.1.7.13 AP, 7.19 AR, 7.22 other income／expense; REQ_F4117.5.2, 5.3, 5.6–5.7; WU-BI-001c): AR detail, AP detail and other
  * income／expense over FI's frozen report set. The route data `report` selects the report. The first read freezes the
  * FI set; next pages follow `nextToken`, earlier pages are the pages already read, and the export sends the first
  * page's `exportToken` with the same filters, so the file equals what was viewed. Read-only.

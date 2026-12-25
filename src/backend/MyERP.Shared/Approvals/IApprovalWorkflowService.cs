@@ -50,7 +50,7 @@ public sealed record ApprovalDocumentHistory(long InstanceId, ApprovalStatus Sta
     long? SubmittedBy = null, string? SubmittedByName = null);
 
 /// <summary>
-/// 共用審批流程引擎（MASTER_PROMPT 第 5 節、REQ_F4118.29、ADR-022）。各模組送審時在進程內呼叫，
+/// 共用審批流程引擎（MASTER_PROMPT 第 5 節、REQ_F4118.27、ADR-022）。各模組送審時在進程內呼叫，
 /// 引擎依目前公司該單據類型的審批流程（多級、金額門檻）建立審批實例；審批人經 SYS 的審批 API 核准或駁回。
 /// </summary>
 /// <remarks>

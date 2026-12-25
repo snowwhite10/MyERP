@@ -1,40 +1,33 @@
-The Human Resources use cases below correspond to the defined sub-functions and carry their numbers. Access is subject to role permissions and company scope. Read-only users can view the permitted records of: 14.2 Workforce Assignment; 14.5 Leave; 14.7 Performance Reviews; 14.8 Training.
+The Project use cases below correspond to the defined sub-functions and carry their numbers. Access is subject to role permissions and company scope. Read-only users can view the permitted records of: 14.1 Projects; 14.4 Resource Reservations; 14.5 Milestones.
 
 ```usecase
-system MyERP - Human Resources
+system MyERP - Project
 actor left primary Operational user
 actor right approver Approver
 actor right reader Read-only user
-case left u14_1 14.1 Employee Records
-case left u14_2 14.2 Workforce Assignment
-case left u14_3 14.3 Attendance
-case left u14_4 14.4 Payroll
-case left u14_5 14.5 Leave
-case left u14_6 14.6 Recruitment
-case left u14_7 14.7 Performance Reviews
-case left u14_8 14.8 Training
-case right au14_3 Approve Attendance
-case right au14_4 Approve Payroll
-case right au14_5 Approve Leave
-case right au14_7 Approve Performance Reviews
+case left u14_1 14.1 Projects
+case left u14_2 14.2 Project Budgets
+case left u14_3 14.3 Project Time
+case left u14_4 14.4 Resource Reservations
+case left u14_5 14.5 Milestones
+case left u14_6 14.6 Project Billing
+case right au14_2 Approve or reject Project Budgets
+case right au14_3 Approve Project Time
+case right au14_5 Approve Milestones
 case right view View permitted records
 link primary u14_1
 link primary u14_2
+extend au14_2 u14_2
+link approver au14_2
 link primary u14_3
 extend au14_3 u14_3
 link approver au14_3
 link primary u14_4
-extend au14_4 u14_4
-link approver au14_4
 link primary u14_5
 extend au14_5 u14_5
 link approver au14_5
 link primary u14_6
-link primary u14_7
-extend au14_7 u14_7
-link approver au14_7
-link primary u14_8
 link reader view
 ```
 
-Figure 4.1.1.14 Human Resources Use Case Diagram
+Figure 4.1.1.14 Project Use Case Diagram

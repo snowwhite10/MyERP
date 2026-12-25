@@ -8,7 +8,7 @@ Work unit: WU-FI-SETTLE-BANNER
 
 ## Context
 
-The real-API E2E screenshot `6.26-real-settlement-posted` (interface 6.29, collection settlements) showed two problems (MASTER_PROMPT §20.1):
+The real-API E2E screenshot `6.26-real-settlement-posted` (interface 6.24, collection settlements) showed two problems (MASTER_PROMPT §20.1):
 
 1. After **Submit**, the settlement went to Pending and the list showed the green notice "submitted, waiting for approval; no receivable reduced". The manager then approved it in SYS, and FI posted it. When the user searched again, the row said **Posted**, but the notice still said it was waiting for approval.
 2. The detail's allocation lines showed the internal receivable ID (`#15`). Users know the receivable by its sales invoice number.

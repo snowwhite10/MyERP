@@ -15,7 +15,7 @@ import { isMissingRowError, isStaleRowError } from '../../shared/list-page/stale
 import { StorageLocation, Warehouse, WarehouseService } from './warehouse.service';
 
 /**
- * 倉庫儲位對話框（介面 8.78，ADR-036）：查看需 `MD.WAREHOUSE.VIEW`，新增／修改／刪除需 `MD.WAREHOUSE.EDIT`。
+ * 倉庫儲位對話框（介面 8.73，ADR-036）：查看需 `MD.WAREHOUSE.VIEW`，新增／修改／刪除需 `MD.WAREHOUSE.EDIT`。
  * 停用倉庫只隱藏新增表單，既有儲位仍可修改或刪除；後端仍檢查並回 WAREHOUSE_INACTIVE。
  */
 @Component({

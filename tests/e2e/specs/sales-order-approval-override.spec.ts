@@ -4,7 +4,7 @@ import { chooseLanguage, E2E_AUTHORIZATION, expect, test } from '../support/fixt
 
 /**
  * WU-SD-006c2 (ADR-171, ADR-173): the final approval of a sales order over the credit limit on the Approval Inbox
- * Interface 8.70. The first approve is refused with 422 SAL.CREDIT.LIMIT_EXCEEDED; the approver enters an override
+ * Interface 8.65. The first approve is refused with 422 SAL.CREDIT.LIMIT_EXCEEDED; the approver enters an override
  * reason and approves again. API mocked with page.route (ADR-013); the mock keeps the task until it is approved.
  */
 const task = { instanceId: 52, documentType: 'SAL.ORDER', documentId: 81, documentNo: 'SO-0081', summary: 'Saved customer',

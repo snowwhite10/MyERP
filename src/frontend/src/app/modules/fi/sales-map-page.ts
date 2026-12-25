@@ -27,7 +27,7 @@ function codesOf(map: SalesInvoiceAccountMap | null): SalesMapCodes {
 }
 
 /**
- * SD invoice account map (interface 6.23, WU-FI-002a4c1, ADR-110/111): which receivable, revenue and output-tax accounts an
+ * SD invoice account map (interface 6.18, WU-FI-002a4c1, ADR-110/111): which receivable, revenue and output-tax accounts an
  * SD invoice posts to in the current company. View needs `GL.SALES_MAP.VIEW`; the form needs `GL.SALES_MAP.EDIT`.
  * `changed=false` is a warning, a stale version re-reads the saved map, and 422 reasons are shown under each field.
  */

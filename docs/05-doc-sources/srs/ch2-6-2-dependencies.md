@@ -2,4 +2,4 @@ The browser client depends on the API for authentication and business operations
 
 Modules depend on their owners' published contracts: master data supplies approved reference records, inventory owns stock movements, and finance owns general ledger posting. A downstream workflow must not infer that a source document has been committed before its owning module confirms that state. Reports and cross-module operations therefore depend on the availability and version of their source contracts.
 
-The generated design document's database tables depend on a reachable SQL Server schema. When the database is unavailable, the document generator may produce an isolated draft and report that schema verification was skipped. Full acceptance depends on the database consistency check, automated tests and the project backlog reaching their defined completion states.
+Database design and acceptance depend on a reachable SQL Server schema. Full acceptance depends on the database consistency check and automated tests reaching their defined completion states.

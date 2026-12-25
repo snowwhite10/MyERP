@@ -14,7 +14,7 @@ import { duplicateSerialAcrossLines, trackingError } from './tracking';
 const blankLine = (): TransferLineDraft => ({ itemId: null, sourceWarehouseId: null, sourceLocationId: null,
   destinationWarehouseId: null, destinationLocationId: null, quantity: '' });
 
-/** 介面 5.15 建立、5.17 編輯（草稿或已駁回）；批序號可於草稿暫缺，送審前由後端要求完整（ADR-061）。 */
+/** 介面 5.14 建立、5.17 編輯（草稿或已駁回）；批序號可於草稿暫缺，送審前由後端要求完整（ADR-061）。 */
 @Component({
   selector: 'erp-transfer-form',
   imports: [FormsModule, RouterLink, TranslatePipe, NzAlertModule, NzButtonModule, NzInputModule, TrackingInput],

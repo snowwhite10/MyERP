@@ -320,7 +320,7 @@ test.describe('真實 API 採購付款與付款核銷（SQL 讀回雙斷言）',
     expect(savedSource(tw01, saved!.id), 'a draft has no posted payment').toBeUndefined();
     await showPayment(page, reference);
     await expect(page.getByTestId(`fi-pp-row-${saved!.id}`)).toContainText('尚未過帳');
-    await capture(page, '6.8-real-draft-light-zh-Hant');
+    await capture(page, '6.5-real-draft-light-zh-Hant');
 
     await page.getByTestId('fi-pp-submit').click();
     await expect(page.getByTestId('fi-pp-notice')).toContainText(
@@ -339,7 +339,7 @@ test.describe('真實 API 採購付款與付款核銷（SQL 讀回雙斷言）',
     await expect(row).toContainText('已過帳');
     await expect(row).toContainText(`#${source!.journalId}`);
     await expect(page.getByTestId(`fi-pp-unapplied-${saved!.id}`)).toHaveText(`${grouped(amount)} TWD`);
-    await capture(page, '6.9-real-posted-light-zh-Hant');
+    await capture(page, '6.6-real-posted-light-zh-Hant');
     // Only payments with something left to apply: the posted payment is listed.
     await page.getByTestId('fi-pp-unapplied-only').check();
     await page.getByTestId('fi-pp-search').click();
@@ -373,7 +373,7 @@ test.describe('真實 API 採購付款與付款核銷（SQL 讀回雙斷言）',
     await expect(page.getByTestId(`fi-pset-form-amount-${payableB.payableId}`)).toHaveValue('1050');
     await page.getByTestId(`fi-pset-form-amount-${payableB.payableId}`).fill('900.25');
     await expect(page.getByTestId('fi-pset-form-remaining')).toHaveText('499.75');
-    await capture(page, '6.16-real-create-light-zh-Hant');
+    await capture(page, '6.11-real-create-light-zh-Hant');
     await page.getByTestId('fi-pset-save').click();
     await expect(page).toHaveURL(/\/ap\/payment-settlements$/);
 
@@ -414,7 +414,7 @@ test.describe('真實 API 採購付款與付款核銷（SQL 讀回雙斷言）',
     await expect(page.getByTestId(`fi-pset-reduction-${payableB.payableId}`)).toHaveText(`應付 #${payableB.payableId}：減少 900.25，目前未清 149.75`);
     await expect(page.getByTestId(`fi-pset-journal-${draft.id}`)).toHaveText(`#${writeOff!.journalId}`);
     await expect(page.getByTestId(`fi-pset-submit-${draft.id}`)).toHaveCount(0);
-    await capture(page, '6.15-real-posted-light-zh-Hant');
+    await capture(page, '6.10-real-posted-light-zh-Hant');
     await page.getByTestId(`fi-pset-view-${draft.id}`).click();
     await expect(page.getByTestId('fi-pset-detail-unapplied')).toHaveText('499.75 TWD');
     await expect(page.getByTestId('fi-pset-line-open-2')).toHaveText('149.75');
@@ -443,7 +443,7 @@ test.describe('真實 API 採購付款與付款核銷（SQL 讀回雙斷言）',
     expect(savedPayment(tw01, reference)).toMatchObject({ status: 'Pending', amount: exact(amount) });
     expect(savedSource(tw01, draft.id), 'pending approval has no GL or AP effect').toBeUndefined();
     await expect(page.getByTestId(`fi-pp-row-${draft.id}`)).toContainText('尚未過帳');
-    await capture(page, '6.9-real-pending-light-zh-Hant');
+    await capture(page, '6.6-real-pending-light-zh-Hant');
 
     const [instance] = sql<{ id: number }>(`SELECT TOP 1 id FROM sys_approval_instance WHERE company_id = ${tw01}
       AND document_type = '${PAYMENT_TYPE}' AND document_id = ${draft.id} ORDER BY id DESC`);
@@ -493,7 +493,7 @@ test.describe('真實 API 採購付款與付款核銷（SQL 讀回雙斷言）',
     expect(count('gl_journal', tw01)).toBe(journals);
     expect(sql<{ n: number }>(`SELECT COUNT(*) AS n FROM sys_approval_instance WHERE company_id = ${tw01}
       AND document_type = '${SETTLEMENT_TYPE}' AND document_id = ${second.id}`)[0]!.n, 'no SYS round is kept').toBe(0);
-    await capture(page, '6.15-real-line-error-light-zh-Hant');
+    await capture(page, '6.10-real-line-error-light-zh-Hant');
   });
 
   test('FI-PP-REAL-005 viewer reads payments and write-offs without any write action; the API refuses writes', async ({ page }) => {
@@ -515,7 +515,7 @@ test.describe('真實 API 採購付款與付款核銷（SQL 讀回雙斷言）',
     await showSettlement(page, documentNo);
     await expect(page.getByTestId(`fi-pset-status-${draft.id}`)).toHaveText('草稿');
     for (const action of ['edit', 'submit', 'withdraw', 'delete']) await expect(page.getByTestId(`fi-pset-${action}-${draft.id}`)).toHaveCount(0);
-    await capture(page, '6.15-real-viewer-light-zh-Hant');
+    await capture(page, '6.10-real-viewer-light-zh-Hant');
     const denied = await apis.viewer!.post(`${root}/ap/payment-settlements/${draft.id}/submit`, { data: { version: draft.version } });
     expect(denied.status()).toBe(403);
     const deniedPayment = await apis.viewer!.post(`${root}/ap/purchase-payments`, { data: { supplierId: supplier.id,

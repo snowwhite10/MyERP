@@ -20,6 +20,10 @@ public static partial class OutputTextChecker
     public const string ForbiddenNameCode = "OUTPUT_FORBIDDEN_NAME";
     public const string PendingScreenshotCode = "OUTPUT_PENDING_SCREENSHOT";
     public const string ImageMissingCode = "OUTPUT_UI_IMAGE_MISSING";
+    public const string InternalReferenceCode = "OUTPUT_INTERNAL_REFERENCE";
+    public const string SpellingVariantCode = "OUTPUT_SPELLING_VARIANT";
+    public const string ExternalAccessCode = "OUTPUT_EXTERNAL_ACCESS";
+    public const string FigureNumberCode = "OUTPUT_FIGURE_NUMBER";
 
     /// <summary>Heading level of one interface inside the screenshot chapter (for example 4.2.1.8.2 Client Create Interface).</summary>
     private const int InterfaceHeadingLevel = 5;
@@ -28,6 +32,27 @@ public static partial class OutputTextChecker
 
     [GeneratedRegex(@"blue[\s\-_]*whale|lanwei|藍微|蓝微", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex ForbiddenNamePattern();
+
+    /// <summary>
+    /// Project-internal files and process words that a customer document must not cite (ADR-297): the AI instructions,
+    /// repository paths and Markdown files, decision-record numbers, work units, progress records and the document generator.
+    /// </summary>
+    [GeneratedRegex(@"\bMASTER_PROMPT\b|\bCLAUDE\.md\b|\bAGENTS\.md\b|\bstate\.json\b|\bdocs/|\b[\w-]+\.md\b|\bADR-\d+|\bwork[- ]units?\b|\bWU-[A-Z]|(?-i:\bDocGen\b)|\bdocument generator\b|\bprogress (?:report|record|register|log)\b|\bai[- ]runner\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex InternalReferencePattern();
+
+    /// <summary>British spellings; the documents use American English throughout (third-party review checklist item 12).</summary>
+    [GeneratedRegex(@"\b(?:un)?(?:authori|organi|reali|recogni|synchroni|capitali|emphasi|optimi|priori|minimi|maximi|summari|categori|normali|finali|initiali|customi|seriali|utili|standardi|visuali|itemi|locali|characteri|harmoni|apologi)s(?:e|es|ed|ing|ation|ations)\b|\b(?:behaviour|colour|centre|honour|labour|favour|neighbour|catalogue|licence)s?\b|\b(?:behavioural|coloured|honoured|favoured|analysed|analysing)\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex SpellingVariantPattern();
+
+    /// <summary>
+    /// MyERP is an internal system reached over the company intranet; documents must not describe access from or links to
+    /// outside networks (third-party review checklist item 5).
+    /// </summary>
+    [GeneratedRegex(@"\binternet\b|\bpublic(?:ly)?[- ](?:repository|network|internet|access(?:ible)?|url|endpoint|website)\b|\bcloud\b|\bSaaS\b|\bCDN\b|\bthird[- ]party (?:service|api|website|cloud)\b|\bremote access\b|\baccessible from anywhere\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex ExternalAccessPattern();
+
+    [GeneratedRegex(@"^Figure\s+(\d+(?:\.\d+)*)\s", RegexOptions.CultureInvariant)]
+    private static partial Regex FigureNumberPattern();
 
     [GeneratedRegex(@"^(\d+(?:\.\d+)*)(?:\s|$)", RegexOptions.CultureInvariant)]
     private static partial Regex HeadingNumberPattern();
@@ -69,6 +94,7 @@ public static partial class OutputTextChecker
             var section = "(cover)";
             var sectionNumber = "";
             var index = 0;
+            var figures = 0;
             // Interface heading inside the screenshot chapter that has not yet been followed by an embedded image.
             (string Section, string Position)? imageless = null;
             void CloseInterface()
@@ -93,6 +119,7 @@ public static partial class OutputTextChecker
                     section = text;
                     var number = HeadingNumberPattern().Match(text);
                     sectionNumber = number.Success ? number.Groups[1].Value : "";
+                    figures = 0;
                     if (screenshotSection is not null
                         && style == ReferenceStyles.HeadingStyleId(InterfaceHeadingLevel)
                         && sectionNumber.StartsWith(screenshotSection + ".", StringComparison.Ordinal))
@@ -106,6 +133,18 @@ public static partial class OutputTextChecker
                 }
 
                 hits.Inspect(section, position, text);
+
+                // The n-th figure under heading 4.1.1.1 must be "Figure 4.1.1.1.n" (third-party review checklist item 8).
+                if (style == ReferenceStyles.CaptionStyleId && text.StartsWith("Figure", StringComparison.Ordinal) && sectionNumber.Length > 0)
+                {
+                    var expected = string.Create(CultureInfo.InvariantCulture, $"{sectionNumber}.{++figures}");
+                    var actual = FigureNumberPattern().Match(text);
+                    if (!actual.Success || actual.Groups[1].Value != expected)
+                    {
+                        hits.Add(FigureNumberCode, section, position, Snippet(text, 0), $"figure caption(s) not numbered after their section (expected Figure {expected} …)");
+                    }
+                }
+
                 if (screenshotSection is not null
                     && text.StartsWith("[Pending]", StringComparison.Ordinal)
                     && (sectionNumber == screenshotSection || sectionNumber.StartsWith(screenshotSection + ".", StringComparison.Ordinal)))
@@ -245,6 +284,24 @@ public static partial class OutputTextChecker
             if (name.Success)
             {
                 Add(ForbiddenNameCode, section, position, Snippet(text, name.Index), "mention the internal reference system (CR-H14)");
+            }
+
+            var internalReference = InternalReferencePattern().Match(text);
+            if (internalReference.Success)
+            {
+                Add(InternalReferenceCode, section, position, Snippet(text, internalReference.Index), "cite project-internal files or process records (ADR-297)");
+            }
+
+            var spelling = SpellingVariantPattern().Match(text);
+            if (spelling.Success)
+            {
+                Add(SpellingVariantCode, section, position, Snippet(text, spelling.Index), "use British spelling (use American English, ADR-297)");
+            }
+
+            var external = ExternalAccessPattern().Match(text);
+            if (external.Success)
+            {
+                Add(ExternalAccessCode, section, position, Snippet(text, external.Index), "describe access from or links to outside networks (intranet-only system, ADR-297)");
             }
         }
 

@@ -4,7 +4,7 @@ using MyERP.Shared.Infrastructure.Persistence;
 
 namespace MyERP.Modules.Sales.Infrastructure;
 
-/// <summary>sal_price_rule (REQ_DS43.204, WU-SD-005a8, ADR-157).</summary>
+/// <summary>sal_price_rule (REQ_DS43.119, WU-SD-005a8, ADR-157).</summary>
 public sealed class SalesPriceRuleDbModel : IModuleDbModel
 {
     public void Configure(ModelBuilder modelBuilder)

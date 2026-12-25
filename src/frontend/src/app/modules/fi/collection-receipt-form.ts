@@ -32,7 +32,7 @@ const FIELD_OF_CODE: Record<string, CollectionReceiptField> = {
 };
 
 /**
- * Sales collection receipt create / edit (4.4.1.6.2–3, WU-FI-005c1, REQ_F4116.1.13). Customer and fund account come
+ * Sales collection receipt create / edit (4.4.1.6.22–23, WU-FI-005c1, REQ_F4116.1.13). Customer and fund account come
  * from MD pickers; the amount is kept as typed text and sent exactly. Only Draft / Rejected receipts are editable (saving a
  * Rejected one returns it to Draft); other states show why the form is read-only. Field rules mirror the server (BR-FI-156).
  */

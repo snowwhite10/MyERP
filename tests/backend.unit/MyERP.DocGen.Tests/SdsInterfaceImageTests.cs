@@ -87,7 +87,7 @@ public sealed class SdsInterfaceImageTests
             using var document = WordprocessingDocument.Open(docx, false);
             var body = document.MainDocumentPart!.Document!.Body!;
             body.Descendants<W.Drawing>().Should().ContainSingle();
-            body.InnerText.Should().Contain("Figure 4.2.1.8.2 Client Create Interface (Wireframe \u2013 planned interface)")
+            body.InnerText.Should().Contain("Figure 4.2.1.8.2.1 Client Create Interface (Wireframe \u2013 planned interface)")
                 .And.NotContain("See the prototype");
         }
         finally

@@ -7,7 +7,7 @@ namespace MyERP.DocGen.Generation;
 
 /// <summary>
 /// BlueWhale SRS / SDS 第 1–3 層標題（WU-P0-013 從參考 docx 抽出；參考檔不提交，所以內建於此）。
-/// 已套用 MyERP 修正：「4.1.1 General Functionsdata」補空格。SRS 2.2.x 依 MyERP 模組產生，不比對。
+/// 已套用 MyERP 修正：「4.1.1 General Functionsdata」去掉原文誤植的「data」。SRS 2.2.x 依 MyERP 模組產生，不比對。
 /// </summary>
 public static partial class ReferenceOutline
 {
@@ -41,7 +41,7 @@ public static partial class ReferenceOutline
         3|3.2.3 Technical Feasibility
         1|4 Requirement Analysis
         2|4.1 Functional Requirements
-        3|4.1.1 General Functions data
+        3|4.1.1 General Functions
         2|4.2 Non-Functional Requirements
         3|4.2.1 Performance
         3|4.2.2 Security
@@ -86,7 +86,7 @@ public static partial class ReferenceOutline
     /// <summary>MyERP 對 BlueWhale 標題的已知修正（reference-notes.md 第 4 節）。</summary>
     private static readonly Dictionary<string, string> KnownFixes = new(StringComparer.Ordinal)
     {
-        ["4.1.1 General Functionsdata"] = "4.1.1 General Functions data",
+        ["4.1.1 General Functionsdata"] = "4.1.1 General Functions",
     };
 
     /// <summary>只取第 1–3 層，並略過 SRS 2.2.x（MyERP 依模組產生）。</summary>

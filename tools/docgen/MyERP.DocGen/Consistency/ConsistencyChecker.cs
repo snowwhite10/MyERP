@@ -35,6 +35,9 @@ public static partial class ConsistencyChecker
         CheckReferences(issues, set);
         CheckCoverage(issues, set);
         CheckInterfaceOrder(issues, input.Srs.Outline, input.Sds.Outline);
+        CheckHeadingSequence(issues, "SRS", input.Srs.Outline);
+        CheckHeadingSequence(issues, "SDS", input.Sds.Outline);
+        CheckModuleSections(issues, input.Srs.Outline, input.Sds.Outline);
         CheckOutline(issues, "OUTLINE_SRS", ReferenceOutline.Srs, input.Srs.Outline, IssueSeverity.Error);
         CheckOutline(issues, "OUTLINE_SDS", ReferenceOutline.Sds, input.Sds.Outline, IssueSeverity.Error);
         if (input.ReferenceSrs is not null)
@@ -89,9 +92,153 @@ public static partial class ConsistencyChecker
             issues.Add(new SourceIssue(IssueSeverity.Error, "UNKNOWN_MODULE", $"'{id}' uses SRS module {module}, which is not in the module catalog (MASTER_PROMPT 15.1).", location));
         }
 
-        foreach (var f in set.Functional.Where(f => !set.SubFunctions.Any(s => s.Module == f.Module && s.Number == f.SubFunction)))
+        // A missing name would be printed as "Function N" in SRS 4.1.1 (ADR-297).
+        foreach (var f in set.Functional.Where(f => !set.SubFunctions.Any(s => s.Module == f.Module && s.Number == f.SubFunction))
+                     .GroupBy(f => (f.Module, f.SubFunction)).Select(g => g.First()))
         {
-            issues.Add(new SourceIssue(IssueSeverity.Warning, "MISSING_SUBFUNCTION", $"'{f.Id}' has no sub-function name for {f.Module}.{f.SubFunction} (add a 'Sub-function No. | Sub-function' table).", f.Location));
+            issues.Add(new SourceIssue(IssueSeverity.Error, "MISSING_SUBFUNCTION", $"'{f.Id}' has no sub-function name for {f.Module}.{f.SubFunction} (add a 'Sub-function No. | Sub-function' table).", f.Location));
+        }
+
+        CheckNumbering(issues, set);
+
+        // SRS 4.1, 4.4, 4.5 and SDS 4.2 must list the same modules in the same order (ADR-297).
+        var withFunctions = set.Functional.Select(f => f.Module).ToHashSet();
+        var withInterfaces = set.Interfaces.Select(i => i.Module).ToHashSet();
+        foreach (var module in withFunctions.Except(withInterfaces).Order())
+        {
+            var first = set.Functional.First(f => f.Module == module);
+            issues.Add(new SourceIssue(IssueSeverity.Error, "MODULE_SECTION_MISMATCH", $"Module {module} {ModuleCatalog.NameOf(module)} has functional requirements but no interfaces, so SRS 4.1 and SRS 4.4/4.5/SDS 4.2 would list different modules (define its interfaces, planned ones in planned-interfaces.md).", first.Location));
+        }
+
+        foreach (var module in withInterfaces.Except(withFunctions).Order())
+        {
+            var first = set.Interfaces.First(i => i.Module == module);
+            issues.Add(new SourceIssue(IssueSeverity.Error, "MODULE_SECTION_MISMATCH", $"Module {module} {ModuleCatalog.NameOf(module)} has interfaces but no functional requirements.", first.Location));
+        }
+    }
+
+    [GeneratedRegex(@"^(\d+(?:\.\d+)*)\s+(.*)$", RegexOptions.CultureInvariant)]
+    private static partial Regex NumberedHeading();
+
+    [GeneratedRegex(@"^(?:Function|Module|Interface|Sub-function)\s+\d+$", RegexOptions.CultureInvariant)]
+    private static partial Regex PlaceholderName();
+
+    /// <summary>
+    /// Headings of one document must be numbered in sequence: the depth of the number equals the heading level, and each
+    /// heading continues its parent (1.6 → 1.7, 4.1.1.5.7 → 4.1.1.5.8, 4.4.1.2.17 → 4.4.1.3). Placeholder titles such as
+    /// "Function 3" are errors too (third-party review checklist, ADR-297).
+    /// </summary>
+    private static void CheckHeadingSequence(List<SourceIssue> issues, string document, IReadOnlyList<OutlineEntry> outline)
+    {
+        var previous = new List<int>();
+        foreach (var entry in outline)
+        {
+            var match = NumberedHeading().Match(entry.Text);
+            if (!match.Success)
+            {
+                continue;
+            }
+
+            var numbers = match.Groups[1].Value.Split('.').Select(int.Parse).ToList();
+            if (PlaceholderName().IsMatch(match.Groups[2].Value.Trim()))
+            {
+                issues.Add(new SourceIssue(IssueSeverity.Error, "HEADING_PLACEHOLDER", $"{document} heading '{entry.Text}' has a placeholder title instead of a real name."));
+            }
+
+            if (numbers.Count != entry.Level)
+            {
+                issues.Add(new SourceIssue(IssueSeverity.Error, "HEADING_LEVEL", $"{document} heading '{entry.Text}' is level {entry.Level} but its number has {numbers.Count} part(s)."));
+            }
+
+            List<int> expected;
+            if (numbers.Count <= previous.Count)
+            {
+                expected = previous.Take(numbers.Count - 1).Append(previous[numbers.Count - 1] + 1).ToList();
+            }
+            else
+            {
+                expected = previous.Concat(Enumerable.Repeat(1, numbers.Count - previous.Count)).ToList();
+            }
+
+            if (!expected.SequenceEqual(numbers))
+            {
+                issues.Add(new SourceIssue(IssueSeverity.Error, "HEADING_SEQUENCE", $"{document} heading '{entry.Text}' should be numbered {string.Join('.', expected)} (headings must not skip numbers)."));
+            }
+
+            previous = numbers;
+        }
+    }
+
+    /// <summary>
+    /// SRS 4.1.1 (functional requirements), 4.4.1, 4.5.1 and SDS 4.2.1 must name the same modules in the same order, and
+    /// the three interface chapters the same interfaces (third-party review checklist item 11, ADR-297).
+    /// </summary>
+    private static void CheckModuleSections(List<SourceIssue> issues, IReadOnlyList<OutlineEntry> srs, IReadOnlyList<OutlineEntry> sds)
+    {
+        static List<string> Modules(IReadOnlyList<OutlineEntry> outline, string prefix) => outline
+            .Where(e => e.Level == 4 && e.Text.StartsWith(prefix + ".", StringComparison.Ordinal))
+            .Select(e => e.Text[(prefix.Length + 1)..])
+            .Select(t => t.EndsWith(" Module", StringComparison.Ordinal) ? t[..^" Module".Length] : t)
+            .ToList();
+
+        var functional = Modules(srs, "4.1.1");
+        foreach (var (name, other) in new[] { ("SRS 4.4.1", Modules(srs, "4.4.1")), ("SRS 4.5.1", Modules(srs, "4.5.1")), ("SDS 4.2.1", Modules(sds, "4.2.1")) })
+        {
+            if (!functional.SequenceEqual(other, StringComparer.Ordinal))
+            {
+                issues.Add(new SourceIssue(IssueSeverity.Error, "MODULE_SECTION_MISMATCH",
+                    $"SRS 4.1.1 lists modules [{string.Join(", ", functional)}] but {name} lists [{string.Join(", ", other)}]; all four chapters must list the same modules in the same order."));
+            }
+        }
+    }
+
+    /// <summary>
+    /// Every numbering level must run 1, 2, 3 … without gaps (ADR-297): modules, sub-functions, REQ_F sequences, interfaces,
+    /// interface items, REQ_DS43 and REQ_NF. After deleting or moving a requirement run tools/scripts/renumber-requirements.mjs.
+    /// </summary>
+    private static void CheckNumbering(List<SourceIssue> issues, RequirementSet set)
+    {
+        void Gaps(string what, IEnumerable<int> numbers, SourceLocation? location)
+        {
+            var present = numbers.Distinct().Order().ToList();
+            if (present.Count == 0)
+            {
+                return;
+            }
+
+            var missing = Enumerable.Range(1, present[^1]).Except(present).ToList();
+            if (missing.Count > 0)
+            {
+                issues.Add(new SourceIssue(IssueSeverity.Error, "NUMBERING_GAP",
+                    $"{what} skips {string.Join(", ", missing.Take(10))}{(missing.Count > 10 ? ", …" : "")} (numbers must be contiguous; run tools/scripts/renumber-requirements.mjs).", location));
+            }
+        }
+
+        Gaps("SRS module numbering", set.Functional.Select(f => f.Module).Concat(set.Interfaces.Select(i => i.Module)), set.Functional.FirstOrDefault()?.Location);
+        foreach (var module in set.Functional.GroupBy(f => f.Module))
+        {
+            var subs = module.Select(f => f.SubFunction).Concat(set.SubFunctions.Where(s => s.Module == module.Key).Select(s => s.Number));
+            Gaps($"Module {module.Key} sub-function numbering", subs, module.First().Location);
+            foreach (var sub in module.GroupBy(f => f.SubFunction))
+            {
+                Gaps($"REQ_F411{module.Key}.{sub.Key}.x numbering", sub.Select(f => f.Sequence), sub.First().Location);
+            }
+        }
+
+        foreach (var module in set.Interfaces.GroupBy(i => i.Module))
+        {
+            Gaps($"Module {module.Key} interface numbering", module.Select(i => i.Number), module.First().Location);
+        }
+
+        foreach (var definition in set.InterfaceItems.GroupBy(i => i.InterfaceKey))
+        {
+            Gaps($"REQ_IO_A{definition.Key}.x numbering", definition.Select(i => i.Sequence), definition.First().Location);
+        }
+
+        Gaps("REQ_DS43 numbering", set.DataStructures.Select(d => d.Sequence), set.DataStructures.FirstOrDefault()?.Location);
+        foreach (var section in set.NonFunctional.GroupBy(n => n.Section))
+        {
+            Gaps($"REQ_NF42{section.Key}.x numbering", section.Select(n => n.Sequence), section.First().Location);
         }
     }
 

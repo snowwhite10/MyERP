@@ -7,7 +7,7 @@ using MyERP.Shared.Paging;
 
 namespace MyERP.Modules.Inventory.Api;
 
-/// <summary>唯讀暫估庫存成本；結果不能直接用於財務過帳（REQ_F4115.25.1–3）。</summary>
+/// <summary>唯讀暫估庫存成本；結果不能直接用於財務過帳（REQ_F4115.13.1–3）。</summary>
 [ApiController]
 [Route("api/v1/inv/valuations")]
 [Produces("application/json")]

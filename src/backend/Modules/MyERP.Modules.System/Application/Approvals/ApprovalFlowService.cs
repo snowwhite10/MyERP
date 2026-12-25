@@ -21,7 +21,7 @@ public sealed record ApprovalStepDetail(int StepNo, string Name, ApproverType Ap
 public sealed record ApprovalFlowDetail(
     long Id, string DocumentType, string Name, bool AllowSelfApproval, bool IsActive, IReadOnlyList<ApprovalStepDetail> Steps, int Version);
 
-/// <summary>審批流程維護（REQ_F4118.29.1–2）。只處理目前公司的流程；呼叫端以權限代碼保護。</summary>
+/// <summary>審批流程維護（REQ_F4118.27.1–2）。只處理目前公司的流程；呼叫端以權限代碼保護。</summary>
 public sealed class ApprovalFlowService(MyErpDbContext db)
 {
     public const string NotFound = "SYS.APPROVAL_FLOW.NOT_FOUND";

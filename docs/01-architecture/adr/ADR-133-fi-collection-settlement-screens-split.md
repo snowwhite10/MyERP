@@ -9,8 +9,8 @@ WU-FI-005c2b covered the whole settlement UI: the list, the detail with lines, t
 ## Decision
 
 - **Split.** WU-FI-005c2b is split into:
-  - **005c2b1:** `/ar/collection-settlements` list, detail with lines, Submit / Withdraw / Delete, and the error and `lineErrors` display for refused actions (interface 6.29).
-  - **005c2b2:** the create / edit allocation form (interface 6.30) and the list's New / Edit entry points.
+  - **005c2b1:** `/ar/collection-settlements` list, detail with lines, Submit / Withdraw / Delete, and the error and `lineErrors` display for refused actions (interface 6.24).
+  - **005c2b2:** the create / edit allocation form (interface 6.25) and the list's New / Edit entry points.
   The parent does not count.
 - **Menu and permissions.** Finance → Collection settlements, shown only with `AR.SETTLEMENT.VIEW`; each row action needs its own `AR.SETTLEMENT.*` permission. Receipt permissions grant nothing here, matching the API (ADR-130).
 - **Line errors on the list.** A submit can be refused with 422 `FI.COLLECTION_WRITEOFF.ALLOCATION_INVALID` and `lineErrors` (the posting re-check, BR-FI-040). The list shows the banner and then one line per refused allocation: "Line n (receivable #id): reason". Reasons are i18n keys under `errors.FI.COLLECTION_WRITEOFF.LINE.*`. An unknown reason falls back to a generic line text, so the screen never shows a raw code.

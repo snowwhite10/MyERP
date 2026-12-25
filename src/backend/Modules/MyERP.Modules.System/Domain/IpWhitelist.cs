@@ -4,7 +4,7 @@ using MyERP.Shared.Security;
 namespace MyERP.Modules.System.Domain;
 
 /// <summary>
-/// IP 白名單（sys_ip_whitelist，REQ_DS43.102）：全系統設定，不分公司。層級為角色時只有 <see cref="RoleId"/>、為用戶時只有
+/// IP 白名單（sys_ip_whitelist，REQ_DS43.18）：全系統設定，不分公司。層級為角色時只有 <see cref="RoleId"/>、為用戶時只有
 /// <see cref="UserId"/>（CHECK 保護）。<see cref="IpRange"/> 存正規化文字（見 <see cref="MyERP.Shared.Security.IpRange"/>）。
 /// 有效期限為含頭尾的日期（<c>IClock</c> 時區），空白表示不限。不刪除，以停用處理。
 /// </summary>

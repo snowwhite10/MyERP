@@ -1,4 +1,4 @@
-// 介面 8.16（REQ_F4118.45.5–6）：物料屬性對話框的查看、整批儲存、選項過濾與伺服器列錯誤（ADR-045）。
+// 介面 8.16（REQ_F4118.42.5–6）：物料屬性對話框的查看、整批儲存、選項過濾與伺服器列錯誤（ADR-045）。
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ANIMATION_MODULE_TYPE } from '@angular/core';

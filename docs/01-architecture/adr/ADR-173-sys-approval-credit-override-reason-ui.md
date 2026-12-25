@@ -5,7 +5,7 @@ Date: 2026-11-23. Status: Accepted (WU-SD-006c2).
 ## Context
 
 ADR-171 lets the approver of the final `SAL.ORDER` step send `overrideReason` with
-`POST /api/v1/sys/approvals/{id}/approve`. The Approval Inbox Interface 8.70 had no way to send it, so an
+`POST /api/v1/sys/approvals/{id}/approve`. The Approval Inbox Interface 8.65 had no way to send it, so an
 over-limit order could only be rejected from the page. SYS stays generic: it does not know whether a document is
 over its credit limit before the decision.
 
@@ -41,7 +41,7 @@ over its credit limit before the decision.
 
 ## Consequences
 
-- REQ_IO_A8.70.3 (Credit Override Reason) and REQ_IO_A8.70.4 (Credit Excess alert) are added to the SYS
+- REQ_IO_A8.65.3 (Credit Override Reason) and REQ_IO_A8.65.4 (Credit Excess alert) are added to the SYS
   ui-spec. There is no backend change and no migration.
 - The SYS front end lists the SD and FI credit error codes it explains (`APPROVAL_ERROR_CODES`). This is a
   front-end message mapping only; SYS backend still knows nothing about SD.

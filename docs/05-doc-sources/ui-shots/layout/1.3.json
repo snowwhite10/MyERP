@@ -1,14 +1,11 @@
-{"frame":false,"width":1280,"active":"","items":[
-{"k":"box","x":0,"y":0,"w":1280,"h":800,"n":"Current password | password current | current"},
-{"k":"box","x":0,"y":0,"w":1280,"h":800,"n":"change password page | Current password | password current | current"},
-{"k":"box","x":420,"y":175,"w":440,"h":450,"n":"Current password | password current | current"},
-{"k":"text","x":453,"y":211,"w":224,"h":37,"t":"Change password","s":28},
-{"k":"text","x":453,"y":275,"w":109,"h":19,"t":"Current password","s":14},
-{"k":"input","x":453,"y":306,"w":374,"h":32,"n":"Current password | password current | current"},
-{"k":"text","x":453,"y":357,"w":90,"h":19,"t":"New password","s":14},
-{"k":"input","x":453,"y":388,"w":374,"h":32,"n":"New password | password new | next"},
-{"k":"text","x":453,"y":439,"w":141,"h":19,"t":"Confirm new password","s":14},
-{"k":"input","x":453,"y":470,"w":374,"h":32,"n":"Confirm new password | password confirm | confirm"},
-{"k":"button","x":453,"y":528,"w":374,"h":32,"t":"Change password","s":14,"n":"password submit","p":1},
-{"k":"link","x":453,"y":570,"w":374,"h":22,"t":"Back to home","s":14}
+{"frame":true,"width":1060,"active":"","items":[
+{"k":"box","x":-220,"y":-56,"w":1280,"h":800},
+{"k":"text","x":210,"y":27,"w":215,"h":37,"t":"Personal settings","s":28},
+{"k":"box","x":210,"y":82,"w":640,"h":272},
+{"k":"text","x":234,"y":107,"w":291,"h":19,"t":"Language and theme are saved in this browser.","s":14},
+{"k":"text","x":234,"y":147,"w":61,"h":19,"t":"Language","s":14},
+{"k":"select","x":234,"y":174,"w":592,"h":32,"t":"English","n":"personal language"},
+{"k":"text","x":234,"y":225,"w":42,"h":19,"t":"Theme","s":14},
+{"k":"select","x":234,"y":252,"w":592,"h":32,"t":"Light","n":"personal theme"},
+{"k":"link","x":234,"y":308,"w":85,"h":22,"t":"Back to home","s":14}
 ]}

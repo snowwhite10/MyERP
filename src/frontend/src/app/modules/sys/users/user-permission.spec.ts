@@ -1,4 +1,4 @@
-// 介面 8.65（REQ_F4118.25.6、REQ_F4118.25.8）：用戶權限對話框與 API。
+// 介面 8.60（REQ_F4118.23.6、REQ_F4118.23.8）：用戶權限對話框與 API。
 import { HttpErrorResponse, provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting, TestRequest } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';

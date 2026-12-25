@@ -8,9 +8,9 @@ Status: Accepted
 
 BR-FI-052/053/054/055 require FI to post a saved other collection (non-invoice earned income) inside the SYS
 final-approval transaction: re-read the saved Draft/Pending document, check MD income category and fund account, use
-FI's versioned category→income account map (`gl_other_collection_account_map`, REQ_DS43.243), lock
+FI's versioned category→income account map (`gl_other_collection_account_map`, REQ_DS43.158), lock
 company/bank/reference, collection source and GL keys in a fixed order, debit bank and credit income, and write the
-permanent source `ar_other_collection_source` (REQ_DS43.242). The posting must create no AR receivable, allocation,
+permanent source `ar_other_collection_source` (REQ_DS43.157). The posting must create no AR receivable, allocation,
 unapplied collection or credit-exposure change. WU-FI-010a2o2 (cash side of the same transaction) was scheduled
 directly after 007a4; ADR-211 (other payment) already established the full pattern including the
 `fi_cash_book_line` write added by 010a2o1.

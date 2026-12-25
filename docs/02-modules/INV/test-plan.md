@@ -10,20 +10,20 @@
 
 | Test Case ID | Related REQ_F | Category / layer | Expected | Status |
 |---|---|---|---|---|
-| INV-MOV-SNAP-001 | REQ_F4115.28.1, REQ_F4115.28.2 | 正常 I | 同公司兩倉、入出庫跨兩頁，`totalRows`、摘要、行內容與 SQL 已提交異動一致；重讀每頁完全相同。 | TODO |
-| INV-MOV-SNAP-002 | REQ_F4115.28.1, REQ_F4115.28.2 | 正常／空集合 I | 有權且範圍內無異動時回 `Complete`、0、可驗空摘要，SCM 才可解讀為零；查詢失敗不可回同形狀。 | TODO |
-| INV-MOV-SNAP-003 | REQ_F4115.28.1, REQ_F4115.28.2 | 邊界 U,I | `pageSize` 1、500 可用，0／501、空日期、倒置日期、367 日、重複／非正物料或倉庫 ID 拒絕或按契約 canonical 化；月末、跨年、閏日含兩端；六位小數與 signed direction 精確。 | TODO |
-| INV-MOV-SNAP-004 | REQ_F4115.28.2 | 競態 I | 兩連線：A 讀首頁前 B 分配較小 identity 但不提交，C 提交較大 ID；A 固化後 B 才提交，舊 cursor 不含 B，新 cursor 含 B；不能用最大 ID 當提交截止。 | TODO |
-| INV-MOV-SNAP-005 | REQ_F4115.28.2, REQ_F4115.28.3 | 競態／倒填 I | 兩頁之間新增、倒填日期或提交沖回，舊 cursor 各頁、count、digest 不變，下一 cursor 才含新行，且按 `(businessDate,movementId)` 重新排序。 | TODO |
-| INV-MOV-SNAP-006 | REQ_F4115.28.2 | 重複／衝突 U,I | 同 cursor 同頁 token 重送冪等；跨 cursor token、改 filter 或改 pageSize 回 409，不能混頁；異動來源重放相同快照只一行，改內容仍按既有 409。 | TODO |
-| INV-MOV-SNAP-007 | REQ_F4115.28.3 | 沖回／關聯 I | 有效全部及部分沖回以反方向新 Posted 行連明確原 movement ID；正負同量但非沖回不可誤判；超額、重複、他公司或不存在原行整筆回滾，原行不可改寫。 | TODO |
-| INV-MOV-SNAP-008 | REQ_F4115.28.2 | 保存與到期 U,I | cursor 發出前 manifest 已提交；用 fake IClock 驗發出後 90 日邊界仍可重放、到期後回明確過期；清理不能刪有效行，SCM 已保存 manifest 不受影響。 | TODO |
-| INV-MOV-SNAP-009 | REQ_F4115.28.1, REQ_F4115.28.2 | 權限 I | 匿名拒絕、缺 `INV.MOVEMENT_SNAPSHOT.VIEW` 拒絕；他公司／超物料或倉庫資料範圍在首頁及後續頁均不洩漏 count、digest、cursor 是否存在；中途撤權後禁止重放。 | TODO |
-| INV-MOV-SNAP-010 | REQ_F4115.28.1, REQ_F4115.28.2, REQ_F4115.28.3 | 狀態 I | 草稿、待審、駁回、未提交、作廢但無過帳異動都不出現；已 Posted 即使 MD 引用後停用仍保留舊 cursor 與新授權查詢可見。 | TODO |
-| INV-MOV-SNAP-011 | REQ_F4115.28.2 | 部分結果／全部失敗 I | 固化中斷、第二頁證據損壞、摘要不符、取消或逾時都不回 `Complete` 的部分行；若未發 cursor 無殘留可用 manifest，已發 cursor 損壞回 `ReplayUnavailable`。 | TODO |
-| INV-MOV-SNAP-012 | REQ_F4115.28.2 | 錯誤 I | 400 無效篩選、409 token/filter 混用、410 過期、503 replay 缺損、500 traceId、連線逾時均有明確 errorCode；失敗不轉空結果，重試不暗中取得最新 cursor。 | TODO |
-| INV-MOV-SNAP-013 | REQ_F4115.28.1, REQ_F4115.28.2, REQ_F4115.28.3 | 稽核 I | 發出、重放、拒絕及到期記 actor／公司／篩選摘要／cursor 識別／結果與 traceId，不記隱藏行值；唯讀操作不更改異動帳。 | TODO |
-| INV-MOV-SNAP-014 | REQ_F4115.28.1, REQ_F4115.28.2 | 大量與上限 I | 500 行頁與多頁總數、digest 一致，10 萬異動測索引／IO 與固化記憶體上限；超服務容量明確拒絕，不可截斷並宣稱 Complete。 | TODO |
+| INV-MOV-SNAP-001 | REQ_F4115.16.1, REQ_F4115.16.2 | 正常 I | 同公司兩倉、入出庫跨兩頁，`totalRows`、摘要、行內容與 SQL 已提交異動一致；重讀每頁完全相同。 | TODO |
+| INV-MOV-SNAP-002 | REQ_F4115.16.1, REQ_F4115.16.2 | 正常／空集合 I | 有權且範圍內無異動時回 `Complete`、0、可驗空摘要，SCM 才可解讀為零；查詢失敗不可回同形狀。 | TODO |
+| INV-MOV-SNAP-003 | REQ_F4115.16.1, REQ_F4115.16.2 | 邊界 U,I | `pageSize` 1、500 可用，0／501、空日期、倒置日期、367 日、重複／非正物料或倉庫 ID 拒絕或按契約 canonical 化；月末、跨年、閏日含兩端；六位小數與 signed direction 精確。 | TODO |
+| INV-MOV-SNAP-004 | REQ_F4115.16.2 | 競態 I | 兩連線：A 讀首頁前 B 分配較小 identity 但不提交，C 提交較大 ID；A 固化後 B 才提交，舊 cursor 不含 B，新 cursor 含 B；不能用最大 ID 當提交截止。 | TODO |
+| INV-MOV-SNAP-005 | REQ_F4115.16.2, REQ_F4115.16.3 | 競態／倒填 I | 兩頁之間新增、倒填日期或提交沖回，舊 cursor 各頁、count、digest 不變，下一 cursor 才含新行，且按 `(businessDate,movementId)` 重新排序。 | TODO |
+| INV-MOV-SNAP-006 | REQ_F4115.16.2 | 重複／衝突 U,I | 同 cursor 同頁 token 重送冪等；跨 cursor token、改 filter 或改 pageSize 回 409，不能混頁；異動來源重放相同快照只一行，改內容仍按既有 409。 | TODO |
+| INV-MOV-SNAP-007 | REQ_F4115.16.3 | 沖回／關聯 I | 有效全部及部分沖回以反方向新 Posted 行連明確原 movement ID；正負同量但非沖回不可誤判；超額、重複、他公司或不存在原行整筆回滾，原行不可改寫。 | TODO |
+| INV-MOV-SNAP-008 | REQ_F4115.16.2 | 保存與到期 U,I | cursor 發出前 manifest 已提交；用 fake IClock 驗發出後 90 日邊界仍可重放、到期後回明確過期；清理不能刪有效行，SCM 已保存 manifest 不受影響。 | TODO |
+| INV-MOV-SNAP-009 | REQ_F4115.16.1, REQ_F4115.16.2 | 權限 I | 匿名拒絕、缺 `INV.MOVEMENT_SNAPSHOT.VIEW` 拒絕；他公司／超物料或倉庫資料範圍在首頁及後續頁均不洩漏 count、digest、cursor 是否存在；中途撤權後禁止重放。 | TODO |
+| INV-MOV-SNAP-010 | REQ_F4115.16.1, REQ_F4115.16.2, REQ_F4115.16.3 | 狀態 I | 草稿、待審、駁回、未提交、作廢但無過帳異動都不出現；已 Posted 即使 MD 引用後停用仍保留舊 cursor 與新授權查詢可見。 | TODO |
+| INV-MOV-SNAP-011 | REQ_F4115.16.2 | 部分結果／全部失敗 I | 固化中斷、第二頁證據損壞、摘要不符、取消或逾時都不回 `Complete` 的部分行；若未發 cursor 無殘留可用 manifest，已發 cursor 損壞回 `ReplayUnavailable`。 | TODO |
+| INV-MOV-SNAP-012 | REQ_F4115.16.2 | 錯誤 I | 400 無效篩選、409 token/filter 混用、410 過期、503 replay 缺損、500 traceId、連線逾時均有明確 errorCode；失敗不轉空結果，重試不暗中取得最新 cursor。 | TODO |
+| INV-MOV-SNAP-013 | REQ_F4115.16.1, REQ_F4115.16.2, REQ_F4115.16.3 | 稽核 I | 發出、重放、拒絕及到期記 actor／公司／篩選摘要／cursor 識別／結果與 traceId，不記隱藏行值；唯讀操作不更改異動帳。 | TODO |
+| INV-MOV-SNAP-014 | REQ_F4115.16.1, REQ_F4115.16.2 | 大量與上限 I | 500 行頁與多頁總數、digest 一致，10 萬異動測索引／IO 與固化記憶體上限；超服務容量明確拒絕，不可截斷並宣稱 Complete。 | TODO |
 
 重複代碼與已軟刪代碼不適用：reader 沒有用戶輸入代碼，仍以 006 驗證來源永久鍵及 token 衝突。部分成功／全部略過不適用：純讀固定集合，011 驗不完整必須失敗。檔案空檔、格式、編碼及匯入不適用：沒有檔案輸入或匯出；批序號匯出另由 INV-RPT 案例驗收。UI 400／409／422／500／逾時提示不適用於本內部 reader；如日後公開 HTTP 與頁面，須先增加 E2E 雙斷言和三語錯誤案例。
 
@@ -59,22 +59,22 @@
 
 | Test Case ID | Related REQ_F | Case | Expected | Status |
 |---|---|---|---|---|
-| INV-RPT-001 | REQ_F4115.27.1 | 正常進出存（I,E） | 開始日前入 10、期間入 3 出 4，期初 10、期間入 3、出 4、期末 9；畫面與 SQL 同公司同鍵數量一致 | 真實 SQL 與模擬 Playwright 分別通過；同資料聯查待 011c 前置環境 |
-| INV-RPT-002 | REQ_F4115.27.1 | 日期邊界與精度（I） | 月底／跨年／閏日皆含頭尾；開始日以前只算期初；六位小數不丟精度，`from > to`、空日期回 400 | 六位精度、含尾日、閏日、跨年及非閏年月末 1/31→2/1 通過；日期倒置及缺任一日期 400 |
-| INV-RPT-003 | REQ_F4115.27.1 | 空值、負結存與分頁（I,E） | 無異動回 0 行且不報成功；負期末照實並標異常；多頁按三鍵穩定，總數為同快照結果 | 真實 SQL 負期末／分頁、HTTP 0 行；模擬 E2E 空結果停用匯出、負期末數量與異常標籤，亮暗截圖通過 |
-| INV-RPT-004 | REQ_F4115.27.1, REQ_F4115.27.2 | 併發提交及跨頁衝突（I） | 同一次報表或匯出取一致快照，提交中的異動不半途進入；不同請求重新顯示查詢時間；不可僅以 ID 高水位充當快照 | 真實雙連線驗證查詢與匯出：匯出計數後另一連線過帳，CSV 保留原快照 1，下一查詢顯示 3 |
-| INV-RPT-005 | REQ_F4115.27.1 | 公司、資料範圍與權限（I,E） | 其他公司異動不進總數；缺 VIEW 回 403 並顯示無權限；適用目前公司資料範圍，不洩漏他公司鍵 | 017a 真實 SQL 公司隔離與 HTTP 401／403；017b HTTP 缺 EXPORT 403、完整 VIEW＋EXPORT 200；Playwright VIEW 無 EXPORT 隱藏動作與缺 VIEW 路由 403 |
-| INV-RPT-006 | REQ_F4115.27.2 | 正常完整 CSV（I,E） | 匯出所有篩選列而非畫面一頁，UTF-8 BOM、六位數量、公式字首安全；下載列數與同快照總數一致 | 真實 SQL 2 個鍵而畫面每頁 1，CSV 2 列、BOM、六位數量；Playwright 畫面 1 列、下載檔 1 列與提示相符，缺列數標頭拒絕下載；此報表目前沒有用戶文字欄 |
-| INV-RPT-007 | REQ_F4115.27.2, REQ_F4115.27.3 | 大檔、取消與全部拒絕（I,E） | 達列數上限可下載；超上限 422 且未開始輸出檔案；中斷取消 SQL 讀取，畫面顯示原因而非成功 | 通過：進出存上限 2 接受、上限 1 拒絕且 0 位元組；批號 1001 列、上限 1000 拒絕且 0 位元組；序號已取消令牌 0 位元組；兩頁 E2E 取消皆沒有下載 |
-| INV-RPT-008 | REQ_F4115.27.2 | 部分結果／全部略過（U） | 不適用：此匯出為唯讀整份成功或拒絕，沒有逐行寫入、略過或部分提交；超限不得截斷 | 不適用 |
-| INV-RPT-009 | REQ_F4115.27.1, REQ_F4115.27.2 | 狀態與關聯（I） | 草稿／待審不計；已過帳列即使來源主檔停用仍可由快照查出，讀取不改異動帳 | 報表只讀異動帳；過帳前 0 列、過帳後即使 MD 物料停用仍見原 2 單位、查詢前後異動列數不變；草稿／待審不寫異動帳由既有過帳測試保護 |
-| INV-RPT-010 | REQ_F4115.27.1, REQ_F4115.27.2 | 400／409／422／500／逾時（I,E） | 400 欄位原因、422 超限原因、500 含 traceId、逾時可重試；日期倒置須顯示截止日欄旁原因、`aria-invalid` 並聚焦，無查詢快照；409 不適用：唯讀報表沒有版本寫入衝突 | 日期 400、超限 422、缺權 403 真實 HTTP／SQL；模擬 E2E 驗日期、超限、500 traceId、斷線及逾時亮暗提示；日期倒置 E2E 先紅後綠，亮暗 2/2，沒有資料查詢或保存；409 不適用 |
-| INV-RPT-011 | REQ_F4115.27.3 | 批序號完整追溯（I,E） | 詳情預覽最多 1000，但完整 CSV 含第 1001 筆；順序穩定且公司與指定號碼一致，畫面顯示實際列數 | 通過：真實 SQL 詳情 1000／匯出 1001；Playwright 下載檔 1001 資料列、畫面提示 1001，序號真實匯出 1 列；排序按過帳時間／異動／追蹤 ID |
-| INV-RPT-012 | REQ_F4115.27.3 | 追溯不存在、跨公司及權限（I,E） | 其他公司或不存在回 404；缺任一 VIEW／EXPORT 權限回 403，VIEW 無 EXPORT 時隱藏動作；僅 TRACKING.VIEW 可讀物料／倉庫／儲位選項 | 通過：真實 SQL 批號／序號跨公司 404；HTTP 批號缺 VIEW／EXPORT 403、全權 200、跨公司 404；TRACKING.VIEW 唯一權限下選項 200、無關庫存權限下 403；E2E 唯讀隱藏動作、缺 VIEW 路由 403，亮暗截圖已檢 |
-| INV-RPT-013 | REQ_F4115.27.1, REQ_F4115.27.3 | 大量資料 SQL 計畫與 IO（I） | 10 萬異動與高頻單一批號樣本量測耗時、邏輯讀取、計畫及配置；必要索引有 migration 和回退，仍以異動帳為來源 | 通過：017a 等價聚合 SQL 10 萬筆 IO 2052→986；017c 測試批號 10,000 列追蹤表暖快取邏輯讀取 20,059→71，新覆蓋索引 migration 已在 myerp 套用；1001 列真實 EF 匯出單次 52 ms／約 1.7 MB 程序配置差值，分布與限制見 optimization-log |
-| INV-RPT-014 | REQ_F4115.27.2, REQ_F4115.27.3 | 檔案格式與編碼（U,I,E） | CSV 欄位含逗號／換行／中文／`=,+,-,@` 可安全開啟且不執行公式；無上傳輸入，空檔／超大小匯入情境不適用 | 通過：進出存 BOM／欄名／六位數量；真實 SQL 批號四個公式字首、逗號／換行／雙引號及中文，序號 `@`，Playwright 下載檔列數與畫面一致；無上傳情境不適用 |
-| INV-RPT-015 | REQ_F4115.27.2 | 匯出按鈕停用原因（E） | 尚未查詢或零列時明示先查詢有資料；匯出中明示先取消目前匯出，取消後回到可用狀態且沒有下載檔案；畫面提示與實際下載數一致 | 2026-12-16T00:02:21+08:00：title 與可見提示各先紅後綠，亮暗取消 2/2、進出存全檔 14/14；畫面數量 1 與模擬 API 一致、取消時下載 0；兩張匯出中截圖已檢 |
-| INV-RPT-016 | REQ_F4115.24.5, REQ_F4115.24.6 | 追溯列表／明細 500（E） | 500 顯示本地化錯誤與伺服器 traceId；查詢成功清除舊 traceId；明細失敗不改列表資料；亮暗均可讀 | 先紅：列表沒有 TRACE-INV-LIST；修復後列表／明細亮暗 1/1，四張截圖已逐張檢視。400／409／422、逾時與斷線沿 INV-RPT-010 及共用錯誤測試；唯讀無部分成功、無寫入重複衝突或上傳檔案 |
+| INV-RPT-001 | REQ_F4115.15.1 | 正常進出存（I,E） | 開始日前入 10、期間入 3 出 4，期初 10、期間入 3、出 4、期末 9；畫面與 SQL 同公司同鍵數量一致 | 真實 SQL 與模擬 Playwright 分別通過；同資料聯查待 011c 前置環境 |
+| INV-RPT-002 | REQ_F4115.15.1 | 日期邊界與精度（I） | 月底／跨年／閏日皆含頭尾；開始日以前只算期初；六位小數不丟精度，`from > to`、空日期回 400 | 六位精度、含尾日、閏日、跨年及非閏年月末 1/31→2/1 通過；日期倒置及缺任一日期 400 |
+| INV-RPT-003 | REQ_F4115.15.1 | 空值、負結存與分頁（I,E） | 無異動回 0 行且不報成功；負期末照實並標異常；多頁按三鍵穩定，總數為同快照結果 | 真實 SQL 負期末／分頁、HTTP 0 行；模擬 E2E 空結果停用匯出、負期末數量與異常標籤，亮暗截圖通過 |
+| INV-RPT-004 | REQ_F4115.15.1, REQ_F4115.15.2 | 併發提交及跨頁衝突（I） | 同一次報表或匯出取一致快照，提交中的異動不半途進入；不同請求重新顯示查詢時間；不可僅以 ID 高水位充當快照 | 真實雙連線驗證查詢與匯出：匯出計數後另一連線過帳，CSV 保留原快照 1，下一查詢顯示 3 |
+| INV-RPT-005 | REQ_F4115.15.1 | 公司、資料範圍與權限（I,E） | 其他公司異動不進總數；缺 VIEW 回 403 並顯示無權限；適用目前公司資料範圍，不洩漏他公司鍵 | 017a 真實 SQL 公司隔離與 HTTP 401／403；017b HTTP 缺 EXPORT 403、完整 VIEW＋EXPORT 200；Playwright VIEW 無 EXPORT 隱藏動作與缺 VIEW 路由 403 |
+| INV-RPT-006 | REQ_F4115.15.2 | 正常完整 CSV（I,E） | 匯出所有篩選列而非畫面一頁，UTF-8 BOM、六位數量、公式字首安全；下載列數與同快照總數一致 | 真實 SQL 2 個鍵而畫面每頁 1，CSV 2 列、BOM、六位數量；Playwright 畫面 1 列、下載檔 1 列與提示相符，缺列數標頭拒絕下載；此報表目前沒有用戶文字欄 |
+| INV-RPT-007 | REQ_F4115.15.2, REQ_F4115.15.3 | 大檔、取消與全部拒絕（I,E） | 達列數上限可下載；超上限 422 且未開始輸出檔案；中斷取消 SQL 讀取，畫面顯示原因而非成功 | 通過：進出存上限 2 接受、上限 1 拒絕且 0 位元組；批號 1001 列、上限 1000 拒絕且 0 位元組；序號已取消令牌 0 位元組；兩頁 E2E 取消皆沒有下載 |
+| INV-RPT-008 | REQ_F4115.15.2 | 部分結果／全部略過（U） | 不適用：此匯出為唯讀整份成功或拒絕，沒有逐行寫入、略過或部分提交；超限不得截斷 | 不適用 |
+| INV-RPT-009 | REQ_F4115.15.1, REQ_F4115.15.2 | 狀態與關聯（I） | 草稿／待審不計；已過帳列即使來源主檔停用仍可由快照查出，讀取不改異動帳 | 報表只讀異動帳；過帳前 0 列、過帳後即使 MD 物料停用仍見原 2 單位、查詢前後異動列數不變；草稿／待審不寫異動帳由既有過帳測試保護 |
+| INV-RPT-010 | REQ_F4115.15.1, REQ_F4115.15.2 | 400／409／422／500／逾時（I,E） | 400 欄位原因、422 超限原因、500 含 traceId、逾時可重試；日期倒置須顯示截止日欄旁原因、`aria-invalid` 並聚焦，無查詢快照；409 不適用：唯讀報表沒有版本寫入衝突 | 日期 400、超限 422、缺權 403 真實 HTTP／SQL；模擬 E2E 驗日期、超限、500 traceId、斷線及逾時亮暗提示；日期倒置 E2E 先紅後綠，亮暗 2/2，沒有資料查詢或保存；409 不適用 |
+| INV-RPT-011 | REQ_F4115.15.3 | 批序號完整追溯（I,E） | 詳情預覽最多 1000，但完整 CSV 含第 1001 筆；順序穩定且公司與指定號碼一致，畫面顯示實際列數 | 通過：真實 SQL 詳情 1000／匯出 1001；Playwright 下載檔 1001 資料列、畫面提示 1001，序號真實匯出 1 列；排序按過帳時間／異動／追蹤 ID |
+| INV-RPT-012 | REQ_F4115.15.3 | 追溯不存在、跨公司及權限（I,E） | 其他公司或不存在回 404；缺任一 VIEW／EXPORT 權限回 403，VIEW 無 EXPORT 時隱藏動作；僅 TRACKING.VIEW 可讀物料／倉庫／儲位選項 | 通過：真實 SQL 批號／序號跨公司 404；HTTP 批號缺 VIEW／EXPORT 403、全權 200、跨公司 404；TRACKING.VIEW 唯一權限下選項 200、無關庫存權限下 403；E2E 唯讀隱藏動作、缺 VIEW 路由 403，亮暗截圖已檢 |
+| INV-RPT-013 | REQ_F4115.15.1, REQ_F4115.15.3 | 大量資料 SQL 計畫與 IO（I） | 10 萬異動與高頻單一批號樣本量測耗時、邏輯讀取、計畫及配置；必要索引有 migration 和回退，仍以異動帳為來源 | 通過：017a 等價聚合 SQL 10 萬筆 IO 2052→986；017c 測試批號 10,000 列追蹤表暖快取邏輯讀取 20,059→71，新覆蓋索引 migration 已在 myerp 套用；1001 列真實 EF 匯出單次 52 ms／約 1.7 MB 程序配置差值，分布與限制見 optimization-log |
+| INV-RPT-014 | REQ_F4115.15.2, REQ_F4115.15.3 | 檔案格式與編碼（U,I,E） | CSV 欄位含逗號／換行／中文／`=,+,-,@` 可安全開啟且不執行公式；無上傳輸入，空檔／超大小匯入情境不適用 | 通過：進出存 BOM／欄名／六位數量；真實 SQL 批號四個公式字首、逗號／換行／雙引號及中文，序號 `@`，Playwright 下載檔列數與畫面一致；無上傳情境不適用 |
+| INV-RPT-015 | REQ_F4115.15.2 | 匯出按鈕停用原因（E） | 尚未查詢或零列時明示先查詢有資料；匯出中明示先取消目前匯出，取消後回到可用狀態且沒有下載檔案；畫面提示與實際下載數一致 | 2026-12-16T00:02:21+08:00：title 與可見提示各先紅後綠，亮暗取消 2/2、進出存全檔 14/14；畫面數量 1 與模擬 API 一致、取消時下載 0；兩張匯出中截圖已檢 |
+| INV-RPT-016 | REQ_F4115.12.5, REQ_F4115.12.6 | 追溯列表／明細 500（E） | 500 顯示本地化錯誤與伺服器 traceId；查詢成功清除舊 traceId；明細失敗不改列表資料；亮暗均可讀 | 先紅：列表沒有 TRACE-INV-LIST；修復後列表／明細亮暗 1/1，四張截圖已逐張檢視。400／409／422、逾時與斷線沿 INV-RPT-010 及共用錯誤測試；唯讀無部分成功、無寫入重複衝突或上傳檔案 |
 
 
 ## WU-INV-013 安全庫存（ADR-067；013d／013a／013b 完成）
@@ -83,21 +83,21 @@
 
 | Test Case ID | Related REQ_F | Case | Expected | Status |
 |---|---|---|---|---|
-| INV-SAF-001 | REQ_F4115.26.1, REQ_F4115.26.2 | 正常建立與低量（I,E） | 建門檻後無異動；現存 3、門檻 5，低量與建議補足 2；畫面數字、API、SQL 結存相同 | 後端真實 SQL 與模擬 E2E 分別通過；同資料聯查待 011c／P0-015／016 |
-| INV-SAF-002 | REQ_F4115.26.2, REQ_F4115.26.3 | 相等、零與儲位聚合（I,E） | 兩儲位合計與門檻相等不警示；無異動現存 0 仍列低量，建議量等於門檻；批序號不重複加總 | 真實 SQL 儲位聚合／相等／零通過；模擬 E2E 核對零與相等兩列及提示 |
-| INV-SAF-003 | REQ_F4115.26.1 | 數值邊界（U,I,E） | 空、0、負數、超六位小數、超 decimal(19,6) 回 400 且指出欄位；最小 0.000001 與最大可表示值可保存，無異動 | 後端上下界／前端數值單元與 0 值 E2E 通過 |
-| INV-SAF-004 | REQ_F4115.26.1 | 重複與軟刪恢復（I,E） | 同公司同鍵重複有效門檻回 409；刪後再建恢復原 ID 且版本遞增，舊版本 409；畫面提示與實際筆數一致 | 真實 SQL 重複／恢復通過，模擬 E2E 版本衝突及刪除通過 |
-| INV-SAF-005 | REQ_F4115.26.1 | 並發修改（I） | 兩連線以相同版本修改僅一方成功；另一方 409，最後門檻只採已提交版本 | 真實 SQL 通過 |
-| INV-SAF-006 | REQ_F4115.26.1, REQ_F4115.26.2 | 權限、公司、資料範圍（I,E） | 匿名 401、缺 VIEW／EDIT 403、他公司 ID 404；列表與選項不洩漏其他公司或範圍外資料，唯讀頁無編輯入口 | 真實 HTTP、唯讀角色及無 VIEW 亮暗 E2E 通過；403 頁未送門檻 API；安全庫存 VIEW 可選倉庫但不可列全部物料／儲位 |
-| INV-SAF-007 | REQ_F4115.26.1, REQ_F4115.26.3 | MD 引用與停用（I,E） | 他公司、已刪或停用物料／倉庫不能新建；保存後停用仍顯示代碼名稱及停用原因，修改被拒絕，刪門檻可操作 | 真實 HTTP 停用規則通過；模擬 E2E 顯示歷史停用名稱／原因、拒絕修改 422、容許移除 |
-| INV-SAF-008 | REQ_F4115.26.2 | 篩選、排序與分頁（I,E） | 關鍵字、倉庫、低量篩選在分頁前；代碼同值依 ID 穩定排序，跨頁無重漏，`totalCount` 與實際符合筆數一致 | 真實 SQL 篩選／排序／穩定分頁通過；模擬 E2E 核對關鍵字無結果、排序／低量／倉庫參數及第 2 頁請求與畫面 |
-| INV-SAF-009 | REQ_F4115.26.2, REQ_F4115.26.3 | 過帳後刷新（I,E） | 草稿／待審不影響低量；過帳出入後重新查詢顯示新現存與時間，無門檻物料不列出，查詢本身不寫異動 | 真實 SQL 已驗；過帳後真實瀏覽器刷新待 011c／P0-015／016 |
-| INV-SAF-010 | REQ_F4115.26.1 | 狀態限制（I） | 門檻無審批／過帳狀態；已軟刪 ID 的修改與再次刪除回 404，重建同鍵走恢復；舊版本 409 | 真實 SQL／HTTP 通過 |
-| INV-SAF-011 | REQ_F4115.26.1, REQ_F4115.26.2 | 錯誤顯示（I,E） | 400 指出數量欄、409 提示重新整理、422 說明停用引用、500 顯示 traceId、逾時／斷線可重試；失敗不顯示成功且資料未變 | 真實 HTTP 400／409／422／500、模擬 E2E 400／409／422／500／斷線／15 秒逾時通過 |
-| INV-SAF-012 | REQ_F4115.26.2 | 空與無結果（E） | 未設定門檻與篩選無結果用不同三語空狀態；API 都回 0 筆，頁面不聲稱庫存安全 | 模擬 E2E 亮暗各通過；500／斷線時改顯示載入失敗 |
-| INV-SAF-013 | REQ_F4115.26.1, REQ_F4115.26.3 | 部分結果與 0 筆（U,E） | 單筆寫入為全成或全敗，無部分成功；零筆變更不顯示成功；列表只讀，0 筆低量以正常空狀態呈現 | 模擬 E2E 422 前後寫入數 0、成功後 1、刪除取消後仍 1；無批次結果 |
-| INV-SAF-014 | REQ_F4115.26.1 | 檔案（U） | 不適用：本單元沒有匯入、上傳或匯出檔案 API，故無檔案大小、格式及編碼路徑 | 不適用 |
-| INV-SAF-015 | REQ_F4115.26.2 | 大量門檻與分批排序（I） | 超過單批 512 筆門檻時，升降冪首末頁及關鍵字無重漏，單次 MD 引用請求不超過 512 筆；查詢計畫使用公司／ID 索引，量測萬筆延遲、配置量與 SQL IO | 通過：520 筆及 10,000 筆升降冪首末頁、稀疏引用跨 MD 三頁、同物料跨倉排序、萬筆關鍵字與低量篩選；空門檻不呼叫 MD 排序。首頁最多 8 條 SQL 讀取守衛及兩表 IO 可重跑；深頁成本已量測，後續按實際負載再優化。 |
+| INV-SAF-001 | REQ_F4115.14.1, REQ_F4115.14.2 | 正常建立與低量（I,E） | 建門檻後無異動；現存 3、門檻 5，低量與建議補足 2；畫面數字、API、SQL 結存相同 | 後端真實 SQL 與模擬 E2E 分別通過；同資料聯查待 011c／P0-015／016 |
+| INV-SAF-002 | REQ_F4115.14.2, REQ_F4115.14.3 | 相等、零與儲位聚合（I,E） | 兩儲位合計與門檻相等不警示；無異動現存 0 仍列低量，建議量等於門檻；批序號不重複加總 | 真實 SQL 儲位聚合／相等／零通過；模擬 E2E 核對零與相等兩列及提示 |
+| INV-SAF-003 | REQ_F4115.14.1 | 數值邊界（U,I,E） | 空、0、負數、超六位小數、超 decimal(19,6) 回 400 且指出欄位；最小 0.000001 與最大可表示值可保存，無異動 | 後端上下界／前端數值單元與 0 值 E2E 通過 |
+| INV-SAF-004 | REQ_F4115.14.1 | 重複與軟刪恢復（I,E） | 同公司同鍵重複有效門檻回 409；刪後再建恢復原 ID 且版本遞增，舊版本 409；畫面提示與實際筆數一致 | 真實 SQL 重複／恢復通過，模擬 E2E 版本衝突及刪除通過 |
+| INV-SAF-005 | REQ_F4115.14.1 | 並發修改（I） | 兩連線以相同版本修改僅一方成功；另一方 409，最後門檻只採已提交版本 | 真實 SQL 通過 |
+| INV-SAF-006 | REQ_F4115.14.1, REQ_F4115.14.2 | 權限、公司、資料範圍（I,E） | 匿名 401、缺 VIEW／EDIT 403、他公司 ID 404；列表與選項不洩漏其他公司或範圍外資料，唯讀頁無編輯入口 | 真實 HTTP、唯讀角色及無 VIEW 亮暗 E2E 通過；403 頁未送門檻 API；安全庫存 VIEW 可選倉庫但不可列全部物料／儲位 |
+| INV-SAF-007 | REQ_F4115.14.1, REQ_F4115.14.3 | MD 引用與停用（I,E） | 他公司、已刪或停用物料／倉庫不能新建；保存後停用仍顯示代碼名稱及停用原因，修改被拒絕，刪門檻可操作 | 真實 HTTP 停用規則通過；模擬 E2E 顯示歷史停用名稱／原因、拒絕修改 422、容許移除 |
+| INV-SAF-008 | REQ_F4115.14.2 | 篩選、排序與分頁（I,E） | 關鍵字、倉庫、低量篩選在分頁前；代碼同值依 ID 穩定排序，跨頁無重漏，`totalCount` 與實際符合筆數一致 | 真實 SQL 篩選／排序／穩定分頁通過；模擬 E2E 核對關鍵字無結果、排序／低量／倉庫參數及第 2 頁請求與畫面 |
+| INV-SAF-009 | REQ_F4115.14.2, REQ_F4115.14.3 | 過帳後刷新（I,E） | 草稿／待審不影響低量；過帳出入後重新查詢顯示新現存與時間，無門檻物料不列出，查詢本身不寫異動 | 真實 SQL 已驗；過帳後真實瀏覽器刷新待 011c／P0-015／016 |
+| INV-SAF-010 | REQ_F4115.14.1 | 狀態限制（I） | 門檻無審批／過帳狀態；已軟刪 ID 的修改與再次刪除回 404，重建同鍵走恢復；舊版本 409 | 真實 SQL／HTTP 通過 |
+| INV-SAF-011 | REQ_F4115.14.1, REQ_F4115.14.2 | 錯誤顯示（I,E） | 400 指出數量欄、409 提示重新整理、422 說明停用引用、500 顯示 traceId、逾時／斷線可重試；失敗不顯示成功且資料未變 | 真實 HTTP 400／409／422／500、模擬 E2E 400／409／422／500／斷線／15 秒逾時通過 |
+| INV-SAF-012 | REQ_F4115.14.2 | 空與無結果（E） | 未設定門檻與篩選無結果用不同三語空狀態；API 都回 0 筆，頁面不聲稱庫存安全 | 模擬 E2E 亮暗各通過；500／斷線時改顯示載入失敗 |
+| INV-SAF-013 | REQ_F4115.14.1, REQ_F4115.14.3 | 部分結果與 0 筆（U,E） | 單筆寫入為全成或全敗，無部分成功；零筆變更不顯示成功；列表只讀，0 筆低量以正常空狀態呈現 | 模擬 E2E 422 前後寫入數 0、成功後 1、刪除取消後仍 1；無批次結果 |
+| INV-SAF-014 | REQ_F4115.14.1 | 檔案（U） | 不適用：本單元沒有匯入、上傳或匯出檔案 API，故無檔案大小、格式及編碼路徑 | 不適用 |
+| INV-SAF-015 | REQ_F4115.14.2 | 大量門檻與分批排序（I） | 超過單批 512 筆門檻時，升降冪首末頁及關鍵字無重漏，單次 MD 引用請求不超過 512 筆；查詢計畫使用公司／ID 索引，量測萬筆延遲、配置量與 SQL IO | 通過：520 筆及 10,000 筆升降冪首末頁、稀疏引用跨 MD 三頁、同物料跨倉排序、萬筆關鍵字與低量篩選；空門檻不呼叫 MD 排序。首頁最多 8 條 SQL 讀取守衛及兩表 IO 可重跑；深頁成本已量測，後續按實際負載再優化。 |
 
 2026-10-16T11:05:40+08:00：013a 已先跑真實 SQL 紅燈（模型變更缺 migration），再新增 migration、門檻服務與受權 API。INV-SAF-001／002 的零結存、004 的軟刪恢復同 ID、005 的舊版本拒絕、006 的公司隔離及 009 的純讀無異動，已由 `SafetyStockTests` 專項 2/2 驗證部分後端路徑。上述案例其餘分支與 003／007／008／010／011 的真實 SQL／HTTP 情境仍待補測，故案例總狀態維持待測。013b 的 E2E 亦未開始。缺口明列於 `state.json.nextAction`。
 
@@ -150,12 +150,12 @@
 
 | Test Case ID | Related REQ_F | Description | Expected Result | Status |
 |---|---|---|---|---|
-| INV-XMOD-001 | REQ_F4115.22.4 | PUR 已核准單據多行入庫，含批號、序號與單價 | 真實 SQL 同交易寫全部 In 異動及追蹤；物料基本單位與成本快照一致 | 通過（015b：PUR 收貨 PurchaseReceiptPostingTests／PurchaseReceiptTrackingTests 真實 SQL＋SYS＋INV，多行、批號、序號與保存成本） |
-| INV-XMOD-002 | REQ_F4115.22.5 | SD 已核准單據多行出庫；兩條連線爭同一結存鍵 | 真實 SQL 只容許可用量內的交易提交，Out 成本 null，無負庫存／負批序號結存 | 通過（015b：SD 出貨 SalesDeliveryCreateTransactionTests.Posting 真實 INV 出庫與庫存不足零異動；同結存鍵雙連線見 015a INV 契約 SQL） |
-| INV-XMOD-003 | REQ_F4115.22.4, REQ_F4115.22.5 | 同公司同來源 ID 相同／不同內容重送，另一公司使用相同來源 ID | 相同快照 `Replayed=true` 且原異動 ID 不變；不同快照 409；公司之間隔離 | INV 契約 SQL 通過 |
-| INV-XMOD-004 | REQ_F4115.22.4, REQ_F4115.22.5 | 呼叫端交易在 INV 成功後回滾，或 MD／INV 驗證失敗 | SYS 決定、來源 Posted、引用與異動全部不提交；回滾後可用同來源重試 | 通過（015b：PUR 收貨／退貨與 SD 出貨核准時 INV 故障整筆回滾後重試只過帳一次） |
-| INV-XMOD-005 | REQ_F4115.22.4, REQ_F4115.22.5 | 真實 HTTP 無權、他公司、駁回、重複核准與待審明細被竄改 | 無權拒絕、他公司 404／403、駁回零異動、重複核准不新增異動；過帳只用已保存明細 | 通過（015b：PurchaseReceiptApprovalHttpTests PUR-RECV-HTTP-001／002、SalesDeliveryAuthorizedHttpTests SD-DEL-HTTP-006） |
-| INV-XMOD-006 | REQ_F4115.22.4, REQ_F4115.22.5 | 收貨或出貨缺批序號、序號不在指定位置、物料停用 | 原交易拒絕且無部分過帳；問題代碼沿用 INV／MD 契約 | 通過（015b：收貨缺批序號 SUBMIT 拒絕、序號已在庫 INV 拒絕整筆回滾；物料停用後核准經真實 HTTP 422 `MD.ITEM.INACTIVE`、SYS 仍 Pending） |
+| INV-XMOD-001 | REQ_F4115.10.4 | PUR 已核准單據多行入庫，含批號、序號與單價 | 真實 SQL 同交易寫全部 In 異動及追蹤；物料基本單位與成本快照一致 | 通過（015b：PUR 收貨 PurchaseReceiptPostingTests／PurchaseReceiptTrackingTests 真實 SQL＋SYS＋INV，多行、批號、序號與保存成本） |
+| INV-XMOD-002 | REQ_F4115.10.5 | SD 已核准單據多行出庫；兩條連線爭同一結存鍵 | 真實 SQL 只容許可用量內的交易提交，Out 成本 null，無負庫存／負批序號結存 | 通過（015b：SD 出貨 SalesDeliveryCreateTransactionTests.Posting 真實 INV 出庫與庫存不足零異動；同結存鍵雙連線見 015a INV 契約 SQL） |
+| INV-XMOD-003 | REQ_F4115.10.4, REQ_F4115.10.5 | 同公司同來源 ID 相同／不同內容重送，另一公司使用相同來源 ID | 相同快照 `Replayed=true` 且原異動 ID 不變；不同快照 409；公司之間隔離 | INV 契約 SQL 通過 |
+| INV-XMOD-004 | REQ_F4115.10.4, REQ_F4115.10.5 | 呼叫端交易在 INV 成功後回滾，或 MD／INV 驗證失敗 | SYS 決定、來源 Posted、引用與異動全部不提交；回滾後可用同來源重試 | 通過（015b：PUR 收貨／退貨與 SD 出貨核准時 INV 故障整筆回滾後重試只過帳一次） |
+| INV-XMOD-005 | REQ_F4115.10.4, REQ_F4115.10.5 | 真實 HTTP 無權、他公司、駁回、重複核准與待審明細被竄改 | 無權拒絕、他公司 404／403、駁回零異動、重複核准不新增異動；過帳只用已保存明細 | 通過（015b：PurchaseReceiptApprovalHttpTests PUR-RECV-HTTP-001／002、SalesDeliveryAuthorizedHttpTests SD-DEL-HTTP-006） |
+| INV-XMOD-006 | REQ_F4115.10.4, REQ_F4115.10.5 | 收貨或出貨缺批序號、序號不在指定位置、物料停用 | 原交易拒絕且無部分過帳；問題代碼沿用 INV／MD 契約 | 通過（015b：收貨缺批序號 SUBMIT 拒絕、序號已在庫 INV 拒絕整筆回滾；物料停用後核准經真實 HTTP 422 `MD.ITEM.INACTIVE`、SYS 仍 Pending） |
 
 015a 先寫編譯失敗的契約測試，再以真實 SQL 測試受限入口、重放、隔離、交易回滾、批序號與並發。015b（2026-11-30）已以實際 PUR／SD 單據、真實 SYS 工作流與受權 HTTP 驗收：新增 `PurchaseReceiptApprovalHttpTests`（PUR-RECV-HTTP-001 匿名 401／缺 SUBMIT 403／他公司 404 零變更；PUR-RECV-HTTP-002 提交人自批 403、駁回零異動、重複駁回 422、核准按保存成本入庫且重複核准不新增異動、待審明細被竄改與物料停用整筆回滾），其餘情境沿用 PUR 007b1／007b2／007c4 與 SD 004b1／004b2 已通過的真實 SQL／HTTP 測試。
 
@@ -163,19 +163,19 @@
 
 | Test Case ID | Related REQ_F | Description | Acceptance Criteria | Status |
 |---|---|---|---|---|
-| INV-VAL-001 | REQ_F4115.25.1, REQ_F4115.25.3 | 期初、入庫、出庫混合 | 10 @ 2.555555 加 5 @ 4.000000 後出 3，期末 12.000000、36.4445；不改異動成本；按行四位取整，完全出庫帶走尾差 | 通過，`WeightedAverageRoundsLinesAndDrainsResidualValue` |
-| INV-VAL-002 | REQ_F4115.25.1, REQ_F4115.25.3 | 跨倉調撥與盤點 | 調撥配對使公司物料總量及價值不變；有已知池值的盤盈沿用入庫前均價，盤虧按均價扣除 | 通過，`TransferIsValueNeutralAndUnknownCostIsDistinguishedFromZero` |
-| INV-VAL-003 | REQ_F4115.25.2 | 無成本盤盈及零價入庫 | 無已知池值時盤盈標 `Unpriced`、金額為 NULL；明確零單價入庫仍為 `Valued`；池歸零後可由已知入庫重新估值 | 通過，`TransferIsValueNeutralAndUnknownCostIsDistinguishedFromZero` |
-| INV-VAL-004 | REQ_F4115.25.1, REQ_F4115.25.2 | 公司隔離、截止與異常 | 相同物料跨公司互不影響，晚於截止時間的異動不計；負池量、調撥不配對、溢位報錯 | 通過，`CutoffAndCompanyScopeExcludeOtherMovements`、`UnpairedTransferReturnsBusinessError`、`NegativePoolAndOverflowReturnBusinessErrors` |
-| INV-VAL-005 | REQ_F4115.25.1 | SQL 效能 | 100,000 筆同物料異動的實際執行計畫使用公司物料時間索引，不全表掃描；記錄 CPU、邏輯讀取與耗時 | 通過，`HundredThousandMovementsUseValuationIndex`；Index Seek；實測 4,316 ms／CPU 2,295 ms／106,274 logical reads |
-| INV-VAL-006 | REQ_F4115.25.1, REQ_F4115.25.2 | HTTP 與三語介面 | 匿名／無權拒絕；他公司物料 404；僅估值權限可列物料；截止篩選、未定價空金額與零價區分、錯誤提示；三語暗色，標明暫估而非已過帳財務值 | 014b：`ValuationEndpointEnforcesPermissionCompanyAndPostingCutoff`、`ValuationService` Vitest、`inventory-valuation.spec.ts`；全量結果見 progress.md |
+| INV-VAL-001 | REQ_F4115.13.1, REQ_F4115.13.3 | 期初、入庫、出庫混合 | 10 @ 2.555555 加 5 @ 4.000000 後出 3，期末 12.000000、36.4445；不改異動成本；按行四位取整，完全出庫帶走尾差 | 通過，`WeightedAverageRoundsLinesAndDrainsResidualValue` |
+| INV-VAL-002 | REQ_F4115.13.1, REQ_F4115.13.3 | 跨倉調撥與盤點 | 調撥配對使公司物料總量及價值不變；有已知池值的盤盈沿用入庫前均價，盤虧按均價扣除 | 通過，`TransferIsValueNeutralAndUnknownCostIsDistinguishedFromZero` |
+| INV-VAL-003 | REQ_F4115.13.2 | 無成本盤盈及零價入庫 | 無已知池值時盤盈標 `Unpriced`、金額為 NULL；明確零單價入庫仍為 `Valued`；池歸零後可由已知入庫重新估值 | 通過，`TransferIsValueNeutralAndUnknownCostIsDistinguishedFromZero` |
+| INV-VAL-004 | REQ_F4115.13.1, REQ_F4115.13.2 | 公司隔離、截止與異常 | 相同物料跨公司互不影響，晚於截止時間的異動不計；負池量、調撥不配對、溢位報錯 | 通過，`CutoffAndCompanyScopeExcludeOtherMovements`、`UnpairedTransferReturnsBusinessError`、`NegativePoolAndOverflowReturnBusinessErrors` |
+| INV-VAL-005 | REQ_F4115.13.1 | SQL 效能 | 100,000 筆同物料異動的實際執行計畫使用公司物料時間索引，不全表掃描；記錄 CPU、邏輯讀取與耗時 | 通過，`HundredThousandMovementsUseValuationIndex`；Index Seek；實測 4,316 ms／CPU 2,295 ms／106,274 logical reads |
+| INV-VAL-006 | REQ_F4115.13.1, REQ_F4115.13.2 | HTTP 與三語介面 | 匿名／無權拒絕；他公司物料 404；僅估值權限可列物料；截止篩選、未定價空金額與零價區分、錯誤提示；三語暗色，標明暫估而非已過帳財務值 | 014b：`ValuationEndpointEnforcesPermissionCompanyAndPostingCutoff`、`ValuationService` Vitest、`inventory-valuation.spec.ts`；全量結果見 progress.md |
 
 ## WU-INV-019 介面編號一致性
 
 | Test Case ID | Related REQ_F | Case | Expected | Status |
 |---|---|---|---|---|
-| INV-DOC-001 | REQ_F4115.23.1, REQ_F4115.23.2, REQ_F4115.24.5 | 保留介面號 | 尚未完成的 5.8 Sales Outbound、5.9／5.10 Product Assembly 若被期初或追溯占用，docgen 報 `PARITY_INTERFACE_CONFLICT`；期初 View／Create 固定 5.21／5.22，追溯固定 5.23 | 通過（DocGen.Tests 保留號失敗案例先紅後綠；帶 DB docgen 0 Error，019） |
-| INV-DOC-002 | REQ_F4115.23.1, REQ_F4115.24.5 | 重號與三份文件次序 | 同一介面號重複報 `DUPLICATE_ID`；SRS 4.4／4.5 與 SDS 4.2 次序不同報 `INTERFACE_ORDER` | 通過（DocGen.Tests，019） |
+| INV-DOC-001 | REQ_F4115.11.1, REQ_F4115.11.2, REQ_F4115.12.5 | 保留介面號 | 尚未完成的 5.8 Sales Outbound、5.9／5.10 Product Assembly 若被期初或追溯占用，docgen 報 `PARITY_INTERFACE_CONFLICT`；期初 View／Create 固定 5.21／5.22，追溯固定 5.23 | 通過（DocGen.Tests 保留號失敗案例先紅後綠；帶 DB docgen 0 Error，019） |
+| INV-DOC-002 | REQ_F4115.11.1, REQ_F4115.12.5 | 重號與三份文件次序 | 同一介面號重複報 `DUPLICATE_ID`；SRS 4.4／4.5 與 SDS 4.2 次序不同報 `INTERFACE_ORDER` | 通過（DocGen.Tests，019） |
 
 ## WU-INV-010 盤點（ADR-062）
 
@@ -214,32 +214,32 @@
 
 | Test Case ID | Related REQ_F | Case | Expected | Status |
 |---|---|---|---|---|
-| INV-LOT-001 | REQ_F4115.24.1, REQ_F4115.24.3 | 批號入庫與按儲位出庫 | 首次入庫建立批號與日期，大小寫／空白不同視為同批號；按儲位加總；他儲位無該批號、未知批號、超量都回 `INV.LOT.INSUFFICIENT` 且不寫異動 | 通過（LotSerialTrackingTests，008b） |
-| INV-LOT-002 | REQ_F4115.24.1 | 批號日期一致 | 既有批號提供不同有效期限、同一來源兩行同批號日期不同都回 `INV.LOT.ATTRIBUTE_MISMATCH`；省略日期可沿用 | 通過（LotSerialTrackingTests，008b） |
-| INV-LOT-003 | REQ_F4115.24.2, REQ_F4115.24.3 | 序號在庫唯一 | 在庫序號（不分大小寫）再入庫 409 `INV.SERIAL.IN_STOCK`；未知或不在該儲位的序號出庫 `INV.SERIAL.NOT_AVAILABLE`；同來源調撥可行；出庫後可再入庫 | 通過（LotSerialTrackingTests，008b） |
-| INV-LOT-004 | REQ_F4115.24.4 | 追蹤方式檢查 | None 帶批號、批號／序號種類不符、序號物料小數數量回 400；缺少或合計不符回 422 `INV.TRACKING.REQUIRED`；無任何寫入；None 物料小數數量仍可過帳 | 通過（LotSerialTrackingTests，008b） |
-| INV-LOT-005 | REQ_F4115.24.4 | 批序號格式 | 14 組：擇一、空白、長度、數量、精度、序號數量、行內重複、混用、日期用於出庫／序號、有效期限早於生產日期、跨行重複序號，都回 400 且無引用 | 通過（LotSerialTrackingTests，008b） |
-| INV-LOT-006 | REQ_F4115.24.4 | 冪等重放含批序號 | 行序、批序號順序、大小寫、數量小數位不同仍重放原異動；改批號數量或序號回 `INV.POSTING.CONFLICT` | 通過（LotSerialTrackingTests，008b） |
-| INV-LOT-007 | REQ_F4115.24.2 | 並發序號入庫 | 雙連線入庫同一序號，第二方等待鎖後回 409，只有一筆序號與明細 | 通過（LotSerialTrackingTests，008b） |
-| INV-LOT-008 | REQ_F4115.24.1 | 並發首次建立批號 | 雙連線首次入庫同批號，第二方等待後沿用同一批號，兩筆結存正確 | 通過（LotSerialTrackingTests，008b） |
-| INV-LOT-009 | REQ_F4115.24.3 | 不可改寫與公司隔離 | 直接 UPDATE／DELETE 批序號明細被 trigger 拒絕；他公司看不到批號與明細 | 通過（LotSerialTrackingTests，008b） |
-| INV-LOT-010 | REQ_F4115.24.4 | 不追蹤物料回歸 | 既有異動帳、其他入庫／出庫、期初、HTTP 測試（None 物料）行為不變，重放仍比較成功 | 通過（StockLedgerTests、OtherReceipt／OtherIssue／OpeningStock 既有測試，008b） |
-| INV-LOT-011 | REQ_F4115.24.1, REQ_F4115.24.2, REQ_F4115.24.4 | 其他入庫採集 | None 物料帶批號 400；草稿缺序號可保存、送審 422 且未送 SYS；整組替換後送審、SYS 核准過帳建立批號／序號；詳情依輸入順序；在庫序號再入庫 409 並回滾 | 通過（OtherReceiptTests，008b） |
-| INV-LOT-012 | REQ_F4115.24.5, REQ_F4115.24.6 | 追溯查詢 | 批號列表結存、在庫篩選、關鍵字；批號各儲位結存與歷史；序號在庫狀態與出入歷史；他公司 404；itemId=0 400 | 通過（LotSerialTrackingTests，008b） |
-| INV-LOT-016 | REQ_F4115.24.1 | 拒絕帶來源行號（BR-INV-069） | 只有第 3 行不足 → lineNo 3；同鍵兩行合計不足 → lineNos 2,4（另一鍵的行不列）；不存在批號、同批號兩行合計不足（1,2）、序號不在庫、追蹤不完整、入庫序號已在庫（409，入庫行）；全部不寫異動 | 通過（LotSerialTrackingTests.RefusalsNameTheSourceLines，WU-SD-004c2b2d） |
-| INV-LOT-013 | REQ_F4115.24.3, REQ_F4115.24.4 | 其他出庫核對 | 出庫批號帶日期 400；缺批號送審 422；批號不足 `INV.LOT.INSUFFICIENT`、未知序號 `INV.SERIAL.NOT_AVAILABLE`；成功過帳後批號結存與序號狀態正確 | 通過（OtherIssueTests，008b） |
-| INV-LOT-014 | REQ_F4115.24.1, REQ_F4115.24.2, REQ_F4115.24.4 | 期初採集 | 預覽逐行 `INV.TRACKING.REQUIRED`／`INV.TRACKING.MODE_MISMATCH`；提交建立批號（含生產日期）與序號；相同請求重送；序號不同回 409 | 通過（OpeningStockTests，008b） |
-| INV-LOT-015 | REQ_F4115.24.4, REQ_F4115.24.5, REQ_F4115.24.6 | HTTP 追溯與權限 | 期初經 HTTP 帶字串數量批號；只有 INV.INVENTORY.VIEW 不可查追溯（403）；列表、追溯、跨公司 404、400；缺批號期初 422 | 通過（OtherReceiptApiTests，008b） |
-| INV-LOT-UI-001 | REQ_F4115.24.1, REQ_F4115.24.2, REQ_F4115.24.4 | 批序號表單 | 批號多列合計、序號多行貼上、精確六位小數與重複號碼檢查；三種單據送出 `tracking[]` 且數量保留字串 | 通過（Vitest tracking.spec、Playwright inventory-tracking.spec，008c） |
-| INV-LOT-UI-002 | REQ_F4115.24.5, REQ_F4115.24.6 | 追溯介面 | 批／序號分頁、物料與在庫篩選、詳情位置與歷史截斷提示；三語與暗色可讀 | 通過（Playwright inventory-tracking.spec，008c） |
-| INV-LOT-UI-003 | REQ_F4115.24.5 | 追溯權限 | 無 `INV.TRACKING.VIEW` 時選單不顯示、直接路由轉 403 | 通過（Playwright inventory-tracking.spec，008c） |
-| INV-OPN-001 | REQ_F4115.23.2 | 預覽逐行錯誤 | 物料／倉庫不存在、物料停用、儲位不屬倉庫、批次內重複各回對應欄位與錯誤碼；合計含全部行；無批次、引用或異動 | 通過（OpeningStockTests，007a） |
-| INV-OPN-002 | REQ_F4115.23.3, REQ_F4115.23.4 | 提交、重送、衝突與重複期初 | `OPENING_STOCK` 入庫含單價，結存正確；同鍵同內容回原批次不再入庫；內容不同 409；新鍵重複登記 422 不留資料 | 通過（OpeningStockTests，007a） |
-| INV-OPN-003 | REQ_F4115.23.3 | 啟用日期規則 | 晚於今天回 400；晚於既有異動回 `AFTER_MOVEMENT`；等於最早異動日期可提交 | 通過（OpeningStockTests，007a） |
-| INV-OPN-004 | REQ_F4115.23.2, REQ_F4115.23.3 | 格式錯誤 | 請求鍵、日期、備註、行數、行號、ID、數量／單價精度與千行金額上限，預覽與提交都回 400 且不寫資料 | 通過（17 組資料列，含結尾換行請求鍵，007a） |
-| INV-OPN-005 | REQ_F4115.23.1, REQ_F4115.23.4 | 並發、公司隔離與資料庫防線 | 雙連線不同請求鍵登記同一結存鍵只一方成功；他公司看不到；直接插入重複結存鍵（含 NULL 儲位）被唯一索引拒絕 | 通過（OpeningStockTests，007a） |
-| INV-OPN-006 | REQ_F4115.23.1, REQ_F4115.23.2, REQ_F4115.23.3, REQ_F4115.23.4 | HTTP 權限與流程 | 未登入 401、只有 VIEW 不可預覽／提交；預覽、201 提交、200 重送、409、422、列表篩選、詳情與跨公司 404 | 通過（OtherReceiptApiTests，007a） |
-| INV-OPN-007 | REQ_F4115.23.1, REQ_F4115.23.2, REQ_F4115.23.3 | 三語介面與 E2E | 批次輸入、預覽錯誤顯示、提交／重送、列表、列印／匯出、暗色與權限 | 通過（Vitest opening-stock.service／form 8 個；Playwright opening-stock.spec 4 個，007b） |
+| INV-LOT-001 | REQ_F4115.12.1, REQ_F4115.12.3 | 批號入庫與按儲位出庫 | 首次入庫建立批號與日期，大小寫／空白不同視為同批號；按儲位加總；他儲位無該批號、未知批號、超量都回 `INV.LOT.INSUFFICIENT` 且不寫異動 | 通過（LotSerialTrackingTests，008b） |
+| INV-LOT-002 | REQ_F4115.12.1 | 批號日期一致 | 既有批號提供不同有效期限、同一來源兩行同批號日期不同都回 `INV.LOT.ATTRIBUTE_MISMATCH`；省略日期可沿用 | 通過（LotSerialTrackingTests，008b） |
+| INV-LOT-003 | REQ_F4115.12.2, REQ_F4115.12.3 | 序號在庫唯一 | 在庫序號（不分大小寫）再入庫 409 `INV.SERIAL.IN_STOCK`；未知或不在該儲位的序號出庫 `INV.SERIAL.NOT_AVAILABLE`；同來源調撥可行；出庫後可再入庫 | 通過（LotSerialTrackingTests，008b） |
+| INV-LOT-004 | REQ_F4115.12.4 | 追蹤方式檢查 | None 帶批號、批號／序號種類不符、序號物料小數數量回 400；缺少或合計不符回 422 `INV.TRACKING.REQUIRED`；無任何寫入；None 物料小數數量仍可過帳 | 通過（LotSerialTrackingTests，008b） |
+| INV-LOT-005 | REQ_F4115.12.4 | 批序號格式 | 14 組：擇一、空白、長度、數量、精度、序號數量、行內重複、混用、日期用於出庫／序號、有效期限早於生產日期、跨行重複序號，都回 400 且無引用 | 通過（LotSerialTrackingTests，008b） |
+| INV-LOT-006 | REQ_F4115.12.4 | 冪等重放含批序號 | 行序、批序號順序、大小寫、數量小數位不同仍重放原異動；改批號數量或序號回 `INV.POSTING.CONFLICT` | 通過（LotSerialTrackingTests，008b） |
+| INV-LOT-007 | REQ_F4115.12.2 | 並發序號入庫 | 雙連線入庫同一序號，第二方等待鎖後回 409，只有一筆序號與明細 | 通過（LotSerialTrackingTests，008b） |
+| INV-LOT-008 | REQ_F4115.12.1 | 並發首次建立批號 | 雙連線首次入庫同批號，第二方等待後沿用同一批號，兩筆結存正確 | 通過（LotSerialTrackingTests，008b） |
+| INV-LOT-009 | REQ_F4115.12.3 | 不可改寫與公司隔離 | 直接 UPDATE／DELETE 批序號明細被 trigger 拒絕；他公司看不到批號與明細 | 通過（LotSerialTrackingTests，008b） |
+| INV-LOT-010 | REQ_F4115.12.4 | 不追蹤物料回歸 | 既有異動帳、其他入庫／出庫、期初、HTTP 測試（None 物料）行為不變，重放仍比較成功 | 通過（StockLedgerTests、OtherReceipt／OtherIssue／OpeningStock 既有測試，008b） |
+| INV-LOT-011 | REQ_F4115.12.1, REQ_F4115.12.2, REQ_F4115.12.4 | 其他入庫採集 | None 物料帶批號 400；草稿缺序號可保存、送審 422 且未送 SYS；整組替換後送審、SYS 核准過帳建立批號／序號；詳情依輸入順序；在庫序號再入庫 409 並回滾 | 通過（OtherReceiptTests，008b） |
+| INV-LOT-012 | REQ_F4115.12.5, REQ_F4115.12.6 | 追溯查詢 | 批號列表結存、在庫篩選、關鍵字；批號各儲位結存與歷史；序號在庫狀態與出入歷史；他公司 404；itemId=0 400 | 通過（LotSerialTrackingTests，008b） |
+| INV-LOT-016 | REQ_F4115.12.1 | 拒絕帶來源行號（BR-INV-069） | 只有第 3 行不足 → lineNo 3；同鍵兩行合計不足 → lineNos 2,4（另一鍵的行不列）；不存在批號、同批號兩行合計不足（1,2）、序號不在庫、追蹤不完整、入庫序號已在庫（409，入庫行）；全部不寫異動 | 通過（LotSerialTrackingTests.RefusalsNameTheSourceLines，WU-SD-004c2b2d） |
+| INV-LOT-013 | REQ_F4115.12.3, REQ_F4115.12.4 | 其他出庫核對 | 出庫批號帶日期 400；缺批號送審 422；批號不足 `INV.LOT.INSUFFICIENT`、未知序號 `INV.SERIAL.NOT_AVAILABLE`；成功過帳後批號結存與序號狀態正確 | 通過（OtherIssueTests，008b） |
+| INV-LOT-014 | REQ_F4115.12.1, REQ_F4115.12.2, REQ_F4115.12.4 | 期初採集 | 預覽逐行 `INV.TRACKING.REQUIRED`／`INV.TRACKING.MODE_MISMATCH`；提交建立批號（含生產日期）與序號；相同請求重送；序號不同回 409 | 通過（OpeningStockTests，008b） |
+| INV-LOT-015 | REQ_F4115.12.4, REQ_F4115.12.5, REQ_F4115.12.6 | HTTP 追溯與權限 | 期初經 HTTP 帶字串數量批號；只有 INV.INVENTORY.VIEW 不可查追溯（403）；列表、追溯、跨公司 404、400；缺批號期初 422 | 通過（OtherReceiptApiTests，008b） |
+| INV-LOT-UI-001 | REQ_F4115.12.1, REQ_F4115.12.2, REQ_F4115.12.4 | 批序號表單 | 批號多列合計、序號多行貼上、精確六位小數與重複號碼檢查；三種單據送出 `tracking[]` 且數量保留字串 | 通過（Vitest tracking.spec、Playwright inventory-tracking.spec，008c） |
+| INV-LOT-UI-002 | REQ_F4115.12.5, REQ_F4115.12.6 | 追溯介面 | 批／序號分頁、物料與在庫篩選、詳情位置與歷史截斷提示；三語與暗色可讀 | 通過（Playwright inventory-tracking.spec，008c） |
+| INV-LOT-UI-003 | REQ_F4115.12.5 | 追溯權限 | 無 `INV.TRACKING.VIEW` 時選單不顯示、直接路由轉 403 | 通過（Playwright inventory-tracking.spec，008c） |
+| INV-OPN-001 | REQ_F4115.11.2 | 預覽逐行錯誤 | 物料／倉庫不存在、物料停用、儲位不屬倉庫、批次內重複各回對應欄位與錯誤碼；合計含全部行；無批次、引用或異動 | 通過（OpeningStockTests，007a） |
+| INV-OPN-002 | REQ_F4115.11.3, REQ_F4115.11.4 | 提交、重送、衝突與重複期初 | `OPENING_STOCK` 入庫含單價，結存正確；同鍵同內容回原批次不再入庫；內容不同 409；新鍵重複登記 422 不留資料 | 通過（OpeningStockTests，007a） |
+| INV-OPN-003 | REQ_F4115.11.3 | 啟用日期規則 | 晚於今天回 400；晚於既有異動回 `AFTER_MOVEMENT`；等於最早異動日期可提交 | 通過（OpeningStockTests，007a） |
+| INV-OPN-004 | REQ_F4115.11.2, REQ_F4115.11.3 | 格式錯誤 | 請求鍵、日期、備註、行數、行號、ID、數量／單價精度與千行金額上限，預覽與提交都回 400 且不寫資料 | 通過（17 組資料列，含結尾換行請求鍵，007a） |
+| INV-OPN-005 | REQ_F4115.11.1, REQ_F4115.11.4 | 並發、公司隔離與資料庫防線 | 雙連線不同請求鍵登記同一結存鍵只一方成功；他公司看不到；直接插入重複結存鍵（含 NULL 儲位）被唯一索引拒絕 | 通過（OpeningStockTests，007a） |
+| INV-OPN-006 | REQ_F4115.11.1, REQ_F4115.11.2, REQ_F4115.11.3, REQ_F4115.11.4 | HTTP 權限與流程 | 未登入 401、只有 VIEW 不可預覽／提交；預覽、201 提交、200 重送、409、422、列表篩選、詳情與跨公司 404 | 通過（OtherReceiptApiTests，007a） |
+| INV-OPN-007 | REQ_F4115.11.1, REQ_F4115.11.2, REQ_F4115.11.3 | 三語介面與 E2E | 批次輸入、預覽錯誤顯示、提交／重送、列表、列印／匯出、暗色與權限 | 通過（Vitest opening-stock.service／form 8 個；Playwright opening-stock.spec 4 個，007b） |
 | INV-QRY-001 | REQ_F4115.1.1 | 真實 SQL 多公司、多儲位、正負異動與分頁 | 只列目前公司非零結存；篩選與總數、分頁一致；數量保留六位 | 通過（StockLedgerTests，006a） |
 | INV-QRY-002 | REQ_F4115.1.2 | 真實 SQL 日期、方向、儲位與公司篩選 | 明細按業務日期及 ID 穩定分頁，來源與代碼快照正確，跨公司不可見 | 通過（StockLedgerTests，006a） |
 | INV-QRY-003 | REQ_F4115.1.1, REQ_F4115.1.2 | 非法參數與 API 權限 | 參數回 400；兩端點各只接受其 VIEW 權限 | 通過（OtherReceiptApiTests，006a） |
@@ -253,20 +253,20 @@
 
 | Test Case ID | Related REQ_F | Case | Expected | Status |
 |---|---|---|---|---|
-| INV-BASE-001 | REQ_F4115.21.1 | 模組、Contracts 與權限目錄 | 組合根載入兩個組件，模組代碼 INV，所有權限只屬 INV | 通過（架構測試） |
-| INV-BASE-002 | REQ_F4115.21.1, REQ_F4115.21.2 | 跨公司及非法單據狀態轉換 | 跨公司、重複核准拒絕；合法草稿送審及核准成功 | 通過（架構測試） |
-| INV-BASE-003 | REQ_F4115.21.1, REQ_F4115.22.3 | SQL 公司隔離 | 異動與結存跨公司不可見；跨公司引用寫入拒絕 | 通過（StockLedgerTests） |
-| INV-REF-001 | REQ_F4115.21.3 | MD 引用驗證及共享鎖 | 缺少物料／儲位回 404；保存交易期間排他鎖不可取得；提交後可取得 | 通過（SQL 整合） |
-| INV-REF-002 | REQ_F4115.21.3 | 儲位刪除排他鎖 | 刪除交易持有 `md_warehouse` 排他鎖直到提交 | 通過（SQL 整合） |
-| INV-REF-003 | REQ_F4115.21.3 | MD 刪除與 INV 實際寫入並發 | 寫入先提交則刪除 409；刪除先提交則寫入 404；無懸空引用 | 通過（SQL 整合，兩種重疊交易）；2026-10-13 全量後端 773/773 |
-| INV-LED-001 | REQ_F4115.22.1, REQ_F4115.22.3 | 入庫、出庫與結存 | 來源快照、六位數量、分儲位結存正確 | 通過（SQL 整合） |
-| INV-LED-002 | REQ_F4115.22.1 | 相同與不同內容重送 | 相同回既有 ID，不同回 409，未增加異動 | 通過（SQL 整合） |
-| INV-LED-003 | REQ_F4115.22.2 | 不足庫存與部分寫入 | 全部回滾，引用及異動均無殘留 | 通過（SQL 整合） |
-| INV-LED-004 | REQ_F4115.22.2 | 同交易轉倉 | 借出／借入同時成功，總量守恆 | 通過（SQL 整合） |
-| INV-LED-005 | REQ_F4115.22.2 | 並發出庫 | 同一結存鍵不能超賣 | 通過（SQL 雙連線整合） |
-| INV-LED-006 | REQ_F4115.22.2 | 呼叫端交易回滾 | 異動與引用均撤銷，來源可重新過帳 | 通過（SQL 整合） |
-| INV-LED-007 | REQ_F4115.22.3 | 異動帳不可改寫 | 原生 SQL UPDATE／DELETE 被 trigger 拒絕 | 通過（SQL 整合） |
-| INV-LED-008 | REQ_F4115.22.1, REQ_F4115.22.2 | 非法輸入 | 方向、數量精度、極小值、成本與來源行重複均拒絕 | 通過（14 組 SQL 整合資料） |
+| INV-BASE-001 | REQ_F4115.9.1 | 模組、Contracts 與權限目錄 | 組合根載入兩個組件，模組代碼 INV，所有權限只屬 INV | 通過（架構測試） |
+| INV-BASE-002 | REQ_F4115.9.1, REQ_F4115.9.2 | 跨公司及非法單據狀態轉換 | 跨公司、重複核准拒絕；合法草稿送審及核准成功 | 通過（架構測試） |
+| INV-BASE-003 | REQ_F4115.9.1, REQ_F4115.10.3 | SQL 公司隔離 | 異動與結存跨公司不可見；跨公司引用寫入拒絕 | 通過（StockLedgerTests） |
+| INV-REF-001 | REQ_F4115.9.3 | MD 引用驗證及共享鎖 | 缺少物料／儲位回 404；保存交易期間排他鎖不可取得；提交後可取得 | 通過（SQL 整合） |
+| INV-REF-002 | REQ_F4115.9.3 | 儲位刪除排他鎖 | 刪除交易持有 `md_warehouse` 排他鎖直到提交 | 通過（SQL 整合） |
+| INV-REF-003 | REQ_F4115.9.3 | MD 刪除與 INV 實際寫入並發 | 寫入先提交則刪除 409；刪除先提交則寫入 404；無懸空引用 | 通過（SQL 整合，兩種重疊交易）；2026-10-13 全量後端 773/773 |
+| INV-LED-001 | REQ_F4115.10.1, REQ_F4115.10.3 | 入庫、出庫與結存 | 來源快照、六位數量、分儲位結存正確 | 通過（SQL 整合） |
+| INV-LED-002 | REQ_F4115.10.1 | 相同與不同內容重送 | 相同回既有 ID，不同回 409，未增加異動 | 通過（SQL 整合） |
+| INV-LED-003 | REQ_F4115.10.2 | 不足庫存與部分寫入 | 全部回滾，引用及異動均無殘留 | 通過（SQL 整合） |
+| INV-LED-004 | REQ_F4115.10.2 | 同交易轉倉 | 借出／借入同時成功，總量守恆 | 通過（SQL 整合） |
+| INV-LED-005 | REQ_F4115.10.2 | 並發出庫 | 同一結存鍵不能超賣 | 通過（SQL 雙連線整合） |
+| INV-LED-006 | REQ_F4115.10.2 | 呼叫端交易回滾 | 異動與引用均撤銷，來源可重新過帳 | 通過（SQL 整合） |
+| INV-LED-007 | REQ_F4115.10.3 | 異動帳不可改寫 | 原生 SQL UPDATE／DELETE 被 trigger 拒絕 | 通過（SQL 整合） |
+| INV-LED-008 | REQ_F4115.10.1, REQ_F4115.10.2 | 非法輸入 | 方向、數量精度、極小值、成本與來源行重複均拒絕 | 通過（14 組 SQL 整合資料） |
 | INV-REC-001 | REQ_F4115.2.2, REQ_F4115.2.3, REQ_F4115.2.6 | 草稿建立、編輯及刪除 | 單號唯一、明細整組替換、版本衝突 409；無庫存異動；只准草稿軟刪除 | 通過（OtherReceiptTests.DraftsAreNumbered…，2026-10-13 WU-INV-004a） |
 | INV-REC-002 | REQ_F4115.2.2, REQ_F4115.2.3 | 非法明細與引用 | 空明細、重複行號、負數／超精度、超額、跨公司或不相符儲位拒絕，無部分保存且不取號 | 通過（13 組資料列 + 表頭／行數 + 引用案例） |
 | INV-REC-003 | REQ_F4115.2.4, REQ_F4115.2.5 | 立即核准與多級審批 | SYS 結果與單據狀態、異動帳同交易；駁回不過帳，修訂後可重送 | 通過（服務層立即核准／處理器／駁回重送 + OtherReceiptApiTests 經真實 SYS 審批 API 核准後過帳） |
@@ -284,12 +284,12 @@
 
 | Test Case ID | Related REQ_F | Case | Expected | Status |
 |---|---|---|---|---|
-| INV-SEL-001 | REQ_F4115.20.1, REQ_F4115.20.2 | 真實 SQL 搜尋與分頁 | 代碼／名稱搜尋、代碼加 ID 穩定分頁；物料回傳追蹤模式；停用、刪除與他公司主檔不列出 | 通過：InventorySelectionOptionsTests，2026-10-14T16:11:21+08:00 |
-| INV-SEL-002 | REQ_F4115.20.2 | 儲位父倉庫 | 只列所選啟用倉庫的儲位；不存在、停用或他公司倉庫無資料且不洩漏 | 通過：InventorySelectionOptionsTests，2026-10-14T15:31:33+08:00 |
-| INV-SEL-003 | REQ_F4115.20.1, REQ_F4115.20.2 | HTTP 權限 | 未登入 401；只有單據 CREATE／EDIT 可查；只有 INV VIEW 或 MD VIEW 不可查；持 INV 權限但無 MD VIEW 可查 | 通過：OtherReceiptApiTests.SelectionOptionsRequireDocumentEditPermissionWithoutMdView，2026-10-14T15:31:33+08:00 |
-| INV-SEL-004 | REQ_F4115.20.3 | 選擇框狀態 | 搜尋重設頁碼、快速切換忽略舊結果、確認套用、取消／Esc 不改草稿；換倉庫清空儲位 | 通過：共用框、其他入庫／出庫、調撥／期初、盤點 Vitest／E2E |
-| INV-SEL-005 | REQ_F4115.20.1, REQ_F4115.20.2, REQ_F4115.20.3 | 三語與暗色 E2E | 建立與編輯單據能以物料／倉庫／儲位選擇框完成選取；三語文字和暗色可讀；無權限者進不了表單 | 通過：b2 七張、b3 九張、盤點六張截圖與 E2E；唯讀路由保護 |
-| INV-SEL-006 | REQ_F4115.20.1, REQ_F4115.20.2 | 選後停用及歷史顯示 | 選後 MD 停用，保存／送審仍由 MD guard 拒絕；既有已保存停用引用可辨識，但新選項不再列出 | 通過：b1 SQL／HTTP，其他入庫／出庫、調撥、盤點停用引用與保存拒絕 E2E |
+| INV-SEL-001 | REQ_F4115.8.1, REQ_F4115.8.2 | 真實 SQL 搜尋與分頁 | 代碼／名稱搜尋、代碼加 ID 穩定分頁；物料回傳追蹤模式；停用、刪除與他公司主檔不列出 | 通過：InventorySelectionOptionsTests，2026-10-14T16:11:21+08:00 |
+| INV-SEL-002 | REQ_F4115.8.2 | 儲位父倉庫 | 只列所選啟用倉庫的儲位；不存在、停用或他公司倉庫無資料且不洩漏 | 通過：InventorySelectionOptionsTests，2026-10-14T15:31:33+08:00 |
+| INV-SEL-003 | REQ_F4115.8.1, REQ_F4115.8.2 | HTTP 權限 | 未登入 401；只有單據 CREATE／EDIT 可查；只有 INV VIEW 或 MD VIEW 不可查；持 INV 權限但無 MD VIEW 可查 | 通過：OtherReceiptApiTests.SelectionOptionsRequireDocumentEditPermissionWithoutMdView，2026-10-14T15:31:33+08:00 |
+| INV-SEL-004 | REQ_F4115.8.3 | 選擇框狀態 | 搜尋重設頁碼、快速切換忽略舊結果、確認套用、取消／Esc 不改草稿；換倉庫清空儲位 | 通過：共用框、其他入庫／出庫、調撥／期初、盤點 Vitest／E2E |
+| INV-SEL-005 | REQ_F4115.8.1, REQ_F4115.8.2, REQ_F4115.8.3 | 三語與暗色 E2E | 建立與編輯單據能以物料／倉庫／儲位選擇框完成選取；三語文字和暗色可讀；無權限者進不了表單 | 通過：b2 七張、b3 九張、盤點六張截圖與 E2E；唯讀路由保護 |
+| INV-SEL-006 | REQ_F4115.8.1, REQ_F4115.8.2 | 選後停用及歷史顯示 | 選後 MD 停用，保存／送審仍由 MD guard 拒絕；既有已保存停用引用可辨識，但新選項不再列出 | 通過：b1 SQL／HTTP，其他入庫／出庫、調撥、盤點停用引用與保存拒絕 E2E |
 
 016a 完成 INV-SEL-001～003；016b2b1 完成歷史資料的受權讀取契約。016b2b2 完成其他入庫／出庫，016b2b3 完成調撥／期初，016b2b4 完成盤點；INV-SEL-004～006 結案。
 
@@ -297,50 +297,50 @@
 
 | ID | 類別 | 需求 | 層級 | 情境與預期 | 結果 |
 |---|---|---|---|---|---|
-| INV-SEL-B4-001 | 正常 | REQ_F4115.20.1–3 | U、E | 建立範圍跨頁多選倉庫／物料；實地新增行單選物料、範圍內倉庫及儲位，保存 ID 與畫面一致，無 MD 三類全量預載 | 通過：stocktake-selection、inventory-stocktake |
-| INV-SEL-B4-002 | 邊界 | REQ_F4115.20.2–3 | U、E | 多選框可確認清空全部選擇；空範圍阻止建立；取消／Esc 不改草稿；無倉庫不能選儲位；換倉清儲位，追蹤模式由選中物料決定 | 通過：stocktake-selection、inventory-stocktake |
-| INV-SEL-B4-003 | 重複與衝突 | REQ_F4115.20.3 | U、E | 快速搜尋忽略舊結果，公司或倉庫切換後舊選項結果不覆寫；版本 409 保留草稿 | 通過：共用框、stocktake-selection；版本由既有盤點測試覆蓋 |
-| INV-SEL-B4-004 | 部分結果 | REQ_F4115.20.3 | U | 範圍多選只在確認後整批套用；取消／Esc 零筆變更。部分成功／全部略過／全部失敗不適用：選項操作未寫資料 | 通過：stocktake-selection、inventory-stocktake |
-| INV-SEL-B4-005 | 權限 | REQ_F4115.20.1–2 | I、E | INV CREATE／EDIT 才可讀選項，唯讀不可進建立／實盤頁；無 MD.ITEM_CATEGORY.VIEW 時仍可用倉庫／物料建立，分類顯示權限提示 | 通過：016a HTTP、stocktake-selection、唯讀 E2E |
-| INV-SEL-B4-006 | 狀態與關聯 | REQ_F4115.20.1–3 | U、E | 已存停用引用可識別，不出現在新選項；重新快照引入新行後補名稱；選後停用由 MD guard 在保存時拒絕，畫面顯示原因並保留輸入；非草稿仍由後端拒絕 | 通過：stocktake-selection、inventory-stocktake；狀態沿 INV-STK 測試 |
-| INV-SEL-B4-007 | 錯誤 | REQ_F4115.20.1–3 | U、E | 400／409／422、500／逾時及網絡錯誤交共用錯誤處理；停用物料／分類顯示三語具體原因與可重試草稿 | 通過：stocktake.service、inventory-stocktake；通用錯誤沿共用 E2E |
-| INV-SEL-B4-008 | 檔案 | REQ_F4115.20.1–3 | — | 不適用：選擇框與盤點表單不匯入檔案 | 不適用 |
+| INV-SEL-B4-001 | 正常 | REQ_F4115.8.1–3 | U、E | 建立範圍跨頁多選倉庫／物料；實地新增行單選物料、範圍內倉庫及儲位，保存 ID 與畫面一致，無 MD 三類全量預載 | 通過：stocktake-selection、inventory-stocktake |
+| INV-SEL-B4-002 | 邊界 | REQ_F4115.8.2–3 | U、E | 多選框可確認清空全部選擇；空範圍阻止建立；取消／Esc 不改草稿；無倉庫不能選儲位；換倉清儲位，追蹤模式由選中物料決定 | 通過：stocktake-selection、inventory-stocktake |
+| INV-SEL-B4-003 | 重複與衝突 | REQ_F4115.8.3 | U、E | 快速搜尋忽略舊結果，公司或倉庫切換後舊選項結果不覆寫；版本 409 保留草稿 | 通過：共用框、stocktake-selection；版本由既有盤點測試覆蓋 |
+| INV-SEL-B4-004 | 部分結果 | REQ_F4115.8.3 | U | 範圍多選只在確認後整批套用；取消／Esc 零筆變更。部分成功／全部略過／全部失敗不適用：選項操作未寫資料 | 通過：stocktake-selection、inventory-stocktake |
+| INV-SEL-B4-005 | 權限 | REQ_F4115.8.1–2 | I、E | INV CREATE／EDIT 才可讀選項，唯讀不可進建立／實盤頁；無 MD.ITEM_CATEGORY.VIEW 時仍可用倉庫／物料建立，分類顯示權限提示 | 通過：016a HTTP、stocktake-selection、唯讀 E2E |
+| INV-SEL-B4-006 | 狀態與關聯 | REQ_F4115.8.1–3 | U、E | 已存停用引用可識別，不出現在新選項；重新快照引入新行後補名稱；選後停用由 MD guard 在保存時拒絕，畫面顯示原因並保留輸入；非草稿仍由後端拒絕 | 通過：stocktake-selection、inventory-stocktake；狀態沿 INV-STK 測試 |
+| INV-SEL-B4-007 | 錯誤 | REQ_F4115.8.1–3 | U、E | 400／409／422、500／逾時及網絡錯誤交共用錯誤處理；停用物料／分類顯示三語具體原因與可重試草稿 | 通過：stocktake.service、inventory-stocktake；通用錯誤沿共用 E2E |
+| INV-SEL-B4-008 | 檔案 | REQ_F4115.8.1–3 | — | 不適用：選擇框與盤點表單不匯入檔案 | 不適用 |
 
 ### WU-INV-016b2b3 調撥／期初表單選擇情境（2026-10-14T20:43:38+08:00）
 
 | ID | 類別 | 需求 | 層級 | 情境與預期 | 結果 |
 |---|---|---|---|---|---|
-| INV-SEL-B3-001 | 正常 | REQ_F4115.20.1–3 | U、E | 調撥與期初用 INV 分頁框確認選物料／倉庫／儲位；實際保存／預覽 ID 與畫面一致，表單不預載 MD 主檔 | 通過：transfer-opening-selection、inventory-transfer／opening-stock E2E |
-| INV-SEL-B3-002 | 邊界 | REQ_F4115.20.2–3 | U、E | 未選倉庫不能選儲位；取消／Esc 不改草稿；調撥來源與目的各自清對應儲位，另一側保持；換物料清批序號，同物料重選保留 | 通過：transfer-opening-selection；共用框取消／Esc 測試 |
-| INV-SEL-B3-003 | 重複與衝突 | REQ_F4115.20.3 | U | 快速搜尋舊請求由共用框忽略；選儲位後換倉庫，舊選擇結果不覆寫；公司切換後舊單據與選項結果不覆寫 | 通過：共用框、transfer-opening-selection |
-| INV-SEL-B3-004 | 部分結果 | REQ_F4115.20.3 | U | 單選框不批次修改；部分成功、全部略過不適用；取消是零筆草稿變更 | 通過：transfer-opening-selection；共用框取消測試 |
-| INV-SEL-B3-005 | 權限 | REQ_F4115.20.1–2 | I、E | 只有單據 CREATE／EDIT 可讀選項，唯讀不能進建立頁；跨公司隔離；已存引用限單據 VIEW | 通過：016a／b1 HTTP；transfer／opening-stock 唯讀 E2E |
-| INV-SEL-B3-006 | 狀態與關聯 | REQ_F4115.20.3 | U、E | 調撥已存停用引用有代碼、名稱與停用標記但不再列於新選項；編輯受 MD guard 拒絕並保留草稿；期初一經過帳無編輯頁 | 調撥顯示 U 通過；MD guard 共用後端及 b2 E2E 通過；期初不適用編輯 |
-| INV-SEL-B3-007 | 錯誤 | REQ_F4115.20.3 | U、E | 400／409／422／500／逾時沿共用錯誤攔截與既有單據測試顯示；MD 停用拒絕顯示三語原因；選項查詢失敗留在彈窗重試 | 共用框、既有調撥／期初 E2E 及 b2 guard 測試通過 |
-| INV-SEL-B3-008 | 檔案 | REQ_F4115.20.1–3 | — | 不適用：選擇框與兩張表單不接收檔案 | 不適用 |
+| INV-SEL-B3-001 | 正常 | REQ_F4115.8.1–3 | U、E | 調撥與期初用 INV 分頁框確認選物料／倉庫／儲位；實際保存／預覽 ID 與畫面一致，表單不預載 MD 主檔 | 通過：transfer-opening-selection、inventory-transfer／opening-stock E2E |
+| INV-SEL-B3-002 | 邊界 | REQ_F4115.8.2–3 | U、E | 未選倉庫不能選儲位；取消／Esc 不改草稿；調撥來源與目的各自清對應儲位，另一側保持；換物料清批序號，同物料重選保留 | 通過：transfer-opening-selection；共用框取消／Esc 測試 |
+| INV-SEL-B3-003 | 重複與衝突 | REQ_F4115.8.3 | U | 快速搜尋舊請求由共用框忽略；選儲位後換倉庫，舊選擇結果不覆寫；公司切換後舊單據與選項結果不覆寫 | 通過：共用框、transfer-opening-selection |
+| INV-SEL-B3-004 | 部分結果 | REQ_F4115.8.3 | U | 單選框不批次修改；部分成功、全部略過不適用；取消是零筆草稿變更 | 通過：transfer-opening-selection；共用框取消測試 |
+| INV-SEL-B3-005 | 權限 | REQ_F4115.8.1–2 | I、E | 只有單據 CREATE／EDIT 可讀選項，唯讀不能進建立頁；跨公司隔離；已存引用限單據 VIEW | 通過：016a／b1 HTTP；transfer／opening-stock 唯讀 E2E |
+| INV-SEL-B3-006 | 狀態與關聯 | REQ_F4115.8.3 | U、E | 調撥已存停用引用有代碼、名稱與停用標記但不再列於新選項；編輯受 MD guard 拒絕並保留草稿；期初一經過帳無編輯頁 | 調撥顯示 U 通過；MD guard 共用後端及 b2 E2E 通過；期初不適用編輯 |
+| INV-SEL-B3-007 | 錯誤 | REQ_F4115.8.3 | U、E | 400／409／422／500／逾時沿共用錯誤攔截與既有單據測試顯示；MD 停用拒絕顯示三語原因；選項查詢失敗留在彈窗重試 | 共用框、既有調撥／期初 E2E 及 b2 guard 測試通過 |
+| INV-SEL-B3-008 | 檔案 | REQ_F4115.8.1–3 | — | 不適用：選擇框與兩張表單不接收檔案 | 不適用 |
 
 ### WU-INV-016b2b2 情境（2026-10-14T20:18:15+08:00）
 
 | ID | 類別 | 對應需求 | 層級 | 情境與預期 | 結果 |
 |---|---|---|---|---|---|
-| INV-SEL-B2-001 | 正常 | REQ_F4115.20.1–3 | U、E | 其他入庫／出庫以受權分頁選項選物料、倉庫、儲位；確認後才寫入草稿，保存實際 ID 與畫面一致，沒有 MD 全量預載 | 通過：other-selection-form、other-receipt／other-issue E2E |
-| INV-SEL-B2-002 | 邊界 | REQ_F4115.20.2–3 | U、E | 未選倉庫時儲位停用並說明；取消／Esc 保留空值；同物料重選保留批序號，換物料清空；換倉庫清儲位，舊儲位回應不覆寫 | 通過：other-selection-form、other-receipt E2E |
-| INV-SEL-B2-003 | 重複與衝突 | REQ_F4115.20.3 | U | 搜尋／分頁的舊請求由共用選擇框取消；已存引用慢於新選項返回仍保留新值；公司切換後舊回應不覆寫 | 通過：shared-ui、other-selection-form（公司切換防護按 revision 審查） |
-| INV-SEL-B2-004 | 部分結果 | REQ_F4115.20.3 | U | 單選框不批次修改；部分成功、全部略過不適用，取消等同零筆草稿變更 | 通過：取消／Esc E2E |
-| INV-SEL-B2-005 | 權限 | REQ_F4115.20.1–2 | I、E | 未登入、單據無 CREATE／EDIT、跨公司選項受 016a API 保護；唯讀者無法進建立頁；已存引用限單據 VIEW／公司 | 通過：016a／b1 SQL／HTTP；other-receipt／issue 唯讀 E2E |
-| INV-SEL-B2-006 | 狀態與關聯 | REQ_F4115.20.3 | U、E | 已存停用物料／倉庫／儲位保留代碼與名稱及停用標記，不可從啟用選項新選；保存由 MD guard 回 422 及具體原因，草稿不消失 | 通過：other-selection-form、other-receipt E2E |
-| INV-SEL-B2-007 | 錯誤 | REQ_F4115.20.3 | U | 400／409／500／逾時沿用共用 API 提示；422 停用引用用 MD 錯誤碼三語提示；選項查詢失敗顯示共用對話框錯誤 | 通過：shared-ui、other-selection-form、other-receipt E2E；其他錯誤在既有單據案例 |
-| INV-SEL-B2-008 | 檔案 | REQ_F4115.20.1–3 | — | 不適用：選擇介面與表單不接收檔案 | 不適用 |
+| INV-SEL-B2-001 | 正常 | REQ_F4115.8.1–3 | U、E | 其他入庫／出庫以受權分頁選項選物料、倉庫、儲位；確認後才寫入草稿，保存實際 ID 與畫面一致，沒有 MD 全量預載 | 通過：other-selection-form、other-receipt／other-issue E2E |
+| INV-SEL-B2-002 | 邊界 | REQ_F4115.8.2–3 | U、E | 未選倉庫時儲位停用並說明；取消／Esc 保留空值；同物料重選保留批序號，換物料清空；換倉庫清儲位，舊儲位回應不覆寫 | 通過：other-selection-form、other-receipt E2E |
+| INV-SEL-B2-003 | 重複與衝突 | REQ_F4115.8.3 | U | 搜尋／分頁的舊請求由共用選擇框取消；已存引用慢於新選項返回仍保留新值；公司切換後舊回應不覆寫 | 通過：shared-ui、other-selection-form（公司切換防護按 revision 審查） |
+| INV-SEL-B2-004 | 部分結果 | REQ_F4115.8.3 | U | 單選框不批次修改；部分成功、全部略過不適用，取消等同零筆草稿變更 | 通過：取消／Esc E2E |
+| INV-SEL-B2-005 | 權限 | REQ_F4115.8.1–2 | I、E | 未登入、單據無 CREATE／EDIT、跨公司選項受 016a API 保護；唯讀者無法進建立頁；已存引用限單據 VIEW／公司 | 通過：016a／b1 SQL／HTTP；other-receipt／issue 唯讀 E2E |
+| INV-SEL-B2-006 | 狀態與關聯 | REQ_F4115.8.3 | U、E | 已存停用物料／倉庫／儲位保留代碼與名稱及停用標記，不可從啟用選項新選；保存由 MD guard 回 422 及具體原因，草稿不消失 | 通過：other-selection-form、other-receipt E2E |
+| INV-SEL-B2-007 | 錯誤 | REQ_F4115.8.3 | U | 400／409／500／逾時沿用共用 API 提示；422 停用引用用 MD 錯誤碼三語提示；選項查詢失敗顯示共用對話框錯誤 | 通過：shared-ui、other-selection-form、other-receipt E2E；其他錯誤在既有單據案例 |
+| INV-SEL-B2-008 | 檔案 | REQ_F4115.8.1–3 | — | 不適用：選擇介面與表單不接收檔案 | 不適用 |
 
 ## WU-SD-008a3 銷退入庫（ADR-188，真實 SQL `SalesReturnInventoryPostingTests`）
 
 | Test Case ID | Related REQ_F | Description | Expected Result | Status |
 |---|---|---|---|---|
-| INV-SRET-001 | REQ_F4115.22.6 | 正常＋冪等：10@2、10@4、出 4、再 10@9 後退回兩行（2＋1） | 無交易 `TRANSACTION_REQUIRED`；成功 In 兩筆、單價 3、行號升冪；結存 29、估值 147.0000；相同快照重放 `Replayed` 且 ID 不變；不同數量 409 不新增 | 通過 |
-| INV-SRET-002 | REQ_F4115.22.6 | 原出庫驗證：他公司、不存在、原為入庫、物料不同、同一原出庫兩行合計 4.5 > 4 | 依序 `ORIGINAL_NOT_FOUND`(2)／(3)、`ORIGINAL_NOT_ISSUE`(4)、`ITEM_MISMATCH`(5)、`QUANTITY_EXCEEDED`(6,7)，422 帶 lineNos，零異動與引用；恰好等於原數量成功 | 通過 |
-| INV-SRET-003 | REQ_F4115.22.6 | 邊界：originalMovementId 0、null 行、數量 0、重複行號、空行、sourceId 0 | 400 指出 `lines[0].originalMovementId`、`lines[1]`、`lines[2].quantity`、`lines`、`sourceId`，SQL 前拒絕 | 通過 |
-| INV-SRET-004 | REQ_F4115.22.6 | 原出庫成本不明（未定價盤盈後出貨）；呼叫端回滾後重試 | 回 `UnitCost = null`；回滾零異動；重試成功非重放，結存正確 | 通過 |
-| INV-SRET-005 | REQ_F4115.22.6 | 同一時間戳的入庫、出庫、後續入庫 | 只計 id 較小的入庫：成本 3，不受同時間戳後續 100 元入庫影響 | 通過 |
+| INV-SRET-001 | REQ_F4115.10.6 | 正常＋冪等：10@2、10@4、出 4、再 10@9 後退回兩行（2＋1） | 無交易 `TRANSACTION_REQUIRED`；成功 In 兩筆、單價 3、行號升冪；結存 29、估值 147.0000；相同快照重放 `Replayed` 且 ID 不變；不同數量 409 不新增 | 通過 |
+| INV-SRET-002 | REQ_F4115.10.6 | 原出庫驗證：他公司、不存在、原為入庫、物料不同、同一原出庫兩行合計 4.5 > 4 | 依序 `ORIGINAL_NOT_FOUND`(2)／(3)、`ORIGINAL_NOT_ISSUE`(4)、`ITEM_MISMATCH`(5)、`QUANTITY_EXCEEDED`(6,7)，422 帶 lineNos，零異動與引用；恰好等於原數量成功 | 通過 |
+| INV-SRET-003 | REQ_F4115.10.6 | 邊界：originalMovementId 0、null 行、數量 0、重複行號、空行、sourceId 0 | 400 指出 `lines[0].originalMovementId`、`lines[1]`、`lines[2].quantity`、`lines`、`sourceId`，SQL 前拒絕 | 通過 |
+| INV-SRET-004 | REQ_F4115.10.6 | 原出庫成本不明（未定價盤盈後出貨）；呼叫端回滾後重試 | 回 `UnitCost = null`；回滾零異動；重試成功非重放，結存正確 | 通過 |
+| INV-SRET-005 | REQ_F4115.10.6 | 同一時間戳的入庫、出庫、後續入庫 | 只計 id 較小的入庫：成本 3，不受同時間戳後續 100 元入庫影響 | 通過 |
 
 權限、狀態、檔案：不適用（無 HTTP；SD 008a5／008a6 驗收 SYS 核准、權限與 HTTP）。並發：沿用 StockPostingService 來源鎖及物料鎖（INV-XMOD-002／003）。
 
@@ -348,13 +348,13 @@
 
 | Test Case ID | Related REQ_F | Description | Expected Result | Status |
 |---|---|---|---|---|
-| INV-PRET-001 | REQ_F4115.22.7 | 正常＋冪等：10@2、10@4 後對第二張入庫退兩行（3＋1） | 無交易 `TRANSACTION_REQUIRED`；Out 兩筆、成本 null、行號升冪、`OriginalUnitCost` 4；結存 16、估值 48（按平均 3 離池）；相同快照重放 ID 不變；不同數量 409 不新增 | 通過 |
-| INV-PRET-002 | REQ_F4115.22.7 | 原入庫驗證：他公司、不存在、原為銷售出庫、物料不同、同一原入庫兩行合計 10.5 > 10 | `ORIGINAL_NOT_FOUND`(2)／(3)、`ORIGINAL_NOT_RECEIPT`(4)、`ITEM_MISMATCH`(5)、`QUANTITY_EXCEEDED`(6,7，另一原入庫行 8 不列)，422 帶 lineNos，零異動與引用；兩張原入庫各恰好退足成功、成本 4／2 | 通過 |
-| INV-PRET-003 | REQ_F4115.22.7 | 目前位置結存：原入庫在 A、退貨指定 B；銷售耗用後退量超過剩餘 | `INV.STOCK.INSUFFICIENT` 帶行號、零異動；剩餘量內成功 | 通過 |
-| INV-PRET-004 | REQ_F4115.22.7 | 批序號來源：他單批號、兩行同批（大小寫不同）合計超原批量、他單序號、批號物料未給批號；成功退 L-1／L-2／s-2；已由銷售出庫的原序號 | `TRACKING_NOT_FROM_ORIGINAL`(1)／(2,3)／(4)、`INV.TRACKING.REQUIRED`；成功後追蹤明細正確；已出庫序號 `INV.SERIAL.NOT_AVAILABLE` | 通過 |
-| INV-PRET-005 | REQ_F4115.22.7 | 邊界：originalMovementId 0、null 行、數量 0、物料／倉庫 0、重複行號、空行、null 清單、sourceId 0 | 400 指出各欄位，SQL 前拒絕 | 通過 |
-| INV-PRET-006 | REQ_F4115.22.7 | 呼叫端回滾後重試 | 回滾零異動；重試非重放、成本 2、結存 18 | 通過 |
-| INV-PRET-007 | REQ_F4115.22.7 | 變異：停用批序號來源檢查 | INV-PRET-004 失敗（1 紅），還原後 6/6 | 通過 |
+| INV-PRET-001 | REQ_F4115.10.7 | 正常＋冪等：10@2、10@4 後對第二張入庫退兩行（3＋1） | 無交易 `TRANSACTION_REQUIRED`；Out 兩筆、成本 null、行號升冪、`OriginalUnitCost` 4；結存 16、估值 48（按平均 3 離池）；相同快照重放 ID 不變；不同數量 409 不新增 | 通過 |
+| INV-PRET-002 | REQ_F4115.10.7 | 原入庫驗證：他公司、不存在、原為銷售出庫、物料不同、同一原入庫兩行合計 10.5 > 10 | `ORIGINAL_NOT_FOUND`(2)／(3)、`ORIGINAL_NOT_RECEIPT`(4)、`ITEM_MISMATCH`(5)、`QUANTITY_EXCEEDED`(6,7，另一原入庫行 8 不列)，422 帶 lineNos，零異動與引用；兩張原入庫各恰好退足成功、成本 4／2 | 通過 |
+| INV-PRET-003 | REQ_F4115.10.7 | 目前位置結存：原入庫在 A、退貨指定 B；銷售耗用後退量超過剩餘 | `INV.STOCK.INSUFFICIENT` 帶行號、零異動；剩餘量內成功 | 通過 |
+| INV-PRET-004 | REQ_F4115.10.7 | 批序號來源：他單批號、兩行同批（大小寫不同）合計超原批量、他單序號、批號物料未給批號；成功退 L-1／L-2／s-2；已由銷售出庫的原序號 | `TRACKING_NOT_FROM_ORIGINAL`(1)／(2,3)／(4)、`INV.TRACKING.REQUIRED`；成功後追蹤明細正確；已出庫序號 `INV.SERIAL.NOT_AVAILABLE` | 通過 |
+| INV-PRET-005 | REQ_F4115.10.7 | 邊界：originalMovementId 0、null 行、數量 0、物料／倉庫 0、重複行號、空行、null 清單、sourceId 0 | 400 指出各欄位，SQL 前拒絕 | 通過 |
+| INV-PRET-006 | REQ_F4115.10.7 | 呼叫端回滾後重試 | 回滾零異動；重試非重放、成本 2、結存 18 | 通過 |
+| INV-PRET-007 | REQ_F4115.10.7 | 變異：停用批序號來源檢查 | INV-PRET-004 失敗（1 紅），還原後 6/6 | 通過 |
 
 權限、狀態、檔案：不適用（無 HTTP；007c4 驗收 SYS 核准、權限與 HTTP）。並發：沿用 StockPostingService 來源鎖、物料估值鎖與結存鍵鎖（INV-XMOD-002／003）；跨退貨累計量由 PUR 007c4 在來源鎖內驗收。
 
@@ -362,6 +362,6 @@
 
 | Test Case ID | Related REQ_F | Description | Expected Result | Status |
 |---|---|---|---|---|
-| INV-NRSEED-001 | REQ_F4115.29.1 | 註冊提供者後執行 SYS 單號規則種子；讀回 TW01／HK01 的六條 INV 規則；TW01 交易內逐類取號後回滾 | 每公司六條（名稱、前綴、年月、4 位、每月重設、啟用）；單號符合 `^<前綴>202611\d{4}$` | 通過（未註冊時紅，含共用缺漏計數測試 2 紅；註冊後 7/7） |
+| INV-NRSEED-001 | DEV-INVNUM-1 | 註冊提供者後執行 SYS 單號規則種子；讀回 TW01／HK01 的六條 INV 規則；TW01 交易內逐類取號後回滾 | 每公司六條（名稱、前綴、年月、4 位、每月重設、啟用）；單號符合 `^<前綴>202611\d{4}$` | 通過（未註冊時紅，含共用缺漏計數測試 2 紅；註冊後 7/7） |
 
 冪等、不覆蓋用戶修改、無效定義不寫入、跨模組重複拒絕沿用 FI-COLL-NRSEED-001／004～006（共用種子程序與缺漏計數已納入 INV 類型）。Development `--seed` 新增 12 條並以 SQL 讀回確認。

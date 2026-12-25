@@ -96,7 +96,7 @@ test('INV-RPT-011 exports complete history while preserving the 1000-row preview
   await page.goto('/inv/tracking');
   await page.getByTestId('inv-tracking-row-8').click();
   await expect(page.getByTestId('inv-tracking-detail')).toContainText('最近 1000 筆');
-  await page.screenshot({ path: `${OUT}/5.23-export-normal-light-zh-Hant.png`, fullPage: true });
+  await page.screenshot({ path: `${OUT}/5.21-export-normal-light-zh-Hant.png`, fullPage: true });
   const downloadPromise = page.waitForEvent('download');
   await page.getByTestId('inv-tracking-export').click();
   const download = await downloadPromise;
@@ -105,20 +105,20 @@ test('INV-RPT-011 exports complete history while preserving the 1000-row preview
   expect(downloadedPath).not.toBeNull();
   expect((await readFile(downloadedPath!)).toString('utf8').split('\n').length - 1).toBe(1002);
   await expect(page.getByTestId('inv-tracking-notice')).toContainText('1001');
-  await page.screenshot({ path: `${OUT}/5.23-exported-light-zh-Hant.png`, fullPage: true });
+  await page.screenshot({ path: `${OUT}/5.21-exported-light-zh-Hant.png`, fullPage: true });
   await page.route('**/api/v1/inv/tracking/lots/8/export', route => route.fulfill({ status: 422, json: {
     errorCode: 'INV.TRACKING.EXPORT_LIMIT' } }));
   await page.getByTestId('inv-tracking-export').click();
   await expect(page.getByTestId('inv-tracking-error')).toContainText('10,000');
-  await page.screenshot({ path: `${OUT}/5.23-limit-light-zh-Hant.png`, fullPage: true });
+  await page.screenshot({ path: `${OUT}/5.21-limit-light-zh-Hant.png`, fullPage: true });
   await chooseTheme(page, 'dark');
-  await page.screenshot({ path: `${OUT}/5.23-limit-dark-zh-Hant.png`, fullPage: true });
+  await page.screenshot({ path: `${OUT}/5.21-limit-dark-zh-Hant.png`, fullPage: true });
   await page.reload();
   await page.getByTestId('inv-tracking-row-8').click();
-  await page.screenshot({ path: `${OUT}/5.23-export-normal-dark-zh-Hant.png`, fullPage: true });
+  await page.screenshot({ path: `${OUT}/5.21-export-normal-dark-zh-Hant.png`, fullPage: true });
   for (const language of ['zh-Hans', 'en'] as const) {
     await chooseLanguage(page, language);
-    await page.screenshot({ path: `${OUT}/5.23-export-normal-dark-${language}.png`, fullPage: true });
+    await page.screenshot({ path: `${OUT}/5.21-export-normal-dark-${language}.png`, fullPage: true });
   }
 });
 
@@ -178,7 +178,7 @@ test('INV-RPT-007 cancelling tracking export does not download', async ({ page, 
   await page.getByTestId('inv-tracking-cancel').click();
   release?.();
   await expect(page.getByTestId('inv-tracking-notice')).toContainText('已取消匯出');
-  await page.screenshot({ path: `${OUT}/5.23-cancelled-light-zh-Hant.png`, fullPage: true });
+  await page.screenshot({ path: `${OUT}/5.21-cancelled-light-zh-Hant.png`, fullPage: true });
   expect(downloads).toBe(0);
 });
 
@@ -245,9 +245,9 @@ test.describe('INV-RPT-012 trace view without export permission', () => {
     await page.getByTestId('inv-tracking-row-8').click();
     await expect(page.getByTestId('inv-tracking-detail')).toBeVisible();
     await expect(page.getByTestId('inv-tracking-export')).toHaveCount(0);
-    await page.screenshot({ path: `${OUT}/5.23-view-only-light-zh-Hant.png`, fullPage: true });
+    await page.screenshot({ path: `${OUT}/5.21-view-only-light-zh-Hant.png`, fullPage: true });
     await chooseTheme(page, 'dark');
-    await page.screenshot({ path: `${OUT}/5.23-view-only-dark-zh-Hant.png`, fullPage: true });
+    await page.screenshot({ path: `${OUT}/5.21-view-only-dark-zh-Hant.png`, fullPage: true });
   });
 });
 
@@ -257,8 +257,8 @@ test.describe('INV-LOT-UI-003 tracking permission', () => {
     await page.goto('/inv/tracking');
     await expect(page.getByTestId('error-page-403')).toBeVisible();
     await expect(page.getByTestId('layout-menu-inv-tracking')).toHaveCount(0);
-    await page.screenshot({ path: `${OUT}/5.23-no-view-light-zh-Hant.png`, fullPage: true });
+    await page.screenshot({ path: `${OUT}/5.21-no-view-light-zh-Hant.png`, fullPage: true });
     await chooseTheme(page, 'dark');
-    await page.screenshot({ path: `${OUT}/5.23-no-view-dark-zh-Hant.png`, fullPage: true });
+    await page.screenshot({ path: `${OUT}/5.21-no-view-dark-zh-Hant.png`, fullPage: true });
   });
 });

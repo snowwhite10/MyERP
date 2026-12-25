@@ -5,7 +5,7 @@
 ## 原因
 
 1. **測試（18 條）**：SD test-plan 只有一個表用標準表頭（WU-SD-004a2b6，`Test Case ID`＋`Related REQ_F`，結清 3.4）。其餘表用 `ID`＋`REQ_F`／`Requirement`／`Related`／`需求`，或根本沒有需求欄，DocGen 不計入。
-2. **資料表（2.5、2.6）**：`sal_order`（REQ_DS43.172）只列建表時的檢視、建立、修訂、核准，漏了後來交付的駁回與刪除／取消。
+2. **資料表（2.5、2.6）**：`sal_order`（REQ_DS43.88）只列建表時的檢視、建立、修訂、核准，漏了後來交付的駁回與刪除／取消。
 3. **介面（2.5、3.5）**：駁回在 SYS 審批畫面執行，SD 畫面只顯示結果；SD 介面項目沒有把「已駁回」狀態篩選及審批歷程連到駁回需求。
 
 ## 測試追溯：改為標準表頭的 22 個表
@@ -37,8 +37,8 @@
 
 | 需求 | 補的關聯 | 程式碼證據 |
 |---|---|---|
-| 2.5 | REQ_DS43.172 `sal_order` | `SalesOrderApprovalResultHandler` 收到 SYS 駁回時把訂單改為 Rejected（不保留信用、不釋放其他資料）。 |
-| 2.6 | REQ_DS43.172 `sal_order` | `SalesOrderDraftCommandService.DeleteAsync` 按版本軟刪 Draft；`SalesOrderCancellationService` 把已核准未出貨訂單改為 Cancelled。 |
+| 2.5 | REQ_DS43.88 `sal_order` | `SalesOrderApprovalResultHandler` 收到 SYS 駁回時把訂單改為 Rejected（不保留信用、不釋放其他資料）。 |
+| 2.6 | REQ_DS43.88 `sal_order` | `SalesOrderDraftCommandService.DeleteAsync` 按版本軟刪 Draft；`SalesOrderCancellationService` 把已核准未出貨訂單改為 Cancelled。 |
 | 2.5 | REQ_IO_A2.4.3、2.4.7 | 訂單檢視的 Rejected 狀態篩選及含駁回意見的審批歷程。 |
 | 3.5 | REQ_IO_A2.7.3、2.7.8 | 出貨檢視的 Rejected 狀態篩選及審批歷程；`SalesDeliveryApprovalResultHandler` 駁回時 Pending → Rejected 並釋回預留。 |
 

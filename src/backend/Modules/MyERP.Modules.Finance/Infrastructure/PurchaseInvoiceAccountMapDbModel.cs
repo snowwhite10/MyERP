@@ -4,7 +4,7 @@ using MyERP.Shared.Infrastructure.Persistence;
 
 namespace MyERP.Modules.Finance.Infrastructure;
 
-/// <summary>PUR 採購發票科目映射（WU-FI-003a2a；REQ_DS43.194；ADR-116）。</summary>
+/// <summary>PUR 採購發票科目映射（WU-FI-003a2a；REQ_DS43.110；ADR-116）。</summary>
 public sealed class PurchaseInvoiceAccountMapDbModel : IModuleDbModel
 {
     public void Configure(ModelBuilder modelBuilder)

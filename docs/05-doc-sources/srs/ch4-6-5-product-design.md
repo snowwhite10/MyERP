@@ -20,4 +20,4 @@ Authentication, company scope, role permissions, audit trails, concurrency check
 
 ## Maintainability and Documentation
 
-Module boundaries, migrations, API conventions, automated tests and decision records support controlled change. The SRS, SDS and requirements workbook are generated from versioned sources and checked for consistency. Final acceptance requires completed backlog evidence and a zero-error document consistency report with the live database schema available.
+Module boundaries, migrations, API conventions, automated tests and decision records support controlled change. The SRS, SDS and requirements workbook are maintained from versioned sources and checked for consistency. Final acceptance requires completed acceptance evidence and a zero-error document consistency report with the live database schema available.

@@ -63,7 +63,7 @@ export function salesMapAccountErrors(error: unknown): Partial<Record<SalesMapFi
   return result;
 }
 
-/** SD invoice account map (REQ_F4116.8.5, interface 6.23); the server scopes the map to the current company. */
+/** SD invoice account map (REQ_F4116.8.5, interface 6.18); the server scopes the map to the current company. */
 @Injectable({ providedIn: 'root' })
 export class SalesMapService {
   private readonly http = inject(HttpClient);

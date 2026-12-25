@@ -20,7 +20,7 @@ type CountRow = Omit<StocktakeCountLine, 'tracking'> & { tracking: (StocktakeCou
 const emptyRow = (): CountRow => ({ itemId: 0, warehouseId: 0, locationId: null, countedQuantity: null,
   tracking: [], bookQuantity: 0, trackingMode: 'None', recountRequired: false, isAdded: true });
 
-/** 介面 5.18：建立範圍、保存逐行及逐號實盤；送審前先保存最新版本（ADR-062）。 */
+/** 介面 5.17：建立範圍、保存逐行及逐號實盤；送審前先保存最新版本（ADR-062）。 */
 @Component({
   selector: 'erp-stocktake-count',
   imports: [FormsModule, RouterLink, TranslatePipe, NzAlertModule, NzButtonModule, NzInputModule, HasPermissionDirective],

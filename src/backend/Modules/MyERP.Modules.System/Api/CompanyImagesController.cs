@@ -10,7 +10,7 @@ using MyERP.Shared.Infrastructure.Security;
 namespace MyERP.Modules.System.Api;
 
 /// <summary>
-/// 公司 Logo 與印章（REQ_F4118.19.1–3）。<c>{kind}</c> 為 <c>logo</c> 或 <c>stamp</c>；
+/// 公司 Logo 與印章（REQ_F4118.17.1–3）。<c>{kind}</c> 為 <c>logo</c> 或 <c>stamp</c>；
 /// 只接受 PNG／JPEG（依內容判斷）、1 MB 以內、寬高 16–2048 像素（ADR-028）。權限沿用系統參數。
 /// </summary>
 [ApiController]

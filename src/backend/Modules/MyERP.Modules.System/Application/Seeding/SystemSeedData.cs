@@ -137,7 +137,7 @@ public static class SystemSeedData
     /// </summary>
     private static bool IsApproverOverride(PermissionDefinition p) => p.Code is "SAL.CREDIT.OVERRIDE";
 
-    /// <summary>站內通知只處理本人資料（REQ_F4118.33.2–3）。</summary>
+    /// <summary>站內通知只處理本人資料（REQ_F4118.30.2–3）。</summary>
     private static bool IsOwnNotification(PermissionDefinition p) =>
         p.Code is "SYS.NOTIFICATION.VIEW" or "SYS.NOTIFICATION.READ";
 }

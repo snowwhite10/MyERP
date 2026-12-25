@@ -1,4 +1,4 @@
-// REQ_F4118.24.2：API 請求帶 Bearer；401 時刷新一次後重送，刷新失敗導向登入頁。
+// REQ_F4118.22.2：API 請求帶 Bearer；401 時刷新一次後重送，刷新失敗導向登入頁。
 import { HttpClient, provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { Component } from '@angular/core';

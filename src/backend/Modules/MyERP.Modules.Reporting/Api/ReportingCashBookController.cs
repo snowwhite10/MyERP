@@ -11,7 +11,7 @@ using MyERP.Shared.Infrastructure.Web;
 namespace MyERP.Modules.Reporting.Api;
 
 /// <summary>
-/// BI Cash &amp; Bank Report (interface 4.4.1.7.17, REQ_F4117.5.1, WU-FI-010b1, ADR-286). BI only calls FI's
+/// BI Cash &amp; Bank Report (interface 4.4.1.7.12, REQ_F4117.5.1, WU-FI-010b1, ADR-286). BI only calls FI's
 /// <see cref="IFinanceCashBookSource"/>; it never reads FI, GL or MD tables and never computes a balance itself.
 /// </summary>
 [ApiController]

@@ -31,7 +31,7 @@ export const COMPANY_ACCESS_DENIED = 'COMMON.COMPANY.ACCESS_DENIED';
 const EMPTY: CurrentAuthorization = { companies: [], companyId: null, isFullAccess: false, permissions: [] };
 
 /**
- * 目前用戶在目前公司的權限（REQ_F4118.25.7）。只用於顯示控制（無權限的按鈕與選單不顯示）；
+ * 目前用戶在目前公司的權限（REQ_F4118.23.7）。只用於顯示控制（無權限的按鈕與選單不顯示）；
  * 後端每個 API 仍以權限代碼檢查，以後端為準。
  */
 @Injectable({ providedIn: 'root' })

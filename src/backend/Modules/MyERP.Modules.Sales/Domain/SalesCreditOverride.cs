@@ -6,7 +6,7 @@ namespace MyERP.Modules.Sales.Domain;
 public enum SalesCreditDecisionStage { Submit, FinalApproval }
 
 /// <summary>
-/// WU-SD-006b1 (BR-SD-034/036, REQ_DS43.205): append-only evidence of one reasoned credit-limit override, bound to
+/// WU-SD-006b1 (BR-SD-034/036, REQ_DS43.120): append-only evidence of one reasoned credit-limit override, bound to
 /// the order, the order version it was decided on and the SYS approval round. Actor and time are the standard
 /// <c>created_by</c>/<c>created_at</c> stamped from the server user and <c>IClock</c>; the credit components are the
 /// FI snapshot and SD commitment figures measured under the FI credit lock. A database trigger refuses UPDATE and

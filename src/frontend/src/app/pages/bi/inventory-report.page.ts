@@ -30,7 +30,7 @@ const SOURCE_TYPES: Readonly<Record<string, string>> = {
 const DIRECTIONS: Readonly<Record<string, string>> = { In: `${K}.directions.in`, Out: `${K}.directions.out` };
 
 /**
- * BI Inventory Report (interfaces 4.4.1.7.14–7.16, REQ_F4117.4.1–3, WU-BI-002c7c). The first read captures one INV
+ * BI Inventory Report (interfaces 4.4.1.7.9–7.11, REQ_F4117.4.1–3, WU-BI-002c7c). The first read captures one INV
  * saved set; the other views reopen it with `sourceSetToken`, later pages follow the view's `nextToken`, and the export
  * sends the viewed `sourceSetToken` with the same filters so the file equals what was viewed (ADR-269). INV rows carry
  * only IDs, so names come from the INV selection options (active MD records); anything else shows `#id`. Quantities

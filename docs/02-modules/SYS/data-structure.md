@@ -2,13 +2,13 @@
 
 ## User Portal（WU-SYS-011b）
 
-首頁與修改密碼使用既有 `sys_user`（REQ_DS43.82）、登入工作階段及公司授權資料，沒有新增資料表。語言與主題只使用瀏覽器 `myerp.lang`、`myerp.theme` 鍵保存；因此本工作單元沒有新的資料庫實體，現有 ER 關係不變。
+首頁與修改密碼使用既有 `sys_user`（REQ_DS43.4）、登入工作階段及公司授權資料，沒有新增資料表。語言與主題只使用瀏覽器 `myerp.lang`、`myerp.theme` 鍵保存；因此本工作單元沒有新的資料庫實體，現有 ER 關係不變。
 
 ## IP 白名單（WU-SYS-006）
 
 | Requirement ID | Version | Table Name | Description | Author | Related REQ_F |
 |---|---|---|---|---|---|
-| REQ_DS43.102 | 1.0 | sys_ip_whitelist | System-wide IP ranges scoped to the system, a role, or a user, with inclusive effective dates and audit/version fields. | Developer | REQ_F4118.32.1, REQ_F4118.32.2, REQ_F4118.32.3, REQ_F4118.32.4 |
+| REQ_DS43.18 | 1.0 | sys_ip_whitelist | System-wide IP ranges scoped to the system, a role, or a user, with inclusive effective dates and audit/version fields. | Developer | REQ_F4118.29.1, REQ_F4118.29.2, REQ_F4118.29.3, REQ_F4118.29.4 |
 
 ```mermaid
 erDiagram
@@ -31,9 +31,9 @@ erDiagram
 
 | Requirement ID | Version | Table Name | Description | Author | Related REQ_F |
 |---|---|---|---|---|---|
-| REQ_DS43.20 | 1.0 | sys_company | Company isolation root; globally unique code, audit, version and soft deletion. | Developer | REQ_F4111.1.4, REQ_F4118.20.1, REQ_F4118.20.2, REQ_F4118.20.3, REQ_F4118.20.4, REQ_F4118.30.1, REQ_F4118.30.3 |
-| REQ_DS43.89 | 1.0 | sys_branch | Branch master scoped to a company. | Developer | REQ_F4118.21.1, REQ_F4118.21.2, REQ_F4118.21.3, REQ_F4118.30.1 |
-| REQ_DS43.22 | 1.0 | sys_department | Department master scoped to a company, optionally linked to a branch and parent department. | Developer | REQ_F4118.22.1, REQ_F4118.22.2, REQ_F4118.22.3, REQ_F4118.30.1 |
+| REQ_DS43.1 | 1.0 | sys_company | Company isolation root; globally unique code, audit, version and soft deletion. | Developer | REQ_F4111.1.2, REQ_F4118.18.1, REQ_F4118.18.2, REQ_F4118.18.3, REQ_F4118.18.4, DEV-SEED-1, DEV-SEED-3 |
+| REQ_DS43.5 | 1.0 | sys_branch | Branch master scoped to a company. | Developer | REQ_F4118.19.1, REQ_F4118.19.2, REQ_F4118.19.3, DEV-SEED-1 |
+| REQ_DS43.2 | 1.0 | sys_department | Department master scoped to a company, optionally linked to a branch and parent department. | Developer | REQ_F4118.20.1, REQ_F4118.20.2, REQ_F4118.20.3, DEV-SEED-1 |
 
 ```mermaid
 erDiagram
@@ -49,7 +49,7 @@ erDiagram
 
 | Requirement ID | Version | Table Name | Description | Author | Related REQ_F |
 |---|---|---|---|---|---|
-| REQ_DS43.82 | 1.1 | sys_user | Global login identities with password hash, failure count, lockout and audit fields. | Developer | REQ_F4111.1.2, REQ_F4111.1.4, REQ_F4118.23.1, REQ_F4118.23.2, REQ_F4118.23.3, REQ_F4118.23.4, REQ_F4118.23.5, REQ_F4118.23.6, REQ_F4118.23.7, REQ_F4118.23.8, REQ_F4118.24.1, REQ_F4118.30.2, REQ_F4118.30.3 |
+| REQ_DS43.4 | 1.1 | sys_user | Global login identities with password hash, failure count, lockout and audit fields. | Developer | REQ_F4111.1.1, REQ_F4111.1.2, REQ_F4118.21.1, REQ_F4118.21.2, REQ_F4118.21.3, REQ_F4118.21.4, REQ_F4118.21.5, REQ_F4118.21.6, REQ_F4118.21.7, REQ_F4118.21.8, REQ_F4118.22.1, DEV-SEED-2, DEV-SEED-3 |
 
 ```mermaid
 erDiagram
@@ -73,10 +73,10 @@ erDiagram
 
 | Requirement ID | Version | Table Name | Description | Author | Related REQ_F |
 |---|---|---|---|---|---|
-| REQ_DS43.90 | 1.0 | sys_role | System-wide role definitions with data scope, full-access flag, audit, version and soft deletion. | Developer | REQ_F4118.25.1, REQ_F4118.25.2, REQ_F4118.25.3, REQ_F4118.25.4, REQ_F4118.30.1 |
-| REQ_DS43.91 | 1.0 | sys_role_permission | Permission codes granted by each role. | Developer | REQ_F4118.25.2, REQ_F4118.25.3, REQ_F4118.25.7, REQ_F4118.30.1, REQ_F4118.30.3 |
-| REQ_DS43.92 | 1.0 | sys_user_company | Companies a user may access, with branch and department placement and the default company. | Developer | REQ_F4118.23.5, REQ_F4118.23.6, REQ_F4118.25.5, REQ_F4118.25.6, REQ_F4118.25.7, REQ_F4118.25.8, REQ_F4118.30.2 |
-| REQ_DS43.93 | 1.0 | sys_user_role | Roles assigned to a user within a company. | Developer | REQ_F4118.25.6, REQ_F4118.25.7, REQ_F4118.25.8, REQ_F4118.30.2 |
+| REQ_DS43.6 | 1.0 | sys_role | System-wide role definitions with data scope, full-access flag, audit, version and soft deletion. | Developer | REQ_F4118.23.1, REQ_F4118.23.2, REQ_F4118.23.3, REQ_F4118.23.4, DEV-SEED-1 |
+| REQ_DS43.7 | 1.0 | sys_role_permission | Permission codes granted by each role. | Developer | REQ_F4118.23.2, REQ_F4118.23.3, REQ_F4118.23.7, DEV-SEED-1, DEV-SEED-3 |
+| REQ_DS43.8 | 1.0 | sys_user_company | Companies a user may access, with branch and department placement and the default company. | Developer | REQ_F4118.21.5, REQ_F4118.21.6, REQ_F4118.23.5, REQ_F4118.23.6, REQ_F4118.23.7, REQ_F4118.23.8, DEV-SEED-2 |
+| REQ_DS43.9 | 1.0 | sys_user_role | Roles assigned to a user within a company. | Developer | REQ_F4118.23.6, REQ_F4118.23.7, REQ_F4118.23.8, DEV-SEED-2 |
 
 ```mermaid
 erDiagram
@@ -99,7 +99,7 @@ erDiagram
 
 | Requirement ID | Version | Table Name | Description | Author | Related REQ_F |
 |---|---|---|---|---|---|
-| REQ_DS43.94 | 1.0 | sys_audit_log | Append-only audit trail of data changes (field old/new values) and security events, with company, user, IP and trace id. | Developer | REQ_F4118.27.1, REQ_F4118.27.2, REQ_F4118.27.3, REQ_F4118.27.4, REQ_F4118.27.5, REQ_F4118.27.6, REQ_F4118.32.4 |
+| REQ_DS43.10 | 1.0 | sys_audit_log | Append-only audit trail of data changes (field old/new values) and security events, with company, user, IP and trace id. | Developer | REQ_F4118.25.1, REQ_F4118.25.2, REQ_F4118.25.3, REQ_F4118.25.4, REQ_F4118.25.5, REQ_F4118.25.6, REQ_F4118.29.4 |
 
 ```mermaid
 erDiagram
@@ -132,8 +132,8 @@ erDiagram
 
 | Requirement ID | Version | Table Name | Description | Author | Related REQ_F |
 |---|---|---|---|---|---|
-| REQ_DS43.95 | 1.0 | sys_number_rule | Document number rule per company and document type: prefix, date format, sequence length, reset period and active flag. | Developer | REQ_F4118.28.1, REQ_F4118.28.2, REQ_F4118.28.3, REQ_F4118.28.4, REQ_F4118.28.5, REQ_F4118.28.6, REQ_F4115.29.1, REQ_F4116.1.14 |
-| REQ_DS43.96 | 1.0 | sys_number_sequence | Running sequence counter per number rule and reset period, updated atomically when a number is issued. | Developer | REQ_F4118.28.3, REQ_F4118.28.4, REQ_F4118.28.5 |
+| REQ_DS43.11 | 1.0 | sys_number_rule | Document number rule per company and document type: prefix, date format, sequence length, reset period and active flag. | Developer | REQ_F4118.26.1, REQ_F4118.26.2, REQ_F4118.26.3, REQ_F4118.26.4, REQ_F4118.26.5, REQ_F4118.26.6, DEV-INVNUM-1, REQ_F4116.1.14 |
+| REQ_DS43.12 | 1.0 | sys_number_sequence | Running sequence counter per number rule and reset period, updated atomically when a number is issued. | Developer | REQ_F4118.26.3, REQ_F4118.26.4, REQ_F4118.26.5 |
 
 ```mermaid
 erDiagram
@@ -168,11 +168,11 @@ erDiagram
 
 | Requirement ID | Version | Table Name | Description | Author | Related REQ_F |
 |---|---|---|---|---|---|
-| REQ_DS43.97 | 1.0 | sys_approval_flow | Approval flow per company and document type, with the self-approval setting and active flag. | Developer | REQ_F4118.29.1, REQ_F4118.29.2, REQ_F4118.29.4, REQ_F4118.29.8 |
-| REQ_DS43.98 | 1.0 | sys_approval_flow_step | Ordered steps of an approval flow: approver role or user and the optional minimum amount that makes the step apply. | Developer | REQ_F4118.29.1, REQ_F4118.29.2, REQ_F4118.29.4, REQ_F4118.29.8 |
-| REQ_DS43.99 | 1.0 | sys_approval_delegation | Approval delegation from one user to another within a date range. | Developer | REQ_F4118.29.3, REQ_F4118.29.5, REQ_F4118.29.6, REQ_F4118.29.8 |
-| REQ_DS43.100 | 1.0 | sys_approval_instance | One submission of a document for approval: document reference, amount, status, current step, submitter and completion time. | Developer | REQ_F4118.29.4, REQ_F4118.29.5, REQ_F4118.29.6, REQ_F4118.29.7, REQ_F4118.29.9 |
-| REQ_DS43.101 | 1.0 | sys_approval_instance_step | Snapshot of the applicable flow steps of an approval instance with each step's decision, actor, delegator, time and comment. | Developer | REQ_F4118.29.4, REQ_F4118.29.5, REQ_F4118.29.6, REQ_F4118.29.7, REQ_F4118.29.9 |
+| REQ_DS43.13 | 1.0 | sys_approval_flow | Approval flow per company and document type, with the self-approval setting and active flag. | Developer | REQ_F4118.27.1, REQ_F4118.27.2, REQ_F4118.27.4, REQ_F4118.27.8 |
+| REQ_DS43.14 | 1.0 | sys_approval_flow_step | Ordered steps of an approval flow: approver role or user and the optional minimum amount that makes the step apply. | Developer | REQ_F4118.27.1, REQ_F4118.27.2, REQ_F4118.27.4, REQ_F4118.27.8 |
+| REQ_DS43.15 | 1.0 | sys_approval_delegation | Approval delegation from one user to another within a date range. | Developer | REQ_F4118.27.3, REQ_F4118.27.5, REQ_F4118.27.6, REQ_F4118.27.8 |
+| REQ_DS43.16 | 1.0 | sys_approval_instance | One submission of a document for approval: document reference, amount, status, current step, submitter and completion time. | Developer | REQ_F4118.27.4, REQ_F4118.27.5, REQ_F4118.27.6, REQ_F4118.27.7, REQ_F4118.27.9 |
+| REQ_DS43.17 | 1.0 | sys_approval_instance_step | Snapshot of the applicable flow steps of an approval instance with each step's decision, actor, delegator, time and comment. | Developer | REQ_F4118.27.4, REQ_F4118.27.5, REQ_F4118.27.6, REQ_F4118.27.7, REQ_F4118.27.9 |
 
 ```mermaid
 erDiagram
@@ -259,7 +259,7 @@ erDiagram
 
 | Requirement ID | Version | Table Name | Description | Author | Related REQ_F |
 |---|---|---|---|---|---|
-| REQ_DS43.73 | 1.0 | sys_parameter | Company-level values of module-declared system parameters; only changed values are stored, normalized as text, with audit/version fields. | Developer | REQ_F4118.17.1, REQ_F4118.17.2, REQ_F4118.17.3, REQ_F4118.17.4, REQ_F4118.18.1, REQ_F4118.18.2, REQ_F4118.18.3 |
+| REQ_DS43.3 | 1.0 | sys_parameter | Company-level values of module-declared system parameters; only changed values are stored, normalized as text, with audit/version fields. | Developer | REQ_F4118.15.1, REQ_F4118.15.2, REQ_F4118.15.3, REQ_F4118.15.4, REQ_F4118.16.1, REQ_F4118.16.2, REQ_F4118.16.3 |
 
 ```mermaid
 erDiagram
@@ -279,7 +279,7 @@ erDiagram
 
 | Requirement ID | Version | Table Name | Description | Author | Related REQ_F |
 |---|---|---|---|---|---|
-| REQ_DS43.103 | 1.0 | sys_company_image | Company logo and stamp images (one per kind per company) stored as binary with content-detected type, original file name, size, dimensions and audit/version fields. | Developer | REQ_F4118.19.1, REQ_F4118.19.2, REQ_F4118.19.3 |
+| REQ_DS43.19 | 1.0 | sys_company_image | Company logo and stamp images (one per kind per company) stored as binary with content-detected type, original file name, size, dimensions and audit/version fields. | Developer | REQ_F4118.17.1, REQ_F4118.17.2, REQ_F4118.17.3 |
 
 ```mermaid
 erDiagram
@@ -304,7 +304,7 @@ erDiagram
 
 | Requirement ID | Version | Table Name | Description | Author | Related REQ_F |
 |---|---|---|---|---|---|
-| REQ_DS43.104 | 1.0 | sys_notification | One recipient's company-scoped notification, source identity, read time and expiry. | Developer | REQ_F4118.33.1, REQ_F4118.33.2, REQ_F4118.33.3 |
+| REQ_DS43.20 | 1.0 | sys_notification | One recipient's company-scoped notification, source identity, read time and expiry. | Developer | REQ_F4118.30.1, REQ_F4118.30.2, REQ_F4118.30.3 |
 
 ```mermaid
 erDiagram

@@ -404,7 +404,7 @@ test.describe('真實 API 銷售退貨：2.17 建立草稿 → 2.16 送審過帳
     await capture(page, '2.16-list-dark-zh-Hant');
   });
 
-  test('FI-SRC-REAL-001 interface 6.31 agrees with committed SD, FI, AR and GL SQL rows', async ({ page }) => {
+  test('FI-SRC-REAL-001 interface 6.26 agrees with committed SD, FI, AR and GL SQL rows', async ({ page }) => {
     const ret = savedReturns(tw01, order.id)[0]!;
     expect(ret.fiCreditNoteId, 'the prior return posted a FI credit source').toBeTruthy();
     const fiCredit = creditSource(tw01, ret.fiCreditNoteId!)!;

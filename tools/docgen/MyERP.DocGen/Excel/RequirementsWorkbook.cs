@@ -32,14 +32,14 @@ public static class RequirementsWorkbook
         return
         [
             new("Functional",
-                ["Requirement ID", "Module", "Sub-function", "Version", "Description", "Author", "Source"],
+                ["Requirement ID", "Module", "Sub-function", "Version", "Description", "Author"],
                 set.OrderedFunctional.Select(f => Row(
                     f.Id, ModuleCatalog.NameOf(f.Module), set.SubFunctionName(f.Module, f.SubFunction), f.Version,
-                    f.Description, f.Author, f.Location.ToString())).ToList()),
+                    f.Description, f.Author)).ToList()),
             new("Non-Functional",
-                ["Requirement ID", "Section", "Description", "Measurement", "Source"],
+                ["Requirement ID", "Section", "Description", "Measurement"],
                 set.NonFunctional.OrderBy(n => n.Section).ThenBy(n => n.Sequence).Select(n => Row(
-                    n.Id, "4.2." + n.Section.ToString(CultureInfo.InvariantCulture), n.Description, n.Measurement, n.Location.ToString())).ToList()),
+                    n.Id, "4.2." + n.Section.ToString(CultureInfo.InvariantCulture), n.Description, n.Measurement)).ToList()),
             new("Data Structure",
                 ["Requirement ID", "Version", "Table Name", "Description", "Author", "Related REQ_F"],
                 set.OrderedDataStructures.Select(d => Row(

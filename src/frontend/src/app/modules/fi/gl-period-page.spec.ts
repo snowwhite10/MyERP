@@ -163,7 +163,7 @@ describe('FI-GL-UI accounting period page', () => {
     expect(validPeriodDate('2026-1-01')).toBe(false);
   });
 
-  describe('interface 6.21 write dialogs', () => {
+  describe('interface 6.16 write dialogs', () => {
     const isWrite = (method: string, url: string) => (r: HttpRequest<unknown>) => r.method === method && r.url === url;
     const result = (period: object, changed = true) => ({ period, changed });
     const click = (element: HTMLElement, id: string) => element.querySelector<HTMLButtonElement>(`[data-testid="${id}"]`)!.click();

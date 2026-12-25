@@ -6,45 +6,45 @@ WU-INV-020d 只定義供 SCM 使用的內部唯讀 Application 契約，無新�
 
 | Interface No. | Interface | Route | Related REQ_F | Access |
 |---|---|---|---|---|
-| 5.12 | Product Disassembly View Interface | `/inv/disassemblies` | REQ_F4115.5.1, REQ_F4115.5.4, REQ_F4115.5.5, REQ_F4115.5.6 | `INV.DISASSEMBLY.VIEW` |
-| 5.13 | Product Disassembly Create Interface | `/inv/disassemblies/new` | REQ_F4115.5.2, REQ_F4115.5.4 | `INV.DISASSEMBLY.CREATE` |
-| 5.14 | Product Disassembly Edit Interface | `/inv/disassemblies/:id/edit` | REQ_F4115.5.3, REQ_F4115.5.4 | `INV.DISASSEMBLY.EDIT` |
+| 5.11 | Product Disassembly View Interface | `/inv/disassemblies` | REQ_F4115.5.1, REQ_F4115.5.4, REQ_F4115.5.5, REQ_F4115.5.6 | `INV.DISASSEMBLY.VIEW` |
+| 5.12 | Product Disassembly Create Interface | `/inv/disassemblies/new` | REQ_F4115.5.2, REQ_F4115.5.4 | `INV.DISASSEMBLY.CREATE` |
+| 5.13 | Product Disassembly Edit Interface | `/inv/disassemblies/:id/edit` | REQ_F4115.5.3, REQ_F4115.5.4 | `INV.DISASSEMBLY.EDIT` |
 
 介面編號固定為 5.12 View、5.13 Create、5.14 Edit。三語、亮暗模式；禁用動作顯示缺權或狀態原因；成功提示只在實際保存／過帳後顯示，錯誤顯示欄位／行原因、5xx traceId。
 
 | Requirement ID | Item | Description | Purpose | Format | Valid Range | Related I/O | Author | Related REQ_F |
 |---|---|---|---|---|---|---|---|---|
-| REQ_IO_A5.12.1 | Filters (Input) | Search number, date, state and finished item on server pages. | Find disassemblies. | Text / date / ID | Current company | None | Developer | REQ_F4115.5.1 |
-| REQ_IO_A5.12.2 | Disassembly List (Table) | Show number, date, consumed item, quantity, status and version. | Open saved records. | Paged table | VIEW | REQ_IO_A5.12.1 | Developer | REQ_F4115.5.1 |
-| REQ_IO_A5.12.3 | Saved Detail (Panel) | Show source, outputs, allocation, tracking, posted cost and approval history. | Review actual outcome. | Panel | VIEW | REQ_IO_A5.12.2 | Developer | REQ_F4115.5.1, REQ_F4115.5.5 |
-| REQ_IO_A5.12.4 | Submit / Delete (Button) | Submit or confirm draft deletion with state and permission reasons. | Control lifecycle. | Button | SUBMIT / DELETE; draft | REQ_IO_A5.12.2 | Developer | REQ_F4115.5.4, REQ_F4115.5.6 |
-| REQ_IO_A5.12.5 | Print / Export (Button) | Print saved detail or export all filtered pages to formula-safe UTF-8 CSV. | Keep review records. | Button | VIEW | REQ_IO_A5.12.2 | Developer | REQ_F4115.5.1 |
-| REQ_IO_A5.13.1 | Business Date / Remark (Input) | Set date and optional note. | Describe disassembly. | Date / text | Remark ≤ 1000 | None | Developer | REQ_F4115.5.2 |
-| REQ_IO_A5.13.2 | Finished Source (Select) | Choose active item, source warehouse/location and tracking. | Identify consumed stock. | MD IDs / tracking | Current company | REQ_IO_A5.20.1 | Developer | REQ_F4115.5.2 |
-| REQ_IO_A5.13.3 | Finished Quantity (Input) | Enter positive base-unit quantity. | Define consumption. | Decimal(19,6) | > 0 | REQ_IO_A5.13.2 | Developer | REQ_F4115.5.2 |
-| REQ_IO_A5.13.4 | Component Outputs (Table) | Enter destination items, locations, quantities, tracking and allocation weights. | Define outputs and cost basis. | Paged select / decimal | 1–999 rows; positive six-place values | REQ_IO_A5.20.1 | Developer | REQ_F4115.5.2 |
-| REQ_IO_A5.13.5 | Save Draft (Button) | Save snapshot without changing stock. | Prepare approval. | Button | CREATE | REQ_IO_A5.13.1 | Developer | REQ_F4115.5.2 |
-| REQ_IO_A5.14.1 | Business Date / Remark (Input) | Revise a draft or rejected header. | Correct date and note. | Date / text | Editable state | None | Developer | REQ_F4115.5.3 |
-| REQ_IO_A5.14.2 | Finished Source (Input) | Revise consumed item, position, quantity and tracking. | Correct consumption. | IDs / decimal / text | Positive; current company | REQ_IO_A5.14.1 | Developer | REQ_F4115.5.3 |
-| REQ_IO_A5.14.3 | Component Outputs (Table) | Revise destination keys, quantities, weights and tracking. | Correct output allocation. | IDs / decimal / text | 1–999 rows | REQ_IO_A5.14.1 | Developer | REQ_F4115.5.3 |
-| REQ_IO_A5.14.4 | Save Revision (Button) | Save full replacement with version; rejected document returns to draft. | Preserve one consistent snapshot. | Button | EDIT | REQ_IO_A5.14.2 | Developer | REQ_F4115.5.3 |
+| REQ_IO_A5.11.1 | Filters (Input) | Search number, date, state and finished item on server pages. | Find disassemblies. | Text / date / ID | Current company | None | Developer | REQ_F4115.5.1 |
+| REQ_IO_A5.11.2 | Disassembly List (Table) | Show number, date, consumed item, quantity, status and version. | Open saved records. | Paged table | VIEW | REQ_IO_A5.11.1 | Developer | REQ_F4115.5.1 |
+| REQ_IO_A5.11.3 | Saved Detail (Panel) | Show source, outputs, allocation, tracking, posted cost and approval history. | Review actual outcome. | Panel | VIEW | REQ_IO_A5.11.2 | Developer | REQ_F4115.5.1, REQ_F4115.5.5 |
+| REQ_IO_A5.11.4 | Submit / Delete (Button) | Submit or confirm draft deletion with state and permission reasons. | Control lifecycle. | Button | SUBMIT / DELETE; draft | REQ_IO_A5.11.2 | Developer | REQ_F4115.5.4, REQ_F4115.5.6 |
+| REQ_IO_A5.11.5 | Print / Export (Button) | Print saved detail or export all filtered pages to formula-safe UTF-8 CSV. | Keep review records. | Button | VIEW | REQ_IO_A5.11.2 | Developer | REQ_F4115.5.1 |
+| REQ_IO_A5.12.1 | Business Date / Remark (Input) | Set date and optional note. | Describe disassembly. | Date / text | Remark ≤ 1000 | None | Developer | REQ_F4115.5.2 |
+| REQ_IO_A5.12.2 | Finished Source (Select) | Choose active item, source warehouse/location and tracking. | Identify consumed stock. | MD IDs / tracking | Current company | REQ_IO_A5.18.1 | Developer | REQ_F4115.5.2 |
+| REQ_IO_A5.12.3 | Finished Quantity (Input) | Enter positive base-unit quantity. | Define consumption. | Decimal(19,6) | > 0 | REQ_IO_A5.12.2 | Developer | REQ_F4115.5.2 |
+| REQ_IO_A5.12.4 | Component Outputs (Table) | Enter destination items, locations, quantities, tracking and allocation weights. | Define outputs and cost basis. | Paged select / decimal | 1–999 rows; positive six-place values | REQ_IO_A5.18.1 | Developer | REQ_F4115.5.2 |
+| REQ_IO_A5.12.5 | Save Draft (Button) | Save snapshot without changing stock. | Prepare approval. | Button | CREATE | REQ_IO_A5.12.1 | Developer | REQ_F4115.5.2 |
+| REQ_IO_A5.13.1 | Business Date / Remark (Input) | Revise a draft or rejected header. | Correct date and note. | Date / text | Editable state | None | Developer | REQ_F4115.5.3 |
+| REQ_IO_A5.13.2 | Finished Source (Input) | Revise consumed item, position, quantity and tracking. | Correct consumption. | IDs / decimal / text | Positive; current company | REQ_IO_A5.13.1 | Developer | REQ_F4115.5.3 |
+| REQ_IO_A5.13.3 | Component Outputs (Table) | Revise destination keys, quantities, weights and tracking. | Correct output allocation. | IDs / decimal / text | 1–999 rows | REQ_IO_A5.13.1 | Developer | REQ_F4115.5.3 |
+| REQ_IO_A5.13.4 | Save Revision (Button) | Save full replacement with version; rejected document returns to draft. | Preserve one consistent snapshot. | Button | EDIT | REQ_IO_A5.13.2 | Developer | REQ_F4115.5.3 |
 
 ## WU-INV-017d 進出存報表介面（ADR-068；待 017b 實作）
 
 | Interface No. | Interface | Route | Related REQ_F | Access |
 |---|---|---|---|---|
-| 5.27 | Inventory Movement Report View Interface | `/inv/reports/stock-flow` | REQ_F4115.27.1, REQ_F4115.27.2 | `INV.REPORT.VIEW`；匯出另需 `INV.REPORT.EXPORT` |
+| 5.25 | Inventory Movement Report View Interface | `/inv/reports/stock-flow` | REQ_F4115.15.1, REQ_F4115.15.2 | `INV.REPORT.VIEW`；匯出另需 `INV.REPORT.EXPORT` |
 
 | Requirement ID | Item | Description | Purpose | Format | Valid Range | Related I/O | Author | Related REQ_F |
 |---|---|---|---|---|---|---|---|---|
-| REQ_IO_A5.27.1 | Date Range (Date Picker) | Select inclusive business dates. | Define opening and period flows. | Two dates | From ≤ to | None | Developer | REQ_F4115.27.1 |
-| REQ_IO_A5.27.2 | Item / Warehouse / Location (Dropdown) | Narrow the current company stock keys through authorized selectors. | Limit report scope. | Optional IDs | Current company | REQ_IO_A5.27.1 | Developer | REQ_F4115.27.1 |
-| REQ_IO_A5.27.3 | Run Report (Button) | Request one server page and display its query time. | Show a clearly timed snapshot. | Button | VIEW; valid dates | REQ_IO_A5.27.1 | Developer | REQ_F4115.27.1 |
-| REQ_IO_A5.27.4 | Stock Flow (Table) | Show opening, inbound, outbound and closing quantities with a negative warning and total rows. | Explain stock movement per key. | Paged table | Current company | REQ_IO_A5.27.3 | Developer | REQ_F4115.27.1 |
-| REQ_IO_A5.27.5 | Export CSV (Button) | Download all filtered rows from one server snapshot and show the actual row count or limit reason. | Obtain complete spreadsheet-safe data. | CSV download | VIEW + EXPORT | REQ_IO_A5.27.4 | Developer | REQ_F4115.27.2 |
-| REQ_IO_A5.27.6 | Snapshot and Error Notice (Label) | Show query time, empty result, 400/403/422/500 and network errors with traceId for 5xx. | Prevent stale or misleading results. | Localized text | Three languages | REQ_IO_A5.27.3 | Developer | REQ_F4115.27.1, REQ_F4115.27.2 |
+| REQ_IO_A5.25.1 | Date Range (Date Picker) | Select inclusive business dates. | Define opening and period flows. | Two dates | From ≤ to | None | Developer | REQ_F4115.15.1 |
+| REQ_IO_A5.25.2 | Item / Warehouse / Location (Dropdown) | Narrow the current company stock keys through authorized selectors. | Limit report scope. | Optional IDs | Current company | REQ_IO_A5.25.1 | Developer | REQ_F4115.15.1 |
+| REQ_IO_A5.25.3 | Run Report (Button) | Request one server page and display its query time. | Show a clearly timed snapshot. | Button | VIEW; valid dates | REQ_IO_A5.25.1 | Developer | REQ_F4115.15.1 |
+| REQ_IO_A5.25.4 | Stock Flow (Table) | Show opening, inbound, outbound and closing quantities with a negative warning and total rows. | Explain stock movement per key. | Paged table | Current company | REQ_IO_A5.25.3 | Developer | REQ_F4115.15.1 |
+| REQ_IO_A5.25.5 | Export CSV (Button) | Download all filtered rows from one server snapshot and show the actual row count or limit reason. | Obtain complete spreadsheet-safe data. | CSV download | VIEW + EXPORT | REQ_IO_A5.25.4 | Developer | REQ_F4115.15.2 |
+| REQ_IO_A5.25.6 | Snapshot and Error Notice (Label) | Show query time, empty result, 400/403/422/500 and network errors with traceId for 5xx. | Prevent stale or misleading results. | Localized text | Three languages | REQ_IO_A5.25.3 | Developer | REQ_F4115.15.1, REQ_F4115.15.2 |
 
-既有 5.23 Lot and Serial Trace Interface 增加完整歷史「匯出 CSV」動作，另需 `INV.TRACKING.EXPORT`，對應 REQ_F4115.27.3；該動作不得把畫面最近 1000 筆當成全部歷史。亮暗三語截圖存於 `tests/qa/INV/screenshots/5.23-*`。5.27 的空資料、無結果、無權限、驗證錯誤、伺服器錯誤及超上限要各有清楚提示；只有真正產出檔案才顯示下載完成。
+既有 5.23 Lot and Serial Trace Interface 增加完整歷史「匯出 CSV」動作，另需 `INV.TRACKING.EXPORT`，對應 REQ_F4115.15.3；該動作不得把畫面最近 1000 筆當成全部歷史。亮暗三語截圖存於 `tests/qa/INV/screenshots/5.23-*`。5.27 的空資料、無結果、無權限、驗證錯誤、伺服器錯誤及超上限要各有清楚提示；只有真正產出檔案才顯示下載完成。
 
 
 ## WU-INV-013 安全庫存介面（013b 已實作及審查）
@@ -53,18 +53,18 @@ WU-INV-020d 只定義供 SCM 使用的內部唯讀 Application 契約，無新�
 
 | Interface No. | Interface | Route | Related REQ_F | Access |
 |---|---|---|---|---|
-| 5.26 | Safety Stock View Interface | `/inv/safety-stock` | REQ_F4115.26.1, REQ_F4115.26.2, REQ_F4115.26.3 | `INV.SAFETY_STOCK.VIEW`；編輯操作另需 EDIT |
+| 5.24 | Safety Stock View Interface | `/inv/safety-stock` | REQ_F4115.14.1, REQ_F4115.14.2, REQ_F4115.14.3 | `INV.SAFETY_STOCK.VIEW`；編輯操作另需 EDIT |
 
 | Requirement ID | Item | Description | Purpose | Format | Valid Range | Related I/O | Author | Related REQ_F |
 |---|---|---|---|---|---|---|---|---|
-| REQ_IO_A5.26.1 | Filters (Input) | Search item code/name and warehouse; optionally show only low stock. | Narrow company thresholds. | Text / MD selector / checkbox | Authorized company | None | Developer | REQ_F4115.26.2 |
-| REQ_IO_A5.26.2 | Threshold List (Table) | Show item, warehouse, saved minimum, on-hand, low status, suggested quantity, inactive references and query time. | Explain each warning. | Server-paged table | VIEW | REQ_IO_A5.26.1 | Developer | REQ_F4115.26.2, REQ_F4115.26.3 |
-| REQ_IO_A5.26.3 | Add Threshold (Button) | Open a form for an active item and warehouse. | Configure a new minimum. | Button | EDIT | REQ_IO_A5.26.2 | Developer | REQ_F4115.26.1 |
-| REQ_IO_A5.26.4 | Item / Warehouse (Dropdown) | Select authorized active references through paged INV selectors. | Choose one stock scope. | MD IDs | Current company | REQ_IO_A5.20.1 | Developer | REQ_F4115.26.1 |
-| REQ_IO_A5.26.5 | Minimum Quantity (Input) | Enter positive base-unit quantity with at most six decimals. | Set the warning boundary. | Decimal(19,6) | > 0 | REQ_IO_A5.26.4 | Developer | REQ_F4115.26.1 |
-| REQ_IO_A5.26.6 | Save / Edit (Button) | Submit create or version-checked update and show a result matching actual changes. | Persist threshold. | Button | EDIT; active references | REQ_IO_A5.26.5 | Developer | REQ_F4115.26.1 |
-| REQ_IO_A5.26.7 | Remove (Button) | Confirm version-checked soft deletion with reason when disabled. | Stop future low-stock alerts. | Button | EDIT | REQ_IO_A5.26.2 | Developer | REQ_F4115.26.1 |
-| REQ_IO_A5.26.8 | Replenishment Hint (Label) | State that shortage is a suggestion as of query time and does not create a purchase order. | Prevent misleading action expectations. | Localized text | Low rows only | REQ_IO_A5.26.2 | Developer | REQ_F4115.26.3 |
+| REQ_IO_A5.24.1 | Filters (Input) | Search item code/name and warehouse; optionally show only low stock. | Narrow company thresholds. | Text / MD selector / checkbox | Authorized company | None | Developer | REQ_F4115.14.2 |
+| REQ_IO_A5.24.2 | Threshold List (Table) | Show item, warehouse, saved minimum, on-hand, low status, suggested quantity, inactive references and query time. | Explain each warning. | Server-paged table | VIEW | REQ_IO_A5.24.1 | Developer | REQ_F4115.14.2, REQ_F4115.14.3 |
+| REQ_IO_A5.24.3 | Add Threshold (Button) | Open a form for an active item and warehouse. | Configure a new minimum. | Button | EDIT | REQ_IO_A5.24.2 | Developer | REQ_F4115.14.1 |
+| REQ_IO_A5.24.4 | Item / Warehouse (Dropdown) | Select authorized active references through paged INV selectors. | Choose one stock scope. | MD IDs | Current company | REQ_IO_A5.18.1 | Developer | REQ_F4115.14.1 |
+| REQ_IO_A5.24.5 | Minimum Quantity (Input) | Enter positive base-unit quantity with at most six decimals. | Set the warning boundary. | Decimal(19,6) | > 0 | REQ_IO_A5.24.4 | Developer | REQ_F4115.14.1 |
+| REQ_IO_A5.24.6 | Save / Edit (Button) | Submit create or version-checked update and show a result matching actual changes. | Persist threshold. | Button | EDIT; active references | REQ_IO_A5.24.5 | Developer | REQ_F4115.14.1 |
+| REQ_IO_A5.24.7 | Remove (Button) | Confirm version-checked soft deletion with reason when disabled. | Stop future low-stock alerts. | Button | EDIT | REQ_IO_A5.24.2 | Developer | REQ_F4115.14.1 |
+| REQ_IO_A5.24.8 | Replenishment Hint (Label) | State that shortage is a suggestion as of query time and does not create a purchase order. | Prevent misleading action expectations. | Localized text | Low rows only | REQ_IO_A5.24.2 | Developer | REQ_F4115.14.3 |
 
 介面支援繁中／簡中／英文與亮暗模式。無門檻、篩選無結果、無權限顯示不同空狀態；409 版本衝突提示重新整理，422 停用引用指明物料或倉庫，5xx 含 traceId，逾時顯示可重試；停用按鈕說明原因。資料變更為 0 筆時不可顯示成功。
 
@@ -72,47 +72,47 @@ WU-INV-020d 只定義供 SCM 使用的內部唯讀 Application 契約，無新�
 
 | Interface No. | Interface | Related REQ_F |
 |---|---|---|
-| 5.9 | Product Assembly View Interface | REQ_F4115.4.1, REQ_F4115.4.4, REQ_F4115.4.5, REQ_F4115.4.6 |
-| 5.10 | Product Assembly Create Interface | REQ_F4115.4.2, REQ_F4115.4.4 |
-| 5.11 | Product Assembly Edit Interface | REQ_F4115.4.3, REQ_F4115.4.4 |
+| 5.8 | Product Assembly View Interface | REQ_F4115.4.1, REQ_F4115.4.4, REQ_F4115.4.5, REQ_F4115.4.6 |
+| 5.9 | Product Assembly Create Interface | REQ_F4115.4.2, REQ_F4115.4.4 |
+| 5.10 | Product Assembly Edit Interface | REQ_F4115.4.3, REQ_F4115.4.4 |
 
 介面編號固定為 5.9 View、5.10 Create、5.11 Edit，三份生成文件共用此清單。介面三語、亮暗模式；唯讀權限只能查看，不顯示可操作按鈕。停用按鈕須提示缺權或狀態原因；5.10／5.11 日期及成品、耗料的物料／倉庫／數量有必填標示，保存驗證在欄旁顯示原因並聚焦首錯，不送無效資料；API 拒絕顯示欄位／行原因，5xx 顯示 traceId。
 
 | Requirement ID | Item | Description | Purpose | Format | Valid Range | Related I/O | Author | Related REQ_F |
 |---|---|---|---|---|---|---|---|---|
-| REQ_IO_A5.9.1 | Filters (Input) | Search number, date, status and finished item on server pages. | Find assemblies. | Text / date / ID | Current company | None | Developer | REQ_F4115.4.1 |
-| REQ_IO_A5.9.2 | Assembly List (Table) | Show document number, date, finished item, quantity, status and version. | Open saved records. | Paged table | VIEW | REQ_IO_A5.9.1 | Developer | REQ_F4115.4.1 |
-| REQ_IO_A5.9.3 | Assembly Detail (Panel) | Show saved finished and component lines, tracking, costs and approval history. | Review the actual posted result. | Panel | VIEW | REQ_IO_A5.9.2 | Developer | REQ_F4115.4.1 |
-| REQ_IO_A5.9.4 | Submit / Delete (Button) | Submit draft or confirm draft deletion; show state and permission reasons when disabled. | Control document lifecycle. | Button | SUBMIT / DELETE, draft only | REQ_IO_A5.9.2 | Developer | REQ_F4115.4.4, REQ_F4115.4.6 |
-| REQ_IO_A5.9.5 | Print / Export (Button) | Print saved detail or export all filtered pages as formula-safe UTF-8 CSV. | Keep review records. | Button | VIEW | REQ_IO_A5.9.2 | Developer | REQ_F4115.4.1 |
-| REQ_IO_A5.10.1 | Business Date / Remark (Input) | Set assembly date and optional remark. | Describe assembly work. | Date / text | Valid date; remark ≤ 1000 | None | Developer | REQ_F4115.4.2 |
-| REQ_IO_A5.10.2 | Finished Item / Destination (Select) | Choose active finished item, warehouse and optional location through authorized paged selector. | Set the receipt key. | MD IDs | Current company | REQ_IO_A5.20.1 | Developer | REQ_F4115.4.2 |
-| REQ_IO_A5.10.3 | Finished Quantity / Tracking (Input) | Enter positive six-place base quantity and lot or serial numbers. | Define output. | Decimal / text | Tracking matches quantity | REQ_IO_A5.10.2 | Developer | REQ_F4115.4.2 |
-| REQ_IO_A5.10.4 | Components (Table) | Enter 1–999 component items, source warehouse/location, quantity and tracking. | Define actual consumption. | Paged select / decimal / text | Total ≤ 1000 lines | REQ_IO_A5.20.1 | Developer | REQ_F4115.4.2 |
-| REQ_IO_A5.10.5 | Save Draft (Button) | Save entered snapshot without changing stock. | Prepare approval. | Button | CREATE | REQ_IO_A5.10.1 | Developer | REQ_F4115.4.2 |
-| REQ_IO_A5.11.1 | Business Date / Remark (Input) | Revise a draft or rejected assembly. | Correct header. | Date / text | Editable state | None | Developer | REQ_F4115.4.3 |
-| REQ_IO_A5.11.2 | Finished Line (Input) | Revise item, destination, quantity and tracking. | Correct output. | IDs / decimal / text | Positive; current company | REQ_IO_A5.11.1 | Developer | REQ_F4115.4.3 |
-| REQ_IO_A5.11.3 | Component Lines (Table) | Revise component source keys, quantities and tracking. | Correct consumption. | IDs / decimal / text | 1–999 lines | REQ_IO_A5.11.1 | Developer | REQ_F4115.4.3 |
-| REQ_IO_A5.11.4 | Save Revision (Button) | Save full replacement with version; rejected document returns to draft. | Preserve a consistent snapshot. | Button | EDIT | REQ_IO_A5.11.2 | Developer | REQ_F4115.4.3 |
+| REQ_IO_A5.8.1 | Filters (Input) | Search number, date, status and finished item on server pages. | Find assemblies. | Text / date / ID | Current company | None | Developer | REQ_F4115.4.1 |
+| REQ_IO_A5.8.2 | Assembly List (Table) | Show document number, date, finished item, quantity, status and version. | Open saved records. | Paged table | VIEW | REQ_IO_A5.8.1 | Developer | REQ_F4115.4.1 |
+| REQ_IO_A5.8.3 | Assembly Detail (Panel) | Show saved finished and component lines, tracking, costs and approval history. | Review the actual posted result. | Panel | VIEW | REQ_IO_A5.8.2 | Developer | REQ_F4115.4.1 |
+| REQ_IO_A5.8.4 | Submit / Delete (Button) | Submit draft or confirm draft deletion; show state and permission reasons when disabled. | Control document lifecycle. | Button | SUBMIT / DELETE, draft only | REQ_IO_A5.8.2 | Developer | REQ_F4115.4.4, REQ_F4115.4.6 |
+| REQ_IO_A5.8.5 | Print / Export (Button) | Print saved detail or export all filtered pages as formula-safe UTF-8 CSV. | Keep review records. | Button | VIEW | REQ_IO_A5.8.2 | Developer | REQ_F4115.4.1 |
+| REQ_IO_A5.9.1 | Business Date / Remark (Input) | Set assembly date and optional remark. | Describe assembly work. | Date / text | Valid date; remark ≤ 1000 | None | Developer | REQ_F4115.4.2 |
+| REQ_IO_A5.9.2 | Finished Item / Destination (Select) | Choose active finished item, warehouse and optional location through authorized paged selector. | Set the receipt key. | MD IDs | Current company | REQ_IO_A5.18.1 | Developer | REQ_F4115.4.2 |
+| REQ_IO_A5.9.3 | Finished Quantity / Tracking (Input) | Enter positive six-place base quantity and lot or serial numbers. | Define output. | Decimal / text | Tracking matches quantity | REQ_IO_A5.9.2 | Developer | REQ_F4115.4.2 |
+| REQ_IO_A5.9.4 | Components (Table) | Enter 1–999 component items, source warehouse/location, quantity and tracking. | Define actual consumption. | Paged select / decimal / text | Total ≤ 1000 lines | REQ_IO_A5.18.1 | Developer | REQ_F4115.4.2 |
+| REQ_IO_A5.9.5 | Save Draft (Button) | Save entered snapshot without changing stock. | Prepare approval. | Button | CREATE | REQ_IO_A5.9.1 | Developer | REQ_F4115.4.2 |
+| REQ_IO_A5.10.1 | Business Date / Remark (Input) | Revise a draft or rejected assembly. | Correct header. | Date / text | Editable state | None | Developer | REQ_F4115.4.3 |
+| REQ_IO_A5.10.2 | Finished Line (Input) | Revise item, destination, quantity and tracking. | Correct output. | IDs / decimal / text | Positive; current company | REQ_IO_A5.10.1 | Developer | REQ_F4115.4.3 |
+| REQ_IO_A5.10.3 | Component Lines (Table) | Revise component source keys, quantities and tracking. | Correct consumption. | IDs / decimal / text | 1–999 lines | REQ_IO_A5.10.1 | Developer | REQ_F4115.4.3 |
+| REQ_IO_A5.10.4 | Save Revision (Button) | Save full replacement with version; rejected document returns to draft. | Preserve a consistent snapshot. | Button | EDIT | REQ_IO_A5.10.2 | Developer | REQ_F4115.4.3 |
 
 ## WU-INV-016d Select Data Interface（設計；016b1 前端選項入口、016b2b1 停用引用顯示契約完成，016b2b2–b4 表單接入待實作）
 
-介面 4.4.1.5.20 的名稱固定為 `Select Data Interface`；以共用彈窗在 INV 建立／編輯頁呈現物料、倉庫、儲位三種模式，不建立獨立導航路由。開啟按鈕由所在表單 CREATE／EDIT 權限保護，選項查詢亦由 INV 表單權限保護。彈窗沿用 `erp-select-dialog` 的搜尋、伺服器分頁、確認與取消；三語及暗色用共用 token。實際選擇只更新草稿，保存仍由服務端驗證。既有停用引用需在表單顯示但不進入新選項。
+介面 4.4.1.5.18 的名稱固定為 `Select Data Interface`；以共用彈窗在 INV 建立／編輯頁呈現物料、倉庫、儲位三種模式，不建立獨立導航路由。開啟按鈕由所在表單 CREATE／EDIT 權限保護，選項查詢亦由 INV 表單權限保護。彈窗沿用 `erp-select-dialog` 的搜尋、伺服器分頁、確認與取消；三語及暗色用共用 token。實際選擇只更新草稿，保存仍由服務端驗證。既有停用引用需在表單顯示但不進入新選項。
 
 WU-INV-018 QA 補充：選擇框分別提示沒有可選資料、搜尋無結果及載入失敗；失敗不顯示舊選項，500 顯示 traceId。選取後取消不改父表單，確認後才套用草稿。
 
 | Interface No. | Interface | Route | Related REQ_F | Access |
 |---|---|---|---|---|
-| 5.20 | Select Data Interface | INV 單據建立／編輯頁的彈窗 | REQ_F4115.20.1, REQ_F4115.20.2, REQ_F4115.20.3 | 所在單據 CREATE／EDIT；選項 API 同權限 |
+| 5.18 | Select Data Interface | INV 單據建立／編輯頁的彈窗 | REQ_F4115.8.1, REQ_F4115.8.2, REQ_F4115.8.3 | 所在單據 CREATE／EDIT；選項 API 同權限 |
 
 | Requirement ID | Item | Description | Purpose | Format | Valid Range | Related I/O | Author | Related REQ_F |
 |---|---|---|---|---|---|---|---|---|
-| REQ_IO_A5.20.1 | Data Type (Label) | Show Item, Warehouse or Storage Location mode and current warehouse for location mode. | Identify the selection context. | Localized text | Three modes | None | Developer | REQ_F4115.20.1, REQ_F4115.20.2 |
-| REQ_IO_A5.20.2 | Keyword (Input) | Search code or name and reset to first page. | Find master data without loading every row. | Text | Trimmed; server paging | REQ_IO_A5.20.1 | Developer | REQ_F4115.20.1, REQ_F4115.20.2 |
-| REQ_IO_A5.20.3 | Options (Table) | Show active company options with code and name; location rows belong to selected warehouse. | Choose an eligible ID. | Paged table | Stable code/ID order | REQ_IO_A5.20.2 | Developer | REQ_F4115.20.1, REQ_F4115.20.2 |
-| REQ_IO_A5.20.4 | Select (Checkbox) | Mark a row; document lines use one choice at a time. | Stage a selection. | Row ID | Current result or retained selection | REQ_IO_A5.20.3 | Developer | REQ_F4115.20.3 |
-| REQ_IO_A5.20.5 | Confirm (Button) | Return the selected ID to the parent draft; location is cleared if warehouse changes. | Apply selection before document save. | Button | Requires selection | REQ_IO_A5.20.4 | Developer | REQ_F4115.20.2, REQ_F4115.20.3 |
-| REQ_IO_A5.20.6 | Cancel (Button) | Close without changing the parent draft; Esc has the same result. | Avoid accidental edits. | Button | Always available | None | Developer | REQ_F4115.20.3 |
+| REQ_IO_A5.18.1 | Data Type (Label) | Show Item, Warehouse or Storage Location mode and current warehouse for location mode. | Identify the selection context. | Localized text | Three modes | None | Developer | REQ_F4115.8.1, REQ_F4115.8.2 |
+| REQ_IO_A5.18.2 | Keyword (Input) | Search code or name and reset to first page. | Find master data without loading every row. | Text | Trimmed; server paging | REQ_IO_A5.18.1 | Developer | REQ_F4115.8.1, REQ_F4115.8.2 |
+| REQ_IO_A5.18.3 | Options (Table) | Show active company options with code and name; location rows belong to selected warehouse. | Choose an eligible ID. | Paged table | Stable code/ID order | REQ_IO_A5.18.2 | Developer | REQ_F4115.8.1, REQ_F4115.8.2 |
+| REQ_IO_A5.18.4 | Select (Checkbox) | Mark a row; document lines use one choice at a time. | Stage a selection. | Row ID | Current result or retained selection | REQ_IO_A5.18.3 | Developer | REQ_F4115.8.3 |
+| REQ_IO_A5.18.5 | Confirm (Button) | Return the selected ID to the parent draft; location is cleared if warehouse changes. | Apply selection before document save. | Button | Requires selection | REQ_IO_A5.18.4 | Developer | REQ_F4115.8.2, REQ_F4115.8.3 |
+| REQ_IO_A5.18.6 | Cancel (Button) | Close without changing the parent draft; Esc has the same result. | Avoid accidental edits. | Button | Always available | None | Developer | REQ_F4115.8.3 |
 
 ## WU-INV-015d PUR／SD 核准介面邊界
 
@@ -122,20 +122,20 @@ WU-INV-018 QA 補充：選擇框分別提示沒有可選資料、搜尋無結果
 
 | Interface No. | Interface | Route | Related REQ_F | Access |
 |---|---|---|---|---|
-| 5.25 | Inventory Valuation View Interface | `/inv/valuations` | REQ_F4115.25.1, REQ_F4115.25.2, REQ_F4115.25.3 | `INV.VALUATION.VIEW` |
+| 5.23 | Inventory Valuation View Interface | `/inv/valuations` | REQ_F4115.13.1, REQ_F4115.13.2, REQ_F4115.13.3 | `INV.VALUATION.VIEW` |
 
 | Requirement ID | Item | Description | Purpose | Format | Valid Range | Related I/O | Author | Related REQ_F |
 |---|---|---|---|---|---|---|---|---|
-| REQ_IO_A5.25.1 | Item (Select) | Select a company item through the INV valuation options backed by the MD read-only contract; only valuation permission is required. | Choose the cost pool. | MD ID | Positive ID | None | Developer | REQ_F4115.25.1 |
-| REQ_IO_A5.25.2 | Posting Cutoff (Date Time Picker) | Set an optional posting time cutoff. | Review a provisional historical value. | Local UTC+8 date and time | Valid datetime | REQ_IO_A5.25.1 | Developer | REQ_F4115.25.1 |
-| REQ_IO_A5.25.3 | Valuation Result (Panel) | Show six-place quantity, four-place value, average cost, movement count, cutoff and provisional status. | Review the moving average result. | Decimal / status | Value is blank when Unpriced | REQ_IO_A5.25.1 | Developer | REQ_F4115.25.1, REQ_F4115.25.3 |
-| REQ_IO_A5.25.4 | Unpriced Warning (Label) | Show the unpriced quantity and why value is unavailable. | Prevent treating an unknown cost as zero. | Text / decimal(19,6) | Visible when Unpriced | REQ_IO_A5.25.3 | Developer | REQ_F4115.25.2 |
+| REQ_IO_A5.23.1 | Item (Select) | Select a company item through the INV valuation options backed by the MD read-only contract; only valuation permission is required. | Choose the cost pool. | MD ID | Positive ID | None | Developer | REQ_F4115.13.1 |
+| REQ_IO_A5.23.2 | Posting Cutoff (Date Time Picker) | Set an optional posting time cutoff. | Review a provisional historical value. | Local UTC+8 date and time | Valid datetime | REQ_IO_A5.23.1 | Developer | REQ_F4115.13.1 |
+| REQ_IO_A5.23.3 | Valuation Result (Panel) | Show six-place quantity, four-place value, average cost, movement count, cutoff and provisional status. | Review the moving average result. | Decimal / status | Value is blank when Unpriced | REQ_IO_A5.23.1 | Developer | REQ_F4115.13.1, REQ_F4115.13.3 |
+| REQ_IO_A5.23.4 | Unpriced Warning (Label) | Show the unpriced quantity and why value is unavailable. | Prevent treating an unknown cost as zero. | Text / decimal(19,6) | Visible when Unpriced | REQ_IO_A5.23.3 | Developer | REQ_F4115.13.2 |
 
 014b 頁面需三語、暗色及按權限顯示；結果固定標「暫估」，不作 FI 已過帳值。無權限者不得進入路由。
 
 ## WU-INV-010b 盤點介面（已實作）
 
-4.4.1.5.18 Stocktake Create Interface 由範圍查詢與實盤表格組成。
+4.4.1.5.17 Stocktake Create Interface 由範圍查詢與實盤表格組成。
 - 「查詢」按鈕建立快照草稿，網址改為 `/inv/stocktakes/:id/count`，同一元件繼續作為實盤頁；草稿與駁回修訂也用此頁。
 - 列表、詳情與盈虧差異報告是 MyERP 新增的 5.24 Stocktake View Interface（ADR-062；5.21–5.23 為期初及批序號擴充介面）。
 - 三語與暗色沿用 INV 單據頁；倉庫、類別、物料、儲位名稱由 MD API 取得。
@@ -145,57 +145,57 @@ WU-INV-018 QA 補充：選擇框分別提示沒有可選資料、搜尋無結果
 
 | Interface No. | Interface | Route | Related REQ_F | Access |
 |---|---|---|---|---|
-| 5.18 | Stocktake Create Interface | `/inv/stocktakes/new`、`/inv/stocktakes/:id/count` | REQ_F4115.7.1, REQ_F4115.7.4, REQ_F4115.7.5 | 建立需 `INV.STOCKTAKE.CREATE`；實盤需 EDIT；送審按鈕需 SUBMIT |
-| 5.24 | Stocktake View Interface | `/inv/stocktakes` | REQ_F4115.7.2, REQ_F4115.7.3, REQ_F4115.7.5, REQ_F4115.7.6, REQ_F4115.7.7 | `INV.STOCKTAKE.VIEW`；操作另需 SUBMIT／DELETE |
+| 5.17 | Stocktake Create Interface | `/inv/stocktakes/new`、`/inv/stocktakes/:id/count` | REQ_F4115.7.1, REQ_F4115.7.4, REQ_F4115.7.5 | 建立需 `INV.STOCKTAKE.CREATE`；實盤需 EDIT；送審按鈕需 SUBMIT |
+| 5.22 | Stocktake View Interface | `/inv/stocktakes` | REQ_F4115.7.2, REQ_F4115.7.3, REQ_F4115.7.5, REQ_F4115.7.6, REQ_F4115.7.7 | `INV.STOCKTAKE.VIEW`；操作另需 SUBMIT／DELETE |
 
 | Requirement ID | Item | Description | Purpose | Format | Valid Range | Related I/O | Author | Related REQ_F |
 |---|---|---|---|---|---|---|---|---|
-| REQ_IO_A5.18.1 | Warehouse (Select) | Open the paged Select Data Interface for multiple warehouses and show confirmed choices. | Choose one or more warehouses to count. | MD IDs | 1–20 active company warehouses | REQ_IO_A5.20.1 | Developer | REQ_F4115.7.1, REQ_F4115.20.2 |
-| REQ_IO_A5.18.2 | Category (Select) | Select labelled "Category". | Limit the count to item categories and their children. | MD IDs | 0–50 categories | None | Developer | REQ_F4115.7.1 |
-| REQ_IO_A5.18.3 | Item (Select) | Open the paged Select Data Interface for multiple items and show confirmed choices. | Limit the count to selected items. | MD IDs | 0–500 items | REQ_IO_A5.20.1 | Developer | REQ_F4115.7.1, REQ_F4115.20.1 |
-| REQ_IO_A5.18.4 | Search (Button) | Button labeled "Search". | Create the stocktake draft and snapshot of book quantities. | Button | CREATE; up to 5,000 lines | REQ_IO_A5.18.1 | Developer | REQ_F4115.7.1 |
-| REQ_IO_A5.18.5 | Stocktaking Inventory (Input) | Input with header "Stock Taking Inventory" in the stocktake table. | Enter the counted quantity of each line, lot or serial. | Decimal(19,6) | ≥ 0; serial 0 or 1 | REQ_IO_A5.18.4 | Developer | REQ_F4115.7.4 |
-| REQ_IO_A5.18.6 | Remarks (Input) | Input labelled "Remarks" in the stocktake header. | Enter remarks of the stocktake. | Text | 0–1000 characters | None | Developer | REQ_F4115.7.1, REQ_F4115.7.4 |
-| REQ_IO_A5.18.7 | Generate Inventory Gain and Loss Document (Button) | Save counts and submit the stocktake for approval. | Post gains and losses after final approval. | Button | SUBMIT; all lines counted | REQ_IO_A5.18.5 | Developer | REQ_F4115.7.5 |
-| REQ_IO_A5.18.8 | Business Date (Date Picker) | Set the stocktake business date. | Date the gain and loss movements. | Date | Not later than today | None | Developer | REQ_F4115.7.1 |
-| REQ_IO_A5.18.9 | Add Found Line (Button) | Add an item, warehouse and location found on site with zero book quantity. | Record unbooked stock. | Button / MD IDs | Warehouse in scope, active item | REQ_IO_A5.18.5 | Developer | REQ_F4115.7.4 |
-| REQ_IO_A5.18.10 | Save Counts / Fill Uncounted (Button) | Save counts with version, or fill uncounted lines with book quantity. | Keep counting progress. | Button | EDIT | REQ_IO_A5.18.5 | Developer | REQ_F4115.7.4 |
-| REQ_IO_A5.18.11 | Refresh Snapshot (Button) | Re-read book quantities, keep counts and flag changed lines. | Resolve a stale snapshot. | Button | EDIT; draft only | REQ_IO_A5.18.4 | Developer | REQ_F4115.7.4 |
-| REQ_IO_A5.24.1 | Filters (Input) | Filter by document number or remark, date range and status. | Find stocktakes. | Text / date / status | From ≤ To | None | Developer | REQ_F4115.7.3 |
-| REQ_IO_A5.24.2 | Stocktake List (Table) | Show paged company stocktakes with line and counted counts; open detail to inspect approval state. | Review records. | Table | VIEW; server paging | REQ_IO_A5.24.1 | Developer | REQ_F4115.7.3 |
-| REQ_IO_A5.24.3 | Gain and Loss Report (Panel) | Show MD item, warehouse and location names, book, counted, net difference, gain/loss quantities and type per line, plus each lot or serial and full-document totals. | Review inventory profit and loss. | Panel | VIEW; difference-only toggle (gain/loss at tracking granularity) | REQ_IO_A5.24.2 | Developer | REQ_F4115.7.2 |
-| REQ_IO_A5.24.4 | Submit / Delete (Button) | Submit a draft or delete a draft with confirmation. | Control lifecycle. | Button | SUBMIT / DELETE | REQ_IO_A5.24.2 | Developer | REQ_F4115.7.5, REQ_F4115.7.7 |
-| REQ_IO_A5.24.5 | Print / Export (Button) | Print the gain and loss report or fetch every page under current filters for UTF-8 CSV with spreadsheet formula neutralization. | Keep stocktake records. | Button | VIEW | REQ_IO_A5.24.3 | Developer | REQ_F4115.7.2 |
+| REQ_IO_A5.17.1 | Warehouse (Select) | Open the paged Select Data Interface for multiple warehouses and show confirmed choices. | Choose one or more warehouses to count. | MD IDs | 1–20 active company warehouses | REQ_IO_A5.18.1 | Developer | REQ_F4115.7.1, REQ_F4115.8.2 |
+| REQ_IO_A5.17.2 | Category (Select) | Select labelled "Category". | Limit the count to item categories and their children. | MD IDs | 0–50 categories | None | Developer | REQ_F4115.7.1 |
+| REQ_IO_A5.17.3 | Item (Select) | Open the paged Select Data Interface for multiple items and show confirmed choices. | Limit the count to selected items. | MD IDs | 0–500 items | REQ_IO_A5.18.1 | Developer | REQ_F4115.7.1, REQ_F4115.8.1 |
+| REQ_IO_A5.17.4 | Search (Button) | Button labeled "Search". | Create the stocktake draft and snapshot of book quantities. | Button | CREATE; up to 5,000 lines | REQ_IO_A5.17.1 | Developer | REQ_F4115.7.1 |
+| REQ_IO_A5.17.5 | Stocktaking Inventory (Input) | Input with header "Stock Taking Inventory" in the stocktake table. | Enter the counted quantity of each line, lot or serial. | Decimal(19,6) | ≥ 0; serial 0 or 1 | REQ_IO_A5.17.4 | Developer | REQ_F4115.7.4 |
+| REQ_IO_A5.17.6 | Remarks (Input) | Input labelled "Remarks" in the stocktake header. | Enter remarks of the stocktake. | Text | 0–1000 characters | None | Developer | REQ_F4115.7.1, REQ_F4115.7.4 |
+| REQ_IO_A5.17.7 | Generate Inventory Gain and Loss Document (Button) | Save counts and submit the stocktake for approval. | Post gains and losses after final approval. | Button | SUBMIT; all lines counted | REQ_IO_A5.17.5 | Developer | REQ_F4115.7.5 |
+| REQ_IO_A5.17.8 | Business Date (Date Picker) | Set the stocktake business date. | Date the gain and loss movements. | Date | Not later than today | None | Developer | REQ_F4115.7.1 |
+| REQ_IO_A5.17.9 | Add Found Line (Button) | Add an item, warehouse and location found on site with zero book quantity. | Record unbooked stock. | Button / MD IDs | Warehouse in scope, active item | REQ_IO_A5.17.5 | Developer | REQ_F4115.7.4 |
+| REQ_IO_A5.17.10 | Save Counts / Fill Uncounted (Button) | Save counts with version, or fill uncounted lines with book quantity. | Keep counting progress. | Button | EDIT | REQ_IO_A5.17.5 | Developer | REQ_F4115.7.4 |
+| REQ_IO_A5.17.11 | Refresh Snapshot (Button) | Re-read book quantities, keep counts and flag changed lines. | Resolve a stale snapshot. | Button | EDIT; draft only | REQ_IO_A5.17.4 | Developer | REQ_F4115.7.4 |
+| REQ_IO_A5.22.1 | Filters (Input) | Filter by document number or remark, date range and status. | Find stocktakes. | Text / date / status | From ≤ To | None | Developer | REQ_F4115.7.3 |
+| REQ_IO_A5.22.2 | Stocktake List (Table) | Show paged company stocktakes with line and counted counts; open detail to inspect approval state. | Review records. | Table | VIEW; server paging | REQ_IO_A5.22.1 | Developer | REQ_F4115.7.3 |
+| REQ_IO_A5.22.3 | Gain and Loss Report (Panel) | Show MD item, warehouse and location names, book, counted, net difference, gain/loss quantities and type per line, plus each lot or serial and full-document totals. | Review inventory profit and loss. | Panel | VIEW; difference-only toggle (gain/loss at tracking granularity) | REQ_IO_A5.22.2 | Developer | REQ_F4115.7.2 |
+| REQ_IO_A5.22.4 | Submit / Delete (Button) | Submit a draft or delete a draft with confirmation. | Control lifecycle. | Button | SUBMIT / DELETE | REQ_IO_A5.22.2 | Developer | REQ_F4115.7.5, REQ_F4115.7.7 |
+| REQ_IO_A5.22.5 | Print / Export (Button) | Print the gain and loss report or fetch every page under current filters for UTF-8 CSV with spreadsheet formula neutralization. | Keep stocktake records. | Button | VIEW | REQ_IO_A5.22.3 | Developer | REQ_F4115.7.2 |
 
 ## WU-INV-009b 庫存調撥介面（已實作）
 
 實作：`transfer-page.ts`（5.16）、`transfer-form.ts`（5.15／5.17）、`transfer.service.ts`；選單「庫存調撥」（`INV.TRANSFER.VIEW`）。表單在儲存前阻擋來源與目的結存鍵完全相同（即時提示）；已輸入的批序號須與數量相符，空白則留待送審由後端檢查。列表篩選依 API 契約為單號／備註關鍵字、日期區間、狀態（API 不提供物料／倉庫篩選，需要時另開單元）。詳情只為有指定儲位的倉庫查詢儲位名稱。CSV 檔名 `inventory-transfers.csv`，逐行列出兩側 ID 與批序號，文字以單引號中和公式。
 
-MyERP 介面次序固定 4.4.1.5.15 建立、5.16 查看、5.17 編輯。路由 `/inv/transfers/new`、`/inv/transfers`、`/inv/transfers/:id/edit`；三語及暗色模式沿用 INV 單據頁。MD API 提供物料、兩側倉庫／儲位名稱，兩側儲位選項各按所選倉庫過濾。數量保持六位十進位文字，批序號依物料追蹤方式輸入，送審前顯示必填與合計錯誤；批序號原樣從來源轉到目的，不提供目的端改號欄位。列表以 API 分頁，列印與防公式注入 CSV 只使用已保存單據並依目前篩選逐頁取完。
+MyERP 介面次序固定 4.4.1.5.14 建立、5.16 查看、5.17 編輯。路由 `/inv/transfers/new`、`/inv/transfers`、`/inv/transfers/:id/edit`；三語及暗色模式沿用 INV 單據頁。MD API 提供物料、兩側倉庫／儲位名稱，兩側儲位選項各按所選倉庫過濾。數量保持六位十進位文字，批序號依物料追蹤方式輸入，送審前顯示必填與合計錯誤；批序號原樣從來源轉到目的，不提供目的端改號欄位。列表以 API 分頁，列印與防公式注入 CSV 只使用已保存單據並依目前篩選逐頁取完。
 
 | Interface No. | Interface | Route | Related REQ_F | Access |
 |---|---|---|---|---|
-| 5.15 | Inventory Transfer Create Interface | `/inv/transfers/new` | REQ_F4115.6.2 | `INV.TRANSFER.CREATE` |
-| 5.16 | Inventory Transfer View Interface | `/inv/transfers` | REQ_F4115.6.1, REQ_F4115.6.4, REQ_F4115.6.5, REQ_F4115.6.6 | `INV.TRANSFER.VIEW`；操作另需 SUBMIT／DELETE |
-| 5.17 | Inventory Transfer Edit Interface | `/inv/transfers/:id/edit` | REQ_F4115.6.3 | `INV.TRANSFER.EDIT` |
+| 5.14 | Inventory Transfer Create Interface | `/inv/transfers/new` | REQ_F4115.6.2 | `INV.TRANSFER.CREATE` |
+| 5.15 | Inventory Transfer View Interface | `/inv/transfers` | REQ_F4115.6.1, REQ_F4115.6.4, REQ_F4115.6.5, REQ_F4115.6.6 | `INV.TRANSFER.VIEW`；操作另需 SUBMIT／DELETE |
+| 5.16 | Inventory Transfer Edit Interface | `/inv/transfers/:id/edit` | REQ_F4115.6.3 | `INV.TRANSFER.EDIT` |
 
 | Requirement ID | Item | Description | Purpose | Format | Valid Range | Related I/O | Author | Related REQ_F |
 |---|---|---|---|---|---|---|---|---|
-| REQ_IO_A5.15.1 | Business Date (Date Picker) | Set transfer business date. | Date both movements. | Date | Valid business date | None | Developer | REQ_F4115.6.2 |
-| REQ_IO_A5.15.2 | Item (Dropdown) | Select an active company item per line. | Identify stock. | MD ID | Active item | None | Developer | REQ_F4115.6.2 |
-| REQ_IO_A5.15.3 | Source Warehouse / Location (Dropdown) | Select the issuing warehouse and optional bin. | Set source balance key. | MD IDs | Current company, active | REQ_IO_A5.15.2 | Developer | REQ_F4115.6.2 |
-| REQ_IO_A5.15.4 | Destination Warehouse / Location (Dropdown) | Select a different receiving balance key. | Set destination. | MD IDs | Different key, active | REQ_IO_A5.15.3 | Developer | REQ_F4115.6.2 |
-| REQ_IO_A5.15.5 | Quantity / Tracking (Input) | Enter six-decimal base quantity and source lot or serial numbers. | Transfer exact tracked units. | Decimal(19,6) / text | Positive; tracking total equals quantity | REQ_IO_A5.15.2 | Developer | REQ_F4115.6.2, REQ_F4115.6.4 |
-| REQ_IO_A5.15.6 | Save Draft (Button) | Validate and save without changing stock. | Prepare approval. | Button | CREATE | REQ_IO_A5.15.1 | Developer | REQ_F4115.6.2 |
-| REQ_IO_A5.16.1 | Filters (Input) | Filter by document number, date and status. | Find transfers. | Text / date / status | From ≤ To | None | Developer | REQ_F4115.6.1 |
-| REQ_IO_A5.16.2 | Transfer List (Table) | Show paged company transfers, quantity and approval state. | Review records. | Table | VIEW | REQ_IO_A5.16.1 | Developer | REQ_F4115.6.1 |
-| REQ_IO_A5.16.3 | Detail (Panel) | Show stored lines, both locations, tracking and approval. | Inspect movement pair. | Panel | VIEW | REQ_IO_A5.16.2 | Developer | REQ_F4115.6.1 |
-| REQ_IO_A5.16.4 | Submit / Delete (Button) | Submit a draft or delete a draft with confirmation. | Control lifecycle. | Button | SUBMIT / DELETE | REQ_IO_A5.16.2 | Developer | REQ_F4115.6.4, REQ_F4115.6.6 |
-| REQ_IO_A5.16.5 | Print / Export (Button) | Print detail or export filtered records to safe UTF-8 CSV. | Keep transfer records. | Button | VIEW | REQ_IO_A5.16.2 | Developer | REQ_F4115.6.1 |
-| REQ_IO_A5.17.1 | Business Date / Remark (Input) | Revise a draft or rejected transfer. | Correct header. | Date / text | Editable status | None | Developer | REQ_F4115.6.3 |
-| REQ_IO_A5.17.2 | Source / Destination (Dropdown) | Revise both balance keys per line. | Correct route. | MD IDs | Different active keys | REQ_IO_A5.17.1 | Developer | REQ_F4115.6.3 |
-| REQ_IO_A5.17.3 | Quantity / Tracking (Input) | Revise quantity and matching lot or serial list. | Correct moved units. | Decimal(19,6) / text | Tracking total equals quantity at submit | REQ_IO_A5.17.2 | Developer | REQ_F4115.6.3 |
-| REQ_IO_A5.17.4 | Save Revision (Button) | Replace draft lines with version check. | Persist correction. | Button | EDIT | REQ_IO_A5.17.1 | Developer | REQ_F4115.6.3 |
+| REQ_IO_A5.14.1 | Business Date (Date Picker) | Set transfer business date. | Date both movements. | Date | Valid business date | None | Developer | REQ_F4115.6.2 |
+| REQ_IO_A5.14.2 | Item (Dropdown) | Select an active company item per line. | Identify stock. | MD ID | Active item | None | Developer | REQ_F4115.6.2 |
+| REQ_IO_A5.14.3 | Source Warehouse / Location (Dropdown) | Select the issuing warehouse and optional bin. | Set source balance key. | MD IDs | Current company, active | REQ_IO_A5.14.2 | Developer | REQ_F4115.6.2 |
+| REQ_IO_A5.14.4 | Destination Warehouse / Location (Dropdown) | Select a different receiving balance key. | Set destination. | MD IDs | Different key, active | REQ_IO_A5.14.3 | Developer | REQ_F4115.6.2 |
+| REQ_IO_A5.14.5 | Quantity / Tracking (Input) | Enter six-decimal base quantity and source lot or serial numbers. | Transfer exact tracked units. | Decimal(19,6) / text | Positive; tracking total equals quantity | REQ_IO_A5.14.2 | Developer | REQ_F4115.6.2, REQ_F4115.6.4 |
+| REQ_IO_A5.14.6 | Save Draft (Button) | Validate and save without changing stock. | Prepare approval. | Button | CREATE | REQ_IO_A5.14.1 | Developer | REQ_F4115.6.2 |
+| REQ_IO_A5.15.1 | Filters (Input) | Filter by document number, date and status. | Find transfers. | Text / date / status | From ≤ To | None | Developer | REQ_F4115.6.1 |
+| REQ_IO_A5.15.2 | Transfer List (Table) | Show paged company transfers, quantity and approval state. | Review records. | Table | VIEW | REQ_IO_A5.15.1 | Developer | REQ_F4115.6.1 |
+| REQ_IO_A5.15.3 | Detail (Panel) | Show stored lines, both locations, tracking and approval. | Inspect movement pair. | Panel | VIEW | REQ_IO_A5.15.2 | Developer | REQ_F4115.6.1 |
+| REQ_IO_A5.15.4 | Submit / Delete (Button) | Submit a draft or delete a draft with confirmation. | Control lifecycle. | Button | SUBMIT / DELETE | REQ_IO_A5.15.2 | Developer | REQ_F4115.6.4, REQ_F4115.6.6 |
+| REQ_IO_A5.15.5 | Print / Export (Button) | Print detail or export filtered records to safe UTF-8 CSV. | Keep transfer records. | Button | VIEW | REQ_IO_A5.15.2 | Developer | REQ_F4115.6.1 |
+| REQ_IO_A5.16.1 | Business Date / Remark (Input) | Revise a draft or rejected transfer. | Correct header. | Date / text | Editable status | None | Developer | REQ_F4115.6.3 |
+| REQ_IO_A5.16.2 | Source / Destination (Dropdown) | Revise both balance keys per line. | Correct route. | MD IDs | Different active keys | REQ_IO_A5.16.1 | Developer | REQ_F4115.6.3 |
+| REQ_IO_A5.16.3 | Quantity / Tracking (Input) | Revise quantity and matching lot or serial list. | Correct moved units. | Decimal(19,6) / text | Tracking total equals quantity at submit | REQ_IO_A5.16.2 | Developer | REQ_F4115.6.3 |
+| REQ_IO_A5.16.4 | Save Revision (Button) | Replace draft lines with version check. | Persist correction. | Button | EDIT | REQ_IO_A5.16.1 | Developer | REQ_F4115.6.3 |
 
 WU-INV-FORM-REMOVE-P3：5.15／5.17 轉倉與 5.22 期初明細的移除按鈕加 `remove-line` 類別，取消內距與省略號截斷，`×` 在 40px 欄內完整顯示（與 5.5／5.7 其他出庫一致）。
 
@@ -209,22 +209,22 @@ WU-INV-018 的 5.1 QA：無篩選零資料與套用篩選無結果使用不同�
 
 | Interface No. | Interface | Route | Related REQ_F | Access |
 |---|---|---|---|---|
-| 5.21 | Product Initial Stock View Interface | `/inv/opening-stocks` | REQ_F4115.23.1 | `INV.OPENING_STOCK.VIEW`；新增按鈕另需 CREATE |
-| 5.22 | Product Initial Stock Create Interface | `/inv/opening-stocks/new` | REQ_F4115.23.2, REQ_F4115.23.3, REQ_F4115.23.4 | `INV.OPENING_STOCK.CREATE` |
+| 5.19 | Product Initial Stock View Interface | `/inv/opening-stocks` | REQ_F4115.11.1 | `INV.OPENING_STOCK.VIEW`；新增按鈕另需 CREATE |
+| 5.20 | Product Initial Stock Create Interface | `/inv/opening-stocks/new` | REQ_F4115.11.2, REQ_F4115.11.3, REQ_F4115.11.4 | `INV.OPENING_STOCK.CREATE` |
 
 | Requirement ID | Item | Description | Purpose | Format | Valid Range | Related I/O | Author | Related REQ_F |
 |---|---|---|---|---|---|---|---|---|
-| REQ_IO_A5.21.1 | Opening Date Range (Date Picker) | Filter batches by opening date inclusively. | Narrow results. | Date | From ≤ To | None | Developer | REQ_F4115.23.1 |
-| REQ_IO_A5.21.2 | Item / Warehouse (Dropdown) | Filter batches containing the MD item or warehouse. | Narrow results. | ID | Current company | None | Developer | REQ_F4115.23.1 |
-| REQ_IO_A5.21.3 | Keyword (Textbox) | Match remark or request key. | Find a batch. | Text | Partial match | None | Developer | REQ_F4115.23.1 |
-| REQ_IO_A5.21.4 | Batch List (Table) | Paged batches with lines, quantity, amount, remark and posted time. | Review opening stock. | Table | Authorized company | REQ_IO_A5.21.1 | Developer | REQ_F4115.23.1 |
-| REQ_IO_A5.21.5 | Batch Detail (Panel) | Lines by line number with MD names, quantity, unit cost and amount. | Inspect a batch. | Table | Authorized company | REQ_IO_A5.21.4 | Developer | REQ_F4115.23.1 |
-| REQ_IO_A5.21.6 | Print / Export (Button) | Print one batch; export filtered batches as formula-safe UTF-8 CSV. | Keep records. | Button | Authorized | REQ_IO_A5.21.4 | Developer | REQ_F4115.23.1 |
-| REQ_IO_A5.22.1 | Opening Date (Date Picker) | Date the opening balance takes effect. | Set start of stock history. | Date | ≤ today; ≤ earliest movement | None | Developer | REQ_F4115.23.2, REQ_F4115.23.3 |
-| REQ_IO_A5.22.2 | Item / Warehouse / Location (Dropdown) | Active MD references per line; location limited to the warehouse. | Identify balance key. | ID | Active, current company | REQ_IO_A5.22.1 | Developer | REQ_F4115.23.3 |
-| REQ_IO_A5.22.3 | Quantity / Unit Cost (Textbox) | Base-unit quantity and unit cost. | Value opening stock. | Decimal(6) | Quantity > 0; cost ≥ 0 | REQ_IO_A5.22.2 | Developer | REQ_F4115.23.3 |
-| REQ_IO_A5.22.4 | Preview (Button) | Validate without saving; show per-line trilingual errors and totals. | Catch errors before posting. | Button | CREATE | REQ_IO_A5.22.1 | Developer | REQ_F4115.23.2 |
-| REQ_IO_A5.22.5 | Submit (Button) | Post a clean, unchanged preview once; retry reuses the batch request key. | Post opening stock idempotently. | Button | Clean preview | REQ_IO_A5.22.4 | Developer | REQ_F4115.23.3, REQ_F4115.23.4 |
+| REQ_IO_A5.19.1 | Opening Date Range (Date Picker) | Filter batches by opening date inclusively. | Narrow results. | Date | From ≤ To | None | Developer | REQ_F4115.11.1 |
+| REQ_IO_A5.19.2 | Item / Warehouse (Dropdown) | Filter batches containing the MD item or warehouse. | Narrow results. | ID | Current company | None | Developer | REQ_F4115.11.1 |
+| REQ_IO_A5.19.3 | Keyword (Textbox) | Match remark or request key. | Find a batch. | Text | Partial match | None | Developer | REQ_F4115.11.1 |
+| REQ_IO_A5.19.4 | Batch List (Table) | Paged batches with lines, quantity, amount, remark and posted time. | Review opening stock. | Table | Authorized company | REQ_IO_A5.19.1 | Developer | REQ_F4115.11.1 |
+| REQ_IO_A5.19.5 | Batch Detail (Panel) | Lines by line number with MD names, quantity, unit cost and amount. | Inspect a batch. | Table | Authorized company | REQ_IO_A5.19.4 | Developer | REQ_F4115.11.1 |
+| REQ_IO_A5.19.6 | Print / Export (Button) | Print one batch; export filtered batches as formula-safe UTF-8 CSV. | Keep records. | Button | Authorized | REQ_IO_A5.19.4 | Developer | REQ_F4115.11.1 |
+| REQ_IO_A5.20.1 | Opening Date (Date Picker) | Date the opening balance takes effect. | Set start of stock history. | Date | ≤ today; ≤ earliest movement | None | Developer | REQ_F4115.11.2, REQ_F4115.11.3 |
+| REQ_IO_A5.20.2 | Item / Warehouse / Location (Dropdown) | Active MD references per line; location limited to the warehouse. | Identify balance key. | ID | Active, current company | REQ_IO_A5.20.1 | Developer | REQ_F4115.11.3 |
+| REQ_IO_A5.20.3 | Quantity / Unit Cost (Textbox) | Base-unit quantity and unit cost. | Value opening stock. | Decimal(6) | Quantity > 0; cost ≥ 0 | REQ_IO_A5.20.2 | Developer | REQ_F4115.11.3 |
+| REQ_IO_A5.20.4 | Preview (Button) | Validate without saving; show per-line trilingual errors and totals. | Catch errors before posting. | Button | CREATE | REQ_IO_A5.20.1 | Developer | REQ_F4115.11.2 |
+| REQ_IO_A5.20.5 | Submit (Button) | Post a clean, unchanged preview once; retry reuses the batch request key. | Post opening stock idempotently. | Button | Clean preview | REQ_IO_A5.20.4 | Developer | REQ_F4115.11.3, REQ_F4115.11.4 |
 
 ## WU-INV-006b 庫存查詢介面
 
@@ -238,7 +238,7 @@ WU-INV-018 的 5.1 QA：無篩選零資料與套用篩選無結果使用不同�
 
 | Requirement ID | Item | Description | Purpose | Format | Valid Range | Related I/O | Author | Related REQ_F |
 |---|---|---|---|---|---|---|---|---|
-| REQ_IO_A5.1.1 | Balance Tab (Button) | Show current on-hand balance. | Inspect stock. | Button | INVENTORY.VIEW | None | Developer | REQ_F4115.1.1, REQ_F4115.22.3 |
+| REQ_IO_A5.1.1 | Balance Tab (Button) | Show current on-hand balance. | Inspect stock. | Button | INVENTORY.VIEW | None | Developer | REQ_F4115.1.1, REQ_F4115.10.3 |
 | REQ_IO_A5.1.2 | Movement Tab (Button) | Show posted movement history. | Trace stock changes. | Button | MOVEMENT.VIEW | None | Developer | REQ_F4115.1.2 |
 | REQ_IO_A5.1.3 | Item (Dropdown) | Filter by MD item. | Narrow results. | ID | Current company | None | Developer | REQ_F4115.1.1, REQ_F4115.1.2 |
 | REQ_IO_A5.1.4 | Warehouse (Dropdown) | Filter by MD warehouse. | Narrow results. | ID | Current company | None | Developer | REQ_F4115.1.1, REQ_F4115.1.2 |
@@ -246,7 +246,7 @@ WU-INV-018 的 5.1 QA：無篩選零資料與套用篩選無結果使用不同�
 | REQ_IO_A5.1.6 | Date Range (Date Picker) | Filter movement business dates inclusively. | Limit history. | Date | From ≤ To | REQ_IO_A5.1.2 | Developer | REQ_F4115.1.2 |
 | REQ_IO_A5.1.7 | Direction (Dropdown) | Filter inward or outward movements. | Limit history. | In / Out | Posted directions | REQ_IO_A5.1.2 | Developer | REQ_F4115.1.2 |
 | REQ_IO_A5.1.8 | Search (Button) | Apply selected filters. | Refresh result. | Button | Authorized | REQ_IO_A5.1.3 | Developer | REQ_F4115.1.1, REQ_F4115.1.2 |
-| REQ_IO_A5.1.9 | Stock Results (Table) | Show paged balances or movement details with MD names. | Inspect company stock. | Table | Authorized company | REQ_IO_A5.1.1, REQ_IO_A5.1.2 | Developer | REQ_F4115.1.1, REQ_F4115.1.2, REQ_F4115.22.3 |
+| REQ_IO_A5.1.9 | Stock Results (Table) | Show paged balances or movement details with MD names. | Inspect company stock. | Table | Authorized company | REQ_IO_A5.1.1, REQ_IO_A5.1.2 | Developer | REQ_F4115.1.1, REQ_F4115.1.2, REQ_F4115.10.3 |
 | REQ_IO_A5.1.10 | Print (Button) | Print all filtered rows. | Produce stock register. | Button | Authorized | REQ_IO_A5.1.9 | Developer | REQ_F4115.1.1, REQ_F4115.1.2 |
 | REQ_IO_A5.1.11 | Export (Button) | Download safe CSV for Excel. | Analyze filtered stock. | Button | Authorized | REQ_IO_A5.1.9 | Developer | REQ_F4115.1.1, REQ_F4115.1.2 |
 
@@ -326,19 +326,19 @@ WU-INV-018 的 5.7 QA：正常編輯圖使用啟用的已存物料與倉庫，�
 
 | Interface No. | Interface | Route | Related REQ_F | Access |
 |---|---|---|---|---|
-| 5.23 | Lot and Serial Trace Interface | `/inv/tracking` | REQ_F4115.24.5, REQ_F4115.24.6 | `INV.TRACKING.VIEW` |
+| 5.21 | Lot and Serial Trace Interface | `/inv/tracking` | REQ_F4115.12.5, REQ_F4115.12.6 | `INV.TRACKING.VIEW` |
 
 | Requirement ID | Item | Description | Purpose | Format | Valid Range | Related I/O | Author | Related REQ_F |
 |---|---|---|---|---|---|---|---|---|
-| REQ_IO_A5.2.8 | Lot or Serial (Input) | Capture receipt tracking entries and optional lot dates. | Track inbound stock. | Lot rows or serial lines | Sum equals line quantity | REQ_IO_A5.2.5 | Developer | REQ_F4115.24.1, REQ_F4115.24.2, REQ_F4115.24.4 |
-| REQ_IO_A5.5.8 | Lot or Serial (Input) | Select numbers at the issue location. | Validate outbound tracking. | Lot rows or serial lines | Sum equals line quantity | REQ_IO_A5.5.5 | Developer | REQ_F4115.24.3, REQ_F4115.24.4 |
-| REQ_IO_A5.22.6 | Lot or Serial (Input) | Capture opening stock tracking entries. | Establish tracked opening stock. | Lot rows or serial lines | Sum equals line quantity | None | Developer | REQ_F4115.24.1, REQ_F4115.24.2, REQ_F4115.24.4 |
-| REQ_IO_A5.23.1 | Tracking Type (Button) | Switch between lot and serial lists. | Select tracking type. | Button | Lot / Serial | None | Developer | REQ_F4115.24.5 |
-| REQ_IO_A5.23.2 | Item (Dropdown) | Filter by company item. | Narrow trace results. | ID | Current company | None | Developer | REQ_F4115.24.5 |
-| REQ_IO_A5.23.3 | Number Search (Input) | Filter lot or serial number. | Find tracking number. | Text | Up to 100 characters | None | Developer | REQ_F4115.24.5 |
-| REQ_IO_A5.23.4 | In Stock Only (Checkbox) | Exclude fully issued numbers. | Show current stock. | Boolean | True / false | None | Developer | REQ_F4115.24.5 |
-| REQ_IO_A5.23.5 | Tracking Results (Table) | Show paged lot or serial records. | Inspect on-hand status. | Table | Current company | REQ_IO_A5.23.1 | Developer | REQ_F4115.24.5 |
-| REQ_IO_A5.23.6 | Trace Detail (Table) | Show current locations and movement history with truncation warning. | Trace provenance. | Table | Most recent 1000 movements | REQ_IO_A5.23.5 | Developer | REQ_F4115.24.6 |
-| REQ_IO_A5.23.7 | Export Complete History (Button) | Download the authorized number's entire history from the server. | Export beyond the on-screen 1000-row preview. | Safe CSV | TRACKING.VIEW + TRACKING.EXPORT | REQ_IO_A5.23.6 | Developer | REQ_F4115.27.3 |
+| REQ_IO_A5.2.8 | Lot or Serial (Input) | Capture receipt tracking entries and optional lot dates. | Track inbound stock. | Lot rows or serial lines | Sum equals line quantity | REQ_IO_A5.2.5 | Developer | REQ_F4115.12.1, REQ_F4115.12.2, REQ_F4115.12.4 |
+| REQ_IO_A5.5.8 | Lot or Serial (Input) | Select numbers at the issue location. | Validate outbound tracking. | Lot rows or serial lines | Sum equals line quantity | REQ_IO_A5.5.5 | Developer | REQ_F4115.12.3, REQ_F4115.12.4 |
+| REQ_IO_A5.20.6 | Lot or Serial (Input) | Capture opening stock tracking entries. | Establish tracked opening stock. | Lot rows or serial lines | Sum equals line quantity | None | Developer | REQ_F4115.12.1, REQ_F4115.12.2, REQ_F4115.12.4 |
+| REQ_IO_A5.21.1 | Tracking Type (Button) | Switch between lot and serial lists. | Select tracking type. | Button | Lot / Serial | None | Developer | REQ_F4115.12.5 |
+| REQ_IO_A5.21.2 | Item (Dropdown) | Filter by company item. | Narrow trace results. | ID | Current company | None | Developer | REQ_F4115.12.5 |
+| REQ_IO_A5.21.3 | Number Search (Input) | Filter lot or serial number. | Find tracking number. | Text | Up to 100 characters | None | Developer | REQ_F4115.12.5 |
+| REQ_IO_A5.21.4 | In Stock Only (Checkbox) | Exclude fully issued numbers. | Show current stock. | Boolean | True / false | None | Developer | REQ_F4115.12.5 |
+| REQ_IO_A5.21.5 | Tracking Results (Table) | Show paged lot or serial records. | Inspect on-hand status. | Table | Current company | REQ_IO_A5.21.1 | Developer | REQ_F4115.12.5 |
+| REQ_IO_A5.21.6 | Trace Detail (Table) | Show current locations and movement history with truncation warning. | Trace provenance. | Table | Most recent 1000 movements | REQ_IO_A5.21.5 | Developer | REQ_F4115.12.6 |
+| REQ_IO_A5.21.7 | Export Complete History (Button) | Download the authorized number's entire history from the server. | Export beyond the on-screen 1000-row preview. | Safe CSV | TRACKING.VIEW + TRACKING.EXPORT | REQ_IO_A5.21.6 | Developer | REQ_F4115.15.3 |
 
 5.23 的列表、選項與明細請求若回 500，畫面顯示本地化錯誤與 traceId；重新查詢成功時清除舊 traceId。列表讀取失敗不宣稱成功或改寫資料，明細讀取失敗仍保留已載入的列表供重試。

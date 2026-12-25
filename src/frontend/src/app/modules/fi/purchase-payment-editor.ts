@@ -25,7 +25,7 @@ const FIELD_TEST_IDS: Record<string, string> = { supplierId: 'fi-pp-supplier', b
   bankReference: 'fi-pp-reference', businessDate: 'fi-pp-date', amount: 'fi-pp-amount' };
 
 /**
- * One purchase payment's saved detail and version-bound operations (interfaces 6.8 Create / 6.9 Edit, WU-FI-006c1);
+ * One purchase payment's saved detail and version-bound operations (interfaces 6.5 Create / 6.6 Edit, WU-FI-006c1);
  * the list owns navigation and refresh. Posting creates an unapplied payment only: no notice claims AP was settled.
  */
 @Component({

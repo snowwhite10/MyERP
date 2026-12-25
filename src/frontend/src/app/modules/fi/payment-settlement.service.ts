@@ -202,7 +202,7 @@ export function paymentSettlementLineReasonKey(reason: string): string {
   return (PAYMENT_SETTLEMENT_LINE_REASONS as readonly string[]).includes(reason) ? `errors.${reason}` : 'fi.paymentSettlement.lineReasonUnknown';
 }
 
-/** FI purchase payment write-offs (REQ_F4116.6.x, interfaces 6.15–6.16); the server scopes every call to the current company. */
+/** FI purchase payment write-offs (REQ_F4116.6.x, interfaces 6.10–6.11); the server scopes every call to the current company. */
 @Injectable({ providedIn: 'root' })
 export class PaymentSettlementService {
   private readonly http = inject(HttpClient);

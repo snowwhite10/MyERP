@@ -100,8 +100,8 @@ test('FI-PSET-UI-101 list: refused submit names the line, posting shows each pay
   await expect(page.getByTestId('fi-pset-total-1')).toHaveText('600.5 TWD');
   await expect(page.getByTestId('fi-pset-journal-1')).toHaveText('尚未過帳');
   await expect(page.locator('erp-payment-settlement-page .hint')).toContainText('只有核准並過帳的核銷單才會減少應付');
-  await capture(page, '6.15-normal-light-zh-Hant');
-  await chooseTheme(page, 'dark'); await capture(page, '6.15-normal-dark-zh-Hant');
+  await capture(page, '6.10-normal-light-zh-Hant');
+  await chooseTheme(page, 'dark'); await capture(page, '6.10-normal-dark-zh-Hant');
   await chooseLanguage(page, 'en');
   await expect(page.getByTestId('fi-pset-journal-1')).toHaveText('Not posted yet');
   // Headers stay on one line but the row actions must still be fully visible inside the table area (no hidden scroll).
@@ -111,12 +111,12 @@ test('FI-PSET-UI-101 list: refused submit names the line, posting shows each pay
     return action.right > box.right + 0.5;
   });
   expect(clipped).toBe(false);
-  await capture(page, '6.15-normal-dark-en');
-  await chooseTheme(page, 'light'); await capture(page, '6.15-normal-light-en');
+  await capture(page, '6.10-normal-dark-en');
+  await chooseTheme(page, 'light'); await capture(page, '6.10-normal-light-en');
   await chooseLanguage(page, 'zh-Hans');
   await expect(page.getByTestId('fi-pset-journal-1')).toHaveText('尚未过账');
-  await capture(page, '6.15-normal-light-zh-Hans');
-  await chooseTheme(page, 'dark'); await capture(page, '6.15-normal-dark-zh-Hans');
+  await capture(page, '6.10-normal-light-zh-Hans');
+  await chooseTheme(page, 'dark'); await capture(page, '6.10-normal-dark-zh-Hans');
   await chooseLanguage(page, 'zh-Hant'); await chooseTheme(page, 'light');
 
   await page.getByTestId('fi-pset-submit-1').click();
@@ -125,7 +125,7 @@ test('FI-PSET-UI-101 list: refused submit names the line, posting shows each pay
   await expect(page.getByTestId('fi-pset-notice')).toHaveCount(0);
   expect(s.docs[0].status).toBe('Draft');
   expect(s.open[11]).toBe('300.25');
-  await capture(page, '6.15-line-errors-light-zh-Hant');
+  await capture(page, '6.10-line-errors-light-zh-Hant');
 
   await page.getByTestId('fi-pset-submit-1').click();
   await expect(page.getByTestId('fi-pset-notice')).toContainText('核銷單 PS2026120001 已核准並過帳（傳票 #77）：2 筆應付共沖抵 600.5 TWD。付款 PP2026120041 尚餘未核銷 0 TWD。');
@@ -148,20 +148,20 @@ test('FI-PSET-UI-101 list: refused submit names the line, posting shows each pay
   const heights = await page.locator('[data-testid="fi-pset-table"] thead th')
     .evaluateAll(cells => cells.map(cell => cell.getBoundingClientRect().height));
   expect(Math.max(...heights)).toBeLessThan(64);
-  await capture(page, '6.15-posted-light-zh-Hant');
-  await chooseTheme(page, 'dark'); await capture(page, '6.15-posted-dark-zh-Hant');
+  await capture(page, '6.10-posted-light-zh-Hant');
+  await chooseTheme(page, 'dark'); await capture(page, '6.10-posted-dark-zh-Hant');
   await chooseTheme(page, 'light');
 
   s.docs = [];
   await page.getByTestId('fi-pset-search').click();
   await expect(page.getByTestId('fi-pset-table')).toContainText('尚無付款核銷單。');
-  await capture(page, '6.15-empty-light-zh-Hant');
+  await capture(page, '6.10-empty-light-zh-Hant');
   s.failList = true;
   await page.getByTestId('fi-pset-search').click();
   await expect(page.getByTestId('fi-pset-error')).toContainText('pset-trace-1');
   await expect(page.getByTestId('fi-pset-table')).toContainText('無法載入列表');
-  await capture(page, '6.15-server-error-light-zh-Hant');
-  await chooseTheme(page, 'dark'); await capture(page, '6.15-server-error-dark-zh-Hant');
+  await capture(page, '6.10-server-error-light-zh-Hant');
+  await chooseTheme(page, 'dark'); await capture(page, '6.10-server-error-dark-zh-Hant');
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
 });
 
@@ -177,7 +177,7 @@ test('FI-PSET-UI-102 create: payment, payables as of the date, screen checks, ex
   await page.getByTestId('fi-pset-save').click();
   await expect(page.getByTestId('fi-pset-issue-paymentId')).toHaveText('請選擇已過帳的付款。');
   await expect(page.getByTestId('fi-pset-issue-lines')).toHaveText('請至少加入一筆應付。');
-  await capture(page, '6.16-validation-light-zh-Hant');
+  await capture(page, '6.11-validation-light-zh-Hant');
   await page.getByTestId('fi-pset-payment-pick').click();
   await expect(page.getByTestId('erp-select-cell-41-unapplied')).toHaveText('600.5 TWD');
   await page.getByTestId('erp-select-row-41').click(); await page.getByTestId('erp-select-confirm').click();
@@ -199,8 +199,8 @@ test('FI-PSET-UI-102 create: payment, payables as of the date, screen checks, ex
   await page.getByTestId('fi-pset-save').click();
   await expect(page.getByTestId('fi-pset-line-issue-11')).toHaveText('金額超過此應付的未清金額。');
   await expect(page.getByTestId('fi-pset-issue-lines')).toHaveText('合計（700.2501）超過付款的未核銷金額（600.5）。');
-  await capture(page, '6.16-line-issues-light-zh-Hant');
-  await chooseTheme(page, 'dark'); await capture(page, '6.16-line-issues-dark-zh-Hant');
+  await capture(page, '6.11-line-issues-light-zh-Hant');
+  await chooseTheme(page, 'dark'); await capture(page, '6.11-line-issues-dark-zh-Hant');
   await chooseTheme(page, 'light');
   expect(s.writes).toHaveLength(0);
   await page.getByTestId('fi-pset-form-amount-11').fill('200.1234');
@@ -214,7 +214,7 @@ test('FI-PSET-UI-102 create: payment, payables as of the date, screen checks, ex
   await expect(page.getByTestId('fi-pset-total-2')).toHaveText('600.1234 TWD');
   // Saving a draft reserves nothing.
   expect([s.unapplied, s.open[10], s.open[11]]).toEqual(['600.5', '400', '300.25']);
-  await capture(page, '6.15-created-light-zh-Hant');
+  await capture(page, '6.10-created-light-zh-Hant');
   await chooseLanguage(page, 'en');
   await page.getByTestId('fi-pset-edit-2').click();
   await expect(page.getByTestId('fi-pset-form-no')).toHaveText('PS2026120002');
@@ -224,6 +224,6 @@ test('FI-PSET-UI-102 create: payment, payables as of the date, screen checks, ex
   await expect(page.getByTestId('fi-pset-form-line-10')).toContainText('2026-12-01');
   await expect(page.getByTestId('fi-pset-form-line-11')).toContainText('INV-2026-911');
   await expect(page.getByTestId('fi-pset-form-line-11')).toContainText('2026-12-02');
-  await capture(page, '6.16-edit-light-en');
-  await chooseTheme(page, 'dark'); await capture(page, '6.16-edit-dark-en');
+  await capture(page, '6.11-edit-light-en');
+  await chooseTheme(page, 'dark'); await capture(page, '6.11-edit-dark-en');
 });

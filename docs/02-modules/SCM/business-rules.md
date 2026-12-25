@@ -6,7 +6,7 @@
 |---|---|
 | BR-SCM-001 | SCM owns forecast, consignment/event evidence and supplier proposals. It reads SD, PP, INV, PUR, MD and SYS through owner Application contracts, never their tables. SCM never posts inventory or edits a purchase order. |
 | BR-SCM-002 | Forecast grain is company, item, location, unit and closed time bucket; all input owner IDs, versions and committed cutoffs are retained in a source manifest. |
-| BR-SCM-003 | A missing, stale or unauthorised owner source is unavailable, never zero. Forecast runs expose complete, partial and unavailable source status with named reasons. |
+| BR-SCM-003 | A missing, stale or unauthorized owner source is unavailable, never zero. Forecast runs expose complete, partial and unavailable source status with named reasons. |
 | BR-SCM-004 | Forecast method, parameters and overrides are versioned. Publishing requires independent SYS approval; published versions and historical calculations are immutable. |
 | BR-SCM-005 | Confirmed SD orders, PP released plans and INV posted movements are different measures; deduplication follows owner permanent source keys and unit conversion policy. |
 | BR-SCM-006 | Consignment planning does not confirm PUR receipt, SD shipment or INV movement. Their confirmed states are queried independently and shown with owner cutoff. |
@@ -41,7 +41,7 @@ See `ADR-072` for the method and cutoff decision. These are design rules; source
 
 | Rule | Design invariant |
 |---|---|
-| BR-SCM-024 | Each owner issues a cursor only after the source transaction commits. A cursor fixes membership, values, status and ordering for its authorised company/filter; every page carries the same cursor, manifest count and digest. A new read may acquire a later cursor but cannot substitute it within a run. |
+| BR-SCM-024 | Each owner issues a cursor only after the source transaction commits. A cursor fixes membership, values, status and ordering for its authorized company/filter; every page carries the same cursor, manifest count and digest. A new read may acquire a later cursor but cannot substitute it within a run. |
 | BR-SCM-025 | SD captures Approved order-line demand, including committed revisions/cancellations as of cursor issuance. It certifies each requested closed month as Complete, including an explicit empty month. Approval date is evidence; order business date determines the demand bucket. Corrections never rewrite an earlier cursor. |
 | BR-SCM-026 | INV exposes only Posted movement history, including reversals as separate lineage entries. On-hand, provisional valuation, pending movements and mutable current balances are not historic movement evidence. The movement business date fixes the comparison bucket; commit order fixes visibility. |
 | BR-SCM-027 | MD returns base UOM and the exact committed conversion path/factors with stable evidence identity, policy version and unrounded decimal calculation. SCM stores this evidence and its six-place result per accepted row. A later factor or base-unit correction requires a new run; missing/ambiguous path is a row failure, never quantity zero. |

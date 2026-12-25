@@ -25,7 +25,7 @@ Mermaid PNG 依圖源、固定的 npm lockfile／CLI、Node 與 Chromium 版本�
 
 加入 `--connection '<SQL Server 連線字串>'` 後，SDS 4.1 欄位表會直接從資料庫 `INFORMATION_SCHEMA` 產生，一致性檢查也會比對 SRS 4.3 與實際資料表。不提供連線時仍產出文件空殼，但報告會有 `SCHEMA_NOT_CHECKED` 警告。SQL Server 連線錯誤或任何一致性 `Error` 會使程式以非零代碼結束；`Warning` 不阻擋骨架產出。不要把含機密的連線字串寫入 repo。
 
-WU-P0-035（2026-10-27）真實 SQL 驗證：舊查詢逐欄以相關 `INFORMATION_SCHEMA` 子查詢取 PK/FK，1211 欄的資料庫在 45 秒內仍逾時；改由 `sys.indexes`／`sys.index_columns`／`sys.foreign_key_columns` 取得實際鍵資訊，仍以 `INFORMATION_SCHEMA.COLUMNS` 輸出 SDS 欄位。相同資料庫查詢約 0.7 秒；帶 `--connection` 的完整隔離產出 0 Error／573 Warning。出貨表 `REQ_DS43.170–171` 與真實 `sal_delivery`／`sal_delivery_line` 一致；剩餘警告屬其他來源待補。回歸測試在設定 `MYERP_DOCGEN_TEST_CONNECTION` 時連真實 SQL，檢查兩表、PK/FK、`decimal(19,6)` 與排除 migration 表；不設定時讓無 SQL 的 CI 維持可執行。
+WU-P0-035（2026-10-27）真實 SQL 驗證：舊查詢逐欄以相關 `INFORMATION_SCHEMA` 子查詢取 PK/FK，1211 欄的資料庫在 45 秒內仍逾時；改由 `sys.indexes`／`sys.index_columns`／`sys.foreign_key_columns` 取得實際鍵資訊，仍以 `INFORMATION_SCHEMA.COLUMNS` 輸出 SDS 欄位。相同資料庫查詢約 0.7 秒；帶 `--connection` 的完整隔離產出 0 Error／573 Warning。出貨表 `REQ_DS43.86–87` 與真實 `sal_delivery`／`sal_delivery_line` 一致；剩餘警告屬其他來源待補。回歸測試在設定 `MYERP_DOCGEN_TEST_CONNECTION` 時連真實 SQL，檢查兩表、PK/FK、`decimal(19,6)` 與排除 migration 表；不設定時讓無 SQL 的 CI 維持可執行。
 
 | 類別 | WU-P0-035 情境與結果 | 層級 |
 |---|---|---|
@@ -186,3 +186,33 @@ SRS 4.5 是需求階段的原型，SDS 4.2 是實際系統畫面，兩者不得�
 `-Batch dialogs` 擷取從列表頁開啟的建立／編輯表單、對話框（選擇、聯絡人、匯入、匯率、稅率、權限等）與次要頁面：開啟頁面後依序點擊開啟按鈕，等表單或對話框出現、載入圖示消失後截圖，不保存、不確認（8.71 確認框拍完即離開）。對話框只截可視範圍（遮罩只蓋可視範圍，整頁截圖下方會露出未變暗的頁面）。
 
 SDS 4.2 每個介面都內嵌圖片：有實際亮色截圖就用；`docs/05-doc-sources/ui-shots/planned-interfaces.md` 表中列出的未實作介面嵌入另行渲染、頂部有「Planned interface」橫幅的線框圖（`prototypes/4.2.1.<模組>.<介面>.png`），圖說為「Figure 4.2.1.x.y 名稱 (Wireframe – planned interface)」；其他沒有截圖的介面只寫 Missing 說明，`OutputTextChecker` 報 `OUTPUT_UI_IMAGE_MISSING`（Error，SRS 4.5／SDS 4.2 第 5 級介面標題之後到下一標題之前沒有圖片）。介面實作並擷取後，從 planned 表刪除該列。
+
+## 第三方文件審查檢查（ADR-297）
+
+MASTER_PROMPT 15.9 的驗收清單中可自動判斷的項目由 DocGen 以 **Error** 報告（`consistency-report.md`），有 Error 不得提交輸出文件：
+
+| Code | 檢查 |
+|---|---|
+| `NUMBERING_GAP` | 模組、子功能、REQ_F 序號、介面、REQ_IO 項目、REQ_DS43、REQ_NF 每層由 1 連續，不得跳號 |
+| `MISSING_SUBFUNCTION` | 每個子功能都要在 `requirements.md` 的 `| Sub-function No. | Sub-function |` 表有真實名稱 |
+| `MODULE_SECTION_MISMATCH` | 模組必須同時有功能需求與介面；SRS 4.1.1、4.4.1、4.5.1 與 SDS 4.2.1 的模組清單相同 |
+| `HEADING_SEQUENCE`／`HEADING_LEVEL`／`HEADING_PLACEHOLDER` | 標題不跳號、層級等於編號深度、沒有 `Function N`／`Module N` 佔位標題 |
+| `OUTPUT_FIGURE_NUMBER` | 章節 X 下第 n 張圖為 `Figure X.n` |
+| `OUTPUT_INTERNAL_REFERENCE` | 不得引用 MASTER_PROMPT、`docs/` 路徑、`.md` 檔、ADR、工作單元、進度記錄、ai-runner、文件產生器 |
+| `OUTPUT_SPELLING_VARIANT` | 英式拼寫（authorised、behaviour、colour…），全文用美式 |
+| `OUTPUT_EXTERNAL_ACCESS` | internet、cloud、公開存取等字眼；系統只在公司內網使用 |
+
+圖說由 `WordDocumentWriter.Caption` 自動編號：來源與產生器只寫 `Figure <名稱>`（已有號碼也會被改寫），編號為最近標題的號碼加流水號，換標題重新計算。
+
+開發用功能（`DEV-` 內部 ID，例如種子資料）不分配 SRS 編號，不會輸出。
+
+### 重新編號
+
+刪除、合併或搬移需求、介面或資料表後執行：
+
+```powershell
+& .tools/node-v24.21.0-win-x64/node.exe tools/scripts/renumber-requirements.mjs            # 只產生 .tools/renumber-plan.md（開發用子功能可加 --internal <模組>.<子功能>=DEV-XXX 移出需求集）
+& .tools/node-v24.21.0-win-x64/node.exe tools/scripts/renumber-requirements.mjs --apply
+```
+
+工具由模組來源計算新舊對照，改寫全部受版控文字檔中的 ID、章節引用、介面編號、截圖與版面檔名（不改 MASTER_PROMPT、`docs/reference/`、`docs/99-output/` 與 DocGen 測試資料；BlueWhale 對照表只改 MyERP 欄）。編號已連續時再執行不會有變更。之後更新 `state.json` 的 `idCounters`，重產文件並確認 0 Error。

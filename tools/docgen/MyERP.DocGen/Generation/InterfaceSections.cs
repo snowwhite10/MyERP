@@ -57,7 +57,7 @@ public static class InterfaceSections
                 }
 
                 writer.Image(File.ReadAllBytes(plannedWireframePng));
-                writer.Caption($"Figure {prefix}.{definition.Key} {definition.Name} ({PlannedCaption})");
+                writer.Caption($"Figure {definition.Name} ({PlannedCaption})");
                 return InterfaceImage.Wireframe;
             }
 
@@ -66,11 +66,11 @@ public static class InterfaceSections
         }
 
         writer.Image(File.ReadAllBytes(lightPng));
-        writer.Caption($"Figure {prefix}.{definition.Key} {definition.Name}");
+        writer.Caption($"Figure {definition.Name}");
         if (darkPng is not null)
         {
             writer.Image(File.ReadAllBytes(darkPng));
-            writer.Caption($"Figure {prefix}.{definition.Key} {definition.Name} (Dark mode)");
+            writer.Caption($"Figure {definition.Name} (Dark mode)");
         }
 
         return InterfaceImage.Screenshot;

@@ -22,7 +22,7 @@
 | 2026-10-11 | 模組骨架若預先建立空資料 API 會形成無意義的公開端點 | WU-MD-001 尚未有主檔實體 | 只註冊權限與前端入口；CRUD 隨資料模型加入 | API 與權限可逐功能對應，減少空端點 |
 | 2026-10-12 | 前端完整測試在多 worker 下因 VM 記憶體耗盡而無法完成 | Vitest 預設並行數過高，與 SQL Server 和其他常駐程序爭用記憶體 | 將 `maxWorkers` 設為 2，維持原測試案例 | 前端 432/432 通過；E2E 67 通過、3 略過 |
 | 2026-10-12 | 客戶分類頁首次 E2E 有瀏覽器 404 與圖示錯誤 | 側欄用了尚未註冊的 `database` 圖示 | 將 `DatabaseOutline` 加入集中圖示清單 | 客戶分類 E2E 2/2，完整 E2E 69 通過、3 略過，無 console error |
-| 2026-10-12 | 客戶分類資料表的追溯被 docgen 視為未知需求 | Markdown 以 `REQ_F4118.8.1–4` 縮寫多個 ID | 改為逐一列出四個 ID，並採用 docgen 可解析的介面及測試欄名 | docgen 一致性檢查 0 Error；保留 45 個未完成模組相關 Warning |
+| 2026-10-12 | 客戶分類資料表的追溯被 docgen 視為未知需求 | Markdown 以 `REQ_F4118.7.1–4` 縮寫多個 ID | 改為逐一列出四個 ID，並採用 docgen 可解析的介面及測試欄名 | docgen 一致性檢查 0 Error；保留 45 個未完成模組相關 Warning |
 | 2026-10-12 | 客戶頁只有服務層測試，表單驗證、分類權限、重複送出與錯誤顯示未受保護 | 上一輪中斷前只完成 API 服務 spec | 新增 `customer-list.spec.ts`（3 個案例）：無效代碼／空白名稱不送出、無 `MD.CUSTOMER_CATEGORY.VIEW` 不查分類、連按儲存只送一次、409 保留對話框並顯示錯誤、搜尋回第 1 頁 | 前端 437/437；客戶頁邏輯修改有回歸保護 |
 | 2026-10-12 | 分類參照完整性只靠服務檢查時，競態或直接寫入可指向別公司分類 | 單欄 FK 無法表達「同公司」 | 分類加備用鍵 `(company_id, id)`，客戶以 `(company_id, category_id)` 複合 FK 參照 | 整合測試證實跨公司寫入在資料庫層即被拒絕 |
 | 2026-10-12 | 供應商分類若照抄客戶分類，服務、EF 設定與前端頁面會重複約 400 行，之後每改一條分類規則要改兩處 | 兩種分類欄位、規則、API 形狀完全相同，只差資料表、錯誤碼前綴與刪除前引用檢查 | 後端抽出 `MasterCategory` 基底、`MasterCategoryModel.Configure<T>` 與 `MasterCategoryService<T>`（引用檢查用可覆寫的 `EnsureNotInUseAsync`）；前端抽出 `MasterCategoryService` 與共用 `CategoryList`，路由以 `CATEGORY_PAGE` 提供 API／權限／i18n 前綴。客戶分類 schema 無變更（migration 只新增 `md_supplier_category`） | 客戶分類 5 個整合測試與 E2E 不改即通過；新增供應商分類只需約 20 行設定 |
@@ -40,7 +40,7 @@
 | 2026-10-12 | 物料表單若只抓參照 API 第一頁，超過 200 筆的單位或品牌無法選取，既有物料的名稱也會空白 | 主檔列表 API 有每頁最多 200 筆限制 | 以 `allPages` 依總筆數載齊參照，並在公司切換時取消舊請求；補跨頁測試 | 參照選單覆蓋全部公司資料，仍只在有對應 VIEW 權限時請求 |
 | 2026-10-12 | 重構換算時把 `FindRatio` 移出 try，分子分母累乘溢位會變成 500 而非 400 `quantity` | 原本累乘與相除都在同一個 try 內 | `Apply` 改收比率委派，在 try 內計算比率與相除，公司級與物料換算共用 | 公司級換算行為不變，`UomTests` 5/5 通過 |
 | 2026-10-12 | 物料換算若可在基本單位改變後保留，係數會指向錯的單位；並行時檢查與修改可能交錯 | 係數的意義依附在基本單位上 | 有專屬換算時改基本單位回 409 `MD.ITEM.BASE_UOM_LOCKED`，新增換算與改基本單位共用公司級 applock；基本單位不變的修改不取鎖 | `MD-ITEM-CONV-002` 驗證鎖定與刪除後可改 |
-| 2026-10-12 | 物料需求 ID 誤用 `REQ_F4118.12.x`（該編號屬 Income & Expense Category），日後建立收支分類時會撞號 | WU-MD-012a 未對照 4.1.1.8.3 Product Management | 改為 `REQ_F4118.3.1–3`，物料換算追加 `REQ_F4118.3.5`，同步 requirements／data-structure／api／ui-spec／test-plan／reference-notes | docgen 追溯檢查 0 Error |
+| 2026-10-12 | 物料需求 ID 誤用 `REQ_F4118.11.x`（該編號屬 Income & Expense Category），日後建立收支分類時會撞號 | WU-MD-012a 未對照 4.1.1.8.3 Product Management | 改為 `REQ_F4118.3.1–3`，物料換算追加 `REQ_F4118.3.5`，同步 requirements／data-structure／api／ui-spec／test-plan／reference-notes | docgen 追溯檢查 0 Error |
 | 2026-10-12 | 代碼／名稱驗證在 `MasterCategoryService`、`BusinessPartnerService`、`ItemService` 各有一份相同實作，倉庫與儲位會再多兩份 | 每個主檔服務各自複製驗證 | 抽出 `MasterDataInput`（`Code`／`Name`／`OptionalText`），MD 五個服務共用；分類基底加 `FilterByKeyword` 讓倉庫可多搜地址 | 規則只有一處；錯誤欄位與訊息不變，後端全量通過 |
 | 2026-10-12 | 新增儲位與刪除倉庫若各自檢查，並行時儲位可能掛到剛刪除的倉庫 | 「倉庫存在且啟用」與「倉庫沒有儲位」是兩個交易內的讀取 | 兩者都在公司級 applock `md_warehouse` 內檢查（ADR-036），複合外鍵再保證同公司 | `MD-WH-003` 驗證刪除規則 |
 | 2026-10-12 | 設定新本位幣時要先取消舊本位幣（篩選唯一索引），若之後名稱或代碼重複才失敗，交易雖回滾但 DbContext 仍記著舊本位幣已取消 | 取消舊本位幣需先 `SaveChanges`，之後的檢查失敗只回滾資料庫 | 幣別新增在取消前先驗證名稱、符號、小數位與重複代碼；修改先檢查版本、`BASE_REQUIRED`、`BASE_INACTIVE` 再取消 | `MD-CUR-002` 驗證本位幣切換與鎖定 |
@@ -108,7 +108,7 @@ WU-MD-027b5 保存 500 的 Vitest 首輪失敗屬測試定位錯誤：`nz-modal`
 
 WU-MD-029c1 依 `web-design-guidelines` 與 `ui-conventions.md` 審查 `PartnerList`：查詢欄有可讀標籤和 Enter 操作，已提交篩選與分頁反映在 URL，刪除保留確認，既有權限及錯誤處理不變。依 `myerp-ux-review` 逐張檢視介面 8.1／8.6 的正常、空列表、搜尋無結果、500 錯誤及三語亮暗截圖（`tests/qa/MD/screenshots/8.1-*`、`8.6-*`）；資料及提示相符，無新增 P1／P2 問題。URL 頁碼補測負數與超出安全整數邊界。
 
-WU-MD-029c2 依 `web-design-guidelines` 與 `ui-conventions.md` 審查 `ItemPage`、`UomPage`：搜尋欄有可讀 `aria-label`、Enter 操作及關閉自動填寫；URL 只保存已提交條件，權限、刪除確認、空狀態與錯誤提示沿用。依 `myerp-ux-review` 逐張檢視介面 8.11／8.45 的正常、空列表、搜尋無結果、500 錯誤及三語亮暗共 20 張截圖（`tests/qa/MD/screenshots/8.11-*`、`8.45-*`）；沒有本次變更新增的 P1／P2 問題。非法頁碼補測負數與超出安全整數邊界；全量模擬 E2E 422 通過、5 略過。
+WU-MD-029c2 依 `web-design-guidelines` 與 `ui-conventions.md` 審查 `ItemPage`、`UomPage`：搜尋欄有可讀 `aria-label`、Enter 操作及關閉自動填寫；URL 只保存已提交條件，權限、刪除確認、空狀態與錯誤提示沿用。依 `myerp-ux-review` 逐張檢視介面 8.11／8.41 的正常、空列表、搜尋無結果、500 錯誤及三語亮暗共 20 張截圖（`tests/qa/MD/screenshots/8.11-*`、`8.45-*`）；沒有本次變更新增的 P1／P2 問題。非法頁碼補測負數與超出安全整數邊界；全量模擬 E2E 422 通過、5 略過。
 
 全量模擬 E2E 首輪 417 通過、5 略過、物料分類既有案例 1 失敗：刪除 METAL 後 10 秒內列表仍有該列。該案例與本切片共用 `PartnerList` 無關；依 `diagnosing-bugs` 以同一 Playwright 案例作重現入口，單獨重跑及第二次全量執行中的該案例均通過，未能確定根因，故沒有修改物料分類代碼或削弱斷言。第二次全量最終結果以本輪進度記錄為準。
 

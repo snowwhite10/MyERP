@@ -1,7 +1,7 @@
 import { Page } from '@playwright/test';
 import { chooseLanguage, E2E_AUTHORIZATION, expect, openHome, test } from '../support/fixtures';
 
-// 介面 8.66（REQ_F4118.27.6）：稽核查詢頁。API 以 page.route 模擬（ADR-013）。
+// 介面 8.61（REQ_F4118.25.6）：稽核查詢頁。API 以 page.route 模擬（ADR-013）。
 
 interface AuditLog {
   id: number;

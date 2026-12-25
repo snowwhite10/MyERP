@@ -35,9 +35,9 @@ test('INV-DIS-010/014 shows saved detail and exports formula-safe CSV', async ({
   });
   await page.goto('/inv/disassemblies');
   await expect(page.getByTestId('inv-disassembly-row-7')).toContainText('KIT · Kit');
-  await capture(page, '5.12-normal-light-zh-Hant');
+  await capture(page, '5.11-normal-light-zh-Hant');
   await chooseTheme(page, 'dark');
-  await capture(page, '5.12-normal-dark-zh-Hant');
+  await capture(page, '5.11-normal-dark-zh-Hant');
   await chooseTheme(page, 'light');
   await page.getByTestId('inv-disassembly-search').fill('DIS-0007');
   await page.getByTestId('inv-disassembly-filter').click();
@@ -54,7 +54,7 @@ test('INV-DIS-010/014 shows saved detail and exports formula-safe CSV', async ({
   await page.getByTestId('inv-disassembly-row-7').getByRole('button', { name: 'DIS-0007' }).click();
   await expect(page.getByTestId('inv-disassembly-detail')).toContainText('PART · Part');
   await expect(page.getByTestId('inv-disassembly-detail')).toContainText('1.25');
-  await capture(page, '5.12-detail-light-zh-Hant');
+  await capture(page, '5.11-detail-light-zh-Hant');
 });
 
 test('INV-DIS-011/013 saves weighted outputs, then submits the persisted version', async ({ page }) => {
@@ -89,9 +89,9 @@ test('INV-DIS-011/013 saves weighted outputs, then submits the persisted version
   await pickInventoryOption(page, component, '倉庫', 2);
   await component.getByRole('textbox', { name: '數量' }).fill('4');
   await component.getByRole('textbox', { name: '分攤權重' }).fill('1.25');
-  await capture(page, '5.13-normal-light-zh-Hant');
+  await capture(page, '5.12-normal-light-zh-Hant');
   await chooseTheme(page, 'dark');
-  await capture(page, '5.13-normal-dark-zh-Hant');
+  await capture(page, '5.12-normal-dark-zh-Hant');
   await chooseTheme(page, 'light');
   await page.getByTestId('inv-disassembly-save').click();
   await expect.poll(() => saved).toMatchObject({ businessDate: '2026-10-18',
@@ -101,9 +101,9 @@ test('INV-DIS-011/013 saves weighted outputs, then submits the persisted version
   await page.getByTestId('inv-disassembly-row-7').getByRole('button', { name: '送審' }).click();
   await expect.poll(() => submitted).toEqual({ version: 1 });
   await expect(page.getByTestId('inv-disassembly-row-7')).toContainText('已過帳');
-  await capture(page, '5.12-posted-light-zh-Hant');
+  await capture(page, '5.11-posted-light-zh-Hant');
   await chooseTheme(page, 'dark');
-  await capture(page, '5.12-posted-dark-zh-Hant');
+  await capture(page, '5.11-posted-dark-zh-Hant');
 });
 
 test('INV-DIS-012/015 exposes server reason and approval history in three languages', async ({ page, pageErrors }) => {
@@ -123,20 +123,20 @@ test('INV-DIS-012/015 exposes server reason and approval history in three langua
   await page.goto('/inv/disassemblies');
   await page.getByTestId('inv-disassembly-row-7').getByRole('button', { name: '送審' }).click();
   await expect(page.getByTestId('inv-disassembly-error')).toContainText('成品成本尚未可靠定價');
-  await capture(page, '5.12-error-light-zh-Hant');
+  await capture(page, '5.11-error-light-zh-Hant');
   await chooseTheme(page, 'dark');
-  await capture(page, '5.12-error-dark-zh-Hant');
+  await capture(page, '5.11-error-dark-zh-Hant');
   await expect(page.getByTestId('inv-disassembly-row-7')).toContainText('草稿');
   await page.getByTestId('inv-disassembly-row-7').getByRole('button', { name: 'DIS-0007' }).click();
   await expect(page.getByTestId('inv-disassembly-approval-history')).toContainText('序號不符');
   await expect(page.getByTestId('inv-disassembly-detail')).toContainText('PART · Part');
-  await capture(page, '5.12-detail-dark-zh-Hant');
+  await capture(page, '5.11-detail-dark-zh-Hant');
   await chooseLanguage(page, 'en');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Product disassembly');
-  await capture(page, '5.12-detail-dark-en');
+  await capture(page, '5.11-detail-dark-en');
   await chooseLanguage(page, 'zh-Hans');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('拆卸入库');
-  await capture(page, '5.12-detail-dark-zh-Hans');
+  await capture(page, '5.11-detail-dark-zh-Hans');
 });
 
 test('INV-DIS-012 keeps failed submission reason visible after refreshing persisted draft', async ({ page, pageErrors }) => {
@@ -170,9 +170,9 @@ test('INV-DIS-012 labels rejected component weight and preserves the draft', asy
   await page.getByTestId('inv-disassembly-row-7').getByRole('button', { name: '送審' }).click();
   await expect(page.getByTestId('inv-disassembly-error')).toContainText('產出組件第 1 行 · 分攤權重：分攤權重須為正數');
   await expect(page.getByTestId('inv-disassembly-row-7')).toContainText('草稿');
-  await capture(page, '5.12-validation-light-zh-Hant');
+  await capture(page, '5.11-validation-light-zh-Hant');
   await chooseTheme(page, 'dark');
-  await capture(page, '5.12-validation-dark-zh-Hant');
+  await capture(page, '5.11-validation-dark-zh-Hant');
 });
 
 test('INV-DIS-012 shows 500 trace ID and keeps the persisted draft', async ({ page, pageErrors }) => {
@@ -187,9 +187,9 @@ test('INV-DIS-012 shows 500 trace ID and keeps the persisted draft', async ({ pa
   await page.getByTestId('inv-disassembly-row-7').getByRole('button', { name: '送審' }).click();
   await expect(page.getByTestId('inv-disassembly-error')).toContainText('00-qa-disassembly-01');
   await expect(page.getByTestId('inv-disassembly-row-7')).toContainText('草稿');
-  await capture(page, '5.12-server-error-light-zh-Hant');
+  await capture(page, '5.11-server-error-light-zh-Hant');
   await chooseTheme(page, 'dark');
-  await capture(page, '5.12-server-error-dark-zh-Hant');
+  await capture(page, '5.11-server-error-dark-zh-Hant');
 });
 
 test('INV-DIS-012 reports disconnected submit and keeps the draft', async ({ page, pageErrors }) => {
@@ -202,9 +202,9 @@ test('INV-DIS-012 reports disconnected submit and keeps the draft', async ({ pag
   await page.getByTestId('inv-disassembly-row-7').getByRole('button', { name: '送審' }).click();
   await expect(page.getByTestId('inv-disassembly-error')).toContainText('網路');
   await expect(page.getByTestId('inv-disassembly-row-7')).toContainText('草稿');
-  await capture(page, '5.12-network-error-light-zh-Hant');
+  await capture(page, '5.11-network-error-light-zh-Hant');
   await chooseTheme(page, 'dark');
-  await capture(page, '5.12-network-error-dark-zh-Hant');
+  await capture(page, '5.11-network-error-dark-zh-Hant');
 });
 
 test('INV-DIS-010 distinguishes empty list from no results', async ({ page }) => {
@@ -215,15 +215,15 @@ test('INV-DIS-010 distinguishes empty list from no results', async ({ page }) =>
   const readableColor = await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--erp-color-text-secondary').trim());
   expect(emptyColor).toBe('rgb(89, 89, 89)');
   expect(readableColor).toBe('#595959');
-  await capture(page, '5.12-empty-light-zh-Hant');
+  await capture(page, '5.11-empty-light-zh-Hant');
   await chooseTheme(page, 'dark');
-  await capture(page, '5.12-empty-dark-zh-Hant');
+  await capture(page, '5.11-empty-dark-zh-Hant');
   await page.getByTestId('inv-disassembly-search').fill('missing');
   await page.getByTestId('inv-disassembly-filter').click();
   await expect(page.getByTestId('inv-disassembly-table')).toContainText('沒有符合篩選的拆卸單');
-  await capture(page, '5.12-no-results-dark-zh-Hant');
+  await capture(page, '5.11-no-results-dark-zh-Hant');
   await chooseTheme(page, 'light');
-  await capture(page, '5.12-no-results-light-zh-Hant');
+  await capture(page, '5.11-no-results-light-zh-Hant');
 });
 
 test('INV-DIS-011 edits persisted references and allocation', async ({ page }) => {
@@ -240,9 +240,9 @@ test('INV-DIS-011 edits persisted references and allocation', async ({ page }) =
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('編輯拆卸單');
   await expect(page.getByTestId('inv-disassembly-component-0').getByRole('textbox', { name: '分攤權重' })).toHaveValue('1.25');
   await expect(page.getByTestId('inv-disassembly-component-0').getByRole('button', { name: '物料' })).toContainText('已停用');
-  await capture(page, '5.14-normal-light-zh-Hant');
+  await capture(page, '5.13-normal-light-zh-Hant');
   await chooseTheme(page, 'dark');
-  await capture(page, '5.14-normal-dark-zh-Hant');
+  await capture(page, '5.13-normal-dark-zh-Hant');
 });
 
 test('INV-DIS-011 cancelling selection keeps source and changing warehouse clears location', async ({ page }) => {
@@ -291,9 +291,9 @@ test('INV-DIS-011 shows create validation without creating data', async ({ page 
   await page.goto('/inv/disassemblies/new');
   await page.getByTestId('inv-disassembly-save').click();
   await expect(page.getByTestId('inv-disassembly-error')).toContainText('請填日期、成品');
-  await capture(page, '5.13-validation-light-zh-Hant');
+  await capture(page, '5.12-validation-light-zh-Hant');
   await chooseTheme(page, 'dark');
-  await capture(page, '5.13-validation-dark-zh-Hant');
+  await capture(page, '5.12-validation-dark-zh-Hant');
   expect(creates).toBe(0);
 });
 
@@ -321,9 +321,9 @@ test('INV-DIS-017 shows required fields and focuses the first error without writ
   await expect(component.getByTestId('inv-disassembly-weight-error')).toContainText('分攤權重須為正數');
   await expect(page.getByTestId('inv-disassembly-finished-item')).toBeFocused();
   expect(writes).toBe(0);
-  await capture(page, '5.13-validation-light-zh-Hant');
+  await capture(page, '5.12-validation-light-zh-Hant');
   await chooseTheme(page, 'dark');
-  await capture(page, '5.13-validation-dark-zh-Hant');
+  await capture(page, '5.12-validation-dark-zh-Hant');
 });
 
 test('INV-DIS-017 keeps the saved draft when edited weight is invalid', async ({ page }) => {
@@ -346,9 +346,9 @@ test('INV-DIS-017 keeps the saved draft when edited weight is invalid', async ({
   await expect(component.getByTestId('inv-disassembly-weight-error')).toContainText('分攤權重須為正數');
   await expect(weight).toBeFocused();
   expect(writes).toBe(0);
-  await capture(page, '5.14-validation-light-zh-Hant');
+  await capture(page, '5.13-validation-light-zh-Hant');
   await chooseTheme(page, 'dark');
-  await capture(page, '5.14-validation-dark-zh-Hant');
+  await capture(page, '5.13-validation-dark-zh-Hant');
 });
 
 test('INV-DIS-012 keeps edit values after a 409 conflict', async ({ page, pageErrors }) => {
@@ -368,9 +368,9 @@ test('INV-DIS-012 keeps edit values after a 409 conflict', async ({ page, pageEr
   await page.getByTestId('inv-disassembly-save').click();
   await expect(page.getByTestId('inv-disassembly-error')).toBeVisible();
   await expect(page.getByTestId('inv-disassembly-remark')).toHaveValue('keep this correction');
-  await capture(page, '5.14-conflict-light-zh-Hant');
+  await capture(page, '5.13-conflict-light-zh-Hant');
   await chooseTheme(page, 'dark');
-  await capture(page, '5.14-conflict-dark-zh-Hant');
+  await capture(page, '5.13-conflict-dark-zh-Hant');
 });
 
 test('INV-DIS-010/014 downloads every filtered page with safe formula prefixes', async ({ page }) => {
@@ -461,8 +461,8 @@ test.describe('INV-DIS-015 view only', () => {
     await expect(page.getByTestId('inv-disassembly-row-7').getByRole('button', { name: '送審' })).toHaveCount(0);
     await page.goto('/inv/disassemblies/new');
     await expect(page.getByTestId('error-page-403')).toBeVisible();
-    await capture(page, '5.13-permission-light-zh-Hant');
+    await capture(page, '5.12-permission-light-zh-Hant');
     await chooseTheme(page, 'dark');
-    await capture(page, '5.13-permission-dark-zh-Hant');
+    await capture(page, '5.12-permission-dark-zh-Hant');
   });
 });

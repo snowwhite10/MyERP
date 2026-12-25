@@ -4,7 +4,7 @@ using MyERP.Shared.Infrastructure.Persistence;
 
 namespace MyERP.Modules.Finance.Infrastructure;
 
-/// <summary>SD 發票科目映射（WU-FI-002a4a；REQ_DS43.191；ADR-109）。</summary>
+/// <summary>SD 發票科目映射（WU-FI-002a4a；REQ_DS43.107；ADR-109）。</summary>
 public sealed class SalesInvoiceAccountMapDbModel : IModuleDbModel
 {
     public void Configure(ModelBuilder modelBuilder)

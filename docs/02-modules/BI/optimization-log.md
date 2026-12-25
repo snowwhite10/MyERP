@@ -176,7 +176,7 @@ The SD HTTP read remains single-request Snapshot until WU-BI-002a5d2. No UI or e
 
 本工作單元沒有前端頁；三語亮暗頁與匯出在 WU-BI-002c。舊的 SQL 分組私有方法尚未移除，後續可在測試保護下清理；目前路由只走新的完整來源路徑。
 
-2026-12-01T05:27:21+08:00 文件檢查：隔離 DocGen 首跑 1 Error，因 `REQ_DS43.226` 的功能追溯寫成 `REQ_F4117.1.1–4` 範圍，解析器當成單一未知 ID。改成四個完整 ID 後重跑 0 Error／614 Warning；未放寬檢查。
+2026-12-01T05:27:21+08:00 文件檢查：隔離 DocGen 首跑 1 Error，因 `REQ_DS43.141` 的功能追溯寫成 `REQ_F4117.1.1–4` 範圍，解析器當成單一未知 ID。改成四個完整 ID 後重跑 0 Error／614 Warning；未放寬檢查。
 
 ## 2026-12-01T04:39:14+08:00 — WU-BI-002a5b HTTP review
 
@@ -350,7 +350,7 @@ The web interface review found no new P1/P2 issue in the reviewed states. The da
 
 | Problem | Cause | Change | Effect |
 |---|---|---|---|
-| Export notice stayed in the previous language after switching (UX P2, screenshot 7.20-ready-dark-en). | The page stored an already translated string. | Store only the line count; translate in the template. | E2E asserts English text after switch. |
+| Export notice stayed in the previous language after switching (UX P2, screenshot 7.15-ready-dark-en). | The page stored an already translated string. | Store only the line count; translate in the template. | E2E asserts English text after switch. |
 | After a 409/500 the empty table still said "choose a customer and dates" (UX P2, 7.20-expired/server-error). | No-result text only distinguished loaded vs not loaded. | Failure shows "No statement is shown. See the message above." | E2E asserts the text in both states. |
 | "Load again" button stretched full width (P3). | Grid child stretch. | `justify-self: start`. | Screenshot re-checked. |
 | Server CSV export counts lines only, but file has Opening/Closing rows, so the shared `checkCsvExport` would always reject. | Different row contract (ADR-261). | Statement-specific `checkStatementExport`: manifest header must match and rows = count + 2. | U 009/012. |

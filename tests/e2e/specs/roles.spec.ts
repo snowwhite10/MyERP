@@ -1,7 +1,7 @@
 import { Page } from '@playwright/test';
 import { chooseLanguage, E2E_AUTHORIZATION, expect, openHome, test } from '../support/fixtures';
 
-// 介面 8.64（REQ_F4118.25.1–4）：角色維護頁。API 以 page.route 模擬（ADR-013）。
+// 介面 8.59（REQ_F4118.23.1–4）：角色維護頁。API 以 page.route 模擬（ADR-013）。
 
 interface Role {
   id: number;

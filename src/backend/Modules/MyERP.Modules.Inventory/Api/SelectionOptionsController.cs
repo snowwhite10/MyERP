@@ -6,7 +6,7 @@ using MyERP.Shared.Paging;
 
 namespace MyERP.Modules.Inventory.Api;
 
-/// <summary>INV 單據建立／編輯、報表與追溯查看的唯讀 MD 選項（REQ_F4115.20.1–2、REQ_F4115.27.1–3）。</summary>
+/// <summary>INV 單據建立／編輯、報表與追溯查看的唯讀 MD 選項（REQ_F4115.8.1–2、REQ_F4115.15.1–3）。</summary>
 [ApiController]
 [Route("api/v1/inv/selection-options")]
 [Produces("application/json")]
