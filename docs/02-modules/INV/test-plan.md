@@ -376,3 +376,13 @@
 | INV-FORM-REMOVE-004 | REQ_F4115.6.2, REQ_F4115.6.3 | 變異：移除兩個表單的 `remove-line` 樣式 | 001～003 全部失敗（50px > 38px），還原後通過 | 通過 |
 
 5.15／5.17／5.22 沿用 backlog 的舊介面號，現行編號為 5.14／5.16／5.20。重複與衝突、部分結果、權限、狀態、關聯、伺服器錯誤、檔案：不適用（本項只驗按鈕顯示與本機移除明細；這些情境由 INV-TRF-009、INV-OPN-007、INV-SEL-B3 驗收）。
+
+## WU-INV-REC-FORM-ATTR-T 其他入庫輸入屬性（2026-12-25T16:44:19+08:00，模擬 E2E `other-receipt-form-attributes.spec.ts`）
+
+| Test Case ID | Related REQ_F | Description | Expected Result | Status |
+|---|---|---|---|---|
+| INV-REC-ATTR-001 | REQ_F4115.2.2 | 5.2 讀出表單全部輸入欄：初始、三語 × 亮暗、顯示欄位錯誤時、加到三行、移除中間一行，再保存 | 日期 `businessDate`、備註 `remark`、明細 `quantity-<列序>`／`unitCost-<列序>`，全部 `autocomplete=off`，數量與單價 `spellcheck=false`；移除後列序重排不重複，欄值跟著原來的行；POST 只含餘下兩行 | 通過 |
+| INV-REC-ATTR-002 | REQ_F4115.2.3 | 5.4 開啟兩行草稿，按 `name` 找到欄位填寫並保存，再重新開啟 | 載入的每行屬性正確；PUT 帶原版本，值落在對應欄位及對應行，另一行不變；重新開啟與保存內容一致 | 通過 |
+| INV-REC-ATTR-003 | REQ_F4115.2.2, REQ_F4115.2.3 | 變異：移除表單的 `name`／`autocomplete`／`spellcheck` | 001、002 全部失敗，還原後通過 | 通過 |
+
+批號明細元件的輸入欄尚無 `name`，不在本項範圍，列 WU-INV-TRACKING-ATTR-P3。重複與衝突、部分結果、權限、狀態、關聯、伺服器錯誤、檔案：不適用（本項只驗輸入屬性；這些情境由 INV-REC-006、INV-REC-017、INV-SEL-004～006 驗收）。
