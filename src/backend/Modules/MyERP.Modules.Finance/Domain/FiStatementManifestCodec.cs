@@ -49,7 +49,7 @@ public static class FiStatementManifestCodec
         try
         {
             var rows = JsonSerializer.Deserialize<FiStatementMovement[]>(record.RowsJson, JsonOptions);
-            if (rows is null || rows.Any(x => x.BusinessDate > record.ThroughDate)) return Incomplete();
+            if (rows is null || rows.Any(x => x is null || x.BusinessDate > record.ThroughDate)) return Incomplete();
             var result = FiStatementRules.Calculate(record.CompanyId, record.PartnerId,
                 record.BaseCurrency, record.FromDate, record.ThroughDate, rows);
             return result.Status == FiStatementStatus.Ready && result.Lines.Count == record.LineCount
@@ -57,6 +57,12 @@ public static class FiStatementManifestCodec
         }
         catch (JsonException) { return Incomplete(); }
     }
+
+    /// <summary>True only when both scope digests are well formed and identical; a damaged saved digest never matches.</summary>
+    public static bool MatchesScope(FiStatementManifestRecord record, string? actorScopeDigest) =>
+        IsSha256Hex(record.ActorScopeDigest) && IsSha256Hex(actorScopeDigest)
+        && CryptographicOperations.FixedTimeEquals(
+            Encoding.ASCII.GetBytes(record.ActorScopeDigest), Encoding.ASCII.GetBytes(actorScopeDigest!));
 
     public static string Hash(string value) =>
         Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(value)));

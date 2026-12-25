@@ -162,4 +162,62 @@ public sealed class FiStatementManifestCodecTests
         Assert.Equal(expiresAt, record.ExpiresAt);
         Assert.Equal(expiresAt.Offset, record.ExpiresAt.Offset);
     }
+
+    private static FiStatementManifestRecord SavedRecord() => FiStatementManifestCodec.Create(
+        1, 7, "TWD", From, Through, [Row(1, From, 1m)], 11, CapturedAt, ActorDigest);
+
+    // The hash matches in every case, so only the row check can refuse the saved set.
+    [Theory]
+    [InlineData("[null]", 1)]
+    [InlineData("[null]", 0)]
+    [InlineData("[null,ROW]", 1)]
+    [InlineData("[ROW,null]", 1)]
+    [InlineData("[ROW,null]", 2)]
+    [InlineData("[{}]", 1)]
+    [InlineData("null", 0)]
+    public void FI_STMT_009_ValidHashWithNullMovementFailsAsIncomplete(string json, int lineCount)
+    {
+        var record = SavedRecord();
+        record.RowsJson = json.Replace("ROW", record.RowsJson[1..^1], StringComparison.Ordinal);
+        record.RowsSha256 = FiStatementManifestCodec.Hash(record.RowsJson);
+        record.LineCount = lineCount;
+
+        var result = FiStatementManifestCodec.Read(record);
+        Assert.Equal(FiStatementStatus.Incomplete, result.Status);
+        Assert.Null(result.Opening);
+        Assert.Null(result.Charges);
+        Assert.Null(result.Credits);
+        Assert.Null(result.Allocations);
+        Assert.Null(result.Closing);
+        Assert.Empty(result.Lines);
+    }
+
+    [Fact]
+    public void FI_STMT_009_SavedScopeMatchesOnlyTheSameDigest()
+    {
+        var record = SavedRecord();
+        Assert.True(FiStatementManifestCodec.MatchesScope(record, new string('a', 64)));
+        Assert.False(FiStatementManifestCodec.MatchesScope(record, new string('a', 63) + "b"));
+        Assert.False(FiStatementManifestCodec.MatchesScope(record, new string('a', 63)));
+    }
+
+    [Fact]
+    public void FI_STMT_009_MissingScopeDigestNeverMatches()
+    {
+        var record = SavedRecord();
+        Assert.False(FiStatementManifestCodec.MatchesScope(record, null));
+        record.ActorScopeDigest = null!;
+        Assert.False(FiStatementManifestCodec.MatchesScope(record, ActorDigest));
+        Assert.False(FiStatementManifestCodec.MatchesScope(record, null));
+    }
+
+    [Theory]
+    [MemberData(nameof(MalformedDigests))]
+    public void FI_STMT_009_MalformedSavedScopeDigestNeverMatchesEvenItself(string digest)
+    {
+        var record = SavedRecord();
+        record.ActorScopeDigest = digest;
+        Assert.False(FiStatementManifestCodec.MatchesScope(record, digest));
+        Assert.False(FiStatementManifestCodec.MatchesScope(record, ActorDigest));
+    }
 }

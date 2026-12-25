@@ -1847,3 +1847,10 @@ WU-FI-009a2 deferred verification, FI-STMT-006 capture inputs (2026-12-25):
 2. Cause: the guard read these inputs before it checked that they were present.
 3. Change: the same guard now refuses all three with the capture metadata message.
 4. Effect: four new cases failed before the change and pass after it. An empty movement set still saves a zero statement.
+
+WU-FI-009a2 deferred verification, FI-STMT-009 saved-read classification (2026-12-25):
+
+1. Problem: reading a saved statement with a null movement row, or comparing a null scope digest, raised `NullReferenceException`. Two identical malformed digests were accepted as the same scope.
+2. Cause: the row check read each row before checking it was present, and the store compared only digest length and bytes.
+3. Change: `FiStatementManifestCodec.Read` treats a null row as incomplete. The scope comparison moved to `FiStatementManifestCodec.MatchesScope`, which requires two valid lowercase SHA-256 digests.
+4. Effect: fourteen unit cases and one real SQL case failed before the change and pass after it. Normal saved reads are unchanged.

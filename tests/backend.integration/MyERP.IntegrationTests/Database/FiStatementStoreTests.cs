@@ -776,6 +776,52 @@ public sealed class FiStatementStoreTests(TestDatabase database)
             .CountAsync(x => x.CompanyId == companyId, token));
     }
 
+    /// <summary>Damaged saved captures are inserted past the store guard and must fail by name without any write.</summary>
+    [Fact]
+    public async Task FI_STMT_009_DamagedSavedManifestFailsByNameWithoutMutation()
+    {
+        var token = TestContext.Current.CancellationToken;
+        var companyId = TestCompanies.Next();
+        var from = new DateOnly(2026, 12, 2);
+        var capturedAt = new DateTimeOffset(2026, 12, 4, 3, 0, 0, TimeSpan.FromHours(8));
+        var digest = new string('a', 64);
+        var malformed = new string('g', 64);
+        FiStatementManifestRecord NewRecord() => FiStatementManifestCodec.Create(companyId, 42, "CNY", from,
+            from, [new FiStatementMovement(101, companyId, 42, "CNY", from, capturedAt.DateTime, 1,
+                FiStatementMovementKind.Charge, 100m, true, "SD", 501, 601)], 7, capturedAt, digest);
+        var valid = NewRecord();
+        var nullRow = NewRecord();
+        nullRow.RowsJson = "[null]";
+        nullRow.RowsSha256 = FiStatementManifestCodec.Hash(nullRow.RowsJson);
+        var badScope = NewRecord();
+        badScope.ActorScopeDigest = malformed;
+        var emptyScope = NewRecord();
+        emptyScope.ActorScopeDigest = "";
+
+        await using var db = NewDb(companyId);
+        db.AddRange(valid, nullRow, badScope, emptyScope);
+        await db.SaveChangesAsync(token);
+        db.ChangeTracker.Clear();
+        async Task<string> SnapshotAsync() => System.Text.Json.JsonSerializer.Serialize(
+            await db.Set<FiStatementManifestRecord>().AsNoTracking()
+                .Where(x => x.CompanyId == companyId).OrderBy(x => x.Id).ToListAsync(token));
+        var before = await SnapshotAsync();
+        var store = new FiStatementManifestStore(db);
+
+        Assert.Equal(100m, (await store.ReadAsync(valid.Id, companyId, 42, 7, digest, capturedAt, token)).Closing);
+        var incomplete = await Assert.ThrowsAsync<BusinessRuleException>(() => store.ReadAsync(
+            nullRow.Id, companyId, 42, 7, digest, capturedAt, token));
+        Assert.Equal("FI.STATEMENT.SOURCE_INCOMPLETE", incomplete.ErrorCode);
+        foreach (var (id, scope) in new[] { (badScope.Id, digest), (badScope.Id, malformed), (emptyScope.Id, digest) })
+        {
+            var conflict = await Assert.ThrowsAsync<ConflictException>(() => store.ReadAsync(
+                id, companyId, 42, 7, scope, capturedAt, token));
+            Assert.Equal("FI.STATEMENT.MANIFEST_INVALID", conflict.ErrorCode);
+        }
+        Assert.Empty(db.ChangeTracker.Entries());
+        Assert.Equal(before, await SnapshotAsync());
+    }
+
     private MyErpDbContext NewDb(long companyId) => new(
         new DbContextOptionsBuilder<MyErpDbContext>()
             .UseMyErpSqlServer(database.ConnectionString).Options,

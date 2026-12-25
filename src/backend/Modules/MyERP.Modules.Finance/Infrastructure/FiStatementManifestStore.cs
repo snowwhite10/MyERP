@@ -1,5 +1,3 @@
-using System.Security.Cryptography;
-using System.Text;
 using Microsoft.EntityFrameworkCore;
 using MyERP.Modules.Finance.Domain;
 using MyERP.Shared.Errors;
@@ -43,10 +41,7 @@ internal sealed class FiStatementManifestStore(MyErpDbContext db)
             .SingleOrDefaultAsync(x => x.Id == manifestId && x.CompanyId == companyId
                 && x.PartnerKind == partnerKind && x.PartnerId == partnerId, cancellationToken);
         if (record is null || record.CreatedBy != actorId || now >= record.ExpiresAt
-            || record.ActorScopeDigest.Length != actorScopeDigest.Length
-            || !CryptographicOperations.FixedTimeEquals(
-                Encoding.ASCII.GetBytes(record.ActorScopeDigest),
-                Encoding.ASCII.GetBytes(actorScopeDigest))) throw InvalidManifest();
+            || !FiStatementManifestCodec.MatchesScope(record, actorScopeDigest)) throw InvalidManifest();
         var result = FiStatementManifestCodec.Read(record);
         if (result.Status != FiStatementStatus.Ready) throw Incomplete();
         return (record, result);

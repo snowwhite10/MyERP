@@ -5,8 +5,8 @@
     "phase":  "P1",
     "currentModule":  "BI",
     "currentWorkUnit":  "",
-    "lastCompletedWorkUnit":  "WU-FI-009a2 (FI-STMT-006 capture inputs)",
-    "nextAction":  "第一期衝刺：按 backlog 收窄表次序。2026-12-25 人手指示（MASTER_PROMPT v1.16，§14 規則 11）：不得開始新模組、第二期功能或 WU-FI-010b3。次序 27 的 18 個 -T 補測試項已全部完成（2026-12-25）。下一項：次序 28 WU-P1-DEFERRED-VERIFY，逐項補驗 deferredVerifications，一輪一項（WU-P0-CLOCK-PRECISION、WU-FI-006a、WU-FI-006a1、WU-BI-003a1 及 WU-FI-009a2 的 FI-STMT-006 非 hex digest／到期溢位及 Create null 擷取輸入已於 2026-12-25 完成，餘 7 項，全部屬 WU-FI-009a2）。每輪先跑一次 tools/scripts/Test-SqlMemoryGate.ps1，PASS 才執行，DEFER 照第 1 節 SKIP；按該項 remaining 重建測試，通過後從清單移除，測試揭露的缺陷同項修正。下一輪續做離線項目：WU-FI-009a2 的 FI-STMT-009 已存 manifest null 資料（test-plan「FI-STMT-009 saved-read classification design」）：雜湊正確但 RowsJson 含 null movement 時 FiStatementManifestCodec.Read 應回 Incomplete（端點 422 FI.STATEMENT.SOURCE_INCOMPLETE），目前 rows.Any 會丟 NullReferenceException；已存 scope digest 為 null 或畸形時 store 應回具名業務錯誤；先紅後綠，之後逐輪做其餘 6 項（其中 FI-STMT-019 十五表摘要、FI-STMT-006 日期 HTTP、FI-STMT-008 Posted 來源需真實 SQL）。DocGen 可用 README 的隔離輸出驗證，須 0 Error。全部完成後確認 main 乾淨並已 push，建立 tools/runner/STOP 停止，等候人手。下次重產 SRS／SDS 時帶入 SD ui-spec REQ_IO_A2.2.16、REQ_IO_A2.5.19 及 BI ui-spec REQ_IO_A7.13.6、REQ_IO_A7.14.6 的新說明（2026-12-25 未重產）。注意：後端全量可用 --max-threads 4 並以 --filter-not-method 排除 BI_SD_PERF_019／022（2026-12-25 記憶體餘 8 GiB 時整合 1862 項約 10 分鐘），兩項之後在機器空閒時以 --max-threads 1 單獨跑；E2E 會重寫 tests/qa 與 docs/02-modules/SYS/screenshots 的截圖，並因 WU-E2E-SHOT-PATH-RENUMBER 在 tests/qa 寫出舊介面號的未追蹤截圖，提交前 git checkout 與 git clean 兩個目錄。",
+    "lastCompletedWorkUnit":  "WU-FI-009a2 (FI-STMT-009 saved-read classification)",
+    "nextAction":  "第一期衝刺：按 backlog 收窄表次序。2026-12-25 人手指示（MASTER_PROMPT v1.16，§14 規則 11）：不得開始新模組、第二期功能或 WU-FI-010b3。次序 27 的 18 個 -T 補測試項已全部完成（2026-12-25）。下一項：次序 28 WU-P1-DEFERRED-VERIFY，逐項補驗 deferredVerifications，一輪一項（WU-P0-CLOCK-PRECISION、WU-FI-006a、WU-FI-006a1、WU-BI-003a1 及 WU-FI-009a2 的 FI-STMT-006 非 hex digest／到期溢位、Create null 擷取輸入及 FI-STMT-009 已存 manifest null 資料已於 2026-12-25 完成，餘 6 項，全部屬 WU-FI-009a2）。每輪先跑一次 tools/scripts/Test-SqlMemoryGate.ps1，PASS 才執行，DEFER 照第 1 節 SKIP；按該項 remaining 重建測試，通過後從清單移除，測試揭露的缺陷同項修正。下一輪續做離線項目：WU-FI-009a2 的 FI-STMT-009 缺失 manifestId owner 案例（test-plan「FI-STMT-009 missing-manifest offline owner test design」）：有效公司授權、可見客戶、正數但不存在的 manifestId 應回 409 FI.STATEMENT.MANIFEST_INVALID，無保存或新擷取；需為 FiStatementManifestStore 加 internal 讀取介面及 FiCustomerStatementOwner 可注入建構子（ArchitectureTests 目前沒有 InternalsVisibleTo，只有 IntegrationTests 有），生產 DI 保持公開建構子；之後逐輪做其餘 5 項（其中 FI-STMT-019 十五表摘要、FI-STMT-006 日期 HTTP、FI-STMT-008 Posted 來源需真實 SQL）。DocGen 可用 README 的隔離輸出驗證，須 0 Error。全部完成後確認 main 乾淨並已 push，建立 tools/runner/STOP 停止，等候人手。下次重產 SRS／SDS 時帶入 SD ui-spec REQ_IO_A2.2.16、REQ_IO_A2.5.19 及 BI ui-spec REQ_IO_A7.13.6、REQ_IO_A7.14.6 的新說明（2026-12-25 未重產）。注意：後端全量可用 --max-threads 4 並以 --filter-not-method 排除 BI_SD_PERF_019／022（2026-12-25 記憶體餘 8 GiB 時整合 1862 項約 10 分鐘），兩項之後在機器空閒時以 --max-threads 1 單獨跑；E2E 會重寫 tests/qa 與 docs/02-modules/SYS/screenshots 的截圖，並因 WU-E2E-SHOT-PATH-RENUMBER 在 tests/qa 寫出舊介面號的未追蹤截圖，提交前 git checkout 與 git clean 兩個目錄。",
     "modules":  {
                     "SYS":  "DONE",
                     "MD":  "DONE",
@@ -230,16 +230,6 @@
                                       "remaining":  "FI 模組收尾或人手指定時按資源規則補驗真實 Posted 發票先後擷取、舊頁不變、角色變更 409、scope 縮窄 403、manifest 無額外寫入；不得單獨選為下一輪工作單元。",
                                       "branch":  "main",
                                       "deferredAt":  "2026-12-04T17:03:51+08:00"
-                                  },
-                                  {
-                                      "workUnit":  "WU-FI-009a2",
-                                      "reason":  "2026-12-04 FI-STMT-009 null movement 定向離線測試啟動逾一分鐘沒有任何建置或測試輸出，已中止並撤回測試稿；未宣稱 PASS 或產品修復。",
-                                      "commands":  [
-                                                       "dotnet test --project tests/backend.unit/MyERP.ArchitectureTests/MyERP.ArchitectureTests.csproj --filter-method \u0027*FI_STMT_009_ValidHashWithNullMovementFailsAsIncomplete*\u0027 --max-threads 2"
-                                                   ],
-                                      "remaining":  "在 FI 模組收尾或人手指定且建置穩定時按 test-plan 重建 null movement／null scope digest 的紅燈測試，修 codec/store 錯誤分類並驗證；此測試稿已撤回，不得單獨挑驗。",
-                                      "branch":  "main",
-                                      "deferredAt":  "2026-12-04T18:07:31+08:00"
                                   }
                               ],
     "openBranches":  [
@@ -250,5 +240,5 @@
                      "consecutiveRoundsWithoutIdea":  0
                  },
     "lastSuccessfulPush":  "2026-12-25T20:42:41+08:00",
-    "updatedAt":  "2026-12-25T20:42:41+08:00"
+    "updatedAt":  "2026-12-25T21:05:01+08:00"
 }
