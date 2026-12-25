@@ -313,6 +313,183 @@ public sealed class SalesOrderCommandHttpTests(TestDatabase database) : IAsyncLi
     }
 
     [Fact]
+    public async Task OrderDetailListsSavedCreditOverridesOfEveryRoundWithSysNamesAndWithoutFiFigures()
+    {
+        // WU-SD-006c4b-T SD-ORDER-OVRREC-001/002: rejected round, resubmit and final approval leave three records.
+        var setup = await SetupAsync("OD", limit: 100m);
+        var refs = await ReferencesAsync(setup);
+        var order = await SeedOrderAsync(setup, SalesOrderStatus.Draft, 130m);
+        var approverName = await UserAsync(setup.CompanyId, DataScope.Company,
+            "SYS.APPROVAL.PROCESS", "SYS.APPROVAL.VIEW", "SAL.CREDIT.OVERRIDE");
+        await FlowAsync(setup.CompanyId, approverName);
+        var clerkName = await UserAsync(setup.CompanyId, DataScope.Company, "SAL.ORDER.SUBMIT", "SAL.ORDER.EDIT",
+            "SAL.ORDER.VIEW", "SAL.ORDER.CREATE", "SAL.PRICING.OVERRIDE", "SAL.CREDIT.OVERRIDE");
+        var viewerName = await UserAsync(setup.CompanyId, DataScope.Company, "SAL.ORDER.VIEW");
+        var approverId = await UserIdAsync(setup.CompanyId, approverName);
+        var clerkId = await UserIdAsync(setup.CompanyId, clerkName);
+        await using (var db = Context(setup.CompanyId))
+            await db.Database.ExecuteSqlRawAsync("UPDATE dbo.sal_order SET created_by = {1} WHERE id = {0}",
+                [order, clerkId], Ct);
+        using var client = factory.CreateClient();
+        var approver = await LoginAsync(client, approverName);
+        var clerk = await LoginAsync(client, clerkName);
+        var viewer = await LoginAsync(client, viewerName);
+
+        Assert.Equal(0, (await OrderAsync(client, viewer, setup, order)).GetProperty("creditOverrides").GetArrayLength());
+
+        var firstRound = await SubmitAsync(1, "First round");
+        var pending = await OrderAsync(client, viewer, setup, order);
+        var waiting = Assert.Single(pending.GetProperty("approvalHistory").EnumerateArray());
+        Assert.Equal((clerkId, clerkName), (waiting.GetProperty("submittedBy").GetInt64(),
+            waiting.GetProperty("submittedByName").GetString()));
+        var waitingStep = Assert.Single(waiting.GetProperty("steps").EnumerateArray());
+        Assert.Equal((JsonValueKind.Null, JsonValueKind.Null),
+            (waitingStep.GetProperty("actedBy").ValueKind, waitingStep.GetProperty("actedByName").ValueKind));
+
+        await DecideAsync(firstRound, "reject", new { comment = "Price too low",
+            version = await InstanceVersionAsync(client, approver, setup, firstRound) });
+        var version = (await OrderAsync(client, clerk, setup, order)).GetProperty("version").GetInt32();
+        using (var edited = await SendJsonAsync(client, clerk, setup.CompanyId, HttpMethod.Put, $"{Route}/{order}",
+                   new { version, draft = new { customerId = setup.CustomerId, businessDate = "2026-10-01",
+                       currencyCode = "TWD", remark = "Revised", lines = new[] { new { lineNo = 1, itemId = refs.ItemId,
+                           quantity = 2m, unitPrice = 100m, discountRate = 0m, taxRateId = refs.TaxRateId,
+                           overrideReason = "revised" } } } }))
+        {
+            Assert.Equal(HttpStatusCode.OK, edited.StatusCode);
+            version = (await edited.Content.ReadFromJsonAsync<JsonElement>(Ct)).GetProperty("version").GetInt32();
+        }
+        var secondRound = await SubmitAsync(version, "Second round");
+        await DecideAsync(secondRound, "approve", new { comment = "Ship", overrideReason = " CFO agreed ",
+            version = await InstanceVersionAsync(client, approver, setup, secondRound) });
+
+        // A disabled and soft-deleted account still names the decision it made.
+        await using (var db = Context(setup.CompanyId))
+            Assert.Equal(2, await db.Database.ExecuteSqlRawAsync(
+                "UPDATE dbo.sys_user SET is_active = 0, is_deleted = 1 WHERE id IN ({0}, {1})", [approverId, clerkId], Ct));
+
+        var detail = await OrderAsync(client, viewer, setup, order);
+        Assert.Equal("Approved", detail.GetProperty("status").GetString());
+        var shown = detail.GetProperty("creditOverrides").EnumerateArray().ToArray();
+        Assert.Equal(
+            [("FinalApproval", secondRound, 110m, "CFO agreed", approverId, approverName),
+                ("Submit", secondRound, 110m, "Second round", clerkId, clerkName),
+                ("Submit", firstRound, 30m, "First round", clerkId, clerkName)],
+            shown.Select(x => (x.GetProperty("stage").GetString()!, x.GetProperty("approvalInstanceId").GetInt64(),
+                x.GetProperty("excess").GetDecimal(), x.GetProperty("reason").GetString()!,
+                x.GetProperty("overrideBy").GetInt64(), x.GetProperty("overrideByName").GetString()!)));
+        Assert.All(shown, x => Assert.Equal(
+            ["approvalInstanceId", "baseCurrency", "excess", "id", "orderVersion", "overrideAt", "overrideBy",
+                "overrideByName", "reason", "stage"],
+            x.EnumerateObject().Select(p => p.Name).Order(StringComparer.Ordinal)));
+
+        await using (var db = Context(setup.CompanyId))
+        {
+            var rows = await db.Set<SalesCreditOverride>().AsNoTracking().Where(x => x.OrderId == order)
+                .OrderByDescending(x => x.Id).ToListAsync(Ct);
+            Assert.Equal(rows.Select(x => (x.Id, x.OrderVersion, x.BaseCurrencyCode, x.CreatedAt)),
+                shown.Select(x => (x.GetProperty("id").GetInt64(), x.GetProperty("orderVersion").GetInt32(),
+                    x.GetProperty("baseCurrency").GetString()!, x.GetProperty("overrideAt").GetDateTime())));
+        }
+
+        var history = detail.GetProperty("approvalHistory").EnumerateArray().ToArray();
+        Assert.Equal([(secondRound, "Approved", clerkId, clerkName, "Approved", approverId, approverName),
+                (firstRound, "Rejected", clerkId, clerkName, "Rejected", approverId, approverName)],
+            history.Select(x =>
+            {
+                var step = Assert.Single(x.GetProperty("steps").EnumerateArray());
+                return (x.GetProperty("instanceId").GetInt64(), x.GetProperty("status").GetString()!,
+                    x.GetProperty("submittedBy").GetInt64(), x.GetProperty("submittedByName").GetString()!,
+                    step.GetProperty("status").GetString()!, step.GetProperty("actedBy").GetInt64(),
+                    step.GetProperty("actedByName").GetString()!);
+            }));
+
+        async Task<long> SubmitAsync(int orderVersion, string reason)
+        {
+            using var response = await SendJsonAsync(client, clerk, setup.CompanyId, HttpMethod.Post,
+                $"{Route}/{order}/submit", new { version = orderVersion, creditOverrideReason = reason });
+            Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+            // The creator's own re-read carries the same record as the submit reply.
+            using var created = await SendJsonAsync(client, clerk, setup.CompanyId, HttpMethod.Get,
+                $"{Route}/{order}/created", null);
+            Assert.Equal(HttpStatusCode.OK, created.StatusCode);
+            var latest = (await created.Content.ReadFromJsonAsync<JsonElement>(Ct)).GetProperty("creditOverrides")[0];
+            var body = await response.Content.ReadFromJsonAsync<JsonElement>(Ct);
+            Assert.Equal((body.GetProperty("creditOverride").GetProperty("id").GetInt64(), reason, orderVersion),
+                (latest.GetProperty("id").GetInt64(), latest.GetProperty("reason").GetString(),
+                    latest.GetProperty("orderVersion").GetInt32()));
+            return body.GetProperty("order").GetProperty("approvalInstanceId").GetInt64();
+        }
+
+        async Task DecideAsync(long round, string action, object body)
+        {
+            using var response = await SendJsonAsync(client, approver, setup.CompanyId, HttpMethod.Post,
+                $"/api/v1/sys/approvals/{round}/{action}", body);
+            Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        }
+    }
+
+    [Fact]
+    public async Task CreditOverrideRecordsStayInsideTheOrderCompanyAndActionScope()
+    {
+        // WU-SD-006c4b-T SD-ORDER-OVRREC-003/004: other order, company and scope; actor outside the SYS history.
+        var setup = await SetupAsync("OS", limit: 100m);
+        var other = await SetupAsync("OX", limit: 100m);
+        var order = await SeedOrderAsync(setup, SalesOrderStatus.Draft, 130m);
+        var sibling = await SeedOrderAsync(setup, SalesOrderStatus.Draft, 50m);
+        var foreign = await SeedOrderAsync(other, SalesOrderStatus.Draft, 130m);
+        var longReason = new string('理', 200);
+        await using (var db = Context(setup.CompanyId))
+        {
+            db.Add(Evidence(setup.CompanyId, order, SalesCreditDecisionStage.Submit, 0.0001m, "Earlier"));
+            await db.SaveChangesAsync(Ct);
+            db.Add(Evidence(setup.CompanyId, order, SalesCreditDecisionStage.FinalApproval, 1234567.8901m, longReason));
+            await db.SaveChangesAsync(Ct);
+        }
+        await using (var db = Context(other.CompanyId))
+        {
+            db.Add(Evidence(other.CompanyId, foreign, SalesCreditDecisionStage.Submit, 30m, "Foreign reason"));
+            await db.SaveChangesAsync(Ct);
+        }
+        using var client = factory.CreateClient();
+        var viewer = await LoginAsync(client, await UserAsync(setup.CompanyId, DataScope.Company, "SAL.ORDER.VIEW"));
+        var self = await LoginAsync(client, await UserAsync(setup.CompanyId, DataScope.Self, "SAL.ORDER.VIEW"));
+        var submitOnly = await LoginAsync(client, await UserAsync(setup.CompanyId, DataScope.Company, "SAL.ORDER.SUBMIT"));
+
+        // Same server time: the later row is first. The actor is not in the order's SYS history, so only the ID is known.
+        var shown = (await OrderAsync(client, viewer, setup, order)).GetProperty("creditOverrides").EnumerateArray().ToArray();
+        Assert.Equal([("FinalApproval", 1234567.8901m, longReason, 7L, JsonValueKind.Null),
+                ("Submit", 0.0001m, "Earlier", 7L, JsonValueKind.Null)],
+            shown.Select(x => (x.GetProperty("stage").GetString()!, x.GetProperty("excess").GetDecimal(),
+                x.GetProperty("reason").GetString()!, x.GetProperty("overrideBy").GetInt64(),
+                x.GetProperty("overrideByName").ValueKind)));
+        Assert.Equal(0, (await OrderAsync(client, viewer, setup, sibling)).GetProperty("creditOverrides").GetArrayLength());
+
+        foreach (var (token, id, status) in new[] { (viewer, foreign, HttpStatusCode.NotFound),
+                     (self, order, HttpStatusCode.NotFound), (submitOnly, order, HttpStatusCode.Forbidden) })
+        {
+            using var refused = await SendJsonAsync(client, token, setup.CompanyId, HttpMethod.Get, $"{Route}/{id}", null);
+            Assert.Equal(status, refused.StatusCode);
+            Assert.DoesNotContain("creditOverrides", await refused.Content.ReadAsStringAsync(Ct), StringComparison.Ordinal);
+        }
+    }
+
+    /// <summary>A saved override row whose round and actor (user 7) are unknown to SYS.</summary>
+    private static SalesCreditOverride Evidence(long companyId, long orderId, SalesCreditDecisionStage stage,
+        decimal excess, string reason) => new()
+    {
+        CompanyId = companyId, OrderId = orderId, OrderVersion = 1, ApprovalInstanceId = 9_000_000_000 + orderId,
+        Stage = stage, EvaluationDate = Day, CreditLimitVersion = 3, BaseCurrencyCode = "TWD", CreditLimit = 100m,
+        Candidate = 100m + excess, Excess = excess, Reason = reason
+    };
+
+    private async Task<long> UserIdAsync(long companyId, string username)
+    {
+        await using var db = Context(companyId);
+        return await db.Set<MyERP.Modules.System.Domain.SystemUser>().Where(x => x.Username == username)
+            .Select(x => x.Id).SingleAsync(Ct);
+    }
+
+    [Fact]
     public async Task ConcurrentSubmitsOfOneDraftLeaveOneWinnerAndOneSysRound()
     {
         // SD-ORDER-HTTP-005: both requests queue behind a held order lock; only one may start a SYS round.

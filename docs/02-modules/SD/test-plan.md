@@ -2099,3 +2099,20 @@ Mutation check: with the WU-SD-004c3a product lines undone, 001, 004, 005 (7 uni
 | — | Not applicable | Duplicates, partial results, relations and files: one text input has none. Missing override permission: SD-ORDER-SUBMIT-UI-004. 409, 422, 500: SD-ORDER-SUBMIT-UI-005, 007 to 012, 016. 200 / 201 characters: SD-CREDIT-OVR-002. | — | — | — |
 
 Mutation check: with the clearing handler removed, 001 to 003 (5 unit cases) and E2E-001 fail; when blank text also clears the required error, 001 fails. Restored, all pass.
+
+### WU-SD-006c4b-T Saved credit overrides on the order detail (2026-12-25T16:15:47+08:00)
+
+| ID | Category | Scenario / expected | Level | Trace | Result |
+|---|---|---|---|---|---|
+| SD-ORDER-OVRREC-001 | Normal / state | Submit with override, reject, edit, resubmit with override, final approval with override: the detail lists three records, newest first, with stage, round, order version, excess, currency, trimmed reason, actor and time equal to SQL. Exactly ten fields per record, so no credit limit, open AR or commitments. No override yet: empty list. `GET /{id}/created` shows the record of each submit. | I | REQ_IO_A2.4.16 | PASS |
+| SD-ORDER-OVRREC-002 | Relations | Approval history gives `submittedByName` and `actedByName` for both rounds; a waiting step has neither actor nor name. Accounts disabled and soft-deleted afterwards are still named. | I | REQ_IO_A2.4.7, REQ_IO_A2.4.16 | PASS |
+| SD-ORDER-OVRREC-003 | Permission | Another order of the company shows an empty list; another company's order and an order outside Self scope return 404, missing VIEW returns 403, none with override data. | I | REQ_IO_A2.4.16 | PASS |
+| SD-ORDER-OVRREC-004 | Boundary | Excess 0.0001 and 1,234,567.8901, a 200-character reason, equal times (later row first), and an actor outside the approval history: ID kept, name null. | I | REQ_IO_A2.4.16 | PASS |
+| SD-ORDER-OVRREC-UI-001 to 003 | Normal / boundary | Server order kept; every label and value, four decimals, time to the minute, reason as plain text, "User #id" without a name, general label for an unknown stage. | U | REQ_IO_A2.4.16 | PASS |
+| SD-ORDER-OVRREC-UI-004, 005 | Boundary / state | Section hidden for an empty, null or missing list, and when the next opened order has none. | U | REQ_IO_A2.4.16 | PASS |
+| SD-ORDER-OVRREC-UI-006 | Relations | A history step names its actor only when reported. | U | REQ_IO_A2.4.7 | PASS |
+| SD-ORDER-OVRREC-UI-007 | Language | All labels in zh-Hant and zh-Hans, no raw key. | U | REQ_IO_A2.4.16 | PASS |
+| SD-ORDER-OVRREC-E2E-001 | Normal / language | Both records and the step actor in three languages; an order without overrides shows no section; after a reload the same records are shown. Data: only GET requests. | E | REQ_IO_A2.4.16 | PASS |
+| — | Not applicable | Partial results and files: a read-only list has none. Duplicates and append-only rows: SalesOrderSubmissionTransactionTests. Detail 404, 500 and timeout: SD-ORDER-UI-006, 008. | — | — | — |
+
+Mutation check: without the "User #id" fallback, the step actor and the general stage label, five unit cases and E2E-001 fail; without the order filter and with deleted accounts hidden, both integration tests fail. Restored, all pass.

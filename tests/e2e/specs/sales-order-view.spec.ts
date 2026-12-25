@@ -196,3 +196,52 @@ test.describe('SD-ORDER-UI-004 read permission', () => {
     await chooseTheme(page, 'dark'); await capture(page, 'no-permission-dark-zh-Hant');
   });
 });
+
+test('SD-ORDER-OVRREC-E2E-001 the saved credit overrides stay on the order after leaving and reloading, in three languages', async ({ page }) => {
+  const submit = { id: 9, stage: 'Submit', approvalInstanceId: 52, orderVersion: 1, excess: 250, baseCurrency: 'TWD',
+    reason: 'Prepaid by wire', overrideBy: 23, overrideByName: 'sales', overrideAt: '2026-11-18T09:30:15' };
+  const final = { ...submit, id: 12, stage: 'FinalApproval', orderVersion: 2, excess: 1250.5, reason: 'CFO agreed',
+    overrideBy: 24, overrideByName: null, overrideAt: '2026-11-18T10:05:59' };
+  const other = { ...summary, id: 82, documentNo: 'SO-0082' };
+  const saved = { ...detail, creditOverrides: [final, submit], approvalHistory: [{ instanceId: 52, status: 'Approved',
+    submittedAt: '2026-11-18T09:30:15', submittedBy: 23, submittedByName: 'sales', steps: [{ stepNo: 1, name: 'Manager',
+      status: 'Approved', actedBy: 24, actedAt: '2026-11-18T10:05:59', comment: 'Ship', actedByName: 'manager' }] }] };
+  const methods: string[] = [];
+  await page.route('**/api/v1/sal/orders**', route => {
+    methods.push(route.request().method());
+    const path = new URL(route.request().url()).pathname;
+    return route.fulfill({ json: path.endsWith('/81') ? saved
+      : path.endsWith('/82') ? { ...detail, ...other, creditOverrides: [], approvalHistory: [] }
+        : { items: [summary, other], totalCount: 2, page: 1, pageSize: 20 } });
+  });
+  const section = page.getByTestId('sd-order-credit-overrides');
+  const records = section.locator('[data-testid^="sd-order-credit-override-"]');
+  await page.goto('/sal/orders');
+  await page.getByTestId('sd-order-open-81').click();
+  const expected = {
+    'zh-Hant': ['信用覆核記錄', '最終審批時覆核', '用戶 #24', '送審時覆核'],
+    en: ['Credit overrides', 'Override at final approval', 'User #24', 'Override at submit'],
+    'zh-Hans': ['信用覆核记录', '最终审批时覆核', '用户 #24', '提交审批时覆核'],
+  } as const;
+  for (const language of ['zh-Hant', 'en', 'zh-Hans'] as const) {
+    await chooseLanguage(page, language);
+    const [title, finalStage, unknownUser, submitStage] = expected[language];
+    await expect(section.getByRole('heading', { level: 3 })).toHaveText(title);
+    await expect(records).toHaveCount(2);
+    for (const value of [finalStage, '1,250.50 TWD', unknownUser, '2026-11-18 10:05', 'CFO agreed'])
+      await expect(records.nth(0)).toContainText(value);
+    for (const value of [submitStage, '250.00 TWD', 'sales', '2026-11-18 09:30', 'Prepaid by wire'])
+      await expect(records.nth(1)).toContainText(value);
+    await expect(page.getByTestId('sd-order-approval-history')).toContainText('manager');
+  }
+
+  // An order without overrides shows no section; coming back and reloading shows the saved records again.
+  await page.getByTestId('sd-order-open-82').click();
+  await expect(page.getByTestId('sd-order-detail')).toContainText('SO-0082');
+  await expect(section).toHaveCount(0);
+  await page.reload();
+  await page.getByTestId('sd-order-open-81').click();
+  await expect(records).toHaveCount(2);
+  await expect(records.nth(0)).toContainText('CFO agreed');
+  expect(new Set(methods)).toEqual(new Set(['GET']));
+});
