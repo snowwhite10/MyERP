@@ -14,7 +14,10 @@ type Server = { settlements: Settlement[]; open: Record<number, string>; unappli
   writes: { method: string; url: string }[];
   /** Posted receivables (customer, posting date) and posted receipts (customer, date) for the form's pickers and draft checks. */
   receivables?: Record<number, { customerId: number; postingDate: string }>;
-  receipts?: Record<number, { customerId: number; businessDate: string }> };
+  receipts?: Record<number, { customerId: number; businessDate: string }>;
+  /** Receivables whose SD invoice number is not known: `sourceDocumentNo` is null (ADR-279). */
+  unlabelled?: number[] };
+const invoiceNo = (server: Server, id: number) => server.unlabelled?.includes(id) ? 'null' : `"SI202611${id}"`;
 
 const API = '**/api/v1/ar/collection-settlements**';
 const PAGE = '/ar/collection-settlements';
@@ -48,7 +51,7 @@ function summary(s: Settlement): string {
 }
 function detail(s: Settlement, server: Server): string {
   const lines = s.lines.map((l, i) => `{"lineNo":${i + 1},"receivableId":${l.receivableId},"amount":${l.amount},"receivableOpenAmount":${server.open[l.receivableId]},`
-    + `"sourceType":"Invoice","sourceId":${900 + l.receivableId},"sourceDocumentNo":"SI202611${l.receivableId}",`
+    + `"sourceType":"Invoice","sourceId":${900 + l.receivableId},"sourceDocumentNo":${invoiceNo(server, l.receivableId)},`
     + `"postingDate":"${server.receivables?.[l.receivableId]?.postingDate ?? s.businessDate}"}`);
   return summary(s).replace(/,"lineCount":\d+/, '').replace(/}$/, `,"receiptUnappliedAmount":${server.unapplied[s.receiptId] ?? 'null'},`
     + `"journalId":${s.status === 'Posted' ? 601 : 'null'},"remark":${JSON.stringify(s.remark)},"createdAt":"2026-11-14T09:00:00","createdBy":1,"updatedAt":null,"updatedBy":null,"lines":[${lines.join(',')}]}`);
@@ -71,7 +74,7 @@ async function mockServer(page: Page, server: Server) {
         && (!before || r.postingDate <= before) && units(server.open[Number(rid)] ?? '0') > 0n)
         .sort(([a, x], [b, y]) => x.postingDate.localeCompare(y.postingDate) || Number(a) - Number(b))
         .map(([rid, r]) => `{"receivableId":${rid},"sourceType":"Invoice","sourceId":${900 + Number(rid)},"postingDate":"${r.postingDate}",`
-          + `"currency":"TWD","originalAmount":${server.open[Number(rid)]},"openAmount":${server.open[Number(rid)]},"sourceDocumentNo":"SI202611${rid}"}`);
+          + `"currency":"TWD","originalAmount":${server.open[Number(rid)]},"openAmount":${server.open[Number(rid)]},"sourceDocumentNo":${invoiceNo(server, Number(rid))}}`);
       return text(200, `{"items":[${rows.join(',')}],"totalCount":${rows.length},"page":1,"pageSize":10}`);
     }
     const match = /collection-settlements(?:\/(\d+))?(?:\/(submit|withdraw))?$/.exec(url.pathname)!;
@@ -570,4 +573,50 @@ test.describe('FI-SETL-UI-109 form permissions', () => {
     await expect(page).toHaveURL(/\/forbidden/);
     expect(server.writes).toHaveLength(0);
   });
+});
+
+test('FI-SETLBL-001/002/004/008 invoice numbers with #id fallback in the picker, draft, refusal and saved detail; IDs and amounts agree', async ({ page, pageErrors }) => {
+  pageErrors.allow(/Failed to load resource: the server responded with a status of 422/);
+  const server = seeded();
+  server.unlabelled = [11];
+  server.settlements = [];
+  await mockServer(page, server); await mockReceipts(page, server);
+  await page.goto(`${PAGE}/new`);
+  await page.getByTestId('fi-settle-receipt-pick').click();
+  await page.getByTestId('erp-select-row-31').click(); await page.getByTestId('erp-select-confirm').click();
+  await page.getByTestId('fi-settle-date').fill('2026-11-10');
+  await page.getByTestId('fi-settle-add-lines').click();
+  await expect(page.getByTestId('erp-select-cell-10-receivableId')).toHaveText('SI20261110');
+  await expect(page.getByTestId('erp-select-cell-11-receivableId')).toHaveText('#11');
+  await expect(page.getByTestId('erp-select-cell-11-openAmount')).toHaveText('250.1234 TWD');
+  await captureForm(page, 'picker-labels-light-zh-Hant');
+  await page.getByTestId('erp-select-row-10').click(); await page.getByTestId('erp-select-row-11').click();
+  await page.getByTestId('erp-select-confirm').click();
+  await expect(page.getByTestId('fi-settle-form-line-10')).toContainText('SI20261110');
+  await expect(page.getByTestId('fi-settle-form-line-11')).toContainText('#11');
+  await page.getByTestId('fi-settle-save').click();
+  await expect(page.getByTestId('fi-settle-status-1')).toHaveText('草稿');
+  const lines = [{ receivableId: 10, amount: '800' }, { receivableId: 11, amount: '250.1234' }];
+  expect(server.settlements).toHaveLength(1);
+  expect(server.settlements[0]).toMatchObject({ status: 'Draft', lines });
+
+  // Both receivables were reduced meanwhile: each refused line keeps its own label and nothing is applied.
+  server.open[10] = '1'; server.open[11] = '2';
+  await page.getByTestId('fi-settle-submit-1').click();
+  await expect(page.getByTestId('fi-settle-line-error-1')).toContainText('第 1 行（應收 SI20261110）');
+  await expect(page.getByTestId('fi-settle-line-error-2')).toContainText('第 2 行（應收 #11）');
+  await expect(page.getByTestId('fi-settle-notice')).toHaveCount(0);
+  expect(server.settlements[0]).toMatchObject({ status: 'Draft', version: 1, lines });
+  expect([server.open[10], server.open[11], server.unapplied[31]]).toEqual(['1', '2', '1200.5']);
+  await chooseTheme(page, 'dark'); await expectReadableText(page.locator('.line-errors'));
+  await capture(page, 'mixed-labels-dark-zh-Hant'); await chooseTheme(page, 'light');
+
+  server.open[10] = '800'; server.open[11] = '250.1234';
+  await page.getByTestId('fi-settle-submit-1').click();
+  await expect(page.getByTestId('fi-settle-status-1')).toHaveText('已過帳');
+  await page.getByTestId('fi-settle-view-1').click();
+  await expect(page.getByTestId('fi-settle-line-1')).toContainText('SI20261110');
+  await expect(page.getByTestId('fi-settle-line-2')).toContainText('#11');
+  await expect(page.getByTestId('fi-settle-line-open-2')).toHaveText('0');
+  expect([server.open[10], server.open[11], server.unapplied[31]]).toEqual(['0', '0', '150.3766']);
 });

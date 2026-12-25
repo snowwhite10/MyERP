@@ -5,6 +5,7 @@ using System.Net.Http.Json;
 using System.Text.Json;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.AspNetCore.TestHost;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using MyERP.IntegrationTests.Database;
@@ -24,7 +25,7 @@ namespace MyERP.IntegrationTests;
 /// 真實 SQL＋真實 SYS 授權：路由與 Swagger、只限 AR.SETTLEMENT.VIEW、只列本公司該客戶未清金額 &gt; 0 的應收、
 /// 過帳日上限篩選、排序白名單與分頁、無效參數 400。應收直接寫入 FI 自有的 <c>ar_posted_receivable</c>。
 /// </summary>
-public sealed class OpenReceivableHttpTests(TestDatabase database) : IAsyncLifetime
+public sealed partial class OpenReceivableHttpTests(TestDatabase database) : IAsyncLifetime
 {
     private const string Root = "/api/v1/ar/collection-settlements/open-receivables";
     private const string Password = "Strong pass 2026!";
@@ -221,12 +222,14 @@ public sealed class OpenReceivableHttpTests(TestDatabase database) : IAsyncLifet
 
     private sealed record Setup(long Company, long Older, long SameDayFirst, long SameDaySecond, long OtherCustomerOpen);
 
-    private sealed class ApiFactory(TestDatabase database) : WebApplicationFactory<Program>
+    private sealed class ApiFactory(TestDatabase database, InvoiceNumberPortRecorder? recorder = null)
+        : WebApplicationFactory<Program>
     {
         protected override void ConfigureWebHost(IWebHostBuilder builder)
         {
             database.UseTestDatabase(builder);
             builder.UseSetting("App:Logging:FileEnabled", "false");
+            if (recorder is not null) builder.ConfigureTestServices(recorder.Wrap);
         }
     }
 }

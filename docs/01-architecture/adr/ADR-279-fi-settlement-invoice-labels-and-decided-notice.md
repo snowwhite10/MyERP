@@ -32,3 +32,4 @@ FI stores only the SD invoice ID on `ar_posted_receivable` (`SourceType = Invoic
 - The open-receivable picker and the line-error messages still show `#receivableId`. Labelling those by invoice number uses the same port and is left to phase 2 (P3 backlog `WU-FI-SETTLE-PICKER-LABEL`).
 - First-phase sprint rule: no new tests. Phase 2 must add tests for the port (company isolation, missing IDs) and the notice transitions (`WU-FI-SETTLE-BANNER-T`).
 - Update 2026-12-25T15:27:02+08:00 (WU-FI-SETTLE-BANNER-T): the tests exist (FI-SETBNR-001 to 014). The settlement now stays awaited until its posting details are read, so a failed read or a new search no longer loses the posted notice.
+- Update 2026-12-25T15:41:45+08:00 (WU-FI-SETTLE-PICKER-LABEL-T): the pickers and line-error messages use the invoice numbers since WU-FI-SETTLE-PICKER-LABEL; their tests are FI-SETLBL-001 to 008.

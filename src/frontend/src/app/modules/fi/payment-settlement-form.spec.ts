@@ -292,4 +292,65 @@ describe('FI-PSET-UI write-off form', () => {
     expect(view.hasUnsavedChanges()).toBe(false);
     expect(navigate).toHaveBeenCalledWith('/ap/payment-settlements');
   });
+
+  it('FI-SETLBL-001/004 picker, lines and button names show the invoice number, #id without one; the request carries only IDs', () => {
+    const { fixture, http, view, text, by } = setup(null);
+    fixture.detectChanges();
+    select.mockReturnValueOnce(of([payment()]));
+    view.pickPayment();
+    let shown: string[] = [];
+    select.mockImplementationOnce((options: SelectDialogOptions<unknown>) => {
+      const rows = [{ ...open(10, '20'), sourceDocumentNo: 'INV-10' }, { ...open(12, '30'), sourceDocumentNo: null }, open(14, '40')];
+      const column = options.columns.find(c => c.key === 'payableId')!;
+      shown = rows.map(row => String(column.value(row)));
+      return of(rows);
+    });
+    view.pickPayables(); fixture.detectChanges();
+    expect(shown).toEqual(['INV-10', '#12', '#14']);
+    expect(text('fi-pset-form-line-10')).toContain('INV-10');
+    expect(text('fi-pset-form-line-10')).not.toContain('#');
+    // Without a number the internal ID and the source invoice ID identify the line.
+    expect(text('fi-pset-form-line-12')).toContain('#12');
+    expect(text('fi-pset-form-line-12')).toContain('nvoice #912');
+    expect(by('fi-pset-form-amount-10')!.getAttribute('aria-label')).toContain('INV-10');
+    expect(by('fi-pset-form-remove-12')!.getAttribute('aria-label')).toContain('#12');
+    view.save();
+    const post = http.expectOne(r => r.url === API && r.method === 'POST');
+    expect(JSON.parse(post.request.body as string).lines).toEqual([{ payableId: 10, amount: 20 }, { payableId: 12, amount: 30 },
+      { payableId: 14, amount: 40 }]);
+    post.flush(detail('Draft'));
+  });
+
+  it('FI-SETLBL-008 400, 409, 422, 500 and a lost connection keep the saved line labels beside their message', () => {
+    const { fixture, http, view, text } = setup('5');
+    http.expectOne(`${API}/5`).flush(detail('Draft', { lines: [{ lineNo: 1, payableId: 10, amount: '20', payableOpenAmount: '100', sourceDocumentNo: 'INV-10' },
+      { lineNo: 2, payableId: 12, amount: '30', payableOpenAmount: '80', sourceDocumentNo: null }] }));
+    fixture.detectChanges();
+    const labels = () => {
+      fixture.detectChanges();
+      expect(text('fi-pset-form-line-10')).toContain('INV-10');
+      expect(text('fi-pset-form-line-12')).toContain('#12');
+      expect(view.draft.lines.map(l => [l.payableId, l.amount])).toEqual([[10, '20'], [12, '30']]);
+    };
+    const refuse = (status: number, body: object) => {
+      view.save();
+      http.expectOne(r => r.method === 'PUT').flush(JSON.stringify({ status, ...body }), { status, statusText: 'x' });
+    };
+    labels();
+    refuse(400, { errors: { 'lines[0].amount': ['bad'] } }); labels();
+    expect(text('fi-pset-line-issue-10')).toContain('was refused');
+    refuse(409, { errorCode: 'COMMON.CONCURRENCY.CONFLICT' }); labels();
+    expect(text('fi-pset-form-error')).toContain('Reload');
+    refuse(500, { traceId: 'trace-lbl-500' }); labels();
+    expect(text('fi-pset-form-error')).toContain('trace-lbl-500');
+    view.save();
+    http.expectOne(r => r.method === 'PUT').error(new ProgressEvent('timeout')); labels();
+    expect(text('fi-pset-form-error')).not.toBeNull();
+    refuse(422, { errorCode: 'FI.PAYMENT_SETTLEMENT.ALLOCATION_INVALID', lineErrors: [{ line: 1, payableId: 10, reason: 'FI.PAYMENT_SETTLEMENT.LINE.EXCEEDS_OPEN' }] });
+    // The re-read of the open amounts has no number this time (SD/PUR could not label it): the saved label stays.
+    http.expectOne(r => r.url === SOURCES).flush(JSON.stringify({ items: [open(10, '15'), open(12, '80')], totalCount: 2, page: 1, pageSize: 200 }));
+    labels();
+    expect(text('fi-pset-line-issue-10')).toContain('open amount');
+    expect(text('fi-pset-form-open-10')).toBe('15');
+  });
 });

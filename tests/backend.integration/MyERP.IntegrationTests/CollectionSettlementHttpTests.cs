@@ -5,6 +5,7 @@ using System.Net.Http.Json;
 using System.Text.Json;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.AspNetCore.TestHost;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using MyERP.IntegrationTests.Database;
@@ -34,7 +35,7 @@ namespace MyERP.IntegrationTests;
 /// 零步驟流程送審即過帳、待審期間應收被用完時整個審批決定回滾，以及缺單號規則。收款經 HTTP 建立並零步驟過帳；
 /// 發票應收直接寫入 FI 自有的 <c>ar_posted_receivable</c>（發票過帳已另有測試）。
 /// </summary>
-public sealed class CollectionSettlementHttpTests(TestDatabase database) : IAsyncLifetime
+public sealed partial class CollectionSettlementHttpTests(TestDatabase database) : IAsyncLifetime
 {
     private const string Root = "/api/v1/ar/collection-settlements";
     private const string Receipts = "/api/v1/ar/sales-collections";
@@ -731,12 +732,14 @@ public sealed class CollectionSettlementHttpTests(TestDatabase database) : IAsyn
         return (user.Id, client);
     }
 
-    private sealed class ApiFactory(TestDatabase database) : WebApplicationFactory<Program>
+    private sealed class ApiFactory(TestDatabase database, InvoiceNumberPortRecorder? recorder = null)
+        : WebApplicationFactory<Program>
     {
         protected override void ConfigureWebHost(IWebHostBuilder builder)
         {
             database.UseTestDatabase(builder);
             builder.UseSetting("App:Logging:FileEnabled", "false");
+            if (recorder is not null) builder.ConfigureTestServices(recorder.Wrap);
         }
     }
 }

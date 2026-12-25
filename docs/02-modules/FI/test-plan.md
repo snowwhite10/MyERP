@@ -3620,17 +3620,21 @@ WU-FI-SETTLE-PICKER-LABEL scenarios (2026-12-19T02:35:00+08:00; REQ_F4116.5.9/.5
 
 | ID | Category | Scenario and expected evidence | Level | Status |
 |---|---|---|---|---|
-| FI-SETLBL-001 | Normal | Authorized AR picker and saved line show SD invoice number; AP picker, saved line and detail show PUR supplier invoice number. UI label identifies the same FI allocation ID and amount returned by API. | I,E | Existing simulated E2E fixture updated; owner SQL pending |
-| FI-SETLBL-002 | Boundary | Empty page and missing owner number return null label; UI uses `#` plus FI ID. At page size 200 and 1000 saved lines, batching keeps order and all amounts. | I,E | TODO, second phase |
-| FI-SETLBL-003 | Duplicate/conflict | Duplicate invoice ID in requested lines is looked up once; a stale version remains 409 and the label cannot change allocation identity. | U,I | TODO, second phase |
-| FI-SETLBL-004 | Partial result | A page with labelled and unlabelled sources shows numbers only for matches; no row or amount is skipped because one label is missing. | I,E | TODO, second phase |
-| FI-SETLBL-005 | Permission | FI read grant and current-company filter run before the owner port; foreign invoice IDs never return labels; switching company clears former labels. | I,E | TODO, second phase |
-| FI-SETLBL-006 | State | Draft/Rejected/Pending/Posted saved lines use the same display lookup; labels never authorize edit or imply posting. | I,E | TODO, second phase |
-| FI-SETLBL-007 | Relation | A soft-deleted owner invoice or absent historical owner row gives the FI ID fallback; saved FI line and posting evidence remain unchanged. | I | TODO, second phase |
-| FI-SETLBL-008 | Error | FI 400/409/422/500/timeout retains existing translated field/line messages and trace ID; a known invoice label appears in the line refusal, unknown ID falls back. | E | Existing simulated line refusal updated; other cases TODO |
+| FI-SETLBL-001 | Normal | Authorized AR picker and saved line show SD invoice number; AP picker, saved line and detail show PUR supplier invoice number. UI label identifies the same FI allocation ID and amount returned by API. | I,E | PASS |
+| FI-SETLBL-002 | Boundary | Empty page and missing owner number return null label; UI uses `#` plus FI ID. At page size 200 and 1000 saved lines, batching keeps order and all amounts. | I,E | PASS |
+| FI-SETLBL-003 | Duplicate/conflict | Duplicate invoice ID in requested lines is looked up once; a stale version remains 409 and the label cannot change allocation identity. | U,I | PASS |
+| FI-SETLBL-004 | Partial result | A page with labelled and unlabelled sources shows numbers only for matches; no row or amount is skipped because one label is missing. | I,E | PASS |
+| FI-SETLBL-005 | Permission | FI read grant and current-company filter run before the owner port; foreign invoice IDs never return labels; switching company clears former labels. | I,E | PASS |
+| FI-SETLBL-006 | State | Draft/Rejected/Pending/Posted saved lines use the same display lookup; labels never authorize edit or imply posting. | I,E | PASS |
+| FI-SETLBL-007 | Relation | A soft-deleted owner invoice or absent historical owner row gives the FI ID fallback; saved FI line and posting evidence remain unchanged. | I | PASS |
+| FI-SETLBL-008 | Error | FI 400/409/422/500/timeout retains existing translated field/line messages and trace ID; a known invoice label appears in the line refusal, unknown ID falls back. | E | PASS |
 | FI-SETLBL-009 | File | N/A: these read responses and forms do not import or upload files. | E | N/A |
 
-No new automated test was added in this work unit under first-phase §14. Existing mocked E2E keeps checking screen messages against its saved FI balances; new owner-port SQL assertions are reserved for the second phase.
+WU-FI-SETTLE-PICKER-LABEL-T (2026-12-25T15:41:45+08:00) added the tests and ran them:
+
+- Real SQL and HTTP (001 to 007): own, foreign, missing, soft-deleted and other-type sources on both pickers; saved lines in Draft, Rejected, Pending and Posted; stale save 409 and locked save 422; 1000 lines and a 200-row page labelled in order by one owner lookup; no owner lookup after a 403, a 404 or for an empty page. Receivable saved-line states are covered by FI-SETBNR-003.
+- Unit (001, 004, 005, 008): picker, line and button names, #id fallback, ID-only request, labels kept after 400, 409, 422, 500 and a lost connection, and a late label read ignored after a search or company switch.
+- Mocked E2E (001, 002, 004, 008): both screens from picker to posted detail with one labelled and one unlabelled line, checked against the saved IDs, amounts and balances.
 
 ## WU-FI-SETTLE-BANNER-T — Settlement invoice labels and decided notice (ADR-279)
 

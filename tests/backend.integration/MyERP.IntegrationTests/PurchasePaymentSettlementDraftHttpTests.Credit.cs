@@ -276,13 +276,13 @@ public sealed partial class PurchasePaymentSettlementDraftHttpTests
         Assert.Equal(before, await SnapshotAsync(f.Company));
     }
 
-    private async Task<long[]> AddThousandPayablesAsync(Fixture f)
+    private async Task<long[]> AddThousandPayablesAsync(Fixture f, long[]? invoiceIds = null)
     {
         await using var db = CreateCompanyContext(f.Company);
-        var keys = Enumerable.Range(0, 1000).Select(_ => new GlSourceKey
+        var keys = Enumerable.Range(0, 1000).Select(i => new GlSourceKey
         {
             CompanyId = f.Company, SourceModule = "AP", SourceType = "PurchaseInvoice",
-            SourceId = Interlocked.Increment(ref nextSourceId), SourceVersion = 1,
+            SourceId = invoiceIds?[i] ?? Interlocked.Increment(ref nextSourceId), SourceVersion = 1,
             Fingerprint = "test-purchase-credit-thousand"
         }).ToArray();
         db.AddRange(keys);

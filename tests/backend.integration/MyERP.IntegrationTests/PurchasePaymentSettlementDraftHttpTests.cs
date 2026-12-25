@@ -5,6 +5,7 @@ using System.Net.Http.Json;
 using System.Text.Json;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.AspNetCore.TestHost;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using MyERP.IntegrationTests.Database;
@@ -424,10 +425,10 @@ public sealed partial class PurchasePaymentSettlementDraftHttpTests(TestDatabase
 
     /// <summary>Posted payable and the PUR purchase invoice ID (FI source ID) it came from.</summary>
     private async Task<(long PayableId, long InvoiceId)> AddPayableWithInvoiceAsync(Fixture f, long supplierId,
-        DateOnly date, decimal amount, string currency = "TWD", string? baseCurrency = null)
+        DateOnly date, decimal amount, string currency = "TWD", string? baseCurrency = null, long? invoiceId = null)
     {
         await using var db = CreateCompanyContext(f.Company);
-        var sourceId = Interlocked.Increment(ref nextSourceId);
+        var sourceId = invoiceId ?? Interlocked.Increment(ref nextSourceId);
         var journalId = await AddJournalAsync(db, f, "AP", "PurchaseInvoice", sourceId, date, amount);
         var source = new PurchaseSource { CompanyId = f.Company, SupplierId = supplierId,
             SourceType = PurchaseSourceType.PurchaseInvoice, SourceId = sourceId, SourceVersion = 1,
@@ -526,12 +527,14 @@ public sealed partial class PurchasePaymentSettlementDraftHttpTests(TestDatabase
         return (user.Id, client);
     }
 
-    private sealed class ApiFactory(TestDatabase database) : WebApplicationFactory<Program>
+    private sealed class ApiFactory(TestDatabase database, InvoiceNumberPortRecorder? recorder = null)
+        : WebApplicationFactory<Program>
     {
         protected override void ConfigureWebHost(IWebHostBuilder builder)
         {
             database.UseTestDatabase(builder);
             builder.UseSetting("App:Logging:FileEnabled", "false");
+            if (recorder is not null) builder.ConfigureTestServices(recorder.Wrap);
         }
     }
 }

@@ -260,6 +260,38 @@ describe('FI-PSET-UI payment write-off list', () => {
     expect(by('fi-pset-line-errors')).toBeNull();
   });
 
+  it('FI-SETLBL-005/008 refusal labels: an unknown ID stays #id; a new search or a company switch ignores a late label read', () => {
+    const { by, text, http, fixture, view } = create();
+    const refused = () => {
+      by('fi-pset-submit-1')!.click();
+      http.expectOne(`${API}/1/submit`).flush(JSON.stringify({ status: 422, errorCode: 'FI.PAYMENT_SETTLEMENT.ALLOCATION_INVALID', lineErrors: [
+        { line: 1, payableId: 10, reason: 'FI.PAYMENT_SETTLEMENT.LINE.EXCEEDS_OPEN' }, { line: 2, payableId: 99, reason: 'FI.PAYMENT_SETTLEMENT.LINE.EXCEEDS_OPEN' }] }),
+      { status: 422, statusText: 'x' });
+      http.expectOne(isList).flush(seeded()); fixture.detectChanges();
+      return http.expectOne(r => r.url === `${API}/1` && r.method === 'GET');
+    };
+    const labels = JSON.stringify({ lines: [{ payableId: 10, sourceDocumentNo: 'NO-10' }] });
+    refused().flush(labels); fixture.detectChanges();
+    expect(text('fi-pset-line-error-1')).toContain('NO-10');
+    expect(text('fi-pset-line-error-2')).toContain('#99');
+
+    const beforeSearch = refused();
+    view.search(); http.expectOne(isList).flush(seeded());
+    beforeSearch.flush(labels); fixture.detectChanges();
+    expect(by('fi-pset-line-errors')).toBeNull();
+    expect(view.errorLineLabels()).toEqual({});
+
+    const beforeSwitch = refused();
+    company.set({ id: 2 }); TestBed.tick();
+    http.expectOne(isList).flush(page(row(1, 'Draft')));
+    beforeSwitch.flush(labels); fixture.detectChanges();
+    expect(by('fi-pset-line-errors')).toBeNull();
+    // The same line ID refused in the other company is not given the former company's number.
+    refused().flush(JSON.stringify({ lines: [{ payableId: 10, sourceDocumentNo: null }] })); fixture.detectChanges();
+    expect(text('fi-pset-line-error-1')).toContain('#10');
+    expect(fixture.nativeElement.textContent).not.toContain('NO-10');
+  });
+
   it('FI-PSET-UI-008 a stale row (409) and a status change (422) show the reason and the current list', () => {
     const { by, text, http, fixture } = create();
     by('fi-pset-delete-4')!.click();

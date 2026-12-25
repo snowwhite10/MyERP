@@ -12,7 +12,10 @@ const DIRECTORY = '../../tests/qa/FI/screenshots';
 type Line = { payableId: number; amount: string };
 type Doc = { id: number; documentNo: string; paymentId: number; businessDate: string; remark: string | null; status: string;
   version: number; journalId: number | null; lines: Line[] };
-type Server = { docs: Doc[]; unapplied: string; open: Record<number, string>; writes: string[]; failList: boolean; refuseNext: boolean };
+type Server = { docs: Doc[]; unapplied: string; open: Record<number, string>; writes: string[]; failList: boolean; refuseNext: boolean;
+  /** Payables whose PUR supplier invoice number is not known: `sourceDocumentNo` is null. */
+  unlabelled?: number[] };
+const invoiceNo = (s: Server, payableId: number) => s.unlabelled?.includes(payableId) ? null : `INV-2026-${900 + payableId}`;
 
 const cents = (text: string) => Math.round(Number(text) * 10000);
 const plain = (units: number) => String(units / 10000);
@@ -28,11 +31,11 @@ const POSTED: Record<number, string> = { 10: '2026-12-01', 11: '2026-12-02', 12:
 const detail = (s: Server, d: Doc) => ({ ...summary(d), paymentUnappliedAmount: s.unapplied, remark: d.remark,
   lines: d.lines.map((l, i) => ({ lineNo: i + 1, payableId: l.payableId, amount: l.amount, payableOpenAmount: s.open[l.payableId] ?? '0',
     postingDate: POSTED[l.payableId], purchaseInvoiceId: 900 + l.payableId,
-    sourceDocumentNo: `INV-2026-${900 + l.payableId}` })) });
-const source = (payableId: number, open: string, businessDate: string) => ({ id: 500 + payableId, supplierId: 3,
+    sourceDocumentNo: invoiceNo(s, l.payableId) })) });
+const source = (s: Server, payableId: number, open: string, businessDate: string) => ({ id: 500 + payableId, supplierId: 3,
   sourceType: 'PurchaseInvoice', sourceId: 900 + payableId, sourceVersion: 1, businessDate, currency: 'TWD', baseCurrency: 'TWD',
   grossAmount: open, baseGrossAmount: open, glJournalId: 1, payableId, openAmount: open, openBaseAmount: open,
-  sourceDocumentNo: `INV-2026-${900 + payableId}` });
+  sourceDocumentNo: invoiceNo(s, payableId) });
 
 function seeded(): Server {
   return { unapplied: '600.5', open: { 10: '400', 11: '300.25', 12: '50' }, writes: [], failList: false, refuseNext: false,
@@ -44,7 +47,7 @@ async function mockServer(page: Page, s: Server): Promise<void> {
   await page.route('**/api/v1/ap/purchase-payments**', route => route.fulfill({ json: { items: [payment(s)], totalCount: 1, page: 1, pageSize: 10 } }));
   await page.route('**/api/v1/ap/purchase-sources**', route => {
     const to = new URL(route.request().url()).searchParams.get('to') ?? '9999-12-31';
-    const rows = [10, 11, 12].map(id => source(id, s.open[id], POSTED[id]))
+    const rows = [10, 11, 12].map(id => source(s, id, s.open[id], POSTED[id]))
       .filter(r => cents(r.openBaseAmount) > 0 && r.businessDate <= to);
     return route.fulfill({ json: { items: rows, totalCount: rows.length, page: 1, pageSize: 10 } });
   });
@@ -226,4 +229,43 @@ test('FI-PSET-UI-102 create: payment, payables as of the date, screen checks, ex
   await expect(page.getByTestId('fi-pset-form-line-11')).toContainText('2026-12-02');
   await capture(page, '6.11-edit-light-en');
   await chooseTheme(page, 'dark'); await capture(page, '6.11-edit-dark-en');
+});
+
+test('FI-SETLBL-001/002/004/008 supplier invoice numbers with #id fallback in the picker, draft, refusal and saved detail; IDs and amounts agree', async ({ page, pageErrors }) => {
+  pageErrors.allow(/^console: Failed to load resource: the server responded with a status of 422/);
+  const s = seeded();
+  s.docs = []; s.unlabelled = [11]; s.refuseNext = true;
+  await mockServer(page, s);
+  await page.goto(`${PATH}/new`);
+  await page.getByTestId('fi-pset-payment-pick').click();
+  await page.getByTestId('erp-select-row-41').click(); await page.getByTestId('erp-select-confirm').click();
+  await page.getByTestId('fi-pset-date').fill('2026-12-10');
+  await page.getByTestId('fi-pset-add-lines').click();
+  await expect(page.getByTestId('erp-select-cell-10-payableId')).toHaveText('INV-2026-910');
+  await expect(page.getByTestId('erp-select-cell-11-payableId')).toHaveText('#11');
+  await expect(page.getByTestId('erp-select-cell-11-openAmount')).toHaveText('300.25 TWD');
+  await capture(page, '6.16-picker-labels-light-zh-Hant');
+  await page.getByTestId('erp-select-row-10').click(); await page.getByTestId('erp-select-row-11').click();
+  await page.getByTestId('erp-select-confirm').click();
+  await expect(page.getByTestId('fi-pset-form-line-10')).toContainText('INV-2026-910');
+  await expect(page.getByTestId('fi-pset-form-line-11')).toContainText('#11');
+  await page.getByTestId('fi-pset-save').click();
+  await expect(page.getByTestId('fi-pset-status-2')).toHaveText('草稿');
+  const lines = [{ payableId: 10, amount: '400' }, { payableId: 11, amount: '200.5' }];
+  expect(s.docs).toHaveLength(1);
+  expect(s.docs[0]).toMatchObject({ status: 'Draft', lines });
+
+  await page.getByTestId('fi-pset-submit-2').click();
+  await expect(page.getByTestId('fi-pset-line-error-2')).toContainText('第 2 行（應付 #11）');
+  await expect(page.getByTestId('fi-pset-notice')).toHaveCount(0);
+  expect([s.docs[0].status, s.open[10], s.open[11], s.unapplied]).toEqual(['Draft', '400', '300.25', '600.5']);
+  await chooseTheme(page, 'dark'); await capture(page, '6.15-mixed-labels-dark-zh-Hant'); await chooseTheme(page, 'light');
+
+  await page.getByTestId('fi-pset-submit-2').click();
+  await expect(page.getByTestId('fi-pset-status-2')).toHaveText('已過帳');
+  await page.getByTestId('fi-pset-view-2').click();
+  await expect(page.getByTestId('fi-pset-line-1')).toContainText('INV-2026-910');
+  await expect(page.getByTestId('fi-pset-line-2')).toContainText('#11');
+  await expect(page.getByTestId('fi-pset-line-open-2')).toHaveText('99.75');
+  expect([s.open[10], s.open[11], s.unapplied]).toEqual(['0', '99.75', '0']);
 });

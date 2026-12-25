@@ -414,4 +414,36 @@ describe('FI-SETL-UI collection settlement list', () => {
     expect(by('fi-settle-edit-1')).toBeNull();
     expect(by('fi-settle-edit-4')).toBeNull();
   });
+
+  it('FI-SETLBL-005/008 refusal labels: an unknown ID stays #id; a new search or a company switch ignores a late label read', () => {
+    const { by, text, http, fixture, view } = create();
+    const refused = () => {
+      by('fi-settle-submit-1')!.click();
+      http.expectOne(`${API}/1/submit`).flush(JSON.stringify({ status: 422, errorCode: 'FI.COLLECTION_WRITEOFF.ALLOCATION_INVALID', lineErrors: [
+        { line: 1, receivableId: 10, reason: 'FI.COLLECTION_WRITEOFF.LINE.EXCEEDS_OPEN' }, { line: 2, receivableId: 99, reason: 'FI.COLLECTION_WRITEOFF.LINE.EXCEEDS_OPEN' }] }),
+      { status: 422, statusText: 'x' });
+      http.expectOne(isList).flush(seeded()); fixture.detectChanges();
+      return http.expectOne(r => r.url === `${API}/1` && r.method === 'GET');
+    };
+    const labels = JSON.stringify({ lines: [{ receivableId: 10, sourceDocumentNo: 'NO-10' }] });
+    refused().flush(labels); fixture.detectChanges();
+    expect(text('fi-settle-line-error-1')).toContain('NO-10');
+    expect(text('fi-settle-line-error-2')).toContain('#99');
+
+    const beforeSearch = refused();
+    view.search(); http.expectOne(isList).flush(seeded());
+    beforeSearch.flush(labels); fixture.detectChanges();
+    expect(by('fi-settle-line-errors')).toBeNull();
+    expect(view.errorLineLabels()).toEqual({});
+
+    const beforeSwitch = refused();
+    company.set({ id: 2 }); TestBed.tick();
+    http.expectOne(isList).flush(page(row(1, 'Draft')));
+    beforeSwitch.flush(labels); fixture.detectChanges();
+    expect(by('fi-settle-line-errors')).toBeNull();
+    // The same line ID refused in the other company is not given the former company's number.
+    refused().flush(JSON.stringify({ lines: [{ receivableId: 10, sourceDocumentNo: null }] })); fixture.detectChanges();
+    expect(text('fi-settle-line-error-1')).toContain('#10');
+    expect(fixture.nativeElement.textContent).not.toContain('NO-10');
+  });
 });

@@ -1816,3 +1816,8 @@ WU-FI-SETTLE-BANNER-T (2026-12-25T15:27:02+08:00):
 1. Problem: after the list showed an awaited collection settlement as Posted, the page stopped tracking it before the details read returned. A failed read or a second search then lost the posted notice for good, and a late answer could show it while another action was running.
 2. Change: the settlement stays awaited until its details return; a company switch or another action stops the tracking, and a late answer is ignored (`collection-settlement-page.ts`, `settleAwaiting`).
 3. Effect: FI-SETBNR-010 to 012 failed before the change and pass after it. Interface guideline review of the change: no markup changed and the notice is already in a polite live region; no new finding.
+
+WU-FI-SETTLE-PICKER-LABEL-T (2026-12-25T15:41:45+08:00):
+
+1. No defect in the invoice labels was found and no product behavior changed. The purchasing project now lets the integration test project see its internal types, as the finance, sales and system projects already do.
+2. Findings from the screenshot and code review, not changed here: the open-receivable picker shows a search box whose text is never sent, so searching has no effect (WU-FI-SETTLE-PICKER-SEARCH, P2); the receivable picker shows the raw source type, the payable picker searches by internal invoice ID although it shows the supplier invoice number, and the posted payable reductions still show the payable ID (WU-FI-SETTLE-LABEL-REST-P3).
