@@ -20,7 +20,7 @@ import { CustomerService } from '../../modules/md/customer.service';
 import { SupplierService } from '../../modules/md/supplier.service';
 import { statementRangeDays } from './statement-page.base';
 import {
-  checkFinanceExport, FINANCE_REPORT_PAGE_SIZE, financeExportFileName, FinanceReportCriteria, FinanceReportKind,
+  ArApDetailRow, checkFinanceExport, FINANCE_REPORT_PAGE_SIZE, financeExportFileName, FinanceReportCriteria, FinanceReportKind,
   FinanceReportResult, FinanceReportService, otherKindName,
 } from './finance-report.service';
 
@@ -45,6 +45,10 @@ const DESCRIPTIONS: Readonly<Record<FinanceReportKind, string>> = {
 const OTHER_KINDS: Readonly<Record<string, string>> = {
   OtherCollection: `${K}.kinds.income`, OtherPayment: `${K}.kinds.expense`,
   Reversal: `${K}.kinds.reversal`, Compensation: `${K}.kinds.compensation`,
+};
+/** Source documents FI puts behind a receivable or payable, keyed by module／type. */
+const SOURCES: Readonly<Record<string, string>> = {
+  'SD/Invoice': `${K}.sources.salesInvoice`, 'PUR/PurchaseInvoice': `${K}.sources.purchaseInvoice`,
 };
 
 /**
@@ -154,7 +158,7 @@ const OTHER_KINDS: Readonly<Record<string, string>> = {
           <tbody>@for (row of arApRows(); track row.principalId) {
             <tr [attr.data-testid]="'bi-fin-row-' + row.principalId">
               <td>{{ row.businessDate }}</td><td translate="no">{{ row.partnerLabel || '#' + row.partnerId }}</td>
-              <td translate="no">{{ row.documentReference }}</td><td translate="no">{{ row.sourceModule }} · {{ row.sourceType }}</td>
+              <td translate="no">{{ row.documentReference }}</td><td [attr.data-testid]="'bi-fin-source-' + row.principalId">{{ sourceLabel(row) }}</td>
               <td translate="no">{{ row.documentCurrency }}</td>
               <td class="number">{{ amount(row.originalBase) }}</td><td class="number">{{ amount(row.creditBase) }}</td>
               <td class="number">{{ amount(row.settlementBase) }}</td><td class="number" [class.open]="row.isOutstanding">{{ amount(row.openBase) }}</td>
@@ -173,7 +177,7 @@ const OTHER_KINDS: Readonly<Record<string, string>> = {
     </section>
   `,
   styles: `
-    .report { display: grid; gap: 16px; color: var(--erp-color-text); }
+    .report { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; color: var(--erp-color-text); }
     h1 { font-size: 20px; margin: 0; text-wrap: balance; }
     p { margin: 0; overflow-wrap: anywhere; }
     .muted { color: var(--erp-color-text-secondary); }
@@ -287,8 +291,7 @@ export class FinanceReportPage {
   /** After 409 or a rejected token the old set is unusable; freeze again with the same criteria. */
   rerun(): void {
     if (!this.applied) return;
-    this.exportToken = null; this.firstCurrency = null; this.readPages.clear();
-    this.failure.set(null); this.notice.set(null); this.report.set(null);
+    this.discardSet(); this.failure.set(null); this.notice.set(null);
     this.fetch(null, 1);
   }
 
@@ -296,31 +299,33 @@ export class FinanceReportPage {
     const shown = this.report();
     if (!shown?.nextToken || !this.applied) return;
     const cached = this.readPages.get(shown.pageNumber + 1);
-    if (cached) { this.report.set(cached); this.notice.set(null); return; }
+    if (cached) { this.showRead(cached); return; }
     this.fetch(shown.nextToken, shown.pageNumber + 1);
   }
 
   previous(): void {
     const shown = this.report();
     const cached = shown ? this.readPages.get(shown.pageNumber - 1) : undefined;
-    if (cached) { this.report.set(cached); this.notice.set(null); }
+    if (cached) this.showRead(cached);
   }
 
   exportCsv(): void {
     if (!this.report() || this.totalRows() === 0 || !this.applied || !this.exportToken || !this.canExport()) return;
-    const generation = this.generation;
     const criteria = this.applied;
+    const token = this.exportToken;
+    // Turning pages stays within the saved set, so only a new or discarded set makes this export stale.
+    const stale = () => this.applied !== criteria || this.exportToken !== token;
     const fileName = financeExportFileName(criteria);
     this.exporting.set(true); this.failure.set(null); this.notice.set(null);
-    this.api.export(criteria, this.exportToken).subscribe({
+    this.api.export(criteria, token).subscribe({
       next: response => void checkFinanceExport(response, criteria.kind, fileName).then(outcome => {
-        if (generation !== this.generation) return;
+        if (stale()) return;
         this.exporting.set(false);
         if (outcome.kind === 'invalid') { this.failure.set({ key: `${K}.exportInvalid`, trace: null, rerun: false }); return; }
         saveBlob(outcome.blob, outcome.fileName);
         this.notice.set(outcome.count);
       }),
-      error: (error: unknown) => { if (generation !== this.generation) return;
+      error: (error: unknown) => { if (stale()) return;
         this.exporting.set(false); this.fail(error, true); },
     });
   }
@@ -336,9 +341,24 @@ export class FinanceReportPage {
     return key ? this.translate.instant(key) as string : name;
   }
 
+  /** Known source documents are translated; an unknown pair is shown as sent. */
+  sourceLabel(row: ArApDetailRow): string {
+    const key = SOURCES[`${row.sourceModule}/${row.sourceType}`];
+    return key ? this.translate.instant(key) as string : `${row.sourceModule} · ${row.sourceType}`;
+  }
+
   message(failure: Failure): string {
     const text = this.translate.instant(failure.key) as string;
     return failure.trace ? `${text} (${this.translate.instant(`${K}.trace`)}: ${failure.trace})` : text;
+  }
+
+  private showRead(page: FinanceReportResult): void {
+    this.report.set(page); this.failure.set(null); this.notice.set(null);
+  }
+
+  /** The saved set is unusable: drop every page and token, and any export still running from it. */
+  private discardSet(): void {
+    this.report.set(null); this.exportToken = null; this.firstCurrency = null; this.readPages.clear(); this.exporting.set(false);
   }
 
   private fetch(token: string | null, pageNumber: number): void {
@@ -364,14 +384,14 @@ export class FinanceReportPage {
     const trace = apiErrorTraceId(error);
     if (!(error instanceof HttpErrorResponse)) { this.failure.set({ key: apiErrorKey(error, []), trace, rerun: false }); return; }
     const code = (error.error as { errorCode?: unknown } | null)?.errorCode;
-    const reset = () => { this.report.set(null); this.exportToken = null; this.readPages.clear(); };
     switch (error.status) {
       // An expired set or a rejected token must not leave an older page looking current.
-      case 409: reset(); this.failure.set({ key: `${K}.expired`, trace, rerun: true }); return;
-      case 400: reset(); this.failure.set({ key: `${K}.stale`, trace, rerun: true }); return;
-      case 403: this.failure.set({ key: PERMISSION_DENIED_ERROR_KEY, trace, rerun: false }); return;
-      case 404: reset(); this.failure.set({ key: this.isAr ? `${K}.customerNotFound` : `${K}.supplierNotFound`, trace, rerun: false }); return;
-      case 422: if (!fromExport) reset(); this.failure.set({ key: this.unprocessableKey(typeof code === 'string' ? code : ''), trace, rerun: false }); return;
+      case 409: this.discardSet(); this.failure.set({ key: `${K}.expired`, trace, rerun: true }); return;
+      case 400: this.discardSet(); this.failure.set({ key: `${K}.stale`, trace, rerun: true }); return;
+      // A read refused mid-set means VIEW was revoked; a refused export only lacks EXPORT.
+      case 403: if (!fromExport) this.discardSet(); this.failure.set({ key: PERMISSION_DENIED_ERROR_KEY, trace, rerun: false }); return;
+      case 404: this.discardSet(); this.failure.set({ key: this.isAr ? `${K}.customerNotFound` : `${K}.supplierNotFound`, trace, rerun: false }); return;
+      case 422: if (!fromExport) this.discardSet(); this.failure.set({ key: this.unprocessableKey(typeof code === 'string' ? code : ''), trace, rerun: false }); return;
       default: this.failure.set({ key: apiErrorKey(error, []), trace, rerun: false });
     }
   }

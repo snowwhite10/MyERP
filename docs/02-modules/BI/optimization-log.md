@@ -1,5 +1,17 @@
 # BI optimization log
 
+## 2026-12-25T17:43:17+08:00 — WU-BI-001c-T finance report pages
+
+| Finding | Cause | Change | Effect |
+|---|---|---|---|
+| Turning the page (or running again after 409) during an export left the button at "Exporting…" and dropped the file. | The export was tied to the read counter, which every page read increases. | Tie the export to the saved set; discarding the set also ends the export. | BI-FIN-UI-007, 008 |
+| 403 on the next page left the earlier rows on screen. | Only 400, 404, 409 and 422 discarded the set. | A refused read discards it; a refused export keeps it. | BI-FIN-UI-010 |
+| A failed next page left its message after going back. | Showing a cached page did not clear the failure. | Cached pages clear the failure and the notice. | BI-FIN-UI-012 |
+| The source column showed codes such as SD · Invoice. | No labels existed. | Translated labels in three languages. | BI-FIN-UI-016 |
+| The wide table pushed the whole page 164px past a 1280px window. | A grid column grows to its content by default. | `minmax(0, 1fr)` on the page grid. | BI-FIN-UI-017 |
+
+Screenshots of all states in zh-Hant and zh-Hans, light and dark, were viewed: no P1 or P2. Not fixed here: the document column still shows references such as PUR/PurchaseInvoice/13 (WU-BI-FIN-DOCREF-P3); other BI pages use the same export and grid patterns (WU-BI-EXPORT-PAGING, WU-BI-GRID-OVERFLOW-P3; found by reading the code, not reproduced).
+
 ## 2026-12-19T04:32:29+08:00 — WU-BI-002c6d tracking export review
 
 Existing cursor codec rejects page 1; ADR-281 uses its valid page-2 signed position only as the `sourceSetToken` collection marker, and owner reopens page 1 on that parameter path. A direct page-1 signed cursor was removed before delivery. The new export checks all saved pages and writes SECURITY/EXPORT audit before file bytes. UX review of 7.1/7.5 prompt, populated, empty, validation and expired states in light/dark (re-shot under `tests/qa/BI/screenshots/7.1-*` and `7.5-*`) found a misleading missing-token reason after a successful mocked read; changed it to ask an administrator to check the report service. Export completion uses information style because it changes no business data. Web Interface Guidelines review of both pages: buttons remain native and keyboard accessible, disabled reasons are adjacent, async notice uses aria-live, errors use existing trace handling, text and numeric columns remain readable in dark mode. No new P1/P2 issue remains in inspected states. The first-phase §14 rule defers new export-specific automated tests to WU-BI-002c6d-T; no real SQL/export run is claimed.

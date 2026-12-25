@@ -711,3 +711,31 @@ Covered by WU-BI-002c6d-T (2026-12-25): unit `BiOrderTrackingExportTests` (22, b
 | BI-TRACK-EXP-008 | File | Three languages have distinct headings; dates ISO, exact decimal text and formula-safe codes/names; UTF-8 BOM, row-count header and actual CSV rows agree, including quoted commas/newlines. Upload format, excess columns and invalid input encoding are not applicable: no upload endpoint. | U,I,E | DONE (three languages, ISO dates, decimal text, formula-safe quoted comma/line break, UTF-8 BOM, X-Export-Row-Count equals rows, audit rowCount) |
 
 Traceability: REQ_F4117.1.5 / REQ_F4117.2.5 → BR-BI-040 → BI-TRACK-EXP-001～008. E2E must assert both the notice/file rows and the saved owner data, with no business mutations.
+
+## WU-BI-001c-T Finance report pages (7.13, 7.14, 7.17)
+
+2026-12-25T17:43:17+08:00: unit `finance-report.page.spec.ts` (20), mocked E2E `bi-finance-report.spec.ts` (6) and real API/SQL E2E `real-api-bi-finance-reports.spec.ts` (4). The first run failed 7 unit cases: 007, 008, 010, 012 (defects) and 016 in three languages (planned source labels).
+
+| ID | Category | Scenario and acceptance | Level | Requirement | Status |
+|---|---|---|---|---|---|
+| BI-FIN-UI-001 | Normal | AR first read sends the filters without a token; exact full-set totals, rows and page count. | U,E | REQ_F4117.5.3 | DONE |
+| BI-FIN-UI-002 | Normal | AP sends the supplier; other income/expense sends its range and direction; kind by name or ordinal; expense is negative. | U,E | REQ_F4117.5.2, 5.6 | DONE |
+| BI-FIN-UI-003 | Normal | Next follows the token; Previous and an already read page send nothing. | U,E | REQ_F4117.5.2–3 | DONE |
+| BI-FIN-UI-004 | Boundary | Empty or impossible dates, reversed range and 367 days send nothing; 366 days in a leap year is accepted. | U,E | REQ_F4117.5.2–3, 5.6 | DONE |
+| BI-FIN-UI-005 | File | Each report downloads only when the file holds the header count plus its scope and trailer rows. | U,E | REQ_F4117.5.7 | DONE |
+| BI-FIN-UI-006 | File | Export from page 2 sends the first page's token. | U,E | REQ_F4117.5.7 | DONE |
+| BI-FIN-UI-007 | Conflict | Turning the page during an export still delivers the file and frees the button. | U,E | REQ_F4117.5.7 | DONE (defect fixed) |
+| BI-FIN-UI-008 | Conflict | A set that expires during an export drops the late file; the new set can be exported. | U | REQ_F4117.5.7 | DONE (defect fixed) |
+| BI-FIN-UI-009 | Error | 400 and 409 hide the old page; Run again starts a new set. | U,E | REQ_F4117.5.2–3 | DONE |
+| BI-FIN-UI-010 | Permission | 403 on the next page hides the rows already shown; 403 on export keeps them. | U,E (E: next page) | REQ_F4117.5.2–3 | DONE (defect fixed) |
+| BI-FIN-UI-011 | Error | 404 and each 422 name the cause; 500 shows the trace ID; network failure is an error. | U,E | REQ_F4117.5.2–3 | DONE |
+| BI-FIN-UI-012 | Error | A 500 on a later page keeps the shown page; Previous clears the message. | U | REQ_F4117.5.2–3 | DONE (defect fixed) |
+| BI-FIN-UI-013 | Permission | Without EXPORT the button is disabled with a reason and nothing is sent. | U,E | REQ_F4117.5.7 | DONE |
+| BI-FIN-UI-014 | Partial result | An empty set states its reason and cannot be exported. | U,E | REQ_F4117.5.2–3 | DONE |
+| BI-FIN-UI-015 | State | A criteria or company change cancels the read and clears partner, rows and tokens. | U | REQ_F4117.5.2–3 | DONE |
+| BI-FIN-UI-016 | Read/UI | The source column names the document in three languages; an unknown code is shown as sent. | U,E | REQ_F4117.5.2–3 | DONE |
+| BI-FIN-UI-017 | Read/UI | The wide table scrolls inside itself and does not widen the page. | E | REQ_F4117.5.2–3 | DONE (defect fixed) |
+| BI-FIN-REAL-001～003 | Normal | AP, AR and other income/expense: totals and counts equal SQL sums of the posted tables, one saved set holds every row, the file has every row, one export audit row is written and no posted row changes. | E (real) | REQ_F4117.5.2–3, 5.6–7 | DONE |
+| BI-FIN-REAL-004 | Permission | A manager reads AP detail but cannot export it: disabled on the page, 403 from the API, no audit row. | E (real) | REQ_F4117.5.7 | DONE |
+
+Not applicable: duplicate codes, soft-deleted code reuse, approval states and import files; the pages are read-only and have no upload.

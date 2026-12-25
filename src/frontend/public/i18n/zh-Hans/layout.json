@@ -552,6 +552,7 @@
     "income": "收入",
     "expense": "支出",
     "net": "净额",
+    "sources": { "salesInvoice": "销售发票", "purchaseInvoice": "采购发票" },
     "kinds": {
       "income": "其他收入",
       "expense": "其他支出",
