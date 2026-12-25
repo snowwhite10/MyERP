@@ -27,7 +27,7 @@ import { SafetyStockRow, SafetyStockService, validSafetyQuantity } from './safet
       </header>
       <nz-alert nzType="info" nzShowIcon [nzMessage]="'inv.safety.disclaimer' | translate" />
       <div class="filters">
-        <input type="search" name="keyword" autocomplete="off" [(ngModel)]="keyword" [attr.aria-label]="'inv.safety.keyword' | translate" [placeholder]="'inv.safety.keywordPlaceholder' | translate" (keyup.enter)="search()" data-testid="inv-safety-keyword" />
+        <input type="search" name="keyword" autocomplete="off" maxlength="100" [(ngModel)]="keyword" [attr.aria-label]="'inv.safety.keyword' | translate" [placeholder]="'inv.safety.keywordPlaceholder' | translate" (keyup.enter)="search()" data-testid="inv-safety-keyword" />
         <button nz-button (click)="chooseWarehouse()" data-testid="inv-safety-warehouse">{{ warehouseFilter() ? warehouseLabel(warehouseFilter()!) : ('inv.safety.allWarehouses' | translate) }}</button>
         @if (warehouseFilter()) { <button nz-button (click)="warehouseFilter.set(null); search()" [attr.aria-label]="'inv.safety.clearWarehouse' | translate">×</button> }
         <label><input type="checkbox" [(ngModel)]="lowOnly" (ngModelChange)="search()" data-testid="inv-safety-low-only" />{{ 'inv.safety.lowOnly' | translate }}</label>
@@ -163,7 +163,11 @@ export class SafetyStockPage {
   load(replaceUrl = false): void { this.syncUrl(replaceUrl); const generation = ++this.generation; this.loading.set(true); this.error.set(null); this.details.set([]); this.traceId.set(null);
     this.api.list({ page: this.page(), pageSize: this.pageSize(), keyword: this.keyword,
       warehouseId: this.warehouseFilter()?.id, lowOnly: this.lowOnly, sort: this.sort }).subscribe({
-      next: result => { if (generation !== this.generation) return; this.rows.set(result.items); this.total.set(result.totalCount);
+      next: result => { if (generation !== this.generation) return;
+        // 要求的頁已不存在（舊連結、資料減少或換頁時條件已改）：改開最後一頁，不可顯示成沒有結果。
+        const lastPage = Math.ceil(result.totalCount / this.pageSize());
+        if (!result.items.length && lastPage > 0 && lastPage < this.page()) { this.page.set(lastPage); this.load(true); return; }
+        this.rows.set(result.items); this.total.set(result.totalCount);
         this.queriedAt.set(result.queriedAt); this.loading.set(false);
         const warehouse = this.warehouseFilter(); const match = warehouse && !warehouse.code ? result.items.find(row => row.warehouseId === warehouse.id && row.warehouseCode) : undefined;
         if (match && warehouse) this.warehouseFilter.set({ id: warehouse.id, code: match.warehouseCode!, name: match.warehouseName ?? '' }); },

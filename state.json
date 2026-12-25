@@ -5,8 +5,8 @@
     "phase":  "P1",
     "currentModule":  "BI",
     "currentWorkUnit":  "",
-    "lastCompletedWorkUnit":  "WU-INV-QRY-URL-T",
-    "nextAction":  "第一期衝刺：按 backlog 收窄表次序。2026-12-25 人手指示（MASTER_PROMPT v1.16，§14 規則 11）：只補之前跳過的測試，不得開始新模組、第二期功能或 WU-FI-010b3。次序 27 的 18 個 -T 補測試項，一輪一項：WU-BI-002c6d-T、WU-PUR-RECEIPT-DETAIL-NULL-T、WU-FI-SETTLE-BANNER-T、WU-FI-SETTLE-PICKER-LABEL-T、WU-SD-004c4a-T、WU-SD-004c3a-T、WU-SD-006c4a-T、WU-SD-006c4b-T、WU-SD-FOCUS-AFTER-REFUSAL-T、WU-SD-PRICING-REQUIRED-MARK-T、WU-INV-FORM-REMOVE-P3-T、WU-INV-REC-FORM-ATTR-T、WU-INV-SELECT-ATTR-T、WU-INV-ISS-FORM-ATTR-T、WU-INV-QRY-URL-T 已完成（2026-12-25），P2 四項與 SD 六項全部完成；下一項 WU-INV-SAFETY-UX-P3-T，再按次序做其餘 P3（BI-001c-T → UI-ENTERSUBMIT-T）；範圍按各項 backlog 描述，測試先行，測試揭露的缺陷同項修正。次序 27 全部完成後做次序 28 WU-P1-DEFERRED-VERIFY（13 項 deferredVerifications 逐項補驗）；28 完成後建立 tools/runner/STOP 停止，等候人手。下次重產 SRS／SDS 時帶入 SD ui-spec REQ_IO_A2.2.16、REQ_IO_A2.5.19 的新說明（2026-12-25 未重產）。注意：BI_SD_PERF_019／022 要在機器空閒時以 --max-threads 1 單獨跑；E2E 會重寫 tests/qa 與 docs/02-modules/SYS/screenshots 的截圖，並因 WU-E2E-SHOT-PATH-RENUMBER 在 tests/qa 寫出舊介面號的未追蹤截圖，提交前 git checkout 與 git clean 兩個目錄。",
+    "lastCompletedWorkUnit":  "WU-INV-SAFETY-UX-P3-T",
+    "nextAction":  "第一期衝刺：按 backlog 收窄表次序。2026-12-25 人手指示（MASTER_PROMPT v1.16，§14 規則 11）：只補之前跳過的測試，不得開始新模組、第二期功能或 WU-FI-010b3。次序 27 的 18 個 -T 補測試項，一輪一項：WU-BI-002c6d-T、WU-PUR-RECEIPT-DETAIL-NULL-T、WU-FI-SETTLE-BANNER-T、WU-FI-SETTLE-PICKER-LABEL-T、WU-SD-004c4a-T、WU-SD-004c3a-T、WU-SD-006c4a-T、WU-SD-006c4b-T、WU-SD-FOCUS-AFTER-REFUSAL-T、WU-SD-PRICING-REQUIRED-MARK-T、WU-INV-FORM-REMOVE-P3-T、WU-INV-REC-FORM-ATTR-T、WU-INV-SELECT-ATTR-T、WU-INV-ISS-FORM-ATTR-T、WU-INV-QRY-URL-T、WU-INV-SAFETY-UX-P3-T 已完成（2026-12-25），P2 四項、SD 六項與 INV 六項全部完成；下一項 WU-BI-001c-T，再做最後一項 P3（WU-UI-ENTERSUBMIT-T）；範圍按各項 backlog 描述，測試先行，測試揭露的缺陷同項修正。次序 27 全部完成後做次序 28 WU-P1-DEFERRED-VERIFY（13 項 deferredVerifications 逐項補驗）；28 完成後建立 tools/runner/STOP 停止，等候人手。下次重產 SRS／SDS 時帶入 SD ui-spec REQ_IO_A2.2.16、REQ_IO_A2.5.19 的新說明（2026-12-25 未重產）。注意：BI_SD_PERF_019／022 要在機器空閒時以 --max-threads 1 單獨跑；E2E 會重寫 tests/qa 與 docs/02-modules/SYS/screenshots 的截圖，並因 WU-E2E-SHOT-PATH-RENUMBER 在 tests/qa 寫出舊介面號的未追蹤截圖，提交前 git checkout 與 git clean 兩個目錄。",
     "modules":  {
                     "SYS":  "DONE",
                     "MD":  "DONE",
@@ -317,5 +317,5 @@
                      "consecutiveRoundsWithoutIdea":  0
                  },
     "lastSuccessfulPush":  "2026-12-25T17:07:25+08:00",
-    "updatedAt":  "2026-12-25T17:05:25+08:00"
+    "updatedAt":  "2026-12-25T17:19:42+08:00"
 }

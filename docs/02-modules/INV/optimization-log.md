@@ -797,3 +797,12 @@ The two-method `--filter-method` attempt with `|` selected zero tests, so it sup
 | 日期錯誤可能帶上前次 500 的 traceId | 本地驗證沒有清除追蹤碼 | 拒絕時一併清除 | INV-QRY-URL-010 |
 
 未修：列印與匯出未先檢查倒置日期；篩選欄沒有 `name`／`autocomplete`。兩項列 WU-INV-QRY-EXPORT-P3。
+
+## 2026-12-25T17:19:42+08:00 WU-INV-SAFETY-UX-P3-T：5.26 URL 狀態測試揭露的缺陷
+
+| 問題 | 原因 | 修改 | 效果 |
+|---|---|---|---|
+| 關鍵字超過 100 字時查詢兩次，並被靜默截短 | URL 還原上限為 100 字，搜尋框沒有上限 | 搜尋框加 `maxlength="100"` | INV-SAF-URL-007 先紅後綠 |
+| 頁碼超出結果範圍時顯示「沒有符合」，實際有資料，分頁器亦沒有選中頁 | 空白頁與沒有結果沒有區分；換頁時會一併套用未查詢的關鍵字 | 空白頁但總筆數大於 0 時改開最後一頁，以取代方式更新 URL | INV-SAF-URL-013 先紅後綠；亮暗畫面已目視 |
+
+Web Interface Guidelines 只看本次變更，沒有新發現。未修：5.1 沒有相同的頁碼處理，列 WU-INV-QRY-PAGE-P3。
