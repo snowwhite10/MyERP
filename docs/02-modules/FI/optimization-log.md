@@ -1866,3 +1866,9 @@ WU-FI-009a2 deferred verification, FI-STMT-012/017 saved-page GET permission mat
 1. Problem: the refusal order of a saved-page read was tested for a revoked grant only. Company, actor and scope refusals had no offline test.
 2. Change: tests only. Twenty-one unit cases use the existing capture lookup replacement and record every customer and capture lookup.
 3. Effect: all cases pass. The behaviour was already correct; no product defect was found. `FiSupplierStatementOwner` shares the same authorization check but has no replaceable capture lookup, so its saved-page read was not covered by this matrix.
+
+WU-FI-009a2 deferred verification, FI-STMT-019 extreme page (2026-12-25):
+
+1. Problem: reading a saved statement at a very large page number had no test, so an offset overflow could have returned the first page without notice.
+2. Change: tests only. Eleven unit cases read a two-line saved capture through the owner and the published contract.
+3. Effect: all cases pass. The 64-bit offset calculation was already correct; no product defect was found. `FiSupplierStatementOwner` uses the same paging function but was not tested separately.

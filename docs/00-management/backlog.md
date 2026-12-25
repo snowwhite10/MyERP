@@ -43,7 +43,7 @@
 | 25 | 12/27 | WU-DOC-ADR-NAME-CLEANUP | 按 CR-013 一次性清除舊 ADR 中的內部參考系統名稱（與 20–23 同一分支，在 24 合併前完成）（2026-12-24 DONE） |
 | 26 | 12/27 | WU-RUNNER-PAUSE-1231 | 按 CR-012：24 合併完成後建立 STOP，暫停 Runner 至 12/31；2027-01-01 人手重啟（2026-12-24 DONE） |
 | 27 | 12/31 | 18 個 `-T` 補測試項：先做 P2 的 WU-BI-002c6d-T、WU-PUR-RECEIPT-DETAIL-NULL-T、WU-FI-SETTLE-BANNER-T、WU-FI-SETTLE-PICKER-LABEL-T，再做 P3 的 SD（004c4a、004c3a、006c4a、006c4b、FOCUS-AFTER-REFUSAL、PRICING-REQUIRED-MARK）、INV（FORM-REMOVE-P3、REC-FORM-ATTR、SELECT-ATTR、ISS-FORM-ATTR、QRY-URL、SAFETY-UX-P3）、BI-001c-T、UI-ENTERSUBMIT-T | **2026-12-25 人手指示（MASTER_PROMPT v1.16，§14 規則 11）**：Runner 提前恢復（取消 CR-012 的暫停），只補第一期 §14 規則 1 跳過的測試。一輪做一個 `-T` 項，範圍按該項 backlog 描述；測試先行，測試揭露的缺陷在同一項修正；各 `-T` 項「第二期可新增測試後」的依賴視為已滿足。**不得開始新模組、第二期功能或 WU-FI-010b3** |
-| 28 | 12/31 | WU-P1-DEFERRED-VERIFY | 次序 27 全部完成後，按人手指定逐項補驗 `state.json.deferredVerifications` 的 13 項（一輪一項，按各項 remaining 重建測試）；記憶體守衛 DEFER 照第 1 節 SKIP。28 完成後確認 main 乾淨並已 push，建立 `tools/runner/STOP` 停止 Runner，等候人手指示，不要接第二期。進度：9/13（WU-P0-CLOCK-PRECISION、WU-FI-006a、WU-FI-006a1、WU-BI-003a1、WU-FI-009a2 的 FI-STMT-006 非 hex digest／到期溢位、Create null 擷取輸入、FI-STMT-009 已存 manifest null 資料、FI-STMT-009 缺失 manifestId owner 案例、FI-STMT-012／017 GET 權限矩陣 2026-12-25 DONE） |
+| 28 | 12/31 | WU-P1-DEFERRED-VERIFY | 次序 27 全部完成後，按人手指定逐項補驗 `state.json.deferredVerifications` 的 13 項（一輪一項，按各項 remaining 重建測試）；記憶體守衛 DEFER 照第 1 節 SKIP。28 完成後確認 main 乾淨並已 push，建立 `tools/runner/STOP` 停止 Runner，等候人手指示，不要接第二期。進度：10/13（WU-P0-CLOCK-PRECISION、WU-FI-006a、WU-FI-006a1、WU-BI-003a1、WU-FI-009a2 的 FI-STMT-006 非 hex digest／到期溢位、Create null 擷取輸入、FI-STMT-009 已存 manifest null 資料、FI-STMT-009 缺失 manifestId owner 案例、FI-STMT-012／017 GET 權限矩陣、FI-STMT-019 極大正頁碼 2026-12-25 DONE） |
 
 緩衝期文件覆核：
 
