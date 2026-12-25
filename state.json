@@ -6,7 +6,7 @@
     "currentModule":  "DOC",
     "currentWorkUnit":  "",
     "lastCompletedWorkUnit":  "WU-RUNNER-PAUSE-1231",
-    "nextAction":  "Runner 按 CR-012 暫停至 2026-12-31（tools/runner/STOP 已建立，不入版控）；2027-01-01 起由人手刪除 STOP 並重新啟動（tools/runner/Start-Background.ps1 會自動刪除 STOP）。重啟後第一項：WU-FI-010b3（7.17 現金銀行報表 Playwright 模擬 API 截圖、myerp-ux-review／web-design-guidelines 審查、BI-FIN 頁面與匯出單元測試，範圍見 backlog）。如 2027-01-01 前被啟動，不要開始第二期項目，也不要再做時段邊界 SKIP 輪；確認 STOP 存在後結束。第一期衝刺模式於 2026-12-31 到期，之後按 MASTER_PROMPT 第 14 節完整循環（測試先行、全量驗證）。其他 2027-01 項目：WU-P0-E2E-NEAR-LIMIT、WU-UX-P2-SHOT-P3、WU-UX-P2-SHOT-P3b、WU-SD-DEFAULT-CURRENCY、各 -T 項；13 項 deferredVerifications 不單獨挑驗。注意：BI_SD_PERF_019／022 要在機器空閒時以 --max-threads 1 單獨跑；E2E 會重寫 tests/qa 與 docs/02-modules/SYS/screenshots 的截圖，提交前還原。",
+    "nextAction":  "第一期衝刺：按 backlog 收窄表次序。2026-12-25 人手指示（MASTER_PROMPT v1.16，§14 規則 11）：Runner 提前恢復，只補之前跳過的測試，不得開始新模組、第二期功能或 WU-FI-010b3。先處理 openBranches 的 feature/doc-third-party-check（文件提交，含本指示），合併 main 前按 §14 規則 3 跑一次全量。之後做次序 27：18 個 -T 補測試項，一輪一項，先 P2（WU-BI-002c6d-T → WU-PUR-RECEIPT-DETAIL-NULL-T → WU-FI-SETTLE-BANNER-T → WU-FI-SETTLE-PICKER-LABEL-T），再 P3（SD → INV → BI-001c-T → UI-ENTERSUBMIT-T）；測試先行，測試揭露的缺陷同項修正。次序 27 全部完成後做次序 28 WU-P1-DEFERRED-VERIFY（13 項 deferredVerifications 逐項補驗）；28 完成後建立 tools/runner/STOP 停止，等候人手。注意：BI_SD_PERF_019／022 要在機器空閒時以 --max-threads 1 單獨跑；E2E 會重寫 tests/qa 與 docs/02-modules/SYS/screenshots 的截圖，提交前還原。",
     "modules":  {
                     "SYS":  "DONE",
                     "MD":  "DONE",
@@ -308,12 +308,16 @@
                                   }
                               ],
     "openBranches":  [
-
+                         {
+                             "name":  "feature/doc-third-party-check",
+                             "reason":  "第三方文件審查修正（1ae4e108、057def58、570e911a）及 2026-12-25 人手指示 v1.16；已驗 DocGen 66/66、前端 1716/1716、後端建置，未跑後端全量與 E2E",
+                             "remaining":  "按 §14 規則 3 跑全量（後端、前端單元、E2E；E2E 重寫的截圖提交前還原），通過後合併 main、push、刪分支"
+                         }
                      ],
     "ideation":  {
                      "rounds":  0,
                      "consecutiveRoundsWithoutIdea":  0
                  },
     "lastSuccessfulPush":  "2026-12-24T03:46:27+08:00",
-    "updatedAt":  "2026-12-24T03:46:27+08:00"
+    "updatedAt":  "2026-12-25T13:33:59+08:00"
 }
