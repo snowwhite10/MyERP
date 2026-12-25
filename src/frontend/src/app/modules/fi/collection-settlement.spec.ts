@@ -278,6 +278,122 @@ describe('FI-SETL-UI collection settlement list', () => {
     expect(view.detail()).toBeNull();
   });
 
+  describe('FI-SETBNR the pending notice after SYS decides', () => {
+    const PENDING = 'Settlement ST20261101 was submitted and is waiting for approval. No receivable has been reduced yet.';
+    const POSTED = 'Settlement ST20261101 has now been approved and posted (journal #161): 500.25 TWD applied. '
+      + 'Collection RC20261101 has 9,999.0001 TWD unapplied left.';
+    const detailOf = (status: string, over: object = {}) => JSON.stringify({ ...row(1, status, { version: 4 }), remark: null,
+      receiptUnappliedAmount: 'U', journalId: status === 'Posted' ? 161 : null, createdAt: '2026-11-14T09:00:00', createdBy: 1,
+      updatedAt: null, updatedBy: null, lines: [{ lineNo: 1, receivableId: 10, amount: 500.25, receivableOpenAmount: 0,
+        sourceDocumentNo: 'SI2026120010' }, { lineNo: 2, receivableId: 11, amount: 1, receivableOpenAmount: 0, sourceDocumentNo: null }],
+      ...over }).replace('"U"', '9999.0001');
+    function pending() {
+      const page1 = create();
+      page1.by('fi-settle-submit-1')!.click();
+      page1.http.expectOne(`${API}/1/submit`).flush(JSON.stringify({ id: 1, documentNo: 'ST20261101', status: 'Pending', version: 2,
+        approval: { instanceId: 9, status: 'Pending', currentStepNo: 1, stepCount: 1 }, posting: null }));
+      const reread = (status: string) => { page1.http.expectOne(isList).flush(page(row(1, status, { version: 4 }))); page1.fixture.detectChanges(); };
+      reread('Pending');
+      const type = () => page1.by('fi-settle-notice')?.getAttribute('data-type') ?? null;
+      const readDetail = () => page1.http.expectOne(r => r.url === `${API}/1` && r.method === 'GET');
+      expect([type(), page1.text('fi-settle-notice')]).toEqual(['info', PENDING]);
+      return { ...page1, reread, type, readDetail };
+    }
+
+    it('FI-SETBNR-005 still Pending on a later read (or the row is not on the page): the waiting notice stays', () => {
+      const { view, reread, text, http, fixture } = pending();
+      view.search(); reread('Pending');
+      expect(text('fi-settle-notice')).toBe(PENDING);
+      view.search(); http.expectOne(isList).flush(page(row(3, 'Posted'))); fixture.detectChanges();
+      expect(text('fi-settle-notice')).toBe(PENDING);
+    });
+
+    it('FI-SETBNR-006 list shows Posted: the waiting text goes at once, then journal, amount and unapplied cash are named', () => {
+      const { view, reread, text, type, by, readDetail, fixture, http } = pending();
+      view.search(); reread('Posted');
+      expect(by('fi-settle-notice')).toBeNull();
+      readDetail().flush(detailOf('Posted')); fixture.detectChanges();
+      expect([type(), text('fi-settle-notice')]).toEqual(['success', POSTED]);
+      // Told once: another read asks for no more details and keeps the message.
+      view.search(); reread('Posted');
+      http.expectNone(`${API}/1`);
+      expect(text('fi-settle-notice')).toBe(POSTED);
+    });
+
+    it('FI-SETBNR-007 opening the detail also reveals Posted; it shows the journal and invoice numbers, with #id as fallback', () => {
+      const { by, text, type, readDetail, fixture } = pending();
+      by('fi-settle-view-1')!.click();
+      readDetail().flush(detailOf('Posted')); fixture.detectChanges();
+      expect([type(), text('fi-settle-notice')]).toEqual(['success', POSTED]);
+      expect(text('fi-settle-detail-journal')).toBe('#161');
+      expect(text('fi-settle-detail')).toContain('SI2026120010');
+      expect(text('fi-settle-detail')).toContain('#11');
+    });
+
+    it('FI-SETBNR-008 posted without a known journal does not print an empty journal number', () => {
+      const { view, reread, text, readDetail, fixture } = pending();
+      view.search(); reread('Posted');
+      readDetail().flush(detailOf('Posted', { journalId: null })); fixture.detectChanges();
+      expect(text('fi-settle-notice')).toBe(POSTED.replace(' (journal #161)', ''));
+    });
+
+    it.each([
+      ['Rejected', 'warning', 'Settlement ST20261101 was rejected: nothing was applied. Edit it and submit again, or delete it.'],
+      ['Draft', 'info', 'Settlement ST20261101 was withdrawn and is a draft again.'],
+    ])('FI-SETBNR-009 %s in the list or the detail replaces the waiting notice', (status, tone, message) => {
+      const fromList = pending();
+      fromList.view.search(); fromList.reread(status);
+      expect([fromList.type(), fromList.text('fi-settle-notice')]).toEqual([tone, message]);
+      fromList.fixture.destroy();
+      const fromDetail = pending();
+      fromDetail.by('fi-settle-view-1')!.click();
+      fromDetail.readDetail().flush(detailOf(status)); fromDetail.fixture.detectChanges();
+      expect([fromDetail.type(), fromDetail.text('fi-settle-notice')]).toEqual([tone, message]);
+      expect(fromDetail.by('fi-settle-detail-journal')).toBeNull();
+    });
+
+    it('FI-SETBNR-010 searching again before the posting details return does not lose the posted notice', () => {
+      const { view, reread, text, http, fixture } = pending();
+      view.search(); reread('Posted');
+      view.search(); reread('Posted');
+      const reads = http.match(r => r.url === `${API}/1` && r.method === 'GET');
+      reads.forEach(r => r.flush(detailOf('Posted'))); fixture.detectChanges();
+      expect(text('fi-settle-notice')).toBe(POSTED);
+    });
+
+    it('FI-SETBNR-011 a failed details read claims nothing; the next read tells the outcome', () => {
+      const { view, reread, text, by, readDetail, fixture } = pending();
+      view.search(); reread('Posted');
+      readDetail().flush(null, { status: 500, statusText: 'Server Error' }); fixture.detectChanges();
+      expect(by('fi-settle-notice')).toBeNull();
+      view.search(); reread('Posted');
+      readDetail().flush(detailOf('Posted')); fixture.detectChanges();
+      expect(text('fi-settle-notice')).toBe(POSTED);
+    });
+
+    it('FI-SETBNR-012 a company switch or another action stops the tracking, even with a details read under way', () => {
+      const switched = pending();
+      switched.view.search(); switched.reread('Posted');
+      const late = switched.readDetail();
+      company.set({ id: 2 }); TestBed.tick();
+      switched.reread('Posted');
+      late.flush(detailOf('Posted')); switched.fixture.detectChanges();
+      expect(switched.by('fi-settle-notice')).toBeNull();
+      switched.fixture.destroy(); company.set({ id: 1 });
+
+      const other = pending();
+      other.view.search();
+      other.http.expectOne(isList).flush(page(row(1, 'Posted', { version: 4 }), row(4, 'Rejected'))); other.fixture.detectChanges();
+      const stale = other.readDetail();
+      other.by('fi-settle-delete-4')!.click();
+      stale.flush(detailOf('Posted')); other.fixture.detectChanges();
+      expect(other.by('fi-settle-notice')).toBeNull();
+      other.http.expectOne(r => r.url === `${API}/4` && r.method === 'DELETE').flush(null, { status: 204, statusText: 'No Content' });
+      other.reread('Posted');
+      expect(other.text('fi-settle-notice')).toBe('Settlement ST20261104 was deleted.');
+    });
+  });
+
   it('FI-SETL-UI-019 New needs CREATE; Edit shows on Draft and Rejected rows only and needs EDIT; the hints say they can be edited', () => {
     const { by, text, http, fixture } = create();
     expect(by('fi-settle-new')?.getAttribute('href')).toBe('/new');

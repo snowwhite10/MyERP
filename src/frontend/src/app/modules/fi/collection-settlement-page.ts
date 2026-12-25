@@ -258,8 +258,8 @@ export class CollectionSettlementPage {
   private settleAwaiting(id: number, status: CollectionSettlementStatus, detail?: CollectionSettlementDetail): void {
     const awaited = this.awaiting;
     if (!awaited || awaited.id !== id) return;
-    this.awaiting = null;
     const params = { no: awaited.no, receipt: awaited.receipt };
+    if (status !== 'Posted') this.awaiting = null;
     if (status === 'Rejected') { this.notice.set({ type: 'warning', key: 'fi.collectionSettlement.notice.rejectedLater', params }); return; }
     if (status === 'Draft') { this.notice.set({ type: 'info', key: 'fi.collectionSettlement.notice.withdrawn', params }); return; }
     if (status !== 'Posted') { this.notice.set(null); return; }
@@ -267,11 +267,12 @@ export class CollectionSettlementPage {
       key: d.journalId ? 'fi.collectionSettlement.notice.postedLater' : 'fi.collectionSettlement.notice.postedLaterNoJournal',
       params: { ...params, journal: String(d.journalId ?? ''), amount: this.money(d.totalAmount), currency: d.currency,
         unapplied: d.receiptUnappliedAmount !== null ? this.money(d.receiptUnappliedAmount) : '0' } });
-    if (detail) { show(detail); return; }
-    const current = this.generation;
-    // The pending notice must not stay: drop it at once and fill in the posting details when the detail read returns.
+    if (detail) { this.awaiting = null; show(detail); return; }
+    // The pending notice must not stay: drop it at once and fill in the posting details when the detail read returns. The
+    // settlement stays awaited until then, so a failed read is retried by the next list read and a new search loses nothing;
+    // a company switch or another action has cleared it (or awaits another one), and a late answer is then ignored.
     this.notice.set(null);
-    this.api.get(id).subscribe({ next: d => { if (current === this.generation && !this.notice()) show(d); }, error: () => undefined });
+    this.api.get(id).subscribe({ next: d => { if (this.awaiting === awaited) { this.awaiting = null; show(d); } }, error: () => undefined });
   }
   withdraw(row: CollectionSettlementSummary): void {
     this.act(row, this.api.withdraw(row.id, row.version),

@@ -3631,3 +3631,24 @@ WU-FI-SETTLE-PICKER-LABEL scenarios (2026-12-19T02:35:00+08:00; REQ_F4116.5.9/.5
 | FI-SETLBL-009 | File | N/A: these read responses and forms do not import or upload files. | E | N/A |
 
 No new automated test was added in this work unit under first-phase §14. Existing mocked E2E keeps checking screen messages against its saved FI balances; new owner-port SQL assertions are reserved for the second phase.
+
+## WU-FI-SETTLE-BANNER-T — Settlement invoice labels and decided notice (ADR-279)
+
+| ID | Category | Scenario and expected result | Level | Result |
+|---|---|---|---|---|
+| FI-SETBNR-001 | Normal / boundary | The invoice-number port returns own-company numbers; duplicate IDs collapse; no IDs give an empty result. | I | PASS |
+| FI-SETBNR-002 | Permission / relation | Other-company, missing, zero and negative IDs are absent; a company other than the current one gives nothing. | I | PASS |
+| FI-SETBNR-003 | Permission / relation | Settlement detail shows the own invoice number; a receivable whose invoice is missing or belongs to another company has a null number. Only AR.SETTLEMENT permissions are needed. | I | PASS |
+| FI-SETBNR-004 | State | journalId is null in Draft, Pending and Rejected and equals the saved GL journal once Posted. | I | PASS |
+| FI-SETBNR-005 | State | Still Pending, or the row is not on the page read: the waiting notice stays. | U,E | PASS |
+| FI-SETBNR-006 | Normal | The list shows Posted: the waiting text goes at once, then one success notice with journal, amount and unapplied cash. | U | PASS |
+| FI-SETBNR-007 | Normal | Opening the detail reveals Posted: same notice; the panel shows the journal, invoice numbers and #id fallback. | U | PASS |
+| FI-SETBNR-008 | Boundary | Posted without a journal ID: the notice leaves the journal out. | U | PASS |
+| FI-SETBNR-009 | State | Rejected (warning) or withdrawn (info), read from the list or the detail, replaces the waiting notice. | U | PASS |
+| FI-SETBNR-010 | Conflict | A second search before the posting details return does not lose the posted notice. | U | Red, fixed, PASS |
+| FI-SETBNR-011 | Error | A failed details read claims nothing; the next read tells the outcome. | U | Red, fixed, PASS |
+| FI-SETBNR-012 | State | A company switch or another action stops the tracking, even while the details read is under way. | U | Red, fixed, PASS |
+| FI-SETBNR-013 | State | Withdrawn elsewhere, then rejected: notice, status tag and saved balances agree. | E | PASS |
+| FI-SETBNR-014 | Normal | Posted: notice, status tag, detail journal, invoice numbers and unapplied cash agree; dark theme readable. | E | PASS |
+
+Partial results and files: not applicable, the notice follows one document and no file is involved.

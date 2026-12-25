@@ -1810,3 +1810,9 @@ WU-FI-004c2a (P3 from WU-FI-004c2 UX review, 2026-12-19T02:02:24+08:00):
 3. Effect: build succeeds; GL period unit 20/20 and E2E 9/9 with the stale assertions tightened to the reloaded wording; `6.21-stale-*` light/dark retaken and reviewed.
 
 WU-FI-010a3b1d first-phase review note (2026-12-19T14:59:07+08:00): (1) the opening page needs MD fund-account and chart VIEW rights for its option lists; a user holding only CM.CASH_OPENING.* sees the option error. Phase 2 may add an FI-owned option endpoint scoped to cash-opening rights. (2) Amounts are grouped with en-US separators like the other FI editors; locale-aware number formatting is a shared phase-2 item. (3) FI-CASH-038～055 (page states, 409 reload, zero opening, offset 422 field mapping) still need executable tests. No change made in this round.
+
+WU-FI-SETTLE-BANNER-T (2026-12-25T15:27:02+08:00):
+
+1. Problem: after the list showed an awaited collection settlement as Posted, the page stopped tracking it before the details read returned. A failed read or a second search then lost the posted notice for good, and a late answer could show it while another action was running.
+2. Change: the settlement stays awaited until its details return; a company switch or another action stops the tracking, and a late answer is ignored (`collection-settlement-page.ts`, `settleAwaiting`).
+3. Effect: FI-SETBNR-010 to 012 failed before the change and pass after it. Interface guideline review of the change: no markup changed and the notice is already in a polite live region; no new finding.

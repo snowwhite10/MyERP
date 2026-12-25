@@ -51,7 +51,7 @@ function detail(s: Settlement, server: Server): string {
     + `"sourceType":"Invoice","sourceId":${900 + l.receivableId},"sourceDocumentNo":"SI202611${l.receivableId}",`
     + `"postingDate":"${server.receivables?.[l.receivableId]?.postingDate ?? s.businessDate}"}`);
   return summary(s).replace(/,"lineCount":\d+/, '').replace(/}$/, `,"receiptUnappliedAmount":${server.unapplied[s.receiptId] ?? 'null'},`
-    + `"remark":${JSON.stringify(s.remark)},"createdAt":"2026-11-14T09:00:00","createdBy":1,"updatedAt":null,"updatedBy":null,"lines":[${lines.join(',')}]}`);
+    + `"journalId":${s.status === 'Posted' ? 601 : 'null'},"remark":${JSON.stringify(s.remark)},"createdAt":"2026-11-14T09:00:00","createdBy":1,"updatedAt":null,"updatedBy":null,"lines":[${lines.join(',')}]}`);
 }
 
 /**
@@ -272,6 +272,59 @@ test('FI-SETL-UI-104 pending flow, withdraw, delete with confirmation and a stal
   await expect(page.getByTestId('fi-settle-row-4')).toHaveCount(0);
   await expect(page.getByTestId('fi-settle-error')).toHaveCount(0);
   expect(server.settlements[3].deleted).toBe(true);
+});
+
+test('FI-SETBNR-013/014 the waiting notice follows the SYS decision: posted, rejected, withdrawn elsewhere', async ({ page }) => {
+  const server = seeded();
+  server.flowSteps = 1;
+  await mockServer(page, server);
+  await page.goto(PAGE);
+  const notice = page.getByTestId('fi-settle-notice');
+  const search = page.getByTestId('fi-settle-search');
+  const target = server.settlements[0];
+  const submit = async () => {
+    await page.getByTestId('fi-settle-submit-1').click();
+    await expect(notice).toHaveAttribute('data-type', 'info');
+    await expect(notice).toContainText('已送審，等待審批；尚未減少任何應收');
+  };
+  await submit();
+  // Not decided yet: searching again keeps the waiting notice.
+  await search.click();
+  await expect(notice).toContainText('等待審批');
+  // Withdrawn in another window.
+  Object.assign(target, { status: 'Draft', version: target.version + 1 });
+  await search.click();
+  await expect(notice).toContainText('核銷單 ST20261101 已撤回，回到草稿');
+  await expect(page.getByTestId('fi-settle-status-1')).toHaveText('草稿');
+  // Rejected in SYS: nothing was applied.
+  await submit();
+  Object.assign(target, { status: 'Rejected', version: target.version + 1 });
+  await search.click();
+  await expect(notice).toHaveAttribute('data-type', 'warning');
+  await expect(notice).toContainText('核銷單 ST20261101 已被駁回，沒有核銷任何應收');
+  await expect(notice).not.toContainText('等待審批');
+  await expect(page.getByTestId('fi-settle-status-1')).toHaveText('已駁回');
+  expect(server.unapplied[31]).toBe('1200.5');
+  await capture(page, 'rejected-later-light-zh-Hant');
+  // Corrected elsewhere, submitted again here, then approved and posted in SYS.
+  Object.assign(target, { status: 'Draft', version: target.version + 1 });
+  await search.click();
+  await submit();
+  Object.assign(target, { status: 'Posted', version: target.version + 2 });
+  Object.assign(server.open, { 10: '100', 11: '0' }); server.unapplied[31] = '250.3766';
+  await search.click();
+  await expect(notice).toHaveAttribute('data-type', 'success');
+  await expect(notice).toContainText('核銷單 ST20261101 已核准並過帳（傳票 #601）：已核銷 950.1234 TWD。收款單 RC20261101 尚餘未核銷款 250.3766 TWD');
+  await expect(notice).not.toContainText('等待審批');
+  await expect(page.getByTestId('fi-settle-status-1')).toHaveText('已過帳');
+  await capture(page, 'posted-later-light-zh-Hant');
+  // The saved detail agrees with the notice.
+  await page.getByTestId('fi-settle-view-1').click();
+  await expect(page.getByTestId('fi-settle-detail-journal')).toHaveText('#601');
+  await expect(page.getByTestId('fi-settle-detail-unapplied')).toHaveText('250.3766 TWD');
+  await expect(page.getByTestId('fi-settle-detail')).toContainText('SI20261110');
+  await chooseTheme(page, 'dark'); await expectReadableText(notice);
+  await capture(page, 'posted-later-dark-zh-Hant');
 });
 
 test('FI-SETL-UI-105 empty, search-empty, server error with trace ID and network loss', async ({ page, pageErrors }) => {

@@ -12,6 +12,8 @@ using MyERP.Modules.Finance.Domain;
 using MyERP.Modules.Finance.Infrastructure;
 using MyERP.Modules.MasterData.Domain;
 using MyERP.Modules.MasterData.Infrastructure;
+using MyERP.Modules.Sales.Domain;
+using MyERP.Modules.Sales.Infrastructure;
 using MyERP.Modules.System.Application;
 using MyERP.Modules.System.Application.Auth;
 using MyERP.Modules.System.Application.Authorization;
@@ -319,6 +321,57 @@ public sealed class CollectionSettlementHttpTests(TestDatabase database) : IAsyn
     }
 
     [Fact]
+    public async Task DetailLabelsLinesByOwnCompanyInvoiceNumberAndShowsTheJournalOnlyOncePosted()
+    {
+        // FI-SETBNR-003／004（ADR-279）：明細行 sourceDocumentNo 為本公司 SD 發票單號；發票不存在或屬於其他公司時為 null
+        // （不洩漏他公司單號）；journalId 在草稿、待審、駁回時為 null，過帳後等於總帳傳票。只需 AR.SETTLEMENT 權限。
+        var setup = await SetupAsync();
+        var foreignCompany = TestCompanies.Next();
+        var ownInvoice = await SeedSalesInvoiceAsync(setup.Company, setup.Customer, "SI-OWN-1");
+        var foreignInvoice = await SeedSalesInvoiceAsync(foreignCompany, setup.Customer, "SI-FOREIGN-1");
+        var own = await AddReceivableAsync(setup, ownInvoice, 100m);
+        var foreign = await AddReceivableAsync(setup, foreignInvoice, 60m);
+        var (approverId, approver) = await LoginWithIdAsync(setup.Company, ["SYS.APPROVAL.VIEW", "SYS.APPROVAL.PROCESS"]);
+        await FlowAsync(setup, approverId);
+        var writer = await LoginAsync(setup.Company, Writer);
+        var id = (await CreateAsync(writer, setup, [(own, 100m), (foreign, 60m), (setup.InvoiceA, 40m)]))
+            .GetProperty("id").GetInt64();
+
+        async Task<JsonElement> ExpectAsync(string status, bool journal)
+        {
+            var detail = await ReadAsync(writer, id);
+            Assert.Equal(status, detail.GetProperty("status").GetString());
+            Assert.Equal(journal ? JsonValueKind.Number : JsonValueKind.Null, detail.GetProperty("journalId").ValueKind);
+            var numbers = detail.GetProperty("lines").EnumerateArray().ToDictionary(
+                x => x.GetProperty("receivableId").GetInt64(), x => x.GetProperty("sourceDocumentNo").GetString());
+            Assert.Equal(new Dictionary<long, string?> { [own] = "SI-OWN-1", [foreign] = null, [setup.InvoiceA] = null },
+                numbers);
+            return detail;
+        }
+        async Task DecideAsync(int version, string action)
+        {
+            var instance = (await SubmitAsync(writer, id, version, HttpStatusCode.OK)).GetProperty("approval")
+                .GetProperty("instanceId").GetInt64();
+            await ExpectAsync("Pending", journal: false);
+            using var decided = await approver.PostAsJsonAsync($"/api/v1/sys/approvals/{instance}/{action}",
+                new { comment = "x", version = 1 }, Ct);
+            Assert.Equal(HttpStatusCode.OK, decided.StatusCode);
+        }
+
+        await ExpectAsync("Draft", journal: false);
+        await DecideAsync(1, "reject");
+        var rejected = await ExpectAsync("Rejected", journal: false);
+        using (var edited = await writer.PutAsJsonAsync($"{Root}/{id}", Body(setup,
+                   [(own, 100m), (foreign, 60m), (setup.InvoiceA, 40m)], version: rejected.GetProperty("version").GetInt32()), Ct))
+            Assert.Equal(HttpStatusCode.OK, edited.StatusCode);
+        await DecideAsync((await ReadAsync(writer, id)).GetProperty("version").GetInt32(), "approve");
+        var posted = await ExpectAsync("Posted", journal: true);
+        Assert.Equal(await SqlAsync<long>("SELECT gl_journal_id AS [Value] FROM dbo.ar_collection_settlement " +
+            $"WHERE company_id={setup.Company} AND source_id={id}"), posted.GetProperty("journalId").GetInt64());
+        Assert.Equal(800m, posted.GetProperty("receiptUnappliedAmount").GetDecimal());
+    }
+
+    [Fact]
     public async Task ZeroStepFlowPostsDuringSubmit()
     {
         // FI-COLL-SHTTP-007（零步驟）：沒有啟用流程 → SYS 自動核准，送審回應即 Posted 並含核銷過帳結果。
@@ -595,6 +648,51 @@ public sealed class CollectionSettlementHttpTests(TestDatabase database) : IAsyn
         }
         return new(companyId, customerId, receiptId, receipt.GetProperty("documentNo").GetString()!, draftReceipt,
             invoiceA, invoiceB, other, admin);
+    }
+
+    /// <summary>SD 自有的訂單與發票表頭（只供單號標籤；發票過帳已另有測試）。</summary>
+    private async Task<long> SeedSalesInvoiceAsync(long companyId, long customerId, string documentNo)
+    {
+        await using var db = new MyErpDbContext(
+            new DbContextOptionsBuilder<MyErpDbContext>().UseMyErpSqlServer(database.ConnectionString).Options,
+            [new SalesInvoiceDbModel(), new SalesDeliveryDbModel(), new SalesOrderDbModel(), new SalesPriceRuleDbModel()],
+            new FixedCompany(companyId));
+        var day = new DateOnly(2026, 11, 2);
+        var order = new SalesOrder
+        {
+            CompanyId = companyId, OwnerUserId = 7, DocumentNo = "SO-" + documentNo, CustomerId = customerId,
+            CustomerCode = "C1", CustomerName = "Customer", BusinessDate = day, CurrencyCode = "TWD",
+            BaseCurrencyCode = "TWD", ExchangeRate = 1m, OriginalNet = 100m, OriginalGross = 100m, BaseNet = 100m,
+            BaseGross = 100m
+        };
+        db.Add(order);
+        await db.SaveChangesAsync(Ct);
+        var invoice = new SalesInvoice
+        {
+            CompanyId = companyId, DocumentNo = documentNo, RequestKey = documentNo, RequestFingerprint = documentNo,
+            CustomerId = customerId, OrderId = order.Id, BusinessDate = day, CurrencyCode = "TWD",
+            BaseCurrencyCode = "TWD", ExchangeRate = 1m, OriginalNet = 100m, OriginalGross = 100m, BaseNet = 100m,
+            BaseGross = 100m
+        };
+        db.Add(invoice);
+        await db.SaveChangesAsync(Ct);
+        return invoice.Id;
+    }
+
+    private async Task<long> AddReceivableAsync(Setup setup, long invoiceId, decimal amount)
+    {
+        await using var db = new MyErpDbContext(
+            new DbContextOptionsBuilder<MyErpDbContext>().UseMyErpSqlServer(database.ConnectionString).Options,
+            [new CustomerCreditDbModel()], new FixedCompany(setup.Company));
+        var receivable = new PostedReceivable
+        {
+            CompanyId = setup.Company, CustomerId = setup.Customer, SourceType = "Invoice", SourceId = invoiceId,
+            BaseCurrency = "TWD", OriginalBaseAmount = amount, OpenBaseAmount = amount,
+            PostingDate = new DateOnly(2026, 11, 2)
+        };
+        db.Add(receivable);
+        await db.SaveChangesAsync(Ct);
+        return receivable.Id;
     }
 
     private static async Task FlowAsync(Setup setup, long approverId)

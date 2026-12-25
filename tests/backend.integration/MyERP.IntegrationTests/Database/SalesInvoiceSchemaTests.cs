@@ -324,6 +324,44 @@ public sealed class SalesInvoiceSchemaTests(TestDatabase database)
             port.ReadInvoiceAsync(companyId, invoice.Id, dbTransaction, Ct));
     }
 
+    [Fact]
+    public async Task FinanceNumberPortReturnsOnlyTheCurrentCompanysInvoiceNumbers()
+    {
+        // FI-SETBNR-001／002 (ADR-279): numbers for own invoices (duplicates collapse); missing, foreign and non-positive
+        // IDs are absent; a company argument that is not the current company, or no IDs, gives nothing.
+        var companyId = TestCompanies.Next();
+        var otherCompanyId = TestCompanies.Next();
+        var source = await SeedSourceAsync(companyId);
+        var first = await SeedInvoiceAsync(companyId, source, "N1");
+        var second = await SeedInvoiceAsync(companyId, source, "N2");
+        var foreign = await SeedInvoiceAsync(otherCompanyId, await SeedSourceAsync(otherCompanyId), "F1");
+        await using var db = Context(companyId);
+        var port = new SalesInvoiceNumberSource(db);
+
+        var numbers = await port.GetInvoiceNumbersAsync(companyId,
+            [first, second, first, foreign, second + 1_000_000, 0, -5], Ct);
+
+        Assert.Equal(new Dictionary<long, string> { [first] = "INV-N1", [second] = "INV-N2" },
+            numbers.ToDictionary(x => x.Key, x => x.Value));
+        Assert.Empty(await port.GetInvoiceNumbersAsync(companyId, [foreign], Ct));
+        Assert.Empty(await port.GetInvoiceNumbersAsync(otherCompanyId, [foreign, first], Ct));
+        Assert.Empty(await port.GetInvoiceNumbersAsync(companyId, [], Ct));
+        Assert.Empty(await port.GetInvoiceNumbersAsync(0, [first], Ct));
+        await Assert.ThrowsAsync<ArgumentNullException>(() => port.GetInvoiceNumbersAsync(companyId, null!, Ct));
+        await using var otherDb = Context(otherCompanyId);
+        Assert.Equal("INV-F1", Assert.Single(await new SalesInvoiceNumberSource(otherDb)
+            .GetInvoiceNumbersAsync(otherCompanyId, [foreign, first], Ct)).Value);
+    }
+
+    private async Task<long> SeedInvoiceAsync(long companyId, Source source, string suffix)
+    {
+        await using var db = Context(companyId);
+        var invoice = NewInvoice(companyId, source, suffix);
+        db.Add(invoice);
+        await db.SaveChangesAsync(Ct);
+        return invoice.Id;
+    }
+
     private static SalesInvoice NewInvoice(long companyId, Source source, string suffix)
     {
         var invoice = new SalesInvoice
