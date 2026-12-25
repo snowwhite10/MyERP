@@ -1,5 +1,15 @@
 # PUR 測試計劃
 
+## WU-PUR-RECEIPT-DETAIL-NULL-T — 已過帳收貨行只保存已入庫數量（2026-12-25T15:13:44+08:00）
+
+| ID | 類別 | 情境與斷言 | 層級 | 需求 | 結果 |
+|---|---|---|---|---|---|
+| PUR-RECV-NULL-001 | 正常／邊界 | 真實 SQL＋HTTP：Posted 收貨三行——只有 posted_received 3（數量／倉庫／成本 NULL）、數量 2＋倉庫但成本 NULL、數量 NULL＋倉庫＋成本 0（已入庫 1.5）。GET 詳情 200，數量 3／2／1.5，第 1 行 warehouseId／warehouseCode／unitCost 為 null、第 2 行 unitCost null、第 3 行 unitCost 0；列表 lineCount 3、totalQuantity 6.5 等於詳情加總；英文 CSV 標頭 X-Export-Row-Count 3，缺少的倉庫／成本留空、成本 0 寫 0、已入庫數量照寫。 | I | BR-PUR-028h、REQ_F4114.2.1 | PASS |
+| PUR-RECV-NULL-002 | 邊界 | CSV 列：倉庫與成本皆 null、只缺成本、只缺倉庫時對應欄位為空字串，成本 0 寫 0；仍為 12 欄。 | U | BR-PUR-028h | PASS |
+| PUR-RECV-UI-026 | 正常／三語 | 介面 4.4：Posted 行缺倉庫或成本時該欄顯示「Not provided」（不顯示 0 或 #null），只缺其一時只顯示一處，數量照顯示；三語均有 notProvided 與不同於 posted 的 postedIncomplete 文字。 | U | BR-PUR-028h | PASS |
+| PUR-RECV-UI-027 | 狀態 | 庫存說明：Posted 只缺倉庫、只缺成本、兩者皆缺時為 postedIncomplete；資料完整（含成本 0）與無明細時為 posted；Draft／PendingApproval／Rejected 即使行缺值仍顯示各自說明。另以暫時改壞判斷（`||` 改 `&&`）確認本案會失敗後還原。 | U | BR-PUR-028h | PASS |
+| PUR-RECV-NULL-NA | 不適用 | 唯讀讀取：無輸入、重複代碼、409、部分結果或檔案上傳；權限、跨公司與資料範圍沿用 PUR-RECV-LST-003 與既有詳情測試；此類行不可作退貨來源由退貨選項測試處理；前端 403／500／逾時沿用 PUR-RECV-UI-002／007。 | — | BR-PUR-028h | N/A |
+
 ## WU-PUR-INV-UX-P3b — 4.19 已過帳財務參照深連結（2026-12-03T16:35:23+08:00）
 
 | ID | 類別 | 情境與斷言 | 層級 | 需求 | 結果 |

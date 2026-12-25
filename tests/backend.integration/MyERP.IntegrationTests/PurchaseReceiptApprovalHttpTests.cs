@@ -173,6 +173,89 @@ public sealed class PurchaseReceiptApprovalHttpTests(TestDatabase database) : IA
         Assert.Equal((inactiveInstance, inactiveVersion, ApprovalStatus.Pending), await InstanceStateAsync(company, inactive.Id));
     }
 
+    /// <summary>
+    /// PUR-RECV-NULL-001（BR-PUR-028h）：已過帳收貨行只保存 posted_received（數量／倉庫／成本 NULL）、只缺成本、只缺數量
+    /// （成本 0）時，真實 API 詳情 200，數量取已入庫數量，缺少的倉庫／成本為 null（成本 0 保留 0）；列表合計等於詳情數量
+    /// 加總；CSV 缺少的倉庫／成本留空、不寫 0。
+    /// </summary>
+    [Fact]
+    public async Task PostedLinesWithOnlyPostedQuantityReadThroughDetailListAndExport()
+    {
+        var company = await NewCompanyAsync("Receipt HTTP posted nulls");
+        using var http = factory.CreateClient();
+        var (userId, token) = await CreateUserAsync(http);
+        await GrantAsync(userId, company, DataScope.Company,
+            PurchasingPermissions.ReceiptView, PurchasingPermissions.ReceiptExport);
+        var md = await SeedMasterDataAsync(company, userId);
+        var (orderId, lineIds) = await SeedOrderAsync(company, userId, md, 5m, 5m, 5m);
+        long receiptId;
+        string documentNo;
+        await using (var db = Context(company, userId))
+        {
+            var receipt = new PurchaseReceiptSource
+            {
+                CompanyId = company, PurchaseOrderId = orderId, SupplierId = md.SupplierId, Currency = "TWD",
+                DocumentNo = $"GR-{Guid.NewGuid():N}"[..20], BusinessDate = Day, Status = "Posted", OwnerId = userId
+            };
+            db.Add(receipt);
+            await db.SaveChangesAsync(Ct);
+            db.AddRange(
+                new PurchaseReceiptSourceLine { CompanyId = company, PurchaseReceiptId = receipt.Id, LineNo = 1,
+                    PurchaseOrderLineId = lineIds[0], MaterialId = md.ItemId, PostedReceived = 3m },
+                new PurchaseReceiptSourceLine { CompanyId = company, PurchaseReceiptId = receipt.Id, LineNo = 2,
+                    PurchaseOrderLineId = lineIds[1], MaterialId = md.ItemId, Quantity = 2m,
+                    WarehouseId = md.WarehouseId, PostedReceived = 2m },
+                new PurchaseReceiptSourceLine { CompanyId = company, PurchaseReceiptId = receipt.Id, LineNo = 3,
+                    PurchaseOrderLineId = lineIds[2], MaterialId = md.ItemId, WarehouseId = md.WarehouseId,
+                    UnitCost = 0m, PostedReceived = 1.5m });
+            await db.SaveChangesAsync(Ct);
+            (receiptId, documentNo) = (receipt.Id, receipt.DocumentNo);
+        }
+
+        using var detailResponse = await SendAsync(http, HttpMethod.Get, $"{Route}/{receiptId}", null, token, company);
+        Assert.Equal(HttpStatusCode.OK, detailResponse.StatusCode);
+        var detail = await detailResponse.Content.ReadFromJsonAsync<JsonElement>(Ct);
+        Assert.Equal("Posted", detail.GetProperty("status").GetString());
+        var lines = detail.GetProperty("lines").EnumerateArray().ToArray();
+        Assert.Equal([1, 2, 3], lines.Select(x => x.GetProperty("lineNumber").GetInt32()));
+        Assert.Equal([3m, 2m, 1.5m], lines.Select(x => x.GetProperty("quantity").GetDecimal()));
+        Assert.Equal(JsonValueKind.Null, lines[0].GetProperty("warehouseId").ValueKind);
+        Assert.Equal(JsonValueKind.Null, lines[0].GetProperty("warehouseCode").ValueKind);
+        Assert.Equal(JsonValueKind.Null, lines[0].GetProperty("unitCost").ValueKind);
+        Assert.Equal(md.WarehouseId, lines[1].GetProperty("warehouseId").GetInt64());
+        Assert.Equal($"W{company}", lines[1].GetProperty("warehouseCode").GetString());
+        Assert.Equal(JsonValueKind.Null, lines[1].GetProperty("unitCost").ValueKind);
+        Assert.Equal(md.WarehouseId, lines[2].GetProperty("warehouseId").GetInt64());
+        Assert.Equal(0m, lines[2].GetProperty("unitCost").GetDecimal());
+
+        using var listResponse = await SendAsync(http, HttpMethod.Get,
+            $"{Route}?keyword={Uri.EscapeDataString(documentNo)}", null, token, company);
+        Assert.Equal(HttpStatusCode.OK, listResponse.StatusCode);
+        var item = Assert.Single((await listResponse.Content.ReadFromJsonAsync<JsonElement>(Ct))
+            .GetProperty("items").EnumerateArray());
+        Assert.Equal(receiptId, item.GetProperty("id").GetInt64());
+        Assert.Equal(3, item.GetProperty("lineCount").GetInt32());
+        Assert.Equal(lines.Sum(x => x.GetProperty("quantity").GetDecimal()), item.GetProperty("totalQuantity").GetDecimal());
+        Assert.Equal(6.5m, item.GetProperty("totalQuantity").GetDecimal());
+
+        var export = new HttpRequestMessage(HttpMethod.Get, $"{Route}/export?keyword={Uri.EscapeDataString(documentNo)}");
+        export.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
+        export.Headers.Add("X-Company-Id", company.ToString(CultureInfo.InvariantCulture));
+        export.Headers.AcceptLanguage.ParseAdd("en");
+        using var exportResponse = await http.SendAsync(export, Ct);
+        Assert.Equal(HttpStatusCode.OK, exportResponse.StatusCode);
+        Assert.Equal("3", exportResponse.Headers.GetValues("X-Export-Row-Count").Single());
+        var rows = (await exportResponse.Content.ReadAsStringAsync(Ct)).TrimStart('\uFEFF').Split("\r\n");
+        Assert.Equal(5, rows.Length); // header, three lines, trailing CRLF
+        Assert.Equal("", rows[4]);
+        // Columns: … line no, item, quantity, warehouse, unit cost, posted received.
+        string Tail(string row) => string.Join(',', row.Split(',')[6..]);
+        Assert.Equal($"1,{md.ItemId},3,,,3", Tail(rows[1]));
+        Assert.Equal($"2,{md.ItemId},2,{md.WarehouseId},,2", Tail(rows[2]));
+        Assert.Equal($"3,{md.ItemId},1.5,{md.WarehouseId},0,1.5", Tail(rows[3]));
+        Assert.All(rows[1..4], row => Assert.StartsWith($"{documentNo},2028-02-29,Posted,", row));
+    }
+
     // ------------------------------------------------------------------ helpers
 
     private sealed record MasterData(long SupplierId, long ItemId, long WarehouseId);

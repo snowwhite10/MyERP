@@ -324,4 +324,49 @@ describe('PUR-RECV-UI 介面 4.4 purchase receipt page', () => {
     expect(ctx.text('pur-receipt-order')).toBe('PO-1');
     expect(ctx.by('pur-receipt-order-clear')).not.toBeNull();
   });
+
+  /** A posted line that recorded only its posted quantity: the server sends the posted quantity and null warehouse / cost (BR-PUR-028h). */
+  const incomplete = (status: string, warehouse: boolean, cost: boolean) => detailJson(1, status)
+    .replace('"quantity":4,"warehouseId":4,"unitCost":2,', `"quantity":4,"warehouseId":${warehouse ? 4 : 'null'},"unitCost":${cost ? 2 : 'null'},`);
+
+  it('PUR-RECV-UI-026 a posted line without a recorded warehouse or unit cost shows “Not provided”, never 0 or #null, beside its posted quantity', async () => {
+    const ctx = await create();
+    await open(ctx, incomplete('Posted', false, false));
+    const line = ctx.text('pur-receipt-line-3')!;
+    expect(line.match(/Not provided/g)).toHaveLength(2);
+    expect(line).toContain('4');
+    expect(line).not.toContain('#null');
+    expect(line).not.toContain('#4');
+    expect(ctx.text('pur-receipt-line-1')).not.toContain('Not provided');
+    await open(ctx, incomplete('Posted', true, false));
+    expect(ctx.text('pur-receipt-line-3')!.match(/Not provided/g)).toHaveLength(1);
+    expect(ctx.text('pur-receipt-line-3')).toContain('#4');
+    await open(ctx, incomplete('Posted', false, true));
+    expect(ctx.text('pur-receipt-line-3')!.match(/Not provided/g)).toHaveLength(1);
+    expect(ctx.text('pur-receipt-line-3')).toContain('2');
+    expect(ctx.text('pur-receipt-line-3')).not.toContain('#4');
+    for (const pur of [enPur, hantPur, hansPur]) {
+      expect(pur.receipt.notProvided).toBeTruthy();
+      expect(pur.receipt.stockHint.postedIncomplete).toBeTruthy();
+      expect(pur.receipt.stockHint.postedIncomplete).not.toBe(pur.receipt.stockHint.posted);
+    }
+  });
+
+  it('PUR-RECV-UI-027 the stock note says data is incomplete only for posted receipts missing a warehouse or cost; complete (cost 0) and other states keep their note', async () => {
+    const ctx = await create();
+    const note = enPur.receipt.stockHint;
+    for (const [warehouse, cost] of [[false, true], [true, false], [false, false]] as const) {
+      await open(ctx, incomplete('Posted', warehouse, cost));
+      expect(ctx.text('pur-receipt-stock-hint')).toBe(note.postedIncomplete);
+    }
+    await open(ctx, detailJson().replace('"quantity":4,"warehouseId":4,"unitCost":2,', '"quantity":4,"warehouseId":4,"unitCost":0,'));
+    expect(ctx.text('pur-receipt-stock-hint')).toBe(note.posted);
+    expect(ctx.text('pur-receipt-line-3')).not.toContain('Not provided');
+    await open(ctx, detailJson(1, 'Posted', false));
+    expect(ctx.text('pur-receipt-stock-hint')).toBe(note.posted);
+    for (const [status, key] of [['Draft', 'draft'], ['PendingApproval', 'pendingApproval'], ['Rejected', 'rejected']] as const) {
+      await open(ctx, incomplete(status, false, false));
+      expect(ctx.text('pur-receipt-stock-hint')).toBe(note[key]);
+    }
+  });
 });

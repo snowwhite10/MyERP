@@ -27,6 +27,21 @@ public sealed class PurchaseReceiptCsvTests
         Assert.Equal(PurchaseReceiptCsv.Headers("zh-Hant"), PurchaseReceiptCsv.Headers("fr"));
     }
 
+    [Fact] // PUR-RECV-NULL-002 (BR-PUR-028h)
+    public void PostedLineWithoutWarehouseOrCostLeavesThoseCellsEmptyNeverZero()
+    {
+        var row = new PurchaseReceiptCsvRow("GR-1", new DateOnly(2028, 2, 29), "Posted", "PO-1",
+            9, "TWD", 1, 11, 3m, null, null, 3m);
+        Assert.Equal("GR-1,2028-02-29,Posted,PO-1,9,TWD,1,11,3,,,3", PurchaseReceiptCsv.Line(row, "en"));
+        Assert.Equal("GR-1,2028-02-29,Posted,PO-1,9,TWD,1,11,3,91,,3",
+            PurchaseReceiptCsv.Line(row with { WarehouseId = 91 }, "en"));
+        Assert.Equal("GR-1,2028-02-29,Posted,PO-1,9,TWD,1,11,3,,4.5,3",
+            PurchaseReceiptCsv.Line(row with { UnitCost = 4.5m }, "en"));
+        Assert.Equal("GR-1,2028-02-29,Posted,PO-1,9,TWD,1,11,3,91,0,3",
+            PurchaseReceiptCsv.Line(row with { WarehouseId = 91, UnitCost = 0m }, "en"));
+        Assert.Equal(12, PurchaseReceiptCsv.Line(row, "zh-Hant").Split(',').Length);
+    }
+
     [Fact]
     public void LimitIsInclusiveAndOverLimitFailsBeforeWriting()
     {
