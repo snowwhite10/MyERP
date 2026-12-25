@@ -2070,3 +2070,19 @@ Result: 3/3 real (first run found the zero-step submit answers version 3, not 2 
 | — | Not applicable | Duplicates, partial results, document state, relations and files: the menu holds no data. Save errors 403 / 422 / 500 / timeout: SD-DEL-CR-022 and SD-DEL-QA-004/005. Direct URL without permission: SD-DEL-QA-007. | — | — | — |
 
 Mutation check: with the `hiddenWith` rule disabled, 001–003, 005 and 006 fail; restored, all pass.
+
+### WU-SD-004c3a-T Cause and "nothing changed" messages on sales outbound (2026-12-25T15:56:47+08:00)
+
+| ID | Category | Scenario / expected | Level | Trace | Result |
+|---|---|---|---|---|---|
+| SD-DEL-MSG-001 | Error / boundary | 2.7 submit, withdraw and delete: offline, 503 and the 6 s timeout (nothing shown at 5,999 ms) each say the result is unconfirmed "(timeout, network or server error)", pause the action and show neither success nor "nothing changed"; only 503 adds the server error. | U | REQ_IO_A2.7.12 | PASS |
+| SD-DEL-MSG-002 | Error | 2.7: a reply that does not match the request is unconfirmed without naming the network. | U | REQ_IO_A2.7.12 | PASS |
+| SD-DEL-MSG-003 | Permission | 2.7 submit, withdraw and delete 403: no permission, the matching "nothing was saved / deleted" sentence, no uncertain notice, the row stays. | U | REQ_IO_A2.7.12 | PASS |
+| SD-DEL-MSG-004 | Permission | 2.8 save 403, with the permission code or without a body: "nothing was saved", input kept, Save enabled; a later successful save clears the error. | U | REQ_IO_A2.8.7 | PASS |
+| SD-DEL-MSG-005 | Permission | 2.9 save and delete 403, with or without a body: each names its own action and says nothing changed; input kept, not shown as stale, saved or deleted. | U | REQ_IO_A2.9.6, REQ_IO_A2.9.7 | PASS |
+| SD-DEL-MSG-006 | Error / permission | 2.7: offline (three languages) and timed-out submits name the cause; delete 403 says nothing was deleted (three languages). Data: after a reload the row is still Draft; requests are exactly POST, POST, DELETE. | E | REQ_IO_A2.7.12 | PASS |
+| SD-DEL-MSG-007 | Permission | 2.8 save 403 in three languages, quantity 5.25 kept. Data: one POST; the list has no outbound. | E | REQ_IO_A2.8.7 | PASS |
+| SD-DEL-MSG-008 | Permission | 2.9 save 403 then delete 403 in three languages, edited quantity kept. Data: after a reload the saved quantity is still 2; requests are exactly PUT, DELETE. | E | REQ_IO_A2.9.6, REQ_IO_A2.9.7 | PASS |
+| — | Not applicable | Duplicates, partial results, relations and files: these messages have none. 409, 404, 422 and status changes: SD-DEL-ACT-014 to 016, SD-DEL-CR-014, SD-DEL-ED-016 to 018. 2.8 / 2.9 offline and timeout: SD-DEL-QA-004 to 006. | — | — | — |
+
+Mutation check: with the WU-SD-004c3a product lines undone, 001, 004, 005 (7 unit cases) and 006 to 008 fail; 002 and 003 guard behaviour that change did not touch. Restored, all pass.

@@ -400,6 +400,105 @@ test('SD-DEL-QA-006 2.9 edit: load 403/timeout and save 403/offline/timeout keep
   expect(puts).toBe(3);
 });
 
+/** The message in all three languages; no screenshots, the QA states above already have them. */
+async function expectMessage(page: Page, testId: string, messages: Record<(typeof LANGUAGES)[number], string>): Promise<void> {
+  for (const language of ['en', 'zh-Hans', 'zh-Hant'] as const) {
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await chooseLanguage(page, language);
+    await expect(page.getByTestId(testId)).toContainText(messages[language]);
+    await expect(page.getByTestId(testId)).not.toContainText(UNTRANSLATED);
+  }
+}
+const UNCONFIRMED = { en: '(timeout, network or server error)', 'zh-Hans': '（超时、网络或服务器错误）', 'zh-Hant': '（逾時、網絡或伺服器錯誤）' };
+const twoLines = (): Stored => ({ status: 'Draft', version: 3, businessDate: '2026-11-21', lines: [
+  { lineNo: 1, orderLineId: 91, warehouseId: 4, locationId: null, quantity: 2 },
+  { lineNo: 2, orderLineId: 93, warehouseId: 4, locationId: null, quantity: 2 }] });
+
+test('SD-DEL-MSG-006 2.7 offline and timed-out actions name the cause; a refused delete says nothing was deleted', async ({ page, pageErrors }) => {
+  test.setTimeout(60_000);
+  pageErrors.allow(/Failed to load resource: (the server responded with a status of 403|net::ERR_FAILED|net::ERR_TIMED_OUT)/);
+  const stored = twoLines(), before = structuredClone(stored);
+  const writes: string[] = [];
+  await page.route('**/api/v1/sal/deliveries**', route => {
+    const method = route.request().method(), path = new URL(route.request().url()).pathname;
+    if (method !== 'GET') {
+      writes.push(method);
+      if (method === 'DELETE') return route.fulfill({ status: 403, json: { status: 403, errorCode: 'COMMON.PERMISSION.DENIED' } });
+      return writes.length === 1 ? route.abort('failed') : hold(route);
+    }
+    return route.fulfill({ json: path.endsWith('/61') ? detailOf(stored) : summaryOf(stored) });
+  });
+  await page.goto('/sal/deliveries');
+  await page.getByTestId('sd-delivery-open-61').click();
+  await page.getByTestId('sd-delivery-submit').click(); await page.getByTestId('erp-message-ok').click();
+  await expectMessage(page, 'sd-delivery-action-stale', UNCONFIRMED);
+  await page.getByTestId('sd-delivery-action-refresh').click();
+  await page.getByTestId('sd-delivery-submit').click(); await page.getByTestId('erp-message-ok').click();
+  await expect(page.getByTestId('sd-delivery-action-stale')).toContainText(UNCONFIRMED['zh-Hant'], { timeout: 10_000 });
+  await page.getByTestId('sd-delivery-action-refresh').click();
+  await page.getByTestId('sd-delivery-delete').click(); await page.getByTestId('erp-message-ok').click();
+  await expect(page.getByTestId('sd-delivery-action-error')).toContainText('您沒有執行此操作的權限');
+  await expectMessage(page, 'sd-delivery-action-unchanged', { en: 'Nothing was deleted.', 'zh-Hans': '没有删除任何数据。', 'zh-Hant': '沒有刪除任何資料。' });
+  await expect(page.getByTestId('sd-delivery-action-notice')).toHaveCount(0);
+  // The saved outbound read again is the one from before the three attempts.
+  await page.reload();
+  await expect(page.getByTestId('sd-delivery-row-61')).toContainText('草稿');
+  expect(stored).toEqual(before);
+  expect(writes).toEqual(['POST', 'POST', 'DELETE']);
+});
+
+test('SD-DEL-MSG-007 2.8 a save refused with 403 says nothing was saved and the list has no new draft', async ({ page, pageErrors }) => {
+  pageErrors.allow(/Failed to load resource: the server responded with a status of 403/);
+  let posts = 0;
+  await routeOptions(page);
+  await page.route(/\/api\/v1\/sal\/deliveries(\?.*)?$/, route => {
+    if (route.request().method() !== 'POST') return route.fulfill({ json: summaryOf(null) });
+    posts++;
+    return route.fulfill({ status: 403, json: { status: 403, errorCode: 'COMMON.PERMISSION.DENIED' } });
+  });
+  await page.goto('/sal/deliveries/new');
+  await chooseOrderAndWarehouses(page);
+  await page.getByTestId('sd-delivery-create-quantity-1').fill('5.25');
+  await page.getByTestId('sd-delivery-create-save').click();
+  await expectMessage(page, 'sd-delivery-create-error', { en: 'You do not have permission to save this outbound; nothing was saved.',
+    'zh-Hans': '你没有保存出货单的权限，数据没有保存。', 'zh-Hant': '你沒有儲存出貨單的權限，資料沒有儲存。' });
+  await expect(page.getByTestId('sd-delivery-create-uncertain')).toHaveCount(0);
+  await expect(page.getByTestId('sd-delivery-create-quantity-1')).toHaveValue('5.25');
+  await expect(page.getByTestId('sd-delivery-create-save')).toBeEnabled();
+  page.on('dialog', dialog => dialog.accept());
+  await page.goto('/sal/deliveries');
+  await expect(page.getByTestId('sd-delivery-table')).toContainText('尚未有出貨單');
+  expect(posts).toBe(1);
+});
+
+test('SD-DEL-MSG-008 2.9 a save and a delete refused with 403 say nothing changed; the saved outbound is unchanged', async ({ page, pageErrors }) => {
+  pageErrors.allow(/Failed to load resource: the server responded with a status of 403/);
+  const writes: string[] = [];
+  await routeOptions(page);
+  await page.route(/\/api\/v1\/sal\/deliveries\/61(\?.*)?$/, route => {
+    const method = route.request().method();
+    if (method === 'GET') return route.fulfill({ json: detailOf(twoLines()) });
+    writes.push(method);
+    return route.fulfill({ status: 403, json: { status: 403, errorCode: 'COMMON.PERMISSION.DENIED' } });
+  });
+  await page.goto('/sal/deliveries/61/edit');
+  await page.getByTestId('sd-delivery-edit-quantity-1').fill('3');
+  await page.getByTestId('sd-delivery-edit-save').click();
+  await expectMessage(page, 'sd-delivery-edit-error', { en: 'You do not have permission to save this outbound; nothing was saved.',
+    'zh-Hans': '你没有保存此出货单的权限，数据没有变更。', 'zh-Hant': '你沒有儲存此出貨單的權限，資料沒有變更。' });
+  await page.getByTestId('sd-delivery-edit-delete').click(); await page.getByTestId('erp-message-ok').click();
+  await expectMessage(page, 'sd-delivery-edit-error', { en: 'You do not have permission to delete this outbound; nothing changed.',
+    'zh-Hans': '你没有删除此出货单的权限，数据没有变更。', 'zh-Hant': '你沒有刪除此出貨單的權限，資料沒有變更。' });
+  await expect(page.getByTestId('sd-delivery-edit-stale')).toHaveCount(0);
+  await expect(page.getByTestId('sd-delivery-edit-deleted')).toHaveCount(0);
+  await expect(page.getByTestId('sd-delivery-edit-success')).toHaveCount(0);
+  await expect(page.getByTestId('sd-delivery-edit-quantity-1')).toHaveValue('3');
+  page.on('dialog', dialog => dialog.accept());
+  await page.reload();
+  await expect(page.getByTestId('sd-delivery-edit-quantity-1')).toHaveValue('2');
+  expect(writes).toEqual(['PUT', 'DELETE']);
+});
+
 test.describe('SD-DEL-QA-007 no delivery permission', () => {
   test.use({ authorization: { companies: [{ id: 1, code: 'TW01', name: 'Taipei', isDefault: true }],
     companyId: 1, isFullAccess: false, permissions: [{ code: 'SAL.ORDER.VIEW', dataScope: 'Company' }] } });

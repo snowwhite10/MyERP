@@ -283,6 +283,26 @@ describe('SD-DEL-ED sales outbound edit page (interface 2.9)', () => {
     expect(context.by('sd-delivery-edit-deleted')).toBeNull();
   });
 
+  it.each([['save', 'PUT', 'permission to save this outbound; nothing was saved.'],
+    ['delete', 'DELETE', 'permission to delete this outbound; nothing changed.']] as const)(
+    'SD-DEL-MSG-005 a %s refused with 403 names the action, says nothing changed and keeps the input', (action, method, message) => {
+      for (const body of [{ errorCode: 'COMMON.PERMISSION.DENIED' }, null]) {
+        TestBed.resetTestingModule();
+        const context = loaded();
+        context.view.draft.lines[0].quantity = '4';
+        if (action === 'save') context.view.save(); else context.view.remove();
+        context.http.expectOne(r => r.url === API && r.method === method).flush(body, { status: 403, statusText: 'Forbidden' });
+        context.detect();
+        expect(context.text('sd-delivery-edit-error')).toContain(`You do not have ${message}`);
+        expect(context.by('sd-delivery-edit-stale')).toBeNull();
+        expect(context.by('sd-delivery-edit-success')).toBeNull();
+        expect(context.by('sd-delivery-edit-deleted')).toBeNull();
+        expect(context.view.draft.lines[0].quantity).toBe('4');
+        expect((context.by('sd-delivery-edit-save') as HTMLButtonElement).disabled).toBe(false);
+        context.http.verify();
+      }
+    });
+
   it('SD-DEL-ED-024 without DELETE there is no delete button; VIEW and EDIT alone read the balance and pick warehouses (ADR-155)', () => {
     const context = loaded({}, ['SAL.DELIVERY.VIEW', 'SAL.DELIVERY.EDIT']);
     expect(context.by('sd-delivery-edit-delete')).toBeNull();

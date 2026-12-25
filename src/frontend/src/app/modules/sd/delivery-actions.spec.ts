@@ -236,6 +236,65 @@ describe('SD-DEL-ACT sales outbound detail actions', () => {
     expect(text('sd-delivery-action-stale')).toContain('could not confirm the result');
   });
 
+  const ACTIONS = [['submit', 'Draft', 'POST', '/submit'], ['withdraw', 'Pending', 'POST', '/withdraw'], ['delete', 'Draft', 'DELETE', '']] as const;
+  it.each(ACTIONS)('SD-DEL-MSG-001 %s: offline, a gateway error and the 6 s timeout name the cause and pause the actions', async (action, status, method, path) => {
+    const { http, by, text, render } = open(status);
+    const expectUnconfirmed = () => {
+      render();
+      expect(text('sd-delivery-action-stale')).toContain('could not confirm the result (timeout, network or server error)');
+      expect(by('sd-delivery-action-notice')).toBeNull();
+      expect(by('sd-delivery-action-unchanged')).toBeNull();
+      expect((by(`sd-delivery-${action}`) as HTMLButtonElement).disabled).toBe(true);
+    };
+    const sent = () => { by(`sd-delivery-${action}`)!.click(); return http.expectOne(r => r.url === `${API}/5${path}` && r.method === method); };
+    const refresh = () => { by('sd-delivery-action-refresh')!.click(); http.expectOne(`${API}/5`).flush(detail(status, 3)); render(); };
+
+    sent().error(new ProgressEvent('error'), { status: 0 });
+    expectUnconfirmed();
+    expect(by('sd-delivery-action-error')).toBeNull();
+    refresh();
+    sent().flush('', { status: 503, statusText: 'Unavailable' });
+    expectUnconfirmed();
+    expect(text('sd-delivery-action-error')).toContain('could not process the request');
+    refresh();
+    vi.useFakeTimers();
+    try {
+      const request = sent();
+      await vi.advanceTimersByTimeAsync(5999);
+      render();
+      expect(by('sd-delivery-action-stale')).toBeNull();
+      await vi.advanceTimersByTimeAsync(2);
+      expect(request.cancelled).toBe(true);
+      expectUnconfirmed();
+      expect(by('sd-delivery-action-error')).toBeNull();
+    } finally { vi.useRealTimers(); }
+  });
+
+  it('SD-DEL-MSG-002 a reply that does not match is unconfirmed without blaming the network', () => {
+    const { http, by, text, render } = open('Draft');
+    by('sd-delivery-submit')!.click();
+    http.expectOne(`${API}/5/submit`).flush(detail('Draft', 3, false));
+    render();
+    expect(text('sd-delivery-action-stale')).toContain('could not confirm the result.');
+    expect(text('sd-delivery-action-stale')).not.toContain('network');
+  });
+
+  it.each([['submit', 'Draft', 'POST', '/submit', 'Nothing was saved: the outbound is still Draft'],
+    ['withdraw', 'Pending', 'POST', '/withdraw', 'Nothing was saved: the outbound is still pending approval'],
+    ['delete', 'Draft', 'DELETE', '', 'Nothing was deleted']] as const)(
+    'SD-DEL-MSG-003 %s refused with 403 says no permission and nothing changed; it is not an uncertain result', (action, status, method, path, unchanged) => {
+      const { http, by, text, render } = open(status);
+      by(`sd-delivery-${action}`)!.click();
+      const failure = problem(403, { errorCode: 'COMMON.PERMISSION.DENIED' });
+      http.expectOne(r => r.url === `${API}/5${path}` && r.method === method).flush(failure.body, failure.opts);
+      render();
+      expect(text('sd-delivery-action-error')).toContain('do not have permission');
+      expect(text('sd-delivery-action-unchanged')).toContain(unchanged);
+      expect(by('sd-delivery-action-stale')).toBeNull();
+      expect(by('sd-delivery-action-notice')).toBeNull();
+      expect(by('sd-delivery-row-5')).not.toBeNull();
+    });
+
   it('SD-DEL-ACT-018 a user with DELETE but not EDIT deletes a Draft after a danger confirmation; the list reloads', () => {
     expect(granted.has('SAL.DELIVERY.EDIT')).toBe(false);
     const { http, by, text, render } = open('Draft');

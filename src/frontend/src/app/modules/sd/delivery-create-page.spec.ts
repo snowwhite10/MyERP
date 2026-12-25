@@ -171,6 +171,26 @@ describe('SD-DEL-CR sales outbound create page', () => {
     expect((context.by('sd-delivery-create-save') as HTMLButtonElement).disabled).toBe(true);
   });
 
+  it.each([['with the permission code', { errorCode: 'COMMON.PERMISSION.DENIED', traceId: 'trace-403' }], ['without a body', null]])(
+    'SD-DEL-MSG-004 a save refused with 403 %s says nothing was saved, keeps the input and can be retried', (_case, body) => {
+      const context = loaded();
+      chooseWarehouses(context);
+      context.view.draft.lines[0].quantity = '3.25';
+      context.view.save();
+      context.http.expectOne(API).flush(body, { status: 403, statusText: 'Forbidden' });
+      context.fixture.detectChanges();
+      expect(context.text('sd-delivery-create-error')).toContain('You do not have permission to save this outbound; nothing was saved.');
+      expect(context.by('sd-delivery-create-uncertain')).toBeNull();
+      expect(context.by('sd-delivery-create-success')).toBeNull();
+      expect(context.view.draft.lines.map(line => line.quantity)).toEqual(['3.25', '9999999999999.999999']);
+      expect((context.by('sd-delivery-create-save') as HTMLButtonElement).disabled).toBe(false);
+      context.view.save();
+      context.http.expectOne(API).flush(saved('3.25'), { status: 201, statusText: 'Created' });
+      context.fixture.detectChanges();
+      expect(context.by('sd-delivery-create-error')).toBeNull();
+      expect(context.text('sd-delivery-create-success')).toContain('DH0061');
+    });
+
   it('SD-DEL-CR-017 an order no longer Approved, a fully used order and a hidden order are explained and cannot be saved', () => {
     const context = setup();
     select.mockReturnValue(of([{ id: 9, documentNo: 'SO1', customerName: 'Acme' }]));
