@@ -440,6 +440,8 @@ WU-FI-009a2 HTTP checkpoint (2026-12-04T12:55:57+08:00): actual /openapi/v1.json
 
 WU-FI-009a2 Posted HTTP acceptance (2026-12-04T17:03:51+08:00): FI-STMT-008 exercises POST/GET over real Posted invoice evidence and requires GET to preserve the saved amount after a later posting, a fresh POST to include both amounts, role reassignment to return 409 and a narrowed Self scope to return 403. The integration project compiles; this SQL run was stopped for physical memory pressure and is deferred, so these results are not yet claimed.
 
+WU-FI-009a2 Posted HTTP result (2026-12-25T23:16:27+08:00): the deferred FI-STMT-008 case above now passes over real HTTP and SQL Server. No route, field or error code changed.
+
 ## WU-FI-012a2 acquisition Draft API checkpoint (2026-12-08T04:55:05+08:00)
 
 | Method | Route | Permission | Contract |

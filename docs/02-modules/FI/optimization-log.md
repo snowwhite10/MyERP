@@ -1885,3 +1885,9 @@ WU-FI-009a2 deferred verification, FI-STMT-006 HTTP dates (2026-12-25):
 2. Change: tests only. Eight real HTTP cases cover both dates on the POST body and the GET query.
 3. Effect: all cases pass; no product defect was found.
 4. Observation, not changed: a 400 raised by request binding has no `errorCode`, and a JSON body error is keyed by its JSON path (`$.from`). This applies to every API. The first test draft expected an `errorCode` here and failed; the API conventions require one only for 422, so the test was corrected. Whether to align the format is left for phase 2.
+
+WU-FI-009a2 deferred verification, FI-STMT-008 Posted source (2026-12-25T23:33:51+08:00):
+
+1. Problem: the real HTTP case was written on 2026-12-04 but never finished because of low memory.
+2. Change: none to tests or product code. The case was checked against the deferred list, run, and proven able to fail with four temporary faults.
+3. Effect: the case passes and no product defect was found. This was the last deferred verification.
