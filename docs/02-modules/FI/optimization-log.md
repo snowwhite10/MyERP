@@ -1854,3 +1854,9 @@ WU-FI-009a2 deferred verification, FI-STMT-009 saved-read classification (2026-1
 2. Cause: the row check read each row before checking it was present, and the store compared only digest length and bytes.
 3. Change: `FiStatementManifestCodec.Read` treats a null row as incomplete. The scope comparison moved to `FiStatementManifestCodec.MatchesScope`, which requires two valid lowercase SHA-256 digests.
 4. Effect: fourteen unit cases and one real SQL case failed before the change and pass after it. Normal saved reads are unchanged.
+
+WU-FI-009a2 deferred verification, FI-STMT-009 missing capture (2026-12-25):
+
+1. Problem: the owner refusal of an absent manifest ID had no test, because the owner created its store directly and could not run without SQL Server.
+2. Change: `IFiStatementManifestReader` holds the single saved-capture query. `FiStatementManifestStore` uses it, and an internal `FiCustomerStatementOwner` constructor accepts a replacement. The public constructor and registration are unchanged.
+3. Effect: eight unit cases and one real SQL case pass. The behaviour was already correct; no product defect was found. `FiSupplierStatementOwner` was not changed.

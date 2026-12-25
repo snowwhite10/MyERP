@@ -308,6 +308,30 @@ public sealed class FiStatementStoreTests(TestDatabase database)
     }
 
     [Fact]
+    public async Task FI_STMT_009_MissingManifestIsRefusedWithoutSavingOrRecapturing()
+    {
+        var token = TestContext.Current.CancellationToken;
+        var companyId = TestCompanies.Next();
+        var day = new DateOnly(2026, 12, 4);
+        await using var db = NewSourceDb(companyId);
+        await AddInvoiceAsync(db, companyId, 42, 98221, day, 11m, token);
+        var owner = NewOwner(db, companyId);
+
+        var absent = await Assert.ThrowsAsync<ConflictException>(() =>
+            owner.ReadAsync(long.MaxValue, 42, day, day, 1, 50, token));
+        Assert.Equal("FI.STATEMENT.MANIFEST_INVALID", absent.ErrorCode);
+        Assert.Equal(0, await db.Set<FiStatementManifestRecord>().AsNoTracking()
+            .CountAsync(x => x.CompanyId == companyId, token));
+
+        var saved = await owner.CaptureAsync(42, day, day, token);
+        await Assert.ThrowsAsync<ConflictException>(() =>
+            owner.ReadAsync(long.MaxValue, 42, day, day, 1, 50, token));
+        Assert.Equal(saved.ManifestId, (await db.Set<FiStatementManifestRecord>().AsNoTracking()
+            .SingleAsync(x => x.CompanyId == companyId, token)).Id);
+        Assert.Equal(11m, (await owner.ReadAsync(saved.ManifestId, 42, day, day, 1, 50, token)).Closing);
+    }
+
+    [Fact]
     public async Task FI_STMT_008_InFlightBackdatedPostingEntersOnlyLaterCapture()
     {
         var token = TestContext.Current.CancellationToken;

@@ -18,6 +18,14 @@ public sealed class FiCustomerStatementOwner(MyErpDbContext db, ICurrentCompany 
 {
     public const string ViewPermission = "AR.STATEMENT.VIEW";
     private const string DigestDomain = "MyERP.FI.CustomerStatementActor.v1";
+    private readonly FiStatementManifestStore manifests = new(db);
+
+    /// <summary>Test seam for saved-capture lookup; dependency injection uses the public constructor.</summary>
+    internal FiCustomerStatementOwner(MyErpDbContext db, ICurrentCompany company,
+        ICurrentAuthorization authorization, ICustomerLabels customers, ICurrencyLookup currencies,
+        IClock clock, IFiStatementManifestReader reader)
+        : this(db, company, authorization, customers, currencies, clock) =>
+        manifests = new FiStatementManifestStore(db, reader);
 
     async Task<FinanceCustomerStatementPage> IFinanceCustomerStatementSource.CaptureAsync(
         long customerId, DateOnly from, DateOnly through, CancellationToken cancellationToken) =>
@@ -52,7 +60,7 @@ public sealed class FiCustomerStatementOwner(MyErpDbContext db, ICurrentCompany 
         var record = FiStatementManifestCodec.Create(actor.CompanyId, customerId, currency,
             from, through, rows, actor.UserId, capturedAt, ActorDigest(actor),
             FiStatementPartnerKind.Customer);
-        await new FiStatementManifestStore(db).SaveVerifiedAsync(record, token);
+        await manifests.SaveVerifiedAsync(record, token);
         await tx.CommitAsync(token);
         return FiStatementOwnerSupport.Page(record, FiStatementManifestCodec.Read(record), 1,
             FiStatementOwnerSupport.FirstPageSize);
@@ -65,8 +73,7 @@ public sealed class FiCustomerStatementOwner(MyErpDbContext db, ICurrentCompany 
         FiStatementOwnerSupport.Validate("customerId", "Customer", customerId, from, through);
         FiStatementOwnerSupport.ValidatePage(manifestId, page, pageSize);
         await RequireCustomerAsync(customerId, token);
-        var store = new FiStatementManifestStore(db);
-        var (record, result) = await store.ReadSavedAsync(manifestId, actor.CompanyId,
+        var (record, result) = await manifests.ReadSavedAsync(manifestId, actor.CompanyId,
             FiStatementPartnerKind.Customer, customerId, actor.UserId, ActorDigest(actor), clock.Now, token);
         if (record.FromDate != from || record.ThroughDate != through)
             throw new ConflictException("FI.STATEMENT.MANIFEST_INVALID", "Statement range changed.");
