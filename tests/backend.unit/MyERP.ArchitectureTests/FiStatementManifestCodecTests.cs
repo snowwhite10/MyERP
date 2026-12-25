@@ -77,6 +77,47 @@ public sealed class FiStatementManifestCodecTests
     }
 
     [Fact]
+    public void FI_STMT_006_CreateRejectsMissingCaptureInputsWithNamedFailure_NullScopeDigest()
+    {
+        var error = Assert.Throws<InvalidOperationException>(() => FiStatementManifestCodec.Create(
+            1, 7, "TWD", From, Through, [Row(1, From, 1m)], 11, CapturedAt, null!));
+        Assert.Equal("Invalid statement capture metadata.", error.Message);
+    }
+
+    [Fact]
+    public void FI_STMT_006_CreateRejectsMissingCaptureInputsWithNamedFailure_NullMovements()
+    {
+        var error = Assert.Throws<InvalidOperationException>(() => FiStatementManifestCodec.Create(
+            1, 7, "TWD", From, Through, null!, 11, CapturedAt, ActorDigest));
+        Assert.Equal("Invalid statement capture metadata.", error.Message);
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(1)]
+    public void FI_STMT_006_CreateRejectsMissingCaptureInputsWithNamedFailure_NullMovementRow(int nullIndex)
+    {
+        var rows = new List<FiStatementMovement> { Row(1, From, 1m) };
+        rows.Insert(nullIndex, null!);
+        var error = Assert.Throws<InvalidOperationException>(() => FiStatementManifestCodec.Create(
+            1, 7, "TWD", From, Through, rows, 11, CapturedAt, ActorDigest));
+        Assert.Equal("Invalid statement capture metadata.", error.Message);
+    }
+
+    [Fact]
+    public void FI_STMT_004_006_CreateAcceptsEmptyMovementSetAsZeroStatement()
+    {
+        var record = FiStatementManifestCodec.Create(1, 7, "TWD", From, Through,
+            [], 11, CapturedAt, ActorDigest);
+        var result = FiStatementManifestCodec.Read(record);
+        Assert.Equal(0, record.LineCount);
+        Assert.Equal(FiStatementStatus.Ready, result.Status);
+        Assert.Equal(0m, result.Opening);
+        Assert.Equal(0m, result.Closing);
+        Assert.Empty(result.Lines);
+    }
+
+    [Fact]
     public void FI_STMT_006_CreateAcceptsEveryLowercaseHexDigit()
     {
         var digest = string.Concat(Enumerable.Repeat("0123456789abcdef", 4));

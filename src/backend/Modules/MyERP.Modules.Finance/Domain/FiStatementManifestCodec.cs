@@ -18,7 +18,8 @@ public static class FiStatementManifestCodec
         if (actorId <= 0 || capturedAt == default || !CanExpire(capturedAt)
             || !IsSha256Hex(actorScopeDigest)
             || !Enum.IsDefined(partnerKind)
-            || verifiedMovements.Any(x => x.BusinessDate > through))
+            || verifiedMovements is null
+            || verifiedMovements.Any(x => x is null || x.BusinessDate > through))
             throw new InvalidOperationException("Invalid statement capture metadata.");
         var result = FiStatementRules.Calculate(companyId, partnerId, baseCurrency,
             from, through, verifiedMovements);
@@ -60,8 +61,8 @@ public static class FiStatementManifestCodec
     public static string Hash(string value) =>
         Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(value)));
 
-    private static bool IsSha256Hex(string value) =>
-        value.Length == 64 && value.All(char.IsAsciiHexDigitLower);
+    private static bool IsSha256Hex(string? value) =>
+        value is { Length: 64 } && value.All(char.IsAsciiHexDigitLower);
 
     // Both the local and the UTC clock time of the expiry must stay within the supported range.
     private static bool CanExpire(DateTimeOffset capturedAt) =>

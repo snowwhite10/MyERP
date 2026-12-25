@@ -1840,3 +1840,10 @@ WU-FI-009a2 deferred verification, FI-STMT-006 capture metadata (2026-12-25):
 2. Cause: the guard checked only the digest length, and nothing checked the expiry before it was added.
 3. Change: the guard requires 64 lowercase hex digits and an expiry that fits in both local and UTC time. The ten-minute lifetime is now one named value.
 4. Effect: ten new cases failed before the change and pass after it. Both statement owners already create lowercase SHA-256 digests, so normal captures are unchanged.
+
+WU-FI-009a2 deferred verification, FI-STMT-006 capture inputs (2026-12-25):
+
+1. Problem: `FiStatementManifestCodec.Create` raised `NullReferenceException` or `ArgumentNullException` when the scope digest, the movement set or one movement row was missing.
+2. Cause: the guard read these inputs before it checked that they were present.
+3. Change: the same guard now refuses all three with the capture metadata message.
+4. Effect: four new cases failed before the change and pass after it. An empty movement set still saves a zero statement.
