@@ -190,3 +190,86 @@ test('SD-OPRICE-UI-104 edit: a changed rule is re-quoted for that line only, kep
   await capture(page, '2.4-pricing-detail-source-light-en');
   await chooseLanguage(page, 'zh-Hans'); await capture(page, '2.4-pricing-detail-source-light-zh-Hans');
 });
+
+/** The visible star and `aria-required` agree in every state (WU-SD-PRICING-REQUIRED-MARK-T). */
+async function expectReasonMark(page: Page, required: boolean, label = '覆核理由（最多 200 字）'): Promise<void> {
+  const reason = page.getByTestId('sd-order-reason-0');
+  const caption = page.locator('label').filter({ has: reason }).locator('> span').first();
+  await expect(caption).toHaveText(required ? `${label} *` : label);
+  if (required) await expect(reason).toHaveAttribute('aria-required', 'true');
+  else await expect(reason).not.toHaveAttribute('aria-required');
+}
+
+test('SD-OPRICE-UI-105 the reason is marked required only while the line deviates, in three languages', async ({ page }) => {
+  let body = '';
+  await mockMasterData(page);
+  await page.route('**/api/v1/sal/price-rules/quote**', route => route.fulfill({ json: rule }));
+  await page.route('**/api/v1/sal/orders**', route => {
+    if (route.request().method() === 'POST') body = route.request().postData() ?? '';
+    return route.fulfill({ status: route.request().method() === 'POST' ? 201 : 200,
+      json: savedOrder([{ id: 1, lineNo: 1, itemId: 9, itemCode: 'I-9', itemName: 'Item Nine' }]) });
+  });
+  await page.goto('/sal/orders/new');
+  await fillHeaderAndLine(page);
+  await expect(page.getByTestId('sd-order-create-price-0')).toHaveValue('100.5');
+  await expect(page.getByTestId('sd-order-reason-0')).toHaveCount(0);
+  await page.getByTestId('sd-order-create-discount-0').fill('10.0001');
+  await expectReasonMark(page, true);
+  for (const [lang, label] of [['en', 'Override reason (up to 200 characters)'], ['zh-Hans', '覆核理由（最多 200 字）']] as const) {
+    await chooseLanguage(page, lang);
+    await expectReasonMark(page, true, label);
+  }
+  await chooseLanguage(page, 'zh-Hant');
+  await page.getByTestId('sd-order-reason-0').fill('長期客戶');
+  await expectReasonMark(page, true);
+  await page.getByTestId('sd-order-create-discount-0').fill('10');
+  await expectReasonMark(page, false);
+  await expect(page.getByTestId('sd-order-reason-0')).toHaveValue('長期客戶');
+  await page.getByTestId('sd-order-create-price-0').fill('95');
+  await expectReasonMark(page, true);
+  await page.getByTestId('sd-order-create-save').click();
+  await expect(page.getByTestId('sd-order-create-success')).toContainText('SO-0081');
+  expect(body).toContain('"unitPrice":95,"discountRate":10,');
+  expect(body).toContain('"overrideReason":"長期客戶"}');
+});
+
+test('SD-OPRICE-UI-106 legacy line: optional until the server asks for a reason, and a fitting rule price lifts the demand', async ({ page, pageErrors }) => {
+  pageErrors.allow(/Failed to load resource: the server responded with a status of 400/);
+  const puts: string[] = [];
+  const savedLine = { id: 1, lineNo: 1, itemId: 9, itemCode: 'I-9', itemName: 'Item Nine', quantity: 1, unitPrice: 80,
+    discountRate: 0, taxRateId: 4, taxRatePercent: 5, deliveredQuantity: 0, pendingQuantity: 0, remainingQuantity: 1,
+    originalNet: 80, originalTax: 4, originalGross: 84, pricingMode: 'Legacy' };
+  let stored = { ...savedOrder([savedLine]), version: 2 };
+  await page.route('**/api/v1/sal/price-rules/quote**', route => route.fulfill({ json: rule }));
+  await page.route('**/api/v1/sal/orders/81', route => {
+    if (route.request().method() === 'GET') return route.fulfill({ json: stored });
+    const put = route.request().postData() ?? '';
+    puts.push(put);
+    if (puts.length === 1) return route.fulfill({ status: 400, json: { errorCode: 'COMMON.REQUEST.VALIDATION_FAILED',
+      errors: { 'lines[0].overrideReason': ['An override reason of 1 to 200 characters is required.'] } } });
+    stored = { ...stored, version: 3, remark: (JSON.parse(put) as { draft: { remark: string } }).draft.remark,
+      lines: [{ ...savedLine, unitPrice: 100.5, pricingMode: 'Rule' }] };
+    return route.fulfill({ json: stored });
+  });
+  await page.goto('/sal/orders/81/edit');
+  await expect(page.getByTestId('sd-order-pricing-0')).toContainText('此行在價格規則啟用前儲存');
+  await expectReasonMark(page, false);
+  await page.getByTestId('sd-order-create-remark').fill('改備註');
+  await page.getByTestId('sd-order-create-save').click();
+  await expect(page.getByTestId('sd-order-create-error')).toContainText('第 1 行');
+  await expectReasonMark(page, true);
+  await page.getByTestId('sd-order-create-save').click();
+  await expect(page.getByTestId('sd-order-pricing-0')).toContainText('請填寫覆核理由。');
+  expect(puts).toHaveLength(1);
+  expect(stored.version).toBe(2);
+  await page.getByTestId('sd-order-requote-0').click();
+  await expect(page.getByTestId('sd-order-create-price-0')).toHaveValue('100.5');
+  await expect(page.getByTestId('sd-order-reason-0')).toHaveCount(0);
+  await page.getByTestId('sd-order-create-save').click();
+  await expect(page.getByTestId('sd-order-create-success')).toContainText('SO-0081');
+  expect(puts).toHaveLength(2);
+  for (const put of puts) expect(put).not.toContain('overrideReason');
+  expect(puts[1]).toContain('"unitPrice":100.5,');
+  expect(puts[1]).toContain('"pricingRuleId":5,"pricingRuleVersion":3}');
+  expect(stored.version).toBe(3);
+});

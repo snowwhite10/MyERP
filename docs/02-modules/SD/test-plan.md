@@ -2127,3 +2127,20 @@ Mutation check: without the "User #id" fallback, the step actor and the general 
 | — | Not applicable | Duplicates, partial results, permission, document state, relations and files do not affect the focus; 403, 409, 500 and timeout name no line: SD-DEL-MSG-004 to 008, SD-DEL-ED-031, SD-DEL-QA-004 to 006. Unit level: jsdom does not reproduce the lost focus. Local validation focus: SD-DEL-CR-022, SD-DEL-ED-034. | — | — | — |
 
 Mutation check: with the earlier microtask-only focus in both pages, 001 and 003 fail because the quantity is not focused; 002 guards behaviour that change did not touch. Restored, all pass.
+
+### WU-SD-PRICING-REQUIRED-MARK-T Required mark of the override reason (2026-12-25T16:29:43+08:00)
+
+Quotation 2.2 / 2.3 uses the prefix SD-QPRICE-UI, order 2.5 / 2.6 SD-OPRICE-UI; each case exists on both.
+
+| ID | Category | Scenario / expected | Level | Trace | Result |
+|---|---|---|---|---|---|
+| MARK-001 | Normal / boundary | Star and `aria-required` appear together at price 100.500001 or discount 10.0001 (rule 100.5, ceiling 10) and not at 100.50 / 10.0; a typed reason stays visible but unmarked once the line fits the rule. | U | REQ_IO_A2.2.16, REQ_IO_A2.5.19 | PASS |
+| MARK-002 | State | No rule: marked, also with a reason typed; unmarked while a new lookup runs and after it finds a fitting rule. | U | same | PASS |
+| MARK-003 | Error 400 | The server names line 2: only line 2 is marked and invalid; a second save without a reason sends nothing; typing a reason clears the error, not the mark. | U | same | PASS |
+| MARK-004 | State / error 400 | Legacy line: reason shown without a mark, also after a price edit, and the save goes out without a reason; marked after the server requires one. | U | same | PASS |
+| MARK-005 | Error 400 / state | After the server demand, a lookup finds a rule and applies its price: no mark, no error, and the save sends the rule pair without a reason. A later deviation is marked again. | U | same | PASS (defect fixed) |
+| 105 | Normal / language | Label star and `aria-required` in three languages; follows discount and price edits. Data: the POST carries price 95 and the reason. | E | same | PASS |
+| 106 | Error 400 / state | Legacy edit: unmarked, 400 marks it, the blank retry sends nothing, a lookup lifts the demand and the save succeeds. Data: two PUTs, none with a reason; the version changes only after the second. | E | same | PASS |
+| — | Not applicable | Files and partial results: none on these forms. Permission text: 103 cases. 409, 500 and timeout do not change the mark: SD-QPRICE-UI-010, SD-OPRICE-UI-007, SD-PRICE-QA-001, 002. | — | — | — |
+
+Mutation check: before the fix only MARK-005 failed on both pages; without `aria-required` and the fix, all 10 unit and 4 E2E cases fail. Restored, all pass.

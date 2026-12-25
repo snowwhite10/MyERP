@@ -293,6 +293,8 @@ export class SalesQuotationCreatePage {
     const current = () => epoch === this.epoch && this.quoteTokens.get(line) === token;
     this.prices.quote(query).subscribe({
       next: quote => { if (!current()) return;
+        // The known rule decides from here, as the server does; an earlier server demand was for the replaced price.
+        this.reasonDemanded.delete(line);
         line.unitPrice = trimDecimalText(quote.unitPrice);
         line.pricingRuleId = quote.ruleId; line.pricingRuleVersion = quote.ruleVersion;
         this.setPricing(line, { kind: 'rule', ruleId: quote.ruleId, ruleVersion: quote.ruleVersion,

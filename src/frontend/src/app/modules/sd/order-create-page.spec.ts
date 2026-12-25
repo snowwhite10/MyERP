@@ -266,4 +266,122 @@ describe('SD-OPRICE-UI manual order form pricing controls (WU-SD-005b2b)', () =>
     render();
     expect(page.taxLabels().get(0)).toBe('OUT · 5%');
   });
+
+  /** The visible star and `aria-required` must always agree (WU-SD-PRICING-REQUIRED-MARK-T); null = no reason field. */
+  function mark(by: (id: string) => HTMLElement | null, index = 0): 'required' | 'optional' | 'mismatch' | null {
+    const input = by(`sd-order-reason-${index}`);
+    if (!input) return null;
+    const star = input.closest('label')!.querySelector('span > span[aria-hidden="true"]')?.textContent?.trim() === '*';
+    const aria = input.getAttribute('aria-required');
+    return star && aria === 'true' ? 'required' : !star && aria === null ? 'optional' : 'mismatch';
+  }
+  /** Types like a user (a plain draft write would not refresh this OnPush page), once ngModel has registered its controls. */
+  async function type(by: (id: string) => HTMLElement | null, id: string, value: string): Promise<void> {
+    await new Promise(resolve => setTimeout(resolve));
+    const input = by(`sd-order-${id}`) as HTMLInputElement | HTMLTextAreaElement;
+    input.value = value;
+    input.dispatchEvent(new Event('input'));
+  }
+  const reasonRefused = (index: number) => ({ errorCode: 'COMMON.REQUEST.VALIDATION_FAILED',
+    errors: { [`lines[${index}].overrideReason`]: ['An override reason of 1 to 200 characters is required.'] } });
+
+  it('SD-OPRICE-UI-MARK-001 the required mark follows the deviation from the rule price and ceiling', async () => {
+    const { page, http, by, render } = create();
+    fill(page, http);
+    http.expectOne(isQuote).flush(quoteJson());
+    render();
+    const at = async (price: string, discount: string) => {
+      await type(by, 'create-price-0', price); await type(by, 'create-discount-0', discount); render(); return mark(by);
+    };
+    expect(await at('100.5', '0')).toBeNull();
+    expect(await at('100.500001', '0')).toBe('required');
+    expect(await at('100.50', '10.0')).toBeNull();
+    expect(await at('100.5', '10.0001')).toBe('required');
+    await type(by, 'reason-0', 'Key account');
+    expect(await at('100.5', '10.0001')).toBe('required');
+    // Back within the rule: the typed reason stays visible but is no longer required.
+    expect(await at('100.5', '10')).toBe('optional');
+    await type(by, 'reason-0', '');
+    expect(await at('100.5', '10')).toBeNull();
+  });
+
+  it('SD-OPRICE-UI-MARK-002 no rule requires the reason until a later lookup finds one', async () => {
+    const { page, http, by, render } = create();
+    fill(page, http);
+    http.expectOne(isQuote).flush({ errorCode: 'SAL.PRICING.RULE_NOT_FOUND' }, { status: 422, statusText: 'Unprocessable' });
+    render();
+    expect(mark(by)).toBe('required');
+    await type(by, 'reason-0', 'Launch discount'); render();
+    expect(mark(by)).toBe('required');
+    page.requote(0); render();
+    expect(mark(by)).toBe('optional');
+    http.expectOne(isQuote).flush(quoteJson()); render();
+    expect(mark(by)).toBe('optional');
+  });
+
+  it('SD-OPRICE-UI-MARK-003 a server reason error marks only the named line', async () => {
+    const { page, http, by, render } = create();
+    fill(page, http);
+    http.expectOne(isQuote).flush(quoteJson());
+    page.addLine();
+    select.mockReturnValueOnce(of([{ id: 9, code: 'I-9', name: 'Item Nine' }]));
+    page.pickItem(1);
+    http.expectOne(isQuote).flush(quoteJson());
+    page.draft.lines[1].taxRateId = 4;
+    render();
+    expect([mark(by, 0), mark(by, 1)]).toEqual([null, null]);
+    page.save();
+    http.expectOne(r => r.method === 'POST').flush(reasonRefused(1), { status: 400, statusText: 'Bad Request' });
+    render();
+    expect([mark(by, 0), mark(by, 1)]).toEqual([null, 'required']);
+    expect(by('sd-order-reason-1')!.getAttribute('aria-invalid')).toBe('true');
+    page.save(); render();
+    expect(page.issues()['lines[1].overrideReason']).toBe('required');
+    http.expectNone(r => r.method === 'POST');
+    await type(by, 'reason-1', 'Key account'); render();
+    expect(mark(by, 1)).toBe('required');
+    expect(by('sd-order-reason-1')!.getAttribute('aria-invalid')).toBeNull();
+  });
+
+  it('SD-OPRICE-UI-MARK-004 a legacy reason is optional and unmarked until the server requires it', async () => {
+    params = { id: '81' };
+    const { page, http, by, render } = create(savedJson('"pricingMode":"Legacy"'));
+    expect(mark(by)).toBe('optional');
+    page.draft.remark = 'changed';
+    await type(by, 'create-price-0', '80'); render();
+    expect(mark(by)).toBe('optional');
+    page.save(); render();
+    const put = http.expectOne(r => r.url === `${API}/81` && r.method === 'PUT');
+    expect(put.request.body).not.toContain('overrideReason');
+    put.flush(reasonRefused(0), { status: 400, statusText: 'Bad Request' });
+    render();
+    expect(mark(by)).toBe('required');
+    await type(by, 'reason-0', 'Clearance'); render();
+    expect(mark(by)).toBe('required');
+    expect(page.issues()['lines[0].overrideReason']).toBeUndefined();
+  });
+
+  it('SD-OPRICE-UI-MARK-005 a rule found after the server demand decides again: a matching price needs no reason', async () => {
+    params = { id: '81' };
+    const { page, http, by, render } = create(savedJson('"pricingMode":"Legacy"'));
+    await type(by, 'create-price-0', '80');
+    page.save();
+    http.expectOne(r => r.method === 'PUT').flush(reasonRefused(0), { status: 400, statusText: 'Bad Request' });
+    render();
+    expect(mark(by)).toBe('required');
+    page.requote(0); render();
+    expect(mark(by)).toBe('required');
+    http.expectOne(isQuote).flush(quoteJson()); render();
+    expect(page.draft.lines[0].unitPrice).toBe('100.5');
+    expect(mark(by)).toBeNull();
+    expect(page.issues()['lines[0].overrideReason']).toBeUndefined();
+    await type(by, 'create-price-0', '90'); render();
+    expect(mark(by)).toBe('required');
+    await type(by, 'create-price-0', '100.5'); await type(by, 'create-remark', 'changed'); render();
+    page.save();
+    const put = http.expectOne(r => r.method === 'PUT');
+    expect(put.request.body).toContain('"pricingRuleId":5,"pricingRuleVersion":3');
+    expect(put.request.body).not.toContain('overrideReason');
+    put.flush({ errorCode: 'COMMON.CONCURRENCY.CONFLICT' }, { status: 409, statusText: 'Conflict' });
+  });
 });
