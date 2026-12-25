@@ -1860,3 +1860,9 @@ WU-FI-009a2 deferred verification, FI-STMT-009 missing capture (2026-12-25):
 1. Problem: the owner refusal of an absent manifest ID had no test, because the owner created its store directly and could not run without SQL Server.
 2. Change: `IFiStatementManifestReader` holds the single saved-capture query. `FiStatementManifestStore` uses it, and an internal `FiCustomerStatementOwner` constructor accepts a replacement. The public constructor and registration are unchanged.
 3. Effect: eight unit cases and one real SQL case pass. The behaviour was already correct; no product defect was found. `FiSupplierStatementOwner` was not changed.
+
+WU-FI-009a2 deferred verification, FI-STMT-012/017 saved-page GET permission matrix (2026-12-25):
+
+1. Problem: the refusal order of a saved-page read was tested for a revoked grant only. Company, actor and scope refusals had no offline test.
+2. Change: tests only. Twenty-one unit cases use the existing capture lookup replacement and record every customer and capture lookup.
+3. Effect: all cases pass. The behaviour was already correct; no product defect was found. `FiSupplierStatementOwner` shares the same authorization check but has no replaceable capture lookup, so its saved-page read was not covered by this matrix.

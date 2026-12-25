@@ -5,8 +5,8 @@
     "phase":  "P1",
     "currentModule":  "BI",
     "currentWorkUnit":  "",
-    "lastCompletedWorkUnit":  "WU-FI-009a2 (FI-STMT-009 missing-manifest owner)",
-    "nextAction":  "第一期衝刺：按 backlog 收窄表次序。2026-12-25 人手指示（MASTER_PROMPT v1.16，§14 規則 11）：不得開始新模組、第二期功能或 WU-FI-010b3。次序 27 的 18 個 -T 補測試項已全部完成（2026-12-25）。下一項：次序 28 WU-P1-DEFERRED-VERIFY，逐項補驗 deferredVerifications，一輪一項（WU-P0-CLOCK-PRECISION、WU-FI-006a、WU-FI-006a1、WU-BI-003a1 及 WU-FI-009a2 的 FI-STMT-006 非 hex digest／到期溢位、Create null 擷取輸入及 FI-STMT-009 已存 manifest null 資料、FI-STMT-009 缺失 manifestId owner 案例已於 2026-12-25 完成，餘 5 項，全部屬 WU-FI-009a2）。每輪先跑一次 tools/scripts/Test-SqlMemoryGate.ps1，PASS 才執行，DEFER 照第 1 節 SKIP；按該項 remaining 重建測試，通過後從清單移除，測試揭露的缺陷同項修正。下一輪續做離線項目：WU-FI-009a2 的 FI-STMT-012／017 GET 權限矩陣（清單第一項，按 test-plan 設計擴充 FiCustomerStatementOwnerBoundaryTests）：零／跨公司、零 actor、缺 grant、Branch／Department／Self scope 均優先回 403，GET 授權依賴故障不得偽裝為業務錯誤。可沿用 FiCustomerStatementOwnerMissingManifestTests 的 IFiStatementManifestReader 替身（ArchitectureTests 已可見 Finance internal）證明拒絕前未查客戶及 manifest。之後逐輪做其餘 4 項：FI-STMT-019 極大正頁碼（離線，可用同一替身）、FI-STMT-019 十五表摘要、FI-STMT-006 日期 HTTP、FI-STMT-008 Posted 來源（後三項需真實 SQL）。DocGen 可用 README 的隔離輸出驗證，須 0 Error。全部完成後確認 main 乾淨並已 push，建立 tools/runner/STOP 停止，等候人手。下次重產 SRS／SDS 時帶入 SD ui-spec REQ_IO_A2.2.16、REQ_IO_A2.5.19 及 BI ui-spec REQ_IO_A7.13.6、REQ_IO_A7.14.6 的新說明（2026-12-25 未重產）。注意：後端全量可用 --max-threads 4 並以 --filter-not-method 排除 BI_SD_PERF_019／022（2026-12-25 記憶體餘 8 GiB 時整合 1862 項約 10 分鐘），兩項之後在機器空閒時以 --max-threads 1 單獨跑；E2E 會重寫 tests/qa 與 docs/02-modules/SYS/screenshots 的截圖，並因 WU-E2E-SHOT-PATH-RENUMBER 在 tests/qa 寫出舊介面號的未追蹤截圖，提交前 git checkout 與 git clean 兩個目錄。",
+    "lastCompletedWorkUnit":  "WU-FI-009a2 (FI-STMT-012/017 GET permission matrix)",
+    "nextAction":  "第一期衝刺：按 backlog 收窄表次序。2026-12-25 人手指示（MASTER_PROMPT v1.16，§14 規則 11）：不得開始新模組、第二期功能或 WU-FI-010b3。次序 27 的 18 個 -T 補測試項已全部完成（2026-12-25）。下一項：次序 28 WU-P1-DEFERRED-VERIFY，逐項補驗 deferredVerifications，一輪一項（WU-P0-CLOCK-PRECISION、WU-FI-006a、WU-FI-006a1、WU-BI-003a1 及 WU-FI-009a2 的 FI-STMT-006 非 hex digest／到期溢位、Create null 擷取輸入及 FI-STMT-009 已存 manifest null 資料、FI-STMT-009 缺失 manifestId owner 案例、FI-STMT-012／017 GET 權限矩陣已於 2026-12-25 完成，餘 4 項，全部屬 WU-FI-009a2）。每輪先跑一次 tools/scripts/Test-SqlMemoryGate.ps1，PASS 才執行，DEFER 照第 1 節 SKIP；按該項 remaining 重建測試，通過後從清單移除，測試揭露的缺陷同項修正。下一輪續做離線項目：WU-FI-009a2 的 FI-STMT-019 極大正頁碼（清單第一項，按 test-plan 設計）：以兩行已驗 manifest 經 owner 讀取極大正頁碼，驗空頁、總筆數、期初／期末及 manifest 原行不變；可沿用 FiCustomerStatementOwnerMissingManifestTests 的 IFiStatementManifestReader 手寫替身（internal 介面不能用 Moq 替代）。之後逐輪做其餘 3 項（均需真實 SQL）：FI-STMT-019 十五表摘要、FI-STMT-006 日期 HTTP、FI-STMT-008 Posted 來源。DocGen 可用 README 的隔離輸出驗證，須 0 Error。全部完成後確認 main 乾淨並已 push，建立 tools/runner/STOP 停止，等候人手。下次重產 SRS／SDS 時帶入 SD ui-spec REQ_IO_A2.2.16、REQ_IO_A2.5.19 及 BI ui-spec REQ_IO_A7.13.6、REQ_IO_A7.14.6 的新說明（2026-12-25 未重產）。注意：後端全量可用 --max-threads 4 並以 --filter-not-method 排除 BI_SD_PERF_019／022（2026-12-25 記憶體餘 8 GiB 時整合 1862 項約 10 分鐘），兩項之後在機器空閒時以 --max-threads 1 單獨跑；E2E 會重寫 tests/qa 與 docs/02-modules/SYS/screenshots 的截圖，並因 WU-E2E-SHOT-PATH-RENUMBER 在 tests/qa 寫出舊介面號的未追蹤截圖，提交前 git checkout 與 git clean 兩個目錄。",
     "modules":  {
                     "SYS":  "DONE",
                     "MD":  "DONE",
@@ -173,16 +173,6 @@
     "deferredVerifications":  [
                                   {
                                       "workUnit":  "WU-FI-009a2",
-                                      "reason":  "2026-12-04 GET 權限矩陣離線測試啟動後逾一分鐘沒有任何建置或測試輸出，已中止並撤回未驗證測試稿；未宣稱 PASS。",
-                                      "commands":  [
-                                                       "dotnet test --project tests/backend.unit/MyERP.ArchitectureTests/MyERP.ArchitectureTests.csproj --filter-class \u0027*FiCustomerStatementOwnerBoundaryTests*\u0027 --max-threads 2"
-                                                   ],
-                                      "remaining":  "FI 模組收尾或人手指定且本機可穩定建置時，按 test-plan 的 FI-STMT-012/017 GET 權限矩陣重建測試，覆蓋零／跨公司、零 actor、缺 grant、Branch／Department／Self scope 優先 403，及 GET 授權依賴故障不偽裝為業務錯誤。測試稿已撤回，不得單獨挑驗。",
-                                      "branch":  "main",
-                                      "deferredAt":  "2026-12-04T18:02:31+08:00"
-                                  },
-                                  {
-                                      "workUnit":  "WU-FI-009a2",
                                       "reason":  "2026-12-04 FI-STMT-019 有效已存 manifest 極大正頁碼離線測試啟動後無建置結果，可用實體記憶體約 1.10 GiB；已中止並撤回測試稿，不宣稱 PASS。",
                                       "commands":  [
                                                        "dotnet test --project tests/backend.unit/MyERP.ArchitectureTests/MyERP.ArchitectureTests.csproj --filter-method \u0027*FI_STMT_019_SavedManifestExtremePositivePageIsEmptyWithoutChangingTotals*\u0027 --max-threads 2"
@@ -230,5 +220,5 @@
                      "consecutiveRoundsWithoutIdea":  0
                  },
     "lastSuccessfulPush":  "2026-12-25T21:31:05+08:00",
-    "updatedAt":  "2026-12-25T21:31:05+08:00"
+    "updatedAt":  "2026-12-25T21:51:48+08:00"
 }
