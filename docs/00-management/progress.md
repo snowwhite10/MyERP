@@ -1,5 +1,7 @@
 # 進度總覽
 
+- 2026-12-27T14:53:38+08:00 WU-P1-DEFERRED-VERIFY 收尾復核：第一期收窄表次序 27、28 已完成，`deferredVerifications` 為空；`main` 工作目錄乾淨，本地與 `origin/main` 均為 `198912d9ce9908037d39ab2eb3ae989e1bdce3df`。發現未追蹤的 Runner 停止檔不存在，按既有 `nextAction` 恢復 `tools/runner/STOP`；不開始第二期工作。既有產品代碼、測試及正式文件未變，本輪只核對交接狀態。
+
 - 2026-12-25T23:33:51+08:00 WU-P1-DEFERRED-VERIFY 全部完成（第一期次序 28，13/13）；本輪為最後一項 WU-FI-009a2 FI-STMT-008 Posted 來源，真實 HTTP／SQL PASS。該測試 2026-12-04 已寫好但因記憶體不足未跑完；核對後已涵蓋全部待驗點，沒有新增測試，也沒有改產品代碼：再過帳一張發票後，已存對帳單內容完全不變，重新擷取才包括新發票（100 → 125）；更換角色回 409，資料範圍縮窄回 403，讀取及拒絕都不新增 manifest。反向驗證在獨立副本逐一加入四種暫時錯誤，測試都在對應斷言失敗，未改動時通過。供應商對帳單路由未另測。SQL 守衛一次 PASS（10.12 GiB）；Debug 建置 0 警告／0 錯誤；後端全量 5216/5216（單元 3257、整合 1957、BI_SD_PERF_019／022 單獨跑 2/2）；DocGen 隔離試產 0 Error，正式 SRS／SDS 未重產。沒有前端變更，未跑前端與 E2E。009a2 及 009a 結清，deferredVerifications 已清空。按人手指示建立 tools/runner/STOP，Runner 停止，等候人手決定下一步。
 
 - 2026-12-25T23:07:41+08:00 WU-FI-009a2 FI-STMT-006 日期 HTTP 補驗完成（第一期次序 28 第十二項；I 八案全部 PASS）：新增真實 HTTP／SQL 測試 8 案。擷取（POST JSON）及讀取（GET query）對帳單時，from 或 through 缺失、或不是有效日期，一律回 400 並指明該欄位，不會誤指另一日期；每次拒絕後十五表不變，沒有新增 manifest。未發現產品缺陷，未改產品代碼。測試初稿要求畸形日期的 400 也帶 errorCode 而有 4 案失敗；API 慣例只規定 422 必帶，故更正測試。畸形 JSON 日期的欄位鍵為 $.from／$.through，這兩點適用於全部 API，已記入 optimization-log 留待第二期。反向驗證改動缺失日期規則、欄位名及關閉自動綁定拒絕後 8 案全部失敗，還原後通過。供應商對帳單路由未另測。SQL 守衛一次 PASS（10.16 GiB）；Debug 建置 0 警告／0 錯誤；後端全量 5216/5216（其中 BI_SD_PERF_019／022 單獨跑 2/2）；DocGen 隔離試產 0 Error，正式 SRS／SDS 未重產。沒有前端變更，未跑前端與 E2E。009a2 未結清，deferredVerifications 餘 1 項，下一項為 FI-STMT-008 Posted 來源。

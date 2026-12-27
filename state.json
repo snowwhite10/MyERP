@@ -5,8 +5,8 @@
     "phase":  "P1",
     "currentModule":  "BI",
     "currentWorkUnit":  "",
-    "lastCompletedWorkUnit":  "WU-P1-DEFERRED-VERIFY (WU-FI-009a2 FI-STMT-008)",
-    "nextAction":  "第一期衝刺：按 backlog 收窄表次序。次序 27、28 已於 2026-12-25 全部完成，deferredVerifications 已清空，收窄表沒有下一項。按人手指示（MASTER_PROMPT v1.16，§14 規則 11）已建立 tools/runner/STOP，等候人手決定下一步；未有新指示前不得開始新模組、第二期功能或 WU-FI-010b3。如人手刪除 STOP 後重啟而沒有新指示，只核對 main 乾淨並已 push，重新建立 STOP 後結束。留給人手：下次重產 SRS／SDS 時帶入 SD ui-spec REQ_IO_A2.2.16、REQ_IO_A2.5.19 及 BI ui-spec REQ_IO_A7.13.6、REQ_IO_A7.14.6 的新說明（2026-12-25 未重產）。注意：後端全量可用 --max-threads 4 並以 --filter-not-method 排除 BI_SD_PERF_019／022（整合約 11 分鐘），兩項之後在機器空閒時以 --max-threads 1 單獨跑；整合測試每次啟動會重建 myerp_test，不可同時跑兩個整合測試程序；E2E 會重寫 tests/qa 與 docs/02-modules/SYS/screenshots 的截圖，並因 WU-E2E-SHOT-PATH-RENUMBER 在 tests/qa 寫出舊介面號的未追蹤截圖，提交前 git checkout 與 git clean 兩個目錄。",
+    "lastCompletedWorkUnit":  "WU-P1-DEFERRED-VERIFY (STOP restored; FI-STMT-008 verified)",
+    "nextAction":  "第一期衝刺：按 backlog 收窄表次序。次序 27、28 已於 2026-12-25 全部完成，deferredVerifications 已清空，收窄表沒有下一項。tools/runner/STOP 已恢復，等候人手決定下一步；未有新指示前不得開始新模組、第二期功能或 WU-FI-010b3。如人手刪除 STOP 後重啟而沒有新指示，只核對 main 乾淨並已 push，重新建立 STOP 後結束。留給人手：下次重產 SRS／SDS 時帶入 SD ui-spec REQ_IO_A2.2.16、REQ_IO_A2.5.19 及 BI ui-spec REQ_IO_A7.13.6、REQ_IO_A7.14.6 的新說明（2026-12-25 未重產）。注意：後端全量可用 --max-threads 4 並以 --filter-not-method 排除 BI_SD_PERF_019／022（整合約 11 分鐘），兩項之後在機器空閒時以 --max-threads 1 單獨跑；整合測試每次啟動會重建 myerp_test，不可同時跑兩個整合測試程序；E2E 會重寫 tests/qa 與 docs/02-modules/SYS/screenshots 的截圖，並因 WU-E2E-SHOT-PATH-RENUMBER 在 tests/qa 寫出舊介面號的未追蹤截圖，提交前 git checkout 與 git clean 兩個目錄。",
     "modules":  {
                     "SYS":  "DONE",
                     "MD":  "DONE",
@@ -181,5 +181,5 @@
                      "consecutiveRoundsWithoutIdea":  0
                  },
     "lastSuccessfulPush":  "2026-12-25T23:35:06+08:00",
-    "updatedAt":  "2026-12-25T23:35:06+08:00"
+    "updatedAt":  "2026-12-27T14:54:24+08:00"
 }
