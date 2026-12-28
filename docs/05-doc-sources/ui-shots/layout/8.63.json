@@ -19,7 +19,6 @@
 {"k":"rule","x":24,"y":213,"w":1012,"h":1},
 {"k":"text","x":474,"y":180,"w":112,"h":19,"t":"No approval flows","s":14},
 {"k":"box","x":-220,"y":-56,"w":1280,"h":800},
-{"k":"box","x":-10,"y":44,"w":860,"h":557,"n":"Document type | PUR.ORDER | sys approval flow type | documentType"},
 {"k":"link","x":796,"y":44,"w":54,"h":54,"l":1,"s":14,"n":"Close"},
 {"k":"rule","x":-10,"y":98,"w":860,"h":1,"l":1},
 {"k":"text","x":14,"y":60,"w":136,"h":21,"l":1,"t":"New approval flow","s":16},

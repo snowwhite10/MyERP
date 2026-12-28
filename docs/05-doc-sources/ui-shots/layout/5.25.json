@@ -14,7 +14,7 @@
 {"k":"select","x":859,"y":147,"w":130,"h":47,"t":"All","d":1,"n":"Location | location"},
 {"k":"button","x":24,"y":225,"w":98,"h":32,"t":"Run report","s":14,"n":"inv flow search","p":1},
 {"k":"button","x":132,"y":225,"w":162,"h":32,"t":"Export complete CSV","s":14,"n":"inv flow export"},
-{"k":"text","x":24,"y":274,"w":322,"h":19,"t":"Query time (UTC+8): 2026-12-24 02:33:36 · Rows: 34","s":14},
+{"k":"text","x":24,"y":274,"w":322,"h":19,"t":"Query time (UTC+8): 2026-12-28 09:33:07 · Rows: 34","s":14},
 {"k":"box","x":24,"y":311,"w":1012,"h":330},
 {"k":"table","x":24,"y":311,"w":1012,"h":330,"n":"inv flow table"},
 {"k":"head","x":24,"y":311,"w":1012,"h":55},

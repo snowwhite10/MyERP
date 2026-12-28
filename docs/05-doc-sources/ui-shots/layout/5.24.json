@@ -11,7 +11,7 @@
 {"k":"text","x":411,"y":137,"w":91,"h":19,"t":"Low stock only","s":14},
 {"k":"select","x":515,"y":129,"w":173,"h":37,"t":"Item code ascending","n":"Sort | inv safety sort"},
 {"k":"button","x":700,"y":131,"w":73,"h":32,"t":"Search","s":14,"n":"inv safety search"},
-{"k":"text","x":24,"y":183,"w":253,"h":19,"t":"Queried at (UTC+8): 2026-12-24 02:33:35","s":14},
+{"k":"text","x":24,"y":183,"w":253,"h":19,"t":"Queried at (UTC+8): 2026-12-28 09:33:06","s":14},
 {"k":"box","x":24,"y":234,"w":1012,"h":110},
 {"k":"table","x":24,"y":234,"w":1012,"h":110,"n":"inv safety table"},
 {"k":"head","x":24,"y":234,"w":1012,"h":55},

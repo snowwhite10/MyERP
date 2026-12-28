@@ -72,7 +72,6 @@
 {"k":"select","x":362,"y":728,"w":64,"h":23,"t":"To unit","n":"To unit | md uom calc to | toUomId"},
 {"k":"button","x":434,"y":724,"w":80,"h":32,"t":"Convert","s":14,"n":"md uom calc convert"},
 {"k":"box","x":-220,"y":-56,"w":1280,"h":800},
-{"k":"box","x":160,"y":44,"w":520,"h":349,"n":"Code | md uom code | code"},
 {"k":"link","x":626,"y":44,"w":54,"h":54,"l":1,"s":14,"n":"Close"},
 {"k":"rule","x":160,"y":98,"w":520,"h":1,"l":1},
 {"k":"text","x":184,"y":60,"w":116,"h":21,"l":1,"t":"Unit of measure","s":16},

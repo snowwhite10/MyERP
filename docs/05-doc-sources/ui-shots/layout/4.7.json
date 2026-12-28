@@ -36,8 +36,6 @@
 {"k":"button","x":24,"y":446,"w":83,"h":32,"t":"Add line","s":14,"n":"pur po form add"},
 {"k":"button","x":123,"y":446,"w":94,"h":32,"t":"Save draft","s":14,"n":"pur po form save","p":1},
 {"k":"box","x":-220,"y":-56,"w":1280,"h":800},
-{"k":"box","x":60,"y":44,"w":720,"h":464,"n":"Search by code or name… | erp select keyword"},
-{"k":"box","x":84,"y":149,"w":672,"h":234},
 {"k":"link","x":726,"y":44,"w":54,"h":54,"l":1,"s":14,"n":"Close"},
 {"k":"text","x":84,"y":70,"w":116,"h":21,"l":1,"t":"Choose supplier","s":16,"b":1},
 {"k":"input","x":84,"y":105,"w":320,"h":32,"l":1,"n":"Search by code or name… | erp select keyword","ph":"Search by code or name…"},

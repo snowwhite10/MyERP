@@ -10,7 +10,7 @@
 {"k":"button","x":173,"y":174,"w":136,"h":32,"t":"Choose payment","s":14,"n":"fi pset payment pick"},
 {"k":"text","x":41,"y":219,"w":91,"h":19,"t":"Write-off date","s":14},
 {"k":"text","x":132,"y":219,"w":6,"h":19,"t":"*","s":14},
-{"k":"date","x":41,"y":244,"w":520,"h":34,"t":"2026-12-24","n":"Write-off date * | fi pset date | businessDate"},
+{"k":"date","x":41,"y":244,"w":520,"h":34,"t":"2026-12-28","n":"Write-off date * | fi pset date | businessDate"},
 {"k":"text","x":41,"y":283,"w":502,"h":16,"t":"Payables posted after this date cannot be chosen. It must not be earlier than the payment date.","s":12},
 {"k":"text","x":41,"y":319,"w":111,"h":21,"t":"Allocation lines","s":16},
 {"k":"button","x":852,"y":313,"w":116,"h":32,"t":"Add payables","s":14,"n":"fi pset add lines","d":1},
