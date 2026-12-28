@@ -26,7 +26,7 @@ const detail = { ...row(3, 'Draft', named(3)), createdAt: '2026-11-20T08:00:00Z'
 async function capture(page: import('@playwright/test').Page, name: string): Promise<void> {
   const directory = '../../tests/qa/PUR/screenshots';
   await mkdir(directory, { recursive: true });
-  await page.screenshot({ path: `${directory}/4.19-${name}.png`, fullPage: true, animations: 'disabled' });
+  await page.screenshot({ path: `${directory}/3.19-${name}.png`, fullPage: true, animations: 'disabled' });
 }
 async function both(page: import('@playwright/test').Page, name: string): Promise<void> {
   await capture(page, `${name}-light-zh-Hant`);

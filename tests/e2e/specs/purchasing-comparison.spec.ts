@@ -25,7 +25,7 @@ test.beforeEach(async ({ page }) => {
 async function capture(page: import('@playwright/test').Page, name: string): Promise<void> {
   const directory = '../../tests/qa/PUR/screenshots';
   await mkdir(directory, { recursive: true });
-  await page.screenshot({ path: `${directory}/4.15-${name}.png`, fullPage: true, animations: 'disabled' });
+  await page.screenshot({ path: `${directory}/3.15-${name}.png`, fullPage: true, animations: 'disabled' });
 }
 
 test('PUR-COMPARE-UI-001 shows sorted live cost evidence and every ineligible reason in three languages', async ({ page }) => {

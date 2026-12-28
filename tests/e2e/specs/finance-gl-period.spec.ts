@@ -6,7 +6,7 @@ import { chooseLanguage, chooseTheme, expect, test } from '../support/fixtures';
 type Period = { id: number; startDate: string; endDate: string; status: 'Open' | 'Closed'; version: number;
   createdAt: string; createdBy: number; updatedAt: string | null; updatedBy: number | null };
 
-async function capture(page: Page, name: string, screen = '6.20'): Promise<void> {
+async function capture(page: Page, name: string, screen = '5.20'): Promise<void> {
   const path = '../../tests/qa/FI/screenshots';
   await mkdir(path, { recursive: true });
   await page.screenshot({ path: `${path}/${screen}-${name}.png`, fullPage: true, animations: 'disabled' });
@@ -238,7 +238,7 @@ test('FI-GL-UI-010/011/014 creates, changes dates, closes, reopens and deletes; 
   await expectReadableText(page.locator('.field-error'));
   await expect(page.getByTestId('fi-gl-period-form-end')).toHaveClass(/ant-input-status-error/);
   await expect(page.getByTestId('fi-gl-period-form-start')).not.toHaveClass(/ant-input-status-error/);
-  await capture(page, 'validation-light-zh-Hant', '6.21');
+  await capture(page, 'validation-light-zh-Hant', '5.21');
   expect(writes).toHaveLength(0);
   await page.getByTestId('fi-gl-period-form-start').fill('2027-01-01');
   await page.getByTestId('fi-gl-period-form-end').fill('2027-01-31');
@@ -249,7 +249,7 @@ test('FI-GL-UI-010/011/014 creates, changes dates, closes, reopens and deletes; 
   expect(writes.at(-1)).toEqual({ method: 'POST', path: '/api/v1/gl/periods', body: { startDate: '2027-01-01', endDate: '2027-01-31' } });
   expect(saved.find(row => row.id === 100)).toMatchObject({ status: 'Open', version: 1 });
   await expectRowsMatch(page, saved, [100, 22, 21, 20]);
-  await capture(page, 'created-light-zh-Hant', '6.21');
+  await capture(page, 'created-light-zh-Hant', '5.21');
 
   // Same dates again: valid, nothing saved -> warning, version unchanged.
   await page.getByTestId('fi-gl-period-edit-22').click();
@@ -259,7 +259,7 @@ test('FI-GL-UI-010/011/014 creates, changes dates, closes, reopens and deletes; 
   await expect(page.getByTestId('fi-gl-period-notice')).toContainText('沒有儲存任何變更');
   expect(writes.at(-1)!.body).toEqual({ version: 2, startDate: '2026-12-01', endDate: '2026-12-31' });
   await expect(page.getByTestId('fi-gl-period-version-22')).toHaveText('2');
-  await capture(page, 'unchanged-light-zh-Hant', '6.21');
+  await capture(page, 'unchanged-light-zh-Hant', '5.21');
 
   await page.getByTestId('fi-gl-period-edit-22').click();
   await page.getByTestId('fi-gl-period-form-end').fill('2026-12-30');
@@ -270,7 +270,7 @@ test('FI-GL-UI-010/011/014 creates, changes dates, closes, reopens and deletes; 
 
   await page.getByTestId('fi-gl-period-close-21').click();
   await expect(page.getByTestId('erp-message-content')).toContainText('期間 2026-11-01 – 2026-11-30');
-  await capture(page, 'close-confirm-light-zh-Hant', '6.21');
+  await capture(page, 'close-confirm-light-zh-Hant', '5.21');
   await page.getByTestId('erp-message-ok').click();
   await expect(page.getByTestId('fi-gl-period-notice')).toContainText('已關閉（第 2 版）');
   await expect(page.getByTestId('fi-gl-period-state-21')).toHaveText('已關閉');
@@ -291,19 +291,19 @@ test('FI-GL-UI-010/011/014 creates, changes dates, closes, reopens and deletes; 
   expect(writes.map(write => `${write.method} ${write.path}`)).toEqual(['POST /api/v1/gl/periods', 'PUT /api/v1/gl/periods/22',
     'PUT /api/v1/gl/periods/22', 'POST /api/v1/gl/periods/21/close', 'POST /api/v1/gl/periods/20/reopen',
     'DELETE /api/v1/gl/periods/100?version=1']);
-  await chooseTheme(page, 'dark'); await capture(page, 'deleted-dark-zh-Hant', '6.21');
+  await chooseTheme(page, 'dark'); await capture(page, 'deleted-dark-zh-Hant', '5.21');
   await chooseLanguage(page, 'en');
   await page.getByTestId('fi-gl-period-close-22').click();
   await page.getByTestId('erp-message-ok').click();
   await expect(page.getByTestId('fi-gl-period-notice')).toContainText('is now Closed (version 4)');
   await page.getByTestId('fi-gl-period-edit-22').click();
   await expect(page.getByTestId('fi-gl-period-form-state')).toContainText('the period stays Closed');
-  await capture(page, 'edit-dark-en', '6.21');
+  await capture(page, 'edit-dark-en', '5.21');
   await page.getByRole('dialog').getByRole('button', { name: 'Cancel' }).click();
   await chooseLanguage(page, 'zh-Hans');
   await page.getByTestId('fi-gl-period-create').click();
   await expect(page.getByTestId('fi-gl-period-form-state')).toContainText('新期间一律为“开启”');
-  await capture(page, 'create-dark-zh-Hans', '6.21');
+  await capture(page, 'create-dark-zh-Hans', '5.21');
 });
 
 test('FI-GL-UI-013/016/017/018 overlap, stale version, Posted protection and missing period explain what happened and change nothing', async ({ page, pageErrors }) => {
@@ -321,7 +321,7 @@ test('FI-GL-UI-013/016/017/018 overlap, stale version, Posted protection and mis
   await expect(page.getByTestId('fi-gl-period-save-error')).toContainText('本公司另有期間涵蓋其中至少一天');
   await expect(page.getByTestId('fi-gl-period-form-start')).toHaveValue('2026-12-31');
   expect(saved).toHaveLength(3);
-  await capture(page, 'overlap-dark-zh-Hant', '6.21');
+  await capture(page, 'overlap-dark-zh-Hant', '5.21');
   await page.getByTestId('fi-gl-period-form-start').fill('2027-01-01');
   await page.getByRole('dialog').getByRole('button', { name: '儲存' }).click();
   await expect(page.getByTestId('fi-gl-period-notice')).toContainText('2027-01-01 – 2027-01-31');
@@ -331,7 +331,7 @@ test('FI-GL-UI-013/016/017/018 overlap, stale version, Posted protection and mis
   await page.getByRole('dialog').getByRole('button', { name: '儲存' }).click();
   await expect(page.getByTestId('fi-gl-period-save-error')).toContainText('此期間內有已過帳傳票');
   expect(saved.find(row => row.id === 21)).toMatchObject({ startDate: '2026-11-01', version: 1 });
-  await capture(page, 'excludes-posted-dark-zh-Hant', '6.21');
+  await capture(page, 'excludes-posted-dark-zh-Hant', '5.21');
   await page.getByRole('dialog').getByRole('button', { name: '取消' }).click();
   await page.getByRole('dialog').last().getByRole('button', { name: '離開' }).click();
 
@@ -341,7 +341,7 @@ test('FI-GL-UI-013/016/017/018 overlap, stale version, Posted protection and mis
   await expect(page.getByTestId('fi-gl-period-action-target')).toHaveText('期間 2026-11-01 – 2026-11-30：');
   await expect(page.getByTestId('fi-gl-period-row-21')).toBeVisible();
   await expect(page.getByTestId('fi-gl-period-notice')).toHaveCount(0);
-  await capture(page, 'contains-posted-dark-zh-Hant', '6.21');
+  await capture(page, 'contains-posted-dark-zh-Hant', '5.21');
 
   // Another user changes period 22 while this screen still holds version 2.
   saved.find(row => row.id === 22)!.version = 5;
@@ -353,8 +353,8 @@ test('FI-GL-UI-013/016/017/018 overlap, stale version, Posted protection and mis
   await expect(page.getByRole('dialog')).toHaveCount(0);
   await expect(page.getByTestId('fi-gl-period-version-22')).toHaveText('5');
   await expect(page.getByTestId('fi-gl-period-end-22')).toHaveText('2026-12-31');
-  await capture(page, 'stale-dark-zh-Hant', '6.21');
-  await chooseTheme(page, 'light'); await capture(page, 'stale-light-zh-Hant', '6.21');
+  await capture(page, 'stale-dark-zh-Hant', '5.21');
+  await chooseTheme(page, 'light'); await capture(page, 'stale-light-zh-Hant', '5.21');
 
   // Removed elsewhere: 404 explains and the re-read list no longer shows it.
   saved.splice(saved.findIndex(row => row.id === 20), 1);
@@ -374,6 +374,6 @@ test.describe('FI-GL-UI-015 close-only role', () => {
     await expect(page.getByTestId('fi-gl-period-close-21')).toBeVisible();
     await expect(page.getByTestId('fi-gl-period-create')).toHaveCount(0);
     await expect(page.locator('[data-testid^="fi-gl-period-edit-"], [data-testid^="fi-gl-period-reopen-"], [data-testid^="fi-gl-period-delete-"]')).toHaveCount(0);
-    await capture(page, 'close-only-light-zh-Hant', '6.21');
+    await capture(page, 'close-only-light-zh-Hant', '5.21');
   });
 });

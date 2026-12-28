@@ -8,7 +8,7 @@ import { chooseLanguage, chooseTheme, expect, test } from '../support/fixtures';
 const screenshots = resolve(fileURLToPath(new URL('.', import.meta.url)), '../../qa/INV/screenshots');
 async function capture(page: Page, name: string): Promise<void> {
   await mkdir(screenshots, { recursive: true });
-  await page.screenshot({ path: resolve(screenshots, `5.20-${name}.png`), fullPage: true, animations: 'disabled' });
+  await page.screenshot({ path: resolve(screenshots, `4.20-${name}.png`), fullPage: true, animations: 'disabled' });
 }
 
 test('INV-SEL-B3 transfer keeps cancelled choices, shows inactive history and MD guard reason', async ({ page, pageErrors }) => {

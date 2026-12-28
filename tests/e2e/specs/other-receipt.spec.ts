@@ -83,7 +83,7 @@ test('INV-REC-017 rejects an invalid edit before PUT and preserves the saved lin
 });
 async function captureSelection(page: import('@playwright/test').Page, name: string): Promise<void> {
   await mkdir(qaScreenshots, { recursive: true });
-  await page.screenshot({ path: resolve(qaScreenshots, `5.20-${name}.png`), fullPage: true, animations: 'disabled' });
+  await page.screenshot({ path: resolve(qaScreenshots, `4.20-${name}.png`), fullPage: true, animations: 'disabled' });
 }
 
 test('INV-REC-006 creates a draft from MD selections and submits the saved row', async ({ page, pageErrors }) => {

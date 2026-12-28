@@ -3,8 +3,8 @@ import { chooseLanguage, chooseTheme, expect, test } from '../support/fixtures';
 const out = '../../tests/qa/MD/screenshots';
 
 for (const kind of [
-  { path: 'customers', prefix: 'md-customer', interfaceNo: '8.1', noun: '客戶' },
-  { path: 'suppliers', prefix: 'md-supplier', interfaceNo: '8.6', noun: '供應商' },
+  { path: 'customers', prefix: 'md-customer', interfaceNo: '7.1', noun: '客戶' },
+  { path: 'suppliers', prefix: 'md-supplier', interfaceNo: '7.6', noun: '供應商' },
 ] as const) {
   for (const theme of ['light', 'dark'] as const) {
     test(`MD ${kind.interfaceNo} partner list QA ${theme}`, async ({ page, pageErrors }) => {

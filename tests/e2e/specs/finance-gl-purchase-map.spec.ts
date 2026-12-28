@@ -12,7 +12,7 @@ const FIELDS: Field[] = ['payableAccountCode', 'purchaseAccountCode', 'inputTaxA
 async function capture(page: Page, name: string): Promise<void> {
   const path = '../../tests/qa/FI/screenshots';
   await mkdir(path, { recursive: true });
-  await page.screenshot({ path: `${path}/6.24-${name}.png`, fullPage: true, animations: 'disabled' });
+  await page.screenshot({ path: `${path}/5.24-${name}.png`, fullPage: true, animations: 'disabled' });
 }
 
 /** MD chart used by the mock: 2101/5111/5112/1151 postable, 5100 has children, 1159 inactive. */

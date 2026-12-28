@@ -5,7 +5,7 @@ const lists = [
   { path: 'payment-terms', prefix: 'md-payment-term', interfaceNo: '8.89', code: 'NET30',
     row: { id: 1, code: 'NET30', name: '月結三十天', dueType: 'NetDays', days: 30, closingDay: null,
       months: null, paymentDay: null, isActive: true, version: 1 } },
-  { path: 'fund-accounts', prefix: 'md-fund', interfaceNo: '8.20', code: 'CASH',
+  { path: 'fund-accounts', prefix: 'md-fund', interfaceNo: '7.20', code: 'CASH',
     row: { id: 1, code: 'CASH', name: '現金帳戶', fundType: 'Cash', currencyId: 1, bankName: '',
       bankAccountNo: '', ledgerAccountId: null, isActive: true, version: 1 } },
   { path: 'income-expense-categories', prefix: 'md-fund', interfaceNo: '8.42', code: 'INCOME',
@@ -15,7 +15,7 @@ const lists = [
   { path: 'processes', prefix: 'md-process', interfaceNo: '8.27', code: 'CUT',
     row: { id: 1, code: 'CUT', name: '裁切', categoryId: null, uomId: null, standardRate: 10,
       sortOrder: 1, isActive: true, version: 1 } },
-  { path: 'item-attributes', prefix: 'md-process', interfaceNo: '8.16', code: 'COLOR',
+  { path: 'item-attributes', prefix: 'md-process', interfaceNo: '7.16', code: 'COLOR',
     row: { id: 1, code: 'COLOR', name: '顏色', sortOrder: 1, itemCount: 0, isActive: true, version: 1 } },
 ] as const;
 

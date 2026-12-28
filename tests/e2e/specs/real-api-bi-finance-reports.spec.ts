@@ -32,9 +32,9 @@ const arAp = (company: number, table: string, credit: string) => sql<Expected>(`
   FROM ${table} p WHERE p.company_id = ${company} AND p.posting_date <= '${TODAY}'`)[0]!;
 
 const REPORTS = [
-  { id: 'BI-FIN-REAL-001', path: 'ap-detail', api: 'ap-details', heading: '應付帳款明細', screen: '7.13', kind: 'ApDetail', audit: 'FI.AP_DETAIL', extra: 10 },
-  { id: 'BI-FIN-REAL-002', path: 'ar-detail', api: 'ar-details', heading: '應收帳款明細', screen: '7.14', kind: 'ArDetail', audit: 'FI.AR_DETAIL', extra: 10 },
-  { id: 'BI-FIN-REAL-003', path: 'other-income-expense', api: 'other-income-expenses', heading: '其他收支明細', screen: '7.17', kind: 'OtherIncomeExpense',
+  { id: 'BI-FIN-REAL-001', path: 'ap-detail', api: 'ap-details', heading: '應付帳款明細', screen: '6.13', kind: 'ApDetail', audit: 'FI.AP_DETAIL', extra: 10 },
+  { id: 'BI-FIN-REAL-002', path: 'ar-detail', api: 'ar-details', heading: '應收帳款明細', screen: '6.14', kind: 'ArDetail', audit: 'FI.AR_DETAIL', extra: 10 },
+  { id: 'BI-FIN-REAL-003', path: 'other-income-expense', api: 'other-income-expenses', heading: '其他收支明細', screen: '6.17', kind: 'OtherIncomeExpense',
     audit: 'FI.OTHER_INCOME_EXPENSE', extra: 7 },
 ] as const;
 

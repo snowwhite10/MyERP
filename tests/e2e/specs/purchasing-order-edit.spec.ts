@@ -25,7 +25,7 @@ async function capture(page: Page, name: string): Promise<void> {
   await mkdir(directory, { recursive: true });
   await expect(page.locator('.cdk-overlay-backdrop-showing')).toHaveCount(0);
   await page.waitForTimeout(250);
-  await page.screenshot({ path: `${directory}/4.3-${name}.png`, fullPage: true, animations: 'disabled' });
+  await page.screenshot({ path: `${directory}/3.3-${name}.png`, fullPage: true, animations: 'disabled' });
 }
 
 async function mockBackend(page: Page): Promise<Backend> {

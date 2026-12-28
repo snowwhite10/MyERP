@@ -2,7 +2,7 @@ import { chooseLanguage, chooseTheme, expect, test } from '../support/fixtures';
 
 const output = '../../tests/qa/MD/screenshots';
 const lists = [
-  { path: 'warehouses', prefix: 'md-warehouse', interfaceNo: '8.17', noResults: '沒有符合條件的倉庫',
+  { path: 'warehouses', prefix: 'md-warehouse', interfaceNo: '7.17', noResults: '沒有符合條件的倉庫',
     row: { id: 1, code: 'MAIN', name: '主倉庫', address: '台北', contactName: 'Amy', phone: '02-1', isActive: true, version: 1 },
     child: 'md-warehouse-locations-MAIN' },
   { path: 'currencies', prefix: 'md-currency', interfaceNo: '8.79', noResults: '沒有符合條件的幣別',

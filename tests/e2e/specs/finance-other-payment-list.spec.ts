@@ -13,7 +13,7 @@ const map = { expenseCategoryId: 3, expenseCategoryCode: 'UTIL', expenseCategory
 async function capture(page: Page, name: string): Promise<void> {
   const directory = '../../tests/qa/FI/screenshots';
   await mkdir(directory, { recursive: true });
-  await page.screenshot({ path: `${directory}/6.10-${name}.png`, fullPage: true, animations: 'disabled' });
+  await page.screenshot({ path: `${directory}/5.10-${name}.png`, fullPage: true, animations: 'disabled' });
 }
 
 test('FI-OP-UI-101 list, mapping reason and exact saved amount in three languages and both themes', async ({ page }) => {

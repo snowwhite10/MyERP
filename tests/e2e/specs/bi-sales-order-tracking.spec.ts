@@ -2,7 +2,7 @@ import type { Page } from '@playwright/test';
 import { chooseLanguage, chooseTheme, expect, test } from '../support/fixtures';
 
 // WU-BI-002c7e2 interface 4.4.1.6.5 Sales order tracking; API responses are mocked (page.route), screenshots for UX review.
-const SHOTS = '../qa/BI/screenshots/7.5';
+const SHOTS = '../qa/BI/screenshots/6.5';
 const line = (id: number, no: string | null, status: string, ordered: string, delivered: string, returned: string,
   pending: string, invoiced: string, open: string, gross: string | null, cur = 'TWD') =>
   `{"orderId":${id},"documentNo":${no ? `"${no}"` : 'null'},"businessDate":"2026-11-0${id}","status":"${status}","customerId":9,`

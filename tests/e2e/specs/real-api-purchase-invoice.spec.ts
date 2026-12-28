@@ -33,7 +33,7 @@ const resolutions = (id: number) => sql<{ action: string; invoiceVersion: number
 async function capture(page: Page, name: string): Promise<void> {
   const directory = '../../tests/qa/PUR/screenshots';
   await mkdir(directory, { recursive: true });
-  await page.screenshot({ path: `${directory}/4.19-real-${name}.png`, fullPage: true, animations: 'disabled' });
+  await page.screenshot({ path: `${directory}/3.19-real-${name}.png`, fullPage: true, animations: 'disabled' });
 }
 
 test.describe('真實 API 採購發票比對／差異決定／匯出（SQL 讀回雙斷言）', () => {

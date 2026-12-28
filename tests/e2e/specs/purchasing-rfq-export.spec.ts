@@ -13,7 +13,7 @@ const detail = (id: number) => ({ ...row(id), remark: null, sentAt: '2024-02-29T
 
 async function capture(page: import('@playwright/test').Page, name: string): Promise<void> {
   await mkdir(OUT, { recursive: true });
-  await page.screenshot({ path: `${OUT}/4.11-export-${name}.png`, fullPage: true });
+  await page.screenshot({ path: `${OUT}/3.11-export-${name}.png`, fullPage: true });
 }
 
 test('PUR-RFQ-092/098 exports all filtered saved lines with safe text and exact count', async ({ page }) => {

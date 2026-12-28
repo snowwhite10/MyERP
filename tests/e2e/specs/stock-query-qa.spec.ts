@@ -21,17 +21,17 @@ for (const theme of ['light', 'dark'] as const) {
     if (theme === 'dark') await chooseTheme(page, 'dark');
     const table = page.getByTestId('inv-query-table');
     await expect(table).toContainText('ITEM · Bolt');
-    await page.screenshot({ path: `${OUT}/5.1-normal-${theme}-zh-Hant.png`, fullPage: true });
+    await page.screenshot({ path: `${OUT}/4.1-normal-${theme}-zh-Hant.png`, fullPage: true });
     mode = 'empty'; await page.getByTestId('inv-query-search').click();
     await expect(table).toContainText('沒有庫存記錄');
-    await page.screenshot({ path: `${OUT}/5.1-empty-${theme}-zh-Hant.png`, fullPage: true });
+    await page.screenshot({ path: `${OUT}/4.1-empty-${theme}-zh-Hant.png`, fullPage: true });
     mode = 'filtered'; await page.getByTestId('inv-query-item').selectOption({ label: 'SPARE · Spare' });
     await page.getByTestId('inv-query-search').click();
     await expect(table).toContainText('沒有符合條件的庫存記錄');
-    await page.screenshot({ path: `${OUT}/5.1-no-results-${theme}-zh-Hant.png`, fullPage: true });
+    await page.screenshot({ path: `${OUT}/4.1-no-results-${theme}-zh-Hant.png`, fullPage: true });
     mode = 'server'; await page.getByTestId('inv-query-search').click();
     await expect(page.locator('nz-alert')).toContainText('00-qa-stock-01');
-    await page.screenshot({ path: `${OUT}/5.1-error500-${theme}-zh-Hant.png`, fullPage: true });
+    await page.screenshot({ path: `${OUT}/4.1-error500-${theme}-zh-Hant.png`, fullPage: true });
     mode = 'normal'; await page.getByTestId('inv-query-item').selectOption({ label: '全部物料' });
     await page.getByTestId('inv-query-search').click();
     await expect(table).toContainText('ITEM · Bolt');
@@ -43,7 +43,7 @@ for (const theme of ['light', 'dark'] as const) {
     await expect(page.locator('#inv-query-date-error')).toContainText('截止日不可早於起始日');
     await expect(page.getByLabel('截止日')).toBeFocused();
     await expect(table).not.toContainText('讀取庫存失敗');
-    await page.screenshot({ path: `${OUT}/5.1-validation-${theme}-zh-Hant.png`, fullPage: true });
+    await page.screenshot({ path: `${OUT}/4.1-validation-${theme}-zh-Hant.png`, fullPage: true });
     if (theme === 'light') {
       await page.goto('/inv/stock-query'); await expect(table).toContainText('ITEM · Bolt');
       await chooseLanguage(page, 'zh-Hans');

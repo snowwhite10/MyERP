@@ -14,7 +14,7 @@ const PAGE = '/gl/sales-collection-account-map';
 async function capture(page: Page, name: string): Promise<void> {
   const path = '../../tests/qa/FI/screenshots';
   await mkdir(path, { recursive: true });
-  await page.screenshot({ path: `${path}/6.25-${name}.png`, fullPage: true, animations: 'disabled' });
+  await page.screenshot({ path: `${path}/5.25-${name}.png`, fullPage: true, animations: 'disabled' });
 }
 
 /** MD chart used by the mock: 2181/2182/1131/1132 postable, 1130 has children, 2189 inactive. */

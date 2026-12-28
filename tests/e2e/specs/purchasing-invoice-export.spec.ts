@@ -14,7 +14,7 @@ const STATUS: Record<string, string> = { 'zh-Hant': '已比對', 'zh-Hans': '已
 async function capture(page: Page, name: string): Promise<void> {
   const directory = '../../tests/qa/PUR/screenshots';
   await mkdir(directory, { recursive: true });
-  await page.screenshot({ path: `${directory}/4.19-export-${name}.png`, fullPage: true, animations: 'disabled' });
+  await page.screenshot({ path: `${directory}/3.19-export-${name}.png`, fullPage: true, animations: 'disabled' });
 }
 /** One row per saved line; the supplier number holds a quoted comma and line break to prove RFC 4180 counting. */
 function csv(language: string, lines: number): string {

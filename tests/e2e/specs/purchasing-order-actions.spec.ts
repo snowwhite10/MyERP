@@ -19,7 +19,7 @@ async function capture(page: Page, name: string): Promise<void> {
   const directory = '../../tests/qa/PUR/screenshots';
   await mkdir(directory, { recursive: true });
   await expect(page.locator('.ant-spin-spinning')).toHaveCount(0);
-  await page.screenshot({ path: `${directory}/4.1-actions-${name}.png`, fullPage: true, animations: 'disabled' });
+  await page.screenshot({ path: `${directory}/3.1-actions-${name}.png`, fullPage: true, animations: 'disabled' });
 }
 
 async function mockOrder(page: Page, status: Status): Promise<Backend> {

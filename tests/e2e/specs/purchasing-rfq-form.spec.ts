@@ -125,13 +125,13 @@ for (const failure of ['server', 'timeout'] as const) {
     if (failure === 'server') await expect(page.getByTestId('erp-select-trace')).toContainText('source-trace');
     await expect(page.getByTestId('pur-rfq-quantity-0')).toHaveValue('1.123456');
     await page.waitForTimeout(350);
-    await page.screenshot({ path: `../../tests/qa/PUR/screenshots/4.12-source-${failure}-light-zh-Hant.png`, fullPage: true });
+    await page.screenshot({ path: `../../tests/qa/PUR/screenshots/3.12-source-${failure}-light-zh-Hant.png`, fullPage: true });
     await page.getByTestId('erp-select-cancel').click();
     await chooseTheme(page, 'dark');
     await page.getByTestId('pur-rfq-source-0').click();
     await expect(page.getByTestId('erp-select-error')).toBeVisible();
     await page.waitForTimeout(350);
-    await page.screenshot({ path: `../../tests/qa/PUR/screenshots/4.12-source-${failure}-dark-zh-Hant.png`, fullPage: true });
+    await page.screenshot({ path: `../../tests/qa/PUR/screenshots/3.12-source-${failure}-dark-zh-Hant.png`, fullPage: true });
     expect(writes).toBe(0);
   });
 }
@@ -218,8 +218,8 @@ for (const issue of [
     await expect(page.getByTestId('pur-rfq-quantity-0')).toHaveValue('1.123456');
     await expect(page.getByTestId('pur-rfq-form-success')).toHaveCount(0);
     expect(stored).toBe(0);
-    await capture(page, `4.12-${issue.name}-light-zh-Hant`);
-    await chooseTheme(page, 'dark'); await capture(page, `4.12-${issue.name}-dark-zh-Hant`);
+    await capture(page, `3.12-${issue.name}-light-zh-Hant`);
+    await chooseTheme(page, 'dark'); await capture(page, `3.12-${issue.name}-dark-zh-Hant`);
   });
 }
 

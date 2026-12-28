@@ -2,7 +2,7 @@ import type { Page } from '@playwright/test';
 import { chooseLanguage, chooseTheme, expect, test } from '../support/fixtures';
 
 // WU-BI-002c7a interfaces 4.4.1.6.2–6.4 Purchase reports; API responses are mocked (page.route), screenshots for UX review.
-const SHOTS = '../qa/BI/screenshots/7.2';
+const SHOTS = '../qa/BI/screenshots/6.2';
 const TOTALS = '{"orderLineCount":2,"receiptLineCount":1,"returnLineCount":1,"currencies":['
   + '{"currency":"TWD","orderedNet":12000.5,"orderedTax":600.03,"orderedGross":12600.53},'
   + '{"currency":"USD","orderedNet":300,"orderedTax":0,"orderedGross":300}]}';

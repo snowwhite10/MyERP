@@ -6,7 +6,7 @@ async function capture(page: Page, state: string): Promise<void> {
   const directory = '../../tests/qa/PUR/screenshots';
   await mkdir(directory, { recursive: true });
   await expect(page.locator('.ant-spin-spinning')).toHaveCount(0);
-  await page.screenshot({ path: `${directory}/4.11-${state}.png`, fullPage: true });
+  await page.screenshot({ path: `${directory}/3.11-${state}.png`, fullPage: true });
 }
 
 const row = { id: 17, documentNo: 'RFQ-0017', businessDate: '2026-10-20', replyDeadline: '2026-10-31',

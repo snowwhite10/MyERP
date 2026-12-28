@@ -13,7 +13,7 @@ const map = { incomeCategoryId: 3, incomeCategoryCode: 'MISCINC', incomeCategory
 async function capture(page: Page, name: string): Promise<void> {
   const directory = '../../tests/qa/FI/screenshots';
   await mkdir(directory, { recursive: true });
-  await page.screenshot({ path: `${directory}/6.4-${name}.png`, fullPage: true, animations: 'disabled' });
+  await page.screenshot({ path: `${directory}/5.4-${name}.png`, fullPage: true, animations: 'disabled' });
 }
 
 test('FI-OC-UI-101 list, mapping reason and exact saved amount in three languages and both themes', async ({ page }) => {

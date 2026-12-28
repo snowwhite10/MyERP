@@ -13,7 +13,7 @@ const detail = { id: 7, documentNo: 'ST-0007', businessDate: '2026-10-14', statu
 const screenshots = resolve(fileURLToPath(new URL('.', import.meta.url)), '../../qa/INV/screenshots');
 async function capture(page: Page, name: string): Promise<void> {
   await mkdir(screenshots, { recursive: true });
-  await page.screenshot({ path: resolve(screenshots, `5.20-stocktake-${name}.png`), fullPage: true, animations: 'disabled' });
+  await page.screenshot({ path: resolve(screenshots, `4.20-stocktake-${name}.png`), fullPage: true, animations: 'disabled' });
 }
 async function captureQaPair(page: Page, interfaceNo: string, state: string): Promise<void> {
   await mkdir(screenshots, { recursive: true });
@@ -87,7 +87,7 @@ test('INV-STK-011 creates a scope and saves a zero count', async ({ page }) => {
   await page.getByTestId('erp-select-row-4').click();
   await page.getByTestId('erp-select-confirm').click();
   await chooseLanguage(page, 'en');
-  await captureQaPair(page, '5.18', 'normal');
+  await captureQaPair(page, '4.18', 'normal');
   await chooseLanguage(page, 'zh-Hant');
   await page.getByTestId('inv-stocktake-create').click();
   await expect.poll(() => created).toMatchObject({ businessDate: '2026-10-14', scope: { warehouseIds: [4] } });
@@ -167,7 +167,7 @@ test('INV-STK-011 shows changed keys when submit detects a stale snapshot', asyn
   await expect(page.getByText('ITEM · Bolt · WH · Main')).toBeVisible();
   await expect(page.getByTestId('inv-stocktake-error')).toBeVisible();
   await chooseLanguage(page, 'en');
-  await captureQaPair(page, '5.18', 'error');
+  await captureQaPair(page, '4.18', 'error');
 });
 
 test('INV-STK-011 saves local counts before refreshing the snapshot', async ({ page }) => {
@@ -292,7 +292,7 @@ test('INV-STK-011 shows saved variance, tracked gains and losses, and exports ev
   await page.getByRole('checkbox', { name: '只列差異' }).check();
   await expect.poll(() => varianceQueries).toEqual(['false', 'true']);
   await chooseLanguage(page, 'en');
-  await captureQaPair(page, '5.24', 'normal');
+  await captureQaPair(page, '4.24', 'normal');
   await chooseLanguage(page, 'zh-Hant');
   await chooseTheme(page, 'dark');
   await expect(page.getByTestId('inv-stocktake-detail')).toBeVisible();
@@ -306,7 +306,7 @@ test('INV-STK-011 shows saved variance, tracked gains and losses, and exports ev
   await chooseLanguage(page, 'en');
   await page.getByRole('button', { name: 'Search' }).click();
   await page.getByTestId('inv-stocktake-error').waitFor();
-  await captureQaPair(page, '5.24', 'error');
+  await captureQaPair(page, '4.24', 'error');
 });
 
 test.describe('INV-STK-011 read-only access', () => {

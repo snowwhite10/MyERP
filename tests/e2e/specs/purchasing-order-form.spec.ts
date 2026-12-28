@@ -21,14 +21,14 @@ async function capture(page: Page, name: string): Promise<void> {
   await expect(page.locator('.ant-spin-spinning')).toHaveCount(0);
   await expect(page.locator('.cdk-overlay-backdrop-showing')).toHaveCount(0);
   await page.waitForTimeout(250);
-  await page.screenshot({ path: `${directory}/4.2-${name}.png`, fullPage: true, animations: 'disabled' });
+  await page.screenshot({ path: `${directory}/3.2-${name}.png`, fullPage: true, animations: 'disabled' });
 }
 
 async function captureSupplierDialog(page: Page, name: string): Promise<void> {
   const directory = '../../tests/qa/PUR/screenshots';
   await mkdir(directory, { recursive: true });
   await page.getByTestId('erp-select-dialog').waitFor();
-  await page.screenshot({ path: `${directory}/4.7-${name}.png`, fullPage: true, animations: 'disabled' });
+  await page.screenshot({ path: `${directory}/3.7-${name}.png`, fullPage: true, animations: 'disabled' });
 }
 
 async function mockBackend(page: Page): Promise<Backend> {

@@ -29,7 +29,7 @@ async function capture(page: Page, name: string): Promise<void> {
   const directory = '../../tests/qa/PUR/screenshots';
   await mkdir(directory, { recursive: true });
   await expect(page.locator('.ant-spin-spinning')).toHaveCount(0);
-  await page.screenshot({ path: `${directory}/4.4-${name}.png`, fullPage: true, animations: 'disabled' });
+  await page.screenshot({ path: `${directory}/3.4-${name}.png`, fullPage: true, animations: 'disabled' });
 }
 /** One row per saved line; the receipt number holds a quoted comma and line break to prove RFC 4180 counting. */
 function csv(language: string, lines: number): string {

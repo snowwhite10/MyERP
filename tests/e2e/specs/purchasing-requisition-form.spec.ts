@@ -106,8 +106,8 @@ for (const issue of [
     }
     await expect(page.getByTestId('pur-form-success')).toHaveCount(0);
     expect(savedCount).toBe(0);
-    await capture(page, `4.9-${issue.name}-light-zh-Hant`);
-    await chooseTheme(page, 'dark'); await capture(page, `4.9-${issue.name}-dark-zh-Hant`);
+    await capture(page, `3.9-${issue.name}-light-zh-Hant`);
+    await chooseTheme(page, 'dark'); await capture(page, `3.9-${issue.name}-dark-zh-Hant`);
     if (issue.status === 400) {
       await chooseLanguage(page, 'en');
       await expect(page.getByTestId('pur-form-line-0').getByRole('alert')).toContainText('Item inactive');

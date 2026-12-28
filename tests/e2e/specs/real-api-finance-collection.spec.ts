@@ -47,7 +47,7 @@ const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(
 async function capture(page: Page, name: string): Promise<void> {
   const path = '../../tests/qa/FI/screenshots';
   await mkdir(path, { recursive: true });
-  await page.screenshot({ path: `${path}/6.26-real-${name}.png`, fullPage: true, animations: 'disabled' });
+  await page.screenshot({ path: `${path}/5.26-real-${name}.png`, fullPage: true, animations: 'disabled' });
 }
 
 async function json(response: Promise<APIResponse>, status = 200): Promise<any> {

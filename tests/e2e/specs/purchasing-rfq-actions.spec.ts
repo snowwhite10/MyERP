@@ -14,7 +14,7 @@ async function capture(page: Page, state: string): Promise<void> {
   const directory = '../../tests/qa/PUR/screenshots';
   await mkdir(directory, { recursive: true });
   await page.waitForTimeout(350);
-  await page.screenshot({ path: `${directory}/4.11-action-${state}.png`, fullPage: true });
+  await page.screenshot({ path: `${directory}/3.11-action-${state}.png`, fullPage: true });
 }
 
 async function openDetail(page: Page): Promise<void> {

@@ -15,7 +15,7 @@ type Saved = { id: number; rfqId: number; supplierId: number; status: string; cu
 async function capture(page: Page, state: string): Promise<void> {
   await mkdir('../../tests/qa/PUR/screenshots', { recursive: true });
   await expect(page.locator('.ant-spin-spinning')).toHaveCount(0);
-  await page.screenshot({ path: `../../tests/qa/PUR/screenshots/4.14-${state}.png`, fullPage: true, animations: 'disabled' });
+  await page.screenshot({ path: `../../tests/qa/PUR/screenshots/3.14-${state}.png`, fullPage: true, animations: 'disabled' });
 }
 
 test('PUR-QUOTE-UI-005/006 creates, revises and withdraws one saved offer with immutable history', async ({ page }) => {

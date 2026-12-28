@@ -24,7 +24,7 @@ async function capture(page: Page, state: string): Promise<void> {
   await expect(page.locator('.ant-spin-spinning')).toHaveCount(0);
   await expect(page.locator('.cdk-overlay-backdrop-showing')).toHaveCount(0);
   await page.waitForTimeout(250);
-  await page.screenshot({ path: `${directory}/4.14-${state}.png`, fullPage: true, animations: 'disabled' });
+  await page.screenshot({ path: `${directory}/3.14-${state}.png`, fullPage: true, animations: 'disabled' });
 }
 
 test('PUR-QUOTE-UI-001 lists saved offers and every immutable revision in three languages and themes',
