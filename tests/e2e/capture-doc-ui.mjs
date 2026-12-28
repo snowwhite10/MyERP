@@ -20,7 +20,8 @@ const layoutOutput = resolve('../../docs/05-doc-sources/ui-shots/layout');
 await mkdir(layoutMode ? layoutOutput : output, { recursive: true });
 const browser = await chromium.launch();
 try {
-  const context = await browser.newContext({ locale: 'en-US', viewport: { width: 1280, height: 800 }, timezoneId: 'Asia/Kuala_Lumpur' });
+  const viewport = { width: 1280, height: 800 };
+  const context = await browser.newContext({ locale: 'en-US', viewport, timezoneId: 'Asia/Kuala_Lumpur' });
   const page = await context.newPage();
   const serverErrors = [];
   page.on('response', response => {
@@ -30,6 +31,15 @@ try {
   });
 
   const locate = marker => marker.startsWith('css:') ? page.locator(marker.slice(4)).first() : page.getByTestId(marker);
+
+  // opts.wide: the report table scrolls inside the page, so widen the window until every column shows, then restore it.
+  async function widenToTable() {
+    const overflow = await page.evaluate(() => Math.max(0, ...[...document.querySelectorAll('.ant-table-content, .ant-table-body')]
+      .map(e => e.scrollWidth - e.clientWidth)));
+    if (overflow <= 0) return;
+    await page.setViewportSize({ width: viewport.width + overflow + 16, height: viewport.height });
+    await page.waitForTimeout(400); // nz-table recalculates its scroll width after the resize
+  }
 
   // opts.ready: marker of the loaded page when the data marker only appears after opts.prepare (for example a
   // report that shows rows only after Load). The theme switch reloads the page, so prepare runs after it.
@@ -59,6 +69,15 @@ try {
     try {
       await page.waitForFunction(() => !document.querySelector('.ant-select-arrow-loading, .ant-spin-spinning, .ant-btn-loading'), null, { timeout: 10000 });
     } catch { console.log(`  ${id} ${theme}: still loading after 10 s`); }
+    if (opts.wide) await widenToTable();
+    try {
+      await save(id, theme);
+    } finally {
+      if (opts.wide) await page.setViewportSize(viewport);
+    }
+  }
+
+  async function save(id, theme) {
     if (layoutMode) {
       await page.waitForTimeout(400); // dialog and chart entry animations
       await writeFile(resolve(layoutOutput, `${id}.json`), await extractLayout(page), 'utf8');
@@ -244,11 +263,11 @@ try {
       ['7.10', '/bi/inventory-report', reportRow('bi-inv'), ['light'], loaded('bi-inv', 'inventory-flow-detail')],
       ['7.11', '/bi/inventory-report', reportRow('bi-inv'), ['light'], loaded('bi-inv', 'inventory-flow-summary')],
       ['7.12', '/bi/cash-book', reportRow('bi-cb'), both, picked('bi-cb', 'bi-cb-account-pick')],
-      ['7.13', '/bi/ap-detail', reportRow('bi-fin'), both, loaded('bi-fin')],
-      ['7.14', '/bi/ar-detail', reportRow('bi-fin'), both, loaded('bi-fin')],
+      ['7.13', '/bi/ap-detail', reportRow('bi-fin'), both, { ...loaded('bi-fin'), wide: true }],
+      ['7.14', '/bi/ar-detail', reportRow('bi-fin'), both, { ...loaded('bi-fin'), wide: true }],
       ['7.15', '/bi/client-statement', reportRow('bi-stmt'), both, picked('bi-stmt', 'bi-stmt-partner-pick')],
       ['7.16', '/bi/supplier-statement', reportRow('bi-stmt'), both, picked('bi-stmt', 'bi-stmt-partner-pick', 'S0005')],
-      ['7.17', '/bi/other-income-expense', reportRow('bi-fin'), both, loaded('bi-fin')],
+      ['7.17', '/bi/other-income-expense', reportRow('bi-fin'), both, { ...loaded('bi-fin'), wide: true }],
       ['7.18', '/bi/dashboard', 'revenue-value', both, { ready: 'css:input[name="from"]', prepare: dashboard }],
     ],
   };

@@ -165,6 +165,9 @@ public static partial class WireframeScreen
         return useful.Count > 0 ? useful : words;
     }
 
+    /// <summary>Content width of the 1280 px wireframe render window after the 220 px side bar.</summary>
+    private const int RenderPageWidth = 1060;
+
     /// <summary>Draws the content area (absolute positions inside a relative container) with the markers.</summary>
     public static void Draw(StringBuilder html, ScreenLayout layout, IReadOnlyList<Marker> markers)
     {
@@ -177,8 +180,9 @@ public static partial class WireframeScreen
             ? page.Select(b => b.Y + b.Height).DefaultIfEmpty(200).Max() + 24
             : Math.Max(modal.Y + modal.Height + 40, 520);
         var right = page.Select(b => b.X + b.Width).DefaultIfEmpty(0).Max();
-        // A screen wider than the page (wide reports) widens the frame with it.
-        if (layout.Frame && right > layout.Width) html.Append("<style>.app{min-width:").Append(Px(right + 220 + 24)).Append("}</style>");
+        // A screen wider than the page (wide reports) widens the frame with it. The wireframe renders in a 1280 px
+        // window, so compare with that page width too: a report captured in a widened window has a wider layout.Width.
+        if (layout.Frame && right > Math.Min(layout.Width, RenderPageWidth)) html.Append("<style>.app{min-width:").Append(Px(right + 220 + 24)).Append("}</style>");
         html.Append("<div class=\"screen\" style=\"height:").Append(Px(bottom)).Append(";min-width:").Append(Px(Math.Max(right, 0))).Append("\">");
         foreach (var block in page.Where(b => modal is null || b.Y + b.Height <= bottom)) Block(html, block);
         if (modal is not null)
