@@ -34,7 +34,7 @@ function accountName(company: number, code: string): string | undefined {
 async function capture(page: Page, name: string): Promise<void> {
   const path = '../../tests/qa/FI/screenshots';
   await mkdir(path, { recursive: true });
-  await page.screenshot({ path: `${path}/5.25-real-${name}.png`, fullPage: true, animations: 'disabled' });
+  await page.screenshot({ path: `${path}/5.20-real-${name}.png`, fullPage: true, animations: 'disabled' });
 }
 
 test.describe('真實 API 收款科目設定（SQL 讀回雙斷言）', () => {

@@ -12,7 +12,7 @@ const customers = [{ id: 7, code: 'C007', name: 'Harbor Trading', categoryId: nu
 async function capture(page: Page, name: string): Promise<void> {
   const path = '../../tests/qa/FI/screenshots';
   await mkdir(path, { recursive: true });
-  await page.screenshot({ path: `${path}/5.17-${name}.png`, fullPage: true, animations: 'disabled' });
+  await page.screenshot({ path: `${path}/5.12-${name}.png`, fullPage: true, animations: 'disabled' });
 }
 
 /** Server-side MD labels (ADR-077), independent of the picker; ids MD cannot label (e.g. 9) get null. */

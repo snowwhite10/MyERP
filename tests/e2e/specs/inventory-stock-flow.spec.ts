@@ -43,7 +43,7 @@ for (const theme of ['light', 'dark'] as const) {
     await expect(page.getByTestId('inv-flow-snapshot')).toContainText('共 1 列');
     await expect(page.getByTestId('inv-flow-table')).toContainText('9.000000');
     await expect(page.getByTestId('inv-flow-table')).toContainText('BOLT · Item');
-    await page.screenshot({ path: `${OUT}/5.27-normal-${theme}-zh-Hant.png`, fullPage: true });
+    await page.screenshot({ path: `${OUT}/4.25-normal-${theme}-zh-Hant.png`, fullPage: true });
     const promise = page.waitForEvent('download');
     await page.getByTestId('inv-flow-export').click();
     const download = await promise;
@@ -53,18 +53,18 @@ for (const theme of ['light', 'dark'] as const) {
     expect(content.trim().split('\n')).toHaveLength(3);
     expect(exportFilter).toContain('from=2026-10-01');
     await expect(page.getByTestId('inv-flow-notice')).toContainText('已下載 1 列 CSV');
-    await page.screenshot({ path: `${OUT}/5.27-exported-${theme}-zh-Hant.png`, fullPage: true });
+    await page.screenshot({ path: `${OUT}/4.25-exported-${theme}-zh-Hant.png`, fullPage: true });
     rows = [{ ...row, openingQuantity: 0, inboundQuantity: 0, outboundQuantity: 1,
       closingQuantity: -1, negativeClosing: true }];
     await page.getByTestId('inv-flow-search').click();
     await expect(page.getByTestId('inv-flow-table')).toContainText('-1.000000');
     await expect(page.getByTestId('inv-flow-table')).toContainText('負結存');
-    await page.screenshot({ path: `${OUT}/5.27-negative-${theme}-zh-Hant.png`, fullPage: true });
+    await page.screenshot({ path: `${OUT}/4.25-negative-${theme}-zh-Hant.png`, fullPage: true });
     rows = [];
     await page.getByTestId('inv-flow-search').click();
     await expect(page.getByTestId('inv-flow-notice')).toContainText('目前條件沒有已過帳異動');
     await expect(page.getByTestId('inv-flow-export')).toBeDisabled();
-    await page.screenshot({ path: `${OUT}/5.27-empty-${theme}-zh-Hant.png`, fullPage: true });
+    await page.screenshot({ path: `${OUT}/4.25-empty-${theme}-zh-Hant.png`, fullPage: true });
     await page.getByTestId('inv-flow-to').fill('2026-09-01');
     await page.getByTestId('inv-flow-search').click();
     await expect(page.getByTestId('inv-flow-error')).toContainText('起始日不得晚於截止日');
@@ -72,7 +72,7 @@ for (const theme of ['light', 'dark'] as const) {
     await expect(page.getByTestId('inv-flow-to-error')).toContainText('起始日不得晚於截止日');
     await expect(page.getByTestId('inv-flow-to')).toBeFocused();
     await expect(page.getByTestId('inv-flow-snapshot')).toHaveCount(0);
-    await page.screenshot({ path: `${OUT}/5.27-validation-${theme}-zh-Hant.png`, fullPage: true });
+    await page.screenshot({ path: `${OUT}/4.25-validation-${theme}-zh-Hant.png`, fullPage: true });
   });
   test(`INV-RPT-007/010 export rejection ${theme}`, async ({ page, pageErrors }) => {
     pageErrors.allow(/Failed to load resource: the server responded with a status of (403|422|500)/);
@@ -100,20 +100,20 @@ for (const theme of ['light', 'dark'] as const) {
     await page.getByTestId('inv-flow-export').click();
     await expect(page.getByTestId('inv-flow-error')).toContainText('超過 10,000 列');
     await expect(page.getByTestId('inv-flow-table')).toContainText('9.000000');
-    await page.screenshot({ path: `${OUT}/5.27-limit-${theme}-zh-Hant.png`, fullPage: true });
+    await page.screenshot({ path: `${OUT}/4.25-limit-${theme}-zh-Hant.png`, fullPage: true });
     failure = 403; await page.getByTestId('inv-flow-export').click();
     await expect(page.getByTestId('inv-flow-error')).toContainText('沒有匯出權限');
-    await page.screenshot({ path: `${OUT}/5.27-denied-${theme}-zh-Hant.png`, fullPage: true });
+    await page.screenshot({ path: `${OUT}/4.25-denied-${theme}-zh-Hant.png`, fullPage: true });
     failure = 500; await page.getByTestId('inv-flow-export').click();
     await expect(page.getByTestId('inv-flow-error')).toContainText('匯出失敗');
     await expect(page.getByTestId('inv-stock-flow')).toContainText('trace-flow-500');
-    await page.screenshot({ path: `${OUT}/5.27-error500-${theme}-zh-Hant.png`, fullPage: true });
+    await page.screenshot({ path: `${OUT}/4.25-error500-${theme}-zh-Hant.png`, fullPage: true });
     failure = 'network'; await page.getByTestId('inv-flow-export').click();
     await expect(page.getByTestId('inv-flow-error')).toContainText('無法連線');
-    await page.screenshot({ path: `${OUT}/5.27-network-${theme}-zh-Hant.png`, fullPage: true });
+    await page.screenshot({ path: `${OUT}/4.25-network-${theme}-zh-Hant.png`, fullPage: true });
     failure = 'timeout'; await page.getByTestId('inv-flow-export').click();
     await expect(page.getByTestId('inv-flow-error')).toContainText('無法連線');
-    await page.screenshot({ path: `${OUT}/5.27-timeout-${theme}-zh-Hant.png`, fullPage: true });
+    await page.screenshot({ path: `${OUT}/4.25-timeout-${theme}-zh-Hant.png`, fullPage: true });
   });
 }
 
@@ -146,11 +146,11 @@ for (const theme of ['light', 'dark'] as const) test(`INV-RPT-007 cancelling a p
   await expect(page.getByTestId('inv-flow-export')).toBeDisabled();
   await expect(page.getByTestId('inv-flow-export')).toHaveAttribute('title', '匯出進行中；請先取消目前匯出。');
   await expect(page.getByTestId('inv-flow-export-hint')).toContainText('匯出進行中；請先取消目前匯出。');
-  await page.screenshot({ path: `${OUT}/5.27-export-busy-${theme}-zh-Hant.png`, fullPage: true });
+  await page.screenshot({ path: `${OUT}/4.25-export-busy-${theme}-zh-Hant.png`, fullPage: true });
   await page.getByTestId('inv-flow-cancel').click();
   release?.();
   await expect(page.getByTestId('inv-flow-notice')).toContainText('已取消匯出，沒有下載檔案');
-  await page.screenshot({ path: `${OUT}/5.27-cancelled-${theme}-zh-Hant.png`, fullPage: true });
+  await page.screenshot({ path: `${OUT}/4.25-cancelled-${theme}-zh-Hant.png`, fullPage: true });
   expect(downloads).toBe(0);
 });
 
@@ -213,7 +213,7 @@ test.describe('INV-RPT-005 permission boundary', () => {
     await expect(page.getByTestId('inv-flow-table')).toContainText('9.000000');
     await expect(page.getByTestId('inv-flow-table')).toContainText('BOLT · Item');
     await expect(page.getByTestId('inv-flow-export')).toHaveCount(0);
-    await page.screenshot({ path: `${OUT}/5.27-view-only-${theme}-zh-Hant.png`, fullPage: true });
+    await page.screenshot({ path: `${OUT}/4.25-view-only-${theme}-zh-Hant.png`, fullPage: true });
   });
 });
 
@@ -226,7 +226,7 @@ test.describe('INV-RPT-005 no VIEW permission', () => {
     if (theme === 'dark') await chooseTheme(page, 'dark');
     await expect(page.getByTestId('error-page-403')).toBeVisible();
     expect(requests).toBe(0);
-    await page.screenshot({ path: `${OUT}/5.27-no-view-${theme}-zh-Hant.png`, fullPage: true });
+    await page.screenshot({ path: `${OUT}/4.25-no-view-${theme}-zh-Hant.png`, fullPage: true });
   });
 });
 

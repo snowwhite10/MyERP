@@ -41,7 +41,7 @@ const limitExceeded = { status: 422, json: { status: 422, errorCode: 'SAL.CREDIT
 async function capture(page: Page, name: string): Promise<void> {
   const path = '../../tests/qa/SD/screenshots';
   await mkdir(path, { recursive: true });
-  await page.screenshot({ path: `${path}/8.70-credit-override-${name}.png`, fullPage: true, animations: 'disabled' });
+  await page.screenshot({ path: `${path}/7.65-credit-override-${name}.png`, fullPage: true, animations: 'disabled' });
 }
 
 /** Follow-system dark mode; wait until the dark stylesheet has loaded so the dialog is captured dark too. */

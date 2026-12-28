@@ -62,9 +62,9 @@ test('INV-TRF-009 creates a lot-tracked transfer between two balance keys and su
   await form.getByRole('textbox', { name: '批號數量' }).fill('2.000001');
   await chooseLanguage(page, 'en');
   await form.getByRole('textbox', { name: 'Quantity', exact: true }).fill('0');
-  await captureQaPair(page, '4.15', 'error');
+  await captureQaPair(page, '4.14', 'error');
   await form.getByRole('textbox', { name: 'Quantity', exact: true }).fill('2.000001');
-  await captureQaPair(page, '4.15', 'normal');
+  await captureQaPair(page, '4.14', 'normal');
   await chooseLanguage(page, 'zh-Hant');
   await page.getByTestId('inv-transfer-save').click();
   await expect.poll(() => saved).toMatchObject({ businessDate: '2026-10-14', lines: [{ lineNo: 1, itemId: 3,
@@ -132,9 +132,9 @@ test('INV-TRF-009 prints, exports a filtered safe CSV and revises a rejected tra
   const quantity = page.getByTestId('inv-transfer-line-0').getByRole('textbox', { name: '數量', exact: true });
   await expect(quantity).toHaveValue('2');
   await chooseLanguage(page, 'en');
-  await captureQaPair(page, '4.17', 'normal');
+  await captureQaPair(page, '4.16', 'normal');
   await page.getByTestId('inv-transfer-line-0').getByRole('textbox', { name: 'Quantity', exact: true }).fill('0');
-  await captureQaPair(page, '4.17', 'error');
+  await captureQaPair(page, '4.16', 'error');
   await chooseLanguage(page, 'zh-Hant');
   await quantity.fill('3');
   await page.getByTestId('inv-transfer-line-0').getByRole('textbox', { name: '批號數量' }).fill('3');
@@ -167,12 +167,12 @@ test('INV-TRF-009 keeps the draft after insufficient lot stock on submit', async
   });
   await page.goto('/inv/transfers');
   await chooseLanguage(page, 'en');
-  await captureQaPair(page, '4.16', 'normal');
+  await captureQaPair(page, '4.15', 'normal');
   await chooseLanguage(page, 'zh-Hant');
   await page.getByTestId('inv-transfer-row-7').getByRole('button', { name: '送審' }).click();
   await expect(page.getByTestId('inv-transfer-error')).toBeVisible();
   await chooseLanguage(page, 'en');
-  await captureQaPair(page, '4.16', 'error');
+  await captureQaPair(page, '4.15', 'error');
   await chooseLanguage(page, 'zh-Hant');
   await expect(page.getByTestId('inv-transfer-row-7')).toContainText('草稿');
   await expect(page.getByTestId('inv-transfer-row-7').getByRole('button', { name: '送審' })).toBeEnabled();

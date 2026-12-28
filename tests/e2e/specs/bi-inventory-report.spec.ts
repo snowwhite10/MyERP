@@ -3,7 +3,7 @@ import { chooseLanguage, chooseTheme, expect, test } from '../support/fixtures';
 import { mockInventoryOptions } from '../support/inventory-selection';
 
 // WU-BI-002c7c interfaces 4.4.1.6.9–6.11 Inventory reports; API responses are mocked (page.route), screenshots for UX review.
-const SHOTS = '../qa/BI/screenshots/6.14';
+const SHOTS = '../qa/BI/screenshots/6.9';
 const TOTALS = '{"sourceRowCount":6,"openingRowCount":2,"movementCount":4,"inboundCount":2,"outboundCount":2,"balanceRowCount":3,"negativeClosingCount":1}';
 const NONE = '{"sourceRowCount":0,"openingRowCount":0,"movementCount":0,"inboundCount":0,"outboundCount":0,"balanceRowCount":0,"negativeClosingCount":0}';
 const balance = (item: number, wh: number, loc: number | null, o: string, i: string, out: string, c: string, neg = false) =>

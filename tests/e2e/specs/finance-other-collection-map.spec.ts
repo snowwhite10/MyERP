@@ -27,7 +27,7 @@ const initialRows = (): MapRow[] => [
 async function capture(page: Page, name: string): Promise<void> {
   const directory = '../../tests/qa/FI/screenshots';
   await mkdir(directory, { recursive: true });
-  await page.screenshot({ path: `${directory}/6.35-${name}.png`, fullPage: true, animations: 'disabled' });
+  await page.screenshot({ path: `${directory}/5.30-${name}.png`, fullPage: true, animations: 'disabled' });
 }
 async function mockApi(page: Page, rows: MapRow[], options: { failNextPut?: boolean; failRead?: () => boolean } = {}) {
   const puts: { id: number; body: { version: number; incomeAccountCode: string } }[] = [];

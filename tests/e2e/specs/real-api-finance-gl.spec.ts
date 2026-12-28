@@ -116,7 +116,7 @@ test.describe('真實 API 總帳期間與已過帳傳票（SQL 讀回雙斷言�
     await expect(page.getByTestId(`fi-gl-period-reopen-${closed.id}`)).toBeVisible();
     await expect(page.getByTestId(`fi-gl-period-close-${closed.id}`)).toHaveCount(0);
     await expect(page.getByTestId(`fi-gl-period-close-${open.id}`)).toBeVisible();
-    await capture(page, 'list-light-zh-Hant', '5.20');
+    await capture(page, 'list-light-zh-Hant', '5.15');
 
     // Status filter is applied by the server: the screen equals the saved Closed rows.
     await page.getByTestId('fi-gl-period-status').selectOption('Closed');
@@ -146,7 +146,7 @@ test.describe('真實 API 總帳期間與已過帳傳票（SQL 讀回雙斷言�
       const [created] = periods(tw01, inYear);
       expect(created).toMatchObject({ startDate: start, endDate: end, status: 'Open', version: 1 });
       await expect(page.getByTestId(`fi-gl-period-version-${created!.id}`)).toHaveText('1');
-      await capture(page, 'created-light-zh-Hant', '5.21');
+      await capture(page, 'created-light-zh-Hant', '5.16');
 
       // Same dates: valid, nothing saved -> warning and the saved version stays 1.
       await page.getByTestId(`fi-gl-period-edit-${created!.id}`).click();
@@ -170,7 +170,7 @@ test.describe('真實 API 總帳期間與已過帳傳票（SQL 讀回雙斷言�
       await expect(page.getByTestId('fi-gl-period-save-error')).toContainText('本公司另有期間涵蓋其中至少一天');
       await expect(page.getByTestId('fi-gl-period-form-start')).toHaveValue(`${year}-01-30`);
       expect(periods(tw01, inYear)).toHaveLength(1);
-      await capture(page, 'overlap-light-zh-Hant', '5.21');
+      await capture(page, 'overlap-light-zh-Hant', '5.16');
       await page.getByRole('dialog').getByRole('button', { name: '取消' }).click();
       await page.getByRole('dialog').last().getByRole('button', { name: '離開' }).click();
 
@@ -191,7 +191,7 @@ test.describe('真實 API 總帳期間與已過帳傳票（SQL 讀回雙斷言�
       await expect(page.getByTestId('fi-gl-period-notice')).toContainText(`已刪除期間 ${start} – ${year}-01-30`);
       await expect(page.getByTestId(`fi-gl-period-row-${created!.id}`)).toHaveCount(0);
       expect(periods(tw01, inYear)).toEqual([]);
-      await capture(page, 'deleted-light-zh-Hant', '5.21');
+      await capture(page, 'deleted-light-zh-Hant', '5.16');
     } finally {
       const left = periods(tw01, inYear);
       if (left.length) {
@@ -219,7 +219,7 @@ test.describe('真實 API 總帳期間與已過帳傳票（SQL 讀回雙斷言�
     await expect(page.getByTestId('fi-gl-period-action-error')).toContainText('此期間含有已過帳傳票，不可刪除');
     await expect(page.getByTestId('fi-gl-period-action-target')).toHaveText(`期間 ${before!.startDate} – ${before!.endDate}：`);
     await expect(page.getByTestId(`fi-gl-period-row-${before!.id}`)).toBeVisible();
-    await capture(page, 'contains-posted-light-zh-Hant', '5.21');
+    await capture(page, 'contains-posted-light-zh-Hant', '5.16');
 
     // Moving the start past the Posted business date would leave the journal outside its period.
     const after = new Date(`${journal.businessDate}T00:00:00Z`); after.setUTCDate(after.getUTCDate() + 1);
@@ -239,7 +239,7 @@ test.describe('真實 API 總帳期間與已過帳傳票（SQL 讀回雙斷言�
     await expect(page).toHaveURL(/\/gl\/journals/);
     const sales = demoJournal(tw01, 2026111);
     await expectJournal(page, sales);
-    await capture(page, 'tw01-detail-light-zh-Hant', '5.22');
+    await capture(page, 'tw01-detail-light-zh-Hant', '5.17');
     await page.getByTestId('fi-gl-journal-detail-close').click();
 
     await page.getByTestId('layout-company-select').click();
@@ -248,7 +248,7 @@ test.describe('真實 API 總帳期間與已過帳傳票（SQL 讀回雙斷言�
     const precision = demoJournal(hk01, 2026119);
     expect(precision.totalDebit).toBe('123456789012345.6700');
     await expectJournal(page, precision);
-    await capture(page, 'hk01-precision-light-zh-Hant', '5.22');
+    await capture(page, 'hk01-precision-light-zh-Hant', '5.17');
     // The TW01 journal is not readable in HK01: the filter finds nothing.
     await page.getByTestId('fi-gl-journal-detail-close').click();
     await expect(page.locator(`[data-testid="fi-gl-journal-row-${sales.id}"]`)).toHaveCount(0);
@@ -263,7 +263,7 @@ test.describe('真實 API 總帳期間與已過帳傳票（SQL 讀回雙斷言�
     await expect(page.getByTestId(`fi-gl-period-version-${saved[0]!.id}`)).toHaveText(String(saved[0]!.version));
     await expect(page.getByTestId('fi-gl-period-create')).toHaveCount(0);
     await expect(page.locator('[data-testid^="fi-gl-period-row-"] button')).toHaveCount(0);
-    await capture(page, 'viewer-light-zh-Hant', '5.20');
+    await capture(page, 'viewer-light-zh-Hant', '5.15');
     await page.goto('/gl/journals');
     const journal = demoJournal(tw01, 2026111);
     await expectJournal(page, journal);

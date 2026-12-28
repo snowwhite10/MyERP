@@ -27,7 +27,7 @@ const RECEIPT_NO: Record<number, string> = { 31: 'RC20261101', 33: 'RC20261103' 
 async function capture(page: Page, name: string): Promise<void> {
   const path = '../../tests/qa/FI/screenshots';
   await mkdir(path, { recursive: true });
-  await page.screenshot({ path: `${path}/5.29-${name}.png`, fullPage: true, animations: 'disabled' });
+  await page.screenshot({ path: `${path}/5.24-${name}.png`, fullPage: true, animations: 'disabled' });
 }
 
 /** Layout guard: the page never scrolls sideways and no money cell overflows into its neighbour. */
@@ -413,7 +413,7 @@ async function mockReceipts(page: Page, server: Server) {
 async function captureForm(page: Page, name: string): Promise<void> {
   const path = '../../tests/qa/FI/screenshots';
   await mkdir(path, { recursive: true });
-  await page.screenshot({ path: `${path}/5.30-${name}.png`, fullPage: true, animations: 'disabled' });
+  await page.screenshot({ path: `${path}/5.25-${name}.png`, fullPage: true, animations: 'disabled' });
 }
 
 test('FI-SETL-UI-107 create: collection, receivables as of the date, exact amounts; the saved draft equals the screen and reserves nothing', async ({ page }) => {

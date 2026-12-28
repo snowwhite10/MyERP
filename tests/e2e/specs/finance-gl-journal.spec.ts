@@ -12,7 +12,7 @@ type Journal = { id: number; periodId: number; businessDate: string; baseCurrenc
 async function capture(page: Page, name: string): Promise<void> {
   const path = '../../tests/qa/FI/screenshots';
   await mkdir(path, { recursive: true });
-  await page.screenshot({ path: `${path}/5.22-${name}.png`, fullPage: true, animations: 'disabled' });
+  await page.screenshot({ path: `${path}/5.17-${name}.png`, fullPage: true, animations: 'disabled' });
 }
 
 /** Server JSON with decimal amounts as raw JSON numbers (every saved digit), like System.Text.Json writes decimal. */

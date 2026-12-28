@@ -54,7 +54,7 @@ test('INV-OPN-007 lists filtered batches with MD names, detail, print and formul
   await expect(shown).toContainText('ITEM · Bolt');
   await expect(shown).toContainText('A1 · Shelf A1');
   await chooseLanguage(page, 'en');
-  await captureQaPair(page, '4.21', 'normal');
+  await captureQaPair(page, '4.19', 'normal');
   await chooseLanguage(page, 'zh-Hant');
   const downloadPromise = page.waitForEvent('download');
   await page.getByTestId('inv-opening-export').click();
@@ -72,7 +72,7 @@ test('INV-OPN-007 lists filtered batches with MD names, detail, print and formul
   await chooseLanguage(page, 'en');
   await page.getByTestId('inv-opening-search').click();
   await page.locator('nz-alert').waitFor();
-  await captureQaPair(page, '4.21', 'error');
+  await captureQaPair(page, '4.19', 'error');
 });
 
 test('INV-OPN-007 previews line errors, then submits a clean batch once with a stable request key', async ({ page, pageErrors }) => {
@@ -105,14 +105,14 @@ test('INV-OPN-007 previews line errors, then submits a clean batch once with a s
   await page.getByTestId('inv-opening-preview-button').click();
   await expect(page.getByTestId('inv-opening-line-errors-0')).toContainText('啟用日期晚於此物料在該倉庫的既有異動');
   await chooseLanguage(page, 'en');
-  await captureQaPair(page, '4.22', 'error');
+  await captureQaPair(page, '4.20', 'error');
   await chooseLanguage(page, 'zh-Hant');
   await expect(page.getByTestId('inv-opening-submit')).toBeDisabled();
   await page.getByTestId('inv-opening-date').fill('2026-09-01');
   await page.getByTestId('inv-opening-preview-button').click();
   await expect(page.getByTestId('inv-opening-preview')).toContainText('預覽通過');
   await chooseLanguage(page, 'en');
-  await captureQaPair(page, '4.22', 'normal');
+  await captureQaPair(page, '4.20', 'normal');
   await chooseLanguage(page, 'zh-Hant');
   await page.getByTestId('inv-opening-submit').click();
   await expect(page.getByTestId('inv-opening-error')).toContainText('無法連線');

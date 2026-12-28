@@ -9,7 +9,7 @@ async function captureQaPair(page: Page, state: string): Promise<void> {
   await mkdir(qaScreenshots, { recursive: true });
   for (const theme of ['light', 'dark'] as const) {
     await chooseTheme(page, theme);
-    await page.screenshot({ path: resolve(qaScreenshots, `4.25-${state}-${theme}-en.png`), fullPage: true, animations: 'disabled' });
+    await page.screenshot({ path: resolve(qaScreenshots, `4.23-${state}-${theme}-en.png`), fullPage: true, animations: 'disabled' });
   }
   await chooseTheme(page, 'light');
 }

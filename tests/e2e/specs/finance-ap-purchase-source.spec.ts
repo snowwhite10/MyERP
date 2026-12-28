@@ -20,7 +20,7 @@ const detail = (source: typeof open) => ({ source, netAmount: source.id === 12 ?
 async function capture(page: Page, name: string) {
   const path = '../../tests/qa/FI/screenshots';
   await mkdir(path, { recursive: true });
-  await page.screenshot({ path: `${path}/6.33-${name}.png`, fullPage: true, animations: 'disabled' });
+  await page.screenshot({ path: `${path}/5.28-${name}.png`, fullPage: true, animations: 'disabled' });
 }
 
 test('FI-PSRC-URL-001 restored query and opened FI detail survive reload and close', async ({ page }) => {

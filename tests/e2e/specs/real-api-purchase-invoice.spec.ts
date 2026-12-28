@@ -399,5 +399,5 @@ test.describe('真實 API 採購發票比對／差異決定／匯出（SQL 讀�
 async function captureFi(page: Page, name: string): Promise<void> {
   const directory = '../../tests/qa/FI/screenshots';
   await mkdir(directory, { recursive: true });
-  await page.screenshot({ path: `${directory}/6.33-${name}.png`, fullPage: true, animations: 'disabled' });
+  await page.screenshot({ path: `${directory}/5.28-${name}.png`, fullPage: true, animations: 'disabled' });
 }

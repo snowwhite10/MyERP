@@ -2,7 +2,7 @@ import type { Page } from '@playwright/test';
 import { chooseLanguage, chooseTheme, E2E_AUTHORIZATION, expect, test } from '../support/fixtures';
 
 // WU-FI-009b3 interface 4.4.1.6.16 Supplier Statement; API responses are mocked (page.route), screenshots for UX review.
-const SHOTS = '../qa/BI/screenshots/7.21';
+const SHOTS = '../qa/BI/screenshots/6.16';
 const SUPPLIERS = [{ id: 9, code: 'S009', name: 'Kestrel Metals', categoryId: null, isActive: true, version: 1 }];
 const line = (seq: number, kind: string, amount: string, balance: string) =>
   `{"lineId":${seq},"businessDate":"2026-11-0${seq}","postingTime":"2026-11-0${seq}T10:00:00","postingSequence":${seq},`

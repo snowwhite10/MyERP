@@ -106,7 +106,7 @@ async function capture(page: Page, name: string): Promise<void> {
 async function captureFi(page: Page, name: string): Promise<void> {
   const path = '../../tests/qa/FI/screenshots';
   await mkdir(path, { recursive: true });
-  await page.screenshot({ path: `${path}/6.31-${name}.png`, fullPage: true, animations: 'disabled' });
+  await page.screenshot({ path: `${path}/5.26-${name}.png`, fullPage: true, animations: 'disabled' });
 }
 
 /** Follow-system dark mode; waits until the dark stylesheet has loaded. */

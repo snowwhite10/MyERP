@@ -17,7 +17,7 @@ const FUNDS = [{ id: 3, code: 'BK01', name: '兆豐台幣', bankName: 'Mega', is
 async function capture(page: Page, name: string): Promise<void> {
   const path = '../../tests/qa/FI/screenshots';
   await mkdir(path, { recursive: true });
-  await page.screenshot({ path: `${path}/5.26-${name}.png`, fullPage: true, animations: 'disabled' });
+  await page.screenshot({ path: `${path}/5.21-${name}.png`, fullPage: true, animations: 'disabled' });
 }
 
 /** Layout guard (UX review 6.26): the page never scrolls sideways and no money cell overflows into its neighbour. */

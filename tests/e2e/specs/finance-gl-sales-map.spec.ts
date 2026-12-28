@@ -12,7 +12,7 @@ const FIELDS: Field[] = ['receivableAccountCode', 'revenueAccountCode', 'outputT
 async function capture(page: Page, name: string): Promise<void> {
   const path = '../../tests/qa/FI/screenshots';
   await mkdir(path, { recursive: true });
-  await page.screenshot({ path: `${path}/5.23-${name}.png`, fullPage: true, animations: 'disabled' });
+  await page.screenshot({ path: `${path}/5.18-${name}.png`, fullPage: true, animations: 'disabled' });
 }
 
 /** MD chart used by the mock: 1131/4111/4112/2141 postable, 4100 has children, 2199 inactive. */

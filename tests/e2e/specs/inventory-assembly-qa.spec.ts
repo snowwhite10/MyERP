@@ -12,7 +12,7 @@ const refs = { items: [{ id: 1, code: 'KIT', name: 'Finished kit', isActive: fal
   warehouses: [{ id: 2, code: 'WH', name: 'Main', isActive: true }], locations: [] };
 
 for (const theme of ['light', 'dark'] as const) {
-  test(`4.9/4.10/4.11 assembly QA ${theme}`, async ({ page, pageErrors }) => {
+  test(`4.8/4.9/4.10 assembly QA ${theme}`, async ({ page, pageErrors }) => {
     pageErrors.allow(/Failed to load resource: the server responded with a status of (409|422|500)/);
     pageErrors.allowApi5xx(/\/api\/v1\/inv\/assemblies(?:\?.*)?$/, 500);
     let listState: 'normal' | 'empty' | 'filtered' | 'server' = 'normal';
@@ -35,39 +35,39 @@ for (const theme of ['light', 'dark'] as const) {
     await page.goto('/inv/assemblies');
     if (theme === 'dark') await chooseTheme(page, 'dark');
     await expect(page.getByTestId('inv-assembly-row-7')).toBeVisible();
-    await page.screenshot({ path: `${OUT}/4.9-normal-${theme}-zh-Hant.png`, fullPage: true });
+    await page.screenshot({ path: `${OUT}/4.8-normal-${theme}-zh-Hant.png`, fullPage: true });
     await page.getByTestId('inv-assembly-row-7').getByRole('button', { name: 'ASM-0007' }).click();
     await expect(page.getByTestId('inv-assembly-detail')).toContainText('Finished kit');
-    await page.screenshot({ path: `${OUT}/4.9-detail-${theme}-zh-Hant.png`, fullPage: true });
+    await page.screenshot({ path: `${OUT}/4.8-detail-${theme}-zh-Hant.png`, fullPage: true });
     await page.getByTestId('inv-assembly-detail').getByRole('button', { name: '關閉' }).click();
     listState = 'empty'; await page.getByTestId('inv-assembly-filter').click();
     await expect(page.getByTestId('inv-assembly-table')).toContainText('沒有組裝單');
-    await page.screenshot({ path: `${OUT}/4.9-empty-${theme}-zh-Hant.png`, fullPage: true });
+    await page.screenshot({ path: `${OUT}/4.8-empty-${theme}-zh-Hant.png`, fullPage: true });
     listState = 'filtered'; await page.getByTestId('inv-assembly-search').fill('missing');
     await page.getByTestId('inv-assembly-filter').click();
     await expect(page.getByTestId('inv-assembly-table')).toContainText('沒有符合篩選');
-    await page.screenshot({ path: `${OUT}/4.9-no-results-${theme}-zh-Hant.png`, fullPage: true });
+    await page.screenshot({ path: `${OUT}/4.8-no-results-${theme}-zh-Hant.png`, fullPage: true });
     listState = 'normal'; await page.getByTestId('inv-assembly-search').fill(''); await page.getByTestId('inv-assembly-filter').click();
     await expect(page.getByTestId('inv-assembly-row-7')).toBeVisible();
     submitStatus = 422; await page.getByTestId('inv-assembly-row-7').getByRole('button', { name: '送審' }).click();
     await expect(page.getByTestId('inv-assembly-error')).toContainText('耗料第 1 行 · 批序號第 1 行 · 序號：序號不在來源倉庫。');
-    await page.screenshot({ path: `${OUT}/4.9-error422-${theme}-zh-Hant.png`, fullPage: true });
+    await page.screenshot({ path: `${OUT}/4.8-error422-${theme}-zh-Hant.png`, fullPage: true });
     listState = 'server'; await page.getByTestId('inv-assembly-filter').click();
     await expect(page.getByTestId('inv-assembly-error')).toContainText('00-qa-assembly-01');
     await expect(page.getByTestId('inv-assembly-table')).toContainText('載入失敗');
-    await page.screenshot({ path: `${OUT}/4.9-error500-${theme}-zh-Hant.png`, fullPage: true });
+    await page.screenshot({ path: `${OUT}/4.8-error500-${theme}-zh-Hant.png`, fullPage: true });
     await page.goto('/inv/assemblies/new');
     await expect(page.getByTestId('inv-assembly-save')).toBeVisible();
-    await page.screenshot({ path: `${OUT}/4.10-normal-${theme}-zh-Hant.png`, fullPage: true });
+    await page.screenshot({ path: `${OUT}/4.9-normal-${theme}-zh-Hant.png`, fullPage: true });
     await page.getByTestId('inv-assembly-save').click();
     await expect(page.getByTestId('inv-assembly-error')).toBeVisible();
-    await page.screenshot({ path: `${OUT}/4.10-validation-${theme}-zh-Hant.png`, fullPage: true });
+    await page.screenshot({ path: `${OUT}/4.9-validation-${theme}-zh-Hant.png`, fullPage: true });
     await page.goto('/inv/assemblies/7/edit');
     await expect(page.getByTestId('inv-assembly-remark')).toHaveValue('Kit assembly');
-    await page.screenshot({ path: `${OUT}/4.11-normal-${theme}-zh-Hant.png`, fullPage: true });
+    await page.screenshot({ path: `${OUT}/4.10-normal-${theme}-zh-Hant.png`, fullPage: true });
     editStatus = 409; await page.getByTestId('inv-assembly-save').click();
     await expect(page.getByTestId('inv-assembly-error')).toBeVisible();
-    await page.screenshot({ path: `${OUT}/4.11-error409-${theme}-zh-Hant.png`, fullPage: true });
+    await page.screenshot({ path: `${OUT}/4.10-error409-${theme}-zh-Hant.png`, fullPage: true });
     if (theme === 'light') {
       editStatus = 0; await page.goto('/inv/assemblies/7/edit');
       await expect(page.getByTestId('inv-assembly-remark')).toHaveValue('Kit assembly');

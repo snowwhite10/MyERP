@@ -34,45 +34,45 @@ for (const theme of ['light', 'dark'] as const) {
     if (theme === 'dark') await chooseTheme(page, 'dark');
     await expect(page.getByTestId('inv-safety-row-7')).toContainText('2');
     await expect(page.getByTestId('inv-safety-page')).toContainText('尚未建立採購單');
-    await page.screenshot({ path: `${OUT}/5.26-normal-${theme}-zh-Hant.png`, fullPage: true });
+    await page.screenshot({ path: `${OUT}/4.24-normal-${theme}-zh-Hant.png`, fullPage: true });
     await page.getByTestId('inv-safety-row-7').getByRole('button', { name: '修改門檻' }).click();
     await page.getByTestId('inv-safety-quantity').fill('0');
     await page.getByTestId('inv-safety-save').click();
     await expect(page.getByTestId('inv-safety-form-error')).toContainText('請輸入大於 0、最多六位小數的門檻');
     await expect(page.getByTestId('inv-safety-quantity')).toBeFocused();
-    await page.screenshot({ path: `${OUT}/5.26-validation-${theme}-zh-Hant.png`, fullPage: true });
+    await page.screenshot({ path: `${OUT}/4.24-validation-${theme}-zh-Hant.png`, fullPage: true });
     await page.getByTestId('inv-safety-quantity').fill('6'); conflict = true;
     await page.getByTestId('inv-safety-save').click();
     await expect(page.getByTestId('inv-safety-form-error')).toContainText('資料已被他人修改');
     await expect(page.getByTestId('inv-safety-row-7')).toContainText('5');
-    await page.screenshot({ path: `${OUT}/5.26-conflict-${theme}-zh-Hant.png`, fullPage: true });
+    await page.screenshot({ path: `${OUT}/4.24-conflict-${theme}-zh-Hant.png`, fullPage: true });
     conflict = false; await page.getByTestId('inv-safety-save').click();
     await expect(page.getByText('門檻已儲存。')).toBeVisible();
     expect(lastBody).toEqual({ version: 1, minimumQuantity: '6' });
     await expect(page.getByTestId('inv-safety-row-7')).toContainText('6');
     await page.waitForTimeout(250); // Let the nz-message entrance animation finish before the QA capture.
-    await page.screenshot({ path: `${OUT}/5.26-success-${theme}-zh-Hant.png`, fullPage: true });
+    await page.screenshot({ path: `${OUT}/4.24-success-${theme}-zh-Hant.png`, fullPage: true });
     await expect(page.getByText('門檻已儲存。')).toHaveCount(0);
     await page.getByTestId('inv-safety-keyword').fill('missing');
     await page.getByTestId('inv-safety-search').click();
     await expect(page.getByTestId('inv-safety-table')).toContainText('目前條件沒有符合的門檻');
-    await page.screenshot({ path: `${OUT}/5.26-no-results-${theme}-zh-Hant.png`, fullPage: true });
+    await page.screenshot({ path: `${OUT}/4.24-no-results-${theme}-zh-Hant.png`, fullPage: true });
     await page.getByTestId('inv-safety-keyword').fill(''); rows = [];
     await page.getByTestId('inv-safety-search').click();
     await expect(page.getByTestId('inv-safety-table')).toContainText('尚未設定安全庫存門檻');
-    await page.screenshot({ path: `${OUT}/5.26-empty-${theme}-zh-Hant.png`, fullPage: true });
+    await page.screenshot({ path: `${OUT}/4.24-empty-${theme}-zh-Hant.png`, fullPage: true });
     failure = 500; await page.getByTestId('inv-safety-search').click();
     await expect(page.getByTestId('inv-safety-error')).toBeVisible();
     await expect(page.getByTestId('inv-safety-page')).toContainText('trace-safety-7');
     await expect(page.getByTestId('inv-safety-table')).toContainText('載入失敗');
     await expect(page.getByTestId('inv-safety-table')).not.toContainText('尚未設定安全庫存門檻');
-    await page.screenshot({ path: `${OUT}/5.26-error500-${theme}-zh-Hant.png`, fullPage: true });
+    await page.screenshot({ path: `${OUT}/4.24-error500-${theme}-zh-Hant.png`, fullPage: true });
     failure = 'network'; await page.getByRole('button', { name: '重試' }).click();
     await expect(page.getByTestId('inv-safety-error')).toContainText('無法連線到伺服器');
-    await page.screenshot({ path: `${OUT}/5.26-network-${theme}-zh-Hant.png`, fullPage: true });
+    await page.screenshot({ path: `${OUT}/4.24-network-${theme}-zh-Hant.png`, fullPage: true });
     failure = 400; await page.getByRole('button', { name: '重試' }).click();
     await expect(page.getByTestId('inv-safety-error')).toContainText('輸入資料不正確');
-    await page.screenshot({ path: `${OUT}/5.26-error400-${theme}-zh-Hant.png`, fullPage: true });
+    await page.screenshot({ path: `${OUT}/4.24-error400-${theme}-zh-Hant.png`, fullPage: true });
     if (theme === 'light') {
       failure = 0; rows = [sample]; await page.getByRole('button', { name: '重試' }).click();
       await chooseLanguage(page, 'en');
@@ -111,7 +111,7 @@ test.describe('INV-SAF-006 no VIEW permission', () => {
       if (theme === 'dark') await chooseTheme(page, 'dark');
       await expect(page.getByTestId('error-page-403')).toBeVisible();
       expect(requests).toBe(0);
-      await page.screenshot({ path: `${OUT}/5.26-denied-${theme}-zh-Hant.png`, fullPage: true });
+      await page.screenshot({ path: `${OUT}/4.24-denied-${theme}-zh-Hant.png`, fullPage: true });
     });
   }
 });
@@ -150,13 +150,13 @@ test(`INV-SAF-003/004/007 creates, rejects inactive reference, then removes with
   await page.getByTestId('erp-select-confirm').click();
   await page.getByTestId('inv-safety-quantity').fill('5');
   await chooseLanguage(page, 'en');
-  await page.screenshot({ path: `${OUT}/5.26-create-normal-${theme}-en.png`, fullPage: true });
+  await page.screenshot({ path: `${OUT}/4.24-create-normal-${theme}-en.png`, fullPage: true });
   await chooseLanguage(page, 'zh-Hant');
   await page.getByTestId('inv-safety-save').click();
   await expect(page.getByTestId('inv-safety-form-error')).toContainText('物料已停用');
   expect(writes).toBe(0);
   await chooseLanguage(page, 'en');
-  await page.screenshot({ path: `${OUT}/5.26-create-error-${theme}-en.png`, fullPage: true });
+  await page.screenshot({ path: `${OUT}/4.24-create-error-${theme}-en.png`, fullPage: true });
   await chooseLanguage(page, 'zh-Hant');
   inactive = false;
   await page.getByTestId('inv-safety-save').click();
@@ -170,7 +170,7 @@ test(`INV-SAF-003/004/007 creates, rejects inactive reference, then removes with
   await page.getByTestId('inv-safety-row-7').getByRole('button').last().click();
   await page.getByTestId('erp-message-content').waitFor();
   await page.waitForTimeout(250);
-  await page.locator('.erp-message-dialog-wrap').screenshot({ path: `${OUT}/5.26-delete-normal-${theme}-en.png` });
+  await page.locator('.erp-message-dialog-wrap').screenshot({ path: `${OUT}/4.24-delete-normal-${theme}-en.png` });
   await page.getByTestId('erp-message-cancel').click();
   await chooseLanguage(page, 'zh-Hant');
   expect(writes).toBe(1);
@@ -178,7 +178,7 @@ test(`INV-SAF-003/004/007 creates, rejects inactive reference, then removes with
   await page.getByTestId('erp-message-ok').click();
   await page.getByTestId('inv-safety-error').waitFor();
   await chooseLanguage(page, 'en');
-  await page.screenshot({ path: `${OUT}/5.26-delete-error-${theme}-en.png`, fullPage: true });
+  await page.screenshot({ path: `${OUT}/4.24-delete-error-${theme}-en.png`, fullPage: true });
   await chooseLanguage(page, 'zh-Hant');
   deleteConflict = false;
   await page.getByTestId('inv-safety-row-7').getByRole('button', { name: '移除' }).click();
@@ -205,7 +205,7 @@ test(`INV-SAF-011 times out and retries without claiming an empty threshold set 
   if (theme === 'dark') await chooseTheme(page, 'dark');
   await expect(page.getByTestId('inv-safety-error')).toContainText('請求逾時', { timeout: 22000 });
   await expect(page.getByTestId('inv-safety-table')).toContainText('載入失敗');
-  await page.screenshot({ path: `${OUT}/5.26-timeout-${theme}-zh-Hant.png`, fullPage: true });
+  await page.screenshot({ path: `${OUT}/4.24-timeout-${theme}-zh-Hant.png`, fullPage: true });
   slow = false;
   await page.getByRole('button', { name: '重試' }).click();
   await expect(page.getByTestId('inv-safety-row-7')).toContainText('BOLT');
@@ -295,6 +295,6 @@ for (const theme of ['light', 'dark'] as const) {
     await expect(page.getByTestId('inv-safety-form-error')).toContainText('倉庫已停用');
     await expect(page.getByTestId('inv-safety-row-7')).toContainText('5');
     expect(writes).toBe(1);
-    await page.screenshot({ path: `${OUT}/5.26-error422-${theme}-zh-Hant.png`, fullPage: true });
+    await page.screenshot({ path: `${OUT}/4.24-error422-${theme}-zh-Hant.png`, fullPage: true });
   });
 }

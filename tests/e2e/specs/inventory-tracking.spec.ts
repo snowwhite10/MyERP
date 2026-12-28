@@ -138,11 +138,11 @@ test('INV-RPT-010/012 shows empty, no-results and server failure states in both 
   for (const theme of ['light', 'dark'] as const) {
     if (theme === 'dark') await chooseTheme(page, 'dark');
     await expect(page.getByTestId('inv-tracking-table')).toContainText('沒有資料');
-    await page.screenshot({ path: `${OUT}/4.23-empty-${theme}-zh-Hant.png`, fullPage: true });
+    await page.screenshot({ path: `${OUT}/4.21-empty-${theme}-zh-Hant.png`, fullPage: true });
     await page.getByRole('searchbox', { name: '搜尋號碼' }).fill('unknown');
     await page.getByTestId('inv-tracking-search').click();
     await expect(page.getByTestId('inv-tracking-table')).toContainText('沒有符合搜尋條件');
-    await page.screenshot({ path: `${OUT}/4.23-no-results-${theme}-zh-Hant.png`, fullPage: true });
+    await page.screenshot({ path: `${OUT}/4.21-no-results-${theme}-zh-Hant.png`, fullPage: true });
     await page.getByRole('searchbox', { name: '搜尋號碼' }).fill('');
     empty = false;
     await page.getByTestId('inv-tracking-search').click();
@@ -150,7 +150,7 @@ test('INV-RPT-010/012 shows empty, no-results and server failure states in both 
     await page.getByTestId('inv-tracking-export').click();
     await expect(page.getByTestId('inv-tracking-error')).toBeVisible();
     await expect(page.getByText('TRACE-INV-017C')).toBeVisible();
-    await page.screenshot({ path: `${OUT}/4.23-error500-${theme}-zh-Hant.png`, fullPage: true });
+    await page.screenshot({ path: `${OUT}/4.21-error500-${theme}-zh-Hant.png`, fullPage: true });
     empty = true;
     await page.getByTestId('inv-tracking-search').click();
     await expect(page.getByText('TRACE-INV-017C')).toHaveCount(0);
@@ -197,7 +197,7 @@ test('INV-RPT-010 tracking export network error remains retryable in both themes
     await page.getByTestId('inv-tracking-export').click();
     await expect(page.getByTestId('inv-tracking-error')).toContainText('無法連線到伺服器');
     await expect(page.getByTestId('inv-tracking-export')).toBeEnabled();
-    await page.screenshot({ path: `${OUT}/4.23-network-${theme}-zh-Hant.png`, fullPage: true });
+    await page.screenshot({ path: `${OUT}/4.21-network-${theme}-zh-Hant.png`, fullPage: true });
   }
 });
 
@@ -217,7 +217,7 @@ test('INV-RPT-016 shows a trace ID for list and detail failures in both themes',
     if (theme === 'dark') await chooseTheme(page, 'dark');
     await expect(page.getByTestId('inv-tracking-error')).toBeVisible();
     await expect(page.getByText('TRACE-INV-LIST')).toBeVisible();
-    await page.screenshot({ path: `${OUT}/4.23-list-error500-${theme}-zh-Hant.png`, fullPage: true });
+    await page.screenshot({ path: `${OUT}/4.21-list-error500-${theme}-zh-Hant.png`, fullPage: true });
     listFails = false;
     await page.getByTestId('inv-tracking-search').click();
     await expect(page.getByTestId('inv-tracking-row-8')).toBeVisible();
@@ -225,7 +225,7 @@ test('INV-RPT-016 shows a trace ID for list and detail failures in both themes',
     await page.getByTestId('inv-tracking-row-8').click();
     await expect(page.getByTestId('inv-tracking-error')).toBeVisible();
     await expect(page.getByText('TRACE-INV-DETAIL')).toBeVisible();
-    await page.screenshot({ path: `${OUT}/4.23-detail-error500-${theme}-zh-Hant.png`, fullPage: true });
+    await page.screenshot({ path: `${OUT}/4.21-detail-error500-${theme}-zh-Hant.png`, fullPage: true });
     listFails = true;
     await page.reload();
   }

@@ -244,7 +244,7 @@ test('FI-SETLBL-001/002/004/008 supplier invoice numbers with #id fallback in th
   await expect(page.getByTestId('erp-select-cell-10-payableId')).toHaveText('INV-2026-910');
   await expect(page.getByTestId('erp-select-cell-11-payableId')).toHaveText('#11');
   await expect(page.getByTestId('erp-select-cell-11-openAmount')).toHaveText('300.25 TWD');
-  await capture(page, '5.16-picker-labels-light-zh-Hant');
+  await capture(page, '5.11-picker-labels-light-zh-Hant');
   await page.getByTestId('erp-select-row-10').click(); await page.getByTestId('erp-select-row-11').click();
   await page.getByTestId('erp-select-confirm').click();
   await expect(page.getByTestId('fi-pset-form-line-10')).toContainText('INV-2026-910');
@@ -259,7 +259,7 @@ test('FI-SETLBL-001/002/004/008 supplier invoice numbers with #id fallback in th
   await expect(page.getByTestId('fi-pset-line-error-2')).toContainText('第 2 行（應付 #11）');
   await expect(page.getByTestId('fi-pset-notice')).toHaveCount(0);
   expect([s.docs[0].status, s.open[10], s.open[11], s.unapplied]).toEqual(['Draft', '400', '300.25', '600.5']);
-  await chooseTheme(page, 'dark'); await capture(page, '5.15-mixed-labels-dark-zh-Hant'); await chooseTheme(page, 'light');
+  await chooseTheme(page, 'dark'); await capture(page, '5.10-mixed-labels-dark-zh-Hant'); await chooseTheme(page, 'light');
 
   await page.getByTestId('fi-pset-submit-2').click();
   await expect(page.getByTestId('fi-pset-status-2')).toHaveText('已過帳');

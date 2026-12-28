@@ -19,7 +19,7 @@ const detail = (source: (typeof saved)[number]) => ({ source, netAmount: source.
 async function capture(page: Page, name: string) {
   const path = '../../tests/qa/FI/screenshots';
   await mkdir(path, { recursive: true });
-  await page.screenshot({ path: `${path}/6.31-${name}.png`, fullPage: true, animations: 'disabled' });
+  await page.screenshot({ path: `${path}/5.26-${name}.png`, fullPage: true, animations: 'disabled' });
 }
 
 test('FI-SRC-URL-004 direct link restores submitted query and detail across reload', async ({ page }) => {
