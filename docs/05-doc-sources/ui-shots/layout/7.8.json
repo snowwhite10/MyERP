@@ -1,5 +1,5 @@
-{"frame":true,"width":1060,"active":"Sales reports","items":[
-{"k":"box","x":-220,"y":-56,"w":1280,"h":800},
+{"frame":true,"width":2240,"active":"Sales reports","items":[
+{"k":"box","x":-220,"y":-56,"w":2460,"h":800},
 {"k":"text","x":24,"y":26,"w":117,"h":27,"t":"Sales reports","s":20},
 {"k":"text","x":24,"y":72,"w":990,"h":19,"t":"Read-only view of Sales' approved orders and posted outbound, return and invoice lines. All three views, every page and the export use the same saved data set.","s":14},
 {"k":"text","x":24,"y":110,"w":42,"h":19,"t":"From *","s":14},
@@ -20,7 +20,7 @@
 {"k":"text","x":24,"y":238,"w":41,"h":19,"t":"Period","s":14},
 {"k":"text","x":24,"y":262,"w":158,"h":19,"t":"2026-11-01 – 2026-12-31","s":14},
 {"k":"text","x":246,"y":238,"w":64,"h":19,"t":"Data as of","s":14},
-{"k":"text","x":246,"y":262,"w":127,"h":19,"t":"2026-12-28 09:31:52","s":14},
+{"k":"text","x":246,"y":262,"w":127,"h":19,"t":"2026-12-28 11:34:04","s":14},
 {"k":"text","x":467,"y":238,"w":76,"h":19,"t":"Source lines","s":14},
 {"k":"text","x":467,"y":262,"w":199,"h":41,"t":"15 order, 11 outbound, 3 return, 10 invoice lines","s":14},
 {"k":"text","x":689,"y":238,"w":46,"h":19,"t":"Groups","s":14},

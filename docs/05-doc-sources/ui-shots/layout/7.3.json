@@ -1,5 +1,5 @@
-{"frame":true,"width":1060,"active":"Purchase reports","items":[
-{"k":"box","x":-220,"y":-56,"w":1280,"h":800},
+{"frame":true,"width":1240,"active":"Purchase reports","items":[
+{"k":"box","x":-220,"y":-56,"w":1460,"h":800},
 {"k":"text","x":24,"y":26,"w":153,"h":27,"t":"Purchase reports","s":20},
 {"k":"text","x":24,"y":72,"w":917,"h":19,"t":"Read-only view of Purchasing's approved orders and posted receipts/returns. All three views, every page and the export use the same saved data set.","s":14},
 {"k":"text","x":24,"y":110,"w":42,"h":19,"t":"From *","s":14},
@@ -20,7 +20,7 @@
 {"k":"text","x":24,"y":238,"w":41,"h":19,"t":"Period","s":14},
 {"k":"text","x":24,"y":262,"w":158,"h":19,"t":"2026-11-01 – 2026-12-31","s":14},
 {"k":"text","x":267,"y":238,"w":64,"h":19,"t":"Data as of","s":14},
-{"k":"text","x":267,"y":262,"w":127,"h":19,"t":"2026-12-28 09:31:46","s":14},
+{"k":"text","x":267,"y":262,"w":127,"h":19,"t":"2026-12-28 11:33:55","s":14},
 {"k":"text","x":510,"y":238,"w":76,"h":19,"t":"Source lines","s":14},
 {"k":"text","x":510,"y":262,"w":208,"h":19,"t":"12 order, 11 receipt, 3 return lines","s":14},
 {"k":"text","x":754,"y":238,"w":46,"h":19,"t":"Groups","s":14},

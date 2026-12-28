@@ -32,10 +32,11 @@ try {
 
   const locate = marker => marker.startsWith('css:') ? page.locator(marker.slice(4)).first() : page.getByTestId(marker);
 
-  // opts.wide: the report table scrolls inside the page, so widen the window until every column shows, then restore it.
+  // opts.wide: a wide report table scrolls inside the page or pushes the page past the window (the top bar then stops at
+  // 1280 px), so widen the window until every column shows, then restore it.
   async function widenToTable() {
-    const overflow = await page.evaluate(() => Math.max(0, ...[...document.querySelectorAll('.ant-table-content, .ant-table-body')]
-      .map(e => e.scrollWidth - e.clientWidth)));
+    const overflow = await page.evaluate(() => Math.max(0, document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      ...[...document.querySelectorAll('.ant-table-content, .ant-table-body')].map(e => e.scrollWidth - e.clientWidth)));
     if (overflow <= 0) return;
     await page.setViewportSize({ width: viewport.width + overflow + 16, height: viewport.height });
     await page.waitForTimeout(400); // nz-table recalculates its scroll width after the resize
@@ -251,17 +252,17 @@ try {
     ],
     // BI 7.x reports after Load with the demo date range; extra views of one report are light only.
     bi: [
-      ['7.1', '/bi/purchase-order-tracking', reportRow('bi-pot'), both, loaded('bi-pot')],
-      ['7.2', '/bi/purchase-report', reportRow('bi-pur'), both, loaded('bi-pur')],
-      ['7.3', '/bi/purchase-report', reportRow('bi-pur'), ['light'], loaded('bi-pur', 'purchase-by-product')],
-      ['7.4', '/bi/purchase-report', reportRow('bi-pur'), ['light'], loaded('bi-pur', 'purchase-by-supplier')],
-      ['7.5', '/bi/sales-order-tracking', reportRow('bi-sot'), both, loaded('bi-sot')],
-      ['7.6', '/bi/sales-report', reportRow('bi-sal'), both, loaded('bi-sal')],
-      ['7.7', '/bi/sales-report', reportRow('bi-sal'), ['light'], loaded('bi-sal', 'sales-by-product')],
-      ['7.8', '/bi/sales-report', reportRow('bi-sal'), ['light'], loaded('bi-sal', 'sales-by-client')],
-      ['7.9', '/bi/inventory-report', reportRow('bi-inv'), both, loaded('bi-inv')],
-      ['7.10', '/bi/inventory-report', reportRow('bi-inv'), ['light'], loaded('bi-inv', 'inventory-flow-detail')],
-      ['7.11', '/bi/inventory-report', reportRow('bi-inv'), ['light'], loaded('bi-inv', 'inventory-flow-summary')],
+      ['7.1', '/bi/purchase-order-tracking', reportRow('bi-pot'), both, { ...loaded('bi-pot'), wide: true }],
+      ['7.2', '/bi/purchase-report', reportRow('bi-pur'), both, { ...loaded('bi-pur'), wide: true }],
+      ['7.3', '/bi/purchase-report', reportRow('bi-pur'), ['light'], { ...loaded('bi-pur', 'purchase-by-product'), wide: true }],
+      ['7.4', '/bi/purchase-report', reportRow('bi-pur'), ['light'], { ...loaded('bi-pur', 'purchase-by-supplier'), wide: true }],
+      ['7.5', '/bi/sales-order-tracking', reportRow('bi-sot'), both, { ...loaded('bi-sot'), wide: true }],
+      ['7.6', '/bi/sales-report', reportRow('bi-sal'), both, { ...loaded('bi-sal'), wide: true }],
+      ['7.7', '/bi/sales-report', reportRow('bi-sal'), ['light'], { ...loaded('bi-sal', 'sales-by-product'), wide: true }],
+      ['7.8', '/bi/sales-report', reportRow('bi-sal'), ['light'], { ...loaded('bi-sal', 'sales-by-client'), wide: true }],
+      ['7.9', '/bi/inventory-report', reportRow('bi-inv'), both, { ...loaded('bi-inv'), wide: true }],
+      ['7.10', '/bi/inventory-report', reportRow('bi-inv'), ['light'], { ...loaded('bi-inv', 'inventory-flow-detail'), wide: true }],
+      ['7.11', '/bi/inventory-report', reportRow('bi-inv'), ['light'], { ...loaded('bi-inv', 'inventory-flow-summary'), wide: true }],
       ['7.12', '/bi/cash-book', reportRow('bi-cb'), both, picked('bi-cb', 'bi-cb-account-pick')],
       ['7.13', '/bi/ap-detail', reportRow('bi-fin'), both, { ...loaded('bi-fin'), wide: true }],
       ['7.14', '/bi/ar-detail', reportRow('bi-fin'), both, { ...loaded('bi-fin'), wide: true }],
