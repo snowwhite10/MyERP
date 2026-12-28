@@ -10,7 +10,7 @@ using MyERP.Shared.Paging;
 
 namespace MyERP.Modules.Purchasing.Api;
 
-/// <summary>REQ_F4114.1.2：人工採購單草稿入口。</summary>
+/// <summary>REQ_F4113.1.2：人工採購單草稿入口。</summary>
 [ApiController]
 [Route("api/v1/pur/purchase-orders")]
 [Produces("application/json")]
@@ -219,6 +219,6 @@ public sealed class PurchaseOrdersController(PurchaseOrderDraftService drafts,
 /// <summary>SUBMIT 請求：目前保存版本。</summary>
 public sealed record PurchaseOrderSubmitInput(int Version);
 
-/// <summary>介面 4.2／4.3 表頭與行選項：查詢日期、啟用幣別及當日有效進項稅率。</summary>
+/// <summary>介面 3.2／3.3 表頭與行選項：查詢日期、啟用幣別及當日有效進項稅率。</summary>
 public sealed record PurchaseOrderCreateContext(DateOnly BusinessDate,
     IReadOnlyList<QuotationCurrencyOption> Currencies, IReadOnlyList<QuotationTaxRateOption> TaxRates);

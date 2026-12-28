@@ -23,7 +23,7 @@ const TAG_STATUS: Record<CashOpeningStatus, DocumentStatus> = { Draft: 'Draft', 
 type Notice = { key: string; params?: Record<string, string>; warning: boolean };
 
 /**
- * WU-FI-010a3b1d fund-account opening page (REQ_F4116.12, ADR-283). One permanent claim per MD fund account:
+ * WU-FI-010a3b1d fund-account opening page (REQ_F4115.12, ADR-283). One permanent claim per MD fund account:
  * choose the account, then read its claim or start a Draft; Draft/Rejected are editable and can be submitted;
  * Pending can be withdrawn; Posted is read-only. The page never shows a Draft/Pending claim as a certified balance.
  */

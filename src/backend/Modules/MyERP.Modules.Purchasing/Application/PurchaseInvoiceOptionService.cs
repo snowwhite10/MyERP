@@ -8,7 +8,7 @@ using MyERP.Shared.Security;
 
 namespace MyERP.Modules.Purchasing.Application;
 
-/// <summary>介面 4.20／4.21 可開票採購單選項；供應商代碼／名稱來自 MD 已保存引用（停用仍顯示）。</summary>
+/// <summary>介面 3.20／3.21 可開票採購單選項；供應商代碼／名稱來自 MD 已保存引用（停用仍顯示）。</summary>
 public sealed record PurchaseInvoiceOrderOption(long Id, string DocumentNo, DateOnly? BusinessDate, long SupplierId,
     string? SupplierCode, string? SupplierName, string Currency, int InvoiceableLineCount);
 

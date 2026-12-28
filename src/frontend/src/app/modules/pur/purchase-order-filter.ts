@@ -2,11 +2,11 @@ import { map, Observable } from 'rxjs';
 import { ErpDialogService } from '../../shared/dialogs/dialog.service';
 import { PURCHASE_ORDER_ERROR_CODES, PURCHASE_ORDER_SORTS, PurchaseOrderService, PurchaseOrderSummary } from './purchase-order.service';
 
-/** Permission the purchase order chooser of the receipt / return list filters needs (it reads 介面 4.1's list, ADR-234). */
+/** Permission the purchase order chooser of the receipt / return list filters needs (it reads 介面 3.1's list, ADR-234). */
 export const PURCHASE_ORDER_FILTER_PERMISSION = 'PUR.ORDER.VIEW';
 
 /**
- * Select dialog for the "purchase order" filter of 介面 4.4 / 4.16 (WU-PUR-007e7b): purchase order number search over the saved
+ * Select dialog for the "purchase order" filter of 介面 3.4 / 3.16 (WU-PUR-007e7b): purchase order number search over the saved
  * purchase orders of the current company, newest first. Emits the chosen order, or null when cancelled. `prefix` is the page's
  * i18n section (`pur.receipt` or `pur.return`), which holds the `orderFilter.*` texts.
  */

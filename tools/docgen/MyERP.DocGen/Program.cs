@@ -50,7 +50,8 @@ internal static class Program
                 throw new ArgumentException("--output requires a non-empty directory.");
             }
             var layout = new RepositoryLayout(repositoryRoot, output);
-            var requirements = new RequirementSourceLoader(layout).Load();
+            // Undeveloped (phase 2) modules stay out of SRS, SDS and the workbook (MASTER_PROMPT 15.1 v1.17).
+            var requirements = DocumentScope.Documented(new RequirementSourceLoader(layout).Load(), layout.PlannedInterfaces());
             var schema = connection is null
                 ? DatabaseSchema.Unavailable("no --connection supplied")
                 : await new SqlServerSchemaSource(connection).ReadAsync(CancellationToken.None);

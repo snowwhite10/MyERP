@@ -51,7 +51,7 @@ public sealed record PurchaseInvoiceDetail(long Id, long SupplierId, long Purcha
     string? PurchaseOrderDocumentNo = null, string? SupplierCode = null, string? SupplierName = null);
 
 /// <summary>
-/// Read-only invoice queries (REQ_F4114.8.1). Invoices carry no branch, department or owner, so only a
+/// Read-only invoice queries (REQ_F4113.8.1). Invoices carry no branch, department or owner, so only a
 /// company-wide PUR.INVOICE.VIEW grant may read them, matching the invoice write actions. Supplier display names
 /// come only through MD Contracts (one batch per page, no N+1).
 /// </summary>
@@ -96,7 +96,7 @@ public sealed class PurchaseInvoiceQueryService(MyErpDbContext db, RequisitionCo
         db.Set<PurchaseOrderSource>().IgnoreQueryFilters().AsNoTracking().Where(o => o.CompanyId == companyId);
 
     /// <summary>
-    /// Streams every saved line of the filtered invoices as CSV (REQ_F4114.8.1, 介面 4.19 匯出) under the company-wide
+    /// Streams every saved line of the filtered invoices as CSV (REQ_F4113.8.1, 介面 3.19 匯出) under the company-wide
     /// PUR.INVOICE.EXPORT grant, inside one snapshot so the reported count equals the rows written. Paging is
     /// ignored; invoices keep the list order and their lines follow the saved line number. Over-limit fails
     /// with PUR.INVOICE.EXPORT_LIMIT before any byte is written.
@@ -175,7 +175,7 @@ public sealed class PurchaseInvoiceQueryService(MyErpDbContext db, RequisitionCo
         ReadAsync(id, PurchasingPermissions.InvoiceView, token);
 
     /// <summary>
-    /// WU-PUR-008c2a: the same saved detail for the 4.21 revision form, gated by a company-wide PUR.INVOICE.EDIT
+    /// WU-PUR-008c2a: the same saved detail for the 3.21 revision form, gated by a company-wide PUR.INVOICE.EDIT
     /// grant instead of VIEW. Any status is returned; PUT still refuses invoices that are not Draft or Rejected.
     /// </summary>
     public Task<PurchaseInvoiceDetail> GetForEditAsync(long id, CancellationToken token = default) =>

@@ -17,7 +17,7 @@ import { ApiErrorDisplay } from '../../shared/api-error-display';
 import { RequisitionDetail, RequisitionService, RequisitionStatus, RequisitionSummary } from './requisition.service';
 import { REQUISITION_CSV_LIMIT, requisitionCsv, requisitionCsvRowCount } from './requisition-csv';
 
-/** 介面 4.8：公司範圍內的請購列表、已保存詳情與審批歷史。 */
+/** 介面 3.8：公司範圍內的請購列表、已保存詳情與審批歷史。 */
 @Component({
   selector: 'erp-requisition-page',
   imports: [FormsModule, RouterLink, DatePipe, TranslatePipe, ApiErrorDisplay, NzButtonModule, NzTableModule, NzTagModule, HasPermissionDirective],

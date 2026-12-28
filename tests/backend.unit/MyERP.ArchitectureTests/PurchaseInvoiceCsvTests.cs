@@ -35,7 +35,7 @@ public sealed class PurchaseInvoiceCsvTests
         PurchaseInvoiceCsv.Headers("zh-Hans").Should().OnlyHaveUniqueItems();
     }
 
-    /// <summary>Same wording as the 介面 4.19 status tags (pur.invoice.state.*).</summary>
+    /// <summary>Same wording as the 介面 3.19 status tags (pur.invoice.state.*).</summary>
     [Theory]
     [InlineData(PurchaseInvoiceStatus.Draft, "zh-Hant", "草稿")]
     [InlineData(PurchaseInvoiceStatus.Matched, "zh-Hant", "已比對")]

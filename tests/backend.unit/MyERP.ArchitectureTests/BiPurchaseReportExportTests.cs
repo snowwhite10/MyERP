@@ -12,7 +12,7 @@ using MyERP.Shared.Infrastructure.Security;
 namespace MyERP.ArchitectureTests;
 
 /// <summary>
-/// WU-BI-002c6a（REQ_F4117.1.2～4，BI-PUR-EXP-001～008，ADR-267）：BI 採購明細／依物料／依供應商凍結 CSV 匯出——
+/// WU-BI-002c6a（REQ_F4116.1.2～4，BI-PUR-EXP-001～008，ADR-267）：BI 採購明細／依物料／依供應商凍結 CSV 匯出——
 /// 只用畫面回傳的 PUR sourceSetToken 與相同篩選／每頁筆數，經 owner 逐頁（nextToken）讀完同一保存集合；
 /// 每頁核對日期、合計、總數、來源集合與頁長，任何不符或超過上限都在寫出任何位元組前 422；文字跟隨請求語言、公式安全。
 /// </summary>

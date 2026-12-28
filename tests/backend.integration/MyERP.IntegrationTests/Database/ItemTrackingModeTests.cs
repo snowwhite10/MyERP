@@ -7,7 +7,7 @@ using MyERP.Shared.Infrastructure.Persistence;
 
 namespace MyERP.IntegrationTests.Database;
 
-/// <summary>MD-ITEM-TRK-001～004：物料批號／序號追蹤方式（REQ_F4118.3.7、ADR-060）。</summary>
+/// <summary>MD-ITEM-TRK-001～004：物料批號／序號追蹤方式（REQ_F4117.3.7、ADR-060）。</summary>
 public sealed class ItemTrackingModeTests(TestDatabase database)
 {
     private MyErpDbContext Context(long companyId)

@@ -1,7 +1,7 @@
 import { mkdir } from 'node:fs/promises';
 import { chooseLanguage, chooseTheme, expect, test } from '../support/fixtures';
 
-/** 介面 4.19 Purchase Invoice View（WU-PUR-008c1）：唯讀列表／明細／差異決定歷史，三語亮暗截圖。 */
+/** 介面 3.19 Purchase Invoice View（WU-PUR-008c1）：唯讀列表／明細／差異決定歷史，三語亮暗截圖。 */
 const row = (id: number, status: string, over: object = {}) => ({ id, supplierId: 5, purchaseOrderId: 70,
   supplierInvoiceNumber: `INV-2026-${id}`, businessDate: '2026-11-20', currency: 'TWD', status, totalNet: 1000, totalTax: 50,
   totalGross: 1050, lineCount: 2, version: 3, ...over });

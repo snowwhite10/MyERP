@@ -19,7 +19,7 @@ public static class CollectionWriteOffPostingRules
     /// <summary>FI receivable source type a settlement may allocate to (credit notes cannot be settled by cash).</summary>
     public const string InvoiceReceivableType = "Invoice";
 
-    /// <summary>REQ_F4116.5.2: one settlement allocates to 1–1000 distinct receivables.</summary>
+    /// <summary>REQ_F4115.5.2: one settlement allocates to 1–1000 distinct receivables.</summary>
     public const int MaxLines = 1000;
 
     public static bool IsWellFormed(CollectionWriteOffPostingCommand? command) =>

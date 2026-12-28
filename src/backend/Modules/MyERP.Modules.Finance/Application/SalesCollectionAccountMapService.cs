@@ -79,7 +79,7 @@ public static class SalesCollectionAccountMapRules
 }
 
 /// <summary>
-/// WU-FI-005a2d（ADR-123、REQ_F4116.1.8）：authorised read and create-or-update of the current company's sales collection
+/// WU-FI-005a2d（ADR-123、REQ_F4115.1.8）：authorised read and create-or-update of the current company's sales collection
 /// account map, with the same contract as the SD and PUR maps (ADR-110／118). The row version is the GL
 /// <c>FI/SalesCollection</c> and <c>FI/CollectionWriteOff</c> mapping version (ADR-120), so a save that changes no account
 /// returns changed=false and leaves the version alone; a real change increments it and is audited as CREATE/UPDATE. Both

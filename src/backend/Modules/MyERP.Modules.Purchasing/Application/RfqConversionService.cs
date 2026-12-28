@@ -13,7 +13,7 @@ namespace MyERP.Modules.Purchasing.Application;
 public sealed record RfqConversionResult(long OrderId, string DocumentNo, string Status,
     int LineCount, IReadOnlyList<long> AwardIds, int RfqVersion);
 
-/// <summary>REQ_F4114.6.3：決標來源、草稿與 SYS 單號在同一交易提交。</summary>
+/// <summary>REQ_F4113.6.3：決標來源、草稿與 SYS 單號在同一交易提交。</summary>
 public sealed class RfqConversionService(MyErpDbContext db, RequisitionCompanyAccess access,
     ICurrentAuthorization authorization, INumberGenerator numbers, IClock clock)
 {

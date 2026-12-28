@@ -48,13 +48,13 @@ public sealed record StocktakeVarianceTracking(string? LotNo, string? SerialNo, 
 public sealed record StocktakeVarianceLine(long LineId, int LineNo, long ItemId, long WarehouseId, long? LocationId,
     string TrackingMode, decimal BookQuantity, decimal? CountedQuantity, decimal? Difference, decimal GainQuantity,
     decimal LossQuantity, StocktakeVarianceType Type, bool IsAdded, IReadOnlyList<StocktakeVarianceTracking> Tracking);
-/// <summary>REQ_F4115.7.2 盈虧報告：只顯示數量，金額待 WU-INV-014 估值；合計永遠按全部行計算。</summary>
+/// <summary>REQ_F4114.7.2 盈虧報告：只顯示數量，金額待 WU-INV-014 估值；合計永遠按全部行計算。</summary>
 public sealed record StocktakeVariance(long Id, string DocumentNo, DateOnly BusinessDate, InventoryDocumentStatus Status,
     IReadOnlyList<StocktakeVarianceLine> Lines, decimal GainQuantity, decimal LossQuantity, int GainLineCount, int LossLineCount,
     int MatchLineCount, int UncountedLineCount);
 
 /// <summary>
-/// REQ_F4115.7.1～7.7：盤點建立（快照）、實盤保存、重新快照、軟刪除、送審、盈虧報告與查詢（ADR-062）。
+/// REQ_F4114.7.1～7.7：盤點建立（快照）、實盤保存、重新快照、軟刪除、送審、盈虧報告與查詢（ADR-062）。
 /// 建立、保存、重新快照與送審都在公司級 <c>inv_stocktake</c> 排他鎖內；快照只讀異動帳。
 /// </summary>
 public sealed class StocktakeService(MyErpDbContext db, INumberGenerator numbers, IInventoryReferenceGuard guard,
@@ -245,7 +245,7 @@ public sealed class StocktakeService(MyErpDbContext db, INumberGenerator numbers
         return new StocktakeDetail(stocktake, ParseScope(stocktake.ScopeJson), state);
     }
 
-    /// <summary>REQ_F4115.7.2：只讀已保存的單據；<paramref name="differenceOnly"/> 只列會產生盈虧異動的行。</summary>
+    /// <summary>REQ_F4114.7.2：只讀已保存的單據；<paramref name="differenceOnly"/> 只列會產生盈虧異動的行。</summary>
     public async Task<StocktakeVariance> GetVarianceAsync(long id, bool differenceOnly, CancellationToken token = default)
     {
         RequireCompany();

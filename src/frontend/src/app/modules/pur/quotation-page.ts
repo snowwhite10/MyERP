@@ -27,7 +27,7 @@ export function taxRateOptionReason(quoteDate: string, loadedFor: string | null,
   return loadedFor === quoteDate ? 'pur.quotation.noTaxRates' : null;
 }
 
-/** Interface 4.14: saved quotation summaries and immutable revision history. */
+/** Interface 3.14: saved quotation summaries and immutable revision history. */
 @Component({
   selector: 'erp-quotation-page',
   imports: [FormsModule, RouterLink, TranslatePipe, ApiErrorDisplay, HasPermissionDirective, NzButtonModule, NzTableModule, NzTagModule],

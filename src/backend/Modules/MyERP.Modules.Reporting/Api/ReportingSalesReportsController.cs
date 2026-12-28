@@ -14,7 +14,7 @@ namespace MyERP.Modules.Reporting.Api;
 [Route("api/v1/bi/reports")]
 public sealed class ReportingSalesReportsController(ISalesReportSource source) : ControllerBase
 {
-    /// <summary>Sales order tracking (REQ_F4117.2.1) from SD's committed source set.</summary>
+    /// <summary>Sales order tracking (REQ_F4116.2.1) from SD's committed source set.</summary>
     /// <remarks>Requires both BI.SALES_REPORT.VIEW and SAL.REPORT.VIEW. Required inclusive from/through span
     /// at most 366 days, optional positive customerId/itemId and openOnly, page size 1–200, fixed sort.
     /// Pass nextToken as continuationToken with unchanged filters. SD rechecks current actor, company and SYS
@@ -73,7 +73,7 @@ public sealed class ReportingSalesReportsController(ISalesReportSource source) :
         await writer.FlushAsync(token);
     }
 
-    /// <summary>Sales detail (REQ_F4117.2.2): SD's saved Approved order and Posted delivery, return and invoice lines.</summary>
+    /// <summary>Sales detail (REQ_F4116.2.2): SD's saved Approved order and Posted delivery, return and invoice lines.</summary>
     /// <remarks>Requires both BI.SALES_REPORT.VIEW and SAL.REPORT.VIEW on every page. Required inclusive from/through
     /// span at most 366 days; optional positive customerId/itemId; pageSize 1–200 and fixed sort (sort is rejected).
     /// Amounts are saved original currency; delivery has no commercial amount. Pass nextToken as continuationToken, or
@@ -90,7 +90,7 @@ public sealed class ReportingSalesReportsController(ISalesReportSource source) :
     public Task<SalesDetailReport> SalesDetail([FromQuery] SalesMovementQuery query, CancellationToken token) =>
         source.ReadSalesDetailAsync(query, token);
 
-    /// <summary>Sales summary by product and currency (REQ_F4117.2.3), from SD's saved detail set.</summary>
+    /// <summary>Sales summary by product and currency (REQ_F4116.2.3), from SD's saved detail set.</summary>
     /// <remarks>Uses the sales-detail filters and sourceSetToken protocol. Both BI and SD VIEW permissions are
     /// checked on every request; continuationToken is specific to this view.</remarks>
     [HttpGet("sales-by-product")]
@@ -105,7 +105,7 @@ public sealed class ReportingSalesReportsController(ISalesReportSource source) :
         [FromQuery] SalesMovementQuery query, CancellationToken token) =>
         source.ReadSummaryByProductAsync(query, token);
 
-    /// <summary>Sales summary by client and currency (REQ_F4117.2.4), from SD's saved detail set.</summary>
+    /// <summary>Sales summary by client and currency (REQ_F4116.2.4), from SD's saved detail set.</summary>
     /// <remarks>Uses the sales-detail filters and sourceSetToken protocol. Both BI and SD VIEW permissions are
     /// checked on every request; continuationToken is specific to this view.</remarks>
     [HttpGet("sales-by-client")]

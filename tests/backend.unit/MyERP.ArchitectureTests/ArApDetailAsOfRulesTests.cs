@@ -6,7 +6,7 @@ namespace MyERP.ArchitectureTests;
 /// FI-RPT-001／002／004／007／008／011（純規則部分）：FI AR/AP 明細 as-of 讀取。只納入截止點已提交 Posted 且業務日
 /// ≤ asOf 的本金，扣除業務日 ≤ asOf 的已提交貸項／結算分配；openBase = original − credit − settlement；負餘額、
 /// 來源／傳票缺漏、幣別不符與溢位整體不完整並列出 ID；(businessDate, postingTime, principalId) 排序，分頁與全集合
-/// 合計使用同一集合（REQ_F4116.19.1～2、BR-FI-125～128、ADR-091）。不涉及 SQL 讀取、cutoff token、權限或畫面。
+/// 合計使用同一集合（REQ_F4115.19.1～2、BR-FI-125～128、ADR-091）。不涉及 SQL 讀取、cutoff token、權限或畫面。
 /// </summary>
 public sealed class ArApDetailAsOfRulesTests
 {

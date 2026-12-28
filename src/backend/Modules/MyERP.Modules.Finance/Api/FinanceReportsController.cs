@@ -10,7 +10,7 @@ using MyERP.Shared.Infrastructure.Web;
 namespace MyERP.Modules.Finance.Api;
 
 /// <summary>
-/// FI-owned AR detail, AP detail and other income／expense reports (REQ_F4116.19.1～3, WU-BI-001b, ADR-275). Each
+/// FI-owned AR detail, AP detail and other income／expense reports (REQ_F4115.19.1～3, WU-BI-001b, ADR-275). Each
 /// report has a first／continuation page GET and a frozen export GET over the same saved <c>ar_report_manifest</c>.
 /// VIEW and EXPORT are separate grants; every request also rechecks the company-wide FI VIEW grant and the actor's
 /// role digest inside FI, so a revoked role cannot reuse an old token.

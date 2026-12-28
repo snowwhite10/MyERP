@@ -12,7 +12,7 @@ using MyERP.Shared.Security;
 
 namespace MyERP.IntegrationTests.Database;
 
-/// <summary>WU-PUR-006a3（REQ_F4114.1.3）：Draft 整組修訂、版本、狀態、決標行鎖定與資料範圍。</summary>
+/// <summary>WU-PUR-006a3（REQ_F4113.1.3）：Draft 整組修訂、版本、狀態、決標行鎖定與資料範圍。</summary>
 public sealed class PurchaseOrderDraftUpdateTests(TestDatabase database)
 {
     private static CancellationToken Ct => TestContext.Current.CancellationToken;

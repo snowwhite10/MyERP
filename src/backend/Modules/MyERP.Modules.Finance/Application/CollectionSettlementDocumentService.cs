@@ -16,7 +16,7 @@ namespace MyERP.Modules.Finance.Application;
 public sealed record CollectionSettlementLineInput(long ReceivableId, decimal Amount);
 
 /// <summary>
-/// Client-editable settlement fields (REQ_F4116.5.1). <see cref="ReceiptId"/> is the FI receipt document ID of a posted
+/// Client-editable settlement fields (REQ_F4115.5.1). <see cref="ReceiptId"/> is the FI receipt document ID of a posted
 /// receipt; customer, currency (MD base), total (sum of lines), number, status and actor are server-derived.
 /// </summary>
 public sealed record CollectionSettlementDocumentInput(long ReceiptId, DateOnly BusinessDate,

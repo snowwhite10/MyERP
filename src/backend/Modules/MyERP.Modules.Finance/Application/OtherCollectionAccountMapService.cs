@@ -68,7 +68,7 @@ public static class OtherCollectionAccountMapRules
 }
 
 /// <summary>
-/// WU-FI-007b2b（REQ_F4116.2.7、BR-FI-052）：authorised maintenance of <c>gl_other_collection_account_map</c>. The list has
+/// WU-FI-007b2b（REQ_F4115.2.7、BR-FI-052）：authorised maintenance of <c>gl_other_collection_account_map</c>. The list has
 /// one row per MD income category of the current company (inactive included, expense excluded, ordered by code);
 /// unconfigured categories are version 0. A save creates (version 0) or updates (saved version) one category's row; the row
 /// version is the GL <c>FI/OtherCollection</c> mapping version (ADR-258), so a save naming the same account returns

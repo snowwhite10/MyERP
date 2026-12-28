@@ -213,7 +213,7 @@ test.describe('真實 API 採購收貨 → 審批入庫 → 退貨 → 審批出
     await form.getByTestId('pur-gr-form-lot-0-0').fill(LOT);
     await form.getByTestId('pur-gr-form-lot-qty-0-0').fill(String(RECEIVED));
     await form.getByTestId('pur-gr-form-lot-made-0-0').fill(TODAY);
-    await capture(page, '4.5-real-filled-light-zh-Hant');
+    await capture(page, '3.5-real-filled-light-zh-Hant');
     await form.getByTestId('pur-gr-form-save').click();
 
     const success = page.getByText(/^採購收貨 GR\S+ 已儲存為草稿（明細 1 行）。送審並核准前庫存不變。$/);
@@ -231,7 +231,7 @@ test.describe('真實 API 採購收貨 → 審批入庫 → 退貨 → 審批出
       warehouseId: warehouse.id, itemId: item.id, lotNo: LOT, lotQuantity: '6.000000', made: TODAY }]);
     expect(orderLine(order.id)).toEqual({ pending: '0.000000', posted: '0.000000' });
     await expect(page.getByTestId('pur-receipt-detail-status')).toHaveText('草稿');
-    await capture(page, '4.4-real-draft-light-zh-Hant');
+    await capture(page, '3.4-real-draft-light-zh-Hant');
 
     await page.getByTestId('pur-receipt-submit').click();
     await expect(page.getByRole('dialog')).toContainText(documentNo);
@@ -245,8 +245,8 @@ test.describe('真實 API 採購收貨 → 審批入庫 → 退貨 → 審批出
     expect(orderLine(order.id)).toEqual({ pending: '6.000000', posted: '0.000000' });
     expect(approval('PUR.RECEIPT', saved.id).map(a => a.status)).toEqual(['Pending']);
     expect(movements(item.id)).toEqual([]);
-    await capture(page, '4.4-real-pending-light-zh-Hant');
-    await chooseTheme(page, 'dark'); await capture(page, '4.4-real-pending-dark-zh-Hant'); await chooseTheme(page, 'light');
+    await capture(page, '3.4-real-pending-light-zh-Hant');
+    await chooseTheme(page, 'dark'); await capture(page, '3.4-real-pending-dark-zh-Hant'); await chooseTheme(page, 'light');
   });
 
   test('PUR-RCV-REAL-002 manager approves the receipt in the SYS inbox and INV receives the lot at the saved cost', async ({ page }) => {
@@ -280,10 +280,10 @@ test.describe('真實 API 採購收貨 → 審批入庫 → 退貨 → 審批出
     await expect(page.getByTestId('pur-receipt-action-hint')).toHaveText('此收貨單已入庫過帳，不能再修改或刪除。');
     await expect(page.getByTestId('pur-receipt-submit')).toHaveCount(0);
     await expect(page.getByTestId('pur-receipt-edit')).toHaveCount(0);
-    await capture(page, '4.4-real-posted-light-zh-Hant');
+    await capture(page, '3.4-real-posted-light-zh-Hant');
     await chooseLanguage(page, 'en');
     await expect(page.getByTestId('pur-receipt-detail-status')).toHaveText('Posted');
-    await capture(page, '4.4-real-posted-light-en');
+    await capture(page, '3.4-real-posted-light-en');
     await chooseLanguage(page, 'zh-Hant');
   });
 
@@ -300,7 +300,7 @@ test.describe('真實 API 採購收貨 → 審批入庫 → 退貨 → 審批出
     await form.getByTestId('pur-rt-form-date').fill(TODAY);
     await form.getByTestId('pur-rt-form-quantity-0').fill(String(RETURNED));
     await form.getByTestId('pur-rt-form-lot-qty-0-0').fill(String(RETURNED));
-    await capture(page, '4.17-real-filled-light-zh-Hant');
+    await capture(page, '3.17-real-filled-light-zh-Hant');
     await form.getByTestId('pur-rt-form-save').click();
 
     const success = page.getByText(/^採購退貨 \S+ 已儲存為草稿（1 行）。送審並核准前庫存不變。$/);
@@ -316,7 +316,7 @@ test.describe('真實 API 採購收貨 → 審批入庫 → 退貨 → 審批出
       WHERE l.purchase_return_id = ${saved.id}`)).toEqual([{ receiptLineId, quantity: '2.000000', warehouseId: warehouse.id,
       lotNo: LOT, lotQuantity: '2.000000' }]);
     await expect(page.getByTestId('pur-return-detail-status')).toHaveText('草稿');
-    await capture(page, '4.16-real-draft-light-zh-Hant');
+    await capture(page, '3.16-real-draft-light-zh-Hant');
 
     await page.getByTestId('pur-return-submit').click();
     await expect(page.getByRole('dialog')).toContainText(documentNo);
@@ -330,7 +330,7 @@ test.describe('真實 API 採購收貨 → 審批入庫 → 退貨 → 審批出
       FROM pur_purchase_receipt_line WHERE id = ${receiptLineId}`)).toEqual([{ pending: '2.000000', returned: '0.000000' }]);
     expect(approval('PUR.RETURN', saved.id).map(a => a.status)).toEqual(['Pending']);
     expect(movements(item.id)).toHaveLength(1);
-    await capture(page, '4.16-real-pending-light-zh-Hant');
+    await capture(page, '3.16-real-pending-light-zh-Hant');
   });
 
   test('PUR-RCV-REAL-005 manager approves the return and INV issues the lot at the original receipt cost', async ({ page }) => {
@@ -363,8 +363,8 @@ test.describe('真實 API 採購收貨 → 審批入庫 → 退貨 → 審批出
     await expect(page.getByTestId(`pur-return-estimate-${purchaseReturn.id}`)).toHaveCount(0);
     await expect(page.getByTestId(`pur-return-row-${purchaseReturn.id}`)).toContainText('25');
     await expect(page.getByTestId('pur-return-submit')).toHaveCount(0);
-    await capture(page, '4.16-real-posted-light-zh-Hant');
-    await chooseTheme(page, 'dark'); await capture(page, '4.16-real-posted-dark-zh-Hant'); await chooseTheme(page, 'light');
+    await capture(page, '3.16-real-posted-light-zh-Hant');
+    await chooseTheme(page, 'dark'); await capture(page, '3.16-real-posted-dark-zh-Hant'); await chooseTheme(page, 'light');
 
     // The receipt form no longer offers the received quantity: 4 still open on the order.
     await page.goto('/pur/purchase-receipts/new');
@@ -383,6 +383,6 @@ test.describe('真實 API 採購收貨 → 審批入庫 → 退貨 → 審批出
     await expect(page.getByTestId('pur-return-new')).toHaveCount(0);
     await expect(page.getByTestId('pur-return-submit')).toHaveCount(0);
     await expect(page.getByTestId('pur-return-delete')).toHaveCount(0);
-    await capture(page, '4.16-real-viewer-light-zh-Hant');
+    await capture(page, '3.16-real-viewer-light-zh-Hant');
   });
 });

@@ -33,9 +33,9 @@ function distinctAccounts(group: AbstractControl): ValidationErrors | null {
 }
 
 /**
- * FI sales collection account map (interface 6.20, WU-FI-005a2f, ADR-120/123): which unapplied-cash clearing and AR control
+ * FI sales collection account map (interface 5.20, WU-FI-005a2f, ADR-120/123): which unapplied-cash clearing and AR control
  * accounts a collection receipt and a write-off post to in the current company; the bank side is the MD fund account's ledger
- * account. Same layout as the sales and purchase maps (6.23 / 6.24). View needs `GL.COLLECTION_MAP.VIEW`; the form needs
+ * account. Same layout as the sales and purchase maps (5.23 / 5.24). View needs `GL.COLLECTION_MAP.VIEW`; the form needs
  * `GL.COLLECTION_MAP.EDIT`. A saved AR account that differs from the SD invoice map's receivable is allowed but shown as a
  * yellow warning naming both codes. `changed=false` is a warning, a stale version re-reads the saved map, and 422 reasons
  * (including "same as the unapplied-cash account") are shown under each field.

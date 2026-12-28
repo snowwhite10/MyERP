@@ -7,7 +7,7 @@ public sealed record FixedAssetClassSnapshot(long Id, bool Active);
 public sealed record FixedAssetCurrencySnapshot(string? Code, int Decimals);
 
 /// <summary>
-/// Raw acquisition Draft fields from a create/edit request plus the caller's MD snapshots (REQ_F4116.14.1). This rule
+/// Raw acquisition Draft fields from a create/edit request plus the caller's MD snapshots (REQ_F4115.14.1). This rule
 /// queries nothing: code uniqueness (including soft-deleted history), company scope and version stay with 012a.
 /// </summary>
 public sealed record FixedAssetAcquisitionDraftInput(

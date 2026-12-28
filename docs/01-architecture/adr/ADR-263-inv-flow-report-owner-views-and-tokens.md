@@ -6,7 +6,7 @@ Work unit: WU-BI-002b2
 
 ## Context
 
-WU-BI-002b1 persists one SQL Snapshot of every Posted `inv_stock_movement` row through the end date (pre-period rows included for opening) in `inv_report_manifest`, keyed by company, actor ID, actor scope digest, filters and page size. REQ_F4117.4.1–3 need three views over that set (balance, detail, summary) with stable paging and full-set totals. PUR/SD owners already use the shared HMAC `OperationalReportCursor` (ADR-241/243), whose binding has only `PartnerId` and `ItemId` filter slots; INV filters by item, warehouse and location. Posted movements carry no branch, department or owner columns.
+WU-BI-002b1 persists one SQL Snapshot of every Posted `inv_stock_movement` row through the end date (pre-period rows included for opening) in `inv_report_manifest`, keyed by company, actor ID, actor scope digest, filters and page size. REQ_F4116.4.1–3 need three views over that set (balance, detail, summary) with stable paging and full-set totals. PUR/SD owners already use the shared HMAC `OperationalReportCursor` (ADR-241/243), whose binding has only `PartnerId` and `ItemId` filter slots; INV filters by item, warehouse and location. Posted movements carry no branch, department or owner columns.
 
 ## Decision
 

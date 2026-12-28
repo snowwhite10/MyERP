@@ -15,7 +15,7 @@ using MyERP.Shared.Security;
 namespace MyERP.ArchitectureTests;
 
 /// <summary>
-/// WU-BI-002c6d-T（REQ_F4117.1.5／REQ_F4117.2.5，BR-BI-040，ADR-281，BI-TRACK-EXP-002～004／008）：PUR／SD 訂單追蹤凍結 CSV。
+/// WU-BI-002c6d-T（REQ_F4116.1.5／REQ_F4116.2.5，BR-BI-040，ADR-281，BI-TRACK-EXP-002～004／008）：PUR／SD 訂單追蹤凍結 CSV。
 /// 匯出只用畫面第一頁的 sourceSetToken 與相同篩選／每頁筆數，經 owner 逐頁讀完同一保存集合；
 /// 任何頁不屬同一集合、超過 10,000 行／500 頁、owner 錯誤都在寫出位元組與稽核前失敗；成功時先寫 SECURITY/EXPORT 稽核。
 /// </summary>

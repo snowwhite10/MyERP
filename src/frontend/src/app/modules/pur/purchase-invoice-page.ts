@@ -32,7 +32,7 @@ const TAG_STATUS: Record<PurchaseInvoiceStatus, DocumentStatus> = {
 };
 
 /**
- * 介面 4.19 Purchase Invoice View (WU-PUR-008c1, REQ_F4114.8.1): company-wide list with supplier invoice number / status /
+ * 介面 3.19 Purchase Invoice View (WU-PUR-008c1, REQ_F4113.8.1): company-wide list with supplier invoice number / status /
  * date / supplier / order filters, server sorting and paging, and a read-only detail with saved lines and the RESOLVE decision
  * history. WU-PUR-008c3b adds MATCH for a Draft and per-line Accept / Reject with a reason for a Disputed invoice; 008c3c2 adds
  * CSV export of the applied filters (PUR.INVOICE.EXPORT); create and revise are 008c2. WU-PUR-008b6 adds POST of a Matched
@@ -248,7 +248,7 @@ export class PurchaseInvoicePage {
   private applied = { keyword: '', status: '', from: '', to: '', supplierId: null as number | null, purchaseOrderId: null as number | null };
   private sort = '';
   private generation = 0; private detailGeneration = 0;
-  /** ?id=N (after saving on 4.20／4.21): opened once, after the first list reply (a later list load would close it again). */
+  /** ?id=N (after saving on 3.20／3.21): opened once, after the first list reply (a later list load would close it again). */
   private openId: number | null = Number(inject(ActivatedRoute).snapshot.queryParamMap.get('id')) || null;
   readonly exporting = signal(false);
   readonly exportNotice = signal<{ type: 'success' | 'warning'; key: string; count: number } | null>(null);

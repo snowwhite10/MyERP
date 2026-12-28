@@ -20,7 +20,7 @@ using MyERP.Shared.Security;
 namespace MyERP.IntegrationTests;
 
 /// <summary>
-/// WU-PUR-006a4（REQ_F4114.1.2～3，PUR-PO-018～020）：採購單草稿 HTTP 受權、公司隔離與 ProblemDetails。
+/// WU-PUR-006a4（REQ_F4113.1.2～3，PUR-PO-018～020）：採購單草稿 HTTP 受權、公司隔離與 ProblemDetails。
 /// 以真實 JWT、角色與 SQL 驗證 401／403／404／409／422，且失敗請求不改保存資料。
 /// </summary>
 public sealed class PurchaseOrderHttpTests(TestDatabase database) : IAsyncLifetime
@@ -319,7 +319,7 @@ public sealed class PurchaseOrderHttpTests(TestDatabase database) : IAsyncLifeti
         await AssertUnchangedAsync(company, pendingId, pendingVersion);
     }
 
-    /// <summary>WU-PUR-006c1（REQ_F4114.1.6，PUR-PO-008／012／014）：DELETE 受權、公司隔離、版本與狀態守衛。</summary>
+    /// <summary>WU-PUR-006c1（REQ_F4113.1.6，PUR-PO-008／012／014）：DELETE 受權、公司隔離、版本與狀態守衛。</summary>
     [Fact]
     public async Task DeleteRequiresOwnPermissionAndSoftDeletesOnlyCurrentDraft()
     {

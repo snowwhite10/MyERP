@@ -31,9 +31,9 @@ const TAG_STATUS: Record<PurchaseOrderStatus, DocumentStatus> = {
 const EMPTY_FILTER: PurchaseOrderFilter = { keyword: '', from: '', to: '', status: '', supplierId: null, requisitionLineId: null };
 
 /**
- * 介面 4.1 Purchase Order View Interface (WU-PUR-006e4): read-only list, saved detail with sources and SYS approval history,
+ * 介面 3.1 Purchase Order View Interface (WU-PUR-006e4): read-only list, saved detail with sources and SYS approval history,
  * server CSV of the applied filters and sort, and print that re-reads the saved detail first. WU-PUR-006f1 adds the lifecycle
- * buttons (REQ_IO_A4.1.4): SUBMIT / DELETE for Draft and Rejected, CANCEL with a reason for Approved — each shown only with its
+ * buttons (REQ_IO_A3.1.4): SUBMIT / DELETE for Draft and Rejected, CANCEL with a reason for Approved — each shown only with its
  * permission, confirmed first, explained when disabled, and followed by a re-read of the saved order.
  */
 @Component({
@@ -223,7 +223,7 @@ export class PurchaseOrderPage {
   private generation = 0; private detailGeneration = 0; private exportEpoch = 0;
   private exportRequest?: Subscription;
   private firstLoad = true;
-  /** Order to open once the first list arrives (`?id=` after saving on 介面 4.2); used once, never written back to the URL. */
+  /** Order to open once the first list arrives (`?id=` after saving on 介面 3.2); used once, never written back to the URL. */
   private openId: number | null = null;
 
   constructor() {

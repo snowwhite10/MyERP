@@ -7,7 +7,7 @@ using MyERP.Shared.Paging;
 namespace MyERP.Modules.Finance.Api;
 
 /// <summary>
-/// Customer credit limits in the current company's base currency (REQ_F4116.7.1, WU-FI-001b2). Every action checks
+/// Customer credit limits in the current company's base currency (REQ_F4115.7.1, WU-FI-001b2). Every action checks
 /// its own AR.CREDIT permission; writes take the FI company/customer credit lock (ADR-074). Company, base currency,
 /// status and actor are server-derived; such client fields are ignored.
 /// </summary>

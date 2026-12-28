@@ -34,7 +34,7 @@ const context = JSON.stringify({ businessDate: '2028-02-29', currencies: [{ code
   taxRates: [{ id: 3, code: 'VAT3', name: 'Input 5%', ratePercent: '5.000000' }] });
 const saved = (status = 'Draft') => JSON.stringify({ id: 9, documentNo: 'PO-9', status, version: 4, lines: [{}, {}] });
 
-describe('PUR-PO-UI 介面 4.3 body (WU-PUR-006f3)', () => {
+describe('PUR-PO-UI 介面 3.3 body (WU-PUR-006f3)', () => {
   it('PUR-PO-UI-020 awarded lines keep their saved line number; other lines take the next unused numbers in screen order', () => {
     const body = purchaseOrderBody({ supplierId: 5, businessDate: '2028-02-29', currencyCode: 'usd', remark: '', lines: [
       { itemId: 8, requisitionLineId: null, quantity: '4', unitPrice: '12.5', taxRateId: 6, lineNo: 2, awardId: 70 },
@@ -45,7 +45,7 @@ describe('PUR-PO-UI 介面 4.3 body (WU-PUR-006f3)', () => {
   });
 });
 
-describe('PUR-PO-UI 介面 4.3 revision form (WU-PUR-006f3)', () => {
+describe('PUR-PO-UI 介面 3.3 revision form (WU-PUR-006f3)', () => {
   let granted: string[];
   let success: ReturnType<typeof vi.fn>;
   let confirm: ReturnType<typeof vi.fn>;
@@ -231,7 +231,7 @@ describe('PUR-PO-UI 介面 4.3 revision form (WU-PUR-006f3)', () => {
   });
 });
 
-describe('PUR-PO-UI 介面 4.1 entry to 4.3 (WU-PUR-006f3)', () => {
+describe('PUR-PO-UI 介面 3.1 entry to 3.3 (WU-PUR-006f3)', () => {
   let granted: string[];
   beforeEach(() => {
     granted = ['PUR.ORDER.VIEW', 'PUR.ORDER.EDIT'];

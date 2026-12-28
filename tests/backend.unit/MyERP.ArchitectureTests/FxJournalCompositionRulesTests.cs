@@ -5,7 +5,7 @@ namespace MyERP.ArchitectureTests;
 /// <summary>
 /// FI-FX-JNL（純規則部分）：把期末估值結果與結算釋放結果組成本位幣借貸分錄行。估值以政策損益科目對控制科目成對
 /// 平衡，零差額不產生行；結算含清算、控制、已實現匯差及獨立的覆蓋迴轉行（零行省略），AR／AP 借貸方向正確，
-/// 總額必平衡且不產生 GL plug（REQ_F4116.18.2～18.5、BR-FI-116／118、ADR-087）。不涉及 IGlPostingService、SQL、
+/// 總額必平衡且不產生 GL plug（REQ_F4115.18.2～18.5、BR-FI-116／118、ADR-087）。不涉及 IGlPostingService、SQL、
 /// 永久鍵或畫面。
 /// </summary>
 public sealed class FxJournalCompositionRulesTests

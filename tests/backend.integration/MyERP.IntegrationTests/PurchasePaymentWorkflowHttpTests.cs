@@ -24,7 +24,7 @@ using MyERP.Shared.Security;
 namespace MyERP.IntegrationTests;
 
 /// <summary>
-/// FI-AP-PAY-WF-001～005（WU-FI-006b1，REQ_F4116.3.4／3.5，BR-FI-048、BR-FI-171）：採購付款送審／撤回與 SYS 最終審批
+/// FI-AP-PAY-WF-001～005（WU-FI-006b1，REQ_F4115.3.4／3.5，BR-FI-048、BR-FI-171）：採購付款送審／撤回與 SYS 最終審批
 /// 同交易過帳，經真實 HTTP、真實 SQL、真實 SYS 審批引擎與授權。核准 → 借 1191 暫付款／貸 1102 銀行、
 /// <c>ap_payment_source</c> 未核銷＝金額、現金帳貸方一筆、單據 Posted；駁回 → Rejected 無帳務；零步驟送審即過帳；
 /// 過帳失敗整筆回滾（單據、SYS 輪次皆不留）；AP.PAYMENT.SUBMIT 分權、跨公司 404、雙送審只一筆成功。
@@ -111,7 +111,7 @@ public sealed class PurchasePaymentWorkflowHttpTests(TestDatabase database) : IA
     [Fact]
     public async Task FI_AP_PAY_WF_002_RejectionReturnsThePaymentForEditingWithoutLedgerEffect()
     {
-        // 駁回（REQ_F4116.3.5）：SYS 駁回 → Rejected、無來源列、傳票或現金帳；Rejected 可直接再送審，或修改回 Draft 後再送審。
+        // 駁回（REQ_F4115.3.5）：SYS 駁回 → Rejected、無來源列、傳票或現金帳；Rejected 可直接再送審，或修改回 Draft 後再送審。
         var setup = await SetupAsync();
         var (approverId, approver) = await LoginWithIdAsync(setup.Company, Approver);
         await FlowAsync(setup, approverId);

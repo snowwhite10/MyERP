@@ -23,7 +23,7 @@ using SystemUser = MyERP.Modules.System.Domain.SystemUser;
 namespace MyERP.IntegrationTests.Database;
 
 /// <summary>
-/// WU-PUR-007c3（REQ_F4114.7.1～2、BR-PUR-030／032／034、ADR-224，PUR-RET-DRF-001～008）：退貨草稿以真實 SQL、真實 INV
+/// WU-PUR-007c3（REQ_F4113.7.1～2、BR-PUR-030／032／034、ADR-224，PUR-RET-DRF-001～008）：退貨草稿以真實 SQL、真實 INV
 /// 收貨異動證據驗收——只可引用同採購單 Posted 收貨行、可退量＝已收－已退－待審預留、保存原 PURCHASE_INBOUND movement、
 /// 批序號須來自收貨擷取；任一行失敗整單零寫入；草稿不預留、不寫 INV；版本、狀態、範圍與軟刪。
 /// </summary>

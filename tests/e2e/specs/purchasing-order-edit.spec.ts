@@ -3,7 +3,7 @@ import type { Page } from '@playwright/test';
 import { chooseLanguage, chooseTheme, E2E_AUTHORIZATION, expect, test } from '../support/fixtures';
 
 /**
- * 介面 4.3 採購單修訂（WU-PUR-006f3，REQ_IO_A4.3.1～2）：模擬後端保存資料與 PUT，每個情境同時斷言畫面訊息與後端實際
+ * 介面 3.3 採購單修訂（WU-PUR-006f3，REQ_IO_A3.3.1～2）：模擬後端保存資料與 PUT，每個情境同時斷言畫面訊息與後端實際
  * 收到／保存的資料（版本、決標行原行號、駁回回草稿；409／422 零保存）。
  */
 interface Backend { puts: { version: string | null; body: Record<string, any> }[]; order: typeof ORDER;

@@ -19,7 +19,7 @@ using MyERP.Shared.Security;
 namespace MyERP.IntegrationTests;
 
 /// <summary>
-/// FI-OC-MAP-HTTP-001～006（WU-FI-007b2b，REQ_F4116.2.7，BR-FI-052）：其他收款收入類別對照維護 HTTP。真實 SQL＋真實 API：
+/// FI-OC-MAP-HTTP-001～006（WU-FI-007b2b，REQ_F4115.2.7，BR-FI-052）：其他收款收入類別對照維護 HTTP。真實 SQL＋真實 API：
 /// 路由與 Swagger、GL.OTHER_COLLECTION_MAP.VIEW／EDIT 分權、每個 MD 收入類別一列（含未設定、停用類別，排除支出類別）、
 /// 單列建立／修改以列版本樂觀鎖、零變更不遞增、稽核、400 逐欄、404 類別、422 支出類別與非收入科目（AR 控制、未分配收款
 /// 清算、銀行、費用、成本、停用、非末級、不存在）、跨公司隔離、映射中的科目 MD 不可刪除。

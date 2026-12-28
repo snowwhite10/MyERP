@@ -77,7 +77,7 @@ export function purchaseReturnFieldErrors(draft: PurchaseReturnDraft): string[] 
 }
 
 /**
- * 介面 4.17／4.18 Purchase Return Create / Edit Interface (WU-PUR-007e5b, REQ_F4114.7.2): choose a purchase order with a
+ * 介面 3.17／3.18 Purchase Return Create / Edit Interface (WU-PUR-007e5b, REQ_F4113.7.2): choose a purchase order with a
  * returnable Posted receipt line, then per receipt line type the returned quantity (blank = not returned), optionally another
  * issuing warehouse, and pick the lots / serial numbers captured on that receipt. Each row shows received / returned / pending /
  * returnable and the not-yet-invoiced quantity SUBMIT allows. A draft reserves nothing; SUBMIT on the detail rechecks everything.
@@ -224,7 +224,7 @@ export class PurchaseReturnForm implements HasUnsavedChanges {
   private readonly permissions = inject(PermissionService);
   private readonly cdr = inject(ChangeDetectorRef);
   private readonly route = inject(ActivatedRoute);
-  /** Revision mode (介面 4.18) when the route carries a saved return ID. */
+  /** Revision mode (介面 3.18) when the route carries a saved return ID. */
   readonly id = Number(this.route.snapshot.paramMap.get('id')) || null;
   readonly canView = this.permissions.has('PUR.RETURN.VIEW');
   readonly maxLines = MAX_LINES;

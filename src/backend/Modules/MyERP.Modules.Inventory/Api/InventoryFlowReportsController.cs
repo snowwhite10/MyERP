@@ -6,7 +6,7 @@ using MyERP.Shared.Infrastructure.Security;
 namespace MyERP.Modules.Inventory.Api;
 
 /// <summary>
-/// 庫存進出存三報表（REQ_F4117.4.1～3，ADR-263）：同一保存 Posted 流水集合（含期初）的明細、結存與匯總。
+/// 庫存進出存三報表（REQ_F4116.4.1～3，ADR-263）：同一保存 Posted 流水集合（含期初）的明細、結存與匯總。
 /// 首頁（無 token）保存新集合；<c>continuationToken</c> 續讀同一視圖，<c>sourceSetToken</c> 以同一集合開另一視圖。
 /// 每頁重驗 <c>INV.REPORT.VIEW</c> 與公司資料範圍；集合 10 分鐘後過期。數量為基本單位，不代表金額。
 /// </summary>

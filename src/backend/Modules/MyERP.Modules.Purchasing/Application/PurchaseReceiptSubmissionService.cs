@@ -14,7 +14,7 @@ public sealed record PurchaseReceiptSubmissionResult(long Id, string DocumentNo,
     ApprovalState Approval);
 
 /// <summary>
-/// REQ_F4114.2.4 (WU-PUR-007a9, ADR-218/219): SUBMIT reserves purchase order line capacity from saved receipt rows only.
+/// REQ_F4113.2.4 (WU-PUR-007a9, ADR-218/219): SUBMIT reserves purchase order line capacity from saved receipt rows only.
 /// One ReadCommitted transaction locks the order, then the receipt, then order lines by ascending ID (UPDLOCK, HOLDLOCK),
 /// re-validates aggregated quantities, increases <c>pending_receipt_reserved</c> and creates the SYS instance through the
 /// shared DbContext. Any failure leaves zero changes. A zero-step auto-approval posts INV inbound in the same transaction
@@ -113,7 +113,7 @@ public sealed class PurchaseReceiptSubmissionService(MyErpDbContext db, Requisit
 }
 
 /// <summary>
-/// REQ_F4114.2.4～5 (WU-PUR-007a9): SYS final decision for a receipt in SYS's transaction. Rejection releases exactly this
+/// REQ_F4113.2.4～5 (WU-PUR-007a9): SYS final decision for a receipt in SYS's transaction. Rejection releases exactly this
 /// receipt's saved quantities with the SUBMIT lock order; a stale or repeated decision returns 409 without a second release.
 /// Final approval (WU-PUR-007b1, ADR-220) posts INV inbound through <see cref="PurchaseReceiptPosting"/>; the posting
 /// step is resolved only when a decision arrives because INV posting depends on MD services and SYS builds every result

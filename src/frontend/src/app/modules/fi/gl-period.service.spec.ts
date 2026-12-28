@@ -36,7 +36,7 @@ describe('FI-GL-UI period service', () => {
   });
 });
 
-describe('FI-GL-UI period write service (interface 6.16)', () => {
+describe('FI-GL-UI period write service (interface 5.16)', () => {
   let api: GlPeriodService;
   let http: HttpTestingController;
   const saved = { id: 21, startDate: '2026-11-01', endDate: '2026-11-30', status: 'Open', version: 2,

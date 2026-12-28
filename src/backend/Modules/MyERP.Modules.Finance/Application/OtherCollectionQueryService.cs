@@ -9,7 +9,7 @@ using MyERP.Shared.Security;
 namespace MyERP.Modules.Finance.Application;
 
 /// <summary>
-/// Other collection list filters (WU-FI-007b2a, REQ_F4116.2.1). <c>Keyword</c> (≤ 50) matches document number,
+/// Other collection list filters (WU-FI-007b2a, REQ_F4115.2.1). <c>Keyword</c> (≤ 50) matches document number,
 /// deposit reference or payer; <see cref="From"/>/<see cref="To"/> are inclusive business dates. Deleted documents
 /// are never listed.
 /// </summary>
@@ -33,7 +33,7 @@ public sealed record OtherCollectionSummary(long Id, string DocumentNo, string P
     OtherCollectionDocumentStatus Status, int Version, long? JournalId);
 
 /// <summary>
-/// REQ_F4116.2.1 read side (WU-FI-007b2a): current-company live other collection documents with company-wide data
+/// REQ_F4115.2.1 read side (WU-FI-007b2a): current-company live other collection documents with company-wide data
 /// scope like the other FI documents (ADR-075). Mirrors <see cref="OtherPaymentQueryService"/>. Sort: one of
 /// businessDate (default descending), documentNo, amount, with ID as the stable tie-breaker. MD labels are fetched
 /// once per distinct category / fund account on the page.

@@ -5,7 +5,7 @@ import { blobJsonErrors, jsonTextErrors } from '../../core/http/api-error';
 import { countCsvDataRows } from '../../shared/export/csv-export';
 import { parseJsonWithDecimalText } from '../../shared/decimal-text';
 
-/** BI purchase report views over PUR's saved movement set (REQ_F4117.1.2–4, ADR-241/267). */
+/** BI purchase report views over PUR's saved movement set (REQ_F4116.1.2–4, ADR-241/267). */
 export type PurchaseReportView = 'purchase-detail' | 'purchase-by-product' | 'purchase-by-supplier';
 export const PURCHASE_REPORT_VIEWS: readonly PurchaseReportView[] = ['purchase-detail', 'purchase-by-product', 'purchase-by-supplier'];
 

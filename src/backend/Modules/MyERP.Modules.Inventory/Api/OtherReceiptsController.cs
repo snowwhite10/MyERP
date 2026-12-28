@@ -40,7 +40,7 @@ public sealed record OtherReceiptResponse(long Id, string DocumentNo, DateOnly B
     IReadOnlyList<OtherReceiptLineResponse> Lines, OtherReceiptApprovalResponse? Approval);
 
 /// <summary>
-/// 其他入庫（REQ_F4115.2.1–6、ADR-054）。核准／駁回由 SYS 審批 API 執行，本控制器不提供直接核准端點；
+/// 其他入庫（REQ_F4114.2.1–6、ADR-054）。核准／駁回由 SYS 審批 API 執行，本控制器不提供直接核准端點；
 /// 最終核准在 SYS 交易內過帳 <c>OTHER_RECEIPT</c> 異動帳。
 /// </summary>
 [ApiController]

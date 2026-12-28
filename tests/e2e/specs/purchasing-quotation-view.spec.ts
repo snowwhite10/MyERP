@@ -218,9 +218,9 @@ test('PUR-QUOTE-UI-004 opens the authorized quotation view from saved RFQ detail
   await page.goto('/pur/rfqs');
   await page.getByRole('button', { name: 'RFQ-0017' }).click();
   await expect(page.getByTestId('pur-rfq-quotations')).toBeVisible();
-  await page.screenshot({ path: '../../tests/qa/PUR/screenshots/4.11-quotation-entry-light-zh-Hant.png', fullPage: true });
+  await page.screenshot({ path: '../../tests/qa/PUR/screenshots/3.11-quotation-entry-light-zh-Hant.png', fullPage: true });
   await chooseTheme(page, 'dark');
-  await page.screenshot({ path: '../../tests/qa/PUR/screenshots/4.11-quotation-entry-dark-zh-Hant.png', fullPage: true });
+  await page.screenshot({ path: '../../tests/qa/PUR/screenshots/3.11-quotation-entry-dark-zh-Hant.png', fullPage: true });
   await page.getByTestId('pur-rfq-quotations').click();
   await expect(page).toHaveURL(/\/pur\/rfqs\/17\/quotations/);
   await expect(page.getByTestId('pur-quotation-row-31')).toBeVisible();

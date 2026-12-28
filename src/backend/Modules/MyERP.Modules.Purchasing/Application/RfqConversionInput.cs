@@ -2,7 +2,7 @@ using MyERP.Shared.Errors;
 
 namespace MyERP.Modules.Purchasing.Application;
 
-/// <summary>REQ_F4114.6.3：明確選取同一供應商的決標行；來源驗證由交易服務處理。</summary>
+/// <summary>REQ_F4113.6.3：明確選取同一供應商的決標行；來源驗證由交易服務處理。</summary>
 public sealed record RfqConversionInput(int Version, long SupplierId, long[]? AwardIds)
 {
     public void Validate()

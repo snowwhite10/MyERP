@@ -146,7 +146,7 @@ public sealed partial class FinancePostingServiceTests
     }
 }
 
-/// <summary>PUR-POST-108（WU-PUR-008b6，REQ_IO_A4.19.5）：明細 GET 帶出過帳時間與 FI 三個參照，未過帳為 null。</summary>
+/// <summary>PUR-POST-108（WU-PUR-008b6，REQ_IO_A3.19.5）：明細 GET 帶出過帳時間與 FI 三個參照，未過帳為 null。</summary>
 public sealed partial class FinancePostingServiceTests
 {
     [Fact]

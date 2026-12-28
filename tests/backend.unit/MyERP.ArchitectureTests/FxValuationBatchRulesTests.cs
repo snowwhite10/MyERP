@@ -5,7 +5,7 @@ namespace MyERP.ArchitectureTests;
 /// <summary>
 /// FI-FX-BAT（純規則部分）：外幣期末估值批次結果彙總。按敞口 ID 升序合併適格性（014g）、估值（014f）、分錄組成
 /// （014h）與逐來源過帳交易結果，得出 posted／previewed／zero／excluded／failed 與 Success／Partial／NoChange／
-/// AllFailed／NoEligible；預覽不得出現 posted，重複／缺漏／未預期結果整批拒絕（REQ_F4116.18.4／18.6、
+/// AllFailed／NoEligible；預覽不得出現 posted，重複／缺漏／未預期結果整批拒絕（REQ_F4115.18.4／18.6、
 /// BR-FI-117／122、ADR-088）。不涉及 manifest 保存、SQL、鎖或畫面。
 /// </summary>
 public sealed class FxValuationBatchRulesTests

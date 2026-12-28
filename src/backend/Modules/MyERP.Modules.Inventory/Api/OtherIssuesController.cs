@@ -26,7 +26,7 @@ public sealed record OtherIssueResponse(long Id, string DocumentNo, DateOnly Bus
     IReadOnlyList<OtherIssueLineResponse> Lines, OtherIssueApprovalResponse? Approval);
 
 /// <summary>
-/// 其他出庫（REQ_F4115.3.1–6、ADR-057）。核准／駁回由 SYS 審批 API 執行，本控制器不提供直接核准端點；
+/// 其他出庫（REQ_F4114.3.1–6、ADR-057）。核准／駁回由 SYS 審批 API 執行，本控制器不提供直接核准端點；
 /// 最終核准在 SYS 交易內過帳 <c>OTHER_ISSUE</c> 異動帳。
 /// </summary>
 [ApiController]

@@ -19,7 +19,7 @@ using MyERP.Shared.Security;
 namespace MyERP.IntegrationTests;
 
 /// <summary>
-/// FI-OP-MAP-HTTP-001～007（WU-FI-008b3b，REQ_F4116.4.2，BR-FI-060）：其他付款費用類別對照維護 HTTP。真實 SQL＋真實 API：
+/// FI-OP-MAP-HTTP-001～007（WU-FI-008b3b，REQ_F4115.4.2，BR-FI-060）：其他付款費用類別對照維護 HTTP。真實 SQL＋真實 API：
 /// 路由與 Swagger、GL.OTHER_PAYMENT_MAP.VIEW／EDIT 分權、每個 MD 支出類別一列（含未設定、停用類別，排除收入類別）、
 /// 單列建立／修改以列版本樂觀鎖、零變更不遞增、稽核、400 逐欄、404 類別、422 收入類別與非費用科目（AP 控制、暫收、預付、
 /// 銀行、停用、非末級、不存在）、跨公司隔離、映射中的科目 MD 不可刪除。

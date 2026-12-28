@@ -22,7 +22,7 @@ using MyERP.Shared.Security;
 namespace MyERP.IntegrationTests;
 
 /// <summary>
-/// WU-PUR-007e5a（REQ_F4114.7.1～2，PUR-RET-OPT-001～008）：介面 4.17／4.18 退貨表單選項以真實 SQL＋受權 HTTP 驗收——
+/// WU-PUR-007e5a（REQ_F4113.7.1～2，PUR-RET-OPT-001～008）：介面 3.17／3.18 退貨表單選項以真實 SQL＋受權 HTTP 驗收——
 /// 只需 PUR.RETURN.CREATE 或 EDIT（不需 ORDER.VIEW、RECEIPT.VIEW、MD.VIEW）；採購單選項只列目前公司未刪且至少有一個
 /// 已過帳收貨行尚可退者，回供應商代碼／名稱與可退行數；行選項回該採購單全部已過帳收貨行（含可退 0），附收貨單號、
 /// 物料代碼／名稱／追蹤方式、倉庫代碼／名稱、已收／已退／待退／已開票量、可退量與未開票可退量、收貨單位成本與批序號；

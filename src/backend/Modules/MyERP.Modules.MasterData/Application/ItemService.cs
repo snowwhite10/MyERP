@@ -126,7 +126,7 @@ public sealed class ItemService(MyErpDbContext db, IEnumerable<IItemUsage>? usag
         [CompanyLock.Item, ItemAttributeService.LockName, ItemImageService.LockName, ItemUomConversionService.LockName];
 
     /// <summary>
-    /// 按版本軟刪除物料（REQ_F4118.3.4）；代碼保留不可重用。任一使用方回報已有庫存、交易或單據時回 409 <c>MD.ITEM.IN_USE</c>。
+    /// 按版本軟刪除物料（REQ_F4117.3.4）；代碼保留不可重用。任一使用方回報已有庫存、交易或單據時回 409 <c>MD.ITEM.IN_USE</c>。
     /// 專屬換算一併軟刪除，圖片與屬性值一併刪除（ADR-050）。
     /// </summary>
     public async Task DeleteAsync(long id, int version, CancellationToken token = default)

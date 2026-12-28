@@ -42,7 +42,7 @@ const savedJson = (status = 'Draft') => JSON.stringify({ id: 77, documentNo: 'PR
   purchaseOrderNo: 'PO-0040', supplierId: 5, currency: 'USD', businessDate: '2028-02-29', lines: [{ id: 1 }, { id: 2 }] });
 const unprocessable = { status: 422, statusText: 'Unprocessable' };
 
-describe('PUR-RET-UI 介面 4.17 rules (WU-PUR-007e5b)', () => {
+describe('PUR-RET-UI 介面 3.17 rules (WU-PUR-007e5b)', () => {
   it('PUR-RET-UI-017 reports every invalid header, row and lot / serial pick without sending; blank rows and blank lots are skipped', () => {
     expect(purchaseReturnFieldErrors(draft([], { purchaseOrderId: null, businessDate: '2027-02-29' }))).toEqual(['purchaseOrderId', 'businessDate']);
     expect(purchaseReturnFieldErrors(draft([row({ quantity: '' })]))).toEqual(['lines']);
@@ -85,7 +85,7 @@ describe('PUR-RET-UI 介面 4.17 rules (WU-PUR-007e5b)', () => {
   });
 });
 
-describe('PUR-RET-UI 介面 4.17 create form (WU-PUR-007e5b)', () => {
+describe('PUR-RET-UI 介面 3.17 create form (WU-PUR-007e5b)', () => {
   let granted: string[];
   let select: ReturnType<typeof vi.fn>;
   let success: ReturnType<typeof vi.fn>;
@@ -317,7 +317,7 @@ describe('PUR-RET-UI 介面 4.17 create form (WU-PUR-007e5b)', () => {
   });
 });
 
-describe('PUR-RET-UI 介面 4.18 revision form (WU-PUR-007e5b)', () => {
+describe('PUR-RET-UI 介面 3.18 revision form (WU-PUR-007e5b)', () => {
   let granted: string[];
   let success: ReturnType<typeof vi.fn>;
   let confirm: ReturnType<typeof vi.fn>;

@@ -22,7 +22,7 @@ using SystemUser = MyERP.Modules.System.Domain.SystemUser;
 namespace MyERP.IntegrationTests.Database;
 
 /// <summary>
-/// WU-PUR-007a9（REQ_F4114.2.4～5、ADR-218／219，PUR-RECV-SUB-001～008）：收貨 SUBMIT 以真實 SQL 與真實 SYS 審批引擎
+/// WU-PUR-007a9（REQ_F4113.2.4～5、ADR-218／219，PUR-RECV-SUB-001～008）：收貨 SUBMIT 以真實 SQL 與真實 SYS 審批引擎
 /// 驗收——保存行聚合預留訂單行待審量、整單零變更失敗、雙連線同訂單行最多一單成功、SYS 失敗回滾、駁回精確釋回。
 /// </summary>
 public sealed class PurchaseReceiptSubmissionTests(TestDatabase database)

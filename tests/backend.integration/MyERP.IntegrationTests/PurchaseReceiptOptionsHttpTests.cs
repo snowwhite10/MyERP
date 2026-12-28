@@ -22,7 +22,7 @@ using MyERP.Shared.Security;
 namespace MyERP.IntegrationTests;
 
 /// <summary>
-/// WU-PUR-007e3a（REQ_F4114.2.2～3，PUR-RECV-OPT-001～008）：介面 4.5／4.6 收貨表單選項以真實 SQL＋受權 HTTP 驗收——
+/// WU-PUR-007e3a（REQ_F4113.2.2～3，PUR-RECV-OPT-001～008）：介面 3.5／3.6 收貨表單選項以真實 SQL＋受權 HTTP 驗收——
 /// 只需 PUR.RECEIPT.CREATE 或 EDIT（不需 ORDER.VIEW、MD.VIEW）；採購單選項只列目前公司未刪、已核准且尚有可收行者，
 /// 回供應商代碼／名稱與可收行數；行選項回物料代碼／名稱／追蹤方式、核准／已收／待審／可收量及與保存一致的本位幣單位成本；
 /// 非核准、他公司或已刪採購單 422 INVALID_SOURCE；倉庫選項只列啟用倉庫。

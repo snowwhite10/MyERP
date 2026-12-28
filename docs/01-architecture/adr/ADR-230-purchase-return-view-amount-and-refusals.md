@@ -6,7 +6,7 @@ Status: Accepted
 
 ## Context
 
-WU-PUR-007e4 builds 介面 4.16 (list / detail / CSV / print plus SUBMIT / DELETE). The LIST summary carries the base-currency
+WU-PUR-007e4 builds 介面 3.16 (list / detail / CSV / print plus SUBMIT / DELETE). The LIST summary carries the base-currency
 `returnAmount` and `amountEstimated` (007c5), but the saved detail (`GET /{id}`, 007c3) does not. Computing the amount in the
 browser would need decimal multiplication and rounding that exactly match the server (round(quantity × cost, 4) per line), and
 JavaScript numbers cannot hold `decimal(19,6)` values exactly. SUBMIT refusals carry `lineNo` / `lineNos` (return line numbers)

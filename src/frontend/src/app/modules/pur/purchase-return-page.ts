@@ -33,7 +33,7 @@ const TAG_STATUS: Record<PurchaseReturnStatus, DocumentStatus> = {
 const EMPTY_FILTER: PurchaseReturnFilter = { keyword: '', from: '', to: '', status: '', purchaseOrderId: null };
 
 /**
- * 介面 4.16 Purchase Return View Interface (WU-PUR-007e4a): read-only list with server paging and the base-currency return amount
+ * 介面 3.16 Purchase Return View Interface (WU-PUR-007e4a): read-only list with server paging and the base-currency return amount
  * (marked as an estimate until Posted), saved detail with the source receipt line, warehouse, quantity, the receipt cost and the
  * original inventory cost once Posted, lot / serial numbers, server CSV of the applied filters and sort, and print that re-reads
  * the saved detail first. Each status explains whether stock has changed. SUBMIT and DELETE for Draft returns are each shown only

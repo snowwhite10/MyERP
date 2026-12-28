@@ -24,7 +24,7 @@ public sealed class PurchaseInvoicePostingException(string errorCode, string mes
     : InternalErrorException(errorCode, message);
 
 /// <summary>
-/// WU-PUR-008b4 (REQ_F4114.8.2～5, BR-PUR-037/040/043, ADR-208): posts one Matched invoice to FI AP/GL. In one
+/// WU-PUR-008b4 (REQ_F4113.8.2～5, BR-PUR-037/040/043, ADR-208): posts one Matched invoice to FI AP/GL. In one
 /// Serializable transaction: supplier invoice lock (shared with Draft/MATCH/RESOLVE) → saved invoice → order header →
 /// receipt lines by ID → PUR preflight and 008a10 fingerprint → order rate snapshot (PUR 422 before FI) → FI
 /// <see cref="IPurchaseInvoicePostingService"/> (FI source key lock) → receipt comparison → reservation moved to

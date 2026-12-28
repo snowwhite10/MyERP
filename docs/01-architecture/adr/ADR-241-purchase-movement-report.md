@@ -6,7 +6,7 @@ Status: Accepted
 
 ## Context
 
-REQ_F4117.1.2–4 needs a detail set that reconciles with product and supplier summaries. PUR saves commercial amounts on order lines, while receipt and return lines save movement quantities. Combining those amounts as if every movement had a sale value would double count.
+REQ_F4116.1.2–4 needs a detail set that reconciles with product and supplier summaries. PUR saves commercial amounts on order lines, while receipt and return lines save movement quantities. Combining those amounts as if every movement had a sale value would double count.
 
 ## Decision
 

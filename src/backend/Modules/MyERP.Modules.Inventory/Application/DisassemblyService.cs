@@ -49,7 +49,7 @@ public sealed class DisassemblyApprovalResultHandler(MyErpDbContext db, IInvento
         else document.Status = InventoryDocumentStatus.Rejected;
     }
 }
-/// <summary>REQ_F4115.5.1–6：拆卸草稿、審批提交與原子成本轉移。</summary>
+/// <summary>REQ_F4114.5.1–6：拆卸草稿、審批提交與原子成本轉移。</summary>
 public sealed class DisassemblyService(MyErpDbContext db, INumberGenerator numbers,
     IInventoryReferenceGuard guard, IApprovalWorkflowService workflow, IInventoryPostingService posting,
     AssemblyCostSnapshot snapshot, IClock clock)

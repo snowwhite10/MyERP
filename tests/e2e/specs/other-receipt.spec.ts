@@ -23,20 +23,20 @@ test('INV-REC-017 identifies missing receipt fields and keeps invalid drafts uns
   await expect(page.getByTestId('inv-receipt-date')).toBeFocused();
   expect(writes).toBe(0);
   await mkdir(qaScreenshots, { recursive: true });
-  await page.screenshot({ path: resolve(qaScreenshots, '5.2-validation-light-zh-Hant.png'), fullPage: true });
+  await page.screenshot({ path: resolve(qaScreenshots, '4.2-validation-light-zh-Hant.png'), fullPage: true });
   await chooseTheme(page, 'dark');
-  await page.screenshot({ path: resolve(qaScreenshots, '5.2-validation-dark-zh-Hant.png'), fullPage: true });
+  await page.screenshot({ path: resolve(qaScreenshots, '4.2-validation-dark-zh-Hant.png'), fullPage: true });
   await page.getByTestId('inv-receipt-remark').fill('Unsaved receipt');
   await chooseLanguage(page, 'en');
   await page.getByRole('link', { name: 'Back to receipts' }).click();
   await expect(page.getByText('Leave without saving?')).toBeVisible();
-  await page.screenshot({ path: resolve(qaScreenshots, '5.2-unsaved-dark-en.png'), fullPage: true, animations: 'disabled' });
+  await page.screenshot({ path: resolve(qaScreenshots, '4.2-unsaved-dark-en.png'), fullPage: true, animations: 'disabled' });
   await page.getByRole('button', { name: 'Keep editing' }).click();
   await expect(page.getByTestId('inv-receipt-date-error')).toBeVisible();
   await chooseTheme(page, 'light');
   await page.getByRole('link', { name: 'Back to receipts' }).click();
   await expect(page.getByText('Leave without saving?')).toBeVisible();
-  await page.screenshot({ path: resolve(qaScreenshots, '5.2-unsaved-light-en.png'), fullPage: true, animations: 'disabled' });
+  await page.screenshot({ path: resolve(qaScreenshots, '4.2-unsaved-light-en.png'), fullPage: true, animations: 'disabled' });
   await page.getByRole('button', { name: 'Keep editing' }).click();
 });
 test('INV-REC-017 rejects an invalid edit before PUT and preserves the saved line', async ({ page }) => {
@@ -56,9 +56,9 @@ test('INV-REC-017 rejects an invalid edit before PUT and preserves the saved lin
   await chooseLanguage(page, 'en');
   await expect(page.getByTestId('inv-receipt-line-0')).toContainText('ITEM · Bolt');
   await expect(page.getByTestId('inv-receipt-line-0')).toContainText('WH · Main');
-  await page.screenshot({ path: resolve(qaScreenshots, '5.4-normal-light-en.png'), fullPage: true, animations: 'disabled' });
+  await page.screenshot({ path: resolve(qaScreenshots, '4.4-normal-light-en.png'), fullPage: true, animations: 'disabled' });
   await chooseTheme(page, 'dark');
-  await page.screenshot({ path: resolve(qaScreenshots, '5.4-normal-dark-en.png'), fullPage: true, animations: 'disabled' });
+  await page.screenshot({ path: resolve(qaScreenshots, '4.4-normal-dark-en.png'), fullPage: true, animations: 'disabled' });
   await chooseTheme(page, 'light');
   await chooseLanguage(page, 'zh-Hant');
   await quantity.fill('0');
@@ -66,19 +66,19 @@ test('INV-REC-017 rejects an invalid edit before PUT and preserves the saved lin
   await expect(page.getByTestId('inv-receipt-quantity-error')).toContainText('數量須為正數');
   await expect(quantity).toBeFocused();
   expect(writes).toBe(0);
-  await page.screenshot({ path: resolve(qaScreenshots, '5.4-validation-light-zh-Hant.png'), fullPage: true });
+  await page.screenshot({ path: resolve(qaScreenshots, '4.4-validation-light-zh-Hant.png'), fullPage: true });
   await chooseTheme(page, 'dark');
-  await page.screenshot({ path: resolve(qaScreenshots, '5.4-validation-dark-zh-Hant.png'), fullPage: true });
+  await page.screenshot({ path: resolve(qaScreenshots, '4.4-validation-dark-zh-Hant.png'), fullPage: true });
   await chooseLanguage(page, 'en');
   await page.getByRole('link', { name: 'Back to receipts' }).click();
   await expect(page.getByText('Leave without saving?')).toBeVisible();
-  await page.screenshot({ path: resolve(qaScreenshots, '5.4-unsaved-dark-en.png'), fullPage: true, animations: 'disabled' });
+  await page.screenshot({ path: resolve(qaScreenshots, '4.4-unsaved-dark-en.png'), fullPage: true, animations: 'disabled' });
   await page.getByRole('button', { name: 'Keep editing' }).click();
   await expect(page.getByTestId('inv-receipt-line-0').locator('input[aria-label="Quantity"]')).toHaveValue('0');
   await chooseTheme(page, 'light');
   await page.getByRole('link', { name: 'Back to receipts' }).click();
   await expect(page.getByText('Leave without saving?')).toBeVisible();
-  await page.screenshot({ path: resolve(qaScreenshots, '5.4-unsaved-light-en.png'), fullPage: true, animations: 'disabled' });
+  await page.screenshot({ path: resolve(qaScreenshots, '4.4-unsaved-light-en.png'), fullPage: true, animations: 'disabled' });
   await page.getByRole('button', { name: 'Keep editing' }).click();
 });
 async function captureSelection(page: import('@playwright/test').Page, name: string): Promise<void> {
@@ -140,14 +140,14 @@ test('INV-REC-006 creates a draft from MD selections and submits the saved row',
   await page.goto('/inv/other-receipts');
   await expect(page.getByTestId('inv-receipt-row-7')).toBeVisible();
   await mkdir(qaScreenshots, { recursive: true });
-  await page.screenshot({ path: resolve(qaScreenshots, '5.3-normal-light-zh-Hant.png'), fullPage: true });
+  await page.screenshot({ path: resolve(qaScreenshots, '4.3-normal-light-zh-Hant.png'), fullPage: true });
   await chooseLanguage(page, 'zh-Hans');
-  await page.screenshot({ path: resolve(qaScreenshots, '5.3-normal-light-zh-Hans.png'), fullPage: true });
+  await page.screenshot({ path: resolve(qaScreenshots, '4.3-normal-light-zh-Hans.png'), fullPage: true });
   await chooseLanguage(page, 'en');
-  await page.screenshot({ path: resolve(qaScreenshots, '5.3-normal-light-en.png'), fullPage: true });
+  await page.screenshot({ path: resolve(qaScreenshots, '4.3-normal-light-en.png'), fullPage: true });
   await chooseLanguage(page, 'zh-Hant');
   await chooseTheme(page, 'dark');
-  await page.screenshot({ path: resolve(qaScreenshots, '5.3-normal-dark-zh-Hant.png'), fullPage: true });
+  await page.screenshot({ path: resolve(qaScreenshots, '4.3-normal-dark-zh-Hant.png'), fullPage: true });
   await page.getByTestId('inv-receipt-new').click();
   await page.getByTestId('inv-receipt-date').fill('2026-10-13');
   const line = page.getByTestId('inv-receipt-line-0');
@@ -157,14 +157,14 @@ test('INV-REC-006 creates a draft from MD selections and submits the saved row',
   await line.getByRole('textbox', { name: '數量' }).fill('1.000001');
   await line.getByRole('textbox', { name: '單價' }).fill('2.500001');
   await mkdir(qaScreenshots, { recursive: true });
-  await page.screenshot({ path: resolve(qaScreenshots, '5.2-normal-light-zh-Hant.png'), fullPage: true });
+  await page.screenshot({ path: resolve(qaScreenshots, '4.2-normal-light-zh-Hant.png'), fullPage: true });
   await chooseLanguage(page, 'zh-Hans');
-  await page.screenshot({ path: resolve(qaScreenshots, '5.2-normal-light-zh-Hans.png'), fullPage: true });
+  await page.screenshot({ path: resolve(qaScreenshots, '4.2-normal-light-zh-Hans.png'), fullPage: true });
   await chooseLanguage(page, 'en');
-  await page.screenshot({ path: resolve(qaScreenshots, '5.2-normal-light-en.png'), fullPage: true });
+  await page.screenshot({ path: resolve(qaScreenshots, '4.2-normal-light-en.png'), fullPage: true });
   await chooseLanguage(page, 'zh-Hant');
   await chooseTheme(page, 'dark');
-  await page.screenshot({ path: resolve(qaScreenshots, '5.2-normal-dark-zh-Hant.png'), fullPage: true });
+  await page.screenshot({ path: resolve(qaScreenshots, '4.2-normal-dark-zh-Hant.png'), fullPage: true });
   await chooseLanguage(page, 'en');
   for (const status of [422, 500] as const) {
     createError = status;
@@ -175,7 +175,7 @@ test('INV-REC-006 creates a draft from MD selections and submits the saved row',
       if (status === 500) await expect(page.getByTestId('inv-receipt-error')).toContainText('REC-CREATE-QA-500');
       await expect(line.getByRole('textbox', { name: 'Quantity' })).toHaveValue('1.000001');
       expect(saved).toBeNull();
-      await page.screenshot({ path: resolve(qaScreenshots, `5.2-error${status}-${theme}-en.png`), fullPage: true, animations: 'disabled' });
+      await page.screenshot({ path: resolve(qaScreenshots, `4.2-error${status}-${theme}-en.png`), fullPage: true, animations: 'disabled' });
     }
   }
   createError = null;
@@ -186,7 +186,7 @@ test('INV-REC-006 creates a draft from MD selections and submits the saved row',
     await expect(page.getByTestId('inv-receipt-error')).toContainText('Please check your network and try again.');
     await expect(line.getByRole('textbox', { name: 'Quantity' })).toHaveValue('1.000001');
     expect(saved).toBeNull();
-    await page.screenshot({ path: resolve(qaScreenshots, `5.2-timeout-${theme}-en.png`), fullPage: true, animations: 'disabled' });
+    await page.screenshot({ path: resolve(qaScreenshots, `4.2-timeout-${theme}-en.png`), fullPage: true, animations: 'disabled' });
   }
   createTimeout = false;
   await chooseLanguage(page, 'zh-Hant');
@@ -205,7 +205,7 @@ test('INV-REC-006 creates a draft from MD selections and submits the saved row',
     await expect(page.getByTestId('inv-receipt-row-7')).toContainText('Draft');
     for (const theme of ['light', 'dark'] as const) {
       await chooseTheme(page, theme);
-      await page.screenshot({ path: resolve(qaScreenshots, `5.3-submit${status}-${theme}-en.png`), fullPage: true, animations: 'disabled' });
+      await page.screenshot({ path: resolve(qaScreenshots, `4.3-submit${status}-${theme}-en.png`), fullPage: true, animations: 'disabled' });
     }
   }
   for (const status of [409, 422] as const) {
@@ -218,7 +218,7 @@ test('INV-REC-006 creates a draft from MD selections and submits the saved row',
     await expect(page.getByTestId('inv-receipt-row-7')).toContainText('Draft');
     for (const theme of ['light', 'dark'] as const) {
       await chooseTheme(page, theme);
-      await page.screenshot({ path: resolve(qaScreenshots, `5.3-delete${status}-${theme}-en.png`), fullPage: true, animations: 'disabled' });
+      await page.screenshot({ path: resolve(qaScreenshots, `4.3-delete${status}-${theme}-en.png`), fullPage: true, animations: 'disabled' });
     }
   }
   actionTimeout = 'submit';
@@ -227,7 +227,7 @@ test('INV-REC-006 creates a draft from MD selections and submits the saved row',
   await expect(page.getByTestId('inv-receipt-row-7')).toContainText('Draft');
   for (const theme of ['light', 'dark'] as const) {
     await chooseTheme(page, theme);
-    await page.screenshot({ path: resolve(qaScreenshots, `5.3-submit-timeout-${theme}-en.png`), fullPage: true, animations: 'disabled' });
+    await page.screenshot({ path: resolve(qaScreenshots, `4.3-submit-timeout-${theme}-en.png`), fullPage: true, animations: 'disabled' });
   }
   actionTimeout = 'delete';
   await page.getByTestId('inv-receipt-row-7').getByRole('button', { name: 'Delete' }).click();
@@ -237,7 +237,7 @@ test('INV-REC-006 creates a draft from MD selections and submits the saved row',
   await expect(page.getByTestId('inv-receipt-row-7')).toContainText('Draft');
   for (const theme of ['dark', 'light'] as const) {
     await chooseTheme(page, theme);
-    await page.screenshot({ path: resolve(qaScreenshots, `5.3-delete-timeout-${theme}-en.png`), fullPage: true, animations: 'disabled' });
+    await page.screenshot({ path: resolve(qaScreenshots, `4.3-delete-timeout-${theme}-en.png`), fullPage: true, animations: 'disabled' });
   }
   actionTimeout = null;
   deleteError = null;
@@ -250,7 +250,7 @@ test('INV-REC-006 creates a draft from MD selections and submits the saved row',
   await expect(page.getByText('No receipts yet.', { exact: true })).toBeVisible();
   for (const theme of ['light', 'dark'] as const) {
     await chooseTheme(page, theme);
-    await page.screenshot({ path: resolve(qaScreenshots, `5.3-delete-success-${theme}-en.png`), fullPage: true, animations: 'disabled' });
+    await page.screenshot({ path: resolve(qaScreenshots, `4.3-delete-success-${theme}-en.png`), fullPage: true, animations: 'disabled' });
   }
   deleted = false;
   rowStatus = 'Draft';
@@ -262,7 +262,7 @@ test('INV-REC-006 creates a draft from MD selections and submits the saved row',
   await expect(page.getByTestId('inv-receipt-row-7')).toContainText('Pending approval');
   for (const theme of ['light', 'dark'] as const) {
     await chooseTheme(page, theme);
-    await page.screenshot({ path: resolve(qaScreenshots, `5.3-submit-success-${theme}-en.png`), fullPage: true, animations: 'disabled' });
+    await page.screenshot({ path: resolve(qaScreenshots, `4.3-submit-success-${theme}-en.png`), fullPage: true, animations: 'disabled' });
   }
 });
 
@@ -273,21 +273,21 @@ test.describe('INV-REC-006 read only access', () => {
     await page.route('**/api/v1/inv/other-receipts**', route => route.fulfill({ json: { items: [row], totalCount: 1 } }));
     await page.goto('/inv/other-receipts');
     await expect(page.getByTestId('inv-receipt-row-7')).toBeVisible();
-    await page.screenshot({ path: resolve(qaScreenshots, '5.3-view-only-light-zh-Hant.png'), fullPage: true });
+    await page.screenshot({ path: resolve(qaScreenshots, '4.3-view-only-light-zh-Hant.png'), fullPage: true });
     await expect(page.getByTestId('inv-receipt-new')).toHaveCount(0);
     await expect(page.getByTestId('inv-receipt-row-7').getByRole('button', { name: '送審' })).toHaveCount(0);
     await page.goto('/inv/other-receipts/new');
     await expect(page.getByTestId('error-page-403')).toBeVisible();
     await chooseLanguage(page, 'en');
-    await page.screenshot({ path: resolve(qaScreenshots, '5.2-forbidden-light-en.png'), fullPage: true, animations: 'disabled' });
+    await page.screenshot({ path: resolve(qaScreenshots, '4.2-forbidden-light-en.png'), fullPage: true, animations: 'disabled' });
     await chooseTheme(page, 'dark');
-    await page.screenshot({ path: resolve(qaScreenshots, '5.2-forbidden-dark-en.png'), fullPage: true, animations: 'disabled' });
+    await page.screenshot({ path: resolve(qaScreenshots, '4.2-forbidden-dark-en.png'), fullPage: true, animations: 'disabled' });
     await page.goto('/inv/other-receipts/7/edit');
     await expect(page.getByTestId('error-page-403')).toBeVisible();
     await expect(page.getByTestId('inv-receipt-save')).toHaveCount(0);
-    await page.screenshot({ path: resolve(qaScreenshots, '5.4-forbidden-dark-en.png'), fullPage: true, animations: 'disabled' });
+    await page.screenshot({ path: resolve(qaScreenshots, '4.4-forbidden-dark-en.png'), fullPage: true, animations: 'disabled' });
     await chooseTheme(page, 'light');
-    await page.screenshot({ path: resolve(qaScreenshots, '5.4-forbidden-light-en.png'), fullPage: true, animations: 'disabled' });
+    await page.screenshot({ path: resolve(qaScreenshots, '4.4-forbidden-light-en.png'), fullPage: true, animations: 'disabled' });
   });
 });
 
@@ -333,7 +333,7 @@ test('INV-REC-006 edits a rejected receipt and exports the filtered register', a
   await page.getByTestId('inv-receipt-row-7').getByRole('link', { name: '編輯入庫單' }).click();
   const quantity = page.getByTestId('inv-receipt-line-0').getByRole('textbox', { name: '數量' });
   await expect(quantity).toHaveValue('1');
-  await page.screenshot({ path: resolve(qaScreenshots, '5.4-saved-inactive-light-zh-Hant.png'), fullPage: true });
+  await page.screenshot({ path: resolve(qaScreenshots, '4.4-saved-inactive-light-zh-Hant.png'), fullPage: true });
   await quantity.fill('3');
   await expect(quantity).toHaveValue('3');
   await page.getByTestId('inv-receipt-save').click();
@@ -349,7 +349,7 @@ test('INV-REC-006 edits a rejected receipt and exports the filtered register', a
       await expect(page.getByTestId('inv-receipt-error')).toBeVisible();
       if (status === 500) await expect(page.getByTestId('inv-receipt-error')).toContainText('REC-FORM-QA-500');
       await expect(page.getByTestId('inv-receipt-line-0').getByRole('textbox', { name: 'Quantity' })).toHaveValue('3');
-      await page.screenshot({ path: resolve(qaScreenshots, `5.4-error${status}-${theme}-en.png`), fullPage: true, animations: 'disabled' });
+      await page.screenshot({ path: resolve(qaScreenshots, `4.4-error${status}-${theme}-en.png`), fullPage: true, animations: 'disabled' });
     }
   }
   saveError = null;
@@ -359,7 +359,7 @@ test('INV-REC-006 edits a rejected receipt and exports the filtered register', a
     await page.getByTestId('inv-receipt-save').click();
     await expect(page.getByTestId('inv-receipt-error')).toContainText('Please check your network and try again.');
     await expect(page.getByTestId('inv-receipt-line-0').getByRole('textbox', { name: 'Quantity' })).toHaveValue('3');
-    await page.screenshot({ path: resolve(qaScreenshots, `5.4-timeout-${theme}-en.png`), fullPage: true, animations: 'disabled' });
+    await page.screenshot({ path: resolve(qaScreenshots, `4.4-timeout-${theme}-en.png`), fullPage: true, animations: 'disabled' });
   }
 });
 
@@ -373,7 +373,7 @@ test('INV-REC-006 keeps labels readable in three languages and dark mode', async
   await page.goto('/inv/other-receipts');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('其他入庫');
   await expect(page.getByTestId('inv-receipt-table')).toContainText('尚無入庫單');
-  await page.screenshot({ path: resolve(qaScreenshots, '5.3-empty-light-zh-Hant.png'), fullPage: true });
+  await page.screenshot({ path: resolve(qaScreenshots, '4.3-empty-light-zh-Hant.png'), fullPage: true });
   await chooseLanguage(page, 'en');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Other receipts');
   await chooseLanguage(page, 'zh-Hans');
@@ -382,29 +382,29 @@ test('INV-REC-006 keeps labels readable in three languages and dark mode', async
   await expect(page.locator('link#erp-theme-dark')).toHaveAttribute('href', 'theme-dark.css');
   await expect(page.getByTestId('inv-receipt-table')).toBeVisible();
   await chooseLanguage(page, 'zh-Hant');
-  await page.screenshot({ path: resolve(qaScreenshots, '5.3-empty-dark-zh-Hant.png'), fullPage: true });
+  await page.screenshot({ path: resolve(qaScreenshots, '4.3-empty-dark-zh-Hant.png'), fullPage: true });
   fail = true;
   await page.getByRole('button', { name: '搜尋' }).click();
   await expect(page.getByTestId('inv-receipt-table')).toContainText('讀取入庫單失敗');
   await expect(page.locator('nz-alert')).toContainText('REC-QA-500');
-  await page.screenshot({ path: resolve(qaScreenshots, '5.3-error500-dark-zh-Hant.png'), fullPage: true });
+  await page.screenshot({ path: resolve(qaScreenshots, '4.3-error500-dark-zh-Hant.png'), fullPage: true });
   await chooseTheme(page, 'light');
-  await page.screenshot({ path: resolve(qaScreenshots, '5.3-error500-light-zh-Hant.png'), fullPage: true });
+  await page.screenshot({ path: resolve(qaScreenshots, '4.3-error500-light-zh-Hant.png'), fullPage: true });
   fail = false;
   await page.getByTestId('inv-receipt-search').fill('missing');
   await page.getByRole('button', { name: '搜尋' }).click();
   await expect(page.getByTestId('inv-receipt-table')).toContainText('沒有符合篩選條件的入庫單');
-  await page.screenshot({ path: resolve(qaScreenshots, '5.3-no-results-light-zh-Hant.png'), fullPage: true });
+  await page.screenshot({ path: resolve(qaScreenshots, '4.3-no-results-light-zh-Hant.png'), fullPage: true });
   await chooseTheme(page, 'dark');
-  await page.screenshot({ path: resolve(qaScreenshots, '5.3-no-results-dark-zh-Hant.png'), fullPage: true });
+  await page.screenshot({ path: resolve(qaScreenshots, '4.3-no-results-dark-zh-Hant.png'), fullPage: true });
   await page.getByLabel('起日').fill('2026-10-14');
   await page.getByLabel('迄日').fill('2026-10-13');
   await page.getByRole('button', { name: '搜尋' }).click();
   await expect(page.locator('#inv-receipt-date-error')).toContainText('迄日不可早於起日');
   await expect(page.getByLabel('迄日')).toBeFocused();
-  await page.screenshot({ path: resolve(qaScreenshots, '5.3-validation-dark-zh-Hant.png'), fullPage: true });
+  await page.screenshot({ path: resolve(qaScreenshots, '4.3-validation-dark-zh-Hant.png'), fullPage: true });
   await chooseTheme(page, 'light');
-  await page.screenshot({ path: resolve(qaScreenshots, '5.3-validation-light-zh-Hant.png'), fullPage: true });
+  await page.screenshot({ path: resolve(qaScreenshots, '4.3-validation-light-zh-Hant.png'), fullPage: true });
 });
 
 test('INV-SEL-004 cancel and Esc keep the receipt draft unchanged', async ({ page }) => {

@@ -1,7 +1,5 @@
 The diagram shows the principal user classes and the Phase 1 modules: User, Sales, Purchase, Inventory, Accounting, Report and Settings. An approval use case extends the business use case whose documents it decides. Every user class is also a signed-in user. Permissions and company data scope still govern each operation.
 
-The Production, Controlling, Quality, Maintenance, CRM, Human Resources, Project and Supply Chain modules belong to Phase 2; their use cases are shown only in the module diagrams of section 4.1.1.
-
 ```usecase
 system MyERP - Phase 1
 actor left operations Operational user

@@ -14,11 +14,11 @@ Split 007e (parent not counted) into:
 
 | Slice | Scope |
 |---|---|
-| 007e1 | 介面 4.4 list (VIEW, filters in URL, server paging), saved read-only detail (lines, warehouse, saved base unit cost, lot／serial), CSV (EXPORT), print re-read; menu entry; front-end client; unit tests and mock Playwright screenshots. |
-| 007e2 | 介面 4.4 detail SUBMIT／DELETE buttons with confirm, disabled reasons, 409／422 re-read, quantity-exceeded and tracking-required reasons. |
-| 007e3 | 介面 4.5／4.6 receipt create／edit form; first verify or add a CREATE／EDIT-scoped approved purchase order line option endpoint (no MD.VIEW／ORDER.VIEW requirement), then the form with lot／serial capture. May split again (e3a options API, e3b form). |
-| 007e4 | 介面 4.16 return list／detail／CSV／print plus SUBMIT／DELETE, showing `returnAmount` with the estimated-cost marker. |
-| 007e5 | 介面 4.17／4.18 return create／edit form using the existing return source options. |
+| 007e1 | 介面 3.4 list (VIEW, filters in URL, server paging), saved read-only detail (lines, warehouse, saved base unit cost, lot／serial), CSV (EXPORT), print re-read; menu entry; front-end client; unit tests and mock Playwright screenshots. |
+| 007e2 | 介面 3.4 detail SUBMIT／DELETE buttons with confirm, disabled reasons, 409／422 re-read, quantity-exceeded and tracking-required reasons. |
+| 007e3 | 介面 3.5／3.6 receipt create／edit form; first verify or add a CREATE／EDIT-scoped approved purchase order line option endpoint (no MD.VIEW／ORDER.VIEW requirement), then the form with lot／serial capture. May split again (e3a options API, e3b form). |
+| 007e4 | 介面 3.16 return list／detail／CSV／print plus SUBMIT／DELETE, showing `returnAmount` with the estimated-cost marker. |
+| 007e5 | 介面 3.17／3.18 return create／edit form using the existing return source options. |
 | 007e6 | Per-state Playwright QA for 4.4–4.6 and 4.16–4.18 (three languages, light／dark), plus a real-API spec for receipt → approval → posted. |
 
 Each slice runs `myerp-test-scenarios`, `myerp-ux-review` (screenshots of its own screen) and `web-design-guidelines`.

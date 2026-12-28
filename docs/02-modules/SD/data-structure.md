@@ -6,7 +6,7 @@ WU-BI-002a4p2c read design (2026-12-03T07:22:45+08:00): no schema change. `sal_r
 
 | Requirement ID | Version | Table Name | Description | Author | Related REQ_F |
 |---|---|---|---|---|---|
-| REQ_DS43.147 | 1.0 | sal_report_movement_row | This table stores one company-bound, ordered sales report movement source row with grouping values, the complete saved row and an integrity digest. | Developer | REQ_F4117.2.2, REQ_F4117.2.3, REQ_F4117.2.4 |
+| REQ_DS43.147 | 1.0 | sal_report_movement_row | This table stores one company-bound, ordered sales report movement source row with grouping values, the complete saved row and an integrity digest. | Developer | REQ_F4116.2.2, REQ_F4116.2.3, REQ_F4116.2.4 |
 
 The row belongs to `sal_report_manifest` through a same-company composite FK. `(company_id, manifest_id, ordinal)` and `(company_id, manifest_id, source_type, source_line_id)` are unique. Currency, item and customer indexes prepare SQL grouping. Positive identities, nonnegative saved quantities and amounts, four allowed source kinds, valid JSON and initial audit state are checked in SQL. `row_sha256` is reserved for per-row integrity verification in WU-BI-002a4p2b. This schema does not change existing JSON manifest reads or token semantics.
 
@@ -33,7 +33,7 @@ erDiagram
 
 | Requirement ID | Version | Table Name | Description | Author | Related REQ_F |
 |---|---|---|---|---|---|
-| REQ_DS43.142 | 1.0 | sal_report_manifest | This table stores one immutable, company-scoped, complete sales tracking or movement report source set with actor scope, filters, expiration, counts and an integrity digest. | Developer | REQ_F4117.2.1, REQ_F4117.2.2, REQ_F4117.2.3, REQ_F4117.2.4, REQ_F4117.2.5 |
+| REQ_DS43.142 | 1.0 | sal_report_manifest | This table stores one immutable, company-scoped, complete sales tracking or movement report source set with actor scope, filters, expiration, counts and an integrity digest. | Developer | REQ_F4116.2.1, REQ_F4116.2.2, REQ_F4116.2.3, REQ_F4116.2.4, REQ_F4116.2.5 |
 
 `sal_report_manifest` stores an identity, company and audit fields, actor-scope digest, report kind, inclusive dates, optional customer/item IDs, open-only flag, page size, expiry, complete row JSON, SHA-256 digest and full-set line/open/cancelled counts. The `(company_id, expires_at)` index supports company-scoped cleanup. Date, IDs, page, counts, kind and JSON have CHECK constraints. The migration is reversible. WU-BI-002a5d1 prepares storage; WU-BI-002a5d2 connects tracking; WU-BI-002a5d3 saves all four movement kinds under `SalesDetail` and derives both summaries from those same saved rows.
 
@@ -80,7 +80,7 @@ Migration `20261027024542_Sales_OrderDraft` was applied to `myerp`. Real SQL tes
 
 | Requirement ID | Version | Table Name | Description | Author | Related REQ_F |
 |---|---|---|---|---|---|
-| REQ_DS43.88 | 1.1 | sal_order | This table stores sales order headers, saved commercial totals and the immutable first approval timestamp. | Developer | REQ_F4112.2.1, REQ_F4112.2.2, REQ_F4112.2.3, REQ_F4112.2.4, REQ_F4112.2.5, REQ_F4112.2.6, REQ_F4117.6.2 |
+| REQ_DS43.88 | 1.1 | sal_order | This table stores sales order headers, saved commercial totals and the immutable first approval timestamp. | Developer | REQ_F4112.2.1, REQ_F4112.2.2, REQ_F4112.2.3, REQ_F4112.2.4, REQ_F4112.2.5, REQ_F4112.2.6, REQ_F4116.6.2 |
 | REQ_DS43.89 | 1.0 | sal_order_line | This table stores order quantities, source quotation lines and rounded commercial amounts. | Developer | REQ_F4112.2.2, REQ_F4112.2.3 |
 
 WU-SD-003a data-scope migration adds `branch_id`, `department_id` and `owner_user_id` to `sal_order`, plus a company/branch/department/owner index. The owner of an existing order is backfilled from `created_by`; new manual orders save the SYS CREATE action's owner and organization IDs. These are scalar authorization attributes, not cross-module foreign keys.

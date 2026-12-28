@@ -28,7 +28,7 @@ public sealed record OpenReceivableSummary(long ReceivableId, string SourceType,
     string Currency, decimal OriginalAmount, decimal OpenAmount, string? SourceDocumentNo = null);
 
 /// <summary>
-/// REQ_F4116.5.9 (WU-FI-005c2a, ADR-132): the current company's posted receivables of one customer that still have an
+/// REQ_F4115.5.9 (WU-FI-005c2a, ADR-132): the current company's posted receivables of one customer that still have an
 /// open amount, for choosing settlement lines. Reads FI's own <c>ar_posted_receivable</c> only. Drafts reserve nothing
 /// (BR-FI-157), so the open amount is the committed balance; final posting re-checks it.
 /// </summary>

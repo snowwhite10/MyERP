@@ -12,7 +12,7 @@ using MyERP.Shared.Infrastructure.Security;
 namespace MyERP.ArchitectureTests;
 
 /// <summary>
-/// WU-BI-002c6c（REQ_F4117.4.1～3，BI-INV-EXP-001～008，BI-INV-FREEZE-008，ADR-269）：BI 庫存明細／結存／匯總凍結 CSV
+/// WU-BI-002c6c（REQ_F4116.4.1～3，BI-INV-EXP-001～008，BI-INV-FREEZE-008，ADR-269）：BI 庫存明細／結存／匯總凍結 CSV
 /// 匯出——沿用 ADR-267 的 FrozenReportExport：只用畫面回傳的 INV sourceSetToken 與相同篩選／每頁筆數逐頁讀完同一保存集合；
 /// 任何不一致或超限在寫出前 422。數量為基本單位；INV 全集合計只有筆數、沒有數量合計，故檔尾不寫合計列。
 /// </summary>

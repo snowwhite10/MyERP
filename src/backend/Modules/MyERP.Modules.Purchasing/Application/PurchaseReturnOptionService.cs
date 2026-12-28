@@ -8,7 +8,7 @@ using MyERP.Shared.Security;
 
 namespace MyERP.Modules.Purchasing.Application;
 
-/// <summary>介面 4.17／4.18 可退貨採購單選項；供應商代碼／名稱來自 MD 已保存引用（停用仍顯示）。</summary>
+/// <summary>介面 3.17／3.18 可退貨採購單選項；供應商代碼／名稱來自 MD 已保存引用（停用仍顯示）。</summary>
 public sealed record PurchaseReturnOrderOption(long Id, string DocumentNo, DateOnly? BusinessDate, long SupplierId,
     string? SupplierCode, string? SupplierName, string Currency, int ReturnableLineCount);
 

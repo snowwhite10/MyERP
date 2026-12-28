@@ -68,7 +68,7 @@ public static class OtherPaymentAccountMapRules
 }
 
 /// <summary>
-/// WU-FI-008b3b（REQ_F4116.4.2、BR-FI-060）：authorised maintenance of <c>gl_other_payment_account_map</c>. The list has one
+/// WU-FI-008b3b（REQ_F4115.4.2、BR-FI-060）：authorised maintenance of <c>gl_other_payment_account_map</c>. The list has one
 /// row per MD expense category of the current company (inactive included, income excluded, ordered by code); unconfigured
 /// categories are version 0. A save creates (version 0) or updates (saved version) one category's row; the row version is
 /// the GL <c>FI/OtherPayment</c> mapping version (ADR-211), so a save naming the same account returns changed=false and

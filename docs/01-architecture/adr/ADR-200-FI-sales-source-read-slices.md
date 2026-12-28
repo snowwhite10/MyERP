@@ -14,4 +14,4 @@ Split the parent into WU-FI-002c1 (read-only API and SQL/HTTP acceptance) and WU
 
 ## Consequences
 
-The screen can consume a stable, tested source read contract next round. The first slice alone does not claim UI acceptance or completion of REQ_F4116.8.3.
+The screen can consume a stable, tested source read contract next round. The first slice alone does not claim UI acceptance or completion of REQ_F4115.8.3.

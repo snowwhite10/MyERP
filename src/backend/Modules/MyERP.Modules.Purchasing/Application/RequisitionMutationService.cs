@@ -8,7 +8,7 @@ using MyERP.Shared.Time;
 
 namespace MyERP.Modules.Purchasing.Application;
 
-/// <summary>REQ_F4114.3.3／3.6：受公司及動作資料範圍約束的請購草稿修訂與軟刪。</summary>
+/// <summary>REQ_F4113.3.3／3.6：受公司及動作資料範圍約束的請購草稿修訂與軟刪。</summary>
 public sealed class RequisitionMutationService(MyErpDbContext db, RequisitionCompanyAccess access,
     ICurrentAuthorization authorization, IRequisitionItemGuard items, IClock clock)
 {

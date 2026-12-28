@@ -28,7 +28,7 @@ public sealed record DisassemblyResponse(long Id, string DocumentNo, DateOnly Bu
     IReadOnlyList<DisassemblyLineResponse> Lines, DisassemblyApprovalResponse? Approval,
     IReadOnlyList<ApprovalDocumentHistory> ApprovalHistory);
 
-/// <summary>REQ_F4115.5.1–6：拆卸草稿、審批及查詢。</summary>
+/// <summary>REQ_F4114.5.1–6：拆卸草稿、審批及查詢。</summary>
 [ApiController]
 [Route("api/v1/inv/disassemblies")]
 [Produces("application/json")]

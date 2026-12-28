@@ -6,7 +6,7 @@ Status: Accepted
 
 ## Context
 
-WU-PUR-008c3c2 adds the 介面 4.19 export button for `GET /api/v1/pur/invoices/export` (ADR-202). The SD order export (ADR-141) already verifies a server CSV in the browser: `X-Export-Row-Count` must be a non-negative integer and equal the RFC 4180 data-row count of the file, otherwise nothing is saved; 0 rows warns without a file. Copying that function into PUR would create a second rule that can drift.
+WU-PUR-008c3c2 adds the 介面 3.19 export button for `GET /api/v1/pur/invoices/export` (ADR-202). The SD order export (ADR-141) already verifies a server CSV in the browser: `X-Export-Row-Count` must be a non-negative integer and equal the RFC 4180 data-row count of the file, otherwise nothing is saved; 0 rows warns without a file. Copying that function into PUR would create a second rule that can drift.
 
 ## Decision
 

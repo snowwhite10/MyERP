@@ -18,7 +18,7 @@ import { ErpDialogService } from '../../shared/dialogs/dialog.service';
 import { RfqDetail, RfqService, RfqStatus, RfqSummary } from './rfq.service';
 import { RFQ_CSV_LIMIT, rfqCsv, rfqCsvRowCount } from './rfq-csv';
 
-/** 介面 4.11 的列表、保存詳情及發送／關閉生命週期操作。 */
+/** 介面 3.11 的列表、保存詳情及發送／關閉生命週期操作。 */
 @Component({
   selector: 'erp-rfq-page',
   imports: [DatePipe, FormsModule, RouterLink, TranslatePipe, ApiErrorDisplay, HasPermissionDirective, NzButtonModule, NzTableModule, NzTagModule],

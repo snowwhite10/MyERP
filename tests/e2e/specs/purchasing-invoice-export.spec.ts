@@ -2,7 +2,7 @@ import { mkdir, readFile } from 'node:fs/promises';
 import type { Page, Route } from '@playwright/test';
 import { chooseLanguage, chooseTheme, E2E_AUTHORIZATION, expect, test } from '../support/fixtures';
 
-/** 介面 4.19 匯出 CSV（WU-PUR-008c3c2）：模擬後端；表頭／狀態與 PurchaseInvoiceCsv 三語一致。 */
+/** 介面 3.19 匯出 CSV（WU-PUR-008c3c2）：模擬後端；表頭／狀態與 PurchaseInvoiceCsv 三語一致。 */
 const row = (id: number) => ({ id, supplierId: 5, purchaseOrderId: 70, supplierInvoiceNumber: `INV-2026-${id}`, businessDate: '2026-11-20',
   currency: 'TWD', status: 'Matched', totalNet: 1000, totalTax: 50, totalGross: 1050, lineCount: 2, version: 3 });
 const HEADERS: Record<string, string> = {

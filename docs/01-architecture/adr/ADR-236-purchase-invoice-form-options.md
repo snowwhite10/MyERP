@@ -6,7 +6,7 @@ Status: Accepted
 
 ## Context
 
-WU-PUR-008c2 (介面 4.20／4.21 purchase invoice create／revise form) needs, for a user holding PUR.INVOICE.CREATE or EDIT: the purchase orders that can still be invoiced, and for one order every Posted receipt line with receipt number／date, order line number, item code／name, the saved order unit price and tax rate (MATCH baseline) and the invoiceable quantity. The revision form also needs to read the saved draft. No such GET existed: `GET /api/v1/pur/invoices/{id}` needs VIEW, and `/purchase-orders/*`, `/purchase-receipts/*` or `/md/*` would require ORDER／RECEIPT／MD view permissions. Invoices carry no branch／department／owner, so every invoice action accepts only a company-wide grant (008a51, 008a55). Form plus API exceed one 90-minute unit, as with receipts (ADR-229) and returns (ADR-231).
+WU-PUR-008c2 (介面 3.20／3.21 purchase invoice create／revise form) needs, for a user holding PUR.INVOICE.CREATE or EDIT: the purchase orders that can still be invoiced, and for one order every Posted receipt line with receipt number／date, order line number, item code／name, the saved order unit price and tax rate (MATCH baseline) and the invoiceable quantity. The revision form also needs to read the saved draft. No such GET existed: `GET /api/v1/pur/invoices/{id}` needs VIEW, and `/purchase-orders/*`, `/purchase-receipts/*` or `/md/*` would require ORDER／RECEIPT／MD view permissions. Invoices carry no branch／department／owner, so every invoice action accepts only a company-wide grant (008a51, 008a55). Form plus API exceed one 90-minute unit, as with receipts (ADR-229) and returns (ADR-231).
 
 ## Decision
 

@@ -1,0 +1,14 @@
+{"frame":true,"width":1060,"active":"Purchase receipts","items":[
+{"k":"box","x":-220,"y":-56,"w":1280,"h":800},
+{"k":"text","x":24,"y":26,"w":196,"h":27,"t":"New purchase receipt","s":20},
+{"k":"link","x":879,"y":29,"w":157,"h":22,"t":"Back to purchase receipts","s":14,"n":"pur gr form back"},
+{"k":"text","x":24,"y":72,"w":652,"h":16,"t":"Saving keeps a draft only: stock and the purchase order are not changed until the receipt is submitted and finally approved.","s":12},
+{"k":"text","x":24,"y":107,"w":97,"h":19,"t":"Purchase order","s":14},
+{"k":"text","x":121,"y":107,"w":6,"h":19,"t":"*","s":14},
+{"k":"button","x":24,"y":132,"w":329,"h":32,"t":"Choose purchase order","s":14,"n":"Choose purchase order | pur gr form order"},
+{"k":"text","x":365,"y":107,"w":88,"h":19,"t":"Business date","s":14},
+{"k":"text","x":453,"y":107,"w":6,"h":19,"t":"*","s":14},
+{"k":"date","x":365,"y":132,"w":329,"h":32,"n":"Business date * | pur gr form date | grBusinessDate","ph":"yyyy/mm/dd"},
+{"k":"text","x":24,"y":181,"w":332,"h":16,"t":"Choose an approved purchase order first to load its open lines.","s":12},
+{"k":"button","x":24,"y":215,"w":94,"h":32,"t":"Save draft","s":14,"n":"pur gr form save","d":1}
+]}

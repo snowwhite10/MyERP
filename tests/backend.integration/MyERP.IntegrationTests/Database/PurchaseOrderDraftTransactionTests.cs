@@ -17,7 +17,7 @@ using MyERP.Shared.Security;
 namespace MyERP.IntegrationTests.Database;
 
 /// <summary>
-/// WU-PUR-006a4（REQ_F4114.1.2，PUR-PO-001／PUR-PO-021）：人工 CREATE 以真實 SYS 發號與真實 SQL 交易驗收
+/// WU-PUR-006a4（REQ_F4113.1.2，PUR-PO-001／PUR-PO-021）：人工 CREATE 以真實 SYS 發號與真實 SQL 交易驗收
 /// 發號後保存失敗整單回滾（含流水號），以及雙連線同時建立單號唯一。
 /// </summary>
 public sealed class PurchaseOrderDraftTransactionTests(TestDatabase database)

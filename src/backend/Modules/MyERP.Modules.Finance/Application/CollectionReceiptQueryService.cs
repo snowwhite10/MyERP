@@ -33,7 +33,7 @@ public sealed record CollectionReceiptSummary(long Id, string DocumentNo, long C
     string? BankAccountCode = null, string? BankAccountName = null);
 
 /// <summary>
-/// REQ_F4116.1.12 read side (WU-FI-005b4a, ADR-129): current-company live receipt documents with company-wide data
+/// REQ_F4115.1.12 read side (WU-FI-005b4a, ADR-129): current-company live receipt documents with company-wide data
 /// scope like the other FI documents (ADR-075/126). Labels are fetched once per page: customers in one MD batch,
 /// fund accounts once per distinct ID (a page has few). The posted balance is FI's own <c>ar_collection_receipt</c>.
 /// </summary>

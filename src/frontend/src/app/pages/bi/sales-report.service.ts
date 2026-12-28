@@ -5,7 +5,7 @@ import { blobJsonErrors, jsonTextErrors } from '../../core/http/api-error';
 import { countCsvDataRows } from '../../shared/export/csv-export';
 import { parseJsonWithDecimalText } from '../../shared/decimal-text';
 
-/** BI sales report views over SD's saved movement set (REQ_F4117.2.2–4, ADR-241/268). */
+/** BI sales report views over SD's saved movement set (REQ_F4116.2.2–4, ADR-241/268). */
 export type SalesReportView = 'sales-detail' | 'sales-by-product' | 'sales-by-client';
 export const SALES_REPORT_VIEWS: readonly SalesReportView[] = ['sales-detail', 'sales-by-product', 'sales-by-client'];
 

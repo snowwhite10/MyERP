@@ -31,7 +31,7 @@ public sealed record PurchaseReceiptReadDetail(long Id, string DocumentNo, strin
     IReadOnlyList<PurchaseReceiptReadLine> Lines, string? PurchaseOrderNo = null, string? SupplierCode = null,
     string? SupplierName = null);
 
-/// <summary>REQ_F4114.2.1–3: one locked transaction saves a receipt draft without reserving or posting stock.</summary>
+/// <summary>REQ_F4113.2.1–3: one locked transaction saves a receipt draft without reserving or posting stock.</summary>
 public sealed class PurchaseReceiptDraftService(MyErpDbContext db, RequisitionCompanyAccess access,
     ICurrentAuthorization authorization, INumberGenerator numbers, IInventoryReferenceGuard references,
     PurchaseReceiptTracking tracking, PurchaseReferenceNames names)

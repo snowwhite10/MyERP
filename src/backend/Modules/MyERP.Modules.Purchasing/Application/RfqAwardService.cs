@@ -18,7 +18,7 @@ public sealed record RfqAwardResult(long Id, long RfqId, long RfqLineId, long Qu
     DateOnly ExchangeRateFrom, DateOnly? ExchangeRateTo, DateOnly ComparisonDate,
     decimal BaseNet, decimal BaseTax, decimal BaseGross, int RfqVersion);
 
-/// <summary>REQ_F4114.6.2：在詢價行鎖和唯一約束下保存當日可比價格快照。</summary>
+/// <summary>REQ_F4113.6.2：在詢價行鎖和唯一約束下保存當日可比價格快照。</summary>
 public sealed class RfqAwardService(MyErpDbContext db, RequisitionCompanyAccess access,
     ICurrentAuthorization authorization, IClock clock, ICurrencyLookup currencies,
     ITaxRateLookup taxes)

@@ -47,9 +47,9 @@ for (const theme of ['light', 'dark'] as const) {
     if (theme === 'light') {
       await page.goto('/inv/stock-query'); await expect(table).toContainText('ITEM · Bolt');
       await chooseLanguage(page, 'zh-Hans');
-      await page.screenshot({ path: `${OUT}/5.1-normal-light-zh-Hans.png`, fullPage: true });
+      await page.screenshot({ path: `${OUT}/4.1-normal-light-zh-Hans.png`, fullPage: true });
       await chooseLanguage(page, 'en');
-      await page.screenshot({ path: `${OUT}/5.1-normal-light-en.png`, fullPage: true });
+      await page.screenshot({ path: `${OUT}/4.1-normal-light-en.png`, fullPage: true });
     }
   });
 }
@@ -59,9 +59,9 @@ test.describe('INV-QRY-QA-002 unauthorized inventory view', () => {
   test('shows access denied in both themes', async ({ page }) => {
     await page.goto('/inv/stock-query');
     await expect(page.getByTestId('error-page-403')).toBeVisible();
-    await page.screenshot({ path: `${OUT}/5.1-forbidden-light-zh-Hant.png`, fullPage: true });
+    await page.screenshot({ path: `${OUT}/4.1-forbidden-light-zh-Hant.png`, fullPage: true });
     await chooseTheme(page, 'dark');
-    await page.screenshot({ path: `${OUT}/5.1-forbidden-dark-zh-Hant.png`, fullPage: true });
+    await page.screenshot({ path: `${OUT}/4.1-forbidden-dark-zh-Hant.png`, fullPage: true });
   });
 });
 

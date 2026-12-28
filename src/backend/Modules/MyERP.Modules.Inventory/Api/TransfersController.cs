@@ -25,7 +25,7 @@ public sealed record TransferResponse(long Id, string DocumentNo, DateOnly Busin
     string? Remark, DateTime? PostedAt, DateTime CreatedAt, int Version,
     IReadOnlyList<TransferLineResponse> Lines, TransferApprovalResponse? Approval);
 
-/// <summary>REQ_F4115.6.1–6：公司內庫存調撥；核准由 SYS 審批 API 完成。</summary>
+/// <summary>REQ_F4114.6.1–6：公司內庫存調撥；核准由 SYS 審批 API 完成。</summary>
 [ApiController]
 [Route("api/v1/inv/transfers")]
 [Produces("application/json")]

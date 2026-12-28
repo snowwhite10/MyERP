@@ -95,7 +95,7 @@ describe('PUR-RET-UI rules', () => {
   });
 });
 
-describe('PUR-RET-UI 介面 4.16 purchase return page', () => {
+describe('PUR-RET-UI 介面 3.16 purchase return page', () => {
   let granted: string[];
   let clicks: ReturnType<typeof vi.spyOn>;
   let printSpy: ReturnType<typeof vi.spyOn>;

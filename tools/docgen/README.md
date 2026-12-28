@@ -187,6 +187,8 @@ SRS 4.5 是需求階段的原型，SDS 4.2 是實際系統畫面，兩者不得�
 
 SDS 4.2 每個介面都內嵌圖片：有實際亮色截圖就用；`docs/05-doc-sources/ui-shots/planned-interfaces.md` 表中列出的未實作介面嵌入另行渲染、頂部有「Planned interface」橫幅的線框圖（`prototypes/4.2.1.<模組>.<介面>.png`），圖說為「Figure 4.2.1.x.y 名稱 (Wireframe – planned interface)」；其他沒有截圖的介面只寫 Missing 說明，`OutputTextChecker` 報 `OUTPUT_UI_IMAGE_MISSING`（Error，SRS 4.5／SDS 4.2 第 5 級介面標題之後到下一標題之前沒有圖片）。介面實作並擷取後，從 planned 表刪除該列。
 
+ADR-298（MASTER_PROMPT 15.1 v1.17）起：全部介面都在 planned 表的模組（第二期未開發）由 `DocumentScope.Documented` 在載入後整個去掉，不輸出 SRS 2.2／4.1.1／4.4／4.5、SDS 4.1 ER 圖／4.2、需求總表與原型；需求保留在 `docs/02-modules/` 作草稿，模組第一個介面移出 planned 表後自動輸出。
+
 ## 第三方文件審查檢查（ADR-297）
 
 MASTER_PROMPT 15.9 的驗收清單中可自動判斷的項目由 DocGen 以 **Error** 報告（`consistency-report.md`），有 Error 不得提交輸出文件：

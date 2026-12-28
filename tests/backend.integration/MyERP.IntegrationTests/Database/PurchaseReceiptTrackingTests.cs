@@ -26,7 +26,7 @@ using SystemUser = MyERP.Modules.System.Domain.SystemUser;
 namespace MyERP.IntegrationTests.Database;
 
 /// <summary>
-/// WU-PUR-007b2（REQ_F4114.2.2／2.5、BR-PUR-030、ADR-221，PUR-RECV-TRK-001～011）：收貨行批號／序號以真實 SQL、真實 MD 物料
+/// WU-PUR-007b2（REQ_F4113.2.2／2.5、BR-PUR-030、ADR-221，PUR-RECV-TRK-001～011）：收貨行批號／序號以真實 SQL、真實 MD 物料
 /// 追蹤方式、真實 SYS 與 INV 驗收——草稿 CREATE／EDIT／READ 保存擷取（可不完整）、追蹤方式不符與跨行重複序號 422、
 /// SUBMIT 不完整 422 整筆回滾、零步驟與最終核准把擷取傳給 INV 並在 inv_lot／inv_serial 可查、資料表 CHECK 與串聯刪除。
 /// </summary>

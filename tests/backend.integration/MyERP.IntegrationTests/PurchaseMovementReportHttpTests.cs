@@ -22,7 +22,7 @@ using MyERP.Shared.Security;
 namespace MyERP.IntegrationTests;
 
 /// <summary>
-/// WU-BI-002a2（REQ_F4117.1.2～4，BI-OPS-002／007／008／009／013／015／016 的 PUR 部分，ADR-241）：
+/// WU-BI-002a2（REQ_F4116.1.2～4，BI-OPS-002／007／008／009／013／015／016 的 PUR 部分，ADR-241）：
 /// PUR 擁有者讀取採購明細與按物料／按供應商匯總，以真實 SQL＋受權 HTTP 驗收——
 /// 明細每個 Approved 訂單行、已過帳收貨行、已過帳退貨行各一列（以各自業務日期篩選，Cancelled 訂單行與待審／草稿單據不計）；
 /// 匯總只對同一明細集合分組（物料＋幣別／供應商＋幣別），全集合計與明細對帳；停用 MD 保留保存代碼名稱；讀取不改任何 PUR 列。

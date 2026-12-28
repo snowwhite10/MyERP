@@ -4,7 +4,7 @@ namespace MyERP.ArchitectureTests;
 
 /// <summary>
 /// FI-TAX-003／006／020／028（純規則部分）：銷項／銷項折讓／進項稅明細行的保存金額驗證、可扣抵分類、
-/// 折讓上限與 GL 稅額科目（REQ_F4116.17.1–2、BR-FI-103～106、ADR-081）。
+/// 折讓上限與 GL 稅額科目（REQ_F4115.17.1–2、BR-FI-103～106、ADR-081）。
 /// 不涉及 SQL、永久來源鍵、MD 稅碼查詢或 GL 過帳；來源金額與映射科目由呼叫端讀到的快照傳入。
 /// </summary>
 public sealed class TaxDetailLineRulesTests

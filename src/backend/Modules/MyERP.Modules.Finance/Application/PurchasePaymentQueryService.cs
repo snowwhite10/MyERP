@@ -9,7 +9,7 @@ using MyERP.Shared.Security;
 namespace MyERP.Modules.Finance.Application;
 
 /// <summary>
-/// Purchase payment list filters (WU-FI-006b3, REQ_F4116.3.1). <c>Keyword</c> (≤ 50) matches document number or bank
+/// Purchase payment list filters (WU-FI-006b3, REQ_F4115.3.1). <c>Keyword</c> (≤ 50) matches document number or bank
 /// reference; <see cref="From"/>/<see cref="To"/> are inclusive business dates; <see cref="UnappliedOnly"/> keeps
 /// Posted payments whose committed unapplied amount is above zero (the write-off payment picker). Deleted documents are
 /// never listed.
@@ -35,7 +35,7 @@ public sealed record PurchasePaymentSummary(long Id, string DocumentNo, long Sup
     PurchasePaymentDocumentStatus Status, int Version, long? JournalId);
 
 /// <summary>
-/// Payment write-off list filters (WU-FI-006b3, REQ_F4116.6.1). <c>Keyword</c> (≤ 50) matches the write-off or payment
+/// Payment write-off list filters (WU-FI-006b3, REQ_F4115.6.1). <c>Keyword</c> (≤ 50) matches the write-off or payment
 /// document number; <see cref="From"/>/<see cref="To"/> are inclusive business dates. Deleted documents are never
 /// listed.
 /// </summary>
@@ -55,7 +55,7 @@ public sealed record PurchasePaymentSettlementSummary(long Id, string DocumentNo
     int Version, long? JournalId);
 
 /// <summary>
-/// REQ_F4116.3.1／6.1 read side (WU-FI-006b3): current-company live purchase payments and payment write-offs with the
+/// REQ_F4115.3.1／6.1 read side (WU-FI-006b3): current-company live purchase payments and payment write-offs with the
 /// company-wide data scope of the other FI documents (ADR-075). Sort: one of businessDate (default descending),
 /// documentNo, amount (payments) or totalAmount (write-offs), with ID as the stable tie-breaker. MD labels are fetched
 /// once per distinct supplier / fund account on the page.

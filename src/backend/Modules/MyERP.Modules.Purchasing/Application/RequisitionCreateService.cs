@@ -11,7 +11,7 @@ namespace MyERP.Modules.Purchasing.Application;
 public sealed record RequisitionLineInput(int LineNo, long ItemId, DateOnly RequiredDate, decimal Quantity, string? Remark);
 public sealed record RequisitionInput(DateOnly BusinessDate, string? Remark, IReadOnlyList<RequisitionLineInput>? Lines);
 
-/// <summary>REQ_F4114.3.2：SYS 單號、MD 物料與 PUR 草稿在同一交易內保存。</summary>
+/// <summary>REQ_F4113.3.2：SYS 單號、MD 物料與 PUR 草稿在同一交易內保存。</summary>
 public sealed class RequisitionCreateService(MyErpDbContext db, RequisitionCompanyAccess access,
     ICurrentAuthorization authorization, INumberGenerator numbers, IRequisitionItemGuard items)
 {

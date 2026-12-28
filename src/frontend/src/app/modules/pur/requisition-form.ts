@@ -34,7 +34,7 @@ export function requisitionFieldErrors(draft: RequisitionDraft): string[] {
   return errors;
 }
 
-/** 介面 4.9／4.10：整單保存，物料經 PUR 權限保護的 MD 選項讀取。 */
+/** 介面 3.9／3.10：整單保存，物料經 PUR 權限保護的 MD 選項讀取。 */
 @Component({
   selector: 'erp-requisition-form',
   imports: [FormsModule, RouterLink, TranslatePipe, NzButtonModule, ApiErrorDisplay],

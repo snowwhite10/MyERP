@@ -2,7 +2,7 @@ import type { Page, Route } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 import { chooseLanguage, chooseTheme, E2E_AUTHORIZATION, expect, test } from '../support/fixtures';
 
-// WU-BI-001c-T interfaces 7.13 AP detail, 7.14 AR detail and 7.17 other income／expense; API responses are mocked
+// WU-BI-001c-T interfaces 6.13 AP detail, 6.14 AR detail and 6.17 other income／expense; API responses are mocked
 // (page.route), so every message is checked against the requests and rows behind it. Screenshots are for UX review.
 const SHOTS = '../qa/BI/screenshots';
 const API = '**/api/v1/fi/reports/**';
@@ -59,11 +59,11 @@ test('BI-FIN-UI-E2E-001 AR pages, cached previous page and an export of the same
   });
   await page.goto('/bi/ar-detail');
   await expect(page.getByTestId('bi-fin-table')).toContainText('請輸入截至日期');
-  await shots(page, '7.14-prompt');
+  await shots(page, '6.14-prompt');
   await page.getByTestId('bi-fin-load').click();
   await expect(page.getByTestId('bi-fin-input-error')).toHaveText('請輸入有效的截至日期。');
   expect(reads).toEqual([]);
-  await shots(page, '7.14-invalid');
+  await shots(page, '6.14-invalid');
   await page.getByTestId('bi-fin-as-of').fill('2026-12-25');
   await page.getByTestId('bi-fin-load').click();
   await expect(rows(page)).toHaveCount(50);
@@ -75,14 +75,14 @@ test('BI-FIN-UI-E2E-001 AR pages, cached previous page and an export of the same
   await page.getByTestId('bi-fin-next').click();
   await expect(rows(page)).toHaveCount(2);
   await expect(page.getByTestId('bi-fin-page')).toHaveText('第 2 頁，共 2 頁');
-  await shots(page, '7.14-normal', ['en', 'zh-Hans', 'zh-Hant']);
+  await shots(page, '6.14-normal', ['en', 'zh-Hans', 'zh-Hant']);
   const download = page.waitForEvent('download');
   await page.getByTestId('bi-fin-export').click();
   const file = await download;
   expect(file.suggestedFilename()).toBe('ar-detail-20261225.csv');
   expect((await readFile(await file.path(), 'utf8')).trim().split('\r\n')).toHaveLength(63);
   await expect(page.getByTestId('bi-fin-notice')).toContainText('已匯出 52 筆');
-  await shots(page, '7.14-exported');
+  await shots(page, '6.14-exported');
   await page.getByTestId('bi-fin-prev').click();
   await expect(rows(page)).toHaveCount(50);
   await page.getByTestId('bi-fin-next').click();
@@ -133,13 +133,13 @@ test('BI-FIN-UI-E2E-003 empty, 409, 400, 404, 422 and 500 show the cause, no row
   await expect(page.getByTestId('bi-fin-total')).toHaveText('0');
   await expect(page.getByTestId('bi-fin-table')).toContainText('沒有符合篩選條件的已過帳項目');
   await expect(page.getByTestId('bi-fin-export')).toBeDisabled();
-  await shots(page, '7.14-empty');
+  await shots(page, '6.14-empty');
   const cases: [number, object, string, string | null][] = [
-    [409, { errorCode: 'FI.REPORT.MANIFEST_INVALID' }, '已過期', '7.14-409'],
+    [409, { errorCode: 'FI.REPORT.MANIFEST_INVALID' }, '已過期', '6.14-409'],
     [400, { errorCode: 'COMMON.REQUEST.VALIDATION_FAILED' }, '已不相符', null],
     [404, { errorCode: 'FI.AR_DETAIL.CUSTOMER_NOT_FOUND' }, '所選客戶已不存在', null],
-    [422, { errorCode: 'FI.AR_DETAIL.SOURCE_INCOMPLETE' }, '財務來源資料不完整', '7.14-422'],
-    [500, { errorCode: 'COMMON.INTERNAL', traceId: 'bi-fin-trace-500' }, 'bi-fin-trace-500', '7.14-500'],
+    [422, { errorCode: 'FI.AR_DETAIL.SOURCE_INCOMPLETE' }, '財務來源資料不完整', '6.14-422'],
+    [500, { errorCode: 'COMMON.INTERNAL', traceId: 'bi-fin-trace-500' }, 'bi-fin-trace-500', '6.14-500'],
   ];
   for (const [status, body, message, shot] of cases) {
     answer = { status, body };
@@ -176,7 +176,7 @@ test.describe('BI-FIN-UI-E2E-004 AP view without the export grant', () => {
     await expect(page.getByTestId('bi-fin-source-1')).toHaveText('採購發票');
     await expect(page.getByTestId('bi-fin-export')).toBeDisabled();
     await expect(page.getByTestId('bi-fin-export-reason')).toHaveText('匯出需要此報表的匯出權限。');
-    await shots(page, '7.13-normal-export-denied', ['en', 'zh-Hans', 'zh-Hant']);
+    await shots(page, '6.13-normal-export-denied', ['en', 'zh-Hans', 'zh-Hant']);
     await page.getByTestId('bi-fin-next').click();
     await expect(page.getByTestId('bi-fin-error')).toBeVisible();
     await expect(rows(page)).toHaveCount(0);
@@ -208,14 +208,14 @@ test('BI-FIN-UI-E2E-005 other income and expense: range check, direction filter,
   await page.getByTestId('bi-fin-load').click();
   await expect(page.getByTestId('bi-fin-input-error')).toHaveText('請輸入 1 至 366 天的有效日期範圍。');
   expect(reads).toEqual([]);
-  await shots(page, '7.17-invalid');
+  await shots(page, '6.17-invalid');
   await page.getByTestId('bi-fin-from').fill('2026-12-01');
   await page.getByTestId('bi-fin-through').fill('2026-12-31');
   await page.getByTestId('bi-fin-load').click();
   await expect(page.getByTestId('bi-fin-row-OtherCollection-1')).toContainText('其他收入');
   await expect(page.getByTestId('bi-fin-row-OtherPayment-1')).toContainText('-800');
   await expect(page.getByTestId('bi-fin-totals')).toContainText('淨額 -299.75');
-  await shots(page, '7.17-normal');
+  await shots(page, '6.17-normal');
   const download = page.waitForEvent('download');
   await page.getByTestId('bi-fin-export').click();
   expect((await download).suggestedFilename()).toBe('other-income-expense-20261201-20261231.csv');

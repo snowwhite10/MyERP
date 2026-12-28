@@ -5,7 +5,7 @@ import { blobJsonErrors, jsonTextErrors } from '../../core/http/api-error';
 import { countCsvDataRows } from '../../shared/export/csv-export';
 import { parseJsonWithDecimalText } from '../../shared/decimal-text';
 
-/** BI inventory report views over INV's saved Posted movement set (REQ_F4117.4.1–3, ADR-263/265/269). */
+/** BI inventory report views over INV's saved Posted movement set (REQ_F4116.4.1–3, ADR-263/265/269). */
 export type InventoryReportView = 'inventory-balance' | 'inventory-flow-detail' | 'inventory-flow-summary';
 export const INVENTORY_REPORT_VIEWS: readonly InventoryReportView[] = ['inventory-balance', 'inventory-flow-detail', 'inventory-flow-summary'];
 

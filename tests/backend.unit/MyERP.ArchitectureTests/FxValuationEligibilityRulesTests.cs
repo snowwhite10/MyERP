@@ -5,7 +5,7 @@ namespace MyERP.ArchitectureTests;
 /// <summary>
 /// FI-FX-POL（純規則部分）：期末估值須有同公司唯一已核准、生效涵蓋估值日的政策版本（匯率來源、匯率類型、匯率精度、
 /// 適格貨幣性科目映射、損益科目），期末匯率須同來源／類型／幣別對、日期等於估值日且為核准快照；逐敞口回報原因，
-/// 草稿預覽不得允許過帳（REQ_F4116.18.4、BR-FI-119、ADR-086）。不涉及 SQL、MD 讀取、cutoff、GL 或畫面。
+/// 草稿預覽不得允許過帳（REQ_F4115.18.4、BR-FI-119、ADR-086）。不涉及 SQL、MD 讀取、cutoff、GL 或畫面。
 /// </summary>
 public sealed class FxValuationEligibilityRulesTests
 {

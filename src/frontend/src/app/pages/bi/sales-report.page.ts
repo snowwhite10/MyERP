@@ -28,7 +28,7 @@ const AMOUNT_GROUPS = [
 ] as const satisfies readonly { key: string; net: keyof SalesAmounts; tax: keyof SalesAmounts; gross: keyof SalesAmounts }[];
 
 /**
- * BI Sales Report (interfaces 4.4.1.7.6–7.8, REQ_F4117.2.2–4, WU-BI-002c7b). The first read captures one SD saved set;
+ * BI Sales Report (interfaces 4.4.1.6.6–6.8, REQ_F4116.2.2–4, WU-BI-002c7b). The first read captures one SD saved set;
  * the other views reopen it with `sourceSetToken`, later pages follow the view's `nextToken`, and the export sends the
  * viewed `sourceSetToken` with the same filters so the file equals what was viewed (ADR-268). Read-only.
  */

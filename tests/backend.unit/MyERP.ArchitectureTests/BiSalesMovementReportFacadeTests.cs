@@ -8,7 +8,7 @@ using MyERP.Shared.Infrastructure.Security;
 namespace MyERP.ArchitectureTests;
 
 /// <summary>
-/// WU-BI-002c5（REQ_F4117.2.2～4，BI-SD-FACADE-002，ADR-266）：BI 銷售明細／依產品／依客戶匯總只把完整查詢交給
+/// WU-BI-002c5（REQ_F4116.2.2～4，BI-SD-FACADE-002，ADR-266）：BI 銷售明細／依產品／依客戶匯總只把完整查詢交給
 /// SD owner <see cref="ISalesReportSource"/>，原樣回傳；每個動作同時要求 BI 與 SD 檢視權限並記錄錯誤狀態。
 /// </summary>
 public sealed class BiSalesMovementReportFacadeTests

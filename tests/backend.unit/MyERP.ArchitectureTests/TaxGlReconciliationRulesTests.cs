@@ -3,7 +3,7 @@ using MyERP.Modules.Finance.Domain;
 namespace MyERP.ArchitectureTests;
 
 /// <summary>
-/// FI-TAX-021（純規則部分）：稅明細 signed base tax 對已過帳 GL 稅額分錄對帳（REQ_F4116.17.4、BR-FI-109、ADR-083）。
+/// FI-TAX-021（純規則部分）：稅明細 signed base tax 對已過帳 GL 稅額分錄對帳（REQ_F4115.17.4、BR-FI-109、ADR-083）。
 /// 不涉及 SQL、cutoff 令牌或畫面；稅明細與 GL 分錄由呼叫端在同一 cutoff 讀到的快照傳入。
 /// </summary>
 public sealed class TaxGlReconciliationRulesTests

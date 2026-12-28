@@ -70,7 +70,7 @@ export interface PurchaseReturnShortage { receiptLineId: number; requested: stri
 export interface PurchaseReturnActionFailure { key: string; traceId: string | null; lineNos: number[]; shortages: PurchaseReturnShortage[];
   fields: string[]; reload: 'none' | 'detail' | 'list' }
 
-/** 介面 4.17／4.18 options (007e5a): only PUR.RETURN.CREATE or EDIT is needed, never ORDER / RECEIPT.VIEW or MD.VIEW. */
+/** 介面 3.17／3.18 options (007e5a): only PUR.RETURN.CREATE or EDIT is needed, never ORDER / RECEIPT.VIEW or MD.VIEW. */
 export type PurchaseReturnTrackingMode = 'None' | 'Lot' | 'Serial';
 export interface PurchaseReturnOrderOption { id: number; documentNo: string; businessDate: string | null; supplierId: number;
   supplierCode: string | null; supplierName: string | null; currency: string; returnableLineCount: number }
@@ -128,7 +128,7 @@ const positiveInts =(value: unknown): number[] => (Array.isArray(value) ? value 
   .filter((n): n is number => Number.isSafeInteger(n) && (n as number) > 0);
 const decimalText = (value: unknown): string | null => typeof value === 'string' ? value : typeof value === 'number' ? String(value) : null;
 
-/** 介面 4.16 SUBMIT / DELETE refusal (REQ_IO_A4.16): reason, the return lines and receipt-line shortages it names, and the re-read. */
+/** 介面 3.16 SUBMIT / DELETE refusal (REQ_IO_A3.16): reason, the return lines and receipt-line shortages it names, and the re-read. */
 export function purchaseReturnActionFailure(error: unknown): PurchaseReturnActionFailure {
   const body = (error instanceof HttpErrorResponse ? error.error : null) as
     { errorCode?: unknown; lineNo?: unknown; lineNos?: unknown; receiptLines?: unknown } | null;
@@ -169,7 +169,7 @@ export function purchaseReturnFilterIssue(filter: PurchaseReturnFilter): Purchas
   return null;
 }
 
-/** 介面 4.16 export errors: permission, 10,000-line limit, invalid filters, timeout, network, rate limit; 5xx keeps trace ID. */
+/** 介面 3.16 export errors: permission, 10,000-line limit, invalid filters, timeout, network, rate limit; 5xx keeps trace ID. */
 export function purchaseReturnExportFailure(error: unknown): PurchaseReturnExportFailure {
   const result = (key: string, details: string[] = []) => ({ key, traceId: apiErrorTraceId(error), details });
   if (error instanceof TimeoutError) return result('pur.return.exportTimeout');
@@ -192,7 +192,7 @@ function filterParams(params: HttpParams, filter: PurchaseReturnFilter & { sort:
   return params;
 }
 
-/** Client for 介面 4.16 (WU-PUR-007e4): list, saved detail (also re-read for print), server CSV export, SUBMIT and DELETE. */
+/** Client for 介面 3.16 (WU-PUR-007e4): list, saved detail (also re-read for print), server CSV export, SUBMIT and DELETE. */
 @Injectable({ providedIn: 'root' })
 export class PurchaseReturnService {
   private readonly http = inject(HttpClient);

@@ -32,7 +32,7 @@ public sealed record OtherReceiptSummary(long Id, string DocumentNo, DateOnly Bu
 public sealed record OtherReceiptDetail(OtherReceipt Receipt, ApprovalState? Approval);
 
 /// <summary>
-/// 其他入庫（REQ_F4115.2、ADR-054、ADR-055）。草稿保存不寫異動帳；送審在同一交易呼叫 SYS 審批，立即核准即過帳。
+/// 其他入庫（REQ_F4114.2、ADR-054、ADR-055）。草稿保存不寫異動帳；送審在同一交易呼叫 SYS 審批，立即核准即過帳。
 /// 待審單據由 <see cref="OtherReceiptApprovalResultHandler"/> 在 SYS 審批交易內過帳或標為駁回。
 /// </summary>
 public sealed class OtherReceiptService(MyErpDbContext db, INumberGenerator numbers, IInventoryReferenceGuard guard,

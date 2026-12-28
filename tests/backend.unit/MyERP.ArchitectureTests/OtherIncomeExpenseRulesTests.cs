@@ -6,7 +6,7 @@ namespace MyERP.ArchitectureTests;
 /// FI-RPT-003／004／005／007／008／011／013／014（純規則部分）：FI 其他收支 Posted 來源讀取。只納入截止點已提交
 /// Posted 的 OtherCollection／OtherPayment 且業務日在含首尾 from..through（≤ 366 天）內；收入為正、支出為負，
 /// 合計為正收入、正支出與淨額 income − expense；(businessDate, postingTime, kind, sourceId) 排序，分頁與匯出同一
-/// 集合；類別／科目快照或傳票缺漏、幣別不符、未定義的沖銷來源與溢位整體不完整並列來源 ID（REQ_F4116.19.3、
+/// 集合；類別／科目快照或傳票缺漏、幣別不符、未定義的沖銷來源與溢位整體不完整並列來源 ID（REQ_F4115.19.3、
 /// BR-FI-129～132、ADR-092）。不涉及 SQL 讀取、cutoff token、權限或畫面。
 /// </summary>
 public sealed class OtherIncomeExpenseRulesTests

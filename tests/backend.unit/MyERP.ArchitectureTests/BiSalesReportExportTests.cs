@@ -12,7 +12,7 @@ using MyERP.Shared.Infrastructure.Security;
 namespace MyERP.ArchitectureTests;
 
 /// <summary>
-/// WU-BI-002c6b（REQ_F4117.2.2～4，BI-SD-EXP-001～008，ADR-268）：BI 銷售明細／依物料／依客戶凍結 CSV 匯出——
+/// WU-BI-002c6b（REQ_F4116.2.2～4，BI-SD-EXP-001～008，ADR-268）：BI 銷售明細／依物料／依客戶凍結 CSV 匯出——
 /// 沿用 ADR-267 的 FrozenReportExport：只用畫面回傳的 SD sourceSetToken 與相同篩選／每頁筆數逐頁讀完同一保存集合；
 /// 任何不一致或超限在寫出前 422；四種來源類型與三種合計（訂購／退貨／發票）跟隨語言，按幣別取 SD 合計，不跨幣別相加。
 /// </summary>

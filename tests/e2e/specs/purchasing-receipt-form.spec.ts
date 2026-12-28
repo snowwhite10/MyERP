@@ -3,7 +3,7 @@ import type { Page } from '@playwright/test';
 import { chooseLanguage, chooseTheme, expect, test } from '../support/fixtures';
 
 /**
- * 介面 4.5／4.6 採購收貨建立／修訂（WU-PUR-007e3b，REQ_F4114.2.2／2.3）：模擬後端選項與保存，每個情境同時斷言畫面訊息與
+ * 介面 3.5／3.6 採購收貨建立／修訂（WU-PUR-007e3b，REQ_F4113.2.2／2.3）：模擬後端選項與保存，每個情境同時斷言畫面訊息與
  * 後端實際收到／保存的資料（body 精確十進位文字、批號／序號、保存筆數、拒絕時零保存）。
  */
 type Status = 'Draft' | 'Rejected' | 'PendingApproval' | 'Posted';
@@ -83,8 +83,8 @@ test('PUR-RECV-UI-E09 New receipt from the list: choose the order, receive with 
   await expect(form.getByRole('heading', { name: '新增採購收貨' })).toBeVisible();
   await expect(form.getByTestId('pur-gr-form-order-hint')).toHaveText('請先選擇已核准的採購單，以載入可收貨的明細。');
   await expect(form.getByTestId('pur-gr-form-save')).toBeDisabled();
-  await capture(page, '4.5-empty-light-zh-Hant');
-  await chooseTheme(page, 'dark'); await capture(page, '4.5-empty-dark-zh-Hant'); await chooseTheme(page, 'light');
+  await capture(page, '3.5-empty-light-zh-Hant');
+  await chooseTheme(page, 'dark'); await capture(page, '3.5-empty-dark-zh-Hant'); await chooseTheme(page, 'light');
 
   await pick(page, form.getByTestId('pur-gr-form-order'), 40);
   await expect(form.getByTestId('pur-gr-form-supplier')).toHaveText('SUP5 · 大同五金 · USD');
@@ -103,14 +103,14 @@ test('PUR-RECV-UI-E09 New receipt from the list: choose the order, receive with 
   await form.getByTestId('pur-gr-form-lot-made-1-0').fill('2028-02-01');
   await form.getByTestId('pur-gr-form-serials-2').fill('SN-0001');
   await expect(form.getByTestId('pur-gr-form-capture-1')).toHaveText('批號／序號合計 3／5。草稿可以儲存，但送審時必須等於收貨數量。');
-  await capture(page, '4.5-filled-light-zh-Hant');
-  await chooseTheme(page, 'dark'); await capture(page, '4.5-filled-dark-zh-Hant'); await chooseTheme(page, 'light');
+  await capture(page, '3.5-filled-light-zh-Hant');
+  await chooseTheme(page, 'dark'); await capture(page, '3.5-filled-dark-zh-Hant'); await chooseTheme(page, 'light');
   await chooseLanguage(page, 'en');
   await expect(form.getByRole('heading', { name: 'New purchase receipt' })).toBeVisible();
-  await capture(page, '4.5-filled-light-en');
+  await capture(page, '3.5-filled-light-en');
   await chooseLanguage(page, 'zh-Hans');
   await expect(form.getByRole('heading', { name: '新增采购收货' })).toBeVisible();
-  await capture(page, '4.5-filled-light-zh-Hans');
+  await capture(page, '3.5-filled-light-zh-Hans');
   await chooseLanguage(page, 'zh-Hant');
 
   await form.getByTestId('pur-gr-form-quantity-0').fill('4.5');
@@ -125,7 +125,7 @@ test('PUR-RECV-UI-E09 New receipt from the list: choose the order, receive with 
     { lineNumber: 3, purchaseOrderLineId: 303, quantity: '2', warehouseId: 8,
       tracking: [{ serialNo: 'SN-0001', quantity: '1' }, { serialNo: 'SN-0002', quantity: '1' }] }] }]);
   expect(backend.saved).toBe(1);
-  await capture(page, '4.5-success-light-zh-Hant');
+  await capture(page, '3.5-success-light-zh-Hant');
 });
 
 test('PUR-RECV-UI-E10 validation, a 422 naming a line and a 500 explain why and save nothing', async ({ page, pageErrors }) => {
@@ -148,8 +148,8 @@ test('PUR-RECV-UI-E10 validation, a 422 naming a line and a 500 explain why and 
   await expect(form.getByTestId('pur-gr-form-serial-whole-2')).toHaveText('序號管理的物料必須以整數收貨。');
   await expect(form.getByTestId('pur-gr-form-capture-2')).toHaveCount(0);
   expect(backend.posts).toHaveLength(0);
-  await capture(page, '4.5-validation-light-zh-Hant');
-  await chooseTheme(page, 'dark'); await capture(page, '4.5-validation-dark-zh-Hant'); await chooseTheme(page, 'light');
+  await capture(page, '3.5-validation-light-zh-Hant');
+  await chooseTheme(page, 'dark'); await capture(page, '3.5-validation-dark-zh-Hant'); await chooseTheme(page, 'light');
 
   await form.getByTestId('pur-gr-form-date').fill('2028-02-29');
   await form.getByTestId('pur-gr-form-lot-qty-1-0').fill('2');
@@ -163,8 +163,8 @@ test('PUR-RECV-UI-E10 validation, a 422 naming a line and a 500 explain why and 
   await expect(form.getByTestId('pur-gr-form-line-refusal-1')).toBeVisible();
   await expect(form.getByTestId('pur-gr-form-line-1')).toHaveClass(/refused/);
   await expect(form.getByTestId('pur-gr-form-line-0')).not.toHaveClass(/refused/);
-  await capture(page, '4.5-422-light-zh-Hant');
-  await chooseTheme(page, 'dark'); await capture(page, '4.5-422-dark-zh-Hant'); await chooseTheme(page, 'light');
+  await capture(page, '3.5-422-light-zh-Hant');
+  await chooseTheme(page, 'dark'); await capture(page, '3.5-422-dark-zh-Hant'); await chooseTheme(page, 'light');
 
   backend.next = { status: 500, body: { traceId: 'gr-trace-500' } };
   await form.getByTestId('pur-gr-form-save').click();
@@ -172,7 +172,7 @@ test('PUR-RECV-UI-E10 validation, a 422 naming a line and a 500 explain why and 
   // 5xx 可能發生在提交之後：不得說「沒有任何變更」，改請用戶先核對列表（ADR-235）。
   await expect(form.getByTestId('pur-gr-form-error')).toContainText('無法確認採購收貨是否已儲存。請先到採購收貨列表核對，再決定是否重新儲存。');
   await expect(form.getByTestId('pur-gr-form-error')).not.toContainText('沒有任何變更');
-  await capture(page, '4.5-500-light-zh-Hant');
+  await capture(page, '3.5-500-light-zh-Hant');
   expect(backend.posts).toHaveLength(2);
   expect(backend.saved).toBe(0);
 });
@@ -194,10 +194,10 @@ test('PUR-RECV-UI-E11 Revise a rejected receipt from its detail: saved lot kept,
   // UX review: the saved warehouse is named, and each lot input has a visible label.
   await expect(form.getByTestId('pur-gr-form-warehouse-0')).toHaveText('WH-A · 台北主倉');
   await expect(form.getByTestId('pur-gr-form-lots-0')).toContainText('批號數量');
-  await capture(page, '4.6-rejected-light-zh-Hant');
-  await chooseTheme(page, 'dark'); await capture(page, '4.6-rejected-dark-zh-Hant'); await chooseTheme(page, 'light');
-  await chooseLanguage(page, 'en'); await capture(page, '4.6-rejected-light-en');
-  await chooseLanguage(page, 'zh-Hans'); await capture(page, '4.6-rejected-light-zh-Hans'); await chooseLanguage(page, 'zh-Hant');
+  await capture(page, '3.6-rejected-light-zh-Hant');
+  await chooseTheme(page, 'dark'); await capture(page, '3.6-rejected-dark-zh-Hant'); await chooseTheme(page, 'light');
+  await chooseLanguage(page, 'en'); await capture(page, '3.6-rejected-light-en');
+  await chooseLanguage(page, 'zh-Hans'); await capture(page, '3.6-rejected-light-zh-Hans'); await chooseLanguage(page, 'zh-Hant');
 
   await form.getByTestId('pur-gr-form-quantity-1').fill('1');
   await pick(page, form.getByTestId('pur-gr-form-warehouse-1'), 8);
@@ -205,7 +205,7 @@ test('PUR-RECV-UI-E11 Revise a rejected receipt from its detail: saved lot kept,
   await form.getByTestId('pur-gr-form-save').click();
   await expect(form.getByTestId('pur-gr-form-reload')).toBeVisible();
   await expect(form.getByTestId('pur-gr-form-quantity-1')).toHaveValue('1');
-  await capture(page, '4.6-409-light-zh-Hant');
+  await capture(page, '3.6-409-light-zh-Hant');
   await form.getByTestId('pur-gr-form-save').click();
   await expect(page.getByText('採購收貨 GR-202802-0077 修改已儲存並回到草稿（明細 1 行）。請再次送審。')).toBeVisible();
   await expect(page.getByTestId('pur-receipt-detail-status')).toContainText('草稿');
@@ -233,12 +233,12 @@ test('PUR-RECV-UI-E12 a save that times out says the server could not be reached
   await expect(page).toHaveURL(/\/new$/);
   expect(backend.posts).toHaveLength(1);
   expect(backend.saved).toBe(0);
-  await capture(page, '4.5-timeout-light-zh-Hant');
-  await chooseTheme(page, 'dark'); await capture(page, '4.5-timeout-dark-zh-Hant');
+  await capture(page, '3.5-timeout-light-zh-Hant');
+  await chooseTheme(page, 'dark'); await capture(page, '3.5-timeout-dark-zh-Hant');
   await chooseLanguage(page, 'zh-Hans');
   await expect(form.getByTestId('pur-gr-form-error')).toContainText('无法确认采购收货是否已保存');
-  await capture(page, '4.5-timeout-dark-zh-Hans');
+  await capture(page, '3.5-timeout-dark-zh-Hans');
   await chooseTheme(page, 'light'); await chooseLanguage(page, 'en');
   await expect(form.getByTestId('pur-gr-form-error')).toContainText('Could not confirm whether the purchase receipt was saved.');
-  await capture(page, '4.5-timeout-light-en');
+  await capture(page, '3.5-timeout-light-en');
 });

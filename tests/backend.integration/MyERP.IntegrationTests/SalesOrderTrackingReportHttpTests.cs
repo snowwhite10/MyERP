@@ -1021,7 +1021,7 @@ public sealed class SalesOrderTrackingReportHttpTests(TestDatabase database) : I
     }
 
     /// <summary>
-    /// WU-BI-002c6d-T（REQ_F4117.2.5，BR-BI-040，BI-TRACK-EXP-001／002／003／005／006／008）：BI 銷售訂單追蹤 CSV 經真實 HTTP＋SQL
+    /// WU-BI-002c6d-T（REQ_F4116.2.5，BR-BI-040，BI-TRACK-EXP-001／002／003／005／006／008）：BI 銷售訂單追蹤 CSV 經真實 HTTP＋SQL
     /// 匯出畫面第一頁 sourceSetToken 指向的 SD 保存集合——之後新增的已核准訂單不進入檔案；只有 Approved／Cancelled；
     /// 公式安全（含引號內逗號與換行）、UTF-8 BOM 與列數標頭一致；缺 BI VIEW／BI EXPORT／SD VIEW 403、匿名 401、
     /// 跨公司 403、其他 actor／改篩選／縮窄 scope 400、過期 409，都不寫檔也不寫稽核；成功只寫 SECURITY/EXPORT 稽核。

@@ -5,7 +5,7 @@ using System.Text.Json;
 namespace MyERP.IntegrationTests;
 
 /// <summary>
-/// FI-AP-LIST-001～003（WU-FI-006b3，REQ_F4116.3.1／6.1）：採購付款與付款核銷列表 GET，經真實 HTTP／SQL／SYS 的端到端：
+/// FI-AP-LIST-001～003（WU-FI-006b3，REQ_F4115.3.1／6.1）：採購付款與付款核銷列表 GET，經真實 HTTP／SQL／SYS 的端到端：
 /// 付款建立 → 零步驟送審 Posted → 核銷建立 → 送審核准 Posted → 列表讀回的付款未核銷、應付未清、傳票與單據明細一致。
 /// 篩選、排序、分頁、400 逐欄、軟刪除排除、VIEW 權限、公司隔離與 OpenAPI。
 /// </summary>
@@ -166,7 +166,7 @@ public sealed partial class PurchasePaymentSettlementWorkflowHttpTests
     [Fact]
     public async Task FI_AP_LIST_004_PaymentDetailShowsCommittedUnappliedAmountAndJournal()
     {
-        // WU-FI-006c4（REQ_IO_A6.6.5）：付款明細 GET 與列表同源。Draft 的 unappliedAmount／journalId 皆 null；
+        // WU-FI-006c4（REQ_IO_A5.6.5）：付款明細 GET 與列表同源。Draft 的 unappliedAmount／journalId 皆 null；
         // 零步驟過帳後未核銷＝全額 500、傳票＝SQL ap_payment_source.gl_journal_id；核銷 200 零步驟過帳後明細未核銷 300，
         // 與列表同列及 SQL 一致；傳票不變。
         var setup = await SetupAsync();

@@ -75,7 +75,7 @@ describe('PUR-RECV-UI rules', () => {
   });
 });
 
-describe('PUR-RECV-UI 介面 4.4 purchase receipt page', () => {
+describe('PUR-RECV-UI 介面 3.4 purchase receipt page', () => {
   let granted: string[];
   let clicks: ReturnType<typeof vi.spyOn>;
   let printSpy: ReturnType<typeof vi.spyOn>;

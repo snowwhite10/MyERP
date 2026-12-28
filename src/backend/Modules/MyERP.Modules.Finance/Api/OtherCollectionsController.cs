@@ -7,7 +7,7 @@ using MyERP.Shared.Paging;
 namespace MyERP.Modules.Finance.Api;
 
 /// <summary>
-/// Other collections (REQ_F4116.2.1–2.6, WU-FI-007b2a; BR-FI-051–058): non-AR earned income received into a company
+/// Other collections (REQ_F4115.2.1–2.6, WU-FI-007b2a; BR-FI-051–058): non-AR earned income received into a company
 /// fund account. The document has no customer, invoice or receivable target and never creates an AR receivable,
 /// allocation, unapplied cash or credit exposure. It is saved as Draft in the company base currency without GL effect;
 /// submit enters the SYS <c>AR.OTHER_COLLECTION</c> workflow and the final SYS approval posts it in the same

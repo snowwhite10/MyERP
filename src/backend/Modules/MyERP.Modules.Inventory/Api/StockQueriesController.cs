@@ -6,7 +6,7 @@ using MyERP.Shared.Paging;
 
 namespace MyERP.Modules.Inventory.Api;
 
-/// <summary>從目前公司不可改寫的異動帳查詢結存與異動明細（REQ_F4115.1.1–2）。</summary>
+/// <summary>從目前公司不可改寫的異動帳查詢結存與異動明細（REQ_F4114.1.1–2）。</summary>
 [ApiController]
 [Route("api/v1/inv")]
 [Produces("application/json")]

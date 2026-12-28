@@ -15,7 +15,7 @@ namespace MyERP.Modules.Reporting.Api;
 public sealed class ReportingPurchaseReportsController(IPurchaseReportSource source) : ControllerBase
 {
     /// <summary>
-    /// Purchase order tracking (REQ_F4117.1.1): return PUR's current-company, scoped, committed order-line report.
+    /// Purchase order tracking (REQ_F4116.1.1): return PUR's current-company, scoped, committed order-line report.
     /// Requires both BI.PURCHASE_REPORT.VIEW and PUR.REPORT.VIEW. BI never reads PUR tables.
     /// </summary>
     /// <remarks>
@@ -79,7 +79,7 @@ public sealed class ReportingPurchaseReportsController(IPurchaseReportSource sou
         await writer.FlushAsync(token);
     }
 
-    /// <summary>Purchase detail (REQ_F4117.1.2): Approved order and Posted receipt/return lines from PUR.</summary>
+    /// <summary>Purchase detail (REQ_F4116.1.2): Approved order and Posted receipt/return lines from PUR.</summary>
     /// <remarks>Both BI.PURCHASE_REPORT.VIEW and PUR.REPORT.VIEW are checked on every page. Required inclusive
     /// from/through span at most 366 days; optional positive supplierId/materialId; pageSize 1–200 and fixed sort.
     /// Pass nextToken as continuationToken, or share sourceSetToken with either summary using unchanged filters and
@@ -95,7 +95,7 @@ public sealed class ReportingPurchaseReportsController(IPurchaseReportSource sou
     public Task<PurchaseDetailReport> PurchaseDetail([FromQuery] PurchaseMovementQuery query,
         CancellationToken token) => source.ReadPurchaseDetailAsync(query, token);
 
-    /// <summary>Purchase summary by product and currency (REQ_F4117.1.3), from PUR's saved detail set.</summary>
+    /// <summary>Purchase summary by product and currency (REQ_F4116.1.3), from PUR's saved detail set.</summary>
     /// <remarks>Uses the purchase-detail filters and sourceSetToken protocol. Both BI and PUR VIEW permissions
     /// are checked on every request; continuationToken is specific to this view.</remarks>
     [HttpGet("purchase-by-product")]
@@ -110,7 +110,7 @@ public sealed class ReportingPurchaseReportsController(IPurchaseReportSource sou
         [FromQuery] PurchaseMovementQuery query, CancellationToken token) =>
         source.ReadSummaryByProductAsync(query, token);
 
-    /// <summary>Purchase summary by supplier and currency (REQ_F4117.1.4), from PUR's saved detail set.</summary>
+    /// <summary>Purchase summary by supplier and currency (REQ_F4116.1.4), from PUR's saved detail set.</summary>
     /// <remarks>Uses the purchase-detail filters and sourceSetToken protocol. Both BI and PUR VIEW permissions
     /// are checked on every request; continuationToken is specific to this view.</remarks>
     [HttpGet("purchase-by-supplier")]

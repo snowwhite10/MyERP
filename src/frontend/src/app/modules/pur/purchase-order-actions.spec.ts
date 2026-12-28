@@ -66,7 +66,7 @@ describe('PUR-PO-ACT rules', () => {
   });
 });
 
-describe('PUR-PO-UI 介面 4.1 lifecycle actions (WU-PUR-006f1)', () => {
+describe('PUR-PO-UI 介面 3.1 lifecycle actions (WU-PUR-006f1)', () => {
   let granted: string[];
   let confirm: ReturnType<typeof vi.fn>;
   let success: ReturnType<typeof vi.fn>;

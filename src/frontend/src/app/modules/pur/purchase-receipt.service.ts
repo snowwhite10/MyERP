@@ -54,7 +54,7 @@ export interface PurchaseReceiptActionResult { id: number; documentNo: string; s
 export interface PurchaseReceiptActionFailure { key: string; traceId: string | null; lineNo: number | null; fields: string[];
   reload: 'none' | 'detail' | 'list' }
 
-/** 介面 4.5／4.6 options (007e3a): only PUR.RECEIPT.CREATE or EDIT is needed, never PUR.ORDER.VIEW or MD.VIEW. */
+/** 介面 3.5／3.6 options (007e3a): only PUR.RECEIPT.CREATE or EDIT is needed, never PUR.ORDER.VIEW or MD.VIEW. */
 export type PurchaseReceiptTrackingMode = 'None' | 'Lot' | 'Serial';
 export interface PurchaseReceiptOrderOption { id: number; documentNo: string; businessDate: string | null; supplierId: number;
   supplierCode: string | null; supplierName: string | null; currency: string; receivableLineCount: number }
@@ -114,7 +114,7 @@ export function purchaseReceiptFilterIssue(filter: PurchaseReceiptFilter): Purch
   return null;
 }
 
-/** 介面 4.4 export errors: permission, 10,000-line limit, invalid filters, timeout, network, rate limit; 5xx keeps trace ID. */
+/** 介面 3.4 export errors: permission, 10,000-line limit, invalid filters, timeout, network, rate limit; 5xx keeps trace ID. */
 export function purchaseReceiptExportFailure(error: unknown): PurchaseReceiptExportFailure {
   const result = (key: string, details: string[] = []) => ({ key, traceId: apiErrorTraceId(error), details });
   if (error instanceof TimeoutError) return result('pur.receipt.exportTimeout');
@@ -128,7 +128,7 @@ export function purchaseReceiptExportFailure(error: unknown): PurchaseReceiptExp
   return result('pur.receipt.exportFailed');
 }
 
-/** 介面 4.4 SUBMIT / DELETE refusal (REQ_IO_A4.4): reason, the line it names (lot / serial errors carry `lineNo`) and the re-read. */
+/** 介面 3.4 SUBMIT / DELETE refusal (REQ_IO_A3.4): reason, the line it names (lot / serial errors carry `lineNo`) and the re-read. */
 export function purchaseReceiptActionFailure(error: unknown): PurchaseReceiptActionFailure {
   const body = (error instanceof HttpErrorResponse ? error.error : null) as { errorCode?: unknown; lineNo?: unknown } | null;
   const lineNo = body?.lineNo;
@@ -154,7 +154,7 @@ function filterParams(params: HttpParams, filter: PurchaseReceiptFilter & { sort
   return params;
 }
 
-/** Client for 介面 4.4 (WU-PUR-007e1／e2): list, saved detail (also re-read for print), server CSV export, SUBMIT and DELETE. */
+/** Client for 介面 3.4 (WU-PUR-007e1／e2): list, saved detail (also re-read for print), server CSV export, SUBMIT and DELETE. */
 @Injectable({ providedIn: 'root' })
 export class PurchaseReceiptService {
   private readonly http = inject(HttpClient);

@@ -11,7 +11,7 @@ namespace MyERP.Modules.Sales.Api;
 public sealed class SalesReportsController(ISalesReportSource reports) : ControllerBase
 {
     /// <summary>
-    /// Sales order tracking (REQ_F4117.2.1). One row per Approved or Cancelled order line. Posted delivery,
+    /// Sales order tracking (REQ_F4116.2.1). One row per Approved or Cancelled order line. Posted delivery,
     /// Posted return, Pending delivery and Posted invoice quantities remain separate. Open equals ordered minus
     /// Posted delivered for Approved orders, zero for Cancelled orders.
     /// </summary>
@@ -30,7 +30,7 @@ public sealed class SalesReportsController(ISalesReportSource reports) : Control
     public Task<SalesOrderTrackingReport> OrderTracking([FromQuery] SalesOrderTrackingQuery query,
         CancellationToken token) => reports.ReadOrderTrackingAsync(query, token);
 
-    /// <summary>Saved Approved order, Posted delivery, return and invoice lines (REQ_F4117.2.2).</summary>
+    /// <summary>Saved Approved order, Posted delivery, return and invoice lines (REQ_F4116.2.2).</summary>
     /// <remarks>Each source uses its own inclusive business date. Amounts are saved original currency;
     /// delivery has no saved commercial amount and never substitutes for an invoice. Fixed sort, 1–200 page size.
     /// The sourceSetToken can start either summary from exactly these committed rows; nextToken advances this view.
@@ -45,7 +45,7 @@ public sealed class SalesReportsController(ISalesReportSource reports) : Control
     public Task<SalesDetailReport> SalesDetail([FromQuery] SalesMovementQuery query, CancellationToken token) =>
         reports.ReadSalesDetailAsync(query, token);
 
-    /// <summary>Group the sales detail by saved item identity and currency (REQ_F4117.2.3).</summary>
+    /// <summary>Group the sales detail by saved item identity and currency (REQ_F4116.2.3).</summary>
     /// <remarks>sourceSetToken from any SD movement view starts this summary on the same complete source set;
     /// nextToken advances only this view. A numeric page starts a fresh SQL snapshot.</remarks>
     [HttpGet("summary-by-product")]
@@ -58,7 +58,7 @@ public sealed class SalesReportsController(ISalesReportSource reports) : Control
     public Task<SalesSummaryReport<SalesProductSummaryRow>> SummaryByProduct(
         [FromQuery] SalesMovementQuery query, CancellationToken token) => reports.ReadSummaryByProductAsync(query, token);
 
-    /// <summary>Group the sales detail by saved customer identity and currency (REQ_F4117.2.4).</summary>
+    /// <summary>Group the sales detail by saved customer identity and currency (REQ_F4116.2.4).</summary>
     /// <remarks>sourceSetToken from any SD movement view starts this summary on the same complete source set;
     /// nextToken advances only this view. A numeric page starts a fresh SQL snapshot.</remarks>
     [HttpGet("summary-by-client")]

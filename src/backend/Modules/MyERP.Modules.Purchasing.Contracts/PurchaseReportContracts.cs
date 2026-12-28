@@ -1,7 +1,7 @@
 namespace MyERP.Modules.Purchasing.Contracts;
 
 /// <summary>
-/// WU-BI-002a1（REQ_F4117.1.1、ADR-240）：採購訂單追蹤報表篩選。業務日期含首尾、必填且最多 366 天；
+/// WU-BI-002a1（REQ_F4116.1.1、ADR-240）：採購訂單追蹤報表篩選。業務日期含首尾、必填且最多 366 天；
 /// 供應商／物料 ID 須為正；<see cref="OpenOnly"/> 只列 Approved 且未結量 &gt; 0 的行。排序固定，不接受 sort。
 /// </summary>
 public sealed record PurchaseOrderTrackingQuery
@@ -49,7 +49,7 @@ public interface IPurchaseReportSource
 }
 
 /// <summary>
-/// WU-BI-002a2（REQ_F4117.1.2～4、ADR-241）：採購明細與匯總篩選。每個來源以自身業務日期（含首尾、必填、最多 366 天）篩選；
+/// WU-BI-002a2（REQ_F4116.1.2～4、ADR-241）：採購明細與匯總篩選。每個來源以自身業務日期（含首尾、必填、最多 366 天）篩選；
 /// 供應商／物料 ID 須為正；排序固定，不接受 sort。
 /// </summary>
 public sealed record PurchaseMovementQuery

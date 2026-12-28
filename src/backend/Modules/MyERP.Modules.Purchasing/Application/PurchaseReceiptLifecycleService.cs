@@ -9,7 +9,7 @@ using MyERP.Shared.Time;
 namespace MyERP.Modules.Purchasing.Application;
 
 /// <summary>
-/// REQ_F4114.2.6（WU-PUR-007a10，ADR-222）：以版本軟刪 DELETE 範圍內的 Draft 收貨單。Draft 不佔訂單量也未寫 INV，
+/// REQ_F4113.2.6（WU-PUR-007a10，ADR-222）：以版本軟刪 DELETE 範圍內的 Draft 收貨單。Draft 不佔訂單量也未寫 INV，
 /// 因此只設軟刪欄位；單號、保存行、批序號擷取與 SYS 歷史原樣保留，單號不重用。Rejected 須先修訂回 Draft。
 /// </summary>
 public sealed class PurchaseReceiptLifecycleService(MyErpDbContext db, RequisitionCompanyAccess access,

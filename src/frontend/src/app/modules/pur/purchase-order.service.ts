@@ -64,7 +64,7 @@ export interface PurchaseOrderShortage { requisitionLineId: number; orderLineNos
 export interface PurchaseOrderActionFailure { key: string; traceId: string | null; shortages: PurchaseOrderShortage[];
   lineNos: number[]; fields: string[]; reload: 'none' | 'detail' | 'list' }
 export type PurchaseOrderReasonIssue = 'required' | 'length';
-/** 介面 4.2／4.3 options (006f2a): only PUR.ORDER.CREATE or EDIT is needed, never MD.VIEW or ORDER.VIEW. */
+/** 介面 3.2／3.3 options (006f2a): only PUR.ORDER.CREATE or EDIT is needed, never MD.VIEW or ORDER.VIEW. */
 export interface PurchaseOrderSupplierOption { id: number; code: string; name: string; isActive: boolean; isApproved: boolean }
 export type PurchaseOrderItemOption = RequisitionItemOption;
 export interface PurchaseOrderCreateContext { businessDate: string; currencies: { code: string; name: string }[];
@@ -73,7 +73,7 @@ export interface PurchaseOrderCreateContext { businessDate: string; currencies: 
 export interface PurchaseOrderRequisitionOption { id: number; requisitionId: number; documentNo: string; lineNo: number;
   itemId: number; requiredDate: string; quantity: string; orderedQuantity: string; remainingQuantity: string }
 /**
- * One screen line. `awardId` / `lineNo` are only set for a saved awarded line in revision mode (介面 4.3): the server matches
+ * One screen line. `awardId` / `lineNo` are only set for a saved awarded line in revision mode (介面 3.3): the server matches
  * awarded rows by line number, so that number must be sent unchanged.
  */
 export interface PurchaseOrderLineDraft { itemId: number | null; requisitionLineId: number | null; quantity: string;
@@ -116,7 +116,7 @@ export function purchaseOrderFilterIssue(filter: PurchaseOrderFilter): PurchaseO
   return null;
 }
 
-/** 介面 4.1 export errors: permission, 10,000-line limit, invalid filters, timeout, network, rate limit; 5xx keeps trace ID. */
+/** 介面 3.1 export errors: permission, 10,000-line limit, invalid filters, timeout, network, rate limit; 5xx keeps trace ID. */
 export function purchaseOrderExportFailure(error: unknown): PurchaseOrderExportFailure {
   const result = (key: string, details: string[] = []) => ({ key, traceId: apiErrorTraceId(error), details });
   if (error instanceof TimeoutError) return result('pur.order.exportTimeout');
@@ -139,7 +139,7 @@ function shortageOf(value: unknown): PurchaseOrderShortage | null {
   return { requisitionLineId: s.requisitionLineId, orderLineNos: [...s.orderLineNos], requested: s.requested, available: s.available };
 }
 
-/** 介面 4.1 SUBMIT / DELETE / CANCEL refusal (REQ_IO_A4.1.4): reason, per-line details and the re-read the screen needs. */
+/** 介面 3.1 SUBMIT / DELETE / CANCEL refusal (REQ_IO_A3.1.4): reason, per-line details and the re-read the screen needs. */
 export function purchaseOrderActionFailure(error: unknown): PurchaseOrderActionFailure {
   const body = (error instanceof HttpErrorResponse ? error.error : null) as
     { errorCode?: unknown; shortages?: unknown; lineNos?: unknown } | null;
@@ -176,7 +176,7 @@ function filterParams(params: HttpParams, filter: PurchaseOrderFilter & { sort: 
   return params;
 }
 
-/** Client for 介面 4.1: list, saved detail (also re-read for print), CSV export (006e4) and SUBMIT / DELETE / CANCEL (006f1). */
+/** Client for 介面 3.1: list, saved detail (also re-read for print), CSV export (006e4) and SUBMIT / DELETE / CANCEL (006f1). */
 @Injectable({ providedIn: 'root' })
 export class PurchaseOrderService {
   private readonly http = inject(HttpClient);

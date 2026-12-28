@@ -23,7 +23,7 @@ using MyERP.Shared.Security;
 namespace MyERP.IntegrationTests;
 
 /// <summary>
-/// WU-BI-002c4（REQ_F4117.4.1～3，BI-INV-FREEZE-005／007，ADR-265）：BI 庫存三報表 facade 以真實 SQL／HTTP 驗證——
+/// WU-BI-002c4（REQ_F4116.4.1～3，BI-INV-FREEZE-005／007，ADR-265）：BI 庫存三報表 facade 以真實 SQL／HTTP 驗證——
 /// 每頁同時要求 BI.INVENTORY_REPORT.VIEW 與 INV.REPORT.VIEW；只委派 INV owner 契約，結果與 INV 路由一致；
 /// BI 首頁的 sourceSetToken 可開 BI／INV 其他視圖；BI 權限在頁間被收回時下一頁 403，不回放保存集合。
 /// </summary>

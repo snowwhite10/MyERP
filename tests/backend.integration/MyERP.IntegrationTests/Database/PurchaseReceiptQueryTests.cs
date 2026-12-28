@@ -14,7 +14,7 @@ using MyERP.Shared.Security;
 namespace MyERP.IntegrationTests.Database;
 
 /// <summary>
-/// WU-PUR-007a10（REQ_F4114.2.1／2.6，PUR-RECV-DEL-001～004、PUR-RECV-LST-001～004）：收貨 Draft 軟刪、LIST 與 CSV，
+/// WU-PUR-007a10（REQ_F4113.2.1／2.6，PUR-RECV-DEL-001～004、PUR-RECV-LST-001～004）：收貨 Draft 軟刪、LIST 與 CSV，
 /// 真實 SQL 驗資料範圍、篩選、穩定排序及刪除後零變更。
 /// </summary>
 public sealed class PurchaseReceiptQueryTests(TestDatabase database)

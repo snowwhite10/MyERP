@@ -6,7 +6,7 @@ Status: Accepted
 
 ## Context
 
-WU-PUR-007e3 (介面 4.5／4.6 receipt create／edit form) needs, for a user who may hold only PUR.RECEIPT.CREATE or EDIT: the approved purchase orders that can still be received, each order line's item, tracking mode, ordered／received／pending／available quantity and the base unit cost a draft would save, and active warehouses. No such endpoint existed (ADR-228 anticipated this). Reusing `/purchase-orders/*` or `/md/*` would force PUR.ORDER.VIEW／MD.VIEW, contradicting api.md ("CREATE／EDIT users obtain data through action-scoped source options"). The form plus the API exceed one 90-minute unit.
+WU-PUR-007e3 (介面 3.5／3.6 receipt create／edit form) needs, for a user who may hold only PUR.RECEIPT.CREATE or EDIT: the approved purchase orders that can still be received, each order line's item, tracking mode, ordered／received／pending／available quantity and the base unit cost a draft would save, and active warehouses. No such endpoint existed (ADR-228 anticipated this). Reusing `/purchase-orders/*` or `/md/*` would force PUR.ORDER.VIEW／MD.VIEW, contradicting api.md ("CREATE／EDIT users obtain data through action-scoped source options"). The form plus the API exceed one 90-minute unit.
 
 ## Decision
 

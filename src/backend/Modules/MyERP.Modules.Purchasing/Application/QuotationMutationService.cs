@@ -66,7 +66,7 @@ public sealed class QuotationMutationService(MyErpDbContext db, RequisitionCompa
         }, token);
     }
 
-    /// <summary>REQ_F4114.5.4：按版本撤回目前有效報價，保留所有不可變修訂。</summary>
+    /// <summary>REQ_F4113.5.4：按版本撤回目前有效報價，保留所有不可變修訂。</summary>
     public async Task<QuotationDetail> WithdrawAsync(long rfqId, long quotationId, int version,
         CancellationToken token = default) => await InTransactionAsync(async () =>
     {

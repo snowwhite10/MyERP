@@ -9,7 +9,7 @@ using MyERP.Shared.Security;
 namespace MyERP.IntegrationTests.Database;
 
 /// <summary>
-/// WU-PUR-006c2（REQ_F4114.1.6、BR-PUR-025，PUR-PO-008／012～014／016／017）：採購單 CANCEL 以真實 SQL 與真實 SYS
+/// WU-PUR-006c2（REQ_F4113.1.6、BR-PUR-025，PUR-PO-008／012～014／016／017）：採購單 CANCEL 以真實 SQL 與真實 SYS
 /// 審批引擎驗收——只取消尚無收貨的已核准訂單，同交易聚合釋回一次請購量、清旗標、保存原因；SYS 歷史、單號與保存行保留。
 /// 重複／併發取消不二次釋回；Draft／PendingApproval／Rejected／有收貨 422；請購行或訂單 UPDATE 故障及釋回不一致整筆回滾後
 /// 可原版本重試且只釋回一次；原因、版本、權限、範圍、他公司各自守門且零變更。

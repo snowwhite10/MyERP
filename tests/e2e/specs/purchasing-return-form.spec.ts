@@ -3,7 +3,7 @@ import type { Page } from '@playwright/test';
 import { chooseLanguage, chooseTheme, expect, test } from '../support/fixtures';
 
 /**
- * 介面 4.17／4.18 採購退貨建立／修訂（WU-PUR-007e5b，REQ_F4114.7.2）：模擬後端選項與保存，每個情境同時斷言畫面訊息與
+ * 介面 3.17／3.18 採購退貨建立／修訂（WU-PUR-007e5b，REQ_F4113.7.2）：模擬後端選項與保存，每個情境同時斷言畫面訊息與
  * 後端實際收到／保存的資料（body 精確十進位文字、批號／序號選取、出庫倉、保存筆數、拒絕時零保存）。
  */
 type Status = 'Draft' | 'Rejected' | 'PendingApproval' | 'Posted';
@@ -89,8 +89,8 @@ test('PUR-RET-UI-E09 New return from the list: choose the order, return with pic
   await expect(form.getByRole('heading', { name: '新增採購退貨' })).toBeVisible();
   await expect(form.getByTestId('pur-rt-form-order-hint')).toHaveText('請先選擇有已過帳收貨的採購單，以載入可退的收貨行。');
   await expect(form.getByTestId('pur-rt-form-save')).toBeDisabled();
-  await capture(page, '4.17-empty-light-zh-Hant');
-  await chooseTheme(page, 'dark'); await capture(page, '4.17-empty-dark-zh-Hant'); await chooseTheme(page, 'light');
+  await capture(page, '3.17-empty-light-zh-Hant');
+  await chooseTheme(page, 'dark'); await capture(page, '3.17-empty-dark-zh-Hant'); await chooseTheme(page, 'light');
 
   await pick(page, form.getByTestId('pur-rt-form-order'), 40);
   await expect(form.getByTestId('pur-rt-form-supplier')).toHaveText('SUP5 · 大同五金 · USD');
@@ -112,14 +112,14 @@ test('PUR-RET-UI-E09 New return from the list: choose the order, return with pic
   await expect(form.getByTestId('pur-rt-form-capture-1')).toHaveText('批號／序號合計 1，數量為 3。草稿可以儲存，但送審時兩者必須相等。');
   await form.getByTestId('pur-rt-form-quantity-2').fill('1');
   await form.getByTestId('pur-rt-form-serial-2-1').check();
-  await capture(page, '4.17-filled-light-zh-Hant');
-  await chooseTheme(page, 'dark'); await capture(page, '4.17-filled-dark-zh-Hant'); await chooseTheme(page, 'light');
+  await capture(page, '3.17-filled-light-zh-Hant');
+  await chooseTheme(page, 'dark'); await capture(page, '3.17-filled-dark-zh-Hant'); await chooseTheme(page, 'light');
   await chooseLanguage(page, 'en');
   await expect(form.getByRole('heading', { name: 'New purchase return' })).toBeVisible();
-  await capture(page, '4.17-filled-light-en');
+  await capture(page, '3.17-filled-light-en');
   await chooseLanguage(page, 'zh-Hans');
   await expect(form.getByRole('heading', { name: '新增采购退货' })).toBeVisible();
-  await capture(page, '4.17-filled-light-zh-Hans');
+  await capture(page, '3.17-filled-light-zh-Hans');
   await chooseLanguage(page, 'zh-Hant');
 
   await form.getByTestId('pur-rt-form-quantity-0').fill('3');
@@ -133,7 +133,7 @@ test('PUR-RET-UI-E09 New return from the list: choose the order, return with pic
       tracking: [{ lotNo: 'L-2028-01', quantity: '1' }, { lotNo: 'L-2028-02', quantity: '2' }] },
     { lineNumber: 3, receiptLineId: 503, quantity: '1', warehouseId: null, tracking: [{ serialNo: 'SN-0002', quantity: '1' }] }] }]);
   expect(backend.saved).toBe(1);
-  await capture(page, '4.17-success-light-zh-Hant');
+  await capture(page, '3.17-success-light-zh-Hant');
 });
 
 test('PUR-RET-UI-E10 validation, a quantity refusal naming the receipt line and a 500 explain why and save nothing', async ({ page, pageErrors }) => {
@@ -156,8 +156,8 @@ test('PUR-RET-UI-E10 validation, a quantity refusal naming the receipt line and 
   await expect(form.getByTestId('pur-rt-form-lot-over-1-1')).toHaveText('超過此批號收貨的 2。');
   await expect(form.getByTestId('pur-rt-form-tracking-over-2')).toHaveText('批號或序號數量合計超過退貨數量。');
   expect(backend.posts).toHaveLength(0);
-  await capture(page, '4.17-validation-light-zh-Hant');
-  await chooseTheme(page, 'dark'); await capture(page, '4.17-validation-dark-zh-Hant'); await chooseTheme(page, 'light');
+  await capture(page, '3.17-validation-light-zh-Hant');
+  await chooseTheme(page, 'dark'); await capture(page, '3.17-validation-dark-zh-Hant'); await chooseTheme(page, 'light');
 
   await form.getByTestId('pur-rt-form-date').fill('2028-02-29');
   await form.getByTestId('pur-rt-form-quantity-0').fill('6');
@@ -172,8 +172,8 @@ test('PUR-RET-UI-E10 validation, a quantity refusal naming the receipt line and 
   await expect(form.getByTestId('pur-rt-form-shortage-0')).toHaveText('申請 6，但只剩 5.999999 可退。');
   await expect(form.getByTestId('pur-rt-form-line-0')).toHaveClass(/refused/);
   await expect(form.getByTestId('pur-rt-form-line-1')).not.toHaveClass(/refused/);
-  await capture(page, '4.17-422-light-zh-Hant');
-  await chooseTheme(page, 'dark'); await capture(page, '4.17-422-dark-zh-Hant'); await chooseTheme(page, 'light');
+  await capture(page, '3.17-422-light-zh-Hant');
+  await chooseTheme(page, 'dark'); await capture(page, '3.17-422-dark-zh-Hant'); await chooseTheme(page, 'light');
 
   backend.next = { status: 500, body: { traceId: 'rt-trace-500' } };
   await form.getByTestId('pur-rt-form-save').click();
@@ -181,7 +181,7 @@ test('PUR-RET-UI-E10 validation, a quantity refusal naming the receipt line and 
   // 5xx 可能發生在提交之後：不得說「沒有任何變更」，改請用戶先核對列表（ADR-235）。
   await expect(form.getByTestId('pur-rt-form-error')).toContainText('無法確認採購退貨是否已儲存。請先到採購退貨列表核對，再決定是否重新儲存。');
   await expect(form.getByTestId('pur-rt-form-error')).not.toContainText('沒有任何變更');
-  await capture(page, '4.17-500-light-zh-Hant');
+  await capture(page, '3.17-500-light-zh-Hant');
   expect(backend.posts).toHaveLength(2);
   expect(backend.saved).toBe(0);
 });
@@ -200,17 +200,17 @@ test('PUR-RET-UI-E11 Revise a rejected return from its detail: saved lot pick ke
   await expect(form.getByTestId('pur-rt-form-lot-qty-0-0')).toHaveValue('2.5');
   await expect(form.getByTestId('pur-rt-form-lot-qty-0-1')).toHaveValue('');
   await expect(form.getByTestId('pur-rt-form-warehouse-0')).toHaveText('收貨倉庫：WH-A · 台北主倉');
-  await capture(page, '4.18-rejected-light-zh-Hant');
-  await chooseTheme(page, 'dark'); await capture(page, '4.18-rejected-dark-zh-Hant'); await chooseTheme(page, 'light');
-  await chooseLanguage(page, 'en'); await capture(page, '4.18-rejected-light-en');
-  await chooseLanguage(page, 'zh-Hans'); await capture(page, '4.18-rejected-light-zh-Hans'); await chooseLanguage(page, 'zh-Hant');
+  await capture(page, '3.18-rejected-light-zh-Hant');
+  await chooseTheme(page, 'dark'); await capture(page, '3.18-rejected-dark-zh-Hant'); await chooseTheme(page, 'light');
+  await chooseLanguage(page, 'en'); await capture(page, '3.18-rejected-light-en');
+  await chooseLanguage(page, 'zh-Hans'); await capture(page, '3.18-rejected-light-zh-Hans'); await chooseLanguage(page, 'zh-Hant');
 
   await form.getByTestId('pur-rt-form-quantity-1').fill('1');
   backend.next = { status: 409, body: { errorCode: 'COMMON.CONCURRENCY.CONFLICT' } };
   await form.getByTestId('pur-rt-form-save').click();
   await expect(form.getByTestId('pur-rt-form-reload')).toBeVisible();
   await expect(form.getByTestId('pur-rt-form-quantity-1')).toHaveValue('1');
-  await capture(page, '4.18-409-light-zh-Hant');
+  await capture(page, '3.18-409-light-zh-Hant');
   await form.getByTestId('pur-rt-form-save').click();
   await expect(page.getByText('採購退貨 PRT-202802-0077 修改已儲存並回到草稿（1 行）。請再次送審。')).toBeVisible();
   await expect(page.getByTestId('pur-return-detail-status')).toContainText('草稿');
@@ -237,12 +237,12 @@ test('PUR-RET-UI-E12 a save that times out says the server could not be reached 
   await expect(page).toHaveURL(/\/new$/);
   expect(backend.posts).toHaveLength(1);
   expect(backend.saved).toBe(0);
-  await capture(page, '4.17-timeout-light-zh-Hant');
-  await chooseTheme(page, 'dark'); await capture(page, '4.17-timeout-dark-zh-Hant');
+  await capture(page, '3.17-timeout-light-zh-Hant');
+  await chooseTheme(page, 'dark'); await capture(page, '3.17-timeout-dark-zh-Hant');
   await chooseLanguage(page, 'zh-Hans');
   await expect(form.getByTestId('pur-rt-form-error')).toContainText('无法确认采购退货是否已保存');
-  await capture(page, '4.17-timeout-dark-zh-Hans');
+  await capture(page, '3.17-timeout-dark-zh-Hans');
   await chooseTheme(page, 'light'); await chooseLanguage(page, 'en');
   await expect(form.getByTestId('pur-rt-form-error')).toContainText('Could not confirm whether the purchase return was saved.');
-  await capture(page, '4.17-timeout-light-en');
+  await capture(page, '3.17-timeout-light-en');
 });

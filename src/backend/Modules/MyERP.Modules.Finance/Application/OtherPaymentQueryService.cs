@@ -9,7 +9,7 @@ using MyERP.Shared.Security;
 namespace MyERP.Modules.Finance.Application;
 
 /// <summary>
-/// Other payment list filters (WU-FI-008b3a, REQ_F4116.4.1). <c>Keyword</c> (≤ 50) matches document number,
+/// Other payment list filters (WU-FI-008b3a, REQ_F4115.4.1). <c>Keyword</c> (≤ 50) matches document number,
 /// withdrawal reference or payee; <see cref="From"/>/<see cref="To"/> are inclusive business dates. Deleted documents
 /// are never listed.
 /// </summary>
@@ -33,7 +33,7 @@ public sealed record OtherPaymentSummary(long Id, string DocumentNo, string Paye
     OtherPaymentDocumentStatus Status, int Version, long? JournalId);
 
 /// <summary>
-/// REQ_F4116.4.1 read side (WU-FI-008b3a): current-company live other payment documents with company-wide data scope
+/// REQ_F4115.4.1 read side (WU-FI-008b3a): current-company live other payment documents with company-wide data scope
 /// like the other FI documents (ADR-075). Sort: one of businessDate (default descending), documentNo, amount, with ID
 /// as the stable tie-breaker. MD labels are fetched once per distinct category / fund account on the page.
 /// </summary>

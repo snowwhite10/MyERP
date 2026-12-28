@@ -26,7 +26,7 @@ using MyERP.Shared.Security;
 namespace MyERP.IntegrationTests;
 
 /// <summary>
-/// FI-AP-SETTLE-WF-001～006（WU-FI-006b2，REQ_F4116.6.4／6.5，BR-FI-168/169、BR-FI-172）：付款核銷送審／撤回與 SYS
+/// FI-AP-SETTLE-WF-001～006（WU-FI-006b2，REQ_F4115.6.4／6.5，BR-FI-168/169、BR-FI-172）：付款核銷送審／撤回與 SYS
 /// 最終審批同交易過帳，經真實 HTTP、真實 SQL、真實 SYS 審批引擎與授權。付款先經真實 API 零步驟過帳（未核銷＝金額），
 /// 應付以已過帳列直接寫入。核准 → 借 2141 應付／貸 1191 暫付款、<c>ap_payment_settlement</c>＋逐行分配、付款未核銷與
 /// 應付未清同減、單據 Posted；駁回 → Rejected 無帳務；零步驟送審即過帳；送審重驗 Draft 規則（逐行 422）；最終核准時
@@ -127,7 +127,7 @@ public sealed partial class PurchasePaymentSettlementWorkflowHttpTests(TestDatab
     [Fact]
     public async Task FI_AP_SETTLE_WF_002_RejectionReturnsTheWriteOffForEditingWithoutBalanceChanges()
     {
-        // 駁回（REQ_F4116.6.5）：SYS 駁回 → Rejected v3、無核銷列與分配、付款與應付餘額不變；修改回 Draft 後可再送審。
+        // 駁回（REQ_F4115.6.5）：SYS 駁回 → Rejected v3、無核銷列與分配、付款與應付餘額不變；修改回 Draft 後可再送審。
         var setup = await SetupAsync();
         var (approverId, approver) = await LoginWithIdAsync(setup.Company, Approver);
         await FlowAsync(setup, approverId);

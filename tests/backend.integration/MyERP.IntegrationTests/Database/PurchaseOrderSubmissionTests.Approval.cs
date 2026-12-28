@@ -13,7 +13,7 @@ using MyERP.Shared.Infrastructure.Persistence;
 namespace MyERP.IntegrationTests.Database;
 
 /// <summary>
-/// WU-PUR-006b2（REQ_F4114.1.4／1.5、BR-PUR-024，PUR-PO-004／015／022）：採購單 SYS 最終決定以真實 SQL 與真實 SYS
+/// WU-PUR-006b2（REQ_F4113.1.4／1.5、BR-PUR-024，PUR-PO-004／015／022）：採購單 SYS 最終決定以真實 SQL 與真實 SYS
 /// <see cref="ApprovalWorkflowService"/> 驗收——處理器經 <see cref="PurchasingModule"/> 註冊解析；多級中間核准不重消耗、
 /// 最終核准保留消耗；駁回同交易聚合釋回一次並清旗標；重複／過時決定 409 不二次釋回；釋回途中故障整筆回滾後只釋回一次。
 /// </summary>

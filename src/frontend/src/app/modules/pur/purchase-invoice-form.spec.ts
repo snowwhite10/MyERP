@@ -42,7 +42,7 @@ const detailJson = (status = 'Draft') => `{"id":77,"supplierId":5,"purchaseOrder
   "tax":0.1100,"gross":2.3100,"differences":[]}]}`;
 const unprocessable = { status: 422, statusText: 'Unprocessable' };
 
-describe('PUR-INV-UI 介面 4.20 rules (WU-PUR-008c2b)', () => {
+describe('PUR-INV-UI 介面 3.20 rules (WU-PUR-008c2b)', () => {
   it('PUR-INV-UI-020 line amounts mirror BR-PUR-036e: round to 4 decimals half away from zero, exact beyond double precision', () => {
     expect(purchaseInvoiceLineAmounts('3', '1.005', '5')).toEqual({ net: '3.0150', tax: '0.1508', gross: '3.1658' });
     expect(purchaseInvoiceLineAmounts('1', '0.00005', '12.5')).toEqual({ net: '0.0001', tax: '0.0000', gross: '0.0001' });
@@ -93,7 +93,7 @@ describe('PUR-INV-UI 介面 4.20 rules (WU-PUR-008c2b)', () => {
   });
 });
 
-describe('PUR-INV-UI 介面 4.20／4.21 form (WU-PUR-008c2b)', () => {
+describe('PUR-INV-UI 介面 3.20／3.21 form (WU-PUR-008c2b)', () => {
   let granted: string[];
   let select: ReturnType<typeof vi.fn>;
   let success: ReturnType<typeof vi.fn>;
@@ -357,7 +357,7 @@ describe('PUR-INV-UI 介面 4.20／4.21 form (WU-PUR-008c2b)', () => {
     expect(other.text('pur-iv-form-load-error')).toContain('This purchase invoice cannot be found.');
   });
 
-  it('PUR-INV-UI-026 4.19 shows "New invoice" only with CREATE, "Edit" only on a Draft with EDIT, and opens ?id= after saving', async () => {
+  it('PUR-INV-UI-026 3.19 shows "New invoice" only with CREATE, "Edit" only on a Draft with EDIT, and opens ?id= after saving', async () => {
     TestBed.overrideProvider(ActivatedRoute, { useValue: { snapshot: { paramMap: convertToParamMap({}), queryParamMap: convertToParamMap({ id: '77' }) } } });
     const fixture = TestBed.createComponent(PurchaseInvoicePage);
     fixture.detectChanges(); await settle();

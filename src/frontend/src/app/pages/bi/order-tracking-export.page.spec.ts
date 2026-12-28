@@ -14,7 +14,7 @@ import { PurchaseOrderTrackingPage } from './purchase-order-tracking.page';
 import { SalesOrderTrackingPage } from './sales-order-tracking.page';
 
 /**
- * WU-BI-002c6d-T (REQ_F4117.1.5 / REQ_F4117.2.5, BR-BI-040, ADR-281): the frozen tracking CSV export of both order
+ * WU-BI-002c6d-T (REQ_F4116.1.5 / REQ_F4116.2.5, BR-BI-040, ADR-281): the frozen tracking CSV export of both order
  * tracking pages. The export reopens the first page's sourceSetToken with the applied filters, downloads only a file
  * whose real data rows equal X-Export-Row-Count and the shown full-set count, and every failure names its cause
  * without a success notice or a download (BI-TRACK-EXP-002／004／007／008, UI level).

@@ -2,7 +2,7 @@ import { readFile } from 'node:fs/promises';
 import type { Page } from '@playwright/test';
 import { expect, test } from '../support/fixtures';
 
-// WU-BI-002c6d-T（REQ_F4117.1.5／2.5，BR-BI-040，BI-TRACK-EXP-001／002／004／005／007／008）：purchase and sales order tracking
+// WU-BI-002c6d-T（REQ_F4116.1.5／2.5，BR-BI-040，BI-TRACK-EXP-001／002／004／005／007／008）：purchase and sales order tracking
 // frozen CSV export. API responses are mocked (page.route); each case asserts both the screen (notice / error / reason) and the
 // data (the export request carries page 1's sourceSetToken and the applied filters; the saved file's rows equal the notice).
 interface Case { name: string; path: string; prefix: string; api: string; row: (id: number) => string; tooLarge: string }

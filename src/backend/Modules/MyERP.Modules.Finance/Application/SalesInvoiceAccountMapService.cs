@@ -83,7 +83,7 @@ public static class SalesInvoiceAccountMapRules
 }
 
 /// <summary>
-/// WU-FI-002a4b（ADR-110、REQ_F4116.8.5）：authorised read and create-or-update of the current company's SD invoice
+/// WU-FI-002a4b（ADR-110、REQ_F4115.8.5）：authorised read and create-or-update of the current company's SD invoice
 /// account map. The row version is the GL mapping version (ADR-109), so a save that changes no account returns
 /// changed=false and leaves the version alone; a real change increments it through the audit interceptor and is
 /// audited as CREATE/UPDATE. Every code must be postable in MD at save time (posting re-checks it).

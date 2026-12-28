@@ -144,7 +144,7 @@ test.describe('真實 API 採購發票建立／修訂表單（畫面金額＝SQL
     await expect(form.getByTestId('pur-iv-form-amounts-0')).toHaveText('未稅 3.015 · 稅額 0.1508 · 含稅 3.1658 TWD');
     await expect(form.getByTestId('pur-iv-form-amounts-1')).toHaveText('未稅 31.25 · 稅額 0 · 含稅 31.25 TWD');
     await expect(form.getByTestId('pur-iv-form-total-gross')).toHaveText('34.4158 TWD');
-    await capture(page, '4.20-real-filled-light-zh-Hant');
+    await capture(page, '3.20-real-filled-light-zh-Hant');
     await form.getByTestId('pur-iv-form-save').click();
     await expect(page.getByText(`採購發票 ${NUMBER} 已儲存為草稿（2 行）。比對前不會預留收貨數量。`)).toBeVisible();
     await expect(page.getByTestId('pur-invoice-detail')).toHaveAttribute('aria-label', NUMBER);
@@ -162,7 +162,7 @@ test.describe('真實 API 採購發票建立／修訂表單（畫面金額＝SQL
       { lineNo: 2, receiptLineId: source.second, quantity: '2.500000', unitPrice: '12.500000', taxRate: '0.0000',
         net: '31.2500', tax: '0.0000', gross: '31.2500' }]);
     expect(Number(reservedTotal(source))).toBe(0);
-    await capture(page, '4.20-real-saved-light-zh-Hant');
+    await capture(page, '3.20-real-saved-light-zh-Hant');
   });
 
   test('PUR-INV-REAL-009 the 4.21 form revises the Draft from its detail and SQL keeps the new version and amounts', async ({ page }) => {
@@ -181,7 +181,7 @@ test.describe('真實 API 採購發票建立／修訂表單（畫面金額＝SQL
     await expect(form.getByTestId('pur-iv-form-amounts-0')).toHaveText('未稅 4.02 · 稅額 0.201 · 含稅 4.221 TWD');
     await expect(form.getByTestId('pur-iv-form-amounts-1')).toHaveText('未稅 30.8642 · 稅額 0 · 含稅 30.8642 TWD');
     await expect(form.getByTestId('pur-iv-form-total-gross')).toHaveText('35.0852 TWD');
-    await chooseTheme(page, 'dark'); await capture(page, '4.21-real-filled-dark-zh-Hant'); await chooseTheme(page, 'light');
+    await chooseTheme(page, 'dark'); await capture(page, '3.21-real-filled-dark-zh-Hant'); await chooseTheme(page, 'light');
     await form.getByTestId('pur-iv-form-save').click();
     await expect(page.getByText(`採購發票 ${NUMBER} 修改已儲存（2 行）。`)).toBeVisible();
     await expect(page.getByTestId('pur-invoice-detail')).toContainText('35.0852');
@@ -218,7 +218,7 @@ test.describe('真實 API 採購發票建立／修訂表單（畫面金額＝SQL
     // Data: still the one revised invoice, unchanged.
     expect(headers()).toEqual(before);
     expect(lines(before[0]!.id)).toEqual(savedLines);
-    await capture(page, '4.20-real-409-light-zh-Hant');
+    await capture(page, '3.20-real-409-light-zh-Hant');
   });
 
   test('PUR-INV-REAL-011 viewer sees the invoice without new or edit, /new is forbidden and the form APIs answer 403', async ({ page }) => {
@@ -247,6 +247,6 @@ test.describe('真實 API 採購發票建立／修訂表單（畫面金額＝SQL
     } finally { await api.dispose(); }
     // Data: the viewer wrote nothing.
     expect(headers()).toEqual([invoice]);
-    await capture(page, '4.20-real-viewer-forbidden-light-zh-Hant');
+    await capture(page, '3.20-real-viewer-forbidden-light-zh-Hant');
   });
 });

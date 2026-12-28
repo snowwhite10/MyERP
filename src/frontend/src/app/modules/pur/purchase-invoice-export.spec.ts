@@ -52,7 +52,7 @@ describe('PUR-INV-EXPORT-UI-U01 purchaseInvoiceExportFailure', () => {
   });
 });
 
-describe('PUR-INV-EXPORT-UI 介面 4.19 export button', () => {
+describe('PUR-INV-EXPORT-UI 介面 3.19 export button', () => {
   let granted: string[];
   let clicks: ReturnType<typeof vi.spyOn>;
   beforeEach(() => {

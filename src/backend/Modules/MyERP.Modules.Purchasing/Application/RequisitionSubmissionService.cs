@@ -10,7 +10,7 @@ namespace MyERP.Modules.Purchasing.Application;
 
 public sealed record RequisitionSubmissionResult(RequisitionDetail Requisition, ApprovalState Approval);
 
-/// <summary>REQ_F4114.3.4：在同一資料庫交易中送審請購與更新單據狀態。</summary>
+/// <summary>REQ_F4113.3.4：在同一資料庫交易中送審請購與更新單據狀態。</summary>
 public sealed class RequisitionSubmissionService(MyErpDbContext db, RequisitionCompanyAccess access,
     ICurrentAuthorization authorization, IRequisitionItemGuard items, IApprovalWorkflowService workflow)
 {

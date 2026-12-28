@@ -19,7 +19,7 @@ export const SALES_ORDER_TRACKING_VIEW_PERMISSIONS = ['BI.SALES_REPORT.VIEW', 'S
 const STATUSES: Readonly<Record<string, string>> = { Approved: `${K}.statuses.approved`, Cancelled: `${K}.statuses.cancelled` };
 
 /**
- * BI Sales Order Tracking (interface 4.4.1.7.5, REQ_F4117.2.1, WU-BI-002c7e2). "Run report" captures one SD saved
+ * BI Sales Order Tracking (interface 4.4.1.6.5, REQ_F4116.2.1, WU-BI-002c7e2). "Run report" captures one SD saved
  * tracking set; later pages follow its `nextToken`. Export reopens the same saved set with its sourceSetToken.
  */
 @Component({

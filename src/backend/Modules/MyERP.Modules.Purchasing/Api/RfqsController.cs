@@ -15,7 +15,7 @@ public sealed record QuotationRfqContext(long Id, string Status,
 public sealed record QuotationContext(QuotationRfqContext Rfq,
     IReadOnlyList<QuotationCurrencyOption> Currencies, IReadOnlyList<QuotationTaxRateOption> TaxRates);
 
-/// <summary>REQ_F4114.4.1：受權詢價列表與已保存詳情。</summary>
+/// <summary>REQ_F4113.4.1：受權詢價列表與已保存詳情。</summary>
 [ApiController]
 [Route("api/v1/pur/rfqs")]
 [Produces("application/json")]
@@ -91,7 +91,7 @@ public sealed class RfqsController(RfqQueryService queries, RfqDraftService draf
     [ProducesResponseType<RfqDetail>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
     public Task<RfqDetail> GetForEdit(long id, CancellationToken token) => queries.GetForEditAsync(id, token);
-    /// <summary>REQ_F4114.6.2：讀取目前詢價版本及不可變決標快照，限比價可見範圍。</summary>
+    /// <summary>REQ_F4113.6.2：讀取目前詢價版本及不可變決標快照，限比價可見範圍。</summary>
     [HttpGet("{id:long}/award-context")]
     [RequirePermission(PurchasingPermissions.RfqCompare)]
     [ProducesResponseType<RfqAwardContext>(StatusCodes.Status200OK)]
@@ -100,7 +100,7 @@ public sealed class RfqsController(RfqQueryService queries, RfqDraftService draf
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
     public Task<RfqAwardContext> GetAwardContext(long id, CancellationToken token) =>
         queries.GetAwardContextAsync(id, token);
-    /// <summary>REQ_F4114.6.2：按詢價版本逐行決標，保存當日價格、稅率、匯率及理由快照。</summary>
+    /// <summary>REQ_F4113.6.2：按詢價版本逐行決標，保存當日價格、稅率、匯率及理由快照。</summary>
     [HttpPost("{id:long}/awards")]
     [RequirePermission(PurchasingPermissions.RfqAward)]
     [ProducesResponseType<RfqAwardResult>(StatusCodes.Status201Created)]
@@ -114,7 +114,7 @@ public sealed class RfqsController(RfqQueryService queries, RfqDraftService draf
         CancellationToken token) => StatusCode(StatusCodes.Status201Created,
             await awards.AwardAsync(id, input, token));
 
-    /// <summary>REQ_F4114.6.3：將指定決標行原子轉為一張採購單草稿。</summary>
+    /// <summary>REQ_F4113.6.3：將指定決標行原子轉為一張採購單草稿。</summary>
     [HttpPost("{id:long}/orders")]
     [RequirePermission(PurchasingPermissions.RfqConvert)]
     [ProducesResponseType<RfqConversionResult>(StatusCodes.Status201Created)]
@@ -177,7 +177,7 @@ public sealed class RfqsController(RfqQueryService queries, RfqDraftService draf
     public Task<QuotationDetail> GetQuotation(long id, long quotationId,
         CancellationToken token) => quotations.GetAsync(id, quotationId, token);
 
-    /// <summary>REQ_F4114.5.2：受邀供應商逐行首版報價，驗目前有效的 MD 幣別與稅率。</summary>
+    /// <summary>REQ_F4113.5.2：受邀供應商逐行首版報價，驗目前有效的 MD 幣別與稅率。</summary>
     [HttpPost("{id:long}/quotations")]
     [RequirePermission(PurchasingPermissions.QuotationQuote)]
     [ProducesResponseType<QuotationDetail>(StatusCodes.Status201Created)]
@@ -194,7 +194,7 @@ public sealed class RfqsController(RfqQueryService queries, RfqDraftService draf
         return CreatedAtAction(nameof(GetQuotation), new { id, quotationId = result.Id }, result);
     }
 
-    /// <summary>REQ_F4114.5.3：以目前版本建立新修訂，保留全部舊版。</summary>
+    /// <summary>REQ_F4113.5.3：以目前版本建立新修訂，保留全部舊版。</summary>
     [HttpPost("{id:long}/quotations/{quotationId:long}/revisions")]
     [RequirePermission(PurchasingPermissions.QuotationQuote)]
     [ProducesResponseType<QuotationDetail>(StatusCodes.Status200OK)]
@@ -208,7 +208,7 @@ public sealed class RfqsController(RfqQueryService queries, RfqDraftService draf
         [FromQuery] int version, [FromBody] QuotationInput input, CancellationToken token) =>
         quotationMutations.ReviseAsync(id, quotationId, version, input, token);
 
-    /// <summary>REQ_F4114.5.4：撤回未決標的有效報價；歷史修訂保持可查。</summary>
+    /// <summary>REQ_F4113.5.4：撤回未決標的有效報價；歷史修訂保持可查。</summary>
     [HttpPost("{id:long}/quotations/{quotationId:long}/withdraw")]
     [RequirePermission(PurchasingPermissions.QuotationQuote)]
     [ProducesResponseType<QuotationDetail>(StatusCodes.Status200OK)]

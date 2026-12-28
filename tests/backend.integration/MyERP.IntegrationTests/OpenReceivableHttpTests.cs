@@ -21,7 +21,7 @@ using MyERP.Shared.Security;
 namespace MyERP.IntegrationTests;
 
 /// <summary>
-/// FI-COLL-OPEN-001～005（WU-FI-005c2a，ADR-132，REQ_F4116.5.9，BR-FI-162）：核銷表單用的客戶未清應收讀取 API。
+/// FI-COLL-OPEN-001～005（WU-FI-005c2a，ADR-132，REQ_F4115.5.9，BR-FI-162）：核銷表單用的客戶未清應收讀取 API。
 /// 真實 SQL＋真實 SYS 授權：路由與 Swagger、只限 AR.SETTLEMENT.VIEW、只列本公司該客戶未清金額 &gt; 0 的應收、
 /// 過帳日上限篩選、排序白名單與分頁、無效參數 400。應收直接寫入 FI 自有的 <c>ar_posted_receivable</c>。
 /// </summary>

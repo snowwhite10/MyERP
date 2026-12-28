@@ -26,7 +26,7 @@ using SystemUser = MyERP.Modules.System.Domain.SystemUser;
 namespace MyERP.IntegrationTests.Database;
 
 /// <summary>
-/// WU-PUR-007b1（REQ_F4114.2.5、BR-PUR-030、ADR-220，PUR-RECV-POST-001～006）：收貨最終核准與零步驟 SUBMIT 以真實 SQL、
+/// WU-PUR-007b1（REQ_F4113.2.5、BR-PUR-030、ADR-220，PUR-RECV-POST-001～006）：收貨最終核准與零步驟 SUBMIT 以真實 SQL、
 /// 真實 SYS 審批引擎與真實 INV 過帳驗收——同交易把本單待審量轉已收量、逐行寫 PURCHASE_INBOUND（保存的本位幣單位成本與倉庫）、
 /// 收貨 Posted；INV 失敗或重放整筆回滾；重複決定 409 不二次過帳；未擷取批序號的追蹤物料由 SUBMIT 拒絕（007b2）。
 /// </summary>

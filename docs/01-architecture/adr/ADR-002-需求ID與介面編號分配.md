@@ -17,8 +17,8 @@ MASTER_PROMPT 13、15 節要求 MyERP 涵蓋需求基線 SRS 4.1.1 與 4.4 的�
 
 1. 模組 1–9 的子功能編號與序號**沿用基線**，只把 ID 正規化為 `REQ_F411{模組}.{子功能}.{序號}`：
    - `REQ_F411.1.x`（User）→ `REQ_F4111.1.x`
-   - `REQ_F411.8.x`（Settings → User Management，章節 4.1.1.8.6）→ `REQ_F4118.6.x`
-   - `REQ_F411.{16–19}.x`（Operation Log、Parameter、Print Settings、Logo & Stamp）→ `REQ_F4118.{16–19}.x`
+   - `REQ_F411.8.x`（Settings → User Management，章節 4.1.1.7.6）→ `REQ_F4117.6.x`
+   - `REQ_F411.{16–19}.x`（Operation Log、Parameter、Print Settings、Logo & Stamp）→ `REQ_F4117.{16–19}.x`
 2. **例外：Sales（模組 2）**。依 MASTER_PROMPT 15.1 例子，子功能 1 = Sales Quotation，2 = Sales Order，3 = Sales Outbound。所以基線 `REQ_F4112.1.x` → MyERP `REQ_F4112.2.x`，`REQ_F4112.2.x` → `REQ_F4112.3.x`（與 MASTER_PROMPT「`REQ_F4112.2.4` = Sales Order Approve」一致）。
 3. 單據類子功能的動作序號基線為：1 view、2 create、3 edit、4 approve、5 reject、6 delete（基線已是此次序）。MyERP 新增的動作（print、export、void、import 等）與新子功能，一律在既有最大序號之後**按建立次序追加**；不插隊、不重排。
 4. 已預留但尚未建立的子功能（例如 Sales Quotation）在該模組 `requirements.md` 建立時才正式寫入，但編號已在本 ADR 保留，不得另作他用。

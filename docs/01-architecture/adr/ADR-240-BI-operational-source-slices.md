@@ -6,7 +6,7 @@ Status: Accepted
 
 ## Context
 
-WU-BI-002a asks for real-SQL owner read contracts for eight PUR/SD reports (REQ_F4117.1.1–2.4) with a durable committed source set that stays fixed across pages (BR-BI-017). That is several 30–90 minute units: two owners, four report shapes each, plus a new manifest mechanism. No BI module project exists yet; its HTTP routes and pages belong to WU-BI-002c.
+WU-BI-002a asks for real-SQL owner read contracts for eight PUR/SD reports (REQ_F4116.1.1–2.4) with a durable committed source set that stays fixed across pages (BR-BI-017). That is several 30–90 minute units: two owners, four report shapes each, plus a new manifest mechanism. No BI module project exists yet; its HTTP routes and pages belong to WU-BI-002c.
 
 PUR's saved quantities also need an explicit reading of BR-BI-013's tracking formula. PUR records `posted_received` and `pending_receipt_reserved` on the order line (CHECK `posted_received + pending_receipt_reserved <= quantity`) and `posted_returned` on the receipt line. A Posted return does not lower the order line's `posted_received`, and receipt options offer `quantity − posted_received − pending` — a return does not reopen the order for receiving.
 
@@ -14,10 +14,10 @@ PUR's saved quantities also need an explicit reading of BR-BI-013's tracking for
 
 Split the parent (not counted) into:
 
-- **WU-BI-002a1** PUR order tracking (REQ_F4117.1.1) — this unit.
-- **WU-BI-002a2** PUR purchase detail and by-product/by-supplier summaries (REQ_F4117.1.2–4).
-- **WU-BI-002a3** SD order tracking (REQ_F4117.2.1).
-- **WU-BI-002a4** SD sales detail and by-product/by-client summaries (REQ_F4117.2.2–4).
+- **WU-BI-002a1** PUR order tracking (REQ_F4116.1.1) — this unit.
+- **WU-BI-002a2** PUR purchase detail and by-product/by-supplier summaries (REQ_F4116.1.2–4).
+- **WU-BI-002a3** SD order tracking (REQ_F4116.2.1).
+- **WU-BI-002a4** SD sales detail and by-product/by-client summaries (REQ_F4116.2.2–4).
 - **WU-BI-002a5** owner-held durable manifest and continuation token for the PUR/SD reads (BR-BI-017; reuse the ADR-093/094 rule shapes), including backdated-commit and changed-scope cases (BI-OPS-010).
 
 WU-BI-002a1 decisions:

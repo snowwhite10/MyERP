@@ -57,7 +57,11 @@ public sealed class DocumentGenerationTests
             File.WriteAllText(Path.Combine(root, "docs", "02-modules", "SD", "data-structure.md"),
                 "```mermaid\nerDiagram\n X ||--o{ Y : third\n```\n");
             var renderer = new RecordingMermaidRenderer();
-            var context = new GenerationContext(new RepositoryLayout(root), new RequirementSet(),
+            // ER diagrams are output only for developed modules (modules with an interface in the set).
+            var set = new RequirementSet();
+            set.Interfaces.Add(new InterfaceDefinition(1, 1, "Login Interface", [], new SourceLocation("SYS/ui-spec.md", 1)));
+            set.Interfaces.Add(new InterfaceDefinition(2, 1, "Sales Quotation View Interface", [], new SourceLocation("SD/ui-spec.md", 1)));
+            var context = new GenerationContext(new RepositoryLayout(root), set,
                 DatabaseSchema.Unavailable("test"), new DateOnly(2026, 10, 25));
 
             using var stream = new MemoryStream();
@@ -150,14 +154,14 @@ public sealed class DocumentGenerationTests
         var set = new RequirementSourceLoader(RepositoryLayout.Discover(Directory.GetCurrentDirectory())).Load();
 
         set.Functional.Select(r => r.Id).Should().Contain([
-            "REQ_F4115.14.1", "REQ_F4115.14.2", "REQ_F4115.14.3"]);
+            "REQ_F4114.14.1", "REQ_F4114.14.2", "REQ_F4114.14.3"]);
         set.DataStructures.Should().ContainSingle(r => r.Id == "REQ_DS43.73" &&
             r.TableName == "inv_safety_stock_threshold");
-        set.Interfaces.Should().ContainSingle(i => i.Module == 5 && i.Number == 24 &&
+        set.Interfaces.Should().ContainSingle(i => i.Module == 4 && i.Number == 24 &&
             i.Name == "Safety Stock View Interface");
-        set.InterfaceItems.Where(i => i.Module == 5 && i.Interface == 24)
+        set.InterfaceItems.Where(i => i.Module == 4 && i.Interface == 24)
             .Select(i => i.Id).Should().Contain([
-                "REQ_IO_A5.24.1", "REQ_IO_A5.24.2", "REQ_IO_A5.24.8"]);
+                "REQ_IO_A4.24.1", "REQ_IO_A4.24.2", "REQ_IO_A4.24.8"]);
     }
 
     [Fact]
@@ -166,15 +170,15 @@ public sealed class DocumentGenerationTests
         var set = new RequirementSourceLoader(RepositoryLayout.Discover(Directory.GetCurrentDirectory())).Load();
 
         set.Functional.Select(r => r.Id).Should().Contain([
-            "REQ_F4115.4.1", "REQ_F4115.4.2", "REQ_F4115.4.3",
-            "REQ_F4115.4.4", "REQ_F4115.4.5", "REQ_F4115.4.6"]);
-        set.Interfaces.Where(i => i.Module == 5 && i.Number is >= 8 and <= 10).OrderBy(i => i.Number)
+            "REQ_F4114.4.1", "REQ_F4114.4.2", "REQ_F4114.4.3",
+            "REQ_F4114.4.4", "REQ_F4114.4.5", "REQ_F4114.4.6"]);
+        set.Interfaces.Where(i => i.Module == 4 && i.Number is >= 8 and <= 10).OrderBy(i => i.Number)
             .Select(i => i.Name).Should().Equal(
                 "Product Assembly View Interface",
                 "Product Assembly Create Interface",
                 "Product Assembly Edit Interface");
-        set.InterfaceItems.Where(i => i.Module == 5 && i.Interface is >= 8 and <= 10)
-            .Select(i => i.Id).Should().Contain(["REQ_IO_A5.8.1", "REQ_IO_A5.9.1", "REQ_IO_A5.10.1"]);
+        set.InterfaceItems.Where(i => i.Module == 4 && i.Interface is >= 8 and <= 10)
+            .Select(i => i.Id).Should().Contain(["REQ_IO_A4.8.1", "REQ_IO_A4.9.1", "REQ_IO_A4.10.1"]);
     }
 
     [Fact]

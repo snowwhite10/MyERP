@@ -8,7 +8,7 @@ using MyERP.Shared.Security;
 
 namespace MyERP.Modules.Purchasing.Application;
 
-/// <summary>介面 4.5／4.6 可收貨採購單選項；供應商代碼／名稱來自 MD 已保存引用（停用仍顯示）。</summary>
+/// <summary>介面 3.5／3.6 可收貨採購單選項；供應商代碼／名稱來自 MD 已保存引用（停用仍顯示）。</summary>
 public sealed record PurchaseReceiptOrderOption(long Id, string DocumentNo, DateOnly? BusinessDate, long SupplierId,
     string? SupplierCode, string? SupplierName, string Currency, int ReceivableLineCount);
 

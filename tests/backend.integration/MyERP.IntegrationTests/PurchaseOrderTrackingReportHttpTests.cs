@@ -23,7 +23,7 @@ using MyERP.Shared.Security;
 namespace MyERP.IntegrationTests;
 
 /// <summary>
-/// WU-BI-002a1（REQ_F4117.1.1，BI-OPS-001／007／008／013／014／015／016／021 的 PUR 採購訂單追蹤部分，ADR-240）：
+/// WU-BI-002a1（REQ_F4116.1.1，BI-OPS-001／007／008／013／014／015／016／021 的 PUR 採購訂單追蹤部分，ADR-240）：
 /// PUR 擁有者讀取 <c>GET /api/v1/pur/reports/order-tracking</c> 以真實 SQL＋受權 HTTP 驗收——只需 PUR.REPORT.VIEW 並套資料範圍；
 /// 只列目前公司未刪的 Approved／Cancelled 訂單行（Draft／PendingApproval／Rejected 不是已承諾訂單）；
 /// 訂購、已過帳收貨、已過帳退貨、待審收貨分開，待審不加入已收；未結量 = 訂購 − 已過帳收貨（取消行為 0 並標示）；
@@ -249,7 +249,7 @@ public sealed class PurchaseOrderTrackingReportHttpTests(TestDatabase database) 
     }
 
     /// <summary>
-    /// WU-BI-002c6d-T（REQ_F4117.1.5，BR-BI-040，BI-TRACK-EXP-001／002／003／005／006／008）：BI 採購訂單追蹤 CSV 經真實 HTTP＋SQL
+    /// WU-BI-002c6d-T（REQ_F4116.1.5，BR-BI-040，BI-TRACK-EXP-001／002／003／005／006／008）：BI 採購訂單追蹤 CSV 經真實 HTTP＋SQL
     /// 匯出畫面第一頁 sourceSetToken 指向的 PUR 保存集合——之後的過帳收貨與新訂單不改變檔案；重複匯出位元組相同；
     /// 只有 Approved／Cancelled；公式安全、UTF-8 BOM、列數標頭與實際列一致；權限、篩選、actor、scope、過期全部在寫檔前拒絕；
     /// 只有成功匯出寫 SECURITY/EXPORT 稽核，採購業務列不變。

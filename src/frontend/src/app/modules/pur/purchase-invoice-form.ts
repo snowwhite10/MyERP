@@ -95,10 +95,10 @@ export function purchaseInvoiceFieldErrors(draft: PurchaseInvoiceDraft): string[
 const compareAmount = (a: string, b: string) => compareDecimalText(a, b);
 
 /**
- * 介面 4.20／4.21 Purchase Invoice Create / Edit Interface (WU-PUR-008c2b, REQ_F4114.8.2): choose an Approved purchase order with
+ * 介面 3.20／3.21 Purchase Invoice Create / Edit Interface (WU-PUR-008c2b, REQ_F4113.8.2): choose an Approved purchase order with
  * an invoiceable Posted receipt line, type the supplier's invoice number (80 characters at most) and date, then per receipt line the
  * invoiced quantity (blank = not invoiced), unit price and tax rate — prefilled from the order and editable. Net / tax / gross are
- * computed live with the same 4-decimal rounding the server rechecks. A draft reserves nothing; MATCH on 4.19 checks quantities
+ * computed live with the same 4-decimal rounding the server rechecks. A draft reserves nothing; MATCH on 3.19 checks quantities
  * and compares prices with the order. Only a Draft invoice can be revised.
  */
 @Component({
@@ -225,7 +225,7 @@ export class PurchaseInvoiceForm implements HasUnsavedChanges {
   private readonly permissions = inject(PermissionService);
   private readonly cdr = inject(ChangeDetectorRef);
   private readonly route = inject(ActivatedRoute);
-  /** Revision mode (介面 4.21) when the route carries a saved invoice ID. */
+  /** Revision mode (介面 3.21) when the route carries a saved invoice ID. */
   readonly id = Number(this.route.snapshot.paramMap.get('id')) || null;
   readonly canView = this.permissions.has('PUR.INVOICE.VIEW');
   readonly maxLines = MAX_LINES; readonly numberMax = NUMBER_MAX;

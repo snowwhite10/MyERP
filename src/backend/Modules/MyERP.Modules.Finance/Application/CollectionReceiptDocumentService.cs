@@ -12,7 +12,7 @@ using MyERP.Shared.Time;
 namespace MyERP.Modules.Finance.Application;
 
 /// <summary>
-/// Client-editable receipt fields (REQ_F4116.1.1). Company, currency (MD base), number, status and actor are
+/// Client-editable receipt fields (REQ_F4115.1.1). Company, currency (MD base), number, status and actor are
 /// server-derived; <see cref="BankAccountId"/> is an MD fund account ID of the current company.
 /// </summary>
 public sealed record CollectionReceiptDocumentInput(long CustomerId, DateOnly BusinessDate, decimal Amount,

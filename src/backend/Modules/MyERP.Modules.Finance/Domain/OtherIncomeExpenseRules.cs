@@ -171,7 +171,7 @@ public sealed record OtherIncomeExpenseExportResult(string? Content, int RowCoun
 }
 
 /// <summary>
-/// Pure FI other income／expense read (REQ_F4116.19.3, BR-FI-129～132, ADR-092, WU-BI-001a1). From one frozen
+/// Pure FI other income／expense read (REQ_F4115.19.3, BR-FI-129～132, ADR-092, WU-BI-001a1). From one frozen
 /// committed set it keeps Posted OtherCollection／OtherPayment sources dated within the inclusive range, signs
 /// collections positive and payments negative, and totals positive income, positive expense and net with checked
 /// decimals. Missing category／account snapshot or journal, base currency mismatch, unspecified reversal／compensation

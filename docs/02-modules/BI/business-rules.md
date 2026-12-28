@@ -15,11 +15,11 @@ The existing FI source designs are BR-FI-067–082, BR-FI-059–066 and BR-FI-00
 
 ## WU-BI-001d detail and other-source binding (design only)
 
-- BR-BI-009: AR/AP detail uses FI's as-of Posted principal and committed allocation DTO (REQ_F4116.19.1–2), with original, credit, settled and open base totals across the entire frozen set. BI may format or filter authorized FI rows but cannot recompute a balance from SD/PUR documents, a current FI open balance or today's rate. Zero-open historical rows are labelled separately from outstanding amounts.
-- BR-BI-010: Other income/expense uses FI's typed Posted OtherCollection/OtherPayment DTO (REQ_F4116.19.3). BI displays income and expense as separate positive totals and net as income less expense; the FI signed line amount remains intact. Category/account labels are saved posting snapshots. AR/AP settlement, unapplied funds and invoice origin never become other income/expense through BI classification.
+- BR-BI-009: AR/AP detail uses FI's as-of Posted principal and committed allocation DTO (REQ_F4115.19.1–2), with original, credit, settled and open base totals across the entire frozen set. BI may format or filter authorized FI rows but cannot recompute a balance from SD/PUR documents, a current FI open balance or today's rate. Zero-open historical rows are labelled separately from outstanding amounts.
+- BR-BI-010: Other income/expense uses FI's typed Posted OtherCollection/OtherPayment DTO (REQ_F4115.19.3). BI displays income and expense as separate positive totals and net as income less expense; the FI signed line amount remains intact. Category/account labels are saved posting snapshots. AR/AP settlement, unapplied funds and invoice origin never become other income/expense through BI classification.
 - BR-BI-011: BI validates its report-specific VIEW/EXPORT permission, then FI validates source permission and SYS scope on every page/export. A revoked role or partner scope denies the next read despite a valid cutoff. BI carries FI cutoff and filters unchanged; malformed/changed token, expired manifest and incomplete source have distinct translated outcomes. BI never caches an authorized row for an actor who no longer has access.
 
-Traceability: BR-BI-009 → BR-FI-124–128 → REQ_F4117.5.2–3; BR-BI-010 → BR-FI-129–130 → REQ_F4117.5.6–7; BR-BI-011 → BR-FI-127,130–132 → all seven financial report requirements. No product behavior is delivered by this design unit.
+Traceability: BR-BI-009 → BR-FI-124–128 → REQ_F4116.5.2–3; BR-BI-010 → BR-FI-129–130 → REQ_F4116.5.6–7; BR-BI-011 → BR-FI-127,130–132 → all seven financial report requirements. No product behavior is delivered by this design unit.
 
 ## WU-BI-002d operational source boundary (design only)
 
@@ -80,7 +80,7 @@ WU-BI-003a3c FI owner: `FiOpenArKpiRules` computes each Posted invoice's saved o
 - BR-BI-024: The prior interval has the same number of calendar days and ends the day before `from`; AR and low stock compare as-of balances at the day before `from`. If the prior source is unavailable or its value is zero, percentage change is absent with a reason; no divide-by-zero or false 0% display. Negative revenue and AR credits retain their sign.
 - BR-BI-025: One card failing never turns another owner's successful card into zero. Cards identify ready, empty, unavailable, incomplete, denied or expired independently. Cached values are not shown after company, filter, role or scope changes until reauthorized. Reading or exporting a dashboard never changes FI, SD, INV, GL or audit business rows.
 
-Traceability: REQ_F4117.6.1 → BR-BI-020–22,024–25; 6.2 → 020–22,024–25; 6.3–4 → 020–21,023–25.
+Traceability: REQ_F4116.6.1 → BR-BI-020–22,024–25; 6.2 → 020–22,024–25; 6.3–4 → 020–21,023–25.
 ## WU-BI-004d comparison, drill and schedule boundary (design only)
 
 - BR-BI-026: Comparison is allowed only for one report and owner contract that declares comparable metric semantics. Both periods use the same company, owner scope, filters, group keys, currency and base unit; each has an independent durable committed manifest and visible cutoff. A different owner, unsupported grouping or incompatible unit is a named unavailable result.
@@ -93,7 +93,7 @@ Traceability: REQ_F4117.6.1 → BR-BI-020–22,024–25; 6.2 → 020–22,024–
 - BR-BI-033: Artifact download rechecks recipient/company, BI EXPORT and owner source authority, expiry and digest. A schedule pause/delete prevents future occurrences but preserves run history and business audit. Job and artifact metadata are BI-owned; owner facts remain with FI/PUR/SD/PP/INV. Read, compare, drill and export do not mutate business source, GL or workflow rows.
 - BR-BI-034: HTTP/UI states distinguish scheduled, running, completed, empty completed, skipped, failed, unavailable, denied, expired and unknown timeout with translated reason and occurrence. No success toast is shown for zero new runs or partial/failed execution. A BI schedule or artifact may not expose owner rows through a notification payload; notification carries only an authorized link.
 
-Traceability: REQ_F4117.7.1 → BR-BI-026–27,029; 7.2 → 028–29; 7.3 → 030–31,033; 7.4 → 031–34; 7.5 → 026–29,032–33. BI-ADV-001–023 are planned tests. No runtime behavior is delivered here.
+Traceability: REQ_F4116.7.1 → BR-BI-026–27,029; 7.2 → 028–29; 7.3 → 030–31,033; 7.4 → 031–34; 7.5 → 026–29,032–33. BI-ADV-001–023 are planned tests. No runtime behavior is delivered here.
 
 - BR-BI-013 clarification (WU-BI-002a1, ADR-240): PUR's saved semantics decide open quantity. A Posted return lowers the receipt line's returnable/invoiceable quantity but not the order line's `posted_received`, so `open = ordered − Posted received` and the return is shown separately. Pending receipt reservations are labelled and never added to received. A Cancelled line has open 0 and stays in the report as history. Only Approved and Cancelled orders count as committed; Draft, PendingApproval and Rejected orders are excluded.
 

@@ -8,7 +8,7 @@ The functional baseline covers the sales, purchasing, inventory, accounting, rep
 
 ## Target Customer
 
-The proposed users are multi-company organizations with sales, purchasing, inventory, finance, manufacturing and supporting business processes. Roles include administrators, transaction operators, approvers, managers and read-only viewers. Industry-specific configuration and customer data requirements require confirmation with <Client>; no customer deployment is claimed here.
+The proposed users are multi-company organizations with sales, purchasing, inventory, finance and supporting business processes. Roles include administrators, transaction operators, approvers, managers and read-only viewers. Industry-specific configuration and customer data requirements require confirmation with <Client>; no customer deployment is claimed here.
 
 ## Performance
 

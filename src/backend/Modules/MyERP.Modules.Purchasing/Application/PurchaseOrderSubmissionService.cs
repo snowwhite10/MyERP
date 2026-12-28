@@ -19,7 +19,7 @@ public sealed record PurchaseOrderRequisitionShortage(long RequisitionLineId, IR
     decimal Requested, decimal Available);
 
 /// <summary>
-/// REQ_F4114.1.4／BR-PUR-023（WU-PUR-006b1、ADR-214）：送審只認已保存的訂單行。先以 UPDLOCK 鎖訂單，再按 ID 升冪
+/// REQ_F4113.1.4／BR-PUR-023（WU-PUR-006b1、ADR-214）：送審只認已保存的訂單行。先以 UPDLOCK 鎖訂單，再按 ID 升冪
 /// 鎖全部來源請購行，聚合同單多行引用量後驗證同公司已核准、物料相符及餘量；同一交易增加 <c>ordered_quantity</c>、
 /// 設消耗旗標、改狀態並建立 SYS 審批實例。零步驟立即核准仍只消耗一次；任何一行失敗整單零變更。
 /// </summary>

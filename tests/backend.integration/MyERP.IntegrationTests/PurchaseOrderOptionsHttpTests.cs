@@ -22,7 +22,7 @@ using MyERP.Shared.Security;
 namespace MyERP.IntegrationTests;
 
 /// <summary>
-/// WU-PUR-006f2a（REQ_F4114.1.2～3，PUR-PO-OPT-001～006）：介面 4.2／4.3 表單選項只需 PUR.ORDER.CREATE 或 EDIT，
+/// WU-PUR-006f2a（REQ_F4113.1.2～3，PUR-PO-OPT-001～006）：介面 3.2／3.3 表單選項只需 PUR.ORDER.CREATE 或 EDIT，
 /// 不需 MD.VIEW、ORDER.VIEW；請購來源只列目前公司已核准且有餘量的行，並回原量／已轉量／餘量。
 /// </summary>
 public sealed class PurchaseOrderOptionsHttpTests(TestDatabase database) : IAsyncLifetime

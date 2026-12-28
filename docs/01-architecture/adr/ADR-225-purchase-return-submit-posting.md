@@ -6,7 +6,7 @@ Status: Accepted
 
 ## Context
 
-WU-PUR-007c4 completes REQ_F4114.7.3. Drafts (ADR-224) reserve nothing. SUBMIT must hold the returnable quantity
+WU-PUR-007c4 completes REQ_F4113.7.3. Drafts (ADR-224) reserve nothing. SUBMIT must hold the returnable quantity
 against concurrent returns and invoices, final approval must issue stock through the dedicated INV contract
 (ADR-223) at the original receipt cost, and rejection must release only the return's own reservation. The invoiced
 limit rule `PurchaseReturnInvoicedLimit` (ADR-209, BR-PUR-044) already exists as a pure function.

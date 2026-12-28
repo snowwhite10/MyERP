@@ -7,7 +7,7 @@ using MyERP.Shared.Paging;
 namespace MyERP.Modules.Finance.Api;
 
 /// <summary>
-/// Collection settlements (REQ_F4116.5.1–5.8, WU-FI-005b4b, ADR-130). A settlement allocates part of a posted receipt's
+/// Collection settlements (REQ_F4115.5.1–5.8, WU-FI-005b4b, ADR-130). A settlement allocates part of a posted receipt's
 /// unapplied cash to open invoice receivables of the same customer. It is saved as Draft without any GL or AR effect;
 /// submit enters the SYS <c>AR.SETTLEMENT</c> workflow and the final SYS approval posts it in the same transaction
 /// (debit unapplied cash, credit receivable). Approve and reject are SYS routes
@@ -36,7 +36,7 @@ public sealed class CollectionSettlementsController(CollectionSettlementQuerySer
         CancellationToken token) => queries.ListAsync(request, token);
 
     /// <summary>List one customer's current-company posted receivables that still have an open amount, for choosing
-    /// settlement lines (REQ_F4116.5.9, WU-FI-005c2a).</summary>
+    /// settlement lines (REQ_F4115.5.9, WU-FI-005c2a).</summary>
     /// <remarks>customerId is required (400 when missing or not positive). postedOnOrBefore (inclusive) keeps receivables
     /// that may be settled on that business date. Sort: one of postingDate (default ascending, oldest first) or
     /// openAmount. Amounts are company base currency; drafts reserve nothing, so the open amount is the committed

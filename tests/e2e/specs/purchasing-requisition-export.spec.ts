@@ -30,9 +30,9 @@ test('PUR-CSV-001/008 exports all filtered pages and saved lines safely', async 
   const csv = await readFile((await (await download).path())!, 'utf8');
   await expect(page.getByTestId('pur-requisition-notice')).toContainText('201 行 CSV');
   await mkdir(OUT, { recursive: true });
-  await page.screenshot({ path: `${OUT}/4.8-exported-light-zh-Hant.png`, fullPage: true });
+  await page.screenshot({ path: `${OUT}/3.8-exported-light-zh-Hant.png`, fullPage: true });
   await chooseTheme(page, 'dark');
-  await page.screenshot({ path: `${OUT}/4.8-exported-dark-zh-Hant.png`, fullPage: true });
+  await page.screenshot({ path: `${OUT}/3.8-exported-dark-zh-Hant.png`, fullPage: true });
   expect(csv.startsWith('\uFEFF')).toBe(true);
   expect(csv).toContain('"REQ-0001"');
   expect(csv).toContain('"REQ-0201"');
@@ -49,9 +49,9 @@ test('PUR-CSV-002 rejects an oversized export without a download', async ({ page
   await expect(page.getByTestId('pur-requisition-error')).toContainText('10000 行上限');
   await expect(page.getByTestId('pur-requisition-export')).toBeEnabled();
   await mkdir(OUT, { recursive: true });
-  await page.screenshot({ path: `${OUT}/4.8-export-limit-light-zh-Hant.png`, fullPage: true });
+  await page.screenshot({ path: `${OUT}/3.8-export-limit-light-zh-Hant.png`, fullPage: true });
   await chooseTheme(page, 'dark');
-  await page.screenshot({ path: `${OUT}/4.8-export-limit-dark-zh-Hant.png`, fullPage: true });
+  await page.screenshot({ path: `${OUT}/3.8-export-limit-dark-zh-Hant.png`, fullPage: true });
   await expect(page.getByTestId('pur-requisition-notice')).toHaveCount(0);
 });
 
@@ -78,9 +78,9 @@ test('PUR-CSV-003/004/007 cancels pending details and reports failure without a 
   await expect(page.getByTestId('pur-requisition-error')).toContainText('00-pur-export');
   await expect(page.getByTestId('pur-requisition-export')).toBeEnabled();
   await mkdir(OUT, { recursive: true });
-  await page.screenshot({ path: `${OUT}/4.8-export-error-light-zh-Hant.png`, fullPage: true });
+  await page.screenshot({ path: `${OUT}/3.8-export-error-light-zh-Hant.png`, fullPage: true });
   await chooseTheme(page, 'dark');
-  await page.screenshot({ path: `${OUT}/4.8-export-error-dark-zh-Hant.png`, fullPage: true });
+  await page.screenshot({ path: `${OUT}/3.8-export-error-dark-zh-Hant.png`, fullPage: true });
   await expect(page.getByTestId('pur-requisition-notice')).toHaveCount(0);
 });
 

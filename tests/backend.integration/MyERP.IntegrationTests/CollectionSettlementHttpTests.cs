@@ -29,7 +29,7 @@ using MyERP.Shared.Security;
 namespace MyERP.IntegrationTests;
 
 /// <summary>
-/// FI-COLL-SHTTP-001～009（WU-FI-005b4b，ADR-130，REQ_F4116.5.8，BR-FI-161）：收款核銷單據 HTTP。真實 SQL＋真實 SYS
+/// FI-COLL-SHTTP-001～009（WU-FI-005b4b，ADR-130，REQ_F4115.5.8，BR-FI-161）：收款核銷單據 HTTP。真實 SQL＋真實 SYS
 /// 授權、單號規則與審批引擎：路由與 Swagger、獨立 AR.SETTLEMENT.* 權限、建立／修改／刪除的版本與狀態、BR-FI-039 422
 /// <c>lineErrors</c>、列表篩選排序分頁與公司隔離、送審／撤回、SYS 核准同交易過帳（應收未清與收款未核銷減少）、駁回、
 /// 零步驟流程送審即過帳、待審期間應收被用完時整個審批決定回滾，以及缺單號規則。收款經 HTTP 建立並零步驟過帳；

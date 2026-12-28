@@ -27,7 +27,7 @@ public sealed record AssemblyResponse(long Id, string DocumentNo, DateOnly Busin
     IReadOnlyList<AssemblyLineResponse> Lines, AssemblyApprovalResponse? Approval,
     IReadOnlyList<ApprovalDocumentHistory> ApprovalHistory);
 
-/// <summary>REQ_F4115.4.1–3/6：組裝草稿與查詢。</summary>
+/// <summary>REQ_F4114.4.1–3/6：組裝草稿與查詢。</summary>
 [ApiController]
 [Route("api/v1/inv/assemblies")]
 [Produces("application/json")]

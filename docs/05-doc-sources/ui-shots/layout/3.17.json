@@ -1,0 +1,14 @@
+{"frame":true,"width":1060,"active":"Purchase returns","items":[
+{"k":"box","x":-220,"y":-56,"w":1280,"h":800},
+{"k":"text","x":24,"y":26,"w":190,"h":27,"t":"New purchase return","s":20},
+{"k":"link","x":884,"y":29,"w":152,"h":22,"t":"Back to purchase returns","s":14,"n":"pur rt form back"},
+{"k":"text","x":24,"y":72,"w":712,"h":16,"t":"Saving keeps a draft only: no quantity is reserved and no stock leaves the warehouse until the return is submitted and finally approved.","s":12},
+{"k":"text","x":24,"y":107,"w":97,"h":19,"t":"Purchase order","s":14},
+{"k":"text","x":121,"y":107,"w":6,"h":19,"t":"*","s":14},
+{"k":"button","x":24,"y":132,"w":329,"h":32,"t":"Choose purchase order","s":14,"n":"Choose purchase order | pur rt form order"},
+{"k":"text","x":365,"y":107,"w":88,"h":19,"t":"Business date","s":14},
+{"k":"text","x":453,"y":107,"w":6,"h":19,"t":"*","s":14},
+{"k":"date","x":365,"y":132,"w":329,"h":32,"n":"Business date * | pur rt form date | rtBusinessDate","ph":"yyyy/mm/dd"},
+{"k":"text","x":24,"y":181,"w":477,"h":16,"t":"Choose a purchase order with posted receipts first to load the receipt lines you can return.","s":12},
+{"k":"button","x":24,"y":215,"w":94,"h":32,"t":"Save draft","s":14,"n":"pur rt form save","d":1}
+]}

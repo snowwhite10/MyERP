@@ -96,7 +96,7 @@ export function sumDecimalText(values: string[]): string {
 }
 
 /**
- * 介面 4.5／4.6 Purchase Inbound Create / Edit Interface (WU-PUR-007e3b, REQ_F4114.2.2／2.3): choose an approved purchase order
+ * 介面 3.5／3.6 Purchase Inbound Create / Edit Interface (WU-PUR-007e3b, REQ_F4113.2.2／2.3): choose an approved purchase order
  * with an open quantity, then per order line type the received quantity (blank = not received), warehouse and — for tracked
  * items — lots (with optional manufacture / expiry dates) or serial numbers. Each row shows ordered / received / pending /
  * available quantities and the saved base unit cost. A draft reserves nothing; SUBMIT on the detail rechecks everything.
@@ -249,7 +249,7 @@ export class PurchaseReceiptForm implements HasUnsavedChanges {
   private readonly permissions = inject(PermissionService);
   private readonly cdr = inject(ChangeDetectorRef);
   private readonly route = inject(ActivatedRoute);
-  /** Revision mode (介面 4.6) when the route carries a saved receipt ID. */
+  /** Revision mode (介面 3.6) when the route carries a saved receipt ID. */
   readonly id = Number(this.route.snapshot.paramMap.get('id')) || null;
   readonly canView = this.permissions.has('PUR.RECEIPT.VIEW');
   readonly maxLines = MAX_LINES; readonly maxTracking = MAX_TRACKING; readonly lotMax = LOT_MAX; readonly serialMax = SERIAL_MAX;

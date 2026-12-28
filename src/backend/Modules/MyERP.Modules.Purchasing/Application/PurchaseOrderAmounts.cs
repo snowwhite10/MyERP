@@ -14,7 +14,7 @@ public sealed record PurchaseOrderLineAmounts(int LineNo, decimal OriginalNet,
 public sealed record PurchaseOrderAmountResult(IReadOnlyList<PurchaseOrderLineAmounts> Lines,
     decimal BaseNet, decimal BaseTax, decimal BaseGross);
 
-/// <summary>REQ_F4114.1.2～3：各行先按幣別取整，表頭只累加已取整行值。</summary>
+/// <summary>REQ_F4113.1.2～3：各行先按幣別取整，表頭只累加已取整行值。</summary>
 public static class PurchaseOrderAmounts
 {
     private const decimal DecimalNineteenFourLimit = 1_000_000_000_000_000m;

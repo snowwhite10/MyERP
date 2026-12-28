@@ -7,7 +7,7 @@ using MyERP.Shared.Paging;
 namespace MyERP.Modules.Finance.Api;
 
 /// <summary>
-/// Other payments (REQ_F4116.4.1–4.5, WU-FI-008b3a; BR-FI-059–065): a non-AP expense paid from a company fund account.
+/// Other payments (REQ_F4115.4.1–4.5, WU-FI-008b3a; BR-FI-059–065): a non-AP expense paid from a company fund account.
 /// The document has no supplier, invoice or payable target and never creates an AP payable, allocation or unapplied
 /// amount. It is saved as Draft in the company base currency without GL effect; submit enters the SYS
 /// <c>AP.OTHER_PAYMENT</c> workflow and the final SYS approval posts it in the same transaction (debit the mapped

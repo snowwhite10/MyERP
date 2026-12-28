@@ -42,11 +42,11 @@ test('PUR-RFQ-076 creates one complete draft and shows the saved record', async 
   });
   await page.goto('/pur/rfqs/new');
   await expect(page.getByTestId('pur-rfq-form')).toBeVisible();
-  await capture(page, '4.12-normal-light-zh-Hant');
-  await chooseTheme(page, 'dark'); await capture(page, '4.12-normal-dark-zh-Hant');
+  await capture(page, '3.12-normal-light-zh-Hant');
+  await chooseTheme(page, 'dark'); await capture(page, '3.12-normal-dark-zh-Hant');
   await chooseTheme(page, 'light'); await chooseLanguage(page, 'en');
-  await capture(page, '4.12-normal-light-en');
-  await chooseLanguage(page, 'zh-Hans'); await capture(page, '4.12-normal-light-zh-Hans');
+  await capture(page, '3.12-normal-light-en');
+  await chooseLanguage(page, 'zh-Hans'); await capture(page, '3.12-normal-light-zh-Hans');
   await chooseLanguage(page, 'zh-Hant');
   await fillDraft(page);
   await page.getByTestId('pur-rfq-save').click();
@@ -54,7 +54,7 @@ test('PUR-RFQ-076 creates one complete draft and shows the saved record', async 
   expect(body.lines[0].quantity).toBe('1.123456');
   expect(body.supplierIds).toEqual([7]);
   expect(persistence.value?.lines[0].quantity).toBe(1.123456);
-  await capture(page, '4.12-success-light-zh-Hant');
+  await capture(page, '3.12-success-light-zh-Hant');
 });
 
 test('PUR-RFQ-081 selects an approved requisition line and saves its actual ID', async ({ page }) => {
@@ -78,8 +78,8 @@ test('PUR-RFQ-081 selects an approved requisition line and saves its actual ID',
   await page.keyboard.press('Enter');
   await page.getByTestId('erp-select-confirm').click();
   await expect(page.getByTestId('pur-rfq-source-0')).toContainText('PR-0091');
-  await capture(page, '4.12-source-light-zh-Hant');
-  await chooseTheme(page, 'dark'); await capture(page, '4.12-source-dark-zh-Hant');
+  await capture(page, '3.12-source-light-zh-Hant');
+  await chooseTheme(page, 'dark'); await capture(page, '3.12-source-dark-zh-Hant');
   await chooseTheme(page, 'light');
   await page.getByTestId('pur-rfq-save').click();
   await expect(page.getByTestId('pur-rfq-row-17')).toContainText('RFQ-0017');
@@ -98,8 +98,8 @@ test('PUR-RFQ-081 restores a readable unavailable source and retains it until th
   await page.goto('/pur/rfqs/17/edit');
   await expect(page.getByTestId('pur-rfq-source-0')).toContainText('PR-0091');
   await expect(page.getByTestId('pur-rfq-line-0')).toContainText('請購來源已失效');
-  await capture(page, '4.13-source-unavailable-light-zh-Hant');
-  await chooseTheme(page, 'dark'); await capture(page, '4.13-source-unavailable-dark-zh-Hant');
+  await capture(page, '3.13-source-unavailable-light-zh-Hant');
+  await chooseTheme(page, 'dark'); await capture(page, '3.13-source-unavailable-dark-zh-Hant');
   expect(writes).toBe(0);
 });
 
@@ -147,8 +147,8 @@ test('PUR-RFQ-077 rejects invalid fields without writing and retains input', asy
   await expect(page.getByTestId('pur-rfq-form-error')).toContainText('請修正');
   await expect(page.getByTestId('pur-rfq-line-0')).toContainText('請選擇物料');
   expect(writes).toBe(0);
-  await capture(page, '4.12-validation-light-zh-Hant');
-  await chooseTheme(page, 'dark'); await capture(page, '4.12-validation-dark-zh-Hant');
+  await capture(page, '3.12-validation-light-zh-Hant');
+  await chooseTheme(page, 'dark'); await capture(page, '3.12-validation-dark-zh-Hant');
   await page.getByTestId('pur-rfq-date').fill('2028-02-29');
   await page.getByTestId('pur-rfq-deadline').fill('2028-02-28');
   await page.getByTestId('pur-rfq-quantity-0').fill('1.1234567');
@@ -172,8 +172,8 @@ test('PUR-RFQ-078/080 edit requires draft and current version; stale save keeps 
   await expect(page.getByTestId('pur-rfq-item-0')).toContainText('ITEM11');
   await expect(page.getByTestId('pur-rfq-form')).toContainText('SUP-7');
   await expect(page.getByTestId('pur-rfq-save')).toBeEnabled();
-  await capture(page, '4.13-normal-light-zh-Hant');
-  await chooseTheme(page, 'dark'); await capture(page, '4.13-normal-dark-zh-Hant');
+  await capture(page, '3.13-normal-light-zh-Hant');
+  await chooseTheme(page, 'dark'); await capture(page, '3.13-normal-dark-zh-Hant');
   await chooseTheme(page, 'light');
   await page.getByTestId('pur-rfq-save').click();
   await expect(page.getByTestId('pur-rfq-form-error')).toContainText('沒有需要保存');
@@ -184,14 +184,14 @@ test('PUR-RFQ-078/080 edit requires draft and current version; stale save keeps 
   await expect(page.getByTestId('pur-rfq-quantity-0')).toHaveValue('2.000001');
   await expect(page.getByTestId('pur-rfq-form-success')).toHaveCount(0);
   expect(updates).toBe(1);
-  await capture(page, '4.13-conflict-light-zh-Hant');
-  await chooseTheme(page, 'dark'); await capture(page, '4.13-conflict-dark-zh-Hant');
+  await capture(page, '3.13-conflict-light-zh-Hant');
+  await chooseTheme(page, 'dark'); await capture(page, '3.13-conflict-dark-zh-Hant');
   savedVersion = { ...saved, status: 'Sent' };
   await chooseTheme(page, 'light');
   await page.reload();
   await expect(page.getByTestId('pur-rfq-not-editable')).toBeVisible();
   await expect(page.getByTestId('pur-rfq-save')).toBeDisabled();
-  await capture(page, '4.13-sent-light-zh-Hant');
+  await capture(page, '3.13-sent-light-zh-Hant');
 });
 
 for (const issue of [
@@ -238,8 +238,8 @@ test('PUR-RFQ-082 explains network failure and preserves a retryable draft', asy
   await page.getByTestId('pur-rfq-save').click();
   await expect(page.getByTestId('pur-rfq-form-error')).toContainText('網路');
   await expect(page.getByTestId('pur-rfq-quantity-0')).toHaveValue('1.123456');
-  await capture(page, '4.12-network-light-zh-Hant');
-  await chooseTheme(page, 'dark'); await capture(page, '4.12-network-dark-zh-Hant');
+  await capture(page, '3.12-network-light-zh-Hant');
+  await chooseTheme(page, 'dark'); await capture(page, '3.12-network-dark-zh-Hant');
   await page.getByTestId('pur-rfq-save').click();
   await expect(page.getByTestId('pur-rfq-row-17')).toContainText('RFQ-0017');
   expect(persisted).toBe(true);
@@ -278,8 +278,8 @@ test('PUR-RFQ-080 clears an edited draft and saved references after company swit
   await expect(page.getByTestId('pur-rfq-form')).not.toContainText('ITEM11');
   await expect(page.getByTestId('pur-rfq-form')).not.toContainText('SUP-7');
   await page.getByRole('heading', { name: '修訂詢價單' }).click();
-  await capture(page, '4.13-company-light-zh-Hant');
-  await chooseTheme(page, 'dark'); await capture(page, '4.13-company-dark-zh-Hant');
+  await capture(page, '3.13-company-light-zh-Hant');
+  await chooseTheme(page, 'dark'); await capture(page, '3.13-company-dark-zh-Hant');
 });
 
 test('PUR-RFQ-080 warns before leaving an unsaved CREATE draft', async ({ page }) => {
@@ -288,7 +288,7 @@ test('PUR-RFQ-080 warns before leaving an unsaved CREATE draft', async ({ page }
   await page.getByRole('link', { name: /返回|Back/i }).click();
   await expect(page.getByRole('dialog')).toBeVisible();
   await page.waitForTimeout(350);
-  await page.screenshot({ path: '../../tests/qa/PUR/screenshots/4.12-unsaved-light-zh-Hant.png', fullPage: true });
+  await page.screenshot({ path: '../../tests/qa/PUR/screenshots/3.12-unsaved-light-zh-Hant.png', fullPage: true });
   await page.getByRole('button', { name: /繼續編輯|Keep editing/i }).click();
   await expect(page.getByTestId('pur-rfq-date')).toHaveValue('2028-02-29');
 });
@@ -308,7 +308,7 @@ test('PUR-RFQ-081 shows an empty source choice and retains the draft', async ({ 
   await expect(page.getByTestId('erp-select-table')).toContainText('目前沒有可選項目。');
   await expect(page.getByTestId('erp-select-confirm')).toBeDisabled();
   await page.waitForTimeout(350);
-  await page.screenshot({ path: '../../tests/qa/PUR/screenshots/4.12-source-empty-light-zh-Hant.png', fullPage: true });
+  await page.screenshot({ path: '../../tests/qa/PUR/screenshots/3.12-source-empty-light-zh-Hant.png', fullPage: true });
   await page.getByTestId('erp-select-cancel').click();
   await expect(page.getByTestId('pur-rfq-quantity-0')).toHaveValue('1.123456');
   expect(writes).toBe(0);

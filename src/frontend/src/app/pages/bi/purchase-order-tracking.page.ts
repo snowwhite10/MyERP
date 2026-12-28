@@ -19,7 +19,7 @@ export const PURCHASE_ORDER_TRACKING_VIEW_PERMISSIONS = ['BI.PURCHASE_REPORT.VIE
 const STATUSES: Readonly<Record<string, string>> = { Approved: `${K}.statuses.approved`, Cancelled: `${K}.statuses.cancelled` };
 
 /**
- * BI Purchase Order Tracking (interface 4.4.1.7.1, REQ_F4117.1.1, WU-BI-002c7e1). "Run report" captures one PUR saved
+ * BI Purchase Order Tracking (interface 4.4.1.6.1, REQ_F4116.1.1, WU-BI-002c7e1). "Run report" captures one PUR saved
  * tracking set; later pages follow its `nextToken`. Export reopens the same saved set with its sourceSetToken.
  */
 @Component({

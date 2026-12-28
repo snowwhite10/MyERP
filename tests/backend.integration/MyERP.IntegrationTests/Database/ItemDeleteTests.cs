@@ -15,7 +15,7 @@ using MyERP.Shared.Paging;
 
 namespace MyERP.IntegrationTests.Database;
 
-/// <summary>MD-ITEM-DEL-001～005：物料刪除（REQ_F4118.3.4、ADR-050）。</summary>
+/// <summary>MD-ITEM-DEL-001～005：物料刪除（REQ_F4117.3.4、ADR-050）。</summary>
 public sealed class ItemDeleteTests(TestDatabase database)
 {
     private MyErpDbContext Context(long? companyId)

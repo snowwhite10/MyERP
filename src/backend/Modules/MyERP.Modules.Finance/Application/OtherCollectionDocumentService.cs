@@ -12,7 +12,7 @@ using MyERP.Shared.Time;
 namespace MyERP.Modules.Finance.Application;
 
 /// <summary>
-/// Client-editable other collection fields (REQ_F4116.2.2, BR-FI-051). Company, currency (MD base), number, status and
+/// Client-editable other collection fields (REQ_F4115.2.2, BR-FI-051). Company, currency (MD base), number, status and
 /// actor are server-derived; category and bank are MD IDs of the current company. There is no customer, invoice or
 /// receivable target: the document is non-AR earned income (BR-FI-055).
 /// </summary>

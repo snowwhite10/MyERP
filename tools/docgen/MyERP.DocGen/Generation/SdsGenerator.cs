@@ -66,9 +66,9 @@ public static class SdsGenerator
 
     private static readonly (string Code, string Name)[] ErModules =
     [
-        ("SYS", "User"), ("SD", "Sales"), ("PP", "Production"),
-        ("PUR", "Purchase"), ("INV", "Inventory"), ("FI", "Accounting"),
-        ("BI", "Report"), ("MD", "Settings"), ("CO", "Controlling"),
+        ("SYS", "User"), ("SD", "Sales"), ("PUR", "Purchase"),
+        ("INV", "Inventory"), ("FI", "Accounting"), ("BI", "Report"),
+        ("MD", "Settings"), ("PP", "Production"), ("CO", "Controlling"),
         ("QM", "Quality"), ("PM", "Maintenance"), ("CRM", "CRM"),
         ("HR", "Human Resources"), ("PS", "Project"), ("SCM", "Supply Chain")
     ];
@@ -76,8 +76,11 @@ public static class SdsGenerator
     private static void WriteDatabase(WordDocumentWriter writer, GenerationContext context, IMermaidRenderer mermaid)
     {
         var part = 0;
+        // Undeveloped (phase 2) modules keep their draft diagrams in docs/02-modules but are not output (MASTER_PROMPT 15.1 v1.17).
+        var documented = context.Requirements.Interfaces.Select(i => i.Module).ToHashSet();
         foreach (var (code, name) in ErModules)
         {
+            if (!ModuleCatalog.All.Any(m => m.Codes.Contains(code) && documented.Contains(m.Number))) continue;
             var source = Path.Combine(context.Layout.ModulesDirectory, code, "data-structure.md");
             if (!File.Exists(source)) continue;
             foreach (var diagram in MarkdownDocument.Load(source).Blocks.OfType<MarkdownCode>()

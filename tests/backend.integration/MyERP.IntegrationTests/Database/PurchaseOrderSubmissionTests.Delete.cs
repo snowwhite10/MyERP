@@ -10,7 +10,7 @@ using MyERP.Shared.Security;
 namespace MyERP.IntegrationTests.Database;
 
 /// <summary>
-/// WU-PUR-006c1（REQ_F4114.1.6、BR-PUR-025，PUR-PO-008／014／017）：採購單 DELETE 以真實 SQL 驗收——只軟刪未消耗的
+/// WU-PUR-006c1（REQ_F4113.1.6、BR-PUR-025，PUR-PO-008／014／017）：採購單 DELETE 以真實 SQL 驗收——只軟刪未消耗的
 /// Draft／Rejected（駁回已釋回），請購已轉量、保存行與單號原樣保留且單號不可重用；待審／已核准／已取消 422、舊版本 409、
 /// 範圍外／他公司／已刪 404、缺 DELETE 403，皆零變更；UPDATE 故障整筆回滾後原版本可重試。
 /// </summary>

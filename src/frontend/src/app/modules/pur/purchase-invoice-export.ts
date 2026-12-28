@@ -7,7 +7,7 @@ export const PURCHASE_INVOICE_EXPORT_FILE = 'purchase-invoices.csv';
 export interface PurchaseInvoiceExportFailure { key: string; traceId: string | null; details: string[] }
 
 /**
- * 介面 4.19 export errors as i18n keys (WU-PUR-008c3c2): permission, the 10,000-line limit (shared errors key),
+ * 介面 3.19 export errors as i18n keys (WU-PUR-008c3c2): permission, the 10,000-line limit (shared errors key),
  * invalid filters with the server's field reasons, timeout, network, rate limit; 5xx keeps the server trace ID.
  */
 export function purchaseInvoiceExportFailure(error: unknown): PurchaseInvoiceExportFailure {

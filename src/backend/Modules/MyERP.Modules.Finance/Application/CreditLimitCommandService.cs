@@ -44,7 +44,7 @@ public static class CreditLimitErrors
 }
 
 /// <summary>
-/// REQ_F4116.7.1, BR-FI-004 (WU-FI-001b1). Every write takes the FI company/customer credit key lock first
+/// REQ_F4115.7.1, BR-FI-004 (WU-FI-001b1). Every write takes the FI company/customer credit key lock first
 /// (<see cref="ICustomerCreditService.AcquireCreditLockAsync"/>), then re-reads and checks version and inclusive
 /// overlap among Active rows inside the same READ COMMITTED transaction, so concurrent writers and SD credit
 /// decisions serialize on one key. Any failure rolls back the key, the limit and the audit rows together.

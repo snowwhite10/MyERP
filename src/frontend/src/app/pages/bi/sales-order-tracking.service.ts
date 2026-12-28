@@ -4,7 +4,7 @@ import { map, Observable } from 'rxjs';
 import { blobJsonErrors, jsonTextErrors } from '../../core/http/api-error';
 import { parseJsonWithDecimalText } from '../../shared/decimal-text';
 
-/** BI sales order tracking over SD's saved tracking set (REQ_F4117.2.1, WU-BI-002a5d2, WU-BI-002c3). */
+/** BI sales order tracking over SD's saved tracking set (REQ_F4116.2.1, WU-BI-002a5d2, WU-BI-002c3). */
 const API = '/api/v1/bi/reports/sales-order-tracking';
 export const SALES_ORDER_TRACKING_PAGE_SIZE = 50;
 /** Quantities and amounts kept as exact decimal text (decimal(19,4) may exceed a double). */

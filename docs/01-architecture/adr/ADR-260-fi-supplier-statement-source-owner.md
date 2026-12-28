@@ -6,7 +6,7 @@ Work unit: WU-FI-009a3
 
 ## Context
 
-REQ_F4116.11.2 and BR-FI-068 define the supplier statement: a Posted purchase-invoice payable is a positive AP movement and a committed payment write-off allocation is a negative one; unapplied payments and other payments do not change AP. WU-FI-009a2 already delivered the customer owner: a SQL Snapshot read of FI-owned Posted evidence, an immutable actor-bound manifest (`ar_statement_manifest`, 10-minute expiry) and an FI source HTTP route (ADR-249). Customer and supplier IDs come from different MD tables and can be equal, so a manifest keyed only by `partner_id` could be reread under the wrong partner type.
+REQ_F4115.11.2 and BR-FI-068 define the supplier statement: a Posted purchase-invoice payable is a positive AP movement and a committed payment write-off allocation is a negative one; unapplied payments and other payments do not change AP. WU-FI-009a2 already delivered the customer owner: a SQL Snapshot read of FI-owned Posted evidence, an immutable actor-bound manifest (`ar_statement_manifest`, 10-minute expiry) and an FI source HTTP route (ADR-249). Customer and supplier IDs come from different MD tables and can be equal, so a manifest keyed only by `partner_id` could be reread under the wrong partner type.
 
 ## Decision
 

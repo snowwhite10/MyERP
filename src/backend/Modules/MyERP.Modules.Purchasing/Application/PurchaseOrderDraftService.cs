@@ -21,7 +21,7 @@ public sealed record PurchaseOrderLineDetail(long Id, int LineNo, long ItemId, l
     decimal? OriginalNet, decimal? OriginalTax, decimal? OriginalGross,
     decimal BaseNet, decimal BaseTax, decimal BaseGross);
 
-/// <summary>REQ_F4114.1.2～3：人工草稿、MD 參照與 SYS 發號在同一交易保存或修訂；請購量留給 SUBMIT 消耗。</summary>
+/// <summary>REQ_F4113.1.2～3：人工草稿、MD 參照與 SYS 發號在同一交易保存或修訂；請購量留給 SUBMIT 消耗。</summary>
 public sealed class PurchaseOrderDraftService(MyErpDbContext db, RequisitionCompanyAccess access,
     ICurrentAuthorization authorization, INumberGenerator numbers, IRequisitionItemGuard items,
     ISupplierLookup suppliers, ICurrencyLookup currencies, ITaxRateLookup taxes)
@@ -85,7 +85,7 @@ public sealed class PurchaseOrderDraftService(MyErpDbContext db, RequisitionComp
     }
 
     /// <summary>
-    /// REQ_F4114.1.3／BR-PUR-022：整組修訂 Draft 或 Rejected（保存後回 Draft）。版本不符 409；其他狀態 422。
+    /// REQ_F4113.1.3／BR-PUR-022：整組修訂 Draft 或 Rejected（保存後回 Draft）。版本不符 409；其他狀態 422。
     /// 決標來源行的物料、數量、單價、稅率、請購來源及保存金額不可改，也不可刪；含決標行訂單的供應商、
     /// 幣別與匯率快照不重估。人工行按業務日重驗 MD 並重算價稅。請購已轉量不變。
     /// </summary>

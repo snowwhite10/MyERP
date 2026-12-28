@@ -2,7 +2,7 @@ import { mkdir, readFile } from 'node:fs/promises';
 import type { Page, Route } from '@playwright/test';
 import { chooseLanguage, chooseTheme, expect, test } from '../support/fixtures';
 
-/** 介面 4.1 採購單列表／詳情／CSV／列印（WU-PUR-006e4）：模擬後端；CSV 表頭／狀態與 PurchaseOrderCsv 三語一致。 */
+/** 介面 3.1 採購單列表／詳情／CSV／列印（WU-PUR-006e4）：模擬後端；CSV 表頭／狀態與 PurchaseOrderCsv 三語一致。 */
 const row = (id: number, status = 'Approved') => ({ id, documentNo: `PO-2026-${id}`, businessDate: '2026-11-20', supplierId: 5, status,
   currency: 'USD', baseGross: 1050.5, lineCount: 2, version: 3 });
 const detail = (remark = 'Keep original terms') => ({ id: 1, documentNo: 'PO-2026-1', status: 'Approved', version: 3, supplierId: 5, rfqId: 9,

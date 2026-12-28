@@ -22,7 +22,7 @@ using MyERP.Shared.Security;
 namespace MyERP.IntegrationTests;
 
 /// <summary>
-/// WU-PUR-008c2a（REQ_F4114.8.2，PUR-INV-OPT-001～008）：介面 4.20／4.21 發票表單來源選項以真實 SQL＋受權 HTTP 驗收——
+/// WU-PUR-008c2a（REQ_F4113.8.2，PUR-INV-OPT-001～008）：介面 3.20／3.21 發票表單來源選項以真實 SQL＋受權 HTTP 驗收——
 /// 只需全公司範圍的 PUR.INVOICE.CREATE 或 EDIT（不需 ORDER／RECEIPT.VIEW、MD.VIEW；較窄範圍 403）；採購單選項只列目前公司
 /// 未刪、Approved 且至少一個已過帳收貨行尚可開票者，回供應商代碼／名稱與可開票行數；行選項回該採購單全部已過帳收貨行
 /// （含可開票 0），附收貨單號／日期、訂單行號、物料代碼／名稱、訂單保存單價與稅率、已收／已退／待退／已開票／比對預留量與
@@ -229,7 +229,7 @@ public sealed class PurchaseInvoiceOptionsHttpTests(TestDatabase database) : IAs
     }
 
     /// <summary>
-    /// WU-PUR-INV-UX-P3（PUR-INV-REF-001～003）：介面 4.19 列表與明細回已保存引用的供應商代碼／名稱（停用仍顯示，已刪或不存在
+    /// WU-PUR-INV-UX-P3（PUR-INV-REF-001～003）：介面 3.19 列表與明細回已保存引用的供應商代碼／名稱（停用仍顯示，已刪或不存在
     /// 為 null，畫面退回 #ID）與採購單單號；只經 MD Contracts 批次讀取，不跨模組讀表。
     /// </summary>
     [Fact]

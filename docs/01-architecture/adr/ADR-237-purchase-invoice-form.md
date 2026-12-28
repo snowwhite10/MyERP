@@ -6,7 +6,7 @@ Status: Accepted
 
 ## Context
 
-WU-PUR-008c2b delivers 介面 4.20／4.21 on top of the 008c2a option GETs (ADR-236). Several points were not fixed by earlier decisions:
+WU-PUR-008c2b delivers 介面 3.20／3.21 on top of the 008c2a option GETs (ADR-236). Several points were not fixed by earlier decisions:
 
 - `PUT /api/v1/pur/invoices/{id}` accepts only a **Draft** invoice (`PUR.INVOICE.NOT_DRAFT` otherwise); `Rejected` exists as a state but cannot be revised by PUT, unlike receipts and returns.
 - POST／PUT bodies carry `net`, `tax` and `gross` per line and the server refuses (`PUR.INVOICE.INVALID_LINES`) any value that differs from its own BR-PUR-036e calculation.

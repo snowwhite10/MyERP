@@ -11,7 +11,7 @@ namespace MyERP.Modules.Purchasing.Api;
 public sealed class PurchaseReportsController(IPurchaseReportSource reports) : ControllerBase
 {
     /// <summary>
-    /// Purchase order tracking (REQ_F4117.1.1): one row per line of an Approved or Cancelled, non-deleted order whose
+    /// Purchase order tracking (REQ_F4116.1.1): one row per line of an Approved or Cancelled, non-deleted order whose
     /// business date is within the inclusive <c>from</c>..<c>through</c> range (both required, at most 366 days).
     /// Ordered, Posted received, Posted returned and pending-receipt quantities are separate; open = ordered − Posted
     /// received for Approved lines and 0 for Cancelled ones. Needs PUR.REPORT.VIEW; the role's data scope applies.
@@ -35,7 +35,7 @@ public sealed class PurchaseReportsController(IPurchaseReportSource reports) : C
         CancellationToken token) => reports.ReadOrderTrackingAsync(query, token);
 
     /// <summary>
-    /// Purchase detail (REQ_F4117.1.2): one row per saved source line — Approved order line (order date), Posted receipt
+    /// Purchase detail (REQ_F4116.1.2): one row per saved source line — Approved order line (order date), Posted receipt
     /// line (receipt date) and Posted return line (return date) — each counted once, filtered by its own business date
     /// within the inclusive <c>from</c>..<c>through</c> range (both required, at most 366 days). Needs PUR.REPORT.VIEW;
     /// the role's data scope applies to each document's owner/branch/department.
@@ -61,7 +61,7 @@ public sealed class PurchaseReportsController(IPurchaseReportSource reports) : C
         CancellationToken token) => reports.ReadPurchaseDetailAsync(query, token);
 
     /// <summary>
-    /// Purchase summary by product (REQ_F4117.1.3): the purchase-detail set grouped by material and currency. Ordered,
+    /// Purchase summary by product (REQ_F4116.1.3): the purchase-detail set grouped by material and currency. Ordered,
     /// Posted received and Posted returned quantities are separate (a return does not net against receipts); ordered
     /// net/tax/gross are summed per currency. Needs PUR.REPORT.VIEW.
     /// </summary>
@@ -81,7 +81,7 @@ public sealed class PurchaseReportsController(IPurchaseReportSource reports) : C
         reports.ReadSummaryByProductAsync(query, token);
 
     /// <summary>
-    /// Purchase summary by supplier (REQ_F4117.1.4): the purchase-detail set grouped by supplier and currency with line
+    /// Purchase summary by supplier (REQ_F4116.1.4): the purchase-detail set grouped by supplier and currency with line
     /// counts per source type and ordered net/tax/gross. Quantities are not summed across materials. Inactive suppliers
     /// keep their saved code/name. Needs PUR.REPORT.VIEW.
     /// </summary>

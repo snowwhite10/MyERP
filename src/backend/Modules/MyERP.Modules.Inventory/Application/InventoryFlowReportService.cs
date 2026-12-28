@@ -11,7 +11,7 @@ using MyERP.Shared.Time;
 namespace MyERP.Modules.Inventory.Application;
 
 /// <summary>
-/// WU-BI-002b2（REQ_F4117.4.1～3、ADR-263）：INV 擁有者以同一保存 Posted 流水集合（含期初）提供明細、結存、匯總三視圖。
+/// WU-BI-002b2（REQ_F4116.4.1～3、ADR-263）：INV 擁有者以同一保存 Posted 流水集合（含期初）提供明細、結存、匯總三視圖。
 /// 每次呼叫先重驗目前公司的 <c>INV.REPORT.VIEW</c> 且資料範圍必須是公司（異動帳沒有分行／部門／擁有人，窄範圍一律拒絕）；
 /// 續頁 token 以 HMAC 綁定公司、actor 權限摘要＋儲位、視圖、日期、倉庫、物料與頁大小，並重讀未過期且 SHA 相符的保存集合。
 /// </summary>

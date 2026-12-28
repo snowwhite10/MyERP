@@ -7,7 +7,7 @@ using MyERP.Shared.Infrastructure.Security;
 namespace MyERP.Modules.Finance.Api;
 
 /// <summary>
-/// FI-owned opening claims (REQ_F4116.12.1–2). Draft and Rejected claims do not certify a
+/// FI-owned opening claims (REQ_F4115.12.1–2). Draft and Rejected claims do not certify a
 /// balance. Submission and final SYS approval post GL and the cash-book line atomically (ADR-283).
 /// </summary>
 [ApiController]

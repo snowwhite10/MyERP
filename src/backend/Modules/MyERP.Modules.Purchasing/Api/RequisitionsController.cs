@@ -8,7 +8,7 @@ using MyERP.Shared.Paging;
 
 namespace MyERP.Modules.Purchasing.Api;
 
-/// <summary>REQ_F4114.3.1：請購列表與已保存詳情。</summary>
+/// <summary>REQ_F4113.3.1：請購列表與已保存詳情。</summary>
 [ApiController]
 [Route("api/v1/pur/requisitions")]
 [Produces("application/json")]

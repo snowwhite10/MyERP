@@ -29,8 +29,8 @@ test('PUR-UI-002/005 creates with an authorized MD item and exact quantity', asy
   await page.goto('/pur/requisitions/new');
   const form = page.getByTestId('pur-requisition-form');
   await expect(form).toBeVisible();
-  await capture(page, '4.9-normal-light-zh-Hant');
-  await chooseTheme(page, 'dark'); await capture(page, '4.9-normal-dark-zh-Hant');
+  await capture(page, '3.9-normal-light-zh-Hant');
+  await chooseTheme(page, 'dark'); await capture(page, '3.9-normal-dark-zh-Hant');
   await chooseTheme(page, 'light');
   await form.getByTestId('pur-form-date').fill('2028-02-29');
   await form.getByRole('button', { name: '選擇物料' }).click();
@@ -43,8 +43,8 @@ test('PUR-UI-002/005 creates with an authorized MD item and exact quantity', asy
   expect(requestBody.lines[0].quantity).toBe('1.123456');
   expect(requestBody).not.toHaveProperty('requesterId');
   expect(persistence.value?.lines[0].quantity).toBe(1.123456);
-  await capture(page, '4.9-success-light-zh-Hant');
-  await chooseTheme(page, 'dark'); await capture(page, '4.9-success-dark-zh-Hant');
+  await capture(page, '3.9-success-light-zh-Hant');
+  await chooseTheme(page, 'dark'); await capture(page, '3.9-success-dark-zh-Hant');
 });
 
 test('PUR-UI-002/014 shows inline errors and does not create invalid data', async ({ page }) => {
@@ -58,14 +58,14 @@ test('PUR-UI-002/014 shows inline errors and does not create invalid data', asyn
   await expect(page.getByTestId('pur-form-error')).toContainText('請修正標示的欄位');
   await expect(page.getByTestId('pur-form-line-0')).toContainText('請選擇物料');
   expect(writes).toBe(0);
-  await capture(page, '4.9-validation-light-zh-Hant');
-  await chooseTheme(page, 'dark'); await capture(page, '4.9-validation-dark-zh-Hant');
+  await capture(page, '3.9-validation-light-zh-Hant');
+  await chooseTheme(page, 'dark'); await capture(page, '3.9-validation-dark-zh-Hant');
   await chooseTheme(page, 'light'); await chooseLanguage(page, 'en');
   await expect(page.getByRole('heading', { name: 'Create requisition' })).toBeVisible();
-  await capture(page, '4.9-validation-light-en');
+  await capture(page, '3.9-validation-light-en');
   await chooseLanguage(page, 'zh-Hans');
   await expect(page.getByRole('heading', { name: '建立请购单' })).toBeVisible();
-  await capture(page, '4.9-validation-light-zh-Hans');
+  await capture(page, '3.9-validation-light-zh-Hans');
 });
 
 async function fillValidDraft(page: Page): Promise<void> {
@@ -111,7 +111,7 @@ for (const issue of [
     if (issue.status === 400) {
       await chooseLanguage(page, 'en');
       await expect(page.getByTestId('pur-form-line-0').getByRole('alert')).toContainText('Item inactive');
-      await capture(page, '4.9-bad-request-dark-en');
+      await capture(page, '3.9-bad-request-dark-en');
     }
   });
 }
@@ -128,8 +128,8 @@ test('PUR-UI-014 reports a disconnected save and retains fields', async ({ page,
   await page.getByTestId('pur-form-save').click();
   await expect(page.getByTestId('pur-form-error')).toContainText('網路');
   await expect(page.getByTestId('pur-form-line-0').getByLabel('請購量')).toHaveValue('1.123456');
-  await capture(page, '4.9-network-error-light-zh-Hant');
-  await chooseTheme(page, 'dark'); await capture(page, '4.9-network-error-dark-zh-Hant');
+  await capture(page, '3.9-network-error-light-zh-Hant');
+  await chooseTheme(page, 'dark'); await capture(page, '3.9-network-error-dark-zh-Hant');
 });
 
 test('PUR-UI-014 reports a timed out save without reporting success', async ({ page, pageErrors }) => {
@@ -144,8 +144,8 @@ test('PUR-UI-014 reports a timed out save without reporting success', async ({ p
   await page.getByTestId('pur-form-save').click();
   await expect(page.getByTestId('pur-form-error')).toContainText('無法連線');
   await expect(page.getByTestId('pur-form-success')).toHaveCount(0);
-  await capture(page, '4.9-timeout-light-zh-Hant');
-  await chooseTheme(page, 'dark'); await capture(page, '4.9-timeout-dark-zh-Hant');
+  await capture(page, '3.9-timeout-light-zh-Hant');
+  await chooseTheme(page, 'dark'); await capture(page, '3.9-timeout-dark-zh-Hant');
 });
 
 test('PUR-UI-013 blocks editing a pending document', async ({ page }) => {
@@ -161,8 +161,8 @@ test('PUR-UI-013 blocks editing a pending document', async ({ page }) => {
   await expect(page.getByTestId('pur-form-save')).toHaveAttribute('title', /只有草稿或已駁回/);
   await expect(page.getByTestId('pur-form-line-0').getByRole('button', { name: '移除' })).toHaveAttribute('title', /只有草稿或已駁回/);
   expect(writes).toBe(0);
-  await capture(page, '4.10-pending-light-zh-Hant');
-  await chooseTheme(page, 'dark'); await capture(page, '4.10-pending-dark-zh-Hant');
+  await capture(page, '3.10-pending-light-zh-Hant');
+  await chooseTheme(page, 'dark'); await capture(page, '3.10-pending-dark-zh-Hant');
 });
 
 test('PUR-UI-004 warns before leaving an unsaved form', async ({ page }) => {
@@ -189,8 +189,8 @@ test('PUR-UI-004/012/014 revises a rejected document and keeps it on conflict', 
   await expect(form.getByTestId('pur-form-date')).toHaveValue('2028-02-29');
   await expect(form).toContainText('ITEM11 · Bolt');
   await expect(form).toContainText('物料已停用');
-  await capture(page, '4.10-normal-light-zh-Hant');
-  await chooseTheme(page, 'dark'); await capture(page, '4.10-normal-dark-zh-Hant');
+  await capture(page, '3.10-normal-light-zh-Hant');
+  await chooseTheme(page, 'dark'); await capture(page, '3.10-normal-dark-zh-Hant');
   await chooseTheme(page, 'light');
   await form.getByTestId('pur-form-remark').fill('Changed');
   await form.getByTestId('pur-form-save').click();
@@ -198,8 +198,8 @@ test('PUR-UI-004/012/014 revises a rejected document and keeps it on conflict', 
   await expect(page.getByTestId('pur-form-reload')).toBeVisible();
   expect(writes).toBe(1);
   await expect(form.getByTestId('pur-form-remark')).toHaveValue('Changed');
-  await capture(page, '4.10-conflict-light-zh-Hant');
-  await chooseTheme(page, 'dark'); await capture(page, '4.10-conflict-dark-zh-Hant');
+  await capture(page, '3.10-conflict-light-zh-Hant');
+  await chooseTheme(page, 'dark'); await capture(page, '3.10-conflict-dark-zh-Hant');
   await page.getByTestId('pur-form-reload').click();
   await expect(page.getByText('目前未保存的修改會遺失。')).toBeVisible();
   await page.getByRole('button', { name: '取消' }).click();

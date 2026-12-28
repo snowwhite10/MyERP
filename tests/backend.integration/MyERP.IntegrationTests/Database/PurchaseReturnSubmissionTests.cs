@@ -27,7 +27,7 @@ using SystemUser = MyERP.Modules.System.Domain.SystemUser;
 namespace MyERP.IntegrationTests.Database;
 
 /// <summary>
-/// WU-PUR-007c4（REQ_F4114.7.3、BR-PUR-030～034／044、ADR-225，PUR-RET-SUB-001～009）：退貨 SUBMIT 與 SYS 決定以真實 SQL、
+/// WU-PUR-007c4（REQ_F4113.7.3、BR-PUR-030～034／044、ADR-225，PUR-RET-SUB-001～009）：退貨 SUBMIT 與 SYS 決定以真實 SQL、
 /// 真實 SYS 審批引擎與真實 INV 驗收——SUBMIT 在「採購單 → 退貨 → 收貨行升冪」鎖內重驗可退量與已開票限制、追蹤物料擷取須完整，
 /// 把本單量加到收貨行 pending_return_reserved；最終核准（或零步驟）同交易經 INV PostPurchaseReturnAsync 出庫、保存原入庫成本，
 /// 預留轉 posted_returned；駁回只釋回本單；INV 失敗或重放整筆回滾；重複決定 409；雙連線不超退。

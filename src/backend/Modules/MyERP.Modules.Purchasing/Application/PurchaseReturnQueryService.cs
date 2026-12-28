@@ -30,7 +30,7 @@ public sealed record PurchaseReturnSummary(long Id, string DocumentNo, DateOnly 
     string? SupplierName = null);
 
 /// <summary>
-/// REQ_F4114.7.1（ADR-226）：退貨列表與 CSV 只讀已保存單據，先套公司與 VIEW 資料範圍；匯出另交集 EXPORT 範圍。
+/// REQ_F4113.7.1（ADR-226）：退貨列表與 CSV 只讀已保存單據，先套公司與 VIEW 資料範圍；匯出另交集 EXPORT 範圍。
 /// 軟刪單據不出現。
 /// </summary>
 public sealed class PurchaseReturnQueryService(MyErpDbContext db, RequisitionCompanyAccess access,

@@ -3,7 +3,7 @@ using MyERP.Shared.Domain;
 namespace MyERP.Modules.Finance.Domain;
 
 /// <summary>
-/// FI 收款核銷單據（ar_collection_settlement_doc，WU-FI-005b2；REQ_F4116.5.1–3、BR-FI-035～040、ADR-127）。草稿與審批狀態
+/// FI 收款核銷單據（ar_collection_settlement_doc，WU-FI-005b2；REQ_F4115.5.1–3、BR-FI-035～040、ADR-127）。草稿與審批狀態
 /// 的唯一來源；最終核准後由 FI 核銷過帳服務寫入已過帳來源 <see cref="CollectionSettlement"/>（其 <c>source_id</c> 即本單 ID）。
 /// <see cref="ReceiptId"/> 是 FI 收款單據 ID（已過帳收款的 <c>source_id</c>）；客戶取自該已過帳收款。金額只限公司本位幣，
 /// 表頭合計＝明細合計。刪除為軟刪除（只限 Draft／Rejected），保留單號歷史；明細保留。

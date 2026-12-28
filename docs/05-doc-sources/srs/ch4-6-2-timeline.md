@@ -35,5 +35,3 @@ gantt
 ```
 
 Figure 4.6.2.1 Phase 1 delivery schedule
-
-Production, controlling, quality management, plant maintenance, CRM, human resources, project system and supply chain modules belong to the second phase. They will be scheduled after the first phase is accepted.

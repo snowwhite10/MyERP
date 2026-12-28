@@ -15,7 +15,7 @@ import { ApiErrorDisplay } from '../../shared/api-error-display';
 import { ComparisonOffer, QuotationComparison, RfqAwardContext, RfqConversionGroup, RfqService,
   conversionGroups } from './rfq.service';
 
-/** Interface 4.15: live costs and permanent, authorized line award snapshots. */
+/** Interface 3.15: live costs and permanent, authorized line award snapshots. */
 @Component({
   selector: 'erp-comparison-page',
   imports: [FormsModule, RouterLink, TranslatePipe, NzButtonModule, NzTagModule, NzAlertModule,

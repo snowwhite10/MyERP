@@ -2,7 +2,7 @@ using MyERP.Shared.Errors;
 
 namespace MyERP.Modules.Purchasing.Application;
 
-/// <summary>REQ_F4114.1.2～3：人工採購單的業務輸入；持久化引用由交易服務重新驗證。</summary>
+/// <summary>REQ_F4113.1.2～3：人工採購單的業務輸入；持久化引用由交易服務重新驗證。</summary>
 public sealed record PurchaseOrderLineInput(int LineNo, long ItemId, long? RequisitionLineId,
     decimal Quantity, decimal UnitPrice, string CurrencyCode, long TaxRateId);
 

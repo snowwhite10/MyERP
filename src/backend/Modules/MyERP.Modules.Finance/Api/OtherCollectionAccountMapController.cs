@@ -6,7 +6,7 @@ using MyERP.Shared.Infrastructure.Security;
 namespace MyERP.Modules.Finance.Api;
 
 /// <summary>
-/// Current-company other collection income account map (WU-FI-007b2b, REQ_F4116.2.7, BR-FI-052): one row per MD income
+/// Current-company other collection income account map (WU-FI-007b2b, REQ_F4115.2.7, BR-FI-052): one row per MD income
 /// category, naming the MD revenue account an other collection of that category credits. Rows are never deleted, so the
 /// resource has only list and per-category create-or-update. The row version is the GL <c>FI/OtherCollection</c> mapping
 /// version; changing it does not alter already Posted other collections.

@@ -13,7 +13,7 @@ public sealed record PurchaseInvoiceCsvRow(string SupplierInvoiceNumber, DateOnl
 
 /// <summary>
 /// Purchase invoice CSV text in zh-Hant / zh-Hans / en (MASTER_PROMPT 9.1, ADR-202). Headers and status follow
-/// the request language with the 介面 4.19 wording; dates are ISO and numbers invariant so the file reads the
+/// the request language with the 介面 3.19 wording; dates are ISO and numbers invariant so the file reads the
 /// same in every locale.
 /// </summary>
 public static class PurchaseInvoiceCsv

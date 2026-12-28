@@ -3,7 +3,7 @@ import type { Page } from '@playwright/test';
 import { chooseLanguage, chooseTheme, expect, test } from '../support/fixtures';
 
 /**
- * 介面 4.1 採購單送審／刪除／取消（WU-PUR-006f1，REQ_IO_A4.1.4）：模擬後端保存狀態，每個操作同時斷言畫面訊息與
+ * 介面 3.1 採購單送審／刪除／取消（WU-PUR-006f1，REQ_IO_A3.1.4）：模擬後端保存狀態，每個操作同時斷言畫面訊息與
  * 後端實際收到／保存的資料（版本、原因、狀態、列表是否仍有該單）。
  */
 type Status = 'Draft' | 'PendingApproval' | 'Approved' | 'Rejected' | 'Cancelled';

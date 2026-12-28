@@ -22,7 +22,7 @@ const SOURCE_TYPES: Readonly<Record<string, string>> = { Order: `${K}.sourceType
 const STATUSES: Readonly<Record<string, string>> = { Approved: `${K}.statuses.approved`, Posted: `${K}.statuses.posted` };
 
 /**
- * BI Purchase Report (interfaces 4.4.1.7.2–7.4, REQ_F4117.1.2–4, WU-BI-002c7a). The first read captures one PUR saved
+ * BI Purchase Report (interfaces 4.4.1.6.2–6.4, REQ_F4116.1.2–4, WU-BI-002c7a). The first read captures one PUR saved
  * set; the other views reopen it with `sourceSetToken`, later pages follow the view's `nextToken`, and the export sends
  * the viewed `sourceSetToken` with the same filters so the file equals what was viewed (ADR-267). Read-only.
  */

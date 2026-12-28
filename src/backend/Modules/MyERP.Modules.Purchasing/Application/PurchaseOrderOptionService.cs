@@ -7,7 +7,7 @@ using MyERP.Shared.Security;
 
 namespace MyERP.Modules.Purchasing.Application;
 
-/// <summary>介面 4.2／4.3 請購來源選項：原量、已轉量與可用餘量都是保存值，送審時仍在鎖內重算。</summary>
+/// <summary>介面 3.2／3.3 請購來源選項：原量、已轉量與可用餘量都是保存值，送審時仍在鎖內重算。</summary>
 public sealed record PurchaseOrderRequisitionOption(long Id, long RequisitionId, string DocumentNo, int LineNo,
     long ItemId, DateOnly RequiredDate, decimal Quantity, decimal OrderedQuantity, decimal RemainingQuantity);
 

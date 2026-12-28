@@ -39,9 +39,9 @@ function distinctAccounts(group: AbstractControl): ValidationErrors | null {
 }
 
 /**
- * FI purchase payment account map (interface 6.29, WU-FI-006c1, ADR-254): which unapplied-payment clearing and AP control
+ * FI purchase payment account map (interface 5.29, WU-FI-006c1, ADR-254): which unapplied-payment clearing and AP control
  * accounts a purchase payment and a payment write-off post to in the current company; the bank side is the MD fund account's
- * ledger account. Same layout as the collection map (6.25). View needs `GL.PAYMENT_MAP.VIEW`; the form needs
+ * ledger account. Same layout as the collection map (5.25). View needs `GL.PAYMENT_MAP.VIEW`; the form needs
  * `GL.PAYMENT_MAP.EDIT`. A saved AP account that differs from the purchase invoice map's payable is allowed but shown as a
  * yellow warning naming both codes. `changed=false` is a warning, a stale version re-reads the saved map, and 422 reasons
  * (including "same as the unapplied-payment account") are shown under each field.

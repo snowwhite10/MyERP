@@ -48,7 +48,7 @@ public sealed record AssemblySummary(long Id, string DocumentNo, DateOnly Busine
     string? FinishedItemCode = null, string? FinishedItemName = null);
 public sealed record AssemblyDetail(Assembly Assembly, ApprovalState? Approval);
 
-/// <summary>REQ_F4115.4.1–6：組裝草稿、審批與原子成本轉移。</summary>
+/// <summary>REQ_F4114.4.1–6：組裝草稿、審批與原子成本轉移。</summary>
 public sealed class AssemblyService(MyErpDbContext db, INumberGenerator numbers,
     IInventoryReferenceGuard guard, IApprovalWorkflowService workflow, IInventoryPostingService posting,
     AssemblyCostSnapshot snapshot, IClock clock)

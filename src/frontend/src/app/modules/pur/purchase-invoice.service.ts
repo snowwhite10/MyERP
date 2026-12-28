@@ -109,7 +109,7 @@ export function purchaseInvoiceResolveIssues(lines: readonly PurchaseInvoiceLine
   return issues;
 }
 
-/** 介面 4.20／4.21 options (008c2a): an Approved order with at least one Posted receipt line still invoiceable. */
+/** 介面 3.20／3.21 options (008c2a): an Approved order with at least one Posted receipt line still invoiceable. */
 export interface PurchaseInvoiceOrderOption { id: number; documentNo: string; businessDate: string | null; supplierId: number;
   supplierCode: string | null; supplierName: string | null; currency: string; invoiceableLineCount: number }
 /**
@@ -185,7 +185,7 @@ function optionParams(query: SelectDialogQuery): HttpParams {
   return params;
 }
 
-/** Client for 介面 4.19 list/detail (008c1), MATCH/RESOLVE (008c3b), POST to FI (008b6) and 介面 4.20／4.21 create / revise (008c2b). */
+/** Client for 介面 3.19 list/detail (008c1), MATCH/RESOLVE (008c3b), POST to FI (008b6) and 介面 3.20／3.21 create / revise (008c2b). */
 @Injectable({ providedIn: 'root' })
 export class PurchaseInvoiceService {
   private readonly http = inject(HttpClient);

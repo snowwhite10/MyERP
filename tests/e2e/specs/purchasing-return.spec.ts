@@ -3,7 +3,7 @@ import type { Page, Route } from '@playwright/test';
 import { chooseLanguage, chooseTheme, E2E_AUTHORIZATION, expect, test } from '../support/fixtures';
 
 /**
- * 介面 4.16 採購退貨列表／詳情／CSV／列印（WU-PUR-007e4a）：模擬後端；CSV 表頭／狀態／成本來源與 PurchaseReturnCsv 三語一致。
+ * 介面 3.16 採購退貨列表／詳情／CSV／列印（WU-PUR-007e4a）：模擬後端；CSV 表頭／狀態／成本來源與 PurchaseReturnCsv 三語一致。
  * 007e7b：供應商／物料／倉庫顯示「代碼 · 名稱」（無名稱的列退回 #ID），採購單篩選改選擇視窗。
  */
 const named = (id: number) => id !== 2 ? { supplierCode: 'SUP-001', supplierName: '遠東五金' } : { supplierCode: null, supplierName: null };
@@ -62,7 +62,7 @@ async function mockReturns(page: Page, reply: Reply = csvReply(1)): Promise<Back
   });
   return backend;
 }
-/** 介面 4.1 採購單列表（採購單篩選的選擇視窗資料來源，ADR-234）。 */
+/** 介面 3.1 採購單列表（採購單篩選的選擇視窗資料來源，ADR-234）。 */
 async function mockOrderOptions(page: Page): Promise<URL[]> {
   const searches: URL[] = [];
   await page.route('**/api/v1/pur/purchase-orders**', route => {

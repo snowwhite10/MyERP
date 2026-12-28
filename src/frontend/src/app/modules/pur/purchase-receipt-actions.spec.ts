@@ -54,7 +54,7 @@ describe('PUR-RECV-ACT rules', () => {
   });
 });
 
-describe('PUR-RECV-UI 介面 4.4 SUBMIT / DELETE (WU-PUR-007e2)', () => {
+describe('PUR-RECV-UI 介面 3.4 SUBMIT / DELETE (WU-PUR-007e2)', () => {
   let granted: string[];
   let confirm: ReturnType<typeof vi.fn>;
   let success: ReturnType<typeof vi.fn>;
@@ -249,7 +249,7 @@ describe('PUR-RECV-UI 介面 4.4 SUBMIT / DELETE (WU-PUR-007e2)', () => {
   });
 });
 
-describe('PUR-RECV-UI 介面 4.4 entry to 4.5／4.6 (WU-PUR-007e3b)', () => {
+describe('PUR-RECV-UI 介面 3.4 entry to 3.5／3.6 (WU-PUR-007e3b)', () => {
   let granted: string[];
   beforeEach(() => {
     granted = ['PUR.RECEIPT.VIEW', 'PUR.RECEIPT.CREATE', 'PUR.RECEIPT.EDIT'];

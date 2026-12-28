@@ -6,7 +6,7 @@ using MyERP.Shared.Infrastructure.Security;
 namespace MyERP.Modules.Finance.Api;
 
 /// <summary>
-/// Current-company other payment expense account map (WU-FI-008b3b, REQ_F4116.4.2, BR-FI-060): one row per MD expense
+/// Current-company other payment expense account map (WU-FI-008b3b, REQ_F4115.4.2, BR-FI-060): one row per MD expense
 /// category, naming the MD expense/cost account an other payment of that category debits. Rows are never deleted, so the
 /// resource has only list and per-category create-or-update. The row version is the GL <c>FI/OtherPayment</c> mapping
 /// version; changing it does not alter already Posted other payments.

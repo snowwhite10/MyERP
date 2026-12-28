@@ -5,7 +5,7 @@
 ## 原因
 
 1. **測試**：test-plan 大部分表格用中文表頭（`ID｜類別｜情境…｜層級｜需求｜結果`），DocGen 只認 `Test Case ID`＋`Related REQ_F`，所以已存在的 PUR 測試不被計入。
-2. **資料表**：007c2 退貨三表及 008a32 發票兩表的追溯欄名為「追溯」，且退貨表用 `REQ_F4114.7.1～3` 範圍寫法，DocGen 不能解析。其餘表只列了建表當時的需求，漏了後來交付的查看、修訂、核准、過帳等動作。
+2. **資料表**：007c2 退貨三表及 008a32 發票兩表的追溯欄名為「追溯」，且退貨表用 `REQ_F4113.7.1～3` 範圍寫法，DocGen 不能解析。其餘表只列了建表當時的需求，漏了後來交付的查看、修訂、核准、過帳等動作。
 
 ## 測試追溯：改為標準表頭的 17 個表
 
@@ -13,18 +13,18 @@
 
 | 表（test-plan 節） | 測試 | 結清的需求 |
 |---|---|---|
-| WU-PUR-008c2b 介面 4.20／4.21 發票建立／修訂 | PUR-INV-UI-020～027 | 8.1（UI-027）、8.2 |
+| WU-PUR-008c2b 介面 3.20／3.21 發票建立／修訂 | PUR-INV-UI-020～027 | 8.1（UI-027）、8.2 |
 | WU-PUR-008a24 Draft 修訂保存離線預檢 | PUR-MATCH-U97～U100、017 | 8.3 |
 | WU-PUR-008a5 價稅差異逐行決定離線預檢 | PUR-MATCH-U20～U24 | 8.4 |
 | WU-PUR-008a9 POST 離線整單預檢 | PUR-MATCH-U39～U44 | 8.5 |
 | WU-PUR-008a13 供應商發票號重複離線判定 | PUR-MATCH-U57～U60 | 8.6 |
-| WU-PUR-007e1 介面 4.4 收貨列表／詳情／CSV／列印 | PUR-RECV-UI-001～009 | 2.1 |
+| WU-PUR-007e1 介面 3.4 收貨列表／詳情／CSV／列印 | PUR-RECV-UI-001～009 | 2.1 |
 | WU-PUR-007e3a 收貨表單選項 API | PUR-RECV-OPT-001～009 | 2.3 |
 | WU-PUR-007a9 收貨 SUBMIT 預留與 SYS 駁回釋回 | PUR-RECV-SUB-001～010（005、008 範圍展開） | 2.3、2.4、2.5 |
-| WU-PUR-007e2 介面 4.4 收貨詳情 SUBMIT／DELETE | PUR-RECV-UI-010～016 | 2.4、2.6 |
-| WU-PUR-007e4 介面 4.16 退貨列表／詳情＋SUBMIT／DELETE | PUR-RET-UI-001～015 | 7.1、7.3 |
+| WU-PUR-007e2 介面 3.4 收貨詳情 SUBMIT／DELETE | PUR-RECV-UI-010～016 | 2.4、2.6 |
+| WU-PUR-007e4 介面 3.16 退貨列表／詳情＋SUBMIT／DELETE | PUR-RET-UI-001～015 | 7.1、7.3 |
 | WU-PUR-007c5 退貨 LIST／CSV | PUR-RET-LST-001～005、U01～U03 | 7.1 |
-| WU-PUR-007e5b 介面 4.17／4.18 退貨建立／修訂表單 | PUR-RET-UI-016～020、023 | 7.2 |
+| WU-PUR-007e5b 介面 3.17／3.18 退貨建立／修訂表單 | PUR-RET-UI-016～020、023 | 7.2 |
 | WU-PUR-006a2 人工 CREATE／READ | PUR-PO-CREATE-001～005、PUR-PO-READ-001 | 1.1、1.2 |
 | WU-PUR-006a3 EDIT 整組修訂 | PUR-PO-EDIT-001～007 | 1.3 |
 | WU-PUR-006b1 SUBMIT、聚合消耗與零步驟核准 | PUR-PO-SUB-001～007 | 1.4 |

@@ -11,6 +11,8 @@
 //   --internal 8.30=DEV-SEED   moves a development-only sub-function out of the requirement set: its REQ_F IDs
 //                              become DEV-SEED-<n> and it no longer receives an SRS number.
 //   --plan <file>              where to write the mapping (default .tools/renumber-plan.md).
+//   --order 1,2,4,5,6,7,8,3    new module order by current number: the first listed becomes module 1, and so on;
+//                              modules not listed keep their relative order after the listed ones.
 //
 // Not touched: MASTER_PROMPT.md (examples), docs/reference/, docs/99-output/ (regenerated),
 // DocGen unit-test fixtures (synthetic IDs). In docs/00-management/reference-notes.md only the MyERP columns change.
@@ -23,9 +25,11 @@ const args = process.argv.slice(2);
 const apply = args.includes('--apply');
 const internal = new Map(); // "m.s" -> prefix
 let planFile = path.join(root, '.tools', 'renumber-plan.md');
+let order = [];
 for (let i = 0; i < args.length; i++) {
   if (args[i] === '--internal') { const [k, v] = args[++i].split('='); internal.set(k, v); }
   if (args[i] === '--plan') planFile = path.resolve(root, args[++i]);
+  if (args[i] === '--order') order = args[++i].split(',').map(Number);
 }
 
 const read = f => fs.readFileSync(path.join(root, f), 'utf8');
@@ -62,7 +66,9 @@ if (tracked.includes(planned)) for (const r of tableRows(read(planned), h => h[0
 // ---------- 2. build maps ----------
 const sorted = s => [...s].sort((a, b) => a - b);
 const modules = sorted(new Set([...subFns.keys(), ...ifaces.keys()]));
-const modMap = new Map(modules.map((m, i) => [m, i + 1]));
+for (const m of order) if (!modules.includes(m)) throw new Error(`--order names module ${m}, which has no definitions`);
+const ordered = [...new Set(order), ...modules.filter(m => !order.includes(m))];
+const modMap = new Map(ordered.map((m, i) => [m, i + 1]));
 const subMap = new Map();   // "m.s" -> new sub (number) | {internal: prefix}
 for (const m of modules) {
   let n = 0;

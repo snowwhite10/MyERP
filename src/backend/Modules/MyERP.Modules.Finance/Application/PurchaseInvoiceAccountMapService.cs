@@ -69,7 +69,7 @@ public static class PurchaseInvoiceAccountMapRules
 }
 
 /// <summary>
-/// WU-FI-003a2c（ADR-118、REQ_F4116.9.5）：authorised read and create-or-update of the current company's PUR purchase
+/// WU-FI-003a2c（ADR-118、REQ_F4115.9.5）：authorised read and create-or-update of the current company's PUR purchase
 /// invoice account map, with the same contract as the SD map (ADR-110). The row version is the GL
 /// <c>PUR/PurchaseInvoice</c> mapping version (ADR-116), so a save that changes no account returns changed=false and
 /// leaves the version alone; a real change increments it through the audit interceptor and is audited as CREATE/UPDATE.

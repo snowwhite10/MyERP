@@ -16,7 +16,7 @@ public sealed record PurchaseReturnSubmissionResult(long Id, string DocumentNo, 
     ApprovalState Approval);
 
 /// <summary>
-/// REQ_F4114.7.3 (WU-PUR-007c4, ADR-225): SUBMIT of a Draft purchase return. One Read Committed transaction locks the
+/// REQ_F4113.7.3 (WU-PUR-007c4, ADR-225): SUBMIT of a Draft purchase return. One Read Committed transaction locks the
 /// purchase order, the return, then the referenced receipt lines in ascending ID (ADR-224 order), rechecks the
 /// returnable quantity (BR-PUR-032) and the uninvoiced limit with no own reservation (BR-PUR-044), requires complete
 /// lot/serial capture for tracked items, adds this return's quantity to <c>pending_return_reserved</c> and creates the
@@ -133,7 +133,7 @@ public sealed class PurchaseReturnSubmissionService(MyErpDbContext db, Requisiti
 }
 
 /// <summary>
-/// REQ_F4114.7.3 / BR-PUR-030／033 (WU-PUR-007c4, ADR-225): the final-approval posting step shared by zero-step SUBMIT
+/// REQ_F4113.7.3 / BR-PUR-030／033 (WU-PUR-007c4, ADR-225): the final-approval posting step shared by zero-step SUBMIT
 /// and the SYS result handler. The caller owns the transaction and holds order → return locks; this step locks the
 /// receipt lines ascending, rechecks the limits excluding this return's own reservation, moves the reservation to
 /// <c>posted_returned</c>, issues the saved lines through INV <c>PostPurchaseReturnAsync</c> with the saved original
@@ -190,7 +190,7 @@ public sealed class PurchaseReturnPosting(MyErpDbContext db, IExternalInventoryP
 }
 
 /// <summary>
-/// REQ_F4114.7.3 (WU-PUR-007c4): SYS final decision for a purchase return in SYS's transaction. Approval posts through
+/// REQ_F4113.7.3 (WU-PUR-007c4): SYS final decision for a purchase return in SYS's transaction. Approval posts through
 /// <see cref="PurchaseReturnPosting"/> (resolved lazily: INV depends on MD services, ADR-220); rejection releases exactly
 /// this return's reservation under the SUBMIT lock order. A stale or repeated decision is 409 without a second effect.
 /// </summary>

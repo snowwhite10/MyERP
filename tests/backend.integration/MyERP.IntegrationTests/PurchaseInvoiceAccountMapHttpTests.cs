@@ -19,7 +19,7 @@ using MyERP.Shared.Security;
 namespace MyERP.IntegrationTests;
 
 /// <summary>
-/// FI-PUR-MAP-HTTP-001～008（WU-FI-003a2c，ADR-118，REQ_F4116.9.5，BR-FI-150）：PUR 採購發票科目映射維護 HTTP。
+/// FI-PUR-MAP-HTTP-001～008（WU-FI-003a2c，ADR-118，REQ_F4115.9.5，BR-FI-150）：PUR 採購發票科目映射維護 HTTP。
 /// 真實 SQL＋真實 API：未設定時明確回應、建立與修改以版本樂觀鎖、科目經 MD 契約驗證（422 含欄位）、零變更不遞增版本、
 /// 獨立 VIEW／EDIT 權限、稽核記錄、跨公司隔離，以及映射中的科目被 MD 視為使用中。
 /// </summary>

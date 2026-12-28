@@ -29,7 +29,7 @@ public sealed record CreditLimitSummary(long Id, long CustomerId, string BaseCur
     string? CustomerName = null);
 
 /// <summary>
-/// REQ_F4116.7.1 read side (WU-FI-001b2): current-company limits including deactivated history. Customer labels
+/// REQ_F4115.7.1 read side (WU-FI-001b2): current-company limits including deactivated history. Customer labels
 /// come from MD's <see cref="ICustomerLabels"/> in one batch per page (WU-FI-001d); FI never reads MD tables.
 /// </summary>
 public sealed class CreditLimitQueryService(MyErpDbContext db, ICurrentCompany currentCompany,

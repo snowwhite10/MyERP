@@ -55,7 +55,7 @@
 - 權限：發票寫入只接受全公司範圍，選項亦以 `EffectiveScope == Company` 重驗，避免 Self／Department 範圍用戶看到無法保存的來源（PUR-INV-OPT-001 斷言）。`GET /{id}/edit` 與 `GET /{id}` 共用同一讀取方法，只換權限碼，未複製組裝代碼。
 - 未改：與退貨選項服務（ADR-231）有相似的 `PostedLines`／供應商名稱輔助方法，但兩者條件不同（退貨不限訂單狀態、需倉庫與成本；發票限 Approved、需訂單價稅），抽共用會引入旗標參數，暫不合併。
 
-## 2026-11-29 — WU-PUR-007e5b 介面 4.17／4.18 採購退貨建立／修訂表單
+## 2026-11-29 — WU-PUR-007e5b 介面 3.17／3.18 採購退貨建立／修訂表單
 
 - UX 審查（myerp-ux-review，新增 16 張 4.17／4.18 三語亮暗截圖逐張檢視；4.16 截圖因頁首新增按鈕重拍）：P2 1——批號退貨數量輸入框只有 placeholder，填入後失去可見標示；改為批號清單加「批號／收貨數量／退貨數量」欄頭（另保留 sr-only label），E2E E09＋單元 016 斷言。P3 2——英文「Receipt warehouse: …」在窄欄被截斷：加 title 完整提示（已斷言）；輸入框文字貼邊：加內距。P1 0。
 - web-design-guidelines（本輪重新下載規則）：label 包覆／sr-only、name＋autocomplete、inline 錯誤＋聚焦第一個錯誤、role=alert、tabular-nums、focus-visible、未儲存守衛均符合；placeholder 結尾「…」規則與收貨表單一致未採用（ui-conventions 未要求）。
@@ -63,7 +63,7 @@
 - 重用：沿 007e3b 收貨表單的版本／行號／409 重讀／錯誤解釋流程，`sumDecimalText`、`compareDecimalText` 直接引用；保存錯誤沿用 `purchaseReturnActionFailure` 取得 lineNos 與精確 shortage，`create`／`update` 用精確小數錯誤解析。MD.WAREHOUSE.NOT_FOUND 為 404，formKey 先比對錯誤碼再判斷 404，避免誤報退貨不存在並重讀。
 - 測試：變異「body 送出空白批號」令 016 規則與畫面測試紅；「修訂時倉庫不還原預設」令 019 紅（共 3 紅）；還原後綠。
 
-## 2026-11-29T02:31:32+08:00 — WU-PUR-007e4 介面 4.16 採購退貨列表／詳情／動作
+## 2026-11-29T02:31:32+08:00 — WU-PUR-007e4 介面 3.16 採購退貨列表／詳情／動作
 
 - UX 審查（myerp-ux-review，36 張截圖逐張檢視）：P2 1——被拒絕行的標示以 inset 陰影套在每個儲存格，形成逐格紅色豎線，像版面錯位；改為只標示第一格（紅色行號加左側線）。P3 1——英文版列表業務日期在窄欄斷成兩行，加 nowrap。修正後重跑 E2E 並重截圖。
 - web-design-guidelines（沿用 007e1／e2 已套用的規則集，本輪未重新下載）：label 包覆、name／autocomplete、aria-live、aria-describedby 說明停用原因、focus-visible、tabular-nums、載入文字用「…」、h1→h2→h3 皆符合。P3：列表「—」（金額已過時）只以 title 說明；畫面已有可見註解，重新搜尋即恢復，未修改。
@@ -71,7 +71,7 @@
 - 重用：沿 4.4 收貨頁的列表／匯出／列印／動作流程與共用 `checkCsvExport`、`ApiErrorDisplay`、`StatusTag`、`ErpDialogService`；送審錯誤另用精確小數解析 shortage 數量。
 - 測試：變異「匯出漏送 purchaseOrderId」令 PUR-RET-UI-003 紅；「送審錯誤改用 jsonTextErrors」令 PUR-RET-UI-013 紅；還原後綠。
 
-## 2026-11-29T02:04:00+08:00 — WU-PUR-007e3b 介面 4.5／4.6 收貨建立／修訂表單
+## 2026-11-29T02:04:00+08:00 — WU-PUR-007e3b 介面 3.5／3.6 收貨建立／修訂表單
 
 - 設計決定：修訂時新行號從「曾保存最大行號 + 1」起編。原因：後端以行號對回既有列，若被移除的舊行號被新行（不同採購單行）重用會回 422 SOURCE_LOCKED。單元 PUR-RECV-UI-017／021 鎖定；變異「新行號從 1 起編」令 2 案紅，還原後綠。
 - 錯誤用語：`errors.PUR.RECEIPT.*` 為送審用語（「未送審」），表單另設 `pur.receipt.form.error.*`（「未儲存」）避免誤導；MD.WAREHOUSE.NOT_FOUND 為 404，不可被誤譯為「找不到收貨單」，故優先比對錯誤碼再以狀態碼後備。
@@ -79,7 +79,7 @@
 - web-design-guidelines：標籤、行內錯誤＋聚焦第一個錯誤、未儲存保護、tabular-nums、長文字換行皆符合；Title Case 依 ui-conventions 不採用；最多 1000 行未虛擬化列為可接受（一般收貨行數少），不另開 backlog。
 - 重用：沿 006f2b／006f3 purchase-order-form 模式（共用 `compareDecimalText`、`ErpDialogService.select`、`unsavedChangesGuard`、`ApiErrorDisplay`）；新增 `sumDecimalText`（BigInt 精確加總）。
 
-## 2026-11-28T22:06:38+08:00 — WU-PUR-007e1 介面 4.4 收貨列表／詳情
+## 2026-11-28T22:06:38+08:00 — WU-PUR-007e1 介面 3.4 收貨列表／詳情
 
 - 檢查：web-design-guidelines 審查 `purchase-receipt-page.ts`——篩選欄皆包在 label 內、name／autocomplete、原生 select 明確背景與文字色、數字欄 tabular-nums、h1→h2→h3、批序號清單 overflow-wrap、匯出結果 aria-live、載入文字以省略號結尾；無需修改。
 - 一致性：zh-Hans 駁回狀態原寫「已驳回」，與後端 CSV「已拒绝」及採購單畫面不一致，改為「已拒绝」（E2E E01 斷言）。
@@ -143,7 +143,7 @@
 
 ## 2026-11-28T12:48:29+08:00 — WU-PUR-006f4 採購單表單逐態 UX QA
 
-- 需求／設計核對：沿 REQ_F4114.1.2～3、介面 4.2／4.3 與 BR-PUR-022，不改資料表或 API；建立與修訂整單保存，錯誤時不得宣稱成功。新增模擬 Playwright E13～E16：建立 400／409、修訂 400／決標鎖定 422／500／404、只有 EDIT 無 VIEW 的修訂成功。既有 E09～E12 覆蓋正常、驗證、409 版本、422 狀態、成功。
+- 需求／設計核對：沿 REQ_F4113.1.2～3、介面 3.2／3.3 與 BR-PUR-022，不改資料表或 API；建立與修訂整單保存，錯誤時不得宣稱成功。新增模擬 Playwright E13～E16：建立 400／409、修訂 400／決標鎖定 422／500／404、只有 EDIT 無 VIEW 的修訂成功。既有 E09～E12 覆蓋正常、驗證、409 版本、422 狀態、成功。
 - 發現 P1：建立時 SYS 發號／唯一鍵衝突回 409，原畫面用「資料已被他人修改」提示，對尚未存在的單據不實。E13 新斷言先紅；`PurchaseOrderForm.explain` 依建立模式將 409 顯示「單號衝突，請重新儲存；若仍失敗，請聯絡管理員檢查發號規則」，三語補齊。修訂模式仍提示版本衝突與確認重讀，避免丟失輸入。
 - 逐張檢視新增的 20 張截圖：4.2／4.3 正常 en、zh-Hans，錯誤／成功／無 VIEW 的 zh-Hant 亮暗，以及 4.1 詳情修改按鈕亮暗。400 原因在摘要與欄位旁、422 決標行原因及已重讀值、500 traceId、404 無儲存、無 VIEW 成功且留頁，均與模擬保存資料一致；暗色文字與邊框可讀。P1 已修，剩餘 P1／P2 為 0。英文截圖中供應商／物料／稅率名稱及備註由模擬主檔提供中文值，屬資料原文，介面文字均已翻譯。
 - web-design-guidelines 複核 `purchase-order-form.ts` 的語義按鈕、欄位 label、`aria-invalid`、鍵盤焦點、未保存保護及錯誤回饋；未見新增的阻擋項。編號／代碼未加 `translate="no"` 與 Title Case 建議沿 006f2b／ui-conventions 決定，不在本 QA 單元擴範圍。
@@ -194,7 +194,7 @@
 
 ## 2026-11-28T05:37:56+08:00 — WU-PUR-006a3 EDIT 整組修訂切片
 
-1. 設計：requirements.md REQ_F4114.1.3 允許 Rejected 修訂回 Draft，BR-PUR-022 要求決標快照（稅率、匯率、金額）不因 MD 重估；nextAction 只寫「非 Draft 422」與「物料／數量／單價不可改」，以需求與業務規則為準實作，Approved／PendingApproval／Cancelled 仍 422。
+1. 設計：requirements.md REQ_F4113.1.3 允許 Rejected 修訂回 Draft，BR-PUR-022 要求決標快照（稅率、匯率、金額）不因 MD 重估；nextAction 只寫「非 Draft 422」與「物料／數量／單價不可改」，以需求與業務規則為準實作，Approved／PendingApproval／Cancelled 仍 422。
 2. 重構：CREATE 與 EDIT 共用 `PriceAsync`（MD 重驗＋價稅）、`Apply`、`RollbackAsync`、`Detail`，消除重複的 MD 驗證區塊；決標行改為每行稅率百分比陣列，避免同稅率 ID 不同快照百分比衝突。
 3. 問題：決標轉單行沒有原幣金額（RfqConversionService 只寫本位幣），原 `PurchaseOrderLineDetail` 用 `.Value` 會在修訂含決標行訂單時拋例外；改為可空原幣欄位，由真實 SQL 測試覆蓋。
 4. 行以行號比對而非整組刪除重建，使決標行保留被 `pur_order_source` 引用的 ID；純行修訂仍標記表頭以推進版本。
@@ -774,7 +774,7 @@ SQL 守衛三次 1.951／1.991／2.077 GiB，結果 DEFER。先 CS0103 紅燈，
 ## WU-PUR-005f3e QUOTE 上下文切片（2026-10-24T02:08:29+08:00）
 
 - 2026-10-24T02:25:16+08:00 補 `QuotationContextRequiresQuoteOnlyAndHidesOutOfScopeRfqs` 真實受權 HTTP 測試：保存行／邀請、閏日進項稅率、次日失效、停用幣別／銷項排除，以及 401／403／本人範圍外 404／日期 400。審查後確認選項查詢在範圍守衛後執行，未改產品程式。Debug 建置 0 警告／錯誤，非 SQL 測試 381／381、54／54、7／7；專項測試在 `TestDatabase.InitializeAsync` 因 SQL 實例停止而無法執行到斷言。服務啟動與資料庫驗收待下一輪。
-- 需求／設計：REQ_F4114.5.2 v1.1 允許只有 QUOTE 的角色按本人／部門／分店／公司資料範圍取得最小保存詢價上下文。MD 僅經公開契約供目前公司啟用幣別及報價日有效進項稅率，不新增資料表；保存端照舊重新驗引用。
+- 需求／設計：REQ_F4113.5.2 v1.1 允許只有 QUOTE 的角色按本人／部門／分店／公司資料範圍取得最小保存詢價上下文。MD 僅經公開契約供目前公司啟用幣別及報價日有效進項稅率，不新增資料表；保存端照舊重新驗引用。
 - 測試先行：前端 `PUR-QUOTE-CTX-001` 因缺 `quotationContext` 方法紅燈。補契約、後端 endpoint 與選項服務後專項 11/11，後端 Debug 建置 0 警告／錯誤。真實 SQL／HTTP 因 `MSSQL$MSSQLSERVER2022` Stopped 未驗。
 - `diagnosing-bugs` 回饋迴圈：報價 E2E 首跑 11/13，稅率選項因新建草稿清空和 E2E 按原始數字選 Angular `ngValue` 而失敗；前者改以 `ngModelChange` 事件日期重讀，後者改按畫面標籤選擇，最小重跑 2/2。此回合沒有修改既有測試斷言的業務期望。
 - `myerp-ux-review`：檢視只有 QUOTE 的表單亮暗、正常填寫畫面；選項在暗色有足夠對比，無 RFQ.VIEW 也可見已保存受邀供應商。把「稅率 ID」「詢價行 ID」改成「進項稅率」「詢價行」。上下文 500 改用共用錯誤元件展示 traceId；新錯誤截圖及全量 E2E 待本輪驗收。
@@ -810,13 +810,13 @@ SQL 守衛三次 1.951／1.991／2.077 GiB，結果 DEFER。先 CS0103 紅燈，
 ## WU-PUR-005f3a 最終驗證與診斷（2026-10-23T21:33:17+08:00）
 
 - 初次全量模擬 E2E 為 322 通過、1 失敗、5 略過；失敗來自新增邊界案例把列表 JSON 當成詳情回應，`statusKey` 收到缺失狀態。按 `diagnosing-bugs` 用該失敗案例作重現，修正模擬詳情資料後專項 8/8 通過；原始錯誤已消失。
-- 審查發現換公司時若草稿篩選無效，驗證會提前返回而留下舊公司資料。先清除舊列表／詳情及取消舊回應，再驗證篩選；補專項 E2E，並驗無效日期、斷線及延遲回應。新增斷線亮暗截圖 2 張逐張檢視；介面 4.14 合計 18 張、4.11 入口 2 張，無剩餘 P1／P2。
+- 審查發現換公司時若草稿篩選無效，驗證會提前返回而留下舊公司資料。先清除舊列表／詳情及取消舊回應，再驗證篩選；補專項 E2E，並驗無效日期、斷線及延遲回應。新增斷線亮暗截圖 2 張逐張檢視；介面 3.14 合計 18 張、4.11 入口 2 張，無剩餘 P1／P2。
 - 前端單元 694/694、專項模擬 E2E 8/8、後端 Debug 建置 0 警告／錯誤、Shared 381/381、架構 54/54、DocGen 7/7。SQL 服務仍停止，沿用既有 BLOCKED 真實整合項；離線 DocGen 因 `MyERP_SRS.docx` 被另一程序佔用而未能重產文件。
 
 ## WU-PUR-005f3a 報價唯讀畫面審查（2026-10-23T17:14:11+08:00）
 
 - 契約測試先因 `listQuotations`／`getQuotation` 不存在而紅燈，接既有 `PUR.QUOTATION.VIEW` GET 後專項單元 6/6；畫面只讀保存報價及每一版修訂，不推導新的業務狀態。查詢按 URL 保留供應商、狀態、有效日與頁碼；換公司、換條件、換頁或 404／500 清舊詳情。
-- `myerp-ux-review` 逐張檢視介面 4.14 正常、詳情、空、搜尋無結果、驗證、404、500 與 4.11 報價入口的亮暗畫面及英／簡正常畫面。首輪截圖發現切公司選單仍開著、深色主題切換時遮罩未退，調整截圖等待與點擊頁面後重擷取；產品畫面補明確「詢價 ID」及欄位旁驗證原因與錯誤焦點。唯讀無成功、部分成功、略過、檔案狀態。沒有剩餘 P1／P2 問題。
+- `myerp-ux-review` 逐張檢視介面 3.14 正常、詳情、空、搜尋無結果、驗證、404、500 與 4.11 報價入口的亮暗畫面及英／簡正常畫面。首輪截圖發現切公司選單仍開著、深色主題切換時遮罩未退，調整截圖等待與點擊頁面後重擷取；產品畫面補明確「詢價 ID」及欄位旁驗證原因與錯誤焦點。唯讀無成功、部分成功、略過、檔案狀態。沒有剩餘 P1／P2 問題。
 - `web-design-guidelines` 以 2026-10-23 取得的最新規則審查新頁：原生標籤／按鈕、圖示關閉 `aria-label`、`focus-visible`、URL 篩選、長文換行、深色原生下拉背景、空狀態及錯誤重試均符合；業務日期依 `ui-conventions.md` 用 `yyyy-MM-dd`。審查時發現 QUOTATION.VIEW 單獨授權仍看到會導向禁用 RFQ 列表的返回連結，已按 RFQ.VIEW 隱藏。
 - SQL 實例 `MSSQL$MSSQLSERVER2022` 仍為 Stopped；後端報價 GET 的真實 SQL／HTTP 驗收已在 005d2 完成，本前端切片以契約、模擬 E2E 和非 SQL 回歸驗收。全量結果於本工作單元結案時補記。
 
@@ -852,7 +852,7 @@ SQL 守衛三次 1.951／1.991／2.077 GiB，結果 DEFER。先 CS0103 紅燈，
 
 - 測試先行：`rfq.service.spec.ts` 的 SEND／CLOSE 版本路由測試先因方法不存在紅燈，實作後專項 4/4。前端全量 690/690 通過。
 - 互動檢查：確認取消不送 POST；處理中鎖按鈕；成功採服務端狀態與版本更新詳情及列表，若狀態篩選不再符合則重查列表；409／404 清過時詳情而保留原因，422／500 保留草稿及可重試操作。發送確認框明示沒有外部電郵。
-- QA：介面 4.11 動作狀態亮暗與英／簡正常畫面逐張檢視；首輪確認框截圖在淡入動畫時擷取，改在畫面穩定後擷取。首輪 E2E 測試在模態窗未關閉時點擊頂列主題，遮罩正確攔截；調整為先切主題再開確認框，專項重跑通過。422 首輪建置與語言檔改寫重疊，固定檔案後專項通過；未改產品錯誤守衛。
+- QA：介面 3.11 動作狀態亮暗與英／簡正常畫面逐張檢視；首輪確認框截圖在淡入動畫時擷取，改在畫面穩定後擷取。首輪 E2E 測試在模態窗未關閉時點擊頂列主題，遮罩正確攔截；調整為先切主題再開確認框，專項重跑通過。422 首輪建置與語言檔改寫重疊，固定檔案後專項通過；未改產品錯誤守衛。
 - 按 `web-design-guidelines` 檢查新增按鈕、確認框及詳情：使用原生 button、授權隱藏與處理中狀態；頁面原有固定日期格式依 `ui-conventions.md` 保留。暫無新增 P1／P2 問題。
 
 ## WU-PUR-005f2a2 SQL 驗收阻擋複核（2026-10-23T11:17:26+08:00）
@@ -873,7 +873,7 @@ SQL 守衛三次 1.951／1.991／2.077 GiB，結果 DEFER。先 CS0103 紅燈，
 - 問題：草稿表單以數字輸入請購行 ID，用戶無法判斷該行是否已核准或仍有餘量，也無法看出單號及行號。
 - 修改：新增 RFQ CREATE／EDIT 受權、目前公司、已核准且有餘量的穩定分頁選項；可按物料及單號篩選。表單改為共用選擇視窗，列出單號、行號、未轉量；未選物料時停用來源按鈕並說明原因，改選物料時清掉舊來源，保存仍由伺服器重新驗證。三語均補選擇及清除文字。
 - 測試先行：先令前端契約測試因缺 `sourceOptions` 編譯紅燈，再實作並通過 3/3；模擬 E2E 確認選擇顯示 PR-0091 且 POST 行 ID 為 91。Debug 後端建置 0 警告／錯誤、前端正式建置成功、架構 54/54、DocGen 7/7。
-- UX 審查：檢視 `4.12-source-light-zh-Hant.png`、`4.12-source-dark-zh-Hant.png`，來源單號／行號／餘量可讀、清除鍵及焦點樣式可辨；按 `web-design-guidelines` 檢查按鈕語義、欄位標籤、焦點、錯誤位置、三語與深色 token，未見新 P1／P2。SQL 服務停止，真實 SQL／HTTP 與後端全量未驗；路由、公司切換、逾時及停用引用 E2E 仍待補。
+- UX 審查：檢視 `3.12-source-light-zh-Hant.png`、`3.12-source-dark-zh-Hant.png`，來源單號／行號／餘量可讀、清除鍵及焦點樣式可辨；按 `web-design-guidelines` 檢查按鈕語義、欄位標籤、焦點、錯誤位置、三語與深色 token，未見新 P1／P2。SQL 服務停止，真實 SQL／HTTP 與後端全量未驗；路由、公司切換、逾時及停用引用 E2E 仍待補。
 
 ## WU-PUR-005f2a2 後端選項切片（2026-10-23T06:21:24+08:00）
 
@@ -891,7 +891,7 @@ SQL 守衛三次 1.951／1.991／2.077 GiB，結果 DEFER。先 CS0103 紅燈，
 ## WU-PUR-005f1 詢價唯讀介面（2026-10-23T01:50:30+08:00）
 
 - 範圍：只接既有 `GET /api/v1/pur/rfqs` 與 `GET /{id}`；發送／關閉及受阻的 CONVERT 不顯示為可用。公司切換、查詢或換頁先清除舊詳情並以請求世代避免舊回應覆蓋新公司資料；錯誤清空列表，保留 5xx traceId。
-- 按 `myerp-ux-review` 檢視介面 4.11 的三語正常、亮暗詳情、空、無結果、驗證、伺服器錯誤、無權限共 16 張截圖。發現驗證原因只在頁面上方、與欄位距離較遠，已在截止日／請購來源欄旁加提示；發送時間原樣顯示 ISO 字串，已改為介面日期時間格式。空狀態截圖的公司選單曾保持展開，重擷取前關閉。
+- 按 `myerp-ux-review` 檢視介面 3.11 的三語正常、亮暗詳情、空、無結果、驗證、伺服器錯誤、無權限共 16 張截圖。發現驗證原因只在頁面上方、與欄位距離較遠，已在截止日／請購來源欄旁加提示；發送時間原樣顯示 ISO 字串，已改為介面日期時間格式。空狀態截圖的公司選單曾保持展開，重擷取前關閉。
 - 按 `web-design-guidelines` 檢查表單標籤、語義按鈕、鍵盤操作、輸入 name／autocomplete、焦點、長字換行與亮暗色；已補 name／autocomplete、標題換行和明細長字換行。
 - E2E 權限案例初次預期 `/403`，實際共用守衛正確導向 `/forbidden`；紅燈訊號是錯誤的測試路徑，已改斷言並重跑。沒有修改產品守衛或降低權限驗證。此唯讀切片未新增資料表、migration、寫入 API 或稽核事件。
 - 補充回歸發現錯誤提示放在 `<label>` 內令欄位可存取名稱混入驗證文字，移到標籤外後 `getByLabel` 保持唯一。404 詳情截圖又揭露舊列仍在畫面上，現在保留具體錯誤並重新載入受權列表；E2E 同時斷言不存在詳情與舊列。網絡中斷、重試與 404 三語訊息已補測。這些修改均由同一 Playwright 專項驗收。
@@ -1025,7 +1025,7 @@ SQL 守衛三次 1.951／1.991／2.077 GiB，結果 DEFER。先 CS0103 紅燈，
 
 - 測試先行：缺 `requisition-csv` 模組的單元紅燈編譯先確認；加入跨頁 201 張／實際 CSV 行數、10000／10001 行、零明細、公式字元、跨頁重複 ID、取消／查詢變動、五種狀態及 400／409／422／500／斷線／逾時 E2E。預期 500 等回應會造成瀏覽器 console error，逐案例登記到共用守衛，未擴大放行範圍。
 - 實作與優化：按已套用的篩選快照匯出（避免輸入框未查詢時導出與列表不同的結果）；列表總筆數／唯一 ID 檢查後並行最多四張讀取保存詳情，整體成功才建立 Blob。資料上限 10000 明細行；CSV 以 UTF-8 BOM、引號／換行跳脫及前導公式單引號保護。切公司、重新查詢或取消會 unsubscribe；網絡或資料變動提示具體原因。不新增跨模組表存取。
-- UX／Web Interface Guidelines：介面 4.8 的匯出與取消有可見文字、處理中禁用原因、`aria-live` 結果訊息；亮暗成功／超限／500 截圖各兩張逐張檢視，文字與表格對比、錯誤 trace ID 及行數正確。原 4.8～4.10 正常、空、驗證、錯誤與三語畫面由既有 QA 截圖和全量 E2E 回歸覆蓋。MyERP 固定 `yyyy-MM-dd` 日期顯示優先於 Web 指南的本地化日期建議，無新增 P1／P2 問題。截圖在 `tests/qa/PUR/screenshots/4.8-export-*.png`。
+- UX／Web Interface Guidelines：介面 3.8 的匯出與取消有可見文字、處理中禁用原因、`aria-live` 結果訊息；亮暗成功／超限／500 截圖各兩張逐張檢視，文字與表格對比、錯誤 trace ID 及行數正確。原 4.8～4.10 正常、空、驗證、錯誤與三語畫面由既有 QA 截圖和全量 E2E 回歸覆蓋。MyERP 固定 `yyyy-MM-dd` 日期顯示優先於 Web 指南的本地化日期建議，無新增 P1／P2 問題。截圖在 `tests/qa/PUR/screenshots/4.8-export-*.png`。
 - 驗證：CSV 專項 13/13、前端全量 685/685、Release 後端 1022/1022、全量模擬 E2E 268 通過／5 略過，帶 DB DocGen 0 Error／64 Warning。DocGen 初次 SQL 逾時；`sqlcmd` 單查可用後重試通過。預設 7180／5180 埠被既有程序佔用，真實啟動 smoke 仍受 P0-015／016 阻擋；沒有把其結果記作通過。
 
 ## WU-PUR-004c 建立／修訂表單與 UX 審查（2026-10-21T00:58:38+08:00）
@@ -1361,7 +1361,7 @@ SQL 守衛 DEFER；沒有執行真實 SQL Up／Down、交易、HTTP 或競態驗
 - 審查：`PurchaseOrderOptionService.RequisitionOptionsAsync` 和 `RfqQueryService.SourceOptionsAsync` 的查詢條件相同，但守衛權限與回應欄位不同（多了 requisitionId、需求日、原量、已轉量）。抽共用查詢要跨兩個服務改投影，收益小，所以保留兩份，並以整合測試鎖定兩者的條件。
 - 前端以 `responseType: 'text'` 加 `parseJsonWithDecimalText` 讀取選項與 201 回應，`ratePercent`、`remainingQuantity`、`baseGross` 等不經 double 轉換。POST 的數量與單價以輸入的十進位文字傳送（ASP.NET Web JSON 預設 AllowReadingFromString）。
 
-## 2026-11-28T11:14:15+08:00 WU-PUR-006f2b 介面 4.2 建立表單頁
+## 2026-11-28T11:14:15+08:00 WU-PUR-006f2b 介面 3.2 建立表單頁
 
 - 審查：表單沿用 requisition-form 的結構（整單驗證、逐欄伺服器錯誤、公司切換重設），但 4.2 多了日期相依的 context。以 `contextRevision` 丟棄過期回應，避免快速改日期時舊稅率覆蓋新清單。
 - 發現：既有 `errors.PUR.ORDER.INVALID_REQUISITION_SOURCE` 文字寫「整張單未送審」，建立時會誤導。改法：建立頁用專用 key `pur.order.form.invalidSource`，送審仍用原文字。
@@ -1369,7 +1369,7 @@ SQL 守衛 DEFER；沒有執行真實 SQL Up／Down、交易、HTTP 或競態驗
 - UX 截圖審查：英文成功文字「with 1 lines」單複數錯誤（P3），改為「(lines: n)」。web-design-guidelines 只有 P3 項目：代碼與名稱沒有加 `translate="no"`，供應商、物料、來源以按鈕加 aria-label 取代 `<label>`。其餘按 ui-conventions 處理，不改。
 - 效果：前端單元 9 個新案例，模擬 E2E E09／E10 加上相鄰 4.1 的 8 個，共 10/10；建置 0 警告。
 
-## 2026-11-28T11:30:57+08:00 WU-PUR-006f3 介面 4.3 修訂表單
+## 2026-11-28T11:30:57+08:00 WU-PUR-006f3 介面 3.3 修訂表單
 
 - 審查：修訂沿用 4.2 的 `PurchaseOrderForm`（路由帶 `:id` 即修訂模式），沒有另寫一個表單，驗證、逐欄伺服器錯誤、日期相依 context 與公司切換重設都共用。
 - 發現：後端 PUT 以**行號**對應決標行（`pur_order_source` 引用該行 ID），但建立 body 以畫面索引 +1 編號。如果移除決標行之前的人工行，決標行號會位移，伺服器回 `AWARD_LINE_LOCKED`。改法：草稿行可帶 `lineNo`（只有決標行設定），`purchaseOrderBody` 先保留這些行號，其他行按畫面順序取下一個未用的號碼；建立模式行為不變（PUR-PO-UI-020）。
@@ -1393,12 +1393,12 @@ SQL 守衛 DEFER；沒有執行真實 SQL Up／Down、交易、HTTP 或競態驗
 
 ### 2026-11-28T16:53:25+08:00 WU-PUR-007a10 收貨 DELETE／LIST／CSV 複核
 
-- 問題：交接說明要求「實體刪除＋串聯刪除批序號」，但 REQ_F4114.2.6、007d 設計與實體 `ISoftDeletable` 皆為軟刪，且 Rejected 修訂回 Draft 的單已有 SYS 歷史指向收貨 ID。修改：改為只軟刪 Draft（ADR-222），保留單號、行、擷取與歷史。效果：沒有孤兒審批歷史，採購單 CANCEL 的「未軟刪收貨」判斷維持正確。
+- 問題：交接說明要求「實體刪除＋串聯刪除批序號」，但 REQ_F4113.2.6、007d 設計與實體 `ISoftDeletable` 皆為軟刪，且 Rejected 修訂回 Draft 的單已有 SYS 歷史指向收貨 ID。修改：改為只軟刪 Draft（ADR-222），保留單號、行、擷取與歷史。效果：沒有孤兒審批歷史，採購單 CANCEL 的「未軟刪收貨」判斷維持正確。
 - 問題：SQL `decimal(19,6)` 讀回帶六位小數，CSV 會輸出 `2.000000`。修改：`PurchaseReceiptCsv` 數字先去尾零。效果：與輸入一致（2、0.5、4）。
 - 問題：刪除與 SUBMIT／EDIT 併發。修改：刪除在同一 READ COMMITTED 交易先取收貨 UPDLOCK（與 EDIT／SUBMIT 相同），再以版本判定。效果：先到者成功，後到者 409／404，無需鎖採購單（Draft 不佔量）。
 - 複核：列表行數與總量為每頁 ≤ 200 筆的相關子查詢，可接受；匯出 ≤ 10000 行一次讀入。新代碼無 `DateTime.Now`（用 IClock）、無浮點、無跨模組表存取。變異：允許刪除 Rejected → PUR-RECV-DEL-003 紅。
 
-## 2026-11-29T01:28:37+08:00 WU-PUR-007e2 介面 4.4 送審／刪除
+## 2026-11-29T01:28:37+08:00 WU-PUR-007e2 介面 3.4 送審／刪除
 
 - 問題（UX 審查 4.4-actions-conflict）：送審 409 後詳情重新讀取為「待審批 v5」，列表列仍顯示「草稿」，列表與詳情矛盾（清單 A5／A6，P2）。原因：只有成功回應會更新列，重新讀取不會。修改：`read()` 取得保存詳情後同步該列狀態與版本。效果：單元 PUR-RECV-UI-014 與 E2E E07 先紅後綠；列印重新讀取同樣受惠。採購單頁（4.1）有相同模式，列入 backlog P3 WU-PUR-PO-ROW-SYNC。
 - 設計：後端只允許刪除 Draft（Rejected 回 NOT_DELETABLE），故 Rejected 不顯示刪除鈕而以提示說明須先修訂，避免必然失敗的操作；QUANTITY_EXCEEDED 後端只回訊息無結構化行資料，前端顯示整體原因；TRACKING_* 與 SERIAL_DUPLICATE 讀取 `lineNo` 擴充欄位顯示「收貨行 n」，非正整數捨棄。
@@ -1451,13 +1451,13 @@ SQL 守衛 DEFER；沒有執行真實 SQL Up／Down、交易、HTTP 或競態驗
 
 ## 2026-11-30 WU-PUR-PO-ROW-SYNC 採購單 409／422 重讀後同步列表列
 
-- 問題：介面 4.1 送審／刪除／取消遇 409 或狀態 422 時，詳情重新讀取為最新狀態，列表列仍顯示舊狀態與舊版本（與 007e2 收貨頁同模式）。原因：只有成功回應更新列。修改：`read()` 取得保存詳情後，若該列狀態或版本不同即同步（列印重讀同樣受惠）。效果：Vitest PUR-PO-UI-012 補斷言、027 新增，移除修正時 2 紅；E2E E18 通過（4.1 動作 4/4）。
+- 問題：介面 3.1 送審／刪除／取消遇 409 或狀態 422 時，詳情重新讀取為最新狀態，列表列仍顯示舊狀態與舊版本（與 007e2 收貨頁同模式）。原因：只有成功回應更新列。修改：`read()` 取得保存詳情後，若該列狀態或版本不同即同步（列印重讀同樣受惠）。效果：Vitest PUR-PO-UI-012 補斷言、027 新增，移除修正時 2 紅；E2E E18 通過（4.1 動作 4/4）。
 - UX 審查（myerp-ux-review）：檢視 4.1-actions-conflict-row-sync 亮／暗 zh-Hant、status-refused-row-sync 亮 en：列表與詳情一致，P1／P2 0。P3：共用 409 訊息仍說「請重新載入後再試」，但畫面已自動重讀，列入 backlog WU-SYS-CONFLICT-MSG。web-design-guidelines：本單元無範本、樣式或 ARIA 變更，只改訊號狀態邏輯，規則不適用。
 - 附註：重跑 E07 時全頁截圖在對話框開啟下出現捲動錯位（cancel-confirm），屬截圖時機問題、非畫面變更，保留原截圖未提交新檔。
 
 ## 2026-12-23 WU-DOC-P1-DEMO-DATA-c2 採購單修訂頁供應商／物料顯示代碼·名稱
 
-- 問題：介面 4.3 修訂頁供應商與行物料只顯示「#9」「#12」，用戶無法辨認（人手驗收截圖發現，P2）。原因：`GET /purchase-orders/{id}`、`/{id}/edit` 只回 ID，表單只在用戶重新選擇時才有名稱。
+- 問題：介面 3.3 修訂頁供應商與行物料只顯示「#9」「#12」，用戶無法辨認（人手驗收截圖發現，P2）。原因：`GET /purchase-orders/{id}`、`/{id}/edit` 只回 ID，表單只在用戶重新選擇時才有名稱。
 - 修改：`PurchaseOrderQueryService` 以既有 `PurchaseReferenceNames`（ADR-233，一次供應商與一次物料批次查詢）補 `supplierCode`／`supplierName` 與行 `itemCode`／`itemName`（選用建構參數，直接建構的整合測試不受影響）；前端 `fill()` 以之作標籤，MD 已刪除時仍退回 `#ID`。
 - 效果：重拍 4.3 顯示「S0009 · Alpine Plastics」「P4001 · Corrugated Carton…」。衝刺模式不新增測試；後端建置 0 警告、`ng build` 成功。
 - UX 審查（myerp-ux-review，單一畫面）：只影響正常狀態標籤文字；4.3 亮色 en 目視 P1／P2 0。暗色未拍（修訂頁按衝刺規則只拍亮色，本次無樣式變更）。

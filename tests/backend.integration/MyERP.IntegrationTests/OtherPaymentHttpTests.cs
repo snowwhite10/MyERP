@@ -24,7 +24,7 @@ using MyERP.Shared.Security;
 namespace MyERP.IntegrationTests;
 
 /// <summary>
-/// FI-OP-HTTP-001～008（WU-FI-008b3a，REQ_F4116.4.1～4.5，BR-FI-059～065）：其他付款單據 HTTP。真實 SQL＋真實 SYS 授權、
+/// FI-OP-HTTP-001～008（WU-FI-008b3a，REQ_F4115.4.1～4.5，BR-FI-059～065）：其他付款單據 HTTP。真實 SQL＋真實 SYS 授權、
 /// 單號規則與審批引擎：路由與 Swagger、AP.OTHER_PAYMENT.* 分權、建立／修改／刪除的版本與狀態、列表篩選排序分頁與公司隔離、
 /// 送審／撤回、SYS 核准同交易過帳（Posted、借費用／貸銀行、傳票）、駁回回可編輯、零步驟送審即過帳、過帳失敗整筆回滾，
 /// 以及缺少單號規則。費用類別對照經 008b3b 的 HTTP API 建立。

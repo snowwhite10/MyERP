@@ -64,7 +64,7 @@ describe('PUR-RET-ACT rules', () => {
   });
 });
 
-describe('PUR-RET-UI 介面 4.16 SUBMIT / DELETE (WU-PUR-007e4)', () => {
+describe('PUR-RET-UI 介面 3.16 SUBMIT / DELETE (WU-PUR-007e4)', () => {
   let granted: string[];
   let confirm: ReturnType<typeof vi.fn>;
   let success: ReturnType<typeof vi.fn>;
@@ -270,7 +270,7 @@ describe('PUR-RET-UI 介面 4.16 SUBMIT / DELETE (WU-PUR-007e4)', () => {
   });
 });
 
-describe('PUR-RET-UI 介面 4.16 entry to 4.17／4.18 (WU-PUR-007e5b)', () => {
+describe('PUR-RET-UI 介面 3.16 entry to 3.17／3.18 (WU-PUR-007e5b)', () => {
   let granted: string[];
   beforeEach(() => {
     granted = ['PUR.RETURN.VIEW', 'PUR.RETURN.CREATE', 'PUR.RETURN.EDIT'];

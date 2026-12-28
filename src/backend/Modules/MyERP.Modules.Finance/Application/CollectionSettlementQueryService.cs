@@ -31,7 +31,7 @@ public sealed record CollectionSettlementSummary(long Id, string DocumentNo, lon
     FinanceCollectionWriteOffState Status, int Version, string? CustomerCode = null, string? CustomerName = null);
 
 /// <summary>
-/// REQ_F4116.5.8 read side (WU-FI-005b4b, ADR-130): current-company live settlement documents with company-wide data
+/// REQ_F4115.5.8 read side (WU-FI-005b4b, ADR-130): current-company live settlement documents with company-wide data
 /// scope like the other FI documents (ADR-075/127). Customer labels are fetched in one MD batch per page; the receipt
 /// number and line count are FI's own tables in the same query.
 /// </summary>

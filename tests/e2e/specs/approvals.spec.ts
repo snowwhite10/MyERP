@@ -1,7 +1,7 @@
 import { Page } from '@playwright/test';
 import { chooseLanguage, E2E_AUTHORIZATION, expect, openHome, test } from '../support/fixtures';
 
-// 介面 8.63–8.65（REQ_F4118.27.1–3、27.5–9）：審批流程、代理與待辦頁。API 以 page.route 模擬（ADR-013）。
+// 介面 7.63–7.65（REQ_F4117.27.1–3、27.5–9）：審批流程、代理與待辦頁。API 以 page.route 模擬（ADR-013）。
 
 interface Step {
   stepNo: number;

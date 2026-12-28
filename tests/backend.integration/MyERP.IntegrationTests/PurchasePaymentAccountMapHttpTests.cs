@@ -19,7 +19,7 @@ using MyERP.Shared.Security;
 namespace MyERP.IntegrationTests;
 
 /// <summary>
-/// FI-PAY-MAP-HTTP-001～009（WU-FI-006a4d，ADR-254，REQ_F4116.3.8，BR-FI-170）：採購付款科目映射維護 HTTP。
+/// FI-PAY-MAP-HTTP-001～009（WU-FI-006a4d，ADR-254，REQ_F4115.3.8，BR-FI-170）：採購付款科目映射維護 HTTP。
 /// 真實 SQL＋真實 API：未設定時明確回應、建立與修改以版本樂觀鎖、兩科目不得相同、科目經 MD 契約驗證（422 含欄位）、
 /// 零變更不遞增版本、與採購發票映射應付科目不同時警告、獨立 VIEW／EDIT 權限、稽核、跨公司隔離，以及映射中的科目被 MD 視為使用中。
 /// </summary>

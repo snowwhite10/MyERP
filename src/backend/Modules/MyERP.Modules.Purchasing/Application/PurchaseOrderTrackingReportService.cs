@@ -12,7 +12,7 @@ using MyERP.Shared.Time;
 namespace MyERP.Modules.Purchasing.Application;
 
 /// <summary>
-/// WU-BI-002a1（REQ_F4117.1.1、BR-BI-012／013／018／019、ADR-240）：PUR 擁有者採購訂單追蹤讀取。
+/// WU-BI-002a1（REQ_F4116.1.1、BR-BI-012／013／018／019、ADR-240）：PUR 擁有者採購訂單追蹤讀取。
 /// 只讀目前公司未刪的已承諾訂單（Approved／Cancelled），套 PUR.REPORT.VIEW 資料範圍（擁有人／分行／部門）；
 /// 完整行、合計與退貨量在同一 SQL 快照交易讀取；已過帳退貨不重開未結量（PUR 收貨可收量 = 訂購 − 已收 − 待審）。
 /// 有續頁時只寫 owner manifest，不修改採購業務列；續頁從該固定集合讀取。

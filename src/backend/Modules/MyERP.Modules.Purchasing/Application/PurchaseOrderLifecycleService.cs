@@ -9,7 +9,7 @@ using MyERP.Shared.Time;
 namespace MyERP.Modules.Purchasing.Application;
 
 /// <summary>
-/// REQ_F4114.1.6／BR-PUR-025（WU-PUR-006c1／c2）：採購單生命週期收尾動作。DELETE 只軟刪未消耗請購量的 Draft 或已駁回
+/// REQ_F4113.1.6／BR-PUR-025（WU-PUR-006c1／c2）：採購單生命週期收尾動作。DELETE 只軟刪未消耗請購量的 Draft 或已駁回
 /// （駁回時已釋回）訂單；CANCEL 取消尚無收貨的已核准訂單並原子釋回一次請購量。兩者皆保留單號、保存行、決標來源連結與
 /// SYS 歷史，單號永久不重用。
 /// </summary>

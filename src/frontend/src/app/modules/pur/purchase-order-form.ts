@@ -70,7 +70,7 @@ export function purchaseOrderFieldErrors(draft: PurchaseOrderDraft): string[] {
 }
 
 /**
- * 介面 4.2 Purchase Order Create Interface (WU-PUR-006f2b, REQ_IO_A4.2.1～3): header supplier / business date / currency /
+ * 介面 3.2 Purchase Order Create Interface (WU-PUR-006f2b, REQ_IO_A3.2.1～3): header supplier / business date / currency /
  * remark, 1–1000 lines with item, optional approved requisition source (requested / converted / remaining shown exactly),
  * quantity, unit price and input tax valid on the business date. Saves the whole draft once; amounts are computed by the server.
  */
@@ -216,7 +216,7 @@ export class PurchaseOrderForm implements HasUnsavedChanges {
   private readonly permissions = inject(PermissionService);
   private readonly cdr = inject(ChangeDetectorRef);
   private readonly route = inject(ActivatedRoute);
-  /** Revision mode (介面 4.3) when the route carries a saved order ID. */
+  /** Revision mode (介面 3.3) when the route carries a saved order ID. */
   readonly id = Number(this.route.snapshot.paramMap.get('id')) || null;
   readonly canView = this.permissions.has('PUR.ORDER.VIEW');
   readonly maxLines = MAX_LINES; readonly remarkMax = MAX_REMARK;

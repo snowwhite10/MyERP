@@ -14,7 +14,7 @@ using MyERP.Shared.Time;
 namespace MyERP.Modules.Purchasing.Application;
 
 /// <summary>
-/// REQ_F4114.7.1～2 (WU-PUR-007c3, ADR-224): purchase return drafts. One Read Committed transaction locks the purchase
+/// REQ_F4113.7.1～2 (WU-PUR-007c3, ADR-224): purchase return drafts. One Read Committed transaction locks the purchase
 /// order, then the referenced receipt lines in ascending ID (the order SUBMIT in 007c4 reuses), rechecks that each line
 /// belongs to a Posted receipt of the same order with enough returnable quantity, resolves the original INV
 /// <c>PURCHASE_INBOUND</c> movement from INV evidence and checks lots/serials against the saved receipt capture.

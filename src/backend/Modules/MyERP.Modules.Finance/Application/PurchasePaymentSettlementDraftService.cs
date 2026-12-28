@@ -18,7 +18,7 @@ public sealed record PurchasePaymentSettlementLineInput(long PayableId,
     decimal Amount);
 
 /// <summary>
-/// Client-editable write-off fields (REQ_F4116.6.2). <see cref="PaymentId"/> is the FI purchase payment document ID of a
+/// Client-editable write-off fields (REQ_F4115.6.2). <see cref="PaymentId"/> is the FI purchase payment document ID of a
 /// Posted payment; supplier, currency (MD base), total (line sum), number, status and actor are server-derived.
 /// </summary>
 public sealed record PurchasePaymentSettlementDraftInput(long PaymentId, DateOnly BusinessDate,

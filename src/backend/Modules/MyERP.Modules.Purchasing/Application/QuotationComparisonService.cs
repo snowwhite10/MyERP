@@ -20,7 +20,7 @@ public sealed record ComparisonLine(long RfqLineId, int LineNo, decimal Quantity
 public sealed record QuotationComparison(long RfqId, DateOnly ComparisonDate,
     string BaseCurrencyCode, IReadOnlyList<ComparisonLine> Lines);
 
-/// <summary>REQ_F4114.6.1：比價為唯讀即時視圖，MD 快照不寫入報價歷史。</summary>
+/// <summary>REQ_F4113.6.1：比價為唯讀即時視圖，MD 快照不寫入報價歷史。</summary>
 public sealed class QuotationComparisonService(MyErpDbContext db, RequisitionCompanyAccess access,
     ICurrentAuthorization authorization, IClock clock, ICurrencyLookup currencies,
     ITaxRateLookup taxes)

@@ -3,7 +3,7 @@ import type { Page } from '@playwright/test';
 import { chooseLanguage, chooseTheme, expect, test } from '../support/fixtures';
 
 /**
- * 介面 4.2 採購單建立（WU-PUR-006f2b，REQ_IO_A4.2.1～3）：模擬後端選項與保存，每個情境同時斷言畫面訊息與
+ * 介面 3.2 採購單建立（WU-PUR-006f2b，REQ_IO_A3.2.1～3）：模擬後端選項與保存，每個情境同時斷言畫面訊息與
  * 後端實際收到／保存的資料（body 精確十進位文字、保存筆數、拒絕時零保存）。
  */
 interface Saved { id: number; documentNo: string; lines: object[] }

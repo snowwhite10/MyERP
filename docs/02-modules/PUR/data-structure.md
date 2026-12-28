@@ -4,9 +4,9 @@
 
 | Requirement ID | Version | Table Name | Description | Author | Related REQ_F |
 |---|---|---|---|---|---|
-| REQ_DS43.138 | 1.0 | pur_purchase_return | This table stores the information of purchase returns, including the source purchase order in the same company, a permanently unique document number, business date, Draft / PendingApproval / Rejected / Posted status, data scope, soft deletion, custom fields and audit columns. | Developer | REQ_F4114.7.1, REQ_F4114.7.2, REQ_F4114.7.3 |
-| REQ_DS43.139 | 1.0 | pur_purchase_return_line | This table stores the lines of purchase returns, including the return header and original receipt line in the same company, the original inventory movement ID, item, warehouse and storage location, a positive quantity with six decimal places and the original unit cost snapshot written at posting. | Developer | REQ_F4114.7.1, REQ_F4114.7.2, REQ_F4114.7.3 |
-| REQ_DS43.140 | 1.0 | pur_purchase_return_line_tracking | This table stores the lot numbers or serial numbers of purchase return lines with quantities of six decimal places. | Developer | REQ_F4114.7.1, REQ_F4114.7.2, REQ_F4114.7.3 |
+| REQ_DS43.138 | 1.0 | pur_purchase_return | This table stores the information of purchase returns, including the source purchase order in the same company, a permanently unique document number, business date, Draft / PendingApproval / Rejected / Posted status, data scope, soft deletion, custom fields and audit columns. | Developer | REQ_F4113.7.1, REQ_F4113.7.2, REQ_F4113.7.3 |
+| REQ_DS43.139 | 1.0 | pur_purchase_return_line | This table stores the lines of purchase returns, including the return header and original receipt line in the same company, the original inventory movement ID, item, warehouse and storage location, a positive quantity with six decimal places and the original unit cost snapshot written at posting. | Developer | REQ_F4113.7.1, REQ_F4113.7.2, REQ_F4113.7.3 |
+| REQ_DS43.140 | 1.0 | pur_purchase_return_line_tracking | This table stores the lot numbers or serial numbers of purchase return lines with quantities of six decimal places. | Developer | REQ_F4113.7.1, REQ_F4113.7.2, REQ_F4113.7.3 |
 
 三表均有 `id BIGINT IDENTITY`、`company_id`、建立／更新審計與 `version`；表頭單號 `NVARCHAR(50)` 在公司內永久唯一（軟刪亦不釋放），`custom_fields NVARCHAR(MAX)`。行的 `original_movement_id` 及物料／倉儲／儲位只存外部 ID，不建跨模組 FK。`(company_id,id)` alternate key 用於同公司 FK；表頭→採購單、行→表頭／收貨行、追蹤→行均有同公司 FK 與查詢索引；單內行號及行內追蹤序號唯一。CHECK 拒絕非正來源、數量或行號、負成本、無效狀態及不合法批序號。收貨行原有 `posted_returned`／`pending_return_reserved` 及 `ck_pur_receipt_line_quantities` 已防止兩者與開票／匹配量合計超過已收量，本切片不重建欄位。退貨服務在 007c3／c4 加鎖與重驗，資料庫 FK 只保證同公司存在，Posted 來源狀態與原 movement 一致性由應用／INV 契約驗。
 
@@ -44,8 +44,8 @@ WU-PUR-008a35 沿用 REQ_DS43.99 的持有列欄位與索引；離線組裝只�
 
 | Requirement ID | Version | Table Name | Description | Author | Related REQ_F |
 |---|---|---|---|---|---|
-| REQ_DS43.100 | 1.0 | pur_purchase_invoice | This table stores the headers of purchase invoices, including the supplier invoice number and document-currency totals with four decimal places. | Developer | REQ_F4114.8.1, REQ_F4114.8.2, REQ_F4114.8.5, REQ_F4114.8.6 |
-| REQ_DS43.101 | 1.0 | pur_purchase_invoice_line | This table stores the lines of purchase invoices, including the source receipt line, quantity and unit price with six decimal places, and document-currency net and tax amounts with four decimal places. | Developer | REQ_F4114.8.1, REQ_F4114.8.2, REQ_F4114.8.3, REQ_F4114.8.5 |
+| REQ_DS43.100 | 1.0 | pur_purchase_invoice | This table stores the headers of purchase invoices, including the supplier invoice number and document-currency totals with four decimal places. | Developer | REQ_F4113.8.1, REQ_F4113.8.2, REQ_F4113.8.5, REQ_F4113.8.6 |
+| REQ_DS43.101 | 1.0 | pur_purchase_invoice_line | This table stores the lines of purchase invoices, including the source receipt line, quantity and unit price with six decimal places, and document-currency net and tax amounts with four decimal places. | Developer | REQ_F4113.8.1, REQ_F4113.8.2, REQ_F4113.8.3, REQ_F4113.8.5 |
 
 表頭以 `id BIGINT IDENTITY` 為主鍵；公司、供應商、採購單為正數 ID，原幣 `CHAR(3)`，業務日 `DATE`，顯示號與 BIN2 正規鍵各 `NVARCHAR(80)`，狀態 `VARCHAR(30)`，三項總額 `DECIMAL(19,4)`，另有軟刪、審計與版本欄位。`(company_id,id)` 為行的同模組複合參照鍵；公司加供應商或採購單與狀態索引供查詢；WU-PUR-008a55i 加非唯一索引 `ix_pur_purchase_invoice_company_id_business_date_id`（`company_id,business_date,id`，migration `Purchasing_InvoiceListDateIndex`），讓列表預設 `-businessDate`（再按 id）及日期區間篩選可索引搜尋並反向掃描取首頁，無須整公司排序。號碼永久唯一性由 `pur_purchase_invoice_number_claim` 負責。
 
@@ -55,7 +55,7 @@ WU-PUR-008a35 沿用 REQ_DS43.99 的持有列欄位與索引；離線組裝只�
 
 | Requirement ID | Version | Table Name | Description | Author | Related REQ_F |
 |---|---|---|---|---|---|
-| REQ_DS43.99 | 1.0 | pur_purchase_invoice_number_claim | This table stores the normalized keys of active and historical supplier invoice numbers; renumbering or soft deletion never releases an old key. | Developer | REQ_F4114.8.2, REQ_F4114.8.6 |
+| REQ_DS43.99 | 1.0 | pur_purchase_invoice_number_claim | This table stores the normalized keys of active and historical supplier invoice numbers; renumbering or soft deletion never releases an old key. | Developer | REQ_F4113.8.2, REQ_F4113.8.6 |
 
 `id BIGINT IDENTITY` 主鍵；`company_id`、`supplier_id`、`invoice_id` 均為正數 BIGINT；`number_key NVARCHAR(80) COLLATE Latin1_General_100_BIN2` 不可空；`is_active BIT` 表示目前表頭號碼。另有標準建立／更新審計欄位及 `version`。`(company_id,supplier_id,number_key)` 不過濾軟刪的唯一索引保障永久佔用；`(company_id,invoice_id,number_key)` 唯一索引阻止同張重複鍵；`(company_id,invoice_id,is_active)` 只在 active 為 1 時唯一，確保每張發票最多一個活動鍵；`(company_id,supplier_id,invoice_id)` 用於持有者讀取。資料表沒有軟刪旗標或軟刪篩選。同一張可有多個歷史鍵。008a42 另以可逆 migration `Purchasing_InvoiceClaimIdentityLink` 補 `(company_id,invoice_id)` 至發票表頭的同模組 FK，讓 EF 暫存鍵在保存時傳播實際 ID；無跨模組 FK。真實 SQL Up／Down、同交易及競態驗收仍屬 008a。
 
@@ -152,7 +152,7 @@ erDiagram
 
 | Requirement ID | Version | Table Name | Description | Author | Related REQ_F |
 |---|---|---|---|---|---|
-| REQ_DS43.85 | 1.0 | pur_rfq_award | This table stores immutable per-line quotation awards and dated commercial snapshots. | Developer | REQ_F4114.6.2 |
+| REQ_DS43.85 | 1.0 | pur_rfq_award | This table stores immutable per-line quotation awards and dated commercial snapshots. | Developer | REQ_F4113.6.2 |
 
 ## WU-PUR-005e1 比價依賴的主檔快照契約
 
@@ -174,9 +174,9 @@ erDiagram
 
 | Requirement ID | Version | Table Name | Description | Author | Related REQ_F |
 |---|---|---|---|---|---|
-| REQ_DS43.82 | 1.0 | pur_supplier_quotation | This table stores one company-scoped supplier quotation header per RFQ invitation. | Developer | REQ_F4114.5.1, REQ_F4114.5.2, REQ_F4114.5.3, REQ_F4114.5.4, REQ_F4114.6.1 |
-| REQ_DS43.83 | 1.0 | pur_quotation_revision | This table stores immutable dated quotation revisions. | Developer | REQ_F4114.5.1, REQ_F4114.5.2, REQ_F4114.5.3, REQ_F4114.6.1 |
-| REQ_DS43.84 | 1.0 | pur_quotation_line | This table stores immutable per-line prices, currencies and tax references. | Developer | REQ_F4114.5.1, REQ_F4114.5.2, REQ_F4114.5.3, REQ_F4114.6.1 |
+| REQ_DS43.82 | 1.0 | pur_supplier_quotation | This table stores one company-scoped supplier quotation header per RFQ invitation. | Developer | REQ_F4113.5.1, REQ_F4113.5.2, REQ_F4113.5.3, REQ_F4113.5.4, REQ_F4113.6.1 |
+| REQ_DS43.83 | 1.0 | pur_quotation_revision | This table stores immutable dated quotation revisions. | Developer | REQ_F4113.5.1, REQ_F4113.5.2, REQ_F4113.5.3, REQ_F4113.6.1 |
+| REQ_DS43.84 | 1.0 | pur_quotation_line | This table stores immutable per-line prices, currencies and tax references. | Developer | REQ_F4113.5.1, REQ_F4113.5.2, REQ_F4113.5.3, REQ_F4113.6.1 |
 
 ## WU-PUR-005b 詢價草稿資料表
 
@@ -193,9 +193,9 @@ erDiagram
 
 | Requirement ID | Version | Table Name | Description | Author | Related REQ_F |
 |---|---|---|---|---|---|
-| REQ_DS43.79 | 1.0 | pur_rfq | This table stores company-scoped requests for quotation, document numbers, deadlines and send state. | Developer | REQ_F4114.4.1, REQ_F4114.4.2, REQ_F4114.4.3, REQ_F4114.4.4, REQ_F4114.4.5, REQ_F4114.4.6, REQ_F4114.6.1 |
-| REQ_DS43.80 | 1.0 | pur_rfq_line | This table stores item demand, quantities and optional requisition line references for requests for quotation. | Developer | REQ_F4114.4.1, REQ_F4114.4.2, REQ_F4114.4.3, REQ_F4114.4.4, REQ_F4114.6.1 |
-| REQ_DS43.81 | 1.0 | pur_rfq_invitation | This table stores invited supplier IDs and send-time name snapshots. | Developer | REQ_F4114.4.1, REQ_F4114.4.2, REQ_F4114.4.4 |
+| REQ_DS43.79 | 1.0 | pur_rfq | This table stores company-scoped requests for quotation, document numbers, deadlines and send state. | Developer | REQ_F4113.4.1, REQ_F4113.4.2, REQ_F4113.4.3, REQ_F4113.4.4, REQ_F4113.4.5, REQ_F4113.4.6, REQ_F4113.6.1 |
+| REQ_DS43.80 | 1.0 | pur_rfq_line | This table stores item demand, quantities and optional requisition line references for requests for quotation. | Developer | REQ_F4113.4.1, REQ_F4113.4.2, REQ_F4113.4.3, REQ_F4113.4.4, REQ_F4113.6.1 |
+| REQ_DS43.81 | 1.0 | pur_rfq_invitation | This table stores invited supplier IDs and send-time name snapshots. | Developer | REQ_F4113.4.1, REQ_F4113.4.2, REQ_F4113.4.4 |
 
 ## WU-PUR-005a 詢價至轉單資料模型預案（尚未建表）
 
@@ -254,8 +254,8 @@ erDiagram
 
 | Requirement ID | Version | Table Name | Description | Author | Related REQ_F |
 |---|---|---|---|---|---|
-| REQ_DS43.77 | 1.0 | pur_requisition | This table stores company-scoped purchase requisition headers, document numbers and approval state. | Developer | REQ_F4114.3.1, REQ_F4114.3.2, REQ_F4114.3.3, REQ_F4114.3.4, REQ_F4114.3.5, REQ_F4114.3.6 |
-| REQ_DS43.78 | 1.0 | pur_requisition_line | This table stores ordered item demand, required dates, quantities and downstream order consumption. | Developer | REQ_F4114.1.4, REQ_F4114.1.5, REQ_F4114.3.1, REQ_F4114.3.2, REQ_F4114.3.3, REQ_F4114.3.4 |
+| REQ_DS43.77 | 1.0 | pur_requisition | This table stores company-scoped purchase requisition headers, document numbers and approval state. | Developer | REQ_F4113.3.1, REQ_F4113.3.2, REQ_F4113.3.3, REQ_F4113.3.4, REQ_F4113.3.5, REQ_F4113.3.6 |
+| REQ_DS43.78 | 1.0 | pur_requisition_line | This table stores ordered item demand, required dates, quantities and downstream order consumption. | Developer | REQ_F4113.1.4, REQ_F4113.1.5, REQ_F4113.3.1, REQ_F4113.3.2, REQ_F4113.3.3, REQ_F4113.3.4 |
 ## WU-PUR-008a46 — Invoice draft source storage baseline
 
 The four PUR-owned tables store company-scoped order identity, order-line price and tax snapshots, posted receipt identity and receipt-line quantity counters. Same-module composite foreign keys prevent a receipt line from referencing an order line or receipt in another company. Each foreign key has a supporting index; quantity and status checks reject invalid stored states. `Purchasing_InvoiceSources` and the Draft/number-claim tables were applied to the isolated `myerp_test` database in WU-PUR-008a50. The source-link migration was reversed and reapplied with existing order, invoice and claim rows retained. The order and receipt product writers remain in WU-PUR-005e4/006a/007a; no production database application is claimed.
@@ -270,12 +270,12 @@ erDiagram
 
 | Requirement ID | Version | Table Name | Description | Author | Related REQ_F |
 |---|---|---|---|---|---|
-| REQ_DS43.102 | 1.3 | pur_purchase_order | This table stores company-scoped purchase order supplier, currency, number, totals, remark, requisition consumption state and cancellation reason. | Developer | REQ_F4114.1.1, REQ_F4114.1.2, REQ_F4114.1.3, REQ_F4114.1.4, REQ_F4114.1.5, REQ_F4114.1.6, REQ_F4114.6.3, REQ_F4114.8.2 |
-| REQ_DS43.103 | 1.3 | pur_purchase_order_line | This table stores order line price, tax, exchange, amounts, requisition source, and receipt capacity counters. | Developer | REQ_F4114.1.1, REQ_F4114.1.2, REQ_F4114.1.3, REQ_F4114.1.4, REQ_F4114.2.2, REQ_F4114.2.4, REQ_F4114.2.5, REQ_F4114.8.3 |
-| REQ_DS43.104 | 1.1 | pur_purchase_receipt | This table stores purchase receipt order, supplier, currency, optional draft document number and business date, and posting identity. | Developer | REQ_F4114.2.1, REQ_F4114.2.2, REQ_F4114.2.3, REQ_F4114.2.4, REQ_F4114.2.5, REQ_F4114.2.6, REQ_F4114.8.2 |
-| REQ_DS43.126 | 1.1 | pur_purchase_receipt_line | This table stores receipt line order references, optional draft quantity and warehouse, and committed quantity counters. | Developer | REQ_F4114.2.1, REQ_F4114.2.2, REQ_F4114.2.3, REQ_F4114.2.4, REQ_F4114.8.2, REQ_F4114.8.5 |
-| REQ_DS43.137 | 1.0 | pur_purchase_receipt_line_tracking | This table stores the lot or serial numbers (with optional lot manufacture and expiry dates) captured on a purchase receipt line; INV creates lots and serials from them when the receipt posts. | Developer | REQ_F4114.2.1, REQ_F4114.2.2, REQ_F4114.2.3, REQ_F4114.2.5 |
-| REQ_DS43.141 | 1.1 | pur_report_manifest | This table stores one immutable, company-scoped, complete purchase tracking or movement report source set with actor scope, filters, expiration, counts and an integrity digest. | Developer | REQ_F4117.1.1, REQ_F4117.1.2, REQ_F4117.1.3, REQ_F4117.1.4, REQ_F4117.1.5 |
+| REQ_DS43.102 | 1.3 | pur_purchase_order | This table stores company-scoped purchase order supplier, currency, number, totals, remark, requisition consumption state and cancellation reason. | Developer | REQ_F4113.1.1, REQ_F4113.1.2, REQ_F4113.1.3, REQ_F4113.1.4, REQ_F4113.1.5, REQ_F4113.1.6, REQ_F4113.6.3, REQ_F4113.8.2 |
+| REQ_DS43.103 | 1.3 | pur_purchase_order_line | This table stores order line price, tax, exchange, amounts, requisition source, and receipt capacity counters. | Developer | REQ_F4113.1.1, REQ_F4113.1.2, REQ_F4113.1.3, REQ_F4113.1.4, REQ_F4113.2.2, REQ_F4113.2.4, REQ_F4113.2.5, REQ_F4113.8.3 |
+| REQ_DS43.104 | 1.1 | pur_purchase_receipt | This table stores purchase receipt order, supplier, currency, optional draft document number and business date, and posting identity. | Developer | REQ_F4113.2.1, REQ_F4113.2.2, REQ_F4113.2.3, REQ_F4113.2.4, REQ_F4113.2.5, REQ_F4113.2.6, REQ_F4113.8.2 |
+| REQ_DS43.126 | 1.1 | pur_purchase_receipt_line | This table stores receipt line order references, optional draft quantity and warehouse, and committed quantity counters. | Developer | REQ_F4113.2.1, REQ_F4113.2.2, REQ_F4113.2.3, REQ_F4113.2.4, REQ_F4113.8.2, REQ_F4113.8.5 |
+| REQ_DS43.137 | 1.0 | pur_purchase_receipt_line_tracking | This table stores the lot or serial numbers (with optional lot manufacture and expiry dates) captured on a purchase receipt line; INV creates lots and serials from them when the receipt posts. | Developer | REQ_F4113.2.1, REQ_F4113.2.2, REQ_F4113.2.3, REQ_F4113.2.5 |
+| REQ_DS43.141 | 1.1 | pur_report_manifest | This table stores one immutable, company-scoped, complete purchase tracking or movement report source set with actor scope, filters, expiration, counts and an integrity digest. | Developer | REQ_F4116.1.1, REQ_F4116.1.2, REQ_F4116.1.3, REQ_F4116.1.4, REQ_F4116.1.5 |
 
 ### WU-BI-002a5b — PUR owner tracking manifest (partial)
 
@@ -312,7 +312,7 @@ erDiagram
 
 | Requirement ID | Version | Table Name | Description | Author | Related REQ_F |
 |---|---|---|---|---|---|
-| REQ_DS43.128 | 1.0 | pur_order_source | This table keeps a permanent company-scoped link between a purchase order line and its selected RFQ award. | Developer | REQ_F4114.6.3 |
+| REQ_DS43.128 | 1.0 | pur_order_source | This table keeps a permanent company-scoped link between a purchase order line and its selected RFQ award. | Developer | REQ_F4113.6.3 |
 
 `Purchasing_OrderConversionSource` extends the two existing order tables and creates only `pur_order_source`. The link has unique `(company_id, award_id)` and `(company_id, purchase_order_line_id)` indexes, same-company foreign keys to line and award, and an UPDATE／DELETE rejection trigger. New order fields are nullable for pre-existing invoice-source rows. The migration Down removes only the new link and fields; it does not drop either existing order table. Conversion writing and full Up／Down preservation verification remain pending.
 
@@ -328,7 +328,7 @@ erDiagram
 
 | Requirement ID | Version | Table Name | Description | Author | Related REQ_F |
 |---|---|---|---|---|---|
-| REQ_DS43.127 | 1.0 | pur_purchase_invoice_resolution | This table stores per-line accept or reject decisions, reasons and differences for disputed purchase invoices. | Developer | REQ_F4114.8.1, REQ_F4114.8.4, REQ_F4114.8.5 |
+| REQ_DS43.127 | 1.0 | pur_purchase_invoice_resolution | This table stores per-line accept or reject decisions, reasons and differences for disputed purchase invoices. | Developer | REQ_F4113.8.1, REQ_F4113.8.4, REQ_F4113.8.5 |
 
 ## WU-PUR-008b2 — Purchase-order exchange-rate snapshot (ADR-206)
 

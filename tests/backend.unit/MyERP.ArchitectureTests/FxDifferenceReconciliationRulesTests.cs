@@ -5,7 +5,7 @@ namespace MyERP.ArchitectureTests;
 /// <summary>
 /// FI-FX-REC（純規則部分）：外幣匯差查詢／匯出對帳。以同一耐久截止點把已保存的結算分配／估值來源與每條 Posted GL
 /// 分錄行對帳；草稿、rejected、rolled back、已刪除來源歷史標示但不計入 Posted；分頁與匯出使用同一集合；匯出跳脫
-/// 公式開頭文字（REQ_F4116.18.6、BR-FI-123、ADR-090）。不涉及 SQL 讀取、API 或畫面。
+/// 公式開頭文字（REQ_F4115.18.6、BR-FI-123、ADR-090）。不涉及 SQL 讀取、API 或畫面。
 /// </summary>
 public sealed class FxDifferenceReconciliationRulesTests
 {

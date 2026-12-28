@@ -3,7 +3,7 @@ import type { Page } from '@playwright/test';
 import { chooseLanguage, chooseTheme, expect, test } from '../support/fixtures';
 
 /**
- * 介面 4.20／4.21 採購發票建立／修訂（WU-PUR-008c2b，REQ_F4114.8.2）：模擬後端選項與保存，每個情境同時斷言畫面訊息與
+ * 介面 3.20／3.21 採購發票建立／修訂（WU-PUR-008c2b，REQ_F4113.8.2）：模擬後端選項與保存，每個情境同時斷言畫面訊息與
  * 後端實際收到／保存的資料（body 精確十進位文字與四位金額、行號、保存筆數、拒絕時零保存）。
  */
 interface Backend { posts: any[]; puts: { version: string | null; body: any }[]; saved: number; status: string; version: number;
@@ -81,8 +81,8 @@ test('PUR-INV-UI-E01 New invoice from the list: order prices prefilled, live exa
   await expect(form.getByRole('heading', { name: '新增採購發票' })).toBeVisible();
   await expect(form.getByTestId('pur-iv-form-order-hint')).toHaveText('請先選擇有可開票收貨的已核准採購單，以載入收貨行。');
   await expect(form.getByTestId('pur-iv-form-save')).toBeDisabled();
-  await capture(page, '4.20-empty-light-zh-Hant');
-  await chooseTheme(page, 'dark'); await capture(page, '4.20-empty-dark-zh-Hant'); await chooseTheme(page, 'light');
+  await capture(page, '3.20-empty-light-zh-Hant');
+  await chooseTheme(page, 'dark'); await capture(page, '3.20-empty-dark-zh-Hant'); await chooseTheme(page, 'light');
 
   await pickOrder(page);
   await expect(form.getByTestId('pur-iv-form-supplier')).toHaveText('SUP5 · 大同五金 · USD');
@@ -97,14 +97,14 @@ test('PUR-INV-UI-E01 New invoice from the list: order prices prefilled, live exa
   await form.getByTestId('pur-iv-form-price-1').fill('12.5');
   await expect(form.getByTestId('pur-iv-form-price-diff-1')).toHaveText('與採購單單價 12.345678 不同；比對時會列為差異，需要決定接受或拒絕。');
   await expect(form.getByTestId('pur-iv-form-total-gross')).toHaveText('34.4158 USD');
-  await capture(page, '4.20-filled-light-zh-Hant');
-  await chooseTheme(page, 'dark'); await capture(page, '4.20-filled-dark-zh-Hant'); await chooseTheme(page, 'light');
+  await capture(page, '3.20-filled-light-zh-Hant');
+  await chooseTheme(page, 'dark'); await capture(page, '3.20-filled-dark-zh-Hant'); await chooseTheme(page, 'light');
   await chooseLanguage(page, 'en');
   await expect(form.getByRole('heading', { name: 'New purchase invoice' })).toBeVisible();
-  await capture(page, '4.20-filled-light-en');
+  await capture(page, '3.20-filled-light-en');
   await chooseLanguage(page, 'zh-Hans');
   await expect(form.getByRole('heading', { name: '新增采购发票' })).toBeVisible();
-  await capture(page, '4.20-filled-light-zh-Hans');
+  await capture(page, '3.20-filled-light-zh-Hans');
   await chooseLanguage(page, 'zh-Hant');
 
   await form.getByTestId('pur-iv-form-save').click();
@@ -115,7 +115,7 @@ test('PUR-INV-UI-E01 New invoice from the list: order prices prefilled, live exa
       { lineNumber: 1, receiptLineId: 501, quantity: '3', unitPrice: '1.005', taxRatePercent: '5', net: '3.0150', tax: '0.1508', gross: '3.1658' },
       { lineNumber: 2, receiptLineId: 502, quantity: '2.5', unitPrice: '12.5', taxRatePercent: '0', net: '31.2500', tax: '0.0000', gross: '31.2500' }] }]);
   expect(backend.saved).toBe(1);
-  await capture(page, '4.20-success-light-zh-Hant');
+  await capture(page, '3.20-success-light-zh-Hant');
 });
 
 test('PUR-INV-UI-E02 validation, a duplicate supplier number, a stale source and a 500 explain why and save nothing', async ({ page, pageErrors }) => {
@@ -135,8 +135,8 @@ test('PUR-INV-UI-E02 validation, a duplicate supplier number, a stale source and
   await expect(form.getByTestId('pur-iv-form-over-0')).toHaveText('超過可開票數量 6.5。草稿可以儲存，但比對時會被拒絕。');
   await expect(form.getByTestId('pur-iv-form-number')).toBeFocused();
   expect(backend.posts).toHaveLength(0);
-  await capture(page, '4.20-validation-light-zh-Hant');
-  await chooseTheme(page, 'dark'); await capture(page, '4.20-validation-dark-zh-Hant'); await chooseTheme(page, 'light');
+  await capture(page, '3.20-validation-light-zh-Hant');
+  await chooseTheme(page, 'dark'); await capture(page, '3.20-validation-dark-zh-Hant'); await chooseTheme(page, 'light');
 
   await form.getByTestId('pur-iv-form-number').fill('INV-2028-001');
   await form.getByTestId('pur-iv-form-date').fill('2028-02-20');
@@ -147,21 +147,21 @@ test('PUR-INV-UI-E02 validation, a duplicate supplier number, a stale source and
   await expect(form.getByTestId('pur-iv-form-number-error')).toHaveText('此供應商已有相同的發票號（包括已刪除的發票），請確認號碼。沒有儲存任何內容。');
   await expect(form.getByTestId('pur-iv-form-error')).toContainText('採購發票未儲存，沒有任何變更。');
   await expect(form.getByTestId('pur-iv-form-number')).toBeFocused();
-  await capture(page, '4.20-409-light-zh-Hant');
-  await chooseTheme(page, 'dark'); await capture(page, '4.20-409-dark-zh-Hant'); await chooseTheme(page, 'light');
+  await capture(page, '3.20-409-light-zh-Hant');
+  await chooseTheme(page, 'dark'); await capture(page, '3.20-409-dark-zh-Hant'); await chooseTheme(page, 'light');
 
   backend.next = { status: 422, body: { errorCode: 'PUR.INVOICE.INVALID_SOURCE_IDENTITY' } };
   await form.getByTestId('pur-iv-form-save').click();
   await expect(form.getByTestId('pur-iv-form-error')).toContainText('收貨行已重新整理，沒有儲存任何內容。');
   await expect(form.getByTestId('pur-iv-form-quantity-0')).toHaveValue('2');
-  await capture(page, '4.20-422-light-zh-Hant');
+  await capture(page, '3.20-422-light-zh-Hant');
 
   backend.next = { status: 500, body: { traceId: 'iv-trace-500' } };
   await form.getByTestId('pur-iv-form-save').click();
   await expect(form.getByTestId('pur-iv-form-error')).toContainText('iv-trace-500');
   await expect(form.getByTestId('pur-iv-form-error')).toContainText('無法確認採購發票是否已儲存。請先到採購發票列表核對，再決定是否重新儲存。');
   await expect(form.getByTestId('pur-iv-form-error')).not.toContainText('沒有任何變更');
-  await capture(page, '4.20-500-light-zh-Hant');
+  await capture(page, '3.20-500-light-zh-Hant');
   expect(backend.posts).toHaveLength(3);
   expect(backend.saved).toBe(0);
 });
@@ -181,17 +181,17 @@ test('PUR-INV-UI-E03 Revise a draft invoice from its detail: saved line kept, ne
   // UX review: the saved invoice line number is named as such, never a bare "第 1 行" next to the receipt / order line numbers.
   await expect(form.getByTestId('pur-iv-form-invoice-line-0')).toHaveText('發票第 1 行');
   await expect(form.getByTestId('pur-iv-form-invoice-line-1')).toHaveCount(0);
-  await capture(page, '4.21-draft-light-zh-Hant');
-  await chooseTheme(page, 'dark'); await capture(page, '4.21-draft-dark-zh-Hant'); await chooseTheme(page, 'light');
-  await chooseLanguage(page, 'en'); await capture(page, '4.21-draft-light-en');
-  await chooseLanguage(page, 'zh-Hans'); await capture(page, '4.21-draft-light-zh-Hans'); await chooseLanguage(page, 'zh-Hant');
+  await capture(page, '3.21-draft-light-zh-Hant');
+  await chooseTheme(page, 'dark'); await capture(page, '3.21-draft-dark-zh-Hant'); await chooseTheme(page, 'light');
+  await chooseLanguage(page, 'en'); await capture(page, '3.21-draft-light-en');
+  await chooseLanguage(page, 'zh-Hans'); await capture(page, '3.21-draft-light-zh-Hans'); await chooseLanguage(page, 'zh-Hant');
 
   await form.getByTestId('pur-iv-form-quantity-1').fill('1');
   backend.next = { status: 409, body: { errorCode: 'COMMON.CONCURRENCY.CONFLICT' } };
   await form.getByTestId('pur-iv-form-save').click();
   await expect(form.getByTestId('pur-iv-form-reload')).toBeVisible();
   await expect(form.getByTestId('pur-iv-form-quantity-1')).toHaveValue('1');
-  await capture(page, '4.21-409-light-zh-Hant');
+  await capture(page, '3.21-409-light-zh-Hant');
   await form.getByTestId('pur-iv-form-save').click();
   await expect(page.getByText('採購發票 INV-2028-077 修改已儲存（2 行）。')).toBeVisible();
   await expect(page.getByTestId('pur-invoice-detail')).toContainText('INV-2028-077');
@@ -218,12 +218,12 @@ test('PUR-INV-UI-E04 a save that times out says the result is unknown and keeps 
   await expect(page).toHaveURL(/\/new$/);
   expect(backend.posts).toHaveLength(1);
   expect(backend.saved).toBe(0);
-  await capture(page, '4.20-timeout-light-zh-Hant');
-  await chooseTheme(page, 'dark'); await capture(page, '4.20-timeout-dark-zh-Hant'); await chooseTheme(page, 'light');
+  await capture(page, '3.20-timeout-light-zh-Hant');
+  await chooseTheme(page, 'dark'); await capture(page, '3.20-timeout-dark-zh-Hant'); await chooseTheme(page, 'light');
 
   backend.status = 'Matched';
   await page.goto('/pur/purchase-invoices/77/edit');
   await expect(page.getByTestId('pur-iv-form-not-editable')).toHaveText('此發票狀態為「已比對」。只有草稿發票可以修改，因此這裏不能編輯。');
   await expect(page.getByTestId('pur-iv-form-save')).toHaveCount(0);
-  await capture(page, '4.21-not-editable-light-zh-Hant');
+  await capture(page, '3.21-not-editable-light-zh-Hant');
 });

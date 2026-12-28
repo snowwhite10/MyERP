@@ -8,7 +8,7 @@ using MyERP.Shared.Infrastructure.Security;
 namespace MyERP.ArchitectureTests;
 
 /// <summary>
-/// WU-BI-002c4（REQ_F4117.4.1～3，BI-INV-FREEZE-005，ADR-265）：BI 庫存三報表只把完整查詢交給 INV owner
+/// WU-BI-002c4（REQ_F4116.4.1～3，BI-INV-FREEZE-005，ADR-265）：BI 庫存三報表只把完整查詢交給 INV owner
 /// <see cref="IInventoryFlowReportSource"/>，原樣回傳；每個動作同時要求 BI 與 INV 檢視權限並記錄錯誤狀態。
 /// </summary>
 public sealed class BiInventoryFlowReportFacadeTests

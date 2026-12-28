@@ -43,7 +43,7 @@ public sealed record PurchaseOrderQuery : PagedRequest
 public sealed record PurchaseOrderSummary(long Id, string? DocumentNo, DateOnly? BusinessDate,
     long SupplierId, string Status, string Currency, decimal? BaseGross, int LineCount, int Version);
 
-/// <summary>REQ_F4114.1.1：從已保存單據讀取人工與決標來源，先套公司及動作資料範圍。</summary>
+/// <summary>REQ_F4113.1.1：從已保存單據讀取人工與決標來源，先套公司及動作資料範圍。</summary>
 public sealed class PurchaseOrderQueryService(MyErpDbContext db, RequisitionCompanyAccess access,
     ICurrentAuthorization authorization, PurchaseReferenceNames? names = null)
 {

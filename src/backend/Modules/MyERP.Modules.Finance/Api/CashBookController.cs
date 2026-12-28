@@ -7,7 +7,7 @@ using MyERP.Shared.Infrastructure.Security;
 namespace MyERP.Modules.Finance.Api;
 
 /// <summary>
-/// Certified fund-account cash book (REQ_F4116.12.2, WU-FI-010a3b2b, ADR-285). A first page freezes one verified SQL
+/// Certified fund-account cash book (REQ_F4115.12.2, WU-FI-010a3b2b, ADR-285). A first page freezes one verified SQL
 /// Snapshot for 10 minutes; continuations page only that frozen set.
 /// </summary>
 [ApiController]

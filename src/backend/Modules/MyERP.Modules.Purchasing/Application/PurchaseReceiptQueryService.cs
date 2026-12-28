@@ -24,7 +24,7 @@ public sealed record PurchaseReceiptSummary(long Id, string DocumentNo, DateOnly
     decimal TotalQuantity, int Version, string? SupplierCode = null, string? SupplierName = null);
 
 /// <summary>
-/// REQ_F4114.2.1：收貨單列表與 CSV 只讀已保存單據，先套公司與 VIEW 資料範圍；匯出另交集 EXPORT 範圍。
+/// REQ_F4113.2.1：收貨單列表與 CSV 只讀已保存單據，先套公司與 VIEW 資料範圍；匯出另交集 EXPORT 範圍。
 /// 舊發票專用來源列（無單號或業務日）與軟刪單據不出現（軟刪以明確條件排除，不依賴全域篩選，ADR-227）。
 /// </summary>
 public sealed class PurchaseReceiptQueryService(MyErpDbContext db, RequisitionCompanyAccess access,

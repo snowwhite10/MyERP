@@ -5,41 +5,45 @@ the system yet: SDS 4.2 embeds a separately rendered wireframe that carries a "P
 SRS 4.5 image, ADR-295), with the caption "Wireframe – planned interface". Every other
 interface must have a real screenshot in `system/`; DocGen reports `OUTPUT_UI_IMAGE_MISSING` when it has none.
 
+A module whose interfaces are all listed here is not developed yet (the phase 2 modules 8–15): it is left out of the SRS, SDS and
+requirements workbook entirely (ADR-298), and its rows only keep the design draft. Planned interfaces of a developed module
+(for example 7.69) are still output with the planned wireframe.
+
 Remove a row as soon as the interface is implemented and captured. Only the first column is read by DocGen.
 
 | Interface | Name | Why it is planned |
 |---|---|---|
-| 8.69 | Standard Document Page Template | The shared document page component exists (`shared/document-page`), but no module screen uses it yet; document screens build their own layout. |
-| 3.1 | BOM List View Interface | Phase 2 PP module interface; the module is at design stage and the screen is not implemented yet. |
-| 3.2 | BOM Create Interface | Phase 2 PP module interface; the module is at design stage and the screen is not implemented yet. |
-| 3.3 | BOM Edit Interface | Phase 2 PP module interface; the module is at design stage and the screen is not implemented yet. |
-| 3.4 | BOM Group View Interface | Phase 2 PP module interface; the module is at design stage and the screen is not implemented yet. |
-| 3.5 | BOM Group Create Interface | Phase 2 PP module interface; the module is at design stage and the screen is not implemented yet. |
-| 3.6 | BOM Group Edit Interface | Phase 2 PP module interface; the module is at design stage and the screen is not implemented yet. |
-| 3.7 | Select BOM Interface | Phase 2 PP module interface; the module is at design stage and the screen is not implemented yet. |
-| 3.8 | Production Plan View Interface | Phase 2 PP module interface; the module is at design stage and the screen is not implemented yet. |
-| 3.9 | Production Plan Create Interface | Phase 2 PP module interface; the module is at design stage and the screen is not implemented yet. |
-| 3.10 | Production Plan Edit Interface | Phase 2 PP module interface; the module is at design stage and the screen is not implemented yet. |
-| 3.11 | Select Production Plan Interface | Phase 2 PP module interface; the module is at design stage and the screen is not implemented yet. |
-| 3.12 | Material Requisition View Interface | Phase 2 PP module interface; the module is at design stage and the screen is not implemented yet. |
-| 3.13 | Material Requisition Create Interface | Phase 2 PP module interface; the module is at design stage and the screen is not implemented yet. |
-| 3.14 | Material Requisition Edit Interface | Phase 2 PP module interface; the module is at design stage and the screen is not implemented yet. |
-| 3.15 | Production Inbound View Interface | Phase 2 PP module interface; the module is at design stage and the screen is not implemented yet. |
-| 3.16 | Production Inbound Create Interface | Phase 2 PP module interface; the module is at design stage and the screen is not implemented yet. |
-| 3.17 | Production Inbound Edit Interface | Phase 2 PP module interface; the module is at design stage and the screen is not implemented yet. |
-| 3.18 | Production Routing View Interface | Phase 2 PP module interface; the module is at design stage and the screen is not implemented yet. |
-| 3.19 | Production Routing Create Interface | Phase 2 PP module interface; the module is at design stage and the screen is not implemented yet. |
-| 3.20 | Production Routing Edit Interface | Phase 2 PP module interface; the module is at design stage and the screen is not implemented yet. |
-| 3.21 | Master Production Schedule View Interface | Phase 2 PP module interface; the module is at design stage and the screen is not implemented yet. |
-| 3.22 | Master Production Schedule Detail Interface | Phase 2 PP module interface; the module is at design stage and the screen is not implemented yet. |
-| 3.23 | Material Requirements Planning View Interface | Phase 2 PP module interface; the module is at design stage and the screen is not implemented yet. |
-| 3.24 | Material Requirements Planning Detail Interface | Phase 2 PP module interface; the module is at design stage and the screen is not implemented yet. |
-| 3.25 | Work Order View Interface | Phase 2 PP module interface; the module is at design stage and the screen is not implemented yet. |
-| 3.26 | Work Order Create Interface | Phase 2 PP module interface; the module is at design stage and the screen is not implemented yet. |
-| 3.27 | Work Order Detail Interface | Phase 2 PP module interface; the module is at design stage and the screen is not implemented yet. |
-| 3.28 | Select Work Order Interface | Phase 2 PP module interface; the module is at design stage and the screen is not implemented yet. |
-| 3.29 | Capacity Load Report Interface | Phase 2 PP module interface; the module is at design stage and the screen is not implemented yet. |
-| 3.30 | Shop Floor Progress View Interface | Phase 2 PP module interface; the module is at design stage and the screen is not implemented yet. |
+| 7.69 | Standard Document Page Template | The shared document page component exists (`shared/document-page`), but no module screen uses it yet; document screens build their own layout. |
+| 8.1 | BOM List View Interface | Phase 2 PP module interface; the module is at design stage and the screen is not implemented yet. |
+| 8.2 | BOM Create Interface | Phase 2 PP module interface; the module is at design stage and the screen is not implemented yet. |
+| 8.3 | BOM Edit Interface | Phase 2 PP module interface; the module is at design stage and the screen is not implemented yet. |
+| 8.4 | BOM Group View Interface | Phase 2 PP module interface; the module is at design stage and the screen is not implemented yet. |
+| 8.5 | BOM Group Create Interface | Phase 2 PP module interface; the module is at design stage and the screen is not implemented yet. |
+| 8.6 | BOM Group Edit Interface | Phase 2 PP module interface; the module is at design stage and the screen is not implemented yet. |
+| 8.7 | Select BOM Interface | Phase 2 PP module interface; the module is at design stage and the screen is not implemented yet. |
+| 8.8 | Production Plan View Interface | Phase 2 PP module interface; the module is at design stage and the screen is not implemented yet. |
+| 8.9 | Production Plan Create Interface | Phase 2 PP module interface; the module is at design stage and the screen is not implemented yet. |
+| 8.10 | Production Plan Edit Interface | Phase 2 PP module interface; the module is at design stage and the screen is not implemented yet. |
+| 8.11 | Select Production Plan Interface | Phase 2 PP module interface; the module is at design stage and the screen is not implemented yet. |
+| 8.12 | Material Requisition View Interface | Phase 2 PP module interface; the module is at design stage and the screen is not implemented yet. |
+| 8.13 | Material Requisition Create Interface | Phase 2 PP module interface; the module is at design stage and the screen is not implemented yet. |
+| 8.14 | Material Requisition Edit Interface | Phase 2 PP module interface; the module is at design stage and the screen is not implemented yet. |
+| 8.15 | Production Inbound View Interface | Phase 2 PP module interface; the module is at design stage and the screen is not implemented yet. |
+| 8.16 | Production Inbound Create Interface | Phase 2 PP module interface; the module is at design stage and the screen is not implemented yet. |
+| 8.17 | Production Inbound Edit Interface | Phase 2 PP module interface; the module is at design stage and the screen is not implemented yet. |
+| 8.18 | Production Routing View Interface | Phase 2 PP module interface; the module is at design stage and the screen is not implemented yet. |
+| 8.19 | Production Routing Create Interface | Phase 2 PP module interface; the module is at design stage and the screen is not implemented yet. |
+| 8.20 | Production Routing Edit Interface | Phase 2 PP module interface; the module is at design stage and the screen is not implemented yet. |
+| 8.21 | Master Production Schedule View Interface | Phase 2 PP module interface; the module is at design stage and the screen is not implemented yet. |
+| 8.22 | Master Production Schedule Detail Interface | Phase 2 PP module interface; the module is at design stage and the screen is not implemented yet. |
+| 8.23 | Material Requirements Planning View Interface | Phase 2 PP module interface; the module is at design stage and the screen is not implemented yet. |
+| 8.24 | Material Requirements Planning Detail Interface | Phase 2 PP module interface; the module is at design stage and the screen is not implemented yet. |
+| 8.25 | Work Order View Interface | Phase 2 PP module interface; the module is at design stage and the screen is not implemented yet. |
+| 8.26 | Work Order Create Interface | Phase 2 PP module interface; the module is at design stage and the screen is not implemented yet. |
+| 8.27 | Work Order Detail Interface | Phase 2 PP module interface; the module is at design stage and the screen is not implemented yet. |
+| 8.28 | Select Work Order Interface | Phase 2 PP module interface; the module is at design stage and the screen is not implemented yet. |
+| 8.29 | Capacity Load Report Interface | Phase 2 PP module interface; the module is at design stage and the screen is not implemented yet. |
+| 8.30 | Shop Floor Progress View Interface | Phase 2 PP module interface; the module is at design stage and the screen is not implemented yet. |
 | 9.1 | Cost Center View Interface | Phase 2 CO module interface; the module is at design stage and the screen is not implemented yet. |
 | 9.2 | Cost Center Create Interface | Phase 2 CO module interface; the module is at design stage and the screen is not implemented yet. |
 | 9.3 | Cost Center Edit Interface | Phase 2 CO module interface; the module is at design stage and the screen is not implemented yet. |

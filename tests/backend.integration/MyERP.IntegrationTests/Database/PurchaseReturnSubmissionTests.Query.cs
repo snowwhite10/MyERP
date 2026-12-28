@@ -11,7 +11,7 @@ using MyERP.Shared.Security;
 namespace MyERP.IntegrationTests.Database;
 
 /// <summary>
-/// WU-PUR-007c5（REQ_F4114.7.1、ADR-226，PUR-RET-LST-001～004）：退貨 LIST 與 CSV 以真實 SQL、真實 SYS 核准與真實 INV
+/// WU-PUR-007c5（REQ_F4113.7.1、ADR-226，PUR-RET-LST-001～004）：退貨 LIST 與 CSV 以真實 SQL、真實 SYS 核准與真實 INV
 /// 過帳驗收——VIEW 資料範圍、篩選、穩定排序分頁、軟刪不出現；退貨金額 Posted 用原入庫成本、未過帳用收貨單位成本並標示暫估；
 /// CSV 取 VIEW ∩ EXPORT、快照、上限 422 不輸出。
 /// </summary>

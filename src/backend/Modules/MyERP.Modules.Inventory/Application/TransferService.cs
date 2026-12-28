@@ -25,7 +25,7 @@ public sealed record TransferSummary(long Id, string DocumentNo, DateOnly Busine
     InventoryDocumentStatus Status, string? Remark, int LineCount, decimal TotalQuantity, int Version);
 public sealed record TransferDetail(Transfer Transfer, ApprovalState? Approval);
 
-/// <summary>REQ_F4115.6.1–6：草稿、SYS 審批與原子出入庫。</summary>
+/// <summary>REQ_F4114.6.1–6：草稿、SYS 審批與原子出入庫。</summary>
 public sealed class TransferService(MyErpDbContext db, INumberGenerator numbers, IInventoryReferenceGuard guard,
     IApprovalWorkflowService workflow, IInventoryPostingService posting, IClock clock)
 {

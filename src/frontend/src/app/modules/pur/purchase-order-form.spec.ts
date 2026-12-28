@@ -28,7 +28,7 @@ const item = (id: number) => ({ id, code: `ITM${id}`, name: `Item ${id}`, isActi
 const source = { id: 44, requisitionId: 4, documentNo: 'PR-0004', lineNo: 2, itemId: 7, requiredDate: '2028-03-10',
   quantity: '5.123456', orderedQuantity: '2', remainingQuantity: '3.123456' };
 
-describe('PUR-PO-UI 介面 4.2 rules (WU-PUR-006f2b)', () => {
+describe('PUR-PO-UI 介面 3.2 rules (WU-PUR-006f2b)', () => {
   it('PUR-PO-UI-014 reports every invalid header and line field in display order without sending anything', () => {
     expect(purchaseOrderFieldErrors(draft({ supplierId: null, businessDate: '2027-02-29', currencyCode: '', remark: 'x'.repeat(501),
       lines: [{ itemId: null, requisitionLineId: null, quantity: '0', unitPrice: '-1', taxRateId: null },
@@ -46,7 +46,7 @@ describe('PUR-PO-UI 介面 4.2 rules (WU-PUR-006f2b)', () => {
   });
 });
 
-describe('PUR-PO-UI 介面 4.2 create form (WU-PUR-006f2b)', () => {
+describe('PUR-PO-UI 介面 3.2 create form (WU-PUR-006f2b)', () => {
   let granted: string[];
   let select: ReturnType<typeof vi.fn>;
   let success: ReturnType<typeof vi.fn>;
@@ -254,7 +254,7 @@ describe('PUR-PO-UI 介面 4.2 create form (WU-PUR-006f2b)', () => {
   });
 });
 
-describe('PUR-PO-UI 介面 4.1 entry to 4.2 (WU-PUR-006f2b)', () => {
+describe('PUR-PO-UI 介面 3.1 entry to 3.2 (WU-PUR-006f2b)', () => {
   let granted: string[];
   beforeEach(() => {
     granted = ['PUR.ORDER.VIEW', 'PUR.ORDER.CREATE'];

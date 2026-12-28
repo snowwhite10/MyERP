@@ -7,7 +7,7 @@ using MyERP.Shared.Paging;
 namespace MyERP.Modules.Finance.Api;
 
 /// <summary>
-/// Sales collection receipts (REQ_F4116.1.1–3/1.11/1.12, WU-FI-005b4a, ADR-129). A receipt is saved as Draft in the
+/// Sales collection receipts (REQ_F4115.1.1–3/1.11/1.12, WU-FI-005b4a, ADR-129). A receipt is saved as Draft in the
 /// company base currency without any GL or AR effect; submit enters the SYS <c>AR.COLLECTION</c> workflow and the final
 /// SYS approval posts it in the same transaction (debit bank, credit unapplied cash). Approve and reject are SYS routes
 /// (<c>/api/v1/sys/approvals/{id}/approve|reject</c>); there is no public posting route. Company, currency, number,

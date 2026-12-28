@@ -11,7 +11,7 @@ async function captureCategory(page: import('@playwright/test').Page, path: stri
 }
 
 for (const theme of ['light', 'dark'] as const) {
-  test(`MD 8.30 category list QA ${theme}`, async ({ page, pageErrors }) => {
+  test(`MD 7.30 category list QA ${theme}`, async ({ page, pageErrors }) => {
     pageErrors.allow(/Failed to load resource: the server responded with a status of 400/);
     pageErrors.allow(/Failed to load resource: the server responded with a status of 500/);
     pageErrors.allowApi5xx(/\/api\/v1\/md\/customer-categories(?:\?.*)?$/, 500);
@@ -80,14 +80,14 @@ for (const theme of ['light', 'dark'] as const) {
 }
 
 for (const language of ['zh-Hans', 'en'] as const) {
-  test(`MD 8.30 category list QA ${language}`, async ({ page }) => {
+  test(`MD 7.30 category list QA ${language}`, async ({ page }) => {
     await page.route('**/api/v1/md/customer-categories**', route => route.fulfill({
       json: { items: [row], page: 1, pageSize: 20, totalCount: 1 },
     }));
     await page.goto('/md/customer-categories');
     await chooseLanguage(page, language);
     await expect(page.getByTestId('md-category-row-RETAIL')).toBeVisible();
-    await captureCategory(page, `${out}/8.26-normal-light-${language}.png`);
+    await captureCategory(page, `${out}/7.26-normal-light-${language}.png`);
   });
 }
 

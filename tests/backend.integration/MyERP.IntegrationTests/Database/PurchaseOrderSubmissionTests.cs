@@ -20,7 +20,7 @@ using SystemUser = MyERP.Modules.System.Domain.SystemUser;
 namespace MyERP.IntegrationTests.Database;
 
 /// <summary>
-/// WU-PUR-006b1（REQ_F4114.1.4、BR-PUR-023，PUR-PO-003／007／009～011／014／015／018）：採購單 SUBMIT 以真實 SQL
+/// WU-PUR-006b1（REQ_F4113.1.4、BR-PUR-023，PUR-PO-003／007／009～011／014／015／018）：採購單 SUBMIT 以真實 SQL
 /// 與真實 SYS 審批引擎驗收——聚合同單來源量、原子消耗請購餘量、零步驟立即核准只消耗一次、整單零變更失敗、
 /// 雙連線競爭餘量最多一單成功、請購行更新或 SYS 實例寫入故障全回滾。
 /// </summary>

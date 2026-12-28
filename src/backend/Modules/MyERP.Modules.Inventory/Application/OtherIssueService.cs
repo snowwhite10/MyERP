@@ -32,7 +32,7 @@ public sealed record OtherIssueSummary(long Id, string DocumentNo, DateOnly Busi
 public sealed record OtherIssueDetail(OtherIssue Issue, ApprovalState? Approval);
 
 /// <summary>
-/// 其他出庫（REQ_F4115.3、ADR-057）。草稿保存不寫異動帳；送審在同一交易呼叫 SYS 審批，立即核准即過帳。
+/// 其他出庫（REQ_F4114.3、ADR-057）。草稿保存不寫異動帳；送審在同一交易呼叫 SYS 審批，立即核准即過帳。
 /// 待審單據由 <see cref="OtherIssueApprovalResultHandler"/> 在 SYS 審批交易內過帳或標為駁回。
 /// </summary>
 public sealed class OtherIssueService(MyErpDbContext db, INumberGenerator numbers, IInventoryReferenceGuard guard,

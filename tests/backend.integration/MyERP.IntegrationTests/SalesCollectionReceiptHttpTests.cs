@@ -24,7 +24,7 @@ using MyERP.Shared.Security;
 namespace MyERP.IntegrationTests;
 
 /// <summary>
-/// FI-COLL-HTTP-001～009（WU-FI-005b4a，ADR-129，REQ_F4116.1.12，BR-FI-160）：銷售收款單據 HTTP。真實 SQL＋真實 SYS
+/// FI-COLL-HTTP-001～009（WU-FI-005b4a，ADR-129，REQ_F4115.1.12，BR-FI-160）：銷售收款單據 HTTP。真實 SQL＋真實 SYS
 /// 授權、單號規則與審批引擎：路由與 Swagger、獨立 AR.COLLECTION.* 權限、建立／修改／刪除的版本與狀態、列表篩選排序分頁與
 /// 公司隔離、送審／撤回、SYS 核准同交易過帳（Posted、未核銷＝金額、傳票）、駁回回可編輯、零步驟流程送審即過帳，以及
 /// 過帳失敗時整個審批決定回滾、修正後可再核准。

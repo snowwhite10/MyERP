@@ -30,15 +30,15 @@ test('PUR-UI-008/009/013/015 filters and shows saved lines and all approval atte
   });
   await page.goto('/pur/requisitions');
   await expect(page.getByTestId('pur-requisition-row-7')).toBeVisible();
-  await capture(page, '4.8-normal-light-zh-Hant');
-  await chooseTheme(page, 'dark'); await capture(page, '4.8-normal-dark-zh-Hant');
+  await capture(page, '3.8-normal-light-zh-Hant');
+  await chooseTheme(page, 'dark'); await capture(page, '3.8-normal-dark-zh-Hant');
   await chooseTheme(page, 'light');
   await page.getByTestId('pur-requisition-row-7').getByRole('button', { name: 'REQ-0007' }).click();
   await expect(page.getByTestId('pur-requisition-detail')).toContainText('1.123456');
   await expect(page.getByTestId('pur-requisition-detail')).toContainText('Previous attempt');
   await expect(page.getByTestId('pur-requisition-detail')).toContainText('Check quantity');
-  await capture(page, '4.8-detail-light-zh-Hant');
-  await chooseTheme(page, 'dark'); await capture(page, '4.8-detail-dark-zh-Hant');
+  await capture(page, '3.8-detail-light-zh-Hant');
+  await chooseTheme(page, 'dark'); await capture(page, '3.8-detail-dark-zh-Hant');
   await chooseTheme(page, 'light');
   const count = queries.length;
   await page.getByLabel('起始日').fill('2026-10-21');
@@ -52,22 +52,22 @@ test('PUR-UI-008/009/013/015 filters and shows saved lines and all approval atte
   await expect(page.getByTestId('pur-requisition-table')).toContainText('目前條件沒有符合的請購單');
   await expect(page.getByTestId('pur-requisition-detail')).toHaveCount(0);
   await expect.poll(() => queries.some(query => query.includes('keyword=missing'))).toBe(true);
-  await capture(page, '4.8-no-results-light-zh-Hant');
-  await chooseTheme(page, 'dark'); await capture(page, '4.8-no-results-dark-zh-Hant');
+  await capture(page, '3.8-no-results-light-zh-Hant');
+  await chooseTheme(page, 'dark'); await capture(page, '3.8-no-results-dark-zh-Hant');
   await chooseTheme(page, 'light');
   await chooseLanguage(page, 'en');
   await expect(page.getByRole('heading', { name: 'Purchase requisitions' })).toBeVisible();
-  await capture(page, '4.8-no-results-light-en');
+  await capture(page, '3.8-no-results-light-en');
   await chooseLanguage(page, 'zh-Hans');
   await expect(page.getByRole('heading', { name: '请购单' })).toBeVisible();
-  await capture(page, '4.8-no-results-light-zh-Hans');
+  await capture(page, '3.8-no-results-light-zh-Hans');
   await page.getByTestId('pur-requisition-search').fill('');
   await page.getByTestId('pur-requisition-filter').click();
   await expect(page.getByTestId('pur-requisition-row-7')).toBeVisible();
-  await capture(page, '4.8-normal-light-zh-Hans');
+  await capture(page, '3.8-normal-light-zh-Hans');
   await chooseLanguage(page, 'en');
   await expect(page.getByTestId('pur-requisition-row-7')).toBeVisible();
-  await capture(page, '4.8-normal-light-en');
+  await capture(page, '3.8-normal-light-en');
 });
 
 test('PUR-UI-010/011/014 keeps the persisted row after version conflict', async ({ page, pageErrors }) => {
@@ -84,8 +84,8 @@ test('PUR-UI-010/011/014 keeps the persisted row after version conflict', async 
   await page.getByTestId('pur-requisition-row-7').getByRole('button', { name: '送審' }).click();
   await expect(page.getByTestId('pur-requisition-error')).toContainText('資料已被他人修改');
   await expect(page.getByTestId('pur-requisition-row-7')).toContainText('草稿');
-  await capture(page, '4.8-conflict-light-zh-Hant');
-  await chooseTheme(page, 'dark'); await capture(page, '4.8-conflict-dark-zh-Hant');
+  await capture(page, '3.8-conflict-light-zh-Hant');
+  await chooseTheme(page, 'dark'); await capture(page, '3.8-conflict-dark-zh-Hant');
   status = 'Approved';
   await page.getByTestId('pur-requisition-filter').click();
   await expect(page.getByTestId('pur-requisition-row-7').getByRole('button', { name: '送審' })).toHaveCount(0);
@@ -131,16 +131,16 @@ test('PUR-UI-011/013 shows the persisted pending state after submission', async 
   await expect(page.getByTestId('pur-requisition-row-7').getByRole('button', { name: '送審' })).toHaveCount(0);
   expect(submittedVersion).toBe(1);
   expect(savedStatus).toBe('PendingApproval');
-  await capture(page, '4.8-success-light-zh-Hant');
-  await chooseTheme(page, 'dark'); await capture(page, '4.8-success-dark-zh-Hant');
+  await capture(page, '3.8-success-light-zh-Hant');
+  await chooseTheme(page, 'dark'); await capture(page, '3.8-success-dark-zh-Hant');
 });
 
 test('PUR-UI-009 distinguishes an empty company list', async ({ page }) => {
   await page.route('**/api/v1/pur/requisitions**', route => route.fulfill({ json: { items: [], totalCount: 0 } }));
   await page.goto('/pur/requisitions');
   await expect(page.getByTestId('pur-requisition-table')).toContainText('尚無請購單');
-  await capture(page, '4.8-empty-light-zh-Hant');
-  await chooseTheme(page, 'dark'); await capture(page, '4.8-empty-dark-zh-Hant');
+  await capture(page, '3.8-empty-light-zh-Hant');
+  await chooseTheme(page, 'dark'); await capture(page, '3.8-empty-dark-zh-Hant');
 });
 
 test('PUR-UI-014 explains business refusal and keeps the saved draft', async ({ page, pageErrors }) => {
@@ -154,8 +154,8 @@ test('PUR-UI-014 explains business refusal and keeps the saved draft', async ({ 
   await page.getByTestId('pur-requisition-row-7').getByRole('button', { name: '送審' }).click();
   await expect(page.getByTestId('pur-requisition-error')).toContainText('此物料已停用');
   await expect(page.getByTestId('pur-requisition-row-7')).toContainText('草稿');
-  await capture(page, '4.8-refusal-light-zh-Hant');
-  await chooseTheme(page, 'dark'); await capture(page, '4.8-refusal-dark-zh-Hant');
+  await capture(page, '3.8-refusal-light-zh-Hant');
+  await chooseTheme(page, 'dark'); await capture(page, '3.8-refusal-dark-zh-Hant');
 });
 
 test('PUR-UI-014 shows server trace and retains the saved draft', async ({ page, pageErrors }) => {
@@ -170,8 +170,8 @@ test('PUR-UI-014 shows server trace and retains the saved draft', async ({ page,
   await page.getByTestId('pur-requisition-row-7').getByRole('button', { name: '送審' }).click();
   await expect(page.getByTestId('pur-requisition-error')).toContainText('00-qa-pur-01');
   await expect(page.getByTestId('pur-requisition-row-7')).toContainText('草稿');
-  await capture(page, '4.8-server-error-light-zh-Hant');
-  await chooseTheme(page, 'dark'); await capture(page, '4.8-server-error-dark-zh-Hant');
+  await capture(page, '3.8-server-error-light-zh-Hant');
+  await chooseTheme(page, 'dark'); await capture(page, '3.8-server-error-dark-zh-Hant');
 });
 
 test('PUR-UI-014 reports a disconnected request', async ({ page, pageErrors }) => {
@@ -184,8 +184,8 @@ test('PUR-UI-014 reports a disconnected request', async ({ page, pageErrors }) =
   await page.getByTestId('pur-requisition-row-7').getByRole('button', { name: '送審' }).click();
   await expect(page.getByTestId('pur-requisition-error')).toContainText('網路');
   await expect(page.getByTestId('pur-requisition-row-7')).toContainText('草稿');
-  await capture(page, '4.8-network-error-light-zh-Hant');
-  await chooseTheme(page, 'dark'); await capture(page, '4.8-network-error-dark-zh-Hant');
+  await capture(page, '3.8-network-error-light-zh-Hant');
+  await chooseTheme(page, 'dark'); await capture(page, '3.8-network-error-dark-zh-Hant');
 });
 
 test('PUR-UI-014 explains invalid server filters and a failed list load', async ({ page, pageErrors }) => {
@@ -195,8 +195,8 @@ test('PUR-UI-014 explains invalid server filters and a failed list load', async 
   await page.goto('/pur/requisitions');
   await expect(page.getByTestId('pur-requisition-error')).toContainText('輸入資料不正確');
   await expect(page.getByTestId('pur-requisition-table')).toContainText('載入失敗');
-  await capture(page, '4.8-validation-light-zh-Hant');
-  await chooseTheme(page, 'dark'); await capture(page, '4.8-validation-dark-zh-Hant');
+  await capture(page, '3.8-validation-light-zh-Hant');
+  await chooseTheme(page, 'dark'); await capture(page, '3.8-validation-dark-zh-Hant');
 });
 
 test('PUR-UI-014 treats a timed out submit as uncommitted', async ({ page, pageErrors }) => {
@@ -209,8 +209,8 @@ test('PUR-UI-014 treats a timed out submit as uncommitted', async ({ page, pageE
   await page.getByTestId('pur-requisition-row-7').getByRole('button', { name: '送審' }).click();
   await expect(page.getByTestId('pur-requisition-error')).toContainText('無法連線');
   await expect(page.getByTestId('pur-requisition-row-7')).toContainText('草稿');
-  await capture(page, '4.8-timeout-light-zh-Hant');
-  await chooseTheme(page, 'dark'); await capture(page, '4.8-timeout-dark-zh-Hant');
+  await capture(page, '3.8-timeout-light-zh-Hant');
+  await chooseTheme(page, 'dark'); await capture(page, '3.8-timeout-dark-zh-Hant');
 });
 
 test('PUR-UI-015 prints fresh persisted detail', async ({ page }) => {
@@ -253,8 +253,8 @@ test.describe('PUR-UI-012 view only', () => {
     await expect(page.getByTestId('pur-requisition-row-7')).toBeVisible();
     await expect(page.getByTestId('pur-requisition-row-7').getByRole('button', { name: '送審' })).toHaveCount(0);
     await expect(page.getByTestId('pur-requisition-row-7').getByRole('button', { name: '刪除' })).toHaveCount(0);
-    await capture(page, '4.8-read-only-light-zh-Hant');
-    await chooseTheme(page, 'dark'); await capture(page, '4.8-read-only-dark-zh-Hant');
+    await capture(page, '3.8-read-only-light-zh-Hant');
+    await chooseTheme(page, 'dark'); await capture(page, '3.8-read-only-dark-zh-Hant');
   });
 });
 
@@ -266,7 +266,7 @@ test.describe('PUR-UI-012 no view permission', () => {
     await page.goto('/pur/requisitions');
     await expect(page.getByTestId('error-page-403')).toBeVisible();
     expect(requests).toBe(0);
-    await capture(page, '4.8-forbidden-light-zh-Hant');
-    await chooseTheme(page, 'dark'); await capture(page, '4.8-forbidden-dark-zh-Hant');
+    await capture(page, '3.8-forbidden-light-zh-Hant');
+    await chooseTheme(page, 'dark'); await capture(page, '3.8-forbidden-dark-zh-Hant');
   });
 });

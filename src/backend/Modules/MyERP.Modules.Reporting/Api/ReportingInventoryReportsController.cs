@@ -10,7 +10,7 @@ using MyERP.Shared.Infrastructure.Web;
 namespace MyERP.Modules.Reporting.Api;
 
 /// <summary>
-/// BI 庫存進出存三報表（REQ_F4117.4.1～3，ADR-265）；只經 INV owner <see cref="IInventoryFlowReportSource"/> 讀取，
+/// BI 庫存進出存三報表（REQ_F4116.4.1～3，ADR-265）；只經 INV owner <see cref="IInventoryFlowReportSource"/> 讀取，
 /// 不讀 inv_* 表、不重算數量。每頁同時要求 BI.INVENTORY_REPORT.VIEW 與 INV.REPORT.VIEW；INV 另重驗公司資料範圍。
 /// </summary>
 [ApiController]
@@ -18,7 +18,7 @@ namespace MyERP.Modules.Reporting.Api;
 [Produces("application/json")]
 public sealed class ReportingInventoryReportsController(IInventoryFlowReportSource source) : ControllerBase
 {
-    /// <summary>Inventory flow detail (REQ_F4117.4.2): every in-period Posted INV movement once, both transfer legs.</summary>
+    /// <summary>Inventory flow detail (REQ_F4116.4.2): every in-period Posted INV movement once, both transfer legs.</summary>
     /// <remarks>Requires BI.INVENTORY_REPORT.VIEW and INV.REPORT.VIEW (company data scope) on every page. Required
     /// inclusive from/through at most 366 days; optional positive itemId/warehouseId/locationId; pageSize 1–200;
     /// fixed sort (sort is rejected). The first page saves one INV source set (opening plus in-period Posted rows,
@@ -41,7 +41,7 @@ public sealed class ReportingInventoryReportsController(IInventoryFlowReportSour
     public Task<InventoryFlowReport<InventoryFlowDetailRow>> InventoryFlowDetail(
         [FromQuery] InventoryFlowReportQuery query, CancellationToken token) => source.ReadDetailAsync(query, token);
 
-    /// <summary>Inventory balance (REQ_F4117.4.1): opening + in − out = closing by item, warehouse and location.</summary>
+    /// <summary>Inventory balance (REQ_F4116.4.1): opening + in − out = closing by item, warehouse and location.</summary>
     /// <remarks>Same filters, permissions and token protocol as inventory-flow-detail; keys with an opening but no
     /// in-period movement are included and negative closings are flagged.</remarks>
     /// <response code="400">Invalid dates, filters, paging, sort or token, or a token that does not match the request.</response>
@@ -61,7 +61,7 @@ public sealed class ReportingInventoryReportsController(IInventoryFlowReportSour
     public Task<InventoryFlowReport<InventoryBalanceRow>> InventoryBalance(
         [FromQuery] InventoryFlowReportQuery query, CancellationToken token) => source.ReadBalanceAsync(query, token);
 
-    /// <summary>Inventory flow summary (REQ_F4117.4.3): the same detail set grouped by item, warehouse, location and direction.</summary>
+    /// <summary>Inventory flow summary (REQ_F4116.4.3): the same detail set grouped by item, warehouse, location and direction.</summary>
     /// <remarks>Same filters, permissions and token protocol as inventory-flow-detail.</remarks>
     /// <response code="400">Invalid dates, filters, paging, sort or token, or a token that does not match the request.</response>
     /// <response code="403">Missing either VIEW grant, non-company data scope, or not a member of the company.</response>

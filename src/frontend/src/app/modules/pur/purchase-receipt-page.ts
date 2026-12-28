@@ -33,7 +33,7 @@ const TAG_STATUS: Record<PurchaseReceiptStatus, DocumentStatus> = {
 const EMPTY_FILTER: PurchaseReceiptFilter = { keyword: '', from: '', to: '', status: '', purchaseOrderId: null };
 
 /**
- * 介面 4.4 Purchase Inbound View Interface (WU-PUR-007e1): read-only list with server paging, saved detail with lines, warehouse,
+ * 介面 3.4 Purchase Inbound View Interface (WU-PUR-007e1): read-only list with server paging, saved detail with lines, warehouse,
  * saved base unit cost and lot / serial capture, server CSV of the applied filters and sort, and print that re-reads the saved
  * detail first. Each status explains whether stock has changed. WU-PUR-007e2 adds SUBMIT and DELETE for Draft receipts — each shown
  * only with its permission, confirmed first, explained when disabled or absent, and followed by a re-read of the saved receipt.
@@ -194,7 +194,7 @@ export class PurchaseReceiptPage {
   private generation = 0; private detailGeneration = 0; private exportEpoch = 0;
   private exportRequest?: Subscription;
   private firstLoad = true;
-  /** Receipt to open once the first list arrives (`?id=`, e.g. after saving on 介面 4.5); used once, never written back. */
+  /** Receipt to open once the first list arrives (`?id=`, e.g. after saving on 介面 3.5); used once, never written back. */
   private openId: number | null = null;
 
   constructor() {

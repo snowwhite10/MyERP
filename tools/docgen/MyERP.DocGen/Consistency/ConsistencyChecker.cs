@@ -125,7 +125,7 @@ public static partial class ConsistencyChecker
 
     /// <summary>
     /// Headings of one document must be numbered in sequence: the depth of the number equals the heading level, and each
-    /// heading continues its parent (1.6 → 1.7, 4.1.1.5.7 → 4.1.1.5.8, 4.4.1.2.17 → 4.4.1.3). Placeholder titles such as
+    /// heading continues its parent (1.6 → 1.7, 4.1.1.4.7 → 4.1.1.4.8, 4.4.1.2.17 → 4.4.1.8). Placeholder titles such as
     /// "Function 3" are errors too (third-party review checklist, ADR-297).
     /// </summary>
     private static void CheckHeadingSequence(List<SourceIssue> issues, string document, IReadOnlyList<OutlineEntry> outline)

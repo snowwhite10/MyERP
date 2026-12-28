@@ -73,7 +73,7 @@ describe('PUR-PO-UI rules', () => {
   });
 });
 
-describe('PUR-PO-UI 介面 4.1 purchase order page', () => {
+describe('PUR-PO-UI 介面 3.1 purchase order page', () => {
   let granted: string[];
   let clicks: ReturnType<typeof vi.spyOn>;
   let printSpy: ReturnType<typeof vi.spyOn>;

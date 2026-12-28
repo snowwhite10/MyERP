@@ -48,16 +48,16 @@ test('INV-ISS-004 creates a draft from MD selections and submits the saved row',
   await expect(page.getByTestId('inv-issue-row-7')).toBeVisible();
   await mkdir(qaScreenshots, { recursive: true });
   await chooseLanguage(page, 'en');
-  await page.screenshot({ path: resolve(qaScreenshots, '5.6-normal-light-en.png'), fullPage: true, animations: 'disabled' });
+  await page.screenshot({ path: resolve(qaScreenshots, '4.6-normal-light-en.png'), fullPage: true, animations: 'disabled' });
   await chooseTheme(page, 'dark');
-  await page.screenshot({ path: resolve(qaScreenshots, '5.6-normal-dark-en.png'), fullPage: true, animations: 'disabled' });
+  await page.screenshot({ path: resolve(qaScreenshots, '4.6-normal-dark-en.png'), fullPage: true, animations: 'disabled' });
   detailError = true;
   for (const theme of ['dark', 'light'] as const) {
     await chooseTheme(page, theme);
     await page.getByTestId('inv-issue-row-7').getByRole('button', { name: 'II-0007' }).click();
     await expect(page.locator('nz-alert')).toContainText('ISS-DETAIL-QA-500');
     await expect(page.getByTestId('inv-issue-detail')).toHaveCount(0);
-    await page.screenshot({ path: resolve(qaScreenshots, `5.6-detail500-${theme}-en.png`), fullPage: true, animations: 'disabled' });
+    await page.screenshot({ path: resolve(qaScreenshots, `4.6-detail500-${theme}-en.png`), fullPage: true, animations: 'disabled' });
   }
   detailError = false;
   await page.getByTestId('inv-issue-row-7').getByRole('button', { name: 'II-0007' }).click();
@@ -76,9 +76,9 @@ test('INV-ISS-004 creates a draft from MD selections and submits the saved row',
   await line.getByRole('textbox', { name: '估算單價' }).fill('2.500001');
   await chooseLanguage(page, 'en');
   await expect(page.getByTestId('inv-issue-line-0')).toContainText('ITEM');
-  await page.screenshot({ path: resolve(qaScreenshots, '5.5-normal-light-en.png'), fullPage: true, animations: 'disabled' });
+  await page.screenshot({ path: resolve(qaScreenshots, '4.5-normal-light-en.png'), fullPage: true, animations: 'disabled' });
   await chooseTheme(page, 'dark');
-  await page.screenshot({ path: resolve(qaScreenshots, '5.5-normal-dark-en.png'), fullPage: true, animations: 'disabled' });
+  await page.screenshot({ path: resolve(qaScreenshots, '4.5-normal-dark-en.png'), fullPage: true, animations: 'disabled' });
   await chooseTheme(page, 'light');
   await page.getByTestId('inv-issue-date').fill('');
   await line.getByRole('textbox', { name: 'Quantity' }).fill('');
@@ -86,9 +86,9 @@ test('INV-ISS-004 creates a draft from MD selections and submits the saved row',
   await page.getByRole('button', { name: 'Add line' }).click();
   await page.getByTestId('inv-issue-save').click();
   await expect(page.getByTestId('inv-issue-error')).toBeVisible();
-  await page.screenshot({ path: resolve(qaScreenshots, '5.5-validation-light-en.png'), fullPage: true, animations: 'disabled' });
+  await page.screenshot({ path: resolve(qaScreenshots, '4.5-validation-light-en.png'), fullPage: true, animations: 'disabled' });
   await chooseTheme(page, 'dark');
-  await page.screenshot({ path: resolve(qaScreenshots, '5.5-validation-dark-en.png'), fullPage: true, animations: 'disabled' });
+  await page.screenshot({ path: resolve(qaScreenshots, '4.5-validation-dark-en.png'), fullPage: true, animations: 'disabled' });
   await page.getByTestId('inv-issue-line-1').getByRole('button', { name: 'Remove line' }).click();
   await page.getByTestId('inv-issue-date').fill('2026-10-13');
   await line.getByRole('textbox', { name: 'Quantity' }).fill('1.000001');
@@ -96,12 +96,12 @@ test('INV-ISS-004 creates a draft from MD selections and submits the saved row',
   await chooseTheme(page, 'light');
   await page.getByRole('link', { name: 'Back to issues' }).click();
   await expect(page.getByText('Leave without saving?')).toBeVisible();
-  await page.screenshot({ path: resolve(qaScreenshots, '5.5-unsaved-light-en.png'), fullPage: true, animations: 'disabled' });
+  await page.screenshot({ path: resolve(qaScreenshots, '4.5-unsaved-light-en.png'), fullPage: true, animations: 'disabled' });
   await page.getByRole('button', { name: 'Keep editing' }).click();
   await chooseTheme(page, 'dark');
   await page.getByRole('link', { name: 'Back to issues' }).click();
   await expect(page.getByText('Leave without saving?')).toBeVisible();
-  await page.screenshot({ path: resolve(qaScreenshots, '5.5-unsaved-dark-en.png'), fullPage: true, animations: 'disabled' });
+  await page.screenshot({ path: resolve(qaScreenshots, '4.5-unsaved-dark-en.png'), fullPage: true, animations: 'disabled' });
   await page.getByRole('button', { name: 'Keep editing' }).click();
   await expect(page.getByTestId('inv-issue-date')).toHaveValue('2026-10-13');
   await chooseTheme(page, 'light');
@@ -113,7 +113,7 @@ test('INV-ISS-004 creates a draft from MD selections and submits the saved row',
       await expect(page.getByTestId('inv-issue-error')).toBeVisible();
       if (status === 500) await expect(page.getByTestId('inv-issue-error')).toContainText('ISS-CREATE-QA-500');
       await expect(page.getByTestId('inv-issue-line-0').getByRole('textbox', { name: 'Quantity' })).toHaveValue('1.000001');
-      await page.screenshot({ path: resolve(qaScreenshots, `5.5-error${status}-${theme}-en.png`), fullPage: true, animations: 'disabled' });
+      await page.screenshot({ path: resolve(qaScreenshots, `4.5-error${status}-${theme}-en.png`), fullPage: true, animations: 'disabled' });
     }
   }
   createError = null;
@@ -124,7 +124,7 @@ test('INV-ISS-004 creates a draft from MD selections and submits the saved row',
     await expect(page.getByTestId('inv-issue-error')).toBeVisible();
     await expect(page.getByTestId('inv-issue-error')).toContainText('Please check your network and try again.');
     await expect(page.getByTestId('inv-issue-line-0').getByRole('textbox', { name: 'Quantity' })).toHaveValue('1.000001');
-    await page.screenshot({ path: resolve(qaScreenshots, `5.5-timeout-${theme}-en.png`), fullPage: true, animations: 'disabled' });
+    await page.screenshot({ path: resolve(qaScreenshots, `4.5-timeout-${theme}-en.png`), fullPage: true, animations: 'disabled' });
   }
   createTimeout = false;
   await chooseTheme(page, 'light');
@@ -150,19 +150,19 @@ test.describe('INV-ISS-004 read only access', () => {
     await expect(page.getByTestId('inv-issue-row-7').getByRole('link', { name: '編輯出庫單' })).toHaveCount(0);
     await expect(page.getByRole('button', { name: '匯出供 Excel 使用' })).toBeVisible();
     await chooseLanguage(page, 'en');
-    await page.screenshot({ path: resolve(qaScreenshots, '5.6-readonly-light-en.png'), fullPage: true, animations: 'disabled' });
+    await page.screenshot({ path: resolve(qaScreenshots, '4.6-readonly-light-en.png'), fullPage: true, animations: 'disabled' });
     await chooseTheme(page, 'dark');
-    await page.screenshot({ path: resolve(qaScreenshots, '5.6-readonly-dark-en.png'), fullPage: true, animations: 'disabled' });
+    await page.screenshot({ path: resolve(qaScreenshots, '4.6-readonly-dark-en.png'), fullPage: true, animations: 'disabled' });
     await page.goto('/inv/other-issues/new');
     await expect(page.getByTestId('error-page-403')).toBeVisible();
-    await page.screenshot({ path: resolve(qaScreenshots, '5.5-forbidden-dark-en.png'), fullPage: true, animations: 'disabled' });
+    await page.screenshot({ path: resolve(qaScreenshots, '4.5-forbidden-dark-en.png'), fullPage: true, animations: 'disabled' });
     await chooseTheme(page, 'light');
-    await page.screenshot({ path: resolve(qaScreenshots, '5.5-forbidden-light-en.png'), fullPage: true, animations: 'disabled' });
+    await page.screenshot({ path: resolve(qaScreenshots, '4.5-forbidden-light-en.png'), fullPage: true, animations: 'disabled' });
     await page.goto('/inv/other-issues/7/edit');
     await expect(page.getByTestId('error-page-403')).toBeVisible();
-    await page.screenshot({ path: resolve(qaScreenshots, '5.7-forbidden-light-en.png'), fullPage: true, animations: 'disabled' });
+    await page.screenshot({ path: resolve(qaScreenshots, '4.7-forbidden-light-en.png'), fullPage: true, animations: 'disabled' });
     await chooseTheme(page, 'dark');
-    await page.screenshot({ path: resolve(qaScreenshots, '5.7-forbidden-dark-en.png'), fullPage: true, animations: 'disabled' });
+    await page.screenshot({ path: resolve(qaScreenshots, '4.7-forbidden-dark-en.png'), fullPage: true, animations: 'disabled' });
   });
 });
 
@@ -213,9 +213,9 @@ test('INV-ISS-004 edits a rejected issue and exports the filtered register', asy
   await quantity.fill('3');
   await expect(quantity).toHaveValue('3');
   await chooseLanguage(page, 'en');
-  await page.screenshot({ path: resolve(qaScreenshots, '5.7-saved-inactive-light-en.png'), fullPage: true, animations: 'disabled' });
+  await page.screenshot({ path: resolve(qaScreenshots, '4.7-saved-inactive-light-en.png'), fullPage: true, animations: 'disabled' });
   await chooseTheme(page, 'dark');
-  await page.screenshot({ path: resolve(qaScreenshots, '5.7-saved-inactive-dark-en.png'), fullPage: true, animations: 'disabled' });
+  await page.screenshot({ path: resolve(qaScreenshots, '4.7-saved-inactive-dark-en.png'), fullPage: true, animations: 'disabled' });
   await chooseTheme(page, 'light');
   await chooseLanguage(page, 'zh-Hant');
   await page.getByTestId('inv-issue-save').click();
@@ -224,30 +224,30 @@ test('INV-ISS-004 edits a rejected issue and exports the filtered register', asy
   await page.getByTestId('inv-issue-row-7').getByRole('link', { name: '編輯出庫單' }).click();
   await expect(page.getByTestId('inv-issue-line-0')).toContainText('ITEM');
   await chooseLanguage(page, 'en');
-  await page.screenshot({ path: resolve(qaScreenshots, '5.7-normal-light-en.png'), fullPage: true, animations: 'disabled' });
+  await page.screenshot({ path: resolve(qaScreenshots, '4.7-normal-light-en.png'), fullPage: true, animations: 'disabled' });
   await chooseTheme(page, 'dark');
-  await page.screenshot({ path: resolve(qaScreenshots, '5.7-normal-dark-en.png'), fullPage: true, animations: 'disabled' });
+  await page.screenshot({ path: resolve(qaScreenshots, '4.7-normal-dark-en.png'), fullPage: true, animations: 'disabled' });
   await chooseTheme(page, 'light');
   await page.getByTestId('inv-issue-date').fill('');
   await page.getByTestId('inv-issue-line-0').getByRole('textbox', { name: 'Quantity' }).fill('');
   await page.getByTestId('inv-issue-save').click();
   await expect(page.getByTestId('inv-issue-error')).toBeVisible();
-  await page.screenshot({ path: resolve(qaScreenshots, '5.7-validation-light-en.png'), fullPage: true, animations: 'disabled' });
+  await page.screenshot({ path: resolve(qaScreenshots, '4.7-validation-light-en.png'), fullPage: true, animations: 'disabled' });
   await chooseTheme(page, 'dark');
-  await page.screenshot({ path: resolve(qaScreenshots, '5.7-validation-dark-en.png'), fullPage: true, animations: 'disabled' });
+  await page.screenshot({ path: resolve(qaScreenshots, '4.7-validation-dark-en.png'), fullPage: true, animations: 'disabled' });
   await page.getByTestId('inv-issue-date').fill('2026-10-13');
   await page.getByTestId('inv-issue-line-0').getByRole('textbox', { name: 'Quantity' }).fill('3');
   await chooseTheme(page, 'light');
   await page.evaluate(() => window.scrollTo(0, 0));
   await page.getByRole('link', { name: 'Back to issues' }).click();
   await expect(page.getByText('Leave without saving?')).toBeVisible();
-  await page.screenshot({ path: resolve(qaScreenshots, '5.7-unsaved-light-en.png'), animations: 'disabled' });
+  await page.screenshot({ path: resolve(qaScreenshots, '4.7-unsaved-light-en.png'), animations: 'disabled' });
   await page.getByRole('button', { name: 'Keep editing' }).click();
   await chooseTheme(page, 'dark');
   await page.evaluate(() => window.scrollTo(0, 0));
   await page.getByRole('link', { name: 'Back to issues' }).click();
   await expect(page.getByText('Leave without saving?')).toBeVisible();
-  await page.screenshot({ path: resolve(qaScreenshots, '5.7-unsaved-dark-en.png'), animations: 'disabled' });
+  await page.screenshot({ path: resolve(qaScreenshots, '4.7-unsaved-dark-en.png'), animations: 'disabled' });
   await page.getByRole('button', { name: 'Keep editing' }).click();
   await expect(page.getByTestId('inv-issue-line-0').getByRole('textbox', { name: 'Quantity' })).toHaveValue('3');
   for (const status of [409, 422, 500] as const) {
@@ -258,7 +258,7 @@ test('INV-ISS-004 edits a rejected issue and exports the filtered register', asy
       await expect(page.getByTestId('inv-issue-error')).toBeVisible();
       if (status === 500) await expect(page.getByTestId('inv-issue-error')).toContainText('ISS-FORM-QA-500');
       await expect(page.getByTestId('inv-issue-line-0').getByRole('textbox', { name: 'Quantity' })).toHaveValue('3');
-      await page.screenshot({ path: resolve(qaScreenshots, `5.7-error${status}-${theme}-en.png`), fullPage: true, animations: 'disabled' });
+      await page.screenshot({ path: resolve(qaScreenshots, `4.7-error${status}-${theme}-en.png`), fullPage: true, animations: 'disabled' });
     }
   }
   saveError = null;
@@ -269,7 +269,7 @@ test('INV-ISS-004 edits a rejected issue and exports the filtered register', asy
     await expect(page.getByTestId('inv-issue-error')).toBeVisible();
     await expect(page.getByTestId('inv-issue-error')).toContainText('Please check your network and try again.');
     await expect(page.getByTestId('inv-issue-line-0').getByRole('textbox', { name: 'Quantity' })).toHaveValue('3');
-    await page.screenshot({ path: resolve(qaScreenshots, `5.7-timeout-${theme}-en.png`), fullPage: true, animations: 'disabled' });
+    await page.screenshot({ path: resolve(qaScreenshots, `4.7-timeout-${theme}-en.png`), fullPage: true, animations: 'disabled' });
   }
 });
 
@@ -285,9 +285,9 @@ test('INV-ISS-004 keeps labels readable in three languages and dark mode', async
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('其他出庫');
   await chooseLanguage(page, 'en');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Other issues');
-  await page.screenshot({ path: resolve(qaScreenshots, '5.6-empty-light-en.png'), fullPage: true, animations: 'disabled' });
+  await page.screenshot({ path: resolve(qaScreenshots, '4.6-empty-light-en.png'), fullPage: true, animations: 'disabled' });
   await chooseTheme(page, 'dark');
-  await page.screenshot({ path: resolve(qaScreenshots, '5.6-empty-dark-en.png'), fullPage: true, animations: 'disabled' });
+  await page.screenshot({ path: resolve(qaScreenshots, '4.6-empty-dark-en.png'), fullPage: true, animations: 'disabled' });
   await chooseTheme(page, 'light');
   await chooseLanguage(page, 'zh-Hans');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('其他出库');
@@ -298,31 +298,31 @@ test('INV-ISS-004 keeps labels readable in three languages and dark mode', async
   await page.getByTestId('inv-issue-search').fill('missing');
   await page.getByRole('button', { name: 'Search' }).click();
   await expect(page.getByTestId('inv-issue-table')).toContainText('No issues match these filters.');
-  await page.screenshot({ path: resolve(qaScreenshots, '5.6-no-results-dark-en.png'), fullPage: true, animations: 'disabled' });
+  await page.screenshot({ path: resolve(qaScreenshots, '4.6-no-results-dark-en.png'), fullPage: true, animations: 'disabled' });
   await chooseTheme(page, 'light');
-  await page.screenshot({ path: resolve(qaScreenshots, '5.6-no-results-light-en.png'), fullPage: true, animations: 'disabled' });
+  await page.screenshot({ path: resolve(qaScreenshots, '4.6-no-results-light-en.png'), fullPage: true, animations: 'disabled' });
   await page.getByLabel('From').fill('2026-10-14');
   await page.getByLabel('To').fill('2026-10-13');
   await page.getByRole('button', { name: 'Search' }).click();
   await expect(page.locator('#inv-issue-date-error')).toContainText('The end date cannot be before the start date.');
-  await page.screenshot({ path: resolve(qaScreenshots, '5.6-validation-light-en.png'), fullPage: true, animations: 'disabled' });
+  await page.screenshot({ path: resolve(qaScreenshots, '4.6-validation-light-en.png'), fullPage: true, animations: 'disabled' });
   await chooseTheme(page, 'dark');
-  await page.screenshot({ path: resolve(qaScreenshots, '5.6-validation-dark-en.png'), fullPage: true, animations: 'disabled' });
+  await page.screenshot({ path: resolve(qaScreenshots, '4.6-validation-dark-en.png'), fullPage: true, animations: 'disabled' });
   await page.getByLabel('To').fill('2026-10-15');
   fail = 'server';
   await page.getByRole('button', { name: 'Search' }).click();
   await expect(page.locator('nz-alert')).toContainText('ISS-QA-500');
-  await page.screenshot({ path: resolve(qaScreenshots, '5.6-error500-dark-en.png'), fullPage: true, animations: 'disabled' });
+  await page.screenshot({ path: resolve(qaScreenshots, '4.6-error500-dark-en.png'), fullPage: true, animations: 'disabled' });
   await chooseTheme(page, 'light');
-  await page.screenshot({ path: resolve(qaScreenshots, '5.6-error500-light-en.png'), fullPage: true, animations: 'disabled' });
+  await page.screenshot({ path: resolve(qaScreenshots, '4.6-error500-light-en.png'), fullPage: true, animations: 'disabled' });
   fail = 'network';
   await page.getByRole('button', { name: 'Search' }).click();
   await expect(page.locator('nz-alert')).toContainText('Unable to reach the server. Please check your network and try again.');
   await expect(page.getByTestId('inv-issue-table')).toContainText('Could not load issues');
   await expect(page.locator('nz-alert')).not.toContainText('ISS-QA-500');
-  await page.screenshot({ path: resolve(qaScreenshots, '5.6-network-light-en.png'), fullPage: true, animations: 'disabled' });
+  await page.screenshot({ path: resolve(qaScreenshots, '4.6-network-light-en.png'), fullPage: true, animations: 'disabled' });
   await chooseTheme(page, 'dark');
-  await page.screenshot({ path: resolve(qaScreenshots, '5.6-network-dark-en.png'), fullPage: true, animations: 'disabled' });
+  await page.screenshot({ path: resolve(qaScreenshots, '4.6-network-dark-en.png'), fullPage: true, animations: 'disabled' });
   fail = 'none';
   await page.getByRole('button', { name: 'Search' }).click();
   await expect(page.locator('nz-alert')).toHaveCount(0);
@@ -336,12 +336,12 @@ test('INV-SEL-005 issue selection is readable in light and dark modes', async ({
   const item = page.getByTestId('inv-issue-line-0').locator('button').first();
   await item.click();
   await expect(page.getByTestId('erp-select-title')).toHaveText('選擇物料');
-  await page.screenshot({ path: resolve(qaScreenshots, '5.18-issue-normal-light-zh-Hant.png'), fullPage: true, animations: 'disabled' });
+  await page.screenshot({ path: resolve(qaScreenshots, '4.18-issue-normal-light-zh-Hant.png'), fullPage: true, animations: 'disabled' });
   await page.getByTestId('erp-select-cancel').click();
   await chooseTheme(page, 'dark');
   await item.click();
   await expect.poll(() => page.getByTestId('erp-select-dialog').evaluate(el => getComputedStyle(el).color)).toBe('rgb(230, 230, 230)');
-  await page.screenshot({ path: resolve(qaScreenshots, '5.18-issue-normal-dark-zh-Hant.png'), fullPage: true, animations: 'disabled' });
+  await page.screenshot({ path: resolve(qaScreenshots, '4.18-issue-normal-dark-zh-Hant.png'), fullPage: true, animations: 'disabled' });
 });
 
 test('INV-ISS-004 keeps the draft after insufficient stock on submit', async ({ page, pageErrors }) => {
@@ -375,14 +375,14 @@ test('INV-ISS-004 keeps the draft after insufficient stock on submit', async ({ 
   await expect(page.getByTestId('inv-issue-row-7').getByRole('button', { name: 'Submit' })).toBeEnabled();
   for (const theme of ['light', 'dark'] as const) {
     await chooseTheme(page, theme);
-    await page.screenshot({ path: resolve(qaScreenshots, `5.6-submit422-${theme}-en.png`), fullPage: true, animations: 'disabled' });
+    await page.screenshot({ path: resolve(qaScreenshots, `4.6-submit422-${theme}-en.png`), fullPage: true, animations: 'disabled' });
   }
   submitStatus = 409;
   await page.getByTestId('inv-issue-row-7').getByRole('button', { name: 'Submit' }).click();
   await expect(page.locator('nz-alert')).toContainText('Someone else changed this record');
   for (const theme of ['dark', 'light'] as const) {
     await chooseTheme(page, theme);
-    await page.screenshot({ path: resolve(qaScreenshots, `5.6-submit409-${theme}-en.png`), fullPage: true, animations: 'disabled' });
+    await page.screenshot({ path: resolve(qaScreenshots, `4.6-submit409-${theme}-en.png`), fullPage: true, animations: 'disabled' });
   }
   for (const status of [409, 422] as const) {
     deleteStatus = status;
@@ -394,7 +394,7 @@ test('INV-ISS-004 keeps the draft after insufficient stock on submit', async ({ 
     await expect(page.getByTestId('inv-issue-row-7')).toContainText('Draft');
     for (const theme of ['light', 'dark'] as const) {
       await chooseTheme(page, theme);
-      await page.screenshot({ path: resolve(qaScreenshots, `5.6-delete${status}-${theme}-en.png`), fullPage: true, animations: 'disabled' });
+      await page.screenshot({ path: resolve(qaScreenshots, `4.6-delete${status}-${theme}-en.png`), fullPage: true, animations: 'disabled' });
     }
   }
   failAction = 'submit';
@@ -403,7 +403,7 @@ test('INV-ISS-004 keeps the draft after insufficient stock on submit', async ({ 
   await expect(page.getByTestId('inv-issue-row-7')).toContainText('Draft');
   for (const theme of ['light', 'dark'] as const) {
     await chooseTheme(page, theme);
-    await page.screenshot({ path: resolve(qaScreenshots, `5.6-submit-timeout-${theme}-en.png`), fullPage: true, animations: 'disabled' });
+    await page.screenshot({ path: resolve(qaScreenshots, `4.6-submit-timeout-${theme}-en.png`), fullPage: true, animations: 'disabled' });
   }
   failAction = 'delete';
   await page.getByTestId('inv-issue-row-7').getByRole('button', { name: 'Delete' }).click();
@@ -413,7 +413,7 @@ test('INV-ISS-004 keeps the draft after insufficient stock on submit', async ({ 
   await expect(page.getByTestId('inv-issue-row-7')).toContainText('Draft');
   for (const theme of ['dark', 'light'] as const) {
     await chooseTheme(page, theme);
-    await page.screenshot({ path: resolve(qaScreenshots, `5.6-delete-timeout-${theme}-en.png`), fullPage: true, animations: 'disabled' });
+    await page.screenshot({ path: resolve(qaScreenshots, `4.6-delete-timeout-${theme}-en.png`), fullPage: true, animations: 'disabled' });
   }
   failAction = 'none';
   deleteStatus = 204;
@@ -426,6 +426,6 @@ test('INV-ISS-004 keeps the draft after insufficient stock on submit', async ({ 
   await expect(page.getByText('No issues', { exact: true })).toBeVisible();
   for (const theme of ['light', 'dark'] as const) {
     await chooseTheme(page, theme);
-    await page.screenshot({ path: resolve(qaScreenshots, `5.6-delete-success-${theme}-en.png`), fullPage: true, animations: 'disabled' });
+    await page.screenshot({ path: resolve(qaScreenshots, `4.6-delete-success-${theme}-en.png`), fullPage: true, animations: 'disabled' });
   }
 });

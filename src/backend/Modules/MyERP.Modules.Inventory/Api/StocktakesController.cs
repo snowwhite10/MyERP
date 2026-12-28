@@ -31,7 +31,7 @@ public sealed record StocktakeResponse(long Id, string DocumentNo, DateOnly Busi
     string? Remark, StocktakeScopeRequest Scope, DateTime SnapshotAt, DateTime? PostedAt, DateTime CreatedAt, int Version,
     IReadOnlyList<StocktakeLineResponse> Lines, StocktakeApprovalResponse? Approval);
 
-/// <summary>REQ_F4115.7.1～7.7：盤點快照、實盤保存、重新快照、軟刪除、送審與盈虧報告；核准／駁回經 SYS 審批 API（ADR-062）。</summary>
+/// <summary>REQ_F4114.7.1～7.7：盤點快照、實盤保存、重新快照、軟刪除、送審與盈虧報告；核准／駁回經 SYS 審批 API（ADR-062）。</summary>
 [ApiController]
 [Route("api/v1/inv/stocktakes")]
 [Produces("application/json")]

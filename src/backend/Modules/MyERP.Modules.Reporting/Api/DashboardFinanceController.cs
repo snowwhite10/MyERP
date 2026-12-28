@@ -12,7 +12,7 @@ namespace MyERP.Modules.Reporting.Api;
 public sealed class DashboardFinanceController(IFinanceRevenueSource revenue, IFinanceOpenArSource openAr)
     : ControllerBase
 {
-    /// <summary>Posted sales revenue over an inclusive business-date interval (REQ_F4117.6.1).</summary>
+    /// <summary>Posted sales revenue over an inclusive business-date interval (REQ_F4116.6.1).</summary>
     /// <remarks>BI and FI permissions are checked on every request. Passing manifestId reauthorises
     /// the same committed FI source set; omit it to capture a new set. An empty saved set is zero.</remarks>
     [HttpGet("revenue")]
@@ -33,7 +33,7 @@ public sealed class DashboardFinanceController(IFinanceRevenueSource revenue, IF
             saved.ManifestId, saved.CapturedAt, saved.ExpiresAt, saved.SourceCount);
     }
 
-    /// <summary>Open receivables at the inclusive as-of date (REQ_F4117.6.3).</summary>
+    /// <summary>Open receivables at the inclusive as-of date (REQ_F4116.6.3).</summary>
     /// <remarks>FI computes saved invoice principal less committed credit and settlement allocation.
     /// Passing manifestId reauthorises the exact saved FI set; omit it for a new capture.</remarks>
     [HttpGet("open-ar")]

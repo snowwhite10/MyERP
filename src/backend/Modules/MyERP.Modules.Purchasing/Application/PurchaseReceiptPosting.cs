@@ -7,7 +7,7 @@ using MyERP.Shared.Infrastructure.Persistence;
 namespace MyERP.Modules.Purchasing.Application;
 
 /// <summary>
-/// REQ_F4114.2.5 / BR-PUR-030 (WU-PUR-007b1, ADR-220): the final-approval posting step shared by zero-step SUBMIT and
+/// REQ_F4113.2.5 / BR-PUR-030 (WU-PUR-007b1, ADR-220): the final-approval posting step shared by zero-step SUBMIT and
 /// the SYS result handler. The caller owns the Read Committed transaction and has locked the purchase order and the
 /// receipt (order → receipt); this step locks the order lines in ascending ID, rebuilds the transfer from saved rows
 /// only (<see cref="PurchaseReceiptApprovalAssembly"/>), moves this receipt's pending quantity to received, posts the

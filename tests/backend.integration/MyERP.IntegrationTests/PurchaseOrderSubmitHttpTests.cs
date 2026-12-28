@@ -27,7 +27,7 @@ using MyERP.Shared.Security;
 namespace MyERP.IntegrationTests;
 
 /// <summary>
-/// WU-PUR-006b3（REQ_F4114.1.4／1.5，PUR-PO-010／011／012／015／019）：採購單 SUBMIT 與 SYS 決策的受權 HTTP 驗收。
+/// WU-PUR-006b3（REQ_F4113.1.4／1.5，PUR-PO-010／011／012／015／019）：採購單 SUBMIT 與 SYS 決策的受權 HTTP 驗收。
 /// 以真實 JWT、角色、MD 主檔、請購與 SYS 審批引擎驗證 401／403／404／409／422 ProblemDetails（含 shortages／lineNos／
 /// traceId），MD 供應商／物料失效整單 422，及經 SYS 核准／駁回 HTTP 的保留消耗、釋回與決策失敗整筆回滾。
 /// </summary>

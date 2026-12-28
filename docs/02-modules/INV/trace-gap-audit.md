@@ -2,11 +2,11 @@
 
 基準為隔離 DocGen 的 17 條 INV `TRACE_GAP` 及 1 條 `MISSING_SUBFUNCTION`（0 Error／610 Warning）。逐條比對 `requirements.md`、`data-structure.md`、`ui-spec.md`、`test-plan.md` 與已交付程式碼。「保留」表示 DocGen 的資料表、介面、測試三欄齊全規則不適用於該需求，不能虛構連結。
 
-| REQ_F4115 | 原缺口 | 核實結果 |
+| REQ_F4114 | 原缺口 | 核實結果 |
 |---|---|---|
 | 22.6 | 表、介面 | `ExternalInventoryPostingService.PostSalesReturnInboundAsync` 讀原 `SALES_OUTBOUND` 異動並以 `SALES_RETURN` 寫 In 異動；補 REQ_DS43.51。銷退不傳批序號（ADR-184 第 6 點），不連追蹤表。介面保留：只供 SD 在呼叫端交易內使用，無 HTTP；SD 銷退畫面追溯 SD 需求。INV-SRET-001～005。 |
 | 22.7 | 表、介面 | `PostPurchaseReturnAsync` 讀原 `PURCHASE_INBOUND` 異動及 `inv_stock_movement_tracking`（批號／序號），以 `PURCHASE_RETURN` 寫 Out 異動與追蹤；補 REQ_DS43.51、142、143、144。介面保留，理由同 22.6（PUR 007c4 驗 HTTP）。INV-PRET-001～007。 |
-| 22.3 | 介面 | WU-INV-006 已交付的 5.1 結存分頁：`StockQueryService.BalancesAsync` 由不可改寫的 `inv_stock_movement` 按物料／倉庫／儲位即時加總；補 REQ_IO_A5.1.1、5.1.9。結清。 |
+| 22.3 | 介面 | WU-INV-006 已交付的 5.1 結存分頁：`StockQueryService.BalancesAsync` 由不可改寫的 `inv_stock_movement` 按物料／倉庫／儲位即時加總；補 REQ_IO_A4.1.1、4.1.9。結清。 |
 | 29.1 | 子功能、表、介面、測試 | 補 5.29 Inventory Demo Number Rules 子功能表；test-plan 表頭原為中文，DocGen 不能辨認，改為標準表頭後 INV-NRSEED-001 可追溯。種子經 SYS 契約寫入 `sys_number_rule`，補 SYS REQ_DS43.11 關聯。介面保留：只由 `--seed` CLI 執行。 |
 | 21.1 | 表、介面 | 模組載入與權限目錄（架構測試 INV-BASE-001～003）；無專用表與畫面，保留。 |
 | 21.2 | 表、介面 | 通用單據狀態機領域規則（INV-BASE-002）；各單據表與審批畫面已按其業務需求追溯，保留。 |

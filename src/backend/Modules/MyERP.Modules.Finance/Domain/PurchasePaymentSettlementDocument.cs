@@ -3,7 +3,7 @@ using MyERP.Shared.Domain;
 namespace MyERP.Modules.Finance.Domain;
 
 /// <summary>
-/// FI purchase payment write-off Draft (ap_payment_settlement_doc, WU-FI-006a3; REQ_F4116.6.2–3/6.6, BR-FI-044/049).
+/// FI purchase payment write-off Draft (ap_payment_settlement_doc, WU-FI-006a3; REQ_F4115.6.2–3/6.6, BR-FI-044/049).
 /// <see cref="PaymentId"/> is the FI purchase payment document ID of a Posted payment (<c>ap_payment_source.source_id</c>);
 /// the supplier is taken from that Posted payment. Base currency only; header total equals the line sum. Final approval
 /// (WU-FI-006a4/b) writes the permanent <see cref="PurchasePaymentSettlement"/> keyed by this row's ID. Soft delete only for

@@ -4,7 +4,7 @@ namespace MyERP.ArchitectureTests;
 
 /// <summary>
 /// FI-TAX-004／007（純規則部分）：稅務申報期間曆、稅點日期唯一歸屬與期間應納／留抵計算
-/// （REQ_F4116.17.3、BR-FI-107／108、ADR-082）。不涉及 SQL、cutoff 令牌、修訂或畫面；
+/// （REQ_F4115.17.3、BR-FI-107／108、ADR-082）。不涉及 SQL、cutoff 令牌、修訂或畫面；
 /// 期間、已提交稅明細與調整由呼叫端讀到的快照傳入。
 /// </summary>
 public sealed class TaxReturnPeriodRulesTests

@@ -4,7 +4,7 @@ Date: 2026-11-28T10:57:25+08:00. Status: Accepted for WU-PUR-006f2a.
 
 ## Context
 
-WU-PUR-006f2 was planned as a front-end-only unit: the 介面 4.2 create form calling the existing `POST /api/v1/pur/purchase-orders`. When the round started, the option reads that the 006d design lists were not implemented: `GET /create-options` (suppliers, items, currencies, tax rates) and `GET /requisition-options`. Without them, a user who has only `PUR.ORDER.CREATE` cannot pick a supplier, item, tax rate or requisition source without also holding MD.VIEW, REQUISITION.VIEW or RFQ permissions. That breaks the design rule that each form reads its options under its own action permission. Adding the reads, their real SQL and HTTP tests, and the full form in one round would exceed the 90-minute boundary.
+WU-PUR-006f2 was planned as a front-end-only unit: the 介面 3.2 create form calling the existing `POST /api/v1/pur/purchase-orders`. When the round started, the option reads that the 006d design lists were not implemented: `GET /create-options` (suppliers, items, currencies, tax rates) and `GET /requisition-options`. Without them, a user who has only `PUR.ORDER.CREATE` cannot pick a supplier, item, tax rate or requisition source without also holding MD.VIEW, REQUISITION.VIEW or RFQ permissions. That breaks the design rule that each form reads its options under its own action permission. Adding the reads, their real SQL and HTTP tests, and the full form in one round would exceed the 90-minute boundary.
 
 ## Decision
 

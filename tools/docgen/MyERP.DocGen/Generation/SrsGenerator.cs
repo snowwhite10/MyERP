@@ -54,7 +54,8 @@ public static class SrsGenerator
         writer.Heading(2, "2.2 Product Features");
         Optional("ch2-2-product-features.md");
         var feature = 0;
-        foreach (var module in ModuleCatalog.All.Where(m => m.FeatureTitle is not null))
+        var documented = context.Requirements.Interfaces.Select(i => i.Module).ToHashSet();
+        foreach (var module in ModuleCatalog.All.Where(m => m.FeatureTitle is not null && documented.Contains(m.Number)))
         {
             feature++;
             Section(3, $"2.2.{feature} {module.FeatureTitle}", $"ch2-2-{module.Number:00}-{Slug(module.Name)}.md");

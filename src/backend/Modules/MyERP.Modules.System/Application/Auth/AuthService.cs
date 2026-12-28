@@ -104,7 +104,7 @@ public static class AuthErrorCodes
 }
 
 /// <summary>
-/// 登入、刷新與登出（REQ_F4118.22.x）。Access Token 為無狀態 JWT；Refresh Token 只以 SHA-256 雜湊作 Redis 鍵，
+/// 登入、刷新與登出（REQ_F4117.22.x）。Access Token 為無狀態 JWT；Refresh Token 只以 SHA-256 雜湊作 Redis 鍵，
 /// 使用一次即輪替。帳密錯誤、帳號不存在、停用或鎖定一律回同一錯誤，不洩漏帳號狀態。
 /// Redis 值為 <c>{userId}:{簽發時間 Ticks}</c>；早於用戶 <c>password_changed_at</c> 簽發的 Refresh Token 視為已撤銷（ADR-029）。
 /// </summary>
@@ -223,7 +223,7 @@ public sealed class AuthService(
         var user = await db.Set<SystemUser>().AsNoTracking().SingleOrDefaultAsync(x => x.NormalizedUsername == normalized, cancellationToken);
         if (verification == CaptchaVerification.MasterCode)
         {
-            // 萬用碼登入一律寫稽核（帳號、IP、時間；REQ_F4118.22.4），不論之後帳密是否正確
+            // 萬用碼登入一律寫稽核（帳號、IP、時間；REQ_F4117.22.4），不論之後帳密是否正確
             audit.AddSecurityEvent(new SecurityAuditEvent(AuditActions.MasterCodeLogin, user?.Id, username));
         }
 

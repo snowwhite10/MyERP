@@ -18,7 +18,7 @@ using MyERP.Shared.Security;
 namespace MyERP.IntegrationTests.Database;
 
 /// <summary>
-/// FI-PUR-HTTP-001～002（WU-FI-003b，REQ_F4116.9.1～3、BR-FI-015～022、FI-PUR-011）：已保存採購發票全程經真實 API
+/// FI-PUR-HTTP-001～002（WU-FI-003b，REQ_F4115.9.1～3、BR-FI-015～022、FI-PUR-011）：已保存採購發票全程經真實 API
 /// （建立 → MATCH → RESOLVE 接受差異 → POST）與正式 FI 應付過帳服務在同一交易整合。FI 拒絕時 PUR 不標 Posted、
 /// 預留不動；成功後 FI 應付／傳票金額＝採購單基準＋已接受差異（按採購單匯率快照換算），收貨預留轉已開票量；重放不重寫。
 /// 採購單／收貨以 SQL 安排（同 ADR-204／206），FI／MD 設定經正式服務。

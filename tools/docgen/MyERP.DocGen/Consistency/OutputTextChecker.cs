@@ -25,7 +25,7 @@ public static partial class OutputTextChecker
     public const string ExternalAccessCode = "OUTPUT_EXTERNAL_ACCESS";
     public const string FigureNumberCode = "OUTPUT_FIGURE_NUMBER";
 
-    /// <summary>Heading level of one interface inside the screenshot chapter (for example 4.2.1.8.2 Client Create Interface).</summary>
+    /// <summary>Heading level of one interface inside the screenshot chapter (for example 4.2.1.7.2 Client Create Interface).</summary>
     private const int InterfaceHeadingLevel = 5;
     private const int MaxPositions = 5;
     private const int SnippetLength = 40;

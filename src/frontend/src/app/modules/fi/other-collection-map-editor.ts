@@ -12,7 +12,7 @@ import { OTHER_COLLECTION_MAP_CODE_MAX, OtherCollectionMapRow, OtherCollectionSe
 const RELOAD_STATUSES = new Set([404, 409]);
 
 /**
- * WU-FI-007c3 Other Collection Income Account Maintenance (6.35, REQ_F4116.2.7, BR-FI-052): one row per MD income category
+ * WU-FI-007c3 Other Collection Income Account Maintenance (6.35, REQ_F4115.2.7, BR-FI-052): one row per MD income category
  * (inactive and unconfigured included) with its mapped Revenue account and posting readiness; a GL.OTHER_COLLECTION_MAP.EDIT
  * user changes one category at a time with the held row version. The page owns the map read (`rows`) and re-reads it on
  * `changed`; `changed=false` is a warning, account refusals are field messages and 404/409 close the form.
