@@ -188,23 +188,23 @@ Source: SRS 4.4 interface tables in `docs/02-modules/*/ui-spec.md`. `system/` im
 | 7.66 | Confirmation / Prompt Box Interface | docs/05-doc-sources/ui-shots/system/7.66-normal-light-en.png | MISSING | MISSING | MISSING | 0 |
 | 7.67 | Select Dialog Interface | docs/05-doc-sources/ui-shots/system/7.67-normal-light-en.png | MISSING | MISSING | MISSING | 0 |
 | 7.68 | Standard List Page Template | docs/05-doc-sources/ui-shots/system/7.68-normal-light-en.png | MISSING | MISSING | MISSING | 0 |
-| 7.69 | Standard Document Page Template | MISSING | MISSING | MISSING | MISSING | 0 |
-| 7.70 | IP Whitelist Interface | docs/05-doc-sources/ui-shots/system/7.70-normal-light-en.png | MISSING | MISSING | MISSING | 0 |
-| 7.71 | Notification View Interface | docs/05-doc-sources/ui-shots/system/7.71-normal-light-en.png | MISSING | MISSING | MISSING | 0 |
-| 7.72 | Item Unit Conversion Interface | docs/05-doc-sources/ui-shots/system/7.72-normal-light-en.png | MISSING | MISSING | MISSING | 0 |
-| 7.73 | Storage Location Interface | docs/05-doc-sources/ui-shots/system/7.73-normal-light-en.png | MISSING | MISSING | MISSING | 0 |
-| 7.74 | Currency View Interface | docs/05-doc-sources/ui-shots/system/7.74-normal-light-en.png | MISSING | tests/qa/MD/screenshots/7.74-normal-light-en.png | MISSING | 0 |
-| 7.75 | Currency Create Interface | docs/05-doc-sources/ui-shots/system/7.75-normal-light-en.png | MISSING | MISSING | MISSING | 0 |
-| 7.76 | Currency Edit Interface | docs/05-doc-sources/ui-shots/system/7.76-normal-light-en.png | MISSING | MISSING | MISSING | 0 |
-| 7.77 | Exchange Rate Interface | docs/05-doc-sources/ui-shots/system/7.77-normal-light-en.png | MISSING | MISSING | MISSING | 0 |
-| 7.78 | Tax Code View Interface | docs/05-doc-sources/ui-shots/system/7.78-normal-light-en.png | MISSING | tests/qa/MD/screenshots/7.78-normal-light-en.png | MISSING | 0 |
-| 7.79 | Tax Code Edit Interface | docs/05-doc-sources/ui-shots/system/7.79-normal-light-en.png | MISSING | MISSING | MISSING | 0 |
-| 7.80 | Tax Rate Interface | docs/05-doc-sources/ui-shots/system/7.80-normal-light-en.png | MISSING | MISSING | MISSING | 0 |
-| 7.81 | Tax Calculation Interface | docs/05-doc-sources/ui-shots/system/7.81-normal-light-en.png | MISSING | MISSING | MISSING | 0 |
-| 7.82 | Account View Interface | docs/05-doc-sources/ui-shots/system/7.82-normal-light-en.png | MISSING | tests/qa/MD/screenshots/7.82-normal-light-en.png | MISSING | 0 |
-| 7.83 | Account Edit Interface | docs/05-doc-sources/ui-shots/system/7.83-normal-light-en.png | MISSING | MISSING | MISSING | 0 |
-| 7.84 | Payment Term View Interface | docs/05-doc-sources/ui-shots/system/7.84-normal-light-en.png | MISSING | tests/qa/MD/screenshots/7.84-normal-light-en.png | MISSING | 0 |
-| 7.85 | Payment Term Create Interface | docs/05-doc-sources/ui-shots/system/7.85-normal-light-en.png | MISSING | MISSING | MISSING | 0 |
-| 7.86 | Payment Term Edit Interface | docs/05-doc-sources/ui-shots/system/7.86-normal-light-en.png | MISSING | MISSING | MISSING | 0 |
+| 7.86 | Standard Document Page Template | MISSING | MISSING | MISSING | MISSING | 0 |
+| 7.69 | IP Whitelist Interface | docs/05-doc-sources/ui-shots/system/7.69-normal-light-en.png | MISSING | MISSING | MISSING | 0 |
+| 7.70 | Notification View Interface | docs/05-doc-sources/ui-shots/system/7.70-normal-light-en.png | MISSING | MISSING | MISSING | 0 |
+| 7.71 | Item Unit Conversion Interface | docs/05-doc-sources/ui-shots/system/7.71-normal-light-en.png | MISSING | MISSING | MISSING | 0 |
+| 7.72 | Storage Location Interface | docs/05-doc-sources/ui-shots/system/7.72-normal-light-en.png | MISSING | MISSING | MISSING | 0 |
+| 7.73 | Currency View Interface | docs/05-doc-sources/ui-shots/system/7.73-normal-light-en.png | MISSING | tests/qa/MD/screenshots/7.73-normal-light-en.png | MISSING | 0 |
+| 7.74 | Currency Create Interface | docs/05-doc-sources/ui-shots/system/7.74-normal-light-en.png | MISSING | MISSING | MISSING | 0 |
+| 7.75 | Currency Edit Interface | docs/05-doc-sources/ui-shots/system/7.75-normal-light-en.png | MISSING | MISSING | MISSING | 0 |
+| 7.76 | Exchange Rate Interface | docs/05-doc-sources/ui-shots/system/7.76-normal-light-en.png | MISSING | MISSING | MISSING | 0 |
+| 7.77 | Tax Code View Interface | docs/05-doc-sources/ui-shots/system/7.77-normal-light-en.png | MISSING | tests/qa/MD/screenshots/7.77-normal-light-en.png | MISSING | 0 |
+| 7.78 | Tax Code Edit Interface | docs/05-doc-sources/ui-shots/system/7.78-normal-light-en.png | MISSING | MISSING | MISSING | 0 |
+| 7.79 | Tax Rate Interface | docs/05-doc-sources/ui-shots/system/7.79-normal-light-en.png | MISSING | MISSING | MISSING | 0 |
+| 7.80 | Tax Calculation Interface | docs/05-doc-sources/ui-shots/system/7.80-normal-light-en.png | MISSING | MISSING | MISSING | 0 |
+| 7.81 | Account View Interface | docs/05-doc-sources/ui-shots/system/7.81-normal-light-en.png | MISSING | tests/qa/MD/screenshots/7.81-normal-light-en.png | MISSING | 0 |
+| 7.82 | Account Edit Interface | docs/05-doc-sources/ui-shots/system/7.82-normal-light-en.png | MISSING | MISSING | MISSING | 0 |
+| 7.83 | Payment Term View Interface | docs/05-doc-sources/ui-shots/system/7.83-normal-light-en.png | MISSING | tests/qa/MD/screenshots/7.83-normal-light-en.png | MISSING | 0 |
+| 7.84 | Payment Term Create Interface | docs/05-doc-sources/ui-shots/system/7.84-normal-light-en.png | MISSING | MISSING | MISSING | 0 |
+| 7.85 | Payment Term Edit Interface | docs/05-doc-sources/ui-shots/system/7.85-normal-light-en.png | MISSING | MISSING | MISSING | 0 |
 
 Inventory: 200 interfaces; 199 seeded real light and 76 seeded real dark images; 79 exact normal English light QA candidates; 40 exact normal English dark QA candidates. QA candidates still need provenance and content review before use in SRS 4.5 or SDS 4.2.

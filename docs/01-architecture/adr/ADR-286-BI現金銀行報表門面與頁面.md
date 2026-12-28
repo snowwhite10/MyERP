@@ -6,7 +6,7 @@
 
 ## 背景
 
-WU-FI-010b（BI 現金銀行報表，REQ_F4116.5.1、介面 4.4.1.6.12）預估超過一輪，依 MASTER_PROMPT 第 1 節先在 backlog 拆為 010b1（BI HTTP＋三語亮暗頁面）與 010b2（匯出＋Playwright QA）。FI 已在 ADR-285 交付 `IFinanceCashBookSource.ReadPageAsync`：第一頁凍結一個 SQL Snapshot 截點 10 分鐘，續頁只能用順向 `nextToken`，每頁重查 `CM.CASH_BOOK.VIEW`、MD 帳戶可見性與本位幣。
+WU-FI-010b（BI 現金銀行報表，REQ_F4116.4.1、介面 4.4.1.6.12）預估超過一輪，依 MASTER_PROMPT 第 1 節先在 backlog 拆為 010b1（BI HTTP＋三語亮暗頁面）與 010b2（匯出＋Playwright QA）。FI 已在 ADR-285 交付 `IFinanceCashBookSource.ReadPageAsync`：第一頁凍結一個 SQL Snapshot 截點 10 分鐘，續頁只能用順向 `nextToken`，每頁重查 `CM.CASH_BOOK.VIEW`、MD 帳戶可見性與本位幣。
 
 ## 決定
 
@@ -14,7 +14,7 @@ WU-FI-010b（BI 現金銀行報表，REQ_F4116.5.1、介面 4.4.1.6.12）預估�
 2. **角色**：`BI.CASH_BOOK.VIEW` 屬 BI 模組 VIEW，種子角色規則自動授予 MANAGER（BI 全部）、FINANCE／VIEWER（全部 VIEW）；不改種子代碼。
 3. **頁面** `/bi/cash-book`（選單「現金銀行報表」，雙權限守衛）：
    - 資金帳戶用共用選擇視窗（MD `/api/v1/md/fund-accounts`，顯示代碼、名稱、類型、狀態；停用帳戶仍可查歷史）；日期 1–366 天，前端先驗，不發請求。
-   - 摘要：帳戶（停用加註）、期間、本位幣、期初生效日、凍結至（`expiresAt`，伺服器時區原樣）、期初、收入（借方）、支出（貸方）、期末、行數；另以文字說明「財務帳面結餘，不是銀行對帳單結餘」（REQ_F4116.5.1 驗收）。
+   - 摘要：帳戶（停用加註）、期間、本位幣、期初生效日、凍結至（`expiresAt`，伺服器時區原樣）、期初、收入（借方）、支出（貸方）、期末、行數；另以文字說明「財務帳面結餘，不是銀行對帳單結餘」（REQ_F4116.4.1 驗收）。
    - 分頁：FI token 只向前，因此頁面在記憶體保存已讀頁；「下一頁」先用快取、否則送 `nextToken`；「上一頁」只顯示同一截點已讀頁，不重新凍結。頁數 = ceil(totalRows / pageSize)。
    - 409：清除所有已讀頁並顯示「重新查詢」按鈕，按下才以同條件重新凍結（新截點），不靜默換截點。
    - 422 依 FI 具名代碼各有訊息（`OPENING_MISSING`、`BEFORE_OPENING`、`UNSUPPORTED_CURRENCY`、`BASE_CURRENCY_MISSING`、`TOO_MANY_ROWS`、`OVERFLOW`、`SOURCE_INCOMPLETE`，未知代碼歸 incomplete）；失敗時不顯示任何金額，絕不以零代替未知期初。

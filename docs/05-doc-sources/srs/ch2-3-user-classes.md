@@ -6,7 +6,7 @@ The following classes describe intended access. A person may hold more than one 
 | Master data steward | Creates and maintains partners, products, units, warehouses, tax codes and other reference records; reviews validation and approval results. |
 | Operational user | Enters and views purchasing, sales, inventory and other business documents within the assigned company and data scope. |
 | Approver | Reviews submitted documents, approves or rejects within configured authority and sees the decision history. |
-| Finance user | Reviews accounting sources and performs authorized posting, reconciliation and financial reporting tasks. |
+| Finance user | Reviews accounting sources and performs authorized posting, statement and financial reporting tasks. |
 | Manager or analyst | Reads authorized dashboards and reports and examines supporting business records within the assigned data scope. |
 | Read-only user | Searches and views permitted records without create, edit, approval or posting rights. |
 

@@ -10,7 +10,7 @@ using MyERP.Shared.Infrastructure.Web;
 
 namespace MyERP.Modules.Reporting.Api;
 
-/// <summary>BI client and supplier statements (REQ_F4116.5.4–5, ADR-261). BI only calls FI's statement contracts.</summary>
+/// <summary>BI client and supplier statements (REQ_F4116.4.4–5, ADR-261). BI only calls FI's statement contracts.</summary>
 [ApiController]
 [Route("api/v1/bi/reports")]
 public sealed class ReportingStatementsController(IFinanceCustomerStatementSource customers,

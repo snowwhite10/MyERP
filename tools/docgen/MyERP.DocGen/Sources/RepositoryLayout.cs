@@ -76,6 +76,29 @@ public sealed partial class RepositoryLayout
         return keys;
     }
 
+    /// <summary>Sub-functions and requirements of developed modules that are not developed yet (ADR-299).</summary>
+    public string UndevelopedFunctionsFile => Combine("docs/05-doc-sources/undeveloped-functions.md");
+
+    /// <summary>
+    /// REQ_F IDs in the first column of the undeveloped-function table: a whole sub-function (<c>REQ_F4115.14</c>)
+    /// or one requirement (<c>REQ_F4117.3.8</c>).
+    /// </summary>
+    public IReadOnlySet<string> UndevelopedFunctions()
+    {
+        var ids = new HashSet<string>(StringComparer.Ordinal);
+        if (!File.Exists(UndevelopedFunctionsFile)) return ids;
+        foreach (var line in File.ReadLines(UndevelopedFunctionsFile))
+        {
+            var match = UndevelopedRow().Match(line);
+            if (match.Success) ids.Add(match.Groups[1].Value);
+        }
+
+        return ids;
+    }
+
+    [System.Text.RegularExpressions.GeneratedRegex(@"^\|\s*(REQ_F411\d+\.\d+(?:\.\d+)?)\s*\|", System.Text.RegularExpressions.RegexOptions.CultureInvariant)]
+    private static partial System.Text.RegularExpressions.Regex UndevelopedRow();
+
     [System.Text.RegularExpressions.GeneratedRegex(@"^\|\s*(\d+\.\d+)\s*\|", System.Text.RegularExpressions.RegexOptions.CultureInvariant)]
     private static partial System.Text.RegularExpressions.Regex PlannedRow();
 

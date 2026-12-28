@@ -215,10 +215,10 @@ try {
       ['7.38', '/md/income-expense-categories', dataRow, ['light']],
       ['7.41', '/md/uoms', dataRow, ['light']],
       ['7.44', '/md/settlement-methods', dataRow, ['light']],
-      ['7.74', '/md/currencies', dataRow, ['light']],
-      ['7.78', '/md/tax-codes', dataRow, ['light']],
-      ['7.82', '/md/accounts', dataRow, ['light']],
-      ['7.84', '/md/payment-terms', dataRow, ['light']],
+      ['7.73', '/md/currencies', dataRow, ['light']],
+      ['7.77', '/md/tax-codes', dataRow, ['light']],
+      ['7.81', '/md/accounts', dataRow, ['light']],
+      ['7.83', '/md/payment-terms', dataRow, ['light']],
       ['3.1', '/pur/purchase-orders', dataRow, both],
       ['3.4', '/pur/purchase-receipts', dataRow, both],
       ['3.16', '/pur/purchase-returns', dataRow, both],
@@ -248,7 +248,7 @@ try {
       ['7.35', '/md/item-brands', dataRow, ['light']],
       ['7.47', '/md/process-categories', dataRow, ['light']],
       ['7.61', '/sys/audit-logs', dataRow, ['light']],
-      ['7.71', '/sys/notifications', dataRow, ['light']],
+      ['7.70', '/sys/notifications', dataRow, ['light']],
     ],
     // BI 7.x reports after Load with the demo date range; extra views of one report are light only.
     bi: [
@@ -350,7 +350,7 @@ try {
   }
 
   // WU-DOC-P1-SDS-ALL-SHOTS: create／edit forms, dialogs and secondary pages that open from a list page. Each step
-  // clicks an opener; nothing is saved or confirmed (the confirmation box of 7.71 is captured, then the page is left).
+  // clicks an opener; nothing is saved or confirmed (the confirmation box of 7.66 is captured, then the page is left).
   const click = selector => async () => {
     const target = locate(selector);
     await target.waitFor({ state: 'visible', timeout: 15000 });
@@ -436,10 +436,10 @@ try {
     ['7.14', '/md/items', modal, ['light'], steps(dataRow, click('md-item-import-open'))],
     ['7.15', '/md/items', 'md-item-image-dialog', ['light'], steps(dataRow, click('css:[data-testid^="md-item-images-"]'))],
     ['7.16', '/md/items', 'md-item-attribute-dialog', ['light'], steps(dataRow, click('css:[data-testid^="md-item-attributes-"]'))],
-    ['7.72', '/md/items', 'md-item-conversion-dialog', ['light'], steps(dataRow, click('css:[data-testid^="md-item-conversions-"]'))],
+    ['7.71', '/md/items', 'md-item-conversion-dialog', ['light'], steps(dataRow, click('css:[data-testid^="md-item-conversions-"]'))],
     ['7.18', '/md/warehouses', 'md-warehouse-form', ['light'], steps(dataRow, click('md-warehouse-create'))],
     ['7.19', '/md/warehouses', 'md-warehouse-form', ['light'], steps(dataRow, click('css:[data-testid^="md-warehouse-edit-"]'))],
-    ['7.73', '/md/warehouses', 'md-location-dialog', ['light'], steps(dataRow, click('css:[data-testid^="md-warehouse-locations-"]'))],
+    ['7.72', '/md/warehouses', 'md-location-dialog', ['light'], steps(dataRow, click('css:[data-testid^="md-warehouse-locations-"]'))],
     ['7.21', '/md/fund-accounts', 'md-fund-form', ['light'], steps(dataRow, click('md-fund-create'))],
     ['7.22', '/md/fund-accounts', 'md-fund-form', ['light'], steps(dataRow, click(rowEdit('md-fund-row-')))],
     ['7.24', '/md/processes', 'md-process-form', ['light'], steps(dataRow, click('md-process-create'))],
@@ -460,15 +460,15 @@ try {
     ['7.46', '/md/settlement-methods', 'md-category-form', ['light'], steps(dataRow, click('css:[data-testid^="md-category-edit-"]'))],
     ['7.48', '/md/process-categories', 'md-process-form', ['light'], steps(dataRow, click('md-process-create'))],
     ['7.49', '/md/process-categories', 'md-process-form', ['light'], steps(dataRow, click(rowEdit('md-process-row-')))],
-    ['7.75', '/md/currencies', 'md-currency-form', ['light'], steps(dataRow, click('md-currency-create'))],
-    ['7.76', '/md/currencies', 'md-currency-form', ['light'], steps(dataRow, click('css:[data-testid^="md-currency-edit-"]'))],
-    ['7.77', '/md/currencies', 'md-rate-dialog', ['light'], steps(dataRow, click('css:[data-testid^="md-currency-rates-"]'))],
-    ['7.79', '/md/tax-codes', 'md-tax-code-form', ['light'], steps(dataRow, click('css:[data-testid^="md-tax-code-edit-"]'))],
-    ['7.80', '/md/tax-codes', 'md-tax-rate-dialog', ['light'], steps(dataRow, click('css:[data-testid^="md-tax-code-rates-"]'))],
-    ['7.81', '/md/tax-codes', 'md-tax-calc-form', ['light'], steps(dataRow, click('css:[data-testid^="md-tax-code-calc-"]'))],
-    ['7.83', '/md/accounts', 'md-account-form', ['light'], steps(dataRow, click('css:[data-testid^="md-account-edit-"]'))],
-    ['7.85', '/md/payment-terms', 'md-payment-term-form', ['light'], steps(dataRow, click('md-payment-term-create'))],
-    ['7.86', '/md/payment-terms', 'md-payment-term-form', ['light'], steps(dataRow, click(rowEdit('md-payment-term-row-')))],
+    ['7.74', '/md/currencies', 'md-currency-form', ['light'], steps(dataRow, click('md-currency-create'))],
+    ['7.75', '/md/currencies', 'md-currency-form', ['light'], steps(dataRow, click('css:[data-testid^="md-currency-edit-"]'))],
+    ['7.76', '/md/currencies', 'md-rate-dialog', ['light'], steps(dataRow, click('css:[data-testid^="md-currency-rates-"]'))],
+    ['7.78', '/md/tax-codes', 'md-tax-code-form', ['light'], steps(dataRow, click('css:[data-testid^="md-tax-code-edit-"]'))],
+    ['7.79', '/md/tax-codes', 'md-tax-rate-dialog', ['light'], steps(dataRow, click('css:[data-testid^="md-tax-code-rates-"]'))],
+    ['7.80', '/md/tax-codes', 'md-tax-calc-form', ['light'], steps(dataRow, click('css:[data-testid^="md-tax-code-calc-"]'))],
+    ['7.82', '/md/accounts', 'md-account-form', ['light'], steps(dataRow, click('css:[data-testid^="md-account-edit-"]'))],
+    ['7.84', '/md/payment-terms', 'md-payment-term-form', ['light'], steps(dataRow, click('md-payment-term-create'))],
+    ['7.85', '/md/payment-terms', 'md-payment-term-form', ['light'], steps(dataRow, click(rowEdit('md-payment-term-row-')))],
     ['7.50', '/sys/parameters', 'sys-parameters', ['light']],
     ['7.51', '/sys/print-settings', 'print-preview', ['light']],
     ['7.52', '/sys/logo-stamp', 'sys-company-images', ['light']],
@@ -482,8 +482,8 @@ try {
     ['7.66', '/md/customer-categories', 'erp-message-dialog', ['light'], steps(dataRow, click('css:[data-testid^="md-category-delete-"]'))],
     ['7.67', '/inv/safety-stock', selectRows, ['light'], steps('inv-safety-page', click('inv-safety-new'), click('inv-safety-pick-warehouse'))],
     ['7.68', '/md/customers', dataRow, ['light']],
-    ['7.70', '/sys/ip-whitelist', 'ip-form', ['light'], steps('ip-table', click('ip-create'))],
-    ['7.71', '/sys/notifications', 'sys-notifications-table', ['light']],
+    ['7.69', '/sys/ip-whitelist', 'ip-form', ['light'], steps('ip-table', click('ip-create'))],
+    ['7.70', '/sys/notifications', 'sys-notifications-table', ['light']],
   ];
   // Open a sent request for quotation (one with supplier quotations) and return the route behind its `opener` link.
   async function findRfqPath(opener, tries = 10) {

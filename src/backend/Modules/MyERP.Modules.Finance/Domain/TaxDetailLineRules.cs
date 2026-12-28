@@ -23,7 +23,7 @@ public sealed record TaxCreditRemaining(decimal Net, decimal Tax, decimal BaseNe
 
 /// <summary>
 /// One saved SD/PUR source line's tax components as exposed by the source module's public contract, plus the caller's
-/// FI mapping snapshot (REQ_F4115.17.1–2). Amounts are non-negative magnitudes; the role decides the sign. This rule
+/// FI mapping snapshot (REQ_F4115.18.1–2). Amounts are non-negative magnitudes; the role decides the sign. This rule
 /// queries nothing: MD tax-code eligibility, account postability, permanent identity and fingerprints stay with 013a.
 /// </summary>
 public sealed record TaxDetailLineInput(

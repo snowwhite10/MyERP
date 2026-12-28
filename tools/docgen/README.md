@@ -183,11 +183,13 @@ SRS 4.5 是需求階段的原型，SDS 4.2 是實際系統畫面，兩者不得�
 
 ## SDS 4.2 每個介面都有圖（WU-DOC-P1-SDS-ALL-SHOTS）
 
-`-Batch dialogs` 擷取從列表頁開啟的建立／編輯表單、對話框（選擇、聯絡人、匯入、匯率、稅率、權限等）與次要頁面：開啟頁面後依序點擊開啟按鈕，等表單或對話框出現、載入圖示消失後截圖，不保存、不確認（8.71 確認框拍完即離開）。對話框只截可視範圍（遮罩只蓋可視範圍，整頁截圖下方會露出未變暗的頁面）。
+`-Batch dialogs` 擷取從列表頁開啟的建立／編輯表單、對話框（選擇、聯絡人、匯入、匯率、稅率、權限等）與次要頁面：開啟頁面後依序點擊開啟按鈕，等表單或對話框出現、載入圖示消失後截圖，不保存、不確認（7.66 確認框拍完即離開）。對話框只截可視範圍（遮罩只蓋可視範圍，整頁截圖下方會露出未變暗的頁面）。
 
 SDS 4.2 每個介面都內嵌圖片：有實際亮色截圖就用；`docs/05-doc-sources/ui-shots/planned-interfaces.md` 表中列出的未實作介面嵌入另行渲染、頂部有「Planned interface」橫幅的線框圖（`prototypes/4.2.1.<模組>.<介面>.png`），圖說為「Figure 4.2.1.x.y 名稱 (Wireframe – planned interface)」；其他沒有截圖的介面只寫 Missing 說明，`OutputTextChecker` 報 `OUTPUT_UI_IMAGE_MISSING`（Error，SRS 4.5／SDS 4.2 第 5 級介面標題之後到下一標題之前沒有圖片）。介面實作並擷取後，從 planned 表刪除該列。
 
 ADR-298（MASTER_PROMPT 15.1 v1.17）起：全部介面都在 planned 表的模組（第二期未開發）由 `DocumentScope.Documented` 在載入後整個去掉，不輸出 SRS 2.2／4.1.1／4.4／4.5、SDS 4.1 ER 圖／4.2、需求總表與原型；需求保留在 `docs/02-modules/` 作草稿，模組第一個介面移出 planned 表後自動輸出。
+
+ADR-299 起：已開發模組內的規劃中介面（planned 表）及其 REQ_IO 項目也不輸出，SDS 4.2 的 planned 線框因此不再出現；`docs/05-doc-sources/undeveloped-functions.md` 第一欄列出的子功能（`REQ_F411M.S`）或需求（`REQ_F411M.S.Q`）同樣去掉，子功能的需求全去掉時子功能也去掉。資料表照實際資料庫輸出，只移除指向這些需求的追溯；只驗證這些需求的測試案例不列入追溯。未開發的子功能與介面必須排在所屬模組最後（`renumber-requirements.mjs --sub-last 5.13,6.3 --iface-last 7.69` 以目前編號指定），否則 `NUMBERING_GAP` 報 Error。
 
 ## 第三方文件審查檢查（ADR-297）
 

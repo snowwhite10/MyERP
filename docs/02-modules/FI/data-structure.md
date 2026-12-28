@@ -4,11 +4,11 @@ WU-FI-003c2 adds no table or migration. Interface 5.28 reads existing `ap_purcha
 
 | Requirement ID | Version | Table Name | Description | Author | Related REQ_F |
 |---|---|---|---|---|---|
-| REQ_DS43.144 | 1.0 | ar_revenue_manifest | This table stores an immutable, actor-bound, company-bound and interval-bound committed revenue source capture with its integrity digest and expiry. | Developer | REQ_F4116.6.1 |
-| REQ_DS43.145 | 1.0 | ar_open_manifest | This table stores an immutable, actor-bound, company-bound and as-of-date-bound FI open receivables source capture, including exact source JSON, SHA-256, source counts and expiry. | Developer | REQ_F4116.6.3, REQ_F4115.19.1 |
-| REQ_DS43.148 | 1.1 | ar_statement_manifest | This table stores one immutable, actor-bound, company-bound and customer- or supplier-bound (`partner_kind` Customer/Supplier) statement source capture with an inclusive date range, base currency, exact FI movement JSON, SHA-256, line count and expiry. | Developer | REQ_F4115.11.1, REQ_F4115.11.2, REQ_F4115.11.3, REQ_F4116.5.4, REQ_F4116.5.5 |
+| REQ_DS43.144 | 1.0 | ar_revenue_manifest | This table stores an immutable, actor-bound, company-bound and interval-bound committed revenue source capture with its integrity digest and expiry. | Developer | REQ_F4116.5.1 |
+| REQ_DS43.145 | 1.0 | ar_open_manifest | This table stores an immutable, actor-bound, company-bound and as-of-date-bound FI open receivables source capture, including exact source JSON, SHA-256, source counts and expiry. | Developer | REQ_F4116.5.3, REQ_F4115.13.1 |
+| REQ_DS43.148 | 1.1 | ar_statement_manifest | This table stores one immutable, actor-bound, company-bound and customer- or supplier-bound (`partner_kind` Customer/Supplier) statement source capture with an inclusive date range, base currency, exact FI movement JSON, SHA-256, line count and expiry. | Developer | REQ_F4115.11.1, REQ_F4115.11.2, REQ_F4115.11.3, REQ_F4116.4.4, REQ_F4116.4.5 |
 | REQ_DS43.149 | 1.0 | fi_cash_book_line | This table stores the original fund identity and same-posting GL source, journal and cash-side line of a future cash or bank book movement. | Developer | REQ_F4115.12.1, REQ_F4115.12.2 |
-| REQ_DS43.159 | 1.1 | ar_report_manifest | This table stores one immutable, actor-scope-bound and company-bound FI detail report manifest: report kind (ArDetail/ApDetail/OtherIncomeExpense/CashBook), the repeated binding (partner or fund account, as-of or from/through, kind filter, base currency, page size), cutoff sequence, content digest, ordered member IDs and full-set totals (manifest JSON), the complete report rows (report JSON), payload SHA-256, member count (0–10,000) and expiry. | Developer | REQ_F4115.19.1, REQ_F4115.19.2, REQ_F4115.19.3, REQ_F4116.5.2, REQ_F4116.5.3, REQ_F4116.5.6, REQ_F4116.5.7, REQ_F4115.12.2 |
+| REQ_DS43.159 | 1.1 | ar_report_manifest | This table stores one immutable, actor-scope-bound and company-bound FI detail report manifest: report kind (ArDetail/ApDetail/OtherIncomeExpense/CashBook), the repeated binding (partner or fund account, as-of or from/through, kind filter, base currency, page size), cutoff sequence, content digest, ordered member IDs and full-set totals (manifest JSON), the complete report rows (report JSON), payload SHA-256, member count (0–10,000) and expiry. | Developer | REQ_F4115.13.1, REQ_F4115.13.2, REQ_F4115.13.3, REQ_F4116.4.2, REQ_F4116.4.3, REQ_F4116.4.6, REQ_F4116.4.7, REQ_F4115.12.2 |
 | REQ_DS43.160 | 1.0 | ap_purchase_credit_doc | This table stores a company-scoped FI purchase credit Draft header, permanent document number, supplier, date, base currency, total, status, version, remark and soft-delete audit. | Developer | REQ_F4115.9.7 |
 | REQ_DS43.161 | 1.0 | ap_purchase_credit_doc_line | This table stores ordered FI purchase credit Draft allocations, with company-scoped foreign keys to the credit header and FI Posted payable. | Developer | REQ_F4115.9.7 |
 | REQ_DS43.162 | 1.0 | ap_purchase_credit_source | This table stores one immutable FI Posted purchase credit source per saved document, with its company, document version, supplier, business date, base currency, gross reduction, fingerprint and balanced GL journal link. | Developer | REQ_F4115.9.7 |
@@ -716,7 +716,7 @@ erDiagram
 
 | Requirement ID | Version | Table Name | Description | Author | Related REQ_F |
 |---|---|---|---|---|---|
-| REQ_DS43.157 | 1.1 | ar_other_collection_source | This table stores the permanent Posted source of an other collection: source key, version and fingerprint, GL journal, business date, income category ID and saved label, mapped income account and mapping version snapshot, bank/deposit reference, base currency and amount. Earlier rows without a saved label remain nullable and fail a complete detail report read. | Developer | REQ_F4115.2.1, REQ_F4115.2.4, REQ_F4115.2.6, REQ_F4115.19.3 |
+| REQ_DS43.157 | 1.1 | ar_other_collection_source | This table stores the permanent Posted source of an other collection: source key, version and fingerprint, GL journal, business date, income category ID and saved label, mapped income account and mapping version snapshot, bank/deposit reference, base currency and amount. Earlier rows without a saved label remain nullable and fail a complete detail report read. | Developer | REQ_F4115.2.1, REQ_F4115.2.4, REQ_F4115.2.6, REQ_F4115.13.3 |
 | REQ_DS43.158 | 1.0 | gl_other_collection_account_map | This table stores each company's FI mapping from an MD income category to the MD income account credited by other collections; the row version is the mapping version. | Developer | REQ_F4115.2.4, REQ_F4115.2.7 |
 
 ```mermaid
@@ -767,7 +767,7 @@ erDiagram
 
 | Requirement ID | Version | Table Name | Description | Author | Related REQ_F |
 |---|---|---|---|---|---|
-| REQ_DS43.135 | 1.1 | ap_other_payment_source | This table stores the permanent Posted source of an other payment: source key, version and fingerprint, GL journal, business date, expense category ID and saved label, mapped expense account and mapping version snapshot, bank/withdrawal reference, base currency and amount. Earlier rows without a saved label remain nullable and fail a complete detail report read. | Developer | REQ_F4115.4.1, REQ_F4115.4.4, REQ_F4115.4.6, REQ_F4115.19.3 |
+| REQ_DS43.135 | 1.1 | ap_other_payment_source | This table stores the permanent Posted source of an other payment: source key, version and fingerprint, GL journal, business date, expense category ID and saved label, mapped expense account and mapping version snapshot, bank/withdrawal reference, base currency and amount. Earlier rows without a saved label remain nullable and fail a complete detail report read. | Developer | REQ_F4115.4.1, REQ_F4115.4.4, REQ_F4115.4.6, REQ_F4115.13.3 |
 | REQ_DS43.136 | 1.0 | gl_other_payment_account_map | This table stores each company's FI mapping from an MD expense category to the MD expense account debited by other payments; the row version is the mapping version. | Developer | REQ_F4115.4.4, REQ_F4115.4.7 |
 
 ```mermaid
@@ -842,7 +842,7 @@ All proposed tables are FI-owned. `FI_BANK_STATEMENT` keeps company, scalar MD f
 
 | Requirement ID | Version | Table Name | Description | Author | Related REQ_F |
 |---|---|---|---|---|---|
-| REQ_DS43.150 | 1.1 | fa_asset | This table stores a company-scoped fixed asset acquisition card, its current SYS approval instance and permanently reserved asset code, including soft-deleted Draft history. It does not store a mutable book value. | Developer | REQ_F4115.14.1, REQ_F4115.14.2, REQ_F4115.14.3 |
+| REQ_DS43.150 | 1.1 | fa_asset | This table stores a company-scoped fixed asset acquisition card, its current SYS approval instance and permanently reserved asset code, including soft-deleted Draft history. It does not store a mutable book value. | Developer | REQ_F4115.15.1, REQ_F4115.15.2, REQ_F4115.15.3 |
 
 `Finance_FixedAssetDraftFoundation` creates `fa_asset` with `bigint` identity, company and audit/version columns, acquisition and in-service dates, MD class scalar ID, cost/residual `decimal(19,4)`, life 1–600, base currency and decimals, source reference and Draft/workflow status. `ux_fa_asset_company_id_asset_code` is unfiltered so soft deletion does not free the code; company/status/date and company/class indexes support later scoped reads. SQL checks reject invalid code, blank description, class, date order, amount/currency scale, life, status and deletion state. `deleted_at` is required only for deleted Draft/Rejected cards. No FK or navigation points to MD. The acquisition source table is introduced below; depreciation/disposal tables remain 012b/c.
 
@@ -852,13 +852,13 @@ All proposed tables are FI-owned. `FI_BANK_STATEMENT` keeps company, scalar MD f
 
 | Requirement ID | Version | Table Name | Description | Author | Related REQ_F |
 |---|---|---|---|---|---|
-| REQ_DS43.151 | 1.0 | fa_acquisition_source | This table stores immutable, company-scoped evidence linking one capitalized asset and its permanent acquisition identity to one posted GL journal. | Developer | REQ_F4115.14.2 |
+| REQ_DS43.151 | 1.0 | fa_acquisition_source | This table stores immutable, company-scoped evidence linking one capitalized asset and its permanent acquisition identity to one posted GL journal. | Developer | REQ_F4115.15.2 |
 
 `Finance_FixedAssetAcquisitionSource` creates `fa_acquisition_source` with company/asset and company/journal composite FKs, unfiltered unique asset, typed source and journal keys, a 64-character uppercase hexadecimal fingerprint, source version and audit columns. UPDATE and DELETE are rejected by trigger. The source ID equals the saved asset ID; no new payable is created by this table. SQL schema and immutable-row tests pass, while final approval, MD account/class checks, actual GL capitalization and unknown-timeout replay remain in WU-FI-012a2.
 
 | Requirement ID | Version | Table Name | Description | Author | Related REQ_F |
 |---|---|---|---|---|---|
-| REQ_DS43.153 | 1.0 | fa_asset_account_map | This table stores one permanent, versioned FI acquisition debit and clearing credit account mapping for each company and MD asset class. | Developer | REQ_F4115.14.2 |
+| REQ_DS43.153 | 1.0 | fa_asset_account_map | This table stores one permanent, versioned FI acquisition debit and clearing credit account mapping for each company and MD asset class. | Developer | REQ_F4115.15.2 |
 
 `Finance_FixedAssetAccountMap` stores positive scalar IDs for the MD class and two distinct MD accounts. It does not create cross-module foreign keys. An unfiltered company/class unique index reserves the mapping identity; a trigger prevents deletion, company/class reassignment and version rollback. FI must recheck the MD class and account snapshots before posting. This checkpoint adds storage only; no approval path reads this mapping yet.
 

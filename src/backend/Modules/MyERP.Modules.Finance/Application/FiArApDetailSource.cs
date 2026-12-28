@@ -12,7 +12,7 @@ using MyERP.Shared.Time;
 namespace MyERP.Modules.Finance.Application;
 
 /// <summary>
-/// FI owner reads of AR and AP detail as-of reports (REQ_F4115.19.1–2, BR-FI-124～128). Each read uses a SQL
+/// FI owner reads of AR and AP detail as-of reports (REQ_F4115.13.1–2, BR-FI-124～128). Each read uses a SQL
 /// Snapshot transaction to verify committed GL and FI facts; <see cref="ArApDetailAsOfRules"/> computes rows and
 /// full-set totals. Any evidence gap fails the entire read with a named 422. Reads change nothing.
 /// </summary>

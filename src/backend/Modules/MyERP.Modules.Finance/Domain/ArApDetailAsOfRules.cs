@@ -194,7 +194,7 @@ public sealed record ArApDetailPageResult(ArApDetailPage? Page, IReadOnlyList<Ar
 }
 
 /// <summary>
-/// Pure FI AR／AP detail as-of read (REQ_F4115.19.1～2, BR-FI-125～128, ADR-091, WU-BI-001a0). From one frozen
+/// Pure FI AR／AP detail as-of read (REQ_F4115.13.1～2, BR-FI-125～128, ADR-091, WU-BI-001a0). From one frozen
 /// committed set it keeps Posted principals dated on or before <c>asOf</c>, subtracts Posted credit／settlement
 /// allocations dated on or before <c>asOf</c>, and computes open base with checked decimals. Negative open, missing
 /// principal or journal linkage, allocations on non-Posted or later principals, base currency mismatch and overflow

@@ -4,7 +4,7 @@ Date: 2026-11-05. Status: Accepted (WU-FI-012i).
 
 ## Context
 
-REQ_F4115.14.1 and BR-FI-095 fix cost, residual, life and the in-service date rule. They do not fix the asset code format, text lengths, source reference, or how errors are reported when several fields are wrong. WU-FI-012a needs these limits before it can create a table and an API.
+REQ_F4115.15.1 and BR-FI-095 fix cost, residual, life and the in-service date rule. They do not fix the asset code format, text lengths, source reference, or how errors are reported when several fields are wrong. WU-FI-012a needs these limits before it can create a table and an API.
 
 ## Decision
 

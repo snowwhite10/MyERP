@@ -155,28 +155,28 @@ The `myerp-test-scenarios` categories are covered below. U=unit, I=real SQL and 
 
 | ID | Class | Scenario and assertion | Level | Requirement | Status |
 |---|---|---|---|---|---|
-| BI-FIN-001 | Normal | Cash book opening, Posted debits/credits and closing equal FI source at one cutoff. | I,E | REQ_F4116.5.1 | TODO |
-| BI-FIN-002 | Normal | AP and AR details show Posted principal, committed allocations and exact open amount. | I,E | REQ_F4116.5.2–3 | TODO |
-| BI-FIN-003 | Normal | Client and supplier statement pages preserve opening, ordered signed lines and closing. | I,E | REQ_F4116.5.4–5 | TODO |
-| BI-FIN-004 | Normal | Other income/expense report distinguishes Posted receipt/payment and excludes AR/AP settlement. | I,E | REQ_F4116.5.6 | TODO |
-| BI-FIN-005 | Normal | Frozen Excel export rows, totals, order, cutoff and filters equal the view; no mutation. | I,E | REQ_F4116.5.7 | TODO |
-| BI-FIN-006 | Boundary | Empty period retains opening = closing; empty account has zero rows and clear empty state. | U,I,E | REQ_F4116.5.1–5 | TODO |
-| BI-FIN-007 | Boundary | Invalid/empty account, partner or dates; 366/367-day and leap/year boundary; maximum page size and decimal overflow. | U,I,E | REQ_F4116.5.1–6 | TODO |
-| BI-FIN-008 | Duplicate/conflict | Backdated post during paging/export stays out of frozen set, appears on fresh cutoff. | I,E | REQ_F4116.5.1–7 | TODO |
-| BI-FIN-009 | Duplicate/conflict | Tampered, expired or changed-filter token fails; repeated read/export has no duplicate row. | U,I,E | REQ_F4116.5.1–7 | TODO |
-| BI-FIN-010 | Partial result | Missing FI source, mixed eligible/invalid source and inconsistent GL totals show named incomplete reason, never a guessed balance. | I,E | REQ_F4116.5.1–6 | TODO |
-| BI-FIN-011 | Partial result | All excluded, zero eligible or failed export shows accurate zero/incomplete message and no partial file. | I,E | REQ_F4116.5.1–7 | TODO |
-| BI-FIN-012 | Permission | Anonymous 401, missing per-report VIEW or EXPORT 403, missing FI source authority 403. | I,E | REQ_F4116.5.1–7 | TODO |
-| BI-FIN-013 | Permission | Forged company, foreign partner/account and SYS out-of-scope record are hidden as 404. | I,E | REQ_F4116.5.1–7 | TODO |
-| BI-FIN-014 | State | Draft, Pending, Rejected, rolled-back and unapplied money do not enter Posted accounting totals. | I,E | REQ_F4116.5.1–6 | TODO |
-| BI-FIN-015 | Relation | Inactive or soft-deleted partner/account stays in saved historical source, but cannot be used to broaden scope or create a new posting. | I | REQ_F4116.5.1–6 | TODO |
-| BI-FIN-016 | Error | 400/409/422/500 with traceId, timeout and network failure show translated specific outcome; retry never silently changes cutoff. | I,E | REQ_F4116.5.1–7 | TODO |
-| BI-FIN-017 | File | Empty result exports header plus zero totals; formula-leading text is escaped; oversized/failed export has no partial download. | I,E | REQ_F4116.5.7 | TODO |
-| BI-FIN-018 | File | Import upload cases are not applicable because this report slice has no import route. | - | REQ_F4116.5.1–7 | N/A |
-| BI-FIN-019 | Read/UI | Three languages, light/dark, loading, empty, search-empty, denied and server-error states show correct source, cutoff and disabled reason. | E | REQ_F4116.5.1–7 | TODO |
-| BI-FIN-020 | Boundary | View, pagination, print and export change no FI/GL/business audit rows. | I,E | REQ_F4116.5.1–7 | TODO |
+| BI-FIN-001 | Normal | Cash book opening, Posted debits/credits and closing equal FI source at one cutoff. | I,E | REQ_F4116.4.1 | TODO |
+| BI-FIN-002 | Normal | AP and AR details show Posted principal, committed allocations and exact open amount. | I,E | REQ_F4116.4.2–3 | TODO |
+| BI-FIN-003 | Normal | Client and supplier statement pages preserve opening, ordered signed lines and closing. | I,E | REQ_F4116.4.4–5 | TODO |
+| BI-FIN-004 | Normal | Other income/expense report distinguishes Posted receipt/payment and excludes AR/AP settlement. | I,E | REQ_F4116.4.6 | TODO |
+| BI-FIN-005 | Normal | Frozen Excel export rows, totals, order, cutoff and filters equal the view; no mutation. | I,E | REQ_F4116.4.7 | TODO |
+| BI-FIN-006 | Boundary | Empty period retains opening = closing; empty account has zero rows and clear empty state. | U,I,E | REQ_F4116.4.1–5 | TODO |
+| BI-FIN-007 | Boundary | Invalid/empty account, partner or dates; 366/367-day and leap/year boundary; maximum page size and decimal overflow. | U,I,E | REQ_F4116.4.1–6 | TODO |
+| BI-FIN-008 | Duplicate/conflict | Backdated post during paging/export stays out of frozen set, appears on fresh cutoff. | I,E | REQ_F4116.4.1–7 | TODO |
+| BI-FIN-009 | Duplicate/conflict | Tampered, expired or changed-filter token fails; repeated read/export has no duplicate row. | U,I,E | REQ_F4116.4.1–7 | TODO |
+| BI-FIN-010 | Partial result | Missing FI source, mixed eligible/invalid source and inconsistent GL totals show named incomplete reason, never a guessed balance. | I,E | REQ_F4116.4.1–6 | TODO |
+| BI-FIN-011 | Partial result | All excluded, zero eligible or failed export shows accurate zero/incomplete message and no partial file. | I,E | REQ_F4116.4.1–7 | TODO |
+| BI-FIN-012 | Permission | Anonymous 401, missing per-report VIEW or EXPORT 403, missing FI source authority 403. | I,E | REQ_F4116.4.1–7 | TODO |
+| BI-FIN-013 | Permission | Forged company, foreign partner/account and SYS out-of-scope record are hidden as 404. | I,E | REQ_F4116.4.1–7 | TODO |
+| BI-FIN-014 | State | Draft, Pending, Rejected, rolled-back and unapplied money do not enter Posted accounting totals. | I,E | REQ_F4116.4.1–6 | TODO |
+| BI-FIN-015 | Relation | Inactive or soft-deleted partner/account stays in saved historical source, but cannot be used to broaden scope or create a new posting. | I | REQ_F4116.4.1–6 | TODO |
+| BI-FIN-016 | Error | 400/409/422/500 with traceId, timeout and network failure show translated specific outcome; retry never silently changes cutoff. | I,E | REQ_F4116.4.1–7 | TODO |
+| BI-FIN-017 | File | Empty result exports header plus zero totals; formula-leading text is escaped; oversized/failed export has no partial download. | I,E | REQ_F4116.4.7 | TODO |
+| BI-FIN-018 | File | Import upload cases are not applicable because this report slice has no import route. | - | REQ_F4116.4.1–7 | N/A |
+| BI-FIN-019 | Read/UI | Three languages, light/dark, loading, empty, search-empty, denied and server-error states show correct source, cutoff and disabled reason. | E | REQ_F4116.4.1–7 | TODO |
+| BI-FIN-020 | Boundary | View, pagination, print and export change no FI/GL/business audit rows. | I,E | REQ_F4116.4.1–7 | TODO |
 
-Traceability: REQ_F4116.5.1 → BR-BI-001–8, BR-FI-075–082 → BI-FIN-001,006–16,019–20; REQ_F4116.5.2–5 → BR-BI-001–8, BR-FI-067–074 → BI-FIN-002–3,006–16,019–20; REQ_F4116.5.6–7 → BR-BI-001–8, BR-FI-059–066 → BI-FIN-004–5,008–20. All product tests remain TODO.
+Traceability: REQ_F4116.4.1 → BR-BI-001–8, BR-FI-075–082 → BI-FIN-001,006–16,019–20; REQ_F4116.4.2–5 → BR-BI-001–8, BR-FI-067–074 → BI-FIN-002–3,006–16,019–20; REQ_F4116.4.6–7 → BR-BI-001–8, BR-FI-059–066 → BI-FIN-004–5,008–20. All product tests remain TODO.
 
 ## WU-BI-001d focused source binding scenarios (design; product tests TODO)
 
@@ -184,18 +184,18 @@ FI-RPT-001–015 covers FI's owner-side normal, boundary, duplicate/conflict, pa
 
 | ID | Class | Scenario and assertion | Level | Requirement | Status |
 |---|---|---|---|---|---|
-| BI-FIN-021 | Normal | AR/AP detail shows FI as-of saved original, credit, settled, open and source links; totals cover all pages, not the current page. | I,E | REQ_F4116.5.2–3 | TODO |
+| BI-FIN-021 | Normal | AR/AP detail shows FI as-of saved original, credit, settled, open and source links; totals cover all pages, not the current page. | I,E | REQ_F4116.4.2–3 | TODO |
 
-| BI-FIN-022 | Normal | Other-source view separates FI positive income/expense and signed net; Excel matches frozen set and order. | I,E | REQ_F4116.5.6–7 | TODO |
-| BI-FIN-023 | Boundary | As-of midnight/leap/year boundary and 366-day other range are exact; empty and zero-open history have distinct labels and correct totals. | U,I,E | REQ_F4116.5.2–3,5.6 | TODO |
-| BI-FIN-024 | Duplicate/conflict | Backdated/out-of-order commit and duplicate replay do not change existing pages or export; fresh cutoff changes once. | I,E | REQ_F4116.5.2–3,5.6–7 | TODO |
-| BI-FIN-025 | Partial result | FI missing provenance, mixed eligible/incomplete or all-excluded result shows named reason/count; no guessed amount or partial download. | I,E | REQ_F4116.5.2–3,5.6–7 | TODO |
-| BI-FIN-026 | Permission | BI VIEW/EXPORT and FI source permissions are separately required; revoked role between pages gives 403, foreign partner/company 404 and no cached row leak. | I,E | REQ_F4116.5.2–3,5.6–7 | TODO |
-| BI-FIN-027 | State | Draft/Pending/Rejected and unapplied money are absent; Posted rows remain visible with historic saved labels after MD inactivation. | I,E | REQ_F4116.5.2–3,5.6 | TODO |
-| BI-FIN-028 | Error | 400/409/422/500 with traceId, timeout and network failure show translated cause; retry retains or explicitly refreshes cutoff. | I,E | REQ_F4116.5.2–3,5.6–7 | TODO |
-| BI-FIN-029 | File | Export escapes formula text, includes cutoff/currency/filters and no partial file; empty set has header/zero totals. Upload N/A: no import route. | I,E | REQ_F4116.5.7 | TODO |
-| BI-FIN-030 | Read/UI | Three languages and both themes show loading, empty, denied, incomplete, expired and success states with correct source and disabled reason. | E | REQ_F4116.5.2–3,5.6–7 | TODO |
-| BI-FIN-031 | Read/audit | Repeated view, page and export leave FI/GL/workflow/business audit counts and versions unchanged. | I,E | REQ_F4116.5.2–3,5.6–7 | TODO |
+| BI-FIN-022 | Normal | Other-source view separates FI positive income/expense and signed net; Excel matches frozen set and order. | I,E | REQ_F4116.4.6–7 | TODO |
+| BI-FIN-023 | Boundary | As-of midnight/leap/year boundary and 366-day other range are exact; empty and zero-open history have distinct labels and correct totals. | U,I,E | REQ_F4116.4.2–3,4.6 | TODO |
+| BI-FIN-024 | Duplicate/conflict | Backdated/out-of-order commit and duplicate replay do not change existing pages or export; fresh cutoff changes once. | I,E | REQ_F4116.4.2–3,4.6–7 | TODO |
+| BI-FIN-025 | Partial result | FI missing provenance, mixed eligible/incomplete or all-excluded result shows named reason/count; no guessed amount or partial download. | I,E | REQ_F4116.4.2–3,4.6–7 | TODO |
+| BI-FIN-026 | Permission | BI VIEW/EXPORT and FI source permissions are separately required; revoked role between pages gives 403, foreign partner/company 404 and no cached row leak. | I,E | REQ_F4116.4.2–3,4.6–7 | TODO |
+| BI-FIN-027 | State | Draft/Pending/Rejected and unapplied money are absent; Posted rows remain visible with historic saved labels after MD inactivation. | I,E | REQ_F4116.4.2–3,4.6 | TODO |
+| BI-FIN-028 | Error | 400/409/422/500 with traceId, timeout and network failure show translated cause; retry retains or explicitly refreshes cutoff. | I,E | REQ_F4116.4.2–3,4.6–7 | TODO |
+| BI-FIN-029 | File | Export escapes formula text, includes cutoff/currency/filters and no partial file; empty set has header/zero totals. Upload N/A: no import route. | I,E | REQ_F4116.4.7 | TODO |
+| BI-FIN-030 | Read/UI | Three languages and both themes show loading, empty, denied, incomplete, expired and success states with correct source and disabled reason. | E | REQ_F4116.4.2–3,4.6–7 | TODO |
+| BI-FIN-031 | Read/audit | Repeated view, page and export leave FI/GL/workflow/business audit counts and versions unchanged. | I,E | REQ_F4116.4.2–3,4.6–7 | TODO |
 
 Traceability: BR-BI-009 → BI-FIN-021,023–28,030–31; BR-BI-010 → BI-FIN-022,024–31; BR-BI-011 → BI-FIN-024–31. All are planned product tests; the design unit has no runtime implementation.
 
@@ -216,37 +216,37 @@ WU-BI-001a17 checkpoint (2026-12-18T18:15:09+08:00): FI `FiOtherIncomeExpenseRep
 | BI-OPS-003 | Normal | SD tracking separates order, Posted delivery, return and invoice; detail keeps delivery and invoice dates and saved prices distinct. | I,E | REQ_F4116.2.1–2 | I DONE (BI-SD-TRACK-001/002, BI-SD-MOVE-001/002); E TODO |
 | BI-SD-TRACK-001 | Normal/boundary/permission/state/read | SD owner read returns Approved/Cancelled order lines, exact Posted delivery/return/invoice and Pending delivery quantities separately, open = approved ordered − Posted delivery; full-set counts, inclusive leap-day range, filters, paging and stable sort. Anonymous, missing SAL.REPORT.VIEW, other company and self scope deny/hide data; Draft/Pending/Rejected and deleted documents do not contribute; invalid dates/IDs/page/sort return field errors; repeated reads leave source versions unchanged. | I | REQ_F4116.2.1 | DONE at owner level: real SQL/authorized HTTP 2/2 covers Posted delivery 6, Posted return 1 versus Pending return 3, Posted invoice 2 versus Issuing invoice 2, Cancelled open 0, other company and Self/Branch/Department scope, `openOnly`/`itemId`, source versions unchanged, leap-day boundary, empty/filter/page and named 400 fields. A Pending-return aggregation mutation failed as expected. Cross-page manifest/UI/export remain 002a5/002c. |
 | BI-OPS-004 | Normal | SD product/client summaries reconcile with full detail, grouped by currency and base unit. | I,E | REQ_F4116.2.3–4 | I PARTIAL (BI-SD-MOVE-001/002; high-volume and all page boundaries TODO); E TODO |
-| BI-OPS-005 | Normal | PP planning, requisition and completion detail/summary match saved PP status and confirmed Posted INV references once implemented. | I,E | REQ_F4116.3.1–5 | TODO |
-| BI-OPS-006 | Normal | INV opening plus interval in minus out equals closing; transfer legs remain separately visible and summary matches every detail page. | I,E | REQ_F4116.4.1–3 | I DONE (INV owner) 2026-12-10 WU-BI-002b2: `BI_INV_FREEZE_005` real SQL/HTTP — balance opening 5 + in − out = closing per item/warehouse/location, both transfer legs as separate detail rows, summary In/Out quantities equal all detail pages and balance inbound. E TODO (002c). |
-| BI-OPS-007 | Boundary | Empty range and zero eligible rows show zero counts; opening may be nonzero. Month/year/leap boundary and 366-day maximum include both end dates; 367 days fails. | U,I,E | REQ_F4116.1.1–4.3 | TODO |
-| BI-OPS-008 | Boundary | Empty/invalid item, partner, warehouse, location, page and maximum page size fail specifically; six-decimal quantity and maximum saved monetary scale are exact, overflow fails. | U,I,E | REQ_F4116.1.1–4.3 | TODO |
-| BI-OPS-009 | Duplicate/conflict | Same source line replay and both transfer legs do not duplicate totals; repeated page/export is read-only. | I,E | REQ_F4116.1.1–4.3 | TODO |
-| BI-OPS-010 | Duplicate/conflict | Concurrent backdated commit cannot enter an old page/summary; fresh manifest includes it once. Tampered, expired or changed-filter continuation gets named 400/409. | I,E | REQ_F4116.1.1–4.3 | I PARTIAL: BI-INV-FREEZE-001 owner set; 2026-12-10 WU-BI-002b2 `BI_INV_FREEZE_005` (INV): backdated commit after capture absent from every continued detail/balance/summary page, fresh request has it once; tampered, cross-view, other page, changed location/warehouse, both tokens and other actor → 400; edited saved JSON → 422 `INV.REPORT.SOURCE_INCOMPLETE`; expired → 409 `INV.REPORT.MANIFEST_EXPIRED`. PUR/SD per their units; E TODO. |
+| BI-OPS-005 | Normal | PP planning, requisition and completion detail/summary match saved PP status and confirmed Posted INV references once implemented. | I,E | REQ_F4116.6.1–5 | TODO |
+| BI-OPS-006 | Normal | INV opening plus interval in minus out equals closing; transfer legs remain separately visible and summary matches every detail page. | I,E | REQ_F4116.3.1–3 | I DONE (INV owner) 2026-12-10 WU-BI-002b2: `BI_INV_FREEZE_005` real SQL/HTTP — balance opening 5 + in − out = closing per item/warehouse/location, both transfer legs as separate detail rows, summary In/Out quantities equal all detail pages and balance inbound. E TODO (002c). |
+| BI-OPS-007 | Boundary | Empty range and zero eligible rows show zero counts; opening may be nonzero. Month/year/leap boundary and 366-day maximum include both end dates; 367 days fails. | U,I,E | REQ_F4116.1.1–3.3 | TODO |
+| BI-OPS-008 | Boundary | Empty/invalid item, partner, warehouse, location, page and maximum page size fail specifically; six-decimal quantity and maximum saved monetary scale are exact, overflow fails. | U,I,E | REQ_F4116.1.1–3.3 | TODO |
+| BI-OPS-009 | Duplicate/conflict | Same source line replay and both transfer legs do not duplicate totals; repeated page/export is read-only. | I,E | REQ_F4116.1.1–3.3 | TODO |
+| BI-OPS-010 | Duplicate/conflict | Concurrent backdated commit cannot enter an old page/summary; fresh manifest includes it once. Tampered, expired or changed-filter continuation gets named 400/409. | I,E | REQ_F4116.1.1–3.3 | I PARTIAL: BI-INV-FREEZE-001 owner set; 2026-12-10 WU-BI-002b2 `BI_INV_FREEZE_005` (INV): backdated commit after capture absent from every continued detail/balance/summary page, fresh request has it once; tampered, cross-view, other page, changed location/warehouse, both tokens and other actor → 400; edited saved JSON → 422 `INV.REPORT.SOURCE_INCOMPLETE`; expired → 409 `INV.REPORT.MANIFEST_EXPIRED`. PUR/SD per their units; E TODO. |
 
-| BI-OPS-011 | Partial result | One missing movement reference amid valid rows yields named incomplete source IDs/count, not a plausible partial total; all unavailable PP sources yield unavailable, not empty. | I,E | REQ_F4116.1.1–4.3 | TODO |
-| BI-OPS-012 | Partial result | All rows excluded by state/scope shows accurate zero eligible with exclusion reason where permitted; failed future export yields no partial file. | I,E | REQ_F4116.1.1–4.3 | TODO |
-| BI-OPS-013 | Permission | Anonymous 401, missing BI VIEW 403, missing owner source VIEW 403 and revoked authority between pages deny new reads. | I,E | REQ_F4116.1.1–4.3 | I PARTIAL: INV owner 2026-12-10 WU-BI-002b2 — anonymous 401, `INV.MOVEMENT.VIEW` only 403, branch scope 403, scope narrowed between pages 403 on the next continuation. BI VIEW in 002c. |
-| BI-OPS-014 | Permission | Cross-company or out-of-scope partner/warehouse/source ID is hidden as 404; no cached prior page leaks after role/scope change. | I,E | REQ_F4116.1.1–4.3 | I PARTIAL: INV owner 2026-12-10 WU-BI-002b2 — other company 403, other actor's source set 400, role/scope change makes old tokens unusable (ADR-263: INV filters are not identity lookups, so no 404 applies). |
-| BI-OPS-015 | State | Draft/Pending/Rejected/Void receipts, deliveries and completions cannot become Posted flow; cancelled orders stay traceable without implying open authority. | I,E | REQ_F4116.1.1–4.3 | TODO |
-| BI-OPS-016 | Relation | Soft-deleted/inactive item, partner or warehouse keeps saved historical identity but is not selectable for new work; owner source links remain intact. | I,E | REQ_F4116.1.1–4.3 | TODO |
-| BI-OPS-017 | Error | 400/409/422/500 with traceId, timeout and network failure show translated named outcomes; retry preserves or explicitly refreshes manifest. | I,E | REQ_F4116.1.1–4.3 | TODO |
-| BI-OPS-018 | File | Planned export equals frozen full set and totals, escapes formula-leading text, has safe filename/currency/cutoff, rejects oversize without truncation; empty file has header/zero totals. | I,E | REQ_F4116.1.1–4.3 | TODO |
-| BI-OPS-019 | File | Import cases (empty, malformed, oversize, wrong encoding) are N/A because these reports have no upload route. | - | REQ_F4116.1.1–4.3 | N/A |
-| BI-OPS-020 | Read/UI | Three languages and both themes show loading, empty, denied, unavailable, incomplete, expired and success, with disabled reason and no false success toast. | E | REQ_F4116.1.1–4.3 | TODO |
-| BI-OPS-021 | Read/audit | View, page, print and future export leave PUR/SD/PP/INV rows, GL, workflow and business audit versions/counts unchanged. | I,E | REQ_F4116.1.1–4.3 | TODO |
+| BI-OPS-011 | Partial result | One missing movement reference amid valid rows yields named incomplete source IDs/count, not a plausible partial total; all unavailable PP sources yield unavailable, not empty. | I,E | REQ_F4116.1.1–3.3 | TODO |
+| BI-OPS-012 | Partial result | All rows excluded by state/scope shows accurate zero eligible with exclusion reason where permitted; failed future export yields no partial file. | I,E | REQ_F4116.1.1–3.3 | TODO |
+| BI-OPS-013 | Permission | Anonymous 401, missing BI VIEW 403, missing owner source VIEW 403 and revoked authority between pages deny new reads. | I,E | REQ_F4116.1.1–3.3 | I PARTIAL: INV owner 2026-12-10 WU-BI-002b2 — anonymous 401, `INV.MOVEMENT.VIEW` only 403, branch scope 403, scope narrowed between pages 403 on the next continuation. BI VIEW in 002c. |
+| BI-OPS-014 | Permission | Cross-company or out-of-scope partner/warehouse/source ID is hidden as 404; no cached prior page leaks after role/scope change. | I,E | REQ_F4116.1.1–3.3 | I PARTIAL: INV owner 2026-12-10 WU-BI-002b2 — other company 403, other actor's source set 400, role/scope change makes old tokens unusable (ADR-263: INV filters are not identity lookups, so no 404 applies). |
+| BI-OPS-015 | State | Draft/Pending/Rejected/Void receipts, deliveries and completions cannot become Posted flow; cancelled orders stay traceable without implying open authority. | I,E | REQ_F4116.1.1–3.3 | TODO |
+| BI-OPS-016 | Relation | Soft-deleted/inactive item, partner or warehouse keeps saved historical identity but is not selectable for new work; owner source links remain intact. | I,E | REQ_F4116.1.1–3.3 | TODO |
+| BI-OPS-017 | Error | 400/409/422/500 with traceId, timeout and network failure show translated named outcomes; retry preserves or explicitly refreshes manifest. | I,E | REQ_F4116.1.1–3.3 | TODO |
+| BI-OPS-018 | File | Planned export equals frozen full set and totals, escapes formula-leading text, has safe filename/currency/cutoff, rejects oversize without truncation; empty file has header/zero totals. | I,E | REQ_F4116.1.1–3.3 | TODO |
+| BI-OPS-019 | File | Import cases (empty, malformed, oversize, wrong encoding) are N/A because these reports have no upload route. | - | REQ_F4116.1.1–3.3 | N/A |
+| BI-OPS-020 | Read/UI | Three languages and both themes show loading, empty, denied, unavailable, incomplete, expired and success, with disabled reason and no false success toast. | E | REQ_F4116.1.1–3.3 | TODO |
+| BI-OPS-021 | Read/audit | View, page, print and future export leave PUR/SD/PP/INV rows, GL, workflow and business audit versions/counts unchanged. | I,E | REQ_F4116.1.1–3.3 | TODO |
 
 ### WU-BI-002b1 INV fixed-source cases
 
 | Test Case ID | Category | Expected result | Level | Related REQ_F | Status |
 |---|---|---|---|---|---|
-| BI-INV-FREEZE-001 | Normal/state | Snapshot captures pre-period opening and both Posted transfer legs, then excludes a later backdated commit; source IDs stay unique. | I | REQ_F4116.4.1, REQ_F4116.4.2 | DONE 2026-12-10T20:53:49+08:00: SQL guard PASS 13.37 GiB; final real SQL 1/1 on the audit schema. Scratch-DB Up → data → Down → Up: valid row kept, 4 bad rows (version 2, set updated_at/by, UPDATE to version 2, non-JSON rows) rejected by `ck_inv_report_manifest_audit`/`_rows` both times; Down drops the table and history row. Official `myerp` has no pending migration. |
-| BI-INV-FREEZE-002 | Boundary | Inclusive end, leap day, empty source, 366-day limit, 200-page limit and 100,000-source-row bound. | I | REQ_F4116.4.1, REQ_F4116.4.2 | PARTIAL 2026-12-10 WU-BI-002b2 `BI_INV_FREEZE_002`/`005` HTTP: leap-day inclusive end, 365-day span to 2028-02-29 accepted, 367-day span, through < from, missing dates, pageSize 0/201, page 0, non-positive IDs, sort and bad token → 400 with no manifest saved; empty company → 0 rows, null next token, signed source set. DONE 2026-12-11 WU-BI-002b3 `InventoryFlowReportBoundaryTests.BI_INV_FREEZE_002_…` real SQL/HTTP (ADR-264): exactly 100,000 in-range rows (1,000 opening) captured in about 4 s; 3 detail pages (600 unique IDs in date/ID order), every 1-row summary and balance page reconcile to an independent SQL ledger oracle (counts, in/out quantities, opening + in − out = closing); a movement after the end date does not count; one more Posted row in range → 422 `INV.REPORT.SOURCE_LIMIT` on all three views, no manifest saved, while the earlier 100,000-row set keeps paging (page 4) and a narrower location filter still fits; ledger fingerprint unchanged by reads. |
-| BI-INV-FREEZE-003 | Duplicate/conflict | Changed actor, digest, filter, company, expiry or saved SHA never replays old rows. | I | REQ_F4116.4.1, REQ_F4116.4.2 | DONE 2026-12-10 in BI_INV_FREEZE_001 real SQL: other actor ID, other digest, extra warehouse filter, other company and 10-minute expiry return null; edited `rows_json` fails with InvalidDataException. |
-| BI-INV-FREEZE-004 | Partial result | All rows excluded yields an empty saved set; over-limit or malformed source rejects the whole request with a named reason. | I | REQ_F4116.4.1, REQ_F4116.4.2 | DONE 2026-12-11 WU-BI-002b3 `BI_INV_FREEZE_004_006` real SQL/HTTP (ADR-264): all-excluded period saves a signed `[]` set (0 rows, null next token); filter with no match → 0; opening-only period gives empty detail/summary and balance carrying the closing forward. Saved source rewritten with a matching SHA (duplicate, order, zero quantity, after end date, undefined direction, item/warehouse/location outside the saved filter, JSON object, count mismatch) → 422 `INV.REPORT.SOURCE_INCOMPLETE` with traceId, no partial page. Over-limit: see 002. |
-| BI-INV-FREEZE-005 | Permission | Current owner VIEW, BI VIEW, data scope and cross-company authority are checked before every HTTP page. | I,E | REQ_F4116.4.1, REQ_F4116.4.2, REQ_F4116.4.3 | I DONE (INV owner) 2026-12-10 WU-BI-002b2 `BI_INV_FREEZE_005`: every first, continued and source-set request rechecks `INV.REPORT.VIEW`, company data scope and company membership (ADR-263). BI VIEW belongs to the 002c facade. BI facade I DONE 2026-12-11 WU-BI-002c4 (ADR-265): `BiInventoryFlowReportHttpTests` real SQL/HTTP 1/1 (red 404 then green): three BI routes 401 anonymous, 403 BI-only / INV-only / Branch scope, 403 other company, 400 before capture with no manifest saved; BI rows equal INV rows from the BI-issued sourceSetToken; backdated commit excluded; BI revoked between pages 403 and cursor 400 at INV; unit `BiInventoryFlowReportFacadeTests` 5/5 (dual permission, whole query delegated, statuses documented). E (UI) pending 002c7. |
-| BI-INV-FREEZE-006 | Relation | Inactive or soft-deleted MD references retain historical IDs; missing original movement reference yields incomplete result. | I | REQ_F4116.4.1, REQ_F4116.4.2 | DONE 2026-12-11 WU-BI-002b3 `BI_INV_FREEZE_004_006` real SQL/HTTP (ADR-264): after deactivating item X and soft-deleting item Y, totals and item IDs are unchanged and the balance keeps Y's 3.5 closing. Saved rows without source type, source ID, line number, item, warehouse, valid location or movement ID → 422 `INV.REPORT.SOURCE_INCOMPLETE` (red before the fix: an out-of-filter row returned 200). |
-| BI-INV-FREEZE-007 | Error | 400/409/422/500 and timeout have named user-facing results and no false success. | I,E | REQ_F4116.4.1, REQ_F4116.4.2, REQ_F4116.4.3 | I PARTIAL 2026-12-10 WU-BI-002b2: named 400 `COMMON.REQUEST.VALIDATION_FAILED`, 403 `COMMON.PERMISSION.DENIED`, 409 `INV.REPORT.MANIFEST_EXPIRED`, 422 `INV.REPORT.SOURCE_INCOMPLETE`, all with traceId; Swagger lists 400/401/403/409/422/500. UI outcomes and timeout in 002c. BI facade I 2026-12-11 WU-BI-002c4: BI routes pass through owner 400 `COMMON.REQUEST.VALIDATION_FAILED` and 409 `INV.REPORT.MANIFEST_EXPIRED` with traceId; owner exception propagates with no fallback rows (unit). UI named states pending 002c7. |
-| BI-INV-FREEZE-008 | File | Export is not part of this internal source contract; frozen export and oversized output are tested in 002c. Import is not applicable because reports have no upload. | I,E | REQ_F4116.4.1, REQ_F4116.4.2, REQ_F4116.4.3 | API DONE 2026-12-11T01:58:53+08:00 WU-BI-002c6c (ADR-269, BI-INV-EXP-001–009: frozen set, no new capture, 10,000-row 422, inconsistent pages 422, three languages, formula-safe) / UI download 002c7 / N/A import |
+| BI-INV-FREEZE-001 | Normal/state | Snapshot captures pre-period opening and both Posted transfer legs, then excludes a later backdated commit; source IDs stay unique. | I | REQ_F4116.3.1, REQ_F4116.3.2 | DONE 2026-12-10T20:53:49+08:00: SQL guard PASS 13.37 GiB; final real SQL 1/1 on the audit schema. Scratch-DB Up → data → Down → Up: valid row kept, 4 bad rows (version 2, set updated_at/by, UPDATE to version 2, non-JSON rows) rejected by `ck_inv_report_manifest_audit`/`_rows` both times; Down drops the table and history row. Official `myerp` has no pending migration. |
+| BI-INV-FREEZE-002 | Boundary | Inclusive end, leap day, empty source, 366-day limit, 200-page limit and 100,000-source-row bound. | I | REQ_F4116.3.1, REQ_F4116.3.2 | PARTIAL 2026-12-10 WU-BI-002b2 `BI_INV_FREEZE_002`/`005` HTTP: leap-day inclusive end, 365-day span to 2028-02-29 accepted, 367-day span, through < from, missing dates, pageSize 0/201, page 0, non-positive IDs, sort and bad token → 400 with no manifest saved; empty company → 0 rows, null next token, signed source set. DONE 2026-12-11 WU-BI-002b3 `InventoryFlowReportBoundaryTests.BI_INV_FREEZE_002_…` real SQL/HTTP (ADR-264): exactly 100,000 in-range rows (1,000 opening) captured in about 4 s; 3 detail pages (600 unique IDs in date/ID order), every 1-row summary and balance page reconcile to an independent SQL ledger oracle (counts, in/out quantities, opening + in − out = closing); a movement after the end date does not count; one more Posted row in range → 422 `INV.REPORT.SOURCE_LIMIT` on all three views, no manifest saved, while the earlier 100,000-row set keeps paging (page 4) and a narrower location filter still fits; ledger fingerprint unchanged by reads. |
+| BI-INV-FREEZE-003 | Duplicate/conflict | Changed actor, digest, filter, company, expiry or saved SHA never replays old rows. | I | REQ_F4116.3.1, REQ_F4116.3.2 | DONE 2026-12-10 in BI_INV_FREEZE_001 real SQL: other actor ID, other digest, extra warehouse filter, other company and 10-minute expiry return null; edited `rows_json` fails with InvalidDataException. |
+| BI-INV-FREEZE-004 | Partial result | All rows excluded yields an empty saved set; over-limit or malformed source rejects the whole request with a named reason. | I | REQ_F4116.3.1, REQ_F4116.3.2 | DONE 2026-12-11 WU-BI-002b3 `BI_INV_FREEZE_004_006` real SQL/HTTP (ADR-264): all-excluded period saves a signed `[]` set (0 rows, null next token); filter with no match → 0; opening-only period gives empty detail/summary and balance carrying the closing forward. Saved source rewritten with a matching SHA (duplicate, order, zero quantity, after end date, undefined direction, item/warehouse/location outside the saved filter, JSON object, count mismatch) → 422 `INV.REPORT.SOURCE_INCOMPLETE` with traceId, no partial page. Over-limit: see 002. |
+| BI-INV-FREEZE-005 | Permission | Current owner VIEW, BI VIEW, data scope and cross-company authority are checked before every HTTP page. | I,E | REQ_F4116.3.1, REQ_F4116.3.2, REQ_F4116.3.3 | I DONE (INV owner) 2026-12-10 WU-BI-002b2 `BI_INV_FREEZE_005`: every first, continued and source-set request rechecks `INV.REPORT.VIEW`, company data scope and company membership (ADR-263). BI VIEW belongs to the 002c facade. BI facade I DONE 2026-12-11 WU-BI-002c4 (ADR-265): `BiInventoryFlowReportHttpTests` real SQL/HTTP 1/1 (red 404 then green): three BI routes 401 anonymous, 403 BI-only / INV-only / Branch scope, 403 other company, 400 before capture with no manifest saved; BI rows equal INV rows from the BI-issued sourceSetToken; backdated commit excluded; BI revoked between pages 403 and cursor 400 at INV; unit `BiInventoryFlowReportFacadeTests` 5/5 (dual permission, whole query delegated, statuses documented). E (UI) pending 002c7. |
+| BI-INV-FREEZE-006 | Relation | Inactive or soft-deleted MD references retain historical IDs; missing original movement reference yields incomplete result. | I | REQ_F4116.3.1, REQ_F4116.3.2 | DONE 2026-12-11 WU-BI-002b3 `BI_INV_FREEZE_004_006` real SQL/HTTP (ADR-264): after deactivating item X and soft-deleting item Y, totals and item IDs are unchanged and the balance keeps Y's 3.5 closing. Saved rows without source type, source ID, line number, item, warehouse, valid location or movement ID → 422 `INV.REPORT.SOURCE_INCOMPLETE` (red before the fix: an out-of-filter row returned 200). |
+| BI-INV-FREEZE-007 | Error | 400/409/422/500 and timeout have named user-facing results and no false success. | I,E | REQ_F4116.3.1, REQ_F4116.3.2, REQ_F4116.3.3 | I PARTIAL 2026-12-10 WU-BI-002b2: named 400 `COMMON.REQUEST.VALIDATION_FAILED`, 403 `COMMON.PERMISSION.DENIED`, 409 `INV.REPORT.MANIFEST_EXPIRED`, 422 `INV.REPORT.SOURCE_INCOMPLETE`, all with traceId; Swagger lists 400/401/403/409/422/500. UI outcomes and timeout in 002c. BI facade I 2026-12-11 WU-BI-002c4: BI routes pass through owner 400 `COMMON.REQUEST.VALIDATION_FAILED` and 409 `INV.REPORT.MANIFEST_EXPIRED` with traceId; owner exception propagates with no fallback rows (unit). UI named states pending 002c7. |
+| BI-INV-FREEZE-008 | File | Export is not part of this internal source contract; frozen export and oversized output are tested in 002c. Import is not applicable because reports have no upload. | I,E | REQ_F4116.3.1, REQ_F4116.3.2, REQ_F4116.3.3 | API DONE 2026-12-11T01:58:53+08:00 WU-BI-002c6c (ADR-269, BI-INV-EXP-001–009: frozen set, no new capture, 10,000-row 422, inconsistent pages 422, three languages, formula-safe) / UI download 002c7 / N/A import |
 
 Traceability: 7.1.1–4 → BI-OPS-001–2,007–21; 7.2.1–4 → 003–4,007–21; 7.3.1–5 → 005,007–21; 7.4.1–3 → 006–21. Source-specific integration and E2E cases are split into later implementation work units; this design has no executable product test.
 
@@ -274,37 +274,37 @@ WU-BI-003b1 FI delivery scenario register (2026-12-03T21:16:42+08:00). The exist
 
 | Test Case ID | Class | Scenario and assertion | Level | Related REQ_F | Status |
 |---|---|---|---|---|---|
-| BI-KPI-FI-UI-001 | Normal | Revenue and AR cards match independently saved FI manifest amounts, currency, dates and cutoffs; prior revenue uses equal-length interval, prior AR uses day before From; three languages and light/dark. | U,E | REQ_F4116.6.1, REQ_F4116.6.3 | PASS: controller 2/2, E2E 1/1 |
-| BI-KPI-FI-UI-002 | Partial/empty | FI revenue incomplete remains a named error while a genuine zero AR manifest stays visible; two independently empty manifests show exact zero, source count zero and distinct cutoffs in light/dark; no success toast. | E | REQ_F4116.6.1, REQ_F4116.6.3 | PASS: E2E 2/2; both empty screenshots reviewed |
-| BI-KPI-FI-UI-003 | Boundary | Empty/reversed/overlong interval is rejected; exact decimal string and negative amount survive; leap/day/year boundaries use calendar days. | U,E | REQ_F4116.6.1, REQ_F4116.6.3 | PASS: zero and exact four-decimal HTTP, reversed interval and leap/year boundary E2E; both cards preserve negative saved amounts and exact current/prior source requests |
-| BI-KPI-FI-UI-004 | Duplicate/conflict | Backdated FI commit does not change old manifest; changed filter, expired or tampered manifest is rejected on re-read. | I | REQ_F4116.6.1, REQ_F4116.6.3 | PASS: BI HTTP 002 backdated posting and frozen reread; HTTP 001 changed filter; owner expiry/integrity tests |
-| BI-KPI-FI-UI-005 | Permission/state/relation | Anonymous, absent BI or FI grant, changed company/role/scope cannot reuse a value; only Posted FI evidence counts; historical deleted reference stays in manifest. | I,E | REQ_F4116.6.1, REQ_F4116.6.3 | PASS: BI HTTP 001 grants/cross-company/revocation; E2E date/company/grant/scope late reply and denied page |
-| BI-KPI-FI-UI-006 | Error | 400/409/422/500 with traceId, timeout and network failure show translated reason and allow retry, independently per card. | E | REQ_F4116.6.1, REQ_F4116.6.3 | PASS: 422 partial, 400/409/500 trace and timed-out network retry, E2E 7/7 |
-| BI-KPI-FI-UI-007 | Read/audit | Repeated manifest reads leave FI/GL/AR/business audit rows and versions unchanged. | I | REQ_F4116.6.1, REQ_F4116.6.3 | PASS: BI HTTP 002 saved amount and business versions, AR row count and sys_audit_log count unchanged |
-| BI-KPI-FI-UI-008 | File | No upload/export exists for these cards. | - | REQ_F4116.6.1, REQ_F4116.6.3 | N/A |
+| BI-KPI-FI-UI-001 | Normal | Revenue and AR cards match independently saved FI manifest amounts, currency, dates and cutoffs; prior revenue uses equal-length interval, prior AR uses day before From; three languages and light/dark. | U,E | REQ_F4116.5.1, REQ_F4116.5.3 | PASS: controller 2/2, E2E 1/1 |
+| BI-KPI-FI-UI-002 | Partial/empty | FI revenue incomplete remains a named error while a genuine zero AR manifest stays visible; two independently empty manifests show exact zero, source count zero and distinct cutoffs in light/dark; no success toast. | E | REQ_F4116.5.1, REQ_F4116.5.3 | PASS: E2E 2/2; both empty screenshots reviewed |
+| BI-KPI-FI-UI-003 | Boundary | Empty/reversed/overlong interval is rejected; exact decimal string and negative amount survive; leap/day/year boundaries use calendar days. | U,E | REQ_F4116.5.1, REQ_F4116.5.3 | PASS: zero and exact four-decimal HTTP, reversed interval and leap/year boundary E2E; both cards preserve negative saved amounts and exact current/prior source requests |
+| BI-KPI-FI-UI-004 | Duplicate/conflict | Backdated FI commit does not change old manifest; changed filter, expired or tampered manifest is rejected on re-read. | I | REQ_F4116.5.1, REQ_F4116.5.3 | PASS: BI HTTP 002 backdated posting and frozen reread; HTTP 001 changed filter; owner expiry/integrity tests |
+| BI-KPI-FI-UI-005 | Permission/state/relation | Anonymous, absent BI or FI grant, changed company/role/scope cannot reuse a value; only Posted FI evidence counts; historical deleted reference stays in manifest. | I,E | REQ_F4116.5.1, REQ_F4116.5.3 | PASS: BI HTTP 001 grants/cross-company/revocation; E2E date/company/grant/scope late reply and denied page |
+| BI-KPI-FI-UI-006 | Error | 400/409/422/500 with traceId, timeout and network failure show translated reason and allow retry, independently per card. | E | REQ_F4116.5.1, REQ_F4116.5.3 | PASS: 422 partial, 400/409/500 trace and timed-out network retry, E2E 7/7 |
+| BI-KPI-FI-UI-007 | Read/audit | Repeated manifest reads leave FI/GL/AR/business audit rows and versions unchanged. | I | REQ_F4116.5.1, REQ_F4116.5.3 | PASS: BI HTTP 002 saved amount and business versions, AR row count and sys_audit_log count unchanged |
+| BI-KPI-FI-UI-008 | File | No upload/export exists for these cards. | - | REQ_F4116.5.1, REQ_F4116.5.3 | N/A |
 
 `myerp-test-scenarios` normal, boundary, duplicate/conflict, partial, permission, state, relation, error and file categories are covered below. U=unit, I=real SQL plus authorized HTTP, E=Playwright. Each E test compares visible value, unit, severity and cutoff with an independently authorized owner read of the same manifest; reads must leave saved rows and business audit unchanged. Implementation writes failing product tests first.
 
 | ID | Class | Scenario and assertion | Level | Requirement | Status |
 |---|---|---|---|---|---|
-| BI-KPI-001 | Normal | FI Posted sales invoice less credit revenue equals saved base-currency source lines; tax, receipt and non-sales journal excluded. | I,E | REQ_F4116.6.1 | TODO |
-| BI-KPI-002 | Normal | SD counts distinct first approvals once; reapproval, second line and duplicate event do not increase count. | I,E | REQ_F4116.6.2 | TODO |
-| BI-KPI-003 | Normal | FI open AR as-of date matches Posted invoices, credits and committed allocations; unapplied collection separate. | I,E | REQ_F4116.6.3 | TODO |
+| BI-KPI-001 | Normal | FI Posted sales invoice less credit revenue equals saved base-currency source lines; tax, receipt and non-sales journal excluded. | I,E | REQ_F4116.5.1 | TODO |
+| BI-KPI-002 | Normal | SD counts distinct first approvals once; reapproval, second line and duplicate event do not increase count. | I,E | REQ_F4116.5.2 | TODO |
+| BI-KPI-003 | Normal | FI open AR as-of date matches Posted invoices, credits and committed allocations; unapplied collection separate. | I,E | REQ_F4116.5.3 | TODO |
 
-| BI-KPI-004 | Normal | INV low-stock count matches distinct item/warehouse keys below positive thresholds; transfer legs change correct warehouses. | I,E | REQ_F4116.6.4 | TODO |
-| BI-KPI-005 | Boundary | Empty eligible set yields genuine zero; leap day, year boundary, one-day and 366-day inclusive interval work; zero-day or 367-day interval fails 400. | U,I,E | REQ_F4116.6.1–4 | TODO |
-| BI-KPI-006 | Boundary | Decimal money and six-decimal stock are exact, counts are integers, overflow is named 422; previous zero or unavailable produces no percentage. | U,I,E | REQ_F4116.6.1–4 | TODO |
-| BI-KPI-007 | Duplicate/conflict | Concurrent backdated commit is absent from old manifest and present once in new; tampered, changed-filter and expired manifest fail explicitly. | I,E | REQ_F4116.6.1–4 | TODO |
-| BI-KPI-008 | Partial result | One owner unavailable/incomplete leaves authorized other cards valid with separate cutoff and reason; none unavailable is shown as fake zero. | I,E | REQ_F4116.6.1–4 | TODO |
-| BI-KPI-009 | Partial result | All owners unavailable shows four named reasons and no apparent successful dashboard; zero eligible with available source remains distinguishable. | I,E | REQ_F4116.6.1–4 | TODO |
-| BI-KPI-010 | Permission | Anonymous 401, missing BI VIEW 403, missing/revoked owner VIEW denied; role or company switch invalidates old visible values. | I,E | REQ_F4116.6.1–4 | TODO |
-| BI-KPI-011 | Permission | Cross-company and out-of-scope partner/warehouse IDs never leak values or existence; every owner applies current SYS scope. | I,E | REQ_F4116.6.1–4 | TODO |
-| BI-KPI-012 | State | Draft, Pending, Rejected, Void and unposted documents cannot contribute Posted/approved metrics; reapproval does not shift first-approval date. | I,E | REQ_F4116.6.1–4 | TODO |
-| BI-KPI-013 | Relation | Soft-deleted historical item/customer keeps source provenance; absent or zero threshold is excluded with named explanation. | I,E | REQ_F4116.6.1–4 | TODO |
-| BI-KPI-014 | Error | 400, 409, 422, 500 with traceId, timeout and network loss show translated card or request errors and safe retry. | I,E | REQ_F4116.6.1–4 | TODO |
-| BI-KPI-015 | File | Upload and export cases are N/A: the dashboard KPI route has no file operation. | - | REQ_F4116.6.1–4 | N/A |
-| BI-KPI-016 | UI/read | Three languages, light/dark, loading, empty, denied, unavailable, incomplete, expired and success show correct unit/date/cutoff and no false success toast. | E | REQ_F4116.6.1–4 | TODO |
-| BI-KPI-017 | Read/audit | Repeat and comparison reads change no FI/SD/INV/GL/workflow/business audit rows, counts or versions. | I,E | REQ_F4116.6.1–4 | TODO |
+| BI-KPI-004 | Normal | INV low-stock count matches distinct item/warehouse keys below positive thresholds; transfer legs change correct warehouses. | I,E | REQ_F4116.5.4 | TODO |
+| BI-KPI-005 | Boundary | Empty eligible set yields genuine zero; leap day, year boundary, one-day and 366-day inclusive interval work; zero-day or 367-day interval fails 400. | U,I,E | REQ_F4116.5.1–4 | TODO |
+| BI-KPI-006 | Boundary | Decimal money and six-decimal stock are exact, counts are integers, overflow is named 422; previous zero or unavailable produces no percentage. | U,I,E | REQ_F4116.5.1–4 | TODO |
+| BI-KPI-007 | Duplicate/conflict | Concurrent backdated commit is absent from old manifest and present once in new; tampered, changed-filter and expired manifest fail explicitly. | I,E | REQ_F4116.5.1–4 | TODO |
+| BI-KPI-008 | Partial result | One owner unavailable/incomplete leaves authorized other cards valid with separate cutoff and reason; none unavailable is shown as fake zero. | I,E | REQ_F4116.5.1–4 | TODO |
+| BI-KPI-009 | Partial result | All owners unavailable shows four named reasons and no apparent successful dashboard; zero eligible with available source remains distinguishable. | I,E | REQ_F4116.5.1–4 | TODO |
+| BI-KPI-010 | Permission | Anonymous 401, missing BI VIEW 403, missing/revoked owner VIEW denied; role or company switch invalidates old visible values. | I,E | REQ_F4116.5.1–4 | TODO |
+| BI-KPI-011 | Permission | Cross-company and out-of-scope partner/warehouse IDs never leak values or existence; every owner applies current SYS scope. | I,E | REQ_F4116.5.1–4 | TODO |
+| BI-KPI-012 | State | Draft, Pending, Rejected, Void and unposted documents cannot contribute Posted/approved metrics; reapproval does not shift first-approval date. | I,E | REQ_F4116.5.1–4 | TODO |
+| BI-KPI-013 | Relation | Soft-deleted historical item/customer keeps source provenance; absent or zero threshold is excluded with named explanation. | I,E | REQ_F4116.5.1–4 | TODO |
+| BI-KPI-014 | Error | 400, 409, 422, 500 with traceId, timeout and network loss show translated card or request errors and safe retry. | I,E | REQ_F4116.5.1–4 | TODO |
+| BI-KPI-015 | File | Upload and export cases are N/A: the dashboard KPI route has no file operation. | - | REQ_F4116.5.1–4 | N/A |
+| BI-KPI-016 | UI/read | Three languages, light/dark, loading, empty, denied, unavailable, incomplete, expired and success show correct unit/date/cutoff and no false success toast. | E | REQ_F4116.5.1–4 | TODO |
+| BI-KPI-017 | Read/audit | Repeat and comparison reads change no FI/SD/INV/GL/workflow/business audit rows, counts or versions. | I,E | REQ_F4116.5.1–4 | TODO |
 
 WU-BI-003a3c as-of owner source: `FiOpenArKpiRulesTests` covers the unit layer of BI-KPI-003/005/006/007; `FiOpenArManifestTests` covers the FI owner real SQL layer. BI HTTP and card E2E remain WU-BI-003b.
 
@@ -314,28 +314,28 @@ This slice receives rows already captured by the SD owner. It does not grant vis
 
 | Test Case ID | Class | Scenario and assertion | Level | Related REQ_F | Status |
 |---|---|---|---|---|---|
-| BI-SD-KPI-U01 | Normal | Count each eligible Approved order once by saved first approval local date; later approval time does not shift it. | U | REQ_F4116.6.2 | DONE U |
-| BI-SD-KPI-U02 | Boundary | Empty set is ready zero; inclusive one day, leap day and 366 days pass; reversed or 367-day ranges reject. | U | REQ_F4116.6.2 | DONE U |
-| BI-SD-KPI-U03 | Duplicate/conflict | Duplicate eligible order identity, even with a different approval time, fails incomplete; old versus new SQL cutoff is tested by 003a2b. | U/I | REQ_F4116.6.2 | DONE U; I TODO |
-| BI-SD-KPI-U04 | Partial result | A row with missing first approval evidence fails the whole captured count instead of returning partial zero; empty captured set remains ready zero. | U | REQ_F4116.6.2 | DONE U |
-| BI-SD-KPI-U05 | Permission | Foreign company identity in an eligible captured row fails closed; actor grant and narrower scopes are checked by the later owner. | U/I | REQ_F4116.6.2 | DONE U; I TODO |
-| BI-SD-KPI-U06 | State | Draft, Pending, Rejected and Cancelled never count; an Approved row missing first approval evidence is incomplete. | U | REQ_F4116.6.2 | DONE U |
-| BI-SD-KPI-U07 | Relation | Soft-deleted historical approved order retains its first-approval evidence and counts if still Approved; no reference is deleted by this read. | U | REQ_F4116.6.2 | DONE U |
-| BI-SD-KPI-U08 | Error | Bad company/range/input is a named invalid request; incomplete source is named incomplete. HTTP 400/409/422/500, timeout and translated UI belong to 003a2b/003b2. | U/I/E | REQ_F4116.6.2 | DONE U; I/E TODO |
-| BI-SD-KPI-U09 | File | N/A: count calculation has no upload or export. | - | REQ_F4116.6.2 | N/A |
+| BI-SD-KPI-U01 | Normal | Count each eligible Approved order once by saved first approval local date; later approval time does not shift it. | U | REQ_F4116.5.2 | DONE U |
+| BI-SD-KPI-U02 | Boundary | Empty set is ready zero; inclusive one day, leap day and 366 days pass; reversed or 367-day ranges reject. | U | REQ_F4116.5.2 | DONE U |
+| BI-SD-KPI-U03 | Duplicate/conflict | Duplicate eligible order identity, even with a different approval time, fails incomplete; old versus new SQL cutoff is tested by 003a2b. | U/I | REQ_F4116.5.2 | DONE U; I TODO |
+| BI-SD-KPI-U04 | Partial result | A row with missing first approval evidence fails the whole captured count instead of returning partial zero; empty captured set remains ready zero. | U | REQ_F4116.5.2 | DONE U |
+| BI-SD-KPI-U05 | Permission | Foreign company identity in an eligible captured row fails closed; actor grant and narrower scopes are checked by the later owner. | U/I | REQ_F4116.5.2 | DONE U; I TODO |
+| BI-SD-KPI-U06 | State | Draft, Pending, Rejected and Cancelled never count; an Approved row missing first approval evidence is incomplete. | U | REQ_F4116.5.2 | DONE U |
+| BI-SD-KPI-U07 | Relation | Soft-deleted historical approved order retains its first-approval evidence and counts if still Approved; no reference is deleted by this read. | U | REQ_F4116.5.2 | DONE U |
+| BI-SD-KPI-U08 | Error | Bad company/range/input is a named invalid request; incomplete source is named incomplete. HTTP 400/409/422/500, timeout and translated UI belong to 003a2b/003b2. | U/I/E | REQ_F4116.5.2 | DONE U; I/E TODO |
+| BI-SD-KPI-U09 | File | N/A: count calculation has no upload or export. | - | REQ_F4116.5.2 | N/A |
 
 ### WU-BI-003a4 INV owner source scenarios
 
 | Test Case ID | Class | Scenario and expected result | Layer | Related REQ_F | Status |
 |---|---|---|---|---|---|
-| BI-KPI-INV-001 | Normal | Snapshot includes each positive live threshold once; signed Posted movements through the as-of day aggregate across locations by item/warehouse, including both transfer legs. | I | REQ_F4116.6.4 | PASS |
-| BI-KPI-INV-002 | Boundary | No threshold is a genuine zero; a threshold with no movements has zero on-hand; equality is not low; six-place quantity is exact; prior day uses its own capture. | I | REQ_F4116.6.4 | PASS: owner SQL assertions |
-| BI-KPI-INV-003 | Duplicate/conflict | Later backdated movement or threshold edit changes a new capture only; old capture remains fixed. Duplicate threshold key and duplicate movement evidence fail as incomplete. | I | REQ_F4116.6.4 | PASS: duplicate threshold payload, backdated and soft-delete; movement uniqueness is protected by ledger primary key and reader check |
-| BI-KPI-INV-004 | Partial result | A missing or zero threshold is excluded; an incomplete source fails the entire INV card, never masquerading as zero. Other owners remain independent in 003b. | U,I,E | REQ_F4116.6.4 | TODO |
-| BI-KPI-INV-005 | Permission | Missing/revoked INV view, wrong company/actor/role/scope or altered warehouse filter cannot read; narrow scope fails closed because threshold and movement rows lack a persisted branch/owner dimension. | I | REQ_F4116.6.4 | PASS |
-| BI-KPI-INV-006 | State/relation | Only committed Posted movement rows count; soft-deleted threshold is excluded. Historical item/warehouse references remain valid without live MD lookup. | I | REQ_F4116.6.4 | PARTIAL: Posted and soft-delete; historical MD change TODO |
-| BI-KPI-INV-007 | Error | Invalid as-of/filter is 400, expired or changed manifest is 409, corrupted JSON/SHA/count is a named incomplete error. HTTP 500/timeout and translated card messages remain 003b. | I,E | REQ_F4116.6.4 | PARTIAL: 400, 409, SHA, duplicate/count; malformed JSON and UI TODO |
-| BI-KPI-INV-008 | File/read | Upload/export N/A for owner capture. Repeated read changes no manifest or business row. | I | REQ_F4116.6.4 | PASS: repeated read and manifest count |
+| BI-KPI-INV-001 | Normal | Snapshot includes each positive live threshold once; signed Posted movements through the as-of day aggregate across locations by item/warehouse, including both transfer legs. | I | REQ_F4116.5.4 | PASS |
+| BI-KPI-INV-002 | Boundary | No threshold is a genuine zero; a threshold with no movements has zero on-hand; equality is not low; six-place quantity is exact; prior day uses its own capture. | I | REQ_F4116.5.4 | PASS: owner SQL assertions |
+| BI-KPI-INV-003 | Duplicate/conflict | Later backdated movement or threshold edit changes a new capture only; old capture remains fixed. Duplicate threshold key and duplicate movement evidence fail as incomplete. | I | REQ_F4116.5.4 | PASS: duplicate threshold payload, backdated and soft-delete; movement uniqueness is protected by ledger primary key and reader check |
+| BI-KPI-INV-004 | Partial result | A missing or zero threshold is excluded; an incomplete source fails the entire INV card, never masquerading as zero. Other owners remain independent in 003b. | U,I,E | REQ_F4116.5.4 | TODO |
+| BI-KPI-INV-005 | Permission | Missing/revoked INV view, wrong company/actor/role/scope or altered warehouse filter cannot read; narrow scope fails closed because threshold and movement rows lack a persisted branch/owner dimension. | I | REQ_F4116.5.4 | PASS |
+| BI-KPI-INV-006 | State/relation | Only committed Posted movement rows count; soft-deleted threshold is excluded. Historical item/warehouse references remain valid without live MD lookup. | I | REQ_F4116.5.4 | PARTIAL: Posted and soft-delete; historical MD change TODO |
+| BI-KPI-INV-007 | Error | Invalid as-of/filter is 400, expired or changed manifest is 409, corrupted JSON/SHA/count is a named incomplete error. HTTP 500/timeout and translated card messages remain 003b. | I,E | REQ_F4116.5.4 | PARTIAL: 400, 409, SHA, duplicate/count; malformed JSON and UI TODO |
+| BI-KPI-INV-008 | File/read | Upload/export N/A for owner capture. Repeated read changes no manifest or business row. | I | REQ_F4116.5.4 | PASS: repeated read and manifest count |
 
 Traceability: BR-BI-023–25 → BI-KPI-INV-001–008 → INV owner Contracts and real SQL tests. BI HTTP and visual E2E remain WU-BI-003b.
 
@@ -343,14 +343,14 @@ WU-BI-003a4 execution: `InventoryLowStockSourceTests` first failed to compile wi
 
 | Test Case ID | 類別 | 情境與預期 | 層級 | Related REQ_F | 狀態 |
 |---|---|---|---|---|---|
-| BI-FI-AR-001 | 正常 | 已過帳發票原始本位幣總額減已過帳信用與收款核銷；未分配收款不減 AR。 | U,I | REQ_F4116.6.3 | U 先紅後綠 |
-| BI-FI-AR-002 | 邊界 | 空來源為真實零；截止日含當日，前期為 `from-1`，跨年與閏日；decimal(19,4) 上限與溢位明確拒絕。 | U,I | REQ_F4116.6.3 | U 先紅後綠 |
-| BI-FI-AR-003 | 重複與衝突 | 重複發票或分配 ID、超額分配、缺 GL／來源身分、信用分配指向錯誤應收一律拒絕；新倒填過帳不改舊 manifest。 | U,I | REQ_F4116.6.3 | U 通過；I 倒填與缺來源通過；SQL 唯一鍵沿用 FI schema 測試 |
-| BI-FI-AR-004 | 部分結果 | 任一來源不完整時整張 AR 卡無數值；全來源完整而零筆時才顯示零。批次部分成功／略過不適用，唯讀擷取為原子操作。 | U,I,E | REQ_F4116.6.3 | U 先紅後綠 |
-| BI-FI-AR-005 | 權限 | 每次擷取與讀取重驗 FI 權限、公司、actor、角色及 scope；跨公司和 scope 外資料不可洩漏。 | I,E | REQ_F4116.6.3 | TODO |
-| BI-FI-AR-006 | 狀態與關聯 | Draft／Pending／回滾發票或分配不得納入；未核銷收款與非銷售收入不算 AR；信用與核銷須指向同公司已過帳應收。 | U,I | REQ_F4116.6.3 | U 通過；I Posted／unapplied 已驗，其他來源受 FI FK／CHECK 與 Snapshot 核對 |
-| BI-FI-AR-007 | 錯誤 | 非法日期 400，來源不完整 422，改篩選／過期 manifest 409；產品 HTTP 500、逾時呈三語錯誤及 traceId。 | U,I,E | REQ_F4116.6.3 | U 部分通過；I/E 待辦 |
-| BI-FI-AR-008 | 檔案 | 不適用：FI owner 來源只讀，無上傳或下載檔案。 | — | REQ_F4116.6.3 | N/A |
+| BI-FI-AR-001 | 正常 | 已過帳發票原始本位幣總額減已過帳信用與收款核銷；未分配收款不減 AR。 | U,I | REQ_F4116.5.3 | U 先紅後綠 |
+| BI-FI-AR-002 | 邊界 | 空來源為真實零；截止日含當日，前期為 `from-1`，跨年與閏日；decimal(19,4) 上限與溢位明確拒絕。 | U,I | REQ_F4116.5.3 | U 先紅後綠 |
+| BI-FI-AR-003 | 重複與衝突 | 重複發票或分配 ID、超額分配、缺 GL／來源身分、信用分配指向錯誤應收一律拒絕；新倒填過帳不改舊 manifest。 | U,I | REQ_F4116.5.3 | U 通過；I 倒填與缺來源通過；SQL 唯一鍵沿用 FI schema 測試 |
+| BI-FI-AR-004 | 部分結果 | 任一來源不完整時整張 AR 卡無數值；全來源完整而零筆時才顯示零。批次部分成功／略過不適用，唯讀擷取為原子操作。 | U,I,E | REQ_F4116.5.3 | U 先紅後綠 |
+| BI-FI-AR-005 | 權限 | 每次擷取與讀取重驗 FI 權限、公司、actor、角色及 scope；跨公司和 scope 外資料不可洩漏。 | I,E | REQ_F4116.5.3 | TODO |
+| BI-FI-AR-006 | 狀態與關聯 | Draft／Pending／回滾發票或分配不得納入；未核銷收款與非銷售收入不算 AR；信用與核銷須指向同公司已過帳應收。 | U,I | REQ_F4116.5.3 | U 通過；I Posted／unapplied 已驗，其他來源受 FI FK／CHECK 與 Snapshot 核對 |
+| BI-FI-AR-007 | 錯誤 | 非法日期 400，來源不完整 422，改篩選／過期 manifest 409；產品 HTTP 500、逾時呈三語錯誤及 traceId。 | U,I,E | REQ_F4116.5.3 | U 部分通過；I/E 待辦 |
+| BI-FI-AR-008 | 檔案 | 不適用：FI owner 來源只讀，無上傳或下載檔案。 | — | REQ_F4116.5.3 | N/A |
 
 FI owner SQL evidence (2026-12-02T21:26:32+08:00): `BI_FI_AR_009` proves an empty complete capture is durable, actor/date/permission/expiry bound, SHA checked and SQL immutable. `BI_FI_AR_010` proves Posted invoice gross 105, dated credit 21 and dated collection allocation 30 yield 105/84/54; a backdated credit changes a new capture but not the old manifest. `BI_FI_AR_011` proves a Posted GL invoice without FI AR source fails 422 and saves no manifest; narrower SYS scope is denied. Targeted real SQL 3/3; full integration 1548/1548. The FI owner is internal; BI HTTP/card/E2E cases remain WU-BI-003b.
 
@@ -358,23 +358,23 @@ WU-BI-003a3a coverage (FI revenue calculation only; all SQL/HTTP/E2E cases above
 
 WU-BI-003a3b schema slice (2026-12-02T16:22:37+08:00): `BI_FI_REVENUE_001` is a real-SQL integration test for durable owner/company/actor/date storage and immutable UPDATE rejection. The test was written before the type existed and observed red at compilation. It does not establish source completeness, Snapshot cutoff, read authorization, scope, expiry, digest validation or comparison intervals; BI-KPI-001/005/007/010/011/012/017 remain TODO. Partial-result, HTTP/UI error and file categories are not applicable to this schema-only slice; they remain required for the owner reader and dashboard units.
 
-WU-BI-003a3b reader slice (2026-12-02T16:47:08+08:00), REQ_F4116.6.1, BR-BI-020–22/24–25:
+WU-BI-003a3b reader slice (2026-12-02T16:47:08+08:00), REQ_F4116.5.1, BR-BI-020–22/24–25:
 
 | Test Case ID | Category | Scenario and assertion | Level | Result | Related REQ_F |
 |---|---|---|---|---|---|
-| BI-FI-REVENUE-002 | Normal/boundary | Empty eligible SQL set commits a durable zero manifest; actor, interval and expiry are bound on read. | I | PASS 1/1, compile red then SQL green | REQ_F4116.6.1 |
-| BI-FI-REVENUE-003 | State/relation/partial | Posted SD GL key without matching FI source fails incomplete and saves no manifest; saved invoice net is exact; backdated Posted credit changes only the new capture. | I | PASS 1/1 | REQ_F4116.6.1 |
-| BI-FI-REVENUE-004 | Permission/conflict | Changed actor or date, revoked permission and expired manifest cannot be replayed. | I | PASS in 002 | REQ_F4116.6.1 |
-| BI-FI-REVENUE-005 | Integrity | A malformed manifest SHA fails closed; changed effective scope cannot replay; current and prior periods have separate saved sets. SQL unique keys prevent duplicate GL and AR source identities, while the owner rejects missing or mismatched pairs. | I | PASS in 002/003; additional duplicate-key SQL rejection remains covered by FI schema tests | REQ_F4116.6.1 |
-| BI-FI-REVENUE-006 | Error/file/UI | No HTTP or UI exists in this owner reader; 400/409/422/500/timeout user messages and file cases belong to BI dashboard unit (file upload/export is N/A). | E | N/A here | REQ_F4116.6.1 |
+| BI-FI-REVENUE-002 | Normal/boundary | Empty eligible SQL set commits a durable zero manifest; actor, interval and expiry are bound on read. | I | PASS 1/1, compile red then SQL green | REQ_F4116.5.1 |
+| BI-FI-REVENUE-003 | State/relation/partial | Posted SD GL key without matching FI source fails incomplete and saves no manifest; saved invoice net is exact; backdated Posted credit changes only the new capture. | I | PASS 1/1 | REQ_F4116.5.1 |
+| BI-FI-REVENUE-004 | Permission/conflict | Changed actor or date, revoked permission and expired manifest cannot be replayed. | I | PASS in 002 | REQ_F4116.5.1 |
+| BI-FI-REVENUE-005 | Integrity | A malformed manifest SHA fails closed; changed effective scope cannot replay; current and prior periods have separate saved sets. SQL unique keys prevent duplicate GL and AR source identities, while the owner rejects missing or mismatched pairs. | I | PASS in 002/003; additional duplicate-key SQL rejection remains covered by FI schema tests | REQ_F4116.5.1 |
+| BI-FI-REVENUE-006 | Error/file/UI | No HTTP or UI exists in this owner reader; 400/409/422/500/timeout user messages and file cases belong to BI dashboard unit (file upload/export is N/A). | E | N/A here | REQ_F4116.5.1 |
 
 | Test Case ID | Class | Scenario and assertion | Level | Related REQ_F | Status |
 |---|---|---|---|---|---|
-| BI-KPI-FI-001 | Normal/state | Posted invoice less credit uses saved base net, excludes receipt, other journal and non-Posted row. | U | REQ_F4116.6.1 | PASS |
-| BI-KPI-FI-002 | Boundary/partial | Empty set is genuine zero; credit-only result stays negative; out-of-range and after-cutoff rows excluded; decimal is exact. | U | REQ_F4116.6.1 | PASS |
-| BI-KPI-FI-003 | Duplicate/relation | Duplicate eligible source, missing journal, foreign company or currency fails incomplete. | U | REQ_F4116.6.1 | PASS |
-| BI-KPI-FI-004 | Error | Reversed or overlong interval fails invalid request; decimal overflow has named failure. | U | REQ_F4116.6.1 | PASS |
-| BI-KPI-FI-005 | Permission/file | N/A to pure calculation: owner reader must enforce permissions; no upload or export here. | - | REQ_F4116.6.1 | N/A |
+| BI-KPI-FI-001 | Normal/state | Posted invoice less credit uses saved base net, excludes receipt, other journal and non-Posted row. | U | REQ_F4116.5.1 | PASS |
+| BI-KPI-FI-002 | Boundary/partial | Empty set is genuine zero; credit-only result stays negative; out-of-range and after-cutoff rows excluded; decimal is exact. | U | REQ_F4116.5.1 | PASS |
+| BI-KPI-FI-003 | Duplicate/relation | Duplicate eligible source, missing journal, foreign company or currency fails incomplete. | U | REQ_F4116.5.1 | PASS |
+| BI-KPI-FI-004 | Error | Reversed or overlong interval fails invalid request; decimal overflow has named failure. | U | REQ_F4116.5.1 | PASS |
+| BI-KPI-FI-005 | Permission/file | N/A to pure calculation: owner reader must enforce permissions; no upload or export here. | - | REQ_F4116.5.1 | N/A |
 
 Traceability: BR-BI-020–25 → BI-KPI-001–17; owner-specific assertions 001→6.1, 002→6.2, 003→6.3, 004→6.4; common cases 005–17→6.1–4. No executable BI product test exists in this design slice.
 
@@ -475,15 +475,15 @@ Categories per `myerp-test-scenarios`. U=controller unit with mocked FI contract
 
 | Test Case ID | Class | Scenario and assertion | Level | Related REQ_F | Status |
 |---|---|---|---|---|---|
-| BI-STMT-001 | Normal | `client-statement` without `manifestId` captures through `IFinanceCustomerStatementSource` and returns FI's page unchanged; with `manifestId` rereads the same saved set (identical JSON, no new manifest). | U,I | REQ_F4116.5.4 | PASS：U `BI_STMT_001`；I `BI_STMT_HTTP_001`（同 JSON 重讀、manifest 只 1 筆） |
-| BI-STMT-002 | Normal | `supplier-statement` does the same through `IFinanceSupplierStatementSource`; Posted payable line, charges and closing equal FI. | U,I | REQ_F4116.5.5 | PASS：U `BI_STMT_002`；I `BI_STMT_HTTP_002`（Posted payable 100、404 透傳） |
-| BI-STMT-003 | Boundary | First request asking page ≠ 1 or pageSize ≠ FI first-page size captures once, then reads that page from the new manifest; page 0 / pageSize 201 and 0 partner / 367-day range return FI's 400 without BI fallback. | U,I | REQ_F4116.5.4, REQ_F4116.5.5 | PASS：U 首頁外頁 2 例、非法 page／pageSize 3 例於 capture 前拒絕；I pageSize=201 400 且不留 manifest |
-| BI-STMT-004 | Permission | Anonymous 401; BI VIEW only 403; FI STATEMENT.VIEW only 403; other company 403; export additionally needs BI EXPORT (VIEW+FI without EXPORT 403). Rechecked on every request. | U,I | REQ_F4116.5.4, REQ_F4116.5.5 | PASS：U 四個 action 權限及 8 狀態屬性；I 401、BI-only／FI-only／他公司 403、無 EXPORT 403、AR 授權讀 AP 403 |
-| BI-STMT-005 | Conflict | Saved manifest reread with changed range or by another actor returns FI's 409 `FI.STATEMENT.MANIFEST_INVALID`; export with that manifest also 409 and writes no CSV. | I | REQ_F4116.5.4, REQ_F4116.5.5 | PASS：I 換日期重讀及匯出均 409 `FI.STATEMENT.MANIFEST_INVALID`，匯出不回 CSV |
-| BI-STMT-006 | File | Export with `manifestId` streams UTF-8 BOM CSV (text localized since 009b4, see BI-STMT-009): header, opening, every saved line in FI order, `Closing`, base currency on each row; text cells formula-safe; `X-Export-Row-Count` and `X-Statement-Manifest-Id` headers. Empty statement yields Opening and Closing only. | U,I | REQ_F4116.5.4, REQ_F4116.5.5 | PASS：U 201 行兩頁、公式安全、空集合；I 客戶及供應商真實 CSV 4 行 |
-| BI-STMT-007 | File/Error | Export without `manifestId` 400; total lines above 10,000 422 `BI.STATEMENT.EXPORT_TOO_LARGE` before any byte; page reporting a different manifest/total or short line set 422 `BI.STATEMENT.SOURCE_INCONSISTENT` with no partial file. | U | REQ_F4116.5.4, REQ_F4116.5.5 | PASS：U 缺 manifest 400、10,001 行 422、換 manifest／短頁 422 均無輸出；I 缺 manifest 400 |
-| BI-STMT-008 | Partial/State/Relation | Not applicable: read-only, no batch; Posted-only, draft exclusion and partner existence (404) are FI owner rules covered by FI_STMT tests and passed through unchanged. | — | REQ_F4116.5.4, REQ_F4116.5.5 | N/A |
-| BI-STMT-009 | i18n/File | Export follows `Accept-Language`: none/zh-Hant → 列類型…／期初餘額／異動／期末餘額 and 應收／貸項／收款核銷; zh-CN/zh-Hans → simplified; en → Row type…／Opening balance／Movement／Closing balance and Charge／Credit／Collection applied; supplier → 應付／付款核銷 (Payable／Payment applied); unknown kind kept as formula-safe code; `Content-Language` echoed; row-count and manifest headers and all values identical across languages. Frontend export check accepts localized files by row count and still rejects a missing closing row. | U,I,F | REQ_F4116.5.4, REQ_F4116.5.5 | PASS：U `BI_STMT_009_*` 8 例（客戶四語言、供應商三語言、表頭唯一且公式安全）；I `BI_STMT_HTTP_001` 無標頭／zh-CN／en 同一 manifest 值相同、`BI_STMT_HTTP_002` en／zh-Hans；F Vitest BI-STMT-UI-013 |
+| BI-STMT-001 | Normal | `client-statement` without `manifestId` captures through `IFinanceCustomerStatementSource` and returns FI's page unchanged; with `manifestId` rereads the same saved set (identical JSON, no new manifest). | U,I | REQ_F4116.4.4 | PASS：U `BI_STMT_001`；I `BI_STMT_HTTP_001`（同 JSON 重讀、manifest 只 1 筆） |
+| BI-STMT-002 | Normal | `supplier-statement` does the same through `IFinanceSupplierStatementSource`; Posted payable line, charges and closing equal FI. | U,I | REQ_F4116.4.5 | PASS：U `BI_STMT_002`；I `BI_STMT_HTTP_002`（Posted payable 100、404 透傳） |
+| BI-STMT-003 | Boundary | First request asking page ≠ 1 or pageSize ≠ FI first-page size captures once, then reads that page from the new manifest; page 0 / pageSize 201 and 0 partner / 367-day range return FI's 400 without BI fallback. | U,I | REQ_F4116.4.4, REQ_F4116.4.5 | PASS：U 首頁外頁 2 例、非法 page／pageSize 3 例於 capture 前拒絕；I pageSize=201 400 且不留 manifest |
+| BI-STMT-004 | Permission | Anonymous 401; BI VIEW only 403; FI STATEMENT.VIEW only 403; other company 403; export additionally needs BI EXPORT (VIEW+FI without EXPORT 403). Rechecked on every request. | U,I | REQ_F4116.4.4, REQ_F4116.4.5 | PASS：U 四個 action 權限及 8 狀態屬性；I 401、BI-only／FI-only／他公司 403、無 EXPORT 403、AR 授權讀 AP 403 |
+| BI-STMT-005 | Conflict | Saved manifest reread with changed range or by another actor returns FI's 409 `FI.STATEMENT.MANIFEST_INVALID`; export with that manifest also 409 and writes no CSV. | I | REQ_F4116.4.4, REQ_F4116.4.5 | PASS：I 換日期重讀及匯出均 409 `FI.STATEMENT.MANIFEST_INVALID`，匯出不回 CSV |
+| BI-STMT-006 | File | Export with `manifestId` streams UTF-8 BOM CSV (text localized since 009b4, see BI-STMT-009): header, opening, every saved line in FI order, `Closing`, base currency on each row; text cells formula-safe; `X-Export-Row-Count` and `X-Statement-Manifest-Id` headers. Empty statement yields Opening and Closing only. | U,I | REQ_F4116.4.4, REQ_F4116.4.5 | PASS：U 201 行兩頁、公式安全、空集合；I 客戶及供應商真實 CSV 4 行 |
+| BI-STMT-007 | File/Error | Export without `manifestId` 400; total lines above 10,000 422 `BI.STATEMENT.EXPORT_TOO_LARGE` before any byte; page reporting a different manifest/total or short line set 422 `BI.STATEMENT.SOURCE_INCONSISTENT` with no partial file. | U | REQ_F4116.4.4, REQ_F4116.4.5 | PASS：U 缺 manifest 400、10,001 行 422、換 manifest／短頁 422 均無輸出；I 缺 manifest 400 |
+| BI-STMT-008 | Partial/State/Relation | Not applicable: read-only, no batch; Posted-only, draft exclusion and partner existence (404) are FI owner rules covered by FI_STMT tests and passed through unchanged. | — | REQ_F4116.4.4, REQ_F4116.4.5 | N/A |
+| BI-STMT-009 | i18n/File | Export follows `Accept-Language`: none/zh-Hant → 列類型…／期初餘額／異動／期末餘額 and 應收／貸項／收款核銷; zh-CN/zh-Hans → simplified; en → Row type…／Opening balance／Movement／Closing balance and Charge／Credit／Collection applied; supplier → 應付／付款核銷 (Payable／Payment applied); unknown kind kept as formula-safe code; `Content-Language` echoed; row-count and manifest headers and all values identical across languages. Frontend export check accepts localized files by row count and still rejects a missing closing row. | U,I,F | REQ_F4116.4.4, REQ_F4116.4.5 | PASS：U `BI_STMT_009_*` 8 例（客戶四語言、供應商三語言、表頭唯一且公式安全）；I `BI_STMT_HTTP_001` 無標頭／zh-CN／en 同一 manifest 值相同、`BI_STMT_HTTP_002` en／zh-Hans；F Vitest BI-STMT-UI-013 |
 
 ## WU-FI-009b2 client statement page scenarios (interface 6.15)
 
@@ -491,18 +491,18 @@ Categories per `myerp-test-scenarios`. U = Vitest `src/app/pages/bi/client-state
 
 | Test Case ID | Class | Scenario and assertion | Level | Related REQ_F | Status |
 |---|---|---|---|---|---|
-| BI-STMT-UI-001 | Normal | First load sends customerId/from/through/page=1/pageSize=50 without manifestId; shows customer, currency, cutoff and expiry with server offset, exact 19,4 opening/closing (no double rounding), translated movement kinds in FI order. | U,E | REQ_F4116.5.4 | PASS：U 001、E E2E-001 |
-| BI-STMT-UI-002 | Normal | Page 2 rereads with the returned manifestId and unchanged criteria. | U | REQ_F4116.5.4 | PASS |
-| BI-STMT-UI-003 | Boundary/Validation | No customer, 367-day range, through < from, impossible date → inline reason, no request; 366 days (leap year) accepted. | U,E | REQ_F4116.5.4 | PASS：U 003、E E2E-002 validation |
-| BI-STMT-UI-004 | Conflict | 409 on reread or export hides the old summary/lines, table says no statement, "Load again" captures without manifestId and clears the error. | U,E | REQ_F4116.5.4 | PASS：U 004/010、E E2E-002 |
-| BI-STMT-UI-005 | Error | 404, 422 incomplete, 400, 403, 500 with trace, network: named error, no statement, no success notice. | U,E | REQ_F4116.5.4 | PASS：U 005、E E2E-003 |
-| BI-STMT-UI-006 | Boundary | Empty period shows "closing equals opening" explanation and zero lines. | U,E | REQ_F4116.5.4 | PASS |
-| BI-STMT-UI-007 | Conflict | Changing customer/dates/company/grant cancels the in-flight capture and clears the shown statement. | U | REQ_F4116.5.4 | PASS |
-| BI-STMT-UI-008 | Permission | Without BI EXPORT: export disabled with reason; BI VIEW without FI AR.STATEMENT.VIEW → /forbidden with no API call. | U,E | REQ_F4116.5.4 | PASS：U 008、E E2E-004/005 |
-| BI-STMT-UI-009 | File | Export uses the viewed manifestId; downloads client-statement-<id>.csv only when manifest header matches and rows = count + 2; mismatch → "incomplete, nothing downloaded". | U,E | REQ_F4116.5.4 | PASS：U 009/012、E E2E-001 |
-| BI-STMT-UI-010 | File/Error | Export 422 too large and 409 name the reason and download nothing. | U | REQ_F4116.5.4 | PASS |
-| BI-STMT-UI-011 | i18n/Theme | zh-Hant, zh-Hans, en labels and movement kinds; export notice follows a later language switch; light/dark screenshots reviewed. | U,E | REQ_F4116.5.4 | PASS |
-| BI-STMT-UI-012 | Partial/State/Relation | Not applicable: read-only, no batch or document status; customer existence is FI's 404 (covered in 005). | — | REQ_F4116.5.4 | N/A |
+| BI-STMT-UI-001 | Normal | First load sends customerId/from/through/page=1/pageSize=50 without manifestId; shows customer, currency, cutoff and expiry with server offset, exact 19,4 opening/closing (no double rounding), translated movement kinds in FI order. | U,E | REQ_F4116.4.4 | PASS：U 001、E E2E-001 |
+| BI-STMT-UI-002 | Normal | Page 2 rereads with the returned manifestId and unchanged criteria. | U | REQ_F4116.4.4 | PASS |
+| BI-STMT-UI-003 | Boundary/Validation | No customer, 367-day range, through < from, impossible date → inline reason, no request; 366 days (leap year) accepted. | U,E | REQ_F4116.4.4 | PASS：U 003、E E2E-002 validation |
+| BI-STMT-UI-004 | Conflict | 409 on reread or export hides the old summary/lines, table says no statement, "Load again" captures without manifestId and clears the error. | U,E | REQ_F4116.4.4 | PASS：U 004/010、E E2E-002 |
+| BI-STMT-UI-005 | Error | 404, 422 incomplete, 400, 403, 500 with trace, network: named error, no statement, no success notice. | U,E | REQ_F4116.4.4 | PASS：U 005、E E2E-003 |
+| BI-STMT-UI-006 | Boundary | Empty period shows "closing equals opening" explanation and zero lines. | U,E | REQ_F4116.4.4 | PASS |
+| BI-STMT-UI-007 | Conflict | Changing customer/dates/company/grant cancels the in-flight capture and clears the shown statement. | U | REQ_F4116.4.4 | PASS |
+| BI-STMT-UI-008 | Permission | Without BI EXPORT: export disabled with reason; BI VIEW without FI AR.STATEMENT.VIEW → /forbidden with no API call. | U,E | REQ_F4116.4.4 | PASS：U 008、E E2E-004/005 |
+| BI-STMT-UI-009 | File | Export uses the viewed manifestId; downloads client-statement-<id>.csv only when manifest header matches and rows = count + 2; mismatch → "incomplete, nothing downloaded". | U,E | REQ_F4116.4.4 | PASS：U 009/012、E E2E-001 |
+| BI-STMT-UI-010 | File/Error | Export 422 too large and 409 name the reason and download nothing. | U | REQ_F4116.4.4 | PASS |
+| BI-STMT-UI-011 | i18n/Theme | zh-Hant, zh-Hans, en labels and movement kinds; export notice follows a later language switch; light/dark screenshots reviewed. | U,E | REQ_F4116.4.4 | PASS |
+| BI-STMT-UI-012 | Partial/State/Relation | Not applicable: read-only, no batch or document status; customer existence is FI's 404 (covered in 005). | — | REQ_F4116.4.4 | N/A |
 
 ## WU-FI-009b3 supplier statement page scenarios (interface 6.16)
 
@@ -510,16 +510,16 @@ Categories per `myerp-test-scenarios`. U = Vitest `src/app/pages/bi/supplier-sta
 
 | Test Case ID | Class | Scenario and assertion | Level | Related REQ_F | Status |
 |---|---|---|---|---|---|
-| BI-SSTMT-UI-001 | Normal | First load sends supplierId (never customerId) without manifestId; shows supplier, payables, signed payments applied, closing, Payable/Payment applied lines, no credits row; picker titled "Choose supplier". | U,E | REQ_F4116.5.5 | PASS：U 001、E E2E-001 |
-| BI-SSTMT-UI-002 | Normal/File | Page 2 and export reuse manifestId with supplierId; downloads supplier-statement-<id>.csv only on header/row-count match. | U,E | REQ_F4116.5.5 | PASS：U 002、E E2E-001 |
-| BI-SSTMT-UI-003 | Validation/Error | No supplier → "Choose a supplier first." with no request; 404 says the supplier (not customer) was not found; no statement shown. | U,E | REQ_F4116.5.5 | PASS：U 003、E E2E-002 |
-| BI-SSTMT-UI-004 | Permission | Client export grant does not enable supplier export (disabled with supplier reason); supplier user sees no client menu; BI VIEW without FI AP.STATEMENT.VIEW (even with AR) → /forbidden, no API call. | U,E | REQ_F4116.5.5 | PASS：U 004、E E2E-003/004 |
-| BI-SSTMT-UI-005 | Boundary | Unknown movement kind is shown as sent (not hidden); same page is not refetched. Empty period explains closing = opening. | U,E | REQ_F4116.5.5 | PASS：U 005、E E2E-002 |
-| BI-SSTMT-UI-006 | Conflict | 409 on export hides the summary, "Load again" captures a new manifest and clears the error. | E | REQ_F4116.5.5 | PASS：E E2E-002 |
-| BI-SSTMT-UI-007 | i18n/Theme | zh-Hant, zh-Hans, en titles, prompt and movement kinds; light/dark screenshots reviewed (UX P2 summary sign fixed). | U,E | REQ_F4116.5.5 | PASS：U 006、E E2E-001 |
-| BI-SSTMT-UI-008 | Partial/State/Relation | Not applicable: read-only, no batch or document status; supplier existence is FI's 404 (003). | — | REQ_F4116.5.5 | N/A |
-| BI-SSTMT-REAL-001 | Normal (real) | manager opens client statement from the menu, loads the first customer 2026-01-01～2026-12-10; ar_statement_manifest row (kind Customer, partner, company TW01, dates) matches the screen currency and line count; shown opening + charges + credits + allocations = closing; export names the same manifest. | R | REQ_F4116.5.4 | PASS 2026-12-10 |
-| BI-SSTMT-REAL-002 | Normal (real) | Same for supplier statement (kind Supplier, no credits row); demo supplier with 14 Posted lines. | R | REQ_F4116.5.5 | PASS 2026-12-10 |
+| BI-SSTMT-UI-001 | Normal | First load sends supplierId (never customerId) without manifestId; shows supplier, payables, signed payments applied, closing, Payable/Payment applied lines, no credits row; picker titled "Choose supplier". | U,E | REQ_F4116.4.5 | PASS：U 001、E E2E-001 |
+| BI-SSTMT-UI-002 | Normal/File | Page 2 and export reuse manifestId with supplierId; downloads supplier-statement-<id>.csv only on header/row-count match. | U,E | REQ_F4116.4.5 | PASS：U 002、E E2E-001 |
+| BI-SSTMT-UI-003 | Validation/Error | No supplier → "Choose a supplier first." with no request; 404 says the supplier (not customer) was not found; no statement shown. | U,E | REQ_F4116.4.5 | PASS：U 003、E E2E-002 |
+| BI-SSTMT-UI-004 | Permission | Client export grant does not enable supplier export (disabled with supplier reason); supplier user sees no client menu; BI VIEW without FI AP.STATEMENT.VIEW (even with AR) → /forbidden, no API call. | U,E | REQ_F4116.4.5 | PASS：U 004、E E2E-003/004 |
+| BI-SSTMT-UI-005 | Boundary | Unknown movement kind is shown as sent (not hidden); same page is not refetched. Empty period explains closing = opening. | U,E | REQ_F4116.4.5 | PASS：U 005、E E2E-002 |
+| BI-SSTMT-UI-006 | Conflict | 409 on export hides the summary, "Load again" captures a new manifest and clears the error. | E | REQ_F4116.4.5 | PASS：E E2E-002 |
+| BI-SSTMT-UI-007 | i18n/Theme | zh-Hant, zh-Hans, en titles, prompt and movement kinds; light/dark screenshots reviewed (UX P2 summary sign fixed). | U,E | REQ_F4116.4.5 | PASS：U 006、E E2E-001 |
+| BI-SSTMT-UI-008 | Partial/State/Relation | Not applicable: read-only, no batch or document status; supplier existence is FI's 404 (003). | — | REQ_F4116.4.5 | N/A |
+| BI-SSTMT-REAL-001 | Normal (real) | manager opens client statement from the menu, loads the first customer 2026-01-01～2026-12-10; ar_statement_manifest row (kind Customer, partner, company TW01, dates) matches the screen currency and line count; shown opening + charges + credits + allocations = closing; export names the same manifest. | R | REQ_F4116.4.4 | PASS 2026-12-10 |
+| BI-SSTMT-REAL-002 | Normal (real) | Same for supplier statement (kind Supplier, no credits row); demo supplier with 14 Posted lines. | R | REQ_F4116.4.5 | PASS 2026-12-10 |
 
 ## WU-BI-002c6a purchase report frozen CSV export (REQ_F4116.1.2–4, ADR-267)
 
@@ -560,25 +560,25 @@ WU-BI-SD-GROUPBY-P1 scenario inventory (REQ_F4116.2.3–4; myerp-test-scenarios)
 
 Traceability: REQ_F4116.2.2–4 → BR-BI-037, BR-BI-038 → BI-SD-EXP-001–012; BI-OPS-018 SD part done (INV c6c).
 
-## WU-BI-002c6c inventory report frozen CSV export (REQ_F4116.4.1–3, ADR-269)
+## WU-BI-002c6c inventory report frozen CSV export (REQ_F4116.3.1–3, ADR-269)
 
 | Test Case ID | Category | Scenario | Layer | Result | Related REQ_F |
 |---|---|---|---|---|---|
-| BI-INV-EXP-001 | Normal | Detail export follows nextToken across two pages in owner order; source types translated (transfer both legs), unknown `=CMD` type formula-safe, blank location, local posted time; headers, filename, row count. | U | PASS `BiInventoryReportExportTests` | REQ_F4116.4.1, REQ_F4116.4.2, REQ_F4116.4.3 |
-| BI-INV-EXP-002 | Normal | Balance (zh-Hant default, negative closing 是/否, blank location) and summary (zh-CN → zh-Hans, 入库/出库, 0.000001 quantity kept); no total row. | U | PASS | REQ_F4116.4.1, REQ_F4116.4.2, REQ_F4116.4.3 |
-| BI-INV-EXP-003 | Boundary | Missing/blank sourceSetToken, continuationToken or page 3 → 400 on all three routes, no owner read. | U,I | PASS | REQ_F4116.4.1, REQ_F4116.4.2, REQ_F4116.4.3 |
-| BI-INV-EXP-004 | Boundary | 10,001 rows → 422 `BI.REPORT.EXPORT_TOO_LARGE` after one read, no byte (500-read cap is shared code, BI-PUR-EXP-004). | U | PASS | REQ_F4116.4.1, REQ_F4116.4.2, REQ_F4116.4.3 |
-| BI-INV-EXP-005 | Duplicate/conflict | Second page with changed source-row/opening/inbound/negative count, total count, source set, through date or page number, a short page or extra continuation → 422 `BI.REPORT.SOURCE_INCONSISTENT`; balance and summary pages checked the same way. | U | PASS (10 + 2 cases) | REQ_F4116.4.1, REQ_F4116.4.2, REQ_F4116.4.3 |
-| BI-INV-EXP-006 | Permission | Each action carries BI VIEW + BI EXPORT + INV VIEW and documents 200/400/401/403/409/422/500; permission registered. Real HTTP: anonymous 401, no EXPORT 403 (all three routes), another actor's set 400, changed page size 400. | U,I | PASS | REQ_F4116.4.1, REQ_F4116.4.2, REQ_F4116.4.3 |
-| BI-INV-EXP-007 | Partial result | Empty set in zh-TW: zh-Hant header only, row count 0. | U | PASS | REQ_F4116.4.1, REQ_F4116.4.2, REQ_F4116.4.3 |
-| BI-INV-EXP-008 | File | Three languages: distinct formula-safe titles per view; eleven source types distinct and translated; directions and yes/no distinct; unknown codes formula-safe. | U | PASS | REQ_F4116.4.1, REQ_F4116.4.2, REQ_F4116.4.3 |
-| BI-INV-EXP-009 | Normal/read-only | Real SQL/HTTP: view detail at pageSize 1, post another movement, export in en → BOM, text/csv, 3 rows (not 4), both transfer legs, unknown source code kept; balance zh-Hant 2 rows (A 5+1.25−2=4.25, B 2) with no total row; summary zh-Hans counts sum to 3; no new `inv_report_manifest` row. | I | PASS `BI_INV_EXP_009` | REQ_F4116.4.1, REQ_F4116.4.2, REQ_F4116.4.3 |
-| BI-INV-EXP-010 | State/relation | Opening, status/date inclusion and historical MD IDs are INV-owned (BI-INV-FREEZE-001/004/006); export copies saved rows. | - | N/A (owner-covered) | REQ_F4116.4.1, REQ_F4116.4.2, REQ_F4116.4.3 |
-| BI-INV-EXP-011 | Error/UI | 409 expiry, network failure, translated UI outcomes, ID → name display. | E | TODO 002c7c | REQ_F4116.4.1, REQ_F4116.4.2, REQ_F4116.4.3 |
+| BI-INV-EXP-001 | Normal | Detail export follows nextToken across two pages in owner order; source types translated (transfer both legs), unknown `=CMD` type formula-safe, blank location, local posted time; headers, filename, row count. | U | PASS `BiInventoryReportExportTests` | REQ_F4116.3.1, REQ_F4116.3.2, REQ_F4116.3.3 |
+| BI-INV-EXP-002 | Normal | Balance (zh-Hant default, negative closing 是/否, blank location) and summary (zh-CN → zh-Hans, 入库/出库, 0.000001 quantity kept); no total row. | U | PASS | REQ_F4116.3.1, REQ_F4116.3.2, REQ_F4116.3.3 |
+| BI-INV-EXP-003 | Boundary | Missing/blank sourceSetToken, continuationToken or page 3 → 400 on all three routes, no owner read. | U,I | PASS | REQ_F4116.3.1, REQ_F4116.3.2, REQ_F4116.3.3 |
+| BI-INV-EXP-004 | Boundary | 10,001 rows → 422 `BI.REPORT.EXPORT_TOO_LARGE` after one read, no byte (500-read cap is shared code, BI-PUR-EXP-004). | U | PASS | REQ_F4116.3.1, REQ_F4116.3.2, REQ_F4116.3.3 |
+| BI-INV-EXP-005 | Duplicate/conflict | Second page with changed source-row/opening/inbound/negative count, total count, source set, through date or page number, a short page or extra continuation → 422 `BI.REPORT.SOURCE_INCONSISTENT`; balance and summary pages checked the same way. | U | PASS (10 + 2 cases) | REQ_F4116.3.1, REQ_F4116.3.2, REQ_F4116.3.3 |
+| BI-INV-EXP-006 | Permission | Each action carries BI VIEW + BI EXPORT + INV VIEW and documents 200/400/401/403/409/422/500; permission registered. Real HTTP: anonymous 401, no EXPORT 403 (all three routes), another actor's set 400, changed page size 400. | U,I | PASS | REQ_F4116.3.1, REQ_F4116.3.2, REQ_F4116.3.3 |
+| BI-INV-EXP-007 | Partial result | Empty set in zh-TW: zh-Hant header only, row count 0. | U | PASS | REQ_F4116.3.1, REQ_F4116.3.2, REQ_F4116.3.3 |
+| BI-INV-EXP-008 | File | Three languages: distinct formula-safe titles per view; eleven source types distinct and translated; directions and yes/no distinct; unknown codes formula-safe. | U | PASS | REQ_F4116.3.1, REQ_F4116.3.2, REQ_F4116.3.3 |
+| BI-INV-EXP-009 | Normal/read-only | Real SQL/HTTP: view detail at pageSize 1, post another movement, export in en → BOM, text/csv, 3 rows (not 4), both transfer legs, unknown source code kept; balance zh-Hant 2 rows (A 5+1.25−2=4.25, B 2) with no total row; summary zh-Hans counts sum to 3; no new `inv_report_manifest` row. | I | PASS `BI_INV_EXP_009` | REQ_F4116.3.1, REQ_F4116.3.2, REQ_F4116.3.3 |
+| BI-INV-EXP-010 | State/relation | Opening, status/date inclusion and historical MD IDs are INV-owned (BI-INV-FREEZE-001/004/006); export copies saved rows. | - | N/A (owner-covered) | REQ_F4116.3.1, REQ_F4116.3.2, REQ_F4116.3.3 |
+| BI-INV-EXP-011 | Error/UI | 409 expiry, network failure, translated UI outcomes, ID → name display. | E | TODO 002c7c | REQ_F4116.3.1, REQ_F4116.3.2, REQ_F4116.3.3 |
 
 BI-INV-FREEZE-008: API export DONE 2026-12-11T01:58:53+08:00 (BI-INV-EXP-001–009); import N/A; UI part in 002c7.
 
-Traceability: REQ_F4116.4.1–3 → BR-BI-037, BR-BI-039 → BI-INV-EXP-001–011; BI-OPS-018 PUR/SD/INV API parts done (UI 002c7).
+Traceability: REQ_F4116.3.1–3 → BR-BI-037, BR-BI-039 → BI-INV-EXP-001–011; BI-OPS-018 PUR/SD/INV API parts done (UI 002c7).
 
 ## WU-BI-002c7a Purchase report page (interfaces 6.2–6.4, 2026-12-11T02:14:25+08:00)
 
@@ -632,24 +632,24 @@ Scenario categories (myerp-test-scenarios): normal, boundary, conflict, partial,
 
 | Test Case ID | Category | Scenario | Level | Status | Related REQ_F |
 |---|---|---|---|---|---|
-| BI-INV-UI-001 | Normal | Fresh capture (balance view) shows period, cutoff, opening/movement/in/out counts, keys with negative count; MD names; exact base-unit quantities beyond double precision; negative closing in error color with label; no-location "—"; inactive/unknown item shows `#id`; locations loaded only for warehouses with a location row. | U,E | DONE | REQ_F4116.4.1, REQ_F4116.4.2, REQ_F4116.4.3 |
-| BI-INV-UI-002 | Boundary | Empty dates, > 366 days, through < from: inline reason, no request. | U,E | DONE | REQ_F4116.4.1, REQ_F4116.4.2, REQ_F4116.4.3 |
-| BI-INV-UI-003 | Relation | Switching view reopens the same saved set with `sourceSetToken`; transfer legs both shown; source type and direction translated; names load once per company. | U,E | DONE | REQ_F4116.4.1, REQ_F4116.4.2, REQ_F4116.4.3 |
-| BI-INV-UI-004 | Boundary | Next follows the view `nextToken`; Previous rereads stored token or page 1 with `sourceSetToken`; never a fresh capture. | U | DONE | REQ_F4116.4.1, REQ_F4116.4.2, REQ_F4116.4.3 |
-| BI-INV-UI-005 | File | Export downloads only when data rows = `X-Export-Row-Count` (no total row, ADR-269); file name `<view>-<from>-<through>.csv`. | U,E | DONE | REQ_F4116.4.1, REQ_F4116.4.2, REQ_F4116.4.3 |
-| BI-INV-UI-006 | File | Extra (total) row or missing count header rejected; nothing downloaded. | U | DONE | REQ_F4116.4.1, REQ_F4116.4.2, REQ_F4116.4.3 |
-| BI-INV-UI-007 | Permission | Without `BI.INVENTORY_REPORT.EXPORT` the button is disabled with a visible reason; route guard needs BI and INV VIEW. | U | DONE | REQ_F4116.4.1, REQ_F4116.4.2, REQ_F4116.4.3 |
-| BI-INV-UI-008 | Conflict | 409 `INV.REPORT.MANIFEST_EXPIRED` hides the old page; "Run again" captures fresh with the same criteria. | U,E | DONE | REQ_F4116.4.1, REQ_F4116.4.2, REQ_F4116.4.3 |
-| BI-INV-UI-009 | Error | 400 → stale + rerun; 403 denied, no rerun; 500 trace ID; 422 `INV.REPORT.SOURCE_LIMIT` and `SOURCE_INCOMPLETE` named. | U | DONE | REQ_F4116.4.1, REQ_F4116.4.2, REQ_F4116.4.3 |
-| BI-INV-UI-010 | Error | Export 422 EXPORT_TOO_LARGE / SOURCE_INCONSISTENT named, nothing downloaded, viewed page kept; inconsistent offers rerun. | U | DONE | REQ_F4116.4.1, REQ_F4116.4.2, REQ_F4116.4.3 |
-| BI-INV-UI-011 | Normal/state | Item, warehouse, location IDs sent; location disabled with a reason until a warehouse is chosen; clearing the warehouse clears the location and the shown report. | U,E | DONE | REQ_F4116.4.1, REQ_F4116.4.2, REQ_F4116.4.3 |
-| BI-INV-UI-012 | Partial | Empty set: balance and movement views state their own reason; export disabled. | U,E | DONE | REQ_F4116.4.1, REQ_F4116.4.2, REQ_F4116.4.3 |
-| BI-INV-UI-013 | State | zh-Hant / zh-Hans / en labels; unknown source type and direction shown as sent; name lookup failure keeps IDs with a note; light/dark screenshots. | U,E | DONE | REQ_F4116.4.1, REQ_F4116.4.2, REQ_F4116.4.3 |
-| BI-INV-UI-014 | Boundary | Decimal text parsing (incl. negative), file name, export row check helpers. | U | DONE | REQ_F4116.4.1, REQ_F4116.4.2, REQ_F4116.4.3 |
-| BI-INV-UI-015 | State | Not applicable: read-only report has no draft/approve/post actions. | - | N/A | REQ_F4116.4.1, REQ_F4116.4.2, REQ_F4116.4.3 |
-| BI-INV-UI-016 | Real data | Real-API Playwright (screen ↔ saved INV rows) not in this unit; owner/facade data asserted by BI_INV_FREEZE_005 and BI_INV_EXP_009 real SQL/HTTP. Run with the BI real-API E2E (BI-PUR-UI-016, BI-SD-UI-016). | E | TODO | REQ_F4116.4.1, REQ_F4116.4.2, REQ_F4116.4.3 |
+| BI-INV-UI-001 | Normal | Fresh capture (balance view) shows period, cutoff, opening/movement/in/out counts, keys with negative count; MD names; exact base-unit quantities beyond double precision; negative closing in error color with label; no-location "—"; inactive/unknown item shows `#id`; locations loaded only for warehouses with a location row. | U,E | DONE | REQ_F4116.3.1, REQ_F4116.3.2, REQ_F4116.3.3 |
+| BI-INV-UI-002 | Boundary | Empty dates, > 366 days, through < from: inline reason, no request. | U,E | DONE | REQ_F4116.3.1, REQ_F4116.3.2, REQ_F4116.3.3 |
+| BI-INV-UI-003 | Relation | Switching view reopens the same saved set with `sourceSetToken`; transfer legs both shown; source type and direction translated; names load once per company. | U,E | DONE | REQ_F4116.3.1, REQ_F4116.3.2, REQ_F4116.3.3 |
+| BI-INV-UI-004 | Boundary | Next follows the view `nextToken`; Previous rereads stored token or page 1 with `sourceSetToken`; never a fresh capture. | U | DONE | REQ_F4116.3.1, REQ_F4116.3.2, REQ_F4116.3.3 |
+| BI-INV-UI-005 | File | Export downloads only when data rows = `X-Export-Row-Count` (no total row, ADR-269); file name `<view>-<from>-<through>.csv`. | U,E | DONE | REQ_F4116.3.1, REQ_F4116.3.2, REQ_F4116.3.3 |
+| BI-INV-UI-006 | File | Extra (total) row or missing count header rejected; nothing downloaded. | U | DONE | REQ_F4116.3.1, REQ_F4116.3.2, REQ_F4116.3.3 |
+| BI-INV-UI-007 | Permission | Without `BI.INVENTORY_REPORT.EXPORT` the button is disabled with a visible reason; route guard needs BI and INV VIEW. | U | DONE | REQ_F4116.3.1, REQ_F4116.3.2, REQ_F4116.3.3 |
+| BI-INV-UI-008 | Conflict | 409 `INV.REPORT.MANIFEST_EXPIRED` hides the old page; "Run again" captures fresh with the same criteria. | U,E | DONE | REQ_F4116.3.1, REQ_F4116.3.2, REQ_F4116.3.3 |
+| BI-INV-UI-009 | Error | 400 → stale + rerun; 403 denied, no rerun; 500 trace ID; 422 `INV.REPORT.SOURCE_LIMIT` and `SOURCE_INCOMPLETE` named. | U | DONE | REQ_F4116.3.1, REQ_F4116.3.2, REQ_F4116.3.3 |
+| BI-INV-UI-010 | Error | Export 422 EXPORT_TOO_LARGE / SOURCE_INCONSISTENT named, nothing downloaded, viewed page kept; inconsistent offers rerun. | U | DONE | REQ_F4116.3.1, REQ_F4116.3.2, REQ_F4116.3.3 |
+| BI-INV-UI-011 | Normal/state | Item, warehouse, location IDs sent; location disabled with a reason until a warehouse is chosen; clearing the warehouse clears the location and the shown report. | U,E | DONE | REQ_F4116.3.1, REQ_F4116.3.2, REQ_F4116.3.3 |
+| BI-INV-UI-012 | Partial | Empty set: balance and movement views state their own reason; export disabled. | U,E | DONE | REQ_F4116.3.1, REQ_F4116.3.2, REQ_F4116.3.3 |
+| BI-INV-UI-013 | State | zh-Hant / zh-Hans / en labels; unknown source type and direction shown as sent; name lookup failure keeps IDs with a note; light/dark screenshots. | U,E | DONE | REQ_F4116.3.1, REQ_F4116.3.2, REQ_F4116.3.3 |
+| BI-INV-UI-014 | Boundary | Decimal text parsing (incl. negative), file name, export row check helpers. | U | DONE | REQ_F4116.3.1, REQ_F4116.3.2, REQ_F4116.3.3 |
+| BI-INV-UI-015 | State | Not applicable: read-only report has no draft/approve/post actions. | - | N/A | REQ_F4116.3.1, REQ_F4116.3.2, REQ_F4116.3.3 |
+| BI-INV-UI-016 | Real data | Real-API Playwright (screen ↔ saved INV rows) not in this unit; owner/facade data asserted by BI_INV_FREEZE_005 and BI_INV_EXP_009 real SQL/HTTP. Run with the BI real-API E2E (BI-PUR-UI-016, BI-SD-UI-016). | E | TODO | REQ_F4116.3.1, REQ_F4116.3.2, REQ_F4116.3.3 |
 
-Traceability: REQ_F4116.4.1–3 → REQ_IO_A6.9.1–8 → BI-INV-UI-001～016; BI-INV-FREEZE-005/007/008 UI parts and BI-OPS-006 E (mocked) covered here.
+Traceability: REQ_F4116.3.1–3 → REQ_IO_A6.9.1–8 → BI-INV-UI-001～016; BI-INV-FREEZE-005/007/008 UI parts and BI-OPS-006 E (mocked) covered here.
 
 ## WU-BI-002c7e1 Purchase order tracking page (interface 6.1, 2026-12-11T06:05:17+08:00)
 
@@ -718,24 +718,24 @@ Traceability: REQ_F4116.1.5 / REQ_F4116.2.5 → BR-BI-040 → BI-TRACK-EXP-001�
 
 | ID | Category | Scenario and acceptance | Level | Requirement | Status |
 |---|---|---|---|---|---|
-| BI-FIN-UI-001 | Normal | AR first read sends the filters without a token; exact full-set totals, rows and page count. | U,E | REQ_F4116.5.3 | DONE |
-| BI-FIN-UI-002 | Normal | AP sends the supplier; other income/expense sends its range and direction; kind by name or ordinal; expense is negative. | U,E | REQ_F4116.5.2, 5.6 | DONE |
-| BI-FIN-UI-003 | Normal | Next follows the token; Previous and an already read page send nothing. | U,E | REQ_F4116.5.2–3 | DONE |
-| BI-FIN-UI-004 | Boundary | Empty or impossible dates, reversed range and 367 days send nothing; 366 days in a leap year is accepted. | U,E | REQ_F4116.5.2–3, 5.6 | DONE |
-| BI-FIN-UI-005 | File | Each report downloads only when the file holds the header count plus its scope and trailer rows. | U,E | REQ_F4116.5.7 | DONE |
-| BI-FIN-UI-006 | File | Export from page 2 sends the first page's token. | U,E | REQ_F4116.5.7 | DONE |
-| BI-FIN-UI-007 | Conflict | Turning the page during an export still delivers the file and frees the button. | U,E | REQ_F4116.5.7 | DONE (defect fixed) |
-| BI-FIN-UI-008 | Conflict | A set that expires during an export drops the late file; the new set can be exported. | U | REQ_F4116.5.7 | DONE (defect fixed) |
-| BI-FIN-UI-009 | Error | 400 and 409 hide the old page; Run again starts a new set. | U,E | REQ_F4116.5.2–3 | DONE |
-| BI-FIN-UI-010 | Permission | 403 on the next page hides the rows already shown; 403 on export keeps them. | U,E (E: next page) | REQ_F4116.5.2–3 | DONE (defect fixed) |
-| BI-FIN-UI-011 | Error | 404 and each 422 name the cause; 500 shows the trace ID; network failure is an error. | U,E | REQ_F4116.5.2–3 | DONE |
-| BI-FIN-UI-012 | Error | A 500 on a later page keeps the shown page; Previous clears the message. | U | REQ_F4116.5.2–3 | DONE (defect fixed) |
-| BI-FIN-UI-013 | Permission | Without EXPORT the button is disabled with a reason and nothing is sent. | U,E | REQ_F4116.5.7 | DONE |
-| BI-FIN-UI-014 | Partial result | An empty set states its reason and cannot be exported. | U,E | REQ_F4116.5.2–3 | DONE |
-| BI-FIN-UI-015 | State | A criteria or company change cancels the read and clears partner, rows and tokens. | U | REQ_F4116.5.2–3 | DONE |
-| BI-FIN-UI-016 | Read/UI | The source column names the document in three languages; an unknown code is shown as sent. | U,E | REQ_F4116.5.2–3 | DONE |
-| BI-FIN-UI-017 | Read/UI | The wide table scrolls inside itself and does not widen the page. | E | REQ_F4116.5.2–3 | DONE (defect fixed) |
-| BI-FIN-REAL-001～003 | Normal | AP, AR and other income/expense: totals and counts equal SQL sums of the posted tables, one saved set holds every row, the file has every row, one export audit row is written and no posted row changes. | E (real) | REQ_F4116.5.2–3, 5.6–7 | DONE |
-| BI-FIN-REAL-004 | Permission | A manager reads AP detail but cannot export it: disabled on the page, 403 from the API, no audit row. | E (real) | REQ_F4116.5.7 | DONE |
+| BI-FIN-UI-001 | Normal | AR first read sends the filters without a token; exact full-set totals, rows and page count. | U,E | REQ_F4116.4.3 | DONE |
+| BI-FIN-UI-002 | Normal | AP sends the supplier; other income/expense sends its range and direction; kind by name or ordinal; expense is negative. | U,E | REQ_F4116.4.2, 4.6 | DONE |
+| BI-FIN-UI-003 | Normal | Next follows the token; Previous and an already read page send nothing. | U,E | REQ_F4116.4.2–3 | DONE |
+| BI-FIN-UI-004 | Boundary | Empty or impossible dates, reversed range and 367 days send nothing; 366 days in a leap year is accepted. | U,E | REQ_F4116.4.2–3, 4.6 | DONE |
+| BI-FIN-UI-005 | File | Each report downloads only when the file holds the header count plus its scope and trailer rows. | U,E | REQ_F4116.4.7 | DONE |
+| BI-FIN-UI-006 | File | Export from page 2 sends the first page's token. | U,E | REQ_F4116.4.7 | DONE |
+| BI-FIN-UI-007 | Conflict | Turning the page during an export still delivers the file and frees the button. | U,E | REQ_F4116.4.7 | DONE (defect fixed) |
+| BI-FIN-UI-008 | Conflict | A set that expires during an export drops the late file; the new set can be exported. | U | REQ_F4116.4.7 | DONE (defect fixed) |
+| BI-FIN-UI-009 | Error | 400 and 409 hide the old page; Run again starts a new set. | U,E | REQ_F4116.4.2–3 | DONE |
+| BI-FIN-UI-010 | Permission | 403 on the next page hides the rows already shown; 403 on export keeps them. | U,E (E: next page) | REQ_F4116.4.2–3 | DONE (defect fixed) |
+| BI-FIN-UI-011 | Error | 404 and each 422 name the cause; 500 shows the trace ID; network failure is an error. | U,E | REQ_F4116.4.2–3 | DONE |
+| BI-FIN-UI-012 | Error | A 500 on a later page keeps the shown page; Previous clears the message. | U | REQ_F4116.4.2–3 | DONE (defect fixed) |
+| BI-FIN-UI-013 | Permission | Without EXPORT the button is disabled with a reason and nothing is sent. | U,E | REQ_F4116.4.7 | DONE |
+| BI-FIN-UI-014 | Partial result | An empty set states its reason and cannot be exported. | U,E | REQ_F4116.4.2–3 | DONE |
+| BI-FIN-UI-015 | State | A criteria or company change cancels the read and clears partner, rows and tokens. | U | REQ_F4116.4.2–3 | DONE |
+| BI-FIN-UI-016 | Read/UI | The source column names the document in three languages; an unknown code is shown as sent. | U,E | REQ_F4116.4.2–3 | DONE |
+| BI-FIN-UI-017 | Read/UI | The wide table scrolls inside itself and does not widen the page. | E | REQ_F4116.4.2–3 | DONE (defect fixed) |
+| BI-FIN-REAL-001～003 | Normal | AP, AR and other income/expense: totals and counts equal SQL sums of the posted tables, one saved set holds every row, the file has every row, one export audit row is written and no posted row changes. | E (real) | REQ_F4116.4.2–3, 4.6–7 | DONE |
+| BI-FIN-REAL-004 | Permission | A manager reads AP detail but cannot export it: disabled on the page, 403 from the API, no audit row. | E (real) | REQ_F4116.4.7 | DONE |
 
 Not applicable: duplicate codes, soft-deleted code reuse, approval states and import files; the pages are read-only and have no upload.

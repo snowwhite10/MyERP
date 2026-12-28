@@ -5,7 +5,7 @@ namespace MyERP.ArchitectureTests;
 /// <summary>
 /// FI-FX-VAL（純規則部分）：期末估值以保存期末匯率對未結原幣計目標本位，目標減目前帳面（未解除歷史本位＋仍附著的
 /// 未實現覆蓋）得估值差額；結算按累計比例釋放既有覆蓋，全額結清覆蓋歸零，已實現匯差仍以歷史本位計算
-/// （REQ_F4115.18.4／18.5、BR-FI-117／118、ADR-085）。不涉及 cutoff、manifest、政策、SQL、鎖、GL 或畫面。
+/// （REQ_F4115.19.4／19.5、BR-FI-117／118、ADR-085）。不涉及 cutoff、manifest、政策、SQL、鎖、GL 或畫面。
 /// </summary>
 public sealed class FxUnrealisedOverlayRulesTests
 {

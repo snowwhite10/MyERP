@@ -23,7 +23,7 @@ using MyERP.Shared.Security;
 namespace MyERP.IntegrationTests;
 
 /// <summary>
-/// WU-BI-002b2（REQ_F4116.4.1～3，BI-INV-FREEZE-002／005／007，BI-OPS-006／010／013／014 的 INV 部分，ADR-263）：
+/// WU-BI-002b2（REQ_F4116.3.1～3，BI-INV-FREEZE-002／005／007，BI-OPS-006／010／013／014 的 INV 部分，ADR-263）：
 /// INV 擁有者以同一保存 Posted 流水集合（含期初）提供明細、結存與匯總三視圖；固定跨頁 token 與來源集合 token
 /// 綁定公司、actor 權限摘要、篩選與頁大小；每頁重驗 INV.REPORT.VIEW 與公司範圍；倒填提交不進入舊集合。
 /// </summary>

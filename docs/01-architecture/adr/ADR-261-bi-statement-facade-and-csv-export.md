@@ -6,7 +6,7 @@ Work unit: WU-FI-009b1
 
 ## Context
 
-REQ_F4116.5.4–5 need authorised BI client and supplier statements whose every page and export use one FI source set. FI already owns the statement (ADR-249, ADR-260): `IFinanceCustomerStatementSource` / `IFinanceSupplierStatementSource` capture a Posted set into an immutable actor-bound manifest (10-minute expiry) and read pages of 1–200 lines. WU-BI-000d planned the BI routes but left export format and export authority open; the other-income design mentions Excel.
+REQ_F4116.4.4–5 need authorised BI client and supplier statements whose every page and export use one FI source set. FI already owns the statement (ADR-249, ADR-260): `IFinanceCustomerStatementSource` / `IFinanceSupplierStatementSource` capture a Posted set into an immutable actor-bound manifest (10-minute expiry) and read pages of 1–200 lines. WU-BI-000d planned the BI routes but left export format and export authority open; the other-income design mentions Excel.
 
 ## Decision
 

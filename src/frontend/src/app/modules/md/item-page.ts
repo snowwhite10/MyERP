@@ -32,7 +32,7 @@ import { ItemAttributeDialog } from './item-attribute-dialog';
 import { PartnerImportDialog } from './partner-import-dialog';
 
 /**
- * 物料主檔維護（介面 7.11–7.13）、物料專屬換算（介面 7.72）、圖片（介面 7.15）與屬性（介面 7.16）：
+ * 物料主檔維護（介面 7.11–7.13）、物料專屬換算（介面 7.71）、圖片（介面 7.15）與屬性（介面 7.16）：
  * 只讀參照權限與新增／修改物料權限獨立。
  */
 @Component({

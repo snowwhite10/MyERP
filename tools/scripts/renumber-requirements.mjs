@@ -13,6 +13,9 @@
 //   --plan <file>              where to write the mapping (default .tools/renumber-plan.md).
 //   --order 1,2,4,5,6,7,8,3    new module order by current number: the first listed becomes module 1, and so on;
 //                              modules not listed keep their relative order after the listed ones.
+//   --sub-last 5.13,5.20       moves these sub-functions (current numbers) to the end of their module, in the order
+//                              listed, so that undeveloped sub-functions can be left out of the documents without a gap.
+//   --iface-last 7.69          the same for interfaces (current numbers).
 //
 // Not touched: MASTER_PROMPT.md (examples), docs/reference/, docs/99-output/ (regenerated),
 // DocGen unit-test fixtures (synthetic IDs). In docs/00-management/reference-notes.md only the MyERP columns change.
@@ -26,10 +29,13 @@ const apply = args.includes('--apply');
 const internal = new Map(); // "m.s" -> prefix
 let planFile = path.join(root, '.tools', 'renumber-plan.md');
 let order = [];
+const subLast = []; const ifaceLast = [];
 for (let i = 0; i < args.length; i++) {
   if (args[i] === '--internal') { const [k, v] = args[++i].split('='); internal.set(k, v); }
   if (args[i] === '--plan') planFile = path.resolve(root, args[++i]);
   if (args[i] === '--order') order = args[++i].split(',').map(Number);
+  if (args[i] === '--sub-last') subLast.push(...args[++i].split(','));
+  if (args[i] === '--iface-last') ifaceLast.push(...args[++i].split(','));
 }
 
 const read = f => fs.readFileSync(path.join(root, f), 'utf8');
@@ -65,6 +71,13 @@ if (tracked.includes(planned)) for (const r of tableRows(read(planned), h => h[0
 
 // ---------- 2. build maps ----------
 const sorted = s => [...s].sort((a, b) => a - b);
+// current numbers of one module's entries, with the ones named in `last` moved to the end in the listed order
+const arranged = (m, s, last) => {
+  const all = sorted(s);
+  const tail = last.filter(k => +k.split('.')[0] === m).map(k => +k.split('.')[1]);
+  for (const k of tail) if (!all.includes(k)) throw new Error(`${m}.${k} is not defined`);
+  return [...all.filter(x => !tail.includes(x)), ...tail];
+};
 const modules = sorted(new Set([...subFns.keys(), ...ifaces.keys()]));
 for (const m of order) if (!modules.includes(m)) throw new Error(`--order names module ${m}, which has no definitions`);
 const ordered = [...new Set(order), ...modules.filter(m => !order.includes(m))];
@@ -72,7 +85,7 @@ const modMap = new Map(ordered.map((m, i) => [m, i + 1]));
 const subMap = new Map();   // "m.s" -> new sub (number) | {internal: prefix}
 for (const m of modules) {
   let n = 0;
-  for (const s of sorted(subFns.get(m) ?? [])) {
+  for (const s of arranged(m, subFns.get(m) ?? [], subLast)) {
     const key = `${m}.${s}`;
     subMap.set(key, internal.has(key) ? { internal: internal.get(key) } : ++n);
   }
@@ -85,7 +98,7 @@ for (const [key, seqs] of fDefs) {
   });
 }
 const ifMap = new Map();    // "m.i" -> "M.I"
-for (const m of modules) sorted(ifaces.get(m) ?? []).forEach((i, k) => ifMap.set(`${m}.${i}`, `${modMap.get(m)}.${k + 1}`));
+for (const m of modules) arranged(m, ifaces.get(m) ?? [], ifaceLast).forEach((i, k) => ifMap.set(`${m}.${i}`, `${modMap.get(m)}.${k + 1}`));
 const dsMap = new Map(sorted(dsDefs).map((d, i) => [d, i + 1]));
 
 // ---------- 3. replacement functions ----------

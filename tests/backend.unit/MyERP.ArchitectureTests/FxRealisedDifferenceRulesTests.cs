@@ -4,7 +4,7 @@ namespace MyERP.ArchitectureTests;
 
 /// <summary>
 /// FI-FX-003／004／007／009／010／026（純規則部分）：單一外幣 AR／AP 敞口逐筆收付款分配的原幣解除、歷史本位幣
-/// 按累計比例解除（末筆吸收尾差）、結算本位幣與已實現匯差方向（REQ_F4115.18.2／18.3、BR-FI-114～116、ADR-084）。
+/// 按累計比例解除（末筆吸收尾差）、結算本位幣與已實現匯差方向（REQ_F4115.19.2／19.3、BR-FI-114～116、ADR-084）。
 /// 不涉及 SQL、鎖、GL 過帳、未實現覆蓋釋放或畫面；已提交的累計解除額由呼叫端在交易內讀取後傳入。
 /// </summary>
 public sealed class FxRealisedDifferenceRulesTests

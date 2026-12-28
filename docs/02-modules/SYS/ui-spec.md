@@ -266,9 +266,9 @@ WU-UI-ENTERSUBMIT（2026-12-19T04:08:46+08:00）：本模組有 `(ngSubmit)` 的
 | 7.66 | Confirmation / Prompt Box Interface | REQ_F4117.28.1, REQ_F4117.28.2 |
 | 7.67 | Select Dialog Interface | REQ_F4117.28.3 |
 | 7.68 | Standard List Page Template | REQ_F4117.28.4, REQ_F4117.28.6 |
-| 7.69 | Standard Document Page Template | REQ_F4117.28.5, REQ_F4117.28.6 |
-| 7.70 | IP Whitelist Interface | REQ_F4117.29.1, REQ_F4117.29.2, REQ_F4117.29.3, REQ_F4117.29.6 |
-| 7.71 | Notification View Interface | REQ_F4117.30.2, REQ_F4117.30.3 |
+| 7.86 | Standard Document Page Template | REQ_F4117.28.5, REQ_F4117.28.6 |
+| 7.69 | IP Whitelist Interface | REQ_F4117.29.1, REQ_F4117.29.2, REQ_F4117.29.3, REQ_F4117.29.6 |
+| 7.70 | Notification View Interface | REQ_F4117.30.2, REQ_F4117.30.3 |
 
 共用元件位於 `src/frontend/src/app/shared/`，用法見 ui-conventions 第 5–7 節，決策見 ADR-024：
 
@@ -294,7 +294,7 @@ WU-UI-ENTERSUBMIT（2026-12-19T04:08:46+08:00）：本模組有 `(ngSubmit)` 的
 | REQ_IO_A7.67.2 | Selection (Checkbox / Row) | Row selection control. | Enable the user to select master data records. | Row key | Single mode selects 1 record, multiple mode accumulates across pages; at least 1 record required to confirm | REQ_IO_A7.67.1 | Developer | REQ_F4117.28.3 |
 | REQ_IO_A7.68.1 | Date Range (Date inputs + quick buttons) | Inputs for the start and end dates. | Enable the user to limit the query period. | `yyyy-MM-dd` | Inclusive; quick buttons for today, this week, this month, last month, this quarter, this year; a warning is shown when start is later than end | None | Developer | REQ_F4117.28.6 |
 | REQ_IO_A7.68.2 | Page Size (Dropdown) | Dropdown for rows per page. | Enable the user to control paging. | Integer | 10 / 20 / 50 / 100 / 200 | None | Developer | REQ_F4117.28.4 |
-| REQ_IO_A7.69.1 | Previous / Next (Button) | Previous and Next buttons. | Enable the user to switch documents in list order. | Button | Previous disabled on the first record, Next disabled on the last record | None | Developer | REQ_F4117.28.5 |
+| REQ_IO_A7.86.1 | Previous / Next (Button) | Previous and Next buttons. | Enable the user to switch documents in list order. | Button | Previous disabled on the first record, Next disabled on the last record | None | Developer | REQ_F4117.28.5 |
 
 ## 8.75 IP Whitelist Interface（WU-SYS-006）
 
@@ -302,13 +302,13 @@ WU-UI-ENTERSUBMIT（2026-12-19T04:08:46+08:00）：本模組有 `(ngSubmit)` 的
 
 | Requirement ID | Item | Description | Purpose | Format | Valid Range | Related I/O | Author | Related REQ_F |
 |---|---|---|---|---|---|---|---|---|
-| REQ_IO_A7.70.1 | Keyword (Input) | Input box for an address range or description keyword. | Enable the user to filter the list. | Text | Trimmed; searching returns to page 1 | None | Developer | REQ_F4117.29.1, REQ_F4117.29.6 |
-| REQ_IO_A7.70.2 | Scope (Dropdown) | Dropdown for System / Role / User scope. | Enable the user to set the matching level. | Enum | Selectable on creation; read-only when editing | REQ_IO_A7.70.3 | Developer | REQ_F4117.29.2, REQ_F4117.29.6 |
-| REQ_IO_A7.70.3 | Target ID (Input) | Input box for the role or user ID. | Enable the user to specify the target. | Positive integer | Empty for System scope; required for Role / User | REQ_IO_A7.70.2 | Developer | REQ_F4117.29.2, REQ_F4117.29.6 |
-| REQ_IO_A7.70.4 | IP Address / Range (Input) | Input box for the IP address or CIDR. | Enable the user to set the allowed source. | IPv4 / IPv6 / CIDR | Full address; a CIDR range starts at the network address; the server performs final validation | None | Developer | REQ_F4117.29.3, REQ_F4117.29.6 |
-| REQ_IO_A7.70.5 | Valid From / To (Date Picker) | Date pickers for the validity period. | Enable the user to control when the rule takes effect. | yyyy-MM-dd | May be empty; end not earlier than start | None | Developer | REQ_F4117.29.2, REQ_F4117.29.6 |
-| REQ_IO_A7.70.6 | Description (Input) | Input box for the description. | Enable the user to identify the purpose of the rule. | Text | At most 200 characters | None | Developer | REQ_F4117.29.2, REQ_F4117.29.6 |
-| REQ_IO_A7.70.7 | Disable (Button) | Button to disable the rule. | Enable the user to stop the rule while keeping the audit history. | Button | EDIT permission required; sends the version after confirmation | REQ_IO_A7.70.4 | Developer | REQ_F4117.29.2, REQ_F4117.29.6 |
+| REQ_IO_A7.69.1 | Keyword (Input) | Input box for an address range or description keyword. | Enable the user to filter the list. | Text | Trimmed; searching returns to page 1 | None | Developer | REQ_F4117.29.1, REQ_F4117.29.6 |
+| REQ_IO_A7.69.2 | Scope (Dropdown) | Dropdown for System / Role / User scope. | Enable the user to set the matching level. | Enum | Selectable on creation; read-only when editing | REQ_IO_A7.69.3 | Developer | REQ_F4117.29.2, REQ_F4117.29.6 |
+| REQ_IO_A7.69.3 | Target ID (Input) | Input box for the role or user ID. | Enable the user to specify the target. | Positive integer | Empty for System scope; required for Role / User | REQ_IO_A7.69.2 | Developer | REQ_F4117.29.2, REQ_F4117.29.6 |
+| REQ_IO_A7.69.4 | IP Address / Range (Input) | Input box for the IP address or CIDR. | Enable the user to set the allowed source. | IPv4 / IPv6 / CIDR | Full address; a CIDR range starts at the network address; the server performs final validation | None | Developer | REQ_F4117.29.3, REQ_F4117.29.6 |
+| REQ_IO_A7.69.5 | Valid From / To (Date Picker) | Date pickers for the validity period. | Enable the user to control when the rule takes effect. | yyyy-MM-dd | May be empty; end not earlier than start | None | Developer | REQ_F4117.29.2, REQ_F4117.29.6 |
+| REQ_IO_A7.69.6 | Description (Input) | Input box for the description. | Enable the user to identify the purpose of the rule. | Text | At most 200 characters | None | Developer | REQ_F4117.29.2, REQ_F4117.29.6 |
+| REQ_IO_A7.69.7 | Disable (Button) | Button to disable the rule. | Enable the user to stop the rule while keeping the audit history. | Button | EDIT permission required; sends the version after confirmation | REQ_IO_A7.69.4 | Developer | REQ_F4117.29.2, REQ_F4117.29.6 |
 
 ## 8.55 Parameter Edit Interface（WU-SYS-010b）
 
@@ -378,9 +378,9 @@ WU-UI-ENTERSUBMIT（2026-12-19T04:08:46+08:00）：本模組有 `(ngSubmit)` 的
 
 | Requirement ID | Item | Description | Purpose | Format | Valid Range | Related I/O | Author | Related REQ_F |
 |---|---|---|---|---|---|---|---|---|
-| REQ_IO_A7.71.1 | Unread Badge (Label) | Unread count in the top bar. | Enable the user to notice new notifications quickly. | Integer | Hidden at 0; shown as 99+ above 99 | REQ_IO_A7.71.3 | Developer | REQ_F4117.30.2 |
-| REQ_IO_A7.71.2 | Unread Only (Button) | Button for the unread filter. | Enable the user to switch between all and unread notifications. | Button | Returns to page 1 after switching | REQ_IO_A7.71.3 | Developer | REQ_F4117.30.2 |
-| REQ_IO_A7.71.3 | Notification List (Table) | Table listing category, title, content, time and status with server-side paging. | Enable the user to browse the own notifications. | Paged table | 20 rows per page, server-side paging | REQ_IO_A7.71.2 | Developer | REQ_F4117.30.2 |
-| REQ_IO_A7.71.4 | Mark Read (Button) | Button to mark a single notification as read. | Enable the user to clear the unread state of that notification. | Button | Shown only when unread and the user has READ permission | REQ_IO_A7.71.3 | Developer | REQ_F4117.30.3 |
-| REQ_IO_A7.71.5 | Mark All Read (Button) | Button to mark all notifications as read. | Enable the user to clear the unread state of the own notifications in the current company. | Button | Disabled when the unread count is 0 | REQ_IO_A7.71.3 | Developer | REQ_F4117.30.3 |
-| REQ_IO_A7.71.6 | Open (Link) | Link to the in-app target. | Enable the user to go to the page related to the notification. | Internal route | Hidden when there is no route | REQ_IO_A7.71.3 | Developer | REQ_F4117.30.2 |
+| REQ_IO_A7.70.1 | Unread Badge (Label) | Unread count in the top bar. | Enable the user to notice new notifications quickly. | Integer | Hidden at 0; shown as 99+ above 99 | REQ_IO_A7.70.3 | Developer | REQ_F4117.30.2 |
+| REQ_IO_A7.70.2 | Unread Only (Button) | Button for the unread filter. | Enable the user to switch between all and unread notifications. | Button | Returns to page 1 after switching | REQ_IO_A7.70.3 | Developer | REQ_F4117.30.2 |
+| REQ_IO_A7.70.3 | Notification List (Table) | Table listing category, title, content, time and status with server-side paging. | Enable the user to browse the own notifications. | Paged table | 20 rows per page, server-side paging | REQ_IO_A7.70.2 | Developer | REQ_F4117.30.2 |
+| REQ_IO_A7.70.4 | Mark Read (Button) | Button to mark a single notification as read. | Enable the user to clear the unread state of that notification. | Button | Shown only when unread and the user has READ permission | REQ_IO_A7.70.3 | Developer | REQ_F4117.30.3 |
+| REQ_IO_A7.70.5 | Mark All Read (Button) | Button to mark all notifications as read. | Enable the user to clear the unread state of the own notifications in the current company. | Button | Disabled when the unread count is 0 | REQ_IO_A7.70.3 | Developer | REQ_F4117.30.3 |
+| REQ_IO_A7.70.6 | Open (Link) | Link to the in-app target. | Enable the user to go to the page related to the notification. | Internal route | Hidden when there is no route | REQ_IO_A7.70.3 | Developer | REQ_F4117.30.2 |

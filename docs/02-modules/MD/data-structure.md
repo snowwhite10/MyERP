@@ -4,7 +4,7 @@
 
 | Requirement ID | Version | Table Name | Description | Author | Related REQ_F |
 |---|---|---|---|---|---|
-| REQ_DS43.152 | 1.0 | md_asset_class | This table stores company-scoped fixed asset classes and preserves codes after soft deletion. | Developer | REQ_F4115.14.1, REQ_F4115.14.2 |
+| REQ_DS43.152 | 1.0 | md_asset_class | This table stores company-scoped fixed asset classes and preserves codes after soft deletion. | Developer | REQ_F4115.15.1, REQ_F4115.15.2 |
 
 `md_asset_class` uses the MD master-category fields: bigint identity `id`, `company_id`, varchar(30) `code`, nvarchar(200) `name`, active/deleted flags, optional JSON custom fields, audit fields and version. The unfiltered unique `(company_id, code)` index reserves deleted codes; the `(company_id, name)` index supports list queries. FI holds only the class ID and must call MD's public lookup in the same company context before saving or posting. Authorized MD list/create/update API now maintains classes; delete is withheld until FI reference protection exists. The FI Draft API remains in WU-FI-012a2.
 

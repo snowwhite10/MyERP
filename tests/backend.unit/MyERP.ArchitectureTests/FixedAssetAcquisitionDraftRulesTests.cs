@@ -3,7 +3,7 @@ using MyERP.Modules.Finance.Domain;
 namespace MyERP.ArchitectureTests;
 
 /// <summary>
-/// FI-FA-005／006（純規則部分）：固定資產取得草稿欄位驗證與正規化（REQ_F4115.14.1、BR-FI-093／095、ADR-080）。
+/// FI-FA-005／006（純規則部分）：固定資產取得草稿欄位驗證與正規化（REQ_F4115.15.1、BR-FI-093／095、ADR-080）。
 /// 不涉及 SQL、代碼唯一性、MD 查詢、審批或 GL 過帳；MD 資產類別與公司本位幣以呼叫端讀到的快照傳入。
 /// </summary>
 public sealed class FixedAssetAcquisitionDraftRulesTests

@@ -229,21 +229,21 @@ MyERP 一律照用以上格式（MASTER_PROMPT 15.3）；SDS 4.1 的 MyERP 版 S
 | 4.1.1.7.2 Sales | REQ_F4117.2.2 | System should enable user to view Sales Detail Report | BI | REQ_F4116.2.2 | 完成（WU-BI-002a～002c，`/bi/sales-report` WU-BI-002c7b；CSV 匯出 WU-BI-002c6b） |
 | 4.1.1.7.2 Sales | REQ_F4117.2.3 | System should enable user to view Sales Summary Report (By Product) | BI | REQ_F4116.2.3 | 完成（WU-BI-002a～002c，`/bi/sales-report` WU-BI-002c7b；CSV 匯出 WU-BI-002c6b） |
 | 4.1.1.7.2 Sales | REQ_F4117.2.4 | System should enable user to view Sales Summary Report (By Client) | BI | REQ_F4116.2.4 | 完成（WU-BI-002a～002c，`/bi/sales-report` WU-BI-002c7b；CSV 匯出 WU-BI-002c6b） |
-| 4.1.1.7.3 Production | REQ_F4117.3.1 | System should enable user to view Production Planning Tracking Report | BI | REQ_F4116.3.1 | 未開始（設計 WU-BI-002d 完成；待 WU-PP-005a 生產報表來源，P2） |
-| 4.1.1.7.3 Production | REQ_F4117.3.2 | System should enable user to view Material Requisition Detail Report | BI | REQ_F4116.3.2 | 未開始（設計 WU-BI-002d 完成；待 WU-PP-005a 生產報表來源，P2） |
-| 4.1.1.7.3 Production | REQ_F4117.3.3 | System should enable user to view Material Requisition Summary Report | BI | REQ_F4116.3.3 | 未開始（設計 WU-BI-002d 完成；待 WU-PP-005a 生產報表來源，P2） |
-| 4.1.1.7.3 Production | REQ_F4117.3.4 | System should enable user to view Production Inbound Detail Report | BI | REQ_F4116.3.4 | 未開始（設計 WU-BI-002d 完成；待 WU-PP-005a 生產報表來源，P2） |
-| 4.1.1.7.3 Production | REQ_F4117.3.5 | System should enable user to view Production Inbound Summary Report | BI | REQ_F4116.3.5 | 未開始（設計 WU-BI-002d 完成；待 WU-PP-005a 生產報表來源，P2） |
-| 4.1.1.7.4 Warehouse | REQ_F4117.4.1 | System should enable user to view Product Inventory Balance Report | BI | REQ_F4116.4.1 | 完成（WU-BI-002b、002c，`/bi/inventory-report` WU-BI-002c7c；CSV 匯出 WU-BI-002c6c） |
-| 4.1.1.7.4 Warehouse | REQ_F4117.4.2 | System should enable user to view Product Inbound & Outbound Detail Report | BI | REQ_F4116.4.2 | 完成（WU-BI-002b、002c，`/bi/inventory-report` WU-BI-002c7c；CSV 匯出 WU-BI-002c6c） |
-| 4.1.1.7.4 Warehouse | REQ_F4117.4.3 | System should enable user to view Product Inbound & Outbound Summary Report | BI | REQ_F4116.4.3 | 完成（WU-BI-002b、002c，`/bi/inventory-report` WU-BI-002c7c；CSV 匯出 WU-BI-002c6c） |
-| 4.1.1.7.5 Financial | REQ_F4117.5.1 | System should enable user to view Cash & Bank Report | BI | REQ_F4116.5.1 | 第二期（人手 2026-12-09 決定；待 WU-FI-010a3b／010b，P2；第一期替代：總帳分錄查詢按現金／銀行科目代碼與日期篩選；過帳現金帳分錄已保存） |
-| 4.1.1.7.5 Financial | REQ_F4117.5.2 | System should enable user to view Accounts Payable Details Report | BI | REQ_F4116.5.2 | 完成（WU-BI-001a～001c，`/bi/ap-detail`、`/bi/ar-detail`；FI 報表 API 與匯出 ADR-275） |
-| 4.1.1.7.5 Financial | REQ_F4117.5.3 | System should enable user to view Accounts Receivable Details Report | BI | REQ_F4116.5.3 | 完成（WU-BI-001a～001c，`/bi/ap-detail`、`/bi/ar-detail`；FI 報表 API 與匯出 ADR-275） |
-| 4.1.1.7.5 Financial | REQ_F4117.5.4 | System should enable user to view Client Statement | BI | REQ_F4116.5.4 | 完成（WU-FI-009a3、009b1～009b4，`/bi/client-statement`、`/bi/supplier-statement`；三語 CSV 匯出） |
-| 4.1.1.7.5 Financial | REQ_F4117.5.5 | System should enable user to view Supplier Statement | BI | REQ_F4116.5.5 | 完成（WU-FI-009a3、009b1～009b4，`/bi/client-statement`、`/bi/supplier-statement`；三語 CSV 匯出） |
-| 4.1.1.7.5 Financial | REQ_F4117.5.6 | System should enable user to view Other Income & Expenses Detail Report | BI | REQ_F4116.5.6 | 完成（WU-BI-001a16～001c，`/bi/other-income-expense`；凍結匯出 ADR-275） |
-| 4.1.1.7.5 Financial | REQ_F4117.5.7 | System should enable user to export Other Income & Expenses Detail Report as Excel | BI | REQ_F4116.5.7 | 完成（WU-BI-001a16～001c，`/bi/other-income-expense`；凍結匯出 ADR-275） |
+| 4.1.1.7.3 Production | REQ_F4117.3.1 | System should enable user to view Production Planning Tracking Report | BI | REQ_F4116.6.1 | 未開始（設計 WU-BI-002d 完成；待 WU-PP-005a 生產報表來源，P2） |
+| 4.1.1.7.3 Production | REQ_F4117.3.2 | System should enable user to view Material Requisition Detail Report | BI | REQ_F4116.6.2 | 未開始（設計 WU-BI-002d 完成；待 WU-PP-005a 生產報表來源，P2） |
+| 4.1.1.7.3 Production | REQ_F4117.3.3 | System should enable user to view Material Requisition Summary Report | BI | REQ_F4116.6.3 | 未開始（設計 WU-BI-002d 完成；待 WU-PP-005a 生產報表來源，P2） |
+| 4.1.1.7.3 Production | REQ_F4117.3.4 | System should enable user to view Production Inbound Detail Report | BI | REQ_F4116.6.4 | 未開始（設計 WU-BI-002d 完成；待 WU-PP-005a 生產報表來源，P2） |
+| 4.1.1.7.3 Production | REQ_F4117.3.5 | System should enable user to view Production Inbound Summary Report | BI | REQ_F4116.6.5 | 未開始（設計 WU-BI-002d 完成；待 WU-PP-005a 生產報表來源，P2） |
+| 4.1.1.7.4 Warehouse | REQ_F4117.4.1 | System should enable user to view Product Inventory Balance Report | BI | REQ_F4116.3.1 | 完成（WU-BI-002b、002c，`/bi/inventory-report` WU-BI-002c7c；CSV 匯出 WU-BI-002c6c） |
+| 4.1.1.7.4 Warehouse | REQ_F4117.4.2 | System should enable user to view Product Inbound & Outbound Detail Report | BI | REQ_F4116.3.2 | 完成（WU-BI-002b、002c，`/bi/inventory-report` WU-BI-002c7c；CSV 匯出 WU-BI-002c6c） |
+| 4.1.1.7.4 Warehouse | REQ_F4117.4.3 | System should enable user to view Product Inbound & Outbound Summary Report | BI | REQ_F4116.3.3 | 完成（WU-BI-002b、002c，`/bi/inventory-report` WU-BI-002c7c；CSV 匯出 WU-BI-002c6c） |
+| 4.1.1.7.5 Financial | REQ_F4117.5.1 | System should enable user to view Cash & Bank Report | BI | REQ_F4116.4.1 | 第二期（人手 2026-12-09 決定；待 WU-FI-010a3b／010b，P2；第一期替代：總帳分錄查詢按現金／銀行科目代碼與日期篩選；過帳現金帳分錄已保存） |
+| 4.1.1.7.5 Financial | REQ_F4117.5.2 | System should enable user to view Accounts Payable Details Report | BI | REQ_F4116.4.2 | 完成（WU-BI-001a～001c，`/bi/ap-detail`、`/bi/ar-detail`；FI 報表 API 與匯出 ADR-275） |
+| 4.1.1.7.5 Financial | REQ_F4117.5.3 | System should enable user to view Accounts Receivable Details Report | BI | REQ_F4116.4.3 | 完成（WU-BI-001a～001c，`/bi/ap-detail`、`/bi/ar-detail`；FI 報表 API 與匯出 ADR-275） |
+| 4.1.1.7.5 Financial | REQ_F4117.5.4 | System should enable user to view Client Statement | BI | REQ_F4116.4.4 | 完成（WU-FI-009a3、009b1～009b4，`/bi/client-statement`、`/bi/supplier-statement`；三語 CSV 匯出） |
+| 4.1.1.7.5 Financial | REQ_F4117.5.5 | System should enable user to view Supplier Statement | BI | REQ_F4116.4.5 | 完成（WU-FI-009a3、009b1～009b4，`/bi/client-statement`、`/bi/supplier-statement`；三語 CSV 匯出） |
+| 4.1.1.7.5 Financial | REQ_F4117.5.6 | System should enable user to view Other Income & Expenses Detail Report | BI | REQ_F4116.4.6 | 完成（WU-BI-001a16～001c，`/bi/other-income-expense`；凍結匯出 ADR-275） |
+| 4.1.1.7.5 Financial | REQ_F4117.5.7 | System should enable user to export Other Income & Expenses Detail Report as Excel | BI | REQ_F4116.4.7 | 完成（WU-BI-001a16～001c，`/bi/other-income-expense`；凍結匯出 ADR-275） |
 | 4.1.1.8.1 Client Management | REQ_F4118.1.1 | System should enable user to view records of clients | MD | REQ_F4117.1.1 | 完成 |
 | 4.1.1.8.1 Client Management | REQ_F4118.1.2 | System should enable user to create records of clients | MD | REQ_F4117.1.2 | 完成 |
 | 4.1.1.8.1 Client Management | REQ_F4118.1.3 | System should enable user to edit records of clients | MD | REQ_F4117.1.3 | 完成 |

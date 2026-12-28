@@ -4,7 +4,7 @@ Date: 2026-11-05. Status: Accepted (WU-FI-012h).
 
 ## Context
 
-BR-FI-099 says that missing or closed earlier periods block disposal. REQ_F4115.16.2 says that approval "posts any scheduled depreciation through disposal cutoff once". Neither says whether the disposal month itself must already be posted. They also do not say what happens when a committed depreciation source no longer matches the schedule.
+BR-FI-099 says that missing or closed earlier periods block disposal. REQ_F4115.17.2 says that approval "posts any scheduled depreciation through disposal cutoff once". Neither says whether the disposal month itself must already be posted. They also do not say what happens when a committed depreciation source no longer matches the schedule.
 
 ## Decision
 

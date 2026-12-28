@@ -25,7 +25,7 @@ import { TaxCode, TaxService, TaxType } from './tax.service';
 
 export const TAX_TYPES: readonly TaxType[] = ['Output', 'Input', 'Both'];
 
-/** 稅別維護（介面 7.78–7.79）、稅率期間（7.80）與稅額試算（7.81），ADR-038。 */
+/** 稅別維護（介面 7.77–7.78）、稅率期間（7.79）與稅額試算（7.80），ADR-038。 */
 @Component({
   selector: 'erp-tax-code-page',
   imports: [ErpFormErrors, ReactiveFormsModule, TranslatePipe, NzAlertModule, NzButtonModule, NzInputModule,

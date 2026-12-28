@@ -1,7 +1,7 @@
 namespace MyERP.Modules.Inventory.Contracts;
 
 /// <summary>
-/// WU-BI-002b2（REQ_F4116.4.1～3，ADR-263）：INV 進出存報表查詢。日期按業務日期含頭尾，最長 366 天；
+/// WU-BI-002b2（REQ_F4116.3.1～3，ADR-263）：INV 進出存報表查詢。日期按業務日期含頭尾，最長 366 天；
 /// 篩選為正數 ID；排序固定。首頁（無 token）在單一 SQL Snapshot 保存完整 Posted 流水來源集合；
 /// <see cref="ContinuationToken"/> 續讀同一視圖下一頁，<see cref="SourceSetToken"/> 以同一集合開另一視圖第一頁。
 /// </summary>

@@ -4,7 +4,7 @@
 
 | Requirement ID | Version | Table Name | Description | Author | Related REQ_F |
 |---|---|---|---|---|---|
-| REQ_DS43.146 | 1.0 | inv_low_stock_manifest | This table stores one immutable authorized as-of low-stock threshold and Posted movement source set with its digest and counts. | Developer | REQ_F4116.6.4 |
+| REQ_DS43.146 | 1.0 | inv_low_stock_manifest | This table stores one immutable authorized as-of low-stock threshold and Posted movement source set with its digest and counts. | Developer | REQ_F4116.5.4 |
 
 The manifest has an identity primary key, company/actor/audit/version fields, actor scope digest, as-of date, optional warehouse filter, expiry, JSON source rows, SHA-256, threshold count, movement count and low count. CHECK constraints reject invalid owner, audit, warehouse, JSON and counts. An UPDATE/DELETE trigger prevents rewriting captured evidence. `(company_id, expires_at)` supports company-bound reads and expiry cleanup. The JSON includes every live positive threshold and each eligible Posted movement for those keys at the SQL Snapshot cutoff; no mutable balance table is stored. `inv_safety_stock_threshold` (REQ_DS43.73) and `inv_stock_movement` (REQ_DS43.51) remain INV-owned sources, with no cross-module foreign keys.
 
@@ -507,7 +507,7 @@ erDiagram
 
 | Requirement ID | Version | Table Name | Description | Author | Related REQ_F |
 |---|---|---|---|---|---|
-| REQ_DS43.143 | 1.0 | inv_report_manifest | This table stores a complete, time-limited inventory report source set with its filters and SHA-256 digest. | Developer | REQ_F4116.4.1, REQ_F4116.4.2, REQ_F4116.4.3 |
+| REQ_DS43.143 | 1.0 | inv_report_manifest | This table stores a complete, time-limited inventory report source set with its filters and SHA-256 digest. | Developer | REQ_F4116.3.1, REQ_F4116.3.2, REQ_F4116.3.3 |
 
 `inv_report_manifest` 記錄公司、建立／更新審計與版本、actor／權限範圍摘要、含頭尾日期、物料／倉庫／儲位篩選、每頁筆數、到期、完整行 JSON、SHA-256 與行數。`(company_id,expires_at)` 索引支援讀取與後續清理；CHECK 驗證公司／actor、審計初始狀態、日期跨度、正 ID、頁長、JSON 與行數。來源行包含原異動 ID、來源鍵、方向、結存鍵、六位數量、業務日期與過帳時間；在單一 SQL Snapshot 依業務日期及異動 ID 排序擷取 `business_date <= through`，故期初仍可計算。不存在跨模組 FK。保留 10 分鐘；到期拒讀。此表是報表技術快照，不是庫存彙總，不能回寫 `inv_stock_movement`。正式續頁 token 與 owner 授權由 WU-BI-002b2 接入。
 
