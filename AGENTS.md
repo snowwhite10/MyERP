@@ -40,7 +40,7 @@
 - 全部測試通過才可 merge 到 `main`；不得刪除或削弱測試。
 - 不使用 `DateTime.Now/UtcNow`（用 `IClock`）、不使用 `float/double` 處理業務數值、不使用 `System.Data.SqlClient`。
 - 參考 `docs/reference/legacy-source/`（舊系統原始碼）只可理解業務規則，不得複製代碼。
-- 需求 ID、介面編號、模組與子功能編號必須連續不跳號；新 ID 接續最後編號，不得預留空號；子功能要有真實名稱；每個模組同時要有功能需求與介面（未實作的寫規劃中介面）；全部介面仍為規劃中的模組（第二期未開發）不輸出到 SRS／SDS／需求總表，模組次序為第一期 1–7、第二期 8–15（MASTER_PROMPT 15.1 v1.17、ADR-298）；第一期模組內未開發的子功能／需求（登記在 `docs/05-doc-sources/undeveloped-functions.md`）與規劃中介面也不輸出，須用 renumber 工具 `--sub-last`／`--iface-last` 排在所屬模組最後（ADR-299）。
+- 需求 ID、介面編號、模組與子功能編號必須連續不跳號；新 ID 接續最後編號，不得預留空號；子功能要有真實名稱；每個模組同時要有功能需求與介面（未實作的寫規劃中介面）；全部介面仍為規劃中的模組（第二期未開發）不輸出到 SRS／SDS／需求總表，模組次序為第一期 1–7、第二期 8–15（MASTER_PROMPT 15.1 v1.17、ADR-298）；第一期模組內未開發的子功能／需求（登記在 `docs/05-doc-sources/undeveloped-functions.md`）與規劃中介面也不輸出，須用 renumber 工具 `--sub-last`／`--iface-last` 排在所屬模組最後（MASTER_PROMPT 15.1 v1.18、ADR-299）。
 - SRS／SDS 來源（`docs/02-modules/*` 會輸出的表格、`docs/05-doc-sources/`）只寫美式英文；不得引用內部檔案、ADR、工作單元或文件產生器；不得描述雲端或外部網路存取（系統只限公司內網）；圖說只寫 `Figure <名稱>`，號碼由 DocGen 產生。
 
 ## Codex 補充

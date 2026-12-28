@@ -2,7 +2,7 @@
 
 > 本文件是 AI 開發代理的唯一總指令，放在 repo 根目錄。
 > **每次新 session 開始時，必須依序閱讀：本文件 → `state.json` → `docs/00-management/progress.md` → `docs/00-management/backlog.md`，然後從上次中斷處繼續。**
-> 版本：v1.17（2026-12-28）。變更記錄見 `docs/00-management/master-prompt-changelog.md`。
+> 版本：v1.18（2026-12-28）。變更記錄見 `docs/00-management/master-prompt-changelog.md`。
 > 執行代理可能是 **Claude Code**（入口 `CLAUDE.md`）或 **Codex**（入口 `AGENTS.md`），由 Runner 按額度自動切換；兩者遵守同一份本文件。
 > 本文件只可由人手修改。AI 如認為規則需要調整，寫入 `docs/00-management/change-requests.md`，不得自行改動本文件。
 
@@ -578,8 +578,9 @@ version         INT          NOT NULL DEFAULT 1 -- 樂觀鎖，設為 EF concurr
 | 16+ | 創意擴充產生的新模組，按建立次序追加 | — |
 
 - 確認框、提示框、選擇視窗等共用元件不另設模組，歸入使用它們的模組（共用頁面範本歸 7 Settings）。
-- 每個模組必須同時有功能需求（SRS 4.1.1）與介面（SRS 4.4 / 4.5、SDS 4.2），四個章節列出相同的模組、相同次序；尚未實作的介面以「規劃中介面」定義介面與 REQ_IO 項目，並登記在 `docs/05-doc-sources/ui-shots/planned-interfaces.md`（SRS 4.5 用灰階線框圖，SDS 4.2 用標示 planned 的線框圖）。
+- 每個模組必須同時有功能需求（SRS 4.1.1）與介面（SRS 4.4 / 4.5、SDS 4.2），四個章節列出相同的模組、相同次序；尚未實作的介面以「規劃中介面」定義介面與 REQ_IO 項目，並登記在 `docs/05-doc-sources/ui-shots/planned-interfaces.md`，作為設計草稿保留在模組文件（v1.18 起不輸出，見下一點）。
 - **未開發的模組不輸出（v1.17）**：全部介面都仍登記在 planned-interfaces.md 的模組（即尚未開發的第二期模組）不輸出到 SRS、SDS 與需求總表，包括功能清單、功能需求、介面、原型與設計圖；其需求與規劃中介面保留在 `docs/02-modules/` 作為設計草稿。模組第一個介面實作並擷取截圖、從 planned-interfaces.md 移除後，該模組自動輸出。輸出的模組編號同樣必須由 1 連續；第二期如不按編號次序開發，先用 renumber 工具調整模組次序。
+- **未開發的子功能、需求與規劃中介面不輸出（v1.18）**：已開發模組內尚未開發的子功能或需求（沒有畫面，test-plan 測試未通過；只有後端規則類別或部分 API 也算未開發）登記在 `docs/05-doc-sources/undeveloped-functions.md`，與登記在 planned-interfaces.md 的規劃中介面（含其 REQ_IO 項目）一樣不輸出到 SRS、SDS 與需求總表；子功能的需求全部不輸出時，子功能本身也不輸出。資料表照實際資料庫輸出，只移除指向未開發需求的追溯。未開發的子功能與介面必須用 `renumber-requirements.mjs --sub-last`／`--iface-last` 排在所屬模組最後，使輸出編號連續；開發完成（畫面或 API 交付且測試通過）後，先調整次序再從清單移除，該項目自動輸出（ADR-299）。
 - 每個模組內的子功能（例如 Sales 下的 1 Sales Quotation、2 Sales Order、3 Sales Outbound……）由 1 開始連續編號，並在 `requirements.md` 的 `| Sub-function No. | Sub-function |` 表寫上真實名稱（不得用 `Function N` 之類的佔位名稱）。
 - 只供開發使用的功能（例如開發種子資料、示範編號規則）不分配 SRS 編號，以 `DEV-` 內部 ID 記錄在模組文件，不輸出到 SRS、SDS 與需求總表。
 
@@ -711,7 +712,7 @@ SDS 的內容必須反映 MyERP 的實際技術棧（Angular、ASP.NET Core Web 
 | 6 | 需求 ID 與介面編號連續、不跳號 | `NUMBERING_GAP` |
 | 7 | 圖號跟隨所在章節：章節 4.1.1 下第 n 張圖為 `Figure 4.1.1.n`；圖說只寫 `Figure` 加名稱，由 docgen 自動編號，不得人手寫號碼 | `OUTPUT_FIGURE_NUMBER` |
 | 8 | 截圖乾淨：無游標、焦點框、測試資料殘留、錯誤提示（除非該圖就是說明錯誤狀態）、未翻譯文字 | `myerp-ux-review` skill；人手抽查 |
-| 9 | SRS 4.5 原型與 SDS 4.2 設計圖風格統一：SRS 4.5 一律用灰階線框圖；SDS 4.2 用實際系統截圖，未實作介面用標示 planned 的線框圖 | `OUTPUT_UI_IMAGE_MISSING`、`OUTPUT_PENDING_SCREENSHOT` |
+| 9 | SRS 4.5 原型與 SDS 4.2 設計圖風格統一：SRS 4.5 一律用灰階線框圖；SDS 4.2 用實際系統截圖；未實作介面不輸出（v1.18） | `OUTPUT_UI_IMAGE_MISSING`、`OUTPUT_PENDING_SCREENSHOT` |
 | 10 | SRS 4.1.1、4.4.1、4.5.1 與 SDS 4.2.1 的模組數目、名稱與次序相同；SRS 4.4、4.5 與 SDS 4.2 的介面清單與次序相同 | `MODULE_SECTION_MISMATCH`、`INTERFACE_ORDER` |
 | 11 | 無拼寫與文法錯誤；全文使用美式英文（authorized、behavior、color、organization…） | `OUTPUT_SPELLING_VARIANT`；以 Word 拼字檢查抽查 |
 | 12 | 封面依合約要求（目前不加「Internal Use」字樣，如客戶另有要求再改） | 人手確認 |
