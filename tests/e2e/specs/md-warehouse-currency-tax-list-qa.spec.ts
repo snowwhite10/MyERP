@@ -5,10 +5,10 @@ const lists = [
   { path: 'warehouses', prefix: 'md-warehouse', interfaceNo: '7.17', noResults: '沒有符合條件的倉庫',
     row: { id: 1, code: 'MAIN', name: '主倉庫', address: '台北', contactName: 'Amy', phone: '02-1', isActive: true, version: 1 },
     child: 'md-warehouse-locations-MAIN' },
-  { path: 'currencies', prefix: 'md-currency', interfaceNo: '8.79', noResults: '沒有符合條件的幣別',
+  { path: 'currencies', prefix: 'md-currency', interfaceNo: '7.73', noResults: '沒有符合條件的幣別',
     row: { id: 1, code: 'USD', name: '美元', symbol: '$', decimalPlaces: 2, isBase: false, isActive: true, version: 1 },
     child: 'md-currency-rates-USD' },
-  { path: 'tax-codes', prefix: 'md-tax-code', interfaceNo: '8.83', noResults: '沒有符合條件的稅別',
+  { path: 'tax-codes', prefix: 'md-tax-code', interfaceNo: '7.77', noResults: '沒有符合條件的稅別',
     row: { id: 1, code: 'VAT5', name: '營業稅', taxType: 'Both', currentRatePercent: 5, isActive: true, version: 1 },
     child: 'md-tax-code-rates-VAT5' },
 ] as const;

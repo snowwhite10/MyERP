@@ -5,7 +5,7 @@ const lists = [
   { path: 'items', prefix: 'md-item', interfaceNo: '7.11', noun: '物料',
     row: { id: 1, code: 'BOLT', name: '螺栓', specification: 'M8', baseUomId: 1,
       brandId: null, categoryId: null, trackingMode: 'Lot', isActive: true, version: 1 } },
-  { path: 'uoms', prefix: 'md-uom', interfaceNo: '8.45', noun: '單位',
+  { path: 'uoms', prefix: 'md-uom', interfaceNo: '7.41', noun: '單位',
     row: { id: 1, code: 'BOLT', name: '螺栓', decimalPlaces: 2, isActive: true, version: 1 } },
 ] as const;
 

@@ -10,12 +10,12 @@ async function capture(page: Page, name: string): Promise<void> {
   await page.screenshot({ path: `${out}/${name}.png`, fullPage: true });
 }
 const pages = [
-  { route: 'item-categories', api: 'item-categories', prefix: 'md-item-category', number: '8.36',
+  { route: 'item-categories', api: 'item-categories', prefix: 'md-item-category', number: '7.32',
     name: '原物料', child: '金屬', code: 'RAW', childCode: 'METAL',
     empty: '沒有分類', noResults: '沒有符合搜尋的分類',
     data: [{ id: 1, code: 'RAW', name: '原物料', parentId: null, isActive: true, version: 1 },
       { id: 2, code: 'METAL', name: '金屬', parentId: 1, isActive: true, version: 1 }] },
-  { route: 'accounts', api: 'accounts', prefix: 'md-account', number: '8.87',
+  { route: 'accounts', api: 'accounts', prefix: 'md-account', number: '7.81',
     name: '資產', child: '現金', code: '1', childCode: '1101',
     empty: '沒有會計科目', noResults: '沒有符合搜尋的會計科目',
     data: [{ id: 1, code: '1', name: '資產', parentId: null, accountType: 'Asset',

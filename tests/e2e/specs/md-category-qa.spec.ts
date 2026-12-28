@@ -33,25 +33,25 @@ for (const theme of ['light', 'dark'] as const) {
     }
     await expect(page.getByTestId('md-category-row-RETAIL')).toBeVisible();
     await expect(page.getByTestId('md-category-search')).toHaveAttribute('aria-label', /代碼|名稱/);
-    await captureCategory(page, `${out}/8.30-normal-${theme}-zh-Hant.png`);
+    await captureCategory(page, `${out}/7.26-normal-${theme}-zh-Hant.png`);
 
     mode = 'empty';
     await page.getByTestId('md-category-search').fill('');
     await page.getByTestId('md-category-search').press('Enter');
     await expect(page.getByTestId('md-category-table')).toContainText('沒有分類');
-    await captureCategory(page, `${out}/8.30-empty-${theme}-zh-Hant.png`);
+    await captureCategory(page, `${out}/7.26-empty-${theme}-zh-Hant.png`);
 
     mode = 'normal';
     await page.getByTestId('md-category-search').fill('missing');
     await page.getByTestId('md-category-search').press('Enter');
     await expect(page.getByTestId('md-category-table')).toContainText('沒有符合搜尋的分類');
     await expect(page.getByTestId('md-category-row-RETAIL')).toHaveCount(0);
-    await captureCategory(page, `${out}/8.30-no-results-${theme}-zh-Hant.png`);
+    await captureCategory(page, `${out}/7.26-no-results-${theme}-zh-Hant.png`);
 
     mode = 'error';
     await page.getByTestId('md-category-search').press('Enter');
     await expect(page.getByTestId('md-category-load-error')).toBeVisible();
-    await captureCategory(page, `${out}/8.30-error400-${theme}-zh-Hant.png`);
+    await captureCategory(page, `${out}/7.26-error400-${theme}-zh-Hant.png`);
     mode = 'normal';
     const beforeRetry = reads;
     await page.getByTestId('md-category-retry').click();
@@ -61,21 +61,21 @@ for (const theme of ['light', 'dark'] as const) {
     mode = 'server';
     await page.getByTestId('md-category-search').press('Enter');
     await expect(page.getByTestId('md-category-load-error')).toContainText('trace-md-500');
-    await captureCategory(page, `${out}/8.30-error500-${theme}-zh-Hant.png`);
+    await captureCategory(page, `${out}/7.26-error500-${theme}-zh-Hant.png`);
     mode = 'normal';
     await page.getByTestId('md-category-retry').click();
 
     await page.getByTestId('md-category-create').click();
     await page.locator('.ant-modal-footer .ant-btn-primary').click();
     await expect(page.locator('.category-form [role="alert"]')).toHaveCount(2);
-    await captureCategory(page, `${out}/8.30-validation-${theme}-zh-Hant.png`);
+    await captureCategory(page, `${out}/7.26-validation-${theme}-zh-Hant.png`);
     await page.getByTestId('md-category-code').fill('NEW');
     await page.getByTestId('md-category-name').fill('New category');
     await page.locator('.ant-modal-footer .ant-btn-primary').click();
     await expect(page.getByTestId('md-category-save-error')).toContainText('trace-md-save-500');
     await expect(page.getByTestId('md-category-code')).toHaveValue('NEW');
     await expect(page.getByTestId('md-category-row-NEW')).toHaveCount(0);
-    await captureCategory(page, `${out}/8.30-save500-${theme}-zh-Hant.png`);
+    await captureCategory(page, `${out}/7.26-save500-${theme}-zh-Hant.png`);
   });
 }
 
@@ -92,8 +92,8 @@ for (const language of ['zh-Hans', 'en'] as const) {
 }
 
 for (const kind of [
-  { path: 'supplier-categories', interfaceNo: '8.33', title: '供應商分類' },
-  { path: 'item-brands', interfaceNo: '8.39', title: '物料品牌' },
+  { path: 'supplier-categories', interfaceNo: '7.29', title: '供應商分類' },
+  { path: 'item-brands', interfaceNo: '7.35', title: '物料品牌' },
 ] as const) {
   for (const theme of ['light', 'dark'] as const) {
     test(`MD ${kind.interfaceNo} shared category QA ${theme}`, async ({ page, pageErrors }) => {
