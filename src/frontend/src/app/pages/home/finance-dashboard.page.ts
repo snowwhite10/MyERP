@@ -1,5 +1,5 @@
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
-import { ChangeDetectionStrategy, Component, effect, inject, signal, untracked } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, inject, signal, untracked, WritableSignal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { NzButtonModule } from 'ng-zorro-antd/button';
@@ -10,12 +10,40 @@ import { apiErrorKey, apiErrorTraceId } from '../../core/http/api-error';
 import { LanguageService } from '../../core/i18n/language.service';
 import { displayTime, validIsoDate } from '../../shared/date';
 
+/** FI 金額卡（已過帳銷售收入、開放應收）。 */
 export interface FinanceDashboardValue {
   key: string; amount: string; currency: string; manifestId: number;
   capturedAt: string; expiresAt: string; sourceCount: number;
 }
 
-type CardState = { current: FinanceDashboardValue | null; prior: FinanceDashboardValue | null;
+/** SD／INV 數量卡（已核准銷售訂單、低庫存品項，REQ_F4116.5.3–4）。 */
+export interface DashboardCountValue {
+  key: string; count: number; manifestId: number;
+  capturedAt: string; expiresAt: string; sourceCount: number;
+}
+
+type DashboardValue = FinanceDashboardValue | DashboardCountValue;
+type CardKind = 'revenue' | 'openAr' | 'approvedOrders' | 'lowStock';
+
+/** 每張卡由擁有模組獨立擷取：區間卡（本期／前期同長度區間）或截至卡（截至日／本期起始前一日）。 */
+interface CardDefinition {
+  kind: CardKind; permission: string; title: string; testId: string; valueTestId: string;
+  path: string; interval: boolean; sourceLabel: string; note: string | null;
+}
+
+const CARDS: readonly CardDefinition[] = [
+  { kind: 'revenue', permission: 'AR.REVENUE.VIEW', title: 'layout.dashboard.revenue', testId: 'dashboard-revenue',
+    valueTestId: 'revenue-value', path: 'revenue', interval: true, sourceLabel: 'layout.dashboard.sourceCount', note: null },
+  { kind: 'openAr', permission: 'AR.OPEN_REPORT.VIEW', title: 'layout.dashboard.openAr', testId: 'dashboard-open-ar',
+    valueTestId: 'open-ar-value', path: 'open-ar', interval: false, sourceLabel: 'layout.dashboard.sourceCount', note: null },
+  { kind: 'approvedOrders', permission: 'SAL.ORDER.VIEW', title: 'layout.dashboard.approvedOrders', testId: 'dashboard-approved-orders',
+    valueTestId: 'approved-orders-value', path: 'approved-orders', interval: true, sourceLabel: 'layout.dashboard.sourceCount', note: null },
+  { kind: 'lowStock', permission: 'INV.SAFETY_STOCK.VIEW', title: 'layout.dashboard.lowStock', testId: 'dashboard-low-stock',
+    valueTestId: 'low-stock-value', path: 'low-stock', interval: false, sourceLabel: 'layout.dashboard.thresholdCount',
+    note: 'layout.dashboard.thresholdNote' },
+];
+
+type CardState = { current: DashboardValue | null; prior: DashboardValue | null;
   currentError: string | null; priorError: string | null; loading: boolean };
 const emptyState = (): CardState => ({ current: null, prior: null, currentError: null, priorError: null, loading: false });
 
@@ -67,46 +95,40 @@ export function formatSavedMoney(value: string, currency: string, locale: string
     <div class="filters">
       <label>{{ 'layout.dashboard.from' | translate }}<input type="date" name="from" autocomplete="off" [(ngModel)]="from" (ngModelChange)="clear()" [attr.aria-invalid]="dateError() || null" [attr.aria-describedby]="dateError() ? 'dashboard-date-error' : null" data-testid="dashboard-from" /></label>
       <label>{{ 'layout.dashboard.through' | translate }}<input type="date" name="through" autocomplete="off" [(ngModel)]="through" (ngModelChange)="clear()" [attr.aria-invalid]="dateError() || null" [attr.aria-describedby]="dateError() ? 'dashboard-date-error' : null" data-testid="dashboard-through" /></label>
-      <button nz-button nzType="primary" type="button" (click)="load()" [disabled]="revenue().loading || openAr().loading" data-testid="dashboard-load">{{ 'layout.dashboard.refresh' | translate }}</button>
+      <button nz-button nzType="primary" type="button" (click)="load()" [disabled]="loading()" data-testid="dashboard-load">{{ 'layout.dashboard.refresh' | translate }}</button>
     </div>
     @if (dateError()) { <p id="dashboard-date-error" class="field-error" role="alert" data-testid="dashboard-date-error">{{ 'layout.dashboard.invalidDates' | translate }}</p> }
-    @if (!permissions.has('AR.REVENUE.VIEW') && !permissions.has('AR.OPEN_REPORT.VIEW')) {
+    @if (!visibleCards().length) {
       <p role="status">{{ 'layout.dashboard.denied' | translate }}</p>
     }
     <div class="cards">
-      @if (permissions.has('AR.REVENUE.VIEW')) {
-        <nz-card [nzTitle]="'layout.dashboard.revenue' | translate" data-testid="dashboard-revenue">
-          @if (revenue().loading) { <p role="status">{{ 'layout.dashboard.loading' | translate }}</p> }
-          @if (revenue().currentError; as error) { <p role="alert">{{ error }}</p> }
-          @if (revenue().current; as value) {
-            <strong data-testid="revenue-value">{{ money(value) }}</strong>
-            <p>{{ 'layout.dashboard.interval' | translate }}: {{ from() }} – {{ through() }}</p>
+      @for (card of visibleCards(); track card.kind) {
+        @let state = states[card.kind]();
+        <nz-card [nzTitle]="card.title | translate" [attr.data-testid]="card.testId">
+          @if (state.loading) { <p role="status">{{ 'layout.dashboard.loading' | translate }}</p> }
+          @if (state.currentError; as error) { <p role="alert">{{ error }}</p> }
+          @if (state.current; as value) {
+            <strong [attr.data-testid]="card.valueTestId">{{ display(value) }}</strong>
+            @if (card.interval) {
+              <p>{{ 'layout.dashboard.interval' | translate }}: {{ from() }} – {{ through() }}</p>
+            } @else {
+              <p>{{ 'layout.dashboard.asOf' | translate }}: {{ through() }}</p>
+            }
             <p>{{ 'layout.dashboard.cutoff' | translate }}: {{ cutoff(value) }}</p>
-            <p>{{ 'layout.dashboard.sourceCount' | translate }}: {{ value.sourceCount }}</p>
+            <p>{{ card.sourceLabel | translate }}: {{ value.sourceCount }}</p>
+            @if (card.note) { <p class="note">{{ card.note | translate }}</p> }
           }
-          @if (revenue().priorError; as error) { <p role="alert">{{ 'layout.dashboard.priorUnavailable' | translate }}: {{ error }}</p> }
-          @if (revenue().prior; as value) {
-            <p>{{ 'layout.dashboard.priorInterval' | translate }}: {{ priorFrom() }} – {{ priorThrough() }}</p>
-            <p>{{ 'layout.dashboard.priorValue' | translate }}: {{ money(value) }}</p>
-            @if (cutoff(value) !== revenueCurrentCutoff()) { <p data-testid="revenue-prior-cutoff">{{ 'layout.dashboard.priorCutoff' | translate }}: {{ cutoff(value) }}</p> }
-          }
-        </nz-card>
-      }
-      @if (permissions.has('AR.OPEN_REPORT.VIEW')) {
-        <nz-card [nzTitle]="'layout.dashboard.openAr' | translate" data-testid="dashboard-open-ar">
-          @if (openAr().loading) { <p role="status">{{ 'layout.dashboard.loading' | translate }}</p> }
-          @if (openAr().currentError; as error) { <p role="alert">{{ error }}</p> }
-          @if (openAr().current; as value) {
-            <strong data-testid="open-ar-value">{{ money(value) }}</strong>
-            <p>{{ 'layout.dashboard.asOf' | translate }}: {{ through() }}</p>
-            <p>{{ 'layout.dashboard.cutoff' | translate }}: {{ cutoff(value) }}</p>
-            <p>{{ 'layout.dashboard.sourceCount' | translate }}: {{ value.sourceCount }}</p>
-          }
-          @if (openAr().priorError; as error) { <p role="alert">{{ 'layout.dashboard.priorUnavailable' | translate }}: {{ error }}</p> }
-          @if (openAr().prior; as value) {
-            <p>{{ 'layout.dashboard.priorAsOf' | translate }}: {{ priorThrough() }}</p>
-            <p>{{ 'layout.dashboard.priorValue' | translate }}: {{ money(value) }}</p>
-            @if (cutoff(value) !== openArCurrentCutoff()) { <p data-testid="open-ar-prior-cutoff">{{ 'layout.dashboard.priorCutoff' | translate }}: {{ cutoff(value) }}</p> }
+          @if (state.priorError; as error) { <p role="alert">{{ 'layout.dashboard.priorUnavailable' | translate }}: {{ error }}</p> }
+          @if (state.prior; as value) {
+            @if (card.interval) {
+              <p>{{ 'layout.dashboard.priorInterval' | translate }}: {{ priorFrom() }} – {{ priorThrough() }}</p>
+            } @else {
+              <p>{{ 'layout.dashboard.priorAsOf' | translate }}: {{ priorThrough() }}</p>
+            }
+            <p>{{ (isMoney(value) ? 'layout.dashboard.priorValue' : 'layout.dashboard.priorCount') | translate }}: {{ display(value) }}</p>
+            @if (state.current && cutoff(value) !== cutoff(state.current)) {
+              <p [attr.data-testid]="card.valueTestId.replace('-value', '-prior-cutoff')">{{ 'layout.dashboard.priorCutoff' | translate }}: {{ cutoff(value) }}</p>
+            }
           }
         </nz-card>
       }
@@ -120,6 +142,7 @@ export function formatSavedMoney(value: string, currency: string, locale: string
     .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr)); gap: 16px; }
     strong { font-size: 28px; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
     p { overflow-wrap: anywhere; }
+    .note { color: var(--erp-color-text-secondary); }
   `,
 })
 export class FinanceDashboardPage {
@@ -133,17 +156,30 @@ export class FinanceDashboardPage {
   readonly dateError = signal(false);
   readonly revenue = signal<CardState>(emptyState());
   readonly openAr = signal<CardState>(emptyState());
+  readonly approvedOrders = signal<CardState>(emptyState());
+  readonly lowStock = signal<CardState>(emptyState());
+  protected readonly states: Record<CardKind, WritableSignal<CardState>> = {
+    revenue: this.revenue, openAr: this.openAr, approvedOrders: this.approvedOrders, lowStock: this.lowStock,
+  };
+  /** 只顯示用戶有擁有模組權限的卡；權限或公司改變時重算。 */
+  protected readonly visibleCards = computed(() => {
+    this.company.current();
+    return CARDS.filter(card => this.permissions.has(card.permission));
+  });
+  protected readonly loading = computed(() => CARDS.some(card => this.states[card.kind]().loading));
   private generation = 0;
 
   constructor() {
     effect(() => {
-      this.company.current(); this.permissions.scopeOf('AR.REVENUE.VIEW'); this.permissions.scopeOf('AR.OPEN_REPORT.VIEW');
+      this.company.current();
+      for (const card of CARDS) this.permissions.scopeOf(card.permission);
       untracked(() => this.clear());
     });
   }
 
   clear(): void {
-    this.generation++; this.revenue.set(emptyState()); this.openAr.set(emptyState());
+    this.generation++;
+    for (const card of CARDS) this.states[card.kind].set(emptyState());
   }
 
   protected priorThrough(): string { return shiftDate(this.from(), -1); }
@@ -151,12 +187,13 @@ export class FinanceDashboardPage {
     const days = (Date.parse(`${this.through()}T00:00:00Z`) - Date.parse(`${this.from()}T00:00:00Z`)) / 86400000 + 1;
     return shiftDate(this.from(), -days);
   }
-  protected money(value: FinanceDashboardValue): string {
-    return formatSavedMoney(value.amount, value.currency, this.language.current());
+  protected isMoney(value: DashboardValue): value is FinanceDashboardValue { return 'amount' in value; }
+  protected display(value: DashboardValue): string {
+    return this.isMoney(value)
+      ? formatSavedMoney(value.amount, value.currency, this.language.current())
+      : new Intl.NumberFormat(this.language.current(), { maximumFractionDigits: 0 }).format(value.count);
   }
-  protected cutoff(value: FinanceDashboardValue): string { return `${displayTime(value.capturedAt, true)} (UTC+8)`; }
-  protected revenueCurrentCutoff(): string | null { const v = this.revenue().current; return v ? this.cutoff(v) : null; }
-  protected openArCurrentCutoff(): string | null { const v = this.openAr().current; return v ? this.cutoff(v) : null; }
+  protected cutoff(value: DashboardValue): string { return `${displayTime(value.capturedAt, true)} (UTC+8)`; }
 
   load(): void {
     const from = this.from(), through = this.through();
@@ -165,24 +202,23 @@ export class FinanceDashboardPage {
       || !Number.isFinite(days) || days < 1 || days > 366) { this.dateError.set(true); return; }
     this.dateError.set(false);
     const generation = ++this.generation;
-    this.revenue.set(emptyState()); this.openAr.set(emptyState());
-    if (this.permissions.has('AR.REVENUE.VIEW')) {
-      this.fetch('revenue', `${from}&through=${through}`, `${this.priorFrom()}&through=${this.priorThrough()}`, generation);
-    }
-    if (this.permissions.has('AR.OPEN_REPORT.VIEW')) {
-      this.fetch('openAr', through, this.priorThrough(), generation);
+    for (const card of CARDS) this.states[card.kind].set(emptyState());
+    for (const card of this.visibleCards()) {
+      const [current, prior] = card.interval
+        ? [`from=${from}&through=${through}`, `from=${this.priorFrom()}&through=${this.priorThrough()}`]
+        : [`asOf=${through}`, `asOf=${this.priorThrough()}`];
+      this.fetch(card, current, prior, generation);
     }
   }
 
-  private fetch(kind: 'revenue' | 'openAr', current: string, prior: string, generation: number): void {
-    const state = kind === 'revenue' ? this.revenue : this.openAr;
-    const path = kind === 'revenue' ? 'revenue?from=' : 'open-ar?asOf=';
+  private fetch(card: CardDefinition, current: string, prior: string, generation: number): void {
+    const state = this.states[card.kind];
     state.set({ ...emptyState(), loading: true });
-    this.http.get<FinanceDashboardValue>(`/api/v1/bi/dashboard/${path}${current}`).subscribe({
+    this.http.get<DashboardValue>(`/api/v1/bi/dashboard/${card.path}?${current}`).subscribe({
       next: value => { if (generation === this.generation) state.update(s => ({ ...s, current: value, loading: false })); },
       error: error => { if (generation === this.generation) state.update(s => ({ ...s, currentError: this.error(error), loading: false })); },
     });
-    this.http.get<FinanceDashboardValue>(`/api/v1/bi/dashboard/${path}${prior}`).subscribe({
+    this.http.get<DashboardValue>(`/api/v1/bi/dashboard/${card.path}?${prior}`).subscribe({
       next: value => { if (generation === this.generation) state.update(s => ({ ...s, prior: value })); },
       error: error => { if (generation === this.generation) state.update(s => ({ ...s, priorError: this.error(error) })); },
     });

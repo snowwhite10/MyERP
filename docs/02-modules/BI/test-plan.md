@@ -288,10 +288,10 @@ WU-BI-003b1 FI delivery scenario register (2026-12-03T21:16:42+08:00). The exist
 | ID | Class | Scenario and assertion | Level | Requirement | Status |
 |---|---|---|---|---|---|
 | BI-KPI-001 | Normal | FI Posted sales invoice less credit revenue equals saved base-currency source lines; tax, receipt and non-sales journal excluded. | I,E | REQ_F4116.5.1 | TODO |
-| BI-KPI-002 | Normal | SD counts distinct first approvals once; reapproval, second line and duplicate event do not increase count. | I,E | REQ_F4116.5.3 | TODO |
+| BI-KPI-002 | Normal | SD counts distinct first approvals once; reapproval, second line and duplicate event do not increase count. | I,E | REQ_F4116.5.3 | PASS (BI-KPI-SD-001, BI-KPI-CNT-E2E-001) |
 | BI-KPI-003 | Normal | FI open AR as-of date matches Posted invoices, credits and committed allocations; unapplied collection separate. | I,E | REQ_F4116.5.2 | TODO |
 
-| BI-KPI-004 | Normal | INV low-stock count matches distinct item/warehouse keys below positive thresholds; transfer legs change correct warehouses. | I,E | REQ_F4116.5.4 | TODO |
+| BI-KPI-004 | Normal | INV low-stock count matches distinct item/warehouse keys below positive thresholds; transfer legs change correct warehouses. | I,E | REQ_F4116.5.4 | PASS (BI-KPI-INV-001, BI-KPI-CNT-E2E-001) |
 | BI-KPI-005 | Boundary | Empty eligible set yields genuine zero; leap day, year boundary, one-day and 366-day inclusive interval work; zero-day or 367-day interval fails 400. | U,I,E | REQ_F4116.5.1–4 | TODO |
 | BI-KPI-006 | Boundary | Decimal money and six-decimal stock are exact, counts are integers, overflow is named 422; previous zero or unavailable produces no percentage. | U,I,E | REQ_F4116.5.1–4 | TODO |
 | BI-KPI-007 | Duplicate/conflict | Concurrent backdated commit is absent from old manifest and present once in new; tampered, changed-filter and expired manifest fail explicitly. | I,E | REQ_F4116.5.1–4 | TODO |
@@ -316,12 +316,12 @@ This slice receives rows already captured by the SD owner. It does not grant vis
 |---|---|---|---|---|---|
 | BI-SD-KPI-U01 | Normal | Count each eligible Approved order once by saved first approval local date; later approval time does not shift it. | U | REQ_F4116.5.3 | DONE U |
 | BI-SD-KPI-U02 | Boundary | Empty set is ready zero; inclusive one day, leap day and 366 days pass; reversed or 367-day ranges reject. | U | REQ_F4116.5.3 | DONE U |
-| BI-SD-KPI-U03 | Duplicate/conflict | Duplicate eligible order identity, even with a different approval time, fails incomplete; old versus new SQL cutoff is tested by 003a2b. | U/I | REQ_F4116.5.3 | DONE U; I TODO |
+| BI-SD-KPI-U03 | Duplicate/conflict | Duplicate eligible order identity, even with a different approval time, fails incomplete; old versus new SQL cutoff is tested by 003a2b. | U/I | REQ_F4116.5.3 | DONE U; I PASS (BI-KPI-SD-001) |
 | BI-SD-KPI-U04 | Partial result | A row with missing first approval evidence fails the whole captured count instead of returning partial zero; empty captured set remains ready zero. | U | REQ_F4116.5.3 | DONE U |
-| BI-SD-KPI-U05 | Permission | Foreign company identity in an eligible captured row fails closed; actor grant and narrower scopes are checked by the later owner. | U/I | REQ_F4116.5.3 | DONE U; I TODO |
+| BI-SD-KPI-U05 | Permission | Foreign company identity in an eligible captured row fails closed; actor grant and narrower scopes are checked by the later owner. | U/I | REQ_F4116.5.3 | DONE U; I PASS (BI-KPI-SD-002–003) |
 | BI-SD-KPI-U06 | State | Draft, Pending, Rejected and Cancelled never count; an Approved row missing first approval evidence is incomplete. | U | REQ_F4116.5.3 | DONE U |
 | BI-SD-KPI-U07 | Relation | Soft-deleted historical approved order retains its first-approval evidence and counts if still Approved; no reference is deleted by this read. | U | REQ_F4116.5.3 | DONE U |
-| BI-SD-KPI-U08 | Error | Bad company/range/input is a named invalid request; incomplete source is named incomplete. HTTP 400/409/422/500, timeout and translated UI belong to 003a2b/003b2. | U/I/E | REQ_F4116.5.3 | DONE U; I/E TODO |
+| BI-SD-KPI-U08 | Error | Bad company/range/input is a named invalid request; incomplete source is named incomplete. HTTP 400/409/422/500, timeout and translated UI belong to 003a2b/003b2. | U/I/E | REQ_F4116.5.3 | DONE U; I/E PASS (BI-KPI-SD-003–004, BI-KPI-CNT-HTTP-001–002, BI-KPI-CNT-E2E-002) |
 | BI-SD-KPI-U09 | File | N/A: count calculation has no upload or export. | - | REQ_F4116.5.3 | N/A |
 
 ### WU-BI-003a4 INV owner source scenarios
@@ -331,7 +331,7 @@ This slice receives rows already captured by the SD owner. It does not grant vis
 | BI-KPI-INV-001 | Normal | Snapshot includes each positive live threshold once; signed Posted movements through the as-of day aggregate across locations by item/warehouse, including both transfer legs. | I | REQ_F4116.5.4 | PASS |
 | BI-KPI-INV-002 | Boundary | No threshold is a genuine zero; a threshold with no movements has zero on-hand; equality is not low; six-place quantity is exact; prior day uses its own capture. | I | REQ_F4116.5.4 | PASS: owner SQL assertions |
 | BI-KPI-INV-003 | Duplicate/conflict | Later backdated movement or threshold edit changes a new capture only; old capture remains fixed. Duplicate threshold key and duplicate movement evidence fail as incomplete. | I | REQ_F4116.5.4 | PASS: duplicate threshold payload, backdated and soft-delete; movement uniqueness is protected by ledger primary key and reader check |
-| BI-KPI-INV-004 | Partial result | A missing or zero threshold is excluded; an incomplete source fails the entire INV card, never masquerading as zero. Other owners remain independent in 003b. | U,I,E | REQ_F4116.5.4 | TODO |
+| BI-KPI-INV-004 | Partial result | A missing or zero threshold is excluded; an incomplete source fails the entire INV card, never masquerading as zero. Other owners remain independent in 003b. | U,I,E | REQ_F4116.5.4 | PASS (BI-KPI-CNT-UI-001, BI-KPI-CNT-E2E-002) |
 | BI-KPI-INV-005 | Permission | Missing/revoked INV view, wrong company/actor/role/scope or altered warehouse filter cannot read; narrow scope fails closed because threshold and movement rows lack a persisted branch/owner dimension. | I | REQ_F4116.5.4 | PASS |
 | BI-KPI-INV-006 | State/relation | Only committed Posted movement rows count; soft-deleted threshold is excluded. Historical item/warehouse references remain valid without live MD lookup. | I | REQ_F4116.5.4 | PARTIAL: Posted and soft-delete; historical MD change TODO |
 | BI-KPI-INV-007 | Error | Invalid as-of/filter is 400, expired or changed manifest is 409, corrupted JSON/SHA/count is a named incomplete error. HTTP 500/timeout and translated card messages remain 003b. | I,E | REQ_F4116.5.4 | PARTIAL: 400, 409, SHA, duplicate/count; malformed JSON and UI TODO |
@@ -757,6 +757,25 @@ Not applicable: duplicate codes, soft-deleted code reuse, approval states and im
 | BI-CB-UI-020 | Read/UI | The cash book source column shows the document number with its translated type, or the type alone. | U | REQ_F4116.4.1 | DONE |
 | BI-KPI-FI-UI-009 | Format | Dashboard amounts use the currency precision (MYR 2) and keep non-zero saved digits beyond it. | U,E | REQ_F4116.5.1, REQ_F4116.5.2 | DONE |
 | BI-KPI-FI-UI-010 | Read/UI | Styled date inputs and primary button; the prior cutoff is shown only when it differs from the current one. | U | REQ_F4116.5.1, REQ_F4116.5.2 | DONE |
+
+## Dashboard count cards (interface 6.18, REQ_F4116.5.3–4; 2026-12-29, ADR-306)
+
+Backend integration `SalesApprovedOrderSourceTests` (4, real SQL), `DashboardFinanceHttpTests.Counts` (2, HTTP), existing `InventoryLowStockSourceTests`; unit `SalesApprovedOrderKpiRulesTests`; frontend unit `finance-dashboard.page.spec.ts` (3 new); mocked E2E `bi-finance-dashboard.spec.ts` (2 new; the FI tests now run with FI grants only).
+
+| Test Case ID | Class | Scenario and assertion | Level | Related REQ_F | Status |
+|---|---|---|---|---|---|
+| BI-KPI-SD-001 | Normal/boundary/relation | SD capture counts distinct orders first approved on the first and last interval day; earlier/later first approval, Cancelled, Pending and other-company orders are excluded; a later approval does not change the saved set but a new capture sees it; an empty interval is a genuine zero; expiry is capture + 10 minutes. | I | REQ_F4116.5.3 | PASS |
+| BI-KPI-SD-002 | Duplicate/conflict | Reread with another actor, changed roles, changed interval, at expiry, unknown or zero manifest ID, or from another company is 409 `SAL.APPROVED_ORDER_KPI.MANIFEST_INVALID`. | I | REQ_F4116.5.3 | PASS |
+| BI-KPI-SD-003 | Permission/boundary | Missing grant or Self scope is 403; reversed, 367-day and missing dates are 400 without saving; a 366-day leap-year interval is accepted. | I | REQ_F4116.5.3 | PASS |
+| BI-KPI-SD-004 | Error/state | A saved row set whose digest no longer matches is 422 `SOURCE_INCOMPLETE`; UPDATE and DELETE of saved evidence are refused by the trigger. | I | REQ_F4116.5.3 | PASS |
+| BI-KPI-CNT-HTTP-001 | Permission/read | Anonymous 401; BI-only, owner-only and other-company 403 on both routes; empty sets return count 0 with no amount field; manifest reread returns the identical card; changed interval/as-of 409; revoked owner grant 403. | I | REQ_F4116.5.3, REQ_F4116.5.4 | PASS |
+| BI-KPI-CNT-HTTP-002 | Boundary/error | Reversed, 367-day and missing-date requests are 400; OpenAPI lists both routes. | I | REQ_F4116.5.3, REQ_F4116.5.4 | PASS |
+| BI-KPI-CNT-UI-001 | Normal | Approved orders use the interval and the equal-length prior interval, low stock the as-of date and the day before; integer digit grouping, source/threshold counts, threshold note, prior cutoff only when different, no currency. | U | REQ_F4116.5.3, REQ_F4116.5.4 | PASS |
+| BI-KPI-CNT-UI-002 | Partial/error | 409 on one card names expiry while the other card keeps its value; 422 prior names incomplete; clearing the dates removes shown values. | U | REQ_F4116.5.3, REQ_F4116.5.4 | PASS |
+| BI-KPI-CNT-UI-003 | Permission | Without any owner grant no card is shown or requested and the denied message appears. | U | REQ_F4116.5.3, REQ_F4116.5.4 | PASS |
+| BI-KPI-CNT-E2E-001 | Normal/UI | Full access shows four cards; the count cards show saved counts, dates, cutoffs, prior values, threshold note; requests cover current and prior for both count routes (8 requests in total); zh-Hant light/dark, zh-Hans and en. | E | REQ_F4116.5.3, REQ_F4116.5.4 | PASS |
+| BI-KPI-CNT-E2E-002 | Partial/permission | With only SD and INV grants the FI cards are neither shown nor requested; an incomplete low-stock source shows a named error while the approved order count (genuine 0) stays visible. | E | REQ_F4116.5.3, REQ_F4116.5.4 | PASS |
+| BI-KPI-CNT-FILE | File | N/A: the count cards have no upload or export. | - | REQ_F4116.5.3, REQ_F4116.5.4 | N/A |
 
 ## Cash & Bank Report (interface 6.12, REQ_F4116.4.1; 2026-12-29)
 

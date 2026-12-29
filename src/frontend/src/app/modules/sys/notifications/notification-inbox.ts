@@ -7,13 +7,13 @@ import { NzTagModule } from 'ng-zorro-antd/tag';
 import { CompanyContextService } from '../../../core/company/company-context.service';
 import { PermissionService } from '../../../core/auth/permission.service';
 import { displayTime } from '../../../shared/date';
-import { NotificationItem, notificationCategoryKey, NotificationService } from './notification.service';
+import { NotificationItem, notificationCategoryKey, NotificationService, NotificationTitle, notificationTitle } from './notification.service';
 
 /** 列表的一列：載入時先算好類別翻譯 key 與顯示時間，範本不必每次變更偵測都重算。 */
-type NotificationRow = NotificationItem & { categoryKey: string | null; time: string };
+type NotificationRow = NotificationItem & { categoryKey: string | null; titleKey: NotificationTitle | null; time: string };
 
 function toRow(item: NotificationItem): NotificationRow {
-  return { ...item, categoryKey: notificationCategoryKey(item.category), time: displayTime(item.createdAt) };
+  return { ...item, categoryKey: notificationCategoryKey(item.category), titleKey: notificationTitle(item.title), time: displayTime(item.createdAt) };
 }
 
 @Component({
@@ -44,7 +44,7 @@ function toRow(item: NotificationItem): NotificationRow {
           @for (item of table.data; track item.id) {
             <tr [attr.data-testid]="'sys-notification-' + item.id">
               <td>{{ item.categoryKey ? (item.categoryKey | translate) : item.category }}</td>
-              <td><strong>{{ item.title }}</strong><br>{{ item.body }}</td>
+              <td class="erp-notifications__message"><strong>{{ item.titleKey ? (item.titleKey.key | translate: { type: (item.titleKey.typeKey | translate) }) : item.title }}</strong><br>{{ item.body }}</td>
               <td>{{ item.time }}</td>
               <td><nz-tag [nzColor]="item.readAt ? 'default' : 'blue'">{{ (item.readAt ? 'sys.notifications.read' : 'sys.notifications.unread') | translate }}</nz-tag></td>
               <td>
@@ -57,7 +57,7 @@ function toRow(item: NotificationItem): NotificationRow {
       </nz-table>
     </section>
   `,
-  styles: [`.erp-notifications__actions { display: flex; gap: 8px; margin: 12px 0; }`],
+  styles: [`.erp-notifications__actions { display: flex; gap: 8px; margin: 12px 0; } .erp-notifications__message { white-space: pre-line; overflow-wrap: anywhere; }`],
 })
 export class NotificationInbox {
   protected readonly notifications = inject(NotificationService);

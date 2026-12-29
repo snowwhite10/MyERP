@@ -109,6 +109,7 @@
     "notifications": "站內通知"
   },
   "dashboard": {
+    "approvedOrders": "已核准銷售訂單", "lowStock": "低庫存品項", "priorCount": "前期數量", "thresholdCount": "已設安全庫存的品項", "thresholdNote": "沒有設定大於零安全庫存的品項不計算。",
     "title": "財務儀表板",
     "independent": "各指標按自己的資料來源與截點計算，截點可能不同。",
     "from": "起始日期", "through": "截止日期", "refresh": "查詢指標",
@@ -117,7 +118,7 @@
     "loading": "載入中…", "interval": "本期", "asOf": "截至",
     "priorInterval": "前期", "priorAsOf": "前期截至", "priorValue": "前期金額",
     "priorUnavailable": "前期資料無法取得", "cutoff": "來源截點", "priorCutoff": "前期來源截點", "sourceCount": "來源筆數",
-    "denied": "沒有財務來源查看權限，無法顯示指標。", "expired": "來源截點已過期，請重新查詢。", "incomplete": "已過帳來源資料不完整，請聯絡管理員檢查。"
+    "denied": "沒有任何儀表板來源的查看權限，無法顯示指標。", "expired": "來源截點已過期，請重新查詢。", "incomplete": "已過帳來源資料不完整，請聯絡管理員檢查。"
   },
   "cashBook": {
     "title": "現金銀行報表",

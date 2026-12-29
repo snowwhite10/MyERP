@@ -25,7 +25,12 @@ public sealed partial class FinancePostingServiceTests(TestDatabase database)
     private const int MappingVersion = 3;
     private static readonly DateOnly BusinessDate = new(2026, 11, 6);
 
-    private static long NewCompany() => Random.Shared.NextInt64(99100000, 99900000);
+    // 本類別約 250 處取公司 Id；原本在 80 萬個值內隨機取，生日碰撞約每次全套 4%（同公司第二次建 TWD → 409）。
+    // 改為行程內遞增且步距 2：保證不重複，且測試當作「另一家公司」用的 companyId + 1 也不會是別的測試的公司。
+    // 200,000,000 起的區段沒有其他測試使用（資料庫每次執行前重建）。
+    private static long _lastCompany = 200_000_000;
+
+    private static long NewCompany() => Interlocked.Add(ref _lastCompany, 2);
 
     /// <summary>每次 Resolve 時在嘗試自己的 scope 執行（鎖後、讀 MD 科目前），可注入延遲、死結或 KILL。</summary>
     private sealed class MappingState

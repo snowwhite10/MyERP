@@ -1,5 +1,18 @@
 # SD data structure
 
+## Approved sales order KPI fixed source (2026-12-29)
+
+| Requirement ID | Version | Table Name | Description | Author | Related REQ_F |
+|---|---|---|---|---|---|
+| REQ_DS43.165 | 1.0 | sal_approved_order_manifest | This table stores one immutable authorized source set of the sales orders first approved in an interval, with its digest and counts. | Developer | REQ_F4116.5.3 |
+
+The manifest has an identity primary key, company/actor/audit/version fields, actor scope digest, inclusive from and through dates, expiry, JSON source rows (order ID, status, first approval time, deleted flag), SHA-256, source count and approved count. CHECK constraints reject invalid owner, audit, JSON, counts and intervals longer than 366 days. An UPDATE/DELETE trigger prevents rewriting captured evidence. `(company_id, expires_at)` supports company-bound reads and expiry cleanup. `sal_order` remains the SD-owned source; there is no cross-module foreign key.
+
+```mermaid
+erDiagram
+    SAL_ORDER }o..o{ SAL_APPROVED_ORDER_MANIFEST : captured_as
+```
+
 WU-BI-002a4p2c read design (2026-12-03T07:22:45+08:00): no schema change. `sal_report_movement_row` retains the parent/company FK, immutable ordinal, grouping columns and original JSON/SHA. Grouping scans are restricted by `(company_id, manifest_id)` and use the existing currency, item/currency and customer/currency indexes; the first saved ordinal supplies each historical label. The reader verifies every row and header in the same read Snapshot used for SQL totals and pages.
 
 ## WU-BI-002a4p2a movement row store (2026-12-03T02:36:36+08:00)

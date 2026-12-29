@@ -350,7 +350,8 @@
     "category": "類別", "message": "訊息", "createdAt": "時間", "status": "狀態", "actions": "操作",
     "read": "已讀", "unread": "未讀", "open": "開啟", "markRead": "標記已讀",
     "empty": "沒有通知", "error": "通知載入或更新失敗，請重試。",
-    "categories": { "approval": "審批" }
+    "categories": { "approval": "審批" },
+    "messages": { "pending": "{{type}}待你審批", "approved": "{{type}}已核准", "rejected": "{{type}}已駁回" }
   },
   "companyImages": {
     "title": "Logo 與印章",

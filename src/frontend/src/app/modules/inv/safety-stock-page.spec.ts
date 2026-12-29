@@ -8,8 +8,9 @@ import { RouterTestingHarness } from '@angular/router/testing';
 import { provideNzIcons } from 'ng-zorro-antd/icon';
 import { provideTestTranslations } from '../../../testing/i18n-fixtures';
 import { PermissionService } from '../../core/auth/permission.service';
-import { CompanyContextService } from '../../core/company/company-context.service';
+import { COMPANY_STORAGE_KEY, CompanyContextService } from '../../core/company/company-context.service';
 import { APP_ICONS } from '../../core/icons';
+import { PreferenceStorage } from '../../core/storage/preference-storage';
 import { SafetyStockPage } from './safety-stock-page';
 
 const LIST = '/api/v1/inv/safety-stock-thresholds';
@@ -29,6 +30,8 @@ describe('INV-SAF-URL safety stock URL state', () => {
       ...provideTestTranslations('en'), provideNzIcons(APP_ICONS), { provide: ANIMATION_MODULE_TYPE, useValue: 'NoopAnimations' },
       { provide: PermissionService, useValue: { has: () => true, hasAny: () => true } }] });
     TestBed.inject(CompanyContextService).setCompanies([{ id: 1, code: 'A', name: 'A' }, { id: 2, code: 'B', name: 'B' }]);
+    // 單元測試檔案間不隔離（isolate: false），先跑的測試切換公司後會在 localStorage 留下公司 2；固定從公司 1 開始。
+    TestBed.inject(CompanyContextService).select(1);
     http = TestBed.inject(HttpTestingController);
     harness = await RouterTestingHarness.create();
     TestBed.inject(Router).setUpLocationChangeListener(); // 讓上一頁／下一頁觸發導覽
@@ -59,7 +62,7 @@ describe('INV-SAF-URL safety stock URL state', () => {
   const url = () => TestBed.inject(Router).url;
   const element = (id: string) => (harness.routeNativeElement as HTMLElement).querySelector<HTMLInputElement>(`[data-testid="${id}"]`)!;
   const warehouseText = () => element('inv-safety-warehouse').textContent!.trim();
-  afterEach(() => http.verify());
+  afterEach(() => { http.verify(); TestBed.inject(PreferenceStorage).remove(COMPANY_STORAGE_KEY); });
 
   it('INV-SAF-URL-001 applies every filter from a deep link in one query', async () => {
     const link = '?keyword=BO&warehouseId=3&lowOnly=true&sort=-shortage&page=2&pageSize=50';

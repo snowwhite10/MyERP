@@ -91,4 +91,10 @@ public interface IApprovalResultHandler
     string DocumentType { get; }
 
     Task HandleAsync(ApprovalCompleted result, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// 單據的站內路徑（例如 <c>/pur/requisitions/12/edit</c>），用於通知送審人審批結果時的連結（REQ_F4117.30.4）；
+    /// 沒有可開啟的單據頁時為 null（通知不帶連結）。
+    /// </summary>
+    string? DocumentPath(long documentId) => null;
 }

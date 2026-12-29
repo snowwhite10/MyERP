@@ -29,6 +29,9 @@ public sealed class SalesOrderApprovalResultHandler(MyErpDbContext db, Func<Sale
 
     public string DocumentType => SalesOrderSubmissionService.DocumentType;
 
+    /// <summary>送審人收到審批結果通知時開啟的單據頁（REQ_F4117.30.4）。</summary>
+    public string? DocumentPath(long documentId) => $"/sal/orders/{documentId}/edit";
+
     public async Task HandleAsync(ApprovalCompleted result, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(result);

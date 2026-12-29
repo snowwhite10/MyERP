@@ -304,7 +304,7 @@ erDiagram
 
 | Requirement ID | Version | Table Name | Description | Author | Related REQ_F |
 |---|---|---|---|---|---|
-| REQ_DS43.20 | 1.0 | sys_notification | One recipient's company-scoped notification, source identity, read time and expiry. | Developer | REQ_F4117.30.1, REQ_F4117.30.2, REQ_F4117.30.3 |
+| REQ_DS43.20 | 1.0 | sys_notification | One recipient's company-scoped notification, source identity, read time and expiry. | Developer | REQ_F4117.30.1, REQ_F4117.30.2, REQ_F4117.30.3, REQ_F4117.30.4 |
 
 ```mermaid
 erDiagram

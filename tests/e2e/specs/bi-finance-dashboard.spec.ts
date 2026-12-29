@@ -1,5 +1,10 @@
 import { chooseLanguage, chooseTheme, E2E_AUTHORIZATION, expect, test } from '../support/fixtures';
 
+// 介面 6.18：既有 FI 卡測試只授予 FI 權限（SD／INV 數量卡另見檔尾 BI-KPI-CNT 測試，REQ_F4116.5.3–4）。
+const grant = (...codes: string[]) => ({ ...E2E_AUTHORIZATION, isFullAccess: false,
+  permissions: codes.map(code => ({ code, dataScope: 'Company' })) });
+test.use({ authorization: grant('BI.DASHBOARD.VIEW', 'AR.REVENUE.VIEW', 'AR.OPEN_REPORT.VIEW') });
+
 test('BI-KPI-FI-UI-001 two FI cards show saved source values and independent cutoffs in three languages and themes', async ({ page }) => {
   const requests: string[] = [];
   await page.route('**/api/v1/bi/dashboard/**', async route => {
@@ -270,5 +275,90 @@ test.describe('BI-KPI-FI-UI-005 denied dashboard', () => {
     await page.screenshot({ path: '../qa/BI/screenshots/6.18-denied-light-zh-Hant.png', fullPage: true });
     await chooseTheme(page, 'dark');
     await page.screenshot({ path: '../qa/BI/screenshots/6.18-denied-dark-zh-Hant.png', fullPage: true });
+  });
+});
+
+test.describe('BI-KPI-CNT dashboard count cards', () => {
+  test.use({ authorization: { ...E2E_AUTHORIZATION, isFullAccess: true } });
+  const count = (key: string, value: number, manifestId: number, capturedAt: string, sourceCount: number) => ({
+    key, count: value, manifestId, capturedAt, expiresAt: '2026-12-03T09:10:00+08:00', sourceCount });
+  const money = (key: string, amount: string) => ({ key, amount, currency: 'TWD', manifestId: 1,
+    capturedAt: '2026-12-03T09:00:00+08:00', expiresAt: '2026-12-03T09:10:00+08:00', sourceCount: 1 });
+
+  test('BI-KPI-CNT-E2E-001 approved orders and low stock show saved counts next to the FI cards in three languages and themes', async ({ page }) => {
+    const requests: string[] = [];
+    await page.route('**/api/v1/bi/dashboard/**', route => {
+      const url = new URL(route.request().url());
+      requests.push(`${url.pathname}${url.search}`);
+      const kind = url.pathname.split('/').pop();
+      const prior = url.searchParams.get('from') === '2026-11-28' || url.searchParams.get('asOf') === '2026-11-30';
+      if (kind === 'approved-orders') return route.fulfill({ json: count('approvedOrders', prior ? 3 : 1204, prior ? 31 : 32, '2026-12-03T09:02:00+08:00', prior ? 4 : 1300) });
+      if (kind === 'low-stock') return route.fulfill({ json: count('lowStock', prior ? 5 : 2, prior ? 41 : 42, prior ? '2026-12-03T09:04:00+08:00' : '2026-12-03T09:03:00+08:00', 6) });
+      return route.fulfill({ json: money(kind === 'revenue' ? 'revenue' : 'openAr', '10') });
+    });
+    await page.goto('/bi/dashboard');
+    await page.locator('input[name="from"]').fill('2026-12-01');
+    await page.locator('input[name="through"]').fill('2026-12-03');
+    await page.getByRole('button', { name: '查詢指標' }).click();
+    await expect(page.getByTestId('approved-orders-value')).toHaveText('1,204');
+    await expect(page.getByTestId('low-stock-value')).toHaveText('2');
+    const orders = page.getByTestId('dashboard-approved-orders');
+    const stock = page.getByTestId('dashboard-low-stock');
+    await expect(orders).toContainText('已核准銷售訂單');
+    await expect(orders).toContainText('本期: 2026-12-01 – 2026-12-03');
+    await expect(orders).toContainText('前期: 2026-11-28 – 2026-11-30');
+    await expect(orders).toContainText('前期數量: 3');
+    await expect(orders).toContainText('來源筆數: 1300');
+    await expect(orders).toContainText('2026-12-03 09:02:00 (UTC+8)');
+    await expect(stock).toContainText('截至: 2026-12-03');
+    await expect(stock).toContainText('前期截至: 2026-11-30');
+    await expect(stock).toContainText('已設安全庫存的品項: 6');
+    await expect(stock).toContainText('沒有設定大於零安全庫存的品項不計算');
+    await expect(page.getByTestId('low-stock-prior-cutoff')).toContainText('2026-12-03 09:04:00');
+    await expect(page.getByTestId('revenue-value')).toHaveText('TWD 10.00');
+    expect(requests).toEqual(expect.arrayContaining([
+      '/api/v1/bi/dashboard/approved-orders?from=2026-12-01&through=2026-12-03',
+      '/api/v1/bi/dashboard/approved-orders?from=2026-11-28&through=2026-11-30',
+      '/api/v1/bi/dashboard/low-stock?asOf=2026-12-03',
+      '/api/v1/bi/dashboard/low-stock?asOf=2026-11-30',
+    ]));
+    expect(requests).toHaveLength(8);
+    await page.screenshot({ path: '../qa/BI/screenshots/6.18-counts-light-zh-Hant.png', fullPage: true });
+    await chooseTheme(page, 'dark');
+    await page.screenshot({ path: '../qa/BI/screenshots/6.18-counts-dark-zh-Hant.png', fullPage: true });
+    await chooseLanguage(page, 'zh-Hans');
+    await expect(orders).toContainText('已核准销售订单');
+    await chooseLanguage(page, 'en');
+    await expect(stock).toContainText('Low stock items');
+    await expect(stock).toContainText('Items without a positive safety threshold are not counted.');
+    await page.screenshot({ path: '../qa/BI/screenshots/6.18-counts-dark-en.png', fullPage: true });
+  });
+
+  test.describe('owner grants only', () => {
+    test.use({ authorization: grant('BI.DASHBOARD.VIEW', 'SAL.ORDER.VIEW', 'INV.SAFETY_STOCK.VIEW') });
+
+    test('BI-KPI-CNT-E2E-002 an incomplete low-stock source keeps the approved order count and FI cards are not requested', async ({ page, pageErrors }) => {
+      pageErrors.allow(/status of 422/);
+      const requests: string[] = [];
+      await page.route('**/api/v1/bi/dashboard/**', route => {
+        const url = new URL(route.request().url());
+        requests.push(url.pathname);
+        return url.pathname.endsWith('/low-stock')
+          ? route.fulfill({ status: 422, json: { errorCode: 'INV.LOW_STOCK.SOURCE_INCOMPLETE' } })
+          : route.fulfill({ json: count('approvedOrders', 0, 9, '2026-12-03T09:02:00+08:00', 0) });
+      });
+      await page.goto('/bi/dashboard');
+      await page.locator('input[name="from"]').fill('2026-12-01');
+      await page.locator('input[name="through"]').fill('2026-12-03');
+      await page.getByRole('button', { name: '查詢指標' }).click();
+      await expect(page.getByTestId('approved-orders-value')).toHaveText('0');
+      await expect(page.getByTestId('dashboard-low-stock').getByRole('alert').first()).toContainText('已過帳來源資料不完整');
+      await expect(page.getByTestId('low-stock-value')).toHaveCount(0);
+      await expect(page.getByTestId('dashboard-revenue')).toHaveCount(0);
+      await expect(page.getByTestId('dashboard-open-ar')).toHaveCount(0);
+      expect(requests.every(path => path.endsWith('/approved-orders') || path.endsWith('/low-stock'))).toBe(true);
+      expect(requests).toHaveLength(4);
+      await page.screenshot({ path: '../qa/BI/screenshots/6.18-counts-partial-light-zh-Hant.png', fullPage: true });
+    });
   });
 });

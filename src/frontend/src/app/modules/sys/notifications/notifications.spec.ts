@@ -136,6 +136,24 @@ describe('SYS notifications', () => {
       expect((byTestId('sys-notifications-read-all') as HTMLButtonElement).disabled).toBe(true);
     });
 
+    it('translates approval message codes and keeps other titles as text (REQ_F4117.30.4)', async () => {
+      await open(['SYS.NOTIFICATION.VIEW'], [
+        item({ id: 1, title: 'approval.pending:PUR.REQUISITION', body: 'PR-0001 · Office chairs' }),
+        item({ id: 2, title: 'approval.rejected:SAL.ORDER', body: 'SO-9\nPrice too high', targetPath: '/sal/orders/9/edit' }),
+        item({ id: 3, title: 'approval.approved:TST.UNKNOWN', body: 'T-1', targetPath: null }),
+        item({ id: 4, title: 'approval.pending:not a code', body: 'raw' }),
+      ], 4);
+      const message = (id: number): string => byTestId(`sys-notification-${id}`)!.querySelectorAll('td')[1].textContent!.trim();
+      expect(byTestId('sys-notification-1')!.querySelector('strong')?.textContent).toBe('Purchase requisition awaiting your approval');
+      expect(message(1)).toContain('PR-0001 · Office chairs');
+      expect(message(2)).toContain('Sales order rejected');
+      expect(message(2)).toContain('Price too high');
+      expect(byTestId('sys-notification-2')!.querySelector('a')?.getAttribute('href')).toBe('/sal/orders/9/edit');
+      // 未知單據類型顯示代碼；不是訊息代碼的標題原樣顯示
+      expect(message(3)).toContain('TST.UNKNOWN approved');
+      expect(message(4)).toContain('approval.pending:not a code');
+    });
+
     it('marks all as read, filters unread and shows errors', async () => {
       await open(['SYS.NOTIFICATION.VIEW', 'SYS.NOTIFICATION.READ'], [item()], 1);
       byTestId('sys-notifications-read-all')!.click();

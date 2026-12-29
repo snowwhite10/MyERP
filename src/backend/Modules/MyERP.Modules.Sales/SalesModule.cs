@@ -26,6 +26,7 @@ public sealed class SalesModule : IErpModule
         services.AddSingleton<IModuleDbModel, SalesInvoiceDbModel>();
         services.AddSingleton<IModuleDbModel, SalesReturnDbModel>();
         services.AddSingleton<IModuleDbModel, SalesReportManifestDbModel>();
+        services.AddSingleton<IModuleDbModel, SalesApprovedOrderManifestDbModel>();
         // WU-SD-007a1 (ADR-176): SD answers FI's invoice-source port over its own sal_invoice rows.
         services.AddScoped<MyERP.Modules.Finance.Contracts.IFinanceSalesInvoiceSource, SalesInvoiceSource>();
         // WU-SD-008a4 (ADR-189): SD answers FI's return-source port with the billed portions of sal_return.
@@ -45,6 +46,7 @@ public sealed class SalesModule : IErpModule
         services.AddScoped<SalesTrackingManifestStore>();
         services.AddScoped<SalesMovementManifestStore>();
         services.AddScoped<ISalesReportSource, SalesOrderTrackingReportService>();
+        services.AddScoped<ISalesApprovedOrderSource, SalesApprovedOrderSource>();
         services.AddScoped<SalesDeliverySelectionStore>();
         services.AddScoped<SalesDeliveryDraftLines>();
         services.AddScoped<SalesDeliveryCreateService>();

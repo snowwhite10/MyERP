@@ -783,8 +783,8 @@ if (await isEmpty('/ap/other-payments')) {
 // ---------------------------------------------------------------------------------------------------------------------
 // System settings (WU-DOC-P1-DEMO-DATA-d): company print details (7.51), branch and parent department for the MY01
 // departments (7.55), and one purchase requisition left waiting in the admin's approval inbox (7.65). The approval flow is
-// created last so the documents above are never held by it. In-app notifications (7.70) have no public API that creates
-// them, so none are seeded.
+// created last so the documents above are never held by it. Submitting that requisition also gives the admin an approval
+// notification (7.70), published by the approval engine.
 // ---------------------------------------------------------------------------------------------------------------------
 const printValues = {
   'SYS.PRINT_ADDRESS': 'Level 12, Menara Acme, 88 Jalan Sultan Ismail, Kuala Lumpur',
@@ -816,7 +816,14 @@ for (const [code, branch, parent] of [
 }
 
 const requisitionType = 'PUR.REQUISITION';
-const pendingTasks = rowsOf(await get('/sys/approvals/tasks?pageSize=200')).filter(t => t.documentType === requisitionType);
+let pendingTasks = rowsOf(await get('/sys/approvals/tasks?pageSize=200')).filter(t => t.documentType === requisitionType);
+// A requisition left pending before the approval engine published notifications has none: approve it (the admin's own
+// decision notifies nobody) and submit a fresh one below so the inbox has its notification.
+if (pendingTasks.length && !((await get('/sys/notifications?pageSize=1'))?.totalCount > 0)) {
+  for (const task of pendingTasks)
+    await post(`/sys/approvals/${task.instanceId}/approve`, { comment: 'Approved for demo data.', version: task.version });
+  pendingTasks = [];
+}
 if (!pendingTasks.length) {
   const flows = rowsOf(await get('/sys/approval-flows?pageSize=200'));
   if (!flows.some(f => f.documentType === requisitionType)) {

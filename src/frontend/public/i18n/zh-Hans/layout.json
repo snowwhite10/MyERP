@@ -109,6 +109,7 @@
     "notifications": "站内通知"
   },
   "dashboard": {
+    "approvedOrders": "已核准销售订单", "lowStock": "低库存品项", "priorCount": "前期数量", "thresholdCount": "已设安全库存的品项", "thresholdNote": "没有设定大于零安全库存的品项不计算。",
     "title": "财务仪表板",
     "independent": "各指标按自己的数据来源与截点计算，截点可能不同。",
     "from": "起始日期", "through": "截止日期", "refresh": "查询指标",
@@ -117,7 +118,7 @@
     "loading": "加载中…", "interval": "本期", "asOf": "截至",
     "priorInterval": "前期", "priorAsOf": "前期截至", "priorValue": "前期金额",
     "priorUnavailable": "前期数据无法取得", "cutoff": "来源截点", "priorCutoff": "前期来源截点", "sourceCount": "来源笔数",
-    "denied": "没有财务来源查看权限，无法显示指标。", "expired": "来源截点已过期，请重新查询。", "incomplete": "已过账来源数据不完整，请联系管理员检查。"
+    "denied": "没有任何仪表板来源的查看权限，无法显示指标。", "expired": "来源截点已过期，请重新查询。", "incomplete": "已过账来源数据不完整，请联系管理员检查。"
   },
   "cashBook": {
     "title": "现金银行报表",

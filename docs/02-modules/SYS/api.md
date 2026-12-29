@@ -236,3 +236,5 @@ WU-SYS-NUMSEQ-LOCK（ADR-247）：取號在相同公司／規則／週期的交�
 | POST | `/api/v1/sys/notifications/read-all` | `SYS.NOTIFICATION.READ` | `{updatedCount}`，只改本人未到期未讀記錄，重複操作回 0 |
 
 通知內容是純文字，`targetPath` 只允許站內路徑；各端點在 Swagger 列出摘要及回應類型（REQ_F4117.30.2–3）。
+
+審批引擎（`ApprovalWorkflowService`）在送審、推進步驟及最終核准／駁回時，於同一交易寫入審批通知（REQ_F4117.30.4）：類別 `approval`、標題訊息代碼 `approval.{pending|approved|rejected}:{單據類型}`、內文為單號與摘要（駁回附意見）、來源鍵 `SYS.APPROVAL:{實例}:STEP:{步驟}`／`:APPROVED`／`:REJECTED`。送審人的連結取自 `IApprovalResultHandler.DocumentPath(documentId)`（預設 null，各單據模組提供自己的單據頁）。

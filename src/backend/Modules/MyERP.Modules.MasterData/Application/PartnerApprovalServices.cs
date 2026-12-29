@@ -68,6 +68,9 @@ public abstract class PartnerApprovalResultHandler<TPartner, TCategory>(MyErpDbC
 {
     public string DocumentType => documentType;
 
+    /// <summary>送審人收到審批結果通知時開啟的單據頁（REQ_F4117.30.4）。</summary>
+    public string? DocumentPath(long documentId) => documentType == CustomerApprovalService.DocumentType ? "/md/customers" : "/md/suppliers";
+
     public async Task HandleAsync(ApprovalCompleted result, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(result);

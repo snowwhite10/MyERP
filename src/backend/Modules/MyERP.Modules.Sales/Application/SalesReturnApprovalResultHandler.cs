@@ -30,6 +30,9 @@ public sealed class SalesReturnApprovalResultHandler(MyErpDbContext db, Func<Sal
 
     public string DocumentType => SalesReturnCreateService.DocumentType;
 
+    /// <summary>送審人收到審批結果通知時開啟的單據頁（REQ_F4117.30.4）。</summary>
+    public string? DocumentPath(long documentId) => $"/sal/returns/{documentId}/edit";
+
     public async Task HandleAsync(ApprovalCompleted result, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(result);

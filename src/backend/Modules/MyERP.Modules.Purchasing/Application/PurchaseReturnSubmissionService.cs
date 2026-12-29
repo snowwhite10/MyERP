@@ -201,6 +201,9 @@ public sealed class PurchaseReturnApprovalResultHandler(MyErpDbContext db, Func<
 
     public string DocumentType => PurchaseReturnDraftService.DocumentType;
 
+    /// <summary>送審人收到審批結果通知時開啟的單據頁（REQ_F4117.30.4）。</summary>
+    public string? DocumentPath(long documentId) => $"/pur/purchase-returns/{documentId}/edit";
+
     public async Task HandleAsync(ApprovalCompleted result, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(result);

@@ -127,6 +127,10 @@ public sealed class ApprovalWorkflowService(
             Status = i == 0 ? ApprovalStepStatus.Pending : ApprovalStepStatus.Waiting,
         }));
         db.Add(instance);
+        // 審批中：實例與第一步審批人的通知在同一交易提交（REQ_F4117.30.4）；呼叫端已開交易時加入該交易
+        await using var transaction = instance.Status == ApprovalStatus.Pending && db.Database.CurrentTransaction is null
+            ? await db.Database.BeginTransactionAsync(cancellationToken)
+            : null;
         try
         {
             await db.SaveChangesAsync(cancellationToken);
@@ -139,6 +143,13 @@ public sealed class ApprovalWorkflowService(
             throw AlreadyPendingError();
         }
 
+        if (instance.Status == ApprovalStatus.Pending)
+        {
+            await Notifier.StepPendingAsync(instance, instance.Steps.Single(s => s.StepNo == 1), cancellationToken);
+            await db.SaveChangesAsync(cancellationToken);
+        }
+
+        if (transaction is not null) await transaction.CommitAsync(cancellationToken);
         return ToState(instance);
     }
 
@@ -355,6 +366,12 @@ public sealed class ApprovalWorkflowService(
                     instance.Status == ApprovalStatus.Approved ? decision.OverrideReason : null);
                 foreach (var handler in resultHandlers.Where(h => string.Equals(h.DocumentType, instance.DocumentType, StringComparison.Ordinal)))
                     await handler.HandleAsync(result, token);
+                await Notifier.CompletedAsync(instance, userId, step.Comment, token);
+            }
+            else
+            {
+                // 推進到下一步：通知下一步的審批人
+                await Notifier.StepPendingAsync(instance, next!, token);
             }
 
             await db.SaveChangesAsync(token);
@@ -367,6 +384,8 @@ public sealed class ApprovalWorkflowService(
 
         return await ToDetailAsync(instance, token);
     }
+
+    private ApprovalNotifier Notifier => new(db, clock, resultHandlers);
 
     private void Complete(ApprovalInstance instance, ApprovalStatus status)
     {

@@ -272,7 +272,7 @@ WU-UI-ENTERSUBMIT（2026-12-19T04:08:46+08:00）：本模組有 `(ngSubmit)` 的
 | 7.68 | Standard List Page Template | REQ_F4117.28.4, REQ_F4117.28.6 |
 | 7.86 | Standard Document Page Template | REQ_F4117.28.5, REQ_F4117.28.6 |
 | 7.69 | IP Whitelist Interface | REQ_F4117.29.1, REQ_F4117.29.2, REQ_F4117.29.3, REQ_F4117.29.6 |
-| 7.70 | Notification View Interface | REQ_F4117.30.2, REQ_F4117.30.3 |
+| 7.70 | Notification View Interface | REQ_F4117.30.2, REQ_F4117.30.3, REQ_F4117.30.4 |
 
 共用元件位於 `src/frontend/src/app/shared/`，用法見 ui-conventions 第 5–7 節，決策見 ADR-024：
 
@@ -378,13 +378,13 @@ WU-UI-ENTERSUBMIT（2026-12-19T04:08:46+08:00）：本模組有 `(ngSubmit)` 的
 
 ## 8.76 Notification View Interface（WU-SYS-012b）
 
-頂列未讀數與 `/sys/notifications` 收件箱使用目前公司的資料；切換公司重新載入。列表按建立時間新到舊，顯示類別、標題、內文、時間、已讀狀態與站內連結；三語與深色模式沿用共用版型。已讀操作限本人通知，過期資料不顯示（REQ_F4117.30.2–3）。
+頂列未讀數與 `/sys/notifications` 收件箱使用目前公司的資料；切換公司重新載入。列表按建立時間新到舊，顯示類別、標題、內文、時間、已讀狀態與站內連結；三語與深色模式沿用共用版型。已讀操作限本人通知，過期資料不顯示（REQ_F4117.30.2–3）。 審批通知的標題訊息代碼以目前語言顯示（例如「請購單待你審批」），未知單據類型顯示代碼；內文保留換行（REQ_F4117.30.4）。
 
 | Requirement ID | Item | Description | Purpose | Format | Valid Range | Related I/O | Author | Related REQ_F |
 |---|---|---|---|---|---|---|---|---|
 | REQ_IO_A7.70.1 | Unread Badge (Label) | Unread count in the top bar. | Enable the user to notice new notifications quickly. | Integer | Hidden at 0; shown as 99+ above 99 | REQ_IO_A7.70.3 | Developer | REQ_F4117.30.2 |
 | REQ_IO_A7.70.2 | Unread Only (Button) | Button for the unread filter. | Enable the user to switch between all and unread notifications. | Button | Returns to page 1 after switching | REQ_IO_A7.70.3 | Developer | REQ_F4117.30.2 |
-| REQ_IO_A7.70.3 | Notification List (Table) | Table listing category, title, content, time and status with server-side paging. | Enable the user to browse the own notifications. | Paged table | 20 rows per page, server-side paging | REQ_IO_A7.70.2 | Developer | REQ_F4117.30.2 |
+| REQ_IO_A7.70.3 | Notification List (Table) | Table listing category, title, content, time and status with server-side paging; approval titles are shown in the user language with the document type name. | Enable the user to browse the own notifications. | Paged table | 20 rows per page, server-side paging | REQ_IO_A7.70.2 | Developer | REQ_F4117.30.2, REQ_F4117.30.4 |
 | REQ_IO_A7.70.4 | Mark Read (Button) | Button to mark a single notification as read. | Enable the user to clear the unread state of that notification. | Button | Shown only when unread and the user has READ permission | REQ_IO_A7.70.3 | Developer | REQ_F4117.30.3 |
 | REQ_IO_A7.70.5 | Mark All Read (Button) | Button to mark all notifications as read. | Enable the user to clear the unread state of the own notifications in the current company. | Button | Disabled when the unread count is 0 | REQ_IO_A7.70.3 | Developer | REQ_F4117.30.3 |
 | REQ_IO_A7.70.6 | Open (Link) | Link to the in-app target. | Enable the user to go to the page related to the notification. | Internal route | Hidden when there is no route | REQ_IO_A7.70.3 | Developer | REQ_F4117.30.2 |

@@ -37,7 +37,8 @@ export async function realApiLogin(apiUrl: string, username: string, password: s
   }
 }
 
-async function waitRetryAfter(header: string | undefined): Promise<void> {
+/** Waits for the Retry-After seconds of a 429 answer (60 when absent, at most 65) plus a small margin. */
+export async function waitRetryAfter(header: string | undefined): Promise<void> {
   const seconds = Math.min(65, Math.max(1, Number(header) || 60));
   await new Promise(resolve => setTimeout(resolve, seconds * 1000 + 250));
 }

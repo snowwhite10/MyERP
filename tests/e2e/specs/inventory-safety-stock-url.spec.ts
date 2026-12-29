@@ -107,9 +107,12 @@ test('INV-SAF-URL-010 back and forward restore filters, pages and rows', async (
   await expect(rows(page)).toHaveCount(20);
   await expect(activePage(page)).toHaveText('1');
   expect(search(page)).toBe('');
-  for (const query of ['?page=2', '?keyword=BOLT', '?keyword=BOLT&warehouseId=3', '?keyword=BOLT&warehouseId=3&lowOnly=true']) {
+  expect(calls).toHaveLength(9);
+  for (const [step, query] of ['?page=2', '?keyword=BOLT', '?keyword=BOLT&warehouseId=3', '?keyword=BOLT&warehouseId=3&lowOnly=true'].entries()) {
     await page.goForward();
     await expect.poll(() => search(page)).toBe(query);
+    // 瀏覽器網址在 Router 以 setTimeout 處理 popstate 之前就已改變；等頁面送出這一步的查詢再前進，負載高時才不會疊在一起。
+    await expect.poll(() => calls.length).toBe(10 + step);
   }
   await expect(rows(page)).toHaveCount(7);
   await expectFilters(page, 'BOLT', 'WH · Main', true, 'itemCode');

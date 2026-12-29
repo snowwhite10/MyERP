@@ -3,6 +3,7 @@ import { inject, Injectable, signal } from '@angular/core';
 import { Observable } from 'rxjs';
 import { CompanyContextService } from '../../../core/company/company-context.service';
 import { PagedResult } from '../../../shared/list-page/table-query';
+import { documentTypeKey } from '../approvals/approval.service';
 
 export interface NotificationItem {
   id: number;
@@ -21,6 +22,22 @@ export const NOTIFICATION_CATEGORIES = ['approval'] as const;
 
 export function notificationCategoryKey(category: string): string | null {
   return (NOTIFICATION_CATEGORIES as readonly string[]).includes(category) ? `sys.notifications.categories.${category}` : null;
+}
+
+/** 通知標題的翻譯 key 與參數。 */
+export interface NotificationTitle {
+  key: string;
+  typeKey: string;
+}
+
+/** 審批引擎發布的標題是訊息代碼 `approval.{pending|approved|rejected}:{單據類型}`（REQ_F4117.30.4）。 */
+const APPROVAL_TITLE = /^approval\.(pending|approved|rejected):([A-Z][A-Z0-9]*\.[A-Z0-9_]+)$/;
+
+/** 已知訊息代碼回傳翻譯 key 與單據類型名稱 key；其他標題（純文字）回傳 null，原樣顯示。 */
+export function notificationTitle(title: string): NotificationTitle | null {
+  const match = APPROVAL_TITLE.exec(title);
+  if (!match) return null;
+  return { key: `sys.notifications.messages.${match[1]}`, typeKey: documentTypeKey(match[2]) };
 }
 
 @Injectable({ providedIn: 'root' })

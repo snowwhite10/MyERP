@@ -812,3 +812,15 @@ The two-method `--filter-method` attempt with `|` selected zero tests, so it sup
 | 頁碼超出結果範圍時顯示「沒有符合」，實際有資料，分頁器亦沒有選中頁 | 空白頁與沒有結果沒有區分；換頁時會一併套用未查詢的關鍵字 | 空白頁但總筆數大於 0 時改開最後一頁，以取代方式更新 URL | INV-SAF-URL-013 先紅後綠；亮暗畫面已目視 |
 
 Web Interface Guidelines 只看本次變更，沒有新發現。未修：5.1 沒有相同的頁碼處理，列 WU-INV-QRY-PAGE-P3。
+
+## 2026-12-29 前端單元測試 INV-QRY-URL-005／INV-SAF-URL-005 偶發失敗
+
+| 問題 | 原因 | 修改 | 效果 |
+|---|---|---|---|
+| 與其他規格一起跑時，切換公司後沒有送出查詢（expected [] to deeply equal [movements 查詢]）；單獨跑通過 | Angular unit-test 的 Vitest 預設 `isolate: false`，同一 worker 的規格共用 jsdom localStorage。先跑的規格（例如 safety-stock-page.spec 的 INV-SAF-URL-005）切到公司 2 後留下 `myerp.companyId=2`，`setCompanies` 依偏好直接選公司 2，測試再 `select(2)` 沒有變化，頁面不會清除篩選或重新查詢 | 兩個規格在 `setCompanies` 後固定 `select(1)`，`afterEach` 移除公司偏好；產品代碼與斷言不變 | 先寫入 `myerp.companyId=2` 時兩個測試在修改前必定失敗、修改後通過；INV/FI/PUR 組合（84 檔、749 測試）連跑 2 次全過 |
+
+## 2026-12-29 E2E INV-SAF-URL-010 前進步驟的時序
+
+| 問題 | 原因 | 修改 | 效果 |
+|---|---|---|---|
+| 前進四步只等網址改變，最後才核對每一步都查過一次 | 瀏覽器網址在 Router 以 setTimeout 處理 popstate 之前就已改變；負載高時下一次前進可能在頁面送出查詢前發生 | 每次前進後再等該步的查詢送出（`calls.length`），斷言不變 | 6 worker、repeat-each 4 全過 |

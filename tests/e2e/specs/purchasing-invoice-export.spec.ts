@@ -147,18 +147,21 @@ test('PUR-INV-EXPORT-UI-E04 shows translated 422 limit, 403, 400 and 500 reasons
     [400, { 'zh-Hant': '匯出條件無效', en: 'filters are invalid', 'zh-Hans': '导出条件无效' }],
     [500, { 'zh-Hant': '匯出失敗', en: 'The export failed', 'zh-Hans': '导出失败' }],
   ];
-  for (const [code, texts] of cases) {
-    status = code;
-    for (const language of ['zh-Hant', 'en', 'zh-Hans'] as const) {
-      await chooseLanguage(page, language);
+  // 語言在外層：每次切換語言約 1 秒，原本按錯誤碼逐一切換 12 次，單獨執行已用 26～28 秒（逾時 30 秒），
+  // 並行負載下會逾時。改為切換 3 次，仍核對每個錯誤碼 × 每種語言，追蹤碼與欄位明細改為每種語言都核對。
+  for (const language of ['zh-Hant', 'en', 'zh-Hans'] as const) {
+    await chooseLanguage(page, language);
+    for (const [code, texts] of cases) {
+      status = code;
       await page.getByTestId('pur-invoice-export').click();
       await expect(error).toContainText(texts[language]);
       await expect(page.getByTestId('pur-invoice-export')).toBeEnabled();
+      if (code === 500) await expect(error).toContainText('trace-inv-export-500');
+      if (code === 400) await expect(error).toContainText('supplierId: SupplierId must be positive.');
+      if (language !== 'zh-Hans') continue;
+      await capture(page, `${code}-light-zh-Hans`);
+      await chooseTheme(page, 'dark'); await capture(page, `${code}-dark-zh-Hans`); await chooseTheme(page, 'light');
     }
-    if (code === 500) await expect(error).toContainText('trace-inv-export-500');
-    if (code === 400) await expect(error).toContainText('supplierId: SupplierId must be positive.');
-    await capture(page, `${code}-light-zh-Hans`);
-    await chooseTheme(page, 'dark'); await capture(page, `${code}-dark-zh-Hans`); await chooseTheme(page, 'light');
   }
 });
 

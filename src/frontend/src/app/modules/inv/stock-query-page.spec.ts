@@ -8,8 +8,9 @@ import { RouterTestingHarness } from '@angular/router/testing';
 import { provideNzIcons } from 'ng-zorro-antd/icon';
 import { provideTestTranslations } from '../../../testing/i18n-fixtures';
 import { PermissionService } from '../../core/auth/permission.service';
-import { CompanyContextService } from '../../core/company/company-context.service';
+import { COMPANY_STORAGE_KEY, CompanyContextService } from '../../core/company/company-context.service';
 import { APP_ICONS } from '../../core/icons';
+import { PreferenceStorage } from '../../core/storage/preference-storage';
 import { StockQueryPage } from './stock-query-page';
 
 const BALANCES = '/api/v1/inv/balances';
@@ -27,6 +28,9 @@ describe('INV-QRY-URL stock query URL state', () => {
       ...provideTestTranslations('en'), provideNzIcons(APP_ICONS), { provide: ANIMATION_MODULE_TYPE, useValue: 'NoopAnimations' },
       { provide: PermissionService, useValue: { has: (code: string) => permissions.includes(code), hasAny: () => true } }] });
     TestBed.inject(CompanyContextService).setCompanies([{ id: 1, code: 'A', name: 'A' }, { id: 2, code: 'B', name: 'B' }]);
+    // 單元測試檔案間不隔離（isolate: false），先跑的測試切換公司後會在 localStorage 留下公司 2；
+    // 固定從公司 1 開始，INV-QRY-URL-005 切換到 2 才是真的變更。
+    TestBed.inject(CompanyContextService).select(1);
     http = TestBed.inject(HttpTestingController);
     harness = await RouterTestingHarness.create();
     TestBed.inject(Router).setUpLocationChangeListener(); // 讓上一頁／下一頁觸發導覽
@@ -55,7 +59,7 @@ describe('INV-QRY-URL stock query URL state', () => {
     expect(stock()).toEqual([]);
   }
   const url = () => TestBed.inject(Router).url;
-  afterEach(() => http.verify());
+  afterEach(() => { http.verify(); TestBed.inject(PreferenceStorage).remove(COMPANY_STORAGE_KEY); });
 
   it('INV-QRY-URL-001 applies every movement filter from a deep link in one query', async () => {
     const link = '?tab=movements&itemId=3&warehouseId=4&locationId=5&from=2026-10-01&to=2026-10-13&direction=Out&page=2&pageSize=50';

@@ -13,7 +13,7 @@ using SystemUser = MyERP.Modules.System.Domain.SystemUser;
 namespace MyERP.IntegrationTests.Database;
 
 /// <summary>SYS-APR-001～009：審批流程引擎的多級、金額門檻、代理、自審、併發與結果分派（myerp_test）。</summary>
-public sealed class ApprovalWorkflowTests(TestDatabase database)
+public sealed partial class ApprovalWorkflowTests(TestDatabase database)
 {
     private static readonly FixedClock Clock = new(new DateTime(2026, 10, 11, 9, 30, 0));
 
