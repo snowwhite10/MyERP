@@ -140,13 +140,13 @@ const EMPTY_FILTER: PurchaseReceiptFilter = { keyword: '', from: '', to: '', sta
           <p class="hint">{{ 'pur.receipt.costNote' | translate }}</p> }
       </section> }
     </section>`,
-  styles: `.receipts{display:grid;gap:16px;color:var(--erp-color-text)}header{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}h1{font-size:20px;margin:0;text-wrap:balance}
-    .filters{display:flex;gap:8px;align-items:end;flex-wrap:wrap}.filters label{display:grid;gap:4px;font-size:12px}
+  styles: `.receipts{display:grid;gap:16px;color:var(--erp-color-text)}header{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}h1{margin:0;text-wrap:balance}
+    .filters{display:flex;gap:8px;align-items:end;flex-wrap:wrap}.filters label{display:grid;gap:4px}
     .filters input,.filters select{min-height:32px;background:var(--erp-color-bg-container);color:var(--erp-color-text);border:1px solid var(--erp-color-border);border-radius:4px;padding:0 6px}
-    .order-filter{display:grid;gap:4px;font-size:12px}.picker{display:flex;gap:4px;align-items:center}
+    .order-filter{display:grid;gap:4px}.picker{display:flex;gap:4px;align-items:center}
     .picked{min-height:32px;min-width:140px;max-width:240px;display:inline-flex;align-items:center;padding:0 8px;border:1px solid var(--erp-color-border);border-radius:4px;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
     .picked.none{color:var(--erp-color-text-secondary)}.field-error{color:var(--erp-color-error-text);margin:0}
-    .export{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.hint{color:var(--erp-color-text-secondary);font-size:12px;margin:0}
+    .export{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.hint{color:var(--erp-color-text-secondary);margin:0}
     .num{text-align:right;font-variant-numeric:tabular-nums}
     .detail{padding:16px;border:1px solid var(--erp-color-border);border-radius:8px;display:grid;gap:12px;min-width:0}
     .detail-head{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.detail-head h2{margin:0;font-size:18px}.spacer{flex:1}

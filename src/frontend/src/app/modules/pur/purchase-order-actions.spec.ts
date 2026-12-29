@@ -186,7 +186,7 @@ describe('PUR-PO-UI 介面 3.1 lifecycle actions (WU-PUR-006f1)', () => {
     await ctx.refresh();
     expect(success).not.toHaveBeenCalled();
     expect(ctx.text('pur-order-action-error')).toContain('not enough approved quantity left');
-    expect(ctx.text('pur-order-action-details')).toBe('Requisition line 44 (order lines 1, 2): requested 12345678901.123456, available 3');
+    expect(ctx.text('pur-order-action-details')).toBe('Requisition line PR-0004 #2 (order lines 1, 2): requested 12345678901.123456, available 3');
     expect(ctx.element.querySelector('[data-testid="pur-order-detail-status"]')?.textContent).toContain('Draft');
     expect((ctx.by('pur-order-submit') as HTMLButtonElement).disabled).toBe(false);
 

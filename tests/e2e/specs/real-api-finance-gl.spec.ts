@@ -282,8 +282,9 @@ async function expectJournal(page: Page, journal: SavedJournal): Promise<void> {
   await expect(page.getByTestId(`fi-gl-journal-row-${id}`)).toBeVisible();
   await expect(page.getByTestId(`fi-gl-journal-date-${id}`)).toHaveText(journal.businessDate);
   await expect(page.getByTestId(`fi-gl-journal-period-${id}`)).toHaveText(`${journal.periodStart} – ${journal.periodEnd}`);
-  await expect(page.getByTestId(`fi-gl-journal-source-${id}`))
-    .toHaveText(`${journal.sourceModule} / ${journal.sourceType} #${journal.sourceId} v${journal.sourceVersion}`);
+  // Seeded demo journals have no source document: the source reads as a translated manual journal (5.17).
+  expect([journal.sourceModule, journal.sourceType]).toEqual(['FI', 'DemoSeed']);
+  await expect(page.getByTestId(`fi-gl-journal-source-${id}`)).toHaveText('人工傳票');
   await expect(page.getByTestId(`fi-gl-journal-debit-${id}`)).toHaveText(`${shown(journal.totalDebit)} ${journal.baseCurrency}`);
   await expect(page.getByTestId(`fi-gl-journal-credit-${id}`)).toHaveText(`${shown(journal.totalCredit)} ${journal.baseCurrency}`);
 
@@ -294,10 +295,8 @@ async function expectJournal(page: Page, journal: SavedJournal): Promise<void> {
   await expect(page.getByTestId('fi-gl-journal-detail-date')).toHaveText(journal.businessDate);
   await expect(page.getByTestId('fi-gl-journal-detail-period')).toHaveText(`${journal.periodStart} – ${journal.periodEnd}`);
   await expect(page.getByTestId('fi-gl-journal-detail-currency')).toHaveText(journal.baseCurrency);
-  await expect(page.getByTestId('fi-gl-journal-detail-module')).toHaveText(journal.sourceModule);
-  await expect(page.getByTestId('fi-gl-journal-detail-type')).toHaveText(journal.sourceType);
-  await expect(page.getByTestId('fi-gl-journal-detail-source-id')).toHaveText(String(journal.sourceId));
-  await expect(page.getByTestId('fi-gl-journal-detail-source-version')).toHaveText(String(journal.sourceVersion));
+  await expect(page.getByTestId('fi-gl-journal-detail-source')).toHaveText('人工傳票');
+  await expect(page.getByTestId('fi-gl-journal-detail-source-document')).toHaveText('—');
   // User 0 is the system (the demo seed); a real user keeps the saved ID.
   await expect(page.getByTestId('fi-gl-journal-detail-posted-by')).toHaveText(Number(journal.createdBy) === 0 ? '系統' : String(journal.createdBy));
   const saved = lines(id);

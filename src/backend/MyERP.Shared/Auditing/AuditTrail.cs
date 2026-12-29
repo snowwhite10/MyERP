@@ -62,3 +62,21 @@ public sealed class SensitiveDataAttribute : Attribute;
 /// <summary>不寫入稽核日誌的實體（例如稽核表本身、純技術性的暫存表）。</summary>
 [AttributeUsage(AttributeTargets.Class)]
 public sealed class NotAuditedAttribute : Attribute;
+
+/// <summary>
+/// 不屬於用戶資料變更的技術表（WU-SYS-AUDIT-NOISE）：報表查詢時寫入的唯讀快照——<c>*_manifest</c>（報表分頁／匯出清單，
+/// 例如 <c>ar_open_manifest</c>、<c>inv_report_manifest</c>）及其明細列 <c>*_report_*_row</c>（例如 <c>sal_report_movement_row</c>）。
+/// 執行報表只是查詢，不寫稽核日誌；稽核查詢也不顯示既有的這類記錄。以命名慣例判斷，各模組新增快照表時沿用同一命名即可。
+/// </summary>
+public static class AuditExclusions
+{
+    public const string ManifestSuffix = "_manifest";
+    public const string ReportRowInfix = "_report_";
+    public const string ReportRowSuffix = "_row";
+
+    public static bool IsReportSnapshotTable(string? tableName) =>
+        tableName is not null
+        && (tableName.EndsWith(ManifestSuffix, StringComparison.OrdinalIgnoreCase)
+            || (tableName.Contains(ReportRowInfix, StringComparison.OrdinalIgnoreCase)
+                && tableName.EndsWith(ReportRowSuffix, StringComparison.OrdinalIgnoreCase)));
+}

@@ -111,6 +111,7 @@ public sealed class FinanceModule : IErpModule
         services.AddScoped<FiCashOpeningSubmissionService>();
         services.AddScoped<IApprovalResultHandler, FiCashOpeningApprovalResultHandler>();
         services.AddScoped<CreditLimitQueryService>();
+        services.AddScoped<GlSourceDocumentNumbers>();
         services.AddScoped<GlReadService>();
         services.AddScoped<SalesSourceReadService>();
         services.AddScoped<IFinanceRevenueSource, FinanceRevenueSource>();
@@ -126,6 +127,7 @@ public sealed class FinanceModule : IErpModule
         services.AddScoped<IFinanceCustomerStatementSource>(sp => sp.GetRequiredService<FiCustomerStatementOwner>());
         services.AddScoped<FiSupplierStatementOwner>();
         services.AddScoped<IFinanceSupplierStatementSource>(sp => sp.GetRequiredService<FiSupplierStatementOwner>());
+        services.AddScoped<MyERP.Modules.Reporting.Contracts.IReportDocumentNumberSource, FinanceReportDocumentNumberSource>();
         services.AddScoped<PurchaseSourceReadService>();
         services.AddScoped<GlPeriodCommandService>();
         services.AddScoped<SalesInvoiceAccountMapService>();

@@ -104,6 +104,23 @@ describe('PUR-QUOTE-LABEL 介面 3.14 readable references', () => {
     expect(text('pur-quotation-line-12')).toContain('#9');
   });
 
+  it('PUR-QUOTE-UI-012 puts the close button beside the detail title and groups Add revision / Withdraw in one spaced row', async () => {
+    granted = ['PUR.QUOTATION.VIEW', 'PUR.QUOTATION.QUOTE'];
+    const { fixture, http, element } = await create();
+    http.expectOne(r => r.url === `${API}/quotations`).flush({ items: [summary(5, 5, 'S0005')], totalCount: 1, page: 1, pageSize: 20 });
+    http.expectOne(r => r.url === `${API}/quotation-context`).flush(context);
+    fixture.detectChanges();
+    fixture.componentInstance.view(summary(5, 5, 'S0005') as never);
+    http.expectOne(`${API}/quotations/5`).flush(detail);
+    fixture.detectChanges();
+    const head = element.querySelector('[data-testid="pur-quotation-detail"] > .detail-head')!;
+    expect(head.querySelector('[data-testid="pur-quotation-detail-title"]')).not.toBeNull();
+    expect(head.querySelector('button')?.getAttribute('aria-label')).toBe(head.querySelector('button')?.getAttribute('title'));
+    const actions = element.querySelector('[data-testid="pur-quotation-detail"] > .actions')!;
+    expect(actions.querySelector('[data-testid="pur-quotation-revise"]')).not.toBeNull();
+    expect(actions.querySelector('[data-testid="pur-quotation-withdraw"]')).not.toBeNull();
+  });
+
   it('filters by an invited supplier chosen by code · name instead of a typed supplier ID', async () => {
     const { fixture, http, element } = await create();
     http.expectOne(r => r.url === `${API}/quotations`).flush({ items: [], totalCount: 0, page: 1, pageSize: 20 });

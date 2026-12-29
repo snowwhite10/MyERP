@@ -62,5 +62,5 @@
 {"k":"button","x":781,"y":887,"w":132,"h":32,"t":"Choose location","s":14,"n":"sd delivery create location pick 2","d":1},
 {"k":"text","x":701,"y":932,"w":239,"h":15,"t":"Choose a warehouse before choosing a location.","s":11},
 {"k":"button","x":41,"y":960,"w":107,"h":32,"t":"Remove line","s":14,"n":"sd delivery create remove 2"},
-{"k":"button","x":24,"y":1037,"w":498,"h":32,"t":"Save draft","s":14,"n":"sd delivery create save","p":1}
+{"k":"button","x":24,"y":1037,"w":94,"h":32,"t":"Save draft","s":14,"n":"sd delivery create save","p":1}
 ]}

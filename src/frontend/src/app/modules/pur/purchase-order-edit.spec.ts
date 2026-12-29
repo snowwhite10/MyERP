@@ -104,6 +104,25 @@ describe('PUR-PO-UI 介面 3.3 revision form (WU-PUR-006f3)', () => {
     expect(ctx.by('pur-po-form-back')!.getAttribute('href')).toBe('/pur/purchase-orders?id=9');
   });
 
+  it('PUR-PO-UI-028 loaded quantity and unit price drop trailing zeros as exact text, and save the same values unchanged', async () => {
+    const padded = manualLine.replace('"quantity":2.5', '"quantity":1000.000000').replace('"unitPrice":100.123456', '"unitPrice":2.600000');
+    // The only line is not awarded, so the currency must be one the business-date context offers (TWD).
+    const ctx = await open(detail('Draft', 3, [padded]).replace('"currency":"USD"', '"currency":"TWD"'));
+    expect(ctx.form.draft.lines[0].quantity).toBe('1000');
+    expect(ctx.form.draft.lines[0].unitPrice).toBe('2.6');
+    await ctx.harness.fixture.whenStable(); ctx.harness.detectChanges();
+    expect((ctx.by('pur-po-form-quantity-0') as HTMLInputElement).value).toBe('1000');
+    expect((ctx.by('pur-po-form-price-0') as HTMLInputElement).value).toBe('2.6');
+    expect(ctx.form.hasUnsavedChanges()).toBe(false);
+    vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
+    ctx.form.save(); await ctx.refresh();
+    const put = ctx.http.expectOne(isPut);
+    expect((put.request.body as { lines: { quantity: string; unitPrice: string }[] }).lines[0])
+      .toMatchObject({ quantity: '1000', unitPrice: '2.6' });
+    put.flush(saved());
+    await ctx.refresh();
+  });
+
   it('PUR-PO-UI-022 saves the revision with the loaded version, keeps the award line number and explains Rejected → Draft', async () => {
     const ctx = await open();
     const navigate = vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);

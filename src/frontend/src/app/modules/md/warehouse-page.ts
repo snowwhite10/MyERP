@@ -66,7 +66,7 @@ import { Warehouse, WarehouseService } from './warehouse.service';
       </nz-table>
       }
     </erp-list-page>
-    <nz-modal [nzVisible]="dialogOpen()" [nzTitle]="'md.warehouse.formTitle' | translate"
+    <nz-modal [nzVisible]="dialogOpen()" [nzTitle]="(editing() ? 'md.warehouse.editTitle' : 'md.warehouse.createTitle') | translate"
       [nzOkText]="'common.action.save' | translate" [nzCancelText]="'common.action.cancel' | translate"
       [nzOkLoading]="saving()" (nzOnOk)="save()" (nzOnCancel)="closeDialog()">
       <ng-container *nzModalContent>

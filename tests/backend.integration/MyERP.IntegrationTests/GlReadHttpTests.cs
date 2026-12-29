@@ -179,6 +179,48 @@ public sealed class GlReadHttpTests(TestDatabase database) : IAsyncLifetime
         Assert.Equal(HttpStatusCode.Forbidden, forbidden.StatusCode);
     }
 
+    /// <summary>FI-GL-JNL-READ-DOCNO（介面 5.17）：來源為 FI 單據的傳票帶出該單據單號；沒有單號的來源為 null，不以 ID 代替。</summary>
+    [Fact]
+    public async Task JournalSourceCarriesTheOwningDocumentNumberOrNull()
+    {
+        var companyId = await CompanyAsync();
+        var (periodId, plainJournalId) = await SeedAsync(companyId);
+        var documentNo = "OP" + Guid.NewGuid().ToString("N")[..10].ToUpperInvariant();
+        long paymentJournalId;
+        await using (var db = new MyErpDbContext(
+            new DbContextOptionsBuilder<MyErpDbContext>().UseMyErpSqlServer(database.ConnectionString).Options,
+            [new GlPeriodDbModel(), new GlJournalDbModel(), new OtherPaymentDocumentDbModel()], new FixedCompany(companyId)))
+        {
+            var stamp = new DateTime(2026, 1, 31);
+            var payment = new OtherPaymentDocument { CompanyId = companyId, DocumentNo = documentNo, PayeeDescription = "Power",
+                ExpenseCategoryId = 3, BankAccountId = 9, BankReference = "REF-" + documentNo, BusinessDate = new DateOnly(2026, 1, 31),
+                Currency = "TWD", Amount = 25m, Status = OtherPaymentDocumentStatus.Posted, Version = 3, CreatedAt = stamp, CreatedBy = 7 };
+            db.Add(payment);
+            await db.SaveChangesAsync(Ct);
+            var key = new GlSourceKey { CompanyId = companyId, SourceModule = "FI", SourceType = "OtherPayment",
+                SourceId = payment.Id, SourceVersion = 3, Fingerprint = new string('C', 64), Version = 1, CreatedAt = stamp, CreatedBy = 7 };
+            db.Add(key);
+            await db.SaveChangesAsync(Ct);
+            var journal = new GlJournal { CompanyId = companyId, PeriodId = periodId, SourceKeyId = key.Id,
+                BusinessDate = new DateOnly(2026, 1, 31), BaseCurrency = "TWD", TotalDebit = 25m, TotalCredit = 25m,
+                Version = 1, CreatedAt = stamp, CreatedBy = 7 };
+            db.Add(journal);
+            await db.SaveChangesAsync(Ct);
+            paymentJournalId = journal.Id;
+        }
+        var client = await LoginAsync(companyId, ["GL.JOURNAL.VIEW"]);
+        using var page = await client.GetAsync(Journals + "?pageSize=200", Ct);
+        Assert.Equal(HttpStatusCode.OK, page.StatusCode);
+        var items = (await page.Content.ReadFromJsonAsync<JsonElement>(Ct)).GetProperty("items").EnumerateArray().ToList();
+        Assert.Equal(documentNo, items.Single(x => x.GetProperty("id").GetInt64() == paymentJournalId)
+            .GetProperty("sourceDocumentNo").GetString());
+        Assert.Equal(JsonValueKind.Null, items.Single(x => x.GetProperty("id").GetInt64() == plainJournalId)
+            .GetProperty("sourceDocumentNo").ValueKind);
+        using var detail = await client.GetAsync($"{Journals}/{paymentJournalId}", Ct);
+        Assert.Equal(documentNo, (await detail.Content.ReadFromJsonAsync<JsonElement>(Ct))
+            .GetProperty("header").GetProperty("sourceDocumentNo").GetString());
+    }
+
     [Fact]
     public async Task ReadQueriesValidateBoundsAndReturnStableEmptyPages()
     {
@@ -226,6 +268,9 @@ public sealed class GlReadHttpTests(TestDatabase database) : IAsyncLifetime
         Assert.Equal(1, page.GetProperty("totalCount").GetInt64());
         Assert.Equal(invoiceId, page.GetProperty("items")[0].GetProperty("id").GetInt64());
         Assert.Equal(70m, page.GetProperty("items")[0].GetProperty("openBaseAmount").GetDecimal());
+        // 介面 5.26 顯示單號與客戶代碼・名稱；SD／MD 沒有這張發票與客戶時為 null，畫面不以 ID 代替。
+        Assert.Equal(JsonValueKind.Null, page.GetProperty("items")[0].GetProperty("sourceDocumentNo").ValueKind);
+        Assert.Equal(JsonValueKind.Null, page.GetProperty("items")[0].GetProperty("customerCode").ValueKind);
         using var detail = await owner.GetAsync($"/api/v1/ar/sales-sources/by-key/Invoice/{sourceId}", Ct);
         Assert.Equal(HttpStatusCode.OK, detail.StatusCode);
         var body = await detail.Content.ReadFromJsonAsync<JsonElement>(Ct);
@@ -340,6 +385,8 @@ public sealed class GlReadHttpTests(TestDatabase database) : IAsyncLifetime
         Assert.Equal(journalId, row.GetProperty("glJournalId").GetInt64());
         Assert.Equal(5.6m, row.GetProperty("openAmount").GetDecimal());
         Assert.Equal(176.4m, row.GetProperty("openBaseAmount").GetDecimal());
+        // 介面 5.28 顯示供應商代碼・名稱；MD 沒有此供應商時為 null，畫面顯示破折號而不是 ID。
+        Assert.Equal(JsonValueKind.Null, row.GetProperty("supplierCode").ValueKind);
         var orphanRow = (await PageAsync(owner, "?supplierId=57")).GetProperty("items")[0];
         Assert.Equal(JsonValueKind.Null, orphanRow.GetProperty("payableId").ValueKind);
 

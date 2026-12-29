@@ -13,10 +13,14 @@ const apiUrl = process.env['E2E_API_URL'];
 const port = Number(process.env['E2E_PORT'] ?? (apiUrl ? '4301' : '4300'));
 const externalBaseUrl = process.env['E2E_BASE_URL'];
 const baseURL = externalBaseUrl ?? `http://127.0.0.1:${port}`;
+// E2E_WORKERS：並行數（整數或百分比，例如 6 或 75%）；未設定時用 Playwright 預設（CPU 核心數的一半）
+const workersEnv = process.env['E2E_WORKERS'];
+const workers = workersEnv ? (workersEnv.endsWith('%') ? workersEnv : Number(workersEnv)) : undefined;
 
 export default defineConfig({
   testDir: './specs',
   fullyParallel: true,
+  workers,
   forbidOnly: !!process.env['CI'],
   retries: process.env['CI'] ? 1 : 0,
   reporter: [['list'], ['html', { open: 'never' }]],

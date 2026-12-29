@@ -194,7 +194,7 @@ const compareAmount = (a: string, b: string) => compareDecimalText(a, b);
       }
     </section>`,
   styles: `.iv-form{display:grid;gap:16px;color:var(--erp-color-text)}header,.actions{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
-    header{justify-content:space-between}h1{margin:0;font-size:20px;text-wrap:balance;overflow-wrap:anywhere}h2{margin:0;font-size:16px}
+    header{justify-content:space-between}h1{margin:0;text-wrap:balance;overflow-wrap:anywhere}h2{margin:0}
     .header-fields{display:grid;grid-template-columns:repeat(4,minmax(160px,1fr));gap:12px}
     .header-fields label,.line label,.header-fields>div,.line>div{display:grid;gap:4px;min-width:0;align-content:start}
     .required{color:var(--erp-color-error-text)}
@@ -206,7 +206,7 @@ const compareAmount = (a: string, b: string) => compareDecimalText(a, b);
     .amounts{align-self:start;padding-top:28px;overflow-wrap:anywhere}
     input,.picker{min-height:32px;width:100%;background:var(--erp-color-bg-container);color:var(--erp-color-text);border:1px solid var(--erp-color-border);border-radius:4px}
     input[type=text]{padding:0 8px}input:focus-visible,button:focus-visible{outline:2px solid var(--erp-color-primary);outline-offset:2px}
-    .picker{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left}
+    .picker{height:auto;padding-block:4px;line-height:1.4;white-space:normal;overflow-wrap:anywhere;text-align:left}
     button:disabled{cursor:not-allowed}.picker:disabled{opacity:.6}input[inputmode=decimal],.numeric,.totals dd{font-variant-numeric:tabular-nums}
     [aria-invalid=true]{border-color:var(--erp-color-error-text)}.field-error{color:var(--erp-color-error-text);margin:2px 0;font-size:12px}
     .hint{margin:0;font-size:12px;color:var(--erp-color-text-secondary,inherit)}.warning{margin:2px 0;font-size:12px;color:var(--erp-color-warning-text,#ad6800)}

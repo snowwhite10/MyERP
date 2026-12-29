@@ -113,7 +113,7 @@ import { FACTOR_PATTERN, QUANTITY_PATTERN, Uom, UomConversion, UomService } from
       </form>
     </erp-list-page>
 
-    <nz-modal [nzVisible]="dialogOpen()" [nzTitle]="'md.uom.formTitle' | translate"
+    <nz-modal [nzVisible]="dialogOpen()" [nzTitle]="(editing() ? 'md.uom.editTitle' : 'md.uom.createTitle') | translate"
       [nzOkText]="'common.action.save' | translate" [nzCancelText]="'common.action.cancel' | translate"
       [nzOkLoading]="saving()" (nzOnOk)="save()" (nzOnCancel)="closeDialog()">
       <ng-container *nzModalContent>
@@ -136,7 +136,7 @@ import { FACTOR_PATTERN, QUANTITY_PATTERN, Uom, UomConversion, UomService } from
       </ng-container>
     </nz-modal>
 
-    <nz-modal [nzVisible]="conversionDialogOpen()" [nzTitle]="'md.uom.conversionFormTitle' | translate"
+    <nz-modal [nzVisible]="conversionDialogOpen()" [nzTitle]="(editingConversion() ? 'md.uom.conversionEditTitle' : 'md.uom.conversionCreateTitle') | translate"
       [nzOkText]="'common.action.save' | translate" [nzCancelText]="'common.action.cancel' | translate"
       [nzOkLoading]="saving()" (nzOnOk)="saveConversion()" (nzOnCancel)="closeConversionDialog()">
       <ng-container *nzModalContent>

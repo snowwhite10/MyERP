@@ -26,7 +26,7 @@ const blankLine = (): IssueLineDraft => ({ itemId: null, warehouseId: null, loca
         [nzDescription]="errorTraceId() ? ('common.state.traceId' | translate) + ': ' + errorTraceId() : null" /> }
       <div class="head"><label>{{ 'inv.issue.date' | translate }} * <input nz-input type="date" name="businessDate" autocomplete="off" [(ngModel)]="draft.businessDate" (ngModelChange)="onDraftChanged()" required [attr.aria-invalid]="fieldError('date') ? 'true' : null" data-testid="inv-issue-date" />
         @if (fieldError('date')) { <span class="field-error" role="alert">{{ fieldError('date')! | translate }}</span> }</label>
-        <label>{{ 'inv.issue.remark' | translate }} <input nz-input name="remark" autocomplete="off" [(ngModel)]="draft.remark" (ngModelChange)="onDraftChanged()" maxlength="500" data-testid="inv-issue-remark" /></label></div>
+        <label class="remark">{{ 'inv.issue.remark' | translate }} <input nz-input name="remark" autocomplete="off" [(ngModel)]="draft.remark" (ngModelChange)="onDraftChanged()" maxlength="500" data-testid="inv-issue-remark" /></label></div>
       <h2>{{ 'inv.issue.lines' | translate }}</h2>
       <div class="line-head"><span>{{ 'inv.issue.item' | translate }} *</span><span>{{ 'inv.issue.warehouse' | translate }} *</span>
         <span>{{ 'inv.issue.location' | translate }}</span><span>{{ 'inv.issue.quantity' | translate }} *</span><span>{{ 'inv.issue.estimatedUnitCost' | translate }} *</span><span></span></div>
@@ -50,7 +50,7 @@ const blankLine = (): IssueLineDraft => ({ itemId: null, warehouseId: null, loca
         <button nz-button nzType="primary" type="button" data-testid="inv-issue-save" [disabled]="saving()" (click)="save()">{{ 'inv.issue.save' | translate }}</button></div>
     </section>
   `,
-  styles: `.issue-form{display:grid;gap:16px;color:var(--erp-color-text)}header,.head,.actions{display:flex;gap:16px;align-items:center;flex-wrap:wrap}header{justify-content:space-between}h1{margin:0;font-size:20px}h2{font-size:16px}.head label,.field{display:grid;gap:4px;min-width:0}.field-error{color:var(--erp-color-error-text);font-size:12px}.line,.line-head{display:grid;grid-template-columns:2fr 2fr 2fr 1fr 1fr 40px;gap:8px;align-items:start}.line button,.line input{min-width:0;width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.line .remove-line{padding:0;overflow:visible}.tracking{grid-column:1/-1}@media(max-width:900px){.line,.line-head{grid-template-columns:repeat(2,minmax(0,1fr))}}`,
+  styles: `.issue-form{display:grid;gap:16px;color:var(--erp-color-text)}header,.head,.actions{display:flex;gap:16px;align-items:center;flex-wrap:wrap}.head .remark{flex:1 1 320px;min-width:0}header{justify-content:space-between}h1{margin:0;font-size:20px}h2{font-size:16px}.head label,.field{display:grid;gap:4px;min-width:0}.field-error{color:var(--erp-color-error-text);font-size:12px}.line,.line-head{display:grid;grid-template-columns:2fr 2fr 2fr 1fr 1fr 40px;gap:8px;align-items:start}.line button,.line input{min-width:0;width:100%}.line button{height:auto;min-height:32px;white-space:normal;overflow-wrap:anywhere;line-height:1.4;padding-block:4px}.line .remove-line{padding:0;overflow:visible}.tracking{grid-column:1/-1}@media(max-width:900px){.line,.line-head{grid-template-columns:repeat(2,minmax(0,1fr))}}`,
 })
 export class OtherIssueForm implements HasUnsavedChanges {
   private readonly route = inject(ActivatedRoute); private readonly router = inject(Router);

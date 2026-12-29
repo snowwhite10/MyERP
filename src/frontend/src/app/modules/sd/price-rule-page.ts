@@ -103,7 +103,7 @@ function positiveId(value: string | null): number | null {
           <th>{{ 'sd.priceRule.actions' | translate }}</th></tr></thead>
         <tbody>@for (row of table.data; track row.id) { <tr [attr.data-testid]="'sd-price-rule-row-' + row.id">
           <td class="number">{{ row.id }}</td>
-          <td>{{ itemLabel(row) || ('sd.priceRule.deletedItem' | translate: { id: row.itemId }) }}</td>
+          <td class="item">{{ itemLabel(row) || ('sd.priceRule.deletedItem' | translate: { id: row.itemId }) }}</td>
           <td>@if (row.customerId === null) { <nz-tag nzColor="blue">{{ 'sd.priceRule.companyDefault' | translate }}</nz-tag> }
             @else { {{ customerLabel(row) || ('sd.priceRule.unknownCustomer' | translate: { id: row.customerId }) }} }</td>
           <td>{{ row.currencyCode }}</td><td class="date">{{ row.validFrom }}</td><td class="date">{{ row.validTo }}</td>
@@ -118,7 +118,7 @@ function positiveId(value: string | null): number | null {
         </tr> }</tbody>
       </nz-table></div>
     </section>`,
-  styles: `.title{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.rule-page{display:grid;gap:16px;color:var(--erp-color-text);min-width:0}h1{margin:0}.hint{color:var(--erp-color-text-secondary);margin:4px 0 0}.filters{display:flex;gap:12px;flex-wrap:wrap;align-items:end}.field{display:grid;gap:4px;min-width:0}.picker{display:flex;gap:8px;align-items:center;flex-wrap:wrap;min-height:32px}.picker span{overflow-wrap:anywhere}.actions{display:flex;gap:8px}.filters input,.filters select{min-height:32px;padding:4px;background:var(--erp-color-bg-container);color:var(--erp-color-text);border:1px solid var(--erp-color-border);border-radius:4px}.filters input[name=currency]{width:6em;text-transform:uppercase}.notice:empty{display:none}.error{color:var(--erp-color-error-text);margin:0}.scroll{overflow-x:auto;min-width:0}.scroll nz-table{display:block;min-width:1000px}td{overflow-wrap:anywhere}th,td.date,td.number{white-space:nowrap}.rule-page>button{justify-self:start}.number{text-align:right!important;font-variant-numeric:tabular-nums}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--erp-color-primary);outline-offset:2px}`,
+  styles: `.title{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.rule-page{display:grid;gap:16px;color:var(--erp-color-text);min-width:0}h1{margin:0}.hint{color:var(--erp-color-text-secondary);margin:4px 0 0}.filters{display:flex;gap:12px;flex-wrap:wrap;align-items:end}.field{display:grid;gap:4px;min-width:0}.picker{display:flex;gap:8px;align-items:center;flex-wrap:wrap;min-height:32px}.picker span{overflow-wrap:anywhere}.actions{display:flex;gap:8px}.filters input,.filters select{min-height:32px;padding:4px;background:var(--erp-color-bg-container);color:var(--erp-color-text);border:1px solid var(--erp-color-border);border-radius:4px}.filters input[name=currency]{width:6em;text-transform:uppercase}.notice:empty{display:none}.error{color:var(--erp-color-error-text);margin:0}.scroll{overflow-x:auto;min-width:0}.scroll nz-table{display:block;min-width:1200px}td{overflow-wrap:anywhere}td.item{min-width:16em}th,td.date,td.number{white-space:nowrap}.rule-page>button{justify-self:start}.number{text-align:right!important;font-variant-numeric:tabular-nums}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--erp-color-primary);outline-offset:2px}`,
 })
 export class SalesPriceRulePage {
   private readonly api = inject(SalesPriceRuleService);

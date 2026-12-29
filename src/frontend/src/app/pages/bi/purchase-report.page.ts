@@ -87,19 +87,19 @@ const STATUSES: Readonly<Record<string, string>> = { Approved: `${K}.statuses.ap
       }
       <nz-table #table [nzData]="rows()" [nzLoading]="loading()" [nzFrontPagination]="false" [nzShowPagination]="false"
         [nzNoResult]="(report() ? '${K}.empty' : failure() ? '${K}.unavailable' : '${K}.prompt') | translate"
-        nzSize="small" [nzScroll]="{ x: '1200px' }" data-testid="bi-pur-table">
+        nzSize="small" [nzScroll]="{ x: view() === 'purchase-detail' ? '1610px' : '1200px' }" data-testid="bi-pur-table">
         @switch (view()) {
           @case ('purchase-detail') {
             <thead><tr>
-              <th>{{ '${K}.businessDate' | translate }}</th><th>{{ '${K}.sourceType' | translate }}</th><th>{{ '${K}.documentNo' | translate }}</th>
-              <th>{{ '${K}.status' | translate }}</th><th>{{ '${K}.supplier' | translate }}</th><th>{{ '${K}.material' | translate }}</th>
-              <th class="number">{{ '${K}.quantity' | translate }}</th><th class="number">{{ '${K}.unitPrice' | translate }}</th><th>{{ '${K}.currency' | translate }}</th>
-              <th class="number">{{ '${K}.net' | translate }}</th><th class="number">{{ '${K}.tax' | translate }}</th><th class="number">{{ '${K}.gross' | translate }}</th>
+              <th nzWidth="110px">{{ '${K}.businessDate' | translate }}</th><th nzWidth="130px">{{ '${K}.sourceType' | translate }}</th><th nzWidth="180px">{{ '${K}.documentNo' | translate }}</th>
+              <th nzWidth="110px">{{ '${K}.status' | translate }}</th><th nzWidth="190px">{{ '${K}.supplier' | translate }}</th><th nzWidth="190px">{{ '${K}.material' | translate }}</th>
+              <th class="number" nzWidth="110px">{{ '${K}.quantity' | translate }}</th><th class="number" nzWidth="120px">{{ '${K}.unitPrice' | translate }}</th><th nzWidth="80px">{{ '${K}.currency' | translate }}</th>
+              <th class="number" nzWidth="130px">{{ '${K}.net' | translate }}</th><th class="number" nzWidth="120px">{{ '${K}.tax' | translate }}</th><th class="number" nzWidth="140px">{{ '${K}.gross' | translate }}</th>
             </tr></thead>
             <tbody>@for (row of detailRows(); track row.sourceType + '-' + row.lineId) {
               <tr [attr.data-testid]="'bi-pur-row-' + row.sourceType + '-' + row.lineId">
                 <td>{{ row.businessDate }}</td><td>{{ label(sourceTypes, row.sourceType) }}</td>
-                <td translate="no">{{ row.documentNo ?? '#' + row.documentId }} / {{ row.lineNo }}</td><td>{{ label(statuses, row.status) }}</td>
+                <td class="nowrap" translate="no">{{ row.documentNo ?? '#' + row.documentId }} / {{ row.lineNo }}</td><td>{{ label(statuses, row.status) }}</td>
                 <td translate="no">{{ party(row.supplierCode, row.supplierName, row.supplierId) }}</td>
                 <td translate="no">{{ party(row.materialCode, row.materialName, row.materialId) }}</td>
                 <td class="number">{{ amount(row.quantity) }}</td><td class="number">{{ amount(row.unitPrice) }}</td><td translate="no">{{ row.currency }}</td>
@@ -168,6 +168,7 @@ const STATUSES: Readonly<Record<string, string>> = { Approved: `${K}.statuses.ap
     dd { margin: 0; overflow-wrap: anywhere; }
     .number { font-variant-numeric: tabular-nums; text-align: end; }
     .summary .number { text-align: start; }
+    .nowrap { white-space: nowrap; }
     .rerun { justify-self: start; }
   `,
 })

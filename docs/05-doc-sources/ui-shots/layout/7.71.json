@@ -107,14 +107,14 @@
 {"k":"text","x":500,"y":166,"w":47,"h":19,"l":1,"t":"Actions","s":14},
 {"k":"rule","x":84,"y":234,"w":672,"h":1,"l":1},
 {"k":"text","x":357,"y":205,"w":127,"h":19,"l":1,"t":"No item conversions","s":14},
-{"k":"select","x":84,"y":252,"w":117,"h":23,"l":1,"t":"Select a unit","n":"Unit | md item conversion unit | uomId"},
-{"k":"text","x":209,"y":253,"w":10,"h":19,"l":1,"t":"=","s":14},
-{"k":"input","x":227,"y":247,"w":200,"h":32,"l":1,"n":"Factor | md item conversion factor | factor","ph":"Factor"},
-{"k":"text","x":435,"y":253,"w":22,"h":19,"l":1,"t":"SET","s":14},
-{"k":"button","x":464,"y":247,"w":128,"h":32,"l":1,"t":"Add conversion","s":14,"n":"md item conversion save","p":1},
+{"k":"select","x":84,"y":247,"w":136,"h":32,"l":1,"t":"Select a unit","n":"Unit | md item conversion unit | uomId"},
+{"k":"text","x":228,"y":253,"w":10,"h":19,"l":1,"t":"=","s":14},
+{"k":"input","x":246,"y":247,"w":200,"h":32,"l":1,"n":"Factor | md item conversion factor | factor","ph":"Factor"},
+{"k":"text","x":454,"y":253,"w":22,"h":19,"l":1,"t":"SET","s":14},
+{"k":"button","x":483,"y":247,"w":128,"h":32,"l":1,"t":"Add conversion","s":14,"n":"md item conversion save","p":1},
 {"k":"text","x":84,"y":292,"w":103,"h":19,"l":1,"t":"Try a conversion","s":14},
 {"k":"input","x":84,"y":325,"w":200,"h":32,"l":1,"n":"Quantity | md item conversion calc quantity | quantity","ph":"Quantity"},
-{"k":"select","x":292,"y":330,"w":55,"h":23,"l":1,"t":"From","n":"From | md item conversion calc from | fromUomId"},
-{"k":"select","x":355,"y":330,"w":55,"h":23,"l":1,"t":"To","n":"To | md item conversion calc to | toUomId"},
-{"k":"button","x":418,"y":325,"w":80,"h":32,"l":1,"t":"Convert","s":14,"n":"md item conversion calc convert"}
+{"k":"select","x":292,"y":325,"w":74,"h":32,"l":1,"t":"From","n":"From | md item conversion calc from | fromUomId"},
+{"k":"select","x":374,"y":325,"w":74,"h":32,"l":1,"t":"To","n":"To | md item conversion calc to | toUomId"},
+{"k":"button","x":456,"y":325,"w":80,"h":32,"l":1,"t":"Convert","s":14,"n":"md item conversion calc convert"}
 ]}

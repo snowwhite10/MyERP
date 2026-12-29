@@ -60,9 +60,8 @@ function parseId(text: string): number | null {
           [nzNoResult]="(failed() ? 'fi.purchaseSource.loadFailed' : filtered() ? 'fi.purchaseSource.noResults' : 'fi.purchaseSource.empty') | translate"
           data-testid="fi-psource-table">
           <thead><tr>
-            <th nzColumnKey="id" [nzSortFn]="true">{{ 'fi.purchaseSource.fiId' | translate }}</th>
-            <th>{{ 'fi.purchaseSource.invoiceId' | translate }}</th>
-            <th>{{ 'fi.purchaseSource.supplierId' | translate }}</th>
+            <th nzColumnKey="id" [nzSortFn]="true">{{ 'fi.purchaseSource.invoice' | translate }}</th>
+            <th>{{ 'fi.purchaseSource.supplier' | translate }}</th>
             <th nzColumnKey="businessDate" [nzSortFn]="true" nzSortOrder="descend">{{ 'fi.purchaseSource.date' | translate }}</th>
             <th class="num">{{ 'fi.purchaseSource.gross' | translate }}</th>
             <th class="num">{{ 'fi.purchaseSource.baseGross' | translate }}</th>
@@ -72,12 +71,12 @@ function parseId(text: string): number | null {
           </tr></thead>
           <tbody>@for (row of table.data; track row.id) {
             <tr [attr.data-testid]="'fi-psource-row-' + row.id">
-              <td><a [href]="sourceHref(row.id)" (click)="onSourceClick($event, row.id)" [attr.data-testid]="'fi-psource-view-' + row.id">#{{ row.id }}</a></td>
-              <td>#{{ row.sourceId }}</td><td>#{{ row.supplierId }}</td><td>{{ row.businessDate }}</td>
+              <td><a [href]="sourceHref(row.id)" (click)="onSourceClick($event, row.id)" [attr.data-testid]="'fi-psource-view-' + row.id" [attr.translate]="row.sourceDocumentNo ? 'no' : null">{{ row.sourceDocumentNo || ('fi.purchaseSource.invoiceUnnumbered' | translate) }}</a></td>
+              <td [attr.data-testid]="'fi-psource-supplier-' + row.id">{{ party(row.supplierCode, row.supplierName) }}</td><td>{{ row.businessDate }}</td>
               <td class="num">{{ money(row.grossAmount) }}&nbsp;{{ row.currency }}</td>
               <td class="num">{{ money(row.baseGrossAmount) }}&nbsp;{{ row.baseCurrency }}</td>
               <td>@if (row.payableId === null) { <span class="warn">{{ 'fi.purchaseSource.payableMissing' | translate }}</span> }
-                @else { #{{ row.payableId }} }</td>
+                @else { {{ (row.openBaseAmount !== null && isZero(row.openBaseAmount) ? 'fi.purchaseSource.settled' : 'fi.purchaseSource.open') | translate }} }</td>
               <td class="num">{{ row.openBaseAmount === null ? '—' : money(row.openBaseAmount) + ' ' + row.baseCurrency }}</td>
               <td>#{{ row.glJournalId }}</td>
             </tr>
@@ -85,14 +84,12 @@ function parseId(text: string): number | null {
         </nz-table>
       </div>
       @if (detail(); as d) {
-        <section class="detail" data-testid="fi-psource-detail" [attr.aria-label]="'fi.purchaseSource.detailTitle' | translate: { id: d.source.sourceId }">
-          <header><h2>{{ 'fi.purchaseSource.detailTitle' | translate: { id: d.source.sourceId } }}</h2>
+        <section class="detail" data-testid="fi-psource-detail" [attr.aria-label]="'fi.purchaseSource.detailTitle' | translate: { no: d.source.sourceDocumentNo || '' }">
+          <header><h2 data-testid="fi-psource-detail-title">{{ 'fi.purchaseSource.detailTitle' | translate: { no: d.source.sourceDocumentNo || '' } }}</h2>
             <span class="tag" [class.settled]="settled(d)" data-testid="fi-psource-state">{{ (settled(d) ? 'fi.purchaseSource.settled' : 'fi.purchaseSource.open') | translate }}</span>
             <button nz-button type="button" (click)="closeDetail()">{{ 'fi.purchaseSource.close' | translate }}</button></header>
           <dl>
-            <dt>{{ 'fi.purchaseSource.fiId' | translate }}</dt><dd>#{{ d.source.id }}</dd>
-            <dt>{{ 'fi.purchaseSource.version' | translate }}</dt><dd>{{ d.source.sourceVersion }}</dd>
-            <dt>{{ 'fi.purchaseSource.supplierId' | translate }}</dt><dd>#{{ d.source.supplierId }}</dd>
+            <dt>{{ 'fi.purchaseSource.supplier' | translate }}</dt><dd data-testid="fi-psource-detail-supplier">{{ party(d.source.supplierCode, d.source.supplierName) }}</dd>
             <dt>{{ 'fi.purchaseSource.date' | translate }}</dt><dd>{{ d.source.businessDate }}</dd>
             <dt>{{ 'fi.purchaseSource.net' | translate }}</dt><dd>{{ money(d.netAmount) }}&nbsp;{{ d.source.currency }}</dd>
             <dt>{{ 'fi.purchaseSource.tax' | translate }}</dt><dd>{{ money(d.taxAmount) }}&nbsp;{{ d.source.currency }}</dd>
@@ -105,7 +102,6 @@ function parseId(text: string): number | null {
           </dl>
           <h3>{{ 'fi.purchaseSource.payableSection' | translate }}</h3>
           <dl data-testid="fi-psource-payable">
-            <dt>{{ 'fi.purchaseSource.payable' | translate }}</dt><dd>#{{ d.payable.id }}</dd>
             <dt>{{ 'fi.purchaseSource.postingDate' | translate }}</dt><dd>{{ d.payable.postingDate }}</dd>
             <dt>{{ 'fi.purchaseSource.original' | translate }}</dt><dd>{{ money(d.payable.originalAmount) }}&nbsp;{{ d.source.currency }}</dd>
             <dt>{{ 'fi.purchaseSource.openAmount' | translate }}</dt><dd data-testid="fi-psource-open">{{ money(d.payable.openAmount) }}&nbsp;{{ d.source.currency }}</dd>
@@ -170,6 +166,9 @@ export class PurchaseSourcePage {
   money(value: string): string { return formatDecimalText(value, 'en-US'); }
   readonly trimDecimalText = trimDecimalText;
   settled(d: PurchaseSourceDetail): boolean { return isZeroDecimalText(d.payable.openBaseAmount); }
+  readonly isZero = isZeroDecimalText;
+  /** MD supplier code · name; a supplier MD no longer returns shows a dash rather than its internal ID. */
+  party(code: string | null | undefined, name: string | null | undefined): string { return code ? `${code} · ${name ?? ''}` : '—'; }
   reset(): void { this.supplierId = ''; this.invoiceId = ''; this.from = ''; this.to = ''; this.openOnly = false; this.search(); }
   search(): void {
     this.validation.set(null);

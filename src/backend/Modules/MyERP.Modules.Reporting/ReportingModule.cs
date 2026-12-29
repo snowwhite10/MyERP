@@ -16,6 +16,7 @@ public sealed class ReportingModule : IErpModule
     {
         services.AddSingleton<IPermissionDefinitionProvider, ReportingPermissions>();
         services.AddScoped<ReportingExportAudit>();
+        services.AddScoped<ReportDocumentNumbers>();
     }
 }
 

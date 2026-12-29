@@ -19,7 +19,8 @@ import { PurchaseSourcePage } from './purchase-source-page';
 const API = '/api/v1/ap/purchase-sources';
 const row = { id: 12, supplierId: 4, sourceType: 'PurchaseInvoice', sourceId: 9, sourceVersion: 3,
   businessDate: '2026-11-26', currency: 'TWD', baseCurrency: 'TWD', grossAmount: 8.4, baseGrossAmount: 8.4,
-  glJournalId: 28, payableId: 7, openAmount: 8.4, openBaseAmount: 8.4 };
+  glJournalId: 28, payableId: 7, openAmount: 8.4, openBaseAmount: 8.4,
+  sourceDocumentNo: 'INV-0009', supplierCode: 'S004', supplierName: 'Fourth Coffee' };
 const detail = (openBase = 8.4) => JSON.stringify({ source: { ...row, openAmount: openBase, openBaseAmount: openBase },
   netAmount: 8, taxAmount: 0.4, baseNetAmount: 8, baseTaxAmount: 0.4, exchangeRate: 1,
   payable: { id: 7, postingDate: '2026-11-26', originalAmount: 8.4, openAmount: openBase, originalBaseAmount: 8.4, openBaseAmount: openBase } });
@@ -50,12 +51,30 @@ describe('FI-PSRC-UI-001/002/004/006/007 purchase source trace screen 6.33', () 
     fixture.detectChanges();
     expect(text('fi-psource-journal')).toBe('#28');
     expect(text('fi-psource-open-base')).toContain('8.4');
-    expect(text('fi-psource-payable')).toContain('#7');
+    expect(text('fi-psource-payable')).toContain('2026-11-26');
     expect(text('fi-psource-state')).toBe('Unpaid');
     page.openKey(9);
     http.expectOne(`${API}/by-key/PurchaseInvoice/9`).flush(detail(0));
     fixture.detectChanges();
     expect(text('fi-psource-state')).toBe('Fully paid');
+  });
+
+  it('FI-PSRC-UI-008 shows the invoice number, supplier code and name and payable state instead of internal IDs (5.28)', () => {
+    const { page, http, fixture, text } = create([row, { ...row, id: 13, sourceId: 10, supplierId: 5, sourceDocumentNo: null,
+      supplierCode: null, supplierName: null, openAmount: 0, openBaseAmount: 0 }]);
+    expect(text('fi-psource-view-12')).toBe('INV-0009');
+    expect(text('fi-psource-supplier-12')).toBe('S004 · Fourth Coffee');
+    expect(text('fi-psource-row-12')).toContain('Unpaid');
+    expect(text('fi-psource-row-12')).not.toMatch(/#(12|9|4|7)\b/);
+    // Without a number or an MD label the cell says so in words; it never falls back to the internal ID.
+    expect(text('fi-psource-view-13')).toBe('Purchase invoice (no number)');
+    expect(text('fi-psource-supplier-13')).toBe('—');
+    expect(text('fi-psource-row-13')).toContain('Fully paid');
+    expect(text('fi-psource-row-13')).not.toMatch(/#(13|10|5)\b/);
+    page.view(12);
+    http.expectOne(`${API}/12`).flush(detail()); fixture.detectChanges();
+    expect(text('fi-psource-detail-supplier')).toBe('S004 · Fourth Coffee');
+    expect(text('fi-psource-detail')).not.toMatch(/#(12|9|4|7)\b/);
   });
 
   it('marks a list row whose payable is missing instead of showing a zero balance', () => {
@@ -106,7 +125,7 @@ describe('FI-PSRC-UI-001/002/004/006/007 purchase source trace screen 6.33', () 
     page.retry();
     http.expectOne(`${API}/12`).flush(detail()); fixture.detectChanges();
     expect(text('fi-psource-error')).toBe('');
-    expect(text('fi-psource-detail')).toContain('#9');
+    expect(text('fi-psource-detail-title')).toBe('Purchase invoice INV-0009');
   });
 
   it('discards a late detail after a company switch', () => {

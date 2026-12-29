@@ -68,7 +68,7 @@
 {"k":"text","x":482,"y":633,"w":95,"h":19,"t":"No conversions","s":14},
 {"k":"text","x":24,"y":685,"w":156,"h":21,"t":"Conversion calculator","s":16},
 {"k":"input","x":24,"y":724,"w":240,"h":32,"n":"Quantity | md uom calc quantity | quantity","ph":"Quantity"},
-{"k":"select","x":272,"y":728,"w":82,"h":23,"t":"From unit","n":"From unit | md uom calc from | fromUomId"},
-{"k":"select","x":362,"y":728,"w":64,"h":23,"t":"To unit","n":"To unit | md uom calc to | toUomId"},
-{"k":"button","x":434,"y":724,"w":80,"h":32,"t":"Convert","s":14,"n":"md uom calc convert"}
+{"k":"select","x":272,"y":724,"w":101,"h":32,"t":"From unit","n":"From unit | md uom calc from | fromUomId"},
+{"k":"select","x":381,"y":724,"w":83,"h":32,"t":"To unit","n":"To unit | md uom calc to | toUomId"},
+{"k":"button","x":472,"y":724,"w":80,"h":32,"t":"Convert","s":14,"n":"md uom calc convert"}
 ]}

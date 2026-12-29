@@ -164,17 +164,17 @@ describe('SD-PRULE-FORM-UI price rule create/edit page (WU-SD-005b1b2)', () => {
     const { page, http, by, text, save, render } = create(rule());
     expect(text('sd-price-rule-form-item')).toBe('I1 · Bolt');
     expect(page.draft.unitPrice).toBe('1234567890123.123456');
-    expect(page.draft.discountCeiling).toBe('12.5000');
+    expect(page.draft.discountCeiling).toBe('12.5');
     expect(page.canLeave()).toBe(true);
     page.draft.unitPrice = '99'; page.changed(); save();
     const put = http.expectOne(r => r.url === `${API}/5` && r.method === 'PUT');
     expect(put.request.body).toBe('{"itemId":7,"customerId":null,"currencyCode":"USD","validFrom":"2028-01-01",' +
-      '"validTo":"2028-12-31","unitPrice":99,"discountCeiling":12.5000,"version":3}');
+      '"validTo":"2028-12-31","unitPrice":99,"discountCeiling":12.5,"version":3}');
     put.flush(rule({ version: 4 }).replace('1234567890123.123456', '99.000000'));
     render();
     expect(text('sd-price-rule-form-success')).toContain('Price rule 5 was saved (version 4)');
     expect(by('sd-price-rule-form-another')).toBeNull();
-    expect(page.draft.unitPrice).toBe('99.000000');
+    expect(page.draft.unitPrice).toBe('99');
   });
 
   it('SD-PRULE-FORM-UI-008 a stale version is explained, edits stop, and Reload restores the current rule', () => {

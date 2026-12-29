@@ -72,7 +72,7 @@ export const TAX_TYPES: readonly TaxType[] = ['Output', 'Input', 'Both'];
       </nz-table>
       }
     </erp-list-page>
-    <nz-modal [nzVisible]="dialogOpen()" [nzTitle]="'md.taxCode.formTitle' | translate"
+    <nz-modal [nzVisible]="dialogOpen()" [nzTitle]="(editing() ? 'md.taxCode.editTitle' : 'md.taxCode.createTitle') | translate"
       [nzOkText]="'common.action.save' | translate" [nzCancelText]="'common.action.cancel' | translate"
       [nzOkLoading]="saving()" (nzOnOk)="save()" (nzOnCancel)="closeDialog()">
       <ng-container *nzModalContent>

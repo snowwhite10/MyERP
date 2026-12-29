@@ -5,7 +5,7 @@
 {"k":"text","x":24,"y":72,"w":93,"h":19,"t":"Business date *","s":14},
 {"k":"date","x":24,"y":97,"w":145,"h":34,"t":"2026-12-18","n":"Business date * | inv issue date | businessDate"},
 {"k":"text","x":185,"y":73,"w":46,"h":19,"t":"Remark","s":14},
-{"k":"input","x":185,"y":98,"w":183,"h":32,"t":"Charity donation - tool kits","n":"Remark | inv issue remark | remark"},
+{"k":"input","x":185,"y":98,"w":851,"h":32,"t":"Charity donation - tool kits","n":"Remark | inv issue remark | remark"},
 {"k":"text","x":24,"y":149,"w":37,"h":21,"t":"Lines","s":16},
 {"k":"text","x":24,"y":198,"w":38,"h":19,"t":"Item *","s":14},
 {"k":"text","x":265,"y":198,"w":79,"h":19,"t":"Warehouse *","s":14},

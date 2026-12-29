@@ -54,7 +54,7 @@ No endpoint or C# interface is implemented by this design unit. `IFinancialSales
 | Method | Read route (WU-FI-002c1) | Permission | Purpose |
 |---|---|---|---|
 | GET | `/api/v1/ar/sales-sources` | `AR.SALES_SOURCE.VIEW` | Paged, company/SYS-scope list of committed invoice and credit sources; filter by customer, source type, date and number. |
-| GET | `/api/v1/ar/sales-sources/{id}` | `AR.SALES_SOURCE.VIEW` | Immutable source, journal reference, original/open amounts and linked credit allocations; hidden IDs return 404. |
+| GET | `/api/v1/ar/sales-sources/{id}` | `AR.SALES_SOURCE.VIEW` | Immutable source, journal reference, original/open amounts and linked credit allocations; hidden IDs return 404. List and detail sources carry display-only `sourceDocumentNo` (SD invoice or return number), `customerCode` and `customerName` (Master Data label); allocations carry `originalDocumentNo` and `creditDocumentNo`. Each is null when unavailable. |
 | GET | `/api/v1/ar/sales-sources/by-key/{sourceType}/{sourceId}` | `AR.SALES_SOURCE.VIEW` | Permanent source-key lookup after timeout; absent key returns 404. |
 
 FI does not expose a public posting HTTP route: only SD's authorized ISSUE or final return decision calls the internal transaction contract. WU-FI-002c1 implements the read routes with Swagger and real SQL/HTTP tests. Read validation returns 400, inaccessible or absent ID 404, and missing permission 403. Posting errors remain on the internal transaction contract. A timeout can resolve a committed result by the stable key before retry.
@@ -65,7 +65,7 @@ No endpoint or C# interface is implemented here. Proposed FI Contracts operation
 
 | Method | Read route (WU-FI-003c1) | Permission | Purpose |
 |---|---|---|---|
-| GET | `/api/v1/ap/purchase-sources` | `AP.PURCHASE_SOURCE.VIEW` | Stable paged company list; `supplierId`, `sourceId` (PUR invoice ID), inclusive `from`/`to` business date, `openOnly`; one sort `businessDate` (default descending) or `id`; keyword 400. Rows carry payable ID and open amounts (null when the payable row is missing), plus display-only `sourceDocumentNo` from PUR's company-scoped supplier invoice number port (null when unavailable). |
+| GET | `/api/v1/ap/purchase-sources` | `AP.PURCHASE_SOURCE.VIEW` | Stable paged company list; `supplierId`, `sourceId` (PUR invoice ID), inclusive `from`/`to` business date, `openOnly`; one sort `businessDate` (default descending) or `id`; keyword 400. Rows carry payable ID and open amounts (null when the payable row is missing), plus display-only `sourceDocumentNo` from PUR's company-scoped supplier invoice number port and `supplierCode`/`supplierName` from Master Data (each null when unavailable); the detail source carries the same fields. |
 | GET | `/api/v1/ap/purchase-sources/{id}` | `AP.PURCHASE_SOURCE.VIEW` | Immutable source, saved amount components, rate, journal ID and payable original/open; absent or other-company 404 `FI.PURCHASE_SOURCE.NOT_FOUND`; source without payable 500 `FI.PURCHASE_SOURCE.INCONSISTENT_STATE`. |
 | GET | `/api/v1/ap/purchase-sources/by-key/{sourceType}/{sourceId}` | `AP.PURCHASE_SOURCE.VIEW` | Permanent key lookup (`PurchaseInvoice`, PUR invoice ID) after timeout; uncommitted key 404, invalid type or ID 400. |
 
@@ -79,8 +79,8 @@ WU-FI-004a3e: the existing MD `IChartOfAccounts` read result now includes `Id`, 
 
 | Method | Proposed route | Permission | Purpose |
 |---|---|---|---|
-| GET | `/api/v1/gl/journals` | `GL.JOURNAL.VIEW` | Stable paged company/SYS-scope list filtered by source, period, date and account. |
-| GET | `/api/v1/gl/journals/{id}` | `GL.JOURNAL.VIEW` | Immutable header, balanced entries, saved account labels and source; inaccessible IDs return 404. |
+| GET | `/api/v1/gl/journals` | `GL.JOURNAL.VIEW` | Stable paged company/SYS-scope list filtered by source, period, date and account. Each row also carries display-only `sourceDocumentNo`: the source document number answered by the owning module (FI documents from FI; SD invoices/returns and PUR invoices through their document number ports), null for sources without a number (fund account openings, seeded manual journals) or when unavailable. |
+| GET | `/api/v1/gl/journals/{id}` | `GL.JOURNAL.VIEW` | Immutable header (with the same display-only `sourceDocumentNo`), balanced entries, saved account labels and source; inaccessible IDs return 404. |
 | GET | `/api/v1/gl/periods` | `GL.PERIOD.VIEW` | Company-scoped period list and state. |
 
 WU-FI-004b1 (2026-11-12T21:07:28+08:00) implements four read routes: `GET /api/v1/gl/periods`, `GET /api/v1/gl/periods/{id}`, `GET /api/v1/gl/journals`, and `GET /api/v1/gl/journals/{id}`. All require a bearer token and their respective `GL.PERIOD.VIEW` or `GL.JOURNAL.VIEW` permission. Period list supports page/pageSize (1–200), start/end sort, status and inclusive date overlap; journal list supports page/pageSize, businessDate/id sort, period, inclusive business dates, saved source module/type/id and saved account code. Responses use `PagedResult` or one detail. Journal detail includes immutable source and ordered line snapshots. Invalid filters return 400, missing permission 403, foreign or missing ID 404; unexpected failure uses common ProblemDetails with traceId. These routes have OpenAPI response descriptions. There is no public journal write route; period write HTTP belongs to WU-FI-004b2.

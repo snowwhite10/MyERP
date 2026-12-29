@@ -10,7 +10,7 @@
 {"k":"button","x":177,"y":152,"w":140,"h":32,"t":"Choose customer","s":14,"n":"fi receipt customer pick"},
 {"k":"text","x":41,"y":197,"w":97,"h":19,"t":"Collection date","s":14},
 {"k":"text","x":138,"y":197,"w":6,"h":19,"t":"*","s":14},
-{"k":"date","x":41,"y":222,"w":520,"h":34,"t":"2026-12-28","n":"Collection date * | fi receipt date | businessDate"},
+{"k":"date","x":41,"y":222,"w":520,"h":34,"t":"2026-12-29","n":"Collection date * | fi receipt date | businessDate"},
 {"k":"text","x":41,"y":269,"w":54,"h":19,"t":"Amount","s":14},
 {"k":"text","x":95,"y":269,"w":6,"h":19,"t":"*","s":14},
 {"k":"input","x":41,"y":294,"w":520,"h":32,"n":"Amount * | fi receipt amount | amount"},

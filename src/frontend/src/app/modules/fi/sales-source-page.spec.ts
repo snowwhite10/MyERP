@@ -15,7 +15,8 @@ import { SalesSourcePage } from './sales-source-page';
 const API = '/api/v1/ar/sales-sources';
 const row = { id: 12, customerId: 4, sourceType: 'Invoice', sourceId: 9, sourceVersion: 2,
   businessDate: '2026-11-25', currency: 'TWD', baseCurrency: 'TWD', grossAmount: 420,
-  baseGrossAmount: 420, glJournalId: 28, receivableId: 7, openBaseAmount: 315 };
+  baseGrossAmount: 420, glJournalId: 28, receivableId: 7, openBaseAmount: 315,
+  sourceDocumentNo: 'SI2026110009', customerCode: 'C004', customerName: 'Acme Trading' };
 const list = (items: object[]) => JSON.stringify({ items, totalCount: items.length, page: 1, pageSize: 20 });
 
 describe('FI-SRC-UI-001/002/007 source trace screen', () => {
@@ -46,6 +47,29 @@ describe('FI-SRC-UI-001/002/007 source trace screen', () => {
     expect(text('fi-source-open')).toContain('315');
     expect(text('fi-source-allocations')).toContain('105');
     expect(text('fi-source-detail')).toContain('#28');
+  });
+
+  it('FI-SRC-UI-008 shows document numbers and customer code and name instead of internal IDs (5.26)', () => {
+    const { page, http, fixture, text } = create([row, { ...row, id: 13, sourceType: 'Return', sourceId: 2, customerId: 8,
+      sourceDocumentNo: null, customerCode: null, customerName: null, receivableId: null, openBaseAmount: null }]);
+    expect(text('fi-source-view-12')).toBe('SI2026110009');
+    expect(text('fi-source-customer-12')).toBe('C004 · Acme Trading');
+    expect(text('fi-source-row-12')).not.toMatch(/#(12|9|4|7)\b/);
+    // A return SD has not numbered for FI reads as its type; a customer MD no longer returns shows a dash.
+    expect(text('fi-source-view-13')).toBe('Sales return');
+    expect(text('fi-source-customer-13')).toBe('—');
+    expect(text('fi-source-row-13')).not.toMatch(/#(13|2|8)\b/);
+    page.view(12);
+    http.expectOne(`${API}/12`).flush(JSON.stringify({ source: row, netAmount: 400, taxAmount: 20,
+      baseNetAmount: 400, baseTaxAmount: 20, exchangeRate: 1,
+      allocations: [{ id: 31, creditSourceId: 14, receivableId: 7, originalSourceId: 9, invoiceLineId: 18, quantity: 1,
+        grossAmount: 105, baseGrossAmount: 105, originalDocumentNo: 'SI2026110009', creditDocumentNo: 'SR2026120002' }] }));
+    fixture.detectChanges();
+    expect(text('fi-source-detail-title')).toBe('Invoice · SI2026110009');
+    expect(text('fi-source-detail-customer')).toBe('C004 · Acme Trading');
+    expect(text('fi-source-allocations')).toContain('SI2026110009');
+    expect(text('fi-source-allocations')).toContain('SR2026120002');
+    expect(text('fi-source-detail')).not.toMatch(/#(12|14|9|4|7)\b/);
   });
 
   it('refuses invalid customer/date/source key locally, and a failed read never claims the list is empty', () => {

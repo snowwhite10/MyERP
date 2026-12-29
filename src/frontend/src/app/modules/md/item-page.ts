@@ -87,7 +87,7 @@ import { PartnerImportDialog } from './partner-import-dialog';
       </nz-table>
       }
     </erp-list-page>
-    <nz-modal [nzVisible]="dialogOpen()" [nzTitle]="'md.item.formTitle' | translate"
+    <nz-modal [nzVisible]="dialogOpen()" [nzTitle]="(editing() ? 'md.item.editTitle' : 'md.item.createTitle') | translate"
       [nzOkText]="'common.action.save' | translate" [nzCancelText]="'common.action.cancel' | translate"
       [nzOkLoading]="saving()" (nzOnOk)="save()" (nzOnCancel)="closeDialog()">
       <ng-container *nzModalContent>

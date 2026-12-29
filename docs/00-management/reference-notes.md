@@ -210,8 +210,8 @@ MyERP 一律照用以上格式（MASTER_PROMPT 15.3）；SDS 4.1 的 MyERP 版 S
 | 4.1.1.6.4 Other Payment | REQ_F4116.4.5 | System should enable user to reject other payments | FI | REQ_F4115.4.5 | 完成（WU-FI-008a～008c，`/ap/other-payments`；核准／駁回經 SYS 審批，過帳同交易保存現金帳分錄 WU-FI-010a2o1） |
 | 4.1.1.6.4 Other Payment | REQ_F4116.4.6 | System should enable users to delete other payments | FI | REQ_F4115.4.6 | 完成（WU-FI-008a～008c，`/ap/other-payments`；核准／駁回經 SYS 審批，過帳同交易保存現金帳分錄 WU-FI-010a2o1） |
 | 4.1.1.6.5 Collection Write-off | REQ_F4116.5.1 | System should enable user to view collection write-off details | FI | REQ_F4115.5.1 | 完成（WU-FI-005b／005c2；核銷真實已過帳應收的真實 API／畫面驗收延後 WU-FI-005c3b2） |
-| 4.1.1.6.5 Collection Write-off | REQ_F4116.5.2 | System should enable user to create collection write-offs | FI | REQ_F4115.5.2 | 完成（WU-FI-005b／005c2；核銷真實已過帳應收的真實 API／畫面驗收延後 WU-FI-005c3b2） |
-| 4.1.1.6.5 Collection Write-off | REQ_F4116.5.3 | System should enable user to edit collection write-off details | FI | REQ_F4115.5.3 | 完成（WU-FI-005b／005c2；核銷真實已過帳應收的真實 API／畫面驗收延後 WU-FI-005c3b2） |
+| 4.1.1.6.5 Collection Write-off | REQ_F4116.5.3 | System should enable user to create collection write-offs | FI | REQ_F4115.5.2 | 完成（WU-FI-005b／005c2；核銷真實已過帳應收的真實 API／畫面驗收延後 WU-FI-005c3b2） |
+| 4.1.1.6.5 Collection Write-off | REQ_F4116.5.2 | System should enable user to edit collection write-off details | FI | REQ_F4115.5.3 | 完成（WU-FI-005b／005c2；核銷真實已過帳應收的真實 API／畫面驗收延後 WU-FI-005c3b2） |
 | 4.1.1.6.5 Collection Write-off | REQ_F4116.5.4 | System should enable user to approve collection write-offs | FI | REQ_F4115.5.4 | 完成（WU-FI-005b／005c2；核銷真實已過帳應收的真實 API／畫面驗收延後 WU-FI-005c3b2） |
 | 4.1.1.6.5 Collection Write-off | REQ_F4116.5.5 | System should enable user to reject collection write-offs | FI | REQ_F4115.5.5 | 完成（WU-FI-005b／005c2；核銷真實已過帳應收的真實 API／畫面驗收延後 WU-FI-005c3b2） |
 | 4.1.1.6.5 Collection Write-off | REQ_F4116.5.6 | System should enable users to delete collection write-offs | FI | REQ_F4115.5.6 | 完成（WU-FI-005b／005c2；核銷真實已過帳應收的真實 API／畫面驗收延後 WU-FI-005c3b2） |

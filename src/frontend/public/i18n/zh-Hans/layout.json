@@ -116,7 +116,7 @@
     "revenue": "已过账销售收入", "openAr": "开放应收",
     "loading": "加载中…", "interval": "本期", "asOf": "截至",
     "priorInterval": "前期", "priorAsOf": "前期截至", "priorValue": "前期金额",
-    "priorUnavailable": "前期数据无法取得", "cutoff": "来源截点", "sourceCount": "来源笔数",
+    "priorUnavailable": "前期数据无法取得", "cutoff": "来源截点", "priorCutoff": "前期来源截点", "sourceCount": "来源笔数",
     "denied": "没有财务来源查看权限，无法显示指标。", "expired": "来源截点已过期，请重新查询。", "incomplete": "已过账来源数据不完整，请联系管理员检查。"
   },
   "cashBook": {
@@ -195,6 +195,7 @@
     "postingTime": "过账时间",
     "movement": "变动",
     "source": "来源",
+    "sourceTypes": { "cashOpening": "资金账户期初", "otherPayment": "其他付款", "otherCollection": "其他收款", "purchasePayment": "采购付款", "salesCollection": "销售收款", "collectionWriteOff": "收款核销", "paymentWriteOff": "付款核销", "purchaseCredit": "采购折让单", "salesInvoice": "销售发票", "salesReturn": "销售退货", "purchaseInvoice": "采购发票" },
     "journal": "凭证",
     "amount": "金额",
     "balance": "累计余额",

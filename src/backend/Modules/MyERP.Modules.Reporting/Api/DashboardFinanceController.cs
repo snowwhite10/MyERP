@@ -33,7 +33,7 @@ public sealed class DashboardFinanceController(IFinanceRevenueSource revenue, IF
             saved.ManifestId, saved.CapturedAt, saved.ExpiresAt, saved.SourceCount);
     }
 
-    /// <summary>Open receivables at the inclusive as-of date (REQ_F4116.5.3).</summary>
+    /// <summary>Open receivables at the inclusive as-of date (REQ_F4116.5.2).</summary>
     /// <remarks>FI computes saved invoice principal less committed credit and settlement allocation.
     /// Passing manifestId reauthorises the exact saved FI set; omit it for a new capture.</remarks>
     [HttpGet("open-ar")]

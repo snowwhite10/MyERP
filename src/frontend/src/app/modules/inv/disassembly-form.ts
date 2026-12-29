@@ -33,12 +33,13 @@ const blankComponent = (): DisassemblyLineDraft => ({ ...blankLine(), allocation
           aria-describedby="disassembly-date-error" data-testid="inv-disassembly-date" />
         @if (fieldError('date')) { <span class="field-error" id="disassembly-date-error" role="alert" data-testid="inv-disassembly-date-error">{{ fieldError('date')! | translate }}</span> }
       </label>
-        <label>{{ 'inv.disassembly.remark' | translate }} <input nz-input name="disassemblyRemark" autocomplete="off" [(ngModel)]="draft.remark" maxlength="1000" data-testid="inv-disassembly-remark" /></label></div>
+        <label class="remark">{{ 'inv.disassembly.remark' | translate }} <input nz-input name="disassemblyRemark" autocomplete="off" [(ngModel)]="draft.remark" maxlength="1000" data-testid="inv-disassembly-remark" /></label></div>
       <p class="hint">{{ 'inv.disassembly.hint' | translate }}</p>
       <h2>{{ 'inv.disassembly.finished' | translate }}</h2>
       <ng-container [ngTemplateOutlet]="lineFields" [ngTemplateOutletContext]="{ $implicit: draft.finished, incoming: false, key: 'finished' }" />
       <h2>{{ 'inv.disassembly.components' | translate }} <span class="required" aria-hidden="true">*</span></h2>
       @if (fieldError('components')) { <p class="field-error" role="alert" data-testid="inv-disassembly-components-error">{{ fieldError('components')! | translate }}</p> }
+      @if (!draft.components.length) { <p class="hint" data-testid="inv-disassembly-components-empty">{{ 'inv.disassembly.noComponents' | translate }}</p> }
       @for (line of draft.components; track $index; let index = $index) {
         <div [attr.data-testid]="'inv-disassembly-component-' + index">
           <ng-container [ngTemplateOutlet]="lineFields" [ngTemplateOutletContext]="{ $implicit: line, incoming: true, key: 'component-' + index }" />
@@ -81,7 +82,7 @@ const blankComponent = (): DisassemblyLineDraft => ({ ...blankLine(), allocation
           (click)="save()" data-testid="inv-disassembly-save">{{ 'inv.disassembly.save' | translate }}</button></div>
     </section>
   `,
-  styles: `.disassembly-form{display:grid;gap:16px;color:var(--erp-color-text)}header,.head,.actions{display:flex;gap:16px;align-items:center;flex-wrap:wrap}header{justify-content:space-between}h1{margin:0;font-size:20px;text-wrap:balance}h2{font-size:16px;margin:0}.head label,.weight{display:grid;gap:4px}.line,.line-head{display:grid;grid-template-columns:repeat(3,minmax(0,2fr)) minmax(120px,1fr);gap:8px;align-items:start;margin-bottom:8px}.line-head{color:var(--erp-color-text-secondary);font-size:12px}.line .field{min-width:0;display:grid;gap:4px}.line button,.line input{min-width:0;width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.line input{font-variant-numeric:tabular-nums}.tracking{grid-column:1/-1}.hint{color:var(--erp-color-text-secondary);margin:0}.required,.field-error{color:var(--erp-color-error)}.field-error{font-size:12px;margin:0;overflow-wrap:anywhere}[data-invalid=true]{border-color:var(--erp-color-error)!important}@media(max-width:900px){.line,.line-head{grid-template-columns:repeat(2,minmax(0,1fr))}}`,
+  styles: `.disassembly-form{display:grid;gap:16px;color:var(--erp-color-text)}header,.head,.actions{display:flex;gap:16px;align-items:center;flex-wrap:wrap}.head .remark{flex:1 1 320px;min-width:0}header{justify-content:space-between}h1{margin:0;font-size:20px;text-wrap:balance}h2{font-size:16px;margin:0}.head label,.weight{display:grid;gap:4px}.line,.line-head{display:grid;grid-template-columns:repeat(3,minmax(0,2fr)) minmax(120px,1fr);gap:8px;align-items:start;margin-bottom:8px}.line-head{color:var(--erp-color-text-secondary);font-size:12px}.line .field{min-width:0;display:grid;gap:4px}.line button,.line input{min-width:0;width:100%}.line button{height:auto;min-height:32px;white-space:normal;overflow-wrap:anywhere;line-height:1.4;padding-block:4px}.line input{font-variant-numeric:tabular-nums}.tracking{grid-column:1/-1}.hint{color:var(--erp-color-text-secondary);margin:0}.required,.field-error{color:var(--erp-color-error)}.field-error{font-size:12px;margin:0;overflow-wrap:anywhere}[data-invalid=true]{border-color:var(--erp-color-error)!important}@media(max-width:900px){.line,.line-head{grid-template-columns:repeat(2,minmax(0,1fr))}}`,
 })
 export class DisassemblyForm implements HasUnsavedChanges {
   private readonly route = inject(ActivatedRoute); private readonly router = inject(Router);

@@ -12,6 +12,14 @@
   background: var(--erp-color-bg-container);
 }
 
+// 側欄底色與右框只由 .erp-layout__sider 畫（隨頁面高度延伸到底）。根選單改透明並去掉 ng-zorro 自帶的右框：
+// 否則暗色主題選單底色（ng-zorro 元件底色）與側欄底色不同，長頁面選單下方出現色差帶；亮色主題選單右框
+// 與側欄右框相差 1px，在選單結束處出現框線錯位。子選單（.ant-menu-sub）保留 ng-zorro 底色。
+.erp-layout__sider ::ng-deep .ant-menu-root {
+  background: transparent;
+  border-inline-end: 0;
+}
+
 .erp-layout__brand {
   display: flex;
   background: var(--erp-color-bg-container);

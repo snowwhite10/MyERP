@@ -4,7 +4,7 @@
     "description": "客戶、供應商及物料等主檔功能將陸續加入。"
   },
   "customer": {
-    "title": "客戶", "formTitle": "客戶", "search": "搜尋代碼或名稱",
+    "title": "客戶", "formTitle": "客戶", "createTitle": "新增客戶", "editTitle": "編輯客戶", "search": "搜尋代碼或名稱",
     "code": "代碼", "name": "名稱", "category": "分類", "noCategory": "不分類",
     "status": "狀態", "actions": "操作", "active": "啟用", "inactive": "停用",
     "review": "審核", "reviewPending": "待審", "reviewApproved": "已核准", "reviewRejected": "已駁回", "submit": "送審", "delete": "刪除", "deleteConfirm": "確定刪除這位客戶？",
@@ -49,7 +49,7 @@
     "title": "匯入物料", "hint": "下載範本，選擇 xlsx 或 CSV 檔（最多 2 MB、1,000 列）後預覽。物料代碼、名稱及基本單位代碼必填；既有代碼會略過。修正所有錯誤後才能提交。不匯入期初庫存。"
   },
   "supplier": {
-    "title": "供應商", "formTitle": "供應商", "search": "搜尋代碼或名稱",
+    "title": "供應商", "formTitle": "供應商", "createTitle": "新增供應商", "editTitle": "編輯供應商", "search": "搜尋代碼或名稱",
     "code": "代碼", "name": "名稱", "category": "分類", "noCategory": "不分類",
     "status": "狀態", "actions": "操作", "active": "啟用", "inactive": "停用",
     "review": "審核", "reviewPending": "待審", "reviewApproved": "已核准", "reviewRejected": "已駁回", "submit": "送審", "delete": "刪除", "deleteConfirm": "確定刪除這家供應商？",
@@ -57,13 +57,13 @@
     "invalidName": "請輸入不超過 200 字的名稱。"
   },
   "uom": {
-    "title": "計量單位", "formTitle": "計量單位", "search": "搜尋代碼或名稱",
+    "title": "計量單位", "formTitle": "計量單位", "createTitle": "新增計量單位", "editTitle": "編輯計量單位", "search": "搜尋代碼或名稱",
     "code": "代碼", "name": "名稱", "decimalPlaces": "小數位數", "status": "狀態", "actions": "操作",
     "active": "啟用", "inactive": "停用", "empty": "沒有單位", "noResults": "沒有符合搜尋的單位",
     "invalidCode": "請輸入 1–30 位英數字、連字號或底線。",
     "invalidName": "請輸入不超過 200 字的名稱。",
     "deleteConfirm": "刪除單位 {{code}}？",
-    "conversions": "單位換算", "conversionFormTitle": "單位換算", "noConversions": "沒有換算",
+    "conversions": "單位換算", "conversionFormTitle": "單位換算", "conversionCreateTitle": "新增單位換算", "conversionEditTitle": "編輯單位換算", "noConversions": "沒有換算",
     "from": "來源單位", "to": "目標單位", "factor": "換算係數", "ruleNetDays": "單據日後 {{days}} 天", "ruleClosingDays": "每月 {{closingDay}} 日結帳後 {{days}} 天", "ruleClosingMonthDay": "每月 {{closingDay}} 日結帳後第 {{months}} 月 {{paymentDay}} 日", "rule": "1 {{from}} = {{factor}} {{to}}",
     "sameUnit": "來源與目標單位不可相同。",
     "invalidFactor": "請輸入大於 0 的數字，最多 9 位整數及 6 位小數。",
@@ -72,14 +72,14 @@
     "invalidCalculation": "請輸入數量（最多 12 位整數及 6 位小數）並選擇來源與目標單位。"
   },
   "assetClass": {
-    "title": "資產類別", "formTitle": "資產類別", "search": "搜尋代碼或名稱",
+    "title": "資產類別", "formTitle": "資產類別", "createTitle": "新增資產類別", "editTitle": "編輯資產類別", "search": "搜尋代碼或名稱",
     "code": "代碼", "name": "名稱", "status": "狀態", "actions": "操作",
     "active": "啟用", "inactive": "停用", "empty": "沒有資產類別", "noResults": "沒有符合搜尋的資產類別",
     "invalidCode": "請輸入 1–30 位英數字、連字號或底線。",
     "invalidName": "請輸入不超過 200 字的名稱。"
   },
   "customerCategory": {
-    "title": "客戶分類", "formTitle": "客戶分類", "search": "搜尋代碼或名稱",
+    "title": "客戶分類", "formTitle": "客戶分類", "createTitle": "新增客戶分類", "editTitle": "編輯客戶分類", "search": "搜尋代碼或名稱",
     "code": "代碼", "name": "名稱", "status": "狀態", "actions": "操作",
     "active": "啟用", "inactive": "停用", "empty": "沒有分類", "noResults": "沒有符合搜尋的分類",
     "invalidCode": "請輸入 1–30 位英數字、連字號或底線。",
@@ -87,7 +87,7 @@
     "deleteConfirm": "刪除分類 {{code}}？"
   },
   "supplierCategory": {
-    "title": "供應商分類", "formTitle": "供應商分類", "search": "搜尋代碼或名稱",
+    "title": "供應商分類", "formTitle": "供應商分類", "createTitle": "新增供應商分類", "editTitle": "編輯供應商分類", "search": "搜尋代碼或名稱",
     "code": "代碼", "name": "名稱", "status": "狀態", "actions": "操作",
     "active": "啟用", "inactive": "停用", "empty": "沒有分類", "noResults": "沒有符合搜尋的分類",
     "invalidCode": "請輸入 1–30 位英數字、連字號或底線。",
@@ -95,7 +95,7 @@
     "deleteConfirm": "刪除分類 {{code}}？"
   },
   "itemBrand": {
-    "title": "物料品牌", "formTitle": "物料品牌", "search": "搜尋代碼或名稱",
+    "title": "物料品牌", "formTitle": "物料品牌", "createTitle": "新增物料品牌", "editTitle": "編輯物料品牌", "search": "搜尋代碼或名稱",
     "code": "代碼", "name": "名稱", "status": "狀態", "actions": "操作",
     "active": "啟用", "inactive": "停用", "empty": "沒有品牌", "noResults": "沒有符合搜尋的品牌",
     "invalidCode": "請輸入 1–30 位英數字、連字號或底線。",
@@ -103,7 +103,7 @@
     "deleteConfirm": "刪除品牌 {{code}}？"
   },
   "item": {
-    "title": "物料", "formTitle": "物料", "search": "搜尋代碼、名稱或規格",
+    "title": "物料", "formTitle": "物料", "createTitle": "新增物料", "editTitle": "編輯物料", "search": "搜尋代碼、名稱或規格",
     "deleteConfirm": "刪除物料 {{code}}？專屬換算、圖片與屬性會一併刪除，代碼不可再使用。",
     "code": "代碼", "name": "名稱", "specification": "規格", "baseUom": "基本單位",
     "brand": "品牌", "category": "分類", "none": "無", "selectUom": "選擇基本單位",
@@ -129,7 +129,7 @@
     "invalidValue": "請輸入最多 200 字的值。",
     "noDefinitions": "你沒有查看屬性定義的權限，只能修改現有屬性。"
   },
-  "itemAttribute": {"title":"物料屬性","formTitle":"物料屬性","search":"搜尋代碼或名稱","code":"代碼","name":"名稱","sortOrder":"排序號","itemCount":"物料數","status":"狀態","actions":"操作","active":"啟用","inactive":"停用","empty":"沒有物料屬性", "noResults": "沒有符合條件的資料","invalidCode":"請輸入 1–30 個英文字母、數字、連字號或底線。","invalidName":"請輸入最多 200 字的名稱。","invalidSortOrder":"請輸入 0 至 9999 的整數。","deleteConfirm":"刪除物料屬性 {{code}}？"},
+  "itemAttribute": {"title":"物料屬性","formTitle":"物料屬性", "createTitle":"新增物料屬性", "editTitle":"編輯物料屬性","search":"搜尋代碼或名稱","code":"代碼","name":"名稱","sortOrder":"排序號","itemCount":"物料數","status":"狀態","actions":"操作","active":"啟用","inactive":"停用","empty":"沒有物料屬性", "noResults": "沒有符合條件的資料","invalidCode":"請輸入 1–30 個英文字母、數字、連字號或底線。","invalidName":"請輸入最多 200 字的名稱。","invalidSortOrder":"請輸入 0 至 9999 的整數。","deleteConfirm":"刪除物料屬性 {{code}}？"},
   "itemConversion": {
     "title": "{{code}} 的單位換算", "hint": "同一單位以物料換算為準，覆寫公司換算。",
     "unit": "單位", "factor": "係數", "ruleNetDays": "單據日後 {{days}} 天", "ruleClosingDays": "每月 {{closingDay}} 日結帳後 {{days}} 天", "ruleClosingMonthDay": "每月 {{closingDay}} 日結帳後第 {{months}} 月 {{paymentDay}} 日", "rule": "1 {{unit}} = {{factor}} {{base}}", "actions": "操作",
@@ -140,7 +140,7 @@
     "invalidCalculation": "請輸入數量（最多 12 位整數及 6 位小數）並選擇兩個單位。"
   },
   "itemCategory": {
-    "title": "物料分類", "formTitle": "物料分類", "search": "搜尋代碼或名稱",
+    "title": "物料分類", "formTitle": "物料分類", "createTitle": "新增物料分類", "editTitle": "編輯物料分類", "search": "搜尋代碼或名稱",
     "code": "代碼", "name": "名稱", "parent": "上層分類", "noParent": "無（最上層）",
     "status": "狀態", "actions": "操作", "active": "啟用", "inactive": "停用",
     "empty": "沒有分類", "noResults": "沒有符合搜尋的分類", "addChild": "新增子分類",
@@ -149,7 +149,7 @@
     "deleteConfirm": "刪除分類 {{code}}？"
   },
   "warehouse": {
-    "title": "倉庫與儲位", "formTitle": "倉庫", "search": "搜尋代碼、名稱或地址",
+    "title": "倉庫與儲位", "formTitle": "倉庫", "createTitle": "新增倉庫", "editTitle": "編輯倉庫", "search": "搜尋代碼、名稱或地址",
     "code": "代碼", "name": "名稱", "address": "地址", "contactName": "聯絡人", "phone": "電話",
     "status": "狀態", "actions": "操作", "active": "啟用", "inactive": "停用", "empty": "沒有倉庫", "noResults": "沒有符合條件的倉庫",
     "invalidCode": "請輸入 1–30 位英數字、連字號或底線。",
@@ -168,7 +168,7 @@
     "deleteConfirm": "刪除儲位 {{code}}？"
   },
   "currency": {
-    "title": "幣別與匯率", "formTitle": "幣別", "search": "搜尋代碼或名稱",
+    "title": "幣別與匯率", "formTitle": "幣別", "createTitle": "新增幣別", "editTitle": "編輯幣別", "search": "搜尋代碼或名稱",
     "hint": "每間公司有一個本位幣；匯率以「1 外幣 = 匯率 × 本位幣」表示。",
     "code": "ISO 代碼", "name": "名稱", "symbol": "符號", "decimalPlaces": "金額小數位",
     "status": "狀態", "actions": "操作", "active": "啟用", "inactive": "停用", "empty": "沒有幣別", "noResults": "沒有符合條件的幣別",
@@ -190,7 +190,7 @@
     "deleteConfirm": "刪除 {{date}} 起的匯率？"
   },
   "taxCode": {
-    "title": "稅別與稅率", "formTitle": "稅別", "search": "搜尋代碼或名稱",
+    "title": "稅別與稅率", "formTitle": "稅別", "createTitle": "新增稅別", "editTitle": "編輯稅別", "search": "搜尋代碼或名稱",
     "hint": "稅率以百分比按生效期間設定；單據按業務日期取得適用稅率並保存。",
     "code": "代碼", "name": "名稱", "taxType": "適用", "currentRate": "今日稅率", "noRate": "今日無稅率",
     "status": "狀態", "actions": "操作", "active": "啟用", "inactive": "停用", "empty": "沒有稅別", "noResults": "沒有符合條件的稅別",
@@ -221,7 +221,7 @@
     "invalidAmount": "請輸入金額，最多 11 位整數及 4 位小數。"
   },
   "account": {
-    "title": "會計科目", "formTitle": "會計科目", "search": "搜尋代碼或名稱",
+    "title": "會計科目", "formTitle": "會計科目", "createTitle": "新增會計科目", "editTitle": "編輯會計科目", "search": "搜尋代碼或名稱",
     "hint": "子科目代碼以上層代碼開頭並沿用上層類別；只有啟用且沒有子科目的科目可以過帳。代碼、上層與類別建立後不可修改。",
     "code": "代碼", "name": "名稱", "parent": "上層科目", "accountType": "類別", "balanceDirection": "餘額方向",
     "postable": "過帳", "isPostable": "可過帳", "summary": "彙總",
@@ -238,7 +238,7 @@
   },
   "settlementMethod": {
     "title": "結算方式",
-    "formTitle": "結算方式",
+    "formTitle": "結算方式", "createTitle": "新增結算方式", "editTitle": "編輯結算方式",
     "search": "搜尋代碼或名稱",
     "code": "代碼",
     "name": "名稱",
@@ -253,7 +253,7 @@
   },
   "paymentTerm": {
     "title": "付款條件",
-    "formTitle": "付款條件",
+    "formTitle": "付款條件", "createTitle": "新增付款條件", "editTitle": "編輯付款條件",
     "search": "搜尋代碼或名稱",
     "code": "代碼",
     "name": "名稱",
@@ -285,8 +285,8 @@
     "dueDateValue": "到期日：{{date}}",
     "invalidDate": "請選擇單據日期。"
   },
-  "fundAccount": {"title":"資金帳戶","formTitle":"資金帳戶","search":"搜尋代碼或名稱","allTypes":"全部類型","code":"代碼","name":"名稱","type":"類型","typeCash":"現金","typeBank":"銀行","currency":"幣別","selectCurrency":"選擇幣別","bankName":"銀行名稱","bankAccountNo":"銀行帳號","ledgerAccount":"對應科目","noLedgerAccount":"不指定科目","status":"狀態","actions":"操作","active":"啟用","inactive":"停用","empty":"沒有資金帳戶", "noResults": "沒有符合條件的資料","invalidCode":"代碼須為 1–30 位英數、連字號或底線。","invalidName":"請輸入不超過 200 字的名稱。","invalidCurrency":"請選擇幣別。","invalidBankAccountNo":"最多 50 位英數、空格或連字號。","deleteConfirm":"確定刪除資金帳戶 {{code}}？"},
-  "incomeExpenseCategory": {"title":"收支類別","formTitle":"收支類別","search":"搜尋代碼或名稱","allTypes":"全部方向","code":"代碼","name":"名稱","type":"方向","typeIncome":"收入","typeExpense":"支出","ledgerAccount":"對應科目","noLedgerAccount":"不指定科目","status":"狀態","actions":"操作","active":"啟用","inactive":"停用","empty":"沒有收支類別", "noResults": "沒有符合條件的資料","invalidCode":"代碼須為 1–30 位英數、連字號或底線。","invalidName":"請輸入不超過 200 字的名稱。","deleteConfirm":"確定刪除類別 {{code}}？"},
-  "processCategory": {"title":"工序類別","formTitle":"工序類別","search":"搜尋代碼或名稱","code":"代碼","name":"名稱","sortOrder":"排序號","processCount":"工序數","status":"狀態","actions":"操作","active":"啟用","inactive":"停用","empty":"沒有工序類別", "noResults": "沒有符合條件的資料","invalidCode":"代碼須為 1–30 位英數、連字號或底線。","invalidName":"請輸入不超過 200 字的名稱。","invalidSortOrder":"請輸入 0–9999 的整數。","deleteConfirm":"確定刪除工序類別 {{code}}？"},
-  "process": {"title":"工序","formTitle":"工序","search":"搜尋代碼或名稱","allCategories":"全部類別","code":"代碼","name":"名稱","category":"類別","noCategory":"不指定類別","uom":"計件單位","noUom":"不指定單位","standardRate":"標準工價","sortOrder":"排序號","status":"狀態","actions":"操作","active":"啟用","inactive":"停用","empty":"沒有工序", "noResults": "沒有符合條件的資料","invalidCode":"代碼須為 1–30 位英數、連字號或底線。","invalidName":"請輸入不超過 200 字的名稱。","invalidRate":"工價須 ≥ 0，最多 9 位整數及 6 位小數。","invalidSortOrder":"請輸入 0–9999 的整數。","deleteConfirm":"確定刪除工序 {{code}}？"}
+  "fundAccount": {"title":"資金帳戶","formTitle":"資金帳戶", "createTitle":"新增資金帳戶", "editTitle":"編輯資金帳戶","search":"搜尋代碼或名稱","allTypes":"全部類型","code":"代碼","name":"名稱","type":"類型","typeCash":"現金","typeBank":"銀行","currency":"幣別","selectCurrency":"選擇幣別","bankName":"銀行名稱","bankAccountNo":"銀行帳號","ledgerAccount":"對應科目","noLedgerAccount":"不指定科目","status":"狀態","actions":"操作","active":"啟用","inactive":"停用","empty":"沒有資金帳戶", "noResults": "沒有符合條件的資料","invalidCode":"代碼須為 1–30 位英數、連字號或底線。","invalidName":"請輸入不超過 200 字的名稱。","invalidCurrency":"請選擇幣別。","invalidBankAccountNo":"最多 50 位英數、空格或連字號。","deleteConfirm":"確定刪除資金帳戶 {{code}}？"},
+  "incomeExpenseCategory": {"title":"收支類別","formTitle":"收支類別", "createTitle":"新增收支類別", "editTitle":"編輯收支類別","search":"搜尋代碼或名稱","allTypes":"全部方向","code":"代碼","name":"名稱","type":"方向","typeIncome":"收入","typeExpense":"支出","ledgerAccount":"對應科目","noLedgerAccount":"不指定科目","status":"狀態","actions":"操作","active":"啟用","inactive":"停用","empty":"沒有收支類別", "noResults": "沒有符合條件的資料","invalidCode":"代碼須為 1–30 位英數、連字號或底線。","invalidName":"請輸入不超過 200 字的名稱。","deleteConfirm":"確定刪除類別 {{code}}？"},
+  "processCategory": {"title":"工序類別","formTitle":"工序類別", "createTitle":"新增工序類別", "editTitle":"編輯工序類別","search":"搜尋代碼或名稱","code":"代碼","name":"名稱","sortOrder":"排序號","processCount":"工序數","status":"狀態","actions":"操作","active":"啟用","inactive":"停用","empty":"沒有工序類別", "noResults": "沒有符合條件的資料","invalidCode":"代碼須為 1–30 位英數、連字號或底線。","invalidName":"請輸入不超過 200 字的名稱。","invalidSortOrder":"請輸入 0–9999 的整數。","deleteConfirm":"確定刪除工序類別 {{code}}？"},
+  "process": {"title":"工序","formTitle":"工序", "createTitle":"新增工序", "editTitle":"編輯工序","search":"搜尋代碼或名稱","allCategories":"全部類別","code":"代碼","name":"名稱","category":"類別","noCategory":"不指定類別","uom":"計件單位","noUom":"不指定單位","standardRate":"標準工價","sortOrder":"排序號","status":"狀態","actions":"操作","active":"啟用","inactive":"停用","empty":"沒有工序", "noResults": "沒有符合條件的資料","invalidCode":"代碼須為 1–30 位英數、連字號或底線。","invalidName":"請輸入不超過 200 字的名稱。","invalidRate":"工價須 ≥ 0，最多 9 位整數及 6 位小數。","invalidSortOrder":"請輸入 0–9999 的整數。","deleteConfirm":"確定刪除工序 {{code}}？"}
 }

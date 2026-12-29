@@ -557,6 +557,54 @@ if (await isEmpty('/inv/stocktakes')) {
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
+// Lot / serial tracking and safety stock (WU-DOC-P1-DEMO-DATA-d): two tracked items received into the Spare Parts Store
+// with lot and serial numbers, part of them issued again, so Lot/Serial Trace (4.21) has stock and movement history;
+// safety stock thresholds for a few items, some of them below the minimum (4.24). Seeded only while still missing.
+// ---------------------------------------------------------------------------------------------------------------------
+const trackedItems = {
+  P6001: await ensure('/md/items', 'P6001', { name: 'Thread Locker Adhesive 50 ml', specification: 'Medium strength, blue',
+    baseUomId: uoms.PCS.id, brandId: brands.ACME.id, categoryId: itemCategories.FST.id, trackingMode: 'Lot' }),
+  P6002: await ensure('/md/items', 'P6002', { name: 'Laser Distance Meter 50 m', specification: 'IP54, with carry pouch',
+    baseUomId: uoms.PCS.id, brandId: brands.TITAN.id, categoryId: itemCategories.TLS.id, trackingMode: 'Serial' }),
+};
+const hasLots = rowsOf(await get(`/inv/tracking/lots?itemId=${trackedItems.P6001.id}&pageSize=1`)).length > 0;
+const hasSerials = rowsOf(await get(`/inv/tracking/serials?itemId=${trackedItems.P6002.id}&pageSize=1`)).length > 0;
+if (!hasLots && !hasSerials) {
+  const serials = ['LDM50-260101', 'LDM50-260102', 'LDM50-260103', 'LDM50-260104'];
+  const receipt = await post('/inv/other-receipts', { businessDate: date(12, 19), remark: 'Tracked stock received from Litware Tools',
+    lines: [
+      { lineNo: 1, itemId: trackedItems.P6001.id, warehouseId: warehouses.SPR.id, locationId: null, quantity: 200, unitCost: 18.5,
+        tracking: [
+          { lotNo: 'TLA-2610-A', serialNo: null, quantity: 120, manufactureDate: '2026-10-12', expiryDate: '2028-10-11' },
+          { lotNo: 'TLA-2611-B', serialNo: null, quantity: 80, manufactureDate: '2026-11-20', expiryDate: '2028-11-19' },
+        ] },
+      { lineNo: 2, itemId: trackedItems.P6002.id, warehouseId: warehouses.SPR.id, locationId: null, quantity: serials.length,
+        unitCost: 410, tracking: serials.map(serialNo => ({ lotNo: null, serialNo, quantity: 1 })) },
+    ] });
+  bump('/inv/other-receipts');
+  await submit('/inv/other-receipts', receipt);
+  const issue = await post('/inv/other-issues', { businessDate: date(12, 20), remark: 'Issued to the site maintenance team',
+    lines: [
+      { lineNo: 1, itemId: trackedItems.P6001.id, warehouseId: warehouses.SPR.id, locationId: null, quantity: 30, unitCost: 18.5,
+        tracking: [{ lotNo: 'TLA-2610-A', serialNo: null, quantity: 30 }] },
+      { lineNo: 2, itemId: trackedItems.P6002.id, warehouseId: warehouses.SPR.id, locationId: null, quantity: 1, unitCost: 410,
+        tracking: [{ lotNo: null, serialNo: serials[0], quantity: 1 }] },
+    ] });
+  bump('/inv/other-issues');
+  await submit('/inv/other-issues', issue);
+}
+
+if (rowsOf(await get('/inv/safety-stock-thresholds?pageSize=1')).length === 0) {
+  for (const [item, warehouse, minimumQuantity] of [
+    ['P1001', 'MAIN', 5000], ['P1005', 'MAIN', 150], ['P2001', 'MAIN', 120], ['P2002', 'MAIN', 40], ['P3001', 'CDC', 60],
+    ['P3002', 'MAIN', 150], ['P4001', 'MAIN', 800], ['K5001', 'MAIN', 10],
+  ]) {
+    await post('/inv/safety-stock-thresholds', { itemId: items[item].id, warehouseId: warehouses[warehouse].id, minimumQuantity });
+    bump('safetyStock');
+  }
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
 // Demo finance documents (WU-DOC-P1-DEMO-DATA-c1): cash openings, customer collections and their settlements, supplier
 // payments and their write-offs, other collections and other payments, dated November–December 2026. Each list is
 // seeded only while it is empty; a few documents stay Draft so the edit pages have something to open.
@@ -730,6 +778,59 @@ if (await isEmpty('/ap/other-payments')) {
     bump('otherPayments');
     if (submitIt) await fiSubmit('/ap/other-payments', doc);
   }
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// System settings (WU-DOC-P1-DEMO-DATA-d): company print details (7.51), branch and parent department for the MY01
+// departments (7.55), and one purchase requisition left waiting in the admin's approval inbox (7.65). The approval flow is
+// created last so the documents above are never held by it. In-app notifications (7.70) have no public API that creates
+// them, so none are seeded.
+// ---------------------------------------------------------------------------------------------------------------------
+const printValues = {
+  'SYS.PRINT_ADDRESS': 'Level 12, Menara Acme, 88 Jalan Sultan Ismail, Kuala Lumpur',
+  'SYS.PRINT_POSTAL_CODE': '50250',
+  'SYS.PRINT_PHONE': '+60 3 2141 8800',
+  'SYS.PRINT_FAX': '+60 3 2141 8801',
+  'SYS.PRINT_PURCHASE_ORDER_FOOTER': 'Please quote our purchase order number on every delivery order and invoice.',
+  'SYS.PRINT_SALES_DELIVERY_FOOTER': 'Goods received in good order and condition. Please check, sign and return one copy.',
+};
+const printUpdates = rowsOf(await get('/sys/parameters?module=SYS'))
+  .filter(p => printValues[p.key] && !p.value)
+  .map(p => ({ key: p.key, value: printValues[p.key], version: p.version }));
+if (printUpdates.length) {
+  await call('PUT', '/sys/parameters', { items: printUpdates });
+  counts.printSettings = printUpdates.length;
+}
+
+const branches = Object.fromEntries(rowsOf(await get('/sys/branches?pageSize=200')).map(b => [b.code, b]));
+const departments = Object.fromEntries(rowsOf(await get('/sys/departments?pageSize=200')).map(d => [d.code, d]));
+for (const [code, branch, parent] of [
+  ['ADM', 'KUL', null], ['FIN', 'KUL', 'ADM'], ['HR', 'KUL', 'ADM'], ['SAL', 'KUL', null], ['PUR', 'KUL', null],
+  ['WH', 'PEN', 'PUR'], ['PRD', 'JHB', null],
+]) {
+  const department = departments[code];
+  if (!department || !branches[branch] || department.branchId || department.parentDepartmentId) continue;
+  departments[code] = await call('PUT', `/sys/departments/${department.id}`, { name: department.name, branchId: branches[branch].id,
+    parentDepartmentId: parent ? departments[parent]?.id ?? null : null, isActive: department.isActive, version: department.version });
+  bump('departments');
+}
+
+const requisitionType = 'PUR.REQUISITION';
+const pendingTasks = rowsOf(await get('/sys/approvals/tasks?pageSize=200')).filter(t => t.documentType === requisitionType);
+if (!pendingTasks.length) {
+  const flows = rowsOf(await get('/sys/approval-flows?pageSize=200'));
+  if (!flows.some(f => f.documentType === requisitionType)) {
+    const seedUser = rowsOf(await get('/sys/users?pageSize=200')).find(u => u.username === username);
+    if (!seedUser) throw new Error(`User ${username} is missing from the user list.`);
+    await post('/sys/approval-flows', { documentType: requisitionType, name: 'Purchase requisition approval', allowSelfApproval: true,
+      steps: [{ name: 'Purchasing manager', approverType: 'User', roleId: null, userId: seedUser.id, minAmount: null }] });
+    bump('approvalFlows');
+  }
+  const requisition = await post('/pur/requisitions', { businessDate: date(12, 21), remark: 'Work lights for the Penang branch warehouse',
+    lines: [{ lineNo: 1, itemId: items.P3001.id, requiredDate: date(12, 31), quantity: 24, remark: null },
+      { lineNo: 2, itemId: items.P3002.id, requiredDate: date(12, 31), quantity: 100, remark: null }] });
+  bump('requisitions');
+  await post(`/pur/requisitions/${requisition.id}/submit`, { version: requisition.version });
 }
 
 const summary = Object.entries(counts).map(([k, v]) => `${k}=${v}`).join(', ') || 'nothing new';

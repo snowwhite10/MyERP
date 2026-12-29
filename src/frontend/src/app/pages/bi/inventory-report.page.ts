@@ -118,7 +118,7 @@ const DIRECTIONS: Readonly<Record<string, string>> = { In: `${K}.directions.in`,
             <tbody>@for (row of detailRows(); track row.movementId) {
               <tr [attr.data-testid]="'bi-inv-row-' + row.movementId">
                 <td>{{ row.businessDate }}</td><td>{{ displayTime(row.postedAt) }}</td><td>{{ sourceLabel(row.sourceType) }}</td>
-                <td translate="no">#{{ row.sourceId }} / {{ row.sourceLineNo }}</td><td>{{ directionLabel(row.direction) }}</td>
+                <td class="nowrap" translate="no" [attr.data-testid]="'bi-inv-document-' + row.movementId">{{ row.documentNo ? row.documentNo + ' / ' + row.sourceLineNo : '—' }}</td><td>{{ directionLabel(row.direction) }}</td>
                 <td translate="no">{{ itemName(row.itemId) }}</td><td translate="no">{{ warehouseName(row.warehouseId) }}</td><td translate="no">{{ locationName(row.locationId) }}</td>
                 <td class="number">{{ qty(row.quantity) }}</td>
               </tr>
@@ -169,6 +169,7 @@ const DIRECTIONS: Readonly<Record<string, string>> = { In: `${K}.directions.in`,
     dd { margin: 0; overflow-wrap: anywhere; }
     .number { font-variant-numeric: tabular-nums; text-align: end; }
     .flag { white-space: nowrap; margin-inline-start: 4px; }
+    .nowrap { white-space: nowrap; }
     .rerun { justify-self: start; }
   `,
 })

@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using MyERP.Modules.Finance.Contracts;
 using MyERP.Modules.Reporting.Application;
+using MyERP.Modules.Reporting.Contracts;
 using MyERP.Shared.Errors;
 using MyERP.Shared.Export;
 using MyERP.Shared.Infrastructure.Security;
@@ -16,7 +17,8 @@ namespace MyERP.Modules.Reporting.Api;
 /// </summary>
 [ApiController]
 [Route("api/v1/bi/reports")]
-public sealed class ReportingCashBookController(IFinanceCashBookSource cashBook) : ControllerBase
+public sealed class ReportingCashBookController(IFinanceCashBookSource cashBook, ReportDocumentNumbers? numbers = null)
+    : ControllerBase
 {
     private const int DefaultPageSize = 50;
 
@@ -44,11 +46,24 @@ public sealed class ReportingCashBookController(IFinanceCashBookSource cashBook)
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status422UnprocessableEntity)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status500InternalServerError)]
-    public Task<FinanceCashBookPage> CashBook([FromQuery] long fundAccountId, [FromQuery] DateOnly from,
+    public async Task<FinanceCashBookPage> CashBook([FromQuery] long fundAccountId, [FromQuery] DateOnly from,
         [FromQuery] DateOnly through, [FromQuery] int pageSize = DefaultPageSize,
         [FromQuery] string? continuationToken = null, CancellationToken token = default) =>
-        cashBook.ReadPageAsync(new FinanceCashBookQuery(fundAccountId, from, through, pageSize, continuationToken),
-            token);
+        await NumberedAsync(await cashBook.ReadPageAsync(
+            new FinanceCashBookQuery(fundAccountId, from, through, pageSize, continuationToken), token), token);
+
+    /// <summary>補上本頁各列的來源單號（只供顯示，不參與餘額）；沒有任何單號可補時原樣回傳 FI 的頁。</summary>
+    private async Task<FinanceCashBookPage> NumberedAsync(FinanceCashBookPage page, CancellationToken token)
+    {
+        if (numbers is null || page.Lines.Count == 0) return page;
+        static ReportDocumentRef Ref(FinanceCashBookLine l) => new(l.SourceModule, l.SourceType, l.SourceId);
+        var found = await numbers.ResolveAsync(page.Lines.Select(Ref), token);
+        return found.Count == 0 ? page : page with
+        {
+            Lines = page.Lines.Select(l => found.TryGetValue(Ref(l), out var no) ? l with { DocumentNo = no } : l)
+                .ToArray()
+        };
+    }
 
     /// <summary>CSV of the whole fund-account book: Opening, every Posted cash movement in FI order, Closing.</summary>
     /// <remarks>Requires BI.CASH_BOOK.VIEW, BI.CASH_BOOK.EXPORT and FI CM.CASH_BOOK.VIEW. Opens a new FI frozen

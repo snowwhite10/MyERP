@@ -10,11 +10,14 @@ using MyERP.IntegrationTests.Database;
 using MyERP.Modules.System.Application;
 using MyERP.Modules.System.Application.Auth;
 using MyERP.Modules.System.Application.Authorization;
+using MyERP.Shared.Auditing;
+using MyERP.Shared.Infrastructure.Auditing;
+using MyERP.Shared.Infrastructure.Persistence;
 using MyERP.Shared.Security;
 
 namespace MyERP.IntegrationTests.Auth;
 
-/// <summary>SYS-AUDIT-010～015：稽核查詢 API、公司隔離、資料變更差異、密碼雜湊遮蔽、登入／萬用碼／登出／權限變更事件（myerp_test + 本機 Redis）。</summary>
+/// <summary>SYS-AUDIT-010～016：稽核查詢 API、公司隔離、資料變更差異、密碼雜湊遮蔽、登入／萬用碼／登出／權限變更事件（myerp_test + 本機 Redis）。</summary>
 public sealed class AuditLogApiTests(TestDatabase database) : IAsyncLifetime
 {
     private const string Password = "Strong pass 2026!";
@@ -93,6 +96,42 @@ public sealed class AuditLogApiTests(TestDatabase database) : IAsyncLifetime
 
         var foreign = await ReadAsync(await SendAsync(client, HttpMethod.Get, $"/api/v1/sys/audit-logs?tableName=sys_branch&recordId={id}", otherToken, other));
         Assert.Equal(0, foreign.GetProperty("totalCount").GetInt64());
+    }
+
+    [Fact]
+    public async Task ReportSnapshotEntriesAreHiddenFromTheQuery()
+    {
+        var company = await CreateCompanyAsync();
+        var (adminId, token) = await CreateAdminAsync(company);
+        await using (var scope = factory.Services.CreateAsyncScope())
+        {
+            // 舊版本曾把報表快照寫入稽核日誌；查詢不得再顯示這些技術記錄（SYS-AUDIT-016）
+            var db = scope.ServiceProvider.GetRequiredService<MyErpDbContext>();
+            var at = new DateTime(2001, 2, 3, 2, 32, 39);
+            db.AddRange(
+                Entry(company, adminId, at, "ar_open_manifest", "7"),
+                Entry(company, adminId, at, "sal_report_movement_row", "8"),
+                Entry(company, adminId, at, "md_customer", "9"));
+            await db.SaveChangesAsync(Ct);
+        }
+
+        using var client = factory.CreateClient();
+        var all = await ReadAsync(await SendAsync(client, HttpMethod.Get, "/api/v1/sys/audit-logs?category=DATA&from=2001-02-03&to=2001-02-03", token, company));
+        Assert.Equal(["md_customer"], all.GetProperty("items").EnumerateArray().Select(i => i.GetProperty("tableName").GetString()));
+        var filtered = await ReadAsync(await SendAsync(client, HttpMethod.Get, "/api/v1/sys/audit-logs?tableName=ar_open_manifest", token, company));
+        Assert.Equal(0, filtered.GetProperty("totalCount").GetInt64());
+
+        static AuditLogEntry Entry(long companyId, long userId, DateTime at, string table, string recordId) => new()
+        {
+            CompanyId = companyId,
+            UserId = userId,
+            OccurredAt = at,
+            Category = AuditCategories.Data,
+            Action = AuditActions.Create,
+            TableName = table,
+            RecordId = recordId,
+            Changes = "{}",
+        };
     }
 
     [Fact]

@@ -4,7 +4,7 @@
     "description": "客户、供应商及物料等主数据功能将陆续加入。"
   },
   "customer": {
-    "title": "客户", "formTitle": "客户", "search": "搜索代码或名称",
+    "title": "客户", "formTitle": "客户", "createTitle": "新增客户", "editTitle": "编辑客户", "search": "搜索代码或名称",
     "code": "代码", "name": "名称", "category": "分类", "noCategory": "不分类",
     "status": "状态", "actions": "操作", "active": "启用", "inactive": "停用",
     "review": "审核", "reviewPending": "待审", "reviewApproved": "已批准", "reviewRejected": "已驳回", "submit": "提交审批", "delete": "删除", "deleteConfirm": "确定删除此客户？",
@@ -49,7 +49,7 @@
     "title": "导入物料", "hint": "下载模板，选择 xlsx 或 CSV 文件（最多 2 MB、1,000 行）后预览。物料代码、名称和基本单位代码必填；已有代码会跳过。修正所有错误后才能提交。不导入期初库存。"
   },
   "supplier": {
-    "title": "供应商", "formTitle": "供应商", "search": "搜索代码或名称",
+    "title": "供应商", "formTitle": "供应商", "createTitle": "新增供应商", "editTitle": "编辑供应商", "search": "搜索代码或名称",
     "code": "代码", "name": "名称", "category": "分类", "noCategory": "不分类",
     "status": "状态", "actions": "操作", "active": "启用", "inactive": "停用",
     "review": "审核", "reviewPending": "待审", "reviewApproved": "已批准", "reviewRejected": "已驳回", "submit": "提交审批", "delete": "删除", "deleteConfirm": "确定删除此供应商？",
@@ -57,13 +57,13 @@
     "invalidName": "请输入不超过 200 字的名称。"
   },
   "uom": {
-    "title": "计量单位", "formTitle": "计量单位", "search": "搜索代码或名称",
+    "title": "计量单位", "formTitle": "计量单位", "createTitle": "新增计量单位", "editTitle": "编辑计量单位", "search": "搜索代码或名称",
     "code": "代码", "name": "名称", "decimalPlaces": "小数位数", "status": "状态", "actions": "操作",
     "active": "启用", "inactive": "停用", "empty": "没有单位", "noResults": "没有符合搜索的单位",
     "invalidCode": "请输入 1–30 位字母数字、连字符或下划线。",
     "invalidName": "请输入不超过 200 字的名称。",
     "deleteConfirm": "删除单位 {{code}}？",
-    "conversions": "单位换算", "conversionFormTitle": "单位换算", "noConversions": "没有换算",
+    "conversions": "单位换算", "conversionFormTitle": "单位换算", "conversionCreateTitle": "新增单位换算", "conversionEditTitle": "编辑单位换算", "noConversions": "没有换算",
     "from": "来源单位", "to": "目标单位", "factor": "换算系数", "ruleNetDays": "单据日后 {{days}} 天", "ruleClosingDays": "每月 {{closingDay}} 日结账后 {{days}} 天", "ruleClosingMonthDay": "每月 {{closingDay}} 日结账后第 {{months}} 月 {{paymentDay}} 日", "rule": "1 {{from}} = {{factor}} {{to}}",
     "sameUnit": "来源与目标单位不能相同。",
     "invalidFactor": "请输入大于 0 的数字，最多 9 位整数及 6 位小数。",
@@ -72,14 +72,14 @@
     "invalidCalculation": "请输入数量（最多 12 位整数及 6 位小数）并选择来源与目标单位。"
   },
   "assetClass": {
-    "title": "资产类别", "formTitle": "资产类别", "search": "搜索代码或名称",
+    "title": "资产类别", "formTitle": "资产类别", "createTitle": "新增资产类别", "editTitle": "编辑资产类别", "search": "搜索代码或名称",
     "code": "代码", "name": "名称", "status": "状态", "actions": "操作",
     "active": "启用", "inactive": "停用", "empty": "没有资产类别", "noResults": "没有符合搜索的资产类别",
     "invalidCode": "请输入 1–30 位英数字、连字符或下划线。",
     "invalidName": "请输入不超过 200 字的名称。"
   },
   "customerCategory": {
-    "title": "客户分类", "formTitle": "客户分类", "search": "搜索代码或名称",
+    "title": "客户分类", "formTitle": "客户分类", "createTitle": "新增客户分类", "editTitle": "编辑客户分类", "search": "搜索代码或名称",
     "code": "代码", "name": "名称", "status": "状态", "actions": "操作",
     "active": "启用", "inactive": "停用", "empty": "没有分类", "noResults": "没有符合搜索的分类",
     "invalidCode": "请输入 1–30 位英数字、连字符或下划线。",
@@ -87,7 +87,7 @@
     "deleteConfirm": "删除分类 {{code}}？"
   },
   "supplierCategory": {
-    "title": "供应商分类", "formTitle": "供应商分类", "search": "搜索代码或名称",
+    "title": "供应商分类", "formTitle": "供应商分类", "createTitle": "新增供应商分类", "editTitle": "编辑供应商分类", "search": "搜索代码或名称",
     "code": "代码", "name": "名称", "status": "状态", "actions": "操作",
     "active": "启用", "inactive": "停用", "empty": "没有分类", "noResults": "没有符合搜索的分类",
     "invalidCode": "请输入 1–30 位英数字、连字符或下划线。",
@@ -95,7 +95,7 @@
     "deleteConfirm": "删除分类 {{code}}？"
   },
   "itemBrand": {
-    "title": "物料品牌", "formTitle": "物料品牌", "search": "搜索代码或名称",
+    "title": "物料品牌", "formTitle": "物料品牌", "createTitle": "新增物料品牌", "editTitle": "编辑物料品牌", "search": "搜索代码或名称",
     "code": "代码", "name": "名称", "status": "状态", "actions": "操作",
     "active": "启用", "inactive": "停用", "empty": "没有品牌", "noResults": "没有符合搜索的品牌",
     "invalidCode": "请输入 1–30 位英数字、连字符或下划线。",
@@ -103,7 +103,7 @@
     "deleteConfirm": "删除品牌 {{code}}？"
   },
   "item": {
-    "title": "物料", "formTitle": "物料", "search": "搜索代码、名称或规格",
+    "title": "物料", "formTitle": "物料", "createTitle": "新增物料", "editTitle": "编辑物料", "search": "搜索代码、名称或规格",
     "deleteConfirm": "删除物料 {{code}}？专属换算、图片与属性会一并删除，代码不可再使用。",
     "code": "代码", "name": "名称", "specification": "规格", "baseUom": "基本单位",
     "brand": "品牌", "category": "分类", "none": "无", "selectUom": "选择基本单位",
@@ -129,7 +129,7 @@
     "invalidValue": "请输入最多 200 字的值。",
     "noDefinitions": "你没有查看属性定义的权限，只能修改现有属性。"
   },
-  "itemAttribute": {"title":"物料属性","formTitle":"物料属性","search":"搜索代码或名称","code":"代码","name":"名称","sortOrder":"排序号","itemCount":"物料数","status":"状态","actions":"操作","active":"启用","inactive":"停用","empty":"没有物料属性", "noResults": "没有符合条件的数据","invalidCode":"请输入 1–30 个英文字母、数字、连字符或下划线。","invalidName":"请输入最多 200 字的名称。","invalidSortOrder":"请输入 0 至 9999 的整数。","deleteConfirm":"删除物料属性 {{code}}？"},
+  "itemAttribute": {"title":"物料属性","formTitle":"物料属性", "createTitle":"新增物料属性", "editTitle":"编辑物料属性","search":"搜索代码或名称","code":"代码","name":"名称","sortOrder":"排序号","itemCount":"物料数","status":"状态","actions":"操作","active":"启用","inactive":"停用","empty":"没有物料属性", "noResults": "没有符合条件的数据","invalidCode":"请输入 1–30 个英文字母、数字、连字符或下划线。","invalidName":"请输入最多 200 字的名称。","invalidSortOrder":"请输入 0 至 9999 的整数。","deleteConfirm":"删除物料属性 {{code}}？"},
   "itemConversion": {
     "title": "{{code}} 的单位换算", "hint": "同一单位以物料换算为准，覆盖公司换算。",
     "unit": "单位", "factor": "系数", "ruleNetDays": "单据日后 {{days}} 天", "ruleClosingDays": "每月 {{closingDay}} 日结账后 {{days}} 天", "ruleClosingMonthDay": "每月 {{closingDay}} 日结账后第 {{months}} 月 {{paymentDay}} 日", "rule": "1 {{unit}} = {{factor}} {{base}}", "actions": "操作",
@@ -140,7 +140,7 @@
     "invalidCalculation": "请输入数量（最多 12 位整数及 6 位小数）并选择两个单位。"
   },
   "itemCategory": {
-    "title": "物料分类", "formTitle": "物料分类", "search": "搜索代码或名称",
+    "title": "物料分类", "formTitle": "物料分类", "createTitle": "新增物料分类", "editTitle": "编辑物料分类", "search": "搜索代码或名称",
     "code": "代码", "name": "名称", "parent": "上级分类", "noParent": "无（最上级）",
     "status": "状态", "actions": "操作", "active": "启用", "inactive": "停用",
     "empty": "没有分类", "noResults": "没有符合搜索的分类", "addChild": "新增子分类",
@@ -149,7 +149,7 @@
     "deleteConfirm": "删除分类 {{code}}？"
   },
   "warehouse": {
-    "title": "仓库与储位", "formTitle": "仓库", "search": "搜索代码、名称或地址",
+    "title": "仓库与储位", "formTitle": "仓库", "createTitle": "新增仓库", "editTitle": "编辑仓库", "search": "搜索代码、名称或地址",
     "code": "代码", "name": "名称", "address": "地址", "contactName": "联系人", "phone": "电话",
     "status": "状态", "actions": "操作", "active": "启用", "inactive": "停用", "empty": "没有仓库", "noResults": "没有符合条件的仓库",
     "invalidCode": "请输入 1–30 位英数字、连字符或下划线。",
@@ -168,7 +168,7 @@
     "deleteConfirm": "删除储位 {{code}}？"
   },
   "currency": {
-    "title": "币别与汇率", "formTitle": "币别", "search": "搜索代码或名称",
+    "title": "币别与汇率", "formTitle": "币别", "createTitle": "新增币别", "editTitle": "编辑币别", "search": "搜索代码或名称",
     "hint": "每间公司有一个本位币；汇率以“1 外币 = 汇率 × 本位币”表示。",
     "code": "ISO 代码", "name": "名称", "symbol": "符号", "decimalPlaces": "金额小数位",
     "status": "状态", "actions": "操作", "active": "启用", "inactive": "停用", "empty": "没有币别", "noResults": "没有符合条件的币别",
@@ -190,7 +190,7 @@
     "deleteConfirm": "删除 {{date}} 起的汇率？"
   },
   "taxCode": {
-    "title": "税别与税率", "formTitle": "税别", "search": "搜索代码或名称",
+    "title": "税别与税率", "formTitle": "税别", "createTitle": "新增税别", "editTitle": "编辑税别", "search": "搜索代码或名称",
     "hint": "税率以百分比按生效期间设定；单据按业务日期取得适用税率并保存。",
     "code": "代码", "name": "名称", "taxType": "适用", "currentRate": "今日税率", "noRate": "今日无税率",
     "status": "状态", "actions": "操作", "active": "启用", "inactive": "停用", "empty": "没有税别", "noResults": "没有符合条件的税别",
@@ -221,7 +221,7 @@
     "invalidAmount": "请输入金额，最多 11 位整数及 4 位小数。"
   },
   "account": {
-    "title": "会计科目", "formTitle": "会计科目", "search": "搜索代码或名称",
+    "title": "会计科目", "formTitle": "会计科目", "createTitle": "新增会计科目", "editTitle": "编辑会计科目", "search": "搜索代码或名称",
     "hint": "子科目代码以上级代码开头并沿用上级类别；只有启用且没有子科目的科目可以过账。代码、上级与类别建立后不可修改。",
     "code": "代码", "name": "名称", "parent": "上级科目", "accountType": "类别", "balanceDirection": "余额方向",
     "postable": "过账", "isPostable": "可过账", "summary": "汇总",
@@ -238,7 +238,7 @@
   },
   "settlementMethod": {
     "title": "结算方式",
-    "formTitle": "结算方式",
+    "formTitle": "结算方式", "createTitle": "新增结算方式", "editTitle": "编辑结算方式",
     "search": "搜索代码或名称",
     "code": "代码",
     "name": "名称",
@@ -253,7 +253,7 @@
   },
   "paymentTerm": {
     "title": "付款条件",
-    "formTitle": "付款条件",
+    "formTitle": "付款条件", "createTitle": "新增付款条件", "editTitle": "编辑付款条件",
     "search": "搜索代码或名称",
     "code": "代码",
     "name": "名称",
@@ -285,8 +285,8 @@
     "dueDateValue": "到期日：{{date}}",
     "invalidDate": "请选择单据日期。"
   },
-  "fundAccount": {"title":"资金账户","formTitle":"资金账户","search":"搜索代码或名称","allTypes":"全部类型","code":"代码","name":"名称","type":"类型","typeCash":"现金","typeBank":"银行","currency":"币种","selectCurrency":"选择币种","bankName":"银行名称","bankAccountNo":"银行账号","ledgerAccount":"对应科目","noLedgerAccount":"不指定科目","status":"状态","actions":"操作","active":"启用","inactive":"停用","empty":"没有资金账户", "noResults": "没有符合条件的数据","invalidCode":"代码须为 1–30 位字母、数字、连字符或下划线。","invalidName":"请输入不超过 200 字的名称。","invalidCurrency":"请选择币种。","invalidBankAccountNo":"最多 50 位字母、数字、空格或连字符。","deleteConfirm":"确定删除资金账户 {{code}}？"},
-  "incomeExpenseCategory": {"title":"收支类别","formTitle":"收支类别","search":"搜索代码或名称","allTypes":"全部方向","code":"代码","name":"名称","type":"方向","typeIncome":"收入","typeExpense":"支出","ledgerAccount":"对应科目","noLedgerAccount":"不指定科目","status":"状态","actions":"操作","active":"启用","inactive":"停用","empty":"没有收支类别", "noResults": "没有符合条件的数据","invalidCode":"代码须为 1–30 位字母、数字、连字符或下划线。","invalidName":"请输入不超过 200 字的名称。","deleteConfirm":"确定删除类别 {{code}}？"},
-  "processCategory": {"title":"工序类别","formTitle":"工序类别","search":"搜索代码或名称","code":"代码","name":"名称","sortOrder":"排序号","processCount":"工序数","status":"状态","actions":"操作","active":"启用","inactive":"停用","empty":"没有工序类别", "noResults": "没有符合条件的数据","invalidCode":"代码须为 1–30 位字母、数字、连字符或下划线。","invalidName":"请输入不超过 200 字的名称。","invalidSortOrder":"请输入 0–9999 的整数。","deleteConfirm":"确定删除工序类别 {{code}}？"},
-  "process": {"title":"工序","formTitle":"工序","search":"搜索代码或名称","allCategories":"全部类别","code":"代码","name":"名称","category":"类别","noCategory":"不指定类别","uom":"计件单位","noUom":"不指定单位","standardRate":"标准工价","sortOrder":"排序号","status":"状态","actions":"操作","active":"启用","inactive":"停用","empty":"没有工序", "noResults": "没有符合条件的数据","invalidCode":"代码须为 1–30 位字母、数字、连字符或下划线。","invalidName":"请输入不超过 200 字的名称。","invalidRate":"工价须 ≥ 0，最多 9 位整数及 6 位小数。","invalidSortOrder":"请输入 0–9999 的整数。","deleteConfirm":"确定删除工序 {{code}}？"}
+  "fundAccount": {"title":"资金账户","formTitle":"资金账户", "createTitle":"新增资金账户", "editTitle":"编辑资金账户","search":"搜索代码或名称","allTypes":"全部类型","code":"代码","name":"名称","type":"类型","typeCash":"现金","typeBank":"银行","currency":"币种","selectCurrency":"选择币种","bankName":"银行名称","bankAccountNo":"银行账号","ledgerAccount":"对应科目","noLedgerAccount":"不指定科目","status":"状态","actions":"操作","active":"启用","inactive":"停用","empty":"没有资金账户", "noResults": "没有符合条件的数据","invalidCode":"代码须为 1–30 位字母、数字、连字符或下划线。","invalidName":"请输入不超过 200 字的名称。","invalidCurrency":"请选择币种。","invalidBankAccountNo":"最多 50 位字母、数字、空格或连字符。","deleteConfirm":"确定删除资金账户 {{code}}？"},
+  "incomeExpenseCategory": {"title":"收支类别","formTitle":"收支类别", "createTitle":"新增收支类别", "editTitle":"编辑收支类别","search":"搜索代码或名称","allTypes":"全部方向","code":"代码","name":"名称","type":"方向","typeIncome":"收入","typeExpense":"支出","ledgerAccount":"对应科目","noLedgerAccount":"不指定科目","status":"状态","actions":"操作","active":"启用","inactive":"停用","empty":"没有收支类别", "noResults": "没有符合条件的数据","invalidCode":"代码须为 1–30 位字母、数字、连字符或下划线。","invalidName":"请输入不超过 200 字的名称。","deleteConfirm":"确定删除类别 {{code}}？"},
+  "processCategory": {"title":"工序类别","formTitle":"工序类别", "createTitle":"新增工序类别", "editTitle":"编辑工序类别","search":"搜索代码或名称","code":"代码","name":"名称","sortOrder":"排序号","processCount":"工序数","status":"状态","actions":"操作","active":"启用","inactive":"停用","empty":"没有工序类别", "noResults": "没有符合条件的数据","invalidCode":"代码须为 1–30 位字母、数字、连字符或下划线。","invalidName":"请输入不超过 200 字的名称。","invalidSortOrder":"请输入 0–9999 的整数。","deleteConfirm":"确定删除工序类别 {{code}}？"},
+  "process": {"title":"工序","formTitle":"工序", "createTitle":"新增工序", "editTitle":"编辑工序","search":"搜索代码或名称","allCategories":"全部类别","code":"代码","name":"名称","category":"类别","noCategory":"不指定类别","uom":"计件单位","noUom":"不指定单位","standardRate":"标准工价","sortOrder":"排序号","status":"状态","actions":"操作","active":"启用","inactive":"停用","empty":"没有工序", "noResults": "没有符合条件的数据","invalidCode":"代码须为 1–30 位字母、数字、连字符或下划线。","invalidName":"请输入不超过 200 字的名称。","invalidRate":"工价须 ≥ 0，最多 9 位整数及 6 位小数。","invalidSortOrder":"请输入 0–9999 的整数。","deleteConfirm":"确定删除工序 {{code}}？"}
 }

@@ -432,9 +432,12 @@ test.describe('真實 API 銷售退貨：2.17 建立草稿 → 2.16 送審過帳
     await expect(page.getByTestId(`fi-source-row-${ret.fiCreditNoteId}`)).toContainText(`#${fiCredit.journalId}`);
     await page.getByTestId(`fi-source-view-${ret.fiCreditNoteId}`).click();
     const detail = page.getByTestId('fi-source-detail');
-    await expect(detail).toContainText(`#${ret.id}`);
+    // 5.26 names the return by its SD number and the customer by MD code and name, not by internal IDs.
+    await expect(detail).toContainText(ret.documentNo);
+    await expect(page.getByTestId(`fi-source-customer-${ret.fiCreditNoteId}`)).toHaveText(`${customer.code} · ${customer.name}`);
     await expect(detail).toContainText(`#${fiCredit.journalId}`);
     await expect(page.getByTestId('fi-source-allocations')).toContainText(`#${invoice.lineId}`);
+    await expect(page.getByTestId('fi-source-allocations')).toContainText(invoice.documentNo);
     await expect(page.getByTestId('fi-source-allocations')).toContainText(String(CREDIT_GROSS));
     await captureFi(page, 'real-return-light-zh-Hant');
     await dark(page); await captureFi(page, 'real-return-dark-zh-Hant');

@@ -89,7 +89,7 @@ import { SettlementMethodService } from './settlement-method.service';
       </nz-table>
       }
     </erp-list-page>
-    <nz-modal [nzVisible]="dialogOpen()" [nzTitle]="t('formTitle') | translate"
+    <nz-modal [nzVisible]="dialogOpen()" [nzTitle]="t(editing() ? 'editTitle' : 'createTitle') | translate"
       [nzOkText]="'common.action.save' | translate" [nzCancelText]="'common.action.cancel' | translate"
       [nzOkLoading]="saving()" (nzOnOk)="save()" (nzOnCancel)="closeDialog()">
       <ng-container *nzModalContent>

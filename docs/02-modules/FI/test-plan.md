@@ -3266,9 +3266,9 @@ Not repeated here: anonymous 401／400 version／404 (PUR-POST-007), concurrent 
 
 | Test Case ID | Category | FI owner assertion | Level | Related REQ_F | Status |
 |---|---|---|---|---|---|
-| BI-FI-AR-009 | Normal, boundary, permission, immutable | Empty complete Snapshot captures zero; saved row cannot UPDATE/DELETE; actor/date/permission/expiry are checked on read. | I | REQ_F4116.5.3, REQ_F4115.13.1 | PASS |
-| BI-FI-AR-010 | Normal, date, relation | Posted invoice, credit and settlement on three dates give 105/84/54 base AR; prior manifest remains fixed. | I | REQ_F4116.5.3 | PASS |
-| BI-FI-AR-011 | Incomplete, permission | Posted GL invoice without FI source returns 422 without manifest; effective Self scope is denied. | I | REQ_F4116.5.3 | PASS |
+| BI-FI-AR-009 | Normal, boundary, permission, immutable | Empty complete Snapshot captures zero; saved row cannot UPDATE/DELETE; actor/date/permission/expiry are checked on read. | I | REQ_F4116.5.2, REQ_F4115.13.1 | PASS |
+| BI-FI-AR-010 | Normal, date, relation | Posted invoice, credit and settlement on three dates give 105/84/54 base AR; prior manifest remains fixed. | I | REQ_F4116.5.2 | PASS |
+| BI-FI-AR-011 | Incomplete, permission | Posted GL invoice without FI source returns 422 without manifest; effective Self scope is denied. | I | REQ_F4116.5.2 | PASS |
 
 Pure rule tests `FiOpenArKpiRulesTests` 5/5 cover exact gross arithmetic, empty/prior date, duplicates, missing journal, cross-company/currency, source state, zero exclusion and SQL-decimal overflow. No product HTTP, UI or file operation is delivered in this FI owner contract; BI-KPI-014/016 remain TODO for WU-BI-003b. The owner manifest uses REQ_DS43.145. See ADR-245 for the effective company-scope requirement.
 

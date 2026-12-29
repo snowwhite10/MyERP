@@ -4,7 +4,7 @@
     "description": "Customer, supplier, and item records will be added here."
   },
   "customer": {
-    "title": "Customers", "formTitle": "Customer", "search": "Search code or name",
+    "title": "Customers", "formTitle": "Customer", "createTitle": "New customer", "editTitle": "Edit customer", "search": "Search code or name",
     "code": "Code", "name": "Name", "category": "Category", "noCategory": "No category",
     "status": "Status", "actions": "Actions", "active": "Active", "inactive": "Inactive",
     "review": "Review", "reviewPending": "Pending", "reviewApproved": "Approved", "reviewRejected": "Rejected", "submit": "Submit for approval", "delete": "Delete", "deleteConfirm": "Delete this customer?",
@@ -49,7 +49,7 @@
     "title": "Import items", "hint": "Download a template, select an xlsx or CSV file (up to 2 MB and 1,000 rows), then preview. Item code, name and base unit code are required. Existing codes are skipped. Correct every error before committing. Opening stock is not imported."
   },
   "supplier": {
-    "title": "Suppliers", "formTitle": "Supplier", "search": "Search code or name",
+    "title": "Suppliers", "formTitle": "Supplier", "createTitle": "New supplier", "editTitle": "Edit supplier", "search": "Search code or name",
     "code": "Code", "name": "Name", "category": "Category", "noCategory": "No category",
     "status": "Status", "actions": "Actions", "active": "Active", "inactive": "Inactive",
     "review": "Review", "reviewPending": "Pending", "reviewApproved": "Approved", "reviewRejected": "Rejected", "submit": "Submit for approval", "delete": "Delete", "deleteConfirm": "Delete this supplier?",
@@ -57,13 +57,13 @@
     "invalidName": "Enter a name of up to 200 characters."
   },
   "uom": {
-    "title": "Units of measure", "formTitle": "Unit of measure", "search": "Search code or name",
+    "title": "Units of measure", "formTitle": "Unit of measure", "createTitle": "New unit of measure", "editTitle": "Edit unit of measure", "search": "Search code or name",
     "code": "Code", "name": "Name", "decimalPlaces": "Decimal places", "status": "Status", "actions": "Actions",
     "active": "Active", "inactive": "Inactive", "empty": "No units", "noResults": "No units match this search",
     "invalidCode": "Use 1–30 letters, digits, hyphens or underscores.",
     "invalidName": "Enter a name of up to 200 characters.",
     "deleteConfirm": "Delete unit {{code}}?",
-    "conversions": "Unit conversions", "conversionFormTitle": "Unit conversion", "noConversions": "No conversions",
+    "conversions": "Unit conversions", "conversionFormTitle": "Unit conversion", "conversionCreateTitle": "New unit conversion", "conversionEditTitle": "Edit unit conversion", "noConversions": "No conversions",
     "from": "From unit", "to": "To unit", "factor": "Factor", "ruleNetDays": "{{days}} days after document date", "ruleClosingDays": "{{days}} days after closing day {{closingDay}}", "ruleClosingMonthDay": "Day {{paymentDay}} in month {{months}} after closing day {{closingDay}}", "rule": "1 {{from}} = {{factor}} {{to}}",
     "sameUnit": "The from and to units must differ.",
     "invalidFactor": "Enter a number greater than 0 with up to 9 integer and 6 decimal digits.",
@@ -72,14 +72,14 @@
     "invalidCalculation": "Enter a quantity (up to 12 integer and 6 decimal digits) and choose both units."
   },
   "assetClass": {
-    "title": "Asset classes", "formTitle": "Asset class", "search": "Search code or name",
+    "title": "Asset classes", "formTitle": "Asset class", "createTitle": "New asset class", "editTitle": "Edit asset class", "search": "Search code or name",
     "code": "Code", "name": "Name", "status": "Status", "actions": "Actions",
     "active": "Active", "inactive": "Inactive", "empty": "No asset classes", "noResults": "No asset classes match this search",
     "invalidCode": "Use 1–30 letters, digits, hyphens or underscores.",
     "invalidName": "Enter a name of up to 200 characters."
   },
   "customerCategory": {
-    "title": "Customer categories", "formTitle": "Customer category", "search": "Search code or name",
+    "title": "Customer categories", "formTitle": "Customer category", "createTitle": "New customer category", "editTitle": "Edit customer category", "search": "Search code or name",
     "code": "Code", "name": "Name", "status": "Status", "actions": "Actions",
     "active": "Active", "inactive": "Inactive", "empty": "No categories", "noResults": "No categories match this search",
     "invalidCode": "Use 1–30 letters, digits, hyphens or underscores.",
@@ -87,7 +87,7 @@
     "deleteConfirm": "Delete category {{code}}?"
   },
   "supplierCategory": {
-    "title": "Supplier categories", "formTitle": "Supplier category", "search": "Search code or name",
+    "title": "Supplier categories", "formTitle": "Supplier category", "createTitle": "New supplier category", "editTitle": "Edit supplier category", "search": "Search code or name",
     "code": "Code", "name": "Name", "status": "Status", "actions": "Actions",
     "active": "Active", "inactive": "Inactive", "empty": "No categories", "noResults": "No categories match this search",
     "invalidCode": "Use 1–30 letters, digits, hyphens or underscores.",
@@ -95,7 +95,7 @@
     "deleteConfirm": "Delete category {{code}}?"
   },
   "itemBrand": {
-    "title": "Item brands", "formTitle": "Item brand", "search": "Search code or name",
+    "title": "Item brands", "formTitle": "Item brand", "createTitle": "New item brand", "editTitle": "Edit item brand", "search": "Search code or name",
     "code": "Code", "name": "Name", "status": "Status", "actions": "Actions",
     "active": "Active", "inactive": "Inactive", "empty": "No brands", "noResults": "No brands match this search",
     "invalidCode": "Use 1–30 letters, digits, hyphens or underscores.",
@@ -103,7 +103,7 @@
     "deleteConfirm": "Delete brand {{code}}?"
   },
   "item": {
-    "title": "Items", "formTitle": "Item", "search": "Search code, name or specification",
+    "title": "Items", "formTitle": "Item", "createTitle": "New item", "editTitle": "Edit item", "search": "Search code, name or specification",
     "deleteConfirm": "Delete item {{code}}? Its unit conversions, images and attributes are deleted too, and the code cannot be reused.",
     "code": "Code", "name": "Name", "specification": "Specification", "baseUom": "Base unit",
     "brand": "Brand", "category": "Category", "none": "None", "selectUom": "Select a base unit",
@@ -129,7 +129,7 @@
     "invalidValue": "Enter a value of up to 200 characters.",
     "noDefinitions": "You cannot view attribute definitions, so only existing attributes can be changed."
   },
-  "itemAttribute": {"title":"Item attributes","formTitle":"Item attribute","search":"Search code or name","code":"Code","name":"Name","sortOrder":"Sort order","itemCount":"Items","status":"Status","actions":"Actions","active":"Active","inactive":"Inactive","empty":"No item attributes", "noResults": "No matching records","invalidCode":"Use 1–30 letters, digits, hyphens or underscores.","invalidName":"Enter a name of up to 200 characters.","invalidSortOrder":"Enter a whole number from 0 to 9999.","deleteConfirm":"Delete item attribute {{code}}?"},
+  "itemAttribute": {"title":"Item attributes","formTitle":"Item attribute", "createTitle":"New item attribute", "editTitle":"Edit item attribute","search":"Search code or name","code":"Code","name":"Name","sortOrder":"Sort order","itemCount":"Items","status":"Status","actions":"Actions","active":"Active","inactive":"Inactive","empty":"No item attributes", "noResults": "No matching records","invalidCode":"Use 1–30 letters, digits, hyphens or underscores.","invalidName":"Enter a name of up to 200 characters.","invalidSortOrder":"Enter a whole number from 0 to 9999.","deleteConfirm":"Delete item attribute {{code}}?"},
   "itemConversion": {
     "title": "Unit conversions for {{code}}", "hint": "Item conversions override company conversions for the same unit.",
     "unit": "Unit", "factor": "Factor", "ruleNetDays": "{{days}} days after document date", "ruleClosingDays": "{{days}} days after closing day {{closingDay}}", "ruleClosingMonthDay": "Day {{paymentDay}} in month {{months}} after closing day {{closingDay}}", "rule": "1 {{unit}} = {{factor}} {{base}}", "actions": "Actions",
@@ -140,7 +140,7 @@
     "invalidCalculation": "Enter a quantity (up to 12 integer and 6 decimal digits) and choose both units."
   },
   "itemCategory": {
-    "title": "Item categories", "formTitle": "Item category", "search": "Search code or name",
+    "title": "Item categories", "formTitle": "Item category", "createTitle": "New item category", "editTitle": "Edit item category", "search": "Search code or name",
     "code": "Code", "name": "Name", "parent": "Parent category", "noParent": "None (top level)",
     "status": "Status", "actions": "Actions", "active": "Active", "inactive": "Inactive",
     "empty": "No categories", "noResults": "No matching categories", "addChild": "Add subcategory",
@@ -149,7 +149,7 @@
     "deleteConfirm": "Delete category {{code}}?"
   },
   "warehouse": {
-    "title": "Warehouses & locations", "formTitle": "Warehouse", "search": "Search code, name or address",
+    "title": "Warehouses & locations", "formTitle": "Warehouse", "createTitle": "New warehouse", "editTitle": "Edit warehouse", "search": "Search code, name or address",
     "code": "Code", "name": "Name", "address": "Address", "contactName": "Contact", "phone": "Phone",
     "status": "Status", "actions": "Actions", "active": "Active", "inactive": "Inactive", "empty": "No warehouses", "noResults": "No matching warehouses",
     "invalidCode": "Use 1–30 letters, digits, hyphens or underscores.",
@@ -168,7 +168,7 @@
     "deleteConfirm": "Delete location {{code}}?"
   },
   "currency": {
-    "title": "Currencies & exchange rates", "formTitle": "Currency", "search": "Search code or name",
+    "title": "Currencies & exchange rates", "formTitle": "Currency", "createTitle": "New currency", "editTitle": "Edit currency", "search": "Search code or name",
     "hint": "Each company has one base currency. Exchange rates are quoted as 1 foreign currency = rate × base currency.",
     "code": "ISO code", "name": "Name", "symbol": "Symbol", "decimalPlaces": "Amount decimals",
     "status": "Status", "actions": "Actions", "active": "Active", "inactive": "Inactive", "empty": "No currencies", "noResults": "No matching currencies",
@@ -190,7 +190,7 @@
     "deleteConfirm": "Delete the rate starting {{date}}?"
   },
   "taxCode": {
-    "title": "Tax codes & rates", "formTitle": "Tax code", "search": "Search code or name",
+    "title": "Tax codes & rates", "formTitle": "Tax code", "createTitle": "New tax code", "editTitle": "Edit tax code", "search": "Search code or name",
     "hint": "Tax rates are percentages with effective periods. Documents look up the rate covering their business date and keep it.",
     "code": "Code", "name": "Name", "taxType": "Applies to", "currentRate": "Rate today", "noRate": "No rate today",
     "status": "Status", "actions": "Actions", "active": "Active", "inactive": "Inactive", "empty": "No tax codes", "noResults": "No matching tax codes",
@@ -221,7 +221,7 @@
     "invalidAmount": "Enter an amount with up to 11 integer and 4 decimal digits."
   },
   "account": {
-    "title": "Chart of accounts", "formTitle": "Account", "search": "Search code or name",
+    "title": "Chart of accounts", "formTitle": "Account", "createTitle": "New account", "editTitle": "Edit account", "search": "Search code or name",
     "hint": "Subaccount codes start with the parent code and keep its type. Only active accounts without subaccounts can be posted to. Code, parent and type cannot change after creation.",
     "code": "Code", "name": "Name", "parent": "Parent account", "accountType": "Type", "balanceDirection": "Normal balance",
     "postable": "Posting", "isPostable": "Postable", "summary": "Summary",
@@ -238,7 +238,7 @@
   },
   "settlementMethod": {
     "title": "Settlement methods",
-    "formTitle": "Settlement methods",
+    "formTitle": "Settlement method", "createTitle": "New settlement method", "editTitle": "Edit settlement method",
     "search": "Search code or name",
     "code": "Code",
     "name": "Name",
@@ -253,7 +253,7 @@
   },
   "paymentTerm": {
     "title": "Payment terms",
-    "formTitle": "Payment terms",
+    "formTitle": "Payment term", "createTitle": "New payment term", "editTitle": "Edit payment term",
     "search": "Search code or name",
     "code": "Code",
     "name": "Name",
@@ -285,8 +285,8 @@
     "dueDateValue": "Due date: {{date}}",
     "invalidDate": "Select a document date."
   },
-  "fundAccount": {"title":"Fund accounts","formTitle":"Fund account","search":"Search code or name","allTypes":"All types","code":"Code","name":"Name","type":"Type","typeCash":"Cash","typeBank":"Bank","currency":"Currency","selectCurrency":"Select currency","bankName":"Bank name","bankAccountNo":"Bank account number","ledgerAccount":"Ledger account","noLedgerAccount":"No ledger account","status":"Status","actions":"Actions","active":"Active","inactive":"Inactive","empty":"No fund accounts", "noResults": "No matching records","invalidCode":"Use 1–30 letters, digits, hyphens or underscores.","invalidName":"Enter a name of up to 200 characters.","invalidCurrency":"Choose a currency.","invalidBankAccountNo":"Use up to 50 letters, digits, spaces or hyphens.","deleteConfirm":"Delete fund account {{code}}?"},
-  "incomeExpenseCategory": {"title":"Income and expense categories","formTitle":"Income or expense category","search":"Search code or name","allTypes":"All directions","code":"Code","name":"Name","type":"Direction","typeIncome":"Income","typeExpense":"Expense","ledgerAccount":"Ledger account","noLedgerAccount":"No ledger account","status":"Status","actions":"Actions","active":"Active","inactive":"Inactive","empty":"No categories", "noResults": "No matching records","invalidCode":"Use 1–30 letters, digits, hyphens or underscores.","invalidName":"Enter a name of up to 200 characters.","deleteConfirm":"Delete category {{code}}?"},
-  "processCategory": {"title":"Process categories","formTitle":"Process category","search":"Search code or name","code":"Code","name":"Name","sortOrder":"Sort order","processCount":"Processes","status":"Status","actions":"Actions","active":"Active","inactive":"Inactive","empty":"No process categories", "noResults": "No matching records","invalidCode":"Use 1–30 letters, digits, hyphens or underscores.","invalidName":"Enter a name of up to 200 characters.","invalidSortOrder":"Enter a whole number from 0 to 9999.","deleteConfirm":"Delete process category {{code}}?"},
-  "process": {"title":"Processes","formTitle":"Process","search":"Search code or name","allCategories":"All categories","code":"Code","name":"Name","category":"Category","noCategory":"No category","uom":"Piece unit","noUom":"No unit","standardRate":"Standard rate","sortOrder":"Sort order","status":"Status","actions":"Actions","active":"Active","inactive":"Inactive","empty":"No processes", "noResults": "No matching records","invalidCode":"Use 1–30 letters, digits, hyphens or underscores.","invalidName":"Enter a name of up to 200 characters.","invalidRate":"Enter a rate of 0 or more with up to 9 digits and 6 decimal places.","invalidSortOrder":"Enter a whole number from 0 to 9999.","deleteConfirm":"Delete process {{code}}?"}
+  "fundAccount": {"title":"Fund accounts","formTitle":"Fund account", "createTitle":"New fund account", "editTitle":"Edit fund account","search":"Search code or name","allTypes":"All types","code":"Code","name":"Name","type":"Type","typeCash":"Cash","typeBank":"Bank","currency":"Currency","selectCurrency":"Select currency","bankName":"Bank name","bankAccountNo":"Bank account number","ledgerAccount":"Ledger account","noLedgerAccount":"No ledger account","status":"Status","actions":"Actions","active":"Active","inactive":"Inactive","empty":"No fund accounts", "noResults": "No matching records","invalidCode":"Use 1–30 letters, digits, hyphens or underscores.","invalidName":"Enter a name of up to 200 characters.","invalidCurrency":"Choose a currency.","invalidBankAccountNo":"Use up to 50 letters, digits, spaces or hyphens.","deleteConfirm":"Delete fund account {{code}}?"},
+  "incomeExpenseCategory": {"title":"Income and expense categories","formTitle":"Income or expense category", "createTitle":"New income or expense category", "editTitle":"Edit income or expense category","search":"Search code or name","allTypes":"All directions","code":"Code","name":"Name","type":"Direction","typeIncome":"Income","typeExpense":"Expense","ledgerAccount":"Ledger account","noLedgerAccount":"No ledger account","status":"Status","actions":"Actions","active":"Active","inactive":"Inactive","empty":"No categories", "noResults": "No matching records","invalidCode":"Use 1–30 letters, digits, hyphens or underscores.","invalidName":"Enter a name of up to 200 characters.","deleteConfirm":"Delete category {{code}}?"},
+  "processCategory": {"title":"Process categories","formTitle":"Process category", "createTitle":"New process category", "editTitle":"Edit process category","search":"Search code or name","code":"Code","name":"Name","sortOrder":"Sort order","processCount":"Processes","status":"Status","actions":"Actions","active":"Active","inactive":"Inactive","empty":"No process categories", "noResults": "No matching records","invalidCode":"Use 1–30 letters, digits, hyphens or underscores.","invalidName":"Enter a name of up to 200 characters.","invalidSortOrder":"Enter a whole number from 0 to 9999.","deleteConfirm":"Delete process category {{code}}?"},
+  "process": {"title":"Processes","formTitle":"Process", "createTitle":"New process", "editTitle":"Edit process","search":"Search code or name","allCategories":"All categories","code":"Code","name":"Name","category":"Category","noCategory":"No category","uom":"Piece unit","noUom":"No unit","standardRate":"Standard rate","sortOrder":"Sort order","status":"Status","actions":"Actions","active":"Active","inactive":"Inactive","empty":"No processes", "noResults": "No matching records","invalidCode":"Use 1–30 letters, digits, hyphens or underscores.","invalidName":"Enter a name of up to 200 characters.","invalidRate":"Enter a rate of 0 or more with up to 9 digits and 6 decimal places.","invalidSortOrder":"Enter a whole number from 0 to 9999.","deleteConfirm":"Delete process {{code}}?"}
 }

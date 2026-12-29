@@ -53,7 +53,7 @@ test('BI-SSTMT-UI-E2E-001 supplier statement, same-manifest export, no credits r
   await expect(page.getByTestId('bi-stmt-closing')).toHaveText('3,300.75 TWD');
   await expect(page.getByTestId('bi-stmt-credits')).toHaveCount(0);
   await expect(page.getByTestId('bi-stmt-summary')).toContainText('付款核銷');
-  await expect(page.getByTestId('bi-stmt-line-1')).toContainText('PUR #201');
+  await expect(page.getByTestId('bi-stmt-source-1')).toHaveText('採購發票');
   await expect(page.getByTestId('bi-stmt-line-2')).toContainText('付款核銷');
   await both(page, 'ready');
   const download = page.waitForEvent('download');

@@ -10,7 +10,11 @@ public sealed record FinanceCashBookQuery(long FundAccountId, DateOnly From, Dat
 /// <summary>One verified cash-side movement in a frozen cash book, with its GL source identity and running balance.</summary>
 public sealed record FinanceCashBookLine(long JournalLineId, long JournalId, DateOnly BusinessDate,
     DateTime PostedAt, string SourceModule, string SourceType, long SourceId, string AccountCode, decimal Debit,
-    decimal Credit, decimal RunningBalance);
+    decimal Credit, decimal RunningBalance)
+{
+    /// <summary>顯示用來源單號：FI 不填；BI 報表經擁有模組的單號埠補上，找不到時為 null（畫面改顯示來源類型）。</summary>
+    public string? DocumentNo { get; init; }
+}
 
 /// <summary>
 /// One page of a frozen fund-account cash book. Totals always describe the whole frozen range, never the page.

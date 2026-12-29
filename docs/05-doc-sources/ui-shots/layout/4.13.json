@@ -6,7 +6,7 @@
 {"k":"text","x":112,"y":72,"w":6,"h":19,"t":"*","s":14},
 {"k":"date","x":24,"y":97,"w":145,"h":34,"t":"2026-12-18","n":"Business date * | inv disassembly date | disassemblyDate"},
 {"k":"text","x":185,"y":73,"w":46,"h":19,"t":"Remark","s":14},
-{"k":"input","x":185,"y":98,"w":183,"h":32,"t":"Inspection of returned kits","n":"Remark | inv disassembly remark | disassemblyRemark"},
+{"k":"input","x":185,"y":98,"w":851,"h":32,"t":"Inspection of returned kits","n":"Remark | inv disassembly remark | disassemblyRemark"},
 {"k":"text","x":24,"y":148,"w":975,"h":41,"t":"Saving a draft does not change stock. Lot and serial numbers may be added later, but must be complete before submission. Component cost is allocated from reliable finished item cost on approval.","s":14},
 {"k":"text","x":24,"y":209,"w":97,"h":21,"t":"Finished item","s":16},
 {"k":"text","x":24,"y":250,"w":27,"h":16,"t":"Item","s":12},

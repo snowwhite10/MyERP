@@ -28,7 +28,9 @@ test('INV-VAL-006 shows provisional Unpriced value, cutoff, translations and dar
   await page.getByTestId('inv-valuation-item').selectOption({ label: 'BOLT · Bolt' });
   await page.getByTestId('inv-valuation-cutoff').fill('2026-10-14T09:30');
   await page.getByTestId('inv-valuation-search').click();
-  await expect(page.getByTestId('inv-valuation-unpriced')).toContainText('2.000000');
+  await expect(page.getByTestId('inv-valuation-unpriced')).toContainText('2');
+  await expect(page.getByTestId('inv-valuation-unpriced')).not.toContainText('2.000000');
+  await expect(page.getByTestId('inv-valuation-result')).toContainText('2026-10-14 09:30');
   await expect(page.getByTestId('inv-valuation-result')).toContainText('暫估金額: —');
   expect(requests.at(-1)?.searchParams.get('cutoffPostedAt')).toBe('2026-10-14T09:30');
   await chooseTheme(page, 'dark');
@@ -53,7 +55,7 @@ test('INV-VAL-006 keeps explicit zero value and reports a valuation error', asyn
   await page.goto('/inv/valuations');
   await page.getByTestId('inv-valuation-item').selectOption({ label: 'BOLT · Bolt' });
   await page.getByTestId('inv-valuation-search').click();
-  await expect(page.getByTestId('inv-valuation-result')).toContainText('暫估金額: 0.0000');
+  await expect(page.getByTestId('inv-valuation-result')).toContainText('暫估金額: 0.00');
   await expect(page.getByTestId('inv-valuation-unpriced')).toHaveCount(0);
   await chooseLanguage(page, 'en');
   await captureQaPair(page, 'normal');
@@ -88,6 +90,6 @@ test.describe('INV-VAL-006 valuation-only role', () => {
     await page.goto('/inv/valuations');
     await page.getByTestId('inv-valuation-item').selectOption({ label: 'BOLT · Bolt' });
     await page.getByTestId('inv-valuation-search').click();
-    await expect(page.getByTestId('inv-valuation-result')).toContainText('2.0000');
+    await expect(page.getByTestId('inv-valuation-result')).toContainText('2.00');
   });
 });

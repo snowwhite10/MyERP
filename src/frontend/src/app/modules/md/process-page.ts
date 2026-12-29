@@ -81,7 +81,7 @@ const I18N_SCOPES: Record<SortedMasterKind, string> = { category: 'processCatego
       </nz-table>
       }
     </erp-list-page>
-    <nz-modal [nzVisible]="dialogOpen()" [nzTitle]="key('formTitle') | translate"
+    <nz-modal [nzVisible]="dialogOpen()" [nzTitle]="key(editing() ? 'editTitle' : 'createTitle') | translate"
       [nzOkText]="'common.action.save' | translate" [nzCancelText]="'common.action.cancel' | translate"
       [nzOkLoading]="saving()" (nzOnOk)="save()" (nzOnCancel)="closeDialog()">
       <ng-container *nzModalContent>

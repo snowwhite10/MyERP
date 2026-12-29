@@ -1,5 +1,8 @@
 using Microsoft.EntityFrameworkCore;
 using MyERP.Modules.Finance.Domain;
+using MyERP.Modules.Finance.Infrastructure;
+using MyERP.Modules.MasterData.Contracts;
+using MyERP.Modules.Reporting.Contracts;
 using MyERP.Shared.Errors;
 using MyERP.Shared.Infrastructure.Persistence;
 using MyERP.Shared.Paging;
@@ -17,10 +20,12 @@ public sealed record SalesSourceQuery : PagedRequest
 
 public sealed record SalesSourceSummary(long Id, long CustomerId, SalesSourceType SourceType, long SourceId,
     int SourceVersion, DateOnly BusinessDate, string Currency, string BaseCurrency, decimal GrossAmount,
-    decimal BaseGrossAmount, long GlJournalId, long? ReceivableId, decimal? OpenBaseAmount);
+    decimal BaseGrossAmount, long GlJournalId, long? ReceivableId, decimal? OpenBaseAmount,
+    string? SourceDocumentNo = null, string? CustomerCode = null, string? CustomerName = null);
 
 public sealed record SalesCreditAllocationRead(long Id, long CreditSourceId, long ReceivableId,
-    long OriginalSourceId, long InvoiceLineId, decimal Quantity, decimal GrossAmount, decimal BaseGrossAmount);
+    long OriginalSourceId, long InvoiceLineId, decimal Quantity, decimal GrossAmount, decimal BaseGrossAmount,
+    string? OriginalDocumentNo = null, string? CreditDocumentNo = null);
 
 public sealed record SalesSourceDetail(SalesSourceSummary Source, decimal NetAmount, decimal TaxAmount,
     decimal BaseNetAmount, decimal BaseTaxAmount, decimal ExchangeRate,
@@ -29,7 +34,7 @@ public sealed record SalesSourceDetail(SalesSourceSummary Source, decimal NetAmo
 /// <summary>Committed FI sales sources. The source has no branch, department or owner dimension, so the
 /// granted SYS scope permits a company-wide read, as for FI GL journals.</summary>
 public sealed class SalesSourceReadService(MyErpDbContext db, ICurrentCompany company,
-    ICurrentAuthorization authorization)
+    ICurrentAuthorization authorization, GlSourceDocumentNumbers sourceNumbers, ICustomerLabels customers)
 {
     public const string ViewPermission = "AR.SALES_SOURCE.VIEW";
     public const string NotFound = "FI.SALES_SOURCE.NOT_FOUND";
@@ -67,6 +72,7 @@ public sealed class SalesSourceReadService(MyErpDbContext db, ICurrentCompany co
                 db.Set<PostedReceivable>().Where(r => r.SourceType == "Invoice" && r.SourceId == x.SourceId &&
                     x.SourceType == SalesSourceType.Invoice).Select(r => (decimal?)r.OpenBaseAmount).FirstOrDefault()))
             .ToListAsync(token);
+        items = await LabelAsync(items, token);
         return PagedResult.Create(items, request, count);
     }
 
@@ -90,6 +96,8 @@ public sealed class SalesSourceReadService(MyErpDbContext db, ICurrentCompany co
         var summary = new SalesSourceSummary(source.Id, source.CustomerId, source.SourceType, source.SourceId,
             source.SourceVersion, source.BusinessDate, source.Currency, source.BaseCurrency, source.GrossAmount,
             source.BaseGrossAmount, source.GlJournalId, receivable?.Id, receivable?.OpenBaseAmount);
+        summary = (await LabelAsync([summary], token))[0];
+        allocations = await LabelAllocationsAsync(allocations, token);
         return new SalesSourceDetail(summary, source.NetAmount, source.TaxAmount, source.BaseNetAmount,
             source.BaseTaxAmount, source.ExchangeRate, allocations);
     }
@@ -104,5 +112,39 @@ public sealed class SalesSourceReadService(MyErpDbContext db, ICurrentCompany co
             .Select(x => x.Id).SingleOrDefaultAsync(token);
         if (id == 0) throw new NotFoundException(NotFound, "Sales source", sourceId);
         return await GetAsync(id, token);
+    }
+
+    private static ReportDocumentRef Key(SalesSourceType type, long sourceId) =>
+        new(SalesInvoicePostingService.SourceModule, type.ToString(), sourceId);
+
+    /// <summary>SD document numbers and MD customer code and name for display; unknown ones stay null.</summary>
+    private async Task<List<SalesSourceSummary>> LabelAsync(List<SalesSourceSummary> rows, CancellationToken token)
+    {
+        if (rows.Count == 0) return [];
+        var numbers = await sourceNumbers.GetAsync(rows.Select(x => Key(x.SourceType, x.SourceId)), token);
+        var labels = await customers.GetLabelsAsync([.. rows.Select(x => x.CustomerId).Distinct()], token);
+        return rows.Select(x =>
+        {
+            var customer = labels.GetValueOrDefault(x.CustomerId);
+            return x with { SourceDocumentNo = numbers.GetValueOrDefault(Key(x.SourceType, x.SourceId)),
+                CustomerCode = customer?.Code, CustomerName = customer?.Name };
+        }).ToList();
+    }
+
+    /// <summary>Original SD invoice number and the crediting SD return number of each allocation.</summary>
+    private async Task<List<SalesCreditAllocationRead>> LabelAllocationsAsync(
+        List<SalesCreditAllocationRead> rows, CancellationToken token)
+    {
+        if (rows.Count == 0) return [];
+        var creditIds = rows.Select(x => x.CreditSourceId).Distinct().ToArray();
+        var returns = await db.Set<SalesSource>().AsNoTracking().Where(x => creditIds.Contains(x.Id))
+            .ToDictionaryAsync(x => x.Id, x => Key(x.SourceType, x.SourceId), token);
+        var numbers = await sourceNumbers.GetAsync(
+            rows.Select(x => Key(SalesSourceType.Invoice, x.OriginalSourceId)).Concat(returns.Values), token);
+        return rows.Select(x => x with
+        {
+            OriginalDocumentNo = numbers.GetValueOrDefault(Key(SalesSourceType.Invoice, x.OriginalSourceId)),
+            CreditDocumentNo = returns.TryGetValue(x.CreditSourceId, out var key) ? numbers.GetValueOrDefault(key) : null
+        }).ToList();
     }
 }

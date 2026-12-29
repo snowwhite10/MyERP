@@ -190,21 +190,21 @@ export function purchaseOrderFieldErrors(draft: PurchaseOrderDraft): string[] {
       }
     </section>`,
   styles: `.po-form{display:grid;gap:16px;color:var(--erp-color-text)}header,.actions{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
-    header{justify-content:space-between}h1{margin:0;font-size:20px;text-wrap:balance}h2{margin:0;font-size:16px}
+    header{justify-content:space-between}h1{margin:0;text-wrap:balance}h2{margin:0}
     .header-fields{display:grid;grid-template-columns:repeat(3,minmax(180px,1fr));gap:12px}.header-fields .wide{grid-column:1/-1}
     .header-fields label,.line label,.header-fields>div,.line>div{display:grid;gap:4px;min-width:0;align-content:start}
     .required{color:var(--erp-color-error-text)}
-    .line{display:grid;grid-template-columns:minmax(160px,1.2fr) minmax(180px,1.4fr) repeat(3,minmax(120px,1fr)) auto;gap:10px;align-items:start;
+    .line{display:grid;grid-template-columns:minmax(180px,2fr) minmax(170px,1.6fr) repeat(2,minmax(110px,1fr)) minmax(200px,1.8fr);gap:10px;align-items:start;
       padding:12px;margin:0;border:1px solid var(--erp-color-border);border-radius:4px}
     .line legend{font-size:13px;padding:0 4px;width:auto;border:0;margin:0;color:var(--erp-color-text-secondary,inherit)}
     input,select,.picker{min-height:32px;width:100%;background:var(--erp-color-bg-container);color:var(--erp-color-text);border:1px solid var(--erp-color-border);border-radius:4px}
     input:focus-visible,select:focus-visible{outline:2px solid var(--erp-color-primary)}
-    .picker{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left}.source-pick{display:flex;gap:4px;align-items:center}
+    .picker{height:auto;padding-block:4px;line-height:1.4;white-space:normal;overflow-wrap:anywhere;text-align:left}.source-pick{display:flex;gap:4px;align-items:center}
     button:disabled{cursor:not-allowed}.picker:disabled{opacity:.6}input[inputmode=decimal],.numeric{font-variant-numeric:tabular-nums}
     [aria-invalid=true]{border-color:var(--erp-color-error-text)}.field-error{color:var(--erp-color-error-text);margin:2px 0;font-size:12px}
     .hint{margin:0;font-size:12px;color:var(--erp-color-text-secondary,inherit)}.warning{margin:2px 0;font-size:12px;color:var(--erp-color-warning-text,#ad6800)}
-    .success{color:var(--erp-color-success);margin:0}.remove{align-self:end}.notice{font-size:13px}
-    .award-line{grid-column:1/-2;margin:0;align-self:center}.locked-value{min-height:32px;display:flex;align-items:center}
+    .success{color:var(--erp-color-success);margin:0}.remove{grid-column:1/-1;justify-self:end}.notice{font-size:13px}
+    .award-line{grid-column:1/-1;margin:0;align-self:center}.locked-value{min-height:32px;display:flex;align-items:center}
     @media(max-width:1100px){.line{grid-template-columns:repeat(2,minmax(0,1fr))}.header-fields{grid-template-columns:repeat(2,minmax(0,1fr))}}`,
 })
 export class PurchaseOrderForm implements HasUnsavedChanges {
@@ -293,7 +293,7 @@ export class PurchaseOrderForm implements HasUnsavedChanges {
     this.draft = { supplierId: detail.supplierId, businessDate: detail.businessDate ?? '', currencyCode: detail.currency,
       remark: detail.remark ?? '', lines: detail.lines.map(saved => {
         const line: PurchaseOrderLineDraft = { itemId: saved.itemId, requisitionLineId: saved.requisitionLineId,
-          quantity: saved.quantity, unitPrice: saved.unitPrice, taxRateId: saved.taxRateId };
+          quantity: trimDecimalText(saved.quantity), unitPrice: trimDecimalText(saved.unitPrice), taxRateId: saved.taxRateId };
         if (saved.awardId) {
           Object.assign(line, { awardId: saved.awardId, lineNo: saved.lineNo });
           this.lockedRates.set(line, trimDecimalText(saved.taxRatePercent));

@@ -24,7 +24,7 @@ const blankLine = (): TransferLineDraft => ({ itemId: null, sourceWarehouseId: n
       <a routerLink="/inv/transfers">{{ 'inv.transfer.back' | translate }}</a></header>
       @if (error()) { <nz-alert nzType="error" nzShowIcon [nzMessage]="error()! | translate" data-testid="inv-transfer-error" /> }
       <div class="head"><label>{{ 'inv.transfer.date' | translate }} <input nz-input type="date" [(ngModel)]="draft.businessDate" data-testid="inv-transfer-date" /></label>
-        <label>{{ 'inv.transfer.remark' | translate }} <input nz-input [(ngModel)]="draft.remark" maxlength="500" data-testid="inv-transfer-remark" /></label></div>
+        <label class="remark">{{ 'inv.transfer.remark' | translate }} <input nz-input [(ngModel)]="draft.remark" name="remark" autocomplete="off" maxlength="500" data-testid="inv-transfer-remark" /></label></div>
       <h2>{{ 'inv.transfer.lines' | translate }}</h2>
       <div class="line-head"><span>{{ 'inv.transfer.item' | translate }}</span><span>{{ 'inv.transfer.sourceWarehouse' | translate }}</span>
         <span>{{ 'inv.transfer.sourceLocation' | translate }}</span><span>{{ 'inv.transfer.destinationWarehouse' | translate }}</span>
@@ -48,7 +48,7 @@ const blankLine = (): TransferLineDraft => ({ itemId: null, sourceWarehouseId: n
         <button nz-button nzType="primary" type="button" data-testid="inv-transfer-save" [disabled]="saving()" (click)="save()">{{ 'inv.transfer.save' | translate }}</button></div>
     </section>
   `,
-  styles: `.transfer-form{display:grid;gap:16px;color:var(--erp-color-text)}header,.head,.actions{display:flex;gap:16px;align-items:center;flex-wrap:wrap}header{justify-content:space-between}h1{margin:0;font-size:20px}h2{font-size:16px}.head label{display:grid;gap:4px}.line,.line-head{display:grid;grid-template-columns:2fr 2fr 2fr 2fr 2fr 1fr 40px;gap:8px;align-items:center}.line button,.line input{min-width:0;width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.line .remove-line{padding:0;overflow:visible}.tracking,.warn{grid-column:1/-1}.warn{color:var(--erp-color-error-text);margin:0}.hint{color:var(--erp-color-text-secondary);margin:0}@media(max-width:1100px){.line,.line-head{grid-template-columns:repeat(2,minmax(0,1fr))}}`,
+  styles: `.transfer-form{display:grid;gap:16px;color:var(--erp-color-text)}header,.head,.actions{display:flex;gap:16px;align-items:center;flex-wrap:wrap}.head .remark{flex:1 1 320px;min-width:0}header{justify-content:space-between}h1{margin:0;font-size:20px}h2{font-size:16px}.head label{display:grid;gap:4px}.line,.line-head{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,2fr) minmax(0,1.5fr) minmax(0,2fr) minmax(0,1.5fr) minmax(0,1fr) 40px;gap:8px;align-items:center}.line button,.line input{min-width:0;width:100%}.line button{height:auto;min-height:32px;white-space:normal;overflow-wrap:anywhere;line-height:1.4;padding-block:4px}.line .remove-line{padding:0;overflow:visible}.tracking,.warn{grid-column:1/-1}.warn{color:var(--erp-color-error-text);margin:0}.hint{color:var(--erp-color-text-secondary);margin:0}@media(max-width:1100px){.line,.line-head{grid-template-columns:repeat(2,minmax(0,1fr))}}`,
 })
 export class TransferForm {
   private readonly route = inject(ActivatedRoute); private readonly router = inject(Router);

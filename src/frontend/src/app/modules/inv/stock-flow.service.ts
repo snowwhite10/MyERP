@@ -1,6 +1,11 @@
 import { HttpClient, HttpParams, HttpResponse } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
-import { Observable } from 'rxjs';
+import { map, Observable } from 'rxjs';
+import { jsonTextErrors } from '../../core/http/api-error';
+import { parseJsonWithDecimalText } from '../../shared/decimal-text';
+
+/** 基本單位數量保留伺服器原始十進位文字（decimal(19,6) 可能超過 double 精度）。 */
+const DECIMAL_KEYS = ['openingQuantity', 'inboundQuantity', 'outboundQuantity', 'closingQuantity'] as const;
 
 export interface StockFlowFilters {
   from: string; to: string; itemId?: number; warehouseId?: number; locationId?: number;
@@ -8,8 +13,8 @@ export interface StockFlowFilters {
 }
 export interface StockFlowRow {
   itemId: number; warehouseId: number; locationId: number | null;
-  openingQuantity: number; inboundQuantity: number; outboundQuantity: number;
-  closingQuantity: number; negativeClosing: boolean;
+  openingQuantity: string; inboundQuantity: string; outboundQuantity: string;
+  closingQuantity: string; negativeClosing: boolean;
 }
 export interface StockFlowPage {
   queriedAt: string; totalCount: number; items: StockFlowRow[]; page: number; pageSize: number;
@@ -28,7 +33,8 @@ export class StockFlowService {
     return params;
   }
   query(filters: StockFlowFilters): Observable<StockFlowPage> {
-    return this.http.get<StockFlowPage>(this.path, { params: this.params(filters) });
+    return this.http.get(this.path, { params: this.params(filters), responseType: 'text' }).pipe(jsonTextErrors(),
+      map(text => parseJsonWithDecimalText<StockFlowPage>(text, DECIMAL_KEYS)));
   }
   export(filters: StockFlowFilters): Observable<HttpResponse<Blob>> {
     return this.http.get(this.path + '/export', { params: this.params(filters), observe: 'response', responseType: 'blob' });

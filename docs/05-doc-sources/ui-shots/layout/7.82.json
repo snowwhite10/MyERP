@@ -1,4 +1,4 @@
-{"frame":true,"width":1060,"active":"Chart of accounts","modal":{"x":160,"y":44,"w":520,"h":440},"items":[
+{"frame":true,"width":1060,"active":"Chart of accounts","modal":{"x":160,"y":44,"w":520,"h":458},"items":[
 {"k":"box","x":-220,"y":-56,"w":1280,"h":800},
 {"k":"text","x":24,"y":26,"w":160,"h":27,"t":"Chart of accounts","s":20},
 {"k":"button","x":867,"y":24,"w":169,"h":32,"t":"Add top-level account","s":14,"n":"md account create","p":1},
@@ -69,18 +69,18 @@
 {"k":"box","x":-220,"y":-56,"w":1280,"h":800},
 {"k":"link","x":626,"y":44,"w":54,"h":54,"l":1,"s":14,"n":"Close"},
 {"k":"rule","x":160,"y":98,"w":520,"h":1,"l":1},
-{"k":"text","x":184,"y":60,"w":60,"h":21,"l":1,"t":"Account","s":16},
+{"k":"text","x":184,"y":60,"w":90,"h":21,"l":1,"t":"Edit account","s":16},
 {"k":"text","x":184,"y":124,"w":32,"h":19,"l":1,"t":"Code","s":14},
 {"k":"input","x":184,"y":153,"w":472,"h":32,"l":1,"t":"1","d":1,"n":"Code | md account code | code"},
 {"k":"text","x":184,"y":194,"w":37,"h":19,"l":1,"t":"Name","s":14},
 {"k":"input","x":184,"y":223,"w":472,"h":32,"l":1,"t":"Assets","n":"Name | md account name | name"},
 {"k":"text","x":184,"y":264,"w":29,"h":19,"l":1,"t":"Type","s":14},
-{"k":"select","x":184,"y":293,"w":472,"h":23,"l":1,"t":"Asset","d":1,"n":"Type | md account type | accountType"},
-{"k":"text","x":184,"y":325,"w":98,"h":19,"l":1,"t":"Normal balance","s":14},
-{"k":"select","x":184,"y":354,"w":472,"h":23,"l":1,"t":"Debit","n":"Normal balance | md account direction | balanceDirection"},
-{"k":"check","x":184,"y":388,"w":13,"h":13,"l":1,"v":1,"n":"Active | md account active | isActive"},
-{"k":"text","x":197,"y":386,"w":42,"h":19,"l":1,"t":"Active","s":14},
-{"k":"rule","x":160,"y":431,"w":520,"h":1,"l":1},
-{"k":"button","x":523,"y":442,"w":73,"h":32,"l":1,"t":"Cancel","s":14},
-{"k":"button","x":603,"y":442,"w":61,"h":32,"l":1,"t":"Save","s":14,"p":1}
+{"k":"select","x":184,"y":293,"w":472,"h":32,"l":1,"t":"Asset","d":1,"n":"Type | md account type | accountType"},
+{"k":"text","x":184,"y":334,"w":98,"h":19,"l":1,"t":"Normal balance","s":14},
+{"k":"select","x":184,"y":363,"w":472,"h":32,"l":1,"t":"Debit","n":"Normal balance | md account direction | balanceDirection"},
+{"k":"check","x":184,"y":406,"w":13,"h":13,"l":1,"v":1,"n":"Active | md account active | isActive"},
+{"k":"text","x":205,"y":404,"w":42,"h":19,"l":1,"t":"Active","s":14},
+{"k":"rule","x":160,"y":449,"w":520,"h":1,"l":1},
+{"k":"button","x":523,"y":460,"w":73,"h":32,"l":1,"t":"Cancel","s":14},
+{"k":"button","x":603,"y":460,"w":61,"h":32,"l":1,"t":"Save","s":14,"p":1}
 ]}

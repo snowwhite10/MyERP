@@ -116,7 +116,7 @@
     "revenue": "已過帳銷售收入", "openAr": "開放應收",
     "loading": "載入中…", "interval": "本期", "asOf": "截至",
     "priorInterval": "前期", "priorAsOf": "前期截至", "priorValue": "前期金額",
-    "priorUnavailable": "前期資料無法取得", "cutoff": "來源截點", "sourceCount": "來源筆數",
+    "priorUnavailable": "前期資料無法取得", "cutoff": "來源截點", "priorCutoff": "前期來源截點", "sourceCount": "來源筆數",
     "denied": "沒有財務來源查看權限，無法顯示指標。", "expired": "來源截點已過期，請重新查詢。", "incomplete": "已過帳來源資料不完整，請聯絡管理員檢查。"
   },
   "cashBook": {
@@ -195,6 +195,7 @@
     "postingTime": "過帳時間",
     "movement": "異動",
     "source": "來源",
+    "sourceTypes": { "cashOpening": "資金帳戶期初", "otherPayment": "其他付款", "otherCollection": "其他收款", "purchasePayment": "採購付款", "salesCollection": "銷售收款", "collectionWriteOff": "收款核銷", "paymentWriteOff": "付款核銷", "purchaseCredit": "採購折讓單", "salesInvoice": "銷售發票", "salesReturn": "銷售退貨", "purchaseInvoice": "採購發票" },
     "journal": "傳票",
     "amount": "金額",
     "balance": "累計餘額",

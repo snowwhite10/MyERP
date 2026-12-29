@@ -142,4 +142,17 @@ describe('MD-ITEM-CAT-004 item category page', () => {
     expect(pageComponent.dialogOpen()).toBe(true);
     expect(pageComponent.saveTraceId()).toBe('category-save-trace');
   });
+
+  it('uses distinct create and edit dialog titles', () => {
+    const { pageComponent, fixture } = create();
+    const title = () => [...document.querySelectorAll('.ant-modal-title')].at(-1)?.textContent?.trim();
+    pageComponent.openCreate(null);
+    fixture.detectChanges();
+    expect(title()).toBe('New item category');
+    pageComponent.closeDialog();
+    fixture.detectChanges();
+    pageComponent.openEdit(pageComponent.rows().find((x) => x.code === 'RAW')!);
+    fixture.detectChanges();
+    expect(title()).toBe('Edit item category');
+  });
 });

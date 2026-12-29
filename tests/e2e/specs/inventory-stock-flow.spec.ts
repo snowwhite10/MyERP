@@ -41,7 +41,7 @@ for (const theme of ['light', 'dark'] as const) {
     await page.getByTestId('inv-flow-to').fill('2026-10-18');
     await page.getByTestId('inv-flow-search').click();
     await expect(page.getByTestId('inv-flow-snapshot')).toContainText('共 1 列');
-    await expect(page.getByTestId('inv-flow-table')).toContainText('9.000000');
+    await expect(page.getByTestId('inv-flow-table').locator('tbody tr').first().locator('td').nth(6)).toHaveText('9');
     await expect(page.getByTestId('inv-flow-table')).toContainText('BOLT · Item');
     await page.screenshot({ path: `${OUT}/4.25-normal-${theme}-zh-Hant.png`, fullPage: true });
     const promise = page.waitForEvent('download');
@@ -57,7 +57,7 @@ for (const theme of ['light', 'dark'] as const) {
     rows = [{ ...row, openingQuantity: 0, inboundQuantity: 0, outboundQuantity: 1,
       closingQuantity: -1, negativeClosing: true }];
     await page.getByTestId('inv-flow-search').click();
-    await expect(page.getByTestId('inv-flow-table')).toContainText('-1.000000');
+    await expect(page.getByTestId('inv-flow-table').locator('tbody tr').first().locator('td').nth(6)).toContainText('-1');
     await expect(page.getByTestId('inv-flow-table')).toContainText('負結存');
     await page.screenshot({ path: `${OUT}/4.25-negative-${theme}-zh-Hant.png`, fullPage: true });
     rows = [];
@@ -96,10 +96,10 @@ for (const theme of ['light', 'dark'] as const) {
     await page.getByTestId('inv-flow-from').fill('2026-10-01');
     await page.getByTestId('inv-flow-to').fill('2026-10-18');
     await page.getByTestId('inv-flow-search').click();
-    await expect(page.getByTestId('inv-flow-table')).toContainText('9.000000');
+    await expect(page.getByTestId('inv-flow-table').locator('tbody tr').first().locator('td').nth(6)).toHaveText('9');
     await page.getByTestId('inv-flow-export').click();
     await expect(page.getByTestId('inv-flow-error')).toContainText('超過 10,000 列');
-    await expect(page.getByTestId('inv-flow-table')).toContainText('9.000000');
+    await expect(page.getByTestId('inv-flow-table').locator('tbody tr').first().locator('td').nth(6)).toHaveText('9');
     await page.screenshot({ path: `${OUT}/4.25-limit-${theme}-zh-Hant.png`, fullPage: true });
     failure = 403; await page.getByTestId('inv-flow-export').click();
     await expect(page.getByTestId('inv-flow-error')).toContainText('沒有匯出權限');
@@ -140,7 +140,7 @@ for (const theme of ['light', 'dark'] as const) test(`INV-RPT-007 cancelling a p
   await page.getByTestId('inv-flow-from').fill('2026-10-01');
   await page.getByTestId('inv-flow-to').fill('2026-10-18');
   await page.getByTestId('inv-flow-search').click();
-  await expect(page.getByTestId('inv-flow-table')).toContainText('9.000000');
+  await expect(page.getByTestId('inv-flow-table').locator('tbody tr').first().locator('td').nth(6)).toHaveText('9');
   await page.getByTestId('inv-flow-export').click();
   await expect(page.getByTestId('inv-flow-cancel')).toBeVisible();
   await expect(page.getByTestId('inv-flow-export')).toBeDisabled();
@@ -169,7 +169,7 @@ test('INV-RPT-006 rejects a CSV response without a trustworthy row count', async
   await page.getByTestId('inv-flow-from').fill('2026-10-01');
   await page.getByTestId('inv-flow-to').fill('2026-10-18');
   await page.getByTestId('inv-flow-search').click();
-  await expect(page.getByTestId('inv-flow-table')).toContainText('9.000000');
+  await expect(page.getByTestId('inv-flow-table').locator('tbody tr').first().locator('td').nth(6)).toHaveText('9');
   await page.getByTestId('inv-flow-export').click();
   await expect(page.getByTestId('inv-flow-error')).toContainText('沒有回傳有效的匯出筆數');
   expect(downloads).toBe(0);
@@ -186,7 +186,7 @@ for (const language of ['zh-Hans', 'en'] as const) {
     await page.getByTestId('inv-flow-from').fill('2026-10-01');
     await page.getByTestId('inv-flow-to').fill('2026-10-18');
     await page.getByTestId('inv-flow-search').click();
-    await expect(page.getByTestId('inv-flow-table')).toContainText('9.000000');
+    await expect(page.getByTestId('inv-flow-table').locator('tbody tr').first().locator('td').nth(6)).toHaveText('9');
     await expect(page.getByTestId('inv-flow-snapshot')).toContainText(language === 'en' ? 'Rows: 1' : '共 1 行');
     await page.screenshot({ path: `${OUT}/4.25-normal-light-${language}.png`, fullPage: true });
   });
@@ -210,7 +210,7 @@ test.describe('INV-RPT-005 permission boundary', () => {
     await page.getByTestId('inv-flow-from').fill('2026-10-01');
     await page.getByTestId('inv-flow-to').fill('2026-10-18');
     await page.getByTestId('inv-flow-search').click();
-    await expect(page.getByTestId('inv-flow-table')).toContainText('9.000000');
+    await expect(page.getByTestId('inv-flow-table').locator('tbody tr').first().locator('td').nth(6)).toHaveText('9');
     await expect(page.getByTestId('inv-flow-table')).toContainText('BOLT · Item');
     await expect(page.getByTestId('inv-flow-export')).toHaveCount(0);
     await page.screenshot({ path: `${OUT}/4.25-view-only-${theme}-zh-Hant.png`, fullPage: true });

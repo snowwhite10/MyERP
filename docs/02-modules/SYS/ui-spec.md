@@ -1,5 +1,7 @@
 # SYS 組織介面規格
 
+WU-SYS-DIALOG-TITLES（2026-12-29）：公司／分店／部門對話框依狀態顯示「New company／Edit company」等不同標題（i18n `sys.organization.<kind>.createTitle`／`editTitle`）。審批流程維護（7.63）步驟列的金額欄佔較寬欄位，提示文字改為較短的「Min. amount (optional)」（`sys.approvalFlow.minAmountPlaceholder`），完整名稱仍作為 aria-label。
+
 WU-UI-ENTERSUBMIT（2026-12-19T04:08:46+08:00）：本模組有 `(ngSubmit)` 的 nz-modal 主檔／系統設定表單，單行文字欄按 Enter 與頁尾保存鈕走相同驗證及保存流程；多行文字欄按 Enter 保留換行。無障礙隱藏原生 `submit` 鈕不改可見版面、權限與 API。保存中或對話框正在關閉時再按 Enter，不會重複寫入（2026-12-25）。
 
 ## User Portal（WU-SYS-011b）
@@ -176,6 +178,8 @@ WU-UI-ENTERSUBMIT（2026-12-19T04:08:46+08:00）：本模組有 `(ngSubmit)` 的
 - 資料表／記錄是連結，點擊後把 `tableName`、`recordId` 寫入網址，開啟該記錄的完整修改歷史。
 
 單據修改歷史：`/sys/audit-logs?tableName=<表名>&recordId=<Id>`（可加 `userId`）。由 `withComponentInputBinding` 帶入 query string。頁面上方顯示「<表名> #<Id> 的修改歷史」；日後單據頁的稽核頁籤用這個網址連結。按「重設」會清除網址參數，回到全部記錄。
+
+報表快照表（`*_manifest`、`*_report_*_row`，執行報表時寫入的分頁／匯出清單）不是用戶資料變更：後端不再記錄，查詢也不顯示既有記錄（WU-SYS-AUDIT-NOISE）。
 
 切換公司後重新查詢（只看到目前公司的記錄，ADR-019）。錯誤（權限 403、驗證 400、網絡、未知）以三語提示顯示。
 

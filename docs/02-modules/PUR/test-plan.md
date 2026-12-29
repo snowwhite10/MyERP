@@ -2271,3 +2271,17 @@ UX 審查（myerp-ux-review）：檢視 4.4／4.16 選擇視窗、亮暗三語�
 | 4.6／4.18 403 | 權限 | 修訂路由 /:id/edit 與 /new 共用 permissionGuard(EDIT／CREATE)，與 /new 403 同一元件；不重複截圖。 | — | — | 不適用 |
 
 UX 審查（myerp-ux-review）：新增 34 張截圖，親眼檢視 3.4-timeout-light-zh-Hant、3.4-read-only-light-zh-Hant、3.5-timeout-light-zh-Hant、3.16-read-only-dark-en、3.16-forbidden-dark-zh-Hant、3.16-no-results-dark-en、3.17-timeout-dark-zh-Hans（其餘為同版面的語言／主題變體，由斷言覆蓋文字）。P1 0；P2 1——儲存逾時／500 誤稱「沒有任何變更」（20.1），本單元修正（ADR-235）；同類問題在 4.2 採購單表單列 WU-PUR-SAVE-UNKNOWN-PO（P2）。P3 0。web-design-guidelines：錯誤訊息附下一步、共用錯誤元件 aria-live="polite"，通過。
+
+### 採購畫面版面與可讀性修正（介面 3.1～3.21 共用樣式、3.3、3.9、3.10、3.12～3.15、3.18，2026-12-29）
+
+執行：前端 `ng test`（PUR 模組＋src/testing 25 檔／222 通過；i18n 三語 key 及採購報表 7 檔／109 通過）。PO-UI-028 先紅（測試資料幣別與業務日可用幣別不符）後修正測試資料轉綠。
+
+| ID | 類別 | 情境與預期 | 層級 | 追溯 | 結果 |
+|---|---|---|---|---|---|
+| PUR-PO-UI-028 | 正常／精度 | 修訂載入數量 `1000.000000`、單價 `2.600000` 時輸入框顯示 `1000`、`2.6`（字串去尾零，不經浮點）；未修改不算變更，PUT 送出 `1000`／`2.6` 同值。 | U | REQ_IO_A3.3 | PASS |
+| PUR-PO-UI-010 補 | 錯誤 | 送審 422 請購不足明細以「請購單號 #行號」（PR-0004 #2）顯示，不顯示請購行 ID；採購單行找不到時才退回 #ID。 | U、E | REQ_IO_A3.1 | PASS（E 待中央執行） |
+| PUR-REQ-UI-001 | 顯示 | 3.9 新增請購：空白行物料按鈕顯示「Choose item…／選擇物料…」並以次要色標示；表頭備註佔滿剩餘寬度不截斷。 | U | REQ_IO_A3.9 | PASS |
+| PUR-RFQ-099 | 顯示 | 3.12／3.13 詢價：物料與請購來源為可換行選擇鈕（不截斷）、空白物料顯示「Choose item…」；「Add line」不再橫向撐滿；表頭備註佔滿剩餘寬度。 | U | REQ_IO_A3.12／3.13 | PASS |
+| PUR-QUOTE-UI-012 | 版面 | 3.14 報價詳情：關閉「×」與標題同列（有 title），「Add revision／Withdraw」置於同一列並有間距。 | U | REQ_IO_A3.14 | PASS |
+| PUR-CMP-LABEL 補 | 顯示 | 3.15 比價匯率欄以「原幣 → 本位幣 · 有效期」說明，不再顯示「Rate source #匯率記錄 ID」；欄名改為 Exchange rate。 | U、E | REQ_IO_A3.15 | PASS（E 待中央執行） |
+| PUR-LAYOUT-NA | 樣式 | 採購單／收貨／退貨／發票表單選擇鈕改為可換行（3.3 物料、3.18 出庫倉不再截斷）；3.3 行格線加寬稅率欄、移除鈕移至行尾獨立列；頁面標題、表單 h2、篩選標籤與說明文字改用與銷售頁相同的預設字級。純樣式，以截圖審查驗收。 | 截圖 | — | 待中央重拍截圖 |

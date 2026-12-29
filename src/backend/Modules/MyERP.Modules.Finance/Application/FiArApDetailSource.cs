@@ -1,6 +1,7 @@
 using System.Data;
 using System.Globalization;
 using Microsoft.EntityFrameworkCore;
+using MyERP.Modules.Finance.Contracts;
 using MyERP.Modules.Finance.Domain;
 using MyERP.Modules.Finance.Infrastructure;
 using MyERP.Modules.MasterData.Contracts;
@@ -15,10 +16,12 @@ namespace MyERP.Modules.Finance.Application;
 /// FI owner reads of AR and AP detail as-of reports (REQ_F4115.13.1–2, BR-FI-124～128). Each read uses a SQL
 /// Snapshot transaction to verify committed GL and FI facts; <see cref="ArApDetailAsOfRules"/> computes rows and
 /// full-set totals. Any evidence gap fails the entire read with a named 422. Reads change nothing.
+/// 單據參考優先使用 SD 發票單號／PUR 供應商發票號碼（經各自的顯示用單號埠）；找不到時保留 <c>模組/類型/ID</c>。
 /// </summary>
 public sealed class FiArApDetailSource(MyErpDbContext db, ICurrentCompany company,
     ICurrentAuthorization authorization, ICurrencyLookup currencies, ICustomerLabels customers, IClock clock,
-    ISupplierSelectionOptions suppliers)
+    ISupplierSelectionOptions suppliers, IEnumerable<IFinanceSalesInvoiceNumberSource>? salesInvoiceNumbers = null,
+    IEnumerable<IFinancePurchaseInvoiceNumberSource>? purchaseInvoiceNumbers = null)
 {
     public const string ReceivableViewPermission = "AR.DETAIL.VIEW";
     public const string PayableViewPermission = "AP.DETAIL.VIEW";
@@ -88,12 +91,15 @@ public sealed class FiArApDetailSource(MyErpDbContext db, ICurrentCompany compan
         var unlabelled = evidence.Principals.Where(x => !labels.ContainsKey(x.CustomerId))
             .Select(x => x.SourceId).ToArray();
         if (unlabelled.Length > 0) throw Incomplete("customer label", unlabelled);
+        var invoiceNumbers = await NumbersAsync(salesInvoiceNumbers, companyId,
+            evidence.Principals.Where(x => customerId is null || x.CustomerId == customerId).Select(x => x.SourceId),
+            (source, ids) => source.GetInvoiceNumbersAsync(companyId, ids, cancellationToken));
 
         var principals = evidence.Principals
             .Where(x => customerId is null || x.CustomerId == customerId)
             .Select(x => new ArApPrincipalRecord(x.ReceivableId, companyId, ArApDirection.Receivable, x.CustomerId,
                 Label(labels[x.CustomerId]), "SD", "Invoice", x.SourceId,
-                "SD/Invoice/" + x.SourceId.ToString(CultureInfo.InvariantCulture), x.JournalId, x.BusinessDate,
+                Reference(invoiceNumbers, x.SourceId, "SD/Invoice/"), x.JournalId, x.BusinessDate,
                 new DateTimeOffset(x.PostedAt, clock.Offset), ArApSourceState.Posted, SnapshotCutoffSequence,
                 currency.Code, x.DocumentCurrency, x.OriginalBase))
             .ToList();
@@ -189,6 +195,9 @@ public sealed class FiArApDetailSource(MyErpDbContext db, ICurrentCompany compan
         IReadOnlyList<SupplierSelectionOption> options = partnerIds.Length == 0
             ? [] : await suppliers.SavedAsync(partnerIds, cancellationToken);
         var labels = options.ToDictionary(x => x.Id);
+        var invoiceNumbers = await NumbersAsync(purchaseInvoiceNumbers, actor.CompanyId,
+            payableById.Values.Select(x => sourceById.TryGetValue(x.PurchaseSourceId, out var s) ? s.SourceId : 0),
+            (source, ids) => source.GetInvoiceNumbersAsync(actor.CompanyId, ids, cancellationToken));
         var missing = new SortedSet<long>();
         var principals = new List<ArApPrincipalRecord>();
         var allocations = new List<ArApAllocationRecord>();
@@ -209,7 +218,7 @@ public sealed class FiArApDetailSource(MyErpDbContext db, ICurrentCompany compan
                     labelText = labelText[..ArApDetailAsOfRules.MaxLabelLength];
                 principals.Add(new ArApPrincipalRecord(payable.Id, actor.CompanyId, ArApDirection.Payable,
                     movement.PartnerId, labelText, "PUR", "PurchaseInvoice", source.SourceId,
-                    "PUR/PurchaseInvoice/" + source.SourceId.ToString(CultureInfo.InvariantCulture),
+                    Reference(invoiceNumbers, source.SourceId, "PUR/PurchaseInvoice/"),
                     movement.JournalId, movement.BusinessDate,
                     new DateTimeOffset(movement.PostingTime, clock.Offset), ArApSourceState.Posted,
                     SnapshotCutoffSequence, currency.Code, source.Currency, movement.BaseAmount));
@@ -256,6 +265,24 @@ public sealed class FiArApDetailSource(MyErpDbContext db, ICurrentCompany compan
             _ => throw new InternalErrorException(PayableInvalidCode, "Committed payable evidence is invalid: " + Describe(result.Errors))
         };
     }
+
+    /// <summary>經擁有模組的顯示用單號埠取得發票號碼（只供顯示）；未註冊或 ID 為空時回傳空集合。</summary>
+    private static async Task<IReadOnlyDictionary<long, string>> NumbersAsync<TSource>(IEnumerable<TSource>? sources,
+        long companyId, IEnumerable<long> ids, Func<TSource, long[], Task<IReadOnlyDictionary<long, string>>> read)
+        where TSource : class
+    {
+        var wanted = ids.Where(x => x > 0).Distinct().ToArray();
+        return companyId <= 0 || wanted.Length == 0 || sources is null
+            || PostingServiceSupport.SingleOrNull(sources) is not { } source
+            ? new Dictionary<long, string>() : await read(source, wanted);
+    }
+
+    /// <summary>單據參考：有效單號（非空且不超過報表欄寬）優先，否則保留 <c>模組/類型/ID</c>。</summary>
+    private static string Reference(IReadOnlyDictionary<long, string> numbers, long sourceId, string fallbackPrefix) =>
+        numbers.TryGetValue(sourceId, out var number) && !string.IsNullOrWhiteSpace(number)
+            && number.Length <= ArApDetailAsOfRules.MaxReferenceLength
+            ? number
+            : fallbackPrefix + sourceId.ToString(CultureInfo.InvariantCulture);
 
     /// <summary>Log-only diagnosis of an invalid read (the 500 body never carries this message).</summary>
     private static string Describe(IReadOnlyList<ArApDetailFieldError> errors) =>

@@ -189,6 +189,13 @@ describe('SD-QPRICE-UI quotation form pricing controls (WU-SD-005b2a)', () => {
     expect(text('sd-quote-pricing-0')).toContain('Price rule #5 (version 4)');
   });
 
+  it('SD-QPRICE-UI-010b edit shows saved decimals without trailing zeros', () => {
+    params = { id: '41' };
+    const { page } = create(savedJson('"pricingMode":"Legacy"').replace('"quantity":1,', '"quantity":24.000000,')
+      .replace('"unitPrice":100.5,', '"unitPrice":49.900000,').replace('"discountRate":0,', '"discountRate":0.0000,'));
+    expect(page.draft.lines[0]).toMatchObject({ quantity: '24', unitPrice: '49.9', discountRate: '0' });
+  });
+
   it('SD-QPRICE-UI-011 edit of a legacy line asks for a reason; an override line keeps its saved reason', () => {
     params = { id: '41' };
     const legacy = create(savedJson('"pricingMode":"Legacy"'));

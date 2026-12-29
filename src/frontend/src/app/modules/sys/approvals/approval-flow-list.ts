@@ -240,7 +240,7 @@ const SORTABLE = ['documentType', 'name'] as const;
                   </nz-select>
                 }
                 <input inputmode="decimal" [attr.aria-label]="'sys.approvalFlow.minAmount' | translate"
-                  [placeholder]="'sys.approvalFlow.minAmount' | translate" [attr.data-testid]="'sys-approval-flow-step-amount-' + (i + 1)"
+                  [placeholder]="'sys.approvalFlow.minAmountPlaceholder' | translate" [attr.data-testid]="'sys-approval-flow-step-amount-' + (i + 1)"
                   formControlName="minAmount" />
                 <span class="erp-approval-flow-form__step-actions">
                   <button nz-button nzSize="small" type="button" [disabled]="i === 0" [attr.data-testid]="'sys-approval-flow-step-up-' + (i + 1)"
@@ -291,7 +291,7 @@ const SORTABLE = ['documentType', 'name'] as const;
     .erp-approval-flow-form__hint { color: var(--erp-color-text-secondary, inherit); margin: 0; }
     .erp-approval-flow-form__steps { display: grid; gap: 8px; }
     .erp-approval-flow-form__step {
-      display: grid; grid-template-columns: 1.2fr 0.8fr 1.4fr 1fr auto; gap: 8px; align-items: center;
+      display: grid; grid-template-columns: 1.1fr 0.7fr 1.2fr 1.4fr auto; gap: 8px; align-items: center;
       border: 1px solid var(--erp-color-border); border-radius: 6px; padding: 8px; margin: 0;
     }
     .erp-approval-flow-form__step legend { font-size: 13px; padding: 0 4px; width: auto; margin: 0; border: 0; }

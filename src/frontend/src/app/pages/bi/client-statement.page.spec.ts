@@ -83,6 +83,22 @@ describe('BI-STMT-UI client statement page (WU-FI-009b2)', () => {
     expect(text('bi-stmt-empty')).toBeNull();
   });
 
+  it('BI-STMT-UI-015 the source column shows document numbers, else the translated document type', () => {
+    const { view, http, text, choose, render } = open();
+    choose(); view.load();
+    const numbered = (seq: number, kind: string, module: string, no: string | null) =>
+      `{"lineId":${seq},"businessDate":"2026-03-0${seq}","postingTime":"2026-03-0${seq}T10:00:00","postingSequence":${seq},`
+      + `"movementKind":"${kind}","sourceModule":"${module}","sourceId":${seq},"journalId":${50 + seq},"signedAmount":1,`
+      + `"runningBalance":${seq},"documentNo":${no === null ? 'null' : `"${no}"`}}`;
+    first(http).flush(page({ total: 4, lines: [numbered(1, 'Charge', 'SD', 'SI2026110001'), numbered(2, 'Credit', 'SD', 'SR2026110001'),
+      numbered(3, 'Allocation', 'FI', null), numbered(4, 'Allocation', 'XX', null)] }));
+    render();
+    expect(text('bi-stmt-source-1')).toBe('SI2026110001');
+    expect(text('bi-stmt-source-2')).toBe('SR2026110001');
+    expect(text('bi-stmt-source-3')).toBe('Collection settlement');
+    expect(text('bi-stmt-source-4')).toBe('XX #4');
+  });
+
   it('BI-STMT-UI-002 another page rereads the same manifest with unchanged criteria', () => {
     const { view, http, choose } = open();
     choose(); view.load();

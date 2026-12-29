@@ -45,6 +45,7 @@
 {"k":"input","x":692,"y":515,"w":250,"h":32,"d":1,"n":"Not invoiced (up to 0) | 0 | sd return create unbilled 7","ph":"0"},
 {"k":"text","x":692,"y":554,"w":247,"h":41,"t":"Credit SI2026110004 (2026-11-28, up to 10)","s":14},
 {"k":"input","x":692,"y":599,"w":250,"h":32,"d":1,"n":"Credit SI2026110004 (2026-11-28, up to 10) | 0 | sd return create billed 7 7","ph":"0"},
+{"k":"text","x":1020,"y":492,"w":8,"h":19,"t":"0","s":14,"a":"r"},
 {"k":"rule","x":24,"y":796,"w":1012,"h":1},
 {"k":"check","x":32,"y":649,"w":16,"h":16,"n":"Return DN2026110004 line 2 | sd return create select 8"},
 {"k":"text","x":64,"y":650,"w":115,"h":19,"t":"DN2026110004 #2","s":14},
@@ -60,6 +61,7 @@
 {"k":"input","x":692,"y":672,"w":250,"h":32,"d":1,"n":"Not invoiced (up to 0) | 0 | sd return create unbilled 8","ph":"0"},
 {"k":"text","x":692,"y":711,"w":247,"h":41,"t":"Credit SI2026110004 (2026-11-28, up to 30)","s":14},
 {"k":"input","x":692,"y":756,"w":250,"h":32,"d":1,"n":"Credit SI2026110004 (2026-11-28, up to 30) | 0 | sd return create billed 8 8","ph":"0"},
+{"k":"text","x":1020,"y":650,"w":8,"h":19,"t":"0","s":14,"a":"r"},
 {"k":"box","x":24,"y":810,"w":1012,"h":22,"n":"sd return create count"},
 {"k":"text","x":24,"y":811,"w":122,"h":19,"t":"0 of 2 lines selected","s":14},
 {"k":"button","x":24,"y":844,"w":94,"h":32,"t":"Save draft","s":14,"n":"sd return create submit","p":1}

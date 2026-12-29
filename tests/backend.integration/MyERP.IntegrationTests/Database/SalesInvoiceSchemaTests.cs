@@ -2,6 +2,7 @@ using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Storage;
 using MyERP.Modules.Finance.Contracts;
+using MyERP.Modules.Reporting.Contracts;
 using MyERP.Modules.Sales.Domain;
 using MyERP.Modules.Sales.Infrastructure;
 using MyERP.Shared.Infrastructure.Persistence;
@@ -351,6 +352,30 @@ public sealed class SalesInvoiceSchemaTests(TestDatabase database)
         await using var otherDb = Context(otherCompanyId);
         Assert.Equal("INV-F1", Assert.Single(await new SalesInvoiceNumberSource(otherDb)
             .GetInvoiceNumbersAsync(otherCompanyId, [foreign, first], Ct)).Value);
+    }
+
+    [Fact]
+    public async Task BiDocumentNumberPortAnswersOnlySdTypesOfTheCurrentCompany()
+    {
+        // BI-DOCNO-007: SD answers BI's display port for its own Invoice (FI source) rows; other modules' references,
+        // unknown SD types, foreign or missing IDs and a company that is not the current one give nothing.
+        var companyId = TestCompanies.Next();
+        var otherCompanyId = TestCompanies.Next();
+        var source = await SeedSourceAsync(companyId);
+        var invoice = await SeedInvoiceAsync(companyId, source, "B1");
+        var foreign = await SeedInvoiceAsync(otherCompanyId, await SeedSourceAsync(otherCompanyId), "B2");
+        await using var db = Context(companyId);
+        var port = new SalesReportDocumentNumberSource(db);
+
+        var numbers = await port.GetDocumentNumbersAsync(companyId, [new("SD", "Invoice", invoice),
+            new("SD", "Invoice", foreign), new("SD", "Invoice", invoice + 1_000_000), new("SD", "Unknown", invoice),
+            new("FI", "Invoice", invoice), new("SD", "Invoice", 0)], Ct);
+
+        Assert.Equal("SD", port.SourceModule);
+        Assert.Equal(new Dictionary<ReportDocumentRef, string> { [new("SD", "Invoice", invoice)] = "INV-B1" },
+            numbers.ToDictionary(x => x.Key, x => x.Value));
+        Assert.Empty(await port.GetDocumentNumbersAsync(otherCompanyId, [new("SD", "Invoice", invoice)], Ct));
+        await Assert.ThrowsAsync<ArgumentNullException>(() => port.GetDocumentNumbersAsync(companyId, null!, Ct));
     }
 
     private async Task<long> SeedInvoiceAsync(long companyId, Source source, string suffix)

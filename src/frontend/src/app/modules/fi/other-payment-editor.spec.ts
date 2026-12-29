@@ -117,4 +117,23 @@ describe('FI-OP-UI-007 editor actions', () => {
     const reload = fixture.nativeElement.querySelector('[data-testid="fi-op-reload"]') as HTMLElement;
     expect(reload.parentElement?.classList.contains('recover')).toBe(true);
   });
+
+  it('FI-OP-UI-038 a pristine create form is not dirty after its options load; a real edit is', async () => {
+    const fixture = TestBed.createComponent(OtherPaymentEditor);
+    fixture.componentRef.setInput('paymentId', null); fixture.detectChanges();
+    const http = TestBed.inject(HttpTestingController);
+    http.expectOne(r => r.url === '/api/v1/md/income-expense-categories').flush({ items: [
+      { id: 3, code: 'EX01', name: 'Power', direction: 'Expense', isActive: true, version: 1 }], totalCount: 1 });
+    http.expectOne(r => r.url === '/api/v1/md/fund-accounts').flush({ items: [
+      { id: 9, code: 'BK01', name: 'Main bank', isActive: true, version: 1 }], totalCount: 1 });
+    fixture.detectChanges(); await fixture.whenStable(); fixture.detectChanges();
+    const editor = fixture.componentInstance;
+    expect(editor.dirty(), JSON.stringify(editor.draft)).toBe(false);
+    const leave = new Event('beforeunload', { cancelable: true }) as BeforeUnloadEvent;
+    window.dispatchEvent(leave);
+    expect(leave.defaultPrevented).toBe(false);
+    const payee = fixture.nativeElement.querySelector('[data-testid="fi-op-payee"]') as HTMLInputElement;
+    payee.value = 'Power'; payee.dispatchEvent(new Event('input'));
+    expect(editor.dirty()).toBe(true);
+  });
 });

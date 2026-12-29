@@ -57,9 +57,9 @@ import { SalesSourceDetail, SalesSourceService, SalesSourceSummary, SalesSourceT
           [nzNoResult]="(failed() ? 'fi.salesSource.loadFailed' : filtered() ? 'fi.salesSource.noResults' : 'fi.salesSource.empty') | translate"
           data-testid="fi-source-table">
           <thead><tr>
-            <th nzColumnKey="id" [nzSortFn]="true">{{ 'fi.salesSource.fiId' | translate }}</th>
-            <th>{{ 'fi.salesSource.type' | translate }}</th><th>{{ 'fi.salesSource.sourceId' | translate }}</th>
-            <th>{{ 'fi.salesSource.customerId' | translate }}</th>
+            <th nzColumnKey="id" [nzSortFn]="true">{{ 'fi.salesSource.document' | translate }}</th>
+            <th>{{ 'fi.salesSource.type' | translate }}</th>
+            <th>{{ 'fi.salesSource.customer' | translate }}</th>
             <th nzColumnKey="businessDate" [nzSortFn]="true" nzSortOrder="descend">{{ 'fi.salesSource.date' | translate }}</th>
             <th class="num">{{ 'fi.salesSource.gross' | translate }}</th>
             <th class="num">{{ 'fi.salesSource.baseGross' | translate }}</th>
@@ -68,8 +68,9 @@ import { SalesSourceDetail, SalesSourceService, SalesSourceSummary, SalesSourceT
           </tr></thead>
           <tbody>@for (row of table.data; track row.id) {
             <tr [attr.data-testid]="'fi-source-row-' + row.id">
-              <td><a [href]="sourceHref(row.id)" (click)="onSourceClick($event, row.id)" [attr.data-testid]="'fi-source-view-' + row.id">#{{ row.id }}</a></td>
-              <td>{{ typeKey(row.sourceType) | translate }}</td><td>#{{ row.sourceId }}</td><td>#{{ row.customerId }}</td>
+              <td><a [href]="sourceHref(row.id)" (click)="onSourceClick($event, row.id)" [attr.data-testid]="'fi-source-view-' + row.id" [attr.translate]="row.sourceDocumentNo ? 'no' : null">@if (row.sourceDocumentNo) { {{ row.sourceDocumentNo }} } @else { {{ typeKey(row.sourceType) | translate }} }</a></td>
+              <td>{{ typeKey(row.sourceType) | translate }}</td>
+              <td [attr.data-testid]="'fi-source-customer-' + row.id">{{ party(row.customerCode, row.customerName) }}</td>
               <td>{{ row.businessDate }}</td><td class="num">{{ money(row.grossAmount) }}&nbsp;{{ row.currency }}</td>
               <td class="num">{{ money(row.baseGrossAmount) }}&nbsp;{{ row.baseCurrency }}</td>
               <td class="num">{{ row.openBaseAmount === null ? '—' : money(row.openBaseAmount) + ' ' + row.baseCurrency }}</td>
@@ -80,12 +81,11 @@ import { SalesSourceDetail, SalesSourceService, SalesSourceSummary, SalesSourceT
       </div>
       @if (detail(); as d) {
         <section class="detail" data-testid="fi-source-detail">
-          <header><h2>{{ typeKey(d.source.sourceType) | translate }} · #{{ d.source.sourceId }}</h2>
+          <header><h2 data-testid="fi-source-detail-title">{{ typeKey(d.source.sourceType) | translate }}{{ d.source.sourceDocumentNo ? ' · ' + d.source.sourceDocumentNo : '' }}</h2>
             <button nz-button type="button" (click)="closeDetail()">{{ 'fi.salesSource.close' | translate }}</button></header>
           <dl>
-            <dt>{{ 'fi.salesSource.fiId' | translate }}</dt><dd>#{{ d.source.id }}</dd>
-            <dt>{{ 'fi.salesSource.version' | translate }}</dt><dd>{{ d.source.sourceVersion }}</dd>
-            <dt>{{ 'fi.salesSource.customerId' | translate }}</dt><dd>#{{ d.source.customerId }}</dd>
+            <dt>{{ 'fi.salesSource.document' | translate }}</dt><dd translate="no">{{ d.source.sourceDocumentNo || '—' }}</dd>
+            <dt>{{ 'fi.salesSource.customer' | translate }}</dt><dd data-testid="fi-source-detail-customer">{{ party(d.source.customerCode, d.source.customerName) }}</dd>
             <dt>{{ 'fi.salesSource.date' | translate }}</dt><dd>{{ d.source.businessDate }}</dd>
             <dt>{{ 'fi.salesSource.net' | translate }}</dt><dd>{{ money(d.netAmount) }}&nbsp;{{ d.source.currency }}</dd>
             <dt>{{ 'fi.salesSource.tax' | translate }}</dt><dd>{{ money(d.taxAmount) }}&nbsp;{{ d.source.currency }}</dd>
@@ -94,7 +94,6 @@ import { SalesSourceDetail, SalesSourceService, SalesSourceSummary, SalesSourceT
             <dt>{{ 'fi.salesSource.baseTax' | translate }}</dt><dd>{{ money(d.baseTaxAmount) }}&nbsp;{{ d.source.baseCurrency }}</dd>
             <dt>{{ 'fi.salesSource.baseGross' | translate }}</dt><dd>{{ money(d.source.baseGrossAmount) }}&nbsp;{{ d.source.baseCurrency }}</dd>
             <dt>{{ 'fi.salesSource.exchangeRate' | translate }}</dt><dd>{{ d.exchangeRate }}</dd>
-            <dt>{{ 'fi.salesSource.receivable' | translate }}</dt><dd>{{ d.source.receivableId === null ? '—' : '#' + d.source.receivableId }}</dd>
             <dt>{{ 'fi.salesSource.open' | translate }}</dt><dd data-testid="fi-source-open">{{ d.source.openBaseAmount === null ? '—' : money(d.source.openBaseAmount) + ' ' + d.source.baseCurrency }}</dd>
             <dt>{{ 'fi.salesSource.journal' | translate }}</dt><dd>#{{ d.source.glJournalId }}</dd>
           </dl>
@@ -105,8 +104,8 @@ import { SalesSourceDetail, SalesSourceService, SalesSourceSummary, SalesSourceT
               <th>{{ 'fi.salesSource.invoiceLine' | translate }}</th><th class="num">{{ 'fi.salesSource.quantity' | translate }}</th>
               <th class="num">{{ 'fi.salesSource.gross' | translate }}</th><th class="num">{{ 'fi.salesSource.baseGross' | translate }}</th></tr></thead>
             <tbody>@for (a of d.allocations; track a.id) { <tr>
-              <td><button nz-button nzType="link" type="button" (click)="openKey('Invoice', a.originalSourceId)">#{{ a.originalSourceId }}</button></td>
-              <td><button nz-button nzType="link" type="button" (click)="view(a.creditSourceId)">#{{ a.creditSourceId }}</button></td>
+              <td><button nz-button nzType="link" type="button" (click)="openKey('Invoice', a.originalSourceId)">{{ a.originalDocumentNo || ('fi.salesSource.invoice' | translate) }}</button></td>
+              <td><button nz-button nzType="link" type="button" (click)="view(a.creditSourceId)">{{ a.creditDocumentNo || ('fi.salesSource.return' | translate) }}</button></td>
               <td>#{{ a.invoiceLineId }}</td><td class="num">{{ a.quantity }}</td>
               <td class="num">{{ money(a.grossAmount) }}</td><td class="num">{{ money(a.baseGrossAmount) }}</td>
             </tr> }</tbody>
@@ -168,6 +167,8 @@ export class SalesSourcePage {
     }); });
   }
   typeKey(type: SalesSourceType): string { return `fi.salesSource.${type.toLowerCase()}`; }
+  /** MD customer code · name; a customer MD no longer returns shows a dash rather than its internal ID. */
+  party(code: string | null | undefined, name: string | null | undefined): string { return code ? `${code} · ${name ?? ''}` : '—'; }
   money(value: string): string { return formatDecimalText(value, 'en-US'); }
   reset(): void { this.type = ''; this.customerId = ''; this.from = ''; this.to = ''; this.search(); }
   search(): void {

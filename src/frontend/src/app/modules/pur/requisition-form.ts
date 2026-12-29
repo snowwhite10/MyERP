@@ -48,21 +48,21 @@ export function requisitionFieldErrors(draft: RequisitionDraft): string[] {
       @if (savedNumber()) { <p role="status" class="success" data-testid="pur-form-success">{{ 'pur.requisition.saved' | translate:{ number: savedNumber() } }}</p> }
       @if (!editable()) { <p role="status" class="field-error" data-testid="pur-form-not-editable">{{ 'pur.requisition.notEditable' | translate }}</p> }
       <div class="header-fields">
-        <label><span>{{ 'pur.requisition.date' | translate }} <span class="required" aria-hidden="true">*</span></span>
+        <div><label><span>{{ 'pur.requisition.date' | translate }} <span class="required" aria-hidden="true">*</span></span>
           <input type="date" name="businessDate" autocomplete="off" [(ngModel)]="draft.businessDate" [disabled]="!editable()" [attr.aria-invalid]="fieldError('businessDate')" data-testid="pur-form-date" /></label>
         @if (fieldError('businessDate')) { <p class="field-error" role="alert">{{ 'pur.requisition.invalidDate' | translate }}</p> }
-        @if (serverFieldError('businessDate'); as message) { <p class="field-error" role="alert">{{ message }}</p> }
-        <label>{{ 'pur.requisition.remark' | translate }}
+        @if (serverFieldError('businessDate'); as message) { <p class="field-error" role="alert">{{ message }}</p> }</div>
+        <div><label>{{ 'pur.requisition.remark' | translate }}
           <input name="remark" autocomplete="off" [(ngModel)]="draft.remark" maxlength="501" [disabled]="!editable()" [attr.aria-invalid]="fieldError('remark')" data-testid="pur-form-remark" /></label>
         @if (fieldError('remark')) { <p class="field-error" role="alert">{{ 'pur.requisition.maxRemark' | translate }}</p> }
-        @if (serverFieldError('remark'); as message) { <p class="field-error" role="alert">{{ message }}</p> }
+        @if (serverFieldError('remark'); as message) { <p class="field-error" role="alert">{{ message }}</p> }</div>
       </div>
       <h2>{{ 'pur.requisition.lines' | translate }}</h2>
       @if (fieldError('lines')) { <p class="field-error" role="alert">{{ 'pur.requisition.lineRange' | translate }}</p> }
       @for (line of draft.lines; track line; let index = $index) {
         <div class="line" [attr.data-testid]="'pur-form-line-' + index">
           <div><label><span>{{ 'pur.requisition.itemChoice' | translate }} <span class="required" aria-hidden="true">*</span></span>
-            <button nz-button type="button" (click)="chooseItem(line)" [disabled]="saving() || !editable()" [attr.data-testid]="'pur-form-item-' + index"
+            <button nz-button type="button" class="picker" [class.empty]="!line.itemId" (click)="chooseItem(line)" [disabled]="saving() || !editable()" [attr.data-testid]="'pur-form-item-' + index"
               [attr.title]="!editable() ? ('pur.requisition.notEditable' | translate) : itemLabel(line.itemId)" [attr.aria-label]="'pur.requisition.chooseItem' | translate">
               {{ itemLabel(line.itemId) }}</button></label>
             @if (itemInactive(line.itemId)) { <p class="field-error">{{ 'pur.requisition.inactiveItem' | translate }}</p> }
@@ -95,7 +95,7 @@ export function requisitionFieldErrors(draft: RequisitionDraft): string[] {
           [attr.title]="!editable() ? ('pur.requisition.notEditable' | translate) : saving() ? ('pur.requisition.busy' | translate) : null"
           data-testid="pur-form-save">{{ 'pur.requisition.save' | translate }}</button></div>
     </section>`,
-  styles: `.requisition-form{display:grid;gap:16px;color:var(--erp-color-text)}header,.header-fields,.actions{display:flex;gap:16px;align-items:center;flex-wrap:wrap}header{justify-content:space-between}h1{margin:0;font-size:20px;text-wrap:balance}h2{margin:0;font-size:16px}.header-fields label,.line label{display:grid;gap:4px}.required{color:var(--erp-color-error-text)}.line{display:grid;grid-template-columns:repeat(4,minmax(140px,1fr)) auto;gap:10px;padding:12px;border:1px solid var(--erp-color-border);border-radius:4px}.line>div{min-width:0}.line input,.header-fields input,.line button{min-height:32px;width:100%;background:var(--erp-color-bg-container);color:var(--erp-color-text);border:1px solid var(--erp-color-border);border-radius:4px}.line input:focus-visible,.header-fields input:focus-visible{outline:2px solid var(--erp-color-primary)}.line button{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.line button:disabled{opacity:.55;cursor:not-allowed}.line input[inputmode=decimal]{font-variant-numeric:tabular-nums}.header-fields input[aria-invalid=true],.line input[aria-invalid=true]{border-color:var(--erp-color-error-text)}.field-error{color:var(--erp-color-error-text);margin:4px 0;font-size:12px}.success{color:var(--erp-color-success)}@media(max-width:900px){.line{grid-template-columns:repeat(2,minmax(0,1fr))}}`,
+  styles: `.requisition-form{display:grid;gap:16px;color:var(--erp-color-text)}header,.actions{display:flex;gap:16px;align-items:center;flex-wrap:wrap}.header-fields{display:grid;grid-template-columns:minmax(160px,220px) minmax(0,1fr);gap:16px;align-items:start}.header-fields>div{display:grid;gap:4px;min-width:0}header{justify-content:space-between}h1{margin:0;text-wrap:balance}h2{margin:0}.header-fields label,.line label{display:grid;gap:4px}.required{color:var(--erp-color-error-text)}.line{display:grid;grid-template-columns:repeat(4,minmax(140px,1fr)) auto;gap:10px;padding:12px;border:1px solid var(--erp-color-border);border-radius:4px}.line>div{min-width:0}.line input,.header-fields input,.line button{min-height:32px;width:100%;background:var(--erp-color-bg-container);color:var(--erp-color-text);border:1px solid var(--erp-color-border);border-radius:4px}.line input:focus-visible,.header-fields input:focus-visible{outline:2px solid var(--erp-color-primary)}.line .picker{height:auto;padding-block:4px;line-height:1.4;white-space:normal;overflow-wrap:anywhere;text-align:left}.line .picker.empty{color:var(--erp-color-text-secondary)}.line button:disabled{opacity:.55;cursor:not-allowed}.line input[inputmode=decimal]{font-variant-numeric:tabular-nums}.header-fields input[aria-invalid=true],.line input[aria-invalid=true]{border-color:var(--erp-color-error-text)}.field-error{color:var(--erp-color-error-text);margin:4px 0;font-size:12px}.success{color:var(--erp-color-success)}@media(max-width:900px){.line{grid-template-columns:repeat(2,minmax(0,1fr))}}`,
 })
 export class RequisitionForm implements HasUnsavedChanges {
   private readonly route = inject(ActivatedRoute); private readonly router = inject(Router);
@@ -138,7 +138,7 @@ export class RequisitionForm implements HasUnsavedChanges {
     this.baseline = JSON.stringify(this.draft); this.cdr.markForCheck();
   }, error: e => { if (revision === this.revision) this.showError(e); } }); }
   itemLabel(id: number | null): string { const item = id ? this.items.get(id) : null;
-    return item ? `${item.code} · ${item.name}` : id ? `#${id}` : '—'; }
+    return item ? `${item.code} · ${item.name}` : id ? `#${id}` : this.translate.instant('pur.requisition.itemPlaceholder'); }
   itemInactive(id: number | null): boolean { return id !== null && this.items.get(id)?.isActive === false; }
   chooseItem(line: RequisitionLineDraft): void { const revision = this.revision;
     this.dialogs.select<RequisitionItemOption>({ titleKey: 'pur.requisition.chooseItem',

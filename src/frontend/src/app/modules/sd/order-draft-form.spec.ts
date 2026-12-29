@@ -58,6 +58,13 @@ describe('SD-ORDER-EDIT-001 saved draft mapping', () => {
     expect(validateOrderDraft(mapped!.draft)).toEqual({});
   });
 
+  it('shows saved decimals without trailing zeros and keeps their exact digits', () => {
+    const mapped = orderEditDraft({ ...saved(), lines: [{ ...saved().lines[0], quantity: '24.000000',
+      unitPrice: '49.900000', discountRate: '0.0000' }] });
+    expect(mapped?.draft.lines[0]).toMatchObject({ quantity: '24', unitPrice: '49.9', discountRate: '0' });
+    expect(orderDraftJson(mapped!.draft)).toContain('"quantity":24,"unitPrice":49.9,"discountRate":0');
+  });
+
   it('does not offer a mutable draft for a converted, delivered or immutable order', () => {
     expect(orderEditDraft({ ...saved(), status: 'Pending' })).toBeNull();
     expect(orderEditDraft({ ...saved(), sourceQuotationId: 3 })).toBeNull();

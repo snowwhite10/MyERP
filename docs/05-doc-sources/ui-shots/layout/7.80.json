@@ -1,4 +1,4 @@
-{"frame":true,"width":1060,"active":"Tax codes & rates","modal":{"x":140,"y":44,"w":560,"h":490},"items":[
+{"frame":true,"width":1060,"active":"Tax codes & rates","modal":{"x":140,"y":44,"w":560,"h":499},"items":[
 {"k":"box","x":-220,"y":-56,"w":1280,"h":800},
 {"k":"text","x":24,"y":26,"w":157,"h":27,"t":"Tax codes & rates","s":20},
 {"k":"button","x":976,"y":24,"w":60,"h":32,"t":"New","s":14,"n":"md tax code create","p":1},
@@ -78,14 +78,14 @@
 {"k":"text","x":164,"y":60,"w":192,"h":21,"l":1,"t":"Calculate tax with EXEMPT","s":16},
 {"k":"text","x":164,"y":124,"w":488,"h":41,"l":1,"t":"Uses the rate covering the date and rounds by the currency's amount decimals. Gross = net + tax.","s":14},
 {"k":"text","x":164,"y":176,"w":56,"h":19,"l":1,"t":"Direction","s":14},
-{"k":"select","x":164,"y":205,"w":512,"h":23,"l":1,"t":"Input (purchases)","n":"Direction | md tax calc direction | direction"},
-{"k":"text","x":164,"y":237,"w":84,"h":19,"l":1,"t":"Business date","s":14},
-{"k":"date","x":164,"y":266,"w":512,"h":34,"l":1,"t":"2026-12-28","n":"Business date | md tax calc date | date"},
-{"k":"text","x":164,"y":309,"w":55,"h":19,"l":1,"t":"Currency","s":14},
-{"k":"input","x":164,"y":338,"w":512,"h":32,"l":1,"n":"Currency | md tax calc currency | currencyCode"},
-{"k":"text","x":164,"y":379,"w":50,"h":19,"l":1,"t":"Amount","s":14},
-{"k":"input","x":164,"y":408,"w":512,"h":32,"l":1,"n":"Amount | md tax calc amount | amount"},
-{"k":"check","x":164,"y":451,"w":13,"h":13,"l":1,"n":"Amount includes tax | md tax calc includes | priceIncludesTax"},
-{"k":"text","x":177,"y":449,"w":126,"h":19,"l":1,"t":"Amount includes tax","s":14},
-{"k":"button","x":164,"y":478,"w":512,"h":32,"l":1,"t":"Calculate","s":14,"n":"md tax calc submit","p":1}
+{"k":"select","x":164,"y":205,"w":512,"h":32,"l":1,"t":"Input (purchases)","n":"Direction | md tax calc direction | direction"},
+{"k":"text","x":164,"y":246,"w":84,"h":19,"l":1,"t":"Business date","s":14},
+{"k":"date","x":164,"y":275,"w":512,"h":34,"l":1,"t":"2026-12-29","n":"Business date | md tax calc date | date"},
+{"k":"text","x":164,"y":318,"w":55,"h":19,"l":1,"t":"Currency","s":14},
+{"k":"input","x":164,"y":347,"w":512,"h":32,"l":1,"n":"Currency | md tax calc currency | currencyCode"},
+{"k":"text","x":164,"y":388,"w":50,"h":19,"l":1,"t":"Amount","s":14},
+{"k":"input","x":164,"y":417,"w":512,"h":32,"l":1,"n":"Amount | md tax calc amount | amount"},
+{"k":"check","x":164,"y":460,"w":13,"h":13,"l":1,"n":"Amount includes tax | md tax calc includes | priceIncludesTax"},
+{"k":"text","x":185,"y":458,"w":126,"h":19,"l":1,"t":"Amount includes tax","s":14},
+{"k":"button","x":164,"y":487,"w":512,"h":32,"l":1,"t":"Calculate","s":14,"n":"md tax calc submit","p":1}
 ]}

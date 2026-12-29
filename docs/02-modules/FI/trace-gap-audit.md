@@ -161,7 +161,7 @@ WU-DOC-P1-FI-BOUNDARY-B：6.11～6.20（子功能名稱已在第一部分補齊�
 
 ## 測試追溯：再轉換 25 個表（227 列）
 
-規則同第一、二部分，用 `logs/tmp/fib/convert3.js`（以 convert2.js 為基礎，多兩條前處理：`REQ_F4115.11.1/.11.3` 的「/.11.3」寫法視為完整子編號；「REQ_F4116.5.3, REQ_F4115.13.1」這類跨模組並列在第二個 `REQ_F` 前斷開，不把 19.1 誤當 4117 的編號）。沒有重複 ID 或未知 REQ_F。
+規則同第一、二部分，用 `logs/tmp/fib/convert3.js`（以 convert2.js 為基礎，多兩條前處理：`REQ_F4115.11.1/.11.3` 的「/.11.3」寫法視為完整子編號；「REQ_F4116.5.2, REQ_F4115.13.1」這類跨模組並列在第二個 `REQ_F` 前斷開，不把 19.1 誤當 4117 的編號）。沒有重複 ID 或未知 REQ_F。
 
 - 混合狀態的設計表（有 PASS 也有 TODO／PARTIAL／DEFERRED）：009d 對帳單來源（FI-STMT-001～024）、010 現金簿（FI-CASH-001～026）。狀態欄原文保留，不改為完成。
 - 已執行的檢查點表：012a1 Draft 儲存（FI-FA-SCHEMA）、資產類別科目對照（FI-FA-MAP）、MD 資產類別讀取邊界（FI-FA-CLASS）、012a2 建立／修改（FI-FA-SOURCE）、FI-FA-DRAFT-HTTP、FI-FA-CAPITALIZE、FI-FA-POSTING-READ、FI-FA-CLASS-UI；BI-003a3c 未結應收擁有者證據（BI-FI-AR-009～011）；BI-001a15 應付明細 SQL（FI-RPT-AP-001～010）。

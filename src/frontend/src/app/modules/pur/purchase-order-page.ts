@@ -22,7 +22,7 @@ import {
   PURCHASE_ORDER_EXPORT_FILE, PURCHASE_ORDER_REASON_MAX, PURCHASE_ORDER_SORTS, PURCHASE_ORDER_STATUSES, PurchaseOrderActionFailure,
   PurchaseOrderActionResult, PurchaseOrderDetail, PurchaseOrderExportFailure, PurchaseOrderFilter, PurchaseOrderFilterIssue,
   PurchaseOrderLine, PurchaseOrderReasonIssue, PurchaseOrderRequisitionLineOption, PurchaseOrderService, PurchaseOrderStatus,
-  PurchaseOrderSummary, PurchaseOrderSupplierOption,
+  PurchaseOrderShortage, PurchaseOrderSummary, PurchaseOrderSupplierOption,
   PURCHASE_ORDER_ERROR_CODES, purchaseOrderActionFailure, purchaseOrderCancelReasonIssue, purchaseOrderExportFailure,
   purchaseOrderFilterIssue, purchaseOrderMoney,
 } from './purchase-order.service';
@@ -139,7 +139,7 @@ const EMPTY_FILTER: PurchaseOrderFilter = { keyword: '', from: '', to: '', statu
         @if (actionFailure(); as failure) { <div class="action-error" aria-live="polite">
           <erp-api-error-display data-testid="pur-order-action-error" [messageKey]="failure.key" [traceId]="failure.traceId" [details]="failure.fields" />
           @if (failure.shortages.length || failure.lineNos.length) { <ul class="action-details" data-testid="pur-order-action-details">
-            @for (s of failure.shortages; track s.requisitionLineId) { <li>{{ 'pur.order.shortageDetail' | translate: { line: s.requisitionLineId,
+            @for (s of failure.shortages; track s.requisitionLineId) { <li>{{ 'pur.order.shortageDetail' | translate: { line: shortageSource(d, s),
               orders: s.orderLineNos.join(', '), requested: s.requested, available: s.available } }}</li> }
             @if (failure.lineNos.length) { <li>{{ 'pur.order.invalidLines' | translate: { lines: failure.lineNos.join(', ') } }}</li> }
           </ul> } </div> }
@@ -177,14 +177,14 @@ const EMPTY_FILTER: PurchaseOrderFilter = { keyword: '', from: '', to: '', statu
             @if (step.actedAt) { · {{ time(step.actedAt) }} } @if (step.comment) { · “{{ step.comment }}” }</li> }</ol></div> }
       </section> }
     </section>`,
-  styles: `.orders{display:grid;gap:16px;color:var(--erp-color-text)}header{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}h1{font-size:20px;margin:0;text-wrap:balance}
-    .filters{display:flex;gap:8px;align-items:end;flex-wrap:wrap}.filters label{display:grid;gap:4px;font-size:12px}
+  styles: `.orders{display:grid;gap:16px;color:var(--erp-color-text)}header{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}h1{margin:0;text-wrap:balance}
+    .filters{display:flex;gap:8px;align-items:end;flex-wrap:wrap}.filters label{display:grid;gap:4px}
     .filters input,.filters select{min-height:32px;background:var(--erp-color-bg-container);color:var(--erp-color-text);border:1px solid var(--erp-color-border);border-radius:4px;padding:0 6px}
     .filters input[type=number]{width:120px}
-    .supplier-filter{display:grid;gap:4px;font-size:12px}.picker{display:flex;gap:4px;align-items:center}
+    .supplier-filter{display:grid;gap:4px}.picker{display:flex;gap:4px;align-items:center}
     .picked{min-height:32px;min-width:140px;max-width:260px;display:inline-flex;align-items:center;padding:0 8px;border:1px solid var(--erp-color-border);border-radius:4px;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
     .picked.none{color:var(--erp-color-text-secondary)}.field-error{color:var(--erp-color-error-text);margin:0}
-    .export{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.hint{color:var(--erp-color-text-secondary);font-size:12px;margin:0}
+    .export{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.hint{color:var(--erp-color-text-secondary);margin:0}
     .num{text-align:right;font-variant-numeric:tabular-nums}
     .detail{padding:16px;border:1px solid var(--erp-color-border);border-radius:8px;display:grid;gap:12px;min-width:0}
     .detail-head{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.detail-head h2{margin:0;font-size:18px}.spacer{flex:1}
@@ -269,6 +269,11 @@ export class PurchaseOrderPage {
   money(value: string | null): string { return purchaseOrderMoney(value); }
   /** "code · name" from the saved MD reference; `#id` when the supplier was deleted. */
   supplier(x: PurchaseOrderSummary | PurchaseOrderDetail): string { return savedReferenceLabel(x.supplierCode, x.supplierName, x.supplierId); }
+  /** Short requisition line named as "requisition no. #line no." from the order's own lines; `#id` only when no line names it. */
+  shortageSource(d: PurchaseOrderDetail, s: PurchaseOrderShortage): string {
+    const line = d.lines.find(l => l.requisitionLineId === s.requisitionLineId && l.requisitionDocumentNo && l.requisitionLineNo);
+    return line ? `${line.requisitionDocumentNo} #${line.requisitionLineNo}` : `#${s.requisitionLineId}`;
+  }
   /**
    * The supplier chooser reads the approved active suppliers of 介面 3.2 / 3.3 (PUR.ORDER.CREATE or EDIT, ADR-216). Users with
    * only VIEW keep the numeric supplier ID filter, so no one loses the filter.

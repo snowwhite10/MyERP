@@ -346,8 +346,8 @@ export class SalesQuotationCreatePage {
     this.draft = { customerId: saved.customerId, businessDate: saved.businessDate,
       expiryDate: saved.expiryDate, remark: saved.remark ?? '',
       lines: saved.lines.map(line => ({ lineNo: line.lineNo, itemId: line.itemId,
-        quantity: String(line.quantity), unitPrice: String(line.unitPrice),
-        discountRate: String(line.discountRate), currencyCode: saved.currencyCode,
+        quantity: trimDecimalText(String(line.quantity)), unitPrice: trimDecimalText(String(line.unitPrice)),
+        discountRate: trimDecimalText(String(line.discountRate)), currencyCode: saved.currencyCode,
         taxRateId: line.taxRateId, pricingRuleId: line.pricingRuleId ?? null,
         pricingRuleVersion: line.pricingRuleId != null ? line.pricingRuleVersion ?? null : null,
         overrideReason: line.pricingMode === 'Override' ? line.overrideReason ?? '' : '' })) };

@@ -80,7 +80,7 @@
 {"k":"text","x":19,"y":124,"w":774,"h":41,"l":1,"t":"Download a template, select an xlsx or CSV file (up to 2 MB and 1,000 rows), then preview. Existing codes are skipped. Correct every error before committing.","s":14},
 {"k":"button","x":19,"y":181,"w":121,"h":32,"l":1,"t":"XLSX template","s":14,"n":"md customer import xlsx"},
 {"k":"button","x":148,"y":181,"w":116,"h":32,"l":1,"t":"CSV template","s":14,"n":"md customer import csv"},
-{"k":"file","x":272,"y":183,"w":257,"h":28,"l":1,"n":"md customer import file"},
+{"k":"file","x":272,"y":181,"w":257,"h":32,"l":1,"n":"md customer import file"},
 {"k":"button","x":537,"y":181,"w":80,"h":32,"l":1,"t":"Preview","s":14,"n":"md customer import preview","d":1},
 {"k":"button","x":666,"y":225,"w":73,"h":32,"l":1,"t":"Cancel","s":14},
 {"k":"button","x":747,"y":225,"w":74,"h":32,"l":1,"t":"Import","s":14,"n":"md customer import commit","d":1}

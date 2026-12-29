@@ -77,7 +77,9 @@ describe('BI-SSTMT-UI supplier statement page (WU-FI-009b3)', () => {
     expect(summary).toContain('Payables');
     expect(summary).toContain('Payments applied');
     expect(text('bi-stmt-line-1')).toContain('Payable');
-    expect(text('bi-stmt-line-1')).toContain('PUR #201');
+    // Without a document number from the owning module, the source is the translated document type, not a module code.
+    expect(text('bi-stmt-source-1')).toBe('Purchase invoice');
+    expect(text('bi-stmt-source-2')).toBe('Payment write-off');
     expect(text('bi-stmt-line-2')).toContain('Payment applied');
     expect(select).toHaveBeenCalledWith(expect.objectContaining({ titleKey: 'layout.statement.supplier.choose' }));
   });

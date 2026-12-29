@@ -60,7 +60,7 @@ import { DueType, PaymentTerm, PaymentTermService, validPaymentRule } from './pa
       </nz-table>
       }
     </erp-list-page>
-    <nz-modal [nzVisible]="dialogOpen()" [nzTitle]="'md.paymentTerm.formTitle' | translate"
+    <nz-modal [nzVisible]="dialogOpen()" [nzTitle]="(editing() ? 'md.paymentTerm.editTitle' : 'md.paymentTerm.createTitle') | translate"
       [nzOkText]="'common.action.save' | translate" [nzCancelText]="'common.action.cancel' | translate"
       [nzOkLoading]="saving()" (nzOnOk)="save()" (nzOnCancel)="closeDialog()">
       <ng-container *nzModalContent>

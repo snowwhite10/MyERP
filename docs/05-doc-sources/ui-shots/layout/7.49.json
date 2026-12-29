@@ -66,7 +66,7 @@
 {"k":"box","x":-220,"y":-56,"w":1280,"h":800},
 {"k":"link","x":626,"y":44,"w":54,"h":54,"l":1,"s":14,"n":"Close"},
 {"k":"rule","x":160,"y":98,"w":520,"h":1,"l":1},
-{"k":"text","x":184,"y":60,"w":123,"h":21,"l":1,"t":"Process category","s":16},
+{"k":"text","x":184,"y":60,"w":155,"h":21,"l":1,"t":"Edit process category","s":16},
 {"k":"text","x":184,"y":124,"w":32,"h":19,"l":1,"t":"Code","s":14},
 {"k":"input","x":184,"y":153,"w":472,"h":32,"l":1,"t":"CUT","d":1,"n":"Code | md process code | code"},
 {"k":"text","x":184,"y":194,"w":37,"h":19,"l":1,"t":"Name","s":14},
@@ -74,7 +74,7 @@
 {"k":"text","x":184,"y":264,"w":63,"h":19,"l":1,"t":"Sort order","s":14},
 {"k":"input","x":184,"y":293,"w":472,"h":32,"l":1,"t":"10","n":"Sort order | md process sort | sortOrder"},
 {"k":"check","x":184,"y":336,"w":13,"h":13,"l":1,"v":1,"n":"Active | md process active | isActive"},
-{"k":"text","x":197,"y":334,"w":38,"h":19,"l":1,"t":"Active","s":14},
+{"k":"text","x":205,"y":334,"w":38,"h":19,"l":1,"t":"Active","s":14},
 {"k":"rule","x":160,"y":379,"w":520,"h":1,"l":1},
 {"k":"button","x":523,"y":390,"w":73,"h":32,"l":1,"t":"Cancel","s":14},
 {"k":"button","x":603,"y":390,"w":61,"h":32,"l":1,"t":"Save","s":14,"p":1}

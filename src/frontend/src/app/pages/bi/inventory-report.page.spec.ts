@@ -20,9 +20,10 @@ const BALANCE_A = '{"itemId":5,"warehouseId":2,"locationId":9,"openingQuantity":
   + '"outboundQuantity":0.5,"closingQuantity":12345678901236.623456,"negativeClosing":false}';
 const BALANCE_NEG = '{"itemId":6,"warehouseId":3,"locationId":null,"openingQuantity":0,"inboundQuantity":0,'
   + '"outboundQuantity":2,"closingQuantity":-2,"negativeClosing":true}';
-const move = (id: number, type: string, direction: string, item = 5, warehouse = 2, location: number | null = 9) =>
+const move = (id: number, type: string, direction: string, item = 5, warehouse = 2, location: number | null = 9, documentNo?: string) =>
   `{"movementId":${id},"sourceType":"${type}","sourceId":${id * 10},"sourceLineNo":1,"direction":"${direction}","itemId":${item},`
-  + `"warehouseId":${warehouse},"locationId":${location ?? 'null'},"quantity":2.5,"businessDate":"2026-11-02","postedAt":"2026-11-02T09:15:30"}`;
+  + `"warehouseId":${warehouse},"locationId":${location ?? 'null'},"quantity":2.5,"businessDate":"2026-11-02","postedAt":"2026-11-02T09:15:30"`
+  + `${documentNo ? `,"documentNo":"${documentNo}"` : ''}}`;
 const SUMMARY = '{"itemId":5,"warehouseId":2,"locationId":9,"direction":"In","movementCount":2,"quantity":3}';
 const page = (opts: { items?: string[]; total?: number; page?: number; next?: string | null; set?: string | null; totals?: string } = {}) =>
   `{"from":"2026-11-01","through":"2026-11-30","queriedAt":"2026-12-11T06:00:00+08:00","expiresAt":"2026-12-11T06:10:00+08:00",`
@@ -121,10 +122,14 @@ describe('BI-INV-UI inventory report page (WU-BI-002c7c)', () => {
     view.switchView('inventory-flow-detail');
     let req = one(http, 'inventory-flow-detail');
     expect(query(req)).toBe('from=2026-11-01&through=2026-11-30&pageSize=50&page=1&sourceSetToken=SET1');
-    req.flush(page({ items: [move(1, 'TRANSFER', 'Out'), move(2, 'TRANSFER', 'In', 5, 7, null)], total: 2 })); render();
+    req.flush(page({ items: [move(1, 'TRANSFER', 'Out', 5, 2, 9, 'TR2026110001'), move(2, 'TRANSFER', 'In', 5, 7, null)], total: 2 })); render();
     const out = text('bi-inv-row-1')!;
     expect(out).toContain('2026-11-02'); expect(out).toContain('2026-11-02 09:15'); expect(out).toContain('Stock transfer');
-    expect(out).toContain('#10 / 1'); expect(out).toContain('Out'); expect(out).toContain('2.5');
+    expect(out).toContain('Out'); expect(out).toContain('2.5');
+    // The document is the owning module's number with the line; never the internal source ID.
+    expect(text('bi-inv-document-1')).toBe('TR2026110001 / 1');
+    expect(text('bi-inv-document-2')).toBe('—');
+    expect(out).not.toContain('#10');
     expect(text('bi-inv-row-2')).toContain('In');
     expect(text('bi-inv-row-2')).toContain('#7');
     view.switchView('inventory-flow-summary');

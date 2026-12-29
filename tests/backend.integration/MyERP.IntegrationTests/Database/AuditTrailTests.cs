@@ -162,6 +162,23 @@ public sealed class AuditTrailTests(TestDatabase database)
     }
 
     [Fact]
+    public async Task ReportSnapshotTables_AreNotAudited()
+    {
+        var companyId = TestCompanies.Next();
+        var (db, _) = Create(companyId);
+        await using (db)
+        {
+            var manifest = new TestReportManifest { RowsJson = "[{\"id\":1}]" };
+            var order = new TestOrder { DocNo = "SO-M1", Amount = 1m };
+            db.AddRange(manifest, order);
+            await db.SaveChangesAsync(Ct);
+
+            (await EntriesAsync("tst_report_manifest", manifest.Id)).Should().BeEmpty("running a report is not a user data change");
+            (await EntriesAsync("tst_order", order.Id)).Should().ContainSingle().Which.Action.Should().Be(AuditActions.Create);
+        }
+    }
+
+    [Fact]
     public async Task RolledBackTransaction_LeavesNoAuditEntries()
     {
         var companyId = TestCompanies.Next();

@@ -158,7 +158,7 @@ const SOURCES: Readonly<Record<string, string>> = {
           <tbody>@for (row of arApRows(); track row.principalId) {
             <tr [attr.data-testid]="'bi-fin-row-' + row.principalId">
               <td>{{ row.businessDate }}</td><td translate="no">{{ row.partnerLabel || '#' + row.partnerId }}</td>
-              <td translate="no">{{ row.documentReference }}</td><td [attr.data-testid]="'bi-fin-source-' + row.principalId">{{ sourceLabel(row) }}</td>
+              <td class="nowrap" translate="no" [attr.data-testid]="'bi-fin-document-' + row.principalId">{{ row.documentReference }}</td><td [attr.data-testid]="'bi-fin-source-' + row.principalId">{{ sourceLabel(row) }}</td>
               <td translate="no">{{ row.documentCurrency }}</td>
               <td class="number">{{ amount(row.originalBase) }}</td><td class="number">{{ amount(row.creditBase) }}</td>
               <td class="number">{{ amount(row.settlementBase) }}</td><td class="number" [class.open]="row.isOutstanding">{{ amount(row.openBase) }}</td>
@@ -197,6 +197,7 @@ const SOURCES: Readonly<Record<string, string>> = {
     dd { margin: 0; overflow-wrap: anywhere; }
     .number { font-variant-numeric: tabular-nums; text-align: end; }
     .summary .number { text-align: start; }
+    .nowrap { white-space: nowrap; }
     td.open { font-weight: 600; }
     .rerun { justify-self: start; }
   `,

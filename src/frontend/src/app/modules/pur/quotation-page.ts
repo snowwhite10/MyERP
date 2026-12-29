@@ -79,13 +79,15 @@ export function taxRateOptionReason(quoteDate: string, loadedFor: string | null,
           <td>{{ row.currentRevisionNo }}</td><td>{{ row.quoteDate }}</td><td>{{ row.validUntil }}</td></tr> }</tbody>
       </nz-table>
       @if (detail(); as d) { <section class="detail" data-testid="pur-quotation-detail">
-        <button nz-button (click)="closeDetail()" [attr.aria-label]="'pur.quotation.closeDetail' | translate">×</button>
-        <h2 data-testid="pur-quotation-detail-title">{{ 'pur.quotation.supplier' | translate }} {{ supplier(d) }} · {{ statusKey(d.status) | translate }}</h2>
+        <div class="detail-head">
+          <h2 data-testid="pur-quotation-detail-title">{{ 'pur.quotation.supplier' | translate }} {{ supplier(d) }} · {{ statusKey(d.status) | translate }}</h2>
+          <button nz-button type="button" (click)="closeDetail()" [attr.aria-label]="'pur.quotation.closeDetail' | translate"
+            [attr.title]="'pur.quotation.closeDetail' | translate">×</button></div>
         @if (d.isExpired) { <p>{{ 'pur.quotation.expired' | translate }}</p> }
-        @if (canQuote() && rfq()?.status === 'Sent' && d.status === 'Active' && !d.isExpired) {
+        @if (canQuote() && rfq()?.status === 'Sent' && d.status === 'Active' && !d.isExpired) { <div class="actions">
           <button nz-button type="button" (click)="startRevision(d)" data-testid="pur-quotation-revise">{{ 'pur.quotation.revise' | translate }}</button>
           <button nz-button nzDanger type="button" (click)="confirmWithdraw(d)" [disabled]="saving()"
-            data-testid="pur-quotation-withdraw">{{ 'pur.quotation.withdraw' | translate }}</button>
+            data-testid="pur-quotation-withdraw">{{ 'pur.quotation.withdraw' | translate }}</button></div>
         }
         <p>{{ 'pur.quotation.currentRevision' | translate }}: {{ d.currentRevisionNo }}</p>
         <h3>{{ 'pur.quotation.history' | translate }}</h3>
@@ -154,7 +156,7 @@ export function taxRateOptionReason(quoteDate: string, loadedFor: string | null,
       </section> }
       @if (success()) { <p role="status" class="success" data-testid="pur-quotation-success">{{ success()! | translate }}</p> }
     </section>`,
-  styles: `.quotes{display:grid;gap:16px;color:var(--erp-color-text)}header,.filters,.fields,.actions{display:flex;gap:8px;align-items:end;flex-wrap:wrap}h1{font-size:20px;margin:0;text-wrap:balance}.filters label,.fields label,.edit-line label{display:grid;gap:4px;font-size:12px}small{color:var(--erp-color-error-text);max-width:220px}small.reason{color:var(--erp-color-text-secondary)}.filters input,.filters select,.editor input,.editor select{min-height:32px;background:var(--erp-color-bg-container);color:var(--erp-color-text);border:1px solid var(--erp-color-border);border-radius:4px}.filters input[type=number]{width:120px}.fields select[name=quoteSupplier]{min-width:300px;max-width:100%}.detail,.editor{padding:16px;border:1px solid var(--erp-color-border);overflow-x:auto}.detail table{width:100%}.detail th,.detail td{padding:6px;text-align:left;border-bottom:1px solid var(--erp-color-border);font-variant-numeric:tabular-nums}.detail td{overflow-wrap:anywhere}.revision{margin-top:16px;border-top:1px solid var(--erp-color-border)}.revision th:nth-child(2),.revision td:nth-child(2){text-align:right}.edit-line{display:grid;grid-template-columns:130px repeat(3,minmax(130px,1fr));gap:12px;align-items:start;padding:8px;border-bottom:1px solid var(--erp-color-border)}.edit-line>span{padding-top:28px}.success{color:var(--erp-color-success)}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--erp-color-primary);outline-offset:2px}@media(max-width:700px){.edit-line{grid-template-columns:repeat(2,minmax(0,1fr))}}`,
+  styles: `.quotes{display:grid;gap:16px;color:var(--erp-color-text)}header,.filters,.fields,.actions{display:flex;gap:8px;align-items:end;flex-wrap:wrap}h1{margin:0;text-wrap:balance}.filters label,.fields label,.edit-line label{display:grid;gap:4px}.detail-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}.detail-head h2{margin:0}.detail>.actions{margin:8px 0}small{color:var(--erp-color-error-text);max-width:220px}small.reason{color:var(--erp-color-text-secondary)}.filters input,.filters select,.editor input,.editor select{min-height:32px;background:var(--erp-color-bg-container);color:var(--erp-color-text);border:1px solid var(--erp-color-border);border-radius:4px}.filters input[type=number]{width:120px}.fields select[name=quoteSupplier]{min-width:300px;max-width:100%}.detail,.editor{padding:16px;border:1px solid var(--erp-color-border);overflow-x:auto}.detail table{width:100%}.detail th,.detail td{padding:6px;text-align:left;border-bottom:1px solid var(--erp-color-border);font-variant-numeric:tabular-nums}.detail td{overflow-wrap:anywhere}.revision{margin-top:16px;border-top:1px solid var(--erp-color-border)}.revision th:nth-child(2),.revision td:nth-child(2){text-align:right}.edit-line{display:grid;grid-template-columns:130px repeat(3,minmax(130px,1fr));gap:12px;align-items:start;padding:8px;border-bottom:1px solid var(--erp-color-border)}.edit-line>span{padding-top:28px}.success{color:var(--erp-color-success)}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--erp-color-primary);outline-offset:2px}@media(max-width:700px){.edit-line{grid-template-columns:repeat(2,minmax(0,1fr))}}`,
 })
 export class QuotationPage implements HasUnsavedChanges {
   private readonly api = inject(RfqService);

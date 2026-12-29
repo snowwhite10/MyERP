@@ -13,10 +13,13 @@ export interface SalesSourceSummary {
   id: number; customerId: number; sourceType: SalesSourceType; sourceId: number; sourceVersion: number;
   businessDate: string; currency: string; baseCurrency: string; grossAmount: string;
   baseGrossAmount: string; glJournalId: number; receivableId: number | null; openBaseAmount: string | null;
+  /** SD document number and MD customer label for display; null when the owning module has none. */
+  sourceDocumentNo?: string | null; customerCode?: string | null; customerName?: string | null;
 }
 export interface SalesCreditAllocation {
   id: number; creditSourceId: number; receivableId: number; originalSourceId: number;
   invoiceLineId: number; quantity: string; grossAmount: string; baseGrossAmount: string;
+  originalDocumentNo?: string | null; creditDocumentNo?: string | null;
 }
 export interface SalesSourceDetail {
   source: SalesSourceSummary; netAmount: string; taxAmount: string; baseNetAmount: string;

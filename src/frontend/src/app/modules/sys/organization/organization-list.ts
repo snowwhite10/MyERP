@@ -114,7 +114,7 @@ const OPTION_PAGE_SIZE = 200;
       </nz-table>
     </section>
 
-    <nz-modal [nzVisible]="dialogOpen()" [nzTitle]="('sys.organization.' + kind() + '.formTitle') | translate"
+    <nz-modal [nzVisible]="dialogOpen()" [nzTitle]="('sys.organization.' + kind() + (editing() ? '.editTitle' : '.createTitle')) | translate"
       [nzOkText]="'common.action.save' | translate" [nzCancelText]="'common.action.cancel' | translate"
       [nzOkLoading]="saving()" (nzOnOk)="form()?.submit()" (nzOnCancel)="closeDialog()">
       <ng-container *nzModalContent>

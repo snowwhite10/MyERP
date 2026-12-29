@@ -7,7 +7,7 @@ type Line = { sequence: number; accountId: number; accountCode: string; accountN
   mappingVersion: number; debit: string; credit: string };
 type Journal = { id: number; periodId: number; businessDate: string; baseCurrency: string; status: 'Posted'; totalDebit: string;
   totalCredit: string; sourceModule: string; sourceType: string; sourceId: number; sourceVersion: number; createdAt: string;
-  createdBy: number; lines: Line[] };
+  createdBy: number; sourceDocumentNo?: string | null; lines: Line[] };
 
 async function capture(page: Page, name: string): Promise<void> {
   const path = '../../tests/qa/FI/screenshots';
@@ -30,13 +30,16 @@ const line = (sequence: number, accountCode: string, accountName: string, debit:
 
 const seed = (): Journal[] => [
   { id: 31, periodId: 20, businessDate: '2026-10-31', baseCurrency: 'TWD', status: 'Posted', totalDebit: '52500.0000', totalCredit: '52500.0000',
-    sourceModule: 'PUR', sourceType: 'SupplierInvoice', sourceId: 501, sourceVersion: 1, createdAt: '2026-10-31T17:40:00', createdBy: 0,
+    sourceModule: 'PUR', sourceType: 'PurchaseInvoice', sourceId: 501, sourceVersion: 1, createdAt: '2026-10-31T17:40:00', createdBy: 0,
+    sourceDocumentNo: 'PI-501',
     lines: [line(1, '5100', '進貨', '50000.0000', '0.0000'), line(2, '1150', '進項稅額', '2500.0000', '0.0000'), line(3, '2100', '應付帳款', '0.0000', '52500.0000')] },
   { id: 32, periodId: 21, businessDate: '2026-11-03', baseCurrency: 'TWD', status: 'Posted', totalDebit: '999999999999999.9999', totalCredit: '999999999999999.9999',
     sourceModule: 'SD', sourceType: 'Invoice', sourceId: 9, sourceVersion: 2, createdAt: '2026-11-03T10:20:30', createdBy: 4,
+    sourceDocumentNo: 'SI2026110009',
     lines: [line(1, '1100', '應收帳款', '999999999999999.9999', '0.0000'), line(2, '4100', '銷貨收入（舊名稱）', '0.0000', '999999999999999.9999')] },
   { id: 33, periodId: 21, businessDate: '2026-11-12', baseCurrency: 'TWD', status: 'Posted', totalDebit: '1250000.5000', totalCredit: '1250000.5000',
     sourceModule: 'SD', sourceType: 'Invoice', sourceId: 10, sourceVersion: 1, createdAt: '2026-11-12T09:00:00', createdBy: 4,
+    sourceDocumentNo: 'SI2026110010',
     lines: [line(1, '1100', '應收帳款', '1250000.5000', '0.0000'), line(2, '4100', '銷貨收入', '0.0000', '1250000.5000')] },
 ];
 
@@ -75,7 +78,9 @@ async function expectRowsMatch(page: Page, saved: Journal[], ids: number[], amou
     const row = saved.find(item => item.id === id)!;
     await expect(page.locator('[data-testid^="fi-gl-journal-row-"]').nth(index)).toHaveAttribute('data-testid', `fi-gl-journal-row-${id}`);
     await expect(page.getByTestId(`fi-gl-journal-date-${id}`)).toHaveText(row.businessDate);
-    await expect(page.getByTestId(`fi-gl-journal-source-${id}`)).toHaveText(`${row.sourceModule} / ${row.sourceType} #${row.sourceId} v${row.sourceVersion}`);
+    // The source reads as a translated type and its document number; no module code, raw type, ID or version.
+    await expect(page.getByTestId(`fi-gl-journal-source-${id}`)).toHaveText(new RegExp(` · ${row.sourceDocumentNo}$`));
+    await expect(page.getByTestId(`fi-gl-journal-source-${id}`)).not.toContainText(/#|\bv\d|SupplierInvoice|PurchaseInvoice/);
     await expect(page.getByTestId(`fi-gl-journal-debit-${id}`)).toHaveText(`${amounts[id]} TWD`);
     await expect(page.getByTestId(`fi-gl-journal-credit-${id}`)).toHaveText(`${amounts[id]} TWD`);
   }
@@ -114,7 +119,7 @@ test('FI-GL-JNL-UI-001/006 lists Posted journals and opens the saved snapshot in
   await capture(page, 'detail-light-zh-Hant');
   // The open journal is part of the URL, so a reload shows it again.
   await page.reload();
-  await expect(page.getByTestId('fi-gl-journal-detail-source-id')).toHaveText('9');
+  await expect(page.getByTestId('fi-gl-journal-detail-source-document')).toHaveText('SI2026110009');
   await expect(page.getByTestId('fi-gl-journal-detail-posted-by')).toHaveText('4');
   await page.getByTestId('fi-gl-journal-detail-close').click();
   await expect(page).not.toHaveURL(/journal=/);
@@ -225,7 +230,7 @@ test('FI-GL-JNL-UI-010 a journal number is a real link: Ctrl/Cmd+click opens it 
   await expect(page.getByTestId('fi-gl-journal-source-module')).toHaveAttribute('placeholder', '例如 SD…');
   const [tab] = await Promise.all([page.context().waitForEvent('page'), link.click({ modifiers: ['ControlOrMeta'] })]);
   await expect(tab).toHaveURL(/\/gl\/journals\?sourceModule=SD&sort=id&journal=32$/);
-  await expect(tab.getByTestId('fi-gl-journal-detail-source-id')).toHaveText('9');
+  await expect(tab.getByTestId('fi-gl-journal-detail-source-document')).toHaveText('SI2026110009');
   expect(authorizationApi).toEqual(['', '']);
   await tab.close();
   // The list page stays as it was: no dialog and no journal in its URL.
@@ -233,7 +238,7 @@ test('FI-GL-JNL-UI-010 a journal number is a real link: Ctrl/Cmd+click opens it 
   await expect(page).not.toHaveURL(/journal=/);
   await link.click();
   await expect(page).toHaveURL(/sourceModule=SD&sort=id&journal=32$/);
-  await expect(page.getByTestId('fi-gl-journal-detail-source-id')).toHaveText('9');
+  await expect(page.getByTestId('fi-gl-journal-detail-source-document')).toHaveText('SI2026110009');
 });
 
 test('FI-GL-JNL-UI-005 company switch re-reads that company\'s journals and drops filters and the open journal', async ({ page }) => {
@@ -242,7 +247,7 @@ test('FI-GL-JNL-UI-005 company switch re-reads that company\'s journals and drop
   await mockStore(page, { '1': taipei, '2': hongKong });
   await page.goto('/gl/journals?sourceModule=PUR&journal=31');
   await expectRowsMatch(page, taipei, [31], AMOUNTS);
-  await expect(page.getByTestId('fi-gl-journal-detail-source-id')).toHaveText('501');
+  await expect(page.getByTestId('fi-gl-journal-detail-source-document')).toHaveText('PI-501');
   await expect(page.getByTestId('fi-gl-journal-detail-posted-by')).toHaveText('系統');
   await capture(page, 'detail-system-light-zh-Hant');
   await page.getByTestId('fi-gl-journal-detail-close').click();

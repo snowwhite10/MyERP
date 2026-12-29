@@ -61,11 +61,12 @@ describe('PUR-CMP-LABEL 介面 3.15 readable references', () => {
     expect(text('pur-comparison-offer-6')).toContain('· #2');
   });
 
-  it('shows a dash, not "#—", when the exchange rate has no source record', async () => {
+  it('describes the exchange rate by currency pair and effective date, never by the rate record ID', async () => {
     const { text } = await create(comparison('RFQ2026110003'));
-    expect(text('pur-comparison-offer-5')).toContain('Rate source —');
-    expect(text('pur-comparison-offer-5')).not.toContain('#—');
-    expect(text('pur-comparison-offer-6')).toContain('Rate source #12');
+    expect(text('pur-comparison-offer-5')).toContain('MYR → MYR · Effective 2026-12-28');
+    expect(text('pur-comparison-offer-5')).not.toContain('Rate source');
+    expect(text('pur-comparison-offer-6')).toContain('MYR → MYR · Effective 2026-12-28');
+    expect(text('pur-comparison-offer-6')).not.toContain('#12');
   });
 
   it('uses the award context number when the comparison reply has none, and names the awarded supplier', async () => {

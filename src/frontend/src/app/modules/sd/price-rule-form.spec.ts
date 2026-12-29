@@ -52,11 +52,11 @@ describe('SD-PRULE-FORM price rule draft rules (WU-SD-005b1b2)', () => {
     expect(() => priceRuleJson(valid(), 0)).toThrow();
   });
 
-  it('SD-PRULE-FORM-006 draft from a saved rule keeps server digits and scope', () => {
+  it('SD-PRULE-FORM-006 draft from a saved rule keeps server digits (trailing zeros dropped) and scope', () => {
     const rule = { itemId: 7, customerId: 9, currencyCode: 'USD', validFrom: '2028-01-01', validTo: '2028-03-31',
       unitPrice: '12.500000', discountCeiling: '5.0000' } as SalesPriceRule;
     expect(priceRuleDraftFromRule(rule)).toEqual({ itemId: 7, scope: 'customer', customerId: 9, currencyCode: 'USD',
-      validFrom: '2028-01-01', validTo: '2028-03-31', unitPrice: '12.500000', discountCeiling: '5.0000' });
+      validFrom: '2028-01-01', validTo: '2028-03-31', unitPrice: '12.5', discountCeiling: '5' });
     expect(priceRuleDraftFromRule({ ...rule, customerId: null }).scope).toBe('default');
   });
 

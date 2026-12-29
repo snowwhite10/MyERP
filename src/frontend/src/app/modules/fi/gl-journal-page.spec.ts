@@ -48,7 +48,7 @@ describe('FI-GL-JNL-UI posted journal page', () => {
   const isList = (r: HttpRequest<unknown>) => r.url === API && r.method === 'GET';
   const lastQuery = () => (navigate.mock.calls.at(-1) as unknown as [unknown, { queryParams: Record<string, unknown> }])[1].queryParams;
 
-  function create(body = listText([journal(7), journal(6, { businessDate: '2026-11-03', periodId: 99 })]), periods: object[] = [period]) {
+  function create(body = listText([journal(7, { sourceDocumentNo: 'SI2026110009' }), journal(6, { businessDate: '2026-11-03', periodId: 99 })]), periods: object[] = [period]) {
     const fixture = TestBed.createComponent(GlJournalPage);
     TestBed.tick();
     const http = TestBed.inject(HttpTestingController);
@@ -66,7 +66,9 @@ describe('FI-GL-JNL-UI posted journal page', () => {
     const { text, first } = create();
     expect(first.request.params.get('sort')).toBe('-businessDate');
     expect(text('fi-gl-journal-date-7')).toBe('2026-11-12');
-    expect(text('fi-gl-journal-source-7')).toBe('SD / Invoice #9 v2');
+    // The source reads as its translated document type and number; no module code, raw type, ID or version (5.17).
+    expect(text('fi-gl-journal-source-7')).toBe('Sales invoice · SI2026110009');
+    expect(text('fi-gl-journal-source-6')).toBe('Sales invoice');
     expect(text('fi-gl-journal-debit-7')).toBe('1,250,000.5 TWD');
     expect(text('fi-gl-journal-credit-7')).toBe('1,250,000.5 TWD');
     expect(text('fi-gl-journal-period-7')).toBe('2026-11-01 – 2026-11-30');
@@ -141,18 +143,48 @@ describe('FI-GL-JNL-UI posted journal page', () => {
     expect(element.querySelector('[data-testid="fi-gl-journal-period-7"]')?.textContent?.trim()).toBe('#21');
   });
 
+  it('FI-GL-JNL-UI-011 every saved source reads as a translated type, with its document number when the owning module has one', () => {
+    const rows = [
+      journal(1, { sourceModule: 'FI', sourceType: 'SalesCollection', sourceId: 6, sourceVersion: 3, sourceDocumentNo: 'RC2026120006' }),
+      journal(2, { sourceModule: 'FI', sourceType: 'CollectionWriteOff', sourceId: 3, sourceDocumentNo: 'CS2026120003' }),
+      journal(3, { sourceModule: 'FI', sourceType: 'DemoSeed', sourceId: 2026122, sourceVersion: 1 }),
+      journal(4, { sourceModule: 'FI', sourceType: 'CashOpening', sourceId: 5 }),
+      journal(5, { sourceModule: 'PUR', sourceType: 'PurchaseInvoice', sourceId: 3, sourceDocumentNo: 'PI-0003' }),
+      journal(8, { sourceModule: 'SD', sourceType: 'Return', sourceId: 2 }),
+      journal(9, { sourceModule: 'XX', sourceType: 'FutureThing', sourceId: 4 }),
+    ];
+    const { text } = create(listText(rows));
+    expect(text('fi-gl-journal-source-1')).toBe('Sales collection · RC2026120006');
+    expect(text('fi-gl-journal-source-2')).toBe('Collection write-off · CS2026120003');
+    expect(text('fi-gl-journal-source-3')).toBe('Manual journal');
+    expect(text('fi-gl-journal-source-4')).toBe('Fund account opening');
+    expect(text('fi-gl-journal-source-5')).toBe('Purchase invoice · PI-0003');
+    expect(text('fi-gl-journal-source-8')).toBe('Sales return');
+    expect(text('fi-gl-journal-source-9')).toBe('Other source');
+    for (const row of rows) expect(text(`fi-gl-journal-source-${row.id}`)).not.toMatch(/#|\bv\d|DemoSeed|FutureThing/);
+    // Every type label exists in all three languages.
+    for (const lang of [enFi, hansFi, hantFi]) {
+      const types = lang.glJournal.sourceTypes as Record<string, Record<string, string> | string>;
+      expect(Object.keys(types).sort()).toEqual(Object.keys(enFi.glJournal.sourceTypes).sort());
+      for (const module of ['FI', 'SD', 'PUR'])
+        expect(Object.keys(types[module] as Record<string, string>).sort())
+          .toEqual(Object.keys((enFi.glJournal.sourceTypes as Record<string, Record<string, string> | string>)[module] as Record<string, string>).sort());
+    }
+  });
+
   it('FI-GL-JNL-UI-006 detail shows the saved source, account snapshots, one side per line and saved totals; no write control', () => {
     const { view, http, fixture, text } = create();
     view.openDetail(7);
     expect(lastQuery()).toMatchObject({ journal: 7 });
-    http.expectOne(`${API}/7`).flush(JSON.stringify({ header: journal(7), lines: [
+    http.expectOne(`${API}/7`).flush(JSON.stringify({ header: journal(7, { sourceDocumentNo: 'SI2026110009' }), lines: [
       { sequence: 1, accountId: 11, accountCode: '1100', accountName: 'Accounts receivable', accountVersion: 3, mappingVersion: 2, debit: '1250000.5000', credit: '0.0000' },
       { sequence: 2, accountId: 12, accountCode: '4100', accountName: 'Sales revenue (old name)', accountVersion: 1, mappingVersion: 2, debit: '0.0000', credit: '1250000.5000' },
     ] }).replace(/"(totalDebit|totalCredit|debit|credit)":"([^"]+)"/g, '"$1":$2'));
     fixture.detectChanges();
     expect(text('fi-gl-journal-detail-status')).toBe('Posted');
-    expect(text('fi-gl-journal-detail-module')).toBe('SD');
-    expect(text('fi-gl-journal-detail-source-version')).toBe('2');
+    expect(text('fi-gl-journal-detail-source')).toBe('Sales invoice');
+    expect(text('fi-gl-journal-detail-source-document')).toBe('SI2026110009');
+    expect(fixture.nativeElement.ownerDocument.querySelector('[data-testid="fi-gl-journal-detail-source-version"]')).toBeNull();
     expect(text('fi-gl-journal-detail-period')).toBe('2026-11-01 – 2026-11-30');
     expect(text('fi-gl-journal-line-name-2')).toBe('Sales revenue (old name)');
     expect(text('fi-gl-journal-line-version-1')).toBe('Account v3 · mapping v2');

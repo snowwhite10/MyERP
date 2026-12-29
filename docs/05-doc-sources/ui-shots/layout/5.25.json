@@ -10,7 +10,7 @@
 {"k":"button","x":179,"y":174,"w":142,"h":32,"t":"Choose collection","s":14,"n":"fi settle receipt pick"},
 {"k":"text","x":41,"y":219,"w":102,"h":19,"t":"Settlement date","s":14},
 {"k":"text","x":143,"y":219,"w":6,"h":19,"t":"*","s":14},
-{"k":"date","x":41,"y":244,"w":520,"h":34,"t":"2026-12-28","n":"Settlement date * | fi settle date | businessDate"},
+{"k":"date","x":41,"y":244,"w":520,"h":34,"t":"2026-12-29","n":"Settlement date * | fi settle date | businessDate"},
 {"k":"text","x":41,"y":283,"w":493,"h":35,"t":"Receivables posted after this date cannot be chosen. It must not be earlier than the collection date.","s":12},
 {"k":"text","x":41,"y":338,"w":111,"h":21,"t":"Allocation lines","s":16},
 {"k":"button","x":838,"y":332,"w":129,"h":32,"t":"Add receivables","s":14,"n":"fi settle add lines","d":1},

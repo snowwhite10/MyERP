@@ -40,6 +40,9 @@ test('PUR-COMPARE-UI-001 shows sorted live cost evidence and every ineligible re
   // 稅率來源顯示稅別代碼，不顯示稅率 ID。
   await expect(page.getByTestId('pur-comparison-offer-31')).toContainText('· INVAT5');
   await expect(page.getByTestId('pur-comparison-offer-31')).not.toContainText('#9');
+  // 匯率以幣別對與有效期說明，不顯示匯率記錄 ID。
+  await expect(page.getByTestId('pur-comparison-offer-31')).toContainText('USD → TWD');
+  await expect(page.getByTestId('pur-comparison-offer-31')).not.toContainText('#42');
   await expect(page.getByTestId('pur-comparison-offer-32')).toContainText('此日期沒有有效匯率');
   await expect(page.getByTestId('pur-comparison-offer-32')).not.toContainText('42.51');
   await expect(page.getByTestId('pur-comparison-no-offers')).toBeVisible();

@@ -27,7 +27,11 @@ public sealed record InventoryFlowTotals(int SourceRowCount, int OpeningRowCount
 /// <summary>每筆期內 Posted 異動一列；調撥兩腿各自一列。Direction 為 <c>In</c> 或 <c>Out</c>。</summary>
 public sealed record InventoryFlowDetailRow(long MovementId, string SourceType, long SourceId, int SourceLineNo,
     string Direction, long ItemId, long WarehouseId, long? LocationId, decimal Quantity, DateOnly BusinessDate,
-    DateTime PostedAt);
+    DateTime PostedAt)
+{
+    /// <summary>顯示用來源單號：INV 不填；BI 報表經擁有模組（INV／PUR／SD）的單號埠補上，找不到時為 null。</summary>
+    public string? DocumentNo { get; init; }
+}
 
 /// <summary>物料＋倉庫＋儲位結存：期初＋入－出＝期末（基本單位數量，不代表金額）。</summary>
 public sealed record InventoryBalanceRow(long ItemId, long WarehouseId, long? LocationId, decimal OpeningQuantity,

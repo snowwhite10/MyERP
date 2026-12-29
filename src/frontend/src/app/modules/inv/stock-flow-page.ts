@@ -9,6 +9,7 @@ import { Subscription, forkJoin } from 'rxjs';
 import { PermissionService } from '../../core/auth/permission.service';
 import { CompanyContextService } from '../../core/company/company-context.service';
 import { apiErrorKey, apiErrorTraceId, apiValidationDetails } from '../../core/http/api-error';
+import { formatDecimalText } from '../../shared/decimal-text';
 import { fetchAllPages, OPTION_PAGE_SIZE } from '../../shared/list-page/fetch-all-pages';
 import { InventoryOption, InventorySelectionOptionsService } from './selection-options.service';
 import { StockFlowFilters, StockFlowRow, StockFlowService } from './stock-flow.service';
@@ -49,7 +50,7 @@ import { StockFlowFilters, StockFlowRow, StockFlowService } from './stock-flow.s
         <thead><tr><th>{{ 'inv.flow.item' | translate }}</th><th>{{ 'inv.flow.warehouse' | translate }}</th><th>{{ 'inv.flow.location' | translate }}</th><th>{{ 'inv.flow.opening' | translate }}</th><th>{{ 'inv.flow.inbound' | translate }}</th><th>{{ 'inv.flow.outbound' | translate }}</th><th>{{ 'inv.flow.closing' | translate }}</th></tr></thead>
         <tbody>@for (row of table.data; track row.itemId + '-' + row.warehouseId + '-' + row.locationId) {
           <tr [class.negative]="row.negativeClosing"><td>{{ itemName(row.itemId) }}</td><td>{{ warehouseName(row.warehouseId) }}</td><td>{{ locationName(row.locationId) }}</td>
-            <td>{{ fixed(row.openingQuantity) }}</td><td>{{ fixed(row.inboundQuantity) }}</td><td>{{ fixed(row.outboundQuantity) }}</td><td>{{ fixed(row.closingQuantity) }} @if (row.negativeClosing) { <strong>{{ 'inv.flow.negative' | translate }}</strong> }</td></tr>
+            <td>{{ quantity(row.openingQuantity) }}</td><td>{{ quantity(row.inboundQuantity) }}</td><td>{{ quantity(row.outboundQuantity) }}</td><td>{{ quantity(row.closingQuantity) }} @if (row.negativeClosing) { <strong>{{ 'inv.flow.negative' | translate }}</strong> }</td></tr>
         }</tbody>
       </nz-table>
     </section>
@@ -85,7 +86,8 @@ export class StockFlowPage {
       error: e => { if (companyGeneration === this.companyGeneration) this.showError(e); },
     });
   }); }); }
-  fixed(value: number): string { return value.toFixed(6); }
+  /** 數量去掉尾隨零並加千分位（`23600.000000` → `23,600`），以文字處理不經浮點。 */
+  quantity(value: string): string { return formatDecimalText(value); }
   displayTime(value: string): string { return value.slice(0, 19).replace('T', ' '); }
   itemName(id: number): string { const item = this.items().find(x => x.id === id); return item ? `${item.code} · ${item.name}` : String(id); }
   warehouseName(id: number): string { const row = this.warehouses().find(x => x.id === id); return row ? `${row.code} · ${row.name}` : String(id); }

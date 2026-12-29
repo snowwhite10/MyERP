@@ -99,8 +99,8 @@
 {"k":"input","x":-56,"y":332,"w":184,"h":32,"l":1,"n":"Messaging ID (LINE, WeChat…) | md contact messaging | messagingId","ph":"Messaging ID (LINE, WeChat…)"},
 {"k":"input","x":-56,"y":372,"w":952,"h":32,"l":1,"n":"Note | md contact note | note","ph":"Note"},
 {"k":"check","x":-56,"y":420,"w":13,"h":13,"l":1,"n":"Set as default | md contact default | isDefault"},
-{"k":"text","x":-43,"y":418,"w":83,"h":19,"l":1,"t":"Set as default","s":14},
-{"k":"button","x":52,"y":412,"w":107,"h":32,"l":1,"t":"Add contact","s":14,"n":"md contact save","p":1},
+{"k":"text","x":-35,"y":418,"w":83,"h":19,"l":1,"t":"Set as default","s":14},
+{"k":"button","x":60,"y":412,"w":107,"h":32,"l":1,"t":"Add contact","s":14,"n":"md contact save","p":1},
 {"k":"text","x":-56,"y":466,"w":135,"h":21,"l":1,"t":"Delivery addresses","s":16},
 {"k":"table","x":-56,"y":501,"w":952,"h":78,"l":1,"n":"md address table"},
 {"k":"head","x":-56,"y":501,"w":952,"h":39,"l":1},
@@ -117,6 +117,6 @@
 {"k":"input","x":136,"y":631,"w":184,"h":32,"l":1,"n":"Recipient | md address recipient | recipient","ph":"Recipient"},
 {"k":"input","x":328,"y":631,"w":184,"h":32,"l":1,"n":"Phone | md address phone | phone","ph":"Phone"},
 {"k":"check","x":-56,"y":679,"w":13,"h":13,"l":1,"n":"Set as default | md address default | isDefault"},
-{"k":"text","x":-43,"y":677,"w":83,"h":19,"l":1,"t":"Set as default","s":14},
-{"k":"button","x":52,"y":671,"w":109,"h":32,"l":1,"t":"Add address","s":14,"n":"md address save","p":1}
+{"k":"text","x":-35,"y":677,"w":83,"h":19,"l":1,"t":"Set as default","s":14},
+{"k":"button","x":60,"y":671,"w":109,"h":32,"l":1,"t":"Add address","s":14,"n":"md address save","p":1}
 ]}

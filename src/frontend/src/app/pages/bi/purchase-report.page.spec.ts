@@ -84,6 +84,9 @@ describe('BI-PUR-UI purchase report page (WU-BI-002c7a)', () => {
     const order = text('bi-pur-row-Order-101')!;
     expect(order).toContain('Order'); expect(order).toContain('PO-001 / 1'); expect(order).toContain('Approved');
     expect(order).toContain('S009 · Kestrel Metals'); expect(order).toContain('12.3456'); expect(order).toContain('10.5');
+    // The document number never breaks inside: its cell does not wrap and its column has a fixed width.
+    const documentCell = [...element.querySelectorAll('[data-testid="bi-pur-row-Order-101"] td')].find(td => td.textContent?.includes('PO-001'));
+    expect(documentCell?.classList).toContain('nowrap');
     const receipt = text('bi-pur-row-Receipt-201')!;
     expect(receipt).toContain('Receipt'); expect(receipt).toContain('Posted'); expect(receipt).toContain('#21 / 1');
     expect(receipt).toContain('#9'); expect(receipt).toContain('—');

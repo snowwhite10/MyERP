@@ -27,7 +27,11 @@
   --erp-space-3: 24px;
   --erp-space-4: 32px;
   --erp-radius-card: 8px;
+  --erp-radius-control: 6px;
+  --erp-control-height: 32px;
   --erp-header-height: 56px;
+  // 原生 <select> 的下拉箭頭（顏色 = --erp-color-text-secondary）；data URI 無法引用 CSS 變數，暗色另設一份。
+  --erp-select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 4.5 6 8l3.5-3.5' fill='none' stroke='%23595959' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
 }
 
 html.erp-dark {
@@ -50,6 +54,8 @@ html.erp-dark {
   --erp-status-error: #8a4a3c;
   --erp-status-muted: #303030;
   --erp-status-text: #f0f0f0;
+
+  --erp-select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 4.5 6 8l3.5-3.5' fill='none' stroke='%23a6a6a6' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
 }
 
 html,
@@ -63,6 +69,125 @@ body {
 html body {
   background: var(--erp-color-bg-body);
   color: var(--erp-color-text);
+}
+
+// 原生表單控制項基準外觀（WU-UI-NATIVE-CONTROLS，ui-conventions 第 7 節）：原生 <select>、日期／時間輸入框與
+// 檔案選擇框對齊 nz-input（高 32px、圓角 6px、--erp-color-border 邊框、主色 hover／focus），亮暗主題都只用設計 token。
+// 全部包在 :where() 內（權重 0）：元件自帶的樣式一律優先，本段只補上沒有樣式的原生控制項；ng-zorro 自己的
+// 控制項（.ant-input；nz-select／nz-date-picker 不用原生 select／date 輸入框）不受影響。
+:where(
+  select,
+  input:is([type='date'], [type='datetime-local'], [type='month'], [type='time'], [type='week'])
+):where(:not(.ant-input)) {
+  box-sizing: border-box;
+  min-height: var(--erp-control-height);
+  padding: 4px 11px;
+  max-width: 100%;
+  font: inherit;
+  line-height: 1.5715;
+  color: var(--erp-color-text);
+  background-color: var(--erp-color-bg-container);
+  border: 1px solid var(--erp-color-border);
+  border-radius: var(--erp-radius-control);
+  transition: border-color 0.2s, box-shadow 0.2s;
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+// 單選下拉（非 multiple／size 清單框）：固定高度並換成與 nz-select 相同的細箭頭。
+// 箭頭相關屬性加 !important：不少元件以 `background:` 簡寫設底色，會把箭頭圖一起清掉，而 appearance:none 已移除原生箭頭。
+:where(select:not([multiple], [size]):not(.ant-input)) {
+  height: var(--erp-control-height);
+  padding-block: 0;
+  padding-inline-end: 28px !important;
+  appearance: none !important;
+  background-image: var(--erp-select-arrow) !important;
+  background-repeat: no-repeat !important;
+  background-position: right 10px center !important;
+  background-size: 12px 12px !important;
+  cursor: pointer;
+}
+
+:where(
+  select,
+  input:is([type='date'], [type='datetime-local'], [type='month'], [type='time'], [type='week'])
+):where(:not(.ant-input, :disabled)):hover {
+  border-color: var(--erp-color-primary);
+}
+
+:where(
+  select,
+  input:is([type='date'], [type='datetime-local'], [type='month'], [type='time'], [type='week'])
+):where(:not(.ant-input)):focus {
+  border-color: var(--erp-color-primary);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--erp-color-primary) 20%, transparent);
+}
+
+// 鍵盤焦點保留明確外框；無效欄位的紅色外框（下方 aria-invalid 規則）只改 outline-color，所以這裡不可設 outline: 0。
+:where(
+  select,
+  input:is([type='date'], [type='datetime-local'], [type='month'], [type='time'], [type='week'], [type='file'])
+):focus-visible {
+  outline: 2px solid var(--erp-color-primary);
+  outline-offset: 1px;
+}
+
+:where(
+  select,
+  input:is([type='date'], [type='datetime-local'], [type='month'], [type='time'], [type='week'])
+):where(:not(.ant-input)):disabled {
+  color: var(--erp-color-text-secondary);
+  background-color: var(--erp-status-muted);
+  cursor: not-allowed;
+}
+
+// 檔案選擇框：按鈕外觀對齊 nz-button 預設樣式，「未選擇檔案」文字用次要文字色。
+:where(input[type='file']) {
+  max-width: 100%;
+  font: inherit;
+  color: var(--erp-color-text-secondary);
+}
+
+:where(input[type='file'])::file-selector-button {
+  height: var(--erp-control-height);
+  margin-inline-end: var(--erp-space-1);
+  padding: 4px 15px;
+  font: inherit;
+  color: var(--erp-color-text);
+  background-color: var(--erp-color-bg-container);
+  border: 1px solid var(--erp-color-border);
+  border-radius: var(--erp-radius-control);
+  cursor: pointer;
+  transition: border-color 0.2s, color 0.2s;
+}
+
+:where(input[type='file']:not(:disabled)):hover::file-selector-button {
+  color: var(--erp-color-primary);
+  border-color: var(--erp-color-primary);
+}
+
+:where(input[type='file']:disabled)::file-selector-button {
+  color: var(--erp-color-text-secondary);
+  background-color: var(--erp-status-muted);
+  cursor: not-allowed;
+}
+
+// 原生核取方塊／選項鈕與包住它的 <label> 文字保留間距（避免「☑Active」貼在一起），並套用主色。
+// 權重 0,1,1 蓋過 ng-zorro reset 的 input { margin: 0 }；ng-zorro 的 nz-checkbox／nz-radio 內部 input 不是
+// <label> 的直接子元素且帶 .ant-*-input，不受影響。
+:where(label) > input:is([type='checkbox'], [type='radio']):where(:not(.ant-checkbox-input, .ant-radio-input)) {
+  margin-inline-end: var(--erp-space-1);
+}
+
+:where(input[type='checkbox'], input[type='radio']):where(:not(.ant-checkbox-input, .ant-radio-input)) {
+  accent-color: var(--erp-color-primary);
+}
+
+// 核取方塊後接獨立 <label for>（非包住）時同樣保留間距。
+input:is([type='checkbox'], [type='radio']):where(:not(.ant-checkbox-input, .ant-radio-input)) + :where(label) {
+  margin-inline-start: var(--erp-space-1);
 }
 
 // 已觸碰且無效的 reactive／template form 欄位標紅框，與 nzStatus="error" 同效（WU-UI-ERRCOLOR2，ui-conventions 4.1）。

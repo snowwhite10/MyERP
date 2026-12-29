@@ -1,4 +1,4 @@
-import { pricingTokens } from './document-pricing';
+import { pricingTokens, trimDecimalText } from './document-pricing';
 import { OVERRIDE_REASON_MAX } from './quotation-draft-form';
 
 /** Draft decimals remain text until the JSON write boundary. */
@@ -32,8 +32,9 @@ export function orderEditDraft(saved: OrderEditableSnapshot): { version: number;
     saved.lines.some(line => line.deliveredQuantity !== 0 || line.pendingQuantity !== 0)) return null;
   const draft: OrderDraftForm = { customerId: saved.customerId, businessDate: saved.businessDate,
     currencyCode: saved.currencyCode, remark: saved.remark ?? '', lines: saved.lines.map(line => ({
-      lineNo: line.lineNo, itemId: line.itemId, quantity: line.quantity,
-      unitPrice: line.unitPrice, discountRate: line.discountRate, taxRateId: line.taxRateId,
+      // Shown without trailing fraction zeros (`24.000000` → `24`); text-only, so the value sent is unchanged.
+      lineNo: line.lineNo, itemId: line.itemId, quantity: trimDecimalText(line.quantity),
+      unitPrice: trimDecimalText(line.unitPrice), discountRate: trimDecimalText(line.discountRate), taxRateId: line.taxRateId,
       // Saved provenance is resent as the hint; a changed rule is then refused per line (409 STALE_QUOTE).
       pricingRuleId: line.pricingRuleId != null && line.pricingRuleVersion != null ? line.pricingRuleId : null,
       pricingRuleVersion: line.pricingRuleId != null && line.pricingRuleVersion != null ? line.pricingRuleVersion : null,

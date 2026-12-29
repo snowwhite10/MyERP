@@ -6,15 +6,15 @@
 
 | 項目 | 數量 |
 |---|---|
-| 功能需求 REQ_F | 449 |
+| 功能需求 REQ_F | 444 |
 | 非功能需求 REQ_NF | 34 |
 | 資料結構 REQ_DS43 | 164 |
 | 介面 | 199 |
 | 介面欄位 REQ_IO_A | 1011 |
-| 測試案例 | 2614 |
+| 測試案例 | 2585 |
 | BlueWhale 對照項目 | 460 |
 | Error | 0 |
-| Warning | 72 |
+| Warning | 67 |
 | Info | 0 |
 
 **結果：通過（沒有 Error）。**
@@ -23,16 +23,14 @@
 
 無。
 
-## Warning（72）
+## Warning（67）
 
 | 代碼 | 說明 | 位置 |
 |---|---|---|
 | PARITY_OPEN | BlueWhale parity (Function): 34 of 222 entries are not done yet. | - |
 | PARITY_OPEN | BlueWhale parity (Interface): 21 of 150 entries are not done yet. | - |
 | PARITY_OPEN | BlueWhale parity (Table): 56 of 88 entries are not done yet. | - |
-| TRACE_GAP | 'REQ_F4116.5.4' has no interface. | docs/02-modules/BI/requirements.md:101 |
 | TRACE_GAP | 'REQ_F4116.4.1' has no test case. | docs/02-modules/BI/requirements.md:49 |
-| TRACE_GAP | 'REQ_F4116.5.2' has no interface. | docs/02-modules/BI/requirements.md:99 |
 | TRACE_GAP | 'REQ_F4115.1.9' has no interface. | docs/02-modules/FI/requirements.md:189 |
 | TRACE_GAP | 'REQ_F4115.1.14' has no interface. | docs/02-modules/FI/requirements.md:194 |
 | TRACE_GAP | 'REQ_F4115.2.5' has no interface. | docs/02-modules/FI/requirements.md:246 |
@@ -46,9 +44,6 @@
 | TRACE_GAP | 'REQ_F4115.9.1' has no interface. | docs/02-modules/FI/requirements.md:84 |
 | TRACE_GAP | 'REQ_F4115.9.2' has no interface. | docs/02-modules/FI/requirements.md:85 |
 | TRACE_GAP | 'REQ_F4115.10.2' has no interface. | docs/02-modules/FI/requirements.md:96 |
-| TRACE_GAP | 'REQ_F4114.16.1' has no data structure, interface. | docs/02-modules/INV/requirements.md:11 |
-| TRACE_GAP | 'REQ_F4114.16.2' has no data structure, interface. | docs/02-modules/INV/requirements.md:12 |
-| TRACE_GAP | 'REQ_F4114.16.3' has no data structure, interface. | docs/02-modules/INV/requirements.md:13 |
 | TRACE_GAP | 'REQ_F4114.9.1' has no data structure, interface. | docs/02-modules/INV/requirements.md:190 |
 | TRACE_GAP | 'REQ_F4114.9.2' has no data structure, interface. | docs/02-modules/INV/requirements.md:191 |
 | TRACE_GAP | 'REQ_F4114.9.3' has no interface. | docs/02-modules/INV/requirements.md:192 |

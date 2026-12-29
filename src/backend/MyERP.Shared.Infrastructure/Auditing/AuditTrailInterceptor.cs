@@ -301,7 +301,8 @@ public sealed class AuditTrailInterceptor(
     private static bool IsAudited(EntityEntry entry) =>
         entry.Metadata.FindPrimaryKey() is not null
         && !entry.Metadata.IsOwned()
-        && entry.Metadata.ClrType.GetCustomAttribute<NotAuditedAttribute>() is null;
+        && entry.Metadata.ClrType.GetCustomAttribute<NotAuditedAttribute>() is null
+        && !AuditExclusions.IsReportSnapshotTable(entry.Metadata.GetTableName());
 
     private AuditLogEntry? BuildModified(EntityEntry entry)
     {

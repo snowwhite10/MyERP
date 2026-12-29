@@ -17,6 +17,7 @@ Only the first column is read by DocGen: `REQ_F411M.S` is a whole sub-function, 
 
 | Function | Name | Why it is not output |
 |---|---|---|
+| REQ_F4114.16 | Posted Movement Cursor for Consumers | Backend contract with unit and integration tests only; it has no screen of its own and no consumer reads it yet. |
 | REQ_F4115.14 | External Bank Reconciliation | Design only: no table, API, screen or test. |
 | REQ_F4115.15 | Fixed Asset Acquisition | Backend draft and approval API with unit tests exist, but there is no screen and every test-plan case is still TODO. |
 | REQ_F4115.16 | Fixed Asset Depreciation | Only domain rule classes with unit tests exist; no API or screen, test-plan cases TODO. |
@@ -24,6 +25,8 @@ Only the first column is read by DocGen: `REQ_F411M.S` is a whole sub-function, 
 | REQ_F4115.18 | Tax Source and Filing | Only domain rule classes with unit tests exist; no API or screen, test-plan cases TODO. |
 | REQ_F4115.19 | Foreign-Currency Exposure and Exchange Differences | Only domain rule classes with unit tests exist; no API or screen, test-plan cases TODO. |
 | REQ_F4115.20 | Month and Year Close | Design only: no table, API, screen or test. |
+| REQ_F4116.5.3 | Approved Sales Order Count KPI | The source contract exists, but the dashboard does not show this card yet. |
+| REQ_F4116.5.4 | Low Stock Item Count KPI | The source contract exists, but the dashboard does not show this card yet. |
 | REQ_F4116.6 | Production Reports | Reads the phase 2 Production module, which is not developed. |
 | REQ_F4116.7 | Report Comparison, Drill-down and Scheduling | Design only: no table, API, screen or test. |
 | REQ_F4117.3.8 | Base-unit conversion evidence | Design only: no API or test. |

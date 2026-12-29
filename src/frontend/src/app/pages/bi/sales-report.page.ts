@@ -98,19 +98,19 @@ const AMOUNT_GROUPS = [
       }
       <nz-table #table [nzData]="rows()" [nzLoading]="loading()" [nzFrontPagination]="false" [nzShowPagination]="false"
         [nzNoResult]="(report() ? '${K}.empty' : failure() ? '${K}.unavailable' : '${K}.prompt') | translate"
-        nzSize="small" [nzScroll]="{ x: view() === 'sales-detail' ? '1200px' : '2200px' }" data-testid="bi-sal-table">
+        nzSize="small" [nzScroll]="{ x: view() === 'sales-detail' ? '1460px' : '2200px' }" data-testid="bi-sal-table">
         @switch (view()) {
           @case ('sales-detail') {
             <thead><tr>
-              <th>{{ '${K}.businessDate' | translate }}</th><th>{{ '${K}.sourceType' | translate }}</th><th>{{ '${K}.documentNo' | translate }}</th>
-              <th>{{ '${K}.customer' | translate }}</th><th>{{ '${K}.item' | translate }}</th>
-              <th class="number">{{ '${K}.quantity' | translate }}</th><th>{{ '${K}.currency' | translate }}</th>
-              <th class="number">{{ '${K}.net' | translate }}</th><th class="number">{{ '${K}.tax' | translate }}</th><th class="number">{{ '${K}.gross' | translate }}</th>
+              <th nzWidth="110px">{{ '${K}.businessDate' | translate }}</th><th nzWidth="130px">{{ '${K}.sourceType' | translate }}</th><th nzWidth="180px">{{ '${K}.documentNo' | translate }}</th>
+              <th nzWidth="200px">{{ '${K}.customer' | translate }}</th><th nzWidth="200px">{{ '${K}.item' | translate }}</th>
+              <th class="number" nzWidth="110px">{{ '${K}.quantity' | translate }}</th><th nzWidth="80px">{{ '${K}.currency' | translate }}</th>
+              <th class="number" nzWidth="150px">{{ '${K}.net' | translate }}</th><th class="number" nzWidth="140px">{{ '${K}.tax' | translate }}</th><th class="number" nzWidth="160px">{{ '${K}.gross' | translate }}</th>
             </tr></thead>
             <tbody>@for (row of detailRows(); track row.sourceType + '-' + row.lineId) {
               <tr [attr.data-testid]="'bi-sal-row-' + row.sourceType + '-' + row.lineId">
                 <td>{{ row.businessDate }}</td><td>{{ label(row.sourceType) }}</td>
-                <td translate="no">{{ row.documentNo ?? '#' + row.documentId }} / {{ row.lineNo }}</td>
+                <td class="nowrap" translate="no">{{ row.documentNo ?? '#' + row.documentId }} / {{ row.lineNo }}</td>
                 <td translate="no">{{ party(row.customerCode, row.customerName, row.customerId) }}</td>
                 <td translate="no">{{ party(row.itemCode, row.itemName, row.itemId) }}</td>
                 <td class="number">{{ amount(row.quantity) }}</td><td translate="no">{{ row.currency }}</td>
@@ -193,6 +193,7 @@ const AMOUNT_GROUPS = [
     .currency { font-weight: 600; }
     .number { font-variant-numeric: tabular-nums; text-align: end; }
     .summary .number { text-align: start; }
+    .nowrap { white-space: nowrap; }
     th.group { text-align: center; }
     .rerun { justify-self: start; }
   `,

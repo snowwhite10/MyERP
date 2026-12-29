@@ -67,6 +67,11 @@ public sealed class AuditLogService(MyErpDbContext db)
             e.CompanyId == companyId
             || (e.CompanyId == null && e.UserId != null
                 && db.Set<SystemUserCompany>().Any(uc => uc.UserId == e.UserId && uc.CompanyId == companyId)));
+
+        // 報表快照表（AuditExclusions）不是用戶資料變更：新記錄已不再寫入，舊記錄也不顯示
+        logs = logs.Where(e => e.TableName == null
+            || !(e.TableName.EndsWith(AuditExclusions.ManifestSuffix)
+                || (e.TableName.Contains(AuditExclusions.ReportRowInfix) && e.TableName.EndsWith(AuditExclusions.ReportRowSuffix))));
         if (query.From is { } from)
         {
             var start = from.ToDateTime(TimeOnly.MinValue);

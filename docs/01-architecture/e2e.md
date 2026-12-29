@@ -36,6 +36,7 @@ tests/e2e/
 - `Invoke-Frontend.ps1` 用可攜版 Node 24，並把 `PLAYWRIGHT_BROWSERS_PATH` 設為 `.tools/ms-playwright`（已列入 .gitignore）。
 - webServer 先跑 `npm --prefix ../../src/frontend run build`（production），再用 `node serve-dist.mjs --port 4300` 啟動。本機已有伺服器在跑時直接沿用（`reuseExistingServer`）。
 - 環境變數：`E2E_PORT`（預設 4300）；`E2E_BASE_URL` 指向已啟動的站台時，不會啟動 webServer，也會略過靜態伺服器的檢查。
+- `E2E_WORKERS`：並行數，可寫整數或百分比（例如 `6`、`75%`）；未設定時用 Playwright 預設（CPU 核心數的一半，本機 8 核即 4）。2026-12-29 實測本機 8 核用 6 個 worker 時 CPU 滿載：28 分鐘只跑完約 870 個測試，並有 16 個逾時失敗（降回預設並行數重跑全部通過），沒有比預設的 4 個快。全量模擬 E2E 約 28 分鐘，未達 15 分鐘目標，要縮短須換更多核心的主機或分批執行。
 - 失敗時在 `tests/e2e/test-results/` 保留 trace 與截圖，報告在 `playwright-report/`，兩者都不提交。
 
 ### 3.1 連真實 API（ADR-023）

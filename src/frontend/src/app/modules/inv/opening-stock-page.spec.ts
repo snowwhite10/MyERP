@@ -35,6 +35,12 @@ describe('INV-OPN-007 opening stock page', () => {
     expect(element.querySelector('[data-testid="inv-opening-posted"]')!.textContent).toContain('not posted twice');
   });
 
+  it('shows the posted time in the app date-time format', () => {
+    const { element } = open();
+    expect(element.textContent).toContain('2026-10-13 20:00');
+    expect(element.textContent).not.toContain('2026-10-13T20:00');
+  });
+
   it('rejects an inverted date range for search and export before calling the API', () => {
     const { page, http } = open();
     page.from = '2026-10-13'; page.to = '2026-10-01';

@@ -32,6 +32,7 @@ public sealed class SalesModule : IErpModule
         services.AddScoped<MyERP.Modules.Finance.Contracts.IFinanceSalesReturnSource, SalesReturnSource>();
         // WU-FI-SETTLE-BANNER (ADR-279): invoice numbers for FI settlement lines (display only).
         services.AddScoped<MyERP.Modules.Finance.Contracts.IFinanceSalesInvoiceNumberSource, SalesInvoiceNumberSource>();
+        services.AddScoped<MyERP.Modules.Reporting.Contracts.IReportDocumentNumberSource, SalesReportDocumentNumberSource>();
         services.AddScoped<SalesPriceRuleService>();
         services.AddScoped<SalesPriceQuoteService>();
         services.AddScoped<SalesPriceRuleLabels>();

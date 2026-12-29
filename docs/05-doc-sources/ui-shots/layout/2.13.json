@@ -18,9 +18,9 @@
 {"k":"date","x":24,"y":348,"w":472,"h":34,"t":"2026-12-31","n":"Valid to Both dates are included. | sd price rule form to | validTo"},
 {"k":"text","x":24,"y":387,"w":149,"h":19,"t":"Both dates are included.","s":14},
 {"k":"text","x":512,"y":323,"w":60,"h":19,"t":"Unit price","s":14},
-{"k":"input","x":512,"y":348,"w":472,"h":32,"t":"229.000000","n":"Unit price | sd price rule form price | unitPrice"},
+{"k":"input","x":512,"y":348,"w":472,"h":32,"t":"229","n":"Unit price | sd price rule form price | unitPrice"},
 {"k":"text","x":24,"y":425,"w":107,"h":19,"t":"Max discount (%)","s":14},
-{"k":"input","x":24,"y":450,"w":472,"h":32,"t":"15.0000","n":"Max discount (%) Highest line discount allowed without override (0 to 100). | sd price rule form ceiling | discountCeiling"},
+{"k":"input","x":24,"y":450,"w":472,"h":32,"t":"15","n":"Max discount (%) Highest line discount allowed without override (0 to 100). | sd price rule form ceiling | discountCeiling"},
 {"k":"text","x":24,"y":487,"w":353,"h":19,"t":"Highest line discount allowed without override (0 to 100).","s":14},
 {"k":"button","x":24,"y":524,"w":115,"h":32,"t":"Save changes","s":14,"n":"sd price rule form save","p":1}
 ]}

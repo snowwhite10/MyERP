@@ -88,6 +88,9 @@ describe('BI-SD-UI sales report page (WU-BI-002c7b)', () => {
     const order = text('bi-sal-row-Order-110')!;
     expect(order).toContain('Sales order'); expect(order).toContain('SO-001 / 1');
     expect(order).toContain('C007 · Aurora Retail'); expect(order).toContain('P005 · Desk lamp'); expect(order).toContain('10.5');
+    // The document number never breaks inside: its cell does not wrap and its column has a fixed width.
+    const documentCell = [...element.querySelectorAll('[data-testid="bi-sal-row-Order-110"] td')].find(td => td.textContent?.includes('SO-001'));
+    expect(documentCell?.classList).toContain('nowrap');
     const delivery = text('bi-sal-row-Delivery-210')!;
     expect(delivery).toContain('Outbound'); expect(delivery).toContain('#21 / 1');
     expect(delivery).toContain('#7'); expect(delivery).toContain('—');

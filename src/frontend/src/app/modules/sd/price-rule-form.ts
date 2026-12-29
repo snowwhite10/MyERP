@@ -1,7 +1,8 @@
 import { HttpErrorResponse } from '@angular/common/http';
+import { trimDecimalText } from './document-pricing';
 import { SalesPriceRule } from './price-rule.service';
 
-/** Editable price rule (interfaces 2.12/2.13, WU-SD-005b1b2). Prices stay exact decimal text, never a double. */
+/** Editable price rule (interfaces 2.12/2.13, WU-SD-005b1b2). Prices stay exact decimal text, never a double; saved values load without trailing fraction zeros. */
 export interface PriceRuleDraft {
   itemId: number | null; scope: 'default' | 'customer'; customerId: number | null; currencyCode: string;
   validFrom: string; validTo: string; unitPrice: string; discountCeiling: string;
@@ -20,7 +21,7 @@ export function emptyPriceRuleDraft(): PriceRuleDraft {
 export function priceRuleDraftFromRule(rule: SalesPriceRule): PriceRuleDraft {
   return { itemId: rule.itemId, scope: rule.customerId === null ? 'default' : 'customer', customerId: rule.customerId,
     currencyCode: rule.currencyCode, validFrom: rule.validFrom, validTo: rule.validTo,
-    unitPrice: String(rule.unitPrice), discountCeiling: String(rule.discountCeiling) };
+    unitPrice: trimDecimalText(String(rule.unitPrice)), discountCeiling: trimDecimalText(String(rule.discountCeiling)) };
 }
 
 export function validCalendarDate(value: string): boolean {

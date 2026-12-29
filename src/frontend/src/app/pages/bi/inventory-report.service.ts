@@ -20,6 +20,8 @@ export interface InventoryDetailRow {
   /** `In` or `Out`. */
   direction: string; itemId: number; warehouseId: number; locationId: number | null; quantity: string;
   businessDate: string; postedAt: string;
+  /** Source document number from the owning module (INV, PUR or SD); null when the source has none (opening stock). */
+  documentNo?: string | null;
 }
 
 /** Opening + inbound − outbound = closing for one item/warehouse/location key. */

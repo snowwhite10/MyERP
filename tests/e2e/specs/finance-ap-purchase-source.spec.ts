@@ -7,9 +7,10 @@ const API = '**/api/v1/ap/purchase-sources**';
 const PAGE = '/ap/purchase-sources';
 const open = { id: 12, supplierId: 4, sourceType: 'PurchaseInvoice', sourceId: 9, sourceVersion: 3,
   businessDate: '2026-11-26', currency: 'USD', baseCurrency: 'TWD', grossAmount: 105, baseGrossAmount: 3360,
-  glJournalId: 28, payableId: 7, openAmount: 105, openBaseAmount: 3360 };
+  glJournalId: 28, payableId: 7, openAmount: 105, openBaseAmount: 3360,
+  sourceDocumentNo: 'PI-0009', supplierCode: 'S004', supplierName: 'Fourth Coffee' };
 const paid = { ...open, id: 14, sourceId: 11, currency: 'TWD', grossAmount: 840, baseGrossAmount: 840,
-  glJournalId: 30, payableId: 8, openAmount: 0, openBaseAmount: 0 };
+  glJournalId: 30, payableId: 8, openAmount: 0, openBaseAmount: 0, sourceDocumentNo: 'PI-0011' };
 const saved = [open, paid];
 const detail = (source: typeof open) => ({ source, netAmount: source.id === 12 ? 100 : 800,
   taxAmount: source.id === 12 ? 5 : 40, baseNetAmount: source.id === 12 ? 3200 : 800,
@@ -32,7 +33,7 @@ test('FI-PSRC-URL-001 restored query and opened FI detail survive reload and clo
       page: Number(url.searchParams.get('page') || 1), pageSize: Number(url.searchParams.get('pageSize') || 20) } });
   });
   await page.goto(`${PAGE}?supplierId=4&invoiceId=9&from=2026-11-01&to=2026-11-30&openOnly=true&page=2&pageSize=20&sort=-id&source=12`);
-  await expect(page.getByTestId('fi-psource-detail')).toContainText('採購發票 #9');
+  await expect(page.getByTestId('fi-psource-detail')).toContainText('採購發票 PI-0009');
   await expect(page.getByTestId('fi-psource-row-12')).toContainText('3,360');
   await expect(page.getByTestId('fi-psource-view-12')).toHaveAttribute('href', /supplierId=4.*source=12/);
   const list = requests.find(url => url.pathname.endsWith('/purchase-sources'));
@@ -46,7 +47,7 @@ test('FI-PSRC-URL-001 restored query and opened FI detail survive reload and clo
   await chooseLanguage(page, 'zh-Hans'); await capture(page, 'url-restored-dark-zh-Hans');
   await chooseLanguage(page, 'zh-Hant'); await chooseTheme(page, 'light');
   await page.reload();
-  await expect(page.getByTestId('fi-psource-detail')).toContainText('採購發票 #9');
+  await expect(page.getByTestId('fi-psource-detail')).toContainText('採購發票 PI-0009');
   await page.getByTestId('fi-psource-detail').getByRole('button', { name: '關閉' }).click();
   await expect(page).not.toHaveURL(/source=12/);
   await expect(page.getByTestId('fi-psource-row-12')).toContainText('3,360');
@@ -65,12 +66,16 @@ test('FI-PSRC-UI-001/003/006 posted foreign-currency and fully paid sources matc
   await page.goto(PAGE);
   await expect(page.getByTestId('fi-psource-row-12')).toContainText('3,360');
   await expect(page.getByTestId('fi-psource-row-14')).toContainText('#30');
+  // 5.28 names the invoice by its number and the supplier by MD code and name, never by internal IDs.
+  await expect(page.getByTestId('fi-psource-view-12')).toHaveText('PI-0009');
+  await expect(page.getByTestId('fi-psource-supplier-12')).toHaveText('S004 · Fourth Coffee');
+  await expect(page.getByTestId('fi-psource-row-14')).toContainText('已付清');
   await page.getByTestId('fi-psource-open-only').check(); await page.getByTestId('fi-psource-search').click();
   await expect(page.getByTestId('fi-psource-row-14')).toHaveCount(0);
   expect(reads.some(r => r.includes('openOnly=true'))).toBe(true);
   await page.getByTestId('fi-psource-view-12').click();
   const panel = page.getByTestId('fi-psource-detail');
-  await expect(panel).toContainText('採購發票 #9');
+  await expect(panel).toContainText('採購發票 PI-0009');
   await expect(page.getByTestId('fi-psource-state')).toHaveText('未付清');
   await expect(page.getByTestId('fi-psource-gross')).toContainText('105 USD');
   await expect(page.getByTestId('fi-psource-open-base')).toContainText('3,360 TWD');

@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using MyERP.Modules.Finance.Domain;
+using MyERP.Modules.Reporting.Contracts;
 using MyERP.Shared.Errors;
 using MyERP.Shared.Infrastructure.Persistence;
 using MyERP.Shared.Paging;
@@ -30,7 +31,7 @@ public sealed record GlPeriodRead(long Id, DateOnly StartDate, DateOnly EndDate,
 
 public sealed record GlJournalRead(long Id, long PeriodId, DateOnly BusinessDate, string BaseCurrency,
     GlJournalStatus Status, decimal TotalDebit, decimal TotalCredit, string SourceModule, string SourceType,
-    long SourceId, int SourceVersion, DateTime CreatedAt, long CreatedBy);
+    long SourceId, int SourceVersion, DateTime CreatedAt, long CreatedBy, string? SourceDocumentNo = null);
 
 public sealed record GlJournalLineRead(int Sequence, long AccountId, string AccountCode, string AccountName,
     int AccountVersion, int MappingVersion, decimal Debit, decimal Credit);
@@ -38,7 +39,8 @@ public sealed record GlJournalLineRead(int Sequence, long AccountId, string Acco
 public sealed record GlJournalDetail(GlJournalRead Header, IReadOnlyList<GlJournalLineRead> Lines);
 
 /// <summary>Company-wide GL read model. Periods and journals carry no branch, department or owner dimension.</summary>
-public sealed class GlReadService(MyErpDbContext db, ICurrentCompany company, ICurrentAuthorization authorization)
+public sealed class GlReadService(MyErpDbContext db, ICurrentCompany company, ICurrentAuthorization authorization,
+    GlSourceDocumentNumbers sourceNumbers)
 {
     public const string PeriodViewPermission = "GL.PERIOD.VIEW";
     public const string JournalViewPermission = "GL.JOURNAL.VIEW";
@@ -117,6 +119,7 @@ public sealed class GlReadService(MyErpDbContext db, ICurrentCompany company, IC
             x.Journal.Status, x.Journal.TotalDebit, x.Journal.TotalCredit, x.Source.SourceModule,
             x.Source.SourceType, x.Source.SourceId, x.Source.SourceVersion, x.Journal.CreatedAt,
             x.Journal.CreatedBy)).ToListAsync(token);
+        items = await WithDocumentNumbersAsync(items, token);
         return PagedResult.Create(items, request, count);
     }
 
@@ -134,11 +137,22 @@ public sealed class GlReadService(MyErpDbContext db, ICurrentCompany company, IC
                 x.Source.SourceModule, x.Source.SourceType, x.Source.SourceId, x.Source.SourceVersion,
                 x.Journal.CreatedAt, x.Journal.CreatedBy)).SingleOrDefaultAsync(token)
             ?? throw new NotFoundException(JournalNotFound, "GL journal", id);
+        header = (await WithDocumentNumbersAsync([header], token))[0];
         var lines = await db.Set<GlJournalLine>().AsNoTracking().Where(x => x.JournalId == id)
             .OrderBy(x => x.Sequence).Select(x => new GlJournalLineRead(x.Sequence, x.AccountId,
                 x.AccountCode, x.AccountName, x.AccountVersion, x.MappingVersion, x.Debit, x.Credit))
             .ToListAsync(token);
         return new GlJournalDetail(header, lines);
+    }
+
+    /// <summary>Adds the source document number where the owning module knows one; others keep null.</summary>
+    private async Task<List<GlJournalRead>> WithDocumentNumbersAsync(IReadOnlyList<GlJournalRead> rows,
+        CancellationToken token)
+    {
+        var numbers = await sourceNumbers.GetAsync(
+            rows.Select(x => new ReportDocumentRef(x.SourceModule, x.SourceType, x.SourceId)), token);
+        return rows.Select(x => numbers.TryGetValue(new ReportDocumentRef(x.SourceModule, x.SourceType, x.SourceId),
+            out var number) ? x with { SourceDocumentNo = number } : x).ToList();
     }
 
     private static void ValidateJournalQuery(GlJournalQuery request)

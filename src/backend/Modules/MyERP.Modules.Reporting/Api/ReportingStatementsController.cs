@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using MyERP.Modules.Finance.Contracts;
 using MyERP.Modules.Reporting.Application;
+using MyERP.Modules.Reporting.Contracts;
 using MyERP.Shared.Errors;
 using MyERP.Shared.Export;
 using MyERP.Shared.Infrastructure.Security;
@@ -10,11 +11,12 @@ using MyERP.Shared.Infrastructure.Web;
 
 namespace MyERP.Modules.Reporting.Api;
 
-/// <summary>BI client and supplier statements (REQ_F4116.4.4–5, ADR-261). BI only calls FI's statement contracts.</summary>
+/// <summary>BI client and supplier statements (REQ_F4116.4.4–5, ADR-261). BI only calls FI's statement contracts;
+/// each page's source document numbers come from the owning modules' number ports (display only).</summary>
 [ApiController]
 [Route("api/v1/bi/reports")]
 public sealed class ReportingStatementsController(IFinanceCustomerStatementSource customers,
-    IFinanceSupplierStatementSource suppliers) : ControllerBase
+    IFinanceSupplierStatementSource suppliers, ReportDocumentNumbers? numbers = null) : ControllerBase
 {
     /// <summary>FI's largest page; export reads the saved manifest in pages of this size.</summary>
     public const int ExportPageSize = 200;
@@ -45,12 +47,13 @@ public sealed class ReportingStatementsController(IFinanceCustomerStatementSourc
         [FromQuery] int page = 1, [FromQuery] int pageSize = FirstPageSize, CancellationToken token = default)
     {
         if (manifestId is { } saved)
-            return await customers.ReadAsync(saved, customerId, from, through, page, pageSize, token);
+            return await NumberedAsync(await customers.ReadAsync(saved, customerId, from, through, page, pageSize, token),
+                token);
         ValidatePaging(page, pageSize);
         var captured = await customers.CaptureAsync(customerId, from, through, token);
-        return captured.Page == page && captured.PageSize == pageSize
+        return await NumberedAsync(captured.Page == page && captured.PageSize == pageSize
             ? captured
-            : await customers.ReadAsync(captured.ManifestId, customerId, from, through, page, pageSize, token);
+            : await customers.ReadAsync(captured.ManifestId, customerId, from, through, page, pageSize, token), token);
     }
 
     /// <summary>CSV of one saved client statement manifest: Opening, every line in FI order, Closing.</summary>
@@ -106,12 +109,13 @@ public sealed class ReportingStatementsController(IFinanceCustomerStatementSourc
         [FromQuery] int page = 1, [FromQuery] int pageSize = FirstPageSize, CancellationToken token = default)
     {
         if (manifestId is { } saved)
-            return await suppliers.ReadAsync(saved, supplierId, from, through, page, pageSize, token);
+            return await NumberedAsync(await suppliers.ReadAsync(saved, supplierId, from, through, page, pageSize, token),
+                token);
         ValidatePaging(page, pageSize);
         var captured = await suppliers.CaptureAsync(supplierId, from, through, token);
-        return captured.Page == page && captured.PageSize == pageSize
+        return await NumberedAsync(captured.Page == page && captured.PageSize == pageSize
             ? captured
-            : await suppliers.ReadAsync(captured.ManifestId, supplierId, from, through, page, pageSize, token);
+            : await suppliers.ReadAsync(captured.ManifestId, supplierId, from, through, page, pageSize, token), token);
     }
 
     /// <summary>CSV of one saved supplier statement manifest: Opening, every line in FI order, Closing.</summary>
@@ -147,6 +151,37 @@ public sealed class ReportingStatementsController(IFinanceCustomerStatementSourc
 
     /// <summary>Rejects a bad page request before capture so it never leaves an unused FI manifest.
     /// Same bounds and fields as FI's saved read.</summary>
+    /// <summary>補上本頁各列的來源單號（只供顯示）；沒有任何單號可補時原樣回傳 FI 的頁。</summary>
+    private async Task<FinanceCustomerStatementPage> NumberedAsync(FinanceCustomerStatementPage page,
+        CancellationToken token)
+    {
+        if (numbers is null || page.Lines.Count == 0) return page;
+        static ReportDocumentRef? Ref(FinanceCustomerStatementLine l) =>
+            ReportDocumentNumbers.CustomerStatementSourceType(l.SourceModule, l.MovementKind) is { } type
+                ? new ReportDocumentRef(l.SourceModule, type, l.SourceId) : null;
+        var found = await numbers.ResolveAsync(page.Lines.Select(Ref).OfType<ReportDocumentRef>(), token);
+        return found.Count == 0 ? page : page with
+        {
+            Lines = page.Lines.Select(l => Ref(l) is { } key && found.TryGetValue(key, out var no)
+                ? l with { DocumentNo = no } : l).ToArray()
+        };
+    }
+
+    private async Task<FinanceSupplierStatementPage> NumberedAsync(FinanceSupplierStatementPage page,
+        CancellationToken token)
+    {
+        if (numbers is null || page.Lines.Count == 0) return page;
+        static ReportDocumentRef? Ref(FinanceSupplierStatementLine l) =>
+            ReportDocumentNumbers.SupplierStatementSourceType(l.SourceModule, l.MovementKind) is { } type
+                ? new ReportDocumentRef(l.SourceModule, type, l.SourceId) : null;
+        var found = await numbers.ResolveAsync(page.Lines.Select(Ref).OfType<ReportDocumentRef>(), token);
+        return found.Count == 0 ? page : page with
+        {
+            Lines = page.Lines.Select(l => Ref(l) is { } key && found.TryGetValue(key, out var no)
+                ? l with { DocumentNo = no } : l).ToArray()
+        };
+    }
+
     private static void ValidatePaging(int page, int pageSize)
     {
         if (page < 1)

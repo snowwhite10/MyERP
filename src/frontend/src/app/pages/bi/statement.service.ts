@@ -22,6 +22,8 @@ export interface StatementLine {
   movementKind: string;
   sourceModule: string;
   sourceId: number;
+  /** Source document number from the owning module (invoice, return, settlement); null when unavailable. */
+  documentNo?: string | null;
   journalId: number;
   signedAmount: string;
   runningBalance: string;

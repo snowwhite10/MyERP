@@ -116,7 +116,7 @@
     "revenue": "Posted sales revenue", "openAr": "Open receivables",
     "loading": "Loading…", "interval": "Current interval", "asOf": "As of",
     "priorInterval": "Prior interval", "priorAsOf": "Prior as of", "priorValue": "Prior amount",
-    "priorUnavailable": "Prior source unavailable", "cutoff": "Source cutoff", "sourceCount": "Source rows",
+    "priorUnavailable": "Prior source unavailable", "cutoff": "Source cutoff", "priorCutoff": "Prior source cutoff", "sourceCount": "Source rows",
     "denied": "You do not have permission to view these finance sources.", "expired": "The saved source has expired. Load the metrics again.", "incomplete": "Committed source data is incomplete. Ask an administrator to investigate."
   },
   "cashBook": {
@@ -195,6 +195,7 @@
     "postingTime": "Posted at",
     "movement": "Movement",
     "source": "Source",
+    "sourceTypes": { "cashOpening": "Fund account opening", "otherPayment": "Other payment", "otherCollection": "Other collection", "purchasePayment": "Purchase payment", "salesCollection": "Sales collection", "collectionWriteOff": "Collection settlement", "paymentWriteOff": "Payment write-off", "purchaseCredit": "Purchase credit note", "salesInvoice": "Sales invoice", "salesReturn": "Sales return", "purchaseInvoice": "Purchase invoice" },
     "journal": "Journal",
     "amount": "Amount",
     "balance": "Running balance",

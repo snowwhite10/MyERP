@@ -77,7 +77,7 @@ import {
       }
     </erp-list-page>
 
-    <nz-modal [nzVisible]="dialogOpen()" [nzTitle]="'md.itemCategory.formTitle' | translate"
+    <nz-modal [nzVisible]="dialogOpen()" [nzTitle]="(editing() ? 'md.itemCategory.editTitle' : 'md.itemCategory.createTitle') | translate"
       [nzOkText]="'common.action.save' | translate" [nzCancelText]="'common.action.cancel' | translate"
       [nzOkLoading]="saving()" (nzOnOk)="save()" (nzOnCancel)="closeDialog()">
       <ng-container *nzModalContent>

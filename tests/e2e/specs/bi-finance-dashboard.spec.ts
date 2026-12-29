@@ -20,7 +20,7 @@ test('BI-KPI-FI-UI-001 two FI cards show saved source values and independent cut
   await page.locator('input[name="through"]').fill('2026-12-03');
   await page.getByRole('button', { name: '查詢指標' }).click();
   await expect(page.getByTestId('revenue-value')).toHaveText('TWD 123.45');
-  await expect(page.getByTestId('open-ar-value')).toHaveText('TWD 77');
+  await expect(page.getByTestId('open-ar-value')).toHaveText('TWD 77.00');
   await expect(page.getByTestId('dashboard-revenue')).toContainText('2026-12-03 09:00:00 (UTC+8)');
   await expect(page.getByTestId('dashboard-open-ar')).toContainText('2026-12-03 09:01:00 (UTC+8)');
   expect(requests).toEqual(expect.arrayContaining([
@@ -51,7 +51,7 @@ test('BI-KPI-FI-UI-002 one source failure does not erase the other saved card', 
   await page.locator('input[name="through"]').fill('2026-12-03');
   await page.getByRole('button', { name: '查詢指標' }).click();
   await expect(page.getByTestId('dashboard-revenue')).toContainText('已過帳來源資料不完整');
-  await expect(page.getByTestId('open-ar-value')).toHaveText('TWD 0');
+  await expect(page.getByTestId('open-ar-value')).toHaveText('TWD 0.00');
   await page.screenshot({ path: '../qa/BI/screenshots/6.18-partial-light-zh-Hant.png', fullPage: true });
   await chooseTheme(page, 'dark');
   await page.screenshot({ path: '../qa/BI/screenshots/6.18-partial-dark-zh-Hant.png', fullPage: true });
@@ -182,8 +182,8 @@ test('BI-KPI-FI-UI-002 two genuine empty FI manifests show zero and independent 
   await page.locator('input[name="from"]').fill('2026-12-01');
   await page.locator('input[name="through"]').fill('2026-12-03');
   await page.getByRole('button', { name: '查詢指標' }).click();
-  await expect(page.getByTestId('revenue-value')).toHaveText('TWD 0.0000');
-  await expect(page.getByTestId('open-ar-value')).toHaveText('TWD 0.0000');
+  await expect(page.getByTestId('revenue-value')).toHaveText('TWD 0.00');
+  await expect(page.getByTestId('open-ar-value')).toHaveText('TWD 0.00');
   await expect(page.getByTestId('dashboard-revenue')).toContainText('來源筆數: 0');
   await expect(page.getByTestId('dashboard-open-ar')).toContainText('來源筆數: 0');
   expect(reads).toHaveLength(4);
@@ -224,7 +224,7 @@ test('BI-KPI-FI-UI-003 leap and year boundaries preserve saved negative decimals
   await expect(page.getByTestId('dashboard-revenue')).toContainText('2024-02-25 – 2024-02-27');
   await expect(page.getByTestId('dashboard-open-ar')).toContainText('2024-02-27');
   await expect(page.getByTestId('dashboard-revenue')).toContainText('-TWD 0.0001');
-  await expect(page.getByTestId('dashboard-open-ar')).toContainText('TWD 8.0000');
+  await expect(page.getByTestId('dashboard-open-ar')).toContainText('TWD 8.00');
   await expect(page.getByTestId('dashboard-revenue')).toContainText('來源筆數: 2');
   await page.screenshot({ path: '../qa/BI/screenshots/6.18-negative-leap-light-zh-Hant.png', fullPage: true });
   await chooseTheme(page, 'dark');
@@ -253,10 +253,10 @@ test('BI-KPI-FI-UI-006 network failure leaves dates and a retry path', async ({ 
   await page.getByRole('button', { name: '查詢指標' }).click();
   await expect(page.getByTestId('dashboard-revenue').getByRole('alert').first()).toBeVisible();
   await expect(page.locator('input[name="from"]')).toHaveValue('2026-12-01');
-  await expect(page.getByTestId('open-ar-value')).toHaveText('TWD 0');
+  await expect(page.getByTestId('open-ar-value')).toHaveText('TWD 0.00');
   fail = false;
   await page.getByRole('button', { name: '查詢指標' }).click();
-  await expect(page.getByTestId('revenue-value')).toHaveText('TWD 0');
+  await expect(page.getByTestId('revenue-value')).toHaveText('TWD 0.00');
 });
 
 test.describe('BI-KPI-FI-UI-005 denied dashboard', () => {

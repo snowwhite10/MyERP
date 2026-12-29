@@ -11,7 +11,8 @@ import { formatDecimalText } from '../../shared/decimal-text';
 import { ErpDialogService } from '../../shared/dialogs/dialog.service';
 import { saveBlob } from '../../shared/export/csv-export';
 import { BusinessPartner, BusinessPartnerService } from '../../modules/md/business-partner.service';
-import { checkStatementExport, STATEMENT_PAGE_SIZE, StatementCriteria, StatementKind, StatementPage, StatementService } from './statement.service';
+import { checkStatementExport, STATEMENT_PAGE_SIZE, StatementCriteria, StatementKind, StatementLine, StatementPage, StatementService } from './statement.service';
+import { statementSourceTypeKey } from './source-documents';
 
 type PartnerLabel = Pick<BusinessPartner, 'id' | 'code' | 'name'>;
 type Failure = { key: string; trace: string | null; expired: boolean };
@@ -121,7 +122,7 @@ export const STATEMENT_TEMPLATE = `
         <tbody>@for (line of table.data; track line.lineId + '-' + line.movementKind + '-' + line.postingSequence) {
           <tr [attr.data-testid]="'bi-stmt-line-' + line.postingSequence">
             <td>{{ line.businessDate }}</td><td>{{ displayTime(line.postingTime, true) }}</td>
-            <td>{{ movement(line.movementKind) }}</td><td translate="no">{{ line.sourceModule }} #{{ line.sourceId }}</td><td translate="no">#{{ line.journalId }}</td>
+            <td>{{ movement(line.movementKind) }}</td><td class="source" [attr.translate]="line.documentNo ? 'no' : null" [attr.data-testid]="'bi-stmt-source-' + line.lineId">{{ source(line) }}</td><td translate="no">#{{ line.journalId }}</td>
             <td class="number" [class.negative]="line.signedAmount.startsWith('-')">{{ money(line.signedAmount) }}</td>
             <td class="number">{{ money(line.runningBalance) }}</td>
           </tr>
@@ -149,6 +150,7 @@ export const STATEMENT_STYLES = `
     .number { font-variant-numeric: tabular-nums; text-align: end; }
     .summary .number { text-align: start; }
     .strong { font-weight: 600; }
+    .source { white-space: nowrap; }
     .recapture { justify-self: start; }
   `;
 
@@ -266,6 +268,13 @@ export abstract class StatementPageBase {
   movement(kind: string): string {
     const key = this.cfg.keys.kinds[kind];
     return key ? this.translate.instant(key) as string : kind;
+  }
+
+  /** The source document number; without one, the translated source type; an unknown source is shown as sent. */
+  source(line: StatementLine): string {
+    if (line.documentNo) return line.documentNo;
+    const key = statementSourceTypeKey(this.cfg.kind, line.sourceModule, line.movementKind);
+    return key ? this.translate.instant(key) as string : `${line.sourceModule} #${line.sourceId}`;
   }
 
   cutoff(value: string): string { return statementCutoff(value); }

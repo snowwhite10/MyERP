@@ -19,6 +19,8 @@ export interface CashBookLine {
   sourceModule: string;
   sourceType: string;
   sourceId: number;
+  /** Source document number from the owning module; null when the source has none (e.g. a fund account opening). */
+  documentNo?: string | null;
   accountCode: string;
   debit: string;
   credit: string;

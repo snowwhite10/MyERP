@@ -1,4 +1,4 @@
-{"frame":true,"width":1060,"active":"Payment terms","modal":{"x":160,"y":44,"w":520,"h":419},"items":[
+{"frame":true,"width":1060,"active":"Payment terms","modal":{"x":160,"y":44,"w":520,"h":428},"items":[
 {"k":"box","x":-220,"y":-56,"w":1280,"h":800},
 {"k":"text","x":24,"y":26,"w":136,"h":27,"t":"Payment terms","s":20},
 {"k":"button","x":976,"y":24,"w":60,"h":32,"t":"New","s":14,"n":"md payment term create","p":1},
@@ -63,16 +63,16 @@
 {"k":"box","x":-220,"y":-56,"w":1280,"h":800},
 {"k":"link","x":626,"y":44,"w":54,"h":54,"l":1,"s":14,"n":"Close"},
 {"k":"rule","x":160,"y":98,"w":520,"h":1,"l":1},
-{"k":"text","x":184,"y":60,"w":109,"h":21,"l":1,"t":"Payment terms","s":16},
+{"k":"text","x":184,"y":60,"w":140,"h":21,"l":1,"t":"New payment term","s":16},
 {"k":"text","x":184,"y":124,"w":32,"h":19,"l":1,"t":"Code","s":14},
 {"k":"input","x":184,"y":153,"w":472,"h":32,"l":1,"n":"Code | md payment term code | code"},
 {"k":"text","x":184,"y":194,"w":37,"h":19,"l":1,"t":"Name","s":14},
 {"k":"input","x":184,"y":223,"w":472,"h":32,"l":1,"n":"Name | md payment term name | name"},
 {"k":"text","x":184,"y":264,"w":84,"h":19,"l":1,"t":"Due date rule","s":14},
-{"k":"select","x":184,"y":293,"w":472,"h":23,"l":1,"t":"Net days","n":"Due date rule | md payment term type | dueType"},
-{"k":"text","x":184,"y":325,"w":79,"h":19,"l":1,"t":"Days (0–365)","s":14},
-{"k":"input","x":184,"y":354,"w":472,"h":32,"l":1,"t":"0","n":"Days (0–365) | md payment term days | days"},
-{"k":"rule","x":160,"y":410,"w":520,"h":1,"l":1},
-{"k":"button","x":523,"y":421,"w":73,"h":32,"l":1,"t":"Cancel","s":14},
-{"k":"button","x":603,"y":421,"w":61,"h":32,"l":1,"t":"Save","s":14,"p":1}
+{"k":"select","x":184,"y":293,"w":472,"h":32,"l":1,"t":"Net days","n":"Due date rule | md payment term type | dueType"},
+{"k":"text","x":184,"y":334,"w":79,"h":19,"l":1,"t":"Days (0–365)","s":14},
+{"k":"input","x":184,"y":363,"w":472,"h":32,"l":1,"t":"0","n":"Days (0–365) | md payment term days | days"},
+{"k":"rule","x":160,"y":419,"w":520,"h":1,"l":1},
+{"k":"button","x":523,"y":430,"w":73,"h":32,"l":1,"t":"Cancel","s":14},
+{"k":"button","x":603,"y":430,"w":61,"h":32,"l":1,"t":"Save","s":14,"p":1}
 ]}

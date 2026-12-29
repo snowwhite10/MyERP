@@ -1,4 +1,4 @@
-{"frame":true,"width":1060,"active":"Tax codes & rates","modal":{"x":160,"y":44,"w":520,"h":379},"items":[
+{"frame":true,"width":1060,"active":"Tax codes & rates","modal":{"x":160,"y":44,"w":520,"h":388},"items":[
 {"k":"box","x":-220,"y":-56,"w":1280,"h":800},
 {"k":"text","x":24,"y":26,"w":157,"h":27,"t":"Tax codes & rates","s":20},
 {"k":"button","x":976,"y":24,"w":60,"h":32,"t":"New","s":14,"n":"md tax code create","p":1},
@@ -75,16 +75,16 @@
 {"k":"box","x":-220,"y":-56,"w":1280,"h":800},
 {"k":"link","x":626,"y":44,"w":54,"h":54,"l":1,"s":14,"n":"Close"},
 {"k":"rule","x":160,"y":98,"w":520,"h":1,"l":1},
-{"k":"text","x":184,"y":60,"w":63,"h":21,"l":1,"t":"Tax code","s":16},
+{"k":"text","x":184,"y":60,"w":94,"h":21,"l":1,"t":"Edit tax code","s":16},
 {"k":"text","x":184,"y":124,"w":32,"h":19,"l":1,"t":"Code","s":14},
 {"k":"input","x":184,"y":153,"w":472,"h":32,"l":1,"t":"EXEMPT","d":1,"n":"Code | md tax code code | code"},
 {"k":"text","x":184,"y":194,"w":37,"h":19,"l":1,"t":"Name","s":14},
 {"k":"input","x":184,"y":223,"w":472,"h":32,"l":1,"t":"Tax Exempt Purchase","n":"Name | md tax code name | name"},
 {"k":"text","x":184,"y":264,"w":62,"h":19,"l":1,"t":"Applies to","s":14},
-{"k":"select","x":184,"y":293,"w":472,"h":23,"l":1,"t":"Input (purchases)","n":"Applies to | md tax code type | taxType"},
-{"k":"check","x":184,"y":327,"w":13,"h":13,"l":1,"v":1,"n":"Active | md tax code active | isActive"},
-{"k":"text","x":197,"y":325,"w":38,"h":19,"l":1,"t":"Active","s":14},
-{"k":"rule","x":160,"y":370,"w":520,"h":1,"l":1},
-{"k":"button","x":523,"y":381,"w":73,"h":32,"l":1,"t":"Cancel","s":14},
-{"k":"button","x":603,"y":381,"w":61,"h":32,"l":1,"t":"Save","s":14,"p":1}
+{"k":"select","x":184,"y":293,"w":472,"h":32,"l":1,"t":"Input (purchases)","n":"Applies to | md tax code type | taxType"},
+{"k":"check","x":184,"y":336,"w":13,"h":13,"l":1,"v":1,"n":"Active | md tax code active | isActive"},
+{"k":"text","x":205,"y":334,"w":38,"h":19,"l":1,"t":"Active","s":14},
+{"k":"rule","x":160,"y":379,"w":520,"h":1,"l":1},
+{"k":"button","x":523,"y":390,"w":73,"h":32,"l":1,"t":"Cancel","s":14},
+{"k":"button","x":603,"y":390,"w":61,"h":32,"l":1,"t":"Save","s":14,"p":1}
 ]}

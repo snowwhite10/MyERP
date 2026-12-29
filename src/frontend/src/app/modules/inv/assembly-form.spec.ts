@@ -20,6 +20,14 @@ describe('INV-ASM-011 assembly form', () => {
   }
   afterEach(() => TestBed.inject(HttpTestingController).verify());
 
+  it('explains the empty component list on a new form and hides the hint once a component is added', () => {
+    const { fixture } = open();
+    const hint = () => (fixture.nativeElement as HTMLElement).querySelector('[data-testid="inv-assembly-components-empty"]');
+    expect(hint()?.textContent).toContain('Choose Add component');
+    (fixture.nativeElement as HTMLElement).querySelector<HTMLButtonElement>('.actions button')!.click(); fixture.detectChanges();
+    expect(hint()).toBeNull();
+  });
+
   it('rejects zero components, matching finished and component items, and invalid quantities before HTTP', () => {
     const { form, http } = open(); form.draft.businessDate = '2026-10-16';
     Object.assign(form.draft.finished, { itemId: 1, warehouseId: 2, quantity: '1' });

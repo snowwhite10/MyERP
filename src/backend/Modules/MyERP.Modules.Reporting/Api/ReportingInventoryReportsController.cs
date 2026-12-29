@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using MyERP.Modules.Inventory.Contracts;
 using MyERP.Modules.Reporting.Application;
+using MyERP.Modules.Reporting.Contracts;
 using MyERP.Shared.Export;
 using MyERP.Shared.Infrastructure.Security;
 using MyERP.Shared.Infrastructure.Web;
@@ -16,7 +17,8 @@ namespace MyERP.Modules.Reporting.Api;
 [ApiController]
 [Route("api/v1/bi/reports")]
 [Produces("application/json")]
-public sealed class ReportingInventoryReportsController(IInventoryFlowReportSource source) : ControllerBase
+public sealed class ReportingInventoryReportsController(IInventoryFlowReportSource source,
+    ReportDocumentNumbers? numbers = null) : ControllerBase
 {
     /// <summary>Inventory flow detail (REQ_F4116.3.2): every in-period Posted INV movement once, both transfer legs.</summary>
     /// <remarks>Requires BI.INVENTORY_REPORT.VIEW and INV.REPORT.VIEW (company data scope) on every page. Required
@@ -38,8 +40,24 @@ public sealed class ReportingInventoryReportsController(IInventoryFlowReportSour
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status422UnprocessableEntity)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status500InternalServerError)]
-    public Task<InventoryFlowReport<InventoryFlowDetailRow>> InventoryFlowDetail(
-        [FromQuery] InventoryFlowReportQuery query, CancellationToken token) => source.ReadDetailAsync(query, token);
+    public async Task<InventoryFlowReport<InventoryFlowDetailRow>> InventoryFlowDetail(
+        [FromQuery] InventoryFlowReportQuery query, CancellationToken token) =>
+        await NumberedAsync(await source.ReadDetailAsync(query, token), token);
+
+    /// <summary>補上本頁各異動的來源單號（INV／PUR／SD 各自回答，只供顯示）；沒有任何單號可補時原樣回傳 INV 的頁。</summary>
+    private async Task<InventoryFlowReport<InventoryFlowDetailRow>> NumberedAsync(
+        InventoryFlowReport<InventoryFlowDetailRow> page, CancellationToken token)
+    {
+        if (numbers is null || page.Items.Count == 0) return page;
+        static ReportDocumentRef Ref(InventoryFlowDetailRow r) =>
+            new(ReportDocumentNumbers.InventorySourceModule(r.SourceType), r.SourceType, r.SourceId);
+        var found = await numbers.ResolveAsync(page.Items.Select(Ref), token);
+        return found.Count == 0 ? page : page with
+        {
+            Items = page.Items.Select(r => found.TryGetValue(Ref(r), out var no) ? r with { DocumentNo = no } : r)
+                .ToArray()
+        };
+    }
 
     /// <summary>Inventory balance (REQ_F4116.3.1): opening + in − out = closing by item, warehouse and location.</summary>
     /// <remarks>Same filters, permissions and token protocol as inventory-flow-detail; keys with an opening but no

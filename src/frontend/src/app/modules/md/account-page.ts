@@ -89,7 +89,7 @@ import { filterCategoryRows } from './item-category.service';
       }
     </erp-list-page>
 
-    <nz-modal [nzVisible]="dialogOpen()" [nzTitle]="'md.account.formTitle' | translate"
+    <nz-modal [nzVisible]="dialogOpen()" [nzTitle]="(editing() ? 'md.account.editTitle' : 'md.account.createTitle') | translate"
       [nzOkText]="'common.action.save' | translate" [nzCancelText]="'common.action.cancel' | translate"
       [nzOkLoading]="saving()" (nzOnOk)="save()" (nzOnCancel)="closeDialog()">
       <ng-container *nzModalContent>

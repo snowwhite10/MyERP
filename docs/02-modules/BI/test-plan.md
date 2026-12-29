@@ -274,22 +274,22 @@ WU-BI-003b1 FI delivery scenario register (2026-12-03T21:16:42+08:00). The exist
 
 | Test Case ID | Class | Scenario and assertion | Level | Related REQ_F | Status |
 |---|---|---|---|---|---|
-| BI-KPI-FI-UI-001 | Normal | Revenue and AR cards match independently saved FI manifest amounts, currency, dates and cutoffs; prior revenue uses equal-length interval, prior AR uses day before From; three languages and light/dark. | U,E | REQ_F4116.5.1, REQ_F4116.5.3 | PASS: controller 2/2, E2E 1/1 |
-| BI-KPI-FI-UI-002 | Partial/empty | FI revenue incomplete remains a named error while a genuine zero AR manifest stays visible; two independently empty manifests show exact zero, source count zero and distinct cutoffs in light/dark; no success toast. | E | REQ_F4116.5.1, REQ_F4116.5.3 | PASS: E2E 2/2; both empty screenshots reviewed |
-| BI-KPI-FI-UI-003 | Boundary | Empty/reversed/overlong interval is rejected; exact decimal string and negative amount survive; leap/day/year boundaries use calendar days. | U,E | REQ_F4116.5.1, REQ_F4116.5.3 | PASS: zero and exact four-decimal HTTP, reversed interval and leap/year boundary E2E; both cards preserve negative saved amounts and exact current/prior source requests |
-| BI-KPI-FI-UI-004 | Duplicate/conflict | Backdated FI commit does not change old manifest; changed filter, expired or tampered manifest is rejected on re-read. | I | REQ_F4116.5.1, REQ_F4116.5.3 | PASS: BI HTTP 002 backdated posting and frozen reread; HTTP 001 changed filter; owner expiry/integrity tests |
-| BI-KPI-FI-UI-005 | Permission/state/relation | Anonymous, absent BI or FI grant, changed company/role/scope cannot reuse a value; only Posted FI evidence counts; historical deleted reference stays in manifest. | I,E | REQ_F4116.5.1, REQ_F4116.5.3 | PASS: BI HTTP 001 grants/cross-company/revocation; E2E date/company/grant/scope late reply and denied page |
-| BI-KPI-FI-UI-006 | Error | 400/409/422/500 with traceId, timeout and network failure show translated reason and allow retry, independently per card. | E | REQ_F4116.5.1, REQ_F4116.5.3 | PASS: 422 partial, 400/409/500 trace and timed-out network retry, E2E 7/7 |
-| BI-KPI-FI-UI-007 | Read/audit | Repeated manifest reads leave FI/GL/AR/business audit rows and versions unchanged. | I | REQ_F4116.5.1, REQ_F4116.5.3 | PASS: BI HTTP 002 saved amount and business versions, AR row count and sys_audit_log count unchanged |
-| BI-KPI-FI-UI-008 | File | No upload/export exists for these cards. | - | REQ_F4116.5.1, REQ_F4116.5.3 | N/A |
+| BI-KPI-FI-UI-001 | Normal | Revenue and AR cards match independently saved FI manifest amounts, currency, dates and cutoffs; prior revenue uses equal-length interval, prior AR uses day before From; three languages and light/dark. | U,E | REQ_F4116.5.1, REQ_F4116.5.2 | PASS: controller 2/2, E2E 1/1 |
+| BI-KPI-FI-UI-002 | Partial/empty | FI revenue incomplete remains a named error while a genuine zero AR manifest stays visible; two independently empty manifests show exact zero, source count zero and distinct cutoffs in light/dark; no success toast. | E | REQ_F4116.5.1, REQ_F4116.5.2 | PASS: E2E 2/2; both empty screenshots reviewed |
+| BI-KPI-FI-UI-003 | Boundary | Empty/reversed/overlong interval is rejected; exact decimal string and negative amount survive; leap/day/year boundaries use calendar days. | U,E | REQ_F4116.5.1, REQ_F4116.5.2 | PASS: zero and exact four-decimal HTTP, reversed interval and leap/year boundary E2E; both cards preserve negative saved amounts and exact current/prior source requests |
+| BI-KPI-FI-UI-004 | Duplicate/conflict | Backdated FI commit does not change old manifest; changed filter, expired or tampered manifest is rejected on re-read. | I | REQ_F4116.5.1, REQ_F4116.5.2 | PASS: BI HTTP 002 backdated posting and frozen reread; HTTP 001 changed filter; owner expiry/integrity tests |
+| BI-KPI-FI-UI-005 | Permission/state/relation | Anonymous, absent BI or FI grant, changed company/role/scope cannot reuse a value; only Posted FI evidence counts; historical deleted reference stays in manifest. | I,E | REQ_F4116.5.1, REQ_F4116.5.2 | PASS: BI HTTP 001 grants/cross-company/revocation; E2E date/company/grant/scope late reply and denied page |
+| BI-KPI-FI-UI-006 | Error | 400/409/422/500 with traceId, timeout and network failure show translated reason and allow retry, independently per card. | E | REQ_F4116.5.1, REQ_F4116.5.2 | PASS: 422 partial, 400/409/500 trace and timed-out network retry, E2E 7/7 |
+| BI-KPI-FI-UI-007 | Read/audit | Repeated manifest reads leave FI/GL/AR/business audit rows and versions unchanged. | I | REQ_F4116.5.1, REQ_F4116.5.2 | PASS: BI HTTP 002 saved amount and business versions, AR row count and sys_audit_log count unchanged |
+| BI-KPI-FI-UI-008 | File | No upload/export exists for these cards. | - | REQ_F4116.5.1, REQ_F4116.5.2 | N/A |
 
 `myerp-test-scenarios` normal, boundary, duplicate/conflict, partial, permission, state, relation, error and file categories are covered below. U=unit, I=real SQL plus authorized HTTP, E=Playwright. Each E test compares visible value, unit, severity and cutoff with an independently authorized owner read of the same manifest; reads must leave saved rows and business audit unchanged. Implementation writes failing product tests first.
 
 | ID | Class | Scenario and assertion | Level | Requirement | Status |
 |---|---|---|---|---|---|
 | BI-KPI-001 | Normal | FI Posted sales invoice less credit revenue equals saved base-currency source lines; tax, receipt and non-sales journal excluded. | I,E | REQ_F4116.5.1 | TODO |
-| BI-KPI-002 | Normal | SD counts distinct first approvals once; reapproval, second line and duplicate event do not increase count. | I,E | REQ_F4116.5.2 | TODO |
-| BI-KPI-003 | Normal | FI open AR as-of date matches Posted invoices, credits and committed allocations; unapplied collection separate. | I,E | REQ_F4116.5.3 | TODO |
+| BI-KPI-002 | Normal | SD counts distinct first approvals once; reapproval, second line and duplicate event do not increase count. | I,E | REQ_F4116.5.3 | TODO |
+| BI-KPI-003 | Normal | FI open AR as-of date matches Posted invoices, credits and committed allocations; unapplied collection separate. | I,E | REQ_F4116.5.2 | TODO |
 
 | BI-KPI-004 | Normal | INV low-stock count matches distinct item/warehouse keys below positive thresholds; transfer legs change correct warehouses. | I,E | REQ_F4116.5.4 | TODO |
 | BI-KPI-005 | Boundary | Empty eligible set yields genuine zero; leap day, year boundary, one-day and 366-day inclusive interval work; zero-day or 367-day interval fails 400. | U,I,E | REQ_F4116.5.1–4 | TODO |
@@ -314,15 +314,15 @@ This slice receives rows already captured by the SD owner. It does not grant vis
 
 | Test Case ID | Class | Scenario and assertion | Level | Related REQ_F | Status |
 |---|---|---|---|---|---|
-| BI-SD-KPI-U01 | Normal | Count each eligible Approved order once by saved first approval local date; later approval time does not shift it. | U | REQ_F4116.5.2 | DONE U |
-| BI-SD-KPI-U02 | Boundary | Empty set is ready zero; inclusive one day, leap day and 366 days pass; reversed or 367-day ranges reject. | U | REQ_F4116.5.2 | DONE U |
-| BI-SD-KPI-U03 | Duplicate/conflict | Duplicate eligible order identity, even with a different approval time, fails incomplete; old versus new SQL cutoff is tested by 003a2b. | U/I | REQ_F4116.5.2 | DONE U; I TODO |
-| BI-SD-KPI-U04 | Partial result | A row with missing first approval evidence fails the whole captured count instead of returning partial zero; empty captured set remains ready zero. | U | REQ_F4116.5.2 | DONE U |
-| BI-SD-KPI-U05 | Permission | Foreign company identity in an eligible captured row fails closed; actor grant and narrower scopes are checked by the later owner. | U/I | REQ_F4116.5.2 | DONE U; I TODO |
-| BI-SD-KPI-U06 | State | Draft, Pending, Rejected and Cancelled never count; an Approved row missing first approval evidence is incomplete. | U | REQ_F4116.5.2 | DONE U |
-| BI-SD-KPI-U07 | Relation | Soft-deleted historical approved order retains its first-approval evidence and counts if still Approved; no reference is deleted by this read. | U | REQ_F4116.5.2 | DONE U |
-| BI-SD-KPI-U08 | Error | Bad company/range/input is a named invalid request; incomplete source is named incomplete. HTTP 400/409/422/500, timeout and translated UI belong to 003a2b/003b2. | U/I/E | REQ_F4116.5.2 | DONE U; I/E TODO |
-| BI-SD-KPI-U09 | File | N/A: count calculation has no upload or export. | - | REQ_F4116.5.2 | N/A |
+| BI-SD-KPI-U01 | Normal | Count each eligible Approved order once by saved first approval local date; later approval time does not shift it. | U | REQ_F4116.5.3 | DONE U |
+| BI-SD-KPI-U02 | Boundary | Empty set is ready zero; inclusive one day, leap day and 366 days pass; reversed or 367-day ranges reject. | U | REQ_F4116.5.3 | DONE U |
+| BI-SD-KPI-U03 | Duplicate/conflict | Duplicate eligible order identity, even with a different approval time, fails incomplete; old versus new SQL cutoff is tested by 003a2b. | U/I | REQ_F4116.5.3 | DONE U; I TODO |
+| BI-SD-KPI-U04 | Partial result | A row with missing first approval evidence fails the whole captured count instead of returning partial zero; empty captured set remains ready zero. | U | REQ_F4116.5.3 | DONE U |
+| BI-SD-KPI-U05 | Permission | Foreign company identity in an eligible captured row fails closed; actor grant and narrower scopes are checked by the later owner. | U/I | REQ_F4116.5.3 | DONE U; I TODO |
+| BI-SD-KPI-U06 | State | Draft, Pending, Rejected and Cancelled never count; an Approved row missing first approval evidence is incomplete. | U | REQ_F4116.5.3 | DONE U |
+| BI-SD-KPI-U07 | Relation | Soft-deleted historical approved order retains its first-approval evidence and counts if still Approved; no reference is deleted by this read. | U | REQ_F4116.5.3 | DONE U |
+| BI-SD-KPI-U08 | Error | Bad company/range/input is a named invalid request; incomplete source is named incomplete. HTTP 400/409/422/500, timeout and translated UI belong to 003a2b/003b2. | U/I/E | REQ_F4116.5.3 | DONE U; I/E TODO |
+| BI-SD-KPI-U09 | File | N/A: count calculation has no upload or export. | - | REQ_F4116.5.3 | N/A |
 
 ### WU-BI-003a4 INV owner source scenarios
 
@@ -343,14 +343,14 @@ WU-BI-003a4 execution: `InventoryLowStockSourceTests` first failed to compile wi
 
 | Test Case ID | 類別 | 情境與預期 | 層級 | Related REQ_F | 狀態 |
 |---|---|---|---|---|---|
-| BI-FI-AR-001 | 正常 | 已過帳發票原始本位幣總額減已過帳信用與收款核銷；未分配收款不減 AR。 | U,I | REQ_F4116.5.3 | U 先紅後綠 |
-| BI-FI-AR-002 | 邊界 | 空來源為真實零；截止日含當日，前期為 `from-1`，跨年與閏日；decimal(19,4) 上限與溢位明確拒絕。 | U,I | REQ_F4116.5.3 | U 先紅後綠 |
-| BI-FI-AR-003 | 重複與衝突 | 重複發票或分配 ID、超額分配、缺 GL／來源身分、信用分配指向錯誤應收一律拒絕；新倒填過帳不改舊 manifest。 | U,I | REQ_F4116.5.3 | U 通過；I 倒填與缺來源通過；SQL 唯一鍵沿用 FI schema 測試 |
-| BI-FI-AR-004 | 部分結果 | 任一來源不完整時整張 AR 卡無數值；全來源完整而零筆時才顯示零。批次部分成功／略過不適用，唯讀擷取為原子操作。 | U,I,E | REQ_F4116.5.3 | U 先紅後綠 |
-| BI-FI-AR-005 | 權限 | 每次擷取與讀取重驗 FI 權限、公司、actor、角色及 scope；跨公司和 scope 外資料不可洩漏。 | I,E | REQ_F4116.5.3 | TODO |
-| BI-FI-AR-006 | 狀態與關聯 | Draft／Pending／回滾發票或分配不得納入；未核銷收款與非銷售收入不算 AR；信用與核銷須指向同公司已過帳應收。 | U,I | REQ_F4116.5.3 | U 通過；I Posted／unapplied 已驗，其他來源受 FI FK／CHECK 與 Snapshot 核對 |
-| BI-FI-AR-007 | 錯誤 | 非法日期 400，來源不完整 422，改篩選／過期 manifest 409；產品 HTTP 500、逾時呈三語錯誤及 traceId。 | U,I,E | REQ_F4116.5.3 | U 部分通過；I/E 待辦 |
-| BI-FI-AR-008 | 檔案 | 不適用：FI owner 來源只讀，無上傳或下載檔案。 | — | REQ_F4116.5.3 | N/A |
+| BI-FI-AR-001 | 正常 | 已過帳發票原始本位幣總額減已過帳信用與收款核銷；未分配收款不減 AR。 | U,I | REQ_F4116.5.2 | U 先紅後綠 |
+| BI-FI-AR-002 | 邊界 | 空來源為真實零；截止日含當日，前期為 `from-1`，跨年與閏日；decimal(19,4) 上限與溢位明確拒絕。 | U,I | REQ_F4116.5.2 | U 先紅後綠 |
+| BI-FI-AR-003 | 重複與衝突 | 重複發票或分配 ID、超額分配、缺 GL／來源身分、信用分配指向錯誤應收一律拒絕；新倒填過帳不改舊 manifest。 | U,I | REQ_F4116.5.2 | U 通過；I 倒填與缺來源通過；SQL 唯一鍵沿用 FI schema 測試 |
+| BI-FI-AR-004 | 部分結果 | 任一來源不完整時整張 AR 卡無數值；全來源完整而零筆時才顯示零。批次部分成功／略過不適用，唯讀擷取為原子操作。 | U,I,E | REQ_F4116.5.2 | U 先紅後綠 |
+| BI-FI-AR-005 | 權限 | 每次擷取與讀取重驗 FI 權限、公司、actor、角色及 scope；跨公司和 scope 外資料不可洩漏。 | I,E | REQ_F4116.5.2 | TODO |
+| BI-FI-AR-006 | 狀態與關聯 | Draft／Pending／回滾發票或分配不得納入；未核銷收款與非銷售收入不算 AR；信用與核銷須指向同公司已過帳應收。 | U,I | REQ_F4116.5.2 | U 通過；I Posted／unapplied 已驗，其他來源受 FI FK／CHECK 與 Snapshot 核對 |
+| BI-FI-AR-007 | 錯誤 | 非法日期 400，來源不完整 422，改篩選／過期 manifest 409；產品 HTTP 500、逾時呈三語錯誤及 traceId。 | U,I,E | REQ_F4116.5.2 | U 部分通過；I/E 待辦 |
+| BI-FI-AR-008 | 檔案 | 不適用：FI owner 來源只讀，無上傳或下載檔案。 | — | REQ_F4116.5.2 | N/A |
 
 FI owner SQL evidence (2026-12-02T21:26:32+08:00): `BI_FI_AR_009` proves an empty complete capture is durable, actor/date/permission/expiry bound, SHA checked and SQL immutable. `BI_FI_AR_010` proves Posted invoice gross 105, dated credit 21 and dated collection allocation 30 yield 105/84/54; a backdated credit changes a new capture but not the old manifest. `BI_FI_AR_011` proves a Posted GL invoice without FI AR source fails 422 and saves no manifest; narrower SYS scope is denied. Targeted real SQL 3/3; full integration 1548/1548. The FI owner is internal; BI HTTP/card/E2E cases remain WU-BI-003b.
 
@@ -741,3 +741,19 @@ Traceability: REQ_F4116.1.5 / REQ_F4116.2.5 → BR-BI-040 → BI-TRACK-EXP-001�
 | BI-FIN-REAL-004 | Permission | A manager reads AP detail but cannot export it: disabled on the page, 403 from the API, no audit row. | E (real) | REQ_F4116.4.7 | DONE |
 
 Not applicable: duplicate codes, soft-deleted code reuse, approval states and import files; the pages are read-only and have no upload.
+
+## BI report readability: document numbers, finance dashboard, unbroken document column (2026-12-29T12:00:00+08:00)
+
+| ID | Category | Scenario | Level | Requirement | Status |
+|---|---|---|---|---|---|
+| BI-DOCNO-001 | Normal | The resolver asks each owning module only for its own distinct references in the current company and merges the numbers. | U | REQ_F4116.3.2, REQ_F4116.4.1, REQ_F4116.4.4, REQ_F4116.4.5 | DONE |
+| BI-DOCNO-002 | Security | Without a company context no owning module is asked. | U | REQ_F4116.4.1 | DONE |
+| BI-DOCNO-003 | Normal | Cash book lines get owner document numbers; every FI figure is unchanged; a fund account opening has none. | U | REQ_F4116.4.1 | DONE |
+| BI-DOCNO-004 | Normal | Statement lines map Charge/Credit/Allocation to SD invoice, SD return, FI collection settlement (client) and PUR supplier invoice, FI payment write-off (supplier). | U | REQ_F4116.4.4, REQ_F4116.4.5 | DONE |
+| BI-DOCNO-005 | Normal | Inventory movements ask PUR for PURCHASE_*, SD for SALES_* and INV for its own types; opening stock has no number. | U | REQ_F4116.3.2 | DONE |
+| BI-DOCNO-006 | Boundary | With no number found (or no resolver) the owner page is returned as the same object. | U | REQ_F4116.4.1 | DONE |
+| BI-DOCNO-007 | Security | The SD port answers only SD types of the current company; foreign, missing, non-positive and other-module references give nothing. | I | REQ_F4116.4.4 | WRITTEN (run centrally) |
+| BI-STMT-UI-015 | Read/UI | The statement source column shows the document number, else the translated document type; an unknown source is shown as sent. | U,E | REQ_F4116.4.4, REQ_F4116.4.5 | DONE |
+| BI-CB-UI-020 | Read/UI | The cash book source column shows the document number with its translated type, or the type alone. | U | REQ_F4116.4.1 | DONE |
+| BI-KPI-FI-UI-007 | Format | Dashboard amounts use the currency precision (MYR 2) and keep non-zero saved digits beyond it. | U,E | REQ_F4116.5.1, REQ_F4116.5.2 | DONE |
+| BI-KPI-FI-UI-008 | Read/UI | Styled date inputs and primary button; the prior cutoff is shown only when it differs from the current one. | U | REQ_F4116.5.1, REQ_F4116.5.2 | DONE |

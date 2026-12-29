@@ -15,7 +15,8 @@ import { formatDecimalText } from '../../shared/decimal-text';
 import { ErpDialogService } from '../../shared/dialogs/dialog.service';
 import { FundAccount, FundAccountService } from '../../modules/md/fund-setup.service';
 import { saveBlob } from '../../shared/export/csv-export';
-import { CashBookCriteria, CashBookResult, CashBookService, checkCashBookExport, sameDecimal } from './cash-book.service';
+import { CashBookCriteria, CashBookLine, CashBookResult, CashBookService, checkCashBookExport, sameDecimal } from './cash-book.service';
+import { glSourceTypeKey } from './source-documents';
 import { statementCutoff, statementRangeDays } from './statement-page.base';
 
 type AccountLabel = Pick<FundAccount, 'id' | 'code' | 'name' | 'isActive'>;
@@ -119,7 +120,8 @@ export function cashBookFailure(error: unknown): Failure {
           <tbody>@for (line of table.data; track line.journalLineId) {
             <tr [attr.data-testid]="'bi-cb-line-' + line.journalLineId">
               <td class="nowrap">{{ line.businessDate }}</td><td class="nowrap">{{ displayTime(line.postedAt, true) }}</td>
-              <td translate="no">{{ line.sourceModule }} {{ line.sourceType }} #{{ line.sourceId }}</td><td translate="no">#{{ line.journalId }}</td>
+              <td [attr.data-testid]="'bi-cb-source-' + line.journalLineId">@if (line.documentNo) { <span class="nowrap" translate="no">{{ line.documentNo }}</span><span class="source-type">{{ sourceLabel(line) }}</span> } @else { {{ sourceLabel(line) }} }</td>
+              <td translate="no">#{{ line.journalId }}</td>
               <td translate="no">{{ line.accountCode }}</td>
               <td class="number">{{ amount(line.debit) }}</td><td class="number">{{ amount(line.credit) }}</td>
               <td class="number" [class.negative]="line.runningBalance.startsWith('-')">{{ money(line.runningBalance) }}</td>
@@ -157,6 +159,7 @@ export function cashBookFailure(error: unknown): Failure {
     .number { font-variant-numeric: tabular-nums; text-align: end; white-space: nowrap; }
     .summary .number { text-align: start; }
     .nowrap { white-space: nowrap; }
+    .source-type { display: block; color: var(--erp-color-text-secondary); font-size: 12px; }
     .strong { font-weight: 600; }
     .table-scroll { overflow-x: auto; }
     .pager { display: flex; align-items: center; gap: 12px; justify-content: flex-end; flex-wrap: wrap; }
@@ -280,6 +283,12 @@ export class CashBookPage {
     if (this.index() + 1 < this.pages().length) { this.index.update(i => i + 1); this.failure.set(null); return; }
     const token = this.current()?.nextToken;
     if (token) this.fetch(token);
+  }
+
+  /** Translated source type (Sales collection, Fund account opening…); an unknown FI source is shown as sent. */
+  sourceLabel(line: CashBookLine): string {
+    const key = glSourceTypeKey(line.sourceModule, line.sourceType);
+    return key ? this.translate.instant(key) as string : `${line.sourceModule} ${line.sourceType} #${line.sourceId}`;
   }
 
   money(value: string): string {

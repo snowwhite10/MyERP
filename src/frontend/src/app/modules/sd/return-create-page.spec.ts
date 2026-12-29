@@ -204,6 +204,7 @@ describe('SD-RETURN-CREATE-UI sales return create page', () => {
 
   it('SD-RETURN-CREATE-UI-003 saving with nothing selected shows inline reasons and sends nothing', async () => {
     const { by, text, fixture, http } = await loaded();
+    expect(text('sd-return-create-total-31')).toBe('0');
     by('sd-return-create-submit')!.click();
     fixture.detectChanges();
     expect(text('sd-return-create-date-error')).toBe('Enter a valid return date.');

@@ -1,4 +1,4 @@
-{"frame":true,"width":1060,"active":"Items","modal":{"x":160,"y":44,"w":520,"h":628},"items":[
+{"frame":true,"width":1060,"active":"Items","modal":{"x":160,"y":44,"w":520,"h":664},"items":[
 {"k":"box","x":-220,"y":-56,"w":1280,"h":800},
 {"k":"text","x":24,"y":26,"w":50,"h":27,"t":"Items","s":20},
 {"k":"button","x":894,"y":24,"w":74,"h":32,"t":"Import","s":14,"n":"md item import open"},
@@ -98,7 +98,7 @@
 {"k":"box","x":-220,"y":-56,"w":1280,"h":800},
 {"k":"link","x":626,"y":44,"w":54,"h":54,"l":1,"s":14,"n":"Close"},
 {"k":"rule","x":160,"y":98,"w":520,"h":1,"l":1},
-{"k":"text","x":184,"y":60,"w":33,"h":21,"l":1,"t":"Item","s":16},
+{"k":"text","x":184,"y":60,"w":70,"h":21,"l":1,"t":"New item","s":16},
 {"k":"text","x":184,"y":124,"w":32,"h":19,"l":1,"t":"Code","s":14},
 {"k":"input","x":184,"y":153,"w":472,"h":32,"l":1,"n":"Code | md item code | code"},
 {"k":"text","x":184,"y":194,"w":37,"h":19,"l":1,"t":"Name","s":14},
@@ -106,15 +106,15 @@
 {"k":"text","x":184,"y":264,"w":78,"h":19,"l":1,"t":"Specification","s":14},
 {"k":"input","x":184,"y":293,"w":472,"h":32,"l":1,"n":"Specification | md item specification | specification"},
 {"k":"text","x":184,"y":334,"w":56,"h":19,"l":1,"t":"Base unit","s":14},
-{"k":"select","x":184,"y":363,"w":472,"h":23,"l":1,"t":"Select a base unit","n":"Base unit | md item uom | baseUomId"},
-{"k":"text","x":184,"y":395,"w":36,"h":19,"l":1,"t":"Brand","s":14},
-{"k":"select","x":184,"y":424,"w":472,"h":23,"l":1,"t":"None","n":"Brand | md item brand | brandId"},
-{"k":"text","x":184,"y":456,"w":56,"h":19,"l":1,"t":"Category","s":14},
-{"k":"select","x":184,"y":485,"w":472,"h":23,"l":1,"t":"None","n":"Category | md item category | categoryId"},
-{"k":"text","x":184,"y":517,"w":51,"h":19,"l":1,"t":"Tracking","s":14},
-{"k":"select","x":184,"y":546,"w":472,"h":23,"l":1,"t":"Quantity only","n":"Tracking | md item tracking | trackingMode"},
-{"k":"text","x":184,"y":578,"w":269,"h":15,"l":1,"t":"Cannot change once stock or documents use the item.","s":11},
-{"k":"rule","x":160,"y":619,"w":520,"h":1,"l":1},
-{"k":"button","x":523,"y":630,"w":73,"h":32,"l":1,"t":"Cancel","s":14},
-{"k":"button","x":603,"y":630,"w":61,"h":32,"l":1,"t":"Save","s":14,"p":1}
+{"k":"select","x":184,"y":363,"w":472,"h":32,"l":1,"t":"Select a base unit","n":"Base unit | md item uom | baseUomId"},
+{"k":"text","x":184,"y":404,"w":36,"h":19,"l":1,"t":"Brand","s":14},
+{"k":"select","x":184,"y":433,"w":472,"h":32,"l":1,"t":"None","n":"Brand | md item brand | brandId"},
+{"k":"text","x":184,"y":474,"w":56,"h":19,"l":1,"t":"Category","s":14},
+{"k":"select","x":184,"y":503,"w":472,"h":32,"l":1,"t":"None","n":"Category | md item category | categoryId"},
+{"k":"text","x":184,"y":544,"w":51,"h":19,"l":1,"t":"Tracking","s":14},
+{"k":"select","x":184,"y":573,"w":472,"h":32,"l":1,"t":"Quantity only","n":"Tracking | md item tracking | trackingMode"},
+{"k":"text","x":184,"y":614,"w":269,"h":15,"l":1,"t":"Cannot change once stock or documents use the item.","s":11},
+{"k":"rule","x":160,"y":655,"w":520,"h":1,"l":1},
+{"k":"button","x":523,"y":666,"w":73,"h":32,"l":1,"t":"Cancel","s":14},
+{"k":"button","x":603,"y":666,"w":61,"h":32,"l":1,"t":"Save","s":14,"p":1}
 ]}

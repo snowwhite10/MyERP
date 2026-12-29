@@ -82,7 +82,7 @@ test('PUR-PO-UI-E06 SUBMIT confirms, a short requisition refuses the whole order
   await page.getByTestId('pur-order-submit').click();
   await page.getByRole('dialog').getByRole('button', { name: '送審', exact: true }).click();
   await expect(page.getByTestId('pur-order-action-error')).toContainText('可用的核准數量不足');
-  await expect(page.getByTestId('pur-order-action-details')).toHaveText('請購行 44（訂單行 1）：需求 5，可用 2.5');
+  await expect(page.getByTestId('pur-order-action-details')).toHaveText('請購行 PR-0004 #2（訂單行 1）：需求 5，可用 2.5');
   await expect(page.getByTestId('pur-order-detail-status')).toHaveText('草稿');
   expect(backend.order.status).toBe('Draft');
   await capture(page, 'submit-refused-light-zh-Hant');

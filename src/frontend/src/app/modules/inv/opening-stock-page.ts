@@ -1,4 +1,3 @@
-import { SlicePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, effect, inject, signal, untracked } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
@@ -11,6 +10,7 @@ import { HasPermissionDirective } from '../../core/auth/has-permission.directive
 import { CompanyContextService } from '../../core/company/company-context.service';
 import { apiErrorTraceId } from '../../core/http/api-error';
 import { ApiErrorDisplay } from '../../shared/api-error-display';
+import { displayTime } from '../../shared/date';
 import { fetchAllPages, OPTION_PAGE_SIZE } from '../../shared/list-page/fetch-all-pages';
 import { Item, ItemService } from '../md/item.service';
 import { StorageLocation, Warehouse, WarehouseService } from '../md/warehouse.service';
@@ -21,7 +21,7 @@ import { trackingLabel } from './tracking';
 /** 物料期初庫存批次列表、詳情、列印與防公式注入 CSV（ADR-056、ADR-059）。批次一經提交即過帳，不提供修改或刪除。 */
 @Component({
   selector: 'erp-opening-stock-page',
-  imports: [SlicePipe, FormsModule, RouterLink, TranslatePipe, ApiErrorDisplay, NzAlertModule, NzButtonModule, NzTableModule, HasPermissionDirective],
+  imports: [FormsModule, RouterLink, TranslatePipe, ApiErrorDisplay, NzAlertModule, NzButtonModule, NzTableModule, HasPermissionDirective],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="openings"><header><h1>{{ 'inv.opening.title' | translate }}</h1>
@@ -48,7 +48,7 @@ import { trackingLabel } from './tracking';
         <tbody>@for (row of table.data; track row.id) { <tr [attr.data-testid]="'inv-opening-row-' + row.id">
           <td><button nz-button nzType="link" (click)="view(row)">{{ row.openingDate }}</button></td>
           <td>{{ row.lineCount }}</td><td>{{ row.totalQuantity }}</td><td>{{ row.totalAmount }}</td>
-          <td>{{ row.remark }}</td><td>{{ row.postedAt | slice: 0 : 16 }}</td>
+          <td>{{ row.remark }}</td><td class="nowrap">{{ displayTime(row.postedAt) }}</td>
           <td><button nz-button nzType="link" (click)="print(row)">{{ 'inv.opening.print' | translate }}</button></td>
         </tr>}</tbody>
       </nz-table>
@@ -60,10 +60,11 @@ import { trackingLabel } from './tracking';
             <td>{{ line.quantity }}</td><td>{{ line.unitCost }}</td><td>{{ line.amount }}</td><td>{{ trackingLabel(line.tracking) }}</td></tr> }</tbody></table></section> }
     </section>
   `,
-  styles: `.openings{display:grid;gap:16px;color:var(--erp-color-text)}header,.filters{display:flex;gap:8px;align-items:center;flex-wrap:wrap}header{justify-content:space-between}.filters label{display:grid;gap:4px}h1{font-size:20px;margin:0}select,input{min-width:130px}.detail{padding:16px;border:1px solid var(--erp-color-border)}.detail table{width:100%}@media print{header,.filters,nz-table,erp-api-error-display,nz-alert,.detail>button{display:none!important}.detail{border:0}.detail td,.detail th{border:1px solid #777;padding:4px}}`,
+  styles: `.openings{display:grid;gap:16px;color:var(--erp-color-text)}.nowrap{white-space:nowrap}header,.filters{display:flex;gap:8px;align-items:center;flex-wrap:wrap}header{justify-content:space-between}.filters label{display:grid;gap:4px}h1{font-size:20px;margin:0}select,input{min-width:130px}.detail{padding:16px;border:1px solid var(--erp-color-border)}.detail table{width:100%}@media print{header,.filters,nz-table,erp-api-error-display,nz-alert,.detail>button{display:none!important}.detail{border:0}.detail td,.detail th{border:1px solid #777;padding:4px}}`,
 })
 export class OpeningStockPage {
   readonly trackingLabel = trackingLabel;
+  readonly displayTime = displayTime;
   private readonly api = inject(OpeningStockService);
   private readonly itemApi = inject(ItemService);
   private readonly warehouseApi = inject(WarehouseService);

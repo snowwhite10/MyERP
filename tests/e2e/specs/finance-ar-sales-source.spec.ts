@@ -6,11 +6,13 @@ const API = '**/api/v1/ar/sales-sources**';
 const PAGE = '/ar/sales-sources';
 const invoice = { id: 12, customerId: 4, sourceType: 'Invoice', sourceId: 9, sourceVersion: 2,
   businessDate: '2026-11-25', currency: 'TWD', baseCurrency: 'TWD', grossAmount: 420,
-  baseGrossAmount: 420, glJournalId: 28, receivableId: 7, openBaseAmount: 315 };
+  baseGrossAmount: 420, glJournalId: 28, receivableId: 7, openBaseAmount: 315,
+  sourceDocumentNo: 'SI2026110009', customerCode: 'C004', customerName: 'Acme Trading' };
 const credit = { ...invoice, id: 14, sourceType: 'Return', sourceId: 11, grossAmount: 105,
-  baseGrossAmount: 105, glJournalId: 30, receivableId: null, openBaseAmount: null };
+  baseGrossAmount: 105, glJournalId: 30, receivableId: null, openBaseAmount: null, sourceDocumentNo: 'SR2026120011' };
 const allocation = { id: 31, creditSourceId: 14, receivableId: 7, originalSourceId: 9,
-  invoiceLineId: 18, quantity: 1, grossAmount: 105, baseGrossAmount: 105 };
+  invoiceLineId: 18, quantity: 1, grossAmount: 105, baseGrossAmount: 105,
+  originalDocumentNo: 'SI2026110009', creditDocumentNo: 'SR2026120011' };
 const saved = [invoice, credit];
 const detail = (source: (typeof saved)[number]) => ({ source, netAmount: source.id === 12 ? 400 : 100,
   taxAmount: source.id === 12 ? 20 : 5, baseNetAmount: source.id === 12 ? 400 : 100,
@@ -61,8 +63,10 @@ test('FI-SRC-UI-001/003/006 committed invoice and return details match saved API
   await expect(page.getByTestId('fi-source-row-12')).toContainText('315');
   await expect(page.getByTestId('fi-source-row-14')).toContainText('#30');
   await page.getByTestId('fi-source-view-14').click();
-  await expect(page.getByTestId('fi-source-detail')).toContainText('#11');
-  await expect(page.getByTestId('fi-source-allocations')).toContainText('#9');
+  await expect(page.getByTestId('fi-source-view-14')).toHaveText('SR2026120011');
+  await expect(page.getByTestId('fi-source-customer-14')).toHaveText('C004 · Acme Trading');
+  await expect(page.getByTestId('fi-source-detail')).toContainText('SR2026120011');
+  await expect(page.getByTestId('fi-source-allocations')).toContainText('SI2026110009');
   await capture(page, 'normal-light-zh-Hant');
   await chooseTheme(page, 'dark'); await capture(page, 'normal-dark-zh-Hant');
   await chooseLanguage(page, 'en'); await expect(page.getByRole('heading', { name: 'Sales receivable sources' })).toBeVisible();

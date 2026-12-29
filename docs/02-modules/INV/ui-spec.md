@@ -22,7 +22,7 @@ WU-INV-020d 只定義供 SCM 使用的內部唯讀 Application 契約，無新�
 | REQ_IO_A4.12.1 | Business Date / Remark (Input) | Set date and optional note. | Describe disassembly. | Date / text | Remark ≤ 1000 | None | Developer | REQ_F4114.5.2 |
 | REQ_IO_A4.12.2 | Finished Source (Select) | Choose active item, source warehouse/location and tracking. | Identify consumed stock. | MD IDs / tracking | Current company | REQ_IO_A4.18.1 | Developer | REQ_F4114.5.2 |
 | REQ_IO_A4.12.3 | Finished Quantity (Input) | Enter positive base-unit quantity. | Define consumption. | Decimal(19,6) | > 0 | REQ_IO_A4.12.2 | Developer | REQ_F4114.5.2 |
-| REQ_IO_A4.12.4 | Component Outputs (Table) | Enter destination items, locations, quantities, tracking and allocation weights. | Define outputs and cost basis. | Paged select / decimal | 1–999 rows; positive six-place values | REQ_IO_A4.18.1 | Developer | REQ_F4114.5.2 |
+| REQ_IO_A4.12.4 | Component Outputs (Table) | Enter destination items, locations, quantities, tracking and allocation weights; while empty, a hint explains how to add components. | Define outputs and cost basis. | Paged select / decimal | 1–999 rows; positive six-place values | REQ_IO_A4.18.1 | Developer | REQ_F4114.5.2 |
 | REQ_IO_A4.12.5 | Save Draft (Button) | Save snapshot without changing stock. | Prepare approval. | Button | CREATE | REQ_IO_A4.12.1 | Developer | REQ_F4114.5.2 |
 | REQ_IO_A4.13.1 | Business Date / Remark (Input) | Revise a draft or rejected header. | Correct date and note. | Date / text | Editable state | None | Developer | REQ_F4114.5.3 |
 | REQ_IO_A4.13.2 | Finished Source (Input) | Revise consumed item, position, quantity and tracking. | Correct consumption. | IDs / decimal / text | Positive; current company | REQ_IO_A4.13.1 | Developer | REQ_F4114.5.3 |
@@ -40,7 +40,7 @@ WU-INV-020d 只定義供 SCM 使用的內部唯讀 Application 契約，無新�
 | REQ_IO_A4.25.1 | Date Range (Date Picker) | Select inclusive business dates. | Define opening and period flows. | Two dates | From ≤ to | None | Developer | REQ_F4114.15.1 |
 | REQ_IO_A4.25.2 | Item / Warehouse / Location (Dropdown) | Narrow the current company stock keys through authorized selectors. | Limit report scope. | Optional IDs | Current company | REQ_IO_A4.25.1 | Developer | REQ_F4114.15.1 |
 | REQ_IO_A4.25.3 | Run Report (Button) | Request one server page and display its query time. | Show a clearly timed snapshot. | Button | VIEW; valid dates | REQ_IO_A4.25.1 | Developer | REQ_F4114.15.1 |
-| REQ_IO_A4.25.4 | Stock Flow (Table) | Show opening, inbound, outbound and closing quantities with a negative warning and total rows. | Explain stock movement per key. | Paged table | Current company | REQ_IO_A4.25.3 | Developer | REQ_F4114.15.1 |
+| REQ_IO_A4.25.4 | Stock Flow (Table) | Show opening, inbound, outbound and closing quantities (exact, without trailing zeros, with digit grouping) with a negative warning and total rows. | Explain stock movement per key. | Paged table | Current company | REQ_IO_A4.25.3 | Developer | REQ_F4114.15.1 |
 | REQ_IO_A4.25.5 | Export CSV (Button) | Download all filtered rows from one server snapshot and show the actual row count or limit reason. | Obtain complete spreadsheet-safe data. | CSV download | VIEW + EXPORT | REQ_IO_A4.25.4 | Developer | REQ_F4114.15.2 |
 | REQ_IO_A4.25.6 | Snapshot and Error Notice (Label) | Show query time, empty result, 400/403/422/500 and network errors with traceId for 5xx. | Prevent stale or misleading results. | Localized text | Three languages | REQ_IO_A4.25.3 | Developer | REQ_F4114.15.1, REQ_F4114.15.2 |
 
@@ -88,7 +88,7 @@ WU-INV-020d 只定義供 SCM 使用的內部唯讀 Application 契約，無新�
 | REQ_IO_A4.9.1 | Business Date / Remark (Input) | Set assembly date and optional remark. | Describe assembly work. | Date / text | Valid date; remark ≤ 1000 | None | Developer | REQ_F4114.4.2 |
 | REQ_IO_A4.9.2 | Finished Item / Destination (Select) | Choose active finished item, warehouse and optional location through authorized paged selector. | Set the receipt key. | MD IDs | Current company | REQ_IO_A4.18.1 | Developer | REQ_F4114.4.2 |
 | REQ_IO_A4.9.3 | Finished Quantity / Tracking (Input) | Enter positive six-place base quantity and lot or serial numbers. | Define output. | Decimal / text | Tracking matches quantity | REQ_IO_A4.9.2 | Developer | REQ_F4114.4.2 |
-| REQ_IO_A4.9.4 | Components (Table) | Enter 1–999 component items, source warehouse/location, quantity and tracking. | Define actual consumption. | Paged select / decimal / text | Total ≤ 1000 lines | REQ_IO_A4.18.1 | Developer | REQ_F4114.4.2 |
+| REQ_IO_A4.9.4 | Components (Table) | Enter 1–999 component items, source warehouse/location, quantity and tracking; while empty, a hint explains how to add components. | Define actual consumption. | Paged select / decimal / text | Total ≤ 1000 lines | REQ_IO_A4.18.1 | Developer | REQ_F4114.4.2 |
 | REQ_IO_A4.9.5 | Save Draft (Button) | Save entered snapshot without changing stock. | Prepare approval. | Button | CREATE | REQ_IO_A4.9.1 | Developer | REQ_F4114.4.2 |
 | REQ_IO_A4.10.1 | Business Date / Remark (Input) | Revise a draft or rejected assembly. | Correct header. | Date / text | Editable state | None | Developer | REQ_F4114.4.3 |
 | REQ_IO_A4.10.2 | Finished Line (Input) | Revise item, destination, quantity and tracking. | Correct output. | IDs / decimal / text | Positive; current company | REQ_IO_A4.10.1 | Developer | REQ_F4114.4.3 |
@@ -128,7 +128,7 @@ WU-INV-018 QA 補充：選擇框分別提示沒有可選資料、搜尋無結果
 |---|---|---|---|---|---|---|---|---|
 | REQ_IO_A4.23.1 | Item (Select) | Select a company item through the INV valuation options backed by the MD read-only contract; only valuation permission is required. | Choose the cost pool. | MD ID | Positive ID | None | Developer | REQ_F4114.13.1 |
 | REQ_IO_A4.23.2 | Posting Cutoff (Date Time Picker) | Set an optional posting time cutoff. | Review a provisional historical value. | Local UTC+8 date and time | Valid datetime | REQ_IO_A4.23.1 | Developer | REQ_F4114.13.1 |
-| REQ_IO_A4.23.3 | Valuation Result (Panel) | Show six-place quantity, four-place value, average cost, movement count, cutoff and provisional status. | Review the moving average result. | Decimal / status | Value is blank when Unpriced | REQ_IO_A4.23.1 | Developer | REQ_F4114.13.1, REQ_F4114.13.3 |
+| REQ_IO_A4.23.3 | Valuation Result (Panel) | Show quantity without trailing zeros, value rounded to two decimals, average unit cost rounded to four decimals, movement count, cutoff time (yyyy-MM-dd HH:mm) and provisional status. | Review the moving average result. | Decimal / status | Value is blank when Unpriced | REQ_IO_A4.23.1 | Developer | REQ_F4114.13.1, REQ_F4114.13.3 |
 | REQ_IO_A4.23.4 | Unpriced Warning (Label) | Show the unpriced quantity and why value is unavailable. | Prevent treating an unknown cost as zero. | Text / decimal(19,6) | Visible when Unpriced | REQ_IO_A4.23.3 | Developer | REQ_F4114.13.2 |
 
 014b 頁面需三語、暗色及按權限顯示；結果固定標「暫估」，不作 FI 已過帳值。無權限者不得進入路由。
@@ -217,7 +217,7 @@ WU-INV-018 的 5.1 QA：無篩選零資料與套用篩選無結果使用不同�
 | REQ_IO_A4.19.1 | Opening Date Range (Date Picker) | Filter batches by opening date inclusively. | Narrow results. | Date | From ≤ To | None | Developer | REQ_F4114.11.1 |
 | REQ_IO_A4.19.2 | Item / Warehouse (Dropdown) | Filter batches containing the MD item or warehouse. | Narrow results. | ID | Current company | None | Developer | REQ_F4114.11.1 |
 | REQ_IO_A4.19.3 | Keyword (Textbox) | Match remark or request key. | Find a batch. | Text | Partial match | None | Developer | REQ_F4114.11.1 |
-| REQ_IO_A4.19.4 | Batch List (Table) | Paged batches with lines, quantity, amount, remark and posted time. | Review opening stock. | Table | Authorized company | REQ_IO_A4.19.1 | Developer | REQ_F4114.11.1 |
+| REQ_IO_A4.19.4 | Batch List (Table) | Paged batches with lines, quantity, amount, remark and posted time (yyyy-MM-dd HH:mm). | Review opening stock. | Table | Authorized company | REQ_IO_A4.19.1 | Developer | REQ_F4114.11.1 |
 | REQ_IO_A4.19.5 | Batch Detail (Panel) | Lines by line number with MD names, quantity, unit cost and amount. | Inspect a batch. | Table | Authorized company | REQ_IO_A4.19.4 | Developer | REQ_F4114.11.1 |
 | REQ_IO_A4.19.6 | Print / Export (Button) | Print one batch; export filtered batches as formula-safe UTF-8 CSV. | Keep records. | Button | Authorized | REQ_IO_A4.19.4 | Developer | REQ_F4114.11.1 |
 | REQ_IO_A4.20.1 | Opening Date (Date Picker) | Date the opening balance takes effect. | Set start of stock history. | Date | ≤ today; ≤ earliest movement | None | Developer | REQ_F4114.11.2, REQ_F4114.11.3 |

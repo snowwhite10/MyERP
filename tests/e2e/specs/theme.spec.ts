@@ -75,4 +75,58 @@ test.describe('主題切換', () => {
     await page.emulateMedia({ colorScheme: 'light' });
     await expect(page.locator('html')).not.toHaveClass(/erp-dark/);
   });
+
+  test('原生控制項與側欄在亮暗主題都對齊設計 token（WU-UI-NATIVE-CONTROLS、WU-UI-SIDER-HEIGHT）', async ({ page }) => {
+    await openHome(page);
+    for (const theme of ['light', 'dark'] as const) {
+      await chooseTheme(page, theme);
+      await expect.poll(() => bodyBackground(page)).toBe(theme === 'dark' ? 'rgb(20, 20, 20)' : 'rgb(245, 247, 250)');
+      const result = await page.evaluate(() => {
+        const host = document.createElement('div');
+        host.innerHTML = '<label><input type="checkbox"> Active</label><select><option>None</option></select>'
+          + '<input type="date"><input type="file">';
+        document.body.append(host);
+        const token = (name: string) => {
+          const probe = document.createElement('i');
+          probe.style.color = `var(${name})`;
+          document.body.append(probe);
+          const value = getComputedStyle(probe).color;
+          probe.remove();
+          return value;
+        };
+        const [checkbox, select, date, file] = [...host.querySelectorAll('input[type=checkbox], select, input[type=date], input[type=file]')];
+        const selectStyle = getComputedStyle(select);
+        const button = getComputedStyle(file, '::file-selector-button');
+        const menu = getComputedStyle(document.querySelector('[data-testid="layout-menu"]')!);
+        const sider = document.querySelector('[data-testid="layout-sider"]')!;
+        const out = {
+          border: token('--erp-color-border'), container: token('--erp-color-bg-container'),
+          selectBorder: selectStyle.borderTopColor, selectBackground: selectStyle.backgroundColor, selectHeight: selectStyle.height,
+          selectRadius: selectStyle.borderTopLeftRadius, selectArrow: selectStyle.backgroundImage, selectAppearance: selectStyle.appearance,
+          dateBorder: getComputedStyle(date).borderTopColor, dateHeight: getComputedStyle(date).height,
+          fileButtonBorder: button.borderTopColor, fileButtonHeight: button.height,
+          checkboxGap: getComputedStyle(checkbox).marginInlineEnd,
+          menuBackground: menu.backgroundColor, menuBorder: menu.borderInlineEndWidth,
+          siderBackground: getComputedStyle(sider).backgroundColor,
+        };
+        host.remove();
+        return out;
+      });
+      expect(result.selectBorder).toBe(result.border);
+      expect(result.selectBackground).toBe(result.container);
+      expect(result.selectHeight).toBe('32px');
+      expect(result.selectRadius).toBe('6px');
+      expect(result.selectAppearance).toBe('none');
+      expect(result.selectArrow).toContain('data:image/svg+xml');
+      expect(result.dateBorder).toBe(result.border);
+      expect(Number.parseFloat(result.dateHeight)).toBeGreaterThanOrEqual(32);
+      expect(result.fileButtonBorder).toBe(result.border);
+      expect(result.fileButtonHeight).toBe('32px');
+      expect(result.checkboxGap).toBe('8px');
+      // 側欄底色由 sider 畫到頁底，根選單透明且沒有自己的右框
+      expect(result.menuBackground).toBe('rgba(0, 0, 0, 0)');
+      expect(result.menuBorder).toBe('0px');
+      expect(result.siderBackground).toBe(result.container);
+    }
+  });
 });

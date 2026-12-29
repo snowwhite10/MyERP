@@ -1,5 +1,7 @@
 # MD 介面規格
 
+WU-MD-DIALOG-TITLES（2026-12-29）：新增與編輯共用的主檔對話框依狀態顯示不同標題（例：New customer／Edit customer、新增客戶／編輯客戶；單位換算為 New unit conversion／Edit unit conversion），i18n 鍵為各頁的 `createTitle`／`editTitle`；介面 7.45／7.46 結算方式與 7.84／7.85 付款條件的對話框標題改用單數（Settlement method、Payment term）。
+
 WU-UI-ENTERSUBMIT（2026-12-19T04:08:46+08:00）：本模組有 `(ngSubmit)` 的 nz-modal 主檔／系統設定表單，單行文字欄按 Enter 與頁尾保存鈕走相同驗證及保存流程；多行文字欄按 Enter 保留換行。無障礙隱藏原生 `submit` 鈕不改可見版面、權限與 API。保存中或對話框正在關閉時再按 Enter，不會重複寫入（2026-12-25）。
 
 WU-MD-029f：介面 7.32 物料分類及 8.87 會計科目維持完整樹前端篩選，搜尋子節點時保留上層。已提交關鍵字寫入 URL `keyword`；草稿不寫入，分享與返回／前進還原搜尋。切公司保留關鍵字並重讀完整樹；空白關鍵字清除 URL，`page`／`pageSize`／`sort` 不適用且移除。兩頁搜尋、空列表、無結果與錯誤訊息使用既有三語及亮暗樣式（REQ_F4117.9.1、REQ_F4117.36.1）。

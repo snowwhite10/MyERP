@@ -27,6 +27,12 @@ public sealed class TestCustomer : MasterEntity
     public string? Secret { get; set; }
 }
 
+/// <summary>測試用報表快照（tst_report_manifest）：名稱符合 AuditExclusions 的報表快照命名，不寫稽核日誌（SYS-AUDIT-015）。</summary>
+public sealed class TestReportManifest : BusinessEntity
+{
+    public string RowsJson { get; set; } = "[]";
+}
+
 /// <summary>測試模組模型；資料表由 <see cref="TestDatabase"/> 建立，不屬於 migration。</summary>
 public sealed class TestModuleDbModel : IModuleDbModel
 {
@@ -44,6 +50,7 @@ public sealed class TestModuleDbModel : IModuleDbModel
             b.Property(e => e.Name).HasMaxLength(100);
             b.Property(e => e.Secret).HasMaxLength(100);
         });
+        modelBuilder.Entity<TestReportManifest>(b => b.ToTable("tst_report_manifest"));
     }
 }
 

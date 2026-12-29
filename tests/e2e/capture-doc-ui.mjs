@@ -14,6 +14,8 @@ const password = process.env.MYERP_DOC_SHOT_PASSWORD;
 if (!base || !username || !password) throw new Error('Screenshot URL and seed credentials are required.');
 
 const batch = process.argv[2] ?? 'all';
+// Optional comma-separated interface IDs (MYERP_DOC_SHOT_ONLY=7.17,7.23) to re-take part of a batch.
+const only = process.env.MYERP_DOC_SHOT_ONLY?.split(',').map(s => s.trim()).filter(Boolean);
 const output = resolve('../../docs/05-doc-sources/ui-shots/system');
 const layoutMode = process.env.MYERP_DOC_SHOT_MODE === 'layout';
 const layoutOutput = resolve('../../docs/05-doc-sources/ui-shots/layout');
@@ -92,6 +94,10 @@ try {
       console.log(`${id} layout`);
       return;
     }
+    // A filled text field keeps its focus ring and a clicked button its hover colour: blur the field and park the
+    // mouse on the empty bottom-right corner so the screenshot shows the resting state.
+    await page.evaluate(() => { const el = document.activeElement; if (el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement) el.blur(); });
+    const size = page.viewportSize(); if (size) await page.mouse.move(size.width - 2, size.height - 2);
     // A modal's mask covers only the viewport, so a full-page shot would show an undimmed page below it.
     const modalOpen = await page.locator('.ant-modal-wrap:visible').count() > 0;
     await page.screenshot({ path: resolve(output, `${id}-normal-${theme}-en.png`), fullPage: !modalOpen, animations: 'disabled' });
@@ -110,7 +116,7 @@ try {
     }
   }
 
-  if (batch === 'all' || batch === 'sys') {
+  if ((batch === 'all' || batch === 'sys') && (!only?.length || only.includes('7.57'))) {
     await capture('7.57', '/login', 'login-page', 'light');
     await capture('7.57', '/login', 'login-page', 'dark');
   }
@@ -508,8 +514,6 @@ try {
     return null;
   }
 
-  // Optional comma-separated interface IDs (MYERP_DOC_SHOT_ONLY=7.17,7.23) to re-take part of a batch.
-  const only = process.env.MYERP_DOC_SHOT_ONLY?.split(',').map(s => s.trim()).filter(Boolean);
   for (const [name, screens] of Object.entries(batches)) {
     if (batch !== 'all' && batch !== name) continue;
     for (let [id, path, marker, themes, opts] of screens) {

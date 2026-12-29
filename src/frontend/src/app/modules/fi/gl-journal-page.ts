@@ -21,6 +21,13 @@ import {
 import { GlPeriod, GlPeriodService } from './gl-period.service';
 
 const PERIOD_VIEW = 'GL.PERIOD.VIEW';
+/** Saved API source types with a translated label, by owning module; the i18n key is the type in camelCase. */
+const SOURCE_TYPES: Readonly<Record<string, readonly string[]>> = {
+  FI: ['SalesCollection', 'CollectionWriteOff', 'OtherCollection', 'OtherPayment', 'PurchasePayment', 'PaymentWriteOff',
+    'PurchaseCredit', 'CashOpening', 'FixedAssetAcquisition', 'DemoSeed'],
+  SD: ['Invoice', 'Return'],
+  PUR: ['PurchaseInvoice'],
+};
 /** Positive whole id within the safe integer range (server `long`, JavaScript number). */
 const POSITIVE_ID = /^[1-9]\d{0,15}$/;
 
@@ -99,7 +106,7 @@ type Filters = Omit<GlJournalQuery, 'page' | 'pageSize' | 'sort'>;
             [attr.aria-label]="'fi.glJournal.openLabel' | translate: { id: row.id, date: row.businessDate }" (click)="onOpenClick($event, row.id)">#{{ row.id }}</a></td>
           <td class="nowrap" [attr.data-testid]="'fi-gl-journal-date-' + row.id">{{ row.businessDate }}</td>
           <td class="nowrap" [attr.data-testid]="'fi-gl-journal-period-' + row.id">{{ periodOf(row.periodId) }}</td>
-          <td class="source" [attr.data-testid]="'fi-gl-journal-source-' + row.id">{{ sourceLabel(row) }}</td>
+          <td class="source" [attr.data-testid]="'fi-gl-journal-source-' + row.id">{{ sourceTypeKey(row) | translate }}@if (row.sourceDocumentNo) { · <span translate="no">{{ row.sourceDocumentNo }}</span> }</td>
           <td class="number" [attr.data-testid]="'fi-gl-journal-debit-' + row.id">{{ amount(row.totalDebit) }} {{ row.baseCurrency }}</td>
           <td class="number" [attr.data-testid]="'fi-gl-journal-credit-' + row.id">{{ amount(row.totalCredit) }} {{ row.baseCurrency }}</td>
           <td class="nowrap" [attr.data-testid]="'fi-gl-journal-posted-' + row.id">{{ time(row.createdAt) }}</td>
@@ -124,10 +131,8 @@ type Filters = Omit<GlJournalQuery, 'page' | 'pageSize' | 'sort'>;
               <dt>{{ 'fi.glJournal.businessDate' | translate }}</dt><dd data-testid="fi-gl-journal-detail-date">{{ journal.header.businessDate }}</dd>
               <dt>{{ 'fi.glJournal.period' | translate }}</dt><dd data-testid="fi-gl-journal-detail-period">{{ periodOf(journal.header.periodId) }}</dd>
               <dt>{{ 'fi.glJournal.currency' | translate }}</dt><dd data-testid="fi-gl-journal-detail-currency">{{ journal.header.baseCurrency }}</dd>
-              <dt>{{ 'fi.glJournal.sourceModule' | translate }}</dt><dd data-testid="fi-gl-journal-detail-module">{{ journal.header.sourceModule }}</dd>
-              <dt>{{ 'fi.glJournal.sourceType' | translate }}</dt><dd data-testid="fi-gl-journal-detail-type">{{ journal.header.sourceType }}</dd>
-              <dt>{{ 'fi.glJournal.sourceId' | translate }}</dt><dd data-testid="fi-gl-journal-detail-source-id">{{ journal.header.sourceId }}</dd>
-              <dt>{{ 'fi.glJournal.sourceVersion' | translate }}</dt><dd data-testid="fi-gl-journal-detail-source-version">{{ journal.header.sourceVersion }}</dd>
+              <dt>{{ 'fi.glJournal.source' | translate }}</dt><dd data-testid="fi-gl-journal-detail-source">{{ sourceTypeKey(journal.header) | translate }}</dd>
+              <dt>{{ 'fi.glJournal.sourceDocument' | translate }}</dt><dd data-testid="fi-gl-journal-detail-source-document" translate="no">{{ journal.header.sourceDocumentNo || '—' }}</dd>
               <dt>{{ 'fi.glJournal.postedAt' | translate }}</dt><dd data-testid="fi-gl-journal-detail-posted">{{ time(journal.header.createdAt) }}</dd>
               <dt>{{ 'fi.glJournal.postedBy' | translate }}</dt><dd data-testid="fi-gl-journal-detail-posted-by">{{ journal.header.createdBy === 0 ? ('fi.glJournal.postedBySystem' | translate) : journal.header.createdBy }}</dd>
             </dl>
@@ -242,7 +247,12 @@ export class GlJournalPage {
   /** A line has exactly one nonzero side; the zero side stays blank as on a printed journal. */
   side(text: string): string { return isZeroDecimalText(text) ? '' : this.amount(text); }
   time(value: string): string { return displayTime(value); }
-  sourceLabel(row: GlJournal): string { return `${row.sourceModule} / ${row.sourceType} #${row.sourceId} v${row.sourceVersion}`; }
+  /** Translated source type; a type this screen does not know reads as a generic source, never as the raw code (5.17). */
+  sourceTypeKey(row: GlJournal): string {
+    return SOURCE_TYPES[row.sourceModule]?.includes(row.sourceType)
+      ? `fi.glJournal.sourceTypes.${row.sourceModule}.${row.sourceType.charAt(0).toLowerCase()}${row.sourceType.slice(1)}`
+      : 'fi.glJournal.sourceTypes.other';
+  }
   periodLabel(period: GlPeriod): string { return `${period.startDate} – ${period.endDate}`; }
   periodOf(id: number): string {
     const period = this.periods().find(item => item.id === id);

@@ -31,6 +31,8 @@ export interface GlJournal {
   sourceVersion: number;
   createdAt: string;
   createdBy: number;
+  /** Display number of the source document from its owning module; absent when it has none (openings, manual journals). */
+  sourceDocumentNo?: string | null;
 }
 
 /** Saved account snapshot and amounts of one line (BR-FI-027); exactly one side is nonzero. */
