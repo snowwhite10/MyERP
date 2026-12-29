@@ -66,12 +66,15 @@ public static class SdsGenerator
 
     private static readonly (string Code, string Name)[] ErModules =
     [
-        ("SYS", "User"), ("SD", "Sales"), ("PUR", "Purchase"),
+        ("SYS", "User and Settings"), ("SD", "Sales"), ("PUR", "Purchase"),
         ("INV", "Inventory"), ("FI", "Accounting"), ("BI", "Report"),
         ("MD", "Settings"), ("PP", "Production"), ("CO", "Controlling"),
         ("QM", "Quality"), ("PM", "Maintenance"), ("CRM", "CRM"),
         ("HR", "Human Resources"), ("PS", "Project"), ("SCM", "Supply Chain")
     ];
+
+    /// <summary>Marks an ER diagram of an undeveloped function (undeveloped-functions.md); it stays a design draft and is not output (ADR-307).</summary>
+    private const string UndevelopedMarker = "%% undeveloped";
 
     private static void WriteDatabase(WordDocumentWriter writer, GenerationContext context, IMermaidRenderer mermaid)
     {
@@ -85,7 +88,8 @@ public static class SdsGenerator
             if (!File.Exists(source)) continue;
             foreach (var diagram in MarkdownDocument.Load(source).Blocks.OfType<MarkdownCode>()
                          .Where(block => block.Language.Equals("mermaid", StringComparison.OrdinalIgnoreCase)
-                              && block.Text.TrimStart().StartsWith("erDiagram", StringComparison.OrdinalIgnoreCase)))
+                              && block.Text.TrimStart().StartsWith("erDiagram", StringComparison.OrdinalIgnoreCase)
+                              && !block.Text.Contains(UndevelopedMarker, StringComparison.OrdinalIgnoreCase)))
             {
                 writer.Image(mermaid.RenderPng(diagram.Text));
                 writer.Caption($"Figure Entity Relationship Diagram (Part {++part}: {name} / {code})");

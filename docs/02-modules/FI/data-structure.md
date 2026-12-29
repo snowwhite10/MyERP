@@ -828,6 +828,7 @@ ADR-282 design checkpoint: WU-FI-010a3b1 needs an FI-owned opening source with c
 
 ```mermaid
 erDiagram
+    %% undeveloped REQ_F4115.14
     FI_BANK_STATEMENT ||--|{ FI_BANK_ROW : contains
     FI_BANK_STATEMENT ||--o{ FI_RECON_REVISION : reviewed_as
     FI_RECON_REVISION ||--o{ FI_RECON_MATCH : decides
@@ -864,6 +865,7 @@ All proposed tables are FI-owned. `FI_BANK_STATEMENT` keeps company, scalar MD f
 
 ```mermaid
 erDiagram
+    %% undeveloped REQ_F4115.15
     FA_ASSET_ACCOUNT_MAP ||--o{ FA_ASSET : selects_accounts_for_class
     FA_ASSET ||--o| FA_ACQUISITION_SOURCE : capitalised_by
     GL_JOURNAL ||--o| FA_ACQUISITION_SOURCE : evidenced_by
@@ -888,6 +890,7 @@ erDiagram
 
 ```mermaid
 erDiagram
+    %% undeveloped REQ_F4115.15
     FA_ASSET {
         bigint id PK
         bigint company_id
@@ -902,6 +905,7 @@ erDiagram
 
 ```mermaid
 erDiagram
+    %% undeveloped REQ_F4115.16, REQ_F4115.17
     FA_ASSET ||--o{ FA_DEPRECIATION_ENTRY : accrues
     FA_ASSET ||--o| FA_DISPOSAL : disposed_by
     FA_ASSET ||--|| GL_SOURCE_KEY : acquisition_source
@@ -916,6 +920,7 @@ All proposed `fa_` entities belong to FI. Asset and acquisition source storage a
 
 ```mermaid
 erDiagram
+    %% undeveloped REQ_F4115.18
     GL_SOURCE_KEY ||--o{ FI_TAX_DETAIL : establishes
     GL_JOURNAL_LINE ||--o| FI_TAX_DETAIL : reconciles
     FI_TAX_RETURN ||--o{ FI_TAX_RETURN_REVISION : preserves
@@ -931,6 +936,7 @@ FI-owned exposure records retain source module/type/ID/version, partner and side
 
 ```mermaid
 erDiagram
+    %% undeveloped REQ_F4115.19
     FI_EXPOSURE ||--o{ FI_FX_ALLOCATION : discharged_by
     FI_EXPOSURE ||--o{ FI_FX_VALUATION_DETAIL : valued_by
     FI_FX_VALUATION_REVISION ||--o{ FI_FX_VALUATION_DETAIL : contains
@@ -942,6 +948,7 @@ erDiagram
 
 ```mermaid
 erDiagram
+    %% undeveloped REQ_F4115.20
     GL_FISCAL_YEAR ||--|{ GL_PERIOD : contains
     GL_PERIOD ||--o{ GL_CLOSE_REVISION : reviewed_as
     GL_CLOSE_REVISION ||--o{ GL_CLOSE_SOURCE : freezes

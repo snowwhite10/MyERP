@@ -201,6 +201,8 @@ try {
     await page.locator('input[name="from"]').fill(reportFrom);
     await page.locator('input[name="through"]').fill(reportThrough);
     await page.locator('.filters button').click();
+    // The cards load independently; wait for the last ones (approved orders and low stock) too.
+    for (const id of ['open-ar-value', 'approved-orders-value', 'low-stock-value']) await page.getByTestId(id).waitFor({ state: 'visible', timeout: 15000 });
   }
   const reportRow = prefix => `css:${rowsOf(prefix)}`;
   const loaded = (prefix, view) => ({ ready: `${prefix}-load`, prepare: report(prefix, view) });

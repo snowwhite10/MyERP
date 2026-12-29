@@ -55,7 +55,7 @@ public sealed class DocumentGenerationTests
             File.WriteAllText(Path.Combine(root, "docs", "02-modules", "SYS", "data-structure.md"),
                 "```mermaid\nerDiagram\n A ||--o{ B : first\n```\n```mermaid\nerDiagram\n B ||--o{ C : second\n```\n");
             File.WriteAllText(Path.Combine(root, "docs", "02-modules", "SD", "data-structure.md"),
-                "```mermaid\nerDiagram\n X ||--o{ Y : third\n```\n");
+                "```mermaid\nerDiagram\n X ||--o{ Y : third\n```\n```mermaid\nerDiagram\n    %% undeveloped REQ_F4112.99\n P ||--o{ Q : draft\n```\n");
             var renderer = new RecordingMermaidRenderer();
             // ER diagrams are output only for developed modules (modules with an interface in the set).
             var set = new RequirementSet();
@@ -73,8 +73,8 @@ public sealed class DocumentGenerationTests
             using var document = WordprocessingDocument.Open(stream, false);
             document.MainDocumentPart!.ImageParts.Should().HaveCount(3);
             var body = document.MainDocumentPart.Document!.Body!;
-            body.InnerText.Should().Contain("Figure 4.1.1 Entity Relationship Diagram (Part 1: User / SYS)");
-            body.InnerText.Should().Contain("Figure 4.1.2 Entity Relationship Diagram (Part 2: User / SYS)");
+            body.InnerText.Should().Contain("Figure 4.1.1 Entity Relationship Diagram (Part 1: User and Settings / SYS)");
+            body.InnerText.Should().Contain("Figure 4.1.2 Entity Relationship Diagram (Part 2: User and Settings / SYS)");
             body.InnerText.Should().Contain("Figure 4.1.3 Entity Relationship Diagram (Part 3: Sales / SD)");
             body.InnerText.Should().NotContain("[Pending] Entity relationship diagram");
             body.InnerText.Should().Contain("Database schema was not read");
@@ -116,6 +116,42 @@ public sealed class DocumentGenerationTests
             using var document = WordprocessingDocument.Open(stream, false);
             document.MainDocumentPart!.ImageParts.Should().BeEmpty();
             document.MainDocumentPart.Document!.Body!.InnerText.Should().Contain("No module ER diagram source was found");
+        }
+        finally
+        {
+            if (Directory.Exists(root)) Directory.Delete(root, recursive: true);
+        }
+    }
+
+    [Fact]
+    public void SrsProductFeatures_HaveOneSectionPerFirstPhaseModuleInModuleOrder()
+    {
+        var root = Path.Combine(Path.GetTempPath(), "myerp-features-" + Guid.NewGuid().ToString("N"));
+        var set = new RequirementSet();
+        for (var module = 1; module <= 7; module++)
+        {
+            set.Interfaces.Add(new InterfaceDefinition(module, 1, $"Interface {module}", [], new SourceLocation("ui-spec.md", module)));
+        }
+        var layout = new RepositoryLayout(root);
+        var context = new GenerationContext(layout, set,
+            DatabaseSchema.Unavailable("test"), new DateOnly(2026, 12, 29));
+
+        try
+        {
+            foreach (var definition in set.Interfaces)
+            {
+                var wireframe = layout.WireframeScreenshot(definition.Key);
+                Directory.CreateDirectory(Path.GetDirectoryName(wireframe)!);
+                File.WriteAllBytes(wireframe, new StubMermaidRenderer().RenderPng(string.Empty));
+            }
+
+            using var stream = new MemoryStream();
+            var result = SrsGenerator.Generate(context, stream, "SRS.docx");
+
+            result.Outline.Select(entry => entry.Text).Where(text => text.StartsWith("2.2.", StringComparison.Ordinal))
+                .Should().Equal("2.2.1 User Management", "2.2.2 Sales Management", "2.2.3 Purchase Management",
+                    "2.2.4 Inventory Management", "2.2.5 Accounting Management", "2.2.6 Report Management",
+                    "2.2.7 Settings Management");
         }
         finally
         {

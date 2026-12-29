@@ -92,6 +92,10 @@ WU-P0-033b 截圖與嵌圖情境（基礎文件工具，沒有業務 REQ_F；對
 
 ## Markdown 來源
 
+### SDS 4.1 ER diagrams
+
+DocGen outputs every `erDiagram` block of `docs/02-modules/*/data-structure.md`, except blocks that contain `%% undeveloped REQ_F411M.S` (ADR-307). Remove the marker together with the row in `undeveloped-functions.md` when the function is delivered.
+
 ### SRS 4.1 use case diagrams
 
 `docs/05-doc-sources/srs/usecases/general.md` supplies the general diagram (Phase 1 modules only; Phase 2 modules are named in one sentence). Each `module-NN.md` supplies the diagram directly below the corresponding 4.1.1 module heading; modules with more than 10 sub-functions, and Settings with its two primary actors, use numbered `module-NN-part-XX.md` diagrams. All of them are generated from the functional requirement tables with `powershell -NoProfile -ExecutionPolicy Bypass -File tools/docgen/New-UseCaseSources.ps1`; do not edit them by hand. Named fallbacks cover design-stage modules without a sub-function table. An approval use case is drawn only when a requirement description contains the verb "approve". The diagrams describe intended access; server permissions and company scope remain authoritative.
