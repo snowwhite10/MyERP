@@ -2,4 +2,4 @@ MyERP is a browser-based, multi-company ERP for organizations that manage sales,
 
 The product is developed as an Angular client, an ASP.NET Core Web API and a SQL Server database, with Redis for supporting services. Modules own their business data and expose contracts to other modules. Financial postings must pass through the general ledger posting service, and inventory changes must pass through inventory-owned operations. Chapter 4 states the detailed functional, data, interface and non-functional requirements, and the companion SDS describes their design.
 
-The project deliverable is a locally runnable application and its SRS, SDS and requirements workbook. Production deployment, migration of a customer's legacy data, a native mobile application, and real customer or contract data are outside this project's committed scope. Modules planned for later phases are outside this SRS.
+The first phase is delivered from January to April 2027. The deliverables are the MyERP application with the functions described in this SRS, installed on the company intranet, together with the SRS, the SDS and the requirements workbook.

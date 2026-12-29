@@ -16,6 +16,6 @@ Interviewee: <Interviewee Name>; Position: <Position>; Organization: <Client>; L
 
 7. Question: Which languages and display modes are required? Proposed answer: Traditional Chinese, Simplified Chinese and English, with light and dark themes, are the project baseline. Validate business terminology and screen usability with representatives of each user class.
 
-8. Question: What evidence is required to accept local deployment and later production use? Proposed answer: The local acceptance path should exercise startup, authentication and representative transactions through the documented ports. Production capacity, recovery targets, regulatory rules and customer data migration need a separate, approved assessment.
+8. Question: What evidence is required to accept the delivered system? Proposed answer: Acceptance should exercise startup, authentication and representative transactions of each delivered module on the company intranet. Confirm the expected capacity, recovery targets and regulatory rules with <Client>.
 
 These proposed answers derive from the project scope and architecture. They are assumptions for discussion, not claims about a completed interview or an approved customer policy. Confirmed answers and resulting requirement changes must be recorded through the project's change and traceability process.

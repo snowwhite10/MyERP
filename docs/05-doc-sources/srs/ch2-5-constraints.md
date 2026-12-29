@@ -2,4 +2,4 @@ The implementation uses a fixed architecture and fixed versions: an Angular clie
 
 The API uses versioned REST routes and ProblemDetails responses. Authentication uses JWT access and refresh tokens; authorization checks roles, company membership and data scope. Persisted monetary values use decimal types. Business time is obtained through the shared clock abstraction. The interface must support three languages, light and dark modes, and understandable feedback for partial or failed operations.
 
-The system runs on the company intranet only and must not be exposed to external networks. Reference documents, customer data, secrets and operational logs must remain outside the source repository. The database design described in the SDS must be verified against the actual database schema. Production deployment and customer data migration require separate work.
+The system runs on the company intranet only and must not be exposed to external networks. Reference documents, customer data, secrets and operational logs must remain outside the source repository. The database design described in the SDS must be verified against the actual database schema.

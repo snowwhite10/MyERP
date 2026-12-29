@@ -11,7 +11,7 @@ The first delivery phase runs from 4 January 2027 to 30 April 2027. It covers sy
 | 7 | Reporting and analytics | Operational reports, financial reports and dashboards | 2027-03-22 | 2027-04-09 |
 | 8 | System integration testing | End-to-end business flows across modules, performance and security checks | 2027-04-05 | 2027-04-16 |
 | 9 | User acceptance testing | Client testing with business scenarios, defect fixing and acceptance sign-off | 2027-04-12 | 2027-04-23 |
-| 10 | Deployment and handover | Production setup, data loading, user training and final documents | 2027-04-26 | 2027-04-30 |
+| 10 | Deployment and handover | System installation on the company intranet, user training and final documents | 2027-04-26 | 2027-04-30 |
 
 ```mermaid
 gantt

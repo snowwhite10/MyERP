@@ -1,4 +1,4 @@
-The current development and local acceptance path runs on Windows. Supported production operating systems are not yet qualified; deployment requires separate validation of the fixed technology stack and its dependencies.
+Development, acceptance and deployment use Windows. The installation is checked against the fixed technology stack and its dependencies before handover.
 
 | OS | Version and purpose |
 |---|---|

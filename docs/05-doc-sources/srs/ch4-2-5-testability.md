@@ -2,4 +2,4 @@ MyERP shall make every business requirement traceable to executable evidence. Ea
 
 The sales and purchase end-to-end business flows shall each have at least one integration test (REQ_NF425.4). Creation, approval and query of each principal document shall have Playwright end-to-end coverage, and the complete E2E suite shall finish in less than 15 minutes (REQ_NF425.5). Test plans and reports shall name the flows, fixtures and test cases so an untested requirement is not mistaken for a passed one.
 
-Every testable interface element shall have a stable data-testid attribute, as defined by the UI conventions (REQ_NF425.6). Code review and browser tests shall check selectors on completed screens. These requirements define acceptance criteria for future and existing features; the current SRS text does not report an overall pass result.
+Every testable interface element shall have a stable data-testid attribute, as defined by the UI conventions (REQ_NF425.6). Code review and browser tests shall check selectors on completed screens. These requirements define acceptance criteria; this SRS does not report test results.

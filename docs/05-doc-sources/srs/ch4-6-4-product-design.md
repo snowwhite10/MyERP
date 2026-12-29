@@ -1,14 +1,14 @@
 ## User Experience
 
-The web interface should support the three project languages, light and dark themes, clear empty and error states, keyboard use and understandable outcomes for partial operations. Each important user flow is reviewed with automated browser checks and module QA evidence. Planned behavior is not treated as accepted until its relevant tests and screenshots pass.
+The web interface should support the three project languages, light and dark themes, clear empty and error states, keyboard use and understandable outcomes for partial operations. Each important user flow is reviewed with automated browser checks and module QA evidence. A function is accepted only after its relevant tests and screen review pass.
 
 ## Functionality
 
-The functional baseline covers the sales, purchasing, inventory, accounting, reporting and settings capabilities of a typical small and medium enterprise ERP, together with the shared services they use. Modules planned for later phases are not part of this baseline. Each function must have a requirement ID, an owner module, acceptance criteria and traceable tests. Cross-module operations use published application contracts and the shared posting and workflow services.
+The functional baseline covers the sales, purchasing, inventory, accounting, reporting and settings capabilities of a typical small and medium enterprise ERP, together with the shared services they use. Each function must have a requirement ID, an owner module, acceptance criteria and traceable tests. Cross-module operations use published application contracts and the shared posting and workflow services.
 
 ## Target Customer
 
-The proposed users are multi-company organizations with sales, purchasing, inventory, finance and supporting business processes. Roles include administrators, transaction operators, approvers, managers and read-only viewers. Industry-specific configuration and customer data requirements require confirmation with <Client>; no customer deployment is claimed here.
+The target users are multi-company organizations with sales, purchasing, inventory, finance and supporting business processes. Roles include administrators, transaction operators, approvers, managers and read-only viewers. Industry-specific configuration and customer data requirements require confirmation with <Client>.
 
 ## Performance
 

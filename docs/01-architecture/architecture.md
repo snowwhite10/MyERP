@@ -198,7 +198,7 @@ ID 規則 `REQ_NF42{小節}.{序號}`（MASTER_PROMPT 15.2）。此表為 SRS 4.
 | REQ_NF422.1 | All APIs are served only over HTTPS; HTTP is redirected and HSTS max-age ≥ 365 days (non-Development) | Integration test checking headers |
 | REQ_NF422.2 | Access token valid for 15 minutes; refresh token valid for 7 days, rotated after use and invalid immediately after logout | SYS integration tests |
 | REQ_NF422.3 | Five consecutive failed logins lock the account for 15 minutes | SYS unit / integration tests |
-| REQ_NF422.4 | Rate limits: login / registration / forgotten password 5 per IP per minute; ordinary APIs 300 per user per minute; exports 10 per user per minute; excess requests return 429 | Integration tests |
+| REQ_NF422.4 | Rate limits: login 5 per IP per minute; ordinary APIs 300 per user per minute; exports 10 per user per minute; excess requests return 429 | Integration tests |
 | REQ_NF422.5 | 100% of business APIs check a permission code; missing permission returns 403 | Architecture tests reflecting over controller attributes |
 | REQ_NF422.6 | 100% of data changes (create / update / delete / void / approval / posting) are written to `sys_audit_log` | Integration tests |
 | REQ_NF422.7 | Responses include CSP, X-Content-Type-Options, X-Frame-Options and Referrer-Policy headers | Integration tests |
