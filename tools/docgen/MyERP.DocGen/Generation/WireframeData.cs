@@ -123,14 +123,14 @@ public static class WireframeDataResolver
     private static bool IsAuxiliary(string[] tokens) =>
         tokens[^1] is "line" or "manifest" or "source" or "key" or "claim" or "tracking" or "row" or "sequence" or "allocation" or "resolution" or "award" or "invitation";
 
-    private static HashSet<string> PrefixesOf(int module) => module switch
+    private static HashSet<string> PrefixesOf(int module) => ModuleCatalog.NameOf(module) switch
     {
-        2 => ["sal"],
-        4 => ["pur"],
-        5 => ["inv"],
-        6 => ["ar", "ap", "gl", "fi", "fa"],
-        8 => ["md", "sys"],
-        1 => ["sys"],
+        "Sales" => ["sal"],
+        "Purchase" => ["pur"],
+        "Inventory" => ["inv"],
+        "Accounting" => ["ar", "ap", "gl", "fi", "fa"],
+        "Settings" => ["md", "sys"],
+        "User" => ["sys"],
         _ => [],
     };
 

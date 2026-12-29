@@ -93,6 +93,9 @@ const customerCategories = await ensureAll('/md/customer-categories', [
 const supplierCategories = await ensureAll('/md/supplier-categories', [
   ['RAW', 'Raw Materials'], ['FST', 'Fastener Makers'], ['TLS', 'Tool Manufacturers'], ['PKG', 'Packaging'], ['SVC', 'Logistics Services'],
 ], ([, name]) => ({ name }));
+await ensureAll('/md/asset-classes', [
+  ['BLDG', 'Buildings'], ['MACH', 'Machinery'], ['VEH', 'Motor Vehicles'], ['OFF', 'Office Equipment'], ['IT', 'Computer Equipment'],
+], ([, name]) => ({ name }));
 const brands = await ensureAll('/md/item-brands', [
   ['ACME', 'Acme Pro'], ['NORD', 'Nordic Steel'], ['TITAN', 'Titan Tools'], ['VOLT', 'VoltLine'], ['EVER', 'EverPack'],
 ], ([, name]) => ({ name }));

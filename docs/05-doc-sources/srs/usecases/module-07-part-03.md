@@ -11,6 +11,7 @@ case left u7_39 7.39 Client Address
 case left u7_40 7.40 Supplier Contact
 case left u7_41 7.41 Product Image
 case left u7_42 7.42 Product Attribute
+case left u7_43 7.43 Asset Class
 link primary u7_35
 link primary u7_36
 link primary u7_37
@@ -19,6 +20,7 @@ link primary u7_39
 link primary u7_40
 link primary u7_41
 link primary u7_42
+link primary u7_43
 ```
 
 Figure 4.1.1.7 Settings Use Case Diagram (Part 3 of 5)

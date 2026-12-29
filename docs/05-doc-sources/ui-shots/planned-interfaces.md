@@ -7,14 +7,14 @@ interface must have a real screenshot in `system/`; DocGen reports `OUTPUT_UI_IM
 
 A module whose interfaces are all listed here is not developed yet (the phase 2 modules 8–15): it is left out of the SRS, SDS and
 requirements workbook entirely (ADR-298), and its rows only keep the design draft. A planned interface of a developed module
-(for example 7.86) is not output either, together with its REQ_IO items (ADR-299); it must be numbered after the module's
+(for example 7.89) is not output either, together with its REQ_IO items (ADR-299); it must be numbered after the module's
 implemented interfaces so that the output has no numbering gap (`renumber-requirements.mjs --iface-last`).
 
 Remove a row as soon as the interface is implemented and captured. Only the first column is read by DocGen.
 
 | Interface | Name | Why it is planned |
 |---|---|---|
-| 7.86 | Standard Document Page Template | The shared document page component exists (`shared/document-page`), but no module screen uses it yet; document screens build their own layout. |
+| 7.89 | Standard Document Page Template | The shared document page component exists (`shared/document-page`), but no module screen uses it yet; document screens build their own layout. |
 | 8.1 | BOM List View Interface | Phase 2 PP module interface; the module is at design stage and the screen is not implemented yet. |
 | 8.2 | BOM Create Interface | Phase 2 PP module interface; the module is at design stage and the screen is not implemented yet. |
 | 8.3 | BOM Edit Interface | Phase 2 PP module interface; the module is at design stage and the screen is not implemented yet. |

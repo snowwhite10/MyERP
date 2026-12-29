@@ -20,6 +20,7 @@ erDiagram
 
 ```mermaid
 erDiagram
+    %% undeveloped REQ_F4114.16
     INV_STOCK_MOVEMENT ||--o{ INV_POSTED_SNAPSHOT_ROW : frozen_as
     INV_POSTED_SNAPSHOT_MANIFEST ||--o{ INV_POSTED_SNAPSHOT_ROW : contains
     INV_STOCK_MOVEMENT ||--o{ INV_MOVEMENT_REVERSAL_LINK : reversed_by
@@ -200,7 +201,7 @@ CHECK 狀態與過帳時間、軟刪除的組合，以及 JSON 格式。`(compan
 erDiagram
     INV_STOCKTAKE ||--|{ INV_STOCKTAKE_LINE : counts
     INV_STOCKTAKE_LINE ||--o{ INV_STOCKTAKE_LINE_TRACKING : details
-    INV_STOCKTAKE ||--o{ STOCK_MOVEMENT : "posts gain/loss"
+    INV_STOCKTAKE ||--o{ INV_STOCK_MOVEMENT : "posts gain/loss"
     INV_STOCKTAKE {
         bigint id PK
         bigint company_id
@@ -250,7 +251,7 @@ erDiagram
 erDiagram
     INV_TRANSFER ||--|{ INV_TRANSFER_LINE : contains
     INV_TRANSFER_LINE ||--o{ INV_TRANSFER_LINE_TRACKING : carries
-    INV_TRANSFER ||--o{ STOCK_MOVEMENT : posts
+    INV_TRANSFER ||--o{ INV_STOCK_MOVEMENT : posts
     INV_TRANSFER {
         bigint id PK
         bigint company_id
@@ -296,7 +297,7 @@ erDiagram
 
 ```mermaid
 erDiagram
-    STOCK_MOVEMENT ||--o{ INV_STOCK_MOVEMENT_TRACKING : details
+    INV_STOCK_MOVEMENT ||--o{ INV_STOCK_MOVEMENT_TRACKING : details
     INV_LOT ||--o{ INV_STOCK_MOVEMENT_TRACKING : lot
     INV_SERIAL ||--o{ INV_STOCK_MOVEMENT_TRACKING : serial
     INV_OTHER_RECEIPT_LINE ||--o{ INV_OTHER_RECEIPT_LINE_TRACKING : captures
@@ -349,7 +350,7 @@ erDiagram
 ```mermaid
 erDiagram
     INV_OPENING_STOCK ||--|{ INV_OPENING_STOCK_LINE : contains
-    INV_OPENING_STOCK ||--o{ STOCK_MOVEMENT : posts
+    INV_OPENING_STOCK ||--o{ INV_STOCK_MOVEMENT : posts
     INV_OPENING_STOCK {
         bigint id PK
         bigint company_id
@@ -389,7 +390,8 @@ WU-INV-002 新增 `inv_reference`；WU-INV-003 新增 `inv_stock_movement`。所
 
 ```mermaid
 erDiagram
-    INVENTORY_REFERENCE {
+    INV_REFERENCE {
+        bigint id PK
         bigint company_id
         string source_key
         bigint item_id
@@ -399,22 +401,17 @@ erDiagram
         bigint location_id
         string location_code
     }
-    INVENTORY_DOCUMENT ||--o{ INVENTORY_REFERENCE : claims
-    INVENTORY_REFERENCE }o--|| ITEM : references
-    INVENTORY_REFERENCE }o--|| WAREHOUSE : references
-    INVENTORY_REFERENCE }o--o| STORAGE_LOCATION : references
-    INVENTORY_DOCUMENT ||--o{ STOCK_MOVEMENT : posts
-    INVENTORY_DOCUMENT {
-        bigint company_id
-        string status
-    }
-    STOCK_MOVEMENT {
+    INV_REFERENCE }o--|| MD_ITEM : references
+    INV_REFERENCE }o--|| MD_WAREHOUSE : references
+    INV_REFERENCE }o--o| MD_STORAGE_LOCATION : references
+    INV_STOCK_MOVEMENT {
+        bigint id PK
         bigint company_id
         string source_type
         bigint source_id
         int source_line_no
         string direction
-        bigint reference_id
+        bigint reference_id FK
         bigint item_id
         bigint warehouse_id
         bigint location_id
@@ -422,10 +419,10 @@ erDiagram
         decimal unit_cost
         date business_date
     }
-    INVENTORY_REFERENCE ||--o| STOCK_MOVEMENT : supports
+    INV_REFERENCE ||--o{ INV_STOCK_MOVEMENT : supports
 ```
 
-`STOCK_MOVEMENT` 已落實；圖中的 `INVENTORY_DOCUMENT` 是後續單據概念，未建表。跨模組線為應用層參照，不是 SQL 外鍵。異動帳以 `(company_id, reference_id)` 複合外鍵連到引用，來源行以 `(company_id, source_type, source_id, source_line_no, direction)` 唯一。結存索引 `(company_id, item_id, warehouse_id, location_id)` INCLUDE `direction, quantity`；另有公司與業務日期、倉庫與儲位索引。`quantity > 0`、方向及成本 CHECK 防止非法列；trigger 拒絕 UPDATE、DELETE。
+圖中到 `MD_ITEM`、`MD_WAREHOUSE`、`MD_STORAGE_LOCATION` 的跨模組線為應用層參照，不是 SQL 外鍵。各單據與異動帳的關係畫在各單據自己的圖。異動帳以 `(company_id, reference_id)` 複合外鍵連到引用，來源行以 `(company_id, source_type, source_id, source_line_no, direction)` 唯一。結存索引 `(company_id, item_id, warehouse_id, location_id)` INCLUDE `direction, quantity`；另有公司與業務日期、倉庫與儲位索引。`quantity > 0`、方向及成本 CHECK 防止非法列；trigger 拒絕 UPDATE、DELETE。
 
 ## 其他入庫（WU-INV-004a，migration `Inventory_OtherReceipt`）
 
@@ -436,7 +433,7 @@ erDiagram
 ```mermaid
 erDiagram
     INV_OTHER_RECEIPT ||--|{ INV_OTHER_RECEIPT_LINE : contains
-    INV_OTHER_RECEIPT ||--o{ STOCK_MOVEMENT : posts
+    INV_OTHER_RECEIPT ||--o{ INV_STOCK_MOVEMENT : posts
     INV_OTHER_RECEIPT {
         bigint id PK
         bigint company_id
@@ -471,7 +468,7 @@ erDiagram
 ```mermaid
 erDiagram
     INV_OTHER_ISSUE ||--|{ INV_OTHER_ISSUE_LINE : contains
-    INV_OTHER_ISSUE ||--o{ STOCK_MOVEMENT : posts
+    INV_OTHER_ISSUE ||--o{ INV_STOCK_MOVEMENT : posts
     INV_OTHER_ISSUE {
         bigint id PK
         bigint company_id

@@ -160,7 +160,8 @@ public static partial class WireframeLayout
         ArgumentNullException.ThrowIfNull(interfaceName);
         ArgumentNullException.ThrowIfNull(controls);
         if (interfaceName.StartsWith("Select ", StringComparison.Ordinal) || interfaceName.Contains("Dialog", StringComparison.Ordinal)
-            || interfaceName.Contains("Prompt Box", StringComparison.Ordinal)) return WireframeKind.Dialog;
+            || interfaceName.Contains("Prompt Box", StringComparison.Ordinal)
+            || interfaceName.Contains("Confirmation Box", StringComparison.Ordinal)) return WireframeKind.Dialog;
         if (FormName().IsMatch(interfaceName)) return WireframeKind.Form;
         if (DetailName().IsMatch(interfaceName)) return WireframeKind.Detail;
         if (ListName().IsMatch(interfaceName)) return WireframeKind.List;
@@ -279,21 +280,22 @@ public static partial class WireframeLayout
         ("Sales", "▤"), ("Purchasing", "▤"), ("Finance", "▤"), ("Inventory", "▤"), ("Reports", "▤"), ("Master data", "▦"), ("System", "⚙"),
     ];
 
-    private static string GroupOf(int module, WireframeData data) => module switch
+    /// <summary>Menu group of the interface, by module name because module numbers can change (ADR-298, ADR-308).</summary>
+    private static string GroupOf(InterfaceDefinition definition) => ModuleCatalog.NameOf(definition.Module) switch
     {
-        2 => "Sales",
-        4 => "Purchasing",
-        5 => "Inventory",
-        6 => "Finance",
-        7 => "Reports",
-        8 => data.HeaderTable?.StartsWith("sys_", StringComparison.OrdinalIgnoreCase) == true ? "System" : "Master data",
+        "Sales" => "Sales",
+        "Purchase" => "Purchasing",
+        "Inventory" => "Inventory",
+        "Accounting" => "Finance",
+        "Report" => "Reports",
+        "Settings" when !definition.Location.File.Replace('\\', '/').Contains("/SYS/", StringComparison.Ordinal) => "Master data",
         _ => "System",
     };
 
     private static void Frame(StringBuilder html, InterfaceDefinition definition, WireframeData data, string entity)
     {
         var home = entity == "Home";
-        var active = home ? string.Empty : GroupOf(definition.Module, data);
+        var active = home ? string.Empty : GroupOf(definition);
         html.Append("<div class=\"app\"><nav class=\"side\" aria-label=\"Navigation\"><div class=\"brand\"><span class=\"mark\">M</span>MyERP</div>")
             .Append(home ? "<span class=\"nav on\">" : "<span class=\"nav\">").Append("<span class=\"ico\">⌂</span>Home</span>");
         foreach (var (name, icon) in Groups)

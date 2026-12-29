@@ -227,6 +227,7 @@ try {
       ['7.17', '/md/warehouses', dataRow, both],
       ['7.20', '/md/fund-accounts', dataRow, both],
       ['7.26', '/md/customer-categories', dataRow, ['light']],
+      ['7.86', '/md/asset-classes', dataRow, ['light']],
       ['7.38', '/md/income-expense-categories', dataRow, ['light']],
       ['7.41', '/md/uoms', dataRow, ['light']],
       ['7.44', '/md/settlement-methods', dataRow, ['light']],
@@ -438,6 +439,14 @@ try {
     ['5.27', '/ap/other-payments', 'fi-op-map-panel', ['light'], { ...steps(dataRow, click('fi-op-manage-map')), wide: true }],
     ['5.29', '/gl/purchase-payment-account-map', 'fi-payment-map-form', ['light']],
     ['5.30', '/ar/other-collections', 'fi-oc-map-panel', ['light'], { ...steps(dataRow, click('fi-oc-manage-map')), wide: true }],
+    // The seed leaves the opening of CASH02 as a Draft: its form shows the saved opening above the inputs.
+    ['5.31', '/cm/cash-openings', 'fi-co-form', ['light'], { ready: 'fi-co-page', prepare: async () => {
+      const fund = page.getByTestId('fi-co-fund');
+      const option = fund.locator('option', { hasText: 'CASH02' });
+      await option.waitFor({ state: 'attached', timeout: 15000 });
+      await fund.selectOption(await option.getAttribute('value'));
+      await click('fi-co-edit')();
+    } }],
     ['7.2', '/md/customers', 'md-customer-form', both, steps(dataRow, click('md-customer-create'))],
     ['7.3', '/md/customers', 'md-customer-form', ['light'], steps(dataRow, click('css:[data-testid^="md-customer-edit-"]'))],
     ['7.4', '/md/customers', 'md-customer-contact-dialog', ['light'], steps(dataRow, click('css:[data-testid^="md-customer-contacts-"]'))],
@@ -461,6 +470,8 @@ try {
     ['7.25', '/md/processes', 'md-process-form', ['light'], steps(dataRow, click(rowEdit('md-process-row-')))],
     ['7.27', '/md/customer-categories', 'md-category-form', ['light'], steps(dataRow, click('md-category-create'))],
     ['7.28', '/md/customer-categories', 'md-category-form', ['light'], steps(dataRow, click('css:[data-testid^="md-category-edit-"]'))],
+    ['7.87', '/md/asset-classes', 'md-category-form', ['light'], steps(dataRow, click('md-category-create'))],
+    ['7.88', '/md/asset-classes', 'md-category-form', ['light'], steps(dataRow, click('css:[data-testid^="md-category-edit-"]'))],
     ['7.30', '/md/supplier-categories', 'md-category-form', ['light'], steps(dataRow, click('md-category-create'))],
     ['7.31', '/md/supplier-categories', 'md-category-form', ['light'], steps(dataRow, click('css:[data-testid^="md-category-edit-"]'))],
     ['7.33', '/md/item-categories', 'md-item-category-form', ['light'], steps(dataRow, click('md-item-category-create'))],

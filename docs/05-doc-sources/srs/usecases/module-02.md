@@ -12,14 +12,11 @@ case left u2_4 2.4 Pricing and Discount
 case left u2_5 2.5 Sales Invoice
 case left u2_6 2.6 Credit Control
 case left u2_7 2.7 Sales Return
-case right au2_1 Approve or reject Sales Quotation
 case right au2_2 Approve or reject Sales Order
 case right au2_3 Approve or reject Sales Outbound
-case right au2_4 Approve Pricing and Discount
+case right au2_7 Approve or reject Sales Return
 case right view View permitted records
 link primary u2_1
-extend au2_1 u2_1
-link approver au2_1
 link primary u2_2
 extend au2_2 u2_2
 link approver au2_2
@@ -27,11 +24,11 @@ link primary u2_3
 extend au2_3 u2_3
 link approver au2_3
 link primary u2_4
-extend au2_4 u2_4
-link approver au2_4
 link primary u2_5
 link primary u2_6
 link primary u2_7
+extend au2_7 u2_7
+link approver au2_7
 link reader view
 ```
 

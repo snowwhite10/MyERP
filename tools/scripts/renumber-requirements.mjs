@@ -16,6 +16,7 @@
 //   --sub-last 5.13,5.20       moves these sub-functions (current numbers) to the end of their module, in the order
 //                              listed, so that undeveloped sub-functions can be left out of the documents without a gap.
 //   --iface-last 7.69          the same for interfaces (current numbers).
+//   --ds-last 150,151          the same for data structures (current REQ_DS43 numbers).
 //
 // Not touched: MASTER_PROMPT.md (examples), docs/reference/, docs/99-output/ (regenerated),
 // DocGen unit-test fixtures (synthetic IDs). In docs/00-management/reference-notes.md only the MyERP columns change.
@@ -29,13 +30,14 @@ const apply = args.includes('--apply');
 const internal = new Map(); // "m.s" -> prefix
 let planFile = path.join(root, '.tools', 'renumber-plan.md');
 let order = [];
-const subLast = []; const ifaceLast = [];
+const subLast = []; const ifaceLast = []; const dsLast = [];
 for (let i = 0; i < args.length; i++) {
   if (args[i] === '--internal') { const [k, v] = args[++i].split('='); internal.set(k, v); }
   if (args[i] === '--plan') planFile = path.resolve(root, args[++i]);
   if (args[i] === '--order') order = args[++i].split(',').map(Number);
   if (args[i] === '--sub-last') subLast.push(...args[++i].split(','));
   if (args[i] === '--iface-last') ifaceLast.push(...args[++i].split(','));
+  if (args[i] === '--ds-last') dsLast.push(...args[++i].split(',').map(Number));
 }
 
 const read = f => fs.readFileSync(path.join(root, f), 'utf8');
@@ -99,7 +101,8 @@ for (const [key, seqs] of fDefs) {
 }
 const ifMap = new Map();    // "m.i" -> "M.I"
 for (const m of modules) arranged(m, ifaces.get(m) ?? [], ifaceLast).forEach((i, k) => ifMap.set(`${m}.${i}`, `${modMap.get(m)}.${k + 1}`));
-const dsMap = new Map(sorted(dsDefs).map((d, i) => [d, i + 1]));
+for (const d of dsLast) if (!dsDefs.has(d)) throw new Error(`REQ_DS43.${d} is not defined`);
+const dsMap = new Map([...sorted(dsDefs).filter(d => !dsLast.includes(d)), ...dsLast].map((d, i) => [d, i + 1]));
 
 // ---------- 3. replacement functions ----------
 const unknown = new Map();

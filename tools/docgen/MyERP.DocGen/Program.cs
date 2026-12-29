@@ -51,10 +51,12 @@ internal static class Program
             }
             var layout = new RepositoryLayout(repositoryRoot, output);
             // Undeveloped modules, interfaces and functions stay out of SRS, SDS and the workbook (MASTER_PROMPT 15.1 v1.17, ADR-299).
-            var requirements = DocumentScope.Documented(new RequirementSourceLoader(layout).Load(), layout.PlannedInterfaces(), layout.UndevelopedFunctions());
+            var allRequirements = new RequirementSourceLoader(layout).Load();
+            var requirements = DocumentScope.Documented(allRequirements, layout.PlannedInterfaces(), layout.UndevelopedFunctions());
             var schema = connection is null
                 ? DatabaseSchema.Unavailable("no --connection supplied")
                 : await new SqlServerSchemaSource(connection).ReadAsync(CancellationToken.None);
+            schema = DocumentScope.DocumentedSchema(schema, allRequirements, requirements);
             var clock = new SystemClock(TimeProvider.System, TimeSpan.FromHours(8));
             var context = new GenerationContext(layout, requirements, schema, clock.Today);
             Directory.CreateDirectory(layout.OutputDirectory);

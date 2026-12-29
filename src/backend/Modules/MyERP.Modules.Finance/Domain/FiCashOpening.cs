@@ -18,4 +18,6 @@ public sealed class FiCashOpening : BusinessEntity
     public long? GlJournalId { get; set; }
 }
 
+/// <summary>Sent to API clients by name; the page decides its actions from the name.</summary>
+[System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<FiCashOpeningStatus>))]
 public enum FiCashOpeningStatus { Draft, Pending, Rejected, Posted }

@@ -67,7 +67,11 @@ public sealed class FiCashOpeningApprovalResultHandler(MyErpDbContext db, IFiCas
         if (result.Status == ApprovalStatus.Rejected)
             opening.Status = FiCashOpeningStatus.Rejected;
         else
+        {
+            // SYS has not saved its own step and round yet; the GL writer refuses pending changes in the shared context.
+            await db.SaveChangesAsync(cancellationToken);
             await posting.PostApprovedAsync(opening, cancellationToken);
+        }
     }
 }
 

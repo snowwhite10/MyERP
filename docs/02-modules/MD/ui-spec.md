@@ -519,3 +519,19 @@ WU-MD-029d：三個列表的已提交關鍵字、頁碼、每頁筆數與代碼�
 ## Asset Class Maintenance Interface（WU-FI-012a2，2026-12-08T04:36:40+08:00）
 
 公司內資產類別列表提供代碼／名稱搜尋、分頁及排序；Create／Edit 對話框分別要求 MD.ASSET_CLASS.CREATE／EDIT，唯讀依 MD.ASSET_CLASS.VIEW。代碼建立後不可修改；停用仍列出。刪除入口須待 FI 引用保護後另設計，不顯示。三語與亮暗模式沿用共用分類頁。對應 REQ_F4115.15.1、FI-FA-CLASS-006～010。
+
+| Interface No. | Interface | Related REQ_F |
+|---|---|---|
+| 7.86 | Asset Class View Interface | REQ_F4117.43.1 |
+| 7.87 | Asset Class Create Interface | REQ_F4117.43.2 |
+| 7.88 | Asset Class Edit Interface | REQ_F4117.43.3 |
+
+| Requirement ID | Item | Description | Purpose | Format | Valid Range | Related I/O | Author | Related REQ_F |
+|---|---|---|---|---|---|---|---|---|
+| REQ_IO_A7.86.1 | Search (Input) | Input box to search current-company asset classes by code or name. | Enable the user to narrow the list. | Text | Any text | REQ_IO_A7.86.2 | Developer | REQ_F4117.43.1 |
+| REQ_IO_A7.86.2 | Asset Class List (Table) | Table listing code, name and active status, sortable by code and name, with server-side paging. | Enable the user to view asset classes. | Table | 10 / 20 / 50 / 100 / 200 rows per page | REQ_IO_A7.87.1, REQ_IO_A7.88.1 | Developer | REQ_F4117.43.1 |
+| REQ_IO_A7.87.1 | Code (Input) | Input box for the code, entered on create and converted to upper case. | Enable the system to identify the asset class uniquely within the company. | Text | 1–30 alphanumeric characters, `-` or `_` | REQ_IO_A7.86.2 | Developer | REQ_F4117.43.2 |
+| REQ_IO_A7.87.2 | Name (Input) | Input box for the asset class name. | Enable the system to display the asset class to users. | Text | Non-blank, up to 200 characters | REQ_IO_A7.86.2 | Developer | REQ_F4117.43.2 |
+| REQ_IO_A7.88.1 | Code (Label) | Read-only label for the code when editing. | Enable the system to keep the identity of the asset class. | Text | Up to 30 characters | REQ_IO_A7.86.2 | Developer | REQ_F4117.43.3 |
+| REQ_IO_A7.88.2 | Name (Input) | Input box to edit the asset class name. | Enable the user to update the display name. | Text | Non-blank, up to 200 characters | REQ_IO_A7.86.2 | Developer | REQ_F4117.43.3 |
+| REQ_IO_A7.88.3 | Active (Checkbox) | Checkbox controlling whether the asset class is active. | Enable the user to deactivate the asset class while keeping it. | Boolean | true / false | REQ_IO_A7.86.2 | Developer | REQ_F4117.43.3 |

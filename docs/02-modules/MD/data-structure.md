@@ -4,7 +4,7 @@
 
 | Requirement ID | Version | Table Name | Description | Author | Related REQ_F |
 |---|---|---|---|---|---|
-| REQ_DS43.152 | 1.0 | md_asset_class | This table stores company-scoped fixed asset classes and preserves codes after soft deletion. | Developer | REQ_F4115.15.1, REQ_F4115.15.2 |
+| REQ_DS43.150 | 1.0 | md_asset_class | This table stores company-scoped fixed asset classes and preserves codes after soft deletion. | Developer | REQ_F4115.15.1, REQ_F4115.15.2, REQ_F4117.43.1, REQ_F4117.43.2, REQ_F4117.43.3 |
 
 `md_asset_class` uses the MD master-category fields: bigint identity `id`, `company_id`, varchar(30) `code`, nvarchar(200) `name`, active/deleted flags, optional JSON custom fields, audit fields and version. The unfiltered unique `(company_id, code)` index reserves deleted codes; the `(company_id, name)` index supports list queries. FI holds only the class ID and must call MD's public lookup in the same company context before saving or posting. Authorized MD list/create/update API now maintains classes; delete is withheld until FI reference protection exists. The FI Draft API remains in WU-FI-012a2.
 
@@ -28,13 +28,6 @@ WU-MD-029a 僅保存客戶分類列表的查詢條件於瀏覽器 URL，不持�
 WU-MD-029c1 的客戶／供應商列表查詢亦只寫入瀏覽器 URL，不新增資料表或欄位；既有 MD ER 圖不變。
 WU-MD-029c2 的物料／計量單位列表查詢亦只寫入瀏覽器 URL，不新增資料表或欄位；既有 MD ER 圖不變。
 WU-MD-029d 的倉庫／幣別／稅別列表查詢亦只寫入瀏覽器 URL，不新增資料表或欄位；既有 MD ER 圖不變。
-
-```mermaid
-erDiagram
-    SYS_COMPANY ||--o{ MD_MASTER_RECORD : owns
-```
-
-`MD_MASTER_RECORD` 為後續主檔的概念佔位，並非本輪建立的實體或表。
 
 ## WU-MD-002
 

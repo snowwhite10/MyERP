@@ -8,12 +8,12 @@ WU-FI-003c2 adds no table or migration. Interface 5.28 reads existing `ap_purcha
 | REQ_DS43.145 | 1.0 | ar_open_manifest | This table stores an immutable, actor-bound, company-bound and as-of-date-bound FI open receivables source capture, including exact source JSON, SHA-256, source counts and expiry. | Developer | REQ_F4116.5.2, REQ_F4115.13.1 |
 | REQ_DS43.148 | 1.1 | ar_statement_manifest | This table stores one immutable, actor-bound, company-bound and customer- or supplier-bound (`partner_kind` Customer/Supplier) statement source capture with an inclusive date range, base currency, exact FI movement JSON, SHA-256, line count and expiry. | Developer | REQ_F4115.11.1, REQ_F4115.11.2, REQ_F4115.11.3, REQ_F4116.4.4, REQ_F4116.4.5 |
 | REQ_DS43.149 | 1.0 | fi_cash_book_line | This table stores the original fund identity and same-posting GL source, journal and cash-side line of a future cash or bank book movement. | Developer | REQ_F4115.12.1, REQ_F4115.12.2 |
-| REQ_DS43.159 | 1.1 | ar_report_manifest | This table stores one immutable, actor-scope-bound and company-bound FI detail report manifest: report kind (ArDetail/ApDetail/OtherIncomeExpense/CashBook), the repeated binding (partner or fund account, as-of or from/through, kind filter, base currency, page size), cutoff sequence, content digest, ordered member IDs and full-set totals (manifest JSON), the complete report rows (report JSON), payload SHA-256, member count (0–10,000) and expiry. | Developer | REQ_F4115.13.1, REQ_F4115.13.2, REQ_F4115.13.3, REQ_F4116.4.2, REQ_F4116.4.3, REQ_F4116.4.6, REQ_F4116.4.7, REQ_F4115.12.2, REQ_F4116.4.1 |
-| REQ_DS43.160 | 1.0 | ap_purchase_credit_doc | This table stores a company-scoped FI purchase credit Draft header, permanent document number, supplier, date, base currency, total, status, version, remark and soft-delete audit. | Developer | REQ_F4115.9.7 |
-| REQ_DS43.161 | 1.0 | ap_purchase_credit_doc_line | This table stores ordered FI purchase credit Draft allocations, with company-scoped foreign keys to the credit header and FI Posted payable. | Developer | REQ_F4115.9.7 |
-| REQ_DS43.162 | 1.0 | ap_purchase_credit_source | This table stores one immutable FI Posted purchase credit source per saved document, with its company, document version, supplier, business date, base currency, gross reduction, fingerprint and balanced GL journal link. | Developer | REQ_F4115.9.7 |
-| REQ_DS43.163 | 1.0 | ap_purchase_credit_allocation | This table stores one immutable base-currency reduction of a FI Posted payable by a committed purchase credit source; company-scoped source and payable keys prevent cross-company linkage. | Developer | REQ_F4115.9.7 |
-| REQ_DS43.164 | 1.0 | fi_cash_opening | This table stores one permanent opening claim per company fund account, its effective date and base-currency amount, workflow evidence and optional matching GL source and journal; only Posted certifies history. | Developer | REQ_F4115.12.1, REQ_F4115.12.2 |
+| REQ_DS43.156 | 1.1 | ar_report_manifest | This table stores one immutable, actor-scope-bound and company-bound FI detail report manifest: report kind (ArDetail/ApDetail/OtherIncomeExpense/CashBook), the repeated binding (partner or fund account, as-of or from/through, kind filter, base currency, page size), cutoff sequence, content digest, ordered member IDs and full-set totals (manifest JSON), the complete report rows (report JSON), payload SHA-256, member count (0–10,000) and expiry. | Developer | REQ_F4115.13.1, REQ_F4115.13.2, REQ_F4115.13.3, REQ_F4116.4.2, REQ_F4116.4.3, REQ_F4116.4.6, REQ_F4116.4.7, REQ_F4115.12.2, REQ_F4116.4.1 |
+| REQ_DS43.162 | 1.0 | ap_purchase_credit_doc | This table stores a company-scoped FI purchase credit Draft header, permanent document number, supplier, date, base currency, total, status, version, remark and soft-delete audit. | Developer | REQ_F4115.9.7 |
+| REQ_DS43.163 | 1.0 | ap_purchase_credit_doc_line | This table stores ordered FI purchase credit Draft allocations, with company-scoped foreign keys to the credit header and FI Posted payable. | Developer | REQ_F4115.9.7 |
+| REQ_DS43.164 | 1.0 | ap_purchase_credit_source | This table stores one immutable FI Posted purchase credit source per saved document, with its company, document version, supplier, business date, base currency, gross reduction, fingerprint and balanced GL journal link. | Developer | REQ_F4115.9.7 |
+| REQ_DS43.165 | 1.0 | ap_purchase_credit_allocation | This table stores one immutable base-currency reduction of a FI Posted payable by a committed purchase credit source; company-scoped source and payable keys prevent cross-company linkage. | Developer | REQ_F4115.9.7 |
+| REQ_DS43.157 | 1.0 | fi_cash_opening | This table stores one permanent opening claim per company fund account, its effective date and base-currency amount, workflow evidence and optional matching GL source and journal; only Posted certifies history. | Developer | REQ_F4115.12.1, REQ_F4115.12.2, REQ_F4115.12.3, REQ_F4115.12.4, REQ_F4115.12.5 |
 
 WU-FI-010a3b1a (2026-12-19T14:22:00+08:00): `Finance_CashOpeningFoundation` creates empty `fi_cash_opening` with unique `(company_id, fund_account_id)` and optional company-scoped composite GL source/journal linkage. Draft has no approval or GL identity; Pending/Rejected carry a positive SYS approval ID/version but no GL identity; Posted carries approval evidence and either a nonzero amount with matching GL identity or an explicit zero amount without GL rows. The SYS approval and MD fund account remain scalar cross-module references. `fi_cash_book_line` remains the original cash-side projection. The table is not yet written by a command and does not make an account's history complete. Up/Down/Up succeeded on `myerp` with no existing opening rows.
 
@@ -39,7 +39,7 @@ erDiagram
     }
 ```
 
-Change record (2026-12-18T18:00:45+08:00, WU-BI-001a16): REQ_DS43.157 and REQ_DS43.135 v1.0 → v1.1 add nullable category-label snapshots through `Finance_OtherSourceCategorySnapshot`. New Posted sources save the label; pre-migration rows remain null and are reported as incomplete, never filled from mutable MD data. Mapped account code/name already come from immutable `gl_journal_line` snapshots.
+Change record (2026-12-18T18:00:45+08:00, WU-BI-001a16): REQ_DS43.154 and REQ_DS43.135 v1.0 → v1.1 add nullable category-label snapshots through `Finance_OtherSourceCategorySnapshot`. New Posted sources save the label; pre-migration rows remain null and are reported as incomplete, never filled from mutable MD data. Mapped account code/name already come from immutable `gl_journal_line` snapshots.
 
 Change record (2026-12-18T19:00:15+08:00, WU-FI-OTHER-SNAPSHOT-BACKFILL, ADR-277): data-only migration `Finance_OtherSourceCategoryBackfill` fills a NULL `income_category_label`／`expense_category_label` from the MD category name only when that category (same company, matching direction) is provably unchanged since before the source was posted (`version = 1`, `updated_at IS NULL`, `created_at <= source.created_at`, non-blank name). Other NULL rows stay NULL and remain incomplete. Only the label column is written; immutability triggers are disabled for that one statement inside the migration transaction. Down changes no data. No schema change.
 WU-FI-009a2 checkpoint: `Finance_CustomerStatementManifest` creates `ar_statement_manifest` with owner, partner, inclusive bounded range, currency and JSON CHECK constraints, a company/partner/expiry index and an UPDATE/DELETE refusal trigger. The FI source reader and paging contract are still pending. The table does not establish a financial cutoff until FI writes verified Posted rows in one Snapshot transaction.
@@ -70,7 +70,7 @@ erDiagram
 
 WU-BI-001a14 (ADR-271) adds `ar_report_manifest` through `Finance_ReportManifest`. A first AR detail page saves the ADR-094 manifest together with the complete Snapshot report rows; continuation pages and exports re-read only the saved rows, so a late or backdated post appears only in a new manifest. CHECK constraints: owner > 0, immutable audit columns, report kind, three-letter currency, page size 1–200, member count 0–10,000, cutoff > 0 and both payloads ISJSON. A trigger rejects UPDATE and DELETE. The `(company_id, expires_at)` index serves lookup by ID within the company and future expiry cleanup. Member IDs are FI principal or source IDs inside the integrity-checked JSON; there are no cross-module FKs.
 
-WU-FI-010a3b2b (ADR-285, 2026-12-19T15:17:05+08:00) adds report kind `CashBook` through `Finance_CashBookManifestKind` (CHECK only; Down re-adds the old CHECK `WITH NOCHECK` because saved rows cannot be deleted). For `CashBook`, `partner_id` holds the MD fund-account ID, `from_date`/`through_date` the inclusive range and `cutoff_sequence` is 1 (the SQL Snapshot is the cutoff). Manifest JSON holds the ordered journal line IDs with opening, debits, credits and closing; report JSON holds the verified snapshot with running balances. REQ_DS43.159 version 1.0 → 1.1.
+WU-FI-010a3b2b (ADR-285, 2026-12-19T15:17:05+08:00) adds report kind `CashBook` through `Finance_CashBookManifestKind` (CHECK only; Down re-adds the old CHECK `WITH NOCHECK` because saved rows cannot be deleted). For `CashBook`, `partner_id` holds the MD fund-account ID, `from_date`/`through_date` the inclusive range and `cutoff_sequence` is 1 (the SQL Snapshot is the cutoff). Manifest JSON holds the ordered journal line IDs with opening, debits, credits and closing; report JSON holds the verified snapshot with running balances. REQ_DS43.156 version 1.0 → 1.1.
 
 ```mermaid
 erDiagram
@@ -574,11 +574,11 @@ WU-FI-000d created no table. The section below is the original WU-FI-001a accept
 ```mermaid
 erDiagram
     AR_CREDIT_KEY ||--o{ AR_CREDIT_LIMIT : serializes
-    AR_CREDIT_KEY ||--o{ AR_RECEIVABLE : summarizes
-    AR_RECEIVABLE ||--o{ AR_ALLOCATION : settled_by
+    AR_CREDIT_KEY ||--o{ AR_POSTED_RECEIVABLE : summarizes
+    AR_POSTED_RECEIVABLE ||--o{ AR_COLLECTION_ALLOCATION : settled_by
 ```
 
-Planned ownership: a permanent company/customer lock key, versioned effective limits, immutable posted receivable sources and settlement allocations. IDs for MD company/customer are scalar cross-module references without database FK or EF navigation. FI-owned foreign keys and indexes are required for limit intervals, source uniqueness, company/customer exposure and allocations. Amounts use `decimal(19,4)`, currency `char(3)`, business dates `date`, timestamps `datetime2(6)` in UTC+8. The exact schema, constraints and reversible migration belong to WU-FI-001a/b; the diagram is conceptual and does not assert deployed tables.
+Planned ownership: a permanent company/customer lock key, versioned effective limits, immutable posted receivable sources and settlement allocations. IDs for MD company/customer are scalar cross-module references without database FK or EF navigation. FI-owned foreign keys and indexes are required for limit intervals, source uniqueness, company/customer exposure and allocations. Amounts use `decimal(19,4)`, currency `char(3)`, business dates `date`, timestamps `datetime2(6)` in UTC+8. The exact schema, constraints and reversible migration belong to WU-FI-001a/b; the diagram uses the deployed table names.
 
 ### WU-FI-001a SQL acceptance detail (2026-10-29; pending red test)
 
@@ -590,15 +590,17 @@ Planned ownership: a permanent company/customer lock key, versioned effective li
 
 All FI writes first acquire a transaction-owned SQL application lock for the exact `(company_id, customer_id)` pair, using an unambiguous resource such as `ar_credit:{company_id}:{customer_id}`. A negative `sp_getapplock` return is a named retryable failure. Once held, the caller finds or inserts the permanent key and holds an update/serializable row lock until its existing transaction commits or rolls back; the snapshot then reads approved effective limit and committed open AR. This order also covers first use: a second connection waits before attempting the insert, then sees the first committed row or creates its own if the first transaction rolled back. The unique `(company_id, customer_id)` index remains the final integrity constraint, but a duplicate-key exception is never interpreted as credit approval or blindly retried in a possibly aborted transaction. Every FI/SD credit decision and FI limit/AR write must use this same order. Distinct pairs use distinct application-lock resources; no global lock is permitted. Creation and lock acquisition must join the caller's transaction, so rollback leaves neither key nor exposure. SQL checks protect individual rows; interval exclusion and AR aggregate invariants require transaction-level tests. FI-CREDIT-007/010/018/021 must prove overlap, two-connection serialization, rollback and first-use key creation before this schema is considered delivered. Exact physical columns may be refined by the red/green tests, and REQ_DS43 IDs are allocated only with a verified migration.
 
-## WU-FI-002d sales source model (conceptual)
+## WU-FI-002d sales source model
 
 ```mermaid
 erDiagram
-    AR_RECEIVABLE ||--o{ AR_CREDIT_ALLOCATION : credited_by
-    AR_SALES_SOURCE ||--o{ AR_RECEIVABLE : creates
+    AR_POSTED_RECEIVABLE ||--o{ AR_CREDIT_ALLOCATION : credited_by
+    AR_SALES_SOURCE ||--o| AR_POSTED_RECEIVABLE : creates
     AR_SALES_SOURCE ||--o{ AR_CREDIT_ALLOCATION : credits
     GL_JOURNAL ||--o{ AR_SALES_SOURCE : records
 ```
+
+The diagram uses the deployed table names. `AR_POSTED_RECEIVABLE` is linked to `AR_SALES_SOURCE` by the saved source type and ID, without a physical FK.
 
 `AR_SALES_SOURCE` retains company, source module/type/ID/version, canonical fingerprint, posting and GL IDs, currency, original/base net/tax/gross, customer and immutable actor/time. Invoice receivables retain original and open balances; credit allocations reference FI-owned receivables and SD invoice-line scalar IDs. The source key is unique across soft deletion; allocation lookup indexes start with company and original receivable ID. FI-owned rows may have FKs to each other; SD and MD IDs are scalars with no cross-module FK/navigation. Money is `decimal(19,4)` and quantity precision is confirmed against saved SD source at migration design. WU-FI-002a will select exact tables, FK/index names and allocate REQ_DS43 IDs only with migration and SQL tests; no table exists from this design unit.
 
@@ -606,12 +608,12 @@ erDiagram
 
 ```mermaid
 erDiagram
-    AP_PURCHASE_SOURCE ||--|| AP_PAYABLE : creates
+    AP_PURCHASE_SOURCE ||--o| AP_POSTED_PAYABLE : creates
     GL_JOURNAL ||--|| AP_PURCHASE_SOURCE : records
-    AP_PAYABLE ||--o{ AP_ALLOCATION : settled_by_later
+    AP_POSTED_PAYABLE ||--o{ AP_PAYMENT_ALLOCATION : settled_by
 ```
 
-The planned source stores company, PUR invoice scalar ID/version, canonical fingerprint, supplier scalar ID, source currency and saved original/base net/tax/gross, posting time and FI journal/payable IDs. A permanent unique source key covers soft-deleted history. FI-owned payable and later allocation rows may have FI FKs; PUR, MD and SYS IDs have no cross-module FK or navigation. Indexes must support `(company_id, source_type, source_id)` uniqueness and `(company_id, supplier_id, posting_date, id)` payable reads. Amounts use `decimal(19,4)`, currency `char(3)`, business date `date`, and UTC+8 timestamp `datetime2(6)`. WU-FI-003a chooses the exact schema, reversible migration, constraints and REQ_DS43 IDs with real SQL tests; this diagram does not assert deployed tables.
+The planned source stores company, PUR invoice scalar ID/version, canonical fingerprint, supplier scalar ID, source currency and saved original/base net/tax/gross, posting time and FI journal/payable IDs. A permanent unique source key covers soft-deleted history. FI-owned payable and later allocation rows may have FI FKs; PUR, MD and SYS IDs have no cross-module FK or navigation. Indexes must support `(company_id, source_type, source_id)` uniqueness and `(company_id, supplier_id, posting_date, id)` payable reads. Amounts use `decimal(19,4)`, currency `char(3)`, business date `date`, and UTC+8 timestamp `datetime2(6)`. WU-FI-003a chooses the exact schema, reversible migration, constraints and REQ_DS43 IDs with real SQL tests; the diagram uses the deployed table names.
 
 ## WU-FI-004d GL foundation (conceptual)
 
@@ -636,11 +638,11 @@ WU-FI-004a3g (2026-11-05T16:52:27+08:00): the in-memory draft now rejects confli
 
 ```mermaid
 erDiagram
-    AR_CREDIT_KEY ||--o{ AR_COLLECTION : serializes
-    AR_COLLECTION ||--o{ AR_COLLECTION_ALLOCATION : funds
-    AR_RECEIVABLE ||--o{ AR_COLLECTION_ALLOCATION : settled_by
+    AR_CREDIT_KEY ||--o{ AR_COLLECTION_RECEIPT : serializes
+    AR_COLLECTION_RECEIPT ||--o{ AR_COLLECTION_ALLOCATION : funds
+    AR_POSTED_RECEIVABLE ||--o{ AR_COLLECTION_ALLOCATION : settled_by
     AR_COLLECTION_SETTLEMENT ||--|{ AR_COLLECTION_ALLOCATION : contains
-    GL_JOURNAL ||--o{ AR_COLLECTION : posts
+    GL_JOURNAL ||--o{ AR_COLLECTION_RECEIPT : posts
     GL_JOURNAL ||--o{ AR_COLLECTION_SETTLEMENT : posts
 ```
 
@@ -650,11 +652,11 @@ Planned receipt and settlement each retain a permanent company/type/source ID, s
 
 ```mermaid
 erDiagram
-    AP_SUPPLIER_LOCK ||--o{ AP_PURCHASE_PAYMENT : serializes
-    AP_PURCHASE_PAYMENT ||--o{ AP_PAYMENT_ALLOCATION : funds
+    AP_PURCHASE_PAYMENT_DOC ||--o| AP_PAYMENT_SOURCE : posted_as
+    AP_PAYMENT_SOURCE ||--o{ AP_PAYMENT_ALLOCATION : funds
     AP_PAYMENT_SETTLEMENT ||--|{ AP_PAYMENT_ALLOCATION : contains
-    AP_PAYABLE ||--o{ AP_PAYMENT_ALLOCATION : settled_by
-    GL_JOURNAL ||--o{ AP_PURCHASE_PAYMENT : posts
+    AP_POSTED_PAYABLE ||--o{ AP_PAYMENT_ALLOCATION : settled_by
+    GL_JOURNAL ||--o{ AP_PAYMENT_SOURCE : posts
     GL_JOURNAL ||--o{ AP_PAYMENT_SETTLEMENT : posts
 ```
 
@@ -666,9 +668,9 @@ FI-owned payment and settlement hold permanent company/type/source ID, saved ver
 | REQ_DS43.130 | 1.0 | ap_payment_settlement | This table stores each permanent posted payment write-off source, payment link, saved version and fingerprint, GL journal and total base allocation. | Developer | REQ_F4115.6.1, REQ_F4115.6.4 |
 | REQ_DS43.131 | 1.0 | ap_payment_allocation | This table stores each immutable payment write-off allocation to one posted FI payable with its base amount. | Developer | REQ_F4115.6.1, REQ_F4115.6.2, REQ_F4115.6.4 |
 | REQ_DS43.132 | 1.0 | ap_purchase_payment_doc | This table stores a purchase payment Draft and workflow state, saved supplier, date, base-currency amount, fund account, bank reference and audit/version; only Draft or Rejected rows may be soft deleted. | Developer | REQ_F4115.3.1, REQ_F4115.3.2, REQ_F4115.3.3, REQ_F4115.3.6, REQ_F4115.3.4, REQ_F4115.3.5 |
-| REQ_DS43.154 | 1.0 | ap_payment_settlement_doc | This table stores a purchase payment write-off Draft and workflow state: permanent company number, Posted payment document ID, supplier derived from that payment, date, base currency, line total and audit/version; only Draft or Rejected rows may be soft deleted. | Developer | REQ_F4115.6.2, REQ_F4115.6.3, REQ_F4115.6.6, REQ_F4115.6.4, REQ_F4115.6.5 |
-| REQ_DS43.155 | 1.0 | ap_payment_settlement_doc_line | This table stores each Draft write-off allocation line: line number in ascending payable ID order, one Posted FI payable per document and its positive base amount. | Developer | REQ_F4115.6.2, REQ_F4115.6.3 |
-| REQ_DS43.156 | 1.0 | gl_purchase_payment_account_map | This table stores each company's unapplied-payment clearing and AP control account codes used to post purchase payments and payment write-offs, with the row version as the mapping version. | Developer | REQ_F4115.3.4, REQ_F4115.3.7, REQ_F4115.6.4, REQ_F4115.3.8 |
+| REQ_DS43.151 | 1.0 | ap_payment_settlement_doc | This table stores a purchase payment write-off Draft and workflow state: permanent company number, Posted payment document ID, supplier derived from that payment, date, base currency, line total and audit/version; only Draft or Rejected rows may be soft deleted. | Developer | REQ_F4115.6.2, REQ_F4115.6.3, REQ_F4115.6.6, REQ_F4115.6.4, REQ_F4115.6.5 |
+| REQ_DS43.152 | 1.0 | ap_payment_settlement_doc_line | This table stores each Draft write-off allocation line: line number in ascending payable ID order, one Posted FI payable per document and its positive base amount. | Developer | REQ_F4115.6.2, REQ_F4115.6.3 |
+| REQ_DS43.153 | 1.0 | gl_purchase_payment_account_map | This table stores each company's unapplied-payment clearing and AP control account codes used to post purchase payments and payment write-offs, with the row version as the mapping version. | Developer | REQ_F4115.3.4, REQ_F4115.3.7, REQ_F4115.6.4, REQ_F4115.3.8 |
 
 ```mermaid
 erDiagram
@@ -681,7 +683,7 @@ erDiagram
 ```
 
 WU-FI-006a3 (`Finance_PaymentSettlementDraft`): `ap_payment_settlement_doc` keeps a unique `(company_id, document_no)`, status/date, supplier/date and payment read indexes, `(company_id, id)` alternate key, CHECKs for status, positive IDs and total, uppercase currency, Draft/Rejected-only soft delete and JSON custom fields. `payment_id` is the FI payment document ID matched to `ap_payment_source.source_id`; it has no physical FK because the source key is polymorphic. `ap_payment_settlement_doc_line` has composite FKs to its document and to `ap_posted_payable (company_id, id)`, unique `(company_id, settlement_doc_id, payable_id)` and `(company_id, settlement_doc_id, line_no)`, `line_no` 1–1000 and positive `amount decimal(19,4)`. Drafts reserve no balance; posting (006a4) re-checks payment unapplied and payable open amounts under locks.
-WU-FI-006a4a (`Finance_PurchasePaymentAccountMap`, ADR-251): `gl_purchase_payment_account_map` (REQ_DS43.156) has one row per company (unique `company_id`), `varchar(30)` MD codes `unapplied_payment_account_code` and `payable_account_code`, 6.4 audit columns, CHECKs for positive company/version, non-blank codes and distinct codes (trimmed, case-insensitive), and trigger `tr_gl_purchase_payment_account_map_guard` (SQL 51030) that refuses DELETE, company change and non-increasing version. No FK to MD; the bank credit account is the MD fund account ledger account. The row version is the GL mapping version for `FI/PurchasePayment` and `FI/PaymentWriteOff`.
+WU-FI-006a4a (`Finance_PurchasePaymentAccountMap`, ADR-251): `gl_purchase_payment_account_map` (REQ_DS43.153) has one row per company (unique `company_id`), `varchar(30)` MD codes `unapplied_payment_account_code` and `payable_account_code`, 6.4 audit columns, CHECKs for positive company/version, non-blank codes and distinct codes (trimmed, case-insensitive), and trigger `tr_gl_purchase_payment_account_map_guard` (SQL 51030) that refuses DELETE, company change and non-increasing version. No FK to MD; the bank credit account is the MD fund account ledger account. The row version is the GL mapping version for `FI/PurchasePayment` and `FI/PaymentWriteOff`.
 
 `ap_purchase_payment_doc` is generated by `Finance_PurchasePaymentDocument`; its checks, unique keys and migration Down/Up are verified on real SQL (FI-AP-PAY-DOC-001 to 008). It keeps a permanent company document number, a live company/fund-account/bank-reference unique index, and status/date plus supplier/date read indexes. It has no cross-module FK to MD supplier or fund account. `amount` is positive `decimal(19,4)`; `currency` is uppercase `char(3)`; deleted rows require a timestamp and Draft/Rejected status. Posted references remain protected by `ap_payment_source` and require a future transaction-service check. The posting source refers to this document by permanent `source_id`, without a physical FK because source types are polymorphic.
 
@@ -691,9 +693,10 @@ The indexes keep `(company_id, source_type, source_id)` and `(company_id, bank_a
 
 ```mermaid
 erDiagram
-    AR_OTHER_COLLECTION ||--|| GL_SOURCE_KEY : identifies
-    GL_SOURCE_KEY ||--|| GL_JOURNAL : posts
-    AR_OTHER_COLLECTION }o--|| AR_OTHER_CATEGORY_MAPPING : snapshots
+    AR_OTHER_COLLECTION_DOC ||--o| AR_OTHER_COLLECTION_SOURCE : posted_as
+    GL_JOURNAL ||--o{ AR_OTHER_COLLECTION_SOURCE : posts
+    GL_SOURCE_KEY ||--|| GL_JOURNAL : identifies
+    GL_OTHER_COLLECTION_ACCOUNT_MAP ||--o{ AR_OTHER_COLLECTION_SOURCE : snapshotted_in
 ```
 
 The planned FI-owned document retains company, payer description, scalar MD category/bank IDs, reference, business date, base currency, positive base amount, state/version, immutable posting fingerprint, category/account snapshot, source key, journal ID and audit identity. FI owns the category-to-income-account mapping; category, bank and account validation uses MD public contracts without cross-module FK/navigation. FI FKs and indexed FK columns connect only FI-owned rows. Permanent unique `(company_id, source_type, source_id)` and `(company_id, bank_id, reference)` constraints retain Posted history across soft deletion. A company/bank/reference index supports duplicate checks and ordered SQL locks. Amount is `decimal(19,4)`, currency `char(3)`, business date `date`, timestamp UTC+8 `datetime2(6)`. No conceptual relation to AR receivable or collection allocation exists. Exact schema, checks, reversible migration and REQ_DS43 allocation belong to WU-FI-007a; no table is deployed here.
@@ -716,8 +719,8 @@ erDiagram
 
 | Requirement ID | Version | Table Name | Description | Author | Related REQ_F |
 |---|---|---|---|---|---|
-| REQ_DS43.157 | 1.1 | ar_other_collection_source | This table stores the permanent Posted source of an other collection: source key, version and fingerprint, GL journal, business date, income category ID and saved label, mapped income account and mapping version snapshot, bank/deposit reference, base currency and amount. Earlier rows without a saved label remain nullable and fail a complete detail report read. | Developer | REQ_F4115.2.1, REQ_F4115.2.4, REQ_F4115.2.6, REQ_F4115.13.3 |
-| REQ_DS43.158 | 1.0 | gl_other_collection_account_map | This table stores each company's FI mapping from an MD income category to the MD income account credited by other collections; the row version is the mapping version. | Developer | REQ_F4115.2.4, REQ_F4115.2.7 |
+| REQ_DS43.154 | 1.1 | ar_other_collection_source | This table stores the permanent Posted source of an other collection: source key, version and fingerprint, GL journal, business date, income category ID and saved label, mapped income account and mapping version snapshot, bank/deposit reference, base currency and amount. Earlier rows without a saved label remain nullable and fail a complete detail report read. | Developer | REQ_F4115.2.1, REQ_F4115.2.4, REQ_F4115.2.6, REQ_F4115.13.3 |
+| REQ_DS43.155 | 1.0 | gl_other_collection_account_map | This table stores each company's FI mapping from an MD income category to the MD income account credited by other collections; the row version is the mapping version. | Developer | REQ_F4115.2.4, REQ_F4115.2.7 |
 
 ```mermaid
 erDiagram
@@ -743,9 +746,10 @@ Both tables are generated by `Finance_OtherCollectionSource` (mirrors the WU-FI-
 
 ```mermaid
 erDiagram
-    AP_OTHER_PAYMENT ||--|| GL_SOURCE_KEY : identifies
-    GL_SOURCE_KEY ||--|| GL_JOURNAL : posts
-    AP_OTHER_PAYMENT }o--|| AP_OTHER_EXPENSE_MAPPING : snapshots
+    AP_OTHER_PAYMENT_DOC ||--o| AP_OTHER_PAYMENT_SOURCE : posted_as
+    GL_JOURNAL ||--o{ AP_OTHER_PAYMENT_SOURCE : posts
+    GL_SOURCE_KEY ||--|| GL_JOURNAL : identifies
+    GL_OTHER_PAYMENT_ACCOUNT_MAP ||--o{ AP_OTHER_PAYMENT_SOURCE : snapshotted_in
 ```
 
 The FI-owned payment retains company, payee description, scalar MD expense-category and bank IDs, reference, business date, base currency, positive base amount, state/version, permanent source key and fingerprint, mapped expense-account snapshot, journal ID and audit identity. FI owns category-to-expense mapping; MD category, bank and account are checked through public contracts without cross-module FK/navigation. Only FI-owned rows have FKs and indexed FK columns. Permanent unique `(company_id, source_type, source_id)` and withdrawal-direction `(company_id, bank_id, reference)` keys survive soft deletion. There is no relationship to AP payable or payment allocation; a supplier ID is descriptive only. Amount uses `decimal(19,4)`, currency `char(3)`, business date `date` and audit timestamp UTC+8 `datetime2(6)`. WU-FI-008a owns exact schema, constraints, reversible migration and REQ_DS43 IDs after real SQL red tests; no table is deployed here.
@@ -796,10 +800,10 @@ The source has no AP payable, allocation, unapplied amount or supplier column (B
 
 ```mermaid
 erDiagram
-    AR_RECEIVABLE ||--o{ AR_COLLECTION_ALLOCATION : reduced_by
-    AP_PAYABLE ||--o{ AP_PAYMENT_ALLOCATION : reduced_by
-    GL_SOURCE_KEY ||--o{ AR_RECEIVABLE : identifies
-    GL_SOURCE_KEY ||--o{ AP_PAYABLE : identifies
+    AR_POSTED_RECEIVABLE ||--o{ AR_COLLECTION_ALLOCATION : reduced_by
+    AR_POSTED_RECEIVABLE ||--o{ AR_CREDIT_ALLOCATION : reduced_by
+    AP_PURCHASE_SOURCE ||--o| AP_POSTED_PAYABLE : creates
+    AP_POSTED_PAYABLE ||--o{ AP_PAYMENT_ALLOCATION : reduced_by
 ```
 
 FI projects saved positive AR/AP sources, signed credit sources and committed allocations into one ordered movement stream per company and partner. It is not a persisted statement or mutable balance table. WU-FI-009a must prove a durable posting cutoff across concurrent writes and indexes for `(company_id, partner_id, business_date, posting_sequence, source_id)` paging and historical opening aggregation. FI-owned FKs are indexed; cross-module IDs remain scalars. Existing source and allocation migrations own their actual REQ_DS43 IDs. If a cutoff needs new storage, 009a allocates an ID with a reversible migration and two-connection SQL proof. No schema is deployed here.
@@ -814,10 +818,10 @@ WU-FI-010a2o1 (2026-12-07T19:01:37+08:00): the other payment posting adapter wri
 
 ```mermaid
 erDiagram
-    MD_FUND_ACCOUNT ||--o{ FI_CASH_LINE : scalar_identity_only
+    MD_FUND_ACCOUNT ||--o{ FI_CASH_BOOK_LINE : scalar_identity_only
     GL_JOURNAL ||--o{ GL_JOURNAL_LINE : contains
-    GL_JOURNAL_LINE ||--o| FI_CASH_LINE : identifies_cash_leg
-    GL_SOURCE_KEY ||--|| GL_JOURNAL : posts
+    GL_JOURNAL_LINE ||--o| FI_CASH_BOOK_LINE : identifies_cash_leg
+    GL_SOURCE_KEY ||--|| GL_JOURNAL : identifies
 ```
 
 `MD_FUND_ACCOUNT` is a conceptual cross-module reference: FI stores only its scalar ID and never adds an EF navigation or database FK to MD. The 010a1 projection schema saves the original GL account, source, journal and line plus business date, posting time and debit/credit; only 010a2 can begin writing it in the same posting transaction. FI-owned FK columns receive indexes and the permanent unique journal/line key prevents projection duplication. Opening balances and external bank rows are not placed in `md_fund_account`. WU-FI-010a3 must prove commit-order consistency before paging and may need separate durable cutoff storage. The current empty projection does not establish a usable book balance.
@@ -843,7 +847,7 @@ All proposed tables are FI-owned. `FI_BANK_STATEMENT` keeps company, scalar MD f
 
 | Requirement ID | Version | Table Name | Description | Author | Related REQ_F |
 |---|---|---|---|---|---|
-| REQ_DS43.150 | 1.1 | fa_asset | This table stores a company-scoped fixed asset acquisition card, its current SYS approval instance and permanently reserved asset code, including soft-deleted Draft history. It does not store a mutable book value. | Developer | REQ_F4115.15.1, REQ_F4115.15.2, REQ_F4115.15.3 |
+| REQ_DS43.159 | 1.1 | fa_asset | This table stores a company-scoped fixed asset acquisition card, its current SYS approval instance and permanently reserved asset code, including soft-deleted Draft history. It does not store a mutable book value. | Developer | REQ_F4115.15.1, REQ_F4115.15.2, REQ_F4115.15.3 |
 
 `Finance_FixedAssetDraftFoundation` creates `fa_asset` with `bigint` identity, company and audit/version columns, acquisition and in-service dates, MD class scalar ID, cost/residual `decimal(19,4)`, life 1–600, base currency and decimals, source reference and Draft/workflow status. `ux_fa_asset_company_id_asset_code` is unfiltered so soft deletion does not free the code; company/status/date and company/class indexes support later scoped reads. SQL checks reject invalid code, blank description, class, date order, amount/currency scale, life, status and deletion state. `deleted_at` is required only for deleted Draft/Rejected cards. No FK or navigation points to MD. The acquisition source table is introduced below; depreciation/disposal tables remain 012b/c.
 
@@ -853,13 +857,13 @@ All proposed tables are FI-owned. `FI_BANK_STATEMENT` keeps company, scalar MD f
 
 | Requirement ID | Version | Table Name | Description | Author | Related REQ_F |
 |---|---|---|---|---|---|
-| REQ_DS43.151 | 1.0 | fa_acquisition_source | This table stores immutable, company-scoped evidence linking one capitalized asset and its permanent acquisition identity to one posted GL journal. | Developer | REQ_F4115.15.2 |
+| REQ_DS43.160 | 1.0 | fa_acquisition_source | This table stores immutable, company-scoped evidence linking one capitalized asset and its permanent acquisition identity to one posted GL journal. | Developer | REQ_F4115.15.2 |
 
 `Finance_FixedAssetAcquisitionSource` creates `fa_acquisition_source` with company/asset and company/journal composite FKs, unfiltered unique asset, typed source and journal keys, a 64-character uppercase hexadecimal fingerprint, source version and audit columns. UPDATE and DELETE are rejected by trigger. The source ID equals the saved asset ID; no new payable is created by this table. SQL schema and immutable-row tests pass, while final approval, MD account/class checks, actual GL capitalization and unknown-timeout replay remain in WU-FI-012a2.
 
 | Requirement ID | Version | Table Name | Description | Author | Related REQ_F |
 |---|---|---|---|---|---|
-| REQ_DS43.153 | 1.0 | fa_asset_account_map | This table stores one permanent, versioned FI acquisition debit and clearing credit account mapping for each company and MD asset class. | Developer | REQ_F4115.15.2 |
+| REQ_DS43.161 | 1.0 | fa_asset_account_map | This table stores one permanent, versioned FI acquisition debit and clearing credit account mapping for each company and MD asset class. | Developer | REQ_F4115.15.2 |
 
 `Finance_FixedAssetAccountMap` stores positive scalar IDs for the MD class and two distinct MD accounts. It does not create cross-module foreign keys. An unfiltered company/class unique index reserves the mapping identity; a trigger prevents deletion, company/class reassignment and version rollback. FI must recheck the MD class and account snapshots before posting. This checkpoint adds storage only; no approval path reads this mapping yet.
 
@@ -960,9 +964,9 @@ erDiagram
 
 FI-owned fiscal year/period stores company, inclusive dates, calendar policy ID/version, state/version and audit. Close revision stores company, period/year, committed cutoff and manifest digest, source-family counts, differences, blocker/waiver evidence, actor/reviewer, state transition and superseded revision. Manifest membership records immutable FI source key/journal and external module source ID/version/fingerprint as scalar values; it has no cross-module FK/navigation. Adjustment stores type, reason/evidence, saved date, policy/account mapping version, workflow/version and permanent posting identity. Year close retains linked close/carry-forward source and next-year identity. FI-owned FKs are indexed; SQL uniqueness protects company/year, company/period range, revision number, source membership and permanent `(company, fiscalYear, sourceType)` keys across soft deletion. Month/day and gapless-year checks require two-connection SQL verification; a check constraint alone cannot prevent overlapping periods. Dates use `date`, money `decimal(19,4)`, timestamps UTC+8 `datetime2(6)` via `IClock`. WU-FI-015a allocates `REQ_DS43` IDs, exact tables, indexes and reversible migration after failing real-SQL tests. No schema is deployed here.
 
-WU-FI-003e2 schema checkpoint: `Finance_PurchaseCreditDraft` creates `ap_purchase_credit_doc` (REQ_DS43.160) and `ap_purchase_credit_doc_line` (REQ_DS43.161). `(company_id, document_no)` is unique across soft deletion; `(company_id, credit_document_id, payable_id)` and line number are unique. Both line foreign keys include company ID, so a line cannot attach an external-company payable. Header status, positive total, uppercase three-letter currency and soft-delete state have SQL CHECKs; line amount and 1–1000 line number have SQL CHECKs. Amounts use decimal(19,4). `BusinessEntity` provides version and audit fields. The pure `PurchaseCreditPayable` snapshot remains transient.
+WU-FI-003e2 schema checkpoint: `Finance_PurchaseCreditDraft` creates `ap_purchase_credit_doc` (REQ_DS43.162) and `ap_purchase_credit_doc_line` (REQ_DS43.163). `(company_id, document_no)` is unique across soft deletion; `(company_id, credit_document_id, payable_id)` and line number are unique. Both line foreign keys include company ID, so a line cannot attach an external-company payable. Header status, positive total, uppercase three-letter currency and soft-delete state have SQL CHECKs; line amount and 1–1000 line number have SQL CHECKs. Amounts use decimal(19,4). `BusinessEntity` provides version and audit fields. The pure `PurchaseCreditPayable` snapshot remains transient.
 
-WU-FI-003e3a adds `ap_purchase_credit_source` (REQ_DS43.162) and `ap_purchase_credit_allocation` (REQ_DS43.163) through `Finance_PurchaseCreditPostedEvidence`. The source has a unique `(company_id, document_id)` permanent identity and a unique `(company_id, gl_journal_id)` journal link. Both foreign keys include company ID. Allocation foreign keys include company ID for the source and FI Posted payable, and `(company_id, source_id, payable_id)` is unique. The source's base total and each allocation are positive decimal(19,4); the source currency is an uppercase three-letter code. SQL triggers reject UPDATE and DELETE on both committed tables. The migration creates empty tables only: Draft, Pending and Rejected documents remain unposted and no API reads these tables until the 003e3b posting transaction is delivered.
+WU-FI-003e3a adds `ap_purchase_credit_source` (REQ_DS43.164) and `ap_purchase_credit_allocation` (REQ_DS43.165) through `Finance_PurchaseCreditPostedEvidence`. The source has a unique `(company_id, document_id)` permanent identity and a unique `(company_id, gl_journal_id)` journal link. Both foreign keys include company ID. Allocation foreign keys include company ID for the source and FI Posted payable, and `(company_id, source_id, payable_id)` is unique. The source's base total and each allocation are positive decimal(19,4); the source currency is an uppercase three-letter code. SQL triggers reject UPDATE and DELETE on both committed tables. The migration creates empty tables only: Draft, Pending and Rejected documents remain unposted and no API reads these tables until the 003e3b posting transaction is delivered.
 
 ```mermaid
 erDiagram

@@ -104,7 +104,7 @@ MyERP 一律照用以上格式（MASTER_PROMPT 15.3）；SDS 4.1 的 MyERP 版 S
 | 4.1.1.2.1 Sales Order | REQ_F4112.1.3 | System should enable user to edit sales order | SD | REQ_F4112.2.3 | 完成（WU-SD-003；核准／駁回經 SYS 審批） |
 | 4.1.1.2.1 Sales Order | REQ_F4112.1.4 | System should enable user to approve sales order | SD | REQ_F4112.2.4 | 完成（WU-SD-003；核准／駁回經 SYS 審批） |
 | 4.1.1.2.1 Sales Order | REQ_F4112.1.5 | System should enable user to reject sales order | SD | REQ_F4112.2.5 | 完成（WU-SD-003；核准／駁回經 SYS 審批） |
-| 4.1.1.2.1 Sales Order | REQ_F4112.1.6 | System should enable user to delete sales order | SD | REQ_F4112.2.6 | 完成（WU-SD-003；核准／駁回經 SYS 審批） |
+| 4.1.1.2.1 Sales Order | REQ_F4112.1.6 | System should enable user to delete sales order | SD | REQ_F4112.2.6 | 進行中（API 已交付；畫面未做，見 undeveloped-functions.md，ADR-308） |
 | 4.1.1.2.2 Sales Outbound | REQ_F4112.2.1 | System should enable user to view sales outbounds | SD | REQ_F4112.3.1 | 完成（WU-SD-004；核准／駁回經 SYS 審批，同交易 INV 出庫） |
 | 4.1.1.2.2 Sales Outbound | REQ_F4112.2.2 | System should enable user to create sales outbounds | SD | REQ_F4112.3.2 | 完成（WU-SD-004；核准／駁回經 SYS 審批，同交易 INV 出庫） |
 | 4.1.1.2.2 Sales Outbound | REQ_F4112.2.3 | System should enable user to edit sales outbounds | SD | REQ_F4112.3.3 | 完成（WU-SD-004；核准／駁回經 SYS 審批，同交易 INV 出庫） |

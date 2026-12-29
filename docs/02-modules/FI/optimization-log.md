@@ -1904,3 +1904,9 @@ Intermittent integration failure, FI-COLL-WO-001 "Currency code already exists i
 2. Cause: `FinancePostingServiceTests.NewCompany()` drew a random company ID from 800,000 values, and the class calls it about 250 times per run. Two tests receiving the same company is a birthday collision of roughly 4% per full run; the second test then seeds TWD into a company that already has it. Tests that use `companyId + 1` as "another company" could collide the same way.
 3. Change: `NewCompany()` now hands out IDs from a process-wide counter starting at 200,000,000 with step 2 (no other test uses that range; the database is rebuilt for each run), so IDs never repeat and `companyId + 1` is never another test's company. No assertion changed.
 4. Effect: all 231 `FinancePostingServiceTests` pass with `--max-threads 2`; a collision is no longer possible by construction.
+
+Fund account opening, two defects found while checking the documents against the code (2026-12-30, ADR-308):
+
+1. Problem: `/cm/cash-openings` never offered Edit, Submit or Withdraw. Cause: the API sent `status` as a number, and the page compares names. Change: `FiCashOpeningStatus` is serialized by name, as in the other FI documents.
+2. Problem: approving a Pending opening in the approval inbox always returned 500 `FI.GL_POSTING.WRITE_FAILED` and rolled back. Cause: the approval step and round were still unsaved in the shared database context, and the GL writer refuses to start with pending changes. Change: the approval handler saves them first, inside the same transaction, as the other FI documents do. An opening without approval steps posts at submission and does not use this handler, so it was never affected.
+3. Effect: `CashOpeningHttpTests` (6 real HTTP and SQL cases) failed on both before the change and passes now. The page itself still has no automated E2E test.

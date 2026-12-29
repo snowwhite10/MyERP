@@ -99,6 +99,32 @@ public sealed class PrototypePageTests
         }
     }
 
+    [Theory]
+    [InlineData(2, "docs/02-modules/SD/ui-spec.md", "Sales")]
+    [InlineData(3, "docs/02-modules/PUR/ui-spec.md", "Purchasing")]
+    [InlineData(4, "docs/02-modules/INV/ui-spec.md", "Inventory")]
+    [InlineData(5, "docs/02-modules/FI/ui-spec.md", "Finance")]
+    [InlineData(6, "docs/02-modules/BI/ui-spec.md", "Reports")]
+    [InlineData(7, "docs/02-modules/MD/ui-spec.md", "Master data")]
+    [InlineData(7, "docs/02-modules/SYS/ui-spec.md", "System")]
+    public void Generate_OpensTheMenuGroupOfTheModule(int module, string file, string group)
+    {
+        // ADR-308：選單分組曾寫死重新編號前的模組號碼，Accounting 的畫面展開了 Inventory。
+        var set = new RequirementSet();
+        set.Interfaces.Add(new InterfaceDefinition(module, 1, "Sample Screen", [], new SourceLocation(file, 1)));
+        var directory = Path.Combine(Path.GetTempPath(), "myerp-prototype-" + Guid.NewGuid().ToString("N"));
+        try
+        {
+            var page = File.ReadAllText(Path.Combine(directory, PrototypePages.Generate(set, directory).Single().FileName));
+            page.Split("<span class=\"nav open\">").Should().HaveCount(2);
+            page.Split("<span class=\"nav open\">")[1].Split("<span class=\"chev\">")[0].Should().EndWith("</span>" + group);
+        }
+        finally
+        {
+            if (Directory.Exists(directory)) Directory.Delete(directory, recursive: true);
+        }
+    }
+
     private static InterfaceItem Item(string id, int module, int screen, int sequence, string name) =>
         new(id, module, screen, sequence, "1.0", name, "Description", "Purpose", "Text", "Any", "None", "Developer", [], new SourceLocation("ui-spec.md", sequence));
 }

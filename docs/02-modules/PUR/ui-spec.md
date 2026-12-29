@@ -228,6 +228,7 @@ WU-PUR-005f3d 在 4.15 加入 CONVERT 操作：依同供應商、原幣、本位
 | REQ_IO_A3.8.3 | Saved Detail (Panel) | Show lines, converted quantity, version and approval history. | Explain actual progress. | Panel | VIEW | REQ_IO_A3.8.2 | Developer | REQ_F4113.3.1, REQ_F4113.3.5 |
 | REQ_IO_A3.8.4 | Submit / Delete (Button) | Show allowed actions and disabled reasons. | Control draft lifecycle. | Button | SUBMIT / DELETE | REQ_IO_A3.8.2 | Developer | REQ_F4113.3.4, REQ_F4113.3.6 |
 | REQ_IO_A3.8.5 | Export CSV (Button) | Export all filtered saved lines with a row count; show cancel, limit and failure reasons. | Download a safe complete register. | UTF-8 CSV | VIEW + EXPORT, at most 10000 lines | REQ_IO_A3.8.1 | Developer | REQ_F4113.3.1 |
+| REQ_IO_A3.8.6 | Print (Button) | Prints the saved requisition shown in the detail panel. | Produce a paper copy. | Button | VIEW permission | REQ_IO_A3.8.3 | Developer | REQ_F4113.3.1 |
 | REQ_IO_A3.9.1 | Header (Input) | Enter business date and remark. | Describe the request. | Date / text | Valid date; remark ≤ 500 | None | Developer | REQ_F4113.3.2 |
 | REQ_IO_A3.9.2 | Requested Items (Table) | Choose current company active MD items, due dates and quantities. | Define demand. | 1–1000 rows | Positive decimal(19,6) | REQ_IO_A3.9.1 | Developer | REQ_F4113.3.2 |
 | REQ_IO_A3.9.3 | Save Draft (Button) | Save only after validation and show created number. | Create a draft. | Button | CREATE | REQ_IO_A3.9.2 | Developer | REQ_F4113.3.2 |

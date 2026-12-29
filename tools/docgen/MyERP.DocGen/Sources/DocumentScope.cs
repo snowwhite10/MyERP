@@ -1,3 +1,5 @@
+using MyERP.DocGen.Schema;
+
 namespace MyERP.DocGen.Sources;
 
 /// <summary>
@@ -7,7 +9,8 @@ namespace MyERP.DocGen.Sources;
 /// <item>已開發模組裡登記在 planned-interfaces.md 的介面及其 REQ_IO 項目不輸出；</item>
 /// <item>登記在 undeveloped-functions.md 的子功能或需求不輸出；子功能的需求全部不輸出時，子功能本身也不輸出。</item>
 /// </list>
-/// 未開發的子功能與介面要排在所屬模組最後，輸出才不跳號（NUMBERING_GAP 檢查）。資料表仍照實際資料庫輸出，只移除指向未開發需求的追溯。
+/// 未開發的子功能與介面要排在所屬模組最後，輸出才不跳號（NUMBERING_GAP 檢查）。
+/// 只追溯到未開發需求的資料表也不輸出（ADR-308），編號同樣排在最後；其他資料表照實際資料庫輸出，只移除指向未開發需求的追溯。
 /// </summary>
 public static class DocumentScope
 {
@@ -42,7 +45,7 @@ public static class DocumentScope
              !set.Functional.Any(f => f.Module == s.Module && f.SubFunction == s.Number))));
         result.Functional.AddRange(functional);
         result.NonFunctional.AddRange(set.NonFunctional);
-        result.DataStructures.AddRange(set.DataStructures.Select(d => d with { RelatedFunctions = Trace(d.RelatedFunctions) }));
+        result.DataStructures.AddRange(set.DataStructures.Where(d => !OnlyFor(d, dropped)).Select(d => d with { RelatedFunctions = Trace(d.RelatedFunctions) }));
         result.Interfaces.AddRange(set.Interfaces.Where(i => !skip.Contains(i.Module) && !planned.Contains(i.Key))
             .Select(i => i with { RelatedFunctions = Trace(i.RelatedFunctions) }));
         result.InterfaceItems.AddRange(set.InterfaceItems.Where(i => !skip.Contains(i.Module) && !planned.Contains(i.InterfaceKey))
@@ -54,4 +57,23 @@ public static class DocumentScope
         result.Issues.AddRange(set.Issues);
         return result;
     }
+
+    /// <summary>
+    /// The database schema without the tables that <see cref="Documented"/> left out, so that SDS 4.1, the wireframes and
+    /// the schema check use the same tables as SRS 4.3. A table without any REQ_DS43 entry stays and is still reported.
+    /// </summary>
+    public static DatabaseSchema DocumentedSchema(DatabaseSchema schema, RequirementSet all, RequirementSet documented)
+    {
+        ArgumentNullException.ThrowIfNull(schema);
+        ArgumentNullException.ThrowIfNull(all);
+        ArgumentNullException.ThrowIfNull(documented);
+        var omitted = all.DataStructures.Select(d => d.TableName)
+            .Except(documented.DataStructures.Select(d => d.TableName), StringComparer.OrdinalIgnoreCase)
+            .ToHashSet(StringComparer.OrdinalIgnoreCase);
+        return schema with { Tables = [.. schema.Tables.Where(t => !omitted.Contains(t.Name))] };
+    }
+
+    /// <summary>A table that is traced to requirements, all of which are undeveloped.</summary>
+    private static bool OnlyFor(DataStructureRequirement table, IReadOnlySet<string> dropped) =>
+        table.RelatedFunctions.Count > 0 && table.RelatedFunctions.All(dropped.Contains);
 }

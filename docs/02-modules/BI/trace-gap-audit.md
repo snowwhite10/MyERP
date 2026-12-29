@@ -44,7 +44,7 @@
 | 4.1～4.3 | INV `data-structure.md` BI 庫存報表節的表頭 `Related Function` 改為 `Related REQ_F`（內容不變） | WU-BI-002b1 `inv_report_manifest` 保存庫存報表固定來源。 |
 | 1.5 | PUR REQ_DS43.141 `pur_report_manifest` 加 1.5 | `ReportingPurchaseReportsController.PurchaseOrderTrackingExport` 以 sourceSetToken 經 `ReadOrderTrackingAsync` 逐頁讀 PUR 已保存的追蹤集（`PurchaseTrackingManifestStore`）。 |
 | 2.5 | SD REQ_DS43.142 `sal_report_manifest` 加 2.5 | `ReportingSalesReportsController` 的 `sales-order-tracking/export` 同樣逐頁讀 SD 已保存的追蹤集。 |
-| 5.2、5.3、5.6、5.7 | FI REQ_DS43.159 `ar_report_manifest` 加四條 | `FiApDetailReportService`、AR 明細與 `FiOtherIncomeExpenseReportService` 以 `FiReportKind.ArDetail/ApDetail/OtherIncomeExpense` 在同一表保存 manifest，供續頁與固定匯出使用。 |
+| 5.2、5.3、5.6、5.7 | FI REQ_DS43.156 `ar_report_manifest` 加四條 | `FiApDetailReportService`、AR 明細與 `FiOtherIncomeExpenseReportService` 以 `FiReportKind.ArDetail/ApDetail/OtherIncomeExpense` 在同一表保存 manifest，供續頁與固定匯出使用。 |
 | 5.4、5.5 | FI REQ_DS43.148 `ar_statement_manifest` 加兩條 | `FiCustomerStatementOwner`／`FiSupplierStatementOwner` 保存對帳單 manifest，BI 對帳單路由與 CSV 都讀它（ADR-261）。 |
 
 ## 保留的 19 條
@@ -65,6 +65,6 @@
 ## 2026-12-29 復核（重編號後）
 
 - 測試表欄名：WU-BI-001c-T 財務報表頁和 WU-BI-002c6d 追蹤凍結 CSV 兩張表原本用 `ID`／`Requirement`，或沒有需求欄，DocGen 不會讀，已完成的測試因此沒算到。改為 `Test Case ID`／`Related REQ_F`，並把 `4.2–3` 這類範圍展開成完整 ID。合併列 BI-FIN-REAL-001～003 依真實 API 規格拆為 001 應付、002 應收、003 其他收支。結清 REQ_F4116.4.2、4.3、4.6、4.7、1.5、2.5，以及 FI 的 REQ_F4115.13.3。
-- REQ_F4116.4.1：現金銀行報表的清單存在 `ar_report_manifest`（CashBook 類），補 REQ_DS43.159。2026-12-29 已補測試（test-plan「Cash & Bank Report」BI-CB-*），測試缺口結清。
+- REQ_F4116.4.1：現金銀行報表的清單存在 `ar_report_manifest`（CashBook 類），補 REQ_DS43.156。2026-12-29 已補測試（test-plan「Cash & Bank Report」BI-CB-*），測試缺口結清。
 - 介面 6.12 與 REQ_IO_A6.12.6：現金異動表就是 REQ_F4115.12.1 讀出的 FI 現金明細，補上這條連結。舊結論的理由是「BI 介面未交付」，已不成立。
 - REQ_F4116.5.3、5.4：儀表板的核准訂單數和低庫存卡片仍未交付，保留。

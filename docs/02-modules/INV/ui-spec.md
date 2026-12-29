@@ -187,6 +187,8 @@ MyERP 介面次序固定 4.4.1.4.14 建立、5.16 查看、5.17 編輯。路由 
 | REQ_IO_A4.14.4 | Destination Warehouse / Location (Dropdown) | Select a different receiving balance key. | Set destination. | MD IDs | Different key, active | REQ_IO_A4.14.3 | Developer | REQ_F4114.6.2 |
 | REQ_IO_A4.14.5 | Quantity / Tracking (Input) | Enter six-decimal base quantity and source lot or serial numbers. | Transfer exact tracked units. | Decimal(19,6) / text | Positive; tracking total equals quantity | REQ_IO_A4.14.2 | Developer | REQ_F4114.6.2, REQ_F4114.6.4 |
 | REQ_IO_A4.14.6 | Save Draft (Button) | Validate and save without changing stock. | Prepare approval. | Button | CREATE | REQ_IO_A4.14.1 | Developer | REQ_F4114.6.2 |
+| REQ_IO_A4.14.7 | Remark (Input) | Optional remark of the transfer. | Record the reason or reference. | Text | 0–500 characters | None | Developer | REQ_F4114.6.2 |
+| REQ_IO_A4.14.8 | Add / Remove Line (Button) | Adds a blank transfer line or removes one. | Record several items in one document. | Button | At least one line remains | None | Developer | REQ_F4114.6.2 |
 | REQ_IO_A4.15.1 | Filters (Input) | Filter by document number, date and status. | Find transfers. | Text / date / status | From ≤ To | None | Developer | REQ_F4114.6.1 |
 | REQ_IO_A4.15.2 | Transfer List (Table) | Show paged company transfers, quantity and approval state. | Review records. | Table | VIEW | REQ_IO_A4.15.1 | Developer | REQ_F4114.6.1 |
 | REQ_IO_A4.15.3 | Detail (Panel) | Show stored lines, both locations, tracking and approval. | Inspect movement pair. | Panel | VIEW | REQ_IO_A4.15.2 | Developer | REQ_F4114.6.1 |
@@ -280,6 +282,8 @@ WU-INV-001 無使用者頁面；前端在 WU-INV-004 起隨業務單據加入三
 | REQ_IO_A4.3.3 | Print (Button) | Print saved receipt. | Produce document copy. | Button | Authorized | REQ_IO_A4.3.1 | Developer | REQ_F4114.2.1 |
 | REQ_IO_A4.3.4 | Export (Button) | Export filtered records. | Share receipt register. | Button | Authorized | REQ_IO_A4.3.1 | Developer | REQ_F4114.2.1 |
 | REQ_IO_A4.3.5 | Delete (Button) | Soft-delete a draft. | Withdraw unused receipt. | Button | Draft only | REQ_IO_A4.3.1 | Developer | REQ_F4114.2.6 |
+| REQ_IO_A4.3.6 | Filters (Input / Dropdown) | Filters saved receipts and searches or resets the list. | Find a saved receipt. | Text / date / status | Current company | REQ_IO_A4.3.1 | Developer | REQ_F4114.2.1 |
+| REQ_IO_A4.3.7 | Saved Detail (Panel) | Shows the saved receipt with its lines, status and approval history. | Inspect the saved receipt. | Panel | VIEW permission | REQ_IO_A4.3.1 | Developer | REQ_F4114.2.1 |
 | REQ_IO_A4.4.1 | Receipt Lines (Table) | Replace all draft lines and show validation. | Revise item, quantity and cost. | Table | Draft only | REQ_IO_A4.2.3 | Developer | REQ_F4114.2.3 |
 | REQ_IO_A4.4.2 | Save Changes (Button) | Save with version check. | Prevent lost updates. | Button | Draft only | REQ_IO_A4.4.1 | Developer | REQ_F4114.2.3 |
 
@@ -311,6 +315,8 @@ WU-INV-REC-FORM-ATTR：5.2／5.4 輸入欄固定 `name`（`businessDate`、`rema
 | REQ_IO_A4.6.3 | Print (Button) | Print saved issue. | Produce document copy. | Button | Authorized | REQ_IO_A4.6.1 | Developer | REQ_F4114.3.1 |
 | REQ_IO_A4.6.4 | Export (Button) | Export filtered issues. | Share issue register. | Button | Authorized | REQ_IO_A4.6.1 | Developer | REQ_F4114.3.1 |
 | REQ_IO_A4.6.5 | Delete (Button) | Soft-delete draft. | Withdraw unused issue. | Button | Draft only | REQ_IO_A4.6.1 | Developer | REQ_F4114.3.6 |
+| REQ_IO_A4.6.6 | Filters (Input / Dropdown) | Filters saved issues and searches or resets the list. | Find a saved issue. | Text / date / status | Current company | REQ_IO_A4.6.1 | Developer | REQ_F4114.3.1 |
+| REQ_IO_A4.6.7 | Saved Detail (Panel) | Shows the saved issue with its lines, status and approval history. | Inspect the saved issue. | Panel | VIEW permission | REQ_IO_A4.6.1 | Developer | REQ_F4114.3.1 |
 | REQ_IO_A4.7.1 | Issue Lines (Table) | Replace all draft lines. | Revise item and quantity. | Table | Draft or rejected | REQ_IO_A4.5.3 | Developer | REQ_F4114.3.3 |
 | REQ_IO_A4.7.2 | Save Changes (Button) | Save with version check; invalid values stay on the form, and unsaved navigation requires confirmation. | Prevent lost updates. | Button | Draft or rejected | REQ_IO_A4.7.1 | Developer | REQ_F4114.3.3 |
 
@@ -331,8 +337,14 @@ WU-INV-018 的 5.7 QA：正常編輯圖使用啟用的已存物料與倉庫，�
 | Requirement ID | Item | Description | Purpose | Format | Valid Range | Related I/O | Author | Related REQ_F |
 |---|---|---|---|---|---|---|---|---|
 | REQ_IO_A4.2.8 | Lot or Serial (Input) | Capture receipt tracking entries and optional lot dates. | Track inbound stock. | Lot rows or serial lines | Sum equals line quantity | REQ_IO_A4.2.5 | Developer | REQ_F4114.12.1, REQ_F4114.12.2, REQ_F4114.12.4 |
+| REQ_IO_A4.2.9 | Remark (Input) | Optional remark of the receipt. | Record the reason or reference. | Text | 0–500 characters | None | Developer | REQ_F4114.2.2 |
+| REQ_IO_A4.2.10 | Add / Remove Line (Button) | Adds a blank receipt line or removes one. | Record several items in one document. | Button | At least one line remains | None | Developer | REQ_F4114.2.2 |
 | REQ_IO_A4.5.8 | Lot or Serial (Input) | Select numbers at the issue location. | Validate outbound tracking. | Lot rows or serial lines | Sum equals line quantity | REQ_IO_A4.5.5 | Developer | REQ_F4114.12.3, REQ_F4114.12.4 |
+| REQ_IO_A4.5.9 | Remark (Input) | Optional remark of the issue. | Record the reason or reference. | Text | 0–500 characters | None | Developer | REQ_F4114.3.2 |
+| REQ_IO_A4.5.10 | Add / Remove Line (Button) | Adds a blank issue line or removes one. | Record several items in one document. | Button | At least one line remains | None | Developer | REQ_F4114.3.2 |
 | REQ_IO_A4.20.6 | Lot or Serial (Input) | Capture opening stock tracking entries. | Establish tracked opening stock. | Lot rows or serial lines | Sum equals line quantity | None | Developer | REQ_F4114.12.1, REQ_F4114.12.2, REQ_F4114.12.4 |
+| REQ_IO_A4.20.7 | Remark (Input) | Optional remark of the opening stock. | Record the reason or reference. | Text | 0–500 characters | None | Developer | REQ_F4114.11.3 |
+| REQ_IO_A4.20.8 | Add / Remove Line (Button) | Adds a blank opening stock line or removes one. | Record several items in one document. | Button | At least one line remains | None | Developer | REQ_F4114.11.3 |
 | REQ_IO_A4.21.1 | Tracking Type (Button) | Switch between lot and serial lists. | Select tracking type. | Button | Lot / Serial | None | Developer | REQ_F4114.12.5 |
 | REQ_IO_A4.21.2 | Item (Dropdown) | Filter by company item. | Narrow trace results. | ID | Current company | None | Developer | REQ_F4114.12.5 |
 | REQ_IO_A4.21.3 | Number Search (Input) | Filter lot or serial number. | Find tracking number. | Text | Up to 100 characters | None | Developer | REQ_F4114.12.5 |

@@ -417,3 +417,17 @@ WU-MD-004b 前端驗收：客戶列表每列有「聯絡人」按鈕（VIEW 即�
 | REQ_F4117.42.6 | 1.0 | System should enable user to set the attribute values of a product. | Developer | 具 `MD.ITEM.EDIT` 可以完整集合 `PUT` 取代物料的屬性值：未列出的刪除、值改變的更新、新屬性新增，空集合清除全部；最多 50 個（400 `attributes`）；同一屬性只可出現一次、屬性 id 必填（400 `attributes[i].attributeId`）；值去除前後空白後必填、最多 200 字（400 `attributes[i].value`）；新設定的屬性須為本公司未刪除的啟用屬性，原有值的屬性停用後仍可保留與修改值（否則 400 `attributes[i].attributeId`）。停用物料仍可維護。取代在公司鎖內進行，並發取代不會產生重複值；整批驗證失敗時不寫入任何資料。 |
 
 屬性只是描述性規格，不產生子物料或 SKU 變體（ADR-045 第 13 點）。本段只做後端；屬性定義頁 `/md/item-attributes`、物料屬性編輯、介面 7.16 欄位與 E2E 已在 WU-MD-013c 完成（見 ui-spec）。
+
+## Asset Class
+
+資產類別為 WU-FI-012a2 已交付的主檔（頁面 `/md/asset-classes`），原只掛在未開發的 REQ_F4115.15.1；依 ADR-308 分配子功能 7.43。
+
+| Sub-function No. | Sub-function |
+|---|---|
+| 7.43 | Asset Class |
+
+| Requirement ID | Version | Description | Author | Acceptance Criteria |
+|---|---|---|---|---|
+| REQ_F4117.43.1 | 1.0 | System should enable user to view asset classes. | Developer | VIEW lists current-company classes, including inactive ones, with code or name search, sorting and paging; another company's classes are hidden. |
+| REQ_F4117.43.2 | 1.0 | System should enable user to create asset classes. | Developer | CREATE saves a permanently unique upper-case code of 1–30 characters and a name of up to 200 characters; a duplicate code returns 409. |
+| REQ_F4117.43.3 | 1.0 | System should enable user to edit and deactivate asset classes. | Developer | EDIT changes name and active status by version; the code cannot be changed and a stale version returns 409. |

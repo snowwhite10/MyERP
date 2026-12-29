@@ -1,20 +1,20 @@
 # 一致性檢查報告
 
-> 由 `tools/docgen` 自動產生（MASTER_PROMPT 15.8），不得手動修改。產生日期：2026-12-29；資料庫：localhost\MSSQLSERVER2022/myerp。
+> 由 `tools/docgen` 自動產生（MASTER_PROMPT 15.8），不得手動修改。產生日期：2026-12-30；資料庫：localhost\MSSQLSERVER2022/myerp。
 
 ## 摘要
 
 | 項目 | 數量 |
 |---|---|
-| 功能需求 REQ_F | 447 |
+| 功能需求 REQ_F | 442 |
 | 非功能需求 REQ_NF | 34 |
-| 資料結構 REQ_DS43 | 165 |
-| 介面 | 199 |
-| 介面欄位 REQ_IO_A | 1013 |
-| 測試案例 | 2653 |
+| 資料結構 REQ_DS43 | 158 |
+| 介面 | 203 |
+| 介面欄位 REQ_IO_A | 1067 |
+| 測試案例 | 2636 |
 | BlueWhale 對照項目 | 460 |
 | Error | 0 |
-| Warning | 66 |
+| Warning | 58 |
 | Info | 0 |
 
 **結果：通過（沒有 Error）。**
@@ -23,21 +23,19 @@
 
 無。
 
-## Warning（66）
+## Warning（58）
 
 | 代碼 | 說明 | 位置 |
 |---|---|---|
-| PARITY_OPEN | BlueWhale parity (Function): 34 of 222 entries are not done yet. | - |
+| PARITY_OPEN | BlueWhale parity (Function): 35 of 222 entries are not done yet. | - |
 | PARITY_OPEN | BlueWhale parity (Interface): 21 of 150 entries are not done yet. | - |
 | PARITY_OPEN | BlueWhale parity (Table): 56 of 88 entries are not done yet. | - |
 | TRACE_GAP | 'REQ_F4115.1.9' has no interface. | docs/02-modules/FI/requirements.md:189 |
 | TRACE_GAP | 'REQ_F4115.1.14' has no interface. | docs/02-modules/FI/requirements.md:194 |
 | TRACE_GAP | 'REQ_F4115.2.5' has no interface. | docs/02-modules/FI/requirements.md:246 |
 | TRACE_GAP | 'REQ_F4115.4.5' has no interface. | docs/02-modules/FI/requirements.md:268 |
-| TRACE_GAP | 'REQ_F4115.12.3' has no data structure, interface. | docs/02-modules/FI/requirements.md:337 |
 | TRACE_GAP | 'REQ_F4115.7.2' has no interface. | docs/02-modules/FI/requirements.md:43 |
 | TRACE_GAP | 'REQ_F4115.7.3' has no interface. | docs/02-modules/FI/requirements.md:44 |
-| TRACE_GAP | 'REQ_F4115.9.7' has no interface. | docs/02-modules/FI/requirements.md:449 |
 | TRACE_GAP | 'REQ_F4115.8.1' has no interface. | docs/02-modules/FI/requirements.md:54 |
 | TRACE_GAP | 'REQ_F4115.8.2' has no interface. | docs/02-modules/FI/requirements.md:55 |
 | TRACE_GAP | 'REQ_F4115.9.1' has no interface. | docs/02-modules/FI/requirements.md:84 |
@@ -58,11 +56,8 @@
 | TRACE_GAP | 'REQ_F4117.31.1' has no data structure, interface. | docs/02-modules/MD/requirements.md:13 |
 | TRACE_GAP | 'REQ_F4117.33.5' has no interface. | docs/02-modules/MD/requirements.md:227 |
 | TRACE_GAP | 'REQ_F4117.36.5' has no interface. | docs/02-modules/MD/requirements.md:265 |
-| TRACE_GAP | 'REQ_F4117.13.5' has no interface. | docs/02-modules/MD/requirements.md:282 |
 | TRACE_GAP | 'REQ_F4117.5.5' has no interface. | docs/02-modules/MD/requirements.md:304 |
 | TRACE_GAP | 'REQ_F4117.11.5' has no interface. | docs/02-modules/MD/requirements.md:309 |
-| TRACE_GAP | 'REQ_F4117.6.5' has no interface. | docs/02-modules/MD/requirements.md:332 |
-| TRACE_GAP | 'REQ_F4117.23.7' has no interface. | docs/02-modules/SYS/requirements.md:101 |
 | TRACE_GAP | 'REQ_F4117.24.1' has no data structure, interface. | docs/02-modules/SYS/requirements.md:118 |
 | TRACE_GAP | 'REQ_F4117.24.2' has no data structure, interface. | docs/02-modules/SYS/requirements.md:119 |
 | TRACE_GAP | 'REQ_F4117.24.3' has no data structure, interface. | docs/02-modules/SYS/requirements.md:120 |
@@ -79,17 +74,14 @@
 | TRACE_GAP | 'REQ_F4117.28.2' has no data structure. | docs/02-modules/SYS/requirements.md:213 |
 | TRACE_GAP | 'REQ_F4117.28.3' has no data structure. | docs/02-modules/SYS/requirements.md:214 |
 | TRACE_GAP | 'REQ_F4117.28.4' has no data structure. | docs/02-modules/SYS/requirements.md:215 |
-| TRACE_GAP | 'REQ_F4117.28.5' has no data structure, interface. | docs/02-modules/SYS/requirements.md:216 |
-| TRACE_GAP | 'REQ_F4117.28.6' has no data structure. | docs/02-modules/SYS/requirements.md:217 |
+| TRACE_GAP | 'REQ_F4117.28.5' has no data structure. | docs/02-modules/SYS/requirements.md:216 |
 | TRACE_GAP | 'REQ_F4117.29.4' has no interface. | docs/02-modules/SYS/requirements.md:232 |
 | TRACE_GAP | 'REQ_F4117.29.5' has no data structure, interface. | docs/02-modules/SYS/requirements.md:233 |
 | TRACE_GAP | 'REQ_F4117.15.3' has no interface. | docs/02-modules/SYS/requirements.md:248 |
-| TRACE_GAP | 'REQ_F4117.16.3' has no interface. | docs/02-modules/SYS/requirements.md:264 |
-| TRACE_GAP | 'REQ_F4117.17.3' has no interface. | docs/02-modules/SYS/requirements.md:278 |
 | TRACE_GAP | 'REQ_F4117.30.1' has no interface. | docs/02-modules/SYS/requirements.md:290 |
 | TRACE_GAP | 'REQ_F4111.1.3' has no data structure. | docs/02-modules/SYS/requirements.md:44 |
 | TRACE_GAP | 'REQ_F4117.22.2' has no data structure, interface. | docs/02-modules/SYS/requirements.md:80 |
-| TRACE_GAP | 'REQ_F4117.22.3' has no data structure, interface. | docs/02-modules/SYS/requirements.md:81 |
+| TRACE_GAP | 'REQ_F4117.22.3' has no data structure. | docs/02-modules/SYS/requirements.md:81 |
 | TRACE_GAP | 'REQ_F4117.22.4' has no interface. | docs/02-modules/SYS/requirements.md:82 |
 | TRACE_GAP | 'REQ_F4117.22.5' has no data structure. | docs/02-modules/SYS/requirements.md:83 |
 | TRACE_GAP | 'REQ_F4117.23.5' has no interface. | docs/02-modules/SYS/requirements.md:99 |

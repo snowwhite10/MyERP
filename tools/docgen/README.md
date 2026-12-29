@@ -193,7 +193,7 @@ SDS 4.2 每個介面都內嵌圖片：有實際亮色截圖就用；`docs/05-doc
 
 ADR-298（MASTER_PROMPT 15.1 v1.17）起：全部介面都在 planned 表的模組（第二期未開發）由 `DocumentScope.Documented` 在載入後整個去掉，不輸出 SRS 2.2／4.1.1／4.4／4.5、SDS 4.1 ER 圖／4.2、需求總表與原型；需求保留在 `docs/02-modules/` 作草稿，模組第一個介面移出 planned 表後自動輸出。
 
-ADR-299 起：已開發模組內的規劃中介面（planned 表）及其 REQ_IO 項目也不輸出，SDS 4.2 的 planned 線框因此不再出現；`docs/05-doc-sources/undeveloped-functions.md` 第一欄列出的子功能（`REQ_F411M.S`）或需求（`REQ_F411M.S.Q`）同樣去掉，子功能的需求全去掉時子功能也去掉。資料表照實際資料庫輸出，只移除指向這些需求的追溯；只驗證這些需求的測試案例不列入追溯。未開發的子功能與介面必須排在所屬模組最後（`renumber-requirements.mjs --sub-last 5.13,6.3 --iface-last 7.69` 以目前編號指定），否則 `NUMBERING_GAP` 報 Error。
+ADR-299 起：已開發模組內的規劃中介面（planned 表）及其 REQ_IO 項目也不輸出，SDS 4.2 的 planned 線框因此不再出現；`docs/05-doc-sources/undeveloped-functions.md` 第一欄列出的子功能（`REQ_F411M.S`）或需求（`REQ_F411M.S.Q`）同樣去掉，子功能的需求全去掉時子功能也去掉。相關需求全部未開發的 REQ_DS43 也不輸出（ADR-308）；與已開發功能共用的資料表照常輸出，只移除指向這些需求的追溯；只驗證這些需求的測試案例不列入追溯。未開發的子功能與介面必須排在所屬模組最後，未開發的資料表排在全部資料表最後（`renumber-requirements.mjs --sub-last 5.13,6.3 --iface-last 7.69 --ds-last 150,151` 以目前編號指定），否則 `NUMBERING_GAP` 報 Error。
 
 ## 第三方文件審查檢查（ADR-297）
 
