@@ -53,7 +53,9 @@ export interface PurchaseOrderLine { id: number; lineNo: number; itemId: number;
   baseNet: string | null; baseTax: string | null; baseGross: string | null;
   requisitionId: number | null; requisitionDocumentNo: string | null; requisitionLineNo: number | null;
   requisitionQuantity: string | null; requisitionOrderedQuantity: string | null; requisitionRemainingQuantity: string | null;
-  /** Saved MD code·name (GET only; null when deleted). */ itemCode?: string | null; itemName?: string | null }
+  /** Saved MD code·name (GET only; null when deleted). */ itemCode?: string | null; itemName?: string | null;
+  /** RFQ line number of the saved award (GET only), shown with the order's RFQ number instead of the award ID. */
+  awardRfqLineNo?: number | null }
 export interface PurchaseOrderApprovalHistory { instanceId: number; status: string; submittedAt: string;
   steps: { stepNo: number; name: string; status: string; actedBy: number | null; actedAt: string | null; comment: string | null }[] }
 export interface PurchaseOrderDetail { id: number; documentNo: string | null; status: PurchaseOrderStatus; version: number;
@@ -84,6 +86,9 @@ export type PurchaseOrderItemOption = RequisitionItemOption;
 export interface PurchaseOrderCreateContext { businessDate: string; currencies: { code: string; name: string }[];
   taxRates: { id: number; code: string; name: string; ratePercent: string }[] }
 /** An approved requisition line with remaining quantity; quantities keep the server's exact digits. */
+/** 介面 3.1 requisition line filter option: only lines referenced by orders the user can view (PUR.ORDER.VIEW). */
+export interface PurchaseOrderRequisitionLineOption { id: number; requisitionId: number; documentNo: string | null; lineNo: number;
+  itemId: number; itemCode?: string | null; itemName?: string | null }
 export interface PurchaseOrderRequisitionOption { id: number; requisitionId: number; documentNo: string; lineNo: number;
   itemId: number; requiredDate: string; quantity: string; orderedQuantity: string; remainingQuantity: string }
 /**
@@ -236,6 +241,10 @@ export class PurchaseOrderService {
     let params = optionParams(query);
     if (itemId) params = params.set('itemId', itemId);
     return this.read(this.http.get(`${API}/requisition-options`, { params, responseType: 'text' }));
+  }
+  /** Requisition lines used by the orders in the VIEW scope, for the list filter; the keyword matches the requisition no. */
+  requisitionLineOptions(query: SelectDialogQuery): Observable<PagedResult<PurchaseOrderRequisitionLineOption>> {
+    return this.read(this.http.get(`${API}/requisition-line-options`, { params: optionParams(query), responseType: 'text' }));
   }
   /** POST / creates a manual Draft atomically (201 with the saved order); 400 / 422 bodies keep field and MD reasons. */
   create(draft: PurchaseOrderDraft): Observable<PurchaseOrderSaved> {

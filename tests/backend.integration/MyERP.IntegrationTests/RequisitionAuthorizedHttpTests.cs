@@ -348,6 +348,9 @@ public sealed class RequisitionAuthorizedHttpTests(TestDatabase database) : IAsy
         }
         var listPath = $"/api/v1/pur/rfqs/{rfqId}/quotations";
         var detailPath = $"{listPath}/{quotationId}";
+        var supplierOptionsPath = $"{listPath}/supplier-options";
+        Assert.Equal(HttpStatusCode.Unauthorized, (await http.GetAsync(supplierOptionsPath, Ct)).StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, (await SendAsync(http, supplierOptionsPath, token, company)).StatusCode);
         Assert.Equal(HttpStatusCode.Unauthorized, (await http.GetAsync(listPath, Ct)).StatusCode);
         Assert.Equal(HttpStatusCode.Unauthorized, (await http.GetAsync(detailPath, Ct)).StatusCode);
         Assert.Equal(HttpStatusCode.Forbidden, (await SendAsync(http, listPath, token, company)).StatusCode);
@@ -378,6 +381,13 @@ public sealed class RequisitionAuthorizedHttpTests(TestDatabase database) : IAsy
             (await SendAsync(http, $"{listPath}/{long.MaxValue}", token, company)).StatusCode);
         Assert.Equal(HttpStatusCode.NotFound,
             (await SendAsync(http, $"/api/v1/pur/rfqs/{long.MaxValue}/quotations", token, company)).StatusCode);
+        // 介面 3.14 供應商篩選：報價檢視權限即可取得本詢價的邀請供應商；不可見詢價回 404。
+        var supplierOptions = await SendAsync(http, supplierOptionsPath, token, company);
+        Assert.Equal(HttpStatusCode.OK, supplierOptions.StatusCode);
+        var invited = await supplierOptions.Content.ReadFromJsonAsync<JsonElement>(Ct);
+        Assert.Equal(21, Assert.Single(invited.EnumerateArray()).GetProperty("supplierId").GetInt64());
+        Assert.Equal(HttpStatusCode.NotFound, (await SendAsync(http,
+            $"/api/v1/pur/rfqs/{long.MaxValue}/quotations/supplier-options", token, company)).StatusCode);
     }
 
     [Fact]

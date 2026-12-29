@@ -8,7 +8,7 @@ const row = (id: number, status = 'Approved') => ({ id, documentNo: `PO-2026-${i
 const detail = (remark = 'Keep original terms') => ({ id: 1, documentNo: 'PO-2026-1', status: 'Approved', version: 3, supplierId: 5, rfqId: 9,
   rfqDocumentNo: 'RFQ-0009', businessDate: '2026-11-20', currency: 'USD', baseCurrencyCode: 'TWD', exchangeRate: 31.5,
   baseNet: 1000.5, baseTax: 50, baseGross: 1050.5, remark, ownerId: 1, branchId: null, departmentId: null,
-  lines: [{ id: 11, lineNo: 1, itemId: 77, requisitionLineId: 44, awardId: 21, quantity: 1.123456, unitPrice: 10, taxRateId: 3, taxRatePercent: 5,
+  lines: [{ id: 11, lineNo: 1, itemId: 77, itemCode: 'M-77', itemName: 'Hex bolt', awardRfqLineNo: 1, requisitionLineId: 44, awardId: 21, quantity: 1.123456, unitPrice: 10, taxRateId: 3, taxRatePercent: 5,
     originalNet: 11.23456, originalTax: 0.56, originalGross: 11.79456, baseNet: 1, baseTax: 0, baseGross: 1, requisitionId: 4,
     requisitionDocumentNo: 'PR-0004', requisitionLineNo: 2, requisitionQuantity: 10, requisitionOrderedQuantity: 3.5, requisitionRemainingQuantity: 6.5 }],
   approvalHistory: [
@@ -73,6 +73,9 @@ test('PUR-PO-UI-E01 list and saved detail in three languages, light and dark; de
   await expect(page.getByTestId('pur-order-line-1')).toContainText('PR-0004 #2');
   await expect(page.getByTestId('pur-order-line-1')).toContainText('1.123456');
   await expect(page.getByTestId('pur-order-line-1')).toContainText('6.5');
+  // 物料顯示代碼 · 名稱、決標顯示詢價單號 #詢價行號，不顯示內部 ID。
+  await expect(page.getByTestId('pur-order-line-item-1')).toHaveText('M-77 · Hex bolt');
+  await expect(page.getByTestId('pur-order-line-award-1')).toHaveText('RFQ-0009 #1');
   await expect(page.getByTestId('pur-order-round-7')).toContainText('Price too high');
   await expect(page.getByTestId('pur-order-detail-gross')).toHaveText('1,050.50');
   await capture(page, 'detail-light-zh-Hant');

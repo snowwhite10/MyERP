@@ -7,7 +7,7 @@ const comparison = { rfqId: 17, comparisonDate: '2026-10-23', baseCurrencyCode: 
       taxRateId: 9, isComparable: true, unavailableReason: null, exchangeRate: 2, exchangeRateId: 42,
       exchangeRateFrom: '2026-10-01', exchangeRateTo: '2026-10-31', taxRatePercent: 5,
       taxRateFrom: '2026-01-01', taxRateTo: null, baseNet: 40.49, baseTax: 2.02,
-      baseGross: 42.51, status: 'Active' },
+      baseGross: 42.51, status: 'Active', taxRateCode: 'INVAT5' },
     { quotationId: 32, supplierId: 8, quotationLineId: 52, unitPrice: 9.5, currencyCode: 'EUR',
       taxRateId: 9, isComparable: false, unavailableReason: 'MD.EXCHANGE_RATE.NOT_FOUND',
       exchangeRate: null, exchangeRateId: null, exchangeRateFrom: null, exchangeRateTo: null,
@@ -37,6 +37,9 @@ test('PUR-COMPARE-UI-001 shows sorted live cost evidence and every ineligible re
   await expect(page.getByTestId('pur-comparison-line-1')).toContainText('42.51 TWD');
   await expect(page.getByTestId('pur-comparison-offer-31')).toContainText('2026-10-01');
   await expect(page.getByTestId('pur-comparison-offer-31')).toContainText('42');
+  // 稅率來源顯示稅別代碼，不顯示稅率 ID。
+  await expect(page.getByTestId('pur-comparison-offer-31')).toContainText('· INVAT5');
+  await expect(page.getByTestId('pur-comparison-offer-31')).not.toContainText('#9');
   await expect(page.getByTestId('pur-comparison-offer-32')).toContainText('此日期沒有有效匯率');
   await expect(page.getByTestId('pur-comparison-offer-32')).not.toContainText('42.51');
   await expect(page.getByTestId('pur-comparison-no-offers')).toBeVisible();

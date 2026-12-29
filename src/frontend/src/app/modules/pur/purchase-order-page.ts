@@ -21,7 +21,8 @@ import { DocumentStatus, StatusTag } from '../../shared/status-tag/status-tag';
 import {
   PURCHASE_ORDER_EXPORT_FILE, PURCHASE_ORDER_REASON_MAX, PURCHASE_ORDER_SORTS, PURCHASE_ORDER_STATUSES, PurchaseOrderActionFailure,
   PurchaseOrderActionResult, PurchaseOrderDetail, PurchaseOrderExportFailure, PurchaseOrderFilter, PurchaseOrderFilterIssue,
-  PurchaseOrderReasonIssue, PurchaseOrderService, PurchaseOrderStatus, PurchaseOrderSummary, PurchaseOrderSupplierOption,
+  PurchaseOrderLine, PurchaseOrderReasonIssue, PurchaseOrderRequisitionLineOption, PurchaseOrderService, PurchaseOrderStatus,
+  PurchaseOrderSummary, PurchaseOrderSupplierOption,
   PURCHASE_ORDER_ERROR_CODES, purchaseOrderActionFailure, purchaseOrderCancelReasonIssue, purchaseOrderExportFailure,
   purchaseOrderFilterIssue, purchaseOrderMoney,
 } from './purchase-order.service';
@@ -63,8 +64,10 @@ const EMPTY_FILTER: PurchaseOrderFilter = { keyword: '', from: '', to: '', statu
         } @else {
           <label>{{ 'pur.order.supplierId' | translate }} <input type="number" name="poSupplier" min="1" step="1" inputmode="numeric" autocomplete="off"
             [(ngModel)]="filter.supplierId" data-testid="pur-order-supplier" /></label> }
-        <label>{{ 'pur.order.sourceLine' | translate }} <input type="number" name="poSource" min="1" step="1" inputmode="numeric" autocomplete="off"
-          [(ngModel)]="filter.requisitionLineId" data-testid="pur-order-source" /></label>
+        <div class="supplier-filter" role="group" aria-labelledby="pur-order-source-label"><span id="pur-order-source-label">{{ 'pur.order.sourceLine' | translate }}</span>
+          <span class="picker"><span class="picked" [class.none]="filter.requisitionLineId === null" [attr.title]="sourceFilterText()" data-testid="pur-order-source-picked">{{ sourceFilterText() ?? ('pur.order.sourceFilter.all' | translate) }}</span>
+            <button nz-button type="button" (click)="chooseSource()" data-testid="pur-order-source-choose">{{ 'pur.order.sourceFilter.choose' | translate }}</button>
+            @if (filter.requisitionLineId !== null) { <button nz-button type="button" (click)="clearSource()" data-testid="pur-order-source-clear">{{ 'pur.order.sourceFilter.clear' | translate }}</button> }</span></div>
         <label>{{ 'pur.order.sort' | translate }} <select name="poSort" autocomplete="off" [(ngModel)]="sort" data-testid="pur-order-sort">
           @for (s of sorts; track s) { <option [value]="s">{{ sortLabel(s) | translate }}</option> }</select></label>
         <button nz-button nzType="primary" type="submit" data-testid="pur-order-search">{{ 'pur.order.search' | translate }}</button>
@@ -160,9 +163,9 @@ const EMPTY_FILTER: PurchaseOrderFilter = { keyword: '', from: '', to: '', statu
           <th class="num">{{ 'pur.order.requisitionQuantity' | translate }}</th><th class="num">{{ 'pur.order.orderedQuantity' | translate }}</th>
           <th class="num">{{ 'pur.order.remainingQuantity' | translate }}</th></tr></thead>
           <tbody>@for (line of d.lines; track line.id) { <tr [attr.data-testid]="'pur-order-line-' + line.lineNo">
-            <td>{{ line.lineNo }}</td><td>{{ line.itemId }}</td><td class="num">{{ line.quantity }}</td>
+            <td>{{ line.lineNo }}</td><td [attr.data-testid]="'pur-order-line-item-' + line.lineNo">{{ item(line) }}</td><td class="num">{{ line.quantity }}</td>
             <td class="num">{{ line.unitPrice }}</td><td class="num">{{ line.taxRatePercent }}%</td><td class="num">{{ money(line.originalGross) }}</td>
-            <td>{{ line.awardId ?? '—' }}</td>
+            <td [attr.data-testid]="'pur-order-line-award-' + line.lineNo">{{ award(d, line) }}</td>
             <td>{{ line.requisitionDocumentNo ? line.requisitionDocumentNo + ' #' + line.requisitionLineNo : '—' }}</td>
             <td class="num">{{ line.requisitionQuantity ?? '—' }}</td><td class="num">{{ line.requisitionOrderedQuantity ?? '—' }}</td>
             <td class="num">{{ line.requisitionRemainingQuantity ?? '—' }}</td></tr> }</tbody></table></div>
@@ -207,6 +210,7 @@ export class PurchaseOrderPage {
   private readonly cdr = inject(ChangeDetectorRef);
   /** Supplier chosen in the filter dialog (code · name); a supplier set by a link shows a listed row's label, else `#id`. */
   private filterSupplier: PurchaseOrderSupplierOption | null = null;
+  private filterSource: PurchaseOrderRequisitionLineOption | null = null;
   readonly reasonMax = PURCHASE_ORDER_REASON_MAX;
   readonly statuses = PURCHASE_ORDER_STATUSES;
   readonly sorts = PURCHASE_ORDER_SORTS;
@@ -293,6 +297,42 @@ export class PurchaseOrderPage {
     });
   }
   clearSupplier(): void { this.filter.supplierId = null; this.filterSupplier = null; }
+  /** Saved item "code · name"; `#id` when the item was deleted. */
+  item(line: PurchaseOrderLine): string { return savedReferenceLabel(line.itemCode, line.itemName, line.itemId); }
+  /** The award as "RFQ no. #RFQ line" (the RFQ the order was converted from); `#id` only if the server sent no line number. */
+  award(d: PurchaseOrderDetail, line: PurchaseOrderLine): string {
+    if (line.awardId === null) return '—';
+    if (line.awardRfqLineNo == null) return `#${line.awardId}`;
+    return `${d.rfqDocumentNo ?? (d.rfqId === null ? '' : `#${d.rfqId}`)} #${line.awardRfqLineNo}`.trim();
+  }
+  /** "PR-0004 #2 · M-77 · Bolt": requisition no., line and item (`#id` when the item was deleted). */
+  sourceLabel(x: PurchaseOrderRequisitionLineOption): string {
+    return `${x.documentNo ?? `#${x.requisitionId}`} #${x.lineNo} · ${savedReferenceLabel(x.itemCode, x.itemName, x.itemId)}`;
+  }
+  /** The picked requisition line's label, else its ID (e.g. set by a link); null = no requisition line filter. */
+  sourceFilterText(): string | null {
+    const id = this.filter.requisitionLineId;
+    if (id === null) return null;
+    return this.filterSource?.id === id ? this.sourceLabel(this.filterSource) : `#${id}`;
+  }
+  /**
+   * Picks the requisition line filter among the lines used by orders this user may view (PUR.ORDER.VIEW is enough, so every
+   * viewer gets the picker and nobody has to type a line ID); applies with the next search like the other filters.
+   */
+  chooseSource(): void {
+    this.dialogs.select<PurchaseOrderRequisitionLineOption>({ titleKey: 'pur.order.sourceFilter.title',
+      columns: [{ key: 'documentNo', labelKey: 'pur.order.sourceFilter.documentNo', value: row => row.documentNo ?? `#${row.requisitionId}` },
+        { key: 'lineNo', labelKey: 'pur.order.sourceFilter.lineNo', value: row => String(row.lineNo) },
+        { key: 'item', labelKey: 'pur.order.item', value: row => savedReferenceLabel(row.itemCode, row.itemName, row.itemId) }],
+      load: query => this.api.requisitionLineOptions(query), rowKey: row => row.id,
+      selected: this.filter.requisitionLineId === null ? [] : [{ id: this.filter.requisitionLineId } as PurchaseOrderRequisitionLineOption],
+      searchPlaceholderKey: 'pur.order.sourceFilter.search', errorCodes: PURCHASE_ORDER_ERROR_CODES }).subscribe(rows => {
+      const chosen = rows?.[0];
+      if (!chosen) return;
+      this.filter.requisitionLineId = chosen.id; this.filterSource = chosen; this.cdr.markForCheck();
+    });
+  }
+  clearSource(): void { this.filter.requisitionLineId = null; this.filterSource = null; }
   time(value: string | null): string { return displayTime(value); }
   /** Why the lifecycle buttons are disabled or absent for this order; null when the shown actions are available. */
   actionHint(d: PurchaseOrderDetail): string | null {
@@ -351,7 +391,7 @@ export class PurchaseOrderPage {
     if (resetPage) this.page.set(1);
     this.updateUrl(); this.load();
   }
-  reset(): void { this.filter = { ...EMPTY_FILTER }; this.filterSupplier = null; this.sort = PURCHASE_ORDER_SORTS[0]; this.search(); }
+  reset(): void { this.filter = { ...EMPTY_FILTER }; this.filterSupplier = null; this.filterSource = null; this.sort = PURCHASE_ORDER_SORTS[0]; this.search(); }
   onQuery(query: NzTableQueryParams): void {
     if (query.pageIndex === this.page() && query.pageSize === this.pageSize()) return;
     this.page.set(query.pageIndex); this.pageSize.set(query.pageSize); this.updateUrl(); this.load();

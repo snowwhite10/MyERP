@@ -9,14 +9,17 @@ using MyERP.Shared.Time;
 
 namespace MyERP.Modules.Purchasing.Application;
 
-/// <summary>比價報價；SupplierCode／SupplierName 是詢價邀請保存的供應商快照，只供顯示，快照為空時為 null。</summary>
+/// <summary>
+/// 比價報價；SupplierCode／SupplierName 是詢價邀請保存的供應商快照，只供顯示，快照為空時為 null。
+/// TaxRateCode 是報價行稅率 ID 對應的 MD 稅別代碼，只供顯示；MD 找不到時為 null。
+/// </summary>
 public sealed record ComparisonOffer(long QuotationId, long SupplierId, long QuotationLineId,
     decimal UnitPrice, string CurrencyCode, long TaxRateId, bool IsComparable,
     string? UnavailableReason, decimal? ExchangeRate, long? ExchangeRateId,
     DateOnly? ExchangeRateFrom, DateOnly? ExchangeRateTo, decimal? TaxRatePercent,
     DateOnly? TaxRateFrom, DateOnly? TaxRateTo, decimal? BaseNet, decimal? BaseTax,
     decimal? BaseGross, SupplierQuotationStatus Status,
-    string? SupplierCode = null, string? SupplierName = null);
+    string? SupplierCode = null, string? SupplierName = null, string? TaxRateCode = null);
 public sealed record ComparisonLine(long RfqLineId, int LineNo, decimal Quantity,
     IReadOnlyList<ComparisonOffer> Offers);
 public sealed record QuotationComparison(long RfqId, DateOnly ComparisonDate,
@@ -25,7 +28,7 @@ public sealed record QuotationComparison(long RfqId, DateOnly ComparisonDate,
 /// <summary>REQ_F4113.6.1：比價為唯讀即時視圖，MD 快照不寫入報價歷史。</summary>
 public sealed class QuotationComparisonService(MyErpDbContext db, RequisitionCompanyAccess access,
     ICurrentAuthorization authorization, IClock clock, ICurrencyLookup currencies,
-    ITaxRateLookup taxes)
+    ITaxRateLookup taxes, ITaxRateCodeLookup? taxCodes = null)
 {
     public async Task<QuotationComparison> GetAsync(long rfqId, CancellationToken token = default)
         => await GetAsync(rfqId, PurchasingPermissions.RfqCompare, token);
@@ -59,6 +62,12 @@ public sealed class QuotationComparisonService(MyErpDbContext db, RequisitionCom
         var exchangeCache = new Dictionary<string, (ExchangeRateSnapshot? Snapshot, string? Error)>(StringComparer.OrdinalIgnoreCase);
         var taxCache = new Dictionary<long, (TaxRateSnapshot? Snapshot, string? Error)>();
         var lines = new List<ComparisonLine>();
+        // 稅別代碼只供顯示：每次比價批次查一次，不逐行呼叫 MD。
+        var rateIds = quotations.SelectMany(q => q.Revisions.Where(r => r.RevisionNo == q.CurrentRevisionNo))
+            .SelectMany(x => x.Lines).Select(x => x.TaxRateId).Distinct().ToArray();
+        var rateCodes = taxCodes is null || rateIds.Length == 0
+            ? new Dictionary<long, TaxRateCodeReference>()
+            : await taxCodes.CodesAsync(rateIds, token);
         var suppliers = rfq.Invitations.GroupBy(x => x.SupplierId)
             .ToDictionary(x => x.Key, x => (Code: x.First().SupplierCodeSnapshot, Name: x.First().SupplierNameSnapshot));
         foreach (var rfqLine in rfq.Lines.OrderBy(x => x.LineNo))
@@ -118,7 +127,8 @@ public sealed class QuotationComparisonService(MyErpDbContext db, RequisitionCom
                     reason, exchange?.Rate, exchange?.RateId, exchange?.EffectiveFrom, exchange?.EffectiveTo,
                     tax?.RatePercent, tax?.EffectiveFrom, tax?.EffectiveTo, net, taxAmount, gross,
                     quotation.Status, suppliers.GetValueOrDefault(quotation.SupplierId).Code,
-                    suppliers.GetValueOrDefault(quotation.SupplierId).Name));
+                    suppliers.GetValueOrDefault(quotation.SupplierId).Name,
+                    rateCodes.GetValueOrDefault(quoteLine.TaxRateId)?.Code));
             }
             lines.Add(new ComparisonLine(rfqLine.Id, rfqLine.LineNo, rfqLine.Quantity,
                 [.. offers.OrderBy(x => x.IsComparable ? 0 : 1).ThenBy(x => x.BaseGross)

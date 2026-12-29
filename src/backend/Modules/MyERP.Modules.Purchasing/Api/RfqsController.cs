@@ -168,6 +168,16 @@ public sealed class RfqsController(RfqQueryService queries, RfqDraftService draf
         [FromQuery] QuotationQuery request, CancellationToken token) =>
         quotations.ListAsync(id, request, token);
 
+    /// <summary>報價供應商篩選選項：只列本詢價邀請的供應商代碼·名稱快照；報價檢視權限即可，先檢查詢價可見範圍。</summary>
+    [HttpGet("{id:long}/quotations/supplier-options")]
+    [RequirePermission(PurchasingPermissions.QuotationView)]
+    [ProducesResponseType<IReadOnlyList<QuotationSupplierOption>>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    public Task<IReadOnlyList<QuotationSupplierOption>> QuotationSupplierOptions(long id, CancellationToken token) =>
+        quotations.SupplierOptionsAsync(id, token);
+
     /// <summary>單一報價的全部不可變修訂與逐行價格；先檢查詢價可見範圍。</summary>
     [HttpGet("{id:long}/quotations/{quotationId:long}")]
     [RequirePermission(PurchasingPermissions.QuotationView)]

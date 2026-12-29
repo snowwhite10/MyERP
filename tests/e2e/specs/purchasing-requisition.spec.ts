@@ -5,7 +5,7 @@ import { E2E_AUTHORIZATION, chooseLanguage, chooseTheme, expect, test } from '..
 const row = { id: 7, documentNo: 'REQ-0007', businessDate: '2026-10-20', requesterId: 4, requesterName: 'alice',
   status: 'Draft', lineCount: 1, version: 1, branchId: 2, departmentId: 3 };
 const detail = { ...row, remark: 'Urgent', createdAt: '2026-10-20T10:00:00',
-  lines: [{ id: 70, lineNo: 1, itemId: 11, requiredDate: '2026-10-31', quantity: 1.123456,
+  lines: [{ id: 70, lineNo: 1, itemId: 11, itemCode: 'M-11', itemName: 'Bolt', requiredDate: '2026-10-31', quantity: 1.123456,
     orderedQuantity: 0, remark: 'Line note' }], approvalHistory: [{ instanceId: 79, status: 'Cancelled',
     submittedAt: '2026-10-19T10:10:00', steps: [{ stepNo: 1, name: 'Manager', status: 'Skipped',
       actedBy: null, actedAt: null, comment: 'Previous attempt' }] }, { instanceId: 80, status: 'Rejected',
@@ -38,6 +38,7 @@ test('PUR-UI-008/009/013/015 filters and shows saved lines and all approval atte
   await chooseTheme(page, 'light');
   await page.getByTestId('pur-requisition-row-7').getByRole('button', { name: 'REQ-0007' }).click();
   await expect(page.getByTestId('pur-requisition-detail')).toContainText('1.123456');
+  await expect(page.getByTestId('pur-requisition-line-item-1')).toHaveText('M-11 · Bolt');
   await expect(page.getByTestId('pur-requisition-detail')).toContainText('Previous attempt');
   await expect(page.getByTestId('pur-requisition-detail')).toContainText('Check quantity');
   await capture(page, '3.8-detail-light-zh-Hant');

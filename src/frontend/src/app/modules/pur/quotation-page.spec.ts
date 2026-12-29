@@ -35,13 +35,15 @@ describe('PUR-QUOTE-CTX-006 quotation option reasons', () => {
 describe('PUR-QUOTE-LABEL 介面 3.14 readable references', () => {
   const API = '/api/v1/pur/rfqs/3';
   let granted: string[];
+  let query: Record<string, string>;
+  const invited = [{ supplierId: 5, code: 'S0005', name: 'Litware Tools Ltd.' }, { supplierId: 6, code: null, name: null }];
   const summary = (id: number, supplierId: number, code: string | null) => ({ id, rfqId: 3, supplierId, status: 'Active',
     currentRevisionNo: 1, quoteDate: '2026-12-03', validUntil: '2026-12-31', version: 1, isExpired: false,
     rfqDocumentNo: 'RFQ2026110003', supplierCode: code, supplierName: code ? 'Litware Tools Ltd.' : null });
   const detail = { id: 5, rfqId: 3, supplierId: 5, status: 'Active', currentRevisionNo: 1, version: 1, isExpired: false,
     rfqDocumentNo: 'RFQ2026110003', supplierCode: 'S0005', supplierName: 'Litware Tools Ltd.',
     revisions: [{ id: 1, revisionNo: 1, quoteDate: '2026-12-03', validUntil: '2026-12-31', remark: null, lines: [
-      { id: 11, rfqLineId: 4, unitPrice: 63.6, currencyCode: 'MYR', taxRateId: 2, rfqLineNo: 1, itemId: 77, itemCode: 'M-77', itemName: 'Bolt' },
+      { id: 11, rfqLineId: 4, unitPrice: 63.6, currencyCode: 'MYR', taxRateId: 2, rfqLineNo: 1, itemId: 77, itemCode: 'M-77', itemName: 'Bolt', taxRateCode: 'INVAT5' },
       { id: 12, rfqLineId: 8, unitPrice: 1, currencyCode: 'MYR', taxRateId: 9, rfqLineNo: 2, itemId: 78, itemCode: null, itemName: null }] }] };
   const context = { rfq: { id: 3, status: 'Sent', documentNo: 'RFQ2026110003',
     lines: [{ id: 4, lineNo: 1, itemId: 77, requisitionLineId: null, requiredDate: '2026-12-20', quantity: 80, remark: null }],
@@ -49,18 +51,20 @@ describe('PUR-QUOTE-LABEL 介面 3.14 readable references', () => {
     currencies: [{ code: 'MYR', name: 'Malaysian Ringgit' }], taxRates: [{ id: 2, code: 'INVAT5', name: 'Input VAT 5%', ratePercent: 5 }] };
   beforeEach(() => {
     granted = ['PUR.QUOTATION.VIEW'];
+    query = {};
     TestBed.configureTestingModule({ providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([]),
       ...provideTestTranslations('en'), provideNzIcons(APP_ICONS), { provide: ANIMATION_MODULE_TYPE, useValue: 'NoopAnimations' },
-      { provide: ActivatedRoute, useFactory: () => ({ snapshot: { paramMap: convertToParamMap({ id: '3' }), queryParamMap: convertToParamMap({}) } }) },
+      { provide: ActivatedRoute, useFactory: () => ({ snapshot: { paramMap: convertToParamMap({ id: '3' }), queryParamMap: convertToParamMap(query) } }) },
       { provide: CompanyContextService, useValue: { current: signal({ id: 1 }) } },
       { provide: PermissionService, useValue: { has: (c: string) => granted.includes(c), hasAny: (c: string[]) => c.some(x => granted.includes(x)) } }] });
   });
   afterEach(() => TestBed.inject(HttpTestingController).verify());
 
-  async function create() {
+  async function create(options: object = invited, status = 200) {
     const fixture = TestBed.createComponent(QuotationPage);
     TestBed.tick();
     const http = TestBed.inject(HttpTestingController);
+    http.expectOne(`${API}/quotations/supplier-options`).flush(options, { status, statusText: status === 200 ? 'OK' : 'Error' });
     const element = fixture.nativeElement as HTMLElement;
     const text = (id: string) => element.querySelector(`[data-testid="${id}"]`)?.textContent?.replace(/\s+/g, ' ').trim();
     return { fixture, http, element, text };
@@ -79,8 +83,10 @@ describe('PUR-QUOTE-LABEL 介面 3.14 readable references', () => {
     expect(text('pur-quotation-detail-title')).toBe('Supplier S0005 · Litware Tools Ltd. · Active');
     expect(text('pur-quotation-line-11')).toContain('1 · M-77 · Bolt');
     expect(text('pur-quotation-line-12')).toContain('2 · #78');
-    // Without the quote context (no QUOTE permission) the tax rate code is unknown, so the ID is shown.
-    expect(text('pur-quotation-line-11')).toContain('#2');
+    // Without the quote context (no QUOTE permission) the saved detail still names the tax code; a rate MD no longer has keeps #ID.
+    expect(text('pur-quotation-line-11')).toContain('INVAT5');
+    expect(text('pur-quotation-line-11')).not.toContain('#2');
+    expect(text('pur-quotation-line-12')).toContain('#9');
   });
 
   it('uses the quote context for the title, invited supplier snapshots and the tax rate code · percent', async () => {
@@ -96,6 +102,43 @@ describe('PUR-QUOTE-LABEL 介面 3.14 readable references', () => {
     fixture.detectChanges();
     expect(text('pur-quotation-line-11')).toContain('INVAT5 (5%)');
     expect(text('pur-quotation-line-12')).toContain('#9');
+  });
+
+  it('filters by an invited supplier chosen by code · name instead of a typed supplier ID', async () => {
+    const { fixture, http, element } = await create();
+    http.expectOne(r => r.url === `${API}/quotations`).flush({ items: [], totalCount: 0, page: 1, pageSize: 20 });
+    fixture.detectChanges();
+    const select = element.querySelector<HTMLSelectElement>('[data-testid="pur-quotation-supplier"]')!;
+    expect(select.tagName).toBe('SELECT');
+    expect([...select.options].map(x => x.textContent?.trim())).toEqual(['All', 'S0005 · Litware Tools Ltd.', '#6']);
+    expect(element.querySelector('label:has([data-testid="pur-quotation-supplier"])')?.textContent).toContain('Supplier');
+    expect(element.querySelector('label:has([data-testid="pur-quotation-supplier"])')?.textContent).not.toContain('Supplier ID');
+    select.value = select.options[1].value; select.dispatchEvent(new Event('change'));
+    element.querySelector<HTMLButtonElement>('[data-testid="pur-quotation-search"]')!.click();
+    const filtered = http.expectOne(r => r.url === `${API}/quotations`);
+    expect(filtered.request.params.get('supplierId')).toBe('5');
+    filtered.flush({ items: [], totalCount: 0, page: 1, pageSize: 20 });
+    element.querySelector<HTMLButtonElement>('[data-testid="pur-quotation-reset"]')!.click();
+    expect(http.expectOne(r => r.url === `${API}/quotations`).request.params.has('supplierId')).toBe(false);
+  });
+
+  it('keeps a supplierId link working: an uninvited ID stays selectable as #ID and is sent', async () => {
+    query = { supplierId: '9' };
+    const { fixture, http, element } = await create();
+    expect(http.expectOne(r => r.url === `${API}/quotations`).request.params.get('supplierId')).toBe('9');
+    fixture.detectChanges(); await fixture.whenStable(); fixture.detectChanges();
+    const select = element.querySelector<HTMLSelectElement>('[data-testid="pur-quotation-supplier"]')!;
+    expect([...select.options].map(x => x.textContent?.trim())).toEqual(['All', 'S0005 · Litware Tools Ltd.', '#6', '#9']);
+    expect(select.selectedOptions[0]?.textContent?.trim()).toBe('#9');
+  });
+
+  it('keeps the list and the All choice when the supplier options cannot load', async () => {
+    const { fixture, http, element, text } = await create({ traceId: 'x' }, 500);
+    http.expectOne(r => r.url === `${API}/quotations`).flush({ items: [summary(5, 5, 'S0005')], totalCount: 1, page: 1, pageSize: 20 });
+    fixture.detectChanges();
+    const select = element.querySelector<HTMLSelectElement>('[data-testid="pur-quotation-supplier"]')!;
+    expect([...select.options].map(x => x.textContent?.trim())).toEqual(['All']);
+    expect(text('pur-quotation-supplier-5')).toBe('S0005 · Litware Tools Ltd.');
   });
 
   it('falls back to the RFQ ID in the title while nothing carries the number', async () => {

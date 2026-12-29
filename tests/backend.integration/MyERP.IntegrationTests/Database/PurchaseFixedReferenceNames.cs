@@ -7,15 +7,27 @@ namespace MyERP.IntegrationTests.Database;
 
 /// <summary>
 /// For PUR read-service tests that assert display labels: fixed MD supplier／item references (absent IDs behave like
-/// deleted records, so labels stay null) and fixed SYS user names, without an MD／SYS model in the DbContext.
+/// deleted records, so labels stay null), fixed MD tax-rate codes and fixed SYS user names, without an MD／SYS model in the
+/// DbContext.
 /// Every call is counted so tests can prove one batch per page (no N+1).
 /// </summary>
 internal sealed class PurchaseFixedReferenceNames(IReadOnlyDictionary<long, (string Code, string Name)>? suppliers = null,
-    IReadOnlyDictionary<long, (string Code, string Name)>? items = null, IReadOnlyDictionary<long, string>? users = null)
-    : ISupplierSelectionOptions, IInventorySelectionOptions, IUserNameLookup
+    IReadOnlyDictionary<long, (string Code, string Name)>? items = null, IReadOnlyDictionary<long, string>? users = null,
+    IReadOnlyDictionary<long, string>? taxCodes = null)
+    : ISupplierSelectionOptions, IInventorySelectionOptions, IUserNameLookup, ITaxRateCodeLookup
 {
     public int SupplierCalls { get; private set; }
     public int UserCalls { get; private set; }
+    public int TaxCodeCalls { get; private set; }
+
+    public Task<IReadOnlyDictionary<long, TaxRateCodeReference>> CodesAsync(IReadOnlyCollection<long> rateIds,
+        CancellationToken token = default)
+    {
+        TaxCodeCalls++;
+        return Task.FromResult<IReadOnlyDictionary<long, TaxRateCodeReference>>(rateIds.Distinct()
+            .Where(id => taxCodes?.ContainsKey(id) == true)
+            .ToDictionary(id => id, id => new TaxRateCodeReference(id, taxCodes![id], taxCodes[id] + " name", 5m)));
+    }
 
     public PurchaseReferenceNames Names => new(this, this);
 

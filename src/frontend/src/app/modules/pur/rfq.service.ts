@@ -39,7 +39,11 @@ export interface QuotationSummary { id: number; rfqId: number; supplierId: numbe
 export interface QuotationLine { id: number; rfqLineId: number; unitPrice: number;
   currencyCode: string; taxRateId: number;
   /** Display fields of the saved RFQ line; item code / name are null when the item was deleted. */
-  rfqLineNo?: number | null; itemId?: number | null; itemCode?: string | null; itemName?: string | null }
+  rfqLineNo?: number | null; itemId?: number | null; itemCode?: string | null; itemName?: string | null;
+  /** MD tax code of the saved tax rate ID; null when MD no longer has the rate (show `#id`). */
+  taxRateCode?: string | null }
+/** An invited supplier of the RFQ for the quotation supplier filter (QUOTATION.VIEW); code / name are null before sending. */
+export interface QuotationSupplierOption { supplierId: number; code: string | null; name: string | null }
 export interface QuotationRevision { id: number; revisionNo: number; quoteDate: string;
   validUntil: string; remark: string | null; lines: QuotationLine[] }
 export interface QuotationDetail { id: number; rfqId: number; supplierId: number;
@@ -57,7 +61,9 @@ export interface ComparisonOffer { quotationId: number; supplierId: number; quot
   taxRateFrom: string | null; taxRateTo: string | null; baseNet: number | null;
   baseTax: number | null; baseGross: number | null; status: QuotationStatus;
   /** Supplier code · name saved on the RFQ invitation; null when the snapshot is empty (show `#id`). */
-  supplierCode?: string | null; supplierName?: string | null }
+  supplierCode?: string | null; supplierName?: string | null;
+  /** MD tax code of the quoted tax rate ID; null when MD no longer has the rate (show `#id`). */
+  taxRateCode?: string | null }
 export interface ComparisonLine { rfqLineId: number; lineNo: number; quantity: number; offers: ComparisonOffer[] }
 export interface QuotationComparison { rfqId: number; comparisonDate: string;
   baseCurrencyCode: string; lines: ComparisonLine[]; rfqDocumentNo?: string | null }
@@ -189,6 +195,10 @@ export class RfqService {
     if (query.validOn) params = params.set('validOn', query.validOn);
     if (query.sort) params = params.set('sort', query.sort);
     return this.http.get<PagedResult<QuotationSummary>>(`/api/v1/pur/rfqs/${rfqId}/quotations`, { params });
+  }
+  /** The RFQ's invited suppliers for the quotation list filter; needs only PUR.QUOTATION.VIEW. */
+  quotationSupplierOptions(rfqId: number): Observable<QuotationSupplierOption[]> {
+    return this.http.get<QuotationSupplierOption[]>(`/api/v1/pur/rfqs/${rfqId}/quotations/supplier-options`);
   }
   getQuotation(rfqId: number, quotationId: number): Observable<QuotationDetail> {
     return this.http.get<QuotationDetail>(`/api/v1/pur/rfqs/${rfqId}/quotations/${quotationId}`);

@@ -5,6 +5,7 @@ using MyERP.Modules.Purchasing.Domain;
 using MyERP.Modules.Purchasing.Infrastructure;
 using MyERP.Shared.Errors;
 using MyERP.Shared.Infrastructure.Persistence;
+using MyERP.Shared.Paging;
 using MyERP.Shared.Security;
 
 namespace MyERP.IntegrationTests.Database;
@@ -157,6 +158,65 @@ public sealed class PurchaseOrderListTests(TestDatabase database)
     }
 
     [Fact]
+    public async Task RequisitionLineOptionsListOnlyLinesReferencedByVisibleOrders()
+    {
+        var companyId = TestCompanies.Next();
+        await using var db = Context(companyId);
+        var reqA = new Requisition { CompanyId = companyId, DocumentNo = "REQ-OPT-A", BusinessDate = new DateOnly(2028, 2, 28),
+            RequesterId = 7, Status = RequisitionStatus.Approved };
+        foreach (var (lineNo, item) in new[] { (1, 11L), (2, 12L), (3, 13L), (4, 15L) })
+            reqA.Lines.Add(new RequisitionLine { CompanyId = companyId, LineNo = lineNo, ItemId = item,
+                RequiredDate = new DateOnly(2028, 3, 1), Quantity = 10m });
+        var reqB = new Requisition { CompanyId = companyId, DocumentNo = "REQ-OPT-B", BusinessDate = new DateOnly(2028, 2, 28),
+            RequesterId = 7, Status = RequisitionStatus.Approved };
+        reqB.Lines.Add(new RequisitionLine { CompanyId = companyId, LineNo = 1, ItemId = 14,
+            RequiredDate = new DateOnly(2028, 3, 1), Quantity = 10m });
+        var own = NewOrder(companyId, "PO-OPT-OWN", 7, 10, 20, new DateOnly(2028, 2, 29), "Draft", 101);
+        var colleague = NewOrder(companyId, "PO-OPT-DEPT", 8, 10, 20, new DateOnly(2028, 2, 29), "Approved", 101);
+        var hidden = NewOrder(companyId, "PO-OPT-HIDDEN", 9, 11, 21, new DateOnly(2028, 2, 29), "Approved", 101);
+        var deleted = NewOrder(companyId, "PO-OPT-DEL", 7, 10, 20, new DateOnly(2028, 2, 29), "Draft", 101);
+        deleted.IsDeleted = true;
+        deleted.DeletedAt = new DateTime(2028, 3, 1);
+        db.AddRange(reqA, reqB, own, colleague, hidden, deleted);
+        await db.SaveChangesAsync(Ct);
+        // A1 被兩張單引用也只列一次；A3 只在其他部門的單；A4 只在已刪單；未引用的請購行不列出。
+        foreach (var (order, lineNo, source) in new[] { (own, 1, reqA.Lines[0]), (own, 2, reqB.Lines[0]),
+            (colleague, 1, reqA.Lines[1]), (colleague, 2, reqA.Lines[0]), (hidden, 1, reqA.Lines[2]), (deleted, 1, reqA.Lines[3]) })
+            db.Add(new PurchaseOrderSourceLine { CompanyId = companyId, PurchaseOrderId = order.Id, LineNo = lineNo,
+                MaterialId = source.ItemId, RequisitionLineId = source.Id, Quantity = 1m, UnitPrice = 1m, TaxRatePercent = 0m });
+        db.Add(new PurchaseOrderSourceLine { CompanyId = companyId, PurchaseOrderId = own.Id, LineNo = 3,
+            MaterialId = 16, Quantity = 1m, UnitPrice = 1m, TaxRatePercent = 0m });
+        await db.SaveChangesAsync(Ct);
+        // 12 代表已刪物料：代碼·名稱保持 null（前端顯示 #ID）。
+        var md = new PurchaseFixedReferenceNames(items: new Dictionary<long, (string, string)>
+            { [11] = ("M-11", "Bolt"), [13] = ("M-13", "Nut"), [14] = ("M-14", "Washer") });
+
+        var department = await Query(db, companyId, DataScope.Department, names: md.Names)
+            .RequisitionLineOptionsAsync(new PagedRequest(), Ct);
+        Assert.Equal(3, department.TotalCount);
+        Assert.Equal([("REQ-OPT-A", 1, 11L, "M-11", "Bolt"), ("REQ-OPT-A", 2, 12L, null, null), ("REQ-OPT-B", 1, 14L, "M-14", "Washer")],
+            department.Items.Select(x => (x.DocumentNo, x.LineNo, x.ItemId, x.ItemCode, x.ItemName)));
+        Assert.Equal([reqA.Lines[0].Id, reqA.Lines[1].Id, reqB.Lines[0].Id], department.Items.Select(x => x.Id));
+        Assert.All(department.Items.Take(2), x => Assert.Equal(reqA.Id, x.RequisitionId));
+        Assert.Equal([reqA.Lines[0].Id, reqB.Lines[0].Id], (await Query(db, companyId, DataScope.Self, names: md.Names)
+            .RequisitionLineOptionsAsync(new PagedRequest(), Ct)).Items.Select(x => x.Id));
+        Assert.Equal(4, (await Query(db, companyId, names: md.Names).RequisitionLineOptionsAsync(new PagedRequest(), Ct)).TotalCount);
+        var second = await Query(db, companyId, DataScope.Department, names: md.Names)
+            .RequisitionLineOptionsAsync(new PagedRequest { Page = 2, PageSize = 1 }, Ct);
+        Assert.Equal((3L, reqA.Lines[1].Id), (second.TotalCount, Assert.Single(second.Items).Id));
+        Assert.Equal(reqB.Lines[0].Id, Assert.Single((await Query(db, companyId, DataScope.Department, names: md.Names)
+            .RequisitionLineOptionsAsync(new PagedRequest { Keyword = " opt-b " }, Ct)).Items).Id);
+        var otherCompanyId = TestCompanies.Next();
+        await using var other = Context(otherCompanyId);
+        Assert.Empty((await Query(other, otherCompanyId).RequisitionLineOptionsAsync(new PagedRequest(), Ct)).Items);
+        var noGrant = new PurchaseOrderQueryService(db, new RequisitionCompanyAccess(new FixedCompany(companyId)),
+            new FixedAuthorization(new UserCompanyAuthorization(7, companyId, 10, 20, false, new Dictionary<string, DataScope>())));
+        await Assert.ThrowsAsync<ForbiddenException>(() => noGrant.RequisitionLineOptionsAsync(new PagedRequest(), Ct));
+        await Assert.ThrowsAsync<RequestValidationException>(() => Query(db, companyId)
+            .RequisitionLineOptionsAsync(new PagedRequest { PageSize = 0 }, Ct));
+    }
+
+    [Fact]
     public async Task ListRejectsInvalidFiltersAndMissingViewGrant()
     {
         var companyId = TestCompanies.Next();
@@ -219,6 +279,8 @@ public sealed class PurchaseOrderListTests(TestDatabase database)
         Assert.Equal("RFQ-DETAIL", detail.RfqDocumentNo);
         var read = Assert.Single(detail.Lines);
         Assert.Equal(award.Id, read.AwardId);
+        // 介面 3.1 決標欄顯示詢價單號＋決標的詢價行號（RFQ-DETAIL #1），不顯示決標 ID。
+        Assert.Equal(1, read.AwardRfqLineNo);
         Assert.Equal(req.Id, read.RequisitionId);
         Assert.Equal("REQ-DETAIL", read.RequisitionDocumentNo);
         Assert.Equal(2, read.RequisitionLineNo);
@@ -237,12 +299,14 @@ public sealed class PurchaseOrderListTests(TestDatabase database)
         var historic = await Query(db, companyId).GetAsync(order.Id, Ct);
         Assert.Equal("RFQ-DETAIL", historic.RfqDocumentNo);
         Assert.Equal("REQ-DETAIL", Assert.Single(historic.Lines).RequisitionDocumentNo);
+        Assert.Equal(1, Assert.Single(historic.Lines).AwardRfqLineNo);
 
         db.Add(new PurchaseOrderSourceLine { CompanyId = companyId, PurchaseOrderId = order.Id, LineNo = 2,
             MaterialId = 11, Quantity = 1m, UnitPrice = 3m, TaxRatePercent = 0m });
         await db.SaveChangesAsync(Ct);
         var manual = Assert.Single((await Query(db, companyId).GetAsync(order.Id, Ct)).Lines, x => x.LineNo == 2);
         Assert.Null(manual.AwardId);
+        Assert.Null(manual.AwardRfqLineNo);
         Assert.Null(manual.RequisitionQuantity);
         Assert.Null(manual.RequisitionDocumentNo);
     }

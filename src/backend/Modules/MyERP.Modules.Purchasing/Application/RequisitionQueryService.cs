@@ -22,8 +22,9 @@ public sealed record RequisitionSummary(long Id, string DocumentNo, DateOnly Bus
     long? BranchId, long? DepartmentId, string? RequesterName = null);
 /// <summary>請購人篩選選項：可見請購上出現過的請購人；SYS 已無該用戶時 Name 為 null（前端顯示 #ID）。</summary>
 public sealed record RequisitionRequesterOption(long Id, string? Name);
+/// <summary>請購明細行；ItemCode／ItemName 是 GET 專用顯示欄位（經 MD Contracts 批次解析，已刪物料為 null）。</summary>
 public sealed record RequisitionLineDetail(long Id, int LineNo, long ItemId, DateOnly RequiredDate,
-    decimal Quantity, decimal OrderedQuantity, string? Remark);
+    decimal Quantity, decimal OrderedQuantity, string? Remark, string? ItemCode = null, string? ItemName = null);
 public sealed record RequisitionDetail(long Id, string DocumentNo, DateOnly BusinessDate,
     long RequesterId, RequisitionStatus Status, string? Remark, DateTime CreatedAt, int Version,
     IReadOnlyList<RequisitionLineDetail> Lines, long? BranchId, long? DepartmentId)
@@ -38,7 +39,7 @@ public sealed record RequisitionDetail(long Id, string DocumentNo, DateOnly Busi
 /// 請購人名稱只經 SYS Contracts（<see cref="IUserNameLookup"/>）每頁一次批次解析，不讀 SYS 用戶表。
 /// </summary>
 public sealed class RequisitionQueryService(MyErpDbContext db, RequisitionCompanyAccess access,
-    ICurrentAuthorization authorization, IUserNameLookup? users = null)
+    ICurrentAuthorization authorization, IUserNameLookup? users = null, PurchaseReferenceNames? references = null)
 {
     private async Task<IReadOnlyDictionary<long, string>> NamesAsync(IEnumerable<long> ids, CancellationToken token) =>
         users is null ? new Dictionary<long, string>() : await users.UsernamesAsync(ids.Distinct().ToArray(), token);
@@ -130,10 +131,17 @@ public sealed class RequisitionQueryService(MyErpDbContext db, RequisitionCompan
             ?? throw new NotFoundException("PUR.REQUISITION.NOT_FOUND", "Purchase requisition", id);
         access.EnsureVisible(document.CompanyId, id);
         var names = await NamesAsync([document.RequesterId], token);
+        // 物料代碼·名稱一次批次查詢（ADR-233）；已刪物料保持 null。
+        var saved = references is null || document.Lines.Count == 0 ? null
+            : await references.LoadAsync([], document.Lines.Select(x => x.ItemId), [], token);
         return new RequisitionDetail(document.Id, document.DocumentNo, document.BusinessDate,
             document.RequesterId, document.Status, document.Remark, document.CreatedAt, document.Version,
-            [.. document.Lines.OrderBy(x => x.LineNo).Select(x => new RequisitionLineDetail(x.Id, x.LineNo,
-                x.ItemId, x.RequiredDate, x.Quantity, x.OrderedQuantity, x.Remark))],
+            [.. document.Lines.OrderBy(x => x.LineNo).Select(x =>
+            {
+                var (itemCode, itemName) = saved is null ? (null, null) : saved.Item(x.ItemId);
+                return new RequisitionLineDetail(x.Id, x.LineNo, x.ItemId, x.RequiredDate, x.Quantity,
+                    x.OrderedQuantity, x.Remark, itemCode, itemName);
+            })],
             document.BranchId, document.DepartmentId)
         { RequesterName = names.GetValueOrDefault(document.RequesterId) };
     }

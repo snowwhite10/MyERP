@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, HostListener, effect, inject, signal, untracked, viewChild } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { HttpErrorResponse } from '@angular/common/http';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -15,8 +16,8 @@ import { ErpDialogService } from '../../shared/dialogs/dialog.service';
 import { HasUnsavedChanges } from '../../shared/document-page/unsaved-changes.guard';
 import { savedReferenceLabel } from '../../shared/reference-label';
 import { validRequisitionDate } from './requisition.service';
-import { QuotationContext, QuotationDetail, QuotationDraft, QuotationLine, QuotationQuery, QuotationStatus, QuotationSummary, RfqService,
-  quotationFieldErrors } from './rfq.service';
+import { QuotationContext, QuotationDetail, QuotationDraft, QuotationLine, QuotationQuery, QuotationStatus, QuotationSummary,
+  QuotationSupplierOption, RfqService, quotationFieldErrors } from './rfq.service';
 
 /** Explains why the currency select has no choice once the quote context has loaded. */
 export function currencyOptionReason(contextLoaded: boolean, count: number): string | null {
@@ -39,9 +40,11 @@ export function taxRateOptionReason(quoteDate: string, loadedFor: string | null,
       <header><h1>{{ 'pur.quotation.title' | translate }} · <span data-testid="pur-quotation-rfq">{{ rfqLabel() }}</span></h1>
         <a nz-button routerLink="/pur/rfqs" *erpHasPermission="'PUR.RFQ.VIEW'">{{ 'pur.quotation.back' | translate }}</a></header>
       <div class="filters">
-        <label>{{ 'pur.quotation.supplierId' | translate }} <input #supplierInput type="number" name="quotationSupplier" min="1" step="1"
-          autocomplete="off" [(ngModel)]="supplierId" data-testid="pur-quotation-supplier" />
-          @if (error() === 'pur.quotation.invalidSupplier') { <small role="alert">{{ 'pur.quotation.invalidSupplier' | translate }}</small> }</label>
+        <label>{{ 'pur.quotation.supplier' | translate }} <select name="quotationSupplier" autocomplete="off"
+          [(ngModel)]="supplierId" data-testid="pur-quotation-supplier">
+          <option [ngValue]="null">{{ 'pur.quotation.all' | translate }}</option>
+          @for (option of supplierOptions(); track option.supplierId) { <option [ngValue]="option.supplierId">{{ supplierOptionLabel(option) }}</option> }
+          @if (supplierId !== null && !isInvitedOption(supplierId)) { <option [ngValue]="supplierId">#{{ supplierId }}</option> }</select></label>
         <label>{{ 'pur.quotation.status' | translate }} <select name="quotationStatus" autocomplete="off"
           [(ngModel)]="status" data-testid="pur-quotation-status">
           <option value="">{{ 'pur.quotation.all' | translate }}</option>
@@ -96,7 +99,7 @@ export function taxRateOptionReason(quoteDate: string, loadedFor: string | null,
             <th>{{ 'pur.quotation.unitPrice' | translate }}</th><th>{{ 'pur.quotation.currency' | translate }}</th>
             <th>{{ 'pur.quotation.taxRate' | translate }}</th></tr></thead><tbody>
             @for (line of revision.lines; track line.id) { <tr [attr.data-testid]="'pur-quotation-line-' + line.id"><td>{{ revisionLine(line) }}</td>
-              <td>{{ line.unitPrice }}</td><td>{{ line.currencyCode }}</td><td>{{ taxRateLabel(line.taxRateId) }}</td></tr> }
+              <td>{{ line.unitPrice }}</td><td>{{ line.currencyCode }}</td><td>{{ taxRateLabel(line.taxRateId, line.taxRateCode) }}</td></tr> }
           </tbody></table>
         </section> }
       </section> }
@@ -183,11 +186,12 @@ export class QuotationPage implements HasUnsavedChanges {
   readonly saving = signal(false); readonly conflict = signal(false);
   readonly validation = signal<string[]>([]); readonly success = signal<string | null>(null);
   readonly serverValidation = signal<string[]>([]);
-  private readonly supplierInput = viewChild<ElementRef<HTMLInputElement>>('supplierInput');
   private readonly validOnInput = viewChild<ElementRef<HTMLInputElement>>('validOnInput');
+  /** The RFQ's invited suppliers for the filter (QUOTATION.VIEW); empty when they cannot load, so only "All" and a linked #ID remain. */
+  readonly supplierOptions = signal<QuotationSupplierOption[]>([]);
   supplierId: number | null = null; status = ''; validOn = '';
   private applied: Pick<QuotationQuery, 'supplierId' | 'status' | 'validOn'> = {};
-  private listGeneration = 0; private detailGeneration = 0; private firstLoad = true;
+  private listGeneration = 0; private detailGeneration = 0; private supplierOptionsGeneration = 0; private firstLoad = true;
   constructor() {
     const params = this.route.snapshot.queryParamMap;
     const supplier = Number(params.get('supplierId'));
@@ -201,6 +205,7 @@ export class QuotationPage implements HasUnsavedChanges {
     // 報價上下文缺稅率時（舊回應或錯誤回應）視為沒有選項，不中斷頁面。
     effect(() => { for (const rate of this.taxRates() ?? []) this.seenTaxRates.set(rate.id, rate); });
     effect(() => { this.company.current(); untracked(() => {
+      this.loadSupplierOptions();
       if (this.firstLoad) { this.firstLoad = false; this.search(false); }
       else {
         ++this.listGeneration; ++this.detailGeneration;
@@ -260,10 +265,22 @@ export class QuotationPage implements HasUnsavedChanges {
     const itemId = line.itemId ?? this.rfq()?.lines.find(x => x.id === line.rfqLineId)?.itemId ?? null;
     return itemId === null ? String(lineNo) : `${lineNo} · ${savedReferenceLabel(line.itemCode, line.itemName, itemId)}`;
   }
-  /** Input tax rate code and percent from the quote context's rates; `#id` when the rate is not among them. */
-  taxRateLabel(id: number): string {
+  /**
+   * Input tax rate code and percent from the quote context's rates; otherwise the tax code saved with the line (readers without
+   * QUOTE have no context); `#id` when neither knows the rate.
+   */
+  taxRateLabel(id: number, savedCode?: string | null): string {
     const rate = this.taxRates().find(x => x.id === id) ?? this.seenTaxRates.get(id);
-    return rate ? `${rate.code} (${rate.ratePercent}%)` : `#${id}`;
+    return rate ? `${rate.code} (${rate.ratePercent}%)` : savedCode || `#${id}`;
+  }
+  supplierOptionLabel(option: QuotationSupplierOption): string { return savedReferenceLabel(option.code, option.name, option.supplierId); }
+  isInvitedOption(id: number): boolean { return this.supplierOptions().some(x => x.supplierId === id); }
+  private loadSupplierOptions(): void {
+    const current = ++this.supplierOptionsGeneration;
+    this.supplierOptions.set([]);
+    this.api.quotationSupplierOptions(this.rfqId).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: options => { if (current === this.supplierOptionsGeneration) this.supplierOptions.set(Array.isArray(options) ? options : []); },
+      error: () => { if (current === this.supplierOptionsGeneration) this.supplierOptions.set([]); } });
   }
   statusKey(status: QuotationStatus): string { return 'pur.quotation.' + status.toLowerCase(); }
   private clearError(): void { this.error.set(null); this.traceId.set(null); }
@@ -284,9 +301,6 @@ export class QuotationPage implements HasUnsavedChanges {
     queryParams: { supplierId: this.applied.supplierId ?? null, status: this.applied.status || null,
       validOn: this.applied.validOn || null, page: this.page() > 1 ? this.page() : null } }); }
   search(resetPage = true): void {
-    if (this.supplierId !== null && (!Number.isSafeInteger(this.supplierId) || this.supplierId <= 0)) {
-      this.error.set('pur.quotation.invalidSupplier'); this.supplierInput()?.nativeElement.focus(); return;
-    }
     if (this.validOn && !validRequisitionDate(this.validOn)) {
       this.error.set('pur.quotation.invalidDate'); this.validOnInput()?.nativeElement.focus(); return;
     }

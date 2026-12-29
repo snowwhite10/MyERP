@@ -19,7 +19,8 @@ export function requesterLabel(x: { requesterId: number; requesterName?: string 
   return x.requesterName || `#${x.requesterId}`;
 }
 export interface RequisitionLine { id: number; lineNo: number; itemId: number; requiredDate: string;
-  quantity: number; orderedQuantity: number; remark: string | null }
+  quantity: number; orderedQuantity: number; remark: string | null;
+  /** Saved MD item code·name (GET only; null when the item was deleted). */ itemCode?: string | null; itemName?: string | null }
 export interface RequisitionApprovalHistory { instanceId: number; status: string; submittedAt: string;
   steps: { stepNo: number; name: string; status: string; actedBy: number | null;
     actedAt: string | null; comment: string | null }[] }

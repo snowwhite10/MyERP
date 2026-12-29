@@ -104,6 +104,18 @@ public sealed class PurchaseOrdersController(PurchaseOrderDraftService drafts,
     public Task<PagedResult<PurchaseOrderRequisitionOption>> RequisitionOptions([FromQuery] PagedRequest request,
         [FromQuery] long? itemId, CancellationToken token) => options.RequisitionOptionsAsync(request, itemId, token);
 
+    /// <summary>
+    /// 列表「請購行」篩選選項：VIEW 即可；只返回該資料範圍內採購單已引用的請購行（請購單號·行號·物料），關鍵字比對請購單號。
+    /// </summary>
+    [HttpGet("requisition-line-options")]
+    [RequirePermission(PurchasingPermissions.OrderView)]
+    [ProducesResponseType<PagedResult<PurchaseOrderRequisitionLineOption>>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden)]
+    public Task<PagedResult<PurchaseOrderRequisitionLineOption>> RequisitionLineOptions([FromQuery] PagedRequest request,
+        CancellationToken token) => queries.RequisitionLineOptionsAsync(request, token);
+
     /// <summary>讀取 VIEW 範圍內的保存行、詢價與決標來源、請購原量／已轉量／餘量及 SYS 歷次審批；先驗單據範圍。</summary>
     [HttpGet("{id:long}")]
     [RequirePermission(PurchasingPermissions.OrderView)]

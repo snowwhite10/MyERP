@@ -14,7 +14,8 @@ import { fetchAllPages, OPTION_PAGE_SIZE } from '../../shared/list-page/fetch-al
 import { apiErrorTraceId, apiValidationDetails } from '../../core/http/api-error';
 import { ErpDialogService } from '../../shared/dialogs/dialog.service';
 import { ApiErrorDisplay } from '../../shared/api-error-display';
-import { RequisitionDetail, RequisitionRequesterOption, RequisitionService, RequisitionStatus, RequisitionSummary,
+import { savedReferenceLabel } from '../../shared/reference-label';
+import { RequisitionDetail, RequisitionLine, RequisitionRequesterOption, RequisitionService, RequisitionStatus, RequisitionSummary,
   requesterLabel } from './requisition.service';
 import { REQUISITION_CSV_LIMIT, requisitionCsv, requisitionCsvRowCount } from './requisition-csv';
 
@@ -74,7 +75,7 @@ import { REQUISITION_CSV_LIMIT, requisitionCsv, requisitionCsvRowCount } from '.
         @if (d.remark) { <p>{{ 'pur.requisition.remark' | translate }}: {{ d.remark }}</p> }
         <table><thead><tr><th>#</th><th>{{ 'pur.requisition.item' | translate }}</th><th>{{ 'pur.requisition.requiredDate' | translate }}</th>
           <th>{{ 'pur.requisition.quantity' | translate }}</th><th>{{ 'pur.requisition.orderedQuantity' | translate }}</th><th>{{ 'pur.requisition.remark' | translate }}</th></tr></thead>
-          <tbody>@for (line of d.lines; track line.id) { <tr><td>{{ line.lineNo }}</td><td>{{ line.itemId }}</td><td>{{ line.requiredDate }}</td>
+          <tbody>@for (line of d.lines; track line.id) { <tr><td>{{ line.lineNo }}</td><td [attr.data-testid]="'pur-requisition-line-item-' + line.lineNo">{{ item(line) }}</td><td>{{ line.requiredDate }}</td>
             <td>{{ line.quantity }}</td><td>{{ line.orderedQuantity }}</td><td>{{ line.remark }}</td></tr> }</tbody></table>
         <section class="history"><h3>{{ 'pur.requisition.approvalHistory' | translate }}</h3>
           @if (!d.approvalHistory.length) { <p>{{ 'pur.requisition.noHistory' | translate }}</p> }
@@ -111,6 +112,8 @@ export class RequisitionPage {
     this.requesterId = null; this.loadRequesters(); this.search(); }); }); }
   /** The requester's account name, else `#id` (SYS no longer has the user). */
   requester(row: Pick<RequisitionSummary, 'requesterId' | 'requesterName'>): string { return requesterLabel(row); }
+  /** Saved item "code · name"; `#id` when the item was deleted. */
+  item(line: RequisitionLine): string { return savedReferenceLabel(line.itemCode, line.itemName, line.itemId); }
   requesterOptionLabel(option: RequisitionRequesterOption): string { return option.name || `#${option.id}`; }
   /** A failed option load leaves only "All requesters"; the list itself still loads and reports its own errors. */
   private loadRequesters(): void { const current = ++this.requesterGeneration; this.requesters.set([]);
@@ -185,7 +188,7 @@ export class RequisitionPage {
       try {
         const count = requisitionCsvRowCount(details);
         if (count === 0) { this.notice.set('pur.requisition.noExport'); return; }
-        const headers = ['number', 'date', 'status', 'requesterId', 'lineNo', 'item', 'requiredDate',
+        const headers = ['number', 'date', 'status', 'requesterId', 'lineNo', 'itemId', 'requiredDate',
           'quantity', 'orderedQuantity', 'remark'].map(key => this.translate.instant(`pur.requisition.${key}`));
         const csv = requisitionCsv(details, headers);
         const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));

@@ -19,7 +19,8 @@ describe('PUR-CMP-LABEL 介面 3.15 readable references', () => {
     taxRateFrom: '2020-01-01', taxRateTo: null, baseNet: 4800, baseTax: 240, baseGross: 5040, status: 'Active',
     supplierCode: code, supplierName: code ? `Supplier ${code}` : null });
   const comparison = (rfqDocumentNo: string | null) => ({ rfqId: 3, comparisonDate: '2026-12-28', baseCurrencyCode: 'MYR', rfqDocumentNo,
-    lines: [{ rfqLineId: 4, lineNo: 1, quantity: 80, offers: [offer(5, 6, 'S0006', null), offer(6, 5, null, 12)] }] });
+    lines: [{ rfqLineId: 4, lineNo: 1, quantity: 80, offers: [{ ...offer(5, 6, 'S0006', null), taxRateCode: 'INVAT5' },
+      { ...offer(6, 5, null, 12), taxRateCode: null }] }] });
   const award = { id: 21, rfqLineId: 4, quotationId: 5, supplierId: 6, reason: 'Best cost', quantity: 80, unitPrice: 60,
     currencyCode: 'MYR', baseCurrencyCode: 'MYR', taxRatePercent: 5, exchangeRate: 1, exchangeRateId: null, exchangeRateFrom: '2026-12-28',
     exchangeRateTo: null, comparisonDate: '2026-12-28', baseNet: 4800, baseTax: 240, baseGross: 5040, purchaseOrderId: null, purchaseOrderNo: null };
@@ -51,6 +52,13 @@ describe('PUR-CMP-LABEL 介面 3.15 readable references', () => {
     expect(text('pur-comparison-supplier-5')).toBe('S0006 · Supplier S0006');
     expect(text('pur-comparison-supplier-6')).toBe('#5');
     expect(element.querySelector('[data-testid="pur-comparison-line-1"] th')?.textContent?.trim()).toBe('Supplier');
+  });
+
+  it('names the input tax rate by its tax code, keeping #ID only when Master Data has no code for it', async () => {
+    const { text } = await create(comparison('RFQ2026110003'));
+    expect(text('pur-comparison-offer-5')).toContain('· INVAT5');
+    expect(text('pur-comparison-offer-5')).not.toContain('#2');
+    expect(text('pur-comparison-offer-6')).toContain('· #2');
   });
 
   it('shows a dash, not "#—", when the exchange rate has no source record', async () => {

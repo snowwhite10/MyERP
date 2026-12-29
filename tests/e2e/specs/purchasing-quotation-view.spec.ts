@@ -14,8 +14,15 @@ const rfqContext = { id: 17, documentNo: 'RFQ-0017', status: 'Sent',
   lines: [{ id: 170, lineNo: 1 }], invitations: [{ id: 171, supplierId: 7,
     supplierCodeSnapshot: 'SUP-7', supplierNameSnapshot: 'Saved supplier' }] };
 
+/** Invited suppliers for the 介面 3.14 supplier filter (QUOTATION.VIEW is enough). */
+const supplierOptions = [{ supplierId: 7, code: 'SUP-7', name: 'Saved supplier' },
+  { supplierId: 8, code: 'SUP-8', name: 'Other supplier' }, { supplierId: 9, code: 'SUP-9', name: 'Third supplier' }];
+const isSupplierOptions = (url: string) => new URL(url).pathname.endsWith('/quotations/supplier-options');
+
 test.beforeEach(async ({ page }) => {
   await page.route('**/api/v1/pur/rfqs/17/quotation-context**', route => route.fulfill({ json: { rfq: rfqContext, currencies: [], taxRates: [] } }));
+  // Registered first, so the list handlers of each test fall back to it for the supplier options.
+  await page.route('**/api/v1/pur/rfqs/17/quotations/supplier-options', route => route.fulfill({ json: supplierOptions }));
 });
 
 async function capture(page: Page, state: string): Promise<void> {
@@ -31,6 +38,7 @@ test('PUR-QUOTE-UI-001 lists saved offers and every immutable revision in three 
   async ({ page }) => {
     const requests: string[] = [];
     await page.route('**/api/v1/pur/rfqs/17/quotations**', route => {
+      if (isSupplierOptions(route.request().url())) return route.fallback();
       const url = new URL(route.request().url()); requests.push(url.pathname);
       return route.fulfill({ json: url.pathname.endsWith('/31') ? detail : { items: [quotation], totalCount: 1 } });
     });
@@ -61,6 +69,7 @@ test('PUR-QUOTE-UI-002 validates filters, shares paging and clears stale detail 
     pageErrors.allowApi5xx(/\/api\/v1\/pur\/rfqs\/17\/quotations/, 500);
     const queries: URL[] = [];
     await page.route('**/api/v1/pur/rfqs/17/quotations**', route => {
+      if (isSupplierOptions(route.request().url())) return route.fallback();
       const url = new URL(route.request().url());
       if (url.pathname.endsWith('/31')) return route.fulfill({ json: detail });
       queries.push(url);
@@ -69,25 +78,26 @@ test('PUR-QUOTE-UI-002 validates filters, shares paging and clears stale detail 
       const items = url.searchParams.get('supplierId') === '8' ? [] : [quotation];
       return route.fulfill({ json: { items, totalCount: items.length } });
     });
-    await page.goto('/pur/rfqs/17/quotations');
-    await expect(page.getByTestId('pur-quotation-row-31')).toBeVisible();
-    const before = queries.length;
-    await page.getByTestId('pur-quotation-supplier').fill('0');
-    await page.getByTestId('pur-quotation-search').click();
-    await expect(page.getByTestId('pur-quotation-error')).toContainText('正整數');
-    await expect(page.getByTestId('pur-quotation-supplier')).toBeFocused();
+    // 供應商篩選是本詢價邀請供應商的下拉選單（代碼 · 名稱），無法輸入無效 ID；日期篩選仍在查詢前驗證。
+    await page.goto('/pur/rfqs/17/quotations?validOn=2026-02-30');
+    await expect(page.getByTestId('pur-quotation-error')).toContainText('有效日期');
+    await expect(page.getByTestId('pur-quotation-supplier').locator('option'))
+      .toHaveText(['全部', 'SUP-7 · Saved supplier', 'SUP-8 · Other supplier', 'SUP-9 · Third supplier']);
     await capture(page, 'validation-light-zh-Hant');
     await chooseTheme(page, 'dark'); await capture(page, 'validation-dark-zh-Hant');
     await chooseTheme(page, 'light');
-    expect(queries).toHaveLength(before);
-    await page.getByTestId('pur-quotation-supplier').fill('8');
+    expect(queries).toHaveLength(0);
+    await page.getByTestId('pur-quotation-valid-on').fill('');
+    await page.getByTestId('pur-quotation-search').click();
+    await expect(page.getByTestId('pur-quotation-row-31')).toBeVisible();
+    await page.getByTestId('pur-quotation-supplier').selectOption({ label: 'SUP-8 · Other supplier' });
     await page.getByTestId('pur-quotation-search').click();
     await expect(page.getByTestId('pur-quotation-table')).toContainText('沒有符合的報價');
     await expect(page).toHaveURL(/supplierId=8/);
     await capture(page, 'no-results-light-zh-Hant');
     await chooseTheme(page, 'dark'); await capture(page, 'no-results-dark-zh-Hant');
     await chooseTheme(page, 'light');
-    await page.getByTestId('pur-quotation-supplier').fill('');
+    await page.getByTestId('pur-quotation-supplier').selectOption({ label: '全部' });
     await page.getByTestId('pur-quotation-status').selectOption('Awarded');
     await page.getByTestId('pur-quotation-search').click();
     await expect(page.getByTestId('pur-quotation-error')).toContainText('quotation-trace');
@@ -95,6 +105,7 @@ test('PUR-QUOTE-UI-002 validates filters, shares paging and clears stale detail 
     await capture(page, 'server-error-light-zh-Hant');
     await chooseTheme(page, 'dark'); await capture(page, 'server-error-dark-zh-Hant');
     expect(queries.at(-1)?.searchParams.get('status')).toBe('Awarded');
+    expect(queries.at(-1)?.searchParams.has('supplierId')).toBe(false);
   });
 
 test('PUR-QUOTE-UI-002 ignores delayed results and explains a disconnected list',
@@ -103,6 +114,7 @@ test('PUR-QUOTE-UI-002 ignores delayed results and explains a disconnected list'
     let releaseOld: (() => void) | undefined;
     const oldPending = new Promise<void>(resolve => { releaseOld = resolve; });
     await page.route('**/api/v1/pur/rfqs/17/quotations**', async route => {
+      if (isSupplierOptions(route.request().url())) return route.fallback();
       const url = new URL(route.request().url());
       if (url.searchParams.get('status') === 'Active') return route.abort();
       if (url.searchParams.get('supplierId') === '8') {
@@ -114,9 +126,9 @@ test('PUR-QUOTE-UI-002 ignores delayed results and explains a disconnected list'
     });
     await page.goto('/pur/rfqs/17/quotations');
     await expect(page.getByTestId('pur-quotation-row-31')).toBeVisible();
-    await page.getByTestId('pur-quotation-supplier').fill('8');
+    await page.getByTestId('pur-quotation-supplier').selectOption({ label: 'SUP-8 · Other supplier' });
     await page.getByTestId('pur-quotation-search').click();
-    await page.getByTestId('pur-quotation-supplier').fill('9');
+    await page.getByTestId('pur-quotation-supplier').selectOption({ label: 'SUP-9 · Third supplier' });
     await page.getByTestId('pur-quotation-search').click();
     await expect(page.getByTestId('pur-quotation-table')).toContainText('沒有符合的報價');
     releaseOld!();
@@ -132,6 +144,7 @@ test('PUR-QUOTE-UI-002 ignores delayed results and explains a disconnected list'
 test('PUR-QUOTE-UI-002 rejects an invalid validity date from a shared URL without querying', async ({ page }) => {
   let requests = 0;
   await page.route('**/api/v1/pur/rfqs/17/quotations**', route => {
+    if (isSupplierOptions(route.request().url())) return route.fallback();
     requests++; return route.fulfill({ json: { items: [], totalCount: 0 } });
   });
   await page.goto('/pur/rfqs/17/quotations?validOn=2026-02-30');
@@ -158,6 +171,7 @@ test('PUR-QUOTE-UI-003 clears company data and rejects a deleted or out-of-scope
     pageErrors.allow(/Failed to load resource: the server responded with a status of 404/);
     let missing = false;
     await page.route('**/api/v1/pur/rfqs/17/quotations**', route => {
+      if (isSupplierOptions(route.request().url())) return route.fallback();
       const url = new URL(route.request().url());
       if (url.pathname.endsWith('/31')) return route.fulfill(missing
         ? { status: 404, json: { errorCode: 'PUR.QUOTATION.NOT_FOUND' } } : { json: detail });
@@ -186,19 +200,28 @@ test('PUR-QUOTE-UI-003 clears company data and rejects a deleted or out-of-scope
     await chooseTheme(page, 'dark'); await capture(page, 'not-found-dark-zh-Hant');
   });
 
-test('PUR-QUOTE-UI-003 clears prior company rows even when a draft filter is invalid', async ({ page }) => {
-  await page.route('**/api/v1/pur/rfqs/17/quotations**', route =>
-    route.fulfill({ json: new URL(route.request().url()).pathname.endsWith('/31')
-      ? detail : { items: [quotation], totalCount: 1 } }));
+test('PUR-QUOTE-UI-003 clears prior company rows even when a draft filter was not searched yet', async ({ page }) => {
+  const queries: URL[] = [];
+  await page.route('**/api/v1/pur/rfqs/17/quotations**', route => {
+    if (isSupplierOptions(route.request().url())) return route.fallback();
+    const url = new URL(route.request().url());
+    if (url.pathname.endsWith('/31')) return route.fulfill({ json: detail });
+    queries.push(url);
+    const items = route.request().headers()['x-company-id'] === '2' ? [] : [quotation];
+    return route.fulfill({ json: { items, totalCount: items.length } });
+  });
   await page.goto('/pur/rfqs/17/quotations');
   await page.getByTestId('pur-quotation-row-31').getByRole('button').click();
   await expect(page.getByTestId('pur-quotation-detail')).toBeVisible();
-  await page.getByTestId('pur-quotation-supplier').fill('0');
+  await page.getByTestId('pur-quotation-supplier').selectOption({ label: 'SUP-8 · Other supplier' });
   await page.getByTestId('layout-company-select').click();
   await page.locator('nz-option-item', { hasText: 'HK01 Hong Kong' }).click();
   await expect(page.getByTestId('pur-quotation-row-31')).toHaveCount(0);
   await expect(page.getByTestId('pur-quotation-detail')).toHaveCount(0);
-  await expect(page.getByTestId('pur-quotation-error')).toContainText('正整數');
+  await expect(page.getByTestId('pur-quotation-table')).toContainText('沒有符合的報價');
+  // The drafted supplier is applied with the new company's list query and stays selected.
+  expect(queries.at(-1)?.searchParams.get('supplierId')).toBe('8');
+  await expect(page.getByTestId('pur-quotation-supplier').locator('option:checked')).toHaveText('SUP-8 · Other supplier');
 });
 
 test('PUR-QUOTE-UI-004 opens the authorized quotation view from saved RFQ detail', async ({ page }) => {
@@ -211,6 +234,7 @@ test('PUR-QUOTE-UI-004 opens the authorized quotation view from saved RFQ detail
       supplierNameSnapshot: 'Saved supplier', sentAt: '2026-10-21T09:00:00' }] };
   await page.route('**/api/v1/pur/rfqs**', route => {
     const url = new URL(route.request().url());
+    if (isSupplierOptions(route.request().url())) return route.fallback();
     if (url.pathname.endsWith('/17')) return route.fulfill({ json: rfq });
     if (url.pathname.endsWith('/quotations')) return route.fulfill({ json: { items: [quotation], totalCount: 1 } });
     return route.fulfill({ json: { items: [rfq], totalCount: 1 } });

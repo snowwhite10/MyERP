@@ -166,6 +166,63 @@ public sealed class PurchaseOrderOptionsHttpTests(TestDatabase database) : IAsyn
             Assert.Equal(HttpStatusCode.BadRequest, (await SendAsync(http, $"{Route}/{invalid}", creatorToken, company)).StatusCode);
     }
 
+    [Fact]
+    public async Task RequisitionLineFilterOptionsNeedViewAndShowItemCodeName()
+    {
+        var company = await NewCompanyAsync("PO line options");
+        using var http = factory.CreateClient();
+        var (viewerId, viewerToken) = await CreateUserAsync(http);
+        var (creatorId, creatorToken) = await CreateUserAsync(http);
+        await GrantAsync(viewerId, company, DataScope.Company, PurchasingPermissions.OrderView);
+        await GrantAsync(creatorId, company, DataScope.Company, PurchasingPermissions.OrderCreate);
+        long lineId;
+        string itemCode, documentNo;
+        await using (var db = Context(company))
+        {
+            var uom = new UnitOfMeasure { CompanyId = company, Code = "EA", Name = "Each", DecimalPlaces = 6 };
+            db.Add(uom);
+            await db.SaveChangesAsync(Ct);
+            var item = new Item { CompanyId = company, Code = "I" + Guid.NewGuid().ToString("N")[..8],
+                Name = "PO filter part", BaseUomId = uom.Id };
+            db.Add(item);
+            await db.SaveChangesAsync(Ct);
+            var requisition = new Requisition { CompanyId = company, DocumentNo = "RQL-" + Guid.NewGuid().ToString("N")[..8],
+                BusinessDate = new DateOnly(2028, 2, 29), RequesterId = 7, Status = RequisitionStatus.Approved };
+            requisition.Lines.Add(new RequisitionLine { CompanyId = company, LineNo = 3, ItemId = item.Id,
+                RequiredDate = new DateOnly(2028, 3, 2), Quantity = 5m });
+            db.Add(requisition);
+            await db.SaveChangesAsync(Ct);
+            (lineId, itemCode, documentNo) = (requisition.Lines[0].Id, item.Code, requisition.DocumentNo!);
+        }
+        var stamper = new AuditStamper(new FixedClock(new DateTime(2028, 2, 29)), new FixedUser(7), new FixedCompany(company));
+        await using (var orders = new MyErpDbContext(new DbContextOptionsBuilder<MyErpDbContext>()
+            .UseMyErpSqlServer(database.ConnectionString).AddInterceptors(new AuditSaveChangesInterceptor(stamper)).Options,
+            [new RequisitionDbModel(), new RfqDbModel(), new QuotationDbModel(), new RfqAwardDbModel(),
+                new PurchaseInvoiceSourceDbModel()], new FixedCompany(company)))
+        {
+            var order = new PurchaseOrderSource { CompanyId = company, DocumentNo = "PO-LINE-OPT", OwnerId = 7,
+                BusinessDate = new DateOnly(2028, 2, 29), Status = "Draft", SupplierId = 1, Currency = "TWD" };
+            orders.Add(order);
+            await orders.SaveChangesAsync(Ct);
+            orders.Add(new PurchaseOrderSourceLine { CompanyId = company, PurchaseOrderId = order.Id, LineNo = 1,
+                MaterialId = 1, RequisitionLineId = lineId, Quantity = 1m, UnitPrice = 1m, TaxRatePercent = 0m });
+            await orders.SaveChangesAsync(Ct);
+        }
+
+        var path = $"{Route}/requisition-line-options";
+        Assert.Equal(HttpStatusCode.Unauthorized, (await http.GetAsync(path, Ct)).StatusCode);
+        await AssertProblemAsync(await SendAsync(http, path, creatorToken, company),
+            HttpStatusCode.Forbidden, "COMMON.PERMISSION.DENIED");
+        // 介面 3.1：檢視者即可選請購行，回請購單號·行號及 MD 物料代碼·名稱。
+        var options = await ReadAsync(http, path + "?pageSize=20", viewerToken, company);
+        var only = Assert.Single(options.GetProperty("items").EnumerateArray());
+        Assert.Equal((lineId, documentNo, 3, itemCode, "PO filter part"), (only.GetProperty("id").GetInt64(),
+            only.GetProperty("documentNo").GetString(), only.GetProperty("lineNo").GetInt32(),
+            only.GetProperty("itemCode").GetString(), only.GetProperty("itemName").GetString()));
+        Assert.Equal(0, (await ReadAsync(http, path + "?keyword=NO-MATCH", viewerToken, company)).GetProperty("totalCount").GetInt64());
+        Assert.Equal(HttpStatusCode.BadRequest, (await SendAsync(http, path + "?pageSize=0", viewerToken, company)).StatusCode);
+    }
+
     private static async Task<JsonElement> ReadAsync(HttpClient http, string path, string token, long company)
     {
         var response = await SendAsync(http, path, token, company);

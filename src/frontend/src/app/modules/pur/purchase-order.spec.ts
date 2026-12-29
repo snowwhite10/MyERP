@@ -4,7 +4,7 @@ import { ANIMATION_MODULE_TYPE, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { provideNzIcons } from 'ng-zorro-antd/icon';
-import { of, TimeoutError } from 'rxjs';
+import { Observable, of, TimeoutError } from 'rxjs';
 import { vi } from 'vitest';
 import enPur from '../../../../public/i18n/en/pur.json';
 import hansPur from '../../../../public/i18n/zh-Hans/pur.json';
@@ -29,10 +29,10 @@ const list = (...rows: object[]) => JSON.stringify({ items: rows, totalCount: ro
 const detailJson = (id = 1, history = true) => `{"id":${id},"documentNo":"PO-${id}","status":"Approved","version":3,"supplierId":5,"supplierCode":"S005","supplierName":"Acme Supply","rfqId":9,
   "rfqDocumentNo":"RFQ-0009","businessDate":"2026-11-20","currency":"USD","baseCurrencyCode":"TWD","exchangeRate":31.5,
   "baseNet":12345678901.123456,"baseTax":5,"baseGross":12345678906.123456,"remark":"Keep terms","ownerId":1,"branchId":null,"departmentId":null,
-  "lines":[{"id":11,"lineNo":1,"itemId":77,"requisitionLineId":44,"awardId":21,"quantity":1.123456,"unitPrice":10,"taxRateId":3,"taxRatePercent":5,
+  "lines":[{"id":11,"lineNo":1,"itemId":77,"itemCode":"M-77","itemName":"Bolt","awardRfqLineNo":1,"requisitionLineId":44,"awardId":21,"quantity":1.123456,"unitPrice":10,"taxRateId":3,"taxRatePercent":5,
   "originalNet":11.23456,"originalTax":0.56,"originalGross":11.79456,"baseNet":1,"baseTax":0,"baseGross":1,"requisitionId":4,
   "requisitionDocumentNo":"PR-0004","requisitionLineNo":2,"requisitionQuantity":10,"requisitionOrderedQuantity":3.5,"requisitionRemainingQuantity":6.5},
-  {"id":12,"lineNo":2,"itemId":78,"requisitionLineId":null,"awardId":null,"quantity":2,"unitPrice":1,"taxRateId":3,"taxRatePercent":5,
+  {"id":12,"lineNo":2,"itemId":78,"itemCode":null,"itemName":null,"awardRfqLineNo":null,"requisitionLineId":null,"awardId":null,"quantity":2,"unitPrice":1,"taxRateId":3,"taxRatePercent":5,
   "originalNet":2,"originalTax":0.1,"originalGross":2.1,"baseNet":63,"baseTax":3.15,"baseGross":66.15,"requisitionId":null,
   "requisitionDocumentNo":null,"requisitionLineNo":null,"requisitionQuantity":null,"requisitionOrderedQuantity":null,"requisitionRemainingQuantity":null}],
   "approvalHistory":${history ? '[{"instanceId":8,"status":"Approved","submittedAt":"2026-11-21T09:00:00","steps":[{"stepNo":1,"name":"Manager","status":"Approved","actedBy":2,"actedAt":"2026-11-21T10:30:00","comment":"OK to buy"}]},{"instanceId":7,"status":"Rejected","submittedAt":"2026-11-20T09:00:00","steps":[{"stepNo":1,"name":"Manager","status":"Rejected","actedBy":2,"actedAt":"2026-11-20T11:00:00","comment":"Price too high"}]}]' : '[]'}}`;
@@ -141,6 +141,15 @@ describe('PUR-PO-UI 介面 3.1 purchase order page', () => {
     expect(ctx.text('pur-order-line-1')).toContain('PR-0004 #2');
     expect(ctx.text('pur-order-line-1')).toContain('6.5');
     expect(ctx.text('pur-order-line-2')).toContain('—');
+    // Item code · name instead of the item ID (a deleted item keeps #ID); the award reads RFQ no. + awarded RFQ line, not the award ID.
+    const lineHeads = [...ctx.element.querySelectorAll('[data-testid="pur-order-lines"] th')].map(x => x.textContent?.trim());
+    expect(lineHeads).toContain('Item');
+    expect(lineHeads).toContain('RFQ award');
+    expect(ctx.text('pur-order-line-item-1')).toBe('M-77 · Bolt');
+    expect(ctx.text('pur-order-line-item-2')).toBe('#78');
+    expect(ctx.text('pur-order-line-award-1')).toBe('RFQ-0009 #1');
+    expect(ctx.text('pur-order-line-award-2')).toBe('—');
+    expect(ctx.text('pur-order-line-1')).not.toMatch(/#77|#21\b|\b21\b/);
     expect(ctx.text('pur-order-round-7')).toContain('Price too high');
     expect(ctx.text('pur-order-round-8')).toContain('OK to buy');
     expect(detail.indexOf('OK to buy')).toBeLessThan(detail.indexOf('Price too high'));
@@ -263,6 +272,41 @@ describe('PUR-PO-UI 介面 3.1 purchase order page', () => {
     ctx.by('pur-order-supplier-clear')!.click(); ctx.fixture.detectChanges();
     expect(ctx.view.filter.supplierId).toBeNull();
     expect(ctx.text('pur-order-supplier-picked')).toBe('All suppliers');
+    select.mockRestore();
+  });
+
+  it('PUR-PO-UI-010 every viewer picks the requisition line filter by requisition no. · line · item instead of typing a line ID', async () => {
+    const ctx = await create();
+    expect(ctx.by('pur-order-source')).toBeNull();
+    expect(ctx.text('pur-order-source-picked')).toBe('All requisition lines');
+    expect(ctx.by('pur-order-source-clear')).toBeNull();
+    // A line set by a link that was not picked here shows its ID.
+    ctx.view.filter.requisitionLineId = 45;
+    expect(ctx.view.sourceFilterText()).toBe('#45');
+    ctx.view.clearSource();
+    expect(ctx.view.sourceFilterText()).toBeNull();
+    const select = vi.spyOn(TestBed.inject(ErpDialogService), 'select').mockReturnValue(of([{ id: 44, requisitionId: 4,
+      documentNo: 'PR-0004', lineNo: 2, itemId: 77, itemCode: 'M-77', itemName: 'Bolt' }]) as never);
+    ctx.by('pur-order-source-choose')!.click(); ctx.fixture.detectChanges();
+    const options = select.mock.calls[0][0] as unknown as { titleKey: string; load: (q: object) => unknown;
+      columns: readonly { value: (row: object) => string }[] };
+    expect(options.titleKey).toBe('pur.order.sourceFilter.title');
+    expect(options.columns.map(c => c.value({ id: 46, requisitionId: 5, documentNo: 'PR-0005', lineNo: 3, itemId: 79,
+      itemCode: null, itemName: null }))).toEqual(['PR-0005', '3', '#79']);
+    expect(ctx.text('pur-order-source-picked')).toBe('PR-0004 #2 · M-77 · Bolt');
+    (options.load({ keyword: 'PR-', page: 1, pageSize: 10, sort: '' }) as Observable<unknown>).subscribe();
+    const lookup = ctx.http.expectOne(r => r.url === `${API}/requisition-line-options`);
+    expect(lookup.request.params.get('keyword')).toBe('PR-');
+    lookup.flush(list());
+    ctx.http.expectNone(r => r.url === API && r.method === 'GET');
+    ctx.by('pur-order-search')!.click();
+    const filtered = ctx.http.expectOne(r => r.url === API && r.method === 'GET');
+    expect(filtered.request.params.get('requisitionLineId')).toBe('44');
+    filtered.flush(list()); ctx.fixture.detectChanges();
+    expect(ctx.text('pur-order-source-picked')).toBe('PR-0004 #2 · M-77 · Bolt');
+    ctx.by('pur-order-source-clear')!.click(); ctx.fixture.detectChanges();
+    expect(ctx.view.filter.requisitionLineId).toBeNull();
+    expect(ctx.text('pur-order-source-picked')).toBe('All requisition lines');
     select.mockRestore();
   });
 

@@ -75,13 +75,22 @@ public sealed class QuotationComparisonTests(TestDatabase database)
         taxLookup.Setup(x => x.GetRateSnapshotAsync(32, TaxDirection.Input,
             It.IsAny<DateOnly>(), It.IsAny<CancellationToken>()))
             .ThrowsAsync(new BusinessRuleException("MD.TAX_RATE.NOT_FOUND", "Missing tax rate."));
+        var taxCodes = new Mock<ITaxRateCodeLookup>();
+        taxCodes.Setup(x => x.CodesAsync(It.IsAny<IReadOnlyCollection<long>>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new Dictionary<long, TaxRateCodeReference> { [31] = new(31, "INVAT5", "Input VAT", 5m) });
         var service = new QuotationComparisonService(db, new RequisitionCompanyAccess(company),
             new FixedAuthorization(new UserCompanyAuthorization(7, companyId, null, null, false,
                 new Dictionary<string, DataScope> { [PurchasingPermissions.RfqCompare] = DataScope.Self })),
-            new FixedClock(new DateTime(2026, 10, 21)), currencyLookup.Object, taxLookup.Object);
+            new FixedClock(new DateTime(2026, 10, 21)), currencyLookup.Object, taxLookup.Object, taxCodes.Object);
         var result = await service.GetAsync(rfq.Id, Ct);
         var offers = Assert.Single(result.Lines).Offers;
         Assert.Equal([102L, 108L, 101L, 103L, 104L, 105L, 106L, 107L], offers.Select(x => x.SupplierId));
+        // 介面 3.15 稅率來源顯示稅別代碼：一次批次取得，不可比較的報價（已撤回）也有代碼；MD 找不到的稅率為 null（前端顯示 #ID）。
+        Assert.Equal("INVAT5", offers[0].TaxRateCode);
+        Assert.Equal("INVAT5", offers[4].TaxRateCode);
+        Assert.Null(offers[7].TaxRateCode);
+        taxCodes.Verify(x => x.CodesAsync(It.Is<IReadOnlyCollection<long>>(ids => ids.Count == 2 && ids.Contains(31L) && ids.Contains(32L)),
+            It.IsAny<CancellationToken>()), Times.Once);
         // 介面 3.15 顯示詢價單號及邀請快照的供應商代碼·名稱；快照為空時保持 null（前端顯示 #ID）。
         Assert.Equal(rfq.DocumentNo, result.RfqDocumentNo);
         Assert.Equal(("S102", "Supplier 102"), (offers[0].SupplierCode, offers[0].SupplierName));

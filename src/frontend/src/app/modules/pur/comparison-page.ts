@@ -78,7 +78,7 @@ import { ComparisonOffer, QuotationComparison, RfqAwardContext, RfqConversionGro
                   <td>{{ offer.taxRatePercent === null ? '—' : formatNumber(offer.taxRatePercent, 4) + '%' }}
                     @if (offer.taxRateFrom) { <small>{{ 'pur.comparison.from' | translate }} {{ offer.taxRateFrom }}
                       @if (offer.taxRateTo) { – {{ offer.taxRateTo }} }
-                      · #{{ offer.taxRateId }}</small> }
+                      · {{ offer.taxRateCode || '#' + offer.taxRateId }}</small> }
                   </td>
                   <td class="number">{{ offer.baseNet === null ? '—' : formatNumber(offer.baseNet, 4) }}</td>
                   <td class="number">{{ offer.baseTax === null ? '—' : formatNumber(offer.baseTax, 4) }}</td>

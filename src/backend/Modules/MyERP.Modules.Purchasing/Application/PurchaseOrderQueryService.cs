@@ -16,7 +16,8 @@ public sealed record PurchaseOrderReadLine(long Id, int LineNo, long ItemId, lon
     decimal? BaseNet, decimal? BaseTax, decimal? BaseGross,
     long? RequisitionId = null, string? RequisitionDocumentNo = null, int? RequisitionLineNo = null,
     decimal? RequisitionQuantity = null, decimal? RequisitionOrderedQuantity = null,
-    decimal? RequisitionRemainingQuantity = null, string? ItemCode = null, string? ItemName = null);
+    decimal? RequisitionRemainingQuantity = null, string? ItemCode = null, string? ItemName = null,
+    int? AwardRfqLineNo = null);
 
 public sealed record PurchaseOrderReadDetail(long Id, string? DocumentNo, string Status, int Version,
     long SupplierId, long? RfqId, DateOnly? BusinessDate, string Currency, string? BaseCurrencyCode,
@@ -39,6 +40,13 @@ public sealed record PurchaseOrderQuery : PagedRequest
     public string? Status { get; init; }
     public long? RequisitionLineId { get; init; }
 }
+
+/// <summary>
+/// 介面 3.1 請購行篩選選項：只列可見採購訂單已引用的請購行（請購單號·行號·物料）；ItemCode／ItemName 經 MD 批次解析，
+/// 已刪物料為 null。
+/// </summary>
+public sealed record PurchaseOrderRequisitionLineOption(long Id, long RequisitionId, string? DocumentNo, int LineNo,
+    long ItemId, string? ItemCode = null, string? ItemName = null);
 
 /// <summary>列表行；SupplierCode／SupplierName 是 GET 專用的已保存 MD 顯示引用（ADR-233），供應商已刪時為 null。</summary>
 public sealed record PurchaseOrderSummary(long Id, string? DocumentNo, DateOnly? BusinessDate,
@@ -66,6 +74,46 @@ public sealed class PurchaseOrderQueryService(MyErpDbContext db, RequisitionComp
         {
             var (code, name) = saved.Supplier(x.SupplierId);
             return x with { SupplierCode = code, SupplierName = name };
+        }).ToList(), request, count);
+    }
+
+    /// <summary>
+    /// 訂單列表「請購行」篩選的選項：訂單檢視權限即可，只返回該資料範圍內未刪訂單引用的請購行（每行一次），
+    /// 按請購單號、行號、ID 穩定分頁；關鍵字比對請購單號。不暴露其他請購單。
+    /// </summary>
+    public async Task<PagedResult<PurchaseOrderRequisitionLineOption>> RequisitionLineOptionsAsync(PagedRequest request,
+        CancellationToken token = default)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        var companyId = access.RequireCompanyId();
+        request.EnsureValid();
+        var scope = await ScopeAsync(companyId, PurchasingPermissions.OrderView, token);
+        var orders = ApplyScope(db.Set<PurchaseOrderSource>().AsNoTracking(), scope);
+        var referenced = from line in db.Set<PurchaseOrderSourceLine>().AsNoTracking()
+            join order in orders on line.PurchaseOrderId equals order.Id
+            // 外層查詢為顯示已刪請購單號而 IgnoreQueryFilters（作用於整個查詢），故此處明寫公司與軟刪條件。
+            where line.CompanyId == companyId && order.CompanyId == companyId && !order.IsDeleted
+                && line.RequisitionLineId != null
+            select line.RequisitionLineId!.Value;
+        var query = from line in db.Set<RequisitionLine>().AsNoTracking()
+            join requisition in db.Set<Requisition>().IgnoreQueryFilters().AsNoTracking()
+                on line.RequisitionId equals requisition.Id
+            where line.CompanyId == companyId && requisition.CompanyId == companyId && referenced.Contains(line.Id)
+            select new { line.Id, line.RequisitionId, requisition.DocumentNo, line.LineNo, line.ItemId };
+        if (!string.IsNullOrWhiteSpace(request.Keyword))
+        {
+            var keyword = request.Keyword.Trim();
+            query = query.Where(x => x.DocumentNo != null && x.DocumentNo.Contains(keyword));
+        }
+        var count = await query.LongCountAsync(token);
+        var page = await query.OrderBy(x => x.DocumentNo).ThenBy(x => x.LineNo).ThenBy(x => x.Id)
+            .Skip(request.Skip).Take(request.PageSize).ToListAsync(token);
+        var saved = names is null || page.Count == 0 ? null : await names.LoadAsync([], page.Select(x => x.ItemId), [], token);
+        return PagedResult.Create(page.Select(x =>
+        {
+            var (itemCode, itemName) = saved is null ? (null, null) : saved.Item(x.ItemId);
+            return new PurchaseOrderRequisitionLineOption(x.Id, x.RequisitionId, x.DocumentNo, x.LineNo, x.ItemId,
+                itemCode, itemName);
         }).ToList(), request, count);
     }
 
@@ -212,6 +260,18 @@ public sealed class PurchaseOrderQueryService(MyErpDbContext db, RequisitionComp
                 requisitionLine == null ? null : requisitionLine.OrderedQuantity,
                 requisitionLine == null ? null : requisitionLine.Quantity - requisitionLine.OrderedQuantity))
             .ToArrayAsync(token);
+        // 決標欄顯示「詢價單號 #詢價行號」：一次查詢決標對應的詢價行號（詢價已刪仍顯示歷史行號）。
+        var awardIds = rows.Where(x => x.AwardId.HasValue).Select(x => x.AwardId!.Value).Distinct().ToArray();
+        if (awardIds.Length > 0)
+        {
+            var awardLines = await (from award in db.Set<RfqAward>().AsNoTracking()
+                    join rfqLine in db.Set<RfqLine>().IgnoreQueryFilters().AsNoTracking() on award.RfqLineId equals rfqLine.Id
+                    where award.CompanyId == companyId && rfqLine.CompanyId == companyId && awardIds.Contains(award.Id)
+                    select new { award.Id, rfqLine.LineNo })
+                .ToDictionaryAsync(x => x.Id, x => x.LineNo, token);
+            rows = rows.Select(x => x.AwardId is { } awardId && awardLines.TryGetValue(awardId, out var lineNo)
+                ? x with { AwardRfqLineNo = lineNo } : x).ToArray();
+        }
         var rfqDocumentNo = order.RfqId is { } rfqId
             ? await db.Set<Rfq>().IgnoreQueryFilters().AsNoTracking()
                 .Where(x => x.Id == rfqId && x.CompanyId == companyId)

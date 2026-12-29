@@ -39,7 +39,11 @@ describe('RequisitionPage', () => {
       expect(pur.requisition.requester).toBeTruthy();
       expect(pur.requisition.allRequesters).toBeTruthy();
       expect(pur.requisition.requesterId).toBeTruthy();
+      expect(pur.requisition.itemId).toBeTruthy();
     }
+    // The detail column shows code · name, so its heading is "Item"; the CSV keeps the saved item ID under "Item ID".
+    expect(enPur.requisition.item).toBe('Item');
+    expect(enPur.requisition.itemId).toBe('Item ID');
     expect(enPur.requisition.requester).toBe('Requester');
   });
 });
@@ -78,9 +82,15 @@ describe('PUR-REQ-UI 介面 3.8 requester names', () => {
     filtered.flush({ items: [row(3, 8, 'Adam')], totalCount: 1, page: 1, pageSize: 20 });
     fixture.detectChanges();
     page.view(row(3, 8, 'Adam') as never);
-    http.expectOne(`${API}/3`).flush({ ...row(3, 8, 'Adam'), remark: null, createdAt: '2026-10-20T08:00:00', lines: [], approvalHistory: [] });
+    http.expectOne(`${API}/3`).flush({ ...row(3, 8, 'Adam'), remark: null, createdAt: '2026-10-20T08:00:00', approvalHistory: [],
+      lines: [{ id: 31, lineNo: 1, itemId: 11, itemCode: 'M-11', itemName: 'Bolt', requiredDate: '2026-11-01', quantity: 2, orderedQuantity: 0, remark: null },
+        { id: 32, lineNo: 2, itemId: 12, itemCode: null, itemName: null, requiredDate: '2026-11-01', quantity: 1, orderedQuantity: 0, remark: null }] });
     fixture.detectChanges();
     expect(text('pur-requisition-detail-requester')).toBe('Adam');
+    // Detail lines show the item code · name (a deleted item keeps #ID) under an "Item" heading, not the raw item ID.
+    expect([...element.querySelectorAll('[data-testid="pur-requisition-detail"] th')].map(x => x.textContent?.trim())).toContain('Item');
+    expect(text('pur-requisition-line-item-1')).toBe('M-11 · Bolt');
+    expect(text('pur-requisition-line-item-2')).toBe('#12');
   });
 
   it('keeps the list usable when the requester options cannot load', async () => {

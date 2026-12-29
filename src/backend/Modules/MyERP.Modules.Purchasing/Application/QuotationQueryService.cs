@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using MyERP.Modules.MasterData.Contracts;
 using MyERP.Modules.Purchasing.Domain;
 using MyERP.Shared.Errors;
 using MyERP.Shared.Infrastructure.Persistence;
@@ -23,10 +24,15 @@ public sealed record QuotationSummary(long Id, long RfqId, long SupplierId,
     SupplierQuotationStatus Status, int CurrentRevisionNo, DateOnly QuoteDate,
     DateOnly ValidUntil, int Version, bool IsExpired,
     string? RfqDocumentNo = null, string? SupplierCode = null, string? SupplierName = null);
-/// <summary>報價行；RfqLineNo、ItemId、ItemCode／ItemName 是 GET 專用顯示欄位（物料經 MD Contracts 批次解析，已刪物料為 null）。</summary>
+/// <summary>
+/// 報價行；RfqLineNo、ItemId、ItemCode／ItemName 是 GET 專用顯示欄位（物料經 MD Contracts 批次解析，已刪物料為 null）；
+/// TaxRateCode 是稅率 ID 對應的 MD 稅別代碼，MD 找不到時為 null。
+/// </summary>
 public sealed record QuotationLineDetail(long Id, long RfqLineId, decimal UnitPrice,
     string CurrencyCode, long TaxRateId, int? RfqLineNo = null, long? ItemId = null,
-    string? ItemCode = null, string? ItemName = null);
+    string? ItemCode = null, string? ItemName = null, string? TaxRateCode = null);
+/// <summary>報價供應商篩選選項：本詢價邀請的供應商及邀請時保存的代碼·名稱快照（未寄出時為 null）。</summary>
+public sealed record QuotationSupplierOption(long SupplierId, string? Code, string? Name);
 public sealed record QuotationRevisionDetail(long Id, int RevisionNo, DateOnly QuoteDate,
     DateOnly ValidUntil, string? Remark, IReadOnlyList<QuotationLineDetail> Lines);
 public sealed record QuotationDetail(long Id, long RfqId, long SupplierId,
@@ -40,7 +46,8 @@ public sealed record QuotationDetail(long Id, long RfqId, long SupplierId,
 
 /// <summary>報價只從可見詢價讀取；撤回及舊修訂保留在唯讀歷史。</summary>
 public sealed class QuotationQueryService(MyErpDbContext db, RequisitionCompanyAccess access,
-    ICurrentAuthorization authorization, IClock clock, PurchaseReferenceNames names)
+    ICurrentAuthorization authorization, IClock clock, PurchaseReferenceNames names,
+    ITaxRateCodeLookup? taxCodes = null)
 {
     /// <summary>可見詢價的單號與邀請供應商快照；各一次查詢，只在已通過資料範圍檢查後呼叫。</summary>
     private async Task<(string? DocumentNo, Dictionary<long, (string? Code, string? Name)> Suppliers)> RfqLabelsAsync(
@@ -123,6 +130,20 @@ public sealed class QuotationQueryService(MyErpDbContext db, RequisitionCompanyA
         }).ToList(), request, count);
     }
 
+    /// <summary>
+    /// 介面 3.14 供應商篩選：只返回可見詢價的邀請供應商（不列 MD 供應商主檔），報價檢視權限即可使用；
+    /// 有代碼者按代碼排序，無快照者排最後，再按供應商 ID 保持穩定。
+    /// </summary>
+    public async Task<IReadOnlyList<QuotationSupplierOption>> SupplierOptionsAsync(long rfqId,
+        CancellationToken token = default)
+    {
+        await RequireVisibleRfqAsync(rfqId, token);
+        var (_, suppliers) = await RfqLabelsAsync(rfqId, token);
+        return [.. suppliers.Select(x => new QuotationSupplierOption(x.Key, x.Value.Code, x.Value.Name))
+            .OrderBy(x => x.Code is null ? 1 : 0).ThenBy(x => x.Code, StringComparer.OrdinalIgnoreCase)
+            .ThenBy(x => x.SupplierId)];
+    }
+
     public async Task<QuotationDetail> GetAsync(long rfqId, long quotationId,
         CancellationToken token = default)
     {
@@ -137,6 +158,11 @@ public sealed class QuotationQueryService(MyErpDbContext db, RequisitionCompanyA
             .Select(x => new { x.Id, x.LineNo, x.ItemId }).ToDictionaryAsync(x => x.Id, token);
         // 物料代碼·名稱一次批次查詢（ADR-233）；已刪物料保持 null。
         var saved = await names.LoadAsync([], rfqLines.Values.Select(x => x.ItemId), [], token);
+        // 稅別代碼同樣一次批次查詢；MD 找不到時保持 null（前端顯示 #ID）。
+        var rateIds = quotation.Revisions.SelectMany(x => x.Lines).Select(x => x.TaxRateId).Distinct().ToArray();
+        var rateCodes = taxCodes is null || rateIds.Length == 0
+            ? new Dictionary<long, TaxRateCodeReference>()
+            : await taxCodes.CodesAsync(rateIds, token);
         var (supplierCode, supplierName) = suppliers.GetValueOrDefault(quotation.SupplierId);
         return new QuotationDetail(quotation.Id, quotation.RfqId, quotation.SupplierId,
             quotation.Status, quotation.CurrentRevisionNo, quotation.Version,
@@ -148,7 +174,8 @@ public sealed class QuotationQueryService(MyErpDbContext db, RequisitionCompanyA
                     var rfqLine = rfqLines.GetValueOrDefault(line.RfqLineId);
                     var (itemCode, itemName) = rfqLine is null ? (null, null) : saved.Item(rfqLine.ItemId);
                     return new QuotationLineDetail(line.Id, line.RfqLineId, line.UnitPrice, line.CurrencyCode,
-                        line.TaxRateId, rfqLine?.LineNo, rfqLine?.ItemId, itemCode, itemName);
+                        line.TaxRateId, rfqLine?.LineNo, rfqLine?.ItemId, itemCode, itemName,
+                        rateCodes.GetValueOrDefault(line.TaxRateId)?.Code);
                 })]))],
             quotation.Revisions.Single(r => r.RevisionNo == quotation.CurrentRevisionNo).ValidUntil
                 < DateOnly.FromDateTime(clock.LocalNow))

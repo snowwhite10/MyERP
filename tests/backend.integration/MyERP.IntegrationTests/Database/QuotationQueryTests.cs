@@ -67,6 +67,10 @@ public sealed class QuotationQueryTests(TestDatabase database)
         var filtered = await service.ListAsync(rfq.Id,
             new QuotationQuery { SupplierId = 103, ValidOn = new DateOnly(2028, 3, 1) }, Ct);
         Assert.Equal(103, Assert.Single(filtered.Items).SupplierId);
+        // 介面 3.14 供應商篩選只列本詢價邀請的供應商：有代碼者按代碼排序，未寄出（無快照）者排最後並保持 null。
+        var options = await service.SupplierOptionsAsync(rfq.Id, Ct);
+        Assert.Equal([(101L, "S101", "Supplier 101"), (103L, "S103", "Supplier 103"), (102L, null, null)],
+            options.Select(x => (x.SupplierId, x.Code, x.Name)));
     }
 
     [Fact]
@@ -142,6 +146,10 @@ public sealed class QuotationQueryTests(TestDatabase database)
                 Assert.Equal(("S107", "Supplier 107"), (detail.SupplierCode, detail.SupplierName));
                 var line = detail.Revisions[1].Lines.Single();
                 Assert.Equal((3, 11L, "M-11", "Bolt"), (line.RfqLineNo, line.ItemId, line.ItemCode, line.ItemName));
+                Assert.Equal("INVAT5", line.TaxRateCode);
+                var option = Assert.Single(await service.SupplierOptionsAsync(rfqs[0].Id, Ct));
+                Assert.Equal((107L, "S107"), (option.SupplierId, option.Code));
+                await Assert.ThrowsAsync<NotFoundException>(() => service.SupplierOptionsAsync(rfqs[1].Id, Ct));
                 await Assert.ThrowsAsync<NotFoundException>(() => service.ListAsync(rfqs[1].Id,
                     new QuotationQuery(), Ct));
             }
@@ -173,6 +181,8 @@ public sealed class QuotationQueryTests(TestDatabase database)
             new QuotationQuery(), Ct));
         await Assert.ThrowsAsync<ForbiddenException>(() => Service(db, company, companyId, null)
             .ListAsync(rfqs[1].Id, new QuotationQuery(), Ct));
+        await Assert.ThrowsAsync<ForbiddenException>(() => Service(db, company, companyId, null)
+            .SupplierOptionsAsync(rfqs[1].Id, Ct));
         var otherCompanyId = TestCompanies.Next();
         var otherCompany = new FixedCompany(otherCompanyId);
         await using var otherDb = new MyErpDbContext(new DbContextOptionsBuilder<MyErpDbContext>()
@@ -180,15 +190,21 @@ public sealed class QuotationQueryTests(TestDatabase database)
             [new RfqDbModel(), new QuotationDbModel()], otherCompany);
         await Assert.ThrowsAsync<NotFoundException>(() => Service(otherDb, otherCompany,
             otherCompanyId, DataScope.Company).ListAsync(rfqs[1].Id, new QuotationQuery(), Ct));
+        await Assert.ThrowsAsync<NotFoundException>(() => Service(otherDb, otherCompany,
+            otherCompanyId, DataScope.Company).SupplierOptionsAsync(rfqs[1].Id, Ct));
     }
 
     private static QuotationQueryService Service(MyErpDbContext db, FixedCompany company,
-        long companyId, DataScope? scope, DateTime? now = null) => new(db, new RequisitionCompanyAccess(company),
-        new FixedAuthorization(new UserCompanyAuthorization(7, companyId, 10, 20, false,
-            scope is null ? new Dictionary<string, DataScope>() :
-            new Dictionary<string, DataScope> { [PurchasingPermissions.QuotationView] = scope.Value })),
-        new FixedClock(now ?? new DateTime(2026, 10, 21)),
-        new PurchaseFixedReferenceNames(items: new Dictionary<long, (string, string)> { [11] = ("M-11", "Bolt") }).Names);
+        long companyId, DataScope? scope, DateTime? now = null)
+    {
+        var fixedNames = new PurchaseFixedReferenceNames(items: new Dictionary<long, (string, string)> { [11] = ("M-11", "Bolt") },
+            taxCodes: new Dictionary<long, string> { [31] = "INVAT5" });
+        return new(db, new RequisitionCompanyAccess(company),
+            new FixedAuthorization(new UserCompanyAuthorization(7, companyId, 10, 20, false,
+                scope is null ? new Dictionary<string, DataScope>() :
+                new Dictionary<string, DataScope> { [PurchasingPermissions.QuotationView] = scope.Value })),
+            new FixedClock(now ?? new DateTime(2026, 10, 21)), fixedNames.Names, fixedNames);
+    }
 
     private sealed class FixedAuthorization(UserCompanyAuthorization? value) : ICurrentAuthorization
     {

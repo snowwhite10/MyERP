@@ -119,19 +119,28 @@ public sealed class RequisitionQueryTests(TestDatabase database)
             RequesterId = 9, BranchId = 11, DepartmentId = 22 };
         var deleted = new Requisition { CompanyId = companyId, DocumentNo = "PUR-NAME-F", BusinessDate = new DateOnly(2028, 2, 24),
             RequesterId = 10, BranchId = 10, DepartmentId = 20, IsDeleted = true, DeletedAt = new DateTime(2026, 10, 19) };
+        colleague.Lines.Add(new RequisitionLine { CompanyId = companyId, LineNo = 2, ItemId = 12,
+            RequiredDate = new DateOnly(2028, 3, 1), Quantity = 1m });
+        colleague.Lines.Add(new RequisitionLine { CompanyId = companyId, LineNo = 1, ItemId = 11,
+            RequiredDate = new DateOnly(2028, 3, 1), Quantity = 1m });
         db.AddRange(mine, mineAgain, colleague, unknown, hidden, deleted);
         await db.SaveChangesAsync(Ct);
         // 99 不在 SYS（已無此用戶）：名稱保持 null，前端顯示 #ID。
         var users = new PurchaseFixedReferenceNames(users: new Dictionary<long, string>
-            { [7] = "zoe", [8] = "Adam", [9] = "hidden.user", [10] = "deleted.doc" });
+            { [7] = "zoe", [8] = "Adam", [9] = "hidden.user", [10] = "deleted.doc" },
+            items: new Dictionary<long, (string, string)> { [11] = ("M-11", "Bolt") });
         RequisitionQueryService Service(DataScope scope) => new(db, new RequisitionCompanyAccess(new FixedCompany(companyId)),
             new FixedAuthorization(new UserCompanyAuthorization(7, companyId, 10, 20, false,
-                new Dictionary<string, DataScope> { ["PUR.REQUISITION.VIEW"] = scope })), users);
+                new Dictionary<string, DataScope> { ["PUR.REQUISITION.VIEW"] = scope })), users, users.Names);
 
         var page = await Service(DataScope.Department).ListAsync(new RequisitionQuery { Sort = "documentNo" }, Ct);
         Assert.Equal(["zoe", "zoe", "Adam", null], page.Items.Select(x => x.RequesterName));
         Assert.Equal(1, users.UserCalls);
-        Assert.Equal("Adam", (await Service(DataScope.Department).GetAsync(colleague.Id, Ct)).RequesterName);
+        var colleagueDetail = await Service(DataScope.Department).GetAsync(colleague.Id, Ct);
+        Assert.Equal("Adam", colleagueDetail.RequesterName);
+        // 介面 3.8 明細行顯示物料代碼·名稱；12 代表已刪物料，保持 null（前端顯示 #ID）。
+        Assert.Equal([(1, 11L, "M-11", "Bolt"), (2, 12L, null, null)],
+            colleagueDetail.Lines.Select(x => (x.LineNo, x.ItemId, x.ItemCode, x.ItemName)));
         Assert.Null((await Service(DataScope.Department).GetAsync(unknown.Id, Ct)).RequesterName);
 
         var options = await Service(DataScope.Department).RequesterOptionsAsync(Ct);
