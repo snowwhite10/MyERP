@@ -251,7 +251,7 @@ export class FundSetupPage {
     this.editing.set(null); this.form.reset({ code: '', name: '', type: this.types[0], currencyId: null,
       bankName: '', bankAccountNo: '', ledgerAccountId: null, isActive: true });
     this.selectedType.set(this.types[0]);
-    this.form.controls.code.enable(); this.form.controls.type.enable(); this.form.controls.currencyId.enable();
+    this.form.controls.code.enable(); this.form.controls.type.enable({ emitEvent: false }); this.form.controls.currencyId.enable();
     if (this.kind === 'fund') this.form.controls.currencyId.addValidators(Validators.required);
     this.saveError.set(null); this.dialogOpen.set(true);
   }
@@ -263,7 +263,9 @@ export class FundSetupPage {
       ledgerAccountId: row.ledgerAccountId, isActive: row.isActive });
     this.selectedType.set(this.rowType(row)); this.form.controls.ledgerAccountId.setValue(row.ledgerAccountId);
     this.form.controls.code.disable(); this.form.controls.currencyId.disable();
-    if (this.kind === 'category') this.form.controls.type.disable(); else this.form.controls.type.enable();
+    // 不發出 valueChanges：類型變更處理會清掉上面剛帶入的已存參照科目。
+    if (this.kind === 'category') this.form.controls.type.disable({ emitEvent: false });
+    else this.form.controls.type.enable({ emitEvent: false });
     this.saveError.set(null); this.dialogOpen.set(true);
   }
   closeDialog(): void { this.dialogOpen.set(false); this.saveError.set(null); }

@@ -23,6 +23,8 @@ try {
   const viewport = { width: 1280, height: 800 };
   const context = await browser.newContext({ locale: 'en-US', viewport, timezoneId: 'Asia/Kuala_Lumpur' });
   const page = await context.newPage();
+  // A form left open by the previous capture may ask to keep unsaved changes; leave the page so the next goto loads.
+  page.on('dialog', dialog => dialog.type() === 'beforeunload' ? dialog.accept() : dialog.dismiss());
   const serverErrors = [];
   page.on('response', response => {
     if (response.url().includes('/api/') && response.status() >= 500) {
@@ -35,11 +37,16 @@ try {
   // opts.wide: a wide report table scrolls inside the page or pushes the page past the window (the top bar then stops at
   // 1280 px), so widen the window until every column shows, then restore it.
   async function widenToTable() {
-    const overflow = await page.evaluate(() => Math.max(0, document.documentElement.scrollWidth - document.documentElement.clientWidth,
-      ...[...document.querySelectorAll('.ant-table-content, .ant-table-body')].map(e => e.scrollWidth - e.clientWidth)));
-    if (overflow <= 0) return;
-    await page.setViewportSize({ width: viewport.width + overflow + 16, height: viewport.height });
-    await page.waitForTimeout(400); // nz-table recalculates its scroll width after the resize
+    // A page's own .table-scroll wrapper (finance lists) also scrolls sideways. Columns can reflow after a resize, so
+    // measure again until nothing overflows (at most 4 rounds).
+    for (let round = 0; round < 4; round++) {
+      const overflow = await page.evaluate(() => Math.max(0, document.documentElement.scrollWidth - document.documentElement.clientWidth,
+        ...[...document.querySelectorAll('.ant-table-content, .ant-table-body, .table-scroll')].map(e => e.scrollWidth - e.clientWidth)));
+      if (overflow <= 0) return;
+      const current = page.viewportSize();
+      await page.setViewportSize({ width: current.width + overflow + 16, height: viewport.height });
+      await page.waitForTimeout(400); // nz-table recalculates its scroll width after the resize
+    }
   }
 
   // opts.ready: marker of the loaded page when the data marker only appears after opts.prepare (for example a
@@ -230,12 +237,12 @@ try {
     ],
     // FI receivable / payable list pages (light and dark: primary finance lists).
     fi: [
-      ['5.1', '/ar/other-collections', dataRow, both],
-      ['5.4', '/ap/purchase-payments', dataRow, both],
-      ['5.7', '/ap/other-payments', dataRow, both],
-      ['5.10', '/ap/payment-settlements', dataRow, both],
+      ['5.1', '/ar/other-collections', dataRow, both, { wide: true }],
+      ['5.4', '/ap/purchase-payments', dataRow, both, { wide: true }],
+      ['5.7', '/ap/other-payments', dataRow, both, { wide: true }],
+      ['5.10', '/ap/payment-settlements', dataRow, both, { wide: true }],
       ['5.12', '/ar/credit-limits', dataRow, both],
-      ['5.21', '/ar/sales-collections', dataRow, both],
+      ['5.21', '/ar/sales-collections', dataRow, both, { wide: true }],
       ['5.24', '/ar/collection-settlements', dataRow, both],
       ['5.26', '/ar/sales-sources', dataRow, both],
       ['5.28', '/ap/purchase-sources', dataRow, both],
@@ -404,12 +411,12 @@ try {
       await page.getByTestId('inv-flow-to').fill(reportThrough);
       await page.getByTestId('inv-flow-search').click();
     } }],
-    ['5.2', '/ar/other-collections', 'fi-oc-form', both, steps(dataRow, click('fi-oc-create'))],
-    ['5.3', '/ar/other-collections', 'fi-oc-form', ['light'], steps(dataRow, firstOpen('[data-testid^="fi-oc-open-"]', 'fi-oc-edit'))],
-    ['5.5', '/ap/purchase-payments', 'fi-pp-form', both, steps(dataRow, click('fi-pp-create'))],
-    ['5.6', '/ap/purchase-payments', 'fi-pp-form', ['light'], steps(dataRow, firstOpen('[data-testid^="fi-pp-open-"]', 'fi-pp-edit'))],
-    ['5.8', '/ap/other-payments', 'fi-op-form', both, steps(dataRow, click('fi-op-create'))],
-    ['5.9', '/ap/other-payments', 'fi-op-form', ['light'], steps(dataRow, firstOpen('[data-testid^="fi-op-open-"]', 'fi-op-edit'))],
+    ['5.2', '/ar/other-collections', 'fi-oc-form', both, { ...steps(dataRow, click('fi-oc-create')), wide: true }],
+    ['5.3', '/ar/other-collections', 'fi-oc-form', ['light'], { ...steps(dataRow, firstOpen('[data-testid^="fi-oc-open-"]', 'fi-oc-edit')), wide: true }],
+    ['5.5', '/ap/purchase-payments', 'fi-pp-form', both, { ...steps(dataRow, click('fi-pp-create')), wide: true }],
+    ['5.6', '/ap/purchase-payments', 'fi-pp-form', ['light'], { ...steps(dataRow, firstOpen('[data-testid^="fi-pp-open-"]', 'fi-pp-edit')), wide: true }],
+    ['5.8', '/ap/other-payments', 'fi-op-form', both, { ...steps(dataRow, click('fi-op-create')), wide: true }],
+    ['5.9', '/ap/other-payments', 'fi-op-form', ['light'], { ...steps(dataRow, firstOpen('[data-testid^="fi-op-open-"]', 'fi-op-edit')), wide: true }],
     ['5.11', '/ap/payment-settlements/new', 'fi-pset-form', both],
     ['5.13', '/ar/credit-limits', 'fi-credit-form', ['light'], steps(dataRow, click('fi-credit-create'))],
     ['5.14', '/ar/credit-limits', 'fi-credit-form', ['light'], steps(dataRow, click('css:[data-testid^="fi-credit-edit-"]'))],
@@ -420,9 +427,9 @@ try {
     ['5.22', '/ar/sales-collections/new', 'fi-receipt-form', both],
     ['5.23', '/ar/sales-collections', 'fi-receipt-form', ['light'], steps(dataRow, click('css:[data-testid^="fi-receipt-edit-"]'))],
     ['5.25', '/ar/collection-settlements/new', 'fi-settle-form', ['light']],
-    ['5.27', '/ap/other-payments', 'fi-op-map-panel', ['light'], steps(dataRow, click('fi-op-manage-map'))],
+    ['5.27', '/ap/other-payments', 'fi-op-map-panel', ['light'], { ...steps(dataRow, click('fi-op-manage-map')), wide: true }],
     ['5.29', '/gl/purchase-payment-account-map', 'fi-payment-map-form', ['light']],
-    ['5.30', '/ar/other-collections', 'fi-oc-map-panel', ['light'], steps(dataRow, click('fi-oc-manage-map'))],
+    ['5.30', '/ar/other-collections', 'fi-oc-map-panel', ['light'], { ...steps(dataRow, click('fi-oc-manage-map')), wide: true }],
     ['7.2', '/md/customers', 'md-customer-form', both, steps(dataRow, click('md-customer-create'))],
     ['7.3', '/md/customers', 'md-customer-form', ['light'], steps(dataRow, click('css:[data-testid^="md-customer-edit-"]'))],
     ['7.4', '/md/customers', 'md-customer-contact-dialog', ['light'], steps(dataRow, click('css:[data-testid^="md-customer-contacts-"]'))],
