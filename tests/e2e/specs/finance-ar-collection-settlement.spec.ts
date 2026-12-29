@@ -589,7 +589,7 @@ test('FI-SETLBL-001/002/004/008 invoice numbers with #id fallback in the picker,
   await expect(page.getByTestId('erp-select-cell-10-receivableId')).toHaveText('SI20261110');
   await expect(page.getByTestId('erp-select-cell-11-receivableId')).toHaveText('#11');
   await expect(page.getByTestId('erp-select-cell-11-openAmount')).toHaveText('250.1234 TWD');
-  await captureForm(page, 'picker-labels-light-zh-Hant');
+  await page.screenshot({ path: '../../tests/qa/FI/screenshots/5.25-picker-labels-light-zh-Hant.png', animations: 'disabled' }); // viewport: the dialog mask covers only the viewport
   await page.getByTestId('erp-select-row-10').click(); await page.getByTestId('erp-select-row-11').click();
   await page.getByTestId('erp-select-confirm').click();
   await expect(page.getByTestId('fi-settle-form-line-10')).toContainText('SI20261110');
