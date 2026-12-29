@@ -1,3 +1,3 @@
 This document is intended for architects, backend and frontend developers, database engineers, testers, reviewers and maintainers. Product owners can use it alongside the SRS to understand the technical effect of a requirement. Developers should read the architecture and module-boundary chapters before changing an implementation; database engineers should use the database conventions and the database design section; testers should follow the requirement IDs through the traceability workbook to the related test cases.
 
-The SRS defines expected behavior. This SDS describes the chosen design; interface designs that have not yet been captured from the running system are marked as planned and refer to the corresponding SRS prototype.
+The SRS defines expected behavior. This SDS describes the chosen design; every interface design in Chapter 4 is a screenshot of the running system, while the SRS shows the corresponding prototype.
