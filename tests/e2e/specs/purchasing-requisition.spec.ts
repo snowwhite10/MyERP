@@ -2,7 +2,7 @@ import { mkdir } from 'node:fs/promises';
 import type { Page } from '@playwright/test';
 import { E2E_AUTHORIZATION, chooseLanguage, chooseTheme, expect, test } from '../support/fixtures';
 
-const row = { id: 7, documentNo: 'REQ-0007', businessDate: '2026-10-20', requesterId: 4,
+const row = { id: 7, documentNo: 'REQ-0007', businessDate: '2026-10-20', requesterId: 4, requesterName: 'alice',
   status: 'Draft', lineCount: 1, version: 1, branchId: 2, departmentId: 3 };
 const detail = { ...row, remark: 'Urgent', createdAt: '2026-10-20T10:00:00',
   lines: [{ id: 70, lineNo: 1, itemId: 11, requiredDate: '2026-10-31', quantity: 1.123456,
@@ -24,12 +24,15 @@ test('PUR-UI-008/009/013/015 filters and shows saved lines and all approval atte
   await page.route('**/api/v1/pur/requisitions**', route => {
     const url = new URL(route.request().url());
     if (url.pathname.endsWith('/7')) return route.fulfill({ json: detail });
+    if (url.pathname.endsWith('/requester-options')) return route.fulfill({ json: [{ id: 4, name: 'alice' }] });
     queries.push(url.search);
     return route.fulfill({ json: { items: url.searchParams.has('keyword') && url.searchParams.get('keyword') === 'missing'
       ? [] : [row], totalCount: url.searchParams.get('keyword') === 'missing' ? 0 : 1 } });
   });
   await page.goto('/pur/requisitions');
   await expect(page.getByTestId('pur-requisition-row-7')).toBeVisible();
+  await expect(page.getByTestId('pur-requisition-requester-7')).toHaveText('alice');
+  await expect(page.getByTestId('pur-requisition-requester').locator('option')).toHaveText(['全部請購人', 'alice']);
   await capture(page, '3.8-normal-light-zh-Hant');
   await chooseTheme(page, 'dark'); await capture(page, '3.8-normal-dark-zh-Hant');
   await chooseTheme(page, 'light');

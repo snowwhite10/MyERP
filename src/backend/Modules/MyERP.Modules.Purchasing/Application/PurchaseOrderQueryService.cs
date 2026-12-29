@@ -40,8 +40,10 @@ public sealed record PurchaseOrderQuery : PagedRequest
     public long? RequisitionLineId { get; init; }
 }
 
+/// <summary>列表行；SupplierCode／SupplierName 是 GET 專用的已保存 MD 顯示引用（ADR-233），供應商已刪時為 null。</summary>
 public sealed record PurchaseOrderSummary(long Id, string? DocumentNo, DateOnly? BusinessDate,
-    long SupplierId, string Status, string Currency, decimal? BaseGross, int LineCount, int Version);
+    long SupplierId, string Status, string Currency, decimal? BaseGross, int LineCount, int Version,
+    string? SupplierCode = null, string? SupplierName = null);
 
 /// <summary>REQ_F4113.1.1：從已保存單據讀取人工與決標來源，先套公司及動作資料範圍。</summary>
 public sealed class PurchaseOrderQueryService(MyErpDbContext db, RequisitionCompanyAccess access,
@@ -56,8 +58,15 @@ public sealed class PurchaseOrderQueryService(MyErpDbContext db, RequisitionComp
             .Select(x => new PurchaseOrderSummary(x.Id, x.DocumentNo, x.BusinessDate, x.SupplierId,
                 x.Status, x.Currency, x.BaseGross,
                 db.Set<PurchaseOrderSourceLine>().Count(line => line.CompanyId == companyId && line.PurchaseOrderId == x.Id),
-                x.Version)).ToListAsync(token);
-        return PagedResult.Create(page, request, count);
+                x.Version, null, null)).ToListAsync(token);
+        if (names is null) return PagedResult.Create(page, request, count);
+        // 每頁一次供應商批次查詢（ADR-233），無 N+1；已刪供應商保持 null，前端顯示 #ID。
+        var saved = await names.LoadAsync(page.Select(x => x.SupplierId), [], [], token);
+        return PagedResult.Create(page.Select(x =>
+        {
+            var (code, name) = saved.Supplier(x.SupplierId);
+            return x with { SupplierCode = code, SupplierName = name };
+        }).ToList(), request, count);
     }
 
     /// <summary>Export all saved lines under VIEW scope and an independent EXPORT grant in one SQL snapshot.</summary>

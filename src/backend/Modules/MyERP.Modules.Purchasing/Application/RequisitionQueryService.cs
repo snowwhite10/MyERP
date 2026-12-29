@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using MyERP.Modules.Purchasing.Domain;
+using MyERP.Modules.System.Contracts;
 using MyERP.Shared.Approvals;
 using MyERP.Shared.Errors;
 using MyERP.Shared.Infrastructure.Persistence;
@@ -18,7 +19,9 @@ public sealed record RequisitionQuery : PagedRequest
 
 public sealed record RequisitionSummary(long Id, string DocumentNo, DateOnly BusinessDate,
     long RequesterId, RequisitionStatus Status, int LineCount, int Version,
-    long? BranchId, long? DepartmentId);
+    long? BranchId, long? DepartmentId, string? RequesterName = null);
+/// <summary>請購人篩選選項：可見請購上出現過的請購人；SYS 已無該用戶時 Name 為 null（前端顯示 #ID）。</summary>
+public sealed record RequisitionRequesterOption(long Id, string? Name);
 public sealed record RequisitionLineDetail(long Id, int LineNo, long ItemId, DateOnly RequiredDate,
     decimal Quantity, decimal OrderedQuantity, string? Remark);
 public sealed record RequisitionDetail(long Id, string DocumentNo, DateOnly BusinessDate,
@@ -26,12 +29,20 @@ public sealed record RequisitionDetail(long Id, string DocumentNo, DateOnly Busi
     IReadOnlyList<RequisitionLineDetail> Lines, long? BranchId, long? DepartmentId)
 {
     public IReadOnlyList<ApprovalDocumentHistory> ApprovalHistory { get; init; } = [];
+    /// <summary>GET 專用顯示名稱：經 SYS Contracts 解析請購人帳號（含已停用用戶）；找不到時為 null。</summary>
+    public string? RequesterName { get; init; }
 }
 
-/// <summary>只讀取 PUR 請購的已保存資料；公司與軟刪隔離由 EF 篩選及公司守衛雙重保護。</summary>
+/// <summary>
+/// 只讀取 PUR 請購的已保存資料；公司與軟刪隔離由 EF 篩選及公司守衛雙重保護。
+/// 請購人名稱只經 SYS Contracts（<see cref="IUserNameLookup"/>）每頁一次批次解析，不讀 SYS 用戶表。
+/// </summary>
 public sealed class RequisitionQueryService(MyErpDbContext db, RequisitionCompanyAccess access,
-    ICurrentAuthorization authorization)
+    ICurrentAuthorization authorization, IUserNameLookup? users = null)
 {
+    private async Task<IReadOnlyDictionary<long, string>> NamesAsync(IEnumerable<long> ids, CancellationToken token) =>
+        users is null ? new Dictionary<long, string>() : await users.UsernamesAsync(ids.Distinct().ToArray(), token);
+
     private async Task<DataScopeFilter> ViewScopeAsync(CancellationToken token) =>
         (await authorization.GetAsync(token))?.FilterFor(PurchasingPermissions.RequisitionView)
         ?? throw new ForbiddenException("COMMON.PERMISSION.DENIED", "Requisition view permission is required.");
@@ -84,7 +95,23 @@ public sealed class RequisitionQueryService(MyErpDbContext db, RequisitionCompan
         var items = await query.Skip(request.Skip).Take(request.PageSize)
             .Select(x => new RequisitionSummary(x.Id, x.DocumentNo, x.BusinessDate, x.RequesterId,
                 x.Status, x.Lines.Count, x.Version, x.BranchId, x.DepartmentId)).ToListAsync(token);
-        return PagedResult.Create(items, request, count);
+        var names = await NamesAsync(items.Select(x => x.RequesterId), token);
+        return PagedResult.Create(items.Select(x => x with { RequesterName = names.GetValueOrDefault(x.RequesterId) }).ToList(),
+            request, count);
+    }
+
+    /// <summary>
+    /// 請購人篩選選項（介面 3.8）：VIEW 範圍內未刪請購上出現過的請購人，按名稱再按 ID 排序；
+    /// 只返回可見請購的請購人，不列出公司全部用戶。
+    /// </summary>
+    public async Task<IReadOnlyList<RequisitionRequesterOption>> RequesterOptionsAsync(CancellationToken token = default)
+    {
+        access.RequireCompanyId();
+        var ids = await ApplyScope(db.Set<Requisition>().AsNoTracking(), await ViewScopeAsync(token))
+            .Select(x => x.RequesterId).Distinct().ToListAsync(token);
+        var names = await NamesAsync(ids, token);
+        return [.. ids.Select(id => new RequisitionRequesterOption(id, names.GetValueOrDefault(id)))
+            .OrderBy(x => x.Name is null ? 1 : 0).ThenBy(x => x.Name, StringComparer.OrdinalIgnoreCase).ThenBy(x => x.Id)];
     }
 
     public Task<RequisitionDetail> GetAsync(long id, CancellationToken token = default) =>
@@ -102,10 +129,12 @@ public sealed class RequisitionQueryService(MyErpDbContext db, RequisitionCompan
             .SingleOrDefaultAsync(x => x.Id == id, token)
             ?? throw new NotFoundException("PUR.REQUISITION.NOT_FOUND", "Purchase requisition", id);
         access.EnsureVisible(document.CompanyId, id);
+        var names = await NamesAsync([document.RequesterId], token);
         return new RequisitionDetail(document.Id, document.DocumentNo, document.BusinessDate,
             document.RequesterId, document.Status, document.Remark, document.CreatedAt, document.Version,
             [.. document.Lines.OrderBy(x => x.LineNo).Select(x => new RequisitionLineDetail(x.Id, x.LineNo,
                 x.ItemId, x.RequiredDate, x.Quantity, x.OrderedQuantity, x.Remark))],
-            document.BranchId, document.DepartmentId);
+            document.BranchId, document.DepartmentId)
+        { RequesterName = names.GetValueOrDefault(document.RequesterId) };
     }
 }

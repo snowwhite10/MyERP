@@ -13,8 +13,10 @@ import { apiErrorTraceId } from '../../core/http/api-error';
 import { ApiErrorDisplay } from '../../shared/api-error-display';
 import { ErpDialogService } from '../../shared/dialogs/dialog.service';
 import { HasUnsavedChanges } from '../../shared/document-page/unsaved-changes.guard';
+import { savedReferenceLabel } from '../../shared/reference-label';
 import { validRequisitionDate } from './requisition.service';
-import { QuotationContext, QuotationDetail, QuotationDraft, QuotationQuery, QuotationStatus, QuotationSummary, RfqService, quotationFieldErrors } from './rfq.service';
+import { QuotationContext, QuotationDetail, QuotationDraft, QuotationLine, QuotationQuery, QuotationStatus, QuotationSummary, RfqService,
+  quotationFieldErrors } from './rfq.service';
 
 /** Explains why the currency select has no choice once the quote context has loaded. */
 export function currencyOptionReason(contextLoaded: boolean, count: number): string | null {
@@ -34,10 +36,10 @@ export function taxRateOptionReason(quoteDate: string, loadedFor: string | null,
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="quotes">
-      <header><h1>{{ 'pur.quotation.title' | translate }} · {{ 'pur.quotation.rfqId' | translate }} {{ rfqId }}</h1>
+      <header><h1>{{ 'pur.quotation.title' | translate }} · <span data-testid="pur-quotation-rfq">{{ rfqLabel() }}</span></h1>
         <a nz-button routerLink="/pur/rfqs" *erpHasPermission="'PUR.RFQ.VIEW'">{{ 'pur.quotation.back' | translate }}</a></header>
       <div class="filters">
-        <label>{{ 'pur.quotation.supplier' | translate }} <input #supplierInput type="number" name="quotationSupplier" min="1" step="1"
+        <label>{{ 'pur.quotation.supplierId' | translate }} <input #supplierInput type="number" name="quotationSupplier" min="1" step="1"
           autocomplete="off" [(ngModel)]="supplierId" data-testid="pur-quotation-supplier" />
           @if (error() === 'pur.quotation.invalidSupplier') { <small role="alert">{{ 'pur.quotation.invalidSupplier' | translate }}</small> }</label>
         <label>{{ 'pur.quotation.status' | translate }} <select name="quotationStatus" autocomplete="off"
@@ -67,7 +69,7 @@ export function taxRateOptionReason(quoteDate: string, loadedFor: string | null,
           <th>{{ 'pur.quotation.revision' | translate }}</th><th>{{ 'pur.quotation.quoteDate' | translate }}</th>
           <th>{{ 'pur.quotation.validUntil' | translate }}</th></tr></thead>
         <tbody>@for (row of table.data; track row.id) { <tr [attr.data-testid]="'pur-quotation-row-' + row.id">
-          <td><button nz-button nzType="link" (click)="view(row)">{{ row.supplierId }}</button></td>
+          <td><button nz-button nzType="link" (click)="view(row)" [attr.data-testid]="'pur-quotation-supplier-' + row.id">{{ supplier(row) }}</button></td>
           <td><nz-tag [nzColor]="row.status === 'Active' && !row.isExpired ? 'processing' : 'default'">
             {{ statusKey(row.status) | translate }}</nz-tag>
             @if (row.isExpired) { <nz-tag>{{ 'pur.quotation.expired' | translate }}</nz-tag> }</td>
@@ -75,7 +77,7 @@ export function taxRateOptionReason(quoteDate: string, loadedFor: string | null,
       </nz-table>
       @if (detail(); as d) { <section class="detail" data-testid="pur-quotation-detail">
         <button nz-button (click)="closeDetail()" [attr.aria-label]="'pur.quotation.closeDetail' | translate">×</button>
-        <h2>{{ 'pur.quotation.supplier' | translate }} {{ d.supplierId }} · {{ statusKey(d.status) | translate }}</h2>
+        <h2 data-testid="pur-quotation-detail-title">{{ 'pur.quotation.supplier' | translate }} {{ supplier(d) }} · {{ statusKey(d.status) | translate }}</h2>
         @if (d.isExpired) { <p>{{ 'pur.quotation.expired' | translate }}</p> }
         @if (canQuote() && rfq()?.status === 'Sent' && d.status === 'Active' && !d.isExpired) {
           <button nz-button type="button" (click)="startRevision(d)" data-testid="pur-quotation-revise">{{ 'pur.quotation.revise' | translate }}</button>
@@ -90,11 +92,11 @@ export function taxRateOptionReason(quoteDate: string, loadedFor: string | null,
           <p>{{ 'pur.quotation.quoteDate' | translate }}: {{ revision.quoteDate }} ·
             {{ 'pur.quotation.validUntil' | translate }}: {{ revision.validUntil }}</p>
           @if (revision.remark) { <p>{{ 'pur.quotation.remark' | translate }}: {{ revision.remark }}</p> }
-          <table><thead><tr><th>{{ 'pur.quotation.rfqLine' | translate }}</th>
+          <table><thead><tr><th>{{ 'pur.quotation.rfqLineItem' | translate }}</th>
             <th>{{ 'pur.quotation.unitPrice' | translate }}</th><th>{{ 'pur.quotation.currency' | translate }}</th>
             <th>{{ 'pur.quotation.taxRate' | translate }}</th></tr></thead><tbody>
-            @for (line of revision.lines; track line.id) { <tr><td>{{ line.rfqLineId }}</td>
-              <td>{{ line.unitPrice }}</td><td>{{ line.currencyCode }}</td><td>{{ line.taxRateId }}</td></tr> }
+            @for (line of revision.lines; track line.id) { <tr [attr.data-testid]="'pur-quotation-line-' + line.id"><td>{{ revisionLine(line) }}</td>
+              <td>{{ line.unitPrice }}</td><td>{{ line.currencyCode }}</td><td>{{ taxRateLabel(line.taxRateId) }}</td></tr> }
           </tbody></table>
         </section> }
       </section> }
@@ -168,6 +170,8 @@ export class QuotationPage implements HasUnsavedChanges {
   readonly rfq = signal<QuotationContext['rfq'] | null>(null);
   readonly currencies = signal<QuotationContext['currencies']>([]);
   readonly taxRates = signal<QuotationContext['taxRates']>([]);
+  /** Every input rate seen in a quote context, so saved revisions keep their tax code while the editor reloads rates for another date. */
+  private readonly seenTaxRates = new Map<number, QuotationContext['taxRates'][number]>();
   readonly contextError = signal<string | null>(null);
   /** Quote date whose input tax rates finished loading; null while loading, failed or reset. */
   readonly taxRatesFor = signal<string | null>(null);
@@ -194,13 +198,15 @@ export class QuotationPage implements HasUnsavedChanges {
     const page = Number(params.get('page'));
     if (Number.isSafeInteger(page) && page > 0) this.page.set(page);
     this.destroyRef.onDestroy(() => { ++this.listGeneration; ++this.detailGeneration; });
+    // 報價上下文缺稅率時（舊回應或錯誤回應）視為沒有選項，不中斷頁面。
+    effect(() => { for (const rate of this.taxRates() ?? []) this.seenTaxRates.set(rate.id, rate); });
     effect(() => { this.company.current(); untracked(() => {
       if (this.firstLoad) { this.firstLoad = false; this.search(false); }
       else {
         ++this.listGeneration; ++this.detailGeneration;
         this.rows.set([]); this.total.set(0); this.detail.set(null); this.rfq.set(null); this.contextError.set(null);
         this.contextTraceId.set(null);
-        this.currencies.set([]); this.taxRates.set([]); this.taxRatesFor.set(null);
+        this.currencies.set([]); this.taxRates.set([]); this.taxRatesFor.set(null); this.seenTaxRates.clear();
         this.editor.set(null); this.editId.set(null); this.editVersion = null; this.editBaseline = ''; this.saving.set(false); this.success.set(null);
         this.search();
       }
@@ -238,6 +244,27 @@ export class QuotationPage implements HasUnsavedChanges {
       this.taxRates.set([]); this.showError(error); } } });
   }
   lineNumber(id: number): number { return this.rfq()?.lines.find(x => x.id === id)?.lineNo ?? id; }
+  /** RFQ document number for the title; `#id` until a reply that carries it has arrived. */
+  rfqLabel(): string {
+    return this.rfq()?.documentNo || this.rows().find(x => x.rfqDocumentNo)?.rfqDocumentNo || this.detail()?.rfqDocumentNo || `#${this.rfqId}`;
+  }
+  /** Supplier code · name saved on the RFQ invitation (from the reply, else the quote context); `#id` when neither has it. */
+  supplier(x: Pick<QuotationSummary, 'supplierId' | 'supplierCode' | 'supplierName'>): string {
+    if (x.supplierCode) return savedReferenceLabel(x.supplierCode, x.supplierName, x.supplierId);
+    const invited = this.rfq()?.invitations.find(i => i.supplierId === x.supplierId);
+    return savedReferenceLabel(invited?.supplierCodeSnapshot, invited?.supplierNameSnapshot, x.supplierId);
+  }
+  /** "line number · item code · name" for a saved revision line; the item part is left out when the line has no item. */
+  revisionLine(line: QuotationLine): string {
+    const lineNo = line.rfqLineNo ?? this.lineNumber(line.rfqLineId);
+    const itemId = line.itemId ?? this.rfq()?.lines.find(x => x.id === line.rfqLineId)?.itemId ?? null;
+    return itemId === null ? String(lineNo) : `${lineNo} · ${savedReferenceLabel(line.itemCode, line.itemName, itemId)}`;
+  }
+  /** Input tax rate code and percent from the quote context's rates; `#id` when the rate is not among them. */
+  taxRateLabel(id: number): string {
+    const rate = this.taxRates().find(x => x.id === id) ?? this.seenTaxRates.get(id);
+    return rate ? `${rate.code} (${rate.ratePercent}%)` : `#${id}`;
+  }
   statusKey(status: QuotationStatus): string { return 'pur.quotation.' + status.toLowerCase(); }
   private clearError(): void { this.error.set(null); this.traceId.set(null); }
   private showError(error: unknown): void {

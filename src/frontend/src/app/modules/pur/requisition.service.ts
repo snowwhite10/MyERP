@@ -9,7 +9,15 @@ const API = '/api/v1/pur/requisitions';
 export type RequisitionStatus = 'Draft' | 'PendingApproval' | 'Rejected' | 'Approved' | 'Closed';
 export interface RequisitionSummary { id: number; documentNo: string; businessDate: string;
   requesterId: number; status: RequisitionStatus; lineCount: number; version: number;
-  branchId: number | null; departmentId: number | null }
+  branchId: number | null; departmentId: number | null;
+  /** SYS account name of the requester (deactivated users included); null when SYS no longer has the user. */
+  requesterName?: string | null }
+/** A requester who appears on a requisition the user may view (介面 3.8 requester filter). */
+export interface RequisitionRequesterOption { id: number; name: string | null }
+/** The requester's account name, else `#id`. */
+export function requesterLabel(x: { requesterId: number; requesterName?: string | null }): string {
+  return x.requesterName || `#${x.requesterId}`;
+}
 export interface RequisitionLine { id: number; lineNo: number; itemId: number; requiredDate: string;
   quantity: number; orderedQuantity: number; remark: string | null }
 export interface RequisitionApprovalHistory { instanceId: number; status: string; submittedAt: string;
@@ -67,6 +75,10 @@ export class RequisitionService {
     }
     if (query.requesterId) params = params.set('requesterId', query.requesterId);
     return this.http.get<PagedResult<RequisitionSummary>>(API, { params });
+  }
+  /** Requesters on the requisitions visible under PUR.REQUISITION.VIEW, sorted by name. */
+  requesterOptions(): Observable<RequisitionRequesterOption[]> {
+    return this.http.get<RequisitionRequesterOption[]>(`${API}/requester-options`);
   }
   get(id: number): Observable<RequisitionDetail> { return this.http.get<RequisitionDetail>(`${API}/${id}`); }
   getForEdit(id: number): Observable<RequisitionDetail> { return this.http.get<RequisitionDetail>(`${API}/${id}/edit`); }

@@ -12,6 +12,7 @@ import { ErpDialogService } from '../../shared/dialogs/dialog.service';
 import { HasPermissionDirective } from '../../core/auth/has-permission.directive';
 import { apiErrorTraceId, apiValidationDetails } from '../../core/http/api-error';
 import { ApiErrorDisplay } from '../../shared/api-error-display';
+import { savedReferenceLabel } from '../../shared/reference-label';
 import { ComparisonOffer, QuotationComparison, RfqAwardContext, RfqConversionGroup, RfqService,
   conversionGroups } from './rfq.service';
 
@@ -24,7 +25,7 @@ import { ComparisonOffer, QuotationComparison, RfqAwardContext, RfqConversionGro
   template: `
     <section class="comparison" data-testid="pur-comparison">
       <header>
-        <div><h1>{{ 'pur.comparison.title' | translate }} · {{ rfqId }}</h1>
+        <div><h1>{{ 'pur.comparison.title' | translate }} · <span data-testid="pur-comparison-rfq">{{ rfqLabel() }}</span></h1>
           <p>{{ 'pur.comparison.live' | translate }}</p></div>
         <nav>
           <a nz-button routerLink="/pur/rfqs" *erpHasPermission="'PUR.RFQ.VIEW'">{{ 'pur.comparison.back' | translate }}</a>
@@ -53,7 +54,7 @@ import { ComparisonOffer, QuotationComparison, RfqAwardContext, RfqConversionGro
             @if (line.offers.length === 0) { <p class="empty" data-testid="pur-comparison-no-offers">
               {{ 'pur.comparison.noOffers' | translate }}</p> }
             @else { <div class="table-scroll"><table>
-              <thead><tr><th scope="col">{{ 'pur.comparison.supplier' | translate }}</th>
+              <thead><tr><th scope="col">{{ 'pur.comparison.supplierName' | translate }}</th>
                 <th scope="col">{{ 'pur.comparison.status' | translate }}</th>
                 <th scope="col" class="number">{{ 'pur.comparison.unitPrice' | translate }}</th>
                 <th scope="col" class="number">{{ 'pur.comparison.gross' | translate }}</th>
@@ -64,7 +65,7 @@ import { ComparisonOffer, QuotationComparison, RfqAwardContext, RfqConversionGro
                 <th scope="col">{{ 'pur.comparison.eligibility' | translate }} / {{ 'pur.comparison.awardAction' | translate }}</th></tr></thead>
               <tbody>@for (offer of line.offers; track offer.quotationId) {
                 <tr [attr.data-testid]="'pur-comparison-offer-' + offer.quotationId">
-                  <td>{{ offer.supplierId }} · #{{ offer.quotationId }}</td>
+                  <td [attr.data-testid]="'pur-comparison-supplier-' + offer.quotationId">{{ supplier(offer.supplierId) }}</td>
                   <td>{{ statusKey(offer) | translate }}</td>
                   <td class="number">{{ formatNumber(offer.unitPrice, 6) }} {{ offer.currencyCode }}</td>
                   <td class="number">{{ offer.baseGross === null ? '—' : formatNumber(offer.baseGross, 4) }}
@@ -72,7 +73,7 @@ import { ComparisonOffer, QuotationComparison, RfqAwardContext, RfqConversionGro
                   <td>{{ offer.exchangeRate === null ? '—' : formatNumber(offer.exchangeRate, 8) }}
                     @if (offer.exchangeRateFrom) { <small>{{ 'pur.comparison.from' | translate }} {{ offer.exchangeRateFrom }}
                       @if (offer.exchangeRateTo) { – {{ offer.exchangeRateTo }} }
-                      · {{ 'pur.comparison.source' | translate }} #{{ offer.exchangeRateId ?? '—' }}</small> }
+                      · {{ 'pur.comparison.source' | translate }} {{ offer.exchangeRateId === null ? '—' : '#' + offer.exchangeRateId }}</small> }
                   </td>
                   <td>{{ offer.taxRatePercent === null ? '—' : formatNumber(offer.taxRatePercent, 4) + '%' }}
                     @if (offer.taxRateFrom) { <small>{{ 'pur.comparison.from' | translate }} {{ offer.taxRateFrom }}
@@ -98,7 +99,7 @@ import { ComparisonOffer, QuotationComparison, RfqAwardContext, RfqConversionGro
                 <strong>{{ 'pur.comparison.savedAward' | translate }} · #{{ saved.id }}</strong>
                 @if (saved.purchaseOrderNo) { <nz-tag nzColor="processing" [attr.data-testid]="'pur-award-converted-' + line.lineNo">
                   {{ 'pur.comparison.convertedTo' | translate: { number: saved.purchaseOrderNo } }}</nz-tag> }
-                <p>{{ 'pur.comparison.supplier' | translate }} #{{ saved.supplierId }} ·
+                <p>{{ 'pur.comparison.supplierName' | translate }} {{ supplier(saved.supplierId) }} ·
                   {{ 'pur.comparison.unitPrice' | translate }} {{ formatNumber(saved.unitPrice, 6) }} {{ saved.currencyCode }} ·
                   {{ 'pur.comparison.gross' | translate }} {{ formatNumber(saved.baseGross, 4) }} {{ saved.baseCurrencyCode }}</p>
                 <p>{{ 'pur.comparison.reason' | translate }}: {{ saved.reason }}</p>
@@ -125,7 +126,7 @@ import { ComparisonOffer, QuotationComparison, RfqAwardContext, RfqConversionGro
           } @else {
             @for (group of groups(); track group.key; let index = $index) {
               <div class="group" [attr.data-testid]="'pur-convert-group-' + index">
-                <strong>{{ 'pur.comparison.supplier' | translate }} #{{ group.supplierId }} · {{ group.currencyCode }} ·
+                <strong>{{ 'pur.comparison.supplierName' | translate }} {{ supplier(group.supplierId) }} · {{ group.currencyCode }} ·
                   {{ 'pur.comparison.exchange' | translate }} {{ formatNumber(group.exchangeRate, 8) }}</strong>
                 <ul>@for (award of group.awards; track award.id) {
                   <li><label><input type="checkbox" [attr.name]="'convertAward' + award.id" [checked]="!excluded().has(award.id)" [disabled]="busy()"
@@ -162,7 +163,7 @@ import { ComparisonOffer, QuotationComparison, RfqAwardContext, RfqConversionGro
         </section>
       }
     </section>`,
-  styles: `.comparison{display:grid;gap:16px;color:var(--erp-color-text)}header,nav{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}h1{font-size:20px;margin:0;text-wrap:balance}h2{font-size:16px;margin:0 0 12px;text-wrap:balance}p{margin:4px 0}.meta,.empty,.snapshot,.award-form{padding:12px;background:var(--erp-color-bg-container);border:1px solid var(--erp-color-border);border-radius:4px}.line{min-width:0;padding:16px;border:1px solid var(--erp-color-border);border-radius:4px}.snapshot{margin-top:12px;overflow-wrap:anywhere}.award-form{display:grid;gap:8px}.convert{display:grid;gap:8px;padding:16px;border:1px solid var(--erp-color-border);border-radius:4px}.convert h2{margin:0}.convert ul{margin:0;padding-left:0;list-style:none;display:grid;gap:4px}.convert .group{display:grid;gap:8px;padding:12px;background:var(--erp-color-bg-container);border:1px solid var(--erp-color-border);border-radius:4px;overflow-wrap:anywhere}.convert .actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.convert .hint,.convert small{color:var(--erp-color-text-secondary)}.convert .warn{padding:8px 12px;border:1px solid var(--erp-color-border);border-left:4px solid var(--erp-color-warning, #faad14);border-radius:4px}.convert input{margin-right:6px}.converted{overflow-wrap:anywhere}.award-form textarea{width:100%;min-height:96px;background:var(--erp-color-bg-container);color:var(--erp-color-text);border:1px solid var(--erp-color-border)}.award-form div{display:flex;gap:8px}.reason-error{color:var(--erp-color-error-text)}.table-scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;min-width:1200px}th,td{padding:8px;text-align:left;vertical-align:top;border-bottom:1px solid var(--erp-color-border)}th{white-space:nowrap}th:last-child,td:last-child{position:sticky;right:0;min-width:180px;width:180px;max-width:180px;background:var(--erp-color-bg-container);box-shadow:-4px 0 8px -7px var(--erp-color-text)}td.number,th.number{text-align:right;font-variant-numeric:tabular-nums}td small{display:block;white-space:nowrap;color:var(--erp-color-text-secondary)}.reason{display:block;overflow-wrap:anywhere}button:focus-visible,a:focus-visible,textarea:focus-visible,input:focus-visible{outline:2px solid var(--erp-color-primary);outline-offset:2px}`,
+  styles: `.comparison{display:grid;gap:16px;color:var(--erp-color-text)}header,nav{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}h1{font-size:20px;margin:0;text-wrap:balance}h2{font-size:16px;margin:0 0 12px;text-wrap:balance}p{margin:4px 0}.meta,.empty,.snapshot,.award-form{padding:12px;background:var(--erp-color-bg-container);border:1px solid var(--erp-color-border);border-radius:4px}.line{min-width:0;padding:16px;border:1px solid var(--erp-color-border);border-radius:4px}.snapshot{margin-top:12px;overflow-wrap:anywhere}.award-form{display:grid;gap:8px}.convert{display:grid;gap:8px;padding:16px;border:1px solid var(--erp-color-border);border-radius:4px}.convert h2{margin:0}.convert ul{margin:0;padding-left:0;list-style:none;display:grid;gap:4px}.convert .group{display:grid;gap:8px;padding:12px;background:var(--erp-color-bg-container);border:1px solid var(--erp-color-border);border-radius:4px;overflow-wrap:anywhere}.convert .actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.convert .hint,.convert small{color:var(--erp-color-text-secondary)}.convert .warn{padding:8px 12px;border:1px solid var(--erp-color-border);border-left:4px solid var(--erp-color-warning, #faad14);border-radius:4px}.convert input{margin-right:6px}.converted{overflow-wrap:anywhere}.award-form textarea{width:100%;min-height:96px;background:var(--erp-color-bg-container);color:var(--erp-color-text);border:1px solid var(--erp-color-border)}.award-form div{display:flex;gap:8px}.reason-error{color:var(--erp-color-error-text)}.table-scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;min-width:960px}th,td{padding:8px;text-align:left;vertical-align:top;border-bottom:1px solid var(--erp-color-border)}th{white-space:normal;overflow-wrap:normal}th.number{white-space:nowrap}th:last-child,td:last-child{position:sticky;right:0;min-width:180px;width:180px;max-width:180px;background:var(--erp-color-bg-container);box-shadow:-4px 0 8px -7px var(--erp-color-text)}td.number,th.number{text-align:right;font-variant-numeric:tabular-nums}td small{display:block;white-space:normal;overflow-wrap:anywhere;color:var(--erp-color-text-secondary)}.reason{display:block;overflow-wrap:anywhere}button:focus-visible,a:focus-visible,textarea:focus-visible,input:focus-visible{outline:2px solid var(--erp-color-primary);outline-offset:2px}`,
 })
 export class ComparisonPage {
   private readonly api = inject(RfqService);
@@ -223,6 +224,13 @@ export class ComparisonPage {
     });
   }
   canAward(): boolean { return this.permissions.has('PUR.RFQ.AWARD'); }
+  /** RFQ document number for the title (comparison reply, else award context); `#id` before either has loaded. */
+  rfqLabel(): string { return this.data()?.rfqDocumentNo || this.context()?.documentNo || `#${this.rfqId}`; }
+  /** Supplier code · name saved on the RFQ invitation, taken from any offer of that supplier; `#id` when the snapshot is empty. */
+  supplier(supplierId: number): string {
+    const offer = this.data()?.lines.flatMap(line => line.offers).find(x => x.supplierId === supplierId && x.supplierCode);
+    return savedReferenceLabel(offer?.supplierCode, offer?.supplierName, supplierId);
+  }
   awardFor(lineId: number) { return this.context()?.awards.find(x => x.rfqLineId === lineId); }
   select(lineId: number, quotationId: number): void {
     if (!this.canAward() || this.context()?.status !== 'Sent' || this.awardFor(lineId)) return;
@@ -272,7 +280,7 @@ export class ComparisonPage {
     const context = this.context(); const awardIds = this.chosen(group);
     if (this.busy() || !this.canConvert() || !context || context.status !== 'Sent' || awardIds.length === 0) return;
     this.dialogs.confirm({ titleKey: 'pur.comparison.confirmConvert', contentKey: 'pur.comparison.convertExplanation',
-      params: { count: awardIds.length, supplier: group.supplierId, currency: group.currencyCode },
+      params: { count: awardIds.length, supplier: this.supplier(group.supplierId), currency: group.currencyCode },
       okKey: 'pur.comparison.confirmConvert' }).subscribe(confirmed => {
       if (!confirmed || this.context() !== context || this.busy()) return;
       const current = this.generation; this.busy.set(true);

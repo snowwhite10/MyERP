@@ -1,4 +1,4 @@
-import { expect, expectCanvasPainted, openHome, test } from '../support/fixtures';
+import { expect, openHome, test } from '../support/fixtures';
 
 test.describe('首頁冒煙測試', () => {
   test('載入主框架與首頁，預設繁體中文', async ({ page }) => {
@@ -11,21 +11,14 @@ test.describe('首頁冒煙測試', () => {
     await expect(page.getByTestId('layout-menu')).toBeVisible();
   });
 
-  test('G2 圖表在真實瀏覽器畫出 canvas', async ({ page }) => {
+  test('首頁顯示帳號與個人入口，不放示範圖表', async ({ page }) => {
     await openHome(page);
 
-    for (const testId of ['home-chart-trend', 'home-chart-compare', 'home-chart-share']) {
-      await expectCanvasPainted(page.getByTestId(testId));
-    }
-    // KPI 卡的迷你趨勢圖（有 trend 輸入者）
-    await expectCanvasPainted(page.getByTestId('home-kpi-revenue'));
-  });
-
-  test('KPI 卡顯示數值', async ({ page }) => {
-    await openHome(page);
-
-    await expect(page.getByTestId('home-kpi-revenue')).toContainText('1,330,000');
-    await expect(page.getByTestId('home-kpi-orders')).toContainText('186');
+    await expect(page.getByTestId('home-identity')).toContainText('admin');
+    await expect(page.getByTestId('home-change-password')).toHaveAttribute('href', '/change-password');
+    await expect(page.getByTestId('home-personal-settings')).toHaveAttribute('href', '/personal-settings');
+    await expect(page.getByText('示範資料')).toHaveCount(0);
+    await expect(page.locator('erp-kpi-card, erp-line-chart, erp-column-chart, erp-pie-chart')).toHaveCount(0);
   });
 
   test('側欄可收合與展開', async ({ page }) => {

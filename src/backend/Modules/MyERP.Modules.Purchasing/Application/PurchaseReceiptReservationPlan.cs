@@ -24,7 +24,7 @@ public static class PurchaseReceiptReservationPlan
         IReadOnlyList<PurchaseReceiptReservationSource> sources) =>
         Create(status, companyId, draft, order, sources, rejecting: true);
 
-    private static System.Collections.ObjectModel.ReadOnlyCollection<PurchaseReceiptReservationChange> Create(string status, long companyId,
+    private static global::System.Collections.ObjectModel.ReadOnlyCollection<PurchaseReceiptReservationChange> Create(string status, long companyId,
         PurchaseReceiptValidatedInput draft, PurchaseReceiptOrderSnapshot order,
         IReadOnlyList<PurchaseReceiptReservationSource> sources, bool rejecting)
     {

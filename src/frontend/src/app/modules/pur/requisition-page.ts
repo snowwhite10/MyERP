@@ -14,7 +14,8 @@ import { fetchAllPages, OPTION_PAGE_SIZE } from '../../shared/list-page/fetch-al
 import { apiErrorTraceId, apiValidationDetails } from '../../core/http/api-error';
 import { ErpDialogService } from '../../shared/dialogs/dialog.service';
 import { ApiErrorDisplay } from '../../shared/api-error-display';
-import { RequisitionDetail, RequisitionService, RequisitionStatus, RequisitionSummary } from './requisition.service';
+import { RequisitionDetail, RequisitionRequesterOption, RequisitionService, RequisitionStatus, RequisitionSummary,
+  requesterLabel } from './requisition.service';
 import { REQUISITION_CSV_LIMIT, requisitionCsv, requisitionCsvRowCount } from './requisition-csv';
 
 /** 介面 3.8：公司範圍內的請購列表、已保存詳情與審批歷史。 */
@@ -29,7 +30,11 @@ import { REQUISITION_CSV_LIMIT, requisitionCsv, requisitionCsvRowCount } from '.
         <label>{{ 'pur.requisition.keyword' | translate }} <input type="search" name="requisitionKeyword" autocomplete="off" [(ngModel)]="keyword" (keyup.enter)="search()" data-testid="pur-requisition-search" /></label>
         <label>{{ 'pur.requisition.from' | translate }} <input type="date" name="requisitionFrom" autocomplete="off" [(ngModel)]="from" /></label>
         <label>{{ 'pur.requisition.to' | translate }} <input type="date" name="requisitionTo" autocomplete="off" [(ngModel)]="to" /></label>
-        <label>{{ 'pur.requisition.requester' | translate }} <input type="number" min="1" step="1" name="requisitionRequester" autocomplete="off" [(ngModel)]="requesterId" /></label>
+        <label>{{ 'pur.requisition.requester' | translate }} <select name="requisitionRequester" autocomplete="off" [(ngModel)]="requesterId"
+          data-testid="pur-requisition-requester">
+          <option [ngValue]="null">{{ 'pur.requisition.allRequesters' | translate }}</option>
+          @for (option of requesters(); track option.id) { <option [ngValue]="option.id">{{ requesterOptionLabel(option) }}</option> }
+        </select></label>
         <label>{{ 'pur.requisition.status' | translate }} <select name="requisitionStatus" autocomplete="off" [(ngModel)]="status">
           <option value="">{{ 'pur.requisition.all' | translate }}</option>
           <option value="Draft">{{ 'pur.requisition.draft' | translate }}</option><option value="PendingApproval">{{ 'pur.requisition.pending' | translate }}</option>
@@ -51,7 +56,7 @@ import { REQUISITION_CSV_LIMIT, requisitionCsv, requisitionCsvRowCount } from '.
           <th>{{ 'pur.requisition.requester' | translate }}</th><th>{{ 'pur.requisition.lines' | translate }}</th><th>{{ 'pur.requisition.status' | translate }}</th><th>{{ 'pur.requisition.actions' | translate }}</th></tr></thead>
         <tbody>@for (row of table.data; track row.id) { <tr [attr.data-testid]="'pur-requisition-row-' + row.id">
           <td><button nz-button nzType="link" (click)="view(row)">{{ row.documentNo }}</button></td><td>{{ row.businessDate }}</td>
-          <td>{{ row.requesterId }}</td><td>{{ row.lineCount }}</td><td><nz-tag [nzColor]="statusColor(row.status)">{{ statusKey(row.status) | translate }}</nz-tag></td>
+          <td [attr.data-testid]="'pur-requisition-requester-' + row.id">{{ requester(row) }}</td><td>{{ row.lineCount }}</td><td><nz-tag [nzColor]="statusColor(row.status)">{{ statusKey(row.status) | translate }}</nz-tag></td>
           <td>
             @if (canEdit(row.status)) { <a nz-button nzType="link" [routerLink]="['/pur/requisitions', row.id, 'edit']"
               *erpHasPermission="'PUR.REQUISITION.EDIT'">{{ 'pur.requisition.edit' | translate }}</a> }
@@ -65,7 +70,7 @@ import { REQUISITION_CSV_LIMIT, requisitionCsv, requisitionCsvRowCount } from '.
       @if (detail(); as d) { <section class="detail" data-testid="pur-requisition-detail">
         <button nz-button (click)="detail.set(null)" [attr.aria-label]="'pur.requisition.closeDetail' | translate">×</button>
         <h2>{{ d.documentNo }} · {{ statusKey(d.status) | translate }}</h2>
-        <p>{{ 'pur.requisition.date' | translate }}: {{ d.businessDate }} · {{ 'pur.requisition.requester' | translate }}: {{ d.requesterId }}</p>
+        <p>{{ 'pur.requisition.date' | translate }}: {{ d.businessDate }} · {{ 'pur.requisition.requester' | translate }}: <span data-testid="pur-requisition-detail-requester">{{ requester(d) }}</span></p>
         @if (d.remark) { <p>{{ 'pur.requisition.remark' | translate }}: {{ d.remark }}</p> }
         <table><thead><tr><th>#</th><th>{{ 'pur.requisition.item' | translate }}</th><th>{{ 'pur.requisition.requiredDate' | translate }}</th>
           <th>{{ 'pur.requisition.quantity' | translate }}</th><th>{{ 'pur.requisition.orderedQuantity' | translate }}</th><th>{{ 'pur.requisition.remark' | translate }}</th></tr></thead>
@@ -82,7 +87,7 @@ import { REQUISITION_CSV_LIMIT, requisitionCsv, requisitionCsvRowCount } from '.
         </section>
       </section> }
     </section>`,
-  styles: `.requisitions{display:grid;gap:16px;color:var(--erp-color-text)}header,.filters{display:flex;gap:8px;align-items:center;flex-wrap:wrap}h1{font-size:20px;margin:0;text-wrap:balance}.filters label{display:grid;gap:4px;font-size:12px}.filters input,.filters select{min-height:32px;background:var(--erp-color-bg-container);color:var(--erp-color-text);border:1px solid var(--erp-color-border);border-radius:4px}.filters input[type=number]{width:110px}.detail{padding:16px;border:1px solid var(--erp-color-border);overflow-x:auto}.detail table{width:100%}.detail td,.detail th{padding:6px;text-align:left;border-bottom:1px solid var(--erp-color-border);font-variant-numeric:tabular-nums}.history{margin-top:16px}.attempt{padding:8px;border-top:1px solid var(--erp-color-border);overflow-wrap:anywhere}@media print{header,.filters,nz-table,.detail>button{display:none!important}.detail{border:0}}`,
+  styles: `.requisitions{display:grid;gap:16px;color:var(--erp-color-text)}header,.filters{display:flex;gap:8px;align-items:center;flex-wrap:wrap}h1{font-size:20px;margin:0;text-wrap:balance}.filters label{display:grid;gap:4px;font-size:12px}.filters input,.filters select{min-height:32px;background:var(--erp-color-bg-container);color:var(--erp-color-text);border:1px solid var(--erp-color-border);border-radius:4px}.filters select[name=requisitionRequester]{min-width:160px;max-width:260px}.detail{padding:16px;border:1px solid var(--erp-color-border);overflow-x:auto}.detail table{width:100%}.detail td,.detail th{padding:6px;text-align:left;border-bottom:1px solid var(--erp-color-border);font-variant-numeric:tabular-nums}.history{margin-top:16px}.attempt{padding:8px;border-top:1px solid var(--erp-color-border);overflow-wrap:anywhere}@media print{header,.filters,nz-table,.detail>button{display:none!important}.detail{border:0}}`,
 })
 export class RequisitionPage {
   private readonly api = inject(RequisitionService);
@@ -95,11 +100,22 @@ export class RequisitionPage {
   readonly loading = signal(false); readonly busy = signal(false); readonly exporting = signal(false);
   readonly notice = signal<string | null>(null); readonly exportCount = signal(0);
   readonly filtered = signal(false); readonly loadFailed = signal(false);
+  /** Requester filter choices: requesters on the requisitions this user may view (loaded per company). */
+  readonly requesters = signal<RequisitionRequesterOption[]>([]);
   readonly error = signal<string | null>(null); readonly errorTrace = signal<string | null>(null); readonly errorDetails = signal<string[]>([]);
   keyword = ''; from = ''; to = ''; status = ''; requesterId: number | null = null;
   private applied = { keyword: '', from: '', to: '', status: '', requesterId: null as number | null };
   private generation = 0; private detailGeneration = 0; private exportRequest?: Subscription;
-  constructor() { effect(() => { this.company.current(); untracked(() => { this.detail.set(null); this.cancelExport(false); this.search(); }); }); }
+  private requesterGeneration = 0;
+  constructor() { effect(() => { this.company.current(); untracked(() => { this.detail.set(null); this.cancelExport(false);
+    this.requesterId = null; this.loadRequesters(); this.search(); }); }); }
+  /** The requester's account name, else `#id` (SYS no longer has the user). */
+  requester(row: Pick<RequisitionSummary, 'requesterId' | 'requesterName'>): string { return requesterLabel(row); }
+  requesterOptionLabel(option: RequisitionRequesterOption): string { return option.name || `#${option.id}`; }
+  /** A failed option load leaves only "All requesters"; the list itself still loads and reports its own errors. */
+  private loadRequesters(): void { const current = ++this.requesterGeneration; this.requesters.set([]);
+    this.api.requesterOptions().subscribe({ next: options => { if (current === this.requesterGeneration) this.requesters.set(Array.isArray(options) ? options : []); },
+      error: () => { if (current === this.requesterGeneration) this.requesters.set([]); } }); }
   canExport(): boolean { return this.permissions.has('PUR.REQUISITION.EXPORT'); }
   static canSubmit(status: RequisitionStatus): boolean { return status === 'Draft'; }
   static canEdit(status: RequisitionStatus): boolean { return status === 'Draft' || status === 'Rejected'; }
@@ -169,7 +185,7 @@ export class RequisitionPage {
       try {
         const count = requisitionCsvRowCount(details);
         if (count === 0) { this.notice.set('pur.requisition.noExport'); return; }
-        const headers = ['number', 'date', 'status', 'requester', 'lineNo', 'item', 'requiredDate',
+        const headers = ['number', 'date', 'status', 'requesterId', 'lineNo', 'item', 'requiredDate',
           'quantity', 'orderedQuantity', 'remark'].map(key => this.translate.instant(`pur.requisition.${key}`));
         const csv = requisitionCsv(details, headers);
         const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));

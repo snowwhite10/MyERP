@@ -1,4 +1,14 @@
-import { currencyOptionReason, taxRateOptionReason } from './quotation-page';
+import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { ANIMATION_MODULE_TYPE, signal } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
+import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
+import { provideNzIcons } from 'ng-zorro-antd/icon';
+import { provideTestTranslations } from '../../../testing/i18n-fixtures';
+import { PermissionService } from '../../core/auth/permission.service';
+import { CompanyContextService } from '../../core/company/company-context.service';
+import { APP_ICONS } from '../../core/icons';
+import { QuotationPage, currencyOptionReason, taxRateOptionReason } from './quotation-page';
 
 describe('PUR-QUOTE-CTX-006 quotation option reasons', () => {
   it('explains an empty currency list only after the context has loaded', () => {
@@ -19,5 +29,79 @@ describe('PUR-QUOTE-CTX-006 quotation option reasons', () => {
     expect(taxRateOptionReason('2028-02-29', null, 0)).toBeNull();
     expect(taxRateOptionReason('2028-03-01', '2028-02-29', 0)).toBeNull();
     expect(taxRateOptionReason('2028-02-29', '2028-02-29', 2)).toBeNull();
+  });
+});
+
+describe('PUR-QUOTE-LABEL 介面 3.14 readable references', () => {
+  const API = '/api/v1/pur/rfqs/3';
+  let granted: string[];
+  const summary = (id: number, supplierId: number, code: string | null) => ({ id, rfqId: 3, supplierId, status: 'Active',
+    currentRevisionNo: 1, quoteDate: '2026-12-03', validUntil: '2026-12-31', version: 1, isExpired: false,
+    rfqDocumentNo: 'RFQ2026110003', supplierCode: code, supplierName: code ? 'Litware Tools Ltd.' : null });
+  const detail = { id: 5, rfqId: 3, supplierId: 5, status: 'Active', currentRevisionNo: 1, version: 1, isExpired: false,
+    rfqDocumentNo: 'RFQ2026110003', supplierCode: 'S0005', supplierName: 'Litware Tools Ltd.',
+    revisions: [{ id: 1, revisionNo: 1, quoteDate: '2026-12-03', validUntil: '2026-12-31', remark: null, lines: [
+      { id: 11, rfqLineId: 4, unitPrice: 63.6, currencyCode: 'MYR', taxRateId: 2, rfqLineNo: 1, itemId: 77, itemCode: 'M-77', itemName: 'Bolt' },
+      { id: 12, rfqLineId: 8, unitPrice: 1, currencyCode: 'MYR', taxRateId: 9, rfqLineNo: 2, itemId: 78, itemCode: null, itemName: null }] }] };
+  const context = { rfq: { id: 3, status: 'Sent', documentNo: 'RFQ2026110003',
+    lines: [{ id: 4, lineNo: 1, itemId: 77, requisitionLineId: null, requiredDate: '2026-12-20', quantity: 80, remark: null }],
+    invitations: [{ id: 1, supplierId: 6, supplierCodeSnapshot: 'S0006', supplierNameSnapshot: 'Fabrikam', sentAt: '2026-12-01T00:00:00' }] },
+    currencies: [{ code: 'MYR', name: 'Malaysian Ringgit' }], taxRates: [{ id: 2, code: 'INVAT5', name: 'Input VAT 5%', ratePercent: 5 }] };
+  beforeEach(() => {
+    granted = ['PUR.QUOTATION.VIEW'];
+    TestBed.configureTestingModule({ providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([]),
+      ...provideTestTranslations('en'), provideNzIcons(APP_ICONS), { provide: ANIMATION_MODULE_TYPE, useValue: 'NoopAnimations' },
+      { provide: ActivatedRoute, useFactory: () => ({ snapshot: { paramMap: convertToParamMap({ id: '3' }), queryParamMap: convertToParamMap({}) } }) },
+      { provide: CompanyContextService, useValue: { current: signal({ id: 1 }) } },
+      { provide: PermissionService, useValue: { has: (c: string) => granted.includes(c), hasAny: (c: string[]) => c.some(x => granted.includes(x)) } }] });
+  });
+  afterEach(() => TestBed.inject(HttpTestingController).verify());
+
+  async function create() {
+    const fixture = TestBed.createComponent(QuotationPage);
+    TestBed.tick();
+    const http = TestBed.inject(HttpTestingController);
+    const element = fixture.nativeElement as HTMLElement;
+    const text = (id: string) => element.querySelector(`[data-testid="${id}"]`)?.textContent?.replace(/\s+/g, ' ').trim();
+    return { fixture, http, element, text };
+  }
+
+  it('shows the RFQ number, supplier code · name and revision lines by line number and item for a view-only reader', async () => {
+    const { fixture, http, text } = await create();
+    http.expectOne(r => r.url === `${API}/quotations`).flush({ items: [summary(5, 5, 'S0005'), summary(6, 6, null)], totalCount: 2, page: 1, pageSize: 20 });
+    fixture.detectChanges();
+    expect(text('pur-quotation-rfq')).toBe('RFQ2026110003');
+    expect(text('pur-quotation-supplier-5')).toBe('S0005 · Litware Tools Ltd.');
+    expect(text('pur-quotation-supplier-6')).toBe('#6');
+    fixture.componentInstance.view(summary(5, 5, 'S0005') as never);
+    http.expectOne(`${API}/quotations/5`).flush(detail);
+    fixture.detectChanges();
+    expect(text('pur-quotation-detail-title')).toBe('Supplier S0005 · Litware Tools Ltd. · Active');
+    expect(text('pur-quotation-line-11')).toContain('1 · M-77 · Bolt');
+    expect(text('pur-quotation-line-12')).toContain('2 · #78');
+    // Without the quote context (no QUOTE permission) the tax rate code is unknown, so the ID is shown.
+    expect(text('pur-quotation-line-11')).toContain('#2');
+  });
+
+  it('uses the quote context for the title, invited supplier snapshots and the tax rate code · percent', async () => {
+    granted = ['PUR.QUOTATION.VIEW', 'PUR.QUOTATION.QUOTE'];
+    const { fixture, http, text } = await create();
+    http.expectOne(r => r.url === `${API}/quotations`).flush({ items: [{ ...summary(6, 6, null), rfqDocumentNo: null }], totalCount: 1, page: 1, pageSize: 20 });
+    http.expectOne(r => r.url === `${API}/quotation-context`).flush(context);
+    fixture.detectChanges();
+    expect(text('pur-quotation-rfq')).toBe('RFQ2026110003');
+    expect(text('pur-quotation-supplier-6')).toBe('S0006 · Fabrikam');
+    fixture.componentInstance.view(summary(5, 5, 'S0005') as never);
+    http.expectOne(`${API}/quotations/5`).flush(detail);
+    fixture.detectChanges();
+    expect(text('pur-quotation-line-11')).toContain('INVAT5 (5%)');
+    expect(text('pur-quotation-line-12')).toContain('#9');
+  });
+
+  it('falls back to the RFQ ID in the title while nothing carries the number', async () => {
+    const { fixture, http, text } = await create();
+    http.expectOne(r => r.url === `${API}/quotations`).flush({ items: [], totalCount: 0, page: 1, pageSize: 20 });
+    fixture.detectChanges();
+    expect(text('pur-quotation-rfq')).toBe('#3');
   });
 });

@@ -71,13 +71,13 @@ const STATUSES: Readonly<Record<string, string>> = { Approved: `${K}.statuses.ap
       }
       <nz-table [nzData]="rows()" [nzLoading]="loading()" [nzFrontPagination]="false" [nzShowPagination]="false"
         [nzNoResult]="(report() ? (applied?.openOnly ? '${K}.emptyOpen' : '${K}.empty') : failure() ? '${K}.unavailable' : '${K}.prompt') | translate"
-        nzSize="small" [nzScroll]="{ x: '1400px' }" data-testid="bi-sot-table">
+        nzSize="small" [nzScroll]="{ x: '1715px' }" data-testid="bi-sot-table">
         <thead><tr>
-          <th>{{ '${K}.businessDate' | translate }}</th><th>{{ '${K}.documentNo' | translate }}</th><th>{{ '${K}.status' | translate }}</th>
-          <th>{{ '${K}.customer' | translate }}</th><th>{{ '${K}.item' | translate }}</th>
-          <th class="number">{{ '${K}.ordered' | translate }}</th><th class="number">{{ '${K}.delivered' | translate }}</th>
-          <th class="number">{{ '${K}.returned' | translate }}</th><th class="number">{{ '${K}.pending' | translate }}</th><th class="number">{{ '${K}.invoiced' | translate }}</th>
-          <th class="number">{{ '${K}.open' | translate }}</th><th>{{ '${K}.currency' | translate }}</th><th class="number">{{ '${K}.gross' | translate }}</th>
+          <th nzWidth="110px">{{ '${K}.businessDate' | translate }}</th><th nzWidth="180px">{{ '${K}.documentNo' | translate }}</th><th nzWidth="110px">{{ '${K}.status' | translate }}</th>
+          <th nzWidth="190px">{{ '${K}.customer' | translate }}</th><th nzWidth="190px">{{ '${K}.item' | translate }}</th>
+          <th class="number" nzWidth="100px">{{ '${K}.ordered' | translate }}</th><th class="number" nzWidth="130px">{{ '${K}.delivered' | translate }}</th>
+          <th class="number" nzWidth="130px">{{ '${K}.returned' | translate }}</th><th class="number" nzWidth="135px">{{ '${K}.pending' | translate }}</th><th class="number" nzWidth="130px">{{ '${K}.invoiced' | translate }}</th>
+          <th class="number" nzWidth="90px">{{ '${K}.open' | translate }}</th><th nzWidth="90px">{{ '${K}.currency' | translate }}</th><th class="number" nzWidth="140px">{{ '${K}.gross' | translate }}</th>
         </tr></thead>
         <tbody>@for (row of rows(); track row.lineId) {
           <tr [attr.data-testid]="'bi-sot-row-' + row.lineId" [class.cancelled]="row.status === 'Cancelled'">

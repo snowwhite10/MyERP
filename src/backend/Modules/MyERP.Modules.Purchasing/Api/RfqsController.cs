@@ -10,8 +10,9 @@ namespace MyERP.Modules.Purchasing.Api;
 
 public sealed record RfqSavedOptions(IReadOnlyList<InventorySelectionOption> Items,
     IReadOnlyList<SupplierSelectionOption> Suppliers, IReadOnlyList<RfqSourceOption> Sources);
+/// <summary>報價頁的詢價上下文；DocumentNo 供標題顯示詢價單號。</summary>
 public sealed record QuotationRfqContext(long Id, string Status,
-    IReadOnlyList<RfqLineDetail> Lines, IReadOnlyList<RfqInvitationDetail> Invitations);
+    IReadOnlyList<RfqLineDetail> Lines, IReadOnlyList<RfqInvitationDetail> Invitations, string? DocumentNo = null);
 public sealed record QuotationContext(QuotationRfqContext Rfq,
     IReadOnlyList<QuotationCurrencyOption> Currencies, IReadOnlyList<QuotationTaxRateOption> TaxRates);
 
@@ -44,7 +45,7 @@ public sealed class RfqsController(RfqQueryService queries, RfqDraftService draf
             throw new MyERP.Shared.Errors.RequestValidationException("quoteDate", "Quote date is required.");
         var options = await quotationOptions.GetAsync(quoteDate ?? DateOnly.FromDateTime(clock.LocalNow), token);
         return new QuotationContext(new QuotationRfqContext(rfq.Id, rfq.Status.ToString(),
-            rfq.Lines, rfq.Invitations), options.Currencies, options.TaxRates);
+            rfq.Lines, rfq.Invitations, rfq.DocumentNo), options.Currencies, options.TaxRates);
     }
 
     /// <summary>CREATE／EDIT 專用的目前公司啟用物料選項。</summary>

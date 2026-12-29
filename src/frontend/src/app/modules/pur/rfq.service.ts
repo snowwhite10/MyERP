@@ -25,7 +25,7 @@ export interface RfqDraft { businessDate: string; replyDeadline: string; remark:
   lines: RfqLineDraft[]; supplierIds: number[] }
 export interface RfqSupplierOption { id: number; code: string; name: string; isActive: boolean; isApproved: boolean }
 export interface RfqSavedOptions { items: RequisitionItemOption[]; suppliers: RfqSupplierOption[]; sources: RfqSourceOption[] }
-export interface QuotationContext { rfq: Pick<RfqDetail, 'id' | 'status' | 'lines' | 'invitations'>;
+export interface QuotationContext { rfq: Pick<RfqDetail, 'id' | 'status' | 'lines' | 'invitations'> & { documentNo?: string | null };
   currencies: { code: string; name: string }[];
   taxRates: { id: number; code: string; name: string; ratePercent: number }[] }
 export interface RfqSourceOption { id: number; documentNo: string; lineNo: number;
@@ -33,14 +33,19 @@ export interface RfqSourceOption { id: number; documentNo: string; lineNo: numbe
 export type QuotationStatus = 'Active' | 'Withdrawn' | 'Awarded';
 export interface QuotationSummary { id: number; rfqId: number; supplierId: number;
   status: QuotationStatus; currentRevisionNo: number; quoteDate: string; validUntil: string;
-  version: number; isExpired: boolean }
+  version: number; isExpired: boolean; rfqDocumentNo?: string | null;
+  /** Supplier code · name saved on the RFQ invitation; null when the snapshot is empty (show `#id`). */
+  supplierCode?: string | null; supplierName?: string | null }
 export interface QuotationLine { id: number; rfqLineId: number; unitPrice: number;
-  currencyCode: string; taxRateId: number }
+  currencyCode: string; taxRateId: number;
+  /** Display fields of the saved RFQ line; item code / name are null when the item was deleted. */
+  rfqLineNo?: number | null; itemId?: number | null; itemCode?: string | null; itemName?: string | null }
 export interface QuotationRevision { id: number; revisionNo: number; quoteDate: string;
   validUntil: string; remark: string | null; lines: QuotationLine[] }
 export interface QuotationDetail { id: number; rfqId: number; supplierId: number;
   status: QuotationStatus; currentRevisionNo: number; version: number;
-  revisions: QuotationRevision[]; isExpired: boolean }
+  revisions: QuotationRevision[]; isExpired: boolean; rfqDocumentNo?: string | null;
+  supplierCode?: string | null; supplierName?: string | null }
 export interface QuotationQuery { page: number; pageSize: number; supplierId?: number;
   status?: QuotationStatus; validOn?: string; sort?: string }
 export interface QuotationDraft { supplierId: number | null; quoteDate: string; validUntil: string;
@@ -50,10 +55,12 @@ export interface ComparisonOffer { quotationId: number; supplierId: number; quot
   unavailableReason: string | null; exchangeRate: number | null; exchangeRateId: number | null;
   exchangeRateFrom: string | null; exchangeRateTo: string | null; taxRatePercent: number | null;
   taxRateFrom: string | null; taxRateTo: string | null; baseNet: number | null;
-  baseTax: number | null; baseGross: number | null; status: QuotationStatus }
+  baseTax: number | null; baseGross: number | null; status: QuotationStatus;
+  /** Supplier code · name saved on the RFQ invitation; null when the snapshot is empty (show `#id`). */
+  supplierCode?: string | null; supplierName?: string | null }
 export interface ComparisonLine { rfqLineId: number; lineNo: number; quantity: number; offers: ComparisonOffer[] }
 export interface QuotationComparison { rfqId: number; comparisonDate: string;
-  baseCurrencyCode: string; lines: ComparisonLine[] }
+  baseCurrencyCode: string; lines: ComparisonLine[]; rfqDocumentNo?: string | null }
 export interface RfqAwardSnapshot { id: number; rfqLineId: number; quotationId: number;
   supplierId: number; reason: string; quantity: number; unitPrice: number;
   currencyCode: string; baseCurrencyCode: string; taxRatePercent: number;

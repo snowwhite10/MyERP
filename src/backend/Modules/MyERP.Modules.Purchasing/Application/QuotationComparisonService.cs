@@ -9,16 +9,18 @@ using MyERP.Shared.Time;
 
 namespace MyERP.Modules.Purchasing.Application;
 
+/// <summary>比價報價；SupplierCode／SupplierName 是詢價邀請保存的供應商快照，只供顯示，快照為空時為 null。</summary>
 public sealed record ComparisonOffer(long QuotationId, long SupplierId, long QuotationLineId,
     decimal UnitPrice, string CurrencyCode, long TaxRateId, bool IsComparable,
     string? UnavailableReason, decimal? ExchangeRate, long? ExchangeRateId,
     DateOnly? ExchangeRateFrom, DateOnly? ExchangeRateTo, decimal? TaxRatePercent,
     DateOnly? TaxRateFrom, DateOnly? TaxRateTo, decimal? BaseNet, decimal? BaseTax,
-    decimal? BaseGross, SupplierQuotationStatus Status);
+    decimal? BaseGross, SupplierQuotationStatus Status,
+    string? SupplierCode = null, string? SupplierName = null);
 public sealed record ComparisonLine(long RfqLineId, int LineNo, decimal Quantity,
     IReadOnlyList<ComparisonOffer> Offers);
 public sealed record QuotationComparison(long RfqId, DateOnly ComparisonDate,
-    string BaseCurrencyCode, IReadOnlyList<ComparisonLine> Lines);
+    string BaseCurrencyCode, IReadOnlyList<ComparisonLine> Lines, string? RfqDocumentNo = null);
 
 /// <summary>REQ_F4113.6.1：比價為唯讀即時視圖，MD 快照不寫入報價歷史。</summary>
 public sealed class QuotationComparisonService(MyErpDbContext db, RequisitionCompanyAccess access,
@@ -42,7 +44,7 @@ public sealed class QuotationComparisonService(MyErpDbContext db, RequisitionCom
             DataScope.Department => query.Where(x => x.DepartmentId == scope.DepartmentId),
             _ => query.Where(x => x.OwnerId == scope.UserId)
         };
-        var rfq = await query.Include(x => x.Lines).SingleOrDefaultAsync(x => x.Id == rfqId, token)
+        var rfq = await query.Include(x => x.Lines).Include(x => x.Invitations).AsSplitQuery().SingleOrDefaultAsync(x => x.Id == rfqId, token)
             ?? throw new NotFoundException("PUR.RFQ.NOT_FOUND", "Request for quotation", rfqId);
         if (rfq.Status == RfqStatus.Draft)
             throw new BusinessRuleException("PUR.RFQ.NOT_SENT", "Only sent RFQs can be compared.");
@@ -57,6 +59,8 @@ public sealed class QuotationComparisonService(MyErpDbContext db, RequisitionCom
         var exchangeCache = new Dictionary<string, (ExchangeRateSnapshot? Snapshot, string? Error)>(StringComparer.OrdinalIgnoreCase);
         var taxCache = new Dictionary<long, (TaxRateSnapshot? Snapshot, string? Error)>();
         var lines = new List<ComparisonLine>();
+        var suppliers = rfq.Invitations.GroupBy(x => x.SupplierId)
+            .ToDictionary(x => x.Key, x => (Code: x.First().SupplierCodeSnapshot, Name: x.First().SupplierNameSnapshot));
         foreach (var rfqLine in rfq.Lines.OrderBy(x => x.LineNo))
         {
             var offers = new List<ComparisonOffer>();
@@ -113,12 +117,13 @@ public sealed class QuotationComparisonService(MyErpDbContext db, RequisitionCom
                     quoteLine.UnitPrice, quoteLine.CurrencyCode, quoteLine.TaxRateId, reason is null,
                     reason, exchange?.Rate, exchange?.RateId, exchange?.EffectiveFrom, exchange?.EffectiveTo,
                     tax?.RatePercent, tax?.EffectiveFrom, tax?.EffectiveTo, net, taxAmount, gross,
-                    quotation.Status));
+                    quotation.Status, suppliers.GetValueOrDefault(quotation.SupplierId).Code,
+                    suppliers.GetValueOrDefault(quotation.SupplierId).Name));
             }
             lines.Add(new ComparisonLine(rfqLine.Id, rfqLine.LineNo, rfqLine.Quantity,
                 [.. offers.OrderBy(x => x.IsComparable ? 0 : 1).ThenBy(x => x.BaseGross)
                     .ThenBy(x => x.SupplierId).ThenBy(x => x.QuotationId)]));
         }
-        return new QuotationComparison(rfqId, date, baseCurrency.Code, lines);
+        return new QuotationComparison(rfqId, date, baseCurrency.Code, lines, rfq.DocumentNo);
     }
 }

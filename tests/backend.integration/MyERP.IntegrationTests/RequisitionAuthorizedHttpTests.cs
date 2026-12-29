@@ -884,6 +884,18 @@ public sealed class RequisitionAuthorizedHttpTests(TestDatabase database) : IAsy
         Assert.Equal(2, concurrentNumbers.Distinct().Count());
         Assert.DoesNotContain(body.GetProperty("documentNo").GetString(), concurrentNumbers);
         var id = body.GetProperty("id").GetInt64();
+        // 介面 3.8：列表、詳情與請購人篩選選項經 SYS Contracts 顯示請購人帳號，不再只有數字 ID。
+        var listed = await (await SendAsync(http, $"{path}?pageSize=20", token, company)).Content.ReadFromJsonAsync<JsonElement>(Ct);
+        var requesterName = listed.GetProperty("items").EnumerateArray()
+            .Single(x => x.GetProperty("id").GetInt64() == id).GetProperty("requesterName").GetString();
+        Assert.StartsWith("pur", requesterName);
+        Assert.Equal(requesterName, (await (await SendAsync(http, $"{path}/{id}", token, company)).Content
+            .ReadFromJsonAsync<JsonElement>(Ct)).GetProperty("requesterName").GetString());
+        var requesters = await SendAsync(http, $"{path}/requester-options", token, company);
+        Assert.Equal(HttpStatusCode.OK, requesters.StatusCode);
+        var requester = Assert.Single((await requesters.Content.ReadFromJsonAsync<JsonElement>(Ct)).EnumerateArray());
+        Assert.Equal((creatorId, requesterName), (requester.GetProperty("id").GetInt64(), requester.GetProperty("name").GetString()));
+        Assert.Equal(HttpStatusCode.Forbidden, (await SendAsync(http, $"{path}/requester-options", editOnlyToken, company)).StatusCode);
         Assert.Equal(HttpStatusCode.Forbidden, (await SendAsync(http, $"{path}/{id}", editOnlyToken, company)).StatusCode);
         Assert.Equal(HttpStatusCode.OK, (await SendAsync(http, $"{path}/{id}/edit", editOnlyToken, company)).StatusCode);
         Assert.Equal(HttpStatusCode.OK, (await SendAsync(http, $"{path}/{id}/saved-item-options", editOnlyToken, company)).StatusCode);

@@ -1,5 +1,7 @@
 # PUR API
 
+PUR-UI-LABELS（2026-12-29）：介面 3.1／3.8／3.14／3.15 以代碼·名稱取代資料庫 ID，只新增可為 null 的 GET 顯示欄位，既有欄位、權限、錯誤與 CSV 不變。`GET /api/v1/pur/purchase-orders` 每列加 `supplierCode,supplierName`（MD `ISupplierSelectionOptions.SavedAsync` 每頁一次批次；已刪為 null，畫面退回 `#ID`）。`GET /api/v1/pur/requisitions` 每列及 `GET /requisitions/{id}`（含 `/{id}/edit`）加 `requesterName`（經 SYS 公開契約 `IUserNameLookup` 每頁一次批次解析帳號，含已停用用戶；找不到為 null）；新增 `GET /api/v1/pur/requisitions/requester-options`（`PUR.REQUISITION.VIEW`）回 `[{id,name}]`：VIEW 範圍內未刪請購出現過的請購人，按名稱再按 ID 排序，供列表請購人篩選；缺權 403。`GET /api/v1/pur/rfqs/{id}/quotations` 每列及 `/quotations/{quotationId}` 加 `rfqDocumentNo,supplierCode,supplierName`（供應商取該詢價邀請保存的代碼·名稱快照），詳情行加 `rfqLineNo,itemId,itemCode,itemName`（物料經 MD 已保存引用一次批次；已刪為 null），行改按詢價行號排序。`GET /api/v1/pur/rfqs/{id}/quotation-context` 的 `rfq` 加 `documentNo`。`GET /api/v1/pur/rfqs/{id}/comparison` 加 `rfqDocumentNo`，每個報價加 `supplierCode,supplierName`（邀請快照）。POST 回應的這些欄位為 null（畫面儲存後重讀）。
+
 WU-P0-CSV-CELL（2026-12-03T11:52:45+08:00）：`GET /api/v1/pur/invoices/export` 的路由、授權、回應標頭和 CSV 契約維持既有設計；BOM／CRLF 寫入交由 Shared `CsvExportWriter`。
 
 WU-PUR-RECEIPT-DETAIL-NULL（2026-12-23T22:08:21+08:00）：`GET /api/v1/pur/purchase-receipts/{id}`（及 `/{id}/edit`）的行欄位 `warehouseId`、`unitCost` 改為可為 null；已過帳明細只保存入庫數量時，`quantity` 回已入庫數量，不再回 500。列表 `totalQuantity` 用同一數量規則；`GET /export` 的收貨數量同規則，未記錄的倉庫 ID 與單位成本輸出空白儲存格，不輸出 0。路由、權限、錯誤碼不變。
@@ -206,6 +208,7 @@ WU-PUR-001 註冊權限目錄和 Application 公司守衛；WU-PUR-002a 已建�
 |---|---|---|---|---|
 | GET | `/` | 單號／日期／狀態／請購人篩選、白名單排序、穩定分頁 | VIEW | 400, 403 |
 | GET | `/{id}` | 表頭、行、版本、審批歷史及已轉採購量 | VIEW | 404 |
+| GET | `/requester-options` | VIEW 範圍內請購出現過的請購人 ID 與帳號名稱（SYS 公開契約），供列表篩選 | VIEW | 403 |
 | GET | `/item-options` | 搜尋目前公司啟用的 MD 物料，按代碼穩定分頁 | CREATE 或 EDIT | 400, 403 |
 | GET | `/{id}/edit` | 修訂頁專用，按 EDIT 資料範圍讀已保存表頭、行與版本 | EDIT | 403, 404 |
 | GET | `/{id}/saved-item-options` | 先檢 EDIT 資料範圍，再返回該單已保存物料名稱與啟用狀態 | EDIT | 403, 404 |

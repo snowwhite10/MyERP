@@ -102,6 +102,55 @@ public sealed class RequisitionQueryTests(TestDatabase database)
         Assert.Equal(self.Id, Assert.Single((await noOrganization.ListAsync(new RequisitionQuery(), Ct)).Items).Id);
     }
 
+    [Fact]
+    public async Task ListDetailAndRequesterOptionsShowSysUserNamesWithinViewScope()
+    {
+        var companyId = TestCompanies.Next();
+        await using var db = Context(companyId);
+        var mine = new Requisition { CompanyId = companyId, DocumentNo = "PUR-NAME-A", BusinessDate = new DateOnly(2028, 2, 29),
+            RequesterId = 7, BranchId = 10, DepartmentId = 20 };
+        var mineAgain = new Requisition { CompanyId = companyId, DocumentNo = "PUR-NAME-B", BusinessDate = new DateOnly(2028, 2, 28),
+            RequesterId = 7, BranchId = 10, DepartmentId = 20 };
+        var colleague = new Requisition { CompanyId = companyId, DocumentNo = "PUR-NAME-C", BusinessDate = new DateOnly(2028, 2, 27),
+            RequesterId = 8, BranchId = 10, DepartmentId = 20 };
+        var unknown = new Requisition { CompanyId = companyId, DocumentNo = "PUR-NAME-D", BusinessDate = new DateOnly(2028, 2, 26),
+            RequesterId = 99, BranchId = 10, DepartmentId = 20 };
+        var hidden = new Requisition { CompanyId = companyId, DocumentNo = "PUR-NAME-E", BusinessDate = new DateOnly(2028, 2, 25),
+            RequesterId = 9, BranchId = 11, DepartmentId = 22 };
+        var deleted = new Requisition { CompanyId = companyId, DocumentNo = "PUR-NAME-F", BusinessDate = new DateOnly(2028, 2, 24),
+            RequesterId = 10, BranchId = 10, DepartmentId = 20, IsDeleted = true, DeletedAt = new DateTime(2026, 10, 19) };
+        db.AddRange(mine, mineAgain, colleague, unknown, hidden, deleted);
+        await db.SaveChangesAsync(Ct);
+        // 99 不在 SYS（已無此用戶）：名稱保持 null，前端顯示 #ID。
+        var users = new PurchaseFixedReferenceNames(users: new Dictionary<long, string>
+            { [7] = "zoe", [8] = "Adam", [9] = "hidden.user", [10] = "deleted.doc" });
+        RequisitionQueryService Service(DataScope scope) => new(db, new RequisitionCompanyAccess(new FixedCompany(companyId)),
+            new FixedAuthorization(new UserCompanyAuthorization(7, companyId, 10, 20, false,
+                new Dictionary<string, DataScope> { ["PUR.REQUISITION.VIEW"] = scope })), users);
+
+        var page = await Service(DataScope.Department).ListAsync(new RequisitionQuery { Sort = "documentNo" }, Ct);
+        Assert.Equal(["zoe", "zoe", "Adam", null], page.Items.Select(x => x.RequesterName));
+        Assert.Equal(1, users.UserCalls);
+        Assert.Equal("Adam", (await Service(DataScope.Department).GetAsync(colleague.Id, Ct)).RequesterName);
+        Assert.Null((await Service(DataScope.Department).GetAsync(unknown.Id, Ct)).RequesterName);
+
+        var options = await Service(DataScope.Department).RequesterOptionsAsync(Ct);
+        Assert.Equal([(8L, "Adam"), (7L, "zoe"), (99L, null)], options.Select(x => (x.Id, x.Name)));
+        Assert.Equal([(7L, "zoe")], (await Service(DataScope.Self).RequesterOptionsAsync(Ct)).Select(x => (x.Id, x.Name)));
+        Assert.Contains((await Service(DataScope.Company).RequesterOptionsAsync(Ct)), x => x.Name == "hidden.user");
+        Assert.DoesNotContain((await Service(DataScope.Company).RequesterOptionsAsync(Ct)), x => x.Id == 10);
+        await Assert.ThrowsAsync<ForbiddenException>(() => new RequisitionQueryService(db,
+            new RequisitionCompanyAccess(new FixedCompany(companyId)),
+            new FixedAuthorization(new UserCompanyAuthorization(7, companyId, 10, 20, false, new Dictionary<string, DataScope>())),
+            users).RequesterOptionsAsync(Ct));
+        var otherCompanyId = TestCompanies.Next();
+        await using var other = Context(otherCompanyId);
+        Assert.Empty(await new RequisitionQueryService(other, new RequisitionCompanyAccess(new FixedCompany(otherCompanyId)),
+            new FixedAuthorization(new UserCompanyAuthorization(7, otherCompanyId, null, null, false,
+                new Dictionary<string, DataScope> { ["PUR.REQUISITION.VIEW"] = DataScope.Company })), users)
+            .RequesterOptionsAsync(Ct));
+    }
+
     private sealed class FixedAuthorization(UserCompanyAuthorization? value) : ICurrentAuthorization
     {
         public Task<UserCompanyAuthorization?> GetAsync(CancellationToken cancellationToken) => Task.FromResult(value);

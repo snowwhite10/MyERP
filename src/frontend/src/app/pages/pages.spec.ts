@@ -27,29 +27,20 @@ describe('pages', () => {
   afterEach(() => localStorage.clear());
 
   describe('HomePage', () => {
-    it('shows the welcome title, sample notice, KPI cards and charts', () => {
+    it('shows the welcome title, identity and personal links without sample charts', () => {
       const fixture = TestBed.createComponent(HomePage);
       fixture.detectChanges();
       TestBed.tick();
       const element = fixture.nativeElement as HTMLElement;
 
       expect(element.querySelector('[data-testid="home-title"]')?.textContent).toContain('歡迎使用 MyERP');
-      expect(element.textContent).toContain('示範資料');
-      expect(element.querySelectorAll('erp-kpi-card')).toHaveLength(3);
-      expect(element.querySelector('[data-testid="home-chart-trend"]')).not.toBeNull();
-      expect(element.querySelector('[data-testid="home-chart-compare"]')).not.toBeNull();
-      expect(element.querySelector('[data-testid="home-chart-share"]')).not.toBeNull();
-      // 3 張圖表 + 營收 KPI 的迷你趨勢
-      expect(registry.charts).toHaveLength(4);
-    });
-
-    it('merges the 9 sample categories into 7 slices', () => {
-      const fixture = TestBed.createComponent(HomePage);
-      fixture.detectChanges();
-      TestBed.tick();
-
-      const pie = registry.charts.find((c) => c.lastSpec?.['coordinate']);
-      expect(pie?.lastSpec?.['data']).toHaveLength(7);
+      expect(element.querySelector('[data-testid="home-identity"]')).not.toBeNull();
+      expect(element.querySelector('[data-testid="home-change-password"]')?.getAttribute('href')).toBe('/change-password');
+      expect(element.querySelector('[data-testid="home-personal-settings"]')?.getAttribute('href')).toBe('/personal-settings');
+      // BI 已完成：首頁不再放示範資料的 KPI 與圖表
+      expect(element.textContent).not.toContain('示範資料');
+      expect(element.querySelectorAll('erp-kpi-card, erp-line-chart, erp-column-chart, erp-pie-chart')).toHaveLength(0);
+      expect(registry.charts).toHaveLength(0);
     });
   });
 

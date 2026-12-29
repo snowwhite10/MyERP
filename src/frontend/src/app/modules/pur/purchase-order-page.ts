@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, computed, effect, inject, signal, untracked } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, DestroyRef, computed, effect, inject, signal, untracked } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -8,20 +8,22 @@ import { NzAlertModule } from 'ng-zorro-antd/alert';
 import { NzButtonModule } from 'ng-zorro-antd/button';
 import { NzTableModule, NzTableQueryParams } from 'ng-zorro-antd/table';
 import { HasPermissionDirective } from '../../core/auth/has-permission.directive';
+import { PermissionService } from '../../core/auth/permission.service';
 import { CompanyContextService } from '../../core/company/company-context.service';
 import { apiErrorTraceId } from '../../core/http/api-error';
 import { ApiErrorDisplay } from '../../shared/api-error-display';
 import { displayTime } from '../../shared/date';
-import { formatDecimalText } from '../../shared/decimal-text';
 import { ErpDialogService } from '../../shared/dialogs/dialog.service';
 import { FocusOnInit } from '../../shared/forms/focus-on-init';
 import { checkCsvExport, saveBlob } from '../../shared/export/csv-export';
+import { savedReferenceLabel } from '../../shared/reference-label';
 import { DocumentStatus, StatusTag } from '../../shared/status-tag/status-tag';
 import {
   PURCHASE_ORDER_EXPORT_FILE, PURCHASE_ORDER_REASON_MAX, PURCHASE_ORDER_SORTS, PURCHASE_ORDER_STATUSES, PurchaseOrderActionFailure,
   PurchaseOrderActionResult, PurchaseOrderDetail, PurchaseOrderExportFailure, PurchaseOrderFilter, PurchaseOrderFilterIssue,
-  PurchaseOrderReasonIssue, PurchaseOrderService, PurchaseOrderStatus, PurchaseOrderSummary, purchaseOrderActionFailure,
-  purchaseOrderCancelReasonIssue, purchaseOrderExportFailure, purchaseOrderFilterIssue,
+  PurchaseOrderReasonIssue, PurchaseOrderService, PurchaseOrderStatus, PurchaseOrderSummary, PurchaseOrderSupplierOption,
+  PURCHASE_ORDER_ERROR_CODES, purchaseOrderActionFailure, purchaseOrderCancelReasonIssue, purchaseOrderExportFailure,
+  purchaseOrderFilterIssue, purchaseOrderMoney,
 } from './purchase-order.service';
 
 /** Shared tag tone: pending approval uses the pending tone; a cancelled order is muted like a voided document. */
@@ -53,8 +55,14 @@ const EMPTY_FILTER: PurchaseOrderFilter = { keyword: '', from: '', to: '', statu
         <label>{{ 'pur.order.status' | translate }} <select name="poStatus" autocomplete="off" [(ngModel)]="filter.status" data-testid="pur-order-status">
           <option value="">{{ 'pur.order.allStatuses' | translate }}</option>
           @for (s of statuses; track s) { <option [value]="s">{{ statusLabel(s) | translate }}</option> }</select></label>
-        <label>{{ 'pur.order.supplierId' | translate }} <input type="number" name="poSupplier" min="1" step="1" inputmode="numeric" autocomplete="off"
-          [(ngModel)]="filter.supplierId" data-testid="pur-order-supplier" /></label>
+        @if (canChooseSupplier()) {
+          <div class="supplier-filter" role="group" aria-labelledby="pur-order-supplier-label"><span id="pur-order-supplier-label">{{ 'pur.order.supplier' | translate }}</span>
+            <span class="picker"><span class="picked" [class.none]="filter.supplierId === null" [attr.title]="supplierFilterText()" data-testid="pur-order-supplier-picked">{{ supplierFilterText() ?? ('pur.order.supplierFilter.all' | translate) }}</span>
+              <button nz-button type="button" (click)="chooseSupplier()" data-testid="pur-order-supplier-choose">{{ 'pur.order.supplierFilter.choose' | translate }}</button>
+              @if (filter.supplierId !== null) { <button nz-button type="button" (click)="clearSupplier()" data-testid="pur-order-supplier-clear">{{ 'pur.order.supplierFilter.clear' | translate }}</button> }</span></div>
+        } @else {
+          <label>{{ 'pur.order.supplierId' | translate }} <input type="number" name="poSupplier" min="1" step="1" inputmode="numeric" autocomplete="off"
+            [(ngModel)]="filter.supplierId" data-testid="pur-order-supplier" /></label> }
         <label>{{ 'pur.order.sourceLine' | translate }} <input type="number" name="poSource" min="1" step="1" inputmode="numeric" autocomplete="off"
           [(ngModel)]="filter.requisitionLineId" data-testid="pur-order-source" /></label>
         <label>{{ 'pur.order.sort' | translate }} <select name="poSort" autocomplete="off" [(ngModel)]="sort" data-testid="pur-order-sort">
@@ -80,12 +88,12 @@ const EMPTY_FILTER: PurchaseOrderFilter = { keyword: '', from: '', to: '', statu
         [nzNoResult]="(listFailed() ? 'pur.order.loadFailed' : filtered() ? 'pur.order.searchEmpty' : 'pur.order.empty') | translate"
         data-testid="pur-order-table">
         <thead><tr><th>{{ 'pur.order.number' | translate }}</th><th>{{ 'pur.order.businessDate' | translate }}</th>
-          <th>{{ 'pur.order.supplierId' | translate }}</th><th>{{ 'pur.order.status' | translate }}</th>
+          <th>{{ 'pur.order.supplier' | translate }}</th><th>{{ 'pur.order.status' | translate }}</th>
           <th>{{ 'pur.order.currency' | translate }}</th><th class="num">{{ 'pur.order.baseGross' | translate }}</th>
           <th class="num">{{ 'pur.order.lineCount' | translate }}</th></tr></thead>
         <tbody>@for (row of table.data; track row.id) { <tr [attr.data-testid]="'pur-order-row-' + row.id">
           <td><button nz-button nzType="link" type="button" (click)="view(row)">{{ row.documentNo ?? ('pur.order.unnumbered' | translate) }}</button></td>
-          <td>{{ row.businessDate ?? '—' }}</td><td>{{ row.supplierId }}</td>
+          <td>{{ row.businessDate ?? '—' }}</td><td [attr.data-testid]="'pur-order-supplier-' + row.id">{{ supplier(row) }}</td>
           <td><erp-status-tag [status]="tag(row.status)" [labelKey]="statusLabel(row.status)" /></td>
           <td>{{ row.currency }}</td><td class="num">{{ money(row.baseGross) }}</td><td class="num">{{ row.lineCount }}</td></tr> }</tbody>
       </nz-table>
@@ -134,7 +142,7 @@ const EMPTY_FILTER: PurchaseOrderFilter = { keyword: '', from: '', to: '', statu
           </ul> } </div> }
         <dl class="facts">
           <div><dt>{{ 'pur.order.businessDate' | translate }}</dt><dd>{{ d.businessDate ?? '—' }}</dd></div>
-          <div><dt>{{ 'pur.order.supplierId' | translate }}</dt><dd>{{ d.supplierId }}</dd></div>
+          <div><dt>{{ 'pur.order.supplier' | translate }}</dt><dd data-testid="pur-order-detail-supplier">{{ supplier(d) }}</dd></div>
           <div><dt>{{ 'pur.order.currency' | translate }}</dt><dd>{{ d.currency }}</dd></div>
           <div><dt>{{ 'pur.order.exchangeRate' | translate }}</dt><dd>{{ d.exchangeRate ?? '—' }}{{ d.baseCurrencyCode ? ' (' + d.baseCurrencyCode + ')' : '' }}</dd></div>
           <div><dt>{{ 'pur.order.baseNet' | translate }}</dt><dd>{{ money(d.baseNet) }}</dd></div>
@@ -169,7 +177,10 @@ const EMPTY_FILTER: PurchaseOrderFilter = { keyword: '', from: '', to: '', statu
   styles: `.orders{display:grid;gap:16px;color:var(--erp-color-text)}header{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}h1{font-size:20px;margin:0;text-wrap:balance}
     .filters{display:flex;gap:8px;align-items:end;flex-wrap:wrap}.filters label{display:grid;gap:4px;font-size:12px}
     .filters input,.filters select{min-height:32px;background:var(--erp-color-bg-container);color:var(--erp-color-text);border:1px solid var(--erp-color-border);border-radius:4px;padding:0 6px}
-    .filters input[type=number]{width:120px}.field-error{color:var(--erp-color-error-text);margin:0}
+    .filters input[type=number]{width:120px}
+    .supplier-filter{display:grid;gap:4px;font-size:12px}.picker{display:flex;gap:4px;align-items:center}
+    .picked{min-height:32px;min-width:140px;max-width:260px;display:inline-flex;align-items:center;padding:0 8px;border:1px solid var(--erp-color-border);border-radius:4px;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .picked.none{color:var(--erp-color-text-secondary)}.field-error{color:var(--erp-color-error-text);margin:0}
     .export{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.hint{color:var(--erp-color-text-secondary);font-size:12px;margin:0}
     .num{text-align:right;font-variant-numeric:tabular-nums}
     .detail{padding:16px;border:1px solid var(--erp-color-border);border-radius:8px;display:grid;gap:12px;min-width:0}
@@ -192,6 +203,10 @@ export class PurchaseOrderPage {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly dialogs = inject(ErpDialogService);
+  private readonly permissions = inject(PermissionService);
+  private readonly cdr = inject(ChangeDetectorRef);
+  /** Supplier chosen in the filter dialog (code · name); a supplier set by a link shows a listed row's label, else `#id`. */
+  private filterSupplier: PurchaseOrderSupplierOption | null = null;
   readonly reasonMax = PURCHASE_ORDER_REASON_MAX;
   readonly statuses = PURCHASE_ORDER_STATUSES;
   readonly sorts = PURCHASE_ORDER_SORTS;
@@ -246,7 +261,38 @@ export class PurchaseOrderPage {
   /** SYS round statuses use the same words as the order status tag (Pending reads as pending approval). */
   roundLabel(status: string): string { return this.statusLabel(status === 'Pending' ? 'PendingApproval' : status); }
   sortLabel(sort: string): string { return 'pur.order.sortBy.' + (sort.startsWith('-') ? sort.slice(1) + 'Desc' : sort + 'Asc'); }
-  money(value: string | null): string { return value === null ? '—' : formatDecimalText(value, 'en-US'); }
+  /** Amounts like the Sales lists: grouping and at least two decimals, saved digits kept. */
+  money(value: string | null): string { return purchaseOrderMoney(value); }
+  /** "code · name" from the saved MD reference; `#id` when the supplier was deleted. */
+  supplier(x: PurchaseOrderSummary | PurchaseOrderDetail): string { return savedReferenceLabel(x.supplierCode, x.supplierName, x.supplierId); }
+  /**
+   * The supplier chooser reads the approved active suppliers of 介面 3.2 / 3.3 (PUR.ORDER.CREATE or EDIT, ADR-216). Users with
+   * only VIEW keep the numeric supplier ID filter, so no one loses the filter.
+   */
+  canChooseSupplier(): boolean { return this.permissions.hasAny(['PUR.ORDER.CREATE', 'PUR.ORDER.EDIT']); }
+  /** The chosen supplier's code · name, else a listed row's label for that supplier, else its ID; null = no supplier filter. */
+  supplierFilterText(): string | null {
+    const id = this.filter.supplierId;
+    if (id === null) return null;
+    if (this.filterSupplier?.id === id) return `${this.filterSupplier.code} · ${this.filterSupplier.name}`;
+    const row = this.rows().find(r => r.supplierId === id && r.supplierCode);
+    return row ? this.supplier(row) : `#${id}`;
+  }
+  /** Picks the supplier filter in a select dialog; like the other filters it applies with the next search. */
+  chooseSupplier(): void {
+    if (!this.canChooseSupplier()) return;
+    this.dialogs.select<PurchaseOrderSupplierOption>({ titleKey: 'pur.order.supplierFilter.title',
+      columns: [{ key: 'code', labelKey: 'pur.order.supplierFilter.code', value: row => row.code },
+        { key: 'name', labelKey: 'pur.order.supplierFilter.name', value: row => row.name }],
+      load: query => this.api.supplierOptions(query), rowKey: row => row.id,
+      selected: this.filter.supplierId === null ? [] : [{ id: this.filter.supplierId } as PurchaseOrderSupplierOption],
+      searchPlaceholderKey: 'pur.order.supplierFilter.search', errorCodes: PURCHASE_ORDER_ERROR_CODES }).subscribe(rows => {
+      const chosen = rows?.[0];
+      if (!chosen) return;
+      this.filter.supplierId = chosen.id; this.filterSupplier = chosen; this.cdr.markForCheck();
+    });
+  }
+  clearSupplier(): void { this.filter.supplierId = null; this.filterSupplier = null; }
   time(value: string | null): string { return displayTime(value); }
   /** Why the lifecycle buttons are disabled or absent for this order; null when the shown actions are available. */
   actionHint(d: PurchaseOrderDetail): string | null {
@@ -305,7 +351,7 @@ export class PurchaseOrderPage {
     if (resetPage) this.page.set(1);
     this.updateUrl(); this.load();
   }
-  reset(): void { this.filter = { ...EMPTY_FILTER }; this.sort = PURCHASE_ORDER_SORTS[0]; this.search(); }
+  reset(): void { this.filter = { ...EMPTY_FILTER }; this.filterSupplier = null; this.sort = PURCHASE_ORDER_SORTS[0]; this.search(); }
   onQuery(query: NzTableQueryParams): void {
     if (query.pageIndex === this.page() && query.pageSize === this.pageSize()) return;
     this.page.set(query.pageIndex); this.pageSize.set(query.pageSize); this.updateUrl(); this.load();

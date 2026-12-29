@@ -4,7 +4,7 @@ import { ANIMATION_MODULE_TYPE, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { provideNzIcons } from 'ng-zorro-antd/icon';
-import { TimeoutError } from 'rxjs';
+import { of, TimeoutError } from 'rxjs';
 import { vi } from 'vitest';
 import enPur from '../../../../public/i18n/en/pur.json';
 import hansPur from '../../../../public/i18n/zh-Hans/pur.json';
@@ -16,15 +16,17 @@ import { provideTestTranslations } from '../../../testing/i18n-fixtures';
 import { PermissionService } from '../../core/auth/permission.service';
 import { CompanyContextService } from '../../core/company/company-context.service';
 import { APP_ICONS } from '../../core/icons';
+import { ErpDialogService } from '../../shared/dialogs/dialog.service';
 import { PurchaseOrderPage } from './purchase-order-page';
-import { purchaseOrderExportFailure, purchaseOrderFilterIssue } from './purchase-order.service';
+import { purchaseOrderExportFailure, purchaseOrderFilterIssue, purchaseOrderMoney } from './purchase-order.service';
 
 const API = '/api/v1/pur/purchase-orders';
+/** Order 2's supplier was deleted in MD, so the list has no code · name for it. */
 const row = (id: number, status = 'Approved') => ({ id, documentNo: `PO-${id}`, businessDate: '2026-11-20', supplierId: 5, status,
-  currency: 'USD', baseGross: 1050.5, lineCount: 2, version: 3 });
+  currency: 'USD', baseGross: 1050.5, lineCount: 2, version: 3, supplierCode: id === 2 ? null : 'S005', supplierName: id === 2 ? null : 'Acme Supply' });
 const list = (...rows: object[]) => JSON.stringify({ items: rows, totalCount: rows.length, page: 1, pageSize: 20 });
 /** Raw JSON text so the decimal digits are exactly the server's (12345678901.123456 is not representable as a double). */
-const detailJson = (id = 1, history = true) => `{"id":${id},"documentNo":"PO-${id}","status":"Approved","version":3,"supplierId":5,"rfqId":9,
+const detailJson = (id = 1, history = true) => `{"id":${id},"documentNo":"PO-${id}","status":"Approved","version":3,"supplierId":5,"supplierCode":"S005","supplierName":"Acme Supply","rfqId":9,
   "rfqDocumentNo":"RFQ-0009","businessDate":"2026-11-20","currency":"USD","baseCurrencyCode":"TWD","exchangeRate":31.5,
   "baseNet":12345678901.123456,"baseTax":5,"baseGross":12345678906.123456,"remark":"Keep terms","ownerId":1,"branchId":null,"departmentId":null,
   "lines":[{"id":11,"lineNo":1,"itemId":77,"requisitionLineId":44,"awardId":21,"quantity":1.123456,"unitPrice":10,"taxRateId":3,"taxRatePercent":5,
@@ -60,6 +62,15 @@ describe('PUR-PO-UI rules', () => {
     expect(purchaseOrderExportFailure(http(0, null)).key).toBe('errors.http.network');
     expect(purchaseOrderExportFailure(http(429, null)).key).toBe('errors.COMMON.REQUEST.RATE_LIMITED');
     expect(purchaseOrderExportFailure(http(500, { traceId: 't-500' }))).toEqual({ key: 'pur.order.exportFailed', traceId: 't-500', details: [] });
+  });
+
+  it('PUR-PO-UI-008 amounts show grouping and at least two decimals like the Sales lists, keeping every saved digit', () => {
+    expect(purchaseOrderMoney('2730')).toBe('2,730.00');
+    expect(purchaseOrderMoney('1631.7')).toBe('1,631.70');
+    expect(purchaseOrderMoney('1631.7000')).toBe('1,631.70');
+    expect(purchaseOrderMoney('12345678906.123456')).toBe('12,345,678,906.123456');
+    expect(purchaseOrderMoney('-5')).toBe('-5.00');
+    expect(purchaseOrderMoney(null)).toBe('—');
   });
 
   it('every order text and error exists in all three languages', () => {
@@ -115,12 +126,17 @@ describe('PUR-PO-UI 介面 3.1 purchase order page', () => {
   it('PUR-PO-UI-001 lists saved orders and opens the saved detail with sources, exact decimals and every approval round', async () => {
     const ctx = await create();
     expect(ctx.text('pur-order-row-1')).toContain('PO-1');
-    expect(ctx.text('pur-order-row-1')).toContain('1,050.5');
+    expect(ctx.text('pur-order-row-1')).toContain('1,050.50');
+    expect(ctx.text('pur-order-supplier-1')).toBe('S005 · Acme Supply');
+    expect(ctx.text('pur-order-supplier-2')).toBe('#5');
+    expect(ctx.element.querySelector('[data-testid="pur-order-table"] th:nth-child(3)')?.textContent?.trim()).toBe('Supplier');
     expect(ctx.text('pur-order-row-2')).toContain('Pending approval');
     await open(ctx);
     const detail = ctx.text('pur-order-detail')!;
     expect(ctx.text('pur-order-detail-gross')).toBe('12,345,678,906.123456');
     expect(ctx.text('pur-order-detail-rfq')).toBe('RFQ-0009');
+    expect(ctx.text('pur-order-detail-supplier')).toBe('S005 · Acme Supply');
+    expect(detail).toContain('5.00');
     expect(ctx.text('pur-order-line-1')).toContain('1.123456');
     expect(ctx.text('pur-order-line-1')).toContain('PR-0004 #2');
     expect(ctx.text('pur-order-line-1')).toContain('6.5');
@@ -214,6 +230,40 @@ describe('PUR-PO-UI 介面 3.1 purchase order page', () => {
     const ctx = await create();
     expect(ctx.by('pur-order-export')).toBeNull();
     expect(ctx.by('pur-order-export-hint')).toBeNull();
+  });
+
+  it('PUR-PO-UI-009 users who may create or revise orders pick the supplier filter by code · name; view-only users keep the supplier ID', async () => {
+    const viewOnly = await create();
+    expect(viewOnly.by('pur-order-supplier')).not.toBeNull();
+    expect(viewOnly.by('pur-order-supplier-choose')).toBeNull();
+    viewOnly.fixture.destroy();
+    granted = ['PUR.ORDER.VIEW', 'PUR.ORDER.CREATE'];
+    const ctx = await create();
+    expect(ctx.by('pur-order-supplier')).toBeNull();
+    expect(ctx.text('pur-order-supplier-picked')).toBe('All suppliers');
+    expect(ctx.by('pur-order-supplier-clear')).toBeNull();
+    // A supplier set by a link shows a listed row's label; one that is not listed shows its ID.
+    ctx.view.filter.supplierId = 5;
+    expect(ctx.view.supplierFilterText()).toBe('S005 · Acme Supply');
+    ctx.view.filter.supplierId = 6;
+    expect(ctx.view.supplierFilterText()).toBe('#6');
+    ctx.view.clearSupplier();
+    expect(ctx.view.supplierFilterText()).toBeNull();
+    const select = vi.spyOn(TestBed.inject(ErpDialogService), 'select')
+      .mockReturnValue(of([{ id: 7, code: 'S007', name: 'Bolt Co', isActive: true, isApproved: true }]) as never);
+    ctx.by('pur-order-supplier-choose')!.click(); ctx.fixture.detectChanges();
+    expect(select.mock.calls[0][0]).toMatchObject({ titleKey: 'pur.order.supplierFilter.title' });
+    expect(ctx.text('pur-order-supplier-picked')).toBe('S007 · Bolt Co');
+    ctx.http.expectNone(r => r.url === API && r.method === 'GET');
+    ctx.by('pur-order-search')!.click();
+    const filtered = ctx.http.expectOne(r => r.url === API && r.method === 'GET');
+    expect(filtered.request.params.get('supplierId')).toBe('7');
+    filtered.flush(list()); ctx.fixture.detectChanges();
+    expect(ctx.text('pur-order-supplier-picked')).toBe('S007 · Bolt Co');
+    ctx.by('pur-order-supplier-clear')!.click(); ctx.fixture.detectChanges();
+    expect(ctx.view.filter.supplierId).toBeNull();
+    expect(ctx.text('pur-order-supplier-picked')).toBe('All suppliers');
+    select.mockRestore();
   });
 
   it('PUR-PO-UI-006 five statuses have their own labels', async () => {

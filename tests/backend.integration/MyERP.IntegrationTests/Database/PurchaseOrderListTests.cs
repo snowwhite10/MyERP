@@ -25,13 +25,37 @@ public sealed class PurchaseOrderListTests(TestDatabase database)
     }
 
     private static PurchaseOrderQueryService Query(MyErpDbContext db, long companyId, DataScope scope = DataScope.Company,
-        bool export = false, DataScope exportScope = DataScope.Company)
+        bool export = false, DataScope exportScope = DataScope.Company, PurchaseReferenceNames? names = null)
     {
         var permissions = new Dictionary<string, DataScope> { [PurchasingPermissions.OrderView] = scope };
         if (export) permissions[PurchasingPermissions.OrderExport] = exportScope;
         var grants = new UserCompanyAuthorization(7, companyId, 10, 20, false, permissions);
         return new PurchaseOrderQueryService(db, new RequisitionCompanyAccess(new FixedCompany(companyId)),
-            new FixedAuthorization(grants));
+            new FixedAuthorization(grants), names);
+    }
+
+    [Fact]
+    public async Task ListShowsSavedSupplierCodeAndNameInOneBatchPerPage()
+    {
+        var companyId = TestCompanies.Next();
+        await using var db = Context(companyId);
+        var first = NewOrder(companyId, "PO-NAME-A", 7, 10, 20, new DateOnly(2028, 2, 29), "Draft", 101);
+        var second = NewOrder(companyId, "PO-NAME-B", 7, 10, 20, new DateOnly(2028, 2, 28), "Approved", 101);
+        var gone = NewOrder(companyId, "PO-NAME-C", 7, 10, 20, new DateOnly(2028, 2, 27), "Approved", 102);
+        db.AddRange(first, second, gone);
+        await db.SaveChangesAsync(Ct);
+        // 102 代表已刪供應商：不在 MD 已保存引用內，代碼·名稱保持 null（前端顯示 #ID）。
+        var md = new PurchaseFixedReferenceNames(new Dictionary<long, (string, string)> { [101] = ("S101", "Acme Supply") });
+
+        var page = await Query(db, companyId, names: md.Names).ListAsync(new PurchaseOrderQuery { Sort = "documentNo" }, Ct);
+        Assert.Equal([("S101", "Acme Supply"), ("S101", "Acme Supply"), (null, null)],
+            page.Items.Select(x => (x.SupplierCode, x.SupplierName)));
+        Assert.Equal(1, md.SupplierCalls);
+        var filtered = Assert.Single((await Query(db, companyId, names: md.Names)
+            .ListAsync(new PurchaseOrderQuery { SupplierId = 101, Keyword = "PO-NAME-A" }, Ct)).Items);
+        Assert.Equal(("S101", "Acme Supply"), (filtered.SupplierCode, filtered.SupplierName));
+        Assert.Empty((await Query(db, companyId, names: md.Names)
+            .ListAsync(new PurchaseOrderQuery { Keyword = "NO-MATCH" }, Ct)).Items);
     }
 
     [Fact]

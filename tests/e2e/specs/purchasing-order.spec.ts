@@ -74,7 +74,7 @@ test('PUR-PO-UI-E01 list and saved detail in three languages, light and dark; de
   await expect(page.getByTestId('pur-order-line-1')).toContainText('1.123456');
   await expect(page.getByTestId('pur-order-line-1')).toContainText('6.5');
   await expect(page.getByTestId('pur-order-round-7')).toContainText('Price too high');
-  await expect(page.getByTestId('pur-order-detail-gross')).toHaveText('1,050.5');
+  await expect(page.getByTestId('pur-order-detail-gross')).toHaveText('1,050.50');
   await capture(page, 'detail-light-zh-Hant');
   await chooseTheme(page, 'dark'); await capture(page, 'detail-dark-zh-Hant');
   await chooseTheme(page, 'light');

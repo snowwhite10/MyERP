@@ -51,6 +51,15 @@ public sealed class RequisitionsController(RequisitionQueryService queries, Requ
     public Task<PagedResult<RequisitionSummary>> List([FromQuery] RequisitionQuery request,
         CancellationToken token) => queries.ListAsync(request, token);
 
+    /// <summary>列表請購人篩選的選項：VIEW 範圍內請購出現過的請購人 ID 與帳號名稱（經 SYS Contracts 解析）。</summary>
+    [HttpGet("requester-options")]
+    [RequirePermission(PurchasingPermissions.RequisitionView)]
+    [ProducesResponseType<IReadOnlyList<RequisitionRequesterOption>>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden)]
+    public Task<IReadOnlyList<RequisitionRequesterOption>> RequesterOptions(CancellationToken token) =>
+        queries.RequesterOptionsAsync(token);
+
     [HttpGet("{id:long}")]
     [RequirePermission(PurchasingPermissions.RequisitionView)]
     [ProducesResponseType<RequisitionDetail>(StatusCodes.Status200OK)]

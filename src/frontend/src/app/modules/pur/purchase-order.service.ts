@@ -3,7 +3,7 @@ import { inject, Injectable } from '@angular/core';
 import { catchError, map, Observable, throwError, timeout, TimeoutError } from 'rxjs';
 import { apiErrorKey, apiErrorTraceId, apiValidationDetails, blobJsonErrors, jsonTextErrors, NETWORK_ERROR_KEY,
   CONFLICT_RELOADED_ERROR_KEY, RATE_LIMITED_ERROR_KEY } from '../../core/http/api-error';
-import { parseJsonWithDecimalText } from '../../shared/decimal-text';
+import { formatDecimalText, parseJsonWithDecimalText } from '../../shared/decimal-text';
 import { validIsoDate } from '../../shared/date';
 import { PagedResult } from '../../shared/list-page/table-query';
 import { SelectDialogQuery } from '../../shared/dialogs/select-dialog';
@@ -28,11 +28,25 @@ export const PURCHASE_ORDER_ERROR_CODES = ['PUR.ORDER.NOT_FOUND', 'PUR.ORDER.EXP
 /** Errors meaning the saved order changed underneath the screen: show the reason, then re-read the saved detail. */
 const RELOAD_DETAIL_CODES = ['COMMON.CONCURRENCY.CONFLICT', 'PUR.ORDER.NOT_SUBMITTABLE', 'PUR.ORDER.NOT_DELETABLE',
   'PUR.ORDER.NOT_CANCELLABLE', 'PUR.ORDER.HAS_RECEIPTS', 'PUR.ORDER.EMPTY'];
+/**
+ * Saved money for 介面 3.1, matching the Sales lists: digit grouping and at least two decimals, every saved digit kept
+ * (no rounding, no double): `2730` → `2,730.00`, `1631.7` → `1,631.70`, `1.123456` stays `1.123456`; null → `—`.
+ */
+export function purchaseOrderMoney(value: string | null): string {
+  if (value === null) return '—';
+  const text = formatDecimalText(String(value), 'en-US');
+  if (!/^-?[\d,]+(\.\d+)?$/.test(text)) return text;
+  const [integer, fraction = ''] = text.split('.');
+  return `${integer}.${fraction.padEnd(2, '0')}`;
+}
+
 /** Server limit for the CANCEL reason (BR-PUR-027, WU-PUR-006c2). */
 export const PURCHASE_ORDER_REASON_MAX = 500;
 
 export interface PurchaseOrderSummary { id: number; documentNo: string | null; businessDate: string | null; supplierId: number;
-  status: PurchaseOrderStatus; currency: string; baseGross: string | null; lineCount: number; version: number }
+  status: PurchaseOrderStatus; currency: string; baseGross: string | null; lineCount: number; version: number;
+  /** Saved MD display reference; null when the supplier was deleted (the screen falls back to `#id`). */
+  supplierCode?: string | null; supplierName?: string | null }
 export interface PurchaseOrderLine { id: number; lineNo: number; itemId: number; requisitionLineId: number | null;
   awardId: number | null; quantity: string; unitPrice: string; taxRateId: number | null; taxRatePercent: string;
   originalNet: string | null; originalTax: string | null; originalGross: string | null;

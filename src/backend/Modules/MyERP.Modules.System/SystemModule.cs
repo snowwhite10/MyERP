@@ -92,6 +92,8 @@ public sealed class SystemModule : IErpModule
         // Logo 與印章（WU-SYS-010d、ADR-028）：圖片存在資料庫，其他模組經 Contracts 讀取
         services.AddScoped<CompanyImageService>();
         services.AddScoped<ICompanyImageReader, CompanyImageReader>();
+        // 用戶名稱：其他模組顯示單據上保存的用戶 ID（例如 PUR 請購人）時經 Contracts 讀取
+        services.AddScoped<IUserNameLookup, UserNameLookup>();
         services.AddScoped<INotificationPublisher, NotificationPublisher>();
         services.AddScoped<NotificationInboxService>();
         services.AddHostedService<ExpiredNotificationCleanup>();

@@ -32,7 +32,10 @@ public sealed class QuotationComparisonTests(TestDatabase database)
         rfq.Lines.Add(new RfqLine { CompanyId = companyId, LineNo = 1, ItemId = 11,
             RequiredDate = new DateOnly(2026, 11, 1), Quantity = 2m });
         foreach (var supplierId in new[] { 101L, 102L, 103L, 104L, 105L, 106L, 107L, 108L })
-            rfq.Invitations.Add(new RfqInvitation { CompanyId = companyId, SupplierId = supplierId });
+            rfq.Invitations.Add(new RfqInvitation { CompanyId = companyId, SupplierId = supplierId,
+                SupplierCodeSnapshot = supplierId == 108L ? null : $"S{supplierId}",
+                SupplierNameSnapshot = supplierId == 108L ? null : $"Supplier {supplierId}",
+                SentAt = supplierId == 108L ? null : new DateTime(2026, 10, 21) });
         db.Add(rfq);
         await db.SaveChangesAsync(Ct);
         foreach (var (supplierId, currency, status, quoteDate, validUntil, taxRateId) in new[] {
@@ -79,6 +82,11 @@ public sealed class QuotationComparisonTests(TestDatabase database)
         var result = await service.GetAsync(rfq.Id, Ct);
         var offers = Assert.Single(result.Lines).Offers;
         Assert.Equal([102L, 108L, 101L, 103L, 104L, 105L, 106L, 107L], offers.Select(x => x.SupplierId));
+        // 介面 3.15 顯示詢價單號及邀請快照的供應商代碼·名稱；快照為空時保持 null（前端顯示 #ID）。
+        Assert.Equal(rfq.DocumentNo, result.RfqDocumentNo);
+        Assert.Equal(("S102", "Supplier 102"), (offers[0].SupplierCode, offers[0].SupplierName));
+        Assert.Equal((null, null), (offers[1].SupplierCode, offers[1].SupplierName));
+        Assert.Equal("S107", offers[7].SupplierCode);
         Assert.Equal(2m, offers[0].BaseGross);
         Assert.Equal(2m, offers[1].BaseGross);
         Assert.Equal(SupplierQuotationStatus.Awarded, offers[1].Status);

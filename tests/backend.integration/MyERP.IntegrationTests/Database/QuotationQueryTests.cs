@@ -29,7 +29,10 @@ public sealed class QuotationQueryTests(TestDatabase database)
         rfq.Lines.Add(new RfqLine { CompanyId = companyId, LineNo = 1, ItemId = 11,
             RequiredDate = new DateOnly(2028, 3, 2), Quantity = 1m });
         foreach (var supplierId in new[] { 103L, 101L, 102L })
-            rfq.Invitations.Add(new RfqInvitation { CompanyId = companyId, SupplierId = supplierId });
+            rfq.Invitations.Add(new RfqInvitation { CompanyId = companyId, SupplierId = supplierId,
+                SupplierCodeSnapshot = supplierId == 102L ? null : $"S{supplierId}",
+                SupplierNameSnapshot = supplierId == 102L ? null : $"Supplier {supplierId}",
+                SentAt = supplierId == 102L ? null : new DateTime(2026, 10, 21) });
         db.Add(rfq);
         await db.SaveChangesAsync(Ct);
         foreach (var (supplierId, date) in new[] { (103L, new DateOnly(2028, 2, 28)),
@@ -53,6 +56,11 @@ public sealed class QuotationQueryTests(TestDatabase database)
         Assert.Equal(3, first.TotalCount);
         Assert.Equal([101L, 102L], first.Items.Select(x => x.SupplierId));
         Assert.Equal([103L], second.Items.Select(x => x.SupplierId));
+        // 介面 3.14 顯示詢價單號及邀請時保存的供應商代碼·名稱；快照為空時保持 null（前端顯示 #ID）。
+        Assert.All(first.Items.Concat(second.Items), x => Assert.Equal(rfq.DocumentNo, x.RfqDocumentNo));
+        Assert.Equal(["S101", null], first.Items.Select(x => x.SupplierCode));
+        Assert.Equal(["Supplier 101", null], first.Items.Select(x => x.SupplierName));
+        Assert.Equal("S103", Assert.Single(second.Items).SupplierCode);
         var newest = await service.ListAsync(rfq.Id,
             new QuotationQuery { Sort = "-quoteDate", PageSize = 2 }, Ct);
         Assert.Equal([102L, 101L], newest.Items.Select(x => x.SupplierId));
@@ -79,9 +87,11 @@ public sealed class QuotationQueryTests(TestDatabase database)
                 BusinessDate = new DateOnly(2028, 2, 29), ReplyDeadline = new DateOnly(2028, 3, 1),
                 OwnerId = owner, BranchId = branch, DepartmentId = department,
                 Status = RfqStatus.Sent, SentAt = new DateTime(2026, 10, 21) };
-            rfq.Lines.Add(new RfqLine { CompanyId = companyId, LineNo = 1, ItemId = 11,
+            rfq.Lines.Add(new RfqLine { CompanyId = companyId, LineNo = 3, ItemId = 11,
                 RequiredDate = new DateOnly(2028, 3, 2), Quantity = 1m });
-            rfq.Invitations.Add(new RfqInvitation { CompanyId = companyId, SupplierId = owner + 100 });
+            rfq.Invitations.Add(new RfqInvitation { CompanyId = companyId, SupplierId = owner + 100,
+                SupplierCodeSnapshot = $"S{owner + 100}", SupplierNameSnapshot = $"Supplier {owner + 100}",
+                SentAt = new DateTime(2026, 10, 21) });
             rfqs.Add(rfq);
         }
         db.AddRange(rfqs);
@@ -128,6 +138,10 @@ public sealed class QuotationQueryTests(TestDatabase database)
                 Assert.Equal([1, 2], detail.Revisions.Select(x => x.RevisionNo));
                 Assert.Equal(1.123456m, detail.Revisions[1].Lines.Single().UnitPrice);
                 Assert.Equal("USD", detail.Revisions[1].Lines.Single().CurrencyCode);
+                Assert.Equal(rfqs[0].DocumentNo, detail.RfqDocumentNo);
+                Assert.Equal(("S107", "Supplier 107"), (detail.SupplierCode, detail.SupplierName));
+                var line = detail.Revisions[1].Lines.Single();
+                Assert.Equal((3, 11L, "M-11", "Bolt"), (line.RfqLineNo, line.ItemId, line.ItemCode, line.ItemName));
                 await Assert.ThrowsAsync<NotFoundException>(() => service.ListAsync(rfqs[1].Id,
                     new QuotationQuery(), Ct));
             }
@@ -173,7 +187,8 @@ public sealed class QuotationQueryTests(TestDatabase database)
         new FixedAuthorization(new UserCompanyAuthorization(7, companyId, 10, 20, false,
             scope is null ? new Dictionary<string, DataScope>() :
             new Dictionary<string, DataScope> { [PurchasingPermissions.QuotationView] = scope.Value })),
-        new FixedClock(now ?? new DateTime(2026, 10, 21)));
+        new FixedClock(now ?? new DateTime(2026, 10, 21)),
+        new PurchaseFixedReferenceNames(items: new Dictionary<long, (string, string)> { [11] = ("M-11", "Bolt") }).Names);
 
     private sealed class FixedAuthorization(UserCompanyAuthorization? value) : ICurrentAuthorization
     {

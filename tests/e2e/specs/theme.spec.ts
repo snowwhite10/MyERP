@@ -1,5 +1,5 @@
 import { Page } from '@playwright/test';
-import { chooseTheme, expect, expectCanvasPainted, openHome, test } from '../support/fixtures';
+import { chooseTheme, expect, openHome, test } from '../support/fixtures';
 
 const DARK_LINK = 'link#erp-theme-dark';
 
@@ -44,7 +44,7 @@ test.describe('主題切換', () => {
     await expect.poll(() => darkStylesheetRuleCount(page)).toBeGreaterThan(100);
     await expect.poll(() => bodyBackground(page)).toBe('rgb(20, 20, 20)');
     expect(await page.evaluate(() => getComputedStyle(document.body).color)).toBe('rgb(230, 230, 230)');
-    await expectCanvasPainted(page.getByTestId('home-chart-trend'));
+    await expect(page.getByTestId('home-title')).toHaveCSS('color', 'rgb(230, 230, 230)');
 
     await page.reload();
     await expect(page.getByTestId('home-title')).toBeVisible();

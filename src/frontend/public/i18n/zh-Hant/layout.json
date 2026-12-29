@@ -480,7 +480,6 @@
   "home": {
     "title": "首頁",
     "welcome": "歡迎使用 MyERP",
-    "sampleNotice": "以下為示範資料，用於檢查圖表主題與多語言；儀表板於 BI 模組完成。",
     "salesTrend": "月份銷售趨勢（示範）",
     "periodCompare": "本期與上期比較（示範）",
     "categoryShare": "品類佔比（示範）",
