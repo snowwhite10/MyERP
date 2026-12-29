@@ -7,7 +7,7 @@ The first delivery phase runs from 4 January 2027 to 30 April 2027. It covers sy
 | 3 | System administration and master data | Users, roles, permissions, approval workflow, companies, clients, suppliers, products and warehouses | 2027-01-18 | 2027-02-05 |
 | 4 | Inventory and purchase | Stock movements, stock counts, purchase requisitions, orders, receipts, returns and payments | 2027-02-01 | 2027-02-26 |
 | 5 | Sales | Quotations, sales orders, deliveries, returns, invoices and collections | 2027-02-22 | 2027-03-12 |
-| 6 | Finance | Chart of accounts, journal vouchers, receivables, payables, statements and period closing | 2027-03-01 | 2027-03-26 |
+| 6 | Finance | Chart of accounts, journal vouchers, receivables, payables, write-offs and statements | 2027-03-01 | 2027-03-26 |
 | 7 | Reporting and analytics | Operational reports, financial reports and dashboards | 2027-03-22 | 2027-04-09 |
 | 8 | System integration testing | End-to-end business flows across modules, performance and security checks | 2027-04-05 | 2027-04-16 |
 | 9 | User acceptance testing | Client testing with business scenarios, defect fixing and acceptance sign-off | 2027-04-12 | 2027-04-23 |

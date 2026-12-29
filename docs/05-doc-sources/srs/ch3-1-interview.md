@@ -2,7 +2,7 @@ The following is a proposed stakeholder interview script for requirements valida
 
 Interviewee: <Interviewee Name>; Position: <Position>; Organization: <Client>; Location: <Location>; Date: <Date>. Interview status: proposed questions and working answers, pending stakeholder confirmation.
 
-1. Question: Which operations must share a single company context? Proposed answer: Sales, purchasing, inventory, production, finance and reporting should use the same selected company, while permissions and data scope limit records visible to each user. Confirm the permitted branch and department boundaries with <Client>.
+1. Question: Which operations must share a single company context? Proposed answer: Sales, purchasing, inventory, finance and reporting should use the same selected company, while permissions and data scope limit records visible to each user. Confirm the permitted branch and department boundaries with <Client>.
 
 2. Question: Which master records are required before transactions can be entered? Proposed answer: Customers, suppliers, materials, units of measure, currencies and tax settings are likely prerequisites. Confirm ownership, code conventions and inactive record behavior with the respective business owners.
 
