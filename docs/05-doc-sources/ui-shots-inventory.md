@@ -9,7 +9,7 @@ Source: SRS 4.4 interface tables in `docs/02-modules/*/ui-spec.md`. `system/` im
 | 1.1 | Homepage Interface | docs/05-doc-sources/ui-shots/system/1.1-normal-light-en.png | docs/05-doc-sources/ui-shots/system/1.1-normal-dark-en.png | MISSING | MISSING | 0 |
 | 1.2 | Change Password Interface | docs/05-doc-sources/ui-shots/system/1.2-normal-light-en.png | docs/05-doc-sources/ui-shots/system/1.2-normal-dark-en.png | MISSING | MISSING | 0 |
 | 1.3 | Personal Settings Interface | docs/05-doc-sources/ui-shots/system/1.3-normal-light-en.png | docs/05-doc-sources/ui-shots/system/1.3-normal-dark-en.png | MISSING | MISSING | 0 |
-| 2.1 | Sales Quotation View Interface | docs/05-doc-sources/ui-shots/system/2.1-normal-light-en.png | docs/05-doc-sources/ui-shots/system/2.1-normal-dark-en.png | tests/qa/SD/screenshots/2.1-normal-light-en.png | MISSING | 0 |
+| 2.1 | Sales Quotation View Interface | docs/05-doc-sources/ui-shots/system/2.1-normal-light-en.png | docs/05-doc-sources/ui-shots/system/2.1-normal-dark-en.png | tests/qa/SD/screenshots/2.1-normal-light-en.png | MISSING | 1 |
 | 2.2 | Sales Quotation Create Interface | docs/05-doc-sources/ui-shots/system/2.2-normal-light-en.png | docs/05-doc-sources/ui-shots/system/2.2-normal-dark-en.png | MISSING | MISSING | 7 |
 | 2.3 | Sales Quotation Edit Interface | docs/05-doc-sources/ui-shots/system/2.3-normal-light-en.png | MISSING | MISSING | MISSING | 1 |
 | 2.4 | Sales Order View Interface | docs/05-doc-sources/ui-shots/system/2.4-normal-light-en.png | docs/05-doc-sources/ui-shots/system/2.4-normal-dark-en.png | tests/qa/SD/screenshots/2.4-normal-light-en.png | tests/qa/SD/screenshots/2.4-normal-dark-en.png | 10 |

@@ -50,6 +50,19 @@ public sealed class FinanceModuleTests
         "GL.COLLECTION_MAP.EDIT", "GL.OTHER_PAYMENT_MAP.EDIT", "GL.PAYMENT_MAP.EDIT",
         "GL.OTHER_COLLECTION_MAP.EDIT"];
 
+    [Theory]
+    [InlineData(typeof(MyERP.Modules.MasterData.Contracts.ICustomerUsage), typeof(MyERP.Modules.Finance.Application.FinanceCustomerUsage))]
+    [InlineData(typeof(MyERP.Modules.MasterData.Contracts.ISupplierUsage), typeof(MyERP.Modules.Finance.Application.FinanceSupplierUsage))]
+    public void ModuleReportsDocumentReferencesToMasterData(Type contract, Type implementation)
+    {
+        // MD-USAGE-012 (ADR-309): MD asks every registered usage before deleting a partner, tax code or tax rate.
+        var services = new ServiceCollection();
+        new FinanceModule().AddServices(services, new ConfigurationBuilder().Build());
+        services.Should().ContainSingle(x => x.ServiceType == contract)
+            .Which.Should().Match<ServiceDescriptor>(x => x.ImplementationType == implementation
+                && x.Lifetime == ServiceLifetime.Scoped);
+    }
+
     [Fact]
     public void ModuleOwnsCreditContractAndArTables()
     {

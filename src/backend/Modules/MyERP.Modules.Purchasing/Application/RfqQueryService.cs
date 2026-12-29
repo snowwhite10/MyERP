@@ -28,9 +28,11 @@ public sealed record RfqSummary(long Id, string DocumentNo, DateOnly BusinessDat
     DateOnly ReplyDeadline, long OwnerId, RfqStatus Status, int LineCount,
     int InvitationCount, int Version, long? BranchId, long? DepartmentId);
 public sealed record RfqLineDetail(long Id, int LineNo, long ItemId, long? RequisitionLineId,
-    DateOnly RequiredDate, decimal Quantity, string? Remark);
+    DateOnly RequiredDate, decimal Quantity, string? Remark, string? ItemCode = null, string? ItemName = null,
+    string? RequisitionNo = null, int? RequisitionLineNo = null);
+/// <summary>The snapshots are written on sending; <c>SupplierCode</c>/<c>SupplierName</c> are the current master names (VIEW detail only).</summary>
 public sealed record RfqInvitationDetail(long Id, long SupplierId, string? SupplierCodeSnapshot,
-    string? SupplierNameSnapshot, DateTime? SentAt);
+    string? SupplierNameSnapshot, DateTime? SentAt, string? SupplierCode = null, string? SupplierName = null);
 public sealed record RfqDetail(long Id, string DocumentNo, DateOnly BusinessDate,
     DateOnly ReplyDeadline, long OwnerId, RfqStatus Status, string? Remark, DateTime? SentAt,
     DateTime CreatedAt, int Version, long? BranchId, long? DepartmentId,
@@ -40,7 +42,7 @@ public sealed record RfqSourceOption(long Id, string DocumentNo, int LineNo, lon
 
 /// <summary>只讀詢價查詢；資料範圍在 SQL 分頁及詳情查詢前套用。</summary>
 public sealed class RfqQueryService(MyErpDbContext db, RequisitionCompanyAccess access,
-    ICurrentAuthorization authorization)
+    ICurrentAuthorization authorization, PurchaseReferenceNames? names = null)
 {
     public async Task<IReadOnlyList<RfqSourceOption>> SavedSourcesAsync(IReadOnlyCollection<long> ids,
         CancellationToken token = default)
@@ -138,8 +140,30 @@ public sealed class RfqQueryService(MyErpDbContext db, RequisitionCompanyAccess 
         return PagedResult.Create(items, request, count);
     }
 
-    public Task<RfqDetail> GetAsync(long id, CancellationToken token = default) =>
-        GetScopedAsync(id, PurchasingPermissions.RfqView, token);
+    /// <summary>Saved detail with display codes and names, so that a draft (no snapshots yet) never shows internal IDs (ADR-309).</summary>
+    public async Task<RfqDetail> GetAsync(long id, CancellationToken token = default)
+    {
+        var detail = await GetScopedAsync(id, PurchasingPermissions.RfqView, token);
+        if (names is null) return detail;
+        var saved = await names.LoadAsync(detail.Invitations.Select(x => x.SupplierId),
+            detail.Lines.Select(x => x.ItemId), [], token);
+        var sources = (await SavedSourcesAsync([.. detail.Lines.Where(x => x.RequisitionLineId is not null)
+            .Select(x => x.RequisitionLineId!.Value).Distinct()], token)).ToDictionary(x => x.Id);
+        return detail with
+        {
+            Lines = [.. detail.Lines.Select(x =>
+            {
+                var (code, name) = saved.Item(x.ItemId);
+                var source = x.RequisitionLineId is { } lineId ? sources.GetValueOrDefault(lineId) : null;
+                return x with { ItemCode = code, ItemName = name, RequisitionNo = source?.DocumentNo, RequisitionLineNo = source?.LineNo };
+            })],
+            Invitations = [.. detail.Invitations.Select(x =>
+            {
+                var (code, name) = saved.Supplier(x.SupplierId);
+                return x with { SupplierCode = code, SupplierName = name };
+            })]
+        };
+    }
 
     public Task<RfqDetail> GetForEditAsync(long id, CancellationToken token = default) =>
         GetScopedAsync(id, PurchasingPermissions.RfqEdit, token);

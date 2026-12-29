@@ -187,7 +187,7 @@ WU-PUR-005f3d 在 4.15 加入 CONVERT 操作：依同供應商、原幣、本位
 
 | Interface No. | Interface | Route | Related REQ_F | Access |
 |---|---|---|---|---|
-| 3.11 | Request for Quotation View Interface | `/pur/rfqs` | REQ_F4113.4.1, REQ_F4113.4.4, REQ_F4113.4.5 | `PUR.RFQ.VIEW` |
+| 3.11 | Request for Quotation View Interface | `/pur/rfqs` | REQ_F4113.4.1, REQ_F4113.4.4, REQ_F4113.4.5, REQ_F4113.4.6 | `PUR.RFQ.VIEW` |
 | 3.12 | Request for Quotation Create Interface | `/pur/rfqs/new` | REQ_F4113.4.2 | `PUR.RFQ.CREATE` |
 | 3.13 | Request for Quotation Edit Interface | `/pur/rfqs/:id/edit` | REQ_F4113.4.3, REQ_F4113.4.6 | `PUR.RFQ.EDIT` |
 | 3.14 | Supplier Quotation Edit Interface | `/pur/rfqs/:id/quotations` | REQ_F4113.5.1, REQ_F4113.5.2, REQ_F4113.5.3, REQ_F4113.5.4 | `PUR.QUOTATION.VIEW/QUOTE` |
@@ -197,9 +197,10 @@ WU-PUR-005f3d 在 4.15 加入 CONVERT 操作：依同供應商、原幣、本位
 |---|---|---|---|---|---|---|---|---|
 | REQ_IO_A3.11.1 | RFQ Filters (Input) | Filter number, date, status and requisition. | Find authorized requests. | Text / date / ID | Current company | None | Developer | REQ_F4113.4.1 |
 | REQ_IO_A3.11.2 | RFQ List (Table) | Show saved status, deadline and invited supplier count. | Open an RFQ. | Paged table | VIEW scope | REQ_IO_A3.11.1 | Developer | REQ_F4113.4.1 |
-| REQ_IO_A3.11.3 | Send / Close (Button) | Show allowed lifecycle action and disabled reason. | Freeze or close an RFQ. | Button | SEND / CLOSE | REQ_IO_A3.11.2 | Developer | REQ_F4113.4.4, REQ_F4113.4.5 |
+| REQ_IO_A3.11.3 | Send RFQ / Close RFQ (Button) | Show allowed lifecycle action and disabled reason. | Freeze or close an RFQ. | Button | SEND / CLOSE | REQ_IO_A3.11.2 | Developer | REQ_F4113.4.4, REQ_F4113.4.5 |
 | REQ_IO_A3.11.4 | Export CSV (Button) | Export every filtered saved RFQ line after checking all pages and details; report row count or the reason no file was downloaded. | Download a complete safe register. | UTF-8 CSV | VIEW + EXPORT, at most 10000 lines | REQ_IO_A3.11.1 | Developer | REQ_F4113.4.1 |
 | REQ_IO_A3.11.5 | Print (Button) | Fetch the selected saved RFQ again before opening the print view. | Print current saved lines and invitations. | Button | VIEW scope | REQ_IO_A3.11.2 | Developer | REQ_F4113.4.1 |
+| REQ_IO_A3.11.6 | Delete Draft (Button) | Deletes a draft request after a confirmation and removes it from the list; a refusal shows its reason and the saved status. | Remove a draft that is no longer needed. | Button | Draft, DELETE permission | REQ_IO_A3.11.2 | Developer | REQ_F4113.4.6 |
 | REQ_IO_A3.12.1 | RFQ Header (Input) | Enter business date, response deadline and source. | Describe request terms. | Date / reference | Deadline ≥ business date | None | Developer | REQ_F4113.4.2 |
 | REQ_IO_A3.12.2 | RFQ Lines (Table) | Select active MD items, optional approved requisition lines with remaining quantity, and positive six-place quantity. | Define comparable demand. | 1–1000 rows | Current company | REQ_IO_A3.12.1 | Developer | REQ_F4113.4.2 |
 | REQ_IO_A3.12.3 | Invited Suppliers (Select) | Select distinct active suppliers. | Record invitation list. | 1–50 IDs | Current company | REQ_IO_A3.12.1 | Developer | REQ_F4113.4.2 |

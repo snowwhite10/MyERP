@@ -95,6 +95,9 @@ public sealed class FinanceModule : IErpModule
         services.AddScoped<ICollectionWriteOffPostingService, CollectionWriteOffPostingService>();
         services.AddScoped<IAccountUsage, FinanceAccountUsage>();
         services.AddScoped<IFundAccountUsage, FinanceFundAccountUsage>();
+        // MD asks these before deleting a customer or supplier (ADR-309)
+        services.AddScoped<ICustomerUsage, FinanceCustomerUsage>();
+        services.AddScoped<ISupplierUsage, FinanceSupplierUsage>();
         // 其他付款費用類別使用守衛（WU-FI-008b1、ADR-212）：MD 刪除收支類別前詢問
         services.AddScoped<IIncomeExpenseCategoryUsage, FinanceIncomeExpenseCategoryUsage>();
         services.AddScoped<CreditLimitCommandService>();

@@ -140,6 +140,18 @@ export class SalesOrderService {
     return this.http.post<SalesOrderSubmitResult>(`${API}/${id}/submit`, JSON.stringify(body),
       { headers: new HttpHeaders({ 'Content-Type': 'application/json' }) }).pipe(timeout(10000));
   }
+  /** REQ_F4112.2.6: cancel a current-version Approved order that has no pending or posted delivery. */
+  cancel(id: number, version: number): Observable<SalesOrderDetail> {
+    if (!Number.isSafeInteger(id) || id <= 0 || !Number.isSafeInteger(version) || version <= 0)
+      throw new Error('Invalid order identity or version');
+    return this.http.post<SalesOrderDetail>(`${API}/${id}/cancel`, { version }).pipe(timeout(10000));
+  }
+  /** REQ_F4112.2.6: soft-delete a current-version Draft (204, no body); the document number is never reused. */
+  remove(id: number, version: number): Observable<void> {
+    if (!Number.isSafeInteger(id) || id <= 0 || !Number.isSafeInteger(version) || version <= 0)
+      throw new Error('Invalid order identity or version');
+    return this.http.delete<void>(`${API}/${id}`, { params: new HttpParams().set('version', version) }).pipe(timeout(10000));
+  }
   convertQuotation(quotationId: number): Observable<SalesOrderDetail> {
     if (!Number.isSafeInteger(quotationId) || quotationId <= 0) throw new Error('Invalid quotation id');
     return this.http.post<SalesOrderDetail>(`${API}/from-quotation/${quotationId}`, null).pipe(timeout(6000));

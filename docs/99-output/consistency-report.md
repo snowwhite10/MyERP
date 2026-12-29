@@ -6,12 +6,12 @@
 
 | 項目 | 數量 |
 |---|---|
-| 功能需求 REQ_F | 442 |
+| 功能需求 REQ_F | 445 |
 | 非功能需求 REQ_NF | 34 |
 | 資料結構 REQ_DS43 | 158 |
 | 介面 | 203 |
-| 介面欄位 REQ_IO_A | 1067 |
-| 測試案例 | 2636 |
+| 介面欄位 REQ_IO_A | 1075 |
+| 測試案例 | 2675 |
 | BlueWhale 對照項目 | 460 |
 | Error | 0 |
 | Warning | 58 |
@@ -27,7 +27,7 @@
 
 | 代碼 | 說明 | 位置 |
 |---|---|---|
-| PARITY_OPEN | BlueWhale parity (Function): 35 of 222 entries are not done yet. | - |
+| PARITY_OPEN | BlueWhale parity (Function): 34 of 222 entries are not done yet. | - |
 | PARITY_OPEN | BlueWhale parity (Interface): 21 of 150 entries are not done yet. | - |
 | PARITY_OPEN | BlueWhale parity (Table): 56 of 88 entries are not done yet. | - |
 | TRACE_GAP | 'REQ_F4115.1.9' has no interface. | docs/02-modules/FI/requirements.md:189 |

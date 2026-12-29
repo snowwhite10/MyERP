@@ -1656,3 +1656,11 @@ Ranked hypotheses and probes: (1) a matched but unanswered `HttpTestingControlle
 - 原因：2026-12-02 記憶體不足而延後。
 - 修改：新增真實 SQL 測試 5 項（一微秒差異、只寫一次、多列同句）；臨時資料庫帶 10 張舊訂單執行 Up／Down／Up，驗後刪庫。產品代碼不變。
 - 效果：全部通過，未發現產品缺陷。Down 後再 Up 的限制已寫入 test-plan 及 data-structure。
+
+## WU-SD-DOC-ACTIONS-UI — 2026-12-30 (ADR-309)
+
+| Finding | Cause | Change | Effect |
+|---|---|---|---|
+| A quotation could not be submitted or voided, and an order could not be cancelled or deleted, on any screen. | Only the API was delivered. | Shared `SalesDocumentActions` component on interfaces 2.1 and 2.4. | The full quotation-to-order flow works on screen. |
+| UX review (C4): the order confirmation offered "Cancel" next to "Cancel order". | Default dismiss text. | The dismiss button reads "Keep order". | No mistaken cancellation. |
+| UX review (D4): the quotation detail showed the amount as 1250 while the list showed 1,250.00. | The detail printed the raw number. | Same number format as the list. | Consistent amounts. |

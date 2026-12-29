@@ -13,9 +13,10 @@ export interface RfqSummary { id: number; documentNo: string; businessDate: stri
 export interface RfqDetail extends Omit<RfqSummary, 'lineCount' | 'invitationCount'> {
   remark: string | null; sentAt: string | null; createdAt: string;
   lines: { id: number; lineNo: number; itemId: number; requisitionLineId: number | null;
-    requiredDate: string; quantity: number; remark: string | null }[];
+    requiredDate: string; quantity: number; remark: string | null; itemCode?: string | null; itemName?: string | null;
+    requisitionNo?: string | null; requisitionLineNo?: number | null }[];
   invitations: { id: number; supplierId: number; supplierCodeSnapshot: string | null;
-    supplierNameSnapshot: string | null; sentAt: string | null }[];
+    supplierNameSnapshot: string | null; sentAt: string | null; supplierCode?: string | null; supplierName?: string | null }[];
 }
 export interface RfqQuery { page: number; pageSize: number; keyword?: string; from?: string; to?: string;
   status?: RfqStatus; requisitionLineId?: number; sort?: string }
@@ -168,7 +169,7 @@ export class RfqService {
         code === 'MD.TAX_RATE.DIRECTION_MISMATCH') return 'pur.quotation.taxUnavailable';
     }
     return apiErrorKey(error, [
-    'PUR.RFQ.NOT_FOUND', 'PUR.RFQ.NOT_EDITABLE', 'PUR.RFQ.INVALID_SOURCE',
+    'PUR.RFQ.NOT_FOUND', 'PUR.RFQ.NOT_EDITABLE', 'PUR.RFQ.NOT_DELETABLE', 'PUR.RFQ.INVALID_SOURCE',
     'PUR.RFQ.NOT_SENDABLE', 'PUR.RFQ.NOT_CLOSABLE', 'PUR.RFQ.NOT_OPEN',
     'PUR.QUOTATION.NOT_INVITED', 'PUR.QUOTATION.LINE_MISMATCH',
     'PUR.QUOTATION.NOT_EDITABLE', 'PUR.QUOTATION.EXPIRED',
@@ -267,6 +268,10 @@ export class RfqService {
   send(id: number, version: number): Observable<RfqDetail> {
     return this.http.post<RfqDetail>(`/api/v1/pur/rfqs/${id}/send`, null,
       { params: new HttpParams().set('version', version) });
+  }
+  /** REQ_F4113.4.6: soft-delete a current-version Draft (204, no body); the document number is never reused. */
+  remove(id: number, version: number): Observable<void> {
+    return this.http.delete<void>(`/api/v1/pur/rfqs/${id}`, { params: new HttpParams().set('version', version) });
   }
   close(id: number, version: number): Observable<RfqDetail> {
     return this.http.post<RfqDetail>(`/api/v1/pur/rfqs/${id}/close`, null,

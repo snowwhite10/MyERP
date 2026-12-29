@@ -9,6 +9,19 @@ namespace MyERP.ArchitectureTests;
 
 public sealed class SalesModuleTests
 {
+    [Theory]
+    [InlineData(typeof(MyERP.Modules.MasterData.Contracts.ICustomerUsage), typeof(MyERP.Modules.Sales.Application.SalesCustomerUsage))]
+    [InlineData(typeof(MyERP.Modules.MasterData.Contracts.ITaxCodeUsage), typeof(MyERP.Modules.Sales.Application.SalesTaxCodeUsage))]
+    public void ModuleReportsDocumentReferencesToMasterData(Type contract, Type implementation)
+    {
+        // MD-USAGE-012 (ADR-309): MD asks every registered usage before deleting a partner, tax code or tax rate.
+        var services = new ServiceCollection();
+        new SalesModule().AddServices(services, new ConfigurationBuilder().Build());
+        services.Should().ContainSingle(x => x.ServiceType == contract)
+            .Which.Should().Match<ServiceDescriptor>(x => x.ImplementationType == implementation
+                && x.Lifetime == ServiceLifetime.Scoped);
+    }
+
     [Fact]
     public void ModuleRegistersItsOwnActionPermissions()
     {

@@ -21,6 +21,9 @@ public sealed class PurchasingModule : IErpModule
         // Demo number rules for PUR.REQUISITION / RFQ / ORDER / RECEIPT / RETURN, written by the SYS seeder (ADR-135, ADR-232).
         services.AddSingleton<MyERP.Shared.Infrastructure.Seeding.ISeedNumberRuleProvider,
             Infrastructure.Seeding.PurchasingNumberRuleSeeds>();
+        // MD asks these before deleting a supplier, a tax code or a tax rate, or changing a used rate period (ADR-309).
+        services.AddScoped<MyERP.Modules.MasterData.Contracts.ISupplierUsage, PurchasingSupplierUsage>();
+        services.AddScoped<MyERP.Modules.MasterData.Contracts.ITaxCodeUsage, PurchasingTaxCodeUsage>();
         services.AddScoped<RequisitionCompanyAccess>();
         services.AddScoped<RequisitionQueryService>();
         services.AddScoped<RfqQueryService>();

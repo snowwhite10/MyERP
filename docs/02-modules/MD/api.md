@@ -41,7 +41,7 @@ WU-MD-029c1 對客戶／供應商既有列表 GET 採相同 URL 對應；API 路
 | POST | `/api/v1/md/customers/{id}/submit` | `MD.CUSTOMER.APPROVE` | `{version}` → SYS `ApprovalState`；審批人由 SYS `/api/v1/sys/approvals` 核准／駁回 | REQ_F4117.1.4, REQ_F4117.1.5 |
 | DELETE | `/api/v1/md/customers/{id}?version=N` | `MD.CUSTOMER.DELETE` | → 204；審批中 422、單據引用或版本衝突 409（從未送審的待審資料可刪，ADR-048） | REQ_F4117.1.6 |
 
-`ICustomerUsage.IsUsedAsync(id)` 由單據模組實作；`ICustomerLookup.RequireApprovedAsync(id)` 回傳可用客戶識別資料，拒絕未核准或停用客戶（422 `MD.CUSTOMER.NOT_APPROVED`）。
+`ICustomerUsage.IsUsedAsync(id)` 由 SD、FI 實作（ADR-309）；`ICustomerLookup.RequireApprovedAsync(id)` 回傳可用客戶識別資料，拒絕未核准或停用客戶（422 `MD.CUSTOMER.NOT_APPROVED`）。
 
 ### 客戶匯入（WU-MD-005b；ADR-044）
 
@@ -81,7 +81,7 @@ WU-MD-029c1 對客戶／供應商既有列表 GET 採相同 URL 對應；API 路
 | POST | `/api/v1/md/suppliers/{id}/submit` | `MD.SUPPLIER.APPROVE` | `{version}` → SYS `ApprovalState`；審批人由 SYS `/api/v1/sys/approvals` 核准／駁回 | REQ_F4117.2.4, REQ_F4117.2.5 |
 | DELETE | `/api/v1/md/suppliers/{id}?version=N` | `MD.SUPPLIER.DELETE` | → 204；審批中 422、單據引用或版本衝突 409（從未送審的待審資料可刪，ADR-048） | REQ_F4117.2.6 |
 
-錯誤碼：`MD.SUPPLIER.ALREADY_APPROVED`（422）、`MD.SUPPLIER.APPROVAL_PENDING`（422，審批中刪除或修改；客戶 PUT 同樣回 `MD.CUSTOMER.APPROVAL_PENDING`，ADR-048）、`MD.SUPPLIER.IN_USE`（409）、`MD.SUPPLIER.APPROVAL_STATE_CHANGED`（409，SYS 回呼時狀態已非待審）、`SYS.APPROVAL.ALREADY_PENDING`（409）。`ISupplierUsage.IsUsedAsync(id)` 由 PUR 等單據模組實作；`ISupplierLookup.RequireApprovedAsync(id)` 回傳 `SupplierIdentity(id,code,name)`，拒絕未核准或停用供應商（422 `MD.SUPPLIER.NOT_APPROVED`）。客戶與供應商共用 `PartnerApprovalService<TPartner,TCategory>`，SYS 單據類型同時是錯誤碼前綴。
+錯誤碼：`MD.SUPPLIER.ALREADY_APPROVED`（422）、`MD.SUPPLIER.APPROVAL_PENDING`（422，審批中刪除或修改；客戶 PUT 同樣回 `MD.CUSTOMER.APPROVAL_PENDING`，ADR-048）、`MD.SUPPLIER.IN_USE`（409）、`MD.SUPPLIER.APPROVAL_STATE_CHANGED`（409，SYS 回呼時狀態已非待審）、`SYS.APPROVAL.ALREADY_PENDING`（409）。`ISupplierUsage.IsUsedAsync(id)` 由 PUR、FI 實作（ADR-309）；`ISupplierLookup.RequireApprovedAsync(id)` 回傳 `SupplierIdentity(id,code,name)`，拒絕未核准或停用供應商（422 `MD.SUPPLIER.NOT_APPROVED`）。客戶與供應商共用 `PartnerApprovalService<TPartner,TCategory>`，SYS 單據類型同時是錯誤碼前綴。
 
 ## 計量單位與換算（WU-MD-010）
 
@@ -207,7 +207,7 @@ Named failures: `ItemNotFound` (including hidden other-company item), `SourceUom
 | GET | `/api/v1/md/tax-rates/lookup` | `MD.TAX_CODE.VIEW` | `taxCode`, `direction=Output\|Input`, `date` → `{taxCode,direction,date,ratePercent}` | REQ_F4117.35.5 |
 | POST | `/api/v1/md/tax-rates/calculate` | `MD.TAX_CODE.VIEW` | `{taxCode,direction,date,amount,priceIncludesTax,currencyCode}` → `{ratePercent,net,tax,gross,decimalPlaces}`（`decimalPlaces` 為捨入所用的幣別小數位，供顯示補零，MD-F12） | REQ_F4117.35.6 |
 
-`TaxCodeResponse` = `id,code,name,taxType,currentRatePercent,isActive,version`（`currentRatePercent` 為 `on` 當日適用稅率，沒有則 null）；`TaxRateResponse` = `id,taxCodeId,effectiveFrom,effectiveTo,ratePercent,version`。錯誤碼：`MD.TAX_CODE.DUPLICATE_CODE`／`IN_USE`（409）、`MD.TAX_CODE.NOT_FOUND`（404）、`MD.TAX_RATE.OVERLAP`／`IN_USE`（409，`IN_USE` 由使用方 `ITaxCodeUsage` 判斷）、`MD.TAX_RATE.TAX_CODE_INACTIVE`／`DIRECTION_MISMATCH`／`NOT_FOUND`（查詢，422）、`MD.TAX_RATE.NOT_FOUND`（修改／刪除，404）、`MD.CURRENCY.NOT_FOUND`（試算幣別不在幣別主檔，404）、`COMMON.CONCURRENCY.CONFLICT`（409）；欄位驗證 400（`code`、`name`、`taxType`、`effectiveTo`、`ratePercent`、`currencyCode`）。查詢與試算 API 是維護頁工具，可查停用稅別。模組間契約 `ITaxRateLookup`：`FindTaxCodeAsync(code)`、`GetRatePercentAsync(code, direction, date, includeInactive = false)`（停用稅別 422 `MD.TAX_CODE.INACTIVE`）、`CalculateAsync(..., includeInactive = false)`；計算函式 `MyERP.Shared.Monetary.Tax.Calculate`（ADR-038、ADR-049）。顯示用唯讀契約 `ITaxRateCodeLookup.CodesAsync(rateIds)`：按稅率 ID 一次批次返回目前公司的 `TaxRateCodeReference(rateId, code, name, ratePercent)`，含已停用稅別及已刪稅率（歷史單據仍可讀），他公司或不存在的 ID 不在結果內；空集合不查資料庫；未選公司 403 `COMMON.COMPANY.ACCESS_DENIED`；不提供列表或搜尋（PUR 報價詳情及比價顯示稅別代碼）。使用方實作 `ITaxCodeUsage.IsInUseAsync(taxCode, from, to)`。
+`TaxCodeResponse` = `id,code,name,taxType,currentRatePercent,isActive,version`（`currentRatePercent` 為 `on` 當日適用稅率，沒有則 null）；`TaxRateResponse` = `id,taxCodeId,effectiveFrom,effectiveTo,ratePercent,version`。錯誤碼：`MD.TAX_CODE.DUPLICATE_CODE`／`IN_USE`（409）、`MD.TAX_CODE.NOT_FOUND`（404）、`MD.TAX_RATE.OVERLAP`／`IN_USE`（409，`IN_USE` 由使用方 `ITaxCodeUsage` 判斷）、`MD.TAX_RATE.TAX_CODE_INACTIVE`／`DIRECTION_MISMATCH`／`NOT_FOUND`（查詢，422）、`MD.TAX_RATE.NOT_FOUND`（修改／刪除，404）、`MD.CURRENCY.NOT_FOUND`（試算幣別不在幣別主檔，404）、`COMMON.CONCURRENCY.CONFLICT`（409）；欄位驗證 400（`code`、`name`、`taxType`、`effectiveTo`、`ratePercent`、`currencyCode`）。查詢與試算 API 是維護頁工具，可查停用稅別。模組間契約 `ITaxRateLookup`：`FindTaxCodeAsync(code)`、`GetRatePercentAsync(code, direction, date, includeInactive = false)`（停用稅別 422 `MD.TAX_CODE.INACTIVE`）、`CalculateAsync(..., includeInactive = false)`；計算函式 `MyERP.Shared.Monetary.Tax.Calculate`（ADR-038、ADR-049）。顯示用唯讀契約 `ITaxRateCodeLookup.CodesAsync(rateIds)`：按稅率 ID 一次批次返回目前公司的 `TaxRateCodeReference(rateId, code, name, ratePercent)`，含已停用稅別及已刪稅率（歷史單據仍可讀），他公司或不存在的 ID 不在結果內；空集合不查資料庫；未選公司 403 `COMMON.COMPANY.ACCESS_DENIED`；不提供列表或搜尋（PUR 報價詳情及比價顯示稅別代碼）。`ITaxCodeUsage.IsInUseAsync(taxCode, from, to)` 由 SD、PUR 實作（ADR-309）。
 
 ## 會計科目（WU-MD-019）
 

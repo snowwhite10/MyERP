@@ -34,6 +34,9 @@ public sealed class SalesModule : IErpModule
         // WU-FI-SETTLE-BANNER (ADR-279): invoice numbers for FI settlement lines (display only).
         services.AddScoped<MyERP.Modules.Finance.Contracts.IFinanceSalesInvoiceNumberSource, SalesInvoiceNumberSource>();
         services.AddScoped<MyERP.Modules.Reporting.Contracts.IReportDocumentNumberSource, SalesReportDocumentNumberSource>();
+        // MD asks these before deleting a customer, a tax code or a tax rate, or changing a used rate period (ADR-309).
+        services.AddScoped<MyERP.Modules.MasterData.Contracts.ICustomerUsage, SalesCustomerUsage>();
+        services.AddScoped<MyERP.Modules.MasterData.Contracts.ITaxCodeUsage, SalesTaxCodeUsage>();
         services.AddScoped<SalesPriceRuleService>();
         services.AddScoped<SalesPriceQuoteService>();
         services.AddScoped<SalesPriceRuleLabels>();

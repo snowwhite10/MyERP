@@ -256,6 +256,14 @@ Trace: REQ_F4117.3.8 → BR-MD-034–040 → MD-CONV-EV-001–022 → WU-MD-028a
 | MD-USAGE-002 | REQ_F4117.4.4 | SQL Server 整合：`IWarehouseUsage` 回報使用中時刪除倉庫 409 `MD.WAREHOUSE.IN_USE`，以倉庫代碼詢問；未使用時可刪 | 通過（MasterDataUsageTests 1 個案例） |
 | MD-USAGE-003 | REQ_F4117.4.5 | SQL Server 整合：`IStorageLocationUsage` 回報使用中時刪除儲位 409 `MD.STORAGE_LOCATION.IN_USE`，以倉庫代碼＋儲位代碼詢問；未使用時可刪 | 通過（MasterDataUsageTests 1 個案例） |
 | MD-USAGE-004 | REQ_F4117.34.4, REQ_F4117.35.3, REQ_F4117.35.4 | SQL Server 整合：`ITaxCodeUsage` 以單據日 2026-03-15 模擬：改百分比檢查整個原期間 409 `MD.TAX_RATE.IN_USE`；只延長不詢問；縮短到單據日之後只詢問不再涵蓋的尾段且可改；起始日移過單據日詢問頭段 409；刪除涵蓋單據日的稅率 409；不涵蓋的稅率可改可刪；刪除稅別詢問全期間 409 `MD.TAX_CODE.IN_USE` | 通過（MasterDataUsageTests 1 個案例） |
+| MD-USAGE-005 | REQ_F4117.1.6 | SQL Server 整合（ADR-309）：客戶被報價、訂單、定價規則、有效信用額度、收款單或應收帳款引用時，刪除回 409 `MD.CUSTOMER.IN_USE`，客戶仍在 | 通過（PartnerAndTaxUsageTests 6 個案例） |
+| MD-USAGE-006 | REQ_F4117.1.6 | SQL Server 整合：已刪除的單據與已停用的信用額度不阻止刪除客戶 | 通過（1 個案例） |
+| MD-USAGE-007 | REQ_F4117.2.6 | SQL Server 整合：供應商被詢價邀請、採購單、付款單或採購貸項引用時，刪除回 409 `MD.SUPPLIER.IN_USE` | 通過（4 個案例） |
+| MD-USAGE-008 | REQ_F4117.2.6 | SQL Server 整合：詢價刪除後可刪除其供應商 | 通過（1 個案例） |
+| MD-USAGE-009 | REQ_F4117.1.6, REQ_F4117.2.6 | SQL Server 整合：其他公司的單據不計入引用 | 通過（1 個案例） |
+| MD-USAGE-010 | REQ_F4117.34.4, REQ_F4117.35.3, REQ_F4117.35.4 | SQL Server 整合：報價、訂單、供應商報價、採購單（含未填日期）所用稅率期間不可刪除或改百分比，稅別不可刪除 | 通過（5 個案例） |
+| MD-USAGE-011 | REQ_F4117.35.4 | SQL Server 整合：其他稅別及已刪除單據不鎖定稅率 | 通過（1 個案例） |
+| MD-USAGE-012 | REQ_F4117.1.6, REQ_F4117.2.6, REQ_F4117.34.4 | 單元：SD、PUR、FI 模組都有註冊引用檢查 | 通過（架構測試） |
 | MD-TAX-004 | REQ_F4117.34.1, REQ_F4117.35.1 | SQL Server 整合：同公司複合外鍵、稅率生效日篩選唯一索引、類型／期間／百分比資料庫 CHECK | 通過（TaxRateTests 1 個案例） |
 | MD-TAX-005 | REQ_F4117.35.5, REQ_F4117.35.6 | 單元：`TaxDirection` 在 JSON 以名稱 `Output`／`Input` 傳遞（前端試算送名稱） | 通過（TaxRateTests 1 個案例） |
 | MD-TAX-UI-001 | REQ_F4117.34.1, REQ_F4117.34.2, REQ_F4117.34.3, REQ_F4117.34.4, REQ_F4117.35.1, REQ_F4117.35.2, REQ_F4117.35.3, REQ_F4117.35.4, REQ_F4117.35.6 | Vitest：API 路徑、代碼大寫與去空白、`on` 篩選、版本參數、試算請求正規化與錯誤碼；稅別頁類型與今日稅率（無稅率標示）、代碼格式驗證、DUPLICATE_CODE、帶版本修改類型與停用、刪除確認與 IN_USE、開啟稅率與試算、無權限隱藏維護但保留稅率與試算；稅率對話框 0–100 四位小數規則、按日篩選、期間驗證、OVERLAP、帶版本修改與刪除並通知列表重新載入、停用稅別隱藏新增、只讀隱藏維護；試算對話框金額規則、方向依類型限制、日期預設今日、驗證、結果顯示、輸入改變清除結果、NOT_FOUND | 通過（Vitest 13 個案例） |

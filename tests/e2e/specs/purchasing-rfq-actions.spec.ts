@@ -166,3 +166,60 @@ test.describe('VIEW only', () => {
     await chooseTheme(page, 'dark'); await capture(page, 'view-only-dark-zh-Hant');
   });
 });
+
+test('PUR-RFQ-100 deletes a draft after confirmation and removes it from the list', async ({ page }) => {
+  let saved: typeof details | null = details; const calls: string[] = [];
+  await page.route('**/api/v1/pur/rfqs**', route => {
+    const url = new URL(route.request().url());
+    if (route.request().method() === 'DELETE') {
+      calls.push(url.pathname + url.search); saved = null; return route.fulfill({ status: 204 });
+    }
+    if (url.pathname.endsWith('/17')) return route.fulfill({ json: saved });
+    return route.fulfill({ json: { items: saved ? [saved] : [], totalCount: saved ? 1 : 0 } });
+  });
+  await openDetail(page);
+  await page.getByTestId('pur-rfq-delete').click();
+  await capture(page, 'delete-confirm-light-zh-Hant');
+  await page.getByTestId('erp-message-cancel').click();
+  expect(calls).toEqual([]);
+  await page.getByTestId('pur-rfq-delete').click();
+  await page.getByTestId('erp-message-ok').click();
+  await expect(page.locator('.ant-message')).toContainText('RFQ-0017 已刪除');
+  await expect(page.getByTestId('pur-rfq-row-17')).toHaveCount(0);
+  await expect(page.getByTestId('pur-rfq-detail')).toHaveCount(0);
+  expect(calls).toEqual(['/api/v1/pur/rfqs/17?version=2']);
+});
+
+test('PUR-RFQ-101 a refused deletion shows the reason and the saved status; a sent request has no delete button', async ({ page, pageErrors }) => {
+  pageErrors.allow(/Failed to load resource: the server responded with a status of 422/);
+  let saved = { ...details };
+  await page.route('**/api/v1/pur/rfqs**', route => {
+    const url = new URL(route.request().url());
+    if (route.request().method() === 'DELETE') {
+      saved = { ...saved, status: 'Sent', version: 3 };
+      return route.fulfill({ status: 422, json: { errorCode: 'PUR.RFQ.NOT_DELETABLE' } });
+    }
+    if (url.pathname.endsWith('/17')) return route.fulfill({ json: saved });
+    return route.fulfill({ json: { items: [saved], totalCount: 1 } });
+  });
+  await openDetail(page);
+  await page.getByTestId('pur-rfq-delete').click();
+  await page.getByTestId('erp-message-ok').click();
+  await expect(page.getByTestId('pur-rfq-error')).toContainText('只有草稿詢價單可以刪除');
+  await expect(page.getByTestId('pur-rfq-row-17')).toContainText('已發送');
+  await page.getByRole('button', { name: 'RFQ-0017' }).click();
+  await expect(page.getByTestId('pur-rfq-detail')).toBeVisible();
+  await expect(page.getByTestId('pur-rfq-delete')).toHaveCount(0);
+});
+
+test.describe('PUR-RFQ-102 without the DELETE permission', () => {
+  test.use({ authorization: { ...E2E_AUTHORIZATION, isFullAccess: false,
+    permissions: ['VIEW', 'SEND'].map(x => ({ code: `PUR.RFQ.${x}`, dataScope: 'Company' })) } });
+  test('hides deletion', async ({ page }) => {
+    await page.route('**/api/v1/pur/rfqs**', route => route.fulfill({ json: new URL(route.request().url()).pathname.endsWith('/17')
+      ? details : { items: [details], totalCount: 1 } }));
+    await openDetail(page);
+    await expect(page.getByTestId('pur-rfq-send')).toBeVisible();
+    await expect(page.getByTestId('pur-rfq-delete')).toHaveCount(0);
+  });
+});

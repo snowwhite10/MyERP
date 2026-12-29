@@ -18,9 +18,6 @@ Only the first column is read by DocGen: `REQ_F411M.S` is a whole sub-function, 
 
 | Function | Name | Why it is not output |
 |---|---|---|
-| REQ_F4112.1.3 | Quotation submission, approval and voiding | API only: no screen has these actions. |
-| REQ_F4112.2.6 | Sales order deletion and cancellation | API only: no screen has these actions. |
-| REQ_F4113.4.6 | Request for quotation deletion | API only: no screen has this action. |
 | REQ_F4113.8.6 | Purchase invoice voiding | Design only: no API or screen. |
 | REQ_F4114.16 | Posted Movement Snapshot Reader | Design only: no contract, table, API or test. |
 | REQ_F4115.9.7 | Purchase credit | API with tests exists, but there is no screen. |

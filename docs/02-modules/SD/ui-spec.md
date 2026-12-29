@@ -85,10 +85,10 @@ The first nine interface numbers preserve the reference mapping: 2.1–2.3 quota
 
 | Interface No. | Interface | Planned contents | Related REQ_F |
 |---|---|---|---|
-| 2.1 | Sales Quotation View Interface | Paged list, saved detail, approval history, print/export states | REQ_F4112.1.1, REQ_F4112.1.3 |
+| 2.1 | Sales Quotation View Interface | Paged list, saved detail, approval history, submit, void and delete actions | REQ_F4112.1.1, REQ_F4112.1.3 |
 | 2.2 | Sales Quotation Create Interface | Customer, date, currency, lines, price and output tax | REQ_F4112.1.2 |
-| 2.3 | Sales Quotation Edit Interface | Saved lines, version, submit/void actions | REQ_F4112.1.2, REQ_F4112.1.3 |
-| 2.4 | Sales Order View Interface | Paged list, delivery balance, approval history, print/export | REQ_F4112.2.1, REQ_F4112.2.4 |
+| 2.3 | Sales Quotation Edit Interface | Saved lines, version | REQ_F4112.1.2 |
+| 2.4 | Sales Order View Interface | Paged list, delivery balance, approval history, export, submit, cancel and delete actions | REQ_F4112.2.1, REQ_F4112.2.4, REQ_F4112.2.6 |
 | 2.5 | Sales Order Create Interface | Customer, quotation source, lines, credit result | REQ_F4112.2.2, REQ_F4112.6.1 |
 | 2.6 | Sales Order Edit Interface | Versioned draft editing and submit/cancel | REQ_F4112.2.3, REQ_F4112.2.6 |
 | 2.7 | Sales Outbound View Interface | Paged deliveries, saved tracking, INV reference | REQ_F4112.3.1, REQ_F4112.3.4 |
@@ -286,6 +286,10 @@ WU-SD-005b2a (2026-11-21T20:12:34+08:00, ADR-164): each quotation line looks up 
 | REQ_IO_A2.2.17 | Pricing Save Result (Alert) | 403 OVERRIDE_REQUIRED, 409 STALE_QUOTE (line re-quoted automatically), 409 DUPLICATE_ACTIVE_RULE name the line ("Line n: … not saved"); never a success or the edit version conflict. | Point to the line to fix. | Alert + line message | One result per save | REQ_IO_A2.2.16 | Developer | REQ_F4112.4.1 |
 | REQ_IO_A2.3.16 | Saved Line Price Source (Edit) | Saved Rule/Override lines show the saved rule price and ceiling and resend the saved pair; an Override keeps its reason; a Legacy line says it has no price record. | Edit without losing provenance. | Text + reason | Saved provenance | REQ_IO_A2.3.13 | Developer | REQ_F4112.4.1 |
 | REQ_IO_A2.1.10 | Price Source (Detail Column) | Rule #id (version) / Override (rule …): reason / Override (no rule): reason / Legacy. | Audit saved pricing. | Text | Saved line | - | Developer | REQ_F4112.4.1 |
+| REQ_IO_A2.1.11 | Submit for Approval (Button) | Sends the saved draft to approval after a confirmation; the quotation becomes Pending, or Approved at once when no approval step applies. An expired draft cannot be submitted and the reason is shown next to the button. | Request approval of a quotation. | Button | Draft, SUBMIT permission | REQ_IO_A2.1.6, REQ_IO_A2.1.8 | Developer | REQ_F4112.1.3 |
+| REQ_IO_A2.1.12 | Void Quotation (Button) | Voids an approved quotation after a confirmation. It stays in the list with its approval history and can no longer be converted to an order. | Withdraw an approved offer. | Button | Approved, no order created from it, VOID permission | REQ_IO_A2.1.6 | Developer | REQ_F4112.1.3 |
+| REQ_IO_A2.1.13 | Delete Draft (Button) | Deletes a draft after a confirmation and removes it from the list; its number is not used again. | Remove a draft that is no longer needed. | Button | Draft, DELETE permission | REQ_IO_A2.1.5 | Developer | REQ_F4112.1.3 |
+| REQ_IO_A2.1.14 | Action Result (Alert) | Shows the document number, new status and version after a confirmed action. A refusal shows its cause and that nothing was saved or deleted. After a version conflict, a status change or an unconfirmed result, the action buttons pause until the user reloads the document. | Show what was really saved. | Alert + reload button | One result per action | REQ_IO_A2.1.11–13 | Developer | REQ_F4112.1.3 |
 
 ## WU-SD-005b2b Manual order pricing controls (Interfaces 2.5 / 2.6, saved detail 2.4)
 
@@ -432,3 +436,6 @@ WU-SD-006c4b (2026-12-19T10:43:32+08:00): the saved order detail lists every sav
 |---|---|---|---|---|---|---|---|---|
 | REQ_IO_A2.4.16 | Credit Overrides (List) | One block per saved override: stage (override at submit / override at final approval), approval round, order version it was decided on, excess with base currency, overriding account (or "User #id" when SYS no longer reports the name), server time to the minute and the reason. FI credit limit and open receivables captured with it are not shown. | Trace who exceeded the credit limit, when and why. | List | Selected visible order; hidden when empty | REQ_IO_A2.4.6, REQ_IO_A2.4.7 | Developer | REQ_F4112.6.1 |
 | REQ_IO_A2.4.17 | Export CSV (Button) | Exports all lines of the filtered orders with a row count; a visible reason explains why it is disabled. | Download the filtered order register. | UTF-8 CSV | VIEW and EXPORT permissions | REQ_IO_A2.4.1–3 | Developer | REQ_F4112.2.1 |
+| REQ_IO_A2.4.18 | Cancel Order (Button) | Cancels an approved order after a confirmation. It stays in the list with its approval history and can no longer be delivered. | Stop an order that will not be delivered. | Button | Approved, no pending or posted delivery, CANCEL permission | REQ_IO_A2.4.6 | Developer | REQ_F4112.2.6 |
+| REQ_IO_A2.4.19 | Delete Draft (Button) | Deletes a draft order after a confirmation and removes it from the list; its number is not used again. | Remove a draft that is no longer needed. | Button | Draft, DELETE permission | REQ_IO_A2.4.5 | Developer | REQ_F4112.2.6 |
+| REQ_IO_A2.4.20 | Cancel / Delete Result (Alert) | Shows the document number, new status and version after a confirmed action. A refusal shows its cause (for example, a delivery exists) and that nothing was saved or deleted. After a version conflict, a status change or an unconfirmed result, the action buttons pause until the user reloads the document. | Show what was really saved. | Alert + reload button | One result per action | REQ_IO_A2.4.18, REQ_IO_A2.4.19 | Developer | REQ_F4112.2.6 |

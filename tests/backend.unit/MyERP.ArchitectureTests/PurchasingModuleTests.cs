@@ -12,6 +12,19 @@ namespace MyERP.ArchitectureTests;
 
 public sealed class PurchasingModuleTests
 {
+    [Theory]
+    [InlineData(typeof(MyERP.Modules.MasterData.Contracts.ISupplierUsage), typeof(MyERP.Modules.Purchasing.Application.PurchasingSupplierUsage))]
+    [InlineData(typeof(MyERP.Modules.MasterData.Contracts.ITaxCodeUsage), typeof(MyERP.Modules.Purchasing.Application.PurchasingTaxCodeUsage))]
+    public void ModuleReportsDocumentReferencesToMasterData(Type contract, Type implementation)
+    {
+        // MD-USAGE-012 (ADR-309): MD asks every registered usage before deleting a partner, tax code or tax rate.
+        var services = new ServiceCollection();
+        new PurchasingModule().AddServices(services, new ConfigurationBuilder().Build());
+        services.Should().ContainSingle(x => x.ServiceType == contract)
+            .Which.Should().Match<ServiceDescriptor>(x => x.ImplementationType == implementation
+                && x.Lifetime == ServiceLifetime.Scoped);
+    }
+
     [Fact]
     public void PurchaseModuleRegistersIsolatedContractsAndPurchasingPermissions()
     {

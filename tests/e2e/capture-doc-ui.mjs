@@ -288,10 +288,15 @@ try {
       ['6.18', '/bi/dashboard', 'revenue-value', both, { ready: 'css:input[name="from"]', prepare: dashboard }],
     ],
   };
+  // The newest demo document is a Draft: its detail shows the lifecycle buttons (ADR-309).
+  const opened = marker => ({ ready: dataRow, prepare: async () => {
+    await page.locator('tbody > tr.ant-table-row').first().getByRole('button').first().click();
+    await page.getByTestId(marker).waitFor();
+  } });
   // SD sales lists backed by real-API documents in the Development database.
   batches.sd = [
-    ['2.1', '/sal/quotations', dataRow, both],
-    ['2.4', '/sal/orders', dataRow, both],
+    ['2.1', '/sal/quotations', 'sd-quotation-delete', both, opened('sd-quotation-delete')],
+    ['2.4', '/sal/orders', 'sd-order-delete', both, opened('sd-order-delete')],
     ['2.7', '/sal/deliveries', dataRow, both],
     ['2.11', '/sal/price-rules', dataRow, both],
     ['2.14', '/sal/invoices', dataRow, both],
@@ -319,7 +324,7 @@ try {
     ['3.8', '/pur/requisitions', dataRow, ['light']],
     ['3.9', '/pur/requisitions/new', 'pur-form-save', both],
     ['3.10', '/pur/requisitions', 'pur-form-save', ['light'], edit('/pur/requisitions')],
-    ['3.11', '/pur/rfqs', dataRow, ['light']],
+    ['3.11', '/pur/rfqs', 'pur-rfq-delete', ['light'], opened('pur-rfq-delete')],
     ['3.12', '/pur/rfqs/new', 'pur-rfq-form', both],
     ['3.13', '/pur/rfqs', 'pur-rfq-form', ['light'], edit('/pur/rfqs', 'pur-rfq-edit')],
     ['3.17', '/pur/purchase-returns/new', 'pur-rt-form-save', both],

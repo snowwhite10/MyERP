@@ -1,6 +1,6 @@
 import { HttpClient, HttpHeaders, HttpParams } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
-import { map, Observable } from 'rxjs';
+import { map, Observable, timeout } from 'rxjs';
 import { PagedResult } from '../../shared/list-page/table-query';
 import { pricingTokens } from './document-pricing';
 import { QuotationDraftForm, validateQuotationDraft } from './quotation-draft-form';
@@ -149,5 +149,23 @@ export class SalesQuotationService {
     return this.http.put<SalesQuotationDetail>(`${API}/${id}`,
       `{"version":${version},"draft":${quotationDraftJson(draft)}}`,
       { headers: new HttpHeaders({ 'Content-Type': 'application/json' }) });
+  }
+
+  /** REQ_F4112.1.3: send a current-version Draft to SYS approval; 200 is Pending, or Approved when no step applies. */
+  submit(id: number, version: number): Observable<SalesQuotationDetail> { return this.command(id, version, 'submit'); }
+  /** REQ_F4112.1.3: void a current-version Approved quotation that no order was made from. */
+  void(id: number, version: number): Observable<SalesQuotationDetail> { return this.command(id, version, 'void'); }
+  /** Soft-delete a current-version Draft (204, no body); the document number is never reused. */
+  remove(id: number, version: number): Observable<void> {
+    this.requireVersion(id, version);
+    return this.http.delete<void>(`${API}/${id}`, { params: new HttpParams().set('version', version) }).pipe(timeout(10000));
+  }
+  private command(id: number, version: number, action: 'submit' | 'void'): Observable<SalesQuotationDetail> {
+    this.requireVersion(id, version);
+    return this.http.post<SalesQuotationDetail>(`${API}/${id}/${action}`, { version }).pipe(timeout(10000));
+  }
+  private requireVersion(id: number, version: number): void {
+    if (!Number.isSafeInteger(id) || id <= 0 || !Number.isSafeInteger(version) || version <= 0)
+      throw new Error('Invalid quotation identity or version');
   }
 }

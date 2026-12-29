@@ -73,21 +73,23 @@ import { RFQ_CSV_LIMIT, rfqCsv, rfqCsvRowCount } from './rfq-csv';
           [disabled]="busy()" [attr.aria-busy]="busy()" (click)="changeStatus(d, 'send')" data-testid="pur-rfq-send">{{ (busy() ? 'pur.rfq.busyAction' : 'pur.rfq.send') | translate }}</button> }
         @if (d.status === 'Sent') { <button nz-button *erpHasPermission="'PUR.RFQ.CLOSE'"
           [disabled]="busy()" [attr.aria-busy]="busy()" (click)="changeStatus(d, 'close')" data-testid="pur-rfq-close">{{ (busy() ? 'pur.rfq.busyAction' : 'pur.rfq.close') | translate }}</button> }
+        @if (d.status === 'Draft') { <button nz-button nzDanger *erpHasPermission="'PUR.RFQ.DELETE'"
+          [disabled]="busy()" [attr.aria-busy]="busy()" (click)="remove(d)" data-testid="pur-rfq-delete">{{ (busy() ? 'pur.rfq.busyAction' : 'pur.rfq.delete') | translate }}</button> }
         <p>{{ 'pur.rfq.date' | translate }}: {{ d.businessDate }} · {{ 'pur.rfq.deadline' | translate }}: {{ d.replyDeadline }}</p>
         @if (d.remark) { <p>{{ 'pur.rfq.remark' | translate }}: {{ d.remark }}</p> }
         <h3>{{ 'pur.rfq.lines' | translate }}</h3>
-        <table><thead><tr><th>#</th><th>{{ 'pur.rfq.item' | translate }}</th><th>{{ 'pur.rfq.source' | translate }}</th>
+        <table><thead><tr><th>#</th><th>{{ 'pur.rfq.itemColumn' | translate }}</th><th>{{ 'pur.rfq.source' | translate }}</th>
           <th>{{ 'pur.rfq.requiredDate' | translate }}</th><th>{{ 'pur.rfq.quantity' | translate }}</th></tr></thead>
-          <tbody>@for (line of d.lines; track line.id) { <tr><td>{{ line.lineNo }}</td><td>{{ line.itemId }}</td>
-            <td>{{ line.requisitionLineId ?? '—' }}</td><td>{{ line.requiredDate }}</td><td>{{ line.quantity }}</td></tr> }</tbody></table>
+          <tbody>@for (line of d.lines; track line.id) { <tr><td>{{ line.lineNo }}</td><td>{{ line.itemCode ? line.itemCode + ' · ' + line.itemName : '#' + line.itemId }}</td>
+            <td>{{ line.requisitionNo ? line.requisitionNo + ' #' + line.requisitionLineNo : line.requisitionLineId ? '#' + line.requisitionLineId : '—' }}</td><td>{{ line.requiredDate }}</td><td>{{ line.quantity }}</td></tr> }</tbody></table>
         <h3>{{ 'pur.rfq.suppliers' | translate }}</h3>
         <table><thead><tr><th>{{ 'pur.rfq.supplierCode' | translate }}</th><th>{{ 'pur.rfq.supplierName' | translate }}</th>
           <th>{{ 'pur.rfq.sentAt' | translate }}</th></tr></thead><tbody>
-          @for (supplier of d.invitations; track supplier.id) { <tr><td>{{ supplier.supplierCodeSnapshot ?? supplier.supplierId }}</td>
-            <td>{{ supplier.supplierNameSnapshot ?? '—' }}</td><td>{{ supplier.sentAt ? (supplier.sentAt | date:'yyyy-MM-dd HH:mm') : '—' }}</td></tr> }</tbody></table>
+          @for (supplier of d.invitations; track supplier.id) { <tr><td>{{ supplier.supplierCodeSnapshot ?? supplier.supplierCode ?? '#' + supplier.supplierId }}</td>
+            <td>{{ supplier.supplierNameSnapshot ?? supplier.supplierName ?? '—' }}</td><td>{{ supplier.sentAt ? (supplier.sentAt | date:'yyyy-MM-dd HH:mm') : '—' }}</td></tr> }</tbody></table>
       </section> }
     </section>`,
-  styles: `.rfqs{display:grid;gap:16px;color:var(--erp-color-text)}header{display:flex;gap:8px;align-items:center;flex-wrap:wrap}h1{margin:0;text-wrap:balance}.filters{display:flex;gap:8px;align-items:end;flex-wrap:wrap}.filters label,.filters .filter-field{display:grid;gap:4px}.filters small{color:var(--erp-color-error-text);max-width:180px}.filters input,.filters select{min-height:32px;background:var(--erp-color-bg-container);color:var(--erp-color-text);border:1px solid var(--erp-color-border);border-radius:4px}.filters input[type=number]{width:120px}.detail{padding:16px;border:1px solid var(--erp-color-border);overflow-x:auto}.detail table{width:100%}.detail th,.detail td{padding:6px;text-align:left;border-bottom:1px solid var(--erp-color-border);font-variant-numeric:tabular-nums}.detail td{overflow-wrap:anywhere}@media print{.rfqs>header,.filters,nz-table,.detail>button,.detail>a,.rfqs>p,.rfqs>erp-api-error-display{display:none!important}.rfqs{display:block;color:#000;background:#fff}.detail{border:0;overflow:visible;padding:0;color:#000;background:#fff}.detail *{color:#000!important;background:#fff!important;border-color:#bbb!important}}`,
+  styles: `.rfqs{display:grid;gap:16px;color:var(--erp-color-text)}header{display:flex;gap:8px;align-items:center;flex-wrap:wrap}h1{margin:0;text-wrap:balance}.filters{display:flex;gap:8px;align-items:end;flex-wrap:wrap}.filters label,.filters .filter-field{display:grid;gap:4px}.filters small{color:var(--erp-color-error-text);max-width:180px}.filters input,.filters select{min-height:32px;background:var(--erp-color-bg-container);color:var(--erp-color-text);border:1px solid var(--erp-color-border);border-radius:4px}.filters input[type=number]{width:120px}.detail{padding:16px;border:1px solid var(--erp-color-border);overflow-x:auto}.detail>button,.detail>a{margin:0 8px 8px 0}.detail table{width:100%}.detail th,.detail td{padding:6px;text-align:left;border-bottom:1px solid var(--erp-color-border);font-variant-numeric:tabular-nums}.detail td{overflow-wrap:anywhere}@media print{.rfqs>header,.filters,nz-table,.detail>button,.detail>a,.rfqs>p,.rfqs>erp-api-error-display{display:none!important}.rfqs{display:block;color:#000;background:#fff}.detail{border:0;overflow:visible;padding:0;color:#000;background:#fff}.detail *{color:#000!important;background:#fff!important;border-color:#bbb!important}}`,
 })
 export class RfqPage {
   private readonly api = inject(RfqService);
@@ -230,6 +232,29 @@ export class RfqPage {
     this.exportRequest?.unsubscribe(); this.exportRequest = undefined;
     if (this.exporting()) { this.exporting.set(false); if (showNotice) this.notice.set('pur.rfq.exportCancelled'); }
     else if (!showNotice) this.notice.set(null);
+  }
+  /** Soft-deletes a Draft after a danger confirmation. Any refusal or unknown outcome re-reads the list, so it shows the saved state. */
+  remove(detail: RfqDetail): void {
+    if (this.busy() || this.detail()?.id !== detail.id || detail.status !== 'Draft') return;
+    this.dialogs.confirm({ titleKey: 'pur.rfq.confirmDelete', contentKey: 'pur.rfq.deleteExplanation',
+      params: { number: detail.documentNo }, okKey: 'pur.rfq.delete', danger: true }).subscribe(confirmed => {
+      if (!confirmed || this.detail()?.id !== detail.id || this.busy()) return;
+      const current = ++this.mutationGeneration;
+      this.busy.set(true); this.clearError();
+      this.api.remove(detail.id, detail.version).subscribe({
+        next: () => {
+          if (current !== this.mutationGeneration) return;
+          if (this.rows().length === 1 && this.page() > 1) { this.page.update(page => page - 1); this.updateUrl(); }
+          this.load();
+          this.dialogs.success('pur.rfq.deletedSuccess', { number: detail.documentNo });
+        },
+        error: error => {
+          if (current !== this.mutationGeneration) return;
+          this.busy.set(false); this.showError(error);
+          if (!(error instanceof HttpErrorResponse) || (error.status !== 400 && error.status !== 403)) this.load(true);
+        }
+      });
+    });
   }
   changeStatus(detail: RfqDetail, action: 'send' | 'close'): void {
     if (this.busy() || this.detail()?.id !== detail.id || detail.status !== (action === 'send' ? 'Draft' : 'Sent')) return;

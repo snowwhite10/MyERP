@@ -19,6 +19,7 @@ import { formatDecimalText } from '../../shared/decimal-text';
 import { pricingSourceOf } from './document-pricing';
 import { checkOrderExport, OrderExportFailure, orderExportFailure } from './order-export';
 import { PermissionService } from '../../core/auth/permission.service';
+import { SalesDocumentActionResult, SalesDocumentActions } from './document-actions';
 import { SalesOrderSubmitPanel } from './order-submit-panel';
 import { SalesOrderSubmitResult } from './order.service';
 
@@ -33,7 +34,7 @@ function validDate(value: string): boolean {
 
 @Component({
   selector: 'erp-sales-order-page',
-  imports: [FormsModule, RouterLink, HasPermissionDirective, TranslatePipe, NzButtonModule, NzTableModule, NzTagModule, NzAlertModule, ApiErrorDisplay, SalesOrderSubmitPanel],
+  imports: [FormsModule, RouterLink, HasPermissionDirective, TranslatePipe, NzButtonModule, NzTableModule, NzTagModule, NzAlertModule, ApiErrorDisplay, SalesDocumentActions, SalesOrderSubmitPanel],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="order-page">
@@ -96,6 +97,7 @@ function validDate(value: string): boolean {
         <p><strong>{{ 'sd.order.status' | translate }}{{ 'sd.order.labelSeparator' | translate }}</strong>&ngsp;<span data-testid="sd-order-detail-status">{{ statusKey(saved.status) | translate }}</span></p>
         @if (saved.status === 'Draft' && permissions.has('SAL.ORDER.SUBMIT')) { <erp-sales-order-submit-panel [order]="saved"
           (submitted)="onSubmitted($event)" (refreshRequested)="retryDetail()" /> }
+        <erp-sales-document-actions kind="order" [document]="saved" (completed)="onAction($event)" (refreshRequested)="retryDetail()" />
         @if (saved.status === 'Rejected' && permissions.has('SAL.ORDER.SUBMIT')) { <p class="hint" role="status" data-testid="sd-order-rejected-hint">{{ 'sd.order.submit.rejectedHint' | translate }}</p> }
         <p>{{ 'sd.order.customer' | translate }}{{ 'sd.order.labelSeparator' | translate }} {{ saved.customerCode }} · {{ saved.customerName }}</p>
         <p>{{ 'sd.order.date' | translate }}{{ 'sd.order.labelSeparator' | translate }} {{ saved.businessDate }} · {{ 'sd.order.currency' | translate }}{{ 'sd.order.labelSeparator' | translate }} {{ saved.currencyCode }}</p>
@@ -255,7 +257,8 @@ export class SalesOrderPage {
     this.selectedDetailId = id;
     this.detail.set(null); this.detailError.set(null); this.detailTraceId.set(null); this.detailLoading.set(true);
     this.api.get(id).subscribe({ next: saved => { if (epoch !== this.detailEpoch) return;
-      this.detail.set(saved); this.detailLoading.set(false); },
+      this.detail.set(saved); this.detailLoading.set(false);
+      this.rows.update(rows => rows.map(row => row.id === saved.id ? { ...row, status: saved.status, version: saved.version } : row)); },
     error: failure => { if (epoch !== this.detailEpoch) return;
       this.detailError.set(failure instanceof TimeoutError ? 'sd.order.timeout' :
         apiErrorKey(failure, ['SAL.ORDER.NOT_FOUND']));
@@ -271,6 +274,14 @@ export class SalesOrderPage {
       override: saved ? { amount: this.amount(saved.excess), currency: saved.baseCurrency, reason: saved.reason } : null });
     this.rows.update(rows => rows.map(row => row.id === order.id ? { ...row, status: order.status, version: order.version } : row));
     this.open(order.id);
+  }
+  /** A deleted draft leaves the list; a cancelled order is read again from the server. */
+  onAction(result: SalesDocumentActionResult): void {
+    if (result.document) this.open(result.document.id); else {
+      if (this.rows().length === 1 && this.page() > 1) { this.page.update(page => page - 1); this.updateUrl(); }
+      this.load();
+    }
+    this.submitNotice.set({ key: result.key, params: result.params, override: null });
   }
   retryDetail(): void { if (this.selectedDetailId !== null) this.open(this.selectedDetailId); }
   close(): void { this.detailEpoch++; this.selectedDetailId = null; this.detail.set(null); this.detailError.set(null); this.detailLoading.set(false); }

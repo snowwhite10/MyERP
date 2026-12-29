@@ -2150,3 +2150,27 @@ Quotation 2.2 / 2.3 uses the prefix SD-QPRICE-UI, order 2.5 / 2.6 SD-OPRICE-UI; 
 | — | Not applicable | Files and partial results: none on these forms. Permission text: 103 cases. 409, 500 and timeout do not change the mark: SD-QPRICE-UI-010, SD-OPRICE-UI-007, SD-PRICE-QA-001, 002. | — | — | — |
 
 Mutation check: before the fix only MARK-005 failed on both pages; without `aria-required` and the fix, all 10 unit and 4 E2E cases fail. Restored, all pass.
+
+### WU-SD-DOC-ACTIONS-UI Quotation submit, void and delete; order cancel and delete (Interfaces 2.1 / 2.4, 2026-12-30, ADR-309)
+
+The API scenarios (SD-QUOTE-*, SD-ORDER-*) already exist; these cases cover the buttons. File cases do not apply: no action takes a file. Batch partial results do not apply: each action handles one document.
+
+| Test Case ID | Category | Scenario and assertion | Level | Related REQ_F | Status |
+|---|---|---|---|---|---|
+| SD-DOC-ACT-UI-001 | State | Each saved status offers only its own actions: Draft quotation submit/delete, Approved quotation void, Draft order delete, Approved order cancel; other statuses offer none. | U | REQ_F4112.1.3, REQ_F4112.2.6 | PASS |
+| SD-DOC-ACT-UI-002 | Permission | Each button is hidden without its own permission. | U | REQ_F4112.1.3, REQ_F4112.2.6 | PASS |
+| SD-DOC-ACT-UI-003 | Normal | Each action sends the loaded version once and shows the saved status and version. | U | REQ_F4112.1.3, REQ_F4112.2.6 | PASS |
+| SD-DOC-ACT-UI-004 | Normal | Delete sends the version, closes the detail and reloads the list. | U | REQ_F4112.1.3, REQ_F4112.2.6 | PASS |
+| SD-DOC-ACT-UI-005 | Boundary | A dismissed confirmation, or one answered after the company changed, sends nothing. | U | REQ_F4112.1.3, REQ_F4112.2.6 | PASS |
+| SD-DOC-ACT-UI-006 | Boundary | An expired draft cannot be submitted and the reason is shown; delete stays available. | U | REQ_F4112.1.3 | PASS |
+| SD-DOC-ACT-UI-007 | Related / Error 422 | Order already created, delivery exists, customer not approved and similar refusals name the cause and say that nothing changed. | U | REQ_F4112.1.3, REQ_F4112.2.6 | PASS |
+| SD-DOC-ACT-UI-008 | Conflict / Error | 409, missing document, changed status, 500 (trace ID), timeout and network loss never show success and pause the buttons until a reload. | U | REQ_F4112.1.3, REQ_F4112.2.6 | PASS |
+| SD-DOC-ACT-UI-009 | Error | A reply without a newer version is not reported as success. | U | REQ_F4112.1.3, REQ_F4112.2.6 | PASS |
+| SD-DOC-ACT-E2E-001 | Normal | Quotation is submitted, then voided, each after a confirmation; list and detail show the saved status. | E | REQ_F4112.1.3 | PASS |
+| SD-DOC-ACT-E2E-002 | Normal | A deleted quotation draft leaves the list. | E | REQ_F4112.1.3 | PASS |
+| SD-DOC-ACT-E2E-003 | Related | Order cancellation is refused while a delivery exists (order unchanged), then succeeds; the confirmation offers "Keep order" and "Cancel order". | E | REQ_F4112.2.6 | PASS |
+| SD-DOC-ACT-E2E-004 | Conflict | A newer version pauses the buttons; after a reload the draft is deleted and leaves the list. | E | REQ_F4112.2.6 | PASS |
+| SD-DOC-ACT-REAL-001 | Normal | Real API and SQL: submit and void change the saved quotation status; a draft is deleted. | E | REQ_F4112.1.3 | PASS |
+| SD-DOC-ACT-REAL-002 | Normal | Real API and SQL: an approved order without delivery is cancelled; a draft is deleted. | E | REQ_F4112.2.6 | PASS |
+| SD-DOC-ACT-REAL-003 | Related | Real API and SQL: the customer, tax rate and tax code of saved sales documents cannot be deleted. | E | REQ_F4117.1.6, REQ_F4117.34.4, REQ_F4117.35.4 | PASS |
+| SD-DOC-ACT-REAL-004 | Related | Real API and SQL: a request for quotation keeps its supplier; deleting the draft on screen releases it. | E | REQ_F4113.4.6, REQ_F4117.2.6 | PASS |
