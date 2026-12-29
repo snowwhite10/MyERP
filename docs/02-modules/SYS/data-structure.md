@@ -8,7 +8,7 @@
 
 | Requirement ID | Version | Table Name | Description | Author | Related REQ_F |
 |---|---|---|---|---|---|
-| REQ_DS43.18 | 1.0 | sys_ip_whitelist | System-wide IP ranges scoped to the system, a role, or a user, with inclusive effective dates and audit/version fields. | Developer | REQ_F4117.29.1, REQ_F4117.29.2, REQ_F4117.29.3, REQ_F4117.29.4 |
+| REQ_DS43.18 | 1.0 | sys_ip_whitelist | System-wide IP ranges scoped to the system, a role, or a user, with inclusive effective dates and audit/version fields. | Developer | REQ_F4117.29.1, REQ_F4117.29.2, REQ_F4117.29.3, REQ_F4117.29.4, REQ_F4117.29.6 |
 
 ```mermaid
 erDiagram
@@ -99,7 +99,7 @@ erDiagram
 
 | Requirement ID | Version | Table Name | Description | Author | Related REQ_F |
 |---|---|---|---|---|---|
-| REQ_DS43.10 | 1.0 | sys_audit_log | Append-only audit trail of data changes (field old/new values) and security events, with company, user, IP and trace id. | Developer | REQ_F4117.25.1, REQ_F4117.25.2, REQ_F4117.25.3, REQ_F4117.25.4, REQ_F4117.25.5, REQ_F4117.25.6, REQ_F4117.29.4 |
+| REQ_DS43.10 | 1.0 | sys_audit_log | Append-only audit trail of data changes (field old/new values) and security events, with company, user, IP and trace id. | Developer | REQ_F4117.25.1, REQ_F4117.25.2, REQ_F4117.25.3, REQ_F4117.25.4, REQ_F4117.25.5, REQ_F4117.25.6, REQ_F4117.22.4, REQ_F4117.29.4 |
 
 ```mermaid
 erDiagram

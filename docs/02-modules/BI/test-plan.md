@@ -699,43 +699,45 @@ Traceability: REQ_F4116.2.1 → REQ_IO_A6.5.1–7 → BI-SOT-UI-001～013.
 
 Covered by WU-BI-002c6d-T (2026-12-25): unit `BiOrderTrackingExportTests` (22, both BI controllers with a mocked owner source and real export audit), integration `BI_TRACK_EXP_PurchaseExport…` / `BI_TRACK_EXP_SalesExport…` (real SQL + authorised HTTP through the BI routes and owner manifests), frontend `order-tracking-export.page.spec.ts` (20, both pages) and mocked E2E `bi-order-tracking-export.spec.ts` (4, both pages). No product defect was found.
 
-| ID | Category | Scenario and acceptance | Level | Status |
-|---|---|---|---|---|
-| BI-TRACK-EXP-001 | Normal | Page 1 returns a first-page sourceSetToken; a later Posted movement does not alter the exported old set. CSV rows, saved totals and UI row count agree. | I,E | DONE (later Posted receipt and new orders excluded; export from page 2 sends page 1's token) |
-| BI-TRACK-EXP-002 | Boundary | Empty and one-page sets still have a token; UI disables empty export with a reason; 10,000 rows and 500 pages are accepted, the next row/page is 422 before bytes. Date span 366 days including leap day is accepted; 367 and malformed dates are 400. | U,I,E | DONE (empty and no-token disabled with reasons; 10,000 rows/500 pages accepted, 10,001 rows and 501 pages 422 before bytes; 366 days with 29 Feb accepted, 367 days and 2028-02-30 are 400) |
-| BI-TRACK-EXP-003 | Duplicate/conflict | Repeating one export returns the same rows; mismatched actor/filter/pageSize or both source and continuation tokens returns 400. Expired or corrupt owner manifest returns 409. Changed totals, row count, page sequence or set token returns 422 without a file. | U,I | DONE (repeat export byte-identical; other actor, changed filter/page size/from, both tokens, page 2, missing or tampered token 400; expired 409; changed totals/count/set/page/next/period 422 without file or audit) |
-| BI-TRACK-EXP-004 | Partial result | Export is atomic: partial page failure, all failed and zero-row cases never report a successful download. Partial success/skip does not apply because this read-only export does not mutate individual rows. | U,E | DONE (owner failure on a later page, short/unclosed/no-count/header-only files: no download, no success notice) |
-| BI-TRACK-EXP-005 | Permission | Missing BI VIEW, BI EXPORT or owner VIEW is 403; anonymous 401. Cross-company or out-of-scope token cannot reveal rows, and each page rechecks current SYS scope. | I,E | DONE (missing BI VIEW, BI EXPORT or owner VIEW 403; anonymous 401; foreign company 403; narrowed scope 400; UI disabled with reason) |
-| BI-TRACK-EXP-006 | State/relation | Only Approved/Cancelled order lines appear; Draft/Pending/Rejected are excluded by owner. Soft-deleted historical MD references use saved identity; no business row is modified. Deletion/stop actions are not applicable to a read-only export. | I | DONE (Draft/Pending/Rejected, deleted and foreign orders excluded; owner rows and saved versions unchanged; MD saved identity is the owner manifest row covered by owner tests) |
-| BI-TRACK-EXP-007 | Error | UI names 400, 409, 422 size/inconsistency, 500 with trace ID, network timeout and permission loss; failure has no success notice or downloaded file. | U,E | DONE (400/409 discard with rerun, 422 too large/inconsistent, 403, 500 with trace ID, network timeout, filter change cancels export; no file) |
-| BI-TRACK-EXP-008 | File | Three languages have distinct headings; dates ISO, exact decimal text and formula-safe codes/names; UTF-8 BOM, row-count header and actual CSV rows agree, including quoted commas/newlines. Upload format, excess columns and invalid input encoding are not applicable: no upload endpoint. | U,I,E | DONE (three languages, ISO dates, decimal text, formula-safe quoted comma/line break, UTF-8 BOM, X-Export-Row-Count equals rows, audit rowCount) |
+| Test Case ID | Category | Scenario and acceptance | Level | Status | Related REQ_F |
+|---|---|---|---|---|---|
+| BI-TRACK-EXP-001 | Normal | Page 1 returns a first-page sourceSetToken; a later Posted movement does not alter the exported old set. CSV rows, saved totals and UI row count agree. | I,E | DONE (later Posted receipt and new orders excluded; export from page 2 sends page 1's token) | REQ_F4116.1.5, REQ_F4116.2.5 |
+| BI-TRACK-EXP-002 | Boundary | Empty and one-page sets still have a token; UI disables empty export with a reason; 10,000 rows and 500 pages are accepted, the next row/page is 422 before bytes. Date span 366 days including leap day is accepted; 367 and malformed dates are 400. | U,I,E | DONE (empty and no-token disabled with reasons; 10,000 rows/500 pages accepted, 10,001 rows and 501 pages 422 before bytes; 366 days with 29 Feb accepted, 367 days and 2028-02-30 are 400) | REQ_F4116.1.5, REQ_F4116.2.5 |
+| BI-TRACK-EXP-003 | Duplicate/conflict | Repeating one export returns the same rows; mismatched actor/filter/pageSize or both source and continuation tokens returns 400. Expired or corrupt owner manifest returns 409. Changed totals, row count, page sequence or set token returns 422 without a file. | U,I | DONE (repeat export byte-identical; other actor, changed filter/page size/from, both tokens, page 2, missing or tampered token 400; expired 409; changed totals/count/set/page/next/period 422 without file or audit) | REQ_F4116.1.5, REQ_F4116.2.5 |
+| BI-TRACK-EXP-004 | Partial result | Export is atomic: partial page failure, all failed and zero-row cases never report a successful download. Partial success/skip does not apply because this read-only export does not mutate individual rows. | U,E | DONE (owner failure on a later page, short/unclosed/no-count/header-only files: no download, no success notice) | REQ_F4116.1.5, REQ_F4116.2.5 |
+| BI-TRACK-EXP-005 | Permission | Missing BI VIEW, BI EXPORT or owner VIEW is 403; anonymous 401. Cross-company or out-of-scope token cannot reveal rows, and each page rechecks current SYS scope. | I,E | DONE (missing BI VIEW, BI EXPORT or owner VIEW 403; anonymous 401; foreign company 403; narrowed scope 400; UI disabled with reason) | REQ_F4116.1.5, REQ_F4116.2.5 |
+| BI-TRACK-EXP-006 | State/relation | Only Approved/Cancelled order lines appear; Draft/Pending/Rejected are excluded by owner. Soft-deleted historical MD references use saved identity; no business row is modified. Deletion/stop actions are not applicable to a read-only export. | I | DONE (Draft/Pending/Rejected, deleted and foreign orders excluded; owner rows and saved versions unchanged; MD saved identity is the owner manifest row covered by owner tests) | REQ_F4116.1.5, REQ_F4116.2.5 |
+| BI-TRACK-EXP-007 | Error | UI names 400, 409, 422 size/inconsistency, 500 with trace ID, network timeout and permission loss; failure has no success notice or downloaded file. | U,E | DONE (400/409 discard with rerun, 422 too large/inconsistent, 403, 500 with trace ID, network timeout, filter change cancels export; no file) | REQ_F4116.1.5, REQ_F4116.2.5 |
+| BI-TRACK-EXP-008 | File | Three languages have distinct headings; dates ISO, exact decimal text and formula-safe codes/names; UTF-8 BOM, row-count header and actual CSV rows agree, including quoted commas/newlines. Upload format, excess columns and invalid input encoding are not applicable: no upload endpoint. | U,I,E | DONE (three languages, ISO dates, decimal text, formula-safe quoted comma/line break, UTF-8 BOM, X-Export-Row-Count equals rows, audit rowCount) | REQ_F4116.1.5, REQ_F4116.2.5 |
 
 Traceability: REQ_F4116.1.5 / REQ_F4116.2.5 → BR-BI-040 → BI-TRACK-EXP-001～008. E2E must assert both the notice/file rows and the saved owner data, with no business mutations.
 
-## WU-BI-001c-T Finance report pages (7.13, 7.14, 7.17)
+## WU-BI-001c-T Finance report pages (6.13, 6.14, 6.17)
 
 2026-12-25T17:43:17+08:00: unit `finance-report.page.spec.ts` (20), mocked E2E `bi-finance-report.spec.ts` (6) and real API/SQL E2E `real-api-bi-finance-reports.spec.ts` (4). The first run failed 7 unit cases: 007, 008, 010, 012 (defects) and 016 in three languages (planned source labels).
 
-| ID | Category | Scenario and acceptance | Level | Requirement | Status |
+| Test Case ID | Category | Scenario and acceptance | Level | Related REQ_F | Status |
 |---|---|---|---|---|---|
 | BI-FIN-UI-001 | Normal | AR first read sends the filters without a token; exact full-set totals, rows and page count. | U,E | REQ_F4116.4.3 | DONE |
-| BI-FIN-UI-002 | Normal | AP sends the supplier; other income/expense sends its range and direction; kind by name or ordinal; expense is negative. | U,E | REQ_F4116.4.2, 4.6 | DONE |
-| BI-FIN-UI-003 | Normal | Next follows the token; Previous and an already read page send nothing. | U,E | REQ_F4116.4.2–3 | DONE |
-| BI-FIN-UI-004 | Boundary | Empty or impossible dates, reversed range and 367 days send nothing; 366 days in a leap year is accepted. | U,E | REQ_F4116.4.2–3, 4.6 | DONE |
+| BI-FIN-UI-002 | Normal | AP sends the supplier; other income/expense sends its range and direction; kind by name or ordinal; expense is negative. | U,E | REQ_F4116.4.2, REQ_F4116.4.6 | DONE |
+| BI-FIN-UI-003 | Normal | Next follows the token; Previous and an already read page send nothing. | U,E | REQ_F4116.4.2, REQ_F4116.4.3 | DONE |
+| BI-FIN-UI-004 | Boundary | Empty or impossible dates, reversed range and 367 days send nothing; 366 days in a leap year is accepted. | U,E | REQ_F4116.4.2, REQ_F4116.4.3, REQ_F4116.4.6 | DONE |
 | BI-FIN-UI-005 | File | Each report downloads only when the file holds the header count plus its scope and trailer rows. | U,E | REQ_F4116.4.7 | DONE |
 | BI-FIN-UI-006 | File | Export from page 2 sends the first page's token. | U,E | REQ_F4116.4.7 | DONE |
 | BI-FIN-UI-007 | Conflict | Turning the page during an export still delivers the file and frees the button. | U,E | REQ_F4116.4.7 | DONE (defect fixed) |
 | BI-FIN-UI-008 | Conflict | A set that expires during an export drops the late file; the new set can be exported. | U | REQ_F4116.4.7 | DONE (defect fixed) |
-| BI-FIN-UI-009 | Error | 400 and 409 hide the old page; Run again starts a new set. | U,E | REQ_F4116.4.2–3 | DONE |
-| BI-FIN-UI-010 | Permission | 403 on the next page hides the rows already shown; 403 on export keeps them. | U,E (E: next page) | REQ_F4116.4.2–3 | DONE (defect fixed) |
-| BI-FIN-UI-011 | Error | 404 and each 422 name the cause; 500 shows the trace ID; network failure is an error. | U,E | REQ_F4116.4.2–3 | DONE |
-| BI-FIN-UI-012 | Error | A 500 on a later page keeps the shown page; Previous clears the message. | U | REQ_F4116.4.2–3 | DONE (defect fixed) |
+| BI-FIN-UI-009 | Error | 400 and 409 hide the old page; Run again starts a new set. | U,E | REQ_F4116.4.2, REQ_F4116.4.3 | DONE |
+| BI-FIN-UI-010 | Permission | 403 on the next page hides the rows already shown; 403 on export keeps them. | U,E (E: next page) | REQ_F4116.4.2, REQ_F4116.4.3 | DONE (defect fixed) |
+| BI-FIN-UI-011 | Error | 404 and each 422 name the cause; 500 shows the trace ID; network failure is an error. | U,E | REQ_F4116.4.2, REQ_F4116.4.3 | DONE |
+| BI-FIN-UI-012 | Error | A 500 on a later page keeps the shown page; Previous clears the message. | U | REQ_F4116.4.2, REQ_F4116.4.3 | DONE (defect fixed) |
 | BI-FIN-UI-013 | Permission | Without EXPORT the button is disabled with a reason and nothing is sent. | U,E | REQ_F4116.4.7 | DONE |
-| BI-FIN-UI-014 | Partial result | An empty set states its reason and cannot be exported. | U,E | REQ_F4116.4.2–3 | DONE |
-| BI-FIN-UI-015 | State | A criteria or company change cancels the read and clears partner, rows and tokens. | U | REQ_F4116.4.2–3 | DONE |
-| BI-FIN-UI-016 | Read/UI | The source column names the document in three languages; an unknown code is shown as sent. | U,E | REQ_F4116.4.2–3 | DONE |
-| BI-FIN-UI-017 | Read/UI | The wide table scrolls inside itself and does not widen the page. | E | REQ_F4116.4.2–3 | DONE (defect fixed) |
-| BI-FIN-REAL-001～003 | Normal | AP, AR and other income/expense: totals and counts equal SQL sums of the posted tables, one saved set holds every row, the file has every row, one export audit row is written and no posted row changes. | E (real) | REQ_F4116.4.2–3, 4.6–7 | DONE |
+| BI-FIN-UI-014 | Partial result | An empty set states its reason and cannot be exported. | U,E | REQ_F4116.4.2, REQ_F4116.4.3 | DONE |
+| BI-FIN-UI-015 | State | A criteria or company change cancels the read and clears partner, rows and tokens. | U | REQ_F4116.4.2, REQ_F4116.4.3 | DONE |
+| BI-FIN-UI-016 | Read/UI | The source column names the document in three languages; an unknown code is shown as sent. | U,E | REQ_F4116.4.2, REQ_F4116.4.3 | DONE |
+| BI-FIN-UI-017 | Read/UI | The wide table scrolls inside itself and does not widen the page. | E | REQ_F4116.4.2, REQ_F4116.4.3 | DONE (defect fixed) |
+| BI-FIN-REAL-001 | Normal | AP detail: totals and counts equal SQL sums of the posted tables, one saved set holds every row, the file has every row, one export audit row is written and no posted row changes. | E (real) | REQ_F4116.4.2, REQ_F4115.13.2 | DONE |
+| BI-FIN-REAL-002 | Normal | AR detail: totals and counts equal SQL sums of the posted tables, one saved set holds every row, the file has every row, one export audit row is written and no posted row changes. | E (real) | REQ_F4116.4.3, REQ_F4115.13.1 | DONE |
+| BI-FIN-REAL-003 | Normal | Other income/expense detail: totals and counts equal SQL sums of the posted tables, one saved set holds every row, the file has every row, one export audit row is written and no posted row changes. | E (real) | REQ_F4116.4.6, REQ_F4116.4.7, REQ_F4115.13.3 | DONE |
 | BI-FIN-REAL-004 | Permission | A manager reads AP detail but cannot export it: disabled on the page, 403 from the API, no audit row. | E (real) | REQ_F4116.4.7 | DONE |
 
 Not applicable: duplicate codes, soft-deleted code reuse, approval states and import files; the pages are read-only and have no upload.
