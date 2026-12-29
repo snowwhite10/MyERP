@@ -20,7 +20,7 @@ describe('BI-KPI-FI-UI finance dashboard page', () => {
   });
   afterEach(() => TestBed.inject(HttpTestingController).verify());
 
-  it('BI-KPI-FI-UI-007 amounts use the currency precision without dropping saved non-zero digits', () => {
+  it('BI-KPI-FI-UI-009 amounts use the currency precision without dropping saved non-zero digits', () => {
     expect(currencyDecimals('MYR')).toBe(2);
     expect(currencyDecimals('JPY')).toBe(0);
     expect(toCurrencyPrecision('18002.1500', 2)).toBe('18002.15');
@@ -33,7 +33,7 @@ describe('BI-KPI-FI-UI finance dashboard page', () => {
     expect(formatSavedMoney('-1234567.0001', 'MYR', 'en')).toBe('-MYR 1,234,567.0001');
   });
 
-  it('BI-KPI-FI-UI-008 styled filters, one cutoff per card when the prior cutoff is the same, both when they differ', () => {
+  it('BI-KPI-FI-UI-010 styled filters, one cutoff per card when the prior cutoff is the same, both when they differ', () => {
     const fixture = TestBed.createComponent(FinanceDashboardPage);
     fixture.detectChanges();
     const element = fixture.nativeElement as HTMLElement;

@@ -222,18 +222,19 @@ export class CashBookPage {
     const shown = this.pages()[0];
     const criteria = this.applied;
     if (!shown || !criteria || !this.canExport() || this.exporting()) return;
-    const generation = this.generation;
+    // Turning pages stays within the frozen set, so only a new or discarded set makes this export stale.
+    const stale = () => this.applied !== criteria || this.pages()[0] !== shown;
     this.exporting.set(true); this.failure.set(null); this.notice.set(null);
     this.api.export(criteria).subscribe({
       next: response => void checkCashBookExport(response, criteria).then(outcome => {
-        if (generation !== this.generation) return;
+        if (stale()) return;
         this.exporting.set(false);
         if (outcome.kind === 'invalid') { this.failure.set({ key: 'layout.cashBook.exportInvalid', trace: null, expired: false }); return; }
         saveBlob(outcome.blob, outcome.fileName);
         this.notice.set({ count: outcome.count, newer: !sameDecimal(outcome.closing, shown.closing) });
       }),
       error: (error: unknown) => {
-        if (generation !== this.generation) return;
+        if (stale()) return;
         this.exporting.set(false);
         const failure = cashBookFailure(error);
         // The export's own cutoff expiring says nothing about the pages on screen; keep them and ask to retry.
@@ -273,7 +274,7 @@ export class CashBookPage {
   /** After 409 the frozen set is gone; open again explicitly (a new cutoff) with the same criteria. */
   reopen(): void {
     if (!this.applied) return;
-    this.pages.set([]); this.index.set(0); this.notice.set(null);
+    this.discardSet(); this.notice.set(null);
     this.fetch();
   }
 
@@ -319,8 +320,12 @@ export class CashBookPage {
         this.loading.set(false);
         const failure = cashBookFailure(error);
         this.failure.set(failure);
-        // An expired frozen set must not leave its older pages looking current.
-        if (failure.expired) { this.pages.set([]); this.index.set(0); } },
+        // An expired set, a rejected token or a revoked grant must not leave older pages looking current; after a
+        // server or network failure the pages already read stay and Next can be tried again.
+        if (error instanceof HttpErrorResponse && [400, 403, 404, 409, 422].includes(error.status)) this.discardSet(); },
     });
   }
+
+  /** Drops every page of the frozen set and any export still running beside it. */
+  private discardSet(): void { this.pages.set([]); this.index.set(0); this.exporting.set(false); }
 }

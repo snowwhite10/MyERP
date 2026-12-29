@@ -531,3 +531,10 @@ The web interface review found no new P1/P2 issue in the reviewed states. The da
 | 7.17 Cash & bank report cannot show any rows in the Development `myerp` database: every fund account returns "no Posted opening balance". | `fi_cash_opening` has 0 rows; the E2E fund accounts have cash-book lines but no Posted opening. | None (data gap, not a defect). 7.17 stays MISSING in the UI screenshot inventory. | Phase 2: demo seed should post one fund-account opening (with the SYS demo-seed item). |
 | UX P3: 7.23 Finance dashboard shows amounts with four decimals (`TWD 6,400.0000`) and its From/Through/Load controls are unstyled native inputs/button, unlike the other BI pages. | Dashboard page predates the shared BI filter layout and money formatting. | None this round (documentation sprint). | Candidate follow-up: reuse `formatDecimalText` currency scale and nz-button / filter layout. |
 | UX P3: wide BI tables (7.2–7.4 etc.) make the full-page screenshot wider than the 1280 px viewport; the header bar stops at 1280 px. | `nzScroll x` tables at 1200–1400 px plus the sidebar exceed the viewport, so the document overflows horizontally (not yet confirmed whether the table or the page should own the scroll). | None. | Check in the next BI UX pass at 1280 px; fix layout if the page itself scrolls. |
+
+## 2026-12-29 現金銀行報表（6.12）補測試時發現的缺陷
+
+- 問題：(1) 匯出期間翻頁，檔案被丟棄且按鈕一直停在「匯出中」；(2) 凍結報表在匯出期間過期後重新查詢，按鈕同樣卡住；(3) 翻頁時回 400／403／404／422，舊頁資料仍留在畫面。
+- 原因：匯出以每次讀取都遞增的 generation 判斷是否過時；只有 409 會清除已讀頁。
+- 修改：匯出改以「查詢條件與第一頁是否仍為同一份」判斷；新增 discardSet，拒絕類錯誤一律清除已讀頁並釋放匯出按鈕；500 與網路錯誤保留已讀頁。做法與 6.13／6.14／6.17 相同。
+- 效果：BI-CB-UI-007／009／010 由失敗轉為通過；單元、模擬 E2E 與真實 API E2E 全過。

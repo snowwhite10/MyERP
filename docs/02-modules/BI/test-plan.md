@@ -155,7 +155,7 @@ The `myerp-test-scenarios` categories are covered below. U=unit, I=real SQL and 
 
 | ID | Class | Scenario and assertion | Level | Requirement | Status |
 |---|---|---|---|---|---|
-| BI-FIN-001 | Normal | Cash book opening, Posted debits/credits and closing equal FI source at one cutoff. | I,E | REQ_F4116.4.1 | TODO |
+| BI-FIN-001 | Normal | Cash book opening, Posted debits/credits and closing equal FI source at one cutoff. | I,E | REQ_F4116.4.1 | DONE (BI-CB-REAL-001) |
 | BI-FIN-002 | Normal | AP and AR details show Posted principal, committed allocations and exact open amount. | I,E | REQ_F4116.4.2–3 | TODO |
 | BI-FIN-003 | Normal | Client and supplier statement pages preserve opening, ordered signed lines and closing. | I,E | REQ_F4116.4.4–5 | TODO |
 | BI-FIN-004 | Normal | Other income/expense report distinguishes Posted receipt/payment and excludes AR/AP settlement. | I,E | REQ_F4116.4.6 | TODO |
@@ -744,7 +744,7 @@ Not applicable: duplicate codes, soft-deleted code reuse, approval states and im
 
 ## BI report readability: document numbers, finance dashboard, unbroken document column (2026-12-29T12:00:00+08:00)
 
-| ID | Category | Scenario | Level | Requirement | Status |
+| Test Case ID | Category | Scenario | Level | Related REQ_F | Status |
 |---|---|---|---|---|---|
 | BI-DOCNO-001 | Normal | The resolver asks each owning module only for its own distinct references in the current company and merges the numbers. | U | REQ_F4116.3.2, REQ_F4116.4.1, REQ_F4116.4.4, REQ_F4116.4.5 | DONE |
 | BI-DOCNO-002 | Security | Without a company context no owning module is asked. | U | REQ_F4116.4.1 | DONE |
@@ -755,5 +755,38 @@ Not applicable: duplicate codes, soft-deleted code reuse, approval states and im
 | BI-DOCNO-007 | Security | The SD port answers only SD types of the current company; foreign, missing, non-positive and other-module references give nothing. | I | REQ_F4116.4.4 | WRITTEN (run centrally) |
 | BI-STMT-UI-015 | Read/UI | The statement source column shows the document number, else the translated document type; an unknown source is shown as sent. | U,E | REQ_F4116.4.4, REQ_F4116.4.5 | DONE |
 | BI-CB-UI-020 | Read/UI | The cash book source column shows the document number with its translated type, or the type alone. | U | REQ_F4116.4.1 | DONE |
-| BI-KPI-FI-UI-007 | Format | Dashboard amounts use the currency precision (MYR 2) and keep non-zero saved digits beyond it. | U,E | REQ_F4116.5.1, REQ_F4116.5.2 | DONE |
-| BI-KPI-FI-UI-008 | Read/UI | Styled date inputs and primary button; the prior cutoff is shown only when it differs from the current one. | U | REQ_F4116.5.1, REQ_F4116.5.2 | DONE |
+| BI-KPI-FI-UI-009 | Format | Dashboard amounts use the currency precision (MYR 2) and keep non-zero saved digits beyond it. | U,E | REQ_F4116.5.1, REQ_F4116.5.2 | DONE |
+| BI-KPI-FI-UI-010 | Read/UI | Styled date inputs and primary button; the prior cutoff is shown only when it differs from the current one. | U | REQ_F4116.5.1, REQ_F4116.5.2 | DONE |
+
+## Cash & Bank Report (interface 6.12, REQ_F4116.4.1; 2026-12-29)
+
+Backend unit `BiCashBookReportTests` (15), frontend unit `cash-book.page.spec.ts` (14, including BI-CB-UI-020), mocked E2E `bi-cash-book.spec.ts` (4) and real API/SQL E2E `real-api-bi-cash-book.spec.ts` (4). The first run failed BI-CB-UI-007, 009 and 010 (defects in the page).
+
+| Test Case ID | Category | Scenario and acceptance | Level | Related REQ_F | Status |
+|---|---|---|---|---|---|
+| BI-CB-001 | Normal | The page request (account, dates, page size, token) reaches FI unchanged and the FI page is returned as is. | U | REQ_F4116.4.1 | DONE |
+| BI-CB-002 | File | CSV holds opening, every movement and closing with exact amounts, formula-safe text and headers; one export audit event is written. | U | REQ_F4116.4.1 | DONE |
+| BI-CB-003 | File | 201 movements are read over two pages of one frozen set, each once and in order. | U | REQ_F4116.4.1 | DONE |
+| BI-CB-004 | Boundary | An empty period exports opening equal to closing; titles follow the request language. | U | REQ_F4116.4.1 | DONE |
+| BI-CB-005 | Partial result | Totals, closing, expiry or page number that do not belong to one book write no file and no audit event. | U | REQ_F4116.4.1 | DONE |
+| BI-CB-006 | Error | More than 10,000 rows or an FI refusal on a later page writes no file and no audit event. | U | REQ_F4116.4.1 | DONE |
+| BI-CB-007 | Permission | Each route requires its BI grant and the FI cash book grant. | U | REQ_F4116.4.1 | DONE |
+| BI-CB-UI-001 | Normal | A load sends the filters without a token and shows exact opening, totals, closing and movements; negative and inactive are marked. | U,E | REQ_F4116.4.1 | DONE |
+| BI-CB-UI-002 | Boundary | Missing account, empty, reversed or impossible dates and 367 days send nothing; 366 days with a leap day is accepted. | U,E | REQ_F4116.4.1 | DONE |
+| BI-CB-UI-003 | Normal | Next follows the token; Previous and an already read page send nothing. | U,E | REQ_F4116.4.1 | DONE |
+| BI-CB-UI-004 | Boundary | An empty period says closing equals opening and shows no pager. | U,E | REQ_F4116.4.1 | DONE |
+| BI-CB-UI-005 | Error | 400, 403, 404, each FI 422 reason, 500 (trace ID) and network failure are named and never show a balance. | U,E | REQ_F4116.4.1 | DONE |
+| BI-CB-UI-006 | Conflict | 409 hides every page; Load again starts a new book without a token. | U,E | REQ_F4116.4.1 | DONE |
+| BI-CB-UI-007 | Permission | A next page refused with 400, 403, 404 or 422 hides the rows already shown; a 500 keeps them. | U,E | REQ_F4116.4.1 | DONE (defect fixed) |
+| BI-CB-UI-008 | File | Only a complete file is downloaded; a newer cutoff is a warning. | U,E | REQ_F4116.4.1 | DONE |
+| BI-CB-UI-009 | Conflict | Turning the page during an export still delivers the file and frees the button. | U,E | REQ_F4116.4.1 | DONE (defect fixed) |
+| BI-CB-UI-010 | Conflict | A set that expires during an export drops the late file and frees the button. | U | REQ_F4116.4.1 | DONE (defect fixed) |
+| BI-CB-UI-011 | Error | A refused export keeps the book on screen and downloads nothing. | U | REQ_F4116.4.1 | DONE |
+| BI-CB-UI-012 | Permission | Without EXPORT the button is disabled with a reason and nothing is sent. | U,E | REQ_F4116.4.1 | DONE |
+| BI-CB-UI-013 | State | A criteria or company change cancels the read and clears account and rows. | U | REQ_F4116.4.1 | DONE |
+| BI-CB-REAL-001 | Normal | Screen and file equal the SQL sums of the saved cash-book lines; a draft is excluded; one frozen set and one audit row are written and no posted row changes. | E (real) | REQ_F4116.4.1 | DONE |
+| BI-CB-REAL-002 | Conflict | A posting made while paging stays out of the frozen pages and appears in a new book and in the export; changed, tampered or foreign tokens give 400. | E (real) | REQ_F4116.4.1 | DONE |
+| BI-CB-REAL-003 | Permission | View without export gives 403 on export; no grant 403, no sign-in 401, another company or unknown account 404; no audit row. | E (real) | REQ_F4116.4.1 | DONE |
+| BI-CB-REAL-004 | Boundary | Missing opening and a start before the opening give a named 422, invalid input 400; no balance and no saved set. | E (real) | REQ_F4116.4.1 | DONE |
+
+Not applicable: duplicate codes, soft-deleted code reuse, approval states and import files; the report is read-only and has no upload.

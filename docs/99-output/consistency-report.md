@@ -11,10 +11,10 @@
 | 資料結構 REQ_DS43 | 164 |
 | 介面 | 199 |
 | 介面欄位 REQ_IO_A | 1011 |
-| 測試案例 | 2585 |
+| 測試案例 | 2620 |
 | BlueWhale 對照項目 | 460 |
 | Error | 0 |
-| Warning | 67 |
+| Warning | 66 |
 | Info | 0 |
 
 **結果：通過（沒有 Error）。**
@@ -23,14 +23,13 @@
 
 無。
 
-## Warning（67）
+## Warning（66）
 
 | 代碼 | 說明 | 位置 |
 |---|---|---|
 | PARITY_OPEN | BlueWhale parity (Function): 34 of 222 entries are not done yet. | - |
 | PARITY_OPEN | BlueWhale parity (Interface): 21 of 150 entries are not done yet. | - |
 | PARITY_OPEN | BlueWhale parity (Table): 56 of 88 entries are not done yet. | - |
-| TRACE_GAP | 'REQ_F4116.4.1' has no test case. | docs/02-modules/BI/requirements.md:49 |
 | TRACE_GAP | 'REQ_F4115.1.9' has no interface. | docs/02-modules/FI/requirements.md:189 |
 | TRACE_GAP | 'REQ_F4115.1.14' has no interface. | docs/02-modules/FI/requirements.md:194 |
 | TRACE_GAP | 'REQ_F4115.2.5' has no interface. | docs/02-modules/FI/requirements.md:246 |
