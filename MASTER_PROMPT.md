@@ -2,7 +2,7 @@
 
 > 本文件是 AI 開發代理的唯一總指令，放在 repo 根目錄。
 > **每次新 session 開始時，必須依序閱讀：本文件 → `state.json` → `docs/00-management/progress.md` → `docs/00-management/backlog.md`，然後從上次中斷處繼續。**
-> 版本：v1.18（2026-12-28）。變更記錄見 `docs/00-management/master-prompt-changelog.md`。
+> 版本：v1.19（2026-12-29）。變更記錄見 `docs/00-management/master-prompt-changelog.md`。
 > 執行代理可能是 **Claude Code**（入口 `CLAUDE.md`）或 **Codex**（入口 `AGENTS.md`），由 Runner 按額度自動切換；兩者遵守同一份本文件。
 > 本文件只可由人手修改。AI 如認為規則需要調整，寫入 `docs/00-management/change-requests.md`，不得自行改動本文件。
 
@@ -655,13 +655,13 @@ Item 標明元件類型：`(Input)`、`(Dropdown)`、`(Date Picker)`、`(Button)
 | 目錄 | 自動產生 | docgen |
 | 1 Introduction | 1.1 Purpose、1.2 Scope、1.3 Definitions, acronyms, and abbreviations、1.4 Intended Audience and Reading Suggestions、1.5 References（含 IEEE Std 830-1998）、1.6 Roles and Responsibilities、1.7 Overview | `05-doc-sources/srs/ch1-*.md` |
 | 2 Overall Description | 2.1 Product Perspective、2.2 Product Features（每模組一小節）、2.3 User Classes and Characteristics、2.4 Operating Environment（2.4.1 OS、2.4.2 Minimum Hardware、2.4.3 Tools）、2.5 Design and Implementation Constraints、2.6 Assumptions and Dependencies | `05-doc-sources/srs/ch2-*.md` |
-| 3 System Analysis | 3.1 Interview（模擬持份者訪談，6–10 題問答，受訪者姓名、職位、地點用佔位符）、3.2 Feasibility Analysis（3.2.1 Economic and Financial、3.2.2 Operational、3.2.3 Technical） | `05-doc-sources/srs/ch3-*.md` |
+| 3 System Analysis | 3.1 Interview（模擬持份者訪談，6–10 題問答，受訪者姓名、職位、地點用佔位符）、3.2 Feasibility Analysis（3.2.1 Economic and Financial、3.2.2 Operational、3.2.3 Technical）。SRS 不寫任何金額、價格、成本、預算或付款條款；3.2.1 只寫資源運用與業務效益（v1.19） | `05-doc-sources/srs/ch3-*.md` |
 | 4.1 Functional Requirements | 4.1.1 General Functions：4.1.1.{模組}.{子功能}，每項需求一張表 | `02-modules/*/requirements.md` |
 | 4.2 Non-Functional Requirements | 4.2.1 Performance、4.2.2 Security、4.2.3 Quality、4.2.4 Availability、4.2.5 Testability。沿用 BlueWhale 的敘述式寫法，但每節必須包含可量化指標（例如「列表 API 在 10 萬筆資料下 P95 回應 < 500ms」） | `05-doc-sources/srs/ch4-2-*.md` |
 | 4.3 Data Structure | 一段引言 + 每張表一張需求表 | `02-modules/*/data-structure.md` |
 | 4.4 User Interface Requirements | 4.4.1 User Portal → 4.4.1.{模組} → 4.4.1.{模組}.{介面} → 每個欄位一張表 | `02-modules/*/ui-spec.md` |
 | 4.5 User Interface Prototype | 4.5.1 User Portal → 與 4.4 相同的編號與介面名稱，每個介面放原型截圖 | 依 4.4 產生 HTML 原型，Playwright 截圖 |
-| 4.6 Project Planning | 4.6.1 Agile Scrum methodology、4.6.2 Timeline（甘特圖，Mermaid 產生後轉圖片）、4.6.3 Human Resources and Skills Needs（No. / Position / Skill Requirement 表）、4.6.4 Budget Allocation（金額與貨幣用佔位符，AI 只寫分配比例、付款階段與維護條款結構）、4.6.5 Product Design Specification（User Experience、Functionality、Target Customer、Performance 等分項） | `05-doc-sources/srs/ch4-6-*.md` |
+| 4.6 Project Planning | 4.6.1 Agile Scrum methodology、4.6.2 Timeline（甘特圖，Mermaid 產生後轉圖片）、4.6.3 Human Resources and Skills Needs（No. / Position / Skill Requirement 表）、4.6.4 Product Design Specification（User Experience、Functionality、Target Customer、Performance 等分項） | `05-doc-sources/srs/ch4-6-*.md` |
 
 ### 15.6 SDS 章節結構
 
@@ -679,7 +679,7 @@ SDS 的內容必須反映 MyERP 的實際技術棧（Angular、ASP.NET Core Web 
 
 ### 15.7 Excel 需求總表
 
-`docs/99-output/MyERP_Requirements.xlsx`，由 docgen 產生，分頁：Functional（REQ_F）、Non-Functional（REQ_NF）、Data Structure（REQ_DS）、Interface（REQ_IO）、Traceability Matrix（REQ_F ↔ REQ_DS ↔ REQ_IO ↔ 測試案例 ↔ 狀態）、BlueWhale Parity（對照表）、Timeline、Human Resources、Budget。
+`docs/99-output/MyERP_Requirements.xlsx`，由 docgen 產生，分頁：Functional（REQ_F）、Non-Functional（REQ_NF）、Data Structure（REQ_DS）、Interface（REQ_IO）、Traceability Matrix（REQ_F ↔ REQ_DS ↔ REQ_IO ↔ 測試案例 ↔ 狀態）、BlueWhale Parity（對照表）、Timeline、Human Resources。
 
 ### 15.8 產出流程與檢查
 
@@ -695,7 +695,7 @@ SDS 的內容必須反映 MyERP 的實際技術棧（Angular、ASP.NET Core Web 
   - SRS 4.4、4.5 與 SDS 4.2 的介面清單、編號與**次序**完全一致（BlueWhale 原文兩處次序有出入，MyERP 不得沿用）；
   - SRS 4.3 的表清單與 SDS 4.1 及實際資料庫一致；
   - BlueWhale 功能基線對照表沒有未處理項目；
-  - 章節結構與 BlueWhale 一致（逐一比對標題）。
+  - 章節結構與 BlueWhale 一致（逐一比對標題）；例外：SRS 不設 BlueWhale 的 4.6.4 Budget Allocation，原 4.6.5 改為 4.6.4（v1.19）。
 - 全部模組完成後，做最終完整檢查，列出 SRS / SDS 需要補充的地方並補齊。
 
 ### 15.9 第三方文件審查驗收標準（強制，ADR-297）

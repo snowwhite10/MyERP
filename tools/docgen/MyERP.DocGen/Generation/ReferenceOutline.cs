@@ -57,8 +57,7 @@ public static partial class ReferenceOutline
         3|4.6.1 Agile Scrum methodology
         3|4.6.2 Timeline
         3|4.6.3 Human Resources and Skills Needs
-        3|4.6.4 Budget Allocation
-        3|4.6.5 Product Design Specification
+        3|4.6.4 Product Design Specification
         """);
 
     public static IReadOnlyList<OutlineEntry> Sds { get; } = Parse("""
@@ -83,15 +82,22 @@ public static partial class ReferenceOutline
         3|4.2.1 User Portal
         """);
 
-    /// <summary>MyERP 對 BlueWhale 標題的已知修正（reference-notes.md 第 4 節）。</summary>
+    /// <summary>MyERP 對 BlueWhale 標題的已知修正（reference-notes.md 第 4 節；ADR-300 的 4.6.4 改號）。</summary>
     private static readonly Dictionary<string, string> KnownFixes = new(StringComparer.Ordinal)
     {
         ["4.1.1 General Functionsdata"] = "4.1.1 General Functions",
+        ["4.6.5 Product Design Specification"] = "4.6.4 Product Design Specification",
+    };
+
+    /// <summary>MyERP 刻意不輸出的 BlueWhale 標題（ADR-300：SRS 不寫預算與金額）。</summary>
+    private static readonly HashSet<string> RemovedHeadings = new(StringComparer.Ordinal)
+    {
+        "4.6.4 Budget Allocation",
     };
 
     /// <summary>只取第 1–3 層，並略過 SRS 2.2.x（MyERP 依模組產生）。</summary>
     public static IReadOnlyList<OutlineEntry> Comparable(IEnumerable<OutlineEntry> outline) =>
-        outline.Where(e => e.Level <= 3 && !FeatureSubsection().IsMatch(e.Text))
+        outline.Where(e => e.Level <= 3 && !FeatureSubsection().IsMatch(e.Text) && !RemovedHeadings.Contains(Whitespace().Replace(e.Text.Trim(), " ")))
             .Select(e => e with { Text = Normalize(e.Text) })
             .ToList();
 

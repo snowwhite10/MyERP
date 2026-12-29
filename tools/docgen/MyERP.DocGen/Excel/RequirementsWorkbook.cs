@@ -16,7 +16,7 @@ public static class RequirementsWorkbook
     public static readonly string[] SheetNames =
     [
         "Functional", "Non-Functional", "Data Structure", "Interface", "Traceability Matrix",
-        "Timeline", "Human Resources", "Budget",
+        "Timeline", "Human Resources",
     ];
 
     public static void Generate(GenerationContext context, Stream output)
@@ -57,7 +57,6 @@ public static class RequirementsWorkbook
                     string.Join(", ", t.Tests), t.Coverage)).ToList()),
             FromSource(context, "Timeline", "ch4-6-2-timeline.md", ["Phase", "Milestone", "Start", "End"]),
             FromSource(context, "Human Resources", "ch4-6-3-human-resources.md", ["No.", "Position", "Skill Requirement"]),
-            FromSource(context, "Budget", "ch4-6-4-budget.md", ["Item", "Allocation (%)", "Payment Stage"]),
         ];
     }
 

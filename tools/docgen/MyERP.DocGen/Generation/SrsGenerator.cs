@@ -120,8 +120,7 @@ public static class SrsGenerator
         Section(3, "4.6.1 Agile Scrum methodology", "ch4-6-1-scrum.md");
         Section(3, "4.6.2 Timeline", "ch4-6-2-timeline.md");
         Section(3, "4.6.3 Human Resources and Skills Needs", "ch4-6-3-human-resources.md");
-        Section(3, "4.6.4 Budget Allocation", "ch4-6-4-budget.md");
-        Section(3, "4.6.5 Product Design Specification", "ch4-6-5-product-design.md");
+        Section(3, "4.6.4 Product Design Specification", "ch4-6-4-product-design.md");
 
         writer.Save();
         return new DocumentResult(path, writer.Outline.ToList(), narrative.MissingSources.ToList());

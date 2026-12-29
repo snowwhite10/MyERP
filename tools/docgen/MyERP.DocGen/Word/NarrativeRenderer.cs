@@ -5,7 +5,7 @@ namespace MyERP.DocGen.Word;
 
 /// <summary>
 /// 把 05-doc-sources 的敘述性 Markdown 寫入 Word。來源檔內的標題不產生 Word 標題
-/// （章節編號由 docgen 控制），改為粗體段落（BlueWhale 4.6.5 即以普通段落作小標題）。
+/// （章節編號由 docgen 控制），改為粗體段落（BlueWhale 4.6.5（MyERP 4.6.4）即以普通段落作小標題）。
 /// 來源檔不存在時寫入佔位段落，並記錄於 <see cref="MissingSources"/>。
 /// </summary>
 public sealed class NarrativeRenderer(RepositoryLayout layout)
