@@ -138,6 +138,76 @@ public sealed class PrintSettingsTests(TestDatabase database) : IAsyncLifetime
             await ReadAsync(scope, custom));
     }
 
+    [Fact]
+    public async Task PrintHeaderIsReadableWithoutParameterPermissionAndFollowsTheSwitches()
+    {
+        const string header = "/api/v1/sys/print-header";
+        var company = await CreateCompanyAsync("Header Co");
+        var other = await CreateCompanyAsync("Other Header Co");
+        var noPermissions = await CreateRoleAsync(false);
+        var (userId, token) = await CreateSignedInUserAsync();
+        await AssignAsync(userId, company, noPermissions);
+        using var client = factory.CreateClient();
+
+        Assert.Equal(HttpStatusCode.Unauthorized, (await SendAsync(client, HttpMethod.Get, header, null, company)).StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, (await SendAsync(client, HttpMethod.Get, header, token, other)).StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, (await SendAsync(client, HttpMethod.Get, Path, token, company)).StatusCode);
+
+        // 開關預設關閉：已上傳的圖片也不回傳
+        var png = CompanyImageTests.Png(50, 40);
+        await using (var db = database.CreateRawContext())
+        {
+            foreach (var kind in new[] { "Logo", "Stamp" })
+            {
+                await db.Database.ExecuteSqlAsync(
+                    $"INSERT INTO sys_company_image (company_id, image_kind, content_type, file_name, size_bytes, width, height, content, created_at, created_by, version) VALUES ({company}, {kind}, 'image/png', 'image.png', {png.Length}, 50, 40, {png}, SYSDATETIME(), 0, 1)", Ct);
+            }
+        }
+
+        var plain = await SendAsync(client, HttpMethod.Get, header, token, company);
+        Assert.Equal(HttpStatusCode.OK, plain.StatusCode);
+        Assert.True(plain.Headers.CacheControl!.NoStore);
+        var body = await ReadAsync(plain);
+        Assert.Equal("Header Co", body.GetProperty("companyName").GetString());
+        Assert.Equal("", body.GetProperty("purchaseOrderFooter").GetString());
+        Assert.Equal(JsonValueKind.Null, body.GetProperty("logo").ValueKind);
+        Assert.Equal(JsonValueKind.Null, body.GetProperty("stamp").ValueKind);
+
+        await using (var db = database.CreateRawContext())
+        {
+            foreach (var (key, value) in new[]
+                     {
+                         (SystemParameterDefinitions.PrintShowLogo, "true"),
+                         (SystemParameterDefinitions.PrintPhone, "02-1234"),
+                         (SystemParameterDefinitions.PrintPurchaseOrderFooter, "PO line 1\nPO line 2"),
+                         (SystemParameterDefinitions.PrintSalesDeliveryFooter, "Delivery footer"),
+                     })
+            {
+                await db.Database.ExecuteSqlAsync(
+                    $"INSERT INTO sys_parameter (company_id, param_key, param_value, created_at, created_by, version) VALUES ({company}, {key}, {value}, SYSDATETIME(), 0, 1)", Ct);
+            }
+        }
+
+        body = await ReadAsync(await SendAsync(client, HttpMethod.Get, header, token, company));
+        Assert.Equal("02-1234", body.GetProperty("phone").GetString());
+        Assert.Equal("PO line 1\nPO line 2", body.GetProperty("purchaseOrderFooter").GetString());
+        Assert.Equal("Delivery footer", body.GetProperty("salesDeliveryFooter").GetString());
+        var logo = body.GetProperty("logo");
+        Assert.Equal("image/png", logo.GetProperty("contentType").GetString());
+        Assert.Equal((50, 40), (logo.GetProperty("width").GetInt32(), logo.GetProperty("height").GetInt32()));
+        Assert.Equal(png, logo.GetProperty("content").GetBytesFromBase64());
+        Assert.Equal(JsonValueKind.Null, body.GetProperty("stamp").ValueKind);
+
+        // 開關開啟但沒有圖片：略過，不報錯
+        await using (var db = database.CreateRawContext())
+        {
+            await db.Database.ExecuteSqlAsync($"DELETE FROM sys_company_image WHERE company_id = {company}", Ct);
+        }
+
+        body = await ReadAsync(await SendAsync(client, HttpMethod.Get, header, token, company));
+        Assert.Equal(JsonValueKind.Null, body.GetProperty("logo").ValueKind);
+    }
+
     private async Task<PrintSettings> ReadAsync(AsyncServiceScope scope, long companyId)
     {
         await using var context = new MyErpDbContext(

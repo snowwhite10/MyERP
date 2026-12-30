@@ -8,6 +8,7 @@ import { NzButtonModule } from 'ng-zorro-antd/button';
 import { NzTableModule, NzTableQueryParams } from 'ng-zorro-antd/table';
 import { NzTagModule } from 'ng-zorro-antd/tag';
 import { HasPermissionDirective } from '../../core/auth/has-permission.directive';
+import { DocumentPrintService } from '../../shared/printing/document-print.service';
 import { CompanyContextService } from '../../core/company/company-context.service';
 import { PermissionService } from '../../core/auth/permission.service';
 import { fetchAllPages, OPTION_PAGE_SIZE } from '../../shared/list-page/fetch-all-pages';
@@ -92,6 +93,7 @@ import { REQUISITION_CSV_LIMIT, requisitionCsv, requisitionCsvRowCount } from '.
 })
 export class RequisitionPage {
   private readonly api = inject(RequisitionService);
+  private readonly printer = inject(DocumentPrintService);
   private readonly company = inject(CompanyContextService);
   private readonly permissions = inject(PermissionService);
   private readonly dialogs = inject(ErpDialogService);
@@ -153,7 +155,7 @@ export class RequisitionPage {
       this.loadFailed.set(true); this.showError(e); this.loading.set(false); } }); }
   view(row: RequisitionSummary, print = false): void { const current = ++this.detailGeneration; this.clearError(); this.detail.set(null);
     this.api.get(row.id).subscribe({ next: detail => { if (current !== this.detailGeneration) return;
-      this.detail.set(detail); if (print) setTimeout(() => window.print()); },
+      this.detail.set(detail); if (print) this.printer.print({ document: 'requisition', isCurrent: () => current === this.detailGeneration }); },
       error: e => { if (current === this.detailGeneration) this.showError(e); } }); }
   print(row: RequisitionSummary): void { this.view(row, true); }
   submit(row: RequisitionSummary): void { if (this.busy() || !RequisitionPage.canSubmit(row.status)) return;

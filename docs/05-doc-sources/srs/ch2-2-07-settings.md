@@ -17,6 +17,6 @@ The master data functions are:
 - Asset Class: a flat list used to group fixed assets.
 - Income & Expense Category, Process Category and Process: categories for other income and expense documents, and production processes with optional standard piece rate.
 
-The system administration functions are company, branch and department maintenance; users, password policy and account lockout; login with JWT, refresh token rotation and captcha; roles, permissions and data scope; IP whitelist; audit log; document number rules; the approval workflow engine; system parameters, print settings, logo and stamp; in-app notifications; and the shared dialogs, list page template and status tags used by all modules.
+The system administration functions are company, branch and department maintenance; users, password policy and account lockout; login with JWT, refresh token rotation and captcha; roles, permissions and data scope; IP whitelist; audit log; document number rules; the approval workflow engine; system parameters; print settings, logo and stamp, which appear on printed inventory and purchase documents and on delivery notes; in-app notifications; and the shared dialogs, list page template and status tags used by all modules.
 
 All Settings pages support the three user interface languages (Traditional Chinese, Simplified Chinese and English) and the light and dark themes. Every create, edit, delete, approve and reject operation is protected by a permission code and is written to the audit log with the field changes.

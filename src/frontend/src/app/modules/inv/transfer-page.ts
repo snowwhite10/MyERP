@@ -8,6 +8,7 @@ import { NzTagModule } from 'ng-zorro-antd/tag';
 import { forkJoin, from, map, mergeMap, Observable, of, toArray } from 'rxjs';
 import { HasPermissionDirective } from '../../core/auth/has-permission.directive';
 import { PermissionService } from '../../core/auth/permission.service';
+import { DocumentPrintService } from '../../shared/printing/document-print.service';
 import { CompanyContextService } from '../../core/company/company-context.service';
 import { apiErrorTraceId } from '../../core/http/api-error';
 import { ApiErrorDisplay } from '../../shared/api-error-display';
@@ -77,6 +78,7 @@ export class TransferPage {
   private readonly api = inject(TransferService);
   private readonly itemApi = inject(ItemService);
   private readonly warehouseApi = inject(WarehouseService);
+  private readonly printer = inject(DocumentPrintService);
   private readonly company = inject(CompanyContextService);
   private readonly permissions = inject(PermissionService);
   private readonly dialogs = inject(ErpDialogService);
@@ -131,7 +133,7 @@ export class TransferPage {
   }
   view(row: TransferSummary, print = false): void {
     this.api.get(row.id).subscribe({ next: d => this.names(d).subscribe({
-      next: () => { this.detail.set(d); if (print) setTimeout(() => window.print()); },
+      next: () => { this.detail.set(d); if (print) this.printer.print({ document: 'transfer', isCurrent: () => this.detail() === d }); },
       error: e => this.showError(e),
     }), error: e => this.showError(e) });
   }

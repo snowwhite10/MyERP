@@ -34,6 +34,4 @@ Only the first column is read by DocGen: `REQ_F411M.S` is a whole sub-function, 
 | REQ_F4117.3.8 | Base-unit conversion evidence | Design only: no API or test. |
 | REQ_F4117.6.5 | Process lookup for production planning | No module uses it yet (Production is phase 2). |
 | REQ_F4117.13.5 | Settlement method lookup | No module uses it yet. |
-| REQ_F4117.16.3 | Print settings for printing modules | No document print reads the settings yet. |
-| REQ_F4117.17.3 | Logo and stamp for printing modules | No document print reads the images yet. |
 | REQ_F4117.28.6 | Standard document page template | The component exists, but no screen uses it. |

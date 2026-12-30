@@ -93,5 +93,26 @@
   "kpi": {
     "vsPrevious": "vs. previous",
     "noPrevious": "No previous data"
+  },
+  "print": {
+    "phone": "Tel {{value}}",
+    "fax": "Fax {{value}}",
+    "failedTitle": "Nothing was printed",
+    "failedContent": "The company header for printed documents could not be loaded. Try printing again.",
+    "documents": {
+      "assembly": "Product assembly",
+      "disassembly": "Product disassembly",
+      "openingStock": "Opening stock",
+      "otherIssue": "Other issue",
+      "otherReceipt": "Other receipt",
+      "stocktake": "Stocktake report",
+      "transfer": "Inventory transfer",
+      "requisition": "Purchase requisition",
+      "rfq": "Request for quotation",
+      "purchaseOrder": "Purchase order",
+      "purchaseReceipt": "Purchase receipt",
+      "purchaseReturn": "Purchase return",
+      "salesDelivery": "Delivery note"
+    }
   }
 }

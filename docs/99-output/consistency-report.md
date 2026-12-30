@@ -6,12 +6,12 @@
 
 | 項目 | 數量 |
 |---|---|
-| 功能需求 REQ_F | 445 |
+| 功能需求 REQ_F | 447 |
 | 非功能需求 REQ_NF | 34 |
 | 資料結構 REQ_DS43 | 158 |
 | 介面 | 203 |
-| 介面欄位 REQ_IO_A | 1075 |
-| 測試案例 | 2675 |
+| 介面欄位 REQ_IO_A | 1076 |
+| 測試案例 | 2683 |
 | BlueWhale 對照項目 | 460 |
 | Error | 0 |
 | Warning | 58 |
@@ -78,7 +78,7 @@
 | TRACE_GAP | 'REQ_F4117.29.4' has no interface. | docs/02-modules/SYS/requirements.md:232 |
 | TRACE_GAP | 'REQ_F4117.29.5' has no data structure, interface. | docs/02-modules/SYS/requirements.md:233 |
 | TRACE_GAP | 'REQ_F4117.15.3' has no interface. | docs/02-modules/SYS/requirements.md:248 |
-| TRACE_GAP | 'REQ_F4117.30.1' has no interface. | docs/02-modules/SYS/requirements.md:290 |
+| TRACE_GAP | 'REQ_F4117.30.1' has no interface. | docs/02-modules/SYS/requirements.md:292 |
 | TRACE_GAP | 'REQ_F4111.1.3' has no data structure. | docs/02-modules/SYS/requirements.md:44 |
 | TRACE_GAP | 'REQ_F4117.22.2' has no data structure, interface. | docs/02-modules/SYS/requirements.md:80 |
 | TRACE_GAP | 'REQ_F4117.22.3' has no data structure. | docs/02-modules/SYS/requirements.md:81 |

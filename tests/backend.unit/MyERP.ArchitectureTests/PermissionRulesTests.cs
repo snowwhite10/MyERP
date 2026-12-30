@@ -18,6 +18,7 @@ public sealed class PermissionRulesTests
         "AuthController.Me",
         "AuthController.ChangePassword",
         "CurrentAuthorizationController.Get",
+        "PrintHeaderController.Get",
     ];
 
     /// <summary>可匿名的端點：登入、Captcha、Token 刷新。</summary>

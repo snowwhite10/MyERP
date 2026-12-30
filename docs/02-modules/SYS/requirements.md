@@ -261,7 +261,7 @@ Development-only function: it supports the Development environment and is not pa
 |---|---|---|---|---|
 | REQ_F4117.16.1 | 1.0 | System should enable user to view print settings. | Developer | `/sys/print-settings` 需 `SYS.PARAMETER.VIEW`（系統管理選單「列印設定」），顯示目前公司的列印抬頭（公司名稱、地址、郵遞區號、電話、傳真）、採購單與銷售出貨單頁尾備註、是否列印 Logo／印章，並預覽抬頭；公司名稱空白時預覽目前公司名稱。名稱三語。沒有 EDIT 權限時唯讀。`/sys/parameters` 不重複顯示列印設定（ADR-027）。 |
 | REQ_F4117.16.2 | 1.0 | System should enable user to edit print settings. | Developer | 需 `SYS.PARAMETER.EDIT`，經 `PUT /api/v1/sys/parameters` 保存 `SYS.PRINT_*`：抬頭文字上限公司名稱 100、地址 200、郵遞區號 10、電話／傳真 30；頁尾備註 500 字並以多行輸入；Logo／印章為開關（預設否）。超出長度時用戶端與伺服器都拒絕。版本衝突、批次驗證與稽核同 REQ_F4117.15.2。 |
-| REQ_F4117.16.3 | 1.0 | System should let printing modules read the company's print settings. | Developer | `MyERP.Modules.System.Contracts.IPrintSettingsReader.GetAsync` 回傳 `PrintSettings`（抬頭、兩個頁尾、ShowLogo、ShowStamp）。沒有設定的文字為空字串；公司名稱空白時用公司主檔名稱；沒有公司上下文時回 403。列印模組只引用 Contracts，不知道參數鍵（ADR-027）。 |
+| REQ_F4117.16.3 | 1.1 | System should print the company's print settings on printed documents. | Developer | 庫存、採購單據及銷售出貨單列印時，頂部印公司名稱（空白時用公司主檔名稱）、郵遞區號、地址、電話、傳真與單據名稱；採購單與銷售出貨單在內容後印各自的頁尾備註並保留換行。沒有設定的欄位不印。每次列印都讀取目前公司的最新設定；讀取失敗時不列印並說明原因。`GET /api/v1/sys/print-header` 只需登入並可存取該公司（ADR-310）。 |
 
 2026-10-11（WU-SYS-010c）：REQ_F4117.16.1–3 通過驗收（SYS-PRINT-001～005，ADR-027）。
 
@@ -275,9 +275,11 @@ Development-only function: it supports the Development environment and is not pa
 |---|---|---|---|---|
 | REQ_F4117.17.1 | 1.0 | System should enable user to view the logo and stamp. | Developer | `/sys/logo-stamp` 需 `SYS.PARAMETER.VIEW`（系統管理選單「Logo 與印章」），Logo 與印章各一張卡片：預覽圖片、檔名、大小、寬高、上傳時間；沒有上傳時顯示「尚未上傳」，預覽載入失敗顯示「無法預覽」。只顯示目前公司的圖片，切換公司重新查詢。三語。沒有 EDIT 權限時唯讀。API：`GET /api/v1/sys/company-images`（不含內容）、`GET …/{logo|stamp}/content`（ETag、304）（ADR-028）。 |
 | REQ_F4117.17.2 | 1.0 | System should enable user to edit the logo and stamp. | Developer | 需 `SYS.PARAMETER.EDIT`：上傳或替換（`PUT …/{kind}` multipart，帶 version，新上傳為 0）、刪除（確認框，`DELETE …/{kind}?version=`）。只接受 PNG／JPEG，以檔案內容判斷類型（副檔名與宣告的 Content-Type 不算）；1 MB 以內；寬高 16–2048 像素。不符時 422（`SYS.COMPANY_IMAGE.UNSUPPORTED_TYPE`／`TOO_LARGE`／`INVALID_DIMENSIONS`），沒有檔案或空檔 400，版本不符或同時新增 409，用戶端先檢查類型與大小。原始檔名只保留檔名部分（去除路徑與控制字元，最多 200 字）。新增、替換、刪除寫稽核，內容只記錄位元組數。 |
-| REQ_F4117.17.3 | 1.0 | System should let printing modules read the company's logo and stamp. | Developer | `MyERP.Modules.System.Contracts.ICompanyImageReader.GetAsync(kind)` 回傳目前公司的 `CompanyImage`（類型、寬高、內容），沒有上傳時為 null；沒有公司上下文時回 403。列印模組在 `PrintSettings.ShowLogo`／`ShowStamp` 開啟且有圖片時才印出（ADR-028）。 |
+| REQ_F4117.17.3 | 1.1 | System should print the company's logo and stamp on printed documents. | Developer | 開啟「列印 Logo」／「列印印章」且已上傳圖片時，抬頭左側印 Logo、右側印印章。開關關閉時不回傳圖片；沒有上傳或圖片損壞時略過，不影響列印（ADR-310）。 |
 
 2026-10-11（WU-SYS-010d）：REQ_F4117.17.1–3 通過驗收（SYS-IMG-001～008，ADR-028）。
+
+變更記錄：2026-12-30 WU-SYS-PRINT-SETTINGS-USE 將 REQ_F4117.16.3、REQ_F4117.17.3 由 1.0 更新至 1.1，由「提供讀取契約」改為「印在單據上」，SYS-PRINT-006～011 通過（ADR-310）。
 
 ## 站內通知（WU-SYS-012）
 

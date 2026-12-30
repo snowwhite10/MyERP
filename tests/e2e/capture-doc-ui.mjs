@@ -297,7 +297,7 @@ try {
   batches.sd = [
     ['2.1', '/sal/quotations', 'sd-quotation-delete', both, opened('sd-quotation-delete')],
     ['2.4', '/sal/orders', 'sd-order-delete', both, opened('sd-order-delete')],
-    ['2.7', '/sal/deliveries', dataRow, both],
+    ['2.7', '/sal/deliveries', 'sd-delivery-print', both, opened('sd-delivery-print')],
     ['2.11', '/sal/price-rules', dataRow, both],
     ['2.14', '/sal/invoices', dataRow, both],
     ['2.16', '/sal/returns', dataRow, both],

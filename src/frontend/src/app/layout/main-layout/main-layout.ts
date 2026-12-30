@@ -17,6 +17,7 @@ import { CompanyContextService } from '../../core/company/company-context.servic
 import { LanguageService } from '../../core/i18n/language.service';
 import { ErpLanguage } from '../../core/i18n/languages';
 import { THEME_MODES, ThemeMode, ThemeService } from '../../core/theme/theme.service';
+import { PrintFooterSheet, PrintHeaderSheet } from '../../shared/printing/print-sheet';
 import { filterMenu, MAIN_MENU } from '../menu';
 import { NotificationService } from '../../modules/sys/notifications/notification.service';
 
@@ -44,6 +45,8 @@ const THEME_ICONS: Record<ThemeMode, string> = {
     NzDropdownModule,
     NzSelectModule,
     NzTooltipModule,
+    PrintHeaderSheet,
+    PrintFooterSheet,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './main-layout.html',

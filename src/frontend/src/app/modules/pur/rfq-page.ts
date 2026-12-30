@@ -8,6 +8,7 @@ import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { NzButtonModule } from 'ng-zorro-antd/button';
 import { NzTableModule, NzTableQueryParams } from 'ng-zorro-antd/table';
 import { NzTagModule } from 'ng-zorro-antd/tag';
+import { DocumentPrintService } from '../../shared/printing/document-print.service';
 import { CompanyContextService } from '../../core/company/company-context.service';
 import { PermissionService } from '../../core/auth/permission.service';
 import { fetchAllPages, OPTION_PAGE_SIZE } from '../../shared/list-page/fetch-all-pages';
@@ -94,6 +95,7 @@ import { RFQ_CSV_LIMIT, rfqCsv, rfqCsvRowCount } from './rfq-csv';
 export class RfqPage {
   private readonly api = inject(RfqService);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly printer = inject(DocumentPrintService);
   private readonly company = inject(CompanyContextService);
   private readonly permissions = inject(PermissionService);
   private readonly translate = inject(TranslateService);
@@ -176,7 +178,7 @@ export class RfqPage {
     this.api.get(detail.id).subscribe({ next: saved => {
       if (current !== this.detailGeneration) return;
       this.detail.set(saved);
-      setTimeout(() => { if (current === this.detailGeneration) window.print(); });
+      this.printer.print({ document: 'rfq', isCurrent: () => current === this.detailGeneration });
     }, error: error => { if (current === this.detailGeneration) this.showError(error); } });
   }
   exportCsv(): void {

@@ -76,6 +76,9 @@ export const test = base.extend<{ signedIn: boolean; session: void; authorizatio
           status: 'WithinLimit', reasonCode: null, evaluationDate: '2028-02-29', baseCurrency: 'TWD', limit: 100000,
           postedOpenAr: 0, otherCommitments: 0, candidate: 0, headroom: 100000, excess: null, limitVersion: 1, requiresRecheck: true } });
       });
+      // 單據列印的公司抬頭（ADR-310）：預設只有公司名稱；需要 Logo、頁尾或錯誤的測試自行註冊 route。
+      await page.context().route('**/api/v1/sys/print-header', (route) => route.fulfill({ json: { companyName: 'Taipei', address: '',
+        postalCode: '', phone: '', fax: '', purchaseOrderFooter: '', salesDeliveryFooter: '', logo: null, stamp: null } }));
       await page.context().route('**/api/v1/sys/auth/authorization', async (route) => {
         const requested = route.request().headers()['x-company-id'] ?? '';
         companyHeaders.push(requested);

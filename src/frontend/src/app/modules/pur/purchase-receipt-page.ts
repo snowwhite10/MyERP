@@ -9,6 +9,7 @@ import { NzButtonModule } from 'ng-zorro-antd/button';
 import { NzTableModule, NzTableQueryParams } from 'ng-zorro-antd/table';
 import { HasPermissionDirective } from '../../core/auth/has-permission.directive';
 import { PermissionService } from '../../core/auth/permission.service';
+import { DocumentPrintService } from '../../shared/printing/document-print.service';
 import { CompanyContextService } from '../../core/company/company-context.service';
 import { apiErrorTraceId } from '../../core/http/api-error';
 import { ApiErrorDisplay } from '../../shared/api-error-display';
@@ -161,6 +162,7 @@ const EMPTY_FILTER: PurchaseReceiptFilter = { keyword: '', from: '', to: '', sta
 })
 export class PurchaseReceiptPage {
   private readonly api = inject(PurchaseReceiptService);
+  private readonly printer = inject(DocumentPrintService);
   private readonly company = inject(CompanyContextService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
@@ -392,7 +394,8 @@ export class PurchaseReceiptPage {
         this.rows.update(rows => rows.map(r => r.id === saved.id && (r.status !== saved.status || r.version !== saved.version)
           ? { ...r, status: saved.status, version: saved.version } : r));
         if (!thenPrint) return;
-        setTimeout(() => { if (current !== this.detailGeneration) return; this.printing.set(false); window.print(); });
+        this.printer.print({ document: 'purchaseReceipt', isCurrent: () => current === this.detailGeneration,
+          done: () => { if (current === this.detailGeneration) this.printing.set(false); } });
       },
       error: failure => { if (current !== this.detailGeneration) return;
         this.printing.set(false); this.showError(failure);

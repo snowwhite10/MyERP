@@ -8,6 +8,7 @@ import { NzTableModule, NzTableQueryParams } from 'ng-zorro-antd/table';
 import { NzTagModule } from 'ng-zorro-antd/tag';
 import { forkJoin, from, map, mergeMap, toArray } from 'rxjs';
 import { HasPermissionDirective } from '../../core/auth/has-permission.directive';
+import { DocumentPrintService } from '../../shared/printing/document-print.service';
 import { CompanyContextService } from '../../core/company/company-context.service';
 import { apiErrorTraceId } from '../../core/http/api-error';
 import { ErpDialogService } from '../../shared/dialogs/dialog.service';
@@ -101,6 +102,7 @@ import { csvCell } from './transfer-page';
 })
 export class DisassemblyPage {
   readonly trackingLabel = trackingLabel;
+  private readonly printer = inject(DocumentPrintService);
   private readonly api = inject(DisassemblyService); private readonly company = inject(CompanyContextService);
   private readonly translate = inject(TranslateService);
   private readonly dialogs = inject(ErpDialogService);
@@ -146,7 +148,7 @@ export class DisassemblyPage {
     this.detail.set(null); this.references.set(null);
     forkJoin({ detail: this.api.get(row.id), refs: this.api.savedReferences(row.id) }).subscribe({ next: ({ detail, refs }) => {
       if (current !== this.detailGeneration) return; this.detail.set(detail); this.references.set(refs);
-      if (print) setTimeout(() => window.print());
+      if (print) this.printer.print({ document: 'disassembly', isCurrent: () => this.detail() === detail });
     }, error: e => { if (current === this.detailGeneration) this.showError(e); } }); }
   print(row: DisassemblySummary): void { this.view(row, true); }
   submit(row: DisassemblySummary): void { if (this.busy()) return; this.busy.set(true); const current = this.generation;

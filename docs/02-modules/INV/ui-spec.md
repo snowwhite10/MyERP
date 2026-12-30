@@ -18,7 +18,7 @@ WU-INV-020d 只定義供 SCM 使用的內部唯讀 Application 契約，無新�
 | REQ_IO_A4.11.2 | Disassembly List (Table) | Show number, date, consumed item, quantity, status and version. | Open saved records. | Paged table | VIEW | REQ_IO_A4.11.1 | Developer | REQ_F4114.5.1 |
 | REQ_IO_A4.11.3 | Saved Detail (Panel) | Show source, outputs, allocation, tracking, posted cost and approval history. | Review actual outcome. | Panel | VIEW | REQ_IO_A4.11.2 | Developer | REQ_F4114.5.1, REQ_F4114.5.5 |
 | REQ_IO_A4.11.4 | Submit / Delete (Button) | Submit or confirm draft deletion with state and permission reasons. | Control lifecycle. | Button | SUBMIT / DELETE; draft | REQ_IO_A4.11.2 | Developer | REQ_F4114.5.4, REQ_F4114.5.6 |
-| REQ_IO_A4.11.5 | Print / Export (Button) | Print saved detail or export all filtered pages to formula-safe UTF-8 CSV. | Keep review records. | Button | VIEW | REQ_IO_A4.11.2 | Developer | REQ_F4114.5.1 |
+| REQ_IO_A4.11.5 | Print / Export (Button) | Print saved detail or export all filtered pages to formula-safe UTF-8 CSV. The print has the company header, with the logo and stamp when switched on. | Keep review records. | Button | VIEW | REQ_IO_A4.11.2 | Developer | REQ_F4114.5.1 |
 | REQ_IO_A4.12.1 | Business Date / Remark (Input) | Set date and optional note. | Describe disassembly. | Date / text | Remark ≤ 1000 | None | Developer | REQ_F4114.5.2 |
 | REQ_IO_A4.12.2 | Finished Source (Select) | Choose active item, source warehouse/location and tracking. | Identify consumed stock. | MD IDs / tracking | Current company | REQ_IO_A4.18.1 | Developer | REQ_F4114.5.2 |
 | REQ_IO_A4.12.3 | Finished Quantity (Input) | Enter positive base-unit quantity. | Define consumption. | Decimal(19,6) | > 0 | REQ_IO_A4.12.2 | Developer | REQ_F4114.5.2 |
@@ -84,7 +84,7 @@ WU-INV-020d 只定義供 SCM 使用的內部唯讀 Application 契約，無新�
 | REQ_IO_A4.8.2 | Assembly List (Table) | Show document number, date, finished item, quantity, status and version. | Open saved records. | Paged table | VIEW | REQ_IO_A4.8.1 | Developer | REQ_F4114.4.1 |
 | REQ_IO_A4.8.3 | Assembly Detail (Panel) | Show saved finished and component lines, tracking, costs and approval history. | Review the actual posted result. | Panel | VIEW | REQ_IO_A4.8.2 | Developer | REQ_F4114.4.1 |
 | REQ_IO_A4.8.4 | Submit / Delete (Button) | Submit draft or confirm draft deletion; show state and permission reasons when disabled. | Control document lifecycle. | Button | SUBMIT / DELETE, draft only | REQ_IO_A4.8.2 | Developer | REQ_F4114.4.4, REQ_F4114.4.6 |
-| REQ_IO_A4.8.5 | Print / Export (Button) | Print saved detail or export all filtered pages as formula-safe UTF-8 CSV. | Keep review records. | Button | VIEW | REQ_IO_A4.8.2 | Developer | REQ_F4114.4.1 |
+| REQ_IO_A4.8.5 | Print / Export (Button) | Print saved detail or export all filtered pages as formula-safe UTF-8 CSV. The print has the company header, with the logo and stamp when switched on. | Keep review records. | Button | VIEW | REQ_IO_A4.8.2 | Developer | REQ_F4114.4.1 |
 | REQ_IO_A4.9.1 | Business Date / Remark (Input) | Set assembly date and optional remark. | Describe assembly work. | Date / text | Valid date; remark ≤ 1000 | None | Developer | REQ_F4114.4.2 |
 | REQ_IO_A4.9.2 | Finished Item / Destination (Select) | Choose active finished item, warehouse and optional location through authorized paged selector. | Set the receipt key. | MD IDs | Current company | REQ_IO_A4.18.1 | Developer | REQ_F4114.4.2 |
 | REQ_IO_A4.9.3 | Finished Quantity / Tracking (Input) | Enter positive six-place base quantity and lot or serial numbers. | Define output. | Decimal / text | Tracking matches quantity | REQ_IO_A4.9.2 | Developer | REQ_F4114.4.2 |
@@ -165,7 +165,7 @@ WU-INV-018 QA 補充：選擇框分別提示沒有可選資料、搜尋無結果
 | REQ_IO_A4.22.2 | Stocktake List (Table) | Show paged company stocktakes with line and counted counts; open detail to inspect approval state. | Review records. | Table | VIEW; server paging | REQ_IO_A4.22.1 | Developer | REQ_F4114.7.3 |
 | REQ_IO_A4.22.3 | Gain and Loss Report (Panel) | Show MD item, warehouse and location names, book, counted, net difference, gain/loss quantities and type per line, plus each lot or serial and full-document totals. | Review inventory profit and loss. | Panel | VIEW; difference-only toggle (gain/loss at tracking granularity) | REQ_IO_A4.22.2 | Developer | REQ_F4114.7.2 |
 | REQ_IO_A4.22.4 | Submit / Delete (Button) | Submit a draft or delete a draft with confirmation. | Control lifecycle. | Button | SUBMIT / DELETE | REQ_IO_A4.22.2 | Developer | REQ_F4114.7.5, REQ_F4114.7.7 |
-| REQ_IO_A4.22.5 | Print / Export (Button) | Print the gain and loss report or fetch every page under current filters for UTF-8 CSV with spreadsheet formula neutralization. | Keep stocktake records. | Button | VIEW | REQ_IO_A4.22.3 | Developer | REQ_F4114.7.2 |
+| REQ_IO_A4.22.5 | Print / Export (Button) | Print the gain and loss report or fetch every page under current filters for UTF-8 CSV with spreadsheet formula neutralization. The print has the company header, with the logo and stamp when switched on. | Keep stocktake records. | Button | VIEW | REQ_IO_A4.22.3 | Developer | REQ_F4114.7.2 |
 
 ## WU-INV-009b 庫存調撥介面（已實作）
 
@@ -193,7 +193,7 @@ MyERP 介面次序固定 4.4.1.4.14 建立、5.16 查看、5.17 編輯。路由 
 | REQ_IO_A4.15.2 | Transfer List (Table) | Show paged company transfers, quantity and approval state. | Review records. | Table | VIEW | REQ_IO_A4.15.1 | Developer | REQ_F4114.6.1 |
 | REQ_IO_A4.15.3 | Detail (Panel) | Show stored lines, both locations, tracking and approval. | Inspect movement pair. | Panel | VIEW | REQ_IO_A4.15.2 | Developer | REQ_F4114.6.1 |
 | REQ_IO_A4.15.4 | Submit / Delete (Button) | Submit a draft or delete a draft with confirmation. | Control lifecycle. | Button | SUBMIT / DELETE | REQ_IO_A4.15.2 | Developer | REQ_F4114.6.4, REQ_F4114.6.6 |
-| REQ_IO_A4.15.5 | Print / Export (Button) | Print detail or export filtered records to safe UTF-8 CSV. | Keep transfer records. | Button | VIEW | REQ_IO_A4.15.2 | Developer | REQ_F4114.6.1 |
+| REQ_IO_A4.15.5 | Print / Export (Button) | Print detail or export filtered records to safe UTF-8 CSV. The print has the company header, with the logo and stamp when switched on. | Keep transfer records. | Button | VIEW | REQ_IO_A4.15.2 | Developer | REQ_F4114.6.1 |
 | REQ_IO_A4.16.1 | Business Date / Remark (Input) | Revise a draft or rejected transfer. | Correct header. | Date / text | Editable status | None | Developer | REQ_F4114.6.3 |
 | REQ_IO_A4.16.2 | Source / Destination (Dropdown) | Revise both balance keys per line. | Correct route. | MD IDs | Different active keys | REQ_IO_A4.16.1 | Developer | REQ_F4114.6.3 |
 | REQ_IO_A4.16.3 | Quantity / Tracking (Input) | Revise quantity and matching lot or serial list. | Correct moved units. | Decimal(19,6) / text | Tracking total equals quantity at submit | REQ_IO_A4.16.2 | Developer | REQ_F4114.6.3 |
@@ -221,7 +221,7 @@ WU-INV-018 的 5.1 QA：無篩選零資料與套用篩選無結果使用不同�
 | REQ_IO_A4.19.3 | Keyword (Textbox) | Match remark or request key. | Find a batch. | Text | Partial match | None | Developer | REQ_F4114.11.1 |
 | REQ_IO_A4.19.4 | Batch List (Table) | Paged batches with lines, quantity, amount, remark and posted time (yyyy-MM-dd HH:mm). | Review opening stock. | Table | Authorized company | REQ_IO_A4.19.1 | Developer | REQ_F4114.11.1 |
 | REQ_IO_A4.19.5 | Batch Detail (Panel) | Lines by line number with MD names, quantity, unit cost and amount. | Inspect a batch. | Table | Authorized company | REQ_IO_A4.19.4 | Developer | REQ_F4114.11.1 |
-| REQ_IO_A4.19.6 | Print / Export (Button) | Print one batch; export filtered batches as formula-safe UTF-8 CSV. | Keep records. | Button | Authorized | REQ_IO_A4.19.4 | Developer | REQ_F4114.11.1 |
+| REQ_IO_A4.19.6 | Print / Export (Button) | Print one batch; export filtered batches as formula-safe UTF-8 CSV. The print has the company header, with the logo and stamp when switched on. | Keep records. | Button | Authorized | REQ_IO_A4.19.4 | Developer | REQ_F4114.11.1 |
 | REQ_IO_A4.20.1 | Opening Date (Date Picker) | Date the opening balance takes effect. | Set start of stock history. | Date | ≤ today; ≤ earliest movement | None | Developer | REQ_F4114.11.2, REQ_F4114.11.3 |
 | REQ_IO_A4.20.2 | Item / Warehouse / Location (Dropdown) | Active MD references per line; location limited to the warehouse. | Identify balance key. | ID | Active, current company | REQ_IO_A4.20.1 | Developer | REQ_F4114.11.3 |
 | REQ_IO_A4.20.3 | Quantity / Unit Cost (Textbox) | Base-unit quantity and unit cost. | Value opening stock. | Decimal(6) | Quantity > 0; cost ≥ 0 | REQ_IO_A4.20.2 | Developer | REQ_F4114.11.3 |
@@ -249,7 +249,7 @@ WU-INV-018 的 5.1 QA：無篩選零資料與套用篩選無結果使用不同�
 | REQ_IO_A4.1.7 | Direction (Dropdown) | Filter inward or outward movements. | Limit history. | In / Out | Posted directions | REQ_IO_A4.1.2 | Developer | REQ_F4114.1.2 |
 | REQ_IO_A4.1.8 | Search (Button) | Apply selected filters. | Refresh result. | Button | Authorized | REQ_IO_A4.1.3 | Developer | REQ_F4114.1.1, REQ_F4114.1.2 |
 | REQ_IO_A4.1.9 | Stock Results (Table) | Show paged balances or movement details with MD names. | Inspect company stock. | Table | Authorized company | REQ_IO_A4.1.1, REQ_IO_A4.1.2 | Developer | REQ_F4114.1.1, REQ_F4114.1.2, REQ_F4114.10.3 |
-| REQ_IO_A4.1.10 | Print (Button) | Print all filtered rows. | Produce stock register. | Button | Authorized | REQ_IO_A4.1.9 | Developer | REQ_F4114.1.1, REQ_F4114.1.2 |
+| REQ_IO_A4.1.10 | Print (Button) | Print all filtered rows. The print has the company header, with the logo and stamp when switched on. | Produce stock register. | Button | Authorized | REQ_IO_A4.1.9 | Developer | REQ_F4114.1.1, REQ_F4114.1.2 |
 | REQ_IO_A4.1.11 | Export (Button) | Download safe CSV for Excel. | Analyze filtered stock. | Button | Authorized | REQ_IO_A4.1.9 | Developer | REQ_F4114.1.1, REQ_F4114.1.2 |
 
 WU-INV-001 無使用者頁面；前端在 WU-INV-004 起隨業務單據加入三語、暗色模式、路由權限與 Playwright 驗收。庫存查詢介面由 WU-INV-006 實作，期初庫存介面 4.4.1.7.14 由 WU-INV-007 實作。
@@ -279,7 +279,7 @@ WU-INV-001 無使用者頁面；前端在 WU-INV-004 起隨業務單據加入三
 | REQ_IO_A4.2.7 | Save Draft (Button) | Save without posting stock. | Create receipt draft. | Button | Authorized | REQ_IO_A4.2.1 | Developer | REQ_F4114.2.2 |
 | REQ_IO_A4.3.1 | Receipt List (Table) | Company-scoped paged receipts. | View records and state. | Table | Current company | None | Developer | REQ_F4114.2.1 |
 | REQ_IO_A4.3.2 | Submit (Button) | Submit draft for SYS approval. | Start approval. | Button | Draft only | REQ_IO_A4.3.1 | Developer | REQ_F4114.2.4 |
-| REQ_IO_A4.3.3 | Print (Button) | Print saved receipt. | Produce document copy. | Button | Authorized | REQ_IO_A4.3.1 | Developer | REQ_F4114.2.1 |
+| REQ_IO_A4.3.3 | Print (Button) | Print saved receipt. The print has the company header, with the logo and stamp when switched on. | Produce document copy. | Button | Authorized | REQ_IO_A4.3.1 | Developer | REQ_F4114.2.1 |
 | REQ_IO_A4.3.4 | Export (Button) | Export filtered records. | Share receipt register. | Button | Authorized | REQ_IO_A4.3.1 | Developer | REQ_F4114.2.1 |
 | REQ_IO_A4.3.5 | Delete (Button) | Soft-delete a draft. | Withdraw unused receipt. | Button | Draft only | REQ_IO_A4.3.1 | Developer | REQ_F4114.2.6 |
 | REQ_IO_A4.3.6 | Filters (Input / Dropdown) | Filters saved receipts and searches or resets the list. | Find a saved receipt. | Text / date / status | Current company | REQ_IO_A4.3.1 | Developer | REQ_F4114.2.1 |
@@ -312,7 +312,7 @@ WU-INV-REC-FORM-ATTR：5.2／5.4 輸入欄固定 `name`（`businessDate`、`rema
 | REQ_IO_A4.5.7 | Save Draft (Button) | Save without posting stock; invalid values stay on the form, and unsaved navigation requires confirmation. | Create issue draft. | Button | Authorized | REQ_IO_A4.5.1 | Developer | REQ_F4114.3.2 |
 | REQ_IO_A4.6.1 | Issue List (Table) | Company-scoped paged issues. | View records. | Table | Current company | None | Developer | REQ_F4114.3.1 |
 | REQ_IO_A4.6.2 | Submit (Button) | Submit draft to SYS. | Start approval. | Button | Draft only | REQ_IO_A4.6.1 | Developer | REQ_F4114.3.4 |
-| REQ_IO_A4.6.3 | Print (Button) | Print saved issue. | Produce document copy. | Button | Authorized | REQ_IO_A4.6.1 | Developer | REQ_F4114.3.1 |
+| REQ_IO_A4.6.3 | Print (Button) | Print saved issue. The print has the company header, with the logo and stamp when switched on. | Produce document copy. | Button | Authorized | REQ_IO_A4.6.1 | Developer | REQ_F4114.3.1 |
 | REQ_IO_A4.6.4 | Export (Button) | Export filtered issues. | Share issue register. | Button | Authorized | REQ_IO_A4.6.1 | Developer | REQ_F4114.3.1 |
 | REQ_IO_A4.6.5 | Delete (Button) | Soft-delete draft. | Withdraw unused issue. | Button | Draft only | REQ_IO_A4.6.1 | Developer | REQ_F4114.3.6 |
 | REQ_IO_A4.6.6 | Filters (Input / Dropdown) | Filters saved issues and searches or resets the list. | Find a saved issue. | Text / date / status | Current company | REQ_IO_A4.6.1 | Developer | REQ_F4114.3.1 |

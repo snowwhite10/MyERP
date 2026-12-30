@@ -8,6 +8,7 @@ import { NzButtonModule } from 'ng-zorro-antd/button';
 import { NzTableModule, NzTableQueryParams } from 'ng-zorro-antd/table';
 import { forkJoin, map, Observable, of, skip, switchMap } from 'rxjs';
 import { PermissionService } from '../../core/auth/permission.service';
+import { DocumentPrintService } from '../../shared/printing/document-print.service';
 import { CompanyContextService } from '../../core/company/company-context.service';
 import { apiErrorTraceId } from '../../core/http/api-error';
 import { fetchAllPages, OPTION_PAGE_SIZE } from '../../shared/list-page/fetch-all-pages';
@@ -65,6 +66,7 @@ export class StockQueryPage {
   private readonly itemApi = inject(ItemService);
   private readonly warehouseApi = inject(WarehouseService);
   private readonly permissions = inject(PermissionService);
+  private readonly printer = inject(DocumentPrintService);
   private readonly company = inject(CompanyContextService);
   private readonly route = inject(ActivatedRoute, { optional: true });
   private readonly router = inject(Router, { optional: true });
@@ -228,8 +230,7 @@ export class StockQueryPage {
   }
   print(): void { if (this.exporting()) return; this.exporting.set(true); this.error.set(null);
     this.snapshot().subscribe({ next: rows => { this.printRows.set(rows);
-      // Give Angular a rendering turn after all MD names are available.
-      setTimeout(() => { window.print(); this.exporting.set(false); });
+      this.printer.print({ isCurrent: () => this.printRows() === rows, done: () => this.exporting.set(false) });
     }, error: e => { this.showError(e); this.exporting.set(false); } }); }
   exportCsv(): void { if (this.exporting()) return; this.exporting.set(true); this.error.set(null);
     const tab = this.tab(); this.snapshot().subscribe({ next: rows => {

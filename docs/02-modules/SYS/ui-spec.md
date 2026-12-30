@@ -360,7 +360,7 @@ WU-UI-ENTERSUBMIT（2026-12-19T04:08:46+08:00）：本模組有 `(ngSubmit)` 的
 
 | Interface No. | Interface | Related REQ_F |
 |---|---|---|
-| 7.51 | Print Settings Edit Interface | REQ_F4117.16.1, REQ_F4117.16.2 |
+| 7.51 | Print Settings Edit Interface | REQ_F4117.16.1, REQ_F4117.16.2, REQ_F4117.16.3 |
 
 路由 `/sys/print-settings`（`data: { view: 'print' }`、`permissionGuard('SYS.PARAMETER.VIEW')`、`canDeactivate: [unsavedChangesGuard]`，選單 `layout-menu-sys-print-settings`）。重用 8.55 的 `ParameterSettings` 元件（ADR-027）：`view` 輸入（路由資料綁定）為 `print` 時標題為「列印設定」，只顯示 `print` 分組；8.55 則排除此分組。
 
@@ -368,15 +368,15 @@ WU-UI-ENTERSUBMIT（2026-12-19T04:08:46+08:00）：本模組有 `(ngSubmit)` 的
 
 | Requirement ID | Item | Description | Purpose | Format | Valid Range | Related I/O | Author | Related REQ_F |
 |---|---|---|---|---|---|---|---|---|
-| REQ_IO_A7.51.1 | Company Name (Input) | Input box for the printed company name. | Enable the user to set the document header. | Text | At most 100 characters; when blank, the company master name is used | None | Developer | REQ_F4117.16.1, REQ_F4117.16.2 |
-| REQ_IO_A7.51.2 | Address (Input) | Input box for the address. | Enable the user to set the document header. | Text | At most 200 characters | None | Developer | REQ_F4117.16.1, REQ_F4117.16.2 |
-| REQ_IO_A7.51.3 | Postal Code (Input) | Input box for the postal code. | Enable the user to set the document header. | Text | At most 10 characters | None | Developer | REQ_F4117.16.1, REQ_F4117.16.2 |
-| REQ_IO_A7.51.4 | Phone (Input) | Input box for the phone number. | Enable the user to set the document header. | Text | At most 30 characters | None | Developer | REQ_F4117.16.1, REQ_F4117.16.2 |
-| REQ_IO_A7.51.5 | Fax (Input) | Input box for the fax number. | Enable the user to set the document header. | Text | At most 30 characters | None | Developer | REQ_F4117.16.1, REQ_F4117.16.2 |
-| REQ_IO_A7.51.6 | Purchase Order Footer (Textarea) | Text area for the purchase order footer remark. | Enable the user to save the purchase order footer remark. | Text (multi-line) | At most 500 characters | None | Developer | REQ_F4117.16.1, REQ_F4117.16.2 |
-| REQ_IO_A7.51.7 | Sales Delivery Footer (Textarea) | Text area for the sales delivery footer remark. | Enable the user to save the delivery note footer remark. | Text (multi-line) | At most 500 characters | None | Developer | REQ_F4117.16.1, REQ_F4117.16.2 |
-| REQ_IO_A7.51.8 | Print Logo (Switch) | Switch to print the logo. | Enable the user to save the choice for the logo. | `true` / `false` | Default No | None | Developer | REQ_F4117.16.1, REQ_F4117.16.2 |
-| REQ_IO_A7.51.9 | Print Stamp (Switch) | Switch to print the stamp. | Enable the user to save the choice for the company stamp. | `true` / `false` | Default No | None | Developer | REQ_F4117.16.1, REQ_F4117.16.2 |
+| REQ_IO_A7.51.1 | Company Name (Input) | Input box for the printed company name. | Enable the user to set the document header. | Text | At most 100 characters; when blank, the company master name is used | None | Developer | REQ_F4117.16.1, REQ_F4117.16.2, REQ_F4117.16.3 |
+| REQ_IO_A7.51.2 | Address (Input) | Input box for the address. | Enable the user to set the document header. | Text | At most 200 characters | None | Developer | REQ_F4117.16.1, REQ_F4117.16.2, REQ_F4117.16.3 |
+| REQ_IO_A7.51.3 | Postal Code (Input) | Input box for the postal code. | Enable the user to set the document header. | Text | At most 10 characters | None | Developer | REQ_F4117.16.1, REQ_F4117.16.2, REQ_F4117.16.3 |
+| REQ_IO_A7.51.4 | Phone (Input) | Input box for the phone number. | Enable the user to set the document header. | Text | At most 30 characters | None | Developer | REQ_F4117.16.1, REQ_F4117.16.2, REQ_F4117.16.3 |
+| REQ_IO_A7.51.5 | Fax (Input) | Input box for the fax number. | Enable the user to set the document header. | Text | At most 30 characters | None | Developer | REQ_F4117.16.1, REQ_F4117.16.2, REQ_F4117.16.3 |
+| REQ_IO_A7.51.6 | Purchase Order Footer (Textarea) | Text area for the purchase order footer remark. | Enable the user to save the purchase order footer remark. | Text (multi-line) | At most 500 characters | None | Developer | REQ_F4117.16.1, REQ_F4117.16.2, REQ_F4117.16.3 |
+| REQ_IO_A7.51.7 | Sales Delivery Footer (Textarea) | Text area for the sales delivery footer remark. | Enable the user to save the delivery note footer remark. | Text (multi-line) | At most 500 characters | None | Developer | REQ_F4117.16.1, REQ_F4117.16.2, REQ_F4117.16.3 |
+| REQ_IO_A7.51.8 | Print Logo (Switch) | Switch to print the logo. | Enable the user to save the choice for the logo. | `true` / `false` | Default No | None | Developer | REQ_F4117.16.1, REQ_F4117.16.2, REQ_F4117.17.3 |
+| REQ_IO_A7.51.9 | Print Stamp (Switch) | Switch to print the stamp. | Enable the user to save the choice for the company stamp. | `true` / `false` | Default No | None | Developer | REQ_F4117.16.1, REQ_F4117.16.2, REQ_F4117.17.3 |
 | REQ_IO_A7.51.10 | Header Preview (Panel) | Panel previewing the header. | Enable the user to check the layout before saving. | Read-only | Updated in real time from the draft | REQ_IO_A7.51.1, REQ_IO_A7.51.2, REQ_IO_A7.51.3, REQ_IO_A7.51.4, REQ_IO_A7.51.5, REQ_IO_A7.51.8, REQ_IO_A7.51.9 | Developer | REQ_F4117.16.1 |
 | REQ_IO_A7.51.11 | Save (Button) | Button to save the print settings. | Enable the user to save all changed print settings in one batch. | Button | EDIT required; sends only changed items with `version` | REQ_IO_A7.51.1, REQ_IO_A7.51.2, REQ_IO_A7.51.3, REQ_IO_A7.51.4, REQ_IO_A7.51.5, REQ_IO_A7.51.6, REQ_IO_A7.51.7, REQ_IO_A7.51.8, REQ_IO_A7.51.9 | Developer | REQ_F4117.16.2 |
 
@@ -384,7 +384,7 @@ WU-UI-ENTERSUBMIT（2026-12-19T04:08:46+08:00）：本模組有 `(ngSubmit)` 的
 
 | Interface No. | Interface | Related REQ_F |
 |---|---|---|
-| 7.52 | Logo & Stamp Edit Interface | REQ_F4117.17.1, REQ_F4117.17.2 |
+| 7.52 | Logo & Stamp Edit Interface | REQ_F4117.17.1, REQ_F4117.17.2, REQ_F4117.17.3 |
 
 路由 `/sys/logo-stamp`（`permissionGuard('SYS.PARAMETER.VIEW')`，選單 `layout-menu-sys-logo-stamp`「Logo 與印章」），元件 `src/frontend/src/app/modules/sys/company-images/company-images.ts`。
 
@@ -392,8 +392,8 @@ WU-UI-ENTERSUBMIT（2026-12-19T04:08:46+08:00）：本模組有 `(ngSubmit)` 的
 
 | Requirement ID | Item | Description | Purpose | Format | Valid Range | Related I/O | Author | Related REQ_F |
 |---|---|---|---|---|---|---|---|---|
-| REQ_IO_A7.52.1 | Logo Preview (Image) | Image previewing the logo. | Enable the user to check the current logo. | Read-only image | PNG / JPEG | None | Developer | REQ_F4117.17.1 |
-| REQ_IO_A7.52.2 | Stamp Preview (Image) | Image previewing the stamp. | Enable the user to check the current stamp. | Read-only image | PNG / JPEG | None | Developer | REQ_F4117.17.1 |
+| REQ_IO_A7.52.1 | Logo Preview (Image) | Image previewing the logo. | Enable the user to check the current logo. | Read-only image | PNG / JPEG | None | Developer | REQ_F4117.17.1, REQ_F4117.17.3 |
+| REQ_IO_A7.52.2 | Stamp Preview (Image) | Image previewing the stamp. | Enable the user to check the current stamp. | Read-only image | PNG / JPEG | None | Developer | REQ_F4117.17.1, REQ_F4117.17.3 |
 | REQ_IO_A7.52.3 | Image Details (Text) | Text showing the file details. | Enable the user to see the file name, size, width, height and upload time. | Read-only | - | REQ_IO_A7.52.1, REQ_IO_A7.52.2 | Developer | REQ_F4117.17.1 |
 | REQ_IO_A7.52.4 | Upload / Replace (Button) | Button to upload or replace the image. | Enable the user to select an image file and upload it. | File (`accept="image/png,image/jpeg"`) | EDIT required; PNG / JPEG, 1 MB, width and height 16–2048 pixels | REQ_IO_A7.52.1, REQ_IO_A7.52.2 | Developer | REQ_F4117.17.2 |
 | REQ_IO_A7.52.5 | Delete (Button) | Button to delete the image. | Enable the user to delete the image. | Button | EDIT required; deletes with `version` after confirmation | REQ_IO_A7.52.1, REQ_IO_A7.52.2 | Developer | REQ_F4117.17.2 |

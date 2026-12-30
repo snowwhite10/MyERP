@@ -1264,6 +1264,7 @@ Mutation check: removing the warehouse/location filter from the INV lot query ma
 | SD-DEL-HTTP-010 | Related | After MD deactivates the warehouse it is still labelled with `warehouseActive=false`; after the location is soft-deleted its labels and `locationActive` are null. | I | REQ_IO_A2.7.13 |
 | SD-DEL-UI-014 | Normal/related | List detail shows "W1 · Main", "—" for no location, "B6 · Bin 6 (inactive)"; a reply without labels shows "Deleted warehouse (ID 2)" / "Deleted location (ID 6)". | U | REQ_IO_A2.7.13 |
 | SD-DEL-UI-015 | Normal/related | E2E: zh-Hant and en labels, inactive mark, deleted fallback, headers no longer say "ID"; light/dark screenshots `2.7-references-*`. Data: read-only display of the mocked detail (no change to assert). | E | REQ_IO_A2.7.13 |
+| SD-DEL-UI-016 | Normal/error | Print re-reads the saved delivery, uses the delivery footer and prints once; a 500 on the re-read shows the trace ID and prints nothing. | U | REQ_IO_A2.7.15 |
 | SD-DEL-ED-050 | Normal/related | Edit page seeds labels from the saved reply, marks an inactive saved warehouse; picking another warehouse replaces the label, clears the mark and the location, and the page is dirty. | U | REQ_IO_A2.9.14 |
 | SD-DEL-ED-011 | Boundary | A reply without labels shows the deleted-ID fallback. | U | REQ_IO_A2.9.14 |
 | SD-DEL-ED-012 | Normal | After save, a just-picked label stays when the receipt has none. | U | REQ_IO_A2.9.14 |

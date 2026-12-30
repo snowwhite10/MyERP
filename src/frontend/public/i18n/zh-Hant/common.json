@@ -93,5 +93,26 @@
   "kpi": {
     "vsPrevious": "較上期",
     "noPrevious": "無上期資料"
+  },
+  "print": {
+    "phone": "電話 {{value}}",
+    "fax": "傳真 {{value}}",
+    "failedTitle": "沒有列印",
+    "failedContent": "無法載入列印抬頭，請再列印一次。",
+    "documents": {
+      "assembly": "組裝入庫單",
+      "disassembly": "拆卸入庫單",
+      "openingStock": "期初庫存單",
+      "otherIssue": "其他出庫單",
+      "otherReceipt": "其他入庫單",
+      "stocktake": "庫存盤點表",
+      "transfer": "庫存調撥單",
+      "requisition": "請購單",
+      "rfq": "詢價單",
+      "purchaseOrder": "採購單",
+      "purchaseReceipt": "採購收貨單",
+      "purchaseReturn": "採購退貨單",
+      "salesDelivery": "銷售出貨單"
+    }
   }
 }

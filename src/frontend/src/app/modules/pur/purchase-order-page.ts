@@ -9,6 +9,7 @@ import { NzButtonModule } from 'ng-zorro-antd/button';
 import { NzTableModule, NzTableQueryParams } from 'ng-zorro-antd/table';
 import { HasPermissionDirective } from '../../core/auth/has-permission.directive';
 import { PermissionService } from '../../core/auth/permission.service';
+import { DocumentPrintService } from '../../shared/printing/document-print.service';
 import { CompanyContextService } from '../../core/company/company-context.service';
 import { apiErrorTraceId } from '../../core/http/api-error';
 import { ApiErrorDisplay } from '../../shared/api-error-display';
@@ -151,27 +152,27 @@ const EMPTY_FILTER: PurchaseOrderFilter = { keyword: '', from: '', to: '', statu
           <div><dt>{{ 'pur.order.baseNet' | translate }}</dt><dd>{{ money(d.baseNet) }}</dd></div>
           <div><dt>{{ 'pur.order.baseTax' | translate }}</dt><dd>{{ money(d.baseTax) }}</dd></div>
           <div><dt>{{ 'pur.order.baseGross' | translate }}</dt><dd data-testid="pur-order-detail-gross">{{ money(d.baseGross) }}</dd></div>
-          <div><dt>{{ 'pur.order.rfq' | translate }}</dt><dd data-testid="pur-order-detail-rfq">{{ d.rfqDocumentNo ?? ('pur.order.manual' | translate) }}</dd></div>
-          <div><dt>{{ 'pur.order.version' | translate }}</dt><dd>{{ d.version }}</dd></div>
+          <div class="screen-only"><dt>{{ 'pur.order.rfq' | translate }}</dt><dd data-testid="pur-order-detail-rfq">{{ d.rfqDocumentNo ?? ('pur.order.manual' | translate) }}</dd></div>
+          <div class="screen-only"><dt>{{ 'pur.order.version' | translate }}</dt><dd>{{ d.version }}</dd></div>
           @if (d.remark) { <div class="wide"><dt>{{ 'pur.order.remark' | translate }}</dt><dd>{{ d.remark }}</dd></div> }
         </dl>
         <h3>{{ 'pur.order.lines' | translate }}</h3>
         <div class="scroll"><table data-testid="pur-order-lines"><thead><tr><th>#</th><th>{{ 'pur.order.item' | translate }}</th>
           <th class="num">{{ 'pur.order.quantity' | translate }}</th><th class="num">{{ 'pur.order.unitPrice' | translate }}</th>
           <th class="num">{{ 'pur.order.taxRate' | translate }}</th><th class="num">{{ 'pur.order.lineGross' | translate }}</th>
-          <th>{{ 'pur.order.award' | translate }}</th><th>{{ 'pur.order.requisition' | translate }}</th>
-          <th class="num">{{ 'pur.order.requisitionQuantity' | translate }}</th><th class="num">{{ 'pur.order.orderedQuantity' | translate }}</th>
-          <th class="num">{{ 'pur.order.remainingQuantity' | translate }}</th></tr></thead>
+          <th class="screen-only">{{ 'pur.order.award' | translate }}</th><th class="screen-only">{{ 'pur.order.requisition' | translate }}</th>
+          <th class="num screen-only">{{ 'pur.order.requisitionQuantity' | translate }}</th><th class="num screen-only">{{ 'pur.order.orderedQuantity' | translate }}</th>
+          <th class="num screen-only">{{ 'pur.order.remainingQuantity' | translate }}</th></tr></thead>
           <tbody>@for (line of d.lines; track line.id) { <tr [attr.data-testid]="'pur-order-line-' + line.lineNo">
             <td>{{ line.lineNo }}</td><td [attr.data-testid]="'pur-order-line-item-' + line.lineNo">{{ item(line) }}</td><td class="num">{{ line.quantity }}</td>
             <td class="num">{{ line.unitPrice }}</td><td class="num">{{ line.taxRatePercent }}%</td><td class="num">{{ money(line.originalGross) }}</td>
-            <td [attr.data-testid]="'pur-order-line-award-' + line.lineNo">{{ award(d, line) }}</td>
-            <td>{{ line.requisitionDocumentNo ? line.requisitionDocumentNo + ' #' + line.requisitionLineNo : '—' }}</td>
-            <td class="num">{{ line.requisitionQuantity ?? '—' }}</td><td class="num">{{ line.requisitionOrderedQuantity ?? '—' }}</td>
-            <td class="num">{{ line.requisitionRemainingQuantity ?? '—' }}</td></tr> }</tbody></table></div>
-        <h3>{{ 'pur.order.approvalHistory' | translate }}</h3>
-        @if (d.approvalHistory.length === 0) { <p class="hint" data-testid="pur-order-no-history">{{ 'pur.order.noHistory' | translate }}</p> }
-        @for (round of d.approvalHistory; track round.instanceId) { <div class="round" [attr.data-testid]="'pur-order-round-' + round.instanceId">
+            <td class="screen-only" [attr.data-testid]="'pur-order-line-award-' + line.lineNo">{{ award(d, line) }}</td>
+            <td class="screen-only">{{ line.requisitionDocumentNo ? line.requisitionDocumentNo + ' #' + line.requisitionLineNo : '—' }}</td>
+            <td class="num screen-only">{{ line.requisitionQuantity ?? '—' }}</td><td class="num screen-only">{{ line.requisitionOrderedQuantity ?? '—' }}</td>
+            <td class="num screen-only">{{ line.requisitionRemainingQuantity ?? '—' }}</td></tr> }</tbody></table></div>
+        <h3 class="screen-only">{{ 'pur.order.approvalHistory' | translate }}</h3>
+        @if (d.approvalHistory.length === 0) { <p class="hint screen-only" data-testid="pur-order-no-history">{{ 'pur.order.noHistory' | translate }}</p> }
+        @for (round of d.approvalHistory; track round.instanceId) { <div class="round screen-only" [attr.data-testid]="'pur-order-round-' + round.instanceId">
           <p><strong>{{ roundLabel(round.status) | translate }}</strong> · {{ 'pur.order.submittedAt' | translate }} {{ time(round.submittedAt) }}</p>
           <ol>@for (step of round.steps; track step.stepNo) { <li>{{ step.name }} — {{ 'pur.requisition.step.' + step.status.toLowerCase() | translate }}
             @if (step.actedAt) { · {{ time(step.actedAt) }} } @if (step.comment) { · “{{ step.comment }}” }</li> }</ol></div> }
@@ -197,11 +198,12 @@ const EMPTY_FILTER: PurchaseOrderFilter = { keyword: '', from: '', to: '', statu
     .cancel textarea[aria-invalid=true]{border-color:var(--erp-color-error-text)}
     .cancel-actions{display:flex;gap:8px;flex-wrap:wrap}.action-details{margin:6px 0 0;padding-left:24px;color:var(--erp-color-error-text);overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
     button:focus-visible,textarea:focus-visible{outline:2px solid var(--erp-color-primary);outline-offset:2px}.round p{margin:0}.round ol{margin:4px 0 0;padding-left:20px}
-    @media print{.orders>header,.filters,.field-error,.export,.export-result,nz-table,erp-api-error-display,.detail-head button,.cancel,.action-error,#pur-order-action-hint{display:none!important}
+    @media print{.orders>header,.filters,.field-error,.export,.export-result,nz-table,erp-api-error-display,.detail-head button,.cancel,.action-error,#pur-order-action-hint,.screen-only{display:none!important}
       .orders{display:block;color:#000;background:#fff}.detail{border:0;padding:0}.detail *{color:#000!important;background:#fff!important;border-color:#bbb!important}.scroll{overflow:visible}}`,
 })
 export class PurchaseOrderPage {
   private readonly api = inject(PurchaseOrderService);
+  private readonly printer = inject(DocumentPrintService);
   private readonly company = inject(CompanyContextService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
@@ -490,7 +492,8 @@ export class PurchaseOrderPage {
         this.rows.update(rows => rows.map(r => r.id === saved.id && (r.status !== saved.status || r.version !== saved.version)
           ? { ...r, status: saved.status, version: saved.version } : r));
         if (!thenPrint) return;
-        setTimeout(() => { if (current !== this.detailGeneration) return; this.printing.set(false); window.print(); });
+        this.printer.print({ document: 'purchaseOrder', isCurrent: () => current === this.detailGeneration,
+          done: () => { if (current === this.detailGeneration) this.printing.set(false); } });
       },
       error: failure => { if (current !== this.detailGeneration) return;
         this.printing.set(false); this.showError(failure);

@@ -5,6 +5,7 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { forkJoin, from, map, mergeMap, Observable, of, toArray } from 'rxjs';
 import { NzButtonModule } from 'ng-zorro-antd/button';
 import { NzTableModule, NzTableQueryParams } from 'ng-zorro-antd/table';
+import { DocumentPrintService } from '../../shared/printing/document-print.service';
 import { CompanyContextService } from '../../core/company/company-context.service';
 import { apiErrorTraceId } from '../../core/http/api-error';
 import { ApiErrorDisplay } from '../../shared/api-error-display';
@@ -53,6 +54,7 @@ import { StocktakeDetail, StocktakeService, StocktakeSummary, StocktakeVariance 
   </section>`,
   styles: `.stocktakes{display:grid;gap:16px;color:var(--erp-color-text)}header,.filters{display:flex;gap:8px;align-items:center;flex-wrap:wrap}header{justify-content:space-between}.filters label{display:grid;gap:4px}h1{font-size:20px;margin:0}.detail{padding:16px;border:1px solid var(--erp-color-border);overflow:auto}.detail table{width:100%;border-collapse:collapse}.detail th,.detail td{padding:8px;border-bottom:1px solid var(--erp-color-border);text-align:left}.detail ul{margin:0;padding-left:18px}@media print{header,.filters,nz-table,.detail>button,.detail label{display:none!important}.detail{border:0}}` })
 export class StocktakePage {
+  private readonly printer = inject(DocumentPrintService);
   private readonly api = inject(StocktakeService); private readonly company = inject(CompanyContextService);
   private readonly itemApi = inject(ItemService); private readonly warehouseApi = inject(WarehouseService);
   private readonly permissions = inject(PermissionService); private readonly dialogs = inject(ErpDialogService);
@@ -95,7 +97,7 @@ export class StocktakePage {
       this.detail.set(detail); this.loadVariance(detail.id, print); }, error: e => this.showError(e) }),
     error: e => this.showError(e) }); }
   private loadVariance(id: number, print = false): void { this.api.variance(id, this.differenceOnly()).subscribe({ next: report => {
-    if (this.detail()?.id !== id) return; this.variance.set(report); if (print) setTimeout(() => window.print());
+    if (this.detail()?.id !== id) return; this.variance.set(report); if (print) this.printer.print({ document: 'stocktake', isCurrent: () => this.variance() === report });
   }, error: e => this.showError(e) }); }
   toggleDifference(value: boolean): void { this.differenceOnly.set(value); if (this.detail()) this.loadVariance(this.detail()!.id); }
   print(row: StocktakeSummary): void { this.view(row, true); }

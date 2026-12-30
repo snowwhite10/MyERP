@@ -162,7 +162,7 @@ src/frontend/src/app/
 ## 10. 匯出、列印與 Captcha
 
 - 匯出 Excel / PDF 由**後端**產生（api-conventions `export`），前端只傳篩選條件與語言。
-- 列印：後端產生 PDF（套用列印設定、Logo 與印章），前端新視窗預覽。
+- 列印：頁面先重新讀取已保存單據，再呼叫 `DocumentPrintService.print({ document })`（`shared/printing`），不直接呼叫 `window.print()`。共用抬頭套用列印設定、Logo 與印章；交給客戶或供應商的單據不得印審批歷史（ADR-310）。
 - Captcha 元件 `erp-captcha`：顯示圖片 + 刷新按鈕 + 數字輸入框（長度 4–6）。
 
 ## 11. 可測試性與無障礙

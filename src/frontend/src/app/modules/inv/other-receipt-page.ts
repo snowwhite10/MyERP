@@ -9,6 +9,7 @@ import { NzTagModule } from 'ng-zorro-antd/tag';
 import { forkJoin, from, mergeMap, toArray } from 'rxjs';
 import { HasPermissionDirective } from '../../core/auth/has-permission.directive';
 import { PermissionService } from '../../core/auth/permission.service';
+import { DocumentPrintService } from '../../shared/printing/document-print.service';
 import { CompanyContextService } from '../../core/company/company-context.service';
 import { apiErrorTraceId } from '../../core/http/api-error';
 import { ErpDialogService } from '../../shared/dialogs/dialog.service';
@@ -76,6 +77,7 @@ export class OtherReceiptPage {
   private readonly api = inject(OtherReceiptService);
   private readonly itemApi = inject(ItemService);
   private readonly warehouseApi = inject(WarehouseService);
+  private readonly printer = inject(DocumentPrintService);
   private readonly company = inject(CompanyContextService);
   private readonly permissions = inject(PermissionService);
   private readonly dialogs = inject(ErpDialogService);
@@ -142,7 +144,7 @@ export class OtherReceiptPage {
         locations: forkJoin(warehouseIds.map(id => fetchAllPages(page => this.warehouseApi.listLocations(id, { page, pageSize: OPTION_PAGE_SIZE })))) }).subscribe({
         next: names => { this.items.set(names.items); this.warehouses.set(names.warehouses);
           this.locationMap.set(Object.fromEntries(warehouseIds.map((id, i) => [id, names.locations[i]])));
-          this.detail.set(d); setTimeout(() => window.print()); },
+          this.detail.set(d); this.printer.print({ document: 'otherReceipt', isCurrent: () => this.detail() === d }); },
         error: e => this.showError(e),
       });
     }, error: e => this.showError(e) });

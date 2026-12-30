@@ -9,6 +9,7 @@ import { NzButtonModule } from 'ng-zorro-antd/button';
 import { NzTableModule, NzTableQueryParams } from 'ng-zorro-antd/table';
 import { NzTagModule } from 'ng-zorro-antd/tag';
 import { PermissionService } from '../../core/auth/permission.service';
+import { DocumentPrintService } from '../../shared/printing/document-print.service';
 import { CompanyContextService } from '../../core/company/company-context.service';
 import { apiErrorKey, apiErrorTraceId } from '../../core/http/api-error';
 import { ApiErrorDisplay } from '../../shared/api-error-display';
@@ -98,19 +99,20 @@ function validDate(value: string): boolean {
           @if (saved.status === 'Draft' && permissions.has('SAL.DELIVERY.SUBMIT')) { <button nz-button type="button" (click)="submit()" [nzLoading]="acting() === 'submit'" [disabled]="actionLocked()" data-testid="sd-delivery-submit">{{ 'sd.delivery.action.submit' | translate }}</button> }
           @if (saved.status === 'Pending' && permissions.has('SAL.DELIVERY.SUBMIT')) { <button nz-button type="button" (click)="withdraw()" [nzLoading]="acting() === 'withdraw'" [disabled]="actionLocked()" data-testid="sd-delivery-withdraw">{{ 'sd.delivery.action.withdraw' | translate }}</button> }
           @if (saved.status === 'Draft' && permissions.has('SAL.DELIVERY.DELETE')) { <button nz-button nzDanger type="button" (click)="remove()" [nzLoading]="acting() === 'delete'" [disabled]="actionLocked()" data-testid="sd-delivery-delete">{{ 'sd.delivery.action.delete' | translate }}</button> }
+          <button nz-button type="button" (click)="print()" [nzLoading]="printing()" [disabled]="printing() || acting() !== null" data-testid="sd-delivery-print">{{ (printing() ? 'sd.delivery.printing' : 'sd.delivery.print') | translate }}</button>
           <button nz-button type="button" (click)="close()" data-testid="sd-delivery-close">{{ 'sd.delivery.close' | translate }}</button></header>
         <p><strong>{{ 'sd.delivery.status' | translate }}:</strong> <nz-tag [nzColor]="statusColor(saved.status)" data-testid="sd-delivery-detail-status">{{ statusKey(saved.status) | translate }}</nz-tag></p>
         <nz-alert nzType="info" nzShowIcon [nzMessage]="stateKey(saved.status) | translate" data-testid="sd-delivery-state" />
         @if (saved.status === 'Rejected' && permissions.has('SAL.DELIVERY.SUBMIT')) { <p class="hint" role="status" data-testid="sd-delivery-rejected-hint">{{ 'sd.delivery.action.rejectedHint' | translate }}</p> }
         <p>{{ 'sd.delivery.order' | translate }}: {{ saved.orderDocumentNo }} · {{ 'sd.delivery.customer' | translate }}: {{ saved.customerCode }} · {{ saved.customerName }}</p>
-        <p>{{ 'sd.delivery.date' | translate }}: {{ saved.businessDate }} · {{ 'sd.delivery.version' | translate }}: {{ saved.version }}
-          @if (saved.postedAt) { · {{ 'sd.delivery.postedAt' | translate }}: <span data-testid="sd-delivery-posted-at">{{ time(saved.postedAt) }}</span> }</p>
+        <p>{{ 'sd.delivery.date' | translate }}: {{ saved.businessDate }}<span class="screen-only"> · {{ 'sd.delivery.version' | translate }}: {{ saved.version }}
+          @if (saved.postedAt) { · {{ 'sd.delivery.postedAt' | translate }}: <span data-testid="sd-delivery-posted-at">{{ time(saved.postedAt) }}</span> }</span></p>
         @if (saved.remark) { <p class="remark">{{ 'sd.delivery.remark' | translate }}: {{ saved.remark }}</p> }
         <h3>{{ 'sd.delivery.lines' | translate }}</h3>
         <div class="scroll"><table><thead><tr><th>#</th><th>{{ 'sd.delivery.orderLine' | translate }}</th>
           <th>{{ 'sd.delivery.item' | translate }}</th><th>{{ 'sd.delivery.warehouse' | translate }}</th>
           <th>{{ 'sd.delivery.location' | translate }}</th><th class="number">{{ 'sd.delivery.quantity' | translate }}</th>
-          <th>{{ 'sd.delivery.tracking' | translate }}</th><th>{{ 'sd.delivery.invMovement' | translate }}</th></tr></thead><tbody>
+          <th>{{ 'sd.delivery.tracking' | translate }}</th><th class="screen-only">{{ 'sd.delivery.invMovement' | translate }}</th></tr></thead><tbody>
           @for (line of saved.lines; track line.id) { <tr [class.failed]="failedLine(line.lineNo)" [attr.data-testid]="'sd-delivery-line-' + line.id"><td>{{ line.lineNo }}</td>
             <td>{{ line.orderLineNo }}</td><td>{{ line.itemCode }} · {{ line.itemName }}</td>
             <td [attr.data-testid]="'sd-delivery-warehouse-' + line.id">{{ referenceLabel(line.warehouseCode, line.warehouseName) || ('sd.delivery.deletedWarehouse' | translate: { id: line.warehouseId }) }}@if (line.warehouseActive === false) {<span class="inactive">{{ 'sd.delivery.inactiveReference' | translate }}</span>}</td>
@@ -119,7 +121,7 @@ function validDate(value: string): boolean {
             <td [attr.data-testid]="'sd-delivery-tracking-' + line.id">@for (pick of line.tracking; track pick.seqNo) {
               <span class="pick">{{ trackingKey(pick) | translate: { value: pick.lotNo ?? pick.serialNo } }} × {{ decimal(pick.quantity) }}</span>
             } @empty { {{ 'sd.delivery.noTracking' | translate }} }</td>
-            <td [attr.data-testid]="'sd-delivery-movement-' + line.id">{{ line.invMovementId ?? ('sd.delivery.notPosted' | translate) }}</td></tr>
+            <td class="screen-only" [attr.data-testid]="'sd-delivery-movement-' + line.id">{{ line.invMovementId ?? ('sd.delivery.notPosted' | translate) }}</td></tr>
             @if (failedLine(line.lineNo)) { <tr class="failed"><td colspan="8" class="line-error" [attr.role]="actionLine()!.lineNos[0] === line.lineNo ? 'alert' : null" [attr.data-testid]="'sd-delivery-line-error-' + line.id">{{ actionLine()!.key | translate }}</td></tr> } }
         </tbody></table></div>
         <section class="history" data-testid="sd-delivery-approval-history">
@@ -133,12 +135,15 @@ function validDate(value: string): boolean {
         </section>
       </section> }
     </section>`,
-  styles: `.head{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}.delivery-page{display:grid;gap:16px;color:var(--erp-color-text);min-width:0}h1,h2,h3,h4{margin:0}.filters,.detail header{display:flex;gap:12px;flex-wrap:wrap;align-items:end}.filters label{display:grid;gap:4px}.filters input,.filters select{min-height:32px;padding:4px;background:var(--erp-color-bg-container);color:var(--erp-color-text);border:1px solid var(--erp-color-border);border-radius:4px}.scroll{overflow-x:auto;min-width:0}.scroll nz-table{display:block;min-width:760px}.detail{border:1px solid var(--erp-color-border);padding:16px;display:grid;gap:12px;min-width:0}.detail p,.detail td{overflow-wrap:break-word}.detail table{width:100%;min-width:860px;border-collapse:collapse}.detail th,.detail td{padding:8px;border-bottom:1px solid var(--erp-color-border);text-align:left;vertical-align:top}.pick{display:block}.inactive{color:var(--erp-color-text-secondary)}.history{display:grid;gap:8px}.round{border-top:1px solid var(--erp-color-border);padding-top:8px}.number{text-align:right!important;font-variant-numeric:tabular-nums}.hint{margin:0;color:var(--erp-color-text-secondary)}.actions{display:flex;gap:8px}.action-error,.line-error{margin:0;color:var(--erp-color-error-text)}.detail tr.failed td{border-bottom-color:var(--erp-color-error-text)}.detail tr.failed td:first-child{box-shadow:inset 3px 0 0 var(--erp-color-error-text)}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--erp-color-primary);outline-offset:2px}`,
+  styles: `.head{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}.delivery-page{display:grid;gap:16px;color:var(--erp-color-text);min-width:0}h1,h2,h3,h4{margin:0}.filters,.detail header{display:flex;gap:12px;flex-wrap:wrap;align-items:end}.filters label{display:grid;gap:4px}.filters input,.filters select{min-height:32px;padding:4px;background:var(--erp-color-bg-container);color:var(--erp-color-text);border:1px solid var(--erp-color-border);border-radius:4px}.scroll{overflow-x:auto;min-width:0}.scroll nz-table{display:block;min-width:760px}.detail{border:1px solid var(--erp-color-border);padding:16px;display:grid;gap:12px;min-width:0}.detail p,.detail td{overflow-wrap:break-word}.detail table{width:100%;min-width:860px;border-collapse:collapse}.detail th,.detail td{padding:8px;border-bottom:1px solid var(--erp-color-border);text-align:left;vertical-align:top}.pick{display:block}.inactive{color:var(--erp-color-text-secondary)}.history{display:grid;gap:8px}.round{border-top:1px solid var(--erp-color-border);padding-top:8px}.number{text-align:right!important;font-variant-numeric:tabular-nums}.hint{margin:0;color:var(--erp-color-text-secondary)}.actions{display:flex;gap:8px}.action-error,.line-error{margin:0;color:var(--erp-color-error-text)}.detail tr.failed td{border-bottom-color:var(--erp-color-error-text)}.detail tr.failed td:first-child{box-shadow:inset 3px 0 0 var(--erp-color-error-text)}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--erp-color-primary);outline-offset:2px}
+    @media print{.head,.filters,.delivery-page>p,.delivery-page>nz-alert,.delivery-page>.actions,.delivery-page>button,.delivery-page>erp-api-error-display,nz-table,.detail>nz-alert,.detail>.hint,.detail header button,.detail header a,.history,.line-error,.screen-only{display:none!important}
+      .delivery-page{display:block;color:#000;background:#fff}.detail{border:0;padding:0}.detail *{color:#000!important;background:#fff!important;border-color:#bbb!important;box-shadow:none!important}.scroll{overflow:visible}.detail table{min-width:0}}`,
 })
 export class SalesDeliveryPage {
   private readonly api = inject(SalesDeliveryService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
+  private readonly printer = inject(DocumentPrintService);
   private readonly company = inject(CompanyContextService);
   private readonly destroy = inject(DestroyRef);
   private readonly dialogs = inject(ErpDialogService);
@@ -150,6 +155,7 @@ export class SalesDeliveryPage {
   readonly sortOrderOf = sortOrderOf;
   readonly rows = signal<SalesDeliverySummary[]>([]);
   readonly detail = signal<SalesDeliveryDetail | null>(null);
+  readonly printing = signal(false);
   readonly loading = signal(false); readonly detailLoading = signal(false);
   readonly total = signal(0); readonly page = signal(1); readonly pageSize = signal(20);
   readonly sort = signal(DEFAULT_SORT); readonly filtered = signal(false);
@@ -234,7 +240,7 @@ export class SalesDeliveryPage {
   private fetch(id: number): void {
     const epoch = ++this.detailEpoch;
     this.selectedDetailId = id;
-    this.detail.set(null); this.detailError.set(null); this.detailTraceId.set(null); this.detailLoading.set(true);
+    this.printing.set(false); this.detail.set(null); this.detailError.set(null); this.detailTraceId.set(null); this.detailLoading.set(true);
     this.api.get(id).subscribe({ next: saved => { if (epoch !== this.detailEpoch) return;
       this.detail.set(saved); this.detailLoading.set(false); this.syncRow(saved); },
     error: failure => { if (epoch !== this.detailEpoch) return;
@@ -242,8 +248,23 @@ export class SalesDeliveryPage {
         apiErrorKey(failure, ['SAL.DELIVERY.NOT_FOUND']));
       this.detailTraceId.set(apiErrorTraceId(failure)); this.detailLoading.set(false); } });
   }
+  /** Print re-reads the saved delivery first; a failed read shows the reason and never opens the print dialog. */
+  print(): void {
+    const saved = this.detail();
+    if (!saved || this.printing() || this.acting() !== null) return;
+    const epoch = ++this.detailEpoch;
+    this.clearAction(); this.actionNotice.set(null); this.detailError.set(null); this.detailTraceId.set(null); this.printing.set(true);
+    this.api.get(saved.id).subscribe({ next: fresh => { if (epoch !== this.detailEpoch) return;
+      this.detail.set(fresh); this.syncRow(fresh);
+      this.printer.print({ document: 'salesDelivery', isCurrent: () => epoch === this.detailEpoch,
+        done: () => { if (epoch === this.detailEpoch) this.printing.set(false); } }); },
+    error: failure => { if (epoch !== this.detailEpoch) return;
+      this.printing.set(false); this.detail.set(null);
+      this.detailError.set(failure instanceof TimeoutError ? 'sd.delivery.timeout' : apiErrorKey(failure, ['SAL.DELIVERY.NOT_FOUND']));
+      this.detailTraceId.set(apiErrorTraceId(failure)); } });
+  }
   retryDetail(): void { if (this.selectedDetailId !== null) this.fetch(this.selectedDetailId); }
-  close(): void { this.clearAction(); this.detailEpoch++; this.selectedDetailId = null; this.detail.set(null); this.detailError.set(null); this.detailLoading.set(false); }
+  close(): void { this.clearAction(); this.detailEpoch++; this.selectedDetailId = null; this.printing.set(false); this.detail.set(null); this.detailError.set(null); this.detailLoading.set(false); }
   actionLocked(): boolean { return this.acting() !== null || !!this.actionStale() || this.detailLoading(); }
   submit(): void { this.command('submit'); }
   withdraw(): void { this.command('withdraw'); }

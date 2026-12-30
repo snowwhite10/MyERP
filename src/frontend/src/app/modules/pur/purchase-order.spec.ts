@@ -14,6 +14,7 @@ import hansErrors from '../../../../public/i18n/zh-Hans/errors.json';
 import hantErrors from '../../../../public/i18n/zh-Hant/errors.json';
 import { provideTestTranslations } from '../../../testing/i18n-fixtures';
 import { PermissionService } from '../../core/auth/permission.service';
+import { DocumentPrintService } from '../../shared/printing/document-print.service';
 import { CompanyContextService } from '../../core/company/company-context.service';
 import { APP_ICONS } from '../../core/icons';
 import { ErpDialogService } from '../../shared/dialogs/dialog.service';
@@ -216,8 +217,13 @@ describe('PUR-PO-UI 介面 3.1 purchase order page', () => {
     ctx.by('pur-order-print')!.click(); ctx.fixture.detectChanges();
     expect(ctx.text('pur-order-print')).toBe('Loading saved order…');
     ctx.http.expectOne(isDetail(1)).flush(detailJson().replace('"version":3', '"version":4').replace('"remark":"Keep terms"', '"remark":"Fresh"'));
-    await settle(); ctx.fixture.detectChanges();
+    expect(printSpy).not.toHaveBeenCalled();
+    ctx.http.expectOne('/api/v1/sys/print-header').flush({ companyName: 'Acme', address: '', postalCode: '', phone: '', fax: '',
+      purchaseOrderFooter: 'PO terms', salesDeliveryFooter: 'Delivery terms', logo: null, stamp: null });
+    await settle(); await settle(); ctx.fixture.detectChanges();
     expect(printSpy).toHaveBeenCalledTimes(1);
+    expect(TestBed.inject(DocumentPrintService).sheet()?.footer).toBe('PO terms');
+    expect(ctx.by('pur-order-print')!.hasAttribute('disabled')).toBe(false);
     expect(ctx.text('pur-order-detail')).toContain('Fresh');
     ctx.by('pur-order-print')!.click();
     ctx.http.expectOne(isDetail(1)).flush(JSON.stringify({ traceId: 'print-500' }), { status: 500, statusText: 'x' });

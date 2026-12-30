@@ -107,7 +107,7 @@ SYS 模組宣告的權限代碼（`SystemPermissions`，ADR-014）：
 | IP 白名單 | `SYS.IP_WHITELIST.VIEW`、`SYS.IP_WHITELIST.CREATE`、`SYS.IP_WHITELIST.EDIT` |
 | 系統參數 | `SYS.PARAMETER.VIEW`、`SYS.PARAMETER.EDIT` |
 
-不需權限代碼的端點：匿名的 `auth/captcha`、`auth/login`、`auth/refresh`；只需登入的自助端點 `auth/logout`、`auth/me`、`auth/authorization`。
+不需權限代碼的端點：匿名的 `auth/captcha`、`auth/login`、`auth/refresh`；只需登入的端點 `auth/logout`、`auth/me`、`auth/authorization`、`print-header`（ADR-310）。
 
 ## 單號規則（WU-SYS-008，ADR-021）
 
@@ -204,6 +204,14 @@ WU-SYS-NUMSEQ-LOCK（ADR-247）：取號在相同公司／規則／週期的交�
 | `SYS.PRINT_SHOW_STAMP` | Boolean | `false` | 是否列印公司印章 |
 
 **進程內讀取介面**（不開放 HTTP）：`MyERP.Modules.System.Contracts.IPrintSettingsReader.GetAsync()` → `PrintSettings(CompanyName, Address, PostalCode, Phone, Fax, PurchaseOrderFooter, SalesDeliveryFooter, ShowLogo, ShowStamp)`（REQ_F4117.16.3）。
+
+**列印抬頭**（REQ_F4117.16.3、REQ_F4117.17.3，ADR-310）：
+
+| 方法 | 路徑 | 權限 | 說明 |
+|---|---|---|---|
+| GET | `/api/v1/sys/print-header` | 已登入並可存取該公司 | `companyName`、`address`、`postalCode`、`phone`、`fax`、`purchaseOrderFooter`、`salesDeliveryFooter`、`logo`／`stamp`（`contentType`、`width`、`height`、Base64 `content`；開關關閉或沒有上傳時為 null）。`Cache-Control: private, no-store` |
+
+不設權限代碼的理由：列印單據的用戶通常沒有 `SYS.PARAMETER.VIEW`，回傳內容本來就印在單據上。
 
 ## Logo 與印章（WU-SYS-010d，ADR-028）
 

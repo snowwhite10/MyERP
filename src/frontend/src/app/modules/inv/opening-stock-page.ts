@@ -7,6 +7,7 @@ import { NzButtonModule } from 'ng-zorro-antd/button';
 import { NzTableModule, NzTableQueryParams } from 'ng-zorro-antd/table';
 import { forkJoin, from, mergeMap, of, toArray } from 'rxjs';
 import { HasPermissionDirective } from '../../core/auth/has-permission.directive';
+import { DocumentPrintService } from '../../shared/printing/document-print.service';
 import { CompanyContextService } from '../../core/company/company-context.service';
 import { apiErrorTraceId } from '../../core/http/api-error';
 import { ApiErrorDisplay } from '../../shared/api-error-display';
@@ -68,6 +69,7 @@ export class OpeningStockPage {
   private readonly api = inject(OpeningStockService);
   private readonly itemApi = inject(ItemService);
   private readonly warehouseApi = inject(WarehouseService);
+  private readonly printer = inject(DocumentPrintService);
   private readonly company = inject(CompanyContextService);
   private readonly route = inject(ActivatedRoute);
   readonly rows = signal<OpeningSummary[]>([]);
@@ -129,7 +131,7 @@ export class OpeningStockPage {
     }, error: e => this.showError(e) });
   }
   view(row: OpeningSummary): void { this.open(row); }
-  print(row: OpeningSummary): void { this.open(row, () => setTimeout(() => window.print())); }
+  print(row: OpeningSummary): void { this.open(row, () => { const printed = this.detail(); this.printer.print({ document: 'openingStock', isCurrent: () => this.detail() === printed }); }); }
   exportCsv(): void {
     if (this.exporting()) return;
     if (this.from && this.to && this.from > this.to) { this.errorTrace.set(null); this.error.set('inv.opening.invalidDates'); return; }

@@ -93,5 +93,26 @@
   "kpi": {
     "vsPrevious": "较上期",
     "noPrevious": "无上期数据"
+  },
+  "print": {
+    "phone": "电话 {{value}}",
+    "fax": "传真 {{value}}",
+    "failedTitle": "没有打印",
+    "failedContent": "无法加载打印抬头，请再打印一次。",
+    "documents": {
+      "assembly": "组装入库单",
+      "disassembly": "拆卸入库单",
+      "openingStock": "期初库存单",
+      "otherIssue": "其他出库单",
+      "otherReceipt": "其他入库单",
+      "stocktake": "库存盘点表",
+      "transfer": "库存调拨单",
+      "requisition": "请购单",
+      "rfq": "询价单",
+      "purchaseOrder": "采购单",
+      "purchaseReceipt": "采购收货单",
+      "purchaseReturn": "采购退货单",
+      "salesDelivery": "销售出货单"
+    }
   }
 }

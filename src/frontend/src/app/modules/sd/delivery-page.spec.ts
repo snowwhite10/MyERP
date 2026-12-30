@@ -8,6 +8,7 @@ import { provideTestTranslations } from '../../../testing/i18n-fixtures';
 import { PermissionService } from '../../core/auth/permission.service';
 import { CompanyContextService } from '../../core/company/company-context.service';
 import { APP_ICONS } from '../../core/icons';
+import { DocumentPrintService } from '../../shared/printing/document-print.service';
 import { MAIN_MENU } from '../../layout/menu';
 import { SalesDeliveryPage } from './delivery-page';
 import { SD_ROUTES } from './sd.routes';
@@ -97,6 +98,31 @@ describe('SD-DEL-UI sales outbound view page', () => {
     fixture.detectChanges();
     expect(text('sd-delivery-warehouse-11')).toBe('Deleted warehouse (ID 2)');
     expect(text('sd-delivery-location-12')).toBe('Deleted location (ID 6)');
+  });
+
+  it('SD-DEL-UI-016 print re-reads the saved delivery, uses the delivery footer, and never prints after a failed read', async () => {
+    const print = vi.spyOn(window, 'print').mockImplementation(() => undefined);
+    const settle = async () => { for (let i = 0; i < 3; i++) await new Promise(resolve => setTimeout(resolve)); };
+    const { by, text, http, fixture } = create();
+    by('sd-delivery-open-5')!.click();
+    http.expectOne(`${API}/5`).flush(posted);
+    fixture.detectChanges();
+    by('sd-delivery-print')!.click(); fixture.detectChanges();
+    expect(text('sd-delivery-print')).toBe('Loading saved delivery…');
+    http.expectOne(`${API}/5`).flush(posted.replace('"remark":null', '"remark":"Fresh"'));
+    http.expectOne('/api/v1/sys/print-header').flush({ companyName: 'Acme', address: '', postalCode: '', phone: '', fax: '',
+      purchaseOrderFooter: 'PO terms', salesDeliveryFooter: 'Delivery terms', logo: null, stamp: null });
+    await settle(); fixture.detectChanges();
+    expect(print).toHaveBeenCalledTimes(1);
+    expect(TestBed.inject(DocumentPrintService).sheet()?.footer).toBe('Delivery terms');
+    expect(text('sd-delivery-detail')).toContain('Fresh');
+    expect(text('sd-delivery-print')).toBe('Print');
+    by('sd-delivery-print')!.click();
+    http.expectOne(`${API}/5`).flush(JSON.stringify({ traceId: 'print-500' }), { status: 500, statusText: 'x' });
+    await settle(); fixture.detectChanges();
+    expect(print).toHaveBeenCalledTimes(1);
+    expect(text('sd-delivery-detail-error')).toContain('print-500');
+    print.mockRestore();
   });
 
   it('SD-DEL-UI-005 shows posted lines with lot/serial picks, INV movement IDs, posting time and SYS history', () => {
