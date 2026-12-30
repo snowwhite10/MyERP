@@ -362,19 +362,25 @@ test.describe('真實 API 採購發票比對／差異決定／匯出（SQL 讀�
       CONVERT(varchar(40), total_credit) AS credit FROM gl_journal WHERE company_id = ${company} AND id = ${pur.journalId}`))
       .toEqual([{ status: 'Posted', debit: '8.4000', credit: '8.4000' }]);
 
+    const supplier = sql<{ code: string; name: string }>(`SELECT code, name FROM md_supplier WHERE id = ${pur.supplierId}`)[0]!;
+    const supplierLabel = `${supplier.code} · ${supplier.name}`;
+
     await login(page, 'viewer');
     await page.goto('/ap/purchase-sources');
     await page.getByTestId('fi-psource-invoice').fill(String(invoice.id));
     await page.getByTestId('fi-psource-search').click();
     const row = page.getByTestId(`fi-psource-row-${pur.sourceId}`);
     await expect(row).toContainText(`#${pur.journalId}`);
-    await expect(row).toContainText(`#${pur.payableId}`);
-    await expect(row).toContainText(`#${pur.supplierId}`);
+    // Interface 5.28 shows business labels instead of internal IDs; the IDs are checked on the API response below.
+    await expect(page.getByTestId(`fi-psource-view-${pur.sourceId}`)).toHaveText(invoice.number);
+    await expect(page.getByTestId(`fi-psource-supplier-${pur.sourceId}`)).toHaveText(supplierLabel);
+    await expect(row).toContainText('未付清');
     await expect(row).toContainText('8.4 TWD');
     await expect(page.locator('[data-testid^="fi-psource-row-"]')).toHaveCount(1);
     await page.getByTestId(`fi-psource-view-${pur.sourceId}`).click();
     const detail = page.getByTestId('fi-psource-detail');
-    await expect(detail).toContainText(`採購發票 #${invoice.id}`);
+    await expect(page.getByTestId('fi-psource-detail-title')).toHaveText(`採購發票 ${invoice.number}`);
+    await expect(page.getByTestId('fi-psource-detail-supplier')).toHaveText(supplierLabel);
     await expect(detail).toContainText(pur.businessDate);
     await expect(page.getByTestId('fi-psource-gross')).toContainText('8.4 TWD');
     await expect(page.getByTestId('fi-psource-journal')).toHaveText(`#${pur.journalId}`);
@@ -384,8 +390,12 @@ test.describe('真實 API 採購發票比對／差異決定／匯出（SQL 讀�
     await chooseTheme(page, 'dark'); await captureFi(page, 'real-dark-zh-Hant');
     // Recovery by the permanent PUR key resolves the same committed source; a never-posted invoice is reported as missing.
     await page.getByTestId('fi-psource-lookup-id').fill(String(invoice.id));
+    const byKey = page.waitForResponse(response => response.url().endsWith(`/by-key/PurchaseInvoice/${invoice.id}`));
     await page.getByTestId('fi-psource-lookup-button').click();
-    await expect(page.getByTestId('fi-psource-detail')).toContainText(`#${pur.sourceId}`);
+    expect(await (await byKey).json()).toMatchObject({ source: { id: pur.sourceId, sourceId: invoice.id,
+      supplierId: pur.supplierId, glJournalId: pur.journalId }, payable: { id: pur.payableId } });
+    await expect(page.getByTestId('fi-psource-detail-title')).toHaveText(`採購發票 ${invoice.number}`);
+    await expect(page.getByTestId('fi-psource-journal')).toHaveText(`#${pur.journalId}`);
     allowedConsole.push(/Failed to load resource: the server responded with a status of 404/);
     await page.getByTestId('fi-psource-lookup-id').fill(String(invoices.reject.id));
     await page.getByTestId('fi-psource-lookup-button').click();
