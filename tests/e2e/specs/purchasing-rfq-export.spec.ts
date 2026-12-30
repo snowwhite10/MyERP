@@ -207,9 +207,14 @@ test('PUR-RFQ-096 hides export without EXPORT permission and print reloads saved
   await capture(page, 'print-light-zh-Hant');
   await chooseTheme(page, 'dark'); await capture(page, 'print-dark-zh-Hant');
   await expect(page.getByTestId('pur-rfq-suppliers')).toBeVisible();
+  await expect(page.getByTestId('pur-rfq-source-head')).toBeVisible();
+  await expect(page.getByTestId('pur-rfq-source-cell').first()).toBeVisible();
   await page.emulateMedia({ media: 'print' });
   // The paper goes to a supplier: it must not name the other invited suppliers (ADR-310).
   await expect(page.getByTestId('pur-rfq-suppliers')).toBeHidden();
+  // Nor show the internal requisition number.
+  await expect(page.getByTestId('pur-rfq-source-head')).toBeHidden();
+  await expect(page.getByTestId('pur-rfq-source-cell').first()).toBeHidden();
   await expect(page.getByTestId('print-title')).toHaveText('詢價單');
   await expect(page.getByTestId('layout-sider')).toBeHidden();
   await expect(page.getByTestId('pur-rfq-table')).toBeHidden();

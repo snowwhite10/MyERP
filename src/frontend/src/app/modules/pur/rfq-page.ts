@@ -79,10 +79,10 @@ import { RFQ_CSV_LIMIT, rfqCsv, rfqCsvRowCount } from './rfq-csv';
         <p>{{ 'pur.rfq.date' | translate }}: {{ d.businessDate }} · {{ 'pur.rfq.deadline' | translate }}: {{ d.replyDeadline }}</p>
         @if (d.remark) { <p>{{ 'pur.rfq.remark' | translate }}: {{ d.remark }}</p> }
         <h3>{{ 'pur.rfq.lines' | translate }}</h3>
-        <table><thead><tr><th>#</th><th>{{ 'pur.rfq.itemColumn' | translate }}</th><th>{{ 'pur.rfq.source' | translate }}</th>
+        <table><thead><tr><th>#</th><th>{{ 'pur.rfq.itemColumn' | translate }}</th><th class="screen-only" data-testid="pur-rfq-source-head">{{ 'pur.rfq.source' | translate }}</th>
           <th>{{ 'pur.rfq.requiredDate' | translate }}</th><th>{{ 'pur.rfq.quantity' | translate }}</th></tr></thead>
           <tbody>@for (line of d.lines; track line.id) { <tr><td>{{ line.lineNo }}</td><td>{{ line.itemCode ? line.itemCode + ' · ' + line.itemName : '#' + line.itemId }}</td>
-            <td>{{ line.requisitionNo ? line.requisitionNo + ' #' + line.requisitionLineNo : line.requisitionLineId ? '#' + line.requisitionLineId : '—' }}</td><td>{{ line.requiredDate }}</td><td>{{ line.quantity }}</td></tr> }</tbody></table>
+            <td class="screen-only" data-testid="pur-rfq-source-cell">{{ line.requisitionNo ? line.requisitionNo + ' #' + line.requisitionLineNo : line.requisitionLineId ? '#' + line.requisitionLineId : '—' }}</td><td>{{ line.requiredDate }}</td><td>{{ line.quantity }}</td></tr> }</tbody></table>
         <h3 class="screen-only">{{ 'pur.rfq.suppliers' | translate }}</h3>
         <table class="screen-only" data-testid="pur-rfq-suppliers"><thead><tr><th>{{ 'pur.rfq.supplierCode' | translate }}</th><th>{{ 'pur.rfq.supplierName' | translate }}</th>
           <th>{{ 'pur.rfq.sentAt' | translate }}</th></tr></thead><tbody>
