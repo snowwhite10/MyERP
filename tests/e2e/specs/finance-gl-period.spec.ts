@@ -1,7 +1,7 @@
 import { mkdir } from 'node:fs/promises';
 import type { Page } from '@playwright/test';
 import { expectReadableText } from '../support/contrast';
-import { chooseLanguage, chooseTheme, expect, test } from '../support/fixtures';
+import { chooseLanguage, chooseTheme, expect, openMenuGroup, test } from '../support/fixtures';
 
 type Period = { id: number; startDate: string; endDate: string; status: 'Open' | 'Closed'; version: number;
   createdAt: string; createdBy: number; updatedAt: string | null; updatedBy: number | null };
@@ -96,7 +96,7 @@ test('FI-GL-UI-001/006 lists saved periods newest first in three languages and b
   const saved = seed();
   await mockStore(page, { '1': saved });
   await page.goto('/');
-  await page.getByTestId('layout-menu-fi').click();
+  await openMenuGroup(page, 'layout-menu-fi');
   await page.getByTestId('layout-menu-fi-gl-periods').click();
   await expect(page).toHaveURL(/\/gl\/periods/);
   await expectRowsMatch(page, saved, [22, 21, 20]);
@@ -202,7 +202,7 @@ test.describe('FI-GL-UI-005 permissions', () => {
       await page.route('**/api/v1/gl/periods**', route => { reads++; return route.abort(); });
       await page.goto('/gl/periods');
       await expect(page).toHaveURL(/\/forbidden/);
-      await page.getByTestId('layout-menu-fi').click();
+      await openMenuGroup(page, 'layout-menu-fi');
       await expect(page.getByTestId('layout-menu-fi-credit-limits')).toBeVisible();
       await expect(page.getByTestId('layout-menu-fi-gl-periods')).toHaveCount(0);
       expect(reads).toBe(0);

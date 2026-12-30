@@ -1,5 +1,5 @@
 import { Page } from '@playwright/test';
-import { chooseLanguage, expect, openHome, test } from '../support/fixtures';
+import { chooseLanguage, expect, openHome, openMenuGroup, test } from '../support/fixtures';
 
 interface Param { key: string; module: string; group: string; type: string; value: string; defaultValue: string; isDefault: boolean;
   minimum: number | null; maximum: number | null; maxLength: number; options: string[]; version: number; }
@@ -37,7 +37,7 @@ async function mockApi(page: Page, rows: Param[]) {
 test('SYS-PRINT-004 列印設定：抬頭預覽、頁尾多行備註、只保存 print 分組的修改、三語', async ({ page }) => {
   const api = await mockApi(page, initial());
   await openHome(page);
-  await page.getByTestId('layout-menu-sys').click();
+  await openMenuGroup(page, 'layout-menu-sys');
   await page.getByTestId('layout-menu-sys-print-settings').click();
   await expect(page.getByRole('heading', { name: '列印設定' })).toBeVisible();
   await expect(page.getByTestId('param-row-SYS.PRINT_COMPANY_NAME')).toContainText('列印公司名稱');

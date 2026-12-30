@@ -1,5 +1,5 @@
 import { Page } from '@playwright/test';
-import { chooseLanguage, expect, openHome, test } from '../support/fixtures';
+import { chooseLanguage, expect, openHome, openMenuGroup, test } from '../support/fixtures';
 
 interface Param { key: string; module: string; group: string; type: string; value: string; defaultValue: string; isDefault: boolean;
   minimum: number | null; maximum: number | null; maxLength: number; options: string[]; version: number; }
@@ -38,7 +38,7 @@ async function mockApi(page: Page, rows: Param[], options: { conflict?: boolean 
 
 async function openParameters(page: Page): Promise<void> {
   await openHome(page);
-  await page.getByTestId('layout-menu-sys').click();
+  await openMenuGroup(page, 'layout-menu-sys');
   await page.getByTestId('layout-menu-sys-parameters').click();
   await expect(page.getByTestId('param-row-SYS.QUANTITY_DECIMALS')).toBeVisible();
 }

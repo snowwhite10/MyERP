@@ -1,7 +1,7 @@
 import { mkdir } from 'node:fs/promises';
 import type { Page, Route } from '@playwright/test';
 import { expectReadableText } from '../support/contrast';
-import { chooseLanguage, chooseTheme, expect, test } from '../support/fixtures';
+import { chooseLanguage, chooseTheme, expect, openMenuGroup, test } from '../support/fixtures';
 
 /**
  * Saved settlement as the mock server holds it. Amounts are exact decimal text written raw into JSON; `open` is each
@@ -170,7 +170,7 @@ const seeded = (): Server => ({ flowSteps: 0, writes: [],
 test('FI-SETL-UI-101 lists settlements with exact totals, lines and state actions in three languages and both themes', async ({ page }) => {
   await mockServer(page, seeded());
   await page.goto('/');
-  await page.getByTestId('layout-menu-fi').click();
+  await openMenuGroup(page, 'layout-menu-fi');
   await page.getByTestId('layout-menu-fi-collection-settlements').click();
   await expect(page).toHaveURL(/\/ar\/collection-settlements$/);
   await expect(page.getByTestId('fi-settle-total-3')).toHaveText('999,999,999,999,999.9999 TWD');
@@ -387,7 +387,7 @@ test.describe('FI-SETL-UI-106 permissions', () => {
       await page.route(API, route => { reads++; return route.abort(); });
       await page.goto(PAGE);
       await expect(page).toHaveURL(/\/forbidden/);
-      await page.getByTestId('layout-menu-fi').click();
+      await openMenuGroup(page, 'layout-menu-fi');
       await expect(page.getByTestId('layout-menu-fi-sales-collections')).toBeVisible();
       await expect(page.getByTestId('layout-menu-fi-collection-settlements')).toHaveCount(0);
       expect(reads).toBe(0);

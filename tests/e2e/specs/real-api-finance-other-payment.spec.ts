@@ -1,5 +1,6 @@
 import { mkdir } from 'node:fs/promises';
 import { expect, request, test, type APIRequestContext, type APIResponse, type Page } from '@playwright/test';
+import { openMenuGroup } from '../support/fixtures';
 import { realApiLogin, type RealApiTokens } from '../support/real-api';
 import { companyId, sql, utf16 } from '../support/real-api-sql';
 
@@ -222,7 +223,7 @@ test.describe('真實 API 其他付款（SQL 讀回雙斷言）', () => {
     const reference = `E2E-OP-${run}-A`;
     const payee = `E2E 大樓管理委員會 ${run}`;
     await login(page);
-    await page.getByTestId('layout-menu-fi').click();
+    await openMenuGroup(page, 'layout-menu-fi');
     await page.getByTestId('layout-menu-fi-other-payments').click();
     await expect(page).toHaveURL(/\/ap\/other-payments$/);
     await page.getByTestId('fi-op-create').click();
@@ -408,7 +409,7 @@ test.describe('真實 API 其他付款（SQL 讀回雙斷言）', () => {
     const saved = savedPayment(tw01, reference);
     expect(saved, 'FI-OP-REAL-004 must create the draft first').toBeDefined();
     await login(page, 'viewer');
-    await page.getByTestId('layout-menu-fi').click();
+    await openMenuGroup(page, 'layout-menu-fi');
     await page.getByTestId('layout-menu-fi-other-payments').click();
     await expect(page.getByTestId('fi-op-create')).toHaveCount(0);
     await showOnly(page, reference);

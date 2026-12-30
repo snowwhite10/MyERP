@@ -1,5 +1,5 @@
 import { mkdir } from 'node:fs/promises';
-import { chooseLanguage, chooseTheme, expect, test } from '../support/fixtures';
+import { chooseLanguage, chooseTheme, expect, openMenuGroup, test } from '../support/fixtures';
 import type { Page } from '@playwright/test';
 
 // WU-FI-003c2: interface 5.28 purchase payable source trace against a mocked WU-FI-003c1 API.
@@ -148,7 +148,7 @@ test.describe('FI-PSRC-UI-005 permission guard', () => {
       route.fulfill({ json: { items: [], totalCount: 0, page: 1, pageSize: 20 } }));
     await page.goto(PAGE);
     await expect(page).toHaveURL(/\/forbidden/);
-    await page.getByTestId('layout-menu-fi').click();
+    await openMenuGroup(page, 'layout-menu-fi');
     await expect(page.getByTestId('layout-menu-fi-other-payments')).toBeVisible();
     await expect(page.getByTestId('layout-menu-fi-purchase-sources')).toHaveCount(0);
     await capture(page, 'forbidden-light-zh-Hant');

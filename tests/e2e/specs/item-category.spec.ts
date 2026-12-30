@@ -1,4 +1,4 @@
-import { E2E_AUTHORIZATION, expect, test } from '../support/fixtures';
+import { E2E_AUTHORIZATION, expect, openMenuGroup, test } from '../support/fixtures';
 
 type Row = { id: number; code: string; name: string; parentId: number | null; isActive: boolean; version: number };
 
@@ -45,7 +45,7 @@ test('物料分類以樹狀顯示，可新增子分類、搬移、刪除並顯�
   });
 
   await page.goto('/');
-  await page.getByTestId('layout-menu-md').click();
+  await openMenuGroup(page, 'layout-menu-md');
   await page.getByTestId('layout-menu-md-item-categories').click();
   await expect(page).toHaveURL(/\/md\/item-categories$/);
   await expect(page.getByTestId('md-item-category-title')).toHaveText('物料分類');

@@ -1,7 +1,7 @@
 import { mkdir } from 'node:fs/promises';
 import type { Page } from '@playwright/test';
 import { expectReadableText } from '../support/contrast';
-import { chooseLanguage, chooseTheme, expect, test } from '../support/fixtures';
+import { chooseLanguage, chooseTheme, expect, openMenuGroup, test } from '../support/fixtures';
 
 type Field = 'receivableAccountCode' | 'revenueAccountCode' | 'outputTaxAccountCode';
 type Codes = Record<Field, string>;
@@ -74,7 +74,7 @@ async function fill(page: Page, codes: Partial<Codes>) {
 test('FI-SALES-MAP-UI-001 shows the saved accounts in three languages and both themes', async ({ page }) => {
   await mockMap(page, { '1': configured() });
   await page.goto('/');
-  await page.getByTestId('layout-menu-fi').click();
+  await openMenuGroup(page, 'layout-menu-fi');
   await page.getByTestId('layout-menu-fi-sales-map').click();
   await expect(page).toHaveURL(/\/gl\/sales-invoice-account-map/);
   await expect(page.getByTestId('fi-sales-map-code-receivableAccountCode')).toHaveText('1131');
@@ -207,7 +207,7 @@ test.describe('FI-SALES-MAP-UI-003 permissions', () => {
       await page.route('**/api/v1/gl/sales-invoice-account-map', route => { reads++; return route.abort(); });
       await page.goto('/gl/sales-invoice-account-map');
       await expect(page).toHaveURL(/\/forbidden/);
-      await page.getByTestId('layout-menu-fi').click();
+      await openMenuGroup(page, 'layout-menu-fi');
       await expect(page.getByTestId('layout-menu-fi-gl-periods')).toBeVisible();
       await expect(page.getByTestId('layout-menu-fi-sales-map')).toHaveCount(0);
       expect(reads).toBe(0);

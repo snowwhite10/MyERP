@@ -1,5 +1,5 @@
 import { Page, Route } from '@playwright/test';
-import { chooseLanguage, E2E_AUTHORIZATION, expect, openHome, test } from '../support/fixtures';
+import { chooseLanguage, E2E_AUTHORIZATION, expect, openHome, openMenuGroup, test } from '../support/fixtures';
 
 // 介面 7.58（REQ_F4117.21.5–8）：用戶維護頁。API 以 page.route 模擬（ADR-013）。
 
@@ -103,7 +103,7 @@ test.describe('用戶維護（全權限）', () => {
     const calls = await mockUserApi(page, { '1': [user(1, 'admin')], '2': [user(2, 'kowloon')] });
     await openHome(page);
 
-    await page.getByTestId('layout-menu-sys').click();
+    await openMenuGroup(page, 'layout-menu-sys');
     await page.getByTestId('layout-menu-sys-users').click();
     await expect(page).toHaveURL(/\/sys\/users$/);
     await expect(page.getByTestId('sys-user-row-admin')).toContainText('2026-10-01 09:15');
@@ -214,7 +214,7 @@ test.describe('用戶維護（只可檢視與解鎖）', () => {
   test('沒有新增與重設密碼按鈕；仍可解鎖', async ({ page }) => {
     await mockUserApi(page, { '1': [user(1, 'admin'), user(2, 'bob', { isLocked: true })] });
     await openHome(page);
-    await page.getByTestId('layout-menu-sys').click();
+    await openMenuGroup(page, 'layout-menu-sys');
     await expect(page.getByTestId('layout-menu-sys-companies')).toHaveCount(0);
     await page.getByTestId('layout-menu-sys-users').click();
     await expect(page.getByTestId('sys-user-row-bob')).toBeVisible();
@@ -232,7 +232,7 @@ test.describe('用戶維護（無用戶權限）', () => {
 
   test('選單沒有用戶項目，直接進入顯示 403', async ({ page }) => {
     await openHome(page);
-    await page.getByTestId('layout-menu-sys').click();
+    await openMenuGroup(page, 'layout-menu-sys');
     await expect(page.getByTestId('layout-menu-sys-users')).toHaveCount(0);
     await page.goto('/sys/users');
     await expect(page.getByTestId('error-page-403')).toBeVisible();

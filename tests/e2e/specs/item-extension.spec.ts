@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import { E2E_AUTHORIZATION, expect, test } from '../support/fixtures';
+import { E2E_AUTHORIZATION, expect, openMenuGroup, test } from '../support/fixtures';
 
 /** 介面 7.15／7.16（REQ_F4117.41.1–4、42.1–6，ADR-045）：物料圖片、物料屬性與屬性定義頁。 */
 const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64');
@@ -110,7 +110,7 @@ test('MD-ATTR-UI 屬性定義頁：選單、排序號、物料數與使用中不
     return route.fulfill({ status: 201, json: { id: 2, code: 'SIZE', name: '尺寸', sortOrder: 5, itemCount: 0, isActive: true, version: 1 } });
   });
   await page.goto('/');
-  await page.getByTestId('layout-menu-md').click();
+  await openMenuGroup(page, 'layout-menu-md');
   await page.getByTestId('layout-menu-md-item-attributes').click();
   await expect(page.getByTestId('md-process-title')).toHaveText('物料屬性');
   await expect(page.getByTestId('md-process-row-COLOR')).toContainText('4');

@@ -1,5 +1,6 @@
 import { mkdir } from 'node:fs/promises';
 import { expect, request, test, type APIRequestContext, type APIResponse, type Page } from '@playwright/test';
+import { openMenuGroup } from '../support/fixtures';
 import { realApiLogin, type RealApiTokens } from '../support/real-api';
 import { companyId, sql, utf16 } from '../support/real-api-sql';
 
@@ -249,7 +250,7 @@ test.describe('真實 API 其他收款（SQL 讀回雙斷言）', () => {
     allowedConsole.push(/Failed to load resource: the server responded with a status of 422/);
     expect(savedMap(tw01, mapped.id), 'a new category has no map row').toBeUndefined();
     await login(page);
-    await page.getByTestId('layout-menu-fi').click();
+    await openMenuGroup(page, 'layout-menu-fi');
     await page.getByTestId('layout-menu-fi-other-collections').click();
     await expect(page).toHaveURL(/\/ar\/other-collections$/);
     await page.getByTestId('fi-oc-manage-map').click();
@@ -458,7 +459,7 @@ test.describe('真實 API 其他收款（SQL 讀回雙斷言）', () => {
     expect(saved, 'FI-OC-REAL-006 must create the draft first').toBeDefined();
     const map = savedMap(tw01, mapped.id);
     await login(page, 'viewer');
-    await page.getByTestId('layout-menu-fi').click();
+    await openMenuGroup(page, 'layout-menu-fi');
     await page.getByTestId('layout-menu-fi-other-collections').click();
     await expect(page.getByTestId('fi-oc-create')).toHaveCount(0);
     await showOnly(page, reference);

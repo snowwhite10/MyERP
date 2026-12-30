@@ -1,5 +1,5 @@
 import { Page, Route } from '@playwright/test';
-import { E2E_AUTHORIZATION, expect, openHome, test } from '../support/fixtures';
+import { E2E_AUTHORIZATION, expect, openHome, openMenuGroup, test } from '../support/fixtures';
 
 // 介面 7.53–7.55（REQ_F4117.18–20）：公司／分店／部門維護頁。API 以 page.route 模擬（ADR-013）。
 
@@ -70,7 +70,7 @@ test.describe('組織維護（全權限）', () => {
     const calls = await mockOrganizationApi(page, { branch: { '1': [{ id: 1, code: 'TPE', name: '台北總店', isActive: true, version: 1 }] } });
     await openHome(page);
 
-    await page.getByTestId('layout-menu-sys').click();
+    await openMenuGroup(page, 'layout-menu-sys');
     await page.getByTestId('layout-menu-sys-branches').click();
     await expect(page).toHaveURL(/\/sys\/branches$/);
     await expect(page.getByTestId('sys-organization-row-TPE')).toBeVisible();
@@ -142,7 +142,7 @@ test.describe('組織維護（只可檢視公司）', () => {
     await mockOrganizationApi(page, { company: { '1': [{ id: 1, code: 'TW01', name: 'Taipei', isActive: true, version: 1 }] } });
     await openHome(page);
 
-    await page.getByTestId('layout-menu-sys').click();
+    await openMenuGroup(page, 'layout-menu-sys');
     await expect(page.getByTestId('layout-menu-sys-companies')).toBeVisible();
     await expect(page.getByTestId('layout-menu-sys-branches')).toHaveCount(0);
     await page.getByTestId('layout-menu-sys-companies').click();

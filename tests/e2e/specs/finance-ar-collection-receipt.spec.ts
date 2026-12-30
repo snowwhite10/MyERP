@@ -1,7 +1,7 @@
 import { mkdir } from 'node:fs/promises';
 import type { Page, Route } from '@playwright/test';
 import { expectReadableText } from '../support/contrast';
-import { chooseLanguage, chooseTheme, expect, test } from '../support/fixtures';
+import { chooseLanguage, chooseTheme, expect, openMenuGroup, test } from '../support/fixtures';
 
 /** Saved receipt as the mock server holds it; `amount` / `unapplied` are exact decimal text written raw into JSON. */
 type Receipt = { id: number; documentNo: string; customerId: number; businessDate: string; amount: string; bankAccountId: number;
@@ -133,7 +133,7 @@ async function expectReadableReferenceColumn(page: Page) {
 test('FI-COLL-UI-101 lists collections with exact amounts and state actions in three languages and both themes', async ({ page }) => {
   await mockServer(page, seeded());
   await page.goto('/');
-  await page.getByTestId('layout-menu-fi').click();
+  await openMenuGroup(page, 'layout-menu-fi');
   await page.getByTestId('layout-menu-fi-sales-collections').click();
   await expect(page).toHaveURL(/\/ar\/sales-collections$/);
   await expect(page.getByTestId('fi-receipt-amount-3')).toHaveText('999,999,999,999,999.9999 TWD');
@@ -315,7 +315,7 @@ test.describe('FI-COLL-UI-107 permissions', () => {
       await page.route(API, route => { reads++; return route.abort(); });
       await page.goto(PAGE);
       await expect(page).toHaveURL(/\/forbidden/);
-      await page.getByTestId('layout-menu-fi').click();
+      await openMenuGroup(page, 'layout-menu-fi');
       await expect(page.getByTestId('layout-menu-fi-sales-collections')).toHaveCount(0);
       expect(reads).toBe(0);
     });

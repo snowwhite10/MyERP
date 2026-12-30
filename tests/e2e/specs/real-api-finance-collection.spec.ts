@@ -1,6 +1,7 @@
 import { mkdir } from 'node:fs/promises';
 import { randomUUID } from 'node:crypto';
 import { expect, request, test, type APIRequestContext, type APIResponse, type Page } from '@playwright/test';
+import { openMenuGroup } from '../support/fixtures';
 import { realApiLogin, type RealApiTokens } from '../support/real-api';
 import { companyId, sql } from '../support/real-api-sql';
 
@@ -195,7 +196,7 @@ test.describe('真實 API 銷售收款（SQL 讀回雙斷言）', () => {
     const amount = 10_000 + Math.floor(Math.random() * 9_000);
     const reference = `E2E-${run}-A`;
     await login(page);
-    await page.getByTestId('layout-menu-fi').click();
+    await openMenuGroup(page, 'layout-menu-fi');
     await page.getByTestId('layout-menu-fi-sales-collections').click();
     await expect(page).toHaveURL(/\/ar\/sales-collections$/);
     await page.getByTestId('fi-receipt-new').click();

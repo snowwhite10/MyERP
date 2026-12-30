@@ -1,5 +1,6 @@
 import { mkdir } from 'node:fs/promises';
 import { expect, request, test, type Page } from '@playwright/test';
+import { openMenuGroup } from '../support/fixtures';
 import { realApiLogin, type RealApiTokens } from '../support/real-api';
 import { companyId, sql, utf16 } from '../support/real-api-sql';
 
@@ -111,7 +112,7 @@ test.describe('真實 API 收款科目設定（SQL 讀回雙斷言）', () => {
     expect(hk, 'HK01 collection map: run --seed (ADR-123)').toBeDefined();
     expect(accountName(tw01, '2181')).toBe('暫收款');
     await login(page, 'finance');
-    await page.getByTestId('layout-menu-fi').click();
+    await openMenuGroup(page, 'layout-menu-fi');
     await page.getByTestId('layout-menu-fi-collection-map').click();
     await expect(page).toHaveURL(/\/gl\/sales-collection-account-map/);
     await expectSaved(page, tw01, tw!);

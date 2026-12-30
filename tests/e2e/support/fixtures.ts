@@ -167,6 +167,16 @@ export async function openHome(page: Page): Promise<void> {
   await expect(page.getByTestId('home-title')).toBeVisible();
 }
 
+/**
+ * 展開左側選單群組並等待展開動畫結束，之後才可點選子項目。動畫期間點擊會先捲動未展開完的子選單，
+ * 容器長高後項目隨即移走；主機忙碌時按下與放開滑鼠落在不同項目，頁面不會跳轉。ng-zorro 在動畫完成後把子選單高度設為 auto。
+ */
+export async function openMenuGroup(page: Page, testId: string): Promise<void> {
+  const group = page.getByTestId(testId);
+  await group.click();
+  await expect(group.locator('> .ant-menu-sub')).toHaveAttribute('style', /height:\s*auto/);
+}
+
 /** 由下拉選單選擇主題模式（light / dark / system）。 */
 export async function chooseTheme(page: Page, mode: 'light' | 'dark' | 'system'): Promise<void> {
   await page.getByTestId('layout-theme').click();

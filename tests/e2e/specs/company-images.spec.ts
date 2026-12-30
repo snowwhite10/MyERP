@@ -1,5 +1,5 @@
 import { Page } from '@playwright/test';
-import { chooseLanguage, expect, openHome, test } from '../support/fixtures';
+import { chooseLanguage, expect, openHome, openMenuGroup, test } from '../support/fixtures';
 
 /** 1×1 的有效 PNG：確認 data: URL 在前端 CSP（img-src 'self' data:）下可以顯示。 */
 const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64');
@@ -43,7 +43,7 @@ test('SYS-IMG-008 Logo 與印章：預覽、上傳新印章、拒絕非圖片檔
   const api = await mockApi(page, [{ kind: 'Logo', contentType: 'image/png', fileName: 'logo.png', sizeBytes: PNG.length, width: 1, height: 1,
     version: 1, updatedAt: '2026-10-11T09:15:30.5' }]);
   await openHome(page);
-  await page.getByTestId('layout-menu-sys').click();
+  await openMenuGroup(page, 'layout-menu-sys');
   await page.getByTestId('layout-menu-sys-logo-stamp').click();
   await expect(page.getByRole('heading', { name: 'Logo 與印章' })).toBeVisible();
 

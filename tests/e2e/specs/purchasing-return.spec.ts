@@ -1,6 +1,6 @@
 import { mkdir, readFile } from 'node:fs/promises';
 import type { Page, Route } from '@playwright/test';
-import { chooseLanguage, chooseTheme, E2E_AUTHORIZATION, expect, test } from '../support/fixtures';
+import { chooseLanguage, chooseTheme, E2E_AUTHORIZATION, expect, openMenuGroup, test } from '../support/fixtures';
 
 /**
  * 介面 3.16 採購退貨列表／詳情／CSV／列印（WU-PUR-007e4a）：模擬後端；CSV 表頭／狀態／成本來源與 PurchaseReturnCsv 三語一致。
@@ -81,7 +81,7 @@ const printed = (page: Page) => page.evaluate(() => (window as unknown as { prin
 test('PUR-RET-UI-E01 menu, list with amount estimate and saved detail in three languages, light and dark; detail matches the saved API data', async ({ page }) => {
   const backend = await mockReturns(page);
   await page.goto('/');
-  await page.getByTestId('layout-menu-pur').click();
+  await openMenuGroup(page, 'layout-menu-pur');
   await page.getByTestId('layout-menu-pur-returns').click();
   await expect(page).toHaveURL(/\/pur\/purchase-returns$/);
   await expect(page.getByTestId('pur-return-row-1')).toContainText('PO-2026-1');

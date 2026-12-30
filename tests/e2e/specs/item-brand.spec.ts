@@ -1,4 +1,4 @@
-import { E2E_AUTHORIZATION, expect, test } from '../support/fixtures';
+import { E2E_AUTHORIZATION, expect, openMenuGroup, test } from '../support/fixtures';
 
 type Row = { id: number; code: string; name: string; isActive: boolean; version: number };
 
@@ -38,7 +38,7 @@ test('物料品牌依公司列出並可新增、修改、軟刪除及顯示重�
   });
 
   await page.goto('/');
-  await page.getByTestId('layout-menu-md').click();
+  await openMenuGroup(page, 'layout-menu-md');
   await page.getByTestId('layout-menu-md-item-brands').click();
   await expect(page).toHaveURL(/\/md\/item-brands$/);
   await expect(page.getByTestId('md-category-title')).toHaveText('物料品牌');

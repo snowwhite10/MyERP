@@ -1,5 +1,5 @@
 import { Page } from '@playwright/test';
-import { expect, openHome, test } from '../support/fixtures';
+import { expect, openHome, openMenuGroup, test } from '../support/fixtures';
 
 interface Rule { id: number; scope: string; targetId: number | null; ipRange: string;
   validFrom: string | null; validTo: string | null; description: string | null; isActive: boolean; version: number; }
@@ -30,7 +30,7 @@ async function mockApi(page: Page, rows: Rule[]): Promise<string[]> {
 test('IP 白名單：新增、取消停用與確認停用', async ({ page }) => {
   const rows = [{ ...systemRule }]; const calls = await mockApi(page, rows);
   await openHome(page);
-  await page.getByTestId('layout-menu-sys').click();
+  await openMenuGroup(page, 'layout-menu-sys');
   await page.getByTestId('layout-menu-sys-ip-whitelist').click();
   await expect(page.getByTestId('ip-row-1')).toContainText('10.0.0.0/8');
   await page.getByTestId('ip-create').click();

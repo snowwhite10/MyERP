@@ -1,7 +1,7 @@
 import { mkdir } from 'node:fs/promises';
 import type { Page } from '@playwright/test';
 import { expectReadableText } from '../support/contrast';
-import { chooseLanguage, chooseTheme, expect, test } from '../support/fixtures';
+import { chooseLanguage, chooseTheme, expect, openMenuGroup, test } from '../support/fixtures';
 
 type Line = { sequence: number; accountId: number; accountCode: string; accountName: string; accountVersion: number;
   mappingVersion: number; debit: string; credit: string };
@@ -92,7 +92,7 @@ test('FI-GL-JNL-UI-001/006 lists Posted journals and opens the saved snapshot in
   const saved = seed();
   await mockStore(page, { '1': saved });
   await page.goto('/');
-  await page.getByTestId('layout-menu-fi').click();
+  await openMenuGroup(page, 'layout-menu-fi');
   await page.getByTestId('layout-menu-fi-gl-journals').click();
   await expect(page).toHaveURL(/\/gl\/journals/);
   await expectRowsMatch(page, saved, [33, 32, 31], AMOUNTS);
@@ -276,7 +276,7 @@ test.describe('FI-GL-JNL-UI-005 permissions', () => {
       await page.route('**/api/v1/gl/journals**', route => { reads++; return route.abort(); });
       await page.goto('/gl/journals');
       await expect(page).toHaveURL(/\/forbidden/);
-      await page.getByTestId('layout-menu-fi').click();
+      await openMenuGroup(page, 'layout-menu-fi');
       await expect(page.getByTestId('layout-menu-fi-gl-periods')).toBeVisible();
       await expect(page.getByTestId('layout-menu-fi-gl-journals')).toHaveCount(0);
       expect(reads).toBe(0);

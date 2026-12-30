@@ -1,5 +1,6 @@
 import { mkdir } from 'node:fs/promises';
 import { expect, request, test, type APIRequestContext, type APIResponse, type Page } from '@playwright/test';
+import { openMenuGroup } from '../support/fixtures';
 import { realApiLogin, type RealApiTokens } from '../support/real-api';
 import { companyId, sql, sqlArrange } from '../support/real-api-sql';
 
@@ -292,7 +293,7 @@ test.describe('真實 API 採購付款與付款核銷（SQL 讀回雙斷言）',
     const reference = `E2E-PP-${run}-A`;
     const payables = count('ap_posted_payable', tw01);
     await login(page);
-    await page.getByTestId('layout-menu-fi').click();
+    await openMenuGroup(page, 'layout-menu-fi');
     await page.getByTestId('layout-menu-fi-purchase-payments').click();
     await expect(page).toHaveURL(/\/ap\/purchase-payments/);
     await expect(page.getByTestId('fi-pp-map-warning')).toHaveCount(0);
@@ -354,7 +355,7 @@ test.describe('真實 API 採購付款與付款核銷（SQL 讀回雙斷言）',
     const source = savedSource(tw01, payment.id)!;
     const allocations = count('ap_payment_allocation', tw01);
     await login(page);
-    await page.getByTestId('layout-menu-fi').click();
+    await openMenuGroup(page, 'layout-menu-fi');
     await page.getByTestId('layout-menu-fi-payment-settlements').click();
     await expect(page).toHaveURL(/\/ap\/payment-settlements/);
     await page.getByTestId('fi-pset-new').click();
@@ -502,7 +503,7 @@ test.describe('真實 API 採購付款與付款核銷（SQL 讀回雙斷言）',
     const documentNo = newestSettlementNo(tw01, payment.id)!;
     const draft = savedSettlement(tw01, documentNo)!;
     await login(page, 'viewer');
-    await page.getByTestId('layout-menu-fi').click();
+    await openMenuGroup(page, 'layout-menu-fi');
     await page.getByTestId('layout-menu-fi-purchase-payments').click();
     await expect(page.getByTestId('fi-pp-create')).toHaveCount(0);
     await showPayment(page, payment.bankReference);

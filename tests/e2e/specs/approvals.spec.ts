@@ -1,5 +1,5 @@
 import { Page } from '@playwright/test';
-import { chooseLanguage, E2E_AUTHORIZATION, expect, openHome, test } from '../support/fixtures';
+import { chooseLanguage, E2E_AUTHORIZATION, expect, openHome, openMenuGroup, test } from '../support/fixtures';
 
 // 介面 7.63–7.65（REQ_F4117.27.1–3、27.5–9）：審批流程、代理與待辦頁。API 以 page.route 模擬（ADR-013）。
 
@@ -243,7 +243,7 @@ test.describe('審批（全權限）', () => {
     const calls = await mockFlowApi(page, [purchaseFlow()]);
     await openHome(page);
 
-    await page.getByTestId('layout-menu-sys').click();
+    await openMenuGroup(page, 'layout-menu-sys');
     await page.getByTestId('layout-menu-sys-approval-flows').click();
     await expect(page).toHaveURL(/\/sys\/approval-flows$/);
     const steps = page.getByTestId('sys-approval-flow-steps-PUR.ORDER');
@@ -314,7 +314,7 @@ test.describe('審批（全權限）', () => {
     };
     const calls = await mockDelegationApi(page, [existing]);
     await openHome(page);
-    await page.getByTestId('layout-menu-sys').click();
+    await openMenuGroup(page, 'layout-menu-sys');
     await page.getByTestId('layout-menu-sys-approval-delegations').click();
     await expect(page.getByTestId('sys-approval-delegation-row-9')).toContainText('gm.wang');
     await expect(page.getByTestId('sys-approval-delegation-current-9')).toContainText('生效中');
@@ -360,7 +360,7 @@ test.describe('審批（全權限）', () => {
   test('審批待辦：代理標示、核准送往下一步、駁回必填意見；審批歷史篩選與步驟明細', async ({ page }) => {
     const calls = await mockApprovalApi(page);
     await openHome(page);
-    await page.getByTestId('layout-menu-sys').click();
+    await openMenuGroup(page, 'layout-menu-sys');
     await page.getByTestId('layout-menu-sys-approvals').click();
     await expect(page.getByTestId('sys-approval-task-PO-0001')).toContainText('第 1 / 2 步');
     await expect(page.getByTestId('sys-approval-task-PO-0001')).toContainText('250,000.50');
@@ -414,7 +414,7 @@ test.describe('審批（只可處理待辦）', () => {
   test('選單只有審批待辦；沒有歷史頁籤與明細按鈕', async ({ page }) => {
     await mockApprovalApi(page);
     await openHome(page);
-    await page.getByTestId('layout-menu-sys').click();
+    await openMenuGroup(page, 'layout-menu-sys');
     await expect(page.getByTestId('layout-menu-sys-approval-flows')).toHaveCount(0);
     await expect(page.getByTestId('layout-menu-sys-approval-delegations')).toHaveCount(0);
     await page.getByTestId('layout-menu-sys-approvals').click();
@@ -431,7 +431,7 @@ test.describe('審批（無權限）', () => {
 
   test('選單沒有審批項目，直接進入顯示 403', async ({ page }) => {
     await openHome(page);
-    await page.getByTestId('layout-menu-sys').click();
+    await openMenuGroup(page, 'layout-menu-sys');
     await expect(page.getByTestId('layout-menu-sys-approvals')).toHaveCount(0);
     for (const path of ['/sys/approvals', '/sys/approval-flows', '/sys/approval-delegations']) {
       await page.goto(path);

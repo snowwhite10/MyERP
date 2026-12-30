@@ -1,4 +1,4 @@
-import { E2E_AUTHORIZATION, expect, test } from '../support/fixtures';
+import { E2E_AUTHORIZATION, expect, openMenuGroup, test } from '../support/fixtures';
 
 test('供應商待審也顯示刪除鈕，審批中由後端拒絕；駁回者被引用時顯示錯誤、未引用可刪除', async ({ page, pageErrors }) => {
   pageErrors.allow(/status of 409/);
@@ -89,7 +89,7 @@ test('供應商可按公司查看、新增、停用及搜尋，重複代碼顯�
   });
 
   await page.goto('/');
-  await page.getByTestId('layout-menu-md').click();
+  await openMenuGroup(page, 'layout-menu-md');
   await page.getByTestId('layout-menu-md-suppliers').click();
   await expect(page.getByTestId('md-supplier-title')).toHaveText('供應商');
   await page.getByTestId('md-supplier-create').click();

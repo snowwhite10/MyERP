@@ -1,4 +1,4 @@
-import { expect, test } from '../support/fixtures';
+import { expect, openHome, openMenuGroup, test } from '../support/fixtures';
 
 test('P0-GUARD-001 catches an unexpected API 5xx even when console noise is allowed', async ({ page, pageErrors }) => {
   test.fail();
@@ -45,4 +45,16 @@ test('P0-GUARD-005 ignores hidden keys and ordinary dotted text', async ({ page 
     visible.textContent = 'Version 1.2.3';
     document.body.append(visible);
   });
+});
+
+test('P0-GUARD-006 a menu item stays clickable when the group expands slowly', async ({ page }) => {
+  await page.route('**/api/v1/sys/ip-whitelist**', route => route.fulfill({ json: { items: [], totalCount: 0, page: 1, pageSize: 20 } }));
+  await openHome(page);
+  // A slow animation and a long press reproduce a busy host: without openMenuGroup the item moves away under the pointer.
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send('Animation.enable');
+  await cdp.send('Animation.setPlaybackRate', { playbackRate: 0.1 });
+  await openMenuGroup(page, 'layout-menu-sys');
+  await page.getByTestId('layout-menu-sys-ip-whitelist').click({ delay: 1000 });
+  await expect(page).toHaveURL(/ip-whitelist/);
 });

@@ -1,5 +1,6 @@
 import { mkdir } from 'node:fs/promises';
 import { expect, request, test, type Page } from '@playwright/test';
+import { openMenuGroup } from '../support/fixtures';
 import { realApiLogin, type RealApiTokens } from '../support/real-api';
 import { companyId, sql, utf16 } from '../support/real-api-sql';
 
@@ -100,7 +101,7 @@ test.describe('真實 API 總帳期間與已過帳傳票（SQL 讀回雙斷言�
     const saved = periods(tw01).slice(0, 20);
     expect(saved.length, 'TW01 demo periods (ADR-105)').toBeGreaterThanOrEqual(12);
     await login(page, 'finance');
-    await page.getByTestId('layout-menu-fi').click();
+    await openMenuGroup(page, 'layout-menu-fi');
     await page.getByTestId('layout-menu-fi-gl-periods').click();
     await expect(page).toHaveURL(/\/gl\/periods/);
     await expect(page.locator('[data-testid^="fi-gl-period-row-"]')).toHaveCount(saved.length);
@@ -234,7 +235,7 @@ test.describe('真實 API 總帳期間與已過帳傳票（SQL 讀回雙斷言�
   test('FI-GL-REAL-004 Posted journals show the exact saved amounts, source key and line snapshots of TW01 and HK01', async ({ page }) => {
     const tw01 = companyId('TW01'); const hk01 = companyId('HK01');
     await login(page, 'finance');
-    await page.getByTestId('layout-menu-fi').click();
+    await openMenuGroup(page, 'layout-menu-fi');
     await page.getByTestId('layout-menu-fi-gl-journals').click();
     await expect(page).toHaveURL(/\/gl\/journals/);
     const sales = demoJournal(tw01, 2026111);

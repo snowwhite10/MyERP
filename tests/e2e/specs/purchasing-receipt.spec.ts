@@ -1,6 +1,6 @@
 import { mkdir, readFile } from 'node:fs/promises';
 import type { Page, Route } from '@playwright/test';
-import { chooseLanguage, chooseTheme, E2E_AUTHORIZATION, expect, test } from '../support/fixtures';
+import { chooseLanguage, chooseTheme, E2E_AUTHORIZATION, expect, openMenuGroup, test } from '../support/fixtures';
 
 /**
  * 介面 3.4 採購收貨列表／詳情／CSV／列印（WU-PUR-007e1）：模擬後端；CSV 表頭／狀態與 PurchaseReceiptCsv 三語一致。
@@ -79,7 +79,7 @@ const printed = (page: Page) => page.evaluate(() => (window as unknown as { prin
 test('PUR-RECV-UI-E01 menu, list and saved detail in three languages, light and dark; detail matches the saved API data', async ({ page }) => {
   const backend = await mockReceipts(page);
   await page.goto('/');
-  await page.getByTestId('layout-menu-pur').click();
+  await openMenuGroup(page, 'layout-menu-pur');
   await page.getByTestId('layout-menu-pur-receipts').click();
   await expect(page).toHaveURL(/\/pur\/purchase-receipts$/);
   await expect(page.getByTestId('pur-receipt-row-1')).toContainText('PO-2026-1');

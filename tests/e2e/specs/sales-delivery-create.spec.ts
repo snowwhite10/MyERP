@@ -1,5 +1,5 @@
 import { mkdir } from 'node:fs/promises';
-import { chooseLanguage, chooseTheme, expect, openHome, test } from '../support/fixtures';
+import { chooseLanguage, chooseTheme, expect, openHome, openMenuGroup, test } from '../support/fixtures';
 
 /** ADR-155: create/edit form options are delivery routes; generic delivery mocks fall back to the option mocks. */
 const FORM_OPTIONS = /\/sal\/deliveries\/(order|warehouse)-options/;
@@ -198,7 +198,7 @@ test.describe('SD-DEL-MENU side menu entry for new sales outbound (WU-SD-004c4a)
         return route.fulfill({ status: 403, json: { status: 403, errorCode: 'COMMON.PERMISSION.DENIED' } });
       });
       await openHome(page);
-      await page.getByTestId('layout-menu-sal').click();
+      await openMenuGroup(page, 'layout-menu-sal');
       const entry = page.getByTestId('layout-menu-sal-delivery-create');
       await expect(entry).toHaveText('新增銷售出庫');
       await expect(page.getByTestId('layout-menu-sal-deliveries')).toHaveCount(0);
@@ -225,7 +225,7 @@ test.describe('SD-DEL-MENU side menu entry for new sales outbound (WU-SD-004c4a)
           permissions: companyId === 2 ? grant('SAL.DELIVERY.CREATE', 'SAL.DELIVERY.VIEW') : grant('SAL.DELIVERY.CREATE') } });
       });
       await openHome(page);
-      await page.getByTestId('layout-menu-sal').click();
+      await openMenuGroup(page, 'layout-menu-sal');
       await expect(page.getByTestId('layout-menu-sal-delivery-create')).toBeVisible();
       await page.getByTestId('layout-company-select').click();
       await page.locator('nz-option-item', { hasText: 'Hong Kong' }).click();
@@ -242,7 +242,7 @@ test.describe('SD-DEL-MENU side menu entry for new sales outbound (WU-SD-004c4a)
       await routeSources(page);
       await page.route(LIST, route => route.fulfill({ json: emptyList }));
       await openHome(page);
-      await page.getByTestId('layout-menu-sal').click();
+      await openMenuGroup(page, 'layout-menu-sal');
       await expect(page.getByTestId('layout-menu-sal-deliveries')).toBeVisible();
       await expect(page.getByTestId('layout-menu-sal-delivery-create')).toHaveCount(0);
       await page.getByTestId('layout-menu-sal-deliveries').click();
@@ -259,7 +259,7 @@ test.describe('SD-DEL-MENU side menu entry for new sales outbound (WU-SD-004c4a)
     test('SD-DEL-MENU-007 shows only the list, without any way to create', async ({ page }) => {
       await page.route(LIST, route => route.fulfill({ json: emptyList }));
       await openHome(page);
-      await page.getByTestId('layout-menu-sal').click();
+      await openMenuGroup(page, 'layout-menu-sal');
       await expect(page.getByTestId('layout-menu-sal-delivery-create')).toHaveCount(0);
       await page.getByTestId('layout-menu-sal-deliveries').click();
       await expect(page.getByTestId('sd-delivery-table')).toBeVisible();

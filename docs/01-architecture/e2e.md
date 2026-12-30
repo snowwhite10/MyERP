@@ -69,6 +69,7 @@ tests/e2e/
 - 從 `support/fixtures.ts` 匯入 `test` / `expect`。自動 fixture `pageErrors` 會收集 console error、未捕捉例外和 `/api/` 回應 5xx，並在測試結束時檢查當前畫面可見文字及 placeholder/title/aria-label 的未翻譯 key。預期 console/pageerror 用 `pageErrors.allow(/pattern/)`，預期 API 5xx 須另用 `pageErrors.allowApi5xx(/路徑/, 狀態碼)`；兩者均須明確登記。守衛只檢查目前仍開啟的頁面，已離開頁面的短暫翻譯缺漏需由各頁 E2E 斷言覆蓋。
 - 選取元素一律用 `data-testid`（ui-conventions.md），不用 CSS class 或文字。只有驗證翻譯時才比對文字。
 - 下拉選單用 `chooseTheme` / `chooseLanguage`，會等選單關閉後才繼續。ng-zorro 下拉有開關動畫，直接連點會點到正在移除的舊選單。
+- 展開左側選單群組一律用 `openMenuGroup(page, 'layout-menu-xxx')`，會等展開動畫結束；不要直接 `click()` 群組後立即點子項目，主機忙碌時點擊會落空。
 - 圖表用 `expectCanvasPainted`：canvas 尺寸大於 0，且至少有一個不透明像素。只檢查 DOM 有沒有 canvas 不夠。
 - 測試之間不共用狀態。每個測試都是新的 browser context，localStorage 是空的。
 
@@ -81,6 +82,7 @@ tests/e2e/
 | P0-GUARD-003 | 錯誤／E | 未處理 Promise rejection 使測試失敗 | 自測預期失敗 |
 | P0-GUARD-004 | 錯誤／E | 可見的 `inv.receipt.title` 原樣顯示使測試失敗 | 自測預期失敗 |
 | P0-GUARD-005 | 邊界／E | 隱藏 key 及一般版本號 `1.2.3` 不誤判 | 通過 |
+| P0-GUARD-006 | 邊界／E | 選單群組展開動畫很慢且按下時間長時，經 `openMenuGroup` 仍能點中子項目 | 通過 |
 
 重複／衝突、部分結果、權限、狀態、關聯與檔案情境不適用：此工作單元只檢查 Playwright 回應與畫面，不執行業務資料操作。既有組裝 500 案例另斷言畫面 traceId 與草稿狀態一致。
 

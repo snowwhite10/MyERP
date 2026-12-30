@@ -1,5 +1,5 @@
 import { Page } from '@playwright/test';
-import { chooseLanguage, E2E_AUTHORIZATION, expect, openHome, test } from '../support/fixtures';
+import { chooseLanguage, E2E_AUTHORIZATION, expect, openHome, openMenuGroup, test } from '../support/fixtures';
 
 // 介面 7.62（REQ_F4117.26.1–4、REQ_F4117.26.6）：單號規則頁。API 以 page.route 模擬（ADR-013）。
 
@@ -98,7 +98,7 @@ test.describe('單號規則（全權限）', () => {
     const calls = await mockNumberRuleApi(page, [rule(1, 'SD.ORDER', { name: '銷售訂單' })]);
     await openHome(page);
 
-    await page.getByTestId('layout-menu-sys').click();
+    await openMenuGroup(page, 'layout-menu-sys');
     await page.getByTestId('layout-menu-sys-number-rules').click();
     await expect(page).toHaveURL(/\/sys\/number-rules$/);
     await expect(page.getByTestId('sys-number-rule-row-SD.ORDER')).toContainText('每月');
@@ -195,7 +195,7 @@ test.describe('單號規則（只可檢視）', () => {
   test('沒有新增與編輯按鈕，仍可預覽', async ({ page }) => {
     await mockNumberRuleApi(page, [rule(1, 'SD.ORDER')]);
     await openHome(page);
-    await page.getByTestId('layout-menu-sys').click();
+    await openMenuGroup(page, 'layout-menu-sys');
     await page.getByTestId('layout-menu-sys-number-rules').click();
     await expect(page.getByTestId('sys-number-rule-row-SD.ORDER')).toBeVisible();
     await expect(page.getByTestId('sys-number-rule-create')).toHaveCount(0);
@@ -211,7 +211,7 @@ test.describe('單號規則（無權限）', () => {
 
   test('選單沒有單號規則項目，直接進入顯示 403', async ({ page }) => {
     await openHome(page);
-    await page.getByTestId('layout-menu-sys').click();
+    await openMenuGroup(page, 'layout-menu-sys');
     await expect(page.getByTestId('layout-menu-sys-number-rules')).toHaveCount(0);
     await page.goto('/sys/number-rules');
     await expect(page.getByTestId('error-page-403')).toBeVisible();

@@ -1,5 +1,5 @@
 import { mkdir } from 'node:fs/promises';
-import { chooseLanguage, chooseTheme, expect, test } from '../support/fixtures';
+import { chooseLanguage, chooseTheme, expect, openMenuGroup, test } from '../support/fixtures';
 import type { Page } from '@playwright/test';
 
 const API = '**/api/v1/ar/sales-sources**';
@@ -124,7 +124,7 @@ test.describe('FI-SRC-UI-005 permission guard', () => {
     await page.route(API, route => { reads++; return route.abort(); });
     await page.goto(PAGE);
     await expect(page).toHaveURL(/\/forbidden/);
-    await page.getByTestId('layout-menu-fi').click();
+    await openMenuGroup(page, 'layout-menu-fi');
     await expect(page.getByTestId('layout-menu-fi-sales-sources')).toHaveCount(0);
     await capture(page, 'forbidden-light-zh-Hant');
     await chooseTheme(page, 'dark'); await capture(page, 'forbidden-dark-zh-Hant');

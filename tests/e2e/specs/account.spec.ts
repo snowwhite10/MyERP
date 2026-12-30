@@ -1,5 +1,5 @@
 import { expectReadableText } from '../support/contrast';
-import { E2E_AUTHORIZATION, chooseTheme, expect, test } from '../support/fixtures';
+import { E2E_AUTHORIZATION, chooseTheme, expect, openMenuGroup, test } from '../support/fixtures';
 
 type Row = { id: number; code: string; name: string; parentId: number | null; accountType: string;
   balanceDirection: string; isActive: boolean; isPostable: boolean; version: number };
@@ -54,7 +54,7 @@ test('會計科目以樹狀顯示，可新增一級與子科目、修改、刪�
   });
 
   await page.goto('/');
-  await page.getByTestId('layout-menu-md').click();
+  await openMenuGroup(page, 'layout-menu-md');
   await page.getByTestId('layout-menu-md-accounts').click();
   await expect(page).toHaveURL(/\/md\/accounts$/);
   await expect(page.getByTestId('md-account-title')).toHaveText('會計科目');

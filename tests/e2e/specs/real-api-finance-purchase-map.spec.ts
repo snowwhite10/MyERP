@@ -1,5 +1,6 @@
 import { mkdir } from 'node:fs/promises';
 import { expect, request, test, type Page } from '@playwright/test';
+import { openMenuGroup } from '../support/fixtures';
 import { realApiLogin, type RealApiTokens } from '../support/real-api';
 import { companyId, sql, utf16 } from '../support/real-api-sql';
 
@@ -107,7 +108,7 @@ test.describe('真實 API 採購發票科目設定（SQL 讀回雙斷言）', ()
     // The seed itself: the input tax account is the MD demo account 1151.
     expect(accountName(tw01, '1151')).toBe('進項稅額');
     await login(page, 'finance');
-    await page.getByTestId('layout-menu-fi').click();
+    await openMenuGroup(page, 'layout-menu-fi');
     await page.getByTestId('layout-menu-fi-purchase-map').click();
     await expect(page).toHaveURL(/\/gl\/purchase-invoice-account-map/);
     await expectSaved(page, tw01, tw!);

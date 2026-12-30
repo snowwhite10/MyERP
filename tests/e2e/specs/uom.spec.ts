@@ -1,4 +1,4 @@
-import { E2E_AUTHORIZATION, expect, test } from '../support/fixtures';
+import { E2E_AUTHORIZATION, expect, openMenuGroup, test } from '../support/fixtures';
 
 type Unit = { id: number; code: string; name: string; decimalPlaces: number; isActive: boolean; version: number };
 type Conversion = { id: number; fromUomId: number; fromUomCode: string; toUomId: number; toUomCode: string;
@@ -68,7 +68,7 @@ test('計量單位依公司列出，可維護單位與換算並試算', async ({
   });
 
   await page.goto('/');
-  await page.getByTestId('layout-menu-md').click();
+  await openMenuGroup(page, 'layout-menu-md');
   await page.getByTestId('layout-menu-md-uoms').click();
   await expect(page).toHaveURL(/\/md\/uoms$/);
   await expect(page.getByTestId('md-uom-title')).toHaveText('計量單位');

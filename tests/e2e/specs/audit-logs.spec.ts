@@ -1,5 +1,5 @@
 import { Page } from '@playwright/test';
-import { chooseLanguage, E2E_AUTHORIZATION, expect, openHome, test } from '../support/fixtures';
+import { chooseLanguage, E2E_AUTHORIZATION, expect, openHome, openMenuGroup, test } from '../support/fixtures';
 
 // 介面 7.61（REQ_F4117.25.6）：稽核查詢頁。API 以 page.route 模擬（ADR-013）。
 
@@ -88,7 +88,7 @@ test.describe('稽核查詢（全權限）', () => {
   test('由選單進入，展開欄位差異並以類別、操作與日期篩選', async ({ page }) => {
     const calls = await mockAuditApi(page);
     await openHome(page);
-    await page.getByTestId('layout-menu-sys').click();
+    await openMenuGroup(page, 'layout-menu-sys');
     await page.getByTestId('layout-menu-sys-audit-logs').click();
     await expect(page).toHaveURL(/\/sys\/audit-logs$/);
     await expect(page.getByTestId('sys-audit-title')).toHaveText('稽核日誌');
@@ -184,7 +184,7 @@ test.describe('稽核查詢（無稽核權限）', () => {
 
   test('選單沒有稽核日誌，直接進入顯示 403', async ({ page }) => {
     await openHome(page);
-    await page.getByTestId('layout-menu-sys').click();
+    await openMenuGroup(page, 'layout-menu-sys');
     await expect(page.getByTestId('layout-menu-sys-audit-logs')).toHaveCount(0);
     await page.goto('/sys/audit-logs');
     await expect(page.getByTestId('error-page-403')).toBeVisible();
