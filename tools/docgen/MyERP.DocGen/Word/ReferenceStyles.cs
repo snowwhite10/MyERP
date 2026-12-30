@@ -39,6 +39,8 @@ public static class ReferenceStyles
 
     public static string HeadingStyleId(int level) => $"Heading{Math.Clamp(level, 1, 6)}";
 
+    public static string TocStyleId(int level) => $"TOC{Math.Clamp(level, 1, 6)}";
+
     public static Styles Create()
     {
         var styles = new Styles(
@@ -61,6 +63,7 @@ public static class ReferenceStyles
         for (var level = 1; level <= Headings.Length; level++)
         {
             styles.Append(HeadingStyle(level));
+            styles.Append(TocStyle(level));
         }
 
         styles.Append(ParagraphStyle(TitleStyleId, "Title", 52, 0, 60, null, italic: false, center: true));
@@ -109,6 +112,21 @@ public static class ReferenceStyles
             StyleId = HeadingStyleId(level),
         };
     }
+
+    /// <summary>目錄行：逐層縮排，頁碼以點線靠右對齊。</summary>
+    private static Style TocStyle(int level) => new(
+        new StyleName { Val = $"toc {level}" },
+        new BasedOn { Val = "Normal" },
+        new NextParagraphStyle { Val = "Normal" },
+        new UIPriority { Val = 39 },
+        new StyleParagraphProperties(
+            new Tabs(new TabStop { Val = TabStopValues.Right, Leader = TabStopLeaderCharValues.Dot, Position = TextWidth }),
+            new SpacingBetweenLines { After = Twips(100) },
+            new Indentation { Left = Twips((level - 1) * 220) }))
+    {
+        Type = StyleValues.Paragraph,
+        StyleId = TocStyleId(level),
+    };
 
     private static Style ParagraphStyle(string id, string name, int size, int before, int after, string? color, bool italic, bool center)
     {

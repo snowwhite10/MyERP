@@ -52,7 +52,7 @@ public sealed partial class WordDocumentWriter : IDisposable
         var styles = main.AddNewPart<StyleDefinitionsPart>();
         styles.Styles = ReferenceStyles.Create();
 
-        // 開啟時更新欄位（目錄、頁碼總數）。
+        // 沒有 Word 可排版時的後備；TableOfContentsPages 寫入目錄後移除。
         var settings = main.AddNewPart<DocumentSettingsPart>();
         settings.Settings = new Settings(new UpdateFieldsOnOpen { Val = true });
 
@@ -69,9 +69,12 @@ public sealed partial class WordDocumentWriter : IDisposable
         var number = HeadingNumber().Match(text);
         _figureSection = number.Success ? number.Groups[1].Value : "";
         _figureCount = 0;
+        var id = _outline.Count.ToString(CultureInfo.InvariantCulture);
         _body.Append(new Paragraph(
             new ParagraphProperties { ParagraphStyleId = new ParagraphStyleId { Val = ReferenceStyles.HeadingStyleId(level) } },
-            TextRun(text)));
+            new BookmarkStart { Id = id, Name = $"_Toc{_outline.Count:D8}" },
+            TextRun(text),
+            new BookmarkEnd { Id = id }));
     }
 
     public void Paragraph(string text, bool bold = false, bool italic = false, bool center = false, string? styleId = null)
@@ -174,7 +177,7 @@ public sealed partial class WordDocumentWriter : IDisposable
 
     public void PageBreak() => _body.Append(new Paragraph(new Run(new Break { Type = BreakValues.Page })));
 
-    /// <summary>目錄欄位（Heading 1–6，與 BlueWhale SRS 相同），開啟文件時由 Word 更新。</summary>
+    /// <summary>目錄欄位（Heading 1–6，與 BlueWhale SRS 相同），內容與頁碼由 <see cref="TableOfContentsPages"/> 寫入。</summary>
     public void TableOfContents()
     {
         Paragraph("Table of Contents", bold: true);

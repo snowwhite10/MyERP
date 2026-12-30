@@ -36,6 +36,8 @@ WU-P0-035（2026-10-27）真實 SQL 驗證：舊查詢逐欄以相關 `INFORMATI
 
 輸出在 `docs/99-output/`：`MyERP_SRS.docx`、`MyERP_SDS.docx`、`MyERP_Requirements.xlsx`、`consistency-report.md`、`prototypes/index.html` 及各介面的 HTML 與 PNG 原型。這些檔案由程式重建，不要手動修改。Word 封面保留人員與合約佔位符；敘述來源尚未建立時會在章節內標 `[Pending]`，並於報告列出缺少的檔案。
 
+目錄（2026-12-30）：Word 在開檔時更新目錄，會早於長文件排版，令頁碼全部變成 1。因此 DocGen 最後以本機 Microsoft Word 唯讀開啟 SRS／SDS，排版後讀取頁碼（`Word/WordPagination.cs`），再把目錄寫入檔案並移除「開檔時更新」（`Word/TableOfContentsPages.cs`）。沒有安裝 Word 時報告會有 `TOC_NOT_PAGINATED` 警告，該檔案不可交付。人手修改內容後，在 Word 完整排版後（捲到最後一頁）按 F9 更新目錄。
+
 ## SRS 4.5 介面原型（WU-P0-033）
 
 `prototypes/index.html` 和 `4.5.1.<模組>.<介面>.html` 完全依 SRS 4.4 的 `OrderedInterfaces` 產生；每頁的規格項目按 `REQ_IO_A` 順序排列。檔名只用固定編號，來源文字經 HTML 轉義。無項目的介面保留明確空狀態；重新產出時清理已移除介面的舊 HTML／PNG。Playwright 以英文亮色、1280 像素寬及全頁截圖產生同名 PNG，SRS 4.5 按 4.4 同序內嵌並加 `Figure 4.5.1.<模組>.<介面>` 圖說；缺圖或截圖失敗即停止產出。這些是規格線框，並非實際系統畫面；SDS 4.2 的實際畫面仍須另行驗收。

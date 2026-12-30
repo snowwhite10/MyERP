@@ -4,6 +4,7 @@ using MyERP.DocGen.Excel;
 using MyERP.DocGen.Generation;
 using MyERP.DocGen.Schema;
 using MyERP.DocGen.Sources;
+using MyERP.DocGen.Word;
 using MyERP.Shared.Time;
 
 namespace MyERP.DocGen;
@@ -106,12 +107,29 @@ internal static class Program
                 issues.AddRange(InterfaceImageChecker.CheckDistinct(srsStream, sdsStream));
             }
 
+            // After the text checks, so that headings repeated in the table of contents are not reported twice.
+            string[] documents = [srsPath, sdsPath];
+            var contents = await Task.WhenAll(documents.Select(path => Task.Run(() => WordPagination.Read(path))));
+            foreach (var (path, entries) in documents.Zip(contents))
+            {
+                if (entries is { } lines)
+                {
+                    using var stream = File.Open(path, FileMode.Open, FileAccess.ReadWrite);
+                    TableOfContentsPages.Apply(stream, lines);
+                }
+                else
+                {
+                    issues.Add(new SourceIssue(IssueSeverity.Warning, "TOC_NOT_PAGINATED",
+                        $"{Path.GetFileName(path)}: Microsoft Word is not installed, so the table of contents has no page numbers."));
+                }
+            }
+
             var reportPath = Path.Combine(layout.OutputDirectory, ConsistencyReport.FileName);
             File.WriteAllText(reportPath, ConsistencyReport.Render(requirements, issues, clock.Today, schema.Source), new UTF8Encoding(false));
             Console.WriteLine($"Generated SRS, SDS, workbook, HTML prototypes, PNG screenshots and consistency report in {layout.Relative(layout.OutputDirectory)}; errors: {issues.Count(i => i.Severity == IssueSeverity.Error)}, warnings: {issues.Count(i => i.Severity == IssueSeverity.Warning)}.");
             return issues.Any(i => i.Severity == IssueSeverity.Error) ? 1 : 0;
         }
-        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or ArgumentException or InvalidOperationException or Microsoft.Data.SqlClient.SqlException)
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or ArgumentException or InvalidOperationException or System.Runtime.InteropServices.COMException or Microsoft.Data.SqlClient.SqlException)
         {
             Console.Error.WriteLine(exception.Message);
             return 2;
